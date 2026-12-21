@@ -177,3 +177,83 @@ body {
 .shop-card h3 { margin: 0 0 6px; color: var(--teal); }
 .shop-detail { margin: 2px 0; color: var(--soft); }
 .shop-detail strong { color: var(--ink); }
+
+/* The inn: recruits and the roster, one card per adventurer. */
+.section-title { margin: 24px 0 4px; color: var(--teal); }
+
+.adventurer-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adventurer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+}
+
+.adventurer-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.adventurer-head h3 { margin: 0; color: var(--teal); }
+.adventurer-level { color: var(--soft); font-size: 14px; }
+
+/* HP, MP and Divinity in a row. */
+.pools {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+}
+
+.pool {
+  flex: 1;
+  padding: 6px;
+  text-align: center;
+  background: rgba(20, 184, 166, 0.12);
+  border-radius: 6px;
+}
+
+.pool dt { color: var(--soft); font-size: 12px; }
+.pool dd { margin: 0; font-family: ui-monospace, monospace; font-size: 18px; font-weight: 700; }
+
+/* The seven stats, four to a row. */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 0;
+}
+
+.stat {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 6px;
+  border: 1px solid rgba(31, 143, 132, 0.4);
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: help;
+}
+
+.stat dt { color: var(--soft); }
+.stat dd { margin: 0; font-family: ui-monospace, monospace; font-weight: 700; }
+
+.adventurer-points { margin: 0; color: var(--teal); font-size: 14px; }
+
+.adventurer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}

@@ -3,6 +3,7 @@
  * The Mine is the only one for now. More can be added to BUILDINGS later,
  * and the shop, income and prices pick them up without other changes.
  */
+import { priceAfterCharisma } from './charisma'
 import type { GameState } from './gameState'
 
 /** The names of every building, used as keys in the game state. */
@@ -45,9 +46,9 @@ export function buildingCost(kind: BuildingKind, owned: number): number {
   return Math.round(info.firstCost * info.priceGrowth ** owned)
 }
 
-/** The price of the next one of this building for this player. */
+/** The price of the next one of this building for this player, after their Charisma discount. */
 export function nextBuildingCost(state: GameState, kind: BuildingKind): number {
-  return buildingCost(kind, state.buildings[kind])
+  return priceAfterCharisma(state, buildingCost(kind, state.buildings[kind]))
 }
 
 /** How much copper per second all of the player's buildings of this kind earn together. */

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readSave, writeSave } from './saveFormat'
 import { createNewGame, SAVE_VERSION } from './gameState'
+import { makeTestAdventurer } from './testAdventurer'
 
 describe('save format', () => {
   it('reads back exactly what it wrote', () => {
@@ -20,12 +21,37 @@ describe('save format', () => {
 
   it('upgrades a version 1 save (from before the shop) and keeps its copper', () => {
     const oldSave = JSON.stringify({ version: 1, copper: 500, lastTickAt: 1000 })
+    const upgraded = readSave(oldSave)
+    expect(upgraded?.version).toBe(SAVE_VERSION)
+    expect(upgraded?.copper).toBe(500)
+    expect(upgraded?.buildings).toEqual({ mine: 0 })
+    expect(upgraded?.adventurers).toEqual([])
+  })
+
+  it('upgrades a version 2 save (from before the inn) with an empty roster and an inn ready to refresh', () => {
+    const oldSave = JSON.stringify({
+      version: 2,
+      copper: 500,
+      lastTickAt: 1000,
+      buildings: { mine: 3 },
+      awayEarnings: null,
+    })
     expect(readSave(oldSave)).toEqual({
       version: SAVE_VERSION,
       copper: 500,
       lastTickAt: 1000,
-      buildings: { mine: 0 },
+      buildings: { mine: 3 },
       awayEarnings: null,
+      seed: 1000,
+      nextAdventurerNumber: 1,
+      adventurers: [],
+      recruits: [],
+      recruitsRefreshAt: 1000,
     })
+  })
+
+  it('keeps the roster when reading back a save', () => {
+    const game = { ...createNewGame(1000), adventurers: [makeTestAdventurer()] }
+    expect(readSave(writeSave(game))).toEqual(game)
   })
 })

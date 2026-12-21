@@ -1,0 +1,44 @@
+/**
+ * Stats: the seven numbers that describe what an adventurer is good at,
+ * and the HP, MP and Divinity worked out from them.
+ * There are no classes: you build each adventurer however you like.
+ */
+
+/** Every stat, in the order screens list them. */
+export const STAT_NAMES = ['strength', 'intelligence', 'agility', 'wisdom', 'faith', 'charisma', 'toughness'] as const
+
+export type StatName = (typeof STAT_NAMES)[number]
+
+/** One number per stat, like { strength: 4, intelligence: 2, ... }. */
+export type Stats = Record<StatName, number>
+
+/** The name shown on screen and what each stat does. */
+export const STAT_INFO: Record<StatName, { label: string; short: string; does: string }> = {
+  strength: { label: 'Strength', short: 'STR', does: 'Physical attack damage' },
+  intelligence: { label: 'Intelligence', short: 'INT', does: 'Spell damage and max MP' },
+  agility: { label: 'Agility', short: 'AGI', does: 'Dodge chance and battle movement' },
+  wisdom: { label: 'Wisdom', short: 'WIS', does: 'MP regen and magic resistance' },
+  faith: { label: 'Faith', short: 'FAI', does: 'Heals, buffs, miracles and Divinity' },
+  charisma: { label: 'Charisma', short: 'CHA', does: 'Better prices and some quest choices' },
+  toughness: { label: 'Toughness', short: 'TOU', does: 'Less physical damage taken, more HP' },
+}
+
+/** All seven stats added together. Used to tell how good a recruit is. */
+export function statTotal(stats: Stats): number {
+  return STAT_NAMES.reduce((total, name) => total + stats[name], 0)
+}
+
+/** Most damage an adventurer can take: 10, plus 3 per Toughness, 1 per Strength and 5 per level. */
+export function maxHp(stats: Stats, level: number): number {
+  return 10 + 3 * stats.toughness + stats.strength + 5 * level
+}
+
+/** MP pays for spells: 2 per Intelligence plus 1 per Wisdom. */
+export function maxMp(stats: Stats): number {
+  return 2 * stats.intelligence + stats.wisdom
+}
+
+/** Divinity pays for miracles: 2 per Faith. */
+export function maxDivinity(stats: Stats): number {
+  return 2 * stats.faith
+}

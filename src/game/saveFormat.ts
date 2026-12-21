@@ -3,7 +3,7 @@
  * Where the text is stored (the browser now, an account later) is up to the caller.
  *
  * Old saves are upgraded step by step: a version 1 save becomes version 2,
- * and so on, until it matches the current SAVE_VERSION.
+ * then version 3, and so on, until it matches the current SAVE_VERSION.
  */
 import { noBuildings } from './buildings'
 import { SAVE_VERSION, type GameState } from './gameState'
@@ -30,12 +30,32 @@ function parseJson(text: string): unknown {
 
 /** If the data is an older save, fills in what newer versions added. Anything else passes through. */
 function upgradeOldSave(data: unknown): unknown {
-  if (!isRecord(data)) return data
-  if (data.version === 1) {
+  let upgraded = data
+  if (isRecord(upgraded) && upgraded.version === 1) {
     // Version 2 added buildings and away earnings. Old saves own no buildings yet.
-    return { ...data, version: 2, buildings: noBuildings(), awayEarnings: null }
+    upgraded = { ...upgraded, version: 2, buildings: noBuildings(), awayEarnings: null }
   }
-  return data
+  if (isRecord(upgraded) && upgraded.version === 2) {
+    upgraded = upgradeToVersion3(upgraded)
+  }
+  return upgraded
+}
+
+/**
+ * Version 3 added the inn. Old saves start with an empty roster, a seed
+ * taken from their clock, and an inn that rolls its first recruits right away.
+ */
+function upgradeToVersion3(data: Record<string, unknown>): Record<string, unknown> {
+  const lastTickAt = typeof data.lastTickAt === 'number' ? data.lastTickAt : 0
+  return {
+    ...data,
+    version: 3,
+    seed: lastTickAt >>> 0,
+    nextAdventurerNumber: 1,
+    adventurers: [],
+    recruits: [],
+    recruitsRefreshAt: lastTickAt,
+  }
 }
 
 /** True for a plain object like { version: 1 } (not null, not a number or text). */
@@ -52,6 +72,11 @@ function isGameState(data: unknown): data is GameState {
     typeof data.lastTickAt === 'number' &&
     isRecord(data.buildings) &&
     typeof data.buildings.mine === 'number' &&
-    (data.awayEarnings === null || isRecord(data.awayEarnings))
+    (data.awayEarnings === null || isRecord(data.awayEarnings)) &&
+    typeof data.seed === 'number' &&
+    typeof data.nextAdventurerNumber === 'number' &&
+    Array.isArray(data.adventurers) &&
+    Array.isArray(data.recruits) &&
+    typeof data.recruitsRefreshAt === 'number'
   )
 }

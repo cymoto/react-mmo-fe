@@ -37,4 +37,26 @@ export interface DismissAwayEarningsAction {
   player: string
 }
 
-export type Action = TickAction | ResumeAction | BuyBuildingAction | DismissAwayEarningsAction
+/** Hire one of the inn's recruits, if there's a free roster slot and the player can afford them. */
+export interface HireRecruitAction {
+  type: 'hireRecruit'
+  /** The recruit's id, like "a4". */
+  recruit: string
+  player: string
+}
+
+/** Let an adventurer go, freeing their roster slot. */
+export interface DismissAdventurerAction {
+  type: 'dismissAdventurer'
+  /** The adventurer's id, like "a4". */
+  adventurer: string
+  player: string
+}
+
+export type Action =
+  | TickAction
+  | ResumeAction
+  | BuyBuildingAction
+  | DismissAwayEarningsAction
+  | HireRecruitAction
+  | DismissAdventurerAction

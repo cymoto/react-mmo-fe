@@ -1,0 +1,68 @@
+import type { ReactNode } from 'react'
+import type { Adventurer } from '../game/adventurers'
+import { maxDivinity, maxHp, maxMp, STAT_INFO, STAT_NAMES } from '../game/stats'
+
+/**
+ * One adventurer as a card: name, level, HP/MP/Divinity and the seven stats.
+ * `children` is whatever goes at the bottom, like a Hire or Dismiss button,
+ * so the inn and the roster can share this card.
+ */
+export function AdventurerCard({ adventurer, children }: { adventurer: Adventurer; children?: ReactNode }) {
+  return (
+    <li className="adventurer-card">
+      <div className="adventurer-head">
+        <h3>{adventurer.name}</h3>
+        <span className="adventurer-level">Level {adventurer.level}</span>
+      </div>
+      <Pools adventurer={adventurer} />
+      <StatGrid adventurer={adventurer} />
+      <UnspentPoints adventurer={adventurer} />
+      {children && <div className="adventurer-actions">{children}</div>}
+    </li>
+  )
+}
+
+/** HP, MP and Divinity, worked out from the stats. */
+function Pools({ adventurer }: { adventurer: Adventurer }) {
+  const { stats, level } = adventurer
+  return (
+    <dl className="pools">
+      <Pool label="HP" value={maxHp(stats, level)} />
+      <Pool label="MP" value={maxMp(stats)} />
+      <Pool label="Divinity" value={maxDivinity(stats)} />
+    </dl>
+  )
+}
+
+function Pool({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="pool">
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  )
+}
+
+/** The seven stats in a small grid. Hovering a stat shows what it does. */
+function StatGrid({ adventurer }: { adventurer: Adventurer }) {
+  return (
+    <dl className="stat-grid">
+      {STAT_NAMES.map((name) => (
+        <div key={name} className="stat" title={`${STAT_INFO[name].label}: ${STAT_INFO[name].does}`}>
+          <dt>{STAT_INFO[name].short}</dt>
+          <dd>{adventurer.stats[name]}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+/** Skill and attribute points waiting to be spent. Shown only when there are some. */
+function UnspentPoints({ adventurer }: { adventurer: Adventurer }) {
+  if (adventurer.skillPoints === 0 && adventurer.attributePoints === 0) return null
+  return (
+    <p className="adventurer-points">
+      {adventurer.skillPoints} skill points, {adventurer.attributePoints} attribute points to spend
+    </p>
+  )
+}

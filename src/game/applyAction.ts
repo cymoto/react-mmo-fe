@@ -6,10 +6,18 @@
  * always gives the same result. That keeps the rules easy to test and
  * lets a server run them later.
  */
-import type { Action, BuyBuildingAction, ResumeAction, TickAction } from './actions'
+import type {
+  Action,
+  BuyBuildingAction,
+  HireRecruitAction,
+  ResumeAction,
+  TickAction,
+} from './actions'
+import { findAdventurer, withoutAdventurer } from './adventurers'
 import { nextBuildingCost } from './buildings'
 import type { GameState } from './gameState'
 import { copperPerSecond } from './income'
+import { isRosterFull, recruitPrice, refreshInnIfDue } from './inn'
 
 const MILLISECONDS_PER_SECOND = 1000
 
@@ -20,13 +28,17 @@ export const MAX_AWAY_SECONDS = 8 * 60 * 60
 export function applyAction(state: GameState, action: Action): GameState {
   switch (action.type) {
     case 'tick':
-      return payIncome(state, action)
+      return refreshInnIfDue(payIncome(state, action), action.now)
     case 'resume':
-      return payAwayEarnings(state, action)
+      return refreshInnIfDue(payAwayEarnings(state, action), action.now)
     case 'buyBuilding':
       return buyBuilding(state, action)
     case 'dismissAwayEarnings':
       return { ...state, awayEarnings: null }
+    case 'hireRecruit':
+      return hireRecruit(state, action)
+    case 'dismissAdventurer':
+      return { ...state, adventurers: withoutAdventurer(state.adventurers, action.adventurer) }
   }
 }
 
@@ -81,5 +93,26 @@ function buyBuilding(state: GameState, action: BuyBuildingAction): GameState {
     ...state,
     copper: state.copper - cost,
     buildings: { ...state.buildings, [action.building]: state.buildings[action.building] + 1 },
+  }
+}
+
+/**
+ * Hires a recruit from the inn: they leave the inn's list and join the roster.
+ * Nothing changes if they aren't on the list, the roster is full, or the player can't pay.
+ */
+function hireRecruit(state: GameState, action: HireRecruitAction): GameState {
+  const recruit = findAdventurer(state.recruits, action.recruit)
+  if (!recruit || isRosterFull(state)) {
+    return state
+  }
+  const price = recruitPrice(state, recruit)
+  if (state.copper < price) {
+    return state
+  }
+  return {
+    ...state,
+    copper: state.copper - price,
+    adventurers: [...state.adventurers, recruit],
+    recruits: withoutAdventurer(state.recruits, recruit.id),
   }
 }

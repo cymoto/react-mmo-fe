@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { applyAction } from './applyAction'
 import { createNewGame } from './gameState'
 import { LOCAL_PLAYER } from './actions'
+import { RECRUITS_PER_REFRESH, recruitPrice, ROSTER_SLOTS } from './inn'
+import { makeTestAdventurer } from './testAdventurer'
 
 const START = 1_766_282_400_000 // a fixed moment, in milliseconds
 
@@ -140,5 +142,73 @@ describe('dismissAwayEarnings', () => {
     const after = applyAction(game, { type: 'dismissAwayEarnings', player: LOCAL_PLAYER })
     expect(after.awayEarnings).toBeNull()
     expect(after.copper).toBe(90)
+  })
+})
+
+describe('the inn on tick and resume', () => {
+  it('rolls the first recruits on the first tick of a new game', () => {
+    const game = createNewGame(START)
+    const after = applyAction(game, { type: 'tick', now: START + 1_000, player: LOCAL_PLAYER })
+    expect(after.recruits).toHaveLength(RECRUITS_PER_REFRESH)
+  })
+
+  it('rolls new recruits when the game is opened after the refresh time', () => {
+    const ticked = applyAction(createNewGame(START), { type: 'tick', now: START, player: LOCAL_PLAYER })
+    const after = applyAction(ticked, resumeAt(ticked.recruitsRefreshAt + 5_000))
+    expect(after.recruits).not.toEqual(ticked.recruits)
+  })
+
+  const resumeAt = (now: number) => ({ type: 'resume', now, player: LOCAL_PLAYER }) as const
+})
+
+describe('hireRecruit', () => {
+  /** A game with copper to spend and its first recruits rolled. */
+  function gameAtInn(copper: number) {
+    const game = { ...createNewGame(START), copper }
+    return applyAction(game, { type: 'tick', now: START, player: LOCAL_PLAYER })
+  }
+  const hire = (recruit: string) => ({ type: 'hireRecruit', recruit, player: LOCAL_PLAYER }) as const
+
+  it('moves the recruit onto the roster and takes the price', () => {
+    const game = gameAtInn(100_000)
+    const recruit = game.recruits[0]
+    const after = applyAction(game, hire(recruit.id))
+    expect(after.adventurers).toEqual([recruit])
+    expect(after.recruits).not.toContainEqual(recruit)
+    expect(after.copper).toBe(100_000 - recruitPrice(game, recruit))
+  })
+
+  it('changes nothing when you cannot afford the recruit', () => {
+    const game = gameAtInn(0)
+    expect(applyAction(game, hire(game.recruits[0].id))).toEqual(game)
+  })
+
+  it('changes nothing when the roster is full', () => {
+    const fullRoster = Array.from({ length: ROSTER_SLOTS }, (_, i) => makeTestAdventurer({ id: `x${i}` }))
+    const game = { ...gameAtInn(100_000), adventurers: fullRoster }
+    expect(applyAction(game, hire(game.recruits[0].id))).toEqual(game)
+  })
+
+  it('changes nothing for a recruit that is not on the list', () => {
+    const game = gameAtInn(100_000)
+    expect(applyAction(game, hire('nobody'))).toEqual(game)
+  })
+})
+
+describe('dismissAdventurer', () => {
+  it('takes the adventurer off the roster', () => {
+    const game = { ...createNewGame(START), adventurers: [makeTestAdventurer({ id: 'a1' }), makeTestAdventurer({ id: 'a2' })] }
+    const after = applyAction(game, { type: 'dismissAdventurer', adventurer: 'a1', player: LOCAL_PLAYER })
+    expect(after.adventurers.map((adventurer) => adventurer.id)).toEqual(['a2'])
+  })
+})
+
+describe('Charisma and the shop', () => {
+  it('takes the Charisma discount off the Mine price', () => {
+    const charmer = makeTestAdventurer({ stats: { ...makeTestAdventurer().stats, charisma: 10 } })
+    const game = { ...createNewGame(START), copper: 9_000, adventurers: [charmer] }
+    const after = applyAction(game, { type: 'buyBuilding', building: 'mine', player: LOCAL_PLAYER })
+    expect(after.buildings.mine).toBe(1)
+    expect(after.copper).toBe(0)
   })
 })
