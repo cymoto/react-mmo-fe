@@ -13,7 +13,7 @@ import { gearInfo, gearPrice, isGearId, meetsNeeds, type GearId, type GearSlot }
 /** Buys one item into the stash. Nothing changes if the item doesn't exist or the player can't pay. */
 export function buyGear(state: GameState, action: BuyGearAction): GameState {
   if (!isGearId(action.item)) return state
-  const price = gearPrice(state, action.item)
+  const price = gearPrice(action.item)
   if (state.copper < price) return state
   return { ...state, copper: state.copper - price, stash: [...state.stash, action.item] }
 }

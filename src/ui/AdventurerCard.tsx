@@ -6,7 +6,7 @@ import { gearInfo } from '../game/gear'
 import { maxDivinity, maxHp, maxMp, STAT_INFO, STAT_NAMES } from '../game/stats'
 
 /**
- * One adventurer as a card: name, level, HP/MP/Divinity and the seven stats.
+ * One adventurer as a card: name, level, HP/MP/Divinity and the six stats.
  * `children` is whatever goes at the bottom, like a Hire or Dismiss button,
  * so the inn and the roster can share this card.
  */
@@ -47,7 +47,7 @@ function Pool({ label, value }: { label: string; value: number }) {
   )
 }
 
-/** The seven stats in a small grid. Hovering a stat shows what it does. */
+/** The six stats in a small grid. Hovering a stat shows what it does. */
 function StatGrid({ adventurer }: { adventurer: Adventurer }) {
   return (
     <dl className="stat-grid">

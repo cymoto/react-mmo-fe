@@ -10,7 +10,7 @@ import { continueQuest, pickChoice, startQuest } from './questRun'
 import { makeTestEvent, makeTestLibrary } from './story/testStory'
 import { makeTestAdventurer } from './testAdventurer'
 
-const strong = { strength: 9, intelligence: 1, agility: 4, wisdom: 2, faith: 1, charisma: 1, toughness: 9 }
+const strong = { strength: 9, intelligence: 1, agility: 4, wisdom: 2, faith: 1, toughness: 9 }
 const mira = makeTestAdventurer({ id: 'a1', name: 'Mira', stats: strong })
 const bram = makeTestAdventurer({ id: 'a2', name: 'Bram', stats: strong })
 const ambush = makeTestEvent({

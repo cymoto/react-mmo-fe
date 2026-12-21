@@ -175,7 +175,7 @@ describe('hireRecruit', () => {
     const after = applyAction(game, hire(recruit.id))
     expect(after.adventurers).toEqual([recruit])
     expect(after.recruits).not.toContainEqual(recruit)
-    expect(after.copper).toBe(100_000 - recruitPrice(game, recruit))
+    expect(after.copper).toBe(100_000 - recruitPrice(recruit))
   })
 
   it('changes nothing when you cannot afford the recruit', () => {
@@ -203,12 +203,3 @@ describe('dismissAdventurer', () => {
   })
 })
 
-describe('Charisma and the shop', () => {
-  it('takes the Charisma discount off the Mine price', () => {
-    const charmer = makeTestAdventurer({ stats: { ...makeTestAdventurer().stats, charisma: 10 } })
-    const game = { ...createNewGame(START), copper: 9_000, adventurers: [charmer] }
-    const after = applyAction(game, { type: 'buyBuilding', building: 'mine', player: LOCAL_PLAYER })
-    expect(after.buildings.mine).toBe(1)
-    expect(after.copper).toBe(0)
-  })
-})

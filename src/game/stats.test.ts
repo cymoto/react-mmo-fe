@@ -9,20 +9,19 @@ function allStats(value: number): Stats {
     agility: value,
     wisdom: value,
     faith: value,
-    charisma: value,
     toughness: value,
   }
 }
 
 describe('stat names', () => {
-  it('has the seven stats', () => {
-    expect(STAT_NAMES).toEqual(['strength', 'intelligence', 'agility', 'wisdom', 'faith', 'charisma', 'toughness'])
+  it('has the six stats (Charisma is out for now)', () => {
+    expect(STAT_NAMES).toEqual(['strength', 'intelligence', 'agility', 'wisdom', 'faith', 'toughness'])
   })
 })
 
 describe('statTotal', () => {
   it('adds up every stat', () => {
-    expect(statTotal(allStats(3))).toBe(21)
+    expect(statTotal(allStats(3))).toBe(18)
   })
 })
 

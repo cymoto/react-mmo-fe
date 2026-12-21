@@ -129,7 +129,7 @@ function SpellShop({ adventurer, game }: CardPartProps) {
 function SpellRow({ spell, adventurer, game }: CardPartProps & { spell: SpellId }) {
   const info = SPELLS[spell]
   const known = adventurer.spells.includes(spell)
-  const price = spellPrice(game.state, spell)
+  const price = spellPrice(spell)
   const learn = () => game.send({ type: 'learnSpell', adventurer: adventurer.id, spell, player: LOCAL_PLAYER })
   return (
     <div className="button-row">

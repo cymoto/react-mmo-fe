@@ -14,7 +14,7 @@ const START = 1_766_282_400_000
 
 function hiredGame(seed: number): GameState {
   // Strong enough to win the battle at the end of a quest.
-  const stats = { strength: 9, intelligence: 1, agility: 4, wisdom: 2, faith: 1, charisma: 1, toughness: 9 }
+  const stats = { strength: 9, intelligence: 1, agility: 4, wisdom: 2, faith: 1, toughness: 9 }
   const party = ['a1', 'a2', 'a3'].map((id, i) => makeTestAdventurer({ id, name: ['Mira', 'Bram', 'Tess'][i], stats }))
   const game = { ...createNewGame(START, seed), adventurers: party }
   return applyAction(game, { type: 'tick', now: START, player: LOCAL_PLAYER })

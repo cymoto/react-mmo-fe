@@ -155,7 +155,7 @@ function hireRecruit(state: GameState, action: HireRecruitAction): GameState {
   if (!recruit || isRosterFull(state)) {
     return state
   }
-  const price = recruitPrice(state, recruit)
+  const price = recruitPrice(recruit)
   if (state.copper < price) {
     return state
   }

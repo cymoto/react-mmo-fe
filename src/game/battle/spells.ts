@@ -29,7 +29,7 @@ export interface SpellInfo {
   targets: 'enemy' | 'ally'
   /** Which number makes it stronger. */
   power: 'spellPower' | 'miraclePower'
-  /** What learning it costs at the temple, in copper, before the Charisma discount. */
+  /** What learning it costs at the temple, in copper. */
   price: number
   /** The lowest stats needed to learn it. */
   learnNeeds: Partial<Record<StatName, number>>

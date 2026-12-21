@@ -73,9 +73,12 @@ describe('save format', () => {
     const upgraded = readSave(oldSave)
     expect(upgraded?.version).toBe(SAVE_VERSION)
     expect(upgraded?.stash).toEqual([])
+    // Version 9 took Charisma away, so the stats come back without it.
+    const { charisma: _c, ...statsWithoutCharisma } = stats
     expect(upgraded?.adventurers[0]).toEqual({
       ...oldAdventurer,
-      startingStats: stats,
+      stats: statsWithoutCharisma,
+      startingStats: statsWithoutCharisma,
       gear: { weapon: null, armor: null },
       deity: null,
       blessingsBought: 0,
@@ -146,6 +149,22 @@ describe('save format', () => {
     const battle = upgraded.activeQuest!.battle!
     expect(battle.parry).toBeNull()
     expect(battle.units[0]).toMatchObject({ spells: ['heal'], canParry: false, cantMoveAndShoot: false })
+  })
+
+  it('upgrades a version 8 save (from before Charisma was taken out)', () => {
+    const startingStats = { ...makeTestAdventurer().stats, charisma: 2 }
+    // Two bought points went into Charisma (2 -> 4), so they come back as points to spend.
+    const stats = { ...startingStats, charisma: 4 }
+    const hired = { ...makeTestAdventurer({ attributePoints: 1 }), stats, startingStats }
+    const recruit = { ...makeTestAdventurer({ id: 'a2' }), stats: startingStats, startingStats }
+    const older = { ...createNewGame(1000), version: 8, adventurers: [hired], recruits: [recruit] }
+    const upgraded = readSave(JSON.stringify(older))!
+    expect(upgraded.version).toBe(SAVE_VERSION)
+    expect(upgraded.adventurers[0].stats).toEqual(makeTestAdventurer().stats)
+    expect(upgraded.adventurers[0].startingStats).toEqual(makeTestAdventurer().stats)
+    expect(upgraded.adventurers[0].attributePoints).toBe(3)
+    expect(upgraded.recruits[0].stats).not.toHaveProperty('charisma')
+    expect(upgraded.recruits[0].attributePoints).toBe(0)
   })
 
   it('keeps a quest under way when reading back a save', () => {

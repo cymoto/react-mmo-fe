@@ -21,7 +21,7 @@ import type { ActiveQuest, QuestResult } from './questRun'
  * Version 8 added learned spells on adventurers, and parrying (plus the
  * parry and rifle rules on battle units).
  */
-export const SAVE_VERSION = 8
+export const SAVE_VERSION = 9
 
 /** What the player earned while the game was closed, shown once on Home. */
 export interface AwayEarnings {

@@ -3,11 +3,9 @@
  *
  * The inn shows a short list of recruits, each with a name and random
  * starting stats. Every few minutes the list is replaced with new ones.
- * Better recruits (higher stats) cost more, and your best Charisma
- * takes a little off the price.
+ * Better recruits (higher stats) cost more.
  */
 import type { Adventurer } from './adventurers'
-import { priceAfterCharisma } from './charisma'
 import type { GameState } from './gameState'
 import { RECRUIT_NAMES } from './names'
 import { SeededDice } from './random'
@@ -46,7 +44,7 @@ export function rollRecruit(dice: SeededDice, id: string): Adventurer {
   }
 }
 
-/** Rolls each of the seven stats on its own. */
+/** Rolls each stat on its own. */
 function rollStartingStats(dice: SeededDice): Stats {
   const stats = {} as Stats
   for (const name of STAT_NAMES) {
@@ -55,9 +53,9 @@ function rollStartingStats(dice: SeededDice): Stats {
   return stats
 }
 
-/** What hiring this recruit costs: 50 copper per stat point, minus the Charisma discount. */
-export function recruitPrice(state: GameState, recruit: Adventurer): number {
-  return priceAfterCharisma(state, statTotal(recruit.stats) * COPPER_PER_STAT_POINT)
+/** What hiring this recruit costs: 50 copper per stat point. */
+export function recruitPrice(recruit: Adventurer): number {
+  return statTotal(recruit.stats) * COPPER_PER_STAT_POINT
 }
 
 /** True when the roster has no free slot. */

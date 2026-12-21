@@ -113,7 +113,7 @@ function withChangedStats(state: GameState, changed: Adventurer): GameState {
   return takeOffUnusableGear(saved, changed)
 }
 
-/** True if the text is one of the seven stats. Actions come in as plain data, so the rules check. */
+/** True if the text is one of the six stats. Actions come in as plain data, so the rules check. */
 function isStatName(name: string): name is StatName {
   return (STAT_NAMES as readonly string[]).includes(name)
 }

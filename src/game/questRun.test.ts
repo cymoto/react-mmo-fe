@@ -8,7 +8,7 @@ import { maxHp } from './stats'
 import { makeTestEvent, makeTestLibrary } from './story/testStory'
 import { makeTestAdventurer } from './testAdventurer'
 
-const stats = { strength: 1, intelligence: 1, agility: 1, wisdom: 1, faith: 1, charisma: 1, toughness: 1 }
+const stats = { strength: 1, intelligence: 1, agility: 1, wisdom: 1, faith: 1, toughness: 1 }
 // Strong enough to win the battle at the end of a quest on their own.
 const strong = { ...stats, strength: 9, toughness: 9, agility: 4 }
 const mira = makeTestAdventurer({ id: 'a1', name: 'Mira', stats: strong })

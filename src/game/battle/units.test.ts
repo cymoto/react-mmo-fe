@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { makeTestAdventurer } from '../testAdventurer'
 import { bossUnit, enemyUnit, moveRangeFor, unitFromAdventurer } from './units'
 
-const stats = { strength: 4, intelligence: 3, agility: 5, wisdom: 2, faith: 2, charisma: 1, toughness: 3 }
+const stats = { strength: 4, intelligence: 3, agility: 5, wisdom: 2, faith: 2, toughness: 3 }
 
 describe('moveRangeFor', () => {
   it('is 3 tiles plus 1 for every 5 Agility', () => {

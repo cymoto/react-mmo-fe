@@ -5,7 +5,6 @@ import { formatCoins } from '../game/coins'
 import { describeBonus, GEAR_IDS, gearInfo, gearPrice, meetsNeeds, type GearId, type GearSlot } from '../game/gear'
 import { STAT_INFO, type StatName } from '../game/stats'
 import { AdventurerCard } from './AdventurerCard'
-import { CharismaNote } from './CharismaNote'
 import type { Game } from './useGame'
 
 /**
@@ -18,7 +17,6 @@ export function ArmoryScreen({ game }: { game: Game }) {
       <h2 id="armory-title">Armory</h2>
       <p className="income">
         You have <strong>{formatCoins(game.state.copper)}</strong>
-        <CharismaNote state={game.state} />
       </p>
       <ForSale game={game} />
       <Stash game={game} />
@@ -35,7 +33,7 @@ function ForSale({ game }: { game: Game }) {
       <h3 className="section-title">For sale</h3>
       <ul className="shop-list">
         {GEAR_IDS.map((id) => {
-          const price = gearPrice(state, id)
+          const price = gearPrice(id)
           const buy = () => send({ type: 'buyGear', item: id, player: LOCAL_PLAYER })
           return (
             <li key={id} className="shop-card">

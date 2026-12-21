@@ -60,6 +60,9 @@ function upgradeOldSave(data: unknown): unknown {
   if (isRecord(upgraded) && upgraded.version === 7) {
     upgraded = upgradeToVersion8(upgraded)
   }
+  if (isRecord(upgraded) && upgraded.version === 8) {
+    upgraded = upgradeToVersion9(upgraded)
+  }
   return upgraded
 }
 
@@ -197,6 +200,28 @@ function upgradeBattleToVersion8(quest: unknown): unknown {
 /** Sunlight is now Heal, and Moonbeam is gone. */
 function renamedSpells(spells: unknown[]): unknown[] {
   return spells.map((spell) => (spell === 'sunlight' ? 'heal' : spell)).filter((spell) => spell !== 'moonbeam')
+}
+
+/**
+ * Version 9 took Charisma out (for now). Every adventurer and recruit loses
+ * the stat, and any points that were bought and put into Charisma come back
+ * as points to spend somewhere else.
+ */
+function upgradeToVersion9(data: Record<string, unknown>): Record<string, unknown> {
+  return { ...data, version: 9, adventurers: withoutCharisma(data.adventurers), recruits: withoutCharisma(data.recruits) }
+}
+
+/** Takes Charisma off each adventurer in a saved list, refunding points they had put into it. */
+function withoutCharisma(list: unknown): unknown {
+  if (!Array.isArray(list)) return list
+  return list.map((adventurer) => {
+    if (!isRecord(adventurer) || !isRecord(adventurer.stats) || !isRecord(adventurer.startingStats)) return adventurer
+    const { charisma: now = 0, ...stats } = adventurer.stats as Record<string, number>
+    const { charisma: hiredWith = 0, ...startingStats } = adventurer.startingStats as Record<string, number>
+    const refund = Math.max(0, now - hiredWith)
+    const points = typeof adventurer.attributePoints === 'number' ? adventurer.attributePoints : 0
+    return { ...adventurer, stats, startingStats, attributePoints: points + refund }
+  })
 }
 
 /** True for a plain object like { version: 1 } (not null, not a number or text). */

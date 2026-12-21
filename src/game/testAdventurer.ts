@@ -5,7 +5,7 @@
 import type { Adventurer } from './adventurers'
 
 export function makeTestAdventurer(overrides: Partial<Adventurer> = {}): Adventurer {
-  const stats = { strength: 1, intelligence: 1, agility: 1, wisdom: 1, faith: 1, charisma: 1, toughness: 1 }
+  const stats = { strength: 1, intelligence: 1, agility: 1, wisdom: 1, faith: 1, toughness: 1 }
   return {
     id: 'a1',
     name: 'Test',

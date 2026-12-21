@@ -39,7 +39,7 @@ describe('learnSpell', () => {
     const game = gameWith({ stats: { ...baseStats, intelligence: 4 } })
     const after = applyAction(game, learn('firebolt'))
     expect(after.adventurers[0].spells).toEqual(['firebolt'])
-    expect(after.copper).toBe(10_000 - spellPrice(game, 'firebolt'))
+    expect(after.copper).toBe(10_000 - spellPrice('firebolt'))
   })
 
   it('does nothing without the stats, the copper, a real spell or a real adventurer', () => {

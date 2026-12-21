@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { createNewGame } from './gameState'
 import { armorAgilityCost, attackPower, effectiveStats, gearBonus, gearInfo, gearPrice, GEAR, GEAR_IDS, meetsNeeds, physicalDefense, type GearId } from './gear'
 import { makeTestAdventurer } from './testAdventurer'
 
@@ -29,14 +28,8 @@ describe('meetsNeeds', () => {
 })
 
 describe('gearPrice', () => {
-  it('is the listed price with no Charisma', () => {
-    expect(gearPrice(createNewGame(0), 'short-sword')).toBe(GEAR['short-sword'].price)
-  })
-
-  it('takes the best Charisma discount off', () => {
-    const charmer = makeTestAdventurer({ stats: { ...makeTestAdventurer().stats, charisma: 10 } })
-    const game = { ...createNewGame(0), adventurers: [charmer] }
-    expect(gearPrice(game, 'short-sword')).toBe(Math.round(GEAR['short-sword'].price * 0.9))
+  it('is the listed price', () => {
+    expect(gearPrice('short-sword')).toBe(GEAR['short-sword'].price)
   })
 })
 

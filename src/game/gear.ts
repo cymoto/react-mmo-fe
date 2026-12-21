@@ -17,8 +17,6 @@
  * All the items and numbers here are first guesses, easy to change.
  */
 import type { Adventurer } from './adventurers'
-import { priceAfterCharisma } from './charisma'
-import type { GameState } from './gameState'
 import { STAT_INFO, STAT_NAMES, type StatName, type Stats } from './stats'
 
 export type GearSlot = 'weapon' | 'armor'
@@ -32,7 +30,7 @@ export type ArmorWeight = 'light' | 'medium' | 'heavy'
 export interface GearInfo {
   name: string
   slot: GearSlot
-  /** The price in copper, before the Charisma discount. */
+  /** The price in copper. */
   price: number
   /** The lowest stats needed to equip it. A stat that isn't listed isn't needed. */
   needs: Partial<Record<StatName, number>>
@@ -132,9 +130,9 @@ export function gearInfo(id: GearId): GearInfo {
   return GEAR[id] as GearInfo
 }
 
-/** The item's price for this player, after their best Charisma discount. */
-export function gearPrice(state: GameState, id: GearId): number {
-  return priceAfterCharisma(state, gearInfo(id).price)
+/** The item's price in copper. */
+export function gearPrice(id: GearId): number {
+  return gearInfo(id).price
 }
 
 /** True if every stat the item needs is high enough on this adventurer (their own stats, before gear). */

@@ -4,7 +4,6 @@ import { formatCoins } from '../game/coins'
 import { isRosterFull, recruitPrice, ROSTER_SLOTS } from '../game/inn'
 import { isOnQuest } from '../game/questRun'
 import { AdventurerCard } from './AdventurerCard'
-import { CharismaNote } from './CharismaNote'
 import { formatDuration } from './formatDuration'
 import type { Game } from './useGame'
 
@@ -15,7 +14,6 @@ export function InnScreen({ game }: { game: Game }) {
       <h2 id="inn-title">Inn</h2>
       <p className="income">
         You have <strong>{formatCoins(game.state.copper)}</strong>
-        <CharismaNote state={game.state} />
       </p>
       <RecruitList game={game} />
       <Roster game={game} />
@@ -49,7 +47,7 @@ function RecruitList({ game }: { game: Game }) {
 /** One recruit with their price and a Hire button. */
 function RecruitCard({ recruit, game }: { recruit: Adventurer; game: Game }) {
   const { state, send } = game
-  const price = recruitPrice(state, recruit)
+  const price = recruitPrice(recruit)
   const rosterFull = isRosterFull(state)
   const canHire = !rosterFull && state.copper >= price
   const hire = () => send({ type: 'hireRecruit', recruit: recruit.id, player: LOCAL_PLAYER })

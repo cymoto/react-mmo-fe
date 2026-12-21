@@ -3,7 +3,7 @@ import { makeTestAdventurer } from '../testAdventurer'
 import { bestAt, partyMembers, partyWords } from './party'
 import { makeTestContext } from './testContext'
 
-const stats = { strength: 1, intelligence: 1, agility: 1, wisdom: 1, faith: 1, charisma: 1, toughness: 1 }
+const stats = { strength: 1, intelligence: 1, agility: 1, wisdom: 1, faith: 1, toughness: 1 }
 const mira = makeTestAdventurer({ id: 'a1', name: 'Mira', stats: { ...stats, faith: 6 } })
 const bram = makeTestAdventurer({ id: 'a2', name: 'Bram', stats: { ...stats, strength: 5 } })
 const tess = makeTestAdventurer({ id: 'a3', name: 'Tess', stats: { ...stats, agility: 4 } })

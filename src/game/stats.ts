@@ -1,11 +1,12 @@
 /**
- * Stats: the seven numbers that describe what an adventurer is good at,
+ * Stats: the six numbers that describe what an adventurer is good at,
  * and the HP, MP and Divinity worked out from them.
  * There are no classes: you build each adventurer however you like.
  */
 
 /** Every stat, in the order screens list them. */
-export const STAT_NAMES = ['strength', 'intelligence', 'agility', 'wisdom', 'faith', 'charisma', 'toughness'] as const
+// Charisma is taken out for now (it may come back later).
+export const STAT_NAMES = ['strength', 'intelligence', 'agility', 'wisdom', 'faith', 'toughness'] as const
 
 export type StatName = (typeof STAT_NAMES)[number]
 
@@ -19,11 +20,10 @@ export const STAT_INFO: Record<StatName, { label: string; short: string; does: s
   agility: { label: 'Agility', short: 'AGI', does: 'Dodge, battle movement, casting spells, bows and daggers' },
   wisdom: { label: 'Wisdom', short: 'WIS', does: 'MP regen, magic resistance and rifles' },
   faith: { label: 'Faith', short: 'FAI', does: 'Learning miracles, heal power and Divinity' },
-  charisma: { label: 'Charisma', short: 'CHA', does: 'Better prices and some quest choices' },
   toughness: { label: 'Toughness', short: 'TOU', does: 'Less physical damage taken, more HP, and armor' },
 }
 
-/** All seven stats added together. Used to tell how good a recruit is. */
+/** All six stats added together. Used to tell how good a recruit is. */
 export function statTotal(stats: Stats): number {
   return STAT_NAMES.reduce((total, name) => total + stats[name], 0)
 }

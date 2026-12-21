@@ -40,19 +40,13 @@ describe('rollRecruit', () => {
 
 describe('recruitPrice', () => {
   it('is 50 copper for each stat point', () => {
-    // makeTestAdventurer has 1 in all seven stats: 7 points.
-    expect(recruitPrice(createNewGame(0), makeTestAdventurer())).toBe(350)
+    // makeTestAdventurer has 1 in all six stats: 6 points.
+    expect(recruitPrice(makeTestAdventurer())).toBe(300)
   })
 
   it('costs more for a better recruit', () => {
     const better = makeTestAdventurer({ stats: { ...makeTestAdventurer().stats, strength: 6 } })
-    expect(recruitPrice(createNewGame(0), better)).toBeGreaterThan(recruitPrice(createNewGame(0), makeTestAdventurer()))
-  })
-
-  it('takes the roster’s Charisma discount off', () => {
-    const charmer = makeTestAdventurer({ id: 'a2', stats: { ...makeTestAdventurer().stats, charisma: 10 } })
-    const game = { ...createNewGame(0), adventurers: [charmer] }
-    expect(recruitPrice(game, makeTestAdventurer())).toBe(315)
+    expect(recruitPrice(better)).toBeGreaterThan(recruitPrice(makeTestAdventurer()))
   })
 })
 

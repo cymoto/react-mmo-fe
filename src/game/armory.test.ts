@@ -22,7 +22,7 @@ describe('buyGear', () => {
   it('takes the price and puts the item in the stash', () => {
     const game = gameWith([], 5_000)
     const after = applyAction(game, buy('short-sword'))
-    expect(after.copper).toBe(5_000 - gearPrice(game, 'short-sword'))
+    expect(after.copper).toBe(5_000 - gearPrice('short-sword'))
     expect(after.stash).toEqual(['short-sword'])
   })
 

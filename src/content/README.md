@@ -8,7 +8,7 @@ What changed when they were copied over, because this game has no classes:
 - A class target like `"to": "cleric"` became `"to": "best_FAI"`: whoever in the party has the most Faith.
 - Text that named a class ("The Cleric kneels") now has a blank, `{best_FAI} kneels`, filled with that adventurer's name. Two lines that called the paladin "his" were reworded so they fit anyone.
 
-Stat codes: `STR` Strength, `DEF` Toughness, `AGI` Agility, `FAI` Faith, plus `INT` Intelligence, `WIS` Wisdom and `CHA` Charisma for new events.
+Stat codes: `STR` Strength, `DEF` Toughness, `AGI` Agility, `FAI` Faith, plus `INT` Intelligence and `WIS` Wisdom for new events. (Charisma is out for now.)
 
 In single player you choose for the whole party, so `voters` and `{voters}` mean the whole party, every vote condition counts everyone as voting for the choice, and `outvoted` never runs. It stays in the files for multiplayer.
 
