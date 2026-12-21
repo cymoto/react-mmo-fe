@@ -201,10 +201,12 @@ body {
 
 .adventurer-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
+
+.adventurer-name { display: flex; flex: 1; align-items: baseline; justify-content: space-between; gap: 8px; }
 
 .adventurer-head h3 { margin: 0; color: var(--teal); }
 .adventurer-level { color: var(--soft); font-size: 14px; }
@@ -284,6 +286,10 @@ body {
 .small-button-picked:disabled { opacity: 1; border-color: var(--teal); color: var(--teal); cursor: default; }
 
 .adventurer-gear { margin: 0; color: var(--soft); font-size: 14px; }
+
+/* Weapon and armor pictures next to a hired adventurer's name in the inn. */
+.gear-pictures { display: flex; gap: 6px; flex: none; }
+.gear-pictures .gear-art { width: 48px; height: 48px; }
 
 /* The quest board and quest stops. */
 .party-picker { justify-content: flex-start; margin-top: 8px; }

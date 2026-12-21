@@ -2,20 +2,34 @@ import type { ReactNode } from 'react'
 import type { Adventurer } from '../game/adventurers'
 import { DEITIES } from '../game/deities'
 import { SPELLS } from '../game/battle/spells'
-import { gearInfo } from '../game/gear'
+import { gearInfo, type GearId } from '../game/gear'
 import { maxDivinity, maxHp, maxMp, STAT_INFO, STAT_NAMES } from '../game/stats'
+import { gearArt } from './art'
 
 /**
  * One adventurer as a card: name, level, HP/MP/Divinity and the six stats.
  * `children` is whatever goes at the bottom, like a Hire or Dismiss button,
  * so the inn and the roster can share this card.
+ * `showGearArt` puts pictures of their weapon and armor next to their name
+ * (the inn's roster uses it; recruits don't, since they have no gear).
  */
-export function AdventurerCard({ adventurer, children }: { adventurer: Adventurer; children?: ReactNode }) {
+export function AdventurerCard({
+  adventurer,
+  showGearArt = false,
+  children,
+}: {
+  adventurer: Adventurer
+  showGearArt?: boolean
+  children?: ReactNode
+}) {
   return (
     <li className="adventurer-card">
       <div className="adventurer-head">
-        <h3>{adventurer.name}</h3>
-        <span className="adventurer-level">Level {adventurer.level}</span>
+        <div className="adventurer-name">
+          <h3>{adventurer.name}</h3>
+          <span className="adventurer-level">Level {adventurer.level}</span>
+        </div>
+        {showGearArt && <GearPictures adventurer={adventurer} />}
       </div>
       <Pools adventurer={adventurer} />
       <StatGrid adventurer={adventurer} />
@@ -59,6 +73,22 @@ function StatGrid({ adventurer }: { adventurer: Adventurer }) {
       ))}
     </dl>
   )
+}
+
+/** Their weapon and armor as pictures, with an empty box for an empty slot. Hovering shows the item's name. */
+function GearPictures({ adventurer }: { adventurer: Adventurer }) {
+  return (
+    <div className="gear-pictures">
+      <GearPicture slot="Weapon" item={adventurer.gear.weapon} />
+      <GearPicture slot="Armor" item={adventurer.gear.armor} />
+    </div>
+  )
+}
+
+function GearPicture({ slot, item }: { slot: string; item: GearId | null }) {
+  const label = `${slot}: ${item ? gearInfo(item).name : 'none'}`
+  if (!item) return <span className="gear-art gear-art-empty" title={label} aria-label={label} />
+  return <img className="gear-art" src={gearArt(item)} alt={label} title={label} />
 }
 
 /** Skill and attribute points waiting to be spent. Shown only when there are some. */

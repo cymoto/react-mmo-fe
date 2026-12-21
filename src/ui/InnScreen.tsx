@@ -80,7 +80,7 @@ function Roster({ game }: { game: Game }) {
       ) : (
         <ul className="adventurer-list">
           {state.adventurers.map((adventurer) => (
-            <AdventurerCard key={adventurer.id} adventurer={adventurer}>
+            <AdventurerCard key={adventurer.id} adventurer={adventurer} showGearArt>
               {/* Nobody can be let go while they're away on a quest. The rules refuse it too. */}
               {isOnQuest(state, adventurer.id) ? (
                 <span className="shop-detail">Away on a quest</span>
