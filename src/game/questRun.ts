@@ -1,0 +1,236 @@
+/**
+ * Playing a quest: start it with a party, make a choice at each stop, and come home.
+ *
+ * A quest is a few stops in a row. Each stop is one random story event
+ * (battle stops come in phase 6). At a stop you pick a choice, read what
+ * happened, then continue. After the last stop the party comes home with
+ * the reward, unless everyone has fallen.
+ *
+ * Every roll on a quest uses the quest's own seeded dice, and the dice's
+ * seed is saved in the quest after each step.
+ */
+import type { ContinueQuestAction, PickChoiceAction, StartQuestAction } from './actions'
+import { findAdventurer, replaceAdventurer } from './adventurers'
+import type { GameState } from './gameState'
+import { GEAR_IDS, type GearId } from './gear'
+import { addExperience } from './levels'
+import type { QuestOffer, QuestReward } from './questBoard'
+import { SeededDice } from './random'
+import { maxHp } from './stats'
+import { composeEvent } from './story/composeEvent'
+import { checkCondition } from './story/conditions'
+import { copyRun, emptyNextFight, type StoryContext, type StoryRun } from './story/context'
+import { runSteps } from './story/effects'
+import { partyWords } from './story/party'
+import { groupOf, pickEvent } from './story/pickEvent'
+import { locationsFor, pickLocation } from './story/pickLocation'
+import { STORY } from './story/library'
+import type { ComposedEvent, StoryEvent, StoryLibrary } from './story/types'
+
+/** At most this many adventurers go on one quest. */
+export const MAX_PARTY = 4
+/** The chance that a quest also brings home one armory item. */
+export const LOOT_CHANCE = 0.5
+
+/** A quest under way. It's plain data and saves with the game. */
+export interface ActiveQuest extends StoryRun {
+  id: string
+  name: string
+  villain: string
+  place: string
+  /** How many stops the quest has, and how many are behind you. */
+  stops: number
+  stopsDone: number
+  reward: QuestReward
+  /** The quest's dice seed, moved on after every roll. */
+  seed: number
+  /** The twin groups met so far, so a scene doesn't come up twice. */
+  usedGroups: string[]
+  /** Where the last stop was, so the next one is likely somewhere else. */
+  lastLocation: string | null
+  /** The event at the current stop. */
+  event: ComposedEvent
+  /** What happened after your choice, or null while you're still choosing. */
+  outcome: string[] | null
+}
+
+/** How the last quest went, shown once on the quest board. */
+export interface QuestResult {
+  name: string
+  /** False when everyone fell, and then nothing is paid. */
+  cameHome: boolean
+  copper: number
+  /** Experience each party member got. */
+  experience: number
+  /** An armory item that went into the stash, or null. */
+  loot: GearId | null
+}
+
+/** True when this adventurer is away on the quest under way. */
+export function isOnQuest(state: GameState, adventurerId: string): boolean {
+  return state.activeQuest?.party.includes(adventurerId) ?? false
+}
+
+/**
+ * Starts a quest from the board with the picked adventurers, and sets up the first stop.
+ * Nothing changes if a quest is already under way, the quest isn't on the board,
+ * or the party is empty, too big, has someone twice or someone not hired.
+ */
+export function startQuest(state: GameState, action: StartQuestAction, library: StoryLibrary = STORY): GameState {
+  const offer = state.questOffers.find((quest) => quest.id === action.offer)
+  if (state.activeQuest || !offer || !isValidParty(state, action.party)) return state
+
+  const quest = nextStop(newQuest(state, offer, action.party), state, library)
+  return {
+    ...state,
+    activeQuest: quest,
+    questOffers: state.questOffers.filter((other) => other.id !== offer.id),
+    questResult: null,
+  }
+}
+
+function isValidParty(state: GameState, party: readonly string[]): boolean {
+  const allDifferent = new Set(party).size === party.length
+  const allHired = party.every((id) => findAdventurer(state.adventurers, id))
+  return party.length >= 1 && party.length <= MAX_PARTY && allDifferent && allHired
+}
+
+/** The quest before its first stop: the party at full HP, nothing met yet. */
+function newQuest(state: GameState, offer: QuestOffer, party: readonly string[]): Omit<ActiveQuest, 'event'> {
+  const hp: Record<string, number> = {}
+  for (const id of party) {
+    const adventurer = findAdventurer(state.adventurers, id)!
+    hp[id] = maxHp(adventurer.stats, adventurer.level)
+  }
+  return {
+    id: offer.id,
+    name: offer.name,
+    villain: offer.villain,
+    place: offer.place,
+    stops: offer.stops,
+    stopsDone: 0,
+    reward: offer.reward,
+    seed: offer.seed,
+    party: [...party],
+    hp,
+    statBonus: {},
+    tags: [],
+    nextFight: emptyNextFight(),
+    usedGroups: [],
+    lastLocation: null,
+    outcome: null,
+  }
+}
+
+/** Runs the picked choice and keeps what happened, ready for "Continue". */
+export function pickChoice(state: GameState, action: PickChoiceAction): GameState {
+  const quest = state.activeQuest
+  if (!quest || quest.id !== action.quest || quest.outcome !== null) return state
+  const choice = quest.event.choices[action.choice]
+  if (!choice) return state
+
+  const ctx = storyContext(quest, state)
+  runSteps(choice.chosen ?? [], ctx)
+  return { ...state, activeQuest: { ...quest, ...ctx.run, seed: ctx.dice.seed, outcome: ctx.lines } }
+}
+
+/** After a choice: on to the next stop, or home after the last one. */
+export function continueQuest(state: GameState, action: ContinueQuestAction, library: StoryLibrary = STORY): GameState {
+  const quest = state.activeQuest
+  if (!quest || quest.id !== action.quest || quest.outcome === null) return state
+
+  const stopsDone = quest.stopsDone + 1
+  if (stopsDone >= quest.stops) return comeHome(state, quest)
+  return { ...state, activeQuest: nextStop({ ...quest, stopsDone, outcome: null }, state, library) }
+}
+
+/**
+ * Sets up the next stop: picks an event the party can meet, picks where it happens,
+ * fills in its words, and keeps only the choices the party can take.
+ */
+function nextStop(quest: Omit<ActiveQuest, 'event'>, state: GameState, library: StoryLibrary): ActiveQuest {
+  const ctx = storyContext(quest, state)
+  const pool = library.events.filter((event) => canMeet(event, ctx, library))
+  const usedGroups = freshGroupsLeft(pool, quest.usedGroups) ? quest.usedGroups : []
+  const piece = pickEvent(pool, usedGroups, villainTagsOf(quest, library), ctx.dice)!
+  const location = pickLocation(piece, library.locations, quest.lastLocation, ctx.dice)!
+  const composed = composeEvent(piece, location, library.rules, { ...ctx.words, ...partyWords(ctx) }, ctx.dice)
+  const event = { ...composed, choices: composed.choices.filter((c) => !c.requires || checkCondition(c.requires, ctx)) }
+  return {
+    ...quest,
+    event,
+    usedGroups: [...usedGroups, event.group],
+    lastLocation: location.id,
+    seed: ctx.dice.seed,
+  }
+}
+
+/** True while some event's scene hasn't been met yet. Once every one has, scenes start repeating. */
+function freshGroupsLeft(pool: readonly StoryEvent[], usedGroups: readonly string[]): boolean {
+  return pool.some((event) => !usedGroups.includes(groupOf(event)))
+}
+
+/** The event is on, its "requires" (if any) holds for this party, and it fits some location. */
+function canMeet(event: StoryEvent, ctx: StoryContext, library: StoryLibrary): boolean {
+  if (event.weight <= 0) return false
+  if (event.requires && !checkCondition(event.requires, ctx)) return false
+  return locationsFor(event, library.locations).length > 0
+}
+
+function villainTagsOf(quest: Omit<ActiveQuest, 'event'>, library: StoryLibrary): string[] {
+  return library.villainTags[quest.villain] ?? []
+}
+
+/** A working context for the quest: a copy of its run, its dice, and its words. */
+function storyContext(quest: Omit<ActiveQuest, 'event'>, state: GameState): StoryContext {
+  return {
+    run: copyRun(runOf(quest)),
+    roster: state.adventurers,
+    dice: new SeededDice(quest.seed),
+    lines: [],
+    words: { place: quest.place, villain: quest.villain },
+  }
+}
+
+/** Just the parts of a quest that story effects change. */
+function runOf(quest: StoryRun): StoryRun {
+  return { party: quest.party, hp: quest.hp, statBonus: quest.statBonus, tags: quest.tags, nextFight: quest.nextFight }
+}
+
+/**
+ * The quest is over. If anyone is still standing, pay the reward, give each party
+ * member the experience, and maybe add an item to the stash. If everyone fell, nothing.
+ */
+function comeHome(state: GameState, quest: ActiveQuest): GameState {
+  const everyoneFell = quest.party.every((id) => (quest.hp[id] ?? 0) <= 0)
+  if (everyoneFell) {
+    const result: QuestResult = { name: quest.name, cameHome: false, copper: 0, experience: 0, loot: null }
+    return { ...state, activeQuest: null, questResult: result }
+  }
+
+  const loot = rollLoot(new SeededDice(quest.seed))
+  const result: QuestResult = { name: quest.name, cameHome: true, ...quest.reward, loot }
+  return {
+    ...state,
+    copper: state.copper + quest.reward.copper,
+    adventurers: giveExperience(state.adventurers, quest.party, quest.reward.experience),
+    stash: loot ? [...state.stash, loot] : state.stash,
+    activeQuest: null,
+    questResult: result,
+  }
+}
+
+/** Half the time, one random armory item. */
+function rollLoot(dice: SeededDice): GearId | null {
+  if (dice.next() >= LOOT_CHANCE) return null
+  return dice.pickFrom(GEAR_IDS)
+}
+
+function giveExperience(roster: GameState['adventurers'], party: readonly string[], amount: number) {
+  let result = roster
+  for (const id of party) {
+    const adventurer = findAdventurer(result, id)
+    if (adventurer) result = replaceAdventurer(result, addExperience(adventurer, amount))
+  }
+  return result
+}

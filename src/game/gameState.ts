@@ -7,14 +7,17 @@
 import type { Adventurer } from './adventurers'
 import { noBuildings, type OwnedBuildings } from './buildings'
 import type { GearId } from './gear'
+import type { QuestOffer } from './questBoard'
+import type { ActiveQuest, QuestResult } from './questRun'
 
 /**
  * Bump this when the shape of GameState changes, so old saves can be upgraded
  * (see saveFormat.ts). Version 2 added buildings and away earnings.
  * Version 3 added the seed, the roster and the inn's recruits.
  * Version 4 added the stash, and gear, deities and starting stats on adventurers.
+ * Version 5 added the quest board, the quest under way and the last quest's result.
  */
-export const SAVE_VERSION = 4
+export const SAVE_VERSION = 5
 
 /** What the player earned while the game was closed, shown once on Home. */
 export interface AwayEarnings {
@@ -47,6 +50,14 @@ export interface GameState {
   recruitsRefreshAt: number
   /** Items bought at the armory that nobody is wearing right now (item ids; the same id can be in it twice). */
   stash: GearId[]
+  /** The quests on the quest board right now. */
+  questOffers: QuestOffer[]
+  /** The number used for the next quest id ("q1", "q2"...). */
+  nextQuestNumber: number
+  /** The quest the party is on, or null when nobody is out. */
+  activeQuest: ActiveQuest | null
+  /** How the last quest went, shown once on the quest board, or null. */
+  questResult: QuestResult | null
 }
 
 /**
@@ -68,5 +79,10 @@ export function createNewGame(now: number, seed: number = now): GameState {
     recruits: [],
     recruitsRefreshAt: now,
     stash: [],
+    // The board is empty, so the first tick puts the first quests on it.
+    questOffers: [],
+    nextQuestNumber: 1,
+    activeQuest: null,
+    questResult: null,
   }
 }

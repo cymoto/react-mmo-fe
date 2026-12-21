@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { LOCAL_PLAYER } from './actions'
+import { applyAction } from './applyAction'
 import { readSave, writeSave } from './saveFormat'
 import { createNewGame, SAVE_VERSION } from './gameState'
 import { makeTestAdventurer } from './testAdventurer'
@@ -48,6 +50,10 @@ describe('save format', () => {
       recruits: [],
       recruitsRefreshAt: 1000,
       stash: [],
+      questOffers: [],
+      nextQuestNumber: 1,
+      activeQuest: null,
+      questResult: null,
     })
   })
 
@@ -72,6 +78,22 @@ describe('save format', () => {
       blessingsBought: 0,
     })
     expect(upgraded?.recruits[0].gear).toEqual({ weapon: null, armor: null })
+  })
+
+  it('upgrades a version 4 save (from before quests) with an empty quest board and no quest under way', () => {
+    const { questOffers: _o, nextQuestNumber: _n, activeQuest: _a, questResult: _r, ...older } = createNewGame(1000)
+    const upgraded = readSave(JSON.stringify({ ...older, version: 4, copper: 77 }))
+    expect(upgraded).toEqual({ ...createNewGame(1000), copper: 77 })
+  })
+
+  it('keeps a quest under way when reading back a save', () => {
+    const game = { ...createNewGame(1000), adventurers: [makeTestAdventurer()] }
+    const onQuest = applyAction(
+      applyAction(game, { type: 'tick', now: 1000, player: LOCAL_PLAYER }),
+      { type: 'startQuest', offer: 'q1', party: ['a1'], player: LOCAL_PLAYER },
+    )
+    expect(onQuest.activeQuest).not.toBeNull()
+    expect(readSave(writeSave(onQuest))).toEqual(onQuest)
   })
 
   it('keeps the roster when reading back a save', () => {

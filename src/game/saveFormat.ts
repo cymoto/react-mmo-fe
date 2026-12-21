@@ -41,6 +41,10 @@ function upgradeOldSave(data: unknown): unknown {
   if (isRecord(upgraded) && upgraded.version === 3) {
     upgraded = upgradeToVersion4(upgraded)
   }
+  if (isRecord(upgraded) && upgraded.version === 4) {
+    // Version 5 added quests. Old saves get an empty board, which the first tick fills.
+    upgraded = { ...upgraded, version: 5, questOffers: [], nextQuestNumber: 1, activeQuest: null, questResult: null }
+  }
   return upgraded
 }
 
@@ -112,6 +116,10 @@ function isGameState(data: unknown): data is GameState {
     Array.isArray(data.adventurers) &&
     Array.isArray(data.recruits) &&
     typeof data.recruitsRefreshAt === 'number' &&
-    Array.isArray(data.stash)
+    Array.isArray(data.stash) &&
+    Array.isArray(data.questOffers) &&
+    typeof data.nextQuestNumber === 'number' &&
+    (data.activeQuest === null || isRecord(data.activeQuest)) &&
+    (data.questResult === null || isRecord(data.questResult))
   )
 }

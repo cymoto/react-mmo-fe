@@ -15,7 +15,7 @@ npm run build    # builds into dist/
   - `applyAction(state, action)` returns the new state for every change.
   - Time comes in as an action: `{ type: 'tick', now, player }`.
 - `src/ui/` the React screens. They read the state and send actions, nothing else.
-- `src/content/` (later) the quest event JSON.
+- `src/content/` the quest story JSON (`events.json`, `pieces.json`), copied from Quest. See `src/content/README.md`.
 
 Money is stored as one copper number. 100 copper = 1 bronze, 100 bronze = 1 silver, 100 silver = 1 gold.
 
@@ -26,6 +26,8 @@ The Inn (`src/game/inn.ts`) offers 3 recruits at a time and rolls new ones every
 The Armory (`src/game/gear.ts`, `src/game/armory.ts`) sells weapons and armor. Bought items go into the stash, and you equip them on any adventurer whose stats meet the item's needs (there are no classes). Each adventurer has a weapon slot and an armor slot, and armor adds to Toughness's cut to physical damage. Charisma takes its discount off armory prices too.
 
 The Temple (`src/game/temple.ts`) sells attribute points (the first is 20 bronze, each next one 50% more, per adventurer) and lets you spend them on stats. You can pick a deity (`src/game/deities.ts`, two placeholders for now); switching to a different deity drops Faith to 0 for good. A respec costs 10 bronze per level and puts stats back to their starting values, returning the added points. Gear the new stats can't use goes back to the stash.
+
+Quests (`src/game/questBoard.ts`, `src/game/questRun.ts`) use Quest's tagged story events. The board shows 3 quests, each with a villain, 3 to 5 stops and its own seed. You pick up to 4 adventurers, then at each stop pick a choice, read what happened and continue. The party comes home with 10 bronze and 40 experience each per stop, and half the time one armory item, unless everyone has fallen. The event system lives in `src/game/story/`: the loader checks the content when the game starts, `pickEvent` and `pickLocation` pick by weight with the quest's seeded dice, `composeEvent` fills the blanks and adds the shared choices, and effects, conditions and targets are lookup tables keyed by name. Battle effects (ambush, spawn and so on) are written down on the quest for the battles in phase 6.
 
 The game saves to this browser (localStorage) every 10 seconds and when the tab is hidden or closed. Old saves are upgraded to the current format in `src/game/saveFormat.ts`.
 

@@ -20,6 +20,8 @@ import { nextBuildingCost } from './buildings'
 import type { GameState } from './gameState'
 import { copperPerSecond } from './income'
 import { isRosterFull, recruitPrice, refreshInnIfDue } from './inn'
+import { fillQuestBoard } from './questBoard'
+import { continueQuest, isOnQuest, pickChoice, startQuest } from './questRun'
 import { buyAttributePoint, chooseDeity, respec, spendAttributePoint } from './temple'
 
 const MILLISECONDS_PER_SECOND = 1000
@@ -31,9 +33,9 @@ export const MAX_AWAY_SECONDS = 8 * 60 * 60
 export function applyAction(state: GameState, action: Action): GameState {
   switch (action.type) {
     case 'tick':
-      return refreshInnIfDue(payIncome(state, action), action.now)
+      return fillQuestBoard(refreshInnIfDue(payIncome(state, action), action.now))
     case 'resume':
-      return refreshInnIfDue(payAwayEarnings(state, action), action.now)
+      return fillQuestBoard(refreshInnIfDue(payAwayEarnings(state, action), action.now))
     case 'buyBuilding':
       return buyBuilding(state, action)
     case 'dismissAwayEarnings':
@@ -58,6 +60,15 @@ export function applyAction(state: GameState, action: Action): GameState {
       return chooseDeity(state, action)
     case 'respec':
       return respec(state, action)
+    // Quests (questRun.ts)
+    case 'startQuest':
+      return startQuest(state, action)
+    case 'pickChoice':
+      return pickChoice(state, action)
+    case 'continueQuest':
+      return continueQuest(state, action)
+    case 'dismissQuestResult':
+      return { ...state, questResult: null }
   }
 }
 
@@ -136,10 +147,13 @@ function hireRecruit(state: GameState, action: HireRecruitAction): GameState {
   }
 }
 
-/** Lets an adventurer go: their gear goes back to the stash, then they leave the roster. */
+/**
+ * Lets an adventurer go: their gear goes back to the stash, then they leave the roster.
+ * Nobody can be let go while they're away on a quest.
+ */
 function dismissAdventurer(state: GameState, action: DismissAdventurerAction): GameState {
   const adventurer = findAdventurer(state.adventurers, action.adventurer)
-  if (!adventurer) return state
+  if (!adventurer || isOnQuest(state, adventurer.id)) return state
   const withGearBack = returnAllGear(state, adventurer)
   return { ...withGearBack, adventurers: withoutAdventurer(withGearBack.adventurers, adventurer.id) }
 }

@@ -1,0 +1,85 @@
+import { LOCAL_PLAYER } from '../game/actions'
+import { findAdventurer } from '../game/adventurers'
+import type { ActiveQuest } from '../game/questRun'
+import { maxHp, STAT_INFO, STAT_NAMES, type Stats } from '../game/stats'
+import type { Game } from './useGame'
+
+/**
+ * One stop of the quest under way: the party, the event's text, and either
+ * its choices or, once you've picked, what happened and a Continue button.
+ */
+export function QuestStop({ quest, game }: { quest: ActiveQuest; game: Game }) {
+  return (
+    <>
+      <p className="shop-detail">
+        Stop <strong>{quest.stopsDone + 1}</strong> of <strong>{quest.stops}</strong> · Villain:{' '}
+        <strong>{quest.villain}</strong>
+      </p>
+      <PartyStatus quest={quest} game={game} />
+      <article className="story-card">
+        <h3>{quest.event.title}</h3>
+        <p>{quest.event.text}</p>
+        {quest.outcome === null ? <Choices quest={quest} game={game} /> : <Outcome quest={quest} game={game} />}
+      </article>
+    </>
+  )
+}
+
+/** A button for each choice. Picking one runs it. */
+function Choices({ quest, game }: { quest: ActiveQuest; game: Game }) {
+  const pick = (choice: number) => game.send({ type: 'pickChoice', quest: quest.id, choice, player: LOCAL_PLAYER })
+  return (
+    <div className="button-column story-choices">
+      {quest.event.choices.map((choice, index) => (
+        <button key={index} type="button" className="small-button story-choice" onClick={() => pick(index)}>
+          {choice.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** What happened after the choice, then Continue (or Head home after the last stop). */
+function Outcome({ quest, game }: { quest: ActiveQuest; game: Game }) {
+  const goOn = () => game.send({ type: 'continueQuest', quest: quest.id, player: LOCAL_PLAYER })
+  const isLastStop = quest.stopsDone + 1 >= quest.stops
+  return (
+    <>
+      <div className="story-outcome">
+        {(quest.outcome ?? []).map((line, index) => (
+          <p key={index}>{line}</p>
+        ))}
+      </div>
+      <button type="button" className="buy-button" onClick={goOn}>
+        {isLastStop ? 'Head home' : 'Continue'}
+      </button>
+    </>
+  )
+}
+
+/** Each party member's name, HP on this quest, and any stat changes events gave them. */
+function PartyStatus({ quest, game }: { quest: ActiveQuest; game: Game }) {
+  return (
+    <ul className="income-list">
+      {quest.party.map((id) => {
+        const adventurer = findAdventurer(game.state.adventurers, id)
+        if (!adventurer) return null
+        return (
+          <li key={id}>
+            <span>{adventurer.name}</span>
+            <span>
+              {bonusText(quest.statBonus[id] ?? {})} HP {quest.hp[id]} / {maxHp(adventurer.stats, adventurer.level)}
+            </span>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+/** Like "+2 STR, -1 FAI", or nothing when there are no changes. */
+function bonusText(bonus: Partial<Stats>): string {
+  return STAT_NAMES.filter((name) => bonus[name])
+    .map((name) => `${bonus[name]! > 0 ? '+' : ''}${bonus[name]} ${STAT_INFO[name].short}`)
+    .join(', ')
+}

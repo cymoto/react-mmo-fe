@@ -284,3 +284,29 @@ body {
 .small-button-picked:disabled { opacity: 1; border-color: var(--teal); color: var(--teal); cursor: default; }
 
 .adventurer-gear { margin: 0; color: var(--soft); font-size: 14px; }
+
+/* The quest board and quest stops. */
+.party-picker { justify-content: flex-start; margin-top: 8px; }
+.small-button-on { border-color: var(--teal); color: var(--teal); background: rgba(20, 184, 166, 0.35); }
+
+.story-card {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+}
+
+.story-card h3 { margin: 0 0 8px; color: var(--teal); }
+.story-card p { margin: 0 0 12px; }
+.story-choices { margin-top: 4px; }
+.story-choice { text-align: left; padding: 10px 14px; }
+
+.story-outcome {
+  margin: 4px 0 16px;
+  padding: 12px 16px;
+  border-left: 3px solid var(--teal);
+  background: rgba(20, 184, 166, 0.08);
+}
+
+.story-outcome p { margin: 0 0 8px; }
+.story-outcome p:last-child { margin-bottom: 0; }
