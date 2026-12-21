@@ -1,0 +1,19 @@
+/**
+ * A small battle for tests: an open 8 by 6 map with the units a test gives.
+ * Only test files use this.
+ */
+import type { Battle } from './battleState'
+import type { BattleUnit } from './units'
+
+export function makeTestBattle(units: BattleUnit[], overrides: Partial<Battle> = {}): Battle {
+  return {
+    map: { cols: 8, rows: 6, walls: [] },
+    units,
+    turn: 1,
+    result: 'fighting',
+    start: [],
+    enemyPhasesDone: 0,
+    log: [],
+    ...overrides,
+  }
+}

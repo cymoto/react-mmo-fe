@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LOCAL_PLAYER } from './actions'
+import { playBattle } from './battle/testBattlePlayer'
 import { createNewGame, type GameState } from './gameState'
 import { fillQuestBoard } from './questBoard'
 import { continueQuest, isOnQuest, MAX_PARTY, pickChoice, startQuest } from './questRun'
@@ -8,8 +9,10 @@ import { makeTestEvent, makeTestLibrary } from './story/testStory'
 import { makeTestAdventurer } from './testAdventurer'
 
 const stats = { strength: 1, intelligence: 1, agility: 1, wisdom: 1, faith: 1, charisma: 1, toughness: 1 }
-const mira = makeTestAdventurer({ id: 'a1', name: 'Mira' })
-const bram = makeTestAdventurer({ id: 'a2', name: 'Bram' })
+// Strong enough to win the battle at the end of a quest on their own.
+const strong = { ...stats, strength: 9, toughness: 9, agility: 4 }
+const mira = makeTestAdventurer({ id: 'a1', name: 'Mira', stats: strong })
+const bram = makeTestAdventurer({ id: 'a2', name: 'Bram', stats: strong })
 
 const healAndHurt = makeTestEvent({
   id: 'fork',
@@ -145,10 +148,10 @@ describe('pickChoice', () => {
 })
 
 describe('continueQuest', () => {
-  /** Plays the whole quest by always taking the first choice. */
+  /** Plays the whole quest by always taking the first choice, and plays the battle at the end. */
   function playToEnd(state: GameState): GameState {
     let current = state
-    while (current.activeQuest) current = next(pick(current, 0))
+    while (current.activeQuest) current = next(current.activeQuest.battle ? playBattle(current) : pick(current, 0))
     return current
   }
 

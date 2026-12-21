@@ -45,6 +45,11 @@ function upgradeOldSave(data: unknown): unknown {
     // Version 5 added quests. Old saves get an empty board, which the first tick fills.
     upgraded = { ...upgraded, version: 5, questOffers: [], nextQuestNumber: 1, activeQuest: null, questResult: null }
   }
+  if (isRecord(upgraded) && upgraded.version === 5) {
+    // Version 6 added grid battles. A quest under way in an old save is at an event stop, so it has no battle.
+    const quest = upgraded.activeQuest
+    upgraded = { ...upgraded, version: 6, activeQuest: isRecord(quest) ? { ...quest, battle: null } : quest }
+  }
   return upgraded
 }
 

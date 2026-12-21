@@ -1,16 +1,18 @@
 /**
  * Playing a quest: start it with a party, make a choice at each stop, and come home.
  *
- * A quest is a few stops in a row. Each stop is one random story event
- * (battle stops come in phase 6). At a stop you pick a choice, read what
- * happened, then continue. After the last stop the party comes home with
- * the reward, unless everyone has fallen.
+ * A quest is a few stops in a row. Each stop but the last is one random
+ * story event: you pick a choice, read what happened, then continue. The
+ * last stop is a grid battle against the quest's villain (see battleStop.ts).
+ * After it the party comes home with the reward, unless everyone has fallen.
  *
  * Every roll on a quest uses the quest's own seeded dice, and the dice's
  * seed is saved in the quest after each step.
  */
 import type { ContinueQuestAction, PickChoiceAction, StartQuestAction } from './actions'
 import { findAdventurer, replaceAdventurer } from './adventurers'
+import type { Battle } from './battle/battleState'
+import { isBattleStop, withBattle } from './battleStop'
 import type { GameState } from './gameState'
 import { GEAR_IDS, type GearId } from './gear'
 import { addExperience } from './levels'
@@ -48,9 +50,11 @@ export interface ActiveQuest extends StoryRun {
   usedGroups: string[]
   /** Where the last stop was, so the next one is likely somewhere else. */
   lastLocation: string | null
-  /** The event at the current stop. */
+  /** The event at the current stop. At the battle stop it's still the last event, but the screen shows the battle instead. */
   event: ComposedEvent
-  /** What happened after your choice, or null while you're still choosing. */
+  /** The grid battle at a battle stop, or null at an event stop. */
+  battle: Battle | null
+  /** What happened after your choice (or how the battle went), or null while it's still going. */
   outcome: string[] | null
 }
 
@@ -118,6 +122,7 @@ function newQuest(state: GameState, offer: QuestOffer, party: readonly string[])
     nextFight: emptyNextFight(),
     usedGroups: [],
     lastLocation: null,
+    battle: null,
     outcome: null,
   }
 }
@@ -125,7 +130,7 @@ function newQuest(state: GameState, offer: QuestOffer, party: readonly string[])
 /** Runs the picked choice and keeps what happened, ready for "Continue". */
 export function pickChoice(state: GameState, action: PickChoiceAction): GameState {
   const quest = state.activeQuest
-  if (!quest || quest.id !== action.quest || quest.outcome !== null) return state
+  if (!quest || quest.id !== action.quest || quest.outcome !== null || quest.battle) return state
   const choice = quest.event.choices[action.choice]
   if (!choice) return state
 
@@ -140,8 +145,14 @@ export function continueQuest(state: GameState, action: ContinueQuestAction, lib
   if (!quest || quest.id !== action.quest || quest.outcome === null) return state
 
   const stopsDone = quest.stopsDone + 1
-  if (stopsDone >= quest.stops) return comeHome(state, quest)
-  return { ...state, activeQuest: nextStop({ ...quest, stopsDone, outcome: null }, state, library) }
+  if (stopsDone >= quest.stops || everyoneFell(quest)) return comeHome(state, quest)
+  const leaving = { ...quest, stopsDone, outcome: null, battle: null }
+  if (isBattleStop(stopsDone, quest.stops)) return { ...state, activeQuest: withBattle(leaving, state.adventurers, library) }
+  return { ...state, activeQuest: nextStop(leaving, state, library) }
+}
+
+function everyoneFell(quest: StoryRun): boolean {
+  return quest.party.every((id) => (quest.hp[id] ?? 0) <= 0)
 }
 
 /**
@@ -202,8 +213,7 @@ function runOf(quest: StoryRun): StoryRun {
  * member the experience, and maybe add an item to the stash. If everyone fell, nothing.
  */
 function comeHome(state: GameState, quest: ActiveQuest): GameState {
-  const everyoneFell = quest.party.every((id) => (quest.hp[id] ?? 0) <= 0)
-  if (everyoneFell) {
+  if (everyoneFell(quest)) {
     const result: QuestResult = { name: quest.name, cameHome: false, copper: 0, experience: 0, loot: null }
     return { ...state, activeQuest: null, questResult: result }
   }

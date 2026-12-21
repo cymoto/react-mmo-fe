@@ -86,6 +86,18 @@ describe('save format', () => {
     expect(upgraded).toEqual({ ...createNewGame(1000), copper: 77 })
   })
 
+  it('upgrades a version 5 save (from before battles): a quest under way has no battle yet', () => {
+    const game = { ...createNewGame(1000), adventurers: [makeTestAdventurer()] }
+    const onQuest = applyAction(
+      applyAction(game, { type: 'tick', now: 1000, player: LOCAL_PLAYER }),
+      { type: 'startQuest', offer: 'q1', party: ['a1'], player: LOCAL_PLAYER },
+    )
+    const { battle: _b, ...olderQuest } = onQuest.activeQuest!
+    const upgraded = readSave(JSON.stringify({ ...onQuest, version: 5, activeQuest: olderQuest }))
+    expect(upgraded).toEqual(onQuest)
+    expect(readSave(JSON.stringify({ ...createNewGame(1000), version: 5 }))).toEqual(createNewGame(1000))
+  })
+
   it('keeps a quest under way when reading back a save', () => {
     const game = { ...createNewGame(1000), adventurers: [makeTestAdventurer()] }
     const onQuest = applyAction(

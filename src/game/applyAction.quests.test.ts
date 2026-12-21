@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest'
 import { LOCAL_PLAYER } from './actions'
 import { applyAction } from './applyAction'
+import { playBattle } from './battle/testBattlePlayer'
 import { createNewGame, type GameState } from './gameState'
 import { QUEST_BOARD_SIZE } from './questBoard'
 import { makeTestAdventurer } from './testAdventurer'
@@ -12,7 +13,9 @@ import { makeTestAdventurer } from './testAdventurer'
 const START = 1_766_282_400_000
 
 function hiredGame(seed: number): GameState {
-  const party = ['a1', 'a2', 'a3'].map((id, i) => makeTestAdventurer({ id, name: ['Mira', 'Bram', 'Tess'][i] }))
+  // Strong enough to win the battle at the end of a quest.
+  const stats = { strength: 9, intelligence: 1, agility: 4, wisdom: 2, faith: 1, charisma: 1, toughness: 9 }
+  const party = ['a1', 'a2', 'a3'].map((id, i) => makeTestAdventurer({ id, name: ['Mira', 'Bram', 'Tess'][i], stats }))
   const game = { ...createNewGame(START, seed), adventurers: party }
   return applyAction(game, { type: 'tick', now: START, player: LOCAL_PLAYER })
 }
@@ -29,7 +32,7 @@ describe('the quest board on tick', () => {
 })
 
 describe('a whole quest with the real events', () => {
-  /** Starts the first quest on the board and always takes the last choice, to the end. */
+  /** Starts the first quest on the board, always takes the last choice, and plays the battle at the end. */
   function play(seed: number): { start: GameState; end: GameState; stopsSeen: number } {
     const start = applyAction(hiredGame(seed), { type: 'startQuest', offer: 'q1', party: ['a1', 'a2', 'a3'], player: LOCAL_PLAYER })
     let state = start
@@ -37,6 +40,10 @@ describe('a whole quest with the real events', () => {
     while (state.activeQuest) {
       const quest = state.activeQuest
       stopsSeen++
+      if (quest.battle) {
+        state = applyAction(playBattle(state), { type: 'continueQuest', quest: quest.id, player: LOCAL_PLAYER })
+        continue
+      }
       expect(quest.event.choices.length).toBeGreaterThan(0)
       // No blank is left unfilled in what the player reads.
       expect(quest.event.text).not.toMatch(/\{\w+\}/)

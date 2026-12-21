@@ -6,6 +6,7 @@
  * network to a server that runs the same rules (multiplayer).
  */
 import type { BuildingKind } from './buildings'
+import type { Tile } from './battle/grid'
 import type { GearSlot } from './gear'
 
 /** The id used for the one player in single player. Multiplayer gives each player their own. */
@@ -142,6 +143,60 @@ export interface DismissQuestResultAction {
   player: string
 }
 
+/** Battle: walk an adventurer to a tile on the grid. */
+export interface MoveUnitAction {
+  type: 'moveUnit'
+  quest: string
+  /** The adventurer's id, like "a3". */
+  unit: string
+  to: Tile
+  player: string
+}
+
+/** Battle: take back a move, as long as the adventurer hasn't acted yet. */
+export interface CancelMoveAction {
+  type: 'cancelMove'
+  quest: string
+  unit: string
+  player: string
+}
+
+/** Battle: hit an enemy in reach. */
+export interface AttackUnitAction {
+  type: 'attackUnit'
+  quest: string
+  unit: string
+  /** The enemy's id, like "e2" or "boss". */
+  target: string
+  player: string
+}
+
+/** Battle: cast a spell or miracle on a target in range. */
+export interface CastSpellAction {
+  type: 'castSpell'
+  quest: string
+  unit: string
+  /** The spell's id from battle/spells.ts, like "firebolt". */
+  spell: string
+  target: string
+  player: string
+}
+
+/** Battle: the adventurer does nothing more this turn. */
+export interface WaitUnitAction {
+  type: 'waitUnit'
+  quest: string
+  unit: string
+  player: string
+}
+
+/** Battle: end your turn, so the enemies take theirs. */
+export interface EndTurnAction {
+  type: 'endTurn'
+  quest: string
+  player: string
+}
+
 export type Action =
   | TickAction
   | ResumeAction
@@ -160,3 +215,9 @@ export type Action =
   | PickChoiceAction
   | ContinueQuestAction
   | DismissQuestResultAction
+  | MoveUnitAction
+  | CancelMoveAction
+  | AttackUnitAction
+  | CastSpellAction
+  | WaitUnitAction
+  | EndTurnAction

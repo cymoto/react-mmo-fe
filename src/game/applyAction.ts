@@ -16,6 +16,8 @@ import type {
 } from './actions'
 import { findAdventurer, withoutAdventurer } from './adventurers'
 import { buyGear, equipGear, returnAllGear, unequipGear } from './armory'
+import { attackUnit, cancelMove, castSpell, endTurn, moveUnit, waitUnit } from './battle/playerTurn'
+import { runBattleCommand } from './battleStop'
 import { nextBuildingCost } from './buildings'
 import type { GameState } from './gameState'
 import { copperPerSecond } from './income'
@@ -69,6 +71,19 @@ export function applyAction(state: GameState, action: Action): GameState {
       return continueQuest(state, action)
     case 'dismissQuestResult':
       return { ...state, questResult: null }
+    // Grid battles (battle/playerTurn.ts, run on the quest's battle by battleStop.ts)
+    case 'moveUnit':
+      return runBattleCommand(state, action.quest, (battle) => moveUnit(battle, action.unit, action.to))
+    case 'cancelMove':
+      return runBattleCommand(state, action.quest, (battle) => cancelMove(battle, action.unit))
+    case 'attackUnit':
+      return runBattleCommand(state, action.quest, (battle, dice) => attackUnit(battle, action.unit, action.target, dice))
+    case 'castSpell':
+      return runBattleCommand(state, action.quest, (battle, dice) => castSpell(battle, action.unit, action.spell, action.target, dice))
+    case 'waitUnit':
+      return runBattleCommand(state, action.quest, (battle, dice) => waitUnit(battle, action.unit, dice))
+    case 'endTurn':
+      return runBattleCommand(state, action.quest, (battle, dice) => endTurn(battle, dice))
   }
 }
 

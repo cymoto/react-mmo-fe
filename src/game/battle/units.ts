@@ -1,0 +1,164 @@
+/**
+ * Battle units: the adventurers and enemies standing on the grid.
+ *
+ * A unit is plain data, like everything in the game state. It holds the
+ * fighting numbers worked out when the battle starts (stats plus gear plus
+ * quest stat changes), so the battle rules don't need to look anything up.
+ */
+import type { Adventurer } from '../adventurers'
+import { gearBonus, physicalDefense } from '../gear'
+import { maxDivinity, maxMp, STAT_NAMES, type Stats } from '../stats'
+import type { DamageKind } from './combat'
+import { BOSS_BASE_HP, BOSS_HP_PER_ADVENTURER, BOSSES, ENEMIES, type EnemyStats } from './enemies'
+import type { Tile } from './grid'
+import { spellsKnown, type SpellId } from './spells'
+
+export type Side = 'party' | 'enemy'
+
+export interface BattleUnit {
+  /** The adventurer's id (like "a3"), "e1", "e2"... for enemies, or "boss". */
+  id: string
+  side: Side
+  name: string
+  /** "adventurer", "boss", or the enemy kind like "skeleton". Screens use it to pick a picture. */
+  kind: string
+  tile: Tile
+  hp: number
+  maxHp: number
+  mp: number
+  maxMp: number
+  divinity: number
+  maxDivinity: number
+  /** Physical hit power: Strength plus weapon. */
+  attack: number
+  /** Spell power: Intelligence plus gear. */
+  spellPower: number
+  /** Miracle power: Faith plus gear. */
+  miraclePower: number
+  /** Cuts physical damage taken: Toughness plus armor. */
+  defense: number
+  /** Cuts magic damage taken: Wisdom. Also how much MP comes back each turn (half of it). */
+  resistance: number
+  /** Dodge chance against physical hits. */
+  agility: number
+  attackKind: DamageKind
+  /** How far away a normal attack reaches, in steps (1 = next to you). */
+  attackRange: number
+  /** How many tiles the unit can walk each turn. */
+  moveRange: number
+  spells: SpellId[]
+  /** True once the unit has walked this turn (or acted, which ends its move too). */
+  moved: boolean
+  /** True once the unit has attacked, cast or waited this turn. It's greyed out until next turn. */
+  acted: boolean
+  /** Where the unit stood before walking this turn, so the move can be taken back before acting. */
+  movedFrom: Tile | null
+}
+
+/** Units walk 3 tiles, plus 1 for every 5 Agility. */
+export const BASE_MOVE = 3
+export const AGILITY_PER_EXTRA_MOVE = 5
+
+export function moveRangeFor(agility: number): number {
+  return BASE_MOVE + Math.floor(agility / AGILITY_PER_EXTRA_MOVE)
+}
+
+/** Weapons that hit from further than the next tile, and how far. */
+const WEAPON_RANGE: Record<string, number> = { 'hunting-bow': 2 }
+
+/**
+ * An adventurer stepping onto the grid. `hp` is what they have left on the
+ * quest; MP and Divinity start full. `bonus` is the quest's stat changes.
+ */
+export function unitFromAdventurer(adventurer: Adventurer, hp: number, bonus: Partial<Stats>, tile: Tile): BattleUnit {
+  const stats = withBonus(adventurer.stats, bonus)
+  const geared = { ...adventurer, stats }
+  const mp = maxMp(stats)
+  const divinity = maxDivinity(stats)
+  return {
+    ...notYetMoved(),
+    id: adventurer.id,
+    side: 'party',
+    name: adventurer.name,
+    kind: 'adventurer',
+    tile,
+    hp,
+    maxHp: hp,
+    mp,
+    maxMp: mp,
+    divinity,
+    maxDivinity: divinity,
+    attack: stats.strength + gearBonus(geared, 'attack'),
+    spellPower: stats.intelligence + gearBonus(geared, 'spellPower'),
+    miraclePower: stats.faith + gearBonus(geared, 'miraclePower'),
+    defense: physicalDefense(geared),
+    resistance: stats.wisdom,
+    agility: stats.agility,
+    attackKind: 'physical',
+    attackRange: WEAPON_RANGE[adventurer.gear.weapon ?? ''] ?? 1,
+    moveRange: moveRangeFor(stats.agility),
+    spells: spellsKnown(stats.intelligence, adventurer.deity),
+  }
+}
+
+/** One enemy of a kind from enemies.ts, at full HP. */
+export function enemyUnit(kind: string, id: string, tile: Tile): BattleUnit {
+  return unitFromStats(ENEMIES[kind], kind, id, tile)
+}
+
+/**
+ * The villain as a boss. Its HP grows with the party's size, then changes by
+ * `hpPercent` (quest events like "the abbot is weakened" give -10 and so on).
+ */
+export function bossUnit(villain: string, partySize: number, hpPercent: number, tile: Tile): BattleUnit {
+  const baseHp = BOSS_BASE_HP + BOSS_HP_PER_ADVENTURER * partySize
+  const hp = Math.max(1, Math.round((baseHp * (100 + hpPercent)) / 100))
+  const stats: EnemyStats = { ...ENEMIES.skeleton, ...BOSSES[villain], name: capitalizeFirst(villain), hp }
+  return unitFromStats(stats, 'boss', 'boss', tile)
+}
+
+function unitFromStats(stats: EnemyStats, kind: string, id: string, tile: Tile): BattleUnit {
+  return {
+    ...notYetMoved(),
+    id,
+    side: 'enemy',
+    name: stats.name,
+    kind,
+    tile,
+    hp: stats.hp,
+    maxHp: stats.hp,
+    mp: 0,
+    maxMp: 0,
+    divinity: 0,
+    maxDivinity: 0,
+    attack: stats.attack,
+    spellPower: stats.spellPower,
+    miraclePower: 0,
+    defense: stats.defense,
+    resistance: stats.resistance,
+    agility: stats.agility,
+    attackKind: stats.attackKind,
+    attackRange: stats.range,
+    moveRange: stats.move,
+    spells: [],
+  }
+}
+
+function notYetMoved(): Pick<BattleUnit, 'moved' | 'acted' | 'movedFrom'> {
+  return { moved: false, acted: false, movedFrom: null }
+}
+
+/** The stats with the quest's changes added, never below 0. */
+function withBonus(stats: Stats, bonus: Partial<Stats>): Stats {
+  const result = { ...stats }
+  for (const name of STAT_NAMES) result[name] = Math.max(0, stats[name] + (bonus[name] ?? 0))
+  return result
+}
+
+function capitalizeFirst(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+export function isAlive(unit: BattleUnit): boolean {
+  return unit.hp > 0
+}

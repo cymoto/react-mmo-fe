@@ -1,0 +1,79 @@
+import { describe, expect, it } from 'vitest'
+import { makeTestAdventurer } from '../testAdventurer'
+import { bossUnit, enemyUnit, moveRangeFor, unitFromAdventurer } from './units'
+
+const stats = { strength: 4, intelligence: 3, agility: 5, wisdom: 2, faith: 2, charisma: 1, toughness: 3 }
+
+describe('moveRangeFor', () => {
+  it('is 3 tiles plus 1 for every 5 Agility', () => {
+    expect(moveRangeFor(0)).toBe(3)
+    expect(moveRangeFor(4)).toBe(3)
+    expect(moveRangeFor(5)).toBe(4)
+    expect(moveRangeFor(10)).toBe(5)
+  })
+})
+
+describe('unitFromAdventurer', () => {
+  const mira = makeTestAdventurer({ id: 'a1', name: 'Mira', stats, gear: { weapon: 'short-sword', armor: 'mage-robe' } })
+
+  it('brings the adventurer in with their quest HP and full MP and Divinity', () => {
+    const unit = unitFromAdventurer(mira, 12, {}, { x: 1, y: 2 })
+    expect(unit).toMatchObject({ id: 'a1', side: 'party', name: 'Mira', hp: 12, tile: { x: 1, y: 2 } })
+    expect(unit.maxMp).toBe(2 * 3 + 2)
+    expect(unit.mp).toBe(unit.maxMp)
+    expect(unit.divinity).toBe(4)
+  })
+
+  it('adds gear bonuses to the fighting numbers', () => {
+    const unit = unitFromAdventurer(mira, 12, {}, { x: 0, y: 0 })
+    // Short sword +3 attack; mage robe +1 armor and +2 spell power.
+    expect(unit.attack).toBe(4 + 3)
+    expect(unit.defense).toBe(3 + 1)
+    expect(unit.spellPower).toBe(3 + 2)
+    expect(unit.resistance).toBe(2)
+    expect(unit.moveRange).toBe(4)
+  })
+
+  it('counts stat changes from the quest', () => {
+    const unit = unitFromAdventurer(mira, 12, { strength: 2, agility: -1 }, { x: 0, y: 0 })
+    expect(unit.attack).toBe(6 + 3)
+    expect(unit.agility).toBe(4)
+    expect(unit.moveRange).toBe(3)
+  })
+
+  it('shoots 2 tiles with a bow and hits 1 tile with anything else', () => {
+    const archer = makeTestAdventurer({ stats, gear: { weapon: 'hunting-bow', armor: null } })
+    expect(unitFromAdventurer(archer, 10, {}, { x: 0, y: 0 }).attackRange).toBe(2)
+    expect(unitFromAdventurer(mira, 10, {}, { x: 0, y: 0 }).attackRange).toBe(1)
+  })
+
+  it('knows Firebolt with Intelligence 3 or more, and their deity’s miracle', () => {
+    expect(unitFromAdventurer(mira, 10, {}, { x: 0, y: 0 }).spells).toEqual(['firebolt'])
+    const priest = makeTestAdventurer({ stats: { ...stats, intelligence: 1 }, deity: 'sun' })
+    expect(unitFromAdventurer(priest, 10, {}, { x: 0, y: 0 }).spells).toEqual(['sunlight'])
+  })
+})
+
+describe('enemyUnit', () => {
+  it('makes an enemy from its stat block at full HP', () => {
+    const skeleton = enemyUnit('skeleton', 'e1', { x: 6, y: 1 })
+    expect(skeleton).toMatchObject({ id: 'e1', side: 'enemy', kind: 'skeleton', name: 'Skeleton', tile: { x: 6, y: 1 } })
+    expect(skeleton.hp).toBe(skeleton.maxHp)
+  })
+})
+
+describe('bossUnit', () => {
+  it('names the boss after the villain and gives it more HP for a bigger party', () => {
+    const small = bossUnit('the Bone Abbot', 1, 0, { x: 7, y: 2 })
+    const big = bossUnit('the Bone Abbot', 4, 0, { x: 7, y: 2 })
+    expect(small).toMatchObject({ id: 'boss', kind: 'boss', name: 'The Bone Abbot', side: 'enemy' })
+    expect(big.maxHp).toBeGreaterThan(small.maxHp)
+  })
+
+  it('changes the boss’s HP by the percent quest events gave', () => {
+    const plain = bossUnit('Lady Marrow', 2, 0, { x: 7, y: 2 })
+    const weaker = bossUnit('Lady Marrow', 2, -20, { x: 7, y: 2 })
+    expect(weaker.maxHp).toBe(Math.round(plain.maxHp * 0.8))
+    expect(weaker.hp).toBe(weaker.maxHp)
+  })
+})

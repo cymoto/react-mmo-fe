@@ -1,0 +1,79 @@
+import { describe, expect, it } from 'vitest'
+import { SeededDice } from '../random'
+import { findUnit } from './battleState'
+import { runEnemyPhase } from './enemyPhase'
+import { makeTestBattle } from './testBattle'
+import { makeTestUnit } from './testUnit'
+
+const mira = makeTestUnit({ id: 'a1', name: 'Mira', tile: { x: 0, y: 0 }, hp: 20, defense: 1 })
+const bram = makeTestUnit({ id: 'a2', name: 'Bram', tile: { x: 0, y: 5 }, hp: 20, defense: 1 })
+const skeleton = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Skeleton', tile: { x: 1, y: 0 }, attack: 3 })
+const dice = () => new SeededDice(9)
+
+describe('runEnemyPhase', () => {
+  it('an enemy next to an adventurer hits them without moving', () => {
+    const after = runEnemyPhase(makeTestBattle([mira, bram, skeleton]), dice())
+    expect(findUnit(after, 'e1')!.tile).toEqual({ x: 1, y: 0 })
+    // 3 + 3 attack - 1 defense = 5.
+    expect(findUnit(after, 'a1')!.hp).toBe(15)
+    expect(after.log).toContain('Skeleton hits Mira for 5.')
+    expect(after.enemyPhasesDone).toBe(1)
+  })
+
+  it('walks toward the nearest adventurer and hits them once next to them', () => {
+    const far = { ...skeleton, tile: { x: 4, y: 0 } }
+    const after = runEnemyPhase(makeTestBattle([mira, bram, far]), dice())
+    expect(findUnit(after, 'e1')!.tile).toEqual({ x: 1, y: 0 })
+    expect(findUnit(after, 'a1')!.hp).toBe(15)
+  })
+
+  it('only walks closer when it can’t reach anyone this turn', () => {
+    const veryFar = { ...skeleton, tile: { x: 7, y: 0 } }
+    const after = runEnemyPhase(makeTestBattle([mira, bram, veryFar]), dice())
+    expect(findUnit(after, 'e1')!.tile).toEqual({ x: 4, y: 0 })
+    expect(findUnit(after, 'a1')!.hp).toBe(20)
+  })
+
+  it('an enemy with range hits from where it stands', () => {
+    const archer = { ...skeleton, tile: { x: 3, y: 0 }, attackRange: 3 }
+    const after = runEnemyPhase(makeTestBattle([mira, bram, archer]), dice())
+    expect(findUnit(after, 'e1')!.tile).toEqual({ x: 3, y: 0 })
+    expect(findUnit(after, 'a1')!.hp).toBe(15)
+  })
+
+  it('never walks through an adventurer', () => {
+    // Mira stands in a corridor; the skeleton can't pass her to reach Bram behind.
+    const map = { cols: 8, rows: 6, walls: [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }] }
+    const blocker = { ...mira, tile: { x: 1, y: 0 } }
+    const behind = { ...bram, tile: { x: 0, y: 0 }, hp: 1 }
+    const enemy = { ...skeleton, tile: { x: 3, y: 0 } }
+    const after = runEnemyPhase(makeTestBattle([blocker, behind, enemy], { map }), dice())
+    expect(findUnit(after, 'a2')!.hp).toBe(1)
+  })
+
+  it('loses the battle when every adventurer falls', () => {
+    const weak = { ...mira, hp: 2 }
+    const after = runEnemyPhase(makeTestBattle([weak, { ...bram, hp: 0 }, skeleton]), dice())
+    expect(after.result).toBe('lost')
+    expect(after.log).toContain('Mira falls.')
+  })
+
+  it('a head start means the enemies skip their first turn', () => {
+    const battle = makeTestBattle([mira, bram, skeleton], { start: ['headstart'] })
+    const after = runEnemyPhase(battle, dice())
+    expect(findUnit(after, 'a1')!.hp).toBe(20)
+    expect(after.enemyPhasesDone).toBe(1)
+    expect(findUnit(runEnemyPhase(after, dice()), 'a1')!.hp).toBe(15)
+  })
+
+  it('a shield halves the damage in the first enemy turn', () => {
+    const battle = makeTestBattle([mira, bram, skeleton], { start: ['shield'] })
+    expect(findUnit(runEnemyPhase(battle, dice()), 'a1')!.hp).toBe(17)
+  })
+
+  it('slow enemies walk 1 tile less in their first turn', () => {
+    const far = { ...skeleton, tile: { x: 4, y: 0 } }
+    const battle = makeTestBattle([mira, bram, far], { start: ['slow'] })
+    expect(findUnit(runEnemyPhase(battle, dice()), 'e1')!.tile).toEqual({ x: 2, y: 0 })
+  })
+})

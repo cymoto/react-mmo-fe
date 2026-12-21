@@ -1,0 +1,116 @@
+import { describe, expect, it } from 'vitest'
+import { SeededDice } from '../random'
+import { findUnit, moveTargets } from './battleState'
+import { attackUnit, cancelMove, castSpell, endTurn, moveUnit, waitUnit } from './playerTurn'
+import { makeTestBattle } from './testBattle'
+import { makeTestUnit } from './testUnit'
+
+const mira = makeTestUnit({ id: 'a1', name: 'Mira', tile: { x: 0, y: 0 }, attack: 4 })
+const bram = makeTestUnit({ id: 'a2', name: 'Bram', tile: { x: 0, y: 2 } })
+const skeleton = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Skeleton', kind: 'skeleton', tile: { x: 7, y: 5 }, hp: 12, maxHp: 12 })
+const dice = () => new SeededDice(5)
+
+describe('moveTargets', () => {
+  it('reaches tiles in range, walks through allies but never ends on anyone', () => {
+    const battle = makeTestBattle([mira, { ...bram, tile: { x: 1, y: 0 } }, { ...skeleton, tile: { x: 0, y: 1 } }])
+    const targets = moveTargets(battle, findUnit(battle, 'a1')!)
+    // Through Bram at 1,0 to 2,0 and 3,0.
+    expect(targets.has('3,0')).toBe(true)
+    expect(targets.has('1,0')).toBe(false)
+    // The skeleton at 0,1 blocks the way down.
+    expect(targets.has('0,1')).toBe(false)
+    expect(targets.get('0,0')).toEqual([{ x: 0, y: 0 }])
+  })
+})
+
+describe('moveUnit', () => {
+  const battle = makeTestBattle([mira, bram, skeleton])
+
+  it('walks an adventurer to a tile in range and remembers where they came from', () => {
+    const moved = moveUnit(battle, 'a1', { x: 2, y: 1 })
+    expect(findUnit(moved, 'a1')).toMatchObject({ tile: { x: 2, y: 1 }, moved: true, acted: false, movedFrom: { x: 0, y: 0 } })
+    // The battle passed in isn't changed.
+    expect(findUnit(battle, 'a1')!.tile).toEqual({ x: 0, y: 0 })
+  })
+
+  it('does nothing for a tile out of range, a second move, an enemy, or a battle that is over', () => {
+    expect(moveUnit(battle, 'a1', { x: 4, y: 0 })).toBe(battle)
+    const once = moveUnit(battle, 'a1', { x: 1, y: 0 })
+    expect(moveUnit(once, 'a1', { x: 2, y: 0 })).toBe(once)
+    expect(moveUnit(battle, 'e1', { x: 6, y: 5 })).toBe(battle)
+    const over = { ...battle, result: 'won' as const }
+    expect(moveUnit(over, 'a1', { x: 1, y: 0 })).toBe(over)
+  })
+
+  it('can take the move back before acting', () => {
+    const back = cancelMove(moveUnit(battle, 'a1', { x: 2, y: 1 }), 'a1')
+    expect(findUnit(back, 'a1')).toMatchObject({ tile: { x: 0, y: 0 }, moved: false, movedFrom: null })
+  })
+})
+
+describe('attackUnit', () => {
+  const nextTo = { ...skeleton, tile: { x: 1, y: 0 } }
+
+  it('hits an enemy next to the adventurer and greys the adventurer out', () => {
+    const battle = makeTestBattle([mira, bram, nextTo])
+    const after = attackUnit(battle, 'a1', 'e1', dice())
+    // 3 + 4 attack - 1 defense = 6. A skeleton with agility 0 never dodges.
+    expect(findUnit(after, 'e1')!.hp).toBe(6)
+    expect(findUnit(after, 'a1')).toMatchObject({ acted: true, moved: true })
+    expect(after.log.at(-1)).toBe('Mira hits Skeleton for 6.')
+  })
+
+  it('does nothing when the enemy is out of reach or already acted', () => {
+    const battle = makeTestBattle([mira, bram, skeleton])
+    expect(attackUnit(battle, 'a1', 'e1', dice())).toBe(battle)
+    const acted = makeTestBattle([{ ...mira, acted: true }, bram, nextTo])
+    expect(attackUnit(acted, 'a1', 'e1', dice())).toBe(acted)
+  })
+
+  it('wins the battle when the last enemy falls', () => {
+    const battle = makeTestBattle([mira, bram, { ...nextTo, hp: 2 }])
+    const after = attackUnit(battle, 'a1', 'e1', dice())
+    expect(findUnit(after, 'e1')!.hp).toBe(0)
+    expect(after.result).toBe('won')
+    expect(after.log).toContain('Skeleton falls.')
+  })
+})
+
+describe('castSpell', () => {
+  it('casts a spell on a target in range', () => {
+    const mage = { ...mira, spells: ['firebolt' as const], mp: 6, maxMp: 6, spellPower: 3 }
+    const battle = makeTestBattle([mage, bram, { ...skeleton, tile: { x: 3, y: 0 } }])
+    const after = castSpell(battle, 'a1', 'firebolt', 'e1', dice())
+    // 3 + 3 spell power - 1 resistance = 5.
+    expect(findUnit(after, 'e1')!.hp).toBe(12 - 5)
+    expect(findUnit(after, 'a1')).toMatchObject({ mp: 3, acted: true })
+  })
+
+  it('does nothing for a spell the adventurer can’t cast', () => {
+    const battle = makeTestBattle([mira, bram, { ...skeleton, tile: { x: 3, y: 0 } }])
+    expect(castSpell(battle, 'a1', 'firebolt', 'e1', dice())).toBe(battle)
+  })
+})
+
+describe('turns', () => {
+  it('waiting greys the adventurer out', () => {
+    const battle = makeTestBattle([mira, bram, skeleton])
+    expect(findUnit(waitUnit(battle, 'a1', dice()), 'a1')!.acted).toBe(true)
+  })
+
+  it('ends the turn by itself once every adventurer has acted', () => {
+    const battle = makeTestBattle([mira, bram, skeleton])
+    const after = waitUnit(waitUnit(battle, 'a1', dice()), 'a2', dice())
+    expect(after.turn).toBe(2)
+    expect(after.enemyPhasesDone).toBe(1)
+    expect(findUnit(after, 'a1')).toMatchObject({ acted: false, moved: false })
+    // The skeleton walked toward the party.
+    expect(findUnit(after, 'e1')!.tile).not.toEqual({ x: 7, y: 5 })
+  })
+
+  it('a new turn gives back MP: half the adventurer’s resistance, up to their max', () => {
+    const tired = { ...mira, mp: 1, maxMp: 10, resistance: 4 }
+    const after = endTurn(makeTestBattle([tired, bram, skeleton]), dice())
+    expect(findUnit(after, 'a1')!.mp).toBe(3)
+  })
+})
