@@ -291,7 +291,14 @@ body {
 .item-details { display: flex; align-items: center; gap: 12px; }
 .item-art { width: 64px; height: 64px; }
 
-/* Weapon and armor pictures next to a hired adventurer's name (inn and armory). */
+/* Loadout: adventurer cards open on click, and items they can't use are greyed out. */
+.adventurer-card-clickable { cursor: pointer; }
+.adventurer-card-clickable:hover,
+.adventurer-card-clickable:focus-visible { border-color: var(--teal); outline: none; }
+.loadout-hero { margin: 12px 0 0; }
+.item-unusable { opacity: 0.45; }
+
+/* Weapon and armor pictures next to a hired adventurer's name (inn and loadout). */
 .gear-pictures { display: flex; gap: 6px; flex: none; }
 .gear-pictures .gear-art { width: 48px; height: 48px; }
 

@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { ArmoryScreen } from './ArmoryScreen'
 import { HomeScreen } from './HomeScreen'
 import { InnScreen } from './InnScreen'
+import { LoadoutScreen } from './LoadoutScreen'
 import { QuestScreen } from './QuestScreen'
 import { ShopScreen } from './ShopScreen'
 import { TempleScreen } from './TempleScreen'
 import { useGame } from './useGame'
 
 /** The screens the tab bar can switch between. Battles happen inside Quests, at a quest's last stop. */
-const SCREENS = ['Home', 'Shop', 'Inn', 'Armory', 'Temple', 'Quests'] as const
+const SCREENS = ['Home', 'Shop', 'Inn', 'Armory', 'Loadout', 'Temple', 'Quests'] as const
 type ScreenName = (typeof SCREENS)[number]
 
 /** The whole page: the title, the tab bar and the current screen. */
@@ -27,6 +28,7 @@ export function App() {
       {screen === 'Shop' && <ShopScreen game={game} />}
       {screen === 'Inn' && <InnScreen game={game} />}
       {screen === 'Armory' && <ArmoryScreen game={game} />}
+      {screen === 'Loadout' && <LoadoutScreen game={game} />}
       {screen === 'Temple' && <TempleScreen game={game} />}
       {screen === 'Quests' && <QuestScreen game={game} />}
     </main>

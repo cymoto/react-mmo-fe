@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { KeyboardEvent, ReactNode } from 'react'
 import type { Adventurer } from '../game/adventurers'
 import { DEITIES } from '../game/deities'
 import { SPELLS } from '../game/battle/spells'
@@ -11,19 +11,22 @@ import { gearArt } from './art'
  * `children` is whatever goes at the bottom, like a Hire or Dismiss button,
  * so the inn and the roster can share this card.
  * `showGearArt` puts pictures of their weapon and armor next to their name
- * (the inn's roster and the armory use it; recruits don't, since they have no gear).
+ * (the inn's roster and the loadout tab use it; recruits don't, since they have no gear).
+ * `onClick` makes the whole card a button (the loadout tab uses it to open an adventurer).
  */
 export function AdventurerCard({
   adventurer,
   showGearArt = false,
+  onClick,
   children,
 }: {
   adventurer: Adventurer
   showGearArt?: boolean
+  onClick?: () => void
   children?: ReactNode
 }) {
   return (
-    <li className="adventurer-card">
+    <li className={onClick ? 'adventurer-card adventurer-card-clickable' : 'adventurer-card'} {...clickableProps(onClick)}>
       <div className="adventurer-head">
         <div className="adventurer-name">
           <h3>{adventurer.name}</h3>
@@ -38,6 +41,25 @@ export function AdventurerCard({
       {children && <div className="adventurer-actions">{children}</div>}
     </li>
   )
+}
+
+/**
+ * What makes a card act like a button when it has an onClick: it can be
+ * tabbed to, and Enter or Space opens it, like a real button.
+ */
+function clickableProps(onClick?: () => void) {
+  if (!onClick) return {}
+  return {
+    role: 'button',
+    tabIndex: 0,
+    onClick,
+    onKeyDown: (event: KeyboardEvent<HTMLLIElement>) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        onClick()
+      }
+    },
+  }
 }
 
 /** HP, MP and Divinity, worked out from the stats. */
