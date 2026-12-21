@@ -26,7 +26,7 @@ export interface ResumeAction {
   player: string
 }
 
-/** Buy one building in the shop, if the player can afford it. */
+/** Buy one building in the village, if the player can afford it. */
 export interface BuyBuildingAction {
   type: 'buyBuilding'
   building: BuildingKind

@@ -155,7 +155,7 @@ body {
 .small-button:hover,
 .buy-button:not(:disabled):hover { border-color: var(--teal); color: var(--teal); }
 
-/* The shop: one card per building. */
+/* Card lists (village buildings, armory items): one card each. */
 .shop-list {
   display: grid;
   gap: 12px;

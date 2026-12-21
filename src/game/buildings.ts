@@ -1,7 +1,7 @@
 /**
- * Buildings: things you buy in the shop that raise your income.
+ * Buildings: things you buy in the village that raise your income.
  * The Mine is the only one for now. More can be added to BUILDINGS later,
- * and the shop, income and prices pick them up without other changes.
+ * and the village, income and prices pick them up without other changes.
  */
 import type { GameState } from './gameState'
 
@@ -24,7 +24,7 @@ export const BUILDINGS: Record<BuildingKind, BuildingInfo> = {
   mine: { name: 'Mine', firstCost: 10_000, copperPerSecond: 1, priceGrowth: 1.15 },
 }
 
-/** Every building kind, in the order the shop lists them. */
+/** Every building kind, in the order the village lists them. */
 export const BUILDING_KINDS = Object.keys(BUILDINGS) as BuildingKind[]
 
 /** How many of each building the player owns, like { mine: 3 }. */
