@@ -23,6 +23,10 @@ The Shop sells Mines (`src/game/buildings.ts`): the first costs 100 bronze, each
 
 The Inn (`src/game/inn.ts`) offers 3 recruits at a time and rolls new ones every 10 minutes. Each recruit has a random name and seven stats rolled from 1 to 6 (`src/game/stats.ts`), and costs 50 copper per stat point. The roster holds 6 adventurers. HP, MP and Divinity are worked out from the stats, and `src/game/levels.ts` handles experience and level ups (4 skill points per level, 1 attribute point every 4th level). Your best Charisma takes 1% per point off shop and inn prices, up to 25% (`src/game/charisma.ts`). Random rolls use the seeded dice in `src/game/random.ts`, and the seed is saved in the game state.
 
+The Armory (`src/game/gear.ts`, `src/game/armory.ts`) sells weapons and armor. Bought items go into the stash, and you equip them on any adventurer whose stats meet the item's needs (there are no classes). Each adventurer has a weapon slot and an armor slot, and armor adds to Toughness's cut to physical damage. Charisma takes its discount off armory prices too.
+
+The Temple (`src/game/temple.ts`) sells attribute points (the first is 20 bronze, each next one 50% more, per adventurer) and lets you spend them on stats. You can pick a deity (`src/game/deities.ts`, two placeholders for now); switching to a different deity drops Faith to 0 for good. A respec costs 10 bronze per level and puts stats back to their starting values, returning the added points. Gear the new stats can't use goes back to the stash.
+
 The game saves to this browser (localStorage) every 10 seconds and when the tab is hidden or closed. Old saves are upgraded to the current format in `src/game/saveFormat.ts`.
 
 ## Deploy

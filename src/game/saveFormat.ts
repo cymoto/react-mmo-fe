@@ -38,6 +38,9 @@ function upgradeOldSave(data: unknown): unknown {
   if (isRecord(upgraded) && upgraded.version === 2) {
     upgraded = upgradeToVersion3(upgraded)
   }
+  if (isRecord(upgraded) && upgraded.version === 3) {
+    upgraded = upgradeToVersion4(upgraded)
+  }
   return upgraded
 }
 
@@ -56,6 +59,37 @@ function upgradeToVersion3(data: Record<string, unknown>): Record<string, unknow
     recruits: [],
     recruitsRefreshAt: lastTickAt,
   }
+}
+
+/**
+ * Version 4 added the armory and temple. Old saves get an empty stash, and every
+ * adventurer (hired or at the inn) gets empty gear slots, no deity, and their
+ * current stats as their starting stats.
+ */
+function upgradeToVersion4(data: Record<string, unknown>): Record<string, unknown> {
+  return {
+    ...data,
+    version: 4,
+    stash: [],
+    adventurers: upgradeAdventurers(data.adventurers),
+    recruits: upgradeAdventurers(data.recruits),
+  }
+}
+
+/** Adds the version 4 fields to each adventurer in a saved list. */
+function upgradeAdventurers(list: unknown): unknown {
+  if (!Array.isArray(list)) return list
+  return list.map((adventurer) =>
+    isRecord(adventurer)
+      ? {
+          ...adventurer,
+          startingStats: adventurer.stats,
+          gear: { weapon: null, armor: null },
+          deity: null,
+          blessingsBought: 0,
+        }
+      : adventurer,
+  )
 }
 
 /** True for a plain object like { version: 1 } (not null, not a number or text). */
@@ -77,6 +111,7 @@ function isGameState(data: unknown): data is GameState {
     typeof data.nextAdventurerNumber === 'number' &&
     Array.isArray(data.adventurers) &&
     Array.isArray(data.recruits) &&
-    typeof data.recruitsRefreshAt === 'number'
+    typeof data.recruitsRefreshAt === 'number' &&
+    Array.isArray(data.stash)
   )
 }

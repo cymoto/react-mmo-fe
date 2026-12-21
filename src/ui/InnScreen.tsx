@@ -1,9 +1,9 @@
 import { LOCAL_PLAYER } from '../game/actions'
 import type { Adventurer } from '../game/adventurers'
-import { charismaDiscount } from '../game/charisma'
 import { formatCoins } from '../game/coins'
 import { isRosterFull, recruitPrice, ROSTER_SLOTS } from '../game/inn'
 import { AdventurerCard } from './AdventurerCard'
+import { CharismaNote } from './CharismaNote'
 import { formatDuration } from './formatDuration'
 import type { Game } from './useGame'
 
@@ -14,19 +14,12 @@ export function InnScreen({ game }: { game: Game }) {
       <h2 id="inn-title">Inn</h2>
       <p className="income">
         You have <strong>{formatCoins(game.state.copper)}</strong>
-        <CharismaNote game={game} />
+        <CharismaNote state={game.state} />
       </p>
       <RecruitList game={game} />
       <Roster game={game} />
     </section>
   )
-}
-
-/** Says how much the best Charisma takes off prices, if anything. */
-function CharismaNote({ game }: { game: Game }) {
-  const discount = charismaDiscount(game.state)
-  if (discount === 0) return null
-  return <> · Charisma takes {Math.round(discount * 100)}% off prices</>
 }
 
 /** The recruits for hire right now, and when new ones arrive. */

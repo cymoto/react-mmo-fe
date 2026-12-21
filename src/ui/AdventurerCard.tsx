@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Adventurer } from '../game/adventurers'
+import { DEITIES } from '../game/deities'
+import { gearInfo } from '../game/gear'
 import { maxDivinity, maxHp, maxMp, STAT_INFO, STAT_NAMES } from '../game/stats'
 
 /**
@@ -16,6 +18,7 @@ export function AdventurerCard({ adventurer, children }: { adventurer: Adventure
       </div>
       <Pools adventurer={adventurer} />
       <StatGrid adventurer={adventurer} />
+      <GearAndDeity adventurer={adventurer} />
       <UnspentPoints adventurer={adventurer} />
       {children && <div className="adventurer-actions">{children}</div>}
     </li>
@@ -63,6 +66,19 @@ function UnspentPoints({ adventurer }: { adventurer: Adventurer }) {
   return (
     <p className="adventurer-points">
       {adventurer.skillPoints} skill points, {adventurer.attributePoints} attribute points to spend
+    </p>
+  )
+}
+
+/** What they're wearing and who they follow. Hidden until there's something to show (new recruits have none). */
+function GearAndDeity({ adventurer }: { adventurer: Adventurer }) {
+  const { weapon, armor } = adventurer.gear
+  if (!weapon && !armor && !adventurer.deity) return null
+  return (
+    <p className="adventurer-gear">
+      Weapon: {weapon ? gearInfo(weapon).name : 'none'} · Armor: {armor ? gearInfo(armor).name : 'none'}
+      <br />
+      Deity: {adventurer.deity ? DEITIES[adventurer.deity].name : 'none'}
     </p>
   )
 }

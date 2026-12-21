@@ -47,7 +47,31 @@ describe('save format', () => {
       adventurers: [],
       recruits: [],
       recruitsRefreshAt: 1000,
+      stash: [],
     })
+  })
+
+  it('upgrades a version 3 save (from before the armory) with an empty stash and no gear or deity yet', () => {
+    const stats = { strength: 2, intelligence: 3, agility: 1, wisdom: 4, faith: 5, charisma: 1, toughness: 2 }
+    const oldAdventurer = { id: 'a1', name: 'Mira', level: 2, experience: 10, skillPoints: 4, attributePoints: 0, stats }
+    const oldSave = JSON.stringify({
+      ...createNewGame(1000),
+      version: 3,
+      adventurers: [oldAdventurer],
+      recruits: [{ ...oldAdventurer, id: 'a2' }],
+      stash: undefined,
+    })
+    const upgraded = readSave(oldSave)
+    expect(upgraded?.version).toBe(SAVE_VERSION)
+    expect(upgraded?.stash).toEqual([])
+    expect(upgraded?.adventurers[0]).toEqual({
+      ...oldAdventurer,
+      startingStats: stats,
+      gear: { weapon: null, armor: null },
+      deity: null,
+      blessingsBought: 0,
+    })
+    expect(upgraded?.recruits[0].gear).toEqual({ weapon: null, armor: null })
   })
 
   it('keeps the roster when reading back a save', () => {

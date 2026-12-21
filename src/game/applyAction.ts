@@ -8,16 +8,19 @@
  */
 import type {
   Action,
+  DismissAdventurerAction,
   BuyBuildingAction,
   HireRecruitAction,
   ResumeAction,
   TickAction,
 } from './actions'
 import { findAdventurer, withoutAdventurer } from './adventurers'
+import { buyGear, equipGear, returnAllGear, unequipGear } from './armory'
 import { nextBuildingCost } from './buildings'
 import type { GameState } from './gameState'
 import { copperPerSecond } from './income'
 import { isRosterFull, recruitPrice, refreshInnIfDue } from './inn'
+import { buyAttributePoint, chooseDeity, respec, spendAttributePoint } from './temple'
 
 const MILLISECONDS_PER_SECOND = 1000
 
@@ -38,7 +41,23 @@ export function applyAction(state: GameState, action: Action): GameState {
     case 'hireRecruit':
       return hireRecruit(state, action)
     case 'dismissAdventurer':
-      return { ...state, adventurers: withoutAdventurer(state.adventurers, action.adventurer) }
+      return dismissAdventurer(state, action)
+    // The armory (armory.ts)
+    case 'buyGear':
+      return buyGear(state, action)
+    case 'equipGear':
+      return equipGear(state, action)
+    case 'unequipGear':
+      return unequipGear(state, action)
+    // The temple (temple.ts)
+    case 'buyAttributePoint':
+      return buyAttributePoint(state, action)
+    case 'spendAttributePoint':
+      return spendAttributePoint(state, action)
+    case 'chooseDeity':
+      return chooseDeity(state, action)
+    case 'respec':
+      return respec(state, action)
   }
 }
 
@@ -115,4 +134,12 @@ function hireRecruit(state: GameState, action: HireRecruitAction): GameState {
     adventurers: [...state.adventurers, recruit],
     recruits: withoutAdventurer(state.recruits, recruit.id),
   }
+}
+
+/** Lets an adventurer go: their gear goes back to the stash, then they leave the roster. */
+function dismissAdventurer(state: GameState, action: DismissAdventurerAction): GameState {
+  const adventurer = findAdventurer(state.adventurers, action.adventurer)
+  if (!adventurer) return state
+  const withGearBack = returnAllGear(state, adventurer)
+  return { ...withGearBack, adventurers: withoutAdventurer(withGearBack.adventurers, adventurer.id) }
 }

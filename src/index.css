@@ -257,3 +257,30 @@ body {
   gap: 8px;
   margin-top: auto;
 }
+
+/* Armory and temple: rows of small buttons inside cards. */
+.card-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.button-column {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.small-button:disabled { opacity: 0.4; cursor: not-allowed; }
+.small-button-picked:disabled { opacity: 1; border-color: var(--teal); color: var(--teal); cursor: default; }
+
+.adventurer-gear { margin: 0; color: var(--soft); font-size: 14px; }

@@ -27,14 +27,21 @@ export const COPPER_PER_STAT_POINT = 50
 
 /** Makes one new level 1 adventurer with a random name and random starting stats. */
 export function rollRecruit(dice: SeededDice, id: string): Adventurer {
+  // Roll the name first, then the stats, so the dice give the same recruits as before.
+  const name = dice.pickFrom(RECRUIT_NAMES)
+  const stats = rollStartingStats(dice)
   return {
     id,
-    name: dice.pickFrom(RECRUIT_NAMES),
+    name,
     level: 1,
     experience: 0,
     skillPoints: 0,
     attributePoints: 0,
-    stats: rollStartingStats(dice),
+    stats,
+    startingStats: stats,
+    gear: { weapon: null, armor: null },
+    deity: null,
+    blessingsBought: 0,
   }
 }
 

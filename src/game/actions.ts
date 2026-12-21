@@ -6,6 +6,7 @@
  * network to a server that runs the same rules (multiplayer).
  */
 import type { BuildingKind } from './buildings'
+import type { GearSlot } from './gear'
 
 /** The id used for the one player in single player. Multiplayer gives each player their own. */
 export const LOCAL_PLAYER = 'local'
@@ -53,6 +54,62 @@ export interface DismissAdventurerAction {
   player: string
 }
 
+/** Buy one item at the armory. It goes into the stash until someone equips it. */
+export interface BuyGearAction {
+  type: 'buyGear'
+  /** The item's id from gear.ts, like "short-sword". */
+  item: string
+  player: string
+}
+
+/** Put an item from the stash on an adventurer. What they wore in that slot goes back to the stash. */
+export interface EquipGearAction {
+  type: 'equipGear'
+  adventurer: string
+  item: string
+  player: string
+}
+
+/** Take an item off an adventurer and put it back in the stash. */
+export interface UnequipGearAction {
+  type: 'unequipGear'
+  adventurer: string
+  slot: GearSlot
+  player: string
+}
+
+/** Pay the temple for one more attribute point for an adventurer. */
+export interface BuyAttributePointAction {
+  type: 'buyAttributePoint'
+  adventurer: string
+  player: string
+}
+
+/** Spend one attribute point to raise one of an adventurer's stats by 1. */
+export interface SpendAttributePointAction {
+  type: 'spendAttributePoint'
+  adventurer: string
+  /** The stat to raise, like "wisdom". */
+  stat: string
+  player: string
+}
+
+/** Pick (or switch) an adventurer's deity. Switching drops Faith to 0. */
+export interface ChooseDeityAction {
+  type: 'chooseDeity'
+  adventurer: string
+  /** The deity's id from deities.ts, like "sun". */
+  deity: string
+  player: string
+}
+
+/** Pay to put an adventurer's stats back to how they started, and get the added points back. */
+export interface RespecAction {
+  type: 'respec'
+  adventurer: string
+  player: string
+}
+
 export type Action =
   | TickAction
   | ResumeAction
@@ -60,3 +117,10 @@ export type Action =
   | DismissAwayEarningsAction
   | HireRecruitAction
   | DismissAdventurerAction
+  | BuyGearAction
+  | EquipGearAction
+  | UnequipGearAction
+  | BuyAttributePointAction
+  | SpendAttributePointAction
+  | ChooseDeityAction
+  | RespecAction

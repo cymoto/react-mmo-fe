@@ -2,9 +2,11 @@
  * Adventurers: the people you hire at the inn and later send on quests.
  * An adventurer is plain data, so it saves straight into the game state.
  *
- * Deities, spells, miracles, skills, gear and items come in later phases.
+ * Spells, miracles, skills and items come in later phases.
  * For now skill points are only counted, ready for when skills exist.
  */
+import type { DeityId } from './deities'
+import type { EquippedGear } from './gear'
 import type { Stats } from './stats'
 
 export interface Adventurer {
@@ -16,9 +18,17 @@ export interface Adventurer {
   experience: number
   /** Points to spend on skills, earned by levelling up (4 per level). */
   skillPoints: number
-  /** Points to add to stats, earned on every 4th level. */
+  /** Points to add to stats, earned on every 4th level or bought at the temple. */
   attributePoints: number
   stats: Stats
+  /** The stats they were hired with. A respec at the temple puts stats back to these. */
+  startingStats: Stats
+  /** The weapon and armor they're wearing (item ids from gear.ts), or null for an empty slot. */
+  gear: EquippedGear
+  /** The god they follow, or null if they haven't picked one yet. */
+  deity: DeityId | null
+  /** How many attribute points they've bought at the temple. Each one costs more than the last. */
+  blessingsBought: number
 }
 
 /** Finds an adventurer by id in a list, or undefined if it isn't there. */
@@ -29,4 +39,9 @@ export function findAdventurer(list: readonly Adventurer[], id: string): Adventu
 /** The list without the adventurer that has this id. */
 export function withoutAdventurer(list: readonly Adventurer[], id: string): Adventurer[] {
   return list.filter((adventurer) => adventurer.id !== id)
+}
+
+/** The list with one adventurer swapped for a changed copy (matched by id). */
+export function replaceAdventurer(list: readonly Adventurer[], changed: Adventurer): Adventurer[] {
+  return list.map((adventurer) => (adventurer.id === changed.id ? changed : adventurer))
 }

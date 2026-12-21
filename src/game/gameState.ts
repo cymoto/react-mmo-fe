@@ -6,13 +6,15 @@
  */
 import type { Adventurer } from './adventurers'
 import { noBuildings, type OwnedBuildings } from './buildings'
+import type { GearId } from './gear'
 
 /**
  * Bump this when the shape of GameState changes, so old saves can be upgraded
  * (see saveFormat.ts). Version 2 added buildings and away earnings.
  * Version 3 added the seed, the roster and the inn's recruits.
+ * Version 4 added the stash, and gear, deities and starting stats on adventurers.
  */
-export const SAVE_VERSION = 3
+export const SAVE_VERSION = 4
 
 /** What the player earned while the game was closed, shown once on Home. */
 export interface AwayEarnings {
@@ -43,6 +45,8 @@ export interface GameState {
   recruits: Adventurer[]
   /** When the inn rolls a new list of recruits (milliseconds since 1970). */
   recruitsRefreshAt: number
+  /** Items bought at the armory that nobody is wearing right now (item ids; the same id can be in it twice). */
+  stash: GearId[]
 }
 
 /**
@@ -63,5 +67,6 @@ export function createNewGame(now: number, seed: number = now): GameState {
     // The inn is due right away, so the first tick rolls the first recruits.
     recruits: [],
     recruitsRefreshAt: now,
+    stash: [],
   }
 }
