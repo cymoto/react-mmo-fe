@@ -1,15 +1,18 @@
 /**
  * The battle screen at a quest's battle stop: what to do now, the grid, the
- * menu for the picked adventurer, the party's HP, MP and Divinity, End turn,
- * and the battle log.
+ * picked adventurer's gear and stats popup, their menu, the party's HP, MP
+ * and Divinity, End turn, and the battle log.
  */
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { findAdventurer } from '../../game/adventurers'
 import type { Battle } from '../../game/battle/battleState'
 import { SPELLS } from '../../game/battle/spells'
+import { unitInfo } from '../../game/battle/unitInfo'
 import type { ActiveQuest } from '../../game/questRun'
 import type { Game } from '../useGame'
 import { ActionMenu } from './ActionMenu'
 import { BattleBoard } from './BattleBoard'
+import { UnitInfoPopup } from './UnitInfoPopup'
 import { useBattleControls, type BattleControls } from './useBattleControls'
 
 /** How many log lines to show, newest last. */
@@ -24,7 +27,10 @@ export function BattleView({ game, quest, battle }: { game: Game; quest: ActiveQ
   return (
     <div className="battle">
       <p className="shop-detail battle-status">{statusLine(battle, controls)}</p>
-      <BattleBoard battle={battle} controls={controls} />
+      <div className="board-area">
+        <BattleBoard battle={battle} controls={controls} />
+        <PickedUnitPopup game={game} battle={battle} controls={controls} />
+      </div>
       {showMenu && <ActionMenu unit={controls.selected!} battle={battle} controls={controls} />}
       <PartyBars battle={battle} />
       {fighting && (
@@ -56,6 +62,22 @@ function statusLine(battle: Battle, controls: BattleControls): string {
     return `${selected.name}: click who to ${mode.move === 'attack' ? what : `cast ${what} on`}.`
   }
   return 'Click an adventurer to move them, then act. Grey ones have acted this turn.'
+}
+
+/**
+ * The gear and stats popup for the adventurer the player picked. It shows
+ * while they choose where to walk and what to do (not while they walk),
+ * and stays closed after × until another adventurer is picked.
+ */
+function PickedUnitPopup({ game, battle, controls }: { game: Game; battle: Battle; controls: BattleControls }) {
+  const [closedFor, setClosedFor] = useState<string | null>(null)
+  const unit = controls.selected
+  const adventurer = unit && findAdventurer(game.state.adventurers, unit.id)
+  const picking = controls.mode.kind !== 'idle' && controls.mode.kind !== 'walking'
+  if (!unit || !adventurer || !picking || closedFor === unit.id || battle.result !== 'fighting') return null
+  // Put the popup on the half of the board the adventurer isn't standing on.
+  const unitOnRight = unit.tile.x >= battle.map.cols / 2
+  return <UnitInfoPopup info={unitInfo(adventurer, unit)} onLeftSide={unitOnRight} onClose={() => setClosedFor(unit.id)} />
 }
 
 /** HP, MP and Divinity for each adventurer, so you can see them without hovering. */

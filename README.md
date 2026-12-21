@@ -21,9 +21,9 @@ Money is stored as one copper number. 100 copper = 1 bronze, 100 bronze = 1 silv
 
 The Shop sells Mines (`src/game/buildings.ts`): the first costs 100 bronze, each adds 1 copper per second, and each new one costs 15% more. When the game is opened again it pays for the time away, up to 8 hours, and shows it on Home.
 
-The Inn (`src/game/inn.ts`) offers 3 recruits at a time and rolls new ones every 10 minutes. Each recruit has a random name and seven stats rolled from 1 to 6 (`src/game/stats.ts`), and costs 50 copper per stat point. The roster holds 6 adventurers. HP, MP and Divinity are worked out from the stats, and `src/game/levels.ts` handles experience and level ups (4 skill points per level, 1 attribute point every 4th level). Your best Charisma takes 1% per point off shop and inn prices, up to 25% (`src/game/charisma.ts`). Random rolls use the seeded dice in `src/game/random.ts`, and the seed is saved in the game state.
+The Inn (`src/game/inn.ts`) offers 3 recruits at a time and rolls new ones every 10 minutes. Each recruit has a random name and six stats rolled from 1 to 6 (`src/game/stats.ts`), and costs 50 copper per stat point. The roster holds 6 adventurers. HP, MP and Divinity are worked out from the stats, and `src/game/levels.ts` handles experience and level ups (4 skill points per level, 1 attribute point every 4th level). Random rolls use the seeded dice in `src/game/random.ts`, and the seed is saved in the game state.
 
-The Armory (`src/game/gear.ts`, `src/game/armory.ts`) sells weapons and armor. Bought items go into the stash, and you equip them on any adventurer whose stats meet the item's needs (there are no classes). Each adventurer has a weapon slot and an armor slot, and armor adds to Toughness's cut to physical damage. Charisma takes its discount off armory prices too.
+The Armory (`src/game/gear.ts`, `src/game/armory.ts`) sells weapons and armor. Bought items go into the stash, and you equip them on any adventurer whose stats meet the item's needs (there are no classes). Each adventurer has a weapon slot and an armor slot, and armor adds to Toughness's cut to physical damage.
 
 The Temple (`src/game/temple.ts`) sells attribute points (the first is 20 bronze, each next one 50% more, per adventurer) and lets you spend them on stats. You can pick a deity (`src/game/deities.ts`, two placeholders for now); switching to a different deity drops Faith to 0 for good. A respec costs 10 bronze per level and puts stats back to their starting values, returning the added points. Gear the new stats can't use goes back to the stash.
 
@@ -36,3 +36,7 @@ The game saves to this browser (localStorage) every 10 seconds and when the tab 
 ## Deploy
 
 Deploys as the Cloudflare Worker `react-mmo-fe` (see `wrangler.jsonc`) on idle.cycat.dev. Every push to main redeploys it.
+
+## Gear and spell art
+
+Every weapon, armor and spell has a small pixel picture in `public/art/` (`gear/<item id>.svg`, `spells/<spell id>.svg`). They're drawn from letter grids in `scripts/draw-gear-art.mjs`: edit the letters or colours there and run `node scripts/draw-gear-art.mjs` to redraw them. `src/ui/art.test.ts` fails if an item or spell has no picture. In battle, picking an adventurer opens a popup with their gear, stats and spells (`src/game/battle/unitInfo.ts`, `src/ui/battle/UnitInfoPopup.tsx`).
