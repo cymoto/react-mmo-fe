@@ -1,0 +1,97 @@
+/**
+ * The enemy AI's decision for one turn: which mode it's in, where it walks,
+ * and who it hits. This is the one function the battle rules call.
+ *
+ * It's pure: it only reads the battle and gives back a plan, so the same
+ * battle always gives the same plan. That keeps it easy to test, and lets a
+ * multiplayer server run it later and get the same answer as the browser.
+ */
+import { findUnit, type Battle } from '../battle/battleState'
+import type { Tile } from '../battle/grid'
+import type { BattleUnit } from '../battle/units'
+import { livingPlayers, stepCounter, stepsToNearestPlayer } from './battleView'
+import { brainOf, type AiMode } from './brain'
+import { canHitFrom, tileToAttack, tileToFlee, tileToGuard, tileToKite } from './movement'
+import { nextMode, vulnerableAllies } from './stateMachine'
+import { chooseTarget } from './targeting'
+
+export interface AiPlan {
+  /** The mode the enemy acted in. The battle saves it on the enemy for next turn. */
+  mode: AiMode
+  /** Where it stops. Its own tile if it stays put. */
+  moveTo: Tile
+  /** Who it hits after walking, or null for nobody. */
+  targetId: string | null
+}
+
+/** Each mode has its own planner: a function that turns the battle into a plan. */
+type Planner = (battle: Battle, unit: BattleUnit, moveRange: number) => AiPlan
+
+const PLANNERS: Record<AiMode, Planner> = {
+  waiting: planWait,
+  attacking: planAttack,
+  kiting: planKite,
+  fleeing: planFlee,
+  guarding: planGuard,
+}
+
+/**
+ * What this enemy does this turn. `moveRange` is how far it may walk; it's
+ * usually its own move range, but a "slow" start takes 1 off.
+ */
+export function decideTurn(battle: Battle, unitId: string, moveRange?: number): AiPlan {
+  const unit = findUnit(battle, unitId)!
+  if (livingPlayers(battle).length === 0) return stayPut(unit, brainOf(unit).mode)
+  const mode = nextMode(battle, unit)
+  return PLANNERS[mode](battle, unit, moveRange ?? unit.moveRange)
+}
+
+function planWait(_battle: Battle, unit: BattleUnit): AiPlan {
+  return stayPut(unit, 'waiting')
+}
+
+function planAttack(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan {
+  const target = chooseTarget(battle, unit)!
+  return walkThenHit(battle, unit, 'attacking', tileToAttack(battle, unit, target, moveRange), target)
+}
+
+function planKite(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan {
+  const target = chooseTarget(battle, unit)!
+  return walkThenHit(battle, unit, 'kiting', tileToKite(battle, unit, target, moveRange), target)
+}
+
+/** Runs away. If it's still cornered next to someone, it hits back. */
+function planFlee(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan {
+  return walkThenHit(battle, unit, 'fleeing', tileToFlee(battle, unit, moveRange), undefined)
+}
+
+/**
+ * Protects the vulnerable ally in the most danger (the one an adventurer is
+ * closest to), by standing in the way of that adventurer and hitting them.
+ */
+function planGuard(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan {
+  const ally = closestTo(vulnerableAllies(battle, unit), (each) => stepsToNearestPlayer(battle, each.tile))
+  const stepsFromAlly = stepCounter(battle, ally.tile)
+  const threat = closestTo(livingPlayers(battle), (player) => stepsFromAlly(player.tile))
+  return walkThenHit(battle, unit, 'guarding', tileToGuard(battle, unit, ally, threat, moveRange), threat)
+}
+
+/**
+ * After walking to `tile`: hit the favorite target if it's in reach,
+ * otherwise the weakest adventurer in reach, otherwise nobody.
+ */
+function walkThenHit(battle: Battle, unit: BattleUnit, mode: AiMode, tile: Tile, favorite: BattleUnit | undefined): AiPlan {
+  const inReach = livingPlayers(battle).filter((player) => canHitFrom(tile, unit, player))
+  const weakest = inReach.sort((a, b) => a.hp - b.hp)[0]
+  const victim = favorite && canHitFrom(tile, unit, favorite) ? favorite : weakest
+  return { mode, moveTo: tile, targetId: victim?.id ?? null }
+}
+
+function stayPut(unit: BattleUnit, mode: AiMode): AiPlan {
+  return { mode, moveTo: unit.tile, targetId: null }
+}
+
+/** The unit with the lowest `steps` (the first one on a tie). */
+function closestTo(units: BattleUnit[], steps: (unit: BattleUnit) => number): BattleUnit {
+  return units.reduce((best, unit) => (steps(unit) < steps(best) ? unit : best))
+}

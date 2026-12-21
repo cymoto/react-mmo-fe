@@ -4,6 +4,7 @@ import { findUnit } from './battleState'
 import { runEnemyPhase } from './enemyPhase'
 import { makeTestBattle } from './testBattle'
 import { makeTestUnit } from './testUnit'
+import { startingBrain } from '../ai/brain'
 
 const mira = makeTestUnit({ id: 'a1', name: 'Mira', tile: { x: 0, y: 0 }, hp: 20, defense: 1 })
 const bram = makeTestUnit({ id: 'a2', name: 'Bram', tile: { x: 0, y: 5 }, hp: 20, defense: 1 })
@@ -75,5 +76,29 @@ describe('runEnemyPhase', () => {
     const far = { ...skeleton, tile: { x: 4, y: 0 } }
     const battle = makeTestBattle([mira, bram, far], { start: ['slow'] })
     expect(findUnit(runEnemyPhase(battle, dice()), 'e1')!.tile).toEqual({ x: 2, y: 0 })
+  })
+
+  describe('with AI tags', () => {
+    it('an assassin skips the nearest adventurer and goes after the one with the least HP', () => {
+      const hurtBram = { ...bram, tile: { x: 4, y: 5 }, hp: 3 }
+      const hound = { ...skeleton, tile: { x: 4, y: 0 }, moveRange: 5, ai: startingBrain(['assassin']) }
+      const after = runEnemyPhase(makeTestBattle([mira, hurtBram, hound]), dice())
+      expect(findUnit(after, 'a1')!.hp).toBe(20)
+      expect(findUnit(after, 'a2')!.hp).toBe(0)
+    })
+
+    it('saves the mode each enemy chose on the enemy, so the next turn remembers it', () => {
+      const worm = { ...skeleton, tile: { x: 2, y: 0 }, ai: startingBrain(['sentry']) }
+      const after = runEnemyPhase(makeTestBattle([mira, bram, worm]), dice())
+      expect(findUnit(after, 'e1')!.ai?.mode).toBe('attacking')
+      expect(after.log).toContain('Skeleton notices you!')
+    })
+
+    it('says so in the log when an enemy starts to flee', () => {
+      const coward = { ...skeleton, tile: { x: 4, y: 0 }, hp: 2, maxHp: 12, ai: startingBrain(['coward']) }
+      const after = runEnemyPhase(makeTestBattle([mira, bram, coward]), dice())
+      expect(after.log).toContain('Skeleton tries to get away!')
+      expect(findUnit(after, 'a1')!.hp).toBe(20)
+    })
   })
 })

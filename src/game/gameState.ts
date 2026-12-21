@@ -17,8 +17,9 @@ import type { ActiveQuest, QuestResult } from './questRun'
  * Version 4 added the stash, and gear, deities and starting stats on adventurers.
  * Version 5 added the quest board, the quest under way and the last quest's result.
  * Version 6 added the grid battle to the quest under way.
+ * Version 7 added an AI brain (tags and mode) to every unit in a battle.
  */
-export const SAVE_VERSION = 6
+export const SAVE_VERSION = 7
 
 /** What the player earned while the game was closed, shown once on Home. */
 export interface AwayEarnings {

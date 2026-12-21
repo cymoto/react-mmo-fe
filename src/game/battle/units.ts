@@ -6,6 +6,7 @@
  * quest stat changes), so the battle rules don't need to look anything up.
  */
 import type { Adventurer } from '../adventurers'
+import { startingBrain, type AiBrain } from '../ai/brain'
 import { gearBonus, physicalDefense } from '../gear'
 import { maxDivinity, maxMp, STAT_NAMES, type Stats } from '../stats'
 import type { DamageKind } from './combat'
@@ -53,6 +54,8 @@ export interface BattleUnit {
   acted: boolean
   /** Where the unit stood before walking this turn, so the move can be taken back before acting. */
   movedFrom: Tile | null
+  /** An enemy's AI tags and current mode (see src/game/ai). Adventurers are controlled by players, so theirs is null. */
+  ai: AiBrain | null
 }
 
 /** Units walk 3 tiles, plus 1 for every 5 Agility. */
@@ -98,6 +101,7 @@ export function unitFromAdventurer(adventurer: Adventurer, hp: number, bonus: Pa
     attackRange: WEAPON_RANGE[adventurer.gear.weapon ?? ''] ?? 1,
     moveRange: moveRangeFor(stats.agility),
     spells: spellsKnown(stats.intelligence, adventurer.deity),
+    ai: null,
   }
 }
 
@@ -141,6 +145,7 @@ function unitFromStats(stats: EnemyStats, kind: string, id: string, tile: Tile):
     attackRange: stats.range,
     moveRange: stats.move,
     spells: [],
+    ai: startingBrain(stats.tags),
   }
 }
 

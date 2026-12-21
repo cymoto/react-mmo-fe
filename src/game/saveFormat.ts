@@ -5,6 +5,8 @@
  * Old saves are upgraded step by step: a version 1 save becomes version 2,
  * then version 3, and so on, until it matches the current SAVE_VERSION.
  */
+import { startingBrain } from './ai/brain'
+import { ENEMIES } from './battle/enemies'
 import { noBuildings } from './buildings'
 import { SAVE_VERSION, type GameState } from './gameState'
 
@@ -49,6 +51,9 @@ function upgradeOldSave(data: unknown): unknown {
     // Version 6 added grid battles. A quest under way in an old save is at an event stop, so it has no battle.
     const quest = upgraded.activeQuest
     upgraded = { ...upgraded, version: 6, activeQuest: isRecord(quest) ? { ...quest, battle: null } : quest }
+  }
+  if (isRecord(upgraded) && upgraded.version === 6) {
+    upgraded = upgradeToVersion7(upgraded)
   }
   return upgraded
 }
@@ -99,6 +104,26 @@ function upgradeAdventurers(list: unknown): unknown {
         }
       : adventurer,
   )
+}
+
+/**
+ * Version 7 added enemy AI. In a battle under way, each enemy gets the
+ * brain its kind starts with (a boss gets the plain brute brain, since the
+ * save doesn't say which villain it is), and adventurers get none.
+ */
+function upgradeToVersion7(data: Record<string, unknown>): Record<string, unknown> {
+  const quest = data.activeQuest
+  const battle = isRecord(quest) ? quest.battle : null
+  if (!isRecord(quest) || !isRecord(battle) || !Array.isArray(battle.units)) return { ...data, version: 7 }
+  const units = battle.units.map((unit) => (isRecord(unit) ? { ...unit, ai: savedUnitBrain(unit) } : unit))
+  return { ...data, version: 7, activeQuest: { ...quest, battle: { ...battle, units } } }
+}
+
+/** The AI brain for a unit from an old save: none for adventurers, its kind's tags for enemies. */
+function savedUnitBrain(unit: Record<string, unknown>) {
+  if (unit.side !== 'enemy') return null
+  const kind = typeof unit.kind === 'string' ? ENEMIES[unit.kind] : undefined
+  return startingBrain(kind?.tags ?? ['brute'])
 }
 
 /** True for a plain object like { version: 1 } (not null, not a number or text). */

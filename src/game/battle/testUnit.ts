@@ -30,6 +30,7 @@ export function makeTestUnit(overrides: Partial<BattleUnit> = {}): BattleUnit {
     moved: false,
     acted: false,
     movedFrom: null,
+    ai: null,
     ...overrides,
   }
 }

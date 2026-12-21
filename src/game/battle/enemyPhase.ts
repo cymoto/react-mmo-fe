@@ -1,20 +1,22 @@
 /**
- * The enemy turn. Each enemy, one after another:
- * 1. picks the nearest adventurer (fewest steps around walls; on a tie, the one with less HP),
- * 2. walks the fewest steps to a tile from where it can hit them, or, if it
- *    can't get that close this turn, as close to them as it can,
- * 3. hits them if they're in range now, or else hits whoever is in range
- *    (the one with the least HP).
+ * The enemy turn. Each enemy, one after another, asks the AI module
+ * (src/game/ai) what to do, then does it: walks to the tile the AI picked
+ * and hits the adventurer it picked, if any. How each enemy chooses depends
+ * on its AI tags: a plain enemy charges the nearest adventurer, a guardian
+ * protects vulnerable allies, an assassin hunts the weakest adventurer, and so on.
+ *
+ * The mode the AI chose (attacking, guarding, fleeing...) is saved on the
+ * enemy, so next turn's choice can depend on it.
  *
  * The fight's "start" notes from quest events only change the first enemy turn:
  * - headstart: the enemies lose that turn (unless it's also an ambush),
  * - slow: they walk 1 tile less,
  * - shield: the party takes half damage.
  */
+import { decideTurn } from '../ai/decideTurn'
+import type { AiMode } from '../ai/brain'
 import type { SeededDice } from '../random'
-import { addLog, findUnit, livingUnits, moveTargets, replaceUnit, strike, type Battle } from './battleState'
-import { distance, tileKey, type Tile } from './grid'
-import { stepsToEverywhere } from './paths'
+import { addLog, findUnit, livingUnits, replaceUnit, strike, type Battle } from './battleState'
 import type { BattleUnit } from './units'
 
 export function runEnemyPhase(battle: Battle, dice: SeededDice): Battle {
@@ -41,56 +43,24 @@ export function hasHeadStart(battle: Battle): boolean {
   return battle.start.includes('headstart') && !battle.start.includes('ambush')
 }
 
-/** One enemy walks and maybe hits. */
+/** One enemy does what its AI decided: walk, remember its mode, and maybe hit. */
 function enemyAct(battle: Battle, enemyId: string, dice: SeededDice, slow: boolean, shielded: boolean): Battle {
   const enemy = findUnit(battle, enemyId)!
   if (enemy.hp <= 0) return battle
-  const target = nearestAdventurer(battle, enemy)
-  if (!target) return battle
 
   const moveRange = Math.max(1, enemy.moveRange - (slow ? 1 : 0))
-  const walked = { ...enemy, tile: bestTile(battle, enemy, target, moveRange) }
-  const moved = replaceUnit(battle, walked)
+  const plan = decideTurn(battle, enemyId, moveRange)
+  const acted = { ...enemy, tile: plan.moveTo, ai: enemy.ai && { ...enemy.ai, mode: plan.mode } }
+  const moved = announceModeChange(replaceUnit(battle, acted), enemy, plan.mode)
 
-  const victim = inRange(walked, target) ? target : weakestInRange(moved, walked)
-  return victim ? strike(moved, walked.id, victim.id, dice, shielded) : moved
+  return plan.targetId ? strike(moved, enemyId, plan.targetId, dice, shielded) : moved
 }
 
-/** The adventurer the enemy can walk to in the fewest steps. On a tie, the one with less HP. */
-function nearestAdventurer(battle: Battle, enemy: BattleUnit): BattleUnit | undefined {
-  const steps = stepsToEverywhere(battle.map, enemy.tile)
-  const stepsTo = (unit: BattleUnit) => steps.get(tileKey(unit.tile)) ?? Infinity
-  return [...livingUnits(battle, 'party')].sort((a, b) => stepsTo(a) - stepsTo(b) || a.hp - b.hp)[0]
-}
-
-/**
- * Where the enemy stops: the closest tile (fewest steps) from where it can hit
- * the target, or, if none is reachable, the reachable tile nearest the target.
- */
-function bestTile(battle: Battle, enemy: BattleUnit, target: BattleUnit, moveRange: number): Tile {
-  const paths = [...moveTargets(battle, enemy, moveRange).values()]
-  const endOf = (path: Tile[]) => path[path.length - 1]
-
-  const hitting = paths.filter((path) => distance(endOf(path), target.tile) <= enemy.attackRange)
-  if (hitting.length > 0) return endOf(shortest(hitting))
-
-  const stepsToTarget = stepsToEverywhere(battle.map, target.tile)
-  const away = (path: Tile[]) => stepsToTarget.get(tileKey(endOf(path))) ?? Infinity
-  const closest = Math.min(...paths.map(away))
-  return endOf(shortest(paths.filter((path) => away(path) === closest)))
-}
-
-/** The path with the fewest steps. On a tie, the first one found. */
-function shortest(paths: Tile[][]): Tile[] {
-  return paths.reduce((best, path) => (path.length < best.length ? path : best))
-}
-
-function inRange(attacker: BattleUnit, target: BattleUnit): boolean {
-  return distance(attacker.tile, target.tile) <= attacker.attackRange
-}
-
-/** The adventurer with the least HP that the attacker can hit from where it stands. */
-function weakestInRange(battle: Battle, attacker: BattleUnit): BattleUnit | undefined {
-  const reachable = livingUnits(battle, 'party').filter((unit) => inRange(attacker, unit))
-  return reachable.sort((a, b) => a.hp - b.hp)[0]
+/** Adds a log line when an enemy wakes up or starts to run, so players can see the AI change its mind. */
+function announceModeChange(battle: Battle, before: BattleUnit, mode: AiMode): Battle {
+  const wasMode = before.ai?.mode
+  if (wasMode === mode) return battle
+  if (wasMode === 'waiting') return addLog(battle, `${before.name} notices you!`)
+  if (mode === 'fleeing') return addLog(battle, `${before.name} tries to get away!`)
+  return battle
 }

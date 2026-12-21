@@ -4,6 +4,9 @@ import { applyAction } from './applyAction'
 import { readSave, writeSave } from './saveFormat'
 import { createNewGame, SAVE_VERSION } from './gameState'
 import { makeTestAdventurer } from './testAdventurer'
+import { makeTestBattle } from './battle/testBattle'
+import { makeTestUnit } from './battle/testUnit'
+import { startingBrain } from './ai/brain'
 
 describe('save format', () => {
   it('reads back exactly what it wrote', () => {
@@ -96,6 +99,21 @@ describe('save format', () => {
     const upgraded = readSave(JSON.stringify({ ...onQuest, version: 5, activeQuest: olderQuest }))
     expect(upgraded).toEqual(onQuest)
     expect(readSave(JSON.stringify({ ...createNewGame(1000), version: 5 }))).toEqual(createNewGame(1000))
+  })
+
+  it('upgrades a version 6 save (from before enemy AI): battle units get AI brains', () => {
+    const game = { ...createNewGame(1000), adventurers: [makeTestAdventurer()] }
+    const onQuest = applyAction(
+      applyAction(game, { type: 'tick', now: 1000, player: LOCAL_PLAYER }),
+      { type: 'startQuest', offer: 'q1', party: ['a1'], player: LOCAL_PLAYER },
+    )
+    const { ai: _a, ...hero } = makeTestUnit({ id: 'a1' })
+    const { ai: _b, ...spearman } = makeTestUnit({ id: 'e1', side: 'enemy', kind: 'spearman' })
+    const { ai: _c, ...boss } = makeTestUnit({ id: 'boss', side: 'enemy', kind: 'boss' })
+    const oldBattle = { ...makeTestBattle([]), units: [hero, spearman, boss] }
+    const older = { ...onQuest, version: 6, activeQuest: { ...onQuest.activeQuest!, battle: oldBattle } }
+    const units = readSave(JSON.stringify(older))!.activeQuest!.battle!.units
+    expect(units.map((unit) => unit.ai)).toEqual([null, startingBrain(['guardian']), startingBrain(['brute'])])
   })
 
   it('keeps a quest under way when reading back a save', () => {

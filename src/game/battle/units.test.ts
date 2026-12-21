@@ -60,6 +60,11 @@ describe('enemyUnit', () => {
     expect(skeleton).toMatchObject({ id: 'e1', side: 'enemy', kind: 'skeleton', name: 'Skeleton', tile: { x: 6, y: 1 } })
     expect(skeleton.hp).toBe(skeleton.maxHp)
   })
+
+  it('gives the enemy an AI brain with its kind’s tags', () => {
+    expect(enemyUnit('spearman', 'e1', { x: 6, y: 1 }).ai).toEqual({ tags: ['guardian'], mode: 'attacking' })
+    expect(enemyUnit('grave_worm', 'e2', { x: 6, y: 2 }).ai?.mode).toBe('waiting')
+  })
 })
 
 describe('bossUnit', () => {
@@ -75,5 +80,10 @@ describe('bossUnit', () => {
     const weaker = bossUnit('Lady Marrow', 2, -20, { x: 7, y: 2 })
     expect(weaker.maxHp).toBe(Math.round(plain.maxHp * 0.8))
     expect(weaker.hp).toBe(weaker.maxHp)
+  })
+
+  it('gives the boss the villain’s AI tags, so guardians protect a frail caster boss', () => {
+    expect(bossUnit('Lady Marrow', 2, 0, { x: 7, y: 2 }).ai?.tags).toContain('vulnerable')
+    expect(bossUnit('the Bone Abbot', 2, 0, { x: 7, y: 2 }).ai?.tags).toEqual(['brute'])
   })
 })
