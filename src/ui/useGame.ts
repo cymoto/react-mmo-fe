@@ -1,0 +1,75 @@
+/**
+ * useGame: the one place where React meets the game rules.
+ *
+ * It keeps the game state, sends a "tick" action a few times a second so
+ * income keeps coming in, and saves to the browser every 10 seconds and
+ * when the tab is hidden or closed. Screens only read the state it returns.
+ *
+ * A "hook" is a React function whose name starts with "use". It can hold
+ * state and run side effects (like timers) for the component that calls it.
+ */
+import { useEffect, useReducer, useRef } from 'react'
+import { LOCAL_PLAYER } from '../game/actions'
+import { applyAction } from '../game/applyAction'
+import { createNewGame, type GameState } from '../game/gameState'
+import { loadFromBrowser, saveToBrowser } from './browserSave'
+
+/** How often to check the clock and pay income. Shorter than a second so the counter never looks late. */
+const TICK_EVERY_MS = 250
+
+/** How often to save to the browser. */
+const SAVE_EVERY_MS = 10_000
+
+/** Loads the saved game (or starts a new one) and tells the rules the game was opened. */
+function startGame(): GameState {
+  const now = Date.now()
+  const saved = loadFromBrowser() ?? createNewGame(now)
+  return applyAction(saved, { type: 'resume', now, player: LOCAL_PLAYER })
+}
+
+export function useGame(): GameState {
+  // useReducer keeps the state and runs applyAction for every action we "dispatch".
+  // startGame runs once, the first time, to build the starting state.
+  const [state, dispatch] = useReducer(applyAction, undefined, startGame)
+
+  // The timers below need the newest state, so keep a reference that always points at it.
+  const latestState = useRef(state)
+  latestState.current = state
+
+  useTickTimer(dispatch)
+  useAutoSave(latestState)
+
+  return state
+}
+
+/** Sends a tick action with the current time, over and over, while the page is open. */
+function useTickTimer(dispatch: (action: Parameters<typeof applyAction>[1]) => void): void {
+  useEffect(() => {
+    const timer = setInterval(() => {
+      dispatch({ type: 'tick', now: Date.now(), player: LOCAL_PLAYER })
+    }, TICK_EVERY_MS)
+    // React calls this cleanup when the component goes away, so the timer stops.
+    return () => clearInterval(timer)
+  }, [dispatch])
+}
+
+/** Saves every few seconds, and right away when the tab is hidden or closed. */
+function useAutoSave(latestState: { current: GameState }): void {
+  useEffect(() => {
+    const save = () => saveToBrowser(latestState.current)
+    const saveIfHidden = () => {
+      if (document.visibilityState === 'hidden') save()
+    }
+
+    const timer = setInterval(save, SAVE_EVERY_MS)
+    // "pagehide" fires when the tab closes; "visibilitychange" when it's hidden (phones often skip pagehide).
+    window.addEventListener('pagehide', save)
+    document.addEventListener('visibilitychange', saveIfHidden)
+
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('pagehide', save)
+      document.removeEventListener('visibilitychange', saveIfHidden)
+    }
+  }, [latestState])
+}

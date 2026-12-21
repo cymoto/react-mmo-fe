@@ -1,0 +1,11 @@
+// Cloudflare Worker that serves the built game in ./dist (static files only for now).
+// The save endpoints (Google sign-in + D1) get added here in phase 7.
+{
+  "name": "react-mmo-fe",
+  "compatibility_date": "2026-12-01",
+  "build": { "command": "npm run build" },
+  "assets": { "directory": "./dist" },
+  "routes": [
+    { "pattern": "idle.cycat.dev", "custom_domain": true }
+  ]
+}
