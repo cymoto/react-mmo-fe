@@ -26,6 +26,15 @@ export function stepCounter(battle: Battle, from: Tile): (to: Tile) => number {
   return (to) => steps.get(tileKey(to)) ?? Infinity
 }
 
+/**
+ * Compares two numbers for sorting, smaller first. Unlike `a - b`, it also
+ * works when both are Infinity (Infinity - Infinity is NaN, which breaks sorting).
+ */
+export function compareNumbers(a: number, b: number): number {
+  if (a === b) return 0
+  return a < b ? -1 : 1
+}
+
 /** The fewest steps from a tile to any living adventurer. */
 export function stepsToNearestPlayer(battle: Battle, tile: Tile): number {
   const fromTile = stepCounter(battle, tile)

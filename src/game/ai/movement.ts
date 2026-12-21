@@ -8,19 +8,24 @@
 import { moveTargets, type Battle } from '../battle/battleState'
 import { distance, type Tile } from '../battle/grid'
 import type { BattleUnit } from '../battle/units'
-import { stepCounter, stepsToNearestPlayer } from './battleView'
+import { compareNumbers, stepCounter, stepsToNearestPlayer } from './battleView'
+import { stepsToHit } from './pathfinding'
 
 /** A walk from the unit's tile: the first tile is where it stands now, the last is where it stops. */
 type Path = Tile[]
 
 /**
- * Charging in: the closest tile (fewest steps) from where it can hit the
- * target, or, if it can't get that close this turn, the tile nearest the target.
+ * Charging in: the tile this turn that leaves the fewest steps until it can
+ * hit the target, following the real path around walls and units (see
+ * pathfinding.ts). If it can already hit from several tiles, the one with
+ * the shortest walk. If there's no path at all, it just edges toward the
+ * target around the walls.
  */
 export function tileToAttack(battle: Battle, unit: BattleUnit, target: BattleUnit, moveRange: number): Tile {
   const paths = walkablePaths(battle, unit, moveRange)
-  const hitting = paths.filter((path) => canHitFrom(endOf(path), unit, target))
-  if (hitting.length > 0) return endOf(bestPath(hitting, () => 0))
+  const stepsLeft = stepsToHit(battle, unit, target)
+  const best = bestPath(paths, stepsLeft)
+  if (stepsLeft(endOf(best)) < Infinity) return endOf(best)
   return endOf(bestPath(paths, stepCounter(battle, target.tile)))
 }
 
@@ -77,7 +82,7 @@ function endOf(path: Path): Tile {
 /** The path whose end tile scores lowest. On a tie, the one with fewer steps (then the first one found). */
 function bestPath(paths: Path[], score: (tile: Tile) => number): Path {
   return paths.reduce((best, path) => {
-    const difference = score(endOf(path)) - score(endOf(best))
+    const difference = compareNumbers(score(endOf(path)), score(endOf(best)))
     return difference < 0 || (difference === 0 && path.length < best.length) ? path : best
   })
 }
