@@ -2,9 +2,9 @@
  * Adventurers: the people you hire at the inn and later send on quests.
  * An adventurer is plain data, so it saves straight into the game state.
  *
- * Spells, miracles, skills and items come in later phases.
- * For now skill points are only counted, ready for when skills exist.
+ * Skills come in a later phase. For now skill points are only counted, ready for when skills exist.
  */
+import type { SpellId } from './battle/spells'
 import type { DeityId } from './deities'
 import type { EquippedGear } from './gear'
 import type { Stats } from './stats'
@@ -29,6 +29,8 @@ export interface Adventurer {
   deity: DeityId | null
   /** How many attribute points they've bought at the temple. Each one costs more than the last. */
   blessingsBought: number
+  /** The spells and miracles they've learned at the temple (see spellbook.ts). */
+  spells: SpellId[]
 }
 
 /** Finds an adventurer by id in a list, or undefined if it isn't there. */

@@ -27,6 +27,11 @@ describe('enemyLineup', () => {
     expect(enemyLineup(['troll'], 1, {})).toEqual(['club_troll', 'rock_troll'])
   })
 
+  it('uses the villain’s most specific tag, so each villain brings their own enemy classes', () => {
+    expect(enemyLineup(['undead', 'sea'], 1, {})).toEqual(['skeleton', 'skeleton_rifleman'])
+    expect(enemyLineup(['undead', 'no-list'], 1, {})).toEqual(['skeleton', 'skeleton_archer'])
+  })
+
   it('adds and takes away minions as quest events said', () => {
     expect(enemyLineup(['undead'], 2, { bone_hound: 2, skeleton: -1 })).toEqual(['skeleton_archer', 'skeleton', 'bone_hound', 'bone_hound'])
   })

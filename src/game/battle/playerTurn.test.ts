@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../random'
 import { findUnit, moveTargets } from './battleState'
-import { attackUnit, cancelMove, castSpell, endTurn, moveUnit, waitUnit } from './playerTurn'
+import { attackUnit, canAttack, cancelMove, castSpell, endTurn, moveUnit, waitUnit } from './playerTurn'
 import { makeTestBattle } from './testBattle'
 import { makeTestUnit } from './testUnit'
 
@@ -112,5 +112,23 @@ describe('turns', () => {
     const tired = { ...mira, mp: 1, maxMp: 10, resistance: 4 }
     const after = endTurn(makeTestBattle([tired, bram, skeleton]), dice())
     expect(findUnit(after, 'a1')!.mp).toBe(3)
+  })
+})
+
+describe('a rifle (can’t move and shoot)', () => {
+  const gunner = makeTestUnit({ id: 'a1', name: 'Gil', tile: { x: 0, y: 0 }, attackRange: 4, cantMoveAndShoot: true })
+  const target = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Skeleton', tile: { x: 4, y: 0 }, hp: 30, maxHp: 30 })
+
+  it('shoots when it hasn’t walked this turn', () => {
+    const after = attackUnit(makeTestBattle([gunner, target]), 'a1', 'e1', new SeededDice(1))
+    expect(findUnit(after, 'e1')!.hp).toBeLessThan(30)
+  })
+
+  it('can’t shoot after walking, but can after taking the walk back', () => {
+    const walked = moveUnit(makeTestBattle([gunner, target]), 'a1', { x: 1, y: 0 })
+    expect(canAttack(findUnit(walked, 'a1')!, target)).toBe(false)
+    expect(attackUnit(walked, 'a1', 'e1', new SeededDice(1))).toBe(walked)
+    const back = cancelMove(walked, 'a1')
+    expect(canAttack(findUnit(back, 'a1')!, target)).toBe(true)
   })
 })

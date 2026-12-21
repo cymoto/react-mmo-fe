@@ -19,6 +19,9 @@ const ENEMY_COLORS: Record<string, string> = {
   bog_slime: '#65a30d',
   grave_worm: '#b45309',
   powder_keg: '#b91c1c',
+  skeleton_rifleman: '#d6c38f',
+  bone_priest: '#fde68a',
+  armored_skeleton: '#9ca3af',
   boss: '#e11d48',
 }
 

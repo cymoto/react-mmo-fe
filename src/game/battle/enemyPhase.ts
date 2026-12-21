@@ -12,12 +12,24 @@
  * - headstart: the enemies lose that turn (unless it's also an ambush),
  * - slow: they walk 1 tile less,
  * - shield: the party takes half damage.
+ *
+ * An enemy priest heals instead of hitting when an ally is badly hurt, and
+ * a hit on an adventurer with a sword and shield pauses the turn for the
+ * parry arrow game (see parry.ts).
  */
-import { decideTurn } from '../ai/decideTurn'
+import { decideTurn, type AiPlan } from '../ai/decideTurn'
 import type { AiMode } from '../ai/brain'
 import type { SeededDice } from '../random'
 import { addLog, findUnit, livingUnits, replaceUnit, strike, type Battle } from './battleState'
+import { rollParryArrows, triggersParry } from './parry'
+import { canCast, castOn } from './spells'
 import type { BattleUnit } from './units'
+
+/** The first enemy turn's notes from quest events: walk 1 tile less, and the party takes half damage. */
+export interface TurnNotes {
+  slow: boolean
+  shielded: boolean
+}
 
 export function runEnemyPhase(battle: Battle, dice: SeededDice): Battle {
   if (battle.result !== 'fighting') return battle
@@ -28,12 +40,22 @@ export function runEnemyPhase(battle: Battle, dice: SeededDice): Battle {
     return addLog(done, 'Head start! The enemies lose their first turn.')
   }
 
-  let current = addLog(done, 'Enemy turn.')
-  const slow = isFirst && battle.start.includes('slow')
-  const shielded = isFirst && battle.start.includes('shield')
-  for (const enemy of livingUnits(battle, 'enemy')) {
+  const notes = { slow: isFirst && battle.start.includes('slow'), shielded: isFirst && battle.start.includes('shield') }
+  const queue = livingUnits(battle, 'enemy').map((enemy) => enemy.id)
+  return enemiesAct(addLog(done, 'Enemy turn.'), queue, notes, dice)
+}
+
+/**
+ * The enemies in `queue` act one after another. If one of them attacks
+ * someone who can parry, the turn pauses there (battle.parry is set) and the
+ * rest wait; answering the arrow game carries on with them (see playerTurn.ts).
+ */
+export function enemiesAct(battle: Battle, queue: readonly string[], notes: TurnNotes, dice: SeededDice): Battle {
+  let current = battle
+  for (let index = 0; index < queue.length; index++) {
     if (current.result !== 'fighting') break
-    current = enemyAct(current, enemy.id, dice, slow, shielded)
+    current = enemyAct(current, queue[index], dice, notes, queue.slice(index + 1))
+    if (current.parry) break
   }
   return current
 }
@@ -43,17 +65,42 @@ export function hasHeadStart(battle: Battle): boolean {
   return battle.start.includes('headstart') && !battle.start.includes('ambush')
 }
 
-/** One enemy does what its AI decided: walk, remember its mode, and maybe hit. */
-function enemyAct(battle: Battle, enemyId: string, dice: SeededDice, slow: boolean, shielded: boolean): Battle {
+/** One enemy does what its AI decided: walk, remember its mode, then heal, hit, or wait for a parry. */
+function enemyAct(battle: Battle, enemyId: string, dice: SeededDice, notes: TurnNotes, enemiesLeft: string[]): Battle {
   const enemy = findUnit(battle, enemyId)!
   if (enemy.hp <= 0) return battle
 
-  const moveRange = Math.max(1, enemy.moveRange - (slow ? 1 : 0))
+  const moveRange = Math.max(1, enemy.moveRange - (notes.slow ? 1 : 0))
   const plan = decideTurn(battle, enemyId, moveRange)
   const acted = { ...enemy, tile: plan.moveTo, ai: enemy.ai && { ...enemy.ai, mode: plan.mode } }
   const moved = announceModeChange(replaceUnit(battle, acted), enemy, plan.mode)
 
-  return plan.targetId ? strike(moved, enemyId, plan.targetId, dice, shielded) : moved
+  if (plan.spell) return enemyCasts(moved, acted, plan)
+  if (!plan.targetId) return moved
+  const target = findUnit(moved, plan.targetId)!
+  if (triggersParry(acted, target)) return startParry(moved, acted, target, dice, notes, enemiesLeft)
+  return strike(moved, enemyId, plan.targetId, dice, notes.shielded)
+}
+
+/** An enemy priest casts its spell (Heal) on the ally the AI picked. */
+function enemyCasts(battle: Battle, caster: BattleUnit, plan: AiPlan): Battle {
+  const target = findUnit(battle, plan.targetId!)!
+  if (!canCast(caster, plan.spell!, target)) return battle
+  const result = castOn(caster, plan.spell!, target)
+  return addLog(replaceUnit(replaceUnit(battle, result.caster), result.target), result.line)
+}
+
+/** Pauses the enemy turn on the arrow game, before the hit lands. */
+function startParry(
+  battle: Battle,
+  attacker: BattleUnit,
+  target: BattleUnit,
+  dice: SeededDice,
+  notes: TurnNotes,
+  enemiesLeft: string[],
+): Battle {
+  const parry = { attackerId: attacker.id, targetId: target.id, arrows: rollParryArrows(dice), enemiesLeft, ...notes }
+  return addLog({ ...battle, parry }, `${attacker.name} attacks ${target.name}. Parry!`)
 }
 
 /** Adds a log line when an enemy wakes up or starts to run, so players can see the AI change its mind. */

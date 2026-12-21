@@ -8,6 +8,7 @@
 import type { Battle } from '../../game/battle/battleState'
 import { isWall, tileKey, type Tile } from '../../game/battle/grid'
 import type { BattleUnit } from '../../game/battle/units'
+import { ParryPrompt } from './ParryPrompt'
 import type { BattleControls } from './useBattleControls'
 import { UnitSprite } from './UnitSprite'
 
@@ -37,8 +38,17 @@ export function BattleBoard({ battle, controls }: { battle: Battle; controls: Ba
         .map((unit) => (
           <UnitOnBoard key={unit.id} unit={unit} battle={battle} controls={controls} />
         ))}
+      {battle.parry && (
+        // The key gives each new parry a fresh prompt (fresh presses and a fresh clock).
+        <ParryPrompt key={parryKey(battle)} battle={battle} parry={battle.parry} onAnswer={controls.answerParry} />
+      )}
     </div>
   )
+}
+
+/** Different for every parry, even two in a row against the same adventurer: the log grows each time. */
+function parryKey(battle: Battle): string {
+  return `${battle.parry!.attackerId}-${battle.parry!.targetId}-${battle.turn}-${battle.log.length}`
 }
 
 /** Every tile, row by row, the order a CSS grid fills them in. */
@@ -62,7 +72,7 @@ function UnitOnBoard({ unit, battle, controls }: { unit: BattleUnit; battle: Bat
   const { cols, rows } = battle.map
   const partyIndex = battle.units.filter((u) => u.side === 'party').findIndex((u) => u.id === unit.id)
   const classes = ['unit', unit.side === 'enemy' ? 'unit-enemy' : '']
-  if (controls.selected?.id === unit.id) classes.push('unit-selected')
+  if (controls.selected?.id === unit.id || battle.parry?.targetId === unit.id) classes.push('unit-selected')
   if (unit.side === 'party' && unit.acted) classes.push('unit-done')
   return (
     <div

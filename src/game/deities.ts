@@ -1,6 +1,6 @@
 /**
  * Deities: the gods an adventurer can follow, picked at the temple.
- * A deity will decide which miracles an adventurer can cast (miracles come later).
+ * Miracles are learned at the temple with Faith (see spellbook.ts), not given by a deity.
  *
  * PLACEHOLDERS: n is still thinking up the real deities. These two only
  * exist so the temple's "pick a deity" part can be built and played.

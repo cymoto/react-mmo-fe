@@ -11,12 +11,16 @@
  * 3. "acting": pick Attack, a spell, Wait, or Back (to take the move back).
  *    Clicking a red (attackable) enemy attacks it straight away.
  * 4. "targeting": after picking Attack or a spell, click who it's for.
+ *
+ * While the parry arrow game is up (the enemy turn is paused), nothing else
+ * on the grid can be clicked; answerParry sends the arrows pressed.
  */
 import { useEffect, useState } from 'react'
 import { LOCAL_PLAYER } from '../../game/actions'
 import { findUnit, livingUnits, moveTargets, type Battle } from '../../game/battle/battleState'
-import { distance, sameTile, tileKey, type Tile } from '../../game/battle/grid'
+import { sameTile, tileKey, type Tile } from '../../game/battle/grid'
 import { nextArrowPath, type Reachable } from '../../game/battle/paths'
+import { canAttack } from '../../game/battle/playerTurn'
 import { canCast, type SpellId } from '../../game/battle/spells'
 import type { BattleUnit } from '../../game/battle/units'
 import type { ActiveQuest } from '../../game/questRun'
@@ -55,6 +59,8 @@ export interface BattleControls {
   /** Go back one step: from targeting to the menu, from the menu to before the move, or let go. */
   back: () => void
   endTurn: () => void
+  /** Sends the arrows pressed in the parry arrow game. */
+  answerParry: (keys: string[]) => void
 }
 
 export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle): BattleControls {
@@ -87,7 +93,7 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
 
   const clickTile = (tile: Tile) => {
     const here = livingUnits(battle, 'party').concat(livingUnits(battle, 'enemy')).find((u) => sameTile(u.tile, tile))
-    if (mode.kind === 'walking' || battle.result !== 'fighting') return
+    if (mode.kind === 'walking' || battle.result !== 'fighting' || battle.parry) return
     if (mode.kind === 'moving' && selected && reachable.has(tileKey(tile))) return walkTo(selected, tile, mode.path)
     if ((mode.kind === 'acting' || mode.kind === 'targeting') && selected && here && targets.has(here.id)) {
       return useOn(selected, mode.kind === 'targeting' ? mode.move : 'attack', here)
@@ -132,6 +138,7 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
       send({ type: 'endTurn' })
       setMode({ kind: 'idle' })
     },
+    answerParry: (keys) => send({ type: 'answerParry', keys }),
   }
 }
 
@@ -141,7 +148,7 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
  * adventurer who has walked but not acted (say, after a reload) gets the menu.
  */
 function currentMode(chosen: Mode, battle: Battle): Mode {
-  if (battle.result !== 'fighting') return { kind: 'idle' }
+  if (battle.result !== 'fighting' || battle.parry) return { kind: 'idle' }
   if ('unit' in chosen) {
     const unit = findUnit(battle, chosen.unit)
     const stillReady = unit && unit.hp > 0 && !unit.acted
@@ -175,6 +182,5 @@ function targetIds(battle: Battle, mode: Mode, unit: BattleUnit | undefined): Se
 
 /** True if the unit can use this move on the target from where it stands. */
 export function canUse(unit: BattleUnit, move: Move, target: BattleUnit): boolean {
-  if (move !== 'attack') return canCast(unit, move, target)
-  return target.side === 'enemy' && target.hp > 0 && distance(unit.tile, target.tile) <= unit.attackRange
+  return move === 'attack' ? canAttack(unit, target) : canCast(unit, move, target)
 }

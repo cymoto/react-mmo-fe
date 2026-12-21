@@ -7,6 +7,7 @@
 import type { SeededDice } from '../random'
 import { resolveAttack } from './combat'
 import { tileKey, type BattleMap, type Tile } from './grid'
+import type { PendingParry } from './parry'
 import { findReachable, type Reachable } from './paths'
 import { isAlive, type BattleUnit, type Side } from './units'
 
@@ -24,6 +25,8 @@ export interface Battle {
   start: string[]
   /** How many enemy turns have happened. The "start" notes only change the first one. */
   enemyPhasesDone: number
+  /** The arrow game waiting for an answer, which pauses the enemy turn (see parry.ts), or null. */
+  parry: PendingParry | null
   /** What happened, oldest first, for the battle log on screen. */
   log: string[]
 }

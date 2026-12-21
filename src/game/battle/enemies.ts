@@ -12,9 +12,14 @@
  * - agility: dodge chance against physical hits
  * - move: tiles per turn; range: how far away it can hit (1 = next to it)
  * - tags: how its AI behaves, like ['guardian'] or ['vulnerable', 'skirmisher']
+ * - enemyClass: its role, like 'tank' or 'priest' (see enemyClasses.ts), or null
+ * - miraclePower, divinity, spells: for enemies that cast, like a priest's Heal
+ * - cantMoveAndShoot: true for a rifleman, which only shoots on turns it stays put
  */
 import type { AiTag } from '../ai/tags'
 import type { DamageKind } from './combat'
+import { ENEMY_CLASSES, type EnemyClass } from './enemyClasses'
+import type { SpellId } from './spells'
 
 export interface EnemyStats {
   name: string
@@ -28,6 +33,11 @@ export interface EnemyStats {
   range: number
   attackKind: DamageKind
   tags: AiTag[]
+  enemyClass: EnemyClass | null
+  miraclePower: number
+  divinity: number
+  spells: SpellId[]
+  cantMoveAndShoot: boolean
 }
 
 /** A small helper so each line below only lists what's different from a plain melee enemy. */
@@ -44,17 +54,29 @@ function enemy(name: string, stats: Partial<EnemyStats>): EnemyStats {
     range: 1,
     attackKind: 'physical',
     tags: ['brute'],
+    enemyClass: null,
+    miraclePower: 0,
+    divinity: 0,
+    spells: [],
+    cantMoveAndShoot: false,
     ...stats,
   }
+}
+
+/** An enemy of a class: the class's numbers first, then what's different about this kind. */
+function classEnemy(name: string, enemyClass: EnemyClass, stats: Partial<EnemyStats> = {}): EnemyStats {
+  return enemy(name, { ...ENEMY_CLASSES[enemyClass], enemyClass, ...stats })
 }
 
 /** Every kind of enemy, by the id quest events use (like { "spawn": "bone_hound" }). */
 export const ENEMIES: Record<string, EnemyStats> = {
   skeleton: enemy('Skeleton', { hp: 12 }),
-  skeleton_archer: enemy('Skeleton archer', { hp: 9, defense: 0, agility: 3, range: 3, tags: ['skirmisher', 'vulnerable'] }),
-  spearman: enemy('Shield spearman', { hp: 14, defense: 3, agility: 1, range: 2, tags: ['guardian'] }),
-  armored_skeleton: enemy('Armored skeleton', { hp: 14, attack: 4, defense: 5, agility: 0, move: 2, tags: ['guardian'] }),
-  bone_hound: enemy('Bone hound', { hp: 8, defense: 0, agility: 5, move: 5, tags: ['assassin', 'coward'] }),
+  skeleton_archer: classEnemy('Skeleton archer', 'archer'),
+  skeleton_rifleman: classEnemy('Skeleton rifleman', 'rifleman'),
+  spearman: classEnemy('Shield spearman', 'tank', { hp: 14, defense: 3, agility: 1, move: 3, range: 2 }),
+  armored_skeleton: classEnemy('Armored skeleton', 'tank', { hp: 14, attack: 4 }),
+  bone_hound: classEnemy('Bone hound', 'assassin', { hp: 8, attack: 3, agility: 5, tags: ['assassin', 'coward'] }),
+  bone_priest: classEnemy('Bone priest', 'priest'),
   rock_troll: enemy('Rock troll', { hp: 16, attack: 4, defense: 2, agility: 0, move: 2, range: 3, tags: ['skirmisher'] }),
   club_troll: enemy('Club troll', { hp: 20, attack: 5, defense: 2, agility: 0, move: 2 }),
   ice_wizard: enemy('Ice wizard', { hp: 10, attack: 0, spellPower: 3, resistance: 2, range: 3, attackKind: 'magic', tags: ['vulnerable', 'skirmisher'] }),
@@ -90,11 +112,24 @@ export const BOSS_HP_PER_ADVENTURER = 8
 
 /**
  * Which minions fight beside each villain, by the villain's tags in pieces.json.
- * The battle takes kinds from the list in order, going round again if it needs more.
+ * The villain's last tag with a list wins (the tags go from general to
+ * specific, like ["undead", "sea"]), so each villain brings their own mix of
+ * enemy classes. The battle takes kinds from the list in order, going round
+ * again if it needs more.
  */
 export const MINIONS_BY_TAG: Record<string, string[]> = {
   troll: ['club_troll', 'rock_troll'],
   undead: ['skeleton', 'skeleton_archer', 'skeleton', 'bone_hound'],
+  // The Bone Abbot: priests behind a wall of armor.
+  holy: ['skeleton', 'bone_priest', 'armored_skeleton', 'skeleton_archer'],
+  // Lady Marrow: shooters.
+  magic: ['skeleton_archer', 'skeleton', 'skeleton_rifleman', 'bone_priest'],
+  // The Grave Admiral: a crew with rifles.
+  sea: ['skeleton', 'skeleton_rifleman', 'armored_skeleton', 'skeleton_rifleman'],
+  // The Rattling Bishop: tanks and a healer.
+  cursed: ['armored_skeleton', 'skeleton_archer', 'bone_priest', 'skeleton'],
+  // Mother Ossuary: fast hunters.
+  graves: ['bone_hound', 'skeleton', 'bone_hound', 'bone_priest'],
 }
 
 /** Used when no tag of the villain has minions listed. */

@@ -42,6 +42,7 @@ export function rollRecruit(dice: SeededDice, id: string): Adventurer {
     gear: { weapon: null, armor: null },
     deity: null,
     blessingsBought: 0,
+    spells: [],
   }
 }
 

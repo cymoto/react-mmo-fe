@@ -30,7 +30,7 @@ export function BattleView({ game, quest, battle }: { game: Game; quest: ActiveQ
       {fighting && (
         <div className="button-row">
           <span className="shop-detail">Turn {battle.turn}. Esc or right-click goes back a step.</span>
-          <button type="button" className="buy-button" onClick={controls.endTurn} disabled={controls.mode.kind === 'walking'}>
+          <button type="button" className="buy-button" onClick={controls.endTurn} disabled={controls.mode.kind === 'walking' || battle.parry !== null}>
             End turn
           </button>
         </div>
@@ -44,6 +44,7 @@ export function BattleView({ game, quest, battle }: { game: Game; quest: ActiveQ
 function statusLine(battle: Battle, controls: BattleControls): string {
   if (battle.result === 'won') return 'Victory!'
   if (battle.result === 'lost') return 'Defeat.'
+  if (battle.parry) return 'Parry! Press the arrows in order (arrow keys or WASD) before the bar runs out.'
   const { mode, selected } = controls
   if (mode.kind === 'moving' && selected) {
     return `${selected.name}: ${controls.arrow.length - 1} of ${selected.moveRange} moves. Click a blue tile to walk there.`

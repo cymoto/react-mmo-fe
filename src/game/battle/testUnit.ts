@@ -27,6 +27,8 @@ export function makeTestUnit(overrides: Partial<BattleUnit> = {}): BattleUnit {
     attackRange: 1,
     moveRange: 3,
     spells: [],
+    canParry: false,
+    cantMoveAndShoot: false,
     moved: false,
     acted: false,
     movedFrom: null,

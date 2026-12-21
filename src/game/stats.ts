@@ -15,12 +15,12 @@ export type Stats = Record<StatName, number>
 /** The name shown on screen and what each stat does. */
 export const STAT_INFO: Record<StatName, { label: string; short: string; does: string }> = {
   strength: { label: 'Strength', short: 'STR', does: 'Physical attack damage' },
-  intelligence: { label: 'Intelligence', short: 'INT', does: 'Spell damage and max MP' },
-  agility: { label: 'Agility', short: 'AGI', does: 'Dodge chance and battle movement' },
-  wisdom: { label: 'Wisdom', short: 'WIS', does: 'MP regen and magic resistance' },
-  faith: { label: 'Faith', short: 'FAI', does: 'Heals, buffs, miracles and Divinity' },
+  intelligence: { label: 'Intelligence', short: 'INT', does: 'Spell damage, max MP, and learning spells' },
+  agility: { label: 'Agility', short: 'AGI', does: 'Dodge, battle movement, casting spells, bows and daggers' },
+  wisdom: { label: 'Wisdom', short: 'WIS', does: 'MP regen, magic resistance and rifles' },
+  faith: { label: 'Faith', short: 'FAI', does: 'Learning miracles, heal power and Divinity' },
   charisma: { label: 'Charisma', short: 'CHA', does: 'Better prices and some quest choices' },
-  toughness: { label: 'Toughness', short: 'TOU', does: 'Less physical damage taken, more HP' },
+  toughness: { label: 'Toughness', short: 'TOU', does: 'Less physical damage taken, more HP, and armor' },
 }
 
 /** All seven stats added together. Used to tell how good a recruit is. */

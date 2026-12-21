@@ -13,6 +13,7 @@ export function makeTestBattle(units: BattleUnit[], overrides: Partial<Battle> =
     result: 'fighting',
     start: [],
     enemyPhasesDone: 0,
+    parry: null,
     log: [],
     ...overrides,
   }

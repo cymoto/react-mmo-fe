@@ -19,6 +19,7 @@ export function makeTestAdventurer(overrides: Partial<Adventurer> = {}): Adventu
     gear: { weapon: null, armor: null },
     deity: null,
     blessingsBought: 0,
+    spells: [],
     ...overrides,
   }
 }

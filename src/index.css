@@ -365,6 +365,27 @@ body {
 .battle-fallen { opacity: 0.45; text-decoration: line-through; }
 .battle-log { margin: 0; font-size: 14px; }
 
+/* The parry arrow game: a small box over the adventurer being attacked. */
+.parry {
+  position: absolute;
+  z-index: 2;
+  padding: 6px 8px;
+  background: rgba(6, 10, 11, 0.94);
+  border: 2px solid var(--teal);
+  border-radius: 6px;
+  text-align: center;
+}
+.parry-title { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--teal); }
+.parry-arrows { display: flex; justify-content: center; gap: 6px; font-size: 22px; line-height: 1; }
+.parry-arrow { color: var(--ink); }
+.parry-arrow-done { color: var(--teal-dark); opacity: 0.5; }
+.parry-timer { height: 4px; margin: 6px 0; background: rgba(255, 255, 255, 0.15); border-radius: 2px; overflow: hidden; }
+/* The bar starts full and shrinks to nothing; the screen sets how long it takes. */
+.parry-timer div { height: 100%; background: var(--teal); animation-name: parry-shrink; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes parry-shrink { from { width: 100%; } to { width: 0%; } }
+.parry-buttons { display: flex; justify-content: center; gap: 4px; }
+.parry-buttons .small-button { padding: 2px 8px; }
+
 @media (prefers-reduced-motion: reduce) {
   .unit { transition: none; }
 }

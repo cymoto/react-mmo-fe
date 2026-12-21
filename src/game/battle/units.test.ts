@@ -47,10 +47,38 @@ describe('unitFromAdventurer', () => {
     expect(unitFromAdventurer(mira, 10, {}, { x: 0, y: 0 }).attackRange).toBe(1)
   })
 
-  it('knows Firebolt with Intelligence 3 or more, and their deity’s miracle', () => {
-    expect(unitFromAdventurer(mira, 10, {}, { x: 0, y: 0 }).spells).toEqual(['firebolt'])
-    const priest = makeTestAdventurer({ stats: { ...stats, intelligence: 1 }, deity: 'sun' })
-    expect(unitFromAdventurer(priest, 10, {}, { x: 0, y: 0 }).spells).toEqual(['sunlight'])
+  it('casts the spells they learned, as long as their Agility after armor is high enough', () => {
+    const learned = { ...mira, spells: ['firebolt' as const, 'heal' as const] }
+    expect(unitFromAdventurer(learned, 10, {}, { x: 0, y: 0 }).spells).toEqual(['firebolt', 'heal'])
+    const armored = { ...learned, stats: { ...stats, agility: 3 }, gear: { weapon: null, armor: 'chain-mail' as const } }
+    expect(unitFromAdventurer(armored, 10, {}, { x: 0, y: 0 }).spells).toEqual(['heal'])
+    expect(unitFromAdventurer(makeTestAdventurer({ stats }), 10, {}, { x: 0, y: 0 }).spells).toEqual([])
+  })
+
+  it('armor’s Agility cost lowers dodging and walking', () => {
+    const knight = makeTestAdventurer({ stats: { ...stats, agility: 5 }, gear: { weapon: null, armor: 'chain-mail' } })
+    const unit = unitFromAdventurer(knight, 10, {}, { x: 0, y: 0 })
+    expect(unit.agility).toBe(5 - 3)
+    expect(unit.moveRange).toBe(3)
+  })
+
+  it('robes raise the stat they give: scholar robes add Intelligence, so more MP and spell power', () => {
+    const scholar = makeTestAdventurer({ stats, gear: { weapon: null, armor: 'scholar-robes' } })
+    const unit = unitFromAdventurer(scholar, 10, {}, { x: 0, y: 0 })
+    expect(unit.maxMp).toBe(2 * (3 + 2) + 2)
+    expect(unit.spellPower).toBe(3 + 2)
+  })
+
+  it('a dagger hits with Agility instead of Strength', () => {
+    const rogue = makeTestAdventurer({ stats, gear: { weapon: 'dagger', armor: null } })
+    expect(unitFromAdventurer(rogue, 10, {}, { x: 0, y: 0 }).attack).toBe(5 + 2)
+  })
+
+  it('a sword and shield lets them parry; a rifle reaches 4 tiles but can’t move and shoot', () => {
+    const guard = makeTestAdventurer({ stats, gear: { weapon: 'sword-and-shield', armor: null } })
+    expect(unitFromAdventurer(guard, 10, {}, { x: 0, y: 0 })).toMatchObject({ canParry: true, cantMoveAndShoot: false })
+    const gunner = makeTestAdventurer({ stats, gear: { weapon: 'rifle', armor: null } })
+    expect(unitFromAdventurer(gunner, 10, {}, { x: 0, y: 0 })).toMatchObject({ canParry: false, cantMoveAndShoot: true, attackRange: 4 })
   })
 })
 

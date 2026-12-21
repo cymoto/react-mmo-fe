@@ -8,6 +8,8 @@
 import { startingBrain } from './ai/brain'
 import { ENEMIES } from './battle/enemies'
 import { noBuildings } from './buildings'
+import { isGearId, meetsNeeds } from './gear'
+import type { Adventurer } from './adventurers'
 import { SAVE_VERSION, type GameState } from './gameState'
 
 /** The game state as text, ready to store. */
@@ -54,6 +56,9 @@ function upgradeOldSave(data: unknown): unknown {
   }
   if (isRecord(upgraded) && upgraded.version === 6) {
     upgraded = upgradeToVersion7(upgraded)
+  }
+  if (isRecord(upgraded) && upgraded.version === 7) {
+    upgraded = upgradeToVersion8(upgraded)
   }
   return upgraded
 }
@@ -124,6 +129,74 @@ function savedUnitBrain(unit: Record<string, unknown>) {
   if (unit.side !== 'enemy') return null
   const kind = typeof unit.kind === 'string' ? ENEMIES[unit.kind] : undefined
   return startingBrain(kind?.tags ?? ['brute'])
+}
+
+/**
+ * Version 8 added learned spells, armor weights and parrying.
+ * - Spells used to come free (Firebolt from Intelligence 3, a miracle from a
+ *   deity), so each adventurer learns what they could already cast.
+ * - Gear whose new needs they don't meet (leather armor now needs Strength) goes back to the stash.
+ * - A battle under way gets no parry waiting, and its units learn the new
+ *   fields; the old Sunlight becomes Heal, and Moonbeam is gone.
+ */
+function upgradeToVersion8(data: Record<string, unknown>): Record<string, unknown> {
+  const stash: unknown[] = Array.isArray(data.stash) ? [...data.stash] : []
+  const adventurers = upgradeSpellsAndGear(data.adventurers, stash, true)
+  // Recruits never cast anything, so they arrive knowing nothing.
+  const recruits = upgradeSpellsAndGear(data.recruits, stash, false)
+  return { ...data, version: 8, adventurers, recruits, stash, activeQuest: upgradeBattleToVersion8(data.activeQuest) }
+}
+
+/**
+ * Gives each saved adventurer their learned spells (what they could cast, if
+ * `keepCasting`, or none) and takes off gear they can't use, into `stash`.
+ */
+function upgradeSpellsAndGear(list: unknown, stash: unknown[], keepCasting: boolean): unknown {
+  if (!Array.isArray(list)) return list
+  return list.map((adventurer) => {
+    if (!isRecord(adventurer) || !isRecord(adventurer.stats) || !isRecord(adventurer.gear)) return adventurer
+    const spells = keepCasting ? spellsTheyCouldCast(adventurer) : []
+    const withSpells = { ...adventurer, spells } as unknown as Adventurer
+    const gear = { ...withSpells.gear }
+    for (const slot of ['weapon', 'armor'] as const) {
+      const item = gear[slot]
+      if (item && isGearId(item) && !meetsNeeds(withSpells, item)) {
+        stash.push(item)
+        gear[slot] = null
+      }
+    }
+    return { ...withSpells, gear }
+  })
+}
+
+/** What a version 7 adventurer could cast: Firebolt with Intelligence 3, and a miracle (now Heal) with a deity. */
+function spellsTheyCouldCast(adventurer: Record<string, unknown>): string[] {
+  const stats = adventurer.stats as Record<string, number>
+  const spells: string[] = []
+  if (stats.intelligence >= 3) spells.push('firebolt')
+  if (adventurer.deity) spells.push('heal')
+  return spells
+}
+
+/** A battle under way in a version 7 save: no parry waiting, and units with the new fields. */
+function upgradeBattleToVersion8(quest: unknown): unknown {
+  if (!isRecord(quest) || !isRecord(quest.battle) || !Array.isArray(quest.battle.units)) return quest
+  const units = quest.battle.units.map((unit) =>
+    isRecord(unit)
+      ? {
+          ...unit,
+          spells: Array.isArray(unit.spells) ? renamedSpells(unit.spells) : [],
+          canParry: false,
+          cantMoveAndShoot: false,
+        }
+      : unit,
+  )
+  return { ...quest, battle: { ...quest.battle, units, parry: null } }
+}
+
+/** Sunlight is now Heal, and Moonbeam is gone. */
+function renamedSpells(spells: unknown[]): unknown[] {
+  return spells.map((spell) => (spell === 'sunlight' ? 'heal' : spell)).filter((spell) => spell !== 'moonbeam')
 }
 
 /** True for a plain object like { version: 1 } (not null, not a number or text). */

@@ -111,6 +111,15 @@ export interface RespecAction {
   player: string
 }
 
+/** Pay the temple to teach an adventurer a spell or miracle. */
+export interface LearnSpellAction {
+  type: 'learnSpell'
+  adventurer: string
+  /** The spell's id from battle/spells.ts, like "heal". */
+  spell: string
+  player: string
+}
+
 /** Start a quest from the board with up to 4 hired adventurers. */
 export interface StartQuestAction {
   type: 'startQuest'
@@ -197,6 +206,14 @@ export interface EndTurnAction {
   player: string
 }
 
+/** Battle: the answer to the parry arrow game, as the arrows pressed in order (like ["up", "left"]). */
+export interface AnswerParryAction {
+  type: 'answerParry'
+  quest: string
+  keys: string[]
+  player: string
+}
+
 export type Action =
   | TickAction
   | ResumeAction
@@ -211,6 +228,7 @@ export type Action =
   | SpendAttributePointAction
   | ChooseDeityAction
   | RespecAction
+  | LearnSpellAction
   | StartQuestAction
   | PickChoiceAction
   | ContinueQuestAction
@@ -221,3 +239,4 @@ export type Action =
   | CastSpellAction
   | WaitUnitAction
   | EndTurnAction
+  | AnswerParryAction

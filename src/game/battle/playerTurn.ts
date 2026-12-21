@@ -5,14 +5,18 @@
  * Acting greys the adventurer out until your next turn. Once everyone has
  * acted, or you press End turn, the enemies take their turn.
  *
+ * During the enemy turn, a hit on an adventurer with a sword and shield
+ * pauses for the parry arrow game; answerParry carries the turn on.
+ *
  * Every command checks that it's allowed. If it isn't (wrong unit, out of
  * range, battle over...), the same battle comes back unchanged, because an
  * action can come from anywhere (a click, or later another player's browser).
  */
 import type { SeededDice } from '../random'
 import { addLog, afterHurt, findUnit, livingUnits, moveTargets, replaceUnit, strike, type Battle } from './battleState'
-import { distance, tileKey, type Tile } from './grid'
-import { runEnemyPhase } from './enemyPhase'
+import { distance, sameTile, tileKey, type Tile } from './grid'
+import { enemiesAct, runEnemyPhase } from './enemyPhase'
+import { parryMatches } from './parry'
 import { canCast, castOn, isSpellId } from './spells'
 import type { BattleUnit } from './units'
 
@@ -30,12 +34,27 @@ export function cancelMove(battle: Battle, unitId: string): Battle {
   return replaceUnit(battle, { ...unit, tile: unit.movedFrom, moved: false, movedFrom: null })
 }
 
+/**
+ * True if the unit can hit the target with a normal attack from where it
+ * stands: an enemy still standing, within reach. A rifle can't shoot on a
+ * turn its holder has walked (taking the walk back lets it shoot again).
+ */
+export function canAttack(unit: BattleUnit, target: BattleUnit): boolean {
+  if (target.side === unit.side || target.hp <= 0) return false
+  if (unit.cantMoveAndShoot && hasWalked(unit)) return false
+  return distance(unit.tile, target.tile) <= unit.attackRange
+}
+
+/** True if the unit has stepped off the tile it started this turn on. */
+function hasWalked(unit: BattleUnit): boolean {
+  return unit.movedFrom !== null && !sameTile(unit.movedFrom, unit.tile)
+}
+
 /** A normal attack on an enemy within the adventurer's reach. */
 export function attackUnit(battle: Battle, unitId: string, targetId: string, dice: SeededDice): Battle {
   const unit = readyAdventurer(battle, unitId)
   const target = findUnit(battle, targetId)
-  if (!unit || !target || target.side !== 'enemy' || target.hp <= 0) return battle
-  if (distance(unit.tile, target.tile) > unit.attackRange) return battle
+  if (!unit || !target || !canAttack(unit, target)) return battle
 
   const struck = strike(replaceUnit(battle, done(unit)), unit.id, target.id, dice)
   return endTurnIfEveryoneActed(struck, dice)
@@ -61,9 +80,30 @@ export function waitUnit(battle: Battle, unitId: string, dice: SeededDice): Batt
 
 /** The enemies take their turn, then it's your turn again. */
 export function endTurn(battle: Battle, dice: SeededDice): Battle {
-  if (battle.result !== 'fighting') return battle
-  const afterEnemies = runEnemyPhase(battle, dice)
-  return afterEnemies.result === 'fighting' ? startPlayerTurn(afterEnemies) : afterEnemies
+  if (battle.result !== 'fighting' || battle.parry) return battle
+  return afterEnemyTurn(runEnemyPhase(battle, dice))
+}
+
+/**
+ * The answer to the parry arrow game: the keys pressed, like ["up", "left"].
+ * The right arrows in order block the hit; anything else lets it land. Then
+ * the rest of the enemies take their turn (which may pause for another parry).
+ */
+export function answerParry(battle: Battle, keys: readonly string[], dice: SeededDice): Battle {
+  const parry = battle.parry
+  if (battle.result !== 'fighting' || !parry) return battle
+  const attacker = findUnit(battle, parry.attackerId)!
+  const target = findUnit(battle, parry.targetId)!
+  const cleared = { ...battle, parry: null }
+  const answered = parryMatches(parry.arrows, keys)
+    ? addLog(cleared, `${target.name} parries ${attacker.name}!`)
+    : strike(cleared, attacker.id, target.id, dice, parry.shielded)
+  return afterEnemyTurn(enemiesAct(answered, parry.enemiesLeft, parry, dice))
+}
+
+/** Once the enemies are done (and not paused on a parry), it's your turn again. */
+function afterEnemyTurn(battle: Battle): Battle {
+  return battle.result === 'fighting' && !battle.parry ? startPlayerTurn(battle) : battle
 }
 
 /** MP comes back each turn: half the adventurer's resistance (Wisdom), rounded down. */
@@ -90,7 +130,7 @@ function endTurnIfEveryoneActed(battle: Battle, dice: SeededDice): Battle {
 /** The adventurer, if the battle is still on and they're standing and haven't acted this turn. */
 function readyAdventurer(battle: Battle, unitId: string): BattleUnit | undefined {
   const unit = findUnit(battle, unitId)
-  if (battle.result !== 'fighting' || !unit || unit.side !== 'party' || unit.hp <= 0 || unit.acted) return undefined
+  if (battle.result !== 'fighting' || battle.parry || !unit || unit.side !== 'party' || unit.hp <= 0 || unit.acted) return undefined
   return unit
 }
 

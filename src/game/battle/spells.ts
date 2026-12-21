@@ -1,20 +1,25 @@
 /**
  * Spells and miracles in battle.
  *
- * A spell costs MP and anyone with enough Intelligence knows it. A miracle
- * costs Divinity and comes from the adventurer's deity. The deities are
- * placeholders for now (see deities.ts), so each has one stand-in miracle.
+ * Adventurers buy them at the temple (see spellbook.ts):
+ * - A spell costs MP. Learning it needs Intelligence, and casting it needs
+ *   Agility, so heavy armor (which takes Agility away) makes spells hard to
+ *   use unless the caster's Agility is very high.
+ * - A miracle costs Divinity. Learning it needs Faith. Heal is the only miracle for now.
+ *
  * Every number here is a first guess.
  */
-import type { DeityId } from '../deities'
+import type { StatName } from '../stats'
 import { magicDamageFrom } from './combat'
 import { distance } from './grid'
 import type { BattleUnit } from './units'
 
-export type SpellId = 'firebolt' | 'sunlight' | 'moonbeam'
+export type SpellId = 'firebolt' | 'heal'
 
 export interface SpellInfo {
   name: string
+  /** A spell (paid with MP, needs Intelligence to learn) or a miracle (paid with Divinity, needs Faith). */
+  school: 'spell' | 'miracle'
   /** What the spell is paid with. */
   pays: 'mp' | 'divinity'
   cost: number
@@ -24,30 +29,51 @@ export interface SpellInfo {
   targets: 'enemy' | 'ally'
   /** Which number makes it stronger. */
   power: 'spellPower' | 'miraclePower'
+  /** What learning it costs at the temple, in copper, before the Charisma discount. */
+  price: number
+  /** The lowest stats needed to learn it. */
+  learnNeeds: Partial<Record<StatName, number>>
+  /** The lowest Agility (after armor) needed to cast it in battle. 0 means anyone can. */
+  castAgility: number
 }
 
 export const SPELLS: Record<SpellId, SpellInfo> = {
-  firebolt: { name: 'Firebolt', pays: 'mp', cost: 3, range: 3, targets: 'enemy', power: 'spellPower' },
-  sunlight: { name: 'Sunlight', pays: 'divinity', cost: 3, range: 2, targets: 'ally', power: 'miraclePower' },
-  moonbeam: { name: 'Moonbeam', pays: 'divinity', cost: 3, range: 3, targets: 'enemy', power: 'miraclePower' },
+  firebolt: {
+    name: 'Firebolt',
+    school: 'spell',
+    pays: 'mp',
+    cost: 3,
+    range: 3,
+    targets: 'enemy',
+    power: 'spellPower',
+    price: 3_000,
+    learnNeeds: { intelligence: 3 },
+    castAgility: 3,
+  },
+  heal: {
+    name: 'Heal',
+    school: 'miracle',
+    pays: 'divinity',
+    cost: 3,
+    range: 2,
+    targets: 'ally',
+    power: 'miraclePower',
+    price: 3_000,
+    learnNeeds: { faith: 3 },
+    castAgility: 0,
+  },
 }
 
-/** You know Firebolt with at least this much Intelligence. */
-export const FIREBOLT_INTELLIGENCE = 3
-
-/** The miracle each deity gives. */
-export const DEITY_MIRACLES: Record<DeityId, SpellId> = { sun: 'sunlight', moon: 'moonbeam' }
+/** Every spell and miracle, in the order the temple lists them. */
+export const SPELL_IDS = Object.keys(SPELLS) as SpellId[]
 
 /** A heal gives back this much, plus 2 for each point of miracle power. */
 export const HEAL_BASE = 2
 export const HEAL_PER_POWER = 2
 
-/** The spells someone with this Intelligence and deity knows. */
-export function spellsKnown(intelligence: number, deity: DeityId | null): SpellId[] {
-  const spells: SpellId[] = []
-  if (intelligence >= FIREBOLT_INTELLIGENCE) spells.push('firebolt')
-  if (deity) spells.push(DEITY_MIRACLES[deity])
-  return spells
+/** Of the spells someone has learned, the ones their Agility (after armor) lets them cast. */
+export function usableSpells(learned: readonly SpellId[], agility: number): SpellId[] {
+  return learned.filter((spell) => agility >= SPELLS[spell].castAgility)
 }
 
 /** True if the text is the id of a real spell. Actions come in as plain data, so the rules check. */

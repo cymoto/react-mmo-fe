@@ -7,10 +7,12 @@
  * multiplayer server run it later and get the same answer as the browser.
  */
 import { findUnit, type Battle } from '../battle/battleState'
-import type { Tile } from '../battle/grid'
+import { sameTile, type Tile } from '../battle/grid'
+import type { SpellId } from '../battle/spells'
 import type { BattleUnit } from '../battle/units'
 import { livingPlayers, stepCounter, stepsToNearestPlayer } from './battleView'
 import { brainOf, type AiMode } from './brain'
+import { planHeal } from './healing'
 import { canHitFrom, tileToAttack, tileToFlee, tileToGuard, tileToKite } from './movement'
 import { nextMode, vulnerableAllies } from './stateMachine'
 import { chooseTarget } from './targeting'
@@ -20,8 +22,10 @@ export interface AiPlan {
   mode: AiMode
   /** Where it stops. Its own tile if it stays put. */
   moveTo: Tile
-  /** Who it hits after walking, or null for nobody. */
+  /** Who it hits (or casts on) after walking, or null for nobody. */
   targetId: string | null
+  /** The spell it casts on the target instead of hitting, like a priest's Heal. Left out for a normal hit. */
+  spell?: SpellId
 }
 
 /** Each mode has its own planner: a function that turns the battle into a plan. */
@@ -38,12 +42,35 @@ const PLANNERS: Record<AiMode, Planner> = {
 /**
  * What this enemy does this turn. `moveRange` is how far it may walk; it's
  * usually its own move range, but a "slow" start takes 1 off.
+ *
+ * Two class rules come on top of the mode's plan:
+ * - an enemy that can heal (a priest) heals a badly hurt ally if it can,
+ * - an enemy that can't move and shoot (a rifleman) either stays put and
+ *   shoots, or walks without shooting.
  */
 export function decideTurn(battle: Battle, unitId: string, moveRange?: number): AiPlan {
   const unit = findUnit(battle, unitId)!
   if (livingPlayers(battle).length === 0) return stayPut(unit, brainOf(unit).mode)
   const mode = nextMode(battle, unit)
-  return PLANNERS[mode](battle, unit, moveRange ?? unit.moveRange)
+  const range = moveRange ?? unit.moveRange
+  const heal = mode === 'waiting' ? null : planHeal(battle, unit, range)
+  if (heal) return { mode, ...heal }
+  const plan = PLANNERS[mode](battle, unit, range)
+  return unit.cantMoveAndShoot ? moveOrShoot(battle, unit, plan) : plan
+}
+
+/**
+ * For an enemy that can't move and shoot: if it can already hit someone
+ * from where it stands, it stays and shoots (its favorite target if that one
+ * is in reach). Otherwise it walks as planned and holds its fire.
+ */
+function moveOrShoot(battle: Battle, unit: BattleUnit, plan: AiPlan): AiPlan {
+  const canShootNow = livingPlayers(battle).some((player) => canHitFrom(unit.tile, unit, player))
+  if (canShootNow && plan.mode !== 'fleeing') {
+    const planned = plan.targetId ? findUnit(battle, plan.targetId) : undefined
+    return walkThenHit(battle, unit, plan.mode, unit.tile, planned ?? chooseTarget(battle, unit))
+  }
+  return sameTile(plan.moveTo, unit.tile) ? plan : { ...plan, targetId: null }
 }
 
 function planWait(_battle: Battle, unit: BattleUnit): AiPlan {

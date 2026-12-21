@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Adventurer } from '../game/adventurers'
 import { DEITIES } from '../game/deities'
+import { SPELLS } from '../game/battle/spells'
 import { gearInfo } from '../game/gear'
 import { maxDivinity, maxHp, maxMp, STAT_INFO, STAT_NAMES } from '../game/stats'
 
@@ -70,15 +71,21 @@ function UnspentPoints({ adventurer }: { adventurer: Adventurer }) {
   )
 }
 
-/** What they're wearing and who they follow. Hidden until there's something to show (new recruits have none). */
+/** What they're wearing, who they follow and what they've learned. Hidden until there's something to show (new recruits have none). */
 function GearAndDeity({ adventurer }: { adventurer: Adventurer }) {
   const { weapon, armor } = adventurer.gear
-  if (!weapon && !armor && !adventurer.deity) return null
+  if (!weapon && !armor && !adventurer.deity && adventurer.spells.length === 0) return null
   return (
     <p className="adventurer-gear">
       Weapon: {weapon ? gearInfo(weapon).name : 'none'} · Armor: {armor ? gearInfo(armor).name : 'none'}
       <br />
       Deity: {adventurer.deity ? DEITIES[adventurer.deity].name : 'none'}
+      {adventurer.spells.length > 0 && (
+        <>
+          <br />
+          Spells: {adventurer.spells.map((spell) => SPELLS[spell].name).join(', ')}
+        </>
+      )}
     </p>
   )
 }

@@ -7,12 +7,12 @@
  */
 import type { Adventurer } from '../adventurers'
 import { startingBrain, type AiBrain } from '../ai/brain'
-import { gearBonus, physicalDefense } from '../gear'
+import { attackPower, effectiveStats, gearBonus, physicalDefense, weaponRules } from '../gear'
 import { maxDivinity, maxMp, STAT_NAMES, type Stats } from '../stats'
 import type { DamageKind } from './combat'
 import { BOSS_BASE_HP, BOSS_HP_PER_ADVENTURER, BOSSES, ENEMIES, type EnemyStats } from './enemies'
 import type { Tile } from './grid'
-import { spellsKnown, type SpellId } from './spells'
+import { usableSpells, type SpellId } from './spells'
 
 export type Side = 'party' | 'enemy'
 
@@ -30,7 +30,7 @@ export interface BattleUnit {
   maxMp: number
   divinity: number
   maxDivinity: number
-  /** Physical hit power: Strength plus weapon. */
+  /** Physical hit power: Strength (Agility with a dagger) plus weapon. */
   attack: number
   /** Spell power: Intelligence plus gear. */
   spellPower: number
@@ -48,6 +48,10 @@ export interface BattleUnit {
   /** How many tiles the unit can walk each turn. */
   moveRange: number
   spells: SpellId[]
+  /** True with a sword and shield: enemy hits on this unit bring up the parry arrow game (see parry.ts). */
+  canParry: boolean
+  /** True with a rifle (or for an enemy rifleman): it can't attack on a turn it has walked. */
+  cantMoveAndShoot: boolean
   /** True once the unit has walked this turn (or acted, which ends its move too). */
   moved: boolean
   /** True once the unit has attacked, cast or waited this turn. It's greyed out until next turn. */
@@ -66,16 +70,16 @@ export function moveRangeFor(agility: number): number {
   return BASE_MOVE + Math.floor(agility / AGILITY_PER_EXTRA_MOVE)
 }
 
-/** Weapons that hit from further than the next tile, and how far. */
-const WEAPON_RANGE: Record<string, number> = { 'hunting-bow': 2 }
-
 /**
  * An adventurer stepping onto the grid. `hp` is what they have left on the
  * quest; MP and Divinity start full. `bonus` is the quest's stat changes.
+ * They fight with their stats after gear (robes raise a stat, armor takes
+ * Agility away), plus the quest's changes.
  */
 export function unitFromAdventurer(adventurer: Adventurer, hp: number, bonus: Partial<Stats>, tile: Tile): BattleUnit {
-  const stats = withBonus(adventurer.stats, bonus)
+  const stats = withBonus(effectiveStats(adventurer), bonus)
   const geared = { ...adventurer, stats }
+  const weapon = weaponRules(adventurer)
   const mp = maxMp(stats)
   const divinity = maxDivinity(stats)
   return {
@@ -91,16 +95,18 @@ export function unitFromAdventurer(adventurer: Adventurer, hp: number, bonus: Pa
     maxMp: mp,
     divinity,
     maxDivinity: divinity,
-    attack: stats.strength + gearBonus(geared, 'attack'),
+    attack: attackPower(geared),
     spellPower: stats.intelligence + gearBonus(geared, 'spellPower'),
     miraclePower: stats.faith + gearBonus(geared, 'miraclePower'),
     defense: physicalDefense(geared),
     resistance: stats.wisdom,
     agility: stats.agility,
     attackKind: 'physical',
-    attackRange: WEAPON_RANGE[adventurer.gear.weapon ?? ''] ?? 1,
+    attackRange: weapon.range,
     moveRange: moveRangeFor(stats.agility),
-    spells: spellsKnown(stats.intelligence, adventurer.deity),
+    spells: usableSpells(adventurer.spells, stats.agility),
+    canParry: weapon.parries,
+    cantMoveAndShoot: weapon.cantMoveAndShoot,
     ai: null,
   }
 }
@@ -133,18 +139,20 @@ function unitFromStats(stats: EnemyStats, kind: string, id: string, tile: Tile):
     maxHp: stats.hp,
     mp: 0,
     maxMp: 0,
-    divinity: 0,
-    maxDivinity: 0,
+    divinity: stats.divinity,
+    maxDivinity: stats.divinity,
     attack: stats.attack,
     spellPower: stats.spellPower,
-    miraclePower: 0,
+    miraclePower: stats.miraclePower,
     defense: stats.defense,
     resistance: stats.resistance,
     agility: stats.agility,
     attackKind: stats.attackKind,
     attackRange: stats.range,
     moveRange: stats.move,
-    spells: [],
+    spells: [...stats.spells],
+    canParry: false,
+    cantMoveAndShoot: stats.cantMoveAndShoot,
     ai: startingBrain(stats.tags),
   }
 }

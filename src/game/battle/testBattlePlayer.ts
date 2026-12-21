@@ -25,6 +25,8 @@ function playOneAdventurer(state: GameState): GameState {
   const unit = livingUnits(battle, 'party').find((u) => !u.acted)
   const send = (current: GameState, action: Record<string, unknown>) =>
     applyAction(current, { ...action, quest: quest.id, player: LOCAL_PLAYER } as never)
+  // The parry arrow game is up: answer it (wrongly, so the hit lands) to carry on.
+  if (battle.parry) return send(state, { type: 'answerParry', keys: [] })
   if (!unit) return send(state, { type: 'endTurn' })
 
   const enemies = livingUnits(battle, 'enemy')

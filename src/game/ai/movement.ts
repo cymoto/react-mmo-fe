@@ -65,6 +65,17 @@ export function tileToGuard(battle: Battle, unit: BattleUnit, ally: BattleUnit, 
   return endOf(bestPath(blocking.length > 0 ? blocking : paths, fromAlly))
 }
 
+/** Every tile the unit can stop on this turn (including where it stands). */
+export function walkableTiles(battle: Battle, unit: BattleUnit, moveRange: number): Tile[] {
+  return walkablePaths(battle, unit, moveRange).map(endOf)
+}
+
+/** Of these tiles, the one furthest from every adventurer (the first one on a tie). */
+export function safestTile(battle: Battle, tiles: Tile[]): Tile {
+  const danger = (tile: Tile) => -stepsToNearestPlayer(battle, tile)
+  return tiles.reduce((best, tile) => (compareNumbers(danger(tile), danger(best)) < 0 ? tile : best))
+}
+
 /** True if the unit, standing on `tile`, can hit the target. */
 export function canHitFrom(tile: Tile, unit: BattleUnit, target: BattleUnit): boolean {
   return distance(tile, target.tile) <= unit.attackRange

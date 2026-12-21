@@ -74,6 +74,7 @@ export function createBattle(setup: BattleSetup): Battle {
     result: 'fighting',
     start: [...setup.nextFight.start],
     enemyPhasesDone: 0,
+    parry: null,
     log: [],
   }
   return startsWithAmbush(battle) ? runEnemyPhase(addLog(battle, 'Ambush! The enemies move first.'), setup.dice) : addLog(battle, 'Turn 1.')
@@ -86,11 +87,12 @@ function startsWithAmbush(battle: Battle): boolean {
 
 /**
  * Which minions fight, as a list of enemy kinds: one more than the party's
- * size, from the villain's tags, then changed by quest events. `changes` is
+ * size, from the villain's most specific tag, then changed by quest events. `changes` is
  * like { bone_hound: 2, skeleton: -1 }. Unknown kinds are skipped.
  */
 export function enemyLineup(villainTags: readonly string[], partySize: number, changes: Record<string, number>): string[] {
-  const pool = villainTags.map((tag) => MINIONS_BY_TAG[tag]).find((list) => list) ?? DEFAULT_MINIONS
+  // The last tag with a list wins: tags go from general ("undead") to specific ("sea").
+  const pool = [...villainTags].reverse().map((tag) => MINIONS_BY_TAG[tag]).find((list) => list) ?? DEFAULT_MINIONS
   let lineup = Array.from({ length: partySize + 1 }, (_, index) => pool[index % pool.length])
   for (const [kind, count] of Object.entries(changes)) {
     if (!isEnemyKind(kind)) continue

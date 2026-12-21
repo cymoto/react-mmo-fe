@@ -1,15 +1,17 @@
 import { LOCAL_PLAYER } from '../game/actions'
 import type { Adventurer } from '../game/adventurers'
 import { formatCoins } from '../game/coins'
+import { SPELL_IDS, SPELLS, type SpellId } from '../game/battle/spells'
 import { DEITIES, DEITY_IDS, type DeityId } from '../game/deities'
-import { STAT_INFO, STAT_NAMES } from '../game/stats'
+import { canLearn, spellPrice } from '../game/spellbook'
+import { STAT_INFO, STAT_NAMES, type StatName } from '../game/stats'
 import { attributePointPrice, pointsAdded, respecPrice } from '../game/temple'
 import { AdventurerCard } from './AdventurerCard'
 import type { Game } from './useGame'
 
 /**
  * The temple: for each adventurer, buy and spend attribute points,
- * pick a deity, or pay for a respec.
+ * pick a deity, learn spells and miracles, or pay for a respec.
  */
 export function TempleScreen({ game }: { game: Game }) {
   const { state } = game
@@ -20,6 +22,9 @@ export function TempleScreen({ game }: { game: Game }) {
         You have <strong>{formatCoins(state.copper)}</strong>
       </p>
       <p className="shop-detail">Switching from one deity to another drops Faith to 0, and a respec can't bring it back.</p>
+      <p className="shop-detail">
+        Spells need Intelligence to learn and Agility to cast, and armor takes Agility away. Miracles need Faith to learn.
+      </p>
       {state.adventurers.length === 0 ? (
         <p className="shop-detail">Nobody yet. Hire someone at the inn.</p>
       ) : (
@@ -30,6 +35,7 @@ export function TempleScreen({ game }: { game: Game }) {
                 <BuyPoint adventurer={adventurer} game={game} />
                 <SpendPoints adventurer={adventurer} game={game} />
                 <DeityPicker adventurer={adventurer} game={game} />
+                <SpellShop adventurer={adventurer} game={game} />
                 <Respec adventurer={adventurer} game={game} />
               </div>
             </AdventurerCard>
@@ -107,6 +113,56 @@ function DeityPicker({ adventurer, game }: CardPartProps) {
       })}
     </div>
   )
+}
+
+/** A row per spell and miracle: what it needs, its price, and a Learn button (or "Known"). */
+function SpellShop({ adventurer, game }: CardPartProps) {
+  return (
+    <>
+      {SPELL_IDS.map((spell) => (
+        <SpellRow key={spell} spell={spell} adventurer={adventurer} game={game} />
+      ))}
+    </>
+  )
+}
+
+function SpellRow({ spell, adventurer, game }: CardPartProps & { spell: SpellId }) {
+  const info = SPELLS[spell]
+  const known = adventurer.spells.includes(spell)
+  const price = spellPrice(game.state, spell)
+  const learn = () => game.send({ type: 'learnSpell', adventurer: adventurer.id, spell, player: LOCAL_PLAYER })
+  return (
+    <div className="button-row">
+      <span className="shop-detail">
+        {info.name} ({info.school}): learn with {describeStatNeeds(info.learnNeeds)}
+        {info.castAgility > 0 && `, cast with Agility ${info.castAgility}`}
+        {!known && (
+          <>
+            {' '}
+            · <strong>{formatCoins(price)}</strong>
+          </>
+        )}
+      </span>
+      {known ? (
+        <span className="shop-detail">Known</span>
+      ) : (
+        <button
+          type="button"
+          className="small-button"
+          onClick={learn}
+          disabled={!canLearn(adventurer, spell) || game.state.copper < price}
+        >
+          Learn
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** "Intelligence 3", or "Faith 3". */
+function describeStatNeeds(needs: Partial<Record<StatName, number>>): string {
+  const list = Object.entries(needs) as [StatName, number][]
+  return list.map(([stat, lowest]) => `${STAT_INFO[stat].label} ${lowest}`).join(', ')
 }
 
 /** Put stats back to how they started and get the added points back to spend again. */

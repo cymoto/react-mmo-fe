@@ -102,3 +102,14 @@ describe('runEnemyPhase', () => {
     })
   })
 })
+
+describe('runEnemyPhase with enemy classes', () => {
+  it('an enemy priest heals a badly hurt ally and pays Divinity for it', () => {
+    const hurt = { ...skeleton, id: 'e1', hp: 3, maxHp: 20, tile: { x: 6, y: 2 }, ai: startingBrain(['sentry']) }
+    const priest = makeTestUnit({ id: 'e2', side: 'enemy', name: 'Priest', tile: { x: 7, y: 2 }, spells: ['heal'], divinity: 9, maxDivinity: 9, miraclePower: 2, ai: startingBrain(['vulnerable']) })
+    const after = runEnemyPhase(makeTestBattle([mira, bram, hurt, priest]), dice())
+    expect(findUnit(after, 'e1')!.hp).toBe(3 + 2 + 2 * 2)
+    expect(findUnit(after, 'e2')!.divinity).toBe(6)
+    expect(after.log).toContain('Priest casts Heal on Skeleton and heals 6.')
+  })
+})

@@ -16,7 +16,7 @@ import type {
 } from './actions'
 import { findAdventurer, withoutAdventurer } from './adventurers'
 import { buyGear, equipGear, returnAllGear, unequipGear } from './armory'
-import { attackUnit, cancelMove, castSpell, endTurn, moveUnit, waitUnit } from './battle/playerTurn'
+import { answerParry, attackUnit, cancelMove, castSpell, endTurn, moveUnit, waitUnit } from './battle/playerTurn'
 import { runBattleCommand } from './battleStop'
 import { nextBuildingCost } from './buildings'
 import type { GameState } from './gameState'
@@ -24,6 +24,7 @@ import { copperPerSecond } from './income'
 import { isRosterFull, recruitPrice, refreshInnIfDue } from './inn'
 import { fillQuestBoard } from './questBoard'
 import { continueQuest, isOnQuest, pickChoice, startQuest } from './questRun'
+import { learnSpell } from './spellbook'
 import { buyAttributePoint, chooseDeity, respec, spendAttributePoint } from './temple'
 
 const MILLISECONDS_PER_SECOND = 1000
@@ -62,6 +63,8 @@ export function applyAction(state: GameState, action: Action): GameState {
       return chooseDeity(state, action)
     case 'respec':
       return respec(state, action)
+    case 'learnSpell':
+      return learnSpell(state, action)
     // Quests (questRun.ts)
     case 'startQuest':
       return startQuest(state, action)
@@ -84,6 +87,8 @@ export function applyAction(state: GameState, action: Action): GameState {
       return runBattleCommand(state, action.quest, (battle, dice) => waitUnit(battle, action.unit, dice))
     case 'endTurn':
       return runBattleCommand(state, action.quest, (battle, dice) => endTurn(battle, dice))
+    case 'answerParry':
+      return runBattleCommand(state, action.quest, (battle, dice) => answerParry(battle, Array.isArray(action.keys) ? action.keys : [], dice))
   }
 }
 
