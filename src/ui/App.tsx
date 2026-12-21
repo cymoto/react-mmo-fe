@@ -1,20 +1,45 @@
+import { useState } from 'react'
 import { HomeScreen } from './HomeScreen'
+import { ShopScreen } from './ShopScreen'
 import { useGame } from './useGame'
 
-/** The whole page: the title, the tab bar and the current screen. Only Home exists in phase 1. */
+/** The screens the tab bar can switch between. Later phases add the Inn, Armory and so on. */
+const SCREENS = ['Home', 'Shop'] as const
+type ScreenName = (typeof SCREENS)[number]
+
+/** The whole page: the title, the tab bar and the current screen. */
 export function App() {
   const game = useGame()
+  // useState remembers which tab is open. Changing it redraws the page with the new screen.
+  const [screen, setScreen] = useState<ScreenName>('Home')
+
   return (
     <main className="page">
       <header className="header">
         <h1>idle.cycat.dev</h1>
-        <nav className="tabs" aria-label="Screens">
-          <button type="button" className="tab tab-active" aria-current="page">
-            Home
-          </button>
-        </nav>
+        <TabBar current={screen} onPick={setScreen} />
       </header>
-      <HomeScreen game={game} />
+      {screen === 'Home' && <HomeScreen game={game} />}
+      {screen === 'Shop' && <ShopScreen game={game} />}
     </main>
+  )
+}
+
+/** One button per screen. The open one is highlighted. */
+function TabBar({ current, onPick }: { current: ScreenName; onPick: (screen: ScreenName) => void }) {
+  return (
+    <nav className="tabs" aria-label="Screens">
+      {SCREENS.map((name) => (
+        <button
+          key={name}
+          type="button"
+          className={name === current ? 'tab tab-active' : 'tab'}
+          aria-current={name === current ? 'page' : undefined}
+          onClick={() => onPick(name)}
+        >
+          {name}
+        </button>
+      ))}
+    </nav>
   )
 }

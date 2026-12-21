@@ -3,13 +3,14 @@
  *
  * It keeps the game state, sends a "tick" action a few times a second so
  * income keeps coming in, and saves to the browser every 10 seconds and
- * when the tab is hidden or closed. Screens only read the state it returns.
+ * when the tab is hidden or closed. Screens read the state it returns and
+ * call send() for things the player does, like buying a Mine.
  *
  * A "hook" is a React function whose name starts with "use". It can hold
  * state and run side effects (like timers) for the component that calls it.
  */
 import { useEffect, useReducer, useRef } from 'react'
-import { LOCAL_PLAYER } from '../game/actions'
+import { LOCAL_PLAYER, type Action } from '../game/actions'
 import { applyAction } from '../game/applyAction'
 import { createNewGame, type GameState } from '../game/gameState'
 import { loadFromBrowser, saveToBrowser } from './browserSave'
@@ -27,7 +28,13 @@ function startGame(): GameState {
   return applyAction(saved, { type: 'resume', now, player: LOCAL_PLAYER })
 }
 
-export function useGame(): GameState {
+/** What useGame gives a screen: the current state, and a way to send the player's actions. */
+export interface Game {
+  state: GameState
+  send: (action: Action) => void
+}
+
+export function useGame(): Game {
   // useReducer keeps the state and runs applyAction for every action we "dispatch".
   // startGame runs once, the first time, to build the starting state.
   const [state, dispatch] = useReducer(applyAction, undefined, startGame)
@@ -39,11 +46,11 @@ export function useGame(): GameState {
   useTickTimer(dispatch)
   useAutoSave(latestState)
 
-  return state
+  return { state, send: dispatch }
 }
 
 /** Sends a tick action with the current time, over and over, while the page is open. */
-function useTickTimer(dispatch: (action: Parameters<typeof applyAction>[1]) => void): void {
+function useTickTimer(dispatch: (action: Action) => void): void {
   useEffect(() => {
     const timer = setInterval(() => {
       dispatch({ type: 'tick', now: Date.now(), player: LOCAL_PLAYER })

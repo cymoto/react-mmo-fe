@@ -19,7 +19,9 @@ npm run build    # builds into dist/
 
 Money is stored as one copper number. 100 copper = 1 bronze, 100 bronze = 1 silver, 100 silver = 1 gold.
 
-The game saves to this browser (localStorage) every 10 seconds and when the tab is hidden or closed.
+The Shop sells Mines (`src/game/buildings.ts`): the first costs 100 bronze, each adds 1 copper per second, and each new one costs 15% more. When the game is opened again it pays for the time away, up to 8 hours, and shows it on Home.
+
+The game saves to this browser (localStorage) every 10 seconds and when the tab is hidden or closed. Old saves are upgraded to the current format in `src/game/saveFormat.ts`.
 
 ## Deploy
 

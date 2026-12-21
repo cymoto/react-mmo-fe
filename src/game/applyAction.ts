@@ -6,11 +6,15 @@
  * always gives the same result. That keeps the rules easy to test and
  * lets a server run them later.
  */
-import type { Action, ResumeAction, TickAction } from './actions'
+import type { Action, BuyBuildingAction, ResumeAction, TickAction } from './actions'
+import { nextBuildingCost } from './buildings'
 import type { GameState } from './gameState'
 import { copperPerSecond } from './income'
 
 const MILLISECONDS_PER_SECOND = 1000
+
+/** Away earnings stop counting after this long, so leaving for a week isn't worth a week. */
+export const MAX_AWAY_SECONDS = 8 * 60 * 60
 
 /** Returns the state after the action. The state passed in is never changed. */
 export function applyAction(state: GameState, action: Action): GameState {
@@ -18,7 +22,11 @@ export function applyAction(state: GameState, action: Action): GameState {
     case 'tick':
       return payIncome(state, action)
     case 'resume':
-      return resumeGame(state, action)
+      return payAwayEarnings(state, action)
+    case 'buyBuilding':
+      return buyBuilding(state, action)
+    case 'dismissAwayEarnings':
+      return { ...state, awayEarnings: null }
   }
 }
 
@@ -43,9 +51,35 @@ function payIncome(state: GameState, action: TickAction): GameState {
 }
 
 /**
- * The game was opened again. For now it simply starts counting from now.
- * Phase 2 adds "away earnings" here: pay for the time the game was closed.
+ * The game was opened again. Pay for the time it was closed, up to 8 hours,
+ * remember what was paid so Home can show it, and start counting from now.
  */
-function resumeGame(state: GameState, action: ResumeAction): GameState {
-  return { ...state, lastTickAt: action.now }
+function payAwayEarnings(state: GameState, action: ResumeAction): GameState {
+  const secondsAway = paidSecondsAway(state.lastTickAt, action.now)
+  const earned = secondsAway * copperPerSecond(state)
+  return {
+    ...state,
+    copper: state.copper + earned,
+    lastTickAt: action.now,
+    awayEarnings: earned > 0 ? { copper: earned, seconds: secondsAway } : null,
+  }
+}
+
+/** Whole seconds between two moments, never below 0 (clock went back) or above the 8-hour cap. */
+function paidSecondsAway(from: number, to: number): number {
+  const wholeSeconds = Math.floor((to - from) / MILLISECONDS_PER_SECOND)
+  return Math.min(Math.max(wholeSeconds, 0), MAX_AWAY_SECONDS)
+}
+
+/** Buys one building if the player has enough copper. Otherwise nothing changes. */
+function buyBuilding(state: GameState, action: BuyBuildingAction): GameState {
+  const cost = nextBuildingCost(state, action.building)
+  if (state.copper < cost) {
+    return state
+  }
+  return {
+    ...state,
+    copper: state.copper - cost,
+    buildings: { ...state.buildings, [action.building]: state.buildings[action.building] + 1 },
+  }
 }

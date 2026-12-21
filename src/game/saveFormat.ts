@@ -1,7 +1,11 @@
 /**
  * Turning a game state into text to save, and back again.
  * Where the text is stored (the browser now, an account later) is up to the caller.
+ *
+ * Old saves are upgraded step by step: a version 1 save becomes version 2,
+ * and so on, until it matches the current SAVE_VERSION.
  */
+import { noBuildings } from './buildings'
 import { SAVE_VERSION, type GameState } from './gameState'
 
 /** The game state as text, ready to store. */
@@ -11,7 +15,7 @@ export function writeSave(state: GameState): string {
 
 /** Reads saved text back into a game state, or gives null if the text isn't a save this version can read. */
 export function readSave(text: string): GameState | null {
-  const data = parseJson(text)
+  const data = upgradeOldSave(parseJson(text))
   return isGameState(data) ? data : null
 }
 
@@ -24,13 +28,30 @@ function parseJson(text: string): unknown {
   }
 }
 
+/** If the data is an older save, fills in what newer versions added. Anything else passes through. */
+function upgradeOldSave(data: unknown): unknown {
+  if (!isRecord(data)) return data
+  if (data.version === 1) {
+    // Version 2 added buildings and away earnings. Old saves own no buildings yet.
+    return { ...data, version: 2, buildings: noBuildings(), awayEarnings: null }
+  }
+  return data
+}
+
+/** True for a plain object like { version: 1 } (not null, not a number or text). */
+function isRecord(data: unknown): data is Record<string, unknown> {
+  return typeof data === 'object' && data !== null
+}
+
 /** Checks that some loaded data has every field a GameState needs. */
 function isGameState(data: unknown): data is GameState {
-  if (typeof data !== 'object' || data === null) return false
-  const fields = data as Record<string, unknown>
+  if (!isRecord(data)) return false
   return (
-    fields.version === SAVE_VERSION &&
-    typeof fields.copper === 'number' &&
-    typeof fields.lastTickAt === 'number'
+    data.version === SAVE_VERSION &&
+    typeof data.copper === 'number' &&
+    typeof data.lastTickAt === 'number' &&
+    isRecord(data.buildings) &&
+    typeof data.buildings.mine === 'number' &&
+    (data.awayEarnings === null || isRecord(data.awayEarnings))
   )
 }
