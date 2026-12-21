@@ -7,7 +7,7 @@ import { ShopScreen } from './ShopScreen'
 import { TempleScreen } from './TempleScreen'
 import { useGame } from './useGame'
 
-/** The screens the tab bar can switch between. Later phases add the battle screen. */
+/** The screens the tab bar can switch between. Battles happen inside Quests, at a quest's last stop. */
 const SCREENS = ['Home', 'Shop', 'Inn', 'Armory', 'Temple', 'Quests'] as const
 type ScreenName = (typeof SCREENS)[number]
 

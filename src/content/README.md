@@ -12,4 +12,4 @@ Stat codes: `STR` Strength, `DEF` Toughness, `AGI` Agility, `FAI` Faith, plus `I
 
 In single player you choose for the whole party, so `voters` and `{voters}` mean the whole party, every vote condition counts everyone as voting for the choice, and `outvoted` never runs. It stays in the files for multiplayer.
 
-Stat changes from events last until the quest ends. Fight effects (`fight`, `spawn`, `remove`, `boss`, `ready`) are written down on the quest for the grid battles in phase 6. The `mood`, `timeOfDay` and `image` fields aren't used yet.
+Stat changes from events last until the quest ends. Fight effects (`fight`, `spawn`, `remove`, `boss`) set up the grid battle at the end of the quest (see `src/game/battle/setup.ts`). `ready` is written down but not used yet, because there are no skills or ults yet. The `mood`, `timeOfDay` and `image` fields aren't used yet.

@@ -1,0 +1,180 @@
+/**
+ * useBattleControls: what the player is doing on the grid right now, and
+ * what each click and mouse move means. This is screen state only (not
+ * saved): the game rules only hear about finished commands like "move a1
+ * to 4,2" or "attack e3".
+ *
+ * The steps for one adventurer, like Fire Emblem:
+ * 1. "moving": click an adventurer. Reachable tiles turn blue, and a gold
+ *    arrow follows the mouse. Click a blue tile (or the arrow's end) to walk.
+ * 2. "walking": the adventurer steps along the arrow, one tile at a time.
+ * 3. "acting": pick Attack, a spell, Wait, or Back (to take the move back).
+ *    Clicking a red (attackable) enemy attacks it straight away.
+ * 4. "targeting": after picking Attack or a spell, click who it's for.
+ */
+import { useEffect, useState } from 'react'
+import { LOCAL_PLAYER } from '../../game/actions'
+import { findUnit, livingUnits, moveTargets, type Battle } from '../../game/battle/battleState'
+import { distance, sameTile, tileKey, type Tile } from '../../game/battle/grid'
+import { nextArrowPath, type Reachable } from '../../game/battle/paths'
+import { canCast, type SpellId } from '../../game/battle/spells'
+import type { BattleUnit } from '../../game/battle/units'
+import type { ActiveQuest } from '../../game/questRun'
+import type { Game } from '../useGame'
+
+/** How long the adventurer takes to step onto each tile while walking, in milliseconds. */
+const STEP_MS = 130
+
+/** "attack" for a normal attack, or the id of a spell. */
+export type Move = 'attack' | SpellId
+
+export type Mode =
+  | { kind: 'idle' }
+  | { kind: 'moving'; unit: string; path: Tile[] }
+  | { kind: 'walking'; unit: string; path: Tile[]; step: number }
+  | { kind: 'acting'; unit: string }
+  | { kind: 'targeting'; unit: string; move: Move }
+
+export interface BattleControls {
+  mode: Mode
+  /** The unit the player is working with, if any. */
+  selected: BattleUnit | undefined
+  /** Where the selected adventurer can walk (empty unless picking a tile). */
+  reachable: Reachable
+  /** The gold arrow, tile by tile (empty when there's no arrow). */
+  arrow: Tile[]
+  /** Ids of the units the current move (or a normal attack while acting) can be used on. */
+  targets: Set<string>
+  /** Where to draw a unit: the walking adventurer is drawn partway along the arrow. */
+  drawnTile: (unit: BattleUnit) => Tile
+  hoverTile: (tile: Tile) => void
+  clickTile: (tile: Tile) => void
+  /** Pick Attack or a spell from the menu. */
+  pickMove: (move: Move) => void
+  wait: () => void
+  /** Go back one step: from targeting to the menu, from the menu to before the move, or let go. */
+  back: () => void
+  endTurn: () => void
+}
+
+export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle): BattleControls {
+  const [chosen, setMode] = useState<Mode>({ kind: 'idle' })
+  const mode = currentMode(chosen, battle)
+  const selected = 'unit' in mode ? findUnit(battle, mode.unit) : undefined
+  const reachable: Reachable = mode.kind === 'moving' && selected ? moveTargets(battle, selected) : new Map()
+
+  useWalkingTimer(mode, setMode)
+
+  const send = (action: Record<string, unknown>) => game.send({ ...action, quest: quest.id, player: LOCAL_PLAYER } as never)
+  const targets = targetIds(battle, mode, selected)
+
+  /** Picks an adventurer who can still act this turn, and starts the arrow at their feet. */
+  const pickAdventurer = (unit: BattleUnit) => setMode({ kind: 'moving', unit: unit.id, path: [unit.tile] })
+
+  /** Sends the move, then shows the adventurer walking along the arrow. */
+  const walkTo = (unit: BattleUnit, tile: Tile, path: Tile[]) => {
+    const route = sameTile(path[path.length - 1], tile) ? path : reachable.get(tileKey(tile))!
+    send({ type: 'moveUnit', unit: unit.id, to: tile })
+    setMode({ kind: 'walking', unit: unit.id, path: route, step: 0 })
+  }
+
+  /** Uses the chosen move (or a normal attack) on whoever stands on the tile. */
+  const useOn = (unit: BattleUnit, move: Move, target: BattleUnit) => {
+    if (move === 'attack') send({ type: 'attackUnit', unit: unit.id, target: target.id })
+    else send({ type: 'castSpell', unit: unit.id, spell: move, target: target.id })
+    setMode({ kind: 'idle' })
+  }
+
+  const clickTile = (tile: Tile) => {
+    const here = livingUnits(battle, 'party').concat(livingUnits(battle, 'enemy')).find((u) => sameTile(u.tile, tile))
+    if (mode.kind === 'walking' || battle.result !== 'fighting') return
+    if (mode.kind === 'moving' && selected && reachable.has(tileKey(tile))) return walkTo(selected, tile, mode.path)
+    if ((mode.kind === 'acting' || mode.kind === 'targeting') && selected && here && targets.has(here.id)) {
+      return useOn(selected, mode.kind === 'targeting' ? mode.move : 'attack', here)
+    }
+    if (mode.kind === 'idle' || mode.kind === 'moving') {
+      if (here && here.side === 'party' && !here.acted) return pickAdventurer(here)
+      return setMode({ kind: 'idle' })
+    }
+  }
+
+  const hoverTile = (tile: Tile) => {
+    if (mode.kind !== 'moving' || !selected) return
+    setMode({ ...mode, path: nextArrowPath(mode.path, tile, reachable, selected.moveRange) })
+  }
+
+  const back = () => {
+    if (mode.kind === 'targeting') return setMode({ kind: 'acting', unit: mode.unit })
+    if (mode.kind === 'acting') {
+      send({ type: 'cancelMove', unit: mode.unit })
+      return setMode({ kind: 'idle' })
+    }
+    if (mode.kind === 'moving') setMode({ kind: 'idle' })
+  }
+
+  return {
+    mode,
+    selected,
+    reachable,
+    arrow: mode.kind === 'moving' ? mode.path : [],
+    targets,
+    drawnTile: (unit) => (mode.kind === 'walking' && unit.id === mode.unit ? mode.path[mode.step] : unit.tile),
+    hoverTile,
+    clickTile,
+    pickMove: (move) => 'unit' in mode && setMode({ kind: 'targeting', unit: mode.unit, move }),
+    wait: () => {
+      if (mode.kind !== 'acting' && mode.kind !== 'targeting') return
+      send({ type: 'waitUnit', unit: mode.unit })
+      setMode({ kind: 'idle' })
+    },
+    back,
+    endTurn: () => {
+      send({ type: 'endTurn' })
+      setMode({ kind: 'idle' })
+    },
+  }
+}
+
+/**
+ * The mode to show, checked against the battle. If the battle moved on
+ * (the turn ended, someone fell) a stale mode drops back to idle. And an
+ * adventurer who has walked but not acted (say, after a reload) gets the menu.
+ */
+function currentMode(chosen: Mode, battle: Battle): Mode {
+  if (battle.result !== 'fighting') return { kind: 'idle' }
+  if ('unit' in chosen) {
+    const unit = findUnit(battle, chosen.unit)
+    const stillReady = unit && unit.hp > 0 && !unit.acted
+    const fitsMoving = chosen.kind !== 'moving' || !unit?.moved
+    if (stillReady && fitsMoving) return chosen
+  }
+  const halfway = livingUnits(battle, 'party').find((unit) => unit.moved && !unit.acted)
+  return halfway ? { kind: 'acting', unit: halfway.id } : { kind: 'idle' }
+}
+
+/** While walking, steps the drawing along the arrow, then shows the menu. */
+function useWalkingTimer(mode: Mode, setMode: (mode: Mode) => void): void {
+  useEffect(() => {
+    if (mode.kind !== 'walking') return
+    const atEnd = mode.step >= mode.path.length - 1
+    const timer = setTimeout(
+      () => setMode(atEnd ? { kind: 'acting', unit: mode.unit } : { ...mode, step: mode.step + 1 }),
+      atEnd ? 0 : STEP_MS,
+    )
+    // React runs this cleanup if the mode changes first, so an old timer can't fire late.
+    return () => clearTimeout(timer)
+  }, [mode, setMode])
+}
+
+/** Who the current move can be used on. While acting (before picking), it's enemies a normal attack reaches. */
+function targetIds(battle: Battle, mode: Mode, unit: BattleUnit | undefined): Set<string> {
+  if (!unit || (mode.kind !== 'acting' && mode.kind !== 'targeting')) return new Set()
+  const move: Move = mode.kind === 'targeting' ? mode.move : 'attack'
+  return new Set(battle.units.filter((target) => canUse(unit, move, target)).map((target) => target.id))
+}
+
+/** True if the unit can use this move on the target from where it stands. */
+export function canUse(unit: BattleUnit, move: Move, target: BattleUnit): boolean {
+  if (move !== 'attack') return canCast(unit, move, target)
+  return target.side === 'enemy' && target.hp > 0 && distance(unit.tile, target.tile) <= unit.attackRange
+}

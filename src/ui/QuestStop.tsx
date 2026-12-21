@@ -2,11 +2,14 @@ import { LOCAL_PLAYER } from '../game/actions'
 import { findAdventurer } from '../game/adventurers'
 import type { ActiveQuest } from '../game/questRun'
 import { maxHp, STAT_INFO, STAT_NAMES, type Stats } from '../game/stats'
+import { BattleView } from './battle/BattleView'
+import { capitalize } from './capitalize'
 import type { Game } from './useGame'
 
 /**
- * One stop of the quest under way: the party, the event's text, and either
- * its choices or, once you've picked, what happened and a Continue button.
+ * One stop of the quest under way. At an event: the party, the event's text,
+ * and either its choices or, once you've picked, what happened and Continue.
+ * At the battle stop: the grid battle, then how it went and Continue.
  */
 export function QuestStop({ quest, game }: { quest: ActiveQuest; game: Game }) {
   return (
@@ -15,6 +18,25 @@ export function QuestStop({ quest, game }: { quest: ActiveQuest; game: Game }) {
         Stop <strong>{quest.stopsDone + 1}</strong> of <strong>{quest.stops}</strong> · Villain:{' '}
         <strong>{quest.villain}</strong>
       </p>
+      {quest.battle ? <BattleStop quest={quest} game={game} /> : <EventStop quest={quest} game={game} />}
+    </>
+  )
+}
+
+/** The grid battle against the villain. Once it's over, what happened and Continue show under it. */
+function BattleStop({ quest, game }: { quest: ActiveQuest; game: Game }) {
+  return (
+    <article className="story-card">
+      <h3>Battle: {capitalize(quest.villain)}</h3>
+      <BattleView game={game} quest={quest} battle={quest.battle!} />
+      {quest.outcome !== null && <Outcome quest={quest} game={game} />}
+    </article>
+  )
+}
+
+function EventStop({ quest, game }: { quest: ActiveQuest; game: Game }) {
+  return (
+    <>
       <PartyStatus quest={quest} game={game} />
       <article className="story-card">
         <h3>{quest.event.title}</h3>

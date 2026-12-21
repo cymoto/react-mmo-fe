@@ -1,0 +1,103 @@
+/**
+ * The grid: tiles (blue where the picked adventurer can walk, red where the
+ * current move can be used), the gold arrow, and the units on top.
+ *
+ * The tiles are a CSS grid of divs. The arrow and the units sit on top with
+ * "position: absolute", placed by percent so the board can be any width.
+ */
+import type { Battle } from '../../game/battle/battleState'
+import { isWall, tileKey, type Tile } from '../../game/battle/grid'
+import type { BattleUnit } from '../../game/battle/units'
+import type { BattleControls } from './useBattleControls'
+import { UnitSprite } from './UnitSprite'
+
+export function BattleBoard({ battle, controls }: { battle: Battle; controls: BattleControls }) {
+  const { cols, rows } = battle.map
+  return (
+    <div
+      className="board"
+      style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, aspectRatio: `${cols} / ${rows}` }}
+      // Right-click goes back a step instead of opening the browser's menu.
+      onContextMenu={(event) => {
+        event.preventDefault()
+        controls.back()
+      }}
+    >
+      {allTiles(cols, rows).map((tile) => (
+        <div
+          key={tileKey(tile)}
+          className={tileClass(battle, controls, tile)}
+          onPointerEnter={() => controls.hoverTile(tile)}
+          onClick={() => controls.clickTile(tile)}
+        />
+      ))}
+      <PathArrow path={controls.arrow} cols={cols} rows={rows} />
+      {battle.units
+        .filter((unit) => unit.hp > 0)
+        .map((unit) => (
+          <UnitOnBoard key={unit.id} unit={unit} battle={battle} controls={controls} />
+        ))}
+    </div>
+  )
+}
+
+/** Every tile, row by row, the order a CSS grid fills them in. */
+function allTiles(cols: number, rows: number): Tile[] {
+  const tiles: Tile[] = []
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) tiles.push({ x, y })
+  return tiles
+}
+
+function tileClass(battle: Battle, controls: BattleControls, tile: Tile): string {
+  if (isWall(battle.map, tile)) return 'tile tile-wall'
+  const target = battle.units.find((unit) => unit.hp > 0 && controls.targets.has(unit.id) && tileKey(unit.tile) === tileKey(tile))
+  if (target) return target.side === 'enemy' ? 'tile tile-target' : 'tile tile-heal'
+  if (controls.reachable.has(tileKey(tile))) return 'tile tile-reach'
+  return 'tile'
+}
+
+/** One unit, with a small HP bar under it. Greyed out once it has acted. */
+function UnitOnBoard({ unit, battle, controls }: { unit: BattleUnit; battle: Battle; controls: BattleControls }) {
+  const tile = controls.drawnTile(unit)
+  const { cols, rows } = battle.map
+  const partyIndex = battle.units.filter((u) => u.side === 'party').findIndex((u) => u.id === unit.id)
+  const classes = ['unit', unit.side === 'enemy' ? 'unit-enemy' : '']
+  if (controls.selected?.id === unit.id) classes.push('unit-selected')
+  if (unit.side === 'party' && unit.acted) classes.push('unit-done')
+  return (
+    <div
+      className={classes.join(' ')}
+      title={`${unit.name}: ${unit.hp} / ${unit.maxHp} HP`}
+      style={{ left: `${(tile.x * 100) / cols}%`, top: `${(tile.y * 100) / rows}%`, width: `${100 / cols}%`, height: `${100 / rows}%` }}
+    >
+      <UnitSprite unit={unit} partyIndex={partyIndex} />
+      <div className="unit-hp">
+        <div style={{ width: `${(unit.hp * 100) / unit.maxHp}%` }} />
+      </div>
+    </div>
+  )
+}
+
+/** The gold arrow, as a line through the middle of each tile on the path, with a head at the end. */
+function PathArrow({ path, cols, rows }: { path: Tile[]; cols: number; rows: number }) {
+  if (path.length < 2) return null
+  const points = path.map((tile) => `${tile.x + 0.5},${tile.y + 0.5}`).join(' ')
+  return (
+    <svg className="arrow-layer" viewBox={`0 0 ${cols} ${rows}`} aria-hidden="true">
+      <defs>
+        <marker id="arrow-head" viewBox="0 0 4 4" refX={2} refY={2} markerWidth={2.4} markerHeight={2.4} orient="auto">
+          <path d="M0,0 L4,2 L0,4 z" fill="#f5c542" />
+        </marker>
+      </defs>
+      <polyline
+        points={points}
+        fill="none"
+        stroke="#f5c542"
+        strokeWidth={0.22}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        markerEnd="url(#arrow-head)"
+      />
+    </svg>
+  )
+}
