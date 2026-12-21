@@ -39,4 +39,4 @@ Deploys as the Cloudflare Worker `react-mmo-fe` (see `wrangler.jsonc`) on idle.c
 
 ## Gear and spell art
 
-Every weapon, armor and spell has a small pixel picture in `public/art/` (`gear/<item id>.svg`, `spells/<spell id>.svg`). They're drawn from letter grids in `scripts/draw-gear-art.mjs`: edit the letters or colours there and run `node scripts/draw-gear-art.mjs` to redraw them. `src/ui/art.test.ts` fails if an item or spell has no picture. In battle, picking an adventurer opens a popup with their gear, stats and spells (`src/game/battle/unitInfo.ts`, `src/ui/battle/UnitInfoPopup.tsx`).
+Every weapon, armor and spell has a small pixel picture (armor is a head-to-toe figure) in `public/art/` (`gear/<item id>.svg`, `spells/<spell id>.svg`). They're drawn from letter grids in `scripts/draw-gear-art.mjs`: edit the letters or colours there and run `node scripts/draw-gear-art.mjs` to redraw them. `src/ui/art.test.ts` fails if an item or spell has no picture. In battle, picking an adventurer opens a popup with their gear, stats and spells (`src/game/battle/unitInfo.ts`, `src/ui/battle/UnitInfoPopup.tsx`).

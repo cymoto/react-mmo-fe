@@ -11,7 +11,7 @@ import { gearArt } from './art'
  * `children` is whatever goes at the bottom, like a Hire or Dismiss button,
  * so the inn and the roster can share this card.
  * `showGearArt` puts pictures of their weapon and armor next to their name
- * (the inn's roster uses it; recruits don't, since they have no gear).
+ * (the inn's roster and the armory use it; recruits don't, since they have no gear).
  */
 export function AdventurerCard({
   adventurer,

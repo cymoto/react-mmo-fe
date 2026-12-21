@@ -287,7 +287,11 @@ body {
 
 .adventurer-gear { margin: 0; color: var(--soft); font-size: 14px; }
 
-/* Weapon and armor pictures next to a hired adventurer's name in the inn. */
+/* An item's picture beside its details in the armory. Armor is a tall head-to-toe figure. */
+.item-details { display: flex; align-items: center; gap: 12px; }
+.item-art { width: 64px; height: 64px; }
+
+/* Weapon and armor pictures next to a hired adventurer's name (inn and armory). */
 .gear-pictures { display: flex; gap: 6px; flex: none; }
 .gear-pictures .gear-art { width: 48px; height: 48px; }
 
@@ -444,7 +448,7 @@ body {
 
 /* The pixel pictures. "pixelated" keeps the squares sharp when scaled up. */
 .gear-art,
-.spell-art { flex: none; image-rendering: pixelated; }
+.spell-art { flex: none; image-rendering: pixelated; object-fit: contain; }
 .gear-art { width: 40px; height: 40px; }
 .spell-art { width: 28px; height: 28px; }
 .gear-art-empty { display: inline-block; border: 1px dashed var(--edge); border-radius: 4px; }

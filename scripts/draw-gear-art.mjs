@@ -3,10 +3,11 @@
  * as a small SVG in public/art/. Run it with:  node scripts/draw-gear-art.mjs
  *
  * How it works:
- * - Each picture is a 16 x 16 grid of letters. "." is see-through, and every
+ * - Each picture is a grid of letters, 16 wide: 16 tall for weapons and
+ *   spells, 24 tall for armor (a head-to-toe figure). "." is see-through, and every
  *   other letter is a colour from that picture's palette.
  * - Armor and robes are built from shared parts (a helmet or hood on top,
- *   a body below), so they all look alike. Their letters are:
+ *   a full body from shoulders to boots below), so they all look alike. Their letters are:
  *   A = main colour, B = shade (the right edge), T = trim, K = the dark
  *   inside of a hood or helmet slit (so no face shows).
  * - The script adds a 1-pixel dark outline around everything, which is
@@ -272,63 +273,69 @@ const HOOD = [
   '....AAKKKKAB....',
 ]
 
-/** A breastplate with shoulders, a trim stripe, a belt and two hip plates (rows 7 to 15). */
-const ARMOR_BODY = [
-  '..AAAA....AAAB..',
-  '..AAAAA..AAAAB..',
-  '..AAAAATTAAAAB..',
-  '...AAAATTAAAB...',
-  '....AAATTAAB....',
-  '....AAAAAAAB....',
-  '....TTTTTTTT....',
-  '....AAAAAAAB....',
-  '....AA....AB....',
+/**
+ * A full suit under a helmet or hood: shoulders, arms, a trimmed chest, a belt,
+ * gauntlets, legs with knee plates, and boots (rows 6 to 23).
+ */
+const SUIT_BODY = [
+  '...AAAAAAAAAB...',
+  '.AAAAAATTAAAAAB.',
+  '.AA.AAATTAAB.AB.',
+  '.AA.AAATTAAB.AB.',
+  '.AA.AAATTAAB.AB.',
+  '.AA.AAATTAAB.AB.',
+  '.AA.TTTTTTTT.AB.',
+  '.TT.AAAAAAAB.TT.',
+  '....AAA..AAB....',
+  '....AAA..AAB....',
+  '....AAA..AAB....',
+  '....TTT..TTT....',
+  '....AAA..AAB....',
+  '....AAA..AAB....',
+  '....AAA..AAB....',
+  '....AAA..AAB....',
+  '...AAAA..AAAB...',
+  '...BBBB..BBBB...',
 ]
 
-/** A long robe under the hood, with a stripe down the front and a trimmed hem (rows 6 to 15). */
+/**
+ * A long robe under a hood: wide sleeves with dark openings (no hands show),
+ * a stripe down the front, a trimmed hem and dark shoes (rows 6 to 23).
+ */
 const ROBE_BODY = [
   '...AAAAAAAAAB...',
   '..AAAAATTAAAAB..',
-  '..AAAAATTAAAAB..',
-  '..AAAAATTAAAAB..',
-  '..AAAAATTAAAAB..',
   '.AAAAAATTAAAAAB.',
   '.AAAAAATTAAAAAB.',
+  '.AAA.AATTAA.AAB.',
+  '.AAA.AATTAA.AAB.',
+  '.TTT.AATTAA.TTT.',
+  '.KKK.AATTAA.KKK.',
+  '....AAATTAAB....',
+  '...AAAATTAAAB...',
+  '...AAAATTAAAB...',
+  '...AAAATTAAAB...',
+  '..AAAAATTAAAAB..',
+  '..AAAAATTAAAAB..',
+  '..AAAAATTAAAAB..',
   '.AAAAAATTAAAAAB.',
   '.TTTTTTTTTTTTTT.',
-  '................',
+  '....KK....KK....',
 ]
 
-/** A close-fitting hooded suit with a glowing visor line, arms, belt and legs. */
-const COMBAT_SUIT = [
+/** The combat suit's hood: like the others, with a glowing visor line inside instead of a face. */
+const VISOR_HOOD = [
   '......AAAB......',
   '.....AAAAAB.....',
   '....AAKKKKAB....',
   '....AKTTTTKB....',
   '....AKKKKKKB....',
   '.....AAAAAB.....',
-  '...AAAAAAAAAB...',
-  '..AAAAAAAAAAAB..',
-  '..AA.AAAAAA.AB..',
-  '..AA.AAAAAA.AB..',
-  '..TT.TTTTTT.TB..',
-  '.....AAAAAB.....',
-  '.....AA..AB.....',
-  '.....AA..AB.....',
-  '.....AA..AB.....',
-  '....AAA..AAB....',
 ]
 
-const EMPTY_ROW = '................'
-
-/** A helmet (or hood), an empty row, then the breastplate: 16 rows. */
-function helmetOverArmor(top) {
-  return [...top, EMPTY_ROW, ...ARMOR_BODY]
-}
-
-/** A hood with a robe hanging under it: 16 rows. */
-function hoodedRobe() {
-  return [...HOOD, ...ROBE_BODY]
+/** A head-to-toe figure: a helmet or hood (6 rows) on top of a body (18 rows), 24 rows in all. */
+function figure(top, body) {
+  return [...top, ...body]
 }
 
 /** Colours for the A, B, T and K letters. */
@@ -337,15 +344,15 @@ function suitColors(main, shade, trim) {
 }
 
 const ARMOR = {
-  'padded-vest': { rows: helmetOverArmor(HOOD), colors: suitColors('#d8c8a4', '#a89470', '#7a5a3a') },
-  'mage-robe': { rows: hoodedRobe(), colors: suitColors('#5a48b0', '#3c2e80', '#e2b848') },
-  'cleric-robes': { rows: hoodedRobe(), colors: suitColors('#eef0f6', '#b8bed0', '#e2b848') },
-  'scholar-robes': { rows: hoodedRobe(), colors: suitColors('#8a6a48', '#5e4630', '#5eead4') },
-  'combat-suit': { rows: COMBAT_SUIT, colors: suitColors('#2e3440', '#1f242e', '#5eead4') },
-  'leather-armor': { rows: helmetOverArmor(HELMETS.leather), colors: suitColors('#a86a3c', '#74462a', '#5a3620') },
+  'padded-vest': { rows: figure(HOOD, SUIT_BODY), colors: suitColors('#d8c8a4', '#a89470', '#7a5a3a') },
+  'mage-robe': { rows: figure(HOOD, ROBE_BODY), colors: suitColors('#5a48b0', '#3c2e80', '#e2b848') },
+  'cleric-robes': { rows: figure(HOOD, ROBE_BODY), colors: suitColors('#eef0f6', '#b8bed0', '#e2b848') },
+  'scholar-robes': { rows: figure(HOOD, ROBE_BODY), colors: suitColors('#8a6a48', '#5e4630', '#5eead4') },
+  'combat-suit': { rows: figure(VISOR_HOOD, SUIT_BODY), colors: suitColors('#2e3440', '#1f242e', '#5eead4') },
+  'leather-armor': { rows: figure(HELMETS.leather, SUIT_BODY), colors: suitColors('#a86a3c', '#74462a', '#5a3620') },
   // Chain mail gets a checked pattern so it looks like rings.
-  'chain-mail': { rows: helmetOverArmor(HELMETS.chain), colors: suitColors('#aab2c4', '#7a8296', '#5a6070'), checkered: true },
-  'plate-armor': { rows: helmetOverArmor(HELMETS.plate), colors: suitColors('#f0f1f6', '#b8bed0', '#e2b848') },
+  'chain-mail': { rows: figure(HELMETS.chain, SUIT_BODY), colors: suitColors('#aab2c4', '#7a8296', '#5a6070'), checkered: true },
+  'plate-armor': { rows: figure(HELMETS.plate, SUIT_BODY), colors: suitColors('#f0f1f6', '#b8bed0', '#e2b848') },
 }
 
 // ---------------------------------------------------------------------------
@@ -408,8 +415,7 @@ const NO_OUTLINE = new Set(['*'])
 /** The grid as colours (null = see-through), with one empty pixel of space on every side for the outline. */
 function toPixels({ rows, colors, checkered }) {
   checkGridSize(rows)
-  const size = rows.length + 2
-  const pixels = Array.from({ length: size }, () => Array(size).fill(null))
+  const pixels = Array.from({ length: rows.length + 2 }, () => Array(rows[0].length + 2).fill(null))
   rows.forEach((row, y) => {
     ;[...row].forEach((letter, x) => {
       if (letter === '.') return
@@ -422,10 +428,10 @@ function toPixels({ rows, colors, checkered }) {
   return pixels
 }
 
-/** Every picture must be 16 rows of 16 letters, so a typo can't skew it. */
+/** Every picture is 16 letters wide, and 16 rows tall (24 for armor), so a typo can't skew it. */
 function checkGridSize(rows) {
   const bad = rows.findIndex((row) => row.length !== 16)
-  if (rows.length !== 16 || bad !== -1) throw new Error(`Picture must be 16 x 16 (row ${bad} is ${rows[bad]?.length} wide, ${rows.length} rows)`)
+  if (![16, 24].includes(rows.length) || bad !== -1) throw new Error(`Picture must be 16 wide and 16 or 24 tall (row ${bad} is ${rows[bad]?.length} wide, ${rows.length} rows)`)
 }
 
 /** Fills every empty pixel next to (above, below, left or right of) a drawn pixel with the outline colour. */
@@ -449,8 +455,9 @@ function toSvg(pixels) {
       x = end
     }
   })
-  const size = pixels.length
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges">${rects.join('')}</svg>\n`
+  const width = pixels[0].length
+  const height = pixels.length
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" shape-rendering="crispEdges">${rects.join('')}</svg>\n`
 }
 
 /** Draws every picture in a group into public/art/<folder>/<id>.svg. */

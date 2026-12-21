@@ -5,6 +5,7 @@ import { formatCoins } from '../game/coins'
 import { describeBonus, GEAR_IDS, gearInfo, gearPrice, meetsNeeds, type GearId, type GearSlot } from '../game/gear'
 import { STAT_INFO, type StatName } from '../game/stats'
 import { AdventurerCard } from './AdventurerCard'
+import { gearArt } from './art'
 import type { Game } from './useGame'
 
 /**
@@ -53,17 +54,20 @@ function ForSale({ game }: { game: Game }) {
   )
 }
 
-/** An item's name, slot, bonus and needs. `children` adds extra lines (like the price). */
+/** An item's picture, name, slot, bonus and needs. `children` adds extra lines (like the price). */
 function ItemDetails({ id, children }: { id: GearId; children?: ReactNode }) {
   const info = gearInfo(id)
   return (
-    <div>
-      <h3>{info.name}</h3>
-      <p className="shop-detail">
-        {info.slot === 'weapon' ? 'Weapon' : 'Armor'} · {describeBonus(id)}
-      </p>
-      <p className="shop-detail">Needs: {describeNeeds(id)}</p>
-      {children}
+    <div className="item-details">
+      <img className="gear-art item-art" src={gearArt(id)} alt="" />
+      <div>
+        <h3>{info.name}</h3>
+        <p className="shop-detail">
+          {info.slot === 'weapon' ? 'Weapon' : 'Armor'} · {describeBonus(id)}
+        </p>
+        <p className="shop-detail">Needs: {describeNeeds(id)}</p>
+        {children}
+      </div>
     </div>
   )
 }
@@ -136,7 +140,7 @@ function Wearing({ game }: { game: Game }) {
       ) : (
         <ul className="adventurer-list">
           {state.adventurers.map((adventurer) => (
-            <AdventurerCard key={adventurer.id} adventurer={adventurer}>
+            <AdventurerCard key={adventurer.id} adventurer={adventurer} showGearArt>
               <div className="card-controls">
                 <SlotRow adventurer={adventurer} slot="weapon" game={game} />
                 <SlotRow adventurer={adventurer} slot="armor" game={game} />
