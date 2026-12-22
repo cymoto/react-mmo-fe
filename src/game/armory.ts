@@ -3,12 +3,20 @@
  *
  * Bought items go into the stash (state.stash), a shared bag of items nobody
  * is wearing. Equipping moves an item from the stash onto an adventurer, and
- * whatever they wore in that slot goes back into the stash.
+ * whatever they wore in that slot goes back into the stash. A weapon can also
+ * go in the secondary slot, to switch to in battle.
  */
 import type { BuyGearAction, EquipGearAction, UnequipGearAction } from './actions'
 import { findAdventurer, replaceAdventurer, type Adventurer } from './adventurers'
 import type { GameState } from './gameState'
-import { gearInfo, gearPrice, isGearId, meetsNeeds, type GearId, type GearSlot } from './gear'
+import { gearInfo, gearPrice, isGearId, meetsNeeds, type EquipSlot, type GearId } from './gear'
+
+/** Every slot, the secondary weapon included. */
+const EQUIP_SLOTS: EquipSlot[] = ['weapon', 'armor', 'secondary']
+
+function isEquipSlot(slot: string): slot is EquipSlot {
+  return (EQUIP_SLOTS as string[]).includes(slot)
+}
 
 /** Buys one item into the stash. Nothing changes if the item doesn't exist or the player can't pay. */
 export function buyGear(state: GameState, action: BuyGearAction): GameState {
@@ -28,8 +36,11 @@ export function equipGear(state: GameState, action: EquipGearAction): GameState 
   if (!adventurer || !isGearId(item) || !state.stash.includes(item) || !meetsNeeds(adventurer, item)) {
     return state
   }
-  const slot = gearInfo(item).slot
-  const replaced = adventurer.gear[slot]
+  const ownSlot = gearInfo(item).slot
+  // Only a weapon can be carried as the secondary weapon.
+  if (action.slot === 'secondary' && ownSlot !== 'weapon') return state
+  const slot: EquipSlot = action.slot === 'secondary' ? 'secondary' : ownSlot
+  const replaced = adventurer.gear[slot] ?? null
   const stash = removeOne(state.stash, item)
   return {
     ...state,
@@ -41,7 +52,7 @@ export function equipGear(state: GameState, action: EquipGearAction): GameState 
 /** Takes the item out of one slot and puts it back in the stash. Nothing changes if the slot is empty. */
 export function unequipGear(state: GameState, action: UnequipGearAction): GameState {
   const adventurer = findAdventurer(state.adventurers, action.adventurer)
-  if (!adventurer || !adventurer.gear[action.slot]) return state
+  if (!adventurer || !isEquipSlot(action.slot) || !adventurer.gear[action.slot]) return state
   return takeOff(state, adventurer, [action.slot])
 }
 
@@ -50,19 +61,19 @@ export function unequipGear(state: GameState, action: UnequipGearAction): GameSt
  * switching deities lowers a stat) and puts it back in the stash.
  */
 export function takeOffUnusableGear(state: GameState, adventurer: Adventurer): GameState {
-  const slots = (Object.keys(adventurer.gear) as GearSlot[]).filter((slot) => {
-    const item = adventurer.gear[slot]
+  const slots = EQUIP_SLOTS.filter((slot) => {
+    const item = adventurer.gear[slot] ?? null
     return item !== null && !meetsNeeds(adventurer, item)
   })
   return slots.length === 0 ? state : takeOff(state, adventurer, slots)
 }
 
 /** Empties the given slots and puts their items back in the stash. */
-function takeOff(state: GameState, adventurer: Adventurer, slots: GearSlot[]): GameState {
+function takeOff(state: GameState, adventurer: Adventurer, slots: EquipSlot[]): GameState {
   const removed: GearId[] = []
   const gear = { ...adventurer.gear }
   for (const slot of slots) {
-    const item = gear[slot]
+    const item = gear[slot] ?? null
     if (item) removed.push(item)
     gear[slot] = null
   }
@@ -81,5 +92,5 @@ function removeOne(stash: readonly GearId[], item: GearId): GearId[] {
 
 /** Everything an adventurer is wearing goes back in the stash (used when they're dismissed). */
 export function returnAllGear(state: GameState, adventurer: Adventurer): GameState {
-  return takeOff(state, adventurer, ['weapon', 'armor'])
+  return takeOff(state, adventurer, EQUIP_SLOTS)
 }

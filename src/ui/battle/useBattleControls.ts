@@ -88,6 +88,8 @@ export interface BattleControls {
   /** Pick Attack or a spell from the menu. */
   pickMove: (move: Move) => void
   wait: () => void
+  /** Swap to the adventurer's secondary weapon (or back). It takes no action. */
+  switchWeapon: () => void
   /** Go back one step: from targeting to the menu, from the menu to before the move, or let go. */
   back: () => void
   endTurn: () => void
@@ -180,7 +182,11 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
     inspected: livingEnemy(battle, inspectedId),
     stopInspecting: () => setInspectedId(null),
     forecast: aiming ? null : forecastAt(battle, mode, selected, targets, hovered),
-    gearOf: (unit) => (unit.side === 'party' ? (findAdventurer(game.state.adventurers, unit.id)?.gear ?? null) : null),
+    // The armor comes from the adventurer; the weapon is whichever one they hold right now (they can switch).
+    gearOf: (unit) => {
+      const gear = unit.side === 'party' ? findAdventurer(game.state.adventurers, unit.id)?.gear : undefined
+      return gear ? { ...gear, weapon: unit.weapon } : null
+    },
     drawnTile: (unit) => (mode.kind === 'walking' && unit.id === mode.unit ? mode.path[mode.step] : unit.tile),
     hoverTile,
     leaveBoard,
@@ -192,6 +198,12 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
       setMode({ kind: 'idle' })
     },
     back,
+    switchWeapon: () => {
+      if (mode.kind !== 'acting' && mode.kind !== 'targeting') return
+      send({ type: 'switchWeapon', unit: mode.unit })
+      // Back to the menu, since what the attack can reach has changed.
+      setMode({ kind: 'acting', unit: mode.unit })
+    },
     endTurn: () => {
       send({ type: 'endTurn' })
       setMode({ kind: 'idle' })

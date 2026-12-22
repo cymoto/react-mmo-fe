@@ -77,8 +77,19 @@ export type GearId = keyof typeof GEAR
 /** Every item id, in the order the armory lists them. */
 export const GEAR_IDS = Object.keys(GEAR) as GearId[]
 
-/** What one adventurer is wearing: an item id per slot, or null for an empty slot. */
-export type EquippedGear = Record<GearSlot, GearId | null>
+/**
+ * What one adventurer has equipped: an item id per slot, or null for an
+ * empty slot. The secondary weapon is carried, not used: it adds nothing
+ * until they switch to it in battle (see switchWeapon in battle/playerTurn.ts).
+ */
+export interface EquippedGear {
+  weapon: GearId | null
+  armor: GearId | null
+  secondary?: GearId | null
+}
+
+/** The slots an item can go in: its own slot, or the secondary weapon slot. */
+export type EquipSlot = GearSlot | 'secondary'
 
 /** True if the text is the id of a real item. Actions come in as plain data, so the rules check. */
 export function isGearId(id: string): id is GearId {
@@ -103,7 +114,7 @@ export function meetsNeeds(adventurer: Adventurer, id: GearId): boolean {
 
 /** One kind of bonus from everything the adventurer is wearing, added up. */
 export function gearBonus(adventurer: Adventurer, kind: BonusKind): number {
-  return equippedItems(adventurer).reduce((total, id) => total + (gearInfo(id).bonus[kind] ?? 0), 0)
+  return wornItems(adventurer).reduce((total, id) => total + (gearInfo(id).bonus[kind] ?? 0), 0)
 }
 
 /** How much Agility armor of this weight takes away while worn. */
@@ -117,7 +128,7 @@ export function armorAgilityCost(weight: ArmorWeight): number {
  */
 export function effectiveStats(adventurer: Adventurer): Stats {
   const stats = { ...adventurer.stats }
-  for (const id of equippedItems(adventurer)) {
+  for (const id of wornItems(adventurer)) {
     const info = gearInfo(id)
     for (const name of STAT_NAMES) stats[name] += info.statBonus?.[name] ?? 0
     if (info.weight) stats.agility -= armorAgilityCost(info.weight)
@@ -167,9 +178,19 @@ export function weaponRules(adventurer: Adventurer): WeaponRules {
   }
 }
 
-/** The ids of what's in the adventurer's slots, skipping empty ones. */
+/** The ids of what's in the adventurer's slots (the secondary weapon too), skipping empty ones. */
 export function equippedItems(adventurer: Adventurer): GearId[] {
-  return Object.values(adventurer.gear).filter((id): id is GearId => id !== null)
+  return [adventurer.gear.weapon, adventurer.gear.armor, adventurer.gear.secondary ?? null].filter((id): id is GearId => id !== null)
+}
+
+/** The weapon and armor in use: what counts for bonuses and stats. The secondary weapon doesn't. */
+export function wornItems(adventurer: Adventurer): GearId[] {
+  return [adventurer.gear.weapon, adventurer.gear.armor].filter((id): id is GearId => id !== null)
+}
+
+/** The adventurer as if they had switched to their secondary weapon (their main one goes to the secondary slot). */
+export function withSwappedWeapons(adventurer: Adventurer): Adventurer {
+  return { ...adventurer, gear: { ...adventurer.gear, weapon: adventurer.gear.secondary ?? null, secondary: adventurer.gear.weapon } }
 }
 
 /** A short line like "+3 attack, +1 armor, can parry" for showing what an item does. */

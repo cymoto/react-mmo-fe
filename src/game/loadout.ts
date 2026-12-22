@@ -8,7 +8,7 @@
  */
 import type { Adventurer } from './adventurers'
 import type { GameState } from './gameState'
-import { equippedItems, GEAR_IDS, meetsNeeds, type GearId } from './gear'
+import { equippedItems, GEAR_IDS, meetsNeeds, type EquipSlot, type GearId } from './gear'
 
 /** How many of one item you own in all, and how many of those are being worn. */
 export function gearCounts(state: GameState, id: GearId): { owned: number; equipped: number } {
@@ -28,6 +28,8 @@ export interface LoadoutItem {
   wornByThem: boolean
   /** Names of other adventurers wearing a copy. */
   wornByOthers: string[]
+  /** The slot they have it in (weapon, armor or secondary), or null. */
+  wornIn: EquipSlot | null
 }
 
 /** Every kind of item you own (in the stash or worn by anyone), once each, in the armory's order. */
@@ -43,7 +45,16 @@ function loadoutItem(state: GameState, adventurer: Adventurer, id: GearId): Load
     spare: countInStash(state, id),
     wornByThem: equippedItems(adventurer).includes(id),
     wornByOthers: others.map((wearer) => wearer.name),
+    wornIn: slotHolding(adventurer, id),
   }
+}
+
+/** Which of the adventurer's slots holds this item, or null. */
+function slotHolding(adventurer: Adventurer, id: GearId): EquipSlot | null {
+  if (adventurer.gear.weapon === id) return 'weapon'
+  if (adventurer.gear.armor === id) return 'armor'
+  if (adventurer.gear.secondary === id) return 'secondary'
+  return null
 }
 
 /** How many copies of the item are in the stash. */

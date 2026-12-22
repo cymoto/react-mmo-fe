@@ -19,7 +19,17 @@ function placeAt(spot: { x: number; y: number }) {
   return { left: `${(spot.x * 100) / MAP_WIDTH}%`, top: `${(spot.y * 100) / MAP_HEIGHT}%` }
 }
 
-export function MapBoard({ map, picked, onPick }: { map: WorldMap; picked: string | null; onPick: (id: string) => void }) {
+export function MapBoard({
+  map,
+  picked,
+  onPick,
+  onPickConvoy,
+}: {
+  map: WorldMap
+  picked: string | null
+  onPick: (id: string) => void
+  onPickConvoy: (id: string) => void
+}) {
   return (
     <div className="world-map" style={{ aspectRatio: `${MAP_WIDTH} / ${MAP_HEIGHT}` }}>
       <Roads />
@@ -33,7 +43,7 @@ export function MapBoard({ map, picked, onPick }: { map: WorldMap; picked: strin
         <VillageOnMap key={village.id} village={village} index={index} picked={village.id === picked} onPick={onPick} />
       ))}
       {map.convoys.map((convoy) => (
-        <ConvoyOnMap key={convoy.id} convoy={convoy} map={map} />
+        <ConvoyOnMap key={convoy.id} convoy={convoy} map={map} onPick={onPickConvoy} />
       ))}
     </div>
   )
@@ -74,8 +84,8 @@ function VillageOnMap({ village, index, picked, onPick }: { village: Village; in
   )
 }
 
-/** A convoy cart partway along its road. */
-function ConvoyOnMap({ convoy, map }: { convoy: Convoy; map: WorldMap }) {
+/** A convoy cart partway along its road. Clicking it shows what it carries and when it arrives. */
+function ConvoyOnMap({ convoy, map, onPick }: { convoy: Convoy; map: WorldMap; onPick: (id: string) => void }) {
   const index = map.villages.findIndex((village) => village.id === convoy.village)
   if (index < 0) return null
   const from = VILLAGE_SPOTS[index]
@@ -84,12 +94,14 @@ function ConvoyOnMap({ convoy, map }: { convoy: Convoy; map: WorldMap }) {
   // Turn the cart to face the way it's going (the picture faces right).
   const facingLeft = KINGDOM_SPOT.x < from.x
   return (
-    <img
+    <button
+      type="button"
       className="map-convoy"
-      src="/art/map/convoy.svg"
-      alt={`A convoy from ${map.villages[index].name}`}
       title={`A convoy from ${map.villages[index].name}`}
-      style={{ ...placeAt(spot), transform: `translate(-50%, -50%)${facingLeft ? ' scaleX(-1)' : ''}` }}
-    />
+      onClick={() => onPick(convoy.id)}
+      style={placeAt(spot)}
+    >
+      <img src="/art/map/convoy.svg" alt={`A convoy from ${map.villages[index].name}`} style={facingLeft ? { transform: 'scaleX(-1)' } : undefined} />
+    </button>
   )
 }

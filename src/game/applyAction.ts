@@ -15,7 +15,7 @@ import type {
 } from './actions'
 import { findAdventurer, withoutAdventurer } from './adventurers'
 import { buyGear, equipGear, returnAllGear, unequipGear } from './armory'
-import { answerParry, attackUnit, cancelMove, castSpell, castSpellAt, endTurn, moveUnit, waitUnit } from './battle/playerTurn'
+import { answerParry, attackUnit, cancelMove, castSpell, castSpellAt, endTurn, moveUnit, switchWeapon, waitUnit } from './battle/playerTurn'
 import { runBattleCommand } from './battleStop'
 import type { GameState } from './gameState'
 import { MAX_AWAY_SECONDS } from '../config/map'
@@ -91,6 +91,8 @@ export function applyAction(state: GameState, action: Action): GameState {
       return runBattleCommand(state, action.quest, (battle, dice) => castSpell(battle, action.unit, action.spell, action.target, dice))
     case 'castSpellAt':
       return runBattleCommand(state, action.quest, (battle, dice) => castSpellAt(battle, action.unit, action.spell, action.at, dice))
+    case 'switchWeapon':
+      return runBattleCommand(state, action.quest, (battle) => switchWeapon(battle, action.unit))
     case 'waitUnit':
       return runBattleCommand(state, action.quest, (battle, dice) => waitUnit(battle, action.unit, dice))
     case 'endTurn':

@@ -44,4 +44,11 @@ describe('infoSections', () => {
     expect(rifleman.facts).toContain("Can't move and shoot")
     expect(rifleman.facts.some((fact) => fact.startsWith('Behaves: '))).toBe(true)
   })
+
+  it('lists a special enemy’s ability, and none for a plain one', () => {
+    expect(entry('enemies', 'wraith').facts).toContain(
+      'Ability: Life drain: instead of attacking, takes 2 HP from every hero within 3 squares and heals itself by the total',
+    )
+    expect(entry('enemies', 'skeleton').facts.some((fact) => fact.startsWith('Ability'))).toBe(false)
+  })
 })

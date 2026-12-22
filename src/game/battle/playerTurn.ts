@@ -22,7 +22,8 @@ import { parryMatches } from './parry'
 import { canCastAt, castAt } from './aimedSpells'
 import { canCast, castOn, isSpellId } from './spells'
 import { canAfford, paySupplies } from './supplies'
-import type { BattleUnit } from './units'
+import { currentStance, type BattleUnit } from './units'
+import { gearInfo } from '../gear'
 
 /** Walk an adventurer to a tile. They can still act afterward. */
 export function moveUnit(battle: Battle, unitId: string, to: Tile): Battle {
@@ -91,6 +92,19 @@ export function castSpellAt(battle: Battle, unitId: string, spell: string, at: T
   const paid = paySupplies(battle, unit, spell)
   const cast = castAt(replaceUnit(paid, done(unit)), unit.id, spell, { x: at.x, y: at.y }, dice)
   return endTurnIfEveryoneActed(cast, dice)
+}
+
+/**
+ * Swap to the adventurer's secondary weapon, or back. It takes no action, so
+ * they can still attack after, but only before they've acted this turn.
+ * (A musket picked up after walking still can't shoot that turn.)
+ */
+export function switchWeapon(battle: Battle, unitId: string): Battle {
+  const unit = readyAdventurer(battle, unitId)
+  if (!unit || !unit.spareWeapon) return battle
+  const switched = { ...unit, ...unit.spareWeapon, spareWeapon: currentStance(unit) }
+  const name = switched.weapon ? gearInfo(switched.weapon).name : 'bare hands'
+  return addLog(replaceUnit(battle, switched), `${unit.name} switches to the ${name}.`)
 }
 
 /** Do nothing more this turn. */

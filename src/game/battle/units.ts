@@ -7,10 +7,11 @@
  */
 import type { Adventurer } from '../adventurers'
 import { startingBrain, type AiBrain } from '../ai/brain'
-import { attackPower, effectiveStats, gearBonus, physicalDefense, weaponRules, type AmmoKind } from '../gear'
+import { attackPower, effectiveStats, gearBonus, physicalDefense, weaponRules, withSwappedWeapons, type AmmoKind, type GearId } from '../gear'
 import { maxDivinity, maxMp, STAT_NAMES, type Stats } from '../stats'
 import type { DamageKind } from './combat'
 import { BOSS_BASE_HP, BOSS_HP_PER_ADVENTURER, BOSSES, ENEMIES, type EnemyStats } from './enemies'
+import type { EnemyAbility } from './abilities'
 import type { Tile } from './grid'
 import { usableSpells, type SpellId } from './spells'
 import { BASE_MOVE, AGILITY_PER_EXTRA_MOVE } from '../../config/combat'
@@ -70,6 +71,12 @@ export interface BattleUnit {
   acted: boolean
   /** Where the unit stood before walking this turn, so the move can be taken back before acting. */
   movedFrom: Tile | null
+  /** The weapon in an adventurer's hand right now (for its picture), or null. Enemies have none here. */
+  weapon: GearId | null
+  /** An adventurer's secondary weapon, ready to switch to, or null. */
+  spareWeapon: WeaponStance | null
+  /** A special enemy's ability, like the wraith's life drain (see abilities.ts), or null. Adventurers have none. */
+  ability: EnemyAbility | null
   /** An enemy's AI tags and current mode (see src/game/ai). Adventurers are controlled by players, so theirs is null. */
   ai: AiBrain | null
 }
@@ -86,8 +93,6 @@ export function moveRangeFor(agility: number): number {
  */
 export function unitFromAdventurer(adventurer: Adventurer, hp: number, bonus: Partial<Stats>, tile: Tile): BattleUnit {
   const stats = withBonus(effectiveStats(adventurer), bonus)
-  const geared = { ...adventurer, stats }
-  const weapon = weaponRules(adventurer)
   const mp = maxMp(stats)
   const divinity = maxDivinity(stats)
   return {
@@ -103,24 +108,59 @@ export function unitFromAdventurer(adventurer: Adventurer, hp: number, bonus: Pa
     maxMp: mp,
     divinity,
     maxDivinity: divinity,
+    ...weaponStance(adventurer, stats),
+    // The secondary weapon's numbers, worked out now, ready to switch to (see switchWeapon in playerTurn.ts).
+    spareWeapon: adventurer.gear.secondary ? weaponStance(withSwappedWeapons(adventurer), stats) : null,
+    resistance: stats.wisdom,
+    agility: stats.agility,
+    attackKind: 'physical',
+    ability: null,
+    moveRange: moveRangeFor(stats.agility),
+    spells: usableSpells(adventurer.spells, stats.agility),
+    ai: null,
+  }
+}
+
+/** Everything about a unit that comes from the weapon in its hand. Switching weapons swaps all of these. */
+export interface WeaponStance {
+  weapon: GearId | null
+  attack: number
+  spellPower: number
+  miraclePower: number
+  defense: number
+  attackRange: number
+  minAttackRange: number
+  arcs: boolean
+  noDodge: boolean
+  ammo: { kind: AmmoKind; perAttack: number } | null
+  canParry: boolean
+  cantMoveAndShoot: boolean
+}
+
+/** The weapon-made numbers for an adventurer holding their main weapon, with these fighting stats. */
+function weaponStance(adventurer: Adventurer, stats: Stats): WeaponStance {
+  const geared = { ...adventurer, stats }
+  const rules = weaponRules(adventurer)
+  return {
+    weapon: adventurer.gear.weapon,
     attack: attackPower(geared),
     spellPower: stats.intelligence + gearBonus(geared, 'spellPower'),
     miraclePower: stats.faith + gearBonus(geared, 'miraclePower'),
     defense: physicalDefense(geared),
-    resistance: stats.wisdom,
-    agility: stats.agility,
-    attackKind: 'physical',
-    attackRange: weapon.range,
-    minAttackRange: weapon.minRange,
-    arcs: weapon.arcs,
-    noDodge: weapon.noDodge,
-    ammo: weapon.ammo,
-    moveRange: moveRangeFor(stats.agility),
-    spells: usableSpells(adventurer.spells, stats.agility),
-    canParry: weapon.parries,
-    cantMoveAndShoot: weapon.cantMoveAndShoot,
-    ai: null,
+    attackRange: rules.range,
+    minAttackRange: rules.minRange,
+    arcs: rules.arcs,
+    noDodge: rules.noDodge,
+    ammo: rules.ammo,
+    canParry: rules.parries,
+    cantMoveAndShoot: rules.cantMoveAndShoot,
   }
+}
+
+/** The unit's current weapon numbers, so they can be put away when it switches. */
+export function currentStance(unit: BattleUnit): WeaponStance {
+  const { weapon, attack, spellPower, miraclePower, defense, attackRange, minAttackRange, arcs, noDodge, ammo, canParry, cantMoveAndShoot } = unit
+  return { weapon, attack, spellPower, miraclePower, defense, attackRange, minAttackRange, arcs, noDodge, ammo, canParry, cantMoveAndShoot }
 }
 
 /** One enemy of a kind from enemies.ts, at full HP. */
@@ -165,6 +205,9 @@ function unitFromStats(stats: EnemyStats, kind: string, id: string, tile: Tile):
     arcs: false,
     noDodge: false,
     ammo: null,
+    weapon: null,
+    spareWeapon: null,
+    ability: stats.ability,
     moveRange: stats.move,
     spells: [...stats.spells],
     canParry: false,

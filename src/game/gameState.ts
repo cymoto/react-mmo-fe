@@ -23,8 +23,9 @@ import { SeededDice } from './random'
  * parry and musket rules on battle units).
  * Versions 9 to 12 removed Charisma, renamed the rifle, and added lakes and mortar rules to battles.
  * Version 13 swapped the village's buildings for the world map, and added supplies to quests and battles.
+ * Version 14 added the secondary weapon slot and enemy abilities.
  */
-export const SAVE_VERSION = 13
+export const SAVE_VERSION = 14
 
 /** What the player earned while the game was closed, shown once on Home. */
 export interface AwayEarnings {

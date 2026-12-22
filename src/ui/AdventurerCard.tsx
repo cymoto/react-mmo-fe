@@ -103,6 +103,7 @@ function GearPictures({ adventurer }: { adventurer: Adventurer }) {
     <div className="gear-pictures">
       <GearPicture slot="Weapon" item={adventurer.gear.weapon} />
       <GearPicture slot="Armor" item={adventurer.gear.armor} />
+      {adventurer.gear.secondary && <GearPicture slot="Secondary" item={adventurer.gear.secondary} />}
     </div>
   )
 }
@@ -130,6 +131,7 @@ function GearAndDeity({ adventurer }: { adventurer: Adventurer }) {
   return (
     <p className="adventurer-gear">
       Weapon: {weapon ? gearInfo(weapon).name : 'none'} · Armor: {armor ? gearInfo(armor).name : 'none'}
+      {adventurer.gear.secondary && <> · Secondary: {gearInfo(adventurer.gear.secondary).name}</>}
       <br />
       Deity: {adventurer.deity ? DEITIES[adventurer.deity].name : 'none'}
       {adventurer.spells.length > 0 && (

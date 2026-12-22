@@ -13,6 +13,10 @@
  * - slow: they walk 1 tile less,
  * - shield: the party takes half damage.
  *
+ * Special enemies use their abilities (see abilities.ts): a bog slime heals
+ * at the start of its turn, a wraith drains every hero near it instead of
+ * attacking, and a powder keg blows up instead of hitting.
+ *
  * An enemy priest heals instead of hitting when an ally is badly hurt, and
  * a hit on an adventurer with a sword and shield pauses the turn for the
  * parry arrow game (see parry.ts).
@@ -21,6 +25,7 @@ import { decideTurn, type AiPlan } from '../ai/decideTurn'
 import type { AiMode } from '../ai/brain'
 import type { SeededDice } from '../random'
 import { addLog, findUnit, livingUnits, replaceUnit, strike, type Battle } from './battleState'
+import { blast, drainLife, drainTargets, regenerate } from './abilities'
 import { rollParryArrows, triggersParry } from './parry'
 import { canCast, castOn } from './spells'
 import type { BattleUnit } from './units'
@@ -67,16 +72,22 @@ export function hasHeadStart(battle: Battle): boolean {
 
 /** One enemy does what its AI decided: walk, remember its mode, then heal, hit, or wait for a parry. */
 function enemyAct(battle: Battle, enemyId: string, dice: SeededDice, notes: TurnNotes, enemiesLeft: string[]): Battle {
-  const enemy = findUnit(battle, enemyId)!
-  if (enemy.hp <= 0) return battle
+  if (findUnit(battle, enemyId)!.hp <= 0) return battle
+  // A bog slime heals a little before it does anything else.
+  const start = regenerate(battle, enemyId)
+  const enemy = findUnit(start, enemyId)!
 
   const moveRange = Math.max(1, enemy.moveRange - (notes.slow ? 1 : 0))
-  const plan = decideTurn(battle, enemyId, moveRange)
+  const plan = decideTurn(start, enemyId, moveRange)
   const acted = { ...enemy, tile: plan.moveTo, ai: enemy.ai && { ...enemy.ai, mode: plan.mode } }
-  const moved = announceModeChange(replaceUnit(battle, acted), enemy, plan.mode)
+  const moved = announceModeChange(replaceUnit(start, acted), enemy, plan.mode)
 
   if (plan.spell) return enemyCasts(moved, acted, plan, dice)
+  // A wraith drains everyone close by instead of attacking one hero.
+  if (drainTargets(moved, acted).length > 0) return drainLife(moved, enemyId)
   if (!plan.targetId) return moved
+  // A powder keg blows up instead of hitting.
+  if (acted.ability?.kind === 'blast') return blast(moved, enemyId, dice, notes.shielded)
   const target = findUnit(moved, plan.targetId)!
   if (triggersParry(acted, target)) return startParry(moved, acted, target, dice, notes, enemiesLeft)
   return strike(moved, enemyId, plan.targetId, dice, notes.shielded)

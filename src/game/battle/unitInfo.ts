@@ -13,6 +13,7 @@
 import type { Adventurer } from '../adventurers'
 import { describeBonus, effectiveStats, gearInfo, type GearId } from '../gear'
 import { STAT_INFO, STAT_NAMES } from '../stats'
+import { describeAbility } from './abilities'
 import { SPELLS, type SpellId } from './spells'
 import type { BattleUnit } from './units'
 
@@ -46,11 +47,15 @@ export interface UnitInfo {
   name: string
   /** null for enemies, which have no levels. */
   level: number | null
+  /** The weapon in hand right now (they may have switched), and the one they carry as a secondary. */
   weapon: GearLine | null
+  secondary: GearLine | null
   armor: GearLine | null
   stats: InfoLine[]
   battle: InfoLine[]
   spells: SpellLine[]
+  /** A special enemy's ability, in words, or null. */
+  ability: string | null
 }
 
 /** Everything the popup shows for one adventurer on the grid. */
@@ -58,11 +63,13 @@ export function unitInfo(adventurer: Adventurer, unit: BattleUnit): UnitInfo {
   return {
     name: adventurer.name,
     level: adventurer.level,
-    weapon: gearLine(adventurer.gear.weapon),
+    weapon: gearLine(unit.weapon),
+    secondary: gearLine(unit.spareWeapon?.weapon ?? null),
     armor: gearLine(adventurer.gear.armor),
     stats: statLines(adventurer),
     battle: battleLines(unit),
     spells: adventurer.spells.map((spell) => spellLine(spell, unit)),
+    ability: null,
   }
 }
 
@@ -76,10 +83,12 @@ export function enemyInfo(unit: BattleUnit): UnitInfo {
     name: unit.name,
     level: null,
     weapon: null,
+    secondary: null,
     armor: null,
     stats: [],
     battle: battleLines(unit),
     spells: unit.spells.map((spell) => spellLine(spell, unit)),
+    ability: unit.ability ? describeAbility(unit.ability) : null,
   }
 }
 

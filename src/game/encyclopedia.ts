@@ -7,6 +7,7 @@
  */
 import { ENEMIES, type EnemyStats } from '../config/enemies'
 import { TAG_DESCRIPTIONS } from './ai/tags'
+import { describeAbility } from './battle/abilities'
 import { dodgeChance } from './battle/combat'
 import { SPELLS, type SpellId } from './battle/spells'
 import { enemyUnit } from './battle/units'
@@ -79,6 +80,7 @@ function enemyEntry(kind: string, stats: EnemyStats): InfoEntry {
     `Moves ${stats.move} · Range ${stats.range} · Dodges ${Math.round(dodgeChance(unit) * 100)}% of physical hits`,
   ]
   if (stats.enemyClass) facts.push(`Class: ${stats.enemyClass}`)
+  if (stats.ability) facts.push(`Ability: ${describeAbility(stats.ability)}`)
   if (stats.cantMoveAndShoot) facts.push("Can't move and shoot")
   if (stats.spells.length > 0) facts.push(`Casts ${stats.spells.map((spell) => SPELLS[spell].name).join(', ')}`)
   facts.push(`Behaves: ${stats.tags.map((tag) => TAG_DESCRIPTIONS[tag]).join(' ')}`)

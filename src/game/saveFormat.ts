@@ -77,6 +77,9 @@ function upgradeOldSave(data: unknown): unknown {
   if (isRecord(upgraded) && upgraded.version === 12) {
     upgraded = upgradeToVersion13(upgraded)
   }
+  if (isRecord(upgraded) && upgraded.version === 13) {
+    upgraded = upgradeToVersion14(upgraded)
+  }
   return upgraded
 }
 
@@ -305,6 +308,33 @@ function upgradeToVersion13(data: Record<string, unknown>): Record<string, unkno
   const [first, ...others] = map.villages
   const villages = [{ ...first, buildings: { ...first.buildings, copperMine: mines } }, ...others]
   return { ...rest, version: 13, map: { ...map, villages }, activeQuest: withNoSupplies(data.activeQuest) }
+}
+
+/**
+ * Version 14 added the secondary weapon slot, and enemy abilities. Every
+ * adventurer gets an empty secondary slot. In a battle under way, each
+ * adventurer holds their main weapon with no spare, and each enemy gets the
+ * ability its kind has now.
+ */
+function upgradeToVersion14(data: Record<string, unknown>): Record<string, unknown> {
+  const withSlot = (list: unknown) => (Array.isArray(list) ? list.map((a) => (isRecord(a) && isRecord(a.gear) ? { ...a, gear: { ...a.gear, secondary: null } } : a)) : list)
+  const adventurers = withSlot(data.adventurers)
+  const weaponOf = (id: unknown) => {
+    const found = Array.isArray(adventurers) ? adventurers.find((a) => isRecord(a) && a.id === id) : undefined
+    return isRecord(found) && isRecord(found.gear) ? (found.gear.weapon ?? null) : null
+  }
+  const quest = data.activeQuest
+  const battle = isRecord(quest) && isRecord(quest.battle) ? quest.battle : null
+  const units =
+    battle && Array.isArray(battle.units)
+      ? battle.units.map((unit) => {
+          if (!isRecord(unit)) return unit
+          const ability = unit.side === 'enemy' && typeof unit.kind === 'string' ? (ENEMIES[unit.kind]?.ability ?? null) : null
+          return { ...unit, weapon: unit.side === 'party' ? weaponOf(unit.id) : null, spareWeapon: null, ability }
+        })
+      : null
+  const activeQuest = battle && isRecord(quest) ? { ...quest, battle: { ...battle, units } } : quest
+  return { ...data, version: 14, adventurers, recruits: withSlot(data.recruits), activeQuest }
 }
 
 /** A quest under way from before supplies, given none (and so is its battle, whose units use no ammo). */

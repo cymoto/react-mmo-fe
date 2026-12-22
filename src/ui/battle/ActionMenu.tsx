@@ -1,5 +1,6 @@
 /**
- * The menu after an adventurer has walked: Attack, their spells, Wait, Back.
+ * The menu after an adventurer has walked: Attack, their spells, Switch
+ * weapon (if they carry a secondary one), Wait, Back.
  * A button is greyed out when nobody is in range for it, or the party is
  * out of the supply it uses (hovering it says which).
  */
@@ -7,6 +8,7 @@ import { SPELLS } from '../../game/battle/spells'
 import type { Battle } from '../../game/battle/battleState'
 import type { BattleUnit } from '../../game/battle/units'
 import { supplyCost } from '../../game/battle/supplies'
+import { gearInfo } from '../../game/gear'
 import { RESOURCE_LABELS } from '../../game/map/resources'
 import { hasAnyUse, type BattleControls, type Move } from './useBattleControls'
 
@@ -28,6 +30,12 @@ export function ActionMenu({ unit, battle, controls }: { unit: BattleUnit; battl
           {SPELLS[spell].name} ({SPELLS[spell].cost} {SPELLS[spell].pays === 'mp' ? 'MP' : 'Divinity'})
         </button>
       ))}
+      {unit.spareWeapon && (
+        // Switching takes no action: the adventurer can still attack after.
+        <button type="button" className="small-button" onClick={controls.switchWeapon}>
+          Switch to {unit.spareWeapon.weapon ? gearInfo(unit.spareWeapon.weapon).name : 'bare hands'}
+        </button>
+      )}
       <button type="button" className="small-button" onClick={controls.wait}>
         Wait
       </button>

@@ -6,6 +6,7 @@
  * - Above each village is what it makes per second.
  * - Clicking a village opens its panel under the map: build there, set its
  *   stockpile, and see its raid chances.
+ * - Convoys roll along the roads; clicking one shows what it carries and when it arrives.
  * - The kingdom's own copper and supplies are shown at the top. A quest
  *   takes all the supplies with it.
  */
@@ -17,12 +18,16 @@ import { CoinDisplay } from '../CoinDisplay'
 import type { Game } from '../useGame'
 import { MapBoard } from './MapBoard'
 import { ResourceAmount } from './ResourceIcon'
+import { ConvoyPanel, NextConvoys } from './ConvoyPanel'
 import { VillagePanel } from './VillagePanel'
 
 export function MapScreen({ game }: { game: Game }) {
   const [pickedId, setPickedId] = useState<string | null>(null)
+  const [convoyId, setConvoyId] = useState<string | null>(null)
   const { map } = game.state
   const picked = pickedId ? findVillage(map, pickedId) : undefined
+  // A convoy that has arrived (or been robbed) is gone from the list, so its panel closes by itself.
+  const convoy = map.convoys.find((c) => c.id === convoyId)
   return (
     <section className="panel" aria-labelledby="map-title">
       <h2 id="map-title">{map.kingdomName ? `Map of ${map.kingdomName}` : 'Map'}</h2>
@@ -34,7 +39,13 @@ export function MapScreen({ game }: { game: Game }) {
           <ResourceAmount key={kind} kind={kind} amount={map.supplies[kind]} />
         ))}
       </p>
-      <MapBoard map={map} picked={pickedId} onPick={(id) => setPickedId(id === pickedId ? null : id)} />
+      <MapBoard
+        map={map}
+        picked={pickedId}
+        onPick={(id) => setPickedId(id === pickedId ? null : id)}
+        onPickConvoy={(id) => setConvoyId(id === convoyId ? null : id)}
+      />
+      {convoy ? <ConvoyPanel convoy={convoy} map={map} onClose={() => setConvoyId(null)} /> : <NextConvoys map={map} />}
       {picked ? <VillagePanel game={game} village={picked} /> : <p className="shop-detail">Click a village to build there or set its stockpile.</p>}
       <MapNews lines={map.log} />
     </section>

@@ -90,29 +90,39 @@ function LoadoutRow({ item, adventurer, game }: { item: LoadoutItem; adventurer:
 /** "1 spare · worn by Bo", or "Wearing it". */
 function whereItIs(item: LoadoutItem): string {
   const parts: string[] = []
-  if (item.wornByThem) parts.push('Wearing it')
+  if (item.wornIn === 'secondary') parts.push('Their secondary weapon')
+  else if (item.wornIn) parts.push('Wearing it')
   parts.push(`${item.spare} spare`)
   if (item.wornByOthers.length > 0) parts.push(`worn by ${item.wornByOthers.join(', ')}`)
   return parts.join(' · ')
 }
 
 /**
- * Take off (if they wear it), Equip (if a spare is free and they can use it),
+ * Take off (if they wear it), Equip or As secondary (if a spare is free and they can use it),
  * or a greyed-out button saying why not. The rules refuse those equips too.
  */
 function LoadoutButton({ item, adventurer, game }: { item: LoadoutItem; adventurer: Adventurer; game: Game }) {
   const send = (action: Record<string, unknown>) => game.send({ ...action, adventurer: adventurer.id, player: LOCAL_PLAYER } as never)
-  if (item.wornByThem) {
+  if (item.wornIn) {
     return (
-      <button type="button" className="small-button" onClick={() => send({ type: 'unequipGear', slot: gearInfo(item.id).slot })}>
+      <button type="button" className="small-button" onClick={() => send({ type: 'unequipGear', slot: item.wornIn })}>
         Take off
       </button>
     )
   }
   const label = !item.canUse ? 'Stats too low' : item.spare === 0 ? 'None spare' : 'Equip'
+  const isWeapon = gearInfo(item.id).slot === 'weapon'
   return (
-    <button type="button" className="buy-button" disabled={label !== 'Equip'} onClick={() => send({ type: 'equipGear', item: item.id })}>
-      {label}
-    </button>
+    <div className="button-column">
+      <button type="button" className="buy-button" disabled={label !== 'Equip'} onClick={() => send({ type: 'equipGear', item: item.id })}>
+        {label}
+      </button>
+      {/* A weapon can also be carried as the secondary one, to switch to in battle. */}
+      {isWeapon && label === 'Equip' && (
+        <button type="button" className="small-button" onClick={() => send({ type: 'equipGear', item: item.id, slot: 'secondary' })}>
+          As secondary
+        </button>
+      )}
+    </div>
   )
 }

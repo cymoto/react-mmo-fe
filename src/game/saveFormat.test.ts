@@ -81,13 +81,13 @@ describe('save format', () => {
       ...oldAdventurer,
       stats: statsWithoutCharisma,
       startingStats: statsWithoutCharisma,
-      gear: { weapon: null, armor: null },
+      gear: { weapon: null, armor: null, secondary: null },
       deity: null,
       blessingsBought: 0,
       // Version 8 teaches Firebolt to anyone with the Intelligence that used to give it for free.
       spells: ['firebolt'],
     })
-    expect(upgraded?.recruits[0].gear).toEqual({ weapon: null, armor: null })
+    expect(upgraded?.recruits[0].gear).toEqual({ weapon: null, armor: null, secondary: null })
   })
 
   it('upgrades a version 4 save (from before quests) with an empty quest board and no quest under way', () => {
@@ -237,5 +237,13 @@ describe('save format', () => {
     expect(upgraded.map.villages[0].buildings.copperMine).toBe(4)
     expect(upgraded.map.kingdomName).toBeNull()
     expect(upgraded).not.toHaveProperty('buildings')
+  })
+
+  it('upgrades a version 13 save: adventurers get an empty secondary weapon slot', () => {
+    const adventurer = makeTestAdventurer({ gear: { weapon: 'short-sword', armor: null } })
+    const oldSave = JSON.stringify({ ...createNewGame(1000), version: 13, adventurers: [adventurer] })
+    const upgraded = readSave(oldSave)!
+    expect(upgraded.version).toBe(SAVE_VERSION)
+    expect(upgraded.adventurers[0].gear).toEqual({ weapon: 'short-sword', armor: null, secondary: null })
   })
 })

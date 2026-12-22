@@ -6,9 +6,16 @@ import { enemyInfo, unitInfo } from './unitInfo'
 describe('unitInfo', () => {
   it('lists the weapon and armor with what they do', () => {
     const adventurer = makeTestAdventurer({ gear: { weapon: 'hunting-bow', armor: 'leather-armor' } })
-    const info = unitInfo(adventurer, makeTestUnit())
+    // The weapon shown is the one the unit holds right now.
+    const info = unitInfo(adventurer, makeTestUnit({ weapon: 'hunting-bow' }))
     expect(info.weapon).toEqual({ id: 'hunting-bow', name: 'Hunting bow', detail: '+3 attack, range 2, uses 1 arrow per attack' })
     expect(info.armor).toEqual({ id: 'leather-armor', name: 'Leather armor', detail: '+2 armor, light armor, -1 Agility' })
+  })
+
+  it('shows the secondary weapon they carry', () => {
+    const spare = { ...makeTestUnit(), weapon: 'short-sword' as const }
+    const info = unitInfo(makeTestAdventurer(), makeTestUnit({ spareWeapon: { ...spare, weapon: 'short-sword' } as never }))
+    expect(info.secondary?.name).toBe('Short sword')
   })
 
   it('gives null for an empty slot', () => {
@@ -74,6 +81,12 @@ describe('enemyInfo', () => {
 
   it('shows the same battle numbers an adventurer gets', () => {
     expect(enemyInfo(skeleton).battle).toEqual(unitInfo(makeTestAdventurer(), skeleton).battle)
+  })
+
+  it('says what a special enemy’s ability does', () => {
+    const wraith = { ...skeleton, ability: { kind: 'regenerate' as const, amount: 2 } }
+    expect(enemyInfo(wraith).ability).toBe('Regenerates: heals 2 HP at the start of each of its turns')
+    expect(enemyInfo(skeleton).ability).toBeNull()
   })
 
   it('lists the spells it can cast', () => {

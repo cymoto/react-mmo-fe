@@ -7,7 +7,7 @@
  */
 import type { BuildingKind, ResourceKind } from './map/resources'
 import type { Tile } from './battle/grid'
-import type { GearSlot } from './gear'
+import type { EquipSlot } from './gear'
 
 /** The id used for the one player in single player. Multiplayer gives each player their own. */
 export const LOCAL_PLAYER = 'local'
@@ -86,6 +86,8 @@ export interface EquipGearAction {
   type: 'equipGear'
   adventurer: string
   item: string
+  /** 'secondary' to carry a weapon as the secondary one. Left out, the item goes in its own slot. */
+  slot?: 'secondary'
   player: string
 }
 
@@ -93,7 +95,7 @@ export interface EquipGearAction {
 export interface UnequipGearAction {
   type: 'unequipGear'
   adventurer: string
-  slot: GearSlot
+  slot: EquipSlot
   player: string
 }
 
@@ -220,6 +222,14 @@ export interface CastSpellAtAction {
   player: string
 }
 
+/** Battle: swap to the adventurer's secondary weapon (or back). It takes no action. */
+export interface SwitchWeaponAction {
+  type: 'switchWeapon'
+  quest: string
+  unit: string
+  player: string
+}
+
 /** Battle: the adventurer does nothing more this turn. */
 export interface WaitUnitAction {
   type: 'waitUnit'
@@ -270,5 +280,6 @@ export type Action =
   | CastSpellAction
   | CastSpellAtAction
   | WaitUnitAction
+  | SwitchWeaponAction
   | EndTurnAction
   | AnswerParryAction

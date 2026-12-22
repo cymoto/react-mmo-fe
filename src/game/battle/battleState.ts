@@ -6,6 +6,7 @@
  */
 import type { Supplies } from '../map/resources'
 import type { SeededDice } from '../random'
+import { onHit } from './abilities'
 import { resolveAttack } from './combat'
 import { tileKey, type BattleMap, type Tile } from './grid'
 import type { PendingParry } from './parry'
@@ -85,7 +86,8 @@ export function strike(battle: Battle, attackerId: string, targetId: string, dic
   if (dodged) return addLog(battle, `${target.name} dodges ${attacker.name}.`)
   const hurt = { ...target, hp: Math.max(0, target.hp - damage) }
   const logged = addLog(replaceUnit(battle, hurt), `${attacker.name} hits ${target.name} for ${damage}.`)
-  return afterHurt(logged, hurt)
+  // A special enemy's ability may add to the hit (a boulder's splash, a siphon, a chill).
+  return onHit(afterHurt(logged, hurt), attacker, hurt, damage)
 }
 
 /** After someone loses HP: say if they fell, then check whether a side has won. */

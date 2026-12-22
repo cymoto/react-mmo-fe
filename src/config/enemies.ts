@@ -15,10 +15,14 @@
  * - enemyClass: its role, like 'tank' or 'priest' (see enemyClasses.ts), or null
  * - miraclePower, divinity, spells: for enemies that cast, like a priest's Heal
  * - cantMoveAndShoot: true for a rifleman, which only shoots on turns it stays put
+ * - ability: what makes a special enemy special, like the wraith's life drain
+ *   (see src/game/battle/abilities.ts). Plain enemies have none.
+ * - weaponArt: the weapon picture drawn beside it on the grid
  */
 import type { AiTag } from '../game/ai/tags'
 import type { DamageKind } from '../game/battle/combat'
 import { ENEMY_CLASSES, type EnemyClass } from './enemyClasses'
+import type { EnemyAbility } from '../game/battle/abilities'
 import type { SpellId } from '../game/battle/spells'
 
 export interface EnemyStats {
@@ -45,6 +49,8 @@ export interface EnemyStats {
    * Its own picture is public/art/enemies/<kind>.svg, drawn by scripts/draw-enemy-art.mjs.
    */
   weaponArt: string | null
+  /** What makes it special (see src/game/battle/abilities.ts), or null for a plain enemy. */
+  ability: EnemyAbility | null
 }
 
 /** A small helper so each line below only lists what's different from a plain melee enemy. */
@@ -67,6 +73,7 @@ function enemy(name: string, stats: Partial<EnemyStats>): EnemyStats {
     spells: [],
     cantMoveAndShoot: false,
     weaponArt: null,
+    ability: null,
     ...stats,
   }
 }
@@ -85,13 +92,13 @@ export const ENEMIES: Record<string, EnemyStats> = {
   armored_skeleton: classEnemy('Armored skeleton', 'tank', { hp: 14, attack: 4, weaponArt: 'gear/great-axe' }),
   bone_hound: classEnemy('Bone hound', 'assassin', { hp: 8, attack: 3, agility: 5, tags: ['assassin', 'coward'] }),
   bone_priest: classEnemy('Bone priest', 'priest', { weaponArt: 'gear/holy-mace' }),
-  rock_troll: enemy('Rock troll', { hp: 16, attack: 4, defense: 2, agility: 0, move: 2, range: 3, tags: ['skirmisher'], weaponArt: 'enemy-weapons/rock' }),
+  rock_troll: enemy('Rock troll', { hp: 16, attack: 4, defense: 2, agility: 0, move: 2, range: 3, tags: ['skirmisher'], weaponArt: 'enemy-weapons/rock', ability: { kind: 'splash', share: 0.5 } }),
   club_troll: enemy('Club troll', { hp: 20, attack: 5, defense: 2, agility: 0, move: 2, weaponArt: 'gear/wooden-club' }),
-  ice_wizard: enemy('Ice wizard', { hp: 10, attack: 0, spellPower: 3, resistance: 2, range: 3, attackKind: 'magic', tags: ['vulnerable', 'skirmisher'], weaponArt: 'enemy-weapons/ice-staff' }),
-  necromancer: enemy('Necromancer', { hp: 12, attack: 0, spellPower: 3, resistance: 3, move: 2, range: 3, attackKind: 'magic', tags: ['vulnerable', 'skirmisher', 'coward'], weaponArt: 'enemy-weapons/skull-staff' }),
-  powder_keg: enemy('Powder keg skeleton', { hp: 6, attack: 7, defense: 0 }),
-  wraith: enemy('Wraith', { hp: 10, defense: 0, resistance: 3, agility: 6, move: 4, tags: ['mage_hunter'] }),
-  bog_slime: enemy('Bog slime', { hp: 18, defense: 2, agility: 0, move: 2, tags: ['sentry'] }),
+  ice_wizard: enemy('Ice wizard', { hp: 10, attack: 0, spellPower: 3, resistance: 2, range: 3, attackKind: 'magic', tags: ['vulnerable', 'skirmisher'], weaponArt: 'enemy-weapons/ice-staff', ability: { kind: 'chill', mp: 2 } }),
+  necromancer: enemy('Necromancer', { hp: 12, attack: 0, spellPower: 3, resistance: 3, move: 2, range: 3, attackKind: 'magic', tags: ['vulnerable', 'skirmisher', 'coward'], weaponArt: 'enemy-weapons/skull-staff', ability: { kind: 'siphon', share: 0.5 } }),
+  powder_keg: enemy('Powder keg skeleton', { hp: 6, attack: 7, defense: 0, ability: { kind: 'blast', radius: 1 } }),
+  wraith: enemy('Wraith', { hp: 10, defense: 0, resistance: 3, agility: 6, move: 4, tags: ['mage_hunter'], ability: { kind: 'lifeDrain', range: 3, amount: 2 } }),
+  bog_slime: enemy('Bog slime', { hp: 18, defense: 2, agility: 0, move: 2, tags: ['sentry'], ability: { kind: 'regenerate', amount: 2 } }),
   grave_worm: enemy('Grave worm', { hp: 12, attack: 4, move: 4, tags: ['sentry', 'assassin'] }),
 }
 

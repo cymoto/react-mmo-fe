@@ -5,8 +5,10 @@ import { BASE_COPPER_PER_SECOND, copperPerSecond, villagesPerSecond } from '../g
 import { CoinDisplay } from './CoinDisplay'
 import { formatDuration } from './formatDuration'
 import type { Game } from './useGame'
+import { SUPPLY_KINDS } from '../game/map/resources'
+import { ResourceAmount } from './map/ResourceIcon'
 
-/** The home screen: your coins, how fast they come in, and what you earned while away. */
+/** The home screen: your coins and supplies, how fast coins come in, and what you earned while away. */
 export function HomeScreen({ game }: { game: Game }) {
   const { state, send } = game
   const dismiss = () => send({ type: 'dismissAwayEarnings', player: LOCAL_PLAYER })
@@ -16,11 +18,23 @@ export function HomeScreen({ game }: { game: Game }) {
       <h2 id="home-title">Home</h2>
       {state.awayEarnings && <AwayNotice earnings={state.awayEarnings} onDismiss={dismiss} />}
       <CoinDisplay copper={state.copper} />
+      <KingdomSupplies state={state} />
       <p className="income">
         Income: <strong>{formatCoins(copperPerSecond(state))}</strong> per second
       </p>
       <IncomeBreakdown state={state} />
     </section>
+  )
+}
+
+/** The kingdom's arrows, gunpowder, reverence and magic crystals (what a quest takes with it). */
+function KingdomSupplies({ state }: { state: GameState }) {
+  return (
+    <p className="shop-detail kingdom-supplies" aria-label="Your supplies">
+      {SUPPLY_KINDS.map((kind) => (
+        <ResourceAmount key={kind} kind={kind} amount={state.map.supplies[kind]} />
+      ))}
+    </p>
   )
 }
 
