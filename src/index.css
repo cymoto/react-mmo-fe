@@ -289,7 +289,7 @@ body {
 
 /* An item's picture beside its details in the armory. Armor is a tall head-to-toe figure. */
 .item-details { display: flex; align-items: center; gap: 12px; }
-.item-art { width: 64px; height: 64px; }
+.item-details .item-art { width: 64px; height: 64px; }
 
 /* Loadout: adventurer cards open on click, and items they can't use are greyed out. */
 .adventurer-card-clickable { cursor: pointer; }

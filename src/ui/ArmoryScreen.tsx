@@ -1,14 +1,17 @@
 import { LOCAL_PLAYER } from '../game/actions'
 import { formatCoins } from '../game/coins'
-import { GEAR_IDS, gearPrice, type GearId } from '../game/gear'
+import { gearPrice, type GearId } from '../game/gear'
 import { gearCounts } from '../game/loadout'
+import { GEAR_SECTIONS, gearInSection, spellsOfSchool } from '../game/storeSections'
 import { GearItemDetails } from './GearItemDetails'
+import { SpellForSale } from './SpellForSale'
 import type { Game } from './useGame'
 
 /**
- * The armory: buy weapons and armor. Each item says how many you own and
- * how many of those are being worn. Bought items wait in the stash until
- * you put them on someone in the Loadout tab.
+ * The armory: buy weapons and armor, in sections (melee weapons, ranged
+ * weapons, armor), and teach spells. Each item says how many you own and how
+ * many of those are being worn. Bought items wait in the stash until you put
+ * them on someone in the Loadout tab.
  */
 export function ArmoryScreen({ game }: { game: Game }) {
   return (
@@ -18,9 +21,21 @@ export function ArmoryScreen({ game }: { game: Game }) {
         You have <strong>{formatCoins(game.state.copper)}</strong>
       </p>
       <p className="shop-detail">Put items on your adventurers in the Loadout tab.</p>
+      {GEAR_SECTIONS.map((section) => (
+        <div key={section.id}>
+          <h3 className="section-title">{section.title}</h3>
+          <ul className="shop-list">
+            {gearInSection(section.id).map((id) => (
+              <ItemForSale key={id} id={id} game={game} />
+            ))}
+          </ul>
+        </div>
+      ))}
+      <h3 className="section-title">Spells</h3>
+      <p className="shop-detail">Spells need Intelligence to learn and Agility to cast, and armor takes Agility away.</p>
       <ul className="shop-list">
-        {GEAR_IDS.map((id) => (
-          <ItemForSale key={id} id={id} game={game} />
+        {spellsOfSchool('spell').map((spell) => (
+          <SpellForSale key={spell} spell={spell} game={game} />
         ))}
       </ul>
     </section>

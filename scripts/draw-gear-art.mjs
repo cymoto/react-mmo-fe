@@ -3,13 +3,12 @@
  * as a small SVG in public/art/. Run it with:  node scripts/draw-gear-art.mjs
  *
  * How it works:
- * - Each picture is a grid of letters, 16 wide: 16 tall for weapons and
- *   spells, 24 tall for armor (a head-to-toe figure). "." is see-through, and every
- *   other letter is a colour from that picture's palette.
- * - Armor and robes are built from shared parts (a helmet or hood on top,
- *   a full body from shoulders to boots below), so they all look alike. Their letters are:
- *   A = main colour, B = shade (the right edge), T = trim, K = the dark
- *   inside of a hood or helmet slit (so no face shows).
+ * - Each picture is a grid of letters: 16 x 16 for weapons and spells, and
+ *   24 x 28 for armor (a chibi head-to-toe figure). "." is see-through, and
+ *   every other letter is a colour from that picture's palette.
+ * - Armor and robes are built from shared parts (a big helmet or hood on top
+ *   of a small body), so they all look alike. The Armor section says what
+ *   each of their letters means.
  * - The script adds a 1-pixel dark outline around everything, which is
  *   what makes it read as pixel art.
  *
@@ -229,130 +228,186 @@ const WEAPONS = {
 }
 
 // ---------------------------------------------------------------------------
-// Armor: a helmet or hood on top, and a body below
+// Armor: a big helmet or hood on top of a small body, in a chibi (anime) style
 // ---------------------------------------------------------------------------
+//
+// Armor pictures are 24 wide and 28 tall: a 13-row head and a 15-row body.
+// The head is about as big as the body, the way chibi anime characters are drawn.
+// Their letters are:
+//   A = main colour, L = its light side (light comes from the top left),
+//   B = its shade (the right side), T = trim, U = the trim's shade,
+//   K = the dark inside of a hood or helmet (so no face shows),
+//   E = eyes glinting in the dark (an anime touch that shows no face),
+//   C = chain mail rings (main and shade colours in a checked pattern),
+//   P and Q = a plume and its shade, O = goggle glass, H = a shine on the glass.
 
-/** Helmets, 6 rows tall. Each one hides the face. */
+/** Helmets, 13 rows tall. Each one hides the face. */
 const HELMETS = {
-  /** A round leather cap with an eye slit and a band. */
-  leather: [
-    '......AAAA......',
-    '.....AAAAAB.....',
-    '....AAAAAAAB....',
-    '....AKKKKKKB....',
-    '....AAAAAAAB....',
-    '...TTTTTTTTTT...',
-  ],
-  /** A pointed helmet with a nose guard and mail at the sides. */
-  chain: [
-    '.......AB.......',
-    '......AAAB......',
-    '.....AAAAAB.....',
-    '....TTTTTTTT....',
-    '....BKKAAKKB....',
-    '....BBKAAKBB....',
-  ],
-  /** A closed great helm with a T-shaped visor and a gold ridge. */
+  /** A rounded great helm with a gold ridge, a red plume and a visor slit with glinting eyes. */
   plate: [
-    '......ATTB......',
-    '.....AATTAB.....',
-    '....AAATTAAB....',
-    '....KKKKKKKB....',
-    '....AAAKKAAB....',
-    '....AAAKKAAB....',
+    '............PP..........',
+    '...........PPQ..........',
+    '..........PPQQ..........',
+    '........LLATTAAB........',
+    '.......LLAATTAAAB.......',
+    '......LLAAATTAAABB......',
+    '.....LLAAAATTAAAABB.....',
+    '.....LAKKKKKKKKKKAB.....',
+    '.....LAKEEKKKKEEKAB.....',
+    '.....LAAAAATTAAAAAB.....',
+    '.....LAAAKAKKAKAAAB.....',
+    '......LAAAATTAAABB......',
+    '.......BBAAAAAABB.......',
+  ],
+  /** A round helmet with a brim and a nose guard, over a mail hood that falls to the shoulders. */
+  chain: [
+    '........................',
+    '..........LAAB..........',
+    '........LLAAAAAB........',
+    '.......LLAAAAAAAB.......',
+    '......LLAAAAAAAABB......',
+    '.....TTTTTTTTTTTTTU.....',
+    '.....CCKKKKAAKKKKCC.....',
+    '.....CCKEEKAAKEEKCC.....',
+    '.....CCKKKKAAKKKKCC.....',
+    '.....CCCKKKKKKKKCCC.....',
+    '.....CCCCKKKKKKCCCC.....',
+    '....CCCCCCCCCCCCCCCC....',
+    '....CCCCCCCCCCCCCCCC....',
+  ],
+  /** A closed leather helmet with round goggles. */
+  leather: [
+    '........................',
+    '..........LAAB..........',
+    '........LLAAAAAB........',
+    '.......LLAAAAAAAB.......',
+    '......LLAAAAAAAABB......',
+    '.....LLAAAAAAAAAABB.....',
+    '.....TTHOOTTTTHOOTT.....',
+    '.....TTOOOTTTTOOOTT.....',
+    '.....LAAAAAAAAAAAAB.....',
+    '.....LAAAAAAAAAAABB.....',
+    '.....LLAAAAAAAAAABB.....',
+    '......LAAAAAAAAAAB......',
+    '.......BBAAAAAABB.......',
   ],
 }
 
-/** An empty hood, 6 rows tall: dark inside, so no face shows. */
+/** A big pointed hood, dark inside with two glinting eyes, and a trimmed collar. 13 rows. */
 const HOOD = [
-  '......AAAB......',
-  '.....AAAAAB.....',
-  '....AAKKKKAB....',
-  '....AKKKKKKB....',
-  '....AKKKKKKB....',
-  '....AAKKKKAB....',
+  '..........LAAB..........',
+  '.........LLAAAB.........',
+  '........LLAAAAAB........',
+  '.......LLAAAAAAAB.......',
+  '......LLAAKKKKAAAB......',
+  '.....LLAAKKKKKKAAAB.....',
+  '.....LAAKKKKKKKKAAB.....',
+  '.....LAAKKEKKEKKAAB.....',
+  '.....LAAKKEKKEKKAAB.....',
+  '.....LAAKKKKKKKKAAB.....',
+  '.....LLAAKKKKKKAABB.....',
+  '......LAAAAAAAAAAB......',
+  '.......LTTTTTTTTTB......',
 ]
 
-/**
- * A full suit under a helmet or hood: shoulders, arms, a trimmed chest, a belt,
- * gauntlets, legs with knee plates, and boots (rows 6 to 23).
- */
-const SUIT_BODY = [
-  '...AAAAAAAAAB...',
-  '.AAAAAATTAAAAAB.',
-  '.AA.AAATTAAB.AB.',
-  '.AA.AAATTAAB.AB.',
-  '.AA.AAATTAAB.AB.',
-  '.AA.AAATTAAB.AB.',
-  '.AA.TTTTTTTT.AB.',
-  '.TT.AAAAAAAB.TT.',
-  '....AAA..AAB....',
-  '....AAA..AAB....',
-  '....AAA..AAB....',
-  '....TTT..TTT....',
-  '....AAA..AAB....',
-  '....AAA..AAB....',
-  '....AAA..AAB....',
-  '....AAA..AAB....',
-  '...AAAA..AAAB...',
-  '...BBBB..BBBB...',
-]
-
-/**
- * A long robe under a hood: wide sleeves with dark openings (no hands show),
- * a stripe down the front, a trimmed hem and dark shoes (rows 6 to 23).
- */
-const ROBE_BODY = [
-  '...AAAAAAAAAB...',
-  '..AAAAATTAAAAB..',
-  '.AAAAAATTAAAAAB.',
-  '.AAAAAATTAAAAAB.',
-  '.AAA.AATTAA.AAB.',
-  '.AAA.AATTAA.AAB.',
-  '.TTT.AATTAA.TTT.',
-  '.KKK.AATTAA.KKK.',
-  '....AAATTAAB....',
-  '...AAAATTAAAB...',
-  '...AAAATTAAAB...',
-  '...AAAATTAAAB...',
-  '..AAAAATTAAAAB..',
-  '..AAAAATTAAAAB..',
-  '..AAAAATTAAAAB..',
-  '.AAAAAATTAAAAAB.',
-  '.TTTTTTTTTTTTTT.',
-  '....KK....KK....',
-]
-
-/** The combat suit's hood: like the others, with a glowing visor line inside instead of a face. */
+/** The combat suit's hood: a mask inside with a glowing visor line instead of a face. 13 rows. */
 const VISOR_HOOD = [
-  '......AAAB......',
-  '.....AAAAAB.....',
-  '....AAKKKKAB....',
-  '....AKTTTTKB....',
-  '....AKKKKKKB....',
-  '.....AAAAAB.....',
+  '..........LAAB..........',
+  '.........LLAAAB.........',
+  '........LLAAAAAB........',
+  '.......LLAAAAAAAB.......',
+  '......LLAAKKKKAAAB......',
+  '.....LLAAKKKKKKAAAB.....',
+  '.....LAAKKKKKKKKAAB.....',
+  '.....LAAKTTTTTTKAAB.....',
+  '.....LAAKKKKKKKKAAB.....',
+  '.....LAAKKKKKKKKAAB.....',
+  '.....LLAAKKKKKKAABB.....',
+  '......LAAAAAAAAAAB......',
+  '.......LUUUUUUUUUB......',
 ]
 
-/** A head-to-toe figure: a helmet or hood (6 rows) on top of a body (18 rows), 24 rows in all. */
+/** A short suit: round shoulder plates, arms, a trimmed chest, a belt, gauntlets, thin legs and boots. 15 rows. */
+const SUIT_BODY = [
+  '..........AAAA..........',
+  '......LLAAATTAAABB......',
+  '....LLLLAAATTAAABBBB....',
+  '....LAAB.LATTAB.LAAB....',
+  '....LAAB.LATTAB.LAAB....',
+  '....LAAB.LATTAB.LAAB....',
+  '....UTTU.UUUUUU.UTTU....',
+  '....LAAB.LAAAAB.LAAB....',
+  '.........LAAAAB.........',
+  '.........LA..AB.........',
+  '.........TU..TU.........',
+  '.........LA..AB.........',
+  '........LAA..AAB........',
+  '........BBB..BBB........',
+  '........................',
+]
+
+/** A robe: wide sleeves with dark openings (no hands show), a stripe down the front, a trimmed hem and shoes. 15 rows. */
+const ROBE_BODY = [
+  '..........AAAA..........',
+  '.......LLAATTAABB.......',
+  '......LLAAATTAAABB......',
+  '.....LLAAAATTAAAABB.....',
+  '....LLAAAAATTAAAAABB....',
+  '....LAAAB.LTTAB.LAAB....',
+  '...LLAAAB.LTTAB.LAAABB..',
+  '...UUTTTU.LTTAB.UTTTUU..',
+  '...KKKKKK.LTTAB.KKKKKK..',
+  '........LAATTAAB........',
+  '.......LLAATTAAAB.......',
+  '......LLAAATTAAABB......',
+  '.....LLAAAATTAAAABB.....',
+  '.....UTTTTTTTTTTTTU.....',
+  '........KKK..KKK........',
+]
+
+/** A head-to-toe figure: a helmet or hood (13 rows) on a body (15 rows), 28 rows in all. */
 function figure(top, body) {
   return [...top, ...body]
 }
 
-/** Colours for the A, B, T and K letters. */
-function suitColors(main, shade, trim) {
-  return { A: main, B: shade, T: trim, K: '#15121e' }
+/** A colour mixed toward white (amount > 0) or black (amount < 0), for lights and shades. */
+function tint(hex, amount) {
+  const target = amount > 0 ? 255 : 0
+  const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+  const mixed = channels.map((c) => Math.round(c + (target - c) * Math.abs(amount)))
+  return `#${mixed.map((c) => c.toString(16).padStart(2, '0')).join('')}`
+}
+
+/**
+ * Every letter's colour for one suit, from three picks: the main colour, the
+ * trim and the eye glint. The light, the shades and the rest are worked out.
+ */
+function suitColors(main, trim, eyes = '#e8f4ff') {
+  return {
+    A: main,
+    L: tint(main, 0.35),
+    B: tint(main, -0.3),
+    T: trim,
+    U: tint(trim, -0.3),
+    K: '#15121e',
+    E: eyes,
+    P: '#d83a3a',
+    Q: '#9c2424',
+    O: '#7dd3fc',
+    H: '#f0fffc',
+  }
 }
 
 const ARMOR = {
-  'padded-vest': { rows: figure(HOOD, SUIT_BODY), colors: suitColors('#d8c8a4', '#a89470', '#7a5a3a') },
-  'mage-robe': { rows: figure(HOOD, ROBE_BODY), colors: suitColors('#5a48b0', '#3c2e80', '#e2b848') },
-  'cleric-robes': { rows: figure(HOOD, ROBE_BODY), colors: suitColors('#eef0f6', '#b8bed0', '#e2b848') },
-  'scholar-robes': { rows: figure(HOOD, ROBE_BODY), colors: suitColors('#8a6a48', '#5e4630', '#5eead4') },
-  'combat-suit': { rows: figure(VISOR_HOOD, SUIT_BODY), colors: suitColors('#2e3440', '#1f242e', '#5eead4') },
-  'leather-armor': { rows: figure(HELMETS.leather, SUIT_BODY), colors: suitColors('#a86a3c', '#74462a', '#5a3620') },
-  // Chain mail gets a checked pattern so it looks like rings.
-  'chain-mail': { rows: figure(HELMETS.chain, SUIT_BODY), colors: suitColors('#aab2c4', '#7a8296', '#5a6070'), checkered: true },
-  'plate-armor': { rows: figure(HELMETS.plate, SUIT_BODY), colors: suitColors('#f0f1f6', '#b8bed0', '#e2b848') },
+  'padded-vest': { rows: figure(HOOD, SUIT_BODY), colors: suitColors('#d8c8a4', '#7a5a3a') },
+  'mage-robe': { rows: figure(HOOD, ROBE_BODY), colors: suitColors('#5a48b0', '#e2b848', '#f8d848') },
+  'cleric-robes': { rows: figure(HOOD, ROBE_BODY), colors: suitColors('#e8ebf3', '#e2b848', '#7dd3fc') },
+  'scholar-robes': { rows: figure(HOOD, ROBE_BODY), colors: suitColors('#8a6a48', '#5eead4', '#5eead4') },
+  'combat-suit': { rows: figure(VISOR_HOOD, SUIT_BODY), colors: suitColors('#363d4a', '#5eead4') },
+  'leather-armor': { rows: figure(HELMETS.leather, SUIT_BODY), colors: suitColors('#a86a3c', '#5a3620') },
+  // Chain mail's body gets the checked ring pattern too, from the shoulders down.
+  'chain-mail': { rows: figure(HELMETS.chain, SUIT_BODY), colors: suitColors('#aab2c4', '#6a7080'), checkeredFrom: 13 },
+  'plate-armor': { rows: figure(HELMETS.plate, SUIT_BODY), colors: suitColors('#eef0f6', '#e2b848', '#7dd3fc') },
 }
 
 // ---------------------------------------------------------------------------
@@ -413,14 +468,13 @@ const NO_OUTLINE = new Set(['*'])
 // ---------------------------------------------------------------------------
 
 /** The grid as colours (null = see-through), with one empty pixel of space on every side for the outline. */
-function toPixels({ rows, colors, checkered }) {
+function toPixels({ rows, colors, checkeredFrom }) {
   checkGridSize(rows)
   const pixels = Array.from({ length: rows.length + 2 }, () => Array(rows[0].length + 2).fill(null))
   rows.forEach((row, y) => {
     ;[...row].forEach((letter, x) => {
       if (letter === '.') return
-      // Chain mail: every other main-colour pixel uses the shade, like rings.
-      const shown = checkered && letter === 'A' && (x + y) % 2 === 1 ? 'B' : letter
+      const shown = ringLetter(letter, x, y, checkeredFrom)
       if (!colors[shown]) throw new Error(`No colour for "${shown}"`)
       pixels[y + 1][x + 1] = { color: colors[shown], outlined: !NO_OUTLINE.has(letter) }
     })
@@ -428,10 +482,25 @@ function toPixels({ rows, colors, checkered }) {
   return pixels
 }
 
-/** Every picture is 16 letters wide, and 16 rows tall (24 for armor), so a typo can't skew it. */
+/**
+ * Chain mail rings: a "C" (and, on chain mail's body, an "A") turns into the
+ * main or shade colour in a checked pattern. Every other letter stays as it is.
+ */
+function ringLetter(letter, x, y, checkeredFrom) {
+  const isRing = letter === 'C' || (letter === 'A' && checkeredFrom !== undefined && y >= checkeredFrom)
+  if (!isRing) return letter
+  return (x + y) % 2 === 1 ? 'B' : 'A'
+}
+
+/** Weapons and spells are 16 x 16 and armor is 24 x 28, so a typo can't skew a picture. */
+const GRID_SIZES = ['16x16', '24x28']
+
 function checkGridSize(rows) {
-  const bad = rows.findIndex((row) => row.length !== 16)
-  if (![16, 24].includes(rows.length) || bad !== -1) throw new Error(`Picture must be 16 wide and 16 or 24 tall (row ${bad} is ${rows[bad]?.length} wide, ${rows.length} rows)`)
+  const width = rows[0].length
+  const bad = rows.findIndex((row) => row.length !== width)
+  if (!GRID_SIZES.includes(`${width}x${rows.length}`) || bad !== -1) {
+    throw new Error(`Picture must be 16 x 16 or 24 x 28 (row ${bad} is ${rows[bad]?.length} wide, ${rows.length} rows)`)
+  }
 }
 
 /** Fills every empty pixel next to (above, below, left or right of) a drawn pixel with the outline colour. */
