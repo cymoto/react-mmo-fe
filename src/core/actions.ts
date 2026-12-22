@@ -4,6 +4,12 @@
  *
  * Because actions are plain data, they could later be sent over the
  * network to a server that runs the same rules (multiplayer).
+ *
+ * Every action says which player sent it ("player"), and the ones that need
+ * the time carry it ("now"), so the rules never have to ask the real clock.
+ *
+ * A new action needs three things: an interface here, a line in the Action
+ * list at the bottom, and a case in applyAction.ts.
  */
 import type { BuildingKind, ResourceKind } from '../map/resources'
 import type { Tile } from '../battle/grid'
@@ -11,6 +17,8 @@ import type { EquipSlot } from '../gear/gear'
 
 /** The id used for the one player in single player. Multiplayer gives each player their own. */
 export const LOCAL_PLAYER = 'local'
+
+// --- Time passing ---
 
 /** Time passes: pay income for the whole seconds since the last tick. */
 export interface TickAction {
@@ -25,6 +33,8 @@ export interface ResumeAction {
   now: number
   player: string
 }
+
+// --- The world map ---
 
 /** Buy one building in a village on the world map, if the player can afford it. */
 export interface BuyBuildingAction {
@@ -51,6 +61,8 @@ export interface SetStockpileAction {
   player: string
 }
 
+// --- Home ---
+
 /** The player has seen the "while you were away" message, so hide it. */
 export interface DismissAwayEarningsAction {
   type: 'dismissAwayEarnings'
@@ -62,6 +74,8 @@ export interface AddTestResourcesAction {
   type: 'addTestResources'
   player: string
 }
+
+// --- The inn ---
 
 /** Hire one of the inn's recruits, if there's a free roster slot and the player can afford them. */
 export interface HireRecruitAction {
@@ -78,6 +92,8 @@ export interface DismissAdventurerAction {
   adventurer: string
   player: string
 }
+
+// --- The armory and loadouts ---
 
 /** Buy one item at the armory. It goes into the stash until someone equips it. */
 export interface BuyGearAction {
@@ -104,6 +120,8 @@ export interface UnequipGearAction {
   slot: EquipSlot
   player: string
 }
+
+// --- The temple, barracks and spell schools ---
 
 /** Pay the temple for one more attribute point for an adventurer. */
 export interface BuyAttributePointAction {
@@ -146,6 +164,8 @@ export interface LearnSpellAction {
   player: string
 }
 
+// --- Quests ---
+
 /** Start a quest from the board with up to 4 hired adventurers. */
 export interface StartQuestAction {
   type: 'startQuest'
@@ -177,6 +197,8 @@ export interface DismissQuestResultAction {
   type: 'dismissQuestResult'
   player: string
 }
+
+// --- Grid battles (all of these act on the battle of the quest under way) ---
 
 /** Battle: walk an adventurer to a tile on the grid. */
 export interface MoveUnitAction {
@@ -259,6 +281,8 @@ export interface AnswerParryAction {
   player: string
 }
 
+// --- Mail ---
+
 /** Mail: accept another kingdom's trade offer (refused if you don't have what they want). */
 export interface AcceptTradeAction {
   type: 'acceptTrade'
@@ -280,6 +304,7 @@ export interface MarkMailReadAction {
   player: string
 }
 
+/** Every action the rules understand. applyAction (applyAction.ts) handles each one. */
 export type Action =
   | TickAction
   | AddTestResourcesAction

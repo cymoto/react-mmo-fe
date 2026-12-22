@@ -6,7 +6,8 @@
  * becomes version 2, then version 3, and so on, until it matches SAVE_VERSION.
  */
 import { SAVE_VERSION, type GameState } from './gameState'
-import { isRecord, upgradeOldSave } from './saveUpgrades'
+import { isRecord, type SaveData } from './saveData'
+import { upgradeOldSave } from './saveUpgrades'
 
 /** The game state as text, ready to store. */
 export function writeSave(state: GameState): string {
@@ -28,30 +29,56 @@ function parseJson(text: string): unknown {
   }
 }
 
-/** Checks that some loaded data has every field a GameState needs. */
+/**
+ * Checks that some loaded data has every field a GameState needs. It checks
+ * the shape (a number here, a list there), not every value inside, so a
+ * save from this version reads back but a broken file gives null.
+ */
 function isGameState(data: unknown): data is GameState {
-  if (!isRecord(data)) return false
   return (
+    isRecord(data) &&
     data.version === SAVE_VERSION &&
-    typeof data.copper === 'number' &&
-    typeof data.lastTickAt === 'number' &&
-    isRecord(data.map) &&
-    Array.isArray(data.map.villages) &&
-    Array.isArray(data.map.convoys) &&
-    isRecord(data.map.supplies) &&
-    typeof data.map.clock === 'number' &&
+    hasMoneyAndClock(data) &&
+    hasWorldMap(data.map) &&
     (data.awayEarnings === null || isRecord(data.awayEarnings)) &&
-    typeof data.seed === 'number' &&
+    hasHeroesAndArmory(data) &&
+    hasQuests(data) &&
+    hasMail(data.mail)
+  )
+}
+
+/** The copper, the clock and the dice's seed. */
+function hasMoneyAndClock(data: SaveData): boolean {
+  return typeof data.copper === 'number' && typeof data.lastTickAt === 'number' && typeof data.seed === 'number'
+}
+
+/** The world map: its villages, convoys on the roads, supplies and its own clock. */
+function hasWorldMap(map: unknown): boolean {
+  return isRecord(map) && Array.isArray(map.villages) && Array.isArray(map.convoys) && isRecord(map.supplies) && typeof map.clock === 'number'
+}
+
+/** The roster, the inn and the armory's stash. */
+function hasHeroesAndArmory(data: SaveData): boolean {
+  return (
     typeof data.nextAdventurerNumber === 'number' &&
     Array.isArray(data.adventurers) &&
     Array.isArray(data.recruits) &&
     typeof data.recruitsRefreshAt === 'number' &&
-    Array.isArray(data.stash) &&
+    Array.isArray(data.stash)
+  )
+}
+
+/** The quest board, the quest under way (or null) and the last quest's result (or null). */
+function hasQuests(data: SaveData): boolean {
+  return (
     Array.isArray(data.questOffers) &&
     typeof data.nextQuestNumber === 'number' &&
     (data.activeQuest === null || isRecord(data.activeQuest)) &&
-    (data.questResult === null || isRecord(data.questResult)) &&
-    isRecord(data.mail) &&
-    Array.isArray(data.mail.letters)
+    (data.questResult === null || isRecord(data.questResult))
   )
+}
+
+/** The inbox and its letters. */
+function hasMail(mail: unknown): boolean {
+  return isRecord(mail) && Array.isArray(mail.letters)
 }

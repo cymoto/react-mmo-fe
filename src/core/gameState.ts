@@ -92,7 +92,13 @@ export interface GameState {
   mail: Inbox
 }
 
-/** Mixed into the game's seed to give the mail its own seed. Any fixed number works. */
+/**
+ * Mixed into the game's seed to give the world map and the mail their own
+ * dice. Any fixed numbers work, but they must never change: old saves made
+ * their maps and inboxes with them (see saveUpgrades.ts).
+ * ("^" is XOR: it flips some bits of the seed, giving a different but still fixed seed.)
+ */
+export const MAP_SEED_MIX = 0x5eed
 export const MAIL_SEED_MIX = 0x3a11
 
 /**
@@ -102,7 +108,7 @@ export const MAIL_SEED_MIX = 0x3a11
  */
 export function createNewGame(now: number, seed: number = now): GameState {
   // The map's village names get their own dice, so the inn's first recruits stay the same as before.
-  const mapDice = new SeededDice(seed ^ 0x5eed)
+  const mapDice = new SeededDice(seed ^ MAP_SEED_MIX)
   return {
     version: SAVE_VERSION,
     copper: 0,

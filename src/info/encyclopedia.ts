@@ -54,7 +54,7 @@ function gearEntry(id: GearId): InfoEntry {
       capitalize(describeBonus(id)),
       ...(info.slot === 'secondary' ? ['Carried in the secondary slot only, to switch to in battle'] : []),
       `Needs ${describeStatNeeds(info.needs) || 'nothing'}`,
-      `Price: ${formatCoins(info.price)}`,
+      priceFact(info.price),
     ],
   }
 }
@@ -62,29 +62,64 @@ function gearEntry(id: GearId): InfoEntry {
 /** A spell or miracle: its cost (in MP or Divinity, and the matching supply), what it hits, what it needs, and its price. */
 function spellEntry(id: SpellId): InfoEntry {
   const info = SPELLS[id]
-  const cost =
-    info.pays === 'mp' ? `Costs ${info.cost} MP and ${info.cost} magic crystals` : `Costs ${info.cost} Divinity and ${info.cost} reverence`
-  const cast = info.castAgility > 0 ? `, cast with Agility ${info.castAgility}` : ''
-  return { id, name: info.name, facts: [cost, describeReach(id), `Learn with ${describeStatNeeds(info.learnNeeds)}${cast}`, `Price: ${formatCoins(info.price)}`] }
+  return { id, name: info.name, facts: [spellCostFact(id), describeReach(id), spellNeedsFact(id), priceFact(info.price)] }
+}
+
+/** "Costs 3 MP and 3 magic crystals" for a spell, "Costs 3 Divinity and 3 reverence" for a miracle. */
+function spellCostFact(id: SpellId): string {
+  const { pays, cost } = SPELLS[id]
+  return pays === 'mp' ? `Costs ${cost} MP and ${cost} magic crystals` : `Costs ${cost} Divinity and ${cost} reverence`
+}
+
+/** "Learn with Intelligence 3, cast with Agility 3" (the Agility part only when casting needs some). */
+function spellNeedsFact(id: SpellId): string {
+  const { learnNeeds, castAgility } = SPELLS[id]
+  const cast = castAgility > 0 ? `, cast with Agility ${castAgility}` : ''
+  return `Learn with ${describeStatNeeds(learnNeeds)}${cast}`
 }
 
 /** An enemy kind: its fighting numbers, class, what's special about it, and how its AI behaves. */
 function enemyEntry(kind: string, stats: EnemyStats): InfoEntry {
+  return {
+    id: kind,
+    name: stats.name,
+    facts: [enemyFightingFact(stats), enemyMovementFact(stats), ...enemySpecialFacts(stats), enemyBehaviourFact(stats)],
+  }
+}
+
+/** "HP 12 · Attack 3 · Defense 1 · Resistance 0" (or "Magic attack 3" for an enemy whose hits are magic). */
+function enemyFightingFact(stats: EnemyStats): string {
   const hit = stats.attackKind === 'magic' ? `Magic attack ${stats.spellPower}` : `Attack ${stats.attack}`
-  const facts = [
-    `HP ${stats.hp} · ${hit} · Defense ${stats.defense} · Resistance ${stats.resistance}`,
-    `Moves ${stats.move} · Range ${stats.range} · Agility ${stats.agility} (dodges ${Math.round(DODGE_PER_AGILITY * 100)}% of physical hits for each point it has over the attacker)`,
-  ]
+  return `HP ${stats.hp} · ${hit} · Defense ${stats.defense} · Resistance ${stats.resistance}`
+}
+
+/** How far it walks and hits, and how its Agility helps it dodge. */
+function enemyMovementFact(stats: EnemyStats): string {
+  const dodgePercent = Math.round(DODGE_PER_AGILITY * 100)
+  return `Moves ${stats.move} · Range ${stats.range} · Agility ${stats.agility} (dodges ${dodgePercent}% of physical hits for each point it has over the attacker)`
+}
+
+/** Only the facts that apply to this kind: its class, ability, shooting rule and spells. */
+function enemySpecialFacts(stats: EnemyStats): string[] {
+  const facts: string[] = []
   if (stats.enemyClass) facts.push(`Class: ${stats.enemyClass}`)
   if (stats.ability) facts.push(`Ability: ${describeAbility(stats.ability)}`)
   if (stats.cantMoveAndShoot) facts.push("Can't move and shoot")
   if (stats.spells.length > 0) facts.push(`Casts ${stats.spells.map((spell) => SPELLS[spell].name).join(', ')}`)
-  facts.push(`Behaves: ${stats.tags.map((tag) => TAG_DESCRIPTIONS[tag]).join(' ')}`)
-  return { id: kind, name: stats.name, facts }
+  return facts
 }
 
-/** "Strength 3, Toughness 4". */
+/** "Behaves: ..." with what each of its AI tags makes it do. */
+function enemyBehaviourFact(stats: EnemyStats): string {
+  return `Behaves: ${stats.tags.map((tag) => TAG_DESCRIPTIONS[tag]).join(' ')}`
+}
 
+/** "Price: 1 silver". */
+function priceFact(copper: number): string {
+  return `Price: ${formatCoins(copper)}`
+}
+
+/** The text with its first letter made a capital, like "adds 3 attack" to "Adds 3 attack". */
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }

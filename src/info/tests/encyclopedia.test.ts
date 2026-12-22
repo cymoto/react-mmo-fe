@@ -52,3 +52,33 @@ describe('infoSections', () => {
     expect(entry('enemies', 'skeleton').facts.some((fact) => fact.startsWith('Ability'))).toBe(false)
   })
 })
+
+describe('infoSections details', () => {
+  it('starts each item with what it does, never with a small letter', () => {
+    for (const section of sections.filter((s) => s.art === 'gear')) {
+      for (const item of section.entries) expect(item.facts[0]).not.toMatch(/^[a-z]/)
+    }
+  })
+
+  it('says a secondary weapon only goes in the secondary slot, and a main weapon does not', () => {
+    expect(entry('secondary', 'parrying-knife').facts).toContain('Carried in the secondary slot only, to switch to in battle')
+    expect(entry('melee', 'short-sword').facts.join(' ')).not.toContain('secondary slot')
+  })
+
+  it('says an item with no needs needs nothing', () => {
+    expect(entry('melee', 'wooden-club').facts).toContain('Needs nothing')
+  })
+
+  it('leaves out the Agility to cast for a miracle that needs none', () => {
+    expect(entry('miracles', 'heal').facts).toContain('Learn with Faith 3')
+  })
+
+  it('shows a magic enemy’s magic attack instead of its physical one', () => {
+    expect(entry('enemies', 'ice_wizard').facts[0]).toContain('Magic attack 3')
+    expect(entry('enemies', 'skeleton').facts[0]).toContain('Attack 3')
+  })
+
+  it('lists the spells an enemy casts', () => {
+    expect(entry('enemies', 'bone_priest').facts).toContain('Casts Heal')
+  })
+})

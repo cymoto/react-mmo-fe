@@ -4,6 +4,12 @@
  * it matches SAVE_VERSION (see gameState.ts). Only saveFormat.ts uses this.
  *
  * A new save version needs one upgrade function here and one line in UPGRADES.
+ *
+ * Old saves are plain JSON that may be missing parts or hold odd values, so
+ * every upgrade checks a part before changing it and leaves anything it
+ * doesn't understand as it was (the checking helpers are in saveData.ts).
+ * Never change what an old upgrade does: saves of every version are still
+ * out there, and they must keep upgrading the same way.
  */
 import { startingBrain } from '../battle/ai/brain'
 import { ENEMIES } from '../battle/enemies'
@@ -11,12 +17,21 @@ import { gearInfo, isGearId, meetsNeeds } from '../gear/gear'
 import type { Adventurer } from '../heroes/adventurers'
 import { emptySupplies } from '../map/resources'
 import { emptyTally, newWorldMap } from '../map/worldMap'
-import { SeededDice } from './random'
-import { MAIL_SEED_MIX } from './gameState'
 import { newInbox } from '../mail/inbox'
-
-/** A save as plain data, before it's checked to be a GameState. */
-type SaveData = Record<string, unknown>
+import { SeededDice } from './random'
+import { MAIL_SEED_MIX, MAP_SEED_MIX } from './gameState'
+import {
+  eachRecord,
+  eachUnit,
+  eachVillage,
+  hasVillageList,
+  isRecord,
+  numberOr,
+  upgradeBattle,
+  withBattle,
+  withBattleMap,
+  type SaveData,
+} from './saveData'
 
 /**
  * Each upgrade turns a save of one version into the next. The key is the
@@ -54,26 +69,22 @@ const UPGRADES: Record<number, (data: SaveData) => SaveData> = {
 /** If the data is an older save, fills in what newer versions added, one version at a time. Anything else passes through. */
 export function upgradeOldSave(data: unknown): unknown {
   let upgraded = data
-  while (isRecord(upgraded) && typeof upgraded.version === 'number' && UPGRADES[upgraded.version]) {
+  while (hasUpgradeFrom(upgraded)) {
     upgraded = UPGRADES[upgraded.version](upgraded)
   }
   return upgraded
 }
 
+/** True when the data is a save whose version has an upgrade to the next one. */
+function hasUpgradeFrom(data: unknown): data is SaveData & { version: number } {
+  return isRecord(data) && typeof data.version === 'number' && UPGRADES[data.version] !== undefined
+}
+
+// --- Versions 2 to 7: buildings, the inn, the armory, quests, battles and enemy AI ---
+
 /** Version 2 added buildings and away earnings. Old saves own no buildings yet. */
 function upgradeToVersion2(data: SaveData): SaveData {
   return { ...data, version: 2, buildings: { mine: 0 }, awayEarnings: null }
-}
-
-/** Version 5 added quests. Old saves get an empty board, which the first tick fills. */
-function upgradeToVersion5(data: SaveData): SaveData {
-  return { ...data, version: 5, questOffers: [], nextQuestNumber: 1, activeQuest: null, questResult: null }
-}
-
-/** Version 6 added grid battles. A quest under way in an old save is at an event stop, so it has no battle. */
-function upgradeToVersion6(data: SaveData): SaveData {
-  const quest = data.activeQuest
-  return { ...data, version: 6, activeQuest: isRecord(quest) ? { ...quest, battle: null } : quest }
 }
 
 /**
@@ -81,10 +92,11 @@ function upgradeToVersion6(data: SaveData): SaveData {
  * taken from their clock, and an inn that rolls its first recruits right away.
  */
 function upgradeToVersion3(data: SaveData): SaveData {
-  const lastTickAt = typeof data.lastTickAt === 'number' ? data.lastTickAt : 0
+  const lastTickAt = numberOr(data.lastTickAt, 0)
   return {
     ...data,
     version: 3,
+    // ">>> 0" makes it a whole 32-bit number, the kind of seed the dice use.
     seed: lastTickAt >>> 0,
     nextAdventurerNumber: 1,
     adventurers: [],
@@ -103,25 +115,31 @@ function upgradeToVersion4(data: SaveData): SaveData {
     ...data,
     version: 4,
     stash: [],
-    adventurers: upgradeAdventurers(data.adventurers),
-    recruits: upgradeAdventurers(data.recruits),
+    adventurers: eachRecord(data.adventurers, withArmoryFields),
+    recruits: eachRecord(data.recruits, withArmoryFields),
   }
 }
 
-/** Adds the version 4 fields to each adventurer in a saved list. */
-function upgradeAdventurers(list: unknown): unknown {
-  if (!Array.isArray(list)) return list
-  return list.map((adventurer) =>
-    isRecord(adventurer)
-      ? {
-          ...adventurer,
-          startingStats: adventurer.stats,
-          gear: { weapon: null, armor: null },
-          deity: null,
-          blessingsBought: 0,
-        }
-      : adventurer,
-  )
+/** One saved adventurer with the version 4 fields added. */
+function withArmoryFields(adventurer: SaveData): SaveData {
+  return {
+    ...adventurer,
+    startingStats: adventurer.stats,
+    gear: { weapon: null, armor: null },
+    deity: null,
+    blessingsBought: 0,
+  }
+}
+
+/** Version 5 added quests. Old saves get an empty board, which the first tick fills. */
+function upgradeToVersion5(data: SaveData): SaveData {
+  return { ...data, version: 5, questOffers: [], nextQuestNumber: 1, activeQuest: null, questResult: null }
+}
+
+/** Version 6 added grid battles. A quest under way in an old save is at an event stop, so it has no battle. */
+function upgradeToVersion6(data: SaveData): SaveData {
+  const quest = data.activeQuest
+  return { ...data, version: 6, activeQuest: isRecord(quest) ? { ...quest, battle: null } : quest }
 }
 
 /**
@@ -130,19 +148,17 @@ function upgradeAdventurers(list: unknown): unknown {
  * save doesn't say which villain it is), and adventurers get none.
  */
 function upgradeToVersion7(data: SaveData): SaveData {
-  const quest = data.activeQuest
-  const battle = isRecord(quest) ? quest.battle : null
-  if (!isRecord(quest) || !isRecord(battle) || !Array.isArray(battle.units)) return { ...data, version: 7 }
-  const units = battle.units.map((unit) => (isRecord(unit) ? { ...unit, ai: savedUnitBrain(unit) } : unit))
-  return { ...data, version: 7, activeQuest: { ...quest, battle: { ...battle, units } } }
+  return upgradeBattle(data, 7, (battle) => eachUnit(battle, (unit) => ({ ...unit, ai: savedUnitBrain(unit) })))
 }
 
 /** The AI brain for a unit from an old save: none for adventurers, its kind's tags for enemies. */
-function savedUnitBrain(unit: Record<string, unknown>) {
+function savedUnitBrain(unit: SaveData) {
   if (unit.side !== 'enemy') return null
   const kind = typeof unit.kind === 'string' ? ENEMIES[unit.kind] : undefined
   return startingBrain(kind?.tags ?? ['brute'])
 }
+
+// --- Version 8: learned spells, armor weights and parrying ---
 
 /**
  * Version 8 added learned spells, armor weights and parrying.
@@ -153,37 +169,41 @@ function savedUnitBrain(unit: Record<string, unknown>) {
  *   fields; the old Sunlight becomes Heal, and Moonbeam is gone.
  */
 function upgradeToVersion8(data: SaveData): SaveData {
+  // Gear taken off below is added to this copy of the stash.
   const stash: unknown[] = Array.isArray(data.stash) ? [...data.stash] : []
-  const adventurers = upgradeSpellsAndGear(data.adventurers, stash, true)
+  const adventurers = eachRecord(data.adventurers, (adventurer) => withLearnedSpells(adventurer, stash, true))
   // Recruits never cast anything, so they arrive knowing nothing.
-  const recruits = upgradeSpellsAndGear(data.recruits, stash, false)
-  return { ...data, version: 8, adventurers, recruits, stash, activeQuest: upgradeBattleToVersion8(data.activeQuest) }
+  const recruits = eachRecord(data.recruits, (adventurer) => withLearnedSpells(adventurer, stash, false))
+  return { ...data, version: 8, adventurers, recruits, stash, activeQuest: withVersion8Battle(data.activeQuest) }
 }
 
 /**
- * Gives each saved adventurer their learned spells (what they could cast, if
- * `keepCasting`, or none) and takes off gear they can't use, into `stash`.
+ * One saved adventurer with their learned spells (what they could cast, if
+ * `keepCasting`, or none), and with gear they can't use any more taken off
+ * and pushed onto `stash`.
  */
-function upgradeSpellsAndGear(list: unknown, stash: unknown[], keepCasting: boolean): unknown {
-  if (!Array.isArray(list)) return list
-  return list.map((adventurer) => {
-    if (!isRecord(adventurer) || !isRecord(adventurer.stats) || !isRecord(adventurer.gear)) return adventurer
-    const spells = keepCasting ? spellsTheyCouldCast(adventurer) : []
-    const withSpells = { ...adventurer, spells } as unknown as Adventurer
-    const gear = { ...withSpells.gear }
-    for (const slot of ['weapon', 'armor'] as const) {
-      const item = gear[slot]
-      if (item && isGearId(item) && !meetsNeeds(withSpells, item)) {
-        stash.push(item)
-        gear[slot] = null
-      }
+function withLearnedSpells(adventurer: SaveData, stash: unknown[], keepCasting: boolean): SaveData {
+  if (!isRecord(adventurer.stats) || !isRecord(adventurer.gear)) return adventurer
+  const spells = keepCasting ? spellsTheyCouldCast(adventurer) : []
+  const withSpells = { ...adventurer, spells } as unknown as Adventurer
+  return { ...withSpells, gear: gearTheyCanStillUse(withSpells, stash) }
+}
+
+/** The adventurer's gear with any weapon or armor whose needs they no longer meet moved onto `stash`. */
+function gearTheyCanStillUse(adventurer: Adventurer, stash: unknown[]): Adventurer['gear'] {
+  const gear = { ...adventurer.gear }
+  for (const slot of ['weapon', 'armor'] as const) {
+    const item = gear[slot]
+    if (item && isGearId(item) && !meetsNeeds(adventurer, item)) {
+      stash.push(item)
+      gear[slot] = null
     }
-    return { ...withSpells, gear }
-  })
+  }
+  return gear
 }
 
 /** What a version 7 adventurer could cast: Firebolt with Intelligence 3, and a miracle (now Heal) with a deity. */
-function spellsTheyCouldCast(adventurer: Record<string, unknown>): string[] {
+function spellsTheyCouldCast(adventurer: SaveData): string[] {
   const stats = adventurer.stats as Record<string, number>
   const spells: string[] = []
   if (stats.intelligence >= 3) spells.push('firebolt')
@@ -192,19 +212,22 @@ function spellsTheyCouldCast(adventurer: Record<string, unknown>): string[] {
 }
 
 /** A battle under way in a version 7 save: no parry waiting, and units with the new fields. */
-function upgradeBattleToVersion8(quest: unknown): unknown {
-  if (!isRecord(quest) || !isRecord(quest.battle) || !Array.isArray(quest.battle.units)) return quest
-  const units = quest.battle.units.map((unit) =>
-    isRecord(unit)
-      ? {
-          ...unit,
-          spells: Array.isArray(unit.spells) ? renamedSpells(unit.spells) : [],
-          canParry: false,
-          cantMoveAndShoot: false,
-        }
-      : unit,
-  )
-  return { ...quest, battle: { ...quest.battle, units, parry: null } }
+function withVersion8Battle(quest: unknown): unknown {
+  return withBattle(quest, (battle) => {
+    // A battle with no list of units is left exactly as it was (it gets no parry field either).
+    if (!Array.isArray(battle.units)) return battle
+    return { ...eachUnit(battle, withVersion8UnitFields), parry: null }
+  })
+}
+
+/** One battle unit with its spells renamed, and the new parry and musket rules switched off. */
+function withVersion8UnitFields(unit: SaveData): SaveData {
+  return {
+    ...unit,
+    spells: Array.isArray(unit.spells) ? renamedSpells(unit.spells) : [],
+    canParry: false,
+    cantMoveAndShoot: false,
+  }
 }
 
 /** Sunlight is now Heal, and Moonbeam is gone. */
@@ -212,26 +235,30 @@ function renamedSpells(spells: unknown[]): unknown[] {
   return spells.map((spell) => (spell === 'sunlight' ? 'heal' : spell)).filter((spell) => spell !== 'moonbeam')
 }
 
+// --- Versions 9 to 12: no more Charisma, the musket, lakes and the mortar ---
+
 /**
  * Version 9 took Charisma out (for now). Every adventurer and recruit loses
  * the stat, and any points that were bought and put into Charisma come back
  * as points to spend somewhere else.
  */
 function upgradeToVersion9(data: SaveData): SaveData {
-  return { ...data, version: 9, adventurers: withoutCharisma(data.adventurers), recruits: withoutCharisma(data.recruits) }
+  return {
+    ...data,
+    version: 9,
+    adventurers: eachRecord(data.adventurers, withoutCharisma),
+    recruits: eachRecord(data.recruits, withoutCharisma),
+  }
 }
 
-/** Takes Charisma off each adventurer in a saved list, refunding points they had put into it. */
-function withoutCharisma(list: unknown): unknown {
-  if (!Array.isArray(list)) return list
-  return list.map((adventurer) => {
-    if (!isRecord(adventurer) || !isRecord(adventurer.stats) || !isRecord(adventurer.startingStats)) return adventurer
-    const { charisma: now = 0, ...stats } = adventurer.stats as Record<string, number>
-    const { charisma: hiredWith = 0, ...startingStats } = adventurer.startingStats as Record<string, number>
-    const refund = Math.max(0, now - hiredWith)
-    const points = typeof adventurer.attributePoints === 'number' ? adventurer.attributePoints : 0
-    return { ...adventurer, stats, startingStats, attributePoints: points + refund }
-  })
+/** One saved adventurer with Charisma taken off, and the points they had put into it refunded. */
+function withoutCharisma(adventurer: SaveData): SaveData {
+  if (!isRecord(adventurer.stats) || !isRecord(adventurer.startingStats)) return adventurer
+  const { charisma: charismaNow = 0, ...stats } = adventurer.stats as Record<string, number>
+  const { charisma: charismaWhenHired = 0, ...startingStats } = adventurer.startingStats as Record<string, number>
+  const refund = Math.max(0, charismaNow - charismaWhenHired)
+  const points = numberOr(adventurer.attributePoints, 0)
+  return { ...adventurer, stats, startingStats, attributePoints: points + refund }
 }
 
 /**
@@ -245,8 +272,8 @@ function upgradeToVersion10(data: SaveData): SaveData {
     ...data,
     version: 10,
     stash: Array.isArray(data.stash) ? data.stash.map(renamedItem) : data.stash,
-    adventurers: withRenamedGear(data.adventurers),
-    recruits: withRenamedGear(data.recruits),
+    adventurers: eachRecord(data.adventurers, withRenamedWeapon),
+    recruits: eachRecord(data.recruits, withRenamedWeapon),
     questResult: isRecord(result) ? { ...result, loot: renamedItem(result.loot) } : result,
   }
 }
@@ -256,22 +283,15 @@ function renamedItem(item: unknown): unknown {
   return item === 'rifle' ? 'musket' : item
 }
 
-/** Each adventurer in a saved list with the rifle in their weapon slot renamed. */
-function withRenamedGear(list: unknown): unknown {
-  if (!Array.isArray(list)) return list
-  return list.map((adventurer) =>
-    isRecord(adventurer) && isRecord(adventurer.gear)
-      ? { ...adventurer, gear: { ...adventurer.gear, weapon: renamedItem(adventurer.gear.weapon) } }
-      : adventurer,
-  )
+/** One saved adventurer with a rifle in their weapon slot renamed. */
+function withRenamedWeapon(adventurer: SaveData): SaveData {
+  if (!isRecord(adventurer.gear)) return adventurer
+  return { ...adventurer, gear: { ...adventurer.gear, weapon: renamedItem(adventurer.gear.weapon) } }
 }
 
 /** Version 11 added lakes to battle maps. A battle under way in an old save has none. */
 function upgradeToVersion11(data: SaveData): SaveData {
-  const quest = data.activeQuest
-  if (!isRecord(quest) || !isRecord(quest.battle) || !isRecord(quest.battle.map)) return { ...data, version: 11 }
-  const battle = { ...quest.battle, map: { ...quest.battle.map, lakes: [] } }
-  return { ...data, version: 11, activeQuest: { ...quest, battle } }
+  return upgradeBattle(data, 11, (battle) => withBattleMap(battle, (map) => ({ ...map, lakes: [] })))
 }
 
 /**
@@ -280,11 +300,10 @@ function upgradeToVersion11(data: SaveData): SaveData {
  * a battle under way get the normal values.
  */
 function upgradeToVersion12(data: SaveData): SaveData {
-  const quest = data.activeQuest
-  if (!isRecord(quest) || !isRecord(quest.battle) || !Array.isArray(quest.battle.units)) return { ...data, version: 12 }
-  const units = quest.battle.units.map((unit) => (isRecord(unit) ? { ...unit, minAttackRange: 1, arcs: false, noDodge: false } : unit))
-  return { ...data, version: 12, activeQuest: { ...quest, battle: { ...quest.battle, units } } }
+  return upgradeBattle(data, 12, (battle) => eachUnit(battle, (unit) => ({ ...unit, minAttackRange: 1, arcs: false, noDodge: false })))
 }
+
+// --- Versions 13 and 14: the world map, supplies, the secondary slot and enemy abilities ---
 
 /**
  * Version 13 swapped the village's Mines for the world map. The map gets
@@ -294,13 +313,31 @@ function upgradeToVersion12(data: SaveData): SaveData {
  */
 function upgradeToVersion13(data: SaveData): SaveData {
   const { buildings, ...rest } = data
-  const seed = typeof data.seed === 'number' ? data.seed : 0
-  const clock = typeof data.lastTickAt === 'number' ? data.lastTickAt : 0
-  const map = newWorldMap(new SeededDice(seed ^ 0x5eed), clock)
-  const mines = isRecord(buildings) && typeof buildings.mine === 'number' ? buildings.mine : 0
+  const mines = isRecord(buildings) ? numberOr(buildings.mine, 0) : 0
+  return { ...rest, version: 13, map: worldMapWithMines(data, mines), activeQuest: withNoSupplies(data.activeQuest) }
+}
+
+/**
+ * A new world map for an old save, made the same way a new game makes one
+ * (from the save's seed and clock), with `mines` copper mines in the first village.
+ */
+function worldMapWithMines(data: SaveData, mines: number) {
+  const seed = numberOr(data.seed, 0)
+  const clock = numberOr(data.lastTickAt, 0)
+  const map = newWorldMap(new SeededDice(seed ^ MAP_SEED_MIX), clock)
   const [first, ...others] = map.villages
-  const villages = [{ ...first, buildings: { ...first.buildings, copperMine: mines } }, ...others]
-  return { ...rest, version: 13, map: { ...map, villages }, activeQuest: withNoSupplies(data.activeQuest) }
+  const firstWithMines = { ...first, buildings: { ...first.buildings, copperMine: mines } }
+  return { ...map, villages: [firstWithMines, ...others] }
+}
+
+/** A quest under way from before supplies, given none (and so is its battle, whose units use no ammo). */
+function withNoSupplies(quest: unknown): unknown {
+  if (!isRecord(quest)) return quest
+  return withBattle({ ...quest, supplies: emptySupplies() }, (battle) => ({
+    ...battle,
+    units: eachUnitOrNull(battle, (unit) => ({ ...unit, ammo: null })),
+    supplies: emptySupplies(),
+  }))
 }
 
 /**
@@ -310,57 +347,65 @@ function upgradeToVersion13(data: SaveData): SaveData {
  * ability its kind has now.
  */
 function upgradeToVersion14(data: SaveData): SaveData {
-  const withSlot = (list: unknown) => (Array.isArray(list) ? list.map((a) => (isRecord(a) && isRecord(a.gear) ? { ...a, gear: { ...a.gear, secondary: null } } : a)) : list)
-  const adventurers = withSlot(data.adventurers)
-  const weaponOf = (id: unknown) => {
-    const found = Array.isArray(adventurers) ? adventurers.find((a) => isRecord(a) && a.id === id) : undefined
-    return isRecord(found) && isRecord(found.gear) ? (found.gear.weapon ?? null) : null
-  }
-  const quest = data.activeQuest
-  const battle = isRecord(quest) && isRecord(quest.battle) ? quest.battle : null
-  const units =
-    battle && Array.isArray(battle.units)
-      ? battle.units.map((unit) => {
-          if (!isRecord(unit)) return unit
-          const ability = unit.side === 'enemy' && typeof unit.kind === 'string' ? (ENEMIES[unit.kind]?.ability ?? null) : null
-          return { ...unit, weapon: unit.side === 'party' ? weaponOf(unit.id) : null, spareWeapon: null, ability }
-        })
-      : null
-  const activeQuest = battle && isRecord(quest) ? { ...quest, battle: { ...battle, units } } : quest
-  return { ...data, version: 14, adventurers, recruits: withSlot(data.recruits), activeQuest }
+  const adventurers = eachRecord(data.adventurers, withEmptySecondarySlot)
+  const activeQuest = withBattle(data.activeQuest, (battle) => ({
+    ...battle,
+    units: eachUnitOrNull(battle, (unit) => withWeaponsAndAbility(unit, adventurers)),
+  }))
+  return { ...data, version: 14, adventurers, recruits: eachRecord(data.recruits, withEmptySecondarySlot), activeQuest }
 }
+
+/** One saved adventurer with an empty secondary weapon slot. */
+function withEmptySecondarySlot(adventurer: SaveData): SaveData {
+  if (!isRecord(adventurer.gear)) return adventurer
+  return { ...adventurer, gear: { ...adventurer.gear, secondary: null } }
+}
+
+/** One battle unit holding its adventurer's main weapon (no spare), or, for an enemy, its kind's ability. */
+function withWeaponsAndAbility(unit: SaveData, adventurers: unknown): SaveData {
+  const ability = unit.side === 'enemy' && typeof unit.kind === 'string' ? (ENEMIES[unit.kind]?.ability ?? null) : null
+  const weapon = unit.side === 'party' ? mainWeaponOf(adventurers, unit.id) : null
+  return { ...unit, weapon, spareWeapon: null, ability }
+}
+
+/** The main weapon worn by the roster's adventurer with this id, or null. */
+function mainWeaponOf(adventurers: unknown, id: unknown): unknown {
+  const found = Array.isArray(adventurers) ? adventurers.find((adventurer) => isRecord(adventurer) && adventurer.id === id) : undefined
+  return isRecord(found) && isRecord(found.gear) ? (found.gear.weapon ?? null) : null
+}
+
+/**
+ * The battle's units with `change` run on each, or null when the battle has
+ * no list of units. (Versions 13 and 14 always did it this way, so they
+ * still do; later upgrades leave such a battle alone instead.)
+ */
+function eachUnitOrNull(battle: SaveData, change: (unit: SaveData) => SaveData): unknown {
+  return Array.isArray(battle.units) ? eachRecord(battle.units, change) : null
+}
+
+// --- Versions 15 to 22: Barrier, stables, fight scenes, secondary weapons, the tally, Haste, Ice Wall, forests ---
 
 /** Version 15 added the Barrier miracle. In a battle under way, nobody has a Barrier up yet. */
 function upgradeToVersion15(data: SaveData): SaveData {
-  const quest = data.activeQuest
-  const battle = isRecord(quest) && isRecord(quest.battle) ? quest.battle : null
-  if (!battle || !Array.isArray(battle.units)) return { ...data, version: 15 }
-  const units = battle.units.map((unit) => (isRecord(unit) ? { ...unit, barrierTurns: 0 } : unit))
-  return { ...data, version: 15, activeQuest: { ...(quest as Record<string, unknown>), battle: { ...battle, units } } }
+  return upgradeBattle(data, 15, (battle) => eachUnit(battle, (unit) => ({ ...unit, barrierTurns: 0 })))
 }
 
 /** Version 16 added the stable. Every village starts with none. */
 function upgradeToVersion16(data: SaveData): SaveData {
-  const map = data.map
-  if (!isRecord(map) || !Array.isArray(map.villages)) return { ...data, version: 16 }
-  const villages = map.villages.map((village) =>
-    isRecord(village) && isRecord(village.buildings) ? { ...village, buildings: { ...village.buildings, stable: 0 } } : village,
+  const map = eachVillage(data.map, (village) =>
+    isRecord(village.buildings) ? { ...village, buildings: { ...village.buildings, stable: 0 } } : village,
   )
-  return { ...data, version: 16, map: { ...map, villages } }
+  return { ...data, version: 16, map }
 }
 
 /** Version 17 added fight scenes. A battle under way starts with none. */
 function upgradeToVersion17(data: SaveData): SaveData {
-  const quest = data.activeQuest
-  if (!isRecord(quest) || !isRecord(quest.battle)) return { ...data, version: 17 }
-  return { ...data, version: 17, activeQuest: { ...quest, battle: { ...quest.battle, scenes: [], nextSceneId: 1 } } }
+  return upgradeBattle(data, 17, (battle) => ({ ...battle, scenes: [], nextSceneId: 1 }))
 }
 
 /** Version 18 changed fight scenes to show spells and abilities too. A battle under way drops the old ones (they were already shown). */
 function upgradeToVersion18(data: SaveData): SaveData {
-  const quest = data.activeQuest
-  if (!isRecord(quest) || !isRecord(quest.battle)) return { ...data, version: 18 }
-  return { ...data, version: 18, activeQuest: { ...quest, battle: { ...quest.battle, scenes: [] } } }
+  return upgradeBattle(data, 18, (battle) => ({ ...battle, scenes: [] }))
 }
 
 /**
@@ -368,18 +413,24 @@ function upgradeToVersion18(data: SaveData): SaveData {
  * A main weapon an adventurer carried as their secondary goes back to the stash.
  */
 function upgradeToVersion19(data: SaveData): SaveData {
-  const returned: unknown[] = []
-  const adventurers = Array.isArray(data.adventurers)
-    ? data.adventurers.map((adventurer) => {
-        if (!isRecord(adventurer) || !isRecord(adventurer.gear)) return adventurer
-        const carried = adventurer.gear.secondary
-        if (typeof carried !== 'string' || (isGearId(carried) && gearInfo(carried).slot === 'secondary')) return adventurer
-        returned.push(carried)
-        return { ...adventurer, gear: { ...adventurer.gear, secondary: null } }
-      })
-    : data.adventurers
-  const stash = Array.isArray(data.stash) ? [...data.stash, ...returned] : data.stash
+  const returnedToStash: unknown[] = []
+  const adventurers = eachRecord(data.adventurers, (adventurer) => withOnlySecondaryWeaponCarried(adventurer, returnedToStash))
+  const stash = Array.isArray(data.stash) ? [...data.stash, ...returnedToStash] : data.stash
   return { ...data, version: 19, adventurers, stash }
+}
+
+/** One saved adventurer with anything but a secondary weapon taken out of their secondary slot and pushed onto `returned`. */
+function withOnlySecondaryWeaponCarried(adventurer: SaveData, returned: unknown[]): SaveData {
+  if (!isRecord(adventurer.gear)) return adventurer
+  const carried = adventurer.gear.secondary
+  if (typeof carried !== 'string' || isSecondaryWeapon(carried)) return adventurer
+  returned.push(carried)
+  return { ...adventurer, gear: { ...adventurer.gear, secondary: null } }
+}
+
+/** True for the id of a weapon that belongs in the secondary slot. */
+function isSecondaryWeapon(id: string): boolean {
+  return isGearId(id) && gearInfo(id).slot === 'secondary'
 }
 
 /** Version 20: the map starts counting convoys and raids, and an old-style away notice (copper only) is dropped. */
@@ -390,38 +441,36 @@ function upgradeToVersion20(data: SaveData): SaveData {
 
 /** Version 21 added the Haste and Ice Wall spells. In a battle under way, nobody is hasted and there's no ice. */
 function upgradeToVersion21(data: SaveData): SaveData {
-  const quest = data.activeQuest
-  const battle = isRecord(quest) && isRecord(quest.battle) ? quest.battle : null
-  if (!battle) return { ...data, version: 21 }
-  const units = Array.isArray(battle.units) ? battle.units.map((unit) => (isRecord(unit) ? { ...unit, hasteTurns: 0 } : unit)) : battle.units
-  return { ...data, version: 21, activeQuest: { ...(quest as Record<string, unknown>), battle: { ...battle, units, ice: [] } } }
+  return upgradeBattle(data, 21, (battle) => ({ ...eachUnit(battle, (unit) => ({ ...unit, hasteTurns: 0 })), ice: [] }))
 }
 
 /** Version 22 added forests to battle maps. A battle under way in an old save has none. */
 function upgradeToVersion22(data: SaveData): SaveData {
-  const quest = data.activeQuest
-  const battle = isRecord(quest) && isRecord(quest.battle) ? quest.battle : null
-  if (!battle || !isRecord(battle.map)) return { ...data, version: 22 }
-  return { ...data, version: 22, activeQuest: { ...(quest as Record<string, unknown>), battle: { ...battle, map: { ...battle.map, forests: [] } } } }
+  return upgradeBattle(data, 22, (battle) => withBattleMap(battle, (map) => ({ ...map, forests: [] })))
 }
+
+// --- Versions 23 to 27: village moods, bandit camps, event lines, mail, quest consequences ---
 
 /** Version 23 added village moods (festivals, sicknesses, grateful villages). Every village starts in none. */
 function upgradeToVersion23(data: SaveData): SaveData {
-  const map = data.map
-  if (!isRecord(map) || !Array.isArray(map.villages)) return { ...data, version: 23 }
-  const villages = map.villages.map((village) => (isRecord(village) ? { ...village, mood: null } : village))
+  // A save with no list of villages only gets the new version number
+  // (its last quest's result is left alone too, as this upgrade always did).
+  if (!hasVillageList(data.map)) return { ...data, version: 23 }
+  const map = eachVillage(data.map, (village) => ({ ...village, mood: null }))
   const questResult = isRecord(data.questResult) ? { ...data.questResult, helpedVillage: null } : data.questResult
-  return { ...data, version: 23, map: { ...map, villages }, questResult }
+  return { ...data, version: 23, map, questResult }
 }
 
 /** Version 24 added bandit camps. No road has one yet, and no quest offered or under way clears one. */
 function upgradeToVersion24(data: SaveData): SaveData {
-  const map = data.map
-  const villages = isRecord(map) && Array.isArray(map.villages) ? map.villages.map((village) => (isRecord(village) ? { ...village, banditCamp: false } : village)) : null
-  const questOffers = Array.isArray(data.questOffers) ? data.questOffers.map((offer) => (isRecord(offer) ? { ...offer, clearsCamp: null } : offer)) : data.questOffers
-  const activeQuest = isRecord(data.activeQuest) ? { ...data.activeQuest, clearsCamp: null } : data.activeQuest
-  const questResult = isRecord(data.questResult) ? { ...data.questResult, clearedCamp: null } : data.questResult
-  return { ...data, version: 24, map: villages ? { ...(map as Record<string, unknown>), villages } : map, questOffers, activeQuest, questResult }
+  return {
+    ...data,
+    version: 24,
+    map: eachVillage(data.map, (village) => ({ ...village, banditCamp: false })),
+    questOffers: eachRecord(data.questOffers, (offer) => ({ ...offer, clearsCamp: null })),
+    activeQuest: isRecord(data.activeQuest) ? { ...data.activeQuest, clearsCamp: null } : data.activeQuest,
+    questResult: isRecord(data.questResult) ? { ...data.questResult, clearedCamp: null } : data.questResult,
+  }
 }
 
 /** Version 25 added setup and aftermath lines to events. The stop under way has none. */
@@ -440,8 +489,8 @@ function upgradeToVersion25(data: SaveData): SaveData {
  * mail seed mixed from the game's seed, the same way a new game makes one.
  */
 function upgradeToVersion26(data: SaveData): SaveData {
-  const lastTickAt = typeof data.lastTickAt === 'number' ? data.lastTickAt : 0
-  const seed = typeof data.seed === 'number' ? data.seed : lastTickAt
+  const lastTickAt = numberOr(data.lastTickAt, 0)
+  const seed = numberOr(data.seed, lastTickAt)
   return { ...data, version: 26, mail: newInbox(lastTickAt, seed ^ MAIL_SEED_MIX) }
 }
 
@@ -455,17 +504,3 @@ function upgradeToVersion27(data: SaveData): SaveData {
   const nextFight = { ...quest.nextFight, enemyHp: 0, enemyAttack: 0, buffs: {} }
   return { ...data, version: 27, activeQuest: { ...quest, nextFight } }
 }
-
-/** A quest under way from before supplies, given none (and so is its battle, whose units use no ammo). */
-function withNoSupplies(quest: unknown): unknown {
-  if (!isRecord(quest)) return quest
-  const battle = isRecord(quest.battle) ? quest.battle : null
-  const units = battle && Array.isArray(battle.units) ? battle.units.map((unit) => (isRecord(unit) ? { ...unit, ammo: null } : unit)) : null
-  return { ...quest, supplies: emptySupplies(), battle: battle ? { ...battle, units, supplies: emptySupplies() } : quest.battle }
-}
-
-/** True for a plain object like { version: 1 } (not null, not a number or text). */
-export function isRecord(data: unknown): data is Record<string, unknown> {
-  return typeof data === 'object' && data !== null
-}
-

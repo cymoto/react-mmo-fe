@@ -1,6 +1,9 @@
 /**
  * Time passing: paying income on each tick, and paying for the time the game
  * was closed when it's opened again.
+ *
+ * Times are in milliseconds since 1970 (like Date.now()), but they always
+ * come in on the action, so these rules never read the real clock.
  */
 import type { ResumeAction, TickAction } from '../core/actions'
 import type { AwayEarnings, GameState } from '../core/gameState'
@@ -13,15 +16,13 @@ const MILLISECONDS_PER_SECOND = 1000
 
 /** Pays income for every whole second since the last tick, and keeps the leftover part of a second. */
 export function payIncome(state: GameState, action: TickAction): GameState {
-  const elapsed = action.now - state.lastTickAt
-
   // The device clock went backwards (for example the time zone or clock was changed).
   // Pay nothing and start counting again from the new time.
-  if (elapsed < 0) {
+  if (action.now < state.lastTickAt) {
     return { ...state, lastTickAt: action.now }
   }
 
-  const wholeSeconds = Math.floor(elapsed / MILLISECONDS_PER_SECOND)
+  const wholeSeconds = wholeSecondsBetween(state.lastTickAt, action.now)
   return {
     ...state,
     copper: state.copper + wholeSeconds * copperPerSecond(state),
@@ -39,41 +40,48 @@ export function payIncome(state: GameState, action: TickAction): GameState {
  */
 export function payAwayEarnings(state: GameState, action: ResumeAction): GameState {
   const secondsAway = paidSecondsAway(state.lastTickAt, action.now)
-  const paid = { ...state, copper: state.copper + secondsAway * copperPerSecond(state), lastTickAt: action.now }
-  const after = advanceWorld(withMapClockCapped(paid, action.now), action.now)
-  const report = awayReport(state, after, secondsAway)
-  return { ...after, awayEarnings: somethingHappened(report) ? report : null }
+  const withIncome = { ...state, copper: state.copper + secondsAway * copperPerSecond(state), lastTickAt: action.now }
+  const worldMovedOn = advanceWorld(withMapClockCapped(withIncome, action.now), action.now)
+  const report = awayReport(state, worldMovedOn, secondsAway)
+  return { ...worldMovedOn, awayEarnings: somethingHappened(report) ? report : null }
 }
 
 /** What changed between closing the game (before) and opening it again (after). */
 function awayReport(before: GameState, after: GameState, seconds: number): AwayEarnings {
-  const was = before.map.tally
-  const now = after.map.tally
+  // The map keeps a running count (tally) of convoys and raids, so what
+  // happened while away is the count now minus the count before.
+  const tallyBefore = before.map.tally
+  const tallyAfter = after.map.tally
   return {
     copper: after.copper - before.copper,
     seconds,
     supplies: suppliesGained(before.map.supplies, after.map.supplies),
-    convoys: now.convoysArrived - was.convoysArrived,
-    robbed: now.convoysRobbed - was.convoysRobbed,
-    raidsBeaten: now.raidsBeaten - was.raidsBeaten,
-    raidsLost: now.raidsLost - was.raidsLost,
+    convoys: tallyAfter.convoysArrived - tallyBefore.convoysArrived,
+    robbed: tallyAfter.convoysRobbed - tallyBefore.convoysRobbed,
+    raidsBeaten: tallyAfter.raidsBeaten - tallyBefore.raidsBeaten,
+    raidsLost: tallyAfter.raidsLost - tallyBefore.raidsLost,
   }
 }
 
 /** True when the report has anything worth showing. */
 function somethingHappened(report: AwayEarnings): boolean {
-  const events = report.convoys + report.robbed + report.raidsBeaten + report.raidsLost
-  return report.copper > 0 || events > 0 || hasAnySupplies(report.supplies)
+  const mapEvents = report.convoys + report.robbed + report.raidsBeaten + report.raidsLost
+  return report.copper > 0 || mapEvents > 0 || hasAnySupplies(report.supplies)
 }
 
 /** Moves the map's clock up to 8 hours before now, so a long time away only counts its last 8 hours. */
 function withMapClockCapped(state: GameState, now: number): GameState {
-  const earliest = now - MAX_AWAY_SECONDS * MILLISECONDS_PER_SECOND
-  return state.map.clock >= earliest ? state : { ...state, map: { ...state.map, clock: earliest } }
+  const earliestCounted = now - MAX_AWAY_SECONDS * MILLISECONDS_PER_SECOND
+  if (state.map.clock >= earliestCounted) return state
+  return { ...state, map: { ...state.map, clock: earliestCounted } }
 }
 
 /** Whole seconds between two moments, never below 0 (clock went back) or above the 8-hour cap. */
 function paidSecondsAway(from: number, to: number): number {
-  const wholeSeconds = Math.floor((to - from) / MILLISECONDS_PER_SECOND)
-  return Math.min(Math.max(wholeSeconds, 0), MAX_AWAY_SECONDS)
+  return Math.min(Math.max(wholeSecondsBetween(from, to), 0), MAX_AWAY_SECONDS)
+}
+
+/** How many whole seconds fit between two moments (rounded down; negative if `to` is earlier). */
+function wholeSecondsBetween(from: number, to: number): number {
+  return Math.floor((to - from) / MILLISECONDS_PER_SECOND)
 }

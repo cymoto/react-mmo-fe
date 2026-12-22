@@ -2,11 +2,20 @@ import { describe, expect, it } from 'vitest'
 import { LOCAL_PLAYER } from '../actions'
 import { applyAction } from '../applyAction'
 import { readSave, writeSave } from '../saveFormat'
-import { createNewGame, SAVE_VERSION } from '../gameState'
+import { createNewGame, SAVE_VERSION, type GameState } from '../gameState'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 import { makeTestBattle } from '../../battle/tests/testBattle'
 import { makeTestUnit } from '../../battle/tests/testUnit'
 import { startingBrain } from '../../battle/ai/brain'
+import { ENEMIES } from '../../battle/enemies'
+import { emptySupplies } from '../../map/resources'
+
+/** A game (from moment 1000) with one adventurer, a1, out on the first quest on the board. */
+function gameOnQuest(): GameState {
+  const game = { ...createNewGame(1000), adventurers: [makeTestAdventurer()] }
+  const ticked = applyAction(game, { type: 'tick', now: 1000, player: LOCAL_PLAYER })
+  return applyAction(ticked, { type: 'startQuest', offer: 'q1', party: ['a1'], player: LOCAL_PLAYER })
+}
 
 describe('save format', () => {
   it('reads back exactly what it wrote', () => {
@@ -97,11 +106,7 @@ describe('save format', () => {
   })
 
   it('upgrades a version 5 save (from before battles): a quest under way has no battle yet', () => {
-    const game = { ...createNewGame(1000), adventurers: [makeTestAdventurer()] }
-    const onQuest = applyAction(
-      applyAction(game, { type: 'tick', now: 1000, player: LOCAL_PLAYER }),
-      { type: 'startQuest', offer: 'q1', party: ['a1'], player: LOCAL_PLAYER },
-    )
+    const onQuest = gameOnQuest()
     const { battle: _b, ...olderQuest } = onQuest.activeQuest!
     const upgraded = readSave(JSON.stringify({ ...onQuest, version: 5, activeQuest: olderQuest }))
     // Versions 13 and 26 make a new world map and mail seed from the save's seed, so only compare the rest.
@@ -110,11 +115,7 @@ describe('save format', () => {
   })
 
   it('upgrades a version 6 save (from before enemy AI): battle units get AI brains', () => {
-    const game = { ...createNewGame(1000), adventurers: [makeTestAdventurer()] }
-    const onQuest = applyAction(
-      applyAction(game, { type: 'tick', now: 1000, player: LOCAL_PLAYER }),
-      { type: 'startQuest', offer: 'q1', party: ['a1'], player: LOCAL_PLAYER },
-    )
+    const onQuest = gameOnQuest()
     const { ai: _a, ...hero } = makeTestUnit({ id: 'a1' })
     const { ai: _b, ...spearman } = makeTestUnit({ id: 'e1', side: 'enemy', kind: 'spearman' })
     const { ai: _c, ...boss } = makeTestUnit({ id: 'boss', side: 'enemy', kind: 'boss' })
@@ -130,11 +131,7 @@ describe('save format', () => {
     const { spells: _r, ...oldRecruit } = makeTestAdventurer({ id: 'a2' })
     const { canParry: _p, cantMoveAndShoot: _c, ...oldPriest } = makeTestUnit({ id: 'a1', spells: ['sunlight', 'moonbeam'] as never })
     const { parry: _q, ...oldBattle } = makeTestBattle([oldPriest as never])
-    const game = { ...createNewGame(1000), adventurers: [makeTestAdventurer()] }
-    const onQuest = applyAction(
-      applyAction(game, { type: 'tick', now: 1000, player: LOCAL_PLAYER }),
-      { type: 'startQuest', offer: 'q1', party: ['a1'], player: LOCAL_PLAYER },
-    )
+    const onQuest = gameOnQuest()
     const older = {
       ...onQuest,
       version: 7,
@@ -188,11 +185,7 @@ describe('save format', () => {
   })
 
   it('upgrades a version 10 save (from before lakes): a battle under way gets no lakes', () => {
-    const game = { ...createNewGame(1000), adventurers: [makeTestAdventurer()] }
-    const onQuest = applyAction(
-      applyAction(game, { type: 'tick', now: 1000, player: LOCAL_PLAYER }),
-      { type: 'startQuest', offer: 'q1', party: ['a1'], player: LOCAL_PLAYER },
-    )
+    const onQuest = gameOnQuest()
     const { lakes: _l, ...oldMap } = makeTestBattle([]).map
     const older = { ...onQuest, version: 10, activeQuest: { ...onQuest.activeQuest!, battle: { ...makeTestBattle([]), map: oldMap } } }
     const upgraded = readSave(JSON.stringify(older))!
@@ -201,11 +194,7 @@ describe('save format', () => {
   })
 
   it('upgrades a version 11 save (from before the mortar): battle units get normal reach and can dodge', () => {
-    const game = { ...createNewGame(1000), adventurers: [makeTestAdventurer()] }
-    const onQuest = applyAction(
-      applyAction(game, { type: 'tick', now: 1000, player: LOCAL_PLAYER }),
-      { type: 'startQuest', offer: 'q1', party: ['a1'], player: LOCAL_PLAYER },
-    )
+    const onQuest = gameOnQuest()
     const { minAttackRange: _m, arcs: _a, noDodge: _n, ...oldUnit } = makeTestUnit()
     const older = { ...onQuest, version: 11, activeQuest: { ...onQuest.activeQuest!, battle: makeTestBattle([oldUnit as never]) } }
     const upgraded = readSave(JSON.stringify(older))!
@@ -214,11 +203,7 @@ describe('save format', () => {
   })
 
   it('keeps a quest under way when reading back a save', () => {
-    const game = { ...createNewGame(1000), adventurers: [makeTestAdventurer()] }
-    const onQuest = applyAction(
-      applyAction(game, { type: 'tick', now: 1000, player: LOCAL_PLAYER }),
-      { type: 'startQuest', offer: 'q1', party: ['a1'], player: LOCAL_PLAYER },
-    )
+    const onQuest = gameOnQuest()
     expect(onQuest.activeQuest).not.toBeNull()
     expect(readSave(writeSave(onQuest))).toEqual(onQuest)
   })
@@ -237,6 +222,25 @@ describe('save format', () => {
     expect(upgraded.map.villages[0].buildings.copperMine).toBe(4)
     expect(upgraded.map.kingdomName).toBeNull()
     expect(upgraded).not.toHaveProperty('buildings')
+  })
+
+  it('upgrades a version 12 save: a quest and battle under way get no supplies, and its units no ammo', () => {
+    const quest = { id: 'q1', battle: { units: [{ id: 'a1', side: 'party' }] } }
+    const oldSave = JSON.stringify({ ...createNewGame(1000), version: 12, activeQuest: quest })
+    const upgraded = readSave(oldSave)!
+    expect(upgraded.activeQuest?.supplies).toEqual(emptySupplies())
+    expect(upgraded.activeQuest?.battle?.supplies).toEqual(emptySupplies())
+    expect(upgraded.activeQuest?.battle?.units[0].ammo).toBeNull()
+  })
+
+  it('upgrades a version 13 save: in a battle under way, heroes hold their main weapon and enemies get their kind’s ability', () => {
+    const adventurer = makeTestAdventurer({ id: 'a1', gear: { weapon: 'short-sword', armor: null } })
+    const units = [{ id: 'a1', side: 'party' }, { id: 'e1', side: 'enemy', kind: 'wraith' }, { id: 'e2', side: 'enemy', kind: 'skeleton' }]
+    const oldSave = JSON.stringify({ ...createNewGame(1000), version: 13, adventurers: [adventurer], activeQuest: { id: 'q1', battle: { units } } })
+    const upgraded = readSave(oldSave)!.activeQuest!.battle!.units
+    expect(upgraded[0]).toMatchObject({ weapon: 'short-sword', spareWeapon: null, ability: null })
+    expect(upgraded[1]).toMatchObject({ weapon: null, spareWeapon: null, ability: ENEMIES.wraith.ability })
+    expect(upgraded[2].ability).toBeNull()
   })
 
   it('upgrades a version 13 save: adventurers get an empty secondary weapon slot', () => {
@@ -331,6 +335,19 @@ describe('save format', () => {
     expect(upgraded.version).toBe(SAVE_VERSION)
     expect(upgraded.map.villages.every((village) => village.banditCamp === false)).toBe(true)
     expect(upgraded.questOffers[0].clearsCamp).toBeNull()
+  })
+
+  it('upgrades a version 22 save: the last quest made no village grateful', () => {
+    const oldSave = JSON.stringify({ ...createNewGame(1000), version: 22, questResult: { cameHome: true } })
+    expect(readSave(oldSave)!.questResult).toMatchObject({ cameHome: true, helpedVillage: null })
+  })
+
+  it('upgrades a version 23 save: the quest under way and the last quest cleared no camp', () => {
+    const quest = { id: 'q1', event: { title: 'x', text: 'y', choices: [] } }
+    const oldSave = JSON.stringify({ ...createNewGame(1000), version: 23, activeQuest: quest, questResult: { cameHome: true } })
+    const upgraded = readSave(oldSave)!
+    expect(upgraded.activeQuest?.clearsCamp).toBeNull()
+    expect(upgraded.questResult).toMatchObject({ clearedCamp: null })
   })
 
   it('upgrades a version 24 save: the stop under way has no setup or aftermath line', () => {

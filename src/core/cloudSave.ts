@@ -8,6 +8,7 @@
  */
 import type { GameState } from './gameState'
 
+/** The save to play: whichever of the two was played last, or the one that exists. Null when there's neither. */
 export function pickNewerSave(browser: GameState | null, online: GameState | null): GameState | null {
   if (!browser) return online
   if (!online) return browser
