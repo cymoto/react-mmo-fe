@@ -9,7 +9,8 @@ drawing, and you never have to touch the code to do it.
 1. Open a template from [`templates/`](templates/) in a pixel art app.
 2. Draw on a new layer on top of it, in the same poses.
 3. Delete the template layer and export a PNG at the exact size.
-4. Save it as `public/art/sprites/custom/<kind>/<id>.png` (names below).
+4. Save it as `public/art/sprites/custom/<kind>/<id>.png` (names below; effects like arrows and
+   spells are in section 8).
 5. Run `npm run check-sprites`. Fix anything it says is WRONG.
 6. Commit and push. The live site rebuilds and uses your sheet.
 
@@ -238,6 +239,7 @@ Your PNG must follow every one of these, or it'll look wrong in the game:
 | Armor | `public/art/sprites/custom/armor/<id>.png` | 192 x 240 |
 | Weapon | `public/art/sprites/custom/weapons/<id>.png` | 192 x 240 |
 | Enemy | `public/art/sprites/custom/enemies/<id>.png` | 192 x 96 |
+| Effect (arrows, spells, slashes) | `public/art/sprites/custom/effects/<id>.png` | depends on the effect, see section 8 |
 
 Create the `armor`, `weapons` or `enemies` folder inside `custom/` if it isn't there yet.
 A custom file always wins over the placeholder with the same name. You only need to make the
@@ -428,10 +430,100 @@ git push
 
 ---
 
+## 8. Effects: arrows, spells and slashes
+
+When someone attacks or casts in battle, a fight card pops up, and a little **effect** plays
+across it: an arrow flies from the archer to the target, a Fireball flies and bursts, a Heal
+glows on the one healed, a sword hit flashes a slash. Each effect is its own small sprite sheet,
+and you can replace any of them the same way as the others.
+
+### How an effect sheet is laid out
+
+An effect sheet is **one single row** of frames (no rows for different animations).
+
+- Each frame is a **square**. Different effects use different square sizes (16, 24, 32 or 48
+  pixels), listed in the table below.
+- Frames play **left to right**.
+- So a sheet is **frames x size wide** and **size tall**. For example `arrow.png` has 4 frames of
+  24 x 24, so it's **96 x 24** pixels.
+
+How it plays depends on the effect (the "How it plays" column):
+
+- **flies:** the frames loop over and over while it flies from the one acting (on the left of the
+  card) to each target (on the right). **Draw it pointing right**, the way it flies. The game
+  turns it to aim at the target and, for a miss, lets it fly on past.
+- **lobbed high:** like flies, but it goes up in an arc. Draw it pointing right too; the game tilts it.
+- **once, on each target / on the shooter / on the one acting:** the frames play **once**, start
+  to end, centred on that fighter, then it's gone. Make frame 1 the start (a spark) and frame 4
+  the end (fading smoke, a last twinkle).
+- **stretched across:** Lightning only. Draw the bolt **from the left edge to the right edge** of
+  the frame, through the middle. The game stretches the frame across the whole gap from the
+  caster to the target (wider only, not taller), and loops the frames so it crackles.
+
+Effects are drawn at the **same pixel size as the fighters**: one pixel of a 48 x 48 effect is
+as big as one pixel of a hero. So a 48 x 48 explosion is about as big as a whole hero, and a
+16 x 16 bullet is a third of one. Keep the middle of the effect in the middle of the frame
+(for "flies" effects, the tip can point at the right edge).
+
+### Every effect
+
+Put your file at `public/art/sprites/custom/effects/<name>` (make the `effects` folder inside
+`custom/` if it isn't there).
+
+| File name | Frame size | Frames | **Sheet size** | How it plays | What it's for |
+| --- | --- | --- | --- | --- | --- |
+| `arrow.png` | 24 x 24 | 4 | **96 x 24** | flies | A bow's arrow (heroes with a hunting bow, skeleton archers). |
+| `crossbow-bolt.png` | 16 x 16 | 4 | **64 x 16** | flies | A hand crossbow's bolt. |
+| `bullet.png` | 16 x 16 | 4 | **64 x 16** | flies | A musket ball (heroes with a musket, skeleton riflemen). Very fast. |
+| `muzzle-flash.png` | 16 x 16 | 4 | **64 x 16** | once, at the shooter | The flash out of the musket barrel as the bullet leaves. |
+| `mortar-shell.png` | 16 x 16 | 4 | **64 x 16** | flies (lobbed high) | A mortar shell. When it lands, `blast` plays. |
+| `throwing-knife.png` | 16 x 16 | 4 | **64 x 16** | flies | A thrown knife, spinning. |
+| `rock.png` | 16 x 16 | 4 | **64 x 16** | flies (lobbed high) | The rock troll's boulder. |
+| `firebolt.png` | 24 x 24 | 4 | **96 x 24** | flies | The Firebolt spell. |
+| `fireball.png` | 24 x 24 | 4 | **96 x 24** | flies | The Fireball spell. When it lands, `fireball-burst` plays. |
+| `fireball-burst.png` | 48 x 48 | 4 | **192 x 48** | once, on each target | Fireball's explosion. |
+| `lightning.png` | 32 x 32 | 4 | **128 x 32** | stretched across | Lightning Bolt. Draw it edge to edge, left to right: the game stretches it from the caster to the target. |
+| `ice.png` | 16 x 16 | 4 | **64 x 16** | flies | The ice wizard's ice shard (and Ice Wall). |
+| `heal.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | The Heal miracle (and a bog slime regenerating). |
+| `barrier.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | The Barrier miracle: a shield of light around the target. |
+| `haste.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | The Haste spell: speed lines. |
+| `revive.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | The Revive miracle: rising light. |
+| `dark-orb.png` | 16 x 16 | 4 | **64 x 16** | flies | The necromancer's attack. A wraith's life drain sends it the other way, from each hero back to the wraith. |
+| `holy-flash.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | The bone priest's blow. |
+| `slash.png` | 24 x 24 | 4 | **96 x 24** | once, on each target | Every melee hit: swords, axes, clubs, claws, the boss. |
+| `blast.png` | 48 x 48 | 4 | **192 x 48** | once, on the one acting | A powder keg blowing up (and a mortar shell landing). |
+
+The same list (with every frame size and frame count) is in [`layout.json`](layout.json) under
+`"effects"`. The drawn placeholders are in [`effects/`](effects/): open one to paint over, it's
+already the right size.
+
+### Effect rules
+
+Everything in section 5 still holds (PNG, see-through background, hard pixels, exact name,
+export at 100%), with two differences:
+
+- **The size is the effect's own,** from the table: frames x size wide, size tall. Not 192 wide.
+- **No outline needed.** Glows, fire and sparks usually look better without the dark outline the
+  characters have. Solid things (an arrow, a knife, a rock) look better with one.
+
+`npm run check-sprites` checks effect sheets too. If the size is wrong it says what it should be,
+for example `WRONG  custom/effects/arrow.png is 192 x 48 pixels, but should be 96 x 24 (4 frames of 24 across, 1 row)`.
+
+You can change how long an effect takes, or which effect a weapon or spell uses, in
+`src/config/effects.ts`. If you change the number of frames in a sheet, change it in its
+drawing script too (`scripts/sprites/effects/<name>.mjs`, `frames`), run
+`node scripts/draw-sprite-sheets.mjs`, and your custom sheet must then have that many frames.
+
+---
+
 ## For whoever changes the code
 
 - The placeholders are drawn by `scripts/draw-sprite-sheets.mjs` (run `node scripts/draw-sprite-sheets.mjs`),
   which also writes `layout.json`. The poses are in `scripts/sprites/frame.mjs`.
+- The effect sheets are drawn by the same script from `scripts/sprites/effects/` (one file each:
+  `id`, `frames`, `size` and `draw(canvas, frame)`). Which effect a weapon, enemy or spell uses, and
+  every effect's timing, is in `src/config/effects.ts`; `src/battle/sceneEffects.ts` picks it and
+  `src/ui/battle/SceneEffect.tsx` plays it over the fight card.
 - The templates are drawn by `scripts/draw-sprite-templates.mjs` from the same poses
   (run `node scripts/draw-sprite-templates.mjs`).
 - If the frame size, the rows or the poses ever change, redraw every sheet and the templates,

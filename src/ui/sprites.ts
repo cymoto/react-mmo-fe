@@ -11,7 +11,7 @@
  * after a push, which redeploys it).
  */
 import layoutFile from '../../public/art/sprites/layout.json'
-import { frameStyle, spriteSheetUrl as pickSheet, type FrameStyle, type SheetKind, type SpriteLayout } from '../sprites/spriteSheets'
+import { effectSheetUrl as pickEffectSheet, frameStyle, spriteSheetUrl as pickSheet, type EffectSheet, type FrameStyle, type SheetKind, type SpriteLayout } from '../sprites/spriteSheets'
 
 /** Every custom sheet as a site path, like "/art/sprites/custom/armor/plate-armor.png". */
 const CUSTOM_SHEETS: ReadonlySet<string> = new Set(
@@ -29,4 +29,14 @@ export function spriteSheetUrl(kind: SheetKind, id?: string): string {
 /** The style that shows one frame of a sheet (see frameStyle in src/sprites/spriteSheets.ts). */
 export function spriteFrameStyle(kind: SheetKind, row: string, frameNumber: number, scale = 1): FrameStyle {
   return frameStyle(SPRITE_LAYOUT, kind, row, frameNumber, scale)
+}
+
+/** The sheet to show for an effect (an arrow, a Heal glow): the custom one if there is one, else the drawn one. */
+export function effectSheetUrl(id: string): string {
+  return pickEffectSheet(id, CUSTOM_SHEETS)
+}
+
+/** An effect sheet's frame size and frame count, from layout.json (a single 16 x 16 frame if it isn't listed). */
+export function effectSheet(id: string): EffectSheet {
+  return SPRITE_LAYOUT.effects.find((effect) => effect.id === id) ?? { id, size: 16, frames: 1 }
 }

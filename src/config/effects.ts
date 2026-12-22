@@ -1,0 +1,149 @@
+/**
+ * Effects config: the little animations that fly or flash in a fight card
+ * (an arrow flying to its target, a Fireball bursting, a Heal glowing).
+ * Change a number here and the fight cards pick it up.
+ *
+ * Each effect is a sprite sheet: one row of frames, drawn by
+ * scripts/sprites/effects/<id>.mjs into public/art/sprites/effects/<id>.png
+ * (a hand-drawn public/art/sprites/custom/effects/<id>.png wins over it).
+ *
+ * How an effect moves (`motion`):
+ * - travel: flies from the one acting (left) to each target (right).
+ * - return: flies the other way, from each target back to the one acting (a life drain).
+ * - beam: stretched across from the one acting to each target at once (lightning).
+ * - land: plays on each target (a slash, a Heal glow).
+ * - self: plays on the one acting (a powder keg blowing up).
+ *
+ * `ms` is how long it takes at normal speed: the flight for travel, return
+ * and beam; the whole animation for land and self. The fight speed setting
+ * stretches or shrinks it. Every effect starts at the top of the attacker's
+ * jump (350 ms in) and must be over before the card closes (1400 ms).
+ *
+ * - launch: a second effect played at the one acting as it leaves (a musket's muzzle flash).
+ * - burst: a second effect played on each target it reaches (a Fireball's explosion).
+ *   A dodged target gets no burst: the shot flies past it.
+ * - arc: true for things lobbed high (a mortar shell, a troll's boulder).
+ */
+
+/** Every effect, in the order the sprite sheets list them. */
+export const EFFECT_IDS = [
+  'arrow',
+  'crossbow-bolt',
+  'bullet',
+  'muzzle-flash',
+  'mortar-shell',
+  'throwing-knife',
+  'rock',
+  'firebolt',
+  'fireball',
+  'fireball-burst',
+  'lightning',
+  'ice',
+  'heal',
+  'barrier',
+  'haste',
+  'revive',
+  'dark-orb',
+  'holy-flash',
+  'slash',
+  'blast',
+] as const
+
+export type EffectId = (typeof EFFECT_IDS)[number]
+
+export type EffectMotion = 'travel' | 'return' | 'beam' | 'land' | 'self'
+
+export interface EffectStyle {
+  motion: EffectMotion
+  ms: number
+  launch?: EffectId
+  burst?: EffectId
+  arc?: boolean
+}
+
+export const EFFECTS: Record<EffectId, EffectStyle> = {
+  // Shots: they fly.
+  arrow: { motion: 'travel', ms: 300 },
+  'crossbow-bolt': { motion: 'travel', ms: 240 },
+  bullet: { motion: 'travel', ms: 120, launch: 'muzzle-flash' },
+  'mortar-shell': { motion: 'travel', ms: 550, burst: 'blast', arc: true },
+  'throwing-knife': { motion: 'travel', ms: 280 },
+  rock: { motion: 'travel', ms: 450, arc: true },
+  // Spells that fly.
+  firebolt: { motion: 'travel', ms: 350 },
+  fireball: { motion: 'travel', ms: 420, burst: 'fireball-burst' },
+  lightning: { motion: 'beam', ms: 300 },
+  ice: { motion: 'travel', ms: 350 },
+  'dark-orb': { motion: 'travel', ms: 450 },
+  // Things that play on the spot.
+  'muzzle-flash': { motion: 'land', ms: 150 },
+  'fireball-burst': { motion: 'land', ms: 400 },
+  heal: { motion: 'land', ms: 700 },
+  barrier: { motion: 'land', ms: 700 },
+  haste: { motion: 'land', ms: 600 },
+  revive: { motion: 'land', ms: 800 },
+  'holy-flash': { motion: 'land', ms: 400 },
+  slash: { motion: 'land', ms: 250 },
+  blast: { motion: 'self', ms: 450 },
+}
+
+/** While an effect flies (or a beam crackles), each of its frames shows this long, looping. */
+export const FLYING_FRAME_MS = 80
+
+/** How much further than the target a dodged shot flies, as a share of the way there, before it fades out. */
+export const DODGE_OVERSHOOT = 0.45
+
+/** How high a lobbed shot (arc) goes, as a share of how far it flies. */
+export const ARC_HEIGHT = 0.35
+
+/** The shot each hero weapon fires. A weapon not listed here (swords, axes, staffs...) slashes. */
+export const WEAPON_EFFECTS: Partial<Record<string, EffectId>> = {
+  'hunting-bow': 'arrow',
+  'hand-crossbow': 'crossbow-bolt',
+  musket: 'bullet',
+  mortar: 'mortar-shell',
+  'throwing-knives': 'throwing-knife',
+}
+
+/** The attack of each enemy kind that doesn't just slash (see src/config/enemies.ts for the kinds). */
+export const ENEMY_ATTACK_EFFECTS: Partial<Record<string, EffectId>> = {
+  skeleton_archer: 'arrow',
+  skeleton_rifleman: 'bullet',
+  rock_troll: 'rock',
+  ice_wizard: 'ice',
+  necromancer: 'dark-orb',
+  bone_priest: 'holy-flash',
+}
+
+/** What every attack without its own effect shows. */
+export const DEFAULT_ATTACK_EFFECT: EffectId = 'slash'
+
+/**
+ * An effect as one action uses it. `motion` changes how it moves for this
+ * action only (a drain's orb flies back to the drainer; Ice Wall's shards
+ * land instead of flying). Left out, it moves the way EFFECTS says.
+ */
+export interface EffectUse {
+  effect: EffectId
+  motion?: EffectMotion
+}
+
+/** The effect of each spell and miracle, by id (see src/config/spells.ts and miracles.ts). */
+export const SPELL_EFFECTS: Record<string, EffectUse> = {
+  firebolt: { effect: 'firebolt' },
+  fireball: { effect: 'fireball' },
+  'lightning-bolt': { effect: 'lightning' },
+  haste: { effect: 'haste' },
+  // Ice Wall raises ice on a tile; if it ever shows a card, shards land there.
+  'ice-wall': { effect: 'ice', motion: 'land' },
+  heal: { effect: 'heal' },
+  barrier: { effect: 'barrier' },
+  revive: { effect: 'revive' },
+}
+
+/** The effect of each enemy ability's scene, by the scene's action words (see src/battle/enemyPhase.ts). */
+export const ABILITY_EFFECTS: Record<string, EffectUse> = {
+  'drains life': { effect: 'dark-orb', motion: 'return' },
+  'blows up': { effect: 'blast' },
+  regenerates: { effect: 'heal' },
+}

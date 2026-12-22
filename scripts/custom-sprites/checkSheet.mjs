@@ -11,8 +11,8 @@
 /** The 8 bytes every PNG file starts with. */
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 
-/** The folders that hold layer and enemy sheets, and the layout list naming each folder's sheets. */
-const FOLDERS = ['armor', 'weapons', 'enemies']
+/** The folders that hold layer, enemy and effect sheets; each is also the layout list naming that folder's sheets. */
+const FOLDERS = ['armor', 'weapons', 'enemies', 'effects']
 
 /**
  * A PNG's width and height, or null if the bytes aren't a PNG.
@@ -25,7 +25,7 @@ export function pngSize(bytes) {
   return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }
 }
 
-/** The ids in one of the layout's lists. Weapons are listed as { id, row }; the rest are plain ids. */
+/** The ids in one of the layout's lists. Weapons are listed as { id, row } and effects as { id, size, frames }; the rest are plain ids. */
 function idsIn(layout, folder) {
   return (layout[folder] ?? []).map((entry) => (typeof entry === 'string' ? entry : entry.id))
 }
@@ -42,8 +42,19 @@ function rowsFor(layout, file) {
   return file.startsWith('enemies/') ? layout.enemyRows : layout.heroRows
 }
 
-/** How big a sheet should be: one frame per column across, one frame per row down. */
+/** An effect sheet's entry in the layout ({ id, size, frames }), or undefined for any other sheet. */
+function effectFor(layout, file) {
+  if (!file.startsWith('effects/')) return undefined
+  return (layout.effects ?? []).find((effect) => `effects/${effect.id}.png` === file)
+}
+
+/**
+ * How big a sheet should be: one frame per column across, one frame per row down.
+ * An effect sheet is one row of its own frames, each its own size square.
+ */
 export function expectedSize(layout, file) {
+  const effect = effectFor(layout, file)
+  if (effect) return { width: effect.size * effect.frames, height: effect.size }
   return { width: layout.frame * layout.framesPerRow, height: layout.frame * rowsFor(layout, file).length }
 }
 
@@ -54,13 +65,15 @@ function unknownNameProblem(layout, file) {
     const names = idsIn(layout, folder).map((id) => `${id}.png`)
     return `is not the name of a sheet. Known ${folder} sheets: ${names.join(', ') || '(none yet)'}`
   }
-  return 'is not the name of a sheet. Sheets go in custom/ (body.png) or custom/armor/, custom/weapons/, custom/enemies/ named after a sheet in layout.json'
+  return 'is not the name of a sheet. Sheets go in custom/ (body.png) or custom/armor/, custom/weapons/, custom/enemies/, custom/effects/ named after a sheet in layout.json'
 }
 
 /** Why a sheet's size is wrong, spelling out the grid it should follow. */
 function sizeProblem(layout, file, actual) {
   const want = expectedSize(layout, file)
   if (actual.width === want.width && actual.height === want.height) return null
+  const effect = effectFor(layout, file)
+  if (effect) return `is ${actual.width} x ${actual.height} pixels, but should be ${want.width} x ${want.height} (${effect.frames} frames of ${effect.size} across, 1 row)`
   const rows = rowsFor(layout, file)
   return (
     `is ${actual.width} x ${actual.height} pixels, but should be ${want.width} x ${want.height} ` +

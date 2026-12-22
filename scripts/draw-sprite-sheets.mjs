@@ -16,8 +16,12 @@
  * - Enemy sheets (enemies/<kind>.png) are whole on their own, with two rows:
  *   idle and attack. They're mirrored so enemies face left, toward the heroes.
  *
- * Each armor, weapon and enemy is its own file in scripts/sprites/armor/,
- * weapons/ or enemies/, which this script finds by itself. To add one, add a
+ * - Effect sheets (effects/<id>.png) are the little animations in a fight
+ *   card: an arrow flying, a Fireball bursting, a Heal glowing. Each is one
+ *   row of frames, and each effect picks its own frame size (16, 24, 32 or 48).
+ *
+ * Each armor, weapon, enemy and effect is its own file in scripts/sprites/armor/,
+ * weapons/, enemies/ or effects/, which this script finds by itself. To add one, add a
  * file there (copy one that's already there) and run the script again.
  *
  * Custom sheets drawn by hand go in public/art/sprites/custom/ and win over
@@ -74,8 +78,24 @@ function sheet(rows, posesFor, draw, mirror = false) {
   return big
 }
 
+/**
+ * An effect sheet: its frames side by side in one row. Effect modules export
+ * `frames`, `size` (each frame is size x size) and draw(canvas, frameIndex);
+ * no outline is added, since glows and sparks shouldn't have one (a module
+ * outlines itself when it wants one, like the arrow).
+ */
+function effectSheet(effect) {
+  const big = new Canvas(effect.size * effect.frames, effect.size)
+  for (let f = 0; f < effect.frames; f++) {
+    const one = new Canvas(effect.size, effect.size)
+    effect.draw(one, f)
+    one.pixels.forEach((line, y) => line.forEach((color, x) => color && big.set(f * effect.size + x, y, color)))
+  }
+  return big
+}
+
 /** What the game needs to know to cut the sheets into frames, and which sheets there are. */
-function layout(armor, weapons, enemies) {
+function layout(armor, weapons, enemies, effects) {
   return {
     frame: FRAME,
     framesPerRow: FRAMES_PER_ROW,
@@ -86,25 +106,28 @@ function layout(armor, weapons, enemies) {
     armor: armor.map((layer) => layer.id),
     weapons: weapons.map((layer) => ({ id: layer.id, row: layer.attackRow ?? 'swing' })),
     enemies: enemies.map((layer) => layer.id),
+    // Effect sheets are one row each, so each one says its own frame size and count.
+    effects: effects.map((effect) => ({ id: effect.id, size: effect.size, frames: effect.frames })),
   }
 }
 
 async function drawEverything() {
-  const [armor, weapons, enemies] = await Promise.all([layersIn('armor'), layersIn('weapons'), layersIn('enemies')])
+  const [armor, weapons, enemies, effects] = await Promise.all([layersIn('armor'), layersIn('weapons'), layersIn('enemies'), layersIn('effects')])
   const heroPoses = (row) => POSES[row]
   const sheets = {
     body: sheet(ROWS, heroPoses, drawBody),
     armor: Object.fromEntries(armor.map((layer) => [layer.id, sheet(ROWS, heroPoses, layer.draw)])),
     weapons: Object.fromEntries(weapons.map((layer) => [layer.id, sheet(ROWS, heroPoses, layer.draw)])),
     enemies: Object.fromEntries(enemies.map((layer) => [layer.id, sheet(ENEMY_ROWS, (row) => layer.rows[row], layer.draw, true)])),
+    effects: Object.fromEntries(effects.map((effect) => [effect.id, effectSheet(effect)])),
   }
   const write = (folder, id, canvas) => {
     mkdirSync(join(OUT_DIR, folder), { recursive: true })
     writeFileSync(join(OUT_DIR, folder, `${id}.png`), toPng(canvas.pixels))
   }
   write('.', 'body', sheets.body)
-  for (const kind of ['armor', 'weapons', 'enemies']) for (const [id, canvas] of Object.entries(sheets[kind])) write(kind, id, canvas)
-  writeFileSync(join(OUT_DIR, 'layout.json'), JSON.stringify(layout(armor, weapons, enemies), null, 2) + '\n')
+  for (const kind of ['armor', 'weapons', 'enemies', 'effects']) for (const [id, canvas] of Object.entries(sheets[kind])) write(kind, id, canvas)
+  writeFileSync(join(OUT_DIR, 'layout.json'), JSON.stringify(layout(armor, weapons, enemies, effects), null, 2) + '\n')
   return { sheets, weapons }
 }
 
@@ -230,7 +253,9 @@ console.log(
   Object.keys(drawn.sheets.armor).length,
   'armor,',
   Object.keys(drawn.sheets.weapons).length,
-  'weapon and',
+  'weapon,',
   Object.keys(drawn.sheets.enemies).length,
-  'enemy sprite sheets.',
+  'enemy and',
+  Object.keys(drawn.sheets.effects).length,
+  'effect sprite sheets.',
 )

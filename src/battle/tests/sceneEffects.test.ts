@@ -1,0 +1,160 @@
+import { describe, expect, it } from 'vitest'
+import { EFFECTS, EFFECT_IDS } from '../../config/effects'
+import { planSceneEffect, type EffectActor } from '../sceneEffects'
+import type { SceneResult } from '../scenes'
+
+// The fight card's jump top (JUMP_AT_MS in src/ui/battle/FightCard.tsx). Effects start there.
+const JUMP = 350
+
+/** A hero holding a weapon, or an enemy of a kind (enemies hold no weapon). */
+const hero = (weapon: string | null, attackRange = 1): EffectActor => ({ weapon, kind: 'adventurer', attackRange })
+const enemy = (kind: string, attackRange = 1): EffectActor => ({ weapon: null, kind, attackRange })
+
+const hit = (unitId: string, amount = 4): SceneResult => ({ unitId, change: 'hit', amount })
+const dodge = (unitId: string): SceneResult => ({ unitId, change: 'dodge', amount: 0 })
+const healed = (unitId: string, amount = 5): SceneResult => ({ unitId, change: 'heal', amount })
+
+/** A scene with just what the planner reads. */
+const scene = (action: string, results: SceneResult[], actorId = 'a1') => ({ action, actorId, results })
+
+describe('planSceneEffect: normal attacks', () => {
+  it('a melee attack is a slash on the target at the top of the jump', () => {
+    const plan = planSceneEffect(scene('attacks', [hit('e1')]), hero('short-sword'), JUMP)!
+    expect(plan).toMatchObject({ effect: 'slash', motion: 'land', startMs: JUMP, travelMs: 0, launch: null, burst: null })
+    expect(plan.targets).toEqual([{ unitId: 'e1', dodged: false }])
+  })
+
+  it('a bow shoots an arrow that travels from the attacker to the target', () => {
+    const plan = planSceneEffect(scene('attacks', [hit('e1')]), hero('hunting-bow', 2), JUMP)!
+    expect(plan).toMatchObject({ effect: 'arrow', motion: 'travel', startMs: JUMP })
+    expect(plan.travelMs).toBe(EFFECTS.arrow.ms)
+  })
+
+  it('each ranged weapon has its own shot', () => {
+    const shotOf = (weapon: string) => planSceneEffect(scene('attacks', [hit('e1')]), hero(weapon, 3), JUMP)!.effect
+    expect(shotOf('hand-crossbow')).toBe('crossbow-bolt')
+    expect(shotOf('throwing-knives')).toBe('throwing-knife')
+    expect(shotOf('mortar')).toBe('mortar-shell')
+  })
+
+  it('a musket fires a fast bullet with a muzzle flash at the attacker', () => {
+    const plan = planSceneEffect(scene('attacks', [hit('e1')]), hero('musket', 4), JUMP)!
+    expect(plan).toMatchObject({ effect: 'bullet', motion: 'travel', launch: 'muzzle-flash' })
+    expect(plan.travelMs).toBeLessThan(EFFECTS.arrow.ms)
+  })
+
+  it('a mortar shell arcs and blows up where it lands', () => {
+    const plan = planSceneEffect(scene('attacks', [hit('e1')]), hero('mortar', 10), JUMP)!
+    expect(plan).toMatchObject({ arc: true, burst: 'blast' })
+  })
+
+  it('ranged enemies shoot by their kind', () => {
+    const shotOf = (kind: string) => planSceneEffect(scene('attacks', [hit('a1')], 'e1'), enemy(kind, 3), JUMP)!
+    expect(shotOf('skeleton_archer').effect).toBe('arrow')
+    expect(shotOf('skeleton_rifleman')).toMatchObject({ effect: 'bullet', launch: 'muzzle-flash' })
+    expect(shotOf('rock_troll')).toMatchObject({ effect: 'rock', motion: 'travel', arc: true })
+    expect(shotOf('ice_wizard')).toMatchObject({ effect: 'ice', motion: 'travel' })
+    expect(shotOf('necromancer')).toMatchObject({ effect: 'dark-orb', motion: 'travel' })
+  })
+
+  it('a bone priest strikes with a holy flash on the target', () => {
+    const plan = planSceneEffect(scene('attacks', [hit('a1')], 'e1'), enemy('bone_priest'), JUMP)!
+    expect(plan).toMatchObject({ effect: 'holy-flash', motion: 'land' })
+  })
+
+  it('any other enemy (and the boss) slashes', () => {
+    expect(planSceneEffect(scene('attacks', [hit('a1')], 'e1'), enemy('skeleton'), JUMP)!.effect).toBe('slash')
+    expect(planSceneEffect(scene('attacks', [hit('a1')], 'boss'), enemy('boss'), JUMP)!.effect).toBe('slash')
+    // A spearman reaches 2 squares with its spear, but it's still a melee poke.
+    expect(planSceneEffect(scene('attacks', [hit('a1')], 'e1'), enemy('spearman', 2), JUMP)!.effect).toBe('slash')
+  })
+
+  it('a hero with no weapon punches (a slash)', () => {
+    expect(planSceneEffect(scene('attacks', [hit('e1')]), hero(null), JUMP)!.effect).toBe('slash')
+  })
+})
+
+describe('planSceneEffect: dodges', () => {
+  it('marks a dodged target, so a shot flies past it and nothing bursts on it', () => {
+    const plan = planSceneEffect(scene('attacks', [dodge('e1')]), hero('hunting-bow', 2), JUMP)!
+    expect(plan.targets).toEqual([{ unitId: 'e1', dodged: true }])
+  })
+})
+
+describe('planSceneEffect: spells and miracles', () => {
+  it('Firebolt travels to the target', () => {
+    expect(planSceneEffect(scene('casts Firebolt', [hit('e1')]), hero('oak-staff'), JUMP)).toMatchObject({ effect: 'firebolt', motion: 'travel' })
+  })
+
+  it('Fireball travels to everyone it hit, then bursts on each', () => {
+    const plan = planSceneEffect(scene('casts Fireball', [hit('e1'), hit('e2')]), hero('oak-staff'), JUMP)!
+    expect(plan).toMatchObject({ effect: 'fireball', motion: 'travel', burst: 'fireball-burst' })
+    expect(plan.targets.map((target) => target.unitId)).toEqual(['e1', 'e2'])
+  })
+
+  it('Lightning Bolt is a beam stretched from the caster to the target', () => {
+    expect(planSceneEffect(scene('casts Lightning Bolt', [hit('e1')]), hero(null), JUMP)).toMatchObject({ effect: 'lightning', motion: 'beam' })
+  })
+
+  it('the helping spells and miracles land on whoever they helped', () => {
+    const landing = (action: string, results: SceneResult[]) => planSceneEffect(scene(action, results), hero(null), JUMP)!
+    expect(landing('casts Heal', [healed('a2')])).toMatchObject({ effect: 'heal', motion: 'land' })
+    expect(landing('casts Barrier', [{ unitId: 'a2', change: 'shield', amount: 0 }])).toMatchObject({ effect: 'barrier', motion: 'land' })
+    expect(landing('casts Haste', [{ unitId: 'a2', change: 'haste', amount: 0 }])).toMatchObject({ effect: 'haste', motion: 'land' })
+    expect(landing('casts Revive', [healed('a2')])).toMatchObject({ effect: 'revive', motion: 'land' })
+    expect(landing('casts Ice Wall', [hit('e1')])).toMatchObject({ effect: 'ice', motion: 'land' })
+  })
+
+  it('a spell the planner has never heard of shows nothing', () => {
+    expect(planSceneEffect(scene('casts Meteor', [hit('e1')]), hero(null), JUMP)).toBeNull()
+  })
+})
+
+describe('planSceneEffect: enemy abilities', () => {
+  it('life drain sends a dark orb back from each target to the one draining', () => {
+    const plan = planSceneEffect(scene('drains life', [hit('a1'), hit('a2')], 'e1'), enemy('wraith'), JUMP)!
+    expect(plan).toMatchObject({ effect: 'dark-orb', motion: 'return' })
+    expect(plan.targets).toHaveLength(2)
+  })
+
+  it('a powder keg blowing up is a blast on itself', () => {
+    expect(planSceneEffect(scene('blows up', [hit('a1')], 'e1'), enemy('powder_keg'), JUMP)).toMatchObject({ effect: 'blast', motion: 'self' })
+  })
+
+  it('a bog slime regenerating glows like a heal', () => {
+    expect(planSceneEffect(scene('regenerates', [healed('e1')], 'e1'), enemy('bog_slime'), JUMP)).toMatchObject({ effect: 'heal', motion: 'land' })
+  })
+
+  it('an action it has never heard of shows nothing', () => {
+    expect(planSceneEffect(scene('dances', [hit('a1')], 'e1'), enemy('skeleton'), JUMP)).toBeNull()
+  })
+})
+
+describe('planSceneEffect: timing', () => {
+  it('a shot arrives after its travel time, then its burst plays, and then it ends', () => {
+    const plan = planSceneEffect(scene('casts Fireball', [hit('e1')]), hero(null), JUMP)!
+    expect(plan.arriveMs).toBe(JUMP + EFFECTS.fireball.ms)
+    expect(plan.burstMs).toBe(EFFECTS['fireball-burst'].ms)
+    expect(plan.endMs).toBe(plan.arriveMs + plan.burstMs)
+  })
+
+  it('an effect that lands arrives at once and plays for its own time', () => {
+    const plan = planSceneEffect(scene('casts Heal', [healed('a2')]), hero(null), JUMP)!
+    expect(plan.arriveMs).toBe(JUMP)
+    expect(plan.endMs).toBe(JUMP + EFFECTS.heal.ms)
+  })
+
+  it('starts wherever the jump top is', () => {
+    expect(planSceneEffect(scene('attacks', [hit('e1')]), hero('hunting-bow', 2), 500)!.startMs).toBe(500)
+  })
+
+  it('every effect is over before the fight card closes (1400 ms at normal speed)', () => {
+    const plans = [
+      planSceneEffect(scene('attacks', [hit('e1')]), hero('mortar', 10), JUMP)!,
+      planSceneEffect(scene('casts Fireball', [hit('e1')]), hero(null), JUMP)!,
+      planSceneEffect(scene('drains life', [hit('a1')], 'e1'), enemy('wraith'), JUMP)!,
+      ...EFFECT_IDS.map((id) => ({ endMs: JUMP + EFFECTS[id].ms })),
+    ]
+    for (const plan of plans) expect(plan.endMs).toBeLessThanOrEqual(1400)
+  })
+})
