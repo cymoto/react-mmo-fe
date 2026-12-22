@@ -30,9 +30,9 @@ export const TAG_DESCRIPTIONS: Record<AiTag, string> = {
   brute: 'Charges the nearest adventurer. This is also what an enemy with no tags does.',
   assassin: 'Goes after the adventurer with the least HP left, even if someone else is closer.',
   mage_hunter: 'Goes after the strongest spellcaster or healer.',
-  guardian: 'Stands between a vulnerable ally and the adventurer closing in on it, and hits that adventurer.',
+  guardian: 'Holds a narrow gap between the adventurers and its frail or ranged allies. With no gap to hold, it stands between them and the adventurer closing in.',
   vulnerable: 'Frail and important. Guardians on its side protect it.',
-  skirmisher: 'Hits from as far away as its range allows, so melee fighters struggle to reach it.',
+  skirmisher: 'Backs away to the edge of its range when an adventurer gets right next to it, so melee fighters struggle to pin it down.',
   coward: 'Runs away once it is down to a third of its HP.',
   sentry: 'Waits in place until an adventurer comes within 3 steps or it gets hurt. After that it fights.',
 }

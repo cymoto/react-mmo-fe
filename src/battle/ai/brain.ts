@@ -13,10 +13,15 @@ import type { AiTag } from './tags'
  * - waiting: standing still, not attacking (sentries before they wake up),
  * - attacking: walking to its target and hitting it,
  * - guarding: protecting a vulnerable ally,
- * - kiting: hitting from as far away as it can,
+ * - holding: a guardian standing in a narrow gap (a chokepoint) so the
+ *   adventurers can't get through to its frail allies,
+ * - shooting: a ranged enemy shooting from where it stands, or walking only
+ *   as far as it needs to get a shot,
+ * - kiting: a skirmisher backing away from an adventurer who got too close,
+ *   while still shooting,
  * - fleeing: running away from the adventurers.
  */
-export type AiMode = 'waiting' | 'attacking' | 'guarding' | 'kiting' | 'fleeing'
+export type AiMode = 'waiting' | 'attacking' | 'guarding' | 'holding' | 'shooting' | 'kiting' | 'fleeing'
 
 export interface AiBrain {
   tags: AiTag[]

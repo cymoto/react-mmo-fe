@@ -10,11 +10,13 @@ import { findUnit, type Battle } from '../battleState'
 import { sameTile, type Tile } from '../grid'
 import type { SpellId } from '../spells'
 import type { BattleUnit } from '../units'
-import { livingPlayers, stepCounter, stepsToNearestPlayer } from './battleView'
+import { livingPlayers, protectedAllies, stepCounter, stepsToNearestPlayer } from './battleView'
 import { brainOf, type AiMode } from './brain'
+import { chokepointToHold } from './chokepoints'
 import { planHeal } from './healing'
-import { canHitFrom, tileToAttack, tileToFlee, tileToGuard, tileToKite } from './movement'
-import { nextMode, vulnerableAllies } from './stateMachine'
+import { canHitFrom, tileToAttack, tileToFlee, tileToGuard, tileToHold, tileToKite } from './movement'
+import { tileToShoot } from './shooting'
+import { nextMode } from './stateMachine'
 import { chooseTarget } from './targeting'
 
 export interface AiPlan {
@@ -37,6 +39,8 @@ const PLANNERS: Record<AiMode, Planner> = {
   kiting: planKite,
   fleeing: planFlee,
   guarding: planGuard,
+  holding: planHold,
+  shooting: planShoot,
 }
 
 /**
@@ -82,6 +86,16 @@ function planAttack(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan
   return walkThenHit(battle, unit, 'attacking', tileToAttack(battle, unit, target, moveRange), target)
 }
 
+/**
+ * A ranged enemy shoots from where it stands if it can, or walks only as far
+ * as it needs to for a shot, ideally behind a guardian (see shooting.ts).
+ */
+function planShoot(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan {
+  const target = chooseTarget(battle, unit)!
+  return walkThenHit(battle, unit, 'shooting', tileToShoot(battle, unit, target, moveRange), target)
+}
+
+/** A skirmisher with an adventurer right next to it backs off to a tile it can still shoot from. */
 function planKite(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan {
   const target = chooseTarget(battle, unit)!
   return walkThenHit(battle, unit, 'kiting', tileToKite(battle, unit, target, moveRange), target)
@@ -93,11 +107,20 @@ function planFlee(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan {
 }
 
 /**
+ * A guardian holds a chokepoint: it walks into the narrow gap and stays
+ * there, hitting whoever comes into reach, but never steps out to chase.
+ */
+function planHold(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan {
+  const gap = chokepointToHold(battle, unit)!
+  return walkThenHit(battle, unit, 'holding', tileToHold(battle, unit, gap, moveRange), undefined)
+}
+
+/**
  * Protects the vulnerable ally in the most danger (the one an adventurer is
  * closest to), by standing in the way of that adventurer and hitting them.
  */
 function planGuard(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan {
-  const ally = closestTo(vulnerableAllies(battle, unit), (each) => stepsToNearestPlayer(battle, each.tile))
+  const ally = closestTo(protectedAllies(battle, unit), (each) => stepsToNearestPlayer(battle, each.tile))
   const stepsFromAlly = stepCounter(battle, ally.tile)
   const threat = closestTo(livingPlayers(battle), (player) => stepsFromAlly(player.tile))
   return walkThenHit(battle, unit, 'guarding', tileToGuard(battle, unit, ally, threat, moveRange), threat)

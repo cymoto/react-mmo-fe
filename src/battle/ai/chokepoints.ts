@@ -1,0 +1,127 @@
+/**
+ * Chokepoints: narrow gaps a guardian can stand in to keep the adventurers
+ * away from its frail allies, like holding a bridge or a mountain pass.
+ *
+ * A tile is a chokepoint when both of these are true:
+ * 1. It's narrow: at most CHOKEPOINT_MAX_OPEN_SIDES of its four sides can be
+ *    walked onto (the rest are mountains, lakes, ice or the map edge).
+ * 2. It matters: if the tile were blocked, some adventurer's walk to a
+ *    protected ally would get at least CHOKEPOINT_MIN_DETOUR steps longer,
+ *    or be cut off completely. That means the tile lies on every shortest
+ *    way from that adventurer to that ally, so it's truly "in between".
+ *
+ * To test point 2 we just pretend the tile is a mountain and count the steps
+ * again (breadth-first search, see paths.ts). Our maps are small, so trying
+ * every narrow tile like this is quick.
+ *
+ * Only terrain counts here, not units: a gap stays a gap even while a
+ * guardian stands in it. Ice Wall's ice is part of the map's walls, so a gap
+ * filled with ice is no gap at all.
+ *
+ * Everything here is pure: it only reads the map and the units.
+ */
+import { CHOKEPOINT_MAX_OPEN_SIDES, CHOKEPOINT_MIN_DETOUR } from '../../config/ai'
+import { unitAt, type Battle } from '../battleState'
+import { isBlocked, neighbors, sameTile, tileKey, type BattleMap, type Tile } from '../grid'
+import { stepsToEverywhere } from '../paths'
+import type { BattleUnit } from '../units'
+import { livingPlayers, protectedAllies, stepCounter } from './battleView'
+
+/** A chokepoint, and how many adventurer-to-ally walks it cuts (more is a better place to stand). */
+export interface Chokepoint {
+  tile: Tile
+  walksCut: number
+}
+
+/** How many of the tile's four sides can be walked onto. The map edge counts as closed. */
+export function openSides(map: BattleMap, tile: Tile): number {
+  return neighbors(map, tile).filter((next) => !isBlocked(map, next)).length
+}
+
+/**
+ * Every chokepoint between the `heroes` and the `allies` (any hero to any
+ * ally), in map order: row by row from the top, left to right.
+ */
+export function findChokepoints(map: BattleMap, heroes: Tile[], allies: Tile[]): Chokepoint[] {
+  const walks = walksBetween(map, heroes, allies)
+  if (walks.length === 0) return []
+  const occupied = [...heroes, ...allies]
+  return narrowTiles(map)
+    .filter((tile) => !occupied.some((other) => sameTile(other, tile)))
+    .map((tile) => ({ tile, walksCut: walksCutBy(map, tile, walks) }))
+    .filter((point) => point.walksCut > 0)
+}
+
+/**
+ * The chokepoint this guardian should hold, or null if there's none worth
+ * holding (then it guards the usual way).
+ *
+ * It leaves out gaps it can't walk to and gaps another unit already stands
+ * in (like a second guardian). Of the rest it takes the one that cuts off
+ * the most walks, then the one it can get to in the fewest steps.
+ */
+export function chokepointToHold(battle: Battle, guardian: BattleUnit): Tile | null {
+  const heroes = livingPlayers(battle).map((hero) => hero.tile)
+  const allies = protectedAllies(battle, guardian).map((ally) => ally.tile)
+  const stepsFromGuardian = stepCounter(battle, guardian.tile)
+  const choices = findChokepoints(battle.map, heroes, allies).filter(
+    (point) => stepsFromGuardian(point.tile) < Infinity && isFreeFor(battle, point.tile, guardian),
+  )
+  if (choices.length === 0) return null
+  const better = (a: Chokepoint, b: Chokepoint) => b.walksCut - a.walksCut || stepsFromGuardian(a.tile) - stepsFromGuardian(b.tile)
+  return [...choices].sort(better)[0].tile
+}
+
+/** One adventurer's walk to one ally: where it starts, where it ends, and how many steps it takes now. */
+interface Walk {
+  from: Tile
+  to: Tile
+  steps: number
+}
+
+/** Every walk from a hero to an ally that's possible at all (walls can shut some off). */
+function walksBetween(map: BattleMap, heroes: Tile[], allies: Tile[]): Walk[] {
+  const walks: Walk[] = []
+  for (const from of heroes) {
+    const steps = stepsToEverywhere(map, from)
+    for (const to of allies) {
+      const count = steps.get(tileKey(to))
+      if (count !== undefined) walks.push({ from, to, steps: count })
+    }
+  }
+  return walks
+}
+
+/** How many of the walks get at least CHOKEPOINT_MIN_DETOUR steps longer (or impossible) with `tile` blocked. */
+function walksCutBy(map: BattleMap, tile: Tile, walks: Walk[]): number {
+  const blocked = withMountainOn(map, tile)
+  const stepsFrom = new Map<string, Map<string, number>>()
+  return walks.filter((walk) => {
+    if (!stepsFrom.has(tileKey(walk.from))) stepsFrom.set(tileKey(walk.from), stepsToEverywhere(blocked, walk.from))
+    const stepsNow = stepsFrom.get(tileKey(walk.from))!.get(tileKey(walk.to)) ?? Infinity
+    return stepsNow - walk.steps >= CHOKEPOINT_MIN_DETOUR
+  }).length
+}
+
+/** The walkable tiles with few open sides: gaps and corridors. */
+function narrowTiles(map: BattleMap): Tile[] {
+  const tiles: Tile[] = []
+  for (let y = 0; y < map.rows; y++) {
+    for (let x = 0; x < map.cols; x++) {
+      const tile = { x, y }
+      if (!isBlocked(map, tile) && openSides(map, tile) <= CHOKEPOINT_MAX_OPEN_SIDES) tiles.push(tile)
+    }
+  }
+  return tiles
+}
+
+/** A copy of the map with one more mountain, to see what happens if a tile were blocked. */
+function withMountainOn(map: BattleMap, tile: Tile): BattleMap {
+  return { ...map, walls: [...map.walls, tile] }
+}
+
+/** True if nobody but this unit stands on the tile. */
+function isFreeFor(battle: Battle, tile: Tile, unit: BattleUnit): boolean {
+  const standing = unitAt(battle, tile)
+  return !standing || standing.id === unit.id
+}

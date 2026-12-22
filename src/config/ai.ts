@@ -1,0 +1,39 @@
+/**
+ * Enemy AI config: the numbers behind how enemies decide what to do in a
+ * grid battle (see src/battle/ai). Change a number here and every enemy
+ * picks it up. They're all first guesses.
+ */
+
+/** A coward flees once its HP is at or below this share of its max HP (1/3 = a third). */
+export const FLEE_AT_HP_SHARE = 1 / 3
+
+/** A sentry wakes up when an adventurer is this many steps away or closer. */
+export const SENTRY_WAKE_STEPS = 3
+
+/**
+ * Chokepoints (see src/battle/ai/chokepoints.ts): a tile only counts as a
+ * narrow gap if this many of its four sides, or fewer, can be walked onto.
+ * 2 means a one-tile-wide gap or corridor (walls, lakes, ice or the map edge
+ * on the other sides).
+ */
+export const CHOKEPOINT_MAX_OPEN_SIDES = 2
+
+/**
+ * A narrow tile is only worth holding if blocking it makes an adventurer's
+ * walk to a protected ally at least this many steps longer (or cuts it off).
+ */
+export const CHOKEPOINT_MIN_DETOUR = 2
+
+/**
+ * A shooter counts as "behind" a guardian when the guardian is this many
+ * steps away from it or closer, and stands on the way from the nearest
+ * adventurer to the shooter.
+ */
+export const BEHIND_GUARDIAN_MAX_STEPS = 2
+
+/**
+ * A skirmisher (a ranged enemy that keeps its distance) only backs away when
+ * an adventurer is this close (1 = right next to it). Further away it just
+ * shoots from where it stands.
+ */
+export const KITE_WHEN_HERO_WITHIN = 1

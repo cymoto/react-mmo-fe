@@ -3,22 +3,27 @@
  *
  * A "state machine" is a simple way to give a character moods. At any moment
  * it is in exactly one state (here called a mode: waiting, attacking,
- * guarding, kiting or fleeing), and a few rules say when it switches to
- * another. Each enemy turn we look at the battle and pick the mode for this
- * turn; the chosen mode then decides how the enemy moves and who it hits
- * (see decideTurn.ts).
+ * guarding, holding, shooting, kiting or fleeing), and a few rules say when
+ * it switches to another. Each enemy turn we look at the battle and pick
+ * the mode for this turn; the chosen mode then decides how the enemy moves
+ * and who it hits (see decideTurn.ts).
  *
  * Picking the mode works in two steps:
  * 1. A waiting sentry keeps waiting until something wakes it up.
  * 2. Otherwise we go through MODE_RULES from the highest priority down and
  *    take the first rule that applies. So a guardian who is also a coward
- *    flees when badly hurt (priority 100) instead of guarding (priority 80).
+ *    flees when badly hurt (priority 100) instead of guarding (priority 80),
+ *    and a guardian holds a narrow gap (90) rather than guarding in the open
+ *    (80) whenever there's a gap worth holding.
  * To change how enemies behave, change the priorities or add a rule.
  */
+import { FLEE_AT_HP_SHARE, KITE_WHEN_HERO_WITHIN, SENTRY_WAKE_STEPS } from '../../config/ai'
 import type { Battle } from '../battleState'
+import { distance } from '../grid'
 import type { BattleUnit } from '../units'
-import { livingAllies, livingPlayers, stepCounter } from './battleView'
+import { livingPlayers, protectedAllies, stepCounter } from './battleView'
 import { brainOf, hasTag, type AiMode } from './brain'
+import { chokepointToHold } from './chokepoints'
 
 /** One way an enemy can behave, and when it applies. */
 export interface ModeRule {
@@ -28,16 +33,15 @@ export interface ModeRule {
   applies: (battle: Battle, unit: BattleUnit) => boolean
 }
 
-/** A coward flees once its HP is at or below this share of its max HP. */
-export const FLEE_AT_HP_SHARE = 1 / 3
-
-/** A sentry wakes up when an adventurer is this many steps away or closer. */
-export const SENTRY_WAKE_STEPS = 3
+// The numbers live in src/config/ai.ts; they're passed on here for anyone who reads them from this file.
+export { FLEE_AT_HP_SHARE, SENTRY_WAKE_STEPS }
 
 export const MODE_RULES: ModeRule[] = [
   { mode: 'fleeing', priority: 100, applies: (_battle, unit) => hasTag(unit, 'coward') && isBadlyHurt(unit) },
-  { mode: 'guarding', priority: 80, applies: (battle, unit) => hasTag(unit, 'guardian') && vulnerableAllies(battle, unit).length > 0 },
-  { mode: 'kiting', priority: 60, applies: (_battle, unit) => hasTag(unit, 'skirmisher') && unit.attackRange >= 2 },
+  { mode: 'holding', priority: 90, applies: (battle, unit) => hasTag(unit, 'guardian') && chokepointToHold(battle, unit) !== null },
+  { mode: 'guarding', priority: 80, applies: (battle, unit) => hasTag(unit, 'guardian') && protectedAllies(battle, unit).length > 0 },
+  { mode: 'kiting', priority: 65, applies: (battle, unit) => hasTag(unit, 'skirmisher') && isRanged(unit) && isCrowded(battle, unit) },
+  { mode: 'shooting', priority: 60, applies: (_battle, unit) => isRanged(unit) },
   { mode: 'attacking', priority: 0, applies: () => true },
 ]
 
@@ -48,9 +52,14 @@ export function nextMode(battle: Battle, unit: BattleUnit): AiMode {
   return byPriority.find((rule) => rule.applies(battle, unit))!.mode
 }
 
-/** The allies tagged "vulnerable" that a guardian should protect (never itself). */
-export function vulnerableAllies(battle: Battle, unit: BattleUnit): BattleUnit[] {
-  return livingAllies(battle, unit).filter((ally) => hasTag(ally, 'vulnerable'))
+/** True for an enemy that hits from further than the tile next to it: archers, riflemen, mages. */
+function isRanged(unit: BattleUnit): boolean {
+  return unit.attackRange >= 2
+}
+
+/** True when an adventurer is within KITE_WHEN_HERO_WITHIN tiles (right next to it, by default). */
+function isCrowded(battle: Battle, unit: BattleUnit): boolean {
+  return livingPlayers(battle).some((player) => distance(player.tile, unit.tile) <= KITE_WHEN_HERO_WITHIN)
 }
 
 function isBadlyHurt(unit: BattleUnit): boolean {
