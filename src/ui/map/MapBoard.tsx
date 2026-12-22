@@ -1,13 +1,14 @@
 /**
  * The map itself: grass, a road from the castle to each village, the
- * castle, the villages with their per-second counters, and the convoys.
+ * castle, the villages with their next-convoy timers and per-second
+ * counters, and the convoys.
  *
  * Everything is placed by percent of the map's size (positions come from
  * src/config/map.ts), so the map can be any width. Convoys are drawn
  * partway along their road, worked out from the map's clock, and CSS
  * "transition" slides them smoothly between ticks.
  */
-import { KINGDOM_SPOT, MAP_HEIGHT, MAP_WIDTH, VILLAGE_SPOTS } from '../../config/map'
+import { CONVOY_EVERY_MS, KINGDOM_SPOT, MAP_HEIGHT, MAP_WIDTH, VILLAGE_SPOTS } from '../../config/map'
 import { convoyProgress, type Convoy } from '../../game/map/convoys'
 import { RESOURCE_KINDS } from '../../game/map/resources'
 import { villageRates, type Village } from '../../game/map/villages'
@@ -40,7 +41,7 @@ export function MapBoard({
         </span>
       )}
       {map.villages.map((village, index) => (
-        <VillageOnMap key={village.id} village={village} index={index} picked={village.id === picked} onPick={onPick} />
+        <VillageOnMap key={village.id} village={village} index={index} picked={village.id === picked} onPick={onPick} clock={map.clock} />
       ))}
       {map.convoys.map((convoy) => (
         <ConvoyOnMap key={convoy.id} convoy={convoy} map={map} onPick={onPickConvoy} />
@@ -63,11 +64,26 @@ function Roads() {
   )
 }
 
-/** One village: its counter of what it makes per second, its picture (a button) and its name. */
-function VillageOnMap({ village, index, picked, onPick }: { village: Village; index: number; picked: boolean; onPick: (id: string) => void }) {
+/** One village: when its next convoy leaves, what it makes per second, its picture (a button) and its name. */
+function VillageOnMap({
+  village,
+  index,
+  picked,
+  onPick,
+  clock,
+}: {
+  village: Village
+  index: number
+  picked: boolean
+  onPick: (id: string) => void
+  clock: number
+}) {
   const rates = villageRates(village)
   return (
     <div className="map-village" style={placeAt(VILLAGE_SPOTS[index])}>
+      <span className="convoy-timer" title="When this village's next convoy leaves">
+        Convoy in {countdown(CONVOY_EVERY_MS - (clock % CONVOY_EVERY_MS))}
+      </span>
       <ul className="village-counter" aria-label={`What ${village.name} makes per second`}>
         {RESOURCE_KINDS.map((kind) => (
           <li key={kind}>
@@ -82,6 +98,14 @@ function VillageOnMap({ village, index, picked, onPick }: { village: Village; in
       <span className="map-label">{village.name}</span>
     </div>
   )
+}
+
+/** Milliseconds as a short countdown, like "42:07". */
+function countdown(ms: number): string {
+  const total = Math.ceil(ms / 1000)
+  const minutes = Math.floor(total / 60)
+  const seconds = String(total % 60).padStart(2, '0')
+  return `${minutes}:${seconds}`
 }
 
 /** A convoy cart partway along its road. Clicking it shows what it carries and when it arrives. */

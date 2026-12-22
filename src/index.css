@@ -522,7 +522,9 @@ body {
 /* --- The world map --- */
 .world-map {
   position: relative;
-  margin: 12px 0;
+  /* As wide as fits, but never taller than about two thirds of the window (the map is 100 x 70). */
+  width: min(100%, 92vh);
+  margin: 12px auto;
   border: 2px solid var(--edge);
   border-radius: 6px;
   overflow: hidden;
@@ -537,8 +539,8 @@ body {
 .map-convoy,
 .map-label { position: absolute; transform: translate(-50%, -50%); }
 /* Kept small so more of each road shows between the castle and the villages. */
-.map-castle { width: 9%; image-rendering: pixelated; }
-.map-village { display: flex; flex-direction: column; align-items: center; width: 9%; transform: translate(-50%, -62%); }
+.map-castle { width: 6%; image-rendering: pixelated; }
+.map-village { display: flex; flex-direction: column; align-items: center; width: 6%; transform: translate(-50%, -70%); }
 .village-button { width: 100%; padding: 0; background: none; border: 2px solid transparent; border-radius: 6px; cursor: pointer; }
 .village-button img { display: block; width: 100%; image-rendering: pixelated; }
 .village-button:hover,
@@ -569,6 +571,7 @@ body {
 }
 .village-counter li { display: flex; align-items: center; gap: 2px; }
 .village-counter .resource-icon { width: 12px; height: 12px; }
+.convoy-timer { margin-bottom: 2px; padding: 0 5px; background: rgba(6, 10, 11, 0.85); border-radius: 4px; color: var(--teal); font-size: 10px; white-space: nowrap; }
 /* The convoy slides along its road between ticks. It's a button, so it can be clicked. */
 .map-convoy {
   z-index: 2;
@@ -585,7 +588,7 @@ body {
 .convoy-panel { margin: 8px 0; }
 .convoy-panel p { margin: 2px 0; }
 /* The map gets a wider page, so convoys are easier to see moving. */
-.page:has(.world-map) { max-width: 1400px; }
+.page:has(.world-map) { max-width: 1100px; }
 
 .resource-icon { width: 18px; height: 18px; vertical-align: middle; image-rendering: pixelated; }
 .resource-amount { display: inline-flex; align-items: center; gap: 3px; margin-right: 10px; }
