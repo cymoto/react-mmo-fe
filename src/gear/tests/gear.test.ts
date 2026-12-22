@@ -3,9 +3,9 @@ import { armorAgilityCost, attackPower, effectiveStats, gearBonus, gearInfo, gea
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 
 describe('the gear list', () => {
-  it('has weapons and armor, and every item has a price above 0', () => {
+  it('has weapons, secondary weapons and armor, and every item has a price above 0', () => {
     const slots = new Set(GEAR_IDS.map((id) => GEAR[id].slot))
-    expect(slots).toEqual(new Set(['weapon', 'armor']))
+    expect(slots).toEqual(new Set(['weapon', 'secondary', 'armor']))
     for (const id of GEAR_IDS) {
       expect(GEAR[id].price).toBeGreaterThan(0)
     }

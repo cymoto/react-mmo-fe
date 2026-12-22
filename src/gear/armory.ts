@@ -4,7 +4,8 @@
  * Bought items go into the stash (state.stash), a shared bag of items nobody
  * is wearing. Equipping moves an item from the stash onto an adventurer, and
  * whatever they wore in that slot goes back into the stash. A weapon can also
- * go in the secondary slot, to switch to in battle.
+ * go in the secondary slot, to switch to in battle. Only secondary weapons (small,
+ * weak ones like a parrying knife) go there, and they can't be the main weapon.
  */
 import type { BuyGearAction, EquipGearAction, UnequipGearAction } from '../core/actions'
 import { findAdventurer, replaceAdventurer, type Adventurer } from '../heroes/adventurers'
@@ -36,10 +37,9 @@ export function equipGear(state: GameState, action: EquipGearAction): GameState 
   if (!adventurer || !isGearId(item) || !state.stash.includes(item) || !meetsNeeds(adventurer, item)) {
     return state
   }
-  const ownSlot = gearInfo(item).slot
-  // Only a weapon can be carried as the secondary weapon.
-  if (action.slot === 'secondary' && ownSlot !== 'weapon') return state
-  const slot: EquipSlot = action.slot === 'secondary' ? 'secondary' : ownSlot
+  // Each item goes only in its own slot: a secondary weapon in the secondary slot, never the main one, and the other way round.
+  const slot: EquipSlot = gearInfo(item).slot
+  if (action.slot !== undefined && action.slot !== slot) return state
   const replaced = adventurer.gear[slot] ?? null
   const stash = removeOne(state.stash, item)
   return {

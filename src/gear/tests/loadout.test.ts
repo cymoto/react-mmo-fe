@@ -53,10 +53,10 @@ describe('loadoutItems', () => {
   })
 
   it('says which slot they have it in, the secondary weapon slot too', () => {
-    const adventurer = makeTestAdventurer({ stats: { ...makeTestAdventurer().stats, agility: 5, strength: 5 }, gear: { weapon: 'short-sword', armor: null, secondary: 'hunting-bow' } })
+    const adventurer = makeTestAdventurer({ stats: { ...makeTestAdventurer().stats, agility: 5, strength: 5 }, gear: { weapon: 'short-sword', armor: null, secondary: 'hand-crossbow' } })
     const state = { ...createNewGame(0), adventurers: [adventurer] }
     const items = loadoutItems(state, adventurer)
     expect(items.find((item) => item.id === 'short-sword')?.wornIn).toBe('weapon')
-    expect(items.find((item) => item.id === 'hunting-bow')?.wornIn).toBe('secondary')
+    expect(items.find((item) => item.id === 'hand-crossbow')?.wornIn).toBe('secondary')
   })
 })

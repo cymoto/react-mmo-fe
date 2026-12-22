@@ -3,7 +3,8 @@
  * Change a number here and the whole game picks it up.
  *
  * Each line:
- * - name: shown on screen. slot: always 'weapon' here.
+ * - name: shown on screen. slot: 'weapon' for main weapons; 'secondary' for the small,
+ *   weak ones (SECONDARY_WEAPONS below), which only go in the secondary slot.
  * - price: in copper (100 copper = 1 bronze, 100 bronze = 1 silver).
  * - needs: the lowest stats to equip it, like { strength: 3 }.
  * - bonus: what it adds: attack, spellPower, miraclePower or armor.
@@ -73,4 +74,38 @@ export const WEAPONS = {
     bonus: { attack: 2, miraclePower: 2 },
   },
   'great-axe': { name: 'Great axe', slot: 'weapon', price: 8_000, needs: { strength: 6 }, bonus: { attack: 7 } },
+} satisfies Record<string, GearInfo>
+
+/**
+ * Secondary weapons: small and weak, carried to switch to in battle. Only these go in the
+ * secondary slot, and they can't be the main weapon. (First guesses, see the plan's Open questions.)
+ */
+export const SECONDARY_WEAPONS = {
+  'parrying-knife': {
+    name: 'Parrying knife',
+    slot: 'secondary',
+    price: 1_200,
+    needs: { agility: 2 },
+    bonus: { attack: 1 },
+    attackStat: 'agility',
+    parries: true,
+  },
+  'throwing-knives': {
+    name: 'Throwing knives',
+    slot: 'secondary',
+    price: 1_500,
+    needs: { agility: 3 },
+    bonus: { attack: 1 },
+    attackStat: 'agility',
+    range: 2,
+  },
+  'hand-crossbow': {
+    name: 'Hand crossbow',
+    slot: 'secondary',
+    price: 2_000,
+    needs: { agility: 2 },
+    bonus: { attack: 2 },
+    range: 3,
+    ammo: { kind: 'arrows', perAttack: 1 },
+  },
 } satisfies Record<string, GearInfo>

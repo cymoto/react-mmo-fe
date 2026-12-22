@@ -21,13 +21,14 @@
  */
 import type { Adventurer } from '../heroes/adventurers'
 import { ARMOR, ARMOR_WEIGHTS } from '../config/armor'
-import { WEAPONS } from '../config/weapons'
+import { SECONDARY_WEAPONS, WEAPONS } from '../config/weapons'
 import { STAT_INFO, STAT_NAMES, type StatName, type Stats } from '../heroes/stats'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
 export { ARMOR_WEIGHTS }
 
-export type GearSlot = 'weapon' | 'armor'
+/** 'secondary' is for the small weapons that only go in the secondary slot (see src/config/weapons.ts). */
+export type GearSlot = 'weapon' | 'armor' | 'secondary'
 
 /** The kinds of bonus gear can give in battle. */
 export type BonusKind = 'attack' | 'spellPower' | 'miraclePower' | 'armor'
@@ -69,13 +70,16 @@ export interface GearInfo {
 /** The supplies a weapon can use up. */
 export type AmmoKind = 'arrows' | 'gunpowder'
 
-/** Every item the armory sells, by id: the weapons, then the armor (see src/config/weapons.ts and armor.ts). */
-export const GEAR = { ...WEAPONS, ...ARMOR }
+/** Every item the armory sells, by id: the weapons, the secondary weapons, then the armor (see src/config/weapons.ts and armor.ts). */
+export const GEAR = { ...WEAPONS, ...SECONDARY_WEAPONS, ...ARMOR }
 
 export type GearId = keyof typeof GEAR
 
 /** Every item id, in the order the armory lists them. */
 export const GEAR_IDS = Object.keys(GEAR) as GearId[]
+
+/** The secondary weapons' ids: the only items that go in the secondary slot. */
+export const SECONDARY_IDS = GEAR_IDS.filter((id) => gearInfo(id).slot === 'secondary')
 
 /**
  * What one adventurer has equipped: an item id per slot, or null for an
@@ -88,8 +92,8 @@ export interface EquippedGear {
   secondary?: GearId | null
 }
 
-/** The slots an item can go in: its own slot, or the secondary weapon slot. */
-export type EquipSlot = GearSlot | 'secondary'
+/** The slots an adventurer has: weapon, armor and secondary. Each item goes only in its own. */
+export type EquipSlot = GearSlot
 
 /** True if the text is the id of a real item. Actions come in as plain data, so the rules check. */
 export function isGearId(id: string): id is GearId {

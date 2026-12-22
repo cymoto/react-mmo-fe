@@ -7,7 +7,7 @@
  */
 import { startingBrain } from '../battle/ai/brain'
 import { ENEMIES } from '../battle/enemies'
-import { isGearId, meetsNeeds } from '../gear/gear'
+import { gearInfo, isGearId, meetsNeeds } from '../gear/gear'
 import type { Adventurer } from '../heroes/adventurers'
 import { emptySupplies } from '../map/resources'
 import { newWorldMap } from '../map/worldMap'
@@ -38,6 +38,7 @@ const UPGRADES: Record<number, (data: SaveData) => SaveData> = {
   15: upgradeToVersion16,
   16: upgradeToVersion17,
   17: upgradeToVersion18,
+  18: upgradeToVersion19,
 }
 
 /** If the data is an older save, fills in what newer versions added, one version at a time. Anything else passes through. */
@@ -350,6 +351,25 @@ function upgradeToVersion18(data: SaveData): SaveData {
   const quest = data.activeQuest
   if (!isRecord(quest) || !isRecord(quest.battle)) return { ...data, version: 18 }
   return { ...data, version: 18, activeQuest: { ...quest, battle: { ...quest.battle, scenes: [] } } }
+}
+
+/**
+ * Version 19 made the secondary slot take only secondary weapons (like the parrying knife).
+ * A main weapon an adventurer carried as their secondary goes back to the stash.
+ */
+function upgradeToVersion19(data: SaveData): SaveData {
+  const returned: unknown[] = []
+  const adventurers = Array.isArray(data.adventurers)
+    ? data.adventurers.map((adventurer) => {
+        if (!isRecord(adventurer) || !isRecord(adventurer.gear)) return adventurer
+        const carried = adventurer.gear.secondary
+        if (typeof carried !== 'string' || (isGearId(carried) && gearInfo(carried).slot === 'secondary')) return adventurer
+        returned.push(carried)
+        return { ...adventurer, gear: { ...adventurer.gear, secondary: null } }
+      })
+    : data.adventurers
+  const stash = Array.isArray(data.stash) ? [...data.stash, ...returned] : data.stash
+  return { ...data, version: 19, adventurers, stash }
 }
 
 /** A quest under way from before supplies, given none (and so is its battle, whose units use no ammo). */

@@ -9,7 +9,6 @@
 import { useState } from 'react'
 import { LOCAL_PLAYER } from '../core/actions'
 import { findAdventurer, type Adventurer } from '../heroes/adventurers'
-import { gearInfo } from '../gear/gear'
 import { loadoutItems, type LoadoutItem } from '../gear/loadout'
 import { AdventurerCard } from './AdventurerCard'
 import { GearItemDetails } from './GearItemDetails'
@@ -98,7 +97,7 @@ function whereItIs(item: LoadoutItem): string {
 }
 
 /**
- * Take off (if they wear it), Equip or As secondary (if a spare is free and they can use it),
+ * Take off (if they wear it), Equip (if a spare is free and they can use it),
  * or a greyed-out button saying why not. The rules refuse those equips too.
  */
 function LoadoutButton({ item, adventurer, game }: { item: LoadoutItem; adventurer: Adventurer; game: Game }) {
@@ -111,18 +110,10 @@ function LoadoutButton({ item, adventurer, game }: { item: LoadoutItem; adventur
     )
   }
   const label = !item.canUse ? 'Stats too low' : item.spare === 0 ? 'None spare' : 'Equip'
-  const isWeapon = gearInfo(item.id).slot === 'weapon'
+  // A secondary weapon goes in the secondary slot by itself, so one Equip button does for everything.
   return (
-    <div className="button-column">
-      <button type="button" className="buy-button" disabled={label !== 'Equip'} onClick={() => send({ type: 'equipGear', item: item.id })}>
-        {label}
-      </button>
-      {/* A weapon can also be carried as the secondary one, to switch to in battle. */}
-      {isWeapon && label === 'Equip' && (
-        <button type="button" className="small-button" onClick={() => send({ type: 'equipGear', item: item.id, slot: 'secondary' })}>
-          As secondary
-        </button>
-      )}
-    </div>
+    <button type="button" className="buy-button" disabled={label !== 'Equip'} onClick={() => send({ type: 'equipGear', item: item.id })}>
+      {label}
+    </button>
   )
 }

@@ -278,4 +278,13 @@ describe('save format', () => {
     const upgraded = readSave(oldSave)!
     expect(upgraded.activeQuest?.battle).toMatchObject({ scenes: [], nextSceneId: 2 })
   })
+
+  it('upgrades a version 18 save: a main weapon carried as the secondary goes back to the stash', () => {
+    const adventurer = makeTestAdventurer({ gear: { weapon: 'short-sword', armor: null, secondary: 'hunting-bow' } })
+    const oldSave = JSON.stringify({ ...createNewGame(1000), version: 18, adventurers: [adventurer], stash: ['dagger'] })
+    const upgraded = readSave(oldSave)!
+    expect(upgraded.version).toBe(SAVE_VERSION)
+    expect(upgraded.adventurers[0].gear).toEqual({ weapon: 'short-sword', armor: null, secondary: null })
+    expect(upgraded.stash).toEqual(['dagger', 'hunting-bow'])
+  })
 })

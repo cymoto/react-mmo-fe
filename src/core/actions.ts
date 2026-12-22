@@ -92,8 +92,8 @@ export interface EquipGearAction {
   type: 'equipGear'
   adventurer: string
   item: string
-  /** 'secondary' to carry a weapon as the secondary one. Left out, the item goes in its own slot. */
-  slot?: 'secondary'
+  /** The slot to put it in. Left out, it goes in its own slot; naming any other slot is refused. */
+  slot?: 'weapon' | 'armor' | 'secondary'
   player: string
 }
 
