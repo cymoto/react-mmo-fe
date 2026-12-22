@@ -1,56 +1,438 @@
-# Sprite sheets
+# Sprite sheets: how to make your own and drop it in
 
-The sheets in this folder are placeholders drawn by `scripts/draw-sprite-sheets.mjs`.
-To use your own, drop a PNG into `custom/` at the same path. It wins over the placeholder.
+Every picture of a hero or enemy in battle comes from a **sprite sheet** in this folder.
+The ones here now are placeholders drawn by code. You can replace any of them with your own
+drawing, and you never have to touch the code to do it.
 
-## Overriding a sheet
+**The short version:**
 
-1. Draw the sheet (see the grid below).
-2. Save it under `custom/` with the same path and name as the placeholder:
-   - `custom/body.png` replaces `body.png`
-   - `custom/armor/plate-armor.png` replaces `armor/plate-armor.png`
-   - `custom/weapons/short-sword.png` replaces `weapons/short-sword.png`
-   - `custom/enemies/skeleton.png` replaces `enemies/skeleton.png`
-3. Run `npm run check-sprites`. It checks every file's name and size and says what's wrong.
-4. Push. The game picks up new files when it's rebuilt (the live site rebuilds on push; `npm run dev` on reload).
+1. Open a template from [`templates/`](templates/) in a pixel art app.
+2. Draw on a new layer on top of it, in the same poses.
+3. Delete the template layer and export a PNG at the exact size.
+4. Save it as `public/art/sprites/custom/<kind>/<id>.png` (names below).
+5. Run `npm run check-sprites`. Fix anything it says is WRONG.
+6. Commit and push. The live site rebuilds and uses your sheet.
 
-Nothing else needs editing. Delete the custom file to go back to the placeholder.
-The names that exist are listed in `layout.json` (`armor`, `weapons`, `enemies`).
+The rest of this page explains every step.
 
-## Layers
+---
 
-A hero is three sheets stacked, bottom to top: **body**, **armor**, **weapon**.
-Draw each layer on its own, in the same poses, so they line up when stacked.
-Enemy sheets are whole: one sheet per enemy, nothing stacked on top.
+## 1. What a sprite sheet is
 
-## The grid
+A sprite sheet is **one PNG picture that holds every frame of a character's animations**,
+laid out in a grid like a comic strip.
 
-- Each frame is **48 x 48** pixels, **4 frames** per row.
-- Each row is one animation, played left to right and looped.
-- Transparent background (nothing behind the character).
-- Heroes face **right**. Enemy sheets face **left** (toward the heroes).
+- Each **row** is one animation (standing, walking, swinging...).
+- Each row has **4 frames**, which play **left to right**, then loop back to the first one.
+- The game shows one frame at a time, so the character looks like it's moving.
+- Plan on about **5 frames a second** (each frame shows for about 0.2 seconds), so one
+  row is a bit under a second long.
 
-Hero sheets (body, armor, weapons) are 192 x 240, five rows:
+### Layers (heroes only)
 
-| Row | Name  | Shows                     |
-| --- | ----- | ------------------------- |
-| 1   | idle  | standing, breathing |
-| 2   | walk  | walking             |
-| 3   | swing | a melee swing       |
-| 4   | shoot | aiming and shooting |
-| 5   | cast  | casting a spell     |
+A hero is **three sheets stacked on top of each other**, like paper cut-outs:
 
-Each weapon says which row is its attack in `layout.json` (`weapons`, `row`).
+| Bottom to top | Sheet | What's on it |
+| --- | --- | --- |
+| 1 (bottom) | `body.png` | A plain person: skin, hair, plain clothes. Every hero uses it. |
+| 2 (middle) | `armor/<id>.png` | Just the armor (and its helmet or hood), nothing else. |
+| 3 (top) | `weapons/<id>.png` | Just the weapon, held in the hand. |
 
-Enemy sheets are 192 x 96, two rows:
+So a hero in plate armor with a short sword is `body.png`, then `armor/plate-armor.png` on top,
+then `weapons/short-sword.png` on top of that. Because they're stacked, **every layer must be
+drawn in exactly the same pose, frame by frame**, or the armor slides off the body and the
+sword floats away from the hand. The templates show you the pose for every frame.
 
-| Row | Name   | Shows     |
-| --- | ------ | --------- |
-| 1   | idle   | standing  |
-| 2   | attack | attacking |
+Leave a layer see-through anywhere it shouldn't cover the one below. For example, an armor
+sheet with an open helmet leaves the face empty so the body's face shows through.
 
-## Lining up weapons
+### Enemies
 
-`layout.json` has `"hands"`: for each hero row and frame, the pixel (x, y) of the
-`front` and `back` hand inside that 48 x 48 frame (0, 0 is the top left).
-Draw the weapon's grip on the front hand so it sits in the body's hand when stacked.
+An enemy is **one whole picture per frame**: one sheet per enemy, nothing stacked on top.
+Draw the enemy, its clothes and its weapon all together.
+
+---
+
+## 2. Exact sizes
+
+Every frame is **48 x 48 pixels**. There are always **4 frames across**, so every sheet is
+**192 pixels wide** (4 x 48). How tall it is depends on how many rows it has.
+
+### Hero sheets (body, armor, weapons): 192 x 240 pixels, 5 rows
+
+| Row | Pixels from the top | Name | What it shows |
+| --- | --- | --- | --- |
+| 1 | 0 to 47 | `idle` | Standing still, breathing (the body sinks 1 pixel in frames 3 and 4). |
+| 2 | 48 to 95 | `walk` | Walking: legs step forward and back, arms swing. |
+| 3 | 96 to 143 | `swing` | A melee attack: arm up behind the head (frames 1-2), then chop forward and down (frames 3-4). |
+| 4 | 144 to 191 | `shoot` | Aiming forward at shoulder height with both hands (bows, guns, throwing). |
+| 5 | 192 to 239 | `cast` | Raising the hands forward to cast a spell. |
+
+Frame columns are the same on every sheet:
+
+| Frame | Pixels from the left |
+| --- | --- |
+| 1 | 0 to 47 |
+| 2 | 48 to 95 |
+| 3 | 96 to 143 |
+| 4 | 144 to 191 |
+
+### Enemy sheets: 192 x 96 pixels, 2 rows
+
+| Row | Pixels from the top | Name | What it shows |
+| --- | --- | --- | --- |
+| 1 | 0 to 47 | `idle` | Standing still. |
+| 2 | 48 to 95 | `attack` | Its attack (a swing, a bite, a shot, a spell, whatever suits it). |
+
+### Which way they face
+
+- **Heroes face right.**
+- **Enemies face left** (toward the heroes). Draw them facing left in your sheet.
+
+---
+
+## 3. The templates
+
+Use these. They're made to be painted over.
+
+| File | Size | What it's for |
+| --- | --- | --- |
+| [`templates/hero-template.png`](templates/hero-template.png) | 192 x 240 | Open this to draw a body, armor or weapon sheet. See-through, faint guide marks. |
+| [`templates/enemy-template.png`](templates/enemy-template.png) | 192 x 96 | Open this to draw an enemy sheet. See-through, faint guide marks. |
+| [`templates/hero-template-guide.png`](templates/hero-template-guide.png) | big | The hero marks 4 times bigger, with labels. Keep it open next to your drawing. |
+| [`templates/enemy-template-guide.png`](templates/enemy-template-guide.png) | big | The enemy marks 4 times bigger, with labels. |
+
+You can also start from the placeholder sheet you're replacing (for example `armor/plate-armor.png`)
+and paint over that. It's already the right size and in the right poses.
+
+### Hero guide
+
+![Hero sheet guide: 4 frames across, rows idle, walk, swing, shoot, cast, with the hands and feet marked](templates/hero-template-guide.png)
+
+### Enemy guide
+
+![Enemy sheet guide: 4 frames across, rows idle and attack](templates/enemy-template-guide.png)
+
+### What the marks mean
+
+| Mark | Colour | Meaning |
+| --- | --- | --- |
+| Front hand | **red** dot | The hand nearer to you. **Weapon grips go here.** |
+| Back hand | **blue** dot | The hand further away. Two-handed weapons (bows, muskets, staffs) touch this one too. |
+| Feet | **green** dots | Where each foot touches the ground. |
+| Body guide | grey outline | The head circle, the chest box, and the arms and legs as lines. Draw the body (and armor) over this. |
+| Ground line | grey line | y = 46. Feet stand on the row just above it (y = 45). |
+| Middle line | dotted grey (enemies only) | The middle of the frame. Keep enemies roughly centred on it. |
+| Frame edge | teal box | The edge of each 48 x 48 frame. Nothing may cross it. |
+
+The enemy template's grey figure is just a size guide: a person-sized enemy (like the
+skeleton) fills about that much. Big enemies (trolls, the boss) can fill more of the frame,
+small ones (slimes, worms) less. All of them stand on the ground line.
+
+---
+
+## 4. Where things sit in a hero frame
+
+Every number here is a pixel **inside one 48 x 48 frame**, counted from its top-left corner,
+which is (0, 0). `x` goes right, `y` goes down. So (29, 32) means 29 pixels from the left edge
+of the frame and 32 pixels down from its top edge.
+
+These are always the same:
+
+- **Ground:** the feet stand on **y = 45**. Leave y = 46 and 47 empty (that's just floor).
+- **Head:** a circle about **18 pixels wide and 17 tall**, centred at **(24, 13)**.
+  So it spans roughly x 15 to 33 and y 5 to 21.
+- **Chest:** a box from **x 19 to 28**, **y 23 to 34**.
+- **Shoulders:** front (27, 24), back (21, 24).
+- **Hips:** front (26, 34), back (22, 34).
+- **Bob:** in some frames the whole upper body sinks **1 pixel** (head centre at (24, 14)).
+  When it does, the head, chest, shoulders and hips all move down 1. The tables below show
+  which frames bob (look at the head centre).
+
+Draw armor **in the same pose as the body** in every frame: same head position, same arms, same
+legs. Draw a weapon **with its grip on the red front hand** (and touching the blue back hand
+for two-handed weapons), in every frame, even in rows that aren't its attack.
+
+### Row 1: idle
+
+| Frame | Front hand (red) | Back hand (blue) | Front foot | Back foot | Head centre |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 29, 32 | 19, 32 | 26, 45 | 22, 45 | 24, 13 |
+| 2 | 29, 32 | 19, 32 | 26, 45 | 22, 45 | 24, 13 |
+| 3 | 29, 33 | 19, 33 | 26, 45 | 22, 45 | 24, 14 |
+| 4 | 29, 33 | 19, 33 | 26, 45 | 22, 45 | 24, 14 |
+
+### Row 2: walk
+
+| Frame | Front hand (red) | Back hand (blue) | Front foot | Back foot | Head centre |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 27, 32 | 22, 31 | 30, 45 | 18, 45 | 24, 13 |
+| 2 | 29, 33 | 20, 33 | 25, 44 | 23, 45 | 24, 14 |
+| 3 | 31, 31 | 18, 32 | 18, 45 | 30, 45 | 24, 13 |
+| 4 | 29, 33 | 20, 33 | 23, 45 | 25, 44 | 24, 14 |
+
+A foot at y = 44 is lifted 1 pixel off the ground (mid-step).
+
+### Row 3: swing
+
+| Frame | Front hand (red) | Back hand (blue) | Front foot | Back foot | Head centre |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 21, 14 | 19, 30 | 28, 45 | 19, 45 | 24, 13 |
+| 2 | 27, 11 | 20, 29 | 28, 45 | 19, 45 | 24, 13 |
+| 3 | 35, 24 | 21, 30 | 30, 45 | 19, 45 | 24, 14 |
+| 4 | 33, 32 | 21, 31 | 30, 45 | 19, 45 | 24, 14 |
+
+In frames 1 and 2 the front arm is raised **behind the head** (the hand is at head height),
+so in those two frames the head covers the arm. Weapons point: back over the shoulder (frame 1),
+straight up (frame 2), forward (frame 3), forward and down (frame 4).
+
+### Row 4: shoot
+
+| Frame | Front hand (red) | Back hand (blue) | Front foot | Back foot | Head centre |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 33, 24 | 29, 25 | 28, 45 | 19, 45 | 24, 13 |
+| 2 | 35, 23 | 25, 23 | 28, 45 | 19, 45 | 24, 13 |
+| 3 | 35, 23 | 23, 23 | 28, 45 | 19, 45 | 24, 13 |
+| 4 | 35, 23 | 21, 21 | 28, 45 | 19, 45 | 24, 13 |
+
+The front hand holds the bow or gun out in front; the back hand pulls back (drawing a
+bowstring, or bracing a musket). Frame 4 is the shot.
+
+### Row 5: cast
+
+| Frame | Front hand (red) | Back hand (blue) | Front foot | Back foot | Head centre |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 29, 27 | 27, 28 | 26, 45 | 22, 45 | 24, 13 |
+| 2 | 33, 21 | 31, 22 | 26, 45 | 22, 45 | 24, 13 |
+| 3 | 36, 19 | 34, 20 | 26, 45 | 22, 45 | 24, 14 |
+| 4 | 34, 22 | 32, 23 | 26, 45 | 22, 45 | 24, 14 |
+
+Both hands come up together and reach forward and up.
+
+The same hand positions are in [`layout.json`](layout.json) under `"hands"`, if you'd rather read them there.
+
+---
+
+## 5. File rules
+
+Your PNG must follow every one of these, or it'll look wrong in the game:
+
+- **PNG file.** Not JPG, not GIF, not the app's own file type (`.aseprite`, `.piskel`). Export as PNG.
+- **Transparent background.** Everything that isn't the character must be see-through,
+  not white, not black. (In most apps the checkerboard pattern means see-through.)
+- **RGBA** (colour with transparency). Most apps do this by default when the background is transparent.
+- **Hard pixels, no smoothing.** Use the pencil tool, not a soft brush, and turn off
+  anti-aliasing. Every pixel should be fully one colour. If you scale anything, use
+  "nearest neighbour".
+- **Exact size:** hero sheets **192 x 240**, enemy sheets **192 x 96**. Not 193, not 384, not 768.
+  Export at **100% / 1x**.
+- **Exact file name,** all lower case, from the lists below. Armor and weapons use
+  **dashes** (`plate-armor`); enemies use **underscores** (`armored_skeleton`).
+- **Exact folder,** under `public/art/sprites/custom/`.
+
+### Where each kind goes
+
+| Kind | Put your file here | Size |
+| --- | --- | --- |
+| Body (every hero) | `public/art/sprites/custom/body.png` | 192 x 240 |
+| Armor | `public/art/sprites/custom/armor/<id>.png` | 192 x 240 |
+| Weapon | `public/art/sprites/custom/weapons/<id>.png` | 192 x 240 |
+| Enemy | `public/art/sprites/custom/enemies/<id>.png` | 192 x 96 |
+
+Create the `armor`, `weapons` or `enemies` folder inside `custom/` if it isn't there yet.
+A custom file always wins over the placeholder with the same name. You only need to make the
+ones you want to replace; everything else keeps its placeholder.
+
+### Every name you can use
+
+**Armor** (`custom/armor/`):
+
+| File name |
+| --- |
+| `chain-mail.png` |
+| `cleric-robes.png` |
+| `combat-suit.png` |
+| `leather-armor.png` |
+| `mage-robe.png` |
+| `padded-vest.png` |
+| `plate-armor.png` |
+| `scholar-robes.png` |
+
+**Weapons** (`custom/weapons/`). Every weapon sheet still needs all 5 rows (heroes walk and
+stand holding it), but the attack row is the one it fights with, so make that one look good:
+
+| File name | Attack row |
+| --- | --- |
+| `dagger.png` | swing |
+| `great-axe.png` | swing |
+| `hand-crossbow.png` | shoot |
+| `holy-mace.png` | swing |
+| `hunting-bow.png` | shoot |
+| `mortar.png` | shoot |
+| `musket.png` | shoot |
+| `oak-staff.png` | cast |
+| `parrying-knife.png` | swing |
+| `short-sword.png` | swing |
+| `sword-and-shield.png` | swing |
+| `throwing-knives.png` | shoot |
+| `wooden-club.png` | swing |
+
+**Enemies** (`custom/enemies/`):
+
+| File name |
+| --- |
+| `armored_skeleton.png` |
+| `bog_slime.png` |
+| `bone_hound.png` |
+| `bone_priest.png` |
+| `boss.png` |
+| `club_troll.png` |
+| `grave_worm.png` |
+| `ice_wizard.png` |
+| `necromancer.png` |
+| `powder_keg.png` |
+| `rock_troll.png` |
+| `skeleton_archer.png` |
+| `skeleton_rifleman.png` |
+| `skeleton.png` |
+| `spearman.png` |
+| `wraith.png` |
+
+The game's full list is in [`layout.json`](layout.json) (`armor`, `weapons`, `enemies`). When a
+new item is added to the game, it shows up there.
+
+---
+
+## 6. Step by step
+
+### Pick an app
+
+Any pixel art app works. Some good ones:
+
+- **Piskel** - free, runs in your web browser at piskelapp.com, nothing to install. Good for a first try.
+- **LibreSprite** - free, download and install. Works like Aseprite.
+- **Pixelorama** - free, download and install.
+- **Aseprite** - paid (about $20), the most popular one.
+
+### Open the template
+
+The easiest way: **open the template PNG itself** in your app (File > Open, or Import in Piskel).
+The canvas is then already the right size.
+
+- Body, armor or weapon sheet: open `templates/hero-template.png` (192 x 240).
+- Enemy sheet: open `templates/enemy-template.png` (192 x 96).
+
+If you'd rather start from a blank canvas, make a new picture that is **192 wide and 240 tall**
+(or 192 x 96 for an enemy), with a **transparent** background, then import the template into it.
+
+Turn on a **48 x 48 grid** so you can see where each frame ends:
+
+- **Aseprite / LibreSprite:** View > Grid Settings, set width 48 and height 48, then View > Show > Grid.
+- **Pixelorama:** set the grid to 48 x 48 in its Preferences, then turn the grid on in the View menu.
+- **Piskel:** the template's teal frame edges already show where each frame ends.
+
+You'll want to zoom in a lot (800% or more). A 48 x 48 frame is tiny.
+
+### Draw
+
+1. **Add a new layer above the template** and draw only on that new layer. The template stays
+   underneath as tracing paper.
+2. Use the **pencil** tool (1 pixel, hard edge). No soft brushes, no blur.
+3. Draw frame by frame, matching the guide marks in each frame:
+   - **Body:** a person over the grey outline, standing on the ground line, hands on the dots.
+   - **Armor:** only the armor, shaped around the grey outline as if the body were there.
+   - **Weapon:** only the weapon, with its grip on the red dot.
+   - **Enemy:** the whole enemy, facing **left**, standing on the ground line.
+4. Fill every frame of every row. An empty frame shows as nothing in the game.
+
+### Export
+
+1. **Delete the template layer.** If you don't, the grey lines and coloured dots end up in the game.
+2. Export / Save As **PNG**, at **100% (1x) scale**:
+   - **Aseprite / LibreSprite:** File > Export (or Save As) and pick `.png`. Keep the scale at 100%.
+   - **Pixelorama:** File > Export, PNG, scale 100%.
+   - **Piskel:** Export (right-hand side) > PNG > Download.
+3. Name it exactly as in the lists above, for example `plate-armor.png`.
+
+Keep your app's own file (like `plate-armor.aseprite`) somewhere else so you can edit it later.
+Only the PNG goes into the game.
+
+### Drop it in
+
+Put the PNG in the right folder, for example:
+
+```
+public/art/sprites/custom/armor/plate-armor.png
+```
+
+### Check it
+
+In a terminal, in the project folder, run:
+
+```
+npm run check-sprites
+```
+
+It looks at every PNG in `custom/` and prints one line each:
+
+- `OK     custom/armor/plate-armor.png (replaces armor/plate-armor.png)` - good to go.
+- `WRONG  custom/armor/plate-armr.png is not the name of a sheet. Known armor sheets: ...` - the
+  name is wrong. Rename the file to one of the names it lists.
+- `WRONG  custom/armor/plate-armor.png is 384 x 480 pixels, but should be 192 x 240 ...` - the size
+  is wrong. Export again at 100%, or resize the canvas.
+- `WRONG  ... is not a PNG file` - export it as a PNG (renaming a JPG to `.png` doesn't count).
+
+It ends with "All good" when everything is fine. The checker checks the name and the size;
+it can't see your drawing, so also look at it in the game.
+
+To see it in the game on your own computer, run `npm run dev` and reload the page.
+
+### Put it on the live site
+
+```
+git add public/art/sprites/custom/armor/plate-armor.png
+git commit -m "Custom plate armor sprite"
+git push
+```
+
+Push to `main`. The live site rebuilds by itself after a push and then uses your sheet.
+
+### Go back to the placeholder
+
+Delete your file from `custom/`, then commit and push again:
+
+```
+git rm public/art/sprites/custom/armor/plate-armor.png
+git commit -m "Back to the placeholder plate armor"
+git push
+```
+
+---
+
+## 7. Common mistakes
+
+| What you see | Why | Fix |
+| --- | --- | --- |
+| `check-sprites` says the size is wrong (like 384 x 480 or 768 x 960) | You exported at 2x or 4x. | Export again at 100% / 1x. |
+| `check-sprites` says the size is wrong (like 200 x 250) | The canvas is the wrong size. | Resize the canvas (not the picture) to 192 x 240 (or 192 x 96 for enemies), or start again from a template. |
+| `check-sprites` says it's not the name of a sheet | A typo, a capital letter, a space, or dashes and underscores mixed up. | Copy the name exactly from the lists above. Armor and weapons use `-`, enemies use `_`. |
+| Your sheet doesn't show up at all | It's in the wrong folder, or the site hasn't rebuilt yet. | Check the path in section 5. Restart `npm run dev`, or wait for the live site to finish rebuilding after the push. |
+| A white (or black) box around the character | The background isn't transparent. | Erase the background so it shows the checkerboard, or start from a template, then export again. |
+| Grey lines or red, blue and green dots in the game | The template layer was exported too. | Delete the template layer, then export again. |
+| The edges look soft or blurry, with in-between colours | Smoothing / anti-aliasing was on, or the picture was scaled with smoothing. | Use the pencil tool, turn off anti-aliasing, and scale only with "nearest neighbour". |
+| The character jumps around or slides between frames | It's not lined up with the guide in every frame. | Match the head, hands and feet to the marks in every frame, and keep the feet on y = 45. |
+| The armor doesn't fit the body, or the sword floats | The layer isn't in the body's pose. | Draw over the template's pose in every frame, with the weapon grip on the red dot. |
+| The wrong animation plays (walking when it should swing) | The rows are in the wrong order. | Hero rows top to bottom: idle, walk, swing, shoot, cast. Enemy rows: idle, attack. |
+| The hero faces left or the enemy faces right | Drawn facing the wrong way. | Flip the whole picture horizontally (look for Flip Horizontal in the Edit or Image menu), then check the hand marks again for heroes. |
+| Part of the character is cut off | It crosses the edge of its 48 x 48 frame. | Keep every frame inside its own box. Anything past the edge lands in the next frame instead. |
+
+---
+
+## For whoever changes the code
+
+- The placeholders are drawn by `scripts/draw-sprite-sheets.mjs` (run `node scripts/draw-sprite-sheets.mjs`),
+  which also writes `layout.json`. The poses are in `scripts/sprites/frame.mjs`.
+- The templates are drawn by `scripts/draw-sprite-templates.mjs` from the same poses
+  (run `node scripts/draw-sprite-templates.mjs`).
+- If the frame size, the rows or the poses ever change, redraw every sheet and the templates,
+  and update this page.
