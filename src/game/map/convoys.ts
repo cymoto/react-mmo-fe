@@ -1,13 +1,14 @@
 /**
  * Convoys: carts that carry a village's resources to the kingdom.
  *
- * Every village sends one on the hour with everything above its stockpile.
- * A convoy takes a while to travel its road (longer roads take longer), and
- * its load reaches the kingdom only when it arrives. On the way it can be
+ * Every village sends one every 30 minutes with everything above its stockpile.
+ * A convoy spends 30 minutes on the road (less with stables in its village),
+ * and its load reaches the kingdom only when it arrives. On the way it can be
  * robbed (see raids.ts). The numbers are in src/config/map.ts.
  */
-import { CONVOY_SECONDS_PER_UNIT, KINGDOM_SPOT, VILLAGE_SPOTS } from '../../config/map'
+import { CONVOY_MIN_TRIP_SECONDS, CONVOY_TRIP_SECONDS, STABLE_TRIP_KEEP } from '../../config/map'
 import type { Resources } from './resources'
+import type { Village } from './villages'
 
 export interface Convoy {
   /** "c1", "c2"... */
@@ -20,11 +21,13 @@ export interface Convoy {
   arrivesAt: number
 }
 
-/** How many seconds a convoy takes to reach the kingdom from the village at this place in the list. */
-export function tripSeconds(villageIndex: number): number {
-  const spot = VILLAGE_SPOTS[villageIndex]
-  const roadLength = Math.hypot(spot.x - KINGDOM_SPOT.x, spot.y - KINGDOM_SPOT.y)
-  return Math.round(roadLength * CONVOY_SECONDS_PER_UNIT)
+/**
+ * How many seconds a convoy from this village takes to reach the kingdom.
+ * Each stable there cuts the trip by a share (STABLE_TRIP_KEEP), down to CONVOY_MIN_TRIP_SECONDS.
+ */
+export function tripSeconds(village: Village): number {
+  const sped = CONVOY_TRIP_SECONDS * STABLE_TRIP_KEEP ** village.buildings.stable
+  return Math.max(CONVOY_MIN_TRIP_SECONDS, Math.round(sped))
 }
 
 /** How far along its road a convoy is at this moment: 0 just leaving, 1 arrived. Screens use it to draw the cart. */

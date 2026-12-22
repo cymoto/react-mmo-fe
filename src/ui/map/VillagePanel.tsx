@@ -3,7 +3,7 @@
  * buildings (with a Build button for each), its stockpile, and its raid chances.
  */
 import { BUILDINGS } from '../../config/buildings'
-import { CONVOY_EVERY_MS } from '../../config/map'
+import { CONVOY_EVERY_MS, CONVOY_MIN_TRIP_SECONDS, GARRISON_RAID_KEEP, STABLE_TRIP_KEEP } from '../../config/map'
 import { LOCAL_PLAYER } from '../../game/actions'
 import { formatCoins } from '../../game/coins'
 import { defenseChance, roadRaidChance, villageRaidChance } from '../../game/map/raids'
@@ -43,10 +43,16 @@ function RaidOdds({ village }: { village: Village }) {
   const percent = (chance: number) => `${Math.round(chance * 1000) / 10}%`
   return (
     <p className="shop-detail">
-      Raid chance: {percent(villageRaidChance(village))} each hour on the village, {percent(roadRaidChance(village))} for each convoy. Beats off a
+      Raid chance: {percent(villageRaidChance(village))} each time its convoy leaves, {percent(roadRaidChance(village))} for each convoy. Beats off a
       raid {percent(defenseChance(village))} of the time.
     </p>
   )
+}
+
+/** What a building that makes nothing does instead, in words (the numbers come from src/config/map.ts). */
+const HELPS: Partial<Record<BuildingKind, string>> = {
+  garrison: `Each one cuts the raid chance on the village and its road by ${Math.round((1 - GARRISON_RAID_KEEP) * 100)}%`,
+  stable: `Each one makes this village's convoys ${Math.round((1 - STABLE_TRIP_KEEP) * 100)}% faster (never under ${CONVOY_MIN_TRIP_SECONDS / 60} minutes)`,
 }
 
 /** One building: how many there are, what each makes, its price and a Build button. */
@@ -65,7 +71,7 @@ function BuildingCard({ game, village, kind }: { game: Game; village: Village; k
               Each makes <ResourceIcon kind={info.makes} /> {rateText(info.perSecond)} {RESOURCE_LABELS[info.makes].toLowerCase()} per second
             </>
           ) : (
-            'Each one cuts the raid chance on the village and its road by a fifth'
+            HELPS[kind]
           )}
         </p>
         <p className="shop-detail">

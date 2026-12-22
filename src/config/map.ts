@@ -25,13 +25,17 @@ export const VILLAGE_SPOTS = [
 ]
 
 // --- Convoys ---
-/** Each village sends a convoy this often, on the hour (milliseconds: 1 hour). */
-export const CONVOY_EVERY_MS = 60 * 60 * 1000
-/** A convoy takes this many seconds per map unit of road (a road of 33 units takes about 3 minutes). */
-export const CONVOY_SECONDS_PER_UNIT = 6
+/** Each village sends a convoy this often, on the half hour (milliseconds: 30 minutes). */
+export const CONVOY_EVERY_MS = 30 * 60 * 1000
+/** A convoy spends this many seconds on the road to the kingdom (30 minutes), whatever the road's length. */
+export const CONVOY_TRIP_SECONDS = 30 * 60
+/** Each stable in a village keeps this share of its convoys' trip time (0.9 = 10% faster per stable)... */
+export const STABLE_TRIP_KEEP = 0.9
+/** ...but no convoy is ever faster than this (10 minutes). */
+export const CONVOY_MIN_TRIP_SECONDS = 10 * 60
 
 // --- Raids ---
-/** The chance raiders hit a village each hour (0.1 = 10%)... */
+/** The chance raiders hit a village each time its convoy is due to leave (0.1 = 10%)... */
 export const VILLAGE_RAID_CHANCE = 0.1
 /** ...and the chance raiders hit a convoy on its trip. */
 export const ROAD_RAID_CHANCE = 0.1

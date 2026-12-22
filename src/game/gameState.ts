@@ -25,8 +25,9 @@ import { SeededDice } from './random'
  * Version 13 swapped the village's buildings for the world map, and added supplies to quests and battles.
  * Version 14 added the secondary weapon slot and enemy abilities.
  * Version 15 added the Barrier miracle (a Barrier's turns left on battle units).
+ * Version 16 added the stable to villages.
  */
-export const SAVE_VERSION = 15
+export const SAVE_VERSION = 16
 
 /** What the player earned while the game was closed, shown once on Home. */
 export interface AwayEarnings {

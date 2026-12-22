@@ -4,7 +4,7 @@
  *
  * It walks forward from one event to the next, in time order:
  * - Between events, every village makes what its buildings make.
- * - On every hour, each village with something stored may be raided (and
+ * - Every 30 minutes (CONVOY_EVERY_MS), each village with something stored may be raided (and
  *   may beat the raiders off), then sends a convoy with everything above its stockpile.
  * - When a convoy reaches the kingdom, it may have been robbed on the way;
  *   if not, its copper goes to the player and its supplies to the kingdom.
@@ -41,10 +41,10 @@ interface World {
   copper: number
 }
 
-/** The next hour, or the next convoy arrival if that's sooner. */
+/** The next time convoys leave, or the next convoy arrival if that's sooner. */
 function nextEventTime(map: WorldMap): number {
-  const nextHour = (Math.floor(map.clock / CONVOY_EVERY_MS) + 1) * CONVOY_EVERY_MS
-  return Math.min(nextHour, ...map.convoys.map((convoy) => convoy.arrivesAt))
+  const nextDeparture = (Math.floor(map.clock / CONVOY_EVERY_MS) + 1) * CONVOY_EVERY_MS
+  return Math.min(nextDeparture, ...map.convoys.map((convoy) => convoy.arrivesAt))
 }
 
 /** Every village makes things from the map's clock up to `until`. */
@@ -54,12 +54,12 @@ function passTime(world: World, until: number): World {
   return { ...world, map: { ...world.map, villages, clock: until } }
 }
 
-/** Convoys arriving at this moment, then (if it's on the hour) raids and new convoys. */
+/** Convoys arriving at this moment, then (if it's time for convoys to leave) raids and new convoys. */
 function runEventsAt(world: World, time: number, dice: SeededDice): World {
   let result = world
   for (const convoy of world.map.convoys.filter((c) => c.arrivesAt <= time)) result = arrive(result, convoy, dice)
   if (time % CONVOY_EVERY_MS === 0) {
-    for (const village of result.map.villages) result = onTheHour(result, village.id, time, dice)
+    for (const village of result.map.villages) result = convoyTime(result, village.id, time, dice)
   }
   return result
 }
@@ -77,8 +77,8 @@ function arrive(world: World, convoy: Convoy, dice: SeededDice): World {
   return { copper: world.copper + left.copper, map: addMapLog(delivered, `A convoy from ${name} arrived.`) }
 }
 
-/** On the hour, raiders may hit the village; then it sends what's above its stockpile. */
-function onTheHour(world: World, villageId: string, time: number, dice: SeededDice): World {
+/** When convoys are due to leave, raiders may hit the village; then it sends what's above its stockpile. */
+function convoyTime(world: World, villageId: string, time: number, dice: SeededDice): World {
   let map = world.map
   let village = findVillage(map, villageId)!
   // Raiders only bother with a village that has something to take.
@@ -95,10 +95,9 @@ function onTheHour(world: World, villageId: string, time: number, dice: SeededDi
 
 /** Sends everything above the village's stockpile toward the kingdom, if there's anything to send. */
 function sendConvoy(map: WorldMap, villageId: string, time: number): WorldMap {
-  const index = map.villages.findIndex((village) => village.id === villageId)
-  const village = map.villages[index]
+  const village = findVillage(map, villageId)!
   const { load, left } = excessOver(village.stored, village.stockpile)
   if (isEmpty(load)) return map
-  const convoy: Convoy = { id: `c${map.nextConvoyNumber}`, village: villageId, load, leftAt: time, arrivesAt: time + tripSeconds(index) * 1000 }
+  const convoy: Convoy = { id: `c${map.nextConvoyNumber}`, village: villageId, load, leftAt: time, arrivesAt: time + tripSeconds(village) * 1000 }
   return { ...replaceVillage(map, { ...village, stored: left }), convoys: [...map.convoys, convoy], nextConvoyNumber: map.nextConvoyNumber + 1 }
 }

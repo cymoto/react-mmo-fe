@@ -1,5 +1,5 @@
 /**
- * Raids: raiders can hit a village (once an hour) or a convoy on its road.
+ * Raids: raiders can hit a village (each time its convoy is due to leave, every 30 minutes) or a convoy on its road.
  *
  * - Garrisons make both less likely: each one keeps only 80% of the chance.
  * - When a village is raided, it may beat the raiders off. The more it has

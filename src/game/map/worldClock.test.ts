@@ -6,7 +6,8 @@ import { tripSeconds } from './convoys'
 import { advanceWorld } from './worldClock'
 import type { Village } from './villages'
 
-const HOUR = CONVOY_EVERY_MS
+/** The time between convoys (30 minutes). */
+const GAP = CONVOY_EVERY_MS
 
 /** A new game at time 0 whose first village has these buildings (and so many garrisons that it's never raided). */
 function gameWith(buildings: Partial<Village['buildings']>, stockpile: Partial<Village['stockpile']> = {}, garrison = 200): GameState {
@@ -27,40 +28,41 @@ describe('advanceWorld', () => {
     expect(after.map.clock).toBe(10_000)
   })
 
-  it('on the hour, each village sends a convoy with everything above its stockpile', () => {
-    const after = advanceWorld(gameWith({ copperMine: 1 }, { copper: 600 }), HOUR + 1000)
+  it('every 30 minutes, each village sends a convoy with everything above its stockpile', () => {
+    const after = advanceWorld(gameWith({ copperMine: 1 }, { copper: 600 }), GAP + 1000)
     const convoy = after.map.convoys[0]
     expect(convoy.village).toBe('v1')
-    expect(convoy.load.copper).toBe(3_000)
-    expect(convoy.leftAt).toBe(HOUR)
-    expect(convoy.arrivesAt).toBe(HOUR + tripSeconds(0) * 1000)
+    expect(convoy.load.copper).toBe(1_200)
+    expect(convoy.leftAt).toBe(GAP)
+    expect(convoy.arrivesAt).toBe(GAP + tripSeconds(after.map.villages[0]) * 1000)
     expect(after.map.villages[0].stored.copper).toBeCloseTo(601)
   })
 
   it('sends nothing from a village with nothing above its stockpile', () => {
-    const after = advanceWorld(gameWith({}), HOUR + 1)
+    const after = advanceWorld(gameWith({}), GAP + 1)
     expect(after.map.convoys).toEqual([])
   })
 
   it('adds a convoy’s load to the kingdom only when it arrives', () => {
     const game = gameWith({ copperMine: 1, fletcher: 1 })
-    const arrival = HOUR + tripSeconds(0) * 1000
+    const arrival = GAP + tripSeconds(game.map.villages[0]) * 1000
     const onTheWay = advanceWorld(game, arrival - 1)
     expect(onTheWay.copper).toBe(game.copper)
     expect(onTheWay.map.supplies.arrows).toBe(0)
 
     const arrived = advanceWorld(onTheWay, arrival)
-    expect(arrived.copper).toBe(game.copper + 3_600)
-    expect(arrived.map.supplies.arrows).toBe(360)
-    expect(arrived.map.convoys).toEqual([])
+    expect(arrived.copper).toBe(game.copper + 1_800)
+    expect(arrived.map.supplies.arrows).toBe(180)
+    // The next convoy leaves just as this one arrives (both take 30 minutes), so only the first is gone.
+    expect(arrived.map.convoys.filter((convoy) => convoy.leftAt === GAP)).toEqual([])
   })
 
-  it('works out several hours at once, the same as one step at a time', () => {
+  it('works out several convoy times at once, the same as one step at a time', () => {
     const game = gameWith({ copperMine: 1, temple: 1 })
-    const allAtOnce = advanceWorld(game, 3 * HOUR + 1000)
+    const allAtOnce = advanceWorld(game, 3 * GAP + 1000)
     let stepped = game
-    for (let t = 60_000; t <= 3 * HOUR; t += 60_000) stepped = advanceWorld(stepped, t)
-    stepped = advanceWorld(stepped, 3 * HOUR + 1000)
+    for (let t = 60_000; t <= 3 * GAP; t += 60_000) stepped = advanceWorld(stepped, t)
+    stepped = advanceWorld(stepped, 3 * GAP + 1000)
     expect(stepped.copper).toBe(allAtOnce.copper)
     expect(stepped.map.supplies).toEqual(allAtOnce.map.supplies)
   })
@@ -68,7 +70,7 @@ describe('advanceWorld', () => {
   it('a lost village raid takes everything the village has stored', () => {
     const raided = seedsUntil((seed) => {
       const game = { ...gameWith({ copperMine: 1 }, { copper: 1_000_000 }, 0), seed }
-      const after = advanceWorld(game, HOUR)
+      const after = advanceWorld(game, GAP)
       return after.map.log.some((line) => line.includes('took everything')) ? after : null
     })
     expect(raided.map.villages[0].stored).toEqual(emptyResources())
@@ -77,10 +79,10 @@ describe('advanceWorld', () => {
   it('a lost road raid loses the convoy', () => {
     const robbed = seedsUntil((seed) => {
       const game = { ...gameWith({ copperMine: 1 }, {}, 0), seed }
-      const after = advanceWorld(game, HOUR + tripSeconds(0) * 1000)
+      const after = advanceWorld(game, GAP + tripSeconds(game.map.villages[0]) * 1000)
       return after.map.log.some((line) => line.includes('robbed')) ? after : null
     })
-    expect(robbed.map.convoys.filter((convoy) => convoy.village === 'v1')).toEqual([])
+    expect(robbed.map.convoys.filter((convoy) => convoy.village === 'v1' && convoy.leftAt === GAP)).toEqual([])
     expect(robbed.copper).toBe(0)
   })
 

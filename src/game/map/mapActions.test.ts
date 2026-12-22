@@ -66,10 +66,10 @@ describe('time passing on the map', () => {
     const g = game()
     const village = { ...g.map.villages[0], buildings: { ...g.map.villages[0].buildings, copperMine: 1, garrison: 200 } }
     const withMine = { ...g, map: { ...g.map, villages: [village, ...g.map.villages.slice(1)] } }
-    const after = applyAction(withMine, { type: 'resume', now: 100 * 60 * 60 * 1000 + 30 * 60 * 1000, player: LOCAL_PLAYER })
-    // Only the last 8 hours count: their convoys have arrived, and the last half hour is still in the village.
-    expect(after.map.clock).toBe(100 * 60 * 60 * 1000 + 30 * 60 * 1000)
-    expect(after.map.villages[0].stored.copper).toBeCloseTo(30 * 60)
+    const after = applyAction(withMine, { type: 'resume', now: 100 * 60 * 60 * 1000 + 15 * 60 * 1000, player: LOCAL_PLAYER })
+    // Only the last 8 hours count: their convoys have arrived, and the last 15 minutes (since the last convoy left) is still in the village.
+    expect(after.map.clock).toBe(100 * 60 * 60 * 1000 + 15 * 60 * 1000)
+    expect(after.map.villages[0].stored.copper).toBeCloseTo(15 * 60)
     expect(after.awayEarnings?.copper).toBe(after.copper)
     expect(after.copper).toBeGreaterThan(8 * 60 * 60)
   })

@@ -83,6 +83,9 @@ function upgradeOldSave(data: unknown): unknown {
   if (isRecord(upgraded) && upgraded.version === 14) {
     upgraded = upgradeToVersion15(upgraded)
   }
+  if (isRecord(upgraded) && upgraded.version === 15) {
+    upgraded = upgradeToVersion16(upgraded)
+  }
   return upgraded
 }
 
@@ -347,6 +350,16 @@ function upgradeToVersion15(data: Record<string, unknown>): Record<string, unkno
   if (!battle || !Array.isArray(battle.units)) return { ...data, version: 15 }
   const units = battle.units.map((unit) => (isRecord(unit) ? { ...unit, barrierTurns: 0 } : unit))
   return { ...data, version: 15, activeQuest: { ...(quest as Record<string, unknown>), battle: { ...battle, units } } }
+}
+
+/** Version 16 added the stable. Every village starts with none. */
+function upgradeToVersion16(data: Record<string, unknown>): Record<string, unknown> {
+  const map = data.map
+  if (!isRecord(map) || !Array.isArray(map.villages)) return { ...data, version: 16 }
+  const villages = map.villages.map((village) =>
+    isRecord(village) && isRecord(village.buildings) ? { ...village, buildings: { ...village.buildings, stable: 0 } } : village,
+  )
+  return { ...data, version: 16, map: { ...map, villages } }
 }
 
 /** A quest under way from before supplies, given none (and so is its battle, whose units use no ammo). */

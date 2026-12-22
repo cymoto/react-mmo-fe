@@ -40,7 +40,7 @@ export const RESOURCE_LABELS: Record<ResourceKind, string> = {
 }
 
 /** Every kind of village building. Their numbers are in src/config/buildings.ts. */
-export const BUILDING_KINDS = ['copperMine', 'alchemist', 'fletcher', 'mageOutpost', 'temple', 'garrison'] as const
+export const BUILDING_KINDS = ['copperMine', 'alchemist', 'fletcher', 'mageOutpost', 'temple', 'garrison', 'stable'] as const
 export type BuildingKind = (typeof BUILDING_KINDS)[number]
 
 /** What the config says about one kind of building. */
@@ -50,7 +50,7 @@ export interface BuildingInfo {
   firstCost: number
   /** Each one after that in the same village costs this many times the last. */
   priceGrowth: number
-  /** What it makes, or null for a garrison. */
+  /** What it makes, or null for a garrison or stable (they help in other ways). */
   makes: ResourceKind | null
   /** How much it makes each second. */
   perSecond: number

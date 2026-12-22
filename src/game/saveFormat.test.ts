@@ -254,4 +254,13 @@ describe('save format', () => {
     expect(upgraded.version).toBe(SAVE_VERSION)
     expect(upgraded.activeQuest?.battle?.units[0].barrierTurns).toBe(0)
   })
+
+  it('upgrades a version 15 save: every village gets 0 stables', () => {
+    const game = createNewGame(1000)
+    const villages = game.map.villages.map(({ buildings: { stable: _stable, ...rest }, ...village }) => ({ ...village, buildings: rest }))
+    const oldSave = JSON.stringify({ ...game, version: 15, map: { ...game.map, villages } })
+    const upgraded = readSave(oldSave)!
+    expect(upgraded.version).toBe(SAVE_VERSION)
+    expect(upgraded.map.villages.map((village) => village.buildings.stable)).toEqual([0, 0, 0, 0, 0])
+  })
 })

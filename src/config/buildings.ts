@@ -8,6 +8,7 @@
  *   times the last (1.15 = 15% more).
  * - makes / perSecond: the resource it makes, and how much each second.
  *   A garrison makes nothing; it guards the village and its road instead (see map.ts).
+ *   A stable makes nothing either; it makes the village's convoys faster (see map.ts).
  *
  * A new building also needs adding to the BuildingKind list in src/game/map/resources.ts.
  */
@@ -20,4 +21,5 @@ export const BUILDINGS = {
   mageOutpost: { name: 'Mage outpost', firstCost: 20_000, priceGrowth: 1.15, makes: 'crystals', perSecond: 0.1 },
   temple: { name: 'Temple', firstCost: 15_000, priceGrowth: 1.15, makes: 'reverence', perSecond: 0.1 },
   garrison: { name: 'Garrison', firstCost: 20_000, priceGrowth: 1.15, makes: null, perSecond: 0 },
+  stable: { name: 'Stable', firstCost: 15_000, priceGrowth: 1.15, makes: null, perSecond: 0 },
 } satisfies Record<string, BuildingInfo>

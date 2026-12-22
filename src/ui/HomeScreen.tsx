@@ -63,7 +63,7 @@ function IncomeBreakdown({ state }: { state: GameState }) {
         <span>{formatCoins(BASE_COPPER_PER_SECOND)} per second</span>
       </li>
       <li>
-        <span>Villages (sent by convoy every hour)</span>
+        <span>Villages (sent by convoy every 30 minutes)</span>
         <span>{formatCoins(Math.floor(fromVillages))} per second</span>
       </li>
     </ul>
