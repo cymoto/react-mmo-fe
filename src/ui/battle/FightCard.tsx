@@ -19,6 +19,11 @@ import type { BattleUnit } from '../../battle/units'
 import { ParryPrompt } from './ParryPrompt'
 import { SceneEffect } from './SceneEffect'
 import type { BattleControls } from './useBattleControls'
+import { attackRowFor } from '../../sprites/unitSprites'
+import { SPRITE_LAYOUT } from '../sprites'
+
+/** Each weapon's attack row (swing, shoot or cast), from layout.json. */
+const WEAPON_ROWS: Record<string, string> = Object.fromEntries(SPRITE_LAYOUT.weapons.map((weapon) => [weapon.id, weapon.row]))
 import { UnitSprite } from './UnitSprite'
 
 /** When, after the card opens, the attacker reaches the top of its jump (milliseconds at normal speed; the CSS jump matches it). */
@@ -46,7 +51,7 @@ export function SceneCard({ battle, scene, controls }: { battle: Battle; scene: 
   })
   if (!actor || affected.length === 0) return null
   return (
-    <FightStage battle={battle} actor={actor} title={`${actor.name} ${scene.action}`} terrain={scene.terrain} controls={controls}>
+    <FightStage battle={battle} actor={actor} attackRow={attackRowFor(actor, scene.action, WEAPON_ROWS)} title={`${actor.name} ${scene.action}`} terrain={scene.terrain} controls={controls}>
       {affected.map(({ unit, result }) => (
         <Fighter key={unit.id} battle={battle} unit={unit} role="defender" controls={controls} label={jumped ? resultText(result) : undefined} />
       ))}
@@ -76,6 +81,7 @@ export function ParryCard({ battle, parry, controls }: { battle: Battle; parry: 
     <FightStage
       battle={battle}
       actor={attacker}
+      attackRow={attackRowFor(attacker, 'attacks', WEAPON_ROWS)}
       title={`${attacker.name} attacks ${defender.name}`}
       terrain={terrainAt(battle.map, defender.tile)}
       controls={controls}
@@ -88,13 +94,15 @@ export function ParryCard({ battle, parry, controls }: { battle: Battle; parry: 
 }
 
 /** The card itself: background, the one acting on the left, the ones affected (children) on the right, and what goes under them. */
-function FightStage(props: { battle: Battle; actor: BattleUnit; title: string; terrain: Terrain; controls: BattleControls; children: ReactNode; below?: ReactNode }) {
-  const { battle, actor, title, terrain, controls, children, below } = props
+function FightStage(props: { battle: Battle; actor: BattleUnit; attackRow: string; title: string; terrain: Terrain; controls: BattleControls; children: ReactNode; below?: ReactNode }) {
+  const { battle, actor, attackRow, title, terrain, controls, children, below } = props
+  // The one acting plays its attack row once, over the length of its jump.
+  const attackMs = JUMP_MS * useFightTime()
   return (
     // The jump's length follows the fight speed setting (see settings.tsx).
     <div className="fight-card" role="dialog" aria-label={title} style={{ '--jump-time': `${JUMP_MS * useFightTime()}ms` } as CSSProperties}>
       <div className="fight-stage" style={{ backgroundImage: `url('${BACKGROUNDS[terrain]}')` }}>
-        <Fighter battle={battle} unit={actor} role="attacker" controls={controls} />
+        <Fighter battle={battle} unit={actor} role="attacker" controls={controls} row={attackRow} durationMs={attackMs} />
         <div className="fight-group">{children}</div>
       </div>
       <p className="fight-title">{title}</p>
@@ -108,14 +116,14 @@ function FightStage(props: { battle: Battle; actor: BattleUnit; title: string; t
  * the other side: heroes are drawn facing right and enemies facing left, so an enemy on the
  * left or a hero on the right gets mirrored.
  */
-function Fighter(props: { battle: Battle; unit: BattleUnit; role: 'attacker' | 'defender'; controls: BattleControls; label?: string }) {
-  const { battle, unit, role, controls, label } = props
+function Fighter(props: { battle: Battle; unit: BattleUnit; role: 'attacker' | 'defender'; controls: BattleControls; label?: string; row?: string; durationMs?: number }) {
+  const { battle, unit, role, controls, label, row, durationMs } = props
   const facesWrongWay = role === 'attacker' ? unit.side === 'enemy' : unit.side === 'party'
   const partyIndex = battle.units.filter((u) => u.side === 'party').findIndex((u) => u.id === unit.id)
   return (
     <div className={`fighter fighter-${role}`}>
       <div className={facesWrongWay ? 'fighter-body fighter-mirrored' : 'fighter-body'}>
-        <UnitSprite unit={unit} partyIndex={partyIndex} gear={controls.gearOf(unit)} />
+        <UnitSprite unit={unit} partyIndex={partyIndex} gear={controls.gearOf(unit)} row={row} once={row !== undefined} durationMs={durationMs} />
       </div>
       {label && <span className="fighter-label">{label}</span>}
     </div>

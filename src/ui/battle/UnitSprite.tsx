@@ -1,5 +1,10 @@
 /**
- * Pictures for units on the grid.
+ * Pictures for units on the grid and on fight cards.
+ *
+ * Every unit is drawn from its animated sprite sheets (see SpriteFigure.tsx):
+ * a hero as body, armor and weapon layers; an enemy as its own sheet. `row`
+ * picks the animation (idle by default), and `once` plays it one time.
+ * The still pictures below are only a fallback for an enemy with no sheet.
  *
  * - An adventurer wearing armor is drawn as that armor's picture (the same
  *   one the Armory shows), with their weapon's picture beside them.
@@ -12,11 +17,22 @@
 import type { BattleUnit } from '../../battle/units'
 import type { EquippedGear } from '../../gear/gear'
 import { enemyArt, enemyWeaponArt, gearArt } from '../art'
+import { spriteLayersFor } from '../../sprites/unitSprites'
+import { hasEnemySheet, SpriteFigure } from './SpriteFigure'
 
 /** One colour per party slot, so each adventurer is easy to tell apart. */
 const PARTY_COLORS = ['#14b8a6', '#f5c542', '#c084fc', '#60a5fa']
 
-export function UnitSprite({ unit, partyIndex, gear = null }: { unit: BattleUnit; partyIndex: number; gear?: EquippedGear | null }) {
+export function UnitSprite(props: { unit: BattleUnit; partyIndex: number; gear?: EquippedGear | null; row?: string; once?: boolean; durationMs?: number }) {
+  const { unit, partyIndex, gear = null, row = 'idle', once = false, durationMs } = props
+  if (unit.side === 'party' || hasEnemySheet(unit.kind)) {
+    return <SpriteFigure layers={spriteLayersFor(unit, gear?.armor ?? null)} row={row} once={once} durationMs={durationMs} />
+  }
+  return <StillSprite unit={unit} partyIndex={partyIndex} gear={gear} />
+}
+
+/** The old still pictures, kept as a fallback. */
+function StillSprite({ unit, partyIndex, gear }: { unit: BattleUnit; partyIndex: number; gear: EquippedGear | null }) {
   if (unit.side === 'party' && gear?.armor) return <GearFigure gear={gear} />
   if (unit.side === 'party') return <Hero color={PARTY_COLORS[partyIndex % PARTY_COLORS.length]} />
   return <EnemyFigure kind={unit.kind} />

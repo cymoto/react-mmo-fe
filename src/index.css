@@ -732,3 +732,23 @@ body {
 .party-picker .hero-portrait,
 .portrait-name .hero-portrait { width: 26px; height: 26px; margin-right: 6px; }
 .portrait-name { display: inline-flex; align-items: center; }
+
+/* A unit drawn from its sprite sheets (see SpriteFigure.tsx): square layers stacked on top of each other,
+   each sliding its sheet sideways in 4 steps to play one row of frames. */
+.sprite-figure { position: relative; aspect-ratio: 1; }
+.sprite-layer {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  animation-name: sprite-frames;
+  animation-timing-function: steps(4, jump-none);
+  animation-fill-mode: forwards;
+}
+@keyframes sprite-frames {
+  from { background-position-x: 0%; }
+  to { background-position-x: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sprite-layer { animation: none; }
+}

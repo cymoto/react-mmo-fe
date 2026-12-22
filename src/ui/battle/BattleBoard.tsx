@@ -125,7 +125,8 @@ function UnitOnBoard({ unit, battle, controls }: { unit: BattleUnit; battle: Bat
       title={`${unit.name}: ${unit.hp} / ${unit.maxHp} HP${hasBarrier(unit) ? `, Barrier for ${unit.barrierTurns} more turns` : ''}`}
       style={{ left: `${(tile.x * 100) / cols}%`, top: `${(tile.y * 100) / rows}%`, width: `${100 / cols}%`, height: `${100 / rows}%` }}
     >
-      <UnitSprite unit={unit} partyIndex={partyIndex} gear={controls.gearOf(unit)} />
+      {/* The adventurer walking along the arrow plays the walk row; everyone else stands idle. */}
+      <UnitSprite unit={unit} partyIndex={partyIndex} gear={controls.gearOf(unit)} row={isWalking(controls, unit) ? 'walk' : 'idle'} />
       {/* Enemies show when they act on their turn: 1 goes first. */}
       {unit.side === 'enemy' && <span className="unit-turn-order">{enemyTurnOrder(battle).indexOf(unit.id) + 1}</span>}
       <div className="unit-hp">
@@ -133,6 +134,11 @@ function UnitOnBoard({ unit, battle, controls }: { unit: BattleUnit; battle: Bat
       </div>
     </div>
   )
+}
+
+/** True while this adventurer is stepping along the arrow. */
+function isWalking(controls: BattleControls, unit: BattleUnit): boolean {
+  return controls.mode.kind === 'walking' && controls.mode.unit === unit.id
 }
 
 /** The gold arrow, as a line through the middle of each tile on the path, with a head at the end. */
