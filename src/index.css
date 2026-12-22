@@ -676,3 +676,6 @@ body {
 .save-bar { margin: -8px 0 12px; font-size: 14px; color: var(--soft); }
 .save-bar a.small-button { display: inline-block; text-decoration: none; }
 .save-bar-error { color: #f87171; }
+
+/* A quest choice's success chance and why, in a softer colour after its label. */
+.story-odds { color: var(--soft); font-weight: normal; }

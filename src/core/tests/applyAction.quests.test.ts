@@ -8,6 +8,7 @@ import { applyAction } from '../applyAction'
 import { playBattle } from '../../battle/tests/testBattlePlayer'
 import { createNewGame, type GameState } from '../gameState'
 import { QUEST_BOARD_SIZE } from '../../quests/questBoard'
+import { choiceOddsAt } from '../../quests/questRun'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 
 const START = 1_766_282_400_000
@@ -45,6 +46,12 @@ describe('a whole quest with the real events', () => {
         continue
       }
       expect(quest.event.choices.length).toBeGreaterThan(0)
+      // Every choice's odds can be worked out (or there are none), and looking at them changes nothing.
+      quest.event.choices.forEach((_, index) => {
+        const odds = choiceOddsAt(state, index)
+        if (odds) expect(odds.chance).toBeGreaterThanOrEqual(0)
+      })
+      expect(state.activeQuest).toBe(quest)
       // No blank is left unfilled in what the player reads.
       expect(quest.event.text).not.toMatch(/\{\w+\}/)
       quest.event.choices.forEach((c) => expect(c.label).not.toMatch(/\{\w+\}/))

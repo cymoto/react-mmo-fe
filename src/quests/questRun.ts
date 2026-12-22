@@ -22,6 +22,7 @@ import { maxHp } from '../heroes/stats'
 import { composeEvent } from './story/composeEvent'
 import { checkCondition } from './story/conditions'
 import { copyRun, emptyNextFight, type StoryContext, type StoryRun } from './story/context'
+import { choiceOdds, type ChoiceOdds } from './story/odds'
 import { runSteps } from './story/effects'
 import { partyWords } from './story/party'
 import { groupOf, pickEvent } from './story/pickEvent'
@@ -205,6 +206,16 @@ function storyContext(quest: Omit<ActiveQuest, 'event'>, state: GameState): Stor
     lines: [],
     words: { place: quest.place, villain: quest.villain },
   }
+}
+
+/**
+ * The success chance of one of the current event's choices, and why (see story/odds.ts),
+ * for the screen to show beside it. Null when the choice always goes the same way.
+ */
+export function choiceOddsAt(state: GameState, choiceIndex: number): ChoiceOdds | null {
+  const quest = state.activeQuest
+  const choice = quest?.event.choices[choiceIndex]
+  return quest && choice ? choiceOdds(choice, storyContext(quest, state)) : null
 }
 
 /** Just the parts of a quest that story effects change. */

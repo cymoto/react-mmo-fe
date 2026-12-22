@@ -1,6 +1,7 @@
 import { LOCAL_PLAYER } from '../core/actions'
 import { findAdventurer } from '../heroes/adventurers'
-import type { ActiveQuest } from '../quests/questRun'
+import { choiceOddsAt, type ActiveQuest } from '../quests/questRun'
+import { describeOdds, type ChoiceOdds } from '../quests/story/odds'
 import { maxHp, STAT_INFO, STAT_NAMES, type Stats } from '../heroes/stats'
 import { eventArt } from './art'
 import { BattleView } from './battle/BattleView'
@@ -58,10 +59,17 @@ function Choices({ quest, game }: { quest: ActiveQuest; game: Game }) {
       {quest.event.choices.map((choice, index) => (
         <button key={index} type="button" className="small-button story-choice" onClick={() => pick(index)}>
           {choice.label}
+          <ChoiceOddsNote odds={choiceOddsAt(game.state, index)} />
         </button>
       ))}
     </div>
   )
+}
+
+/** "(Bill, 5 STR, 50% success chance)" after a choice whose result hangs on a check or a stat. */
+function ChoiceOddsNote({ odds }: { odds: ChoiceOdds | null }) {
+  if (!odds) return null
+  return <span className="story-odds"> ({describeOdds(odds)})</span>
 }
 
 /** What happened after the choice, then Continue (or Head home after the last stop). */

@@ -71,7 +71,7 @@ function conditionList(value: unknown): Condition[] {
 }
 
 /** The party members a "who" names, using the same names as effect targets. Default: the party. */
-function membersIn(who: unknown, ctx: StoryContext): PartyMember[] {
+export function membersIn(who: unknown, ctx: StoryContext): PartyMember[] {
   const ids = findTargets(typeof who === 'string' ? who : undefined, ctx)
   return partyMembers(ctx).filter((member) => ids.includes(member.id))
 }
@@ -86,7 +86,7 @@ function statInRange(member: PartyMember, c: Record<string, unknown>): boolean {
 }
 
 /** base + perPoint × the best value of that stat in "who", kept between 0 and 1. */
-function statChanceOf(c: Record<string, unknown>, ctx: StoryContext): number {
+export function statChanceOf(c: Record<string, unknown>, ctx: StoryContext): number {
   const stat = statForCode(c.statChance)
   const best = stat ? Math.max(0, ...membersIn(c.who, ctx).map((member) => member.stats[stat])) : 0
   const chance = Number(c.base ?? 0) + Number(c.perPoint ?? 0) * best
