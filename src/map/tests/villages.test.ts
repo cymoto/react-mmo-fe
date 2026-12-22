@@ -1,33 +1,54 @@
 import { describe, expect, it } from 'vitest'
-import { buildingCost, newVillage, villageRates } from '../villages'
+import { buildingCost, newVillage, produce, villageRates } from '../villages'
+import { testVillage, withBuildings } from './testMap'
 
-describe('villages', () => {
-  it('a new village has no buildings, nothing stored and no stockpile set', () => {
+describe('a new village', () => {
+  it('has no buildings, nothing stored, no stockpile set, no mood and no bandit camp', () => {
     const village = newVillage('v1', 'Ashford')
+    expect(village.id).toBe('v1')
     expect(village.name).toBe('Ashford')
     expect(Object.values(village.buildings).every((count) => count === 0)).toBe(true)
     expect(Object.values(village.stored).every((amount) => amount === 0)).toBe(true)
     expect(Object.values(village.stockpile).every((amount) => amount === 0)).toBe(true)
+    expect(village.mood).toBeNull()
+    expect(village.banditCamp).toBe(false)
   })
+})
 
+describe('villageRates', () => {
   it('makes what its buildings make, each second', () => {
-    const village = { ...newVillage('v1', 'Ashford'), buildings: { ...newVillage('v1', 'x').buildings, copperMine: 2, fletcher: 3 } }
-    const rates = villageRates(village)
+    const rates = villageRates(testVillage({ copperMine: 2, fletcher: 3 }))
     expect(rates.copper).toBe(2)
     expect(rates.arrows).toBeCloseTo(0.3)
     expect(rates.gunpowder).toBe(0)
   })
 
-  it('a garrison makes nothing', () => {
-    const village = { ...newVillage('v1', 'Ashford'), buildings: { ...newVillage('v1', 'x').buildings, garrison: 4 } }
+  it('a garrison or a stable makes nothing', () => {
+    const village = testVillage({ garrison: 4, stable: 2 })
     expect(Object.values(villageRates(village)).every((rate) => rate === 0)).toBe(true)
   })
+})
 
+describe('buildingCost', () => {
   it('each building costs 15% more than the last of its kind in the same village', () => {
-    const village = newVillage('v1', 'Ashford')
+    const village = testVillage()
     expect(buildingCost(village, 'copperMine')).toBe(10_000)
-    const withTwo = { ...village, buildings: { ...village.buildings, copperMine: 2 } }
+    const withTwo = withBuildings(village, { copperMine: 2 })
     expect(buildingCost(withTwo, 'copperMine')).toBe(13_225)
     expect(buildingCost(withTwo, 'fletcher')).toBe(10_000)
+  })
+})
+
+describe('produce', () => {
+  it('adds what the village makes over that many seconds to what it has stored', () => {
+    const after = produce(testVillage({ copperMine: 2, fletcher: 1 }), 30)
+    expect(after.stored.copper).toBe(60)
+    expect(after.stored.arrows).toBeCloseTo(3)
+  })
+
+  it('gives back the same village when no time passed', () => {
+    const village = testVillage({ copperMine: 1 })
+    expect(produce(village, 0)).toBe(village)
+    expect(produce(village, -5)).toBe(village)
   })
 })

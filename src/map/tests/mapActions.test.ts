@@ -1,22 +1,40 @@
 import { describe, expect, it } from 'vitest'
 import { LOCAL_PLAYER } from '../../core/actions'
 import { applyAction } from '../../core/applyAction'
+import { createNewGame, type GameState } from '../../core/gameState'
+import { KINGDOM_NAME_MAX } from '../mapActions'
 import { villageRates } from '../villages'
-import { createNewGame } from '../../core/gameState'
+import { firstVillageOfNewGame, gameWithFirstVillage, withBuildings } from './testMap'
 
-const START = 0
-const game = () => createNewGame(START, 1)
+const HOUR = 60 * 60 * 1000
+const game = () => createNewGame(0, 1)
+
+/** A new game whose first village has these buildings. */
+function gameWithFirstVillageBuildings(buildings: Parameters<typeof withBuildings>[1]): GameState {
+  return gameWithFirstVillage(withBuildings(firstVillageOfNewGame(), buildings))
+}
+
+/** Names the kingdom through applyAction. */
+const nameKingdom = (state: GameState, name: string) => applyAction(state, { type: 'nameKingdom', name, player: LOCAL_PLAYER })
+
+/** Sets the first village's stockpile of a resource through applyAction. */
+const setStockpile = (state: GameState, resource: string, amount: number) =>
+  applyAction(state, { type: 'setStockpile', village: 'v1', resource: resource as never, amount, player: LOCAL_PLAYER })
 
 describe('naming the kingdom', () => {
   it('saves the name, without spaces at the ends', () => {
-    const after = applyAction(game(), { type: 'nameKingdom', name: '  Avalon ', player: LOCAL_PLAYER })
-    expect(after.map.kingdomName).toBe('Avalon')
+    expect(nameKingdom(game(), '  Avalon ').map.kingdomName).toBe('Avalon')
   })
 
   it('ignores an empty name and keeps names short', () => {
-    expect(applyAction(game(), { type: 'nameKingdom', name: '   ', player: LOCAL_PLAYER }).map.kingdomName).toBeNull()
-    const long = applyAction(game(), { type: 'nameKingdom', name: 'x'.repeat(80), player: LOCAL_PLAYER })
-    expect(long.map.kingdomName).toHaveLength(30)
+    expect(nameKingdom(game(), '   ').map.kingdomName).toBeNull()
+    expect(nameKingdom(game(), 'x'.repeat(80)).map.kingdomName).toHaveLength(KINGDOM_NAME_MAX)
+    expect(KINGDOM_NAME_MAX).toBe(30)
+  })
+
+  it('gives back the very same state when the name is ignored', () => {
+    const g = game()
+    expect(nameKingdom(g, '')).toBe(g)
   })
 })
 
@@ -41,46 +59,42 @@ describe('building in a village', () => {
 
 describe('setting a stockpile', () => {
   it('sets how much of a resource the village keeps, as a whole number', () => {
-    const after = applyAction(game(), { type: 'setStockpile', village: 'v1', resource: 'arrows', amount: 50.7, player: LOCAL_PLAYER })
-    expect(after.map.villages[0].stockpile.arrows).toBe(50)
+    expect(setStockpile(game(), 'arrows', 50.7).map.villages[0].stockpile.arrows).toBe(50)
   })
 
-  it('never goes below 0 and ignores a resource that isn’t real', () => {
-    const negative = applyAction(game(), { type: 'setStockpile', village: 'v1', resource: 'arrows', amount: -5, player: LOCAL_PLAYER })
-    expect(negative.map.villages[0].stockpile.arrows).toBe(0)
+  it('never goes below 0, and counts something that isn’t a number as 0', () => {
+    expect(setStockpile(game(), 'arrows', -5).map.villages[0].stockpile.arrows).toBe(0)
+    expect(setStockpile(game(), 'arrows', NaN).map.villages[0].stockpile.arrows).toBe(0)
+  })
+
+  it('ignores a resource or village that isn’t real', () => {
     const g = game()
-    expect(applyAction(g, { type: 'setStockpile', village: 'v1', resource: 'gold' as never, amount: 5, player: LOCAL_PLAYER })).toBe(g)
+    expect(setStockpile(g, 'gold', 5)).toBe(g)
+    expect(applyAction(g, { type: 'setStockpile', village: 'v9', resource: 'arrows', amount: 5, player: LOCAL_PLAYER })).toBe(g)
   })
 })
 
 describe('time passing on the map', () => {
   it('a tick runs the world map too', () => {
-    const g = game()
-    const village = { ...g.map.villages[0], buildings: { ...g.map.villages[0].buildings, copperMine: 1 } }
-    const withMine = { ...g, map: { ...g.map, villages: [village, ...g.map.villages.slice(1)] } }
-    const after = applyAction(withMine, { type: 'tick', now: 5_000, player: LOCAL_PLAYER })
+    const after = applyAction(gameWithFirstVillageBuildings({ copperMine: 1 }), { type: 'tick', now: 5_000, player: LOCAL_PLAYER })
     expect(after.copper).toBe(5)
     expect(after.map.villages[0].stored.copper).toBeCloseTo(5)
   })
 
   it('after a long time away, the map only counts the last 8 hours', () => {
-    const g = game()
-    const village = { ...g.map.villages[0], buildings: { ...g.map.villages[0].buildings, copperMine: 1, garrison: 200 } }
-    const withMine = { ...g, map: { ...g.map, villages: [village, ...g.map.villages.slice(1)] } }
-    const after = applyAction(withMine, { type: 'resume', now: 100 * 60 * 60 * 1000 + 15 * 60 * 1000, player: LOCAL_PLAYER })
+    const returnAt = 100 * HOUR + 15 * 60 * 1000
+    const after = applyAction(gameWithFirstVillageBuildings({ copperMine: 1, garrison: 200 }), { type: 'resume', now: returnAt, player: LOCAL_PLAYER })
     // Only the last 8 hours count: their convoys have arrived, and the last 15 minutes (since the last convoy left) is still in the village.
     // (A festival or sickness may be going on, so it's 15 minutes at the village's rate right now.)
-    expect(after.map.clock).toBe(100 * 60 * 60 * 1000 + 15 * 60 * 1000)
+    expect(after.map.clock).toBe(returnAt)
     expect(after.map.villages[0].stored.copper).toBeCloseTo(15 * 60 * villageRates(after.map.villages[0]).copper)
     expect(after.awayEarnings?.copper).toBe(after.copper)
     expect(after.copper).toBeGreaterThan(8 * 60 * 60)
   })
 
   it('the away report says how many convoys came, what supplies they brought, and how the raids went', () => {
-    const g = game()
-    const village = { ...g.map.villages[0], buildings: { ...g.map.villages[0].buildings, copperMine: 1, fletcher: 1, garrison: 200 } }
-    const withShops = { ...g, map: { ...g.map, villages: [village, ...g.map.villages.slice(1)] } }
-    const after = applyAction(withShops, { type: 'resume', now: 3 * 60 * 60 * 1000 + 1000, player: LOCAL_PLAYER })
+    const withShops = gameWithFirstVillageBuildings({ copperMine: 1, fletcher: 1, garrison: 200 })
+    const after = applyAction(withShops, { type: 'resume', now: 3 * HOUR + 1000, player: LOCAL_PLAYER })
     const report = after.awayEarnings!
     // Convoys leave every 30 minutes and take 1.5 hours, so the ones that left at 0:30, 1:00 and 1:30 have arrived after 3 hours.
     expect(report.convoys).toBe(3)

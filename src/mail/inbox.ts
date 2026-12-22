@@ -26,7 +26,7 @@ export interface Inbox {
   seed: number
 }
 
-/** An empty inbox whose clock starts at `now`. */
+/** An empty inbox whose clock starts at `now`. (`>>> 0` turns the seed into a whole number from 0 up, the kind the dice use.) */
 export function newInbox(now: number, seed: number): Inbox {
   return { letters: [], nextLetterNumber: 1, clock: now, seed: seed >>> 0 }
 }
@@ -51,7 +51,7 @@ export function withoutLetter(inbox: Inbox, id: string): Inbox {
   return { ...inbox, letters: inbox.letters.filter((letter) => letter.id !== id) }
 }
 
-/** The inbox without the offers that have run out by `time`. */
+/** The inbox without the offers that have run out by `time` (an offer that runs out exactly at `time` is gone). */
 export function withoutExpired(inbox: Inbox, time: number): Inbox {
   return { ...inbox, letters: inbox.letters.filter((letter) => letter.expiresAt > time) }
 }

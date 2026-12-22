@@ -11,7 +11,11 @@ import { BANDIT_CAMP_CHANCE } from '../config/map'
 import type { SeededDice } from '../core/random'
 import type { Village } from './villages'
 
-/** True if bandits set up camp on this village's road now (only where there's no camp yet). */
+/**
+ * True if bandits set up camp on this village's road now (only where there's no camp yet).
+ * A road that already has a camp rolls no dice at all, which keeps the
+ * order of rolls (and so saved games) the same.
+ */
 export function rollBanditCamp(village: Village, dice: SeededDice): boolean {
   return !village.banditCamp && dice.next() < BANDIT_CAMP_CHANCE
 }

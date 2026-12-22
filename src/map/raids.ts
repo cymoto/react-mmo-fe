@@ -25,24 +25,33 @@ import { storedItems } from './resources'
 import { moodRaids } from './villageMoods'
 import type { Village } from './villages'
 
-/** The chance (0 to 1) raiders hit this village in a given hour. */
+/** The chance (0 to 1) raiders hit this village each time its convoy is due to leave (every 30 minutes). */
 export function villageRaidChance(village: Village): number {
-  return VILLAGE_RAID_CHANCE * garrisonCut(village) * moodRaids(village)
+  return VILLAGE_RAID_CHANCE * garrisonRaidShare(village) * moodRaids(village)
 }
 
-/** The chance (0 to 1) raiders rob a convoy from this village on its trip. */
+/**
+ * The chance (0 to 1) raiders rob a convoy from this village on its trip.
+ * The village's mood changes the usual road chance, a bandit camp adds to it,
+ * and then the garrisons cut the total. It never goes above 1 (certain).
+ */
 export function roadRaidChance(village: Village): number {
-  const camp = village.banditCamp ? BANDIT_CAMP_ROAD_RAID : 0
-  return Math.min(1, (ROAD_RAID_CHANCE * moodRaids(village) + camp) * garrisonCut(village))
+  const usualChance = ROAD_RAID_CHANCE * moodRaids(village)
+  return Math.min(1, (usualChance + banditCampExtra(village)) * garrisonRaidShare(village))
 }
 
-/** The chance (0 to 1) this village beats off a raid, from what it has stored. */
+/** The chance (0 to 1) this village beats off a raid, from what it has stored: a base chance plus a little per 100 items, up to a limit. */
 export function defenseChance(village: Village): number {
-  const hundreds = Math.floor(storedItems(village.stored, COPPER_PER_STORED_ITEM) / 100)
-  return Math.min(DEFENSE_MAX, DEFENSE_BASE + hundreds * DEFENSE_PER_100_STORED)
+  const hundredsStored = Math.floor(storedItems(village.stored, COPPER_PER_STORED_ITEM) / 100)
+  return Math.min(DEFENSE_MAX, DEFENSE_BASE + hundredsStored * DEFENSE_PER_100_STORED)
 }
 
-/** How much of the raid chance is left after the village's garrisons. */
-function garrisonCut(village: Village): number {
+/** How much of the raid chance is left after the village's garrisons (each keeps GARRISON_RAID_KEEP of it, so 2 garrisons at 0.8 leave 0.64). */
+function garrisonRaidShare(village: Village): number {
   return GARRISON_RAID_KEEP ** village.buildings.garrison
+}
+
+/** What a bandit camp on the village's road adds to the road raid chance (0 with no camp). */
+function banditCampExtra(village: Village): number {
+  return village.banditCamp ? BANDIT_CAMP_ROAD_RAID : 0
 }

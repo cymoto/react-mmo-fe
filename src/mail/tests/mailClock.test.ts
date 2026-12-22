@@ -32,6 +32,24 @@ describe('advanceMail', () => {
     }
   })
 
+  it('rolls no dice while the inbox is full, so a full inbox doesn’t use up rolls', () => {
+    const game = createNewGame(0, 1)
+    const neverRunsOut = Array.from({ length: MAX_OPEN_TRADE_OFFERS }, (_, i) => makeTestOffer({ id: `m${i}`, expiresAt: 1e15 }))
+    const full = { ...game, mail: { ...game.mail, letters: neverRunsOut } }
+    const after = advanceMail(full, 10 * HOUR)
+    expect(after.mail.seed).toBe(full.mail.seed)
+    expect(after.mail.letters).toEqual(neverRunsOut)
+  })
+
+  it('numbers new letters on from the inbox’s next letter number', () => {
+    const game = createNewGame(0, 1)
+    let after = { ...game, mail: { ...game.mail, nextLetterNumber: 40 } }
+    // Half hour by half hour until the first letter comes.
+    for (let time = TRADE_OFFER_EVERY_MS; after.mail.letters.length === 0 && time <= 24 * HOUR; time += TRADE_OFFER_EVERY_MS) after = advanceMail(after, time)
+    expect(after.mail.letters.map((letter) => letter.id)).toEqual(['m40'])
+    expect(after.mail.nextLetterNumber).toBe(41)
+  })
+
   it('takes back offers once they run out', () => {
     const game = createNewGame(0, 1)
     const old = makeTestOffer({ id: 'old', sentAt: 0, expiresAt: TRADE_OFFER_LIFETIME_MS })

@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { CONVOY_EVERY_MS } from '../../config/map'
-import { createNewGame, type GameState } from '../../core/gameState'
+import { type GameState } from '../../core/gameState'
 import { emptyResources } from '../resources'
 import { tripSeconds } from '../convoys'
 import { advanceWorld } from '../worldClock'
+import { firstVillageOfNewGame, gameWithFirstVillage, seedsUntil } from './testMap'
 import type { Village } from '../villages'
 
 /** The time between convoys (30 minutes). */
@@ -11,14 +12,21 @@ const GAP = CONVOY_EVERY_MS
 
 /** A new game at time 0 whose first village has these buildings (and so many garrisons that it's never raided). */
 function gameWith(buildings: Partial<Village['buildings']>, stockpile: Partial<Village['stockpile']> = {}, garrison = 200): GameState {
-  const game = createNewGame(0, 1)
-  const [first, ...rest] = game.map.villages
+  const first = firstVillageOfNewGame()
   const village: Village = {
     ...first,
     buildings: { ...first.buildings, garrison, ...buildings },
     stockpile: { ...first.stockpile, ...stockpile },
   }
-  return { ...game, map: { ...game.map, villages: [village, ...rest] } }
+  return gameWithFirstVillage(village)
+}
+
+/** The game advanced to the first convoy time, for each seed until `happened` is true of it. Finds rare dice rolls, like raids. */
+function firstConvoyTimeWhere(game: GameState, happened: (after: GameState) => boolean): GameState {
+  return seedsUntil((seed) => {
+    const after = advanceWorld({ ...game, seed }, GAP)
+    return happened(after) ? after : null
+  })
 }
 
 describe('advanceWorld', () => {
@@ -77,12 +85,26 @@ describe('advanceWorld', () => {
   })
 
   it('a lost village raid takes everything the village has stored', () => {
-    const raided = seedsUntil((seed) => {
-      const game = { ...gameWith({ copperMine: 1 }, { copper: 1_000_000 }, 0), seed }
-      const after = advanceWorld(game, GAP)
-      return after.map.log.some((line) => line.includes('took everything')) ? after : null
-    })
+    const game = gameWith({ copperMine: 1 }, { copper: 1_000_000 }, 0)
+    const raided = firstConvoyTimeWhere(game, (after) => after.map.log.some((line) => line.includes('took everything')))
     expect(raided.map.villages[0].stored).toEqual(emptyResources())
+    expect(raided.map.tally.raidsLost).toBe(1)
+  })
+
+  it('a village that beats off a raid keeps what it has stored', () => {
+    const game = gameWith({ copperMine: 1 }, { copper: 1_000_000 }, 0)
+    const name = game.map.villages[0].name
+    const defended = firstConvoyTimeWhere(game, (after) => after.map.log.includes(`${name} beat off a raid.`))
+    expect(defended.map.villages[0].stored.copper).toBeCloseTo(GAP / 1000)
+    expect(defended.map.tally.raidsBeaten).toBeGreaterThan(0)
+  })
+
+  it('a village with nothing stored is never raided', () => {
+    const game = gameWith({}, {}, 0)
+    for (let seed = 0; seed < 200; seed++) {
+      const after = advanceWorld({ ...game, seed }, 4 * GAP)
+      expect(after.map.tally.raidsBeaten + after.map.tally.raidsLost).toBe(0)
+    }
   })
 
   it('a lost road raid loses the convoy', () => {
@@ -101,12 +123,3 @@ describe('advanceWorld', () => {
     expect(advanceWorld(game, 1_000)).toBe(game)
   })
 })
-
-/** Tries seeds 0, 1, 2... until `check` gives back a state, and returns it. */
-function seedsUntil(check: (seed: number) => GameState | null): GameState {
-  for (let seed = 0; seed < 500; seed++) {
-    const found = check(seed)
-    if (found) return found
-  }
-  throw new Error('No seed in 500 did it')
-}

@@ -1,7 +1,8 @@
 /**
  * Trade offers: another kingdom offers some of one resource for some of
  * another, like "Valdor offers 200 arrows for 15 bronze". The player can
- * accept (if they have what's asked for) or deny.
+ * accept (if they have what's asked for) or deny: that part is in trading.ts.
+ * This file says what an offer is and how a new one is rolled.
  *
  * Offers are rolled with the seeded dice, but kept fair:
  * 1. Pick what they want and what they give: two different resources.
@@ -18,12 +19,13 @@ import {
   TRADE_VALUE_MAX,
   TRADE_VALUE_MIN,
 } from '../config/mail'
-import type { AcceptTradeAction, DenyTradeAction } from '../core/actions'
-import type { GameState } from '../core/gameState'
 import type { SeededDice } from '../core/random'
-import { RESOURCE_KINDS, RESOURCE_LABELS, type ResourceKind } from '../map/resources'
-import { findLetter, withoutLetter } from './inbox'
+import { RESOURCE_KINDS, type ResourceKind } from '../map/resources'
 import { rollKingdomName } from './kingdomNames'
+
+// Accepting and denying used to live in this file, and other code still
+// imports them from here, so they're passed on from trading.ts.
+export { acceptTrade, cantAcceptReason, denyTrade } from './trading'
 
 /** An amount of one resource, like 200 arrows. */
 export interface Goods {
@@ -53,7 +55,11 @@ export function offerValue(goods: Goods): number {
   return goods.amount * RESOURCE_VALUES[goods.resource]
 }
 
-/** A new, fair trade offer sent at `sentAt`. */
+/**
+ * A new, fair trade offer sent at `sentAt`.
+ * The dice are rolled in this order: the kingdom's name, the two resources,
+ * how much they want, then how fair the offer is.
+ */
 export function rollTradeOffer(dice: SeededDice, id: string, sentAt: number): TradeOffer {
   const from = rollKingdomName(dice)
   const { wantKind, giveKind } = pickTwoKinds(dice)
@@ -71,56 +77,26 @@ function pickTwoKinds(dice: SeededDice): { wantKind: ResourceKind; giveKind: Res
 
 /** How much they want: worth a random amount between the smallest and biggest trade. */
 function rollWants(dice: SeededDice, kind: ResourceKind): Goods {
-  const unit = RESOURCE_VALUES[kind]
-  const target = dice.rollBetween(TRADE_VALUE_MIN, TRADE_VALUE_MAX)
+  const unitValue = RESOURCE_VALUES[kind]
+  const targetValue = dice.rollBetween(TRADE_VALUE_MIN, TRADE_VALUE_MAX)
   // Whole items only, and still inside the limits after rounding.
-  const amount = clamp(Math.round(target / unit), Math.ceil(TRADE_VALUE_MIN / unit), Math.floor(TRADE_VALUE_MAX / unit))
-  return { resource: kind, amount }
+  const fewest = Math.ceil(TRADE_VALUE_MIN / unitValue)
+  const most = Math.floor(TRADE_VALUE_MAX / unitValue)
+  return { resource: kind, amount: clamp(Math.round(targetValue / unitValue), fewest, most) }
 }
 
 /** How much they give: worth a random share (0.8 to 1.3) of what they want, in whole items. */
 function sizeGives(dice: SeededDice, kind: ResourceKind, wantedValue: number): Goods {
-  const unit = RESOURCE_VALUES[kind]
+  const unitValue = RESOURCE_VALUES[kind]
+  // A random number between the fairness limits, like 1.07 (they give 7% more than they take).
   const fairness = TRADE_FAIRNESS_MIN + dice.next() * (TRADE_FAIRNESS_MAX - TRADE_FAIRNESS_MIN)
   // Rounding to whole items could push it just outside the fair range, so keep it inside.
-  const fewest = Math.ceil((wantedValue * TRADE_FAIRNESS_MIN) / unit)
-  const most = Math.floor((wantedValue * TRADE_FAIRNESS_MAX) / unit)
-  return { resource: kind, amount: clamp(Math.round((wantedValue * fairness) / unit), fewest, most) }
+  const fewest = Math.ceil((wantedValue * TRADE_FAIRNESS_MIN) / unitValue)
+  const most = Math.floor((wantedValue * TRADE_FAIRNESS_MAX) / unitValue)
+  return { resource: kind, amount: clamp(Math.round((wantedValue * fairness) / unitValue), fewest, most) }
 }
 
 /** The number, kept between low and high. */
 function clamp(value: number, low: number, high: number): number {
   return Math.min(Math.max(value, low), high)
-}
-
-/** How much of a resource the player has: copper is state.copper, the rest are the kingdom's supplies. */
-function amountHeld(state: GameState, kind: ResourceKind): number {
-  return kind === 'copper' ? state.copper : state.map.supplies[kind]
-}
-
-/** The state with `change` added to one resource (a negative change takes some away). */
-function changeHeld(state: GameState, kind: ResourceKind, change: number): GameState {
-  if (kind === 'copper') return { ...state, copper: state.copper + change }
-  const supplies = { ...state.map.supplies, [kind]: state.map.supplies[kind] + change }
-  return { ...state, map: { ...state.map, supplies } }
-}
-
-/** Why the player can't accept this offer right now (like "Not enough copper"), or null if they can. */
-export function cantAcceptReason(state: GameState, offer: TradeOffer): string | null {
-  const { resource, amount } = offer.wants
-  return amountHeld(state, resource) >= amount ? null : `Not enough ${RESOURCE_LABELS[resource].toLowerCase()}`
-}
-
-/** Accept a trade: pay what they want, get what they give, and the letter leaves the inbox. Refused if you're short. */
-export function acceptTrade(state: GameState, action: AcceptTradeAction): GameState {
-  const offer = findLetter(state.mail, action.letter)
-  if (!offer || cantAcceptReason(state, offer) !== null) return state
-  const paid = changeHeld(state, offer.wants.resource, -offer.wants.amount)
-  const traded = changeHeld(paid, offer.gives.resource, offer.gives.amount)
-  return { ...traded, mail: withoutLetter(traded.mail, offer.id) }
-}
-
-/** Deny a trade: the letter leaves the inbox and nothing else changes. */
-export function denyTrade(state: GameState, action: DenyTradeAction): GameState {
-  return { ...state, mail: withoutLetter(state.mail, action.letter) }
 }

@@ -1,0 +1,37 @@
+/**
+ * Helpers shared by the map tests: quick ways to make a village with some
+ * buildings, and a new game whose first village is a given one.
+ */
+import { createNewGame, type GameState } from '../../core/gameState'
+import { newVillage, type Village } from '../villages'
+
+/** A village called Ashford ("v1") with these buildings and any other changes. */
+export function testVillage(buildings: Partial<Village['buildings']> = {}, changes: Partial<Village> = {}): Village {
+  const village = newVillage('v1', 'Ashford')
+  return { ...village, ...changes, buildings: { ...village.buildings, ...buildings } }
+}
+
+/** The same village with these extra buildings (added on top of what it has). */
+export function withBuildings(village: Village, buildings: Partial<Village['buildings']>): Village {
+  return { ...village, buildings: { ...village.buildings, ...buildings } }
+}
+
+/** A new game at time 0 (seed 1, unless given) whose first village is replaced by this one. */
+export function gameWithFirstVillage(first: Village, seed = 1): GameState {
+  const game = createNewGame(0, seed)
+  return { ...game, map: { ...game.map, villages: [first, ...game.map.villages.slice(1)] } }
+}
+
+/** The first village of a new game at time 0 (seed 1), so it has that game's name and id "v1". */
+export function firstVillageOfNewGame(): Village {
+  return createNewGame(0, 1).map.villages[0]
+}
+
+/** Tries seeds 0, 1, 2... until `check` gives back a state, and returns it. Used to find a seed where something rare (like a raid) happens. */
+export function seedsUntil(check: (seed: number) => GameState | null): GameState {
+  for (let seed = 0; seed < 500; seed++) {
+    const found = check(seed)
+    if (found) return found
+  }
+  throw new Error('No seed in 500 did it')
+}
