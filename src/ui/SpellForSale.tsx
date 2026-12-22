@@ -4,13 +4,13 @@
  * adventurer at a time, so each adventurer gets their own button.
  * The magic academy sells spells this way, and the temple sells miracles.
  */
-import { BARRIER_BLOCK, BARRIER_TURNS } from '../config/miracles'
 import { LOCAL_PLAYER } from '../core/actions'
 import type { Adventurer } from '../heroes/adventurers'
 import { SPELLS, type SpellId } from '../battle/spells'
+import { describeCost, describeReach } from '../battle/spellText'
 import { formatCoins } from '../economy/coins'
 import { canLearn, spellPrice } from '../heroes/spellbook'
-import { STAT_INFO, type StatName } from '../heroes/stats'
+import { describeStatNeeds } from '../heroes/stats'
 import { spellArt } from './art'
 import type { Game } from './useGame'
 
@@ -37,25 +37,13 @@ export function SpellForSale({ spell, game }: { spell: SpellId; game: Game }) {
 function describeSpell(spell: SpellId): string {
   const info = SPELLS[spell]
   const school = info.school === 'spell' ? 'Spell' : 'Miracle'
-  const cost = `${info.cost} ${info.pays === 'mp' ? 'MP' : 'Divinity'}`
   const cast = info.castAgility > 0 ? `, cast with Agility ${info.castAgility}` : ''
-  return `${school} · ${cost} · ${describeReach(spell)} · learn with ${describeStatNeeds(info.learnNeeds)}${cast}`
+  return `${school} · ${describeCost(spell)} · ${lowerFirst(describeReach(spell))} · learn with ${describeStatNeeds(info.learnNeeds)}${cast}`
 }
 
-/** What the spell hits, in a few words. */
-function describeReach(spell: SpellId): string {
-  const { targets, range, effect } = SPELLS[spell]
-  if (targets === 'area') return `hits every enemy in a 3 x 3 area up to ${range} away`
-  if (targets === 'line') return `shoots ${range} tiles in a straight line and hits the first one in the way`
-  if (effect === 'barrier') return `shields someone up to ${range} away: they take ${BARRIER_BLOCK} less damage from each hit for ${BARRIER_TURNS} turns`
-  if (targets === 'ally') return `heals someone up to ${range} away`
-  return `hits one enemy up to ${range} away`
-}
-
-/** "Intelligence 3", or "Faith 3". */
-function describeStatNeeds(needs: Partial<Record<StatName, number>>): string {
-  const list = Object.entries(needs) as [StatName, number][]
-  return list.map(([stat, lowest]) => `${STAT_INFO[stat].label} ${lowest}`).join(', ')
+/** "Hits one enemy" becomes "hits one enemy", to sit in the middle of a line. */
+function lowerFirst(text: string): string {
+  return text.charAt(0).toLowerCase() + text.slice(1)
 }
 
 /** One button per adventurer. Greyed out when they already know it, their stats are too low, or you can't pay. */

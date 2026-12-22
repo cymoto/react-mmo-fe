@@ -52,3 +52,8 @@ export function maxMp(stats: Stats): number {
 export function maxDivinity(stats: Stats): number {
   return DIVINITY_PER_FAITH * stats.faith
 }
+
+/** Lowest stats in words, like "Intelligence 3, Agility 2" (the stores and the Info tab use it). */
+export function describeStatNeeds(needs: Partial<Record<StatName, number>>): string {
+  return (Object.entries(needs) as [StatName, number][]).map(([stat, lowest]) => `${STAT_INFO[stat].label} ${lowest}`).join(', ')
+}

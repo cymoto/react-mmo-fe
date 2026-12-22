@@ -5,15 +5,15 @@
  * It's built straight from the config files (src/config/), so changing a
  * number there changes what the Info tab says too.
  */
-import { BARRIER_BLOCK, BARRIER_TURNS } from '../config/miracles'
 import { ENEMIES, type EnemyStats } from '../config/enemies'
 import { DODGE_PER_AGILITY } from '../config/combat'
 import { TAG_DESCRIPTIONS } from '../battle/ai/tags'
 import { describeAbility } from '../battle/abilities'
 import { SPELLS, type SpellId } from '../battle/spells'
+import { describeReach } from '../battle/spellText'
 import { formatCoins } from '../economy/coins'
 import { describeBonus, gearInfo, type GearId } from '../gear/gear'
-import { STAT_INFO, type StatName } from '../heroes/stats'
+import { describeStatNeeds } from '../heroes/stats'
 import { gearInSection, spellsOfSchool } from '../gear/storeSections'
 
 /** One thing in the encyclopedia: its id (the screen uses it to find the picture), name and facts. */
@@ -49,7 +49,7 @@ function gearEntry(id: GearId): InfoEntry {
   return {
     id,
     name: info.name,
-    facts: [capitalize(describeBonus(id)), `Needs ${statList(info.needs) || 'nothing'}`, `Price: ${formatCoins(info.price)}`],
+    facts: [capitalize(describeBonus(id)), `Needs ${describeStatNeeds(info.needs) || 'nothing'}`, `Price: ${formatCoins(info.price)}`],
   }
 }
 
@@ -59,17 +59,7 @@ function spellEntry(id: SpellId): InfoEntry {
   const cost =
     info.pays === 'mp' ? `Costs ${info.cost} MP and ${info.cost} magic crystals` : `Costs ${info.cost} Divinity and ${info.cost} reverence`
   const cast = info.castAgility > 0 ? `, cast with Agility ${info.castAgility}` : ''
-  return { id, name: info.name, facts: [cost, describeReach(id), `Learn with ${statList(info.learnNeeds)}${cast}`, `Price: ${formatCoins(info.price)}`] }
-}
-
-/** What a spell hits, in a few words. */
-export function describeReach(spell: SpellId): string {
-  const { targets, range, effect } = SPELLS[spell]
-  if (targets === 'area') return `Hits every enemy in a 3 x 3 area up to ${range} away`
-  if (targets === 'line') return `Shoots ${range} tiles in a straight line and hits the first one in the way`
-  if (effect === 'barrier') return `Shields someone up to ${range} away: they take ${BARRIER_BLOCK} less damage from each hit for ${BARRIER_TURNS} turns`
-  if (targets === 'ally') return `Heals someone up to ${range} away`
-  return `Hits one enemy up to ${range} away`
+  return { id, name: info.name, facts: [cost, describeReach(id), `Learn with ${describeStatNeeds(info.learnNeeds)}${cast}`, `Price: ${formatCoins(info.price)}`] }
 }
 
 /** An enemy kind: its fighting numbers, class, what's special about it, and how its AI behaves. */
@@ -88,9 +78,6 @@ function enemyEntry(kind: string, stats: EnemyStats): InfoEntry {
 }
 
 /** "Strength 3, Toughness 4". */
-function statList(needs: Partial<Record<StatName, number>>): string {
-  return (Object.entries(needs) as [StatName, number][]).map(([stat, lowest]) => `${STAT_INFO[stat].label} ${lowest}`).join(', ')
-}
 
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1)

@@ -17,6 +17,7 @@ import { BARRIER_BLOCK } from '../config/miracles'
 import { describeAbility } from './abilities'
 import { hasBarrier } from './barrier'
 import { SPELLS, type SpellId } from './spells'
+import { describeCost } from './spellText'
 import type { BattleUnit } from './units'
 
 /** One worn item: its id (the screen uses it to find the picture), name and what it does. */
@@ -138,7 +139,7 @@ function spellLine(spell: SpellId, unit: BattleUnit): SpellLine {
     id: spell,
     name: info.name,
     school: info.school,
-    cost: `${info.cost} ${info.pays === 'mp' ? 'MP' : 'Divinity'}`,
+    cost: describeCost(spell),
     canCast,
     note: canCast ? '' : `Needs ${info.castAgility} Agility to cast`,
   }
