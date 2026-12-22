@@ -17,6 +17,7 @@ import type { PendingParry } from '../../battle/parry'
 import { terrainAt, type FightScene, type SceneResult, type Terrain } from '../../battle/scenes'
 import type { BattleUnit } from '../../battle/units'
 import { ParryPrompt } from './ParryPrompt'
+import { SceneEffect } from './SceneEffect'
 import type { BattleControls } from './useBattleControls'
 import { UnitSprite } from './UnitSprite'
 
@@ -49,6 +50,8 @@ export function SceneCard({ battle, scene, controls }: { battle: Battle; scene: 
       {affected.map(({ unit, result }) => (
         <Fighter key={unit.id} battle={battle} unit={unit} role="defender" controls={controls} label={jumped ? resultText(result) : undefined} />
       ))}
+      {/* The arrow, spell or slash flying across the card: a see-through layer over it (see SceneEffect.tsx). */}
+      <SceneEffect scene={scene} battle={battle} />
     </FightStage>
   )
 }

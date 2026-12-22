@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { customSheetUrl, frameStyle, placeholderSheetUrl, sheetSize, spriteSheetUrl, type SpriteLayout } from '../spriteSheets'
+import { customSheetUrl, effectSheetSize, effectSheetUrl, frameStyle, placeholderSheetUrl, sheetSize, spriteSheetUrl, type SpriteLayout } from '../spriteSheets'
 
 // A small layout like public/art/sprites/layout.json: 48 x 48 frames, 4 to a row.
 const LAYOUT: SpriteLayout = {
@@ -93,5 +93,21 @@ describe('frameStyle', () => {
 
   it('refuses a row the sheet does not have', () => {
     expect(() => frameStyle(LAYOUT, 'enemies', 'cast', 0)).toThrow(/no "cast" row/)
+  })
+})
+
+describe('effect sheets', () => {
+  it('puts effect sheets in their own folder', () => {
+    expect(effectSheetUrl('arrow', new Set())).toBe('/art/sprites/effects/arrow.png')
+  })
+
+  it('uses a custom effect sheet when one was dropped in', () => {
+    const custom = new Set(['/art/sprites/custom/effects/arrow.png'])
+    expect(effectSheetUrl('arrow', custom)).toBe('/art/sprites/custom/effects/arrow.png')
+    expect(effectSheetUrl('fireball', custom)).toBe('/art/sprites/effects/fireball.png')
+  })
+
+  it('is one row: as many frames across as it has, each its own size square', () => {
+    expect(effectSheetSize({ id: 'arrow', size: 24, frames: 4 })).toEqual({ width: 96, height: 24 })
   })
 })

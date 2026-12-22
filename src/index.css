@@ -480,6 +480,18 @@ body {
   50% { transform: translate(35%, -22%); }
   100% { transform: translate(0, 0); }
 }
+/* The effect layer over a fight card (SceneEffect.tsx): arrows, spells, slashes. It covers the card,
+   lets clicks through, and each sprite stays hidden until its animation shows it. */
+.scene-effect { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 2; }
+.scene-effect-sprite {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  will-change: transform, opacity;
+}
 .fight-title { margin: 8px 0 0; text-align: center; color: var(--teal); font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) {

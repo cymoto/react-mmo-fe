@@ -305,5 +305,107 @@
     "skeleton",
     "spearman",
     "wraith"
+  ],
+  "effects": [
+    {
+      "id": "arrow",
+      "size": 24,
+      "frames": 4
+    },
+    {
+      "id": "barrier",
+      "size": 32,
+      "frames": 4
+    },
+    {
+      "id": "blast",
+      "size": 48,
+      "frames": 4
+    },
+    {
+      "id": "bullet",
+      "size": 16,
+      "frames": 4
+    },
+    {
+      "id": "crossbow-bolt",
+      "size": 16,
+      "frames": 4
+    },
+    {
+      "id": "dark-orb",
+      "size": 16,
+      "frames": 4
+    },
+    {
+      "id": "fireball-burst",
+      "size": 48,
+      "frames": 4
+    },
+    {
+      "id": "fireball",
+      "size": 24,
+      "frames": 4
+    },
+    {
+      "id": "firebolt",
+      "size": 24,
+      "frames": 4
+    },
+    {
+      "id": "haste",
+      "size": 32,
+      "frames": 4
+    },
+    {
+      "id": "heal",
+      "size": 32,
+      "frames": 4
+    },
+    {
+      "id": "holy-flash",
+      "size": 32,
+      "frames": 4
+    },
+    {
+      "id": "ice",
+      "size": 16,
+      "frames": 4
+    },
+    {
+      "id": "lightning",
+      "size": 32,
+      "frames": 4
+    },
+    {
+      "id": "mortar-shell",
+      "size": 16,
+      "frames": 4
+    },
+    {
+      "id": "muzzle-flash",
+      "size": 16,
+      "frames": 4
+    },
+    {
+      "id": "revive",
+      "size": 32,
+      "frames": 4
+    },
+    {
+      "id": "rock",
+      "size": 16,
+      "frames": 4
+    },
+    {
+      "id": "slash",
+      "size": 24,
+      "frames": 4
+    },
+    {
+      "id": "throwing-knife",
+      "size": 16,
+      "frames": 4
+    }
   ]
 }

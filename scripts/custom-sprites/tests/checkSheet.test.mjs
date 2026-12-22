@@ -10,6 +10,7 @@ const LAYOUT = {
   armor: ['plate-armor'],
   weapons: [{ id: 'short-sword', row: 'swing' }],
   enemies: ['skeleton'],
+  effects: [{ id: 'arrow', size: 24, frames: 4 }],
 }
 
 /** Just enough of a PNG for its header: the 8-byte signature, then the IHDR chunk with width and height. */
@@ -35,7 +36,7 @@ describe('pngSize', () => {
 
 describe('knownSheets', () => {
   it('lists every sheet the layout has, as paths inside the sprites folder', () => {
-    expect([...knownSheets(LAYOUT)].sort()).toEqual(['armor/plate-armor.png', 'body.png', 'enemies/skeleton.png', 'weapons/short-sword.png'])
+    expect([...knownSheets(LAYOUT)].sort()).toEqual(['armor/plate-armor.png', 'body.png', 'effects/arrow.png', 'enemies/skeleton.png', 'weapons/short-sword.png'])
   })
 })
 
@@ -73,5 +74,25 @@ describe('checkSheet', () => {
   it('says so when the file is not a PNG', () => {
     const { problems } = checkSheet(LAYOUT, 'body.png', Buffer.from('not a picture at all, just words'))
     expect(problems).toEqual(['is not a PNG file'])
+  })
+})
+
+describe('effect sheets', () => {
+  it('should be one row: frames x size wide and size tall', () => {
+    expect(expectedSize(LAYOUT, 'effects/arrow.png')).toEqual({ width: 96, height: 24 })
+  })
+
+  it('passes an effect sheet of the right size', () => {
+    expect(checkSheet(LAYOUT, 'effects/arrow.png', fakePng(96, 24)).problems).toEqual([])
+  })
+
+  it('spells out the strip an effect sheet should be when its size is wrong', () => {
+    const { problems } = checkSheet(LAYOUT, 'effects/arrow.png', fakePng(192, 48))
+    expect(problems).toEqual(['is 192 x 48 pixels, but should be 96 x 24 (4 frames of 24 across, 1 row)'])
+  })
+
+  it('names the known effect sheets when the name is wrong', () => {
+    const { problems } = checkSheet(LAYOUT, 'effects/arow.png', fakePng(96, 24))
+    expect(problems).toEqual(['is not the name of a sheet. Known effects sheets: arrow.png'])
   })
 })
