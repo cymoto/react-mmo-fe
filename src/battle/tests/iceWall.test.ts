@@ -4,7 +4,7 @@ import { SeededDice } from '../../core/random'
 import { aimTiles, canCastAt, hitTiles } from '../aimedSpells'
 import { findUnit } from '../battleState'
 import { hasLineOfSight, isWall } from '../grid'
-import { iceTilesFor } from '../iceWall'
+import { iceTilesFor, isIce, meltIce, raiseIce } from '../iceWall'
 import { castSpellAt, endTurn } from '../playerTurn'
 import { makeTestBattle } from './testBattle'
 import { makeTestUnit } from './testUnit'
@@ -60,5 +60,28 @@ describe('Ice Wall', () => {
     let battle = castSpellAt(makeTestBattle([mage, knight, skeleton], { map }), 'a1', 'ice-wall', { x: 3, y: 2 }, new SeededDice(1))
     for (let turn = 1; turn <= ICE_WALL_TURNS; turn++) battle = endTurn(battle, new SeededDice(turn))
     expect(isWall(battle.map, { x: 5, y: 5 })).toBe(true)
+  })
+})
+
+describe('raiseIce, isIce and meltIce', () => {
+  const mountain = { x: 4, y: 0 }
+  const iceTile = { x: 3, y: 3 }
+  const battle = makeTestBattle([], { turn: 2 })
+  battle.map = { ...battle.map, walls: [mountain] }
+
+  it('turns tiles into walls that remember they are ice, melting ICE_WALL_TURNS turns on', () => {
+    const iced = raiseIce(battle, [iceTile])
+    expect(iced.map.walls).toEqual([mountain, iceTile])
+    expect(iced.ice).toEqual([{ tile: iceTile, meltsOnTurn: 2 + ICE_WALL_TURNS }])
+    expect(isIce(iced, iceTile)).toBe(true)
+    expect(isIce(iced, mountain)).toBe(false)
+  })
+
+  it('melts only ice whose turn has come, and never a real mountain', () => {
+    const iced = raiseIce(battle, [iceTile])
+    expect(meltIce(iced)).toBe(iced)
+    const later = meltIce({ ...iced, turn: 2 + ICE_WALL_TURNS })
+    expect(later.map.walls).toEqual([mountain])
+    expect(later.ice).toEqual([])
   })
 })

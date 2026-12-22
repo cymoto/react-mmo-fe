@@ -16,12 +16,13 @@
  * says which way to shoot.
  */
 import { blockDamage } from './barrier'
-import { addLog, afterHurt, findUnit, replaceUnit, type Battle } from './battleState'
+import { addLog, afterHurt, findUnit, replaceUnit, unitAt, type Battle } from './battleState'
 import { magicDamageFrom, rollDamage } from './combat'
 import type { SeededDice } from '../core/random'
 import { distance, hasLineOfSight, isInside, isWall, sameTile, type BattleMap, type Tile } from './grid'
 import { canFreeze, iceTilesFor, raiseIce } from './iceWall'
-import { SPELLS, type SpellId } from './spells'
+import { knowsAndCanPay, paidFor, SPELLS, type SpellId } from './spells'
+import { withDamageTaken } from './hitPoints'
 import type { BattleUnit } from './units'
 
 /** The four straight directions a line spell can go. */
@@ -73,8 +74,9 @@ export function hitTiles(battle: Battle, caster: BattleUnit, spell: SpellId, at:
   if (info.targets === 'wall') return iceTilesFor(battle, caster, at)
   const direction = directionToward(caster.tile, at)
   if (info.targets !== 'line' || !direction) return []
+  // The bolt's path, cut short at the first unit it reaches.
   const path = lineTiles(battle.map, caster.tile, direction, info.range)
-  const hitAt = path.findIndex((tile) => unitOn(battle, tile))
+  const hitAt = path.findIndex((tile) => unitAt(battle, tile))
   return hitAt === -1 ? path : path.slice(0, hitAt + 1)
 }
 
@@ -83,27 +85,35 @@ export function canCastAt(battle: Battle, caster: BattleUnit, spell: SpellId, at
   const info = SPELLS[spell]
   const aimable = aimTiles(battle, caster, spell).some((tile) => sameTile(tile, at))
   const doesSomething = info.targets === 'wall' ? iceTilesFor(battle, caster, at).length > 0 : victims(battle, caster, spell, at).length > 0
-  return caster.spells.includes(spell) && caster[info.pays] >= info.cost && aimable && doesSomething
+  return knowsAndCanPay(caster, spell) && aimable && doesSomething
 }
 
 /** Casts the spell at the tile (check canCastAt first): pays once, then hurts everyone it hits (or raises ice), and logs it. */
 export function castAt(battle: Battle, casterId: string, spell: SpellId, at: Tile, dice: SeededDice): Battle {
   const caster = findUnit(battle, casterId)!
-  const info = SPELLS[spell]
-  const paid = replaceUnit(battle, { ...caster, [info.pays]: caster[info.pays] - info.cost })
-  if (info.targets === 'wall') return addLog(raiseIce(paid, iceTilesFor(battle, caster, at)), `${caster.name} casts ${info.name}, raising a wall of ice.`)
-  const hit = victims(battle, caster, spell, at)
-  let next = paid
+  const paid = replaceUnit(battle, paidFor(caster, spell))
+  if (SPELLS[spell].targets === 'wall') return castIceWall(paid, battle, caster, spell, at)
+  return hitVictims(paid, victims(battle, caster, spell, at), caster, spell, dice)
+}
+
+/** Ice rises on the wall's tiles (worked out on the battle before casting), and the log says so. */
+function castIceWall(paid: Battle, before: Battle, caster: BattleUnit, spell: SpellId, at: Tile): Battle {
+  return addLog(raiseIce(paid, iceTilesFor(before, caster, at)), `${caster.name} casts ${SPELLS[spell].name}, raising a wall of ice.`)
+}
+
+/**
+ * Every unit the spell hit takes its own damage roll (see combat.ts), less any Barrier
+ * (see barrier.ts). One log line names them all, then each one is checked for falling.
+ */
+function hitVictims(battle: Battle, hit: BattleUnit[], caster: BattleUnit, spell: SpellId, dice: SeededDice): Battle {
+  let next = battle
   const parts: string[] = []
   for (const target of hit) {
-    // Each unit hit gets its own damage roll (see combat.ts).
-    // A Barrier on the unit takes some off (see barrier.ts).
     const amount = blockDamage(target, rollDamage(magicDamageFrom(caster.spellPower, target), caster, dice))
-    const hurt = { ...findUnit(next, target.id)!, hp: Math.max(0, target.hp - amount) }
-    next = replaceUnit(next, hurt)
+    next = replaceUnit(next, withDamageTaken(findUnit(next, target.id)!, amount))
     parts.push(`${target.name} for ${amount}`)
   }
-  next = addLog(next, `${caster.name} casts ${info.name}, hitting ${parts.join(', ')}.`)
+  next = addLog(next, `${caster.name} casts ${SPELLS[spell].name}, hitting ${parts.join(', ')}.`)
   for (const target of hit) next = afterHurt(next, findUnit(next, target.id)!)
   return next
 }
@@ -111,14 +121,9 @@ export function castAt(battle: Battle, casterId: string, spell: SpellId, at: Til
 /** Who the spell would hurt: enemies in a fireball's square, or the first unit a bolt reaches. */
 function victims(battle: Battle, caster: BattleUnit, spell: SpellId, at: Tile): BattleUnit[] {
   const tiles = hitTiles(battle, caster, spell, at)
-  const standing = tiles.map((tile) => unitOn(battle, tile)).filter((unit): unit is BattleUnit => unit !== undefined)
+  const standing = tiles.map((tile) => unitAt(battle, tile)).filter((unit): unit is BattleUnit => unit !== undefined)
   if (SPELLS[spell].targets === 'area') return standing.filter((unit) => unit.side !== caster.side)
   return standing.slice(0, 1)
-}
-
-/** The living unit standing on a tile, if any. */
-function unitOn(battle: Battle, tile: Tile): BattleUnit | undefined {
-  return battle.units.find((unit) => unit.hp > 0 && sameTile(unit.tile, tile))
 }
 
 /** One step toward `at` if it's straight up, down, left or right of `from`, otherwise null. */

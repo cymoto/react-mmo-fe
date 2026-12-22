@@ -37,6 +37,14 @@ export interface FightScene {
   results: SceneResult[]
 }
 
+/** The start of a spell's scene action: "casts " + the spell's name, like "casts Fireball". */
+export const CAST_ACTION_PREFIX = 'casts '
+
+/** The scene action for casting a spell, like "casts Fireball" (sceneEffects.ts reads the name back out to pick the effect). */
+export function castAction(spellName: string): string {
+  return CAST_ACTION_PREFIX + spellName
+}
+
 /** Only the newest scenes are kept, so a long battle doesn't make the save big. */
 export const SCENES_KEPT = 10
 
@@ -65,18 +73,22 @@ export function terrainAt(map: BattleMap, tile: Tile): Terrain {
  * Nothing is added when nobody was affected.
  */
 export function withChangesScene<T extends SceneRecord>(before: T, after: T, actorId: string, action: string, named: SceneResult[] = [], actorIsTarget = false): T {
-  const skip = new Set(named.map((result) => result.unitId))
-  if (!actorIsTarget) skip.add(actorId)
-  const changed = after.units.flatMap((unit) => {
-    const earlier = before.units.find((u) => u.id === unit.id)
-    if (!earlier || skip.has(unit.id)) return []
+  const notCompared = new Set(named.map((result) => result.unitId))
+  if (!actorIsTarget) notCompared.add(actorId)
+  const results = [...named, ...changedUnits(before, after, notCompared)]
+  if (results.length === 0) return after
+  const firstAffected = after.units.find((unit) => unit.id === results[0].unitId)!
+  return withScene(after, { actorId, action, terrain: terrainAt(after.map, firstAffected.tile), results })
+}
+
+/** A result for every unit (apart from those in `notCompared`) whose HP, MP, Barrier or Haste changed between the two. */
+function changedUnits(before: SceneRecord, after: SceneRecord, notCompared: Set<string>): SceneResult[] {
+  return after.units.flatMap((unit) => {
+    const earlier = before.units.find((other) => other.id === unit.id)
+    if (!earlier || notCompared.has(unit.id)) return []
     const result = changeOf(earlier, unit)
     return result ? [result] : []
   })
-  const results = [...named, ...changed]
-  if (results.length === 0) return after
-  const first = after.units.find((unit) => unit.id === results[0].unitId)!
-  return withScene(after, { actorId, action, terrain: terrainAt(after.map, first.tile), results })
 }
 
 /** What changed for one unit, or null if nothing the scene shows. */

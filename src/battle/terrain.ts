@@ -54,10 +54,10 @@ function canPlace(map: BattleMap, tile: Tile): boolean {
 
 /** True if someone could walk from the left column to the right column (a breadth-first search). */
 export function sidesConnect(map: BattleMap): boolean {
-  const start: Tile[] = []
-  for (let y = 0; y < map.rows; y++) start.push({ x: 0, y })
-  const seen = new Set(start.map(tileKey))
-  const queue = [...start]
+  const leftColumn: Tile[] = []
+  for (let y = 0; y < map.rows; y++) leftColumn.push({ x: 0, y })
+  const seen = new Set(leftColumn.map(tileKey))
+  const queue = [...leftColumn]
   while (queue.length > 0) {
     const tile = queue.shift()!
     if (tile.x === map.cols - 1) return true
@@ -75,6 +75,7 @@ function isMiddle(map: BattleMap, tile: Tile): boolean {
   return isInside(map, tile) && tile.x >= SPAWN_COLUMNS && tile.x < map.cols - SPAWN_COLUMNS
 }
 
+/** Every tile outside the starting columns, row by row. */
 function middleTiles(map: BattleMap): Tile[] {
   const tiles: Tile[] = []
   for (let y = 0; y < map.rows; y++) {
@@ -83,6 +84,7 @@ function middleTiles(map: BattleMap): Tile[] {
   return tiles
 }
 
+/** Runs `step` this many times. */
 function repeat(times: number, step: () => void): void {
   for (let i = 0; i < times; i++) step()
 }

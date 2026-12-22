@@ -18,6 +18,7 @@ import type { SeededDice } from '../core/random'
 import { addLog, findUnit, livingUnits, replaceUnit, withResult, type Battle } from './battleState'
 import { attackDamage, rollDamage } from './combat'
 import { distance } from './grid'
+import { withDamageTaken, withHealing } from './hitPoints'
 import type { BattleUnit } from './units'
 
 export type EnemyAbility =
@@ -59,15 +60,15 @@ export function drainLife(battle: Battle, unitId: string): Battle {
   if (drainer.ability?.kind !== 'lifeDrain') return battle
   const amount = drainer.ability.amount
   let result = battle
-  let total = 0
+  let totalDrained = 0
   for (const hero of drainTargets(battle, drainer)) {
-    // A Barrier on the hero takes some off (see barrier.ts).
+    // A Barrier on the hero takes some off (see barrier.ts), and nobody loses more HP than they have.
     const taken = Math.min(blockDamage(hero, amount), hero.hp)
-    total += taken
-    result = replaceUnit(result, { ...hero, hp: hero.hp - taken })
+    totalDrained += taken
+    result = replaceUnit(result, withDamageTaken(hero, taken))
   }
-  const healed = { ...drainer, hp: Math.min(drainer.maxHp, drainer.hp + total) }
-  result = addLog(replaceUnit(result, healed), `${drainer.name} drains ${total} HP from the heroes around it.`)
+  const healed = withHealing(drainer, totalDrained)
+  result = addLog(replaceUnit(result, healed), `${drainer.name} drains ${totalDrained} HP from the heroes around it.`)
   return withFallen(battle, result)
 }
 
@@ -77,24 +78,33 @@ export function blast(battle: Battle, unitId: string, dice: SeededDice, halved: 
   if (blaster.ability?.kind !== 'blast') return battle
   const radius = blaster.ability.radius
   let result = addLog(replaceUnit(battle, { ...blaster, hp: 0 }), `${blaster.name} blows up!`)
+  // Everyone else close enough, on either side, in the order they're listed. Each gets their own damage roll.
   const caught = battle.units.filter((unit) => unit.id !== blaster.id && unit.hp > 0 && distance(blaster.tile, unit.tile) <= radius)
   for (const unit of caught) {
-    const rolled = rollDamage(attackDamage(blaster, unit), blaster, dice)
-    const damage = blockDamage(unit, halved && unit.side === 'party' ? Math.ceil(rolled / 2) : rolled)
-    result = addLog(replaceUnit(result, { ...unit, hp: Math.max(0, unit.hp - damage) }), `The blast hits ${unit.name} for ${damage}.`)
+    const damage = blastDamage(blaster, unit, dice, halved)
+    result = addLog(replaceUnit(result, withDamageTaken(unit, damage)), `The blast hits ${unit.name} for ${damage}.`)
   }
   return withFallen(battle, result)
+}
+
+/** One unit's share of a blast: the blaster's hit, rolled, halved for the party while shielded, then less any Barrier. */
+function blastDamage(blaster: BattleUnit, unit: BattleUnit, dice: SeededDice, halved: boolean): number {
+  const rolled = rollDamage(attackDamage(blaster, unit), blaster, dice)
+  return blockDamage(unit, halved && unit.side === 'party' ? Math.ceil(rolled / 2) : rolled)
 }
 
 /** Regenerate: at the start of its turn the unit heals a little, up to its most HP. */
 export function regenerate(battle: Battle, unitId: string): Battle {
   const unit = findUnit(battle, unitId)!
   if (unit.ability?.kind !== 'regenerate' || unit.hp >= unit.maxHp || unit.hp <= 0) return battle
-  const healed = { ...unit, hp: Math.min(unit.maxHp, unit.hp + unit.ability.amount) }
+  const healed = withHealing(unit, unit.ability.amount)
   return addLog(replaceUnit(battle, healed), `${unit.name} regenerates ${healed.hp - unit.hp} HP.`)
 }
 
-/** What the attacker's ability adds after its hit landed for `damage` (strike calls this). */
+/**
+ * What the attacker's ability adds after its hit landed for `damage` (strike in strike.ts calls this).
+ * Only splash, siphon and chill add to a hit; the other abilities act instead of hitting.
+ */
 export function onHit(battle: Battle, attacker: BattleUnit, target: BattleUnit, damage: number): Battle {
   const ability = attacker.ability
   if (!ability) return battle
@@ -106,20 +116,21 @@ export function onHit(battle: Battle, attacker: BattleUnit, target: BattleUnit, 
 
 /** The target's allies next to it take part of the damage too. */
 function splash(battle: Battle, attacker: BattleUnit, target: BattleUnit, damage: number, share: number): Battle {
-  const part = Math.ceil(damage * share)
-  const nearby = livingUnits(battle, target.side).filter((unit) => unit.id !== target.id && distance(unit.tile, target.tile) === 1)
+  const splashDamage = Math.ceil(damage * share)
+  const nextToTarget = livingUnits(battle, target.side).filter((unit) => unit.id !== target.id && distance(unit.tile, target.tile) === 1)
   let result = battle
-  for (const unit of nearby) {
-    const taken = blockDamage(unit, part)
-    result = addLog(replaceUnit(result, { ...unit, hp: Math.max(0, unit.hp - taken) }), `${attacker.name}'s boulder also hits ${unit.name} for ${taken}.`)
+  for (const unit of nextToTarget) {
+    const taken = blockDamage(unit, splashDamage)
+    result = addLog(replaceUnit(result, withDamageTaken(unit, taken)), `${attacker.name}'s boulder also hits ${unit.name} for ${taken}.`)
   }
-  return nearby.length > 0 ? withFallen(battle, result) : battle
+  return nextToTarget.length > 0 ? withFallen(battle, result) : battle
 }
 
 /** The attacker heals for part of the damage, up to its most HP. */
 function siphon(battle: Battle, attacker: BattleUnit, damage: number, share: number): Battle {
+  // The attacker as it is now in the battle (an earlier part of the hit may have changed it).
   const current = findUnit(battle, attacker.id)!
-  const healed = { ...current, hp: Math.min(current.maxHp, current.hp + Math.ceil(damage * share)) }
+  const healed = withHealing(current, Math.ceil(damage * share))
   if (healed.hp === current.hp) return battle
   return addLog(replaceUnit(battle, healed), `${attacker.name} siphons ${healed.hp - current.hp} HP.`)
 }
@@ -142,6 +153,7 @@ function withFallen(before: Battle, after: Battle): Battle {
   return withResult(result)
 }
 
+/** 0.5 -> "50%". */
 function percent(share: number): string {
   return `${Math.round(share * 100)}%`
 }

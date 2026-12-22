@@ -118,11 +118,16 @@ function battleLines(unit: BattleUnit): InfoLine[] {
     { label: 'Attack', value: String(unit.attack) },
     { label: 'Defense', value: String(unit.defense) },
     { label: 'Move', value: String(currentMoveRange(unit)) },
-    { label: 'Range', value: unit.minAttackRange > 1 ? `${unit.minAttackRange}-${unit.attackRange}` : String(unit.attackRange) },
+    { label: 'Range', value: rangeText(unit) },
   )
   if (hasBarrier(unit)) lines.push({ label: 'Barrier', value: `-${BARRIER_BLOCK} damage per hit, ${turnsLeft(unit.barrierTurns)} left` })
   if (isHasted(unit)) lines.push({ label: 'Haste', value: `+${HASTE_MOVE} move, ${turnsLeft(unit.hasteTurns)} left` })
   return lines
+}
+
+/** How far the unit's attack reaches: "3", or "5-10" for a mortar, which can't hit anyone close. */
+function rangeText(unit: BattleUnit): string {
+  return unit.minAttackRange > 1 ? `${unit.minAttackRange}-${unit.attackRange}` : String(unit.attackRange)
 }
 
 /** "1 turn" or "3 turns". */

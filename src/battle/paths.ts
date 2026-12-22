@@ -5,7 +5,7 @@
  * its neighbors, then their neighbors, and so on, one step further each
  * round. The first time a tile is reached is always by the shortest route.
  */
-import { isBlocked as isTerrainBlocked, neighbors, tileKey, type BattleMap, type Tile } from './grid'
+import { distance, isBlocked as isTerrainBlocked, neighbors, tileKey, type BattleMap, type Tile } from './grid'
 
 /** For every reachable tile (by its key), the shortest path to it. The path starts with the start tile. */
 export type Reachable = Map<string, Tile[]>
@@ -75,11 +75,12 @@ export function nextArrowPath(current: Tile[], target: Tile, reachable: Reachabl
   const shortest = reachable.get(tileKey(target))
   if (!shortest) return current
 
-  const backTo = current.findIndex((tile) => tileKey(tile) === tileKey(target))
-  if (backTo >= 0) return current.slice(0, backTo + 1)
+  const alreadyOnArrowAt = current.findIndex((tile) => tileKey(tile) === tileKey(target))
+  if (alreadyOnArrowAt >= 0) return current.slice(0, alreadyOnArrowAt + 1)
 
-  const last = current[current.length - 1]
-  const isNextStep = Math.abs(last.x - target.x) + Math.abs(last.y - target.y) === 1
+  const arrowTip = current[current.length - 1]
+  const isNextStep = distance(arrowTip, target) === 1
+  // The arrow's first tile is where the unit stands, so it has one fewer step than tiles.
   const stepsSoFar = current.length - 1
   if (isNextStep && stepsSoFar < moveRange) return [...current, target]
 

@@ -4,6 +4,9 @@
  * A unit is plain data, like everything in the game state. It holds the
  * fighting numbers worked out when the battle starts (stats plus gear plus
  * quest stat changes), so the battle rules don't need to look anything up.
+ *
+ * This file makes units (from an adventurer, an enemy kind or a villain).
+ * Losing and gaining HP is in hitPoints.ts.
  */
 import type { Adventurer } from '../heroes/adventurers'
 import { startingBrain, type AiBrain } from './ai/brain'
@@ -85,9 +88,45 @@ export interface BattleUnit {
   ai: AiBrain | null
 }
 
+/** Everything about a unit that comes from the weapon in its hand. Switching weapons swaps all of these. */
+export interface WeaponStance {
+  weapon: GearId | null
+  attack: number
+  spellPower: number
+  miraclePower: number
+  defense: number
+  attackRange: number
+  minAttackRange: number
+  arcs: boolean
+  noDodge: boolean
+  ammo: { kind: AmmoKind; perAttack: number } | null
+  canParry: boolean
+  cantMoveAndShoot: boolean
+}
+
+// ---------------------------------------------------------------------------
+// Small helpers for any unit
+// ---------------------------------------------------------------------------
+
+/** How many tiles a unit with this much Agility walks each turn: BASE_MOVE, plus 1 for every AGILITY_PER_EXTRA_MOVE. */
 export function moveRangeFor(agility: number): number {
   return BASE_MOVE + Math.floor(agility / AGILITY_PER_EXTRA_MOVE)
 }
+
+/** True while the unit still has HP. A fallen unit stays in the battle with 0 HP. */
+export function isAlive(unit: BattleUnit): boolean {
+  return unit.hp > 0
+}
+
+/** The unit's current weapon numbers, so they can be put away when it switches. */
+export function currentStance(unit: BattleUnit): WeaponStance {
+  const { weapon, attack, spellPower, miraclePower, defense, attackRange, minAttackRange, arcs, noDodge, ammo, canParry, cantMoveAndShoot } = unit
+  return { weapon, attack, spellPower, miraclePower, defense, attackRange, minAttackRange, arcs, noDodge, ammo, canParry, cantMoveAndShoot }
+}
+
+// ---------------------------------------------------------------------------
+// Adventurers
+// ---------------------------------------------------------------------------
 
 /**
  * An adventurer stepping onto the grid. `hp` is what they have left on the
@@ -100,9 +139,7 @@ export function unitFromAdventurer(adventurer: Adventurer, hp: number, bonus: Pa
   const mp = maxMp(stats)
   const divinity = maxDivinity(stats)
   return {
-    ...notYetMoved(),
-    barrierTurns: 0,
-    hasteTurns: 0,
+    ...freshTurnState(),
     id: adventurer.id,
     side: 'party',
     name: adventurer.name,
@@ -127,22 +164,6 @@ export function unitFromAdventurer(adventurer: Adventurer, hp: number, bonus: Pa
   }
 }
 
-/** Everything about a unit that comes from the weapon in its hand. Switching weapons swaps all of these. */
-export interface WeaponStance {
-  weapon: GearId | null
-  attack: number
-  spellPower: number
-  miraclePower: number
-  defense: number
-  attackRange: number
-  minAttackRange: number
-  arcs: boolean
-  noDodge: boolean
-  ammo: { kind: AmmoKind; perAttack: number } | null
-  canParry: boolean
-  cantMoveAndShoot: boolean
-}
-
 /** The weapon-made numbers for an adventurer holding their main weapon, with these fighting stats. */
 function weaponStance(adventurer: Adventurer, stats: Stats): WeaponStance {
   const geared = { ...adventurer, stats }
@@ -163,11 +184,16 @@ function weaponStance(adventurer: Adventurer, stats: Stats): WeaponStance {
   }
 }
 
-/** The unit's current weapon numbers, so they can be put away when it switches. */
-export function currentStance(unit: BattleUnit): WeaponStance {
-  const { weapon, attack, spellPower, miraclePower, defense, attackRange, minAttackRange, arcs, noDodge, ammo, canParry, cantMoveAndShoot } = unit
-  return { weapon, attack, spellPower, miraclePower, defense, attackRange, minAttackRange, arcs, noDodge, ammo, canParry, cantMoveAndShoot }
+/** The stats with the quest's changes added, never below 0. */
+function withBonus(stats: Stats, bonus: Partial<Stats>): Stats {
+  const result = { ...stats }
+  for (const name of STAT_NAMES) result[name] = Math.max(0, stats[name] + (bonus[name] ?? 0))
+  return result
 }
+
+// ---------------------------------------------------------------------------
+// Enemies and bosses
+// ---------------------------------------------------------------------------
 
 /** One enemy of a kind from enemies.ts, at full HP. */
 export function enemyUnit(kind: string, id: string, tile: Tile): BattleUnit {
@@ -177,12 +203,17 @@ export function enemyUnit(kind: string, id: string, tile: Tile): BattleUnit {
 /**
  * The villain as a boss. Its HP grows with the party's size, then changes by
  * `hpPercent` (quest events like "the abbot is weakened" give -10 and so on).
+ * Anything the villain's line in BOSSES doesn't set comes from a plain skeleton.
  */
 export function bossUnit(villain: string, partySize: number, hpPercent: number, tile: Tile): BattleUnit {
-  const baseHp = BOSS_BASE_HP + BOSS_HP_PER_ADVENTURER * partySize
-  const hp = Math.max(1, Math.round((baseHp * (100 + hpPercent)) / 100))
-  const stats: EnemyStats = { ...ENEMIES.skeleton, ...BOSSES[villain], name: capitalizeFirst(villain), hp }
+  const stats: EnemyStats = { ...ENEMIES.skeleton, ...BOSSES[villain], name: capitalizeFirst(villain), hp: bossHp(partySize, hpPercent) }
   return unitFromStats(stats, 'boss', 'boss', tile)
+}
+
+/** The boss's HP: a base, plus some for each adventurer, then changed by `hpPercent`. Always at least 1. */
+function bossHp(partySize: number, hpPercent: number): number {
+  const baseHp = BOSS_BASE_HP + BOSS_HP_PER_ADVENTURER * partySize
+  return Math.max(1, scaled(baseHp, hpPercent))
 }
 
 /**
@@ -192,19 +223,24 @@ export function bossUnit(villain: string, partySize: number, hpPercent: number, 
  */
 export function withPercents(unit: BattleUnit, hpPercent: number, attackPercent: number): BattleUnit {
   const maxHp = Math.max(1, scaled(unit.maxHp, hpPercent))
-  return { ...unit, hp: maxHp, maxHp, attack: Math.max(0, scaled(unit.attack, attackPercent)), spellPower: Math.max(0, scaled(unit.spellPower, attackPercent)) }
+  return {
+    ...unit,
+    hp: maxHp,
+    maxHp,
+    attack: Math.max(0, scaled(unit.attack, attackPercent)),
+    spellPower: Math.max(0, scaled(unit.spellPower, attackPercent)),
+  }
 }
 
-/** The number changed by this many percent, rounded. */
+/** The number changed by this many percent, rounded: scaled(10, 20) is 12, scaled(10, -10) is 9. */
 function scaled(value: number, percent: number): number {
   return Math.round((value * (100 + percent)) / 100)
 }
 
+/** An enemy (or boss) unit from its stat block. Enemies carry no gear, supplies or MP. */
 function unitFromStats(stats: EnemyStats, kind: string, id: string, tile: Tile): BattleUnit {
   return {
-    ...notYetMoved(),
-    barrierTurns: 0,
-    hasteTurns: 0,
+    ...freshTurnState(),
     id,
     side: 'enemy',
     name: stats.name,
@@ -224,6 +260,7 @@ function unitFromStats(stats: EnemyStats, kind: string, id: string, tile: Tile):
     agility: stats.agility,
     attackKind: stats.attackKind,
     attackRange: stats.range,
+    // Enemies have none of the mortar's rules, no supplies, and no weapons to switch.
     minAttackRange: 1,
     arcs: false,
     noDodge: false,
@@ -239,21 +276,12 @@ function unitFromStats(stats: EnemyStats, kind: string, id: string, tile: Tile):
   }
 }
 
-function notYetMoved(): Pick<BattleUnit, 'moved' | 'acted' | 'movedFrom'> {
-  return { moved: false, acted: false, movedFrom: null }
+/** How every unit starts a battle: hasn't walked or acted, and has no Barrier or Haste. */
+function freshTurnState(): Pick<BattleUnit, 'moved' | 'acted' | 'movedFrom' | 'barrierTurns' | 'hasteTurns'> {
+  return { moved: false, acted: false, movedFrom: null, barrierTurns: 0, hasteTurns: 0 }
 }
 
-/** The stats with the quest's changes added, never below 0. */
-function withBonus(stats: Stats, bonus: Partial<Stats>): Stats {
-  const result = { ...stats }
-  for (const name of STAT_NAMES) result[name] = Math.max(0, stats[name] + (bonus[name] ?? 0))
-  return result
-}
-
+/** "the Bone Abbot" -> "The Bone Abbot". */
 function capitalizeFirst(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1)
-}
-
-export function isAlive(unit: BattleUnit): boolean {
-  return unit.hp > 0
 }

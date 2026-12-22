@@ -20,6 +20,7 @@ import type { StatName } from '../heroes/stats'
 import { magicDamageFrom, rollDamage } from './combat'
 import type { SeededDice } from '../core/random'
 import { distance, hasLineOfSight, type BattleMap } from './grid'
+import { withDamageTaken } from './hitPoints'
 import type { BattleUnit } from './units'
 
 /** Every spell and miracle id, taken from the config files. */
@@ -84,6 +85,18 @@ export function isAimed(spell: SpellId): boolean {
   return targets === 'area' || targets === 'line' || targets === 'wall'
 }
 
+/** True if the caster has learned the spell (and can cast it in their gear) and has the MP or Divinity to pay for it. */
+export function knowsAndCanPay(caster: BattleUnit, spell: SpellId): boolean {
+  const info = SPELLS[spell]
+  return caster.spells.includes(spell) && caster[info.pays] >= info.cost
+}
+
+/** The caster after paying the spell's MP or Divinity (check knowsAndCanPay first). */
+export function paidFor(caster: BattleUnit, spell: SpellId): BattleUnit {
+  const info = SPELLS[spell]
+  return { ...caster, [info.pays]: caster[info.pays] - info.cost }
+}
+
 /**
  * True if the caster knows the spell, can pay for it, and the target is the
  * right side and in range, with no mountain in the way (spells fly over lakes).
@@ -91,21 +104,23 @@ export function isAimed(spell: SpellId): boolean {
  */
 export function canCast(caster: BattleUnit, spell: SpellId, target: BattleUnit, map: BattleMap): boolean {
   if (isAimed(spell) || SPELLS[spell].targets === 'fallen') return false
-  const info = SPELLS[spell]
-  const rightSide = info.targets === 'ally' ? target.side === caster.side : target.side !== caster.side
   return (
-    caster.spells.includes(spell) &&
-    caster[info.pays] >= info.cost &&
-    rightSide &&
+    knowsAndCanPay(caster, spell) &&
+    isRightSide(caster, spell, target) &&
     target.hp > 0 &&
-    distance(caster.tile, target.tile) <= info.range &&
+    distance(caster.tile, target.tile) <= SPELLS[spell].range &&
     hasLineOfSight(map, caster.tile, target.tile)
   )
 }
 
+/** Heals and shields go on your own side (yourself included); everything else on the other side. */
+function isRightSide(caster: BattleUnit, spell: SpellId, target: BattleUnit): boolean {
+  return SPELLS[spell].targets === 'ally' ? target.side === caster.side : target.side !== caster.side
+}
+
 /**
  * How much a spell would hurt (before the damage roll, after any Barrier) or
- * heal the target. Screens show it as a preview. A Barrier or Haste heals nothing, so it's 0.
+ * heal the target. Screens show it as a preview. A Barrier, Haste or Ice Wall heals and hurts nobody, so it's 0.
  */
 export function spellAmount(caster: BattleUnit, spell: SpellId, target: BattleUnit): number {
   const info = SPELLS[spell]
@@ -128,26 +143,39 @@ export interface CastResult {
  * target. When someone casts on themselves, both are the same changed unit.
  */
 export function castOn(caster: BattleUnit, spell: SpellId, target: BattleUnit, dice: SeededDice): CastResult {
-  const info = SPELLS[spell]
-  const paid = { ...caster, [info.pays]: caster[info.pays] - info.cost }
+  const paid = paidFor(caster, spell)
+  const castOnSelf = caster.id === target.id
   // When the caster targets themselves, start from the unit that already paid.
-  const before = caster.id === target.id ? paid : target
+  const before = castOnSelf ? paid : target
   const { changed, line } = applyEffect(caster, spell, before, dice)
-  return { caster: caster.id === target.id ? changed : paid, target: changed, line }
+  return { caster: castOnSelf ? changed : paid, target: changed, line }
+}
+
+/** A spell's effect on its target: the changed target, and the log line that says so. */
+interface EffectOutcome {
+  changed: BattleUnit
+  line: string
 }
 
 /** What the spell does to its target, and the log line that says so. */
-function applyEffect(caster: BattleUnit, spell: SpellId, target: BattleUnit, dice: SeededDice): { changed: BattleUnit; line: string } {
+function applyEffect(caster: BattleUnit, spell: SpellId, target: BattleUnit, dice: SeededDice): EffectOutcome {
   const info = SPELLS[spell]
   const opening = `${caster.name} casts ${info.name} on ${target.name}`
-  if (info.effect === 'barrier') {
-    return { changed: raiseBarrier(target), line: `${opening}, who takes ${BARRIER_BLOCK} less damage from each hit.` }
-  }
+  if (info.effect === 'barrier') return { changed: raiseBarrier(target), line: `${opening}, who takes ${BARRIER_BLOCK} less damage from each hit.` }
   if (info.effect === 'revive') return { changed: revived(target), line: `${opening}, who gets back up with ${revivedHp(target)} HP.` }
   if (info.effect === 'haste') return { changed: hasten(target), line: `${opening}, who can walk ${HASTE_MOVE} tiles farther.` }
-  // Heals give the same every time; damage is rolled up or down (see combat.ts), then a Barrier takes some off.
-  const preview = spellAmount(caster, spell, target)
-  if (info.effect === 'heal') return { changed: { ...target, hp: target.hp + preview }, line: `${opening} and heals ${preview}.` }
-  const amount = blockDamage(target, rollDamage(preview, caster, dice))
-  return { changed: { ...target, hp: Math.max(0, target.hp - amount) }, line: `${opening} for ${amount}.` }
+  if (info.effect === 'heal') return healEffect(caster, spell, target, opening)
+  return damageEffect(caster, spell, target, opening, dice)
+}
+
+/** Heals give the same every time: the preview amount (which never goes past the target's most HP). */
+function healEffect(caster: BattleUnit, spell: SpellId, target: BattleUnit, opening: string): EffectOutcome {
+  const amount = spellAmount(caster, spell, target)
+  return { changed: { ...target, hp: target.hp + amount }, line: `${opening} and heals ${amount}.` }
+}
+
+/** Damage is rolled up or down from the preview (see combat.ts), then a Barrier takes some off. */
+function damageEffect(caster: BattleUnit, spell: SpellId, target: BattleUnit, opening: string, dice: SeededDice): EffectOutcome {
+  const amount = blockDamage(target, rollDamage(spellAmount(caster, spell, target), caster, dice))
+  return { changed: withDamageTaken(target, amount), line: `${opening} for ${amount}.` }
 }

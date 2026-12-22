@@ -4,7 +4,7 @@ import { damageRange, damageSpread, dodgeChance, magicDamage, physicalDamage, re
 import { FOREST_DODGE } from '../../config/terrain'
 import { hitForecast } from '../forecast'
 import { isBlocked } from '../grid'
-import { strike } from '../battleState'
+import { strike } from '../strike'
 import { makeTestBattle } from './testBattle'
 import { makeTestUnit } from './testUnit'
 

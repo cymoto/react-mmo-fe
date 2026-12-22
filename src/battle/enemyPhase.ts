@@ -8,7 +8,8 @@
  * The mode the AI chose (attacking, guarding, fleeing...) is saved on the
  * enemy, so next turn's choice can depend on it.
  *
- * The fight's "start" notes from quest events only change the first enemy turn:
+ * The fight's "start" notes from quest events only change the first enemy turn
+ * (see fightStart.ts):
  * - headstart: the enemies lose that turn (unless it's also an ambush),
  * - slow: they walk 1 tile less,
  * - shield: the party takes half damage.
@@ -24,30 +25,29 @@
 import { decideTurn, type AiPlan } from './ai/decideTurn'
 import type { AiMode } from './ai/brain'
 import type { SeededDice } from '../core/random'
-import { addLog, findUnit, livingUnits, replaceUnit, strike, type Battle } from './battleState'
+import { addLog, findUnit, livingUnits, replaceUnit, type Battle } from './battleState'
 import { blast, drainLife, drainTargets, regenerate } from './abilities'
-import { rollParryArrows, triggersParry } from './parry'
+import { hasHeadStart, turnNotesFor, type TurnNotes } from './fightStart'
+import { rollParryArrows, triggersParry, type PendingParry } from './parry'
 import { withChangesScene } from './scenes'
-import { canCast, castOn, SPELLS } from './spells'
+import { canCast } from './spells'
+import { castOnTarget } from './spellCasting'
+import { strike } from './strike'
 import type { BattleUnit } from './units'
 
-/** The first enemy turn's notes from quest events: walk 1 tile less, and the party takes half damage. */
-export interface TurnNotes {
-  slow: boolean
-  shielded: boolean
-}
+// Other files import these from here, so they stay available from enemyPhase.ts.
+export { hasHeadStart, type TurnNotes }
 
+/** The whole enemy turn: lost to a head start, or every standing enemy acts in turn order. */
 export function runEnemyPhase(battle: Battle, dice: SeededDice): Battle {
   if (battle.result !== 'fighting') return battle
   const isFirst = battle.enemyPhasesDone === 0
-  const done = { ...battle, enemyPhasesDone: battle.enemyPhasesDone + 1 }
+  const counted = { ...battle, enemyPhasesDone: battle.enemyPhasesDone + 1 }
 
   if (isFirst && hasHeadStart(battle)) {
-    return addLog(done, 'Head start! The enemies lose their first turn.')
+    return addLog(counted, 'Head start! The enemies lose their first turn.')
   }
-
-  const notes = { slow: isFirst && battle.start.includes('slow'), shielded: isFirst && battle.start.includes('shield') }
-  return enemiesAct(addLog(done, 'Enemy turn.'), enemyTurnOrder(battle), notes, dice)
+  return enemiesAct(addLog(counted, 'Enemy turn.'), enemyTurnOrder(battle), turnNotesFor(battle, isFirst), dice)
 }
 
 /** The ids of the standing enemies, in the order they act on their turn. The screen shows it too. */
@@ -64,47 +64,66 @@ export function enemiesAct(battle: Battle, queue: readonly string[], notes: Turn
   let current = battle
   for (let index = 0; index < queue.length; index++) {
     if (current.result !== 'fighting') break
-    current = enemyAct(current, queue[index], dice, notes, queue.slice(index + 1))
+    const enemiesLeft = queue.slice(index + 1)
+    current = enemyAct(current, queue[index], dice, notes, enemiesLeft)
     if (current.parry) break
   }
   return current
 }
 
-/** A head start counts unless an ambush cancels it out. */
-export function hasHeadStart(battle: Battle): boolean {
-  return battle.start.includes('headstart') && !battle.start.includes('ambush')
-}
+// ---------------------------------------------------------------------------
+// One enemy's turn
+// ---------------------------------------------------------------------------
 
 /** One enemy does what its AI decided: walk, remember its mode, then heal, hit, or wait for a parry. */
 function enemyAct(battle: Battle, enemyId: string, dice: SeededDice, notes: TurnNotes, enemiesLeft: string[]): Battle {
   if (findUnit(battle, enemyId)!.hp <= 0) return battle
-  // A bog slime heals a little before it does anything else.
-  const start = withChangesScene(battle, regenerate(battle, enemyId), enemyId, 'regenerates', [], true)
-  const enemy = findUnit(start, enemyId)!
-
-  const moveRange = Math.max(1, enemy.moveRange - (notes.slow ? 1 : 0))
-  const plan = decideTurn(start, enemyId, moveRange)
-  const acted = { ...enemy, tile: plan.moveTo, ai: enemy.ai && { ...enemy.ai, mode: plan.mode } }
-  const moved = announceModeChange(replaceUnit(start, acted), enemy, plan.mode)
-
-  if (plan.spell) return enemyCasts(moved, acted, plan, dice)
-  // A wraith drains everyone close by instead of attacking one hero.
-  if (drainTargets(moved, acted).length > 0) return withChangesScene(moved, drainLife(moved, enemyId), enemyId, 'drains life')
-  if (!plan.targetId) return moved
-  // A powder keg blows up instead of hitting.
-  if (acted.ability?.kind === 'blast') return withChangesScene(moved, blast(moved, enemyId, dice, notes.shielded), enemyId, 'blows up')
-  const target = findUnit(moved, plan.targetId)!
-  if (triggersParry(acted, target)) return startParry(moved, acted, target, dice, notes, enemiesLeft)
-  return strike(moved, enemyId, plan.targetId, dice, notes.shielded)
+  const healed = regenerateFirst(battle, enemyId)
+  const enemy = findUnit(healed, enemyId)!
+  const plan = decideTurn(healed, enemyId, slowedMoveRange(enemy, notes))
+  const { battle: walked, enemy: afterWalking } = walkAndRemember(healed, enemy, plan)
+  return carryOutPlan(walked, afterWalking, plan, dice, notes, enemiesLeft)
 }
 
-/** An enemy priest casts its spell (Heal) on the ally the AI picked. */
+/** A bog slime heals a little before it does anything else (with a fight scene, as it's its own target). */
+function regenerateFirst(battle: Battle, enemyId: string): Battle {
+  return withChangesScene(battle, regenerate(battle, enemyId), enemyId, 'regenerates', [], true)
+}
+
+/** How far the enemy walks this turn: 1 less when the fight started "slow", but always at least 1. */
+function slowedMoveRange(enemy: BattleUnit, notes: TurnNotes): number {
+  return Math.max(1, enemy.moveRange - (notes.slow ? 1 : 0))
+}
+
+/** The enemy walks to the tile the AI picked and remembers its new mode (and the log notes a change of heart). */
+function walkAndRemember(battle: Battle, enemy: BattleUnit, plan: AiPlan): { battle: Battle; enemy: BattleUnit } {
+  const walked = { ...enemy, tile: plan.moveTo, ai: enemy.ai && { ...enemy.ai, mode: plan.mode } }
+  return { battle: announceModeChange(replaceUnit(battle, walked), enemy, plan.mode), enemy: walked }
+}
+
+/**
+ * After walking, the enemy does one thing, checked in this order:
+ * cast its spell, drain life (a wraith), nothing (no target), blow up (a powder keg),
+ * start the parry arrow game, or a plain hit.
+ */
+function carryOutPlan(battle: Battle, enemy: BattleUnit, plan: AiPlan, dice: SeededDice, notes: TurnNotes, enemiesLeft: string[]): Battle {
+  if (plan.spell) return enemyCasts(battle, enemy, plan, dice)
+  // A wraith drains everyone close by instead of attacking one hero.
+  if (drainTargets(battle, enemy).length > 0) return withChangesScene(battle, drainLife(battle, enemy.id), enemy.id, 'drains life')
+  if (!plan.targetId) return battle
+  // A powder keg blows up instead of hitting.
+  if (enemy.ability?.kind === 'blast') return withChangesScene(battle, blast(battle, enemy.id, dice, notes.shielded), enemy.id, 'blows up')
+  const target = findUnit(battle, plan.targetId)!
+  if (triggersParry(enemy, target)) return startParry(battle, enemy, target, dice, notes, enemiesLeft)
+  return strike(battle, enemy.id, plan.targetId, dice, notes.shielded)
+}
+
+/** An enemy priest casts its spell (Heal) on the ally the AI picked, if it still can. */
 function enemyCasts(battle: Battle, caster: BattleUnit, plan: AiPlan, dice: SeededDice): Battle {
+  const spell = plan.spell!
   const target = findUnit(battle, plan.targetId!)!
-  if (!canCast(caster, plan.spell!, target, battle.map)) return battle
-  const result = castOn(caster, plan.spell!, target, dice)
-  const cast = addLog(replaceUnit(replaceUnit(battle, result.caster), result.target), result.line)
-  return withChangesScene(battle, cast, caster.id, `casts ${SPELLS[plan.spell!].name}`, [], target.id === caster.id)
+  if (!canCast(caster, spell, target, battle.map)) return battle
+  return castOnTarget(battle, caster, spell, target, dice)
 }
 
 /** Pauses the enemy turn on the arrow game, before the hit lands. */
@@ -116,10 +135,15 @@ function startParry(
   notes: TurnNotes,
   enemiesLeft: string[],
 ): Battle {
+  const parry = pendingParry(attacker, target, dice, notes, enemiesLeft)
+  return addLog({ ...battle, parry }, `${attacker.name} attacks ${target.name}. Parry!`)
+}
+
+/** The paused attack, saved on the battle until the arrow game is answered. Rolls the arrows to press. */
+function pendingParry(attacker: BattleUnit, target: BattleUnit, dice: SeededDice, notes: TurnNotes, enemiesLeft: string[]): PendingParry {
   // Copy only the two turn notes: the notes passed in can be a whole earlier PendingParry, whose
   // attacker, arrows and queue must not carry over into this new one.
-  const parry = { attackerId: attacker.id, targetId: target.id, arrows: rollParryArrows(dice), enemiesLeft, slow: notes.slow, shielded: notes.shielded }
-  return addLog({ ...battle, parry }, `${attacker.name} attacks ${target.name}. Parry!`)
+  return { attackerId: attacker.id, targetId: target.id, arrows: rollParryArrows(dice), enemiesLeft, slow: notes.slow, shielded: notes.shielded }
 }
 
 /** Adds a log line when an enemy wakes up or starts to run, so players can see the AI change its mind. */

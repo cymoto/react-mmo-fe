@@ -14,6 +14,9 @@ import type { Battle } from './battleState'
 import { SPELLS, type SpellId } from './spells'
 import type { BattleUnit } from './units'
 
+/** Something an adventurer can do that may cost supplies: a normal attack, or casting a spell or miracle. */
+export type SupplyMove = 'attack' | SpellId
+
 /** One move's cost: how much of which supply. */
 export interface SupplyCost {
   kind: SupplyKind
@@ -21,21 +24,23 @@ export interface SupplyCost {
 }
 
 /** What a normal attack ('attack') or a spell would use up, or null if it uses nothing. */
-export function supplyCost(unit: BattleUnit, move: 'attack' | SpellId): SupplyCost | null {
+export function supplyCost(unit: BattleUnit, move: SupplyMove): SupplyCost | null {
+  // Enemies use no supplies.
   if (unit.side !== 'party') return null
+  // A bow, musket or mortar uses its ammo; any other weapon (unit.ammo is null) uses nothing.
   if (move === 'attack') return unit.ammo && { kind: unit.ammo.kind, amount: unit.ammo.perAttack }
   const info = SPELLS[move]
   return { kind: info.pays === 'mp' ? 'crystals' : 'reverence', amount: info.cost }
 }
 
 /** True if the battle's supplies cover the move. */
-export function canAfford(battle: Battle, unit: BattleUnit, move: 'attack' | SpellId): boolean {
+export function canAfford(battle: Battle, unit: BattleUnit, move: SupplyMove): boolean {
   const cost = supplyCost(unit, move)
   return !cost || battle.supplies[cost.kind] >= cost.amount
 }
 
 /** The battle with the move's cost taken from its supplies (check canAfford first). */
-export function paySupplies(battle: Battle, unit: BattleUnit, move: 'attack' | SpellId): Battle {
+export function paySupplies(battle: Battle, unit: BattleUnit, move: SupplyMove): Battle {
   const cost = supplyCost(unit, move)
   if (!cost) return battle
   return { ...battle, supplies: { ...battle.supplies, [cost.kind]: battle.supplies[cost.kind] - cost.amount } }
