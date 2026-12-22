@@ -25,7 +25,7 @@ A quest takes all the kingdom's supplies (`src/game/questSupplies.ts`): bows use
 
 The Info tab (`src/ui/InfoScreen.tsx`, text from `src/game/encyclopedia.ts`) lists every weapon, armor, spell, miracle and enemy kind with its picture and what it does, read straight from the config files.
 
-Every game number lives in a config file in `src/config/`, one per kind of thing: `buildings`, `weapons`, `armor`, `spells`, `miracles`, `enemies` and `enemyClasses`, `combat`, `adventurers`, `quests`, `terrain` and `map`. The map's pictures (castle, village, convoy, resource icons) are drawn by `scripts/draw-map-art.mjs`.
+Every game number lives in a config file in `src/config/`, one per kind of thing: `buildings`, `weapons`, `armor`, `spells`, `miracles`, `enemies` and `enemyClasses`, `combat`, `adventurers`, `quests`, `terrain` and `map`. The map's pictures (castle, village, convoy, resource icons) are drawn by `scripts/draw-map-art.mjs`. Each enemy kind has its own 36 x 36 picture drawn by `scripts/draw-enemy-art.mjs`, and armed enemies get a weapon beside them on the grid (`weaponArt` in `src/config/enemies.ts`; their own weapons are in `scripts/draw-weapon-art.mjs`).
 
 The Inn (`src/game/inn.ts`) offers 3 recruits at a time and rolls new ones every 10 minutes. Each recruit has a random name and six stats rolled from 1 to 6 (`src/game/stats.ts`), and costs 50 copper per stat point. The roster holds 6 adventurers. HP, MP and Divinity are worked out from the stats, and `src/game/levels.ts` handles experience and level ups (4 skill points per level, 1 attribute point every 4th level). Random rolls use the seeded dice in `src/game/random.ts`, and the seed is saved in the game state.
 

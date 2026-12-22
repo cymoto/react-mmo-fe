@@ -1,5 +1,6 @@
 /**
- * Draws the weapon pictures (public/art/gear/<weapon id>.svg) in the same
+ * Draws the weapon pictures (public/art/gear/<weapon id>.svg), and the
+ * enemies' own weapons (public/art/enemy-weapons/<id>.svg), in the same
  * anime pixel style and size as the armor: 72 x 84 pixels, shaded part by
  * part with light from the top left, with shines, gems and sparkles.
  * Run it with:  node scripts/draw-weapon-art.mjs
@@ -20,6 +21,7 @@ import { fileURLToPath } from 'node:url'
 import { Canvas, material, SHADOW, tint } from './pixel-canvas.mjs'
 
 const OUT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'art', 'gear')
+const ENEMY_OUT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'art', 'enemy-weapons')
 const WIDTH = 72
 const HEIGHT = 84
 
@@ -305,6 +307,89 @@ function mortar(canvas) {
   for (const [x, y] of [[52, 54], [60, 54], [56, 47]]) canvas.dots([[x, y]], SHINE)
 }
 
+// ---------------------------------------------------------------------------
+// Enemy weapons (not sold anywhere; drawn beside enemies on the grid)
+// ---------------------------------------------------------------------------
+
+const RUST = material('#9a7a64')
+
+/** A notched, rusty old sword with a bone grip. */
+function rustySword(canvas) {
+  const f = frame([14, 78], [58, 10])
+  canvas.ellipse(...f.at(2), 3.5, 3.5, material('#ece6d2'))
+  grip(canvas, f, 4, 17, 5, material('#5a3e22'))
+  canvas.polygon(f.points([[17, 11], [20, 11], [20, -11], [17, -11]]), DARK_STEEL)
+  blade(canvas, f, 20, f.length + 2, 9, RUST)
+  // Notches bitten out of the edge.
+  for (const t of [34, 48, 60]) canvas.ellipse(...f.at(t, -4.5), 1.6, 1.6, { base: null, light: null, shade: null, edge: null }, { edge: false })
+}
+
+/** A long spear: a wooden shaft with iron bands and a leaf-shaped steel head. */
+function spear(canvas) {
+  const f = frame([10, 82], [62, 4])
+  canvas.line(f.at(0), f.at(f.length - 14), 4, WOOD)
+  pen(canvas, f.at(2, 1), f.at(f.length - 16, 1), WOOD.light)
+  for (const t of [20, 62]) canvas.polygon(f.points([[t, 3], [t + 3, 3], [t + 3, -3], [t, -3]]), IRON)
+  canvas.polygon(f.points([[f.length - 16, 0], [f.length - 10, 6], [f.length + 2, 0], [f.length - 10, -6]]), STEEL)
+  pen(canvas, f.at(f.length - 13, 1), f.at(f.length - 1, 0.5), SHINE)
+  canvas.polygon(f.points([[f.length - 18, 4], [f.length - 15, 4], [f.length - 15, -4], [f.length - 18, -4]]), RED_WRAP)
+}
+
+/** A big rough boulder for throwing, with cracks and moss. */
+function rock(canvas) {
+  canvas.polygon([[14, 56], [10, 40], [20, 26], [38, 22], [56, 30], [62, 48], [52, 64], [28, 68]], material('#8a8f99'))
+  canvas.polygon([[22, 34], [34, 28], [44, 32], [34, 38]], material('#a8afbd'), { edge: false })
+  pen(canvas, [30, 44], [40, 52], material('#8a8f99').edge)
+  pen(canvas, [40, 52], [46, 50], material('#8a8f99').edge)
+  canvas.ellipse(20, 58, 6, 3, LEAF, { edge: false })
+  sparkle(canvas, 26, 30, 2)
+}
+
+/** An ice staff: a pale wooden shaft topped with a jagged ice crystal and snowflakes. */
+function iceStaff(canvas) {
+  const f = frame([16, 82], [48, 22])
+  canvas.line(f.at(0), f.at(f.length), 5, material('#c8b89a'))
+  const ice = material('#7dd3fc')
+  canvas.polygon([[48, 4], [56, 14], [54, 26], [48, 32], [42, 24], [42, 12]], ice)
+  canvas.polygon([[48, 4], [48, 32], [42, 24], [42, 12]], material('#bae6fd'), { edge: false })
+  for (const [x, y] of [[36, 8], [62, 22], [58, 4]]) sparkle(canvas, x, y, 2, '#e0f2fe')
+}
+
+/** A necromancer's staff: a dark crooked shaft with a skull on top and green ghost-fire. */
+function skullStaff(canvas) {
+  const f = frame([16, 82], [46, 26])
+  canvas.line(f.at(0), f.at(f.length), 5, material('#3a2a3a'))
+  canvas.ellipse(48, 16, 12, 12, material('#14532d'), { edge: false, flat: true })
+  canvas.ellipse(48, 18, 8, 7, material('#ece6d2'))
+  canvas.rect(44, 23, 51, 26, material('#ece6d2'))
+  canvas.rect(43, 16, 45, 18, { base: SHADOW, light: SHADOW, shade: SHADOW, edge: SHADOW }, { edge: false })
+  canvas.rect(50, 16, 52, 18, { base: SHADOW, light: SHADOW, shade: SHADOW, edge: SHADOW }, { edge: false })
+  canvas.dots([[44, 17], [51, 17]], '#4ade80')
+  sparkle(canvas, 40, 6, 3, '#86efac')
+  sparkle(canvas, 60, 10, 2, '#86efac')
+}
+
+/** The boss's dark blade: a black greatsword with a purple edge glow and a red gem. */
+function darkBlade(canvas) {
+  const f = frame([14, 80], [60, 6])
+  canvas.ellipse(...f.at(2), 4, 4, material('#7c3aed'))
+  grip(canvas, f, 4, 18, 5, material('#2a2a3a'))
+  canvas.polygon(f.points([[18, 16], [22, 13], [22, -13], [18, -16], [20, 0]]), material('#4c1d95'))
+  gem(canvas, ...f.at(20, 0), 3, '#e11d48')
+  blade(canvas, f, 22, f.length + 4, 12, material('#3a3a4a'))
+  pen(canvas, f.at(24, 5), f.at(f.length - 12, 5), '#c084fc')
+  sparkle(canvas, ...f.at(f.length - 6, -4).map(Math.round), 3, '#e9d5ff')
+}
+
+const ENEMY_WEAPONS = {
+  'rusty-sword': rustySword,
+  spear,
+  rock,
+  'ice-staff': iceStaff,
+  'skull-staff': skullStaff,
+  'dark-blade': darkBlade,
+}
+
 const WEAPONS = {
   'wooden-club': woodenClub,
   dagger,
@@ -328,4 +413,6 @@ function drawWeapon(draw) {
 
 mkdirSync(OUT_DIR, { recursive: true })
 for (const [id, draw] of Object.entries(WEAPONS)) writeFileSync(join(OUT_DIR, `${id}.svg`), drawWeapon(draw))
-console.log('Drew', Object.keys(WEAPONS).length, 'weapons at', `${WIDTH} x ${HEIGHT}.`)
+mkdirSync(ENEMY_OUT_DIR, { recursive: true })
+for (const [id, draw] of Object.entries(ENEMY_WEAPONS)) writeFileSync(join(ENEMY_OUT_DIR, `${id}.svg`), drawWeapon(draw))
+console.log('Drew', Object.keys(WEAPONS).length, 'weapons and', Object.keys(ENEMY_WEAPONS).length, 'enemy weapons at', `${WIDTH} x ${HEIGHT}.`)

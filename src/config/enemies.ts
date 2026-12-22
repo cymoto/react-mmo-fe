@@ -38,6 +38,13 @@ export interface EnemyStats {
   divinity: number
   spells: SpellId[]
   cantMoveAndShoot: boolean
+  /**
+   * The weapon picture drawn beside it on the grid, as a path under public/art/
+   * (like 'gear/hunting-bow' or 'enemy-weapons/spear'), or null for monsters
+   * whose bodies already show what they are (a wraith, a slime).
+   * Its own picture is public/art/enemies/<kind>.svg, drawn by scripts/draw-enemy-art.mjs.
+   */
+  weaponArt: string | null
 }
 
 /** A small helper so each line below only lists what's different from a plain melee enemy. */
@@ -59,6 +66,7 @@ function enemy(name: string, stats: Partial<EnemyStats>): EnemyStats {
     divinity: 0,
     spells: [],
     cantMoveAndShoot: false,
+    weaponArt: null,
     ...stats,
   }
 }
@@ -70,17 +78,17 @@ function classEnemy(name: string, enemyClass: EnemyClass, stats: Partial<EnemySt
 
 /** Every kind of enemy, by the id quest events use (like { "spawn": "bone_hound" }). */
 export const ENEMIES: Record<string, EnemyStats> = {
-  skeleton: enemy('Skeleton', { hp: 12 }),
-  skeleton_archer: classEnemy('Skeleton archer', 'archer'),
-  skeleton_rifleman: classEnemy('Skeleton rifleman', 'rifleman'),
-  spearman: classEnemy('Shield spearman', 'tank', { hp: 14, defense: 3, agility: 1, move: 3, range: 2 }),
-  armored_skeleton: classEnemy('Armored skeleton', 'tank', { hp: 14, attack: 4 }),
+  skeleton: enemy('Skeleton', { hp: 12, weaponArt: 'enemy-weapons/rusty-sword' }),
+  skeleton_archer: classEnemy('Skeleton archer', 'archer', { weaponArt: 'gear/hunting-bow' }),
+  skeleton_rifleman: classEnemy('Skeleton rifleman', 'rifleman', { weaponArt: 'gear/musket' }),
+  spearman: classEnemy('Shield spearman', 'tank', { hp: 14, defense: 3, agility: 1, move: 3, range: 2, weaponArt: 'enemy-weapons/spear' }),
+  armored_skeleton: classEnemy('Armored skeleton', 'tank', { hp: 14, attack: 4, weaponArt: 'gear/great-axe' }),
   bone_hound: classEnemy('Bone hound', 'assassin', { hp: 8, attack: 3, agility: 5, tags: ['assassin', 'coward'] }),
-  bone_priest: classEnemy('Bone priest', 'priest'),
-  rock_troll: enemy('Rock troll', { hp: 16, attack: 4, defense: 2, agility: 0, move: 2, range: 3, tags: ['skirmisher'] }),
-  club_troll: enemy('Club troll', { hp: 20, attack: 5, defense: 2, agility: 0, move: 2 }),
-  ice_wizard: enemy('Ice wizard', { hp: 10, attack: 0, spellPower: 3, resistance: 2, range: 3, attackKind: 'magic', tags: ['vulnerable', 'skirmisher'] }),
-  necromancer: enemy('Necromancer', { hp: 12, attack: 0, spellPower: 3, resistance: 3, move: 2, range: 3, attackKind: 'magic', tags: ['vulnerable', 'skirmisher', 'coward'] }),
+  bone_priest: classEnemy('Bone priest', 'priest', { weaponArt: 'gear/holy-mace' }),
+  rock_troll: enemy('Rock troll', { hp: 16, attack: 4, defense: 2, agility: 0, move: 2, range: 3, tags: ['skirmisher'], weaponArt: 'enemy-weapons/rock' }),
+  club_troll: enemy('Club troll', { hp: 20, attack: 5, defense: 2, agility: 0, move: 2, weaponArt: 'gear/wooden-club' }),
+  ice_wizard: enemy('Ice wizard', { hp: 10, attack: 0, spellPower: 3, resistance: 2, range: 3, attackKind: 'magic', tags: ['vulnerable', 'skirmisher'], weaponArt: 'enemy-weapons/ice-staff' }),
+  necromancer: enemy('Necromancer', { hp: 12, attack: 0, spellPower: 3, resistance: 3, move: 2, range: 3, attackKind: 'magic', tags: ['vulnerable', 'skirmisher', 'coward'], weaponArt: 'enemy-weapons/skull-staff' }),
   powder_keg: enemy('Powder keg skeleton', { hp: 6, attack: 7, defense: 0 }),
   wraith: enemy('Wraith', { hp: 10, defense: 0, resistance: 3, agility: 6, move: 4, tags: ['mage_hunter'] }),
   bog_slime: enemy('Bog slime', { hp: 18, defense: 2, agility: 0, move: 2, tags: ['sentry'] }),
@@ -105,6 +113,9 @@ export const BOSSES: Record<string, Partial<EnemyStats>> = {
   'the Rattling Bishop': { attack: 0, spellPower: 4, resistance: 2, range: 2, attackKind: 'magic', tags: ['vulnerable', 'mage_hunter'] },
   'Mother Ossuary': { attack: 4, defense: 1, agility: 3, move: 4, tags: ['assassin'] },
 }
+
+/** The weapon picture beside every boss on the grid (see weaponArt above). */
+export const BOSS_WEAPON_ART = 'enemy-weapons/dark-blade'
 
 /** The boss's HP: this much, plus BOSS_HP_PER_ADVENTURER for each adventurer in the battle. */
 export const BOSS_BASE_HP = 14

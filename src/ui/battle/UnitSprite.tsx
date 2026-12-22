@@ -3,38 +3,23 @@
  *
  * - An adventurer wearing armor is drawn as that armor's picture (the same
  *   one the Armory shows), with their weapon's picture beside them.
- * - An adventurer with no armor, and every enemy, gets a little SVG figure
- *   (a placeholder until n's own pixel art comes in).
+ * - An adventurer with no armor gets a little SVG figure in their party colour.
+ * - An enemy is drawn as its own picture (scripts/draw-enemy-art.mjs), with
+ *   its weapon beside it, unless it's a monster with none.
  *
  * shapeRendering="crispEdges" keeps the squares sharp instead of blurry.
  */
 import type { BattleUnit } from '../../game/battle/units'
 import type { EquippedGear } from '../../game/gear'
-import { gearArt } from '../art'
+import { enemyArt, enemyWeaponArt, gearArt } from '../art'
 
 /** One colour per party slot, so each adventurer is easy to tell apart. */
 const PARTY_COLORS = ['#14b8a6', '#f5c542', '#c084fc', '#60a5fa']
 
-/** Body colours for enemy kinds. Anything not listed is bone white. */
-const ENEMY_COLORS: Record<string, string> = {
-  club_troll: '#6b8f4e',
-  rock_troll: '#8a8f99',
-  ice_wizard: '#7dd3fc',
-  necromancer: '#7c3aed',
-  wraith: '#a5b4fc',
-  bog_slime: '#65a30d',
-  grave_worm: '#b45309',
-  powder_keg: '#b91c1c',
-  skeleton_rifleman: '#d6c38f',
-  bone_priest: '#fde68a',
-  armored_skeleton: '#9ca3af',
-  boss: '#e11d48',
-}
-
 export function UnitSprite({ unit, partyIndex, gear = null }: { unit: BattleUnit; partyIndex: number; gear?: EquippedGear | null }) {
   if (unit.side === 'party' && gear?.armor) return <GearFigure gear={gear} />
   if (unit.side === 'party') return <Hero color={PARTY_COLORS[partyIndex % PARTY_COLORS.length]} />
-  return <Monster color={ENEMY_COLORS[unit.kind] ?? '#f4f1e6'} crowned={unit.kind === 'boss'} />
+  return <EnemyFigure kind={unit.kind} />
 }
 
 /** A small hero: face, hair, a coloured tunic and legs. */
@@ -50,18 +35,17 @@ function Hero({ color }: { color: string }) {
   )
 }
 
-/** A skull-faced monster in the enemy's colour. The boss wears a gold crown. */
-function Monster({ color, crowned }: { color: string; crowned: boolean }) {
+/**
+ * An enemy's 36 x 36 picture, with its weapon beside it on the left (the side
+ * facing the party), turned round to point that way. Monsters have no weapon.
+ */
+function EnemyFigure({ kind }: { kind: string }) {
+  const weapon = enemyWeaponArt(kind)
   return (
-    <svg viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
-      {crowned && <rect x={3} y={0} width={6} height={1} fill="#f5c542" />}
-      <rect x={3} y={1} width={6} height={5} fill={color} />
-      <rect x={4} y={3} width={1} height={1} fill="#1b1b2b" />
-      <rect x={7} y={3} width={1} height={1} fill="#1b1b2b" />
-      <rect x={2} y={6} width={8} height={3} fill={color} />
-      <rect x={3} y={9} width={2} height={2} fill={color} />
-      <rect x={7} y={9} width={2} height={2} fill={color} />
-    </svg>
+    <div className="gear-figure enemy-figure">
+      <img className="gear-figure-armor" src={enemyArt(kind)} alt="" />
+      {weapon && <img className="gear-figure-weapon enemy-weapon" src={weapon} alt="" />}
+    </div>
   )
 }
 
