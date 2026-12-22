@@ -341,7 +341,8 @@ body {
   display: grid;
   border: 2px solid var(--edge);
   border-radius: 6px;
-  overflow: hidden;
+  /* Visible, so a unit on the top row can stick its head up past the board's edge (units are drawn bigger than a tile). */
+  overflow: visible;
   user-select: none;
   touch-action: manipulation;
 }
@@ -377,9 +378,14 @@ body {
 .unit {
   display: flex;
   flex-direction: column;
-  padding: 4%;
+  padding: 1% 2%;
   transition: left 0.12s linear, top 0.12s linear;
 }
+
+/* Units are drawn bigger than their tile: grown 35% from the bottom middle, so their feet stay on
+   their tile and their head pokes up into the tile above (like most tactics games). */
+.unit > svg,
+.unit > .gear-figure { transform: scale(1.35); transform-origin: 50% 100%; }
 
 .unit svg { flex: 1; width: 100%; min-height: 0; display: block; }
 .unit-selected svg,
