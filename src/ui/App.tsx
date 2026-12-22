@@ -38,7 +38,7 @@ export function App() {
       {screen === 'Temple' && <TempleScreen game={game} />}
       {screen === 'Quests' && <QuestScreen game={game} />}
       {screen === 'Info' && <InfoScreen />}
-      {screen === 'Settings' && <SettingsScreen />}
+      {screen === 'Settings' && <SettingsScreen game={game} />}
     </main>
   )
 }

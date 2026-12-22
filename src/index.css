@@ -284,6 +284,7 @@ body {
 }
 
 .small-button:disabled { opacity: 0.4; cursor: not-allowed; }
+.small-button-danger { border-color: #f87171; color: #f87171; }
 .small-button-picked:disabled { opacity: 1; border-color: var(--teal); color: var(--teal); cursor: default; }
 
 .adventurer-gear { margin: 0; color: var(--soft); font-size: 14px; }

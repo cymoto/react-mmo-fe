@@ -30,11 +30,13 @@ function startGame(): GameState {
   return applyAction(saved, { type: 'resume', now, player: LOCAL_PLAYER })
 }
 
-/** What useGame gives a screen: the current state, a way to send the player's actions, and the online save. */
+/** What useGame gives a screen: the current state, a way to send the player's actions, the online save, and starting over. */
 export interface Game {
   state: GameState
   send: (action: Action) => void
   cloud: CloudSave
+  /** Throws the whole game away and starts a brand new one (the Settings tab's Reset save). */
+  startOver: () => void
 }
 
 /**
@@ -60,7 +62,14 @@ export function useGame(): Game {
   useAutoSave(latestState)
   const cloud = useCloudSave(latestState, dispatch)
 
-  return { state, send: dispatch, cloud }
+  /** A fresh game replaces this one, and is saved to the browser straight away so a reload can't bring the old one back. */
+  const startOver = () => {
+    const fresh = createNewGame(Date.now())
+    dispatch({ type: 'loadGame', state: fresh })
+    saveToBrowser(fresh)
+  }
+
+  return { state, send: dispatch, cloud, startOver }
 }
 
 /** Sends a tick action with the current time, over and over, while the page is open. */
