@@ -108,10 +108,7 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
 
   const send = (action: Record<string, unknown>) => game.send({ ...action, quest: quest.id, player: LOCAL_PLAYER } as never)
   const targets = targetIds(battle, mode, selected)
-  const aiming = aimedSpellOf(mode)
-  const aimable = aiming && selected && canAfford(battle, selected, aiming) ? keysOf(aimTiles(battle, selected, aiming)) : new Set<string>()
-  const hovered = mode.kind === 'targeting' || mode.kind === 'acting' ? mode.hover : undefined
-  const aimHits = aiming && selected && hovered && aimable.has(tileKey(hovered)) ? keysOf(hitTiles(battle, selected, aiming, hovered)) : new Set<string>()
+  const { aiming, aimable, aimHits, hovered } = aimingInfo(battle, mode, selected)
 
   /** Picks an adventurer who can still act this turn, and starts the arrow at their feet. */
   const pickAdventurer = (unit: BattleUnit) => setMode({ kind: 'moving', unit: unit.id, path: [unit.tile] })
@@ -182,33 +179,58 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
     inspected: livingEnemy(battle, inspectedId),
     stopInspecting: () => setInspectedId(null),
     forecast: aiming ? null : forecastAt(battle, mode, selected, targets, hovered),
-    // The armor comes from the adventurer; the weapon is whichever one they hold right now (they can switch).
-    gearOf: (unit) => {
-      const gear = unit.side === 'party' ? findAdventurer(game.state.adventurers, unit.id)?.gear : undefined
-      return gear ? { ...gear, weapon: unit.weapon } : null
-    },
+    gearOf: (unit) => gearInHand(game, unit),
     drawnTile: (unit) => (mode.kind === 'walking' && unit.id === mode.unit ? mode.path[mode.step] : unit.tile),
     hoverTile,
     leaveBoard,
     clickTile,
-    pickMove: (move) => 'unit' in mode && setMode({ kind: 'targeting', unit: mode.unit, move }),
+    back,
+    ...menuButtons(mode, send, setMode),
+  }
+}
+
+/**
+ * For an aimed spell (Fireball, Lightning Bolt): the spell being aimed, the tiles it can be aimed at,
+ * the tiles it would hit from the tile under the mouse, and that tile. Empty sets when not aiming.
+ */
+function aimingInfo(battle: Battle, mode: Mode, selected: BattleUnit | undefined) {
+  const aiming = aimedSpellOf(mode)
+  const hovered = mode.kind === 'targeting' || mode.kind === 'acting' ? mode.hover : undefined
+  const canAim = aiming && selected && canAfford(battle, selected, aiming)
+  const aimable = canAim ? keysOf(aimTiles(battle, selected, aiming)) : new Set<string>()
+  const aimsHere = canAim && hovered && aimable.has(tileKey(hovered))
+  const aimHits = aimsHere ? keysOf(hitTiles(battle, selected, aiming, hovered)) : new Set<string>()
+  return { aiming, aimable, aimHits, hovered }
+}
+
+/** What a unit is wearing: the armor comes from the adventurer; the weapon is whichever one they hold right now (they can switch). */
+function gearInHand(game: Game, unit: BattleUnit) {
+  const gear = unit.side === 'party' ? findAdventurer(game.state.adventurers, unit.id)?.gear : undefined
+  return gear ? { ...gear, weapon: unit.weapon } : null
+}
+
+/** The menu's buttons: pick a move, wait, switch weapons, end the turn, and answer the parry arrow game. */
+function menuButtons(mode: Mode, send: (action: Record<string, unknown>) => void, setMode: (mode: Mode) => void) {
+  /** The adventurer whose menu is open, or null when no menu is open. */
+  const menuUnit = mode.kind === 'acting' || mode.kind === 'targeting' ? mode.unit : null
+  return {
+    pickMove: (move: Move) => 'unit' in mode && setMode({ kind: 'targeting', unit: mode.unit, move }),
     wait: () => {
-      if (mode.kind !== 'acting' && mode.kind !== 'targeting') return
-      send({ type: 'waitUnit', unit: mode.unit })
+      if (!menuUnit) return
+      send({ type: 'waitUnit', unit: menuUnit })
       setMode({ kind: 'idle' })
     },
-    back,
     switchWeapon: () => {
-      if (mode.kind !== 'acting' && mode.kind !== 'targeting') return
-      send({ type: 'switchWeapon', unit: mode.unit })
+      if (!menuUnit) return
+      send({ type: 'switchWeapon', unit: menuUnit })
       // Back to the menu, since what the attack can reach has changed.
-      setMode({ kind: 'acting', unit: mode.unit })
+      setMode({ kind: 'acting', unit: menuUnit })
     },
     endTurn: () => {
       send({ type: 'endTurn' })
       setMode({ kind: 'idle' })
     },
-    answerParry: (keys) => send({ type: 'answerParry', keys }),
+    answerParry: (keys: string[]) => send({ type: 'answerParry', keys }),
   }
 }
 
