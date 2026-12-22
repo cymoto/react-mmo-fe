@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AwayEarnings } from '../../core/gameState'
-import { awayEventLines } from '../awayReport'
+import { awayEventLines, hasAwayNews } from '../awayReport'
 
 /** Nothing happened while away, unless a test says otherwise. */
 function earnings(overrides: Partial<AwayEarnings> = {}): AwayEarnings {
@@ -35,5 +35,20 @@ describe('awayEventLines', () => {
       '2 convoys were robbed on the road.',
       "Raiders emptied a village's store 3 times.",
     ])
+  })
+})
+
+describe('hasAwayNews', () => {
+  it('has nothing to show when only copper came in (the copper itself is never reported)', () => {
+    expect(hasAwayNews(earnings({ copper: 90, seconds: 90 }))).toBe(false)
+  })
+
+  it('has news when convoys brought supplies', () => {
+    expect(hasAwayNews(earnings({ supplies: { ...earnings().supplies, arrows: 3 } }))).toBe(true)
+  })
+
+  it('has news when something happened on the map', () => {
+    expect(hasAwayNews(earnings({ convoys: 1 }))).toBe(true)
+    expect(hasAwayNews(earnings({ raidsLost: 1 }))).toBe(true)
   })
 })

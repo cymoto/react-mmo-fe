@@ -14,3 +14,13 @@ export function awayEventLines(earnings: AwayEarnings): string[] {
   if (earnings.raidsLost > 0) lines.push(`Raiders emptied a village's store ${countOf(earnings.raidsLost, 'time')}.`)
   return lines
 }
+
+/**
+ * True when the box has something to say: supplies the convoys brought, or
+ * something that happened on the map. Copper earned while away isn't shown
+ * (it's simply added to your money), so a time away with only copper shows no box.
+ */
+export function hasAwayNews(earnings: AwayEarnings): boolean {
+  const broughtSupplies = Object.values(earnings.supplies).some((amount) => amount > 0)
+  return broughtSupplies || awayEventLines(earnings).length > 0
+}

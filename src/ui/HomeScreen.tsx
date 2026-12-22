@@ -3,14 +3,13 @@ import type { AwayEarnings, GameState } from '../core/gameState'
 import { formatCoins } from '../economy/coins'
 import { BASE_COPPER_PER_SECOND, copperPerSecond, villagesPerSecond } from '../economy/income'
 import { SUPPLY_KINDS } from '../map/resources'
-import { awayEventLines } from './awayReport'
+import { awayEventLines, hasAwayNews } from './awayReport'
 import { CoinDisplay } from './CoinDisplay'
-import { formatDuration } from './formatDuration'
 import { ResourceAmounts } from './map/ResourceIcon'
 import type { Game } from './useGame'
 
 /**
- * The home screen: your coins and supplies, how fast coins come in, and what you earned while away.
+ * The home screen: your coins and supplies, how fast coins come in, and what happened on the map while you were away.
  *
  * Like every screen, it gets `game` from useGame (see useGame.ts): `game.state` to read and
  * `game.send` to ask the rules to do something. It keeps no state of its own.
@@ -22,7 +21,7 @@ export function HomeScreen({ game }: { game: Game }) {
   return (
     <section className="panel" aria-labelledby="home-title">
       <h2 id="home-title">Home</h2>
-      {state.awayEarnings && <AwayNotice earnings={state.awayEarnings} onDismiss={dismiss} />}
+      {state.awayEarnings && hasAwayNews(state.awayEarnings) && <AwayNotice earnings={state.awayEarnings} onDismiss={dismiss} />}
       <CoinDisplay copper={state.copper} />
       <KingdomSupplies state={state} />
       <p className="income">
@@ -46,14 +45,14 @@ function KingdomSupplies({ state }: { state: GameState }) {
   )
 }
 
-/** "While you were away" report: copper earned, convoys and their supplies, and raids. Shown until the player presses OK. */
+/**
+ * "While you were away" report: convoys and their supplies, and raids. Shown until the player
+ * presses OK. The copper earned isn't mentioned; it's simply added to your money.
+ */
 function AwayNotice({ earnings, onDismiss }: { earnings: AwayEarnings; onDismiss: () => void }) {
   return (
     <div className="away-notice" role="status">
-      <p>
-        While you were away ({formatDuration(earnings.seconds)}) you earned{' '}
-        <strong>{formatCoins(earnings.copper)}</strong>.
-      </p>
+      <p>While you were away:</p>
       <AwaySupplies earnings={earnings} />
       <AwayEvents lines={awayEventLines(earnings)} />
       <button type="button" className="small-button" onClick={onDismiss}>

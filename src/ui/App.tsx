@@ -13,11 +13,8 @@ import { TempleScreen } from './TempleScreen'
 import { SaveBar } from './SaveBar'
 import { SettingsScreen } from './SettingsScreen'
 import { tabLabel } from './tabLabel'
+import { TAB_LAYOUT, tabIconUrl, type ScreenName, type TabGroup } from './tabLayout'
 import { useGame, type Game } from './useGame'
-
-/** The screens the tab bar can switch between. Battles happen inside Quests, at a quest's last stop. */
-const SCREENS = ['Home', 'Map', 'Inn', 'Barracks', 'Armory', 'Magic Academy', 'Temple', 'Quests', 'Mail', 'Info', 'Settings'] as const
-type ScreenName = (typeof SCREENS)[number]
 
 /**
  * The whole page: the title, the tab bar and the current screen.
@@ -68,21 +65,58 @@ function CurrentScreen({ screen, game }: { screen: ScreenName; game: Game }) {
   }
 }
 
-/** One button per screen. The open one is highlighted. The Mail tab shows how many letters are unread, like "Mail (2)". */
+/**
+ * The tab buttons, laid out as TAB_LAYOUT says (see tabLayout.ts): single tabs, and the
+ * Unit management group with its own label around its tabs. The open tab is highlighted.
+ */
 function TabBar({ current, onPick, unreadMail }: { current: ScreenName; onPick: (screen: ScreenName) => void; unreadMail: number }) {
   return (
     <nav className="tabs" aria-label="Screens">
-      {SCREENS.map((name) => (
-        <button
-          key={name}
-          type="button"
-          className={name === current ? 'tab tab-active' : 'tab'}
-          aria-current={name === current ? 'page' : undefined}
-          onClick={() => onPick(name)}
-        >
-          {tabLabel(name, unreadMail)}
-        </button>
-      ))}
+      {TAB_LAYOUT.map((item) =>
+        typeof item === 'string' ? (
+          <TabButton key={item} name={item} current={current} onPick={onPick} unreadMail={unreadMail} />
+        ) : (
+          <TabGroupBox key={item.group} group={item} current={current} onPick={onPick} unreadMail={unreadMail} />
+        ),
+      )}
     </nav>
+  )
+}
+
+interface TabProps {
+  current: ScreenName
+  onPick: (screen: ScreenName) => void
+  unreadMail: number
+}
+
+/** A labeled box around a group of tabs, like Unit management. */
+function TabGroupBox({ group, ...tabProps }: TabProps & { group: TabGroup }) {
+  return (
+    <div className="tab-group" role="group" aria-label={group.group}>
+      <span className="tab-group-label">
+        <img className="tab-icon" src={tabIconUrl(group.group)} alt="" />
+        {group.group}
+      </span>
+      <div className="tab-group-tabs">
+        {group.screens.map((name) => (
+          <TabButton key={name} name={name} {...tabProps} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** One tab: its icon and name. The Mail tab shows how many letters are unread, like "Mail (2)". */
+function TabButton({ name, current, onPick, unreadMail }: TabProps & { name: ScreenName }) {
+  return (
+    <button
+      type="button"
+      className={name === current ? 'tab tab-active' : 'tab'}
+      aria-current={name === current ? 'page' : undefined}
+      onClick={() => onPick(name)}
+    >
+      <img className="tab-icon" src={tabIconUrl(name)} alt="" />
+      {tabLabel(name, unreadMail)}
+    </button>
   )
 }
