@@ -5,7 +5,8 @@ import { attackUnit, canAttack, cancelMove, castSpell, castSpellAt, endTurn, mov
 import { makeTestBattle } from './testBattle'
 import { makeTestUnit } from './testUnit'
 
-const mira = makeTestUnit({ id: 'a1', name: 'Mira', tile: { x: 0, y: 0 }, attack: 4 })
+// 10 Wisdom (resistance): Mira's hits aren't rolled up or down, so the damage below is exact.
+const mira = makeTestUnit({ id: 'a1', name: 'Mira', tile: { x: 0, y: 0 }, attack: 4, resistance: 10 })
 const bram = makeTestUnit({ id: 'a2', name: 'Bram', tile: { x: 0, y: 2 } })
 const skeleton = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Skeleton', kind: 'skeleton', tile: { x: 7, y: 5 }, hp: 12, maxHp: 12 })
 const dice = () => new SeededDice(5)

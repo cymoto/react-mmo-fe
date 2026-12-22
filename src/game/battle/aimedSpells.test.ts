@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { SeededDice } from '../random'
 import { findUnit } from './battleState'
 import { aimTiles, areaTiles, canCastAt, castAt, hitTiles, lineTiles } from './aimedSpells'
 import { tileKey } from './grid'
@@ -86,7 +87,7 @@ describe('canCastAt', () => {
 describe('castAt', () => {
   it('Fireball hurts every enemy in the 3 x 3 square, but not allies or anyone outside it, and pays once', () => {
     const battle = makeTestBattle([mage, { ...friend, tile: { x: 4, y: 3 } }, enemy('e1', 3, 2), enemy('e2', 4, 1), enemy('e3', 6, 2)])
-    const after = castAt(battle, 'a1', 'fireball', { x: 3, y: 2 })
+    const after = castAt(battle, 'a1', 'fireball', { x: 3, y: 2 }, new SeededDice(1))
     expect(findUnit(after, 'e1')!.hp).toBeLessThan(12)
     expect(findUnit(after, 'e2')!.hp).toBeLessThan(12)
     expect(findUnit(after, 'e3')!.hp).toBe(12)
@@ -97,14 +98,14 @@ describe('castAt', () => {
 
   it('Lightning Bolt hits only the first unit in the line, whoever it is', () => {
     const battle = makeTestBattle([mage, { ...friend, tile: { x: 3, y: 2 } }, enemy('e1', 5, 2)])
-    const after = castAt(battle, 'a1', 'lightning-bolt', { x: 7, y: 2 })
+    const after = castAt(battle, 'a1', 'lightning-bolt', { x: 7, y: 2 }, new SeededDice(1))
     expect(findUnit(after, 'a2')!.hp).toBeLessThan(friend.hp)
     expect(findUnit(after, 'e1')!.hp).toBe(12)
   })
 
   it('wins the battle when the last enemy falls', () => {
     const weak = { ...enemy('e1', 2, 2), hp: 1 }
-    const after = castAt(makeTestBattle([mage, weak]), 'a1', 'lightning-bolt', { x: 2, y: 2 })
+    const after = castAt(makeTestBattle([mage, weak]), 'a1', 'lightning-bolt', { x: 2, y: 2 }, new SeededDice(1))
     expect(after.result).toBe('won')
   })
 })

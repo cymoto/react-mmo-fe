@@ -11,10 +11,15 @@ describe('hitForecast', () => {
     expect(hitForecast(attacker, 'attack', enemy).dodgePercent).toBe(15)
   })
 
-  it('gives the damage the attack would do, as the low and high end', () => {
-    const attacker = makeTestUnit({ attack: 6 })
-    // 3 + 6 attack - 2 defense = 7. Damage has no random spread, so both ends match.
-    expect(hitForecast(attacker, 'attack', enemy)).toMatchObject({ minDamage: 7, maxDamage: 7 })
+  it('gives the lowest and highest damage the attack can roll', () => {
+    const attacker = makeTestUnit({ attack: 6, resistance: 0 })
+    // 3 + 6 attack - 2 defense = 7. With no Wisdom it spreads 30%: 4.9 to 9.1, rounded 5 to 9.
+    expect(hitForecast(attacker, 'attack', enemy)).toMatchObject({ minDamage: 5, maxDamage: 9 })
+  })
+
+  it('gives one number when the attacker has 10 Wisdom (no randomness left)', () => {
+    const sage = makeTestUnit({ attack: 6, resistance: 10 })
+    expect(hitForecast(sage, 'attack', enemy)).toMatchObject({ minDamage: 7, maxDamage: 7 })
   })
 
   it('says magic attacks and spells cannot be dodged', () => {
@@ -24,8 +29,8 @@ describe('hitForecast', () => {
   })
 
   it('uses spell damage for a spell', () => {
-    const mage = makeTestUnit({ spellPower: 4, spells: ['firebolt'], mp: 9, maxMp: 9 })
-    // 3 + 4 power - 1 resistance = 6.
+    const mage = makeTestUnit({ spellPower: 4, resistance: 10, spells: ['firebolt'], mp: 9, maxMp: 9 })
+    // 3 + 4 power - 1 resistance = 6, with no spread at 10 Wisdom.
     expect(hitForecast(mage, 'firebolt', enemy)).toMatchObject({ minDamage: 6, maxDamage: 6 })
   })
 

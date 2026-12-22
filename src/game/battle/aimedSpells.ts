@@ -13,7 +13,8 @@
  * which way to shoot.
  */
 import { addLog, afterHurt, findUnit, replaceUnit, type Battle } from './battleState'
-import { magicDamageFrom } from './combat'
+import { magicDamageFrom, rollDamage } from './combat'
+import type { SeededDice } from '../random'
 import { distance, hasLineOfSight, isInside, isWall, sameTile, type BattleMap, type Tile } from './grid'
 import { SPELLS, type SpellId } from './spells'
 import type { BattleUnit } from './units'
@@ -76,14 +77,15 @@ export function canCastAt(battle: Battle, caster: BattleUnit, spell: SpellId, at
 }
 
 /** Casts the spell at the tile (check canCastAt first): pays once, hurts everyone it hits, and logs it. */
-export function castAt(battle: Battle, casterId: string, spell: SpellId, at: Tile): Battle {
+export function castAt(battle: Battle, casterId: string, spell: SpellId, at: Tile, dice: SeededDice): Battle {
   const caster = findUnit(battle, casterId)!
   const info = SPELLS[spell]
   const hit = victims(battle, caster, spell, at)
   let next = replaceUnit(battle, { ...caster, [info.pays]: caster[info.pays] - info.cost })
   const parts: string[] = []
   for (const target of hit) {
-    const amount = magicDamageFrom(caster.spellPower, target)
+    // Each unit hit gets its own damage roll (see combat.ts).
+    const amount = rollDamage(magicDamageFrom(caster.spellPower, target), caster, dice)
     const hurt = { ...findUnit(next, target.id)!, hp: Math.max(0, target.hp - amount) }
     next = replaceUnit(next, hurt)
     parts.push(`${target.name} for ${amount}`)

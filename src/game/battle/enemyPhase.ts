@@ -75,7 +75,7 @@ function enemyAct(battle: Battle, enemyId: string, dice: SeededDice, notes: Turn
   const acted = { ...enemy, tile: plan.moveTo, ai: enemy.ai && { ...enemy.ai, mode: plan.mode } }
   const moved = announceModeChange(replaceUnit(battle, acted), enemy, plan.mode)
 
-  if (plan.spell) return enemyCasts(moved, acted, plan)
+  if (plan.spell) return enemyCasts(moved, acted, plan, dice)
   if (!plan.targetId) return moved
   const target = findUnit(moved, plan.targetId)!
   if (triggersParry(acted, target)) return startParry(moved, acted, target, dice, notes, enemiesLeft)
@@ -83,10 +83,10 @@ function enemyAct(battle: Battle, enemyId: string, dice: SeededDice, notes: Turn
 }
 
 /** An enemy priest casts its spell (Heal) on the ally the AI picked. */
-function enemyCasts(battle: Battle, caster: BattleUnit, plan: AiPlan): Battle {
+function enemyCasts(battle: Battle, caster: BattleUnit, plan: AiPlan, dice: SeededDice): Battle {
   const target = findUnit(battle, plan.targetId!)!
   if (!canCast(caster, plan.spell!, target, battle.map)) return battle
-  const result = castOn(caster, plan.spell!, target)
+  const result = castOn(caster, plan.spell!, target, dice)
   return addLog(replaceUnit(replaceUnit(battle, result.caster), result.target), result.line)
 }
 

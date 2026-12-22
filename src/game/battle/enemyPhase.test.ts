@@ -8,7 +8,8 @@ import { startingBrain } from '../ai/brain'
 
 const mira = makeTestUnit({ id: 'a1', name: 'Mira', tile: { x: 0, y: 0 }, hp: 20, defense: 1 })
 const bram = makeTestUnit({ id: 'a2', name: 'Bram', tile: { x: 0, y: 5 }, hp: 20, defense: 1 })
-const skeleton = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Skeleton', tile: { x: 1, y: 0 }, attack: 3 })
+// 10 Wisdom (resistance): hits aren't rolled up or down, so the damage below is exact.
+const skeleton = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Skeleton', tile: { x: 1, y: 0 }, attack: 3, resistance: 10 })
 const dice = () => new SeededDice(9)
 
 describe('runEnemyPhase', () => {

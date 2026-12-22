@@ -74,7 +74,7 @@ export function castSpell(battle: Battle, unitId: string, spell: string, targetI
   const target = findUnit(battle, targetId)
   if (!unit || !target || !isSpellId(spell) || !canCast(unit, spell, target, battle.map)) return battle
 
-  const result = castOn(done(unit), spell, target)
+  const result = castOn(done(unit), spell, target, dice)
   const cast = addLog(replaceUnit(replaceUnit(battle, result.caster), result.target), result.line)
   return endTurnIfEveryoneActed(afterHurt(cast, result.target), dice)
 }
@@ -83,7 +83,7 @@ export function castSpell(battle: Battle, unitId: string, spell: string, targetI
 export function castSpellAt(battle: Battle, unitId: string, spell: string, at: Tile, dice: SeededDice): Battle {
   const unit = readyAdventurer(battle, unitId)
   if (!unit || !isSpellId(spell) || !canCastAt(battle, unit, spell, at)) return battle
-  const cast = castAt(replaceUnit(battle, done(unit)), unit.id, spell, { x: at.x, y: at.y })
+  const cast = castAt(replaceUnit(battle, done(unit)), unit.id, spell, { x: at.x, y: at.y }, dice)
   return endTurnIfEveryoneActed(cast, dice)
 }
 

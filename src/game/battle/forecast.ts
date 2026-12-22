@@ -1,12 +1,11 @@
 /**
  * The forecast: what the attack screen shows before you hit an enemy.
  *
- * It tells the player the chance the enemy dodges and how much damage the
- * hit would do. Damage has no random spread yet, so the low and high ends
- * are the same number; keeping both lets a spread be added later without
- * changing the screen.
+ * It tells the player the chance the enemy dodges and the lowest and
+ * highest damage the hit can roll (the attacker's Wisdom narrows the gap;
+ * see combat.ts).
  */
-import { attackDamage, dodgeChance } from './combat'
+import { attackDamage, damageRange, dodgeChance } from './combat'
 import { spellAmount, type SpellId } from './spells'
 import type { BattleUnit } from './units'
 
@@ -19,8 +18,9 @@ export interface HitForecast {
 
 /** What hitting the target with a normal attack ('attack') or a spell would do. */
 export function hitForecast(attacker: BattleUnit, move: 'attack' | SpellId, target: BattleUnit): HitForecast {
-  const damage = move === 'attack' ? attackDamage(attacker, target) : spellAmount(attacker, move, target)
-  return { dodgePercent: canBeDodged(attacker, move) ? toPercent(dodgeChance(target)) : 0, minDamage: damage, maxDamage: damage }
+  const base = move === 'attack' ? attackDamage(attacker, target) : spellAmount(attacker, move, target)
+  const { min, max } = damageRange(base, attacker)
+  return { dodgePercent: canBeDodged(attacker, move) ? toPercent(dodgeChance(target)) : 0, minDamage: min, maxDamage: max }
 }
 
 /** Only a normal physical attack (weapons) can be dodged. Magic and spells always land. */

@@ -10,7 +10,8 @@
  * Every number here is a first guess.
  */
 import type { StatName } from '../stats'
-import { magicDamageFrom } from './combat'
+import { magicDamageFrom, rollDamage } from './combat'
+import type { SeededDice } from '../random'
 import { distance, hasLineOfSight, type BattleMap } from './grid'
 import type { BattleUnit } from './units'
 
@@ -138,7 +139,7 @@ export function canCast(caster: BattleUnit, spell: SpellId, target: BattleUnit, 
   )
 }
 
-/** How much a spell would hurt or heal the target. Screens show it as a preview. */
+/** How much a spell would hurt (before the damage roll) or heal the target. Screens show it as a preview. */
 export function spellAmount(caster: BattleUnit, spell: SpellId, target: BattleUnit): number {
   const info = SPELLS[spell]
   const power = caster[info.power]
@@ -157,9 +158,11 @@ export interface CastResult {
  * Casts the spell (check canCast first). Gives back the changed caster and
  * target. When someone casts on themselves, both are the same changed unit.
  */
-export function castOn(caster: BattleUnit, spell: SpellId, target: BattleUnit): CastResult {
+export function castOn(caster: BattleUnit, spell: SpellId, target: BattleUnit, dice: SeededDice): CastResult {
   const info = SPELLS[spell]
-  const amount = spellAmount(caster, spell, target)
+  // Heals give the same every time; damage is rolled up or down (see combat.ts).
+  const preview = spellAmount(caster, spell, target)
+  const amount = info.targets === 'ally' ? preview : rollDamage(preview, caster, dice)
   const paid = { ...caster, [info.pays]: caster[info.pays] - info.cost }
   const before = caster.id === target.id ? paid : target
   const changed = info.targets === 'ally' ? { ...before, hp: before.hp + amount } : { ...before, hp: Math.max(0, before.hp - amount) }
