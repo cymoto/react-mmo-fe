@@ -1,0 +1,137 @@
+import { describe, expect, it } from 'vitest'
+import { allTiles, arrowPoints, enemyTurnNumber, highlightClass, isLyingAlly, parryKey, partyIndexOf, tileClass, unitBox, unitClasses, unitsOnBoard, type Highlights } from '../boardLook'
+import { testBattle, testEnemy, testUnit } from './fixtures'
+
+/** No highlights, unless a test adds some. */
+function highlights(overrides: Partial<Highlights> = {}): Highlights {
+  return { aimHits: new Set(), aimable: new Set(), targets: new Set(), reachable: new Set(), ...overrides }
+}
+
+describe('allTiles', () => {
+  it('lists every tile row by row, the way a CSS grid fills', () => {
+    expect(allTiles(2, 2)).toEqual([
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+      { x: 0, y: 1 },
+      { x: 1, y: 1 },
+    ])
+  })
+})
+
+describe('tileClass', () => {
+  const battle = testBattle([], {
+    map: { cols: 8, rows: 6, walls: [{ x: 1, y: 0 }], lakes: [{ x: 2, y: 0 }], forests: [{ x: 3, y: 0 }] },
+    ice: [{ tile: { x: 4, y: 0 }, meltsOnTurn: 3 }],
+  })
+
+  it('draws each terrain', () => {
+    expect(tileClass(battle, highlights(), { x: 0, y: 0 })).toBe('tile')
+    expect(tileClass(battle, highlights(), { x: 1, y: 0 })).toBe('tile tile-mountain')
+    expect(tileClass(battle, highlights(), { x: 2, y: 0 })).toBe('tile tile-lake')
+    expect(tileClass(battle, highlights(), { x: 3, y: 0 })).toBe('tile tile-forest')
+    expect(tileClass(battle, highlights(), { x: 4, y: 0 })).toBe('tile tile-ice')
+  })
+
+  it('adds a highlight on open ground, but never on a wall', () => {
+    const reach = highlights({ reachable: new Set(['0,0', '1,0', '2,0']) })
+    expect(tileClass(battle, reach, { x: 0, y: 0 })).toBe('tile tile-reach')
+    expect(tileClass(battle, reach, { x: 2, y: 0 })).toBe('tile tile-lake tile-reach')
+    expect(tileClass(battle, reach, { x: 1, y: 0 })).toBe('tile tile-mountain')
+  })
+})
+
+describe('highlightClass', () => {
+  const ally = testUnit({ id: 'a2', tile: { x: 1, y: 1 } })
+  const enemy = testEnemy({ tile: { x: 2, y: 2 } })
+  const battle = testBattle([testUnit(), ally, enemy])
+
+  it('is red for an enemy target and teal for an ally target', () => {
+    expect(highlightClass(battle, highlights({ targets: new Set(['e1']) }), enemy.tile)).toBe('tile-target')
+    expect(highlightClass(battle, highlights({ targets: new Set(['a2']) }), ally.tile)).toBe('tile-heal')
+  })
+
+  it('puts what an aimed spell hits over where it can aim, and both over a target or a walk', () => {
+    const all = highlights({ aimHits: new Set(['1,1']), aimable: new Set(['1,1', '2,2']), targets: new Set(['a2', 'e1']), reachable: new Set(['2,2']) })
+    expect(highlightClass(battle, all, ally.tile)).toBe('tile-target')
+    expect(highlightClass(battle, all, enemy.tile)).toBe('tile-aim')
+  })
+
+  it('is blue where the adventurer can walk, and nothing elsewhere', () => {
+    expect(highlightClass(battle, highlights({ reachable: new Set(['5,5']) }), { x: 5, y: 5 })).toBe('tile-reach')
+    expect(highlightClass(battle, highlights(), { x: 5, y: 5 })).toBeNull()
+  })
+})
+
+describe('who is drawn on the board', () => {
+  it('draws the living and a fallen ally lying alone, but not a fallen enemy', () => {
+    const living = testUnit()
+    const lying = testUnit({ id: 'a2', hp: 0, tile: { x: 3, y: 3 } })
+    const deadEnemy = testEnemy({ hp: 0, tile: { x: 4, y: 4 } })
+    const battle = testBattle([living, lying, deadEnemy])
+    expect(isLyingAlly(battle, lying)).toBe(true)
+    expect(unitsOnBoard(battle)).toEqual([living, lying])
+  })
+
+  it('hides a fallen ally once someone stands on their tile', () => {
+    const lying = testUnit({ id: 'a2', hp: 0, tile: { x: 3, y: 3 } })
+    const standing = testEnemy({ tile: { x: 3, y: 3 } })
+    expect(isLyingAlly(testBattle([lying, standing]), lying)).toBe(false)
+  })
+})
+
+describe('partyIndexOf', () => {
+  it('counts only adventurers, in the order they are listed', () => {
+    const battle = testBattle([testUnit({ id: 'a1' }), testEnemy(), testUnit({ id: 'a2' })])
+    expect(partyIndexOf(battle, 'a1')).toBe(0)
+    expect(partyIndexOf(battle, 'a2')).toBe(1)
+    expect(partyIndexOf(battle, 'e1')).toBe(-1)
+  })
+})
+
+describe('unitClasses', () => {
+  const battle = testBattle([])
+
+  it('marks enemies, the picked unit and adventurers who have acted', () => {
+    expect(unitClasses(battle, testEnemy(), undefined)).toBe('unit unit-enemy')
+    expect(unitClasses(battle, testUnit(), 'a1')).toBe('unit  unit-selected')
+    expect(unitClasses(battle, testUnit({ acted: true }), undefined)).toBe('unit  unit-done')
+  })
+
+  it('fades the fallen and rings anyone with a Barrier', () => {
+    expect(unitClasses(battle, testUnit({ hp: 0, acted: true }), undefined)).toBe('unit  unit-fallen')
+    expect(unitClasses(battle, testUnit({ barrierTurns: 2 }), undefined)).toBe('unit  unit-barrier')
+  })
+
+  it('rings the adventurer being parried at', () => {
+    const parry = { attackerId: 'e1', targetId: 'a1', arrows: [], enemiesLeft: [], slow: false, shielded: false }
+    expect(unitClasses(testBattle([], { parry }), testUnit(), undefined)).toBe('unit  unit-selected')
+  })
+})
+
+describe('unitBox', () => {
+  it('places and sizes a unit by percent of the board', () => {
+    expect(unitBox({ x: 2, y: 1 }, 4, 2)).toEqual({ left: '50%', top: '50%', width: '25%', height: '50%' })
+  })
+})
+
+describe('enemyTurnNumber', () => {
+  it('counts from 1', () => {
+    expect(enemyTurnNumber(['e2', 'e1'], 'e1')).toBe(2)
+  })
+})
+
+describe('parryKey', () => {
+  it('changes with each attacker and as the enemies left to act get fewer', () => {
+    const parry = { attackerId: 'e1', targetId: 'a1', arrows: [], enemiesLeft: ['e2', 'e3'], slow: false, shielded: false }
+    const first = parryKey(testBattle([], { parry, turn: 2 }))
+    const second = parryKey(testBattle([], { parry: { ...parry, attackerId: 'e2', enemiesLeft: ['e3'] }, turn: 2 }))
+    expect(first).toBe('2-e1-a1-2')
+    expect(second).not.toBe(first)
+  })
+})
+
+describe('arrowPoints', () => {
+  it('runs through the middle of each tile', () => {
+    expect(arrowPoints([{ x: 0, y: 0 }, { x: 1, y: 2 }])).toBe('0.5,0.5 1.5,2.5')
+  })
+})

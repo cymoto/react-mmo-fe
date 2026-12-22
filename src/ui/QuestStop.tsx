@@ -3,11 +3,12 @@ import { findAdventurer } from '../heroes/adventurers'
 import { choiceOddsAt, type ActiveQuest } from '../quests/questRun'
 import { describeOdds, type ChoiceOdds } from '../quests/story/odds'
 import { nextFightSummary } from '../quests/story/consequences/nextFightSummary'
-import { maxHp, STAT_INFO, STAT_NAMES, type Stats } from '../heroes/stats'
+import { maxHp } from '../heroes/stats'
 import { eventArt } from './art'
 import { BattleView } from './battle/BattleView'
 import { capitalize } from './capitalize'
 import { HeroPortrait } from './HeroPortrait'
+import { statBonusText } from './statBonusText'
 import type { Game } from './useGame'
 
 /**
@@ -38,20 +39,32 @@ function BattleStop({ quest, game }: { quest: ActiveQuest; game: Game }) {
   )
 }
 
+/** A story event: the party's state, what the next battle will be like, the event card, and its choices or outcome. */
 function EventStop({ quest, game }: { quest: ActiveQuest; game: Game }) {
   return (
     <>
       <PartyStatus quest={quest} game={game} />
       <NextBattle quest={quest} game={game} />
       <article className="story-card">
-        {/* The event's pixel picture from Quest; events saved before pictures have none. */}
-        {quest.event.image && <img className="story-scene" src={eventArt(quest.event.image)} alt="" />}
-        <h3>{quest.event.title}</h3>
-        <p>{quest.event.text}</p>
-        {/* What the party notices. Events saved before these lines have none. */}
-        {quest.event.setup && <p className="story-setup">{quest.event.setup}</p>}
+        <EventText quest={quest} />
+        {/* Until a choice is picked the outcome is null, so the choices show; after, what happened shows. */}
         {quest.outcome === null ? <Choices quest={quest} game={game} /> : <Outcome quest={quest} game={game} />}
       </article>
+    </>
+  )
+}
+
+/** The event's picture, title, story text and what the party notices. */
+function EventText({ quest }: { quest: ActiveQuest }) {
+  const { event } = quest
+  return (
+    <>
+      {/* The event's pixel picture from Quest; events saved before pictures have none. */}
+      {event.image && <img className="story-scene" src={eventArt(event.image)} alt="" />}
+      <h3>{event.title}</h3>
+      <p>{event.text}</p>
+      {/* What the party notices. Events saved before these lines have none. */}
+      {event.setup && <p className="story-setup">{event.setup}</p>}
     </>
   )
 }
@@ -99,22 +112,28 @@ function Outcome({ quest, game }: { quest: ActiveQuest; game: Game }) {
 function PartyStatus({ quest, game }: { quest: ActiveQuest; game: Game }) {
   return (
     <ul className="income-list">
-      {quest.party.map((id) => {
-        const adventurer = findAdventurer(game.state.adventurers, id)
-        if (!adventurer) return null
-        return (
-          <li key={id}>
-            <span className="portrait-name">
-              <HeroPortrait armor={adventurer.gear.armor} name={adventurer.name} />
-              {adventurer.name}
-            </span>
-            <span>
-              {bonusText(quest.statBonus[id] ?? {})} HP {quest.hp[id]} / {maxHp(adventurer.stats, adventurer.level)}
-            </span>
-          </li>
-        )
-      })}
+      {quest.party.map((id) => (
+        <PartyMemberRow key={id} id={id} quest={quest} game={game} />
+      ))}
     </ul>
+  )
+}
+
+/** One party member: portrait and name, then their stat changes and HP left on this quest. */
+function PartyMemberRow({ id, quest, game }: { id: string; quest: ActiveQuest; game: Game }) {
+  const adventurer = findAdventurer(game.state.adventurers, id)
+  // Someone dismissed mid-quest (an old save) has no adventurer left to show.
+  if (!adventurer) return null
+  return (
+    <li>
+      <span className="portrait-name">
+        <HeroPortrait armor={adventurer.gear.armor} name={adventurer.name} />
+        {adventurer.name}
+      </span>
+      <span>
+        {statBonusText(quest.statBonus[id] ?? {})} HP {quest.hp[id]} / {maxHp(adventurer.stats, adventurer.level)}
+      </span>
+    </li>
   )
 }
 
@@ -132,11 +151,4 @@ function NextBattle({ quest, game }: { quest: ActiveQuest; game: Game }) {
       <strong>Next battle:</strong> {lines.join(' · ')}
     </div>
   )
-}
-
-/** Like "+2 STR, -1 FAI", or nothing when there are no changes. */
-function bonusText(bonus: Partial<Stats>): string {
-  return STAT_NAMES.filter((name) => bonus[name])
-    .map((name) => `${bonus[name]! > 0 ? '+' : ''}${bonus[name]} ${STAT_INFO[name].short}`)
-    .join(', ')
 }

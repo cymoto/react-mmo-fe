@@ -10,11 +10,14 @@
  */
 import type { Battle } from '../../battle/battleState'
 import type { BattleUnit } from '../../battle/units'
+import { rangeText } from '../wording'
+import { partyIndexOf } from './boardLook'
 import type { BattleControls, Forecast } from './useBattleControls'
 import { UnitSprite } from './UnitSprite'
 
 export function ForecastPopup({ forecast, battle, controls }: { forecast: Forecast; battle: Battle; controls: BattleControls }) {
   const { attacker, target, hit } = forecast
+  // In the top half of the board, the popup moves to the bottom so it doesn't cover the enemy.
   const enemyNearTop = target.tile.y < battle.map.rows / 2
   return (
     <div className={enemyNearTop ? 'forecast forecast-bottom' : 'forecast'} aria-live="polite">
@@ -22,7 +25,7 @@ export function ForecastPopup({ forecast, battle, controls }: { forecast: Foreca
       <dl className="forecast-numbers">
         <div>
           <dt>Damage</dt>
-          <dd>{damageText(hit.minDamage, hit.maxDamage)}</dd>
+          <dd>{rangeText(hit.minDamage, hit.maxDamage)}</dd>
         </div>
         <div>
           <dt>Dodge</dt>
@@ -36,11 +39,10 @@ export function ForecastPopup({ forecast, battle, controls }: { forecast: Foreca
 
 /** One side of the forecast: the unit's picture, name and HP. */
 function ForecastSide({ unit, battle, controls }: { unit: BattleUnit; battle: Battle; controls: BattleControls }) {
-  const partyIndex = battle.units.filter((u) => u.side === 'party').findIndex((u) => u.id === unit.id)
   return (
     <div className="forecast-side">
       <div className={unit.side === 'enemy' ? 'forecast-sprite unit-enemy' : 'forecast-sprite'}>
-        <UnitSprite unit={unit} partyIndex={partyIndex} gear={controls.gearOf(unit)} />
+        <UnitSprite unit={unit} partyIndex={partyIndexOf(battle, unit.id)} gear={controls.gearOf(unit)} />
       </div>
       <p className="unit-info-name">{unit.name}</p>
       <p className="unit-info-detail">
@@ -48,9 +50,4 @@ function ForecastSide({ unit, battle, controls }: { unit: BattleUnit; battle: Ba
       </p>
     </div>
   )
-}
-
-/** "7" when both ends match, otherwise "5-7". */
-function damageText(min: number, max: number): string {
-  return min === max ? String(min) : `${min}-${max}`
 }

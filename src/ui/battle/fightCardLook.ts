@@ -1,0 +1,51 @@
+/**
+ * The plain parts of a fight card (FightCard.tsx): its background picture,
+ * who stands on it, which way each fighter faces, and which animation row
+ * the one acting plays.
+ */
+import { findUnit, type Battle } from '../../battle/battleState'
+import type { FightScene, SceneResult, Terrain } from '../../battle/scenes'
+import type { BattleUnit, Side } from '../../battle/units'
+import { attackRowFor } from '../../sprites/unitSprites'
+import { SPRITE_LAYOUT } from '../sprites'
+
+/** Which side of the card a fighter stands on: the one acting on the left, the ones affected on the right. */
+export type FighterRole = 'attacker' | 'defender'
+
+/** The terrain picture used as the card's background. */
+const BACKGROUNDS: Record<Terrain, string> = {
+  plains: '/art/tiles/grass.svg',
+  mountain: '/art/tiles/mountain.svg',
+  lake: '/art/tiles/lake.svg',
+  forest: '/art/tiles/forest.svg',
+}
+
+/** Each weapon's attack row (swing, shoot or cast), from layout.json. */
+const WEAPON_ROWS: Record<string, string> = Object.fromEntries(SPRITE_LAYOUT.weapons.map((weapon) => [weapon.id, weapon.row]))
+
+/** The card's background picture for the ground the fight happens on. */
+export function backgroundFor(terrain: Terrain): string {
+  return BACKGROUNDS[terrain]
+}
+
+/** The animation row the one acting plays (like "swing", "shoot" or "cast"), from what it did ("attacks", "casts Heal"). */
+export function actingRow(actor: BattleUnit, action: string): string {
+  return attackRowFor(actor, action, WEAPON_ROWS)
+}
+
+/**
+ * True when a fighter's picture has to be mirrored to face the other side of the card.
+ * Heroes are drawn facing right and enemies facing left, so an enemy on the left (attacking)
+ * or a hero on the right (defending) gets turned round.
+ */
+export function facesWrongWay(role: FighterRole, side: Side): boolean {
+  return role === 'attacker' ? side === 'enemy' : side === 'party'
+}
+
+/** Each one a scene affected, with what happened to it. Anyone no longer in the battle is left out. */
+export function affectedUnits(battle: Battle, scene: FightScene): { unit: BattleUnit; result: SceneResult }[] {
+  return scene.results.flatMap((result) => {
+    const unit = findUnit(battle, result.unitId)
+    return unit ? [{ unit, result }] : []
+  })
+}

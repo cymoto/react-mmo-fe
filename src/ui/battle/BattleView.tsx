@@ -3,23 +3,26 @@
  * (with the picked adventurer's info on its left, a clicked enemy's on its
  * right, and the attack forecast over it), the adventurer's menu, the party's HP, MP
  * and Divinity, End turn, and the battle log.
+ *
+ * The battle itself lives in the game state (quest.battle), so it's saved and the rules
+ * change it. What the player is in the middle of doing (who's picked, where the mouse is)
+ * is screen state, held by useBattleControls and handed down to every part as `controls`.
  */
 import { useEffect, useState } from 'react'
-import { findAdventurer } from '../../heroes/adventurers'
-import { findUnit, type Battle } from '../../battle/battleState'
-import { enemyTurnOrder } from '../../battle/enemyPhase'
-import { currentMoveRange } from '../../battle/haste'
-import { isAimed, SPELLS } from '../../battle/spells'
+import type { Battle } from '../../battle/battleState'
 import { enemyInfo, unitInfo } from '../../battle/unitInfo'
+import { findAdventurer } from '../../heroes/adventurers'
+import { SUPPLY_KINDS } from '../../map/resources'
 import type { ActiveQuest } from '../../quests/questRun'
+import { ResourceAmounts } from '../map/ResourceIcon'
 import type { Game } from '../useGame'
 import { ActionMenu } from './ActionMenu'
 import { BattleBoard } from './BattleBoard'
+import { isMenuOpen } from './battleModes'
+import { enemyTurnOrderText, poolsText, statusLine } from './battleText'
 import { ForecastPopup } from './ForecastPopup'
 import { UnitInfoPopup } from './UnitInfoPopup'
 import { useBattleControls, type BattleControls } from './useBattleControls'
-import { SUPPLY_KINDS } from '../../map/resources'
-import { ResourceAmount } from '../map/ResourceIcon'
 
 /** How many log lines to show, newest last. */
 const LOG_SHOWN = 6
@@ -28,7 +31,7 @@ export function BattleView({ game, quest, battle }: { game: Game; quest: ActiveQ
   const controls = useBattleControls(game, quest, battle)
   useEscapeGoesBack(controls)
   const fighting = battle.result === 'fighting'
-  const showMenu = fighting && controls.selected && (controls.mode.kind === 'acting' || controls.mode.kind === 'targeting')
+  const showMenu = fighting && controls.selected && isMenuOpen(controls.mode)
 
   return (
     <div className="battle">
@@ -48,45 +51,23 @@ export function BattleView({ game, quest, battle }: { game: Game; quest: ActiveQ
       {showMenu && <ActionMenu unit={controls.selected!} battle={battle} controls={controls} />}
       <PartyBars battle={battle} />
       <SuppliesLine battle={battle} />
-      {fighting && (
-        <div className="button-row">
-          <span className="shop-detail">Turn {battle.turn}. Esc or right-click goes back a step.</span>
-          <EnemyTurnOrder battle={battle} />
-          <button type="button" className="buy-button" onClick={controls.endTurn} disabled={controls.mode.kind === 'walking' || battle.parry !== null}>
-            End turn
-          </button>
-        </div>
-      )}
+      {fighting && <TurnBar battle={battle} controls={controls} />}
       <BattleLog lines={battle.log} />
     </div>
   )
 }
 
-/** "Enemies act in this order: Skeleton, Skeleton archer, The Bone Abbot", matching the numbers on the board. */
-function EnemyTurnOrder({ battle }: { battle: Battle }) {
-  const names = enemyTurnOrder(battle).map((id, index) => `${index + 1}. ${findUnit(battle, id)!.name}`)
-  return <span className="shop-detail enemy-turn-order">Enemies act in this order: {names.join(', ')}</span>
-}
-
-/** One line telling the player what they can do right now. */
-function statusLine(battle: Battle, controls: BattleControls): string {
-  if (battle.result === 'won') return 'Victory!'
-  if (battle.result === 'lost') return 'Defeat.'
-  if (battle.parry) return 'Parry! Press the arrows in order (arrow keys or WASD) before the bar runs out.'
-  const { mode, selected } = controls
-  if (mode.kind === 'moving' && selected) {
-    return `${selected.name}: ${controls.arrow.length - 1} of ${currentMoveRange(selected)} moves. Click a blue tile to walk there.`
-  }
-  if (mode.kind === 'walking') return `${selected?.name ?? 'The adventurer'} is on the way.`
-  if (mode.kind === 'acting' && selected) return `${selected.name}: attack a red enemy, pick a spell, or wait.`
-  if (mode.kind === 'targeting' && selected && mode.move !== 'attack' && isAimed(mode.move)) {
-    return `${selected.name}: click an orange tile to aim ${SPELLS[mode.move].name}. Red shows what it will hit.`
-  }
-  if (mode.kind === 'targeting' && selected) {
-    const what = mode.move === 'attack' ? 'attack' : SPELLS[mode.move].name
-    return `${selected.name}: click who to ${mode.move === 'attack' ? what : `cast ${what} on`}.`
-  }
-  return 'Click an adventurer to move them, then act. Grey ones have acted this turn.'
+/** The turn number, the enemies' turn order, and End turn (greyed out mid-walk or while a parry waits). */
+function TurnBar({ battle, controls }: { battle: Battle; controls: BattleControls }) {
+  return (
+    <div className="button-row">
+      <span className="shop-detail">Turn {battle.turn}. Esc or right-click goes back a step.</span>
+      <span className="shop-detail enemy-turn-order">Enemies act in this order: {enemyTurnOrderText(battle)}</span>
+      <button type="button" className="buy-button" onClick={controls.endTurn} disabled={controls.mode.kind === 'walking' || battle.parry !== null}>
+        End turn
+      </button>
+    </div>
+  )
 }
 
 /**
@@ -95,6 +76,7 @@ function statusLine(battle: Battle, controls: BattleControls): string {
  * and stays closed after × until another adventurer is picked.
  */
 function PickedUnitPopup({ game, battle, controls }: { game: Game; battle: Battle; controls: BattleControls }) {
+  // The id of the adventurer whose popup was closed with ×. Picking someone else shows it again.
   const [closedFor, setClosedFor] = useState<string | null>(null)
   const unit = controls.selected
   const adventurer = unit && findAdventurer(game.state.adventurers, unit.id)
@@ -114,10 +96,7 @@ function InspectedEnemyPopup({ battle, controls }: { battle: Battle; controls: B
 function SuppliesLine({ battle }: { battle: Battle }) {
   return (
     <p className="shop-detail kingdom-supplies">
-      Supplies:{' '}
-      {SUPPLY_KINDS.map((kind) => (
-        <ResourceAmount key={kind} kind={kind} amount={battle.supplies[kind]} />
-      ))}
+      Supplies: <ResourceAmounts kinds={SUPPLY_KINDS} amounts={(kind) => battle.supplies[kind]} />
     </p>
   )
 }
@@ -131,17 +110,14 @@ function PartyBars({ battle }: { battle: Battle }) {
         .map((unit) => (
           <li key={unit.id} className={unit.hp <= 0 ? 'battle-fallen' : undefined}>
             <span>{unit.name}</span>
-            <span>
-              HP {unit.hp} / {unit.maxHp}
-              {unit.maxMp > 0 && ` · MP ${unit.mp} / ${unit.maxMp}`}
-              {unit.maxDivinity > 0 && ` · Divinity ${unit.divinity} / ${unit.maxDivinity}`}
-            </span>
+            <span>{poolsText(unit)}</span>
           </li>
         ))}
     </ul>
   )
 }
 
+/** The newest few lines of what happened. aria-live makes screen readers read new lines out. */
 function BattleLog({ lines }: { lines: string[] }) {
   return (
     <div className="story-outcome battle-log" aria-live="polite">
@@ -152,7 +128,11 @@ function BattleLog({ lines }: { lines: string[] }) {
   )
 }
 
-/** Pressing Escape goes back a step, like right-clicking. */
+/**
+ * Pressing Escape goes back a step, like right-clicking. The listener is on the whole window,
+ * since the keyboard isn't tied to any one element. `controls` is new on every draw, so the
+ * listener is swapped for a fresh one each time and always calls the newest back().
+ */
 function useEscapeGoesBack(controls: BattleControls): void {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

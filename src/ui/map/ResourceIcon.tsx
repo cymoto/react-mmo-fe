@@ -1,8 +1,10 @@
 /**
  * Small pictures for the five resources (drawn by scripts/draw-map-art.mjs),
- * and a helper to show an amount with its picture.
+ * and helpers to show amounts with their pictures.
  */
 import { RESOURCE_LABELS, type ResourceKind } from '../../map/resources'
+
+export { rateText } from './rateText'
 
 export function ResourceIcon({ kind }: { kind: ResourceKind }) {
   return <img className="resource-icon" src={`/art/map/${kind}.svg`} alt={RESOURCE_LABELS[kind]} title={RESOURCE_LABELS[kind]} />
@@ -18,8 +20,17 @@ export function ResourceAmount({ kind, amount }: { kind: ResourceKind; amount: s
   )
 }
 
-/** A per-second rate as short text: "3", "0.1", "0.05", or "0" when nothing is made. */
-export function rateText(perSecond: number): string {
-  if (perSecond === 0) return '0'
-  return String(Math.round(perSecond * 100) / 100)
+/**
+ * One ResourceAmount for each kind, in the order given, like [arrow] 12 [gunpowder] 3.
+ * Used for the kingdom's supplies on several screens, and for what a village or convoy holds.
+ * It draws no box of its own, so each screen keeps its own wrapper and label around it.
+ */
+export function ResourceAmounts<Kind extends ResourceKind>({ kinds, amounts }: { kinds: readonly Kind[]; amounts: (kind: Kind) => string | number }) {
+  return (
+    <>
+      {kinds.map((kind) => (
+        <ResourceAmount key={kind} kind={kind} amount={amounts(kind)} />
+      ))}
+    </>
+  )
 }

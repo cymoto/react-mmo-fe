@@ -13,6 +13,7 @@ import { applyAction } from '../core/applyAction'
 import { pickNewerSave } from '../core/cloudSave'
 import type { GameState } from '../core/gameState'
 import { fetchAccount, fetchOnlineSave, signOut, uploadSave, type Account } from './cloudApi'
+import { useEveryAndOnLeave } from './useEveryAndOnLeave'
 import type { GameMessage } from './useGame'
 
 /** How often to save online while signed in. */
@@ -33,7 +34,29 @@ export function useCloudSave(latestState: { current: GameState }, dispatch: (mes
   const [status, setStatus] = useState<CloudSave['status']>('checking')
   const [signInNote] = useState(readSignInNote)
 
-  // Once, when the page opens: who's signed in, and load the newer save.
+  useAccountCheck(latestState, dispatch, setAccount, setStatus)
+
+  // Uploads only start once the check above has finished, so an old save can't be uploaded
+  // over a newer online one before the newer one has been loaded.
+  const uploading = account.email !== null && status !== 'checking'
+  useEveryAndOnLeave(() => uploadSave(latestState.current).then((ok) => setStatus(ok ? 'ready' : 'error')), UPLOAD_EVERY_MS, uploading)
+
+  const signOutHere = () => {
+    signOut().finally(() => setAccount((old) => ({ ...old, email: null })))
+  }
+  return { account, status, signInNote, signOut: signOutHere }
+}
+
+/**
+ * Once, when the page opens: asks the Worker who's signed in, and if someone is, loads the
+ * newer save. `cancelled` stops a slow answer from changing anything after the page has gone.
+ */
+function useAccountCheck(
+  latestState: { current: GameState },
+  dispatch: (message: GameMessage) => void,
+  setAccount: (account: Account) => void,
+  setStatus: (status: CloudSave['status']) => void,
+): void {
   useEffect(() => {
     let cancelled = false
     fetchAccount()
@@ -47,14 +70,7 @@ export function useCloudSave(latestState: { current: GameState }, dispatch: (mes
     return () => {
       cancelled = true
     }
-  }, [latestState, dispatch])
-
-  useUploads(latestState, account.email !== null && status !== 'checking', setStatus)
-
-  const signOutHere = () => {
-    signOut().finally(() => setAccount((old) => ({ ...old, email: null })))
-  }
-  return { account, status, signInNote, signOut: signOutHere }
+  }, [latestState, dispatch, setAccount, setStatus])
 }
 
 /** Plays the online save instead of this browser's when it was played later. */
@@ -65,27 +81,6 @@ async function loadNewerSave(browser: GameState, dispatch: (message: GameMessage
     // The online save has been closed since it was saved, so the rules count the time away, as on any opening.
     dispatch({ type: 'loadGame', state: applyAction(newer, { type: 'resume', now: Date.now(), player: LOCAL_PLAYER }) })
   }
-}
-
-/** Uploads every 30 seconds and when the tab is hidden or closed, while `on` is true. */
-function useUploads(latestState: { current: GameState }, on: boolean, setStatus: (status: CloudSave['status']) => void): void {
-  useEffect(() => {
-    if (!on) return
-    const upload = () => {
-      uploadSave(latestState.current).then((ok) => setStatus(ok ? 'ready' : 'error'))
-    }
-    const uploadIfHidden = () => {
-      if (document.visibilityState === 'hidden') upload()
-    }
-    const timer = setInterval(upload, UPLOAD_EVERY_MS)
-    window.addEventListener('pagehide', upload)
-    document.addEventListener('visibilitychange', uploadIfHidden)
-    return () => {
-      clearInterval(timer)
-      window.removeEventListener('pagehide', upload)
-      document.removeEventListener('visibilitychange', uploadIfHidden)
-    }
-  }, [latestState, on, setStatus])
 }
 
 /** After Google sends the browser back, the address ends in ?signin=done or ?signin=error. Read it once and tidy the address. */

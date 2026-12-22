@@ -16,6 +16,7 @@ import { applyAction } from '../core/applyAction'
 import { createNewGame, type GameState } from '../core/gameState'
 import { loadFromBrowser, saveToBrowser } from './browserSave'
 import { useCloudSave, type CloudSave } from './useCloudSave'
+import { useEveryAndOnLeave } from './useEveryAndOnLeave'
 
 /** How often to check the clock and pay income. Shorter than a second so the counter never looks late. */
 const TICK_EVERY_MS = 250
@@ -59,7 +60,8 @@ export function useGame(): Game {
   latestState.current = state
 
   useTickTimer(dispatch)
-  useAutoSave(latestState)
+  // Saves to this browser every few seconds, and right away when the tab is hidden or closed.
+  useEveryAndOnLeave(() => saveToBrowser(latestState.current), SAVE_EVERY_MS)
   const cloud = useCloudSave(latestState, dispatch)
 
   /** A fresh game replaces this one, and is saved to the browser straight away so a reload can't bring the old one back. */
@@ -81,25 +83,4 @@ function useTickTimer(dispatch: (action: Action) => void): void {
     // React calls this cleanup when the component goes away, so the timer stops.
     return () => clearInterval(timer)
   }, [dispatch])
-}
-
-/** Saves every few seconds, and right away when the tab is hidden or closed. */
-function useAutoSave(latestState: { current: GameState }): void {
-  useEffect(() => {
-    const save = () => saveToBrowser(latestState.current)
-    const saveIfHidden = () => {
-      if (document.visibilityState === 'hidden') save()
-    }
-
-    const timer = setInterval(save, SAVE_EVERY_MS)
-    // "pagehide" fires when the tab closes; "visibilitychange" when it's hidden (phones often skip pagehide).
-    window.addEventListener('pagehide', save)
-    document.addEventListener('visibilitychange', saveIfHidden)
-
-    return () => {
-      clearInterval(timer)
-      window.removeEventListener('pagehide', save)
-      document.removeEventListener('visibilitychange', saveIfHidden)
-    }
-  }, [latestState])
 }

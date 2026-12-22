@@ -1,16 +1,17 @@
 import { useState } from 'react'
 import { LOCAL_PLAYER } from '../core/actions'
-import type { Adventurer } from '../heroes/adventurers'
 import { formatCoins } from '../economy/coins'
 import { gearInfo } from '../gear/gear'
+import type { Adventurer } from '../heroes/adventurers'
+import { SUPPLY_KINDS } from '../map/resources'
 import type { QuestOffer } from '../quests/questBoard'
 import { MAX_PARTY, type QuestResult } from '../quests/questRun'
 import { capitalize } from './capitalize'
+import { HeroPortrait } from './HeroPortrait'
+import { ResourceAmounts } from './map/ResourceIcon'
+import { stillHired, togglePick } from './partyPicks'
 import { QuestStop } from './QuestStop'
 import type { Game } from './useGame'
-import { SUPPLY_KINDS } from '../map/resources'
-import { HeroPortrait } from './HeroPortrait'
-import { ResourceAmount } from './map/ResourceIcon'
 
 /**
  * The quest board. While a quest is under way it shows the current stop instead.
@@ -27,12 +28,14 @@ export function QuestScreen({ game }: { game: Game }) {
   )
 }
 
+/** The board between quests: how the last one went, who's going, the supplies they'll take, and the quests on offer. */
 function QuestBoard({ game }: { game: Game }) {
   const { state } = game
-  // Which adventurers are picked to go. This is only screen state, so it isn't saved.
+  // Which adventurers are picked to go. useState keeps the list between redraws; it's only
+  // screen state (the rules hear about it when Start is pressed), so it isn't saved.
   const [picked, setPicked] = useState<string[]>([])
   // Forget anyone who has since been dismissed.
-  const party = picked.filter((id) => state.adventurers.some((a) => a.id === id))
+  const party = stillHired(picked, state.adventurers)
 
   return (
     <>
@@ -58,28 +61,29 @@ function ResultNotice({ result, game }: { result: QuestResult; game: Game }) {
   const dismiss = () => game.send({ type: 'dismissQuestResult', player: LOCAL_PLAYER })
   return (
     <div className="away-notice">
-      <p>
-        {result.cameHome ? (
-          <>
-            Back from {result.name} with <strong>{formatCoins(result.copper)}</strong> and{' '}
-            <strong>{result.experience} experience</strong> each
-            {result.loot && (
-              <>
-                , plus a <strong>{gearInfo(result.loot).name}</strong> (in the armory stash)
-              </>
-            )}
-            .
-            {result.clearedCamp && <> The road to {result.clearedCamp} is clear of bandits.</>}
-            {result.helpedVillage && <> Word of your help on the road reached {result.helpedVillage}, which is grateful for a while.</>}
-          </>
-        ) : (
-          <>Everyone fell on {result.name}. The party came home with nothing.</>
-        )}
-      </p>
+      <p>{result.cameHome ? <HomecomingText result={result} /> : <>Everyone fell on {result.name}. The party came home with nothing.</>}</p>
       <button type="button" className="small-button" onClick={dismiss}>
         OK
       </button>
     </div>
+  )
+}
+
+/** What a party that came home brought back (coins, experience, maybe an item), and what it changed on the map. */
+function HomecomingText({ result }: { result: QuestResult }) {
+  return (
+    <>
+      Back from {result.name} with <strong>{formatCoins(result.copper)}</strong> and{' '}
+      <strong>{result.experience} experience</strong> each
+      {result.loot && (
+        <>
+          , plus a <strong>{gearInfo(result.loot).name}</strong> (in the armory stash)
+        </>
+      )}
+      .
+      {result.clearedCamp && <> The road to {result.clearedCamp} is clear of bandits.</>}
+      {result.helpedVillage && <> Word of your help on the road reached {result.helpedVillage}, which is grateful for a while.</>}
+    </>
   )
 }
 
@@ -93,7 +97,7 @@ function PartyPicker({
   party: string[]
   onChange: (party: string[]) => void
 }) {
-  const toggle = (id: string) => onChange(party.includes(id) ? party.filter((p) => p !== id) : [...party, id])
+  const isFull = party.length >= MAX_PARTY
   return (
     <>
       <h3 className="section-title">
@@ -101,25 +105,35 @@ function PartyPicker({
       </h3>
       <p className="shop-detail">Pick who goes.</p>
       <div className="button-row party-picker">
-        {adventurers.map((adventurer) => {
-          const isPicked = party.includes(adventurer.id)
-          return (
-            <button
-              key={adventurer.id}
-              type="button"
-              className={isPicked ? 'small-button small-button-on' : 'small-button'}
-              aria-pressed={isPicked}
-              // A full party can't take more, but you can still take someone out.
-              disabled={!isPicked && party.length >= MAX_PARTY}
-              onClick={() => toggle(adventurer.id)}
-            >
-              <HeroPortrait armor={adventurer.gear.armor} name={adventurer.name} />
-              {adventurer.name} (level {adventurer.level})
-            </button>
-          )
-        })}
+        {adventurers.map((adventurer) => (
+          <PickButton
+            key={adventurer.id}
+            adventurer={adventurer}
+            isPicked={party.includes(adventurer.id)}
+            partyFull={isFull}
+            onToggle={() => onChange(togglePick(party, adventurer.id))}
+          />
+        ))}
       </div>
     </>
+  )
+}
+
+/** One adventurer's button in the party picker: pressed in (highlighted) while they're picked. */
+function PickButton(props: { adventurer: Adventurer; isPicked: boolean; partyFull: boolean; onToggle: () => void }) {
+  const { adventurer, isPicked, partyFull, onToggle } = props
+  return (
+    <button
+      type="button"
+      className={isPicked ? 'small-button small-button-on' : 'small-button'}
+      aria-pressed={isPicked}
+      // A full party can't take more, but you can still take someone out.
+      disabled={!isPicked && partyFull}
+      onClick={onToggle}
+    >
+      <HeroPortrait armor={adventurer.gear.armor} name={adventurer.name} />
+      {adventurer.name} (level {adventurer.level})
+    </button>
   )
 }
 
@@ -129,9 +143,7 @@ function SuppliesToTake({ game }: { game: Game }) {
   return (
     <p className="shop-detail kingdom-supplies">
       The party takes all the kingdom's supplies:{' '}
-      {SUPPLY_KINDS.map((kind) => (
-        <ResourceAmount key={kind} kind={kind} amount={supplies[kind]} />
-      ))}
+      <ResourceAmounts kinds={SUPPLY_KINDS} amounts={(kind) => supplies[kind]} />
     </p>
   )
 }

@@ -13,6 +13,8 @@ import { loadoutItems, type LoadoutItem } from '../gear/loadout'
 import { AdventurerCard } from './AdventurerCard'
 import { GearItemDetails } from './GearItemDetails'
 import { LevelUpControls } from './LevelUpControls'
+import { equipButtonLabel, whereItemIs } from './loadoutText'
+import { NobodyHiredYet } from './NobodyHiredYet'
 import type { Game } from './useGame'
 
 export function BarracksScreen({ game }: { game: Game }) {
@@ -34,7 +36,7 @@ export function BarracksScreen({ game }: { game: Game }) {
 /** Every adventurer as a card with their gear. Clicking a card opens their loadout. */
 function AdventurerPicker({ game, onPick }: { game: Game; onPick: (id: string) => void }) {
   const { adventurers } = game.state
-  if (adventurers.length === 0) return <p className="shop-detail">Nobody yet. Hire someone at the inn.</p>
+  if (adventurers.length === 0) return <NobodyHiredYet />
   return (
     <>
       <p className="shop-detail">Pick an adventurer to level them up or change their gear.</p>
@@ -49,7 +51,6 @@ function AdventurerPicker({ game, onPick }: { game: Game; onPick: (id: string) =
 
 /** One adventurer: levelling up, then every item you own, each with Equip or Take off. */
 function AdventurerLoadout({ adventurer, game, onBack }: { adventurer: Adventurer; game: Game; onBack: () => void }) {
-  const items = loadoutItems(game.state, adventurer)
   return (
     <>
       <button type="button" className="small-button" onClick={onBack}>
@@ -61,16 +62,20 @@ function AdventurerLoadout({ adventurer, game, onBack }: { adventurer: Adventure
       <h3 className="section-title">Level up</h3>
       <LevelUpControls adventurer={adventurer} game={game} />
       <h3 className="section-title">Your items</h3>
-      {items.length === 0 ? (
-        <p className="shop-detail">You don't own any items yet. Buy some at the armory.</p>
-      ) : (
-        <ul className="shop-list">
-          {items.map((item) => (
-            <LoadoutRow key={item.id} item={item} adventurer={adventurer} game={game} />
-          ))}
-        </ul>
-      )}
+      <OwnedItems items={loadoutItems(game.state, adventurer)} adventurer={adventurer} game={game} />
     </>
+  )
+}
+
+/** Every item you own, as rows for this adventurer, or a note when you own none. */
+function OwnedItems({ items, adventurer, game }: { items: LoadoutItem[]; adventurer: Adventurer; game: Game }) {
+  if (items.length === 0) return <p className="shop-detail">You don't own any items yet. Buy some at the armory.</p>
+  return (
+    <ul className="shop-list">
+      {items.map((item) => (
+        <LoadoutRow key={item.id} item={item} adventurer={adventurer} game={game} />
+      ))}
+    </ul>
   )
 }
 
@@ -79,21 +84,11 @@ function LoadoutRow({ item, adventurer, game }: { item: LoadoutItem; adventurer:
   return (
     <li className={item.canUse ? 'shop-card' : 'shop-card item-unusable'}>
       <GearItemDetails id={item.id}>
-        <p className="shop-detail">{whereItIs(item)}</p>
+        <p className="shop-detail">{whereItemIs(item)}</p>
       </GearItemDetails>
       <LoadoutButton item={item} adventurer={adventurer} game={game} />
     </li>
   )
-}
-
-/** "1 spare · worn by Bo", or "Wearing it". */
-function whereItIs(item: LoadoutItem): string {
-  const parts: string[] = []
-  if (item.wornIn === 'secondary') parts.push('Their secondary weapon')
-  else if (item.wornIn) parts.push('Wearing it')
-  parts.push(`${item.spare} spare`)
-  if (item.wornByOthers.length > 0) parts.push(`worn by ${item.wornByOthers.join(', ')}`)
-  return parts.join(' · ')
 }
 
 /**
@@ -109,7 +104,7 @@ function LoadoutButton({ item, adventurer, game }: { item: LoadoutItem; adventur
       </button>
     )
   }
-  const label = !item.canUse ? 'Stats too low' : item.spare === 0 ? 'None spare' : 'Equip'
+  const label = equipButtonLabel(item)
   // A secondary weapon goes in the secondary slot by itself, so one Equip button does for everything.
   return (
     <button type="button" className="buy-button" disabled={label !== 'Equip'} onClick={() => send({ type: 'equipGear', item: item.id })}>

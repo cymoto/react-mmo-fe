@@ -10,21 +10,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import { PARRY_ARROWS, PARRY_SECONDS, type ParryArrow, type PendingParry } from '../../battle/parry'
-
-/** How each arrow looks on screen. */
-const ARROW_SYMBOLS: Record<ParryArrow, string> = { up: '▲', down: '▼', left: '◀', right: '▶' }
-
-/** Which keyboard keys count as which arrow. */
-const KEY_TO_ARROW: Record<string, ParryArrow> = {
-  ArrowUp: 'up',
-  ArrowDown: 'down',
-  ArrowLeft: 'left',
-  ArrowRight: 'right',
-  w: 'up',
-  s: 'down',
-  a: 'left',
-  d: 'right',
-}
+import { ARROW_SYMBOLS, arrowForKey, isAnswerReady } from './parryKeys'
 
 export function ParryPrompt({ parry, onAnswer }: { parry: PendingParry; onAnswer: (keys: ParryArrow[]) => void }) {
   const { pressed, press } = useArrowAnswer(parry, onAnswer)
@@ -76,8 +62,7 @@ function useArrowAnswer(parry: PendingParry, onAnswer: (keys: ParryArrow[]) => v
     const next = [...pressedRef.current, arrow]
     pressedRef.current = next
     setPressed(next)
-    const wrong = parry.arrows[next.length - 1] !== arrow
-    if (wrong || next.length === parry.arrows.length) answer(next)
+    if (isAnswerReady(parry.arrows, next)) answer(next)
   }
 
   useEffect(() => {
@@ -92,11 +77,13 @@ function useArrowAnswer(parry: PendingParry, onAnswer: (keys: ParryArrow[]) => v
 
 /** Arrow keys and WASD press arrows. preventDefault stops the arrow keys scrolling the page. */
 function useArrowKeys(press: (arrow: ParryArrow) => void): void {
+  // The listener is added once, so it reads the newest press function through a ref.
   const pressRef = useRef(press)
   pressRef.current = press
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      const arrow = KEY_TO_ARROW[event.key] ?? KEY_TO_ARROW[event.key.toLowerCase()]
+      const arrow = arrowForKey(event.key)
+      // event.repeat is true for the extra presses a held-down key makes; only the first one counts.
       if (!arrow || event.repeat) return
       event.preventDefault()
       pressRef.current(arrow)

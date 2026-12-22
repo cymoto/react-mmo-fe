@@ -11,29 +11,42 @@ const SPEEDS: { id: FightSpeed; label: string }[] = [
 
 /** The Settings tab: the fight card speed (kept on this device only), and resetting the save. */
 export function SettingsScreen({ game }: { game: Game }) {
-  const { settings, change } = useSettings()
   return (
     <section className="panel" aria-labelledby="settings-title">
       <h2 id="settings-title">Settings</h2>
+      <FightSpeedPicker />
+      <ResetSave onReset={game.startOver} />
+    </section>
+  )
+}
+
+/** One button per fight speed, working like radio buttons: the current one is marked and greyed out. */
+function FightSpeedPicker() {
+  // The settings come from the SettingsProvider around the page (see settings.tsx), not from the game state.
+  const { settings, change } = useSettings()
+  return (
+    <>
       <h3>Fight card speed</h3>
       <p className="shop-detail">How fast attacks, spells and abilities play out in battle.</p>
       <div className="button-row" role="radiogroup" aria-label="Fight card speed">
-        {SPEEDS.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            role="radio"
-            aria-checked={settings.fightSpeed === id}
-            className={settings.fightSpeed === id ? 'small-button small-button-picked' : 'small-button'}
-            disabled={settings.fightSpeed === id}
-            onClick={() => change({ fightSpeed: id })}
-          >
-            {label}
-          </button>
-        ))}
+        {SPEEDS.map(({ id, label }) => {
+          const isCurrent = settings.fightSpeed === id
+          return (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={isCurrent}
+              className={isCurrent ? 'small-button small-button-picked' : 'small-button'}
+              disabled={isCurrent}
+              onClick={() => change({ fightSpeed: id })}
+            >
+              {label}
+            </button>
+          )
+        })}
       </div>
-      <ResetSave onReset={game.startOver} />
-    </section>
+    </>
   )
 }
 
@@ -42,38 +55,45 @@ export function SettingsScreen({ game }: { game: Game }) {
  * on the page, since it can't be undone.
  */
 function ResetSave({ onReset }: { onReset: () => void }) {
+  // True while the "are you sure?" question is showing. Screen state only.
   const [asking, setAsking] = useState(false)
+  const confirm = () => {
+    onReset()
+    setAsking(false)
+  }
   return (
     <>
       <h3>Reset save</h3>
-      {!asking && (
-        <>
-          <p className="shop-detail">Start the whole game over from nothing.</p>
-          <button type="button" className="small-button" onClick={() => setAsking(true)}>
-            Reset save
-          </button>
-        </>
-      )}
-      {asking && (
-        <>
-          <p className="shop-detail">This wipes your copper, heroes, gear, map and quests, here and in your online save. It can't be undone.</p>
-          <div className="button-row">
-            <button
-              type="button"
-              className="small-button small-button-danger"
-              onClick={() => {
-                onReset()
-                setAsking(false)
-              }}
-            >
-              Yes, start over
-            </button>
-            <button type="button" className="small-button" onClick={() => setAsking(false)}>
-              Cancel
-            </button>
-          </div>
-        </>
-      )}
+      {asking ? <ConfirmReset onConfirm={confirm} onCancel={() => setAsking(false)} /> : <AskToReset onAsk={() => setAsking(true)} />}
+    </>
+  )
+}
+
+/** The first step: what Reset save does, and its button. */
+function AskToReset({ onAsk }: { onAsk: () => void }) {
+  return (
+    <>
+      <p className="shop-detail">Start the whole game over from nothing.</p>
+      <button type="button" className="small-button" onClick={onAsk}>
+        Reset save
+      </button>
+    </>
+  )
+}
+
+/** The second step: what will be lost, then "Yes, start over" or Cancel. */
+function ConfirmReset({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: () => void }) {
+  return (
+    <>
+      <p className="shop-detail">This wipes your copper, heroes, gear, map and quests, here and in your online save. It can't be undone.</p>
+      <div className="button-row">
+        <button type="button" className="small-button small-button-danger" onClick={onConfirm}>
+          Yes, start over
+        </button>
+        <button type="button" className="small-button" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
     </>
   )
 }

@@ -30,6 +30,7 @@ export function InfoScreen() {
   )
 }
 
+/** One section (like Weapons): its heading, which the jump links point at, and a card per entry. */
 function InfoSectionList({ section }: { section: InfoSection }) {
   return (
     <>
@@ -38,22 +39,29 @@ function InfoSectionList({ section }: { section: InfoSection }) {
       </h3>
       <ul className="shop-list">
         {section.entries.map((entry) => (
-          <li key={entry.id} className="shop-card info-card">
-            <div className="item-details">
-              <EntryPicture entry={entry} art={section.art} />
-              <div>
-                <h3>{entry.name}</h3>
-                {entry.facts.map((fact) => (
-                  <p key={fact} className="shop-detail">
-                    {fact}
-                  </p>
-                ))}
-              </div>
-            </div>
-          </li>
+          <InfoCard key={entry.id} entry={entry} art={section.art} />
         ))}
       </ul>
     </>
+  )
+}
+
+/** One entry: its picture, name, and a line for each fact about it. */
+function InfoCard({ entry, art }: { entry: InfoEntry; art: InfoSection['art'] }) {
+  return (
+    <li className="shop-card info-card">
+      <div className="item-details">
+        <EntryPicture entry={entry} art={art} />
+        <div>
+          <h3>{entry.name}</h3>
+          {entry.facts.map((fact) => (
+            <p key={fact} className="shop-detail">
+              {fact}
+            </p>
+          ))}
+        </div>
+      </div>
+    </li>
   )
 }
 
