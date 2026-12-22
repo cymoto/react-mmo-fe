@@ -13,7 +13,9 @@
 import type { Adventurer } from '../adventurers'
 import { describeBonus, effectiveStats, gearInfo, type GearId } from '../gear'
 import { STAT_INFO, STAT_NAMES } from '../stats'
+import { BARRIER_BLOCK } from '../../config/miracles'
 import { describeAbility } from './abilities'
+import { hasBarrier } from './barrier'
 import { SPELLS, type SpellId } from './spells'
 import type { BattleUnit } from './units'
 
@@ -115,7 +117,13 @@ function battleLines(unit: BattleUnit): InfoLine[] {
     { label: 'Move', value: String(unit.moveRange) },
     { label: 'Range', value: unit.minAttackRange > 1 ? `${unit.minAttackRange}-${unit.attackRange}` : String(unit.attackRange) },
   )
+  if (hasBarrier(unit)) lines.push({ label: 'Barrier', value: `-${BARRIER_BLOCK} damage per hit, ${turnsLeft(unit.barrierTurns)} left` })
   return lines
+}
+
+/** "1 turn" or "3 turns". */
+function turnsLeft(turns: number): string {
+  return turns === 1 ? '1 turn' : `${turns} turns`
 }
 
 /**

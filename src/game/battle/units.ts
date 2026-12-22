@@ -56,6 +56,8 @@ export interface BattleUnit {
   arcs: boolean
   /** True with a mortar: this unit can't dodge hits. */
   noDodge: boolean
+  /** How many more of your turns this unit's Barrier miracle lasts (see barrier.ts). 0 means no Barrier. */
+  barrierTurns: number
   /** What each of this adventurer's attacks uses up from the battle's supplies (like 1 arrow), or null. Enemies have none. */
   ammo: { kind: AmmoKind; perAttack: number } | null
   /** How many tiles the unit can walk each turn. */
@@ -97,6 +99,7 @@ export function unitFromAdventurer(adventurer: Adventurer, hp: number, bonus: Pa
   const divinity = maxDivinity(stats)
   return {
     ...notYetMoved(),
+    barrierTurns: 0,
     id: adventurer.id,
     side: 'party',
     name: adventurer.name,
@@ -182,6 +185,7 @@ export function bossUnit(villain: string, partySize: number, hpPercent: number, 
 function unitFromStats(stats: EnemyStats, kind: string, id: string, tile: Tile): BattleUnit {
   return {
     ...notYetMoved(),
+    barrierTurns: 0,
     id,
     side: 'enemy',
     name: stats.name,

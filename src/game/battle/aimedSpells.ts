@@ -12,6 +12,7 @@
  * The player clicks a tile for both: for a line spell, the tile just says
  * which way to shoot.
  */
+import { blockDamage } from './barrier'
 import { addLog, afterHurt, findUnit, replaceUnit, type Battle } from './battleState'
 import { magicDamageFrom, rollDamage } from './combat'
 import type { SeededDice } from '../random'
@@ -85,7 +86,8 @@ export function castAt(battle: Battle, casterId: string, spell: SpellId, at: Til
   const parts: string[] = []
   for (const target of hit) {
     // Each unit hit gets its own damage roll (see combat.ts).
-    const amount = rollDamage(magicDamageFrom(caster.spellPower, target), caster, dice)
+    // A Barrier on the unit takes some off (see barrier.ts).
+    const amount = blockDamage(target, rollDamage(magicDamageFrom(caster.spellPower, target), caster, dice))
     const hurt = { ...findUnit(next, target.id)!, hp: Math.max(0, target.hp - amount) }
     next = replaceUnit(next, hurt)
     parts.push(`${target.name} for ${amount}`)

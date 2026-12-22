@@ -113,6 +113,28 @@ const SPELLS = {
       '................',
     ],
   },
+  barrier: {
+    // A teal shield of light with a bright rim. "*" is a small gold sparkle with no outline.
+    colors: { h: '#14b8a6', w: '#f0fffc', t: '#5eead4', '*': '#f8d848' },
+    rows: [
+      '................',
+      '.*..hhhhhhhh....',
+      '...hwwwwwwwwh...',
+      '..hwttttttttwh..',
+      '..hwtwwttwwtwh*.',
+      '..hwttwwwwttwh..',
+      '..hwttwwwwttwh..',
+      '..hwtwwttwwtwh..',
+      '...hwttttttwh...',
+      '...hwttttttwh...',
+      '....hwttttwh....',
+      '.....hwttwh.....',
+      '......hwwh......',
+      '.......hh....*..',
+      '................',
+      '................',
+    ],
+  },
 }
 
 // ---------------------------------------------------------------------------

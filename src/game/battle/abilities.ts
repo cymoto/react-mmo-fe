@@ -13,6 +13,7 @@
  * - siphon (the necromancer): heals itself for part of the damage it does.
  * - chill (the ice wizard): a hit also drains MP from the target.
  */
+import { blockDamage } from './barrier'
 import type { SeededDice } from '../random'
 import { addLog, findUnit, livingUnits, replaceUnit, withResult, type Battle } from './battleState'
 import { attackDamage, rollDamage } from './combat'
@@ -60,7 +61,8 @@ export function drainLife(battle: Battle, unitId: string): Battle {
   let result = battle
   let total = 0
   for (const hero of drainTargets(battle, drainer)) {
-    const taken = Math.min(amount, hero.hp)
+    // A Barrier on the hero takes some off (see barrier.ts).
+    const taken = Math.min(blockDamage(hero, amount), hero.hp)
     total += taken
     result = replaceUnit(result, { ...hero, hp: hero.hp - taken })
   }
@@ -78,7 +80,7 @@ export function blast(battle: Battle, unitId: string, dice: SeededDice, halved: 
   const caught = battle.units.filter((unit) => unit.id !== blaster.id && unit.hp > 0 && distance(blaster.tile, unit.tile) <= radius)
   for (const unit of caught) {
     const rolled = rollDamage(attackDamage(blaster, unit), blaster, dice)
-    const damage = halved && unit.side === 'party' ? Math.ceil(rolled / 2) : rolled
+    const damage = blockDamage(unit, halved && unit.side === 'party' ? Math.ceil(rolled / 2) : rolled)
     result = addLog(replaceUnit(result, { ...unit, hp: Math.max(0, unit.hp - damage) }), `The blast hits ${unit.name} for ${damage}.`)
   }
   return withFallen(battle, result)
@@ -108,7 +110,8 @@ function splash(battle: Battle, attacker: BattleUnit, target: BattleUnit, damage
   const nearby = livingUnits(battle, target.side).filter((unit) => unit.id !== target.id && distance(unit.tile, target.tile) === 1)
   let result = battle
   for (const unit of nearby) {
-    result = addLog(replaceUnit(result, { ...unit, hp: Math.max(0, unit.hp - part) }), `${attacker.name}'s boulder also hits ${unit.name} for ${part}.`)
+    const taken = blockDamage(unit, part)
+    result = addLog(replaceUnit(result, { ...unit, hp: Math.max(0, unit.hp - taken) }), `${attacker.name}'s boulder also hits ${unit.name} for ${taken}.`)
   }
   return nearby.length > 0 ? withFallen(battle, result) : battle
 }

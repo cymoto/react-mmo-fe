@@ -33,7 +33,7 @@ export function planHeal(battle: Battle, unit: BattleUnit, moveRange: number): {
 
 /** The unit's healing spell, if it knows one and can pay for it now. */
 function healingSpellOf(unit: BattleUnit): SpellId | undefined {
-  return unit.spells.find((spell) => SPELLS[spell].targets === 'ally' && unit[SPELLS[spell].pays] >= SPELLS[spell].cost)
+  return unit.spells.find((spell) => SPELLS[spell].effect === 'heal' && unit[SPELLS[spell].pays] >= SPELLS[spell].cost)
 }
 
 /** The badly hurt units, the one with the smallest share of HP left first. */

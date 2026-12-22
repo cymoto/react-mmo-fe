@@ -80,6 +80,9 @@ function upgradeOldSave(data: unknown): unknown {
   if (isRecord(upgraded) && upgraded.version === 13) {
     upgraded = upgradeToVersion14(upgraded)
   }
+  if (isRecord(upgraded) && upgraded.version === 14) {
+    upgraded = upgradeToVersion15(upgraded)
+  }
   return upgraded
 }
 
@@ -335,6 +338,15 @@ function upgradeToVersion14(data: Record<string, unknown>): Record<string, unkno
       : null
   const activeQuest = battle && isRecord(quest) ? { ...quest, battle: { ...battle, units } } : quest
   return { ...data, version: 14, adventurers, recruits: withSlot(data.recruits), activeQuest }
+}
+
+/** Version 15 added the Barrier miracle. In a battle under way, nobody has a Barrier up yet. */
+function upgradeToVersion15(data: Record<string, unknown>): Record<string, unknown> {
+  const quest = data.activeQuest
+  const battle = isRecord(quest) && isRecord(quest.battle) ? quest.battle : null
+  if (!battle || !Array.isArray(battle.units)) return { ...data, version: 15 }
+  const units = battle.units.map((unit) => (isRecord(unit) ? { ...unit, barrierTurns: 0 } : unit))
+  return { ...data, version: 15, activeQuest: { ...(quest as Record<string, unknown>), battle: { ...battle, units } } }
 }
 
 /** A quest under way from before supplies, given none (and so is its battle, whose units use no ammo). */

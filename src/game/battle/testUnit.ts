@@ -29,6 +29,7 @@ export function makeTestUnit(overrides: Partial<BattleUnit> = {}): BattleUnit {
     arcs: false,
     noDodge: false,
     ammo: null,
+    barrierTurns: 0,
     ability: null,
     weapon: null,
     spareWeapon: null,

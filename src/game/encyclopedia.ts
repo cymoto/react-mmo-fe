@@ -5,6 +5,7 @@
  * It's built straight from the config files (src/config/), so changing a
  * number there changes what the Info tab says too.
  */
+import { BARRIER_BLOCK, BARRIER_TURNS } from '../config/miracles'
 import { ENEMIES, type EnemyStats } from '../config/enemies'
 import { DODGE_PER_AGILITY } from '../config/combat'
 import { TAG_DESCRIPTIONS } from './ai/tags'
@@ -63,9 +64,10 @@ function spellEntry(id: SpellId): InfoEntry {
 
 /** What a spell hits, in a few words. */
 export function describeReach(spell: SpellId): string {
-  const { targets, range } = SPELLS[spell]
+  const { targets, range, effect } = SPELLS[spell]
   if (targets === 'area') return `Hits every enemy in a 3 x 3 area up to ${range} away`
   if (targets === 'line') return `Shoots ${range} tiles in a straight line and hits the first one in the way`
+  if (effect === 'barrier') return `Shields someone up to ${range} away: they take ${BARRIER_BLOCK} less damage from each hit for ${BARRIER_TURNS} turns`
   if (targets === 'ally') return `Heals someone up to ${range} away`
   return `Hits one enemy up to ${range} away`
 }

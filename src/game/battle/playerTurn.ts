@@ -14,6 +14,7 @@
  * range, battle over...), the same battle comes back unchanged, because an
  * action can come from anywhere (a click, or later another player's browser).
  */
+import { wearDownBarriers } from './barrier'
 import type { SeededDice } from '../random'
 import { addLog, afterHurt, findUnit, livingUnits, moveTargets, replaceUnit, strike, type Battle } from './battleState'
 import { distance, hasLineOfSight, sameTile, tileKey, type BattleMap, type Tile } from './grid'
@@ -147,10 +148,10 @@ export function mpRegen(unit: BattleUnit): number {
   return Math.floor(unit.resistance / 2)
 }
 
-/** A new turn: everyone can move and act again, and gets some MP back. */
+/** A new turn: everyone can move and act again, gets some MP back, and Barriers wear down by a turn. */
 function startPlayerTurn(battle: Battle): Battle {
   const turn = battle.turn + 1
-  const units = battle.units.map((unit) =>
+  const units = wearDownBarriers(battle.units).map((unit) =>
     unit.side === 'party'
       ? { ...unit, moved: false, acted: false, movedFrom: null, mp: Math.min(unit.maxMp, unit.mp + mpRegen(unit)) }
       : unit,

@@ -7,6 +7,7 @@
  * The tiles are a CSS grid of divs. The arrow and the units sit on top with
  * "position: absolute", placed by percent so the board can be any width.
  */
+import { hasBarrier } from '../../game/battle/barrier'
 import type { Battle } from '../../game/battle/battleState'
 import { isLake, isWall, tileKey, type Tile } from '../../game/battle/grid'
 import type { BattleUnit } from '../../game/battle/units'
@@ -88,10 +89,12 @@ function UnitOnBoard({ unit, battle, controls }: { unit: BattleUnit; battle: Bat
   const classes = ['unit', unit.side === 'enemy' ? 'unit-enemy' : '']
   if (controls.selected?.id === unit.id || battle.parry?.targetId === unit.id) classes.push('unit-selected')
   if (unit.side === 'party' && unit.acted) classes.push('unit-done')
+  // A teal glow around anyone with a Barrier miracle up (see barrier.ts).
+  if (hasBarrier(unit)) classes.push('unit-barrier')
   return (
     <div
       className={classes.join(' ')}
-      title={`${unit.name}: ${unit.hp} / ${unit.maxHp} HP`}
+      title={`${unit.name}: ${unit.hp} / ${unit.maxHp} HP${hasBarrier(unit) ? `, Barrier for ${unit.barrierTurns} more turns` : ''}`}
       style={{ left: `${(tile.x * 100) / cols}%`, top: `${(tile.y * 100) / rows}%`, width: `${100 / cols}%`, height: `${100 / rows}%` }}
     >
       <UnitSprite unit={unit} partyIndex={partyIndex} gear={controls.gearOf(unit)} />

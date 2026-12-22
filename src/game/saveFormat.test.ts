@@ -246,4 +246,12 @@ describe('save format', () => {
     expect(upgraded.version).toBe(SAVE_VERSION)
     expect(upgraded.adventurers[0].gear).toEqual({ weapon: 'short-sword', armor: null, secondary: null })
   })
+
+  it('upgrades a version 14 save: units in a battle under way have no Barrier', () => {
+    const quest = { battle: { units: [{ id: 'a1', side: 'party' }] } }
+    const oldSave = JSON.stringify({ ...createNewGame(1000), version: 14, activeQuest: quest })
+    const upgraded = readSave(oldSave)!
+    expect(upgraded.version).toBe(SAVE_VERSION)
+    expect(upgraded.activeQuest?.battle?.units[0].barrierTurns).toBe(0)
+  })
 })

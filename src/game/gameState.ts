@@ -24,8 +24,9 @@ import { SeededDice } from './random'
  * Versions 9 to 12 removed Charisma, renamed the rifle, and added lakes and mortar rules to battles.
  * Version 13 swapped the village's buildings for the world map, and added supplies to quests and battles.
  * Version 14 added the secondary weapon slot and enemy abilities.
+ * Version 15 added the Barrier miracle (a Barrier's turns left on battle units).
  */
-export const SAVE_VERSION = 14
+export const SAVE_VERSION = 15
 
 /** What the player earned while the game was closed, shown once on Home. */
 export interface AwayEarnings {

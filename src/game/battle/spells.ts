@@ -5,12 +5,14 @@
  * - A spell costs MP. Learning it needs Intelligence, and casting it needs
  *   Agility, so heavy armor (which takes Agility away) makes spells hard to
  *   use unless the caster's Agility is very high.
- * - A miracle costs Divinity. Learning it needs Faith. Heal is the only miracle for now.
+ * - A miracle costs Divinity. Learning it needs Faith. Heal gives back HP;
+ *   Barrier makes the target take less damage for a few turns (see barrier.ts).
  *
  * The spells and their numbers live in src/config/spells.ts and
  * src/config/miracles.ts (all first guesses, easy to change).
  */
-import { HEAL_BASE, HEAL_PER_POWER, MIRACLE_CONFIG } from '../../config/miracles'
+import { BARRIER_BLOCK, HEAL_BASE, HEAL_PER_POWER, MIRACLE_CONFIG } from '../../config/miracles'
+import { blockDamage, raiseBarrier } from './barrier'
 import { SPELL_CONFIG } from '../../config/spells'
 import type { StatName } from '../stats'
 import { magicDamageFrom, rollDamage } from './combat'
@@ -48,6 +50,8 @@ export interface SpellInfo {
   learnNeeds: Partial<Record<StatName, number>>
   /** The lowest Agility (after armor) needed to cast it in battle. 0 means anyone can. */
   castAgility: number
+  /** What it does: hurts ('damage'), gives back HP ('heal'), or shields an ally ('barrier', see barrier.ts). */
+  effect: 'damage' | 'heal' | 'barrier'
 }
 
 /** Every spell and miracle, by id (see src/config/spells.ts and miracles.ts). */
@@ -91,11 +95,15 @@ export function canCast(caster: BattleUnit, spell: SpellId, target: BattleUnit, 
   )
 }
 
-/** How much a spell would hurt (before the damage roll) or heal the target. Screens show it as a preview. */
+/**
+ * How much a spell would hurt (before the damage roll, after any Barrier) or
+ * heal the target. Screens show it as a preview. A Barrier heals nothing, so it's 0.
+ */
 export function spellAmount(caster: BattleUnit, spell: SpellId, target: BattleUnit): number {
   const info = SPELLS[spell]
   const power = caster[info.power]
-  if (info.targets === 'ally') return Math.min(HEAL_BASE + HEAL_PER_POWER * power, target.maxHp - target.hp)
+  if (info.effect === 'barrier') return 0
+  if (info.effect === 'heal') return Math.min(HEAL_BASE + HEAL_PER_POWER * power, target.maxHp - target.hp)
   return magicDamageFrom(power, target)
 }
 
@@ -112,15 +120,23 @@ export interface CastResult {
  */
 export function castOn(caster: BattleUnit, spell: SpellId, target: BattleUnit, dice: SeededDice): CastResult {
   const info = SPELLS[spell]
-  // Heals give the same every time; damage is rolled up or down (see combat.ts).
-  const preview = spellAmount(caster, spell, target)
-  const amount = info.targets === 'ally' ? preview : rollDamage(preview, caster, dice)
   const paid = { ...caster, [info.pays]: caster[info.pays] - info.cost }
+  // When the caster targets themselves, start from the unit that already paid.
   const before = caster.id === target.id ? paid : target
-  const changed = info.targets === 'ally' ? { ...before, hp: before.hp + amount } : { ...before, hp: Math.max(0, before.hp - amount) }
-  const line =
-    info.targets === 'ally'
-      ? `${caster.name} casts ${info.name} on ${target.name} and heals ${amount}.`
-      : `${caster.name} casts ${info.name} on ${target.name} for ${amount}.`
+  const { changed, line } = applyEffect(caster, spell, before, dice)
   return { caster: caster.id === target.id ? changed : paid, target: changed, line }
+}
+
+/** What the spell does to its target, and the log line that says so. */
+function applyEffect(caster: BattleUnit, spell: SpellId, target: BattleUnit, dice: SeededDice): { changed: BattleUnit; line: string } {
+  const info = SPELLS[spell]
+  const opening = `${caster.name} casts ${info.name} on ${target.name}`
+  if (info.effect === 'barrier') {
+    return { changed: raiseBarrier(target), line: `${opening}, who takes ${BARRIER_BLOCK} less damage from each hit.` }
+  }
+  // Heals give the same every time; damage is rolled up or down (see combat.ts), then a Barrier takes some off.
+  const preview = spellAmount(caster, spell, target)
+  if (info.effect === 'heal') return { changed: { ...target, hp: target.hp + preview }, line: `${opening} and heals ${preview}.` }
+  const amount = blockDamage(target, rollDamage(preview, caster, dice))
+  return { changed: { ...target, hp: Math.max(0, target.hp - amount) }, line: `${opening} for ${amount}.` }
 }

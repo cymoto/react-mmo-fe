@@ -6,6 +6,7 @@
  *   also how much reverence it uses up from the quest's supplies.
  * - range: how far away the target can be, in steps. targets: 'ally' (anyone on your side).
  * - price: what learning it costs, in copper. learnNeeds: stats needed to learn it.
+ * - effect: 'heal' (gives back HP) or 'barrier' (the target takes less damage for a few turns).
  *
  * A new miracle also needs a picture: add it to scripts/draw-gear-art.mjs.
  */
@@ -23,9 +24,28 @@ export const MIRACLE_CONFIG = {
     price: 3_000,
     learnNeeds: { faith: 3 },
     castAgility: 0,
+    effect: 'heal',
+  },
+  barrier: {
+    name: 'Barrier',
+    school: 'miracle',
+    pays: 'divinity',
+    cost: 2,
+    range: 3,
+    targets: 'ally',
+    power: 'miraclePower',
+    price: 4_000,
+    learnNeeds: { faith: 4 },
+    castAgility: 0,
+    effect: 'barrier',
   },
 } satisfies Record<string, SpellInfo>
 
 /** A heal gives back this much, plus HEAL_PER_POWER for each point of miracle power. */
 export const HEAL_BASE = 2
 export const HEAL_PER_POWER = 2
+
+/** While a Barrier is up, every hit the unit takes is this much smaller (never below 0). */
+export const BARRIER_BLOCK = 1
+/** A Barrier lasts this many of your turns: it goes down by one at the start of each of your turns. */
+export const BARRIER_TURNS = 3

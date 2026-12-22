@@ -9,6 +9,7 @@
  * - targets: 'enemy' (one enemy), 'area' (a 3 x 3 square) or 'line' (a straight line).
  * - power: which number makes it stronger. price: what learning it costs, in copper.
  * - learnNeeds: stats needed to learn it. castAgility: Agility (after armor) needed to cast it.
+ * - effect: 'damage' (every spell hurts).
  *
  * A new spell also needs a picture: add it to scripts/draw-gear-art.mjs.
  */
@@ -25,6 +26,7 @@ export const SPELL_CONFIG = {
     power: 'spellPower',
     price: 3_000,
     learnNeeds: { intelligence: 3 },
+    effect: 'damage',
     castAgility: 3,
   },
   fireball: {
@@ -37,6 +39,7 @@ export const SPELL_CONFIG = {
     power: 'spellPower',
     price: 8_000,
     learnNeeds: { intelligence: 5 },
+    effect: 'damage',
     castAgility: 4,
   },
   'lightning-bolt': {
@@ -49,6 +52,7 @@ export const SPELL_CONFIG = {
     power: 'spellPower',
     price: 5_000,
     learnNeeds: { intelligence: 4 },
+    effect: 'damage',
     castAgility: 3,
   },
 } satisfies Record<string, SpellInfo>

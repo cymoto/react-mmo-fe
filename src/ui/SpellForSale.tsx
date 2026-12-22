@@ -4,6 +4,7 @@
  * adventurer at a time, so each adventurer gets their own button.
  * The magic academy sells spells this way, and the temple sells miracles.
  */
+import { BARRIER_BLOCK, BARRIER_TURNS } from '../config/miracles'
 import { LOCAL_PLAYER } from '../game/actions'
 import type { Adventurer } from '../game/adventurers'
 import { SPELLS, type SpellId } from '../game/battle/spells'
@@ -43,9 +44,10 @@ function describeSpell(spell: SpellId): string {
 
 /** What the spell hits, in a few words. */
 function describeReach(spell: SpellId): string {
-  const { targets, range } = SPELLS[spell]
+  const { targets, range, effect } = SPELLS[spell]
   if (targets === 'area') return `hits every enemy in a 3 x 3 area up to ${range} away`
   if (targets === 'line') return `shoots ${range} tiles in a straight line and hits the first one in the way`
+  if (effect === 'barrier') return `shields someone up to ${range} away: they take ${BARRIER_BLOCK} less damage from each hit for ${BARRIER_TURNS} turns`
   if (targets === 'ally') return `heals someone up to ${range} away`
   return `hits one enemy up to ${range} away`
 }

@@ -44,6 +44,13 @@ describe('unitInfo', () => {
     ])
   })
 
+  it('shows a Barrier while one is up, with the turns left', () => {
+    const shielded = unitInfo(makeTestAdventurer(), makeTestUnit({ barrierTurns: 2 }))
+    expect(shielded.battle).toContainEqual({ label: 'Barrier', value: '-1 damage per hit, 2 turns left' })
+    const bare = unitInfo(makeTestAdventurer(), makeTestUnit())
+    expect(bare.battle.map((line) => line.label)).not.toContain('Barrier')
+  })
+
   it('leaves out MP and Divinity when the unit has none', () => {
     const info = unitInfo(makeTestAdventurer(), makeTestUnit({ maxMp: 0, maxDivinity: 0 }))
     expect(info.battle.map((line) => line.label)).not.toContain('MP')

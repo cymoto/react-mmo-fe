@@ -4,6 +4,7 @@
  * The battle sits inside the quest under way (see questRun.ts), so it saves
  * with the game. Rules never change a battle: they give back a new one.
  */
+import { blockDamage } from './barrier'
 import type { Supplies } from '../map/resources'
 import type { SeededDice } from '../random'
 import { onHit } from './abilities'
@@ -82,7 +83,9 @@ export function moveTargets(battle: Battle, unit: BattleUnit, moveRange: number 
 export function strike(battle: Battle, attackerId: string, targetId: string, dice: SeededDice, halved = false): Battle {
   const attacker = findUnit(battle, attackerId)!
   const target = findUnit(battle, targetId)!
-  const { dodged, damage } = resolveAttack(attacker, target, dice, halved)
+  const { dodged, damage: rolled } = resolveAttack(attacker, target, dice, halved)
+  // A Barrier on the target takes some off (see barrier.ts).
+  const damage = blockDamage(target, rolled)
   if (dodged) return addLog(battle, `${target.name} dodges ${attacker.name}.`)
   const hurt = { ...target, hp: Math.max(0, target.hp - damage) }
   const logged = addLog(replaceUnit(battle, hurt), `${attacker.name} hits ${target.name} for ${damage}.`)

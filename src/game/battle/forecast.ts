@@ -3,8 +3,9 @@
  *
  * It tells the player the chance the enemy dodges and the lowest and
  * highest damage the hit can roll (the attacker's Wisdom narrows the gap;
- * see combat.ts).
+ * see combat.ts), after any Barrier on the target (see barrier.ts).
  */
+import { blockDamage } from './barrier'
 import { attackDamage, damageRange, dodgeChance } from './combat'
 import { spellAmount, type SpellId } from './spells'
 import type { BattleUnit } from './units'
@@ -20,7 +21,8 @@ export interface HitForecast {
 export function hitForecast(attacker: BattleUnit, move: 'attack' | SpellId, target: BattleUnit): HitForecast {
   const base = move === 'attack' ? attackDamage(attacker, target) : spellAmount(attacker, move, target)
   const { min, max } = damageRange(base, attacker)
-  return { dodgePercent: canBeDodged(attacker, move) ? toPercent(dodgeChance(attacker, target)) : 0, minDamage: min, maxDamage: max }
+  const dodgePercent = canBeDodged(attacker, move) ? toPercent(dodgeChance(attacker, target)) : 0
+  return { dodgePercent, minDamage: blockDamage(target, min), maxDamage: blockDamage(target, max) }
 }
 
 /** Only a normal physical attack (weapons) can be dodged. Magic and spells always land. */
