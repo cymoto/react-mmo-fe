@@ -1,6 +1,6 @@
 /**
  * Draws the pixel art for every spell and battle grid tile (grass,
- * mountain, lake), and saves each one as a small SVG in public/art/.
+ * mountain, lake, ice), and saves each one as a small SVG in public/art/.
  * Run it with:  node scripts/draw-gear-art.mjs
  * (Armor and weapons are drawn at a higher resolution by
  * scripts/draw-armor-art.mjs and scripts/draw-weapon-art.mjs.)
@@ -135,6 +135,50 @@ const SPELLS = {
       '................',
     ],
   },
+  haste: {
+    // Two yellow speed arrows pointing right, with motion lines. "*" is a small sparkle with no outline.
+    colors: { y: '#f8d848', o: '#f0a030', w: '#fff8d0', '*': '#5eead4' },
+    rows: [
+      '................',
+      '................',
+      '...*......*.....',
+      '....yy....yy....',
+      '....wyy...wyy...',
+      '.oo..wyy...wyy..',
+      '......wyy...wyy.',
+      '.oooo..wyy...wyy',
+      '......wyy...wyy.',
+      '.oo..wyy...wyy..',
+      '....wyy...wyy...',
+      '....yy....yy....',
+      '..........*.....',
+      '...*............',
+      '................',
+      '................',
+    ],
+  },
+  'ice-wall': {
+    // Three pale blue ice blocks standing in a row, with white shine.
+    colors: { i: '#7cc4f0', w: '#f0faff', b: '#3b82c4', '*': '#f0faff' },
+    rows: [
+      '................',
+      '.*..............',
+      '..bbbb..........',
+      '..bwii.bbbb.....',
+      '..bwii.bwii..*..',
+      '..biii.bwii.bbbb',
+      '..biii.biii.bwii',
+      '..biii.biii.bwii',
+      '..biii.biii.biii',
+      '..biib.biii.biii',
+      '..bbbb.biib.biii',
+      '.......bbbb.biib',
+      '............bbbb',
+      '................',
+      '................',
+      '................',
+    ],
+  },
 }
 
 // ---------------------------------------------------------------------------
@@ -208,6 +252,28 @@ const TILES = {
       'uuuccuuvuuuuuuuu',
       'uuuuuuuuuuuuuuuu',
       'uuuuuuuuuuuuuuuu',
+    ],
+  },
+  /** Ice from the Ice Wall spell, on grass. Nobody can walk here or shoot through it, until it melts. */
+  ice: {
+    colors: { ...GRASS, i: '#9fd8f5', w: '#f0faff', b: '#5aa8dc' },
+    rows: [
+      'gggggggggggggggg',
+      'gbbbbbbbbbbbbbbg',
+      'gbwwiiiiiiiiiibg',
+      'gbwiiiiiiiwiiibg',
+      'gbiiiiiiiwwiiibg',
+      'gbiiiiiiiwiiiibg',
+      'gbiiiiiiiiiiiibg',
+      'gbiiwiiiiiiiiibg',
+      'gbiwwiiiiiiiiibg',
+      'gbiwiiiiiiiiiibg',
+      'gbiiiiiiiiiwiibg',
+      'gbiiiiiiiiwwiibg',
+      'gbiiiiiiiiwiiibg',
+      'gbiiiiiiiiiiiibg',
+      'gbbbbbbbbbbbbbbg',
+      'gggggggggggggggg',
     ],
   },
 }

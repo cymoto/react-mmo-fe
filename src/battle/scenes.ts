@@ -21,7 +21,7 @@ export type Terrain = 'plains' | 'mountain' | 'lake'
 /** What happened to one unit in a scene. `amount` is the HP (or MP) it lost or gained; 0 for a dodge or a shield. */
 export interface SceneResult {
   unitId: string
-  change: 'hit' | 'dodge' | 'heal' | 'shield' | 'mp'
+  change: 'hit' | 'dodge' | 'heal' | 'shield' | 'haste' | 'mp'
   amount: number
 }
 
@@ -85,6 +85,7 @@ function changeOf(before: BattleUnit, after: BattleUnit): SceneResult | null {
   if (after.hp > before.hp) return { unitId: id, change: 'heal', amount: after.hp - before.hp }
   if (after.mp < before.mp) return { unitId: id, change: 'mp', amount: before.mp - after.mp }
   if (after.barrierTurns > before.barrierTurns) return { unitId: id, change: 'shield', amount: 0 }
+  if (after.hasteTurns > before.hasteTurns) return { unitId: id, change: 'haste', amount: 0 }
   return null
 }
 

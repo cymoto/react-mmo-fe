@@ -10,6 +10,8 @@ import type { SeededDice } from '../core/random'
 import { onHit } from './abilities'
 import { resolveAttack } from './combat'
 import { tileKey, type BattleMap, type Tile } from './grid'
+import { currentMoveRange } from './haste'
+import type { IceTile } from './iceWall'
 import type { PendingParry } from './parry'
 import { withChangesScene, type FightScene } from './scenes'
 import { findReachable, type Reachable } from './paths'
@@ -39,6 +41,8 @@ export interface Battle {
   scenes: FightScene[]
   /** The number the next fight scene gets. */
   nextSceneId: number
+  /** Ice Wall tiles still standing, and when each melts (see iceWall.ts). They're also in the map's walls. */
+  ice: IceTile[]
 }
 
 /** The log keeps only this many lines, so a long battle doesn't make the save huge. */
@@ -71,7 +75,7 @@ export function addLog(battle: Battle, ...lines: string[]): Battle {
  * It can walk through its own side but not the other side, and it can't
  * stop on a tile where someone else is standing.
  */
-export function moveTargets(battle: Battle, unit: BattleUnit, moveRange: number = unit.moveRange): Reachable {
+export function moveTargets(battle: Battle, unit: BattleUnit, moveRange: number = currentMoveRange(unit)): Reachable {
   const isOtherSide = (tile: Tile) => unitAt(battle, tile)?.side !== undefined && unitAt(battle, tile)!.side !== unit.side
   const reachable = findReachable(battle.map, unit.tile, moveRange, isOtherSide)
   for (const [key, path] of reachable) {

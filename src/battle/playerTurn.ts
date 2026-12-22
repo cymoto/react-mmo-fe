@@ -15,6 +15,8 @@
  * action can come from anywhere (a click, or later another player's browser).
  */
 import { wearDownBarriers } from './barrier'
+import { wearDownHaste } from './haste'
+import { meltIce } from './iceWall'
 import { withChangesScene } from './scenes'
 import type { SeededDice } from '../core/random'
 import { addLog, afterHurt, findUnit, livingUnits, moveTargets, replaceUnit, strike, type Battle } from './battleState'
@@ -160,15 +162,15 @@ export function mpRegen(unit: BattleUnit): number {
   return Math.floor(unit.resistance / 2)
 }
 
-/** A new turn: everyone can move and act again, gets some MP back, and Barriers wear down by a turn. */
+/** A new turn: everyone can move and act again, gets some MP back, Barriers and Haste wear down by a turn, and old ice melts. */
 function startPlayerTurn(battle: Battle): Battle {
   const turn = battle.turn + 1
-  const units = wearDownBarriers(battle.units).map((unit) =>
+  const units = wearDownHaste(wearDownBarriers(battle.units)).map((unit) =>
     unit.side === 'party'
       ? { ...unit, moved: false, acted: false, movedFrom: null, mp: Math.min(unit.maxMp, unit.mp + mpRegen(unit)) }
       : unit,
   )
-  return addLog({ ...battle, units, turn }, `Turn ${turn}.`)
+  return addLog(meltIce({ ...battle, units, turn }), `Turn ${turn}.`)
 }
 
 function endTurnIfEveryoneActed(battle: Battle, dice: SeededDice): Battle {

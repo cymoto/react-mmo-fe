@@ -3,6 +3,7 @@
  * describe a spell the same way.
  */
 import { BARRIER_BLOCK, BARRIER_TURNS } from '../config/miracles'
+import { HASTE_MOVE, HASTE_TURNS, ICE_WALL_LENGTH, ICE_WALL_TURNS } from '../config/spells'
 import { SPELLS, type SpellId } from './spells'
 
 /** What the spell hits or does, in a few words, like "Hits one enemy up to 3 away". */
@@ -10,6 +11,8 @@ export function describeReach(spell: SpellId): string {
   const { targets, range, effect } = SPELLS[spell]
   if (targets === 'area') return `Hits every enemy in a 3 x 3 area up to ${range} away`
   if (targets === 'line') return `Shoots ${range} tiles in a straight line and hits the first one in the way`
+  if (targets === 'wall') return `Raises a wall of ice ${ICE_WALL_LENGTH} tiles long up to ${range} away. It blocks walking and shots, and melts after ${ICE_WALL_TURNS} enemy turns`
+  if (effect === 'haste') return `Lets someone up to ${range} away walk ${HASTE_MOVE} tiles farther for ${HASTE_TURNS} turns`
   if (effect === 'barrier') return `Shields someone up to ${range} away: they take ${BARRIER_BLOCK} less damage from each hit for ${BARRIER_TURNS} turns`
   if (targets === 'ally') return `Heals someone up to ${range} away`
   return `Hits one enemy up to ${range} away`

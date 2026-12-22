@@ -58,6 +58,7 @@ function resultText(result: SceneResult): string {
   if (result.change === 'heal') return `+${result.amount}`
   if (result.change === 'mp') return `-${result.amount} MP`
   if (result.change === 'shield') return 'Barrier'
+  if (result.change === 'haste') return 'Haste'
   return 'Dodged'
 }
 

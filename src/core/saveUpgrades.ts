@@ -40,6 +40,7 @@ const UPGRADES: Record<number, (data: SaveData) => SaveData> = {
   17: upgradeToVersion18,
   18: upgradeToVersion19,
   19: upgradeToVersion20,
+  20: upgradeToVersion21,
 }
 
 /** If the data is an older save, fills in what newer versions added, one version at a time. Anything else passes through. */
@@ -377,6 +378,15 @@ function upgradeToVersion19(data: SaveData): SaveData {
 function upgradeToVersion20(data: SaveData): SaveData {
   const map = isRecord(data.map) ? { ...data.map, tally: emptyTally() } : data.map
   return { ...data, version: 20, map, awayEarnings: null }
+}
+
+/** Version 21 added the Haste and Ice Wall spells. In a battle under way, nobody is hasted and there's no ice. */
+function upgradeToVersion21(data: SaveData): SaveData {
+  const quest = data.activeQuest
+  const battle = isRecord(quest) && isRecord(quest.battle) ? quest.battle : null
+  if (!battle) return { ...data, version: 21 }
+  const units = Array.isArray(battle.units) ? battle.units.map((unit) => (isRecord(unit) ? { ...unit, hasteTurns: 0 } : unit)) : battle.units
+  return { ...data, version: 21, activeQuest: { ...(quest as Record<string, unknown>), battle: { ...battle, units, ice: [] } } }
 }
 
 /** A quest under way from before supplies, given none (and so is its battle, whose units use no ammo). */

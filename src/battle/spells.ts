@@ -13,7 +13,8 @@
  */
 import { BARRIER_BLOCK, HEAL_BASE, HEAL_PER_POWER, MIRACLE_CONFIG } from '../config/miracles'
 import { blockDamage, raiseBarrier } from './barrier'
-import { SPELL_CONFIG } from '../config/spells'
+import { HASTE_MOVE, SPELL_CONFIG } from '../config/spells'
+import { hasten } from './haste'
 import type { StatName } from '../heroes/stats'
 import { magicDamageFrom, rollDamage } from './combat'
 import type { SeededDice } from '../core/random'
@@ -40,8 +41,9 @@ export interface SpellInfo {
    * - 'enemy': one enemy (to hurt), 'ally': someone on your side, yourself included (to heal).
    * - 'area': a tile; it hurts every enemy in the 3 x 3 square around it (see aimedSpells.ts).
    * - 'line': a direction; it shoots straight out and hits the first unit in the way (see aimedSpells.ts).
+   * - 'wall': an empty tile; ice rises there and on the tiles beside it (see iceWall.ts).
    */
-  targets: 'enemy' | 'ally' | 'area' | 'line'
+  targets: 'enemy' | 'ally' | 'area' | 'line' | 'wall'
   /** Which number makes it stronger. */
   power: 'spellPower' | 'miraclePower'
   /** What learning it costs at the temple, in copper. */
@@ -50,8 +52,11 @@ export interface SpellInfo {
   learnNeeds: Partial<Record<StatName, number>>
   /** The lowest Agility (after armor) needed to cast it in battle. 0 means anyone can. */
   castAgility: number
-  /** What it does: hurts ('damage'), gives back HP ('heal'), or shields an ally ('barrier', see barrier.ts). */
-  effect: 'damage' | 'heal' | 'barrier'
+  /**
+   * What it does: hurts ('damage'), gives back HP ('heal'), shields an ally ('barrier', see barrier.ts),
+   * lets an ally walk farther ('haste', see haste.ts) or raises ice ('wall', see iceWall.ts).
+   */
+  effect: 'damage' | 'heal' | 'barrier' | 'haste' | 'wall'
 }
 
 /** Every spell and miracle, by id (see src/config/spells.ts and miracles.ts). */
@@ -70,10 +75,10 @@ export function isSpellId(id: string): id is SpellId {
   return id in SPELLS
 }
 
-/** True for spells aimed at a tile or a direction (Fireball, Lightning Bolt) instead of at one unit. */
+/** True for spells aimed at a tile or a direction (Fireball, Lightning Bolt, Ice Wall) instead of at one unit. */
 export function isAimed(spell: SpellId): boolean {
   const { targets } = SPELLS[spell]
-  return targets === 'area' || targets === 'line'
+  return targets === 'area' || targets === 'line' || targets === 'wall'
 }
 
 /**
@@ -97,12 +102,12 @@ export function canCast(caster: BattleUnit, spell: SpellId, target: BattleUnit, 
 
 /**
  * How much a spell would hurt (before the damage roll, after any Barrier) or
- * heal the target. Screens show it as a preview. A Barrier heals nothing, so it's 0.
+ * heal the target. Screens show it as a preview. A Barrier or Haste heals nothing, so it's 0.
  */
 export function spellAmount(caster: BattleUnit, spell: SpellId, target: BattleUnit): number {
   const info = SPELLS[spell]
   const power = caster[info.power]
-  if (info.effect === 'barrier') return 0
+  if (info.effect === 'barrier' || info.effect === 'haste' || info.effect === 'wall') return 0
   if (info.effect === 'heal') return Math.min(HEAL_BASE + HEAL_PER_POWER * power, target.maxHp - target.hp)
   return magicDamageFrom(power, target)
 }
@@ -134,6 +139,7 @@ function applyEffect(caster: BattleUnit, spell: SpellId, target: BattleUnit, dic
   if (info.effect === 'barrier') {
     return { changed: raiseBarrier(target), line: `${opening}, who takes ${BARRIER_BLOCK} less damage from each hit.` }
   }
+  if (info.effect === 'haste') return { changed: hasten(target), line: `${opening}, who can walk ${HASTE_MOVE} tiles farther.` }
   // Heals give the same every time; damage is rolled up or down (see combat.ts), then a Barrier takes some off.
   const preview = spellAmount(caster, spell, target)
   if (info.effect === 'heal') return { changed: { ...target, hp: target.hp + preview }, line: `${opening} and heals ${preview}.` }

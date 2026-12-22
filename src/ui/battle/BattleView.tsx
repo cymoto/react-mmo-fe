@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react'
 import { findAdventurer } from '../../heroes/adventurers'
 import { findUnit, type Battle } from '../../battle/battleState'
 import { enemyTurnOrder } from '../../battle/enemyPhase'
+import { currentMoveRange } from '../../battle/haste'
 import { isAimed, SPELLS } from '../../battle/spells'
 import { enemyInfo, unitInfo } from '../../battle/unitInfo'
 import type { ActiveQuest } from '../../quests/questRun'
@@ -74,7 +75,7 @@ function statusLine(battle: Battle, controls: BattleControls): string {
   if (battle.parry) return 'Parry! Press the arrows in order (arrow keys or WASD) before the bar runs out.'
   const { mode, selected } = controls
   if (mode.kind === 'moving' && selected) {
-    return `${selected.name}: ${controls.arrow.length - 1} of ${selected.moveRange} moves. Click a blue tile to walk there.`
+    return `${selected.name}: ${controls.arrow.length - 1} of ${currentMoveRange(selected)} moves. Click a blue tile to walk there.`
   }
   if (mode.kind === 'walking') return `${selected?.name ?? 'The adventurer'} is on the way.`
   if (mode.kind === 'acting' && selected) return `${selected.name}: attack a red enemy, pick a spell, or wait.`

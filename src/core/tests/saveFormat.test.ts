@@ -296,4 +296,12 @@ describe('save format', () => {
     expect(upgraded.map.tally).toEqual({ convoysArrived: 0, convoysRobbed: 0, raidsBeaten: 0, raidsLost: 0 })
     expect(upgraded.awayEarnings).toBeNull()
   })
+
+  it('upgrades a version 20 save: a battle under way has nobody hasted and no ice', () => {
+    const quest = { battle: { units: [{ id: 'a1' }], scenes: [], nextSceneId: 1 } }
+    const oldSave = JSON.stringify({ ...createNewGame(1000), version: 20, activeQuest: quest })
+    const upgraded = readSave(oldSave)!
+    expect(upgraded.version).toBe(SAVE_VERSION)
+    expect(upgraded.activeQuest?.battle).toMatchObject({ units: [{ id: 'a1', hasteTurns: 0 }], ice: [] })
+  })
 })

@@ -51,6 +51,14 @@ describe('unitInfo', () => {
     expect(bare.battle.map((line) => line.label)).not.toContain('Barrier')
   })
 
+  it('shows Haste while it is up: the longer move, and the turns left', () => {
+    const hasted = unitInfo(makeTestAdventurer(), makeTestUnit({ moveRange: 3, hasteTurns: 2 }))
+    expect(hasted.battle).toContainEqual({ label: 'Move', value: '5' })
+    expect(hasted.battle).toContainEqual({ label: 'Haste', value: '+2 move, 2 turns left' })
+    const bare = unitInfo(makeTestAdventurer(), makeTestUnit())
+    expect(bare.battle.map((line) => line.label)).not.toContain('Haste')
+  })
+
   it('leaves out MP and Divinity when the unit has none', () => {
     const info = unitInfo(makeTestAdventurer(), makeTestUnit({ maxMp: 0, maxDivinity: 0 }))
     expect(info.battle.map((line) => line.label)).not.toContain('MP')

@@ -366,6 +366,7 @@ body {
 .tile-aim { --highlight: linear-gradient(rgba(251, 146, 60, 0.4), rgba(251, 146, 60, 0.4)); }
 /* Mountains and lakes: nobody can walk there. Shots fly over lakes but not mountains. */
 .tile-mountain { background-image: url('/art/tiles/mountain.svg'); cursor: default; }
+.tile-ice { background-image: url('/art/tiles/ice.svg'); cursor: default; }
 .tile-lake { background-image: var(--highlight, linear-gradient(transparent, transparent)), url('/art/tiles/lake.svg'); }
 
 .arrow-layer,

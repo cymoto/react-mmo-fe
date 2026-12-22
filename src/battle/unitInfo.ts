@@ -18,6 +18,8 @@ import { describeAbility } from './abilities'
 import { hasBarrier } from './barrier'
 import { SPELLS, type SpellId } from './spells'
 import { describeCost } from './spellText'
+import { HASTE_MOVE } from '../config/spells'
+import { currentMoveRange, isHasted } from './haste'
 import type { BattleUnit } from './units'
 
 /** One worn item: its id (the screen uses it to find the picture), name and what it does. */
@@ -115,10 +117,11 @@ function battleLines(unit: BattleUnit): InfoLine[] {
   lines.push(
     { label: 'Attack', value: String(unit.attack) },
     { label: 'Defense', value: String(unit.defense) },
-    { label: 'Move', value: String(unit.moveRange) },
+    { label: 'Move', value: String(currentMoveRange(unit)) },
     { label: 'Range', value: unit.minAttackRange > 1 ? `${unit.minAttackRange}-${unit.attackRange}` : String(unit.attackRange) },
   )
   if (hasBarrier(unit)) lines.push({ label: 'Barrier', value: `-${BARRIER_BLOCK} damage per hit, ${turnsLeft(unit.barrierTurns)} left` })
+  if (isHasted(unit)) lines.push({ label: 'Haste', value: `+${HASTE_MOVE} move, ${turnsLeft(unit.hasteTurns)} left` })
   return lines
 }
 

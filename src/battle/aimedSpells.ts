@@ -9,14 +9,18 @@
  *   stopping at mountains (it flies over lakes), and hits the first unit in
  *   the way, friend or foe.
  *
- * The player clicks a tile for both: for a line spell, the tile just says
- * which way to shoot.
+ * - Ice Wall ('wall'): pick an empty tile within range that the caster can
+ *   see. Ice rises there and beside it (see iceWall.ts). It hurts nobody.
+ *
+ * The player clicks a tile for all of them: for a line spell, the tile just
+ * says which way to shoot.
  */
 import { blockDamage } from './barrier'
 import { addLog, afterHurt, findUnit, replaceUnit, type Battle } from './battleState'
 import { magicDamageFrom, rollDamage } from './combat'
 import type { SeededDice } from '../core/random'
 import { distance, hasLineOfSight, isInside, isWall, sameTile, type BattleMap, type Tile } from './grid'
+import { canFreeze, iceTilesFor, raiseIce } from './iceWall'
 import { SPELLS, type SpellId } from './spells'
 import type { BattleUnit } from './units'
 
@@ -56,6 +60,9 @@ export function aimTiles(battle: Battle, caster: BattleUnit, spell: SpellId): Ti
     // The fireball flies to its centre, so a mountain in the way blocks it (a lake doesn't).
     return tilesWithin(battle.map, caster.tile, info.range).filter((tile) => hasLineOfSight(battle.map, caster.tile, tile))
   }
+  if (info.targets === 'wall') {
+    return tilesWithin(battle.map, caster.tile, info.range).filter((tile) => canFreeze(battle, tile) && hasLineOfSight(battle.map, caster.tile, tile))
+  }
   return []
 }
 
@@ -63,6 +70,7 @@ export function aimTiles(battle: Battle, caster: BattleUnit, spell: SpellId): Ti
 export function hitTiles(battle: Battle, caster: BattleUnit, spell: SpellId, at: Tile): Tile[] {
   const info = SPELLS[spell]
   if (info.targets === 'area') return areaTiles(battle.map, at)
+  if (info.targets === 'wall') return iceTilesFor(battle, caster, at)
   const direction = directionToward(caster.tile, at)
   if (info.targets !== 'line' || !direction) return []
   const path = lineTiles(battle.map, caster.tile, direction, info.range)
@@ -70,19 +78,22 @@ export function hitTiles(battle: Battle, caster: BattleUnit, spell: SpellId, at:
   return hitAt === -1 ? path : path.slice(0, hitAt + 1)
 }
 
-/** True if the caster knows the spell, can pay for it, the tile is one they can aim at, and something would be hit. */
+/** True if the caster knows the spell, can pay for it, the tile is one they can aim at, and something would be hit (or frozen). */
 export function canCastAt(battle: Battle, caster: BattleUnit, spell: SpellId, at: Tile): boolean {
   const info = SPELLS[spell]
   const aimable = aimTiles(battle, caster, spell).some((tile) => sameTile(tile, at))
-  return caster.spells.includes(spell) && caster[info.pays] >= info.cost && aimable && victims(battle, caster, spell, at).length > 0
+  const doesSomething = info.targets === 'wall' ? iceTilesFor(battle, caster, at).length > 0 : victims(battle, caster, spell, at).length > 0
+  return caster.spells.includes(spell) && caster[info.pays] >= info.cost && aimable && doesSomething
 }
 
-/** Casts the spell at the tile (check canCastAt first): pays once, hurts everyone it hits, and logs it. */
+/** Casts the spell at the tile (check canCastAt first): pays once, then hurts everyone it hits (or raises ice), and logs it. */
 export function castAt(battle: Battle, casterId: string, spell: SpellId, at: Tile, dice: SeededDice): Battle {
   const caster = findUnit(battle, casterId)!
   const info = SPELLS[spell]
+  const paid = replaceUnit(battle, { ...caster, [info.pays]: caster[info.pays] - info.cost })
+  if (info.targets === 'wall') return addLog(raiseIce(paid, iceTilesFor(battle, caster, at)), `${caster.name} casts ${info.name}, raising a wall of ice.`)
   const hit = victims(battle, caster, spell, at)
-  let next = replaceUnit(battle, { ...caster, [info.pays]: caster[info.pays] - info.cost })
+  let next = paid
   const parts: string[] = []
   for (const target of hit) {
     // Each unit hit gets its own damage roll (see combat.ts).

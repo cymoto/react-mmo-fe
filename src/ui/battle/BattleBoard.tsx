@@ -11,6 +11,7 @@ import { hasBarrier } from '../../battle/barrier'
 import { enemyTurnOrder } from '../../battle/enemyPhase'
 import type { Battle } from '../../battle/battleState'
 import { isLake, isWall, tileKey, type Tile } from '../../battle/grid'
+import { isIce } from '../../battle/iceWall'
 import type { BattleUnit } from '../../battle/units'
 import { ParryCard, SceneCard } from './FightCard'
 import { useSceneQueue } from './useSceneQueue'
@@ -79,8 +80,9 @@ function allTiles(cols: number, rows: number): Tile[] {
   return tiles
 }
 
-/** The tile's terrain picture, plus a highlight if it has one. */
+/** The tile's terrain picture, plus a highlight if it has one. Ice from an Ice Wall is a wall too, but drawn as ice. */
 function tileClass(battle: Battle, controls: BattleControls, tile: Tile): string {
+  if (isIce(battle, tile)) return 'tile tile-ice'
   if (isWall(battle.map, tile)) return 'tile tile-mountain'
   const terrain = isLake(battle.map, tile) ? 'tile tile-lake' : 'tile'
   const highlight = highlightClass(battle, controls, tile)

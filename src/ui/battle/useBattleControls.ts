@@ -29,6 +29,7 @@ import { sameTile, tileKey, type BattleMap, type Tile } from '../../battle/grid'
 import { nextArrowPath, type Reachable } from '../../battle/paths'
 import { canAttack } from '../../battle/playerTurn'
 import { aimTiles, canCastAt, hitTiles } from '../../battle/aimedSpells'
+import { currentMoveRange } from '../../battle/haste'
 import { canCast, isAimed, type SpellId } from '../../battle/spells'
 import { canAfford } from '../../battle/supplies'
 import type { BattleUnit } from '../../battle/units'
@@ -152,7 +153,7 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
   const hoverTile = (tile: Tile) => {
     if (mode.kind === 'targeting' || mode.kind === 'acting') return setMode({ ...mode, hover: tile })
     if (mode.kind !== 'moving' || !selected) return
-    setMode({ ...mode, path: nextArrowPath(mode.path, tile, reachable, selected.moveRange) })
+    setMode({ ...mode, path: nextArrowPath(mode.path, tile, reachable, currentMoveRange(selected)) })
   }
 
   const leaveBoard = () => {

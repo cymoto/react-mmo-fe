@@ -30,8 +30,9 @@ import { SeededDice } from './random'
  * Version 17 added fight scenes to battles; version 18 made them cover spells and abilities.
  * Version 19 made the secondary slot take only secondary weapons.
  * Version 20 added the map's tally and a fuller away report.
+ * Version 21 added Haste and Ice Wall (a unit's Haste turns, a battle's ice).
  */
-export const SAVE_VERSION = 20
+export const SAVE_VERSION = 21
 
 /** What happened while the game was closed, shown once on Home. */
 export interface AwayEarnings {
