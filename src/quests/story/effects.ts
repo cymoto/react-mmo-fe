@@ -29,21 +29,22 @@ const STORY_EFFECTS: Record<string, EffectType> = {
   /** Narration, the same as a plain string step. */
   say: { fields: [], run: (step, ctx) => narration(String(step.say), ctx) },
   /** Runs "then" if the condition holds, else "else". A stat check here is a roll (see conditions.ts). */
-  if: {
-    fields: ['then', 'else'],
-    run: (step, ctx) => {
-      runSteps(stepList(checkCondition(step.if as Condition, ctx, 'rolled') ? step.then : step.else), ctx)
-      return undefined
-    },
-  },
+  if: { fields: ['then', 'else'], run: (step, ctx) => runBranch(step, ctx) },
   /** Gives the quest a tag that later choices and events can check with hasTag. */
-  addTag: {
-    fields: [],
-    run: (step, ctx) => {
-      if (!ctx.run.tags.includes(String(step.addTag))) ctx.run.tags.push(String(step.addTag))
-      return undefined
-    },
-  },
+  addTag: { fields: [], run: (step, ctx) => addRunTag(String(step.addTag), ctx) },
+}
+
+/** Runs the "then" steps when the "if" condition holds (rolled), else the "else" steps. Their lines go onto ctx.lines. */
+function runBranch(step: Record<string, unknown>, ctx: StoryContext): undefined {
+  const holds = checkCondition(step.if as Condition, ctx, 'rolled')
+  runSteps(stepList(holds ? step.then : step.else), ctx)
+  return undefined
+}
+
+/** Gives the run the tag, once. Nothing is said: tags are hidden notes for later events. */
+function addRunTag(tag: string, ctx: StoryContext): undefined {
+  if (!ctx.run.tags.includes(tag)) ctx.run.tags.push(tag)
+  return undefined
 }
 
 /** Every kind of effect, by name. */
@@ -54,6 +55,7 @@ export function runSteps(steps: readonly Step[], ctx: StoryContext): void {
   for (const step of steps) runStep(step, ctx)
 }
 
+/** Runs one step: narration goes straight onto ctx.lines, an effect runs from the EFFECTS table. */
 function runStep(step: Step, ctx: StoryContext): void {
   if (typeof step === 'string') {
     ctx.lines.push(narration(step, ctx))
@@ -91,6 +93,7 @@ function narration(text: string, ctx: StoryContext): string {
   return fillBlanks(text, { ...ctx.words, ...partyWords(ctx) })
 }
 
+/** The value as a list of steps, or [] (an "if" with no "else" has nothing to run). */
 function stepList(value: unknown): Step[] {
   return Array.isArray(value) ? (value as Step[]) : []
 }

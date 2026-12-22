@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { createNewGame } from '../../core/gameState'
-import { fillQuestBoard, QUEST_BOARD_SIZE, questReward, QUEST_STOPS_MAX, QUEST_STOPS_MIN } from '../questBoard'
+import { SeededDice } from '../../core/random'
+import { campQuestName } from '../../map/banditCamps'
+import { campQuest, fillQuestBoard, QUEST_BOARD_SIZE, questReward, QUEST_STOPS_MAX, QUEST_STOPS_MIN, rollQuestOffer } from '../questBoard'
 import { makeTestLibrary } from '../story/tests/testStory'
+import { bram, campGame, mira, startWith } from './testQuest'
 
 const library = makeTestLibrary({
   villains: ['the Bone Abbot', 'Lady Marrow'],
@@ -44,5 +47,70 @@ describe('fillQuestBoard', () => {
 
   it('makes the same board from the same seed', () => {
     expect(fillQuestBoard(createNewGame(0, 9), library)).toEqual(fillQuestBoard(createNewGame(0, 9), library))
+  })
+})
+
+describe('rollQuestOffer', () => {
+  it('rolls the same quest from the same dice', () => {
+    expect(rollQuestOffer(new SeededDice(7), 'q1', library)).toEqual(rollQuestOffer(new SeededDice(7), 'q1', library))
+  })
+
+  it('pays by the number of stops, and clears no camp', () => {
+    const offer = rollQuestOffer(new SeededDice(7), 'q1', library)
+    expect(offer.id).toBe('q1')
+    expect(offer.reward).toEqual(questReward(offer.stops))
+    expect(offer.clearsCamp).toBeNull()
+  })
+
+  it('gives each quest a seed of its own: a whole number that fits in 32 bits', () => {
+    for (let seed = 0; seed < 20; seed++) {
+      const offer = rollQuestOffer(new SeededDice(seed), 'q1', library)
+      expect(Number.isInteger(offer.seed)).toBe(true)
+      expect(offer.seed).toBeGreaterThanOrEqual(0)
+      expect(offer.seed).toBeLessThan(4_294_967_296)
+    }
+  })
+})
+
+describe('bandit camp quests on the board', () => {
+  it('the board offers a quest to clear each camp, on top of its usual quests, with a bigger reward', () => {
+    const state = campGame([mira, bram], library)
+    const campQuests = state.questOffers.filter((offer) => offer.clearsCamp === 'v1')
+    expect(campQuests).toHaveLength(1)
+    expect(campQuests[0].name).toContain(state.map.villages[0].name)
+    expect(state.questOffers.filter((offer) => offer.clearsCamp === null)).toHaveLength(QUEST_BOARD_SIZE)
+    expect(campQuests[0].reward.copper).toBeGreaterThan(questReward(campQuests[0].stops).copper)
+  })
+
+  it('a full board still gets a quest for a new camp', () => {
+    const full = fillQuestBoard({ ...createNewGame(0, 3), adventurers: [mira] }, library)
+    const [first, ...rest] = full.map.villages
+    const withCamp = { ...full, map: { ...full.map, villages: [{ ...first, banditCamp: true }, ...rest] } }
+    const filled = fillQuestBoard(withCamp, library)
+    expect(filled.questOffers).toHaveLength(QUEST_BOARD_SIZE + 1)
+    expect(filled.questOffers.at(-1)!.clearsCamp).toBe('v1')
+  })
+
+  it('doesn’t offer the camp twice while its quest is under way', () => {
+    const state = campGame([mira], library)
+    const offer = state.questOffers.find((o) => o.clearsCamp === 'v1')!
+    const started = startWith(state, ['a1'], library, offer.id)
+    expect(fillQuestBoard(started, library).questOffers.some((o) => o.clearsCamp === 'v1')).toBe(false)
+  })
+
+  it('no camp, no camp quest', () => {
+    expect(fillQuestBoard({ ...createNewGame(0, 3), adventurers: [mira] }, library).questOffers.every((offer) => offer.clearsCamp === null)).toBe(true)
+  })
+})
+
+describe('campQuest', () => {
+  it('renames the quest after the village, pays 1.5 times as much (rounded) and marks the camp it clears', () => {
+    const village = createNewGame(0, 3).map.villages[0]
+    const offer = { ...rollQuestOffer(new SeededDice(1), 'q1', library), reward: { copper: 1001, experience: 41 } }
+    const camp = campQuest(offer, village)
+    expect(camp.name).toBe(campQuestName(village))
+    expect(camp.reward).toEqual({ copper: 1502, experience: 62 })
+    expect(camp.clearsCamp).toBe(village.id)
+    expect({ ...camp, name: offer.name, reward: offer.reward, clearsCamp: null }).toEqual(offer)
   })
 })

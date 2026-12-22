@@ -1,0 +1,83 @@
+/**
+ * Starting a quest: the player picks a quest from the board and a party to send.
+ *
+ * The party sets off at full HP with all the kingdom's supplies, the quest
+ * leaves the board, and its first stop is set up (see eventStop.ts).
+ */
+import type { StartQuestAction } from '../core/actions'
+import type { GameState } from '../core/gameState'
+import { MAX_PARTY } from '../config/quests'
+import { findAdventurer, type Adventurer } from '../heroes/adventurers'
+import { maxHp } from '../heroes/stats'
+import type { Supplies } from '../map/resources'
+import type { QuestBetweenStops } from './activeQuest'
+import { setUpEventStop } from './eventStop'
+import type { QuestOffer } from './questBoard'
+import { takeSuppliesForQuest } from './questSupplies'
+import { emptyNextFight } from './story/context'
+import { STORY } from './story/library'
+import type { StoryLibrary } from './story/types'
+
+/**
+ * Starts a quest from the board with the picked adventurers, and sets up the first stop.
+ * Nothing changes if a quest is already under way, the quest isn't on the board,
+ * or the party is empty, too big, has someone twice or someone not hired.
+ */
+export function startQuest(state: GameState, action: StartQuestAction, library: StoryLibrary = STORY): GameState {
+  const offer = state.questOffers.find((quest) => quest.id === action.offer)
+  if (state.activeQuest || !offer || !isValidParty(state, action.party)) return state
+
+  const { state: kingdomWithoutSupplies, supplies } = takeSuppliesForQuest(state)
+  const firstStop = setUpEventStop(questAtTheGate(state, offer, action.party, supplies), state, library)
+  return {
+    ...kingdomWithoutSupplies,
+    activeQuest: firstStop,
+    questOffers: state.questOffers.filter((other) => other.id !== offer.id),
+    // A new quest hides the last quest's result message.
+    questResult: null,
+  }
+}
+
+/** A party of 1 to MAX_PARTY different adventurers, all of them hired. */
+export function isValidParty(state: GameState, party: readonly string[]): boolean {
+  // A Set keeps one of each id, so it's smaller than the list when someone is in it twice.
+  const allDifferent = new Set(party).size === party.length
+  const allHired = party.every((id) => findAdventurer(state.adventurers, id))
+  return party.length >= 1 && party.length <= MAX_PARTY && allDifferent && allHired
+}
+
+/** The quest before its first stop: the party at full HP, nothing met yet, carrying these supplies. */
+export function questAtTheGate(state: GameState, offer: QuestOffer, party: readonly string[], supplies: Supplies): QuestBetweenStops {
+  return {
+    id: offer.id,
+    name: offer.name,
+    villain: offer.villain,
+    place: offer.place,
+    stops: offer.stops,
+    stopsDone: 0,
+    reward: offer.reward,
+    seed: offer.seed,
+    clearsCamp: offer.clearsCamp,
+    party: [...party],
+    hp: fullHpOf(state.adventurers, party),
+    statBonus: {},
+    tags: [],
+    nextFight: emptyNextFight(),
+    usedGroups: [],
+    lastLocation: null,
+    battle: null,
+    outcome: null,
+    supplies,
+  }
+}
+
+/** Each party member's most HP, by adventurer id, like { a1: 30, a2: 24 }. */
+function fullHpOf(roster: readonly Adventurer[], party: readonly string[]): Record<string, number> {
+  const hp: Record<string, number> = {}
+  for (const id of party) {
+    // isValidParty already checked everyone is hired, so "!" is safe here.
+    const adventurer = findAdventurer(roster, id)!
+    hp[id] = maxHp(adventurer.stats, adventurer.level)
+  }
+  return hp
+}

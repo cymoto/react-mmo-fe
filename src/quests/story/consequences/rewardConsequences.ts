@@ -59,5 +59,10 @@ function changeCopper(ctx: StoryContext, amount: number): string {
   const before = ctx.run.reward.copper
   const after = Math.max(0, before + amount)
   ctx.run.reward = { ...ctx.run.reward, copper: after }
-  return after >= before ? `The quest’s reward goes up by ${after - before} copper.` : `The quest’s reward goes down by ${before - after} copper.`
+  return copperLine(after - before)
+}
+
+/** "The quest’s reward goes up by 300 copper." (also for 0), or "... goes down by 50 copper." */
+export function copperLine(change: number): string {
+  return change >= 0 ? `The quest’s reward goes up by ${change} copper.` : `The quest’s reward goes down by ${-change} copper.`
 }

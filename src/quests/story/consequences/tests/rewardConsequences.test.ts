@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { makeTestAdventurer } from '../../../../heroes/tests/testAdventurer'
+import { copperLine } from '../rewardConsequences'
 import { runSteps } from '../../effects'
 import { makeTestContext } from '../../tests/testContext'
 
@@ -29,5 +30,13 @@ describe('copper', () => {
     runSteps([{ copper: 200 }, { copper: -5000 }], ctx)
     expect(ctx.run.reward.copper).toBe(0)
     expect(ctx.lines).toEqual(['The quest’s reward goes up by 200 copper.', 'The quest’s reward goes down by 1200 copper.'])
+  })
+})
+
+describe('copperLine', () => {
+  it('says how much the reward went up or down', () => {
+    expect(copperLine(300)).toBe('The quest’s reward goes up by 300 copper.')
+    expect(copperLine(0)).toBe('The quest’s reward goes up by 0 copper.')
+    expect(copperLine(-50)).toBe('The quest’s reward goes down by 50 copper.')
   })
 })

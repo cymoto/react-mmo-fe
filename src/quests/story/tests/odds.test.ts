@@ -61,3 +61,17 @@ describe('choiceOdds', () => {
     expect(describeOdds(odds!)).toBe('Bill, 5 STR')
   })
 })
+
+describe('choiceOdds for a "best_" target with no check', () => {
+  it('names nobody for a stat code the game doesn’t know', () => {
+    const choice: StoryChoice = { label: 'Go', tags: [], chosen: [{ hurt: 1, to: 'best_ZZZ' }] }
+    expect(choiceOdds(choice, makeTestContext([bill, tess]))).toBeNull()
+  })
+
+  it('names the best at the stat, with no percent', () => {
+    const choice: StoryChoice = { label: 'Go', tags: [], chosen: ['Off they go.', { hurt: 1, to: 'best_STR' }] }
+    const odds = choiceOdds(choice, makeTestContext([tess, bill]))!
+    expect(odds).toEqual({ chance: 1, who: 'Bill', stat: 'STR', value: 5, noCheck: true })
+    expect(describeOdds(odds)).toBe('Bill, 5 STR')
+  })
+})

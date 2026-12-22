@@ -13,7 +13,7 @@ import { findAdventurer } from '../heroes/adventurers'
 import type { Battle } from '../battle/battleState'
 import { createBattle } from '../battle/setup'
 import type { GameState } from '../core/gameState'
-import type { ActiveQuest } from './questRun'
+import type { ActiveQuest, QuestBetweenStops } from './activeQuest'
 import { SeededDice } from '../core/random'
 import { emptyNextFight } from './story/context'
 import type { StoryLibrary } from './story/types'
@@ -27,10 +27,10 @@ export function isBattleStop(stopIndex: number, stops: number): boolean {
  * Sets up the quest's battle with the quest's dice. The notes events left
  * for the fight are used up, so a later battle wouldn't get them again.
  */
-export function withBattle<Q extends Omit<ActiveQuest, 'event'>>(quest: Q, roster: readonly Adventurer[], library: StoryLibrary): Q {
+export function withBattle<Q extends QuestBetweenStops>(quest: Q, roster: readonly Adventurer[], library: StoryLibrary): Q {
   const dice = new SeededDice(quest.seed)
   const battle = createBattle({
-    party: quest.party.map((id) => findAdventurer(roster, id)).filter((a): a is Adventurer => a !== undefined),
+    party: partyAdventurers(quest.party, roster),
     hp: quest.hp,
     statBonus: quest.statBonus,
     villain: quest.villain,
@@ -40,6 +40,12 @@ export function withBattle<Q extends Omit<ActiveQuest, 'event'>>(quest: Q, roste
     supplies: quest.supplies,
   })
   return { ...quest, battle, nextFight: emptyNextFight(), seed: dice.seed }
+}
+
+/** The party's adventurers from the roster, in party order, skipping any id that isn't hired. */
+function partyAdventurers(party: readonly string[], roster: readonly Adventurer[]): Adventurer[] {
+  // The filter's "a is Adventurer" tells TypeScript that the undefineds are gone.
+  return party.map((id) => findAdventurer(roster, id)).filter((a): a is Adventurer => a !== undefined)
 }
 
 /**
@@ -56,6 +62,7 @@ export function runBattleCommand(
 
   const dice = new SeededDice(quest.seed)
   const battle = command(quest.battle, dice)
+  // A command that changed nothing (like a move to a tile out of reach) gives back the very same battle.
   if (battle === quest.battle) return state
 
   const updated: ActiveQuest = { ...quest, battle, seed: dice.seed }
@@ -65,15 +72,20 @@ export function runBattleCommand(
 /** The battle is over: copy each adventurer's HP back to the quest, and say how it went. */
 function finishBattle(quest: ActiveQuest): ActiveQuest {
   const battle = quest.battle!
-  const hp = { ...quest.hp }
-  for (const unit of battle.units) if (unit.side === 'party') hp[unit.id] = unit.hp
   // What the party didn't use in the battle stays with the quest, to come home with them.
-  return { ...quest, hp, supplies: battle.supplies, outcome: battleOutcome(battle, quest.villain) }
+  return { ...quest, hp: hpAfterBattle(quest.hp, battle), supplies: battle.supplies, outcome: battleOutcome(battle, quest.villain) }
 }
 
-/** The lines shown after the battle, like "You beat the Bone Abbot!" and who fell. */
-function battleOutcome(battle: Battle, villain: string): string[] {
-  const fallen = battle.units.filter((unit) => unit.side === 'party' && unit.hp <= 0).map((unit) => `${unit.name} fell in the battle.`)
+/** The quest's HP list with each party unit's HP from the battle copied in. */
+export function hpAfterBattle(questHp: Record<string, number>, battle: Battle): Record<string, number> {
+  const hp = { ...questHp }
+  for (const unit of battle.units) if (unit.side === 'party') hp[unit.id] = unit.hp
+  return hp
+}
+
+/** The lines shown after the battle: "You beat the Bone Abbot!" and who fell, or "The party fell to ..." for a loss. */
+export function battleOutcome(battle: Battle, villain: string): string[] {
   if (battle.result === 'lost') return [`The party fell to ${villain}.`]
+  const fallen = battle.units.filter((unit) => unit.side === 'party' && unit.hp <= 0).map((unit) => `${unit.name} fell in the battle.`)
   return [`You beat ${villain}!`, ...fallen]
 }

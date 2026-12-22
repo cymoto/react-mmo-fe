@@ -55,11 +55,8 @@ export function signed(amount: number): string {
   return amount > 0 ? `+${amount}` : `${amount}`
 }
 
-/** "Mira", "Mira and Bram", "Mira, Bram and Tess". */
-export function nameList(names: readonly string[]): string {
-  if (names.length <= 1) return names[0] ?? ''
-  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
-}
+/** "Mira", "Mira and Bram", "Mira, Bram and Tess" (see nameList.ts). Passed on here so effect files find all their helpers in one place. */
+export { nameList } from '../nameList'
 
 /** The text with its first letter in capitals, like "The Bone Abbot" from "the Bone Abbot". */
 export function capitalizeFirst(text: string): string {

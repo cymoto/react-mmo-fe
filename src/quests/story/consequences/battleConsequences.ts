@@ -44,8 +44,7 @@ export const BATTLE_EFFECTS: Record<string, EffectType> = {
     run: (step, ctx) => {
       const count = countOf(step)
       addEnemies(ctx, String(step.spawn), count)
-      const what = `${ENEMIES[String(step.spawn)]?.name ?? String(step.spawn)}${count === 1 ? '' : ` ×${count}`}`
-      return `${count === 1 ? 'One more enemy' : `${count} more enemies`} in the next battle (${what}).`
+      return spawnLine(String(step.spawn), count)
     },
   },
   /** Fewer enemies in the next battle (that kind first, then any other minion). */
@@ -54,8 +53,9 @@ export const BATTLE_EFFECTS: Record<string, EffectType> = {
     check: (step) => checkEnemy(step, 'remove'),
     run: (step, ctx) => {
       const count = countOf(step)
+      // A negative count in the notes means that many fewer (see NextFight in context.ts).
       addEnemies(ctx, String(step.remove), -count)
-      return `${count === 1 ? 'One fewer enemy' : `${count} fewer enemies`} in the next battle.`
+      return removeLine(count)
     },
   },
   /** The boss's HP goes up or down by this many percent. */
@@ -107,6 +107,7 @@ function checkEnemy(step: EffectStep, name: string): string[] {
   return badCount ? [...problems, 'needs a count of 1 or more'] : problems
 }
 
+/** Adds `count` (or with a negative count, takes away) enemies of this kind in the next battle's notes. */
 function addEnemies(ctx: StoryContext, enemy: string, count: number): void {
   const enemies = ctx.run.nextFight.enemies
   enemies[enemy] = (enemies[enemy] ?? 0) + count
@@ -115,4 +116,18 @@ function addEnemies(ctx: StoryContext, enemy: string, count: number): void {
 /** "count" defaults to 1. */
 function countOf(step: EffectStep): number {
   return typeof step.count === 'number' ? step.count : 1
+}
+
+/** "One more enemy in the next battle (Bone hound)." or "2 more enemies in the next battle (Bone hound ×2)." */
+export function spawnLine(kind: string, count: number): string {
+  const name = ENEMIES[kind]?.name ?? kind
+  const what = count === 1 ? name : `${name} ×${count}`
+  const howMany = count === 1 ? 'One more enemy' : `${count} more enemies`
+  return `${howMany} in the next battle (${what}).`
+}
+
+/** "One fewer enemy in the next battle." or "2 fewer enemies in the next battle." */
+export function removeLine(count: number): string {
+  const howMany = count === 1 ? 'One fewer enemy' : `${count} fewer enemies`
+  return `${howMany} in the next battle.`
 }

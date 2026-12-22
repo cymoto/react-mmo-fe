@@ -59,8 +59,13 @@ function percentLine(who: string, percent: number, what: string): string[] {
 /** "Mira +1 STR, -1 AGI" for each hero with next-battle stat changes. */
 function buffLines(buffs: Record<string, Partial<Stats>>, roster: readonly Adventurer[]): string[] {
   return Object.entries(buffs).flatMap(([id, buff]) => {
-    const changes = STAT_NAMES.filter((stat) => buff[stat]).map((stat) => `${signed(buff[stat]!)} ${STAT_INFO[stat].short}`)
+    const changes = statChanges(buff)
     const name = findAdventurer(roster, id)?.name
     return name && changes.length > 0 ? [`${name} ${changes.join(', ')}`] : []
   })
+}
+
+/** ["+1 STR", "-1 AGI"]: each stat the buff changes (zeros left out), in the usual stat order. */
+function statChanges(buff: Partial<Stats>): string[] {
+  return STAT_NAMES.filter((stat) => buff[stat]).map((stat) => `${signed(buff[stat]!)} ${STAT_INFO[stat].short}`)
 }
