@@ -25,12 +25,12 @@ import { useEffect, useState } from 'react'
 import { hitForecast, type HitForecast } from '../../battle/forecast'
 import { LOCAL_PLAYER } from '../../core/actions'
 import { findUnit, livingUnits, moveTargets, type Battle } from '../../battle/battleState'
-import { sameTile, tileKey, type BattleMap, type Tile } from '../../battle/grid'
+import { sameTile, tileKey, type Tile } from '../../battle/grid'
 import { nextArrowPath, type Reachable } from '../../battle/paths'
-import { canAttack } from '../../battle/playerTurn'
+import { canAttack, canCastOnUnit } from '../../battle/playerTurn'
 import { aimTiles, canCastAt, hitTiles } from '../../battle/aimedSpells'
 import { currentMoveRange } from '../../battle/haste'
-import { canCast, isAimed, type SpellId } from '../../battle/spells'
+import { isAimed, type SpellId } from '../../battle/spells'
 import { canAfford } from '../../battle/supplies'
 import type { BattleUnit } from '../../battle/units'
 import { findAdventurer } from '../../heroes/adventurers'
@@ -136,7 +136,9 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
   }
 
   const clickTile = (tile: Tile) => {
-    const here = livingUnits(battle, 'party').concat(livingUnits(battle, 'enemy')).find((u) => sameTile(u.tile, tile))
+    // Whoever stands on the tile, or else an ally who fell there (only Revive can be used on them).
+    const standing = livingUnits(battle, 'party').concat(livingUnits(battle, 'enemy')).find((u) => sameTile(u.tile, tile))
+    const here = standing ?? battle.units.find((u) => u.side === 'party' && u.hp <= 0 && sameTile(u.tile, tile))
     if (mode.kind === 'walking' || battle.result !== 'fighting' || battle.parry) return
     if (aiming && selected) return aimAt(selected, aiming, tile)
     if (mode.kind === 'moving' && selected && reachable.has(tileKey(tile))) return walkTo(selected, tile, mode.path)
@@ -299,7 +301,7 @@ function targetIds(battle: Battle, mode: Mode, unit: BattleUnit | undefined): Se
   if (!unit || (mode.kind !== 'acting' && mode.kind !== 'targeting')) return new Set()
   const move: Move = mode.kind === 'targeting' ? mode.move : 'attack'
   if (!canAfford(battle, unit, move)) return new Set()
-  return new Set(battle.units.filter((target) => canUse(unit, move, target, battle.map)).map((target) => target.id))
+  return new Set(battle.units.filter((target) => canUse(battle, unit, move, target)).map((target) => target.id))
 }
 
 /** True if the move can be used at all from here: on some unit, or (for an aimed spell) at some tile. */
@@ -307,10 +309,10 @@ export function hasAnyUse(battle: Battle, unit: BattleUnit, move: Move): boolean
   // Out of arrows, gunpowder, crystals or reverence for this move.
   if (!canAfford(battle, unit, move)) return false
   if (move !== 'attack' && isAimed(move)) return aimTiles(battle, unit, move).some((tile) => canCastAt(battle, unit, move, tile))
-  return battle.units.some((target) => canUse(unit, move, target, battle.map))
+  return battle.units.some((target) => canUse(battle, unit, move, target))
 }
 
-/** True if the unit can use this move on the target from where it stands. */
-export function canUse(unit: BattleUnit, move: Move, target: BattleUnit, map: BattleMap): boolean {
-  return move === 'attack' ? canAttack(unit, target, map) : canCast(unit, move, target, map)
+/** True if the unit can use this move on the target from where it stands (Revive goes on a fallen ally). */
+export function canUse(battle: Battle, unit: BattleUnit, move: Move, target: BattleUnit): boolean {
+  return move === 'attack' ? canAttack(unit, target, battle.map) : canCastOnUnit(battle, unit, move, target)
 }

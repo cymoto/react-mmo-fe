@@ -400,6 +400,8 @@ body {
 .gear-figure-weapon { right: -12%; bottom: 0; width: 62%; height: 72%; }
 .forecast-sprite { display: flex; flex-direction: column; }
 .unit-done { filter: grayscale(1) brightness(0.6); }
+/* A fallen ally, lying faded on the tile where they fell. */
+.unit-fallen { filter: grayscale(1); opacity: 0.4; }
 
 /* A thin HP bar under each unit: teal for the party, red for enemies. */
 .unit-hp { height: 4px; margin-top: 2px; background: rgba(255, 255, 255, 0.15); border-radius: 2px; overflow: hidden; }

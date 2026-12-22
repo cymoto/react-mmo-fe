@@ -4,9 +4,11 @@
  *
  * - school: 'miracle'. pays: 'divinity'. cost: the Divinity it costs, and
  *   also how much reverence it uses up from the quest's supplies.
- * - range: how far away the target can be, in steps. targets: 'ally' (anyone on your side).
+ * - range: how far away the target can be, in steps. targets: 'ally' (anyone on your side)
+ *   or 'fallen' (someone on your side who has fallen).
  * - price: what learning it costs, in copper. learnNeeds: stats needed to learn it.
- * - effect: 'heal' (gives back HP) or 'barrier' (the target takes less damage for a few turns).
+ * - effect: 'heal' (gives back HP), 'barrier' (the target takes less damage for a few turns)
+ *   or 'revive' (a fallen ally gets back up, see battle/revive.ts).
  *
  * A new miracle also needs a picture: add it to scripts/draw-gear-art.mjs.
  */
@@ -39,11 +41,27 @@ export const MIRACLE_CONFIG = {
     castAgility: 0,
     effect: 'barrier',
   },
+  revive: {
+    name: 'Revive',
+    school: 'miracle',
+    pays: 'divinity',
+    cost: 5,
+    range: 1,
+    targets: 'fallen',
+    power: 'miraclePower',
+    price: 8_000,
+    learnNeeds: { faith: 5 },
+    castAgility: 0,
+    effect: 'revive',
+  },
 } satisfies Record<string, SpellInfo>
 
 /** A heal gives back this much, plus HEAL_PER_POWER for each point of miracle power. */
 export const HEAL_BASE = 2
 export const HEAL_PER_POWER = 2
+
+/** A revived ally gets back up with this share of their most HP (0.5 = half), at least 1. */
+export const REVIVE_HP_SHARE = 0.5
 
 /** While a Barrier is up, every hit the unit takes is this much smaller (never below 0). */
 export const BARRIER_BLOCK = 1

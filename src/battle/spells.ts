@@ -15,6 +15,7 @@ import { BARRIER_BLOCK, HEAL_BASE, HEAL_PER_POWER, MIRACLE_CONFIG } from '../con
 import { blockDamage, raiseBarrier } from './barrier'
 import { HASTE_MOVE, SPELL_CONFIG } from '../config/spells'
 import { hasten } from './haste'
+import { revived, revivedHp } from './revive'
 import type { StatName } from '../heroes/stats'
 import { magicDamageFrom, rollDamage } from './combat'
 import type { SeededDice } from '../core/random'
@@ -42,8 +43,9 @@ export interface SpellInfo {
    * - 'area': a tile; it hurts every enemy in the 3 x 3 square around it (see aimedSpells.ts).
    * - 'line': a direction; it shoots straight out and hits the first unit in the way (see aimedSpells.ts).
    * - 'wall': an empty tile; ice rises there and on the tiles beside it (see iceWall.ts).
+   * - 'fallen': someone on your side who has fallen (see revive.ts).
    */
-  targets: 'enemy' | 'ally' | 'area' | 'line' | 'wall'
+  targets: 'enemy' | 'ally' | 'area' | 'line' | 'wall' | 'fallen'
   /** Which number makes it stronger. */
   power: 'spellPower' | 'miraclePower'
   /** What learning it costs at the temple, in copper. */
@@ -54,9 +56,10 @@ export interface SpellInfo {
   castAgility: number
   /**
    * What it does: hurts ('damage'), gives back HP ('heal'), shields an ally ('barrier', see barrier.ts),
-   * lets an ally walk farther ('haste', see haste.ts) or raises ice ('wall', see iceWall.ts).
+   * lets an ally walk farther ('haste', see haste.ts), raises ice ('wall', see iceWall.ts)
+   * or brings back a fallen ally ('revive', see revive.ts).
    */
-  effect: 'damage' | 'heal' | 'barrier' | 'haste' | 'wall'
+  effect: 'damage' | 'heal' | 'barrier' | 'haste' | 'wall' | 'revive'
 }
 
 /** Every spell and miracle, by id (see src/config/spells.ts and miracles.ts). */
@@ -84,10 +87,10 @@ export function isAimed(spell: SpellId): boolean {
 /**
  * True if the caster knows the spell, can pay for it, and the target is the
  * right side and in range, with no mountain in the way (spells fly over lakes).
- * Aimed spells are cast with aimedSpells.ts instead.
+ * Aimed spells are cast with aimedSpells.ts instead, and Revive is checked with canRevive in revive.ts.
  */
 export function canCast(caster: BattleUnit, spell: SpellId, target: BattleUnit, map: BattleMap): boolean {
-  if (isAimed(spell)) return false
+  if (isAimed(spell) || SPELLS[spell].targets === 'fallen') return false
   const info = SPELLS[spell]
   const rightSide = info.targets === 'ally' ? target.side === caster.side : target.side !== caster.side
   return (
@@ -108,6 +111,7 @@ export function spellAmount(caster: BattleUnit, spell: SpellId, target: BattleUn
   const info = SPELLS[spell]
   const power = caster[info.power]
   if (info.effect === 'barrier' || info.effect === 'haste' || info.effect === 'wall') return 0
+  if (info.effect === 'revive') return revivedHp(target)
   if (info.effect === 'heal') return Math.min(HEAL_BASE + HEAL_PER_POWER * power, target.maxHp - target.hp)
   return magicDamageFrom(power, target)
 }
@@ -139,6 +143,7 @@ function applyEffect(caster: BattleUnit, spell: SpellId, target: BattleUnit, dic
   if (info.effect === 'barrier') {
     return { changed: raiseBarrier(target), line: `${opening}, who takes ${BARRIER_BLOCK} less damage from each hit.` }
   }
+  if (info.effect === 'revive') return { changed: revived(target), line: `${opening}, who gets back up with ${revivedHp(target)} HP.` }
   if (info.effect === 'haste') return { changed: hasten(target), line: `${opening}, who can walk ${HASTE_MOVE} tiles farther.` }
   // Heals give the same every time; damage is rolled up or down (see combat.ts), then a Barrier takes some off.
   const preview = spellAmount(caster, spell, target)

@@ -41,7 +41,7 @@ export function BattleBoard({ battle, controls }: { battle: Battle; controls: Ba
       ))}
       <PathArrow path={controls.arrow} cols={cols} rows={rows} />
       {battle.units
-        .filter((unit) => unit.hp > 0)
+        .filter((unit) => unit.hp > 0 || isLyingAlly(battle, unit))
         .map((unit) => (
           <UnitOnBoard key={unit.id} unit={unit} battle={battle} controls={controls} />
         ))}
@@ -94,10 +94,17 @@ function highlightClass(battle: Battle, controls: BattleControls, tile: Tile): s
   const key = tileKey(tile)
   if (controls.aimHits.has(key)) return 'tile-target'
   if (controls.aimable.has(key)) return 'tile-aim'
-  const target = battle.units.find((unit) => unit.hp > 0 && controls.targets.has(unit.id) && tileKey(unit.tile) === key)
+  // Targets are living units, or a fallen ally while Revive is being cast.
+  const target = battle.units.find((unit) => controls.targets.has(unit.id) && tileKey(unit.tile) === key)
   if (target) return target.side === 'enemy' ? 'tile-target' : 'tile-heal'
   if (controls.reachable.has(key)) return 'tile-reach'
   return null
+}
+
+/** True for an ally who has fallen, on a tile nobody stands on now (only they can be revived, see revive.ts). */
+function isLyingAlly(battle: Battle, unit: BattleUnit): boolean {
+  const someoneThere = battle.units.some((other) => other.hp > 0 && tileKey(other.tile) === tileKey(unit.tile))
+  return unit.side === 'party' && unit.hp <= 0 && !someoneThere
 }
 
 /** One unit, with a small HP bar under it. Greyed out once it has acted. */
@@ -107,7 +114,9 @@ function UnitOnBoard({ unit, battle, controls }: { unit: BattleUnit; battle: Bat
   const partyIndex = battle.units.filter((u) => u.side === 'party').findIndex((u) => u.id === unit.id)
   const classes = ['unit', unit.side === 'enemy' ? 'unit-enemy' : '']
   if (controls.selected?.id === unit.id || battle.parry?.targetId === unit.id) classes.push('unit-selected')
-  if (unit.side === 'party' && unit.acted) classes.push('unit-done')
+  if (unit.side === 'party' && unit.acted && unit.hp > 0) classes.push('unit-done')
+  // A fallen ally lies faded where they fell, so Revive can be cast on them.
+  if (unit.hp <= 0) classes.push('unit-fallen')
   // A teal glow around anyone with a Barrier miracle up (see barrier.ts).
   if (hasBarrier(unit)) classes.push('unit-barrier')
   return (

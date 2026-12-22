@@ -1,0 +1,39 @@
+/**
+ * Revive: a miracle that brings a fallen ally back into the fight.
+ *
+ * The priest casts it on someone on their side who has fallen (0 HP), lying
+ * next to them. That ally gets back up with REVIVE_HP_SHARE of their most HP
+ * (at least 1), but has to wait until your next turn to walk or act. If
+ * someone else now stands where they fell, there's no room, so it can't be
+ * cast. The numbers are in src/config/miracles.ts.
+ */
+import { REVIVE_HP_SHARE } from '../config/miracles'
+import type { Battle } from './battleState'
+import { distance, sameTile } from './grid'
+import { SPELLS, type SpellId } from './spells'
+import type { BattleUnit } from './units'
+
+/** True if the caster knows the spell, can pay for it, and the target is a fallen ally in range with room to stand up. */
+export function canRevive(battle: Battle, caster: BattleUnit, spell: SpellId, target: BattleUnit): boolean {
+  const info = SPELLS[spell]
+  const roomToStand = !battle.units.some((unit) => unit.hp > 0 && sameTile(unit.tile, target.tile))
+  return (
+    info.targets === 'fallen' &&
+    caster.spells.includes(spell) &&
+    caster[info.pays] >= info.cost &&
+    target.side === caster.side &&
+    target.hp <= 0 &&
+    distance(caster.tile, target.tile) <= info.range &&
+    roomToStand
+  )
+}
+
+/** The HP a fallen unit gets back up with. */
+export function revivedHp(unit: BattleUnit): number {
+  return Math.max(1, Math.floor(unit.maxHp * REVIVE_HP_SHARE))
+}
+
+/** The fallen unit back on its feet: some HP, no Barrier or Haste left, and done for this turn. */
+export function revived(unit: BattleUnit): BattleUnit {
+  return { ...unit, hp: revivedHp(unit), barrierTurns: 0, hasteTurns: 0, moved: true, acted: true, movedFrom: null }
+}

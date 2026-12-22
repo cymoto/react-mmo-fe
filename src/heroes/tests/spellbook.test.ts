@@ -22,9 +22,9 @@ describe('canLearn', () => {
     expect(canLearn(makeTestAdventurer({ stats: { ...baseStats, intelligence: 2 } }), 'firebolt')).toBe(false)
   })
 
-  it('a miracle needs enough Faith to learn; the miracles are Heal and Barrier', () => {
+  it('a miracle needs enough Faith to learn; the miracles are Heal, Barrier and Revive', () => {
     const miracles = Object.values(SPELLS).filter((info) => info.school === 'miracle')
-    expect(miracles.map((info) => info.name)).toEqual(['Heal', 'Barrier'])
+    expect(miracles.map((info) => info.name)).toEqual(['Heal', 'Barrier', 'Revive'])
     expect(canLearn(makeTestAdventurer({ stats: { ...baseStats, faith: 3 } }), 'heal')).toBe(true)
     expect(canLearn(makeTestAdventurer({ stats: { ...baseStats, faith: 2 } }), 'heal')).toBe(false)
   })

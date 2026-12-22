@@ -24,7 +24,8 @@ import { distance, hasLineOfSight, sameTile, tileKey, type BattleMap, type Tile 
 import { enemiesAct, runEnemyPhase } from './enemyPhase'
 import { parryMatches, type PendingParry } from './parry'
 import { canCastAt, castAt } from './aimedSpells'
-import { canCast, castOn, isSpellId, SPELLS } from './spells'
+import { canRevive } from './revive'
+import { canCast, castOn, isSpellId, SPELLS, type SpellId } from './spells'
 import { canAfford, paySupplies } from './supplies'
 import { currentStance, type BattleUnit } from './units'
 import { gearInfo } from '../gear/gear'
@@ -81,13 +82,18 @@ export function attackUnit(battle: Battle, unitId: string, targetId: string, dic
 export function castSpell(battle: Battle, unitId: string, spell: string, targetId: string, dice: SeededDice): Battle {
   const unit = readyAdventurer(battle, unitId)
   const target = findUnit(battle, targetId)
-  if (!unit || !target || !isSpellId(spell) || !canCast(unit, spell, target, battle.map) || !canAfford(battle, unit, spell)) return battle
+  if (!unit || !target || !isSpellId(spell) || !canCastOnUnit(battle, unit, spell, target) || !canAfford(battle, unit, spell)) return battle
 
   const result = castOn(done(unit), spell, target, dice)
   const paid = paySupplies(battle, unit, spell)
   const cast = addLog(replaceUnit(replaceUnit(paid, result.caster), result.target), result.line)
   const shown = withChangesScene(battle, cast, unit.id, `casts ${SPELLS[spell].name}`, [], target.id === unit.id)
   return endTurnIfEveryoneActed(afterHurt(shown, result.target), dice)
+}
+
+/** True if the spell can go on that unit: Revive on a fallen ally (see revive.ts), anything else on someone standing. */
+export function canCastOnUnit(battle: Battle, unit: BattleUnit, spell: SpellId, target: BattleUnit): boolean {
+  return SPELLS[spell].targets === 'fallen' ? canRevive(battle, unit, spell, target) : canCast(unit, spell, target, battle.map)
 }
 
 /** Cast an aimed spell (Fireball, Lightning Bolt) at a tile. See aimedSpells.ts for what it hits. */

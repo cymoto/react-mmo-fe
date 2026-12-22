@@ -33,6 +33,6 @@ describe('gearInSection', () => {
 describe('spellsOfSchool', () => {
   it('splits spells (sold at the magic academy) from miracles (sold at the temple)', () => {
     expect(spellsOfSchool('spell')).toEqual(['firebolt', 'fireball', 'lightning-bolt', 'haste', 'ice-wall'])
-    expect(spellsOfSchool('miracle')).toEqual(['heal', 'barrier'])
+    expect(spellsOfSchool('miracle')).toEqual(['heal', 'barrier', 'revive'])
   })
 })
