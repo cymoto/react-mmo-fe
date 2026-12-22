@@ -133,16 +133,26 @@ function rowIndex(layout: SpriteLayout, kind: SheetKind, row: string): number {
  */
 export function frameStyle(layout: SpriteLayout, kind: SheetKind, row: string, frameNumber: number, scale = 1): FrameStyle {
   const size = layout.frame * scale
-  const column = frameNumber % layout.framesPerRow
+  const column = columnOf(layout, frameNumber)
   const x = -column * size
   const y = -rowIndex(layout, kind, row) * size
   const sheet = sheetSize(layout, kind)
   return {
     width: size,
     height: size,
-    backgroundPosition: `${px(x)} ${px(y)}`,
-    backgroundSize: `${px(sheet.width * scale)} ${px(sheet.height * scale)}`,
+    backgroundPosition: cssPair(x, y),
+    backgroundSize: cssPair(sheet.width * scale, sheet.height * scale),
   }
+}
+
+/** Which column (counted from 0 on the left) frame `frameNumber` is in, wrapping round at the end of the row. */
+function columnOf(layout: SpriteLayout, frameNumber: number): number {
+  return frameNumber % layout.framesPerRow
+}
+
+/** Two CSS lengths in pixels, like "-96px -48px" (for background-position and background-size). */
+function cssPair(first: number, second: number): string {
+  return `${px(first)} ${px(second)}`
 }
 
 /** A CSS length in pixels, like "-96px". */

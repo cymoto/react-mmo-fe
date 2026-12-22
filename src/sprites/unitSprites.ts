@@ -30,9 +30,26 @@ export function spriteLayersFor(unit: BattleUnit, armor: string | null): SpriteL
   return layers
 }
 
-/** The row the one acting plays on a fight card, from what it did (the scene's action, like "attacks" or "casts Heal"). */
+/** The row a hero plays for a normal attack when their weapon names no row of its own (or they have no weapon). */
+const DEFAULT_ATTACK_ROW = 'swing'
+
+/**
+ * The row the one acting plays on a fight card, from what it did (the
+ * scene's action, like "attacks" or "casts Heal"). `weaponRows` maps a
+ * weapon id to its attack row, like { 'hunting-bow': 'shoot' }.
+ */
 export function attackRowFor(unit: BattleUnit, action: string, weaponRows: Readonly<Record<string, string>>): string {
   if (unit.side === 'enemy') return 'attack'
-  if (action.startsWith('casts')) return 'cast'
-  return (unit.weapon && weaponRows[unit.weapon]) || 'swing'
+  if (isCasting(action)) return 'cast'
+  return weaponRowOf(unit, weaponRows) || DEFAULT_ATTACK_ROW
+}
+
+/** True for a scene action that is a spell or miracle, like "casts Heal". */
+function isCasting(action: string): boolean {
+  return action.startsWith('casts')
+}
+
+/** The attack row of the weapon in the unit's hand, if it has one and the weapon names a row. */
+function weaponRowOf(unit: BattleUnit, weaponRows: Readonly<Record<string, string>>): string | null | undefined {
+  return unit.weapon && weaponRows[unit.weapon]
 }
