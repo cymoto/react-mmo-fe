@@ -27,8 +27,8 @@ export const VILLAGE_SPOTS = [
 // --- Convoys ---
 /** Each village sends a convoy this often, on the half hour (milliseconds: 30 minutes). */
 export const CONVOY_EVERY_MS = 30 * 60 * 1000
-/** A convoy spends this many seconds on the road to the kingdom (30 minutes), whatever the road's length. */
-export const CONVOY_TRIP_SECONDS = 30 * 60
+/** A convoy spends this many seconds on the road to the kingdom (1.5 hours) before stables, whatever the road's length, so several are on a road at once. */
+export const CONVOY_TRIP_SECONDS = 90 * 60
 /** Each stable in a village keeps this share of its convoys' trip time (0.9 = 10% faster per stable)... */
 export const STABLE_TRIP_KEEP = 0.9
 /** ...but no convoy is ever faster than this (10 minutes). */

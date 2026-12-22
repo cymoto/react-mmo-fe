@@ -2,7 +2,7 @@
  * Convoys: carts that carry a village's resources to the kingdom.
  *
  * Every village sends one every 30 minutes with everything above its stockpile.
- * A convoy spends 30 minutes on the road (less with stables in its village),
+ * A convoy spends 1.5 hours on the road (less with stables in its village),
  * and its load reaches the kingdom only when it arrives. On the way it can be
  * robbed (see raids.ts). The numbers are in src/config/map.ts.
  */

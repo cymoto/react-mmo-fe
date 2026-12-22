@@ -82,8 +82,8 @@ describe('time passing on the map', () => {
     const withShops = { ...g, map: { ...g.map, villages: [village, ...g.map.villages.slice(1)] } }
     const after = applyAction(withShops, { type: 'resume', now: 3 * 60 * 60 * 1000 + 1000, player: LOCAL_PLAYER })
     const report = after.awayEarnings!
-    // Convoys leave every 30 minutes and take 30 minutes, so 5 have arrived after 3 hours.
-    expect(report.convoys).toBe(5)
+    // Convoys leave every 30 minutes and take 1.5 hours, so the ones that left at 0:30, 1:00 and 1:30 have arrived after 3 hours.
+    expect(report.convoys).toBe(3)
     expect(report.robbed).toBe(0)
     expect(report.supplies.arrows).toBe(after.map.supplies.arrows)
     expect(report.supplies.arrows).toBeGreaterThan(0)

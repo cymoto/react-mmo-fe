@@ -22,6 +22,13 @@ function gameWith(buildings: Partial<Village['buildings']>, stockpile: Partial<V
 }
 
 describe('advanceWorld', () => {
+  it('a convoy is 1.5 hours on the road with no stables, so a road has three on it at once', () => {
+    const after = advanceWorld(gameWith({ copperMine: 1 }), 4 * GAP + 1000)
+    const onRoad = after.map.convoys.filter((convoy) => convoy.village === 'v1')
+    expect(tripSeconds(after.map.villages[0])).toBe(90 * 60)
+    expect(onRoad).toHaveLength(3)
+  })
+
   it('villages make what their buildings make as time passes', () => {
     const after = advanceWorld(gameWith({ copperMine: 2 }), 10_000)
     expect(after.map.villages[0].stored.copper).toBeCloseTo(20)
@@ -53,7 +60,7 @@ describe('advanceWorld', () => {
     const arrived = advanceWorld(onTheWay, arrival)
     expect(arrived.copper).toBe(game.copper + 1_800)
     expect(arrived.map.supplies.arrows).toBe(180)
-    // The next convoy leaves just as this one arrives (both take 30 minutes), so only the first is gone.
+    // Only the first convoy has arrived; the ones that left after it are still on the road.
     expect(arrived.map.convoys.filter((convoy) => convoy.leftAt === GAP)).toEqual([])
     // The map keeps a count of what happened, for the away report.
     expect(arrived.map.tally.convoysArrived).toBe(game.map.tally.convoysArrived + 1)
