@@ -35,7 +35,7 @@ export function MapBoard({
       <Roads />
       <img className="map-castle" src="/art/map/castle.svg" alt={map.kingdomName ?? 'The kingdom'} style={placeAt(KINGDOM_SPOT)} />
       {map.kingdomName && (
-        <span className="map-label map-kingdom-label" style={placeAt({ x: KINGDOM_SPOT.x, y: KINGDOM_SPOT.y + 10 })}>
+        <span className="map-label map-kingdom-label" style={placeAt({ x: KINGDOM_SPOT.x, y: KINGDOM_SPOT.y + 6 })}>
           {map.kingdomName}
         </span>
       )}
