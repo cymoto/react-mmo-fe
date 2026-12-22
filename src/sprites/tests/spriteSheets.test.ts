@@ -1,0 +1,97 @@
+import { describe, expect, it } from 'vitest'
+import { customSheetUrl, frameStyle, placeholderSheetUrl, sheetSize, spriteSheetUrl, type SpriteLayout } from '../spriteSheets'
+
+// A small layout like public/art/sprites/layout.json: 48 x 48 frames, 4 to a row.
+const LAYOUT: SpriteLayout = {
+  frame: 48,
+  framesPerRow: 4,
+  heroRows: ['idle', 'walk', 'swing', 'shoot', 'cast'],
+  enemyRows: ['idle', 'attack'],
+}
+
+describe('placeholder and custom sheet urls', () => {
+  it('puts the body sheet at the top of the sprites folder', () => {
+    expect(placeholderSheetUrl('body')).toBe('/art/sprites/body.png')
+    expect(customSheetUrl('body')).toBe('/art/sprites/custom/body.png')
+  })
+
+  it('puts armor, weapon and enemy sheets in their own folders', () => {
+    expect(placeholderSheetUrl('armor', 'plate-armor')).toBe('/art/sprites/armor/plate-armor.png')
+    expect(placeholderSheetUrl('weapons', 'short-sword')).toBe('/art/sprites/weapons/short-sword.png')
+    expect(placeholderSheetUrl('enemies', 'skeleton')).toBe('/art/sprites/enemies/skeleton.png')
+    expect(customSheetUrl('armor', 'plate-armor')).toBe('/art/sprites/custom/armor/plate-armor.png')
+  })
+})
+
+describe('spriteSheetUrl', () => {
+  const custom = new Set(['/art/sprites/custom/armor/plate-armor.png', '/art/sprites/custom/body.png'])
+
+  it('uses the custom sheet when one was dropped in', () => {
+    expect(spriteSheetUrl('armor', 'plate-armor', custom)).toBe('/art/sprites/custom/armor/plate-armor.png')
+    expect(spriteSheetUrl('body', undefined, custom)).toBe('/art/sprites/custom/body.png')
+  })
+
+  it('falls back to the placeholder when there is no custom sheet', () => {
+    expect(spriteSheetUrl('weapons', 'short-sword', custom)).toBe('/art/sprites/weapons/short-sword.png')
+    expect(spriteSheetUrl('body', undefined, new Set())).toBe('/art/sprites/body.png')
+  })
+
+  it("doesn't mix up a custom sheet of one kind with the same id of another kind", () => {
+    const swordAsArmor = new Set(['/art/sprites/custom/armor/short-sword.png'])
+    expect(spriteSheetUrl('weapons', 'short-sword', swordAsArmor)).toBe('/art/sprites/weapons/short-sword.png')
+  })
+
+  it('needs an id for every kind but the body', () => {
+    expect(() => spriteSheetUrl('armor', undefined, custom)).toThrow(/needs an id/)
+  })
+})
+
+describe('sheetSize', () => {
+  it('is 4 frames wide and 5 rows tall for hero layers', () => {
+    expect(sheetSize(LAYOUT, 'body')).toEqual({ width: 192, height: 240 })
+    expect(sheetSize(LAYOUT, 'armor')).toEqual({ width: 192, height: 240 })
+    expect(sheetSize(LAYOUT, 'weapons')).toEqual({ width: 192, height: 240 })
+  })
+
+  it('is 4 frames wide and 2 rows tall for enemies', () => {
+    expect(sheetSize(LAYOUT, 'enemies')).toEqual({ width: 192, height: 96 })
+  })
+})
+
+describe('frameStyle', () => {
+  it('shows the first frame of the first row at the top left', () => {
+    expect(frameStyle(LAYOUT, 'body', 'idle', 0)).toEqual({
+      width: 48,
+      height: 48,
+      backgroundPosition: '0px 0px',
+      backgroundSize: '192px 240px',
+    })
+  })
+
+  it('moves left one frame per column and up one frame per row', () => {
+    // "swing" is the third hero row, so it starts 2 frames (96px) down.
+    expect(frameStyle(LAYOUT, 'armor', 'swing', 3).backgroundPosition).toBe('-144px -96px')
+  })
+
+  it('uses the enemy rows for enemy sheets', () => {
+    // "attack" is the second enemy row, but would not be a hero row at all.
+    expect(frameStyle(LAYOUT, 'enemies', 'attack', 1).backgroundPosition).toBe('-48px -48px')
+  })
+
+  it('wraps the frame number, so a renderer can just keep counting up', () => {
+    expect(frameStyle(LAYOUT, 'body', 'walk', 5).backgroundPosition).toBe('-48px -48px')
+  })
+
+  it('scales everything up for bigger pixels', () => {
+    expect(frameStyle(LAYOUT, 'enemies', 'attack', 1, 2)).toEqual({
+      width: 96,
+      height: 96,
+      backgroundPosition: '-96px -96px',
+      backgroundSize: '384px 192px',
+    })
+  })
+
+  it('refuses a row the sheet does not have', () => {
+    expect(() => frameStyle(LAYOUT, 'enemies', 'cast', 0)).toThrow(/no "cast" row/)
+  })
+})
