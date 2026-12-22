@@ -46,6 +46,33 @@ describe('a hit on someone with a sword and shield', () => {
     expect(findUnit(after, 'a1')!.hp).toBe(15)
   })
 
+  it('a second enemy attacking the same turn brings up its own arrow game, and the turn then goes on', () => {
+    const nextToMira = { ...second, tile: { x: 0, y: 1 } }
+    const paused = runEnemyPhase(makeTestBattle([guard, bram, skeleton, nextToMira]), dice())
+    expect(paused.parry).toMatchObject({ attackerId: 'e1', enemiesLeft: ['e2'] })
+
+    // Mira parries the skeleton; then the hound attacks her and gets its own prompt.
+    const first = answerParry(paused, paused.parry!.arrows, dice())
+    expect(first.log).toContain('Mira parries Skeleton!')
+    expect(first.parry).toMatchObject({ attackerId: 'e2', targetId: 'a1', enemiesLeft: [] })
+
+    // She misses this one: the hound's hit lands, the prompt closes and it's your turn.
+    const second_ = answerParry(first, [], dice())
+    expect(second_.parry).toBeNull()
+    expect(findUnit(second_, 'a1')!.hp).toBe(15)
+    expect(second_.log).toContain('Hound hits Mira for 5.')
+    expect(second_.turn).toBe(2)
+  })
+
+  it('an arrow game whose attacker has fallen just closes, and the turn goes on', () => {
+    const paused = pausedBattle()
+    const fallen = { ...paused, units: paused.units.map((unit) => (unit.id === 'e1' ? { ...unit, hp: 0 } : unit)) }
+    const after = answerParry(fallen, [], dice())
+    expect(after.parry).toBeNull()
+    expect(findUnit(after, 'a1')!.hp).toBe(20)
+    expect(after.turn).toBe(2)
+  })
+
   it('nothing else can happen while the arrow game is up', () => {
     const paused = pausedBattle()
     expect(moveUnit(paused, 'a2', { x: 1, y: 4 })).toBe(paused)

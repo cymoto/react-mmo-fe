@@ -110,7 +110,9 @@ function startParry(
   notes: TurnNotes,
   enemiesLeft: string[],
 ): Battle {
-  const parry = { attackerId: attacker.id, targetId: target.id, arrows: rollParryArrows(dice), enemiesLeft, ...notes }
+  // Copy only the two turn notes: the notes passed in can be a whole earlier PendingParry, whose
+  // attacker, arrows and queue must not carry over into this new one.
+  const parry = { attackerId: attacker.id, targetId: target.id, arrows: rollParryArrows(dice), enemiesLeft, slow: notes.slow, shielded: notes.shielded }
   return addLog({ ...battle, parry }, `${attacker.name} attacks ${target.name}. Parry!`)
 }
 

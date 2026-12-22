@@ -50,9 +50,14 @@ export function BattleBoard({ battle, controls }: { battle: Battle; controls: Ba
   )
 }
 
-/** Different for every parry, even two in a row against the same adventurer: the log grows each time. */
+/**
+ * Different for every parry, so each gets a fresh prompt: within one enemy turn each attacker
+ * goes once, and the enemies still to act get fewer each time. (The log can't be used: it stops
+ * growing once it holds LOG_LINES_KEPT lines.)
+ */
 function parryKey(battle: Battle): string {
-  return `${battle.parry!.attackerId}-${battle.parry!.targetId}-${battle.turn}-${battle.log.length}`
+  const { attackerId, targetId, enemiesLeft } = battle.parry!
+  return `${battle.turn}-${attackerId}-${targetId}-${enemiesLeft.length}`
 }
 
 /** Every tile, row by row, the order a CSS grid fills them in. */

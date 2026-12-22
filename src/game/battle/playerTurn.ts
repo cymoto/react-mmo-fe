@@ -19,7 +19,7 @@ import type { SeededDice } from '../random'
 import { addLog, afterHurt, findUnit, livingUnits, moveTargets, replaceUnit, strike, type Battle } from './battleState'
 import { distance, hasLineOfSight, sameTile, tileKey, type BattleMap, type Tile } from './grid'
 import { enemiesAct, runEnemyPhase } from './enemyPhase'
-import { parryMatches } from './parry'
+import { parryMatches, type PendingParry } from './parry'
 import { canCastAt, castAt } from './aimedSpells'
 import { canCast, castOn, isSpellId } from './spells'
 import { canAfford, paySupplies } from './supplies'
@@ -129,13 +129,22 @@ export function endTurn(battle: Battle, dice: SeededDice): Battle {
 export function answerParry(battle: Battle, keys: readonly string[], dice: SeededDice): Battle {
   const parry = battle.parry
   if (battle.result !== 'fighting' || !parry) return battle
-  const attacker = findUnit(battle, parry.attackerId)!
-  const target = findUnit(battle, parry.targetId)!
   const cleared = { ...battle, parry: null }
-  const answered = parryMatches(parry.arrows, keys)
-    ? addLog(cleared, `${target.name} parries ${attacker.name}!`)
-    : strike(cleared, attacker.id, target.id, dice, parry.shielded)
-  return afterEnemyTurn(enemiesAct(answered, parry.enemiesLeft, parry, dice))
+  const answered = resolveParry(cleared, parry, keys, dice)
+  const notes = { slow: parry.slow, shielded: parry.shielded }
+  return afterEnemyTurn(enemiesAct(answered, parry.enemiesLeft, notes, dice))
+}
+
+/**
+ * The parried hit: blocked with the right arrows, landing otherwise. If either side has fallen
+ * (or gone) since the arrow game came up, there's no hit left to block, so nothing happens.
+ */
+function resolveParry(battle: Battle, parry: PendingParry, keys: readonly string[], dice: SeededDice): Battle {
+  const attacker = findUnit(battle, parry.attackerId)
+  const target = findUnit(battle, parry.targetId)
+  if (!attacker || !target || attacker.hp <= 0 || target.hp <= 0) return battle
+  if (parryMatches(parry.arrows, keys)) return addLog(battle, `${target.name} parries ${attacker.name}!`)
+  return strike(battle, attacker.id, target.id, dice, parry.shielded)
 }
 
 /** Once the enemies are done (and not paused on a parry), it's your turn again. */
