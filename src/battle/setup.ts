@@ -80,6 +80,8 @@ export function createBattle(setup: BattleSetup): Battle {
     enemyPhasesDone: 0,
     parry: null,
     log: [],
+    scenes: [],
+    nextSceneId: 1,
     supplies: setup.supplies ?? emptySupplies(),
   }
   return startsWithAmbush(battle) ? runEnemyPhase(addLog(battle, 'Ambush! The enemies move first.'), setup.dice) : addLog(battle, 'Turn 1.')

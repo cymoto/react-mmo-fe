@@ -11,6 +11,7 @@ import { onHit } from './abilities'
 import { resolveAttack } from './combat'
 import { tileKey, type BattleMap, type Tile } from './grid'
 import type { PendingParry } from './parry'
+import { terrainAt, withScene, type FightScene } from './scenes'
 import { findReachable, type Reachable } from './paths'
 import { isAlive, type BattleUnit, type Side } from './units'
 
@@ -34,6 +35,10 @@ export interface Battle {
   log: string[]
   /** The party's supplies (arrows, gunpowder, crystals, reverence), used up by attacks and spells (see supplies.ts). */
   supplies: Supplies
+  /** The newest fight scenes, for the screen to play (see scenes.ts). */
+  scenes: FightScene[]
+  /** The number the next fight scene gets. */
+  nextSceneId: number
 }
 
 /** The log keeps only this many lines, so a long battle doesn't make the save huge. */
@@ -79,16 +84,20 @@ export function moveTargets(battle: Battle, unit: BattleUnit, moveRange: number 
 /**
  * One unit's normal attack on another: roll for a dodge, take off the damage,
  * write it in the log, and see if the battle is over.
+ * `showScene` adds a fight scene for the screen (see scenes.ts); a hit that the
+ * parry card already showed passes false, so it isn't shown twice.
  */
-export function strike(battle: Battle, attackerId: string, targetId: string, dice: SeededDice, halved = false): Battle {
+export function strike(battle: Battle, attackerId: string, targetId: string, dice: SeededDice, halved = false, showScene = true): Battle {
   const attacker = findUnit(battle, attackerId)!
   const target = findUnit(battle, targetId)!
   const { dodged, damage: rolled } = resolveAttack(attacker, target, dice, halved)
   // A Barrier on the target takes some off (see barrier.ts).
-  const damage = blockDamage(target, rolled)
-  if (dodged) return addLog(battle, `${target.name} dodges ${attacker.name}.`)
+  const damage = dodged ? 0 : blockDamage(target, rolled)
+  const scene = { attackerId, defenderId: targetId, terrain: terrainAt(battle.map, target.tile), outcome: dodged ? 'dodge' : 'hit', damage } as const
+  const shown = showScene ? withScene(battle, scene) : battle
+  if (dodged) return addLog(shown, `${target.name} dodges ${attacker.name}.`)
   const hurt = { ...target, hp: Math.max(0, target.hp - damage) }
-  const logged = addLog(replaceUnit(battle, hurt), `${attacker.name} hits ${target.name} for ${damage}.`)
+  const logged = addLog(replaceUnit(shown, hurt), `${attacker.name} hits ${target.name} for ${damage}.`)
   // A special enemy's ability may add to the hit (a boulder's splash, a siphon, a chill).
   return onHit(afterHurt(logged, hurt), attacker, hurt, damage)
 }

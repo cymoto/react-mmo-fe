@@ -11,7 +11,8 @@ import { hasBarrier } from '../../battle/barrier'
 import type { Battle } from '../../battle/battleState'
 import { isLake, isWall, tileKey, type Tile } from '../../battle/grid'
 import type { BattleUnit } from '../../battle/units'
-import { ParryPrompt } from './ParryPrompt'
+import { ParryCard, SceneCard } from './FightCard'
+import { useSceneQueue } from './useSceneQueue'
 import type { BattleControls } from './useBattleControls'
 import { UnitSprite } from './UnitSprite'
 
@@ -42,12 +43,22 @@ export function BattleBoard({ battle, controls }: { battle: Battle; controls: Ba
         .map((unit) => (
           <UnitOnBoard key={unit.id} unit={unit} battle={battle} controls={controls} />
         ))}
-      {battle.parry && (
-        // The key gives each new parry a fresh prompt (fresh presses and a fresh clock).
-        <ParryPrompt key={parryKey(battle)} battle={battle} parry={battle.parry} onAnswer={controls.answerParry} />
-      )}
+      <FightCards battle={battle} controls={controls} />
     </div>
   )
+}
+
+/**
+ * The fight card over the board: first each new attack plays in turn, then a parry
+ * that's waiting gets its card. While a card is up it covers the board, so nothing
+ * else can be clicked.
+ */
+function FightCards({ battle, controls }: { battle: Battle; controls: BattleControls }) {
+  const scene = useSceneQueue(battle)
+  if (scene) return <SceneCard key={scene.id} battle={battle} scene={scene} controls={controls} />
+  // The key gives each new parry a fresh card (a fresh jump, fresh presses and a fresh clock).
+  if (battle.parry) return <ParryCard key={parryKey(battle)} battle={battle} parry={battle.parry} controls={controls} />
+  return null
 }
 
 /**

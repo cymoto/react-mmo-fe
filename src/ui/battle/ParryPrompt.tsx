@@ -1,15 +1,14 @@
 /**
- * The parry arrow game: pops up over the adventurer being attacked when
- * they hold a sword and shield. Press the arrows in order (arrow keys or
- * WASD, or tap the buttons) before the bar runs out to block the hit.
+ * The parry arrow game, shown inside the fight card (FightCard.tsx) once the
+ * attacker jumps in at an adventurer holding a sword and shield. Press the
+ * arrows in order (arrow keys or WASD, or tap the buttons) before the bar
+ * runs out to block the hit.
  *
  * The rules (battle/parry.ts) only check the keys sent. This screen runs the
  * clock: it sends the answer when all the arrows are pressed, on the first
  * wrong one, or when time is up (whatever was pressed so far).
  */
 import { useEffect, useRef, useState } from 'react'
-import type { Battle } from '../../battle/battleState'
-import { findUnit } from '../../battle/battleState'
 import { PARRY_ARROWS, PARRY_SECONDS, type ParryArrow, type PendingParry } from '../../battle/parry'
 
 /** How each arrow looks on screen. */
@@ -27,17 +26,12 @@ const KEY_TO_ARROW: Record<string, ParryArrow> = {
   d: 'right',
 }
 
-/** The prompt holds 4 tiles' width of space on the board. */
-const PROMPT_TILES_WIDE = 4
-
-export function ParryPrompt({ battle, parry, onAnswer }: { battle: Battle; parry: PendingParry; onAnswer: (keys: ParryArrow[]) => void }) {
+export function ParryPrompt({ parry, onAnswer }: { parry: PendingParry; onAnswer: (keys: ParryArrow[]) => void }) {
   const { pressed, press } = useArrowAnswer(parry, onAnswer)
   useArrowKeys(press)
-  const target = findUnit(battle, parry.targetId)!
-  const attacker = findUnit(battle, parry.attackerId)!
   return (
-    <div className="parry" style={promptPlace(battle, target.tile)} role="dialog" aria-label={`Parry ${attacker.name}`}>
-      <p className="parry-title">Parry {attacker.name}!</p>
+    <div className="parry" role="group" aria-label="Parry">
+      <p className="parry-title">Parry!</p>
       <div className="parry-arrows">
         {parry.arrows.map((arrow, index) => (
           <span key={index} className={index < pressed.length ? 'parry-arrow parry-arrow-done' : 'parry-arrow'}>
@@ -110,16 +104,4 @@ function useArrowKeys(press: (arrow: ParryArrow) => void): void {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
-}
-
-/**
- * Where the prompt sits on the board: the row above the adventurer (or the
- * row below, if they're on the top row), centered on them but kept inside the board.
- */
-function promptPlace(battle: Battle, tile: { x: number; y: number }) {
-  const { cols, rows } = battle.map
-  const wide = Math.min(PROMPT_TILES_WIDE, cols)
-  const left = Math.min(Math.max(tile.x + 0.5 - wide / 2, 0), cols - wide)
-  const row = tile.y >= 2 ? tile.y - 2 : tile.y + 1
-  return { left: `${(left * 100) / cols}%`, top: `${(row * 100) / rows}%`, width: `${(wide * 100) / cols}%` }
 }

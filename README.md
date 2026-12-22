@@ -67,3 +67,5 @@ The D1 database is `react-mmo-fe`, with the tables in `migrations/0001_cloud_sav
 Secrets, set in Cloudflare (Workers & Pages > react-mmo-fe > Settings > Variables and Secrets): `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, from a Google Cloud Web application OAuth client with the redirect URI `https://idle.cycat.dev/api/google/callback`. Until they're set, the sign-in button stays hidden.
 
 The Home tab has a temporary **+100 all resources (test)** button (`src/core/testResources.ts`): 100 gold and 100 of each supply.
+
+Every normal attack plays as a fight card over the board (`src/ui/battle/FightCard.tsx`, scenes recorded by `src/battle/scenes.ts`): the attacker on the left, the defender on the right, over the terrain of the defender's tile. The attacker jumps in, then the card shows how it went. When the defender is an adventurer who can parry, the parry arrow game starts at the jump inside the same card. New quick-time games go inside this card the same way.

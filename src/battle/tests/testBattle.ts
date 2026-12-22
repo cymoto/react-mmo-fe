@@ -15,6 +15,8 @@ export function makeTestBattle(units: BattleUnit[], overrides: Partial<Battle> =
     enemyPhasesDone: 0,
     parry: null,
     log: [],
+    scenes: [],
+    nextSceneId: 1,
     // Plenty of everything, so a test only thinks about supplies when it wants to.
     supplies: { gunpowder: 999, arrows: 999, reverence: 999, crystals: 999 },
     ...overrides,

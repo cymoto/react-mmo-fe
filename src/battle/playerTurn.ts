@@ -144,7 +144,8 @@ function resolveParry(battle: Battle, parry: PendingParry, keys: readonly string
   const target = findUnit(battle, parry.targetId)
   if (!attacker || !target || attacker.hp <= 0 || target.hp <= 0) return battle
   if (parryMatches(parry.arrows, keys)) return addLog(battle, `${target.name} parries ${attacker.name}!`)
-  return strike(battle, attacker.id, target.id, dice, parry.shielded)
+  // The parry card already showed this attack, so it gets no second fight scene.
+  return strike(battle, attacker.id, target.id, dice, parry.shielded, false)
 }
 
 /** Once the enemies are done (and not paused on a parry), it's your turn again. */

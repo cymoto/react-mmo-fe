@@ -263,4 +263,12 @@ describe('save format', () => {
     expect(upgraded.version).toBe(SAVE_VERSION)
     expect(upgraded.map.villages.map((village) => village.buildings.stable)).toEqual([0, 0, 0, 0, 0])
   })
+
+  it('upgrades a version 16 save: a battle under way gets no fight scenes yet', () => {
+    const quest = { battle: { units: [] } }
+    const oldSave = JSON.stringify({ ...createNewGame(1000), version: 16, activeQuest: quest })
+    const upgraded = readSave(oldSave)!
+    expect(upgraded.version).toBe(SAVE_VERSION)
+    expect(upgraded.activeQuest?.battle).toMatchObject({ scenes: [], nextSceneId: 1 })
+  })
 })

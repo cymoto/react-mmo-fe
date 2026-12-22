@@ -36,6 +36,7 @@ const UPGRADES: Record<number, (data: SaveData) => SaveData> = {
   13: upgradeToVersion14,
   14: upgradeToVersion15,
   15: upgradeToVersion16,
+  16: upgradeToVersion17,
 }
 
 /** If the data is an older save, fills in what newer versions added, one version at a time. Anything else passes through. */
@@ -334,6 +335,13 @@ function upgradeToVersion16(data: SaveData): SaveData {
     isRecord(village) && isRecord(village.buildings) ? { ...village, buildings: { ...village.buildings, stable: 0 } } : village,
   )
   return { ...data, version: 16, map: { ...map, villages } }
+}
+
+/** Version 17 added fight scenes. A battle under way starts with none. */
+function upgradeToVersion17(data: SaveData): SaveData {
+  const quest = data.activeQuest
+  if (!isRecord(quest) || !isRecord(quest.battle)) return { ...data, version: 17 }
+  return { ...data, version: 17, activeQuest: { ...quest, battle: { ...quest.battle, scenes: [], nextSceneId: 1 } } }
 }
 
 /** A quest under way from before supplies, given none (and so is its battle, whose units use no ammo). */
