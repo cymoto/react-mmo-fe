@@ -8,8 +8,8 @@ const sections = infoSections()
 const entry = (section: string, id: string) => sections.find((s) => s.id === section)!.entries.find((e) => e.id === id)!
 
 describe('infoSections', () => {
-  it('lists melee weapons, ranged weapons, armor, spells, miracles and enemies', () => {
-    expect(sections.map((s) => s.title)).toEqual(['Melee weapons', 'Ranged weapons', 'Armor', 'Spells', 'Miracles', 'Enemies'])
+  it('lists melee weapons, ranged weapons, secondary weapons, armor, spells, miracles and enemies', () => {
+    expect(sections.map((s) => s.title)).toEqual(['Melee weapons', 'Ranged weapons', 'Secondary weapons', 'Armor', 'Spells', 'Miracles', 'Enemies'])
   })
 
   it('lists every item, spell, miracle and enemy kind once', () => {
