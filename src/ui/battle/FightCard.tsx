@@ -10,7 +10,8 @@
  *
  * Future quick-time games go inside this card the same way the parry does.
  */
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { useFightTime } from '../settings'
 import { findUnit, type Battle } from '../../battle/battleState'
 import type { PendingParry } from '../../battle/parry'
 import { terrainAt, type FightScene, type SceneResult, type Terrain } from '../../battle/scenes'
@@ -19,10 +20,12 @@ import { ParryPrompt } from './ParryPrompt'
 import type { BattleControls } from './useBattleControls'
 import { UnitSprite } from './UnitSprite'
 
-/** When, after the card opens, the attacker reaches the top of its jump (milliseconds; the CSS jump matches it). */
+/** When, after the card opens, the attacker reaches the top of its jump (milliseconds at normal speed; the CSS jump matches it). */
 export const JUMP_AT_MS = 350
-/** How long a card without a parry stays up. */
+/** How long a card without a parry stays up, at normal speed. */
 export const SCENE_MS = 1400
+/** How long the attacker's whole jump takes, at normal speed (twice JUMP_AT_MS: up, then back). */
+const JUMP_MS = 700
 
 /** The terrain picture used as the card's background. */
 const BACKGROUNDS: Record<Terrain, string> = {
@@ -33,7 +36,7 @@ const BACKGROUNDS: Record<Terrain, string> = {
 
 /** A played-back attack, spell or ability: what happened to each one affected, shown after the jump. */
 export function SceneCard({ battle, scene, controls }: { battle: Battle; scene: FightScene; controls: BattleControls }) {
-  const jumped = useAfter(JUMP_AT_MS)
+  const jumped = useAfter(JUMP_AT_MS * useFightTime())
   const actor = findUnit(battle, scene.actorId)
   const affected = scene.results.flatMap((result) => {
     const unit = findUnit(battle, result.unitId)
@@ -60,7 +63,7 @@ function resultText(result: SceneResult): string {
 
 /** An enemy's attack on an adventurer who can parry: the arrow game starts at the jump. */
 export function ParryCard({ battle, parry, controls }: { battle: Battle; parry: PendingParry; controls: BattleControls }) {
-  const jumped = useAfter(JUMP_AT_MS)
+  const jumped = useAfter(JUMP_AT_MS * useFightTime())
   const attacker = findUnit(battle, parry.attackerId)
   const defender = findUnit(battle, parry.targetId)
   if (!attacker || !defender) return null
@@ -83,7 +86,8 @@ export function ParryCard({ battle, parry, controls }: { battle: Battle; parry: 
 function FightStage(props: { battle: Battle; actor: BattleUnit; title: string; terrain: Terrain; controls: BattleControls; children: ReactNode; below?: ReactNode }) {
   const { battle, actor, title, terrain, controls, children, below } = props
   return (
-    <div className="fight-card" role="dialog" aria-label={title}>
+    // The jump's length follows the fight speed setting (see settings.tsx).
+    <div className="fight-card" role="dialog" aria-label={title} style={{ '--jump-time': `${JUMP_MS * useFightTime()}ms` } as CSSProperties}>
       <div className="fight-stage" style={{ backgroundImage: `url('${BACKGROUNDS[terrain]}')` }}>
         <Fighter battle={battle} unit={actor} role="attacker" controls={controls} />
         <div className="fight-group">{children}</div>

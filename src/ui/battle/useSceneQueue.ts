@@ -9,19 +9,22 @@
 import { useEffect, useState } from 'react'
 import type { Battle } from '../../battle/battleState'
 import type { FightScene } from '../../battle/scenes'
+import { useFightTime } from '../settings'
 import { SCENE_MS } from './FightCard'
 
 export function useSceneQueue(battle: Battle): FightScene | null {
   const [lastShown, setLastShown] = useState(() => battle.nextSceneId - 1)
   const next = battle.scenes.find((scene) => scene.id > lastShown) ?? null
+  // Each card stays up for SCENE_MS, longer or shorter with the fight speed setting.
+  const showFor = SCENE_MS * useFightTime()
 
   // Depends on the scene's number (not the object), so the clock doesn't restart when the battle changes.
   const nextId = next?.id ?? null
   useEffect(() => {
     if (nextId === null) return
-    const timer = setTimeout(() => setLastShown(nextId), SCENE_MS)
+    const timer = setTimeout(() => setLastShown(nextId), showFor)
     return () => clearTimeout(timer)
-  }, [nextId])
+  }, [nextId, showFor])
 
   return next
 }

@@ -455,8 +455,8 @@ body {
 .fighter-body svg,
 .fighter-body .gear-figure { flex: 1; }
 .fighter-mirrored { transform: scaleX(-1); }
-/* The attacker's small jump toward the defender; its top is at JUMP_AT_MS (350ms) in FightCard.tsx. */
-.fighter-attacker { animation: fight-jump 0.7s ease-in-out 1; }
+/* The attacker's small jump toward the defender; its top is at JUMP_AT_MS in FightCard.tsx, and the fight speed setting stretches it (--jump-time). */
+.fighter-attacker { animation: fight-jump var(--jump-time, 0.7s) ease-in-out 1; }
 @keyframes fight-jump {
   0% { transform: translate(0, 0); }
   50% { transform: translate(35%, -22%); }
