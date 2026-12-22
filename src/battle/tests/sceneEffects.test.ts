@@ -110,6 +110,18 @@ describe('planSceneEffect: spells and miracles', () => {
   })
 })
 
+describe('planSceneEffect: casting on yourself', () => {
+  it('plays the effect over the caster, with nothing flying across', () => {
+    const plan = planSceneEffect(scene('casts Heal', [healed('a1')]), hero('oak-staff'), JUMP)!
+    expect(plan).toMatchObject({ effect: 'heal', motion: 'self', launch: null, travelMs: 0 })
+    expect(plan.endMs).toBe(JUMP + EFFECTS.heal.ms)
+  })
+
+  it('keeps the usual motion when the spell reaches someone else', () => {
+    expect(planSceneEffect(scene('casts Heal', [healed('a2')]), hero(null), JUMP)!.motion).not.toBe('self')
+  })
+})
+
 describe('planSceneEffect: enemy abilities', () => {
   it('life drain sends a dark orb back from each target to the one draining', () => {
     const plan = planSceneEffect(scene('drains life', [hit('a1'), hit('a2')], 'e1'), enemy('wraith'), JUMP)!
@@ -122,7 +134,7 @@ describe('planSceneEffect: enemy abilities', () => {
   })
 
   it('a bog slime regenerating glows like a heal', () => {
-    expect(planSceneEffect(scene('regenerates', [healed('e1')], 'e1'), enemy('bog_slime'), JUMP)).toMatchObject({ effect: 'heal', motion: 'land' })
+    expect(planSceneEffect(scene('regenerates', [healed('e1')], 'e1'), enemy('bog_slime'), JUMP)).toMatchObject({ effect: 'heal', motion: 'self' })
   })
 
   it('an action it has never heard of shows nothing', () => {

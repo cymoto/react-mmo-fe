@@ -37,6 +37,14 @@ export interface FightScene {
   results: SceneResult[]
 }
 
+/**
+ * True when the scene only affected the one acting, like a Heal or Barrier cast on
+ * yourself: the card then shows just them, with the effect played over them.
+ */
+export function isSelfOnly(scene: Pick<FightScene, 'actorId' | 'results'>): boolean {
+  return scene.results.length > 0 && scene.results.every((result) => result.unitId === scene.actorId)
+}
+
 /** The start of a spell's scene action: "casts " + the spell's name, like "casts Fireball". */
 export const CAST_ACTION_PREFIX = 'casts '
 

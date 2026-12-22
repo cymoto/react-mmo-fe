@@ -531,6 +531,8 @@ body {
 .fighter-mirrored { transform: scaleX(-1); }
 /* The attacker's small jump toward the defender; its top is at JUMP_AT_MS in FightCard.tsx, and the fight speed setting stretches it (--jump-time). */
 .fighter-attacker { animation: fight-jump var(--jump-time, 0.7s) ease-in-out 1; }
+/* Casting on yourself: no jump, the spell plays where you stand. */
+.fighter-attacker.fighter-in-place { animation: none; }
 @keyframes fight-jump {
   0% { transform: translate(0, 0); }
   50% { transform: translate(35%, -22%); }

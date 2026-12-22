@@ -20,7 +20,7 @@ import type { BattleUnit } from '../../battle/units'
 import { useFightTime } from '../settings'
 import { partyIndexOf } from './boardLook'
 import { resultText } from './battleText'
-import { actingRow, affectedUnits, backgroundFor, facesWrongWay, type FighterRole } from './fightCardLook'
+import { actingRow, affectedUnits, backgroundFor, facesWrongWay, selfResult, type FighterRole } from './fightCardLook'
 import { ParryPrompt } from './ParryPrompt'
 import { SceneEffect } from './SceneEffect'
 import type { BattleControls } from './useBattleControls'
@@ -38,9 +38,21 @@ export function SceneCard({ battle, scene, controls }: { battle: Battle; scene: 
   const jumped = useJumped()
   const actor = findUnit(battle, scene.actorId)
   const affected = affectedUnits(battle, scene)
-  if (!actor || affected.length === 0) return null
+  // Cast on yourself: nobody on the right, and what happened shows under the caster.
+  const own = selfResult(scene)
+  if (!actor || (affected.length === 0 && !own)) return null
   return (
-    <FightStage battle={battle} actor={actor} attackRow={actingRow(actor, scene.action)} title={`${actor.name} ${scene.action}`} terrain={scene.terrain} controls={controls}>
+    <FightStage
+      battle={battle}
+      actor={actor}
+      attackRow={actingRow(actor, scene.action)}
+      title={`${actor.name} ${scene.action}`}
+      terrain={scene.terrain}
+      controls={controls}
+      actorLabel={own && jumped ? resultText(own) : undefined}
+      // With nobody to jump at, the caster stays in place, so the effect plays right over them.
+      stayPut={own !== null}
+    >
       {affected.map(({ unit, result }) => (
         <Fighter key={unit.id} battle={battle} unit={unit} role="defender" controls={controls} label={jumped ? resultText(result) : undefined} />
       ))}
@@ -82,17 +94,21 @@ interface FightStageProps {
   controls: BattleControls
   children: ReactNode
   below?: ReactNode
+  /** What happened to the one acting, shown under them (when they cast on themselves). */
+  actorLabel?: string
+  /** True to skip the jump (casting on yourself): the one acting casts where they stand. */
+  stayPut?: boolean
 }
 
 /** The card itself: background, the one acting on the left, the ones affected (children) on the right, and what goes under them. */
-function FightStage({ battle, actor, attackRow, title, terrain, controls, children, below }: FightStageProps) {
+function FightStage({ battle, actor, attackRow, title, terrain, controls, children, below, actorLabel, stayPut = false }: FightStageProps) {
   // The jump, and the one acting's attack row (played once over it), follow the fight speed setting (see settings.tsx).
   const jumpMs = JUMP_MS * useFightTime()
   return (
     // --jump-time is a CSS variable: the fight-jump animation in index.css reads its length from it.
     <div className="fight-card" role="dialog" aria-label={title} style={{ '--jump-time': `${jumpMs}ms` } as CSSProperties}>
       <div className="fight-stage" style={{ backgroundImage: `url('${backgroundFor(terrain)}')` }}>
-        <Fighter battle={battle} unit={actor} role="attacker" controls={controls} row={attackRow} durationMs={jumpMs} />
+        <Fighter battle={battle} unit={actor} role="attacker" controls={controls} row={attackRow} durationMs={jumpMs} label={actorLabel} stayPut={stayPut} />
         <div className="fight-group">{children}</div>
       </div>
       <p className="fight-title">{title}</p>
@@ -110,6 +126,8 @@ interface FighterProps {
   label?: string
   row?: string
   durationMs?: number
+  /** True for a one acting that doesn't jump (casting on itself). */
+  stayPut?: boolean
 }
 
 /**
@@ -117,9 +135,9 @@ interface FighterProps {
  * the other side (see facesWrongWay). The classes fighter-attacker and fighter-defender are how
  * SceneEffect.tsx finds where the fighters stand, so they must stay.
  */
-function Fighter({ battle, unit, role, controls, label, row, durationMs }: FighterProps) {
+function Fighter({ battle, unit, role, controls, label, row, durationMs, stayPut = false }: FighterProps) {
   return (
-    <div className={`fighter fighter-${role}`}>
+    <div className={`fighter fighter-${role}${stayPut ? ' fighter-in-place' : ''}`}>
       <div className={facesWrongWay(role, unit.side) ? 'fighter-body fighter-mirrored' : 'fighter-body'}>
         <UnitSprite unit={unit} partyIndex={partyIndexOf(battle, unit.id)} gear={controls.gearOf(unit)} row={row} once={row !== undefined} durationMs={durationMs} />
       </div>

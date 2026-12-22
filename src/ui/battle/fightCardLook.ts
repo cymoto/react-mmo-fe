@@ -4,7 +4,7 @@
  * the one acting plays.
  */
 import { findUnit, type Battle } from '../../battle/battleState'
-import type { FightScene, SceneResult, Terrain } from '../../battle/scenes'
+import { isSelfOnly, type FightScene, type SceneResult, type Terrain } from '../../battle/scenes'
 import type { BattleUnit, Side } from '../../battle/units'
 import { attackRowFor } from '../../sprites/unitSprites'
 import { SPRITE_LAYOUT } from '../sprites'
@@ -42,10 +42,20 @@ export function facesWrongWay(role: FighterRole, side: Side): boolean {
   return role === 'attacker' ? side === 'enemy' : side === 'party'
 }
 
-/** Each one a scene affected, with what happened to it. Anyone no longer in the battle is left out. */
+/**
+ * Each one a scene affected, with what happened to it, to stand on the right. Anyone no
+ * longer in the battle is left out. Cast on yourself, nobody stands there: the caster's
+ * own result shows under them on the left instead (see selfResult).
+ */
 export function affectedUnits(battle: Battle, scene: FightScene): { unit: BattleUnit; result: SceneResult }[] {
+  if (isSelfOnly(scene)) return []
   return scene.results.flatMap((result) => {
     const unit = findUnit(battle, result.unitId)
     return unit ? [{ unit, result }] : []
   })
+}
+
+/** What happened to the one acting when they cast on themselves (shown under them), or null for any other scene. */
+export function selfResult(scene: FightScene): SceneResult | null {
+  return isSelfOnly(scene) ? scene.results[0] : null
 }

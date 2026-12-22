@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { FightScene } from '../../../battle/scenes'
-import { actingRow, affectedUnits, backgroundFor, facesWrongWay } from '../fightCardLook'
+import { actingRow, affectedUnits, backgroundFor, facesWrongWay, selfResult } from '../fightCardLook'
 import { testBattle, testEnemy, testUnit } from './fixtures'
 
 describe('facesWrongWay', () => {
@@ -47,5 +47,20 @@ describe('affectedUnits', () => {
       ],
     }
     expect(affectedUnits(testBattle([hero, testEnemy()]), scene)).toEqual([{ unit: hero, result: scene.results[0] }])
+  })
+})
+
+describe('casting on yourself', () => {
+  const heal = (unitId: string) => ({ unitId, change: 'heal' as const, amount: 5 })
+  const castScene = (results: FightScene['results']): FightScene => ({ id: 1, actorId: 'a1', action: 'casts Heal', terrain: 'plains', results })
+
+  it('leaves nobody on the right when the caster was the only one affected', () => {
+    const hero = testUnit()
+    expect(affectedUnits(testBattle([hero]), castScene([heal('a1')]))).toEqual([])
+  })
+
+  it('gives the caster’s own result, to show under them', () => {
+    expect(selfResult(castScene([heal('a1')]))).toEqual(heal('a1'))
+    expect(selfResult(castScene([heal('a2')]))).toBeNull()
   })
 })

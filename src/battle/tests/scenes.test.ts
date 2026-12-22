@@ -3,7 +3,7 @@ import { SeededDice } from '../../core/random'
 import { strike } from '../strike'
 import { runEnemyPhase } from '../enemyPhase'
 import { answerParry, attackUnit, castSpell, castSpellAt } from '../playerTurn'
-import { castAction, SCENES_KEPT, terrainAt } from '../scenes'
+import { castAction, isSelfOnly, SCENES_KEPT, terrainAt } from '../scenes'
 import { makeTestBattle } from './testBattle'
 import { makeTestUnit } from './testUnit'
 
@@ -77,6 +77,20 @@ describe('fight scenes', () => {
   it('names the terrain of a tile', () => {
     const map = { cols: 4, rows: 1, walls: [{ x: 1, y: 0 }], lakes: [{ x: 2, y: 0 }], forests: [{ x: 3, y: 0 }] }
     expect([0, 1, 2, 3].map((x) => terrainAt(map, { x, y: 0 }))).toEqual(['plains', 'mountain', 'lake', 'forest'])
+  })
+})
+
+describe('isSelfOnly', () => {
+  const heal = (unitId: string) => ({ unitId, change: 'heal' as const, amount: 5 })
+
+  it('is true when the only one affected is the one acting, like a Heal cast on yourself', () => {
+    expect(isSelfOnly({ actorId: 'a1', results: [heal('a1')] })).toBe(true)
+  })
+
+  it('is false when anyone else is affected, or nobody is', () => {
+    expect(isSelfOnly({ actorId: 'a1', results: [heal('a2')] })).toBe(false)
+    expect(isSelfOnly({ actorId: 'a1', results: [heal('a1'), heal('a2')] })).toBe(false)
+    expect(isSelfOnly({ actorId: 'a1', results: [] })).toBe(false)
   })
 })
 

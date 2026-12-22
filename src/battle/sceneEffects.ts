@@ -25,7 +25,7 @@ import {
   type EffectMotion,
   type EffectUse,
 } from '../config/effects'
-import { CAST_ACTION_PREFIX, type FightScene } from './scenes'
+import { CAST_ACTION_PREFIX, isSelfOnly, type FightScene } from './scenes'
 import { SPELL_IDS, SPELLS } from './spells'
 
 export type { EffectId, EffectMotion }
@@ -71,10 +71,12 @@ export interface EffectPlan {
 }
 
 /** The effect for a scene, or null when it's an action this file doesn't know (nothing is shown). */
-export function planSceneEffect(scene: Pick<FightScene, 'action' | 'results'>, actor: EffectActor, jumpAtMs: number): EffectPlan | null {
+export function planSceneEffect(scene: Pick<FightScene, 'action' | 'actorId' | 'results'>, actor: EffectActor, jumpAtMs: number): EffectPlan | null {
   const choice = chooseEffect(scene.action, actor)
   if (!choice) return null
   const targets = scene.results.map((result) => ({ unitId: result.unitId, dodged: result.change === 'dodge' }))
+  // Cast on yourself (a Heal, a Barrier): the card shows only the caster, so the effect plays over them, with nothing flying.
+  if (isSelfOnly(scene)) return { ...timed(choice.effect, 'self', targets, jumpAtMs), launch: null }
   return timed(choice.effect, choice.motion, targets, jumpAtMs)
 }
 
