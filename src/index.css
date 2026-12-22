@@ -206,7 +206,7 @@ body {
   gap: 8px;
 }
 
-.adventurer-name { display: flex; flex: 1; align-items: baseline; justify-content: space-between; gap: 8px; }
+.adventurer-name { display: flex; flex: 1; min-width: 0; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; }
 
 .adventurer-head h3 { margin: 0; color: var(--teal); }
 .adventurer-level { color: var(--soft); font-size: 14px; }
@@ -298,9 +298,13 @@ body {
 .loadout-hero { margin: 12px 0 0; }
 .item-unusable { opacity: 0.45; }
 
-/* Weapon and armor pictures next to a hired adventurer's name (inn and loadout). */
-.gear-pictures { display: flex; gap: 6px; flex: none; }
+/* Weapon and armor pictures next to a hired adventurer's name (inn and barracks):
+   the armor figure in the middle, weapons pulled in so they overlap its sides and stay inside the card. */
+.gear-pictures { display: flex; align-items: flex-end; flex: none; }
 .gear-pictures .gear-art { width: 48px; height: 48px; }
+.gear-pictures .gear-art-beside { width: 36px; height: 36px; position: relative; z-index: 1; }
+.gear-pictures .gear-art-left { margin-right: -10px; }
+.gear-pictures .gear-art-right { margin-left: -10px; }
 
 /* The quest board and quest stops. */
 .party-picker { justify-content: flex-start; margin-top: 8px; }
