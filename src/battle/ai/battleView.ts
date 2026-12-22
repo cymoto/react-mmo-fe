@@ -6,6 +6,7 @@ import { livingUnits, type Battle } from '../battleState'
 import { tileKey, type Tile } from '../grid'
 import { stepsToEverywhere } from '../paths'
 import type { BattleUnit } from '../units'
+import { hasTag } from './brain'
 
 /** The adventurers still standing: the units human players control. */
 export function livingPlayers(battle: Battle): BattleUnit[] {
@@ -39,4 +40,15 @@ export function compareNumbers(a: number, b: number): number {
 export function stepsToNearestPlayer(battle: Battle, tile: Tile): number {
   const fromTile = stepCounter(battle, tile)
   return Math.min(...livingPlayers(battle).map((player) => fromTile(player.tile)))
+}
+
+/**
+ * The allies a guardian protects: anyone on its side tagged "vulnerable",
+ * plus anyone who fights from a distance (archers, riflemen, mages), since
+ * they're frail up close (unless they're guardians themselves). The
+ * guardian never counts itself.
+ */
+export function protectedAllies(battle: Battle, unit: BattleUnit): BattleUnit[] {
+  const isRangedNonGuardian = (ally: BattleUnit) => ally.attackRange >= 2 && !hasTag(ally, 'guardian')
+  return livingAllies(battle, unit).filter((ally) => hasTag(ally, 'vulnerable') || isRangedNonGuardian(ally))
 }

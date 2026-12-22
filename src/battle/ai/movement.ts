@@ -12,7 +12,7 @@ import { compareNumbers, stepCounter, stepsToNearestPlayer } from './battleView'
 import { stepsToHit } from './pathfinding'
 
 /** A walk from the unit's tile: the first tile is where it stands now, the last is where it stops. */
-type Path = Tile[]
+export type Path = Tile[]
 
 /**
  * Charging in: the tile this turn that leaves the fewest steps until it can
@@ -65,6 +65,15 @@ export function tileToGuard(battle: Battle, unit: BattleUnit, ally: BattleUnit, 
   return endOf(bestPath(blocking.length > 0 ? blocking : paths, fromAlly))
 }
 
+/**
+ * Holding a chokepoint (see chokepoints.ts): walk onto the gap if it can be
+ * reached this turn, otherwise as close to it as possible. Once there, the
+ * best tile is the one it already stands on, so it stays put.
+ */
+export function tileToHold(battle: Battle, unit: BattleUnit, gap: Tile, moveRange: number): Tile {
+  return endOf(bestPath(walkablePaths(battle, unit, moveRange), stepCounter(battle, gap)))
+}
+
 /** Every tile the unit can stop on this turn (including where it stands). */
 export function walkableTiles(battle: Battle, unit: BattleUnit, moveRange: number): Tile[] {
   return walkablePaths(battle, unit, moveRange).map(endOf)
@@ -84,11 +93,12 @@ export function canHitFrom(map: BattleMap, tile: Tile, unit: BattleUnit, target:
 }
 
 /** Every walk the unit can make this turn (including standing still). */
-function walkablePaths(battle: Battle, unit: BattleUnit, moveRange: number): Path[] {
+export function walkablePaths(battle: Battle, unit: BattleUnit, moveRange: number): Path[] {
   return [...moveTargets(battle, unit, moveRange).values()]
 }
 
-function endOf(path: Path): Tile {
+/** Where a walk stops. */
+export function endOf(path: Path): Tile {
   return path[path.length - 1]
 }
 
