@@ -55,16 +55,22 @@ export function bestAt(members: readonly PartyMember[], stat: StatName): PartyMe
 /**
  * The words for the party's blanks:
  * {voters} is everyone in the party ("Mira, Bram and Tess"), because you choose for all of them;
- * {voter} is the party leader; {best_FAI} and friends name whoever is best at that stat.
+ * {voter} is one member picked at random with the quest's dice (there's no party leader, so pick
+ * order never matters); {best_FAI} and friends name whoever is best at that stat.
  * The {best_...} blanks stand where Quest's text named a class, like "The Cleric".
  */
 export function partyWords(ctx: StoryContext): Words {
   const members = partyMembers(ctx)
-  const words: Words = { voters: nameList(members.map((m) => m.name)), voter: members[0]?.name ?? NOBODY }
+  const words: Words = { voters: nameList(members.map((m) => m.name)), voter: randomName(members, ctx) }
   for (const [code, stat] of Object.entries(STAT_CODES)) {
     words[`best_${code}`] = bestAt(members, stat)?.name ?? NOBODY
   }
   return words
+}
+
+/** One member's name, picked with the quest's dice. */
+function randomName(members: readonly { name: string }[], ctx: StoryContext): string {
+  return members.length === 0 ? NOBODY : ctx.dice.pickFrom(members).name
 }
 
 /** What a party blank says if the party is somehow empty. */

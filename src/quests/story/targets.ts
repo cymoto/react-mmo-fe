@@ -19,8 +19,6 @@ const TARGETS: Record<string, TargetFinder> = {
   nonvoters: () => [],
   random: (ctx, members) => oneRandom(members, ctx),
   random_voter: (ctx, members) => oneRandom(members, ctx),
-  /** The first adventurer picked leads the party. */
-  host: (_ctx, members) => members.slice(0, 1),
   /** The member with the lowest share of their HP left. */
   weakest: (_ctx, members) => oneOrNone(lowestHpShare(members)),
   strongest: (_ctx, members) => oneOrNone(bestAt(members, 'strength')),

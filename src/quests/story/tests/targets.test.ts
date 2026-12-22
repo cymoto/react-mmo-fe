@@ -16,8 +16,8 @@ describe('findTargets', () => {
     expect(findTargets('nonvoters', ctx)).toEqual([])
   })
 
-  it('gives the party leader (the first member picked) for host', () => {
-    expect(findTargets('host', makeTestContext([bram, mira]))).toEqual(['a2'])
+  it('has no party leader: host is not a target', () => {
+    expect(findTargets('host', makeTestContext([bram, mira]))).toEqual([])
   })
 
   it('gives one member for random and random_voter', () => {

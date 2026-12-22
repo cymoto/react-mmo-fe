@@ -151,7 +151,7 @@ export interface StartQuestAction {
   type: 'startQuest'
   /** The quest's id from the board, like "q3". */
   offer: string
-  /** The adventurers going, by id. The first one leads. */
+  /** The adventurers going, by id. */
   party: string[]
   player: string
 }

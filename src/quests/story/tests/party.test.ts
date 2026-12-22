@@ -31,13 +31,19 @@ describe('bestAt', () => {
 })
 
 describe('partyWords', () => {
-  it('names the whole party for {voters}, the first member for {voter}, and the best at each stat', () => {
+  it('names the whole party for {voters}, one member picked at random for {voter}, and the best at each stat', () => {
     const words = partyWords(makeTestContext([mira, bram, tess]))
     expect(words.voters).toBe('Mira, Bram and Tess')
-    expect(words.voter).toBe('Mira')
+    expect(['Mira', 'Bram', 'Tess']).toContain(words.voter)
     expect(words.best_FAI).toBe('Mira')
     expect(words.best_STR).toBe('Bram')
     expect(words.best_AGI).toBe('Tess')
+  })
+
+  it('the order the party was picked in makes no difference to who {voter} can be', () => {
+    const seen = new Set<string>()
+    for (let seed = 1; seed <= 20; seed++) seen.add(partyWords(makeTestContext([mira, bram, tess], seed)).voter)
+    expect(seen.size).toBeGreaterThan(1)
   })
 
   it('reads "Mira and Bram" for two', () => {

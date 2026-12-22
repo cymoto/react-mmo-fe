@@ -80,7 +80,7 @@ function ResultNotice({ result, game }: { result: QuestResult; game: Game }) {
   )
 }
 
-/** Buttons to pick up to 4 adventurers for the party. The first one picked leads. */
+/** Buttons to pick up to 4 adventurers for the party. The order they are picked in doesn't matter. */
 function PartyPicker({
   adventurers,
   party,
@@ -96,7 +96,7 @@ function PartyPicker({
       <h3 className="section-title">
         Party ({party.length} of {MAX_PARTY})
       </h3>
-      <p className="shop-detail">Pick who goes. The first one you pick leads.</p>
+      <p className="shop-detail">Pick who goes.</p>
       <div className="button-row party-picker">
         {adventurers.map((adventurer) => {
           const isPicked = party.includes(adventurer.id)

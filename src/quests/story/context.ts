@@ -28,7 +28,7 @@ export interface NextFight {
 
 /** The part of a quest that story effects change. */
 export interface StoryRun {
-  /** The adventurers on the quest (ids), in the order they were picked. The first one leads. */
+  /** The adventurers on the quest (ids), in the order they were picked (the order makes no difference). */
   party: string[]
   /** Each party member's HP during the quest, by adventurer id. */
   hp: Record<string, number>
