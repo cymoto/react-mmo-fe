@@ -1,0 +1,34 @@
+# Screen backgrounds
+
+Each screen (Home, Map, Inn, Quests, Mail, Barracks, Armory, Magic Academy, Temple, Info,
+Settings) shows a pixel-art scene behind its panel, dimmed so the text stays readable.
+
+The drawn ones in this folder (`<name>.svg`) come from `scripts/draw-screen-backgrounds.mjs`.
+Don't edit them by hand: run `node scripts/draw-screen-backgrounds.mjs` after changing the script.
+
+## Using your own picture
+
+1. Draw a **PNG**, ideally **96 x 54 pixels** (any 16:9 size works; it's stretched to fill the
+   panel with hard pixel edges, so small pixel art looks right).
+2. Name it after the screen, all lower case, spaces as dashes:
+
+   | Screen | File |
+   | --- | --- |
+   | Home | `custom/home.png` |
+   | Map | `custom/map.png` |
+   | Inn | `custom/inn.png` |
+   | Quests | `custom/quests.png` |
+   | Mail | `custom/mail.png` |
+   | Barracks | `custom/barracks.png` |
+   | Armory | `custom/armory.png` |
+   | Magic Academy | `custom/magic-academy.png` |
+   | Temple | `custom/temple.png` |
+   | Info | `custom/info.png` |
+   | Settings | `custom/settings.png` |
+
+3. Put it in `public/art/backgrounds/custom/` (make the `custom` folder if it isn't there).
+4. Run `npm run dev` and reload, or push to main for the live site. Your picture now shows
+   instead of the drawn one. Delete it to go back.
+
+Keep it fairly dark or low contrast: the game puts a dark tint over it, but a very bright
+picture can still make text harder to read.

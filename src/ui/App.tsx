@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { ArmoryScreen } from './ArmoryScreen'
 import { BarracksScreen } from './BarracksScreen'
 import { HomeScreen } from './HomeScreen'
@@ -12,6 +12,7 @@ import { InfoScreen } from './InfoScreen'
 import { TempleScreen } from './TempleScreen'
 import { SaveBar } from './SaveBar'
 import { SettingsScreen } from './SettingsScreen'
+import { backgroundFor } from './backgroundFiles'
 import { tabLabel } from './tabLabel'
 import { CORNER_TABS, TAB_LAYOUT, tabIconUrl, type ScreenName, type TabGroup } from './tabLayout'
 import { useGame, type Game } from './useGame'
@@ -33,9 +34,21 @@ export function App() {
         <SaveBar cloud={game.cloud} />
         <TabBar current={screen} onPick={setScreen} unreadMail={unreadCount(game.state.mail)} />
       </header>
-      <CurrentScreen screen={screen} game={game} />
+      {/* The screen's pixel-art scene sits behind its panel (see index.css, .screen-art). */}
+      <div className="screen-art" style={screenArtStyle(screen)}>
+        <CurrentScreen screen={screen} game={game} />
+      </div>
     </main>
   )
+}
+
+/**
+ * Hands the screen's background picture to the CSS as a custom property (a CSS
+ * variable), which index.css then layers under a dark tint behind the panel.
+ */
+function screenArtStyle(screen: ScreenName): CSSProperties {
+  // TypeScript doesn't know about made-up CSS properties like --screen-art, hence the cast.
+  return { '--screen-art': `url('${backgroundFor(screen)}')` } as CSSProperties
 }
 
 /** The screen for the open tab. Only that one is drawn; the others aren't on the page at all. */

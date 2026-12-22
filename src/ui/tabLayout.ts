@@ -33,5 +33,10 @@ export const SCREENS: readonly ScreenName[] = [...TAB_LAYOUT.flatMap((item) => (
 
 /** The icon for a tab or a group, like "/art/tabs/magic-academy.svg" for "Magic Academy". */
 export function tabIconUrl(name: string): string {
-  return `/art/tabs/${name.toLowerCase().replace(/ /g, '-')}.svg`
+  return `/art/tabs/${artId(name)}.svg`
+}
+
+/** A tab's name as a file name: lower case with dashes, like "magic-academy" for "Magic Academy". */
+export function artId(name: string): string {
+  return name.toLowerCase().replace(/ /g, '-')
 }

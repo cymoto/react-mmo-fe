@@ -96,6 +96,21 @@ body {
 
 .panel h2 { margin: 0 0 16px; color: var(--teal); }
 
+/*
+ * Each screen's pixel-art scene behind its panel (drawn by scripts/draw-screen-backgrounds.mjs,
+ * or a custom PNG). A dark tint sits on top so text stays easy to read, and the
+ * scene keeps its hard pixel edges when stretched. The cards inside get a little
+ * tint of their own so they stand out from the scene.
+ */
+.screen-art > .panel {
+  background:
+    linear-gradient(rgba(11, 19, 21, 0.8), rgba(11, 19, 21, 0.8)),
+    var(--screen-art) center / cover no-repeat,
+    var(--card);
+  image-rendering: pixelated;
+}
+.screen-art .shop-card { background: rgba(11, 19, 21, 0.55); }
+
 /* Coin counts, one row per coin. */
 .coins {
   display: grid;
