@@ -10,7 +10,7 @@ import type { LearnSpellAction } from '../core/actions'
 import { findAdventurer, replaceAdventurer, type Adventurer } from './adventurers'
 import { isSpellId, SPELLS, type SpellId } from '../battle/spells'
 import type { GameState } from '../core/gameState'
-import type { StatName } from './stats'
+import { meetsStatNeeds } from './stats'
 
 /** What learning the spell costs, in copper. */
 export function spellPrice(spell: SpellId): number {
@@ -19,21 +19,33 @@ export function spellPrice(spell: SpellId): number {
 
 /** True if the adventurer has the stats to learn the spell and doesn't know it yet. */
 export function canLearn(adventurer: Adventurer, spell: SpellId): boolean {
-  return !adventurer.spells.includes(spell) && meetsLearnNeeds(adventurer, spell)
+  return !knowsSpell(adventurer, spell) && meetsLearnNeeds(adventurer, spell)
 }
 
 /** True if every stat the spell needs to learn is high enough. */
 export function meetsLearnNeeds(adventurer: Adventurer, spell: SpellId): boolean {
-  const needs = Object.entries(SPELLS[spell].learnNeeds) as [StatName, number][]
-  return needs.every(([stat, lowest]) => adventurer.stats[stat] >= lowest)
+  return meetsStatNeeds(adventurer.stats, SPELLS[spell].learnNeeds)
 }
 
-/** Pays for a spell and adds it to what the adventurer knows. Nothing changes if they can't learn it or the player can't pay. */
+/** True if the adventurer has already learned the spell. */
+function knowsSpell(adventurer: Adventurer, spell: SpellId): boolean {
+  return adventurer.spells.includes(spell)
+}
+
+/**
+ * Pays for a spell and adds it to what the adventurer knows.
+ * Nothing changes if the adventurer or spell doesn't exist, they can't learn it, or the player can't pay.
+ */
 export function learnSpell(state: GameState, action: LearnSpellAction): GameState {
   const adventurer = findAdventurer(state.adventurers, action.adventurer)
   if (!adventurer || !isSpellId(action.spell) || !canLearn(adventurer, action.spell)) return state
   const price = spellPrice(action.spell)
   if (state.copper < price) return state
-  const taught = { ...adventurer, spells: [...adventurer.spells, action.spell] }
+  const taught = withSpellLearned(adventurer, action.spell)
   return { ...state, copper: state.copper - price, adventurers: replaceAdventurer(state.adventurers, taught) }
+}
+
+/** A copy of the adventurer with the spell added to the end of their list. */
+function withSpellLearned(adventurer: Adventurer, spell: SpellId): Adventurer {
+  return { ...adventurer, spells: [...adventurer.spells, spell] }
 }

@@ -6,7 +6,7 @@
  * just asks for its part here.
  */
 import { SPELL_IDS, SPELLS, type SpellId, type SpellInfo } from '../battle/spells'
-import { GEAR_IDS, gearInfo, type GearId } from './gear'
+import { GEAR_IDS, gearInfo, type GearId, type GearInfo } from './gear'
 
 export type GearSection = 'melee' | 'ranged' | 'secondary' | 'armor'
 
@@ -21,8 +21,14 @@ export const GEAR_SECTIONS: { id: GearSection; title: string }[] = [
 /** Armor and secondary weapons have their own sections. A main weapon that hits from further than next to you is ranged; the rest are melee. */
 export function gearSection(id: GearId): GearSection {
   const info = gearInfo(id)
+  // The armor and secondary slots share their names with their sections.
   if (info.slot === 'armor' || info.slot === 'secondary') return info.slot
-  return (info.range ?? 1) > 1 ? 'ranged' : 'melee'
+  return hitsFromAfar(info) ? 'ranged' : 'melee'
+}
+
+/** True for a weapon that reaches further than the next tile (a range of 1 is next to you). */
+function hitsFromAfar(info: GearInfo): boolean {
+  return (info.range ?? 1) > 1
 }
 
 /** The items in one section, in the armory's order. */

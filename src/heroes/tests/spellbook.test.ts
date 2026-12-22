@@ -1,19 +1,31 @@
 import { describe, expect, it } from 'vitest'
-import { LOCAL_PLAYER } from '../../core/actions'
-import type { Adventurer } from '../adventurers'
 import { applyAction } from '../../core/applyAction'
 import { SPELLS } from '../../battle/spells'
-import { createNewGame, type GameState } from '../../core/gameState'
-import { canLearn, spellPrice } from '../spellbook'
+import { canLearn, meetsLearnNeeds, spellPrice } from '../spellbook'
 import { makeTestAdventurer } from './testAdventurer'
+import { firstAdventurer, gameWithAdventurer, testAction } from './testGame'
 
+/** The test adventurer's stats: 1 in every stat. */
 const baseStats = makeTestAdventurer().stats
 
-/** A game with one adventurer (a1) and some copper. */
-function gameWith(adventurer: Partial<Adventurer>, copper = 10_000): GameState {
-  return { ...createNewGame(0), copper, adventurers: [makeTestAdventurer(adventurer)] }
-}
-const learn = (spell: string, adventurer = 'a1') => ({ type: 'learnSpell', adventurer, spell, player: LOCAL_PLAYER }) as never
+/** Stats with enough Intelligence (4) to learn Firebolt, which needs 3. */
+const smartStats = { ...baseStats, intelligence: 4 }
+
+/** A learnSpell action for adventurer a1 (or another id). */
+const learn = (spell: string, adventurer = 'a1') => testAction('learnSpell', { spell, adventurer })
+
+describe('spellPrice', () => {
+  it('is the price listed for the spell', () => {
+    expect(spellPrice('firebolt')).toBe(SPELLS.firebolt.price)
+  })
+})
+
+describe('meetsLearnNeeds', () => {
+  it('only checks the stats, not whether the spell is known already', () => {
+    const knowsIt = makeTestAdventurer({ stats: smartStats, spells: ['firebolt'] })
+    expect(meetsLearnNeeds(knowsIt, 'firebolt')).toBe(true)
+  })
+})
 
 describe('canLearn', () => {
   it('a spell needs enough Intelligence to learn', () => {
@@ -36,19 +48,36 @@ describe('canLearn', () => {
 
 describe('learnSpell', () => {
   it('pays the price and adds the spell to what the adventurer knows', () => {
-    const game = gameWith({ stats: { ...baseStats, intelligence: 4 } })
+    const game = gameWithAdventurer({ stats: smartStats }, { copper: 10_000 })
     const after = applyAction(game, learn('firebolt'))
-    expect(after.adventurers[0].spells).toEqual(['firebolt'])
+    expect(firstAdventurer(after).spells).toEqual(['firebolt'])
     expect(after.copper).toBe(10_000 - spellPrice('firebolt'))
   })
 
-  it('does nothing without the stats, the copper, a real spell or a real adventurer', () => {
-    const weak = gameWith({})
+  it('adds a new spell after the ones already known', () => {
+    const game = gameWithAdventurer({ stats: { ...smartStats, faith: 3 }, spells: ['heal'] }, { copper: 10_000 })
+    expect(firstAdventurer(applyAction(game, learn('firebolt'))).spells).toEqual(['heal', 'firebolt'])
+  })
+
+  it('does nothing without the stats', () => {
+    const weak = gameWithAdventurer({}, { copper: 10_000 })
     expect(applyAction(weak, learn('firebolt'))).toEqual(weak)
-    const poor = gameWith({ stats: { ...baseStats, intelligence: 4 } }, 10)
+  })
+
+  it('does nothing without the copper', () => {
+    const poor = gameWithAdventurer({ stats: smartStats }, { copper: 10 })
     expect(applyAction(poor, learn('firebolt'))).toEqual(poor)
-    const smart = gameWith({ stats: { ...baseStats, intelligence: 4 } })
+  })
+
+  it('does nothing for a spell they can’t learn yet or an adventurer who isn’t on the roster', () => {
+    const smart = gameWithAdventurer({ stats: smartStats }, { copper: 10_000 })
+    // Fireball needs Intelligence 5, so 4 isn't enough.
     expect(applyAction(smart, learn('fireball'))).toEqual(smart)
     expect(applyAction(smart, learn('firebolt', 'nobody'))).toEqual(smart)
+  })
+
+  it('does nothing for a spell that does not exist', () => {
+    const smart = gameWithAdventurer({ stats: smartStats }, { copper: 10_000 })
+    expect(applyAction(smart, learn('summon-dragon'))).toEqual(smart)
   })
 })

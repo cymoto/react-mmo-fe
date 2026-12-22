@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   INN_REFRESH_MS,
+  isRosterFull,
   RECRUITS_PER_REFRESH,
+  ROSTER_SLOTS,
   recruitPrice,
   refreshInnIfDue,
   rollRecruit,
@@ -33,8 +35,31 @@ describe('rollRecruit', () => {
     }
   })
 
+  it('starts with nothing yet: no points, gear, deity or spells, and starting stats that match their stats', () => {
+    const recruit = rollRecruit(new SeededDice(3), 'a1')
+    expect(recruit).toMatchObject({ skillPoints: 0, attributePoints: 0, blessingsBought: 0, deity: null, spells: [] })
+    expect(recruit.gear).toEqual({ weapon: null, armor: null, secondary: null })
+    expect(recruit.startingStats).toEqual(recruit.stats)
+  })
+
   it('rolls the same recruit from the same seed', () => {
     expect(rollRecruit(new SeededDice(9), 'a1')).toEqual(rollRecruit(new SeededDice(9), 'a1'))
+  })
+})
+
+describe('isRosterFull', () => {
+  const rosterOf = (size: number) => ({
+    ...createNewGame(0),
+    adventurers: Array.from({ length: size }, (_, i) => makeTestAdventurer({ id: `x${i}` })),
+  })
+
+  it('is false while a slot is free', () => {
+    expect(isRosterFull(rosterOf(0))).toBe(false)
+    expect(isRosterFull(rosterOf(ROSTER_SLOTS - 1))).toBe(false)
+  })
+
+  it('is true once every slot is taken', () => {
+    expect(isRosterFull(rosterOf(ROSTER_SLOTS))).toBe(true)
   })
 })
 
@@ -71,6 +96,22 @@ describe('refreshInnIfDue', () => {
     const second = refreshInnIfDue(first, first.recruitsRefreshAt)
     expect(second.seed).not.toBe(first.seed)
     expect(second.recruits.map((r) => r.stats)).not.toEqual(first.recruits.map((r) => r.stats))
+  })
+
+  it('numbers the new ids on from the id counter', () => {
+    const game = { ...createNewGame(1_000), nextAdventurerNumber: 7 }
+    const ids = refreshInnIfDue(game, 1_000).recruits.map((recruit) => recruit.id)
+    expect(ids).toEqual(Array.from({ length: RECRUITS_PER_REFRESH }, (_, i) => `a${7 + i}`))
+  })
+
+  it('rolls exactly these recruits from seed 42 (guards the order of the dice rolls, which saved games rely on)', () => {
+    const after = refreshInnIfDue({ ...createNewGame(0), seed: 42 }, 0)
+    expect(after.recruits.map((recruit) => [recruit.id, recruit.name, recruit.stats])).toEqual([
+      ['a1', 'Zane', { strength: 3, intelligence: 6, agility: 5, wisdom: 2, faith: 4, toughness: 2 }],
+      ['a2', 'Zane', { strength: 6, intelligence: 3, agility: 2, wisdom: 6, faith: 5, toughness: 2 }],
+      ['a3', 'Hale', { strength: 4, intelligence: 5, agility: 4, wisdom: 1, faith: 3, toughness: 6 }],
+    ])
+    expect(after.seed).toBe(4103143747)
   })
 
   it('changes nothing before the refresh time', () => {

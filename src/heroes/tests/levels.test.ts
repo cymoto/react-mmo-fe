@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addExperience, experienceForNextLevel } from '../levels'
+import { addExperience, ATTRIBUTE_POINT_EVERY, experienceForNextLevel, SKILL_POINTS_PER_LEVEL } from '../levels'
 import { makeTestAdventurer } from './testAdventurer'
 
 describe('experienceForNextLevel', () => {
@@ -37,6 +37,20 @@ describe('addExperience', () => {
     const after = addExperience(atLevel3, 300)
     expect(after.level).toBe(4)
     expect(after.attributePoints).toBe(1)
+  })
+
+  it('gives no attribute point on the levels in between', () => {
+    // From level 4 to level 7 crosses levels 5, 6 and 7: none of them is a 4th level.
+    const atLevel4 = { ...makeTestAdventurer(), level: 4 }
+    const enough = experienceForNextLevel(4) + experienceForNextLevel(5) + experienceForNextLevel(6)
+    const after = addExperience(atLevel4, enough)
+    expect(after.level).toBe(7)
+    expect(after.attributePoints).toBe(0)
+    expect(after.skillPoints).toBe(3 * SKILL_POINTS_PER_LEVEL)
+  })
+
+  it('gives attribute points every ATTRIBUTE_POINT_EVERY levels (4 for now)', () => {
+    expect(ATTRIBUTE_POINT_EVERY).toBe(4)
   })
 
   it('does not change the adventurer it was given', () => {
