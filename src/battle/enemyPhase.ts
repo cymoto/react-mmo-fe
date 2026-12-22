@@ -27,7 +27,8 @@ import type { SeededDice } from '../core/random'
 import { addLog, findUnit, livingUnits, replaceUnit, strike, type Battle } from './battleState'
 import { blast, drainLife, drainTargets, regenerate } from './abilities'
 import { rollParryArrows, triggersParry } from './parry'
-import { canCast, castOn } from './spells'
+import { withChangesScene } from './scenes'
+import { canCast, castOn, SPELLS } from './spells'
 import type { BattleUnit } from './units'
 
 /** The first enemy turn's notes from quest events: walk 1 tile less, and the party takes half damage. */
@@ -74,7 +75,7 @@ export function hasHeadStart(battle: Battle): boolean {
 function enemyAct(battle: Battle, enemyId: string, dice: SeededDice, notes: TurnNotes, enemiesLeft: string[]): Battle {
   if (findUnit(battle, enemyId)!.hp <= 0) return battle
   // A bog slime heals a little before it does anything else.
-  const start = regenerate(battle, enemyId)
+  const start = withChangesScene(battle, regenerate(battle, enemyId), enemyId, 'regenerates', [], true)
   const enemy = findUnit(start, enemyId)!
 
   const moveRange = Math.max(1, enemy.moveRange - (notes.slow ? 1 : 0))
@@ -84,10 +85,10 @@ function enemyAct(battle: Battle, enemyId: string, dice: SeededDice, notes: Turn
 
   if (plan.spell) return enemyCasts(moved, acted, plan, dice)
   // A wraith drains everyone close by instead of attacking one hero.
-  if (drainTargets(moved, acted).length > 0) return drainLife(moved, enemyId)
+  if (drainTargets(moved, acted).length > 0) return withChangesScene(moved, drainLife(moved, enemyId), enemyId, 'drains life')
   if (!plan.targetId) return moved
   // A powder keg blows up instead of hitting.
-  if (acted.ability?.kind === 'blast') return blast(moved, enemyId, dice, notes.shielded)
+  if (acted.ability?.kind === 'blast') return withChangesScene(moved, blast(moved, enemyId, dice, notes.shielded), enemyId, 'blows up')
   const target = findUnit(moved, plan.targetId)!
   if (triggersParry(acted, target)) return startParry(moved, acted, target, dice, notes, enemiesLeft)
   return strike(moved, enemyId, plan.targetId, dice, notes.shielded)
@@ -98,7 +99,8 @@ function enemyCasts(battle: Battle, caster: BattleUnit, plan: AiPlan, dice: Seed
   const target = findUnit(battle, plan.targetId!)!
   if (!canCast(caster, plan.spell!, target, battle.map)) return battle
   const result = castOn(caster, plan.spell!, target, dice)
-  return addLog(replaceUnit(replaceUnit(battle, result.caster), result.target), result.line)
+  const cast = addLog(replaceUnit(replaceUnit(battle, result.caster), result.target), result.line)
+  return withChangesScene(battle, cast, caster.id, `casts ${SPELLS[plan.spell!].name}`, [], target.id === caster.id)
 }
 
 /** Pauses the enemy turn on the arrow game, before the hit lands. */

@@ -271,4 +271,11 @@ describe('save format', () => {
     expect(upgraded.version).toBe(SAVE_VERSION)
     expect(upgraded.activeQuest?.battle).toMatchObject({ scenes: [], nextSceneId: 1 })
   })
+
+  it('upgrades a version 17 save: old-style fight scenes are dropped', () => {
+    const quest = { battle: { units: [], scenes: [{ id: 1, attackerId: 'e1' }], nextSceneId: 2 } }
+    const oldSave = JSON.stringify({ ...createNewGame(1000), version: 17, activeQuest: quest })
+    const upgraded = readSave(oldSave)!
+    expect(upgraded.activeQuest?.battle).toMatchObject({ scenes: [], nextSceneId: 2 })
+  })
 })

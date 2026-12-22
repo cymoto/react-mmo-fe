@@ -16,7 +16,7 @@ export function SaveBar({ cloud }: { cloud: CloudSave }) {
       {account.email ? (
         <>
           Saving online as <strong>{account.email}</strong>
-          {status === 'error' && <span className="save-bar-error"> (the last online save failed; it tries again soon)</span>}{' '}
+          {status === 'error' && <span className="save-bar-error"> Online save failed. Trying again shortly.</span>}{' '}
           <button type="button" className="small-button" onClick={cloud.signOut}>
             Sign out
           </button>

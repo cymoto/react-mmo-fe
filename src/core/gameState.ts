@@ -26,9 +26,9 @@ import { SeededDice } from './random'
  * Version 14 added the secondary weapon slot and enemy abilities.
  * Version 15 added the Barrier miracle (a Barrier's turns left on battle units).
  * Version 16 added the stable to villages.
- * Version 17 added fight scenes to battles.
+ * Version 17 added fight scenes to battles; version 18 made them cover spells and abilities.
  */
-export const SAVE_VERSION = 17
+export const SAVE_VERSION = 18
 
 /** What the player earned while the game was closed, shown once on Home. */
 export interface AwayEarnings {

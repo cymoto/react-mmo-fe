@@ -15,13 +15,14 @@
  * action can come from anywhere (a click, or later another player's browser).
  */
 import { wearDownBarriers } from './barrier'
+import { withChangesScene } from './scenes'
 import type { SeededDice } from '../core/random'
 import { addLog, afterHurt, findUnit, livingUnits, moveTargets, replaceUnit, strike, type Battle } from './battleState'
 import { distance, hasLineOfSight, sameTile, tileKey, type BattleMap, type Tile } from './grid'
 import { enemiesAct, runEnemyPhase } from './enemyPhase'
 import { parryMatches, type PendingParry } from './parry'
 import { canCastAt, castAt } from './aimedSpells'
-import { canCast, castOn, isSpellId } from './spells'
+import { canCast, castOn, isSpellId, SPELLS } from './spells'
 import { canAfford, paySupplies } from './supplies'
 import { currentStance, type BattleUnit } from './units'
 import { gearInfo } from '../gear/gear'
@@ -83,7 +84,8 @@ export function castSpell(battle: Battle, unitId: string, spell: string, targetI
   const result = castOn(done(unit), spell, target, dice)
   const paid = paySupplies(battle, unit, spell)
   const cast = addLog(replaceUnit(replaceUnit(paid, result.caster), result.target), result.line)
-  return endTurnIfEveryoneActed(afterHurt(cast, result.target), dice)
+  const shown = withChangesScene(battle, cast, unit.id, `casts ${SPELLS[spell].name}`, [], target.id === unit.id)
+  return endTurnIfEveryoneActed(afterHurt(shown, result.target), dice)
 }
 
 /** Cast an aimed spell (Fireball, Lightning Bolt) at a tile. See aimedSpells.ts for what it hits. */
@@ -92,7 +94,7 @@ export function castSpellAt(battle: Battle, unitId: string, spell: string, at: T
   if (!unit || !isSpellId(spell) || !canCastAt(battle, unit, spell, at) || !canAfford(battle, unit, spell)) return battle
   const paid = paySupplies(battle, unit, spell)
   const cast = castAt(replaceUnit(paid, done(unit)), unit.id, spell, { x: at.x, y: at.y }, dice)
-  return endTurnIfEveryoneActed(cast, dice)
+  return endTurnIfEveryoneActed(withChangesScene(battle, cast, unit.id, `casts ${SPELLS[spell].name}`), dice)
 }
 
 /**

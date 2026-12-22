@@ -68,4 +68,4 @@ Secrets, set in Cloudflare (Workers & Pages > react-mmo-fe > Settings > Variable
 
 The Home tab has a temporary **+100 all resources (test)** button (`src/core/testResources.ts`): 100 gold and 100 of each supply.
 
-Every normal attack plays as a fight card over the board (`src/ui/battle/FightCard.tsx`, scenes recorded by `src/battle/scenes.ts`): the attacker on the left, the defender on the right, over the terrain of the defender's tile. The attacker jumps in, then the card shows how it went. When the defender is an adventurer who can parry, the parry arrow game starts at the jump inside the same card. New quick-time games go inside this card the same way.
+Every attack, spell, miracle and enemy ability plays as a fight card over the board (`src/ui/battle/FightCard.tsx`, scenes recorded by `src/battle/scenes.ts`): the one acting on the left, everyone it affected grouped on the right, over the terrain under the first of them. The one acting jumps in, then each one affected shows what happened. When the defender is an adventurer who can parry, the parry arrow game starts at the jump inside the same card. New quick-time games go inside this card the same way.

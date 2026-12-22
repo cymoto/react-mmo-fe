@@ -1,38 +1,49 @@
 /**
- * Fight scenes: what the screen shows for each normal attack.
+ * Fight scenes: what the screen shows for each attack, spell and ability.
  *
- * When one unit attacks another, the screen pops up a card with the fight:
- * the attacker on the left, the defender on the right, over a background
- * picked from the terrain of the defender's tile. The attacker jumps in, and
- * then the card says how it went. (A hit on a hero who can parry is shown
- * with the arrow game inside the same card instead; see parry.ts.)
+ * Each one pops up a card: the one acting on the left, and everyone it
+ * affected grouped on the right, each with what happened to them (hit for 5,
+ * dodged, healed 8, shielded, lost 2 MP). The background comes from the
+ * terrain under the first one affected. The one acting jumps in, then the
+ * results show. (A hit on a hero who can parry is shown with the arrow game
+ * inside the same card instead; see parry.ts.)
  *
  * The rules only write down what happened, as plain data on the battle. The
  * screen plays each new scene once, so they're numbered: it remembers the
  * last number it showed.
  */
 import { isLake, isWall, type BattleMap, type Tile } from './grid'
+import type { BattleUnit } from './units'
 
 /** The kind of ground under a fight, which picks the scene's background. */
 export type Terrain = 'plains' | 'mountain' | 'lake'
 
+/** What happened to one unit in a scene. `amount` is the HP (or MP) it lost or gained; 0 for a dodge or a shield. */
+export interface SceneResult {
+  unitId: string
+  change: 'hit' | 'dodge' | 'heal' | 'shield' | 'mp'
+  amount: number
+}
+
 export interface FightScene {
   /** Counts up from 1 through the battle, so the screen can tell new scenes from ones it showed. */
   id: number
-  attackerId: string
-  defenderId: string
-  /** The ground under the defender. */
+  /** Who acts: the attacker, the caster, or the enemy using its ability. */
+  actorId: string
+  /** What they do, as words after their name, like "attacks" or "casts Fireball". */
+  action: string
+  /** The ground under the first one affected. */
   terrain: Terrain
-  /** The attack landed ('hit', for `damage`) or missed ('dodge', 0 damage). */
-  outcome: 'hit' | 'dodge'
-  damage: number
+  results: SceneResult[]
 }
 
 /** Only the newest scenes are kept, so a long battle doesn't make the save big. */
 export const SCENES_KEPT = 10
 
-/** What fight scenes a battle carries: the newest few, and the number the next one gets. */
+/** What a battle carries for the scenes: the newest few, the number the next one gets, and the map and units. */
 export interface SceneRecord {
+  map: BattleMap
+  units: BattleUnit[]
   scenes: FightScene[]
   nextSceneId: number
 }
@@ -44,8 +55,41 @@ export function terrainAt(map: BattleMap, tile: Tile): Terrain {
   return 'plains'
 }
 
+/**
+ * Adds a scene for something `actorId` just did, by comparing the battle before and after:
+ * everyone whose HP or MP went down or up, or who got a Barrier, is a result.
+ * - `named` results are given as they are (a strike's own hit or dodge) and those units aren't compared.
+ * - The one acting isn't a result (paying MP or healing from a siphon isn't what the scene is about),
+ *   unless `actorIsTarget` (healing yourself, a bog slime regenerating).
+ * Nothing is added when nobody was affected.
+ */
+export function withChangesScene<T extends SceneRecord>(before: T, after: T, actorId: string, action: string, named: SceneResult[] = [], actorIsTarget = false): T {
+  const skip = new Set(named.map((result) => result.unitId))
+  if (!actorIsTarget) skip.add(actorId)
+  const changed = after.units.flatMap((unit) => {
+    const earlier = before.units.find((u) => u.id === unit.id)
+    if (!earlier || skip.has(unit.id)) return []
+    const result = changeOf(earlier, unit)
+    return result ? [result] : []
+  })
+  const results = [...named, ...changed]
+  if (results.length === 0) return after
+  const first = after.units.find((unit) => unit.id === results[0].unitId)!
+  return withScene(after, { actorId, action, terrain: terrainAt(after.map, first.tile), results })
+}
+
+/** What changed for one unit, or null if nothing the scene shows. */
+function changeOf(before: BattleUnit, after: BattleUnit): SceneResult | null {
+  const id = after.id
+  if (after.hp < before.hp) return { unitId: id, change: 'hit', amount: before.hp - after.hp }
+  if (after.hp > before.hp) return { unitId: id, change: 'heal', amount: after.hp - before.hp }
+  if (after.mp < before.mp) return { unitId: id, change: 'mp', amount: before.mp - after.mp }
+  if (after.barrierTurns > before.barrierTurns) return { unitId: id, change: 'shield', amount: 0 }
+  return null
+}
+
 /** The record with one more scene added (and the oldest dropped once there are too many). */
-export function withScene<T extends SceneRecord>(record: T, scene: Omit<FightScene, 'id'>): T {
+function withScene<T extends SceneRecord>(record: T, scene: Omit<FightScene, 'id'>): T {
   const added = { ...scene, id: record.nextSceneId }
   return { ...record, scenes: [...record.scenes, added].slice(-SCENES_KEPT), nextSceneId: record.nextSceneId + 1 }
 }

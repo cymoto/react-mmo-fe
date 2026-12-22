@@ -11,7 +11,7 @@ import { onHit } from './abilities'
 import { resolveAttack } from './combat'
 import { tileKey, type BattleMap, type Tile } from './grid'
 import type { PendingParry } from './parry'
-import { terrainAt, withScene, type FightScene } from './scenes'
+import { withChangesScene, type FightScene } from './scenes'
 import { findReachable, type Reachable } from './paths'
 import { isAlive, type BattleUnit, type Side } from './units'
 
@@ -93,11 +93,17 @@ export function strike(battle: Battle, attackerId: string, targetId: string, dic
   const { dodged, damage: rolled } = resolveAttack(attacker, target, dice, halved)
   // A Barrier on the target takes some off (see barrier.ts).
   const damage = dodged ? 0 : blockDamage(target, rolled)
-  const scene = { attackerId, defenderId: targetId, terrain: terrainAt(battle.map, target.tile), outcome: dodged ? 'dodge' : 'hit', damage } as const
-  const shown = showScene ? withScene(battle, scene) : battle
-  if (dodged) return addLog(shown, `${target.name} dodges ${attacker.name}.`)
+  const after = dodged ? addLog(battle, `${target.name} dodges ${attacker.name}.`) : landHit(battle, attacker, target, damage)
+  if (!showScene) return after
+  // The target's own result, then anyone a boulder's splash or a chill also caught.
+  const own = { unitId: targetId, change: dodged ? 'dodge' : 'hit', amount: damage } as const
+  return withChangesScene(battle, after, attackerId, 'attacks', [own])
+}
+
+/** The hit lands: take off the damage, log it, see who fell, then any ability the attacker has adds to it. */
+function landHit(battle: Battle, attacker: BattleUnit, target: BattleUnit, damage: number): Battle {
   const hurt = { ...target, hp: Math.max(0, target.hp - damage) }
-  const logged = addLog(replaceUnit(shown, hurt), `${attacker.name} hits ${target.name} for ${damage}.`)
+  const logged = addLog(replaceUnit(battle, hurt), `${attacker.name} hits ${target.name} for ${damage}.`)
   // A special enemy's ability may add to the hit (a boulder's splash, a siphon, a chill).
   return onHit(afterHurt(logged, hurt), attacker, hurt, damage)
 }

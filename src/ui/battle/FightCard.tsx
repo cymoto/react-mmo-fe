@@ -1,19 +1,19 @@
 /**
- * The fight card: pops up over the board for every normal attack.
+ * The fight card: pops up over the board for every attack, spell and ability.
  *
- * The attacker stands on the left and the defender on the right, over a
- * background made from the terrain of the defender's tile. The attacker
- * jumps in (a CSS animation), and at the jump either:
+ * The one acting stands on the left and everyone it affected stands grouped
+ * on the right, over a background made from the terrain under the first of
+ * them. The one acting jumps in (a CSS animation), and at the jump either:
  * - the parry arrow game starts, when the defender is an adventurer who can
  *   parry (the enemy turn waits for the answer), or
- * - the card says how it went ("Hit for 5" or "Dodged"), then closes.
+ * - each one affected shows what happened ("-5", "Dodged", "+8"), then it closes.
  *
  * Future quick-time games go inside this card the same way the parry does.
  */
 import { useEffect, useState, type ReactNode } from 'react'
 import { findUnit, type Battle } from '../../battle/battleState'
 import type { PendingParry } from '../../battle/parry'
-import { terrainAt, type FightScene, type Terrain } from '../../battle/scenes'
+import { terrainAt, type FightScene, type SceneResult, type Terrain } from '../../battle/scenes'
 import type { BattleUnit } from '../../battle/units'
 import { ParryPrompt } from './ParryPrompt'
 import type { BattleControls } from './useBattleControls'
@@ -31,17 +31,31 @@ const BACKGROUNDS: Record<Terrain, string> = {
   lake: '/art/tiles/lake.svg',
 }
 
-/** A played-back attack: how it went, shown after the jump. */
+/** A played-back attack, spell or ability: what happened to each one affected, shown after the jump. */
 export function SceneCard({ battle, scene, controls }: { battle: Battle; scene: FightScene; controls: BattleControls }) {
   const jumped = useAfter(JUMP_AT_MS)
-  const attacker = findUnit(battle, scene.attackerId)
-  const defender = findUnit(battle, scene.defenderId)
-  if (!attacker || !defender) return null
+  const actor = findUnit(battle, scene.actorId)
+  const affected = scene.results.flatMap((result) => {
+    const unit = findUnit(battle, result.unitId)
+    return unit ? [{ unit, result }] : []
+  })
+  if (!actor || affected.length === 0) return null
   return (
-    <FightStage battle={battle} attacker={attacker} defender={defender} terrain={scene.terrain} controls={controls}>
-      {jumped && <p className="fight-result">{scene.outcome === 'dodge' ? `${defender.name} dodges!` : `Hit for ${scene.damage}`}</p>}
+    <FightStage battle={battle} actor={actor} title={`${actor.name} ${scene.action}`} terrain={scene.terrain} controls={controls}>
+      {affected.map(({ unit, result }) => (
+        <Fighter key={unit.id} battle={battle} unit={unit} role="defender" controls={controls} label={jumped ? resultText(result) : undefined} />
+      ))}
     </FightStage>
   )
+}
+
+/** What happened to one unit, short enough to sit under its picture. */
+function resultText(result: SceneResult): string {
+  if (result.change === 'hit') return `-${result.amount}`
+  if (result.change === 'heal') return `+${result.amount}`
+  if (result.change === 'mp') return `-${result.amount} MP`
+  if (result.change === 'shield') return 'Barrier'
+  return 'Dodged'
 }
 
 /** An enemy's attack on an adventurer who can parry: the arrow game starts at the jump. */
@@ -51,35 +65,42 @@ export function ParryCard({ battle, parry, controls }: { battle: Battle; parry: 
   const defender = findUnit(battle, parry.targetId)
   if (!attacker || !defender) return null
   return (
-    <FightStage battle={battle} attacker={attacker} defender={defender} terrain={terrainAt(battle.map, defender.tile)} controls={controls}>
-      {/* The arrow game (and its clock) only starts once the attacker jumps. */}
-      {jumped && <ParryPrompt parry={parry} onAnswer={controls.answerParry} />}
+    <FightStage
+      battle={battle}
+      actor={attacker}
+      title={`${attacker.name} attacks ${defender.name}`}
+      terrain={terrainAt(battle.map, defender.tile)}
+      controls={controls}
+      // The arrow game (and its clock) only starts once the attacker jumps.
+      below={jumped && <ParryPrompt parry={parry} onAnswer={controls.answerParry} />}
+    >
+      <Fighter battle={battle} unit={defender} role="defender" controls={controls} />
     </FightStage>
   )
 }
 
-/** The card itself: background, the two fighters, and whatever goes under them. */
-function FightStage(props: { battle: Battle; attacker: BattleUnit; defender: BattleUnit; terrain: Terrain; controls: BattleControls; children: ReactNode }) {
-  const { battle, attacker, defender, terrain, controls, children } = props
+/** The card itself: background, the one acting on the left, the ones affected (children) on the right, and what goes under them. */
+function FightStage(props: { battle: Battle; actor: BattleUnit; title: string; terrain: Terrain; controls: BattleControls; children: ReactNode; below?: ReactNode }) {
+  const { battle, actor, title, terrain, controls, children, below } = props
   return (
-    <div className="fight-card" role="dialog" aria-label={`${attacker.name} attacks ${defender.name}`}>
+    <div className="fight-card" role="dialog" aria-label={title}>
       <div className="fight-stage" style={{ backgroundImage: `url('${BACKGROUNDS[terrain]}')` }}>
-        <Fighter battle={battle} unit={attacker} role="attacker" controls={controls} />
-        <Fighter battle={battle} unit={defender} role="defender" controls={controls} />
+        <Fighter battle={battle} unit={actor} role="attacker" controls={controls} />
+        <div className="fight-group">{children}</div>
       </div>
-      <p className="fight-title">
-        {attacker.name} attacks {defender.name}
-      </p>
-      {children}
+      <p className="fight-title">{title}</p>
+      {below}
     </div>
   )
 }
 
 /**
- * One fighter. Each is turned to face the other: heroes are drawn facing right and
- * enemies facing left, so an enemy on the left or a hero on the right gets mirrored.
+ * One fighter, with an optional label under it (what happened to it). Each is turned to face
+ * the other side: heroes are drawn facing right and enemies facing left, so an enemy on the
+ * left or a hero on the right gets mirrored.
  */
-function Fighter({ battle, unit, role, controls }: { battle: Battle; unit: BattleUnit; role: 'attacker' | 'defender'; controls: BattleControls }) {
+function Fighter(props: { battle: Battle; unit: BattleUnit; role: 'attacker' | 'defender'; controls: BattleControls; label?: string }) {
+  const { battle, unit, role, controls, label } = props
   const facesWrongWay = role === 'attacker' ? unit.side === 'enemy' : unit.side === 'party'
   const partyIndex = battle.units.filter((u) => u.side === 'party').findIndex((u) => u.id === unit.id)
   return (
@@ -87,6 +108,7 @@ function Fighter({ battle, unit, role, controls }: { battle: Battle; unit: Battl
       <div className={facesWrongWay ? 'fighter-body fighter-mirrored' : 'fighter-body'}>
         <UnitSprite unit={unit} partyIndex={partyIndex} gear={controls.gearOf(unit)} />
       </div>
+      {label && <span className="fighter-label">{label}</span>}
     </div>
   )
 }

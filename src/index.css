@@ -446,7 +446,11 @@ body {
   background-size: 25% auto;
   image-rendering: pixelated;
 }
-.fighter { height: 80%; aspect-ratio: 6 / 7; display: flex; }
+.fighter { position: relative; height: 80%; aspect-ratio: 6 / 7; display: flex; }
+/* Everyone affected stands together on the right; a big group shrinks to fit. */
+.fight-group { display: flex; justify-content: flex-end; align-items: flex-end; gap: 4%; height: 100%; min-width: 0; max-width: 60%; }
+.fight-group .fighter { flex: 0 1 auto; min-width: 0; }
+.fighter-label { position: absolute; left: 50%; top: -6%; transform: translateX(-50%); padding: 0 6px; border-radius: 4px; background: rgba(6, 10, 11, 0.85); color: var(--ink); font-weight: 700; white-space: nowrap; }
 .fighter-body { flex: 1; display: flex; flex-direction: column; }
 .fighter-body svg,
 .fighter-body .gear-figure { flex: 1; }
@@ -459,7 +463,6 @@ body {
   100% { transform: translate(0, 0); }
 }
 .fight-title { margin: 8px 0 0; text-align: center; color: var(--teal); font-weight: 600; }
-.fight-result { margin: 4px 0 0; text-align: center; font-size: 20px; color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) {
   .unit { transition: none; }

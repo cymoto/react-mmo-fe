@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../../core/random'
 import { strike } from '../battleState'
 import { runEnemyPhase } from '../enemyPhase'
-import { answerParry, attackUnit } from '../playerTurn'
+import { answerParry, attackUnit, castSpell, castSpellAt } from '../playerTurn'
 import { SCENES_KEPT, terrainAt } from '../scenes'
 import { makeTestBattle } from './testBattle'
 import { makeTestUnit } from './testUnit'
@@ -12,9 +12,10 @@ const skeleton = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Skeleton', tile:
 const dice = () => new SeededDice(3)
 
 describe('fight scenes', () => {
-  it('every normal attack adds a scene: attacker, defender, the terrain under the defender, and how it went', () => {
+  it('every normal attack adds a scene: who acts, what they do, the terrain under the target, and how it went', () => {
     const after = strike(makeTestBattle([hero, skeleton]), 'e1', 'a1', dice())
-    expect(after.scenes).toEqual([{ id: 1, attackerId: 'e1', defenderId: 'a1', terrain: 'plains', outcome: 'hit', damage: 20 - after.units[0].hp }])
+    const damage = 20 - after.units[0].hp
+    expect(after.scenes).toEqual([{ id: 1, actorId: 'e1', action: 'attacks', terrain: 'plains', results: [{ unitId: 'a1', change: 'hit', amount: damage }] }])
     expect(after.nextSceneId).toBe(2)
   })
 
@@ -23,12 +24,38 @@ describe('fight scenes', () => {
     const quick = { ...hero, agility: 30 }
     const results = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => strike(makeTestBattle([quick, skeleton]), 'e1', 'a1', new SeededDice(seed)))
     const dodged = results.find((after) => after.log.includes('Mira dodges Skeleton.'))!
-    expect(dodged.scenes[0]).toMatchObject({ outcome: 'dodge', damage: 0 })
+    expect(dodged.scenes[0].results).toEqual([{ unitId: 'a1', change: 'dodge', amount: 0 }])
   })
 
   it('a hero attacking an enemy adds a scene with the hero as the attacker', () => {
     const after = attackUnit(makeTestBattle([hero, skeleton]), 'a1', 'e1', dice())
-    expect(after.scenes[0]).toMatchObject({ attackerId: 'a1', defenderId: 'e1' })
+    expect(after.scenes[0]).toMatchObject({ actorId: 'a1', results: [{ unitId: 'e1', change: 'hit' }] })
+  })
+
+  it('a Fireball shows everyone it hit together', () => {
+    const mage = { ...hero, mp: 10, maxMp: 10, spellPower: 4, resistance: 10, spells: ['fireball' as const] }
+    const two = [skeleton, { ...skeleton, id: 'e2', tile: { x: 3, y: 1 } }].map((unit) => ({ ...unit, tile: unit.id === 'e1' ? { x: 3, y: 0 } : unit.tile }))
+    const after = castSpellAt(makeTestBattle([mage, ...two]), 'a1', 'fireball', { x: 3, y: 0 }, dice())
+    expect(after.scenes[0].action).toBe('casts Fireball')
+    expect(after.scenes[0].results.map((result) => [result.unitId, result.change])).toEqual([['e1', 'hit'], ['e2', 'hit']])
+  })
+
+  it('a heal and a Barrier show what they did to the ally', () => {
+    const priest = { ...hero, divinity: 9, maxDivinity: 9, miraclePower: 2, spells: ['heal' as const, 'barrier' as const] }
+    const hurt = makeTestUnit({ id: 'a2', name: 'Bram', hp: 5, tile: { x: 0, y: 1 } })
+    const healed = castSpell(makeTestBattle([priest, hurt, { ...skeleton, tile: { x: 7, y: 5 } }]), 'a1', 'heal', 'a2', dice())
+    expect(healed.scenes[0].results[0]).toMatchObject({ unitId: 'a2', change: 'heal' })
+    const shielded = castSpell(makeTestBattle([priest, hurt, { ...skeleton, tile: { x: 7, y: 5 } }]), 'a1', 'barrier', 'a2', dice())
+    expect(shielded.scenes[0].results).toEqual([{ unitId: 'a2', change: 'shield', amount: 0 }])
+  })
+
+  it('a wraith draining life shows every hero it drained', () => {
+    const wraith = { ...skeleton, kind: 'wraith', ability: { kind: 'lifeDrain' as const, range: 3, amount: 2 } }
+    const bram = makeTestUnit({ id: 'a2', name: 'Bram', tile: { x: 1, y: 1 } })
+    const after = runEnemyPhase(makeTestBattle([hero, bram, wraith]), dice())
+    const drain = after.scenes.find((scene) => scene.action === 'drains life')!
+    expect(drain.actorId).toBe('e1')
+    expect(drain.results.map((result) => result.unitId).sort()).toEqual(['a1', 'a2'])
   })
 
   it('a parried hit shows as the parry card, not as a second scene', () => {
