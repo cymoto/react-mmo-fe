@@ -94,7 +94,7 @@ export function moveTargets(battle: Battle, unit: BattleUnit, moveRange: number 
 export function strike(battle: Battle, attackerId: string, targetId: string, dice: SeededDice, halved = false, showScene = true): Battle {
   const attacker = findUnit(battle, attackerId)!
   const target = findUnit(battle, targetId)!
-  const { dodged, damage: rolled } = resolveAttack(attacker, target, dice, halved)
+  const { dodged, damage: rolled } = resolveAttack(attacker, target, dice, halved, battle.map)
   // A Barrier on the target takes some off (see barrier.ts).
   const damage = dodged ? 0 : blockDamage(target, rolled)
   const after = dodged ? addLog(battle, `${target.name} dodges ${attacker.name}.`) : landHit(battle, attacker, target, damage)

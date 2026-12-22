@@ -10,6 +10,8 @@
  * - mountains ("walls"): nobody can walk onto them, and they block arrows,
  *   musket shots and spells (line of sight).
  * - lakes: nobody can walk onto them either, but shots and spells fly over.
+ * - forests: anyone can walk there, and shots fly through, but whoever stands
+ *   in the trees is harder to hit (see dodgeChance in combat.ts).
  */
 
 export interface Tile {
@@ -24,6 +26,8 @@ export interface BattleMap {
   walls: Tile[]
   /** Lakes: nobody can walk onto them, but shots and spells fly over them. */
   lakes: Tile[]
+  /** Forests: anyone can walk there, and standing in one makes physical hits easier to dodge. */
+  forests: Tile[]
 }
 
 /** A short text name for a tile, like "2,5". Handy as a key in a Map or a Set. */
@@ -51,6 +55,10 @@ export function isWall(map: BattleMap, tile: Tile): boolean {
 
 export function isLake(map: BattleMap, tile: Tile): boolean {
   return map.lakes.some((lake) => sameTile(lake, tile))
+}
+
+export function isForest(map: BattleMap, tile: Tile): boolean {
+  return map.forests.some((forest) => sameTile(forest, tile))
 }
 
 /** True if nobody can walk onto the tile: a mountain or a lake. */

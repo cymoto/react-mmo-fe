@@ -75,7 +75,7 @@ describe('fight scenes', () => {
   })
 
   it('names the terrain of a tile', () => {
-    const map = { cols: 3, rows: 1, walls: [{ x: 1, y: 0 }], lakes: [{ x: 2, y: 0 }] }
-    expect([0, 1, 2].map((x) => terrainAt(map, { x, y: 0 }))).toEqual(['plains', 'mountain', 'lake'])
+    const map = { cols: 4, rows: 1, walls: [{ x: 1, y: 0 }], lakes: [{ x: 2, y: 0 }], forests: [{ x: 3, y: 0 }] }
+    expect([0, 1, 2, 3].map((x) => terrainAt(map, { x, y: 0 }))).toEqual(['plains', 'mountain', 'lake', 'forest'])
   })
 })

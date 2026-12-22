@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { distance, isInside, isWall, neighbors, sameTile, tileKey } from '../grid'
 
-const map = { cols: 8, rows: 6, walls: [{ x: 3, y: 1 }], lakes: [] }
+const map = { cols: 8, rows: 6, walls: [{ x: 3, y: 1 }], lakes: [], forests: [] }
 
 describe('grid', () => {
   it('names a tile by its x and y', () => {

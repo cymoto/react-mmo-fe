@@ -7,7 +7,7 @@ import type { BattleUnit } from '../units'
 
 export function makeTestBattle(units: BattleUnit[], overrides: Partial<Battle> = {}): Battle {
   return {
-    map: { cols: 8, rows: 6, walls: [], lakes: [] },
+    map: { cols: 8, rows: 6, walls: [], lakes: [], forests: [] },
     units,
     turn: 1,
     result: 'fighting',

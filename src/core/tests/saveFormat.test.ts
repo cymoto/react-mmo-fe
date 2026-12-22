@@ -304,4 +304,12 @@ describe('save format', () => {
     expect(upgraded.version).toBe(SAVE_VERSION)
     expect(upgraded.activeQuest?.battle).toMatchObject({ units: [{ id: 'a1', hasteTurns: 0 }], ice: [] })
   })
+
+  it('upgrades a version 21 save: a battle under way has no forests', () => {
+    const quest = { battle: { units: [], map: { cols: 8, rows: 6, walls: [], lakes: [] }, ice: [] } }
+    const oldSave = JSON.stringify({ ...createNewGame(1000), version: 21, activeQuest: quest })
+    const upgraded = readSave(oldSave)!
+    expect(upgraded.version).toBe(SAVE_VERSION)
+    expect(upgraded.activeQuest?.battle?.map.forests).toEqual([])
+  })
 })

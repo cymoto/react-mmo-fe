@@ -284,7 +284,7 @@ function forecastAt(battle: Battle, mode: Mode, unit: BattleUnit | undefined, ta
   const target = livingUnits(battle, 'enemy').find((enemy) => sameTile(enemy.tile, tile))
   if (!target || !targets.has(target.id)) return null
   const move: Move = mode.kind === 'targeting' ? mode.move : 'attack'
-  return { attacker: unit, target, hit: hitForecast(unit, move, target) }
+  return { attacker: unit, target, hit: hitForecast(unit, move, target, battle.map) }
 }
 
 /** The aimed spell being aimed right now, if any. */

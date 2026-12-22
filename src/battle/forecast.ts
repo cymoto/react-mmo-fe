@@ -8,6 +8,7 @@
 import { blockDamage } from './barrier'
 import { attackDamage, damageRange, dodgeChance } from './combat'
 import { spellAmount, type SpellId } from './spells'
+import type { BattleMap } from './grid'
 import type { BattleUnit } from './units'
 
 export interface HitForecast {
@@ -18,10 +19,10 @@ export interface HitForecast {
 }
 
 /** What hitting the target with a normal attack ('attack') or a spell would do. */
-export function hitForecast(attacker: BattleUnit, move: 'attack' | SpellId, target: BattleUnit): HitForecast {
+export function hitForecast(attacker: BattleUnit, move: 'attack' | SpellId, target: BattleUnit, map?: BattleMap): HitForecast {
   const base = move === 'attack' ? attackDamage(attacker, target) : spellAmount(attacker, move, target)
   const { min, max } = damageRange(base, attacker)
-  const dodgePercent = canBeDodged(attacker, move) ? toPercent(dodgeChance(attacker, target)) : 0
+  const dodgePercent = canBeDodged(attacker, move) ? toPercent(dodgeChance(attacker, target, map)) : 0
   return { dodgePercent, minDamage: blockDamage(target, min), maxDamage: blockDamage(target, max) }
 }
 

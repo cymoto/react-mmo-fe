@@ -40,7 +40,7 @@ describe('lineTiles', () => {
   })
 
   it('stops before a wall', () => {
-    const battle = makeTestBattle([], { map: { cols: 8, rows: 6, walls: [{ x: 4, y: 2 }], lakes: [] } })
+    const battle = makeTestBattle([], { map: { cols: 8, rows: 6, walls: [{ x: 4, y: 2 }], lakes: [], forests: [] } })
     expect(lineTiles(battle.map, { x: 1, y: 2 }, { x: 1, y: 0 }).map(tileKey)).toEqual(['2,2', '3,2'])
   })
 })

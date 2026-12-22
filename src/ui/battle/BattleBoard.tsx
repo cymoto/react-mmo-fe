@@ -1,5 +1,5 @@
 /**
- * The grid: terrain tiles (grassy plains, mountains, lakes) with highlights
+ * The grid: terrain tiles (grassy plains, mountains, lakes, forests) with highlights
  * on top (blue where the picked adventurer can walk, red where the current
  * move can be used, orange where an aimed spell can be aimed), the gold
  * arrow, and the units drawn on top of it all.
@@ -10,7 +10,7 @@
 import { hasBarrier } from '../../battle/barrier'
 import { enemyTurnOrder } from '../../battle/enemyPhase'
 import type { Battle } from '../../battle/battleState'
-import { isLake, isWall, tileKey, type Tile } from '../../battle/grid'
+import { isForest, isLake, isWall, tileKey, type Tile } from '../../battle/grid'
 import { isIce } from '../../battle/iceWall'
 import type { BattleUnit } from '../../battle/units'
 import { ParryCard, SceneCard } from './FightCard'
@@ -84,7 +84,7 @@ function allTiles(cols: number, rows: number): Tile[] {
 function tileClass(battle: Battle, controls: BattleControls, tile: Tile): string {
   if (isIce(battle, tile)) return 'tile tile-ice'
   if (isWall(battle.map, tile)) return 'tile tile-mountain'
-  const terrain = isLake(battle.map, tile) ? 'tile tile-lake' : 'tile'
+  const terrain = isLake(battle.map, tile) ? 'tile tile-lake' : isForest(battle.map, tile) ? 'tile tile-forest' : 'tile'
   const highlight = highlightClass(battle, controls, tile)
   return highlight ? `${terrain} ${highlight}` : terrain
 }

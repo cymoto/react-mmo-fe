@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { findReachable, nextArrowPath, stepsToEverywhere } from '../paths'
 
-const open = { cols: 8, rows: 6, walls: [], lakes: [] }
-const walled = { cols: 8, rows: 6, walls: [{ x: 1, y: 0 }, { x: 1, y: 1 }], lakes: [] }
+const open = { cols: 8, rows: 6, walls: [], lakes: [], forests: [] }
+const walled = { cols: 8, rows: 6, walls: [{ x: 1, y: 0 }, { x: 1, y: 1 }], lakes: [], forests: [] }
 
 describe('findReachable', () => {
   it('reaches every tile within the move range, with the shortest path to each', () => {

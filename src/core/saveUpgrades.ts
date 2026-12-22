@@ -41,6 +41,7 @@ const UPGRADES: Record<number, (data: SaveData) => SaveData> = {
   18: upgradeToVersion19,
   19: upgradeToVersion20,
   20: upgradeToVersion21,
+  21: upgradeToVersion22,
 }
 
 /** If the data is an older save, fills in what newer versions added, one version at a time. Anything else passes through. */
@@ -387,6 +388,14 @@ function upgradeToVersion21(data: SaveData): SaveData {
   if (!battle) return { ...data, version: 21 }
   const units = Array.isArray(battle.units) ? battle.units.map((unit) => (isRecord(unit) ? { ...unit, hasteTurns: 0 } : unit)) : battle.units
   return { ...data, version: 21, activeQuest: { ...(quest as Record<string, unknown>), battle: { ...battle, units, ice: [] } } }
+}
+
+/** Version 22 added forests to battle maps. A battle under way in an old save has none. */
+function upgradeToVersion22(data: SaveData): SaveData {
+  const quest = data.activeQuest
+  const battle = isRecord(quest) && isRecord(quest.battle) ? quest.battle : null
+  if (!battle || !isRecord(battle.map)) return { ...data, version: 22 }
+  return { ...data, version: 22, activeQuest: { ...(quest as Record<string, unknown>), battle: { ...battle, map: { ...battle.map, forests: [] } } } }
 }
 
 /** A quest under way from before supplies, given none (and so is its battle, whose units use no ammo). */

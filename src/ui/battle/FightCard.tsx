@@ -32,6 +32,7 @@ const BACKGROUNDS: Record<Terrain, string> = {
   plains: '/art/tiles/grass.svg',
   mountain: '/art/tiles/mountain.svg',
   lake: '/art/tiles/lake.svg',
+  forest: '/art/tiles/forest.svg',
 }
 
 /** A played-back attack, spell or ability: what happened to each one affected, shown after the jump. */

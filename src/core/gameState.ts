@@ -31,8 +31,9 @@ import { SeededDice } from './random'
  * Version 19 made the secondary slot take only secondary weapons.
  * Version 20 added the map's tally and a fuller away report.
  * Version 21 added Haste and Ice Wall (a unit's Haste turns, a battle's ice).
+ * Version 22 added forests to battle maps.
  */
-export const SAVE_VERSION = 21
+export const SAVE_VERSION = 22
 
 /** What happened while the game was closed, shown once on Home. */
 export interface AwayEarnings {

@@ -276,6 +276,28 @@ const TILES = {
       'uuuuuuuuuuuuuuuu',
     ],
   },
+  /** Trees on grass. Anyone can walk here and shots fly through, but it's easier to dodge in the trees. */
+  forest: {
+    colors: { ...GRASS, t: '#2f6b2a', l: '#4a9a3a', k: '#6b4a2a', s: '#1f4a1c' },
+    rows: [
+      'gggggggggggggggg',
+      'ggtttgggggtttggg',
+      'gtllltgggtllltgg',
+      'tllllttsgtlllttg',
+      'tllltttsgtllttts',
+      'gttttttsggtttttg',
+      'ggsskssgggsskssg',
+      'gggkkgggggggkkgg',
+      'gggkkggtttggkkgg',
+      'gggggggtlltggggg',
+      'ggggggtllllttggg',
+      'ggggggtllltttsgg',
+      'gggggggtttttsggg',
+      'gggggggggkkggggg',
+      'gggggggggkkggggg',
+      'gggggggggggggggg',
+    ],
+  },
   /** Ice from the Ice Wall spell, on grass. Nobody can walk here or shoot through it, until it melts. */
   ice: {
     colors: { ...GRASS, i: '#9fd8f5', w: '#f0faff', b: '#5aa8dc' },

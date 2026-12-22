@@ -36,6 +36,19 @@ describe('generateTerrain', () => {
     }
   })
 
+  it('grows forests on plains in the middle, never on a mountain or lake', () => {
+    let forests = 0
+    for (const seed of SEEDS) {
+      const map = generateTerrain(new SeededDice(seed))
+      forests += map.forests.length
+      for (const tile of map.forests) {
+        expect(tile.x >= 2 && tile.x <= map.cols - 3).toBe(true)
+        expect(isBlocked(map, tile)).toBe(false)
+      }
+    }
+    expect(forests).toBeGreaterThan(0)
+  })
+
   it('is the same for the same seed, and different seeds make different maps', () => {
     expect(generateTerrain(new SeededDice(42))).toEqual(generateTerrain(new SeededDice(42)))
     const layouts = new Set(SEEDS.map((seed) => JSON.stringify(generateTerrain(new SeededDice(seed)))))

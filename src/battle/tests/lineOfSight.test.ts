@@ -9,7 +9,7 @@ import { makeTestBattle } from './testBattle'
 import { makeTestUnit } from './testUnit'
 
 /** A mountain at 2,0 and a lake at 2,2. */
-const map: BattleMap = { cols: 8, rows: 6, walls: [{ x: 2, y: 0 }], lakes: [{ x: 2, y: 2 }] }
+const map: BattleMap = { cols: 8, rows: 6, walls: [{ x: 2, y: 0 }], lakes: [{ x: 2, y: 2 }], forests: [] }
 const archer = (y: number) => makeTestUnit({ id: 'a1', tile: { x: 0, y }, attackRange: 4, mp: 10, maxMp: 10, spells: ['firebolt', 'fireball', 'lightning-bolt'] })
 const skeleton = (y: number) => makeTestUnit({ id: 'e1', side: 'enemy', tile: { x: 3, y }, hp: 30, maxHp: 30 })
 

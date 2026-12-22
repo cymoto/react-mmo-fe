@@ -8,7 +8,8 @@
  * - Every hit does at least 1.
  * - Physical hits can be dodged: 5% for each point of Agility the target has
  *   over the attacker, up to 50%. No dodging when the attacker is as quick
- *   or quicker. Magic can't be dodged, and a mortar's holder can't dodge.
+ *   or quicker. Standing in a forest adds 20% more. Magic can't be dodged,
+ *   and a mortar's holder can't dodge.
  * - Every hit is then rolled up or down by up to 30%. The attacker's Wisdom
  *   steadies their hand: 3% less spread per point, so 10 Wisdom always hits
  *   for the same amount. (A unit's `resistance` is its Wisdom.)
@@ -17,6 +18,8 @@
  */
 import type { SeededDice } from '../core/random'
 import type { BattleUnit } from './units'
+import { isForest, type BattleMap } from './grid'
+import { FOREST_DODGE } from '../config/terrain'
 import { BASE_DAMAGE, DODGE_PER_AGILITY, MAX_DODGE, MAX_DAMAGE_SPREAD, SPREAD_CUT_PER_WISDOM } from '../config/combat'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
@@ -37,11 +40,16 @@ export function magicDamageFrom(power: number, target: BattleUnit): number {
   return atLeastOne(BASE_DAMAGE + power - target.resistance)
 }
 
-/** The chance (0 to 0.5) that the target dodges this attacker's physical hit, from how much quicker the target is. */
-export function dodgeChance(attacker: BattleUnit, target: BattleUnit): number {
+/**
+ * The chance that the target dodges this attacker's physical hit: up to 0.5 from how much
+ * quicker the target is, plus FOREST_DODGE if the target stands in a forest on `map`.
+ * (With no map given, terrain doesn't count.)
+ */
+export function dodgeChance(attacker: BattleUnit, target: BattleUnit, map?: BattleMap): number {
   if (target.noDodge) return 0
   const quicker = Math.max(0, target.agility - attacker.agility)
-  return Math.min(MAX_DODGE, quicker * DODGE_PER_AGILITY)
+  const inTrees = map && isForest(map, target.tile) ? FOREST_DODGE : 0
+  return Math.min(MAX_DODGE, quicker * DODGE_PER_AGILITY) + inTrees
 }
 
 /** How far (0 to 0.3) the attacker's hits can roll up or down. A unit's resistance is its Wisdom. */
@@ -77,10 +85,10 @@ export interface AttackResult {
 
 /**
  * One normal attack. `halved` is true while the target is shielded (a quest
- * event can give the party a shield for the first enemy turn).
+ * event can give the party a shield for the first enemy turn). `map` lets a forest help the target dodge.
  */
-export function resolveAttack(attacker: BattleUnit, target: BattleUnit, dice: SeededDice, halved: boolean): AttackResult {
-  if (attacker.attackKind === 'physical' && dice.next() < dodgeChance(attacker, target)) {
+export function resolveAttack(attacker: BattleUnit, target: BattleUnit, dice: SeededDice, halved: boolean, map?: BattleMap): AttackResult {
+  if (attacker.attackKind === 'physical' && dice.next() < dodgeChance(attacker, target, map)) {
     return { dodged: true, damage: 0 }
   }
   const damage = rollDamage(attackDamage(attacker, target), attacker, dice)

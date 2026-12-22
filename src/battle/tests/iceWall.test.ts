@@ -26,7 +26,7 @@ describe('Ice Wall', () => {
   })
 
   it('leaves out tiles with someone standing on them, mountains and lakes', () => {
-    const battle = makeTestBattle([mage, knight, { ...skeleton, tile: { x: 3, y: 1 } }], { map: { cols: 8, rows: 6, walls: [], lakes: [{ x: 3, y: 3 }] } })
+    const battle = makeTestBattle([mage, knight, { ...skeleton, tile: { x: 3, y: 1 } }], { map: { cols: 8, rows: 6, walls: [], lakes: [{ x: 3, y: 3 }], forests: [] } })
     expect(iceTilesFor(battle, mage, { x: 3, y: 2 })).toEqual([{ x: 3, y: 2 }])
   })
 
@@ -56,7 +56,7 @@ describe('Ice Wall', () => {
   })
 
   it('never melts a real mountain', () => {
-    const map = { cols: 8, rows: 6, walls: [{ x: 5, y: 5 }], lakes: [] }
+    const map = { cols: 8, rows: 6, walls: [{ x: 5, y: 5 }], lakes: [], forests: [] }
     let battle = castSpellAt(makeTestBattle([mage, knight, skeleton], { map }), 'a1', 'ice-wall', { x: 3, y: 2 }, new SeededDice(1))
     for (let turn = 1; turn <= ICE_WALL_TURNS; turn++) battle = endTurn(battle, new SeededDice(turn))
     expect(isWall(battle.map, { x: 5, y: 5 })).toBe(true)

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../../core/random'
 import { damageRange, damageSpread, dodgeChance, magicDamage, physicalDamage, resolveAttack, rollDamage } from '../combat'
+import { FOREST_DODGE } from '../../config/terrain'
+import { hitForecast } from '../forecast'
+import { isBlocked } from '../grid'
+import { strike } from '../battleState'
+import { makeTestBattle } from './testBattle'
 import { makeTestUnit } from './testUnit'
 
 describe('damage', () => {
@@ -110,5 +115,42 @@ describe('damage randomness', () => {
       expect(damage).toBeGreaterThanOrEqual(7)
       expect(damage).toBeLessThanOrEqual(13)
     }
+  })
+})
+
+describe('forests', () => {
+  const map = { cols: 8, rows: 6, walls: [], lakes: [], forests: [{ x: 3, y: 0 }] }
+
+  it(`give whoever stands in one ${FOREST_DODGE * 100}% more chance to dodge`, () => {
+    const attacker = makeTestUnit({ agility: 3 })
+    const inTrees = makeTestUnit({ agility: 7, tile: { x: 3, y: 0 } })
+    const inField = makeTestUnit({ agility: 7, tile: { x: 4, y: 0 } })
+    expect(dodgeChance(attacker, inTrees, map)).toBeCloseTo(dodgeChance(attacker, inField, map) + FOREST_DODGE)
+    // Even someone slower than the attacker can hide in the trees.
+    expect(dodgeChance(makeTestUnit({ agility: 9 }), { ...inTrees, agility: 0 }, map)).toBeCloseTo(FOREST_DODGE)
+  })
+
+  it("don't help someone holding a mortar (they can't dodge at all)", () => {
+    expect(dodgeChance(makeTestUnit(), makeTestUnit({ noDodge: true, tile: { x: 3, y: 0 } }), map)).toBe(0)
+  })
+
+  it('show in the forecast', () => {
+    const target = makeTestUnit({ side: 'enemy', agility: 0, tile: { x: 3, y: 0 } })
+    expect(hitForecast(makeTestUnit({ agility: 5 }), 'attack', target, map).dodgePercent).toBe(FOREST_DODGE * 100)
+  })
+
+  it('make real attacks miss more', () => {
+    const attacker = makeTestUnit({ id: 'e1', side: 'enemy', tile: { x: 2, y: 0 } })
+    const hero = makeTestUnit({ id: 'a1', tile: { x: 3, y: 0 }, hp: 999, maxHp: 999 })
+    let dodges = 0
+    for (let seed = 1; seed <= 200; seed++) {
+      const battle = strike(makeTestBattle([attacker, hero], { map }), 'e1', 'a1', new SeededDice(seed))
+      if (battle.scenes.at(-1)?.results[0].change === 'dodge') dodges++
+    }
+    expect(dodges).toBeGreaterThan(20)
+  })
+
+  it('can be walked through', () => {
+    expect(isBlocked(map, { x: 3, y: 0 })).toBe(false)
   })
 })
