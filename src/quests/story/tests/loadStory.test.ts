@@ -87,6 +87,34 @@ describe('loadStory problems', () => {
     expect(load(event).problems).toEqual(['Event "good": "undead" is not a run tag'])
   })
 
+  it('reports a field an effect doesn’t use, like a typo', () => {
+    const event = { ...goodEvent(), choices: [{ label: 'Go', tags: ['bold'], chosen: [{ heal: 5, too: 'party' }] }] }
+    expect(load(event).problems).toEqual(['Event "good": effect "heal" has an unknown field "too"'])
+  })
+
+  it('reports effect values the game doesn’t know', () => {
+    const steps = [
+      { buffNextBattle: 'LCK', add: 1 },
+      { gainSupplies: 'gold', amount: 5 },
+      { spawn: 'dragon' },
+      { fight: 'nap' },
+      { enemyHp: 'lots' },
+    ]
+    const event = { ...goodEvent(), choices: [{ label: 'Go', tags: ['bold'], chosen: steps }] }
+    expect(load(event).problems).toEqual([
+      'Event "good": effect "buffNextBattle" has an unknown stat "LCK"',
+      'Event "good": effect "gainSupplies" has an unknown supply "gold"',
+      'Event "good": effect "spawn" has an unknown enemy "dragon"',
+      'Event "good": effect "fight" has an unknown start "nap"',
+      'Event "good": effect "enemyHp" needs a number',
+    ])
+  })
+
+  it('checks effects inside an if’s then and else too', () => {
+    const event = { ...goodEvent(), choices: [{ label: 'Go', tags: ['bold'], chosen: [{ if: { party: 1 }, then: [], else: [{ copper: 5, to: 'party' }] }] }] }
+    expect(load(event).problems).toEqual(['Event "good": effect "copper" has an unknown field "to"'])
+  })
+
   it('reports an event with no choices or more than 4', () => {
     expect(load({ ...goodEvent(), choices: [] }).problems).toEqual(['Event "good": needs 1 to 4 choices'])
   })

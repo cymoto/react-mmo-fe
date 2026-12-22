@@ -3,109 +3,92 @@
  *
  * A choice's "chosen" list is run one step at a time. A plain string is
  * narration. An object is an effect, and which effect it is comes from its
- * key: { "heal": 15, "to": "party" } is a heal. Each effect is one entry in the
- * EFFECTS table below, so a new kind of effect is one new entry.
+ * key: { "heal": 15, "to": "party" } is a heal.
+ *
+ * Every kind of effect is one entry in the EFFECTS table below. Each entry
+ * (an EffectType, see consequences/effectType.ts) keeps together the fields it
+ * reads, how the loader checks it, what it does, and the line the player sees
+ * about it. The rewards and consequences live in the consequences/ folder,
+ * grouped by what they change: the party, the next battle, or the rewards.
+ * A new kind of effect is one new entry in one of those groups.
  *
  * Effects change the context's working copy of the run (see context.ts).
  */
 import { checkCondition } from './conditions'
 import type { StoryContext } from './context'
 import { fillBlanks } from './fillBlanks'
-import { partyMembers, partyWords } from './party'
-import { statForCode } from './statCodes'
-import { findTargets } from './targets'
+import { partyWords } from './party'
 import type { Condition, Step } from './types'
+import type { EffectType } from './consequences/effectType'
+import { BATTLE_EFFECTS } from './consequences/battleConsequences'
+import { PARTY_EFFECTS } from './consequences/partyConsequences'
+import { REWARD_EFFECTS } from './consequences/rewardConsequences'
 
-type Effect = (step: Record<string, unknown>, ctx: StoryContext) => void
-
-const EFFECTS: Record<string, Effect> = {
+/** The effects that steer the story itself: narration, branches and tags. */
+const STORY_EFFECTS: Record<string, EffectType> = {
   /** Narration, the same as a plain string step. */
-  say: (step, ctx) => narrate(String(step.say), ctx),
-  /** Raise (or with a negative number, lower) a stat for the rest of the quest. */
-  stat: (step, ctx) => changeStat(step, ctx),
-  /** Get HP back now, up to max HP. */
-  heal: (step, ctx) => changeHp(step, ctx, Number(step.heal)),
-  /** Lose HP now, but never below 1. */
-  hurt: (step, ctx) => changeHp(step, ctx, -Number(step.hurt)),
-  /** Run "then" if the condition holds, else "else". */
-  /** Runs "then" or "else". A stat check here is a roll (see conditions.ts). */
-  if: (step, ctx) => runSteps(stepList(checkCondition(step.if as Condition, ctx, 'rolled') ? step.then : step.else), ctx),
-  /** Give the quest a tag that later choices can check with hasTag. */
-  addTag: (step, ctx) => {
-    if (!ctx.run.tags.includes(String(step.addTag))) ctx.run.tags.push(String(step.addTag))
+  say: { fields: [], run: (step, ctx) => narration(String(step.say), ctx) },
+  /** Runs "then" if the condition holds, else "else". A stat check here is a roll (see conditions.ts). */
+  if: {
+    fields: ['then', 'else'],
+    run: (step, ctx) => {
+      runSteps(stepList(checkCondition(step.if as Condition, ctx, 'rolled') ? step.then : step.else), ctx)
+      return undefined
+    },
   },
-  // The next five only write notes for the next battle. Battles come in phase 6.
-  fight: (step, ctx) => void ctx.run.nextFight.start.push(String(step.fight)),
-  spawn: (step, ctx) => addEnemies(ctx, String(step.spawn), countOf(step)),
-  remove: (step, ctx) => addEnemies(ctx, String(step.remove), -countOf(step)),
-  boss: (step, ctx) => void (ctx.run.nextFight.bossPercent += Number(step.boss)),
-  ready: (step, ctx) => {
-    for (const adventurer of findTargets(targetOf(step), ctx)) ctx.run.nextFight.ready.push({ move: String(step.ready), adventurer })
+  /** Gives the quest a tag that later choices and events can check with hasTag. */
+  addTag: {
+    fields: [],
+    run: (step, ctx) => {
+      if (!ctx.run.tags.includes(String(step.addTag))) ctx.run.tags.push(String(step.addTag))
+      return undefined
+    },
   },
 }
 
-/** Fields that go with an effect but aren't its name. */
-const HELPER_FIELDS = ['to', 'count', 'add', 'then', 'else', 'who']
+/** Every kind of effect, by name. */
+export const EFFECTS: Record<string, EffectType> = { ...STORY_EFFECTS, ...PARTY_EFFECTS, ...BATTLE_EFFECTS, ...REWARD_EFFECTS }
 
-/** Runs every step in order. */
+/** Runs every step in order. Each step's line for the player (if any) goes onto ctx.lines. */
 export function runSteps(steps: readonly Step[], ctx: StoryContext): void {
   for (const step of steps) runStep(step, ctx)
 }
 
 function runStep(step: Step, ctx: StoryContext): void {
   if (typeof step === 'string') {
-    narrate(step, ctx)
+    ctx.lines.push(narration(step, ctx))
     return
   }
   const name = effectName(step)
   // Unknown effects do nothing here. The loader reports them when the game starts.
-  if (name) EFFECTS[name](step, ctx)
+  const line = name ? EFFECTS[name].run(step, ctx) : undefined
+  if (line) ctx.lines.push(line)
 }
 
 /** Which effect a step is ("say" for plain text), or undefined if it isn't one the table knows. */
 export function effectName(step: Step): string | undefined {
   if (typeof step === 'string') return 'say'
-  return Object.keys(step).find((key) => !HELPER_FIELDS.includes(key) && key in EFFECTS)
-}
-
-/** Adds a line of narration with the quest's and the party's blanks filled. */
-function narrate(text: string, ctx: StoryContext): void {
-  ctx.lines.push(fillBlanks(text, { ...ctx.words, ...partyWords(ctx) }))
-}
-
-function changeStat(step: Record<string, unknown>, ctx: StoryContext): void {
-  const stat = statForCode(step.stat)
-  if (!stat) return
-  for (const id of findTargets(targetOf(step), ctx)) {
-    const bonus = ctx.run.statBonus[id] ?? {}
-    ctx.run.statBonus[id] = { ...bonus, [stat]: (bonus[stat] ?? 0) + Number(step.add ?? 0) }
-  }
+  return Object.keys(step).find((key) => key in EFFECTS)
 }
 
 /**
- * Adds (or with a negative amount, takes) HP, kept between 1 and max HP.
- * Someone at 0 HP has fallen (in a battle, from phase 6), and story effects leave them alone.
+ * Problems with one effect step, for the loader: fields the effect doesn't use
+ * (often a typo) and values it doesn't know. Empty when the step is fine.
  */
-function changeHp(step: Record<string, unknown>, ctx: StoryContext, amount: number): void {
-  const targets = findTargets(targetOf(step), ctx)
-  for (const member of partyMembers(ctx)) {
-    if (!targets.includes(member.id) || member.hp <= 0) continue
-    ctx.run.hp[member.id] = Math.min(member.maxHp, Math.max(1, member.hp + amount))
-  }
+export function effectProblems(step: Record<string, unknown>): string[] {
+  const name = effectName(step)
+  if (!name) return []
+  const type = EFFECTS[name]
+  const unknownFields = Object.keys(step).filter((key) => key !== name && !type.fields.includes(key))
+  return [
+    ...unknownFields.map((field) => `effect "${name}" has an unknown field "${field}"`),
+    ...(type.check?.(step) ?? []).map((problem) => `effect "${name}" ${problem}`),
+  ]
 }
 
-function addEnemies(ctx: StoryContext, enemy: string, count: number): void {
-  const enemies = ctx.run.nextFight.enemies
-  enemies[enemy] = (enemies[enemy] ?? 0) + count
-}
-
-/** "count" defaults to 1. */
-function countOf(step: Record<string, unknown>): number {
-  return typeof step.count === 'number' ? step.count : 1
-}
-
-function targetOf(step: Record<string, unknown>): string | undefined {
-  return typeof step.to === 'string' ? step.to : undefined
+/** A line of narration with the quest's and the party's blanks filled. */
+function narration(text: string, ctx: StoryContext): string {
+  return fillBlanks(text, { ...ctx.words, ...partyWords(ctx) })
 }
 
 function stepList(value: unknown): Step[] {

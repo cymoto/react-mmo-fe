@@ -10,10 +10,13 @@ import type { Adventurer } from '../../heroes/adventurers'
 import type { SeededDice } from '../../core/random'
 import type { Stats } from '../../heroes/stats'
 import type { Words } from './fillBlanks'
+import type { Supplies } from '../../map/resources'
+import type { QuestReward } from '../questBoard'
 
 /**
- * Notes for the next battle. Battles come in phase 6, so for now these are only written down.
- * They come from effects like { "fight": "ambush" } or { "spawn": "bone_hound", "count": 2 }.
+ * Notes for the next battle, written by quest effects like { "fight": "ambush" },
+ * { "spawn": "bone_hound", "count": 2 } or { "buffNextBattle": "STR", "add": 1 }.
+ * The battle reads them when it starts (see battle/setup.ts), and then they're cleared.
  */
 export interface NextFight {
   /** How the fight starts: "ambush" (enemies first), "headstart" (you first), "shield" or "slow". */
@@ -22,6 +25,12 @@ export interface NextFight {
   enemies: Record<string, number>
   /** The boss's HP goes up or down by this many percent. */
   bossPercent: number
+  /** Every minion's HP goes up or down by this many percent (not the boss's). */
+  enemyHp: number
+  /** Every minion's attack goes up or down by this many percent (not the boss's). */
+  enemyAttack: number
+  /** Stat changes that only last the next battle, by adventurer id, like { a1: { strength: 1 } }. */
+  buffs: Record<string, Partial<Stats>>
   /** Moves that start ready, like { move: 'ult', adventurer: 'a3' }. */
   ready: { move: string; adventurer: string }[]
 }
@@ -37,6 +46,10 @@ export interface StoryRun {
   /** Tags the quest picked up, like "wolf_friends", that later choices can check. */
   tags: string[]
   nextFight: NextFight
+  /** The supplies the party carries (arrows, gunpowder...). Events can add or take some. */
+  supplies: Supplies
+  /** What the quest pays when the party comes home. Events can raise or lower the copper. */
+  reward: QuestReward
 }
 
 export interface StoryContext {
@@ -53,7 +66,7 @@ export interface StoryContext {
 }
 
 export function emptyNextFight(): NextFight {
-  return { start: [], enemies: {}, bossPercent: 0, ready: [] }
+  return { start: [], enemies: {}, bossPercent: 0, ready: [], enemyHp: 0, enemyAttack: 0, buffs: {} }
 }
 
 /** A deep copy of a run, so effects can change it without touching the saved state. */

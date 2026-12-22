@@ -27,6 +27,11 @@
             {
               "heal": 15,
               "to": "party"
+            },
+            {
+              "buffNextBattle": "FAI",
+              "add": 1,
+              "to": "party"
             }
           ],
           "outvoted": [
@@ -47,6 +52,14 @@
             },
             {
               "boss": 10
+            },
+            {
+              "gainSupplies": "gunpowder",
+              "amount": 2
+            },
+            {
+              "gainSupplies": "arrows",
+              "amount": 5
             }
           ],
           "outvoted": [
@@ -140,6 +153,9 @@
             {
               "ready": "ult",
               "to": "best_STR"
+            },
+            {
+              "copper": 150
             }
           ],
           "outvoted": [
@@ -218,6 +234,9 @@
                   "boss": -5
                 }
               ]
+            },
+            {
+              "copper": -100
             }
           ],
           "outvoted": [
@@ -246,6 +265,11 @@
                 {
                   "hurt": 12,
                   "to": "random"
+                },
+                "A bundle of arrows goes into the river with them.",
+                {
+                  "loseSupplies": "arrows",
+                  "amount": 4
                 }
               ]
             }
@@ -310,8 +334,8 @@
           "chosen": [
             "He leans on whoever helped and limps along with you. At the next milestone he presses a whetstone into each helper's hand.",
             {
-              "stat": "STR",
-              "add": 5,
+              "buffNextBattle": "STR",
+              "add": 2,
               "to": "voters"
             },
             {
@@ -431,6 +455,11 @@
                 "There are enough of you to fight clear, but the next fight still finds you shaken.",
                 {
                   "fight": "ambush"
+                },
+                {
+                  "buffNextBattle": "AGI",
+                  "add": -1,
+                  "to": "voters"
                 }
               ],
               "else": [
@@ -490,6 +519,10 @@
               "stat": "FAI",
               "add": 1,
               "to": "best_FAI"
+            },
+            "Without the charm, the skeletons in the ditch fall apart a little.",
+            {
+              "enemyHp": -10
             }
           ],
           "outvoted": [
@@ -620,6 +653,9 @@
                   "to": "party"
                 }
               ]
+            },
+            {
+              "copper": -50
             }
           ],
           "outvoted": [
@@ -645,6 +681,10 @@
             {
               "hurt": 5,
               "to": "party"
+            },
+            {
+              "gainSupplies": "gunpowder",
+              "amount": 5
             }
           ],
           "outvoted": [
@@ -715,7 +755,7 @@
               "to": "best_DEF"
             },
             {
-              "stat": "STR",
+              "buffNextBattle": "STR",
               "add": 2,
               "to": "voters"
             }
@@ -908,6 +948,16 @@
             },
             {
               "addTag": "helped_merchant"
+            },
+            {
+              "buffNextBattle": "DEF",
+              "add": 1,
+              "to": "best_DEF"
+            },
+            {
+              "buffNextBattle": "AGI",
+              "add": 1,
+              "to": "best_AGI"
             }
           ],
           "outvoted": [
@@ -932,6 +982,9 @@
             {
               "spawn": "skeleton",
               "count": 1
+            },
+            {
+              "copper": 300
             }
           ],
           "outvoted": [
@@ -952,6 +1005,14 @@
             {
               "heal": 10,
               "to": "party"
+            },
+            "You also buy a bundle of arrows.",
+            {
+              "gainSupplies": "arrows",
+              "amount": 5
+            },
+            {
+              "copper": -100
             }
           ],
           "outvoted": [
@@ -1203,6 +1264,9 @@
             },
             {
               "boss": 10
+            },
+            {
+              "enemyAttack": 10
             }
           ],
           "outvoted": [
@@ -1265,6 +1329,10 @@
             },
             {
               "fight": "headstart"
+            },
+            {
+              "gainSupplies": "gunpowder",
+              "amount": 4
             }
           ],
           "outvoted": [
@@ -1383,6 +1451,10 @@
             },
             {
               "boss": -10
+            },
+            {
+              "gainSupplies": "reverence",
+              "amount": 5
             }
           ],
           "outvoted": [
@@ -1470,6 +1542,9 @@
             },
             {
               "addTag": "wolf_friends"
+            },
+            {
+              "enemyHp": -10
             }
           ],
           "outvoted": [
@@ -1538,6 +1613,11 @@
                 {
                   "ready": "ult",
                   "to": "voters"
+                },
+                {
+                  "buffNextBattle": "STR",
+                  "add": 2,
+                  "to": "best_STR"
                 }
               ],
               "else": [
@@ -1549,6 +1629,11 @@
                 {
                   "hurt": 15,
                   "to": "random"
+                },
+                {
+                  "buffNextBattle": "STR",
+                  "add": 2,
+                  "to": "best_STR"
                 }
               ]
             }
@@ -1628,6 +1713,9 @@
             },
             {
               "boss": -15
+            },
+            {
+              "enemyHp": 10
             }
           ],
           "outvoted": [
@@ -1668,6 +1756,11 @@
                 {
                   "stat": "DEF",
                   "add": 2,
+                  "to": "party"
+                },
+                {
+                  "buffNextBattle": "AGI",
+                  "add": -1,
                   "to": "party"
                 }
               ],
@@ -1998,6 +2091,11 @@
                 {
                   "heal": 10,
                   "to": "party"
+                },
+                "She also gives you the last of her blasting powder.",
+                {
+                  "gainSupplies": "gunpowder",
+                  "amount": 3
                 }
               ],
               "else": [
@@ -2099,6 +2197,11 @@
                 {
                   "hurt": 20,
                   "to": "strongest"
+                },
+                {
+                  "buffNextBattle": "AGI",
+                  "add": -2,
+                  "to": "strongest"
                 }
               ]
             }
@@ -2132,6 +2235,9 @@
                   "to": "voters"
                 }
               ]
+            },
+            {
+              "copper": -150
             }
           ],
           "outvoted": [
@@ -2153,6 +2259,10 @@
               "stat": "AGI",
               "add": 2,
               "to": "best_STR"
+            },
+            {
+              "loseSupplies": "gunpowder",
+              "amount": 1
             }
           ],
           "outvoted": [
@@ -2187,7 +2297,7 @@
           "chosen": [
             "He eats everything, sack and all, and waves you across. Empty stomachs make for slow feet.",
             {
-              "stat": "AGI",
+              "buffNextBattle": "AGI",
               "add": -1,
               "to": "party"
             }
@@ -2327,6 +2437,9 @@
             "The shoreline path is muddy and slow, and {villain} hears you are coming.",
             {
               "boss": 5
+            },
+            {
+              "enemyHp": 10
             }
           ],
           "outvoted": [
@@ -2348,7 +2461,7 @@
                 "Two blows crack the ice, a third cracks the skull. The staff shatters into harmless snow.",
                 {
                   "remove": "ice_wizard",
-                  "count": 2
+                  "count": 1
                 },
                 {
                   "stat": "STR",
@@ -2444,6 +2557,9 @@
             },
             {
               "fight": "slow"
+            },
+            {
+              "enemyAttack": -10
             }
           ],
           "outvoted": [
@@ -2574,6 +2690,10 @@
               "stat": "STR",
               "add": 2,
               "to": "best_STR"
+            },
+            {
+              "loseSupplies": "gunpowder",
+              "amount": 2
             }
           ],
           "outvoted": [
@@ -2677,6 +2797,10 @@
               "stat": "AGI",
               "add": 2,
               "to": "best_AGI"
+            },
+            {
+              "loseSupplies": "arrows",
+              "amount": 3
             }
           ],
           "outvoted": [
@@ -2716,7 +2840,7 @@
               "then": [
                 "Nobody makes a sound. You feel very light on your feet afterwards.",
                 {
-                  "stat": "AGI",
+                  "buffNextBattle": "AGI",
                   "add": 2,
                   "to": "party"
                 }
@@ -2770,6 +2894,9 @@
             "You leave a honeycomb by his nose. In the next fight, a tree trunk comes crashing into the enemy line from somewhere.",
             {
               "fight": "shield"
+            },
+            {
+              "enemyHp": -10
             }
           ],
           "outvoted": [
@@ -2802,12 +2929,12 @@
           "chosen": [
             "Edges you could shave with. {voters} insist on doing theirs twice.",
             {
-              "stat": "STR",
+              "buffNextBattle": "STR",
               "add": 3,
               "to": "voters"
             },
             {
-              "stat": "STR",
+              "buffNextBattle": "STR",
               "add": 1,
               "to": "nonvoters"
             }
@@ -2830,12 +2957,12 @@
           "chosen": [
             "Every buckle fixed, every plate straightened.",
             {
-              "stat": "DEF",
+              "buffNextBattle": "DEF",
               "add": 3,
               "to": "voters"
             },
             {
-              "stat": "DEF",
+              "buffNextBattle": "DEF",
               "add": 1,
               "to": "nonvoters"
             }
@@ -2868,6 +2995,10 @@
               "stat": "STR",
               "add": 1,
               "to": "best_STR"
+            },
+            {
+              "gainSupplies": "gunpowder",
+              "amount": 5
             }
           ],
           "outvoted": [
@@ -2904,6 +3035,11 @@
             {
               "stat": "FAI",
               "add": 3,
+              "to": "voters"
+            },
+            {
+              "buffNextBattle": "STR",
+              "add": 1,
               "to": "voters"
             }
           ],
@@ -3083,6 +3219,11 @@
             },
             {
               "fight": "headstart"
+            },
+            "Some of the powder gets soaked.",
+            {
+              "loseSupplies": "gunpowder",
+              "amount": 2
             }
           ],
           "outvoted": [
@@ -3108,6 +3249,10 @@
             {
               "ready": "ult",
               "to": "best_FAI"
+            },
+            "The mud the storm leaves behind slows whatever is waiting ahead.",
+            {
+              "fight": "slow"
             }
           ],
           "outvoted": [
@@ -3153,6 +3298,10 @@
             },
             {
               "addTag": "helped_travellers"
+            },
+            {
+              "gainSupplies": "reverence",
+              "amount": 5
             }
           ],
           "outvoted": [
@@ -3366,6 +3515,13 @@
             {
               "spawn": "powder_keg",
               "count": 1
+            },
+            {
+              "gainSupplies": "gunpowder",
+              "amount": 5
+            },
+            {
+              "copper": 300
             }
           ],
           "outvoted": [
@@ -3847,6 +4003,10 @@
             {
               "spawn": "ice_wizard",
               "count": 2
+            },
+            {
+              "gainSupplies": "crystals",
+              "amount": 5
             }
           ],
           "outvoted": [
@@ -3994,6 +4154,10 @@
               "stat": "FAI",
               "add": 2,
               "to": "best_FAI"
+            },
+            {
+              "remove": "necromancer",
+              "count": 1
             }
           ],
           "outvoted": [
@@ -4520,6 +4684,11 @@
             },
             {
               "boss": -10
+            },
+            {
+              "buffNextBattle": "DEF",
+              "add": 2,
+              "to": "best_DEF"
             }
           ],
           "outvoted": [
@@ -4571,6 +4740,9 @@
                   "to": "party"
                 }
               ]
+            },
+            {
+              "copper": -100
             }
           ],
           "outvoted": [
@@ -4693,6 +4865,9 @@
                   "to": "party"
                 }
               ]
+            },
+            {
+              "copper": -200
             }
           ],
           "outvoted": [
@@ -4753,6 +4928,10 @@
               "stat": "FAI",
               "add": -2,
               "to": "best_FAI"
+            },
+            {
+              "loseSupplies": "reverence",
+              "amount": 3
             }
           ],
           "outvoted": [
@@ -4847,6 +5026,9 @@
             "The map shows a back way in. {villain} won't see you coming.",
             {
               "boss": -10
+            },
+            {
+              "fight": "headstart"
             }
           ],
           "outvoted": [
@@ -4873,6 +5055,9 @@
                 "It never comes back. {villain} must have caught it, and now knows you're coming.",
                 {
                   "boss": 5
+                },
+                {
+                  "enemyHp": 10
                 }
               ]
             }
@@ -4979,13 +5164,29 @@
           "chosen": [
             "Good stones. {voters} sharpen everything they carry.",
             {
-              "stat": "STR",
+              "buffNextBattle": "STR",
               "add": 2,
               "to": "voters"
             }
           ],
           "outvoted": [
             "{voter} tests an edge on a thumb."
+          ]
+        },
+        {
+          "label": "Take the arrows",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "A whole crate of fresh arrows, still smelling of pine.",
+            {
+              "gainSupplies": "arrows",
+              "amount": 10
+            }
+          ],
+          "outvoted": [
+            "{voter} counts the arrows twice."
           ]
         }
       ],

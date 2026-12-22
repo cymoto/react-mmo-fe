@@ -243,7 +243,8 @@ export function choiceOddsAt(state: GameState, choiceIndex: number): ChoiceOdds 
 
 /** Just the parts of a quest that story effects change. */
 function runOf(quest: StoryRun): StoryRun {
-  return { party: quest.party, hp: quest.hp, statBonus: quest.statBonus, tags: quest.tags, nextFight: quest.nextFight }
+  const { party, hp, statBonus, tags, nextFight, supplies, reward } = quest
+  return { party, hp, statBonus, tags, nextFight, supplies, reward }
 }
 
 /**

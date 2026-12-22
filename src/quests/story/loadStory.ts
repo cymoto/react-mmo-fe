@@ -4,10 +4,11 @@
  *
  * Anything with a problem is left out, so one broken event can't break a quest.
  * Every tag used anywhere must be on the tag list in pieces.json, and every
- * effect, condition, target and blank must be one the game knows.
+ * effect, condition, target and blank must be one the game knows. Each effect
+ * also may only have the fields its type reads, with values it knows.
  */
 import { innerConditions, isKnownCondition } from './conditions'
-import { effectName } from './effects'
+import { effectName, effectProblems } from './effects'
 import { blanksIn } from './fillBlanks'
 import { LOCATION_BLANKS, MAX_CHOICES } from './composeEvent'
 import { locationsFor } from './pickLocation'
@@ -135,6 +136,8 @@ class ContentChecker {
       return
     }
     if (typeof step.to === 'string' && !isKnownTarget(step.to)) this.note(`unknown target "${step.to}"`)
+    // Each effect type checks its own fields and values (see consequences/effectType.ts).
+    effectProblems(step).forEach((problem) => this.note(problem))
     if (name === 'say') this.checkBlanks(String(step.say))
     if (name === 'addTag') this.checkRunTag(String(step.addTag))
     if (name === 'if') {

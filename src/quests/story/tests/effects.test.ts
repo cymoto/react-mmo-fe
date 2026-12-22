@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { maxHp } from '../../../heroes/stats'
 import { makeTestAdventurer } from '../../../heroes/tests/testAdventurer'
+import { emptyNextFight } from '../context'
 import { effectName, runSteps } from '../effects'
 import { makeTestContext } from './testContext'
 
@@ -81,6 +82,7 @@ describe('next fight effects', () => {
       ctx,
     )
     expect(ctx.run.nextFight).toEqual({
+      ...emptyNextFight(),
       start: ['ambush'],
       enemies: { bone_hound: 2, skeleton: -1 },
       bossPercent: -5,

@@ -37,7 +37,16 @@ describe('enemyLineup', () => {
   })
 
   it('ignores enemy kinds it doesn’t know, and never goes below none', () => {
-    expect(enemyLineup(['undead'], 1, { dragon: 3, skeleton: -5 })).toEqual(['skeleton_archer'])
+    expect(enemyLineup(['undead'], 1, { dragon: 3, skeleton: -5 })).toEqual([])
+  })
+
+  it('takes other minions (from the back) when there aren’t enough of the kind to take away, so fewer always means fewer', () => {
+    expect(enemyLineup(['troll'], 2, { skeleton: -1 })).toEqual(['club_troll', 'rock_troll'])
+    expect(enemyLineup(['undead'], 2, { skeleton_archer: -2 })).toEqual(['skeleton'])
+  })
+
+  it('adds new minions before taking any away, so a spawn and a remove of different kinds both count', () => {
+    expect(enemyLineup(['troll'], 1, { skeleton: -1, bone_hound: 1 })).toEqual(['club_troll', 'rock_troll'])
   })
 })
 
@@ -78,3 +87,27 @@ describe('createBattle', () => {
     expect(battleFor()).toEqual(battleFor())
   })
 })
+
+describe('createBattle with next-battle changes from quest events', () => {
+  it('adds next-battle buffs on top of the quest’s stat changes, for that hero only', () => {
+    const plain = battleFor().units.find((unit) => unit.id === 'a1')!
+    const buffed = battleFor({
+      statBonus: { a1: { strength: 1 } },
+      nextFight: { ...emptyNextFight(), buffs: { a1: { strength: 2 } } },
+    })
+    expect(buffed.units.find((unit) => unit.id === 'a1')!.attack).toBe(plain.attack + 3)
+    expect(buffed.units.find((unit) => unit.id === 'a2')!.attack).toBe(battleFor().units.find((unit) => unit.id === 'a2')!.attack)
+  })
+
+  it('makes the minions tougher or weaker by enemyHp and enemyAttack, but not the boss', () => {
+    const plain = battleFor()
+    const tougher = battleFor({ nextFight: { ...emptyNextFight(), enemyHp: 50, enemyAttack: -50 } })
+    const minion = (battle: ReturnType<typeof battleFor>) => battle.units.find((unit) => unit.id === 'e1')!
+    const boss = (battle: ReturnType<typeof battleFor>) => battle.units.find((unit) => unit.id === 'boss')!
+    expect(minion(tougher).maxHp).toBe(Math.round(minion(plain).maxHp * 1.5))
+    expect(minion(tougher).hp).toBe(minion(tougher).maxHp)
+    expect(minion(tougher).attack).toBe(Math.round(minion(plain).attack * 0.5))
+    expect(boss(tougher).maxHp).toBe(boss(plain).maxHp)
+  })
+})
+

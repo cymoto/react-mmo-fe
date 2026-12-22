@@ -2,6 +2,7 @@ import { LOCAL_PLAYER } from '../core/actions'
 import { findAdventurer } from '../heroes/adventurers'
 import { choiceOddsAt, type ActiveQuest } from '../quests/questRun'
 import { describeOdds, type ChoiceOdds } from '../quests/story/odds'
+import { nextFightSummary } from '../quests/story/consequences/nextFightSummary'
 import { maxHp, STAT_INFO, STAT_NAMES, type Stats } from '../heroes/stats'
 import { eventArt } from './art'
 import { BattleView } from './battle/BattleView'
@@ -41,6 +42,7 @@ function EventStop({ quest, game }: { quest: ActiveQuest; game: Game }) {
   return (
     <>
       <PartyStatus quest={quest} game={game} />
+      <NextBattle quest={quest} game={game} />
       <article className="story-card">
         {/* The event's pixel picture from Quest; events saved before pictures have none. */}
         {quest.event.image && <img className="story-scene" src={eventArt(quest.event.image)} alt="" />}
@@ -113,6 +115,22 @@ function PartyStatus({ quest, game }: { quest: ActiveQuest; game: Game }) {
         )
       })}
     </ul>
+  )
+}
+
+/**
+ * What the quest's choices so far changed about the battle at the end, like
+ * "+2 Bone hound" or "Mira +1 STR" (see quests/story/consequences/nextFightSummary.ts).
+ * Nothing shows until a choice changes something. Saves from before version 27 have
+ * no buffs or enemy percents, but the save upgrade fills those in.
+ */
+function NextBattle({ quest, game }: { quest: ActiveQuest; game: Game }) {
+  const lines = nextFightSummary(quest.nextFight, game.state.adventurers)
+  if (lines.length === 0) return null
+  return (
+    <div className="story-next-fight">
+      <strong>Next battle:</strong> {lines.join(' · ')}
+    </div>
   )
 }
 
