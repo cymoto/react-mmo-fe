@@ -15,6 +15,7 @@ import { secondsUntilNextConvoy } from '../countdowns'
 import { formatDuration } from '../formatDuration'
 import type { Game } from '../useGame'
 import { formatPercent } from '../wording'
+import { buildingPreview } from './buildingPreview'
 import { rateText } from './rateText'
 import { ResourceAmounts, ResourceIcon } from './ResourceIcon'
 
@@ -72,10 +73,11 @@ const HELPS: Partial<Record<BuildingKind, string>> = {
   stable: `Each one makes this village's convoys ${percentCut(STABLE_TRIP_KEEP)}% faster (never under ${CONVOY_MIN_TRIP_SECONDS / 60} minutes)`,
 }
 
-/** One building: how many there are, what each makes, its price and a Build button. */
+/** One building: how many there are, what each makes (or, for a garrison or stable, what one more would change), its price and a Build button. */
 function BuildingCard({ game, village, kind }: { game: Game; village: Village; kind: BuildingKind }) {
   const info = BUILDINGS[kind]
   const cost = buildingCost(village, kind)
+  const preview = buildingPreview(village, kind)
   const build = () => game.send({ type: 'buyBuilding', village: village.id, building: kind, player: LOCAL_PLAYER })
   return (
     <li className="shop-card">
@@ -91,6 +93,7 @@ function BuildingCard({ game, village, kind }: { game: Game; village: Village; k
             HELPS[kind]
           )}
         </p>
+        {preview && <p className="shop-detail">{preview}</p>}
         <p className="shop-detail">
           Price: <strong>{formatCoins(cost)}</strong>
         </p>

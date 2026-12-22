@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildingCost, newVillage, produce, villageRates } from '../villages'
+import { buildingCost, newVillage, produce, villageRates, withOneMore } from '../villages'
 import { testVillage, withBuildings } from './testMap'
 
 describe('a new village', () => {
@@ -36,6 +36,23 @@ describe('buildingCost', () => {
     const withTwo = withBuildings(village, { copperMine: 2 })
     expect(buildingCost(withTwo, 'copperMine')).toBe(13_225)
     expect(buildingCost(withTwo, 'fletcher')).toBe(10_000)
+  })
+
+  it('garrisons and stables double in price with each one already in the village', () => {
+    const village = testVillage()
+    expect(buildingCost(village, 'garrison')).toBe(20_000)
+    expect(buildingCost(withBuildings(village, { garrison: 1 }), 'garrison')).toBe(40_000)
+    expect(buildingCost(withBuildings(village, { garrison: 3 }), 'garrison')).toBe(160_000)
+    expect(buildingCost(withBuildings(village, { stable: 2 }), 'stable')).toBe(60_000)
+  })
+})
+
+describe('withOneMore', () => {
+  it('is the village with one more of that building, to see what building it would change', () => {
+    const village = testVillage({ garrison: 1 })
+    expect(withOneMore(village, 'garrison').buildings.garrison).toBe(2)
+    expect(withOneMore(village, 'garrison').buildings.stable).toBe(village.buildings.stable)
+    expect(village.buildings.garrison).toBe(1)
   })
 })
 

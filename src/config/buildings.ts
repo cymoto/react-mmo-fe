@@ -5,7 +5,8 @@
  * - name: shown on the map.
  * - firstCost: the price of the first one in a village, in copper (10,000 = 100 bronze).
  * - priceGrowth: each one after that in the same village costs this many
- *   times the last (1.15 = 15% more).
+ *   times the last (1.15 = 15% more). Garrisons and stables double (2), so
+ *   stacking lots of them in one village gets expensive fast.
  * - makes / perSecond: the resource it makes, and how much each second.
  *   A garrison makes nothing; it guards the village and its road instead (see map.ts).
  *   A stable makes nothing either; it makes the village's convoys faster (see map.ts).
@@ -20,6 +21,6 @@ export const BUILDINGS = {
   fletcher: { name: 'Fletcher', firstCost: 10_000, priceGrowth: 1.15, makes: 'arrows', perSecond: 0.1 },
   mageOutpost: { name: 'Mage outpost', firstCost: 20_000, priceGrowth: 1.15, makes: 'crystals', perSecond: 0.1 },
   temple: { name: 'Temple', firstCost: 15_000, priceGrowth: 1.15, makes: 'reverence', perSecond: 0.1 },
-  garrison: { name: 'Garrison', firstCost: 20_000, priceGrowth: 1.15, makes: null, perSecond: 0 },
-  stable: { name: 'Stable', firstCost: 15_000, priceGrowth: 1.15, makes: null, perSecond: 0 },
+  garrison: { name: 'Garrison', firstCost: 20_000, priceGrowth: 2, makes: null, perSecond: 0 },
+  stable: { name: 'Stable', firstCost: 15_000, priceGrowth: 2, makes: null, perSecond: 0 },
 } satisfies Record<string, BuildingInfo>
