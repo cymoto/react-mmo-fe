@@ -59,15 +59,16 @@ Draw the enemy, its clothes and its weapon all together.
 Every frame is **48 x 48 pixels**. There are always **4 frames across**, so every sheet is
 **192 pixels wide** (4 x 48). How tall it is depends on how many rows it has.
 
-### Hero sheets (body, armor, weapons): 192 x 240 pixels, 5 rows
+### Hero sheets (body, armor, weapons): 192 x 288 pixels, 6 rows
 
 | Row | Pixels from the top | Name | What it shows |
 | --- | --- | --- | --- |
 | 1 | 0 to 47 | `idle` | Standing still, breathing (the body sinks 1 pixel in frames 3 and 4). |
 | 2 | 48 to 95 | `walk` | Walking: legs step forward and back, arms swing. |
 | 3 | 96 to 143 | `swing` | A melee attack: arm up behind the head (frames 1-2), then chop forward and down (frames 3-4). |
-| 4 | 144 to 191 | `shoot` | Aiming forward at shoulder height with both hands (bows, guns, throwing). |
-| 5 | 192 to 239 | `cast` | Raising the hands forward to cast a spell. |
+| 4 | 144 to 191 | `shoot-bow` | Shooting a bow: nock an arrow, draw the string back, let go (frame 4). |
+| 5 | 192 to 239 | `shoot-gun` | Firing a gun (musket, hand crossbow, mortar): raise it, aim at the shoulder, fire and kick back (frame 4). |
+| 6 | 240 to 287 | `cast` | Raising the hands forward to cast a spell. |
 
 Frame columns are the same on every sheet:
 
@@ -98,7 +99,7 @@ Use these. They're made to be painted over.
 
 | File | Size | What it's for |
 | --- | --- | --- |
-| [`templates/hero-template.png`](templates/hero-template.png) | 192 x 240 | Open this to draw a body, armor or weapon sheet. See-through, faint guide marks. |
+| [`templates/hero-template.png`](templates/hero-template.png) | 192 x 288 | Open this to draw a body, armor or weapon sheet. See-through, faint guide marks. |
 | [`templates/enemy-template.png`](templates/enemy-template.png) | 192 x 96 | Open this to draw an enemy sheet. See-through, faint guide marks. |
 | [`templates/hero-template-guide.png`](templates/hero-template-guide.png) | big | The hero marks 4 times bigger, with labels. Keep it open next to your drawing. |
 | [`templates/enemy-template-guide.png`](templates/enemy-template-guide.png) | big | The enemy marks 4 times bigger, with labels. |
@@ -108,7 +109,7 @@ and paint over that. It's already the right size and in the right poses.
 
 ### Hero guide
 
-![Hero sheet guide: 4 frames across, rows idle, walk, swing, shoot, cast, with the hands and feet marked](templates/hero-template-guide.png)
+![Hero sheet guide: 4 frames across, rows idle, walk, swing, shoot-bow, shoot-gun, cast, with the hands and feet marked](templates/hero-template-guide.png)
 
 ### Enemy guide
 
@@ -152,7 +153,7 @@ These are always the same:
 
 Draw armor **in the same pose as the body** in every frame: same head position, same arms, same
 legs. Draw a weapon **with its grip on the red front hand** (and touching the blue back hand
-for two-handed weapons), in every frame, even in rows that aren't its attack.
+for two-handed weapons), in every frame of the rows it draws (idle, walk, cast and its attack; see the weapon list below).
 
 ### Row 1: idle
 
@@ -187,7 +188,7 @@ In frames 1 and 2 the front arm is raised **behind the head** (the hand is at he
 so in those two frames the head covers the arm. Weapons point: back over the shoulder (frame 1),
 straight up (frame 2), forward (frame 3), forward and down (frame 4).
 
-### Row 4: shoot
+### Row 4: shoot-bow
 
 | Frame | Front hand (red) | Back hand (blue) | Front foot | Back foot | Head centre |
 | --- | --- | --- | --- | --- | --- |
@@ -196,10 +197,23 @@ straight up (frame 2), forward (frame 3), forward and down (frame 4).
 | 3 | 35, 23 | 23, 23 | 28, 45 | 19, 45 | 24, 13 |
 | 4 | 35, 23 | 21, 21 | 28, 45 | 19, 45 | 24, 13 |
 
-The front hand holds the bow or gun out in front; the back hand pulls back (drawing a
-bowstring, or bracing a musket). Frame 4 is the shot.
+The front hand holds the bow out in front; the back hand nocks the arrow (frame 1), draws
+the string back (frames 2-3), and flicks back and up as it lets go (frame 4).
 
-### Row 5: cast
+### Row 5: shoot-gun
+
+| Frame | Front hand (red) | Back hand (blue) | Front foot | Back foot | Head centre |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 31, 28 | 25, 28 | 28, 45 | 19, 45 | 24, 13 |
+| 2 | 34, 23 | 27, 23 | 28, 45 | 19, 45 | 24, 13 |
+| 3 | 34, 23 | 27, 23 | 28, 45 | 19, 45 | 24, 13 |
+| 4 | 33, 23 | 26, 23 | 28, 45 | 19, 45 | 24, 13 |
+
+Frame 1 brings the gun up from the hip, tilted up. Frames 2-3 hold it level at the shoulder:
+the front hand under the barrel, the back hand on the trigger. Frame 4 is the shot: both hands
+kick back 1 pixel, and the gun's sheet draws the flash and smoke.
+
+### Row 6: cast
 
 | Frame | Front hand (red) | Back hand (blue) | Front foot | Back foot | Head centre |
 | --- | --- | --- | --- | --- | --- |
@@ -225,7 +239,7 @@ Your PNG must follow every one of these, or it'll look wrong in the game:
 - **Hard pixels, no smoothing.** Use the pencil tool, not a soft brush, and turn off
   anti-aliasing. Every pixel should be fully one colour. If you scale anything, use
   "nearest neighbour".
-- **Exact size:** hero sheets **192 x 240**, enemy sheets **192 x 96**. Not 193, not 384, not 768.
+- **Exact size:** hero sheets **192 x 288**, enemy sheets **192 x 96**. Not 193, not 384, not 768.
   Export at **100% / 1x**.
 - **Exact file name,** all lower case, from the lists below. Armor and weapons use
   **dashes** (`plate-armor`); enemies use **underscores** (`armored_skeleton`).
@@ -235,9 +249,9 @@ Your PNG must follow every one of these, or it'll look wrong in the game:
 
 | Kind | Put your file here | Size |
 | --- | --- | --- |
-| Body (every hero) | `public/art/sprites/custom/body.png` | 192 x 240 |
-| Armor | `public/art/sprites/custom/armor/<id>.png` | 192 x 240 |
-| Weapon | `public/art/sprites/custom/weapons/<id>.png` | 192 x 240 |
+| Body (every hero) | `public/art/sprites/custom/body.png` | 192 x 288 |
+| Armor | `public/art/sprites/custom/armor/<id>.png` | 192 x 288 |
+| Weapon | `public/art/sprites/custom/weapons/<id>.png` | 192 x 288 |
 | Enemy | `public/art/sprites/custom/enemies/<id>.png` | 192 x 96 |
 | Effect (arrows, spells, slashes) | `public/art/sprites/custom/effects/<id>.png` | depends on the effect, see section 8 |
 
@@ -260,24 +274,28 @@ ones you want to replace; everything else keeps its placeholder.
 | `plate-armor.png` |
 | `scholar-robes.png` |
 
-**Weapons** (`custom/weapons/`). Every weapon sheet still needs all 5 rows (heroes walk and
-stand holding it), but the attack row is the one it fights with, so make that one look good:
+**Weapons** (`custom/weapons/`). A weapon sheet is the same 192 x 288 size as the others, but
+you only draw **idle, walk, cast and its own attack row**. Leave its other attack rows empty
+(see-through): a sword never shoots, so its shoot-bow and shoot-gun rows stay blank. The attack
+row is the one it fights with, so make that one look good:
 
-| File name | Attack row |
-| --- | --- |
-| `dagger.png` | swing |
-| `great-axe.png` | swing |
-| `hand-crossbow.png` | shoot |
-| `holy-mace.png` | swing |
-| `hunting-bow.png` | shoot |
-| `mortar.png` | shoot |
-| `musket.png` | shoot |
-| `oak-staff.png` | cast |
-| `parrying-knife.png` | swing |
-| `short-sword.png` | swing |
-| `sword-and-shield.png` | swing |
-| `throwing-knives.png` | shoot |
-| `wooden-club.png` | swing |
+| File name | Attack row | Rows to draw |
+| --- | --- | --- |
+| `dagger.png` | swing | idle, walk, swing, cast |
+| `great-axe.png` | swing | idle, walk, swing, cast |
+| `hand-crossbow.png` | shoot-gun | idle, walk, shoot-gun, cast |
+| `holy-mace.png` | swing | idle, walk, swing, cast |
+| `hunting-bow.png` | shoot-bow | idle, walk, shoot-bow, cast |
+| `mortar.png` | shoot-gun | idle, walk, shoot-gun, cast |
+| `musket.png` | shoot-gun | idle, walk, shoot-gun, cast |
+| `oak-staff.png` | cast | idle, walk, cast |
+| `parrying-knife.png` | swing | idle, walk, swing, cast |
+| `short-sword.png` | swing | idle, walk, swing, cast |
+| `sword-and-shield.png` | swing | idle, walk, swing, cast |
+| `throwing-knives.png` | swing (an overhand throw) | idle, walk, swing, cast |
+| `wooden-club.png` | swing | idle, walk, swing, cast |
+
+The same list is in [`layout.json`](layout.json) under `"weapons"` (`row` and `rows`).
 
 **Enemies** (`custom/enemies/`):
 
@@ -321,10 +339,10 @@ Any pixel art app works. Some good ones:
 The easiest way: **open the template PNG itself** in your app (File > Open, or Import in Piskel).
 The canvas is then already the right size.
 
-- Body, armor or weapon sheet: open `templates/hero-template.png` (192 x 240).
+- Body, armor or weapon sheet: open `templates/hero-template.png` (192 x 288).
 - Enemy sheet: open `templates/enemy-template.png` (192 x 96).
 
-If you'd rather start from a blank canvas, make a new picture that is **192 wide and 240 tall**
+If you'd rather start from a blank canvas, make a new picture that is **192 wide and 288 tall**
 (or 192 x 96 for an enemy), with a **transparent** background, then import the template into it.
 
 Turn on a **48 x 48 grid** so you can see where each frame ends:
@@ -380,7 +398,7 @@ It looks at every PNG in `custom/` and prints one line each:
 - `OK     custom/armor/plate-armor.png (replaces armor/plate-armor.png)` - good to go.
 - `WRONG  custom/armor/plate-armr.png is not the name of a sheet. Known armor sheets: ...` - the
   name is wrong. Rename the file to one of the names it lists.
-- `WRONG  custom/armor/plate-armor.png is 384 x 480 pixels, but should be 192 x 240 ...` - the size
+- `WRONG  custom/armor/plate-armor.png is 384 x 576 pixels, but should be 192 x 288 ...` - the size
   is wrong. Export again at 100%, or resize the canvas.
 - `WRONG  ... is not a PNG file` - export it as a PNG (renaming a JPG to `.png` doesn't count).
 
@@ -415,8 +433,8 @@ git push
 
 | What you see | Why | Fix |
 | --- | --- | --- |
-| `check-sprites` says the size is wrong (like 384 x 480 or 768 x 960) | You exported at 2x or 4x. | Export again at 100% / 1x. |
-| `check-sprites` says the size is wrong (like 200 x 250) | The canvas is the wrong size. | Resize the canvas (not the picture) to 192 x 240 (or 192 x 96 for enemies), or start again from a template. |
+| `check-sprites` says the size is wrong (like 384 x 576 or 768 x 960) | You exported at 2x or 4x. | Export again at 100% / 1x. |
+| `check-sprites` says the size is wrong (like 200 x 250) | The canvas is the wrong size. | Resize the canvas (not the picture) to 192 x 288 (or 192 x 96 for enemies), or start again from a template. |
 | `check-sprites` says it's not the name of a sheet | A typo, a capital letter, a space, or dashes and underscores mixed up. | Copy the name exactly from the lists above. Armor and weapons use `-`, enemies use `_`. |
 | Your sheet doesn't show up at all | It's in the wrong folder, or the site hasn't rebuilt yet. | Check the path in section 5. Restart `npm run dev`, or wait for the live site to finish rebuilding after the push. |
 | A white (or black) box around the character | The background isn't transparent. | Erase the background so it shows the checkerboard, or start from a template, then export again. |
@@ -424,7 +442,7 @@ git push
 | The edges look soft or blurry, with in-between colours | Smoothing / anti-aliasing was on, or the picture was scaled with smoothing. | Use the pencil tool, turn off anti-aliasing, and scale only with "nearest neighbour". |
 | The character jumps around or slides between frames | It's not lined up with the guide in every frame. | Match the head, hands and feet to the marks in every frame, and keep the feet on y = 45. |
 | The armor doesn't fit the body, or the sword floats | The layer isn't in the body's pose. | Draw over the template's pose in every frame, with the weapon grip on the red dot. |
-| The wrong animation plays (walking when it should swing) | The rows are in the wrong order. | Hero rows top to bottom: idle, walk, swing, shoot, cast. Enemy rows: idle, attack. |
+| The wrong animation plays (walking when it should swing) | The rows are in the wrong order. | Hero rows top to bottom: idle, walk, swing, shoot-bow, shoot-gun, cast. Enemy rows: idle, attack. |
 | The hero faces left or the enemy faces right | Drawn facing the wrong way. | Flip the whole picture horizontally (look for Flip Horizontal in the Edit or Image menu), then check the hand marks again for heroes. |
 | Part of the character is cut off | It crosses the edge of its 48 x 48 frame. | Keep every frame inside its own box. Anything past the edge lands in the next frame instead. |
 

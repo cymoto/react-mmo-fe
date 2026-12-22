@@ -5,7 +5,7 @@ import { customSheetUrl, effectSheetSize, effectSheetUrl, frameStyle, placeholde
 const LAYOUT: SpriteLayout = {
   frame: 48,
   framesPerRow: 4,
-  heroRows: ['idle', 'walk', 'swing', 'shoot', 'cast'],
+  heroRows: ['idle', 'walk', 'swing', 'shoot-bow', 'shoot-gun', 'cast'],
   enemyRows: ['idle', 'attack'],
 }
 
@@ -55,10 +55,10 @@ describe('rowsOf', () => {
 })
 
 describe('sheetSize', () => {
-  it('is 4 frames wide and 5 rows tall for hero layers', () => {
-    expect(sheetSize(LAYOUT, 'body')).toEqual({ width: 192, height: 240 })
-    expect(sheetSize(LAYOUT, 'armor')).toEqual({ width: 192, height: 240 })
-    expect(sheetSize(LAYOUT, 'weapons')).toEqual({ width: 192, height: 240 })
+  it('is 4 frames wide and 6 rows tall for hero layers', () => {
+    expect(sheetSize(LAYOUT, 'body')).toEqual({ width: 192, height: 288 })
+    expect(sheetSize(LAYOUT, 'armor')).toEqual({ width: 192, height: 288 })
+    expect(sheetSize(LAYOUT, 'weapons')).toEqual({ width: 192, height: 288 })
   })
 
   it('is 4 frames wide and 2 rows tall for enemies', () => {
@@ -72,7 +72,7 @@ describe('frameStyle', () => {
       width: 48,
       height: 48,
       backgroundPosition: '0px 0px',
-      backgroundSize: '192px 240px',
+      backgroundSize: '192px 288px',
     })
   })
 

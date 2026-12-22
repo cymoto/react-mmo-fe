@@ -5,7 +5,8 @@
  *   then the weapon in their hand. A missing armor or weapon is left out.
  * - An enemy is one whole sheet, named by its kind (like "skeleton_archer").
  * - On a fight card the one acting plays an attack row. A hero's normal
- *   attack plays their weapon's own row (a bow shoots, a staff casts, a
+ *   attack plays their weapon's own row (a bow plays shoot-bow, a musket,
+ *   crossbow or mortar plays shoot-gun, a staff casts, a
  *   sword swings); casting a spell or miracle plays "cast". An enemy plays
  *   its "attack" row whatever it does.
  *
@@ -36,7 +37,7 @@ const DEFAULT_ATTACK_ROW = 'swing'
 /**
  * The row the one acting plays on a fight card, from what it did (the
  * scene's action, like "attacks" or "casts Heal"). `weaponRows` maps a
- * weapon id to its attack row, like { 'hunting-bow': 'shoot' }.
+ * weapon id to its attack row, like { 'hunting-bow': 'shoot-bow' }.
  */
 export function attackRowFor(unit: BattleUnit, action: string, weaponRows: Readonly<Record<string, string>>): string {
   if (unit.side === 'enemy') return 'attack'

@@ -15,7 +15,7 @@ import { material, POSES, unit } from '../frame.mjs'
 
 export const id = 'oak-staff'
 
-/** Which hero row this weapon attacks with (swing, shoot or cast). */
+/** Which hero row this weapon attacks with (swing, shoot-bow, shoot-gun or cast). */
 export const attackRow = 'cast'
 
 const OAK = material('#7a5434')

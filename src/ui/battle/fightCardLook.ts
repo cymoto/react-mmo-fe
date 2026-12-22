@@ -20,7 +20,7 @@ const BACKGROUNDS: Record<Terrain, string> = {
   forest: '/art/tiles/forest.svg',
 }
 
-/** Each weapon's attack row (swing, shoot or cast), from layout.json. */
+/** Each weapon's attack row (swing, shoot-bow, shoot-gun or cast), from layout.json. */
 const WEAPON_ROWS: Record<string, string> = Object.fromEntries(SPRITE_LAYOUT.weapons.map((weapon) => [weapon.id, weapon.row]))
 
 /** The card's background picture for the ground the fight happens on. */
@@ -28,7 +28,7 @@ export function backgroundFor(terrain: Terrain): string {
   return BACKGROUNDS[terrain]
 }
 
-/** The animation row the one acting plays (like "swing", "shoot" or "cast"), from what it did ("attacks", "casts Heal"). */
+/** The animation row the one acting plays (like "swing", "shoot-bow" or "cast"), from what it did ("attacks", "casts Heal"). */
 export function actingRow(actor: BattleUnit, action: string): string {
   return attackRowFor(actor, action, WEAPON_ROWS)
 }

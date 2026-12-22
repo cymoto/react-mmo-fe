@@ -176,7 +176,7 @@ function enemyMarks(colors, withEdges) {
   return grid
 }
 
-/** The real-size hero template: 192 x 240, see-through, faint guides. */
+/** The real-size hero template: 192 x 288, see-through, faint guides. */
 export function heroTemplate() {
   return heroMarks(SHEET_COLORS, true)
 }
@@ -191,7 +191,7 @@ export function enemyTemplate() {
 // ---------------------------------------------------------------------------
 
 const SCALE = 4
-const LEFT = 104 // room for the row names
+const LEFT = 136 // room for the row names
 const TOP = 60 // room for the title and frame numbers
 const LEGEND_LINE = 24
 const CELL = FRAME * SCALE
@@ -281,7 +281,7 @@ function commonLegend(colors) {
 /** The big hero guide: 4x bigger, labelled, with a legend. */
 export function heroGuide() {
   const colors = GUIDE_COLORS
-  return guide(heroMarks(colors, false), ROWS, 'HERO SHEET 192 X 240 - FACES RIGHT', [
+  return guide(heroMarks(colors, false), ROWS, 'HERO SHEET 192 X 288 - FACES RIGHT', [
     [colors.frontHand, 'FRONT HAND - WEAPON GRIP GOES HERE'],
     [colors.backHand, 'BACK HAND'],
     [colors.feet, 'FEET'],

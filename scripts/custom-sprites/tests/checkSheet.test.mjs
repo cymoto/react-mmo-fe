@@ -5,7 +5,7 @@ import { checkSheet, expectedSize, knownSheets, pngSize } from '../checkSheet.mj
 const LAYOUT = {
   frame: 48,
   framesPerRow: 4,
-  heroRows: ['idle', 'walk', 'swing', 'shoot', 'cast'],
+  heroRows: ['idle', 'walk', 'swing', 'shoot-bow', 'shoot-gun', 'cast'],
   enemyRows: ['idle', 'attack'],
   armor: ['plate-armor'],
   weapons: [{ id: 'short-sword', row: 'swing' }],
@@ -41,9 +41,9 @@ describe('knownSheets', () => {
 })
 
 describe('expectedSize', () => {
-  it('is 5 rows tall for the body, armor and weapons', () => {
-    expect(expectedSize(LAYOUT, 'body.png')).toEqual({ width: 192, height: 240 })
-    expect(expectedSize(LAYOUT, 'weapons/short-sword.png')).toEqual({ width: 192, height: 240 })
+  it('is 6 rows tall for the body, armor and weapons', () => {
+    expect(expectedSize(LAYOUT, 'body.png')).toEqual({ width: 192, height: 288 })
+    expect(expectedSize(LAYOUT, 'weapons/short-sword.png')).toEqual({ width: 192, height: 288 })
   })
 
   it('is 2 rows tall for enemies', () => {
@@ -53,7 +53,7 @@ describe('expectedSize', () => {
 
 describe('checkSheet', () => {
   it('passes a known sheet of the right size', () => {
-    expect(checkSheet(LAYOUT, 'armor/plate-armor.png', fakePng(192, 240))).toEqual({ file: 'armor/plate-armor.png', problems: [] })
+    expect(checkSheet(LAYOUT, 'armor/plate-armor.png', fakePng(192, 288))).toEqual({ file: 'armor/plate-armor.png', problems: [] })
   })
 
   it('says what size it should be when the size is wrong', () => {

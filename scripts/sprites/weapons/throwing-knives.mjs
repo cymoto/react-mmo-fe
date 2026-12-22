@@ -2,10 +2,10 @@
  * Throwing knives: small leaf-shaped steel blades with red-wrapped handles.
  *
  * - Three spare knives always sit in a leather sheath on the back hip, handles up.
- * - In the shoot row one more knife is in the front hand: tipped up as the
- *   arm winds up, pointing forward as it comes level, and in the last frame
- *   it has left the hand and flies off to the right.
- * - In the swing row the hand stabs with it along the pose's aim.
+ * - It attacks with the swing row, as an overhand throw: one more knife is in
+ *   the front hand, tipped back as the arm winds up behind the head, pointing
+ *   forward as the arm comes over, and in the last frame it has left the hand
+ *   and flies off to the right. (Throwing isn't shooting, so it has no shoot rows.)
  * - Everywhere else the hand is empty (the knives are on the belt).
  *
  * Colours match its still picture (public/art/gear/throwing-knives.svg, drawn
@@ -15,20 +15,19 @@ import { joints, material, POSES, unit } from '../frame.mjs'
 
 export const id = 'throwing-knives'
 
-/** Which hero row this weapon attacks with (swing, shoot or cast). */
-export const attackRow = 'shoot'
+/** Which hero row this weapon attacks with (swing, shoot-bow, shoot-gun or cast). */
+export const attackRow = 'swing'
 
 const STEEL = material('#c4cad8')
 const RED_WRAP = material('#a83a48')
 const LEATHER = material('#7a4a2c')
 
-/** Which way the knife in hand points in each shoot frame: up while winding up, then forward. */
-const THROW_AIMS = [[0.4, -1], [0.6, -1], [1, -0.25]]
+/** Which way the knife in hand points in each frame of the throw: back and up while winding up, then forward. */
+const THROW_AIMS = [[-0.4, -1], [0.4, -1], [1, -0.25]]
 
 export function draw(canvas, pose, row) {
   drawSheath(canvas, pose)
-  if (row === 'swing') drawKnife(canvas, pose.front, pose.aim)
-  if (row !== 'shoot') return
+  if (row !== 'swing') return
   const index = POSES[row].indexOf(pose)
   if (index < THROW_AIMS.length) drawKnife(canvas, pose.front, THROW_AIMS[index])
   else drawFlyingKnife(canvas, pose.front)

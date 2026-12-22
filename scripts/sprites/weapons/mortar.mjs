@@ -2,7 +2,7 @@
  * A hand mortar: a short, squat iron tube with gold bands, a flared muzzle
  * ring and a dark opening.
  *
- * - In the shoot row it's held in both hands, tilted up and forward (a mortar
+ * - In the shoot-gun row it's held in both hands, tilted up and forward (a mortar
  *   lobs its shot high). In the last frame it fires: the tube kicks back and
  *   a puff of smoke rolls out of the top.
  * - In every other row it's carried at the side in the front hand, muzzle up.
@@ -15,8 +15,8 @@ import { material, POSES, unit } from '../frame.mjs'
 
 export const id = 'mortar'
 
-/** Which hero row this weapon attacks with (swing, shoot or cast). */
-export const attackRow = 'shoot'
+/** Which hero row this weapon attacks with (swing, shoot-bow, shoot-gun or cast). */
+export const attackRow = 'shoot-gun'
 
 const IRON = material('#4a505e')
 const DARK_STEEL = material('#6a7286')
@@ -28,7 +28,7 @@ const SMOKE = material('#c8ccd6')
 const AIM_UP = [0.75, -0.66]
 
 export function draw(canvas, pose, row) {
-  if (row !== 'shoot') {
+  if (row !== 'shoot-gun') {
     // Held round its middle, muzzle up.
     drawTube(canvas, ruler(pose.front, [0.2, -1]))
     return

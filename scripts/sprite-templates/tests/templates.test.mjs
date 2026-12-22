@@ -13,8 +13,8 @@ const LAYOUT = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.ur
 const sizeOf = (grid) => ({ width: grid[0].length, height: grid.length })
 
 describe('heroTemplate', () => {
-  it('is exactly the size of a hero sheet (4 frames of 48 across, 5 rows down)', () => {
-    expect(sizeOf(heroTemplate())).toEqual({ width: 192, height: 240 })
+  it('is exactly the size of a hero sheet (4 frames of 48 across, 6 rows down)', () => {
+    expect(sizeOf(heroTemplate())).toEqual({ width: 192, height: 288 })
   })
 
   it('has a see-through background', () => {
@@ -68,7 +68,7 @@ describe('the guides', () => {
     const hero = sizeOf(heroGuide())
     const enemy = sizeOf(enemyGuide())
     expect(hero.width).toBeGreaterThan(192 * 4)
-    expect(hero.height).toBeGreaterThan(240 * 4)
+    expect(hero.height).toBeGreaterThan(288 * 4)
     expect(enemy.width).toBeGreaterThan(192 * 4)
     expect(enemy.height).toBeGreaterThan(96 * 4)
   })

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { makeTestUnit } from '../../battle/tests/testUnit'
 import { attackRowFor, spriteLayersFor } from '../unitSprites'
 
-const weaponRows = { 'short-sword': 'swing', 'hunting-bow': 'shoot', 'oak-staff': 'cast' }
+const weaponRows = { 'short-sword': 'swing', 'hunting-bow': 'shoot-bow', musket: 'shoot-gun', 'oak-staff': 'cast' }
 
 describe('spriteLayersFor', () => {
   it('a hero is the body, then their armor, then the weapon in their hand', () => {
@@ -25,8 +25,9 @@ describe('spriteLayersFor', () => {
 })
 
 describe('attackRowFor', () => {
-  it("a hero's normal attack plays their weapon's row: swing, shoot or cast", () => {
-    expect(attackRowFor(makeTestUnit({ weapon: 'hunting-bow' }), 'attacks', weaponRows)).toBe('shoot')
+  it("a hero's normal attack plays their weapon's row: swing, shoot-bow, shoot-gun or cast", () => {
+    expect(attackRowFor(makeTestUnit({ weapon: 'hunting-bow' }), 'attacks', weaponRows)).toBe('shoot-bow')
+    expect(attackRowFor(makeTestUnit({ weapon: 'musket' }), 'attacks', weaponRows)).toBe('shoot-gun')
     expect(attackRowFor(makeTestUnit({ weapon: 'short-sword' }), 'attacks', weaponRows)).toBe('swing')
     expect(attackRowFor(makeTestUnit({ weapon: null }), 'attacks', weaponRows)).toBe('swing')
   })

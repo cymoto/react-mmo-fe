@@ -1,7 +1,7 @@
 /**
  * A skeleton archer in a green hood, with a hunting bow (the same colours as
  * public/art/enemies/skeleton_archer.svg and public/art/gear/hunting-bow.svg).
- * Its attack is the hero's shoot row: nock, draw, full draw, then let go,
+ * Its attack is the hero's shoot-bow row: nock, draw, full draw, then let go,
  * with the arrow flying off to the right in the last frame.
  *
  * Like every enemy file: `id`, `rows` (idle, attack) and `draw(canvas, pose, row)`,
@@ -12,7 +12,7 @@ import { drawSkeleton } from './parts/undead-bones.mjs'
 
 export const id = 'skeleton_archer'
 
-export const rows = { idle: POSES.idle, attack: POSES.shoot }
+export const rows = { idle: POSES.idle, attack: POSES['shoot-bow'] }
 
 const HOOD = material('#3f7a3a')
 const BOW_WOOD = material('#9a6034')

@@ -4,7 +4,8 @@
  *
  * - Body: the bare hero body playing every hero row (idle, walk, swing, ...).
  * - Armor: each armor worn over the body, playing every hero row.
- * - Weapons: each weapon in the body's hand, playing every hero row.
+ * - Weapons: each weapon in the body's hand, playing only the rows its sheet
+ *   draws (a sword has no shooting rows, a bow no swing).
  * - Enemies: each enemy playing its own rows (idle, attack).
  * - Effects: each flying shot or spell glow, on its own.
  *
@@ -19,8 +20,8 @@ import type { SpriteLayer } from './unitSprites'
 /** The parts of layout.json this needs: the frame grid plus the list of every sheet. */
 export interface CatalogLayout extends SpriteLayout {
   armor: string[]
-  /** Each weapon, with the row it attacks with (the row isn't needed here, every row is shown). */
-  weapons: { id: string; row: string }[]
+  /** Each weapon: the row it attacks with, and every row its sheet draws (older layouts leave `rows` out: then all hero rows). */
+  weapons: { id: string; row: string; rows?: string[] }[]
   enemies: string[]
   effects: EffectSheet[]
 }
@@ -63,7 +64,7 @@ export function animationGroups(layout: CatalogLayout, names: NameLookup): Anima
   return [
     { id: 'body', title: 'Body', entries: [bodyEntry(layout)] },
     { id: 'armor', title: 'Armor', entries: layout.armor.map((id) => heroLayerEntry(layout, 'armor', id, names.gear(id))) },
-    { id: 'weapons', title: 'Weapons', entries: layout.weapons.map(({ id }) => heroLayerEntry(layout, 'weapons', id, names.gear(id))) },
+    { id: 'weapons', title: 'Weapons', entries: layout.weapons.map(({ id, rows }) => heroLayerEntry(layout, 'weapons', id, names.gear(id), rows)) },
     { id: 'enemies', title: 'Enemies', entries: layout.enemies.map((id) => enemyEntry(layout, id, names.enemy(id))) },
     { id: 'effects', title: 'Effects', entries: layout.effects.map((effect) => effectEntry(effect, names.effect(effect.id))) },
   ]
@@ -74,9 +75,9 @@ function bodyEntry(layout: CatalogLayout): FigureAnimation {
   return { type: 'figure', key: 'body', label: 'Body', layers: [{ kind: 'body' }], rows: layout.heroRows }
 }
 
-/** One armor or weapon sheet, drawn over the body so it's seen the way it looks in a battle. */
-function heroLayerEntry(layout: CatalogLayout, kind: 'armor' | 'weapons', id: string, label: string): FigureAnimation {
-  return { type: 'figure', key: `${kind}-${id}`, label, layers: [{ kind: 'body' }, { kind, id }], rows: layout.heroRows }
+/** One armor or weapon sheet, drawn over the body so it's seen the way it looks in a battle. `rows` defaults to every hero row. */
+function heroLayerEntry(layout: CatalogLayout, kind: 'armor' | 'weapons', id: string, label: string, rows = layout.heroRows): FigureAnimation {
+  return { type: 'figure', key: `${kind}-${id}`, label, layers: [{ kind: 'body' }, { kind, id }], rows }
 }
 
 /** One enemy: its sheet is the whole figure, so it's a single layer. */

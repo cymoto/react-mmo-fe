@@ -33,7 +33,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { deflateSync } from 'node:zlib'
 import { drawBody } from './sprites/body.mjs'
-import { Canvas, ENEMY_ROWS, FRAME, FRAMES_PER_ROW, POSES, ROWS } from './sprites/frame.mjs'
+import { Canvas, ENEMY_ROWS, FRAME, FRAMES_PER_ROW, POSES, ROWS, weaponRows } from './sprites/frame.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const OUT_DIR = join(HERE, '..', 'public', 'art', 'sprites')
@@ -61,10 +61,14 @@ function frame(draw, pose, row) {
   return canvas
 }
 
-/** A whole sheet: every row's frames, laid out in a grid. `mirror` flips each frame (for enemies, who face left). */
-function sheet(rows, posesFor, draw, mirror = false) {
+/**
+ * A whole sheet: every row's frames, laid out in a grid. `mirror` flips each frame (for enemies, who face left).
+ * Rows not in `drawnRows` are left empty (a sword sheet has no shooting frames), but keep their place in the grid.
+ */
+function sheet(rows, posesFor, draw, mirror = false, drawnRows = rows) {
   const big = new Canvas(FRAME * FRAMES_PER_ROW, FRAME * rows.length)
   rows.forEach((row, r) => {
+    if (!drawnRows.includes(row)) return
     posesFor(row).forEach((pose, c) => {
       const one = frame(draw, pose, row)
       for (let y = 0; y < FRAME; y++) {
@@ -104,7 +108,8 @@ function layout(armor, weapons, enemies, effects) {
     // Where the front and back hands are in each hero frame, so a custom weapon sheet can be drawn to fit.
     hands: Object.fromEntries(ROWS.map((row) => [row, POSES[row].map((pose) => ({ front: pose.front, back: pose.back }))])),
     armor: armor.map((layer) => layer.id),
-    weapons: weapons.map((layer) => ({ id: layer.id, row: layer.attackRow ?? 'swing' })),
+    // Each weapon's attack row, and every row its sheet draws (the rest of its sheet is empty).
+    weapons: weapons.map((layer) => ({ id: layer.id, row: layer.attackRow ?? 'swing', rows: weaponRows(layer.attackRow) })),
     enemies: enemies.map((layer) => layer.id),
     // Effect sheets are one row each, so each one says its own frame size and count.
     effects: effects.map((effect) => ({ id: effect.id, size: effect.size, frames: effect.frames })),
@@ -117,7 +122,7 @@ async function drawEverything() {
   const sheets = {
     body: sheet(ROWS, heroPoses, drawBody),
     armor: Object.fromEntries(armor.map((layer) => [layer.id, sheet(ROWS, heroPoses, layer.draw)])),
-    weapons: Object.fromEntries(weapons.map((layer) => [layer.id, sheet(ROWS, heroPoses, layer.draw)])),
+    weapons: Object.fromEntries(weapons.map((layer) => [layer.id, sheet(ROWS, heroPoses, layer.draw, false, weaponRows(layer.attackRow))])),
     enemies: Object.fromEntries(enemies.map((layer) => [layer.id, sheet(ENEMY_ROWS, (row) => layer.rows[row], layer.draw, true)])),
     effects: Object.fromEntries(effects.map((effect) => [effect.id, effectSheet(effect)])),
   }

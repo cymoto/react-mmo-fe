@@ -2,7 +2,7 @@
  * A hand crossbow: a short wooden stock with a small steel bow (the "prod")
  * across its front and a bolt lying on top.
  *
- * - In the shoot row it's held level, out in front, in the front hand. The
+ * - In the shoot-gun row it's held level, out in front, in the front hand. The
  *   string is pulled back to the catch for the first three frames, and in the
  *   last frame the string snaps forward and the bolt flies off to the right.
  * - In every other row it hangs from the front hand, pointing the way the
@@ -15,8 +15,8 @@ import { material, POSES, stringLine, unit } from '../frame.mjs'
 
 export const id = 'hand-crossbow'
 
-/** Which hero row this weapon attacks with (swing, shoot or cast). */
-export const attackRow = 'shoot'
+/** Which hero row this weapon attacks with (swing, shoot-bow, shoot-gun or cast). */
+export const attackRow = 'shoot-gun'
 
 const WOOD = material('#9a6034')
 const DARK_WOOD = material('#6a4024')
@@ -27,13 +27,14 @@ const STEEL = material('#c4cad8')
 const BOLT_SHAFT = material('#c8a46a')
 
 export function draw(canvas, pose, row) {
-  if (row !== 'shoot') {
+  if (row !== 'shoot-gun') {
     drawCrossbow(canvas, ruler(pose.front, pose.aim), { loaded: true })
     return
   }
   // Level, sitting just on top of the hand. `fired` is the last frame of the row.
   const fired = isLastFrame(pose, row)
-  const level = ruler([pose.front[0], pose.front[1] - 2], [1, 0])
+  // Along the pose's aim: tilted up while it's raised in the first frame, level after that.
+  const level = ruler([pose.front[0], pose.front[1] - 2], pose.aim)
   drawCrossbow(canvas, level, { loaded: !fired })
   if (fired) drawFlyingBolt(canvas, level)
 }

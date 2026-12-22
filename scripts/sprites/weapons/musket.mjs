@@ -2,7 +2,7 @@
  * A musket with a bayonet: a wooden stock, a long steel barrel with gold
  * bands, a flintlock, and a thin blade fixed past the muzzle.
  *
- * - In the shoot row it's held level at the shoulder with both hands: the butt
+ * - In the shoot-gun row it's held level at the shoulder with both hands: the butt
  *   tucked against the shoulder, the front hand under the barrel. In the last
  *   frame it fires: a muzzle flash and a puff of smoke, and the gun kicks back a pixel.
  * - In the swing row it's thrust along the pose's aim, bayonet first.
@@ -15,8 +15,8 @@ import { material, POSES, unit } from '../frame.mjs'
 
 export const id = 'musket'
 
-/** Which hero row this weapon attacks with (swing, shoot or cast). */
-export const attackRow = 'shoot'
+/** Which hero row this weapon attacks with (swing, shoot-bow, shoot-gun or cast). */
+export const attackRow = 'shoot-gun'
 
 const WOOD = material('#9a6034')
 const DARK_WOOD = material('#6a4024')
@@ -34,18 +34,19 @@ const MUZZLE = 6
 const BAYONET_TIP = 12
 
 export function draw(canvas, pose, row) {
-  if (row === 'shoot') return drawAiming(canvas, pose, row)
+  if (row === 'shoot-gun') return drawAiming(canvas, pose, row)
   if (row === 'swing') return drawMusket(canvas, ruler(pose.front, pose.aim, -6))
   // Carried upright, leaning forward so it clears the face: the hand holds it near the lock, about 8 pixels behind the front hand's usual grip.
   drawMusket(canvas, ruler(pose.front, [0.45, -1], -8))
 }
 
-/** Level at the shoulder; the last frame fires and kicks back. */
+/** Raised to the shoulder, then aimed level; the last frame fires and kicks back. The back hand sits at the trigger. */
 function drawAiming(canvas, pose, row) {
   const firing = isLastFrame(pose, row)
   // Kicking back: the spot 1 pixel ahead of the grip now sits in the hand, so the whole gun moves back.
   const kick = firing ? 1 : 0
-  const at = ruler([pose.front[0], pose.front[1] - 2], [1, 0], kick)
+  // Along the pose's aim: tilted up while it's raised in the first frame, level after that.
+  const at = ruler([pose.front[0], pose.front[1] - 2], pose.aim, kick)
   drawMusket(canvas, at)
   if (firing) drawMuzzleFlash(canvas, at)
 }

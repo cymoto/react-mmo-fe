@@ -13,8 +13,12 @@ export { Canvas, material, tint }
 
 /** Every frame is this many pixels wide and tall. */
 export const FRAME = 48
-/** The heroes' animations, one row each, in this order. Each has FRAMES_PER_ROW frames. */
-export const ROWS = ['idle', 'walk', 'swing', 'shoot', 'cast']
+/**
+ * The heroes' animations, one row each, in this order. Each has FRAMES_PER_ROW frames.
+ * - shoot-bow: nock an arrow, draw the string back to the cheek, let go.
+ * - shoot-gun: raise a gun to the shoulder, aim down it, fire and kick back.
+ */
+export const ROWS = ['idle', 'walk', 'swing', 'shoot-bow', 'shoot-gun', 'cast']
 export const FRAMES_PER_ROW = 4
 /** Enemy sheets have two rows: idle, then their attack. */
 export const ENEMY_ROWS = ['idle', 'attack']
@@ -49,11 +53,20 @@ export const POSES = {
     { bob: 1, front: [35, 24], back: [21, 30], feet: [[30, 45], [19, 45]], aim: [0.95, 0.3] },
     { bob: 1, front: [33, 32], back: [21, 31], feet: [[30, 45], [19, 45]], aim: [0.6, 0.8] },
   ],
-  shoot: [
+  // Bow: the front arm holds the bow out while the back hand nocks, draws and lets go of the string.
+  'shoot-bow': [
     { bob: 0, front: [33, 24], back: [29, 25], feet: [[28, 45], [19, 45]], aim: [0, 1] },
     { bob: 0, front: [35, 23], back: [25, 23], feet: [[28, 45], [19, 45]], aim: [0, 1] },
     { bob: 0, front: [35, 23], back: [23, 23], feet: [[28, 45], [19, 45]], aim: [0, 1] },
     { bob: 0, front: [35, 23], back: [21, 21], feet: [[28, 45], [19, 45]], aim: [0, 1] },
+  ],
+  // Gun: brought up from the hip, settled at the shoulder (back hand at the trigger, front hand
+  // under the barrel), held steady, then the shot kicks both hands back a pixel.
+  'shoot-gun': [
+    { bob: 0, front: [31, 28], back: [25, 28], feet: [[28, 45], [19, 45]], aim: [1, -0.45] },
+    { bob: 0, front: [34, 23], back: [27, 23], feet: [[28, 45], [19, 45]], aim: [1, 0] },
+    { bob: 0, front: [34, 23], back: [27, 23], feet: [[28, 45], [19, 45]], aim: [1, 0] },
+    { bob: 0, front: [33, 23], back: [26, 23], feet: [[28, 45], [19, 45]], aim: [1, 0] },
   ],
   cast: [
     { bob: 0, front: [29, 27], back: [27, 28], feet: STRAIGHT_FEET, aim: SWORD_DOWN },
@@ -61,6 +74,15 @@ export const POSES = {
     { bob: 1, front: [36, 19], back: [34, 20], feet: STRAIGHT_FEET, aim: [0.7, -0.7] },
     { bob: 1, front: [34, 22], back: [32, 23], feet: STRAIGHT_FEET, aim: [0.7, -0.7] },
   ],
+}
+
+/**
+ * The rows a weapon sheet draws: walking about with it (idle, walk), its own
+ * attack row, and cast (a hero holding any weapon can still cast a spell).
+ * Its other attack rows stay empty, so a sword has no shooting frames.
+ */
+export function weaponRows(attackRow = 'swing') {
+  return ROWS.filter((row) => row === 'idle' || row === 'walk' || row === 'cast' || row === attackRow)
 }
 
 /** Where a pose's head, shoulders and hips are (they move with bob). */

@@ -5,7 +5,8 @@
     "idle",
     "walk",
     "swing",
-    "shoot",
+    "shoot-bow",
+    "shoot-gun",
     "cast"
   ],
   "enemyRows": [
@@ -139,7 +140,7 @@
         ]
       }
     ],
-    "shoot": [
+    "shoot-bow": [
       {
         "front": [
           33,
@@ -178,6 +179,48 @@
         "back": [
           21,
           21
+        ]
+      }
+    ],
+    "shoot-gun": [
+      {
+        "front": [
+          31,
+          28
+        ],
+        "back": [
+          25,
+          28
+        ]
+      },
+      {
+        "front": [
+          34,
+          23
+        ],
+        "back": [
+          27,
+          23
+        ]
+      },
+      {
+        "front": [
+          34,
+          23
+        ],
+        "back": [
+          27,
+          23
+        ]
+      },
+      {
+        "front": [
+          33,
+          23
+        ],
+        "back": [
+          26,
+          23
         ]
       }
     ],
@@ -237,55 +280,132 @@
   "weapons": [
     {
       "id": "dagger",
-      "row": "swing"
+      "row": "swing",
+      "rows": [
+        "idle",
+        "walk",
+        "swing",
+        "cast"
+      ]
     },
     {
       "id": "great-axe",
-      "row": "swing"
+      "row": "swing",
+      "rows": [
+        "idle",
+        "walk",
+        "swing",
+        "cast"
+      ]
     },
     {
       "id": "hand-crossbow",
-      "row": "shoot"
+      "row": "shoot-gun",
+      "rows": [
+        "idle",
+        "walk",
+        "shoot-gun",
+        "cast"
+      ]
     },
     {
       "id": "holy-mace",
-      "row": "swing"
+      "row": "swing",
+      "rows": [
+        "idle",
+        "walk",
+        "swing",
+        "cast"
+      ]
     },
     {
       "id": "hunting-bow",
-      "row": "shoot"
+      "row": "shoot-bow",
+      "rows": [
+        "idle",
+        "walk",
+        "shoot-bow",
+        "cast"
+      ]
     },
     {
       "id": "mortar",
-      "row": "shoot"
+      "row": "shoot-gun",
+      "rows": [
+        "idle",
+        "walk",
+        "shoot-gun",
+        "cast"
+      ]
     },
     {
       "id": "musket",
-      "row": "shoot"
+      "row": "shoot-gun",
+      "rows": [
+        "idle",
+        "walk",
+        "shoot-gun",
+        "cast"
+      ]
     },
     {
       "id": "oak-staff",
-      "row": "cast"
+      "row": "cast",
+      "rows": [
+        "idle",
+        "walk",
+        "cast"
+      ]
     },
     {
       "id": "parrying-knife",
-      "row": "swing"
+      "row": "swing",
+      "rows": [
+        "idle",
+        "walk",
+        "swing",
+        "cast"
+      ]
     },
     {
       "id": "short-sword",
-      "row": "swing"
+      "row": "swing",
+      "rows": [
+        "idle",
+        "walk",
+        "swing",
+        "cast"
+      ]
     },
     {
       "id": "sword-and-shield",
-      "row": "swing"
+      "row": "swing",
+      "rows": [
+        "idle",
+        "walk",
+        "swing",
+        "cast"
+      ]
     },
     {
       "id": "throwing-knives",
-      "row": "shoot"
+      "row": "swing",
+      "rows": [
+        "idle",
+        "walk",
+        "swing",
+        "cast"
+      ]
     },
     {
       "id": "wooden-club",
-      "row": "swing"
+      "row": "swing",
+      "rows": [
+        "idle",
+        "walk",
+        "swing",
+        "cast"
+      ]
     }
   ],
   "enemies": [

@@ -7,14 +7,14 @@
  * picture, public/art/gear/great-axe.svg.
  *
  * Each weapon file exports `id` (the weapon's gear id), `attackRow` (the hero
- * row it attacks with: swing, shoot or cast) and `draw(canvas, pose, row)`.
+ * row it attacks with: swing, shoot-bow, shoot-gun or cast) and `draw(canvas, pose, row)`.
  * scripts/draw-sprite-sheets.mjs finds every file in this folder by itself.
  */
 import { FRAME, material, unit } from '../frame.mjs'
 
 export const id = 'great-axe'
 
-/** Which hero row this weapon attacks with (swing, shoot or cast). */
+/** Which hero row this weapon attacks with (swing, shoot-bow, shoot-gun or cast). */
 export const attackRow = 'swing'
 
 const WOOD = material('#9a6034')

@@ -3,14 +3,14 @@
  * guard and a steel blade pointing the way the pose aims.
  *
  * Each weapon file exports `id` (the weapon's gear id), `attackRow` (the hero
- * row it attacks with: swing, shoot or cast) and `draw(canvas, pose, row)`.
+ * row it attacks with: swing, shoot-bow, shoot-gun or cast) and `draw(canvas, pose, row)`.
  * scripts/draw-sprite-sheets.mjs finds every file in this folder by itself.
  */
 import { material, unit } from '../frame.mjs'
 
 export const id = 'short-sword'
 
-/** Which hero row this weapon attacks with (swing, shoot or cast). */
+/** Which hero row this weapon attacks with (swing, shoot-bow, shoot-gun or cast). */
 export const attackRow = 'swing'
 
 export function draw(canvas, pose) {

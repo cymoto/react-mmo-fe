@@ -1,6 +1,6 @@
 /**
  * Draws the sprite sheet templates into public/art/sprites/templates/:
- * - hero-template.png (192 x 240) and enemy-template.png (192 x 96): the real
+ * - hero-template.png (192 x 288) and enemy-template.png (192 x 96): the real
  *   size, see-through, with faint guide marks. Open one in a pixel art app,
  *   put it on its own layer, and paint on a layer above it.
  * - hero-template-guide.png and enemy-template-guide.png: the same marks 4

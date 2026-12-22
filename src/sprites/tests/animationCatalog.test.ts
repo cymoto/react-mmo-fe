@@ -5,10 +5,13 @@ import { animationGroups, type CatalogLayout } from '../animationCatalog'
 const layout: CatalogLayout = {
   frame: 48,
   framesPerRow: 4,
-  heroRows: ['idle', 'swing'],
+  heroRows: ['idle', 'swing', 'shoot-bow'],
   enemyRows: ['idle', 'attack'],
   armor: ['plate-armor'],
-  weapons: [{ id: 'short-sword', row: 'swing' }],
+  weapons: [
+    { id: 'short-sword', row: 'swing', rows: ['idle', 'swing'] },
+    { id: 'old-bow', row: 'shoot-bow' },
+  ],
   enemies: ['skeleton'],
   effects: [{ id: 'arrow', size: 24, frames: 4 }],
 }
@@ -26,7 +29,7 @@ describe('animationGroups', () => {
 
   it('shows the bare body playing every hero row', () => {
     expect(group('body').entries).toEqual([
-      { type: 'figure', key: 'body', label: 'Body', layers: [{ kind: 'body' }], rows: ['idle', 'swing'] },
+      { type: 'figure', key: 'body', label: 'Body', layers: [{ kind: 'body' }], rows: ['idle', 'swing', 'shoot-bow'] },
     ])
   })
 
@@ -37,18 +40,22 @@ describe('animationGroups', () => {
         key: 'armor-plate-armor',
         label: 'Gear plate-armor',
         layers: [{ kind: 'body' }, { kind: 'armor', id: 'plate-armor' }],
-        rows: ['idle', 'swing'],
+        rows: ['idle', 'swing', 'shoot-bow'],
       },
     ])
   })
 
-  it('shows each weapon held by the body, playing every hero row', () => {
+  it('shows each weapon held by the body, playing only the rows its sheet draws (a sword never shoots)', () => {
     expect(group('weapons').entries[0]).toMatchObject({
       key: 'weapons-short-sword',
       label: 'Gear short-sword',
       layers: [{ kind: 'body' }, { kind: 'weapons', id: 'short-sword' }],
       rows: ['idle', 'swing'],
     })
+  })
+
+  it('falls back to every hero row for a weapon whose layout lists no rows', () => {
+    expect(group('weapons').entries[1]).toMatchObject({ key: 'weapons-old-bow', rows: ['idle', 'swing', 'shoot-bow'] })
   })
 
   it('shows each enemy playing its own rows', () => {
