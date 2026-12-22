@@ -1,8 +1,9 @@
 // Small helpers the Worker files share: cookies, random tokens, hashing and answers.
 
-/** The value of one cookie the browser sent, or null. */
+/** The value of one cookie the browser sent, or null. The Cookie header looks like "a=1; b=2". */
 export function readCookie(request: Request, name: string): string | null {
   for (const part of (request.headers.get('Cookie') ?? '').split(';')) {
+    // Split on the first "=" only: a value may hold "=" too, so the rest is joined back up.
     const [key, ...value] = part.trim().split('=')
     if (key === name) return value.join('=')
   }
@@ -11,13 +12,18 @@ export function readCookie(request: Request, name: string): string | null {
 
 /** A long random hex string, for session cookies and sign-in states. */
 export function randomToken(): string {
-  return Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) => byte.toString(16).padStart(2, '0')).join('')
+  return toHex(crypto.getRandomValues(new Uint8Array(32)))
 }
 
 /** SHA-256 of some text, as hex. Only hashes of tokens go in the database, so a leaked table can't sign anyone in. */
 export async function sha256(text: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
+  return toHex(new Uint8Array(digest))
+}
+
+/** Bytes as hex text, two characters per byte: [1, 255] -> "01ff". */
+export function toHex(bytes: Uint8Array): string {
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
 /** A JSON answer that browsers and caches never keep. */
@@ -30,4 +36,13 @@ export function redirect(location: string, cookies: string[]): Response {
   const headers = new Headers({ Location: location, 'Cache-Control': 'no-store' })
   for (const cookie of cookies) headers.append('Set-Cookie', cookie)
   return new Response(null, { status: 302, headers })
+}
+
+/**
+ * A Set-Cookie header value for a cookie only the Worker reads. HttpOnly: page scripts can't read it.
+ * Secure: only sent over HTTPS. SameSite=Lax: it still comes back when Google sends the browser home.
+ * A Max-Age of 0 deletes the cookie.
+ */
+export function workerCookie(name: string, value: string, path: string, maxAgeSeconds: number): string {
+  return `${name}=${value}; Path=${path}; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAgeSeconds}`
 }
