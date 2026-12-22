@@ -5,9 +5,10 @@ import { SPELLS } from '../battle/spells'
 import { gearInfo, type GearId } from '../gear/gear'
 import { maxDivinity, maxHp, maxMp, STAT_INFO, STAT_NAMES } from '../heroes/stats'
 import { gearArt } from './art'
+import { HeroPortrait } from './HeroPortrait'
 
 /**
- * One adventurer as a card: name, level, HP/MP/Divinity and the six stats.
+ * One adventurer as a card: their portrait, name, level, HP/MP/Divinity and the six stats.
  * `children` is whatever goes at the bottom, like a Hire or Dismiss button,
  * so the inn and the roster can share this card.
  * `showGearArt` puts pictures of their weapon and armor next to their name
@@ -28,6 +29,7 @@ export function AdventurerCard({
   return (
     <li className={onClick ? 'adventurer-card adventurer-card-clickable' : 'adventurer-card'} {...clickableProps(onClick)}>
       <div className="adventurer-head">
+        <HeroPortrait armor={adventurer.gear.armor} name={adventurer.name} />
         <div className="adventurer-name">
           <h3>{adventurer.name}</h3>
           <span className="adventurer-level">Level {adventurer.level}</span>

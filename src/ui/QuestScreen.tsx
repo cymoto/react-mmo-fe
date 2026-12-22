@@ -9,6 +9,7 @@ import { capitalize } from './capitalize'
 import { QuestStop } from './QuestStop'
 import type { Game } from './useGame'
 import { SUPPLY_KINDS } from '../map/resources'
+import { HeroPortrait } from './HeroPortrait'
 import { ResourceAmount } from './map/ResourceIcon'
 
 /**
@@ -110,6 +111,7 @@ function PartyPicker({
               disabled={!isPicked && party.length >= MAX_PARTY}
               onClick={() => toggle(adventurer.id)}
             >
+              <HeroPortrait armor={adventurer.gear.armor} name={adventurer.name} />
               {adventurer.name} (level {adventurer.level})
             </button>
           )

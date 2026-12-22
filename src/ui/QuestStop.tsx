@@ -6,6 +6,7 @@ import { maxHp, STAT_INFO, STAT_NAMES, type Stats } from '../heroes/stats'
 import { eventArt } from './art'
 import { BattleView } from './battle/BattleView'
 import { capitalize } from './capitalize'
+import { HeroPortrait } from './HeroPortrait'
 import type { Game } from './useGame'
 
 /**
@@ -99,7 +100,10 @@ function PartyStatus({ quest, game }: { quest: ActiveQuest; game: Game }) {
         if (!adventurer) return null
         return (
           <li key={id}>
-            <span>{adventurer.name}</span>
+            <span className="portrait-name">
+              <HeroPortrait armor={adventurer.gear.armor} name={adventurer.name} />
+              {adventurer.name}
+            </span>
             <span>
               {bonusText(quest.statBonus[id] ?? {})} HP {quest.hp[id]} / {maxHp(adventurer.stats, adventurer.level)}
             </span>

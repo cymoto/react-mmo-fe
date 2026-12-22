@@ -6,11 +6,13 @@
  */
 import type { UnitInfo, GearLine, InfoLine, SpellLine } from '../../battle/unitInfo'
 import { gearArt, spellArt } from '../art'
+import { HeroPortrait } from '../HeroPortrait'
 
 export function UnitInfoPopup({ info, enemy = false, onClose }: { info: UnitInfo; enemy?: boolean; onClose: () => void }) {
   return (
     <aside className={enemy ? 'unit-info unit-info-enemy' : 'unit-info'} aria-label={`${info.name}'s info`}>
       <div className="unit-info-head">
+        {!enemy && <HeroPortrait armor={info.armor?.id ?? null} name={info.name} />}
         <h3>{info.name}</h3>
         {info.level !== null && <span className="adventurer-level">Level {info.level}</span>}
         <button type="button" className="unit-info-close" onClick={onClose} aria-label="Close">
