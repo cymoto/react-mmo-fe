@@ -1,0 +1,85 @@
+/**
+ * Quests through applyAction, with the real story content from src/quests/story/data/.
+ * questRun.test.ts tests the details with small made-up events.
+ */
+import { describe, expect, it } from 'vitest'
+import { LOCAL_PLAYER } from '../actions'
+import { applyAction } from '../applyAction'
+import { playBattle } from '../../battle/tests/testBattlePlayer'
+import { createNewGame, type GameState } from '../gameState'
+import { QUEST_BOARD_SIZE } from '../../quests/questBoard'
+import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
+
+const START = 1_766_282_400_000
+
+function hiredGame(seed: number): GameState {
+  // Strong enough to win the battle at the end of a quest.
+  const stats = { strength: 9, intelligence: 1, agility: 4, wisdom: 2, faith: 1, toughness: 9 }
+  const party = ['a1', 'a2', 'a3'].map((id, i) => makeTestAdventurer({ id, name: ['Mira', 'Bram', 'Tess'][i], stats }))
+  const game = { ...createNewGame(START, seed), adventurers: party }
+  return applyAction(game, { type: 'tick', now: START, player: LOCAL_PLAYER })
+}
+
+describe('the quest board on tick', () => {
+  it('fills the board on the first tick, and refills it after a quest is taken', () => {
+    const game = hiredGame(1)
+    expect(game.questOffers).toHaveLength(QUEST_BOARD_SIZE)
+    const started = applyAction(game, { type: 'startQuest', offer: 'q1', party: ['a1'], player: LOCAL_PLAYER })
+    expect(started.questOffers).toHaveLength(QUEST_BOARD_SIZE - 1)
+    const refilled = applyAction(started, { type: 'tick', now: START + 1000, player: LOCAL_PLAYER })
+    expect(refilled.questOffers.map((o) => o.id)).toEqual(['q2', 'q3', 'q4'])
+  })
+})
+
+describe('a whole quest with the real events', () => {
+  /** Starts the first quest on the board, always takes the last choice, and plays the battle at the end. */
+  function play(seed: number): { start: GameState; end: GameState; stopsSeen: number } {
+    const start = applyAction(hiredGame(seed), { type: 'startQuest', offer: 'q1', party: ['a1', 'a2', 'a3'], player: LOCAL_PLAYER })
+    let state = start
+    let stopsSeen = 0
+    while (state.activeQuest) {
+      const quest = state.activeQuest
+      stopsSeen++
+      if (quest.battle) {
+        state = applyAction(playBattle(state), { type: 'continueQuest', quest: quest.id, player: LOCAL_PLAYER })
+        continue
+      }
+      expect(quest.event.choices.length).toBeGreaterThan(0)
+      // No blank is left unfilled in what the player reads.
+      expect(quest.event.text).not.toMatch(/\{\w+\}/)
+      quest.event.choices.forEach((c) => expect(c.label).not.toMatch(/\{\w+\}/))
+      state = applyAction(state, { type: 'pickChoice', quest: quest.id, choice: quest.event.choices.length - 1, player: LOCAL_PLAYER })
+      state.activeQuest!.outcome!.forEach((line) => expect(line).not.toMatch(/\{\w+\}/))
+      state = applyAction(state, { type: 'continueQuest', quest: quest.id, player: LOCAL_PLAYER })
+    }
+    return { start, end: state, stopsSeen }
+  }
+
+  it('plays every stop and pays the reward, for many different seeds', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const { start, end, stopsSeen } = play(seed)
+      expect(stopsSeen).toBe(start.activeQuest!.stops)
+      expect(end.questResult?.cameHome).toBe(true)
+      expect(end.copper).toBe(start.copper + start.activeQuest!.reward.copper)
+    }
+  })
+
+  it('plays out the same way twice for the same seed and choices', () => {
+    expect(play(12).end).toEqual(play(12).end)
+  })
+
+  it('clears the result message with dismissQuestResult', () => {
+    const { end } = play(3)
+    expect(applyAction(end, { type: 'dismissQuestResult', player: LOCAL_PLAYER }).questResult).toBeNull()
+  })
+})
+
+describe('adventurers away on a quest', () => {
+  it('cannot be dismissed until they come home', () => {
+    const onQuest = applyAction(hiredGame(1), { type: 'startQuest', offer: 'q1', party: ['a1'], player: LOCAL_PLAYER })
+    const tried = applyAction(onQuest, { type: 'dismissAdventurer', adventurer: 'a1', player: LOCAL_PLAYER })
+    expect(tried).toBe(onQuest)
+    const other = applyAction(onQuest, { type: 'dismissAdventurer', adventurer: 'a2', player: LOCAL_PLAYER })
+    expect(other.adventurers.map((a) => a.id)).toEqual(['a1', 'a3'])
+  })
+})

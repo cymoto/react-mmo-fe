@@ -6,4 +6,5 @@
 - Game rules stay pure: `applyAction(state, action)`, no React, timers, `Math.random` or `Date.now()` outside `src/ui/`.
 - Keep the black and teal look (colors in `src/index.css`).
 - Build one phase of the plan at a time, and wait for the go-ahead before the next phase.
+- Tests go in a `tests/` folder beside the files they test: `src/battle/combat.ts` is tested by `src/battle/tests/combat.test.ts`.
 - Run `npm test` and `npm run build` before pushing.

@@ -11,7 +11,7 @@ npm run build    # builds into dist/
 
 ## Folders
 
-The code is split by feature. Every folder but `src/ui/` holds game rules as plain functions, with their tests next to them. No React, timers, `Math.random` or real clock in the rules, so a server can run the same code when multiplayer is added.
+The code is split by feature. Every folder but `src/ui/` holds game rules as plain functions. Each folder's tests sit in a `tests/` folder inside it (so `src/battle/combat.ts` is tested by `src/battle/tests/combat.test.ts`), with the test-only helpers like `testUnit.ts`. No React, timers, `Math.random` or real clock in the rules, so a server can run the same code when multiplayer is added.
 
 | Folder | What's in it |
 | --- | --- |
