@@ -5,7 +5,10 @@
  * starting stats. Every few minutes the list is replaced with new ones.
  * Better recruits (higher stats) cost more.
  */
-import type { Adventurer } from './adventurers'
+import type { DismissAdventurerAction, HireRecruitAction } from '../core/actions'
+import { returnAllGear } from '../gear/armory'
+import { isOnQuest } from '../quests/questRun'
+import { findAdventurer, withoutAdventurer, type Adventurer } from './adventurers'
 import type { GameState } from '../core/gameState'
 import { RECRUIT_NAMES } from './names'
 import { SeededDice } from '../core/random'
@@ -75,4 +78,36 @@ export function refreshInnIfDue(state: GameState, now: number): GameState {
     nextAdventurerNumber: state.nextAdventurerNumber + RECRUITS_PER_REFRESH,
     seed: dice.seed,
   }
+}
+
+/**
+ * Hires a recruit from the inn: they leave the inn's list and join the roster.
+ * Nothing changes if they aren't on the list, the roster is full, or the player can't pay.
+ */
+export function hireRecruit(state: GameState, action: HireRecruitAction): GameState {
+  const recruit = findAdventurer(state.recruits, action.recruit)
+  if (!recruit || isRosterFull(state)) {
+    return state
+  }
+  const price = recruitPrice(recruit)
+  if (state.copper < price) {
+    return state
+  }
+  return {
+    ...state,
+    copper: state.copper - price,
+    adventurers: [...state.adventurers, recruit],
+    recruits: withoutAdventurer(state.recruits, recruit.id),
+  }
+}
+
+/**
+ * Lets an adventurer go: their gear goes back to the stash, then they leave the roster.
+ * Nobody can be let go while they're away on a quest.
+ */
+export function dismissAdventurer(state: GameState, action: DismissAdventurerAction): GameState {
+  const adventurer = findAdventurer(state.adventurers, action.adventurer)
+  if (!adventurer || isOnQuest(state, adventurer.id)) return state
+  const withGearBack = returnAllGear(state, adventurer)
+  return { ...withGearBack, adventurers: withoutAdventurer(withGearBack.adventurers, adventurer.id) }
 }
