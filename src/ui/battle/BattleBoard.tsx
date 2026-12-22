@@ -94,7 +94,7 @@ function UnitOnBoard({ unit, battle, controls }: { unit: BattleUnit; battle: Bat
       title={`${unit.name}: ${unit.hp} / ${unit.maxHp} HP`}
       style={{ left: `${(tile.x * 100) / cols}%`, top: `${(tile.y * 100) / rows}%`, width: `${100 / cols}%`, height: `${100 / rows}%` }}
     >
-      <UnitSprite unit={unit} partyIndex={partyIndex} />
+      <UnitSprite unit={unit} partyIndex={partyIndex} gear={controls.gearOf(unit)} />
       <div className="unit-hp">
         <div style={{ width: `${(unit.hp * 100) / unit.maxHp}%` }} />
       </div>

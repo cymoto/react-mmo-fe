@@ -35,7 +35,7 @@ export function BattleView({ game, quest, battle }: { game: Game; quest: ActiveQ
         </div>
         <div className="board-area">
           <BattleBoard battle={battle} controls={controls} />
-          {controls.forecast && <ForecastPopup forecast={controls.forecast} battle={battle} />}
+          {controls.forecast && <ForecastPopup forecast={controls.forecast} battle={battle} controls={controls} />}
         </div>
         <div className="battle-side battle-side-right">
           <InspectedEnemyPopup battle={battle} controls={controls} />

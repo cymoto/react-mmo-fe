@@ -31,6 +31,8 @@ import { canAttack } from '../../game/battle/playerTurn'
 import { aimTiles, canCastAt, hitTiles } from '../../game/battle/aimedSpells'
 import { canCast, isAimed, type SpellId } from '../../game/battle/spells'
 import type { BattleUnit } from '../../game/battle/units'
+import { findAdventurer } from '../../game/adventurers'
+import type { EquippedGear } from '../../game/gear'
 import type { ActiveQuest } from '../../game/questRun'
 import type { Game } from '../useGame'
 
@@ -74,6 +76,8 @@ export interface BattleControls {
   stopInspecting: () => void
   /** The hit under the mouse, while about to attack or cast on an enemy. */
   forecast: Forecast | null
+  /** What an adventurer on the grid is wearing (so they can be drawn in it), or null for an enemy. */
+  gearOf: (unit: BattleUnit) => EquippedGear | null
   /** Where to draw a unit: the walking adventurer is drawn partway along the arrow. */
   drawnTile: (unit: BattleUnit) => Tile
   hoverTile: (tile: Tile) => void
@@ -175,6 +179,7 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
     inspected: livingEnemy(battle, inspectedId),
     stopInspecting: () => setInspectedId(null),
     forecast: aiming ? null : forecastAt(battle, mode, selected, targets, hovered),
+    gearOf: (unit) => (unit.side === 'party' ? (findAdventurer(game.state.adventurers, unit.id)?.gear ?? null) : null),
     drawnTile: (unit) => (mode.kind === 'walking' && unit.id === mode.unit ? mode.path[mode.step] : unit.tile),
     hoverTile,
     leaveBoard,

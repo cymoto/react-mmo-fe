@@ -10,15 +10,15 @@
  */
 import type { Battle } from '../../game/battle/battleState'
 import type { BattleUnit } from '../../game/battle/units'
-import type { Forecast } from './useBattleControls'
+import type { BattleControls, Forecast } from './useBattleControls'
 import { UnitSprite } from './UnitSprite'
 
-export function ForecastPopup({ forecast, battle }: { forecast: Forecast; battle: Battle }) {
+export function ForecastPopup({ forecast, battle, controls }: { forecast: Forecast; battle: Battle; controls: BattleControls }) {
   const { attacker, target, hit } = forecast
   const enemyNearTop = target.tile.y < battle.map.rows / 2
   return (
     <div className={enemyNearTop ? 'forecast forecast-bottom' : 'forecast'} aria-live="polite">
-      <ForecastSide unit={attacker} battle={battle} />
+      <ForecastSide unit={attacker} battle={battle} controls={controls} />
       <dl className="forecast-numbers">
         <div>
           <dt>Damage</dt>
@@ -29,18 +29,18 @@ export function ForecastPopup({ forecast, battle }: { forecast: Forecast; battle
           <dd>{hit.dodgePercent}%</dd>
         </div>
       </dl>
-      <ForecastSide unit={target} battle={battle} />
+      <ForecastSide unit={target} battle={battle} controls={controls} />
     </div>
   )
 }
 
 /** One side of the forecast: the unit's picture, name and HP. */
-function ForecastSide({ unit, battle }: { unit: BattleUnit; battle: Battle }) {
+function ForecastSide({ unit, battle, controls }: { unit: BattleUnit; battle: Battle; controls: BattleControls }) {
   const partyIndex = battle.units.filter((u) => u.side === 'party').findIndex((u) => u.id === unit.id)
   return (
     <div className="forecast-side">
       <div className={unit.side === 'enemy' ? 'forecast-sprite unit-enemy' : 'forecast-sprite'}>
-        <UnitSprite unit={unit} partyIndex={partyIndex} />
+        <UnitSprite unit={unit} partyIndex={partyIndex} gear={controls.gearOf(unit)} />
       </div>
       <p className="unit-info-name">{unit.name}</p>
       <p className="unit-info-detail">

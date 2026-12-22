@@ -1,10 +1,16 @@
 /**
- * Little pixel pictures for units on the grid, drawn in SVG like the demo.
- * They're placeholders until n's own pixel art (sprite sheets) comes in.
+ * Pictures for units on the grid.
+ *
+ * - An adventurer wearing armor is drawn as that armor's picture (the same
+ *   one the Armory shows), with their weapon's picture beside them.
+ * - An adventurer with no armor, and every enemy, gets a little SVG figure
+ *   (a placeholder until n's own pixel art comes in).
  *
  * shapeRendering="crispEdges" keeps the squares sharp instead of blurry.
  */
 import type { BattleUnit } from '../../game/battle/units'
+import type { EquippedGear } from '../../game/gear'
+import { gearArt } from '../art'
 
 /** One colour per party slot, so each adventurer is easy to tell apart. */
 const PARTY_COLORS = ['#14b8a6', '#f5c542', '#c084fc', '#60a5fa']
@@ -25,7 +31,8 @@ const ENEMY_COLORS: Record<string, string> = {
   boss: '#e11d48',
 }
 
-export function UnitSprite({ unit, partyIndex }: { unit: BattleUnit; partyIndex: number }) {
+export function UnitSprite({ unit, partyIndex, gear = null }: { unit: BattleUnit; partyIndex: number; gear?: EquippedGear | null }) {
+  if (unit.side === 'party' && gear?.armor) return <GearFigure gear={gear} />
   if (unit.side === 'party') return <Hero color={PARTY_COLORS[partyIndex % PARTY_COLORS.length]} />
   return <Monster color={ENEMY_COLORS[unit.kind] ?? '#f4f1e6'} crowned={unit.kind === 'boss'} />
 }
@@ -55,5 +62,15 @@ function Monster({ color, crowned }: { color: string; crowned: boolean }) {
       <rect x={3} y={9} width={2} height={2} fill={color} />
       <rect x={7} y={9} width={2} height={2} fill={color} />
     </svg>
+  )
+}
+
+/** The armor's picture as the adventurer, with the weapon's picture in front of them at the bottom right. */
+function GearFigure({ gear }: { gear: EquippedGear }) {
+  return (
+    <div className="gear-figure">
+      <img className="gear-figure-armor" src={gearArt(gear.armor!)} alt="" />
+      {gear.weapon && <img className="gear-figure-weapon" src={gearArt(gear.weapon)} alt="" />}
+    </div>
   )
 }
