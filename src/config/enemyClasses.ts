@@ -8,6 +8,9 @@
  * - rifleman: shoots from further than an archer and hits harder, but it
  *   can't move and shoot in the same turn (see the AI in src/battle/ai).
  * - priest: weak in a fight, but heals hurt allies with the Heal miracle.
+ * - mortarman: carries a mortar, with the same rules as the heroes' one: it
+ *   lobs shells 5 to 10 steps over mountains, can't hit anyone closer, can't
+ *   move and shoot in the same turn, and can't dodge while lugging it.
  *
  * Each class is a set of starting numbers for an enemy's stat block. An
  * enemy kind in enemies.ts picks a class, then changes what it needs to
@@ -15,7 +18,7 @@
  */
 import type { EnemyStats } from './enemies'
 
-export const ENEMY_CLASS_IDS = ['tank', 'assassin', 'archer', 'rifleman', 'priest'] as const
+export const ENEMY_CLASS_IDS = ['tank', 'assassin', 'archer', 'rifleman', 'priest', 'mortarman'] as const
 
 export type EnemyClass = (typeof ENEMY_CLASS_IDS)[number]
 
@@ -33,5 +36,18 @@ export const ENEMY_CLASSES: Record<EnemyClass, Partial<EnemyStats>> = {
     divinity: 9,
     spells: ['heal'],
     tags: ['vulnerable', 'coward'],
+  },
+  mortarman: {
+    hp: 9,
+    attack: 7,
+    defense: 0,
+    agility: 0,
+    move: 2,
+    range: 10,
+    minRange: 5,
+    arcs: true,
+    noDodge: true,
+    cantMoveAndShoot: true,
+    tags: ['skirmisher', 'vulnerable'],
   },
 }

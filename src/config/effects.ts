@@ -113,6 +113,8 @@ export const ENEMY_ATTACK_EFFECTS: Partial<Record<string, EffectId>> = {
   ice_wizard: 'ice',
   necromancer: 'dark-orb',
   bone_priest: 'holy-flash',
+  skeleton_mortarman: 'mortar-shell',
+  troll_mortarman: 'mortar-shell',
 }
 
 /** What every attack without its own effect shows. */

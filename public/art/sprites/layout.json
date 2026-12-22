@@ -421,9 +421,11 @@
     "powder_keg",
     "rock_troll",
     "skeleton_archer",
+    "skeleton_mortarman",
     "skeleton_rifleman",
     "skeleton",
     "spearman",
+    "troll_mortarman",
     "wraith"
   ],
   "effects": [

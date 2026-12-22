@@ -15,6 +15,9 @@
  * - enemyClass: its role, like 'tank' or 'priest' (see enemyClasses.ts), or null
  * - miraclePower, divinity, spells: for enemies that cast, like a priest's Heal
  * - cantMoveAndShoot: true for a rifleman, which only shoots on turns it stays put
+ * - minRange: the closest it can hit (1 for nearly everything; a mortarman can't hit within 4)
+ * - arcs: true when its shots arc over mountains (a mortarman's shells)
+ * - noDodge: true when it can't dodge hits at all (a mortarman lugging its mortar)
  * - ability: what makes a special enemy special, like the wraith's life drain
  *   (see src/battle/abilities.ts). Plain enemies have none.
  * - weaponArt: the weapon picture drawn beside it on the grid
@@ -35,6 +38,9 @@ export interface EnemyStats {
   agility: number
   move: number
   range: number
+  minRange: number
+  arcs: boolean
+  noDodge: boolean
   attackKind: DamageKind
   tags: AiTag[]
   enemyClass: EnemyClass | null
@@ -65,6 +71,9 @@ function enemy(name: string, stats: Partial<EnemyStats>): EnemyStats {
     agility: 2,
     move: 3,
     range: 1,
+    minRange: 1,
+    arcs: false,
+    noDodge: false,
     attackKind: 'physical',
     tags: ['brute'],
     enemyClass: null,
@@ -100,6 +109,8 @@ export const ENEMIES: Record<string, EnemyStats> = {
   wraith: enemy('Wraith', { hp: 10, defense: 0, resistance: 3, agility: 6, move: 4, tags: ['mage_hunter'], ability: { kind: 'lifeDrain', range: 3, amount: 2 } }),
   bog_slime: enemy('Bog slime', { hp: 18, defense: 2, agility: 0, move: 2, tags: ['sentry'], ability: { kind: 'regenerate', amount: 2 } }),
   grave_worm: enemy('Grave worm', { hp: 12, attack: 4, move: 4, tags: ['sentry', 'assassin'] }),
+  skeleton_mortarman: classEnemy('Skeleton mortarman', 'mortarman', { weaponArt: 'gear/mortar' }),
+  troll_mortarman: classEnemy('Troll mortarman', 'mortarman', { hp: 18, attack: 9, defense: 2, weaponArt: 'gear/mortar' }),
 }
 
 /** True if the text is the id of a real enemy kind. Quest files are plain data, so the rules check. */
@@ -136,14 +147,14 @@ export const BOSS_HP_PER_ADVENTURER = 8
  * again if it needs more.
  */
 export const MINIONS_BY_TAG: Record<string, string[]> = {
-  troll: ['club_troll', 'rock_troll'],
-  undead: ['skeleton', 'skeleton_archer', 'skeleton', 'bone_hound'],
+  troll: ['club_troll', 'rock_troll', 'troll_mortarman'],
+  undead: ['skeleton', 'skeleton_archer', 'skeleton', 'bone_hound', 'skeleton_mortarman'],
   // The Bone Abbot: priests behind a wall of armor.
   holy: ['skeleton', 'bone_priest', 'armored_skeleton', 'skeleton_archer'],
   // Lady Marrow: shooters.
   magic: ['skeleton_archer', 'skeleton', 'skeleton_rifleman', 'bone_priest'],
   // The Grave Admiral: a crew with rifles.
-  sea: ['skeleton', 'skeleton_rifleman', 'armored_skeleton', 'skeleton_rifleman'],
+  sea: ['skeleton', 'skeleton_rifleman', 'skeleton_mortarman', 'armored_skeleton', 'skeleton_rifleman'],
   // The Rattling Bishop: tanks and a healer.
   cursed: ['armored_skeleton', 'skeleton_archer', 'bone_priest', 'skeleton'],
   // Mother Ossuary: fast hunters.

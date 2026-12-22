@@ -84,6 +84,22 @@ function tricorn(canvas) {
   canvas.rect(12, 6, 24, 6, GOLD, { edge: false })
 }
 
+/** A dented iron kettle hat with a wide brim, and a leather strap across the ribs, for the mortarman. */
+function mortarmanGear(canvas) {
+  const strap = material('#7a4a2c')
+  canvas.line([12.5, 16], [21, 26], 1.6, strap, { edge: false })
+  canvas.dots([[17, 21]], GOLD.base)
+  canvas.ellipse(18, 3.5, 5.5, 3.5, IRON)
+  canvas.rect(9, 5, 27, 6, IRON)
+  canvas.dots([[20, 2], [21, 2]], IRON.shade)
+  canvas.dots([[15, 2]], SHINE)
+}
+
+/** A leather pad on the troll's shoulder, where its heavy mortar rests. */
+function shoulderPad(canvas) {
+  canvas.ellipse(7, 15, 4, 3, material('#7a4a2c'))
+}
+
 /** An iron helmet and a round wooden shield with an iron boss, for the spearman. */
 function spearmanGear(canvas) {
   canvas.ellipse(18, 5, 7, 4, IRON)
@@ -246,6 +262,7 @@ const ENEMY_PICTURES = {
   skeleton: skeleton(),
   skeleton_archer: skeleton(archerHood),
   skeleton_rifleman: skeleton(tricorn),
+  skeleton_mortarman: skeleton(mortarmanGear),
   spearman: skeleton(spearmanGear),
   armored_skeleton: skeleton(heavyArmor),
   bone_hound: boneHound,
@@ -257,6 +274,10 @@ const ENEMY_PICTURES = {
   }),
   rock_troll: troll(material('#8a8f99'), true),
   club_troll: troll(material('#6b8f4e'), false),
+  troll_mortarman: (canvas) => {
+    troll(material('#8c6e4a'), false)(canvas)
+    shoulderPad(canvas)
+  },
   ice_wizard: (canvas) => {
     caster('#3b82c4', '#7dd3fc', 'pointed')(canvas)
     frost(canvas)

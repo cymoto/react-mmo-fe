@@ -263,10 +263,10 @@ function unitFromStats(stats: EnemyStats, kind: string, id: string, tile: Tile):
     agility: stats.agility,
     attackKind: stats.attackKind,
     attackRange: stats.range,
-    // Enemies have none of the mortar's rules, no supplies, and no weapons to switch.
-    minAttackRange: 1,
-    arcs: false,
-    noDodge: false,
+    // Only mortarmen have the mortar's rules. Enemies carry no supplies and no weapons to switch.
+    minAttackRange: stats.minRange,
+    arcs: stats.arcs,
+    noDodge: stats.noDodge,
     ammo: null,
     weapon: null,
     spareWeapon: null,

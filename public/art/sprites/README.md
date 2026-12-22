@@ -313,9 +313,11 @@ The same list is in [`layout.json`](layout.json) under `"weapons"` (`row` and `r
 | `powder_keg.png` |
 | `rock_troll.png` |
 | `skeleton_archer.png` |
+| `skeleton_mortarman.png` |
 | `skeleton_rifleman.png` |
 | `skeleton.png` |
 | `spearman.png` |
+| `troll_mortarman.png` |
 | `wraith.png` |
 
 The game's full list is in [`layout.json`](layout.json) (`armor`, `weapons`, `enemies`). When a

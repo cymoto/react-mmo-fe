@@ -4,8 +4,8 @@ import { ENEMIES, MINIONS_BY_TAG } from '../enemies'
 import { enemyUnit } from '../units'
 
 describe('enemy classes', () => {
-  it('are tank, assassin, archer, rifleman and priest', () => {
-    expect(ENEMY_CLASS_IDS).toEqual(['tank', 'assassin', 'archer', 'rifleman', 'priest'])
+  it('are tank, assassin, archer, rifleman, priest and mortarman', () => {
+    expect(ENEMY_CLASS_IDS).toEqual(['tank', 'assassin', 'archer', 'rifleman', 'priest', 'mortarman'])
   })
 
   it('a tank is the hardest to hurt and guards its allies', () => {

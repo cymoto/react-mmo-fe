@@ -45,6 +45,13 @@ describe('infoSections', () => {
     expect(rifleman.facts.some((fact) => fact.startsWith('Behaves: '))).toBe(true)
   })
 
+  it('gives a mortarman’s range from its closest to its furthest, and its mortar rules', () => {
+    const facts = entry('enemies', 'troll_mortarman').facts
+    expect(facts.some((fact) => fact.includes('Range 5 to 10'))).toBe(true)
+    expect(facts).toContain('Shells arc over mountains')
+    expect(facts).toContain("Can't dodge")
+  })
+
   it('gives an enemy’s numbers at challenge rating 1', () => {
     expect(entry('enemies', 'skeleton').facts[0]).toBe('At CR 1: HP 12 · Attack 3 · Defense 1 · Resistance 0')
   })
