@@ -26,6 +26,14 @@ body {
   padding: 48px 20px;
 }
 
+/* Info and Settings, in the header's top right corner (the header is the box they're placed in). */
+.header { position: relative; }
+.corner-tabs { position: absolute; top: 0; right: 0; display: flex; gap: 8px; }
+/* On a narrow screen there's no room beside the title, so they sit above it instead. */
+@media (max-width: 640px) {
+  .corner-tabs { position: static; justify-content: flex-end; margin-bottom: 8px; }
+}
+
 .header h1 {
   margin: 0 0 16px;
   font-size: clamp(32px, 6vw, 48px);

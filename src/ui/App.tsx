@@ -13,7 +13,7 @@ import { TempleScreen } from './TempleScreen'
 import { SaveBar } from './SaveBar'
 import { SettingsScreen } from './SettingsScreen'
 import { tabLabel } from './tabLabel'
-import { TAB_LAYOUT, tabIconUrl, type ScreenName, type TabGroup } from './tabLayout'
+import { CORNER_TABS, TAB_LAYOUT, tabIconUrl, type ScreenName, type TabGroup } from './tabLayout'
 import { useGame, type Game } from './useGame'
 
 /**
@@ -28,6 +28,7 @@ export function App() {
   return (
     <main className="page">
       <header className="header">
+        <CornerTabs current={screen} onPick={setScreen} />
         <h1>idle.cycat.dev</h1>
         <SaveBar cloud={game.cloud} />
         <TabBar current={screen} onPick={setScreen} unreadMail={unreadCount(game.state.mail)} />
@@ -79,6 +80,17 @@ function TabBar({ current, onPick, unreadMail }: { current: ScreenName; onPick: 
           <TabGroupBox key={item.group} group={item} current={current} onPick={onPick} unreadMail={unreadMail} />
         ),
       )}
+    </nav>
+  )
+}
+
+/** Info and Settings, on their own in the top right corner of the page. */
+function CornerTabs({ current, onPick }: { current: ScreenName; onPick: (screen: ScreenName) => void }) {
+  return (
+    <nav className="corner-tabs" aria-label="Info and settings">
+      {CORNER_TABS.map((name) => (
+        <TabButton key={name} name={name} current={current} onPick={onPick} unreadMail={0} />
+      ))}
     </nav>
   )
 }

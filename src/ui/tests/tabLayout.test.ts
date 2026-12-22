@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SCREENS, TAB_LAYOUT, tabIconUrl } from '../tabLayout'
+import { CORNER_TABS, SCREENS, TAB_LAYOUT, tabIconUrl } from '../tabLayout'
 
 describe('TAB_LAYOUT', () => {
   it('puts Barracks, Armory, Magic Academy and Temple together under Unit management', () => {
@@ -7,8 +7,18 @@ describe('TAB_LAYOUT', () => {
     expect(group).toEqual({ group: 'Unit management', screens: ['Barracks', 'Armory', 'Magic Academy', 'Temple'] })
   })
 
-  it('lists every screen once, in the order the tabs show', () => {
-    expect(SCREENS).toEqual(['Home', 'Map', 'Inn', 'Barracks', 'Armory', 'Magic Academy', 'Temple', 'Quests', 'Mail', 'Info', 'Settings'])
+  it('puts Quests and Mail right after the Inn', () => {
+    expect(TAB_LAYOUT.slice(2, 5)).toEqual(['Inn', 'Quests', 'Mail'])
+  })
+
+  it('keeps Info and Settings out of the main row, in the top right corner', () => {
+    expect(CORNER_TABS).toEqual(['Info', 'Settings'])
+    expect(TAB_LAYOUT).not.toContain('Info')
+    expect(TAB_LAYOUT).not.toContain('Settings')
+  })
+
+  it('lists every screen once, the main row first, then the corner', () => {
+    expect(SCREENS).toEqual(['Home', 'Map', 'Inn', 'Quests', 'Mail', 'Barracks', 'Armory', 'Magic Academy', 'Temple', 'Info', 'Settings'])
   })
 })
 
