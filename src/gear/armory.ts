@@ -6,18 +6,14 @@
  * whatever they wore in that slot goes back into the stash. A weapon can also
  * go in the secondary slot, to switch to in battle. Only secondary weapons (small,
  * weak ones like a parrying knife) go there, and they can't be the main weapon.
+ *
+ * Every rule here takes the game state and gives back a new one (it never
+ * changes the old one), so the same action on the same state always gives the same result.
  */
 import type { BuyGearAction, EquipGearAction, UnequipGearAction } from '../core/actions'
 import { findAdventurer, replaceAdventurer, type Adventurer } from '../heroes/adventurers'
 import type { GameState } from '../core/gameState'
-import { gearInfo, gearPrice, isGearId, meetsNeeds, type EquipSlot, type GearId } from './gear'
-
-/** Every slot, the secondary weapon included. */
-const EQUIP_SLOTS: EquipSlot[] = ['weapon', 'armor', 'secondary']
-
-function isEquipSlot(slot: string): slot is EquipSlot {
-  return (EQUIP_SLOTS as string[]).includes(slot)
-}
+import { EQUIP_SLOTS, gearInfo, gearPrice, isEquipSlot, isGearId, meetsNeeds, type EquipSlot, type GearId } from './gear'
 
 /** Buys one item into the stash. Nothing changes if the item doesn't exist or the player can't pay. */
 export function buyGear(state: GameState, action: BuyGearAction): GameState {
@@ -29,7 +25,8 @@ export function buyGear(state: GameState, action: BuyGearAction): GameState {
 
 /**
  * Moves an item from the stash onto an adventurer. Nothing changes if the item
- * isn't in the stash, the adventurer isn't on the roster, or their stats are too low.
+ * isn't in the stash, the adventurer isn't on the roster, their stats are too low,
+ * or the action names a slot the item doesn't go in.
  */
 export function equipGear(state: GameState, action: EquipGearAction): GameState {
   const adventurer = findAdventurer(state.adventurers, action.adventurer)
@@ -38,13 +35,20 @@ export function equipGear(state: GameState, action: EquipGearAction): GameState 
     return state
   }
   // Each item goes only in its own slot: a secondary weapon in the secondary slot, never the main one, and the other way round.
-  const slot: EquipSlot = gearInfo(item).slot
+  // The action may leave the slot out; if it names one, it has to be the item's own.
+  const slot = gearInfo(item).slot
   if (action.slot !== undefined && action.slot !== slot) return state
+  return putOn(state, adventurer, slot, item)
+}
+
+/** Puts the item (taken out of the stash) in the slot, and whatever was there before goes back in the stash. */
+function putOn(state: GameState, adventurer: Adventurer, slot: EquipSlot, item: GearId): GameState {
   const replaced = adventurer.gear[slot] ?? null
   const stash = removeOne(state.stash, item)
+  const dressed = { ...adventurer, gear: { ...adventurer.gear, [slot]: item } }
   return {
     ...state,
-    adventurers: replaceAdventurer(state.adventurers, { ...adventurer, gear: { ...adventurer.gear, [slot]: item } }),
+    adventurers: replaceAdventurer(state.adventurers, dressed),
     stash: replaced ? [...stash, replaced] : stash,
   }
 }
@@ -61,15 +65,25 @@ export function unequipGear(state: GameState, action: UnequipGearAction): GameSt
  * switching deities lowers a stat) and puts it back in the stash.
  */
 export function takeOffUnusableGear(state: GameState, adventurer: Adventurer): GameState {
-  const slots = EQUIP_SLOTS.filter((slot) => {
-    const item = adventurer.gear[slot] ?? null
-    return item !== null && !meetsNeeds(adventurer, item)
-  })
+  const slots = slotsWithUnusableGear(adventurer)
   return slots.length === 0 ? state : takeOff(state, adventurer, slots)
 }
 
-/** Empties the given slots and puts their items back in the stash. */
-function takeOff(state: GameState, adventurer: Adventurer, slots: EquipSlot[]): GameState {
+/** The slots holding an item the adventurer's stats are too low for. */
+function slotsWithUnusableGear(adventurer: Adventurer): EquipSlot[] {
+  return EQUIP_SLOTS.filter((slot) => {
+    const item = adventurer.gear[slot] ?? null
+    return item !== null && !meetsNeeds(adventurer, item)
+  })
+}
+
+/** Everything an adventurer is wearing goes back in the stash (used when they're dismissed). */
+export function returnAllGear(state: GameState, adventurer: Adventurer): GameState {
+  return takeOff(state, adventurer, EQUIP_SLOTS)
+}
+
+/** Empties the given slots and puts their items back in the stash, in the order of the slots. */
+function takeOff(state: GameState, adventurer: Adventurer, slots: readonly EquipSlot[]): GameState {
   const removed: GearId[] = []
   const gear = { ...adventurer.gear }
   for (const slot of slots) {
@@ -88,9 +102,4 @@ function takeOff(state: GameState, adventurer: Adventurer, slots: EquipSlot[]): 
 function removeOne(stash: readonly GearId[], item: GearId): GearId[] {
   const index = stash.indexOf(item)
   return [...stash.slice(0, index), ...stash.slice(index + 1)]
-}
-
-/** Everything an adventurer is wearing goes back in the stash (used when they're dismissed). */
-export function returnAllGear(state: GameState, adventurer: Adventurer): GameState {
-  return takeOff(state, adventurer, EQUIP_SLOTS)
 }

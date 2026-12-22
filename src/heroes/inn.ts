@@ -20,26 +20,14 @@ export { ROSTER_SLOTS, RECRUITS_PER_REFRESH, INN_REFRESH_MS, STARTING_STAT_MIN, 
 
 /** Makes one new level 1 adventurer with a random name and random starting stats. */
 export function rollRecruit(dice: SeededDice, id: string): Adventurer {
-  // Roll the name first, then the stats, so the dice give the same recruits as before.
+  // Roll the name first, then the stats. The order matters: seeded dice give the
+  // same numbers in the same order, so swapping these would change every recruit.
   const name = dice.pickFrom(RECRUIT_NAMES)
   const stats = rollStartingStats(dice)
-  return {
-    id,
-    name,
-    level: 1,
-    experience: 0,
-    skillPoints: 0,
-    attributePoints: 0,
-    stats,
-    startingStats: stats,
-    gear: { weapon: null, armor: null, secondary: null },
-    deity: null,
-    blessingsBought: 0,
-    spells: [],
-  }
+  return newAdventurer(id, name, stats)
 }
 
-/** Rolls each stat on its own. */
+/** Rolls each stat on its own, in STAT_NAMES order (strength first). */
 function rollStartingStats(dice: SeededDice): Stats {
   const stats = {} as Stats
   for (const name of STAT_NAMES) {
@@ -48,7 +36,26 @@ function rollStartingStats(dice: SeededDice): Stats {
   return stats
 }
 
-/** What hiring this recruit costs: 50 copper per stat point. */
+/** A fresh level 1 adventurer: no experience, no points, no gear, no deity, no spells. */
+function newAdventurer(id: string, name: string, stats: Stats): Adventurer {
+  return {
+    id,
+    name,
+    level: 1,
+    experience: 0,
+    skillPoints: 0,
+    attributePoints: 0,
+    stats,
+    // A respec puts stats back to these, so they start as a copy of the rolled stats.
+    startingStats: stats,
+    gear: { weapon: null, armor: null, secondary: null },
+    deity: null,
+    blessingsBought: 0,
+    spells: [],
+  }
+}
+
+/** What hiring this recruit costs: a set price (COPPER_PER_STAT_POINT, 50 for now) per stat point. */
 export function recruitPrice(recruit: Adventurer): number {
   return statTotal(recruit.stats) * COPPER_PER_STAT_POINT
 }
@@ -66,11 +73,10 @@ export function refreshInnIfDue(state: GameState, now: number): GameState {
   if (now < state.recruitsRefreshAt) {
     return state
   }
+  // The dice start from the saved seed, and the seed they end on is saved back,
+  // so the next refresh carries on where this one stopped.
   const dice = new SeededDice(state.seed)
-  const recruits = []
-  for (let i = 0; i < RECRUITS_PER_REFRESH; i++) {
-    recruits.push(rollRecruit(dice, `a${state.nextAdventurerNumber + i}`))
-  }
+  const recruits = rollRecruitList(dice, state.nextAdventurerNumber)
   return {
     ...state,
     recruits,
@@ -78,6 +84,20 @@ export function refreshInnIfDue(state: GameState, now: number): GameState {
     nextAdventurerNumber: state.nextAdventurerNumber + RECRUITS_PER_REFRESH,
     seed: dice.seed,
   }
+}
+
+/** Rolls a full list of recruits, numbering their ids on from firstNumber ("a7", "a8", ...). */
+function rollRecruitList(dice: SeededDice, firstNumber: number): Adventurer[] {
+  const recruits: Adventurer[] = []
+  for (let i = 0; i < RECRUITS_PER_REFRESH; i++) {
+    recruits.push(rollRecruit(dice, adventurerId(firstNumber + i)))
+  }
+  return recruits
+}
+
+/** The id for the nth adventurer ever rolled, like "a7". */
+function adventurerId(number: number): string {
+  return `a${number}`
 }
 
 /**

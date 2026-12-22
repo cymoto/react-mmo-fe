@@ -8,7 +8,7 @@
  */
 import type { Adventurer } from '../heroes/adventurers'
 import type { GameState } from '../core/gameState'
-import { equippedItems, GEAR_IDS, meetsNeeds, type EquipSlot, type GearId } from './gear'
+import { EQUIP_SLOTS, equippedItems, GEAR_IDS, meetsNeeds, type EquipSlot, type GearId } from './gear'
 
 /** How many of one item you own in all, and how many of those are being worn. */
 export function gearCounts(state: GameState, id: GearId): { owned: number; equipped: number } {
@@ -34,9 +34,15 @@ export interface LoadoutItem {
 
 /** Every kind of item you own (in the stash or worn by anyone), once each, in the armory's order. */
 export function loadoutItems(state: GameState, adventurer: Adventurer): LoadoutItem[] {
-  return GEAR_IDS.filter((id) => gearCounts(state, id).owned > 0).map((id) => loadoutItem(state, adventurer, id))
+  return GEAR_IDS.filter((id) => isOwned(state, id)).map((id) => loadoutItem(state, adventurer, id))
 }
 
+/** True if at least one copy is in the stash or on someone. */
+function isOwned(state: GameState, id: GearId): boolean {
+  return gearCounts(state, id).owned > 0
+}
+
+/** One owned item from this adventurer's point of view (see LoadoutItem above). */
 function loadoutItem(state: GameState, adventurer: Adventurer, id: GearId): LoadoutItem {
   const others = wearersOf(state, id).filter((wearer) => wearer.id !== adventurer.id)
   return {
@@ -51,10 +57,7 @@ function loadoutItem(state: GameState, adventurer: Adventurer, id: GearId): Load
 
 /** Which of the adventurer's slots holds this item, or null. */
 function slotHolding(adventurer: Adventurer, id: GearId): EquipSlot | null {
-  if (adventurer.gear.weapon === id) return 'weapon'
-  if (adventurer.gear.armor === id) return 'armor'
-  if (adventurer.gear.secondary === id) return 'secondary'
-  return null
+  return EQUIP_SLOTS.find((slot) => adventurer.gear[slot] === id) ?? null
 }
 
 /** How many copies of the item are in the stash. */
@@ -62,7 +65,7 @@ function countInStash(state: GameState, id: GearId): number {
   return state.stash.filter((item) => item === id).length
 }
 
-/** The adventurers wearing the item (in either slot). */
+/** The adventurers wearing the item (in any slot, the secondary one too). */
 function wearersOf(state: GameState, id: GearId): Adventurer[] {
   return state.adventurers.filter((adventurer) => equippedItems(adventurer).includes(id))
 }

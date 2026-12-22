@@ -20,7 +20,7 @@ import { findAdventurer, replaceAdventurer, type Adventurer } from './adventurer
 import { takeOffUnusableGear } from '../gear/armory'
 import { isDeityId } from './deities'
 import type { GameState } from '../core/gameState'
-import { STAT_NAMES, statTotal, type StatName } from './stats'
+import { isStatName, statTotal, type StatName } from './stats'
 import { FIRST_ATTRIBUTE_POINT_PRICE, ATTRIBUTE_POINT_PRICE_GROWTH, RESPEC_PRICE_PER_LEVEL } from '../config/adventurers'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
@@ -47,25 +47,34 @@ export function buyAttributePoint(state: GameState, action: BuyAttributePointAct
   if (!adventurer) return state
   const price = attributePointPrice(adventurer)
   if (state.copper < price) return state
-  const blessed = {
+  const blessed = withBoughtAttributePoint(adventurer)
+  return { ...state, copper: state.copper - price, adventurers: replaceAdventurer(state.adventurers, blessed) }
+}
+
+/** One more point to spend, and one more counted as bought (so the next one costs more). */
+function withBoughtAttributePoint(adventurer: Adventurer): Adventurer {
+  return {
     ...adventurer,
     attributePoints: adventurer.attributePoints + 1,
     blessingsBought: adventurer.blessingsBought + 1,
   }
-  return { ...state, copper: state.copper - price, adventurers: replaceAdventurer(state.adventurers, blessed) }
 }
 
 /** Spends one attribute point to raise a stat by 1. Nothing changes without a point to spend. */
 export function spendAttributePoint(state: GameState, action: SpendAttributePointAction): GameState {
   const adventurer = findAdventurer(state.adventurers, action.adventurer)
   if (!adventurer || adventurer.attributePoints < 1 || !isStatName(action.stat)) return state
-  const stat = action.stat
-  const raised = {
+  const raised = withStatRaised(adventurer, action.stat)
+  return { ...state, adventurers: replaceAdventurer(state.adventurers, raised) }
+}
+
+/** One stat up by 1, paid for with one attribute point. */
+function withStatRaised(adventurer: Adventurer, stat: StatName): Adventurer {
+  return {
     ...adventurer,
     attributePoints: adventurer.attributePoints - 1,
     stats: { ...adventurer.stats, [stat]: adventurer.stats[stat] + 1 },
   }
-  return { ...state, adventurers: replaceAdventurer(state.adventurers, raised) }
 }
 
 /**
@@ -75,16 +84,20 @@ export function spendAttributePoint(state: GameState, action: SpendAttributePoin
 export function chooseDeity(state: GameState, action: ChooseDeityAction): GameState {
   const adventurer = findAdventurer(state.adventurers, action.adventurer)
   if (!adventurer || !isDeityId(action.deity) || adventurer.deity === action.deity) return state
-  const switching = adventurer.deity !== null
-  const changed: Adventurer = switching
-    ? {
-        ...adventurer,
-        deity: action.deity,
-        stats: { ...adventurer.stats, faith: 0 },
-        startingStats: { ...adventurer.startingStats, faith: 0 },
-      }
+  const isSwitching = adventurer.deity !== null
+  const changed: Adventurer = isSwitching
+    ? withFaithLostForGood({ ...adventurer, deity: action.deity })
     : { ...adventurer, deity: action.deity }
   return withChangedStats(state, changed)
+}
+
+/** Faith set to 0 now and in the starting stats, so a respec can't bring it back. */
+function withFaithLostForGood(adventurer: Adventurer): Adventurer {
+  return {
+    ...adventurer,
+    stats: { ...adventurer.stats, faith: 0 },
+    startingStats: { ...adventurer.startingStats, faith: 0 },
+  }
 }
 
 /**
@@ -96,21 +109,23 @@ export function respec(state: GameState, action: RespecAction): GameState {
   if (!adventurer || pointsAdded(adventurer) === 0) return state
   const price = respecPrice(adventurer)
   if (state.copper < price) return state
-  const reset = {
+  return withChangedStats({ ...state, copper: state.copper - price }, withStatsReset(adventurer))
+}
+
+/** Stats back to how they were at hiring, with every added point handed back to spend again. */
+function withStatsReset(adventurer: Adventurer): Adventurer {
+  return {
     ...adventurer,
     stats: { ...adventurer.startingStats },
     attributePoints: adventurer.attributePoints + pointsAdded(adventurer),
   }
-  return withChangedStats({ ...state, copper: state.copper - price }, reset)
 }
 
-/** Saves the changed adventurer, then takes off any gear their new stats can't use. */
+/**
+ * Saves the changed adventurer, then takes off any gear their new stats can't use.
+ * (Lower stats can mean a sword they could hold before is now too heavy.)
+ */
 function withChangedStats(state: GameState, changed: Adventurer): GameState {
   const saved = { ...state, adventurers: replaceAdventurer(state.adventurers, changed) }
   return takeOffUnusableGear(saved, changed)
-}
-
-/** True if the text is one of the six stats. Actions come in as plain data, so the rules check. */
-function isStatName(name: string): name is StatName {
-  return (STAT_NAMES as readonly string[]).includes(name)
 }

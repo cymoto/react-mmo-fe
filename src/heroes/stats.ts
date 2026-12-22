@@ -23,6 +23,13 @@ export type StatName = (typeof STAT_NAMES)[number]
 /** One number per stat, like { strength: 4, intelligence: 2, ... }. */
 export type Stats = Record<StatName, number>
 
+/**
+ * The lowest stats something needs, like { strength: 3, toughness: 2 }.
+ * Gear needs these to be equipped, and spells need them to be learned.
+ * A stat that isn't listed isn't needed at all.
+ */
+export type StatNeeds = Partial<Record<StatName, number>>
+
 /** The name shown on screen and what each stat does. */
 export const STAT_INFO: Record<StatName, { label: string; short: string; does: string }> = {
   strength: { label: 'Strength', short: 'STR', does: 'Physical attack damage' },
@@ -31,6 +38,11 @@ export const STAT_INFO: Record<StatName, { label: string; short: string; does: s
   wisdom: { label: 'Wisdom', short: 'WIS', does: 'MP regen, magic resistance and muskets' },
   faith: { label: 'Faith', short: 'FAI', does: 'Learning miracles, heal power and Divinity' },
   toughness: { label: 'Toughness', short: 'TOU', does: 'Less physical damage taken, more HP, and armor' },
+}
+
+/** True if the text is one of the six stats. Actions come in as plain data, so the rules check. */
+export function isStatName(name: string): name is StatName {
+  return (STAT_NAMES as readonly string[]).includes(name)
 }
 
 /** All six stats added together. Used to tell how good a recruit is. */
@@ -53,7 +65,25 @@ export function maxDivinity(stats: Stats): number {
   return DIVINITY_PER_FAITH * stats.faith
 }
 
+/**
+ * True if every stat in the needs is at least as high as it asks.
+ * Used by both the armory (can they equip it?) and the spellbook (can they learn it?).
+ */
+export function meetsStatNeeds(stats: Stats, needs: StatNeeds): boolean {
+  return neededStats(needs).every(([stat, lowest]) => stats[stat] >= lowest)
+}
+
 /** Lowest stats in words, like "Intelligence 3, Agility 2" (the stores and the Info tab use it). */
-export function describeStatNeeds(needs: Partial<Record<StatName, number>>): string {
-  return (Object.entries(needs) as [StatName, number][]).map(([stat, lowest]) => `${STAT_INFO[stat].label} ${lowest}`).join(', ')
+export function describeStatNeeds(needs: StatNeeds): string {
+  return neededStats(needs)
+    .map(([stat, lowest]) => `${STAT_INFO[stat].label} ${lowest}`)
+    .join(', ')
+}
+
+/**
+ * The needs as a list of [stat, lowest value] pairs, in the order they were written.
+ * (Object.entries loses the key types, so this one cast lives here instead of in every caller.)
+ */
+function neededStats(needs: StatNeeds): [StatName, number][] {
+  return Object.entries(needs) as [StatName, number][]
 }
