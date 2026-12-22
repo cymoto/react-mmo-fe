@@ -197,6 +197,19 @@ describe('save format', () => {
     expect(upgraded.activeQuest!.battle!.map.lakes).toEqual([])
   })
 
+  it('upgrades a version 11 save (from before the mortar): battle units get normal reach and can dodge', () => {
+    const game = { ...createNewGame(1000), adventurers: [makeTestAdventurer()] }
+    const onQuest = applyAction(
+      applyAction(game, { type: 'tick', now: 1000, player: LOCAL_PLAYER }),
+      { type: 'startQuest', offer: 'q1', party: ['a1'], player: LOCAL_PLAYER },
+    )
+    const { minAttackRange: _m, arcs: _a, noDodge: _n, ...oldUnit } = makeTestUnit()
+    const older = { ...onQuest, version: 11, activeQuest: { ...onQuest.activeQuest!, battle: makeTestBattle([oldUnit as never]) } }
+    const upgraded = readSave(JSON.stringify(older))!
+    expect(upgraded.version).toBe(SAVE_VERSION)
+    expect(upgraded.activeQuest!.battle!.units[0]).toMatchObject({ minAttackRange: 1, arcs: false, noDodge: false })
+  })
+
   it('keeps a quest under way when reading back a save', () => {
     const game = { ...createNewGame(1000), adventurers: [makeTestAdventurer()] }
     const onQuest = applyAction(

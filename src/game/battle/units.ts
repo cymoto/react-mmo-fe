@@ -45,6 +45,12 @@ export interface BattleUnit {
   attackKind: DamageKind
   /** How far away a normal attack reaches, in steps (1 = next to you). */
   attackRange: number
+  /** The closest a normal attack can hit, in steps. 1 for almost everything; a mortar can't hit anyone within 4. */
+  minAttackRange: number
+  /** True with a mortar: its shots arc over mountains. */
+  arcs: boolean
+  /** True with a mortar: this unit can't dodge hits. */
+  noDodge: boolean
   /** How many tiles the unit can walk each turn. */
   moveRange: number
   spells: SpellId[]
@@ -103,6 +109,9 @@ export function unitFromAdventurer(adventurer: Adventurer, hp: number, bonus: Pa
     agility: stats.agility,
     attackKind: 'physical',
     attackRange: weapon.range,
+    minAttackRange: weapon.minRange,
+    arcs: weapon.arcs,
+    noDodge: weapon.noDodge,
     moveRange: moveRangeFor(stats.agility),
     spells: usableSpells(adventurer.spells, stats.agility),
     canParry: weapon.parries,
@@ -149,6 +158,9 @@ function unitFromStats(stats: EnemyStats, kind: string, id: string, tile: Tile):
     agility: stats.agility,
     attackKind: stats.attackKind,
     attackRange: stats.range,
+    minAttackRange: 1,
+    arcs: false,
+    noDodge: false,
     moveRange: stats.move,
     spells: [...stats.spells],
     canParry: false,

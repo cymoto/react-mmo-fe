@@ -160,6 +160,28 @@ const WEAPONS = {
       '.BBB............',
     ],
   },
+  mortar: {
+    // A short, fat iron tube pointing up at an angle, on a wooden base, with a brass band.
+    colors: { ...IRON, ...WOOD, g: '#c9a227', k: '#15121e' },
+    rows: [
+      '................',
+      '................',
+      '..........iiI...',
+      '.........kiiiI..',
+      '........ikkiiI..',
+      '.......iikiiI...',
+      '......iiiiiI....',
+      '.....giiiiI.....',
+      '....ggiiiI......',
+      '....iiiiI.......',
+      '...iiiiI........',
+      '...IiiII........',
+      '..lbbbbbbbbB....',
+      '..bbbbbbbbbB....',
+      '..BB......BB....',
+      '................',
+    ],
+  },
   'oak-staff': {
     // The gem at the top is the game's teal.
     colors: { ...WOOD, m: '#5eead4' },

@@ -78,7 +78,9 @@ export function safestTile(battle: Battle, tiles: Tile[]): Tile {
 
 /** True if the unit, standing on `tile`, can hit the target: in reach, with no mountain in the way. */
 export function canHitFrom(map: BattleMap, tile: Tile, unit: BattleUnit, target: BattleUnit): boolean {
-  return distance(tile, target.tile) <= unit.attackRange && hasLineOfSight(map, tile, target.tile)
+  const steps = distance(tile, target.tile)
+  const inReach = steps >= unit.minAttackRange && steps <= unit.attackRange
+  return inReach && (unit.arcs || hasLineOfSight(map, tile, target.tile))
 }
 
 /** Every walk the unit can make this turn (including standing still). */

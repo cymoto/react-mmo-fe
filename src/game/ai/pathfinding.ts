@@ -56,7 +56,8 @@ function hittingTiles(battle: Battle, unit: BattleUnit, target: BattleUnit): Til
   return allTiles(battle).filter((tile) => {
     const standing = unitAt(battle, tile)
     const isFree = !standing || standing.id === unit.id
-    const inReach = distance(tile, target.tile) <= unit.attackRange && hasLineOfSight(battle.map, tile, target.tile)
+    const steps = distance(tile, target.tile)
+    const inReach = steps >= unit.minAttackRange && steps <= unit.attackRange && (unit.arcs || hasLineOfSight(battle.map, tile, target.tile))
     return inReach && !isBlocked(battle.map, tile) && isFree
   })
 }

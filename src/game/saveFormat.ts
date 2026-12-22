@@ -69,6 +69,9 @@ function upgradeOldSave(data: unknown): unknown {
   if (isRecord(upgraded) && upgraded.version === 10) {
     upgraded = upgradeToVersion11(upgraded)
   }
+  if (isRecord(upgraded) && upgraded.version === 11) {
+    upgraded = upgradeToVersion12(upgraded)
+  }
   return upgraded
 }
 
@@ -268,6 +271,18 @@ function upgradeToVersion11(data: Record<string, unknown>): Record<string, unkno
   if (!isRecord(quest) || !isRecord(quest.battle) || !isRecord(quest.battle.map)) return { ...data, version: 11 }
   const battle = { ...quest.battle, map: { ...quest.battle.map, lakes: [] } }
   return { ...data, version: 11, activeQuest: { ...quest, battle } }
+}
+
+/**
+ * Version 12 added the mortar's rules to battle units: the closest they can
+ * hit, whether shots arc over mountains, and whether they can dodge. Units in
+ * a battle under way get the normal values.
+ */
+function upgradeToVersion12(data: Record<string, unknown>): Record<string, unknown> {
+  const quest = data.activeQuest
+  if (!isRecord(quest) || !isRecord(quest.battle) || !Array.isArray(quest.battle.units)) return { ...data, version: 12 }
+  const units = quest.battle.units.map((unit) => (isRecord(unit) ? { ...unit, minAttackRange: 1, arcs: false, noDodge: false } : unit))
+  return { ...data, version: 12, activeQuest: { ...quest, battle: { ...quest.battle, units } } }
 }
 
 /** True for a plain object like { version: 1 } (not null, not a number or text). */

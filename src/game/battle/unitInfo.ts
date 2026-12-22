@@ -86,7 +86,7 @@ function battleLines(unit: BattleUnit): InfoLine[] {
     { label: 'Attack', value: String(unit.attack) },
     { label: 'Defense', value: String(unit.defense) },
     { label: 'Move', value: String(unit.moveRange) },
-    { label: 'Range', value: String(unit.attackRange) },
+    { label: 'Range', value: unit.minAttackRange > 1 ? `${unit.minAttackRange}-${unit.attackRange}` : String(unit.attackRange) },
   )
   return lines
 }

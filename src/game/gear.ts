@@ -13,6 +13,8 @@
  * - A dagger hits with Agility instead of Strength.
  * - A sword and shield lets its wearer parry (see battle/parry.ts).
  * - A bow and a musket hit from further away; a musket can't move and shoot in the same turn.
+ * - A mortar hits with Wisdom from 5 to 10 tiles away and fires over
+ *   mountains, but it can't move and shoot, and its holder can't dodge.
  *
  * All the items and numbers here are first guesses, easy to change.
  */
@@ -48,6 +50,12 @@ export interface GearInfo {
   parries?: boolean
   /** True for a musket: no shooting after walking in the same turn. */
   cantMoveAndShoot?: boolean
+  /** Weapons only: the closest a target can be, in steps. 1 (next to you) unless it says otherwise. */
+  minRange?: number
+  /** True for a mortar: its shots arc over mountains, so they don't need a clear line. */
+  arcs?: boolean
+  /** True for a mortar: its holder can't dodge hits at all. */
+  noDodge?: boolean
 }
 
 /** What each armor weight needs and how much Agility it takes away while worn. */
@@ -91,6 +99,19 @@ export const GEAR = {
     bonus: { attack: 6 },
     range: 4,
     cantMoveAndShoot: true,
+  },
+  mortar: {
+    name: 'Mortar',
+    slot: 'weapon',
+    price: 10_000,
+    needs: { wisdom: 5 },
+    bonus: { attack: 7 },
+    attackStat: 'wisdom',
+    range: 10,
+    minRange: 5,
+    cantMoveAndShoot: true,
+    arcs: true,
+    noDodge: true,
   },
   'oak-staff': { name: 'Oak staff', slot: 'weapon', price: 2_000, needs: { intelligence: 3 }, bonus: { spellPower: 3 } },
   'holy-mace': {
@@ -183,13 +204,25 @@ export function physicalDefense(adventurer: Adventurer): number {
   return adventurer.stats.toughness + gearBonus(adventurer, 'armor')
 }
 
-/** The weapon's rules for battle: how far it hits, whether it parries, and whether it can move and shoot. */
-export function weaponRules(adventurer: Adventurer): { range: number; parries: boolean; cantMoveAndShoot: boolean } {
+export interface WeaponRules {
+  range: number
+  minRange: number
+  parries: boolean
+  cantMoveAndShoot: boolean
+  arcs: boolean
+  noDodge: boolean
+}
+
+/** The weapon's rules for battle: how near and far it hits, whether it parries, can move and shoot, arcs, or stops dodging. */
+export function weaponRules(adventurer: Adventurer): WeaponRules {
   const weapon = adventurer.gear.weapon ? gearInfo(adventurer.gear.weapon) : null
   return {
     range: weapon?.range ?? 1,
+    minRange: weapon?.minRange ?? 1,
     parries: weapon?.parries ?? false,
     cantMoveAndShoot: weapon?.cantMoveAndShoot ?? false,
+    arcs: weapon?.arcs ?? false,
+    noDodge: weapon?.noDodge ?? false,
   }
 }
 
@@ -227,8 +260,10 @@ function ruleParts(info: GearInfo): string[] {
   const parts: string[] = []
   if (info.weight) parts.push(`${info.weight} armor, -${armorAgilityCost(info.weight)} Agility`)
   if (info.attackStat && info.attackStat !== 'strength') parts.push(`hits with ${STAT_INFO[info.attackStat].label}`)
-  if (info.range && info.range > 1) parts.push(`range ${info.range}`)
+  if (info.range && info.range > 1) parts.push(info.minRange ? `range ${info.minRange} to ${info.range}` : `range ${info.range}`)
+  if (info.arcs) parts.push('fires over mountains')
   if (info.parries) parts.push('can parry')
   if (info.cantMoveAndShoot) parts.push("can't move and shoot")
+  if (info.noDodge) parts.push('no dodging while held')
   return parts
 }

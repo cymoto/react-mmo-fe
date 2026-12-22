@@ -36,6 +36,7 @@ export function magicDamageFrom(power: number, target: BattleUnit): number {
 
 /** The chance (0 to 0.3) that the target dodges a physical hit. */
 export function dodgeChance(target: BattleUnit): number {
+  if (target.noDodge) return 0
   return Math.min(MAX_DODGE, target.agility * DODGE_PER_AGILITY)
 }
 

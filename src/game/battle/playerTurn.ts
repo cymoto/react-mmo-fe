@@ -38,13 +38,19 @@ export function cancelMove(battle: Battle, unitId: string): Battle {
 /**
  * True if the unit can hit the target with a normal attack from where it
  * stands: an enemy still standing, within reach, with no mountain in the way
- * (shots fly over lakes). A musket can't shoot on a turn its holder has
+ * (shots fly over lakes; a mortar's shots arc over mountains too). A musket can't shoot on a turn its holder has
  * walked (taking the walk back lets it shoot again).
  */
 export function canAttack(unit: BattleUnit, target: BattleUnit, map: BattleMap): boolean {
   if (target.side === unit.side || target.hp <= 0) return false
   if (unit.cantMoveAndShoot && hasWalked(unit)) return false
-  return distance(unit.tile, target.tile) <= unit.attackRange && hasLineOfSight(map, unit.tile, target.tile)
+  return inReach(unit, unit.tile, target.tile) && (unit.arcs || hasLineOfSight(map, unit.tile, target.tile))
+}
+
+/** True if the target's tile is no nearer than the unit's closest reach and no further than its furthest. */
+export function inReach(unit: BattleUnit, from: Tile, to: Tile): boolean {
+  const steps = distance(from, to)
+  return steps >= unit.minAttackRange && steps <= unit.attackRange
 }
 
 /** True if the unit has stepped off the tile it started this turn on. */

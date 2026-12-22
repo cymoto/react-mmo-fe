@@ -23,7 +23,7 @@ describe('gearSection', () => {
 
 describe('gearInSection', () => {
   it('keeps the armory order inside each section, and every item lands in one', () => {
-    expect(gearInSection('ranged')).toEqual(['hunting-bow', 'musket'])
+    expect(gearInSection('ranged')).toEqual(['hunting-bow', 'musket', 'mortar'])
     const all = [...gearInSection('melee'), ...gearInSection('ranged'), ...gearInSection('armor')]
     expect([...all].sort()).toEqual([...GEAR_IDS].sort())
   })
