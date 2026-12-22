@@ -184,6 +184,19 @@ describe('save format', () => {
     expect(upgraded.questResult).toMatchObject({ loot: 'musket' })
   })
 
+  it('upgrades a version 10 save (from before lakes): a battle under way gets no lakes', () => {
+    const game = { ...createNewGame(1000), adventurers: [makeTestAdventurer()] }
+    const onQuest = applyAction(
+      applyAction(game, { type: 'tick', now: 1000, player: LOCAL_PLAYER }),
+      { type: 'startQuest', offer: 'q1', party: ['a1'], player: LOCAL_PLAYER },
+    )
+    const { lakes: _l, ...oldMap } = makeTestBattle([]).map
+    const older = { ...onQuest, version: 10, activeQuest: { ...onQuest.activeQuest!, battle: { ...makeTestBattle([]), map: oldMap } } }
+    const upgraded = readSave(JSON.stringify(older))!
+    expect(upgraded.version).toBe(SAVE_VERSION)
+    expect(upgraded.activeQuest!.battle!.map.lakes).toEqual([])
+  })
+
   it('keeps a quest under way when reading back a save', () => {
     const game = { ...createNewGame(1000), adventurers: [makeTestAdventurer()] }
     const onQuest = applyAction(

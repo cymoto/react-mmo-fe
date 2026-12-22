@@ -6,7 +6,7 @@
  * path, and picks the best. On a tie it takes the path with fewer steps.
  */
 import { moveTargets, type Battle } from '../battle/battleState'
-import { distance, type Tile } from '../battle/grid'
+import { distance, hasLineOfSight, type BattleMap, type Tile } from '../battle/grid'
 import type { BattleUnit } from '../battle/units'
 import { compareNumbers, stepCounter, stepsToNearestPlayer } from './battleView'
 import { stepsToHit } from './pathfinding'
@@ -35,7 +35,7 @@ export function tileToAttack(battle: Battle, unit: BattleUnit, target: BattleUni
  * If it can't hit the target this turn, it just walks closer like a charger.
  */
 export function tileToKite(battle: Battle, unit: BattleUnit, target: BattleUnit, moveRange: number): Tile {
-  const hitting = walkablePaths(battle, unit, moveRange).filter((path) => canHitFrom(endOf(path), unit, target))
+  const hitting = walkablePaths(battle, unit, moveRange).filter((path) => canHitFrom(battle.map, endOf(path), unit, target))
   if (hitting.length === 0) return tileToAttack(battle, unit, target, moveRange)
   return endOf(bestPath(hitting, (tile) => -stepsToNearestPlayer(battle, tile)))
 }
@@ -76,9 +76,9 @@ export function safestTile(battle: Battle, tiles: Tile[]): Tile {
   return tiles.reduce((best, tile) => (compareNumbers(danger(tile), danger(best)) < 0 ? tile : best))
 }
 
-/** True if the unit, standing on `tile`, can hit the target. */
-export function canHitFrom(tile: Tile, unit: BattleUnit, target: BattleUnit): boolean {
-  return distance(tile, target.tile) <= unit.attackRange
+/** True if the unit, standing on `tile`, can hit the target: in reach, with no mountain in the way. */
+export function canHitFrom(map: BattleMap, tile: Tile, unit: BattleUnit, target: BattleUnit): boolean {
+  return distance(tile, target.tile) <= unit.attackRange && hasLineOfSight(map, tile, target.tile)
 }
 
 /** Every walk the unit can make this turn (including standing still). */

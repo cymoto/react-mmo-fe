@@ -44,7 +44,7 @@ describe('runEnemyPhase', () => {
 
   it('never walks through an adventurer', () => {
     // Mira stands in a corridor; the skeleton can't pass her to reach Bram behind.
-    const map = { cols: 8, rows: 6, walls: [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }] }
+    const map = { cols: 8, rows: 6, walls: [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }], lakes: [] }
     const blocker = { ...mira, tile: { x: 1, y: 0 } }
     const behind = { ...bram, tile: { x: 0, y: 0 }, hp: 1 }
     const enemy = { ...skeleton, tile: { x: 3, y: 0 } }

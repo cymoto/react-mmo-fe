@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { BATTLE_MAPS, distance, isInside, isWall, neighbors, sameTile, tileKey } from './grid'
+import { distance, isInside, isWall, neighbors, sameTile, tileKey } from './grid'
 
-const map = { cols: 8, rows: 6, walls: [{ x: 3, y: 1 }] }
+const map = { cols: 8, rows: 6, walls: [{ x: 3, y: 1 }], lakes: [] }
 
 describe('grid', () => {
   it('names a tile by its x and y', () => {
@@ -33,11 +33,5 @@ describe('grid', () => {
       { x: 1, y: 0 },
       { x: 0, y: 1 },
     ])
-  })
-
-  it('keeps the two starting columns on each side free of walls on every map', () => {
-    for (const battleMap of BATTLE_MAPS) {
-      expect(battleMap.walls.every((wall) => wall.x >= 2 && wall.x <= battleMap.cols - 3)).toBe(true)
-    }
   })
 })

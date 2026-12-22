@@ -85,7 +85,7 @@ function enemyAct(battle: Battle, enemyId: string, dice: SeededDice, notes: Turn
 /** An enemy priest casts its spell (Heal) on the ally the AI picked. */
 function enemyCasts(battle: Battle, caster: BattleUnit, plan: AiPlan): Battle {
   const target = findUnit(battle, plan.targetId!)!
-  if (!canCast(caster, plan.spell!, target)) return battle
+  if (!canCast(caster, plan.spell!, target, battle.map)) return battle
   const result = castOn(caster, plan.spell!, target)
   return addLog(replaceUnit(replaceUnit(battle, result.caster), result.target), result.line)
 }

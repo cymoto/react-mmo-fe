@@ -16,7 +16,7 @@ import type {
 } from './actions'
 import { findAdventurer, withoutAdventurer } from './adventurers'
 import { buyGear, equipGear, returnAllGear, unequipGear } from './armory'
-import { answerParry, attackUnit, cancelMove, castSpell, endTurn, moveUnit, waitUnit } from './battle/playerTurn'
+import { answerParry, attackUnit, cancelMove, castSpell, castSpellAt, endTurn, moveUnit, waitUnit } from './battle/playerTurn'
 import { runBattleCommand } from './battleStop'
 import { nextBuildingCost } from './buildings'
 import type { GameState } from './gameState'
@@ -83,6 +83,8 @@ export function applyAction(state: GameState, action: Action): GameState {
       return runBattleCommand(state, action.quest, (battle, dice) => attackUnit(battle, action.unit, action.target, dice))
     case 'castSpell':
       return runBattleCommand(state, action.quest, (battle, dice) => castSpell(battle, action.unit, action.spell, action.target, dice))
+    case 'castSpellAt':
+      return runBattleCommand(state, action.quest, (battle, dice) => castSpellAt(battle, action.unit, action.spell, action.at, dice))
     case 'waitUnit':
       return runBattleCommand(state, action.quest, (battle, dice) => waitUnit(battle, action.unit, dice))
     case 'endTurn':

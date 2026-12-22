@@ -343,16 +343,24 @@ body {
 }
 
 .tile {
-  border: 1px solid rgba(94, 234, 212, 0.08);
-  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(0, 0, 0, 0.18);
   cursor: pointer;
+  /* Grassy plains, with a highlight colour laid over it when the tile has one. */
+  background-image: var(--highlight, linear-gradient(transparent, transparent)), url('/art/tiles/grass.svg');
+  background-size: 100% 100%;
+  image-rendering: pixelated;
 }
 
-/* Blue: where the picked adventurer can walk. Red: an enemy you can hit. Teal: someone you can heal. */
-.tile-reach { background: rgba(59, 130, 246, 0.35); }
-.tile-target { background: rgba(248, 113, 113, 0.45); }
-.tile-heal { background: rgba(94, 234, 212, 0.4); }
-.tile-wall { background: #22343a; cursor: default; }
+/* Blue: where the picked adventurer can walk. Red: an enemy you can hit (or a
+   tile an aimed spell would hit). Teal: someone you can heal. Orange: where an
+   aimed spell can be aimed. */
+.tile-reach { --highlight: linear-gradient(rgba(59, 130, 246, 0.45), rgba(59, 130, 246, 0.45)); }
+.tile-target { --highlight: linear-gradient(rgba(248, 113, 113, 0.55), rgba(248, 113, 113, 0.55)); }
+.tile-heal { --highlight: linear-gradient(rgba(94, 234, 212, 0.5), rgba(94, 234, 212, 0.5)); }
+.tile-aim { --highlight: linear-gradient(rgba(251, 146, 60, 0.4), rgba(251, 146, 60, 0.4)); }
+/* Mountains and lakes: nobody can walk there. Shots fly over lakes but not mountains. */
+.tile-mountain { background-image: url('/art/tiles/mountain.svg'); cursor: default; }
+.tile-lake { background-image: var(--highlight, linear-gradient(transparent, transparent)), url('/art/tiles/lake.svg'); }
 
 .arrow-layer,
 .unit {

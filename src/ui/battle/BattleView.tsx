@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react'
 import { findAdventurer } from '../../game/adventurers'
 import type { Battle } from '../../game/battle/battleState'
-import { SPELLS } from '../../game/battle/spells'
+import { isAimed, SPELLS } from '../../game/battle/spells'
 import { unitInfo } from '../../game/battle/unitInfo'
 import type { ActiveQuest } from '../../game/questRun'
 import type { Game } from '../useGame'
@@ -57,6 +57,9 @@ function statusLine(battle: Battle, controls: BattleControls): string {
   }
   if (mode.kind === 'walking') return `${selected?.name ?? 'The adventurer'} is on the way.`
   if (mode.kind === 'acting' && selected) return `${selected.name}: attack a red enemy, pick a spell, or wait.`
+  if (mode.kind === 'targeting' && selected && mode.move !== 'attack' && isAimed(mode.move)) {
+    return `${selected.name}: click an orange tile to aim ${SPELLS[mode.move].name}. Red shows what it will hit.`
+  }
   if (mode.kind === 'targeting' && selected) {
     const what = mode.move === 'attack' ? 'attack' : SPELLS[mode.move].name
     return `${selected.name}: click who to ${mode.move === 'attack' ? what : `cast ${what} on`}.`

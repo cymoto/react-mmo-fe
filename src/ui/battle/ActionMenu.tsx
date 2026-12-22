@@ -5,10 +5,10 @@
 import { SPELLS } from '../../game/battle/spells'
 import type { Battle } from '../../game/battle/battleState'
 import type { BattleUnit } from '../../game/battle/units'
-import { canUse, type BattleControls, type Move } from './useBattleControls'
+import { hasAnyUse, type BattleControls, type Move } from './useBattleControls'
 
 export function ActionMenu({ unit, battle, controls }: { unit: BattleUnit; battle: Battle; controls: BattleControls }) {
-  const hasTarget = (move: Move) => battle.units.some((target) => canUse(unit, move, target))
+  const hasTarget = (move: Move) => hasAnyUse(battle, unit, move)
   const picking = controls.mode.kind === 'targeting' ? controls.mode.move : null
   return (
     <div className="button-row battle-menu">

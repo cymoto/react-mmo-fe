@@ -5,7 +5,7 @@
  * its neighbors, then their neighbors, and so on, one step further each
  * round. The first time a tile is reached is always by the shortest route.
  */
-import { neighbors, tileKey, type BattleMap, type Tile } from './grid'
+import { isBlocked as isTerrainBlocked, neighbors, tileKey, type BattleMap, type Tile } from './grid'
 
 /** For every reachable tile (by its key), the shortest path to it. The path starts with the start tile. */
 export type Reachable = Map<string, Tile[]>
@@ -59,10 +59,9 @@ export function stepsToEverywhere(map: BattleMap, from: Tile): Map<string, numbe
   return steps
 }
 
-/** The neighbors of a tile that aren't walls or blocked. */
-function openNeighbors(map: BattleMap, tile: Tile, isBlocked: (tile: Tile) => boolean): Tile[] {
-  const wallKeys = new Set(map.walls.map(tileKey))
-  return neighbors(map, tile).filter((next) => !wallKeys.has(tileKey(next)) && !isBlocked(next))
+/** The neighbors of a tile that aren't mountains or lakes, or otherwise blocked (like by an enemy). */
+function openNeighbors(map: BattleMap, tile: Tile, isBlockedByUnit: (tile: Tile) => boolean): Tile[] {
+  return neighbors(map, tile).filter((next) => !isTerrainBlocked(map, next) && !isBlockedByUnit(next))
 }
 
 /**

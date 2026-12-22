@@ -1,7 +1,7 @@
 /**
  * Setting up a battle when a quest reaches one.
  *
- * - The map is picked with the quest's dice.
+ * - The terrain (plains, mountains, lakes) is made with the quest's dice (see terrain.ts).
  * - The party stands on the left, with the HP they have left on the quest.
  *   Anyone who fell earlier in the quest stays out of the fight.
  * - The villain (as a boss) and their minions stand on the right. There is
@@ -16,7 +16,8 @@ import type { NextFight } from '../story/context'
 import { addLog, type Battle } from './battleState'
 import { DEFAULT_MINIONS, isEnemyKind, MINIONS_BY_TAG } from './enemies'
 import { runEnemyPhase } from './enemyPhase'
-import { BATTLE_MAPS, type Tile } from './grid'
+import type { Tile } from './grid'
+import { generateTerrain } from './terrain'
 import { bossUnit, enemyUnit, unitFromAdventurer } from './units'
 
 /** Where adventurers start, in party order. */
@@ -58,7 +59,7 @@ export interface BattleSetup {
 }
 
 export function createBattle(setup: BattleSetup): Battle {
-  const map = setup.dice.pickFrom(BATTLE_MAPS)
+  const map = generateTerrain(setup.dice)
   const standing = setup.party.filter((adventurer) => (setup.hp[adventurer.id] ?? 0) > 0)
   const party = standing.map((adventurer, index) =>
     unitFromAdventurer(adventurer, setup.hp[adventurer.id], setup.statBonus[adventurer.id] ?? {}, PARTY_TILES[index]),

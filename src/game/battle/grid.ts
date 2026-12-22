@@ -1,9 +1,15 @@
 /**
- * The battle grid: tiles, walls, and the maps battles are fought on.
+ * The battle grid: tiles and terrain.
  *
  * A tile is just { x, y }. x counts columns from the left (0 is the first),
  * y counts rows from the top. Units move one tile at a time, up, down, left
  * or right, never diagonally, like in Fire Emblem.
+ *
+ * Terrain (each battle gets its own layout, see terrain.ts):
+ * - plains: every tile that isn't a mountain or a lake. Anyone can walk there.
+ * - mountains ("walls"): nobody can walk onto them, and they block arrows,
+ *   musket shots and spells (line of sight).
+ * - lakes: nobody can walk onto them either, but shots and spells fly over.
  */
 
 export interface Tile {
@@ -14,23 +20,11 @@ export interface Tile {
 export interface BattleMap {
   cols: number
   rows: number
-  /** Tiles nobody can stand on or walk through. */
+  /** Mountains: nobody can walk onto them, and shots and spells can't pass them. */
   walls: Tile[]
+  /** Lakes: nobody can walk onto them, but shots and spells fly over them. */
+  lakes: Tile[]
 }
-
-/**
- * The maps a battle can use. A battle picks one with the quest's dice.
- * Each is 8 by 6 like the demo. The two columns on each side stay clear,
- * because the party starts on the left and the enemies on the right.
- */
-export const BATTLE_MAPS: BattleMap[] = [
-  // The demo's layout: a wall near the top and an L near the bottom.
-  { cols: 8, rows: 6, walls: [{ x: 3, y: 1 }, { x: 3, y: 2 }, { x: 5, y: 3 }, { x: 5, y: 4 }, { x: 4, y: 4 }] },
-  // Two pillars in the middle.
-  { cols: 8, rows: 6, walls: [{ x: 3, y: 1 }, { x: 4, y: 1 }, { x: 3, y: 4 }, { x: 4, y: 4 }] },
-  // A broken wall down the middle with two gaps.
-  { cols: 8, rows: 6, walls: [{ x: 4, y: 0 }, { x: 4, y: 2 }, { x: 4, y: 3 }, { x: 4, y: 5 }] },
-]
 
 /** A short text name for a tile, like "2,5". Handy as a key in a Map or a Set. */
 export function tileKey(tile: Tile): string {
@@ -50,8 +44,37 @@ export function isInside(map: BattleMap, tile: Tile): boolean {
   return tile.x >= 0 && tile.y >= 0 && tile.x < map.cols && tile.y < map.rows
 }
 
+/** True for a mountain. */
 export function isWall(map: BattleMap, tile: Tile): boolean {
   return map.walls.some((wall) => sameTile(wall, tile))
+}
+
+export function isLake(map: BattleMap, tile: Tile): boolean {
+  return map.lakes.some((lake) => sameTile(lake, tile))
+}
+
+/** True if nobody can walk onto the tile: a mountain or a lake. */
+export function isBlocked(map: BattleMap, tile: Tile): boolean {
+  return isWall(map, tile) || isLake(map, tile)
+}
+
+/** How many points to check along a line for each step it covers. More means fewer near misses at corners. */
+const SIGHT_SAMPLES_PER_STEP = 4
+
+/**
+ * True if a shot or spell from one tile can reach another: no mountain on
+ * the straight line between their centres. The two end tiles don't count,
+ * and lakes never block. It checks points along the line and asks which
+ * tile each point falls in.
+ */
+export function hasLineOfSight(map: BattleMap, from: Tile, to: Tile): boolean {
+  const samples = Math.max(1, distance(from, to) * SIGHT_SAMPLES_PER_STEP)
+  for (let i = 1; i < samples; i++) {
+    const t = i / samples
+    const tile = { x: Math.round(from.x + (to.x - from.x) * t), y: Math.round(from.y + (to.y - from.y) * t) }
+    if (!sameTile(tile, from) && !sameTile(tile, to) && isWall(map, tile)) return false
+  }
+  return true
 }
 
 /** The tiles right, down, left and up from this one (in that order), skipping any off the map. */

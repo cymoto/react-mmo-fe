@@ -32,13 +32,22 @@ export function SpellForSale({ spell, game }: { spell: SpellId; game: Game }) {
   )
 }
 
-/** "Spell · 3 MP · learn with Intelligence 3, cast with Agility 3". */
+/** "Spell · 3 MP · hits one enemy up to 3 away · learn with Intelligence 3, cast with Agility 3". */
 function describeSpell(spell: SpellId): string {
   const info = SPELLS[spell]
   const school = info.school === 'spell' ? 'Spell' : 'Miracle'
   const cost = `${info.cost} ${info.pays === 'mp' ? 'MP' : 'Divinity'}`
   const cast = info.castAgility > 0 ? `, cast with Agility ${info.castAgility}` : ''
-  return `${school} · ${cost} · learn with ${describeStatNeeds(info.learnNeeds)}${cast}`
+  return `${school} · ${cost} · ${describeReach(spell)} · learn with ${describeStatNeeds(info.learnNeeds)}${cast}`
+}
+
+/** What the spell hits, in a few words. */
+function describeReach(spell: SpellId): string {
+  const { targets, range } = SPELLS[spell]
+  if (targets === 'area') return `hits every enemy in a 3 x 3 area up to ${range} away`
+  if (targets === 'line') return `shoots ${range} tiles in a straight line and hits the first one in the way`
+  if (targets === 'ally') return `heals someone up to ${range} away`
+  return `hits one enemy up to ${range} away`
 }
 
 /** "Intelligence 3", or "Faith 3". */

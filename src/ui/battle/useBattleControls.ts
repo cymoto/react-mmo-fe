@@ -11,6 +11,8 @@
  * 3. "acting": pick Attack, a spell, Wait, or Back (to take the move back).
  *    Clicking a red (attackable) enemy attacks it straight away.
  * 4. "targeting": after picking Attack or a spell, click who it's for.
+ *    For an aimed spell (Fireball, Lightning Bolt) the tiles it can be aimed
+ *    at light up instead; hovering one shows what it would hit, and a click casts it.
  *
  * While the parry arrow game is up (the enemy turn is paused), nothing else
  * on the grid can be clicked; answerParry sends the arrows pressed.
@@ -18,10 +20,11 @@
 import { useEffect, useState } from 'react'
 import { LOCAL_PLAYER } from '../../game/actions'
 import { findUnit, livingUnits, moveTargets, type Battle } from '../../game/battle/battleState'
-import { sameTile, tileKey, type Tile } from '../../game/battle/grid'
+import { sameTile, tileKey, type BattleMap, type Tile } from '../../game/battle/grid'
 import { nextArrowPath, type Reachable } from '../../game/battle/paths'
 import { canAttack } from '../../game/battle/playerTurn'
-import { canCast, type SpellId } from '../../game/battle/spells'
+import { aimTiles, canCastAt, hitTiles } from '../../game/battle/aimedSpells'
+import { canCast, isAimed, type SpellId } from '../../game/battle/spells'
 import type { BattleUnit } from '../../game/battle/units'
 import type { ActiveQuest } from '../../game/questRun'
 import type { Game } from '../useGame'
@@ -37,7 +40,7 @@ export type Mode =
   | { kind: 'moving'; unit: string; path: Tile[] }
   | { kind: 'walking'; unit: string; path: Tile[]; step: number }
   | { kind: 'acting'; unit: string }
-  | { kind: 'targeting'; unit: string; move: Move }
+  | { kind: 'targeting'; unit: string; move: Move; hover?: Tile }
 
 export interface BattleControls {
   mode: Mode
@@ -49,6 +52,10 @@ export interface BattleControls {
   arrow: Tile[]
   /** Ids of the units the current move (or a normal attack while acting) can be used on. */
   targets: Set<string>
+  /** Tile keys an aimed spell can be aimed at (empty unless aiming one). */
+  aimable: Set<string>
+  /** Tile keys the aimed spell would hit from the tile under the mouse. */
+  aimHits: Set<string>
   /** Where to draw a unit: the walking adventurer is drawn partway along the arrow. */
   drawnTile: (unit: BattleUnit) => Tile
   hoverTile: (tile: Tile) => void
@@ -73,6 +80,10 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
 
   const send = (action: Record<string, unknown>) => game.send({ ...action, quest: quest.id, player: LOCAL_PLAYER } as never)
   const targets = targetIds(battle, mode, selected)
+  const aiming = aimedSpellOf(mode)
+  const aimable = aiming && selected ? keysOf(aimTiles(battle, selected, aiming)) : new Set<string>()
+  const hovered = mode.kind === 'targeting' ? mode.hover : undefined
+  const aimHits = aiming && selected && hovered && aimable.has(tileKey(hovered)) ? keysOf(hitTiles(battle, selected, aiming, hovered)) : new Set<string>()
 
   /** Picks an adventurer who can still act this turn, and starts the arrow at their feet. */
   const pickAdventurer = (unit: BattleUnit) => setMode({ kind: 'moving', unit: unit.id, path: [unit.tile] })
@@ -91,9 +102,17 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
     setMode({ kind: 'idle' })
   }
 
+  /** Casts the aimed spell at the tile if it can go there, and otherwise stays aiming. */
+  const aimAt = (unit: BattleUnit, spell: SpellId, tile: Tile) => {
+    if (!canCastAt(battle, unit, spell, tile)) return
+    send({ type: 'castSpellAt', unit: unit.id, spell, at: tile })
+    setMode({ kind: 'idle' })
+  }
+
   const clickTile = (tile: Tile) => {
     const here = livingUnits(battle, 'party').concat(livingUnits(battle, 'enemy')).find((u) => sameTile(u.tile, tile))
     if (mode.kind === 'walking' || battle.result !== 'fighting' || battle.parry) return
+    if (aiming && selected) return aimAt(selected, aiming, tile)
     if (mode.kind === 'moving' && selected && reachable.has(tileKey(tile))) return walkTo(selected, tile, mode.path)
     if ((mode.kind === 'acting' || mode.kind === 'targeting') && selected && here && targets.has(here.id)) {
       return useOn(selected, mode.kind === 'targeting' ? mode.move : 'attack', here)
@@ -105,6 +124,7 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
   }
 
   const hoverTile = (tile: Tile) => {
+    if (mode.kind === 'targeting' && aiming) return setMode({ ...mode, hover: tile })
     if (mode.kind !== 'moving' || !selected) return
     setMode({ ...mode, path: nextArrowPath(mode.path, tile, reachable, selected.moveRange) })
   }
@@ -124,6 +144,8 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
     reachable,
     arrow: mode.kind === 'moving' ? mode.path : [],
     targets,
+    aimable,
+    aimHits,
     drawnTile: (unit) => (mode.kind === 'walking' && unit.id === mode.unit ? mode.path[mode.step] : unit.tile),
     hoverTile,
     clickTile,
@@ -173,14 +195,29 @@ function useWalkingTimer(mode: Mode, setMode: (mode: Mode) => void): void {
   }, [mode, setMode])
 }
 
+/** The aimed spell being aimed right now, if any. */
+function aimedSpellOf(mode: Mode): SpellId | null {
+  return mode.kind === 'targeting' && mode.move !== 'attack' && isAimed(mode.move) ? mode.move : null
+}
+
+function keysOf(tiles: Tile[]): Set<string> {
+  return new Set(tiles.map(tileKey))
+}
+
 /** Who the current move can be used on. While acting (before picking), it's enemies a normal attack reaches. */
 function targetIds(battle: Battle, mode: Mode, unit: BattleUnit | undefined): Set<string> {
   if (!unit || (mode.kind !== 'acting' && mode.kind !== 'targeting')) return new Set()
   const move: Move = mode.kind === 'targeting' ? mode.move : 'attack'
-  return new Set(battle.units.filter((target) => canUse(unit, move, target)).map((target) => target.id))
+  return new Set(battle.units.filter((target) => canUse(unit, move, target, battle.map)).map((target) => target.id))
 }
 
 /** True if the unit can use this move on the target from where it stands. */
-export function canUse(unit: BattleUnit, move: Move, target: BattleUnit): boolean {
-  return move === 'attack' ? canAttack(unit, target) : canCast(unit, move, target)
+/** True if the move can be used at all from here: on some unit, or (for an aimed spell) at some tile. */
+export function hasAnyUse(battle: Battle, unit: BattleUnit, move: Move): boolean {
+  if (move !== 'attack' && isAimed(move)) return aimTiles(battle, unit, move).some((tile) => canCastAt(battle, unit, move, tile))
+  return battle.units.some((target) => canUse(unit, move, target, battle.map))
+}
+
+export function canUse(unit: BattleUnit, move: Move, target: BattleUnit, map: BattleMap): boolean {
+  return move === 'attack' ? canAttack(unit, target, map) : canCast(unit, move, target, map)
 }

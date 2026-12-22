@@ -65,7 +65,7 @@ export function decideTurn(battle: Battle, unitId: string, moveRange?: number): 
  * is in reach). Otherwise it walks as planned and holds its fire.
  */
 function moveOrShoot(battle: Battle, unit: BattleUnit, plan: AiPlan): AiPlan {
-  const canShootNow = livingPlayers(battle).some((player) => canHitFrom(unit.tile, unit, player))
+  const canShootNow = livingPlayers(battle).some((player) => canHitFrom(battle.map, unit.tile, unit, player))
   if (canShootNow && plan.mode !== 'fleeing') {
     const planned = plan.targetId ? findUnit(battle, plan.targetId) : undefined
     return walkThenHit(battle, unit, plan.mode, unit.tile, planned ?? chooseTarget(battle, unit))
@@ -108,9 +108,9 @@ function planGuard(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan 
  * otherwise the weakest adventurer in reach, otherwise nobody.
  */
 function walkThenHit(battle: Battle, unit: BattleUnit, mode: AiMode, tile: Tile, favorite: BattleUnit | undefined): AiPlan {
-  const inReach = livingPlayers(battle).filter((player) => canHitFrom(tile, unit, player))
+  const inReach = livingPlayers(battle).filter((player) => canHitFrom(battle.map, tile, unit, player))
   const weakest = inReach.sort((a, b) => a.hp - b.hp)[0]
-  const victim = favorite && canHitFrom(tile, unit, favorite) ? favorite : weakest
+  const victim = favorite && canHitFrom(battle.map, tile, unit, favorite) ? favorite : weakest
   return { mode, moveTo: tile, targetId: victim?.id ?? null }
 }
 

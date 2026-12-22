@@ -11,10 +11,10 @@
  */
 import type { StatName } from '../stats'
 import { magicDamageFrom } from './combat'
-import { distance } from './grid'
+import { distance, hasLineOfSight, type BattleMap } from './grid'
 import type { BattleUnit } from './units'
 
-export type SpellId = 'firebolt' | 'heal'
+export type SpellId = 'firebolt' | 'fireball' | 'lightning-bolt' | 'heal'
 
 export interface SpellInfo {
   name: string
@@ -23,10 +23,18 @@ export interface SpellInfo {
   /** What the spell is paid with. */
   pays: 'mp' | 'divinity'
   cost: number
-  /** How far away the target can be, in steps. 0 would mean only yourself. */
+  /**
+   * How far away the target can be, in steps. 0 would mean only yourself.
+   * For an area spell it's how far away the centre can be; for a line spell, how long the line is.
+   */
   range: number
-  /** Who it can be cast on: an enemy (to hurt) or someone on your side, yourself included (to heal). */
-  targets: 'enemy' | 'ally'
+  /**
+   * Who or what it's cast on:
+   * - 'enemy': one enemy (to hurt), 'ally': someone on your side, yourself included (to heal).
+   * - 'area': a tile; it hurts every enemy in the 3 x 3 square around it (see aimedSpells.ts).
+   * - 'line': a direction; it shoots straight out and hits the first unit in the way (see aimedSpells.ts).
+   */
+  targets: 'enemy' | 'ally' | 'area' | 'line'
   /** Which number makes it stronger. */
   power: 'spellPower' | 'miraclePower'
   /** What learning it costs at the temple, in copper. */
@@ -48,6 +56,30 @@ export const SPELLS: Record<SpellId, SpellInfo> = {
     power: 'spellPower',
     price: 3_000,
     learnNeeds: { intelligence: 3 },
+    castAgility: 3,
+  },
+  fireball: {
+    name: 'Fireball',
+    school: 'spell',
+    pays: 'mp',
+    cost: 6,
+    range: 3,
+    targets: 'area',
+    power: 'spellPower',
+    price: 8_000,
+    learnNeeds: { intelligence: 5 },
+    castAgility: 4,
+  },
+  'lightning-bolt': {
+    name: 'Lightning Bolt',
+    school: 'spell',
+    pays: 'mp',
+    cost: 4,
+    range: 8,
+    targets: 'line',
+    power: 'spellPower',
+    price: 5_000,
+    learnNeeds: { intelligence: 4 },
     castAgility: 3,
   },
   heal: {
@@ -81,8 +113,19 @@ export function isSpellId(id: string): id is SpellId {
   return id in SPELLS
 }
 
-/** True if the caster knows the spell, can pay for it, and the target is the right side and in range. */
-export function canCast(caster: BattleUnit, spell: SpellId, target: BattleUnit): boolean {
+/** True for spells aimed at a tile or a direction (Fireball, Lightning Bolt) instead of at one unit. */
+export function isAimed(spell: SpellId): boolean {
+  const { targets } = SPELLS[spell]
+  return targets === 'area' || targets === 'line'
+}
+
+/**
+ * True if the caster knows the spell, can pay for it, and the target is the
+ * right side and in range, with no mountain in the way (spells fly over lakes).
+ * Aimed spells are cast with aimedSpells.ts instead.
+ */
+export function canCast(caster: BattleUnit, spell: SpellId, target: BattleUnit, map: BattleMap): boolean {
+  if (isAimed(spell)) return false
   const info = SPELLS[spell]
   const rightSide = info.targets === 'ally' ? target.side === caster.side : target.side !== caster.side
   return (
@@ -90,7 +133,8 @@ export function canCast(caster: BattleUnit, spell: SpellId, target: BattleUnit):
     caster[info.pays] >= info.cost &&
     rightSide &&
     target.hp > 0 &&
-    distance(caster.tile, target.tile) <= info.range
+    distance(caster.tile, target.tile) <= info.range &&
+    hasLineOfSight(map, caster.tile, target.tile)
   )
 }
 

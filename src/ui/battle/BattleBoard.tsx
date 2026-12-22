@@ -1,12 +1,14 @@
 /**
- * The grid: tiles (blue where the picked adventurer can walk, red where the
- * current move can be used), the gold arrow, and the units on top.
+ * The grid: terrain tiles (grassy plains, mountains, lakes) with highlights
+ * on top (blue where the picked adventurer can walk, red where the current
+ * move can be used, orange where an aimed spell can be aimed), the gold
+ * arrow, and the units drawn on top of it all.
  *
  * The tiles are a CSS grid of divs. The arrow and the units sit on top with
  * "position: absolute", placed by percent so the board can be any width.
  */
 import type { Battle } from '../../game/battle/battleState'
-import { isWall, tileKey, type Tile } from '../../game/battle/grid'
+import { isLake, isWall, tileKey, type Tile } from '../../game/battle/grid'
 import type { BattleUnit } from '../../game/battle/units'
 import { ParryPrompt } from './ParryPrompt'
 import type { BattleControls } from './useBattleControls'
@@ -58,12 +60,23 @@ function allTiles(cols: number, rows: number): Tile[] {
   return tiles
 }
 
+/** The tile's terrain picture, plus a highlight if it has one. */
 function tileClass(battle: Battle, controls: BattleControls, tile: Tile): string {
-  if (isWall(battle.map, tile)) return 'tile tile-wall'
-  const target = battle.units.find((unit) => unit.hp > 0 && controls.targets.has(unit.id) && tileKey(unit.tile) === tileKey(tile))
-  if (target) return target.side === 'enemy' ? 'tile tile-target' : 'tile tile-heal'
-  if (controls.reachable.has(tileKey(tile))) return 'tile tile-reach'
-  return 'tile'
+  if (isWall(battle.map, tile)) return 'tile tile-mountain'
+  const terrain = isLake(battle.map, tile) ? 'tile tile-lake' : 'tile'
+  const highlight = highlightClass(battle, controls, tile)
+  return highlight ? `${terrain} ${highlight}` : terrain
+}
+
+/** Red for a target (or a tile an aimed spell would hit), teal for someone to heal, orange to aim at, blue to walk to. */
+function highlightClass(battle: Battle, controls: BattleControls, tile: Tile): string | null {
+  const key = tileKey(tile)
+  if (controls.aimHits.has(key)) return 'tile-target'
+  if (controls.aimable.has(key)) return 'tile-aim'
+  const target = battle.units.find((unit) => unit.hp > 0 && controls.targets.has(unit.id) && tileKey(unit.tile) === key)
+  if (target) return target.side === 'enemy' ? 'tile-target' : 'tile-heal'
+  if (controls.reachable.has(key)) return 'tile-reach'
+  return null
 }
 
 /** One unit, with a small HP bar under it. Greyed out once it has acted. */

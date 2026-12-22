@@ -191,6 +191,17 @@ export interface CastSpellAction {
   player: string
 }
 
+/** Cast an aimed spell (Fireball, Lightning Bolt) at a tile on the grid instead of at one unit. */
+export interface CastSpellAtAction {
+  type: 'castSpellAt'
+  quest: string
+  unit: string
+  spell: string
+  /** For Fireball, the centre of the 3 x 3 square. For Lightning Bolt, any tile in the direction to shoot. */
+  at: Tile
+  player: string
+}
+
 /** Battle: the adventurer does nothing more this turn. */
 export interface WaitUnitAction {
   type: 'waitUnit'
@@ -237,6 +248,7 @@ export type Action =
   | CancelMoveAction
   | AttackUnitAction
   | CastSpellAction
+  | CastSpellAtAction
   | WaitUnitAction
   | EndTurnAction
   | AnswerParryAction

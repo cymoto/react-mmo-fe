@@ -1,7 +1,7 @@
 /**
  * Your turn in a battle. For each adventurer you can:
  * - walk to a tile in range (and take it back before acting),
- * - then attack an enemy in reach, cast a spell or miracle, or wait.
+ * - then attack an enemy in reach, cast a spell or miracle (or aim one at a tile), or wait.
  * Acting greys the adventurer out until your next turn. Once everyone has
  * acted, or you press End turn, the enemies take their turn.
  *
@@ -14,9 +14,10 @@
  */
 import type { SeededDice } from '../random'
 import { addLog, afterHurt, findUnit, livingUnits, moveTargets, replaceUnit, strike, type Battle } from './battleState'
-import { distance, sameTile, tileKey, type Tile } from './grid'
+import { distance, hasLineOfSight, sameTile, tileKey, type BattleMap, type Tile } from './grid'
 import { enemiesAct, runEnemyPhase } from './enemyPhase'
 import { parryMatches } from './parry'
+import { canCastAt, castAt } from './aimedSpells'
 import { canCast, castOn, isSpellId } from './spells'
 import type { BattleUnit } from './units'
 
@@ -36,13 +37,14 @@ export function cancelMove(battle: Battle, unitId: string): Battle {
 
 /**
  * True if the unit can hit the target with a normal attack from where it
- * stands: an enemy still standing, within reach. A musket can't shoot on a
- * turn its holder has walked (taking the walk back lets it shoot again).
+ * stands: an enemy still standing, within reach, with no mountain in the way
+ * (shots fly over lakes). A musket can't shoot on a turn its holder has
+ * walked (taking the walk back lets it shoot again).
  */
-export function canAttack(unit: BattleUnit, target: BattleUnit): boolean {
+export function canAttack(unit: BattleUnit, target: BattleUnit, map: BattleMap): boolean {
   if (target.side === unit.side || target.hp <= 0) return false
   if (unit.cantMoveAndShoot && hasWalked(unit)) return false
-  return distance(unit.tile, target.tile) <= unit.attackRange
+  return distance(unit.tile, target.tile) <= unit.attackRange && hasLineOfSight(map, unit.tile, target.tile)
 }
 
 /** True if the unit has stepped off the tile it started this turn on. */
@@ -54,7 +56,7 @@ function hasWalked(unit: BattleUnit): boolean {
 export function attackUnit(battle: Battle, unitId: string, targetId: string, dice: SeededDice): Battle {
   const unit = readyAdventurer(battle, unitId)
   const target = findUnit(battle, targetId)
-  if (!unit || !target || !canAttack(unit, target)) return battle
+  if (!unit || !target || !canAttack(unit, target, battle.map)) return battle
 
   const struck = strike(replaceUnit(battle, done(unit)), unit.id, target.id, dice)
   return endTurnIfEveryoneActed(struck, dice)
@@ -64,11 +66,19 @@ export function attackUnit(battle: Battle, unitId: string, targetId: string, dic
 export function castSpell(battle: Battle, unitId: string, spell: string, targetId: string, dice: SeededDice): Battle {
   const unit = readyAdventurer(battle, unitId)
   const target = findUnit(battle, targetId)
-  if (!unit || !target || !isSpellId(spell) || !canCast(unit, spell, target)) return battle
+  if (!unit || !target || !isSpellId(spell) || !canCast(unit, spell, target, battle.map)) return battle
 
   const result = castOn(done(unit), spell, target)
   const cast = addLog(replaceUnit(replaceUnit(battle, result.caster), result.target), result.line)
   return endTurnIfEveryoneActed(afterHurt(cast, result.target), dice)
+}
+
+/** Cast an aimed spell (Fireball, Lightning Bolt) at a tile. See aimedSpells.ts for what it hits. */
+export function castSpellAt(battle: Battle, unitId: string, spell: string, at: Tile, dice: SeededDice): Battle {
+  const unit = readyAdventurer(battle, unitId)
+  if (!unit || !isSpellId(spell) || !canCastAt(battle, unit, spell, at)) return battle
+  const cast = castAt(replaceUnit(battle, done(unit)), unit.id, spell, { x: at.x, y: at.y })
+  return endTurnIfEveryoneActed(cast, dice)
 }
 
 /** Do nothing more this turn. */

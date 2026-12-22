@@ -20,20 +20,20 @@ describe('stepsToHit', () => {
     // A wall down column 2 with a gap only at the bottom row.
     const walls = [0, 1, 2, 3, 4].map((y) => ({ x: 2, y }))
     const skeleton = makeEnemy('e1', 4, 0, ['brute'])
-    const battle = makeTestBattle([target, skeleton], { map: { cols: 8, rows: 6, walls } })
+    const battle = makeTestBattle([target, skeleton], { map: { cols: 8, rows: 6, walls, lakes: [] } })
     expect(stepsToHit(battle, skeleton, target)(skeleton.tile)).toBe(13)
   })
 
   it('is Infinity when walls shut the target in', () => {
     const walls = [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 1 }]
     const skeleton = makeEnemy('e1', 4, 0, ['brute'])
-    const battle = makeTestBattle([target, skeleton], { map: { cols: 8, rows: 6, walls } })
+    const battle = makeTestBattle([target, skeleton], { map: { cols: 8, rows: 6, walls, lakes: [] } })
     expect(stepsToHit(battle, skeleton, target)(skeleton.tile)).toBe(Infinity)
   })
 
   describe('in a one-tile corridor along the top row', () => {
     const walls = [1, 2, 3, 4, 5, 6, 7].map((x) => ({ x, y: 1 }))
-    const map = { cols: 8, rows: 6, walls }
+    const map = { cols: 8, rows: 6, walls, lakes: [] }
     const skeleton = makeEnemy('e1', 7, 0, ['brute'])
 
     it('an adventurer standing in the corridor blocks the way', () => {

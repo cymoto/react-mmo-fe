@@ -20,7 +20,7 @@
  * units block the way; allies can be walked past but not stood on.
  */
 import { unitAt, type Battle } from '../battle/battleState'
-import { distance, isWall, neighbors, tileKey, type Tile } from '../battle/grid'
+import { distance, hasLineOfSight, isBlocked, neighbors, tileKey, type Tile } from '../battle/grid'
 import type { BattleUnit } from '../battle/units'
 
 /**
@@ -51,18 +51,19 @@ export function hasPathToHit(battle: Battle, unit: BattleUnit, target: BattleUni
   return stepsToHit(battle, unit, target)(unit.tile) < Infinity
 }
 
-/** Every tile the unit could stop on and hit the target from: in range, not a wall, and free (or where it already stands). */
+/** Every tile the unit could stop on and hit the target from: in range with a clear line of sight, walkable, and free (or where it already stands). */
 function hittingTiles(battle: Battle, unit: BattleUnit, target: BattleUnit): Tile[] {
   return allTiles(battle).filter((tile) => {
     const standing = unitAt(battle, tile)
     const isFree = !standing || standing.id === unit.id
-    return distance(tile, target.tile) <= unit.attackRange && !isWall(battle.map, tile) && isFree
+    const inReach = distance(tile, target.tile) <= unit.attackRange && hasLineOfSight(battle.map, tile, target.tile)
+    return inReach && !isBlocked(battle.map, tile) && isFree
   })
 }
 
-/** Walls and the other side's living units block the way. Allies don't. */
+/** Mountains, lakes and the other side's living units block the way. Allies don't. */
 function canWalkThrough(battle: Battle, unit: BattleUnit, tile: Tile): boolean {
-  if (isWall(battle.map, tile)) return false
+  if (isBlocked(battle.map, tile)) return false
   const standing = unitAt(battle, tile)
   return !standing || standing.side === unit.side
 }

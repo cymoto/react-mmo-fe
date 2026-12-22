@@ -66,6 +66,9 @@ function upgradeOldSave(data: unknown): unknown {
   if (isRecord(upgraded) && upgraded.version === 9) {
     upgraded = upgradeToVersion10(upgraded)
   }
+  if (isRecord(upgraded) && upgraded.version === 10) {
+    upgraded = upgradeToVersion11(upgraded)
+  }
   return upgraded
 }
 
@@ -257,6 +260,14 @@ function withRenamedGear(list: unknown): unknown {
       ? { ...adventurer, gear: { ...adventurer.gear, weapon: renamedItem(adventurer.gear.weapon) } }
       : adventurer,
   )
+}
+
+/** Version 11 added lakes to battle maps. A battle under way in an old save has none. */
+function upgradeToVersion11(data: Record<string, unknown>): Record<string, unknown> {
+  const quest = data.activeQuest
+  if (!isRecord(quest) || !isRecord(quest.battle) || !isRecord(quest.battle.map)) return { ...data, version: 11 }
+  const battle = { ...quest.battle, map: { ...quest.battle.map, lakes: [] } }
+  return { ...data, version: 11, activeQuest: { ...quest, battle } }
 }
 
 /** True for a plain object like { version: 1 } (not null, not a number or text). */

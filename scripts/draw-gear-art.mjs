@@ -1,6 +1,7 @@
 /**
- * Draws the pixel art for every weapon and spell, and saves each one as a
- * small SVG in public/art/. Run it with:  node scripts/draw-gear-art.mjs
+ * Draws the pixel art for every weapon, spell and battle grid tile (grass,
+ * mountain, lake), and saves each one as a small SVG in public/art/.
+ * Run it with:  node scripts/draw-gear-art.mjs
  * (Armor is drawn by scripts/draw-armor-art.mjs, at a higher resolution.)
  *
  * How it works:
@@ -251,6 +252,50 @@ const SPELLS = {
       '................',
     ],
   },
+  fireball: {
+    // A big ball of fire: red at the edge, orange, yellow, and a white-hot middle.
+    colors: { r: '#d8402a', o: '#f08a24', y: '#f8d848', w: '#fff7d6' },
+    rows: [
+      '................',
+      '.......o........',
+      '....o..oo..o....',
+      '....oo.oyo.oo...',
+      '...ooooyyoooo...',
+      '..rooooyyyoooor.',
+      '..rooyywwyyoor..',
+      '..rooywwwwyoor..',
+      '..rooywwwwyoor..',
+      '..rooyywwyyoor..',
+      '..rrooyyyyoorr..',
+      '...rroooooorr...',
+      '....rrrrrrrr....',
+      '................',
+      '................',
+      '................',
+    ],
+  },
+  'lightning-bolt': {
+    // A zigzag bolt, yellow with a white-hot core.
+    colors: { y: '#f8d848', w: '#fffbe6' },
+    rows: [
+      '..........ywwy..',
+      '.........ywwy...',
+      '........ywwy....',
+      '.......ywwy.....',
+      '......ywwwwwwy..',
+      '..........ywy...',
+      '.........ywy....',
+      '........ywy.....',
+      '.......ywwwwwy..',
+      '..........ywy...',
+      '.........yy.....',
+      '........yy......',
+      '.......yy.......',
+      '......y.........',
+      '................',
+      '................',
+    ],
+  },
   heal: {
     // A glowing teal cross. "*" is a small gold sparkle with no outline.
     colors: { h: '#14b8a6', w: '#f0fffc', '*': '#f8d848' },
@@ -271,6 +316,81 @@ const SPELLS = {
       '................',
       '................',
       '................',
+    ],
+  },
+}
+
+// ---------------------------------------------------------------------------
+// Battle grid tiles: these fill the whole square and get no outline
+// ---------------------------------------------------------------------------
+
+const GRASS = { g: '#4f8a3c', h: '#6aa84f', d: '#3d6e2e' }
+
+const TILES = {
+  /** Grassy plains, with lighter and darker tufts. Anyone can walk here. */
+  grass: {
+    colors: GRASS,
+    rows: [
+      'gggggggggggggggg',
+      'gghgggggggggdggg',
+      'ghhgggggggggggdg',
+      'gggggdgggggggggg',
+      'gggggggggghggggg',
+      'gggggggghhgggggg',
+      'gdgggggggggggdgg',
+      'gggggggggggggggg',
+      'ggghgggggdgggggg',
+      'gghhggggggggghgg',
+      'gggggggggggghhgg',
+      'ggggggdggggggggg',
+      'gggggggggggggggg',
+      'gdggggghgggggdgg',
+      'ggggggghhggggggg',
+      'gggggggggggggggg',
+    ],
+  },
+  /** A grey mountain with a snowy peak. Nobody can walk here or shoot through it. */
+  mountain: {
+    colors: { ...GRASS, w: '#f0f1f6', l: '#a3a8b4', s: '#7a7f8c', d: '#555a66' },
+    rows: [
+      'gggggggggggggggg',
+      'gggggggwwggggggg',
+      'ggggggwwwsgggggg',
+      'gggggwwwsssggggg',
+      'gggglllssssdgggg',
+      'ggggllssssssdggg',
+      'gggllsssssssddgg',
+      'gglllssssssssddg',
+      'gllsssssssssssdd',
+      'llsssssssssssddd',
+      'lssssdssssssdddd',
+      'sssssddsssssdddd',
+      'ssssdddssssddddd',
+      'dddddddddddddddd',
+      'dddddddddddddddd',
+      'dddddddddddddddd',
+    ],
+  },
+  /** Water with ripples. Nobody can walk here, but shots and spells fly over it. */
+  lake: {
+    colors: { u: '#3b82c4', c: '#7cc4f0', v: '#2c64a0' },
+    rows: [
+      'uuuuuuuuuuuuuuuu',
+      'uuccuuuuuuuuuuuu',
+      'uuuuccuuuuuvuuuu',
+      'uuuuuuuuuuuuuuuu',
+      'uuuuuuuuuccuuuuu',
+      'uvuuuuuuuuuccuuu',
+      'uuuuuuuuuuuuuuuu',
+      'uuuccuuuuuuuuuvu',
+      'uuuuuccuuuuuuuuu',
+      'uuuuuuuuuuuuuuuu',
+      'uuuuuuuuuvuccuuu',
+      'uuuuuuuuuuuuucuu',
+      'uccuuuuuuuuuuuuu',
+      'uuuccuuvuuuuuuuu',
+      'uuuuuuuuuuuuuuuu',
+      'uuuuuuuuuuuuuuuu',
     ],
   },
 }
@@ -328,6 +448,16 @@ function toSvg(pixels) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" shape-rendering="crispEdges">${rects.join('')}</svg>\n`
 }
 
+/** Draws the grid tiles into public/art/tiles/<id>.svg, edge to edge with no outline. */
+function drawTiles(tiles) {
+  mkdirSync(join(OUT_DIR, 'tiles'), { recursive: true })
+  for (const [id, { rows, colors }] of Object.entries(tiles)) {
+    checkGridSize(rows)
+    const pixels = rows.map((row) => [...row].map((letter) => ({ color: colors[letter] })))
+    writeFileSync(join(OUT_DIR, 'tiles', `${id}.svg`), toSvg(pixels))
+  }
+}
+
 /** Draws every picture in a group into public/art/<folder>/<id>.svg. */
 function drawAll(folder, pictures) {
   mkdirSync(join(OUT_DIR, folder), { recursive: true })
@@ -338,4 +468,5 @@ function drawAll(folder, pictures) {
 
 drawAll('gear', WEAPONS)
 drawAll('spells', SPELLS)
-console.log('Drew', Object.keys(WEAPONS).length, 'weapon pictures and', Object.keys(SPELLS).length, 'spell pictures.')
+drawTiles(TILES)
+console.log('Drew', Object.keys(WEAPONS).length, 'weapons,', Object.keys(SPELLS).length, 'spells and', Object.keys(TILES).length, 'grid tiles.')

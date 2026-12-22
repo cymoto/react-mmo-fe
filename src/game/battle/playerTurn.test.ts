@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../random'
 import { findUnit, moveTargets } from './battleState'
-import { attackUnit, canAttack, cancelMove, castSpell, endTurn, moveUnit, waitUnit } from './playerTurn'
+import { attackUnit, canAttack, cancelMove, castSpell, castSpellAt, endTurn, moveUnit, waitUnit } from './playerTurn'
 import { makeTestBattle } from './testBattle'
 import { makeTestUnit } from './testUnit'
 
@@ -126,9 +126,28 @@ describe('a musket (can’t move and shoot)', () => {
 
   it('can’t shoot after walking, but can after taking the walk back', () => {
     const walked = moveUnit(makeTestBattle([gunner, target]), 'a1', { x: 1, y: 0 })
-    expect(canAttack(findUnit(walked, 'a1')!, target)).toBe(false)
+    expect(canAttack(findUnit(walked, 'a1')!, target, walked.map)).toBe(false)
     expect(attackUnit(walked, 'a1', 'e1', new SeededDice(1))).toBe(walked)
     const back = cancelMove(walked, 'a1')
-    expect(canAttack(findUnit(back, 'a1')!, target)).toBe(true)
+    expect(canAttack(findUnit(back, 'a1')!, target, back.map)).toBe(true)
+  })
+})
+
+describe('castSpellAt (aimed spells)', () => {
+  const mage = makeTestUnit({ id: 'a1', name: 'Mira', tile: { x: 1, y: 2 }, mp: 20, maxMp: 20, spellPower: 4, spells: ['fireball'] })
+  const target = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Skeleton', tile: { x: 3, y: 2 }, hp: 30, maxHp: 30 })
+
+  it('casts at the tile and the caster is done for the turn', () => {
+    const after = castSpellAt(makeTestBattle([mage, bram, target]), 'a1', 'fireball', { x: 3, y: 2 }, dice())
+    expect(findUnit(after, 'e1')!.hp).toBeLessThan(30)
+    expect(findUnit(after, 'a1')!.acted).toBe(true)
+  })
+
+  it('does nothing for an unknown spell, a tile that can’t be aimed at, or someone who already acted', () => {
+    const battle = makeTestBattle([mage, bram, target])
+    expect(castSpellAt(battle, 'a1', 'meteor', { x: 3, y: 2 }, dice())).toBe(battle)
+    expect(castSpellAt(battle, 'a1', 'fireball', { x: 7, y: 5 }, dice())).toBe(battle)
+    const acted = makeTestBattle([{ ...mage, acted: true }, bram, target])
+    expect(castSpellAt(acted, 'a1', 'fireball', { x: 3, y: 2 }, dice())).toBe(acted)
   })
 })

@@ -8,7 +8,7 @@
  * those tiles it picks the one furthest from the adventurers, to stay safe.
  */
 import type { Battle } from '../battle/battleState'
-import { distance, type Tile } from '../battle/grid'
+import { distance, hasLineOfSight, type Tile } from '../battle/grid'
 import { SPELLS, type SpellId } from '../battle/spells'
 import type { BattleUnit } from '../battle/units'
 import { livingAllies } from './battleView'
@@ -25,7 +25,7 @@ export function planHeal(battle: Battle, unit: BattleUnit, moveRange: number): {
   const tiles = walkableTiles(battle, unit, moveRange)
   for (const ally of badlyHurtFirst([unit, ...livingAllies(battle, unit)])) {
     // Healing itself works from anywhere; anyone else has to be in range of where it stops.
-    const inRange = ally.id === unit.id ? tiles : tiles.filter((tile) => distance(tile, ally.tile) <= range)
+    const inRange = ally.id === unit.id ? tiles : tiles.filter((tile) => distance(tile, ally.tile) <= range && hasLineOfSight(battle.map, tile, ally.tile))
     if (inRange.length > 0) return { moveTo: safestTile(battle, inRange), targetId: ally.id, spell }
   }
   return null
