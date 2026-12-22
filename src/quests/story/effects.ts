@@ -28,7 +28,8 @@ const EFFECTS: Record<string, Effect> = {
   /** Lose HP now, but never below 1. */
   hurt: (step, ctx) => changeHp(step, ctx, -Number(step.hurt)),
   /** Run "then" if the condition holds, else "else". */
-  if: (step, ctx) => runSteps(stepList(checkCondition(step.if as Condition, ctx) ? step.then : step.else), ctx),
+  /** Runs "then" or "else". A stat check here is a roll (see conditions.ts). */
+  if: (step, ctx) => runSteps(stepList(checkCondition(step.if as Condition, ctx, 'rolled') ? step.then : step.else), ctx),
   /** Give the quest a tag that later choices can check with hasTag. */
   addTag: (step, ctx) => {
     if (!ctx.run.tags.includes(String(step.addTag))) ctx.run.tags.push(String(step.addTag))

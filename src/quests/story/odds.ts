@@ -2,16 +2,16 @@
  * Odds: what a quest choice's success chance is, and why, for the screen to
  * show beside it, like "Send your strongest (Bill, 5 STR, 50% success chance)".
  *
- * A choice's result hangs on its first real check: a stat check (sure or
- * hopeless, going by the best in the party at that stat), a stat roll (more
- * likely the better that stat), or a plain coin flip. Vote checks don't count:
+ * A choice's result hangs on its first real check: a stat check (a roll, more
+ * likely the more the party's best is over the need; an "at most" check is sure
+ * or hopeless), a stat roll (more likely the better that stat), or a plain coin flip. Vote checks don't count:
  * in single player the whole party always agrees. A choice with no check that
  * sends the best at a stat (like "to": "best_STR") still names who goes.
  *
  * This only reads the party and never rolls the dice, so showing odds
  * changes nothing in the game.
  */
-import { checkCondition, conditionName, membersIn, statChanceOf } from './conditions'
+import { checkCondition, conditionName, isStatRoll, membersIn, statChanceOf, statRollChanceOf } from './conditions'
 import type { StoryContext } from './context'
 import { bestAt, partyMembers, type PartyMember } from './party'
 import { STAT_CODES, statForCode } from './statCodes'
@@ -59,14 +59,20 @@ function conditionOdds(condition: Condition, ctx: StoryContext): ChoiceOdds | nu
   const kind = conditionName(condition)
   if (kind === 'chance') return { chance: clamp(Number(c.chance)) }
   if (kind === 'statChance') return withBest({ chance: statChanceOf(c, ctx) }, c.statChance, c.who, ctx)
-  // A stat check reads the party, never the dice, so it can be checked right here.
-  if (kind === 'stat') return withBest({ chance: checkCondition(condition, ctx) ? 1 : 0 }, c.stat, c.who, ctx)
+  if (kind === 'stat') return withBest({ chance: statCheckChance(condition, ctx) }, c.stat, c.who, ctx)
   if (kind === 'all' || kind === 'any') return combined(kind, c[kind] as Condition[], ctx)
   if (kind === 'not') {
     const inner = conditionOdds(c.not as Condition, ctx)
     return inner && { ...inner, chance: 1 - inner.chance }
   }
   return null
+}
+
+/** A stat check's chance: a roll's chance, or 1 or 0 for an "at most" check (which reads the party, never the dice). */
+function statCheckChance(condition: Condition, ctx: StoryContext): number {
+  const c = condition as Record<string, unknown>
+  if (isStatRoll(c)) return statRollChanceOf(c, ctx)
+  return checkCondition(condition, ctx) ? 1 : 0
 }
 
 /** "all": every part must pass (chances multiply). "any": one passing is enough. Parts that are no gamble are left out. */

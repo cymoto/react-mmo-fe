@@ -15,3 +15,14 @@ export const EXPERIENCE_PER_STOP = 40
 export const MAX_PARTY = 4
 /** The chance that a quest also brings home one armory item (0.5 = 50%). */
 export const LOOT_CHANCE = 0.5
+
+/**
+ * Stat rolls: a stat check inside an event ("if STR at least 5") is a roll, not a sure thing.
+ * The best in the party at that stat rolls. Having exactly the needed stat gives this chance,
+ * each point over or under moves it by STAT_ROLL_PER_POINT, and it stays between the floor and ceiling.
+ * (A stat check that decides whether a choice shows at all stays sure.)
+ */
+export const STAT_ROLL_AT_NEED = 0.6
+export const STAT_ROLL_PER_POINT = 0.1
+export const STAT_ROLL_FLOOR = 0.05
+export const STAT_ROLL_CEILING = 0.95

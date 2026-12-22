@@ -6,6 +6,12 @@
  * Each kind of condition is one entry in the CONDITIONS table below, keyed by its
  * name, so adding a new kind is adding one entry.
  *
+ * Conditions are checked one of two ways:
+ * - 'sure' (the default), for deciding whether a choice or event shows: a stat check
+ *   is simply true or false.
+ * - 'rolled', for an "if" inside an event: a stat check with "atLeast" is a dice roll,
+ *   more likely the higher the party's best is over the need (see statRollChanceOf).
+ *
  * Quest's vote conditions (votes, share, unanimous) still work. In single player
  * you make every choice for the whole party, so every party member counts as voting for it.
  */
@@ -14,12 +20,16 @@ import { partyMembers, type PartyMember } from './party'
 import { findTargets } from './targets'
 import { statForCode } from './statCodes'
 import type { Condition } from './types'
+import { STAT_ROLL_AT_NEED, STAT_ROLL_CEILING, STAT_ROLL_FLOOR, STAT_ROLL_PER_POINT } from '../../config/quests'
 
-type ConditionCheck = (condition: Record<string, unknown>, ctx: StoryContext) => boolean
+/** 'sure' checks a stat against its need; 'rolled' rolls the dice for it (see the top of this file). */
+export type CheckMode = 'sure' | 'rolled'
+
+type ConditionCheck = (condition: Record<string, unknown>, ctx: StoryContext, mode: CheckMode) => boolean
 
 const CONDITIONS: Record<string, ConditionCheck> = {
-  /** Someone in "who" (default the party) has that stat at least / at most this much. */
-  stat: (c, ctx) => membersIn(c.who, ctx).some((member) => statInRange(member, c)),
+  /** Sure: someone in "who" (default the party) has that stat at least / at most this much. Rolled: a stat roll. */
+  stat: (c, ctx, mode) => (mode === 'rolled' && isStatRoll(c) ? ctx.dice.next() < statRollChanceOf(c, ctx) : membersIn(c.who, ctx).some((member) => statInRange(member, c))),
   /** A seeded roll with chance base + perPoint × the best of that stat in "who". */
   statChance: (c, ctx) => ctx.dice.next() < statChanceOf(c, ctx),
   /** A seeded coin flip that is true this share of the time. */
@@ -34,16 +44,16 @@ const CONDITIONS: Record<string, ConditionCheck> = {
   party: (c, ctx) => ctx.run.party.length >= Number(c.party),
   /** An earlier effect this quest gave the run this tag. */
   hasTag: (c, ctx) => ctx.run.tags.includes(String(c.hasTag)),
-  all: (c, ctx) => conditionList(c.all).every((inner) => checkCondition(inner, ctx)),
-  any: (c, ctx) => conditionList(c.any).some((inner) => checkCondition(inner, ctx)),
-  not: (c, ctx) => !checkCondition(c.not as Condition, ctx),
+  all: (c, ctx, mode) => conditionList(c.all).every((inner) => checkCondition(inner, ctx, mode)),
+  any: (c, ctx, mode) => conditionList(c.any).some((inner) => checkCondition(inner, ctx, mode)),
+  not: (c, ctx, mode) => !checkCondition(c.not as Condition, ctx, mode),
 }
 
 /** True when the condition holds. An unknown condition is false (the loader reports those). */
-export function checkCondition(condition: Condition, ctx: StoryContext): boolean {
+export function checkCondition(condition: Condition, ctx: StoryContext, mode: CheckMode = 'sure'): boolean {
   const name = conditionName(condition)
   if (!name || typeof condition === 'string') return false
-  return CONDITIONS[name](condition, ctx)
+  return CONDITIONS[name](condition, ctx, mode)
 }
 
 /** Which kind of condition this is (the first key that's in the table), or undefined. */
@@ -91,4 +101,21 @@ export function statChanceOf(c: Record<string, unknown>, ctx: StoryContext): num
   const best = stat ? Math.max(0, ...membersIn(c.who, ctx).map((member) => member.stats[stat])) : 0
   const chance = Number(c.base ?? 0) + Number(c.perPoint ?? 0) * best
   return Math.min(1, Math.max(0, chance))
+}
+
+/** True for a stat check that becomes a roll inside an "if": one with a need ("atLeast") and no upper limit. */
+export function isStatRoll(c: Record<string, unknown>): boolean {
+  return typeof c.atLeast === 'number' && c.atMost === undefined
+}
+
+/**
+ * The chance a stat roll passes: 60% when the best in "who" has exactly the needed
+ * stat, 10% more for each point over and 10% less for each point under, kept
+ * between 5% and 95% (numbers in config/quests.ts).
+ */
+export function statRollChanceOf(c: Record<string, unknown>, ctx: StoryContext): number {
+  const stat = statForCode(c.stat)
+  const best = stat ? Math.max(0, ...membersIn(c.who, ctx).map((member) => member.stats[stat])) : 0
+  const chance = STAT_ROLL_AT_NEED + STAT_ROLL_PER_POINT * (best - Number(c.atLeast))
+  return Math.min(STAT_ROLL_CEILING, Math.max(STAT_ROLL_FLOOR, chance))
 }

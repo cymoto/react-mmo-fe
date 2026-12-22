@@ -16,6 +16,19 @@ describe('narration', () => {
   })
 })
 
+describe('if with a stat check', () => {
+  it('rolls the stat check, so even a strong party can fail', () => {
+    const strong = makeTestAdventurer({ id: 'a1', name: 'Mira', stats: { ...mira.stats, strength: 6 } })
+    const results = new Set<string>()
+    for (let seed = 1; seed <= 100; seed++) {
+      const ctx = makeTestContext([strong], seed)
+      runSteps([{ if: { stat: 'STR', atLeast: 6 }, then: ['yes'], else: ['no'] }], ctx)
+      results.add(ctx.lines[0])
+    }
+    expect(results).toEqual(new Set(['yes', 'no']))
+  })
+})
+
 describe('stat effects', () => {
   it('raises a stat for the rest of the quest (Quest\'s STR is Strength)', () => {
     const ctx = makeTestContext([mira, bram])

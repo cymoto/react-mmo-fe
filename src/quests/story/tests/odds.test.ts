@@ -18,10 +18,23 @@ describe('choiceOdds', () => {
     expect(describeOdds(odds!)).toBe('Bill, 5 STR, 50% success chance')
   })
 
-  it('a stat check is sure or hopeless, and names the best at it', () => {
+  it('a stat check is a roll: 60% at the needed stat, 10% more or less for each point over or under', () => {
     const ctx = makeTestContext([tess, bill])
-    expect(choiceOdds(choiceIf({ stat: 'STR', atLeast: 5 }), ctx)).toEqual({ chance: 1, who: 'Bill', stat: 'STR', value: 5 })
-    expect(choiceOdds(choiceIf({ stat: 'STR', atLeast: 6 }), ctx)).toMatchObject({ chance: 0 })
+    expect(choiceOdds(choiceIf({ stat: 'STR', atLeast: 5 }), ctx)).toEqual({ chance: 0.6, who: 'Bill', stat: 'STR', value: 5 })
+    expect(choiceOdds(choiceIf({ stat: 'STR', atLeast: 7 }), ctx)!.chance).toBeCloseTo(0.4)
+    expect(choiceOdds(choiceIf({ stat: 'STR', atLeast: 3 }), ctx)!.chance).toBeCloseTo(0.8)
+  })
+
+  it('a stat roll never goes below 5% or above 95%', () => {
+    const ctx = makeTestContext([bill])
+    expect(choiceOdds(choiceIf({ stat: 'STR', atLeast: 20 }), ctx)).toMatchObject({ chance: 0.05 })
+    expect(choiceOdds(choiceIf({ stat: 'STR', atLeast: 1 }), ctx)).toMatchObject({ chance: 0.95 })
+  })
+
+  it('an "at most" stat check stays sure or hopeless', () => {
+    const ctx = makeTestContext([bill])
+    expect(choiceOdds(choiceIf({ stat: 'STR', atMost: 5 }), ctx)).toMatchObject({ chance: 1 })
+    expect(choiceOdds(choiceIf({ stat: 'STR', atMost: 4 }), ctx)).toMatchObject({ chance: 0 })
   })
 
   it('a plain coin flip has a chance but nobody to name', () => {
@@ -32,7 +45,7 @@ describe('choiceOdds', () => {
 
   it('both checks must pass for "all"', () => {
     const odds = choiceOdds(choiceIf({ all: [{ chance: 0.5 }, { stat: 'STR', atLeast: 5 }] }), makeTestContext([bill]))
-    expect(odds).toMatchObject({ chance: 0.5, who: 'Bill' })
+    expect(odds).toMatchObject({ chance: 0.3, who: 'Bill' })
   })
 
   it('shows nothing for a choice that always goes the same way', () => {
