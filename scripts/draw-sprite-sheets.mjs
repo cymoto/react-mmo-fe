@@ -2,7 +2,7 @@
  * Draws the layered sprite sheets ("paper doll" animation) into public/art/sprites/
  * as PNG pictures, plus layout.json, which says how to cut them into frames.
  * Run it with:  node scripts/draw-sprite-sheets.mjs
- * Add --preview to also write an animated GIF to /tmp/sprite-preview/
+ * Add --preview to also write an animated GIF to /tmp/sprite-preview/ (or SPRITE_PREVIEW_DIR)
  * (that needs ImageMagick's `convert`).
  *
  * How the layers work:
@@ -112,7 +112,8 @@ async function drawEverything() {
 // The preview GIF (only with --preview)
 // ---------------------------------------------------------------------------
 
-const PREVIEW_DIR = '/tmp/sprite-preview'
+/** Where the preview goes. Set SPRITE_PREVIEW_DIR to put it somewhere else. */
+const PREVIEW_DIR = process.env.SPRITE_PREVIEW_DIR ?? '/tmp/sprite-preview'
 const SCALE = 4
 const GAP = 6
 const BACKGROUND = '#0b1514'
