@@ -225,19 +225,85 @@
     ]
   },
   "armor": [
-    "plate-armor"
+    "chain-mail",
+    "cleric-robes",
+    "combat-suit",
+    "leather-armor",
+    "mage-robe",
+    "padded-vest",
+    "plate-armor",
+    "scholar-robes"
   ],
   "weapons": [
+    {
+      "id": "dagger",
+      "row": "swing"
+    },
+    {
+      "id": "great-axe",
+      "row": "swing"
+    },
+    {
+      "id": "hand-crossbow",
+      "row": "shoot"
+    },
+    {
+      "id": "holy-mace",
+      "row": "swing"
+    },
     {
       "id": "hunting-bow",
       "row": "shoot"
     },
     {
+      "id": "mortar",
+      "row": "shoot"
+    },
+    {
+      "id": "musket",
+      "row": "shoot"
+    },
+    {
+      "id": "oak-staff",
+      "row": "cast"
+    },
+    {
+      "id": "parrying-knife",
+      "row": "swing"
+    },
+    {
       "id": "short-sword",
+      "row": "swing"
+    },
+    {
+      "id": "sword-and-shield",
+      "row": "swing"
+    },
+    {
+      "id": "throwing-knives",
+      "row": "shoot"
+    },
+    {
+      "id": "wooden-club",
       "row": "swing"
     }
   ],
   "enemies": [
-    "skeleton"
+    "armored_skeleton",
+    "bog_slime",
+    "bone_hound",
+    "bone_priest",
+    "boss",
+    "club_troll",
+    "grave_worm",
+    "ice_wizard",
+    "necromancer",
+    "powder_keg",
+    "rock_troll",
+    "skeleton_archer",
+    "skeleton_rifleman",
+    "skeleton",
+    "spearman",
+    "wraith"
   ]
 }
