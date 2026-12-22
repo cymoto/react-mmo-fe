@@ -124,7 +124,7 @@ describe('pickChoice', () => {
 
   it('runs the choice: narration with blanks filled, and its effects', () => {
     const quest = pick(atFork(), 0).activeQuest!
-    expect(quest.outcome).toEqual(['Mira and Bram rest on the road.'])
+    expect(quest.outcome).toEqual(['Mira and Bram rest on the road.', 'Mira and Bram feel stronger for the rest of the quest (+2 STR).'])
     expect(quest.statBonus).toEqual({ a1: { strength: 2 }, a2: { strength: 2 } })
   })
 
@@ -307,3 +307,21 @@ describe('setup and aftermath lines', () => {
   })
 })
 
+
+describe('reward and supply consequences', () => {
+  const windfall = makeTestEvent({
+    id: 'windfall',
+    choices: [{ label: 'Loot', tags: ['greed'], chosen: [{ copper: 300 }, { gainSupplies: 'arrows', amount: 4 }] }],
+  })
+  const windfallLibrary = makeTestLibrary({ events: [windfall] })
+
+  it('a choice can add copper to the quest’s reward and supplies to what the party carries', () => {
+    const game = fillQuestBoard({ ...createNewGame(0, 3), adventurers: [mira, bram] }, windfallLibrary)
+    const started = startQuest(game, { type: 'startQuest', offer: game.questOffers[0].id, party: ['a1'], player: LOCAL_PLAYER }, windfallLibrary)
+    const before = started.activeQuest!
+    const after = pick(started, 0).activeQuest!
+    expect(after.reward.copper).toBe(before.reward.copper + 300)
+    expect(after.supplies.arrows).toBe(before.supplies.arrows + 4)
+    expect(after.outcome).toEqual(['The quest’s reward goes up by 300 copper.', 'The party gains 4 arrows.'])
+  })
+})

@@ -185,6 +185,21 @@ export function bossUnit(villain: string, partySize: number, hpPercent: number, 
   return unitFromStats(stats, 'boss', 'boss', tile)
 }
 
+/**
+ * An enemy made tougher or weaker by quest events: its HP (full) and its attack
+ * and spell power go up or down by these percents, like +20 or -10. HP stays at
+ * least 1 and attack at least 0.
+ */
+export function withPercents(unit: BattleUnit, hpPercent: number, attackPercent: number): BattleUnit {
+  const maxHp = Math.max(1, scaled(unit.maxHp, hpPercent))
+  return { ...unit, hp: maxHp, maxHp, attack: Math.max(0, scaled(unit.attack, attackPercent)), spellPower: Math.max(0, scaled(unit.spellPower, attackPercent)) }
+}
+
+/** The number changed by this many percent, rounded. */
+function scaled(value: number, percent: number): number {
+  return Math.round((value * (100 + percent)) / 100)
+}
+
 function unitFromStats(stats: EnemyStats, kind: string, id: string, tile: Tile): BattleUnit {
   return {
     ...notYetMoved(),

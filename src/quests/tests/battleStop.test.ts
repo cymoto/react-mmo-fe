@@ -9,6 +9,7 @@ import { fillQuestBoard } from '../questBoard'
 import { continueQuest, pickChoice, startQuest } from '../questRun'
 import { makeTestEvent, makeTestLibrary } from '../story/tests/testStory'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
+import { emptyNextFight } from '../story/context'
 
 const strong = { strength: 9, intelligence: 1, agility: 4, wisdom: 2, faith: 1, toughness: 9 }
 const mira = makeTestAdventurer({ id: 'a1', name: 'Mira', stats: strong })
@@ -58,7 +59,7 @@ describe('the battle at the end of a quest', () => {
     expect(battle.start).toContain('headstart')
     expect(battle.units.filter((unit) => unit.kind === 'bone_hound').length).toBeGreaterThan(0)
     // The notes are used up, so a later battle wouldn't get them again.
-    expect(quest.nextFight).toEqual({ start: [], enemies: {}, bossPercent: 0, ready: [] })
+    expect(quest.nextFight).toEqual(emptyNextFight())
   })
 
   it('ignores story choices while the battle is on, and waits for it to end before going on', () => {

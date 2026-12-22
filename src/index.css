@@ -697,6 +697,9 @@ body {
 
 /* A quest choice's success chance and why, in a softer colour after its label. */
 .story-odds { color: var(--soft); font-weight: normal; }
+/* The quest screen's "Next battle" line: what choices so far changed about the battle ahead. */
+.story-next-fight { margin: 8px 0 0; padding: 8px 12px; border: 1px dashed var(--edge); border-radius: 6px; color: var(--soft); }
+.story-next-fight strong { color: var(--teal); }
 
 /* A hero's round portrait: the top of their armor picture (helmet or hood and shoulders). */
 .hero-portrait {

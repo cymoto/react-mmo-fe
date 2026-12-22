@@ -350,6 +350,16 @@ describe('save format', () => {
     expect(typeof upgraded.mail.seed).toBe('number')
   })
 
+  it('upgrades a version 26 save: the quest’s next-battle notes get no enemy percents and no buffs', () => {
+    const nextFight = { start: ['ambush'], enemies: { skeleton: 1 }, bossPercent: -10, ready: [] }
+    const quest = { id: 'q1', nextFight, event: { title: 'x', text: 'y', choices: [], setup: '', aftermath: '' } }
+    const oldSave = JSON.stringify({ ...createNewGame(1000), version: 26, activeQuest: quest })
+    const upgraded = readSave(oldSave)!
+    expect(upgraded.version).toBe(SAVE_VERSION)
+    expect(upgraded.activeQuest?.nextFight).toEqual({ ...nextFight, enemyHp: 0, enemyAttack: 0, buffs: {} })
+    expect(readSave(JSON.stringify({ ...createNewGame(1000), version: 26 }))?.activeQuest).toBeNull()
+  })
+
   it('gives null for a save with no inbox', () => {
     const { mail: _mail, ...game } = createNewGame(1000)
     expect(readSave(JSON.stringify(game))).toBeNull()

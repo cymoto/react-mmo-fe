@@ -12,8 +12,55 @@ Stat codes: `STR` Strength, `DEF` Toughness, `AGI` Agility, `FAI` Faith, plus `I
 
 In single player you choose for the whole party, so `voters` and `{voters}` mean the whole party, every vote condition counts everyone as voting for the choice, and `outvoted` never runs. It stays in the files for multiplayer.
 
-Stat changes from events last until the quest ends. Fight effects (`fight`, `spawn`, `remove`, `boss`) set up the grid battle at the end of the quest (see `src/battle/setup.ts`). `ready` is written down but not used yet, because there are no skills or ults yet. The `mood`, `timeOfDay` and `image` fields aren't used yet.
+The `mood` and `timeOfDay` fields aren't used yet.
+
+## Effects (rewards and consequences)
+
+A choice's `chosen` list runs one step at a time: plain text is narration, and an object is an effect. Every effect that changes something the player cares about also adds a line to the outcome saying what it did, like "Mira feels stronger for the next fight (+1 STR).", so you don't have to write that line yourself (a short line saying *why* still reads well). The quest screen also shows a "Next battle" line listing everything waiting for the battle at the end of the quest.
+
+| Effect | Example | What it does | Line the player sees |
+| --- | --- | --- | --- |
+| narration | `"You push on."` or `{ "say": "..." }` | A line of story. | The text, blanks filled. |
+| `if` | `{ "if": { "chance": 0.5 }, "then": [...], "else": [...] }` | Runs `then` or `else`. A stat check here is a roll. | Whatever the branch says. |
+| `addTag` | `{ "addTag": "wolf_friends" }` | A tag later choices and events can check with `hasTag`. Must be in the `run` tag group. | None. |
+| `stat` | `{ "stat": "STR", "add": 2, "to": "voters" }` | A stat change for the rest of the quest (story checks and the battle). | "Mira feels stronger for the rest of the quest (+2 STR)." |
+| `buffNextBattle` | `{ "buffNextBattle": "STR", "add": 1, "to": "best_STR" }` | A stat change for the next battle only. Story checks don't see it. Cleared when the battle starts. | "Mira feels stronger for the next fight (+1 STR)." |
+| `heal` / `hurt` | `{ "heal": 15, "to": "party" }` | HP now, kept between 1 and max HP. | None (the party list shows HP). |
+| `fight` | `{ "fight": "ambush" }` | How the battle starts: `ambush` (enemies first), `headstart` (they lose their first turn), `shield` (half damage on their first turn), `slow` (1 less move on their first turn). An ambush and a head start cancel out. | "The enemies will get the first move in the next battle." |
+| `spawn` | `{ "spawn": "bone_hound", "count": 2 }` | Extra enemies of a kind (any kind in `src/config/enemies.ts`). `count` defaults to 1. | "2 more enemies in the next battle (Bone hound ×2)." |
+| `remove` | `{ "remove": "skeleton", "count": 1 }` | Fewer enemies: that kind first, then any other minion if the villain brings too few of that kind, so fewer always means fewer. | "One fewer enemy in the next battle." |
+| `boss` | `{ "boss": -10 }` | The boss's HP, in percent. | "The Bone Abbot is weakened (-10% HP)." |
+| `enemyHp` | `{ "enemyHp": 20 }` | Every minion's HP, in percent (not the boss). | "The enemies ahead are on guard (+20% HP)." |
+| `enemyAttack` | `{ "enemyAttack": -10 }` | Every minion's attack and spell power, in percent (not the boss). | "The enemies ahead are shaken (-10% attack)." |
+| `gainSupplies` | `{ "gainSupplies": "arrows", "amount": 5 }` | Supplies the party carries: `arrows`, `gunpowder`, `crystals` or `reverence`. What's left goes back to the kingdom. | "The party gains 5 arrows." |
+| `loseSupplies` | `{ "loseSupplies": "gunpowder", "amount": 2 }` | Takes supplies away, never more than the party has. | "The party loses 2 gunpowder." (nothing if it had none) |
+| `copper` | `{ "copper": 200 }` | Adds to (or with a negative number, takes from) the quest's reward, never below 0. Paid only if the party comes home. | "The quest’s reward goes up by 200 copper." |
+| `ready` | `{ "ready": "ult", "to": "best_STR" }` | Written down, but not used yet: there are no skills or ults in battles yet. | None. |
+
+`to` names who it happens to: `party` (the default), `voters`, `random`, `weakest`, `strongest`, or `best_STR` (and the other stat codes) for whoever is best at that stat.
+
+The loader checks every effect when the game starts: a field the effect doesn't read (often a typo, like `amonut`) or a value it doesn't know (a stat code, enemy kind, supply or fight start) is reported, and the loader test fails.
+
+### Adding a new kind of effect
+
+Each kind of effect is one entry in a table in `src/quests/story/consequences/`: `partyConsequences.ts` (heroes), `battleConsequences.ts` (the next battle) or `rewardConsequences.ts` (supplies and copper). An entry has three parts, kept together:
+
+```ts
+/** What it does, in one line. */
+myEffect: {
+  fields: ['amount'],                              // the other fields it reads; anything else is reported
+  check: (step) => needsNumber(step, 'amount'),     // problems with its values (optional)
+  run: (step, ctx) => {                             // change ctx.run, and give back the player's line
+    ctx.run.reward.copper += numberField(step, 'amount')
+    return `Something happened (+${step.amount}).`
+  },
+},
+```
+
+1. Write a failing test in `src/quests/story/consequences/tests/` first.
+2. Add the entry. If it changes the next battle, add a field to `NextFight` in `src/quests/story/context.ts`, read it in `src/battle/setup.ts`, add a line for it in `nextFightSummary.ts`, and bump the save version with an upgrade (see `src/core/saveUpgrades.ts`).
+3. Add a row to the table above, and use it in `events.json`.
 
 Added here, not in Quest: choices where the party helps travellers (the wounded stranger, the merchant stuck in the mud, the lost pilgrims) give the quest the tag `helped_travellers`. A party that comes home with it makes a village grateful for a while (see `src/map/villageMoods.ts`).
 
-Follow-up events, also added here: an event with `"requires": { "hasTag": ... }` only comes after an earlier choice gave the quest that tag, and is six times likelier than usual once it can come (see `src/quests/story/pickEvent.ts`). The four so far: the wolves you fed come back (`wolf_friends`), the skeleton scout reports (`skeleton_scout`), the deserter you spared brings friends (`spared_deserter`), and the merchant you helped pays you back (`helped_merchant`). Their pictures reuse the first event's picture.
+Follow-up events, also added here: an event with `"requires": { "hasTag": ... }` only comes after an earlier choice gave the quest that tag, and is six times likelier than usual once it can come (see `src/quests/story/pickEvent.ts`). The four so far: the wolves you fed come back (`wolf_friends`), the skeleton scout reports (`skeleton_scout`), the deserter you spared brings friends (`spared_deserter`), and the merchant you helped pays you back (`helped_merchant`). Their pictures reuse the first event's picture. The merchant's payback has a third choice, a crate of arrows.

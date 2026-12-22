@@ -48,6 +48,7 @@ const UPGRADES: Record<number, (data: SaveData) => SaveData> = {
   23: upgradeToVersion24,
   24: upgradeToVersion25,
   25: upgradeToVersion26,
+  26: upgradeToVersion27,
 }
 
 /** If the data is an older save, fills in what newer versions added, one version at a time. Anything else passes through. */
@@ -442,6 +443,17 @@ function upgradeToVersion26(data: SaveData): SaveData {
   const lastTickAt = typeof data.lastTickAt === 'number' ? data.lastTickAt : 0
   const seed = typeof data.seed === 'number' ? data.seed : lastTickAt
   return { ...data, version: 26, mail: newInbox(lastTickAt, seed ^ MAIL_SEED_MIX) }
+}
+
+/**
+ * Version 27 added next-battle buffs and tougher or weaker enemies from quest
+ * events. A quest under way has none of them yet.
+ */
+function upgradeToVersion27(data: SaveData): SaveData {
+  const quest = data.activeQuest
+  if (!isRecord(quest) || !isRecord(quest.nextFight)) return { ...data, version: 27 }
+  const nextFight = { ...quest.nextFight, enemyHp: 0, enemyAttack: 0, buffs: {} }
+  return { ...data, version: 27, activeQuest: { ...quest, nextFight } }
 }
 
 /** A quest under way from before supplies, given none (and so is its battle, whose units use no ammo). */
