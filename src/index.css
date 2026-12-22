@@ -594,3 +594,9 @@ body {
   .village-counter { grid-template-columns: repeat(2, auto); font-size: 9px; }
   .map-label { font-size: 10px; }
 }
+
+/* --- The Info tab --- */
+.info-jumps a { text-decoration: none; }
+.info-card .shop-detail { margin: 2px 0; }
+.info-enemy { display: flex; width: 64px; height: 64px; flex: none; }
+.info-enemy svg { width: 100%; height: 100%; }
