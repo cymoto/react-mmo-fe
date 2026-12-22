@@ -1,0 +1,57 @@
+/**
+ * The inbox: the player's mail.
+ *
+ * For now every letter is a trade offer from another kingdom (see
+ * tradeOffers.ts). Each letter has a `kind`, so other kinds of letters
+ * (news, quest notes) can be added later next to it.
+ *
+ * The inbox keeps its own clock and its own seed:
+ * - The clock says how far the mail has been worked out (see mailClock.ts).
+ * - The seed is for the mail's own seeded dice. Mail rolls apart from the rest
+ *   of the game, so adding mail didn't change how the inn, quests or map roll.
+ */
+import type { TradeOffer } from './tradeOffers'
+
+/** One piece of mail. Only trade offers so far. */
+export type Letter = TradeOffer
+
+export interface Inbox {
+  /** The letters, oldest first. */
+  letters: Letter[]
+  /** The number used for the next letter's id ("m1", "m2"...), so every id is different. */
+  nextLetterNumber: number
+  /** The moment (milliseconds since 1970) the mail has been worked out up to. */
+  clock: number
+  /** The mail's own seeded dice seed (see random.ts). */
+  seed: number
+}
+
+/** An empty inbox whose clock starts at `now`. */
+export function newInbox(now: number, seed: number): Inbox {
+  return { letters: [], nextLetterNumber: 1, clock: now, seed: seed >>> 0 }
+}
+
+/** How many letters haven't been read yet (shown on the Mail tab, like "Mail (2)"). */
+export function unreadCount(inbox: Inbox): number {
+  return inbox.letters.filter((letter) => !letter.read).length
+}
+
+/** The inbox with every letter marked as read. */
+export function markAllRead(inbox: Inbox): Inbox {
+  return { ...inbox, letters: inbox.letters.map((letter) => ({ ...letter, read: true })) }
+}
+
+/** The letter with this id, or undefined if it isn't in the inbox. */
+export function findLetter(inbox: Inbox, id: string): Letter | undefined {
+  return inbox.letters.find((letter) => letter.id === id)
+}
+
+/** The inbox without the letter with this id. */
+export function withoutLetter(inbox: Inbox, id: string): Inbox {
+  return { ...inbox, letters: inbox.letters.filter((letter) => letter.id !== id) }
+}
+
+/** The inbox without the offers that have run out by `time`. */
+export function withoutExpired(inbox: Inbox, time: number): Inbox {
+  return { ...inbox, letters: inbox.letters.filter((letter) => letter.expiresAt > time) }
+}

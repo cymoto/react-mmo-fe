@@ -4,6 +4,8 @@ import { BarracksScreen } from './BarracksScreen'
 import { HomeScreen } from './HomeScreen'
 import { InnScreen } from './InnScreen'
 import { MagicAcademyScreen } from './MagicAcademyScreen'
+import { MailScreen } from './MailScreen'
+import { unreadCount } from '../mail/inbox'
 import { QuestScreen } from './QuestScreen'
 import { MapScreen } from './map/MapScreen'
 import { InfoScreen } from './InfoScreen'
@@ -13,7 +15,7 @@ import { SettingsScreen } from './SettingsScreen'
 import { useGame } from './useGame'
 
 /** The screens the tab bar can switch between. Battles happen inside Quests, at a quest's last stop. */
-const SCREENS = ['Home', 'Map', 'Inn', 'Barracks', 'Armory', 'Magic Academy', 'Temple', 'Quests', 'Info', 'Settings'] as const
+const SCREENS = ['Home', 'Map', 'Inn', 'Barracks', 'Armory', 'Magic Academy', 'Temple', 'Quests', 'Mail', 'Info', 'Settings'] as const
 type ScreenName = (typeof SCREENS)[number]
 
 /** The whole page: the title, the tab bar and the current screen. */
@@ -27,7 +29,7 @@ export function App() {
       <header className="header">
         <h1>idle.cycat.dev</h1>
         <SaveBar cloud={game.cloud} />
-        <TabBar current={screen} onPick={setScreen} />
+        <TabBar current={screen} onPick={setScreen} unreadMail={unreadCount(game.state.mail)} />
       </header>
       {screen === 'Home' && <HomeScreen game={game} />}
       {screen === 'Map' && <MapScreen game={game} />}
@@ -37,14 +39,15 @@ export function App() {
       {screen === 'Magic Academy' && <MagicAcademyScreen game={game} />}
       {screen === 'Temple' && <TempleScreen game={game} />}
       {screen === 'Quests' && <QuestScreen game={game} />}
+      {screen === 'Mail' && <MailScreen game={game} />}
       {screen === 'Info' && <InfoScreen />}
       {screen === 'Settings' && <SettingsScreen game={game} />}
     </main>
   )
 }
 
-/** One button per screen. The open one is highlighted. */
-function TabBar({ current, onPick }: { current: ScreenName; onPick: (screen: ScreenName) => void }) {
+/** One button per screen. The open one is highlighted. The Mail tab shows how many letters are unread, like "Mail (2)". */
+function TabBar({ current, onPick, unreadMail }: { current: ScreenName; onPick: (screen: ScreenName) => void; unreadMail: number }) {
   return (
     <nav className="tabs" aria-label="Screens">
       {SCREENS.map((name) => (
@@ -55,7 +58,7 @@ function TabBar({ current, onPick }: { current: ScreenName; onPick: (screen: Scr
           aria-current={name === current ? 'page' : undefined}
           onClick={() => onPick(name)}
         >
-          {name}
+          {name === 'Mail' && unreadMail > 0 ? `Mail (${unreadMail})` : name}
         </button>
       ))}
     </nav>

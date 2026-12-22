@@ -10,6 +10,7 @@ import { newWorldMap, type WorldMap } from '../map/worldMap'
 import type { QuestOffer } from '../quests/questBoard'
 import type { ActiveQuest, QuestResult } from '../quests/questRun'
 import type { Supplies } from '../map/resources'
+import { newInbox, type Inbox } from '../mail/inbox'
 import { SeededDice } from './random'
 
 /**
@@ -35,8 +36,9 @@ import { SeededDice } from './random'
  * Version 23 added village moods, and the village a quest's help on the road made grateful.
  * Version 24 added bandit camps on roads, and quests that clear them.
  * Version 25 added setup and aftermath lines to quest events.
+ * Version 26 added the mail inbox (trade offers from other kingdoms).
  */
-export const SAVE_VERSION = 25
+export const SAVE_VERSION = 26
 
 /** What happened while the game was closed, shown once on Home. */
 export interface AwayEarnings {
@@ -85,7 +87,12 @@ export interface GameState {
   activeQuest: ActiveQuest | null
   /** How the last quest went, shown once on the quest board, or null. */
   questResult: QuestResult | null
+  /** The player's mail: trade offers from other kingdoms (see mail/inbox.ts). */
+  mail: Inbox
 }
+
+/** Mixed into the game's seed to give the mail its own seed. Any fixed number works. */
+export const MAIL_SEED_MIX = 0x3a11
 
 /**
  * A brand-new game that starts at the given moment.
@@ -113,5 +120,7 @@ export function createNewGame(now: number, seed: number = now): GameState {
     nextQuestNumber: 1,
     activeQuest: null,
     questResult: null,
+    // The mail rolls its own dice (see mail/inbox.ts), so it doesn't change the other rolls.
+    mail: newInbox(now, seed ^ MAIL_SEED_MIX),
   }
 }

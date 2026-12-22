@@ -104,8 +104,8 @@ describe('save format', () => {
     )
     const { battle: _b, ...olderQuest } = onQuest.activeQuest!
     const upgraded = readSave(JSON.stringify({ ...onQuest, version: 5, activeQuest: olderQuest }))
-    // Version 13 draws a new world map from the save's seed, so only compare the rest.
-    expect({ ...upgraded, map: onQuest.map }).toEqual(onQuest)
+    // Versions 13 and 26 make a new world map and mail seed from the save's seed, so only compare the rest.
+    expect({ ...upgraded, map: onQuest.map, mail: onQuest.mail }).toEqual(onQuest)
     expect(readSave(JSON.stringify({ ...createNewGame(1000), version: 5 }))).toEqual(createNewGame(1000))
   })
 
@@ -339,5 +339,19 @@ describe('save format', () => {
     const upgraded = readSave(oldSave)!
     expect(upgraded.version).toBe(SAVE_VERSION)
     expect(upgraded.activeQuest?.event).toMatchObject({ setup: '', aftermath: '' })
+  })
+
+  it('upgrades a version 25 save: an empty inbox whose clock starts at the last tick', () => {
+    const { mail: _mail, ...game } = createNewGame(1000)
+    const oldSave = JSON.stringify({ ...game, version: 25, lastTickAt: 7000 })
+    const upgraded = readSave(oldSave)!
+    expect(upgraded.version).toBe(SAVE_VERSION)
+    expect(upgraded.mail).toMatchObject({ letters: [], nextLetterNumber: 1, clock: 7000 })
+    expect(typeof upgraded.mail.seed).toBe('number')
+  })
+
+  it('gives null for a save with no inbox', () => {
+    const { mail: _mail, ...game } = createNewGame(1000)
+    expect(readSave(JSON.stringify(game))).toBeNull()
   })
 })

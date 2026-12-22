@@ -185,6 +185,9 @@ body {
 .shop-detail { margin: 2px 0; color: var(--soft); }
 .shop-detail strong { color: var(--ink); }
 
+/* The Mail tab: Accept and Deny side by side, with the reason under them when you can't accept. */
+.mail-buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; max-width: 220px; }
+
 /* The inn: recruits and the roster, one card per adventurer. */
 .section-title { margin: 24px 0 4px; color: var(--teal); }
 

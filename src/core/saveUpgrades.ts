@@ -12,6 +12,8 @@ import type { Adventurer } from '../heroes/adventurers'
 import { emptySupplies } from '../map/resources'
 import { emptyTally, newWorldMap } from '../map/worldMap'
 import { SeededDice } from './random'
+import { MAIL_SEED_MIX } from './gameState'
+import { newInbox } from '../mail/inbox'
 
 /** A save as plain data, before it's checked to be a GameState. */
 type SaveData = Record<string, unknown>
@@ -45,6 +47,7 @@ const UPGRADES: Record<number, (data: SaveData) => SaveData> = {
   22: upgradeToVersion23,
   23: upgradeToVersion24,
   24: upgradeToVersion25,
+  25: upgradeToVersion26,
 }
 
 /** If the data is an older save, fills in what newer versions added, one version at a time. Anything else passes through. */
@@ -428,6 +431,17 @@ function upgradeToVersion25(data: SaveData): SaveData {
   const setup = typeof event.setup === 'string' ? event.setup : ''
   const aftermath = typeof event.aftermath === 'string' ? event.aftermath : ''
   return { ...data, version: 25, activeQuest: { ...quest, event: { ...event, setup, aftermath } } }
+}
+
+/**
+ * Version 26 added mail. Old saves get an empty inbox whose clock starts at
+ * the last tick (so no mail piles up for time before mail existed), and a
+ * mail seed mixed from the game's seed, the same way a new game makes one.
+ */
+function upgradeToVersion26(data: SaveData): SaveData {
+  const lastTickAt = typeof data.lastTickAt === 'number' ? data.lastTickAt : 0
+  const seed = typeof data.seed === 'number' ? data.seed : lastTickAt
+  return { ...data, version: 26, mail: newInbox(lastTickAt, seed ^ MAIL_SEED_MIX) }
 }
 
 /** A quest under way from before supplies, given none (and so is its battle, whose units use no ammo). */

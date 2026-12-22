@@ -50,6 +50,8 @@ function isGameState(data: unknown): data is GameState {
     Array.isArray(data.questOffers) &&
     typeof data.nextQuestNumber === 'number' &&
     (data.activeQuest === null || isRecord(data.activeQuest)) &&
-    (data.questResult === null || isRecord(data.questResult))
+    (data.questResult === null || isRecord(data.questResult)) &&
+    isRecord(data.mail) &&
+    Array.isArray(data.mail.letters)
   )
 }

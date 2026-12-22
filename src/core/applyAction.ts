@@ -2,7 +2,7 @@
  * The rules of the game in one place: applyAction(state, action) returns a new state.
  *
  * This file only sends each action to the rule for it; the rules themselves
- * live in their feature folders (economy, heroes, gear, map, quests, battle).
+ * live in their feature folders (economy, heroes, gear, map, quests, battle, mail).
  *
  * Rules here never touch React, timers, Math.random or the real clock.
  * The time always comes in on the action ("now"), so the same action
@@ -24,6 +24,9 @@ import { advanceWorld } from '../map/worldClock'
 import { runBattleCommand } from '../quests/battleStop'
 import { fillQuestBoard } from '../quests/questBoard'
 import { continueQuest, pickChoice, startQuest } from '../quests/questRun'
+import { markAllRead } from '../mail/inbox'
+import { advanceMail } from '../mail/mailClock'
+import { acceptTrade, denyTrade } from '../mail/tradeOffers'
 
 // Away earnings stop counting after this long. The number lives in src/config/map.ts.
 export { MAX_AWAY_SECONDS }
@@ -32,9 +35,9 @@ export { MAX_AWAY_SECONDS }
 export function applyAction(state: GameState, action: Action): GameState {
   switch (action.type) {
     case 'tick':
-      return fillQuestBoard(refreshInnIfDue(advanceWorld(payIncome(state, action), action.now), action.now))
+      return advanceMail(fillQuestBoard(refreshInnIfDue(advanceWorld(payIncome(state, action), action.now), action.now)), action.now)
     case 'resume':
-      return fillQuestBoard(refreshInnIfDue(payAwayEarnings(state, action), action.now))
+      return advanceMail(fillQuestBoard(refreshInnIfDue(payAwayEarnings(state, action), action.now)), action.now)
     // The world map (map/mapActions.ts)
     case 'buyBuilding':
       return buyBuilding(state, action)
@@ -97,5 +100,12 @@ export function applyAction(state: GameState, action: Action): GameState {
       return runBattleCommand(state, action.quest, (battle, dice) => endTurn(battle, dice))
     case 'answerParry':
       return runBattleCommand(state, action.quest, (battle, dice) => answerParry(battle, Array.isArray(action.keys) ? action.keys : [], dice))
+    // Mail (mail/tradeOffers.ts and mail/inbox.ts)
+    case 'acceptTrade':
+      return acceptTrade(state, action)
+    case 'denyTrade':
+      return denyTrade(state, action)
+    case 'markMailRead':
+      return { ...state, mail: markAllRead(state.mail) }
   }
 }
