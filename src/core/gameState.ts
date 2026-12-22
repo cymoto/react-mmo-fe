@@ -34,8 +34,9 @@ import { SeededDice } from './random'
  * Version 22 added forests to battle maps.
  * Version 23 added village moods, and the village a quest's help on the road made grateful.
  * Version 24 added bandit camps on roads, and quests that clear them.
+ * Version 25 added setup and aftermath lines to quest events.
  */
-export const SAVE_VERSION = 24
+export const SAVE_VERSION = 25
 
 /** What happened while the game was closed, shown once on Home. */
 export interface AwayEarnings {

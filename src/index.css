@@ -137,6 +137,7 @@ body {
 
 .away-notice p { margin: 0; }
 .away-notice strong { color: var(--teal); }
+.story-setup { font-style: italic; color: var(--soft); }
 .village-mood { margin: 0 0 8px; font-weight: 600; }
 .map-camp { position: absolute; width: 5%; transform: translate(-50%, -50%); image-rendering: pixelated; }
 .village-mood-festival,

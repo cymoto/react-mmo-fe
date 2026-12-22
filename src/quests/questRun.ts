@@ -31,7 +31,7 @@ import { STORY } from './story/library'
 import type { ComposedEvent, StoryEvent, StoryLibrary } from './story/types'
 import { MAX_PARTY, LOOT_CHANCE } from '../config/quests'
 import type { Supplies } from '../map/resources'
-import { HELPED_TRAVELLERS_TAG } from '../config/quests'
+import { BADLY_HURT_SHARE, HELPED_TRAVELLERS_TAG } from '../config/quests'
 import { moodStartLine, withMood } from '../map/villageMoods'
 import { addMapLog, findVillage, replaceVillage } from '../map/worldMap'
 import { clearedCamp } from '../map/banditCamps'
@@ -152,7 +152,19 @@ export function pickChoice(state: GameState, action: PickChoiceAction): GameStat
 
   const ctx = storyContext(quest, state)
   runSteps(choice.chosen ?? [], ctx)
-  return { ...state, activeQuest: { ...quest, ...ctx.run, seed: ctx.dice.seed, outcome: ctx.lines } }
+  // After what the choice did: who's badly hurt, then the event's aftermath line as the party moves on.
+  const outcome = [...ctx.lines, ...hurtNotes(ctx.run, state), ...(quest.event.aftermath ? [quest.event.aftermath] : [])]
+  return { ...state, activeQuest: { ...quest, ...ctx.run, seed: ctx.dice.seed, outcome } }
+}
+
+/** "Mira is badly hurt." for each party member still standing with a quarter of their HP or less. */
+function hurtNotes(run: StoryRun, state: GameState): string[] {
+  return run.party.flatMap((id) => {
+    const adventurer = findAdventurer(state.adventurers, id)
+    const hp = run.hp[id] ?? 0
+    const badly = adventurer && hp > 0 && hp <= maxHp(adventurer.stats, adventurer.level) * BADLY_HURT_SHARE
+    return badly ? [`${adventurer.name} is badly hurt.`] : []
+  })
 }
 
 /** After a choice: on to the next stop, or home after the last one. */

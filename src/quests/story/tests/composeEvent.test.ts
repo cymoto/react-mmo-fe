@@ -60,6 +60,13 @@ describe('composeEvent', () => {
     expect(event.choices[1].label).toBe('Slip through the ferns')
   })
 
+  it('fills the setup line (what the party notices) and the aftermath line too', () => {
+    const detailed = { ...piece, setup: 'Tracks lead {spot}.', aftermath: 'The road to {place} goes on.' }
+    const event = composeEvent(detailed, forest, [], { place: 'Ashmoor' }, new SeededDice(1))
+    expect(event.setup).toBe('Tracks lead in a mossy clearing.')
+    expect(event.aftermath).toBe('The road to Ashmoor goes on.')
+  })
+
   it('leaves the party blanks ({voters}) for when the choice is made', () => {
     const event = composeEvent(piece, forest, [slipPast], {}, new SeededDice(1))
     expect(event.choices[1].chosen).toEqual(['{voters} slip through the ferns.'])

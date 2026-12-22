@@ -16,6 +16,9 @@ export const MAX_PARTY = 4
 /** The chance that a quest also brings home one armory item (0.5 = 50%). */
 export const LOOT_CHANCE = 0.5
 
+/** After a choice, a party member at or below this share of their most HP (0.25 = a quarter) is called badly hurt. */
+export const BADLY_HURT_SHARE = 0.25
+
 /** A quest to clear a bandit camp pays this many times a normal quest's reward. */
 export const CAMP_QUEST_REWARD_BONUS = 1.5
 

@@ -2,7 +2,8 @@
  * Putting one event in one location for a quest stop.
  *
  * The result is a copy of the event with:
- * - one of the location's words in each blank ({spot}, {path}, {cover}),
+ * - one of the location's words in each blank ({spot}, {path}, {cover}), in its
+ *   text, its setup line (what the party notices) and its aftermath line,
  * - any other words given (like {place} and {villain}) filled in too,
  * - its scene tags: the location's tags, the event's tags and its kind together,
  * - the shared choices (like "Leave it be") whose tags fit the scene.
@@ -35,6 +36,8 @@ export function composeEvent(
     location: location.id,
     title: fillBlanksDeep(piece.title, allWords),
     text: fillBlanksDeep(piece.text, allWords),
+    setup: fillBlanksDeep(piece.setup, allWords),
+    aftermath: fillBlanksDeep(piece.aftermath, allWords),
     image: piece.image,
     sceneTags,
     // fillBlanksDeep makes new copies, so the piece from the library is never changed.

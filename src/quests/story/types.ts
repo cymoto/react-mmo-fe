@@ -35,6 +35,10 @@ export interface StoryEvent {
   text: string
   /** The name of its picture, like "wolves" (the screens find it in public/art/events/). "" for none. */
   image: string
+  /** A line on what the party notices, shown before the choices. "" for none. */
+  setup: string
+  /** A line after the outcome, whatever was chosen, as the party moves on. "" for none. */
+  aftermath: string
   /** "obstacle" must be dealt with; a "discovery" can be left alone. */
   kind: 'obstacle' | 'discovery'
   /** What's in the event, like "undead" or "treasure". */
@@ -108,4 +112,7 @@ export interface ComposedEvent {
   /** The location's tags, the event's tags and its kind, all together. */
   sceneTags: string[]
   choices: StoryChoice[]
+  /** What the party notices, shown before the choices, and the line after the outcome ("" for none). */
+  setup: string
+  aftermath: string
 }

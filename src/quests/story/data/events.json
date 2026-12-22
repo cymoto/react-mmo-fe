@@ -85,7 +85,9 @@
           ]
         }
       ],
-      "twin": "shrine"
+      "twin": "shrine",
+      "setup": "{best_WIS} notices that some of the coins are very old, stamped with a king nobody remembers.",
+      "aftermath": "The three roads stretch on, and the party picks one."
     },
     {
       "id": "shrine_dark",
@@ -176,7 +178,9 @@
           ]
         }
       ],
-      "twin": "shrine"
+      "twin": "shrine",
+      "setup": "{best_WIS} notices that some of the coins are very old, stamped with a king nobody remembers.",
+      "aftermath": "The three roads stretch on, and the party picks one."
     },
     {
       "id": "ferry",
@@ -277,7 +281,9 @@
             "{voter} criticises the knots the whole way across."
           ]
         }
-      ]
+      ],
+      "setup": "The ferryman's boat sits low in the water, and his pole is worn smooth from years of crossings.",
+      "aftermath": "The river slides away behind the party, grey and quiet."
     },
     {
       "id": "stranger",
@@ -385,7 +391,9 @@
           ]
         }
       ],
-      "twin": "stranger"
+      "twin": "stranger",
+      "setup": "Fresh cart tracks lead off the road and into the brush.",
+      "aftermath": "The milestone falls behind, and the road goes on toward {place}."
     },
     {
       "id": "stranger_bait",
@@ -489,7 +497,9 @@
           ]
         }
       ],
-      "twin": "stranger"
+      "twin": "stranger",
+      "setup": "Fresh cart tracks lead off the road and into the brush.",
+      "aftermath": "The milestone falls behind, and the road goes on toward {place}."
     },
     {
       "id": "bridge",
@@ -567,7 +577,9 @@
             }
           ]
         }
-      ]
+      ],
+      "setup": "{best_AGI} counts the knots on the rope: most of them hold, but not all.",
+      "aftermath": "The chasm is behind the party now, and the wind drops."
     },
     {
       "id": "tavern",
@@ -662,7 +674,9 @@
             }
           ]
         }
-      ]
+      ],
+      "setup": "Somebody at the bar keeps glancing at the door, as if waiting for someone.",
+      "aftermath": "The tavern's lights fade behind the party as they head back out."
     },
     {
       "id": "crypt",
@@ -749,7 +763,9 @@
             "{voter} copies the sigil onto a scrap of parchment."
           ]
         }
-      ]
+      ],
+      "setup": "The sigil on the door is old, and a few of its lines have been scratched away from the inside.",
+      "aftermath": "The stairs up from the crypt feel longer than the stairs down."
     },
     {
       "id": "orchard",
@@ -846,7 +862,9 @@
             "{voter} keeps looking back at the trees."
           ]
         }
-      ]
+      ],
+      "setup": "The ground under the trees is soft and freshly turned in places.",
+      "aftermath": "The green glow follows the party for a while, then fades."
     },
     {
       "id": "merchant",
@@ -941,7 +959,9 @@
           ]
         }
       ],
-      "twin": "merchant"
+      "twin": "merchant",
+      "setup": "The merchant keeps looking over their shoulder at the tree line.",
+      "aftermath": "The muddy stretch of road is behind the party now."
     },
     {
       "id": "merchant_trap",
@@ -1036,7 +1056,9 @@
           ]
         }
       ],
-      "twin": "merchant"
+      "twin": "merchant",
+      "setup": "The merchant keeps looking over their shoulder at the tree line.",
+      "aftermath": "The muddy stretch of road is behind the party now."
     },
     {
       "id": "fog",
@@ -1129,7 +1151,9 @@
             "{voter} counts stars to stay calm and finds the north one."
           ]
         }
-      ]
+      ],
+      "setup": "{best_WIS} can just make out shapes moving inside the fog, low and slow.",
+      "aftermath": "The fog thins, and the road comes back out of the grey."
     },
     {
       "id": "herald",
@@ -1204,7 +1228,9 @@
             }
           ]
         }
-      ]
+      ],
+      "setup": "The herald's tabard still shows the crest of {place}'s old guard.",
+      "aftermath": "The scroll's words stay with the party all the way down the road."
     },
     {
       "id": "cove",
@@ -1300,7 +1326,9 @@
             }
           ]
         }
-      ]
+      ],
+      "setup": "Some of the crates are stamped with the mark of {place}.",
+      "aftermath": "The lanterns in the cove go dark one by one behind the party."
     },
     {
       "id": "chapel",
@@ -1389,7 +1417,9 @@
             "{voter} sleeps badly on the stone floor."
           ]
         }
-      ]
+      ],
+      "setup": "Bird tracks cross the dust on the altar, but nothing else does.",
+      "aftermath": "The chapel's broken roof is a dark shape on the hill behind the party."
     },
     {
       "id": "wolves",
@@ -1466,7 +1496,9 @@
             "{voter} nods respectfully at the alpha."
           ]
         }
-      ]
+      ],
+      "setup": "The wolves' ribs show. They haven't eaten in days.",
+      "aftermath": "The forest path is quiet again."
     },
     {
       "id": "coin",
@@ -1565,7 +1597,9 @@
             "{voter} mutters a short rite over it."
           ]
         }
-      ]
+      ],
+      "setup": "No birds sing near the coin, and the air smells faintly of matches.",
+      "aftermath": "Nobody looks back at the dead circle of grass."
     },
     {
       "id": "bell",
@@ -1658,7 +1692,9 @@
             "{voter} sleeps by the door with a weapon out."
           ]
         }
-      ]
+      ],
+      "setup": "Fresh footprints lead up the tower stairs, and none lead down.",
+      "aftermath": "The valley is quiet again as the party walks on."
     },
     {
       "id": "gravedigger",
@@ -1735,7 +1771,9 @@
           ]
         }
       ],
-      "twin": "gravedigger"
+      "twin": "gravedigger",
+      "setup": "The gravedigger's hands are shaking, and his lantern is nearly out of oil.",
+      "aftermath": "The graveyard falls quiet behind the party, for now."
     },
     {
       "id": "gravedigger_necro",
@@ -1825,7 +1863,9 @@
           ]
         }
       ],
-      "twin": "gravedigger"
+      "twin": "gravedigger",
+      "setup": "The gravedigger's hands are shaking, and his lantern is nearly out of oil.",
+      "aftermath": "The graveyard falls quiet behind the party, for now."
     },
     {
       "id": "caravan",
@@ -1918,7 +1958,9 @@
             "{voter} keeps an arrow on the string until the wagon is out of sight."
           ]
         }
-      ]
+      ],
+      "setup": "The cages rattle in time with the driver's humming.",
+      "aftermath": "The wagon's wheel ruts lead on toward {place}."
     },
     {
       "id": "mine",
@@ -2010,7 +2052,9 @@
             "{voter} leaves a waterskin by the rubble."
           ]
         }
-      ]
+      ],
+      "setup": "The knocking comes in threes, steady and patient.",
+      "aftermath": "Dust settles over the mine entrance as the party moves on."
     },
     {
       "id": "pitfighter",
@@ -2115,7 +2159,9 @@
             "{voter} pats the cannon meaningfully."
           ]
         }
-      ]
+      ],
+      "setup": "The fighter's knuckles are scarred, and a crowd of skeletons is gathering to watch.",
+      "aftermath": "The bridge into {place} creaks as the party crosses."
     },
     {
       "id": "troll_toll",
@@ -2215,7 +2261,9 @@
             "{best_AGI} mutters the riddle anyway. The troll scratches his head for an hour."
           ]
         }
-      ]
+      ],
+      "setup": "The troll's stomach rumbles louder than the river below.",
+      "aftermath": "The troll's bridge is behind the party, and the road climbs on."
     },
     {
       "id": "frozen_lake",
@@ -2322,7 +2370,9 @@
             "{voters} spit on the ice for luck as you leave."
           ]
         }
-      ]
+      ],
+      "setup": "Cracks spread slowly from the middle of the lake, right above the skeleton's face.",
+      "aftermath": "The cold follows the party for a mile before the summer heat comes back."
     },
     {
       "id": "candle_circle",
@@ -2433,7 +2483,9 @@
             }
           ]
         }
-      ]
+      ],
+      "setup": "One of the green candles is guttering. The chanting stumbles each time it flickers.",
+      "aftermath": "The vault door grinds shut behind the party."
     },
     {
       "id": "spear_wall",
@@ -2528,7 +2580,9 @@
             "{best_STR} sulks with an unlit fuse."
           ]
         }
-      ]
+      ],
+      "setup": "{best_AGI} spots a goat track winding up the cliff beside the pass.",
+      "aftermath": "The pass to {place} opens up ahead."
     },
     {
       "id": "watchtower",
@@ -2629,7 +2683,9 @@
             "{best_AGI} counts the archers out loud, just in case."
           ]
         }
-      ]
+      ],
+      "setup": "The archers' arrows are old and the fletching is falling off.",
+      "aftermath": "The watchtower shrinks behind the party, dark against the sky."
     },
     {
       "id": "sleeping_giant",
@@ -2720,7 +2776,9 @@
             "{voters} quietly leave an apple by his hand."
           ]
         }
-      ]
+      ],
+      "setup": "The giant is clutching a worn rag doll in one huge hand.",
+      "aftermath": "The snoring fades behind the trees."
     },
     {
       "id": "forge",
@@ -2816,7 +2874,9 @@
             "{best_STR} pockets a few nails. You never know."
           ]
         }
-      ]
+      ],
+      "setup": "The coals are still warm. Someone was here not long ago.",
+      "aftermath": "The ring of the anvil echoes after the party for a while."
     },
     {
       "id": "hedge_witch",
@@ -2890,7 +2950,9 @@
           ]
         }
       ],
-      "twin": "hedge_witch"
+      "twin": "hedge_witch",
+      "setup": "The steam from the pot smells of mint, and of something else nobody can name.",
+      "aftermath": "The clearing is empty when {voter} looks back."
     },
     {
       "id": "hedge_witch_hag",
@@ -2963,7 +3025,9 @@
           ]
         }
       ],
-      "twin": "hedge_witch"
+      "twin": "hedge_witch",
+      "setup": "The steam from the pot smells of mint, and of something else nobody can name.",
+      "aftermath": "The clearing is empty when {voter} looks back."
     },
     {
       "id": "storm",
@@ -3050,7 +3114,9 @@
             "{best_FAI} prays quietly anyway. It doesn't stop the rain, but it helps."
           ]
         }
-      ]
+      ],
+      "setup": "Water is pouring out of the cave mouth, but the air coming out of it is dry.",
+      "aftermath": "The storm rolls away over the mountains."
     },
     {
       "id": "pilgrims",
@@ -3156,7 +3222,9 @@
           ]
         }
       ],
-      "twin": "pilgrims"
+      "twin": "pilgrims",
+      "setup": "Their leader has a fresh brand on the back of one hand.",
+      "aftermath": "The white robes vanish into the distance."
     },
     {
       "id": "pilgrims_cult",
@@ -3259,7 +3327,9 @@
           ]
         }
       ],
-      "twin": "pilgrims"
+      "twin": "pilgrims",
+      "setup": "Their leader has a fresh brand on the back of one hand.",
+      "aftermath": "The white robes vanish into the distance."
     },
     {
       "id": "ghost_ship",
@@ -3352,7 +3422,9 @@
             "{best_STR} salutes the wreck anyway."
           ]
         }
-      ]
+      ],
+      "setup": "The ship's bell rings once, though there is no wind.",
+      "aftermath": "The tide comes in and laps at the wreck as the party leaves the beach."
     },
     {
       "id": "wishing_well",
@@ -3459,7 +3531,9 @@
             "{voters} wish for it anyway."
           ]
         }
-      ]
+      ],
+      "setup": "Coins glint at the bottom of the well, far deeper than any well should go.",
+      "aftermath": "The square is still empty as the party walks out of the village."
     },
     {
       "id": "deserter",
@@ -3546,7 +3620,9 @@
           ]
         }
       ],
-      "twin": "deserter"
+      "twin": "deserter",
+      "setup": "The skeleton's helmet has a mark scratched into it: {villain}'s crest, crossed out.",
+      "aftermath": "The hay cart is far behind now."
     },
     {
       "id": "deserter_spy",
@@ -3628,7 +3704,9 @@
           ]
         }
       ],
-      "twin": "deserter"
+      "twin": "deserter",
+      "setup": "The skeleton's helmet has a mark scratched into it: {villain}'s crest, crossed out.",
+      "aftermath": "The hay cart is far behind now."
     },
     {
       "id": "rockslide",
@@ -3732,7 +3810,9 @@
             }
           ]
         }
-      ]
+      ],
+      "setup": "The troll at the top is grinning, and it has a big pile of boulders.",
+      "aftermath": "The dust from the rockslide drifts down the cliff behind the party."
     },
     {
       "id": "frost_altar",
@@ -3815,7 +3895,9 @@
             "{voters} would rather have taken something."
           ]
         }
-      ]
+      ],
+      "setup": "Every frozen face in the walls is turned toward the staff.",
+      "aftermath": "The cold lets go of the party's fingers only once they're back outside."
     },
     {
       "id": "singing_graves",
@@ -3922,7 +4004,9 @@
             }
           ]
         }
-      ]
+      ],
+      "setup": "The tune is a lullaby {best_FAI} heard as a child.",
+      "aftermath": "The humming stops the moment the party leaves the graveyard."
     },
     {
       "id": "tournament",
@@ -4020,7 +4104,9 @@
             "{voters} wanted a go at the lance."
           ]
         }
-      ]
+      ],
+      "setup": "The champion's lance is cracked, and its horse is missing a leg.",
+      "aftermath": "Cheering bones echo from the castle yard as the party walks away."
     },
     {
       "id": "hermit",
@@ -4177,7 +4263,9 @@
             }
           ]
         }
-      ]
+      ],
+      "setup": "The hermit's hut is full of old letters sealed with the crest of {place}.",
+      "aftermath": "The hermit is already back at work as the party leaves."
     },
     {
       "id": "troll_child",
@@ -4252,7 +4340,9 @@
           ]
         }
       ],
-      "twin": "troll_child"
+      "twin": "troll_child",
+      "setup": "The net is a hunter's, but the knots are tied badly, as if in a hurry.",
+      "aftermath": "The crashing in the trees grows quieter behind the party."
     },
     {
       "id": "troll_child_mother",
@@ -4344,7 +4434,9 @@
           ]
         }
       ],
-      "twin": "troll_child"
+      "twin": "troll_child",
+      "setup": "The net is a hunter's, but the knots are tied badly, as if in a hurry.",
+      "aftermath": "The crashing in the trees grows quieter behind the party."
     },
     {
       "id": "knight_grave",
@@ -4434,7 +4526,9 @@
             "{best_DEF} makes the oath silently anyway."
           ]
         }
-      ]
+      ],
+      "setup": "Fresh flowers lie at the foot of the mound. Someone still remembers.",
+      "aftermath": "The sword on the hill catches the light one last time as the party walks on."
     },
     {
       "id": "beggar",
@@ -4552,7 +4646,9 @@
             "{best_FAI} murmurs a blessing on the way past."
           ]
         }
-      ]
+      ],
+      "setup": "The beggar's boots are much better than the rest of his clothes.",
+      "aftermath": "The wall and the beggar are behind the party now."
     },
     {
       "id": "beggar_thief",
@@ -4663,7 +4759,9 @@
             "{best_FAI} murmurs a blessing on the way past. He spits."
           ]
         }
-      ]
+      ],
+      "setup": "The beggar's boots are much better than the rest of his clothes.",
+      "aftermath": "The wall and the beggar are behind the party now."
     },
     {
       "id": "wolves_return",
@@ -4719,7 +4817,9 @@
             "{voter} waves them off."
           ]
         }
-      ]
+      ],
+      "setup": "The alpha's muzzle is streaked with grave dust.",
+      "aftermath": "The pack's howls echo through the hills behind the party."
     },
     {
       "id": "scout_returns",
@@ -4781,7 +4881,9 @@
             "{voter} gives it a pat on the skull."
           ]
         }
-      ]
+      ],
+      "setup": "The map is drawn on a shoulder blade that still has its owner's name scratched on it.",
+      "aftermath": "The scout clatters off toward the lair."
     },
     {
       "id": "deserter_returns",
@@ -4833,7 +4935,9 @@
             "{voter} points them toward the hills."
           ]
         }
-      ]
+      ],
+      "setup": "One of the new deserters is missing a jaw and keeps nodding instead.",
+      "aftermath": "The deserters wave until the road turns."
     },
     {
       "id": "merchant_returns",
@@ -4884,7 +4988,9 @@
             "{voter} tests an edge on a thumb."
           ]
         }
-      ]
+      ],
+      "setup": "The cart is clean now, and loaded with fresh goods from {place}.",
+      "aftermath": "The merchant's cart rattles off in the other direction."
     }
   ],
   "places": [

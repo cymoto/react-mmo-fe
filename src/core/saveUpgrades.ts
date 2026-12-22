@@ -44,6 +44,7 @@ const UPGRADES: Record<number, (data: SaveData) => SaveData> = {
   21: upgradeToVersion22,
   22: upgradeToVersion23,
   23: upgradeToVersion24,
+  24: upgradeToVersion25,
 }
 
 /** If the data is an older save, fills in what newer versions added, one version at a time. Anything else passes through. */
@@ -417,6 +418,16 @@ function upgradeToVersion24(data: SaveData): SaveData {
   const activeQuest = isRecord(data.activeQuest) ? { ...data.activeQuest, clearsCamp: null } : data.activeQuest
   const questResult = isRecord(data.questResult) ? { ...data.questResult, clearedCamp: null } : data.questResult
   return { ...data, version: 24, map: villages ? { ...(map as Record<string, unknown>), villages } : map, questOffers, activeQuest, questResult }
+}
+
+/** Version 25 added setup and aftermath lines to events. The stop under way has none. */
+function upgradeToVersion25(data: SaveData): SaveData {
+  const quest = data.activeQuest
+  if (!isRecord(quest) || !isRecord(quest.event)) return { ...data, version: 25 }
+  const event = quest.event
+  const setup = typeof event.setup === 'string' ? event.setup : ''
+  const aftermath = typeof event.aftermath === 'string' ? event.aftermath : ''
+  return { ...data, version: 25, activeQuest: { ...quest, event: { ...event, setup, aftermath } } }
 }
 
 /** A quest under way from before supplies, given none (and so is its battle, whose units use no ammo). */

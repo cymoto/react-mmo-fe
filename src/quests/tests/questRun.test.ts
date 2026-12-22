@@ -279,3 +279,31 @@ describe('bandit camp quests', () => {
   })
 })
 
+describe('setup and aftermath lines', () => {
+  const detailed = makeTestEvent({
+    id: 'detailed',
+    title: 'Tracks',
+    setup: 'Fresh tracks lead off the road.',
+    aftermath: 'The road goes on toward {place}.',
+    choices: [{ label: 'Follow them', tags: ['bold'], chosen: ['You follow the tracks.'] }],
+  })
+  const detailedLibrary = makeTestLibrary({ events: [detailed] })
+
+  it('the outcome ends with the aftermath line, after what the choice did', () => {
+    const state = fillQuestBoard({ ...createNewGame(0, 3), adventurers: [mira] }, detailedLibrary)
+    const started = startQuest(state, { type: 'startQuest', offer: state.questOffers[0].id, party: ['a1'], player: LOCAL_PLAYER }, detailedLibrary)
+    expect(started.activeQuest!.event.setup).toBe('Fresh tracks lead off the road.')
+    const picked = pick(started, 0)
+    const outcome = picked.activeQuest!.outcome!
+    expect(outcome[0]).toBe('You follow the tracks.')
+    expect(outcome.at(-1)).toBe(`The road goes on toward ${started.activeQuest!.place}.`)
+  })
+
+  it('says when someone is badly hurt', () => {
+    const state = fillQuestBoard({ ...createNewGame(0, 3), adventurers: [mira] }, detailedLibrary)
+    const started = startQuest(state, { type: 'startQuest', offer: state.questOffers[0].id, party: ['a1'], player: LOCAL_PLAYER }, detailedLibrary)
+    const hurt = { ...started, activeQuest: { ...started.activeQuest!, hp: { a1: 1 } } }
+    expect(pick(hurt, 0).activeQuest!.outcome).toContain('Mira is badly hurt.')
+  })
+})
+

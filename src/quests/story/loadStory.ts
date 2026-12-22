@@ -196,6 +196,8 @@ function readEvent(raw: unknown): StoryEvent {
     forbids: strings(e.forbids),
     weight: typeof e.weight === 'number' ? e.weight : 1,
     image: typeof e.image === 'string' ? e.image : '',
+    setup: typeof e.setup === 'string' ? e.setup : '',
+    aftermath: typeof e.aftermath === 'string' ? e.aftermath : '',
     choices: list(e.choices) as StoryChoice[],
   }
 }

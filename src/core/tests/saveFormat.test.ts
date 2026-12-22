@@ -332,4 +332,12 @@ describe('save format', () => {
     expect(upgraded.map.villages.every((village) => village.banditCamp === false)).toBe(true)
     expect(upgraded.questOffers[0].clearsCamp).toBeNull()
   })
+
+  it('upgrades a version 24 save: the stop under way has no setup or aftermath line', () => {
+    const quest = { id: 'q1', event: { title: 'x', text: 'y', choices: [] } }
+    const oldSave = JSON.stringify({ ...createNewGame(1000), version: 24, activeQuest: quest })
+    const upgraded = readSave(oldSave)!
+    expect(upgraded.version).toBe(SAVE_VERSION)
+    expect(upgraded.activeQuest?.event).toMatchObject({ setup: '', aftermath: '' })
+  })
 })

@@ -46,6 +46,8 @@ function EventStop({ quest, game }: { quest: ActiveQuest; game: Game }) {
         {quest.event.image && <img className="story-scene" src={eventArt(quest.event.image)} alt="" />}
         <h3>{quest.event.title}</h3>
         <p>{quest.event.text}</p>
+        {/* What the party notices. Events saved before these lines have none. */}
+        {quest.event.setup && <p className="story-setup">{quest.event.setup}</p>}
         {quest.outcome === null ? <Choices quest={quest} game={game} /> : <Outcome quest={quest} game={game} />}
       </article>
     </>

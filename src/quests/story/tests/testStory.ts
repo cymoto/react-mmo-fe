@@ -15,6 +15,8 @@ export function makeTestEvent(overrides: Partial<StoryEvent> = {}): StoryEvent {
     forbids: [],
     weight: 1,
     image: '',
+    setup: '',
+    aftermath: '',
     choices: [{ label: 'Push on', tags: ['bold'], chosen: ['You push on along {path}.'] }],
     ...overrides,
   }
