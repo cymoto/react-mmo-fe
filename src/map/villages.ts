@@ -3,11 +3,14 @@
  *
  * Each village has buildings (any number of each), what it has made and
  * not yet sent (stored), and how much of each resource the player wants it
- * to keep (its stockpile). Once an hour it sends everything above the
- * stockpile to the kingdom in a convoy (see convoys.ts).
+ * to keep (its stockpile). Every 30 minutes it sends everything above the
+ * stockpile to the kingdom in a convoy (see convoys.ts and worldClock.ts).
+ *
+ * Like the rest of the map, a village is plain data: every function here
+ * gives back a changed copy instead of changing the village it was given.
  */
 import { BUILDINGS } from '../config/buildings'
-import { BUILDING_KINDS, emptyResources, type BuildingKind, type Resources } from './resources'
+import { BUILDING_KINDS, RESOURCE_KINDS, emptyResources, type BuildingKind, type Resources } from './resources'
 import { moodOutput, type VillageMood } from './villageMoods'
 
 export interface Village {
@@ -26,10 +29,12 @@ export interface Village {
   banditCamp: boolean
 }
 
+/** A brand-new village: no buildings, nothing stored, no stockpile, no mood and no bandit camp. */
 export function newVillage(id: string, name: string): Village {
   return { id, name, buildings: noBuildings(), stored: emptyResources(), stockpile: emptyResources(), mood: null, banditCamp: false }
 }
 
+/** A count of 0 for every kind of building. */
 function noBuildings(): Record<BuildingKind, number> {
   const buildings = {} as Record<BuildingKind, number>
   for (const kind of BUILDING_KINDS) buildings[kind] = 0
@@ -39,25 +44,31 @@ function noBuildings(): Record<BuildingKind, number> {
 /** How much of each resource the village makes each second (more during a festival, less in a sickness). */
 export function villageRates(village: Village): Resources {
   const rates = emptyResources()
-  const mood = moodOutput(village)
+  const moodMultiplier = moodOutput(village)
   for (const kind of BUILDING_KINDS) {
     const info = BUILDINGS[kind]
-    if (info.makes) rates[info.makes] += village.buildings[kind] * info.perSecond * mood
+    // Garrisons and stables make nothing (their `makes` is null).
+    if (info.makes) rates[info.makes] += village.buildings[kind] * info.perSecond * moodMultiplier
   }
   return rates
 }
 
-/** What the next building of this kind costs in this village, in copper (15% more for each one already there). */
+/**
+ * What the next building of this kind costs in this village, in copper.
+ * Each one already there multiplies the price by the building's priceGrowth
+ * (1.15 = 15% more each time), counted per village.
+ */
 export function buildingCost(village: Village, kind: BuildingKind): number {
   const info = BUILDINGS[kind]
-  return Math.round(info.firstCost * info.priceGrowth ** village.buildings[kind])
+  const alreadyBuilt = village.buildings[kind]
+  return Math.round(info.firstCost * info.priceGrowth ** alreadyBuilt)
 }
 
-/** The village after `seconds` of making things. */
+/** The village after `seconds` of making things (the same village if no time passed). */
 export function produce(village: Village, seconds: number): Village {
   if (seconds <= 0) return village
   const rates = villageRates(village)
   const stored = { ...village.stored }
-  for (const kind of Object.keys(rates) as (keyof Resources)[]) stored[kind] += rates[kind] * seconds
+  for (const kind of RESOURCE_KINDS) stored[kind] += rates[kind] * seconds
   return { ...village, stored }
 }

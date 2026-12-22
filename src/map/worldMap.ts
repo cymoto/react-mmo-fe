@@ -42,12 +42,12 @@ export function emptyTally(): MapTally {
   return { convoysArrived: 0, convoysRobbed: 0, raidsBeaten: 0, raidsLost: 0 }
 }
 
-/** The map with one more of something counted. */
+/** The map with one more of something counted, like counted(map, 'convoysArrived'). */
 export function counted(map: WorldMap, what: keyof MapTally): WorldMap {
   return { ...map, tally: { ...map.tally, [what]: map.tally[what] + 1 } }
 }
 
-/** A new map with five freshly named villages and nothing built yet. */
+/** A new map with five freshly named villages (ids "v1" to "v5") and nothing built yet. Rolls the dice for the names. */
 export function newWorldMap(dice: SeededDice, now: number): WorldMap {
   const names = rollVillageNames(dice, VILLAGE_SPOTS.length)
   return {
@@ -62,7 +62,7 @@ export function newWorldMap(dice: SeededDice, now: number): WorldMap {
   }
 }
 
-/** The map with one more line of news, keeping only the newest few. */
+/** The map with one more line of news at the end, keeping only the newest MAP_LOG_LINES lines. */
 export function addMapLog(map: WorldMap, line: string): WorldMap {
   return { ...map, log: [...map.log, line].slice(-MAP_LOG_LINES) }
 }
@@ -72,6 +72,7 @@ export function replaceVillage(map: WorldMap, village: Village): WorldMap {
   return { ...map, villages: map.villages.map((other) => (other.id === village.id ? village : other)) }
 }
 
+/** The village with this id ("v1" to "v5"), or undefined if there isn't one (an action could name any id). */
 export function findVillage(map: WorldMap, id: string): Village | undefined {
   return map.villages.find((village) => village.id === id)
 }

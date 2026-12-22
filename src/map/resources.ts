@@ -26,7 +26,11 @@ export const SUPPLY_KINDS = ['gunpowder', 'arrows', 'reverence', 'crystals'] as 
 export type SupplyKind = (typeof SUPPLY_KINDS)[number]
 export type Supplies = Record<SupplyKind, number>
 
-/** The supplies that weapons use up must be real supplies. (A check that fails to build if not.) */
+/**
+ * The supplies that weapons use up must be real supplies. This line makes
+ * the build fail if a weapon ever names an ammo kind that isn't a supply
+ * (the type becomes `never`, and `true` can't be a `never`).
+ */
 const AMMO_IS_A_SUPPLY: AmmoKind extends SupplyKind ? true : never = true
 void AMMO_IS_A_SUPPLY
 
@@ -71,14 +75,12 @@ export function addResources(a: Resources, b: Resources): Resources {
 
 /** Two piles of supplies added together. */
 export function addSupplies(a: Supplies, b: Supplies): Supplies {
-  return { gunpowder: a.gunpowder + b.gunpowder, arrows: a.arrows + b.arrows, reverence: a.reverence + b.reverence, crystals: a.crystals + b.crystals }
+  return mapSupplyKinds((kind) => a[kind] + b[kind])
 }
 
-/** How many more of each supply b has than a (never below 0), like the supplies that came in between two moments. */
+/** How many more of each supply `after` has than `before` (never below 0), like the supplies that came in between two moments. */
 export function suppliesGained(before: Supplies, after: Supplies): Supplies {
-  const gained = emptySupplies()
-  for (const kind of SUPPLY_KINDS) gained[kind] = Math.max(0, after[kind] - before[kind])
-  return gained
+  return mapSupplyKinds((kind) => Math.max(0, after[kind] - before[kind]))
 }
 
 /** True when there's at least one supply in the pile. */
@@ -91,12 +93,13 @@ export function hasAnySupplies(pile: Supplies): boolean {
  * the stockpile) and what stays (the stockpile, plus any part-made item).
  */
 export function excessOver(stored: Resources, stockpile: Resources): { load: Resources; left: Resources } {
+  // Rounded down, because only whole items travel; never below 0 when there's less than the stockpile.
   const load = mapKinds((kind) => Math.max(0, Math.floor(stored[kind] - stockpile[kind])))
   const left = mapKinds((kind) => stored[kind] - load[kind])
   return { load, left }
 }
 
-/** How many items are in the pile, counting every 100 copper as one (used for a village's raid defense). */
+/** How many items are in the pile, counting every `copperPerItem` copper (100 unless given) as one. Used for a village's raid defense. */
 export function storedItems(pile: Resources, copperPerItem = 100): number {
   return pile.copper / copperPerItem + SUPPLY_KINDS.reduce((total, kind) => total + pile[kind], 0)
 }
@@ -106,15 +109,22 @@ export function isEmpty(pile: Resources): boolean {
   return RESOURCE_KINDS.every((kind) => pile[kind] === 0)
 }
 
-/** Splits a pile into its supplies and its copper. */
+/** Splits a pile into its supplies and its copper (what's `left` is the copper alone). */
 export function takeSupplies(pile: Resources): { taken: Supplies; left: Resources } {
-  const taken = { gunpowder: pile.gunpowder, arrows: pile.arrows, reverence: pile.reverence, crystals: pile.crystals }
+  const taken = mapSupplyKinds((kind) => pile[kind])
   return { taken, left: { ...emptyResources(), copper: pile.copper } }
 }
 
-/** A pile made by working out each kind's amount. */
+/** A pile made by working out each kind's amount, like mapping over an array but for the five resources. */
 function mapKinds(amountOf: (kind: ResourceKind) => number): Resources {
   const pile = emptyResources()
   for (const kind of RESOURCE_KINDS) pile[kind] = amountOf(kind)
+  return pile
+}
+
+/** The same as mapKinds, for the four supplies only. */
+function mapSupplyKinds(amountOf: (kind: SupplyKind) => number): Supplies {
+  const pile = emptySupplies()
+  for (const kind of SUPPLY_KINDS) pile[kind] = amountOf(kind)
   return pile
 }
