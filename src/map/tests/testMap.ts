@@ -18,7 +18,8 @@ export function withBuildings(village: Village, buildings: Partial<Village['buil
 
 /** A new game at time 0 (seed 1, unless given) whose first village is replaced by this one. */
 export function gameWithFirstVillage(first: Village, seed = 1): GameState {
-  const game = createNewGame(0, seed)
+  // No starting money, so a test can count exactly what the map brings in.
+  const game = { ...createNewGame(0, seed), copper: 0 }
   return { ...game, map: { ...game.map, villages: [first, ...game.map.villages.slice(1)] } }
 }
 

@@ -42,6 +42,8 @@ export interface ActiveQuest extends StoryRun {
   supplies: Supplies
   /** The village whose road's bandit camp this quest clears, or null (see map/banditCamps.ts). */
   clearsCamp: string | null
+  /** How tough the enemies are, from the quest's offer (see battle/challengeRating.ts). */
+  challengeRating: number
 }
 
 /**

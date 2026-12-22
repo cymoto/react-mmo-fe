@@ -12,6 +12,7 @@ import type { ActiveQuest, QuestResult } from '../quests/questRun'
 import type { Supplies } from '../map/resources'
 import { newInbox, type Inbox } from '../mail/inbox'
 import { SeededDice } from './random'
+import { STARTING_COPPER } from '../config/startingGame'
 
 /**
  * Bump this when the shape of GameState changes, so old saves can be upgraded
@@ -39,7 +40,7 @@ import { SeededDice } from './random'
  * Version 26 added the mail inbox (trade offers from other kingdoms).
  * Version 27 added next-battle buffs and tougher or weaker enemies from quest events.
  */
-export const SAVE_VERSION = 27
+export const SAVE_VERSION = 28
 
 /** What happened while the game was closed, shown once on Home. */
 export interface AwayEarnings {
@@ -111,7 +112,7 @@ export function createNewGame(now: number, seed: number = now): GameState {
   const mapDice = new SeededDice(seed ^ MAP_SEED_MIX)
   return {
     version: SAVE_VERSION,
-    copper: 0,
+    copper: STARTING_COPPER,
     lastTickAt: now,
     map: newWorldMap(mapDice, now),
     awayEarnings: null,

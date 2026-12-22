@@ -111,3 +111,18 @@ describe('createBattle with next-battle changes from quest events', () => {
   })
 })
 
+
+describe('createBattle at a challenge rating', () => {
+  const enemies = (battle: ReturnType<typeof battleFor>) => battle.units.filter((unit) => unit.side === 'enemy')
+
+  it('is the same battle at CR 1 as with no CR given', () => {
+    expect(battleFor({ challengeRating: 1 })).toEqual(battleFor())
+  })
+
+  it('makes every enemy, the boss included, tougher at a higher CR', () => {
+    const easy = enemies(battleFor())
+    const hard = enemies(battleFor({ challengeRating: 2 }))
+    expect(hard.map((unit) => unit.kind)).toEqual(easy.map((unit) => unit.kind))
+    hard.forEach((unit, index) => expect(unit.maxHp).toBeGreaterThan(easy[index].maxHp))
+  })
+})

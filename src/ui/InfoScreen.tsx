@@ -71,6 +71,7 @@ function InfoSectionList({ section }: { section: InfoSection }) {
       <h3 className="section-title" id={`info-${section.id}`}>
         {section.title}
       </h3>
+      {section.intro && <p className="shop-detail">{section.intro}</p>}
       <ul className="shop-list">
         {section.entries.map((entry) => (
           <InfoCard key={entry.id} entry={entry} art={section.art} />

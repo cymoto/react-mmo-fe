@@ -15,6 +15,7 @@ import { formatCoins } from '../economy/coins'
 import { describeBonus, gearInfo, type GearId } from '../gear/gear'
 import { describeStatNeeds } from '../heroes/stats'
 import { gearInSection, spellsOfSchool } from '../gear/storeSections'
+import { DEFAULT_CHALLENGE_RATING, DEFENSE_PER_CR, HP_GROWTH_PER_CR, POWER_PER_CR } from '../config/challengeRating'
 
 /** One thing in the encyclopedia: its id (the screen uses it to find the picture), name and facts. */
 export interface InfoEntry {
@@ -29,6 +30,8 @@ export interface InfoSection {
   /** What kind of picture the entries have, so the screen knows where to find it. */
   art: 'gear' | 'spell' | 'enemy'
   entries: InfoEntry[]
+  /** A line under the heading that explains the whole section, or left out. */
+  intro?: string
 }
 
 /** Every section of the Info tab, in order. */
@@ -40,7 +43,13 @@ export function infoSections(): InfoSection[] {
     { id: 'armor', title: 'Armor', art: 'gear', entries: gearInSection('armor').map(gearEntry) },
     { id: 'spells', title: 'Spells', art: 'spell', entries: spellsOfSchool('spell').map(spellEntry) },
     { id: 'miracles', title: 'Miracles', art: 'spell', entries: spellsOfSchool('miracle').map(spellEntry) },
-    { id: 'enemies', title: 'Enemies', art: 'enemy', entries: Object.entries(ENEMIES).map(([kind, stats]) => enemyEntry(kind, stats)) },
+    {
+      id: 'enemies',
+      title: 'Enemies',
+      art: 'enemy',
+      intro: challengeRatingIntro(),
+      entries: Object.entries(ENEMIES).map(([kind, stats]) => enemyEntry(kind, stats)),
+    },
   ]
 }
 
@@ -87,10 +96,24 @@ function enemyEntry(kind: string, stats: EnemyStats): InfoEntry {
   }
 }
 
-/** "HP 12 · Attack 3 · Defense 1 · Resistance 0" (or "Magic attack 3" for an enemy whose hits are magic). */
+/** "At CR 1: HP 12 · Attack 3 · Defense 1 · Resistance 0" (or "Magic attack 3" for an enemy whose hits are magic). */
 function enemyFightingFact(stats: EnemyStats): string {
   const hit = stats.attackKind === 'magic' ? `Magic attack ${stats.spellPower}` : `Attack ${stats.attack}`
-  return `HP ${stats.hp} · ${hit} · Defense ${stats.defense} · Resistance ${stats.resistance}`
+  return `At CR ${DEFAULT_CHALLENGE_RATING}: HP ${stats.hp} · ${hit} · Defense ${stats.defense} · Resistance ${stats.resistance}`
+}
+
+/**
+ * What challenge rating (CR) does to enemies, with the numbers from
+ * src/config/challengeRating.ts, so the text always matches the rule.
+ */
+function challengeRatingIntro(): string {
+  const hpPercent = Math.round(HP_GROWTH_PER_CR * 100)
+  const crPerDefense = Math.round(1 / DEFENSE_PER_CR)
+  return (
+    `Enemy stats depend on the quest’s challenge rating (CR). Every quest is CR ${DEFAULT_CHALLENGE_RATING} for now, and the stats below are at CR ${DEFAULT_CHALLENGE_RATING}. ` +
+    `Each CR above 1 adds ${hpPercent}% of the CR 1 HP, +${POWER_PER_CR} attack, spell power and miracle power (only the kinds it has), ` +
+    `and +1 defense and resistance every ${crPerDefense} CR.`
+  )
 }
 
 /** How far it walks and hits, and how its Agility helps it dodge. */

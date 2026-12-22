@@ -51,6 +51,17 @@ describe('the battle at the end of a quest', () => {
     expect(quest.nextFight).toEqual(emptyNextFight())
   })
 
+  it("fights the enemies at the quest's challenge rating", () => {
+    const atCr = (challengeRating: number) => {
+      const state = gameWith([mira, bram], library)
+      const offers = state.questOffers.map((offer, index) => (index === 0 ? { ...offer, challengeRating } : offer))
+      let quest = startWith({ ...state, questOffers: offers }, ['a1', 'a2'], library)
+      while (!quest.activeQuest!.battle) quest = continueOn(pickAt(quest, 0), library)
+      return findUnit(quest.activeQuest!.battle!, 'boss')!.maxHp
+    }
+    expect(atCr(3)).toBeGreaterThan(atCr(1))
+  })
+
   it('ignores story choices while the battle is on, and waits for it to end before going on', () => {
     const state = toTheBattle()
     const quest = state.activeQuest!.id

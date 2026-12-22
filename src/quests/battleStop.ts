@@ -2,7 +2,8 @@
  * Battle stops on a quest: the grid battle at the end of every quest.
  *
  * When the quest reaches its last stop, a battle starts against the quest's
- * villain, set up from what the quest's events said (see battle/setup.ts).
+ * villain, set up from what the quest's events said (see battle/setup.ts),
+ * with enemies as tough as the quest's challenge rating.
  * Battle actions (move, attack, cast, wait, end turn) all go through
  * runBattleCommand here: it rolls with the quest's dice, saves the moved-on
  * seed, and once the battle is won or lost, writes down what happened and
@@ -38,6 +39,7 @@ export function withBattle<Q extends QuestBetweenStops>(quest: Q, roster: readon
     nextFight: quest.nextFight,
     dice,
     supplies: quest.supplies,
+    challengeRating: quest.challengeRating,
   })
   return { ...quest, battle, nextFight: emptyNextFight(), seed: dice.seed }
 }

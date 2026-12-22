@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applyAction } from '../applyAction'
+import { STARTING_COPPER } from '../../config/startingGame'
 import { createNewGame, type GameState } from '../gameState'
 import { LOCAL_PLAYER, type Action } from '../actions'
 import { QUEST_BOARD_SIZE } from '../../quests/questBoard'
@@ -15,23 +16,28 @@ const tickAt = (now: number) => ({ type: 'tick', now, player: LOCAL_PLAYER }) as
 /** Opening the game again at this moment. */
 const resumeAt = (now: number) => ({ type: 'resume', now, player: LOCAL_PLAYER }) as const
 
+/** A new game with no money, so a test can count exactly what comes in. */
+function newGame(now: number): GameState {
+  return { ...createNewGame(now), copper: 0 }
+}
+
 describe('createNewGame', () => {
-  it('starts with no copper and the clock at the start time', () => {
+  it('starts with the starting money and the clock at the start time', () => {
     const game = createNewGame(START)
-    expect(game.copper).toBe(0)
+    expect(game.copper).toBe(STARTING_COPPER)
     expect(game.lastTickAt).toBe(START)
   })
 })
 
 describe('tick', () => {
   it('adds 1 copper for each whole second that passed', () => {
-    const game = createNewGame(START)
+    const game = newGame(START)
     const after = applyAction(game, tickAt(START + 5_000))
     expect(after.copper).toBe(5)
   })
 
   it('keeps the leftover part of a second for the next tick', () => {
-    const game = createNewGame(START)
+    const game = newGame(START)
     const first = applyAction(game, tickAt(START + 1_500))
     const second = applyAction(first, tickAt(START + 2_000))
     expect(first.copper).toBe(1)
@@ -39,20 +45,20 @@ describe('tick', () => {
   })
 
   it('earns nothing if less than a second passed', () => {
-    const game = createNewGame(START)
+    const game = newGame(START)
     const after = applyAction(game, tickAt(START + 999))
     expect(after.copper).toBe(0)
   })
 
   it('earns nothing and resets the clock if the clock went backwards', () => {
-    const game = createNewGame(START)
+    const game = newGame(START)
     const after = applyAction(game, tickAt(START - 10_000))
     expect(after.copper).toBe(0)
     expect(after.lastTickAt).toBe(START - 10_000)
   })
 
   it('does not change the state it was given', () => {
-    const game = createNewGame(START)
+    const game = newGame(START)
     applyAction(game, tickAt(START + 5_000))
     expect(game.copper).toBe(0)
   })
@@ -60,39 +66,39 @@ describe('tick', () => {
 
 describe('resume', () => {
   it('pays for each whole second the game was closed', () => {
-    const game = { ...createNewGame(START), copper: 7 }
+    const game = { ...newGame(START), copper: 7 }
     const after = applyAction(game, resumeAt(START + 60_000))
     expect(after.copper).toBe(67)
     expect(after.lastTickAt).toBe(START + 60_000)
   })
 
   it('pays for at most 8 hours away', () => {
-    const game = createNewGame(START)
+    const game = newGame(START)
     const after = applyAction(game, resumeAt(START + 20 * HOUR))
     expect(after.copper).toBe(8 * 60 * 60)
   })
 
   it('remembers what was earned and for how long, to show on Home', () => {
-    const game = createNewGame(START)
+    const game = newGame(START)
     const after = applyAction(game, resumeAt(START + 90_000))
     expect(after.awayEarnings).toMatchObject({ copper: 90, seconds: 90 })
   })
 
   it('counts only up to 8 hours in the time away', () => {
-    const game = createNewGame(START)
+    const game = newGame(START)
     const after = applyAction(game, resumeAt(START + 20 * HOUR))
     expect(after.awayEarnings).toMatchObject({ copper: 8 * 60 * 60, seconds: 8 * 60 * 60 })
   })
 
   it('shows nothing when less than a second passed', () => {
-    const game = createNewGame(START)
+    const game = newGame(START)
     const after = applyAction(game, resumeAt(START + 500))
     expect(after.copper).toBe(0)
     expect(after.awayEarnings).toBeNull()
   })
 
   it('pays nothing if the clock went backwards', () => {
-    const game = { ...createNewGame(START), copper: 7 }
+    const game = { ...newGame(START), copper: 7 }
     const after = applyAction(game, resumeAt(START - 60_000))
     expect(after.copper).toBe(7)
     expect(after.awayEarnings).toBeNull()
@@ -102,7 +108,7 @@ describe('resume', () => {
 
 describe('dismissAwayEarnings', () => {
   it('clears the away earnings message and keeps the copper', () => {
-    const game = { ...createNewGame(START), copper: 90, awayEarnings: { copper: 90, seconds: 90, supplies: emptySupplies(), convoys: 0, robbed: 0, raidsBeaten: 0, raidsLost: 0 } }
+    const game = { ...newGame(START), copper: 90, awayEarnings: { copper: 90, seconds: 90, supplies: emptySupplies(), convoys: 0, robbed: 0, raidsBeaten: 0, raidsLost: 0 } }
     const after = applyAction(game, { type: 'dismissAwayEarnings', player: LOCAL_PLAYER })
     expect(after.awayEarnings).toBeNull()
     expect(after.copper).toBe(90)
@@ -111,13 +117,13 @@ describe('dismissAwayEarnings', () => {
 
 describe('the inn on tick and resume', () => {
   it('rolls the first recruits on the first tick of a new game', () => {
-    const game = createNewGame(START)
+    const game = newGame(START)
     const after = applyAction(game, tickAt(START + 1_000))
     expect(after.recruits).toHaveLength(RECRUITS_PER_REFRESH)
   })
 
   it('rolls new recruits when the game is opened after the refresh time', () => {
-    const ticked = applyAction(createNewGame(START), tickAt(START))
+    const ticked = applyAction(newGame(START), tickAt(START))
     const after = applyAction(ticked, resumeAt(ticked.recruitsRefreshAt + 5_000))
     expect(after.recruits).not.toEqual(ticked.recruits)
   })
@@ -126,7 +132,7 @@ describe('the inn on tick and resume', () => {
 describe('hireRecruit', () => {
   /** A game with copper to spend and its first recruits rolled. */
   function gameAtInn(copper: number) {
-    const game = { ...createNewGame(START), copper }
+    const game = { ...newGame(START), copper }
     return applyAction(game, tickAt(START))
   }
   const hire = (recruit: string) => ({ type: 'hireRecruit', recruit, player: LOCAL_PLAYER }) as const
@@ -159,7 +165,7 @@ describe('hireRecruit', () => {
 
 describe('dismissAdventurer', () => {
   it('takes the adventurer off the roster', () => {
-    const game = { ...createNewGame(START), adventurers: [makeTestAdventurer({ id: 'a1' }), makeTestAdventurer({ id: 'a2' })] }
+    const game = { ...newGame(START), adventurers: [makeTestAdventurer({ id: 'a1' }), makeTestAdventurer({ id: 'a2' })] }
     const after = applyAction(game, { type: 'dismissAdventurer', adventurer: 'a1', player: LOCAL_PLAYER })
     expect(after.adventurers.map((adventurer) => adventurer.id)).toEqual(['a2'])
   })
@@ -168,14 +174,14 @@ describe('dismissAdventurer', () => {
 
 describe('what catches up when time passes', () => {
   it('a tick moves the world map and the mail up to now, and fills the quest board', () => {
-    const after = applyAction(createNewGame(START), tickAt(START + 2 * HOUR))
+    const after = applyAction(newGame(START), tickAt(START + 2 * HOUR))
     expect(after.map.clock).toBe(START + 2 * HOUR)
     expect(after.mail.clock).toBe(START + 2 * HOUR)
     expect(after.questOffers).toHaveLength(QUEST_BOARD_SIZE)
   })
 
   it('opening the game again does the same', () => {
-    const after = applyAction(createNewGame(START), resumeAt(START + 2 * HOUR))
+    const after = applyAction(newGame(START), resumeAt(START + 2 * HOUR))
     expect(after.map.clock).toBe(START + 2 * HOUR)
     expect(after.mail.clock).toBe(START + 2 * HOUR)
     expect(after.recruits).toHaveLength(RECRUITS_PER_REFRESH)
@@ -202,14 +208,14 @@ describe('battle commands', () => {
   ]
 
   it('change nothing when no quest is under way', () => {
-    const game = createNewGame(START)
+    const game = newGame(START)
     for (const command of battleCommands) expect(applyAction(game, command)).toBe(game)
   })
 })
 
 describe('markMailRead', () => {
   it('marks every letter in the inbox as read', () => {
-    const game = createNewGame(START)
+    const game = newGame(START)
     const letter = { id: 'm1', read: false } as unknown as GameState['mail']['letters'][number]
     const withMail = { ...game, mail: { ...game.mail, letters: [letter, { ...letter, id: 'm2' }] } }
     const after = applyAction(withMail, { type: 'markMailRead', player: LOCAL_PLAYER })

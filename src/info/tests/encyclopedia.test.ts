@@ -39,10 +39,22 @@ describe('infoSections', () => {
 
   it('gives an enemy’s numbers, class and how it behaves', () => {
     const rifleman = entry('enemies', 'skeleton_rifleman')
-    expect(rifleman.facts.some((fact) => fact.startsWith('HP '))).toBe(true)
+    expect(rifleman.facts.some((fact) => fact.startsWith('At CR 1: HP '))).toBe(true)
     expect(rifleman.facts).toContain('Class: rifleman')
     expect(rifleman.facts).toContain("Can't move and shoot")
     expect(rifleman.facts.some((fact) => fact.startsWith('Behaves: '))).toBe(true)
+  })
+
+  it('gives an enemy’s numbers at challenge rating 1', () => {
+    expect(entry('enemies', 'skeleton').facts[0]).toBe('At CR 1: HP 12 · Attack 3 · Defense 1 · Resistance 0')
+  })
+
+  it('explains challenge rating above the enemies, from the config numbers', () => {
+    const enemies = infoSections().find((section) => section.id === 'enemies')!
+    expect(enemies.intro).toBe(
+      'Enemy stats depend on the quest’s challenge rating (CR). Every quest is CR 1 for now, and the stats below are at CR 1. Each CR above 1 adds 50% of the CR 1 HP, +1 attack, spell power and miracle power (only the kinds it has), and +1 defense and resistance every 2 CR.',
+    )
+    expect(infoSections().find((section) => section.id === 'melee')!.intro).toBeUndefined()
   })
 
   it('lists a special enemy’s ability, and none for a plain one', () => {

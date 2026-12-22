@@ -160,3 +160,22 @@ describe('currentStance', () => {
     })
   })
 })
+
+describe('challenge rating', () => {
+  it('builds an enemy at CR 1 when no CR is given', () => {
+    expect(enemyUnit('skeleton', 'e1', { x: 6, y: 1 }, 1)).toEqual(enemyUnit('skeleton', 'e1', { x: 6, y: 1 }))
+  })
+
+  it('makes an enemy tougher at a higher CR, starting at full HP', () => {
+    const tougher = enemyUnit('skeleton', 'e1', { x: 6, y: 1 }, 3)
+    expect([tougher.hp, tougher.maxHp, tougher.attack, tougher.defense]).toEqual([24, 24, 5, 2])
+  })
+
+  it('grows the boss with the CR before quest events change its HP', () => {
+    // CR 1: 14 + 8 for one adventurer = 22 HP. CR 3 doubles it to 44, then -50% leaves 22.
+    expect(bossUnit('the Bone Abbot', 1, 0, { x: 7, y: 2 }, 3).maxHp).toBe(44)
+    expect(bossUnit('the Bone Abbot', 1, -50, { x: 7, y: 2 }, 3).maxHp).toBe(22)
+    expect(bossUnit('the Bone Abbot', 1, 0, { x: 7, y: 2 }, 3).attack).toBe(6)
+    expect(bossUnit('the Bone Abbot', 1, 0, { x: 7, y: 2 }, 1)).toEqual(bossUnit('the Bone Abbot', 1, 0, { x: 7, y: 2 }))
+  })
+})

@@ -58,6 +58,7 @@ export function questAtTheGate(state: GameState, offer: QuestOffer, party: reado
     reward: offer.reward,
     seed: offer.seed,
     clearsCamp: offer.clearsCamp,
+    challengeRating: offer.challengeRating,
     party: [...party],
     hp: fullHpOf(state.adventurers, party),
     statBonus: {},

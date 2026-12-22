@@ -62,6 +62,10 @@ describe('rollQuestOffer', () => {
     expect(offer.clearsCamp).toBeNull()
   })
 
+  it('makes every quest challenge rating 1 for now', () => {
+    for (let seed = 0; seed < 10; seed++) expect(rollQuestOffer(new SeededDice(seed), 'q1', library).challengeRating).toBe(1)
+  })
+
   it('gives each quest a seed of its own: a whole number that fits in 32 bits', () => {
     for (let seed = 0; seed < 20; seed++) {
       const offer = rollQuestOffer(new SeededDice(seed), 'q1', library)

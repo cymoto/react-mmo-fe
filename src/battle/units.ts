@@ -18,6 +18,8 @@ import type { EnemyAbility } from './abilities'
 import type { Tile } from './grid'
 import { usableSpells, type SpellId } from './spells'
 import { BASE_MOVE, AGILITY_PER_EXTRA_MOVE } from '../config/combat'
+import { DEFAULT_CHALLENGE_RATING } from '../config/challengeRating'
+import { atChallengeRating } from './challengeRating'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
 export { BASE_MOVE, AGILITY_PER_EXTRA_MOVE }
@@ -195,25 +197,26 @@ function withBonus(stats: Stats, bonus: Partial<Stats>): Stats {
 // Enemies and bosses
 // ---------------------------------------------------------------------------
 
-/** One enemy of a kind from enemies.ts, at full HP. */
-export function enemyUnit(kind: string, id: string, tile: Tile): BattleUnit {
-  return unitFromStats(ENEMIES[kind], kind, id, tile)
+/** One enemy of a kind from enemies.ts, at full HP, with its stats for the quest's challenge rating (CR 1 if left out). */
+export function enemyUnit(kind: string, id: string, tile: Tile, challengeRating = DEFAULT_CHALLENGE_RATING): BattleUnit {
+  return unitFromStats(atChallengeRating(ENEMIES[kind], challengeRating), kind, id, tile)
 }
 
 /**
- * The villain as a boss. Its HP grows with the party's size, then changes by
- * `hpPercent` (quest events like "the abbot is weakened" give -10 and so on).
+ * The villain as a boss. Its HP grows with the party's size, then all its
+ * stats grow with the quest's challenge rating (CR 1 if left out), then its
+ * HP changes by `hpPercent` (quest events like "the abbot is weakened" give -10 and so on).
  * Anything the villain's line in BOSSES doesn't set comes from a plain skeleton.
  */
-export function bossUnit(villain: string, partySize: number, hpPercent: number, tile: Tile): BattleUnit {
-  const stats: EnemyStats = { ...ENEMIES.skeleton, ...BOSSES[villain], name: capitalizeFirst(villain), hp: bossHp(partySize, hpPercent) }
-  return unitFromStats(stats, 'boss', 'boss', tile)
+export function bossUnit(villain: string, partySize: number, hpPercent: number, tile: Tile, challengeRating = DEFAULT_CHALLENGE_RATING): BattleUnit {
+  const atCr1: EnemyStats = { ...ENEMIES.skeleton, ...BOSSES[villain], name: capitalizeFirst(villain), hp: bossBaseHp(partySize) }
+  const atCr = atChallengeRating(atCr1, challengeRating)
+  return unitFromStats({ ...atCr, hp: Math.max(1, scaled(atCr.hp, hpPercent)) }, 'boss', 'boss', tile)
 }
 
-/** The boss's HP: a base, plus some for each adventurer, then changed by `hpPercent`. Always at least 1. */
-function bossHp(partySize: number, hpPercent: number): number {
-  const baseHp = BOSS_BASE_HP + BOSS_HP_PER_ADVENTURER * partySize
-  return Math.max(1, scaled(baseHp, hpPercent))
+/** The boss's HP at CR 1: a base, plus some for each adventurer. */
+function bossBaseHp(partySize: number): number {
+  return BOSS_BASE_HP + BOSS_HP_PER_ADVENTURER * partySize
 }
 
 /**

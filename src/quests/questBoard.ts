@@ -16,6 +16,7 @@ import type { StoryLibrary } from './story/types'
 import { QUEST_BOARD_SIZE, QUEST_STOPS_MIN, QUEST_STOPS_MAX, COPPER_PER_STOP, EXPERIENCE_PER_STOP, CAMP_QUEST_REWARD_BONUS } from '../config/quests'
 import { campQuestName } from '../map/banditCamps'
 import type { Village } from '../map/villages'
+import { DEFAULT_CHALLENGE_RATING } from '../config/challengeRating'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
 export { QUEST_BOARD_SIZE, QUEST_STOPS_MIN, QUEST_STOPS_MAX, COPPER_PER_STOP, EXPERIENCE_PER_STOP }
@@ -41,6 +42,8 @@ export interface QuestOffer {
   reward: QuestReward
   /** For a quest to clear a bandit camp, the id of the village whose road it's on; null for any other quest. */
   clearsCamp: string | null
+  /** How tough the quest's enemies are (see battle/challengeRating.ts). Every quest is CR 1 for now. */
+  challengeRating: number
 }
 
 /** The reward for a quest with this many stops. */
@@ -108,7 +111,7 @@ export function rollQuestOffer(dice: SeededDice, id: string, library: StoryLibra
   const name = fillBlanks(dice.pickFrom(library.questNames), { place })
   const stops = dice.rollBetween(QUEST_STOPS_MIN, QUEST_STOPS_MAX)
   const seed = rollSeed(dice)
-  return { id, name, villain, place, stops, seed, reward: questReward(stops), clearsCamp: null }
+  return { id, name, villain, place, stops, seed, reward: questReward(stops), clearsCamp: null, challengeRating: DEFAULT_CHALLENGE_RATING }
 }
 
 /** A new seed for a quest's own dice: a whole number from 0 to 4,294,967,295, like every seed. */

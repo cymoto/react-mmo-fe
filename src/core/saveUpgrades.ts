@@ -20,6 +20,7 @@ import { emptyTally, newWorldMap } from '../map/worldMap'
 import { newInbox } from '../mail/inbox'
 import { SeededDice } from './random'
 import { MAIL_SEED_MIX, MAP_SEED_MIX } from './gameState'
+import { DEFAULT_CHALLENGE_RATING } from '../config/challengeRating'
 import {
   eachRecord,
   eachUnit,
@@ -64,6 +65,7 @@ const UPGRADES: Record<number, (data: SaveData) => SaveData> = {
   24: upgradeToVersion25,
   25: upgradeToVersion26,
   26: upgradeToVersion27,
+  27: upgradeToVersion28,
 }
 
 /** If the data is an older save, fills in what newer versions added, one version at a time. Anything else passes through. */
@@ -503,4 +505,14 @@ function upgradeToVersion27(data: SaveData): SaveData {
   if (!isRecord(quest) || !isRecord(quest.nextFight)) return { ...data, version: 27 }
   const nextFight = { ...quest.nextFight, enemyHp: 0, enemyAttack: 0, buffs: {} }
   return { ...data, version: 27, activeQuest: { ...quest, nextFight } }
+}
+
+/** Version 28 added challenge ratings. Every quest made before then is CR 1, the same as every new quest for now. */
+function upgradeToVersion28(data: SaveData): SaveData {
+  return {
+    ...data,
+    version: 28,
+    questOffers: eachRecord(data.questOffers, (offer) => ({ ...offer, challengeRating: DEFAULT_CHALLENGE_RATING })),
+    activeQuest: isRecord(data.activeQuest) ? { ...data.activeQuest, challengeRating: DEFAULT_CHALLENGE_RATING } : data.activeQuest,
+  }
 }

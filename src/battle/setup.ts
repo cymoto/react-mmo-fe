@@ -6,6 +6,7 @@
  *   Anyone who fell earlier in the quest stays out of the fight.
  * - The villain (as a boss) and their minions stand on the right. There is
  *   one more minion than there are adventurers, picked by the villain's tags.
+ *   Their stats come from the quest's challenge rating (CR, see challengeRating.ts).
  * - Quest events change the fight (see quests/story/consequences/battleConsequences.ts):
  *   "spawn"/"remove" add or take away minions, "enemyHp"/"enemyAttack" make every
  *   minion tougher or weaker, "boss" changes the boss's HP, "buffNextBattle"
@@ -62,6 +63,8 @@ export interface BattleSetup {
   dice: SeededDice
   /** The supplies the party brought on the quest. Left out, they bring none. */
   supplies?: Supplies
+  /** The quest's challenge rating: how tough the enemies are (see challengeRating.ts). Left out, CR 1. */
+  challengeRating?: number
 }
 
 /**
@@ -91,16 +94,20 @@ function partyUnits(setup: BattleSetup, standing: Adventurer[]): BattleUnit[] {
 
 /** The villain as a boss, sized to the party. */
 function bossFor(setup: BattleSetup, partySize: number): BattleUnit {
-  return bossUnit(setup.villain, partySize, setup.nextFight.bossPercent, BOSS_TILE)
+  return bossUnit(setup.villain, partySize, setup.nextFight.bossPercent, BOSS_TILE, setup.challengeRating)
 }
 
-/** The minions on their starting tiles ("e1", "e2"...), made tougher or weaker by quest events. Extra ones past the last tile stay home. */
+/**
+ * The minions on their starting tiles ("e1", "e2"...), at the quest's challenge rating,
+ * then made tougher or weaker by quest events. Extra ones past the last tile stay home.
+ */
 function minionUnits(setup: BattleSetup, partySize: number): BattleUnit[] {
   const { nextFight } = setup
   const lineup = enemyLineup(setup.villainTags[setup.villain] ?? [], partySize, nextFight.enemies)
   return lineup
     .slice(0, MINION_TILES.length)
-    .map((kind, index) => withPercents(enemyUnit(kind, `e${index + 1}`, MINION_TILES[index]), nextFight.enemyHp, nextFight.enemyAttack))
+    .map((kind, index) => enemyUnit(kind, `e${index + 1}`, MINION_TILES[index], setup.challengeRating))
+    .map((minion) => withPercents(minion, nextFight.enemyHp, nextFight.enemyAttack))
 }
 
 /** The battle's starting data: turn 1, nothing logged yet, and the supplies the party brought. */

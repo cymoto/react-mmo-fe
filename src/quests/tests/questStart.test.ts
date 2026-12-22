@@ -92,4 +92,10 @@ describe('questAtTheGate', () => {
     expect(quest.nextFight).toEqual(emptyNextFight())
     expect(quest.supplies).toEqual(supplies)
   })
+
+  it("carries the offer's challenge rating, which sets how tough the enemies are", () => {
+    const state = gameWith([mira, bram], library)
+    const offer = { ...state.questOffers[0], challengeRating: 3 }
+    expect(questAtTheGate(state, offer, ['a2'], emptySupplies()).challengeRating).toBe(3)
+  })
 })

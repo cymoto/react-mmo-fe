@@ -20,7 +20,7 @@ function gameWithMines(mines: number): GameState {
 
 describe('payIncome', () => {
   it('pays 1 copper per whole second and moves the clock only by the seconds paid', () => {
-    const after = payIncome(createNewGame(START), tickAt(START + 2_750))
+    const after = payIncome({ ...createNewGame(START), copper: 0 }, tickAt(START + 2_750))
     expect(after.copper).toBe(2)
     expect(after.lastTickAt).toBe(START + 2_000)
   })

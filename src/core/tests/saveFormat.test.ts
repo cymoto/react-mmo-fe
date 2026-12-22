@@ -377,6 +377,17 @@ describe('save format', () => {
     expect(readSave(JSON.stringify({ ...createNewGame(1000), version: 26 }))?.activeQuest).toBeNull()
   })
 
+  it('upgrades a version 27 save: every quest on the board and the one under way are challenge rating 1', () => {
+    const fresh = createNewGame(1000)
+    const offers = fresh.questOffers.map(({ challengeRating: _cr, ...offer }) => offer)
+    const quest = { id: 'q1', event: { title: 'x', text: 'y', choices: [], setup: '', aftermath: '' } }
+    const upgraded = readSave(JSON.stringify({ ...fresh, version: 27, questOffers: offers, activeQuest: quest }))!
+    expect(upgraded.version).toBe(SAVE_VERSION)
+    expect(upgraded.questOffers.every((offer) => offer.challengeRating === 1)).toBe(true)
+    expect(upgraded.activeQuest?.challengeRating).toBe(1)
+    expect(readSave(JSON.stringify({ ...fresh, version: 27, questOffers: offers }))?.activeQuest).toBeNull()
+  })
+
   it('gives null for a save with no inbox', () => {
     const { mail: _mail, ...game } = createNewGame(1000)
     expect(readSave(JSON.stringify(game))).toBeNull()

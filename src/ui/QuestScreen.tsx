@@ -156,7 +156,7 @@ function OfferCard({ offer, party, game }: { offer: QuestOffer; party: string[];
       <div>
         <h3>{capitalize(offer.name)}</h3>
         <p className="shop-detail">
-          Villain: <strong>{offer.villain}</strong> · {offer.stops} stops
+          Villain: <strong>{offer.villain}</strong> · {offer.stops} stops · CR {offer.challengeRating}
         </p>
         {offer.clearsCamp && <p className="shop-detail">Coming home clears the camp, so that road's convoys are safer again.</p>}
         <p className="shop-detail">
