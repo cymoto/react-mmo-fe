@@ -20,6 +20,7 @@ export function BattleBoard({ battle, controls }: { battle: Battle; controls: Ba
     <div
       className="board"
       style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, aspectRatio: `${cols} / ${rows}` }}
+      onPointerLeave={controls.leaveBoard}
       // Right-click goes back a step instead of opening the browser's menu.
       onContextMenu={(event) => {
         event.preventDefault()

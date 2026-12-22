@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { makeTestAdventurer } from '../testAdventurer'
 import { makeTestUnit } from './testUnit'
-import { unitInfo } from './unitInfo'
+import { enemyInfo, unitInfo } from './unitInfo'
 
 describe('unitInfo', () => {
   it('lists the weapon and armor with what they do', () => {
@@ -57,5 +57,27 @@ describe('unitInfo', () => {
     const info = unitInfo(makeTestAdventurer({ name: 'Mira', level: 3 }), makeTestUnit())
     expect(info.name).toBe('Mira')
     expect(info.level).toBe(3)
+  })
+})
+
+describe('enemyInfo', () => {
+  const skeleton = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Skeleton', kind: 'skeleton', hp: 8, maxHp: 10, attack: 4, defense: 1 })
+
+  it('gives the name, no level, and no gear or stats (enemies only have battle numbers)', () => {
+    const info = enemyInfo(skeleton)
+    expect(info.name).toBe('Skeleton')
+    expect(info.level).toBeNull()
+    expect(info.weapon).toBeNull()
+    expect(info.armor).toBeNull()
+    expect(info.stats).toEqual([])
+  })
+
+  it('shows the same battle numbers an adventurer gets', () => {
+    expect(enemyInfo(skeleton).battle).toEqual(unitInfo(makeTestAdventurer(), skeleton).battle)
+  })
+
+  it('lists the spells it can cast', () => {
+    const priest = { ...skeleton, spells: ['heal' as const], divinity: 6, maxDivinity: 6 }
+    expect(enemyInfo(priest).spells).toEqual([{ id: 'heal', name: 'Heal', school: 'miracle', cost: '3 Divinity', canCast: true, note: '' }])
   })
 })

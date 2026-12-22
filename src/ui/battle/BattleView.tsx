@@ -1,17 +1,19 @@
 /**
- * The battle screen at a quest's battle stop: what to do now, the grid, the
- * picked adventurer's gear and stats popup, their menu, the party's HP, MP
+ * The battle screen at a quest's battle stop: what to do now, the grid
+ * (with the picked adventurer's info on its left, a clicked enemy's on its
+ * right, and the attack forecast over it), the adventurer's menu, the party's HP, MP
  * and Divinity, End turn, and the battle log.
  */
 import { useEffect, useState } from 'react'
 import { findAdventurer } from '../../game/adventurers'
 import type { Battle } from '../../game/battle/battleState'
 import { isAimed, SPELLS } from '../../game/battle/spells'
-import { unitInfo } from '../../game/battle/unitInfo'
+import { enemyInfo, unitInfo } from '../../game/battle/unitInfo'
 import type { ActiveQuest } from '../../game/questRun'
 import type { Game } from '../useGame'
 import { ActionMenu } from './ActionMenu'
 import { BattleBoard } from './BattleBoard'
+import { ForecastPopup } from './ForecastPopup'
 import { UnitInfoPopup } from './UnitInfoPopup'
 import { useBattleControls, type BattleControls } from './useBattleControls'
 
@@ -27,9 +29,17 @@ export function BattleView({ game, quest, battle }: { game: Game; quest: ActiveQ
   return (
     <div className="battle">
       <p className="shop-detail battle-status">{statusLine(battle, controls)}</p>
-      <div className="board-area">
-        <BattleBoard battle={battle} controls={controls} />
-        <PickedUnitPopup game={game} battle={battle} controls={controls} />
+      <div className="battle-field">
+        <div className="battle-side battle-side-left">
+          <PickedUnitPopup game={game} battle={battle} controls={controls} />
+        </div>
+        <div className="board-area">
+          <BattleBoard battle={battle} controls={controls} />
+          {controls.forecast && <ForecastPopup forecast={controls.forecast} battle={battle} />}
+        </div>
+        <div className="battle-side battle-side-right">
+          <InspectedEnemyPopup battle={battle} controls={controls} />
+        </div>
       </div>
       {showMenu && <ActionMenu unit={controls.selected!} battle={battle} controls={controls} />}
       <PartyBars battle={battle} />
@@ -78,9 +88,14 @@ function PickedUnitPopup({ game, battle, controls }: { game: Game; battle: Battl
   const adventurer = unit && findAdventurer(game.state.adventurers, unit.id)
   const picking = controls.mode.kind !== 'idle' && controls.mode.kind !== 'walking'
   if (!unit || !adventurer || !picking || closedFor === unit.id || battle.result !== 'fighting') return null
-  // Put the popup on the half of the board the adventurer isn't standing on.
-  const unitOnRight = unit.tile.x >= battle.map.cols / 2
-  return <UnitInfoPopup info={unitInfo(adventurer, unit)} onLeftSide={unitOnRight} onClose={() => setClosedFor(unit.id)} />
+  return <UnitInfoPopup info={unitInfo(adventurer, unit)} onClose={() => setClosedFor(unit.id)} />
+}
+
+/** The info for the enemy the player clicked, until × or until it falls. */
+function InspectedEnemyPopup({ battle, controls }: { battle: Battle; controls: BattleControls }) {
+  const enemy = controls.inspected
+  if (!enemy || battle.result !== 'fighting') return null
+  return <UnitInfoPopup info={enemyInfo(enemy)} enemy onClose={controls.stopInspecting} />
 }
 
 /** HP, MP and Divinity for each adventurer, so you can see them without hovering. */

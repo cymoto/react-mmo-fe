@@ -1,5 +1,5 @@
 /**
- * Unit info: what the popup shows when you pick an adventurer in battle.
+ * Unit info: what the popup shows when you pick an adventurer (or click an enemy) in battle.
  *
  * It gathers, as plain text ready to show:
  * - the weapon and armor they're wearing, and what each does,
@@ -44,7 +44,8 @@ export interface SpellLine {
 
 export interface UnitInfo {
   name: string
-  level: number
+  /** null for enemies, which have no levels. */
+  level: number | null
   weapon: GearLine | null
   armor: GearLine | null
   stats: InfoLine[]
@@ -62,6 +63,23 @@ export function unitInfo(adventurer: Adventurer, unit: BattleUnit): UnitInfo {
     stats: statLines(adventurer),
     battle: battleLines(unit),
     spells: adventurer.spells.map((spell) => spellLine(spell, unit)),
+  }
+}
+
+/**
+ * Everything the popup shows for an enemy. Enemies wear no gear and have
+ * no six stats (their numbers are set straight on the unit), so it's the
+ * battle numbers and any spells they know.
+ */
+export function enemyInfo(unit: BattleUnit): UnitInfo {
+  return {
+    name: unit.name,
+    level: null,
+    weapon: null,
+    armor: null,
+    stats: [],
+    battle: battleLines(unit),
+    spells: unit.spells.map((spell) => spellLine(spell, unit)),
   }
 }
 

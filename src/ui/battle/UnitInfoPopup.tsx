@@ -1,31 +1,27 @@
 /**
- * The popup that opens when you pick an adventurer to move: their weapon
- * and armor (with pictures), stats, battle numbers, and the spells and
- * miracles they know.
- *
- * It sits over the side of the board away from the adventurer, so it
- * doesn't hide them. Clicks go straight through it to the tiles underneath
- * (CSS "pointer-events: none"), so it never gets in the way of moving.
- * Only the × button catches clicks, to close it.
+ * A unit's info panel, beside the board: your picked adventurer's on the
+ * left, a clicked enemy's on the right. It shows their weapon and armor
+ * (with pictures), stats, battle numbers, and the spells and miracles they
+ * know. Enemies have no gear or stats, so those parts are left out for them.
  */
 import type { UnitInfo, GearLine, InfoLine, SpellLine } from '../../game/battle/unitInfo'
 import { gearArt, spellArt } from '../art'
 
-export function UnitInfoPopup({ info, onLeftSide, onClose }: { info: UnitInfo; onLeftSide: boolean; onClose: () => void }) {
+export function UnitInfoPopup({ info, enemy = false, onClose }: { info: UnitInfo; enemy?: boolean; onClose: () => void }) {
   return (
-    <aside className={`unit-info ${onLeftSide ? 'unit-info-left' : 'unit-info-right'}`} aria-label={`${info.name}'s gear and stats`}>
+    <aside className={enemy ? 'unit-info unit-info-enemy' : 'unit-info'} aria-label={`${info.name}'s info`}>
       <div className="unit-info-head">
         <h3>{info.name}</h3>
-        <span className="adventurer-level">Level {info.level}</span>
+        {info.level !== null && <span className="adventurer-level">Level {info.level}</span>}
         <button type="button" className="unit-info-close" onClick={onClose} aria-label="Close">
           ×
         </button>
       </div>
-      <GearRow label="Weapon" item={info.weapon} />
-      <GearRow label="Armor" item={info.armor} />
-      <LineGrid lines={info.stats} />
+      {!enemy && <GearRow label="Weapon" item={info.weapon} />}
+      {!enemy && <GearRow label="Armor" item={info.armor} />}
+      {info.stats.length > 0 && <LineGrid lines={info.stats} />}
       <LineGrid lines={info.battle} />
-      <SpellList spells={info.spells} />
+      {(!enemy || info.spells.length > 0) && <SpellList spells={info.spells} />}
     </aside>
   )
 }

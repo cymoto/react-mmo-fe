@@ -14,10 +14,15 @@
  *    For an aimed spell (Fireball, Lightning Bolt) the tiles it can be aimed
  *    at light up instead; hovering one shows what it would hit, and a click casts it.
  *
+ * Clicking an enemy (one you aren't attacking right then) shows its info
+ * on the right of the board. Hovering an enemy you can hit with an attack
+ * or spell shows the forecast: its dodge chance and the damage you'd do.
+ *
  * While the parry arrow game is up (the enemy turn is paused), nothing else
  * on the grid can be clicked; answerParry sends the arrows pressed.
  */
 import { useEffect, useState } from 'react'
+import { hitForecast, type HitForecast } from '../../game/battle/forecast'
 import { LOCAL_PLAYER } from '../../game/actions'
 import { findUnit, livingUnits, moveTargets, type Battle } from '../../game/battle/battleState'
 import { sameTile, tileKey, type BattleMap, type Tile } from '../../game/battle/grid'
@@ -39,8 +44,15 @@ export type Mode =
   | { kind: 'idle' }
   | { kind: 'moving'; unit: string; path: Tile[] }
   | { kind: 'walking'; unit: string; path: Tile[]; step: number }
-  | { kind: 'acting'; unit: string }
+  | { kind: 'acting'; unit: string; hover?: Tile }
   | { kind: 'targeting'; unit: string; move: Move; hover?: Tile }
+
+/** The hit the mouse is on right now: who would hit whom, and what it would do. */
+export interface Forecast {
+  attacker: BattleUnit
+  target: BattleUnit
+  hit: HitForecast
+}
 
 export interface BattleControls {
   mode: Mode
@@ -56,9 +68,17 @@ export interface BattleControls {
   aimable: Set<string>
   /** Tile keys the aimed spell would hit from the tile under the mouse. */
   aimHits: Set<string>
+  /** The enemy the player clicked to look at, shown on the right. */
+  inspected: BattleUnit | undefined
+  /** Closes the enemy's info (clicking the enemy again opens it). */
+  stopInspecting: () => void
+  /** The hit under the mouse, while about to attack or cast on an enemy. */
+  forecast: Forecast | null
   /** Where to draw a unit: the walking adventurer is drawn partway along the arrow. */
   drawnTile: (unit: BattleUnit) => Tile
   hoverTile: (tile: Tile) => void
+  /** The mouse left the board: forget the tile it was on, so no forecast lingers. */
+  leaveBoard: () => void
   clickTile: (tile: Tile) => void
   /** Pick Attack or a spell from the menu. */
   pickMove: (move: Move) => void
@@ -72,6 +92,7 @@ export interface BattleControls {
 
 export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle): BattleControls {
   const [chosen, setMode] = useState<Mode>({ kind: 'idle' })
+  const [inspectedId, setInspectedId] = useState<string | null>(null)
   const mode = currentMode(chosen, battle)
   const selected = 'unit' in mode ? findUnit(battle, mode.unit) : undefined
   const reachable: Reachable = mode.kind === 'moving' && selected ? moveTargets(battle, selected) : new Map()
@@ -82,7 +103,7 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
   const targets = targetIds(battle, mode, selected)
   const aiming = aimedSpellOf(mode)
   const aimable = aiming && selected ? keysOf(aimTiles(battle, selected, aiming)) : new Set<string>()
-  const hovered = mode.kind === 'targeting' ? mode.hover : undefined
+  const hovered = mode.kind === 'targeting' || mode.kind === 'acting' ? mode.hover : undefined
   const aimHits = aiming && selected && hovered && aimable.has(tileKey(hovered)) ? keysOf(hitTiles(battle, selected, aiming, hovered)) : new Set<string>()
 
   /** Picks an adventurer who can still act this turn, and starts the arrow at their feet. */
@@ -117,6 +138,7 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
     if ((mode.kind === 'acting' || mode.kind === 'targeting') && selected && here && targets.has(here.id)) {
       return useOn(selected, mode.kind === 'targeting' ? mode.move : 'attack', here)
     }
+    if (here && here.side === 'enemy') return setInspectedId(here.id)
     if (mode.kind === 'idle' || mode.kind === 'moving') {
       if (here && here.side === 'party' && !here.acted) return pickAdventurer(here)
       return setMode({ kind: 'idle' })
@@ -124,9 +146,13 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
   }
 
   const hoverTile = (tile: Tile) => {
-    if (mode.kind === 'targeting' && aiming) return setMode({ ...mode, hover: tile })
+    if (mode.kind === 'targeting' || mode.kind === 'acting') return setMode({ ...mode, hover: tile })
     if (mode.kind !== 'moving' || !selected) return
     setMode({ ...mode, path: nextArrowPath(mode.path, tile, reachable, selected.moveRange) })
+  }
+
+  const leaveBoard = () => {
+    if ((mode.kind === 'acting' || mode.kind === 'targeting') && mode.hover) setMode({ ...mode, hover: undefined })
   }
 
   const back = () => {
@@ -146,8 +172,12 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
     targets,
     aimable,
     aimHits,
+    inspected: livingEnemy(battle, inspectedId),
+    stopInspecting: () => setInspectedId(null),
+    forecast: aiming ? null : forecastAt(battle, mode, selected, targets, hovered),
     drawnTile: (unit) => (mode.kind === 'walking' && unit.id === mode.unit ? mode.path[mode.step] : unit.tile),
     hoverTile,
+    leaveBoard,
     clickTile,
     pickMove: (move) => 'unit' in mode && setMode({ kind: 'targeting', unit: mode.unit, move }),
     wait: () => {
@@ -195,6 +225,25 @@ function useWalkingTimer(mode: Mode, setMode: (mode: Mode) => void): void {
   }, [mode, setMode])
 }
 
+/** The enemy with this id, if it's still standing. */
+function livingEnemy(battle: Battle, id: string | null): BattleUnit | undefined {
+  const unit = id ? findUnit(battle, id) : undefined
+  return unit && unit.side === 'enemy' && unit.hp > 0 ? unit : undefined
+}
+
+/**
+ * The forecast for the enemy under the mouse, if the current move (or a
+ * normal attack, while the menu is up) can hit it. Heals and aimed spells
+ * get none: a heal isn't a hit, and an aimed spell shows its tiles instead.
+ */
+function forecastAt(battle: Battle, mode: Mode, unit: BattleUnit | undefined, targets: Set<string>, tile: Tile | undefined): Forecast | null {
+  if (!unit || !tile || (mode.kind !== 'acting' && mode.kind !== 'targeting')) return null
+  const target = livingUnits(battle, 'enemy').find((enemy) => sameTile(enemy.tile, tile))
+  if (!target || !targets.has(target.id)) return null
+  const move: Move = mode.kind === 'targeting' ? mode.move : 'attack'
+  return { attacker: unit, target, hit: hitForecast(unit, move, target) }
+}
+
 /** The aimed spell being aimed right now, if any. */
 function aimedSpellOf(mode: Mode): SpellId | null {
   return mode.kind === 'targeting' && mode.move !== 'attack' && isAimed(mode.move) ? mode.move : null
@@ -211,13 +260,13 @@ function targetIds(battle: Battle, mode: Mode, unit: BattleUnit | undefined): Se
   return new Set(battle.units.filter((target) => canUse(unit, move, target, battle.map)).map((target) => target.id))
 }
 
-/** True if the unit can use this move on the target from where it stands. */
 /** True if the move can be used at all from here: on some unit, or (for an aimed spell) at some tile. */
 export function hasAnyUse(battle: Battle, unit: BattleUnit, move: Move): boolean {
   if (move !== 'attack' && isAimed(move)) return aimTiles(battle, unit, move).some((tile) => canCastAt(battle, unit, move, tile))
   return battle.units.some((target) => canUse(unit, move, target, battle.map))
 }
 
+/** True if the unit can use this move on the target from where it stands. */
 export function canUse(unit: BattleUnit, move: Move, target: BattleUnit, map: BattleMap): boolean {
   return move === 'attack' ? canAttack(unit, target, map) : canCast(unit, move, target, map)
 }
