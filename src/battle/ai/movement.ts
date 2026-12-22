@@ -3,16 +3,22 @@
  *
  * Every function here looks at all the tiles the enemy can walk to this
  * turn (with the shortest path to each), scores the tile at the end of each
- * path, and picks the best. On a tie it takes the path with fewer steps.
+ * path, and picks the best. Lower scores are better. On a tie it takes the
+ * path with fewer steps.
  */
 import { moveTargets, type Battle } from '../battleState'
-import { distance, hasLineOfSight, type BattleMap, type Tile } from '../grid'
+import type { Tile } from '../grid'
 import type { BattleUnit } from '../units'
-import { compareNumbers, stepCounter, stepsToNearestPlayer } from './battleView'
+import { stepCounter, stepsToNearestPlayer } from './battleView'
 import { stepsToHit } from './pathfinding'
+import { compareNumbers } from './ranking'
+import { canHitFrom } from './reach'
 
 /** A walk from the unit's tile: the first tile is where it stands now, the last is where it stops. */
 export type Path = Tile[]
+
+/** Gives a tile a score; the AI walks to the lowest. */
+type TileScore = (tile: Tile) => number
 
 /**
  * Charging in: the tile this turn that leaves the fewest steps until it can
@@ -23,9 +29,9 @@ export type Path = Tile[]
  */
 export function tileToAttack(battle: Battle, unit: BattleUnit, target: BattleUnit, moveRange: number): Tile {
   const paths = walkablePaths(battle, unit, moveRange)
-  const stepsLeft = stepsToHit(battle, unit, target)
-  const best = bestPath(paths, stepsLeft)
-  if (stepsLeft(endOf(best)) < Infinity) return endOf(best)
+  const stepsUntilInReach = stepsToHit(battle, unit, target)
+  const best = endOf(bestPath(paths, stepsUntilInReach))
+  if (stepsUntilInReach(best) < Infinity) return best
   return endOf(bestPath(paths, stepCounter(battle, target.tile)))
 }
 
@@ -37,12 +43,12 @@ export function tileToAttack(battle: Battle, unit: BattleUnit, target: BattleUni
 export function tileToKite(battle: Battle, unit: BattleUnit, target: BattleUnit, moveRange: number): Tile {
   const hitting = walkablePaths(battle, unit, moveRange).filter((path) => canHitFrom(battle.map, endOf(path), unit, target))
   if (hitting.length === 0) return tileToAttack(battle, unit, target, moveRange)
-  return endOf(bestPath(hitting, (tile) => -stepsToNearestPlayer(battle, tile)))
+  return endOf(bestPath(hitting, furthestFromPlayers(battle)))
 }
 
-/** Fleeing: the tile furthest from every adventurer. (The minus sign turns "furthest" into "lowest score".) */
+/** Fleeing: the tile furthest from every adventurer. */
 export function tileToFlee(battle: Battle, unit: BattleUnit, moveRange: number): Tile {
-  return endOf(bestPath(walkablePaths(battle, unit, moveRange), (tile) => -stepsToNearestPlayer(battle, tile)))
+  return endOf(bestPath(walkablePaths(battle, unit, moveRange), furthestFromPlayers(battle)))
 }
 
 /**
@@ -79,17 +85,10 @@ export function walkableTiles(battle: Battle, unit: BattleUnit, moveRange: numbe
   return walkablePaths(battle, unit, moveRange).map(endOf)
 }
 
-/** Of these tiles, the one furthest from every adventurer (the first one on a tie). */
+/** Of these tiles, the one furthest from every adventurer (the first one on a tie, however long the walk). */
 export function safestTile(battle: Battle, tiles: Tile[]): Tile {
-  const danger = (tile: Tile) => -stepsToNearestPlayer(battle, tile)
+  const danger = furthestFromPlayers(battle)
   return tiles.reduce((best, tile) => (compareNumbers(danger(tile), danger(best)) < 0 ? tile : best))
-}
-
-/** True if the unit, standing on `tile`, can hit the target: in reach, with no mountain in the way. */
-export function canHitFrom(map: BattleMap, tile: Tile, unit: BattleUnit, target: BattleUnit): boolean {
-  const steps = distance(tile, target.tile)
-  const inReach = steps >= unit.minAttackRange && steps <= unit.attackRange
-  return inReach && (unit.arcs || hasLineOfSight(map, tile, target.tile))
 }
 
 /** Every walk the unit can make this turn (including standing still). */
@@ -102,10 +101,21 @@ export function endOf(path: Path): Tile {
   return path[path.length - 1]
 }
 
+/**
+ * A score that is lowest on the tile furthest from every adventurer.
+ * Our "best" is always the lowest score, so the minus sign turns
+ * "most steps away" into "lowest score".
+ */
+function furthestFromPlayers(battle: Battle): TileScore {
+  return (tile) => -stepsToNearestPlayer(battle, tile)
+}
+
 /** The path whose end tile scores lowest. On a tie, the one with fewer steps (then the first one found). */
-function bestPath(paths: Path[], score: (tile: Tile) => number): Path {
+function bestPath(paths: Path[], score: TileScore): Path {
   return paths.reduce((best, path) => {
     const difference = compareNumbers(score(endOf(path)), score(endOf(best)))
-    return difference < 0 || (difference === 0 && path.length < best.length) ? path : best
+    const scoresLower = difference < 0
+    const tiesWithAShorterWalk = difference === 0 && path.length < best.length
+    return scoresLower || tiesWithAShorterWalk ? path : best
   })
 }

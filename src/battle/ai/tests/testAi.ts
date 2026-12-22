@@ -1,13 +1,33 @@
 /**
- * Small helpers for the AI tests: a party member and an enemy with a brain.
- * Only test files use this.
+ * Small helpers for the AI tests: a party member, an enemy with a brain,
+ * test maps, and playing a turn. Only test files use this.
  */
 import type { Battle } from '../../battleState'
+import type { BattleMap, Tile } from '../../grid'
 import { makeTestUnit } from '../../tests/testUnit'
 import type { BattleUnit } from '../../units'
 import { startingBrain } from '../brain'
 import { decideTurn } from '../decideTurn'
 import type { AiTag } from '../tags'
+
+/** An 8 by 6 map (the size makeTestBattle uses) with the given mountains and lakes. */
+export function testMap(walls: Tile[] = [], lakes: Tile[] = []): BattleMap {
+  return { cols: 8, rows: 6, walls, lakes, forests: [] }
+}
+
+/**
+ * Mountains down column 3, open only on the rows in `gaps`. The left and
+ * right halves of the map then meet only through those gaps: the usual
+ * test for chokepoints.
+ */
+export function mountainLine(gaps: number[]): Tile[] {
+  return [0, 1, 2, 3, 4, 5].filter((y) => !gaps.includes(y)).map((y) => ({ x: 3, y }))
+}
+
+/** A test map split by a line of mountains down column 3 (see mountainLine). */
+export function mapWithGaps(gaps: number[]): BattleMap {
+  return testMap(mountainLine(gaps))
+}
 
 /** A party unit (a human player's adventurer) standing on a tile. */
 export function makePlayer(id: string, x: number, y: number, overrides: Partial<BattleUnit> = {}): BattleUnit {

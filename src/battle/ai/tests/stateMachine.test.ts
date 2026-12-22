@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { makeTestBattle } from '../../tests/testBattle'
-import type { Tile } from '../../grid'
 import { findUnit, type Battle } from '../../battleState'
 import { MODE_RULES, nextMode } from '../stateMachine'
-import { makeEnemy, makePlayer, moveUnit, playEnemyTurn } from './testAi'
+import { makeEnemy, makePlayer, mapWithGaps, moveUnit, playEnemyTurn } from './testAi'
 
 const hero = makePlayer('a1', 0, 0)
 
 /** A line of mountains down column 3 with one gap at row 2, so the left and right halves meet only there. */
-const gapMap = { cols: 8, rows: 6, walls: [0, 1, 3, 4, 5].map((y): Tile => ({ x: 3, y })), lakes: [], forests: [] }
+const gapMap = mapWithGaps([2])
 
 /** The mode a unit is in, as saved on it after its turn. */
 const modeOf = (battle: Battle, id: string) => findUnit(battle, id)!.ai!.mode

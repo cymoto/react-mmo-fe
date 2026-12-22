@@ -2,9 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { makeTestBattle } from '../../tests/testBattle'
 import { distance, type Tile } from '../../grid'
 import { decideTurn } from '../decideTurn'
-import { makeEnemy, makePlayer } from './testAi'
-
-const mapWithWalls = (walls: Tile[]) => ({ cols: 8, rows: 6, walls, lakes: [], forests: [] })
+import { behindGuardianTest, meleeReach } from '../shooting'
+import { makeEnemy, makePlayer, testMap } from './testAi'
 
 describe('a ranged enemy (shooting)', () => {
   it('stays put and shoots when an adventurer is already in range', () => {
@@ -25,7 +24,7 @@ describe('a ranged enemy (shooting)', () => {
   })
 
   it('moves when a mountain blocks the shot, to the nearest tile with a clear line', () => {
-    const battle = makeTestBattle([makePlayer('a1', 2, 0), makeEnemy('e1', 5, 0, ['brute'], { attackRange: 3 })], { map: mapWithWalls([{ x: 4, y: 0 }]) })
+    const battle = makeTestBattle([makePlayer('a1', 2, 0), makeEnemy('e1', 5, 0, ['brute'], { attackRange: 3 })], { map: testMap([{ x: 4, y: 0 }]) })
     const plan = decideTurn(battle, 'e1')
     expect(plan.moveTo).toEqual({ x: 4, y: 1 })
     expect(plan.targetId).toBe('a1')
@@ -62,7 +61,7 @@ describe('a ranged enemy (shooting)', () => {
     // A lake along row 2 from the left edge to column 5. The adventurer above it can't get round in one turn.
     const lakes = [0, 1, 2, 3, 4, 5].map((x): Tile => ({ x, y: 2 }))
     const battleWith = (moveRange: number) =>
-      makeTestBattle([makePlayer('a1', 2, 0), makeEnemy('e1', 7, 2, ['brute'], { attackRange: 4, moveRange })], { map: { cols: 8, rows: 6, walls: [], lakes, forests: [] } })
+      makeTestBattle([makePlayer('a1', 2, 0), makeEnemy('e1', 7, 2, ['brute'], { attackRange: 4, moveRange })], { map: testMap([], lakes) })
 
     it('prefers a tile the adventurer can’t walk up to next turn, even a longer walk away', () => {
       expect(decideTurn(battleWith(5), 'e1').moveTo).toEqual({ x: 3, y: 3 })
@@ -119,5 +118,43 @@ describe('a rifleman (can’t move and shoot)', () => {
     const plan = decideTurn(makeTestBattle([makePlayer('a1', 0, 0), makeEnemy('e1', 7, 0, ['skirmisher'], rifleStats)]), 'e1')
     expect(plan.moveTo).toEqual({ x: 5, y: 0 })
     expect(plan.targetId).toBeNull()
+  })
+})
+
+describe('meleeReach', () => {
+  it('is every tile an adventurer can walk to next turn, plus the tiles beside those', () => {
+    const hero = makePlayer('a1', 0, 0, { moveRange: 1 })
+    const reach = meleeReach(makeTestBattle([hero]))
+    // Walkable: (0,0), (1,0), (0,1). Beside those: (2,0), (1,1), (0,2).
+    expect([...reach].sort()).toEqual(['0,0', '0,1', '0,2', '1,0', '1,1', '2,0'])
+  })
+
+  it('leaves out adventurers who have fallen', () => {
+    expect(meleeReach(makeTestBattle([makePlayer('a1', 0, 0, { hp: 0 })])).size).toBe(0)
+  })
+})
+
+describe('behindGuardianTest', () => {
+  const hero = makePlayer('a1', 0, 2)
+  const archer = makeEnemy('e1', 7, 2, ['brute'], { attackRange: 3 })
+
+  it('is true for a tile just past a guardian on the way from the adventurer', () => {
+    const guard = makeEnemy('g1', 4, 2, ['guardian'])
+    const isBehind = behindGuardianTest(makeTestBattle([hero, archer, guard]), archer)
+    expect(isBehind({ x: 5, y: 2 })).toBe(true)
+    expect(isBehind({ x: 6, y: 2 })).toBe(true)
+  })
+
+  it('is false in front of the guardian, on the guardian itself, or too far behind it', () => {
+    const guard = makeEnemy('g1', 4, 2, ['guardian'])
+    const isBehind = behindGuardianTest(makeTestBattle([hero, archer, guard]), archer)
+    expect(isBehind({ x: 3, y: 2 })).toBe(false)
+    expect(isBehind(guard.tile)).toBe(false)
+    expect(isBehind({ x: 7, y: 2 })).toBe(false)
+  })
+
+  it('is always false with no guardian on its side', () => {
+    const isBehind = behindGuardianTest(makeTestBattle([hero, archer]), archer)
+    expect(isBehind({ x: 5, y: 2 })).toBe(false)
   })
 })

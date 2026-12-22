@@ -3,26 +3,18 @@ import { makeTestBattle } from '../../tests/testBattle'
 import type { BattleMap, Tile } from '../../grid'
 import { raiseIce } from '../../iceWall'
 import { chokepointToHold, findChokepoints, openSides } from '../chokepoints'
-import { makeEnemy, makePlayer } from './testAi'
+import { makeEnemy, makePlayer, mountainLine, testMap } from './testAi'
 
-/**
- * The test maps are 8 by 6 with a line of mountains down column 3, so the
- * adventurers (on the left) have to come through a gap to reach the enemies'
- * frail allies (on the right). `gaps` lists the rows left open.
- */
-function mountainLine(gaps: number[]): Tile[] {
-  return [0, 1, 2, 3, 4, 5].filter((y) => !gaps.includes(y)).map((y) => ({ x: 3, y }))
-}
+// Most maps here have a line of mountains down column 3 (see mountainLine), so the
+// adventurers (on the left) have to come through a gap to reach the enemies'
+// frail allies (on the right).
 
-function mapWith(walls: Tile[], lakes: Tile[] = []): BattleMap {
-  return { cols: 8, rows: 6, walls, lakes, forests: [] }
-}
-
-const tilesOf = (map: BattleMap, heroes: Tile[], allies: Tile[]) => findChokepoints(map, heroes, allies).map((point) => point.tile)
+/** Just the tiles of the chokepoints found, to compare against. */
+const chokepointTiles = (map: BattleMap, heroes: Tile[], allies: Tile[]) => findChokepoints(map, heroes, allies).map((point) => point.tile)
 
 describe('openSides', () => {
   it('counts the sides of a tile that can be walked onto', () => {
-    const map = mapWith(mountainLine([2]))
+    const map = testMap(mountainLine([2]))
     expect(openSides(map, { x: 5, y: 2 })).toBe(4) // out in the open
     expect(openSides(map, { x: 7, y: 2 })).toBe(3) // the map edge counts as closed
     expect(openSides(map, { x: 7, y: 0 })).toBe(2) // a corner
@@ -30,7 +22,7 @@ describe('openSides', () => {
   })
 
   it('counts lakes as closed too', () => {
-    const map = mapWith([], [{ x: 3, y: 1 }, { x: 3, y: 3 }])
+    const map = testMap([], [{ x: 3, y: 1 }, { x: 3, y: 3 }])
     expect(openSides(map, { x: 3, y: 2 })).toBe(2)
   })
 })
@@ -40,56 +32,56 @@ describe('findChokepoints', () => {
   const ally = { x: 6, y: 2 }
 
   it('finds the single gap in a line of mountains', () => {
-    expect(tilesOf(mapWith(mountainLine([2])), [hero], [ally])).toEqual([{ x: 3, y: 2 }])
+    expect(chokepointTiles(testMap(mountainLine([2])), [hero], [ally])).toEqual([{ x: 3, y: 2 }])
   })
 
   it('finds a gap made by lakes the same way', () => {
     const lakes = mountainLine([4])
-    expect(tilesOf(mapWith([], lakes), [hero], [ally])).toEqual([{ x: 3, y: 4 }])
+    expect(chokepointTiles(testMap([], lakes), [hero], [ally])).toEqual([{ x: 3, y: 4 }])
   })
 
   it('finds nothing on an open map: there is always another way around', () => {
-    expect(tilesOf(mapWith([]), [hero], [ally])).toEqual([])
+    expect(chokepointTiles(testMap([]), [hero], [ally])).toEqual([])
   })
 
   it('finds nothing when the mountains have no gap at all (nobody can get through)', () => {
-    expect(tilesOf(mapWith(mountainLine([])), [hero], [ally])).toEqual([])
+    expect(chokepointTiles(testMap(mountainLine([])), [hero], [ally])).toEqual([])
   })
 
   it('does not count a gap two tiles wide (a first guess: only one-tile gaps are held)', () => {
-    expect(tilesOf(mapWith(mountainLine([2, 3])), [hero], [ally])).toEqual([])
+    expect(chokepointTiles(testMap(mountainLine([2, 3])), [hero], [ally])).toEqual([])
   })
 
   it('does not count a gap the adventurer is already past', () => {
     const pastTheGap = { x: 5, y: 4 }
-    expect(tilesOf(mapWith(mountainLine([2])), [pastTheGap], [ally])).toEqual([])
+    expect(chokepointTiles(testMap(mountainLine([2])), [pastTheGap], [ally])).toEqual([])
   })
 
   it('does not count the tile an adventurer or the ally stands on', () => {
     const inTheGap = { x: 3, y: 2 }
-    expect(tilesOf(mapWith(mountainLine([2])), [inTheGap], [ally])).toEqual([])
+    expect(chokepointTiles(testMap(mountainLine([2])), [inTheGap], [ally])).toEqual([])
   })
 
   describe('with two gaps (rows 1 and 4)', () => {
-    const map = mapWith(mountainLine([1, 4]))
+    const map = testMap(mountainLine([1, 4]))
 
     it('counts only the gap on the adventurer’s shortest way to the ally', () => {
-      expect(tilesOf(map, [{ x: 0, y: 1 }], [{ x: 6, y: 1 }])).toEqual([{ x: 3, y: 1 }])
+      expect(chokepointTiles(map, [{ x: 0, y: 1 }], [{ x: 6, y: 1 }])).toEqual([{ x: 3, y: 1 }])
     })
 
     it('counts both gaps when each one is on some adventurer’s way', () => {
       const heroes = [{ x: 0, y: 1 }, { x: 0, y: 4 }]
       const allies = [{ x: 6, y: 1 }, { x: 6, y: 4 }]
-      expect(tilesOf(map, heroes, allies)).toEqual([{ x: 3, y: 1 }, { x: 3, y: 4 }])
+      expect(chokepointTiles(map, heroes, allies)).toEqual([{ x: 3, y: 1 }, { x: 3, y: 4 }])
     })
 
     it('counts neither when the ally is just as close through either gap', () => {
-      expect(tilesOf(map, [{ x: 0, y: 2 }], [{ x: 6, y: 3 }])).toEqual([])
+      expect(chokepointTiles(map, [{ x: 0, y: 2 }], [{ x: 6, y: 3 }])).toEqual([])
     })
   })
 
   it('says how many adventurer-to-ally walks each gap cuts', () => {
-    const points = findChokepoints(mapWith(mountainLine([2])), [hero, { x: 1, y: 5 }], [ally])
+    const points = findChokepoints(testMap(mountainLine([2])), [hero, { x: 1, y: 5 }], [ally])
     expect(points).toEqual([{ tile: { x: 3, y: 2 }, walksCut: 2 }])
   })
 })
@@ -98,7 +90,7 @@ describe('chokepointToHold', () => {
   const hero = makePlayer('a1', 0, 2)
   const archer = makeEnemy('e1', 6, 2, ['vulnerable'], { attackRange: 3 })
   const guard = makeEnemy('e2', 5, 3, ['guardian'])
-  const battleOn = (walls: Tile[], units = [hero, archer, guard]) => makeTestBattle(units, { map: mapWith(walls) })
+  const battleOn = (walls: Tile[], units = [hero, archer, guard]) => makeTestBattle(units, { map: testMap(walls) })
 
   it('is the gap between the adventurers and the ally the guardian protects', () => {
     const battle = battleOn(mountainLine([2]))

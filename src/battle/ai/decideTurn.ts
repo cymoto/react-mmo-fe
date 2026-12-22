@@ -5,6 +5,14 @@
  * It's pure: it only reads the battle and gives back a plan, so the same
  * battle always gives the same plan. That keeps it easy to test, and lets a
  * multiplayer server run it later and get the same answer as the browser.
+ *
+ * The steps, in order:
+ * 1. With no adventurers left, stay put.
+ * 2. Pick this turn's mode (the state machine, see stateMachine.ts).
+ * 3. A healer heals a badly hurt ally if it can (see healing.ts).
+ * 4. Otherwise the mode's planner (below) says where to walk and who to hit.
+ * 5. A unit that can't move and shoot in one turn (a rifleman) gets its
+ *    plan trimmed to one or the other.
  */
 import { findUnit, type Battle } from '../battleState'
 import { sameTile, type Tile } from '../grid'
@@ -14,7 +22,8 @@ import { livingPlayers, protectedAllies, stepCounter, stepsToNearestPlayer } fro
 import { brainOf, type AiMode } from './brain'
 import { chokepointToHold } from './chokepoints'
 import { planHeal } from './healing'
-import { canHitFrom, tileToAttack, tileToFlee, tileToGuard, tileToHold, tileToKite } from './movement'
+import { tileToAttack, tileToFlee, tileToGuard, tileToHold, tileToKite } from './movement'
+import { canHitFrom, canShootSomeoneFrom } from './reach'
 import { tileToShoot } from './shooting'
 import { nextMode } from './stateMachine'
 import { chooseTarget } from './targeting'
@@ -57,7 +66,7 @@ export function decideTurn(battle: Battle, unitId: string, moveRange?: number): 
   if (livingPlayers(battle).length === 0) return stayPut(unit, brainOf(unit).mode)
   const mode = nextMode(battle, unit)
   const range = moveRange ?? unit.moveRange
-  const heal = mode === 'waiting' ? null : planHeal(battle, unit, range)
+  const heal = mode === 'waiting' ? null : planHeal(battle, unit, range) // a sleeping sentry doesn't heal
   if (heal) return { mode, ...heal }
   const plan = PLANNERS[mode](battle, unit, range)
   return unit.cantMoveAndShoot ? moveOrShoot(battle, unit, plan) : plan
@@ -67,15 +76,24 @@ export function decideTurn(battle: Battle, unitId: string, moveRange?: number): 
  * For an enemy that can't move and shoot: if it can already hit someone
  * from where it stands, it stays and shoots (its favorite target if that one
  * is in reach). Otherwise it walks as planned and holds its fire.
+ * (A fleeing one always runs, even with a shot lined up.)
  */
 function moveOrShoot(battle: Battle, unit: BattleUnit, plan: AiPlan): AiPlan {
-  const canShootNow = livingPlayers(battle).some((player) => canHitFrom(battle.map, unit.tile, unit, player))
-  if (canShootNow && plan.mode !== 'fleeing') {
+  if (canShootSomeoneFrom(battle, unit, unit.tile) && plan.mode !== 'fleeing') {
     const planned = plan.targetId ? findUnit(battle, plan.targetId) : undefined
     return walkThenHit(battle, unit, plan.mode, unit.tile, planned ?? chooseTarget(battle, unit))
   }
-  return sameTile(plan.moveTo, unit.tile) ? plan : { ...plan, targetId: null }
+  return sameTile(plan.moveTo, unit.tile) ? plan : holdFire(plan)
 }
+
+/** The same plan without the shot at the end. */
+function holdFire(plan: AiPlan): AiPlan {
+  return { ...plan, targetId: null }
+}
+
+// ---------------------------------------------------------------------------
+// One planner per mode
+// ---------------------------------------------------------------------------
 
 function planWait(_battle: Battle, unit: BattleUnit): AiPlan {
   return stayPut(unit, 'waiting')
@@ -120,21 +138,39 @@ function planHold(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan {
  * closest to), by standing in the way of that adventurer and hitting them.
  */
 function planGuard(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan {
-  const ally = closestTo(protectedAllies(battle, unit), (each) => stepsToNearestPlayer(battle, each.tile))
-  const stepsFromAlly = stepCounter(battle, ally.tile)
-  const threat = closestTo(livingPlayers(battle), (player) => stepsFromAlly(player.tile))
+  const ally = allyInMostDanger(battle, unit)
+  const threat = nearestPlayerTo(battle, ally)
   return walkThenHit(battle, unit, 'guarding', tileToGuard(battle, unit, ally, threat, moveRange), threat)
 }
+
+/** Of the allies this guardian protects, the one with an adventurer fewest steps away. */
+function allyInMostDanger(battle: Battle, guardian: BattleUnit): BattleUnit {
+  return closestTo(protectedAllies(battle, guardian), (ally) => stepsToNearestPlayer(battle, ally.tile))
+}
+
+/** The living adventurer fewest steps (around walls) from this unit. */
+function nearestPlayerTo(battle: Battle, unit: BattleUnit): BattleUnit {
+  const stepsFromUnit = stepCounter(battle, unit.tile)
+  return closestTo(livingPlayers(battle), (player) => stepsFromUnit(player.tile))
+}
+
+// ---------------------------------------------------------------------------
+// Shared helpers
+// ---------------------------------------------------------------------------
 
 /**
  * After walking to `tile`: hit the favorite target if it's in reach,
  * otherwise the weakest adventurer in reach, otherwise nobody.
  */
 function walkThenHit(battle: Battle, unit: BattleUnit, mode: AiMode, tile: Tile, favorite: BattleUnit | undefined): AiPlan {
-  const inReach = livingPlayers(battle).filter((player) => canHitFrom(battle.map, tile, unit, player))
-  const weakest = inReach.sort((a, b) => a.hp - b.hp)[0]
-  const victim = favorite && canHitFrom(battle.map, tile, unit, favorite) ? favorite : weakest
+  const victim = favorite && canHitFrom(battle.map, tile, unit, favorite) ? favorite : weakestInReach(battle, unit, tile)
   return { mode, moveTo: tile, targetId: victim?.id ?? null }
+}
+
+/** The adventurer with the least HP that the unit could hit from `tile` (the first listed on a tie), if any. */
+function weakestInReach(battle: Battle, unit: BattleUnit, tile: Tile): BattleUnit | undefined {
+  const inReach = livingPlayers(battle).filter((player) => canHitFrom(battle.map, tile, unit, player))
+  return inReach.sort((a, b) => a.hp - b.hp)[0]
 }
 
 function stayPut(unit: BattleUnit, mode: AiMode): AiPlan {

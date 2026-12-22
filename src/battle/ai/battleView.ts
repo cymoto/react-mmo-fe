@@ -1,9 +1,10 @@
 /**
- * Small questions the AI asks about the battle: who's on which side, and
- * how many steps apart things are. Kept here so the other AI files read simply.
+ * Small questions the AI asks about the battle: who's on which side, who
+ * fights from a distance, and how many steps apart things are. Kept here so
+ * the other AI files read simply.
  */
 import { livingUnits, type Battle } from '../battleState'
-import { tileKey, type Tile } from '../grid'
+import { tileKey, type BattleMap, type Tile } from '../grid'
 import { stepsToEverywhere } from '../paths'
 import type { BattleUnit } from '../units'
 import { hasTag } from './brain'
@@ -18,25 +19,25 @@ export function livingAllies(battle: Battle, unit: BattleUnit): BattleUnit[] {
   return livingUnits(battle, unit.side).filter((other) => other.id !== unit.id)
 }
 
+/** True for a unit that hits from further than the tile next to it: archers, riflemen, mages. */
+export function isRanged(unit: BattleUnit): boolean {
+  return unit.attackRange >= 2
+}
+
 /**
  * A function that says how many steps it takes to walk from `from` to any
  * tile, going around walls. Tiles that can't be reached at all count as Infinity.
+ *
+ * Only the map counts here, not units. The walk is worked out once, up
+ * front (one breadth-first search, see paths.ts), so asking about many
+ * tiles afterwards is cheap.
  */
 export function stepCounter(battle: Battle, from: Tile): (to: Tile) => number {
   const steps = stepsToEverywhere(battle.map, from)
   return (to) => steps.get(tileKey(to)) ?? Infinity
 }
 
-/**
- * Compares two numbers for sorting, smaller first. Unlike `a - b`, it also
- * works when both are Infinity (Infinity - Infinity is NaN, which breaks sorting).
- */
-export function compareNumbers(a: number, b: number): number {
-  if (a === b) return 0
-  return a < b ? -1 : 1
-}
-
-/** The fewest steps from a tile to any living adventurer. */
+/** The fewest steps from a tile to any living adventurer (Infinity if none is left, or none can be reached). */
 export function stepsToNearestPlayer(battle: Battle, tile: Tile): number {
   const fromTile = stepCounter(battle, tile)
   return Math.min(...livingPlayers(battle).map((player) => fromTile(player.tile)))
@@ -49,6 +50,19 @@ export function stepsToNearestPlayer(battle: Battle, tile: Tile): number {
  * guardian never counts itself.
  */
 export function protectedAllies(battle: Battle, unit: BattleUnit): BattleUnit[] {
-  const isRangedNonGuardian = (ally: BattleUnit) => ally.attackRange >= 2 && !hasTag(ally, 'guardian')
   return livingAllies(battle, unit).filter((ally) => hasTag(ally, 'vulnerable') || isRangedNonGuardian(ally))
+}
+
+/** A ranged ally that isn't a guardian itself (a ranged guardian looks after itself). */
+function isRangedNonGuardian(ally: BattleUnit): boolean {
+  return isRanged(ally) && !hasTag(ally, 'guardian')
+}
+
+/** Every tile on the map, row by row from the top, left to right in each row. */
+export function everyTile(map: BattleMap): Tile[] {
+  const tiles: Tile[] = []
+  for (let y = 0; y < map.rows; y++) {
+    for (let x = 0; x < map.cols; x++) tiles.push({ x, y })
+  }
+  return tiles
 }
