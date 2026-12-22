@@ -1,0 +1,84 @@
+/**
+ * The shape of a quest under way, and of how the last quest went, plus a few
+ * small questions about a quest (who's on it, has everyone fallen).
+ *
+ * Both shapes are plain data (no classes, no functions inside), so they save
+ * with the game as JSON. The rules that move a quest along live in the files
+ * named after each stage: questStart.ts, eventStop.ts, questChoices.ts,
+ * questContinue.ts, battleStop.ts and comingHome.ts. questRun.ts gathers them
+ * in one place for the rest of the game.
+ */
+import type { Battle } from '../battle/battleState'
+import type { GameState } from '../core/gameState'
+import type { GearId } from '../gear/gear'
+import type { Supplies } from '../map/resources'
+import type { QuestReward } from './questBoard'
+import type { StoryRun } from './story/context'
+import type { ComposedEvent } from './story/types'
+
+/** A quest under way. It's plain data and saves with the game. */
+export interface ActiveQuest extends StoryRun {
+  id: string
+  name: string
+  villain: string
+  place: string
+  /** How many stops the quest has, and how many are behind you. */
+  stops: number
+  stopsDone: number
+  reward: QuestReward
+  /** The quest's dice seed, moved on after every roll. */
+  seed: number
+  /** The twin groups met so far, so a scene doesn't come up twice. */
+  usedGroups: string[]
+  /** Where the last stop was, so the next one is likely somewhere else. */
+  lastLocation: string | null
+  /** The event at the current stop. At the battle stop it's still the last event, but the screen shows the battle instead. */
+  event: ComposedEvent
+  /** The grid battle at a battle stop, or null at an event stop. */
+  battle: Battle | null
+  /** What happened after your choice (or how the battle went), or null while it's still going. */
+  outcome: string[] | null
+  /** The supplies the party took from the kingdom (see questSupplies.ts). What's left goes back when the quest ends. */
+  supplies: Supplies
+  /** The village whose road's bandit camp this quest clears, or null (see map/banditCamps.ts). */
+  clearsCamp: string | null
+}
+
+/**
+ * A quest between stops: everything but the event, because the next event
+ * hasn't been picked yet. ("Omit" is TypeScript for "this type minus these fields".)
+ */
+export type QuestBetweenStops = Omit<ActiveQuest, 'event'>
+
+/** How the last quest went, shown once on the quest board. */
+export interface QuestResult {
+  name: string
+  /** False when everyone fell, and then nothing is paid. */
+  cameHome: boolean
+  copper: number
+  /** Experience each party member got. */
+  experience: number
+  /** An armory item that went into the stash, or null. */
+  loot: GearId | null
+  /** The village made grateful because the party helped travellers on the road, or null. */
+  helpedVillage: string | null
+  /** The village whose road the party cleared of bandits, or null. */
+  clearedCamp: string | null
+}
+
+/** True when this adventurer is away on the quest under way. */
+export function isOnQuest(state: GameState, adventurerId: string): boolean {
+  // "?." gives undefined when there's no quest, and "?? false" turns that into false.
+  return state.activeQuest?.party.includes(adventurerId) ?? false
+}
+
+/** True when every party member is down to 0 HP. */
+export function everyoneFell(run: StoryRun): boolean {
+  return run.party.every((id) => (run.hp[id] ?? 0) <= 0)
+}
+
+/** Just the parts of a quest that story effects can change (see StoryRun in story/context.ts). */
+export function storyRunOf(quest: StoryRun): StoryRun {
+  const { party, hp, statBonus, tags, nextFight, supplies, reward } = quest
+  return { party, hp, statBonus, tags, nextFight, supplies, reward }
+}

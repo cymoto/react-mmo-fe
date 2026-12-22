@@ -3,39 +3,28 @@ import { LOCAL_PLAYER, type Action } from '../../core/actions'
 import { applyAction } from '../../core/applyAction'
 import { findUnit, livingUnits } from '../../battle/battleState'
 import { playBattle } from '../../battle/tests/testBattlePlayer'
-import { isBattleStop } from '../battleStop'
-import { createNewGame, type GameState } from '../../core/gameState'
-import { fillQuestBoard } from '../questBoard'
-import { continueQuest, pickChoice, startQuest } from '../questRun'
+import { battleOutcome, hpAfterBattle, isBattleStop } from '../battleStop'
+import type { GameState } from '../../core/gameState'
+import { continueQuest, pickChoice } from '../questRun'
 import { makeTestEvent, makeTestLibrary } from '../story/tests/testStory'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 import { emptyNextFight } from '../story/context'
+import { bram, continueOn, gameWith, mira, pickAt, startWith } from './testQuest'
 
-const strong = { strength: 9, intelligence: 1, agility: 4, wisdom: 2, faith: 1, toughness: 9 }
-const mira = makeTestAdventurer({ id: 'a1', name: 'Mira', stats: strong })
-const bram = makeTestAdventurer({ id: 'a2', name: 'Bram', stats: strong })
 const ambush = makeTestEvent({
   id: 'ambush',
   choices: [{ label: 'Sneak', tags: ['sneaky'], chosen: ['You sneak.', { fight: 'headstart' }, { spawn: 'bone_hound' }] }],
 })
 const library = makeTestLibrary({ events: [ambush], villainTags: { 'the Bone Abbot': ['undead'] } })
 
-function readyGame(adventurers = [mira, bram]): GameState {
-  return fillQuestBoard({ ...createNewGame(0, 3), adventurers }, library)
-}
-
 /** Starts the first quest and takes the first choice at every stop until the battle. */
 function toTheBattle(adventurers = [mira, bram]): GameState {
-  const ready = readyGame(adventurers)
-  let state = startQuest(ready, { type: 'startQuest', offer: ready.questOffers[0].id, party: adventurers.map((a) => a.id), player: LOCAL_PLAYER }, library)
-  while (!state.activeQuest!.battle) {
-    const quest = state.activeQuest!.id
-    state = pickChoice(state, { type: 'pickChoice', quest, choice: 0, player: LOCAL_PLAYER })
-    state = continueQuest(state, { type: 'continueQuest', quest, player: LOCAL_PLAYER }, library)
-  }
+  let state = startWith(gameWith(adventurers, library), adventurers.map((a) => a.id), library)
+  while (!state.activeQuest!.battle) state = continueOn(pickAt(state, 0), library)
   return state
 }
 
+/** Sends a battle command (or "Continue") for the quest under way through applyAction. */
 function send(state: GameState, action: Record<string, unknown>): GameState {
   return applyAction(state, { quest: state.activeQuest!.id, player: LOCAL_PLAYER, ...action } as Action)
 }
@@ -118,5 +107,30 @@ describe('the battle at the end of a quest', () => {
 
   it('plays out the same way twice', () => {
     expect(playBattle(toTheBattle())).toEqual(playBattle(toTheBattle()))
+  })
+})
+
+describe('battleOutcome', () => {
+  it('cheers a win and names who fell', () => {
+    const battle = toTheBattle().activeQuest!.battle!
+    const units = battle.units.map((unit) => (unit.id === 'a2' ? { ...unit, hp: 0 } : unit))
+    expect(battleOutcome({ ...battle, result: 'won', units }, 'the Bone Abbot')).toEqual(['You beat the Bone Abbot!', 'Bram fell in the battle.'])
+  })
+
+  it('gives one line for a loss', () => {
+    const battle = toTheBattle().activeQuest!.battle!
+    expect(battleOutcome({ ...battle, result: 'lost' }, 'the Bone Abbot')).toEqual(['The party fell to the Bone Abbot.'])
+  })
+})
+
+describe('hpAfterBattle', () => {
+  it('copies each party unit’s HP into the quest’s HP list, and leaves the rest alone', () => {
+    const battle = toTheBattle().activeQuest!.battle!
+    const units = battle.units.map((unit) => (unit.id === 'a1' ? { ...unit, hp: 4 } : unit))
+    const hp = hpAfterBattle({ a1: 30, a2: 20, a9: 7 }, { ...battle, units })
+    expect(hp.a1).toBe(4)
+    expect(hp.a2).toBe(units.find((unit) => unit.id === 'a2')!.hp)
+    expect(hp.a9).toBe(7)
+    expect(Object.keys(hp)).not.toContain('boss')
   })
 })

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../../../core/random'
-import { FOLLOW_UP_BOOST, followUpBoost, groupOf, pickEvent, villainFit, VILLAIN_FIT_BOOST } from '../pickEvent'
+import { FOLLOW_UP_BOOST, followUpBoost, groupOf, pickEvent, pickWeightOf, villainFit, VILLAIN_FIT_BOOST } from '../pickEvent'
 import { makeTestEvent } from './testStory'
 
 describe('groupOf', () => {
@@ -69,3 +69,14 @@ describe('follow-up events', () => {
   })
 })
 
+
+describe('pickWeightOf', () => {
+  it('is the weight times the villain boost times the follow-up boost', () => {
+    const plain = makeTestEvent({ weight: 2 })
+    const villainous = makeTestEvent({ weight: 2, tags: ['undead'] })
+    const followUp = makeTestEvent({ weight: 2, tags: ['undead'], requires: { hasTag: 'fed_wolves' } })
+    expect(pickWeightOf(plain, ['undead'])).toBe(2)
+    expect(pickWeightOf(villainous, ['undead'])).toBe(2 * VILLAIN_FIT_BOOST)
+    expect(pickWeightOf(followUp, ['undead'])).toBe(2 * VILLAIN_FIT_BOOST * FOLLOW_UP_BOOST)
+  })
+})

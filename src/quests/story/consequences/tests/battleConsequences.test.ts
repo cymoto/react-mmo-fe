@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { makeTestAdventurer } from '../../../../heroes/tests/testAdventurer'
+import { ENEMIES } from '../../../../config/enemies'
+import { removeLine, spawnLine } from '../battleConsequences'
 import { runSteps } from '../../effects'
 import { makeTestContext } from '../../tests/testContext'
 
@@ -68,5 +70,18 @@ describe('ready', () => {
     runSteps([{ ready: 'ult', to: 'party' }], ctx)
     expect(ctx.run.nextFight.ready).toEqual([{ move: 'ult', adventurer: 'a1' }])
     expect(ctx.lines).toEqual([])
+  })
+})
+
+describe('spawnLine and removeLine', () => {
+  it('say one or many, and name the kind of enemy that comes', () => {
+    expect(spawnLine('bone_hound', 1)).toBe(`One more enemy in the next battle (${ENEMIES.bone_hound.name}).`)
+    expect(spawnLine('bone_hound', 3)).toBe(`3 more enemies in the next battle (${ENEMIES.bone_hound.name} ×3).`)
+    expect(removeLine(1)).toBe('One fewer enemy in the next battle.')
+    expect(removeLine(2)).toBe('2 fewer enemies in the next battle.')
+  })
+
+  it('fall back to the kind’s id for an enemy the game doesn’t know', () => {
+    expect(spawnLine('dragon', 1)).toBe('One more enemy in the next battle (dragon).')
   })
 })

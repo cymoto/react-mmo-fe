@@ -49,5 +49,10 @@ export function pickEvent(
   dice: SeededDice,
 ): StoryEvent | undefined {
   const fresh = pool.filter((event) => !usedGroups.includes(groupOf(event)))
-  return pickWeighted(fresh, (event) => event.weight * villainFit(event, villainTags) * followUpBoost(event), dice)
+  return pickWeighted(fresh, (event) => pickWeightOf(event, villainTags), dice)
+}
+
+/** How big a share an event gets in the pick: its weight, times the villain boost, times the follow-up boost. */
+export function pickWeightOf(event: StoryEvent, villainTags: readonly string[]): number {
+  return event.weight * villainFit(event, villainTags) * followUpBoost(event)
 }

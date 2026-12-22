@@ -27,13 +27,14 @@ export type CheckMode = 'sure' | 'rolled'
 
 type ConditionCheck = (condition: Record<string, unknown>, ctx: StoryContext, mode: CheckMode) => boolean
 
+/** Every kind of condition, by its name (the key that marks it, like "stat" or "hasTag"). */
 const CONDITIONS: Record<string, ConditionCheck> = {
   /** Sure: someone in "who" (default the party) has that stat at least / at most this much. Rolled: a stat roll. */
-  stat: (c, ctx, mode) => (mode === 'rolled' && isStatRoll(c) ? ctx.dice.next() < statRollChanceOf(c, ctx) : membersIn(c.who, ctx).some((member) => statInRange(member, c))),
+  stat: (c, ctx, mode) => (mode === 'rolled' && isStatRoll(c) ? rollsUnder(ctx, () => statRollChanceOf(c, ctx)) : someoneHasStatInRange(c, ctx)),
   /** A seeded roll with chance base + perPoint × the best of that stat in "who". */
-  statChance: (c, ctx) => ctx.dice.next() < statChanceOf(c, ctx),
+  statChance: (c, ctx) => rollsUnder(ctx, () => statChanceOf(c, ctx)),
   /** A seeded coin flip that is true this share of the time. */
-  chance: (c, ctx) => ctx.dice.next() < Number(c.chance),
+  chance: (c, ctx) => rollsUnder(ctx, () => Number(c.chance)),
   /** At least this many voted for the choice. Here the whole party votes. */
   votes: (c, ctx) => ctx.run.party.length >= Number(c.votes),
   /** At least this share of the party voted for it. Here it's always all of them. */
@@ -76,6 +77,18 @@ export function innerConditions(condition: Condition): Condition[] {
   return []
 }
 
+/**
+ * One dice roll: true when it lands under the chance (0 to 1).
+ * The dice roll comes first and the chance is worked out after, because working
+ * out the chance can roll too (a "random" who picks someone). Keep that order,
+ * or saved quests would roll differently.
+ */
+function rollsUnder(ctx: StoryContext, chanceOf: () => number): boolean {
+  const roll = ctx.dice.next()
+  return roll < chanceOf()
+}
+
+/** A list of conditions from loaded JSON, or an empty list when it isn't one. */
 function conditionList(value: unknown): Condition[] {
   return Array.isArray(value) ? (value as Condition[]) : []
 }
@@ -84,6 +97,11 @@ function conditionList(value: unknown): Condition[] {
 export function membersIn(who: unknown, ctx: StoryContext): PartyMember[] {
   const ids = findTargets(typeof who === 'string' ? who : undefined, ctx)
   return partyMembers(ctx).filter((member) => ids.includes(member.id))
+}
+
+/** The sure stat check: someone in "who" has the stat between "atLeast" and "atMost" (either can be left out). */
+function someoneHasStatInRange(c: Record<string, unknown>, ctx: StoryContext): boolean {
+  return membersIn(c.who, ctx).some((member) => statInRange(member, c))
 }
 
 function statInRange(member: PartyMember, c: Record<string, unknown>): boolean {
@@ -97,10 +115,9 @@ function statInRange(member: PartyMember, c: Record<string, unknown>): boolean {
 
 /** base + perPoint × the best value of that stat in "who", kept between 0 and 1. */
 export function statChanceOf(c: Record<string, unknown>, ctx: StoryContext): number {
-  const stat = statForCode(c.statChance)
-  const best = stat ? Math.max(0, ...membersIn(c.who, ctx).map((member) => member.stats[stat])) : 0
+  const best = bestStatValue(c.statChance, c.who, ctx)
   const chance = Number(c.base ?? 0) + Number(c.perPoint ?? 0) * best
-  return Math.min(1, Math.max(0, chance))
+  return keepBetween(0, 1, chance)
 }
 
 /** True for a stat check that becomes a roll inside an "if": one with a need ("atLeast") and no upper limit. */
@@ -114,8 +131,19 @@ export function isStatRoll(c: Record<string, unknown>): boolean {
  * between 5% and 95% (numbers in config/quests.ts).
  */
 export function statRollChanceOf(c: Record<string, unknown>, ctx: StoryContext): number {
-  const stat = statForCode(c.stat)
-  const best = stat ? Math.max(0, ...membersIn(c.who, ctx).map((member) => member.stats[stat])) : 0
+  const best = bestStatValue(c.stat, c.who, ctx)
   const chance = STAT_ROLL_AT_NEED + STAT_ROLL_PER_POINT * (best - Number(c.atLeast))
-  return Math.min(STAT_ROLL_CEILING, Math.max(STAT_ROLL_FLOOR, chance))
+  return keepBetween(STAT_ROLL_FLOOR, STAT_ROLL_CEILING, chance)
+}
+
+/** The highest value of the stat (by its code, like "STR") among the members "who" names; 0 for an unknown stat or nobody. */
+function bestStatValue(code: unknown, who: unknown, ctx: StoryContext): number {
+  const stat = statForCode(code)
+  if (!stat) return 0
+  return Math.max(0, ...membersIn(who, ctx).map((member) => member.stats[stat]))
+}
+
+/** The value, raised to `low` or lowered to `high` if it's outside them. */
+function keepBetween(low: number, high: number, value: number): number {
+  return Math.min(high, Math.max(low, value))
 }

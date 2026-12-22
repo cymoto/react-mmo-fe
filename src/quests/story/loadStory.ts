@@ -78,6 +78,7 @@ class ContentChecker {
     this.runTags = new Set(tagGroups.run ?? [])
   }
 
+  /** An event: its kind, tags, blanks, "requires", 1 to MAX_CHOICES choices, and at least one location it fits. */
   checkEvent(event: StoryEvent, locations: readonly Location[]): boolean {
     this.current = []
     if (!['obstacle', 'discovery'].includes(event.kind)) this.note(`unknown kind "${event.kind}"`)
@@ -91,6 +92,7 @@ class ContentChecker {
     return this.finish(`Event "${event.id}"`)
   }
 
+  /** A shared choice: its needs and forbids tags, and everything a choice is checked for. */
   checkRule(rule: SharedRule): boolean {
     this.current = []
     this.checkTags([...(rule.needs ?? []), ...(rule.forbids ?? [])])
@@ -98,6 +100,7 @@ class ContentChecker {
     return this.finish(`Rule "${rule.id}"`)
   }
 
+  /** A location: its tags, and words for each of its blanks ({spot}, {path}, {cover}). */
   checkLocation(location: Location): boolean {
     this.current = []
     this.checkTags(location.tags)
@@ -112,6 +115,7 @@ class ContentChecker {
     return this.allTags.has(tag)
   }
 
+  /** A choice: its label and its blanks, its tags, its "requires", and every step of both its outcomes. */
   private checkChoice(choice: StoryChoice): void {
     if (typeof choice.label !== 'string') this.note('a choice has no label')
     else this.checkBlanks(choice.label)
@@ -125,11 +129,13 @@ class ContentChecker {
     for (const step of steps) this.checkStep(step)
   }
 
+  /** A step is narration (check its blanks) or an effect (check the effect). */
   private checkStep(step: Step): void {
-    if (typeof step === 'string') {
-      this.checkBlanks(step)
-      return
-    }
+    if (typeof step === 'string') this.checkBlanks(step)
+    else this.checkEffect(step)
+  }
+
+  private checkEffect(step: Record<string, unknown>): void {
     const name = effectName(step)
     if (!name) {
       this.note(`unknown effect ${JSON.stringify(step)}`)
@@ -138,6 +144,11 @@ class ContentChecker {
     if (typeof step.to === 'string' && !isKnownTarget(step.to)) this.note(`unknown target "${step.to}"`)
     // Each effect type checks its own fields and values (see consequences/effectType.ts).
     effectProblems(step).forEach((problem) => this.note(problem))
+    this.checkWhatTheEffectHolds(name, step)
+  }
+
+  /** Some effects hold more content to check: a say's text, an addTag's tag, an if's condition and its two step lists. */
+  private checkWhatTheEffectHolds(name: string, step: Record<string, unknown>): void {
     if (name === 'say') this.checkBlanks(String(step.say))
     if (name === 'addTag') this.checkRunTag(String(step.addTag))
     if (name === 'if') {
@@ -147,6 +158,7 @@ class ContentChecker {
     }
   }
 
+  /** A condition: a kind the game knows, a known "who", a run tag for hasTag, and the same for every condition inside it. */
   private checkCondition(condition: Condition): void {
     if (!isKnownCondition(condition)) {
       this.note(`unknown condition ${JSON.stringify(condition)}`)
@@ -159,16 +171,19 @@ class ContentChecker {
     innerConditions(condition).forEach((inner) => this.checkCondition(inner))
   }
 
+  /** Every tag is on the tag list in pieces.json. */
   private checkTags(tags: readonly string[]): void {
     for (const tag of tags) {
       if (!this.allTags.has(tag)) this.note(`unknown tag "${tag}"`)
     }
   }
 
+  /** The tag is one a quest can pick up (the "run" group), as addTag and hasTag need. */
   private checkRunTag(tag: string): void {
     if (!this.runTags.has(tag)) this.note(`"${tag}" is not a run tag`)
   }
 
+  /** Every {blank} in the text is one the game can fill (see KNOWN_BLANKS). */
   private checkBlanks(text: string): void {
     for (const blank of blanksIn(text)) {
       if (!KNOWN_BLANKS.has(blank)) this.note(`unknown blank {${blank}}`)
@@ -205,6 +220,7 @@ function readEvent(raw: unknown): StoryEvent {
   }
 }
 
+/** A location as written, with weight 1 if it gives none, and empty word lists for missing ones. */
 function readLocation(raw: unknown): Location {
   const l = record(raw)
   const words = record(l.words)
@@ -223,6 +239,7 @@ function readTagGroups(raw: unknown): Record<string, string[]> {
   return groups
 }
 
+/** Each villain's tags, keeping only tags on the tag list (unknown ones are reported). */
 function readVillainTags(raw: unknown, checker: ContentChecker): Record<string, string[]> {
   const result: Record<string, string[]> = {}
   for (const [villain, tags] of Object.entries(record(raw))) {
@@ -234,15 +251,21 @@ function readVillainTags(raw: unknown, checker: ContentChecker): Record<string, 
 }
 
 // Small helpers that turn loaded JSON (which could be anything) into the shape we expect.
+// Each gives back an empty value (no fields, an empty list) instead of failing on a wrong shape.
+
+/** The value as an object of fields, or {} when it isn't a plain object. */
 function record(value: unknown): Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {}
 }
+/** The value as a list, or [] when it isn't one. */
 function list(value: unknown): unknown[] {
   return Array.isArray(value) ? value : []
 }
+/** Only the strings in the value's list. */
 function strings(value: unknown): string[] {
   return list(value).filter((item): item is string => typeof item === 'string')
 }
+/** The value as a list of steps (the loader checks each one). */
 function asSteps(value: unknown): Step[] {
   return list(value) as Step[]
 }

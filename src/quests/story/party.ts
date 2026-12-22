@@ -6,6 +6,7 @@ import { findAdventurer } from '../../heroes/adventurers'
 import { maxHp, STAT_NAMES, type StatName, type Stats } from '../../heroes/stats'
 import type { StoryContext } from './context'
 import type { Words } from './fillBlanks'
+import { nameList } from './nameList'
 import { STAT_CODES } from './statCodes'
 
 export interface PartyMember {
@@ -61,7 +62,7 @@ export function bestAt(members: readonly PartyMember[], stat: StatName): PartyMe
  */
 export function partyWords(ctx: StoryContext): Words {
   const members = partyMembers(ctx)
-  const words: Words = { voters: nameList(members.map((m) => m.name)), voter: randomName(members, ctx) }
+  const words: Words = { voters: partyNames(members), voter: randomName(members, ctx) }
   for (const [code, stat] of Object.entries(STAT_CODES)) {
     words[`best_${code}`] = bestAt(members, stat)?.name ?? NOBODY
   }
@@ -76,9 +77,7 @@ function randomName(members: readonly { name: string }[], ctx: StoryContext): st
 /** What a party blank says if the party is somehow empty. */
 const NOBODY = 'The party'
 
-/** "Mira", "Mira and Bram", "Mira, Bram and Tess". */
-function nameList(names: readonly string[]): string {
-  if (names.length === 0) return NOBODY
-  if (names.length === 1) return names[0]
-  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+/** Everyone's names, like "Mira, Bram and Tess", or NOBODY for an empty party. */
+function partyNames(members: readonly PartyMember[]): string {
+  return members.length === 0 ? NOBODY : nameList(members.map((member) => member.name))
 }

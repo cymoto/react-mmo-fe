@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { makeTestAdventurer } from '../../../heroes/tests/testAdventurer'
-import { checkCondition, isKnownCondition } from '../conditions'
+import { SeededDice } from '../../../core/random'
+import { checkCondition, isKnownCondition, statChanceOf, statRollChanceOf } from '../conditions'
 import { makeTestContext } from './testContext'
 
 const stats = { strength: 1, intelligence: 1, agility: 1, wisdom: 1, faith: 1, toughness: 1 }
@@ -127,5 +128,54 @@ describe('isKnownCondition', () => {
     expect(isKnownCondition({ moonPhase: 'full' })).toBe(false)
     // Quest's class names ("cleric") were turned into stat checks when the events were copied.
     expect(isKnownCondition('cleric')).toBe(false)
+  })
+})
+
+describe('the order of the dice rolls', () => {
+  // Saved quests depend on the dice rolling in the same order every time.
+  const strong = makeTestAdventurer({ id: 'a1', name: 'Mira', stats: { ...stats, strength: 9 } })
+  const weak = makeTestAdventurer({ id: 'a2', name: 'Bram', stats: { ...stats, strength: 1 } })
+
+  it('rolls a stat roll first, and picks a "random" who after', () => {
+    for (let seed = 1; seed < 40; seed++) {
+      const ctx = makeTestContext([strong, weak], seed)
+      const dice = new SeededDice(seed)
+      const roll = dice.next()
+      const best = dice.pickFrom([strong, weak]).stats.strength
+      const expected = roll < Math.min(0.95, Math.max(0.05, 0.6 + 0.1 * (best - 5)))
+      expect(checkCondition({ stat: 'STR', atLeast: 5, who: 'random' }, ctx, 'rolled')).toBe(expected)
+      expect(ctx.dice.seed).toBe(dice.seed)
+    }
+  })
+
+  it('rolls once for a coin flip, and not at all for a sure stat check', () => {
+    const ctx = makeTestContext([strong], 4)
+    const start = ctx.dice.seed
+    checkCondition({ stat: 'STR', atLeast: 5 }, ctx)
+    expect(ctx.dice.seed).toBe(start)
+    checkCondition({ chance: 0.5 }, ctx)
+    expect(ctx.dice.seed).toBe(seedAfterRolls(4, 1))
+  })
+
+  /** The seed dice started from `seed` have after this many rolls. */
+  function seedAfterRolls(seed: number, rolls: number): number {
+    const dice = new SeededDice(seed)
+    for (let i = 0; i < rolls; i++) dice.next()
+    return dice.seed
+  }
+})
+
+describe('statChanceOf and statRollChanceOf', () => {
+  it('work out 0 from an unknown stat code', () => {
+    const ctx = makeTestContext([mira])
+    expect(statChanceOf({ statChance: 'ZZZ', base: 0, perPoint: 0.1 }, ctx)).toBe(0)
+    expect(statRollChanceOf({ stat: 'ZZZ', atLeast: 0 }, ctx)).toBe(0.6)
+  })
+
+  it('keep a statChance between 0 and 1', () => {
+    const ctx = makeTestContext([mira])
+    expect(statChanceOf({ statChance: 'FAI', base: 0.5, perPoint: 0.5 }, ctx)).toBe(1)
+    expect(statChanceOf({ statChance: 'FAI', base: -5, perPoint: 0 }, ctx)).toBe(0)
+    expect(statChanceOf({ statChance: 'FAI', base: 0, perPoint: 0.1 }, ctx)).toBeCloseTo(0.6)
   })
 })

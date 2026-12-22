@@ -14,7 +14,7 @@
 import { checkCondition, conditionName, isStatRoll, membersIn, statChanceOf, statRollChanceOf } from './conditions'
 import type { StoryContext } from './context'
 import { bestAt, partyMembers, type PartyMember } from './party'
-import { STAT_CODES, statForCode } from './statCodes'
+import { statForCode } from './statCodes'
 import type { Condition, Step, StoryChoice } from './types'
 
 /** The chance a choice works (0 to 1), and who and which stat it hangs on, when one does. */
@@ -54,6 +54,7 @@ function checkOf(step: Step): Condition | undefined {
 
 /** The odds a condition is true, or null when it's no gamble (a vote check, a tag). */
 function conditionOdds(condition: Condition, ctx: StoryContext): ChoiceOdds | null {
+  // A plain-string condition (one of Quest's old class names) isn't one this game knows, so it's no gamble.
   if (typeof condition === 'string') return null
   const c = condition as Record<string, unknown>
   const kind = conditionName(condition)
@@ -95,15 +96,21 @@ function withBest(odds: ChoiceOdds, code: unknown, who: unknown, ctx: StoryConte
 /** For a choice with no check: the member a "best_STR"-style target sends, with their stat. */
 function sentForStat(steps: Step[], ctx: StoryContext): ChoiceOdds | null {
   for (const step of steps) {
-    const target = typeof step === 'object' && step !== null ? (step as Record<string, unknown>).to : undefined
-    const code = typeof target === 'string' && target.startsWith('best_') ? target.slice(5) : undefined
+    const code = bestStatCodeIn(step)
     const stat = statForCode(code)
     const best: PartyMember | undefined = stat ? bestAt(partyMembers(ctx), stat) : undefined
-    if (best && stat && code && code in STAT_CODES) return { chance: 1, who: best.name, stat: code, value: best.stats[stat], noCheck: true }
+    if (best && stat && code) return { chance: 1, who: best.name, stat: code, value: best.stats[stat], noCheck: true }
   }
   return null
 }
 
+/** The stat code in a step's "best_" target, like "STR" for { "hurt": 3, "to": "best_STR" }, or undefined. */
+function bestStatCodeIn(step: Step): string | undefined {
+  const target = typeof step === 'object' && step !== null ? step.to : undefined
+  return typeof target === 'string' && target.startsWith('best_') ? target.slice('best_'.length) : undefined
+}
+
+/** The chance kept between 0 and 1, and 0 when it isn't a real number (like a typo in the content). */
 function clamp(chance: number): number {
   return Math.min(1, Math.max(0, Number.isFinite(chance) ? chance : 0))
 }
