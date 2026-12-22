@@ -2,18 +2,15 @@ import { LOCAL_PLAYER } from '../game/actions'
 import type { Adventurer } from '../game/adventurers'
 import { formatCoins } from '../game/coins'
 import { DEITIES, DEITY_IDS, type DeityId } from '../game/deities'
-import { STAT_INFO, STAT_NAMES } from '../game/stats'
 import { spellsOfSchool } from '../game/storeSections'
-import { attributePointPrice, pointsAdded, respecPrice } from '../game/temple'
-import { AdventurerCard } from './AdventurerCard'
 import { SpellForSale } from './SpellForSale'
 import type { Game } from './useGame'
 
 /**
- * The temple, in three parts:
+ * The temple, in two parts:
  * - Miracles: a store to teach miracles (only Heal for now).
  * - Faith: switch which deity each adventurer follows.
- * - Blessings: buy and spend attribute points, or pay for a respec.
+ * (Attribute points and respecs are in the Barracks.)
  */
 export function TempleScreen({ game }: { game: Game }) {
   return (
@@ -24,7 +21,6 @@ export function TempleScreen({ game }: { game: Game }) {
       </p>
       <MiracleStore game={game} />
       <FaithSection game={game} />
-      <BlessingsSection game={game} />
     </section>
   )
 }
@@ -72,31 +68,6 @@ function FaithSection({ game }: { game: Game }) {
   )
 }
 
-/** Attribute points and respecs, on each adventurer's card. */
-function BlessingsSection({ game }: { game: Game }) {
-  const { adventurers } = game.state
-  return (
-    <>
-      <h3 className="section-title">Blessings</h3>
-      {adventurers.length === 0 ? (
-        <NobodyYet />
-      ) : (
-        <ul className="adventurer-list">
-          {adventurers.map((adventurer) => (
-            <AdventurerCard key={adventurer.id} adventurer={adventurer}>
-              <div className="card-controls">
-                <BuyPoint adventurer={adventurer} game={game} />
-                <SpendPoints adventurer={adventurer} game={game} />
-                <Respec adventurer={adventurer} game={game} />
-              </div>
-            </AdventurerCard>
-          ))}
-        </ul>
-      )}
-    </>
-  )
-}
-
 function NobodyYet() {
   return <p className="shop-detail">Nobody yet. Hire someone at the inn.</p>
 }
@@ -105,44 +76,6 @@ function NobodyYet() {
 interface CardPartProps {
   adventurer: Adventurer
   game: Game
-}
-
-/** Pay for one more attribute point. The price goes up each time. */
-function BuyPoint({ adventurer, game }: CardPartProps) {
-  const price = attributePointPrice(adventurer)
-  const buy = () => game.send({ type: 'buyAttributePoint', adventurer: adventurer.id, player: LOCAL_PLAYER })
-  return (
-    <div className="button-row">
-      <span className="shop-detail">
-        Attribute point: <strong>{formatCoins(price)}</strong>
-      </span>
-      <button type="button" className="small-button" onClick={buy} disabled={game.state.copper < price}>
-        Buy
-      </button>
-    </div>
-  )
-}
-
-/** One "+" button per stat, shown only while there are attribute points to spend. */
-function SpendPoints({ adventurer, game }: CardPartProps) {
-  if (adventurer.attributePoints === 0) return null
-  const spend = (stat: string) =>
-    game.send({ type: 'spendAttributePoint', adventurer: adventurer.id, stat, player: LOCAL_PLAYER })
-  return (
-    <div className="button-row">
-      {STAT_NAMES.map((stat) => (
-        <button
-          key={stat}
-          type="button"
-          className="small-button"
-          onClick={() => spend(stat)}
-          title={`Raise ${STAT_INFO[stat].label} by 1`}
-        >
-          +{STAT_INFO[stat].short}
-        </button>
-      ))}
-    </div>
-  )
 }
 
 /** A button per deity. The current one is marked and can't be picked again. */
@@ -166,28 +99,6 @@ function DeityPicker({ adventurer, game }: CardPartProps) {
           </button>
         )
       })}
-    </div>
-  )
-}
-
-/** Put stats back to how they started and get the added points back to spend again. */
-function Respec({ adventurer, game }: CardPartProps) {
-  const price = respecPrice(adventurer)
-  const added = pointsAdded(adventurer)
-  const respec = () => game.send({ type: 'respec', adventurer: adventurer.id, player: LOCAL_PLAYER })
-  return (
-    <div className="button-row">
-      <span className="shop-detail">
-        Respec ({added} points back): <strong>{formatCoins(price)}</strong>
-      </span>
-      <button
-        type="button"
-        className="small-button"
-        onClick={respec}
-        disabled={added === 0 || game.state.copper < price}
-      >
-        Respec
-      </button>
     </div>
   )
 }

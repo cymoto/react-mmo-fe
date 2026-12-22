@@ -1,8 +1,9 @@
 /**
- * The loadout tab: pick an adventurer, then put items on them or take them off.
+ * The barracks: pick an adventurer, then level them up and change their gear.
  *
  * The first page lists every adventurer. Clicking one opens a page with just
- * them and every item you own. Items their stats are too low for are greyed
+ * them: buying and spending attribute points, a respec, and every item you
+ * own to put on or take off. Items their stats are too low for are greyed
  * out. Which adventurer is open is screen state only (useState), not saved.
  */
 import { useState } from 'react'
@@ -12,15 +13,16 @@ import { gearInfo } from '../game/gear'
 import { loadoutItems, type LoadoutItem } from '../game/loadout'
 import { AdventurerCard } from './AdventurerCard'
 import { GearItemDetails } from './GearItemDetails'
+import { LevelUpControls } from './LevelUpControls'
 import type { Game } from './useGame'
 
-export function LoadoutScreen({ game }: { game: Game }) {
+export function BarracksScreen({ game }: { game: Game }) {
   const [openId, setOpenId] = useState<string | null>(null)
   // If the open adventurer was dismissed, this finds nobody and the list shows again.
   const open = openId ? findAdventurer(game.state.adventurers, openId) : undefined
   return (
-    <section className="panel" aria-labelledby="loadout-title">
-      <h2 id="loadout-title">Loadout</h2>
+    <section className="panel" aria-labelledby="barracks-title">
+      <h2 id="barracks-title">Barracks</h2>
       {open ? (
         <AdventurerLoadout adventurer={open} game={game} onBack={() => setOpenId(null)} />
       ) : (
@@ -36,7 +38,7 @@ function AdventurerPicker({ game, onPick }: { game: Game; onPick: (id: string) =
   if (adventurers.length === 0) return <p className="shop-detail">Nobody yet. Hire someone at the inn.</p>
   return (
     <>
-      <p className="shop-detail">Pick an adventurer to change their gear.</p>
+      <p className="shop-detail">Pick an adventurer to level them up or change their gear.</p>
       <ul className="adventurer-list">
         {adventurers.map((adventurer) => (
           <AdventurerCard key={adventurer.id} adventurer={adventurer} showGearArt onClick={() => onPick(adventurer.id)} />
@@ -46,7 +48,7 @@ function AdventurerPicker({ game, onPick }: { game: Game; onPick: (id: string) =
   )
 }
 
-/** One adventurer and every item you own, each with Equip or Take off. */
+/** One adventurer: levelling up, then every item you own, each with Equip or Take off. */
 function AdventurerLoadout({ adventurer, game, onBack }: { adventurer: Adventurer; game: Game; onBack: () => void }) {
   const items = loadoutItems(game.state, adventurer)
   return (
@@ -57,6 +59,8 @@ function AdventurerLoadout({ adventurer, game, onBack }: { adventurer: Adventure
       <ul className="adventurer-list loadout-hero">
         <AdventurerCard adventurer={adventurer} showGearArt />
       </ul>
+      <h3 className="section-title">Level up</h3>
+      <LevelUpControls adventurer={adventurer} game={game} />
       <h3 className="section-title">Your items</h3>
       {items.length === 0 ? (
         <p className="shop-detail">You don't own any items yet. Buy some at the armory.</p>

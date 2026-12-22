@@ -2,16 +2,15 @@ import { LOCAL_PLAYER } from '../game/actions'
 import { formatCoins } from '../game/coins'
 import { gearPrice, type GearId } from '../game/gear'
 import { gearCounts } from '../game/loadout'
-import { GEAR_SECTIONS, gearInSection, spellsOfSchool } from '../game/storeSections'
+import { GEAR_SECTIONS, gearInSection } from '../game/storeSections'
 import { GearItemDetails } from './GearItemDetails'
-import { SpellForSale } from './SpellForSale'
 import type { Game } from './useGame'
 
 /**
  * The armory: buy weapons and armor, in sections (melee weapons, ranged
- * weapons, armor), and teach spells. Each item says how many you own and how
- * many of those are being worn. Bought items wait in the stash until you put
- * them on someone in the Loadout tab.
+ * weapons, armor). Each item says how many you own and how many of those are
+ * being worn. Bought items wait in the stash until you put them on someone
+ * in the Barracks.
  */
 export function ArmoryScreen({ game }: { game: Game }) {
   return (
@@ -20,7 +19,7 @@ export function ArmoryScreen({ game }: { game: Game }) {
       <p className="income">
         You have <strong>{formatCoins(game.state.copper)}</strong>
       </p>
-      <p className="shop-detail">Put items on your adventurers in the Loadout tab.</p>
+      <p className="shop-detail">Put items on your adventurers in the Barracks.</p>
       {GEAR_SECTIONS.map((section) => (
         <div key={section.id}>
           <h3 className="section-title">{section.title}</h3>
@@ -31,13 +30,6 @@ export function ArmoryScreen({ game }: { game: Game }) {
           </ul>
         </div>
       ))}
-      <h3 className="section-title">Spells</h3>
-      <p className="shop-detail">Spells need Intelligence to learn and Agility to cast, and armor takes Agility away.</p>
-      <ul className="shop-list">
-        {spellsOfSchool('spell').map((spell) => (
-          <SpellForSale key={spell} spell={spell} game={game} />
-        ))}
-      </ul>
     </section>
   )
 }

@@ -2,7 +2,7 @@
  * One spell or miracle in a store: its picture, what it does and needs, its
  * price, and a "Teach" button per adventurer. A spell is learned by one
  * adventurer at a time, so each adventurer gets their own button.
- * The armory sells spells this way, and the temple sells miracles.
+ * The magic academy sells spells this way, and the temple sells miracles.
  */
 import { LOCAL_PLAYER } from '../game/actions'
 import type { Adventurer } from '../game/adventurers'

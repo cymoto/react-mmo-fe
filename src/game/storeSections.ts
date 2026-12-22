@@ -1,8 +1,9 @@
 /**
  * How the stores group what they sell.
  *
- * The armory has three gear sections (melee weapons, ranged weapons, armor)
- * and sells spells. The temple sells miracles. Both just ask for their part here.
+ * The armory has three gear sections (melee weapons, ranged weapons, armor).
+ * The magic academy sells spells and the temple sells miracles. Each screen
+ * just asks for its part here.
  */
 import { SPELL_IDS, SPELLS, type SpellId, type SpellInfo } from './battle/spells'
 import { GEAR_IDS, gearInfo, type GearId } from './gear'
@@ -28,7 +29,7 @@ export function gearInSection(section: GearSection): GearId[] {
   return GEAR_IDS.filter((id) => gearSection(id) === section)
 }
 
-/** Spells (the armory sells them) or miracles (the temple sells them). */
+/** Spells (the magic academy sells them) or miracles (the temple sells them). */
 export function spellsOfSchool(school: SpellInfo['school']): SpellId[] {
   return SPELL_IDS.filter((spell) => SPELLS[spell].school === school)
 }
