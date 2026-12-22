@@ -69,6 +69,7 @@ function ResultNotice({ result, game }: { result: QuestResult; game: Game }) {
               </>
             )}
             .
+            {result.helpedVillage && <> Word of your help on the road reached {result.helpedVillage}, which is grateful for a while.</>}
           </>
         ) : (
           <>Everyone fell on {result.name}. The party came home with nothing.</>

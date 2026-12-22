@@ -137,6 +137,10 @@ body {
 
 .away-notice p { margin: 0; }
 .away-notice strong { color: var(--teal); }
+.village-mood { margin: 0 0 8px; font-weight: 600; }
+.village-mood-festival,
+.village-mood-grateful { color: var(--teal); }
+.village-mood-sickness { color: #f87171; }
 .away-events { margin: 0; padding-left: 1.2rem; }
 
 /* Shared look for buttons: teal fill like the tabs. */

@@ -16,6 +16,9 @@ export const MAX_PARTY = 4
 /** The chance that a quest also brings home one armory item (0.5 = 50%). */
 export const LOOT_CHANCE = 0.5
 
+/** The tag an event gives a quest when the party helps travellers. Coming home with it makes a village grateful (see map/villageMoods.ts). */
+export const HELPED_TRAVELLERS_TAG = 'helped_travellers'
+
 /**
  * Stat rolls: a stat check inside an event ("if STR at least 5") is a roll, not a sure thing.
  * The best in the party at that stat rolls. Having exactly the needed stat gives this chance,

@@ -53,7 +53,8 @@
     },
     "run": {
       "wolf_friends": "the party fed the hungry wolves",
-      "skeleton_scout": "the honest deserter scouts for the party"
+      "skeleton_scout": "the honest deserter scouts for the party",
+      "helped_travellers": "the party helped travellers on the road; a village is grateful when the party comes home"
     }
   },
   "locations": [

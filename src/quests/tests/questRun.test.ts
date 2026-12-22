@@ -3,6 +3,7 @@ import { LOCAL_PLAYER } from '../../core/actions'
 import { playBattle } from '../../battle/tests/testBattlePlayer'
 import { createNewGame, type GameState } from '../../core/gameState'
 import { fillQuestBoard } from '../questBoard'
+import { HELPED_TRAVELLERS_TAG } from '../../config/quests'
 import { continueQuest, isOnQuest, MAX_PARTY, pickChoice, startQuest } from '../questRun'
 import { maxHp } from '../../heroes/stats'
 import { makeTestEvent, makeTestLibrary } from '../story/tests/testStory'
@@ -205,3 +206,36 @@ describe('continueQuest', () => {
     expect(ended.adventurers).toEqual(state.adventurers)
   })
 })
+
+describe('helping travellers', () => {
+  const helpful = makeTestEvent({
+    id: 'traveller',
+    title: 'A traveller',
+    choices: [{ label: 'Help', tags: ['kind'], chosen: ['You help.', { addTag: HELPED_TRAVELLERS_TAG }] }],
+  })
+  const kindLibrary = makeTestLibrary({ events: [helpful] })
+
+  /** Picks the first choice at every stop and plays every battle, until the party is home. */
+  function playAll(state: GameState, lib = library): GameState {
+    let current = state
+    const nextStop = (game: GameState) => continueQuest(game, { type: 'continueQuest', quest: game.activeQuest!.id, player: LOCAL_PLAYER }, lib)
+    while (current.activeQuest) current = nextStop(current.activeQuest.battle ? playBattle(current) : pick(current, 0))
+    return current
+  }
+
+  it('makes a village grateful when the party comes home', () => {
+    const state = fillQuestBoard({ ...createNewGame(0, 3), adventurers: [mira] }, kindLibrary)
+    const started = startQuest(state, { type: 'startQuest', offer: state.questOffers[0].id, party: ['a1'], player: LOCAL_PLAYER }, kindLibrary)
+    const game = playAll(started, kindLibrary)
+    const grateful = game.map.villages.filter((village) => village.mood?.kind === 'grateful')
+    expect(grateful).toHaveLength(1)
+    expect(game.questResult?.helpedVillage).toBe(grateful[0].name)
+  })
+
+  it('does nothing for a party that never helped anyone', () => {
+    const ended = playAll(start(readyGame()))
+    expect(ended.map.villages.some((village) => village.mood?.kind === 'grateful')).toBe(false)
+    expect(ended.questResult?.helpedVillage).toBeNull()
+  })
+})
+

@@ -312,4 +312,13 @@ describe('save format', () => {
     expect(upgraded.version).toBe(SAVE_VERSION)
     expect(upgraded.activeQuest?.battle?.map.forests).toEqual([])
   })
+
+  it('upgrades a version 22 save: every village is in no mood', () => {
+    const game = createNewGame(1000)
+    const villages = game.map.villages.map(({ mood: _mood, ...village }) => village)
+    const oldSave = JSON.stringify({ ...game, version: 22, map: { ...game.map, villages } })
+    const upgraded = readSave(oldSave)!
+    expect(upgraded.version).toBe(SAVE_VERSION)
+    expect(upgraded.map.villages.every((village) => village.mood === null)).toBe(true)
+  })
 })

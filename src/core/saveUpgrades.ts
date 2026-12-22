@@ -42,6 +42,7 @@ const UPGRADES: Record<number, (data: SaveData) => SaveData> = {
   19: upgradeToVersion20,
   20: upgradeToVersion21,
   21: upgradeToVersion22,
+  22: upgradeToVersion23,
 }
 
 /** If the data is an older save, fills in what newer versions added, one version at a time. Anything else passes through. */
@@ -396,6 +397,15 @@ function upgradeToVersion22(data: SaveData): SaveData {
   const battle = isRecord(quest) && isRecord(quest.battle) ? quest.battle : null
   if (!battle || !isRecord(battle.map)) return { ...data, version: 22 }
   return { ...data, version: 22, activeQuest: { ...(quest as Record<string, unknown>), battle: { ...battle, map: { ...battle.map, forests: [] } } } }
+}
+
+/** Version 23 added village moods (festivals, sicknesses, grateful villages). Every village starts in none. */
+function upgradeToVersion23(data: SaveData): SaveData {
+  const map = data.map
+  if (!isRecord(map) || !Array.isArray(map.villages)) return { ...data, version: 23 }
+  const villages = map.villages.map((village) => (isRecord(village) ? { ...village, mood: null } : village))
+  const questResult = isRecord(data.questResult) ? { ...data.questResult, helpedVillage: null } : data.questResult
+  return { ...data, version: 23, map: { ...map, villages }, questResult }
 }
 
 /** A quest under way from before supplies, given none (and so is its battle, whose units use no ammo). */

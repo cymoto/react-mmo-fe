@@ -31,6 +31,9 @@ import { STORY } from './story/library'
 import type { ComposedEvent, StoryEvent, StoryLibrary } from './story/types'
 import { MAX_PARTY, LOOT_CHANCE } from '../config/quests'
 import type { Supplies } from '../map/resources'
+import { HELPED_TRAVELLERS_TAG } from '../config/quests'
+import { moodStartLine, withMood } from '../map/villageMoods'
+import { addMapLog, replaceVillage } from '../map/worldMap'
 import { returnSupplies, takeSuppliesForQuest } from './questSupplies'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
@@ -72,6 +75,8 @@ export interface QuestResult {
   experience: number
   /** An armory item that went into the stash, or null. */
   loot: GearId | null
+  /** The village made grateful because the party helped travellers on the road, or null. */
+  helpedVillage: string | null
 }
 
 /** True when this adventurer is away on the quest under way. */
@@ -231,20 +236,31 @@ function comeHome(state: GameState, quest: ActiveQuest): GameState {
   // Unused supplies come back to the kingdom whether the quest was won or lost.
   const restocked = returnSupplies(state, quest.supplies)
   if (everyoneFell(quest)) {
-    const result: QuestResult = { name: quest.name, cameHome: false, copper: 0, experience: 0, loot: null }
+    const result: QuestResult = { name: quest.name, cameHome: false, copper: 0, experience: 0, loot: null, helpedVillage: null }
     return { ...restocked, activeQuest: null, questResult: result }
   }
 
-  const loot = rollLoot(new SeededDice(quest.seed))
-  const result: QuestResult = { name: quest.name, cameHome: true, ...quest.reward, loot }
+  const dice = new SeededDice(quest.seed)
+  const loot = rollLoot(dice)
+  const thanked = quest.tags.includes(HELPED_TRAVELLERS_TAG) ? thankedVillage(restocked, dice) : null
+  const result: QuestResult = { name: quest.name, cameHome: true, ...quest.reward, loot, helpedVillage: thanked?.name ?? null }
   return {
     ...restocked,
+    map: thanked ? thanked.map : restocked.map,
     copper: state.copper + quest.reward.copper,
     adventurers: giveExperience(state.adventurers, quest.party, quest.reward.experience),
     stash: loot ? [...state.stash, loot] : state.stash,
     activeQuest: null,
     questResult: result,
   }
+}
+
+/** The party helped travellers, so word reaches a village (picked at random), which turns grateful. */
+function thankedVillage(state: GameState, dice: SeededDice): { name: string; map: GameState['map'] } {
+  const village = dice.pickFrom(state.map.villages)
+  const grateful = withMood(village, 'grateful', state.map.clock)
+  const map = addMapLog(replaceVillage(state.map, grateful), moodStartLine(village, 'grateful'))
+  return { name: village.name, map }
 }
 
 /** Half the time, one random armory item. */

@@ -1,6 +1,7 @@
 /**
  * The panel for the village the player clicked: what it has stored, its
- * buildings (with a Build button for each), its stockpile, and its raid chances.
+ * buildings (with a Build button for each), its stockpile, its raid chances,
+ * and any festival, sickness or grateful mood going on.
  */
 import { BUILDINGS } from '../../config/buildings'
 import { CONVOY_EVERY_MS, CONVOY_MIN_TRIP_SECONDS, GARRISON_RAID_KEEP, STABLE_TRIP_KEEP } from '../../config/map'
@@ -9,6 +10,7 @@ import { formatCoins } from '../../economy/coins'
 import { defenseChance, roadRaidChance, villageRaidChance } from '../../map/raids'
 import { BUILDING_KINDS, RESOURCE_KINDS, RESOURCE_LABELS, type BuildingKind, type ResourceKind } from '../../map/resources'
 import { buildingCost, type Village } from '../../map/villages'
+import { describeMood } from '../../map/villageMoods'
 import { formatDuration } from '../formatDuration'
 import type { Game } from '../useGame'
 import { rateText, ResourceAmount, ResourceIcon } from './ResourceIcon'
@@ -18,6 +20,7 @@ export function VillagePanel({ game, village }: { game: Game; village: Village }
   return (
     <div className="village-panel">
       <h3>{village.name}</h3>
+      {village.mood && <p className={`village-mood village-mood-${village.mood.kind}`}>{describeMood(village.mood, game.state.map.clock)}</p>}
       <p className="shop-detail">
         Stored:{' '}
         {RESOURCE_KINDS.map((kind) => (

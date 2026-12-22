@@ -8,6 +8,7 @@
  */
 import { BUILDINGS } from '../config/buildings'
 import { BUILDING_KINDS, emptyResources, type BuildingKind, type Resources } from './resources'
+import { moodOutput, type VillageMood } from './villageMoods'
 
 export interface Village {
   /** "v1" to "v5". */
@@ -19,10 +20,12 @@ export interface Village {
   stored: Resources
   /** How much of each resource it keeps when a convoy leaves. */
   stockpile: Resources
+  /** A festival, a sickness or a grateful mood going on right now, or null (see villageMoods.ts). */
+  mood: VillageMood | null
 }
 
 export function newVillage(id: string, name: string): Village {
-  return { id, name, buildings: noBuildings(), stored: emptyResources(), stockpile: emptyResources() }
+  return { id, name, buildings: noBuildings(), stored: emptyResources(), stockpile: emptyResources(), mood: null }
 }
 
 function noBuildings(): Record<BuildingKind, number> {
@@ -31,12 +34,13 @@ function noBuildings(): Record<BuildingKind, number> {
   return buildings
 }
 
-/** How much of each resource the village makes each second. */
+/** How much of each resource the village makes each second (more during a festival, less in a sickness). */
 export function villageRates(village: Village): Resources {
   const rates = emptyResources()
+  const mood = moodOutput(village)
   for (const kind of BUILDING_KINDS) {
     const info = BUILDINGS[kind]
-    if (info.makes) rates[info.makes] += village.buildings[kind] * info.perSecond
+    if (info.makes) rates[info.makes] += village.buildings[kind] * info.perSecond * mood
   }
   return rates
 }

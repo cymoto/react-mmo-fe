@@ -32,8 +32,9 @@ import { SeededDice } from './random'
  * Version 20 added the map's tally and a fuller away report.
  * Version 21 added Haste and Ice Wall (a unit's Haste turns, a battle's ice).
  * Version 22 added forests to battle maps.
+ * Version 23 added village moods, and the village a quest's help on the road made grateful.
  */
-export const SAVE_VERSION = 22
+export const SAVE_VERSION = 23
 
 /** What happened while the game was closed, shown once on Home. */
 export interface AwayEarnings {

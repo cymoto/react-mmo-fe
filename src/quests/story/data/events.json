@@ -318,6 +318,9 @@
                   "fight": "headstart"
                 }
               ]
+            },
+            {
+              "addTag": "helped_travellers"
             }
           ],
           "outvoted": [
@@ -368,6 +371,9 @@
               "stat": "FAI",
               "add": 2,
               "to": "best_FAI"
+            },
+            {
+              "addTag": "helped_travellers"
             }
           ],
           "outvoted": [
@@ -878,6 +884,9 @@
               "stat": "STR",
               "add": 3,
               "to": "voters"
+            },
+            {
+              "addTag": "helped_travellers"
             }
           ],
           "outvoted": [
@@ -3072,6 +3081,9 @@
             },
             {
               "boss": 5
+            },
+            {
+              "addTag": "helped_travellers"
             }
           ],
           "outvoted": [
@@ -3094,6 +3106,9 @@
             {
               "heal": 5,
               "to": "random_voter"
+            },
+            {
+              "addTag": "helped_travellers"
             }
           ],
           "outvoted": [

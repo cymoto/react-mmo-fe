@@ -8,6 +8,9 @@
  *   may beat the raiders off), then sends a convoy with everything above its stockpile.
  * - When a convoy reaches the kingdom, it may have been robbed on the way;
  *   if not, its copper goes to the player and its supplies to the kingdom.
+ * - When a village's mood (a festival, a sickness, being grateful) runs out,
+ *   it ends. And at convoy time, a village in no mood may get a festival or a
+ *   sickness (see villageMoods.ts).
  *
  * Walking event by event means running it once for 3 hours gives the same
  * result as running it every second for 3 hours. The rolls use the seeded dice.
@@ -20,6 +23,7 @@ import { defenseChance, roadRaidChance, villageRaidChance } from './raids'
 import { addSupplies, emptyResources, excessOver, isEmpty, takeSupplies } from './resources'
 import { addMapLog, counted, findVillage, replaceVillage, type WorldMap } from './worldMap'
 import { produce } from './villages'
+import { moodEndLine, moodIsOver, moodStartLine, rollVillageEvent, withMood } from './villageMoods'
 
 /** The game after the map has been worked out up to `now`. Nothing changes if `now` is before the map's clock. */
 export function advanceWorld(state: GameState, now: number): GameState {
@@ -41,10 +45,11 @@ interface World {
   copper: number
 }
 
-/** The next time convoys leave, or the next convoy arrival if that's sooner. */
+/** The next time convoys leave, or the next convoy arrival or end of a village mood if that's sooner. */
 function nextEventTime(map: WorldMap): number {
   const nextDeparture = (Math.floor(map.clock / CONVOY_EVERY_MS) + 1) * CONVOY_EVERY_MS
-  return Math.min(nextDeparture, ...map.convoys.map((convoy) => convoy.arrivesAt))
+  const moodEnds = map.villages.flatMap((village) => (village.mood ? [village.mood.endsAt] : []))
+  return Math.min(nextDeparture, ...map.convoys.map((convoy) => convoy.arrivesAt), ...moodEnds)
 }
 
 /** Every village makes things from the map's clock up to `until`. */
@@ -54,9 +59,9 @@ function passTime(world: World, until: number): World {
   return { ...world, map: { ...world.map, villages, clock: until } }
 }
 
-/** Convoys arriving at this moment, then (if it's time for convoys to leave) raids and new convoys. */
+/** Moods running out, convoys arriving at this moment, then (if it's time for convoys to leave) festivals, raids and new convoys. */
 function runEventsAt(world: World, time: number, dice: SeededDice): World {
-  let result = world
+  let result = { ...world, map: endMoods(world.map, time) }
   for (const convoy of world.map.convoys.filter((c) => c.arrivesAt <= time)) result = arrive(result, convoy, dice)
   if (time % CONVOY_EVERY_MS === 0) {
     for (const village of result.map.villages) result = convoyTime(result, village.id, time, dice)
@@ -77,9 +82,25 @@ function arrive(world: World, convoy: Convoy, dice: SeededDice): World {
   return { copper: world.copper + left.copper, map: counted(addMapLog(delivered, `A convoy from ${name} arrived.`), 'convoysArrived') }
 }
 
-/** When convoys are due to leave, raiders may hit the village; then it sends what's above its stockpile. */
+/** Every village mood whose time is up ends, with a line of news. */
+function endMoods(map: WorldMap, time: number): WorldMap {
+  let result = map
+  for (const village of map.villages.filter((v) => moodIsOver(v, time))) {
+    result = addMapLog(replaceVillage(result, { ...village, mood: null }), moodEndLine(village, village.mood!.kind))
+  }
+  return result
+}
+
+/** A village in no mood may get a festival or a sickness. */
+function maybeStartMood(map: WorldMap, villageId: string, time: number, dice: SeededDice): WorldMap {
+  const village = findVillage(map, villageId)!
+  const kind = rollVillageEvent(village, dice)
+  return kind ? addMapLog(replaceVillage(map, withMood(village, kind, time)), moodStartLine(village, kind)) : map
+}
+
+/** When convoys are due to leave: maybe a festival or sickness starts, raiders may hit the village, then it sends what's above its stockpile. */
 function convoyTime(world: World, villageId: string, time: number, dice: SeededDice): World {
-  let map = world.map
+  let map = maybeStartMood(world.map, villageId, time, dice)
   let village = findVillage(map, villageId)!
   // Raiders only bother with a village that has something to take.
   if (!isEmpty(village.stored) && dice.next() < villageRaidChance(village)) {
