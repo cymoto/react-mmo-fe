@@ -2,19 +2,53 @@
  * The Info tab: every weapon, armor, spell, miracle and enemy kind, with its
  * picture and what it does. The text comes from src/info/encyclopedia.ts,
  * which reads the config files, so it always matches the game.
+ *
+ * It has two pages, picked with the buttons at the top: the encyclopedia,
+ * and Animations (every sprite animation playing, see AnimationsPage.tsx).
  */
+import { useState } from 'react'
 import { enemyUnit } from '../battle/units'
 import type { SpellId } from '../battle/spells'
 import { infoSections, type InfoEntry, type InfoSection } from '../info/encyclopedia'
 import type { GearId } from '../gear/gear'
+import { AnimationsPage } from './AnimationsPage'
 import { gearArt, spellArt } from './art'
 import { UnitSprite } from './battle/UnitSprite'
 
+/** The pages the Info tab can show. */
+const INFO_PAGES = ['Encyclopedia', 'Animations'] as const
+type InfoPage = (typeof INFO_PAGES)[number]
+
 export function InfoScreen() {
-  const sections = infoSections()
+  // Which page is open. useState keeps it while the tab is open; leaving the tab resets it.
+  const [page, setPage] = useState<InfoPage>('Encyclopedia')
   return (
     <section className="panel" aria-labelledby="info-title">
       <h2 id="info-title">Info</h2>
+      <InfoPagePicker current={page} onPick={setPage} />
+      {page === 'Encyclopedia' ? <EncyclopediaPage /> : <AnimationsPage />}
+    </section>
+  )
+}
+
+/** The buttons that switch between the Info tab's pages. The open one is highlighted. */
+function InfoPagePicker({ current, onPick }: { current: InfoPage; onPick: (page: InfoPage) => void }) {
+  return (
+    <nav className="tabs info-pages" aria-label="Info pages">
+      {INFO_PAGES.map((name) => (
+        <button key={name} type="button" className={name === current ? 'tab tab-active' : 'tab'} onClick={() => onPick(name)}>
+          {name}
+        </button>
+      ))}
+    </nav>
+  )
+}
+
+/** Every weapon, armor, spell, miracle and enemy, with jump links to each section. */
+function EncyclopediaPage() {
+  const sections = infoSections()
+  return (
+    <>
       {/* Links that jump down the page to each section. */}
       <nav className="button-row info-jumps" aria-label="Sections">
         {sections.map((section) => (
@@ -26,7 +60,7 @@ export function InfoScreen() {
       {sections.map((section) => (
         <InfoSectionList key={section.id} section={section} />
       ))}
-    </section>
+    </>
   )
 }
 

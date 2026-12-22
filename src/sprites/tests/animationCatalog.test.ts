@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest'
+import { animationGroups, type CatalogLayout } from '../animationCatalog'
+
+// A tiny made-up layout: two hero rows, two enemy rows, one of each sheet.
+const layout: CatalogLayout = {
+  frame: 48,
+  framesPerRow: 4,
+  heroRows: ['idle', 'swing'],
+  enemyRows: ['idle', 'attack'],
+  armor: ['plate-armor'],
+  weapons: [{ id: 'short-sword', row: 'swing' }],
+  enemies: ['skeleton'],
+  effects: [{ id: 'arrow', size: 24, frames: 4 }],
+}
+
+// Names come from the game's config in the real screen; here a stand-in.
+const names = { gear: (id: string) => `Gear ${id}`, enemy: (id: string) => `Enemy ${id}`, effect: (id: string) => `Effect ${id}` }
+
+const groups = animationGroups(layout, names)
+const group = (id: string) => groups.find((g) => g.id === id)!
+
+describe('animationGroups', () => {
+  it('lists the groups in order: body, armor, weapons, enemies, effects', () => {
+    expect(groups.map((g) => g.id)).toEqual(['body', 'armor', 'weapons', 'enemies', 'effects'])
+  })
+
+  it('shows the bare body playing every hero row', () => {
+    expect(group('body').entries).toEqual([
+      { type: 'figure', key: 'body', label: 'Body', layers: [{ kind: 'body' }], rows: ['idle', 'swing'] },
+    ])
+  })
+
+  it('shows each armor worn over the body, playing every hero row', () => {
+    expect(group('armor').entries).toEqual([
+      {
+        type: 'figure',
+        key: 'armor-plate-armor',
+        label: 'Gear plate-armor',
+        layers: [{ kind: 'body' }, { kind: 'armor', id: 'plate-armor' }],
+        rows: ['idle', 'swing'],
+      },
+    ])
+  })
+
+  it('shows each weapon held by the body, playing every hero row', () => {
+    expect(group('weapons').entries[0]).toMatchObject({
+      key: 'weapons-short-sword',
+      label: 'Gear short-sword',
+      layers: [{ kind: 'body' }, { kind: 'weapons', id: 'short-sword' }],
+      rows: ['idle', 'swing'],
+    })
+  })
+
+  it('shows each enemy playing its own rows', () => {
+    expect(group('enemies').entries[0]).toMatchObject({
+      key: 'enemies-skeleton',
+      label: 'Enemy skeleton',
+      layers: [{ kind: 'enemies', id: 'skeleton' }],
+      rows: ['idle', 'attack'],
+    })
+  })
+
+  it('shows each projectile or spell effect on its own', () => {
+    expect(group('effects').entries).toEqual([
+      { type: 'effect', key: 'effects-arrow', label: 'Effect arrow', effect: { id: 'arrow', size: 24, frames: 4 } },
+    ])
+  })
+})
+
+describe('the real layout', () => {
+  it('has a group entry for every sheet listed in layout.json', async () => {
+    const real = (await import('../../../public/art/sprites/layout.json')).default as CatalogLayout
+    const counts = animationGroups(real, names).map((g) => g.entries.length)
+    expect(counts).toEqual([1, real.armor.length, real.weapons.length, real.enemies.length, real.effects.length])
+  })
+})

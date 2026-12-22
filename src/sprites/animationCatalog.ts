@@ -1,0 +1,90 @@
+/**
+ * The list behind the Info tab's Animations page: every animation the game
+ * has, grouped and labeled, so you can watch them all in one place.
+ *
+ * - Body: the bare hero body playing every hero row (idle, walk, swing, ...).
+ * - Armor: each armor worn over the body, playing every hero row.
+ * - Weapons: each weapon in the body's hand, playing every hero row.
+ * - Enemies: each enemy playing its own rows (idle, attack).
+ * - Effects: each flying shot or spell glow, on its own.
+ *
+ * Pure: the caller passes the layout (public/art/sprites/layout.json) and a
+ * way to look up names, so this never reads files and is easy to test.
+ * Which picture each layer uses (custom or placeholder) is decided later,
+ * when the page draws it.
+ */
+import type { EffectSheet, SpriteLayout } from './spriteSheets'
+import type { SpriteLayer } from './unitSprites'
+
+/** The parts of layout.json this needs: the frame grid plus the list of every sheet. */
+export interface CatalogLayout extends SpriteLayout {
+  armor: string[]
+  /** Each weapon, with the row it attacks with (the row isn't needed here, every row is shown). */
+  weapons: { id: string; row: string }[]
+  enemies: string[]
+  effects: EffectSheet[]
+}
+
+/** How to turn an id into a name people read, like "plate-armor" into "Plate armor". */
+export interface NameLookup {
+  gear: (id: string) => string
+  enemy: (id: string) => string
+  effect: (id: string) => string
+}
+
+/** A character (layers stacked bottom first) and the rows to play, one figure per row. */
+export interface FigureAnimation {
+  type: 'figure'
+  key: string
+  label: string
+  layers: SpriteLayer[]
+  rows: string[]
+}
+
+/** A shot or spell effect, played from its own one-row sheet. */
+export interface EffectAnimation {
+  type: 'effect'
+  key: string
+  label: string
+  effect: EffectSheet
+}
+
+export type AnimationEntry = FigureAnimation | EffectAnimation
+
+/** One heading on the page, like "Armor", and what's under it. */
+export interface AnimationGroup {
+  id: 'body' | 'armor' | 'weapons' | 'enemies' | 'effects'
+  title: string
+  entries: AnimationEntry[]
+}
+
+/** Every animation, in the order the page shows them. */
+export function animationGroups(layout: CatalogLayout, names: NameLookup): AnimationGroup[] {
+  return [
+    { id: 'body', title: 'Body', entries: [bodyEntry(layout)] },
+    { id: 'armor', title: 'Armor', entries: layout.armor.map((id) => heroLayerEntry(layout, 'armor', id, names.gear(id))) },
+    { id: 'weapons', title: 'Weapons', entries: layout.weapons.map(({ id }) => heroLayerEntry(layout, 'weapons', id, names.gear(id))) },
+    { id: 'enemies', title: 'Enemies', entries: layout.enemies.map((id) => enemyEntry(layout, id, names.enemy(id))) },
+    { id: 'effects', title: 'Effects', entries: layout.effects.map((effect) => effectEntry(effect, names.effect(effect.id))) },
+  ]
+}
+
+/** The bare body, so the base animations can be seen with nothing on top. */
+function bodyEntry(layout: CatalogLayout): FigureAnimation {
+  return { type: 'figure', key: 'body', label: 'Body', layers: [{ kind: 'body' }], rows: layout.heroRows }
+}
+
+/** One armor or weapon sheet, drawn over the body so it's seen the way it looks in a battle. */
+function heroLayerEntry(layout: CatalogLayout, kind: 'armor' | 'weapons', id: string, label: string): FigureAnimation {
+  return { type: 'figure', key: `${kind}-${id}`, label, layers: [{ kind: 'body' }, { kind, id }], rows: layout.heroRows }
+}
+
+/** One enemy: its sheet is the whole figure, so it's a single layer. */
+function enemyEntry(layout: CatalogLayout, id: string, label: string): FigureAnimation {
+  return { type: 'figure', key: `enemies-${id}`, label, layers: [{ kind: 'enemies', id }], rows: layout.enemyRows }
+}
+
+/** One effect sheet. */
+function effectEntry(effect: EffectSheet, label: string): EffectAnimation {
+  return { type: 'effect', key: `effects-${effect.id}`, label, effect }
+}

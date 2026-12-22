@@ -696,6 +696,25 @@ body {
 .info-enemy { display: flex; width: 64px; height: 64px; flex: none; }
 .info-enemy svg { width: 100%; height: 100%; }
 
+/* The Info tab's Animations page: one card per character or effect, one looping figure per animation row. */
+.info-pages { margin-bottom: 12px; }
+.anim-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.anim-card { flex-direction: column; align-items: flex-start; }
+.anim-card h4 { margin: 0; color: var(--teal); }
+.anim-rows { display: flex; flex-wrap: wrap; gap: 12px; }
+.anim-cell { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; }
+.anim-cell figcaption { color: var(--soft); font-size: 12px; }
+.anim-figure { display: flex; width: 96px; height: 96px; }
+.anim-effect {
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  animation-name: sprite-frames;
+  animation-iteration-count: infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-effect { animation: none; }
+}
+
 /* An enemy's weapon sits on its left (toward the party), flipped to point that way. */
 .gear-figure-weapon.enemy-weapon { right: auto; left: -12%; transform: scaleX(-1); }
 
