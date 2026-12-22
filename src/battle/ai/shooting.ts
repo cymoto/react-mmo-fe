@@ -24,7 +24,12 @@ import { distance, neighbors, tileKey, type Tile } from '../grid'
 import type { BattleUnit } from '../units'
 import { livingAllies, livingPlayers, stepCounter } from './battleView'
 import { hasTag } from './brain'
-import { canHitFrom, endOf, tileToAttack, walkablePaths, type Path } from './movement'
+import { endOf, tileToAttack, walkablePaths, type Path } from './movement'
+import { compareScoreLists } from './ranking'
+import { canHitFrom, canShootSomeoneFrom } from './reach'
+
+/** Counts steps from one fixed tile to any tile (see stepCounter in battleView.ts). */
+type StepCounter = (to: Tile) => number
 
 /** The tile this ranged unit should end its walk on this turn. */
 export function tileToShoot(battle: Battle, unit: BattleUnit, target: BattleUnit, moveRange: number): Tile {
@@ -32,11 +37,6 @@ export function tileToShoot(battle: Battle, unit: BattleUnit, target: BattleUnit
   const shots = walkablePaths(battle, unit, moveRange).filter((path) => canShootSomeoneFrom(battle, unit, endOf(path)))
   if (shots.length === 0) return tileToAttack(battle, unit, target, moveRange)
   return endOf(lowestScore(shots, shootingScore(battle, unit, target)))
-}
-
-/** True if the unit, standing on `tile`, could shoot at least one adventurer. */
-export function canShootSomeoneFrom(battle: Battle, unit: BattleUnit, tile: Tile): boolean {
-  return livingPlayers(battle).some((player) => canHitFrom(battle.map, tile, unit, player))
 }
 
 /**
@@ -71,17 +71,25 @@ export function behindGuardianTest(battle: Battle, unit: BattleUnit): (tile: Til
   return (tile) => {
     const fromHero = nearestCounter(fromHeroes, tile)
     if (!fromHero || fromHero(tile) === Infinity) return false
-    return fromGuardians.some((guardian) => {
-      const stepsToTile = guardian.steps(tile)
-      const isClose = stepsToTile > 0 && stepsToTile <= BEHIND_GUARDIAN_MAX_STEPS
-      return isClose && fromHero(guardian.tile) + stepsToTile === fromHero(tile)
-    })
+    return fromGuardians.some((guardian) => shieldsTile(guardian, fromHero, tile))
   }
 }
 
-/** The step counter (one per adventurer) that gives the fewest steps to `tile`. */
-function nearestCounter(counters: ((to: Tile) => number)[], tile: Tile): ((to: Tile) => number) | undefined {
-  return counters.reduce<((to: Tile) => number) | undefined>((best, counter) => (!best || counter(tile) < best(tile) ? counter : best), undefined)
+/**
+ * True if this guardian shields `tile` from the adventurer whose steps
+ * `fromHero` counts: the guardian is close to the tile (but not on it), and
+ * walking hero -> guardian -> tile is no longer than hero -> tile, so the
+ * guardian stands right on the hero's way in.
+ */
+function shieldsTile(guardian: { tile: Tile; steps: StepCounter }, fromHero: StepCounter, tile: Tile): boolean {
+  const guardianToTile = guardian.steps(tile)
+  const isClose = guardianToTile > 0 && guardianToTile <= BEHIND_GUARDIAN_MAX_STEPS
+  return isClose && fromHero(guardian.tile) + guardianToTile === fromHero(tile)
+}
+
+/** The step counter (one per adventurer) that gives the fewest steps to `tile`. The first one wins a tie. */
+function nearestCounter(counters: StepCounter[], tile: Tile): StepCounter | undefined {
+  return counters.reduce<StepCounter | undefined>((best, counter) => (!best || counter(tile) < best(tile) ? counter : best), undefined)
 }
 
 /** The ranking from the top of this file, as a function from a walk to its list of numbers. */
@@ -89,16 +97,17 @@ function shootingScore(battle: Battle, unit: BattleUnit, target: BattleUnit): (p
   const reach = meleeReach(battle)
   const isBehindGuardian = behindGuardianTest(battle, unit)
   const heroes = livingPlayers(battle)
-  const flag = (yes: boolean) => (yes ? 1 : 0)
+  // 1 for a tile that has the problem, 0 for one that doesn't, so tiles without it sort first.
+  const penaltyIf = (hasProblem: boolean) => (hasProblem ? 1 : 0)
 
   return (path) => {
     const tile = endOf(path)
     return [
-      flag(heroes.some((hero) => distance(hero.tile, tile) === 1)),
-      flag(!canHitFrom(battle.map, tile, unit, target)),
-      flag(reach.has(tileKey(tile))),
-      flag(!isBehindGuardian(tile)),
-      path.length - 1,
+      penaltyIf(heroes.some((hero) => distance(hero.tile, tile) === 1)), // a. right next to an adventurer
+      penaltyIf(!canHitFrom(battle.map, tile, unit, target)), // b. no shot at the favorite target
+      penaltyIf(reach.has(tileKey(tile))), // c. inside the adventurers' melee reach next turn
+      penaltyIf(!isBehindGuardian(tile)), // d. not behind a guardian
+      path.length - 1, // e. steps walked (the path includes the starting tile)
     ]
   }
 }
@@ -106,13 +115,5 @@ function shootingScore(battle: Battle, unit: BattleUnit, target: BattleUnit): (p
 /** The walk with the lowest score, comparing the numbers in order. The first one found wins a tie. */
 function lowestScore(paths: Path[], score: (path: Path) => number[]): Path {
   const scored = paths.map((path) => ({ path, score: score(path) }))
-  return scored.reduce((best, each) => (compareScores(each.score, best.score) < 0 ? each : best)).path
-}
-
-/** Compares two lists of numbers: the first number that differs decides. */
-function compareScores(a: number[], b: number[]): number {
-  for (let i = 0; i < a.length; i++) {
-    if (a[i] !== b[i]) return a[i] - b[i]
-  }
-  return 0
+  return scored.reduce((best, each) => (compareScoreLists(each.score, best.score) < 0 ? each : best)).path
 }

@@ -31,6 +31,10 @@ describe('attackRowFor', () => {
     expect(attackRowFor(makeTestUnit({ weapon: null }), 'attacks', weaponRows)).toBe('swing')
   })
 
+  it('swings a weapon that names no row of its own', () => {
+    expect(attackRowFor(makeTestUnit({ weapon: 'short-sword' }), 'attacks', {})).toBe('swing')
+  })
+
   it('a hero casting a spell or miracle plays the cast row', () => {
     expect(attackRowFor(makeTestUnit({ weapon: 'short-sword' }), 'casts Heal', weaponRows)).toBe('cast')
   })

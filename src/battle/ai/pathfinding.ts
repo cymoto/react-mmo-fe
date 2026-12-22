@@ -20,18 +20,36 @@
  * units block the way; allies can be walked past but not stood on.
  */
 import { unitAt, type Battle } from '../battleState'
-import { distance, hasLineOfSight, isBlocked, neighbors, tileKey, type Tile } from '../grid'
+import { isBlocked, neighbors, tileKey, type Tile } from '../grid'
 import type { BattleUnit } from '../units'
+import { everyTile } from './battleView'
+import { canHitFrom, isFreeFor } from './reach'
 
 /**
  * For any tile, the steps `unit` would need from there to reach a tile
  * from where it can hit `target`. Infinity means it can't get there at all.
  */
 export function stepsToHit(battle: Battle, unit: BattleUnit, target: BattleUnit): (from: Tile) => number {
-  const steps = new Map<string, number>()
-  let frontier = hittingTiles(battle, unit, target)
-  for (const tile of frontier) steps.set(tileKey(tile), 0)
+  const steps = distanceField(battle, unit, hittingTiles(battle, unit, target))
+  return (from) => steps.get(tileKey(from)) ?? Infinity
+}
 
+/** True if `unit` has some path to a tile from where it can hit `target`. */
+export function hasPathToHit(battle: Battle, unit: BattleUnit, target: BattleUnit): boolean {
+  return stepsToHit(battle, unit, target)(unit.tile) < Infinity
+}
+
+/**
+ * The breadth-first search itself. Every goal tile starts at 0 steps; each
+ * round, every tile reached last round passes "my steps + 1" on to the
+ * neighbors nobody has reached yet. The result maps tile keys to steps;
+ * tiles that never got reached aren't in it.
+ */
+function distanceField(battle: Battle, unit: BattleUnit, goals: Tile[]): Map<string, number> {
+  const steps = new Map<string, number>()
+  for (const tile of goals) steps.set(tileKey(tile), 0)
+
+  let frontier = goals // the tiles reached in the last round
   while (frontier.length > 0) {
     const nextFrontier: Tile[] = []
     for (const tile of frontier) {
@@ -43,23 +61,14 @@ export function stepsToHit(battle: Battle, unit: BattleUnit, target: BattleUnit)
     }
     frontier = nextFrontier
   }
-  return (from) => steps.get(tileKey(from)) ?? Infinity
-}
-
-/** True if `unit` has some path to a tile from where it can hit `target`. */
-export function hasPathToHit(battle: Battle, unit: BattleUnit, target: BattleUnit): boolean {
-  return stepsToHit(battle, unit, target)(unit.tile) < Infinity
+  return steps
 }
 
 /** Every tile the unit could stop on and hit the target from: in range with a clear line of sight, walkable, and free (or where it already stands). */
 function hittingTiles(battle: Battle, unit: BattleUnit, target: BattleUnit): Tile[] {
-  return allTiles(battle).filter((tile) => {
-    const standing = unitAt(battle, tile)
-    const isFree = !standing || standing.id === unit.id
-    const steps = distance(tile, target.tile)
-    const inReach = steps >= unit.minAttackRange && steps <= unit.attackRange && (unit.arcs || hasLineOfSight(battle.map, tile, target.tile))
-    return inReach && !isBlocked(battle.map, tile) && isFree
-  })
+  return everyTile(battle.map).filter(
+    (tile) => canHitFrom(battle.map, tile, unit, target) && !isBlocked(battle.map, tile) && isFreeFor(battle, tile, unit),
+  )
 }
 
 /** Mountains, lakes and the other side's living units block the way. Allies don't. */
@@ -67,12 +76,4 @@ function canWalkThrough(battle: Battle, unit: BattleUnit, tile: Tile): boolean {
   if (isBlocked(battle.map, tile)) return false
   const standing = unitAt(battle, tile)
   return !standing || standing.side === unit.side
-}
-
-function allTiles(battle: Battle): Tile[] {
-  const tiles: Tile[] = []
-  for (let y = 0; y < battle.map.rows; y++) {
-    for (let x = 0; x < battle.map.cols; x++) tiles.push({ x, y })
-  }
-  return tiles
 }

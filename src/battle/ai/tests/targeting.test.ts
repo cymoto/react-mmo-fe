@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { makeTestBattle } from '../../tests/testBattle'
 import { chooseTarget } from '../targeting'
-import { makeEnemy, makePlayer } from './testAi'
+import { makeEnemy, makePlayer, testMap } from './testAi'
 
 // Mira is close but healthy and can't cast. Bram is far, hurt, and a strong caster.
 const mira = makePlayer('mira', 3, 0, { hp: 20, spellPower: 0 })
@@ -39,7 +39,7 @@ describe('chooseTarget', () => {
     const walls = [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 1 }]
     const shutIn = makePlayer('bram', 0, 0, { hp: 1, spellPower: 9 })
     const open = makePlayer('mira', 0, 5, { hp: 20 })
-    const battleWith = (...units: Parameters<typeof makeTestBattle>[0]) => makeTestBattle(units, { map: { cols: 8, rows: 6, walls, lakes: [], forests: [] } })
+    const battleWith = (...units: Parameters<typeof makeTestBattle>[0]) => makeTestBattle(units, { map: testMap(walls) })
 
     it('a brute picks someone it can reach, even if they are further away', () => {
       const skeleton = makeEnemy('e1', 3, 0, ['brute'])
@@ -52,7 +52,7 @@ describe('chooseTarget', () => {
     })
 
     it('an adventurer blocking a corridor counts: the assassin goes for the blocker instead', () => {
-      const corridor = { cols: 8, rows: 6, walls: [1, 2, 3, 4, 5, 6, 7].map((x) => ({ x, y: 1 })), lakes: [], forests: [] }
+      const corridor = testMap([1, 2, 3, 4, 5, 6, 7].map((x) => ({ x, y: 1 })))
       const weakBehind = makePlayer('bram', 0, 0, { hp: 1 })
       const blocker = makePlayer('mira', 3, 0, { hp: 20 })
       const hound = makeEnemy('e1', 7, 0, ['assassin'])

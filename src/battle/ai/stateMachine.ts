@@ -16,12 +16,13 @@
  *    and a guardian holds a narrow gap (90) rather than guarding in the open
  *    (80) whenever there's a gap worth holding.
  * To change how enemies behave, change the priorities or add a rule.
+ * The numbers the rules use (how hurt, how close) live in src/config/ai.ts.
  */
 import { FLEE_AT_HP_SHARE, KITE_WHEN_HERO_WITHIN, SENTRY_WAKE_STEPS } from '../../config/ai'
 import type { Battle } from '../battleState'
 import { distance } from '../grid'
 import type { BattleUnit } from '../units'
-import { livingPlayers, protectedAllies, stepCounter } from './battleView'
+import { isRanged, livingPlayers, protectedAllies, stepCounter } from './battleView'
 import { brainOf, hasTag, type AiMode } from './brain'
 import { chokepointToHold } from './chokepoints'
 
@@ -33,28 +34,30 @@ export interface ModeRule {
   applies: (battle: Battle, unit: BattleUnit) => boolean
 }
 
-// The numbers live in src/config/ai.ts; they're passed on here for anyone who reads them from this file.
-export { FLEE_AT_HP_SHARE, SENTRY_WAKE_STEPS }
-
 export const MODE_RULES: ModeRule[] = [
-  { mode: 'fleeing', priority: 100, applies: (_battle, unit) => hasTag(unit, 'coward') && isBadlyHurt(unit) },
+  { mode: 'fleeing', priority: 100, applies: (_battle, unit) => hasTag(unit, 'coward') && isHurtEnoughToFlee(unit) },
   { mode: 'holding', priority: 90, applies: (battle, unit) => hasTag(unit, 'guardian') && chokepointToHold(battle, unit) !== null },
   { mode: 'guarding', priority: 80, applies: (battle, unit) => hasTag(unit, 'guardian') && protectedAllies(battle, unit).length > 0 },
   { mode: 'kiting', priority: 65, applies: (battle, unit) => hasTag(unit, 'skirmisher') && isRanged(unit) && isCrowded(battle, unit) },
   { mode: 'shooting', priority: 60, applies: (_battle, unit) => isRanged(unit) },
+  // The fallback: always applies, so every enemy gets some mode.
   { mode: 'attacking', priority: 0, applies: () => true },
 ]
 
 /** The mode this enemy acts in this turn. */
 export function nextMode(battle: Battle, unit: BattleUnit): AiMode {
-  if (brainOf(unit).mode === 'waiting' && !shouldWakeUp(battle, unit)) return 'waiting'
-  const byPriority = [...MODE_RULES].sort((a, b) => b.priority - a.priority)
-  return byPriority.find((rule) => rule.applies(battle, unit))!.mode
+  if (isStillAsleep(battle, unit)) return 'waiting'
+  return rulesHighestPriorityFirst().find((rule) => rule.applies(battle, unit))!.mode
 }
 
-/** True for an enemy that hits from further than the tile next to it: archers, riflemen, mages. */
-function isRanged(unit: BattleUnit): boolean {
-  return unit.attackRange >= 2
+/** A copy of MODE_RULES sorted from the highest priority down. (Sorting is stable, so equal priorities keep their list order.) */
+function rulesHighestPriorityFirst(): ModeRule[] {
+  return [...MODE_RULES].sort((a, b) => b.priority - a.priority)
+}
+
+/** True for a sentry that was waiting last turn and has nothing to wake it up yet. */
+function isStillAsleep(battle: Battle, unit: BattleUnit): boolean {
+  return brainOf(unit).mode === 'waiting' && !shouldWakeUp(battle, unit)
 }
 
 /** True when an adventurer is within KITE_WHEN_HERO_WITHIN tiles (right next to it, by default). */
@@ -62,13 +65,23 @@ function isCrowded(battle: Battle, unit: BattleUnit): boolean {
   return livingPlayers(battle).some((player) => distance(player.tile, unit.tile) <= KITE_WHEN_HERO_WITHIN)
 }
 
-function isBadlyHurt(unit: BattleUnit): boolean {
+/** True once the unit is down to FLEE_AT_HP_SHARE of its max HP (a third, by default) or less. */
+function isHurtEnoughToFlee(unit: BattleUnit): boolean {
   return unit.hp <= unit.maxHp * FLEE_AT_HP_SHARE
 }
 
-/** A sentry wakes up when it's been hurt or an adventurer walks close. */
+/** A sentry wakes up when it's been hurt or an adventurer walks within SENTRY_WAKE_STEPS steps. */
 function shouldWakeUp(battle: Battle, unit: BattleUnit): boolean {
+  return isHurt(unit) || isPlayerWithinWakeSteps(battle, unit)
+}
+
+/** True if the unit has lost any HP. */
+function isHurt(unit: BattleUnit): boolean {
+  return unit.hp < unit.maxHp
+}
+
+/** True if some adventurer is within SENTRY_WAKE_STEPS steps of the unit, walking around walls. */
+function isPlayerWithinWakeSteps(battle: Battle, unit: BattleUnit): boolean {
   const stepsFromSentry = stepCounter(battle, unit.tile)
-  const someoneClose = livingPlayers(battle).some((player) => stepsFromSentry(player.tile) <= SENTRY_WAKE_STEPS)
-  return unit.hp < unit.maxHp || someoneClose
+  return livingPlayers(battle).some((player) => stepsFromSentry(player.tile) <= SENTRY_WAKE_STEPS)
 }

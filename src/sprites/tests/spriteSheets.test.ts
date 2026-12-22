@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { customSheetUrl, effectSheetSize, effectSheetUrl, frameStyle, placeholderSheetUrl, sheetSize, spriteSheetUrl, type SpriteLayout } from '../spriteSheets'
+import { customSheetUrl, effectSheetSize, effectSheetUrl, frameStyle, placeholderSheetUrl, rowsOf, sheetSize, spriteSheetUrl, type SpriteLayout } from '../spriteSheets'
 
 // A small layout like public/art/sprites/layout.json: 48 x 48 frames, 4 to a row.
 const LAYOUT: SpriteLayout = {
@@ -43,6 +43,14 @@ describe('spriteSheetUrl', () => {
 
   it('needs an id for every kind but the body', () => {
     expect(() => spriteSheetUrl('armor', undefined, custom)).toThrow(/needs an id/)
+  })
+})
+
+describe('rowsOf', () => {
+  it('gives enemy sheets their own rows and every hero layer the shared ones', () => {
+    expect(rowsOf(LAYOUT, 'enemies')).toEqual(['idle', 'attack'])
+    expect(rowsOf(LAYOUT, 'body')).toEqual(LAYOUT.heroRows)
+    expect(rowsOf(LAYOUT, 'weapons')).toEqual(LAYOUT.heroRows)
   })
 })
 
@@ -105,6 +113,10 @@ describe('effect sheets', () => {
     const custom = new Set(['/art/sprites/custom/effects/arrow.png'])
     expect(effectSheetUrl('arrow', custom)).toBe('/art/sprites/custom/effects/arrow.png')
     expect(effectSheetUrl('fireball', custom)).toBe('/art/sprites/effects/fireball.png')
+  })
+
+  it('needs an effect id', () => {
+    expect(() => placeholderSheetUrl('effects')).toThrow(/needs an id/)
   })
 
   it('is one row: as many frames across as it has, each its own size square', () => {

@@ -1,17 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { makeTestBattle } from '../../tests/testBattle'
-import { distance, type Tile } from '../../grid'
+import { distance, tileKey } from '../../grid'
 import { findUnit, type Battle } from '../../battleState'
 import { raiseIce } from '../../iceWall'
 import { stepsToEverywhere } from '../../paths'
 import { decideTurn } from '../decideTurn'
-import { makeEnemy, makePlayer, playEnemyTurn } from './testAi'
-
-/** Mountains down column 3, open only on the rows in `gaps`. */
-function mapWithGaps(gaps: number[]) {
-  const walls = [0, 1, 2, 3, 4, 5].filter((y) => !gaps.includes(y)).map((y): Tile => ({ x: 3, y }))
-  return { cols: 8, rows: 6, walls, lakes: [], forests: [] }
-}
+import { makeEnemy, makePlayer, mapWithGaps, playEnemyTurn } from './testAi'
 
 const gap = { x: 3, y: 2 }
 const archer = makeEnemy('e1', 7, 2, ['vulnerable'], { attackRange: 3 })
@@ -45,7 +39,7 @@ describe('a guardian holding a chokepoint', () => {
     const plan = decideTurn(battleWith([makePlayer('a1', 0, 2), archer, makeEnemy('e2', 7, 5, ['guardian'])]), 'e2')
     const stepsToGap = stepsToEverywhere(map, gap)
     expect(plan.mode).toBe('holding')
-    expect(stepsToGap.get(`${plan.moveTo.x},${plan.moveTo.y}`)).toBe(7 - 3)
+    expect(stepsToGap.get(tileKey(plan.moveTo))).toBe(7 - 3)
   })
 
   it('with two gaps, two guardians each hold one', () => {

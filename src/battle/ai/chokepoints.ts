@@ -21,11 +21,12 @@
  * Everything here is pure: it only reads the map and the units.
  */
 import { CHOKEPOINT_MAX_OPEN_SIDES, CHOKEPOINT_MIN_DETOUR } from '../../config/ai'
-import { unitAt, type Battle } from '../battleState'
+import type { Battle } from '../battleState'
 import { isBlocked, neighbors, sameTile, tileKey, type BattleMap, type Tile } from '../grid'
 import { stepsToEverywhere } from '../paths'
 import type { BattleUnit } from '../units'
-import { livingPlayers, protectedAllies, stepCounter } from './battleView'
+import { everyTile, livingPlayers, protectedAllies, stepCounter } from './battleView'
+import { isFreeFor } from './reach'
 
 /** A chokepoint, and how many adventurer-to-ally walks it cuts (more is a better place to stand). */
 export interface Chokepoint {
@@ -64,12 +65,15 @@ export function chokepointToHold(battle: Battle, guardian: BattleUnit): Tile | n
   const heroes = livingPlayers(battle).map((hero) => hero.tile)
   const allies = protectedAllies(battle, guardian).map((ally) => ally.tile)
   const stepsFromGuardian = stepCounter(battle, guardian.tile)
-  const choices = findChokepoints(battle.map, heroes, allies).filter(
-    (point) => stepsFromGuardian(point.tile) < Infinity && isFreeFor(battle, point.tile, guardian),
-  )
+  const canTake = (point: Chokepoint) => stepsFromGuardian(point.tile) < Infinity && isFreeFor(battle, point.tile, guardian)
+  const choices = findChokepoints(battle.map, heroes, allies).filter(canTake)
   if (choices.length === 0) return null
-  const better = (a: Chokepoint, b: Chokepoint) => b.walksCut - a.walksCut || stepsFromGuardian(a.tile) - stepsFromGuardian(b.tile)
-  return [...choices].sort(better)[0].tile
+
+  // Sort with the best first: most walks cut, then the shortest walk for the guardian.
+  // (Every choice is reachable, so the step counts are real numbers and subtracting is safe.)
+  const mostWalksCutThenNearest = (a: Chokepoint, b: Chokepoint) =>
+    b.walksCut - a.walksCut || stepsFromGuardian(a.tile) - stepsFromGuardian(b.tile)
+  return [...choices].sort(mostWalksCutThenNearest)[0].tile
 }
 
 /** One adventurer's walk to one ally: where it starts, where it ends, and how many steps it takes now. */
@@ -94,34 +98,32 @@ function walksBetween(map: BattleMap, heroes: Tile[], allies: Tile[]): Walk[] {
 
 /** How many of the walks get at least CHOKEPOINT_MIN_DETOUR steps longer (or impossible) with `tile` blocked. */
 function walksCutBy(map: BattleMap, tile: Tile, walks: Walk[]): number {
-  const blocked = withMountainOn(map, tile)
-  const stepsFrom = new Map<string, Map<string, number>>()
+  const stepsWithTileBlocked = stepCounterCache(withMountainOn(map, tile))
   return walks.filter((walk) => {
-    if (!stepsFrom.has(tileKey(walk.from))) stepsFrom.set(tileKey(walk.from), stepsToEverywhere(blocked, walk.from))
-    const stepsNow = stepsFrom.get(tileKey(walk.from))!.get(tileKey(walk.to)) ?? Infinity
+    const stepsNow = stepsWithTileBlocked(walk.from, walk.to)
     return stepsNow - walk.steps >= CHOKEPOINT_MIN_DETOUR
   }).length
 }
 
+/**
+ * Steps from one tile to another on `map` (Infinity if there's no way).
+ * Several walks often start from the same hero, so each starting tile's
+ * breadth-first search is done once and kept.
+ */
+function stepCounterCache(map: BattleMap): (from: Tile, to: Tile) => number {
+  const stepsFrom = new Map<string, Map<string, number>>()
+  return (from, to) => {
+    if (!stepsFrom.has(tileKey(from))) stepsFrom.set(tileKey(from), stepsToEverywhere(map, from))
+    return stepsFrom.get(tileKey(from))!.get(tileKey(to)) ?? Infinity
+  }
+}
+
 /** The walkable tiles with few open sides: gaps and corridors. */
 function narrowTiles(map: BattleMap): Tile[] {
-  const tiles: Tile[] = []
-  for (let y = 0; y < map.rows; y++) {
-    for (let x = 0; x < map.cols; x++) {
-      const tile = { x, y }
-      if (!isBlocked(map, tile) && openSides(map, tile) <= CHOKEPOINT_MAX_OPEN_SIDES) tiles.push(tile)
-    }
-  }
-  return tiles
+  return everyTile(map).filter((tile) => !isBlocked(map, tile) && openSides(map, tile) <= CHOKEPOINT_MAX_OPEN_SIDES)
 }
 
 /** A copy of the map with one more mountain, to see what happens if a tile were blocked. */
 function withMountainOn(map: BattleMap, tile: Tile): BattleMap {
   return { ...map, walls: [...map.walls, tile] }
-}
-
-/** True if nobody but this unit stands on the tile. */
-function isFreeFor(battle: Battle, tile: Tile, unit: BattleUnit): boolean {
-  const standing = unitAt(battle, tile)
-  return !standing || standing.id === unit.id
 }
