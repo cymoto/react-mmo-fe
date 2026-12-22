@@ -9,7 +9,7 @@ import { MAX_PARTY, type QuestResult } from '../quests/questRun'
 import { capitalize } from './capitalize'
 import { HeroPortrait } from './HeroPortrait'
 import { ResourceAmounts } from './map/ResourceIcon'
-import { stillHired, togglePick } from './partyPicks'
+import { startingPicks, stillHired, togglePick } from './partyPicks'
 import { QuestStop } from './QuestStop'
 import type { Game } from './useGame'
 
@@ -33,7 +33,8 @@ function QuestBoard({ game }: { game: Game }) {
   const { state } = game
   // Which adventurers are picked to go. useState keeps the list between redraws; it's only
   // screen state (the rules hear about it when Start is pressed), so it isn't saved.
-  const [picked, setPicked] = useState<string[]>([])
+  // It starts with everyone picked when they all fit in one party (the function runs once, when the board opens).
+  const [picked, setPicked] = useState<string[]>(() => startingPicks(state.adventurers, MAX_PARTY))
   // Forget anyone who has since been dismissed.
   const party = stillHired(picked, state.adventurers)
 

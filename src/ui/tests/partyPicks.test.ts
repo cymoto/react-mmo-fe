@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Adventurer } from '../../heroes/adventurers'
-import { stillHired, togglePick } from '../partyPicks'
+import { startingPicks, stillHired, togglePick } from '../partyPicks'
 
 describe('togglePick', () => {
   it('adds someone not picked at the end', () => {
@@ -16,5 +16,18 @@ describe('stillHired', () => {
   it('drops picks who have since been dismissed, keeping the order', () => {
     const roster = [{ id: 'a3' }, { id: 'a1' }] as Adventurer[]
     expect(stillHired(['a1', 'a2', 'a3'], roster)).toEqual(['a1', 'a3'])
+  })
+})
+
+describe('startingPicks', () => {
+  const roster = (count: number) => Array.from({ length: count }, (_, i) => ({ id: `a${i + 1}` }) as Adventurer)
+
+  it('picks everyone when they all fit in one party (4 or fewer)', () => {
+    expect(startingPicks(roster(3), 4)).toEqual(['a1', 'a2', 'a3'])
+    expect(startingPicks(roster(4), 4)).toEqual(['a1', 'a2', 'a3', 'a4'])
+  })
+
+  it('picks nobody when there are more than fit, so you choose', () => {
+    expect(startingPicks(roster(5), 4)).toEqual([])
   })
 })
