@@ -25,7 +25,7 @@ import {
   type EffectMotion,
   type EffectUse,
 } from '../config/effects'
-import type { FightScene } from './scenes'
+import { CAST_ACTION_PREFIX, type FightScene } from './scenes'
 import { SPELL_IDS, SPELLS } from './spells'
 
 export type { EffectId, EffectMotion }
@@ -107,8 +107,8 @@ function attackEffect(actor: EffectActor): EffectId {
 
 /** "casts Fireball" -> the Fireball effect, found by the spell's name. Undefined for anything else. */
 function spellUse(action: string): EffectUse | undefined {
-  if (!action.startsWith('casts ')) return undefined
-  const name = action.slice('casts '.length)
+  if (!action.startsWith(CAST_ACTION_PREFIX)) return undefined
+  const name = action.slice(CAST_ACTION_PREFIX.length)
   const id = SPELL_IDS.find((spell) => SPELLS[spell].name === name)
   return id ? SPELL_EFFECTS[id] : undefined
 }

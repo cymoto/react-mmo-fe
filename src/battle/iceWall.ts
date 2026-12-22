@@ -16,7 +16,7 @@
  * battle's `ice` list remembers which walls are ice and when each melts.
  */
 import { ICE_WALL_LENGTH, ICE_WALL_TURNS } from '../config/spells'
-import type { Battle } from './battleState'
+import { unitAt, type Battle } from './battleState'
 import { isBlocked, isInside, sameTile, type Tile } from './grid'
 import type { BattleUnit } from './units'
 
@@ -28,13 +28,13 @@ export interface IceTile {
 
 /** True if ice could rise on the tile: on the map, not a mountain or lake, and nobody standing there. */
 export function canFreeze(battle: Battle, tile: Tile): boolean {
-  const occupied = battle.units.some((unit) => unit.hp > 0 && sameTile(unit.tile, tile))
-  return isInside(battle.map, tile) && !isBlocked(battle.map, tile) && !occupied
+  return isInside(battle.map, tile) && !isBlocked(battle.map, tile) && !unitAt(battle, tile)
 }
 
 /** The tiles that would turn to ice if the caster aimed at `at` (none if `at` itself can't freeze). */
 export function iceTilesFor(battle: Battle, caster: BattleUnit, at: Tile): Tile[] {
   if (!canFreeze(battle, at)) return []
+  // The wall is centred on `at` and runs across the caster's line of aim, half its length each way.
   const across = wallDirection(caster.tile, at)
   const half = Math.floor(ICE_WALL_LENGTH / 2)
   const tiles: Tile[] = []

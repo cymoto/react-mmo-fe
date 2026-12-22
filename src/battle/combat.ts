@@ -27,10 +27,12 @@ export { BASE_DAMAGE, DODGE_PER_AGILITY, MAX_DODGE, MAX_DAMAGE_SPREAD, SPREAD_CU
 
 export type DamageKind = 'physical' | 'magic'
 
+/** A physical hit's damage before the roll: 3 + attack - the target's defense, at least 1. */
 export function physicalDamage(attacker: BattleUnit, target: BattleUnit): number {
   return atLeastOne(BASE_DAMAGE + attacker.attack - target.defense)
 }
 
+/** A magic attack's damage before the roll: 3 + spell power - the target's resistance, at least 1. */
 export function magicDamage(attacker: BattleUnit, target: BattleUnit): number {
   return magicDamageFrom(attacker.spellPower, target)
 }
@@ -68,6 +70,7 @@ export function damageRange(base: number, attacker: BattleUnit): { min: number; 
  * A roll of 0 gives the bottom of the range, 0.5 the base, and just under 1 the top.
  */
 export function rollDamage(base: number, attacker: BattleUnit, dice: SeededDice): number {
+  // dice.next() is 0 to 1; times 2 minus 1 makes it -1 to 1, so the swing is anywhere in -spread to +spread.
   const swing = (dice.next() * 2 - 1) * damageSpread(attacker)
   return atLeastOne(Math.round(base * (1 + swing)))
 }
@@ -95,6 +98,7 @@ export function resolveAttack(attacker: BattleUnit, target: BattleUnit, dice: Se
   return { dodged: false, damage: halved ? Math.ceil(damage / 2) : damage }
 }
 
+/** Every hit does at least 1. */
 function atLeastOne(damage: number): number {
   return Math.max(1, damage)
 }

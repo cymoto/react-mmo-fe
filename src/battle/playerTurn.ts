@@ -13,22 +13,34 @@
  * Every command checks that it's allowed. If it isn't (wrong unit, out of
  * range, battle over...), the same battle comes back unchanged, because an
  * action can come from anywhere (a click, or later another player's browser).
+ *
+ * Helpers this file leans on: who can be hit is in reach.ts, the start of
+ * your next turn in newTurn.ts, casting on a unit in spellCasting.ts.
  */
-import { wearDownBarriers } from './barrier'
-import { wearDownHaste } from './haste'
-import { meltIce } from './iceWall'
-import { withChangesScene } from './scenes'
+import { castAction, withChangesScene } from './scenes'
 import type { SeededDice } from '../core/random'
-import { addLog, afterHurt, findUnit, livingUnits, moveTargets, replaceUnit, strike, type Battle } from './battleState'
-import { distance, hasLineOfSight, sameTile, tileKey, type BattleMap, type Tile } from './grid'
+import { addLog, afterHurt, findUnit, livingUnits, moveTargets, replaceUnit, type Battle } from './battleState'
+import { tileKey, type Tile } from './grid'
 import { enemiesAct, runEnemyPhase } from './enemyPhase'
 import { parryMatches, type PendingParry } from './parry'
 import { canCastAt, castAt } from './aimedSpells'
+import { canAttack } from './reach'
 import { canRevive } from './revive'
-import { canCast, castOn, isSpellId, SPELLS, type SpellId } from './spells'
+import { canCast, isSpellId, SPELLS, type SpellId } from './spells'
+import { castOnTarget } from './spellCasting'
+import { startPlayerTurn } from './newTurn'
+import { strike } from './strike'
 import { canAfford, paySupplies } from './supplies'
 import { currentStance, type BattleUnit } from './units'
 import { gearInfo } from '../gear/gear'
+
+// Other files (the screen, the tests) import these from here, so they stay available from playerTurn.ts.
+export { canAttack, inReach } from './reach'
+export { mpRegen } from './newTurn'
+
+// ---------------------------------------------------------------------------
+// Walking
+// ---------------------------------------------------------------------------
 
 /** Walk an adventurer to a tile. They can still act afterward. */
 export function moveUnit(battle: Battle, unitId: string, to: Tile): Battle {
@@ -44,28 +56,9 @@ export function cancelMove(battle: Battle, unitId: string): Battle {
   return replaceUnit(battle, { ...unit, tile: unit.movedFrom, moved: false, movedFrom: null })
 }
 
-/**
- * True if the unit can hit the target with a normal attack from where it
- * stands: an enemy still standing, within reach, with no mountain in the way
- * (shots fly over lakes; a mortar's shots arc over mountains too). A musket can't shoot on a turn its holder has
- * walked (taking the walk back lets it shoot again).
- */
-export function canAttack(unit: BattleUnit, target: BattleUnit, map: BattleMap): boolean {
-  if (target.side === unit.side || target.hp <= 0) return false
-  if (unit.cantMoveAndShoot && hasWalked(unit)) return false
-  return inReach(unit, unit.tile, target.tile) && (unit.arcs || hasLineOfSight(map, unit.tile, target.tile))
-}
-
-/** True if the target's tile is no nearer than the unit's closest reach and no further than its furthest. */
-export function inReach(unit: BattleUnit, from: Tile, to: Tile): boolean {
-  const steps = distance(from, to)
-  return steps >= unit.minAttackRange && steps <= unit.attackRange
-}
-
-/** True if the unit has stepped off the tile it started this turn on. */
-function hasWalked(unit: BattleUnit): boolean {
-  return unit.movedFrom !== null && !sameTile(unit.movedFrom, unit.tile)
-}
+// ---------------------------------------------------------------------------
+// Acting: attack, cast, switch weapons, wait
+// ---------------------------------------------------------------------------
 
 /** A normal attack on an enemy within the adventurer's reach. */
 export function attackUnit(battle: Battle, unitId: string, targetId: string, dice: SeededDice): Battle {
@@ -84,11 +77,9 @@ export function castSpell(battle: Battle, unitId: string, spell: string, targetI
   const target = findUnit(battle, targetId)
   if (!unit || !target || !isSpellId(spell) || !canCastOnUnit(battle, unit, spell, target) || !canAfford(battle, unit, spell)) return battle
 
-  const result = castOn(done(unit), spell, target, dice)
-  const paid = paySupplies(battle, unit, spell)
-  const cast = addLog(replaceUnit(replaceUnit(paid, result.caster), result.target), result.line)
-  const shown = withChangesScene(battle, cast, unit.id, `casts ${SPELLS[spell].name}`, [], target.id === unit.id)
-  return endTurnIfEveryoneActed(afterHurt(shown, result.target), dice)
+  const cast = castOnTarget(paySupplies(battle, unit, spell), done(unit), spell, target, dice)
+  // A damage spell may have felled the target (and won the battle).
+  return endTurnIfEveryoneActed(afterHurt(cast, findUnit(cast, target.id)!), dice)
 }
 
 /** True if the spell can go on that unit: Revive on a fallen ally (see revive.ts), anything else on someone standing. */
@@ -96,13 +87,15 @@ export function canCastOnUnit(battle: Battle, unit: BattleUnit, spell: SpellId, 
   return SPELLS[spell].targets === 'fallen' ? canRevive(battle, unit, spell, target) : canCast(unit, spell, target, battle.map)
 }
 
-/** Cast an aimed spell (Fireball, Lightning Bolt) at a tile. See aimedSpells.ts for what it hits. */
+/** Cast an aimed spell (Fireball, Lightning Bolt, Ice Wall) at a tile. See aimedSpells.ts for what it hits. */
 export function castSpellAt(battle: Battle, unitId: string, spell: string, at: Tile, dice: SeededDice): Battle {
   const unit = readyAdventurer(battle, unitId)
   if (!unit || !isSpellId(spell) || !canCastAt(battle, unit, spell, at) || !canAfford(battle, unit, spell)) return battle
+
   const paid = paySupplies(battle, unit, spell)
   const cast = castAt(replaceUnit(paid, done(unit)), unit.id, spell, { x: at.x, y: at.y }, dice)
-  return endTurnIfEveryoneActed(withChangesScene(battle, cast, unit.id, `casts ${SPELLS[spell].name}`), dice)
+  const shown = withChangesScene(battle, cast, unit.id, castAction(SPELLS[spell].name))
+  return endTurnIfEveryoneActed(shown, dice)
 }
 
 /**
@@ -113,9 +106,10 @@ export function castSpellAt(battle: Battle, unitId: string, spell: string, at: T
 export function switchWeapon(battle: Battle, unitId: string): Battle {
   const unit = readyAdventurer(battle, unitId)
   if (!unit || !unit.spareWeapon) return battle
+  // The spare weapon's numbers go into the unit, and the ones in hand are put away as the new spare.
   const switched = { ...unit, ...unit.spareWeapon, spareWeapon: currentStance(unit) }
-  const name = switched.weapon ? gearInfo(switched.weapon).name : 'bare hands'
-  return addLog(replaceUnit(battle, switched), `${unit.name} switches to the ${name}.`)
+  const weaponName = switched.weapon ? gearInfo(switched.weapon).name : 'bare hands'
+  return addLog(replaceUnit(battle, switched), `${unit.name} switches to the ${weaponName}.`)
 }
 
 /** Do nothing more this turn. */
@@ -124,6 +118,10 @@ export function waitUnit(battle: Battle, unitId: string, dice: SeededDice): Batt
   if (!unit) return battle
   return endTurnIfEveryoneActed(replaceUnit(battle, done(unit)), dice)
 }
+
+// ---------------------------------------------------------------------------
+// Ending the turn, and the parry arrow game during the enemy turn
+// ---------------------------------------------------------------------------
 
 /** The enemies take their turn, then it's your turn again. */
 export function endTurn(battle: Battle, dice: SeededDice): Battle {
@@ -139,8 +137,7 @@ export function endTurn(battle: Battle, dice: SeededDice): Battle {
 export function answerParry(battle: Battle, keys: readonly string[], dice: SeededDice): Battle {
   const parry = battle.parry
   if (battle.result !== 'fighting' || !parry) return battle
-  const cleared = { ...battle, parry: null }
-  const answered = resolveParry(cleared, parry, keys, dice)
+  const answered = resolveParry({ ...battle, parry: null }, parry, keys, dice)
   const notes = { slow: parry.slow, shielded: parry.shielded }
   return afterEnemyTurn(enemiesAct(answered, parry.enemiesLeft, notes, dice))
 }
@@ -163,31 +160,21 @@ function afterEnemyTurn(battle: Battle): Battle {
   return battle.result === 'fighting' && !battle.parry ? startPlayerTurn(battle) : battle
 }
 
-/** MP comes back each turn: half the adventurer's resistance (Wisdom), rounded down. */
-export function mpRegen(unit: BattleUnit): number {
-  return Math.floor(unit.resistance / 2)
-}
-
-/** A new turn: everyone can move and act again, gets some MP back, Barriers and Haste wear down by a turn, and old ice melts. */
-function startPlayerTurn(battle: Battle): Battle {
-  const turn = battle.turn + 1
-  const units = wearDownHaste(wearDownBarriers(battle.units)).map((unit) =>
-    unit.side === 'party'
-      ? { ...unit, moved: false, acted: false, movedFrom: null, mp: Math.min(unit.maxMp, unit.mp + mpRegen(unit)) }
-      : unit,
-  )
-  return addLog(meltIce({ ...battle, units, turn }), `Turn ${turn}.`)
-}
-
+/** When every standing adventurer has acted, the turn ends by itself. */
 function endTurnIfEveryoneActed(battle: Battle, dice: SeededDice): Battle {
   const everyoneActed = livingUnits(battle, 'party').every((unit) => unit.acted)
   return everyoneActed ? endTurn(battle, dice) : battle
 }
 
-/** The adventurer, if the battle is still on and they're standing and haven't acted this turn. */
+// ---------------------------------------------------------------------------
+// Who may act
+// ---------------------------------------------------------------------------
+
+/** The adventurer, if the battle is still on (not paused on a parry) and they're standing and haven't acted this turn. */
 function readyAdventurer(battle: Battle, unitId: string): BattleUnit | undefined {
   const unit = findUnit(battle, unitId)
-  if (battle.result !== 'fighting' || battle.parry || !unit || unit.side !== 'party' || unit.hp <= 0 || unit.acted) return undefined
+  const battleIsWaiting = battle.result !== 'fighting' || Boolean(battle.parry)
+  if (battleIsWaiting || !unit || unit.side !== 'party' || unit.hp <= 0 || unit.acted) return undefined
   return unit
 }
 

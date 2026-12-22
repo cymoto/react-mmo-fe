@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
-import { bossUnit, enemyUnit, moveRangeFor, unitFromAdventurer } from '../units'
+import { bossUnit, currentStance, enemyUnit, moveRangeFor, unitFromAdventurer, withPercents } from '../units'
 
 const stats = { strength: 4, intelligence: 3, agility: 5, wisdom: 2, faith: 2, toughness: 3 }
 
@@ -113,5 +113,50 @@ describe('bossUnit', () => {
   it('gives the boss the villain’s AI tags, so guardians protect a frail caster boss', () => {
     expect(bossUnit('Lady Marrow', 2, 0, { x: 7, y: 2 }).ai?.tags).toContain('vulnerable')
     expect(bossUnit('the Bone Abbot', 2, 0, { x: 7, y: 2 }).ai?.tags).toEqual(['brute'])
+  })
+})
+
+describe('withPercents', () => {
+  const skeleton = enemyUnit('skeleton', 'e1', { x: 6, y: 1 })
+
+  it('changes HP (full), attack and spell power by the percents, rounded', () => {
+    const tougher = withPercents({ ...skeleton, hp: 1, maxHp: 10, attack: 5, spellPower: 2 }, 20, -40)
+    expect(tougher).toMatchObject({ hp: 12, maxHp: 12, attack: 3, spellPower: 1 })
+  })
+
+  it('keeps HP at least 1 and attack at least 0', () => {
+    const weakest = withPercents(skeleton, -100, -200)
+    expect(weakest).toMatchObject({ hp: 1, maxHp: 1, attack: 0, spellPower: 0 })
+  })
+})
+
+describe('bossUnit HP', () => {
+  it('is never below 1, however much quest events weaken the boss', () => {
+    expect(bossUnit('the Bone Abbot', 1, -100, { x: 7, y: 2 }).hp).toBe(1)
+  })
+})
+
+describe('currentStance', () => {
+  it('holds every weapon-made number of the unit, so a switch can put them away', () => {
+    const archer = unitFromAdventurer(
+      makeTestAdventurer({ stats: { ...stats, agility: 5 }, gear: { weapon: 'hunting-bow', armor: null, secondary: null } }),
+      20,
+      {},
+      { x: 0, y: 0 },
+    )
+    expect(currentStance(archer)).toEqual({
+      weapon: 'hunting-bow',
+      attack: archer.attack,
+      spellPower: archer.spellPower,
+      miraclePower: archer.miraclePower,
+      defense: archer.defense,
+      attackRange: 2,
+      minAttackRange: 1,
+      arcs: false,
+      noDodge: false,
+      ammo: { kind: 'arrows', perAttack: 1 },
+      canParry: false,
+      cantMoveAndShoot: false,
+    })
   })
 })

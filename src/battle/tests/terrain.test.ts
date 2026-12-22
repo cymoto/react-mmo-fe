@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../../core/random'
 import { isBlocked, neighbors, tileKey, type BattleMap, type Tile } from '../grid'
-import { generateTerrain } from '../terrain'
+import { generateTerrain, sidesConnect as terrainSidesConnect } from '../terrain'
 
-/** True if someone could walk from the left two columns to the right two columns. */
+/** True if someone could walk from the left column to the right column. Written out again here, so the test doesn't just trust terrain.ts. */
 function sidesConnect(map: BattleMap): boolean {
   const start: Tile[] = []
   for (let y = 0; y < map.rows; y++) start.push({ x: 0, y })
@@ -63,5 +63,24 @@ describe('generateTerrain', () => {
       const lakeKeys = new Set(map.lakes.map(tileKey))
       expect(map.walls.some((wall) => lakeKeys.has(tileKey(wall)))).toBe(false)
     }
+  })
+})
+
+describe('sidesConnect', () => {
+  const open: BattleMap = { cols: 4, rows: 3, walls: [], lakes: [], forests: [] }
+  const column = (x: number): Tile[] => [0, 1, 2].map((y) => ({ x, y }))
+
+  it('is true on an open map, and around a gap in a wall', () => {
+    expect(terrainSidesConnect(open)).toBe(true)
+    expect(terrainSidesConnect({ ...open, walls: column(2).slice(0, 2) })).toBe(true)
+  })
+
+  it('is false when mountains, or lakes, cut the map in two', () => {
+    expect(terrainSidesConnect({ ...open, walls: column(2) })).toBe(false)
+    expect(terrainSidesConnect({ ...open, lakes: column(1) })).toBe(false)
+  })
+
+  it('lets forests through', () => {
+    expect(terrainSidesConnect({ ...open, forests: column(2) })).toBe(true)
   })
 })

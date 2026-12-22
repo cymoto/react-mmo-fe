@@ -18,9 +18,10 @@ import type { NextFight } from '../quests/story/context'
 import { addLog, type Battle } from './battleState'
 import { DEFAULT_MINIONS, isEnemyKind, MINIONS_BY_TAG } from './enemies'
 import { runEnemyPhase } from './enemyPhase'
-import type { Tile } from './grid'
+import { startsWithAmbush } from './fightStart'
+import type { BattleMap, Tile } from './grid'
 import { generateTerrain } from './terrain'
-import { bossUnit, enemyUnit, unitFromAdventurer, withPercents } from './units'
+import { bossUnit, enemyUnit, unitFromAdventurer, withPercents, type BattleUnit } from './units'
 import { emptySupplies, type Supplies } from '../map/resources'
 
 /** Where adventurers start, in party order. */
@@ -63,22 +64,50 @@ export interface BattleSetup {
   supplies?: Supplies
 }
 
+/**
+ * A new battle, ready for its first turn: the terrain, everyone in their places,
+ * and (after an ambush) the enemies' first turn already played.
+ * The terrain is rolled first, so the same quest dice always give the same map.
+ */
 export function createBattle(setup: BattleSetup): Battle {
   const map = generateTerrain(setup.dice)
-  const standing = setup.party.filter((adventurer) => (setup.hp[adventurer.id] ?? 0) > 0)
-  const { nextFight } = setup
-  const party = standing.map((adventurer, index) =>
+  const standing = standingAdventurers(setup)
+  const units = [...partyUnits(setup, standing), bossFor(setup, standing.length), ...minionUnits(setup, standing.length)]
+  const battle = newBattle(map, units, setup)
+  return startsWithAmbush(battle) ? runEnemyPhase(addLog(battle, 'Ambush! The enemies move first.'), setup.dice) : addLog(battle, 'Turn 1.')
+}
+
+/** The adventurers who still have HP on the quest, in party order. */
+function standingAdventurers(setup: BattleSetup): Adventurer[] {
+  return setup.party.filter((adventurer) => (setup.hp[adventurer.id] ?? 0) > 0)
+}
+
+/** The standing adventurers as units on their starting tiles, with their quest HP and this fight's stat changes. */
+function partyUnits(setup: BattleSetup, standing: Adventurer[]): BattleUnit[] {
+  return standing.map((adventurer, index) =>
     unitFromAdventurer(adventurer, setup.hp[adventurer.id], fightBonus(setup, adventurer.id), PARTY_TILES[index]),
   )
-  const lineup = enemyLineup(setup.villainTags[setup.villain] ?? [], standing.length, nextFight.enemies)
-  const minions = lineup
+}
+
+/** The villain as a boss, sized to the party. */
+function bossFor(setup: BattleSetup, partySize: number): BattleUnit {
+  return bossUnit(setup.villain, partySize, setup.nextFight.bossPercent, BOSS_TILE)
+}
+
+/** The minions on their starting tiles ("e1", "e2"...), made tougher or weaker by quest events. Extra ones past the last tile stay home. */
+function minionUnits(setup: BattleSetup, partySize: number): BattleUnit[] {
+  const { nextFight } = setup
+  const lineup = enemyLineup(setup.villainTags[setup.villain] ?? [], partySize, nextFight.enemies)
+  return lineup
     .slice(0, MINION_TILES.length)
     .map((kind, index) => withPercents(enemyUnit(kind, `e${index + 1}`, MINION_TILES[index]), nextFight.enemyHp, nextFight.enemyAttack))
-  const boss = bossUnit(setup.villain, standing.length, setup.nextFight.bossPercent, BOSS_TILE)
+}
 
-  const battle: Battle = {
+/** The battle's starting data: turn 1, nothing logged yet, and the supplies the party brought. */
+function newBattle(map: BattleMap, units: BattleUnit[], setup: BattleSetup): Battle {
+  return {
     map,
-    units: [...party, boss, ...minions],
+    units,
     turn: 1,
     result: 'fighting',
     start: [...setup.nextFight.start],
@@ -90,7 +119,6 @@ export function createBattle(setup: BattleSetup): Battle {
     ice: [],
     supplies: setup.supplies ?? emptySupplies(),
   }
-  return startsWithAmbush(battle) ? runEnemyPhase(addLog(battle, 'Ambush! The enemies move first.'), setup.dice) : addLog(battle, 'Turn 1.')
 }
 
 /** A hero's stat changes for this fight: the quest's changes plus the next-battle buffs. */
@@ -102,10 +130,9 @@ function fightBonus(setup: BattleSetup, id: string): Partial<Stats> {
   return total
 }
 
-/** An ambush lets the enemies move first, unless a head start cancels it out. */
-function startsWithAmbush(battle: Battle): boolean {
-  return battle.start.includes('ambush') && !battle.start.includes('headstart')
-}
+// ---------------------------------------------------------------------------
+// Which minions fight
+// ---------------------------------------------------------------------------
 
 /**
  * Which minions fight, as a list of enemy kinds: one more than the party's
@@ -117,24 +144,34 @@ function startsWithAmbush(battle: Battle): boolean {
  * from the back. So "2 fewer enemies" always means 2 fewer, whatever the villain brings.
  */
 export function enemyLineup(villainTags: readonly string[], partySize: number, changes: Record<string, number>): string[] {
-  // The last tag with a list wins: tags go from general ("undead") to specific ("sea").
-  const pool = [...villainTags].reverse().map((tag) => MINIONS_BY_TAG[tag]).find((list) => list) ?? DEFAULT_MINIONS
   const known = Object.entries(changes).filter(([kind]) => isEnemyKind(kind))
-  let lineup = Array.from({ length: partySize + 1 }, (_, index) => pool[index % pool.length])
+  let lineup = startingLineup(minionPool(villainTags), partySize + 1)
   for (const [kind, count] of known) if (count > 0) lineup = [...lineup, ...Array(count).fill(kind)]
-  for (const [kind, count] of known) if (count < 0) lineup = removeSome(lineup, kind, -count)
+  for (const [kind, count] of known) if (count < 0) lineup = removeMinions(lineup, kind, -count)
   return lineup
 }
 
+/** The minion kinds a villain brings: the list for their last (most specific) tag that has one, or the default undead. */
+function minionPool(villainTags: readonly string[]): string[] {
+  // Tags go from general ("undead") to specific ("sea"), so look from the end.
+  return [...villainTags].reverse().map((tag) => MINIONS_BY_TAG[tag]).find((list) => list) ?? DEFAULT_MINIONS
+}
+
+/** `count` minions taken from the pool in order, going round again from the start if the pool runs out. */
+function startingLineup(pool: readonly string[], count: number): string[] {
+  return Array.from({ length: count }, (_, index) => pool[index % pool.length])
+}
+
 /** The list with `count` minions taken out: `kind` first, from the front, then any others from the back. */
-function removeSome(lineup: string[], kind: string, count: number): string[] {
-  let left = count
+function removeMinions(lineup: string[], kind: string, count: number): string[] {
+  let stillToRemove = count
   const withoutKind = lineup.filter((item) => {
-    if (item === kind && left > 0) {
-      left--
+    if (item === kind && stillToRemove > 0) {
+      stillToRemove--
       return false
     }
     return true
   })
-  return withoutKind.slice(0, Math.max(0, withoutKind.length - left))
+  // Not enough of that kind: take the rest from the back.
+  return withoutKind.slice(0, Math.max(0, withoutKind.length - stillToRemove))
 }

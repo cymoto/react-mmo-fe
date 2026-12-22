@@ -77,21 +77,24 @@ const SIGHT_SAMPLES_PER_STEP = 4
  */
 export function hasLineOfSight(map: BattleMap, from: Tile, to: Tile): boolean {
   const samples = Math.max(1, distance(from, to) * SIGHT_SAMPLES_PER_STEP)
-  for (let i = 1; i < samples; i++) {
-    const t = i / samples
-    const tile = { x: Math.round(from.x + (to.x - from.x) * t), y: Math.round(from.y + (to.y - from.y) * t) }
+  for (let sample = 1; sample < samples; sample++) {
+    // How far along the line this point is, from 0 (at `from`) to 1 (at `to`).
+    const along = sample / samples
+    const tile = { x: Math.round(from.x + (to.x - from.x) * along), y: Math.round(from.y + (to.y - from.y) * along) }
     if (!sameTile(tile, from) && !sameTile(tile, to) && isWall(map, tile)) return false
   }
   return true
 }
 
+/** One step right, down, left and up, in that order (the order paths are searched in). */
+const NEIGHBOR_STEPS: readonly Tile[] = [
+  { x: 1, y: 0 },
+  { x: 0, y: 1 },
+  { x: -1, y: 0 },
+  { x: 0, y: -1 },
+]
+
 /** The tiles right, down, left and up from this one (in that order), skipping any off the map. */
 export function neighbors(map: BattleMap, tile: Tile): Tile[] {
-  const steps = [
-    { x: 1, y: 0 },
-    { x: 0, y: 1 },
-    { x: -1, y: 0 },
-    { x: 0, y: -1 },
-  ]
-  return steps.map((step) => ({ x: tile.x + step.x, y: tile.y + step.y })).filter((next) => isInside(map, next))
+  return NEIGHBOR_STEPS.map((step) => ({ x: tile.x + step.x, y: tile.y + step.y })).filter((next) => isInside(map, next))
 }

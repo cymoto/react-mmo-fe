@@ -1,0 +1,30 @@
+/**
+ * The start of your turn, after the enemies are done. In order:
+ * 1. The turn number goes up.
+ * 2. Barriers and Haste wear down by a turn (see barrier.ts and haste.ts).
+ * 3. Every adventurer can walk and act again, and gets some MP back.
+ * 4. Ice whose time is up melts (see iceWall.ts).
+ * 5. The log says "Turn N."
+ */
+import { addLog, type Battle } from './battleState'
+import { wearDownBarriers } from './barrier'
+import { wearDownHaste } from './haste'
+import { meltIce } from './iceWall'
+import type { BattleUnit } from './units'
+
+/** MP comes back each turn: half the adventurer's resistance (Wisdom), rounded down. */
+export function mpRegen(unit: BattleUnit): number {
+  return Math.floor(unit.resistance / 2)
+}
+
+/** A new turn: everyone can move and act again, gets some MP back, Barriers and Haste wear down by a turn, and old ice melts. */
+export function startPlayerTurn(battle: Battle): Battle {
+  const turn = battle.turn + 1
+  const units = wearDownHaste(wearDownBarriers(battle.units)).map((unit) => (unit.side === 'party' ? readyForNewTurn(unit) : unit))
+  return addLog(meltIce({ ...battle, units, turn }), `Turn ${turn}.`)
+}
+
+/** An adventurer at the start of your turn: can walk and act again, with some MP back (never above their most). */
+function readyForNewTurn(unit: BattleUnit): BattleUnit {
+  return { ...unit, moved: false, acted: false, movedFrom: null, mp: Math.min(unit.maxMp, unit.mp + mpRegen(unit)) }
+}

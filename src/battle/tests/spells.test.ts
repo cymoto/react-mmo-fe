@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../../core/random'
 import { makeTestBattle } from './testBattle'
-import { canCast, castOn, SPELLS, usableSpells } from '../spells'
+import { canCast, castOn, isAimed, knowsAndCanPay, paidFor, spellAmount, SPELLS, usableSpells } from '../spells'
 import { makeTestUnit } from './testUnit'
 
 // 10 Wisdom (resistance): the mage's damage isn't rolled up or down, so it's exact.
@@ -63,5 +63,44 @@ describe('usableSpells', () => {
 
   it('miracles need no Agility', () => {
     expect(usableSpells(['heal'], 0)).toEqual(['heal'])
+  })
+})
+
+describe('knowsAndCanPay and paidFor', () => {
+  it('needs the spell learned (and castable) and enough MP or Divinity', () => {
+    expect(knowsAndCanPay(mage, 'firebolt')).toBe(true)
+    expect(knowsAndCanPay({ ...mage, mp: 2 }, 'firebolt')).toBe(false)
+    expect(knowsAndCanPay(mage, 'fireball')).toBe(false)
+  })
+
+  it('takes the cost from what the spell is paid with', () => {
+    expect(paidFor(mage, 'firebolt').mp).toBe(6 - SPELLS.firebolt.cost)
+    const priest = makeTestUnit({ divinity: 5, spells: ['heal'] })
+    expect(paidFor(priest, 'heal')).toMatchObject({ divinity: 5 - SPELLS.heal.cost, mp: priest.mp })
+  })
+})
+
+describe('isAimed', () => {
+  it('is true for spells cast at a tile, false for spells cast on one unit', () => {
+    expect(['fireball', 'lightning-bolt', 'ice-wall'].every((spell) => isAimed(spell as never))).toBe(true)
+    expect(['firebolt', 'heal', 'barrier', 'haste', 'revive'].some((spell) => isAimed(spell as never))).toBe(false)
+  })
+})
+
+describe('spellAmount', () => {
+  it('is the damage before the roll for a damage spell', () => {
+    // 3 + 4 spell power - 1 resistance.
+    expect(spellAmount(mage, 'firebolt', skeleton)).toBe(6)
+  })
+
+  it('never heals past the target’s most HP', () => {
+    const priest = makeTestUnit({ miraclePower: 10 })
+    expect(spellAmount(priest, 'heal', makeTestUnit({ hp: 18, maxHp: 20 }))).toBe(2)
+  })
+
+  it('is 0 for spells that neither hurt nor heal', () => {
+    expect(spellAmount(mage, 'barrier', skeleton)).toBe(0)
+    expect(spellAmount(mage, 'haste', skeleton)).toBe(0)
+    expect(spellAmount(mage, 'ice-wall', skeleton)).toBe(0)
   })
 })

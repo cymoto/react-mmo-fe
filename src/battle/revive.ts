@@ -8,19 +8,19 @@
  * cast. The numbers are in src/config/miracles.ts.
  */
 import { REVIVE_HP_SHARE } from '../config/miracles'
-import type { Battle } from './battleState'
-import { distance, sameTile } from './grid'
-import { SPELLS, type SpellId } from './spells'
+import { unitAt, type Battle } from './battleState'
+import { distance } from './grid'
+import { knowsAndCanPay, SPELLS, type SpellId } from './spells'
 import type { BattleUnit } from './units'
 
 /** True if the caster knows the spell, can pay for it, and the target is a fallen ally in range with room to stand up. */
 export function canRevive(battle: Battle, caster: BattleUnit, spell: SpellId, target: BattleUnit): boolean {
   const info = SPELLS[spell]
-  const roomToStand = !battle.units.some((unit) => unit.hp > 0 && sameTile(unit.tile, target.tile))
+  // Someone else standing where the target fell leaves no room for them to get up.
+  const roomToStand = !unitAt(battle, target.tile)
   return (
     info.targets === 'fallen' &&
-    caster.spells.includes(spell) &&
-    caster[info.pays] >= info.cost &&
+    knowsAndCanPay(caster, spell) &&
     target.side === caster.side &&
     target.hp <= 0 &&
     distance(caster.tile, target.tile) <= info.range &&
