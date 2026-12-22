@@ -3,7 +3,7 @@
  *
  * localStorage is a small key/value store built into every browser.
  * It keeps text between visits, but only on this device and browser.
- * (Saving to a Google account comes in phase 7.)
+ * Signed in with Google, the game also saves online (see useCloudSave.ts).
  */
 import type { GameState } from '../game/gameState'
 import { readSave, writeSave } from '../game/saveFormat'

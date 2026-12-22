@@ -8,6 +8,7 @@ import { QuestScreen } from './QuestScreen'
 import { MapScreen } from './map/MapScreen'
 import { InfoScreen } from './InfoScreen'
 import { TempleScreen } from './TempleScreen'
+import { SaveBar } from './SaveBar'
 import { useGame } from './useGame'
 
 /** The screens the tab bar can switch between. Battles happen inside Quests, at a quest's last stop. */
@@ -24,6 +25,7 @@ export function App() {
     <main className="page">
       <header className="header">
         <h1>idle.cycat.dev</h1>
+        <SaveBar cloud={game.cloud} />
         <TabBar current={screen} onPick={setScreen} />
       </header>
       {screen === 'Home' && <HomeScreen game={game} />}

@@ -3,7 +3,8 @@
  *
  * It keeps the game state, sends a "tick" action a few times a second so
  * income keeps coming in, and saves to the browser every 10 seconds and
- * when the tab is hidden or closed. Screens read the state it returns and
+ * when the tab is hidden or closed. When the player has signed in with
+ * Google, it also saves online (see useCloudSave.ts). Screens read the state it returns and
  * call send() for things the player does, like buying a Mine.
  *
  * A "hook" is a React function whose name starts with "use". It can hold
@@ -14,6 +15,7 @@ import { LOCAL_PLAYER, type Action } from '../game/actions'
 import { applyAction } from '../game/applyAction'
 import { createNewGame, type GameState } from '../game/gameState'
 import { loadFromBrowser, saveToBrowser } from './browserSave'
+import { useCloudSave, type CloudSave } from './useCloudSave'
 
 /** How often to check the clock and pay income. Shorter than a second so the counter never looks late. */
 const TICK_EVERY_MS = 250
@@ -28,16 +30,27 @@ function startGame(): GameState {
   return applyAction(saved, { type: 'resume', now, player: LOCAL_PLAYER })
 }
 
-/** What useGame gives a screen: the current state, and a way to send the player's actions. */
+/** What useGame gives a screen: the current state, a way to send the player's actions, and the online save. */
 export interface Game {
   state: GameState
   send: (action: Action) => void
+  cloud: CloudSave
+}
+
+/**
+ * Swapping in a whole saved game (the online one) isn't a game rule, so it's a
+ * message of its own here. Everything else goes to the rules.
+ */
+export type GameMessage = Action | { type: 'loadGame'; state: GameState }
+
+function gameReducer(state: GameState, message: GameMessage): GameState {
+  return message.type === 'loadGame' ? message.state : applyAction(state, message)
 }
 
 export function useGame(): Game {
-  // useReducer keeps the state and runs applyAction for every action we "dispatch".
+  // useReducer keeps the state and runs gameReducer for every message we "dispatch".
   // startGame runs once, the first time, to build the starting state.
-  const [state, dispatch] = useReducer(applyAction, undefined, startGame)
+  const [state, dispatch] = useReducer(gameReducer, undefined, startGame)
 
   // The timers below need the newest state, so keep a reference that always points at it.
   const latestState = useRef(state)
@@ -45,8 +58,9 @@ export function useGame(): Game {
 
   useTickTimer(dispatch)
   useAutoSave(latestState)
+  const cloud = useCloudSave(latestState, dispatch)
 
-  return { state, send: dispatch }
+  return { state, send: dispatch, cloud }
 }
 
 /** Sends a tick action with the current time, over and over, while the page is open. */

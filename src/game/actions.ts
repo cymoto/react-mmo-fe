@@ -57,6 +57,12 @@ export interface DismissAwayEarningsAction {
   player: string
 }
 
+/** The temporary test button: add 100 gold and 100 of every supply (see testResources.ts). */
+export interface AddTestResourcesAction {
+  type: 'addTestResources'
+  player: string
+}
+
 /** Hire one of the inn's recruits, if there's a free roster slot and the player can afford them. */
 export interface HireRecruitAction {
   type: 'hireRecruit'
@@ -255,6 +261,7 @@ export interface AnswerParryAction {
 
 export type Action =
   | TickAction
+  | AddTestResourcesAction
   | ResumeAction
   | BuyBuildingAction
   | NameKingdomAction

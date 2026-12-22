@@ -26,6 +26,7 @@ import { isRosterFull, recruitPrice, refreshInnIfDue } from './inn'
 import { fillQuestBoard } from './questBoard'
 import { continueQuest, isOnQuest, pickChoice, startQuest } from './questRun'
 import { learnSpell } from './spellbook'
+import { addTestResources } from './testResources'
 import { buyAttributePoint, chooseDeity, respec, spendAttributePoint } from './temple'
 
 const MILLISECONDS_PER_SECOND = 1000
@@ -49,6 +50,9 @@ export function applyAction(state: GameState, action: Action): GameState {
       return setStockpile(state, action)
     case 'dismissAwayEarnings':
       return { ...state, awayEarnings: null }
+    // The temporary test button (testResources.ts)
+    case 'addTestResources':
+      return addTestResources(state)
     case 'hireRecruit':
       return hireRecruit(state, action)
     case 'dismissAdventurer':

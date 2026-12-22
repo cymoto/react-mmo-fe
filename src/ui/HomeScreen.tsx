@@ -23,6 +23,10 @@ export function HomeScreen({ game }: { game: Game }) {
         Income: <strong>{formatCoins(copperPerSecond(state))}</strong> per second
       </p>
       <IncomeBreakdown state={state} />
+      {/* Temporary, for testing: 100 gold and 100 of every supply (see src/game/testResources.ts). */}
+      <button type="button" className="small-button" onClick={() => send({ type: 'addTestResources', player: LOCAL_PLAYER })}>
+        +100 all resources (test)
+      </button>
     </section>
   )
 }

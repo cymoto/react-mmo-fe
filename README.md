@@ -46,3 +46,15 @@ Deploys as the Cloudflare Worker `react-mmo-fe` (see `wrangler.jsonc`) on idle.c
 ## Gear and spell art
 
 Every weapon, armor and spell has a small pixel picture in `public/art/` (`gear/<item id>.svg`, `spells/<spell id>.svg`). Spells and the grid's grass, mountain and lake tiles (`public/art/tiles/`) are 16 x 16 letter grids in `scripts/draw-gear-art.mjs`. Armor (a chibi head-to-toe figure, big helmet or hood, small body) and weapons are 72 x 84 anime pixel art drawn from shaded shapes in `scripts/draw-armor-art.mjs` and `scripts/draw-weapon-art.mjs`, which share `scripts/pixel-canvas.mjs`. Edit any of these scripts and run it with `node` to redraw. `src/ui/art.test.ts` fails if an item or spell has no picture. In battle, picking an adventurer shows their gear, stats and spells left of the board, and clicking an enemy shows its numbers on the right (`src/game/battle/unitInfo.ts`, `src/ui/battle/UnitInfoPopup.tsx`). On the grid, an adventurer wearing armor is drawn as that armor's picture with their weapon beside them (`src/ui/battle/UnitSprite.tsx`); one with no armor keeps the plain figure. Hovering an enemy you can hit shows a forecast over the map with its dodge chance and your damage range (`src/game/battle/forecast.ts`, `src/ui/battle/ForecastPopup.tsx`). Damage rolls up to 30% up or down, 3% less per point of the attacker's Wisdom (`src/game/battle/combat.ts`). A physical hit is dodged 5% of the time for each point of Agility the target has over the attacker, up to 50% (none if the attacker is as quick).
+
+## Saving online (Google sign-in)
+
+Signed out, the game saves in the browser only (localStorage). Signed in with Google, it also saves online every 30 seconds and when the tab closes, and on opening it plays whichever save was played last (`src/game/cloudSave.ts`). The page side is `src/ui/useCloudSave.ts`, `src/ui/cloudApi.ts` and `src/ui/SaveBar.tsx`.
+
+The Worker (`worker/index.ts`) answers `/api/*`: `google/start` and `google/callback` for sign-in (`worker/google.ts`, asking Google only for `openid email`), `me`, `save` (GET and PUT) and `signout`. Sessions are a 90-day cookie (`worker/sessions.ts`). Changes must come from the game's own page (the Worker checks the `Origin` header).
+
+The D1 database is `react-mmo-fe`, with the tables in `migrations/0001_cloud_saves.sql` (`players`, `sessions`, `oauth_states`, `saves`). For a new migration, run just that file: `npx wrangler d1 execute react-mmo-fe --remote --file migrations/00NN_name.sql`.
+
+Secrets, set in Cloudflare (Workers & Pages > react-mmo-fe > Settings > Variables and Secrets): `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, from a Google Cloud Web application OAuth client with the redirect URI `https://idle.cycat.dev/api/google/callback`. Until they're set, the sign-in button stays hidden.
+
+The Home tab has a temporary **+100 all resources (test)** button (`src/game/testResources.ts`): 100 gold and 100 of each supply.

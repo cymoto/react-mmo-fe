@@ -1,10 +1,23 @@
-// Cloudflare Worker that serves the built game in ./dist (static files only for now).
-// The save endpoints (Google sign-in + D1) get added here in phase 7.
+// Cloudflare Worker for idle.cycat.dev.
+// /api/* runs worker/index.ts (Google sign-in and cloud saves); everything else is the built game in ./dist.
 {
   "name": "react-mmo-fe",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "build": { "command": "npm run build" },
-  "assets": { "directory": "./dist" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "react-mmo-fe",
+      "database_id": "520f5bb1-68e3-468b-a563-4ce2105e3601",
+      "migrations_dir": "migrations"
+    }
+  ],
   "routes": [
     { "pattern": "idle.cycat.dev", "custom_domain": true }
   ]
