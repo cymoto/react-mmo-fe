@@ -73,4 +73,18 @@ describe('time passing on the map', () => {
     expect(after.awayEarnings?.copper).toBe(after.copper)
     expect(after.copper).toBeGreaterThan(8 * 60 * 60)
   })
+
+  it('the away report says how many convoys came, what supplies they brought, and how the raids went', () => {
+    const g = game()
+    const village = { ...g.map.villages[0], buildings: { ...g.map.villages[0].buildings, copperMine: 1, fletcher: 1, garrison: 200 } }
+    const withShops = { ...g, map: { ...g.map, villages: [village, ...g.map.villages.slice(1)] } }
+    const after = applyAction(withShops, { type: 'resume', now: 3 * 60 * 60 * 1000 + 1000, player: LOCAL_PLAYER })
+    const report = after.awayEarnings!
+    // Convoys leave every 30 minutes and take 30 minutes, so 5 have arrived after 3 hours.
+    expect(report.convoys).toBe(5)
+    expect(report.robbed).toBe(0)
+    expect(report.supplies.arrows).toBe(after.map.supplies.arrows)
+    expect(report.supplies.arrows).toBeGreaterThan(0)
+    expect(report.raidsBeaten + report.raidsLost).toBe(0)
+  })
 })

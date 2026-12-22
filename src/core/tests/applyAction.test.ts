@@ -3,6 +3,7 @@ import { applyAction } from '../applyAction'
 import { createNewGame } from '../gameState'
 import { LOCAL_PLAYER } from '../actions'
 import { RECRUITS_PER_REFRESH, recruitPrice, ROSTER_SLOTS } from '../../heroes/inn'
+import { emptySupplies } from '../../map/resources'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 
 const START = 1_766_282_400_000 // a fixed moment, in milliseconds
@@ -71,13 +72,13 @@ describe('resume', () => {
   it('remembers what was earned and for how long, to show on Home', () => {
     const game = createNewGame(START)
     const after = applyAction(game, resumeAt(START + 90_000))
-    expect(after.awayEarnings).toEqual({ copper: 90, seconds: 90 })
+    expect(after.awayEarnings).toMatchObject({ copper: 90, seconds: 90 })
   })
 
   it('counts only up to 8 hours in the time away', () => {
     const game = createNewGame(START)
     const after = applyAction(game, resumeAt(START + 20 * HOUR))
-    expect(after.awayEarnings).toEqual({ copper: 8 * 60 * 60, seconds: 8 * 60 * 60 })
+    expect(after.awayEarnings).toMatchObject({ copper: 8 * 60 * 60, seconds: 8 * 60 * 60 })
   })
 
   it('shows nothing when less than a second passed', () => {
@@ -98,7 +99,7 @@ describe('resume', () => {
 
 describe('dismissAwayEarnings', () => {
   it('clears the away earnings message and keeps the copper', () => {
-    const game = { ...createNewGame(START), copper: 90, awayEarnings: { copper: 90, seconds: 90 } }
+    const game = { ...createNewGame(START), copper: 90, awayEarnings: { copper: 90, seconds: 90, supplies: emptySupplies(), convoys: 0, robbed: 0, raidsBeaten: 0, raidsLost: 0 } }
     const after = applyAction(game, { type: 'dismissAwayEarnings', player: LOCAL_PLAYER })
     expect(after.awayEarnings).toBeNull()
     expect(after.copper).toBe(90)

@@ -25,6 +25,26 @@ export interface WorldMap {
   nextConvoyNumber: number
   /** What happened lately, newest last, like "A convoy from Ashford arrived." */
   log: string[]
+  /** Running counts of what happened on the map, so the away report can say what happened while away. */
+  tally: MapTally
+}
+
+/** How many convoys arrived or were robbed, and how many village raids were beaten off or lost, since the map began. */
+export interface MapTally {
+  convoysArrived: number
+  convoysRobbed: number
+  raidsBeaten: number
+  raidsLost: number
+}
+
+/** A tally with nothing counted yet. */
+export function emptyTally(): MapTally {
+  return { convoysArrived: 0, convoysRobbed: 0, raidsBeaten: 0, raidsLost: 0 }
+}
+
+/** The map with one more of something counted. */
+export function counted(map: WorldMap, what: keyof MapTally): WorldMap {
+  return { ...map, tally: { ...map.tally, [what]: map.tally[what] + 1 } }
 }
 
 /** A new map with five freshly named villages and nothing built yet. */
@@ -38,6 +58,7 @@ export function newWorldMap(dice: SeededDice, now: number): WorldMap {
     clock: now,
     nextConvoyNumber: 1,
     log: [],
+    tally: emptyTally(),
   }
 }
 

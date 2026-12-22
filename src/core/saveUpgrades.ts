@@ -10,7 +10,7 @@ import { ENEMIES } from '../battle/enemies'
 import { gearInfo, isGearId, meetsNeeds } from '../gear/gear'
 import type { Adventurer } from '../heroes/adventurers'
 import { emptySupplies } from '../map/resources'
-import { newWorldMap } from '../map/worldMap'
+import { emptyTally, newWorldMap } from '../map/worldMap'
 import { SeededDice } from './random'
 
 /** A save as plain data, before it's checked to be a GameState. */
@@ -39,6 +39,7 @@ const UPGRADES: Record<number, (data: SaveData) => SaveData> = {
   16: upgradeToVersion17,
   17: upgradeToVersion18,
   18: upgradeToVersion19,
+  19: upgradeToVersion20,
 }
 
 /** If the data is an older save, fills in what newer versions added, one version at a time. Anything else passes through. */
@@ -370,6 +371,12 @@ function upgradeToVersion19(data: SaveData): SaveData {
     : data.adventurers
   const stash = Array.isArray(data.stash) ? [...data.stash, ...returned] : data.stash
   return { ...data, version: 19, adventurers, stash }
+}
+
+/** Version 20: the map starts counting convoys and raids, and an old-style away notice (copper only) is dropped. */
+function upgradeToVersion20(data: SaveData): SaveData {
+  const map = isRecord(data.map) ? { ...data.map, tally: emptyTally() } : data.map
+  return { ...data, version: 20, map, awayEarnings: null }
 }
 
 /** A quest under way from before supplies, given none (and so is its battle, whose units use no ammo). */

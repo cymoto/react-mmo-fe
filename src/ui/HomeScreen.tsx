@@ -42,7 +42,7 @@ function KingdomSupplies({ state }: { state: GameState }) {
   )
 }
 
-/** "While you were away" message, shown until the player presses OK. */
+/** "While you were away" report: copper earned, convoys and their supplies, and raids. Shown until the player presses OK. */
 function AwayNotice({ earnings, onDismiss }: { earnings: AwayEarnings; onDismiss: () => void }) {
   return (
     <div className="away-notice" role="status">
@@ -50,11 +50,54 @@ function AwayNotice({ earnings, onDismiss }: { earnings: AwayEarnings; onDismiss
         While you were away ({formatDuration(earnings.seconds)}) you earned{' '}
         <strong>{formatCoins(earnings.copper)}</strong>.
       </p>
+      <AwaySupplies earnings={earnings} />
+      <AwayEvents lines={awayEventLines(earnings)} />
       <button type="button" className="small-button" onClick={onDismiss}>
         OK
       </button>
     </div>
   )
+}
+
+/** The supplies the convoys brought, as icons with amounts (only the kinds that came in). */
+function AwaySupplies({ earnings }: { earnings: AwayEarnings }) {
+  const brought = SUPPLY_KINDS.filter((kind) => earnings.supplies[kind] > 0)
+  if (brought.length === 0) return null
+  return (
+    <p className="shop-detail" aria-label="Supplies brought in">
+      Convoys brought:{' '}
+      {brought.map((kind) => (
+        <ResourceAmount key={kind} kind={kind} amount={earnings.supplies[kind]} />
+      ))}
+    </p>
+  )
+}
+
+/** The list of what happened on the map, or nothing when nothing did. */
+function AwayEvents({ lines }: { lines: string[] }) {
+  if (lines.length === 0) return null
+  return (
+    <ul className="away-events">
+      {lines.map((line) => (
+        <li key={line}>{line}</li>
+      ))}
+    </ul>
+  )
+}
+
+/** One plain line for each kind of thing that happened, like "3 convoys arrived." Kinds that didn't happen are left out. */
+function awayEventLines(earnings: AwayEarnings): string[] {
+  const lines: string[] = []
+  if (earnings.convoys > 0) lines.push(`${countOf(earnings.convoys, 'convoy')} arrived.`)
+  if (earnings.robbed > 0) lines.push(`${countOf(earnings.robbed, 'convoy was', 'convoys were')} robbed on the road.`)
+  if (earnings.raidsBeaten > 0) lines.push(`Your villages beat off ${countOf(earnings.raidsBeaten, 'raid')}.`)
+  if (earnings.raidsLost > 0) lines.push(`Raiders emptied a village's store ${countOf(earnings.raidsLost, 'time')}.`)
+  return lines
+}
+
+/** "1 convoy" or "3 convoys". */
+function countOf(count: number, one: string, many = `${one}s`): string {
+  return `${count} ${count === 1 ? one : many}`
 }
 
 /** Where the income comes from: the kingdom itself, and its villages (whose copper comes by convoy). */

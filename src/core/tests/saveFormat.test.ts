@@ -287,4 +287,13 @@ describe('save format', () => {
     expect(upgraded.adventurers[0].gear).toEqual({ weapon: 'short-sword', armor: null, secondary: null })
     expect(upgraded.stash).toEqual(['dagger', 'hunting-bow'])
   })
+
+  it('upgrades a version 19 save: the map gets an empty tally and an old away notice is dropped', () => {
+    const { tally: _tally, ...map } = createNewGame(1000).map
+    const oldSave = JSON.stringify({ ...createNewGame(1000), version: 19, map, awayEarnings: { copper: 50, seconds: 50 } })
+    const upgraded = readSave(oldSave)!
+    expect(upgraded.version).toBe(SAVE_VERSION)
+    expect(upgraded.map.tally).toEqual({ convoysArrived: 0, convoysRobbed: 0, raidsBeaten: 0, raidsLost: 0 })
+    expect(upgraded.awayEarnings).toBeNull()
+  })
 })

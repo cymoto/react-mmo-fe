@@ -55,6 +55,8 @@ describe('advanceWorld', () => {
     expect(arrived.map.supplies.arrows).toBe(180)
     // The next convoy leaves just as this one arrives (both take 30 minutes), so only the first is gone.
     expect(arrived.map.convoys.filter((convoy) => convoy.leftAt === GAP)).toEqual([])
+    // The map keeps a count of what happened, for the away report.
+    expect(arrived.map.tally.convoysArrived).toBe(game.map.tally.convoysArrived + 1)
   })
 
   it('works out several convoy times at once, the same as one step at a time', () => {
@@ -84,6 +86,7 @@ describe('advanceWorld', () => {
     })
     expect(robbed.map.convoys.filter((convoy) => convoy.village === 'v1' && convoy.leftAt === GAP)).toEqual([])
     expect(robbed.copper).toBe(0)
+    expect(robbed.map.tally.convoysRobbed).toBeGreaterThan(0)
   })
 
   it('does nothing when the clock goes backwards', () => {

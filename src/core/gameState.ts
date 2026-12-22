@@ -9,6 +9,7 @@ import type { GearId } from '../gear/gear'
 import { newWorldMap, type WorldMap } from '../map/worldMap'
 import type { QuestOffer } from '../quests/questBoard'
 import type { ActiveQuest, QuestResult } from '../quests/questRun'
+import type { Supplies } from '../map/resources'
 import { SeededDice } from './random'
 
 /**
@@ -28,15 +29,24 @@ import { SeededDice } from './random'
  * Version 16 added the stable to villages.
  * Version 17 added fight scenes to battles; version 18 made them cover spells and abilities.
  * Version 19 made the secondary slot take only secondary weapons.
+ * Version 20 added the map's tally and a fuller away report.
  */
-export const SAVE_VERSION = 19
+export const SAVE_VERSION = 20
 
-/** What the player earned while the game was closed, shown once on Home. */
+/** What happened while the game was closed, shown once on Home. */
 export interface AwayEarnings {
   /** Copper earned while away. */
   copper: number
   /** How many seconds of being away were paid for (at most 8 hours). */
   seconds: number
+  /** The supplies convoys brought in. */
+  supplies: Supplies
+  /** Convoys that arrived, and convoys raiders robbed on the road. */
+  convoys: number
+  robbed: number
+  /** Village raids beaten off, and raids that took a village's store. */
+  raidsBeaten: number
+  raidsLost: number
 }
 
 export interface GameState {

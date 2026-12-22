@@ -18,7 +18,7 @@ import { SeededDice } from '../core/random'
 import { tripSeconds, type Convoy } from './convoys'
 import { defenseChance, roadRaidChance, villageRaidChance } from './raids'
 import { addSupplies, emptyResources, excessOver, isEmpty, takeSupplies } from './resources'
-import { addMapLog, findVillage, replaceVillage, type WorldMap } from './worldMap'
+import { addMapLog, counted, findVillage, replaceVillage, type WorldMap } from './worldMap'
 import { produce } from './villages'
 
 /** The game after the map has been worked out up to `now`. Nothing changes if `now` is before the map's clock. */
@@ -70,11 +70,11 @@ function arrive(world: World, convoy: Convoy, dice: SeededDice): World {
   const map = { ...world.map, convoys: world.map.convoys.filter((other) => other.id !== convoy.id) }
   const name = village?.name ?? 'a village'
   if (village && dice.next() < roadRaidChance(village)) {
-    return { ...world, map: addMapLog(map, `Raiders robbed the convoy from ${name} on the road.`) }
+    return { ...world, map: counted(addMapLog(map, `Raiders robbed the convoy from ${name} on the road.`), 'convoysRobbed') }
   }
   const { taken, left } = takeSupplies(convoy.load)
   const delivered = { ...map, supplies: addSupplies(map.supplies, taken) }
-  return { copper: world.copper + left.copper, map: addMapLog(delivered, `A convoy from ${name} arrived.`) }
+  return { copper: world.copper + left.copper, map: counted(addMapLog(delivered, `A convoy from ${name} arrived.`), 'convoysArrived') }
 }
 
 /** When convoys are due to leave, raiders may hit the village; then it sends what's above its stockpile. */
@@ -84,10 +84,10 @@ function convoyTime(world: World, villageId: string, time: number, dice: SeededD
   // Raiders only bother with a village that has something to take.
   if (!isEmpty(village.stored) && dice.next() < villageRaidChance(village)) {
     if (dice.next() < defenseChance(village)) {
-      map = addMapLog(map, `${village.name} beat off a raid.`)
+      map = counted(addMapLog(map, `${village.name} beat off a raid.`), 'raidsBeaten')
     } else {
       village = { ...village, stored: emptyResources() }
-      map = addMapLog(replaceVillage(map, village), `Raiders took everything ${village.name} had stored.`)
+      map = counted(addMapLog(replaceVillage(map, village), `Raiders took everything ${village.name} had stored.`), 'raidsLost')
     }
   }
   return { ...world, map: sendConvoy(map, villageId, time) }

@@ -74,6 +74,18 @@ export function addSupplies(a: Supplies, b: Supplies): Supplies {
   return { gunpowder: a.gunpowder + b.gunpowder, arrows: a.arrows + b.arrows, reverence: a.reverence + b.reverence, crystals: a.crystals + b.crystals }
 }
 
+/** How many more of each supply b has than a (never below 0), like the supplies that came in between two moments. */
+export function suppliesGained(before: Supplies, after: Supplies): Supplies {
+  const gained = emptySupplies()
+  for (const kind of SUPPLY_KINDS) gained[kind] = Math.max(0, after[kind] - before[kind])
+  return gained
+}
+
+/** True when there's at least one supply in the pile. */
+export function hasAnySupplies(pile: Supplies): boolean {
+  return SUPPLY_KINDS.some((kind) => pile[kind] > 0)
+}
+
 /**
  * Splits a village's store into what a convoy takes (the whole items above
  * the stockpile) and what stays (the stockpile, plus any part-made item).
