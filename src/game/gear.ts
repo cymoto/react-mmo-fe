@@ -12,7 +12,7 @@
  * - Robes and the combat suit raise a stat while worn.
  * - A dagger hits with Agility instead of Strength.
  * - A sword and shield lets its wearer parry (see battle/parry.ts).
- * - A bow and a rifle hit from further away; a rifle can't move and shoot in the same turn.
+ * - A bow and a musket hit from further away; a musket can't move and shoot in the same turn.
  *
  * All the items and numbers here are first guesses, easy to change.
  */
@@ -46,7 +46,7 @@ export interface GearInfo {
   range?: number
   /** True for a sword and shield: the wearer can parry hits. */
   parries?: boolean
-  /** True for a rifle: no shooting after walking in the same turn. */
+  /** True for a musket: no shooting after walking in the same turn. */
   cantMoveAndShoot?: boolean
 }
 
@@ -82,8 +82,9 @@ export const GEAR = {
     parries: true,
   },
   'hunting-bow': { name: 'Hunting bow', slot: 'weapon', price: 2_000, needs: { agility: 3 }, bonus: { attack: 3 }, range: 2 },
-  rifle: {
-    name: 'Rifle',
+  // A musket with a bayonet (the bayonet is only in the picture for now).
+  musket: {
+    name: 'Musket',
     slot: 'weapon',
     price: 6_000,
     needs: { wisdom: 4 },

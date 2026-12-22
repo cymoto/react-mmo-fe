@@ -167,6 +167,23 @@ describe('save format', () => {
     expect(upgraded.recruits[0].attributePoints).toBe(0)
   })
 
+  it('upgrades a version 9 save (from before the rifle became a musket)', () => {
+    const gunner = { ...makeTestAdventurer(), gear: { weapon: 'rifle', armor: null } }
+    const older = {
+      ...createNewGame(1000),
+      version: 9,
+      adventurers: [gunner],
+      recruits: [makeTestAdventurer({ id: 'a2' })],
+      stash: ['rifle', 'dagger'],
+      questResult: { loot: 'rifle' },
+    }
+    const upgraded = readSave(JSON.stringify(older))!
+    expect(upgraded.version).toBe(SAVE_VERSION)
+    expect(upgraded.adventurers[0].gear.weapon).toBe('musket')
+    expect(upgraded.stash).toEqual(['musket', 'dagger'])
+    expect(upgraded.questResult).toMatchObject({ loot: 'musket' })
+  })
+
   it('keeps a quest under way when reading back a save', () => {
     const game = { ...createNewGame(1000), adventurers: [makeTestAdventurer()] }
     const onQuest = applyAction(

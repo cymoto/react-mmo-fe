@@ -63,6 +63,9 @@ function upgradeOldSave(data: unknown): unknown {
   if (isRecord(upgraded) && upgraded.version === 8) {
     upgraded = upgradeToVersion9(upgraded)
   }
+  if (isRecord(upgraded) && upgraded.version === 9) {
+    upgraded = upgradeToVersion10(upgraded)
+  }
   return upgraded
 }
 
@@ -222,6 +225,38 @@ function withoutCharisma(list: unknown): unknown {
     const points = typeof adventurer.attributePoints === 'number' ? adventurer.attributePoints : 0
     return { ...adventurer, stats, startingStats, attributePoints: points + refund }
   })
+}
+
+/**
+ * Version 10 renamed the rifle to the musket. Its id changes everywhere a
+ * save can hold an item: the stash, what each adventurer and recruit wears,
+ * and the loot of the last quest.
+ */
+function upgradeToVersion10(data: Record<string, unknown>): Record<string, unknown> {
+  const result = data.questResult
+  return {
+    ...data,
+    version: 10,
+    stash: Array.isArray(data.stash) ? data.stash.map(renamedItem) : data.stash,
+    adventurers: withRenamedGear(data.adventurers),
+    recruits: withRenamedGear(data.recruits),
+    questResult: isRecord(result) ? { ...result, loot: renamedItem(result.loot) } : result,
+  }
+}
+
+/** "rifle" becomes "musket"; every other item stays as it is. */
+function renamedItem(item: unknown): unknown {
+  return item === 'rifle' ? 'musket' : item
+}
+
+/** Each adventurer in a saved list with the rifle in their weapon slot renamed. */
+function withRenamedGear(list: unknown): unknown {
+  if (!Array.isArray(list)) return list
+  return list.map((adventurer) =>
+    isRecord(adventurer) && isRecord(adventurer.gear)
+      ? { ...adventurer, gear: { ...adventurer.gear, weapon: renamedItem(adventurer.gear.weapon) } }
+      : adventurer,
+  )
 }
 
 /** True for a plain object like { version: 1 } (not null, not a number or text). */

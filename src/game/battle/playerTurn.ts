@@ -36,7 +36,7 @@ export function cancelMove(battle: Battle, unitId: string): Battle {
 
 /**
  * True if the unit can hit the target with a normal attack from where it
- * stands: an enemy still standing, within reach. A rifle can't shoot on a
+ * stands: an enemy still standing, within reach. A musket can't shoot on a
  * turn its holder has walked (taking the walk back lets it shoot again).
  */
 export function canAttack(unit: BattleUnit, target: BattleUnit): boolean {

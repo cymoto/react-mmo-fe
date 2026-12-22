@@ -21,7 +21,7 @@ describe('gearCounts', () => {
   })
 
   it('is zero for items nobody owns', () => {
-    expect(gearCounts(gameWith(), 'rifle')).toEqual({ owned: 0, equipped: 0 })
+    expect(gearCounts(gameWith(), 'musket')).toEqual({ owned: 0, equipped: 0 })
   })
 })
 

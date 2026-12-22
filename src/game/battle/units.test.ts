@@ -74,10 +74,10 @@ describe('unitFromAdventurer', () => {
     expect(unitFromAdventurer(rogue, 10, {}, { x: 0, y: 0 }).attack).toBe(5 + 2)
   })
 
-  it('a sword and shield lets them parry; a rifle reaches 4 tiles but can’t move and shoot', () => {
+  it('a sword and shield lets them parry; a musket reaches 4 tiles but can’t move and shoot', () => {
     const guard = makeTestAdventurer({ stats, gear: { weapon: 'sword-and-shield', armor: null } })
     expect(unitFromAdventurer(guard, 10, {}, { x: 0, y: 0 })).toMatchObject({ canParry: true, cantMoveAndShoot: false })
-    const gunner = makeTestAdventurer({ stats, gear: { weapon: 'rifle', armor: null } })
+    const gunner = makeTestAdventurer({ stats, gear: { weapon: 'musket', armor: null } })
     expect(unitFromAdventurer(gunner, 10, {}, { x: 0, y: 0 })).toMatchObject({ canParry: false, cantMoveAndShoot: true, attackRange: 4 })
   })
 })

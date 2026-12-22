@@ -50,7 +50,7 @@ export interface BattleUnit {
   spells: SpellId[]
   /** True with a sword and shield: enemy hits on this unit bring up the parry arrow game (see parry.ts). */
   canParry: boolean
-  /** True with a rifle (or for an enemy rifleman): it can't attack on a turn it has walked. */
+  /** True with a musket (or for an enemy rifleman): it can't attack on a turn it has walked. */
   cantMoveAndShoot: boolean
   /** True once the unit has walked this turn (or acted, which ends its move too). */
   moved: boolean

@@ -5,7 +5,7 @@ import { gearInSection, gearSection, spellsOfSchool } from './storeSections'
 describe('gearSection', () => {
   it('puts weapons that hit from further than next to you under ranged', () => {
     expect(gearSection('hunting-bow')).toBe('ranged')
-    expect(gearSection('rifle')).toBe('ranged')
+    expect(gearSection('musket')).toBe('ranged')
   })
 
   it('puts every other weapon under melee, staffs and maces included', () => {
@@ -23,7 +23,7 @@ describe('gearSection', () => {
 
 describe('gearInSection', () => {
   it('keeps the armory order inside each section, and every item lands in one', () => {
-    expect(gearInSection('ranged')).toEqual(['hunting-bow', 'rifle'])
+    expect(gearInSection('ranged')).toEqual(['hunting-bow', 'musket'])
     const all = [...gearInSection('melee'), ...gearInSection('ranged'), ...gearInSection('armor')]
     expect([...all].sort()).toEqual([...GEAR_IDS].sort())
   })

@@ -19,9 +19,9 @@ import type { ActiveQuest, QuestResult } from './questRun'
  * Version 6 added the grid battle to the quest under way.
  * Version 7 added an AI brain (tags and mode) to every unit in a battle.
  * Version 8 added learned spells on adventurers, and parrying (plus the
- * parry and rifle rules on battle units).
+ * parry and musket rules on battle units).
  */
-export const SAVE_VERSION = 9
+export const SAVE_VERSION = 10
 
 /** What the player earned while the game was closed, shown once on Home. */
 export interface AwayEarnings {
