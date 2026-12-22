@@ -1,8 +1,9 @@
 /**
- * Draws the pixel art for every weapon, spell and battle grid tile (grass,
+ * Draws the pixel art for every spell and battle grid tile (grass,
  * mountain, lake), and saves each one as a small SVG in public/art/.
  * Run it with:  node scripts/draw-gear-art.mjs
- * (Armor is drawn by scripts/draw-armor-art.mjs, at a higher resolution.)
+ * (Armor and weapons are drawn at a higher resolution by
+ * scripts/draw-armor-art.mjs and scripts/draw-weapon-art.mjs.)
  *
  * How it works:
  * - Each picture is a 16 x 16 grid of letters. "." is see-through, and every
@@ -10,7 +11,6 @@
  * - The script adds a 1-pixel dark outline around everything, which is
  *   what makes it read as pixel art.
  *
- * The weapons are standalone art (no one is holding them).
  * To change a picture, edit its letters or colours here and run the script again.
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -20,233 +20,6 @@ import { fileURLToPath } from 'node:url'
 const OUT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'art')
 const OUTLINE = '#1b1f2a'
 
-/** Colours shared by many pictures. */
-const STEEL = { w: '#f0f1f6', s: '#bec4d6', d: '#7a8296' }
-const GOLD = { g: '#e2b848', G: '#aa8028' }
-const WOOD = { b: '#8c5630', B: '#623a20', l: '#b07646' }
-const IRON = { i: '#505664', I: '#363a46' }
-
-// ---------------------------------------------------------------------------
-// Weapons
-// ---------------------------------------------------------------------------
-
-const WEAPONS = {
-  'wooden-club': {
-    colors: WOOD,
-    rows: [
-      '................',
-      '................',
-      '...........ll...',
-      '..........llbb..',
-      '.........lbbbB..',
-      '.........bbbBB..',
-      '........bbbBB...',
-      '.......bbBB.....',
-      '......bbB.......',
-      '.....bbB........',
-      '....bbB.........',
-      '...bbB..........',
-      '..BB............',
-      '................',
-      '................',
-      '................',
-    ],
-  },
-  dagger: {
-    colors: { ...STEEL, ...GOLD, ...WOOD },
-    rows: [
-      '................',
-      '................',
-      '................',
-      '.......w........',
-      '.......ws.......',
-      '.......ws.......',
-      '.......ws.......',
-      '.......ws.......',
-      '.......ws.......',
-      '.....gggggG.....',
-      '.......bB.......',
-      '.......bB.......',
-      '.......gG.......',
-      '................',
-      '................',
-      '................',
-    ],
-  },
-  'short-sword': {
-    colors: { ...STEEL, ...GOLD, ...WOOD },
-    rows: [
-      '.......w........',
-      '.......ws.......',
-      '.......ws.......',
-      '.......ws.......',
-      '.......ws.......',
-      '.......ws.......',
-      '.......ws.......',
-      '.......ws.......',
-      '.......ws.......',
-      '.......ws.......',
-      '....gggggggG....',
-      '.......bB.......',
-      '.......bB.......',
-      '.......bB.......',
-      '.......gG.......',
-      '................',
-    ],
-  },
-  'sword-and-shield': {
-    // A blue kite shield with a gold cross, and a sword beside it.
-    colors: { ...STEEL, ...GOLD, ...WOOD, e: '#4a78c8', E: '#2f5598' },
-    rows: [
-      '................',
-      '...........w....',
-      '...........ws...',
-      '.eeegEEE...ws...',
-      '.eeegEEE...ws...',
-      '.eeegEEE...ws...',
-      '.ggggggg...ws...',
-      '.eeegEEE...ws...',
-      '.eeegEEE...ws...',
-      '..eegEE...gggg..',
-      '..eegEE....bB...',
-      '...egE.....bB...',
-      '....g......gG...',
-      '................',
-      '................',
-      '................',
-    ],
-  },
-  'hunting-bow': {
-    colors: { ...WOOD, c: '#ece3cf' },
-    rows: [
-      '................',
-      '.....cbB........',
-      '.....c.bbB......',
-      '.....c...bB.....',
-      '.....c....bB....',
-      '.....c....bB....',
-      '.....c.....bB...',
-      '.....c.....bB...',
-      '.....c.....bB...',
-      '.....c....bB....',
-      '.....c....bB....',
-      '.....c...bB.....',
-      '.....c.bbB......',
-      '.....cbB........',
-      '................',
-      '................',
-    ],
-  },
-  musket: {
-    // A long wooden stock with the iron barrel along its top, a brass band,
-    // the flintlock in the middle, and a bayonet on the muzzle.
-    colors: { ...STEEL, ...IRON, ...WOOD, g: '#c9a227' },
-    rows: [
-      '...............w',
-      '..............ws',
-      '.............ws.',
-      '............ws..',
-      '...........ii...',
-      '..........iI....',
-      '.........bi.....',
-      '........gbi.....',
-      '.......bbi......',
-      '......bbI.......',
-      '.....lbiiI......',
-      '....lbbB........',
-      '...lbbB.........',
-      '..lbbB..........',
-      '.lbbB...........',
-      '.BBB............',
-    ],
-  },
-  mortar: {
-    // A short, fat iron tube pointing up at an angle, on a wooden base, with a brass band.
-    colors: { ...IRON, ...WOOD, g: '#c9a227', k: '#15121e' },
-    rows: [
-      '................',
-      '................',
-      '..........iiI...',
-      '.........kiiiI..',
-      '........ikkiiI..',
-      '.......iikiiI...',
-      '......iiiiiI....',
-      '.....giiiiI.....',
-      '....ggiiiI......',
-      '....iiiiI.......',
-      '...iiiiI........',
-      '...IiiII........',
-      '..lbbbbbbbbB....',
-      '..bbbbbbbbbB....',
-      '..BB......BB....',
-      '................',
-    ],
-  },
-  'oak-staff': {
-    // The gem at the top is the game's teal.
-    colors: { ...WOOD, m: '#5eead4' },
-    rows: [
-      '................',
-      '......bbb.......',
-      '.....bbmbb......',
-      '.....bmmmb......',
-      '.....bbmbb......',
-      '......bbB.......',
-      '.......bB.......',
-      '.......bB.......',
-      '.......bB.......',
-      '.......bB.......',
-      '.......bB.......',
-      '.......bB.......',
-      '.......bB.......',
-      '.......bB.......',
-      '.......BB.......',
-      '................',
-    ],
-  },
-  'holy-mace': {
-    colors: { ...STEEL, ...GOLD, ...WOOD },
-    rows: [
-      '................',
-      '.......g........',
-      '......wwsd......',
-      '.....gwwsdG.....',
-      '.....gwwsdG.....',
-      '......wwsd......',
-      '.......gG.......',
-      '.......bB.......',
-      '.......bB.......',
-      '.......bB.......',
-      '.......bB.......',
-      '.......bB.......',
-      '.......bB.......',
-      '.......gG.......',
-      '................',
-      '................',
-    ],
-  },
-  'great-axe': {
-    colors: { ...STEEL, ...IRON, ...WOOD },
-    rows: [
-      '................',
-      '.......bB.......',
-      '..ws...bB...sw..',
-      '.wws..ibBi..sww.',
-      '.wwssiibBiissww.',
-      '.wwssiibBiissww.',
-      '.wws..ibBi..sww.',
-      '..ws...bB...sw..',
-      '.......bB.......',
-      '.......bB.......',
-      '.......bB.......',
-      '.......bB.......',
-      '.......bB.......',
-      '......iiii......',
-      '................',
-      '................',
-    ],
-  },
-}
 
 // ---------------------------------------------------------------------------
 // Spells and miracles
@@ -488,7 +261,6 @@ function drawAll(folder, pictures) {
   }
 }
 
-drawAll('gear', WEAPONS)
 drawAll('spells', SPELLS)
 drawTiles(TILES)
-console.log('Drew', Object.keys(WEAPONS).length, 'weapons,', Object.keys(SPELLS).length, 'spells and', Object.keys(TILES).length, 'grid tiles.')
+console.log('Drew', Object.keys(SPELLS).length, 'spells and', Object.keys(TILES).length, 'grid tiles.')
