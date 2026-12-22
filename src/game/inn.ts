@@ -10,18 +10,10 @@ import type { GameState } from './gameState'
 import { RECRUIT_NAMES } from './names'
 import { SeededDice } from './random'
 import { STAT_NAMES, statTotal, type Stats } from './stats'
+import { ROSTER_SLOTS, RECRUITS_PER_REFRESH, INN_REFRESH_MS, STARTING_STAT_MIN, STARTING_STAT_MAX, COPPER_PER_STAT_POINT } from '../config/adventurers'
 
-/** How many adventurers the roster holds. Inn upgrades may add more later. */
-export const ROSTER_SLOTS = 6
-/** How many recruits the inn offers at once. */
-export const RECRUITS_PER_REFRESH = 3
-/** How long until the inn rolls a new list: 10 minutes. */
-export const INN_REFRESH_MS = 10 * 60 * 1000
-/** Each starting stat is rolled from this lowest to this highest value. */
-export const STARTING_STAT_MIN = 1
-export const STARTING_STAT_MAX = 6
-/** A recruit costs this much copper for each stat point they arrive with. */
-export const COPPER_PER_STAT_POINT = 50
+// These numbers live in the config files (src/config/), so they're easy to change.
+export { ROSTER_SLOTS, RECRUITS_PER_REFRESH, INN_REFRESH_MS, STARTING_STAT_MIN, STARTING_STAT_MAX, COPPER_PER_STAT_POINT }
 
 /** Makes one new level 1 adventurer with a random name and random starting stats. */
 export function rollRecruit(dice: SeededDice, id: string): Adventurer {

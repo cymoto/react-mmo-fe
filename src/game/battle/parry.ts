@@ -13,15 +13,14 @@
  */
 import type { SeededDice } from '../random'
 import type { BattleUnit } from './units'
+import { PARRY_ARROW_COUNT, PARRY_SECONDS } from '../../config/combat'
+
+// These numbers live in the config files (src/config/), so they're easy to change.
+export { PARRY_ARROW_COUNT, PARRY_SECONDS }
 
 export const PARRY_ARROWS = ['up', 'down', 'left', 'right'] as const
 
 export type ParryArrow = (typeof PARRY_ARROWS)[number]
-
-/** How many arrows each parry asks for. A first guess. */
-export const PARRY_ARROW_COUNT = 4
-/** How long the screen gives the player to press them, in seconds. A first guess. */
-export const PARRY_SECONDS = 2.5
 
 /** A paused enemy turn, waiting for the player to answer the arrow game. Plain data, so it saves. */
 export interface PendingParry {

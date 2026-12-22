@@ -1,0 +1,77 @@
+/**
+ * The Map tab: the kingdom (a castle in the middle), roads out to five
+ * villages, and the convoys travelling the roads.
+ *
+ * - The first time, it asks the player to name the kingdom.
+ * - Above each village is what it makes per second.
+ * - Clicking a village opens its panel under the map: build there, set its
+ *   stockpile, and see its raid chances.
+ * - The kingdom's own copper and supplies are shown at the top. A quest
+ *   takes all the supplies with it.
+ */
+import { useState } from 'react'
+import { LOCAL_PLAYER } from '../../game/actions'
+import { SUPPLY_KINDS } from '../../game/map/resources'
+import { findVillage } from '../../game/map/worldMap'
+import { CoinDisplay } from '../CoinDisplay'
+import type { Game } from '../useGame'
+import { MapBoard } from './MapBoard'
+import { ResourceAmount } from './ResourceIcon'
+import { VillagePanel } from './VillagePanel'
+
+export function MapScreen({ game }: { game: Game }) {
+  const [pickedId, setPickedId] = useState<string | null>(null)
+  const { map } = game.state
+  const picked = pickedId ? findVillage(map, pickedId) : undefined
+  return (
+    <section className="panel" aria-labelledby="map-title">
+      <h2 id="map-title">{map.kingdomName ? `Map of ${map.kingdomName}` : 'Map'}</h2>
+      {!map.kingdomName && <NameKingdom game={game} />}
+      <CoinDisplay copper={game.state.copper} />
+      <p className="shop-detail kingdom-supplies">
+        In the kingdom:{' '}
+        {SUPPLY_KINDS.map((kind) => (
+          <ResourceAmount key={kind} kind={kind} amount={map.supplies[kind]} />
+        ))}
+      </p>
+      <MapBoard map={map} picked={pickedId} onPick={(id) => setPickedId(id === pickedId ? null : id)} />
+      {picked ? <VillagePanel game={game} village={picked} /> : <p className="shop-detail">Click a village to build there or set its stockpile.</p>}
+      <MapNews lines={map.log} />
+    </section>
+  )
+}
+
+/** Asks for the kingdom's name. The rules trim it and keep it to 30 letters. */
+function NameKingdom({ game }: { game: Game }) {
+  const [name, setName] = useState('')
+  const save = () => game.send({ type: 'nameKingdom', name, player: LOCAL_PLAYER })
+  return (
+    <form
+      className="name-kingdom"
+      onSubmit={(event) => {
+        // Stop the browser reloading the page, which is what a form does by default.
+        event.preventDefault()
+        save()
+      }}
+    >
+      <label>
+        Name your kingdom: <input value={name} maxLength={30} onChange={(event) => setName(event.target.value)} />
+      </label>
+      <button type="submit" className="buy-button" disabled={!name.trim()}>
+        Name it
+      </button>
+    </form>
+  )
+}
+
+/** The latest convoys and raids, newest last. */
+function MapNews({ lines }: { lines: string[] }) {
+  if (lines.length === 0) return null
+  return (
+    <div className="story-outcome map-news" aria-live="polite">
+      {lines.map((line, index) => (
+        <p key={`${lines.length}-${index}`}>{line}</p>
+      ))}
+    </div>
+  )
+}

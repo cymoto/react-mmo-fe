@@ -518,3 +518,79 @@ body {
 .forecast-numbers div { display: flex; justify-content: space-between; gap: 10px; }
 .forecast-numbers dt { color: var(--soft); }
 .forecast-numbers dd { margin: 0; color: var(--teal); font-weight: bold; font-size: 15px; }
+
+/* --- The world map --- */
+.world-map {
+  position: relative;
+  margin: 12px 0;
+  border: 2px solid var(--edge);
+  border-radius: 6px;
+  overflow: hidden;
+  /* The grass tile, repeated. "pixelated" keeps its squares sharp. */
+  background: #4f8a3c url('/art/tiles/grass.svg');
+  background-size: 6% auto;
+  image-rendering: pixelated;
+}
+.map-roads { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map-castle,
+.map-village,
+.map-convoy,
+.map-label { position: absolute; transform: translate(-50%, -50%); }
+.map-castle { width: 17%; image-rendering: pixelated; }
+.map-village { display: flex; flex-direction: column; align-items: center; width: 16%; transform: translate(-50%, -62%); }
+.village-button { width: 70%; padding: 0; background: none; border: 2px solid transparent; border-radius: 6px; cursor: pointer; }
+.village-button img { display: block; width: 100%; image-rendering: pixelated; }
+.village-button:hover,
+.village-picked { border-color: var(--teal); background: rgba(6, 10, 11, 0.35); }
+.map-village .map-label { position: static; transform: none; }
+.map-label {
+  padding: 0 6px;
+  background: rgba(6, 10, 11, 0.8);
+  border-radius: 4px;
+  color: var(--ink);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.map-kingdom-label { color: var(--teal); font-weight: bold; }
+.village-counter {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 0 6px;
+  margin: 0 0 2px;
+  padding: 2px 6px;
+  list-style: none;
+  background: rgba(6, 10, 11, 0.85);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  color: var(--ink);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.village-counter li { display: flex; align-items: center; gap: 2px; }
+.village-counter .resource-icon { width: 12px; height: 12px; }
+/* The convoy slides along its road between ticks. */
+.map-convoy { width: 6%; image-rendering: pixelated; transition: left 0.3s linear, top 0.3s linear; pointer-events: none; }
+
+.resource-icon { width: 18px; height: 18px; vertical-align: middle; image-rendering: pixelated; }
+.resource-amount { display: inline-flex; align-items: center; gap: 3px; margin-right: 10px; }
+.kingdom-supplies { margin: 6px 0; }
+.name-kingdom { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.name-kingdom input,
+.stockpile input {
+  padding: 4px 6px;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  color: var(--ink);
+}
+.village-panel h3 { margin: 4px 0; color: var(--teal); }
+.stockpile { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 12px; border: 1px solid var(--edge); border-radius: 6px; }
+.stockpile label { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.stockpile input { width: 90px; margin-left: auto; }
+.map-news { margin-top: 10px; font-size: 14px; }
+
+/* On a phone the counters get too small to read on the map, so they sit tighter. */
+@media (max-width: 600px) {
+  .village-counter { grid-template-columns: repeat(2, auto); font-size: 9px; }
+  .map-label { font-size: 10px; }
+}

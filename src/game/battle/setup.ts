@@ -19,6 +19,7 @@ import { runEnemyPhase } from './enemyPhase'
 import type { Tile } from './grid'
 import { generateTerrain } from './terrain'
 import { bossUnit, enemyUnit, unitFromAdventurer } from './units'
+import { emptySupplies, type Supplies } from '../map/resources'
 
 /** Where adventurers start, in party order. */
 const PARTY_TILES: Tile[] = [
@@ -56,6 +57,8 @@ export interface BattleSetup {
   /** What quest events said about this fight. */
   nextFight: NextFight
   dice: SeededDice
+  /** The supplies the party brought on the quest. Left out, they bring none. */
+  supplies?: Supplies
 }
 
 export function createBattle(setup: BattleSetup): Battle {
@@ -77,6 +80,7 @@ export function createBattle(setup: BattleSetup): Battle {
     enemyPhasesDone: 0,
     parry: null,
     log: [],
+    supplies: setup.supplies ?? emptySupplies(),
   }
   return startsWithAmbush(battle) ? runEnemyPhase(addLog(battle, 'Ambush! The enemies move first.'), setup.dice) : addLog(battle, 'Turn 1.')
 }

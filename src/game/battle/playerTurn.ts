@@ -2,6 +2,8 @@
  * Your turn in a battle. For each adventurer you can:
  * - walk to a tile in range (and take it back before acting),
  * - then attack an enemy in reach, cast a spell or miracle (or aim one at a tile), or wait.
+ *   Attacks with a bow, musket or mortar, and every spell and miracle, use
+ *   up the party's supplies (see supplies.ts); without enough, they can't be used.
  * Acting greys the adventurer out until your next turn. Once everyone has
  * acted, or you press End turn, the enemies take their turn.
  *
@@ -19,6 +21,7 @@ import { enemiesAct, runEnemyPhase } from './enemyPhase'
 import { parryMatches } from './parry'
 import { canCastAt, castAt } from './aimedSpells'
 import { canCast, castOn, isSpellId } from './spells'
+import { canAfford, paySupplies } from './supplies'
 import type { BattleUnit } from './units'
 
 /** Walk an adventurer to a tile. They can still act afterward. */
@@ -62,9 +65,10 @@ function hasWalked(unit: BattleUnit): boolean {
 export function attackUnit(battle: Battle, unitId: string, targetId: string, dice: SeededDice): Battle {
   const unit = readyAdventurer(battle, unitId)
   const target = findUnit(battle, targetId)
-  if (!unit || !target || !canAttack(unit, target, battle.map)) return battle
+  if (!unit || !target || !canAttack(unit, target, battle.map) || !canAfford(battle, unit, 'attack')) return battle
 
-  const struck = strike(replaceUnit(battle, done(unit)), unit.id, target.id, dice)
+  const paid = paySupplies(battle, unit, 'attack')
+  const struck = strike(replaceUnit(paid, done(unit)), unit.id, target.id, dice)
   return endTurnIfEveryoneActed(struck, dice)
 }
 
@@ -72,18 +76,20 @@ export function attackUnit(battle: Battle, unitId: string, targetId: string, dic
 export function castSpell(battle: Battle, unitId: string, spell: string, targetId: string, dice: SeededDice): Battle {
   const unit = readyAdventurer(battle, unitId)
   const target = findUnit(battle, targetId)
-  if (!unit || !target || !isSpellId(spell) || !canCast(unit, spell, target, battle.map)) return battle
+  if (!unit || !target || !isSpellId(spell) || !canCast(unit, spell, target, battle.map) || !canAfford(battle, unit, spell)) return battle
 
   const result = castOn(done(unit), spell, target, dice)
-  const cast = addLog(replaceUnit(replaceUnit(battle, result.caster), result.target), result.line)
+  const paid = paySupplies(battle, unit, spell)
+  const cast = addLog(replaceUnit(replaceUnit(paid, result.caster), result.target), result.line)
   return endTurnIfEveryoneActed(afterHurt(cast, result.target), dice)
 }
 
 /** Cast an aimed spell (Fireball, Lightning Bolt) at a tile. See aimedSpells.ts for what it hits. */
 export function castSpellAt(battle: Battle, unitId: string, spell: string, at: Tile, dice: SeededDice): Battle {
   const unit = readyAdventurer(battle, unitId)
-  if (!unit || !isSpellId(spell) || !canCastAt(battle, unit, spell, at)) return battle
-  const cast = castAt(replaceUnit(battle, done(unit)), unit.id, spell, { x: at.x, y: at.y }, dice)
+  if (!unit || !isSpellId(spell) || !canCastAt(battle, unit, spell, at) || !canAfford(battle, unit, spell)) return battle
+  const paid = paySupplies(battle, unit, spell)
+  const cast = castAt(replaceUnit(paid, done(unit)), unit.id, spell, { x: at.x, y: at.y }, dice)
   return endTurnIfEveryoneActed(cast, dice)
 }
 

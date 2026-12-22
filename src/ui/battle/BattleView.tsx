@@ -16,6 +16,8 @@ import { BattleBoard } from './BattleBoard'
 import { ForecastPopup } from './ForecastPopup'
 import { UnitInfoPopup } from './UnitInfoPopup'
 import { useBattleControls, type BattleControls } from './useBattleControls'
+import { SUPPLY_KINDS } from '../../game/map/resources'
+import { ResourceAmount } from '../map/ResourceIcon'
 
 /** How many log lines to show, newest last. */
 const LOG_SHOWN = 6
@@ -43,6 +45,7 @@ export function BattleView({ game, quest, battle }: { game: Game; quest: ActiveQ
       </div>
       {showMenu && <ActionMenu unit={controls.selected!} battle={battle} controls={controls} />}
       <PartyBars battle={battle} />
+      <SuppliesLine battle={battle} />
       {fighting && (
         <div className="button-row">
           <span className="shop-detail">Turn {battle.turn}. Esc or right-click goes back a step.</span>
@@ -96,6 +99,18 @@ function InspectedEnemyPopup({ battle, controls }: { battle: Battle; controls: B
   const enemy = controls.inspected
   if (!enemy || battle.result !== 'fighting') return null
   return <UnitInfoPopup info={enemyInfo(enemy)} enemy onClose={controls.stopInspecting} />
+}
+
+/** What's left of the supplies the party brought: bows use arrows, muskets and mortars gunpowder, spells crystals, miracles reverence. */
+function SuppliesLine({ battle }: { battle: Battle }) {
+  return (
+    <p className="shop-detail kingdom-supplies">
+      Supplies:{' '}
+      {SUPPLY_KINDS.map((kind) => (
+        <ResourceAmount key={kind} kind={kind} amount={battle.supplies[kind]} />
+      ))}
+    </p>
+  )
 }
 
 /** HP, MP and Divinity for each adventurer, so you can see them without hovering. */

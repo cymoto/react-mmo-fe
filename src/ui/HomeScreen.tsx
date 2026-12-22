@@ -1,8 +1,7 @@
 import { LOCAL_PLAYER } from '../game/actions'
-import { BUILDING_KINDS, BUILDINGS, buildingIncome } from '../game/buildings'
 import { formatCoins } from '../game/coins'
 import type { AwayEarnings, GameState } from '../game/gameState'
-import { BASE_COPPER_PER_SECOND, copperPerSecond } from '../game/income'
+import { BASE_COPPER_PER_SECOND, copperPerSecond, villagesPerSecond } from '../game/income'
 import { CoinDisplay } from './CoinDisplay'
 import { formatDuration } from './formatDuration'
 import type { Game } from './useGame'
@@ -40,23 +39,19 @@ function AwayNotice({ earnings, onDismiss }: { earnings: AwayEarnings; onDismiss
   )
 }
 
-/** Where the income comes from: the base amount, then each building you own. */
+/** Where the income comes from: the kingdom itself, and its villages (whose copper comes by convoy). */
 function IncomeBreakdown({ state }: { state: GameState }) {
-  const ownedKinds = BUILDING_KINDS.filter((kind) => state.buildings[kind] > 0)
+  const fromVillages = villagesPerSecond(state).copper
   return (
     <ul className="income-list" aria-label="Income by source">
       <li>
-        <span>Base</span>
+        <span>The kingdom</span>
         <span>{formatCoins(BASE_COPPER_PER_SECOND)} per second</span>
       </li>
-      {ownedKinds.map((kind) => (
-        <li key={kind}>
-          <span>
-            {BUILDINGS[kind].name} × {state.buildings[kind]}
-          </span>
-          <span>{formatCoins(buildingIncome(state, kind))} per second</span>
-        </li>
-      ))}
+      <li>
+        <span>Villages (sent by convoy every hour)</span>
+        <span>{formatCoins(Math.floor(fromVillages))} per second</span>
+      </li>
     </ul>
   )
 }

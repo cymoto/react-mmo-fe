@@ -1,15 +1,24 @@
 /**
- * Income: how much copper the player earns each second.
- * It's the base income plus whatever every building earns.
+ * Income: the kingdom's own copper each second, and what its villages make.
+ *
+ * The kingdom earns its base income straight away. What villages make
+ * reaches the kingdom only when their convoys arrive (see map/worldClock.ts),
+ * so it's shown separately.
  */
-import { BUILDING_KINDS, buildingIncome } from './buildings'
+import { BASE_COPPER_PER_SECOND } from '../config/map'
 import type { GameState } from './gameState'
+import { addResources, emptyResources, type Resources } from './map/resources'
+import { villageRates } from './map/villages'
 
-/** Every player earns this much from the start, before any buildings. */
-export const BASE_COPPER_PER_SECOND = 1
+// This number lives in the config file src/config/map.ts, so it's easy to change.
+export { BASE_COPPER_PER_SECOND }
 
-/** Copper earned each second for this game state. */
-export function copperPerSecond(state: GameState): number {
-  const fromBuildings = BUILDING_KINDS.reduce((total, kind) => total + buildingIncome(state, kind), 0)
-  return BASE_COPPER_PER_SECOND + fromBuildings
+/** Copper the kingdom earns each second on its own. */
+export function copperPerSecond(_state: GameState): number {
+  return BASE_COPPER_PER_SECOND
+}
+
+/** What all the villages together make each second (sent to the kingdom by convoy). */
+export function villagesPerSecond(state: GameState): Resources {
+  return state.map.villages.reduce((total, village) => addResources(total, villageRates(village)), emptyResources())
 }

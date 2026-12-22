@@ -10,7 +10,7 @@ import { startingBrain } from './ai/brain'
 
 describe('save format', () => {
   it('reads back exactly what it wrote', () => {
-    const game = { ...createNewGame(1000), copper: 123, buildings: { mine: 2 } }
+    const game = { ...createNewGame(1000), copper: 123 }
     expect(readSave(writeSave(game))).toEqual(game)
   })
 
@@ -29,7 +29,7 @@ describe('save format', () => {
     const upgraded = readSave(oldSave)
     expect(upgraded?.version).toBe(SAVE_VERSION)
     expect(upgraded?.copper).toBe(500)
-    expect(upgraded?.buildings).toEqual({ mine: 0 })
+    expect(upgraded?.map.villages[0].buildings.copperMine).toBe(0)
     expect(upgraded?.adventurers).toEqual([])
   })
 
@@ -41,11 +41,13 @@ describe('save format', () => {
       buildings: { mine: 3 },
       awayEarnings: null,
     })
-    expect(readSave(oldSave)).toEqual({
+    const upgraded = readSave(oldSave)
+    // Version 13 turned the 3 Mines into copper mines in the first village.
+    expect(upgraded?.map.villages[0].buildings.copperMine).toBe(3)
+    expect(upgraded).toMatchObject({
       version: SAVE_VERSION,
       copper: 500,
       lastTickAt: 1000,
-      buildings: { mine: 3 },
       awayEarnings: null,
       seed: 1000,
       nextAdventurerNumber: 1,
@@ -102,7 +104,8 @@ describe('save format', () => {
     )
     const { battle: _b, ...olderQuest } = onQuest.activeQuest!
     const upgraded = readSave(JSON.stringify({ ...onQuest, version: 5, activeQuest: olderQuest }))
-    expect(upgraded).toEqual(onQuest)
+    // Version 13 draws a new world map from the save's seed, so only compare the rest.
+    expect({ ...upgraded, map: onQuest.map }).toEqual(onQuest)
     expect(readSave(JSON.stringify({ ...createNewGame(1000), version: 5 }))).toEqual(createNewGame(1000))
   })
 
@@ -223,5 +226,16 @@ describe('save format', () => {
   it('keeps the roster when reading back a save', () => {
     const game = { ...createNewGame(1000), adventurers: [makeTestAdventurer()] }
     expect(readSave(writeSave(game))).toEqual(game)
+  })
+
+  it('upgrades a version 12 save: Mines become copper mines in the first village, and a quest under way gets no supplies', () => {
+    const { map: _map, ...withoutMap } = createNewGame(1000)
+    const oldSave = JSON.stringify({ ...withoutMap, version: 12, buildings: { mine: 4 }, activeQuest: null })
+    const upgraded = readSave(oldSave)!
+    expect(upgraded.version).toBe(SAVE_VERSION)
+    expect(upgraded.map.villages).toHaveLength(5)
+    expect(upgraded.map.villages[0].buildings.copperMine).toBe(4)
+    expect(upgraded.map.kingdomName).toBeNull()
+    expect(upgraded).not.toHaveProperty('buildings')
   })
 })

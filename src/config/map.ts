@@ -1,0 +1,56 @@
+/**
+ * World map config: the kingdom, the villages, convoys and raids.
+ * Change a number here and the whole game picks it up.
+ */
+
+// --- The kingdom ---
+/** The kingdom earns this much copper each second on its own, before any village sends any. */
+export const BASE_COPPER_PER_SECOND = 1
+/** Time away counts for at most this long (8 hours), so leaving for a week isn't worth a week. */
+export const MAX_AWAY_SECONDS = 8 * 60 * 60
+
+// --- Where things are ---
+/** The map is this many units wide and tall. Positions below are in these units. */
+export const MAP_WIDTH = 100
+export const MAP_HEIGHT = 70
+/** The castle sits here, in the middle. */
+export const KINGDOM_SPOT = { x: 50, y: 35 }
+/** Where each village sits, one per village (so this also sets how many villages there are). */
+export const VILLAGE_SPOTS = [
+  { x: 18, y: 14 },
+  { x: 82, y: 14 },
+  { x: 88, y: 50 },
+  { x: 50, y: 62 },
+  { x: 12, y: 52 },
+]
+
+// --- Convoys ---
+/** Each village sends a convoy this often, on the hour (milliseconds: 1 hour). */
+export const CONVOY_EVERY_MS = 60 * 60 * 1000
+/** A convoy takes this many seconds per map unit of road (a road of 33 units takes about 3 minutes). */
+export const CONVOY_SECONDS_PER_UNIT = 6
+
+// --- Raids ---
+/** The chance raiders hit a village each hour (0.1 = 10%)... */
+export const VILLAGE_RAID_CHANCE = 0.1
+/** ...and the chance raiders hit a convoy on its trip. */
+export const ROAD_RAID_CHANCE = 0.1
+/** Each garrison in a village keeps this share of the raid chance (0.8 = cuts it by a fifth), for the village and its road. */
+export const GARRISON_RAID_KEEP = 0.8
+/** A raided village beats the raiders off this often (0.2 = 20%)... */
+export const DEFENSE_BASE = 0.2
+/** ...plus this much for every 100 items it has stored... */
+export const DEFENSE_PER_100_STORED = 0.01
+/** ...up to this much (0.8 = 80%). */
+export const DEFENSE_MAX = 0.8
+/** When counting what a village has stored, this much copper counts as one item (100 copper = 1 bronze). */
+export const COPPER_PER_STORED_ITEM = 100
+
+// --- The map's news ---
+/** How many lines of map news (convoys arriving, raids) to keep. */
+export const MAP_LOG_LINES = 8
+
+// --- Village names ---
+/** Village names are made from one start and one end, picked at random, like "Ash" + "ford". */
+export const VILLAGE_NAME_STARTS = ['Ash', 'Bram', 'Cold', 'Dun', 'Elder', 'Fern', 'Glen', 'Holl', 'Iron', 'Kings', 'Lark', 'Mill', 'North', 'Oak', 'Red', 'Stone', 'Thorn', 'West', 'Wil', 'Yarrow']
+export const VILLAGE_NAME_ENDS = ['ford', 'by', 'wick', 'stead', 'ham', 'dale', 'mere', 'brook', 'field', 'holm', 'ton', 'well']

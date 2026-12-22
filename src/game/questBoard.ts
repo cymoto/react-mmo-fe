@@ -12,15 +12,10 @@ import { SeededDice } from './random'
 import { fillBlanks } from './story/fillBlanks'
 import { STORY } from './story/library'
 import type { StoryLibrary } from './story/types'
+import { QUEST_BOARD_SIZE, QUEST_STOPS_MIN, QUEST_STOPS_MAX, COPPER_PER_STOP, EXPERIENCE_PER_STOP } from '../config/quests'
 
-/** How many quests the board shows. */
-export const QUEST_BOARD_SIZE = 3
-/** A quest has this many stops, from fewest to most. */
-export const QUEST_STOPS_MIN = 3
-export const QUEST_STOPS_MAX = 5
-/** What each stop is worth when the party comes home: 10 bronze, and 40 experience for each member. */
-export const COPPER_PER_STOP = 1_000
-export const EXPERIENCE_PER_STOP = 40
+// These numbers live in the config files (src/config/), so they're easy to change.
+export { QUEST_BOARD_SIZE, QUEST_STOPS_MIN, QUEST_STOPS_MAX, COPPER_PER_STOP, EXPERIENCE_PER_STOP }
 
 export interface QuestReward {
   /** Copper paid when the party comes home. */

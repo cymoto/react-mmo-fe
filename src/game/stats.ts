@@ -2,7 +2,17 @@
  * Stats: the six numbers that describe what an adventurer is good at,
  * and the HP, MP and Divinity worked out from them.
  * There are no classes: you build each adventurer however you like.
+ * The numbers in the formulas live in src/config/adventurers.ts.
  */
+import {
+  DIVINITY_PER_FAITH,
+  HP_BASE,
+  HP_PER_LEVEL,
+  HP_PER_STRENGTH,
+  HP_PER_TOUGHNESS,
+  MP_PER_INTELLIGENCE,
+  MP_PER_WISDOM,
+} from '../config/adventurers'
 
 /** Every stat, in the order screens list them. */
 // Charisma is taken out for now (it may come back later).
@@ -30,15 +40,15 @@ export function statTotal(stats: Stats): number {
 
 /** Most damage an adventurer can take: 10, plus 3 per Toughness, 1 per Strength and 5 per level. */
 export function maxHp(stats: Stats, level: number): number {
-  return 10 + 3 * stats.toughness + stats.strength + 5 * level
+  return HP_BASE + HP_PER_TOUGHNESS * stats.toughness + HP_PER_STRENGTH * stats.strength + HP_PER_LEVEL * level
 }
 
 /** MP pays for spells: 2 per Intelligence plus 1 per Wisdom. */
 export function maxMp(stats: Stats): number {
-  return 2 * stats.intelligence + stats.wisdom
+  return MP_PER_INTELLIGENCE * stats.intelligence + MP_PER_WISDOM * stats.wisdom
 }
 
 /** Divinity pays for miracles: 2 per Faith. */
 export function maxDivinity(stats: Stats): number {
-  return 2 * stats.faith
+  return DIVINITY_PER_FAITH * stats.faith
 }

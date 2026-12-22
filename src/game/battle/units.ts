@@ -7,12 +7,16 @@
  */
 import type { Adventurer } from '../adventurers'
 import { startingBrain, type AiBrain } from '../ai/brain'
-import { attackPower, effectiveStats, gearBonus, physicalDefense, weaponRules } from '../gear'
+import { attackPower, effectiveStats, gearBonus, physicalDefense, weaponRules, type AmmoKind } from '../gear'
 import { maxDivinity, maxMp, STAT_NAMES, type Stats } from '../stats'
 import type { DamageKind } from './combat'
 import { BOSS_BASE_HP, BOSS_HP_PER_ADVENTURER, BOSSES, ENEMIES, type EnemyStats } from './enemies'
 import type { Tile } from './grid'
 import { usableSpells, type SpellId } from './spells'
+import { BASE_MOVE, AGILITY_PER_EXTRA_MOVE } from '../../config/combat'
+
+// These numbers live in the config files (src/config/), so they're easy to change.
+export { BASE_MOVE, AGILITY_PER_EXTRA_MOVE }
 
 export type Side = 'party' | 'enemy'
 
@@ -51,6 +55,8 @@ export interface BattleUnit {
   arcs: boolean
   /** True with a mortar: this unit can't dodge hits. */
   noDodge: boolean
+  /** What each of this adventurer's attacks uses up from the battle's supplies (like 1 arrow), or null. Enemies have none. */
+  ammo: { kind: AmmoKind; perAttack: number } | null
   /** How many tiles the unit can walk each turn. */
   moveRange: number
   spells: SpellId[]
@@ -67,10 +73,6 @@ export interface BattleUnit {
   /** An enemy's AI tags and current mode (see src/game/ai). Adventurers are controlled by players, so theirs is null. */
   ai: AiBrain | null
 }
-
-/** Units walk 3 tiles, plus 1 for every 5 Agility. */
-export const BASE_MOVE = 3
-export const AGILITY_PER_EXTRA_MOVE = 5
 
 export function moveRangeFor(agility: number): number {
   return BASE_MOVE + Math.floor(agility / AGILITY_PER_EXTRA_MOVE)
@@ -112,6 +114,7 @@ export function unitFromAdventurer(adventurer: Adventurer, hp: number, bonus: Pa
     minAttackRange: weapon.minRange,
     arcs: weapon.arcs,
     noDodge: weapon.noDodge,
+    ammo: weapon.ammo,
     moveRange: moveRangeFor(stats.agility),
     spells: usableSpells(adventurer.spells, stats.agility),
     canParry: weapon.parries,
@@ -161,6 +164,7 @@ function unitFromStats(stats: EnemyStats, kind: string, id: string, tile: Tile):
     minAttackRange: 1,
     arcs: false,
     noDodge: false,
+    ammo: null,
     moveRange: stats.move,
     spells: [...stats.spells],
     canParry: false,

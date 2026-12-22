@@ -5,7 +5,7 @@
  * Because actions are plain data, they could later be sent over the
  * network to a server that runs the same rules (multiplayer).
  */
-import type { BuildingKind } from './buildings'
+import type { BuildingKind, ResourceKind } from './map/resources'
 import type { Tile } from './battle/grid'
 import type { GearSlot } from './gear'
 
@@ -26,10 +26,28 @@ export interface ResumeAction {
   player: string
 }
 
-/** Buy one building in the village, if the player can afford it. */
+/** Buy one building in a village on the world map, if the player can afford it. */
 export interface BuyBuildingAction {
   type: 'buyBuilding'
+  /** The village's id, like "v2". */
+  village: string
   building: BuildingKind
+  player: string
+}
+
+/** Give the kingdom in the middle of the map its name. */
+export interface NameKingdomAction {
+  type: 'nameKingdom'
+  name: string
+  player: string
+}
+
+/** Set how much of one resource a village keeps when its convoy leaves. */
+export interface SetStockpileAction {
+  type: 'setStockpile'
+  village: string
+  resource: ResourceKind
+  amount: number
   player: string
 }
 
@@ -229,6 +247,8 @@ export type Action =
   | TickAction
   | ResumeAction
   | BuyBuildingAction
+  | NameKingdomAction
+  | SetStockpileAction
   | DismissAwayEarningsAction
   | HireRecruitAction
   | DismissAdventurerAction

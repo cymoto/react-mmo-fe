@@ -5,10 +5,11 @@
  * server can hold the same object when multiplayer is added.
  */
 import type { Adventurer } from './adventurers'
-import { noBuildings, type OwnedBuildings } from './buildings'
 import type { GearId } from './gear'
+import { newWorldMap, type WorldMap } from './map/worldMap'
 import type { QuestOffer } from './questBoard'
 import type { ActiveQuest, QuestResult } from './questRun'
+import { SeededDice } from './random'
 
 /**
  * Bump this when the shape of GameState changes, so old saves can be upgraded
@@ -20,8 +21,10 @@ import type { ActiveQuest, QuestResult } from './questRun'
  * Version 7 added an AI brain (tags and mode) to every unit in a battle.
  * Version 8 added learned spells on adventurers, and parrying (plus the
  * parry and musket rules on battle units).
+ * Versions 9 to 12 removed Charisma, renamed the rifle, and added lakes and mortar rules to battles.
+ * Version 13 swapped the village's buildings for the world map, and added supplies to quests and battles.
  */
-export const SAVE_VERSION = 12
+export const SAVE_VERSION = 13
 
 /** What the player earned while the game was closed, shown once on Home. */
 export interface AwayEarnings {
@@ -38,8 +41,8 @@ export interface GameState {
   copper: number
   /** The moment (in milliseconds since 1970) that income was last paid up to. */
   lastTickAt: number
-  /** How many of each building the player owns. */
-  buildings: OwnedBuildings
+  /** The world map: the kingdom, its villages, convoys and supplies (see map/worldMap.ts). */
+  map: WorldMap
   /** What was earned during the last time away, or null when there's nothing to show. */
   awayEarnings: AwayEarnings | null
   /** The seeded dice's current seed. Every random roll uses it and moves it on (see random.ts). */
@@ -70,11 +73,13 @@ export interface GameState {
  * so each new game gets its own recruits.
  */
 export function createNewGame(now: number, seed: number = now): GameState {
+  // The map's village names get their own dice, so the inn's first recruits stay the same as before.
+  const mapDice = new SeededDice(seed ^ 0x5eed)
   return {
     version: SAVE_VERSION,
     copper: 0,
     lastTickAt: now,
-    buildings: noBuildings(),
+    map: newWorldMap(mapDice, now),
     awayEarnings: null,
     seed: seed >>> 0,
     nextAdventurerNumber: 1,

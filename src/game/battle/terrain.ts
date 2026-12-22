@@ -14,16 +14,10 @@
  */
 import type { SeededDice } from '../random'
 import { isBlocked, isInside, neighbors, tileKey, type BattleMap, type Tile } from './grid'
+import { MAP_COLS, MAP_ROWS, SPAWN_COLUMNS, MOUNTAIN_RANGES, LAKES, FEATURE_SIZE } from '../../config/terrain'
 
-export const MAP_COLS = 8
-export const MAP_ROWS = 6
-/** How many columns on each side are kept clear for the starting spots. */
-const SPAWN_COLUMNS = 2
-
-/** How many mountain ranges and lakes to try, and how big each can grow. All guesses. */
-const MOUNTAIN_RANGES = { min: 1, max: 3 }
-const LAKES = { min: 0, max: 2 }
-const FEATURE_SIZE = { min: 1, max: 3 }
+// These numbers live in the config files (src/config/), so they're easy to change.
+export { MAP_COLS, MAP_ROWS, SPAWN_COLUMNS, MOUNTAIN_RANGES, LAKES, FEATURE_SIZE }
 
 /** A new terrain layout for one battle. */
 export function generateTerrain(dice: SeededDice): BattleMap {

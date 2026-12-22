@@ -7,15 +7,19 @@
  *   use unless the caster's Agility is very high.
  * - A miracle costs Divinity. Learning it needs Faith. Heal is the only miracle for now.
  *
- * Every number here is a first guess.
+ * The spells and their numbers live in src/config/spells.ts and
+ * src/config/miracles.ts (all first guesses, easy to change).
  */
+import { HEAL_BASE, HEAL_PER_POWER, MIRACLE_CONFIG } from '../../config/miracles'
+import { SPELL_CONFIG } from '../../config/spells'
 import type { StatName } from '../stats'
 import { magicDamageFrom, rollDamage } from './combat'
 import type { SeededDice } from '../random'
 import { distance, hasLineOfSight, type BattleMap } from './grid'
 import type { BattleUnit } from './units'
 
-export type SpellId = 'firebolt' | 'fireball' | 'lightning-bolt' | 'heal'
+/** Every spell and miracle id, taken from the config files. */
+export type SpellId = keyof typeof SPELL_CONFIG | keyof typeof MIRACLE_CONFIG
 
 export interface SpellInfo {
   name: string
@@ -46,63 +50,11 @@ export interface SpellInfo {
   castAgility: number
 }
 
-export const SPELLS: Record<SpellId, SpellInfo> = {
-  firebolt: {
-    name: 'Firebolt',
-    school: 'spell',
-    pays: 'mp',
-    cost: 3,
-    range: 3,
-    targets: 'enemy',
-    power: 'spellPower',
-    price: 3_000,
-    learnNeeds: { intelligence: 3 },
-    castAgility: 3,
-  },
-  fireball: {
-    name: 'Fireball',
-    school: 'spell',
-    pays: 'mp',
-    cost: 6,
-    range: 3,
-    targets: 'area',
-    power: 'spellPower',
-    price: 8_000,
-    learnNeeds: { intelligence: 5 },
-    castAgility: 4,
-  },
-  'lightning-bolt': {
-    name: 'Lightning Bolt',
-    school: 'spell',
-    pays: 'mp',
-    cost: 4,
-    range: 8,
-    targets: 'line',
-    power: 'spellPower',
-    price: 5_000,
-    learnNeeds: { intelligence: 4 },
-    castAgility: 3,
-  },
-  heal: {
-    name: 'Heal',
-    school: 'miracle',
-    pays: 'divinity',
-    cost: 3,
-    range: 2,
-    targets: 'ally',
-    power: 'miraclePower',
-    price: 3_000,
-    learnNeeds: { faith: 3 },
-    castAgility: 0,
-  },
-}
+/** Every spell and miracle, by id (see src/config/spells.ts and miracles.ts). */
+export const SPELLS: Record<SpellId, SpellInfo> = { ...SPELL_CONFIG, ...MIRACLE_CONFIG }
 
-/** Every spell and miracle, in the order the temple lists them. */
+/** Every spell and miracle, in the order the shops list them. */
 export const SPELL_IDS = Object.keys(SPELLS) as SpellId[]
-
-/** A heal gives back this much, plus 2 for each point of miracle power. */
-export const HEAL_BASE = 2
-export const HEAL_PER_POWER = 2
 
 /** Of the spells someone has learned, the ones their Agility (after armor) lets them cast. */
 export function usableSpells(learned: readonly SpellId[], agility: number): SpellId[] {

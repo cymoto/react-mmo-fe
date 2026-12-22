@@ -8,6 +8,8 @@ import { MAX_PARTY, type QuestResult } from '../game/questRun'
 import { capitalize } from './capitalize'
 import { QuestStop } from './QuestStop'
 import type { Game } from './useGame'
+import { SUPPLY_KINDS } from '../game/map/resources'
+import { ResourceAmount } from './map/ResourceIcon'
 
 /**
  * The quest board. While a quest is under way it shows the current stop instead.
@@ -39,6 +41,7 @@ function QuestBoard({ game }: { game: Game }) {
       ) : (
         <PartyPicker adventurers={state.adventurers} party={party} onChange={setPicked} />
       )}
+      <SuppliesToTake game={game} />
       <h3 className="section-title">Quests</h3>
       <ul className="shop-list">
         {state.questOffers.map((offer) => (
@@ -113,6 +116,19 @@ function PartyPicker({
         })}
       </div>
     </>
+  )
+}
+
+/** The kingdom's supplies, which the party takes with them (what's left comes back after). */
+function SuppliesToTake({ game }: { game: Game }) {
+  const { supplies } = game.state.map
+  return (
+    <p className="shop-detail kingdom-supplies">
+      The party takes all the kingdom's supplies:{' '}
+      {SUPPLY_KINDS.map((kind) => (
+        <ResourceAmount key={kind} kind={kind} amount={supplies[kind]} />
+      ))}
+    </p>
   )
 }
 

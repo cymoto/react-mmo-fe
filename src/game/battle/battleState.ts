@@ -4,6 +4,7 @@
  * The battle sits inside the quest under way (see questRun.ts), so it saves
  * with the game. Rules never change a battle: they give back a new one.
  */
+import type { Supplies } from '../map/resources'
 import type { SeededDice } from '../random'
 import { resolveAttack } from './combat'
 import { tileKey, type BattleMap, type Tile } from './grid'
@@ -29,6 +30,8 @@ export interface Battle {
   parry: PendingParry | null
   /** What happened, oldest first, for the battle log on screen. */
   log: string[]
+  /** The party's supplies (arrows, gunpowder, crystals, reverence), used up by attacks and spells (see supplies.ts). */
+  supplies: Supplies
 }
 
 /** The log keeps only this many lines, so a long battle doesn't make the save huge. */

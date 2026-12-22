@@ -7,10 +7,12 @@
  */
 import { startingBrain } from './ai/brain'
 import { ENEMIES } from './battle/enemies'
-import { noBuildings } from './buildings'
 import { isGearId, meetsNeeds } from './gear'
 import type { Adventurer } from './adventurers'
 import { SAVE_VERSION, type GameState } from './gameState'
+import { emptySupplies } from './map/resources'
+import { newWorldMap } from './map/worldMap'
+import { SeededDice } from './random'
 
 /** The game state as text, ready to store. */
 export function writeSave(state: GameState): string {
@@ -37,7 +39,7 @@ function upgradeOldSave(data: unknown): unknown {
   let upgraded = data
   if (isRecord(upgraded) && upgraded.version === 1) {
     // Version 2 added buildings and away earnings. Old saves own no buildings yet.
-    upgraded = { ...upgraded, version: 2, buildings: noBuildings(), awayEarnings: null }
+    upgraded = { ...upgraded, version: 2, buildings: { mine: 0 }, awayEarnings: null }
   }
   if (isRecord(upgraded) && upgraded.version === 2) {
     upgraded = upgradeToVersion3(upgraded)
@@ -71,6 +73,9 @@ function upgradeOldSave(data: unknown): unknown {
   }
   if (isRecord(upgraded) && upgraded.version === 11) {
     upgraded = upgradeToVersion12(upgraded)
+  }
+  if (isRecord(upgraded) && upgraded.version === 12) {
+    upgraded = upgradeToVersion13(upgraded)
   }
   return upgraded
 }
@@ -285,6 +290,31 @@ function upgradeToVersion12(data: Record<string, unknown>): Record<string, unkno
   return { ...data, version: 12, activeQuest: { ...quest, battle: { ...quest.battle, units } } }
 }
 
+/**
+ * Version 13 swapped the village's Mines for the world map. The map gets
+ * five freshly named villages, and the Mines the player owned become copper
+ * mines in the first village, so no income is lost. A quest under way gets
+ * no supplies, and a battle under way gets none either (its units use no ammo).
+ */
+function upgradeToVersion13(data: Record<string, unknown>): Record<string, unknown> {
+  const { buildings, ...rest } = data
+  const seed = typeof data.seed === 'number' ? data.seed : 0
+  const clock = typeof data.lastTickAt === 'number' ? data.lastTickAt : 0
+  const map = newWorldMap(new SeededDice(seed ^ 0x5eed), clock)
+  const mines = isRecord(buildings) && typeof buildings.mine === 'number' ? buildings.mine : 0
+  const [first, ...others] = map.villages
+  const villages = [{ ...first, buildings: { ...first.buildings, copperMine: mines } }, ...others]
+  return { ...rest, version: 13, map: { ...map, villages }, activeQuest: withNoSupplies(data.activeQuest) }
+}
+
+/** A quest under way from before supplies, given none (and so is its battle, whose units use no ammo). */
+function withNoSupplies(quest: unknown): unknown {
+  if (!isRecord(quest)) return quest
+  const battle = isRecord(quest.battle) ? quest.battle : null
+  const units = battle && Array.isArray(battle.units) ? battle.units.map((unit) => (isRecord(unit) ? { ...unit, ammo: null } : unit)) : null
+  return { ...quest, supplies: emptySupplies(), battle: battle ? { ...battle, units, supplies: emptySupplies() } : quest.battle }
+}
+
 /** True for a plain object like { version: 1 } (not null, not a number or text). */
 function isRecord(data: unknown): data is Record<string, unknown> {
   return typeof data === 'object' && data !== null
@@ -297,8 +327,11 @@ function isGameState(data: unknown): data is GameState {
     data.version === SAVE_VERSION &&
     typeof data.copper === 'number' &&
     typeof data.lastTickAt === 'number' &&
-    isRecord(data.buildings) &&
-    typeof data.buildings.mine === 'number' &&
+    isRecord(data.map) &&
+    Array.isArray(data.map.villages) &&
+    Array.isArray(data.map.convoys) &&
+    isRecord(data.map.supplies) &&
+    typeof data.map.clock === 'number' &&
     (data.awayEarnings === null || isRecord(data.awayEarnings)) &&
     typeof data.seed === 'number' &&
     typeof data.nextAdventurerNumber === 'number' &&

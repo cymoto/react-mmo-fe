@@ -52,40 +52,6 @@ describe('tick', () => {
 
 const HOUR = 60 * 60 * 1000
 
-describe('buyBuilding', () => {
-  const buyMine = { type: 'buyBuilding', building: 'mine', player: LOCAL_PLAYER } as const
-
-  it('starts with no Mines', () => {
-    expect(createNewGame(START).buildings.mine).toBe(0)
-  })
-
-  it('takes the price and adds a Mine when you can afford it', () => {
-    const game = { ...createNewGame(START), copper: 12_000 }
-    const after = applyAction(game, buyMine)
-    expect(after.buildings.mine).toBe(1)
-    expect(after.copper).toBe(2_000)
-  })
-
-  it('charges the higher price for the next Mine', () => {
-    const game = { ...createNewGame(START), copper: 11_500, buildings: { mine: 1 } }
-    const after = applyAction(game, buyMine)
-    expect(after.buildings.mine).toBe(2)
-    expect(after.copper).toBe(0)
-  })
-
-  it('changes nothing when you cannot afford it', () => {
-    const game = { ...createNewGame(START), copper: 9_999 }
-    expect(applyAction(game, buyMine)).toEqual(game)
-  })
-
-  it('makes the next ticks pay more', () => {
-    const game = { ...createNewGame(START), copper: 10_000 }
-    const bought = applyAction(game, buyMine)
-    const after = applyAction(bought, { type: 'tick', now: START + 10_000, player: LOCAL_PLAYER })
-    expect(after.copper).toBe(20)
-  })
-})
-
 describe('resume', () => {
   const resumeAt = (now: number) => ({ type: 'resume', now, player: LOCAL_PLAYER }) as const
 
@@ -94,12 +60,6 @@ describe('resume', () => {
     const after = applyAction(game, resumeAt(START + 60_000))
     expect(after.copper).toBe(67)
     expect(after.lastTickAt).toBe(START + 60_000)
-  })
-
-  it('pays at the current income, Mines included', () => {
-    const game = { ...createNewGame(START), buildings: { mine: 2 } }
-    const after = applyAction(game, resumeAt(START + 10_000))
-    expect(after.copper).toBe(30)
   })
 
   it('pays for at most 8 hours away', () => {

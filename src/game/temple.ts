@@ -21,13 +21,10 @@ import { takeOffUnusableGear } from './armory'
 import { isDeityId } from './deities'
 import type { GameState } from './gameState'
 import { STAT_NAMES, statTotal, type StatName } from './stats'
+import { FIRST_ATTRIBUTE_POINT_PRICE, ATTRIBUTE_POINT_PRICE_GROWTH, RESPEC_PRICE_PER_LEVEL } from '../config/adventurers'
 
-/** The first attribute point an adventurer buys costs 20 bronze (2,000 copper). */
-export const FIRST_ATTRIBUTE_POINT_PRICE = 2_000
-/** Each one after that costs 1.5 times the last. */
-export const ATTRIBUTE_POINT_PRICE_GROWTH = 1.5
-/** A respec costs 10 bronze (1,000 copper) per level. */
-export const RESPEC_PRICE_PER_LEVEL = 1_000
+// These numbers live in the config files (src/config/), so they're easy to change.
+export { FIRST_ATTRIBUTE_POINT_PRICE, ATTRIBUTE_POINT_PRICE_GROWTH, RESPEC_PRICE_PER_LEVEL }
 
 /** What this adventurer's next attribute point costs, in copper. */
 export function attributePointPrice(adventurer: Adventurer): number {

@@ -30,6 +30,7 @@ import { nextArrowPath, type Reachable } from '../../game/battle/paths'
 import { canAttack } from '../../game/battle/playerTurn'
 import { aimTiles, canCastAt, hitTiles } from '../../game/battle/aimedSpells'
 import { canCast, isAimed, type SpellId } from '../../game/battle/spells'
+import { canAfford } from '../../game/battle/supplies'
 import type { BattleUnit } from '../../game/battle/units'
 import { findAdventurer } from '../../game/adventurers'
 import type { EquippedGear } from '../../game/gear'
@@ -106,7 +107,7 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
   const send = (action: Record<string, unknown>) => game.send({ ...action, quest: quest.id, player: LOCAL_PLAYER } as never)
   const targets = targetIds(battle, mode, selected)
   const aiming = aimedSpellOf(mode)
-  const aimable = aiming && selected ? keysOf(aimTiles(battle, selected, aiming)) : new Set<string>()
+  const aimable = aiming && selected && canAfford(battle, selected, aiming) ? keysOf(aimTiles(battle, selected, aiming)) : new Set<string>()
   const hovered = mode.kind === 'targeting' || mode.kind === 'acting' ? mode.hover : undefined
   const aimHits = aiming && selected && hovered && aimable.has(tileKey(hovered)) ? keysOf(hitTiles(battle, selected, aiming, hovered)) : new Set<string>()
 
@@ -262,11 +263,14 @@ function keysOf(tiles: Tile[]): Set<string> {
 function targetIds(battle: Battle, mode: Mode, unit: BattleUnit | undefined): Set<string> {
   if (!unit || (mode.kind !== 'acting' && mode.kind !== 'targeting')) return new Set()
   const move: Move = mode.kind === 'targeting' ? mode.move : 'attack'
+  if (!canAfford(battle, unit, move)) return new Set()
   return new Set(battle.units.filter((target) => canUse(unit, move, target, battle.map)).map((target) => target.id))
 }
 
 /** True if the move can be used at all from here: on some unit, or (for an aimed spell) at some tile. */
 export function hasAnyUse(battle: Battle, unit: BattleUnit, move: Move): boolean {
+  // Out of arrows, gunpowder, crystals or reverence for this move.
+  if (!canAfford(battle, unit, move)) return false
   if (move !== 'attack' && isAimed(move)) return aimTiles(battle, unit, move).some((tile) => canCastAt(battle, unit, move, tile))
   return battle.units.some((target) => canUse(unit, move, target, battle.map))
 }

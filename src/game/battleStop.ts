@@ -37,6 +37,7 @@ export function withBattle<Q extends Omit<ActiveQuest, 'event'>>(quest: Q, roste
     villainTags: library.villainTags,
     nextFight: quest.nextFight,
     dice,
+    supplies: quest.supplies,
   })
   return { ...quest, battle, nextFight: emptyNextFight(), seed: dice.seed }
 }
@@ -66,7 +67,8 @@ function finishBattle(quest: ActiveQuest): ActiveQuest {
   const battle = quest.battle!
   const hp = { ...quest.hp }
   for (const unit of battle.units) if (unit.side === 'party') hp[unit.id] = unit.hp
-  return { ...quest, hp, outcome: battleOutcome(battle, quest.villain) }
+  // What the party didn't use in the battle stays with the quest, to come home with them.
+  return { ...quest, hp, supplies: battle.supplies, outcome: battleOutcome(battle, quest.villain) }
 }
 
 /** The lines shown after the battle, like "You beat the Bone Abbot!" and who fell. */

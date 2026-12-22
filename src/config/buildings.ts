@@ -1,0 +1,23 @@
+/**
+ * Buildings config: what each village building costs and makes.
+ * Change a number here and the whole game picks it up.
+ *
+ * - name: shown on the map.
+ * - firstCost: the price of the first one in a village, in copper (10,000 = 100 bronze).
+ * - priceGrowth: each one after that in the same village costs this many
+ *   times the last (1.15 = 15% more).
+ * - makes / perSecond: the resource it makes, and how much each second.
+ *   A garrison makes nothing; it guards the village and its road instead (see map.ts).
+ *
+ * A new building also needs adding to the BuildingKind list in src/game/map/resources.ts.
+ */
+import type { BuildingInfo } from '../game/map/resources'
+
+export const BUILDINGS = {
+  copperMine: { name: 'Copper mine', firstCost: 10_000, priceGrowth: 1.15, makes: 'copper', perSecond: 1 },
+  alchemist: { name: 'Alchemist shop', firstCost: 15_000, priceGrowth: 1.15, makes: 'gunpowder', perSecond: 0.05 },
+  fletcher: { name: 'Fletcher', firstCost: 10_000, priceGrowth: 1.15, makes: 'arrows', perSecond: 0.1 },
+  mageOutpost: { name: 'Mage outpost', firstCost: 20_000, priceGrowth: 1.15, makes: 'crystals', perSecond: 0.1 },
+  temple: { name: 'Temple', firstCost: 15_000, priceGrowth: 1.15, makes: 'reverence', perSecond: 0.1 },
+  garrison: { name: 'Garrison', firstCost: 20_000, priceGrowth: 1.15, makes: null, perSecond: 0 },
+} satisfies Record<string, BuildingInfo>

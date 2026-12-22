@@ -5,12 +5,12 @@ import { HomeScreen } from './HomeScreen'
 import { InnScreen } from './InnScreen'
 import { MagicAcademyScreen } from './MagicAcademyScreen'
 import { QuestScreen } from './QuestScreen'
-import { VillageScreen } from './VillageScreen'
+import { MapScreen } from './map/MapScreen'
 import { TempleScreen } from './TempleScreen'
 import { useGame } from './useGame'
 
 /** The screens the tab bar can switch between. Battles happen inside Quests, at a quest's last stop. */
-const SCREENS = ['Home', 'Village', 'Inn', 'Barracks', 'Armory', 'Magic Academy', 'Temple', 'Quests'] as const
+const SCREENS = ['Home', 'Map', 'Inn', 'Barracks', 'Armory', 'Magic Academy', 'Temple', 'Quests'] as const
 type ScreenName = (typeof SCREENS)[number]
 
 /** The whole page: the title, the tab bar and the current screen. */
@@ -26,7 +26,7 @@ export function App() {
         <TabBar current={screen} onPick={setScreen} />
       </header>
       {screen === 'Home' && <HomeScreen game={game} />}
-      {screen === 'Village' && <VillageScreen game={game} />}
+      {screen === 'Map' && <MapScreen game={game} />}
       {screen === 'Inn' && <InnScreen game={game} />}
       {screen === 'Armory' && <ArmoryScreen game={game} />}
       {screen === 'Barracks' && <BarracksScreen game={game} />}

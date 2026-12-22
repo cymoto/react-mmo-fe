@@ -1,0 +1,98 @@
+/**
+ * The panel for the village the player clicked: what it has stored, its
+ * buildings (with a Build button for each), its stockpile, and its raid chances.
+ */
+import { BUILDINGS } from '../../config/buildings'
+import { CONVOY_EVERY_MS } from '../../config/map'
+import { LOCAL_PLAYER } from '../../game/actions'
+import { formatCoins } from '../../game/coins'
+import { defenseChance, roadRaidChance, villageRaidChance } from '../../game/map/raids'
+import { BUILDING_KINDS, RESOURCE_KINDS, RESOURCE_LABELS, type BuildingKind, type ResourceKind } from '../../game/map/resources'
+import { buildingCost, type Village } from '../../game/map/villages'
+import { formatDuration } from '../formatDuration'
+import type { Game } from '../useGame'
+import { rateText, ResourceAmount, ResourceIcon } from './ResourceIcon'
+
+export function VillagePanel({ game, village }: { game: Game; village: Village }) {
+  const untilConvoy = Math.ceil((CONVOY_EVERY_MS - (game.state.map.clock % CONVOY_EVERY_MS)) / 1000)
+  return (
+    <div className="village-panel">
+      <h3>{village.name}</h3>
+      <p className="shop-detail">
+        Stored:{' '}
+        {RESOURCE_KINDS.map((kind) => (
+          <ResourceAmount key={kind} kind={kind} amount={Math.floor(village.stored[kind])} />
+        ))}
+      </p>
+      <p className="shop-detail">
+        Next convoy in {formatDuration(untilConvoy)}, with everything above the stockpile.
+      </p>
+      <RaidOdds village={village} />
+      <ul className="shop-list">
+        {BUILDING_KINDS.map((kind) => (
+          <BuildingCard key={kind} game={game} village={village} kind={kind} />
+        ))}
+      </ul>
+      <Stockpile game={game} village={village} />
+    </div>
+  )
+}
+
+/** The chance of a raid on the village and its road, and of beating one off. */
+function RaidOdds({ village }: { village: Village }) {
+  const percent = (chance: number) => `${Math.round(chance * 1000) / 10}%`
+  return (
+    <p className="shop-detail">
+      Raid chance: {percent(villageRaidChance(village))} each hour on the village, {percent(roadRaidChance(village))} for each convoy. Beats off a
+      raid {percent(defenseChance(village))} of the time.
+    </p>
+  )
+}
+
+/** One building: how many there are, what each makes, its price and a Build button. */
+function BuildingCard({ game, village, kind }: { game: Game; village: Village; kind: BuildingKind }) {
+  const info = BUILDINGS[kind]
+  const cost = buildingCost(village, kind)
+  const build = () => game.send({ type: 'buyBuilding', village: village.id, building: kind, player: LOCAL_PLAYER })
+  return (
+    <li className="shop-card">
+      <div>
+        <h3>{info.name}</h3>
+        <p className="shop-detail">Here: {village.buildings[kind]}</p>
+        <p className="shop-detail">
+          {info.makes ? (
+            <>
+              Each makes <ResourceIcon kind={info.makes} /> {rateText(info.perSecond)} {RESOURCE_LABELS[info.makes].toLowerCase()} per second
+            </>
+          ) : (
+            'Each one cuts the raid chance on the village and its road by a fifth'
+          )}
+        </p>
+        <p className="shop-detail">
+          Price: <strong>{formatCoins(cost)}</strong>
+        </p>
+      </div>
+      {/* Greyed out until you have enough coins. The rules also refuse a build you can't afford. */}
+      <button type="button" className="buy-button" onClick={build} disabled={game.state.copper < cost}>
+        Build
+      </button>
+    </li>
+  )
+}
+
+/** How much of each resource the village keeps when its convoy leaves. More stored means a better chance against raiders. */
+function Stockpile({ game, village }: { game: Game; village: Village }) {
+  const set = (resource: ResourceKind, amount: number) =>
+    game.send({ type: 'setStockpile', village: village.id, resource, amount, player: LOCAL_PLAYER })
+  return (
+    <fieldset className="stockpile">
+      <legend>Stockpile: what {village.name} keeps when its convoy leaves</legend>
+      {RESOURCE_KINDS.map((kind) => (
+        <label key={kind}>
+          <ResourceIcon kind={kind} /> {RESOURCE_LABELS[kind]}
+          <input type="number" min={0} step={1} value={village.stockpile[kind]} onChange={(event) => set(kind, Number(event.target.value))} />
+        </label>
+      ))}
+    </fieldset>
+  )
+}

@@ -1,0 +1,76 @@
+/**
+ * Weapons config: every weapon the armory sells, with all its numbers.
+ * Change a number here and the whole game picks it up.
+ *
+ * Each line:
+ * - name: shown on screen. slot: always 'weapon' here.
+ * - price: in copper (100 copper = 1 bronze, 100 bronze = 1 silver).
+ * - needs: the lowest stats to equip it, like { strength: 3 }.
+ * - bonus: what it adds: attack, spellPower, miraclePower or armor.
+ * - attackStat: the stat its hits use, if not Strength.
+ * - range / minRange: how far and how close it can hit, in steps (both 1 if left out).
+ * - parries: lets the holder parry hits (the arrow game).
+ * - cantMoveAndShoot: no attacking after walking in the same turn.
+ * - arcs: fires over mountains. noDodge: the holder can't dodge.
+ * - ammo: what each attack uses up from the quest's supplies, like 1 arrow.
+ *
+ * A new weapon also needs a picture: add it to scripts/draw-weapon-art.mjs.
+ */
+import type { GearInfo } from '../game/gear'
+
+export const WEAPONS = {
+  'wooden-club': { name: 'Wooden club', slot: 'weapon', price: 500, needs: {}, bonus: { attack: 1 } },
+  dagger: { name: 'Dagger', slot: 'weapon', price: 1_500, needs: { agility: 3 }, bonus: { attack: 2 }, attackStat: 'agility' },
+  'short-sword': { name: 'Short sword', slot: 'weapon', price: 2_000, needs: { strength: 3 }, bonus: { attack: 3 } },
+  'sword-and-shield': {
+    name: 'Sword and shield',
+    slot: 'weapon',
+    price: 4_000,
+    needs: { strength: 3, toughness: 2 },
+    bonus: { attack: 3, armor: 1 },
+    parries: true,
+  },
+  'hunting-bow': {
+    name: 'Hunting bow',
+    slot: 'weapon',
+    price: 2_000,
+    needs: { agility: 3 },
+    bonus: { attack: 3 },
+    range: 2,
+    ammo: { kind: 'arrows', perAttack: 1 },
+  },
+  // A musket with a bayonet (the bayonet is only in the picture for now).
+  musket: {
+    name: 'Musket',
+    slot: 'weapon',
+    price: 6_000,
+    needs: { wisdom: 4 },
+    bonus: { attack: 6 },
+    range: 4,
+    cantMoveAndShoot: true,
+    ammo: { kind: 'gunpowder', perAttack: 1 },
+  },
+  mortar: {
+    name: 'Mortar',
+    slot: 'weapon',
+    price: 10_000,
+    needs: { wisdom: 5 },
+    bonus: { attack: 7 },
+    attackStat: 'wisdom',
+    range: 10,
+    minRange: 5,
+    cantMoveAndShoot: true,
+    arcs: true,
+    noDodge: true,
+    ammo: { kind: 'gunpowder', perAttack: 5 },
+  },
+  'oak-staff': { name: 'Oak staff', slot: 'weapon', price: 2_000, needs: { intelligence: 3 }, bonus: { spellPower: 3 } },
+  'holy-mace': {
+    name: 'Holy mace',
+    slot: 'weapon',
+    price: 3_000,
+    needs: { faith: 3, strength: 2 },
+    bonus: { attack: 2, miraclePower: 2 },
+  },
+  'great-axe': { name: 'Great axe', slot: 'weapon', price: 8_000, needs: { strength: 6 }, bonus: { attack: 7 } },
+} satisfies Record<string, GearInfo>

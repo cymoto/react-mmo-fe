@@ -1,0 +1,56 @@
+/**
+ * The world map: the kingdom in the middle, its five villages, the convoys
+ * on the roads, and the supplies the kingdom has collected.
+ *
+ * It's plain data inside the game state, so it saves with the game.
+ */
+import { MAP_LOG_LINES, VILLAGE_SPOTS } from '../../config/map'
+import type { SeededDice } from '../random'
+import type { Convoy } from './convoys'
+import { emptySupplies, type Supplies } from './resources'
+import { rollVillageNames } from './villageNames'
+import { newVillage, type Village } from './villages'
+
+export interface WorldMap {
+  /** The name the player gave the kingdom, or null until they've named it. */
+  kingdomName: string | null
+  villages: Village[]
+  /** Convoys on the roads right now. */
+  convoys: Convoy[]
+  /** The kingdom's supplies (its copper is the player's copper). A quest takes them all. */
+  supplies: Supplies
+  /** The moment (milliseconds since 1970) the map has been worked out up to. */
+  clock: number
+  /** The number for the next convoy's id. */
+  nextConvoyNumber: number
+  /** What happened lately, newest last, like "A convoy from Ashford arrived." */
+  log: string[]
+}
+
+/** A new map with five freshly named villages and nothing built yet. */
+export function newWorldMap(dice: SeededDice, now: number): WorldMap {
+  const names = rollVillageNames(dice, VILLAGE_SPOTS.length)
+  return {
+    kingdomName: null,
+    villages: names.map((name, index) => newVillage(`v${index + 1}`, name)),
+    convoys: [],
+    supplies: emptySupplies(),
+    clock: now,
+    nextConvoyNumber: 1,
+    log: [],
+  }
+}
+
+/** The map with one more line of news, keeping only the newest few. */
+export function addMapLog(map: WorldMap, line: string): WorldMap {
+  return { ...map, log: [...map.log, line].slice(-MAP_LOG_LINES) }
+}
+
+/** The map with one village swapped for a changed copy. */
+export function replaceVillage(map: WorldMap, village: Village): WorldMap {
+  return { ...map, villages: map.villages.map((other) => (other.id === village.id ? village : other)) }
+}
+
+export function findVillage(map: WorldMap, id: string): Village | undefined {
+  return map.villages.find((village) => village.id === id)
+}

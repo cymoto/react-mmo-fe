@@ -19,7 +19,11 @@ npm run build    # builds into dist/
 
 Money is stored as one copper number. 100 copper = 1 bronze, 100 bronze = 1 silver, 100 silver = 1 gold.
 
-The Village tab sells Mines (`src/game/buildings.ts`): the first costs 100 bronze, each adds 1 copper per second, and each new one costs 15% more. When the game is opened again it pays for the time away, up to 8 hours, and shows it on Home.
+The Map tab (`src/ui/map/`, rules in `src/game/map/`) shows the kingdom (a castle the player names) in the middle and roads to 5 villages with random names. Each village can build any number of copper mines, alchemist shops (gunpowder), fletchers (arrows), mage outposts (magic crystals), temples (reverence) and garrisons. Once an hour each village sends everything above its stockpile to the kingdom in a convoy you can watch on the map; its load is added when it arrives. Raiders can hit a village (losing its stored resources) or a convoy (losing its load); garrisons make raids rarer and a bigger store makes a village likelier to beat them off. The kingdom earns 1 copper per second on its own. When the game is opened again it works out the time away, up to 8 hours, and shows the copper earned on Home.
+
+A quest takes all the kingdom's supplies (`src/game/questSupplies.ts`): bows use 1 arrow per attack, muskets 1 gunpowder, mortars 5, spells use magic crystals equal to their MP cost and miracles reverence equal to their Divinity cost (`src/game/battle/supplies.ts`). What's left comes back after the quest.
+
+Every game number lives in a config file in `src/config/`, one per kind of thing: `buildings`, `weapons`, `armor`, `spells`, `miracles`, `enemies` and `enemyClasses`, `combat`, `adventurers`, `quests`, `terrain` and `map`. The map's pictures (castle, village, convoy, resource icons) are drawn by `scripts/draw-map-art.mjs`.
 
 The Inn (`src/game/inn.ts`) offers 3 recruits at a time and rolls new ones every 10 minutes. Each recruit has a random name and six stats rolled from 1 to 6 (`src/game/stats.ts`), and costs 50 copper per stat point. The roster holds 6 adventurers. HP, MP and Divinity are worked out from the stats, and `src/game/levels.ts` handles experience and level ups (4 skill points per level, 1 attribute point every 4th level). Random rolls use the seeded dice in `src/game/random.ts`, and the seed is saved in the game state.
 

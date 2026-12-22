@@ -7,7 +7,7 @@ describe('unitInfo', () => {
   it('lists the weapon and armor with what they do', () => {
     const adventurer = makeTestAdventurer({ gear: { weapon: 'hunting-bow', armor: 'leather-armor' } })
     const info = unitInfo(adventurer, makeTestUnit())
-    expect(info.weapon).toEqual({ id: 'hunting-bow', name: 'Hunting bow', detail: '+3 attack, range 2' })
+    expect(info.weapon).toEqual({ id: 'hunting-bow', name: 'Hunting bow', detail: '+3 attack, range 2, uses 1 arrow per attack' })
     expect(info.armor).toEqual({ id: 'leather-armor', name: 'Leather armor', detail: '+2 armor, light armor, -1 Agility' })
   })
 

@@ -16,17 +16,12 @@
  */
 import type { SeededDice } from '../random'
 import type { BattleUnit } from './units'
+import { BASE_DAMAGE, DODGE_PER_AGILITY, MAX_DODGE, MAX_DAMAGE_SPREAD, SPREAD_CUT_PER_WISDOM } from '../../config/combat'
+
+// These numbers live in the config files (src/config/), so they're easy to change.
+export { BASE_DAMAGE, DODGE_PER_AGILITY, MAX_DODGE, MAX_DAMAGE_SPREAD, SPREAD_CUT_PER_WISDOM }
 
 export type DamageKind = 'physical' | 'magic'
-
-/** Every hit starts from this much damage before stats are counted. */
-export const BASE_DAMAGE = 3
-export const DODGE_PER_AGILITY = 0.03
-export const MAX_DODGE = 0.3
-/** With no Wisdom, a hit can roll this much lower or higher (0.3 = 30%). */
-export const MAX_DAMAGE_SPREAD = 0.3
-/** Each point of the attacker's Wisdom takes this much off the spread. */
-export const SPREAD_CUT_PER_WISDOM = 0.03
 
 export function physicalDamage(attacker: BattleUnit, target: BattleUnit): number {
   return atLeastOne(BASE_DAMAGE + attacker.attack - target.defense)

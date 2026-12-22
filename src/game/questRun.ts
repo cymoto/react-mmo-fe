@@ -28,11 +28,12 @@ import { groupOf, pickEvent } from './story/pickEvent'
 import { locationsFor, pickLocation } from './story/pickLocation'
 import { STORY } from './story/library'
 import type { ComposedEvent, StoryEvent, StoryLibrary } from './story/types'
+import { MAX_PARTY, LOOT_CHANCE } from '../config/quests'
+import type { Supplies } from './map/resources'
+import { returnSupplies, takeSuppliesForQuest } from './questSupplies'
 
-/** At most this many adventurers go on one quest. */
-export const MAX_PARTY = 4
-/** The chance that a quest also brings home one armory item. */
-export const LOOT_CHANCE = 0.5
+// These numbers live in the config files (src/config/), so they're easy to change.
+export { MAX_PARTY, LOOT_CHANCE }
 
 /** A quest under way. It's plain data and saves with the game. */
 export interface ActiveQuest extends StoryRun {
@@ -56,6 +57,8 @@ export interface ActiveQuest extends StoryRun {
   battle: Battle | null
   /** What happened after your choice (or how the battle went), or null while it's still going. */
   outcome: string[] | null
+  /** The supplies the party took from the kingdom (see questSupplies.ts). What's left goes back when the quest ends. */
+  supplies: Supplies
 }
 
 /** How the last quest went, shown once on the quest board. */
@@ -84,9 +87,10 @@ export function startQuest(state: GameState, action: StartQuestAction, library: 
   const offer = state.questOffers.find((quest) => quest.id === action.offer)
   if (state.activeQuest || !offer || !isValidParty(state, action.party)) return state
 
-  const quest = nextStop(newQuest(state, offer, action.party), state, library)
+  const { state: emptied, supplies } = takeSuppliesForQuest(state)
+  const quest = nextStop({ ...newQuest(state, offer, action.party), supplies }, state, library)
   return {
-    ...state,
+    ...emptied,
     activeQuest: quest,
     questOffers: state.questOffers.filter((other) => other.id !== offer.id),
     questResult: null,
@@ -100,7 +104,7 @@ function isValidParty(state: GameState, party: readonly string[]): boolean {
 }
 
 /** The quest before its first stop: the party at full HP, nothing met yet. */
-function newQuest(state: GameState, offer: QuestOffer, party: readonly string[]): Omit<ActiveQuest, 'event'> {
+function newQuest(state: GameState, offer: QuestOffer, party: readonly string[]): Omit<ActiveQuest, 'event' | 'supplies'> {
   const hp: Record<string, number> = {}
   for (const id of party) {
     const adventurer = findAdventurer(state.adventurers, id)!
@@ -213,15 +217,17 @@ function runOf(quest: StoryRun): StoryRun {
  * member the experience, and maybe add an item to the stash. If everyone fell, nothing.
  */
 function comeHome(state: GameState, quest: ActiveQuest): GameState {
+  // Unused supplies come back to the kingdom whether the quest was won or lost.
+  const restocked = returnSupplies(state, quest.supplies)
   if (everyoneFell(quest)) {
     const result: QuestResult = { name: quest.name, cameHome: false, copper: 0, experience: 0, loot: null }
-    return { ...state, activeQuest: null, questResult: result }
+    return { ...restocked, activeQuest: null, questResult: result }
   }
 
   const loot = rollLoot(new SeededDice(quest.seed))
   const result: QuestResult = { name: quest.name, cameHome: true, ...quest.reward, loot }
   return {
-    ...state,
+    ...restocked,
     copper: state.copper + quest.reward.copper,
     adventurers: giveExperience(state.adventurers, quest.party, quest.reward.experience),
     stash: loot ? [...state.stash, loot] : state.stash,

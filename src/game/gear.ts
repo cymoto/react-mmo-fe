@@ -16,10 +16,16 @@
  * - A mortar hits with Wisdom from 5 to 10 tiles away and fires over
  *   mountains, but it can't move and shoot, and its holder can't dodge.
  *
- * All the items and numbers here are first guesses, easy to change.
+ * The items and their numbers live in the config files src/config/weapons.ts
+ * and src/config/armor.ts (all first guesses, easy to change).
  */
 import type { Adventurer } from './adventurers'
+import { ARMOR, ARMOR_WEIGHTS } from '../config/armor'
+import { WEAPONS } from '../config/weapons'
 import { STAT_INFO, STAT_NAMES, type StatName, type Stats } from './stats'
+
+// These numbers live in the config files (src/config/), so they're easy to change.
+export { ARMOR_WEIGHTS }
 
 export type GearSlot = 'weapon' | 'armor'
 
@@ -56,83 +62,15 @@ export interface GearInfo {
   arcs?: boolean
   /** True for a mortar: its holder can't dodge hits at all. */
   noDodge?: boolean
+  /** Weapons only: what each attack uses up from the quest's supplies, like 1 arrow. */
+  ammo?: { kind: AmmoKind; perAttack: number }
 }
 
-/** What each armor weight needs and how much Agility it takes away while worn. */
-export const ARMOR_WEIGHTS: Record<ArmorWeight, { needs: Partial<Record<StatName, number>>; agilityCost: number }> = {
-  light: { needs: { toughness: 2, strength: 2 }, agilityCost: 1 },
-  medium: { needs: { toughness: 4, strength: 4 }, agilityCost: 3 },
-  heavy: { needs: { toughness: 6, strength: 6 }, agilityCost: 5 },
-}
+/** The supplies a weapon can use up. */
+export type AmmoKind = 'arrows' | 'gunpowder'
 
-/** A suit of light, medium or heavy armor: its needs come from its weight. */
-function armorOfWeight(name: string, weight: ArmorWeight, price: number, armor: number): GearInfo {
-  return { name, slot: 'armor', price, needs: ARMOR_WEIGHTS[weight].needs, bonus: { armor }, weight }
-}
-
-/** Robes and suits: cloth that raises one stat by 2 and needs a little of it. */
-function clothThatRaises(name: string, stat: StatName, price: number): GearInfo {
-  return { name, slot: 'armor', price, needs: { [stat]: 2 }, bonus: { armor: 1 }, statBonus: { [stat]: 2 } }
-}
-
-/** Every item the armory sells, by id. */
-export const GEAR = {
-  // Weapons
-  'wooden-club': { name: 'Wooden club', slot: 'weapon', price: 500, needs: {}, bonus: { attack: 1 } },
-  dagger: { name: 'Dagger', slot: 'weapon', price: 1_500, needs: { agility: 3 }, bonus: { attack: 2 }, attackStat: 'agility' },
-  'short-sword': { name: 'Short sword', slot: 'weapon', price: 2_000, needs: { strength: 3 }, bonus: { attack: 3 } },
-  'sword-and-shield': {
-    name: 'Sword and shield',
-    slot: 'weapon',
-    price: 4_000,
-    needs: { strength: 3, toughness: 2 },
-    bonus: { attack: 3, armor: 1 },
-    parries: true,
-  },
-  'hunting-bow': { name: 'Hunting bow', slot: 'weapon', price: 2_000, needs: { agility: 3 }, bonus: { attack: 3 }, range: 2 },
-  // A musket with a bayonet (the bayonet is only in the picture for now).
-  musket: {
-    name: 'Musket',
-    slot: 'weapon',
-    price: 6_000,
-    needs: { wisdom: 4 },
-    bonus: { attack: 6 },
-    range: 4,
-    cantMoveAndShoot: true,
-  },
-  mortar: {
-    name: 'Mortar',
-    slot: 'weapon',
-    price: 10_000,
-    needs: { wisdom: 5 },
-    bonus: { attack: 7 },
-    attackStat: 'wisdom',
-    range: 10,
-    minRange: 5,
-    cantMoveAndShoot: true,
-    arcs: true,
-    noDodge: true,
-  },
-  'oak-staff': { name: 'Oak staff', slot: 'weapon', price: 2_000, needs: { intelligence: 3 }, bonus: { spellPower: 3 } },
-  'holy-mace': {
-    name: 'Holy mace',
-    slot: 'weapon',
-    price: 3_000,
-    needs: { faith: 3, strength: 2 },
-    bonus: { attack: 2, miraclePower: 2 },
-  },
-  'great-axe': { name: 'Great axe', slot: 'weapon', price: 8_000, needs: { strength: 6 }, bonus: { attack: 7 } },
-  // Cloth armor
-  'padded-vest': { name: 'Padded vest', slot: 'armor', price: 500, needs: {}, bonus: { armor: 1 } },
-  'mage-robe': { name: 'Mage robe', slot: 'armor', price: 3_000, needs: { wisdom: 3 }, bonus: { armor: 1, spellPower: 2 } },
-  'cleric-robes': clothThatRaises('Cleric robes', 'faith', 3_000),
-  'scholar-robes': clothThatRaises('Scholar robes', 'intelligence', 3_000),
-  'combat-suit': clothThatRaises('Combat suit', 'agility', 3_000),
-  // Light, medium and heavy armor
-  'leather-armor': armorOfWeight('Leather armor', 'light', 2_500, 2),
-  'chain-mail': armorOfWeight('Chain mail', 'medium', 6_000, 4),
-  'plate-armor': armorOfWeight('Plate armor', 'heavy', 15_000, 7),
-} satisfies Record<string, GearInfo>
+/** Every item the armory sells, by id: the weapons, then the armor (see src/config/weapons.ts and armor.ts). */
+export const GEAR = { ...WEAPONS, ...ARMOR }
 
 export type GearId = keyof typeof GEAR
 
@@ -211,6 +149,8 @@ export interface WeaponRules {
   cantMoveAndShoot: boolean
   arcs: boolean
   noDodge: boolean
+  /** What each attack uses up from the quest's supplies, or null. */
+  ammo: { kind: AmmoKind; perAttack: number } | null
 }
 
 /** The weapon's rules for battle: how near and far it hits, whether it parries, can move and shoot, arcs, or stops dodging. */
@@ -223,6 +163,7 @@ export function weaponRules(adventurer: Adventurer): WeaponRules {
     cantMoveAndShoot: weapon?.cantMoveAndShoot ?? false,
     arcs: weapon?.arcs ?? false,
     noDodge: weapon?.noDodge ?? false,
+    ammo: weapon?.ammo ?? null,
   }
 }
 
@@ -265,5 +206,6 @@ function ruleParts(info: GearInfo): string[] {
   if (info.parries) parts.push('can parry')
   if (info.cantMoveAndShoot) parts.push("can't move and shoot")
   if (info.noDodge) parts.push('no dodging while held')
+  if (info.ammo) parts.push(`uses ${info.ammo.perAttack} ${info.ammo.kind === 'arrows' ? (info.ammo.perAttack === 1 ? 'arrow' : 'arrows') : 'gunpowder'} per attack`)
   return parts
 }

@@ -3,14 +3,14 @@
  * Each level up gives 4 skill points, and every 4th level also gives 1 attribute point.
  */
 import type { Adventurer } from './adventurers'
+import { SKILL_POINTS_PER_LEVEL, ATTRIBUTE_POINT_EVERY, EXPERIENCE_PER_LEVEL } from '../config/adventurers'
 
-export const SKILL_POINTS_PER_LEVEL = 4
-/** An attribute point comes on levels 4, 8, 12 and so on. */
-export const ATTRIBUTE_POINT_EVERY = 4
+// These numbers live in the config files (src/config/), so they're easy to change.
+export { SKILL_POINTS_PER_LEVEL, ATTRIBUTE_POINT_EVERY }
 
 /** Experience needed to go from this level to the next: 100 times the level. */
 export function experienceForNextLevel(level: number): number {
-  return 100 * level
+  return EXPERIENCE_PER_LEVEL * level
 }
 
 /** The adventurer after gaining this much experience, levelling up as many times as it pays for. */
