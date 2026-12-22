@@ -5,18 +5,18 @@
  * and Divinity, End turn, and the battle log.
  */
 import { useEffect, useState } from 'react'
-import { findAdventurer } from '../../game/adventurers'
-import type { Battle } from '../../game/battle/battleState'
-import { isAimed, SPELLS } from '../../game/battle/spells'
-import { enemyInfo, unitInfo } from '../../game/battle/unitInfo'
-import type { ActiveQuest } from '../../game/questRun'
+import { findAdventurer } from '../../heroes/adventurers'
+import type { Battle } from '../../battle/battleState'
+import { isAimed, SPELLS } from '../../battle/spells'
+import { enemyInfo, unitInfo } from '../../battle/unitInfo'
+import type { ActiveQuest } from '../../quests/questRun'
 import type { Game } from '../useGame'
 import { ActionMenu } from './ActionMenu'
 import { BattleBoard } from './BattleBoard'
 import { ForecastPopup } from './ForecastPopup'
 import { UnitInfoPopup } from './UnitInfoPopup'
 import { useBattleControls, type BattleControls } from './useBattleControls'
-import { SUPPLY_KINDS } from '../../game/map/resources'
+import { SUPPLY_KINDS } from '../../map/resources'
 import { ResourceAmount } from '../map/ResourceIcon'
 
 /** How many log lines to show, newest last. */

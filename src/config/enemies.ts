@@ -4,7 +4,7 @@
  * The enemy kinds and names come from Quest (n's Godot game); the numbers
  * are first guesses, easy to change. Quest's special moves (an archer
  * shooting along its row, a slime splitting) aren't in yet. How each enemy
- * moves and who it goes after comes from its AI tags (see src/game/ai/tags.ts).
+ * moves and who it goes after comes from its AI tags (see src/battle/ai/tags.ts).
  *
  * - attack: physical hit power (like Strength plus a weapon)
  * - spellPower: magic hit power, for enemies whose attacks are magic
@@ -16,14 +16,14 @@
  * - miraclePower, divinity, spells: for enemies that cast, like a priest's Heal
  * - cantMoveAndShoot: true for a rifleman, which only shoots on turns it stays put
  * - ability: what makes a special enemy special, like the wraith's life drain
- *   (see src/game/battle/abilities.ts). Plain enemies have none.
+ *   (see src/battle/abilities.ts). Plain enemies have none.
  * - weaponArt: the weapon picture drawn beside it on the grid
  */
-import type { AiTag } from '../game/ai/tags'
-import type { DamageKind } from '../game/battle/combat'
+import type { AiTag } from '../battle/ai/tags'
+import type { DamageKind } from '../battle/combat'
 import { ENEMY_CLASSES, type EnemyClass } from './enemyClasses'
-import type { EnemyAbility } from '../game/battle/abilities'
-import type { SpellId } from '../game/battle/spells'
+import type { EnemyAbility } from '../battle/abilities'
+import type { SpellId } from '../battle/spells'
 
 export interface EnemyStats {
   name: string
@@ -49,7 +49,7 @@ export interface EnemyStats {
    * Its own picture is public/art/enemies/<kind>.svg, drawn by scripts/draw-enemy-art.mjs.
    */
   weaponArt: string | null
-  /** What makes it special (see src/game/battle/abilities.ts), or null for a plain enemy. */
+  /** What makes it special (see src/battle/abilities.ts), or null for a plain enemy. */
   ability: EnemyAbility | null
 }
 

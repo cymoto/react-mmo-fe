@@ -4,9 +4,9 @@
  * convoy is picked, a line says when the next ones leave.
  */
 import { CONVOY_EVERY_MS } from '../../config/map'
-import type { Convoy } from '../../game/map/convoys'
-import { RESOURCE_KINDS } from '../../game/map/resources'
-import { findVillage, type WorldMap } from '../../game/map/worldMap'
+import type { Convoy } from '../../map/convoys'
+import { RESOURCE_KINDS } from '../../map/resources'
+import { findVillage, type WorldMap } from '../../map/worldMap'
 import { formatDuration } from '../formatDuration'
 import { ResourceAmount } from './ResourceIcon'
 

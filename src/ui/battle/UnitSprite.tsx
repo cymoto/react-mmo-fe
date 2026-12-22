@@ -9,8 +9,8 @@
  *
  * shapeRendering="crispEdges" keeps the squares sharp instead of blurry.
  */
-import type { BattleUnit } from '../../game/battle/units'
-import type { EquippedGear } from '../../game/gear'
+import type { BattleUnit } from '../../battle/units'
+import type { EquippedGear } from '../../gear/gear'
 import { enemyArt, enemyWeaponArt, gearArt } from '../art'
 
 /** One colour per party slot, so each adventurer is easy to tell apart. */

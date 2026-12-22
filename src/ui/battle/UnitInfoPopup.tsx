@@ -4,7 +4,7 @@
  * (with pictures), stats, battle numbers, and the spells and miracles they
  * know. Enemies have no gear or stats, so those parts are left out for them.
  */
-import type { UnitInfo, GearLine, InfoLine, SpellLine } from '../../game/battle/unitInfo'
+import type { UnitInfo, GearLine, InfoLine, SpellLine } from '../../battle/unitInfo'
 import { gearArt, spellArt } from '../art'
 
 export function UnitInfoPopup({ info, enemy = false, onClose }: { info: UnitInfo; enemy?: boolean; onClose: () => void }) {

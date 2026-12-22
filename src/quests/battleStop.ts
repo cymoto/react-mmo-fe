@@ -1,0 +1,79 @@
+/**
+ * Battle stops on a quest: the grid battle at the end of every quest.
+ *
+ * When the quest reaches its last stop, a battle starts against the quest's
+ * villain, set up from what the quest's events said (see battle/setup.ts).
+ * Battle actions (move, attack, cast, wait, end turn) all go through
+ * runBattleCommand here: it rolls with the quest's dice, saves the moved-on
+ * seed, and once the battle is won or lost, writes down what happened and
+ * each adventurer's HP, ready for "Continue".
+ */
+import type { Adventurer } from '../heroes/adventurers'
+import { findAdventurer } from '../heroes/adventurers'
+import type { Battle } from '../battle/battleState'
+import { createBattle } from '../battle/setup'
+import type { GameState } from '../core/gameState'
+import type { ActiveQuest } from './questRun'
+import { SeededDice } from '../core/random'
+import { emptyNextFight } from './story/context'
+import type { StoryLibrary } from './story/types'
+
+/** The last stop of a quest is its battle. `stopIndex` counts from 0. */
+export function isBattleStop(stopIndex: number, stops: number): boolean {
+  return stopIndex === stops - 1
+}
+
+/**
+ * Sets up the quest's battle with the quest's dice. The notes events left
+ * for the fight are used up, so a later battle wouldn't get them again.
+ */
+export function withBattle<Q extends Omit<ActiveQuest, 'event'>>(quest: Q, roster: readonly Adventurer[], library: StoryLibrary): Q {
+  const dice = new SeededDice(quest.seed)
+  const battle = createBattle({
+    party: quest.party.map((id) => findAdventurer(roster, id)).filter((a): a is Adventurer => a !== undefined),
+    hp: quest.hp,
+    statBonus: quest.statBonus,
+    villain: quest.villain,
+    villainTags: library.villainTags,
+    nextFight: quest.nextFight,
+    dice,
+    supplies: quest.supplies,
+  })
+  return { ...quest, battle, nextFight: emptyNextFight(), seed: dice.seed }
+}
+
+/**
+ * Runs one battle command on the quest under way. Nothing changes if the
+ * quest isn't this one, there's no battle on, or the battle is already over.
+ */
+export function runBattleCommand(
+  state: GameState,
+  questId: string,
+  command: (battle: Battle, dice: SeededDice) => Battle,
+): GameState {
+  const quest = state.activeQuest
+  if (!quest || quest.id !== questId || !quest.battle || quest.outcome !== null) return state
+
+  const dice = new SeededDice(quest.seed)
+  const battle = command(quest.battle, dice)
+  if (battle === quest.battle) return state
+
+  const updated: ActiveQuest = { ...quest, battle, seed: dice.seed }
+  return { ...state, activeQuest: battle.result === 'fighting' ? updated : finishBattle(updated) }
+}
+
+/** The battle is over: copy each adventurer's HP back to the quest, and say how it went. */
+function finishBattle(quest: ActiveQuest): ActiveQuest {
+  const battle = quest.battle!
+  const hp = { ...quest.hp }
+  for (const unit of battle.units) if (unit.side === 'party') hp[unit.id] = unit.hp
+  // What the party didn't use in the battle stays with the quest, to come home with them.
+  return { ...quest, hp, supplies: battle.supplies, outcome: battleOutcome(battle, quest.villain) }
+}
+
+/** The lines shown after the battle, like "You beat the Bone Abbot!" and who fell. */
+function battleOutcome(battle: Battle, villain: string): string[] {
+  const fallen = battle.units.filter((unit) => unit.side === 'party' && unit.hp <= 0).map((unit) => `${unit.name} fell in the battle.`)
+  if (battle.result === 'lost') return [`The party fell to ${villain}.`]
+  return [`You beat ${villain}!`, ...fallen]
+}

@@ -9,10 +9,10 @@
  * "transition" slides them smoothly between ticks.
  */
 import { CONVOY_EVERY_MS, KINGDOM_SPOT, MAP_HEIGHT, MAP_WIDTH, VILLAGE_SPOTS } from '../../config/map'
-import { convoyProgress, type Convoy } from '../../game/map/convoys'
-import { RESOURCE_KINDS } from '../../game/map/resources'
-import { villageRates, type Village } from '../../game/map/villages'
-import type { WorldMap } from '../../game/map/worldMap'
+import { convoyProgress, type Convoy } from '../../map/convoys'
+import { RESOURCE_KINDS } from '../../map/resources'
+import { villageRates, type Village } from '../../map/villages'
+import type { WorldMap } from '../../map/worldMap'
 import { rateText, ResourceIcon } from './ResourceIcon'
 
 /** A spot on the map as CSS left/top percents. */

@@ -1,9 +1,9 @@
 import type { KeyboardEvent, ReactNode } from 'react'
-import type { Adventurer } from '../game/adventurers'
-import { DEITIES } from '../game/deities'
-import { SPELLS } from '../game/battle/spells'
-import { gearInfo, type GearId } from '../game/gear'
-import { maxDivinity, maxHp, maxMp, STAT_INFO, STAT_NAMES } from '../game/stats'
+import type { Adventurer } from '../heroes/adventurers'
+import { DEITIES } from '../heroes/deities'
+import { SPELLS } from '../battle/spells'
+import { gearInfo, type GearId } from '../gear/gear'
+import { maxDivinity, maxHp, maxMp, STAT_INFO, STAT_NAMES } from '../heroes/stats'
 import { gearArt } from './art'
 
 /**

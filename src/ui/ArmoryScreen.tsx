@@ -1,8 +1,8 @@
-import { LOCAL_PLAYER } from '../game/actions'
-import { formatCoins } from '../game/coins'
-import { gearPrice, type GearId } from '../game/gear'
-import { gearCounts } from '../game/loadout'
-import { GEAR_SECTIONS, gearInSection } from '../game/storeSections'
+import { LOCAL_PLAYER } from '../core/actions'
+import { formatCoins } from '../economy/coins'
+import { gearPrice, type GearId } from '../gear/gear'
+import { gearCounts } from '../gear/loadout'
+import { GEAR_SECTIONS, gearInSection } from '../gear/storeSections'
 import { GearItemDetails } from './GearItemDetails'
 import type { Game } from './useGame'
 

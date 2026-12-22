@@ -2,11 +2,11 @@
  * Levelling up one adventurer: buy attribute points, spend them on stats,
  * or pay for a respec. The Barracks shows these on an adventurer's page.
  */
-import { LOCAL_PLAYER } from '../game/actions'
-import type { Adventurer } from '../game/adventurers'
-import { formatCoins } from '../game/coins'
-import { STAT_INFO, STAT_NAMES } from '../game/stats'
-import { attributePointPrice, pointsAdded, respecPrice } from '../game/temple'
+import { LOCAL_PLAYER } from '../core/actions'
+import type { Adventurer } from '../heroes/adventurers'
+import { formatCoins } from '../economy/coins'
+import { STAT_INFO, STAT_NAMES } from '../heroes/stats'
+import { attributePointPrice, pointsAdded, respecPrice } from '../heroes/temple'
 import type { Game } from './useGame'
 
 interface Props {

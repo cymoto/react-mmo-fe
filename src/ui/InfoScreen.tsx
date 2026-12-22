@@ -1,12 +1,12 @@
 /**
  * The Info tab: every weapon, armor, spell, miracle and enemy kind, with its
- * picture and what it does. The text comes from src/game/encyclopedia.ts,
+ * picture and what it does. The text comes from src/info/encyclopedia.ts,
  * which reads the config files, so it always matches the game.
  */
-import { enemyUnit } from '../game/battle/units'
-import type { SpellId } from '../game/battle/spells'
-import { infoSections, type InfoEntry, type InfoSection } from '../game/encyclopedia'
-import type { GearId } from '../game/gear'
+import { enemyUnit } from '../battle/units'
+import type { SpellId } from '../battle/spells'
+import { infoSections, type InfoEntry, type InfoSection } from '../info/encyclopedia'
+import type { GearId } from '../gear/gear'
 import { gearArt, spellArt } from './art'
 import { UnitSprite } from './battle/UnitSprite'
 

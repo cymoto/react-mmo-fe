@@ -1,11 +1,11 @@
-import { LOCAL_PLAYER } from '../game/actions'
-import { formatCoins } from '../game/coins'
-import type { AwayEarnings, GameState } from '../game/gameState'
-import { BASE_COPPER_PER_SECOND, copperPerSecond, villagesPerSecond } from '../game/income'
+import { LOCAL_PLAYER } from '../core/actions'
+import { formatCoins } from '../economy/coins'
+import type { AwayEarnings, GameState } from '../core/gameState'
+import { BASE_COPPER_PER_SECOND, copperPerSecond, villagesPerSecond } from '../economy/income'
 import { CoinDisplay } from './CoinDisplay'
 import { formatDuration } from './formatDuration'
 import type { Game } from './useGame'
-import { SUPPLY_KINDS } from '../game/map/resources'
+import { SUPPLY_KINDS } from '../map/resources'
 import { ResourceAmount } from './map/ResourceIcon'
 
 /** The home screen: your coins and supplies, how fast coins come in, and what you earned while away. */
@@ -23,7 +23,7 @@ export function HomeScreen({ game }: { game: Game }) {
         Income: <strong>{formatCoins(copperPerSecond(state))}</strong> per second
       </p>
       <IncomeBreakdown state={state} />
-      {/* Temporary, for testing: 100 gold and 100 of every supply (see src/game/testResources.ts). */}
+      {/* Temporary, for testing: 100 gold and 100 of every supply (see src/core/testResources.ts). */}
       <button type="button" className="small-button" onClick={() => send({ type: 'addTestResources', player: LOCAL_PLAYER })}>
         +100 all resources (test)
       </button>

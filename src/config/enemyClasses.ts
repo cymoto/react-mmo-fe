@@ -6,7 +6,7 @@
  * - assassin: quick and fragile, fights up close and hunts the weakest adventurer.
  * - archer: shoots from a few tiles away and keeps its distance.
  * - rifleman: shoots from further than an archer and hits harder, but it
- *   can't move and shoot in the same turn (see the AI in src/game/ai).
+ *   can't move and shoot in the same turn (see the AI in src/battle/ai).
  * - priest: weak in a fight, but heals hurt allies with the Heal miracle.
  *
  * Each class is a set of starting numbers for an enemy's stat block. An

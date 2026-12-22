@@ -11,9 +11,9 @@
  *   takes all the supplies with it.
  */
 import { useState } from 'react'
-import { LOCAL_PLAYER } from '../../game/actions'
-import { SUPPLY_KINDS } from '../../game/map/resources'
-import { findVillage } from '../../game/map/worldMap'
+import { LOCAL_PLAYER } from '../../core/actions'
+import { SUPPLY_KINDS } from '../../map/resources'
+import { findVillage } from '../../map/worldMap'
 import { CoinDisplay } from '../CoinDisplay'
 import type { Game } from '../useGame'
 import { MapBoard } from './MapBoard'

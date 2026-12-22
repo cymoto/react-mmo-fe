@@ -16,7 +16,7 @@
  *
  * A new weapon also needs a picture: add it to scripts/draw-weapon-art.mjs.
  */
-import type { GearInfo } from '../game/gear'
+import type { GearInfo } from '../gear/gear'
 
 export const WEAPONS = {
   'wooden-club': { name: 'Wooden club', slot: 'weapon', price: 500, needs: {}, bonus: { attack: 1 } },

@@ -5,12 +5,12 @@
  * The magic academy sells spells this way, and the temple sells miracles.
  */
 import { BARRIER_BLOCK, BARRIER_TURNS } from '../config/miracles'
-import { LOCAL_PLAYER } from '../game/actions'
-import type { Adventurer } from '../game/adventurers'
-import { SPELLS, type SpellId } from '../game/battle/spells'
-import { formatCoins } from '../game/coins'
-import { canLearn, spellPrice } from '../game/spellbook'
-import { STAT_INFO, type StatName } from '../game/stats'
+import { LOCAL_PLAYER } from '../core/actions'
+import type { Adventurer } from '../heroes/adventurers'
+import { SPELLS, type SpellId } from '../battle/spells'
+import { formatCoins } from '../economy/coins'
+import { canLearn, spellPrice } from '../heroes/spellbook'
+import { STAT_INFO, type StatName } from '../heroes/stats'
 import { spellArt } from './art'
 import type { Game } from './useGame'
 

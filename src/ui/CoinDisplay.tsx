@@ -1,4 +1,4 @@
-import { COIN_NAMES, splitIntoCoins } from '../game/coins'
+import { COIN_NAMES, splitIntoCoins } from '../economy/coins'
 
 /** Shows an amount as four coin counts: gold, silver, bronze and copper, each with a colored coin. */
 export function CoinDisplay({ copper }: { copper: number }) {

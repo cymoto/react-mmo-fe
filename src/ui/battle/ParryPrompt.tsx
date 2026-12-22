@@ -8,9 +8,9 @@
  * wrong one, or when time is up (whatever was pressed so far).
  */
 import { useEffect, useRef, useState } from 'react'
-import type { Battle } from '../../game/battle/battleState'
-import { findUnit } from '../../game/battle/battleState'
-import { PARRY_ARROWS, PARRY_SECONDS, type ParryArrow, type PendingParry } from '../../game/battle/parry'
+import type { Battle } from '../../battle/battleState'
+import { findUnit } from '../../battle/battleState'
+import { PARRY_ARROWS, PARRY_SECONDS, type ParryArrow, type PendingParry } from '../../battle/parry'
 
 /** How each arrow looks on screen. */
 const ARROW_SYMBOLS: Record<ParryArrow, string> = { up: '▲', down: '▼', left: '◀', right: '▶' }

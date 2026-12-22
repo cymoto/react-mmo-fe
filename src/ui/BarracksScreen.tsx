@@ -7,10 +7,10 @@
  * out. Which adventurer is open is screen state only (useState), not saved.
  */
 import { useState } from 'react'
-import { LOCAL_PLAYER } from '../game/actions'
-import { findAdventurer, type Adventurer } from '../game/adventurers'
-import { gearInfo } from '../game/gear'
-import { loadoutItems, type LoadoutItem } from '../game/loadout'
+import { LOCAL_PLAYER } from '../core/actions'
+import { findAdventurer, type Adventurer } from '../heroes/adventurers'
+import { gearInfo } from '../gear/gear'
+import { loadoutItems, type LoadoutItem } from '../gear/loadout'
 import { AdventurerCard } from './AdventurerCard'
 import { GearItemDetails } from './GearItemDetails'
 import { LevelUpControls } from './LevelUpControls'

@@ -5,8 +5,8 @@
  * It keeps text between visits, but only on this device and browser.
  * Signed in with Google, the game also saves online (see useCloudSave.ts).
  */
-import type { GameState } from '../game/gameState'
-import { readSave, writeSave } from '../game/saveFormat'
+import type { GameState } from '../core/gameState'
+import { readSave, writeSave } from '../core/saveFormat'
 
 /** The localStorage key the save lives under. */
 const SAVE_KEY = 'idle-save'

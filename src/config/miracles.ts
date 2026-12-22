@@ -10,7 +10,7 @@
  *
  * A new miracle also needs a picture: add it to scripts/draw-gear-art.mjs.
  */
-import type { SpellInfo } from '../game/battle/spells'
+import type { SpellInfo } from '../battle/spells'
 
 export const MIRACLE_CONFIG = {
   heal: {

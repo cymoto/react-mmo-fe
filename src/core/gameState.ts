@@ -1,0 +1,100 @@
+/**
+ * The game state: everything the game needs to remember, as plain data.
+ *
+ * It is plain JSON on purpose. That makes it easy to save, and later a
+ * server can hold the same object when multiplayer is added.
+ */
+import type { Adventurer } from '../heroes/adventurers'
+import type { GearId } from '../gear/gear'
+import { newWorldMap, type WorldMap } from '../map/worldMap'
+import type { QuestOffer } from '../quests/questBoard'
+import type { ActiveQuest, QuestResult } from '../quests/questRun'
+import { SeededDice } from './random'
+
+/**
+ * Bump this when the shape of GameState changes, so old saves can be upgraded
+ * (see saveFormat.ts). Version 2 added buildings and away earnings.
+ * Version 3 added the seed, the roster and the inn's recruits.
+ * Version 4 added the stash, and gear, deities and starting stats on adventurers.
+ * Version 5 added the quest board, the quest under way and the last quest's result.
+ * Version 6 added the grid battle to the quest under way.
+ * Version 7 added an AI brain (tags and mode) to every unit in a battle.
+ * Version 8 added learned spells on adventurers, and parrying (plus the
+ * parry and musket rules on battle units).
+ * Versions 9 to 12 removed Charisma, renamed the rifle, and added lakes and mortar rules to battles.
+ * Version 13 swapped the village's buildings for the world map, and added supplies to quests and battles.
+ * Version 14 added the secondary weapon slot and enemy abilities.
+ * Version 15 added the Barrier miracle (a Barrier's turns left on battle units).
+ * Version 16 added the stable to villages.
+ */
+export const SAVE_VERSION = 16
+
+/** What the player earned while the game was closed, shown once on Home. */
+export interface AwayEarnings {
+  /** Copper earned while away. */
+  copper: number
+  /** How many seconds of being away were paid for (at most 8 hours). */
+  seconds: number
+}
+
+export interface GameState {
+  /** Which save format this state uses. */
+  version: number
+  /** All the player's money, counted in copper (see coins.ts). */
+  copper: number
+  /** The moment (in milliseconds since 1970) that income was last paid up to. */
+  lastTickAt: number
+  /** The world map: the kingdom, its villages, convoys and supplies (see map/worldMap.ts). */
+  map: WorldMap
+  /** What was earned during the last time away, or null when there's nothing to show. */
+  awayEarnings: AwayEarnings | null
+  /** The seeded dice's current seed. Every random roll uses it and moves it on (see random.ts). */
+  seed: number
+  /** The number used for the next adventurer id ("a1", "a2"...), so every id is different. */
+  nextAdventurerNumber: number
+  /** The adventurers you've hired (the roster). */
+  adventurers: Adventurer[]
+  /** The adventurers the inn is offering right now. */
+  recruits: Adventurer[]
+  /** When the inn rolls a new list of recruits (milliseconds since 1970). */
+  recruitsRefreshAt: number
+  /** Items bought at the armory that nobody is wearing right now (item ids; the same id can be in it twice). */
+  stash: GearId[]
+  /** The quests on the quest board right now. */
+  questOffers: QuestOffer[]
+  /** The number used for the next quest id ("q1", "q2"...). */
+  nextQuestNumber: number
+  /** The quest the party is on, or null when nobody is out. */
+  activeQuest: ActiveQuest | null
+  /** How the last quest went, shown once on the quest board, or null. */
+  questResult: QuestResult | null
+}
+
+/**
+ * A brand-new game that starts at the given moment.
+ * The seed decides every random roll. It defaults to the start time,
+ * so each new game gets its own recruits.
+ */
+export function createNewGame(now: number, seed: number = now): GameState {
+  // The map's village names get their own dice, so the inn's first recruits stay the same as before.
+  const mapDice = new SeededDice(seed ^ 0x5eed)
+  return {
+    version: SAVE_VERSION,
+    copper: 0,
+    lastTickAt: now,
+    map: newWorldMap(mapDice, now),
+    awayEarnings: null,
+    seed: seed >>> 0,
+    nextAdventurerNumber: 1,
+    adventurers: [],
+    // The inn is due right away, so the first tick rolls the first recruits.
+    recruits: [],
+    recruitsRefreshAt: now,
+    stash: [],
+    // The board is empty, so the first tick puts the first quests on it.
+    questOffers: [],
+    nextQuestNumber: 1,
+    activeQuest: null,
+    questResult: null,
+  }
+}

@@ -8,10 +8,10 @@
  * Signed out, nothing changes: the game keeps saving in this browser only.
  */
 import { useEffect, useState } from 'react'
-import { LOCAL_PLAYER } from '../game/actions'
-import { applyAction } from '../game/applyAction'
-import { pickNewerSave } from '../game/cloudSave'
-import type { GameState } from '../game/gameState'
+import { LOCAL_PLAYER } from '../core/actions'
+import { applyAction } from '../core/applyAction'
+import { pickNewerSave } from '../core/cloudSave'
+import type { GameState } from '../core/gameState'
 import { fetchAccount, fetchOnlineSave, signOut, uploadSave, type Account } from './cloudApi'
 import type { GameMessage } from './useGame'
 

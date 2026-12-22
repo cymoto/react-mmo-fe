@@ -10,9 +10,9 @@
  *   A garrison makes nothing; it guards the village and its road instead (see map.ts).
  *   A stable makes nothing either; it makes the village's convoys faster (see map.ts).
  *
- * A new building also needs adding to the BuildingKind list in src/game/map/resources.ts.
+ * A new building also needs adding to the BuildingKind list in src/map/resources.ts.
  */
-import type { BuildingInfo } from '../game/map/resources'
+import type { BuildingInfo } from '../map/resources'
 
 export const BUILDINGS = {
   copperMine: { name: 'Copper mine', firstCost: 10_000, priceGrowth: 1.15, makes: 'copper', perSecond: 1 },

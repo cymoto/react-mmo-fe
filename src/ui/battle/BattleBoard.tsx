@@ -7,10 +7,10 @@
  * The tiles are a CSS grid of divs. The arrow and the units sit on top with
  * "position: absolute", placed by percent so the board can be any width.
  */
-import { hasBarrier } from '../../game/battle/barrier'
-import type { Battle } from '../../game/battle/battleState'
-import { isLake, isWall, tileKey, type Tile } from '../../game/battle/grid'
-import type { BattleUnit } from '../../game/battle/units'
+import { hasBarrier } from '../../battle/barrier'
+import type { Battle } from '../../battle/battleState'
+import { isLake, isWall, tileKey, type Tile } from '../../battle/grid'
+import type { BattleUnit } from '../../battle/units'
 import { ParryPrompt } from './ParryPrompt'
 import type { BattleControls } from './useBattleControls'
 import { UnitSprite } from './UnitSprite'

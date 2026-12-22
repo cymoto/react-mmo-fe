@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { SPELL_IDS } from '../game/battle/spells'
-import { GEAR_IDS } from '../game/gear'
+import { SPELL_IDS } from '../battle/spells'
+import { GEAR_IDS } from '../gear/gear'
 import { BOSS_WEAPON_ART, ENEMIES } from '../config/enemies'
-import eventsFile from '../content/events.json'
+import eventsFile from '../quests/story/data/events.json'
 import { enemyArt, enemyWeaponArt, eventArt, gearArt, spellArt } from './art'
 
 /**

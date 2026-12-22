@@ -1,5 +1,5 @@
-import { formatCoins } from '../game/coins'
-import { spellsOfSchool } from '../game/storeSections'
+import { formatCoins } from '../economy/coins'
+import { spellsOfSchool } from '../gear/storeSections'
 import { SpellForSale } from './SpellForSale'
 import type { Game } from './useGame'
 

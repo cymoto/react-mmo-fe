@@ -11,9 +11,9 @@
  * state and run side effects (like timers) for the component that calls it.
  */
 import { useEffect, useReducer, useRef } from 'react'
-import { LOCAL_PLAYER, type Action } from '../game/actions'
-import { applyAction } from '../game/applyAction'
-import { createNewGame, type GameState } from '../game/gameState'
+import { LOCAL_PLAYER, type Action } from '../core/actions'
+import { applyAction } from '../core/applyAction'
+import { createNewGame, type GameState } from '../core/gameState'
 import { loadFromBrowser, saveToBrowser } from './browserSave'
 import { useCloudSave, type CloudSave } from './useCloudSave'
 

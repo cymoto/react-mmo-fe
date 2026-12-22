@@ -4,12 +4,12 @@
  * A button is greyed out when nobody is in range for it, or the party is
  * out of the supply it uses (hovering it says which).
  */
-import { SPELLS } from '../../game/battle/spells'
-import type { Battle } from '../../game/battle/battleState'
-import type { BattleUnit } from '../../game/battle/units'
-import { supplyCost } from '../../game/battle/supplies'
-import { gearInfo } from '../../game/gear'
-import { RESOURCE_LABELS } from '../../game/map/resources'
+import { SPELLS } from '../../battle/spells'
+import type { Battle } from '../../battle/battleState'
+import type { BattleUnit } from '../../battle/units'
+import { supplyCost } from '../../battle/supplies'
+import { gearInfo } from '../../gear/gear'
+import { RESOURCE_LABELS } from '../../map/resources'
 import { hasAnyUse, type BattleControls, type Move } from './useBattleControls'
 
 export function ActionMenu({ unit, battle, controls }: { unit: BattleUnit; battle: Battle; controls: BattleControls }) {

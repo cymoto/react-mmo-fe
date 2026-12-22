@@ -1,8 +1,8 @@
-import { LOCAL_PLAYER } from '../game/actions'
-import type { Adventurer } from '../game/adventurers'
-import { formatCoins } from '../game/coins'
-import { DEITIES, DEITY_IDS, type DeityId } from '../game/deities'
-import { spellsOfSchool } from '../game/storeSections'
+import { LOCAL_PLAYER } from '../core/actions'
+import type { Adventurer } from '../heroes/adventurers'
+import { formatCoins } from '../economy/coins'
+import { DEITIES, DEITY_IDS, type DeityId } from '../heroes/deities'
+import { spellsOfSchool } from '../gear/storeSections'
 import { SpellForSale } from './SpellForSale'
 import type { Game } from './useGame'
 

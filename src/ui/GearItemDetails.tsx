@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { describeBonus, gearInfo, type GearId } from '../game/gear'
-import { STAT_INFO, type StatName } from '../game/stats'
+import { describeBonus, gearInfo, type GearId } from '../gear/gear'
+import { STAT_INFO, type StatName } from '../heroes/stats'
 import { gearArt } from './art'
 
 /**

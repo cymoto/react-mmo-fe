@@ -1,0 +1,145 @@
+/**
+ * Unit info: what the popup shows when you pick an adventurer (or click an enemy) in battle.
+ *
+ * It gathers, as plain text ready to show:
+ * - the weapon and armor they're wearing, and what each does,
+ * - their stats (after gear: robes raise a stat, armor takes Agility away),
+ * - their battle numbers (HP, MP, Divinity, attack and so on), from the unit,
+ * - the spells and miracles they've learned, and whether they can cast each one now.
+ *
+ * The screen only draws this. Keeping it here means the rules for what
+ * shows up can be tested without a browser.
+ */
+import type { Adventurer } from '../heroes/adventurers'
+import { describeBonus, effectiveStats, gearInfo, type GearId } from '../gear/gear'
+import { STAT_INFO, STAT_NAMES } from '../heroes/stats'
+import { BARRIER_BLOCK } from '../config/miracles'
+import { describeAbility } from './abilities'
+import { hasBarrier } from './barrier'
+import { SPELLS, type SpellId } from './spells'
+import type { BattleUnit } from './units'
+
+/** One worn item: its id (the screen uses it to find the picture), name and what it does. */
+export interface GearLine {
+  id: GearId
+  name: string
+  detail: string
+}
+
+/** A label and its value, like { label: 'HP', value: '12 / 20' }. */
+export interface InfoLine {
+  label: string
+  value: string
+}
+
+/** One learned spell or miracle. */
+export interface SpellLine {
+  id: SpellId
+  name: string
+  school: 'spell' | 'miracle'
+  /** What casting it costs, like "3 MP". */
+  cost: string
+  /** False when their Agility (after armor) is too low to cast it. */
+  canCast: boolean
+  /** Why it can't be cast, or "" when it can. */
+  note: string
+}
+
+export interface UnitInfo {
+  name: string
+  /** null for enemies, which have no levels. */
+  level: number | null
+  /** The weapon in hand right now (they may have switched), and the one they carry as a secondary. */
+  weapon: GearLine | null
+  secondary: GearLine | null
+  armor: GearLine | null
+  stats: InfoLine[]
+  battle: InfoLine[]
+  spells: SpellLine[]
+  /** A special enemy's ability, in words, or null. */
+  ability: string | null
+}
+
+/** Everything the popup shows for one adventurer on the grid. */
+export function unitInfo(adventurer: Adventurer, unit: BattleUnit): UnitInfo {
+  return {
+    name: adventurer.name,
+    level: adventurer.level,
+    weapon: gearLine(unit.weapon),
+    secondary: gearLine(unit.spareWeapon?.weapon ?? null),
+    armor: gearLine(adventurer.gear.armor),
+    stats: statLines(adventurer),
+    battle: battleLines(unit),
+    spells: adventurer.spells.map((spell) => spellLine(spell, unit)),
+    ability: null,
+  }
+}
+
+/**
+ * Everything the popup shows for an enemy. Enemies wear no gear and have
+ * no six stats (their numbers are set straight on the unit), so it's the
+ * battle numbers and any spells they know.
+ */
+export function enemyInfo(unit: BattleUnit): UnitInfo {
+  return {
+    name: unit.name,
+    level: null,
+    weapon: null,
+    secondary: null,
+    armor: null,
+    stats: [],
+    battle: battleLines(unit),
+    spells: unit.spells.map((spell) => spellLine(spell, unit)),
+    ability: unit.ability ? describeAbility(unit.ability) : null,
+  }
+}
+
+/** The item's name and what it does, or null for an empty slot. */
+function gearLine(id: GearId | null): GearLine | null {
+  if (!id) return null
+  return { id, name: gearInfo(id).name, detail: describeBonus(id) }
+}
+
+/** Each stat after gear, in the usual order. */
+function statLines(adventurer: Adventurer): InfoLine[] {
+  const stats = effectiveStats(adventurer)
+  return STAT_NAMES.map((name) => ({ label: STAT_INFO[name].label, value: String(stats[name]) }))
+}
+
+/** HP, MP and Divinity (only if they have any), then attack, defense, how far they walk and how far they hit. */
+function battleLines(unit: BattleUnit): InfoLine[] {
+  const lines: InfoLine[] = [{ label: 'HP', value: `${unit.hp} / ${unit.maxHp}` }]
+  if (unit.maxMp > 0) lines.push({ label: 'MP', value: `${unit.mp} / ${unit.maxMp}` })
+  if (unit.maxDivinity > 0) lines.push({ label: 'Divinity', value: `${unit.divinity} / ${unit.maxDivinity}` })
+  lines.push(
+    { label: 'Attack', value: String(unit.attack) },
+    { label: 'Defense', value: String(unit.defense) },
+    { label: 'Move', value: String(unit.moveRange) },
+    { label: 'Range', value: unit.minAttackRange > 1 ? `${unit.minAttackRange}-${unit.attackRange}` : String(unit.attackRange) },
+  )
+  if (hasBarrier(unit)) lines.push({ label: 'Barrier', value: `-${BARRIER_BLOCK} damage per hit, ${turnsLeft(unit.barrierTurns)} left` })
+  return lines
+}
+
+/** "1 turn" or "3 turns". */
+function turnsLeft(turns: number): string {
+  return turns === 1 ? '1 turn' : `${turns} turns`
+}
+
+/**
+ * One learned spell. The unit only carries the spells it can cast (see
+ * usableSpells in spells.ts), so a learned spell missing from it is one
+ * their Agility after armor is too low for.
+ */
+function spellLine(spell: SpellId, unit: BattleUnit): SpellLine {
+  const info = SPELLS[spell]
+  const canCast = unit.spells.includes(spell)
+  return {
+    id: spell,
+    name: info.name,
+    school: info.school,
+    cost: `${info.cost} ${info.pays === 'mp' ? 'MP' : 'Divinity'}`,
+    canCast,
+    note: canCast ? '' : `Needs ${info.castAgility} Agility to cast`,
+  }
+}

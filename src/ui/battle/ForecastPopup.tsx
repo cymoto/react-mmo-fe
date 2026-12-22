@@ -8,8 +8,8 @@
  * it (CSS "pointer-events: none"), so you can still click the enemy.
  * Enemy attacks never show one: it's only drawn from the player's controls.
  */
-import type { Battle } from '../../game/battle/battleState'
-import type { BattleUnit } from '../../game/battle/units'
+import type { Battle } from '../../battle/battleState'
+import type { BattleUnit } from '../../battle/units'
 import type { BattleControls, Forecast } from './useBattleControls'
 import { UnitSprite } from './UnitSprite'
 

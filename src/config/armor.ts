@@ -9,8 +9,8 @@
  *
  * A new armor also needs a picture: add it to scripts/draw-armor-art.mjs.
  */
-import type { ArmorWeight, GearInfo } from '../game/gear'
-import type { StatName } from '../game/stats'
+import type { ArmorWeight, GearInfo } from '../gear/gear'
+import type { StatName } from '../heroes/stats'
 
 /** What each armor weight needs and how much Agility it takes away while worn. */
 export const ARMOR_WEIGHTS: Record<ArmorWeight, { needs: Partial<Record<StatName, number>>; agilityCost: number }> = {

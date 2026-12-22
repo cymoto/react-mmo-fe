@@ -5,14 +5,14 @@
  * site's root, so public/art/gear/dagger.svg is /art/gear/dagger.svg.
  */
 import { BOSS_WEAPON_ART, ENEMIES } from '../config/enemies'
-import type { SpellId } from '../game/battle/spells'
-import type { GearId } from '../game/gear'
+import type { SpellId } from '../battle/spells'
+import type { GearId } from '../gear/gear'
 
 export function gearArt(id: GearId): string {
   return `/art/gear/${id}.svg`
 }
 
-/** A quest event's picture, by the image name in src/content/events.json (like "wolves"). */
+/** A quest event's picture, by the image name in src/quests/story/data/events.json (like "wolves"). */
 export function eventArt(image: string): string {
   return `/art/events/${image}.png`
 }
