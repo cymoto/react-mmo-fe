@@ -47,8 +47,12 @@ export function runEnemyPhase(battle: Battle, dice: SeededDice): Battle {
   }
 
   const notes = { slow: isFirst && battle.start.includes('slow'), shielded: isFirst && battle.start.includes('shield') }
-  const queue = livingUnits(battle, 'enemy').map((enemy) => enemy.id)
-  return enemiesAct(addLog(done, 'Enemy turn.'), queue, notes, dice)
+  return enemiesAct(addLog(done, 'Enemy turn.'), enemyTurnOrder(battle), notes, dice)
+}
+
+/** The ids of the standing enemies, in the order they act on their turn. The screen shows it too. */
+export function enemyTurnOrder(battle: Battle): string[] {
+  return livingUnits(battle, 'enemy').map((enemy) => enemy.id)
 }
 
 /**

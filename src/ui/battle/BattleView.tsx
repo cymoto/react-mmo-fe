@@ -6,7 +6,8 @@
  */
 import { useEffect, useState } from 'react'
 import { findAdventurer } from '../../heroes/adventurers'
-import type { Battle } from '../../battle/battleState'
+import { findUnit, type Battle } from '../../battle/battleState'
+import { enemyTurnOrder } from '../../battle/enemyPhase'
 import { isAimed, SPELLS } from '../../battle/spells'
 import { enemyInfo, unitInfo } from '../../battle/unitInfo'
 import type { ActiveQuest } from '../../quests/questRun'
@@ -49,6 +50,7 @@ export function BattleView({ game, quest, battle }: { game: Game; quest: ActiveQ
       {fighting && (
         <div className="button-row">
           <span className="shop-detail">Turn {battle.turn}. Esc or right-click goes back a step.</span>
+          <EnemyTurnOrder battle={battle} />
           <button type="button" className="buy-button" onClick={controls.endTurn} disabled={controls.mode.kind === 'walking' || battle.parry !== null}>
             End turn
           </button>
@@ -57,6 +59,12 @@ export function BattleView({ game, quest, battle }: { game: Game; quest: ActiveQ
       <BattleLog lines={battle.log} />
     </div>
   )
+}
+
+/** "Enemies act in this order: Skeleton, Skeleton archer, The Bone Abbot", matching the numbers on the board. */
+function EnemyTurnOrder({ battle }: { battle: Battle }) {
+  const names = enemyTurnOrder(battle).map((id, index) => `${index + 1}. ${findUnit(battle, id)!.name}`)
+  return <span className="shop-detail enemy-turn-order">Enemies act in this order: {names.join(', ')}</span>
 }
 
 /** One line telling the player what they can do right now. */

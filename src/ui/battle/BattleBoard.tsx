@@ -8,6 +8,7 @@
  * "position: absolute", placed by percent so the board can be any width.
  */
 import { hasBarrier } from '../../battle/barrier'
+import { enemyTurnOrder } from '../../battle/enemyPhase'
 import type { Battle } from '../../battle/battleState'
 import { isLake, isWall, tileKey, type Tile } from '../../battle/grid'
 import type { BattleUnit } from '../../battle/units'
@@ -114,6 +115,8 @@ function UnitOnBoard({ unit, battle, controls }: { unit: BattleUnit; battle: Bat
       style={{ left: `${(tile.x * 100) / cols}%`, top: `${(tile.y * 100) / rows}%`, width: `${100 / cols}%`, height: `${100 / rows}%` }}
     >
       <UnitSprite unit={unit} partyIndex={partyIndex} gear={controls.gearOf(unit)} />
+      {/* Enemies show when they act on their turn: 1 goes first. */}
+      {unit.side === 'enemy' && <span className="unit-turn-order">{enemyTurnOrder(battle).indexOf(unit.id) + 1}</span>}
       <div className="unit-hp">
         <div style={{ width: `${(unit.hp * 100) / unit.maxHp}%` }} />
       </div>
