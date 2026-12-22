@@ -30,6 +30,9 @@ export function VillagePanel({ game, village }: { game: Game; village: Village }
       <p className="shop-detail">
         Next convoy in {formatDuration(untilConvoy)}, with everything above the stockpile.
       </p>
+      {village.banditCamp && (
+        <p className="village-mood village-mood-sickness">Bandits camp on this road, so its convoys are robbed much more often. A quest on the Quest board can clear them.</p>
+      )}
       <RaidOdds village={village} />
       <ul className="shop-list">
         {BUILDING_KINDS.map((kind) => (

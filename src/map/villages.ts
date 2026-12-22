@@ -22,10 +22,12 @@ export interface Village {
   stockpile: Resources
   /** A festival, a sickness or a grateful mood going on right now, or null (see villageMoods.ts). */
   mood: VillageMood | null
+  /** True while bandits camp on this village's road (see banditCamps.ts). A quest from the board clears it. */
+  banditCamp: boolean
 }
 
 export function newVillage(id: string, name: string): Village {
-  return { id, name, buildings: noBuildings(), stored: emptyResources(), stockpile: emptyResources(), mood: null }
+  return { id, name, buildings: noBuildings(), stored: emptyResources(), stockpile: emptyResources(), mood: null, banditCamp: false }
 }
 
 function noBuildings(): Record<BuildingKind, number> {

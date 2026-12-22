@@ -33,8 +33,9 @@ import { SeededDice } from './random'
  * Version 21 added Haste and Ice Wall (a unit's Haste turns, a battle's ice).
  * Version 22 added forests to battle maps.
  * Version 23 added village moods, and the village a quest's help on the road made grateful.
+ * Version 24 added bandit camps on roads, and quests that clear them.
  */
-export const SAVE_VERSION = 23
+export const SAVE_VERSION = 24
 
 /** What happened while the game was closed, shown once on Home. */
 export interface AwayEarnings {

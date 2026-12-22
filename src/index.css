@@ -138,6 +138,7 @@ body {
 .away-notice p { margin: 0; }
 .away-notice strong { color: var(--teal); }
 .village-mood { margin: 0 0 8px; font-weight: 600; }
+.map-camp { position: absolute; width: 5%; transform: translate(-50%, -50%); image-rendering: pixelated; }
 .village-mood-festival,
 .village-mood-grateful { color: var(--teal); }
 .village-mood-sickness { color: #f87171; }

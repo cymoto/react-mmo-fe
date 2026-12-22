@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { LOCAL_PLAYER } from '../../core/actions'
 import { applyAction } from '../../core/applyAction'
+import { villageRates } from '../villages'
 import { createNewGame } from '../../core/gameState'
 
 const START = 0
@@ -68,8 +69,9 @@ describe('time passing on the map', () => {
     const withMine = { ...g, map: { ...g.map, villages: [village, ...g.map.villages.slice(1)] } }
     const after = applyAction(withMine, { type: 'resume', now: 100 * 60 * 60 * 1000 + 15 * 60 * 1000, player: LOCAL_PLAYER })
     // Only the last 8 hours count: their convoys have arrived, and the last 15 minutes (since the last convoy left) is still in the village.
+    // (A festival or sickness may be going on, so it's 15 minutes at the village's rate right now.)
     expect(after.map.clock).toBe(100 * 60 * 60 * 1000 + 15 * 60 * 1000)
-    expect(after.map.villages[0].stored.copper).toBeCloseTo(15 * 60)
+    expect(after.map.villages[0].stored.copper).toBeCloseTo(15 * 60 * villageRates(after.map.villages[0]).copper)
     expect(after.awayEarnings?.copper).toBe(after.copper)
     expect(after.copper).toBeGreaterThan(8 * 60 * 60)
   })

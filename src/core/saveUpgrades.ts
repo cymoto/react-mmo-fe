@@ -43,6 +43,7 @@ const UPGRADES: Record<number, (data: SaveData) => SaveData> = {
   20: upgradeToVersion21,
   21: upgradeToVersion22,
   22: upgradeToVersion23,
+  23: upgradeToVersion24,
 }
 
 /** If the data is an older save, fills in what newer versions added, one version at a time. Anything else passes through. */
@@ -406,6 +407,16 @@ function upgradeToVersion23(data: SaveData): SaveData {
   const villages = map.villages.map((village) => (isRecord(village) ? { ...village, mood: null } : village))
   const questResult = isRecord(data.questResult) ? { ...data.questResult, helpedVillage: null } : data.questResult
   return { ...data, version: 23, map: { ...map, villages }, questResult }
+}
+
+/** Version 24 added bandit camps. No road has one yet, and no quest offered or under way clears one. */
+function upgradeToVersion24(data: SaveData): SaveData {
+  const map = data.map
+  const villages = isRecord(map) && Array.isArray(map.villages) ? map.villages.map((village) => (isRecord(village) ? { ...village, banditCamp: false } : village)) : null
+  const questOffers = Array.isArray(data.questOffers) ? data.questOffers.map((offer) => (isRecord(offer) ? { ...offer, clearsCamp: null } : offer)) : data.questOffers
+  const activeQuest = isRecord(data.activeQuest) ? { ...data.activeQuest, clearsCamp: null } : data.activeQuest
+  const questResult = isRecord(data.questResult) ? { ...data.questResult, clearedCamp: null } : data.questResult
+  return { ...data, version: 24, map: villages ? { ...(map as Record<string, unknown>), villages } : map, questOffers, activeQuest, questResult }
 }
 
 /** A quest under way from before supplies, given none (and so is its battle, whose units use no ammo). */

@@ -16,6 +16,9 @@ export const MAX_PARTY = 4
 /** The chance that a quest also brings home one armory item (0.5 = 50%). */
 export const LOOT_CHANCE = 0.5
 
+/** A quest to clear a bandit camp pays this many times a normal quest's reward. */
+export const CAMP_QUEST_REWARD_BONUS = 1.5
+
 /** The tag an event gives a quest when the party helps travellers. Coming home with it makes a village grateful (see map/villageMoods.ts). */
 export const HELPED_TRAVELLERS_TAG = 'helped_travellers'
 

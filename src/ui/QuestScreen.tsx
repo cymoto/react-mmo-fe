@@ -69,6 +69,7 @@ function ResultNotice({ result, game }: { result: QuestResult; game: Game }) {
               </>
             )}
             .
+            {result.clearedCamp && <> The road to {result.clearedCamp} is clear of bandits.</>}
             {result.helpedVillage && <> Word of your help on the road reached {result.helpedVillage}, which is grateful for a while.</>}
           </>
         ) : (
@@ -145,6 +146,7 @@ function OfferCard({ offer, party, game }: { offer: QuestOffer; party: string[];
         <p className="shop-detail">
           Villain: <strong>{offer.villain}</strong> · {offer.stops} stops
         </p>
+        {offer.clearsCamp && <p className="shop-detail">Coming home clears the camp, so that road's convoys are safer again.</p>}
         <p className="shop-detail">
           Reward: <strong>{formatCoins(offer.reward.copper)}</strong> and <strong>{offer.reward.experience} experience</strong>{' '}
           each, maybe an item

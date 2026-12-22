@@ -2,7 +2,8 @@
  * Raids: raiders can hit a village (each time its convoy is due to leave, every 30 minutes) or a convoy on its road.
  *
  * - Garrisons make both less likely: each one keeps only 80% of the chance.
- *   A grateful village is raided less too (see villageMoods.ts).
+ *   A grateful village is raided less too (see villageMoods.ts), and a
+ *   bandit camp on a road makes its convoys much likelier to be robbed (see banditCamps.ts).
  * - When a village is raided, it may beat the raiders off. The more it has
  *   stored, the better its chance (its people have more to fight for).
  * - A village that loses a raid loses everything it had stored.
@@ -15,6 +16,7 @@ import {
   DEFENSE_BASE,
   DEFENSE_MAX,
   DEFENSE_PER_100_STORED,
+  BANDIT_CAMP_ROAD_RAID,
   GARRISON_RAID_KEEP,
   ROAD_RAID_CHANCE,
   VILLAGE_RAID_CHANCE,
@@ -30,7 +32,8 @@ export function villageRaidChance(village: Village): number {
 
 /** The chance (0 to 1) raiders rob a convoy from this village on its trip. */
 export function roadRaidChance(village: Village): number {
-  return ROAD_RAID_CHANCE * garrisonCut(village) * moodRaids(village)
+  const camp = village.banditCamp ? BANDIT_CAMP_ROAD_RAID : 0
+  return Math.min(1, (ROAD_RAID_CHANCE * moodRaids(village) + camp) * garrisonCut(village))
 }
 
 /** The chance (0 to 1) this village beats off a raid, from what it has stored. */

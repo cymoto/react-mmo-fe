@@ -43,10 +43,27 @@ export function MapBoard({
       {map.villages.map((village, index) => (
         <VillageOnMap key={village.id} village={village} index={index} picked={village.id === picked} onPick={onPick} clock={map.clock} />
       ))}
+      {map.villages.map((village, index) => village.banditCamp && <CampOnMap key={`camp-${village.id}`} village={village} index={index} />)}
       {map.convoys.map((convoy) => (
         <ConvoyOnMap key={convoy.id} convoy={convoy} map={map} onPick={onPickConvoy} />
       ))}
     </div>
+  )
+}
+
+/** A bandit camp: a small red tent with a campfire, partway along the village's road. */
+function CampOnMap({ village, index }: { village: Village; index: number }) {
+  const spot = VILLAGE_SPOTS[index]
+  // 60% of the way from the castle to the village.
+  const at = { x: KINGDOM_SPOT.x + (spot.x - KINGDOM_SPOT.x) * 0.6, y: KINGDOM_SPOT.y + (spot.y - KINGDOM_SPOT.y) * 0.6 }
+  return (
+    <svg className="map-camp" style={placeAt(at)} viewBox="0 0 12 10" shapeRendering="crispEdges" role="img" aria-label={`Bandit camp on the road to ${village.name}`}>
+      <title>{`Bandit camp on the road to ${village.name}`}</title>
+      <polygon points="1,9 5,2 9,9" fill="#b91c1c" stroke="#1b1f2a" strokeWidth={0.6} />
+      <rect x={4.4} y={6} width={1.2} height={3} fill="#1b1f2a" />
+      <rect x={9.5} y={7.5} width={2} height={1.5} fill="#6b4a2a" />
+      <rect x={10} y={6} width={1} height={1.5} fill="#f59e0b" />
+    </svg>
   )
 }
 

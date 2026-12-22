@@ -50,6 +50,12 @@ export const DEFENSE_MAX = 0.8
 /** When counting what a village has stored, this much copper counts as one item (100 copper = 1 bronze). */
 export const COPPER_PER_STORED_ITEM = 100
 
+// --- Bandit camps ---
+/** Each time a village's convoy is due, bandits may set up camp on its road, if there's no camp there yet (0.02 = 2%)... */
+export const BANDIT_CAMP_CHANCE = 0.02
+/** ...and while a camp is there, this is added to the chance of a convoy on that road being robbed (before garrisons cut it). */
+export const BANDIT_CAMP_ROAD_RAID = 0.3
+
 // --- Village moods: festivals, sicknesses and grateful villages ---
 /** Each time a village's convoy is due, a village in no mood has this chance of a festival or a sickness (half each)... */
 export const VILLAGE_EVENT_CHANCE = 0.05

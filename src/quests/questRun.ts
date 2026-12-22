@@ -33,7 +33,8 @@ import { MAX_PARTY, LOOT_CHANCE } from '../config/quests'
 import type { Supplies } from '../map/resources'
 import { HELPED_TRAVELLERS_TAG } from '../config/quests'
 import { moodStartLine, withMood } from '../map/villageMoods'
-import { addMapLog, replaceVillage } from '../map/worldMap'
+import { addMapLog, findVillage, replaceVillage } from '../map/worldMap'
+import { clearedCamp } from '../map/banditCamps'
 import { returnSupplies, takeSuppliesForQuest } from './questSupplies'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
@@ -63,6 +64,8 @@ export interface ActiveQuest extends StoryRun {
   outcome: string[] | null
   /** The supplies the party took from the kingdom (see questSupplies.ts). What's left goes back when the quest ends. */
   supplies: Supplies
+  /** The village whose road's bandit camp this quest clears, or null (see map/banditCamps.ts). */
+  clearsCamp: string | null
 }
 
 /** How the last quest went, shown once on the quest board. */
@@ -77,6 +80,8 @@ export interface QuestResult {
   loot: GearId | null
   /** The village made grateful because the party helped travellers on the road, or null. */
   helpedVillage: string | null
+  /** The village whose road the party cleared of bandits, or null. */
+  clearedCamp: string | null
 }
 
 /** True when this adventurer is away on the quest under way. */
@@ -125,6 +130,7 @@ function newQuest(state: GameState, offer: QuestOffer, party: readonly string[])
     stopsDone: 0,
     reward: offer.reward,
     seed: offer.seed,
+    clearsCamp: offer.clearsCamp,
     party: [...party],
     hp,
     statBonus: {},
@@ -236,17 +242,20 @@ function comeHome(state: GameState, quest: ActiveQuest): GameState {
   // Unused supplies come back to the kingdom whether the quest was won or lost.
   const restocked = returnSupplies(state, quest.supplies)
   if (everyoneFell(quest)) {
-    const result: QuestResult = { name: quest.name, cameHome: false, copper: 0, experience: 0, loot: null, helpedVillage: null }
+    const result: QuestResult = { name: quest.name, cameHome: false, copper: 0, experience: 0, loot: null, helpedVillage: null, clearedCamp: null }
     return { ...restocked, activeQuest: null, questResult: result }
   }
 
   const dice = new SeededDice(quest.seed)
   const loot = rollLoot(dice)
   const thanked = quest.tags.includes(HELPED_TRAVELLERS_TAG) ? thankedVillage(restocked, dice) : null
-  const result: QuestResult = { name: quest.name, cameHome: true, ...quest.reward, loot, helpedVillage: thanked?.name ?? null }
+  const afterThanks = thanked ? thanked.map : restocked.map
+  const camp = quest.clearsCamp ? findVillage(afterThanks, quest.clearsCamp) : undefined
+  const map = camp ? addMapLog(replaceVillage(afterThanks, clearedCamp(camp)), `Your party cleared the bandit camp on the road to ${camp.name}.`) : afterThanks
+  const result: QuestResult = { name: quest.name, cameHome: true, ...quest.reward, loot, helpedVillage: thanked?.name ?? null, clearedCamp: camp?.name ?? null }
   return {
     ...restocked,
-    map: thanked ? thanked.map : restocked.map,
+    map,
     copper: state.copper + quest.reward.copper,
     adventurers: giveExperience(state.adventurers, quest.party, quest.reward.experience),
     stash: loot ? [...state.stash, loot] : state.stash,

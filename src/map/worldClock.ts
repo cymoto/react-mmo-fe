@@ -10,7 +10,7 @@
  *   if not, its copper goes to the player and its supplies to the kingdom.
  * - When a village's mood (a festival, a sickness, being grateful) runs out,
  *   it ends. And at convoy time, a village in no mood may get a festival or a
- *   sickness (see villageMoods.ts).
+ *   sickness (see villageMoods.ts), and bandits may camp on its road (see banditCamps.ts).
  *
  * Walking event by event means running it once for 3 hours gives the same
  * result as running it every second for 3 hours. The rolls use the seeded dice.
@@ -23,6 +23,7 @@ import { defenseChance, roadRaidChance, villageRaidChance } from './raids'
 import { addSupplies, emptyResources, excessOver, isEmpty, takeSupplies } from './resources'
 import { addMapLog, counted, findVillage, replaceVillage, type WorldMap } from './worldMap'
 import { produce } from './villages'
+import { rollBanditCamp } from './banditCamps'
 import { moodEndLine, moodIsOver, moodStartLine, rollVillageEvent, withMood } from './villageMoods'
 
 /** The game after the map has been worked out up to `now`. Nothing changes if `now` is before the map's clock. */
@@ -91,6 +92,13 @@ function endMoods(map: WorldMap, time: number): WorldMap {
   return result
 }
 
+/** Bandits may set up camp on the village's road. */
+function maybeBanditsCamp(map: WorldMap, villageId: string, dice: SeededDice): WorldMap {
+  const village = findVillage(map, villageId)!
+  if (!rollBanditCamp(village, dice)) return map
+  return addMapLog(replaceVillage(map, { ...village, banditCamp: true }), `Bandits set up camp on the road to ${village.name}.`)
+}
+
 /** A village in no mood may get a festival or a sickness. */
 function maybeStartMood(map: WorldMap, villageId: string, time: number, dice: SeededDice): WorldMap {
   const village = findVillage(map, villageId)!
@@ -98,9 +106,9 @@ function maybeStartMood(map: WorldMap, villageId: string, time: number, dice: Se
   return kind ? addMapLog(replaceVillage(map, withMood(village, kind, time)), moodStartLine(village, kind)) : map
 }
 
-/** When convoys are due to leave: maybe a festival or sickness starts, raiders may hit the village, then it sends what's above its stockpile. */
+/** When convoys are due to leave: maybe a festival or sickness starts, maybe bandits camp on the road, raiders may hit the village, then it sends what's above its stockpile. */
 function convoyTime(world: World, villageId: string, time: number, dice: SeededDice): World {
-  let map = maybeStartMood(world.map, villageId, time, dice)
+  let map = maybeBanditsCamp(maybeStartMood(world.map, villageId, time, dice), villageId, dice)
   let village = findVillage(map, villageId)!
   // Raiders only bother with a village that has something to take.
   if (!isEmpty(village.stored) && dice.next() < villageRaidChance(village)) {

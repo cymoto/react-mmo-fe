@@ -321,4 +321,15 @@ describe('save format', () => {
     expect(upgraded.version).toBe(SAVE_VERSION)
     expect(upgraded.map.villages.every((village) => village.mood === null)).toBe(true)
   })
+
+  it('upgrades a version 23 save: no bandit camps, and no quest clears one', () => {
+    const game = createNewGame(1000)
+    const villages = game.map.villages.map(({ banditCamp: _camp, ...village }) => village)
+    const offers = [{ id: 'q1', name: 'x', villain: 'y', place: 'z', stops: 3, seed: 1, reward: { copper: 1, experience: 1 } }]
+    const oldSave = JSON.stringify({ ...game, version: 23, map: { ...game.map, villages }, questOffers: offers })
+    const upgraded = readSave(oldSave)!
+    expect(upgraded.version).toBe(SAVE_VERSION)
+    expect(upgraded.map.villages.every((village) => village.banditCamp === false)).toBe(true)
+    expect(upgraded.questOffers[0].clearsCamp).toBeNull()
+  })
 })

@@ -239,3 +239,43 @@ describe('helping travellers', () => {
   })
 })
 
+describe('bandit camp quests', () => {
+  /** A game whose first village has a bandit camp on its road, with the board filled. */
+  function campGame(): GameState {
+    const game = { ...createNewGame(0, 3), adventurers: [mira, bram] }
+    const [first, ...rest] = game.map.villages
+    return fillQuestBoard({ ...game, map: { ...game.map, villages: [{ ...first, banditCamp: true }, ...rest] } }, library)
+  }
+
+  it('the board offers a quest to clear each camp, on top of its usual quests, with a bigger reward', () => {
+    const state = campGame()
+    const campQuests = state.questOffers.filter((offer) => offer.clearsCamp === 'v1')
+    expect(campQuests).toHaveLength(1)
+    expect(campQuests[0].name).toContain(state.map.villages[0].name)
+    expect(state.questOffers.filter((offer) => offer.clearsCamp === null)).toHaveLength(3)
+    expect(campQuests[0].reward.copper).toBeGreaterThan(campQuests[0].stops * 1_000)
+  })
+
+  it('coming home from it clears the camp', () => {
+    const state = campGame()
+    const offer = state.questOffers.find((o) => o.clearsCamp === 'v1')!
+    const started = startQuest(state, { type: 'startQuest', offer: offer.id, party: ['a1', 'a2'], player: LOCAL_PLAYER }, library)
+    let current = started
+    while (current.activeQuest) current = next(current.activeQuest.battle ? playBattle(current) : pick(current, 0))
+    expect(current.questResult?.cameHome).toBe(true)
+    expect(current.map.villages[0].banditCamp).toBe(false)
+    expect(current.questResult?.clearedCamp).toBe(state.map.villages[0].name)
+  })
+
+  it("doesn't offer the camp twice while its quest is under way", () => {
+    const state = campGame()
+    const offer = state.questOffers.find((o) => o.clearsCamp === 'v1')!
+    const started = startQuest(state, { type: 'startQuest', offer: offer.id, party: ['a1'], player: LOCAL_PLAYER }, library)
+    expect(fillQuestBoard(started, library).questOffers.some((o) => o.clearsCamp === 'v1')).toBe(false)
+  })
+
+  it('no camp, no camp quest', () => {
+    expect(readyGame().questOffers.every((offer) => offer.clearsCamp === null)).toBe(true)
+  })
+})
+
