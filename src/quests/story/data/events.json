@@ -887,6 +887,9 @@
             },
             {
               "addTag": "helped_travellers"
+            },
+            {
+              "addTag": "helped_merchant"
             }
           ],
           "outvoted": [
@@ -3487,6 +3490,9 @@
             },
             {
               "fight": "headstart"
+            },
+            {
+              "addTag": "spared_deserter"
             }
           ],
           "outvoted": [
@@ -4655,6 +4661,227 @@
           ],
           "outvoted": [
             "{best_FAI} murmurs a blessing on the way past. He spits."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wolves_return",
+      "title": "The pack returns",
+      "mood": "forest",
+      "timeOfDay": "day",
+      "image": "wolves",
+      "kind": "discovery",
+      "tags": [
+        "beast"
+      ],
+      "needs": [],
+      "requires": {
+        "hasTag": "wolf_friends"
+      },
+      "text": "Grey shapes pad out of the trees: the wolves you fed. The alpha drops a skeleton's arm at {voter}'s feet and waits.",
+      "choices": [
+        {
+          "label": "Let them run with you",
+          "tags": [
+            "nature",
+            "bold"
+          ],
+          "chosen": [
+            "The pack lopes ahead and scatters the skeletons' scouts before they can raise the alarm.",
+            {
+              "remove": "skeleton",
+              "count": 1
+            },
+            {
+              "fight": "headstart"
+            }
+          ],
+          "outvoted": [
+            "{voter} scratches the alpha behind the ear."
+          ]
+        },
+        {
+          "label": "Send them back to the forest",
+          "tags": [
+            "mercy",
+            "nature"
+          ],
+          "chosen": [
+            "They melt back into the trees. {voters} feel oddly watched over for the rest of the day.",
+            {
+              "stat": "FAI",
+              "add": 1,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voter} waves them off."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scout_returns",
+      "title": "The scout's report",
+      "mood": "dusk",
+      "timeOfDay": "day",
+      "image": "deserter",
+      "kind": "discovery",
+      "tags": [
+        "undead"
+      ],
+      "needs": [],
+      "requires": {
+        "hasTag": "skeleton_scout"
+      },
+      "text": "Your skeleton scout comes clattering back up the road, waving a crude map of {villain}'s lair scratched on a shoulder blade.",
+      "choices": [
+        {
+          "label": "Study the map",
+          "tags": [
+            "cautious",
+            "sneaky"
+          ],
+          "chosen": [
+            "The map shows a back way in. {villain} won't see you coming.",
+            {
+              "boss": -10
+            }
+          ],
+          "outvoted": [
+            "{voter} squints at the scratches."
+          ]
+        },
+        {
+          "label": "Send it back to spy",
+          "tags": [
+            "bold",
+            "sneaky"
+          ],
+          "chosen": [
+            "It slips away toward the lair and loosens the bowstrings of the archers on watch.",
+            {
+              "remove": "skeleton_archer",
+              "count": 1
+            },
+            {
+              "if": {
+                "chance": 0.3
+              },
+              "then": [
+                "It never comes back. {villain} must have caught it, and now knows you're coming.",
+                {
+                  "boss": 5
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voter} gives it a pat on the skull."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deserter_returns",
+      "title": "More deserters",
+      "mood": "dusk",
+      "timeOfDay": "day",
+      "image": "deserter",
+      "kind": "discovery",
+      "tags": [
+        "undead"
+      ],
+      "needs": [],
+      "requires": {
+        "hasTag": "spared_deserter"
+      },
+      "text": "The skeleton you spared is back, and it has brought two friends in broken helmets. They all hold up their empty hands.",
+      "choices": [
+        {
+          "label": "Hear them out too",
+          "tags": [
+            "mercy",
+            "sneaky"
+          ],
+          "chosen": [
+            "They tell you which of {villain}'s guards sleep on watch, then wander off to be free together.",
+            {
+              "remove": "skeleton",
+              "count": 2
+            }
+          ],
+          "outvoted": [
+            "{voters} share a bone among them."
+          ]
+        },
+        {
+          "label": "Send them on their way",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "They bow, clattering, and head off down the road. {voters} feel they did a good thing.",
+            {
+              "stat": "FAI",
+              "add": 1,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voter} points them toward the hills."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "merchant_returns",
+      "title": "The merchant pays you back",
+      "mood": "day",
+      "timeOfDay": "day",
+      "image": "merchant",
+      "kind": "discovery",
+      "tags": [
+        "person"
+      ],
+      "needs": [],
+      "requires": {
+        "hasTag": "helped_merchant"
+      },
+      "text": "A cart rattles up behind you: the merchant you pulled out of the mud. They insist on paying you back.",
+      "choices": [
+        {
+          "label": "Take the bandages",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "Clean bandages and a pot of salve. Everyone feels better.",
+            {
+              "heal": 15,
+              "to": "party"
+            }
+          ],
+          "outvoted": [
+            "{voter} takes an extra roll of bandages."
+          ]
+        },
+        {
+          "label": "Take the whetstones",
+          "tags": [
+            "bold"
+          ],
+          "chosen": [
+            "Good stones. {voters} sharpen everything they carry.",
+            {
+              "stat": "STR",
+              "add": 2,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voter} tests an edge on a thumb."
           ]
         }
       ]

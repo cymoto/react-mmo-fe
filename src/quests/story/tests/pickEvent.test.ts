@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../../../core/random'
-import { groupOf, pickEvent, villainFit, VILLAIN_FIT_BOOST } from '../pickEvent'
+import { FOLLOW_UP_BOOST, followUpBoost, groupOf, pickEvent, villainFit, VILLAIN_FIT_BOOST } from '../pickEvent'
 import { makeTestEvent } from './testStory'
 
 describe('groupOf', () => {
@@ -55,3 +55,17 @@ describe('pickEvent', () => {
     expect(undeadPicks).toBeGreaterThan(650)
   })
 })
+
+describe('follow-up events', () => {
+  it('an event that needs a tag an earlier choice gave (like the wolves you fed coming back) is much likelier', () => {
+    const followUp = makeTestEvent({ id: 'wolves_return', requires: { hasTag: 'wolf_friends' } })
+    expect(followUpBoost(followUp)).toBe(FOLLOW_UP_BOOST)
+    expect(followUpBoost(makeTestEvent({ id: 'wolves' }))).toBe(1)
+    let picked = 0
+    for (let seed = 0; seed < 200; seed++) {
+      if (pickEvent([followUp, makeTestEvent({ id: 'a' }), makeTestEvent({ id: 'b' })], [], [], new SeededDice(seed))?.id === 'wolves_return') picked++
+    }
+    expect(picked).toBeGreaterThan(100)
+  })
+})
+
