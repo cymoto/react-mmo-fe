@@ -1,0 +1,84 @@
+/**
+ * The rules scripts/check-custom-sprites.mjs uses to check a hand-drawn
+ * sprite sheet in public/art/sprites/custom/. Pure functions: they get the
+ * layout (public/art/sprites/layout.json) and the file's bytes, and never
+ * touch the disk themselves, so they're easy to test.
+ *
+ * Paths here are inside the sprites folder, like "body.png" or
+ * "armor/plate-armor.png" (the same inside custom/).
+ */
+
+/** The 8 bytes every PNG file starts with. */
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+
+/** The folders that hold layer and enemy sheets, and the layout list naming each folder's sheets. */
+const FOLDERS = ['armor', 'weapons', 'enemies']
+
+/**
+ * A PNG's width and height, or null if the bytes aren't a PNG.
+ * A PNG starts with its signature, then an "IHDR" chunk whose first 8 bytes
+ * of data are the width and height (bytes 16-19 and 20-23 of the file).
+ */
+export function pngSize(bytes) {
+  const isPng = bytes.length >= 24 && bytes.subarray(0, 8).equals(PNG_SIGNATURE) && bytes.toString('ascii', 12, 16) === 'IHDR'
+  if (!isPng) return null
+  return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }
+}
+
+/** The ids in one of the layout's lists. Weapons are listed as { id, row }; the rest are plain ids. */
+function idsIn(layout, folder) {
+  return (layout[folder] ?? []).map((entry) => (typeof entry === 'string' ? entry : entry.id))
+}
+
+/** Every sheet the layout knows about, like "body.png" and "armor/plate-armor.png". */
+export function knownSheets(layout) {
+  const sheets = new Set(['body.png'])
+  for (const folder of FOLDERS) for (const id of idsIn(layout, folder)) sheets.add(`${folder}/${id}.png`)
+  return sheets
+}
+
+/** The rows a sheet has: enemies their own, everything else the hero rows. */
+function rowsFor(layout, file) {
+  return file.startsWith('enemies/') ? layout.enemyRows : layout.heroRows
+}
+
+/** How big a sheet should be: one frame per column across, one frame per row down. */
+export function expectedSize(layout, file) {
+  return { width: layout.frame * layout.framesPerRow, height: layout.frame * rowsFor(layout, file).length }
+}
+
+/** Why a file name isn't a sheet, naming what it could be instead. */
+function unknownNameProblem(layout, file) {
+  const folder = file.split('/')[0]
+  if (FOLDERS.includes(folder) && file.split('/').length === 2) {
+    const names = idsIn(layout, folder).map((id) => `${id}.png`)
+    return `is not the name of a sheet. Known ${folder} sheets: ${names.join(', ') || '(none yet)'}`
+  }
+  return 'is not the name of a sheet. Sheets go in custom/ (body.png) or custom/armor/, custom/weapons/, custom/enemies/ named after a sheet in layout.json'
+}
+
+/** Why a sheet's size is wrong, spelling out the grid it should follow. */
+function sizeProblem(layout, file, actual) {
+  const want = expectedSize(layout, file)
+  if (actual.width === want.width && actual.height === want.height) return null
+  const rows = rowsFor(layout, file)
+  return (
+    `is ${actual.width} x ${actual.height} pixels, but should be ${want.width} x ${want.height} ` +
+    `(${layout.framesPerRow} frames of ${layout.frame} across, ${rows.length} rows down: ${rows.join(', ')})`
+  )
+}
+
+/**
+ * Checks one custom file. `problems` is empty when it's fine.
+ * The size is only checked for a known name, since the name says which grid it should follow.
+ */
+export function checkSheet(layout, file, bytes) {
+  const known = knownSheets(layout).has(file)
+  const size = pngSize(bytes)
+  const problems = [
+    known ? null : unknownNameProblem(layout, file),
+    size ? null : 'is not a PNG file',
+    known && size ? sizeProblem(layout, file, size) : null,
+  ]
+  return { file, problems: problems.filter((problem) => problem !== null) }
+}

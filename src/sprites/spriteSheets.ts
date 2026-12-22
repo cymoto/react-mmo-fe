@@ -1,0 +1,128 @@
+/**
+ * Sprite sheets: which picture to use, and how to show one frame of it.
+ *
+ * A sprite sheet is one PNG holding every frame of a character's animations
+ * in a grid: each row is one animation (idle, walk, ...) and each column one
+ * frame of it. To play an animation you show the sheet through a small
+ * "window" the size of one frame, and slide the sheet behind it frame by
+ * frame. In CSS that slide is `background-position`.
+ *
+ * The placeholder sheets are drawn by scripts/draw-sprite-sheets.mjs into
+ * public/art/sprites/. A hand-drawn sheet dropped at the same path under
+ * public/art/sprites/custom/ wins over its placeholder (see the README there).
+ *
+ * Everything here is pure: the caller says which custom files exist, so this
+ * file never looks at the disk or the network and is easy to test.
+ */
+
+/** The four kinds of sheet. Body, armor and weapons are hero layers stacked in that order; an enemy sheet is whole. */
+export type SheetKind = 'body' | 'armor' | 'weapons' | 'enemies'
+
+/** The part of public/art/sprites/layout.json that says how the sheets are cut into frames. */
+export interface SpriteLayout {
+  /** The width and height of one frame, in pixels. */
+  frame: number
+  /** How many frames sit side by side in every row. */
+  framesPerRow: number
+  /** The rows of a hero layer sheet (body, armor, weapons), top to bottom. */
+  heroRows: string[]
+  /** The rows of an enemy sheet, top to bottom. */
+  enemyRows: string[]
+}
+
+/** Width and height of a whole sheet, in pixels. */
+export interface SheetSize {
+  width: number
+  height: number
+}
+
+/** What a renderer puts in a `style` to show one frame (sizes in pixels, the CSS strings ready to use). */
+export interface FrameStyle {
+  width: number
+  height: number
+  backgroundPosition: string
+  backgroundSize: string
+}
+
+/** Files in public/ are served from the site's root, so public/art/sprites is /art/sprites. */
+const SPRITES_URL = '/art/sprites'
+const CUSTOM_URL = `${SPRITES_URL}/custom`
+
+// ---------------------------------------------------------------------------
+// Which picture
+// ---------------------------------------------------------------------------
+
+/** A sheet's file name inside the sprites folder: "body.png", or "<kind>/<id>.png" for the rest. */
+function sheetFile(kind: SheetKind, id?: string): string {
+  if (kind === 'body') return 'body.png'
+  if (!id) throw new Error(`A ${kind} sheet needs an id (like "plate-armor").`)
+  return `${kind}/${id}.png`
+}
+
+/** Where the drawn placeholder sheet is, like "/art/sprites/armor/plate-armor.png". */
+export function placeholderSheetUrl(kind: SheetKind, id?: string): string {
+  return `${SPRITES_URL}/${sheetFile(kind, id)}`
+}
+
+/** Where a hand-drawn sheet would be, like "/art/sprites/custom/armor/plate-armor.png". */
+export function customSheetUrl(kind: SheetKind, id?: string): string {
+  return `${CUSTOM_URL}/${sheetFile(kind, id)}`
+}
+
+/**
+ * The sheet to show: the custom one if it's among `customFiles` (site paths
+ * like "/art/sprites/custom/body.png"), otherwise the placeholder.
+ * `id` is left out for the body, which has only one sheet.
+ */
+export function spriteSheetUrl(kind: SheetKind, id: string | undefined, customFiles: ReadonlySet<string>): string {
+  const custom = customSheetUrl(kind, id)
+  return customFiles.has(custom) ? custom : placeholderSheetUrl(kind, id)
+}
+
+// ---------------------------------------------------------------------------
+// Frame maths
+// ---------------------------------------------------------------------------
+
+/** The rows a sheet of this kind has: enemies have their own short list, hero layers share the long one. */
+export function rowsOf(layout: SpriteLayout, kind: SheetKind): string[] {
+  return kind === 'enemies' ? layout.enemyRows : layout.heroRows
+}
+
+/** How big a whole sheet of this kind is: one frame per column across, one frame per row down. */
+export function sheetSize(layout: SpriteLayout, kind: SheetKind): SheetSize {
+  return { width: layout.frame * layout.framesPerRow, height: layout.frame * rowsOf(layout, kind).length }
+}
+
+/** Which row (counted from 0 at the top) an animation is on. */
+function rowIndex(layout: SpriteLayout, kind: SheetKind, row: string): number {
+  const index = rowsOf(layout, kind).indexOf(row)
+  if (index < 0) throw new Error(`A ${kind} sheet has no "${row}" row.`)
+  return index
+}
+
+/**
+ * The style that shows frame `frameNumber` of animation `row`, with every
+ * pixel drawn `scale` times bigger. The frame number wraps around, so a
+ * renderer can count up forever and the animation loops.
+ *
+ * The background moves left and up (negative numbers) so the frame we want
+ * lands in the top left corner of the window.
+ */
+export function frameStyle(layout: SpriteLayout, kind: SheetKind, row: string, frameNumber: number, scale = 1): FrameStyle {
+  const size = layout.frame * scale
+  const column = frameNumber % layout.framesPerRow
+  const x = -column * size
+  const y = -rowIndex(layout, kind, row) * size
+  const sheet = sheetSize(layout, kind)
+  return {
+    width: size,
+    height: size,
+    backgroundPosition: `${px(x)} ${px(y)}`,
+    backgroundSize: `${px(sheet.width * scale)} ${px(sheet.height * scale)}`,
+  }
+}
+
+/** A CSS length in pixels, like "-96px". */
+function px(value: number): string {
+  return `${value}px`
+}
