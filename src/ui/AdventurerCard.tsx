@@ -116,7 +116,7 @@ function GearPictures({ adventurer }: { adventurer: Adventurer }) {
 
 /** One picture. `side` marks a weapon beside the figure, which overlaps the figure's edge a little. */
 function GearPicture({ slot, item, side }: { slot: string; item: GearId | null; side?: 'left' | 'right' }) {
-  const label = `${slot}: ${item ? gearInfo(item).name : 'none'}`
+  const label = `${slot}: ${nameOrNone(item)}`
   const className = side ? `gear-art gear-art-beside gear-art-${side}` : 'gear-art'
   if (!item) return <span className={`${className} gear-art-empty`} title={label} aria-label={label} />
   return <img className={className} src={gearArt(item)} alt={label} title={label} />
@@ -138,7 +138,7 @@ function GearAndDeity({ adventurer }: { adventurer: Adventurer }) {
   if (!weapon && !armor && !adventurer.deity && adventurer.spells.length === 0) return null
   return (
     <p className="adventurer-gear">
-      Weapon: {weapon ? gearInfo(weapon).name : 'none'} · Armor: {armor ? gearInfo(armor).name : 'none'}
+      Weapon: {nameOrNone(weapon)} · Armor: {nameOrNone(armor)}
       {adventurer.gear.secondary && <> · Secondary: {gearInfo(adventurer.gear.secondary).name}</>}
       <br />
       Deity: {adventurer.deity ? DEITIES[adventurer.deity].name : 'none'}
@@ -150,4 +150,9 @@ function GearAndDeity({ adventurer }: { adventurer: Adventurer }) {
       )}
     </p>
   )
+}
+
+/** An item's name, or "none" for an empty slot. */
+function nameOrNone(item: GearId | null): string {
+  return item ? gearInfo(item).name : 'none'
 }

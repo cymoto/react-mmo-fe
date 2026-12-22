@@ -17,11 +17,13 @@ import { findVillage } from '../../map/worldMap'
 import { CoinDisplay } from '../CoinDisplay'
 import type { Game } from '../useGame'
 import { MapBoard } from './MapBoard'
-import { ResourceAmount } from './ResourceIcon'
+import { ResourceAmounts } from './ResourceIcon'
 import { ConvoyPanel, NextConvoys } from './ConvoyPanel'
 import { VillagePanel } from './VillagePanel'
 
 export function MapScreen({ game }: { game: Game }) {
+  // Which village's panel and which convoy's panel are open. Screen state only (useState), not
+  // saved; clicking the same village or convoy again closes it.
   const [pickedId, setPickedId] = useState<string | null>(null)
   const [convoyId, setConvoyId] = useState<string | null>(null)
   const { map } = game.state
@@ -35,21 +37,24 @@ export function MapScreen({ game }: { game: Game }) {
       <CoinDisplay copper={game.state.copper} />
       <p className="shop-detail kingdom-supplies">
         In the kingdom:{' '}
-        {SUPPLY_KINDS.map((kind) => (
-          <ResourceAmount key={kind} kind={kind} amount={map.supplies[kind]} />
-        ))}
+        <ResourceAmounts kinds={SUPPLY_KINDS} amounts={(kind) => map.supplies[kind]} />
       </p>
       <MapBoard
         map={map}
         picked={pickedId}
-        onPick={(id) => setPickedId(id === pickedId ? null : id)}
-        onPickConvoy={(id) => setConvoyId(id === convoyId ? null : id)}
+        onPick={(id) => setPickedId(toggleOpen(pickedId, id))}
+        onPickConvoy={(id) => setConvoyId(toggleOpen(convoyId, id))}
       />
       {convoy ? <ConvoyPanel convoy={convoy} map={map} onClose={() => setConvoyId(null)} /> : <NextConvoys map={map} />}
       {picked ? <VillagePanel game={game} village={picked} /> : <p className="shop-detail">Click a village to build there or set its stockpile.</p>}
       <MapNews lines={map.log} />
     </section>
   )
+}
+
+/** Clicking what's already open closes it (null); clicking anything else opens that instead. */
+function toggleOpen(openId: string | null, clicked: string): string | null {
+  return clicked === openId ? null : clicked
 }
 
 /** Asks for the kingdom's name. The rules trim it and keep it to 30 letters. */

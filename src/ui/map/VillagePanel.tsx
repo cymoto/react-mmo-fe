@@ -4,35 +4,35 @@
  * and any festival, sickness or grateful mood going on.
  */
 import { BUILDINGS } from '../../config/buildings'
-import { CONVOY_EVERY_MS, CONVOY_MIN_TRIP_SECONDS, GARRISON_RAID_KEEP, STABLE_TRIP_KEEP } from '../../config/map'
+import { CONVOY_MIN_TRIP_SECONDS, GARRISON_RAID_KEEP, STABLE_TRIP_KEEP } from '../../config/map'
 import { LOCAL_PLAYER } from '../../core/actions'
 import { formatCoins } from '../../economy/coins'
 import { defenseChance, roadRaidChance, villageRaidChance } from '../../map/raids'
 import { BUILDING_KINDS, RESOURCE_KINDS, RESOURCE_LABELS, type BuildingKind, type ResourceKind } from '../../map/resources'
 import { buildingCost, type Village } from '../../map/villages'
 import { describeMood } from '../../map/villageMoods'
+import { secondsUntilNextConvoy } from '../countdowns'
 import { formatDuration } from '../formatDuration'
 import type { Game } from '../useGame'
-import { rateText, ResourceAmount, ResourceIcon } from './ResourceIcon'
+import { formatPercent } from '../wording'
+import { rateText } from './rateText'
+import { ResourceAmounts, ResourceIcon } from './ResourceIcon'
 
 export function VillagePanel({ game, village }: { game: Game; village: Village }) {
-  const untilConvoy = Math.ceil((CONVOY_EVERY_MS - (game.state.map.clock % CONVOY_EVERY_MS)) / 1000)
+  const { clock } = game.state.map
   return (
     <div className="village-panel">
       <h3>{village.name}</h3>
-      {village.mood && <p className={`village-mood village-mood-${village.mood.kind}`}>{describeMood(village.mood, game.state.map.clock)}</p>}
+      {village.mood && <p className={`village-mood village-mood-${village.mood.kind}`}>{describeMood(village.mood, clock)}</p>}
       <p className="shop-detail">
         Stored:{' '}
-        {RESOURCE_KINDS.map((kind) => (
-          <ResourceAmount key={kind} kind={kind} amount={Math.floor(village.stored[kind])} />
-        ))}
+        {/* Stores fill a little each tick, so they hold fractions; only whole amounts are shown. */}
+        <ResourceAmounts kinds={RESOURCE_KINDS} amounts={(kind) => Math.floor(village.stored[kind])} />
       </p>
       <p className="shop-detail">
-        Next convoy in {formatDuration(untilConvoy)}, with everything above the stockpile.
+        Next convoy in {formatDuration(secondsUntilNextConvoy(clock))}, with everything above the stockpile.
       </p>
-      {village.banditCamp && (
-        <p className="village-mood village-mood-sickness">Bandits camp on this road, so its convoys are robbed much more often. A quest on the Quest board can clear them.</p>
-      )}
+      {village.banditCamp && <BanditCampWarning />}
       <RaidOdds village={village} />
       <ul className="shop-list">
         {BUILDING_KINDS.map((kind) => (
@@ -44,21 +44,32 @@ export function VillagePanel({ game, village }: { game: Game; village: Village }
   )
 }
 
+/** A red note while bandits camp on the village's road. */
+function BanditCampWarning() {
+  return (
+    <p className="village-mood village-mood-sickness">Bandits camp on this road, so its convoys are robbed much more often. A quest on the Quest board can clear them.</p>
+  )
+}
+
 /** The chance of a raid on the village and its road, and of beating one off. */
 function RaidOdds({ village }: { village: Village }) {
-  const percent = (chance: number) => `${Math.round(chance * 1000) / 10}%`
   return (
     <p className="shop-detail">
-      Raid chance: {percent(villageRaidChance(village))} each time its convoy leaves, {percent(roadRaidChance(village))} for each convoy. Beats off a
-      raid {percent(defenseChance(village))} of the time.
+      Raid chance: {formatPercent(villageRaidChance(village))} each time its convoy leaves, {formatPercent(roadRaidChance(village))} for each convoy. Beats off a
+      raid {formatPercent(defenseChance(village))} of the time.
     </p>
   )
 }
 
+/** How much a share (like GARRISON_RAID_KEEP = 0.8, "keeps 80%") takes away, as a whole percent: 0.8 -> 20. */
+function percentCut(keep: number): number {
+  return Math.round((1 - keep) * 100)
+}
+
 /** What a building that makes nothing does instead, in words (the numbers come from src/config/map.ts). */
 const HELPS: Partial<Record<BuildingKind, string>> = {
-  garrison: `Each one cuts the raid chance on the village and its road by ${Math.round((1 - GARRISON_RAID_KEEP) * 100)}%`,
-  stable: `Each one makes this village's convoys ${Math.round((1 - STABLE_TRIP_KEEP) * 100)}% faster (never under ${CONVOY_MIN_TRIP_SECONDS / 60} minutes)`,
+  garrison: `Each one cuts the raid chance on the village and its road by ${percentCut(GARRISON_RAID_KEEP)}%`,
+  stable: `Each one makes this village's convoys ${percentCut(STABLE_TRIP_KEEP)}% faster (never under ${CONVOY_MIN_TRIP_SECONDS / 60} minutes)`,
 }
 
 /** One building: how many there are, what each makes, its price and a Build button. */

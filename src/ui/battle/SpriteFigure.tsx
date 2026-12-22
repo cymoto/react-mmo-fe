@@ -37,11 +37,19 @@ function layerStyle(layer: SpriteLayer, row: string, once: boolean, durationMs: 
   return {
     backgroundImage: `url('${spriteSheetUrl(layer.kind, layer.id)}')`,
     backgroundSize: `${SPRITE_LAYOUT.framesPerRow * 100}% ${rows.length * 100}%`,
-    // As a percentage, 0% is the top row and 100% the bottom one.
-    backgroundPositionY: rows.length > 1 ? `${(rowIndex / (rows.length - 1)) * 100}%` : '0%',
+    backgroundPositionY: rowPositionY(rowIndex, rows.length),
     animationDuration: `${durationMs}ms`,
     animationIterationCount: once ? 1 : 'infinite',
   }
+}
+
+/**
+ * The CSS background-position-y that shows one row of a sheet with `rowCount` rows. As a
+ * percentage, 0% lines up the top row and 100% the bottom one, so the rows in between are
+ * spread evenly. A sheet with one row is always at 0%.
+ */
+export function rowPositionY(rowIndex: number, rowCount: number): string {
+  return rowCount > 1 ? `${(rowIndex / (rowCount - 1)) * 100}%` : '0%'
 }
 
 /** True when a sheet exists for this enemy kind (every kind has one; this guards against a new kind with no sheet yet). */

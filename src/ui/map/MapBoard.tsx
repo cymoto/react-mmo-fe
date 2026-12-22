@@ -8,18 +8,22 @@
  * partway along their road, worked out from the map's clock, and CSS
  * "transition" slides them smoothly between ticks.
  */
-import { CONVOY_EVERY_MS, KINGDOM_SPOT, MAP_HEIGHT, MAP_WIDTH, VILLAGE_SPOTS } from '../../config/map'
+import { KINGDOM_SPOT, MAP_HEIGHT, MAP_WIDTH, VILLAGE_SPOTS } from '../../config/map'
 import { convoyProgress, type Convoy } from '../../map/convoys'
 import { RESOURCE_KINDS } from '../../map/resources'
 import { villageRates, type Village } from '../../map/villages'
 import type { WorldMap } from '../../map/worldMap'
-import { rateText, ResourceIcon } from './ResourceIcon'
+import { clockCountdown, msUntilNextConvoy } from '../countdowns'
+import { campSpot, convoyFacesLeft, convoySpot, kingdomLabelSpot, placeAt } from './mapPlacement'
+import { rateText } from './rateText'
+import { ResourceIcon } from './ResourceIcon'
 
-/** A spot on the map as CSS left/top percents. */
-function placeAt(spot: { x: number; y: number }) {
-  return { left: `${(spot.x * 100) / MAP_WIDTH}%`, top: `${(spot.y * 100) / MAP_HEIGHT}%` }
-}
-
+/**
+ * The whole map. `picked` is the id of the village whose panel is open (it's drawn highlighted);
+ * `onPick` and `onPickConvoy` tell the Map screen which village or convoy was clicked.
+ * Villages are matched to their spots by their place in the list: the first village sits on
+ * VILLAGE_SPOTS[0], and so on.
+ */
 export function MapBoard({
   map,
   picked,
@@ -36,7 +40,7 @@ export function MapBoard({
       <Roads />
       <img className="map-castle" src="/art/map/castle.svg" alt={map.kingdomName ?? 'The kingdom'} style={placeAt(KINGDOM_SPOT)} />
       {map.kingdomName && (
-        <span className="map-label map-kingdom-label" style={placeAt({ x: KINGDOM_SPOT.x, y: KINGDOM_SPOT.y + 6 })}>
+        <span className="map-label map-kingdom-label" style={placeAt(kingdomLabelSpot())}>
           {map.kingdomName}
         </span>
       )}
@@ -53,9 +57,7 @@ export function MapBoard({
 
 /** A bandit camp: a small red tent with a campfire, partway along the village's road. */
 function CampOnMap({ village, index }: { village: Village; index: number }) {
-  const spot = VILLAGE_SPOTS[index]
-  // 60% of the way from the castle to the village.
-  const at = { x: KINGDOM_SPOT.x + (spot.x - KINGDOM_SPOT.x) * 0.6, y: KINGDOM_SPOT.y + (spot.y - KINGDOM_SPOT.y) * 0.6 }
+  const at = campSpot(VILLAGE_SPOTS[index])
   return (
     <svg className="map-camp" style={placeAt(at)} viewBox="0 0 12 10" shapeRendering="crispEdges" role="img" aria-label={`Bandit camp on the road to ${village.name}`}>
       <title>{`Bandit camp on the road to ${village.name}`}</title>
@@ -99,7 +101,7 @@ function VillageOnMap({
   return (
     <div className="map-village" style={placeAt(VILLAGE_SPOTS[index])}>
       <span className="convoy-timer" title="When this village's next convoy leaves">
-        Convoy in {countdown(CONVOY_EVERY_MS - (clock % CONVOY_EVERY_MS))}
+        Convoy in {clockCountdown(msUntilNextConvoy(clock))}
       </span>
       <ul className="village-counter" aria-label={`What ${village.name} makes per second`}>
         {RESOURCE_KINDS.map((kind) => (
@@ -117,32 +119,18 @@ function VillageOnMap({
   )
 }
 
-/** Milliseconds as a short countdown, like "42:07". */
-function countdown(ms: number): string {
-  const total = Math.ceil(ms / 1000)
-  const minutes = Math.floor(total / 60)
-  const seconds = String(total % 60).padStart(2, '0')
-  return `${minutes}:${seconds}`
-}
-
 /** A convoy cart partway along its road. Clicking it shows what it carries and when it arrives. */
 function ConvoyOnMap({ convoy, map, onPick }: { convoy: Convoy; map: WorldMap; onPick: (id: string) => void }) {
   const index = map.villages.findIndex((village) => village.id === convoy.village)
+  // A convoy from a village that's no longer on the map has no road to be drawn on.
   if (index < 0) return null
   const from = VILLAGE_SPOTS[index]
-  const share = convoyProgress(convoy, map.clock)
-  const spot = { x: from.x + (KINGDOM_SPOT.x - from.x) * share, y: from.y + (KINGDOM_SPOT.y - from.y) * share }
+  const label = `A convoy from ${map.villages[index].name}`
   // Turn the cart to face the way it's going (the picture faces right).
-  const facingLeft = KINGDOM_SPOT.x < from.x
+  const flip = convoyFacesLeft(from) ? { transform: 'scaleX(-1)' } : undefined
   return (
-    <button
-      type="button"
-      className="map-convoy"
-      title={`A convoy from ${map.villages[index].name}`}
-      onClick={() => onPick(convoy.id)}
-      style={placeAt(spot)}
-    >
-      <img src="/art/map/convoy.svg" alt={`A convoy from ${map.villages[index].name}`} style={facingLeft ? { transform: 'scaleX(-1)' } : undefined} />
+    <button type="button" className="map-convoy" title={label} onClick={() => onPick(convoy.id)} style={placeAt(convoySpot(from, convoyProgress(convoy, map.clock)))}>
+      <img src="/art/map/convoy.svg" alt={label} style={flip} />
     </button>
   )
 }

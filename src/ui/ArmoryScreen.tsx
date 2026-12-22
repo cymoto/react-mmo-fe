@@ -5,6 +5,7 @@ import { gearCounts } from '../gear/loadout'
 import { GEAR_SECTIONS, gearInSection } from '../gear/storeSections'
 import { GearItemDetails } from './GearItemDetails'
 import type { Game } from './useGame'
+import { WalletLine } from './WalletLine'
 
 /**
  * The armory: buy weapons and armor, in sections (melee weapons, ranged
@@ -16,21 +17,26 @@ export function ArmoryScreen({ game }: { game: Game }) {
   return (
     <section className="panel" aria-labelledby="armory-title">
       <h2 id="armory-title">Armory</h2>
-      <p className="income">
-        You have <strong>{formatCoins(game.state.copper)}</strong>
-      </p>
+      <WalletLine copper={game.state.copper} />
       <p className="shop-detail">Put items on your adventurers in the Barracks.</p>
       {GEAR_SECTIONS.map((section) => (
-        <div key={section.id}>
-          <h3 className="section-title">{section.title}</h3>
-          <ul className="shop-list">
-            {gearInSection(section.id).map((id) => (
-              <ItemForSale key={id} id={id} game={game} />
-            ))}
-          </ul>
-        </div>
+        <StoreSection key={section.id} title={section.title} items={gearInSection(section.id)} game={game} />
       ))}
     </section>
+  )
+}
+
+/** One section of the store (like "Melee weapons"): a heading and every item in it. */
+function StoreSection({ title, items, game }: { title: string; items: GearId[]; game: Game }) {
+  return (
+    <div>
+      <h3 className="section-title">{title}</h3>
+      <ul className="shop-list">
+        {items.map((id) => (
+          <ItemForSale key={id} id={id} game={game} />
+        ))}
+      </ul>
+    </div>
   )
 }
 

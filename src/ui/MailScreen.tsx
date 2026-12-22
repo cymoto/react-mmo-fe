@@ -11,6 +11,7 @@ import { formatCoins } from '../economy/coins'
 import { unreadCount } from '../mail/inbox'
 import { cantAcceptReason, type Goods, type TradeOffer } from '../mail/tradeOffers'
 import { RESOURCE_LABELS } from '../map/resources'
+import { secondsUntil } from './countdowns'
 import { formatDuration } from './formatDuration'
 import { ResourceAmount } from './map/ResourceIcon'
 import type { Game } from './useGame'
@@ -50,7 +51,7 @@ function TradeOfferCard({ offer, game }: { offer: TradeOffer; game: Game }) {
   const { state, send } = game
   const reason = cantAcceptReason(state, offer)
   // lastTickAt moves forward every second, so it works as "now" for the countdown.
-  const secondsLeft = Math.max(0, Math.ceil((offer.expiresAt - state.lastTickAt) / 1000))
+  const secondsLeft = secondsUntil(offer.expiresAt, state.lastTickAt)
   const accept = () => send({ type: 'acceptTrade', letter: offer.id, player: LOCAL_PLAYER })
   const deny = () => send({ type: 'denyTrade', letter: offer.id, player: LOCAL_PLAYER })
 

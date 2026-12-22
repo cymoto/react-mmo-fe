@@ -1,14 +1,20 @@
 import { LOCAL_PLAYER } from '../core/actions'
-import { formatCoins } from '../economy/coins'
 import type { AwayEarnings, GameState } from '../core/gameState'
+import { formatCoins } from '../economy/coins'
 import { BASE_COPPER_PER_SECOND, copperPerSecond, villagesPerSecond } from '../economy/income'
+import { SUPPLY_KINDS } from '../map/resources'
+import { awayEventLines } from './awayReport'
 import { CoinDisplay } from './CoinDisplay'
 import { formatDuration } from './formatDuration'
+import { ResourceAmounts } from './map/ResourceIcon'
 import type { Game } from './useGame'
-import { SUPPLY_KINDS } from '../map/resources'
-import { ResourceAmount } from './map/ResourceIcon'
 
-/** The home screen: your coins and supplies, how fast coins come in, and what you earned while away. */
+/**
+ * The home screen: your coins and supplies, how fast coins come in, and what you earned while away.
+ *
+ * Like every screen, it gets `game` from useGame (see useGame.ts): `game.state` to read and
+ * `game.send` to ask the rules to do something. It keeps no state of its own.
+ */
 export function HomeScreen({ game }: { game: Game }) {
   const { state, send } = game
   const dismiss = () => send({ type: 'dismissAwayEarnings', player: LOCAL_PLAYER })
@@ -35,9 +41,7 @@ export function HomeScreen({ game }: { game: Game }) {
 function KingdomSupplies({ state }: { state: GameState }) {
   return (
     <p className="shop-detail kingdom-supplies" aria-label="Your supplies">
-      {SUPPLY_KINDS.map((kind) => (
-        <ResourceAmount key={kind} kind={kind} amount={state.map.supplies[kind]} />
-      ))}
+      <ResourceAmounts kinds={SUPPLY_KINDS} amounts={(kind) => state.map.supplies[kind]} />
     </p>
   )
 }
@@ -66,9 +70,7 @@ function AwaySupplies({ earnings }: { earnings: AwayEarnings }) {
   return (
     <p className="shop-detail" aria-label="Supplies brought in">
       Convoys brought:{' '}
-      {brought.map((kind) => (
-        <ResourceAmount key={kind} kind={kind} amount={earnings.supplies[kind]} />
-      ))}
+      <ResourceAmounts kinds={brought} amounts={(kind) => earnings.supplies[kind]} />
     </p>
   )
 }
@@ -83,21 +85,6 @@ function AwayEvents({ lines }: { lines: string[] }) {
       ))}
     </ul>
   )
-}
-
-/** One plain line for each kind of thing that happened, like "3 convoys arrived." Kinds that didn't happen are left out. */
-function awayEventLines(earnings: AwayEarnings): string[] {
-  const lines: string[] = []
-  if (earnings.convoys > 0) lines.push(`${countOf(earnings.convoys, 'convoy')} arrived.`)
-  if (earnings.robbed > 0) lines.push(`${countOf(earnings.robbed, 'convoy was', 'convoys were')} robbed on the road.`)
-  if (earnings.raidsBeaten > 0) lines.push(`Your villages beat off ${countOf(earnings.raidsBeaten, 'raid')}.`)
-  if (earnings.raidsLost > 0) lines.push(`Raiders emptied a village's store ${countOf(earnings.raidsLost, 'time')}.`)
-  return lines
-}
-
-/** "1 convoy" or "3 convoys". */
-function countOf(count: number, one: string, many = `${one}s`): string {
-  return `${count} ${count === 1 ? one : many}`
 }
 
 /** Where the income comes from: the kingdom itself, and its villages (whose copper comes by convoy). */

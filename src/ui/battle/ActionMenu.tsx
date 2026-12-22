@@ -4,36 +4,35 @@
  * A button is greyed out when nobody is in range for it, or the party is
  * out of the supply it uses (hovering it says which).
  */
-import { SPELLS } from '../../battle/spells'
 import type { Battle } from '../../battle/battleState'
 import type { BattleUnit } from '../../battle/units'
-import { supplyCost } from '../../battle/supplies'
-import { gearInfo } from '../../gear/gear'
-import { RESOURCE_LABELS } from '../../map/resources'
+import { spellButtonLabel, supplyShortNote, switchWeaponLabel } from './battleText'
 import { hasAnyUse, type BattleControls, type Move } from './useBattleControls'
 
 export function ActionMenu({ unit, battle, controls }: { unit: BattleUnit; battle: Battle; controls: BattleControls }) {
-  const hasTarget = (move: Move) => hasAnyUse(battle, unit, move)
-  // "Needs 1 arrows" style hint when the supplies don't cover the move.
-  const shortOf = (move: Move) => {
-    const cost = supplyCost(unit, move)
-    return cost && battle.supplies[cost.kind] < cost.amount ? `Needs ${cost.amount} ${RESOURCE_LABELS[cost.kind].toLowerCase()}` : undefined
-  }
+  // The move picked and waiting for a target, which is drawn pressed in.
   const picking = controls.mode.kind === 'targeting' ? controls.mode.move : null
+  /** One button for Attack or a spell. */
+  const moveButton = (move: Move, label: string) => (
+    <button
+      key={move}
+      type="button"
+      className={buttonClass(picking === move)}
+      title={supplyShortNote(battle, unit, move)}
+      disabled={!hasAnyUse(battle, unit, move)}
+      onClick={() => controls.pickMove(move)}
+    >
+      {label}
+    </button>
+  )
   return (
     <div className="button-row battle-menu">
-      <button type="button" className={buttonClass(picking === 'attack')} title={shortOf('attack')} disabled={!hasTarget('attack')} onClick={() => controls.pickMove('attack')}>
-        Attack
-      </button>
-      {unit.spells.map((spell) => (
-        <button key={spell} type="button" className={buttonClass(picking === spell)} title={shortOf(spell)} disabled={!hasTarget(spell)} onClick={() => controls.pickMove(spell)}>
-          {SPELLS[spell].name} ({SPELLS[spell].cost} {SPELLS[spell].pays === 'mp' ? 'MP' : 'Divinity'})
-        </button>
-      ))}
+      {moveButton('attack', 'Attack')}
+      {unit.spells.map((spell) => moveButton(spell, spellButtonLabel(spell)))}
       {unit.spareWeapon && (
         // Switching takes no action: the adventurer can still attack after.
         <button type="button" className="small-button" onClick={controls.switchWeapon}>
-          Switch to {unit.spareWeapon.weapon ? gearInfo(unit.spareWeapon.weapon).name : 'bare hands'}
+          {switchWeaponLabel(unit)}
         </button>
       )}
       <button type="button" className="small-button" onClick={controls.wait}>
@@ -46,6 +45,7 @@ export function ActionMenu({ unit, battle, controls }: { unit: BattleUnit; battl
   )
 }
 
+/** A menu button, drawn pressed in while its move is the one picked. */
 function buttonClass(isPicked: boolean): string {
   return isPicked ? 'small-button small-button-on' : 'small-button'
 }

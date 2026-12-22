@@ -1,0 +1,113 @@
+/**
+ * How the battle board looks, worked out as plain values: each tile's CSS
+ * classes (terrain picture and highlight), each unit's classes and box, and
+ * which units are drawn at all. BattleBoard.tsx only draws what these say.
+ */
+import { hasBarrier } from '../../battle/barrier'
+import type { Battle } from '../../battle/battleState'
+import { isForest, isLake, isWall, tileKey, type Tile } from '../../battle/grid'
+import { isIce } from '../../battle/iceWall'
+import type { BattleUnit } from '../../battle/units'
+
+/** The highlight sets from the controls (see useBattleControls.ts) that colour the tiles. */
+export interface Highlights {
+  /** Tile keys an aimed spell would hit (red). */
+  aimHits: Set<string>
+  /** Tile keys an aimed spell can be aimed at (orange). */
+  aimable: Set<string>
+  /** Ids of units the current move can be used on (red for an enemy, teal for an ally). */
+  targets: Set<string>
+  /** Tile keys the picked adventurer can walk to (blue), keyed like reachable tiles. */
+  reachable: { has(key: string): boolean }
+}
+
+/** Every tile, row by row (left to right, then top to bottom), the order a CSS grid fills them in. */
+export function allTiles(cols: number, rows: number): Tile[] {
+  const tiles: Tile[] = []
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) tiles.push({ x, y })
+  return tiles
+}
+
+/**
+ * The tile's CSS classes: its terrain picture, plus a highlight if it has one. Ice from an Ice Wall
+ * is a wall too, but drawn as ice. Walls (ice and mountains) never get a highlight, since nothing
+ * can stand or be aimed there.
+ */
+export function tileClass(battle: Battle, highlights: Highlights, tile: Tile): string {
+  if (isIce(battle, tile)) return 'tile tile-ice'
+  if (isWall(battle.map, tile)) return 'tile tile-mountain'
+  const terrain = isLake(battle.map, tile) ? 'tile tile-lake' : isForest(battle.map, tile) ? 'tile tile-forest' : 'tile'
+  const highlight = highlightClass(battle, highlights, tile)
+  return highlight ? `${terrain} ${highlight}` : terrain
+}
+
+/** Red for a target (or a tile an aimed spell would hit), teal for someone to heal, orange to aim at, blue to walk to. */
+export function highlightClass(battle: Battle, highlights: Highlights, tile: Tile): string | null {
+  const key = tileKey(tile)
+  if (highlights.aimHits.has(key)) return 'tile-target'
+  if (highlights.aimable.has(key)) return 'tile-aim'
+  // Targets are living units, or a fallen ally while Revive is being cast.
+  const target = battle.units.find((unit) => highlights.targets.has(unit.id) && tileKey(unit.tile) === key)
+  if (target) return target.side === 'enemy' ? 'tile-target' : 'tile-heal'
+  if (highlights.reachable.has(key)) return 'tile-reach'
+  return null
+}
+
+/** True for an ally who has fallen, on a tile nobody stands on now (only they can be revived, see revive.ts). */
+export function isLyingAlly(battle: Battle, unit: BattleUnit): boolean {
+  const someoneThere = battle.units.some((other) => other.hp > 0 && tileKey(other.tile) === tileKey(unit.tile))
+  return unit.side === 'party' && unit.hp <= 0 && !someoneThere
+}
+
+/** The units drawn on the board: everyone standing, and fallen allies lying where nobody stands. */
+export function unitsOnBoard(battle: Battle): BattleUnit[] {
+  return battle.units.filter((unit) => unit.hp > 0 || isLyingAlly(battle, unit))
+}
+
+/**
+ * Which party slot (0 to 3) an adventurer is in, which picks their colour when they have no armor
+ * picture. -1 for an enemy (enemies don't use it).
+ */
+export function partyIndexOf(battle: Battle, unitId: string): number {
+  return battle.units.filter((unit) => unit.side === 'party').findIndex((unit) => unit.id === unitId)
+}
+
+/**
+ * A unit's CSS classes on the board: red-tinted for an enemy, gold-ringed while picked (or while
+ * being parried at), grey once it has acted, faded once fallen, and glowing under a Barrier.
+ */
+export function unitClasses(battle: Battle, unit: BattleUnit, selectedId: string | undefined): string {
+  const classes = ['unit', unit.side === 'enemy' ? 'unit-enemy' : '']
+  if (selectedId === unit.id || battle.parry?.targetId === unit.id) classes.push('unit-selected')
+  if (unit.side === 'party' && unit.acted && unit.hp > 0) classes.push('unit-done')
+  // A fallen ally lies faded where they fell, so Revive can be cast on them.
+  if (unit.hp <= 0) classes.push('unit-fallen')
+  // A teal glow around anyone with a Barrier miracle up (see barrier.ts).
+  if (hasBarrier(unit)) classes.push('unit-barrier')
+  return classes.join(' ')
+}
+
+/** Where a unit's box sits on the board, as CSS percents of the board's size (so the board can be any width). */
+export function unitBox(tile: Tile, cols: number, rows: number): { left: string; top: string; width: string; height: string } {
+  return { left: `${(tile.x * 100) / cols}%`, top: `${(tile.y * 100) / rows}%`, width: `${100 / cols}%`, height: `${100 / rows}%` }
+}
+
+/** The number shown on an enemy: when it acts on the enemy turn (1 goes first). */
+export function enemyTurnNumber(order: string[], unitId: string): number {
+  return order.indexOf(unitId) + 1
+}
+
+/**
+ * Different for every parry, so each gets a fresh prompt: within one enemy turn each attacker
+ * goes once, and the enemies still to act get fewer each time. (The log can't be used: it stops
+ * growing once it holds LOG_LINES_KEPT lines.) Only called while a parry is waiting.
+ */
+export function parryKey(battle: Battle): string {
+  const { attackerId, targetId, enemiesLeft } = battle.parry!
+  return `${battle.turn}-${attackerId}-${targetId}-${enemiesLeft.length}`
+}
+
+/** The SVG points of the gold arrow: the middle of each tile on the path, like "1.5,2.5 2.5,2.5". */
+export function arrowPoints(path: Tile[]): string {
+  return path.map((tile) => `${tile.x + 0.5},${tile.y + 0.5}`).join(' ')
+}

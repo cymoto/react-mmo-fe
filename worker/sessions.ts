@@ -1,13 +1,17 @@
 // Sessions: after a Google sign-in, the browser gets a cookie that says who the player is.
 
 import type { Env } from './env'
-import { readCookie, randomToken, sha256 } from './helpers'
+import { readCookie, randomToken, sha256, workerCookie } from './helpers'
 
 const SESSION_COOKIE = 'idle_session'
 /** A sign-in lasts 90 days on a browser. */
 const SESSION_MS = 90 * 24 * 60 * 60 * 1000
 
-/** Remembers the player (or their new email) and starts a session. Returns the Set-Cookie header. */
+/**
+ * Remembers the player (or their new email) and starts a session. Returns the Set-Cookie header.
+ * The three statements run as one batch: old sessions are cleared out, the player is added (or
+ * their email updated), and the new session's token is stored hashed.
+ */
 export async function startSession(env: Env, googleId: string, email: string): Promise<string> {
   const token = randomToken()
   const now = Date.now()
@@ -40,7 +44,7 @@ export async function endSession(env: Env, request: Request): Promise<string> {
   return sessionCookie('', 0)
 }
 
-/** HttpOnly: page scripts can't read it. SameSite=Lax: it comes back after Google sends the browser home. */
-function sessionCookie(token: string, maxAgeSeconds: number): string {
-  return `${SESSION_COOKIE}=${token}; Path=/api; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAgeSeconds}`
+/** The session cookie, sent back to every /api address. HttpOnly: page scripts can't read it. SameSite=Lax: it comes back after Google sends the browser home. */
+export function sessionCookie(token: string, maxAgeSeconds: number): string {
+  return workerCookie(SESSION_COOKIE, token, '/api', maxAgeSeconds)
 }

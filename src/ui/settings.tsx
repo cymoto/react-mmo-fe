@@ -21,10 +21,19 @@ export const FIGHT_SPEED_TIME: Record<FightSpeed, number> = { slow: 1.5, normal:
 const DEFAULTS: Settings = { fightSpeed: 'normal' }
 const SETTINGS_KEY = 'idle-settings'
 
-/** The saved settings, with the defaults filling anything missing or unreadable. */
+/** The saved settings from this browser, with the defaults filling anything missing or unreadable. */
 function loadSettings(): Settings {
+  return readSettings(localStorage.getItem(SETTINGS_KEY))
+}
+
+/**
+ * Settings from the text they were saved as (or null when nothing was saved). Anything
+ * missing, unknown or unreadable falls back to the default, so an old or broken entry
+ * can never stop the page from opening.
+ */
+export function readSettings(text: string | null): Settings {
   try {
-    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}') as Partial<Settings>
+    const saved = JSON.parse(text ?? '{}') as Partial<Settings>
     const fightSpeed = saved.fightSpeed && saved.fightSpeed in FIGHT_SPEED_TIME ? saved.fightSpeed : DEFAULTS.fightSpeed
     return { fightSpeed }
   } catch {

@@ -1,10 +1,11 @@
 import { LOCAL_PLAYER } from '../core/actions'
 import type { Adventurer } from '../heroes/adventurers'
-import { formatCoins } from '../economy/coins'
 import { DEITIES, DEITY_IDS, type DeityId } from '../heroes/deities'
 import { spellsOfSchool } from '../gear/storeSections'
+import { NobodyHiredYet } from './NobodyHiredYet'
 import { SpellForSale } from './SpellForSale'
 import type { Game } from './useGame'
+import { WalletLine } from './WalletLine'
 
 /**
  * The temple, in two parts:
@@ -16,9 +17,7 @@ export function TempleScreen({ game }: { game: Game }) {
   return (
     <section className="panel" aria-labelledby="temple-title">
       <h2 id="temple-title">Temple</h2>
-      <p className="income">
-        You have <strong>{formatCoins(game.state.copper)}</strong>
-      </p>
+      <WalletLine copper={game.state.copper} />
       <MiracleStore game={game} />
       <FaithSection game={game} />
     </section>
@@ -48,19 +47,11 @@ function FaithSection({ game }: { game: Game }) {
       <h3 className="section-title">Faith</h3>
       <p className="shop-detail">The first pick is free. Switching from one deity to another drops Faith to 0, and a respec can't bring it back.</p>
       {adventurers.length === 0 ? (
-        <NobodyYet />
+        <NobodyHiredYet />
       ) : (
         <ul className="shop-list">
           {adventurers.map((adventurer) => (
-            <li key={adventurer.id} className="shop-card">
-              <span>
-                <strong>{adventurer.name}</strong>{' '}
-                <span className="shop-detail">
-                  Faith {adventurer.stats.faith} · {adventurer.deity ? `follows ${DEITIES[adventurer.deity].name}` : 'no deity yet'}
-                </span>
-              </span>
-              <DeityPicker adventurer={adventurer} game={game} />
-            </li>
+            <FaithCard key={adventurer.id} adventurer={adventurer} game={game} />
           ))}
         </ul>
       )}
@@ -68,14 +59,25 @@ function FaithSection({ game }: { game: Game }) {
   )
 }
 
-function NobodyYet() {
-  return <p className="shop-detail">Nobody yet. Hire someone at the inn.</p>
-}
-
 /** Props every part of a temple card takes. */
 interface CardPartProps {
   adventurer: Adventurer
   game: Game
+}
+
+/** One adventurer's faith: their Faith stat, who they follow, and a button per deity. */
+function FaithCard({ adventurer, game }: CardPartProps) {
+  return (
+    <li className="shop-card">
+      <span>
+        <strong>{adventurer.name}</strong>{' '}
+        <span className="shop-detail">
+          Faith {adventurer.stats.faith} · {adventurer.deity ? `follows ${DEITIES[adventurer.deity].name}` : 'no deity yet'}
+        </span>
+      </span>
+      <DeityPicker adventurer={adventurer} game={game} />
+    </li>
+  )
 }
 
 /** A button per deity. The current one is marked and can't be picked again. */

@@ -12,6 +12,7 @@ import { formatCoins } from '../economy/coins'
 import { canLearn, spellPrice } from '../heroes/spellbook'
 import { describeStatNeeds } from '../heroes/stats'
 import { spellArt } from './art'
+import { lowerFirst } from './capitalize'
 import type { Game } from './useGame'
 
 export function SpellForSale({ spell, game }: { spell: SpellId; game: Game }) {
@@ -41,11 +42,6 @@ function describeSpell(spell: SpellId): string {
   return `${school} · ${describeCost(spell)} · ${lowerFirst(describeReach(spell))} · learn with ${describeStatNeeds(info.learnNeeds)}${cast}`
 }
 
-/** "Hits one enemy" becomes "hits one enemy", to sit in the middle of a line. */
-function lowerFirst(text: string): string {
-  return text.charAt(0).toLowerCase() + text.slice(1)
-}
-
 /** One button per adventurer. Greyed out when they already know it, their stats are too low, or you can't pay. */
 function TeachButtons({ spell, game }: { spell: SpellId; game: Game }) {
   const { state } = game
@@ -59,19 +55,15 @@ function TeachButtons({ spell, game }: { spell: SpellId; game: Game }) {
   )
 }
 
+/** "Teach Bo" for one adventurer, or "Bo knows it". Hovering a greyed-out one says when their stats are too low. */
 function TeachButton({ spell, adventurer, game }: { spell: SpellId; adventurer: Adventurer; game: Game }) {
   const known = adventurer.spells.includes(spell)
+  const statsTooLow = !canLearn(adventurer, spell)
   const affordable = game.state.copper >= spellPrice(spell)
   const learn = () => game.send({ type: 'learnSpell', adventurer: adventurer.id, spell, player: LOCAL_PLAYER })
-  const why = known ? undefined : !canLearn(adventurer, spell) ? `${adventurer.name}'s stats are too low` : undefined
+  const why = !known && statsTooLow ? `${adventurer.name}'s stats are too low` : undefined
   return (
-    <button
-      type="button"
-      className="small-button"
-      onClick={learn}
-      disabled={known || !canLearn(adventurer, spell) || !affordable}
-      title={why}
-    >
+    <button type="button" className="small-button" onClick={learn} disabled={known || statsTooLow || !affordable} title={why}>
       {known ? `${adventurer.name} knows it` : `Teach ${adventurer.name}`}
     </button>
   )

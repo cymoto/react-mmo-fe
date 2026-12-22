@@ -3,16 +3,17 @@
  * the kingdom. Shown under the map after clicking a convoy cart. When no
  * convoy is picked, a line says when the next ones leave.
  */
-import { CONVOY_EVERY_MS } from '../../config/map'
 import type { Convoy } from '../../map/convoys'
 import { RESOURCE_KINDS } from '../../map/resources'
 import { findVillage, type WorldMap } from '../../map/worldMap'
+import { secondsUntil, secondsUntilNextConvoy } from '../countdowns'
 import { formatDuration } from '../formatDuration'
-import { ResourceAmount } from './ResourceIcon'
+import { ResourceAmounts } from './ResourceIcon'
 
 export function ConvoyPanel({ convoy, map, onClose }: { convoy: Convoy; map: WorldMap; onClose: () => void }) {
   const from = findVillage(map, convoy.village)?.name ?? 'a village'
-  const secondsLeft = Math.max(0, Math.ceil((convoy.arrivesAt - map.clock) / 1000))
+  const secondsLeft = secondsUntil(convoy.arrivesAt, map.clock)
+  // Only the kinds it actually carries.
   const carried = RESOURCE_KINDS.filter((kind) => convoy.load[kind] > 0)
   return (
     <div className="away-notice convoy-panel" role="status">
@@ -22,9 +23,7 @@ export function ConvoyPanel({ convoy, map, onClose }: { convoy: Convoy; map: Wor
         </p>
         <p className="shop-detail">
           Carrying:{' '}
-          {carried.map((kind) => (
-            <ResourceAmount key={kind} kind={kind} amount={convoy.load[kind]} />
-          ))}
+          <ResourceAmounts kinds={carried} amounts={(kind) => convoy.load[kind]} />
         </p>
         <p className="shop-detail">
           Left at {clockTime(convoy.leftAt)}. Arrives at {clockTime(convoy.arrivesAt)} (in {formatDuration(secondsLeft)}).
@@ -40,8 +39,7 @@ export function ConvoyPanel({ convoy, map, onClose }: { convoy: Convoy; map: Wor
 /** When no convoy is on the road: when the next ones leave. */
 export function NextConvoys({ map }: { map: WorldMap }) {
   if (map.convoys.length > 0) return <p className="shop-detail">Click a convoy to see what it carries.</p>
-  const seconds = Math.ceil((CONVOY_EVERY_MS - (map.clock % CONVOY_EVERY_MS)) / 1000)
-  return <p className="shop-detail">No convoys on the roads. The next ones leave in {formatDuration(seconds)}.</p>
+  return <p className="shop-detail">No convoys on the roads. The next ones leave in {formatDuration(secondsUntilNextConvoy(map.clock))}.</p>
 }
 
 /** A moment as the player's own clock time, like "3:00:00 PM". */

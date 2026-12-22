@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { describeBonus, gearInfo, type GearId } from '../gear/gear'
-import { STAT_INFO, type StatName } from '../heroes/stats'
+import { describeStatNeeds } from '../heroes/stats'
 import { gearArt } from './art'
 
 /**
@@ -26,7 +26,5 @@ export function GearItemDetails({ id, children }: { id: GearId; children?: React
 
 /** "Strength 3, Toughness 4", or "nothing" for items anyone can use. */
 function describeNeeds(id: GearId): string {
-  const needs = Object.entries(gearInfo(id).needs) as [StatName, number][]
-  if (needs.length === 0) return 'nothing'
-  return needs.map(([stat, lowest]) => `${STAT_INFO[stat].label} ${lowest}`).join(', ')
+  return describeStatNeeds(gearInfo(id).needs) || 'nothing'
 }

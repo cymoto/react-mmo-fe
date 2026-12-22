@@ -4,17 +4,17 @@ import { formatCoins } from '../economy/coins'
 import { isRosterFull, recruitPrice, ROSTER_SLOTS } from '../heroes/inn'
 import { isOnQuest } from '../quests/questRun'
 import { AdventurerCard } from './AdventurerCard'
+import { secondsUntil } from './countdowns'
 import { formatDuration } from './formatDuration'
 import type { Game } from './useGame'
+import { WalletLine } from './WalletLine'
 
 /** The inn: hire recruits from a list that changes every few minutes, and see your roster. */
 export function InnScreen({ game }: { game: Game }) {
   return (
     <section className="panel" aria-labelledby="inn-title">
       <h2 id="inn-title">Inn</h2>
-      <p className="income">
-        You have <strong>{formatCoins(game.state.copper)}</strong>
-      </p>
+      <WalletLine copper={game.state.copper} />
       <RecruitList game={game} />
       <Roster game={game} />
     </section>
@@ -25,7 +25,7 @@ export function InnScreen({ game }: { game: Game }) {
 function RecruitList({ game }: { game: Game }) {
   const { state } = game
   // lastTickAt moves forward every second, so it works as "now" for the countdown.
-  const secondsLeft = Math.max(0, Math.ceil((state.recruitsRefreshAt - state.lastTickAt) / 1000))
+  const secondsLeft = secondsUntil(state.recruitsRefreshAt, state.lastTickAt)
 
   return (
     <>
@@ -67,8 +67,7 @@ function RecruitCard({ recruit, game }: { recruit: Adventurer; game: Game }) {
 
 /** The adventurers you've hired, each with a Dismiss button to free their slot. */
 function Roster({ game }: { game: Game }) {
-  const { state, send } = game
-  const dismiss = (id: string) => send({ type: 'dismissAdventurer', adventurer: id, player: LOCAL_PLAYER })
+  const { state } = game
 
   return (
     <>
@@ -81,18 +80,22 @@ function Roster({ game }: { game: Game }) {
         <ul className="adventurer-list">
           {state.adventurers.map((adventurer) => (
             <AdventurerCard key={adventurer.id} adventurer={adventurer} showGearArt>
-              {/* Nobody can be let go while they're away on a quest. The rules refuse it too. */}
-              {isOnQuest(state, adventurer.id) ? (
-                <span className="shop-detail">Away on a quest</span>
-              ) : (
-                <button type="button" className="small-button" onClick={() => dismiss(adventurer.id)}>
-                  Dismiss
-                </button>
-              )}
+              <DismissButton adventurer={adventurer} game={game} />
             </AdventurerCard>
           ))}
         </ul>
       )}
     </>
+  )
+}
+
+/** Dismiss, to let an adventurer go. Nobody can be let go while they're away on a quest (the rules refuse it too). */
+function DismissButton({ adventurer, game }: { adventurer: Adventurer; game: Game }) {
+  if (isOnQuest(game.state, adventurer.id)) return <span className="shop-detail">Away on a quest</span>
+  const dismiss = () => game.send({ type: 'dismissAdventurer', adventurer: adventurer.id, player: LOCAL_PLAYER })
+  return (
+    <button type="button" className="small-button" onClick={dismiss}>
+      Dismiss
+    </button>
   )
 }
