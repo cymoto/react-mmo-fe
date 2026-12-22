@@ -5,10 +5,14 @@
 
 /** Every hit starts from this much damage, before attack and defense are counted. */
 export const BASE_DAMAGE = 3
-/** Each point of the target's Agility adds this to its dodge chance (0.03 = 3%). */
-export const DODGE_PER_AGILITY = 0.03
-/** Dodge chance never goes above this (0.3 = 30%). */
-export const MAX_DODGE = 0.3
+/**
+ * Dodging a physical hit: each point of Agility the target has over the
+ * attacker adds this much (0.05 = 5%). A target that's no quicker than the
+ * attacker can't dodge at all.
+ */
+export const DODGE_PER_AGILITY = 0.05
+/** Dodge chance never goes above this (0.5 = 50%). */
+export const MAX_DODGE = 0.5
 /** With no Wisdom, a hit can roll this much lower or higher (0.3 = 30%). */
 export const MAX_DAMAGE_SPREAD = 0.3
 /** Each point of the attacker's Wisdom takes this much off the spread (0.03 = 3%). */

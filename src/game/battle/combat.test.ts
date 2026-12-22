@@ -18,14 +18,24 @@ describe('damage', () => {
 })
 
 describe('dodgeChance', () => {
-  it('is 3% per Agility, up to 30%', () => {
-    expect(dodgeChance(makeTestUnit({ agility: 4 }))).toBeCloseTo(0.12)
-    expect(dodgeChance(makeTestUnit({ agility: 20 }))).toBeCloseTo(0.3)
+  const attacker = makeTestUnit({ agility: 3 })
+
+  it('is 5% for each point of Agility the target has over the attacker', () => {
+    expect(dodgeChance(attacker, makeTestUnit({ agility: 7 }))).toBeCloseTo(0.2)
+  })
+
+  it('is 0 when the attacker is as quick or quicker', () => {
+    expect(dodgeChance(attacker, makeTestUnit({ agility: 3 }))).toBe(0)
+    expect(dodgeChance(attacker, makeTestUnit({ agility: 1 }))).toBe(0)
+  })
+
+  it('never goes above 50%', () => {
+    expect(dodgeChance(attacker, makeTestUnit({ agility: 30 }))).toBeCloseTo(0.5)
   })
 })
 
 describe('resolveAttack', () => {
-  it('never dodges with 0 Agility', () => {
+  it('never dodges when the target is no quicker than the attacker', () => {
     const result = resolveAttack(makeTestUnit({ attack: 4, resistance: 10 }), makeTestUnit({ defense: 1 }), new SeededDice(1), false)
     expect(result).toEqual({ dodged: false, damage: 6 })
   })

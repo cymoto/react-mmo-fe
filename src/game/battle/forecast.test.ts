@@ -7,8 +7,8 @@ describe('hitForecast', () => {
 
   it('gives the dodge chance as a whole percent for a normal physical attack', () => {
     const attacker = makeTestUnit({ attack: 6 })
-    // 5 Agility x 3% = 15%.
-    expect(hitForecast(attacker, 'attack', enemy).dodgePercent).toBe(15)
+    // The enemy has 5 Agility and the attacker 0: 5 points x 5% = 25%.
+    expect(hitForecast(attacker, 'attack', enemy).dodgePercent).toBe(25)
   })
 
   it('gives the lowest and highest damage the attack can roll', () => {

@@ -6,11 +6,10 @@
  * number there changes what the Info tab says too.
  */
 import { ENEMIES, type EnemyStats } from '../config/enemies'
+import { DODGE_PER_AGILITY } from '../config/combat'
 import { TAG_DESCRIPTIONS } from './ai/tags'
 import { describeAbility } from './battle/abilities'
-import { dodgeChance } from './battle/combat'
 import { SPELLS, type SpellId } from './battle/spells'
-import { enemyUnit } from './battle/units'
 import { formatCoins } from './coins'
 import { describeBonus, gearInfo, type GearId } from './gear'
 import { STAT_INFO, type StatName } from './stats'
@@ -73,11 +72,10 @@ export function describeReach(spell: SpellId): string {
 
 /** An enemy kind: its fighting numbers, class, what's special about it, and how its AI behaves. */
 function enemyEntry(kind: string, stats: EnemyStats): InfoEntry {
-  const unit = enemyUnit(kind, kind, { x: 0, y: 0 })
   const hit = stats.attackKind === 'magic' ? `Magic attack ${stats.spellPower}` : `Attack ${stats.attack}`
   const facts = [
     `HP ${stats.hp} · ${hit} · Defense ${stats.defense} · Resistance ${stats.resistance}`,
-    `Moves ${stats.move} · Range ${stats.range} · Dodges ${Math.round(dodgeChance(unit) * 100)}% of physical hits`,
+    `Moves ${stats.move} · Range ${stats.range} · Agility ${stats.agility} (dodges ${Math.round(DODGE_PER_AGILITY * 100)}% of physical hits for each point it has over the attacker)`,
   ]
   if (stats.enemyClass) facts.push(`Class: ${stats.enemyClass}`)
   if (stats.ability) facts.push(`Ability: ${describeAbility(stats.ability)}`)

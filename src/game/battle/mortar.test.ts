@@ -36,9 +36,10 @@ describe('the mortar', () => {
   })
 
   it('leaves its holder no chance to dodge', () => {
-    expect(dodgeChance(mortarUnit())).toBe(0)
+    const slowEnemy = makeTestUnit({ side: 'enemy', agility: 0 })
+    expect(dodgeChance(slowEnemy, mortarUnit())).toBe(0)
     const archer = unitFromAdventurer(makeTestAdventurer({ stats, gear: { weapon: 'hunting-bow', armor: null } }), 20, {}, { x: 0, y: 0 })
-    expect(dodgeChance(archer)).toBeGreaterThan(0)
+    expect(dodgeChance(slowEnemy, archer)).toBeGreaterThan(0)
   })
 
   it('says all that in the armory', () => {

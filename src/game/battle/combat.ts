@@ -6,8 +6,9 @@
  * - Magic damage: 3, plus the attacker's spell power (Intelligence plus gear),
  *   minus the target's resistance (Wisdom).
  * - Every hit does at least 1.
- * - Physical hits can be dodged: 3% per Agility of the target, up to 30%.
- *   Magic can't be dodged.
+ * - Physical hits can be dodged: 5% for each point of Agility the target has
+ *   over the attacker, up to 50%. No dodging when the attacker is as quick
+ *   or quicker. Magic can't be dodged, and a mortar's holder can't dodge.
  * - Every hit is then rolled up or down by up to 30%. The attacker's Wisdom
  *   steadies their hand: 3% less spread per point, so 10 Wisdom always hits
  *   for the same amount. (A unit's `resistance` is its Wisdom.)
@@ -36,10 +37,11 @@ export function magicDamageFrom(power: number, target: BattleUnit): number {
   return atLeastOne(BASE_DAMAGE + power - target.resistance)
 }
 
-/** The chance (0 to 0.3) that the target dodges a physical hit. */
-export function dodgeChance(target: BattleUnit): number {
+/** The chance (0 to 0.5) that the target dodges this attacker's physical hit, from how much quicker the target is. */
+export function dodgeChance(attacker: BattleUnit, target: BattleUnit): number {
   if (target.noDodge) return 0
-  return Math.min(MAX_DODGE, target.agility * DODGE_PER_AGILITY)
+  const quicker = Math.max(0, target.agility - attacker.agility)
+  return Math.min(MAX_DODGE, quicker * DODGE_PER_AGILITY)
 }
 
 /** How far (0 to 0.3) the attacker's hits can roll up or down. A unit's resistance is its Wisdom. */
@@ -78,7 +80,7 @@ export interface AttackResult {
  * event can give the party a shield for the first enemy turn).
  */
 export function resolveAttack(attacker: BattleUnit, target: BattleUnit, dice: SeededDice, halved: boolean): AttackResult {
-  if (attacker.attackKind === 'physical' && dice.next() < dodgeChance(target)) {
+  if (attacker.attackKind === 'physical' && dice.next() < dodgeChance(attacker, target)) {
     return { dodged: true, damage: 0 }
   }
   const damage = rollDamage(attackDamage(attacker, target), attacker, dice)
