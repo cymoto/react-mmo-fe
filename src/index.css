@@ -624,3 +624,6 @@ body {
 
 /* An enemy's weapon sits on its left (toward the party), flipped to point that way. */
 .gear-figure-weapon.enemy-weapon { right: auto; left: -12%; transform: scaleX(-1); }
+
+/* A quest event's picture: 96 x 54 pixels from Quest, scaled up with sharp pixels (no blur). */
+.story-scene { display: block; width: 100%; max-width: 480px; aspect-ratio: 96 / 54; margin: 0 auto 12px; image-rendering: pixelated; border: 1px solid var(--teal); border-radius: 6px; }

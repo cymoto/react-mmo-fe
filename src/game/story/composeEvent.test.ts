@@ -74,6 +74,11 @@ describe('composeEvent', () => {
     expect([...event.sceneTags].sort()).toEqual(['beast', 'cover', 'obstacle', 'trees', 'wild'])
   })
 
+  it('keeps the piece’s picture, so the quest screen can show it', () => {
+    const event = composeEvent({ ...piece, image: 'wolves' }, forest, [], {}, new SeededDice(1))
+    expect(event.image).toBe('wolves')
+  })
+
   it('does not change the piece it was given', () => {
     composeEvent(piece, forest, [slipPast], { place: 'Ashmoor' }, new SeededDice(1))
     expect(piece.title).toBe('Wolves near {place}')

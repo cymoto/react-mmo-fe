@@ -2,18 +2,24 @@ import { describe, expect, it } from 'vitest'
 import { SPELL_IDS } from '../game/battle/spells'
 import { GEAR_IDS } from '../game/gear'
 import { BOSS_WEAPON_ART, ENEMIES } from '../config/enemies'
-import { enemyArt, enemyWeaponArt, gearArt, spellArt } from './art'
+import eventsFile from '../content/events.json'
+import { enemyArt, enemyWeaponArt, eventArt, gearArt, spellArt } from './art'
 
 /**
  * Every picture in public/art, as site paths like "/art/gear/dagger.svg".
  * import.meta.glob is a Vite feature that lists files matching a pattern.
  */
-const PICTURES = Object.keys(import.meta.glob('../../public/art/**/*.svg')).map((path) => path.replace('../../public', ''))
+const PICTURES = Object.keys(import.meta.glob('../../public/art/**/*.{svg,png}')).map((path) => path.replace('../../public', ''))
 
 // A new item or spell needs a picture too: add it to its drawing script in scripts/ and run the script.
 describe('art', () => {
   it.each(GEAR_IDS)('has a picture for the %s', (id) => {
     expect(PICTURES).toContain(gearArt(id))
+  })
+
+  // The event pictures are Quest's scene pictures (96 x 54 PNGs), copied into public/art/events/.
+  it.each(eventsFile.events.map((event) => [event.id, event.image]))('has a picture for the %s event', (_id, image) => {
+    expect(PICTURES).toContain(eventArt(image))
   })
 
   it.each(SPELL_IDS)('has a picture for %s', (id) => {

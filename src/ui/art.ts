@@ -1,6 +1,7 @@
 /**
  * Where each picture lives. The pictures are pixel SVGs in public/art/,
- * drawn by the scripts in scripts/. Files in public/ are served from the
+ * drawn by the scripts in scripts/, plus the quest event pictures: small
+ * 96 x 54 PNGs copied from the Quest game (assets/story/scenes). Files in public/ are served from the
  * site's root, so public/art/gear/dagger.svg is /art/gear/dagger.svg.
  */
 import { BOSS_WEAPON_ART, ENEMIES } from '../config/enemies'
@@ -9,6 +10,11 @@ import type { GearId } from '../game/gear'
 
 export function gearArt(id: GearId): string {
   return `/art/gear/${id}.svg`
+}
+
+/** A quest event's picture, by the image name in src/content/events.json (like "wolves"). */
+export function eventArt(image: string): string {
+  return `/art/events/${image}.png`
 }
 
 export function spellArt(id: SpellId): string {

@@ -184,7 +184,7 @@ class ContentChecker {
   }
 }
 
-/** An event as written, with the defaults filled in (kind obstacle, weight 1, no tags). */
+/** An event as written, with the defaults filled in (kind obstacle, weight 1, no tags, no picture). */
 function readEvent(raw: unknown): StoryEvent {
   const e = record(raw)
   return {
@@ -195,6 +195,7 @@ function readEvent(raw: unknown): StoryEvent {
     needs: strings(e.needs),
     forbids: strings(e.forbids),
     weight: typeof e.weight === 'number' ? e.weight : 1,
+    image: typeof e.image === 'string' ? e.image : '',
     choices: list(e.choices) as StoryChoice[],
   }
 }

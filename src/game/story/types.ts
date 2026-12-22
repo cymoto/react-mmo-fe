@@ -33,6 +33,8 @@ export interface StoryEvent {
   id: string
   title: string
   text: string
+  /** The name of its picture, like "wolves" (the screens find it in public/art/events/). "" for none. */
+  image: string
   /** "obstacle" must be dealt with; a "discovery" can be left alone. */
   kind: 'obstacle' | 'discovery'
   /** What's in the event, like "undead" or "treasure". */
@@ -101,6 +103,8 @@ export interface ComposedEvent {
   location: string
   title: string
   text: string
+  /** The event's picture name. Missing on events saved before pictures were added, so screens skip it then. */
+  image?: string
   /** The location's tags, the event's tags and its kind, all together. */
   sceneTags: string[]
   choices: StoryChoice[]

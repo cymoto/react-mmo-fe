@@ -35,6 +35,7 @@ export function composeEvent(
     location: location.id,
     title: fillBlanksDeep(piece.title, allWords),
     text: fillBlanksDeep(piece.text, allWords),
+    image: piece.image,
     sceneTags,
     // fillBlanksDeep makes new copies, so the piece from the library is never changed.
     choices: fillBlanksDeep(choices, allWords),

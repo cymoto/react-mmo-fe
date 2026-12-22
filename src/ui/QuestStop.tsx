@@ -2,6 +2,7 @@ import { LOCAL_PLAYER } from '../game/actions'
 import { findAdventurer } from '../game/adventurers'
 import type { ActiveQuest } from '../game/questRun'
 import { maxHp, STAT_INFO, STAT_NAMES, type Stats } from '../game/stats'
+import { eventArt } from './art'
 import { BattleView } from './battle/BattleView'
 import { capitalize } from './capitalize'
 import type { Game } from './useGame'
@@ -39,6 +40,8 @@ function EventStop({ quest, game }: { quest: ActiveQuest; game: Game }) {
     <>
       <PartyStatus quest={quest} game={game} />
       <article className="story-card">
+        {/* The event's pixel picture from Quest; events saved before pictures have none. */}
+        {quest.event.image && <img className="story-scene" src={eventArt(quest.event.image)} alt="" />}
         <h3>{quest.event.title}</h3>
         <p>{quest.event.text}</p>
         {quest.outcome === null ? <Choices quest={quest} game={game} /> : <Outcome quest={quest} game={game} />}

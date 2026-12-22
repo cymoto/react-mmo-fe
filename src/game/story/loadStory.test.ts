@@ -47,7 +47,12 @@ describe('loadStory problems', () => {
   it('loads a good event with no problems and fills in the defaults', () => {
     const { library, problems } = load(goodEvent())
     expect(problems).toEqual([])
-    expect(library.events[0]).toMatchObject({ kind: 'obstacle', weight: 1, needs: [], forbids: [] })
+    expect(library.events[0]).toMatchObject({ kind: 'obstacle', weight: 1, needs: [], forbids: [], image: '' })
+  })
+
+  it('keeps the name of the event’s picture', () => {
+    const { library } = load({ ...goodEvent(), image: 'wolves' })
+    expect(library.events[0].image).toBe('wolves')
   })
 
   it('skips and reports an event with a tag that is not on the list', () => {
