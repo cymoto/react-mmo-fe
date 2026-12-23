@@ -151,9 +151,9 @@ function applyBattleAction(state: GameState, action: BattleAction): GameState {
     case 'attackUnit':
       return runBattleCommand(state, action.quest, (battle, dice) => attackUnit(battle, action.unit, action.target, dice))
     case 'castSpell':
-      return runBattleCommand(state, action.quest, (battle, dice) => castSpell(battle, action.unit, action.spell, action.target, dice))
+      return runBattleCommand(state, action.quest, (battle, dice) => castSpell(battle, action.unit, action.spell, action.target, dice, action.attempt))
     case 'castSpellAt':
-      return runBattleCommand(state, action.quest, (battle, dice) => castSpellAt(battle, action.unit, action.spell, action.at, dice))
+      return runBattleCommand(state, action.quest, (battle, dice) => castSpellAt(battle, action.unit, action.spell, action.at, dice, action.attempt))
     case 'switchWeapon':
       return runBattleCommand(state, action.quest, (battle) => switchWeapon(battle, action.unit))
     case 'waitUnit':

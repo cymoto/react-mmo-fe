@@ -17,7 +17,7 @@
  */
 import { blockDamage } from './barrier'
 import { addLog, afterHurt, findUnit, replaceUnit, unitAt, type Battle } from './battleState'
-import { magicDamageFrom, rollDamage } from './combat'
+import { magicDamageFrom, poweredAmount, rollDamage } from './combat'
 import type { SeededDice } from '../core/random'
 import { distance, hasLineOfSight, isInside, isWall, sameTile, type BattleMap, type Tile } from './grid'
 import { canFreeze, iceTilesFor, raiseIce } from './iceWall'
@@ -88,12 +88,15 @@ export function canCastAt(battle: Battle, caster: BattleUnit, spell: SpellId, at
   return knowsAndCanPay(caster, spell) && aimable && doesSomething
 }
 
-/** Casts the spell at the tile (check canCastAt first): pays once, then hurts everyone it hits (or raises ice), and logs it. */
-export function castAt(battle: Battle, casterId: string, spell: SpellId, at: Tile, dice: SeededDice): Battle {
+/**
+ * Casts the spell at the tile (check canCastAt first): pays once, then hurts everyone it hits (or raises ice), and logs it.
+ * `power` multiplies each hit's damage (how well the casting game went, see castAttempt.ts).
+ */
+export function castAt(battle: Battle, casterId: string, spell: SpellId, at: Tile, dice: SeededDice, power = 1): Battle {
   const caster = findUnit(battle, casterId)!
   const paid = replaceUnit(battle, paidFor(caster, spell))
   if (SPELLS[spell].targets === 'wall') return castIceWall(paid, battle, caster, spell, at)
-  return hitVictims(paid, victims(battle, caster, spell, at), caster, spell, dice)
+  return hitVictims(paid, victims(battle, caster, spell, at), caster, spell, dice, power)
 }
 
 /** Ice rises on the wall's tiles (worked out on the battle before casting), and the log says so. */
@@ -105,11 +108,11 @@ function castIceWall(paid: Battle, before: Battle, caster: BattleUnit, spell: Sp
  * Every unit the spell hit takes its own damage roll (see combat.ts), less any Barrier
  * (see barrier.ts). One log line names them all, then each one is checked for falling.
  */
-function hitVictims(battle: Battle, hit: BattleUnit[], caster: BattleUnit, spell: SpellId, dice: SeededDice): Battle {
+function hitVictims(battle: Battle, hit: BattleUnit[], caster: BattleUnit, spell: SpellId, dice: SeededDice, power: number): Battle {
   let next = battle
   const parts: string[] = []
   for (const target of hit) {
-    const amount = blockDamage(target, rollDamage(magicDamageFrom(caster.spellPower, target), caster, dice))
+    const amount = blockDamage(target, rollDamage(poweredAmount(magicDamageFrom(caster.spellPower, target), power), caster, dice))
     next = replaceUnit(next, withDamageTaken(findUnit(next, target.id)!, amount))
     parts.push(`${target.name} for ${amount}`)
   }
@@ -118,8 +121,8 @@ function hitVictims(battle: Battle, hit: BattleUnit[], caster: BattleUnit, spell
   return next
 }
 
-/** Who the spell would hurt: enemies in a fireball's square, or the first unit a bolt reaches. */
-function victims(battle: Battle, caster: BattleUnit, spell: SpellId, at: Tile): BattleUnit[] {
+/** Who the spell would hurt: enemies in a fireball's square, or the first unit a bolt reaches. (The casting card shows them too.) */
+export function victims(battle: Battle, caster: BattleUnit, spell: SpellId, at: Tile): BattleUnit[] {
   const tiles = hitTiles(battle, caster, spell, at)
   const standing = tiles.map((tile) => unitAt(battle, tile)).filter((unit): unit is BattleUnit => unit !== undefined)
   if (SPELLS[spell].targets === 'area') return standing.filter((unit) => unit.side !== caster.side)

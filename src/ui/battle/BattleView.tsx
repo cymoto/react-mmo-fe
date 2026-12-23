@@ -57,13 +57,13 @@ export function BattleView({ game, quest, battle }: { game: Game; quest: ActiveQ
   )
 }
 
-/** The turn number, the enemies' turn order, and End turn (greyed out mid-walk or while a parry waits). */
+/** The turn number, the enemies' turn order, and End turn (greyed out mid-walk, while a parry waits, or while a spell is being cast). */
 function TurnBar({ battle, controls }: { battle: Battle; controls: BattleControls }) {
   return (
     <div className="button-row">
       <span className="shop-detail">Turn {battle.turn}. Esc or right-click goes back a step.</span>
       <span className="shop-detail enemy-turn-order">Enemies act in this order: {enemyTurnOrderText(battle)}</span>
-      <button type="button" className="buy-button" onClick={controls.endTurn} disabled={controls.mode.kind === 'walking' || battle.parry !== null}>
+      <button type="button" className="buy-button" onClick={controls.endTurn} disabled={controls.mode.kind === 'walking' || battle.parry !== null || controls.casting !== null}>
         End turn
       </button>
     </div>

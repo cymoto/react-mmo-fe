@@ -3,6 +3,8 @@ import { LOCAL_PLAYER, type Action } from '../../core/actions'
 import { applyAction } from '../../core/applyAction'
 import { findUnit, livingUnits } from '../../battle/battleState'
 import { playBattle } from '../../battle/tests/testBattlePlayer'
+import { makeTestBattle } from '../../battle/tests/testBattle'
+import { makeTestUnit } from '../../battle/tests/testUnit'
 import { battleOutcome, hpAfterBattle, isBattleStop } from '../battleStop'
 import type { GameState } from '../../core/gameState'
 import { continueQuest, pickChoice } from '../questRun'
@@ -118,6 +120,32 @@ describe('the battle at the end of a quest', () => {
 
   it('plays out the same way twice', () => {
     expect(playBattle(toTheBattle())).toEqual(playBattle(toTheBattle()))
+  })
+})
+
+describe('casting a spell through applyAction', () => {
+  /** The quest's battle swapped for a small one: Mira knows Firebolt and Fireball, and a skeleton stands in range. */
+  function withMageBattle(): GameState {
+    const state = toTheBattle()
+    const mage = makeTestUnit({ id: 'a1', name: 'Mira', spells: ['firebolt', 'fireball'], mp: 10, maxMp: 10, spellPower: 3 })
+    const skeleton = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Skeleton', tile: { x: 2, y: 0 }, hp: 30, maxHp: 30 })
+    const battle = makeTestBattle([mage, makeTestUnit({ id: 'a2', name: 'Bram', tile: { x: 0, y: 3 } }), skeleton])
+    return { ...state, activeQuest: { ...state.activeQuest!, battle } }
+  }
+
+  it('hands the casting game’s attempt to the rules (a wrong letter fizzles the spell)', () => {
+    const attempt = { typingSeconds: 2, timerMiss: 0, mistyped: true }
+    const after = send(withMageBattle(), { type: 'castSpell', unit: 'a1', spell: 'firebolt', target: 'e1', attempt }).activeQuest!.battle!
+    expect(findUnit(after, 'e1')!.hp).toBe(30)
+    expect(after.log).toContain('Mira’s Firebolt fizzles. No MP or crystals are used.')
+    const aimed = send(withMageBattle(), { type: 'castSpellAt', unit: 'a1', spell: 'fireball', at: { x: 2, y: 0 }, attempt }).activeQuest!.battle!
+    expect(findUnit(aimed, 'e1')!.hp).toBe(30)
+    expect(aimed.log).toContain('Mira’s Fireball fizzles. No MP or crystals are used.')
+  })
+
+  it('casts as before when no attempt is sent', () => {
+    const after = send(withMageBattle(), { type: 'castSpell', unit: 'a1', spell: 'firebolt', target: 'e1' }).activeQuest!.battle!
+    expect(findUnit(after, 'e1')!.hp).toBeLessThan(30)
   })
 })
 

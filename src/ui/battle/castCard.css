@@ -1,0 +1,63 @@
+/* The casting card (CastCard.tsx): typing the incantation, then the circle timer.
+   Colours come from the black and teal variables in src/index.css. */
+
+.cast-game { margin-top: 6px; text-align: center; }
+.cast-step-title { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--teal); }
+
+/* The four words, each letter lit up once it's typed. */
+.cast-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin: 0; font: 600 18px/1.3 ui-monospace, monospace; letter-spacing: 1px; }
+.cast-letter-typed { color: var(--teal); }
+.cast-letter-next { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.cast-letter-waiting { color: var(--soft); opacity: 0.7; }
+
+/* The box that takes the typing; it always shows empty. */
+.cast-input {
+  width: 9em;
+  margin-top: 4px;
+  padding: 2px 6px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: center;
+}
+.cast-input:focus { outline: 1px solid var(--teal); }
+
+/* The time left for typing: starts full and shrinks to nothing (the card sets how long). */
+.cast-time-bar { height: 4px; margin: 6px auto 0; max-width: 60%; background: rgba(255, 255, 255, 0.15); border-radius: 2px; overflow: hidden; }
+.cast-time-bar div { height: 100%; background: var(--teal); animation-name: cast-time-shrink; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes cast-time-shrink { from { width: 100%; } to { width: 0%; } }
+
+/* The circle timer: a button, so it can be clicked or tapped to stop the hand. */
+.cast-timer { width: 76px; height: 76px; padding: 0; border: none; background: none; cursor: pointer; }
+.cast-timer svg { width: 100%; height: 100%; display: block; }
+.cast-ring { fill: rgba(6, 10, 11, 0.85); stroke: var(--soft); stroke-width: 4; }
+/* The zone the hand has to stop in; its bright middle is a perfect stop. */
+.cast-zone { fill: none; stroke: var(--teal-dark); stroke-width: 8; }
+.cast-zone-perfect { fill: none; stroke: var(--teal); stroke-width: 12; }
+.cast-hand { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
+
+/* A fizzle: a grey puff over the caster, swelling and fading. The card is the nearest
+   positioned box, so the puff sits over the left of the stage where the caster stands. */
+.cast-fizzle {
+  position: absolute;
+  left: 14%;
+  top: 20%;
+  width: 20%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(148, 179, 176, 0.75), rgba(148, 179, 176, 0) 70%);
+  pointer-events: none;
+  animation: cast-fizzle 0.8s ease-out forwards;
+}
+@keyframes cast-fizzle {
+  from { transform: scale(0.4); opacity: 1; }
+  to { transform: scale(1.4); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No swelling: the puff just shows, faint, while "Fizzled!" is up. */
+  .cast-fizzle { animation: none; opacity: 0.6; }
+}

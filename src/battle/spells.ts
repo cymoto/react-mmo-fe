@@ -17,7 +17,7 @@ import { HASTE_MOVE, SPELL_CONFIG } from '../config/spells'
 import { hasten } from './haste'
 import { revived, revivedHp } from './revive'
 import type { StatName } from '../heroes/stats'
-import { magicDamageFrom, rollDamage } from './combat'
+import { magicDamageFrom, poweredAmount, rollDamage } from './combat'
 import type { SeededDice } from '../core/random'
 import { distance, hasLineOfSight, type BattleMap } from './grid'
 import { withDamageTaken } from './hitPoints'
@@ -141,13 +141,15 @@ export interface CastResult {
 /**
  * Casts the spell (check canCast first). Gives back the changed caster and
  * target. When someone casts on themselves, both are the same changed unit.
+ * `power` is how well the casting game went (see castAttempt.ts): a damage
+ * spell's damage is multiplied by it. Left out, it's 1 (as for enemy priests).
  */
-export function castOn(caster: BattleUnit, spell: SpellId, target: BattleUnit, dice: SeededDice): CastResult {
+export function castOn(caster: BattleUnit, spell: SpellId, target: BattleUnit, dice: SeededDice, power = 1): CastResult {
   const paid = paidFor(caster, spell)
   const castOnSelf = caster.id === target.id
   // When the caster targets themselves, start from the unit that already paid.
   const before = castOnSelf ? paid : target
-  const { changed, line } = applyEffect(caster, spell, before, dice)
+  const { changed, line } = applyEffect(caster, spell, before, dice, power)
   return { caster: castOnSelf ? changed : paid, target: changed, line }
 }
 
@@ -158,14 +160,14 @@ interface EffectOutcome {
 }
 
 /** What the spell does to its target, and the log line that says so. */
-function applyEffect(caster: BattleUnit, spell: SpellId, target: BattleUnit, dice: SeededDice): EffectOutcome {
+function applyEffect(caster: BattleUnit, spell: SpellId, target: BattleUnit, dice: SeededDice, power: number): EffectOutcome {
   const info = SPELLS[spell]
   const opening = `${caster.name} casts ${info.name} on ${target.name}`
   if (info.effect === 'barrier') return { changed: raiseBarrier(target), line: `${opening}, who takes ${BARRIER_BLOCK} less damage from each hit.` }
   if (info.effect === 'revive') return { changed: revived(target), line: `${opening}, who gets back up with ${revivedHp(target)} HP.` }
   if (info.effect === 'haste') return { changed: hasten(target), line: `${opening}, who can walk ${HASTE_MOVE} tiles farther.` }
   if (info.effect === 'heal') return healEffect(caster, spell, target, opening)
-  return damageEffect(caster, spell, target, opening, dice)
+  return damageEffect(caster, spell, target, opening, dice, power)
 }
 
 /** Heals give the same every time: the preview amount (which never goes past the target's most HP). */
@@ -174,8 +176,8 @@ function healEffect(caster: BattleUnit, spell: SpellId, target: BattleUnit, open
   return { changed: { ...target, hp: target.hp + amount }, line: `${opening} and heals ${amount}.` }
 }
 
-/** Damage is rolled up or down from the preview (see combat.ts), then a Barrier takes some off. */
-function damageEffect(caster: BattleUnit, spell: SpellId, target: BattleUnit, opening: string, dice: SeededDice): EffectOutcome {
-  const amount = blockDamage(target, rollDamage(spellAmount(caster, spell, target), caster, dice))
+/** Damage is the preview times the cast's power, rolled up or down (see combat.ts), then a Barrier takes some off. */
+function damageEffect(caster: BattleUnit, spell: SpellId, target: BattleUnit, opening: string, dice: SeededDice, power: number): EffectOutcome {
+  const amount = blockDamage(target, rollDamage(poweredAmount(spellAmount(caster, spell, target), power), caster, dice))
   return { changed: withDamageTaken(target, amount), line: `${opening} for ${amount}.` }
 }

@@ -10,6 +10,11 @@
  * During the enemy turn, a hit on an adventurer with a sword and shield
  * pauses for the parry arrow game; answerParry carries the turn on.
  *
+ * Casting a spell (not a miracle) comes with how the casting game went (see
+ * castAttempt.ts): a good cast hits harder, and a fizzle does nothing and
+ * costs no MP or crystals, but still uses the adventurer's turn (so a bad
+ * cast can't be tried again for free).
+ *
  * Every command checks that it's allowed. If it isn't (wrong unit, out of
  * range, battle over...), the same battle comes back unchanged, because an
  * action can come from anywhere (a click, or later another player's browser).
@@ -28,6 +33,7 @@ import { canAttack } from './reach'
 import { canRevive } from './revive'
 import { canCast, isSpellId, SPELLS, type SpellId } from './spells'
 import { castOnTarget } from './spellCasting'
+import { judgeSpellCast } from './castAttempt'
 import { startPlayerTurn } from './newTurn'
 import { strike } from './strike'
 import { canAfford, paySupplies } from './supplies'
@@ -71,13 +77,18 @@ export function attackUnit(battle: Battle, unitId: string, targetId: string, dic
   return endTurnIfEveryoneActed(struck, dice)
 }
 
-/** Cast a spell or miracle the adventurer knows on a target in range. */
-export function castSpell(battle: Battle, unitId: string, spell: string, targetId: string, dice: SeededDice): Battle {
+/**
+ * Cast a spell or miracle the adventurer knows on a target in range.
+ * `attempt` is what the screen measured in the casting game (see castAttempt.ts); left out, it's a plain cast.
+ */
+export function castSpell(battle: Battle, unitId: string, spell: string, targetId: string, dice: SeededDice, attempt?: unknown): Battle {
   const unit = readyAdventurer(battle, unitId)
   const target = findUnit(battle, targetId)
   if (!unit || !target || !isSpellId(spell) || !canCastOnUnit(battle, unit, spell, target) || !canAfford(battle, unit, spell)) return battle
 
-  const cast = castOnTarget(paySupplies(battle, unit, spell), done(unit), spell, target, dice)
+  const judged = judgeSpellCast(battle, unit, spell, attempt)
+  if (judged.fizzled) return fizzle(battle, unit, spell, dice)
+  const cast = castOnTarget(paySupplies(battle, unit, spell), done(unit), spell, target, dice, judged.power)
   // A damage spell may have felled the target (and won the battle).
   return endTurnIfEveryoneActed(afterHurt(cast, findUnit(cast, target.id)!), dice)
 }
@@ -87,15 +98,27 @@ export function canCastOnUnit(battle: Battle, unit: BattleUnit, spell: SpellId, 
   return SPELLS[spell].targets === 'fallen' ? canRevive(battle, unit, spell, target) : canCast(unit, spell, target, battle.map)
 }
 
-/** Cast an aimed spell (Fireball, Lightning Bolt, Ice Wall) at a tile. See aimedSpells.ts for what it hits. */
-export function castSpellAt(battle: Battle, unitId: string, spell: string, at: Tile, dice: SeededDice): Battle {
+/** Cast an aimed spell (Fireball, Lightning Bolt, Ice Wall) at a tile. See aimedSpells.ts for what it hits, and castSpell for `attempt`. */
+export function castSpellAt(battle: Battle, unitId: string, spell: string, at: Tile, dice: SeededDice, attempt?: unknown): Battle {
   const unit = readyAdventurer(battle, unitId)
   if (!unit || !isSpellId(spell) || !canCastAt(battle, unit, spell, at) || !canAfford(battle, unit, spell)) return battle
 
+  const judged = judgeSpellCast(battle, unit, spell, attempt)
+  if (judged.fizzled) return fizzle(battle, unit, spell, dice)
   const paid = paySupplies(battle, unit, spell)
-  const cast = castAt(replaceUnit(paid, done(unit)), unit.id, spell, { x: at.x, y: at.y }, dice)
+  const cast = castAt(replaceUnit(paid, done(unit)), unit.id, spell, { x: at.x, y: at.y }, dice, judged.power)
   const shown = withChangesScene(battle, cast, unit.id, castAction(SPELLS[spell].name))
   return endTurnIfEveryoneActed(shown, dice)
+}
+
+/**
+ * The casting game went badly: the spell fizzles. Nothing is paid and nothing
+ * happens to anyone, but the adventurer has used their turn. (The casting card
+ * already showed the fizzle, so there's no fight scene.)
+ */
+function fizzle(battle: Battle, unit: BattleUnit, spell: SpellId, dice: SeededDice): Battle {
+  const flubbed = addLog(replaceUnit(battle, done(unit)), `${unit.name}’s ${SPELLS[spell].name} fizzles. No MP or crystals are used.`)
+  return endTurnIfEveryoneActed(flubbed, dice)
 }
 
 /**

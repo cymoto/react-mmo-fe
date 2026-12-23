@@ -168,3 +168,6 @@ function useAfter(ms: number): boolean {
   }, [ms])
   return done
 }
+
+// The casting card (CastCard.tsx) is built from the same stage and fighters.
+export { FightStage, Fighter }

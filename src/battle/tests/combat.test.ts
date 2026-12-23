@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../../core/random'
-import { damageRange, damageSpread, dodgeChance, magicDamage, physicalDamage, resolveAttack, rollDamage } from '../combat'
+import { damageRange, damageSpread, dodgeChance, magicDamage, physicalDamage, poweredAmount, resolveAttack, rollDamage } from '../combat'
 import { FOREST_DODGE } from '../../config/terrain'
 import { hitForecast } from '../forecast'
 import { isBlocked } from '../grid'
@@ -152,5 +152,14 @@ describe('forests', () => {
 
   it('can be walked through', () => {
     expect(isBlocked(map, { x: 3, y: 0 })).toBe(false)
+  })
+})
+
+describe('poweredAmount', () => {
+  it('multiplies a spell’s damage by the cast’s power (see castAttempt.ts) and rounds, but never goes below 1', () => {
+    expect(poweredAmount(5, 1.25)).toBe(6)
+    expect(poweredAmount(5, 0.75)).toBe(4)
+    expect(poweredAmount(1, 0.75)).toBe(1)
+    expect(poweredAmount(8, 1)).toBe(8)
   })
 })
