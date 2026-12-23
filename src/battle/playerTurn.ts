@@ -85,14 +85,15 @@ export function attackUnit(battle: Battle, unitId: string, targetId: string, dic
 
   const shot = judgeAim(unit, aim)
   const fired = replaceUnit(paySupplies(battle, unit, 'attack'), done(unit))
-  const after = shot.missed ? missedShot(fired, unit, target) : strike(fired, unit.id, target.id, dice, { power: shot.power })
+  const after = shot.missed ? missedShot(fired, unit, target, shot.tree === true) : strike(fired, unit.id, target.id, dice, { power: shot.power })
   // An enemy with a counter attack hits back at a melee hit, if it's still standing (see counterAttack.ts).
   const countered = shot.missed ? after : counterAttack(after, unit.id, target.id, dice)
   return endTurnIfEveryoneActed(countered, dice)
 }
 
 /** The shot went wide: nothing happens to the target, it's only logged. (The aiming card already showed the miss, so there's no fight scene.) */
-function missedShot(battle: Battle, unit: BattleUnit, target: BattleUnit): Battle {
+function missedShot(battle: Battle, unit: BattleUnit, target: BattleUnit, tree: boolean): Battle {
+  if (tree) return addLog(battle, `${unit.name}’s shot hits the tree in front of ${target.name}.`)
   return addLog(battle, `${unit.name}’s shot misses ${target.name}.`)
 }
 

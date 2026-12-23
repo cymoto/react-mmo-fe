@@ -28,18 +28,23 @@ export interface AimAttempt {
   offCentre: number
   /** True for the second shot, after the first one missed: easier to hit but weaker (see src/config/aimingGame.ts). */
   second?: boolean
+  /** True when the shot hit the tree a target in a forest stands behind: it's blocked, whatever else. */
+  hitTree?: boolean
 }
 
 /** How a shot went: missed (no damage, but the shot was fired), or how strong it is (its damage is multiplied by `power`). */
 export interface AimJudgement {
   missed: boolean
   power: number
+  /** True when the miss was a tree in the way (a target in a forest). */
+  tree?: boolean
 }
 
 /** A shot with no aiming game: it goes ahead as before, at 1x. */
 const PLAIN_SHOT: AimJudgement = { missed: false, power: 1 }
 const MISSED: AimJudgement = { missed: true, power: 0 }
 const BULLSEYE: AimJudgement = { missed: false, power: BULLSEYE_POWER }
+const BLOCKED_BY_TREE: AimJudgement = { missed: true, power: 0, tree: true }
 const SECOND_SHOT_HIT: AimJudgement = { missed: false, power: SECOND_SHOT_POWER }
 
 /** True if the unit's normal attack goes through the aiming game: an adventurer whose attack reaches further than 1 step. */
@@ -52,6 +57,7 @@ export function judgeAim(unit: BattleUnit, aim: unknown): AimJudgement {
   if (!needsAim(unit) || !aim || typeof aim !== 'object') return PLAIN_SHOT
   const attempt = aim as Partial<AimAttempt>
   const offCentre = readOffCentre(attempt)
+  if (attempt.hitTree === true) return BLOCKED_BY_TREE
   if (attempt.second === true) return judgeSecondShot(offCentre)
   if (offCentre > HIT_RADIUS) return MISSED
   return offCentre <= BULLSEYE_RADIUS ? BULLSEYE : PLAIN_SHOT

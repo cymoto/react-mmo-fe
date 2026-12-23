@@ -68,3 +68,10 @@ describe('the second shot (after the first one missed)', () => {
     expect(SECOND_SHOT_POWER).toBeLessThan(1)
   })
 })
+
+describe('a tree in the way (the target stands in a forest)', () => {
+  it('a shot that hits the tree is blocked, even dead centre', () => {
+    expect(judgeAim(archer, { offCentre: 0, hitTree: true })).toEqual({ missed: true, power: 0, tree: true })
+    expect(judgeAim(archer, { offCentre: 0, second: true, hitTree: true }).missed).toBe(true)
+  })
+})
