@@ -15,7 +15,7 @@ import { tileKey, type Tile } from '../../battle/grid'
 import type { BattleUnit } from '../../battle/units'
 import { playsWalk } from './battleModes'
 import { unitTitle } from './battleText'
-import { allTiles, arrowPoints, enemyTurnNumber, parryKey, partyIndexOf, tileClass, unitBox, unitClasses, unitsOnBoard } from './boardLook'
+import { allTiles, arrowPoints, enemyTurnNumber, parryKey, partyIndexOf, poolBars, tileClass, unitBox, unitClasses, unitsOnBoard } from './boardLook'
 import { AimCard } from './AimCard'
 import { CastCard } from './CastCard'
 import { ParryCard, SceneCard } from './FightCard'
@@ -86,7 +86,7 @@ function FightCards({ battle, controls }: { battle: Battle; controls: BattleCont
   return null
 }
 
-/** One unit, with a small HP bar under it. Greyed out once it has acted. */
+/** One unit, with a small HP bar under it (and MP / Divinity bars while they aren't full). Greyed out once it has acted. */
 function UnitOnBoard({ unit, battle, controls, turnOrder }: { unit: BattleUnit; battle: Battle; controls: BattleControls; turnOrder: string[] }) {
   const { cols, rows } = battle.map
   return (
@@ -96,6 +96,7 @@ function UnitOnBoard({ unit, battle, controls, turnOrder }: { unit: BattleUnit; 
       {/* Enemies show when they act on their turn: 1 goes first. */}
       {unit.side === 'enemy' && <span className="unit-turn-order">{enemyTurnNumber(turnOrder, unit.id)}</span>}
       <HpBar unit={unit} />
+      <PoolBars unit={unit} />
     </div>
   )
 }
@@ -106,6 +107,23 @@ function HpBar({ unit }: { unit: BattleUnit }) {
     <div className="unit-hp">
       <div style={{ width: `${(unit.hp * 100) / unit.maxHp}%` }} />
     </div>
+  )
+}
+
+/**
+ * The MP (blue) and Divinity (gold) bars under the HP bar. boardLook.ts decides which show:
+ * only for pools the unit uses (it knows a spell / a miracle), and only while not full.
+ * React draws one bar per item in the list; `key` lets React tell the bars apart between redraws.
+ */
+function PoolBars({ unit }: { unit: BattleUnit }) {
+  return (
+    <>
+      {poolBars(unit).map((bar) => (
+        <div key={bar.pool} className={`unit-pool unit-pool-${bar.pool}`}>
+          <div style={{ width: `${bar.percent}%` }} />
+        </div>
+      ))}
+    </>
   )
 }
 
