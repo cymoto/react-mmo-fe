@@ -55,6 +55,13 @@ describe('unitInfo', () => {
     expect(bare.battle.map((line) => line.label)).not.toContain('Haste')
   })
 
+  it('shows poison while it lasts: the HP it takes each turn, and the turns left', () => {
+    const poisoned = enemyInfo(makeTestUnit({ side: 'enemy', maxHp: 20, poisonTurns: 3 }))
+    expect(poisoned.battle).toContainEqual({ label: 'Poisoned', value: '-2 HP each turn, 3 turns left' })
+    const bare = enemyInfo(makeTestUnit({ side: 'enemy' }))
+    expect(bare.battle.map((line) => line.label)).not.toContain('Poisoned')
+  })
+
   it('leaves out MP and Divinity when the unit has none', () => {
     const info = unitInfo(makeTestAdventurer(), makeTestUnit({ maxMp: 0, maxDivinity: 0 }))
     expect(info.battle.map((line) => line.label)).not.toContain('MP')

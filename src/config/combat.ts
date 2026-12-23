@@ -35,3 +35,11 @@ export const PARRY_ARROW_COUNT = 4
 export const PARRY_ARROW_SECONDS = 0.9
 /** The shortest window an arrow ever gets, whatever the fight speed, so fast speed stays fair. */
 export const PARRY_MIN_ARROW_SECONDS = 0.7
+/**
+ * Poison (the giant spider's bite, see src/battle/poison.ts): a poisoned unit
+ * loses POISON_HP_SHARE of its most HP (0.1 = 10%, rounded, at least 1) at the
+ * start of each of its side's turns, for POISON_TURNS turns. A new bite while
+ * poisoned only starts the turns over (it doesn't stack).
+ */
+export const POISON_TURNS = 3
+export const POISON_HP_SHARE = 0.1

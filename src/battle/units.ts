@@ -65,6 +65,11 @@ export interface BattleUnit {
   barrierTurns: number
   /** How many more of your turns this unit's Haste spell lasts (see haste.ts). 0 means not hasted. */
   hasteTurns: number
+  /**
+   * How many more of its side's turns this unit stays poisoned by a giant spider's bite (see poison.ts).
+   * 0 or missing (battles saved before poison) means not poisoned.
+   */
+  poisonTurns?: number
   /** What each of this adventurer's attacks uses up from the battle's supplies (like 1 arrow), or null. Enemies have none. */
   ammo: { kind: AmmoKind; perAttack: number } | null
   /** How many tiles the unit can walk each turn. */
