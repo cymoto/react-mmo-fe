@@ -6,8 +6,9 @@ import { RESOURCE_LABELS, type ResourceKind } from '../../map/resources'
 
 export { rateText } from './rateText'
 
-export function ResourceIcon({ kind }: { kind: ResourceKind }) {
-  return <img className="resource-icon" src={`/art/map/${kind}.svg`} alt={RESOURCE_LABELS[kind]} title={RESOURCE_LABELS[kind]} />
+/** `title` is what hovering the picture says: the resource's name unless something more is given. */
+export function ResourceIcon({ kind, title }: { kind: ResourceKind; title?: string }) {
+  return <img className="resource-icon" src={`/art/map/${kind}.svg`} alt={RESOURCE_LABELS[kind]} title={title ?? RESOURCE_LABELS[kind]} />
 }
 
 /** An amount with its picture, like [arrow picture] 12. */

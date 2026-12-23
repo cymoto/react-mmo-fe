@@ -18,6 +18,8 @@ import type { Game } from '../useGame'
 import { buildingHelpText } from './buildingHelp'
 import { buildingPreview } from './buildingPreview'
 import { GarrisonPanel } from './GarrisonPanel'
+import { villageUpkeep } from './garrisonText'
+import { garrisonCardUpkeep } from './villageLabels'
 import { StoredAmounts } from './HeldAmounts'
 import { unguardedRaidText } from './raidText'
 import { rateText } from './rateText'
@@ -86,7 +88,7 @@ function BuildingList({
     <ul className="shop-list">
       {BUILDING_KINDS.map((kind) =>
         kind === 'garrison' && hasGarrison(village) ? (
-          <GarrisonCard key={kind} village={village} open={garrisonOpen} onToggle={onToggleGarrison} />
+          <GarrisonCard key={kind} village={village} upkeep={villageUpkeep(game.state, village.id)} open={garrisonOpen} onToggle={onToggleGarrison} />
         ) : (
           <BuildingCard key={kind} game={game} village={village} kind={kind} />
         ),
@@ -99,12 +101,13 @@ function BuildingList({
  * The Garrison's card once it's built: its level and a button to open (or
  * close) the garrison's own panel, where troops are hired and set as escorts.
  */
-function GarrisonCard({ village, open, onToggle }: { village: Village; open: boolean; onToggle: () => void }) {
+function GarrisonCard({ village, upkeep, open, onToggle }: { village: Village; upkeep: number; open: boolean; onToggle: () => void }) {
   return (
     <li className="shop-card">
       <div>
         <h3>{BUILDINGS.garrison.name}</h3>
         <p className="shop-detail">Built, level {garrisonLevel(village)}. Hire troops and pick each convoy's escort inside.</p>
+        <p className="shop-detail">{garrisonCardUpkeep(upkeep)}</p>
       </div>
       <button type="button" className="buy-button" onClick={onToggle} aria-expanded={open}>
         {open ? 'Close garrison' : 'Open garrison'}

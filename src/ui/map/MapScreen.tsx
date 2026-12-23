@@ -19,6 +19,7 @@ import { toggleOpen } from '../toggleOpen'
 import type { Game } from '../useGame'
 import { SupplyAmounts } from './HeldAmounts'
 import { MapBoard } from './MapBoard'
+import { villageUpkeep } from './garrisonText'
 import { ConvoyPanel, NextConvoys } from './ConvoyPanel'
 import { VillagePanel } from './VillagePanel'
 
@@ -44,6 +45,7 @@ export function MapScreen({ game }: { game: Game }) {
         picked={pickedId}
         onPick={(id) => setPickedId(toggleOpen(pickedId, id))}
         onPickConvoy={(id) => setConvoyId(toggleOpen(convoyId, id))}
+        upkeepOf={(id) => villageUpkeep(game.state, id)}
       />
       {convoy ? <ConvoyPanel convoy={convoy} map={map} onClose={() => setConvoyId(null)} /> : <NextConvoys map={map} />}
       {picked ? <VillagePanel game={game} village={picked} /> : <p className="shop-detail">Click a village to build there or set its stockpile.</p>}

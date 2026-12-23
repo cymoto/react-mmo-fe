@@ -1,0 +1,31 @@
+/**
+ * The small labels above each village on the map (its next convoy, what it
+ * makes per second, its garrison's upkeep) and what each says when the mouse
+ * hovers over it, plus the upkeep line on the garrison's building card.
+ * Plain functions, so they're easy to test.
+ */
+import { formatCoins } from '../../economy/coins'
+import { RESOURCE_LABELS, type ResourceKind } from '../../map/resources'
+
+/** What hovering a per-second number says, like "Copper this village makes per second". */
+export function rateTitle(kind: ResourceKind): string {
+  return `${RESOURCE_LABELS[kind]} this village makes per second`
+}
+
+/** What hovering the convoy timer says. */
+export function convoyTimerTitle(): string {
+  return "When this village's next convoy leaves"
+}
+
+/** The garrison's upkeep above the village, like "Upkeep 5 copper/day". */
+export function upkeepLabel(perDay: number): string {
+  return `Upkeep ${formatCoins(perDay)}/day`
+}
+
+/** What hovering the upkeep label says. */
+export const UPKEEP_TITLE = "What this village's garrison troops cost a day (at home or out with convoys)"
+
+/** The garrison card's upkeep line: "Upkeep now: 7 copper a day.", or nothing while it has no troops. */
+export function garrisonCardUpkeep(perDay: number): string {
+  return perDay > 0 ? `Upkeep now: ${formatCoins(perDay)} a day.` : 'Upkeep now: nothing (no troops yet).'
+}

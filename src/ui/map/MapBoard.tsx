@@ -18,6 +18,8 @@ import { clockCountdown, msUntilNextConvoy } from '../countdowns'
 import { campLabel, convoyLabel } from './convoyText'
 import { campSpot, convoyFacesLeft, convoySpot, kingdomLabelSpot, placeAt } from './mapPlacement'
 import { rateText } from './rateText'
+import { convoyTimerTitle, rateTitle, upkeepLabel, UPKEEP_TITLE } from './villageLabels'
+import { hasGarrison } from '../../map/garrison'
 import { ResourceIcon } from './ResourceIcon'
 
 /**
@@ -31,18 +33,29 @@ export function MapBoard({
   picked,
   onPick,
   onPickConvoy,
+  upkeepOf,
 }: {
   map: WorldMap
   picked: string | null
   onPick: (id: string) => void
   onPickConvoy: (id: string) => void
+  /** What a village's garrison troops cost a day, in copper (shown above villages with a garrison). */
+  upkeepOf: (villageId: string) => number
 }) {
   return (
     <div className="world-map" style={{ aspectRatio: `${MAP_WIDTH} / ${MAP_HEIGHT}` }}>
       <Roads />
       <KingdomOnMap name={map.kingdomName} />
       {map.villages.map((village, index) => (
-        <VillageOnMap key={village.id} village={village} index={index} picked={village.id === picked} onPick={onPick} clock={map.clock} />
+        <VillageOnMap
+          key={village.id}
+          village={village}
+          index={index}
+          picked={village.id === picked}
+          onPick={onPick}
+          clock={map.clock}
+          upkeep={upkeepOf(village.id)}
+        />
       ))}
       {map.villages.map((village, index) => village.banditCamp && <CampOnMap key={`camp-${village.id}`} village={village} index={index} />)}
       {map.convoys.map((convoy) => (
@@ -95,30 +108,40 @@ function Roads() {
   )
 }
 
-/** One village: when its next convoy leaves, what it makes per second, its picture (a button) and its name. */
+/**
+ * One village: when its next convoy leaves, its garrison's upkeep (once it has a garrison),
+ * what it makes per second, its picture (a button) and its name. Hovering any label says what it is.
+ */
 function VillageOnMap({
   village,
   index,
   picked,
   onPick,
   clock,
+  upkeep,
 }: {
   village: Village
   index: number
   picked: boolean
   onPick: (id: string) => void
   clock: number
+  upkeep: number
 }) {
   const rates = villageRates(village)
   return (
     <div className="map-village" style={placeAt(VILLAGE_SPOTS[index])}>
-      <span className="convoy-timer" title="When this village's next convoy leaves">
+      <span className="convoy-timer" title={convoyTimerTitle()}>
         Convoy in {clockCountdown(msUntilNextConvoy(clock))}
       </span>
+      {hasGarrison(village) && (
+        <span className="convoy-timer village-upkeep" title={UPKEEP_TITLE}>
+          {upkeepLabel(upkeep)}
+        </span>
+      )}
       <ul className="village-counter" aria-label={`What ${village.name} makes per second`}>
         {RESOURCE_KINDS.map((kind) => (
-          <li key={kind}>
-            <ResourceIcon kind={kind} />
+          <li key={kind} title={rateTitle(kind)}>
+            <ResourceIcon kind={kind} title={rateTitle(kind)} />
             {rateText(rates[kind])}/s
           </li>
         ))}

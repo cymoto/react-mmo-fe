@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { CROSSHAIR_REACH, CROSSHAIR_WAVES, HIT_RADIUS } from '../../../config/aimingGame'
-import { aimTimeUp, crosshairAt, crosshairPlacement, isOverTarget, offCentre, randomCrosshairPath, type CrosshairPath } from '../crosshair'
+import { CROSSHAIR_REACH, CROSSHAIR_WAVES, HIT_RADIUS, STEADY_MAX, STEADY_PER_POINT } from '../../../config/aimingGame'
+import type { BattleUnit } from '../../../battle/units'
+import { aimSteadiness, aimTimeUp, crosshairAt, crosshairPlacement, isOverTarget, offCentre, randomCrosshairPath, type CrosshairPath } from '../crosshair'
 
 /** Random numbers that go round a fixed list, so a test path is always the same. */
 function listRandom(values: number[]): () => number {
@@ -83,5 +84,33 @@ describe('crosshairPlacement', () => {
     expect(crosshairPlacement({ x: 0.5, y: 0 }).left).toBe('100%')
     // Half a width down is 0.5 x 6/7 of the height: about 42.86% below the middle.
     expect(crosshairPlacement({ x: 0, y: 0.5 }).top).toBe('92.86%')
+  })
+})
+
+describe('steadier hands (Wisdom for guns, Agility for bows)', () => {
+  const shooter = (weapon: string, ammo: 'arrows' | 'gunpowder' | null, wisdom: number, agility: number) =>
+    ({ weapon, ammo: ammo && { kind: ammo, perAttack: 1 }, resistance: wisdom, agility }) as unknown as BattleUnit
+
+  it('Wisdom steadies a gun and Agility a bow, a little per point', () => {
+    expect(aimSteadiness(shooter('musket', 'gunpowder', 5, 0))).toBeCloseTo(5 * STEADY_PER_POINT)
+    expect(aimSteadiness(shooter('musket', 'gunpowder', 0, 9))).toBe(0)
+    expect(aimSteadiness(shooter('hunting-bow', 'arrows', 0, 4))).toBeCloseTo(4 * STEADY_PER_POINT)
+    expect(aimSteadiness(shooter('hunting-bow', 'arrows', 9, 0))).toBe(0)
+  })
+
+  it('never steadies more than STEADY_MAX, and other weapons not at all', () => {
+    expect(aimSteadiness(shooter('musket', 'gunpowder', 500, 0))).toBe(STEADY_MAX)
+    expect(aimSteadiness(shooter('throwing-knives', null, 9, 9))).toBe(0)
+  })
+
+  it('reads the weapon when the unit carries no ammo of its own (a garrison troop)', () => {
+    expect(aimSteadiness(shooter('mortar', null, 5, 0))).toBeCloseTo(5 * STEADY_PER_POINT)
+  })
+
+  it('a steadier path drifts less far', () => {
+    const shaky = randomCrosshairPath(listRandom([0.3, 0.6]))
+    const steady = randomCrosshairPath(listRandom([0.3, 0.6]), 0.25)
+    const furthest = (path: CrosshairPath) => Math.max(...pointsOver(path, 5).map((point) => Math.abs(point.x)))
+    expect(furthest(steady)).toBeCloseTo(furthest(shaky) * 0.75)
   })
 })

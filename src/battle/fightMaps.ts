@@ -1,6 +1,6 @@
 /**
- * The two maps garrison troops fight on (see fightSetups.ts). Both are the
- * usual 10 x 6 size (MAP_COLS x MAP_ROWS, see src/config/terrain.ts).
+ * The two maps garrison troops fight on (see fightSetups.ts). The ambush map
+ * is 15 x 8 and the village map 10 x 6 (sizes in src/config/fights.ts).
  *
  * - The ambush map: open ground with a few forests, rolled with the fight's
  *   dice. The convoy's cart stands in the middle (CART_TILE). Forests never
@@ -13,13 +13,22 @@
  * tiles from them (nearest to a spot, or spread round a ring).
  */
 import type { SeededDice } from '../core/random'
-import { AMBUSH_FORESTS, CART_TILE, GATE_ROWS, RAID_SPAWN_COLUMNS, WALL_COLUMN } from '../config/fights'
-import { MAP_COLS, MAP_ROWS } from '../config/terrain'
+import {
+  AMBUSH_FORESTS,
+  AMBUSH_MAP_COLS,
+  AMBUSH_MAP_ROWS,
+  CART_TILE,
+  GATE_ROWS,
+  RAID_SPAWN_COLUMNS,
+  VILLAGE_MAP_COLS,
+  VILLAGE_MAP_ROWS,
+  WALL_COLUMN,
+} from '../config/fights'
 import { distance, everyTile, sameTile, type BattleMap, type Tile } from './grid'
 
-/** An empty 10 x 6 map: plains everywhere. */
-function openMap(): BattleMap {
-  return { cols: MAP_COLS, rows: MAP_ROWS, walls: [], lakes: [], forests: [] }
+/** An empty map of this size: plains everywhere. */
+function openMap(cols: number, rows: number): BattleMap {
+  return { cols, rows, walls: [], lakes: [], forests: [] }
 }
 
 // ---------------------------------------------------------------------------
@@ -28,7 +37,7 @@ function openMap(): BattleMap {
 
 /** The ambush map: open ground with a few single forests in the middle (never under the cart). */
 export function ambushMap(dice: SeededDice): BattleMap {
-  const map = openMap()
+  const map = openMap(AMBUSH_MAP_COLS, AMBUSH_MAP_ROWS)
   const spots = innerTiles(map).filter((tile) => !sameTile(tile, CART_TILE))
   const count = dice.rollBetween(AMBUSH_FORESTS.min, AMBUSH_FORESTS.max)
   return { ...map, forests: shuffled(spots, dice).slice(0, count) }
@@ -81,8 +90,8 @@ export function spreadAlong(ring: readonly Tile[], count: number, dice: SeededDi
 /** The village map: open ground with the wall down WALL_COLUMN, open only at the gate. */
 export function villageMap(): BattleMap {
   const ramparts: Tile[] = []
-  for (let y = 0; y < MAP_ROWS; y++) if (!GATE_ROWS.includes(y)) ramparts.push({ x: WALL_COLUMN, y })
-  return { ...openMap(), ramparts }
+  for (let y = 0; y < VILLAGE_MAP_ROWS; y++) if (!GATE_ROWS.includes(y)) ramparts.push({ x: WALL_COLUMN, y })
+  return { ...openMap(VILLAGE_MAP_COLS, VILLAGE_MAP_ROWS), ramparts }
 }
 
 /** The gate's two tiles, top first: one door stands on each. */

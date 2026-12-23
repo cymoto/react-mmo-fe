@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { AMBUSH_FORESTS, CART_TILE, GATE_ROWS, RAID_SPAWN_COLUMNS, WALL_COLUMN } from '../../config/fights'
-import { MAP_COLS, MAP_ROWS } from '../../config/terrain'
+import { AMBUSH_MAP_COLS, AMBUSH_MAP_ROWS, VILLAGE_MAP_COLS, VILLAGE_MAP_ROWS } from '../../config/fights'
 import { SeededDice } from '../../core/random'
 import { ambushMap, edgeRing, gateTiles, innerTiles, insideTiles, raidSpawnTiles, shuffled, spreadAlong, tilesNearestTo, villageMap } from '../fightMaps'
 import { isRampart, sameTile, tileKey, type BattleMap } from '../grid'
@@ -12,7 +12,7 @@ describe('the ambush map', () => {
   it('is the usual size, with only a few forests and never one under the cart', () => {
     for (let seed = 0; seed < 30; seed++) {
       const map = ambushMap(new SeededDice(seed))
-      expect(map).toMatchObject({ cols: MAP_COLS, rows: MAP_ROWS, walls: [], lakes: [] })
+      expect(map).toMatchObject({ cols: AMBUSH_MAP_COLS, rows: AMBUSH_MAP_ROWS, walls: [], lakes: [] })
       expect(map.forests.length).toBeGreaterThanOrEqual(AMBUSH_FORESTS.min)
       expect(map.forests.length).toBeLessThanOrEqual(AMBUSH_FORESTS.max)
       expect(map.forests.some((tile) => sameTile(tile, CART_TILE))).toBe(false)
@@ -62,7 +62,7 @@ describe('the village map', () => {
   const map = villageMap()
 
   it('has a wall down WALL_COLUMN, open only at the gate', () => {
-    for (let y = 0; y < MAP_ROWS; y++) expect(isRampart(map, { x: WALL_COLUMN, y })).toBe(!GATE_ROWS.includes(y))
+    for (let y = 0; y < VILLAGE_MAP_ROWS; y++) expect(isRampart(map, { x: WALL_COLUMN, y })).toBe(!GATE_ROWS.includes(y))
     expect(map.walls).toEqual([])
   })
 
@@ -72,14 +72,14 @@ describe('the village map', () => {
 
   it('insideTiles are all left of the wall', () => {
     const inside = insideTiles(map)
-    expect(inside).toHaveLength(WALL_COLUMN * MAP_ROWS)
+    expect(inside).toHaveLength(WALL_COLUMN * VILLAGE_MAP_ROWS)
     for (const tile of inside) expect(tile.x).toBeLessThan(WALL_COLUMN)
   })
 
   it('raiders start in the last few columns, shuffled with the dice', () => {
     const spawn = raidSpawnTiles(map, new SeededDice(2))
-    expect(spawn).toHaveLength(RAID_SPAWN_COLUMNS * MAP_ROWS)
-    for (const tile of spawn) expect(tile.x).toBeGreaterThanOrEqual(MAP_COLS - RAID_SPAWN_COLUMNS)
+    expect(spawn).toHaveLength(RAID_SPAWN_COLUMNS * VILLAGE_MAP_ROWS)
+    for (const tile of spawn) expect(tile.x).toBeGreaterThanOrEqual(VILLAGE_MAP_COLS - RAID_SPAWN_COLUMNS)
     expect(raidSpawnTiles(map, new SeededDice(2))).toEqual(spawn)
   })
 })

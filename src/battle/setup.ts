@@ -21,34 +21,40 @@ import { DEFAULT_MINIONS, isEnemyKind, MINIONS_BY_TAG } from './enemies'
 import { runEnemyPhase } from './enemyPhase'
 import { startsWithAmbush } from './fightStart'
 import type { Tile } from './grid'
-import { generateTerrain, MAP_COLS } from './terrain'
+import { generateTerrain, MAP_COLS, MAP_ROWS } from './terrain'
 import { bossUnit, enemyUnit, unitFromAdventurer, withPercents, type BattleUnit } from './units'
 import { emptySupplies, type Supplies } from '../map/resources'
 
+/**
+ * The starting spots were laid out for a 6-row grid (rows 0 to 5). On a taller
+ * grid they're moved down by this many rows, so both sides start across the middle.
+ */
+const ROW_SHIFT = Math.floor((MAP_ROWS - 6) / 2)
+
+/** A starting spot: `y` is its row on the old 6-row layout, moved down to the middle of the grid. */
+function spot(x: number, y: number): Tile {
+  return { x, y: y + ROW_SHIFT }
+}
+
 /** Where adventurers start, in party order. */
-const PARTY_TILES: Tile[] = [
-  { x: 1, y: 1 },
-  { x: 1, y: 4 },
-  { x: 0, y: 2 },
-  { x: 0, y: 3 },
-]
+const PARTY_TILES: Tile[] = [spot(1, 1), spot(1, 4), spot(0, 2), spot(0, 3)]
 /** The enemies' two starting columns: the last column (the boss and some minions) and the one before it. */
 const BACK_COLUMN = MAP_COLS - 1
 const FRONT_COLUMN = MAP_COLS - 2
-const BOSS_TILE: Tile = { x: BACK_COLUMN, y: 2 }
+const BOSS_TILE: Tile = spot(BACK_COLUMN, 2)
 /** Where minions start, in order. A battle has at most this many minions. */
 const MINION_TILES: Tile[] = [
-  { x: FRONT_COLUMN, y: 1 },
-  { x: FRONT_COLUMN, y: 4 },
-  { x: FRONT_COLUMN, y: 2 },
-  { x: FRONT_COLUMN, y: 3 },
-  { x: BACK_COLUMN, y: 0 },
-  { x: BACK_COLUMN, y: 5 },
-  { x: BACK_COLUMN, y: 1 },
-  { x: BACK_COLUMN, y: 4 },
-  { x: FRONT_COLUMN, y: 0 },
-  { x: FRONT_COLUMN, y: 5 },
-  { x: BACK_COLUMN, y: 3 },
+  spot(FRONT_COLUMN, 1),
+  spot(FRONT_COLUMN, 4),
+  spot(FRONT_COLUMN, 2),
+  spot(FRONT_COLUMN, 3),
+  spot(BACK_COLUMN, 0),
+  spot(BACK_COLUMN, 5),
+  spot(BACK_COLUMN, 1),
+  spot(BACK_COLUMN, 4),
+  spot(FRONT_COLUMN, 0),
+  spot(FRONT_COLUMN, 5),
+  spot(BACK_COLUMN, 3),
 ]
 
 export interface BattleSetup {

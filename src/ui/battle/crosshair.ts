@@ -12,7 +12,9 @@
  * pendulum; a big slow one plus a small quicker one, at speeds that don't
  * line up, wander about smoothly and don't repeat for a long while.
  */
-import { CROSSHAIR_REACH, CROSSHAIR_SPEED_JITTER, CROSSHAIR_WAVES, HIT_RADIUS } from '../../config/aimingGame'
+import type { BattleUnit } from '../../battle/units'
+import { CROSSHAIR_REACH, CROSSHAIR_SPEED_JITTER, CROSSHAIR_WAVES, HIT_RADIUS, STEADY_MAX, STEADY_PER_POINT } from '../../config/aimingGame'
+import { gearInfo, isGearId } from '../../gear/gearCatalog'
 
 /** A place over the target, in target sizes from its middle. */
 export interface AimPoint {
@@ -34,14 +36,35 @@ interface Wave {
 export interface CrosshairPath {
   x: Wave[]
   y: Wave[]
+  /** How far it can drift from the middle (in target sizes): CROSSHAIR_REACH, less for a steady shooter. */
+  reach: number
 }
 
 /**
  * A new path for one shot, from a source of random numbers from 0 to 1 (the card uses
  * Math.random, which is fine here: the path is only for show, and the rules judge where the shot went).
  */
-export function randomCrosshairPath(random: () => number): CrosshairPath {
-  return { x: randomWaves(random), y: randomWaves(random) }
+export function randomCrosshairPath(random: () => number, steadiness = 0): CrosshairPath {
+  return { x: randomWaves(random), y: randomWaves(random), reach: CROSSHAIR_REACH * (1 - steadiness) }
+}
+
+/**
+ * How much steadier this shooter's aim is, from 0 (not at all) up to STEADY_MAX:
+ * Wisdom steadies guns (weapons that use gunpowder), Agility steadies bows (weapons
+ * that use arrows), a little per point (see src/config/aimingGame.ts). Other weapons get none.
+ * (A unit's resistance is its Wisdom, see battle/units.ts.)
+ */
+export function aimSteadiness(shooter: BattleUnit): number {
+  const ammo = ammoKindOf(shooter)
+  const stat = ammo === 'gunpowder' ? shooter.resistance : ammo === 'arrows' ? shooter.agility : 0
+  return Math.min(STEADY_MAX, Math.max(0, stat) * STEADY_PER_POINT)
+}
+
+/** What the shooter's weapon fires: its own ammo if it carries some, otherwise the weapon's (garrison troops carry none). */
+function ammoKindOf(shooter: BattleUnit): string | null {
+  if (shooter.ammo) return shooter.ammo.kind
+  const weapon = shooter.weapon
+  return weapon && isGearId(weapon) ? (gearInfo(weapon).ammo?.kind ?? null) : null
 }
 
 /** One axis's waves: each configured wave, starting at a random place in its swing, a little faster or slower than set. */
@@ -59,14 +82,14 @@ function randomWaves(random: () => number): Wave[] {
  */
 export function crosshairAt(path: CrosshairPath, elapsedMs: number, speed: number): AimPoint {
   const seconds = (elapsedMs / 1000) * speed
-  return { x: waveSum(path.x, seconds), y: waveSum(path.y, seconds) }
+  return { x: path.reach * waveSum(path.x, seconds), y: path.reach * waveSum(path.y, seconds) }
 }
 
-/** The waves added up at that moment. Each sine is -1 to 1, and the shares add up to 1, so the sum stays within the reach. */
+/** The waves added up at that moment, from -1 to 1 (each sine is -1 to 1, and the shares add up to 1). Times the reach, it's the place. */
 function waveSum(waves: Wave[], seconds: number): number {
   // A whole swing is 2 x pi in radians, so a wave at `perSecond` goes perSecond x 2 x pi radians a second.
   const total = waves.reduce((sum, wave) => sum + wave.share * Math.sin(2 * Math.PI * (wave.perSecond * seconds + wave.phase)), 0)
-  return CROSSHAIR_REACH * total
+  return total
 }
 
 /** How far the point is from the middle of the target, in target sizes (straight-line distance). */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CART_TILE, DOOR_HP, GATE_ROWS, MAX_ENEMIES, WALL_COLUMN } from '../../config/fights'
-import { MAP_COLS, MAP_ROWS } from '../../config/terrain'
+import { AMBUSH_MAP_COLS, AMBUSH_MAP_ROWS, VILLAGE_MAP_ROWS } from '../../config/fights'
 import { noTroops, type TroopCounts } from '../../config/troops'
 import { SeededDice } from '../../core/random'
 import { livingUnits, moveTargets, type Battle } from '../battleState'
@@ -23,7 +23,7 @@ const setup = (overrides: Partial<FightSetup> = {}): FightSetup => ({
 
 const troopUnits = (battle: Battle) => battle.units.filter((unit) => troopKindOf(unit.id) !== null)
 const enemies = (battle: Battle) => livingUnits(battle, 'enemy')
-const isEdge = (unit: BattleUnit) => unit.tile.x === 0 || unit.tile.y === 0 || unit.tile.x === MAP_COLS - 1 || unit.tile.y === MAP_ROWS - 1
+const isEdge = (unit: BattleUnit) => unit.tile.x === 0 || unit.tile.y === 0 || unit.tile.x === AMBUSH_MAP_COLS - 1 || unit.tile.y === AMBUSH_MAP_ROWS - 1
 const tilesOf = (battle: Battle) => battle.units.map((unit) => tileKey(unit.tile))
 
 describe('how strength turns into enemies', () => {
@@ -55,9 +55,9 @@ describe('how strength turns into enemies', () => {
 describe('createAmbushBattle', () => {
   const battle = createAmbushBattle(setup())
 
-  it('is a 10 x 6 battle on your turn, with plenty of supplies', () => {
+  it('is a 15 x 8 battle on your turn, with plenty of supplies', () => {
     expect(battle).toMatchObject({ result: 'fighting', turn: 1, parry: null })
-    expect(battle.map).toMatchObject({ cols: MAP_COLS, rows: MAP_ROWS })
+    expect(battle.map).toMatchObject({ cols: AMBUSH_MAP_COLS, rows: AMBUSH_MAP_ROWS })
     expect(battle.supplies.gunpowder).toBeGreaterThan(100)
   })
 
@@ -86,8 +86,8 @@ describe('createAmbushBattle', () => {
     expect(edgeEnemies).toHaveLength(fightEnemyCount(1))
     for (const enemy of edgeEnemies) expect(isEdge(enemy)).toBe(true)
     // Not all on one side: some on the left half and some on the right.
-    expect(edgeEnemies.some((enemy) => enemy.tile.x < MAP_COLS / 2)).toBe(true)
-    expect(edgeEnemies.some((enemy) => enemy.tile.x >= MAP_COLS / 2)).toBe(true)
+    expect(edgeEnemies.some((enemy) => enemy.tile.x < AMBUSH_MAP_COLS / 2)).toBe(true)
+    expect(edgeEnemies.some((enemy) => enemy.tile.x >= AMBUSH_MAP_COLS / 2)).toBe(true)
   })
 
   it('never puts two units on one tile, or anyone on blocked ground', () => {
@@ -123,7 +123,7 @@ describe('createDefenseBattle', () => {
   const doors = battle.units.filter(isDoor)
 
   it('walls off the left with a wall column, except for a 2 tile gate in the middle', () => {
-    for (let y = 0; y < MAP_ROWS; y++) {
+    for (let y = 0; y < VILLAGE_MAP_ROWS; y++) {
       expect(isRampart(battle.map, { x: WALL_COLUMN, y })).toBe(!GATE_ROWS.includes(y))
     }
     expect(battle.map.walls).toEqual([])

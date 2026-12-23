@@ -20,7 +20,7 @@ import type { BattleUnit } from '../../battle/units'
 import { AIM_RESULT_MS, AIM_TIME_MS, CROSSHAIR_SPEED } from '../../config/aimingGame'
 import { useFightTime } from '../settings'
 import { aimAttemptOf, firedAt, notFired, type AimPhase } from './aimCard'
-import { aimTimeUp, crosshairAt, randomCrosshairPath, type AimPoint } from './crosshair'
+import { aimSteadiness, aimTimeUp, crosshairAt, randomCrosshairPath, type AimPoint } from './crosshair'
 import { useFrameClock, useHandOnAfter } from './useCardClocks'
 
 // The steps live in aimCard.ts (so they can be tested); passed on from here so older imports keep working.
@@ -44,7 +44,7 @@ export function useAimingGame(shooter: BattleUnit, onDone: (aim: AimAttempt) => 
   const [phase, setPhase] = useState<AimPhase>({ kind: 'aiming' })
   // The crosshair's path is only for show (the rules judge where the shot went), so Math.random is fine here.
   // useState with a function runs it once, when the card first appears.
-  const [path] = useState(() => randomCrosshairPath(Math.random))
+  const [path] = useState(() => randomCrosshairPath(Math.random, aimSteadiness(shooter)))
   // A ref holds a value between draws without causing a redraw: when the card opened (a performance.now() time, in milliseconds).
   const start = useRef(performance.now())
 

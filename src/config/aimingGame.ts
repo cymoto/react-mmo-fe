@@ -61,3 +61,14 @@ export const CROSSHAIR_SPEED_JITTER = 0.2
 
 /** How long the card shows "Hit!", "Bullseye!" or "Missed!" before the shot goes to the rules, at normal fight speed. */
 export const AIM_RESULT_MS = 700
+
+/**
+ * Steadier hands: a shooter's stat calms the crosshair a little. Wisdom steadies
+ * guns (musket, mortar) and Agility steadies bows (hunting bow, hand crossbow).
+ * Each point of the stat takes STEADY_PER_POINT off how far the crosshair drifts
+ * (0.02 = 2% less per point), but never more than STEADY_MAX in all (0.25 = a
+ * quarter less), so aiming always stays a challenge. Set STEADY_PER_POINT to 0
+ * to switch it off.
+ */
+export const STEADY_PER_POINT = 0.02
+export const STEADY_MAX = 0.25

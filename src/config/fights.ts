@@ -42,14 +42,20 @@ export const STRENGTH_PER_CR = 2
 export const AMBUSH_ENEMIES = ['bandit', 'bandit_archer', 'bandit', 'bandit_brute', 'bandit_musketeer']
 export const RAID_ENEMIES = ['bandit', 'bandit_brute', 'bandit_archer', 'bandit', 'bandit_musketeer']
 
-// --- The maps (both are the usual 10 x 6, see terrain.ts) ---
-/** Where the convoy's cart stands in an ambush: about the middle of the map. */
-export const CART_TILE = { x: 4, y: 2 }
+// --- The maps ---
+/** The ambush map's size, in tiles: 15 x 8 = 120, twice the old 10 x 6 (n asked for 2x). */
+export const AMBUSH_MAP_COLS = 15
+export const AMBUSH_MAP_ROWS = 8
+/** The village (gate) map's size, in tiles: 10 x 6. */
+export const VILLAGE_MAP_COLS = 10
+export const VILLAGE_MAP_ROWS = 6
+/** Where the convoy's cart stands in an ambush: the middle of the map. */
+export const CART_TILE = { x: 7, y: 3 }
 /** How many forests an ambush map gets (a number from min to max). They never block anyone. */
-export const AMBUSH_FORESTS = { min: 1, max: 3 }
+export const AMBUSH_FORESTS = { min: 2, max: 6 }
 /** The column the village wall runs down in a defense (0 is the first column). The troops start left of it. */
 export const WALL_COLUMN = 3
-/** The two rows of the wall that are the gate, one door each: the middle of the 6 rows. */
+/** The two rows of the wall that are the gate, one door each: the middle of the village map's 6 rows. */
 export const GATE_ROWS = [2, 3]
 /** The enemies start in this many columns on the right in a defense. */
 export const RAID_SPAWN_COLUMNS = 3

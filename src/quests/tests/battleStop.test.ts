@@ -73,10 +73,12 @@ describe('the battle at the end of a quest', () => {
 
   it('moves an adventurer through applyAction', () => {
     const state = toTheBattle()
-    const moved = send(state, { type: 'moveUnit', unit: 'a1', to: { x: 2, y: 1 } })
-    expect(findUnit(moved.activeQuest!.battle!, 'a1')!.tile).toEqual({ x: 2, y: 1 })
+    const start = findUnit(state.activeQuest!.battle!, 'a1')!.tile
+    const oneRight = { x: start.x + 1, y: start.y }
+    const moved = send(state, { type: 'moveUnit', unit: 'a1', to: oneRight })
+    expect(findUnit(moved.activeQuest!.battle!, 'a1')!.tile).toEqual(oneRight)
     const back = send(moved, { type: 'cancelMove', unit: 'a1' })
-    expect(findUnit(back.activeQuest!.battle!, 'a1')!.tile).toEqual({ x: 1, y: 1 })
+    expect(findUnit(back.activeQuest!.battle!, 'a1')!.tile).toEqual(start)
   })
 
   it('does nothing for a command to another quest', () => {
