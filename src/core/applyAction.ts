@@ -12,7 +12,6 @@
 import type { Action, BattleTarget, ResumeAction, TickAction } from './actions'
 import type { GameState } from './gameState'
 import { addTestResources } from './testResources'
-import { MAX_AWAY_SECONDS } from '../config/map'
 import { answerParry, attackUnit, cancelMove, castSpell, castSpellAt, endTurn, moveUnit, switchWeapon, waitUnit } from '../battle/playerTurn'
 import { payAwayEarnings, payIncome } from '../economy/timePassing'
 import { buyGear, equipGear, unequipGear } from '../gear/armory'
@@ -31,9 +30,6 @@ import { continueQuest, pickChoice, startQuest } from '../quests/questRun'
 import { markAllRead } from '../mail/inbox'
 import { advanceMail } from '../mail/mailClock'
 import { acceptTrade, denyTrade } from '../mail/tradeOffers'
-
-// Away earnings stop counting after this long. The number lives in src/config/map.ts.
-export { MAX_AWAY_SECONDS }
 
 /** Returns the state after the action. The state passed in is never changed. */
 export function applyAction(state: GameState, action: Action): GameState {

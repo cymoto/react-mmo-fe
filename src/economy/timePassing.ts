@@ -11,8 +11,7 @@ import { hasAnySupplies, suppliesGained } from '../map/resources'
 import { MAX_AWAY_SECONDS } from '../config/map'
 import { advanceWorldPayingUpkeep } from './upkeep'
 import { copperPerSecond } from './income'
-
-const MILLISECONDS_PER_SECOND = 1000
+import { MILLISECONDS_PER_SECOND, wholeSecondsBetween } from './seconds'
 
 /** Pays income for every whole second since the last tick, and keeps the leftover part of a second. */
 export function payIncome(state: GameState, action: TickAction): GameState {
@@ -35,15 +34,21 @@ export function payIncome(state: GameState, action: TickAction): GameState {
 /**
  * The game was opened again. Pay for the time it was closed, up to 8 hours:
  * the kingdom's own income, plus the last 8 hours on the world map (convoys
- * that arrived bring their copper and supplies too), less the troops' upkeep for those hours. Remember what happened
- * so Home can show a report, and start counting from now.
+ * that arrived bring their copper and supplies too), less the troops' upkeep
+ * for those hours. Remember what happened so Home can show a report, and
+ * start counting from now.
  */
 export function payAwayEarnings(state: GameState, action: ResumeAction): GameState {
   const secondsAway = paidSecondsAway(state.lastTickAt, action.now)
-  const withIncome = { ...state, copper: state.copper + secondsAway * copperPerSecond(state), lastTickAt: action.now }
+  const withIncome = withAwayIncome(state, secondsAway, action.now)
   const worldMovedOn = advanceWorldPayingUpkeep(withMapClockCapped(withIncome, action.now), action.now)
   const report = awayReport(state, worldMovedOn, secondsAway)
   return { ...worldMovedOn, awayEarnings: somethingHappened(report) ? report : null }
+}
+
+/** The kingdom's own income for `seconds` away added, with the income clock moved to now. */
+function withAwayIncome(state: GameState, seconds: number, now: number): GameState {
+  return { ...state, copper: state.copper + seconds * copperPerSecond(state), lastTickAt: now }
 }
 
 /** What changed between closing the game (before) and opening it again (after). */
@@ -79,9 +84,4 @@ function withMapClockCapped(state: GameState, now: number): GameState {
 /** Whole seconds between two moments, never below 0 (clock went back) or above the 8-hour cap. */
 function paidSecondsAway(from: number, to: number): number {
   return Math.min(Math.max(wholeSecondsBetween(from, to), 0), MAX_AWAY_SECONDS)
-}
-
-/** How many whole seconds fit between two moments (rounded down; negative if `to` is earlier). */
-function wholeSecondsBetween(from: number, to: number): number {
-  return Math.floor((to - from) / MILLISECONDS_PER_SECOND)
 }

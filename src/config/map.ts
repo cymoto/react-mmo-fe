@@ -39,13 +39,8 @@ export const CONVOY_MIN_TRIP_SECONDS = 10 * 60
 export const VILLAGE_RAID_CHANCE = 0.1
 /** ...and the chance raiders hit a convoy on its trip. */
 export const ROAD_RAID_CHANCE = 0.1
-/**
- * How much a garrison cuts the raid chance now lives in src/config/garrison.ts
- * (GARRISON_LEVEL_RAID_KEEP, per garrison level), and so does how a village
- * beats off a raid (with its troops). This old name is kept for the village
- * screen's wording until that screen is updated.
- */
-export { GARRISON_LEVEL_RAID_KEEP as GARRISON_RAID_KEEP } from './garrison'
+// How much a garrison cuts the raid chance, and how a village beats off a raid
+// with its troops, live in src/config/garrison.ts (GARRISON_LEVEL_RAID_KEEP and the auto-defense numbers).
 
 // --- Bandit camps ---
 /** Each time a village's convoy is due, bandits may set up camp on its road, if there's no camp there yet (0.02 = 2%)... */

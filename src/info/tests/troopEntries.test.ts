@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vitest'
+import { TROOP_LEVEL_BONUS } from '../../config/troopStats'
+import { troopEntry, troopEntryId, troopNumbersText } from '../troopEntries'
+
+/** Reads one number out of a troop's numbers line, like the 30 in "HP 30 · Attack 8". */
+function numberIn(text: string, label: string): number {
+  const match = text.match(new RegExp(`${label} (\\d+)`))
+  if (!match) throw new Error(`no ${label} in "${text}"`)
+  return Number(match[1])
+}
+
+describe('troop entries', () => {
+  it('gives each troop an id that never clashes with an enemy kind', () => {
+    expect(troopEntryId('mortarman')).toBe('troop-mortarman')
+  })
+
+  it('names the troop and puts its hire price and upkeep last', () => {
+    const rifleman = troopEntry('rifleman')
+    expect(rifleman.name).toBe('Rifleman')
+    expect(rifleman.facts.at(-1)).toBe('Hire for 30 bronze, then 1 copper a day')
+  })
+
+  it('shows a mortar’s range from its closest to its furthest', () => {
+    expect(troopNumbersText('mortarman', 1)).toMatch(/Range \d+-\d+$/)
+    expect(troopNumbersText('rifleman', 1)).toMatch(/Range \d+$/)
+  })
+
+  it('shows Divinity only for the troop that knows miracles', () => {
+    expect(troopNumbersText('priest', 1)).toContain('Divinity')
+    expect(troopNumbersText('guard', 1)).not.toContain('Divinity')
+  })
+
+  it('makes the numbers grow with the garrison level, by the level bonus', () => {
+    const levelOne = troopNumbersText('guard', 1)
+    const levelThree = troopNumbersText('guard', 3)
+    expect(numberIn(levelThree, 'HP') - numberIn(levelOne, 'HP')).toBe(2 * TROOP_LEVEL_BONUS.hp)
+    expect(numberIn(levelThree, 'Attack') - numberIn(levelOne, 'Attack')).toBe(2 * TROOP_LEVEL_BONUS.attack)
+    expect(numberIn(levelThree, 'Defense') - numberIn(levelOne, 'Defense')).toBe(2 * TROOP_LEVEL_BONUS.defense)
+  })
+})
