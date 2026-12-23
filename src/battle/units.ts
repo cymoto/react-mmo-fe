@@ -273,7 +273,7 @@ export function bossUnit(villain: string, partySize: number, hpPercent: number, 
   return unitFromStats({ ...atCr, hp: Math.max(1, scaled(atCr.hp, hpPercent)), counterAttack: true }, bossPicture(villain), 'boss', tile)
 }
 
-/** The picture kind a villain's boss unit is drawn as: its own from BOSS_PICTURES, or the skeleton lord's (like Dr Warmachine's train or the dragon). */
+/** The picture kind a villain's boss unit is drawn as: its own from BOSS_PICTURES (like Dr Warmachine's train or the dragon), or the skeleton lord's. */
 function bossPicture(villain: string): string {
   return BOSS_PICTURES[villain] ?? 'boss'
 }
