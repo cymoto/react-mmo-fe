@@ -32,7 +32,7 @@ export function battleCommandOf(action: Action): BattleCommand | null {
     case 'cancelMove':
       return (battle) => cancelMove(battle, action.unit)
     case 'attackUnit':
-      return (battle, dice) => attackUnit(battle, action.unit, action.target, dice, action.aim)
+      return (battle, dice) => attackUnit(battle, action.unit, action.target, dice, action.aim, action.strike)
     case 'castSpell':
       return (battle, dice) => castSpell(battle, action.unit, action.spell, action.target, dice, action.attempt)
     case 'castSpellAt':

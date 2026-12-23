@@ -201,6 +201,29 @@ const SPELLS = {
       '................',
     ],
   },
+  determination: {
+    // A white speech bubble with "..." in it (the hero gathering themselves), its tail down at the left.
+    // "d" is the dark dots, "*" a small teal sparkle with no outline.
+    colors: { w: '#f5f7f8', g: '#c8d0d4', d: '#1b1f2a', '*': '#5eead4' },
+    rows: [
+      '................',
+      '.............*..',
+      '...wwwwwwwwww...',
+      '..wwwwwwwwwwww..',
+      '..wwwwwwwwwwww..',
+      '..wwddwwddwwdd..',
+      '..wwddwwddwwdd..',
+      '..wwwwwwwwwwww..',
+      '..gwwwwwwwwwwg..',
+      '...gggwwggggg...',
+      '....wwg.........',
+      '....wg..........',
+      '....g.......*...',
+      '................',
+      '................',
+      '................',
+    ],
+  },
 }
 
 // ---------------------------------------------------------------------------

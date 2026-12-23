@@ -34,6 +34,11 @@ describe('unitFromAdventurer', () => {
     expect(unit.moveRange).toBe(4)
   })
 
+  it('keeps its own Toughness and Strength (after the quest’s changes) for the strike game', () => {
+    expect(unitFromAdventurer(mira, 12, {}, { x: 0, y: 0 })).toMatchObject({ toughness: 3, strength: 4 })
+    expect(unitFromAdventurer(mira, 12, { strength: 2, toughness: -1 }, { x: 0, y: 0 })).toMatchObject({ toughness: 2, strength: 6 })
+  })
+
   it('counts stat changes from the quest', () => {
     const unit = unitFromAdventurer(mira, 12, { strength: 2, agility: -1 }, { x: 0, y: 0 })
     expect(unit.attack).toBe(6 + 3)

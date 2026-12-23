@@ -25,7 +25,7 @@ export interface StrikeOptions {
   halved?: boolean
   /** False to add no fight scene for the screen (see scenes.ts): a hit the parry card already showed, so it isn't shown twice. Usually true. */
   showScene?: boolean
-  /** The damage is multiplied by this (a bullseye in the aiming game, see aimAttempt.ts). Usually 1. */
+  /** The damage is multiplied by this (a bullseye in the aiming game, see aimAttempt.ts, or the strike game's zone, see strikeAttempt.ts). Usually 1. */
   power?: number
   /** What the fight scene and the log call the hit: "attacks" usually, "counters" for a counter attack (see counterAttack.ts). */
   action?: 'attacks' | 'counters'

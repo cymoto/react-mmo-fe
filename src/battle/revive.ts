@@ -35,7 +35,7 @@ export function revivedHp(unit: BattleUnit): number {
   return Math.max(1, Math.floor(unit.maxHp * REVIVE_HP_SHARE))
 }
 
-/** The fallen unit back on its feet: some HP, no Barrier or Haste left, and done for this turn. */
+/** The fallen unit back on its feet: some HP, no Barrier, Haste or Determination left, and done for this turn. */
 export function revived(unit: BattleUnit): BattleUnit {
-  return { ...unit, hp: revivedHp(unit), barrierTurns: 0, hasteTurns: 0, moved: true, acted: true, movedFrom: null }
+  return { ...unit, hp: revivedHp(unit), barrierTurns: 0, hasteTurns: 0, determinationTurns: 0, moved: true, acted: true, movedFrom: null }
 }

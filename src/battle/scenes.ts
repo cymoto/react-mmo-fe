@@ -12,6 +12,7 @@
  * screen plays each new scene once, so they're numbered: it remembers the
  * last number it showed.
  */
+import { determinationTurnsOf } from './determination'
 import { isForest, isLake, isWall, type BattleMap, type Tile } from './grid'
 import type { BattleUnit } from './units'
 
@@ -21,7 +22,7 @@ export type Terrain = 'plains' | 'mountain' | 'lake' | 'forest'
 /** What happened to one unit in a scene. `amount` is the HP (or MP) it lost or gained; 0 for a dodge or a shield. */
 export interface SceneResult {
   unitId: string
-  change: 'hit' | 'dodge' | 'heal' | 'shield' | 'haste' | 'mp'
+  change: 'hit' | 'dodge' | 'heal' | 'shield' | 'haste' | 'determination' | 'mp'
   amount: number
 }
 
@@ -89,7 +90,7 @@ export function withChangesScene<T extends SceneRecord>(before: T, after: T, act
   return withScene(after, { actorId, action, terrain: terrainAt(after.map, firstAffected.tile), results })
 }
 
-/** A result for every unit (apart from those in `notCompared`) whose HP, MP, Barrier or Haste changed between the two. */
+/** A result for every unit (apart from those in `notCompared`) whose HP, MP, Barrier, Haste or Determination changed between the two. */
 function changedUnits(before: SceneRecord, after: SceneRecord, notCompared: Set<string>): SceneResult[] {
   return after.units.flatMap((unit) => {
     const earlier = before.units.find((other) => other.id === unit.id)
@@ -107,6 +108,7 @@ function changeOf(before: BattleUnit, after: BattleUnit): SceneResult | null {
   if (after.mp < before.mp) return { unitId: id, change: 'mp', amount: before.mp - after.mp }
   if (after.barrierTurns > before.barrierTurns) return { unitId: id, change: 'shield', amount: 0 }
   if (after.hasteTurns > before.hasteTurns) return { unitId: id, change: 'haste', amount: 0 }
+  if (determinationTurnsOf(after) > determinationTurnsOf(before)) return { unitId: id, change: 'determination', amount: 0 }
   return null
 }
 

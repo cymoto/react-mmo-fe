@@ -173,6 +173,16 @@ describe('a ranged attack through applyAction', () => {
     const after = send(withArcherBattle(), { type: 'attackUnit', unit: 'a1', target: 'e1' }).activeQuest!.battle!
     expect(findUnit(after, 'e1')!.hp).toBeLessThan(30)
   })
+
+  it('hands the strike game’s stop to the rules: the green hits harder than the red', () => {
+    const state = toTheBattle()
+    const swordsman = makeTestUnit({ id: 'a1', name: 'Mira', attack: 8 })
+    const skeleton = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Skeleton', tile: { x: 1, y: 0 }, hp: 30, maxHp: 30 })
+    const battle = makeTestBattle([swordsman, makeTestUnit({ id: 'a2', name: 'Bram', tile: { x: 0, y: 3 } }), skeleton])
+    const fighting = { ...state, activeQuest: { ...state.activeQuest!, battle } }
+    const hpAfter = (position: number) => findUnit(send(fighting, { type: 'attackUnit', unit: 'a1', target: 'e1', strike: { position } }).activeQuest!.battle!, 'e1')!.hp
+    expect(hpAfter(0)).toBeLessThan(hpAfter(1))
+  })
 })
 
 describe('battleOutcome', () => {

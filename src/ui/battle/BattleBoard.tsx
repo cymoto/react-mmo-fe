@@ -18,6 +18,8 @@ import { unitTitle } from './battleText'
 import { allTiles, arrowPoints, enemyTurnNumber, parryKey, partyIndexOf, poolBars, tileClass, unitBox, unitClasses, unitsOnBoard } from './boardLook'
 import { AimCard } from './AimCard'
 import { CastCard } from './CastCard'
+import { DeterminationBubble } from './DeterminationBubble'
+import { StrikeCard } from './StrikeCard'
 import { ParryCard, SceneCard } from './FightCard'
 import { useSceneQueue } from './useSceneQueue'
 import type { BattleControls } from './useBattleControls'
@@ -80,6 +82,8 @@ function FightCards({ battle, controls }: { battle: Battle; controls: BattleCont
   if (controls.casting) return <CastCard battle={battle} cast={controls.casting} controls={controls} />
   // A ranged attack waiting on the aiming game (see AimCard.tsx).
   if (controls.shot) return <AimCard battle={battle} shot={controls.shot} controls={controls} />
+  // A melee attack waiting on the strike game (see StrikeCard.tsx).
+  if (controls.strike) return <StrikeCard battle={battle} pending={controls.strike} controls={controls} />
   // The key gives each new parry a fresh card (a fresh jump, fresh presses and a fresh clock):
   // when a component's key changes, React throws the old one away and starts a new one.
   if (battle.parry) return <ParryCard key={parryKey(battle)} battle={battle} parry={battle.parry} controls={controls} />
@@ -97,6 +101,8 @@ function UnitOnBoard({ unit, battle, controls, turnOrder }: { unit: BattleUnit; 
       {unit.side === 'enemy' && <span className="unit-turn-order">{enemyTurnNumber(turnOrder, unit.id)}</span>}
       <HpBar unit={unit} />
       <PoolBars unit={unit} />
+      {/* A "..." speech bubble while the Determination miracle is up (see DeterminationBubble.tsx). */}
+      <DeterminationBubble unit={unit} />
     </div>
   )
 }

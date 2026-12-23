@@ -1,0 +1,35 @@
+/* The strike card (StrikeCard.tsx): a marker wandering along a red / yellow / green bar.
+   The teal comes from the black and teal variables in src/index.css; the zone colours are set here. */
+
+.strike-game {
+  margin-top: 6px;
+  text-align: center;
+  /* The three zones' colours (the bar's gradient, from strikeSlider.ts, reads them). */
+  --strike-green: #22c55e;
+  --strike-yellow: #f5c542;
+  --strike-red: #d9463b;
+}
+.strike-step-title { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--teal); }
+
+/* The bar: its colours are one gradient the card sets. A dark edge keeps it crisp on any ground. */
+.strike-bar { position: relative; height: 16px; margin: 0 auto; max-width: 80%; border: 2px solid #06090a; border-radius: 3px; }
+
+/* The marker: a thin white needle standing above and below the bar, placed by its middle. */
+.strike-marker {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 4px;
+  transform: translateX(-50%);
+  background: var(--ink);
+  border: 1px solid #06090a;
+  border-radius: 2px;
+  box-shadow: 0 0 4px rgba(6, 10, 11, 0.9);
+}
+/* Once stopped, it glows teal where it landed. */
+.strike-marker-stopped { background: var(--teal); box-shadow: 0 0 6px var(--teal); }
+
+/* The time left to stop it: starts full and shrinks to nothing (the card sets how long). */
+.strike-time-bar { height: 4px; margin: 8px auto 0; max-width: 60%; background: rgba(255, 255, 255, 0.15); border-radius: 2px; overflow: hidden; }
+.strike-time-bar div { height: 100%; background: var(--teal); animation-name: strike-time-shrink; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes strike-time-shrink { from { width: 100%; } to { width: 0%; } }

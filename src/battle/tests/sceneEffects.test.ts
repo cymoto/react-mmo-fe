@@ -102,6 +102,7 @@ describe('planSceneEffect: spells and miracles', () => {
     expect(landing('casts Barrier', [{ unitId: 'a2', change: 'shield', amount: 0 }])).toMatchObject({ effect: 'barrier', motion: 'land' })
     expect(landing('casts Haste', [{ unitId: 'a2', change: 'haste', amount: 0 }])).toMatchObject({ effect: 'haste', motion: 'land' })
     expect(landing('casts Revive', [healed('a2')])).toMatchObject({ effect: 'revive', motion: 'land' })
+    expect(landing('casts Determination', [{ unitId: 'a2', change: 'determination', amount: 0 }])).toMatchObject({ effect: 'determination', motion: 'land' })
     expect(landing('casts Ice Wall', [hit('e1')])).toMatchObject({ effect: 'ice', motion: 'land' })
   })
 

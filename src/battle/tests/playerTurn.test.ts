@@ -126,6 +126,28 @@ describe('attackUnit with the aiming game (ranged attacks)', () => {
   })
 })
 
+describe('attackUnit with the strike game (melee attacks)', () => {
+  // Mira with a sword next to the skeleton: a plain hit is 6 (see attackUnit above).
+  const battle = makeTestBattle([mira, bram, { ...skeleton, tile: { x: 1, y: 0 } }])
+  const hpAfter = (strike?: unknown) => findUnit(attackUnit(battle, 'a1', 'e1', dice(), undefined, strike), 'e1')!.hp
+
+  it('hits as before with no strike sent', () => {
+    expect(hpAfter()).toBe(12 - 6)
+  })
+
+  it('hits hardest in the green (6 x 1.25 = 8), middling in the yellow (6 x 0.8 = 5), weakly in the red (6 x 0.3 = 2)', () => {
+    expect(hpAfter({ position: 0 })).toBe(12 - 8)
+    expect(hpAfter({ position: 0.4 })).toBe(12 - 5)
+    expect(hpAfter({ position: -1 })).toBe(12 - 2)
+  })
+
+  it('leaves ranged attacks alone: a shot hits whatever the strike says', () => {
+    const archer = { ...mira, attackRange: 2, ammo: { kind: 'arrows' as const, perAttack: 1 } }
+    const shooting = makeTestBattle([archer, bram, { ...skeleton, tile: { x: 2, y: 0 } }], { supplies: { gunpowder: 0, arrows: 3, reverence: 0, crystals: 0 } })
+    expect(findUnit(attackUnit(shooting, 'a1', 'e1', dice(), undefined, { position: 1 }), 'e1')!.hp).toBe(12 - 6)
+  })
+})
+
 describe('castSpell', () => {
   it('casts a spell on a target in range', () => {
     const mage = { ...mira, spells: ['firebolt' as const], mp: 6, maxMp: 6, spellPower: 3 }

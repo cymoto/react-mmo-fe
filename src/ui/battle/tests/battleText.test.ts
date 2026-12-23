@@ -51,6 +51,7 @@ describe('resultText', () => {
     expect(resultText({ unitId: 'a1', change: 'mp', amount: 3 })).toBe('-3 MP')
     expect(resultText({ unitId: 'a1', change: 'shield', amount: 0 })).toBe('Barrier')
     expect(resultText({ unitId: 'a1', change: 'haste', amount: 0 })).toBe('Haste')
+    expect(resultText({ unitId: 'a1', change: 'determination', amount: 0 })).toBe('Determination')
     expect(resultText({ unitId: 'a1', change: 'dodge', amount: 0 })).toBe('Dodged')
   })
 })

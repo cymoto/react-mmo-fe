@@ -29,6 +29,8 @@ import {
   TARGET_SWAY_PER_SECOND,
 } from '../../config/aimingGame'
 import { distance } from '../../battle/grid'
+import { hasDetermination } from '../../battle/determination'
+import { DETERMINATION_AIM_SHAKE } from '../../config/miracles'
 import { gearInfo, isGearId } from '../../gear/gearCatalog'
 
 /** A place over the target, in target sizes from its middle. */
@@ -68,10 +70,16 @@ export function randomCrosshairPath(random: () => number, shake = 1): CrosshairP
  * The numbers are in src/config/aimingGame.ts, and they multiply together:
  * - a steady stat (Wisdom for guns, Agility for bows) makes it a little smaller (aimSteadiness);
  * - a braced weapon (the musket) is steadier if the shooter hasn't walked this turn, a lot shakier if they have;
- * - a target right next to the shooter is harder to aim at (point blank).
+ * - a target right next to the shooter is harder to aim at (point blank);
+ * - the Determination miracle steadies it (DETERMINATION_AIM_SHAKE in src/config/miracles.ts).
  */
 export function aimShake(shooter: BattleUnit, target: BattleUnit): number {
-  return (1 - aimSteadiness(shooter)) * bracedShake(shooter) * pointBlankShake(shooter, target)
+  return (1 - aimSteadiness(shooter)) * bracedShake(shooter) * pointBlankShake(shooter, target) * determinationShake(shooter)
+}
+
+/** DETERMINATION_AIM_SHAKE while the shooter has the Determination miracle, otherwise 1. */
+function determinationShake(shooter: BattleUnit): number {
+  return hasDetermination(shooter) ? DETERMINATION_AIM_SHAKE : 1
 }
 
 /** A braced weapon's multiplier: steadier standing still, shakier after walking. 1 for every other weapon. */

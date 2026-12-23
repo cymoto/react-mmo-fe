@@ -5,7 +5,7 @@
  * aiming hint).
  *
  * The cards that use it: SceneCard and ParryCard (FightCard.tsx), the casting
- * card (CastCard.tsx) and the aiming card (AimCard.tsx).
+ * card (CastCard.tsx), the aiming card (AimCard.tsx) and the strike card (StrikeCard.tsx).
  * The plain parts (background, facing) are in fightCardLook.ts.
  */
 import type { CSSProperties, PointerEvent, ReactNode } from 'react'

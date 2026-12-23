@@ -52,6 +52,13 @@ export interface BattleUnit {
   resistance: number
   /** Dodge chance against physical hits. */
   agility: number
+  /**
+   * The adventurer's own Toughness and Strength (after gear and the quest's changes): a tough, strong
+   * fighter's marker wanders less in the strike game (see src/config/strikeGame.ts). Left out for enemies,
+   * and in battles saved before the strike game, which counts as 0.
+   */
+  toughness?: number
+  strength?: number
   attackKind: DamageKind
   /** How far away a normal attack reaches, in steps (1 = next to you). */
   attackRange: number
@@ -65,6 +72,11 @@ export interface BattleUnit {
   barrierTurns: number
   /** How many more of your turns this unit's Haste spell lasts (see haste.ts). 0 means not hasted. */
   hasteTurns: number
+  /**
+   * How many more of your turns this unit's Determination miracle lasts (see determination.ts).
+   * 0 or left out (battles saved before it) means none.
+   */
+  determinationTurns?: number
   /** What each of this adventurer's attacks uses up from the battle's supplies (like 1 arrow), or null. Enemies have none. */
   ammo: { kind: AmmoKind; perAttack: number } | null
   /** How many tiles the unit can walk each turn. */
@@ -175,6 +187,8 @@ export function unitFromAdventurer(adventurer: Adventurer, hp: number, bonus: Pa
     ...weaponStance(adventurer, stats),
     resistance: stats.wisdom,
     agility: stats.agility,
+    toughness: stats.toughness,
+    strength: stats.strength,
     attackKind: 'physical',
     ability: null,
     moveRange: moveRangeFor(stats.agility),

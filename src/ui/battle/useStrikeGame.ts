@@ -1,0 +1,65 @@
+/**
+ * useStrikeGame: runs the strike game on the strike card (StrikeCard.tsx),
+ * one step after the other:
+ * 1. "swinging": the marker wanders along the bar; Space, a click or a tap
+ *    stops it once. Not stopped within the time limit, it counts as the end of
+ *    the bar (a weak hit).
+ * 2. "result": the card shows "Great hit!", "Solid hit" or "Weak hit..." for a
+ *    moment, then hands the strike to `onDone`, which sends the attack to the rules.
+ *
+ * This hook holds the clock (performance.now and animation frames, with the
+ * shared clock hooks in useCardClocks.ts); the deciding is done by the plain
+ * functions in strikeSlider.ts and strikeCard.ts, and by judgeStrike in the
+ * rules (so the card shows the same outcome the rules will use).
+ *
+ * The fight speed setting stretches it the same way it stretches the other
+ * cards: on "slow" the marker moves slower and there's longer to stop it.
+ */
+import { useRef, useState } from 'react'
+import { judgeStrike, type StrikeAttempt } from '../../battle/strikeAttempt'
+import type { BattleUnit } from '../../battle/units'
+import { SLIDER_SPEED, STRIKE_RESULT_MS, STRIKE_TIME_MS } from '../../config/strikeGame'
+import { useFightTime } from '../settings'
+import { notStopped, stoppedAt, strikeAttemptOf, type StrikePhase } from './strikeCard'
+import { randomSliderPath, restlessness, sliderAt, sliderTimeUp, type SliderPath } from './strikeSlider'
+import { useFrameClock, useHandOnAfter } from './useCardClocks'
+
+export interface StrikeGame {
+  phase: StrikePhase
+  /** Where the marker is now on the bar, from -1 (left end) to 1 (right end). */
+  marker: number
+  /** Stops the marker (Space, a click or a tap). Only the first press counts. */
+  stop: () => void
+  /** How long the player has to stop it, after the fight speed setting. */
+  limitMs: number
+}
+
+export function useStrikeGame(attacker: BattleUnit, onDone: (strike: StrikeAttempt) => void): StrikeGame {
+  const fightTime = useFightTime()
+  const limitMs = STRIKE_TIME_MS * fightTime
+  // Slow fights (a fightTime above 1) make the marker move slower by the same amount.
+  const speed = SLIDER_SPEED / fightTime
+  const [phase, setPhase] = useState<StrikePhase>({ kind: 'swinging' })
+  // The path is only for show (the rules judge where it stopped), so Math.random is fine here.
+  // useState with a function runs it once, when the card first appears.
+  const [path] = useState<SliderPath>(() => randomSliderPath(Math.random, restlessness(attacker)))
+  // A ref holds a value between draws without causing a redraw: when the marker started moving (a performance.now() time, in ms).
+  const start = useRef(performance.now())
+
+  /** Ends the game: works out how the rules will judge it, and shows the result. */
+  const finish = (strike: StrikeAttempt) => setPhase({ kind: 'result', strike, judgement: judgeStrike(attacker, strike) })
+
+  // Once stopped, the clock stops too, so the marker stays where it was stopped.
+  const elapsed = useFrameClock(phase.kind === 'swinging', start, (ms) => sliderTimeUp(ms, limitMs), () => finish(notStopped()))
+  useHandOnAfter(strikeAttemptOf(phase), STRIKE_RESULT_MS * fightTime, onDone)
+
+  const marker = sliderAt(path, elapsed, speed)
+
+  /** Stops the marker where it's drawn right now, so the strike lands exactly where the player saw it. */
+  const stop = () => {
+    if (phase.kind !== 'swinging') return
+    finish(stoppedAt(marker))
+  }
+
+  return { phase, marker, stop, limitMs }
+}

@@ -2,7 +2,7 @@
  * Spells and miracles in words, for the stores and the Info tab, so both
  * describe a spell the same way.
  */
-import { BARRIER_BLOCK, BARRIER_TURNS, REVIVE_HP_SHARE } from '../config/miracles'
+import { BARRIER_BLOCK, BARRIER_TURNS, DETERMINATION_TURNS, REVIVE_HP_SHARE } from '../config/miracles'
 import { HASTE_MOVE, HASTE_TURNS, ICE_WALL_LENGTH, ICE_WALL_TURNS } from '../config/spells'
 import { SPELLS, type SpellId } from './spells'
 
@@ -14,6 +14,7 @@ export function describeReach(spell: SpellId): string {
   if (targets === 'wall') return `Raises a wall of ice ${ICE_WALL_LENGTH} tiles long up to ${range} away. It blocks walking and shots, and melts after ${ICE_WALL_TURNS} enemy turns`
   if (targets === 'fallen') return `Brings back a fallen ally next to you with ${Math.round(REVIVE_HP_SHARE * 100)}% of their HP`
   if (effect === 'haste') return `Lets someone up to ${range} away walk ${HASTE_MOVE} tiles farther for ${HASTE_TURNS} turns`
+  if (effect === 'determination') return `Steadies someone up to ${range} away for ${DETERMINATION_TURNS} turns: their melee strike and their aim are easier`
   if (effect === 'barrier') return `Shields someone up to ${range} away: they take ${BARRIER_BLOCK} less damage from each hit for ${BARRIER_TURNS} turns`
   if (targets === 'ally') return `Heals someone up to ${range} away`
   return `Hits one enemy up to ${range} away`

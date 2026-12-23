@@ -57,6 +57,8 @@ export function resultText(result: SceneResult): string {
       return 'Barrier'
     case 'haste':
       return 'Haste'
+    case 'determination':
+      return 'Determination'
     default:
       return 'Dodged'
   }
