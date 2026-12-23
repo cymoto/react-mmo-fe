@@ -17,6 +17,7 @@ import { playsWalk } from './battleModes'
 import { unitTitle } from './battleText'
 import { allTiles, arrowPoints, enemyTurnNumber, parryKey, partyIndexOf, poolBars, tileClass, unitBox, unitClasses, unitsOnBoard } from './boardLook'
 import { AimCard } from './AimCard'
+import { BarrierShield } from './BarrierShield'
 import { CastCard } from './CastCard'
 import { ParryCard, SceneCard } from './FightCard'
 import { useSceneQueue } from './useSceneQueue'
@@ -95,6 +96,8 @@ function UnitOnBoard({ unit, battle, controls, turnOrder }: { unit: BattleUnit; 
       <UnitSprite unit={unit} partyIndex={partyIndexOf(battle, unit.id)} gear={controls.gearOf(unit)} row={playsWalk(controls.mode, unit) ? 'walk' : 'idle'} />
       {/* Enemies show when they act on their turn: 1 goes first. */}
       {unit.side === 'enemy' && <span className="unit-turn-order">{enemyTurnNumber(turnOrder, unit.id)}</span>}
+      {/* A see-through shield over anyone whose Barrier is up, until it wears off (it goes under the HP bar). */}
+      <BarrierShield unit={unit} />
       <HpBar unit={unit} />
       <PoolBars unit={unit} />
     </div>

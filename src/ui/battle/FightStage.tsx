@@ -13,6 +13,7 @@ import type { Battle } from '../../battle/battleState'
 import type { Terrain } from '../../battle/scenes'
 import type { BattleUnit } from '../../battle/units'
 import { useFightTime } from '../settings'
+import { BarrierShield } from './BarrierShield'
 import { partyIndexOf } from './boardLook'
 import { backgroundFor, fighterBodyClass, fighterClass, type FighterRole } from './fightCardLook'
 import { JUMP_MS } from './fightTimings'
@@ -93,6 +94,8 @@ export function Fighter({ battle, unit, role, controls, label, row, durationMs, 
       <div className={fighterBodyClass(role, unit)}>
         <UnitSprite unit={unit} partyIndex={partyIndexOf(battle, unit.id)} gear={controls.gearOf(unit)} row={row} once={row !== undefined} durationMs={durationMs} />
       </div>
+      {/* The see-through Barrier shield, if this fighter's Barrier is up. */}
+      <BarrierShield unit={unit} />
       {overlay}
       {label && <span className="fighter-label">{label}</span>}
     </div>
