@@ -26,6 +26,7 @@
       "beast": "an animal",
       "undead": "the walking dead",
       "troll": "a troll",
+      "machines": "clockwork automatons, steam engines and war machines",
       "magic": "spells, witches and wonders",
       "holy": "something sacred (also a way to act: pray, bless, consecrate)",
       "cursed": "something wrong or unclean",
@@ -431,6 +432,9 @@
     "Mother Ossuary": [
       "undead",
       "graves"
+    ],
+    "Dr Warmachine": [
+      "machines"
     ]
   }
 }

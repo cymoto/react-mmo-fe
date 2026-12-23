@@ -176,10 +176,28 @@ export const BOSSES: Record<string, Partial<EnemyStats>> = {
   'King Ossian the Hollow': { attack: 5, defense: 3, move: 2 },
   'the Rattling Bishop': { attack: 0, spellPower: 4, resistance: 2, range: 2, attackKind: 'magic', tags: ['vulnerable', 'mage_hunter'] },
   'Mother Ossuary': { attack: 4, defense: 1, agility: 3, move: 4, tags: ['assassin'] },
+  // Dr Warmachine (n asked for him): an armored steam train with a big turret cannon on top. A 'charger', so
+  // it always rolls at the nearest hero. Its gun hits hard from far away (attack, range), and its 'warMachine'
+  // ability makes it attack twice a turn, with a flamethrower instead when a hero is right next to it (the
+  // flame's power is its spellPower; see src/battle/warMachine.ts). Heavy armor, but too big to dodge.
+  // Every number is a first guess.
+  'Dr Warmachine': { attack: 6, spellPower: 4, defense: 4, resistance: 1, agility: 0, move: 3, range: 6, tags: ['charger'], ability: { kind: 'warMachine', shots: 2 } },
 }
 
 /** The weapon picture beside every boss on the grid (see weaponArt above). */
 export const BOSS_WEAPON_ART = 'enemy-weapons/dark-blade'
+
+/**
+ * Villains drawn with a picture of their own instead of the shared boss (the
+ * skeleton lord), by the unit kind the screens look the picture up by:
+ * public/art/enemies/<kind>.svg and the sprite sheet enemies/<kind>.png. A
+ * villain with its own picture has no weapon drawn beside it (its body shows it).
+ * Villains not listed here are drawn as 'boss'.
+ */
+export const BOSS_PICTURES: Record<string, string> = {
+  // Dr Warmachine: a small armored steam train with a big turret cannon on top.
+  'Dr Warmachine': 'dr_warmachine',
+}
 
 /** The boss's HP: this much, plus BOSS_HP_PER_ADVENTURER for each adventurer in the battle. */
 export const BOSS_BASE_HP = 14

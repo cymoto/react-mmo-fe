@@ -19,9 +19,9 @@ const withHp = (battle: Battle, id: string, hp: number): Battle => ({
 })
 
 describe('MODE_RULES', () => {
-  it('ranks the modes: fleeing, then holding a gap, guarding, kiting, shooting, and attacking last', () => {
+  it('ranks the modes: fleeing, then holding a gap, guarding, charging, kiting, shooting, and attacking last', () => {
     const byPriority = [...MODE_RULES].sort((a, b) => b.priority - a.priority).map((rule) => rule.mode)
-    expect(byPriority).toEqual(['fleeing', 'holding', 'guarding', 'kiting', 'shooting', 'attacking'])
+    expect(byPriority).toEqual(['fleeing', 'holding', 'guarding', 'charging', 'kiting', 'shooting', 'attacking'])
   })
 
   it('always has a rule that applies (attacking), so every enemy gets a mode', () => {

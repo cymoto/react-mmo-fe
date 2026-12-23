@@ -18,7 +18,8 @@
  *
  * Special enemies use their abilities (see abilities.ts): a bog slime heals
  * at the start of its turn, a wraith drains every hero near it instead of
- * attacking, and a powder keg blows up instead of hitting.
+ * attacking, a powder keg blows up instead of hitting, and Dr Warmachine
+ * fires twice, with its gun or, up close, its flamethrower (see warMachine.ts).
  *
  * An enemy priest heals instead of hitting when an ally is badly hurt, and
  * a hit on an adventurer with a lance and shield pauses the turn for the
@@ -40,6 +41,7 @@ import { withChangesScene } from './scenes'
 import { canCast } from './spells'
 import { castOnTarget } from './spellCasting'
 import { strike } from './strike'
+import { isWarMachine, warMachineVolley } from './warMachine'
 import type { BattleUnit } from './units'
 
 // Other files import these from here, so they stay available from enemyPhase.ts.
@@ -122,7 +124,7 @@ function walkAndRemember(battle: Battle, enemy: BattleUnit, plan: AiPlan): { bat
 /**
  * After walking, the enemy does one thing, checked in this order:
  * cast its spell, drain life (a wraith), nothing (no target), blow up (a powder keg),
- * start the parry arrow game, or a plain hit.
+ * fire its volley (Dr Warmachine), start the parry arrow game, or a plain hit.
  */
 function carryOutPlan(battle: Battle, enemy: BattleUnit, plan: AiPlan, dice: SeededDice, notes: TurnNotes, enemiesLeft: string[]): Battle {
   if (plan.spell) return enemyCasts(battle, enemy, plan, dice)
@@ -131,6 +133,8 @@ function carryOutPlan(battle: Battle, enemy: BattleUnit, plan: AiPlan, dice: See
   if (!plan.targetId) return battle
   // A powder keg blows up instead of hitting.
   if (enemy.ability?.kind === 'blast') return withChangesScene(battle, blast(battle, enemy.id, dice, notes.shielded), enemy.id, 'blows up')
+  // Dr Warmachine attacks twice: its gun, or its flamethrower on heroes right next to it.
+  if (isWarMachine(enemy)) return warMachineVolley(battle, enemy.id, plan.targetId, dice, notes.shielded)
   const target = findUnit(battle, plan.targetId)!
   if (triggersParry(enemy, target)) return startParry(battle, enemy, target, dice, notes, enemiesLeft)
   return strike(battle, enemy.id, plan.targetId, dice, { halved: notes.shielded })

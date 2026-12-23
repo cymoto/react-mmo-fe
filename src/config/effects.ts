@@ -48,6 +48,9 @@ export const EFFECT_IDS = [
   'holy-flash',
   'slash',
   'blast',
+  // Dr Warmachine's: a cannonball from its turret, and the jet of its flamethrower.
+  'cannon-shell',
+  'flame-jet',
 ] as const
 
 export type EffectId = (typeof EFFECT_IDS)[number]
@@ -88,6 +91,10 @@ export const EFFECTS: Record<EffectId, EffectStyle> = {
   'holy-flash': { motion: 'land', ms: 400 },
   slash: { motion: 'land', ms: 250 },
   blast: { motion: 'self', ms: 450 },
+  // Dr Warmachine: a heavy cannonball that flies fast with a muzzle flash and bursts where it lands,
+  // and a roaring jet of fire stretched out to everyone it burns. Times are guesses.
+  'cannon-shell': { motion: 'travel', ms: 200, launch: 'muzzle-flash', burst: 'blast' },
+  'flame-jet': { motion: 'beam', ms: 450 },
 }
 
 /** While an effect flies (or a beam crackles), each of its frames shows this long, looping. */
@@ -120,6 +127,8 @@ export const ENEMY_ATTACK_EFFECTS: Partial<Record<string, EffectId>> = {
   troll_mortarman: 'mortar-shell',
   bandit_archer: 'arrow',
   bandit_musketeer: 'bullet',
+  // Dr Warmachine's turret cannon (its flamethrower is in ABILITY_EFFECTS).
+  dr_warmachine: 'cannon-shell',
 }
 
 /** What every attack without its own effect shows. */
@@ -154,4 +163,6 @@ export const ABILITY_EFFECTS: Record<string, EffectUse> = {
   'drains life': { effect: 'dark-orb', motion: 'return' },
   'blows up': { effect: 'blast' },
   regenerates: { effect: 'heal' },
+  // Dr Warmachine's flamethrower (FLAME_ACTION in src/battle/warMachine.ts).
+  'sprays flame': { effect: 'flame-jet' },
 }

@@ -415,6 +415,7 @@
     "bone_priest",
     "boss",
     "club_troll",
+    "dr_warmachine",
     "giant_spider",
     "grave_worm",
     "ice_wizard",
@@ -455,6 +456,11 @@
       "frames": 4
     },
     {
+      "id": "cannon-shell",
+      "size": 24,
+      "frames": 4
+    },
+    {
       "id": "crossbow-bolt",
       "size": 16,
       "frames": 4
@@ -482,6 +488,11 @@
     {
       "id": "firebolt",
       "size": 24,
+      "frames": 4
+    },
+    {
+      "id": "flame-jet",
+      "size": 32,
       "frames": 4
     },
     {

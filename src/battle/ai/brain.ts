@@ -19,9 +19,11 @@ import type { AiTag } from './tags'
  *   as far as it needs to get a shot,
  * - kiting: a skirmisher backing away from an adventurer who got too close,
  *   while still shooting,
- * - fleeing: running away from the adventurers.
+ * - fleeing: running away from the adventurers,
+ * - charging: a charger (Dr Warmachine) rolling right up to the nearest
+ *   adventurer, even though its gun could hit them from further away.
  */
-export type AiMode = 'waiting' | 'attacking' | 'guarding' | 'holding' | 'shooting' | 'kiting' | 'fleeing'
+export type AiMode = 'waiting' | 'attacking' | 'guarding' | 'holding' | 'shooting' | 'kiting' | 'fleeing' | 'charging'
 
 export interface AiBrain {
   tags: AiTag[]

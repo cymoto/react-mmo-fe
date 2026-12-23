@@ -13,7 +13,7 @@ import { startingBrain, type AiBrain } from './ai/brain'
 import { attackPower, effectiveStats, gearBonus, physicalDefense, weaponRules, type AmmoKind, type GearId } from '../gear/gear'
 import { maxDivinity, maxMp, STAT_NAMES, type Stats } from '../heroes/stats'
 import type { DamageKind } from './combat'
-import { BOSS_BASE_HP, BOSS_HP_PER_ADVENTURER, BOSSES, ENEMIES, type EnemyStats } from './enemies'
+import { BOSS_BASE_HP, BOSS_HP_PER_ADVENTURER, BOSS_PICTURES, BOSSES, ENEMIES, type EnemyStats } from './enemies'
 import type { EnemyAbility } from './abilities'
 import type { Tile } from './grid'
 import { usableSpells, type SpellId } from './spells'
@@ -31,7 +31,7 @@ export interface BattleUnit {
   id: string
   side: Side
   name: string
-  /** "adventurer", "boss", or the enemy kind like "skeleton". Screens use it to pick a picture. */
+  /** "adventurer", "boss" (or a villain's own picture, like "dr_warmachine"), or the enemy kind like "skeleton". Screens use it to pick a picture. */
   kind: string
   tile: Tile
   hp: number
@@ -249,7 +249,12 @@ export function bossUnit(villain: string, partySize: number, hpPercent: number, 
   const atCr1: EnemyStats = { ...ENEMIES.skeleton, ...BOSSES[villain], name: capitalizeFirst(villain), hp: bossBaseHp(partySize) }
   const atCr = atChallengeRating(atCr1, challengeRating)
   // Every boss gets a counter attack (n asked for it).
-  return unitFromStats({ ...atCr, hp: Math.max(1, scaled(atCr.hp, hpPercent)), counterAttack: true }, 'boss', 'boss', tile)
+  return unitFromStats({ ...atCr, hp: Math.max(1, scaled(atCr.hp, hpPercent)), counterAttack: true }, bossKind(villain), 'boss', tile)
+}
+
+/** The kind a boss is drawn as: its own picture if it has one (like Dr Warmachine's train, see BOSS_PICTURES), else the shared 'boss'. */
+function bossKind(villain: string): string {
+  return BOSS_PICTURES[villain] ?? 'boss'
 }
 
 /** The boss's HP at CR 1: a base, plus some for each adventurer. */
