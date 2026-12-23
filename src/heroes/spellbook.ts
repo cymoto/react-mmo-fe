@@ -7,7 +7,7 @@
  * stays learned, even if a respec lowers the stat later.
  */
 import type { LearnSpellAction } from '../core/actions'
-import { findAdventurer, replaceAdventurer, type Adventurer } from './adventurers'
+import { findAdventurer, saveAdventurer, type Adventurer } from './adventurers'
 import { isSpellId, SPELLS, type SpellId } from '../battle/spells'
 import type { GameState } from '../core/gameState'
 import { meetsStatNeeds } from './stats'
@@ -41,8 +41,7 @@ export function learnSpell(state: GameState, action: LearnSpellAction): GameStat
   if (!adventurer || !isSpellId(action.spell) || !canLearn(adventurer, action.spell)) return state
   const price = spellPrice(action.spell)
   if (state.copper < price) return state
-  const taught = withSpellLearned(adventurer, action.spell)
-  return { ...state, copper: state.copper - price, adventurers: replaceAdventurer(state.adventurers, taught) }
+  return saveAdventurer({ ...state, copper: state.copper - price }, withSpellLearned(adventurer, action.spell))
 }
 
 /** A copy of the adventurer with the spell added to the end of their list. */

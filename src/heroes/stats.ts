@@ -30,8 +30,18 @@ export type Stats = Record<StatName, number>
  */
 export type StatNeeds = Partial<Record<StatName, number>>
 
+/** How one stat is shown on screen. */
+export interface StatInfo {
+  /** The full name, like "Strength". */
+  label: string
+  /** The three-letter short name, like "STR". */
+  short: string
+  /** What the stat does, in a few words. */
+  does: string
+}
+
 /** The name shown on screen and what each stat does. */
-export const STAT_INFO: Record<StatName, { label: string; short: string; does: string }> = {
+export const STAT_INFO: Record<StatName, StatInfo> = {
   strength: { label: 'Strength', short: 'STR', does: 'Physical attack damage' },
   intelligence: { label: 'Intelligence', short: 'INT', does: 'Spell damage, max MP, and learning spells' },
   agility: { label: 'Agility', short: 'AGI', does: 'Dodge, battle movement, casting spells, bows and daggers' },

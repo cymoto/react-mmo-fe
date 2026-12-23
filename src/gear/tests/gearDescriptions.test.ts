@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest'
+import { describeBonus } from '../gear'
+
+describe('describeBonus', () => {
+  // These lines are shown on screen in the armory, the Info tab and the battle popup.
+  it('lists the bonuses, then stat bonuses, then special rules', () => {
+    expect(describeBonus('wooden-club')).toBe('+1 attack')
+    expect(describeBonus('cleric-robes')).toBe('+1 armor, +2 Faith')
+    expect(describeBonus('plate-armor')).toBe('+7 armor, heavy armor, -5 Agility')
+    expect(describeBonus('lance-and-shield')).toBe('+3 attack, +1 armor, can parry')
+  })
+
+  it('names spell power and miracle power in plain words', () => {
+    expect(describeBonus('oak-staff')).toBe('+3 spell power')
+    expect(describeBonus('mage-robe')).toBe('+1 armor, +2 spell power')
+    expect(describeBonus('holy-mace')).toBe('+2 attack, +2 miracle power')
+  })
+
+  it('describes reach and ammo, with "arrow" for one and the same word for any gunpowder', () => {
+    expect(describeBonus('hunting-bow')).toBe('+3 attack, range 2, uses 1 arrow per attack')
+    expect(describeBonus('musket')).toBe("+6 attack, range 4, can't move and shoot, uses 1 gunpowder per attack")
+    expect(describeBonus('mortar')).toBe(
+      "+7 attack, hits with Wisdom, range 5 to 10, fires over mountains, can't move and shoot, no dodging while held, uses 5 gunpowder per attack",
+    )
+  })
+
+  it('says which stat a weapon hits with when it isn’t Strength', () => {
+    expect(describeBonus('dagger')).toBe('+2 attack, hits with Agility')
+    expect(describeBonus('parrying-knife')).toBe('+1 attack, hits with Agility, can parry')
+  })
+
+  it('describes the secondary weapons too', () => {
+    expect(describeBonus('throwing-knives')).toBe('+1 attack, hits with Agility, range 2')
+    expect(describeBonus('hand-crossbow')).toBe('+2 attack, range 3, uses 1 arrow per attack')
+  })
+})
