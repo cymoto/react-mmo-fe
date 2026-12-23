@@ -410,6 +410,10 @@
   ],
   "enemies": [
     "armored_skeleton",
+    "automaton_archer",
+    "automaton_mortarman",
+    "automaton_rifleman",
+    "automaton",
     "bog_slime",
     "bone_hound",
     "bone_priest",

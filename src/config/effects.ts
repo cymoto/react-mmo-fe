@@ -120,6 +120,10 @@ export const ENEMY_ATTACK_EFFECTS: Partial<Record<string, EffectId>> = {
   troll_mortarman: 'mortar-shell',
   bandit_archer: 'arrow',
   bandit_musketeer: 'bullet',
+  // Automatons shoot the same bows, muskets and mortars as the skeletons.
+  automaton_archer: 'arrow',
+  automaton_rifleman: 'bullet',
+  automaton_mortarman: 'mortar-shell',
 }
 
 /** What every attack without its own effect shows. */

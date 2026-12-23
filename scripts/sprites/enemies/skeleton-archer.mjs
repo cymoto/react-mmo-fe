@@ -44,7 +44,7 @@ function drawHood(canvas, j) {
 }
 
 /** Out of a fight the bow hangs from the front hand, unstrung side down. */
-function drawBowCarried(canvas, pose) {
+export function drawBowCarried(canvas, pose) {
   const [hx, hy] = pose.front
   canvas.line([hx - 1, hy - 7], [hx + 2, hy + 8], 2.5, BOW_WOOD)
   stringLine(canvas, [hx - 2, hy - 7], [hx, hy + 8])
@@ -56,7 +56,7 @@ function drawBowCarried(canvas, pose) {
  * string until the last frame, when the back hand flicks back (x 21 or less)
  * and the arrow is shown flying away.
  */
-function drawBowDrawn(canvas, pose) {
+export function drawBowDrawn(canvas, pose) {
   const [hx, hy] = pose.front
   const top = [hx + 1, hy - 11]
   const bottom = [hx + 1, hy + 11]
