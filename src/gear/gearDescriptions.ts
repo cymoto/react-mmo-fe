@@ -49,6 +49,7 @@ function ruleParts(info: GearInfo): string[] {
   if (info.parries) parts.push('can parry')
   if (info.counters) parts.push('counter attacks')
   if (info.cantMoveAndShoot) parts.push("can't move and shoot")
+  if (info.bracedAim) parts.push('steadier aim standing still')
   if (info.noDodge) parts.push('no dodging while held')
   if (info.ammo) parts.push(describeAmmo(info.ammo))
   return parts

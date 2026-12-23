@@ -196,7 +196,7 @@ describe('turns', () => {
   })
 })
 
-describe('a musket (can’t move and shoot)', () => {
+describe('a unit that can’t move and shoot (the enemy rifleman’s rule)', () => {
   const gunner = makeTestUnit({ id: 'a1', name: 'Gil', tile: { x: 0, y: 0 }, attackRange: 4, cantMoveAndShoot: true })
   const target = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Skeleton', tile: { x: 4, y: 0 }, hp: 30, maxHp: 30 })
 

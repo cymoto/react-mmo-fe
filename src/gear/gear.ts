@@ -69,8 +69,10 @@ export interface GearInfo {
    * holding it hits back at a melee attacker after parrying every arrow (see counterAttack.ts).
    */
   counters?: boolean
-  /** True for a musket: no shooting after walking in the same turn. */
+  /** True for a weapon that can't shoot after walking in the same turn (none sold now; enemy riflemen have the rule). */
   cantMoveAndShoot?: boolean
+  /** True for a musket: its aim is steadier standing still, a lot shakier after walking (see src/config/aimingGame.ts). */
+  bracedAim?: boolean
   /** Weapons only: the closest a target can be, in steps. 1 (next to you) unless it says otherwise. */
   minRange?: number
   /** True for a mortar: its shots arc over mountains, so they don't need a clear line. */

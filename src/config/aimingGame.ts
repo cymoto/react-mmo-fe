@@ -72,3 +72,34 @@ export const AIM_RESULT_MS = 700
  */
 export const STEADY_PER_POINT = 0.02
 export const STEADY_MAX = 0.25
+
+/**
+ * The second shot: if the first shot misses, the shooter gets one more try,
+ * easier to hit but weaker. Its hit ring is HIT_RADIUS times SECOND_SHOT_HIT_SCALE
+ * (1.6 = 60% wider), there's no bullseye, and a hit does SECOND_SHOT_POWER of the
+ * damage (0.5 = half). Miss that too and it's a miss.
+ */
+export const SECOND_SHOT_HIT_SCALE = 1.6
+export const SECOND_SHOT_POWER = 0.5
+
+/**
+ * Shakier or steadier hands. Each is a multiplier on how far the crosshair drifts
+ * (1 = as usual, above 1 = shakier, below 1 = steadier), and they multiply together.
+ * - BRACED_*: weapons that are aimed from a stance (the musket): standing still all
+ *   turn steadies the aim, walking first and then shooting makes it a lot shakier.
+ * - POINT_BLANK_SHAKE: a target right next to the shooter is harder to aim at.
+ */
+export const BRACED_STILL_SHAKE = 0.8
+export const BRACED_MOVED_SHAKE = 1.6
+export const POINT_BLANK_SHAKE = 1.4
+
+/**
+ * Nimble targets: an enemy's Agility makes it move about while it's aimed at.
+ * Each point of Agility makes it sway TARGET_SWAY_PER_AGILITY target sizes from its
+ * spot (0.03 = 3% of its width), up to TARGET_SWAY_MAX, swinging back and forth
+ * TARGET_SWAY_PER_SECOND times a second at normal fight speed. The shot is judged
+ * from where the target was when fired, so a swaying target is harder to hit.
+ */
+export const TARGET_SWAY_PER_AGILITY = 0.03
+export const TARGET_SWAY_MAX = 0.3
+export const TARGET_SWAY_PER_SECOND = 0.7

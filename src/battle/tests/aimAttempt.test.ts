@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BULLSEYE_POWER, BULLSEYE_RADIUS, HIT_RADIUS } from '../../config/aimingGame'
+import { BULLSEYE_POWER, BULLSEYE_RADIUS, HIT_RADIUS, SECOND_SHOT_HIT_SCALE, SECOND_SHOT_POWER } from '../../config/aimingGame'
 import { judgeAim, needsAim } from '../aimAttempt'
 import { makeTestUnit } from './testUnit'
 
@@ -52,5 +52,19 @@ describe('judgeAim', () => {
   it('leaves melee attacks alone: a sword swing hits the same whatever the aim says', () => {
     expect(judgeAim(swordsman, { offCentre: 3 })).toEqual({ missed: false, power: 1 })
     expect(judgeAim(swordsman, { offCentre: 0 })).toEqual({ missed: false, power: 1 })
+  })
+})
+
+describe('the second shot (after the first one missed)', () => {
+  it('is easier to hit: a wider ring counts', () => {
+    const justOutside = HIT_RADIUS * 1.01
+    expect(judgeAim(archer, { offCentre: justOutside }).missed).toBe(true)
+    expect(judgeAim(archer, { offCentre: justOutside, second: true }).missed).toBe(false)
+    expect(judgeAim(archer, { offCentre: HIT_RADIUS * SECOND_SHOT_HIT_SCALE * 1.01, second: true }).missed).toBe(true)
+  })
+
+  it('does less damage, and has no bullseye', () => {
+    expect(judgeAim(archer, { offCentre: 0, second: true })).toEqual({ missed: false, power: SECOND_SHOT_POWER })
+    expect(SECOND_SHOT_POWER).toBeLessThan(1)
   })
 })

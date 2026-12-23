@@ -14,6 +14,8 @@
  * - counters: a counter attack: the holder hits back at a melee attacker (heroes only after
  *   parrying every arrow; see src/battle/counterAttack.ts). Light weapons and the lance and shield.
  * - cantMoveAndShoot: no attacking after walking in the same turn.
+ * - bracedAim: its aiming game is steadier when the holder hasn't walked this turn, and
+ *   a lot shakier when they have (BRACED_* in src/config/aimingGame.ts).
  * - arcs: fires over mountains. noDodge: the holder can't dodge.
  * - ammo: what each attack uses up from the quest's supplies, like 1 arrow.
  *
@@ -52,7 +54,8 @@ export const WEAPONS = {
     needs: { wisdom: 4 },
     bonus: { attack: 6 },
     range: 4,
-    cantMoveAndShoot: true,
+    // It can move and shoot, but its aim is steadier standing still and a lot shakier after walking (see aimingGame.ts).
+    bracedAim: true,
     ammo: { kind: 'gunpowder', perAttack: 1 },
   },
   mortar: {

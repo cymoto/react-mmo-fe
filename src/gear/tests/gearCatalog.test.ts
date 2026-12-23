@@ -86,11 +86,12 @@ describe('weapons with special rules', () => {
     expect(GEAR['great-axe'].bonus.attack).toBe(Math.max(...weaponAttacks))
   })
 
-  it('a lance and shield can parry; a bow needs Agility; a musket needs Wisdom, reaches far and can’t move and shoot', () => {
+  it('a lance and shield can parry; a bow needs Agility; a musket needs Wisdom, reaches far and aims steadier standing still', () => {
     expect(GEAR['lance-and-shield'].parries).toBe(true)
     expect(GEAR['hunting-bow'].needs.agility!).toBeGreaterThan(0)
     expect(GEAR.musket.needs.wisdom!).toBeGreaterThan(0)
-    expect(GEAR.musket.cantMoveAndShoot).toBe(true)
+    expect(GEAR.musket.bracedAim).toBe(true)
+    expect('cantMoveAndShoot' in GEAR.musket).toBe(false)
     expect(GEAR.musket.range!).toBeGreaterThan(GEAR['hunting-bow'].range ?? 1)
   })
 })

@@ -15,7 +15,7 @@
  * before the aiming game.
  * (A hit still rolls for a dodge as usual; the power goes on the damage in strike.ts.)
  */
-import { BULLSEYE_POWER, BULLSEYE_RADIUS, HIT_RADIUS } from '../config/aimingGame'
+import { BULLSEYE_POWER, BULLSEYE_RADIUS, HIT_RADIUS, SECOND_SHOT_HIT_SCALE, SECOND_SHOT_POWER } from '../config/aimingGame'
 import type { BattleUnit } from './units'
 
 /** What the screen measured when the player fired. */
@@ -26,6 +26,8 @@ export interface AimAttempt {
    * Not fired in time counts as far off (the screen sends a big number).
    */
   offCentre: number
+  /** True for the second shot, after the first one missed: easier to hit but weaker (see src/config/aimingGame.ts). */
+  second?: boolean
 }
 
 /** How a shot went: missed (no damage, but the shot was fired), or how strong it is (its damage is multiplied by `power`). */
@@ -38,6 +40,7 @@ export interface AimJudgement {
 const PLAIN_SHOT: AimJudgement = { missed: false, power: 1 }
 const MISSED: AimJudgement = { missed: true, power: 0 }
 const BULLSEYE: AimJudgement = { missed: false, power: BULLSEYE_POWER }
+const SECOND_SHOT_HIT: AimJudgement = { missed: false, power: SECOND_SHOT_POWER }
 
 /** True if the unit's normal attack goes through the aiming game: an adventurer whose attack reaches further than 1 step. */
 export function needsAim(unit: BattleUnit): boolean {
@@ -47,9 +50,16 @@ export function needsAim(unit: BattleUnit): boolean {
 /** How the unit's shot went, from what the screen sent (`aim`, checked here). A melee attack is always a plain hit. */
 export function judgeAim(unit: BattleUnit, aim: unknown): AimJudgement {
   if (!needsAim(unit) || !aim || typeof aim !== 'object') return PLAIN_SHOT
-  const offCentre = readOffCentre(aim as Partial<AimAttempt>)
+  const attempt = aim as Partial<AimAttempt>
+  const offCentre = readOffCentre(attempt)
+  if (attempt.second === true) return judgeSecondShot(offCentre)
   if (offCentre > HIT_RADIUS) return MISSED
   return offCentre <= BULLSEYE_RADIUS ? BULLSEYE : PLAIN_SHOT
+}
+
+/** The second shot: a wider ring counts as a hit, but it's weaker and has no bullseye. */
+function judgeSecondShot(offCentre: number): AimJudgement {
+  return offCentre <= HIT_RADIUS * SECOND_SHOT_HIT_SCALE ? SECOND_SHOT_HIT : MISSED
 }
 
 /** The aim's distance, made safe: anything that isn't a real distance (missing, not a number, below 0) counts as forever off. */

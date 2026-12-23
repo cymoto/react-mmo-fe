@@ -127,8 +127,8 @@ describe('weaponRules', () => {
     expect(holding('short-sword')).toEqual({ ...plain, counters: true })
   })
 
-  it('a musket reaches far, uses gunpowder and can’t move and shoot', () => {
-    expect(holding('musket')).toMatchObject({ range: 4, cantMoveAndShoot: true, ammo: { kind: 'gunpowder', perAttack: 1 } })
+  it('a musket reaches far, uses gunpowder, and can move and shoot', () => {
+    expect(holding('musket')).toMatchObject({ range: 4, cantMoveAndShoot: false, ammo: { kind: 'gunpowder', perAttack: 1 } })
   })
 
   it('a lance and shield (and a parrying knife) can parry, but hit only next to you', () => {

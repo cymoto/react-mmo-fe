@@ -18,7 +18,7 @@ describe('describeBonus', () => {
 
   it('describes reach and ammo, with "arrow" for one and the same word for any gunpowder', () => {
     expect(describeBonus('hunting-bow')).toBe('+3 attack, range 2, uses 1 arrow per attack')
-    expect(describeBonus('musket')).toBe("+6 attack, range 4, can't move and shoot, uses 1 gunpowder per attack")
+    expect(describeBonus('musket')).toBe('+6 attack, range 4, steadier aim standing still, uses 1 gunpowder per attack')
     expect(describeBonus('mortar')).toBe(
       "+7 attack, hits with Wisdom, range 5 to 10, fires over mountains, can't move and shoot, no dodging while held, uses 5 gunpowder per attack",
     )
