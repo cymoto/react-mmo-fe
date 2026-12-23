@@ -7,6 +7,7 @@ import { DEFAULT_CHALLENGE_RATING, DEFENSE_PER_CR, HP_GROWTH_PER_CR, POWER_PER_C
 import type { EnemyStats } from '../config/enemies'
 import { TAG_DESCRIPTIONS } from '../battle/ai/tags'
 import { describeAbility } from '../battle/abilities'
+import { REST_HEAL_SHARE, REST_SAFE_STEPS } from '../config/restHeal'
 import { spellNames, type InfoEntry } from './infoEntry'
 
 /** An enemy kind: its fighting numbers, class, what's special about it, and how its AI behaves. */
@@ -49,7 +50,7 @@ function enemyRangeText(stats: EnemyStats): string {
   return stats.minRange > 1 ? `${stats.minRange} to ${stats.range}` : String(stats.range)
 }
 
-/** Only the facts that apply to this kind: its class, ability, shooting rule and spells. */
+/** Only the facts that apply to this kind: its class, ability, shooting rule, spells, and the chaos siren's walking and resting. */
 function enemySpecialFacts(stats: EnemyStats): string[] {
   const facts: string[] = []
   if (stats.enemyClass) facts.push(`Class: ${stats.enemyClass}`)
@@ -59,7 +60,15 @@ function enemySpecialFacts(stats: EnemyStats): string[] {
   if (stats.arcs) facts.push('Shells arc over mountains')
   if (stats.noDodge) facts.push("Can't dodge")
   if (stats.spells.length > 0) facts.push(`Casts ${spellNames(stats.spells)}`)
+  if (stats.passesThroughUnits) facts.push('Passes through anyone in its way (heroes, troops, other enemies), but must stop on an empty tile')
+  if (stats.restHeals) facts.push(restFact())
   return facts
+}
+
+/** The chaos siren's rest heal, with the numbers from src/config/restHeal.ts. */
+function restFact(): string {
+  const percent = Math.round(REST_HEAL_SHARE * 100)
+  return `Rests: on a turn it neither moves nor attacks, heals ${percent}% of its most HP. Once badly hurt with no hero within ${REST_SAFE_STEPS} steps, it stops running and rests`
 }
 
 /** "Behaves: ..." with what each of its AI tags makes it do. */

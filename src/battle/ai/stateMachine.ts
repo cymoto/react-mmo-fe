@@ -11,7 +11,8 @@
  * Picking the mode works in two steps:
  * 1. A waiting sentry keeps waiting until something wakes it up.
  * 2. Otherwise we go through MODE_RULES from the highest priority down and
- *    take the first rule that applies. So a guardian who is also a coward
+ *    take the first rule that applies. So a chaos siren that has run far
+ *    enough rests (priority 110) instead of running on (100), a guardian who is also a coward
  *    flees when badly hurt (priority 100) instead of guarding (priority 80),
  *    and a guardian holds a narrow gap (90) rather than guarding in the open
  *    (80) whenever there's a gap worth holding.
@@ -19,10 +20,11 @@
  * The numbers the rules use (how hurt, how close) live in src/config/ai.ts.
  */
 import { FLEE_AT_HP_SHARE, KITE_WHEN_HERO_WITHIN, SENTRY_WAKE_STEPS } from '../../config/ai'
+import { REST_SAFE_STEPS } from '../../config/restHeal'
 import type { Battle } from '../battleState'
 import { distance } from '../grid'
 import type { BattleUnit } from '../units'
-import { isRanged, livingPlayers, protectedAllies, stepCounter } from './battleView'
+import { isRanged, livingPlayers, protectedAllies, stepCounter, stepsToNearestPlayer } from './battleView'
 import { brainOf, hasTag, type AiMode } from './brain'
 import { chokepointToHold } from './chokepoints'
 
@@ -35,6 +37,7 @@ export interface ModeRule {
 }
 
 export const MODE_RULES: ModeRule[] = [
+  { mode: 'resting', priority: 110, applies: (battle, unit) => wantsToRest(battle, unit) },
   { mode: 'fleeing', priority: 100, applies: (_battle, unit) => wantsToFlee(unit) },
   { mode: 'holding', priority: 90, applies: (battle, unit) => hasGapToHold(battle, unit) },
   { mode: 'guarding', priority: 80, applies: (battle, unit) => hasAlliesToGuard(battle, unit) },
@@ -62,6 +65,14 @@ function rulesHighestPriorityFirst(): ModeRule[] {
 /** A coward runs once it's badly hurt. */
 function wantsToFlee(unit: BattleUnit): boolean {
   return hasTag(unit, 'coward') && isHurtEnoughToFlee(unit)
+}
+
+/**
+ * A coward that heals by resting (the chaos siren) stops running once it's far enough away:
+ * badly hurt, but no adventurer within REST_SAFE_STEPS steps. It then stands still to heal.
+ */
+function wantsToRest(battle: Battle, unit: BattleUnit): boolean {
+  return unit.restHeals === true && wantsToFlee(unit) && stepsToNearestPlayer(battle, unit.tile) > REST_SAFE_STEPS
 }
 
 /** A guardian holds a narrow gap when there's one worth holding (see chokepoints.ts). */

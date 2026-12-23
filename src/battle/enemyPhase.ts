@@ -26,6 +26,8 @@
  *
  * A coward that ran away and ends its turn with nobody from the party close
  * by catches its breath and gets back a little HP (see cowardRest.ts).
+ * A chaos siren that neither walked nor attacked rests and gets back more
+ * (see restHeal.ts). An enemy gets at most one of the two in a turn.
  */
 import { decideTurn, type AiPlan } from './ai/decideTurn'
 import type { AiMode } from './ai/brain'
@@ -34,6 +36,8 @@ import { addLog, findUnit, livingUnits, replaceUnit, type Battle } from './battl
 import { blast, drainLife, drainTargets, regenerate } from './abilities'
 import { poisonTick } from './poison'
 import { catchBreath } from './cowardRest'
+import { canRestInPlace, restInPlace, type TurnDeeds } from './restHeal'
+import { sameTile } from './grid'
 import { hasHeadStart, turnNotesFor, type TurnNotes } from './fightStart'
 import { rollParryArrows, triggersParry, type PendingParry } from './parry'
 import { withChangesScene } from './scenes'
@@ -90,16 +94,26 @@ function enemyAct(battle: Battle, enemyId: string, dice: SeededDice, notes: Turn
   const plan = decideTurn(healed, enemyId, slowedMoveRange(enemy, notes))
   const { battle: walked, enemy: afterWalking } = walkAndRemember(healed, enemy, plan)
   const acted = carryOutPlan(walked, afterWalking, plan, dice, notes, enemiesLeft)
-  return restIfItGotAway(acted, enemyId)
+  return restAtTurnEnd(acted, enemyId, deedsOf(enemy, plan))
+}
+
+/** What the enemy did this turn, for the rest rules: walked off its tile, and hit or cast at someone. */
+function deedsOf(before: BattleUnit, plan: AiPlan): TurnDeeds {
+  return { walked: !sameTile(plan.moveTo, before.tile), attacked: Boolean(plan.targetId || plan.spell) }
 }
 
 /**
- * A coward that ran clear of the party catches its breath at the end of its turn
- * (see cowardRest.ts), with a fight scene so the board shows the "+HP".
+ * The end of an enemy's turn: it may get some HP back, by one rule at most (never both):
+ * - a chaos siren that stayed still all turn rests (see restHeal.ts),
+ * - otherwise, a coward that ran clear of the party catches its breath (see cowardRest.ts).
+ * Each comes with a fight scene so the board shows the "+HP".
  * Not while the turn is paused on a parry or once the battle is over.
  */
-function restIfItGotAway(battle: Battle, enemyId: string): Battle {
+function restAtTurnEnd(battle: Battle, enemyId: string, deeds: TurnDeeds): Battle {
   if (battle.parry || battle.result !== 'fighting') return battle
+  if (canRestInPlace(findUnit(battle, enemyId)!, deeds)) {
+    return withChangesScene(battle, restInPlace(battle, enemyId, deeds), enemyId, 'rests', [], true)
+  }
   return withChangesScene(battle, catchBreath(battle, enemyId), enemyId, 'catches its breath', [], true)
 }
 

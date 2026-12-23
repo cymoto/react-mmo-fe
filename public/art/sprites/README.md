@@ -310,6 +310,7 @@ The same list is in [`layout.json`](layout.json) under `"weapons"` (`row` and `r
 | `bone_hound.png` |
 | `bone_priest.png` |
 | `boss.png` |
+| `chaos_siren.png` |
 | `club_troll.png` |
 | `fire_drake.png` |
 | `giant_spider.png` |
