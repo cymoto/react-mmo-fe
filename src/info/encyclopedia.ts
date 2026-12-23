@@ -26,7 +26,7 @@ export type { InfoEntry } from './infoEntry'
 export { troopEntryId, troopNumbersText } from './troopEntries'
 
 export interface InfoSection {
-  id: 'melee' | 'ranged' | 'secondary' | 'armor' | 'spells' | 'miracles' | 'troops' | 'enemies'
+  id: 'melee' | 'ranged' | 'armor' | 'spells' | 'miracles' | 'troops' | 'enemies'
   title: string
   /** What kind of picture the entries have, so the screen knows where to find it. */
   art: 'gear' | 'spell' | 'troop' | 'enemy'
@@ -40,7 +40,6 @@ export function infoSections(): InfoSection[] {
   return [
     { id: 'melee', title: 'Melee weapons', art: 'gear', entries: gearInSection('melee').map(gearEntry) },
     { id: 'ranged', title: 'Ranged weapons', art: 'gear', entries: gearInSection('ranged').map(gearEntry) },
-    { id: 'secondary', title: 'Secondary weapons', art: 'gear', entries: gearInSection('secondary').map(gearEntry) },
     { id: 'armor', title: 'Armor', art: 'gear', entries: gearInSection('armor').map(gearEntry) },
     { id: 'spells', title: 'Spells', art: 'spell', entries: spellsOfSchool('spell').map(spellEntry) },
     { id: 'miracles', title: 'Miracles', art: 'spell', entries: spellsOfSchool('miracle').map(spellEntry) },

@@ -3,8 +3,7 @@
  * Change a number here and the whole game picks it up.
  *
  * Each line:
- * - name: shown on screen. slot: 'weapon' for main weapons; 'secondary' for the small,
- *   weak ones (SECONDARY_WEAPONS below), which only go in the secondary slot.
+ * - name: shown on screen. slot: always 'weapon' (everyone carries just one weapon).
  * - price: in copper (100 copper = 1 bronze, 100 bronze = 1 silver).
  * - needs: the lowest stats to equip it, like { strength: 3 }.
  * - bonus: what it adds: attack, spellPower, miraclePower or armor.
@@ -20,6 +19,10 @@
  * - ammo: what each attack uses up from the quest's supplies, like 1 arrow.
  *
  * A new weapon also needs a picture: add it to scripts/draw-weapon-art.mjs.
+ *
+ * Later a weapon may get a second kind of attack of its own (like a musket's
+ * bayonet jab). It would be one more field on its line here, read where the
+ * weapon's battle rules are (weaponRules in src/gear/wornGear.ts).
  */
 import type { GearInfo } from '../gear/gear'
 
@@ -81,16 +84,11 @@ export const WEAPONS = {
     bonus: { attack: 2, miraclePower: 2 },
   },
   'great-axe': { name: 'Great axe', slot: 'weapon', price: 8_000, needs: { strength: 6 }, bonus: { attack: 7 } },
-} satisfies Record<string, GearInfo>
-
-/**
- * Secondary weapons: small and weak, carried to switch to in battle. Only these go in the
- * secondary slot, and they can't be the main weapon. (First guesses, see the plan's Open questions.)
- */
-export const SECONDARY_WEAPONS = {
+  // These three used to be secondary weapons, carried to switch to in battle. Now
+  // everyone carries one weapon, so they're ordinary weapons (same numbers and prices).
   'parrying-knife': {
     name: 'Parrying knife',
-    slot: 'secondary',
+    slot: 'weapon',
     price: 1_200,
     needs: { agility: 2 },
     bonus: { attack: 1 },
@@ -100,7 +98,7 @@ export const SECONDARY_WEAPONS = {
   },
   'throwing-knives': {
     name: 'Throwing knives',
-    slot: 'secondary',
+    slot: 'weapon',
     price: 1_500,
     needs: { agility: 3 },
     bonus: { attack: 1 },
@@ -109,7 +107,7 @@ export const SECONDARY_WEAPONS = {
   },
   'hand-crossbow': {
     name: 'Hand crossbow',
-    slot: 'secondary',
+    slot: 'weapon',
     price: 2_000,
     needs: { agility: 2 },
     bonus: { attack: 2 },

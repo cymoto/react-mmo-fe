@@ -41,11 +41,12 @@ describe('upgrading a save to versions 15 to 22 (Barrier, stables, fight scenes,
   })
 
   it('upgrades a version 18 save: a main weapon carried as the secondary goes back to the stash', () => {
-    const adventurer = makeTestAdventurer({ gear: { weapon: 'short-sword', armor: null, secondary: 'hunting-bow' } })
+    const adventurer = { ...makeTestAdventurer(), gear: { weapon: 'short-sword', armor: null, secondary: 'hunting-bow' } }
     const oldSave = JSON.stringify({ ...createNewGame(1000), version: 18, adventurers: [adventurer], stash: ['dagger'] })
     const upgraded = readSave(oldSave)!
     expect(upgraded.version).toBe(SAVE_VERSION)
-    expect(upgraded.adventurers[0].gear).toEqual({ weapon: 'short-sword', armor: null, secondary: null })
+    // (Version 31 then takes the secondary slot away altogether.)
+    expect(upgraded.adventurers[0].gear).toEqual({ weapon: 'short-sword', armor: null })
     expect(upgraded.stash).toEqual(['dagger', 'hunting-bow'])
   })
 

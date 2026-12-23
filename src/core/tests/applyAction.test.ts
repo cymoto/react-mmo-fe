@@ -201,7 +201,6 @@ describe('battle commands', () => {
     { type: 'attackUnit', quest: 'q1', unit: 'a1', target: 'e1', player: LOCAL_PLAYER },
     { type: 'castSpell', quest: 'q1', unit: 'a1', spell: 'firebolt', target: 'e1', player: LOCAL_PLAYER },
     { type: 'castSpellAt', quest: 'q1', unit: 'a1', spell: 'fireball', at: { x: 2, y: 2 }, player: LOCAL_PLAYER },
-    { type: 'switchWeapon', quest: 'q1', unit: 'a1', player: LOCAL_PLAYER },
     { type: 'waitUnit', quest: 'q1', unit: 'a1', player: LOCAL_PLAYER },
     { type: 'endTurn', quest: 'q1', player: LOCAL_PLAYER },
     { type: 'answerParry', quest: 'q1', keys: ['up'], player: LOCAL_PLAYER },

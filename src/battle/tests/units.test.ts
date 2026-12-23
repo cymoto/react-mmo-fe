@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
-import { bossUnit, currentStance, enemyUnit, moveRangeFor, unitFromAdventurer, withPercents } from '../units'
+import { bossUnit, enemyUnit, moveRangeFor, unitFromAdventurer, withPercents } from '../units'
 
 const stats = { strength: 4, intelligence: 3, agility: 5, wisdom: 2, faith: 2, toughness: 3 }
 
@@ -133,32 +133,6 @@ describe('withPercents', () => {
 describe('bossUnit HP', () => {
   it('is never below 1, however much quest events weaken the boss', () => {
     expect(bossUnit('the Bone Abbot', 1, -100, { x: 7, y: 2 }).hp).toBe(1)
-  })
-})
-
-describe('currentStance', () => {
-  it('holds every weapon-made number of the unit, so a switch can put them away', () => {
-    const archer = unitFromAdventurer(
-      makeTestAdventurer({ stats: { ...stats, agility: 5 }, gear: { weapon: 'hunting-bow', armor: null, secondary: null } }),
-      20,
-      {},
-      { x: 0, y: 0 },
-    )
-    expect(currentStance(archer)).toEqual({
-      weapon: 'hunting-bow',
-      attack: archer.attack,
-      spellPower: archer.spellPower,
-      miraclePower: archer.miraclePower,
-      defense: archer.defense,
-      attackRange: 2,
-      minAttackRange: 1,
-      arcs: false,
-      noDodge: false,
-      ammo: { kind: 'arrows', perAttack: 1 },
-      canParry: false,
-      counterAttack: false,
-      cantMoveAndShoot: false,
-    })
   })
 })
 

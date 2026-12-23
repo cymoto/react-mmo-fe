@@ -6,6 +6,8 @@ describe('gearSection', () => {
   it('puts weapons that hit from further than next to you under ranged', () => {
     expect(gearSection('hunting-bow')).toBe('ranged')
     expect(gearSection('musket')).toBe('ranged')
+    // The old secondary weapons are sorted like any other weapon now.
+    expect(gearSection('hand-crossbow')).toBe('ranged')
   })
 
   it('puts every other weapon under melee, staffs and maces included', () => {
@@ -23,9 +25,8 @@ describe('gearSection', () => {
 
 describe('gearInSection', () => {
   it('keeps the armory order inside each section, and every item lands in one', () => {
-    expect(gearInSection('ranged')).toEqual(['hunting-bow', 'musket', 'mortar'])
-    expect(gearInSection('secondary')).toEqual(['parrying-knife', 'throwing-knives', 'hand-crossbow'])
-    const all = [...gearInSection('melee'), ...gearInSection('ranged'), ...gearInSection('secondary'), ...gearInSection('armor')]
+    expect(gearInSection('ranged')).toEqual(['hunting-bow', 'musket', 'mortar', 'throwing-knives', 'hand-crossbow'])
+    const all = [...gearInSection('melee'), ...gearInSection('ranged'), ...gearInSection('armor')]
     expect([...all].sort()).toEqual([...GEAR_IDS].sort())
   })
 })

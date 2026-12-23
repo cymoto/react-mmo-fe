@@ -26,9 +26,10 @@ describe('upgrading a save to version 29 (the lance and shield)', () => {
     const upgraded = readSave(JSON.stringify(oldSave))!
     expect(upgraded.version).toBe(SAVE_VERSION)
     expect(upgraded.stash).toEqual(['lance-and-shield', 'dagger', 'lance-and-shield'])
-    expect(upgraded.adventurers[0].gear).toEqual({ weapon: 'lance-and-shield', armor: 'padded-vest', secondary: null })
+    // (Version 31 then takes the secondary slot and spare weapons away.)
+    expect(upgraded.adventurers[0].gear).toEqual({ weapon: 'lance-and-shield', armor: 'padded-vest' })
     expect(upgraded.recruits[0].gear.weapon).toBe('lance-and-shield')
-    expect(upgraded.activeQuest?.battle?.units[0]).toMatchObject({ weapon: 'lance-and-shield', spareWeapon: { weapon: 'lance-and-shield', attack: 3 } })
+    expect(upgraded.activeQuest?.battle?.units[0]).toEqual({ id: 'a1', weapon: 'lance-and-shield' })
     expect(upgraded.questResult?.loot).toBe('lance-and-shield')
   })
 

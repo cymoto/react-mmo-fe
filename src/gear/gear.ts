@@ -3,8 +3,7 @@
  *
  * There are no classes, so any adventurer can use any item, as long as
  * their stats meet what the item needs (like "Strength 3").
- * Every adventurer has three slots: a main weapon, armor, and a secondary
- * weapon they carry to switch to in battle.
+ * Every adventurer has two slots: one weapon and one suit of armor.
  *
  * Some items have rules of their own:
  * - Armor comes in weights. Light, medium and heavy armor need more
@@ -35,8 +34,8 @@ export * from './gearCatalog'
 export * from './wornGear'
 export * from './gearDescriptions'
 
-/** 'secondary' is for the small weapons that only go in the secondary slot (see src/config/weapons.ts). */
-export type GearSlot = 'weapon' | 'armor' | 'secondary'
+/** Which slot an item goes in: everyone carries one weapon and wears one suit of armor. */
+export type GearSlot = 'weapon' | 'armor'
 
 /** The kinds of bonus gear can give in battle. */
 export type BonusKind = 'attack' | 'spellPower' | 'miraclePower' | 'armor'
@@ -95,21 +94,19 @@ export interface AmmoUse {
 /** The id of an item, like 'short-sword' or 'plate-armor': one of the keys of GEAR. */
 export type GearId = keyof typeof GEAR
 
-/**
- * What one adventurer has equipped: an item id per slot, or null for an
- * empty slot. The secondary weapon is carried, not used: it adds nothing
- * until they switch to it in battle (see switchWeapon in battle/playerTurn.ts).
- */
+/** What one adventurer has equipped: an item id per slot, or null for an empty slot. */
 export interface EquippedGear {
   weapon: GearId | null
   armor: GearId | null
-  secondary?: GearId | null
 }
 
-/** The slots an adventurer has: weapon, armor and secondary. Each item goes only in its own. */
+/** The slots an adventurer has: weapon and armor. Each item goes only in its own. */
 export type EquipSlot = GearSlot
 
-/** The battle rules that come with the main weapon (see weaponRules in wornGear.ts). */
+/**
+ * The battle rules that come with the weapon (see weaponRules in wornGear.ts).
+ * A weapon's own second kind of attack, if one is added later, would go here too.
+ */
 export interface WeaponRules {
   range: number
   minRange: number

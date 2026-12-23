@@ -1,7 +1,7 @@
 /**
- * A parrying knife: a secondary weapon held in the back hand. It's small, with
+ * A parrying knife, held in the back hand (it used to be a secondary weapon). It's small, with
  * a leather grip, a gold pommel, a wide steel guard whose tips hook forward to
- * catch a blade, and a short blade. When the main weapon swings, the knife is
+ * catch a blade, and a short blade. When the hero swings, the knife is
  * held up, point forward, ready to parry; the rest of the time it points down.
  * Colours match its still picture, public/art/gear/parrying-knife.svg.
  *

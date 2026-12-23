@@ -29,7 +29,7 @@ describe('describeBonus', () => {
     expect(describeBonus('parrying-knife')).toBe('+1 attack, hits with Agility, can parry, counter attacks')
   })
 
-  it('describes the secondary weapons too', () => {
+  it('describes the knives and the hand crossbow too', () => {
     expect(describeBonus('throwing-knives')).toBe('+1 attack, hits with Agility, range 2')
     expect(describeBonus('hand-crossbow')).toBe('+2 attack, range 3, uses 1 arrow per attack')
   })

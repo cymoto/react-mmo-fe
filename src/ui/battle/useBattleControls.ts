@@ -57,7 +57,6 @@ import {
   castAtCommand,
   endTurnCommand,
   moveCommand,
-  switchWeaponCommand,
   waitCommand,
   walkCommand,
   type BattleCommand,
@@ -129,8 +128,6 @@ export interface BattleControls {
   /** Pick Attack or a spell from the menu. */
   pickMove: (move: Move) => void
   wait: () => void
-  /** Swap to the adventurer's secondary weapon (or back). It takes no action. */
-  switchWeapon: () => void
   /** Go back one step: from targeting to the menu, from the menu to before the move, or let go. */
   back: () => void
   endTurn: () => void
@@ -296,7 +293,7 @@ function gearInHand(game: Game, unit: BattleUnit): EquippedGear | null {
   return gear ? { ...gear, weapon: unit.weapon } : null
 }
 
-/** The menu's buttons: pick a move, wait, switch weapons, and answer the parry arrow game. (End turn is in the hook.) */
+/** The menu's buttons: pick a move, wait, and answer the parry arrow game. (End turn is in the hook.) */
 function menuButtons(mode: Mode, send: SendBattleAction, setMode: (mode: Mode) => void) {
   /** The adventurer whose menu is open, or null when no menu is open. */
   const menuUnit = menuUnitOf(mode)
@@ -306,12 +303,6 @@ function menuButtons(mode: Mode, send: SendBattleAction, setMode: (mode: Mode) =
       if (!menuUnit) return
       send(waitCommand(menuUnit))
       setMode(idle())
-    },
-    switchWeapon: () => {
-      if (!menuUnit) return
-      send(switchWeaponCommand(menuUnit))
-      // Back to the menu, since what the attack can reach has changed.
-      setMode({ kind: 'acting', unit: menuUnit })
     },
     answerParry: (keys: string[]) => send(answerParryCommand(keys)),
   }

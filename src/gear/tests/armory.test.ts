@@ -17,7 +17,7 @@ const unequip = (adventurer: string, slot: string) =>
 const strongStats = { ...makeTestAdventurer().stats, strength: 5 }
 
 /** Nothing in any slot. */
-const noGear: EquippedGear = { weapon: null, armor: null, secondary: null }
+const noGear: EquippedGear = { weapon: null, armor: null }
 
 /** A game with one strong adventurer (a1) wearing `gear`, some copper and the given items in the stash. */
 function gameWith(stash: GearId[] = [], copper = 0, gear: EquippedGear = noGear): GameState {
@@ -116,10 +116,10 @@ describe('unequipGear', () => {
 describe('takeOffUnusableGear', () => {
   it('takes off only the items the adventurer’s stats no longer meet', () => {
     // Strength 1 is too low for the short sword, but the club and the vest need nothing.
-    const weakling = makeTestAdventurer({ gear: { weapon: 'short-sword', armor: 'padded-vest', secondary: null } })
+    const weakling = makeTestAdventurer({ gear: { weapon: 'short-sword', armor: 'padded-vest' } })
     const game = { ...gameWith(), adventurers: [weakling] }
     const after = takeOffUnusableGear(game, weakling)
-    expect(firstAdventurer(after).gear).toEqual({ weapon: null, armor: 'padded-vest', secondary: null })
+    expect(firstAdventurer(after).gear).toEqual({ weapon: null, armor: 'padded-vest' })
     expect(after.stash).toEqual(['short-sword'])
   })
 
@@ -130,12 +130,12 @@ describe('takeOffUnusableGear', () => {
 })
 
 describe('returnAllGear', () => {
-  it('empties every slot, the secondary one too, into the stash in slot order', () => {
-    const gear: EquippedGear = { weapon: 'short-sword', armor: 'padded-vest', secondary: 'parrying-knife' }
+  it('empties both slots into the stash in slot order', () => {
+    const gear: EquippedGear = { weapon: 'short-sword', armor: 'padded-vest' }
     const game = gameWith(['dagger'], 0, gear)
     const after = returnAllGear(game, firstAdventurer(game))
     expect(firstAdventurer(after).gear).toEqual(noGear)
-    expect(after.stash).toEqual(['dagger', 'short-sword', 'padded-vest', 'parrying-knife'])
+    expect(after.stash).toEqual(['dagger', 'short-sword', 'padded-vest'])
   })
 })
 

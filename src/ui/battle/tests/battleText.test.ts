@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { currentMoveRange } from '../../../battle/haste'
 import { SPELLS } from '../../../battle/spells'
-import type { BattleUnit } from '../../../battle/units'
-import { gearInfo } from '../../../gear/gear'
-import { enemyTurnOrderText, poolsText, resultText, spellButtonLabel, statusLine, supplyShortNote, switchWeaponLabel, unitTitle } from '../battleText'
+import { enemyTurnOrderText, poolsText, resultText, spellButtonLabel, statusLine, supplyShortNote, unitTitle } from '../battleText'
 import { testBattle, testEnemy, testUnit } from './fixtures'
 
 const hero = testUnit()
@@ -86,13 +84,6 @@ describe('the menu labels', () => {
   it('names what a spell costs and how it is paid', () => {
     expect(spellButtonLabel('fireball')).toBe(`${SPELLS.fireball.name} (${SPELLS.fireball.cost} MP)`)
     expect(spellButtonLabel('heal')).toBe(`${SPELLS.heal.name} (${SPELLS.heal.cost} Divinity)`)
-  })
-
-  it('names the weapon to switch to, or bare hands', () => {
-    const withDagger = testUnit({ spareWeapon: { weapon: 'dagger' } as BattleUnit['spareWeapon'] })
-    expect(switchWeaponLabel(withDagger)).toBe(`Switch to ${gearInfo('dagger').name}`)
-    const emptyHand = testUnit({ spareWeapon: { weapon: null } as BattleUnit['spareWeapon'] })
-    expect(switchWeaponLabel(emptyHand)).toBe('Switch to bare hands')
   })
 
   it('says what supply is short, only when it is', () => {

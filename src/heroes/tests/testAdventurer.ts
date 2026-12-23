@@ -16,7 +16,7 @@ export function makeTestAdventurer(overrides: Partial<Adventurer> = {}): Adventu
     stats,
     // Unless a test says otherwise, the adventurer started with the stats they have now.
     startingStats: overrides.stats ?? stats,
-    gear: { weapon: null, armor: null, secondary: null },
+    gear: { weapon: null, armor: null },
     deity: null,
     blessingsBought: 0,
     spells: [],

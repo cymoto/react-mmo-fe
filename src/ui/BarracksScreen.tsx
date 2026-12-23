@@ -106,7 +106,7 @@ function LoadoutButton({ item, adventurer, game }: { item: LoadoutItem; adventur
     )
   }
   const label = equipButtonLabel(item)
-  // A secondary weapon goes in the secondary slot by itself, so one Equip button does for everything.
+  // Each item goes in its own slot (weapon or armor) by itself, so one Equip button does for everything.
   return (
     <button type="button" className="buy-button" disabled={label !== 'Equip'} onClick={() => send({ type: 'equipGear', item: item.id })}>
       {label}

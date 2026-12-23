@@ -53,9 +53,8 @@ export interface UnitInfo {
   name: string
   /** null for enemies, which have no levels. */
   level: number | null
-  /** The weapon in hand right now (they may have switched), and the one they carry as a secondary. */
+  /** The one weapon they carry. */
   weapon: GearLine | null
-  secondary: GearLine | null
   armor: GearLine | null
   stats: InfoLine[]
   battle: InfoLine[]
@@ -70,7 +69,6 @@ export function unitInfo(adventurer: Adventurer, unit: BattleUnit): UnitInfo {
     name: adventurer.name,
     level: adventurer.level,
     weapon: gearLine(unit.weapon),
-    secondary: gearLine(unit.spareWeapon?.weapon ?? null),
     armor: gearLine(adventurer.gear.armor),
     stats: statLines(adventurer),
     battle: battleLines(unit),
@@ -89,7 +87,6 @@ export function enemyInfo(unit: BattleUnit): UnitInfo {
     name: unit.name,
     level: null,
     weapon: null,
-    secondary: null,
     armor: null,
     stats: [],
     battle: battleLines(unit),
@@ -122,7 +119,6 @@ export function structureInfo(unit: BattleUnit): UnitInfo {
     name: unit.name,
     level: null,
     weapon: null,
-    secondary: null,
     armor: null,
     stats: [],
     battle: [

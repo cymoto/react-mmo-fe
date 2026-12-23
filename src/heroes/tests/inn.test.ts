@@ -42,7 +42,7 @@ describe('rollRecruit', () => {
   it('starts with nothing yet: no points, gear, deity or spells, and starting stats that match their stats', () => {
     const recruit = rollRecruit(new SeededDice(3), 'a1')
     expect(recruit).toMatchObject({ skillPoints: 0, attributePoints: 0, blessingsBought: 0, deity: null, spells: [] })
-    expect(recruit.gear).toEqual({ weapon: null, armor: null, secondary: null })
+    expect(recruit.gear).toEqual({ weapon: null, armor: null })
     expect(recruit.startingStats).toEqual(recruit.stats)
   })
 
@@ -164,7 +164,7 @@ describe('dismissAdventurer', () => {
     dismissAdventurer(state, testAction('dismissAdventurer', { adventurer: id }) as DismissAdventurerAction)
 
   it('takes the adventurer off the roster and puts their gear back in the stash', () => {
-    const game = gameWithAdventurer({ gear: { weapon: 'dagger', armor: 'leather-armor', secondary: null } })
+    const game = gameWithAdventurer({ gear: { weapon: 'dagger', armor: 'leather-armor' } })
     const after = dismiss(game)
     expect(after.adventurers).toEqual([])
     expect(after.stash).toEqual(['dagger', 'leather-armor'])

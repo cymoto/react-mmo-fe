@@ -68,13 +68,13 @@ describe('upgrading a save to versions 2 to 7 (buildings, the inn, the armory, q
       ...oldAdventurer,
       stats: statsWithoutCharisma,
       startingStats: statsWithoutCharisma,
-      gear: { weapon: null, armor: null, secondary: null },
+      gear: { weapon: null, armor: null },
       deity: null,
       blessingsBought: 0,
       // Version 8 teaches Firebolt to anyone with the Intelligence that used to give it for free.
       spells: ['firebolt'],
     })
-    expect(upgraded?.recruits[0].gear).toEqual({ weapon: null, armor: null, secondary: null })
+    expect(upgraded?.recruits[0].gear).toEqual({ weapon: null, armor: null })
   })
 
   it('upgrades a version 4 save (from before quests) with an empty quest board and no quest under way', () => {

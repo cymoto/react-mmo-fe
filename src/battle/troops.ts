@@ -68,7 +68,7 @@ export function troopAsAdventurer(kind: TroopKind, id: string): Adventurer {
     attributePoints: 0,
     stats: { ...loadout.stats },
     startingStats: { ...loadout.stats },
-    gear: { weapon: loadout.weapon, armor: loadout.armor, secondary: null },
+    gear: { weapon: loadout.weapon, armor: loadout.armor },
     deity: null,
     blessingsBought: 0,
     spells: [...loadout.spells],

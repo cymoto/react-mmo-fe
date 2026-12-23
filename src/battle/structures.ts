@@ -89,7 +89,6 @@ export function structureUnit(kind: StructureKind, id: string, tile: Tile, numbe
     acted: true,
     movedFrom: null,
     weapon: null,
-    spareWeapon: null,
     ability: null,
     ai: null,
     outfit: null,

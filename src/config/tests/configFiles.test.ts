@@ -14,7 +14,7 @@ import { KINGDOM_SPOT, MAP_HEIGHT, MAP_WIDTH, VILLAGE_SPOTS } from '../map'
 import { TRADE_FAIRNESS_MAX, TRADE_FAIRNESS_MIN, TRADE_VALUE_MAX, TRADE_VALUE_MIN } from '../mail'
 import { MIRACLE_CONFIG } from '../miracles'
 import { SPELL_CONFIG } from '../spells'
-import { SECONDARY_WEAPONS, WEAPONS } from '../weapons'
+import { WEAPONS } from '../weapons'
 
 describe('enemies config', () => {
   it('only lists real enemy kinds as minions', () => {
@@ -55,13 +55,12 @@ describe('gear config', () => {
     expect(ARMOR['combat-suit']).toMatchObject({ needs: { agility: 2 }, statBonus: { agility: 2 } })
   })
 
-  it('puts main weapons in the weapon slot and secondary weapons in the secondary slot', () => {
+  it('puts every weapon in the weapon slot (everyone carries one weapon)', () => {
     for (const weapon of Object.values(WEAPONS)) expect(weapon.slot).toBe('weapon')
-    for (const weapon of Object.values(SECONDARY_WEAPONS)) expect(weapon.slot).toBe('secondary')
   })
 
   it('only gives shots to real weapons', () => {
-    const weaponIds = [...Object.keys(WEAPONS), ...Object.keys(SECONDARY_WEAPONS)]
+    const weaponIds = Object.keys(WEAPONS)
     for (const id of Object.keys(WEAPON_EFFECTS)) expect(weaponIds).toContain(id)
   })
 })

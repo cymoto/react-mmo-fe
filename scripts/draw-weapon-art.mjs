@@ -450,7 +450,7 @@ const WEAPONS = {
   'hand-crossbow': handCrossbow,
 }
 
-// --- Secondary weapons: small and light, drawn smaller than the main weapons ---
+// --- Small, light weapons (they used to be secondary weapons), drawn smaller than the others ---
 
 /** A parrying knife: a short blade with a wide, hooked guard for catching blows. */
 function parryingKnife(canvas) {

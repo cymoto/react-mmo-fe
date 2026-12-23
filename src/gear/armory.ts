@@ -3,9 +3,8 @@
  *
  * Bought items go into the stash (state.stash), a shared bag of items nobody
  * is wearing. Equipping moves an item from the stash onto an adventurer, and
- * whatever they wore in that slot goes back into the stash. A weapon can also
- * go in the secondary slot, to switch to in battle. Only secondary weapons (small,
- * weak ones like a parrying knife) go there, and they can't be the main weapon.
+ * whatever they wore in that slot goes back into the stash. Everyone has one
+ * weapon slot and one armor slot.
  *
  * Every rule here takes the game state and gives back a new one (it never
  * changes the old one), so the same action on the same state always gives the same result.
@@ -42,9 +41,9 @@ function canEquipFromStash(state: GameState, adventurer: Adventurer, item: GearI
 }
 
 /**
- * Each item goes only in its own slot: a secondary weapon in the secondary slot,
- * never the main one, and the other way round. The action may leave the slot out
- * (undefined), which is fine; if it names one, it has to be the item's own.
+ * Each item goes only in its own slot: a weapon in the weapon slot, armor in the
+ * armor slot. The action may leave the slot out (undefined), which is fine; if it
+ * names one, it has to be the item's own.
  */
 function isItemsOwnSlot(item: GearId, slot: EquipSlot | undefined): boolean {
   return slot === undefined || slot === gearInfo(item).slot
@@ -52,7 +51,7 @@ function isItemsOwnSlot(item: GearId, slot: EquipSlot | undefined): boolean {
 
 /** Puts the item (taken out of the stash) in the slot, and whatever was there before goes back in the stash. */
 function putOn(state: GameState, adventurer: Adventurer, slot: EquipSlot, item: GearId): GameState {
-  const replaced = adventurer.gear[slot] ?? null
+  const replaced = adventurer.gear[slot]
   const stash = removeOne(state.stash, item)
   const dressed = { ...adventurer, gear: { ...adventurer.gear, [slot]: item } }
   return { ...saveAdventurer(state, dressed), stash: replaced ? [...stash, replaced] : stash }
@@ -77,7 +76,7 @@ export function takeOffUnusableGear(state: GameState, adventurer: Adventurer): G
 /** The slots holding an item the adventurer's stats are too low for. */
 function slotsWithUnusableGear(adventurer: Adventurer): EquipSlot[] {
   return EQUIP_SLOTS.filter((slot) => {
-    const item = adventurer.gear[slot] ?? null
+    const item = adventurer.gear[slot]
     return item !== null && !meetsNeeds(adventurer, item)
   })
 }
@@ -92,7 +91,7 @@ function takeOff(state: GameState, adventurer: Adventurer, slots: readonly Equip
   const removed: GearId[] = []
   const gear = { ...adventurer.gear }
   for (const slot of slots) {
-    const item = gear[slot] ?? null
+    const item = gear[slot]
     if (item) removed.push(item)
     gear[slot] = null
   }

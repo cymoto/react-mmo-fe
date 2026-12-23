@@ -367,11 +367,10 @@ body {
 .item-unusable { opacity: 0.45; }
 
 /* Weapon and armor pictures next to a hired adventurer's name (inn and barracks):
-   the armor figure in the middle, weapons pulled in so they overlap its sides and stay inside the card. */
+   the armor figure in the middle, the weapon pulled in so it overlaps its right side and stays inside the card. */
 .gear-pictures { display: flex; align-items: flex-end; flex: none; }
 .gear-pictures .gear-art { width: 48px; height: 48px; }
 .gear-pictures .gear-art-beside { width: 36px; height: 36px; position: relative; z-index: 1; }
-.gear-pictures .gear-art-left { margin-right: -10px; }
 .gear-pictures .gear-art-right { margin-left: -10px; }
 
 /* The quest board and quest stops. */

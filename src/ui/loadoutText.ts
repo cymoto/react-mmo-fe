@@ -4,11 +4,10 @@
  */
 import type { LoadoutItem } from '../gear/loadout'
 
-/** Like "Wearing it · 1 spare · worn by Bo", or "Their secondary weapon · 0 spare". */
+/** Like "Wearing it · 1 spare · worn by Bo". */
 export function whereItemIs(item: LoadoutItem): string {
   const parts: string[] = []
-  if (item.wornIn === 'secondary') parts.push('Their secondary weapon')
-  else if (item.wornIn) parts.push('Wearing it')
+  if (item.wornIn) parts.push('Wearing it')
   parts.push(`${item.spare} spare`)
   if (item.wornByOthers.length > 0) parts.push(`worn by ${item.wornByOthers.join(', ')}`)
   return parts.join(' · ')

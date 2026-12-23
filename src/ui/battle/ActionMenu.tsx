@@ -1,13 +1,12 @@
 /**
- * The menu after an adventurer has walked: Attack, their spells, Switch
- * weapon (if they carry a secondary one), Wait, Back.
+ * The menu after an adventurer has walked: Attack, their spells, Wait, Back.
  * A button is greyed out when nobody is in range for it, or the party is
  * out of the supply it uses (hovering it says which). Hovering (or tabbing
  * to) Attack or a spell shows its range and who it reaches on the board.
  */
 import type { Battle } from '../../battle/battleState'
 import type { BattleUnit } from '../../battle/units'
-import { spellButtonLabel, supplyShortNote, switchWeaponLabel } from './battleText'
+import { spellButtonLabel, supplyShortNote } from './battleText'
 import { hasAnyUse, type BattleControls, type Move } from './useBattleControls'
 
 export function ActionMenu({ unit, battle, controls }: { unit: BattleUnit; battle: Battle; controls: BattleControls }) {
@@ -34,12 +33,6 @@ export function ActionMenu({ unit, battle, controls }: { unit: BattleUnit; battl
     <div className="button-row battle-menu">
       {moveButton('attack', 'Attack')}
       {unit.spells.map((spell) => moveButton(spell, spellButtonLabel(spell)))}
-      {unit.spareWeapon && (
-        // Switching takes no action: the adventurer can still attack after.
-        <button type="button" className="small-button" onClick={controls.switchWeapon}>
-          {switchWeaponLabel(unit)}
-        </button>
-      )}
       <button type="button" className="small-button" onClick={controls.wait}>
         Wait
       </button>

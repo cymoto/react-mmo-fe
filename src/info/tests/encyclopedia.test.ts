@@ -8,8 +8,8 @@ const sections = infoSections()
 const entry = (section: string, id: string) => sections.find((s) => s.id === section)!.entries.find((e) => e.id === id)!
 
 describe('infoSections', () => {
-  it('lists melee weapons, ranged weapons, secondary weapons, armor, spells, miracles, garrison troops and enemies', () => {
-    expect(sections.map((s) => s.title)).toEqual(['Melee weapons', 'Ranged weapons', 'Secondary weapons', 'Armor', 'Spells', 'Miracles', 'Garrison troops', 'Enemies'])
+  it('lists melee weapons, ranged weapons, armor, spells, miracles, garrison troops and enemies', () => {
+    expect(sections.map((s) => s.title)).toEqual(['Melee weapons', 'Ranged weapons', 'Armor', 'Spells', 'Miracles', 'Garrison troops', 'Enemies'])
   })
 
   it('lists every garrison troop with its gear, battle numbers, price and upkeep', () => {
@@ -92,9 +92,9 @@ describe('infoSections details', () => {
     }
   })
 
-  it('says a secondary weapon only goes in the secondary slot, and a main weapon does not', () => {
-    expect(entry('secondary', 'parrying-knife').facts).toContain('Carried in the secondary slot only, to switch to in battle')
-    expect(entry('melee', 'short-sword').facts.join(' ')).not.toContain('secondary slot')
+  it('lists the old secondary weapons with the other weapons, with no word of a secondary slot', () => {
+    expect(entry('melee', 'parrying-knife').facts.join(' ')).not.toContain('secondary')
+    expect(entry('ranged', 'hand-crossbow').name).toBe('Hand crossbow')
   })
 
   it('says an item with no needs needs nothing', () => {

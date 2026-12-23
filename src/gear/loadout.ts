@@ -28,7 +28,7 @@ export interface LoadoutItem {
   wornByThem: boolean
   /** Names of other adventurers wearing a copy. */
   wornByOthers: string[]
-  /** The slot they have it in (weapon, armor or secondary), or null. */
+  /** The slot they have it in (weapon or armor), or null. */
   wornIn: EquipSlot | null
 }
 
@@ -65,7 +65,7 @@ function countInStash(state: GameState, id: GearId): number {
   return state.stash.filter((item) => item === id).length
 }
 
-/** The adventurers wearing the item (in any slot, the secondary one too). */
+/** The adventurers wearing the item (in either slot). */
 function wearersOf(state: GameState, id: GearId): Adventurer[] {
   return state.adventurers.filter((adventurer) => equippedItems(adventurer).includes(id))
 }

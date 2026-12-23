@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { answerParryCommand, cancelMoveCommand, castAtCommand, endTurnCommand, moveCommand, switchWeaponCommand, waitCommand, walkCommand } from '../battleActions'
+import { answerParryCommand, cancelMoveCommand, castAtCommand, endTurnCommand, moveCommand, waitCommand, walkCommand } from '../battleActions'
 import { testEnemy, testUnit } from './fixtures'
 
 const hero = testUnit({ id: 'a1' })
@@ -20,7 +20,6 @@ describe('the other commands', () => {
     expect(walkCommand('a1', { x: 4, y: 2 })).toEqual({ type: 'moveUnit', unit: 'a1', to: { x: 4, y: 2 } })
     expect(cancelMoveCommand('a1')).toEqual({ type: 'cancelMove', unit: 'a1' })
     expect(waitCommand('a1')).toEqual({ type: 'waitUnit', unit: 'a1' })
-    expect(switchWeaponCommand('a1')).toEqual({ type: 'switchWeapon', unit: 'a1' })
   })
 
   it('an aimed spell names its tile', () => {

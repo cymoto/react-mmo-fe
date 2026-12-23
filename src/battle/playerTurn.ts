@@ -43,9 +43,8 @@ import { startPlayerTurn } from './newTurn'
 import { strike } from './strike'
 import { isStructure } from './structures'
 import { canAfford, paySupplies } from './supplies'
-import { currentStance, type BattleUnit } from './units'
+import type { BattleUnit } from './units'
 import { counterAttack } from './counterAttack'
-import { gearInfo } from '../gear/gear'
 
 // Other files (the screen, the tests) import these from here, so they stay available from playerTurn.ts.
 export { canAttack, inReach } from './reach'
@@ -70,7 +69,7 @@ export function cancelMove(battle: Battle, unitId: string): Battle {
 }
 
 // ---------------------------------------------------------------------------
-// Acting: attack, cast, switch weapons, wait
+// Acting: attack, cast, wait
 // ---------------------------------------------------------------------------
 
 /**
@@ -139,20 +138,6 @@ export function castSpellAt(battle: Battle, unitId: string, spell: string, at: T
 function fizzle(battle: Battle, unit: BattleUnit, spell: SpellId, dice: SeededDice): Battle {
   const flubbed = addLog(replaceUnit(battle, done(unit)), `${unit.name}’s ${SPELLS[spell].name} fizzles. No MP or crystals are used.`)
   return endTurnIfEveryoneActed(flubbed, dice)
-}
-
-/**
- * Swap to the adventurer's secondary weapon, or back. It takes no action, so
- * they can still attack after, but only before they've acted this turn.
- * (A musket picked up after walking still can't shoot that turn.)
- */
-export function switchWeapon(battle: Battle, unitId: string): Battle {
-  const unit = readyAdventurer(battle, unitId)
-  if (!unit || !unit.spareWeapon) return battle
-  // The spare weapon's numbers go into the unit, and the ones in hand are put away as the new spare.
-  const switched = { ...unit, ...unit.spareWeapon, spareWeapon: currentStance(unit) }
-  const weaponName = switched.weapon ? gearInfo(switched.weapon).name : 'bare hands'
-  return addLog(replaceUnit(battle, switched), `${unit.name} switches to the ${weaponName}.`)
 }
 
 /** Do nothing more this turn. */

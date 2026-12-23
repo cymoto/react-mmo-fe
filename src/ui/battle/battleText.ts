@@ -11,7 +11,6 @@ import type { SceneResult } from '../../battle/scenes'
 import { isAimed, SPELLS, type SpellId } from '../../battle/spells'
 import { supplyCost } from '../../battle/supplies'
 import type { BattleUnit } from '../../battle/units'
-import { gearInfo } from '../../gear/gear'
 import { RESOURCE_LABELS } from '../../map/resources'
 import type { Mode, Move } from './battleModes'
 
@@ -95,10 +94,4 @@ export function supplyShortNote(battle: Battle, unit: BattleUnit, move: Move): s
 export function spellButtonLabel(spell: SpellId): string {
   const info = SPELLS[spell]
   return `${info.name} (${info.cost} ${info.pays === 'mp' ? 'MP' : 'Divinity'})`
-}
-
-/** The Switch weapon button: "Switch to Longbow", or "Switch to bare hands" when the other hand is empty. */
-export function switchWeaponLabel(unit: BattleUnit): string {
-  const other = unit.spareWeapon?.weapon
-  return `Switch to ${other ? gearInfo(other).name : 'bare hands'}`
 }

@@ -52,11 +52,11 @@ describe('loadoutItems', () => {
     expect(loadoutItems(game, wearing)[0].wornByOthers).toEqual([])
   })
 
-  it('says which slot they have it in, the secondary weapon slot too', () => {
-    const adventurer = makeTestAdventurer({ stats: { ...makeTestAdventurer().stats, agility: 5, strength: 5 }, gear: { weapon: 'short-sword', armor: null, secondary: 'hand-crossbow' } })
+  it('says which slot they have it in', () => {
+    const adventurer = makeTestAdventurer({ stats: { ...makeTestAdventurer().stats, strength: 5 }, gear: { weapon: 'short-sword', armor: 'padded-vest' } })
     const state = { ...createNewGame(0), adventurers: [adventurer] }
     const items = loadoutItems(state, adventurer)
     expect(items.find((item) => item.id === 'short-sword')?.wornIn).toBe('weapon')
-    expect(items.find((item) => item.id === 'hand-crossbow')?.wornIn).toBe('secondary')
+    expect(items.find((item) => item.id === 'padded-vest')?.wornIn).toBe('armor')
   })
 })

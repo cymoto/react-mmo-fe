@@ -153,7 +153,7 @@ export interface EquipGearAction {
   adventurer: string
   item: string
   /** The slot to put it in. Left out, it goes in its own slot; naming any other slot is refused. */
-  slot?: 'weapon' | 'armor' | 'secondary'
+  slot?: EquipSlot
   player: string
 }
 
@@ -306,13 +306,6 @@ export interface CastSpellAtAction extends BattleTarget {
   player: string
 }
 
-/** Battle: swap to the adventurer's secondary weapon (or back). It takes no action. */
-export interface SwitchWeaponAction extends BattleTarget {
-  type: 'switchWeapon'
-  unit: string
-  player: string
-}
-
 /** Battle: the adventurer does nothing more this turn. */
 export interface WaitUnitAction extends BattleTarget {
   type: 'waitUnit'
@@ -390,7 +383,6 @@ export type Action =
   | CastSpellAction
   | CastSpellAtAction
   | WaitUnitAction
-  | SwitchWeaponAction
   | EndTurnAction
   | AnswerParryAction
   | AcceptTradeAction

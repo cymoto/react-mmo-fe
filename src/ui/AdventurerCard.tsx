@@ -101,22 +101,20 @@ function StatGrid({ adventurer }: { adventurer: Adventurer }) {
 }
 
 /**
- * Their armor as the figure in the middle, the weapon tucked against its right side and the
- * secondary weapon (if any) against its left, so all three fit in the card. An empty slot is
- * an empty box. Hovering shows the item's name.
+ * Their armor as the figure in the middle and their one weapon tucked against its right side,
+ * so both fit in the card. An empty slot is an empty box. Hovering shows the item's name.
  */
 function GearPictures({ adventurer }: { adventurer: Adventurer }) {
   return (
     <div className="gear-pictures">
-      {adventurer.gear.secondary && <GearPicture slot="Secondary" item={adventurer.gear.secondary} side="left" />}
       <GearPicture slot="Armor" item={adventurer.gear.armor} />
       <GearPicture slot="Weapon" item={adventurer.gear.weapon} side="right" />
     </div>
   )
 }
 
-/** One picture. `side` marks a weapon beside the figure, which overlaps the figure's edge a little. */
-function GearPicture({ slot, item, side }: { slot: string; item: GearId | null; side?: 'left' | 'right' }) {
+/** One picture. `side` marks the weapon beside the figure, which overlaps the figure's edge a little. */
+function GearPicture({ slot, item, side }: { slot: string; item: GearId | null; side?: 'right' }) {
   const label = `${slot}: ${nameOrNone(item)}`
   const className = side ? `gear-art gear-art-beside gear-art-${side}` : 'gear-art'
   if (!item) return <span className={`${className} gear-art-empty`} title={label} aria-label={label} />
@@ -140,7 +138,6 @@ function GearAndDeity({ adventurer }: { adventurer: Adventurer }) {
   return (
     <p className="adventurer-gear">
       Weapon: {nameOrNone(weapon)} · Armor: {nameOrNone(armor)}
-      {adventurer.gear.secondary && <> · Secondary: {gearInfo(adventurer.gear.secondary).name}</>}
       <br />
       Deity: {adventurer.deity ? DEITIES[adventurer.deity].name : 'none'}
       {adventurer.spells.length > 0 && (

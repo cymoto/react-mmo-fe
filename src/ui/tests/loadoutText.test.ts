@@ -12,9 +12,9 @@ describe('whereItemIs', () => {
     expect(whereItemIs(item({ spare: 2 }))).toBe('2 spare')
   })
 
-  it('says when they wear it, and in which slot for a secondary weapon', () => {
+  it('says when they wear it', () => {
     expect(whereItemIs(item({ wornIn: 'weapon', spare: 0 }))).toBe('Wearing it · 0 spare')
-    expect(whereItemIs(item({ wornIn: 'secondary', spare: 0 }))).toBe('Their secondary weapon · 0 spare')
+    expect(whereItemIs(item({ wornIn: 'armor', spare: 0 }))).toBe('Wearing it · 0 spare')
   })
 
   it('names the others wearing a copy', () => {

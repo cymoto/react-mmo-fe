@@ -10,7 +10,7 @@
  */
 import type { Adventurer } from '../heroes/adventurers'
 import { startingBrain, type AiBrain } from './ai/brain'
-import { attackPower, effectiveStats, gearBonus, physicalDefense, weaponRules, withSwappedWeapons, type AmmoKind, type GearId } from '../gear/gear'
+import { attackPower, effectiveStats, gearBonus, physicalDefense, weaponRules, type AmmoKind, type GearId } from '../gear/gear'
 import { maxDivinity, maxMp, STAT_NAMES, type Stats } from '../heroes/stats'
 import type { DamageKind } from './combat'
 import { BOSS_BASE_HP, BOSS_HP_PER_ADVENTURER, BOSSES, ENEMIES, type EnemyStats } from './enemies'
@@ -86,10 +86,8 @@ export interface BattleUnit {
   acted: boolean
   /** Where the unit stood before walking this turn, so the move can be taken back before acting. */
   movedFrom: Tile | null
-  /** The weapon in an adventurer's hand right now (for its picture), or null. Enemies have none here. */
+  /** The adventurer's one weapon (for its picture), or null. Enemies have none here. */
   weapon: GearId | null
-  /** An adventurer's secondary weapon, ready to switch to, or null. */
-  spareWeapon: WeaponStance | null
   /** A special enemy's ability, like the wraith's life drain (see abilities.ts), or null. Adventurers have none. */
   ability: EnemyAbility | null
   /** An enemy's AI tags and current mode (see src/battle/ai). Adventurers are controlled by players, so theirs is null. */
@@ -116,8 +114,8 @@ export interface Outfit {
 /** The things on a battle map that have HP but aren't people: the convoy's cart and the gate's doors. */
 export type StructureKind = 'cart' | 'door'
 
-/** Everything about a unit that comes from the weapon in its hand. Switching weapons swaps all of these. */
-export interface WeaponStance {
+/** Everything about a unit that comes from its weapon (and its gear's bonuses), worked out when the battle starts. */
+interface WeaponStance {
   weapon: GearId | null
   attack: number
   spellPower: number
@@ -145,12 +143,6 @@ export function moveRangeFor(agility: number): number {
 /** True while the unit still has HP. A fallen unit stays in the battle with 0 HP. */
 export function isAlive(unit: BattleUnit): boolean {
   return unit.hp > 0
-}
-
-/** The unit's current weapon numbers, so they can be put away when it switches. */
-export function currentStance(unit: BattleUnit): WeaponStance {
-  const { weapon, attack, spellPower, miraclePower, defense, attackRange, minAttackRange, arcs, noDodge, ammo, canParry, counterAttack, cantMoveAndShoot } = unit
-  return { weapon, attack, spellPower, miraclePower, defense, attackRange, minAttackRange, arcs, noDodge, ammo, canParry, counterAttack, cantMoveAndShoot }
 }
 
 // ---------------------------------------------------------------------------
@@ -181,8 +173,6 @@ export function unitFromAdventurer(adventurer: Adventurer, hp: number, bonus: Pa
     divinity,
     maxDivinity: divinity,
     ...weaponStance(adventurer, stats),
-    // The secondary weapon's numbers, worked out now, ready to switch to (see switchWeapon in playerTurn.ts).
-    spareWeapon: adventurer.gear.secondary ? weaponStance(withSwappedWeapons(adventurer), stats) : null,
     resistance: stats.wisdom,
     agility: stats.agility,
     attackKind: 'physical',
@@ -193,7 +183,7 @@ export function unitFromAdventurer(adventurer: Adventurer, hp: number, bonus: Pa
   }
 }
 
-/** The weapon-made numbers for an adventurer holding their main weapon, with these fighting stats. */
+/** The weapon-made numbers for an adventurer holding their weapon, with these fighting stats. */
 function weaponStance(adventurer: Adventurer, stats: Stats): WeaponStance {
   const geared = { ...adventurer, stats }
   const rules = weaponRules(adventurer)
@@ -292,13 +282,12 @@ function unitFromStats(stats: EnemyStats, kind: string, id: string, tile: Tile):
     agility: stats.agility,
     attackKind: stats.attackKind,
     attackRange: stats.range,
-    // Only mortarmen have the mortar's rules. Enemies carry no supplies and no weapons to switch.
+    // Only mortarmen have the mortar's rules. Enemies carry no supplies, and their weapon is in their stats.
     minAttackRange: stats.minRange,
     arcs: stats.arcs,
     noDodge: stats.noDodge,
     ammo: null,
     weapon: null,
-    spareWeapon: null,
     ability: stats.ability,
     moveRange: stats.move,
     spells: [...stats.spells],

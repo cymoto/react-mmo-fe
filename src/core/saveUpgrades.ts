@@ -40,6 +40,7 @@ import {
 } from './saveUpgrades/versions23to28'
 import { upgradeToVersion29 } from './saveUpgrades/version29'
 import { upgradeToVersion30 } from './saveUpgrades/version30'
+import { upgradeToVersion31 } from './saveUpgrades/version31'
 
 /** One upgrade step: a save of one version in, the same save at the next version out. */
 type UpgradeStep = (data: SaveData) => SaveData
@@ -78,6 +79,7 @@ const UPGRADES: Record<number, UpgradeStep> = {
   27: upgradeToVersion28,
   28: upgradeToVersion29,
   29: upgradeToVersion30,
+  30: upgradeToVersion31,
 }
 
 /** If the data is an older save, fills in what newer versions added, one version at a time. Anything else passes through. */

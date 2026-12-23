@@ -20,7 +20,6 @@ export function UnitInfoPopup({ info, enemy = false, onClose }: { info: UnitInfo
         </button>
       </div>
       {!enemy && <GearRow label="Weapon" item={info.weapon} />}
-      {!enemy && info.secondary && <GearRow label="Secondary weapon" item={info.secondary} />}
       {!enemy && <GearRow label="Armor" item={info.armor} />}
       {info.stats.length > 0 && <LineGrid lines={info.stats} />}
       <LineGrid lines={info.battle} />

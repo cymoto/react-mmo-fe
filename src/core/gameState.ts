@@ -45,8 +45,9 @@ import { STARTING_COPPER } from '../config/startingGame'
  * Version 30 added garrison troops: one garrison per village with a level,
  * troops at home and an escort setting, troops on convoys, fights waiting
  * for the player, how the last fight ended, and troop upkeep.
+ * Version 31 took away the secondary weapon slot: everyone carries one weapon.
  */
-export const SAVE_VERSION = 30
+export const SAVE_VERSION = 31
 
 /** What happened while the game was closed, shown once on Home. */
 export interface AwayEarnings {

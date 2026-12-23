@@ -1,28 +1,26 @@
 /**
  * How the stores group what they sell.
  *
- * The armory has four gear sections (melee weapons, ranged weapons, secondary weapons, armor).
+ * The armory has three gear sections (melee weapons, ranged weapons, armor).
  * The magic academy sells spells and the temple sells miracles. Each screen
  * just asks for its part here.
  */
 import { SPELL_IDS, SPELLS, type SpellId, type SpellInfo } from '../battle/spells'
 import { GEAR_IDS, gearInfo, type GearId, type GearInfo } from './gear'
 
-export type GearSection = 'melee' | 'ranged' | 'secondary' | 'armor'
+export type GearSection = 'melee' | 'ranged' | 'armor'
 
 /** The armory's gear sections, in the order the screen shows them, with their titles. */
 export const GEAR_SECTIONS: { id: GearSection; title: string }[] = [
   { id: 'melee', title: 'Melee weapons' },
   { id: 'ranged', title: 'Ranged weapons' },
-  { id: 'secondary', title: 'Secondary weapons' },
   { id: 'armor', title: 'Armor' },
 ]
 
-/** Armor and secondary weapons have their own sections. A main weapon that hits from further than next to you is ranged; the rest are melee. */
+/** Armor has its own section. A weapon that hits from further than next to you is ranged; the rest are melee. */
 export function gearSection(id: GearId): GearSection {
   const info = gearInfo(id)
-  // The armor and secondary slots share their names with their sections.
-  if (info.slot === 'armor' || info.slot === 'secondary') return info.slot
+  if (info.slot === 'armor') return 'armor'
   return hitsFromAfar(info) ? 'ranged' : 'melee'
 }
 

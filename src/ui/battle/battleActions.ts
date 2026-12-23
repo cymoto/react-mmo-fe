@@ -44,11 +44,6 @@ export function waitCommand(unitId: string): BattleCommand {
   return { type: 'waitUnit', unit: unitId }
 }
 
-/** Swap to the adventurer's secondary weapon (or back). */
-export function switchWeaponCommand(unitId: string): BattleCommand {
-  return { type: 'switchWeapon', unit: unitId }
-}
-
 /** End the party's turn (the enemies go next). */
 export function endTurnCommand(): BattleCommand {
   return { type: 'endTurn' }

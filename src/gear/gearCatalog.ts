@@ -8,24 +8,21 @@
  */
 import type { Adventurer } from '../heroes/adventurers'
 import { ARMOR, ARMOR_WEIGHTS } from '../config/armor'
-import { SECONDARY_WEAPONS, WEAPONS } from '../config/weapons'
+import { WEAPONS } from '../config/weapons'
 import { meetsStatNeeds } from '../heroes/stats'
 import type { ArmorWeight, EquipSlot, GearId, GearInfo } from './gear'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
 export { ARMOR_WEIGHTS }
 
-/** Every item the armory sells, by id: the weapons, the secondary weapons, then the armor (see src/config/weapons.ts and armor.ts). */
-export const GEAR = { ...WEAPONS, ...SECONDARY_WEAPONS, ...ARMOR }
+/** Every item the armory sells, by id: the weapons, then the armor (see src/config/weapons.ts and armor.ts). */
+export const GEAR = { ...WEAPONS, ...ARMOR }
 
 /** Every item id, in the order the armory lists them. */
 export const GEAR_IDS = Object.keys(GEAR) as GearId[]
 
-/** The secondary weapons' ids: the only items that go in the secondary slot. */
-export const SECONDARY_IDS = GEAR_IDS.filter((id) => gearInfo(id).slot === 'secondary')
-
-/** Every slot, in the order the rules go through them: main weapon, armor, then the secondary weapon. */
-export const EQUIP_SLOTS: readonly EquipSlot[] = ['weapon', 'armor', 'secondary']
+/** Every slot, in the order the rules go through them: the weapon, then the armor. */
+export const EQUIP_SLOTS: readonly EquipSlot[] = ['weapon', 'armor']
 
 /** True if the text is the name of a slot. Actions come in as plain data, so the rules check. */
 export function isEquipSlot(slot: string): slot is EquipSlot {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ENEMIES } from '../../config/enemies'
-import { WEAPONS, SECONDARY_WEAPONS } from '../../config/weapons'
+import { WEAPONS } from '../../config/weapons'
 import { SeededDice } from '../../core/random'
 import { findUnit } from '../battleState'
 import { runEnemyPhase } from '../enemyPhase'
@@ -81,7 +81,7 @@ describe('who has a counter attack', () => {
     expect(WEAPONS['wooden-club'].counters).toBe(true)
     expect(WEAPONS['short-sword'].counters).toBe(true)
     expect(WEAPONS['lance-and-shield'].counters).toBe(true)
-    expect(SECONDARY_WEAPONS['parrying-knife'].counters).toBe(true)
+    expect(WEAPONS['parrying-knife'].counters).toBe(true)
     expect('counters' in WEAPONS.musket).toBe(false)
     expect('counters' in WEAPONS['great-axe']).toBe(false)
   })

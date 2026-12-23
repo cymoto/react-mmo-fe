@@ -49,7 +49,7 @@ export function newAdventurer(id: string, name: string, stats: Stats): Adventure
     stats,
     // A respec puts stats back to these, so they start as the stats they were hired with.
     startingStats: stats,
-    gear: { weapon: null, armor: null, secondary: null },
+    gear: { weapon: null, armor: null },
     deity: null,
     blessingsBought: 0,
     spells: [],

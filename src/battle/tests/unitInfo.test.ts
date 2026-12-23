@@ -14,12 +14,6 @@ describe('unitInfo', () => {
     expect(info.armor).toEqual({ id: 'leather-armor', name: 'Leather armor', detail: '+2 armor, light armor, -1 Agility' })
   })
 
-  it('shows the secondary weapon they carry', () => {
-    const spare = { ...makeTestUnit(), weapon: 'short-sword' as const }
-    const info = unitInfo(makeTestAdventurer(), makeTestUnit({ spareWeapon: { ...spare, weapon: 'short-sword' } as never }))
-    expect(info.secondary?.name).toBe('Short sword')
-  })
-
   it('gives null for an empty slot', () => {
     const info = unitInfo(makeTestAdventurer(), makeTestUnit())
     expect(info.weapon).toBeNull()

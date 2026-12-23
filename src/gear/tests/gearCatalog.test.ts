@@ -9,22 +9,16 @@ import {
   isEquipSlot,
   isGearId,
   meetsNeeds,
-  SECONDARY_IDS,
 } from '../gear'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 
 describe('the gear list', () => {
-  it('has weapons, secondary weapons and armor, and every item has a price above 0', () => {
+  it('has weapons and armor, and every item has a price above 0', () => {
     const slots = new Set(GEAR_IDS.map((id) => GEAR[id].slot))
-    expect(slots).toEqual(new Set(['weapon', 'secondary', 'armor']))
+    expect(slots).toEqual(new Set(['weapon', 'armor']))
     for (const id of GEAR_IDS) {
       expect(GEAR[id].price).toBeGreaterThan(0)
     }
-  })
-
-  it('SECONDARY_IDS lists exactly the items that go in the secondary slot, in the armory’s order', () => {
-    expect(SECONDARY_IDS).toEqual(GEAR_IDS.filter((id) => gearInfo(id).slot === 'secondary'))
-    expect(SECONDARY_IDS).toEqual(['parrying-knife', 'throwing-knives', 'hand-crossbow'])
   })
 })
 
@@ -100,7 +94,7 @@ describe('isGearId and isEquipSlot', () => {
   it('know the real items and slots, and turn away anything else', () => {
     expect(isGearId('short-sword')).toBe(true)
     expect(isGearId('laser-sword')).toBe(false)
-    expect(EQUIP_SLOTS).toEqual(['weapon', 'armor', 'secondary'])
+    expect(EQUIP_SLOTS).toEqual(['weapon', 'armor'])
     for (const slot of EQUIP_SLOTS) expect(isEquipSlot(slot)).toBe(true)
     expect(isEquipSlot('hat')).toBe(false)
   })

@@ -9,7 +9,6 @@ import {
   GEAR,
   physicalDefense,
   weaponRules,
-  withSwappedWeapons,
   wornItems,
   type GearId,
 } from '../gear'
@@ -75,32 +74,17 @@ describe('attackPower', () => {
 })
 
 describe('equippedItems and wornItems', () => {
-  const kitted = makeTestAdventurer({ gear: { weapon: 'short-sword', armor: 'padded-vest', secondary: 'parrying-knife' } })
+  const kitted = makeTestAdventurer({ gear: { weapon: 'short-sword', armor: 'padded-vest' } })
 
-  it('equippedItems lists every filled slot, the secondary weapon too', () => {
-    expect(equippedItems(kitted)).toEqual(['short-sword', 'padded-vest', 'parrying-knife'])
-  })
-
-  it('wornItems leaves out the secondary weapon, because it does nothing until switched to', () => {
+  it('both list the weapon then the armor (everyone carries one weapon, so all of it counts)', () => {
+    expect(equippedItems(kitted)).toEqual(['short-sword', 'padded-vest'])
     expect(wornItems(kitted)).toEqual(['short-sword', 'padded-vest'])
   })
 
-  it('both skip empty slots, and a missing secondary slot (from an old save) counts as empty', () => {
+  it('both skip empty slots', () => {
     const armorOnly = makeTestAdventurer({ gear: { weapon: null, armor: 'padded-vest' } })
     expect(equippedItems(armorOnly)).toEqual(['padded-vest'])
     expect(wornItems(armorOnly)).toEqual(['padded-vest'])
-  })
-})
-
-describe('withSwappedWeapons', () => {
-  it('swaps the main and secondary weapons and keeps the armor', () => {
-    const adventurer = makeTestAdventurer({ gear: { weapon: 'short-sword', armor: 'padded-vest', secondary: 'hand-crossbow' } })
-    expect(withSwappedWeapons(adventurer).gear).toEqual({ weapon: 'hand-crossbow', armor: 'padded-vest', secondary: 'short-sword' })
-  })
-
-  it('leaves the main slot empty when there is no secondary weapon', () => {
-    const adventurer = makeTestAdventurer({ gear: { weapon: 'short-sword', armor: null } })
-    expect(withSwappedWeapons(adventurer).gear).toMatchObject({ weapon: null, secondary: 'short-sword' })
   })
 })
 
@@ -147,11 +131,11 @@ describe('weaponRules', () => {
 })
 
 describe('effectiveStats with more than one item', () => {
-  it('counts the armor but not the secondary weapon', () => {
+  it('counts the weapon and the armor', () => {
     const base = makeTestAdventurer().stats
     const adventurer = makeTestAdventurer({
       stats: { ...base, agility: 5 },
-      gear: { weapon: 'dagger', armor: 'combat-suit', secondary: 'parrying-knife' },
+      gear: { weapon: 'dagger', armor: 'combat-suit' },
     })
     // The combat suit raises Agility by 2 and is cloth, so it costs none.
     expect(effectiveStats(adventurer)).toEqual({ ...base, agility: 7 })

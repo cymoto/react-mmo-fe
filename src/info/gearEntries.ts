@@ -13,7 +13,6 @@ export function gearEntry(id: GearId): InfoEntry {
     name: info.name,
     facts: [
       capitalize(describeBonus(id)),
-      ...(info.slot === 'secondary' ? ['Carried in the secondary slot only, to switch to in battle'] : []),
       `Needs ${describeStatNeeds(info.needs) || 'nothing'}`,
       priceFact(info.price),
     ],

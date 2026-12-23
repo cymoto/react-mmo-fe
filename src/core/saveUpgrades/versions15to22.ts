@@ -3,7 +3,6 @@
  * secondary weapons, the map's tally, Haste, Ice Wall and forests (see
  * ../saveUpgrades.ts for how the steps run, one version at a time).
  */
-import { gearInfo, isGearId } from '../../gear/gear'
 import { emptyTally } from '../../map/worldMap'
 import { eachRecord, eachUnit, eachVillage, isRecord, upgradeBattle, withBattleMap, type SaveData } from '../saveData'
 
@@ -50,9 +49,15 @@ function withOnlySecondaryWeaponCarried(adventurer: SaveData, returned: unknown[
   return { ...adventurer, gear: { ...adventurer.gear, secondary: null } }
 }
 
-/** True for the id of a weapon that belongs in the secondary slot. */
+/**
+ * The weapons that went in the secondary slot in version 19. Written out here (not
+ * taken from the config, where they're plain weapons now) so this upgrade never changes.
+ */
+const VERSION_19_SECONDARY_WEAPONS = ['parrying-knife', 'throwing-knives', 'hand-crossbow']
+
+/** True for the id of a weapon that belonged in the secondary slot. */
 function isSecondaryWeapon(id: string): boolean {
-  return isGearId(id) && gearInfo(id).slot === 'secondary'
+  return VERSION_19_SECONDARY_WEAPONS.includes(id)
 }
 
 /** Version 20: the map starts counting convoys and raids, and an old-style away notice (copper only) is dropped. */

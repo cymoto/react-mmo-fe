@@ -35,16 +35,18 @@ describe('upgrading a save to versions 13 and 14 (the world map, supplies, the s
     const units = [{ id: 'a1', side: 'party' }, { id: 'e1', side: 'enemy', kind: 'wraith' }, { id: 'e2', side: 'enemy', kind: 'skeleton' }]
     const oldSave = JSON.stringify({ ...createNewGame(1000), version: 13, adventurers: [adventurer], activeQuest: { id: 'q1', battle: { units } } })
     const upgraded = readSave(oldSave)!.activeQuest!.battle!.units
-    expect(upgraded[0]).toMatchObject({ weapon: 'short-sword', spareWeapon: null, ability: null })
-    expect(upgraded[1]).toMatchObject({ weapon: null, spareWeapon: null, ability: ENEMIES.wraith.ability })
+    expect(upgraded[0]).toMatchObject({ weapon: 'short-sword', ability: null })
+    expect(upgraded[1]).toMatchObject({ weapon: null, ability: ENEMIES.wraith.ability })
+    // Version 14 gave every unit an empty spare weapon; version 31 took spare weapons away again.
+    expect(upgraded[0]).not.toHaveProperty('spareWeapon')
     expect(upgraded[2].ability).toBeNull()
   })
 
-  it('upgrades a version 13 save: adventurers get an empty secondary weapon slot', () => {
+  it('upgrades a version 13 save: adventurers get an empty secondary weapon slot, which version 31 takes away again', () => {
     const adventurer = makeTestAdventurer({ gear: { weapon: 'short-sword', armor: null } })
     const oldSave = JSON.stringify({ ...createNewGame(1000), version: 13, adventurers: [adventurer] })
     const upgraded = readSave(oldSave)!
     expect(upgraded.version).toBe(SAVE_VERSION)
-    expect(upgraded.adventurers[0].gear).toEqual({ weapon: 'short-sword', armor: null, secondary: null })
+    expect(upgraded.adventurers[0].gear).toEqual({ weapon: 'short-sword', armor: null })
   })
 })

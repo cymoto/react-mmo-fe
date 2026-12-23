@@ -51,7 +51,7 @@ describe('newAdventurer', () => {
 
   it('starts with nothing yet: no experience, points, gear, deity or spells', () => {
     expect(fresh).toMatchObject({ experience: 0, skillPoints: 0, attributePoints: 0, deity: null, blessingsBought: 0, spells: [] })
-    expect(fresh.gear).toEqual({ weapon: null, armor: null, secondary: null })
+    expect(fresh.gear).toEqual({ weapon: null, armor: null })
   })
 
   it('keeps the stats it starts with as the starting stats, for a respec to go back to', () => {

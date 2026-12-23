@@ -1,8 +1,7 @@
 /**
  * Worn gear: what an adventurer's equipped items do for them.
  *
- * Only the main weapon and the armor count here. The secondary weapon is
- * carried, not used, until it's switched to in battle (see withSwappedWeapons).
+ * Everyone has two slots, one weapon and one suit of armor, and both count here.
  *
  * The battle code (battle/units.ts) turns these numbers into a unit on the
  * grid, and garrison troops go through the very same rules (battle/troops.ts
@@ -12,35 +11,20 @@
 import type { Adventurer } from '../heroes/adventurers'
 import { STAT_NAMES, type StatName, type Stats } from '../heroes/stats'
 import { armorAgilityCost, EQUIP_SLOTS, gearInfo } from './gearCatalog'
-import type { BonusKind, EquipSlot, GearId, GearInfo, WeaponRules } from './gear'
+import type { BonusKind, GearId, GearInfo, WeaponRules } from './gear'
 
 // ---------------------------------------------------------------------------
 // Which items are on
 // ---------------------------------------------------------------------------
 
-/** The slots whose items count for bonuses and stats: the secondary weapon doesn't. */
-const SLOTS_IN_USE: readonly EquipSlot[] = ['weapon', 'armor']
-
-/** The ids of what's in the adventurer's slots (the secondary weapon too), skipping empty ones. */
+/** The ids of what's in the adventurer's slots (weapon, then armor), skipping empty ones. */
 export function equippedItems(adventurer: Adventurer): GearId[] {
-  return filledSlots(adventurer, EQUIP_SLOTS)
+  return EQUIP_SLOTS.map((slot) => adventurer.gear[slot]).filter((id): id is GearId => id !== null)
 }
 
-/** The weapon and armor in use: what counts for bonuses and stats. The secondary weapon doesn't. */
+/** The weapon and armor in use: what counts for bonuses and stats. With one weapon each, that's everything equipped. */
 export function wornItems(adventurer: Adventurer): GearId[] {
-  return filledSlots(adventurer, SLOTS_IN_USE)
-}
-
-/** The items in these slots, in the same order, skipping empty slots. */
-function filledSlots(adventurer: Adventurer, slots: readonly EquipSlot[]): GearId[] {
-  // Old saves may have no secondary slot at all (undefined), so treat that as empty too.
-  return slots.map((slot) => adventurer.gear[slot] ?? null).filter((id): id is GearId => id !== null)
-}
-
-/** The adventurer as if they had switched to their secondary weapon (their main one goes to the secondary slot). */
-export function withSwappedWeapons(adventurer: Adventurer): Adventurer {
-  const { weapon, secondary } = adventurer.gear
-  return { ...adventurer, gear: { ...adventurer.gear, weapon: secondary ?? null, secondary: weapon } }
+  return equippedItems(adventurer)
 }
 
 // ---------------------------------------------------------------------------
@@ -108,6 +92,9 @@ export function physicalDefense(adventurer: Adventurer): number {
  * The weapon's rules for battle: how near and far it hits, whether it parries,
  * can move and shoot, arcs, or stops dodging. Bare hands (no weapon) and
  * plain weapons get the defaults: hit the next tile, no special rules.
+ *
+ * This is where a weapon's battle rules are read from its config line, so a
+ * weapon's own second kind of attack (if one is added later) would be read here too.
  */
 export function weaponRules(adventurer: Adventurer): WeaponRules {
   const weapon = adventurer.gear.weapon ? gearInfo(adventurer.gear.weapon) : null

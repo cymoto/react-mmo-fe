@@ -98,7 +98,6 @@ export function applyAction(state: GameState, action: Action): GameState {
     case 'attackUnit':
     case 'castSpell':
     case 'castSpellAt':
-    case 'switchWeapon':
     case 'waitUnit':
     case 'endTurn':
     case 'answerParry':
@@ -110,6 +109,9 @@ export function applyAction(state: GameState, action: Action): GameState {
       return denyTrade(state, action)
     case 'markMailRead':
       return { ...state, mail: markAllRead(state.mail) }
+    // An action this version doesn't know (like the old switchWeapon, from before everyone had one weapon) changes nothing.
+    default:
+      return state
   }
 }
 
