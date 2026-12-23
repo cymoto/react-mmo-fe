@@ -1,0 +1,59 @@
+/**
+ * Judging a shot: how well the player aimed in the aiming game (a crosshair
+ * drifting over the target; they fire with Space, a click or a tap), turned
+ * into a hit, a bullseye, or a miss. The game and its numbers are in
+ * src/config/aimingGame.ts.
+ *
+ * Only an adventurer's ranged attack (a weapon that reaches further than 1
+ * step) goes through the aiming game; a melee swing and every enemy attack hit
+ * as they always have.
+ *
+ * The screen runs the game and measures it; the rules only get the plain
+ * number (an AimAttempt) with the attack command. Since a command can come
+ * from anywhere, the number is checked here: anything that makes no sense
+ * counts as a miss. No aim at all (old callers) is a plain shot at 1x, as
+ * before the aiming game.
+ * (A hit still rolls for a dodge as usual; the power goes on the damage in strike.ts.)
+ */
+import { BULLSEYE_POWER, BULLSEYE_RADIUS, HIT_RADIUS } from '../config/aimingGame'
+import type { BattleUnit } from './units'
+
+/** What the screen measured when the player fired. */
+export interface AimAttempt {
+  /**
+   * How far the crosshair was from the middle of the target when fired, in
+   * target sizes (1 is the width of the target's picture; 0 is dead centre).
+   * Not fired in time counts as far off (the screen sends a big number).
+   */
+  offCentre: number
+}
+
+/** How a shot went: missed (no damage, but the shot was fired), or how strong it is (its damage is multiplied by `power`). */
+export interface AimJudgement {
+  missed: boolean
+  power: number
+}
+
+/** A shot with no aiming game: it goes ahead as before, at 1x. */
+const PLAIN_SHOT: AimJudgement = { missed: false, power: 1 }
+const MISSED: AimJudgement = { missed: true, power: 0 }
+const BULLSEYE: AimJudgement = { missed: false, power: BULLSEYE_POWER }
+
+/** True if the unit's normal attack goes through the aiming game: an adventurer whose attack reaches further than 1 step. */
+export function needsAim(unit: BattleUnit): boolean {
+  return unit.side === 'party' && unit.attackRange > 1
+}
+
+/** How the unit's shot went, from what the screen sent (`aim`, checked here). A melee attack is always a plain hit. */
+export function judgeAim(unit: BattleUnit, aim: unknown): AimJudgement {
+  if (!needsAim(unit) || !aim || typeof aim !== 'object') return PLAIN_SHOT
+  const offCentre = readOffCentre(aim as Partial<AimAttempt>)
+  if (offCentre > HIT_RADIUS) return MISSED
+  return offCentre <= BULLSEYE_RADIUS ? BULLSEYE : PLAIN_SHOT
+}
+
+/** The aim's distance, made safe: anything that isn't a real distance (missing, not a number, below 0) counts as forever off. */
+function readOffCentre(aim: Partial<AimAttempt>): number {
+  const value = aim.offCentre
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : Infinity
+}

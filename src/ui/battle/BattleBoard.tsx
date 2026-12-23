@@ -16,6 +16,7 @@ import type { BattleUnit } from '../../battle/units'
 import { playsWalk } from './battleModes'
 import { unitTitle } from './battleText'
 import { allTiles, arrowPoints, enemyTurnNumber, parryKey, partyIndexOf, tileClass, unitBox, unitClasses, unitsOnBoard } from './boardLook'
+import { AimCard } from './AimCard'
 import { CastCard } from './CastCard'
 import { ParryCard, SceneCard } from './FightCard'
 import { useSceneQueue } from './useSceneQueue'
@@ -77,6 +78,8 @@ function FightCards({ battle, controls }: { battle: Battle; controls: BattleCont
   if (scene) return <SceneCard key={scene.id} battle={battle} scene={scene} controls={controls} />
   // A spell waiting on the casting game (see CastCard.tsx).
   if (controls.casting) return <CastCard battle={battle} cast={controls.casting} controls={controls} />
+  // A ranged attack waiting on the aiming game (see AimCard.tsx).
+  if (controls.shot) return <AimCard battle={battle} shot={controls.shot} controls={controls} />
   // The key gives each new parry a fresh card (a fresh jump, fresh presses and a fresh clock):
   // when a component's key changes, React throws the old one away and starts a new one.
   if (battle.parry) return <ParryCard key={parryKey(battle)} battle={battle} parry={battle.parry} controls={controls} />

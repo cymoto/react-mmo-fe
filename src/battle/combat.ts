@@ -43,8 +43,9 @@ export function magicDamageFrom(power: number, target: BattleUnit): number {
 }
 
 /**
- * A spell's damage after the cast's power (how well the casting game went, see castAttempt.ts):
- * multiplied and rounded, at least 1. A power of 1 changes nothing.
+ * A spell's damage after the cast's power (how well the casting game went, see castAttempt.ts),
+ * or a shot's after its aim (a bullseye, see aimAttempt.ts): multiplied and rounded, at least 1.
+ * A power of 1 changes nothing.
  */
 export function poweredAmount(amount: number, power: number): number {
   return atLeastOne(Math.round(amount * power))

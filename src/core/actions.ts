@@ -13,6 +13,7 @@
  */
 import type { BuildingKind, ResourceKind } from '../map/resources'
 import type { Tile } from '../battle/grid'
+import type { AimAttempt } from '../battle/aimAttempt'
 import type { CastAttempt } from '../battle/castAttempt'
 import type { EquipSlot } from '../gear/gear'
 
@@ -226,6 +227,8 @@ export interface AttackUnitAction {
   unit: string
   /** The enemy's id, like "e2" or "boss". */
   target: string
+  /** How the aiming game went (ranged attacks only; see battle/aimAttempt.ts). Left out, it's a plain attack. */
+  aim?: AimAttempt
   player: string
 }
 

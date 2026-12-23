@@ -21,6 +21,11 @@
  * sends the cast with how the game went (finishCast). While it's up, nothing
  * else can be done.
  *
+ * A normal attack with a ranged weapon (a bow, musket, mortar...) works the
+ * same way: the aiming card pops up first (AimCard.tsx), and when the shot is
+ * fired it sends the attack with where the crosshair was (finishShot). While
+ * it's up, nothing else can be done either, so Escape or End turn can't take back a bad shot.
+ *
  * Clicking an enemy (one you aren't attacking right then) shows its info
  * on the right of the board. Hovering an enemy you can hit with an attack
  * or spell shows the forecast: its dodge chance and the damage you'd do.
@@ -38,6 +43,7 @@ import { canCastAt } from '../../battle/aimedSpells'
 import { findUnit, moveTargets, type Battle } from '../../battle/battleState'
 import type { Tile } from '../../battle/grid'
 import type { Reachable } from '../../battle/paths'
+import type { AimAttempt } from '../../battle/aimAttempt'
 import type { CastAttempt } from '../../battle/castAttempt'
 import type { SpellId } from '../../battle/spells'
 import type { BattleUnit } from '../../battle/units'
@@ -65,6 +71,7 @@ import {
   type Move,
 } from './battleModes'
 import { aimingInfo, forecastAt, isFriendlyMove, livingEnemy, rangeTiles, targetIds, type Forecast } from './battleTargets'
+import { needsAimingGame, shotActionFor, type PendingShot } from './aimCard'
 import { castActionFor, needsCastingGame, type PendingCast } from './castCard'
 import { decideClick, type ClickCommand } from './clickDecision'
 
@@ -122,6 +129,10 @@ export interface BattleControls {
   casting: PendingCast | null
   /** The casting game is done: sends the spell with how it went (the rules cast it, or it fizzles). */
   finishCast: (attempt: CastAttempt) => void
+  /** The ranged attack waiting on the aiming game (the aiming card is up), or null. */
+  shot: PendingShot | null
+  /** The aiming game is done: sends the attack with where the shot went (the rules hit, or it misses). */
+  finishShot: (aim: AimAttempt) => void
 }
 
 /** Sends one battle action to the rules, with the quest's id and the player filled in. */
@@ -133,10 +144,12 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
   const [chosen, setMode] = useState<Mode>(idle)
   const [inspectedId, setInspectedId] = useState<string | null>(null)
   const [castChosen, setCasting] = useState<PendingCast | null>(null)
-  // The pending spell only counts while the battle is on and its caster is still there, so a card can never get stuck.
+  const [shotChosen, setShot] = useState<PendingShot | null>(null)
+  // The pending spell or shot only counts while the battle is on and its caster is still there, so a card can never get stuck.
   const casting = castChosen && battle.result === 'fighting' && findUnit(battle, castChosen.unit) ? castChosen : null
-  // While the casting card is up nobody is picked, so no menu shows and nothing on the grid reacts.
-  const mode = casting ? idle() : currentMode(chosen, battle)
+  const shot = shotChosen && battle.result === 'fighting' && findUnit(battle, shotChosen.unit) ? shotChosen : null
+  // While the casting or aiming card is up nobody is picked, so no menu shows and nothing on the grid reacts.
+  const mode = casting || shot ? idle() : currentMode(chosen, battle)
   const selected = 'unit' in mode ? findUnit(battle, mode.unit) : undefined
   const reachable: Reachable = mode.kind === 'moving' && selected ? moveTargets(battle, selected) : new Map()
 
@@ -154,9 +167,10 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
     setMode(idle())
   }
 
-  /** Uses a move on a unit: a spell starts the casting game first, anything else is sent straight away. */
+  /** Uses a move on a unit: a spell starts the casting game first, a ranged attack the aiming game, anything else is sent straight away. */
   const actOn = (unit: BattleUnit, move: Move, target: BattleUnit) => {
     if (needsCastingGame(move)) setCasting({ unit: unit.id, spell: move, target: target.id })
+    else if (needsAimingGame(unit, move)) setShot({ unit: unit.id, target: target.id })
     else sendMove(send, unit, move, target)
     setMode(idle())
   }
@@ -166,6 +180,13 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
     if (!casting) return
     send(castActionFor(casting, attempt))
     setCasting(null)
+  }
+
+  /** The aiming card is done: send the attack with where the shot went. */
+  const finishShot = (aim: AimAttempt) => {
+    if (!shot) return
+    send(shotActionFor(shot, aim))
+    setShot(null)
   }
 
   /** Does what decideClick said a click means. */
@@ -226,14 +247,16 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
     clickTile: (tile) => carryOut(decideClick({ battle, mode, selected, reachable, targets, aiming }, tile)),
     back: () => goBack(stepBack(mode)),
     ...menuButtons(mode, send, setMode),
-    // End turn waits until the casting card is done.
+    // End turn waits until the casting or aiming card is done.
     endTurn: () => {
-      if (casting) return
+      if (casting || shot) return
       send({ type: 'endTurn' })
       setMode(idle())
     },
     casting,
     finishCast,
+    shot,
+    finishShot,
   }
 }
 
@@ -247,7 +270,7 @@ function shownRange(battle: Battle, mode: Mode, unit: BattleUnit | undefined): {
   return { tiles: rangeTiles(battle, unit, move), friendly: isFriendlyMove(move) }
 }
 
-/** Sends a normal attack, or a spell cast on one unit (a miracle; spells go through the casting card first). */
+/** Sends a normal attack (a melee one; ranged ones go through the aiming card first), or a spell cast on one unit (a miracle; spells go through the casting card first). */
 function sendMove(send: SendBattleAction, unit: BattleUnit, move: Move, target: BattleUnit): void {
   if (move === 'attack') send({ type: 'attackUnit', unit: unit.id, target: target.id })
   else send({ type: 'castSpell', unit: unit.id, spell: move, target: target.id })

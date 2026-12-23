@@ -13,7 +13,7 @@
  *
  * Its look is in castCard.css.
  */
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { Battle } from '../../battle/battleState'
 import { incantationFor } from '../../battle/incantation'
 import { SPELLS } from '../../battle/spells'
@@ -24,6 +24,7 @@ import { wordLetters } from './castTyping'
 import { FightStage, Fighter } from './FightCard'
 import type { BattleControls } from './useBattleControls'
 import { useCastingGame, type CastingGame } from './useCastingGame'
+import { useSpaceKey } from './useSpaceKey'
 import './castCard.css'
 
 /** The circle's size in the SVG's own units (its viewBox runs from -50 to 50). */
@@ -106,7 +107,7 @@ function TypingStep({ words, game }: { words: string[]; game: CastingGame }) {
 
 /** The circle: the zone (its bright middle is perfect), and the hand sweeping round. Space, a click or a tap stops it. */
 function TimerStep({ game }: { game: CastingGame }) {
-  useSpaceStops(game.stop)
+  useSpaceKey(game.stop)
   const tip = pointOnCircle(game.hand, RING_RADIUS)
   return (
     <div className="cast-game" role="group" aria-label="Stop the hand on the mark">
@@ -121,20 +122,4 @@ function TimerStep({ game }: { game: CastingGame }) {
       </button>
     </div>
   )
-}
-
-/** Space stops the hand. preventDefault stops it scrolling the page or pressing a button that has focus. */
-function useSpaceStops(stop: () => void): void {
-  // The listener is added once, so it calls the newest stop function through a ref.
-  const stopRef = useRef(stop)
-  stopRef.current = stop
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== ' ' || event.repeat) return
-      event.preventDefault()
-      stopRef.current()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
 }

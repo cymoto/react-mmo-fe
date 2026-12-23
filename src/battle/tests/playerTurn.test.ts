@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../../core/random'
 import { findUnit, moveTargets } from '../battleState'
 import { attackUnit, canAttack, cancelMove, castSpell, castSpellAt, endTurn, moveUnit, waitUnit } from '../playerTurn'
+import { HIT_RADIUS } from '../../config/aimingGame'
 import { FAST_LETTERS_PER_SECOND, SLOW_LETTERS_PER_SECOND } from '../../config/castingGame'
 import { incantationFor, incantationLetters } from '../incantation'
 import { makeTestBattle } from './testBattle'
@@ -85,6 +86,43 @@ describe('attackUnit', () => {
     expect(findUnit(after, 'e1')!.hp).toBe(0)
     expect(after.result).toBe('won')
     expect(after.log).toContain('Skeleton falls.')
+  })
+})
+
+describe('attackUnit with the aiming game (ranged attacks)', () => {
+  // Mira with a bow: reach 2, 1 arrow a shot. The skeleton 2 steps away; it never dodges (agility 0).
+  const archer = { ...mira, attackRange: 2, ammo: { kind: 'arrows' as const, perAttack: 1 } }
+  const target = { ...skeleton, tile: { x: 2, y: 0 } }
+  const battle = makeTestBattle([archer, bram, target], { supplies: { gunpowder: 0, arrows: 3, reverence: 0, crystals: 0 } })
+
+  it('hits as before with the crosshair over the target, or with no aim sent', () => {
+    expect(findUnit(attackUnit(battle, 'a1', 'e1', dice(), { offCentre: HIT_RADIUS }), 'e1')!.hp).toBe(12 - 6)
+    expect(findUnit(attackUnit(battle, 'a1', 'e1', dice()), 'e1')!.hp).toBe(12 - 6)
+  })
+
+  it('a bullseye hits a little harder (6 x 1.2 = 7)', () => {
+    expect(findUnit(attackUnit(battle, 'a1', 'e1', dice(), { offCentre: 0 }), 'e1')!.hp).toBe(12 - 7)
+  })
+
+  it('a miss does no damage and shows no fight scene, but uses the arrow and the adventurer’s turn', () => {
+    const after = attackUnit(battle, 'a1', 'e1', dice(), { offCentre: 1 })
+    expect(findUnit(after, 'e1')!.hp).toBe(12)
+    expect(findUnit(after, 'a1')).toMatchObject({ acted: true, moved: true })
+    expect(after.supplies.arrows).toBe(2)
+    expect(after.log).toEqual(['Mira’s shot misses Skeleton.'])
+    expect(after.scenes).toEqual([])
+  })
+
+  it('can only miss a shot that could have been taken', () => {
+    const tooFar = makeTestBattle([archer, bram, skeleton], { supplies: { gunpowder: 0, arrows: 3, reverence: 0, crystals: 0 } })
+    expect(attackUnit(tooFar, 'a1', 'e1', dice(), { offCentre: 1 })).toBe(tooFar)
+    const noArrows = makeTestBattle([archer, bram, target], { supplies: { gunpowder: 0, arrows: 0, reverence: 0, crystals: 0 } })
+    expect(attackUnit(noArrows, 'a1', 'e1', dice(), { offCentre: 1 })).toBe(noArrows)
+  })
+
+  it('leaves melee attacks alone: a sword swing hits whatever the aim says', () => {
+    const nextTo = makeTestBattle([mira, bram, { ...skeleton, tile: { x: 1, y: 0 } }])
+    expect(findUnit(attackUnit(nextTo, 'a1', 'e1', dice(), { offCentre: 5 }), 'e1')!.hp).toBe(12 - 6)
   })
 })
 

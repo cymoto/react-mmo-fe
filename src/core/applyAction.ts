@@ -149,7 +149,7 @@ function applyBattleAction(state: GameState, action: BattleAction): GameState {
     case 'cancelMove':
       return runBattleCommand(state, action.quest, (battle) => cancelMove(battle, action.unit))
     case 'attackUnit':
-      return runBattleCommand(state, action.quest, (battle, dice) => attackUnit(battle, action.unit, action.target, dice))
+      return runBattleCommand(state, action.quest, (battle, dice) => attackUnit(battle, action.unit, action.target, dice, action.aim))
     case 'castSpell':
       return runBattleCommand(state, action.quest, (battle, dice) => castSpell(battle, action.unit, action.spell, action.target, dice, action.attempt))
     case 'castSpellAt':

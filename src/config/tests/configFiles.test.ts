@@ -4,6 +4,7 @@
  * comments say. A typo in a config file then fails here, not in a battle.
  */
 import { describe, expect, it } from 'vitest'
+import { BULLSEYE_RADIUS, CROSSHAIR_WAVES, HIT_RADIUS } from '../aimingGame'
 import { ARMOR, ARMOR_WEIGHTS } from '../armor'
 import { BUILDINGS } from '../buildings'
 import { ENEMY_ATTACK_EFFECTS, EFFECTS, SPELL_EFFECTS, WEAPON_EFFECTS } from '../effects'
@@ -98,5 +99,16 @@ describe('map and mail config', () => {
   it('keeps trade sizes and fairness in order (lowest below highest)', () => {
     expect(TRADE_VALUE_MIN).toBeLessThan(TRADE_VALUE_MAX)
     expect(TRADE_FAIRNESS_MIN).toBeLessThan(TRADE_FAIRNESS_MAX)
+  })
+})
+
+describe('aiming game config', () => {
+  it('has crosshair waves whose shares add up to 1, so the crosshair stays within its reach', () => {
+    const total = CROSSHAIR_WAVES.reduce((sum, wave) => sum + wave.share, 0)
+    expect(total).toBeCloseTo(1)
+  })
+
+  it('has a bullseye inside the hit area', () => {
+    expect(BULLSEYE_RADIUS).toBeLessThan(HIT_RADIUS)
   })
 })

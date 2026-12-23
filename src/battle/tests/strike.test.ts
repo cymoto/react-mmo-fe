@@ -28,7 +28,7 @@ describe('strike', () => {
   })
 
   it('halves the damage (rounding up) while the target is shielded', () => {
-    const struck = strike(makeTestBattle([mira, skeleton]), 'a1', 'e1', noDodge, true)
+    const struck = strike(makeTestBattle([mira, skeleton]), 'a1', 'e1', noDodge, { halved: true })
     expect(findUnit(struck, 'e1')!.hp).toBe(9)
   })
 
@@ -40,8 +40,15 @@ describe('strike', () => {
   })
 
   it('adds no fight scene when told not to (the parry card already showed the attack)', () => {
-    const struck = strike(makeTestBattle([mira, skeleton]), 'a1', 'e1', noDodge, false, false)
+    const struck = strike(makeTestBattle([mira, skeleton]), 'a1', 'e1', noDodge, { showScene: false })
     expect(struck.scenes).toEqual([])
     expect(struck.nextSceneId).toBe(1)
+  })
+
+  it('multiplies the damage by the shot’s power (a bullseye in the aiming game), rounded', () => {
+    // 6 x 1.2 = 7.2, rounded to 7.
+    const struck = strike(makeTestBattle([mira, skeleton]), 'a1', 'e1', noDodge, { power: 1.2 })
+    expect(findUnit(struck, 'e1')!.hp).toBe(12 - 7)
+    expect(struck.log).toEqual(['Mira hits Skeleton for 7.'])
   })
 })

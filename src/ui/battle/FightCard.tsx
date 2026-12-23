@@ -9,7 +9,8 @@
  *   attacker jumps in again for each arrow, or
  * - each one affected shows what happened ("-5", "Dodged", "+8"), then it closes.
  *
- * Future quick-time games go inside this card the same way the parry does.
+ * The other quick-time games (casting a spell in CastCard.tsx, aiming a ranged
+ * attack in AimCard.tsx) are built from the same stage and fighters.
  *
  * The plain parts (background, facing, animation row) are in fightCardLook.ts.
  */
@@ -105,15 +106,25 @@ interface FightStageProps {
   stayPut?: boolean
   /** Change this to play the one acting's jump and attack row again (each parry beat). */
   actorKey?: number
+  /** Called when the card is pressed (a click, or a finger touching it): the aiming card fires with it. */
+  onPress?: () => void
 }
 
 /** The card itself: background, the one acting on the left, the ones affected (children) on the right, and what goes under them. */
-function FightStage({ battle, actor, attackRow, title, terrain, controls, children, below, actorLabel, stayPut = false, actorKey = 0 }: FightStageProps) {
+function FightStage({ battle, actor, attackRow, title, terrain, controls, children, below, actorLabel, stayPut = false, actorKey = 0, onPress }: FightStageProps) {
   // The jump, and the one acting's attack row (played once over it), follow the fight speed setting (see settings.tsx).
   const jumpMs = JUMP_MS * useFightTime()
   return (
     // --jump-time is a CSS variable: the fight-jump animation in index.css reads its length from it.
-    <div className="fight-card" role="dialog" aria-label={title} style={{ '--jump-time': `${jumpMs}ms` } as CSSProperties}>
+    // onPointerDown fires the moment a mouse button or finger goes down (a click waits for it to come back up), which matters
+    // for timing. Only the main button counts (button 0, which a finger is too), so a right-click doesn't press it.
+    <div
+      className="fight-card"
+      role="dialog"
+      aria-label={title}
+      style={{ '--jump-time': `${jumpMs}ms` } as CSSProperties}
+      onPointerDown={onPress && ((event) => event.button === 0 && onPress())}
+    >
       <div className="fight-stage" style={{ backgroundImage: `url('${backgroundFor(terrain)}')` }}>
         <Fighter key={actorKey} battle={battle} unit={actor} role="attacker" controls={controls} row={attackRow} durationMs={jumpMs} label={actorLabel} stayPut={stayPut} />
         <div className="fight-group">{children}</div>
@@ -135,6 +146,8 @@ interface FighterProps {
   durationMs?: number
   /** True for a one acting that doesn't jump (casting on itself). */
   stayPut?: boolean
+  /** Drawn over the fighter, not turned with it (the aiming card's crosshair). */
+  overlay?: ReactNode
 }
 
 /**
@@ -142,12 +155,13 @@ interface FighterProps {
  * the other side (see facesWrongWay). The classes fighter-attacker and fighter-defender are how
  * SceneEffect.tsx finds where the fighters stand, so they must stay.
  */
-function Fighter({ battle, unit, role, controls, label, row, durationMs, stayPut = false }: FighterProps) {
+function Fighter({ battle, unit, role, controls, label, row, durationMs, stayPut = false, overlay }: FighterProps) {
   return (
     <div className={`fighter fighter-${role}${stayPut ? ' fighter-in-place' : ''}`}>
       <div className={facesWrongWay(role, unit.side) ? 'fighter-body fighter-mirrored' : 'fighter-body'}>
         <UnitSprite unit={unit} partyIndex={partyIndexOf(battle, unit.id)} gear={controls.gearOf(unit)} row={row} once={row !== undefined} durationMs={durationMs} />
       </div>
+      {overlay}
       {label && <span className="fighter-label">{label}</span>}
     </div>
   )
@@ -169,5 +183,5 @@ function useAfter(ms: number): boolean {
   return done
 }
 
-// The casting card (CastCard.tsx) is built from the same stage and fighters.
+// The casting card (CastCard.tsx) and the aiming card (AimCard.tsx) are built from the same stage and fighters.
 export { FightStage, Fighter }

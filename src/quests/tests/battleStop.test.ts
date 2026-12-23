@@ -149,6 +149,30 @@ describe('casting a spell through applyAction', () => {
   })
 })
 
+describe('a ranged attack through applyAction', () => {
+  /** The quest's battle swapped for a small one: Mira holds a bow with arrows to spare, and a skeleton stands 2 steps away. */
+  function withArcherBattle(): GameState {
+    const state = toTheBattle()
+    const archer = makeTestUnit({ id: 'a1', name: 'Mira', attackRange: 2, ammo: { kind: 'arrows', perAttack: 1 } })
+    const skeleton = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Skeleton', tile: { x: 2, y: 0 }, hp: 30, maxHp: 30 })
+    const supplies = { gunpowder: 0, arrows: 5, reverence: 0, crystals: 0 }
+    const battle = makeTestBattle([archer, makeTestUnit({ id: 'a2', name: 'Bram', tile: { x: 0, y: 3 } }), skeleton], { supplies })
+    return { ...state, activeQuest: { ...state.activeQuest!, battle } }
+  }
+
+  it('hands the aiming game’s shot to the rules (off the target, it misses but uses the arrow)', () => {
+    const after = send(withArcherBattle(), { type: 'attackUnit', unit: 'a1', target: 'e1', aim: { offCentre: 2 } }).activeQuest!.battle!
+    expect(findUnit(after, 'e1')!.hp).toBe(30)
+    expect(after.supplies.arrows).toBe(4)
+    expect(after.log).toContain('Mira’s shot misses Skeleton.')
+  })
+
+  it('shoots as before when no aim is sent', () => {
+    const after = send(withArcherBattle(), { type: 'attackUnit', unit: 'a1', target: 'e1' }).activeQuest!.battle!
+    expect(findUnit(after, 'e1')!.hp).toBeLessThan(30)
+  })
+})
+
 describe('battleOutcome', () => {
   it('cheers a win and names who fell', () => {
     const battle = toTheBattle().activeQuest!.battle!

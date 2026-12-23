@@ -10,6 +10,10 @@
  * During the enemy turn, a hit on an adventurer with a sword and shield
  * pauses for the parry arrow game; answerParry carries the turn on.
  *
+ * A ranged attack comes with how the aiming game went (see aimAttempt.ts):
+ * a bullseye hits a little harder, and a miss does no damage but still uses
+ * the ammo and the adventurer's turn (the shot was fired).
+ *
  * Casting a spell (not a miracle) comes with how the casting game went (see
  * castAttempt.ts): a good cast hits harder, and a fizzle does nothing and
  * costs no MP or crystals, but still uses the adventurer's turn (so a bad
@@ -33,6 +37,7 @@ import { canAttack } from './reach'
 import { canRevive } from './revive'
 import { canCast, isSpellId, SPELLS, type SpellId } from './spells'
 import { castOnTarget } from './spellCasting'
+import { judgeAim } from './aimAttempt'
 import { judgeSpellCast } from './castAttempt'
 import { startPlayerTurn } from './newTurn'
 import { strike } from './strike'
@@ -66,15 +71,25 @@ export function cancelMove(battle: Battle, unitId: string): Battle {
 // Acting: attack, cast, switch weapons, wait
 // ---------------------------------------------------------------------------
 
-/** A normal attack on an enemy within the adventurer's reach. */
-export function attackUnit(battle: Battle, unitId: string, targetId: string, dice: SeededDice): Battle {
+/**
+ * A normal attack on an enemy within the adventurer's reach.
+ * `aim` is what the screen measured in the aiming game, for a ranged attack (see aimAttempt.ts);
+ * left out, it's a plain attack. A missed shot does no damage, but the ammo and the turn are used.
+ */
+export function attackUnit(battle: Battle, unitId: string, targetId: string, dice: SeededDice, aim?: unknown): Battle {
   const unit = readyAdventurer(battle, unitId)
   const target = findUnit(battle, targetId)
   if (!unit || !target || !canAttack(unit, target, battle.map) || !canAfford(battle, unit, 'attack')) return battle
 
-  const paid = paySupplies(battle, unit, 'attack')
-  const struck = strike(replaceUnit(paid, done(unit)), unit.id, target.id, dice)
-  return endTurnIfEveryoneActed(struck, dice)
+  const shot = judgeAim(unit, aim)
+  const fired = replaceUnit(paySupplies(battle, unit, 'attack'), done(unit))
+  const after = shot.missed ? missedShot(fired, unit, target) : strike(fired, unit.id, target.id, dice, { power: shot.power })
+  return endTurnIfEveryoneActed(after, dice)
+}
+
+/** The shot went wide: nothing happens to the target, it's only logged. (The aiming card already showed the miss, so there's no fight scene.) */
+function missedShot(battle: Battle, unit: BattleUnit, target: BattleUnit): Battle {
+  return addLog(battle, `${unit.name}’s shot misses ${target.name}.`)
 }
 
 /**
@@ -175,7 +190,7 @@ function resolveParry(battle: Battle, parry: PendingParry, keys: readonly string
   if (!attacker || !target || attacker.hp <= 0 || target.hp <= 0) return battle
   if (parryMatches(parry.arrows, keys)) return addLog(battle, `${target.name} parries ${attacker.name}!`)
   // The parry card already showed this attack, so it gets no second fight scene.
-  return strike(battle, attacker.id, target.id, dice, parry.shielded, false)
+  return strike(battle, attacker.id, target.id, dice, { halved: parry.shielded, showScene: false })
 }
 
 /** Once the enemies are done (and not paused on a parry), it's your turn again. */

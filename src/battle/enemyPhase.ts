@@ -115,7 +115,7 @@ function carryOutPlan(battle: Battle, enemy: BattleUnit, plan: AiPlan, dice: See
   if (enemy.ability?.kind === 'blast') return withChangesScene(battle, blast(battle, enemy.id, dice, notes.shielded), enemy.id, 'blows up')
   const target = findUnit(battle, plan.targetId)!
   if (triggersParry(enemy, target)) return startParry(battle, enemy, target, dice, notes, enemiesLeft)
-  return strike(battle, enemy.id, plan.targetId, dice, notes.shielded)
+  return strike(battle, enemy.id, plan.targetId, dice, { halved: notes.shielded })
 }
 
 /** An enemy priest casts its spell (Heal) on the ally the AI picked, if it still can. */

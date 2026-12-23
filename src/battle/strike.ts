@@ -14,22 +14,31 @@ import { blockDamage } from './barrier'
 import type { SeededDice } from '../core/random'
 import { onHit } from './abilities'
 import { addLog, afterHurt, findUnit, replaceUnit, type Battle } from './battleState'
-import { resolveAttack } from './combat'
+import { poweredAmount, resolveAttack } from './combat'
 import { withChangesScene, type SceneResult } from './scenes'
 import { withDamageTaken } from './hitPoints'
 import type { BattleUnit } from './units'
 
+/** Ways to change a strike. Each one left out takes its usual value. */
+export interface StrikeOptions {
+  /** True while the party is shielded (a quest event's "shield" note): the damage is halved. Usually false. */
+  halved?: boolean
+  /** False to add no fight scene for the screen (see scenes.ts): a hit the parry card already showed, so it isn't shown twice. Usually true. */
+  showScene?: boolean
+  /** The damage is multiplied by this (a bullseye in the aiming game, see aimAttempt.ts). Usually 1. */
+  power?: number
+}
+
 /**
  * One unit's normal attack on another: roll for a dodge, take off the damage,
  * write it in the log, and see if the battle is over.
- * `halved` is true while the party is shielded (a quest event's "shield" note).
- * `showScene` adds a fight scene for the screen (see scenes.ts); a hit that the
- * parry card already showed passes false, so it isn't shown twice.
+ * `options` can change it (see StrikeOptions); left out, it's a plain hit with a fight scene.
  */
-export function strike(battle: Battle, attackerId: string, targetId: string, dice: SeededDice, halved = false, showScene = true): Battle {
+export function strike(battle: Battle, attackerId: string, targetId: string, dice: SeededDice, options: StrikeOptions = {}): Battle {
+  const { halved = false, showScene = true, power = 1 } = options
   const attacker = findUnit(battle, attackerId)!
   const target = findUnit(battle, targetId)!
-  const { dodged, damage } = rollStrike(battle, attacker, target, dice, halved)
+  const { dodged, damage } = rollStrike(battle, attacker, target, dice, halved, power)
   const after = dodged ? addLog(battle, `${target.name} dodges ${attacker.name}.`) : landHit(battle, attacker, target, damage)
   if (!showScene) return after
   // The target's own result is named; anyone a boulder's splash or a chill also caught is found by comparing.
@@ -37,10 +46,10 @@ export function strike(battle: Battle, attackerId: string, targetId: string, dic
   return withChangesScene(battle, after, attackerId, 'attacks', [targetResult])
 }
 
-/** Rolls the dodge and the damage, then lets a Barrier take some off. A dodge does 0. */
-function rollStrike(battle: Battle, attacker: BattleUnit, target: BattleUnit, dice: SeededDice, halved: boolean): { dodged: boolean; damage: number } {
+/** Rolls the dodge and the damage, puts the shot's power on it, then lets a Barrier take some off. A dodge does 0. */
+function rollStrike(battle: Battle, attacker: BattleUnit, target: BattleUnit, dice: SeededDice, halved: boolean, power: number): { dodged: boolean; damage: number } {
   const { dodged, damage: rolled } = resolveAttack(attacker, target, dice, halved, battle.map)
-  return { dodged, damage: dodged ? 0 : blockDamage(target, rolled) }
+  return { dodged, damage: dodged ? 0 : blockDamage(target, poweredAmount(rolled, power)) }
 }
 
 /** The hit lands: take off the damage, log it, see who fell, then any ability the attacker has adds to it. */

@@ -63,7 +63,7 @@ function TurnBar({ battle, controls }: { battle: Battle; controls: BattleControl
     <div className="button-row">
       <span className="shop-detail">Turn {battle.turn}. Esc or right-click goes back a step.</span>
       <span className="shop-detail enemy-turn-order">Enemies act in this order: {enemyTurnOrderText(battle)}</span>
-      <button type="button" className="buy-button" onClick={controls.endTurn} disabled={controls.mode.kind === 'walking' || battle.parry !== null || controls.casting !== null}>
+      <button type="button" className="buy-button" onClick={controls.endTurn} disabled={controls.mode.kind === 'walking' || battle.parry !== null || controls.casting !== null || controls.shot !== null}>
         End turn
       </button>
     </div>

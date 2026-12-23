@@ -1,0 +1,31 @@
+/* The aiming card (AimCard.tsx): a crosshair drifting over the target.
+   Colours come from the black and teal variables in src/index.css. */
+
+.aim-game { margin-top: 6px; text-align: center; }
+.aim-step-title { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--teal); }
+
+/* The time left to fire: starts full and shrinks to nothing (the card sets how long). */
+.aim-time-bar { height: 4px; margin: 6px auto 0; max-width: 60%; background: rgba(255, 255, 255, 0.15); border-radius: 2px; overflow: hidden; }
+.aim-time-bar div { height: 100%; background: var(--teal); animation-name: aim-time-shrink; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes aim-time-shrink { from { width: 100%; } to { width: 0%; } }
+
+/* The layer over the target: it covers the target's picture and lets clicks through to the card.
+   Everything in it is placed by its middle (left/top, then pulled back half its own size). */
+.aim-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.aim-zone,
+.aim-bullseye { position: absolute; left: 50%; top: 50%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); }
+/* Where a shot hits: a faint dashed ring. Its width is set by the card from HIT_RADIUS. */
+.aim-zone { border: 2px dashed rgba(94, 234, 212, 0.45); }
+/* The bullseye in its middle (from BULLSEYE_RADIUS). */
+.aim-bullseye { background: rgba(94, 234, 212, 0.35); }
+
+/* The crosshair: a ring with four ticks and a dot. Light while off the target, teal while on it. */
+.aim-crosshair { position: absolute; width: 34%; aspect-ratio: 1; transform: translate(-50%, -50%); overflow: visible; }
+.aim-crosshair circle,
+.aim-crosshair line { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
+.aim-crosshair .aim-crosshair-dot { fill: var(--ink); stroke: none; }
+.aim-crosshair-on circle,
+.aim-crosshair-on line { stroke: var(--teal); }
+.aim-crosshair-on .aim-crosshair-dot { fill: var(--teal); }
+/* A dark edge under the lines so the crosshair shows over any ground. */
+.aim-crosshair { filter: drop-shadow(0 0 1px rgba(6, 10, 11, 0.9)); }
