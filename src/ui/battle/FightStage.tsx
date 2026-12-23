@@ -78,6 +78,8 @@ interface FighterProps {
   stayPut?: boolean
   /** Drawn over the fighter, not turned with it (the aiming card's crosshair). */
   overlay?: ReactNode
+  /** Extra style for the fighter's box (the aiming card slides a swaying target about with it). */
+  style?: CSSProperties
 }
 
 /**
@@ -85,9 +87,9 @@ interface FighterProps {
  * the other side (see facesWrongWay in fightCardLook.ts). The classes fighter-attacker and fighter-defender are how
  * SceneEffect.tsx finds where the fighters stand, so they must stay.
  */
-export function Fighter({ battle, unit, role, controls, label, row, durationMs, stayPut = false, overlay }: FighterProps) {
+export function Fighter({ battle, unit, role, controls, label, row, durationMs, stayPut = false, overlay, style }: FighterProps) {
   return (
-    <div className={fighterClass(role, stayPut)}>
+    <div className={fighterClass(role, stayPut)} style={style}>
       <div className={fighterBodyClass(role, unit)}>
         <UnitSprite unit={unit} partyIndex={partyIndexOf(battle, unit.id)} gear={controls.gearOf(unit)} row={row} once={row !== undefined} durationMs={durationMs} />
       </div>

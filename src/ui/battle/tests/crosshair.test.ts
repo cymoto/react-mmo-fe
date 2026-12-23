@@ -1,7 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { CROSSHAIR_REACH, CROSSHAIR_WAVES, HIT_RADIUS, STEADY_MAX, STEADY_PER_POINT } from '../../../config/aimingGame'
+import {
+  BRACED_MOVED_SHAKE,
+  BRACED_STILL_SHAKE,
+  CROSSHAIR_REACH,
+  CROSSHAIR_WAVES,
+  HIT_RADIUS,
+  POINT_BLANK_SHAKE,
+  SECOND_SHOT_HIT_SCALE,
+  STEADY_MAX,
+  STEADY_PER_POINT,
+  TARGET_SWAY_MAX,
+  TARGET_SWAY_PER_AGILITY,
+} from '../../../config/aimingGame'
 import type { BattleUnit } from '../../../battle/units'
-import { aimSteadiness, aimTimeUp, crosshairAt, crosshairPlacement, isOverTarget, offCentre, randomCrosshairPath, type CrosshairPath } from '../crosshair'
+import { aimShake, aimSteadiness, aimTimeUp, crosshairAt, hitsTree, hitRadius, relativeTo, swayAt, swayReach, treeBand, crosshairPlacement, isOverTarget, offCentre, randomCrosshairPath, type CrosshairPath } from '../crosshair'
 
 /** Random numbers that go round a fixed list, so a test path is always the same. */
 function listRandom(values: number[]): () => number {
@@ -109,8 +121,71 @@ describe('steadier hands (Wisdom for guns, Agility for bows)', () => {
 
   it('a steadier path drifts less far', () => {
     const shaky = randomCrosshairPath(listRandom([0.3, 0.6]))
-    const steady = randomCrosshairPath(listRandom([0.3, 0.6]), 0.25)
+    const steady = randomCrosshairPath(listRandom([0.3, 0.6]), 0.75)
     const furthest = (path: CrosshairPath) => Math.max(...pointsOver(path, 5).map((point) => Math.abs(point.x)))
     expect(furthest(steady)).toBeCloseTo(furthest(shaky) * 0.75)
+  })
+})
+
+describe('aimShake: how far the crosshair drifts, as a multiplier', () => {
+  const unit = (overrides: Record<string, unknown>) =>
+    ({ weapon: 'hunting-bow', ammo: { kind: 'arrows', perAttack: 1 }, resistance: 0, agility: 0, moved: false, tile: { x: 0, y: 0 }, ...overrides }) as unknown as BattleUnit
+  const farTarget = unit({ tile: { x: 3, y: 0 } })
+
+  it('is 1 for a plain shot from afar', () => {
+    expect(aimShake(unit({}), farTarget)).toBe(1)
+  })
+
+  it('a musket is steadier standing still and a lot shakier after walking', () => {
+    const musket = { weapon: 'musket', ammo: { kind: 'gunpowder', perAttack: 1 } }
+    expect(aimShake(unit(musket), farTarget)).toBeCloseTo(BRACED_STILL_SHAKE)
+    expect(aimShake(unit({ ...musket, moved: true }), farTarget)).toBeCloseTo(BRACED_MOVED_SHAKE)
+  })
+
+  it('a target right next to the shooter is harder', () => {
+    expect(aimShake(unit({}), unit({ tile: { x: 1, y: 0 } }))).toBeCloseTo(POINT_BLANK_SHAKE)
+  })
+
+  it('a steady stat makes it smaller', () => {
+    expect(aimShake(unit({ agility: 5 }), farTarget)).toBeCloseTo(1 - 5 * STEADY_PER_POINT)
+  })
+})
+
+describe('a nimble target sways while aimed at', () => {
+  it('sways further with more Agility, up to a limit, and not at all with none', () => {
+    expect(swayReach({ agility: 0 } as BattleUnit)).toBe(0)
+    expect(swayReach({ agility: 4 } as BattleUnit)).toBeCloseTo(4 * TARGET_SWAY_PER_AGILITY)
+    expect(swayReach({ agility: 99 } as BattleUnit)).toBe(TARGET_SWAY_MAX)
+  })
+
+  it('stays within its reach, and starts where its phase says', () => {
+    const sway = { reach: 0.2, phase: 0 }
+    for (let ms = 0; ms < 5000; ms += 50) expect(Math.abs(swayAt(sway, ms, 1).x)).toBeLessThanOrEqual(0.2 + 1e-9)
+    expect(swayAt(sway, 0, 1).x).toBeCloseTo(0)
+  })
+
+  it('the shot is judged from the target, wherever it swayed to', () => {
+    expect(relativeTo({ x: 0.3, y: 0.1 }, { x: 0.2, y: 0.1 })).toEqual({ x: expect.closeTo(0.1), y: expect.closeTo(0) })
+  })
+})
+
+describe('the tree in front of a target in a forest', () => {
+  it('covers a quarter of the target on its side', () => {
+    expect(treeBand('left')).toEqual({ from: -0.5, to: -0.25 })
+    expect(treeBand('right')).toEqual({ from: 0.25, to: 0.5 })
+  })
+
+  it('a shot inside the band hits the tree, outside it does not', () => {
+    expect(hitsTree({ x: -0.3, y: 0 }, 'left')).toBe(true)
+    expect(hitsTree({ x: -0.1, y: 0 }, 'left')).toBe(false)
+    expect(hitsTree({ x: 0.4, y: 0.2 }, 'right')).toBe(true)
+    expect(hitsTree({ x: 0.4, y: 0.2 }, null)).toBe(false)
+  })
+})
+
+describe('hitRadius', () => {
+  it('is wider on the second shot', () => {
+    expect(hitRadius(false)).toBe(HIT_RADIUS)
+    expect(hitRadius(true)).toBeCloseTo(HIT_RADIUS * SECOND_SHOT_HIT_SCALE)
   })
 })

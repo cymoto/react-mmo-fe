@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { HIT_RADIUS } from '../../../config/aimingGame'
-import { aimAttemptOf, aimJudgementOf, aimResultText, aimTitle, firedAt, needsAimingGame, notFired, shotActionFor } from '../aimCard'
+import { afterShot, aimAttemptOf, aimJudgementOf, aimResultText, aimTitle, firedAt, needsAimingGame, notFired, RETRY_TEXT, shotActionFor } from '../aimCard'
 import { testEnemy, testUnit } from './fixtures'
 
 const archer = testUnit({ attackRange: 2 })
@@ -51,12 +51,34 @@ describe('the game\u2019s steps', () => {
   const judgement = { missed: true, power: 0 }
 
   it('has no result while aiming', () => {
-    expect(aimJudgementOf({ kind: 'aiming' })).toBeNull()
-    expect(aimAttemptOf({ kind: 'aiming' })).toBeNull()
+    expect(aimJudgementOf({ kind: 'aiming', second: false })).toBeNull()
+    expect(aimAttemptOf({ kind: 'aiming', second: false })).toBeNull()
   })
 
   it('gives the result and the aim to send once the shot is fired or time ran out', () => {
     expect(aimJudgementOf({ kind: 'result', aim, judgement })).toBe(judgement)
     expect(aimAttemptOf({ kind: 'result', aim, judgement })).toBe(aim)
+  })
+})
+
+describe('the second shot', () => {
+  it('a first shot that misses gives a second try; anything else is the result', () => {
+    const miss = { missed: true, power: 0 }
+    const hit = { missed: false, power: 1 }
+    expect(afterShot(false, notFired(), miss)).toEqual({ kind: 'retry' })
+    expect(afterShot(true, notFired(true), miss)).toEqual({ kind: 'result', aim: notFired(true), judgement: miss })
+    expect(afterShot(false, { offCentre: 0 }, hit)).toEqual({ kind: 'result', aim: { offCentre: 0 }, judgement: hit })
+    expect(aimJudgementOf({ kind: 'retry' })).toBeNull()
+    expect(RETRY_TEXT).toMatch(/one more shot/i)
+  })
+
+  it('marks the second shot and a shot into the tree on the aim sent', () => {
+    expect(firedAt({ x: 0, y: 0 }, true, false)).toEqual({ offCentre: 0, second: true })
+    expect(firedAt({ x: 0, y: 0 }, false, true)).toEqual({ offCentre: 0, hitTree: true })
+    expect(notFired(true)).toMatchObject({ second: true })
+  })
+
+  it('says when the tree took the shot', () => {
+    expect(aimResultText({ missed: true, power: 0, tree: true })).toBe('Hit the tree!')
   })
 })

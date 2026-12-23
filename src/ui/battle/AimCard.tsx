@@ -7,8 +7,11 @@
  * A crosshair drifts around over the target (useAimingGame.ts runs it, and
  * crosshair.ts says where it goes). The faint dashed ring on the target is
  * where a shot hits; its small middle is a bullseye. Space, a click or a tap
- * fires, once. The card then says "On target!", "Bullseye!" or "Missed!" and
- * sends the attack to the rules. A hit then plays its own fight card (with
+ * fires, once. A nimble target (Agility) sways about while it's aimed at, and a
+ * target in a forest has a tree in front of a quarter of it that takes any shot
+ * into it. A missed first shot gets a second try, with a wider ring but less
+ * damage. The card then says "On target!", "Bullseye!", "Hit the tree!" or
+ * "Missed!" and sends the attack to the rules. A hit then plays its own fight card (with
  * the arrow or bullet, and the usual dodge roll), as before.
  *
  * Its look is in aimCard.css.
@@ -17,9 +20,9 @@ import type { CSSProperties } from 'react'
 import { findUnit, type Battle } from '../../battle/battleState'
 import { terrainAt } from '../../battle/scenes'
 import type { BattleUnit } from '../../battle/units'
-import { BULLSEYE_RADIUS, HIT_RADIUS } from '../../config/aimingGame'
-import { aimJudgementOf, aimResultText, aimTitle, type PendingShot } from './aimCard'
-import { crosshairPlacement, isOverTarget, type AimPoint } from './crosshair'
+import { BULLSEYE_RADIUS } from '../../config/aimingGame'
+import { aimJudgementOf, aimResultText, aimTitle, RETRY_TEXT, type PendingShot } from './aimCard'
+import { crosshairPlacement, hitRadius, isInHitRing, relativeTo, treeBand, type AimPoint, type TreeSide } from './crosshair'
 import { Fighter, FightStage } from './FightStage'
 import { TimeBar } from './TimeBar'
 import type { BattleControls } from './useBattleControls'
@@ -36,7 +39,7 @@ export function AimCard({ battle, shot, controls }: { battle: Battle; shot: Pend
 
 /** The card once both fighters are known. (Hooks must run on every draw, so they live here, after the check above.) */
 function AimingStage({ battle, shooter, target, controls }: { battle: Battle; shooter: BattleUnit; target: BattleUnit; controls: BattleControls }) {
-  const game = useAimingGame(shooter, controls.finishShot)
+  const game = useAimingGame(battle, shooter, target, controls.finishShot)
   useSpaceKey(game.fire)
   const result = aimJudgementOf(game.phase)
   return (
@@ -58,32 +61,53 @@ function AimingStage({ battle, shooter, target, controls }: { battle: Battle; sh
         role="defender"
         controls={controls}
         label={result ? aimResultText(result) : undefined}
-        overlay={<AimOverlay point={game.crosshair} />}
+        // The whole target slides as it sways; the overlay inside it moves along (see AimOverlay).
+        style={swayStyle(game.targetOffset)}
+        overlay={<AimOverlay game={game} />}
       />
     </FightStage>
   )
 }
 
-/** Under the fighters while aiming: what to do, and a bar for the time left. */
+/** Under the fighters while aiming: what to do, and a bar for the time left. Between the shots, it says the first one missed. */
 function AimHint({ game }: { game: AimingGame }) {
+  if (game.phase.kind === 'retry') return <p className="aim-step-title aim-retry">{RETRY_TEXT}</p>
   return (
     <div className="aim-game">
-      <p className="aim-step-title">Fire when the crosshair is on target! (Space or tap)</p>
-      {/* The bar shrinks over the time limit. */}
-      <TimeBar className="aim-time-bar" duration={`${game.limitMs}ms`} />
+      <p className="aim-step-title">{game.second ? 'Second shot! Easier to hit, but weaker.' : 'Fire when the crosshair is on target! (Space or tap)'}</p>
+      {/* The bar shrinks over the time limit. A new key on the second shot starts a fresh bar. */}
+      <TimeBar key={game.second ? 'second' : 'first'} className="aim-time-bar" duration={`${game.limitMs}ms`} />
     </div>
   )
 }
 
-/** Over the target: the dashed ring where a shot hits (with its bullseye), and the crosshair. */
-function AimOverlay({ point }: { point: AimPoint }) {
+/** The target's box slid by its sway: 1 target size is the box's whole width (translate's % is of the box itself). */
+function swayStyle(offset: AimPoint): CSSProperties {
+  return { transform: `translate(${offset.x * 100}%, ${offset.y * 100 * (6 / 7)}%)` }
+}
+
+/**
+ * Over the target (inside its box, so it moves as it sways): the dashed ring where a shot hits
+ * (wider on the second shot, which has no bullseye), the tree, and the crosshair. The crosshair and
+ * tree stay put while the target sways, so they're drawn shifted back by the sway.
+ */
+function AimOverlay({ game }: { game: AimingGame }) {
+  const fromTarget = relativeTo(game.crosshair, game.targetOffset)
   return (
     <div className="aim-overlay" aria-hidden="true">
-      <div className="aim-zone" style={sizeAcross(HIT_RADIUS)} />
-      <div className="aim-bullseye" style={sizeAcross(BULLSEYE_RADIUS)} />
-      <Crosshair point={point} />
+      <div className="aim-zone" style={sizeAcross(hitRadius(game.second))} />
+      {!game.second && <div className="aim-bullseye" style={sizeAcross(BULLSEYE_RADIUS)} />}
+      {game.tree && <AimTree side={game.tree} offset={game.targetOffset} />}
+      <Crosshair point={fromTarget} on={isInHitRing(fromTarget, game.second)} />
     </div>
   )
+}
+
+/** The tree in front of a target in a forest, over a quarter of the target's width on its side. */
+function AimTree({ side, offset }: { side: Exclude<TreeSide, null>; offset: AimPoint }) {
+  const band = treeBand(side)
+  const style: CSSProperties = { left: `${50 + (band.from - offset.x) * 100}%`, width: `${(band.to - band.from) * 100}%` }
+  return <img className="aim-tree" src="/art/effects/aim-tree.svg" alt="" style={style} />
 }
 
 /** A circle's width as a share of the target's width: its diameter is twice its radius (a radius of 0.25 is 50%). */
@@ -92,9 +116,9 @@ function sizeAcross(radius: number): CSSProperties {
 }
 
 /** The crosshair: a ring, four ticks and a dot, lit teal while it's on target. */
-function Crosshair({ point }: { point: AimPoint }) {
+function Crosshair({ point, on }: { point: AimPoint; on: boolean }) {
   return (
-    <svg className={isOverTarget(point) ? 'aim-crosshair aim-crosshair-on' : 'aim-crosshair'} style={crosshairPlacement(point)} viewBox="-10 -10 20 20">
+    <svg className={on ? 'aim-crosshair aim-crosshair-on' : 'aim-crosshair'} style={crosshairPlacement(point)} viewBox="-10 -10 20 20">
       <circle r={6} />
       <line x1={-10} y1={0} x2={-3} y2={0} />
       <line x1={3} y1={0} x2={10} y2={0} />

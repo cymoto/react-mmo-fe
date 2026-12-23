@@ -13,7 +13,22 @@
  * line up, wander about smoothly and don't repeat for a long while.
  */
 import type { BattleUnit } from '../../battle/units'
-import { CROSSHAIR_REACH, CROSSHAIR_SPEED_JITTER, CROSSHAIR_WAVES, HIT_RADIUS, STEADY_MAX, STEADY_PER_POINT } from '../../config/aimingGame'
+import {
+  BRACED_MOVED_SHAKE,
+  BRACED_STILL_SHAKE,
+  CROSSHAIR_REACH,
+  CROSSHAIR_SPEED_JITTER,
+  CROSSHAIR_WAVES,
+  HIT_RADIUS,
+  POINT_BLANK_SHAKE,
+  SECOND_SHOT_HIT_SCALE,
+  STEADY_MAX,
+  STEADY_PER_POINT,
+  TARGET_SWAY_MAX,
+  TARGET_SWAY_PER_AGILITY,
+  TARGET_SWAY_PER_SECOND,
+} from '../../config/aimingGame'
+import { distance } from '../../battle/grid'
 import { gearInfo, isGearId } from '../../gear/gearCatalog'
 
 /** A place over the target, in target sizes from its middle. */
@@ -36,7 +51,7 @@ interface Wave {
 export interface CrosshairPath {
   x: Wave[]
   y: Wave[]
-  /** How far it can drift from the middle (in target sizes): CROSSHAIR_REACH, less for a steady shooter. */
+  /** How far it can drift from the middle (in target sizes): CROSSHAIR_REACH times the shot's shake (see aimShake). */
   reach: number
 }
 
@@ -44,8 +59,89 @@ export interface CrosshairPath {
  * A new path for one shot, from a source of random numbers from 0 to 1 (the card uses
  * Math.random, which is fine here: the path is only for show, and the rules judge where the shot went).
  */
-export function randomCrosshairPath(random: () => number, steadiness = 0): CrosshairPath {
-  return { x: randomWaves(random), y: randomWaves(random), reach: CROSSHAIR_REACH * (1 - steadiness) }
+export function randomCrosshairPath(random: () => number, shake = 1): CrosshairPath {
+  return { x: randomWaves(random), y: randomWaves(random), reach: CROSSHAIR_REACH * shake }
+}
+
+/**
+ * How shaky this shot is, as a multiplier on how far the crosshair drifts (1 = as usual).
+ * The numbers are in src/config/aimingGame.ts, and they multiply together:
+ * - a steady stat (Wisdom for guns, Agility for bows) makes it a little smaller (aimSteadiness);
+ * - a braced weapon (the musket) is steadier if the shooter hasn't walked this turn, a lot shakier if they have;
+ * - a target right next to the shooter is harder to aim at (point blank).
+ */
+export function aimShake(shooter: BattleUnit, target: BattleUnit): number {
+  return (1 - aimSteadiness(shooter)) * bracedShake(shooter) * pointBlankShake(shooter, target)
+}
+
+/** A braced weapon's multiplier: steadier standing still, shakier after walking. 1 for every other weapon. */
+function bracedShake(shooter: BattleUnit): number {
+  const weapon = shooter.weapon
+  if (!weapon || !isGearId(weapon) || !gearInfo(weapon).bracedAim) return 1
+  return shooter.moved ? BRACED_MOVED_SHAKE : BRACED_STILL_SHAKE
+}
+
+/** POINT_BLANK_SHAKE for a target on the very next tile, otherwise 1. */
+function pointBlankShake(shooter: BattleUnit, target: BattleUnit): number {
+  return distance(shooter.tile, target.tile) <= 1 ? POINT_BLANK_SHAKE : 1
+}
+
+/** How far a ring a shot has to land in counts as a hit: wider on the second shot (see src/config/aimingGame.ts). */
+export function hitRadius(second: boolean): number {
+  return second ? HIT_RADIUS * SECOND_SHOT_HIT_SCALE : HIT_RADIUS
+}
+
+// ---------------------------------------------------------------------------
+// The target swaying (a nimble target moves about while it's aimed at)
+// ---------------------------------------------------------------------------
+
+/** How a target sways: how far from its spot (in target sizes) and where in its swing it starts (0 to 1). */
+export interface TargetSway {
+  reach: number
+  phase: number
+}
+
+/** How far the target sways: more with more Agility, up to TARGET_SWAY_MAX. */
+export function swayReach(target: BattleUnit): number {
+  return Math.min(TARGET_SWAY_MAX, Math.max(0, target.agility) * TARGET_SWAY_PER_AGILITY)
+}
+
+/** A sway for this target, starting at a random place in its swing (the card uses Math.random: it's only for show). */
+export function randomSway(random: () => number, target: BattleUnit): TargetSway {
+  return { reach: swayReach(target), phase: random() }
+}
+
+/**
+ * Where the swaying target is `elapsedMs` after the card opened, as an offset from its spot:
+ * mostly side to side, with a little bob up and down at twice the speed.
+ */
+export function swayAt(sway: TargetSway, elapsedMs: number, speed: number): AimPoint {
+  const turns = (elapsedMs / 1000) * speed * TARGET_SWAY_PER_SECOND + sway.phase
+  return { x: sway.reach * Math.sin(2 * Math.PI * turns), y: sway.reach * 0.25 * Math.sin(4 * Math.PI * turns) }
+}
+
+/** The crosshair's place measured from the target where it is now (the shot is judged from the target). */
+export function relativeTo(point: AimPoint, targetOffset: AimPoint): AimPoint {
+  return { x: point.x - targetOffset.x, y: point.y - targetOffset.y }
+}
+
+// ---------------------------------------------------------------------------
+// The tree in front of a target in a forest
+// ---------------------------------------------------------------------------
+
+/** Which side of the target the tree stands on, or null when there's no tree. */
+export type TreeSide = 'left' | 'right' | null
+
+/** The quarter of the target's width the tree covers, from its edge in: -0.5 to -0.25 on the left, 0.25 to 0.5 on the right. */
+export function treeBand(side: 'left' | 'right'): { from: number; to: number } {
+  return side === 'left' ? { from: -0.5, to: -0.25 } : { from: 0.25, to: 0.5 }
+}
+
+/** True if a shot at `point` (measured from the target's spot, where the tree stands) hits the tree. */
+export function hitsTree(point: AimPoint, side: TreeSide): boolean {
+  if (!side) return false
+  const band = treeBand(side)
+  return point.x >= band.from && point.x <= band.to
 }
 
 /**
@@ -101,6 +197,11 @@ export function offCentre(point: AimPoint): number {
 /** True if a shot fired now would hit: the crosshair is within HIT_RADIUS of the middle. (The rules check the same, see battle/aimAttempt.ts.) */
 export function isOverTarget(point: AimPoint): boolean {
   return offCentre(point) <= HIT_RADIUS
+}
+
+/** The same, for this shot: the first shot's ring, or the second shot's wider one. */
+export function isInHitRing(point: AimPoint, second: boolean): boolean {
+  return offCentre(point) <= hitRadius(second)
 }
 
 /** True once the time to fire has run out. */
