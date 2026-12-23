@@ -99,11 +99,6 @@ export function excessOver(stored: Resources, stockpile: Resources): { load: Res
   return { load, left }
 }
 
-/** How many items are in the pile, counting every `copperPerItem` copper (100 unless given) as one. Used for a village's raid defense. */
-export function storedItems(pile: Resources, copperPerItem = 100): number {
-  return pile.copper / copperPerItem + SUPPLY_KINDS.reduce((total, kind) => total + pile[kind], 0)
-}
-
 /** True when the pile has nothing in it. */
 export function isEmpty(pile: Resources): boolean {
   return RESOURCE_KINDS.every((kind) => pile[kind] === 0)

@@ -5,7 +5,7 @@ import { roadRaidChance, villageRaidChance } from '../raids'
 import { describeMood, moodEndLine, moodIsOver, moodOutput, moodRaids, moodStartLine, rollVillageEvent, withMood } from '../villageMoods'
 import { villageRates, type Village } from '../villages'
 import { advanceWorld } from '../worldClock'
-import { gameWithFirstVillage, testVillage, withBuildings } from './testMap'
+import { gameWithFirstVillage, testVillage, neverRaided } from './testMap'
 
 const MINUTE = 60 * 1000
 const HOUR = 60 * MINUTE
@@ -15,10 +15,6 @@ function mineVillage(): Village {
   return testVillage({ copperMine: 1 })
 }
 
-/** The same village with so many garrisons that it's never raided, so tests aren't spoiled by a raid. */
-function neverRaided(village: Village): Village {
-  return withBuildings(village, { garrison: 200 })
-}
 
 describe('what a mood does', () => {
   it('a festival makes the village make more, a sickness less', () => {

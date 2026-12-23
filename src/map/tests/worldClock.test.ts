@@ -6,17 +6,28 @@ import { tripSeconds } from '../convoys'
 import { advanceWorld } from '../worldClock'
 import { firstVillageOfNewGame, gameWithFirstVillage, seedsUntil } from './testMap'
 import type { Village } from '../villages'
+import { noTroops } from '../../config/troops'
+
+/** The game with these changes made to its first village. */
+function withFirstVillage(game: GameState, changes: Partial<Village>): GameState {
+  const [first, ...others] = game.map.villages
+  return { ...game, map: { ...game.map, villages: [{ ...first, ...changes }, ...others] } }
+}
 
 /** The time between convoys (30 minutes). */
 const GAP = CONVOY_EVERY_MS
 
-/** A new game at time 0 whose first village has these buildings (and so many garrisons that it's never raided). */
-function gameWith(buildings: Partial<Village['buildings']>, stockpile: Partial<Village['stockpile']> = {}, garrison = 200): GameState {
+/**
+ * A new game at time 0 whose first village has these buildings, and a
+ * garrison at this level (so high by default that it's never raided; 0 for no garrison).
+ */
+function gameWith(buildings: Partial<Village['buildings']>, stockpile: Partial<Village['stockpile']> = {}, garrisonLevel = 200): GameState {
   const first = firstVillageOfNewGame()
   const village: Village = {
     ...first,
-    buildings: { ...first.buildings, garrison, ...buildings },
+    buildings: { ...first.buildings, garrison: garrisonLevel > 0 ? 1 : 0, ...buildings },
     stockpile: { ...first.stockpile, ...stockpile },
+    garrisonLevel,
   }
   return gameWithFirstVillage(village)
 }
@@ -91,10 +102,11 @@ describe('advanceWorld', () => {
     expect(raided.map.tally.raidsLost).toBe(1)
   })
 
-  it('a village that beats off a raid keeps what it has stored', () => {
-    const game = gameWith({ copperMine: 1 }, { copper: 1_000_000 }, 0)
+  it('a village whose troops beat off a raid keeps what it has stored', () => {
+    const guarded = gameWith({ copperMine: 1 }, { copper: 1_000_000 }, 1)
+    const game = withFirstVillage(guarded, { troops: { ...noTroops(), mortarman: 8 } })
     const name = game.map.villages[0].name
-    const defended = firstConvoyTimeWhere(game, (after) => after.map.log.includes(`${name} beat off a raid.`))
+    const defended = firstConvoyTimeWhere(game, (after) => after.map.log.includes(`${name}'s troops beat off a raid.`))
     expect(defended.map.villages[0].stored.copper).toBeCloseTo(GAP / 1000)
     expect(defended.map.tally.raidsBeaten).toBeGreaterThan(0)
   })

@@ -1,19 +1,20 @@
 /**
  * The inbox: the player's mail.
  *
- * For now every letter is a trade offer from another kingdom (see
- * tradeOffers.ts). Each letter has a `kind`, so other kinds of letters
- * (news, quest notes) can be added later next to it.
+ * A letter is a trade offer from another kingdom (see tradeOffers.ts), or
+ * news of a fight: an ambushed convoy or a village under attack (see
+ * fightLetters.ts). Each letter has a `kind` that says which.
  *
  * The inbox keeps its own clock and its own seed:
  * - The clock says how far the mail has been worked out (see mailClock.ts).
  * - The seed is for the mail's own seeded dice. Mail rolls apart from the rest
  *   of the game, so adding mail didn't change how the inn, quests or map roll.
  */
+import type { FightLetter } from './fightLetters'
 import type { TradeOffer } from './tradeOffers'
 
-/** One piece of mail. Only trade offers so far. */
-export type Letter = TradeOffer
+/** One piece of mail: a trade offer or a letter about a fight. Check `kind` (or use isTradeOffer) to tell them apart. */
+export type Letter = TradeOffer | FightLetter
 
 export interface Inbox {
   /** The letters, oldest first. */
@@ -51,7 +52,24 @@ export function withoutLetter(inbox: Inbox, id: string): Inbox {
   return { ...inbox, letters: inbox.letters.filter((letter) => letter.id !== id) }
 }
 
-/** The inbox without the offers that have run out by `time` (an offer that runs out exactly at `time` is gone). */
+/** The inbox without the offers that have run out by `time` (an offer that runs out exactly at `time` is gone). Fight letters never run out. */
 export function withoutExpired(inbox: Inbox, time: number): Inbox {
-  return { ...inbox, letters: inbox.letters.filter((letter) => letter.expiresAt > time) }
+  return { ...inbox, letters: inbox.letters.filter((letter) => !isTradeOffer(letter) || letter.expiresAt > time) }
+}
+
+/** True for a trade offer from another kingdom. */
+export function isTradeOffer(letter: Letter): letter is TradeOffer {
+  return letter.kind === 'trade'
+}
+
+/** The trade offer with this id, or undefined if there's no such letter or it isn't a trade offer. */
+export function findTradeOffer(inbox: Inbox, id: string): TradeOffer | undefined {
+  const letter = findLetter(inbox, id)
+  return letter && isTradeOffer(letter) ? letter : undefined
+}
+
+/** The inbox with a new letter at the end (newest last). `makeLetter` is given the new letter's id, like "m4". */
+export function withNewLetter(inbox: Inbox, makeLetter: (id: string) => Letter): Inbox {
+  const letter = makeLetter(`m${inbox.nextLetterNumber}`)
+  return { ...inbox, letters: [...inbox.letters, letter], nextLetterNumber: inbox.nextLetterNumber + 1 }
 }

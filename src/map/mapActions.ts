@@ -1,13 +1,16 @@
 /**
  * The player's commands on the world map: naming the kingdom, building in a
- * village, and setting a village's stockpile. Each checks it's allowed and
+ * village, and setting a village's stockpile. (Hiring troops and the like
+ * are in garrisonActions.ts.) Each checks it's allowed and
  * gives back the same state if it isn't, because actions are plain data
  * that could come from anywhere.
  */
 import { BUILDINGS } from '../config/buildings'
+import { GARRISON_START_LEVEL } from '../config/garrison'
 import type { BuyBuildingAction, NameKingdomAction, SetStockpileAction } from '../core/actions'
 import type { GameState } from '../core/gameState'
 import { RESOURCE_KINDS, type BuildingKind, type ResourceKind } from './resources'
+import { hasGarrison } from './garrison'
 import { buildingCost, type Village } from './villages'
 import { findVillage, replaceVillage } from './worldMap'
 
@@ -26,18 +29,25 @@ function cleanKingdomName(name: unknown): string {
   return String(name ?? '').trim().slice(0, KINGDOM_NAME_MAX)
 }
 
-/** Buys one building in the village, if the player has the copper. */
+/**
+ * Buys one building in the village, if the player has the copper.
+ * A village has one garrison at most (it's upgraded instead, see
+ * garrisonActions.ts), so a second one is refused. A new garrison starts at level 1.
+ */
 export function buyBuilding(state: GameState, action: BuyBuildingAction): GameState {
   const village = findVillage(state.map, action.village)
   if (!village || !isBuildingKind(action.building)) return state
+  if (action.building === 'garrison' && hasGarrison(village)) return state
   const cost = buildingCost(village, action.building)
   if (state.copper < cost) return state
   return { ...state, copper: state.copper - cost, map: replaceVillage(state.map, withOneMore(village, action.building)) }
 }
 
-/** The village with one more building of this kind. */
+/** The village with one more building of this kind (a new garrison starts at its first level). */
 function withOneMore(village: Village, kind: BuildingKind): Village {
-  return { ...village, buildings: { ...village.buildings, [kind]: village.buildings[kind] + 1 } }
+  const buildings = { ...village.buildings, [kind]: village.buildings[kind] + 1 }
+  if (kind === 'garrison') return { ...village, buildings, garrisonLevel: GARRISON_START_LEVEL }
+  return { ...village, buildings }
 }
 
 /** Sets how much of a resource the village keeps, as a whole number from 0 up. */

@@ -9,7 +9,7 @@
 import type { AcceptTradeAction, DenyTradeAction } from '../core/actions'
 import type { GameState } from '../core/gameState'
 import { RESOURCE_LABELS, type ResourceKind } from '../map/resources'
-import { findLetter, withoutLetter } from './inbox'
+import { findTradeOffer, withoutLetter } from './inbox'
 import type { Goods, TradeOffer } from './tradeOffers'
 
 /** Why the player can't accept this offer right now (like "Not enough copper"), or null if they can. */
@@ -19,15 +19,16 @@ export function cantAcceptReason(state: GameState, offer: TradeOffer): string | 
 
 /** Accept a trade: pay what they want, get what they give, and the letter leaves the inbox. Refused if you're short. */
 export function acceptTrade(state: GameState, action: AcceptTradeAction): GameState {
-  const offer = findLetter(state.mail, action.letter)
+  const offer = findTradeOffer(state.mail, action.letter)
   if (!offer || cantAcceptReason(state, offer) !== null) return state
   const paid = changeHeld(state, offer.wants.resource, -offer.wants.amount)
   const traded = changeHeld(paid, offer.gives.resource, offer.gives.amount)
   return { ...traded, mail: withoutLetter(traded.mail, offer.id) }
 }
 
-/** Deny a trade: the letter leaves the inbox and nothing else changes. */
+/** Deny a trade: the letter leaves the inbox and nothing else changes. (Only a trade offer can be denied; a fight letter stays until its fight is over.) */
 export function denyTrade(state: GameState, action: DenyTradeAction): GameState {
+  if (!findTradeOffer(state.mail, action.letter)) return state
   return { ...state, mail: withoutLetter(state.mail, action.letter) }
 }
 

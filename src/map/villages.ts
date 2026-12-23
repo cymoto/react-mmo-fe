@@ -10,6 +10,7 @@
  * gives back a changed copy instead of changing the village it was given.
  */
 import { BUILDINGS } from '../config/buildings'
+import { noTroops, type TroopCounts } from '../config/troops'
 import { BUILDING_KINDS, RESOURCE_KINDS, emptyResources, type BuildingKind, type Resources } from './resources'
 import { moodOutput, type VillageMood } from './villageMoods'
 
@@ -27,11 +28,28 @@ export interface Village {
   mood: VillageMood | null
   /** True while bandits camp on this village's road (see banditCamps.ts). A quest from the board clears it. */
   banditCamp: boolean
+  /** The garrison's level: 1 when it's built, raised by upgrades (see garrison.ts). 0 with no garrison. */
+  garrisonLevel: number
+  /** The garrison's troops at home right now (troops out with a convoy or in a fight aren't counted here). */
+  troops: TroopCounts
+  /** How many of each troop go with every convoy (the escort). A convoy takes what's at home, up to this. */
+  escort: TroopCounts
 }
 
-/** A brand-new village: no buildings, nothing stored, no stockpile, no mood and no bandit camp. */
+/** A brand-new village: no buildings, nothing stored, no stockpile, no mood, no bandit camp and no troops. */
 export function newVillage(id: string, name: string): Village {
-  return { id, name, buildings: noBuildings(), stored: emptyResources(), stockpile: emptyResources(), mood: null, banditCamp: false }
+  return {
+    id,
+    name,
+    buildings: noBuildings(),
+    stored: emptyResources(),
+    stockpile: emptyResources(),
+    mood: null,
+    banditCamp: false,
+    garrisonLevel: 0,
+    troops: noTroops(),
+    escort: noTroops(),
+  }
 }
 
 /** A count of 0 for every kind of building. */

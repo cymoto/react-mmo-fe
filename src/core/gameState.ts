@@ -11,6 +11,7 @@ import type { QuestOffer } from '../quests/questBoard'
 import type { ActiveQuest, QuestResult } from '../quests/questRun'
 import type { Supplies } from '../map/resources'
 import { newInbox, type Inbox } from '../mail/inbox'
+import type { Fight } from '../map/fights'
 import { SeededDice } from './random'
 import { STARTING_COPPER } from '../config/startingGame'
 
@@ -41,8 +42,11 @@ import { STARTING_COPPER } from '../config/startingGame'
  * Version 27 added next-battle buffs and tougher or weaker enemies from quest events.
  * Version 28 added challenge ratings to quests.
  * Version 29 swapped the sword and shield for a lance and shield.
+ * Version 30 added garrison troops: one garrison per village with a level,
+ * troops at home and an escort setting, troops on convoys, fights waiting
+ * for the player, and troop upkeep.
  */
-export const SAVE_VERSION = 29
+export const SAVE_VERSION = 30
 
 /** What happened while the game was closed, shown once on Home. */
 export interface AwayEarnings {
@@ -91,8 +95,14 @@ export interface GameState {
   activeQuest: ActiveQuest | null
   /** How the last quest went, shown once on the quest board, or null. */
   questResult: QuestResult | null
-  /** The player's mail: trade offers from other kingdoms (see mail/inbox.ts). */
+  /** The player's mail: trade offers from other kingdoms, and letters about fights (see mail/inbox.ts). */
   mail: Inbox
+  /** Ambushed convoys and attacked villages waiting for the player to fight it out, oldest first (see map/fights.ts). */
+  fights: Fight[]
+  /** The number used for the next fight's id ("f1", "f2"...). */
+  nextFightNumber: number
+  /** The part of a copper of troop upkeep owed but not paid yet (from 0 up to 1; see economy/upkeep.ts). */
+  upkeepOwed: number
 }
 
 /**
@@ -132,5 +142,8 @@ export function createNewGame(now: number, seed: number = now): GameState {
     questResult: null,
     // The mail rolls its own dice (see mail/inbox.ts), so it doesn't change the other rolls.
     mail: newInbox(now, seed ^ MAIL_SEED_MIX),
+    fights: [],
+    nextFightNumber: 1,
+    upkeepOwed: 0,
   }
 }

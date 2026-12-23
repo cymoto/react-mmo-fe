@@ -13,7 +13,7 @@
 import { MAX_OPEN_TRADE_OFFERS, TRADE_OFFER_CHANCE, TRADE_OFFER_EVERY_MS } from '../config/mail'
 import type { GameState } from '../core/gameState'
 import { SeededDice } from '../core/random'
-import { withoutExpired, type Inbox, type Letter } from './inbox'
+import { isTradeOffer, withNewLetter, withoutExpired, type Inbox } from './inbox'
 import { rollTradeOffer } from './tradeOffers'
 
 /** The game after the mail has been worked out up to `now`. Nothing changes if `now` isn't after the mail's clock. */
@@ -44,21 +44,12 @@ function firstOfferTimeAfter(time: number): number {
 }
 
 /**
- * Another kingdom may send an offer at `time`, if the inbox has room.
+ * Another kingdom may send an offer at `time`, if the inbox has room for
+ * another trade offer (letters about fights don't count).
  * A full inbox rolls no dice, so it doesn't use up a roll.
  */
 function maybeNewOffer(inbox: Inbox, time: number, dice: SeededDice): Inbox {
-  if (inbox.letters.length >= MAX_OPEN_TRADE_OFFERS) return inbox
+  if (inbox.letters.filter(isTradeOffer).length >= MAX_OPEN_TRADE_OFFERS) return inbox
   if (dice.next() >= TRADE_OFFER_CHANCE) return inbox
-  return withNewLetter(inbox, rollTradeOffer(dice, nextLetterId(inbox), time))
-}
-
-/** The id the next letter gets, like "m4". */
-function nextLetterId(inbox: Inbox): string {
-  return `m${inbox.nextLetterNumber}`
-}
-
-/** The inbox with this letter added at the end (newest last), and the letter number moved on. */
-function withNewLetter(inbox: Inbox, letter: Letter): Inbox {
-  return { ...inbox, letters: [...inbox.letters, letter], nextLetterNumber: inbox.nextLetterNumber + 1 }
+  return withNewLetter(inbox, (id) => rollTradeOffer(dice, id, time))
 }

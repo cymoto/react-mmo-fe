@@ -4,7 +4,7 @@ import { applyAction } from '../../core/applyAction'
 import { createNewGame, type GameState } from '../../core/gameState'
 import { KINGDOM_NAME_MAX } from '../mapActions'
 import { villageRates } from '../villages'
-import { firstVillageOfNewGame, gameWithFirstVillage, withBuildings } from './testMap'
+import { firstVillageOfNewGame, gameWithFirstVillage, neverRaided, withBuildings } from './testMap'
 
 const HOUR = 60 * 60 * 1000
 const game = () => createNewGame(0, 1)
@@ -83,7 +83,7 @@ describe('time passing on the map', () => {
 
   it('after a long time away, the map only counts the last 8 hours', () => {
     const returnAt = 100 * HOUR + 15 * 60 * 1000
-    const after = applyAction(gameWithFirstVillageBuildings({ copperMine: 1, garrison: 200 }), { type: 'resume', now: returnAt, player: LOCAL_PLAYER })
+    const after = applyAction(gameWithFirstVillage(neverRaided(withBuildings(firstVillageOfNewGame(), { copperMine: 1 }))), { type: 'resume', now: returnAt, player: LOCAL_PLAYER })
     // Only the last 8 hours count: their convoys have arrived, and the last 15 minutes (since the last convoy left) is still in the village.
     // (A festival or sickness may be going on, so it's 15 minutes at the village's rate right now.)
     expect(after.map.clock).toBe(returnAt)
@@ -93,7 +93,7 @@ describe('time passing on the map', () => {
   })
 
   it('the away report says how many convoys came, what supplies they brought, and how the raids went', () => {
-    const withShops = gameWithFirstVillageBuildings({ copperMine: 1, fletcher: 1, garrison: 200 })
+    const withShops = gameWithFirstVillage(neverRaided(withBuildings(firstVillageOfNewGame(), { copperMine: 1, fletcher: 1 })))
     const after = applyAction(withShops, { type: 'resume', now: 3 * HOUR + 1000, player: LOCAL_PLAYER })
     const report = after.awayEarnings!
     // Convoys leave every 30 minutes and take 1.5 hours, so the ones that left at 0:30, 1:00 and 1:30 have arrived after 3 hours.

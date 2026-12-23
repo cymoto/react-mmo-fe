@@ -21,6 +21,7 @@ import { newInbox } from '../mail/inbox'
 import { SeededDice } from './random'
 import { MAIL_SEED_MIX, MAP_SEED_MIX } from './gameState'
 import { DEFAULT_CHALLENGE_RATING } from '../config/challengeRating'
+import { noTroops } from '../config/troops'
 import {
   eachRecord,
   eachUnit,
@@ -67,6 +68,7 @@ const UPGRADES: Record<number, (data: SaveData) => SaveData> = {
   26: upgradeToVersion27,
   27: upgradeToVersion28,
   28: upgradeToVersion29,
+  29: upgradeToVersion30,
 }
 
 /** If the data is an older save, fills in what newer versions added, one version at a time. Anything else passes through. */
@@ -557,4 +559,64 @@ function withLanceInGear(adventurer: SaveData): SaveData {
 function withLanceInHand(unit: SaveData): SaveData {
   const spareWeapon = isRecord(unit.spareWeapon) ? { ...unit.spareWeapon, weapon: renamedWeapon(unit.spareWeapon.weapon) } : unit.spareWeapon
   return { ...unit, weapon: renamedWeapon(unit.weapon), spareWeapon }
+}
+
+// --- Version 30: garrison troops ---
+
+/**
+ * A garrison's price before version 30: the first cost 20,000 copper, and each
+ * one after it in the same village twice the last. Written out here (not taken
+ * from the config) so this upgrade never changes.
+ */
+const OLD_GARRISON_FIRST_COST = 20_000
+const OLD_GARRISON_PRICE_GROWTH = 2
+
+/**
+ * Version 30 added garrison troops. A village now has one garrison at most,
+ * so any extra garrisons are taken down and paid back at what they cost.
+ * Every garrison starts at level 1 with no troops and no escort set, convoys
+ * on the road carry no troops, and there are no fights or upkeep owed yet.
+ */
+function upgradeToVersion30(data: SaveData): SaveData {
+  let refund = 0
+  const map = eachVillage(data.map, (village) => {
+    const garrisons = garrisonsIn(village)
+    refund += extraGarrisonsRefund(garrisons)
+    return withTroopFields(village, garrisons)
+  })
+  return {
+    ...data,
+    version: 30,
+    copper: typeof data.copper === 'number' ? data.copper + refund : data.copper,
+    map: isRecord(map) ? { ...map, convoys: eachRecord(map.convoys, withNoEscort) } : map,
+    fights: [],
+    nextFightNumber: 1,
+    upkeepOwed: 0,
+  }
+}
+
+/** How many garrisons a saved village has (0 if its buildings can't be read). */
+function garrisonsIn(village: SaveData): number {
+  return isRecord(village.buildings) ? Math.max(0, Math.floor(numberOr(village.buildings.garrison, 0))) : 0
+}
+
+/** What every garrison past the first cost: the 2nd 40,000, the 3rd 80,000, and so on. */
+function extraGarrisonsRefund(garrisons: number): number {
+  let total = 0
+  for (let alreadyBuilt = 1; alreadyBuilt < garrisons; alreadyBuilt++) {
+    total += Math.round(OLD_GARRISON_FIRST_COST * OLD_GARRISON_PRICE_GROWTH ** alreadyBuilt)
+  }
+  return total
+}
+
+/** One saved village with at most one garrison (at level 1 if it has one), and no troops or escort. */
+function withTroopFields(village: SaveData, garrisons: number): SaveData {
+  const kept = Math.min(1, garrisons)
+  const buildings = isRecord(village.buildings) ? { ...village.buildings, garrison: kept } : village.buildings
+  return { ...village, buildings, garrisonLevel: kept, troops: noTroops(), escort: noTroops() }
+}
+
+/** One saved convoy with no troops riding with it, moving (not frozen) and with no road check to come. */
+function withNoEscort(convoy: SaveData): SaveData {
+  return { ...convoy, troops: noTroops(), roadCheckAt: null, frozenAt: null }
 }

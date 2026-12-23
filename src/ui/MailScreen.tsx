@@ -8,7 +8,7 @@
 import { useEffect } from 'react'
 import { LOCAL_PLAYER } from '../core/actions'
 import { formatCoins } from '../economy/coins'
-import { unreadCount } from '../mail/inbox'
+import { isTradeOffer, unreadCount } from '../mail/inbox'
 import { cantAcceptReason, type Goods, type TradeOffer } from '../mail/tradeOffers'
 import { RESOURCE_LABELS } from '../map/resources'
 import { secondsUntil } from './countdowns'
@@ -26,8 +26,9 @@ export function MailScreen({ game }: { game: Game }) {
     if (unread > 0) send({ type: 'markMailRead', player: LOCAL_PLAYER })
   }, [unread, send])
 
-  // slice() makes a copy, so reverse() doesn't change the list in the state.
-  const newestFirst = state.mail.letters.slice().reverse()
+  // filter() makes a copy (so reverse() doesn't change the list in the state) with only the trade offers.
+  // Letters about fights (see mail/fightLetters.ts) aren't drawn here yet.
+  const newestFirst = state.mail.letters.filter(isTradeOffer).reverse()
 
   return (
     <section className="panel" aria-labelledby="mail-title">

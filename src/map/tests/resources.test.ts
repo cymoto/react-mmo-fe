@@ -7,7 +7,6 @@ import {
   excessOver,
   hasAnySupplies,
   isEmpty,
-  storedItems,
   suppliesGained,
   takeSupplies,
 } from '../resources'
@@ -54,14 +53,6 @@ describe('resources', () => {
     expect(left.copper).toBeCloseTo(100.6)
     expect(left.arrows).toBeCloseTo(40.5)
     expect(left.gunpowder).toBe(0)
-  })
-
-  it('counts stored items, with every 100 copper counting as one', () => {
-    expect(storedItems({ ...emptyResources(), copper: 1_000, arrows: 30, crystals: 5 })).toBe(45)
-  })
-
-  it('can count copper in other amounts per item', () => {
-    expect(storedItems({ ...emptyResources(), copper: 1_000 }, 10)).toBe(100)
   })
 
   it('takes the supplies (everything but copper) out of a pile', () => {

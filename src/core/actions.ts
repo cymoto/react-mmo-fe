@@ -16,6 +16,7 @@ import type { Tile } from '../battle/grid'
 import type { AimAttempt } from '../battle/aimAttempt'
 import type { CastAttempt } from '../battle/castAttempt'
 import type { EquipSlot } from '../gear/gear'
+import type { TroopKind } from '../config/troops'
 
 /** The id used for the one player in single player. Multiplayer gives each player their own. */
 export const LOCAL_PLAYER = 'local'
@@ -60,6 +61,41 @@ export interface SetStockpileAction {
   village: string
   resource: ResourceKind
   amount: number
+  player: string
+}
+
+// --- Garrisons and their troops (map/garrisonActions.ts) ---
+
+/** Hire one troop of a kind in a village's garrison (needs a garrison, room in it, and the copper). */
+export interface BuyTroopAction {
+  type: 'buyTroop'
+  /** The village's id, like "v2". */
+  village: string
+  troop: TroopKind
+  player: string
+}
+
+/** Raise a village's garrison by one level (more room for troops, fewer raids, tougher troops). */
+export interface UpgradeGarrisonAction {
+  type: 'upgradeGarrison'
+  village: string
+  player: string
+}
+
+/** Set how many of one kind of troop ride with each of the village's convoys (0 up to the garrison's cap). */
+export interface SetEscortAction {
+  type: 'setEscort'
+  village: string
+  troop: TroopKind
+  count: number
+  player: string
+}
+
+/** Start the battle of a fight waiting in the Mail (an ambushed convoy or an attacked village). Only one battle runs at a time. */
+export interface StartFightAction {
+  type: 'startFight'
+  /** The fight's id, like "f2" (see map/fights.ts). */
+  fight: string
   player: string
 }
 
@@ -200,12 +236,22 @@ export interface DismissQuestResultAction {
   player: string
 }
 
-// --- Grid battles (all of these act on the battle of the quest under way) ---
+// --- Grid battles ---
+// Each of these acts on one battle: the quest's (give `quest`, the quest's id)
+// or a garrison fight's (give `fight`, the fight's id, like "f2"; see map/fights.ts).
+// When both are given, `fight` wins.
+
+/** Which battle a battle command is for. */
+export interface BattleTarget {
+  /** The quest under way's id, like "q3", for the quest's battle. */
+  quest?: string
+  /** A fight's id, like "f2", for a garrison fight's battle. */
+  fight?: string
+}
 
 /** Battle: walk an adventurer to a tile on the grid. */
-export interface MoveUnitAction {
+export interface MoveUnitAction extends BattleTarget {
   type: 'moveUnit'
-  quest: string
   /** The adventurer's id, like "a3". */
   unit: string
   to: Tile
@@ -213,17 +259,15 @@ export interface MoveUnitAction {
 }
 
 /** Battle: take back a move, as long as the adventurer hasn't acted yet. */
-export interface CancelMoveAction {
+export interface CancelMoveAction extends BattleTarget {
   type: 'cancelMove'
-  quest: string
   unit: string
   player: string
 }
 
 /** Battle: hit an enemy in reach. */
-export interface AttackUnitAction {
+export interface AttackUnitAction extends BattleTarget {
   type: 'attackUnit'
-  quest: string
   unit: string
   /** The enemy's id, like "e2" or "boss". */
   target: string
@@ -233,9 +277,8 @@ export interface AttackUnitAction {
 }
 
 /** Battle: cast a spell or miracle on a target in range. */
-export interface CastSpellAction {
+export interface CastSpellAction extends BattleTarget {
   type: 'castSpell'
-  quest: string
   unit: string
   /** The spell's id from battle/spells.ts, like "firebolt". */
   spell: string
@@ -246,9 +289,8 @@ export interface CastSpellAction {
 }
 
 /** Cast an aimed spell (Fireball, Lightning Bolt) at a tile on the grid instead of at one unit. */
-export interface CastSpellAtAction {
+export interface CastSpellAtAction extends BattleTarget {
   type: 'castSpellAt'
-  quest: string
   unit: string
   spell: string
   /** For Fireball, the centre of the 3 x 3 square. For Lightning Bolt, any tile in the direction to shoot. */
@@ -259,32 +301,28 @@ export interface CastSpellAtAction {
 }
 
 /** Battle: swap to the adventurer's secondary weapon (or back). It takes no action. */
-export interface SwitchWeaponAction {
+export interface SwitchWeaponAction extends BattleTarget {
   type: 'switchWeapon'
-  quest: string
   unit: string
   player: string
 }
 
 /** Battle: the adventurer does nothing more this turn. */
-export interface WaitUnitAction {
+export interface WaitUnitAction extends BattleTarget {
   type: 'waitUnit'
-  quest: string
   unit: string
   player: string
 }
 
 /** Battle: end your turn, so the enemies take theirs. */
-export interface EndTurnAction {
+export interface EndTurnAction extends BattleTarget {
   type: 'endTurn'
-  quest: string
   player: string
 }
 
 /** Battle: the answer to the parry arrow game, as the arrows pressed in order (like ["up", "left"]). */
-export interface AnswerParryAction {
+export interface AnswerParryAction extends BattleTarget {
   type: 'answerParry'
-  quest: string
   keys: string[]
   player: string
 }
@@ -320,6 +358,10 @@ export type Action =
   | BuyBuildingAction
   | NameKingdomAction
   | SetStockpileAction
+  | BuyTroopAction
+  | UpgradeGarrisonAction
+  | SetEscortAction
+  | StartFightAction
   | DismissAwayEarningsAction
   | HireRecruitAction
   | DismissAdventurerAction

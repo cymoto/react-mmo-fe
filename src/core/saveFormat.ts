@@ -43,7 +43,8 @@ function isGameState(data: unknown): data is GameState {
     (data.awayEarnings === null || isRecord(data.awayEarnings)) &&
     hasHeroesAndArmory(data) &&
     hasQuests(data) &&
-    hasMail(data.mail)
+    hasMail(data.mail) &&
+    hasFights(data)
   )
 }
 
@@ -81,4 +82,9 @@ function hasQuests(data: SaveData): boolean {
 /** The inbox and its letters. */
 function hasMail(mail: unknown): boolean {
   return isRecord(mail) && Array.isArray(mail.letters)
+}
+
+/** The fights waiting for the player, the next fight's number, and the troop upkeep owed. */
+function hasFights(data: SaveData): boolean {
+  return Array.isArray(data.fights) && typeof data.nextFightNumber === 'number' && typeof data.upkeepOwed === 'number'
 }

@@ -418,6 +418,42 @@ describe('save format', () => {
     expect(upgraded).toEqual(fresh)
   })
 
+  it('upgrades a version 29 save: one garrison per village (extras refunded), troops on nobody, and no fights or upkeep yet', () => {
+    const fresh = createNewGame(1000)
+    // What villages, convoys and the game looked like before troops: none of the new fields.
+    const oldVillage = (garrison: number) => {
+      const { garrisonLevel: _l, troops: _t, escort: _e, ...village } = fresh.map.villages[0]
+      return { ...village, buildings: { ...village.buildings, garrison } }
+    }
+    const oldConvoy = { id: 'c1', village: 'v1', load: { copper: 5, gunpowder: 0, arrows: 0, reverence: 0, crystals: 0 }, leftAt: 0, arrivesAt: 10 }
+    const { fights: _f, nextFightNumber: _n, upkeepOwed: _u, ...oldGame } = fresh
+    const oldSave = {
+      ...oldGame,
+      version: 29,
+      copper: 100,
+      map: { ...fresh.map, villages: [oldVillage(3), oldVillage(1), oldVillage(0)], convoys: [oldConvoy] },
+    }
+    const upgraded = readSave(JSON.stringify(oldSave))!
+    expect(upgraded.version).toBe(SAVE_VERSION)
+    // The 2nd and 3rd garrisons cost 40,000 and 80,000, so 120,000 comes back.
+    expect(upgraded.copper).toBe(120_100)
+    expect(upgraded.map.villages.map((village) => village.buildings.garrison)).toEqual([1, 1, 0])
+    expect(upgraded.map.villages.map((village) => village.garrisonLevel)).toEqual([1, 1, 0])
+    for (const village of upgraded.map.villages) {
+      expect(village.troops).toEqual({ rifleman: 0, guard: 0, mortarman: 0, priest: 0 })
+      expect(village.escort).toEqual({ rifleman: 0, guard: 0, mortarman: 0, priest: 0 })
+    }
+    expect(upgraded.map.convoys[0]).toEqual({ ...oldConvoy, troops: { rifleman: 0, guard: 0, mortarman: 0, priest: 0 }, roadCheckAt: null, frozenAt: null })
+    expect(upgraded.fights).toEqual([])
+    expect(upgraded.nextFightNumber).toBe(1)
+    expect(upgraded.upkeepOwed).toBe(0)
+  })
+
+  it('gives null for a save with no list of fights', () => {
+    const { fights: _fights, ...game } = createNewGame(1000)
+    expect(readSave(JSON.stringify(game))).toBeNull()
+  })
+
   it('gives null for a save with no inbox', () => {
     const { mail: _mail, ...game } = createNewGame(1000)
     expect(readSave(JSON.stringify(game))).toBeNull()

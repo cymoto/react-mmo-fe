@@ -1,14 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { emptyResources } from '../resources'
+import { noTroops } from '../../config/troops'
 import { defenseChance, roadRaidChance, villageRaidChance } from '../raids'
 import { withMood } from '../villageMoods'
 import { testVillage } from './testMap'
 
-/** A village with this many garrisons and nothing else. */
-const withGarrisons = (garrison: number) => testVillage({ garrison })
-
-/** A village with this many arrows stored. */
-const storing = (arrows: number) => testVillage({}, { stored: { ...emptyResources(), arrows } })
+/** A village with a garrison at this level (and these troops at home). */
+const withGarrison = (garrisonLevel: number, troops = noTroops()) => testVillage({ garrison: 1 }, { garrisonLevel, troops })
 
 describe('raid chances', () => {
   it('a village with no garrison has a 10% chance of a raid each convoy time, and its road 10% per convoy', () => {
@@ -16,9 +14,9 @@ describe('raid chances', () => {
     expect(roadRaidChance(testVillage())).toBeCloseTo(0.1)
   })
 
-  it('each garrison cuts both chances by a fifth', () => {
-    expect(villageRaidChance(withGarrisons(1))).toBeCloseTo(0.08)
-    expect(roadRaidChance(withGarrisons(2))).toBeCloseTo(0.064)
+  it('each garrison level cuts both chances by a fifth', () => {
+    expect(villageRaidChance(withGarrison(1))).toBeCloseTo(0.08)
+    expect(roadRaidChance(withGarrison(2))).toBeCloseTo(0.064)
   })
 
   it('a grateful village is raided half as often, and so is its road', () => {
@@ -34,19 +32,23 @@ describe('raid chances', () => {
   })
 })
 
-describe('beating off a raid', () => {
-  it('works 20% of the time, plus 1% per 100 items stored, up to 80%', () => {
-    expect(defenseChance(testVillage())).toBeCloseTo(0.2)
-    expect(defenseChance(storing(500))).toBeCloseTo(0.25)
-    expect(defenseChance(storing(100_000))).toBeCloseTo(0.8)
+describe('beating off a raid without a battle', () => {
+  it('never happens with no troops at home, however much is stored or however high the garrison', () => {
+    expect(defenseChance(testVillage())).toBe(0)
+    expect(defenseChance(withGarrison(5))).toBe(0)
+    expect(defenseChance(testVillage({}, { stored: { ...emptyResources(), arrows: 100_000 } }))).toBe(0)
   })
 
-  it('only counts whole hundreds of items', () => {
-    expect(defenseChance(storing(199))).toBeCloseTo(0.21)
+  it('each troop at home adds its share: 6% a rifleman, 7% a guard, 8% a mortarman, 4% a priest', () => {
+    expect(defenseChance(withGarrison(1, { rifleman: 1, guard: 1, mortarman: 1, priest: 1 }))).toBeCloseTo(0.25)
+    expect(defenseChance(withGarrison(1, { ...noTroops(), guard: 2 }))).toBeCloseTo(0.14)
   })
 
-  it('counts every 100 copper stored as one item', () => {
-    const rich = testVillage({}, { stored: { ...emptyResources(), copper: 10_000 } })
-    expect(defenseChance(rich)).toBeCloseTo(0.21)
+  it('each garrison level above 1 makes the troops’ share 10% bigger', () => {
+    expect(defenseChance(withGarrison(3, { ...noTroops(), guard: 2 }))).toBeCloseTo(0.14 * 1.2)
+  })
+
+  it('never goes above 90%', () => {
+    expect(defenseChance(withGarrison(10, { ...noTroops(), mortarman: 40 }))).toBeCloseTo(0.9)
   })
 })

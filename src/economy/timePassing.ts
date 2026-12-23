@@ -9,7 +9,7 @@ import type { ResumeAction, TickAction } from '../core/actions'
 import type { AwayEarnings, GameState } from '../core/gameState'
 import { hasAnySupplies, suppliesGained } from '../map/resources'
 import { MAX_AWAY_SECONDS } from '../config/map'
-import { advanceWorld } from '../map/worldClock'
+import { advanceWorldPayingUpkeep } from './upkeep'
 import { copperPerSecond } from './income'
 
 const MILLISECONDS_PER_SECOND = 1000
@@ -35,13 +35,13 @@ export function payIncome(state: GameState, action: TickAction): GameState {
 /**
  * The game was opened again. Pay for the time it was closed, up to 8 hours:
  * the kingdom's own income, plus the last 8 hours on the world map (convoys
- * that arrived bring their copper and supplies too). Remember what happened
+ * that arrived bring their copper and supplies too), less the troops' upkeep for those hours. Remember what happened
  * so Home can show a report, and start counting from now.
  */
 export function payAwayEarnings(state: GameState, action: ResumeAction): GameState {
   const secondsAway = paidSecondsAway(state.lastTickAt, action.now)
   const withIncome = { ...state, copper: state.copper + secondsAway * copperPerSecond(state), lastTickAt: action.now }
-  const worldMovedOn = advanceWorld(withMapClockCapped(withIncome, action.now), action.now)
+  const worldMovedOn = advanceWorldPayingUpkeep(withMapClockCapped(withIncome, action.now), action.now)
   const report = awayReport(state, worldMovedOn, secondsAway)
   return { ...worldMovedOn, awayEarnings: somethingHappened(report) ? report : null }
 }

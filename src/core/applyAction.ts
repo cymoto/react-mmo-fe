@@ -9,7 +9,7 @@
  * always gives the same result. That keeps the rules easy to test and
  * lets a server run them later.
  */
-import type { Action, ResumeAction, TickAction } from './actions'
+import type { Action, BattleTarget, ResumeAction, TickAction } from './actions'
 import type { GameState } from './gameState'
 import { addTestResources } from './testResources'
 import { MAX_AWAY_SECONDS } from '../config/map'
@@ -20,7 +20,11 @@ import { dismissAdventurer, hireRecruit, refreshInnIfDue } from '../heroes/inn'
 import { learnSpell } from '../heroes/spellbook'
 import { buyAttributePoint, chooseDeity, respec, spendAttributePoint } from '../heroes/temple'
 import { buyBuilding, nameKingdom, setStockpile } from '../map/mapActions'
-import { advanceWorld } from '../map/worldClock'
+import { buyTroop, setEscort, upgradeGarrison } from '../map/garrisonActions'
+import { runFightCommand, startFight } from '../map/fightBattles'
+import type { Battle } from '../battle/battleState'
+import type { SeededDice } from './random'
+import { advanceWorldPayingUpkeep } from '../economy/upkeep'
 import { runBattleCommand } from '../quests/battleStop'
 import { fillQuestBoard } from '../quests/questBoard'
 import { continueQuest, pickChoice, startQuest } from '../quests/questRun'
@@ -48,6 +52,15 @@ export function applyAction(state: GameState, action: Action): GameState {
       return nameKingdom(state, action)
     case 'setStockpile':
       return setStockpile(state, action)
+    // Garrisons and their troops (map/garrisonActions.ts), and their fights (map/fightBattles.ts)
+    case 'buyTroop':
+      return buyTroop(state, action)
+    case 'upgradeGarrison':
+      return upgradeGarrison(state, action)
+    case 'setEscort':
+      return setEscort(state, action)
+    case 'startFight':
+      return startFight(state, action)
     // The temporary test button (testResources.ts)
     case 'addTestResources':
       return addTestResources(state)
@@ -106,12 +119,12 @@ export function applyAction(state: GameState, action: Action): GameState {
 
 /**
  * A tick (about once a second while the game is open): pay the kingdom's
- * income, move the world map on (convoys, raids), then let the town and the
- * mail catch up. The order matters, since each step rolls the seeded dice.
+ * income, move the world map on (convoys, raids) and pay the troops' upkeep,
+ * then let the town and the mail catch up. The order matters, since each step rolls the seeded dice.
  */
 function afterTick(state: GameState, action: TickAction): GameState {
   const paid = payIncome(state, action)
-  const worldMovedOn = advanceWorld(paid, action.now)
+  const worldMovedOn = advanceWorldPayingUpkeep(paid, action.now)
   return catchUpTownAndMail(worldMovedOn, action.now)
 }
 
@@ -138,30 +151,42 @@ type BattleAction = Extract<
 >
 
 /**
- * A command in the grid battle of the quest under way. runBattleCommand
- * (quests/battleStop.ts) finds the quest's battle, hands it and the seeded
- * dice to the command (battle/playerTurn.ts), and puts the result back.
+ * A command in a grid battle: the quest's battle, or a garrison fight's
+ * battle when the action names a fight. Either way the battle and its
+ * seeded dice are handed to the command (battle/playerTurn.ts), and the
+ * result is put back (see runBattleCommand in quests/battleStop.ts and
+ * runFightCommand in map/fightBattles.ts).
  */
 function applyBattleAction(state: GameState, action: BattleAction): GameState {
+  const run = (command: BattleCommand) => runOnTarget(state, action, command)
   switch (action.type) {
     case 'moveUnit':
-      return runBattleCommand(state, action.quest, (battle) => moveUnit(battle, action.unit, action.to))
+      return run((battle) => moveUnit(battle, action.unit, action.to))
     case 'cancelMove':
-      return runBattleCommand(state, action.quest, (battle) => cancelMove(battle, action.unit))
+      return run((battle) => cancelMove(battle, action.unit))
     case 'attackUnit':
-      return runBattleCommand(state, action.quest, (battle, dice) => attackUnit(battle, action.unit, action.target, dice, action.aim))
+      return run((battle, dice) => attackUnit(battle, action.unit, action.target, dice, action.aim))
     case 'castSpell':
-      return runBattleCommand(state, action.quest, (battle, dice) => castSpell(battle, action.unit, action.spell, action.target, dice, action.attempt))
+      return run((battle, dice) => castSpell(battle, action.unit, action.spell, action.target, dice, action.attempt))
     case 'castSpellAt':
-      return runBattleCommand(state, action.quest, (battle, dice) => castSpellAt(battle, action.unit, action.spell, action.at, dice, action.attempt))
+      return run((battle, dice) => castSpellAt(battle, action.unit, action.spell, action.at, dice, action.attempt))
     case 'switchWeapon':
-      return runBattleCommand(state, action.quest, (battle) => switchWeapon(battle, action.unit))
+      return run((battle) => switchWeapon(battle, action.unit))
     case 'waitUnit':
-      return runBattleCommand(state, action.quest, (battle, dice) => waitUnit(battle, action.unit, dice))
+      return run((battle, dice) => waitUnit(battle, action.unit, dice))
     case 'endTurn':
-      return runBattleCommand(state, action.quest, (battle, dice) => endTurn(battle, dice))
+      return run((battle, dice) => endTurn(battle, dice))
     case 'answerParry':
       // The keys come from outside the rules (the screen now, the network later), so anything but a list counts as no keys.
-      return runBattleCommand(state, action.quest, (battle, dice) => answerParry(battle, Array.isArray(action.keys) ? action.keys : [], dice))
+      return run((battle, dice) => answerParry(battle, Array.isArray(action.keys) ? action.keys : [], dice))
   }
+}
+
+/** One battle command: takes the battle and the dice, gives back the battle after it. */
+type BattleCommand = (battle: Battle, dice: SeededDice) => Battle
+
+/** Runs the command on the fight's battle if the action names a fight (a string), otherwise on the quest's. */
+function runOnTarget(state: GameState, target: BattleTarget, command: BattleCommand): GameState {
+  if (typeof target.fight === 'string') return runFightCommand(state, target.fight, command)
+  return runBattleCommand(state, String(target.quest ?? ''), command)
 }

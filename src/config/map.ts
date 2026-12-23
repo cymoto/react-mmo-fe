@@ -39,16 +39,13 @@ export const CONVOY_MIN_TRIP_SECONDS = 10 * 60
 export const VILLAGE_RAID_CHANCE = 0.1
 /** ...and the chance raiders hit a convoy on its trip. */
 export const ROAD_RAID_CHANCE = 0.1
-/** Each garrison in a village keeps this share of the raid chance (0.8 = cuts it by a fifth), for the village and its road. */
-export const GARRISON_RAID_KEEP = 0.8
-/** A raided village beats the raiders off this often (0.2 = 20%)... */
-export const DEFENSE_BASE = 0.2
-/** ...plus this much for every 100 items it has stored... */
-export const DEFENSE_PER_100_STORED = 0.01
-/** ...up to this much (0.8 = 80%). */
-export const DEFENSE_MAX = 0.8
-/** When counting what a village has stored, this much copper counts as one item (100 copper = 1 bronze). */
-export const COPPER_PER_STORED_ITEM = 100
+/**
+ * How much a garrison cuts the raid chance now lives in src/config/garrison.ts
+ * (GARRISON_LEVEL_RAID_KEEP, per garrison level), and so does how a village
+ * beats off a raid (with its troops). This old name is kept for the village
+ * screen's wording until that screen is updated.
+ */
+export { GARRISON_LEVEL_RAID_KEEP as GARRISON_RAID_KEEP } from './garrison'
 
 // --- Bandit camps ---
 /** Each time a village's convoy is due, bandits may set up camp on its road, if there's no camp there yet (0.02 = 2%)... */

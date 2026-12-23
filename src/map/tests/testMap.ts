@@ -16,6 +16,11 @@ export function withBuildings(village: Village, buildings: Partial<Village['buil
   return { ...village, buildings: { ...village.buildings, ...buildings } }
 }
 
+/** The same village with a garrison at such a high level that it's (all but) never raided, so tests aren't spoiled by a raid. */
+export function neverRaided(village: Village): Village {
+  return { ...withBuildings(village, { garrison: 1 }), garrisonLevel: 200 }
+}
+
 /** A new game at time 0 (seed 1, unless given) whose first village is replaced by this one. */
 export function gameWithFirstVillage(first: Village, seed = 1): GameState {
   // No starting money, so a test can count exactly what the map brings in.
