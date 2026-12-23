@@ -9,6 +9,15 @@ const small: BattleMap = { cols: 3, rows: 3, walls: [], lakes: [], forests: [] }
 const keys = (tiles: { x: number; y: number }[]) => tiles.map(tileKey)
 
 describe('the ambush map', () => {
+  it('is 20 x 12: 240 tiles, twice the old 15 x 8 (n asked for 2x), with the cart in the middle', () => {
+    const map = ambushMap(new SeededDice(1))
+    expect(map).toMatchObject({ cols: 20, rows: 12 })
+    expect(map.cols * map.rows).toBe(240)
+    // The middle of a 20-wide map sits between columns 9 and 10; of a 12-tall map, between rows 5 and 6.
+    expect([9, 10]).toContain(CART_TILE.x)
+    expect([5, 6]).toContain(CART_TILE.y)
+  })
+
   it('is the usual size, with only a few forests and never one under the cart', () => {
     for (let seed = 0; seed < 30; seed++) {
       const map = ambushMap(new SeededDice(seed))

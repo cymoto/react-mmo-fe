@@ -403,8 +403,27 @@ body {
 .battle { display: flex; flex-direction: column; gap: 12px; }
 .battle-status { min-height: 1.5em; }
 
+/* The board's frame: the fight cards sit over it, covering the part of the board you can see (see BattleBoard.tsx). */
+.board-frame {
+  position: relative;
+  /* The smallest a tile may get. Below this they're too small to click and read on a laptop,
+     so a big map (30 tiles across) keeps this size and the board scrolls sideways instead. */
+  --min-tile: 28px;
+}
+/* Scrolls sideways when the board is wider than the space it has. A scroll box cuts off
+   anything past its edges, so it keeps some room round the board for units that stick out:
+   a unit on the top row pokes its head up, one on the first or last column its arm and weapon.
+   That's about 40% of a tile ("40% / columns" is 40% of a tile's width, as % padding counts
+   from the width), and at least 16px. */
+.board-scroll {
+  --board-overhang: max(16px, calc(40% / var(--board-cols)));
+  overflow-x: auto;
+  padding: var(--board-overhang) var(--board-overhang) 0;
+}
+
 .board {
   position: relative;
+  min-width: calc(var(--board-cols) * var(--min-tile));
   display: grid;
   border: 2px solid var(--edge);
   border-radius: 6px;
@@ -579,8 +598,9 @@ body {
    on the left, a clicked enemy's numbers (red edge) on the right. */
 .board-area { position: relative; min-width: 0; }
 
-/* The battle gets a wider page, so the info panels fit beside the board. */
-.page:has(.battle) { max-width: 1400px; }
+/* The battle gets a wider page, so the info panels fit beside the board (and a 30-tile-wide
+   quest board still has tiles of 30px on a big screen; on a smaller one it scrolls sideways). */
+.page:has(.battle) { max-width: 1500px; }
 
 /* Board in the middle, your adventurer's info on the left, a clicked enemy's on the right. */
 .battle-field {

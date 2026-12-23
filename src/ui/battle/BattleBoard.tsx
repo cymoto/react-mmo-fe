@@ -6,9 +6,10 @@
  *
  * The tiles are a CSS grid of divs. The arrow and the units sit on top with
  * "position: absolute", placed by percent so the board can be any width.
+ * On a big map the board keeps a minimum tile size and scrolls sideways.
  * Which classes each tile and unit get is worked out in boardLook.ts.
  */
-import type { MouseEvent } from 'react'
+import type { CSSProperties, MouseEvent } from 'react'
 import type { Battle } from '../../battle/battleState'
 import { enemyTurnOrder } from '../../battle/enemyPhase'
 import { tileKey, type Tile } from '../../battle/grid'
@@ -33,18 +34,26 @@ export function BattleBoard({ battle, controls }: { battle: Battle; controls: Ba
     event.preventDefault()
     controls.back()
   }
+  // The frame holds a box that scrolls sideways when the board is wider than the screen
+  // (a big map with tiles kept at a usable size, see .board in index.css), and the fight
+  // cards, which cover the part of the board you can see rather than the whole wide board.
   return (
-    <div
-      className="board"
-      style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, aspectRatio: `${cols} / ${rows}` }}
-      onPointerLeave={controls.leaveBoard}
-      onContextMenu={backOnRightClick}
-    >
-      {allTiles(cols, rows).map((tile) => (
-        <BoardTile key={tileKey(tile)} tile={tile} battle={battle} controls={controls} />
-      ))}
-      <PathArrow path={controls.arrow} cols={cols} rows={rows} />
-      <BoardUnits battle={battle} controls={controls} />
+    // "--board-cols" is a CSS variable: index.css uses it for the board's minimum width and the room kept round it.
+    <div className="board-frame" style={{ '--board-cols': cols } as CSSProperties}>
+      <div className="board-scroll">
+        <div
+          className="board"
+          style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, aspectRatio: `${cols} / ${rows}` }}
+          onPointerLeave={controls.leaveBoard}
+          onContextMenu={backOnRightClick}
+        >
+          {allTiles(cols, rows).map((tile) => (
+            <BoardTile key={tileKey(tile)} tile={tile} battle={battle} controls={controls} />
+          ))}
+          <PathArrow path={controls.arrow} cols={cols} rows={rows} />
+          <BoardUnits battle={battle} controls={controls} />
+        </div>
+      </div>
       <FightCards battle={battle} controls={controls} />
     </div>
   )

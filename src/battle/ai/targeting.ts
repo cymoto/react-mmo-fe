@@ -23,7 +23,7 @@ import type { BattleUnit } from '../units'
 import { isCart } from '../structures'
 import { livingCartsAndPlayers, livingDoors, stepCounter } from './battleView'
 import { brainOf } from './brain'
-import { stepsToHit } from './pathfinding'
+import { stepsToHitFromHere } from './pathfinding'
 import { compareNumbers, inOrder, type Ranking } from './ranking'
 import type { AiTag } from './tags'
 
@@ -88,7 +88,7 @@ function hasPath(pathSteps: PathSteps, target: BattleUnit): boolean {
 /** For each possible target (the cart, the adventurers and the doors), the steps this unit needs to walk before it can hit it. */
 function pathStepsTo(battle: Battle, unit: BattleUnit): PathSteps {
   const targets = [...livingCartsAndPlayers(battle), ...livingDoors(battle)]
-  return new Map(targets.map((target) => [target.id, stepsToHit(battle, unit, target)(unit.tile)]))
+  return new Map(targets.map((target) => [target.id, stepsToHitFromHere(battle, unit, target)]))
 }
 
 /** Nearest first, by the real path (around walls and units) to a tile it can hit them from. */

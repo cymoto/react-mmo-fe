@@ -66,6 +66,17 @@ describe('createBattle', () => {
     expect(battle).toMatchObject({ turn: 1, result: 'fighting', enemyPhasesDone: 0 })
   })
 
+  it('starts both sides across the middle rows of the grid', () => {
+    const four = ['a1', 'a2', 'a3', 'a4'].map((id) => makeTestAdventurer({ id, name: id }))
+    const battle = battleFor({ party: four, hp: { a1: 10, a2: 10, a3: 10, a4: 10 } })
+    const middleRow = (battle.map.rows - 1) / 2
+    const averageRow = (units: typeof battle.units) => units.reduce((sum, unit) => sum + unit.tile.y, 0) / units.length
+    expect(averageRow(battle.units.filter((unit) => unit.side === 'party'))).toBe(middleRow)
+    const boss = battle.units.find((unit) => unit.kind === 'boss')!
+    expect(Math.abs(boss.tile.y - middleRow)).toBeLessThanOrEqual(1)
+    expect(battle.units.every((unit) => unit.tile.y >= 0 && unit.tile.y < battle.map.rows)).toBe(true)
+  })
+
   it('leaves adventurers who fell earlier in the quest out of the fight', () => {
     const battle = battleFor({ hp: { a1: 20, a2: 0 } })
     expect(battle.units.filter((unit) => unit.side === 'party').map((unit) => unit.id)).toEqual(['a1'])

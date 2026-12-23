@@ -11,8 +11,9 @@
  *    way from that adventurer to that ally, so it's truly "in between".
  *
  * To test point 2 we just pretend the tile is a mountain and count the steps
- * again (breadth-first search, see paths.ts). Our maps are small, so trying
- * every narrow tile like this is quick.
+ * again (breadth-first search, see paths.ts). Only narrow tiles that lie on
+ * a shortest walk get this check (see walksThrough), so it stays quick on
+ * the big maps too.
  *
  * Only terrain counts here, not units: a gap stays a gap even while a
  * guardian stands in it. Ice Wall's ice is part of the map's walls, so a gap
@@ -50,7 +51,7 @@ export function findChokepoints(map: BattleMap, heroes: Tile[], allies: Tile[]):
   const isOccupied = (tile: Tile) => occupied.some((other) => sameTile(other, tile))
   return narrowTiles(map)
     .filter((tile) => !isOccupied(tile))
-    .map((tile) => ({ tile, walksCut: walksCutBy(map, tile, walks) }))
+    .map((tile) => ({ tile, walksCut: walksCutBy(map, tile, walksThrough(walks, tile)) }))
     .filter((point) => point.walksCut > 0)
 }
 
@@ -90,28 +91,49 @@ function mostWalksCutThenNearest(stepsFromGuardian: (to: Tile) => number): (a: C
   return (a, b) => b.walksCut - a.walksCut || stepsFromGuardian(a.tile) - stepsFromGuardian(b.tile)
 }
 
-/** One adventurer's walk to one ally: where it starts, where it ends, and how many steps it takes now. */
+/**
+ * One adventurer's walk to one ally: where it starts, where it ends, how many
+ * steps it takes now, and the steps from each end to every tile (kept so we
+ * can tell which tiles lie on a shortest way between them, see walksThrough).
+ */
 interface Walk {
   from: Tile
   to: Tile
   steps: number
+  stepsFromStart: Map<string, number>
+  stepsFromEnd: Map<string, number>
 }
 
 /** Every walk from a hero to an ally that's possible at all (walls can shut some off). */
 function walksBetween(map: BattleMap, heroes: Tile[], allies: Tile[]): Walk[] {
+  // One search from each ally, shared by every hero's walk to it.
+  const fromAllies = allies.map((ally) => stepsToEverywhere(map, ally))
   const walks: Walk[] = []
   for (const from of heroes) {
-    const steps = stepsToEverywhere(map, from)
-    for (const to of allies) {
-      const count = steps.get(tileKey(to))
-      if (count !== undefined) walks.push({ from, to, steps: count })
-    }
+    const stepsFromStart = stepsToEverywhere(map, from)
+    allies.forEach((to, index) => {
+      const count = stepsFromStart.get(tileKey(to))
+      if (count !== undefined) walks.push({ from, to, steps: count, stepsFromStart, stepsFromEnd: fromAllies[index] })
+    })
   }
   return walks
 }
 
+/**
+ * The walks that `tile` lies on a shortest way of: the steps from the start to
+ * the tile plus the steps from the tile to the end add up to the walk's steps.
+ * Blocking any other tile leaves that walk's shortest way open (no detour), so
+ * only these walks need the slow "pretend it's a mountain" check. On a big map
+ * that skips most tiles, which keeps the enemies' turn quick.
+ */
+function walksThrough(walks: Walk[], tile: Tile): Walk[] {
+  const key = tileKey(tile)
+  return walks.filter((walk) => (walk.stepsFromStart.get(key) ?? Infinity) + (walk.stepsFromEnd.get(key) ?? Infinity) === walk.steps)
+}
+
 /** How many of the walks get at least CHOKEPOINT_MIN_DETOUR steps longer (or impossible) with `tile` blocked. */
 function walksCutBy(map: BattleMap, tile: Tile, walks: Walk[]): number {
+  if (walks.length === 0) return 0 // nothing to cut, so skip the searches
   const stepsWithTileBlocked = cachedStepsBetween(withMountainOn(map, tile))
   const detour = (walk: Walk) => stepsWithTileBlocked(walk.from, walk.to) - walk.steps
   return walks.filter((walk) => detour(walk) >= CHOKEPOINT_MIN_DETOUR).length

@@ -9,7 +9,7 @@
 import { moveTargets, type Battle } from '../battleState'
 import type { Tile } from '../grid'
 import type { BattleUnit } from '../units'
-import { stepCounter, stepsToNearestPlayer } from './battleView'
+import { nearestPlayerCounter, stepCounter } from './battleView'
 import { stepsToHit } from './pathfinding'
 import { compareNumbers } from './ranking'
 import { canHitFrom } from './reach'
@@ -119,7 +119,8 @@ export function endOf(path: Path): Tile {
  * "most steps away" into "lowest score".
  */
 function furthestFromPlayers(battle: Battle): TileScore {
-  return (tile) => -stepsToNearestPlayer(battle, tile)
+  const stepsToNearest = nearestPlayerCounter(battle)
+  return (tile) => -stepsToNearest(tile)
 }
 
 /** The path whose end tile scores lowest. On a tie, the one with fewer steps (then the first one found). */

@@ -73,7 +73,9 @@ describe('a whole quest with the real events', () => {
     }
     // The party is strong, but battles have rolls, so now and then one is lost.
     expect(cameHome).toBeGreaterThanOrEqual(36)
-  })
+    // 40 whole quests, each ending in a battle on the big 30 x 16 map: a few seconds,
+    // more on a busy machine, so this test gets more than the usual 5 seconds.
+  }, 20_000)
 
   it('plays out the same way twice for the same seed and choices', () => {
     expect(play(12).end).toEqual(play(12).end)

@@ -5,7 +5,7 @@
  * its neighbors, then their neighbors, and so on, one step further each
  * round. The first time a tile is reached is always by the shortest route.
  */
-import { distance, isBlocked as isTerrainBlocked, neighbors, tileKey, type BattleMap, type Tile } from './grid'
+import { distance, neighbors, tileKey, type BattleMap, type Tile } from './grid'
 
 /** For every reachable tile (by its key), the shortest path to it. The path starts with the start tile. */
 export type Reachable = Map<string, Tile[]>
@@ -22,11 +22,12 @@ export function findReachable(
   isBlocked: (tile: Tile) => boolean,
 ): Reachable {
   const paths: Reachable = new Map([[tileKey(start), [start]]])
+  const isTerrainBlocked = terrainBlocker(map)
   let frontier = [start]
   for (let step = 0; step < moveRange; step++) {
     const nextFrontier: Tile[] = []
     for (const tile of frontier) {
-      for (const next of openNeighbors(map, tile, isBlocked)) {
+      for (const next of openNeighbors(map, tile, (next) => isTerrainBlocked(next) || isBlocked(next))) {
         if (paths.has(tileKey(next))) continue
         paths.set(tileKey(next), [...paths.get(tileKey(tile))!, next])
         nextFrontier.push(next)
@@ -44,11 +45,12 @@ export function findReachable(
  */
 export function stepsToEverywhere(map: BattleMap, from: Tile): Map<string, number> {
   const steps = new Map([[tileKey(from), 0]])
+  const isTerrainBlocked = terrainBlocker(map)
   let frontier = [from]
   while (frontier.length > 0) {
     const nextFrontier: Tile[] = []
     for (const tile of frontier) {
-      for (const next of openNeighbors(map, tile, () => false)) {
+      for (const next of openNeighbors(map, tile, isTerrainBlocked)) {
         if (steps.has(tileKey(next))) continue
         steps.set(tileKey(next), steps.get(tileKey(tile))! + 1)
         nextFrontier.push(next)
@@ -59,9 +61,20 @@ export function stepsToEverywhere(map: BattleMap, from: Tile): Map<string, numbe
   return steps
 }
 
-/** The neighbors of a tile that aren't mountains or lakes, or otherwise blocked (like by an enemy). */
-function openNeighbors(map: BattleMap, tile: Tile, isBlockedByUnit: (tile: Tile) => boolean): Tile[] {
-  return neighbors(map, tile).filter((next) => !isTerrainBlocked(map, next) && !isBlockedByUnit(next))
+/** The neighbors of a tile that `isBlocked` doesn't rule out. */
+function openNeighbors(map: BattleMap, tile: Tile, isBlocked: (tile: Tile) => boolean): Tile[] {
+  return neighbors(map, tile).filter((next) => !isBlocked(next))
+}
+
+/**
+ * A quick "is this a mountain, lake or village wall?" check for one search.
+ * (Same answer as isBlocked in grid.ts.) isBlocked looks through the map's lists every time it's asked,
+ * which adds up on a big map (a search asks about every tile, 4 times over).
+ * So the blocked tiles are put in a Set once, and each question is then one lookup.
+ */
+export function terrainBlocker(map: BattleMap): (tile: Tile) => boolean {
+  const blocked = new Set([...map.walls, ...map.lakes, ...(map.ramparts ?? [])].map(tileKey))
+  return (tile) => blocked.has(tileKey(tile))
 }
 
 /**

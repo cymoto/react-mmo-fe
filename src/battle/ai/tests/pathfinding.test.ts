@@ -1,9 +1,25 @@
 import { describe, expect, it } from 'vitest'
 import { makeTestBattle } from '../../tests/testBattle'
-import { stepsToHit } from '../pathfinding'
+import { stepsToHit, stepsToHitFromHere } from '../pathfinding'
 import { makeEnemy, makePlayer, testMap } from './testAi'
 
 const target = makePlayer('a1', 0, 0)
+
+describe('stepsToHitFromHere', () => {
+  it('gives the same steps as stepsToHit from where the unit stands (it just stops searching once it gets there)', () => {
+    const walls = [0, 1, 2, 3, 4].map((y) => ({ x: 2, y }))
+    const skeleton = makeEnemy('e1', 4, 0, ['brute'])
+    const battle = makeTestBattle([target, skeleton], { map: testMap(walls) })
+    expect(stepsToHitFromHere(battle, skeleton, target)).toBe(13)
+    expect(stepsToHitFromHere(makeTestBattle([target, skeleton]), skeleton, target)).toBe(3)
+  })
+
+  it('is Infinity when there is no way', () => {
+    const walls = [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 1 }]
+    const skeleton = makeEnemy('e1', 4, 0, ['brute'])
+    expect(stepsToHitFromHere(makeTestBattle([target, skeleton], { map: testMap(walls) }), skeleton, target)).toBe(Infinity)
+  })
+})
 
 describe('stepsToHit', () => {
   it('counts the steps to the nearest tile from where the unit can hit the target', () => {

@@ -18,8 +18,7 @@ import {
   TROOP_CAP_BASE,
   TROOP_PRICES,
 } from '../garrison'
-import { AMBUSH_ENEMIES, BASE_ENEMIES, CART_TILE, fightSupplies, GATE_ROWS, MAX_ENEMIES, RAID_ENEMIES, RAID_SPAWN_COLUMNS, WALL_COLUMN } from '../fights'
-import { MAP_COLS, MAP_ROWS } from '../terrain'
+import { AMBUSH_ENEMIES, AMBUSH_MAP_COLS, AMBUSH_MAP_ROWS, BASE_ENEMIES, CART_TILE, fightSupplies, GATE_ROWS, MAX_ENEMIES, RAID_ENEMIES, RAID_SPAWN_COLUMNS, VILLAGE_MAP_COLS, VILLAGE_MAP_ROWS, WALL_COLUMN } from '../fights'
 import { isTroopKind, noTroops, TROOP_KINDS } from '../troops'
 import { TROOP_LOADOUTS } from '../troopStats'
 
@@ -90,12 +89,12 @@ describe('fights config', () => {
     expect(BASE_ENEMIES).toBeLessThanOrEqual(MAX_ENEMIES)
   })
 
-  it('puts the cart, the wall and the gate on the battle map', () => {
-    expect(CART_TILE.x).toBeLessThan(MAP_COLS)
-    expect(CART_TILE.y).toBeLessThan(MAP_ROWS)
-    for (const row of GATE_ROWS) expect(row).toBeLessThan(MAP_ROWS)
+  it('puts the cart on the ambush map, and the wall and the gate on the village map', () => {
+    expect(CART_TILE.x).toBeLessThan(AMBUSH_MAP_COLS)
+    expect(CART_TILE.y).toBeLessThan(AMBUSH_MAP_ROWS)
+    for (const row of GATE_ROWS) expect(row).toBeLessThan(VILLAGE_MAP_ROWS)
     // The wall, and the raiders' starting columns to its right, all fit across the map.
-    expect(WALL_COLUMN + RAID_SPAWN_COLUMNS).toBeLessThan(MAP_COLS)
+    expect(WALL_COLUMN + RAID_SPAWN_COLUMNS).toBeLessThan(VILLAGE_MAP_COLS)
   })
 
   it('gives each fight a fresh pile of every supply', () => {

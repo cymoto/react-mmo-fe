@@ -7,7 +7,7 @@
  * step further each round. The first time a tile is reached is always by
  * the shortest walk. On a grid where every step costs the same, BFS finds
  * the same shortest paths A* would, just without a guess to speed it up,
- * and our maps are tiny (8 by 6), so it's plenty fast.
+ * and our maps are small (at most 30 by 16), so it's plenty fast.
  *
  * The trick here is to search BACKWARDS, from every tile the unit could hit
  * the target from, all at once. The result is a "distance field" (game AI
@@ -21,6 +21,7 @@
  */
 import { unitAt, type Battle } from '../battleState'
 import { isBlocked, neighbors, tileKey, type Tile } from '../grid'
+import { terrainBlocker } from '../paths'
 import { blocksWalkingFor } from '../structures'
 import type { BattleUnit } from '../units'
 import { everyTile } from './battleView'
@@ -35,9 +36,19 @@ export function stepsToHit(battle: Battle, unit: BattleUnit, target: BattleUnit)
   return (from) => steps.get(tileKey(from)) ?? Infinity
 }
 
+/**
+ * The steps `unit` needs from where it stands now (Infinity if it can't get there).
+ * Same answer as stepsToHit(...)(unit.tile), but the search stops as soon as
+ * it reaches the unit, which saves searching the rest of a big map.
+ */
+export function stepsToHitFromHere(battle: Battle, unit: BattleUnit, target: BattleUnit): number {
+  const steps = distanceField(battle, unit, hittingTiles(battle, unit, target), unit.tile)
+  return steps.get(tileKey(unit.tile)) ?? Infinity
+}
+
 /** True if `unit` has some path to a tile from where it can hit `target`. */
 export function hasPathToHit(battle: Battle, unit: BattleUnit, target: BattleUnit): boolean {
-  return stepsToHit(battle, unit, target)(unit.tile) < Infinity
+  return stepsToHitFromHere(battle, unit, target) < Infinity
 }
 
 /**
@@ -45,13 +56,16 @@ export function hasPathToHit(battle: Battle, unit: BattleUnit, target: BattleUni
  * round, every tile reached last round passes "my steps + 1" on to the
  * neighbors nobody has reached yet. The result maps tile keys to steps;
  * tiles that never got reached aren't in it.
+ * Given `stopAt`, it stops once that tile has its steps (the rest may be missing).
  */
-function distanceField(battle: Battle, unit: BattleUnit, goals: Tile[]): Map<string, number> {
+function distanceField(battle: Battle, unit: BattleUnit, goals: Tile[], stopAt?: Tile): Map<string, number> {
   const steps = new Map<string, number>()
   for (const tile of goals) steps.set(tileKey(tile), 0)
 
+  const canWalk = walkCheckerFor(battle, unit) // made once for the whole search
+  const isDone = () => stopAt !== undefined && steps.has(tileKey(stopAt))
   let frontier = goals // the tiles reached in the last round
-  while (frontier.length > 0) frontier = spreadOneStep(battle, unit, frontier, steps)
+  while (frontier.length > 0 && !isDone()) frontier = spreadOneStep(battle, canWalk, frontier, steps)
   return steps
 }
 
@@ -60,11 +74,11 @@ function distanceField(battle: Battle, unit: BattleUnit, goals: Tile[]): Map<str
  * walkable neighbors its own step count plus one (written into `steps`).
  * Gives back the tiles reached this round, the next round's frontier.
  */
-function spreadOneStep(battle: Battle, unit: BattleUnit, frontier: Tile[], steps: Map<string, number>): Tile[] {
+function spreadOneStep(battle: Battle, canWalk: (tile: Tile) => boolean, frontier: Tile[], steps: Map<string, number>): Tile[] {
   const reached: Tile[] = []
   for (const tile of frontier) {
     for (const next of neighbors(battle.map, tile)) {
-      if (steps.has(tileKey(next)) || !canWalkThrough(battle, unit, next)) continue
+      if (steps.has(tileKey(next)) || !canWalk(next)) continue
       steps.set(tileKey(next), steps.get(tileKey(tile))! + 1)
       reached.push(next)
     }
@@ -79,9 +93,16 @@ function hittingTiles(battle: Battle, unit: BattleUnit, target: BattleUnit): Til
   return everyTile(battle.map).filter(canStandAndHitFrom)
 }
 
-/** Mountains, lakes, village walls, the other side's living units, carts and doors block the way. Allies don't. */
-function canWalkThrough(battle: Battle, unit: BattleUnit, tile: Tile): boolean {
-  if (isBlocked(battle.map, tile)) return false
-  const standing = unitAt(battle, tile)
-  return !standing || !blocksWalkingFor(standing, unit)
+/**
+ * A "can `unit` walk through this tile?" check for one search.
+ * Mountains, lakes, village walls, the other side's living units, carts and doors block the way. Allies don't.
+ * The terrain goes in a Set up front (see terrainBlocker), so each question is quick even on a big map.
+ */
+function walkCheckerFor(battle: Battle, unit: BattleUnit): (tile: Tile) => boolean {
+  const isTerrainBlocked = terrainBlocker(battle.map)
+  return (tile) => {
+    if (isTerrainBlocked(tile)) return false
+    const standing = unitAt(battle, tile)
+    return !standing || !blocksWalkingFor(standing, unit)
+  }
 }

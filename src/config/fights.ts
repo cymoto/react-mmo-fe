@@ -43,16 +43,19 @@ export const AMBUSH_ENEMIES = ['bandit', 'bandit_archer', 'bandit', 'bandit_brut
 export const RAID_ENEMIES = ['bandit', 'bandit_brute', 'bandit_archer', 'bandit', 'bandit_musketeer']
 
 // --- The maps ---
-/** The ambush map's size, in tiles: 15 x 8 = 120, twice the old 10 x 6 (n asked for 2x). */
-export const AMBUSH_MAP_COLS = 15
-export const AMBUSH_MAP_ROWS = 8
+/** The ambush map's size, in tiles: 20 x 12 = 240. (It was 10 x 6, then 15 x 8 = 120, then twice that: n asked for 2x both times.) */
+export const AMBUSH_MAP_COLS = 20
+export const AMBUSH_MAP_ROWS = 12
 /** The village (gate) map's size, in tiles: 10 x 6. */
 export const VILLAGE_MAP_COLS = 10
 export const VILLAGE_MAP_ROWS = 6
-/** Where the convoy's cart stands in an ambush: the middle of the map. */
-export const CART_TILE = { x: 7, y: 3 }
-/** How many forests an ambush map gets (a number from min to max). They never block anyone. */
-export const AMBUSH_FORESTS = { min: 2, max: 6 }
+/**
+ * Where the convoy's cart stands in an ambush: the middle of the map.
+ * Worked out from the size (on a 20 x 12 map: column 9, row 5), so it stays in the middle if the size changes.
+ */
+export const CART_TILE = { x: Math.floor((AMBUSH_MAP_COLS - 1) / 2), y: Math.floor((AMBUSH_MAP_ROWS - 1) / 2) }
+/** How many forests an ambush map gets (a number from min to max). They never block anyone. (Doubled with the map.) */
+export const AMBUSH_FORESTS = { min: 4, max: 12 }
 /** The column the village wall runs down in a defense (0 is the first column). The troops start left of it. */
 export const WALL_COLUMN = 3
 /** The two rows of the wall that are the gate, one door each: the middle of the village map's 6 rows. */
