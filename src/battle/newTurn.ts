@@ -1,7 +1,7 @@
 /**
  * The start of your turn, after the enemies are done. In order:
  * 1. The turn number goes up.
- * 2. Barriers and Haste wear down by a turn (see barrier.ts and haste.ts).
+ * 2. Barriers, Haste and Determination wear down by a turn (see barrier.ts, haste.ts and determination.ts).
  * 3. Every adventurer can walk and act again, and gets some MP back.
  * 4. Ice whose time is up melts (see iceWall.ts).
  * 5. The log says "Turn N."
@@ -10,6 +10,7 @@
 import { addLog, type Battle } from './battleState'
 import { wearDownBarriers } from './barrier'
 import { wearDownHaste } from './haste'
+import { wearDownDetermination } from './determination'
 import { meltIce } from './iceWall'
 import { poisonTick } from './poison'
 import { isStructure } from './structures'
@@ -23,7 +24,7 @@ export function mpRegen(unit: BattleUnit): number {
 /** A new turn: everyone can move and act again, gets some MP back, Barriers and Haste wear down by a turn, old ice melts, and poison bites. */
 export function startPlayerTurn(battle: Battle): Battle {
   const turn = battle.turn + 1
-  const units = wearDownHaste(wearDownBarriers(battle.units)).map((unit) => (isReadiedEachTurn(unit) ? readyForNewTurn(unit) : unit))
+  const units = wearDownDetermination(wearDownHaste(wearDownBarriers(battle.units))).map((unit) => (isReadiedEachTurn(unit) ? readyForNewTurn(unit) : unit))
   return poisonTick(addLog(meltIce({ ...battle, units, turn }), `Turn ${turn}.`), 'party')
 }
 

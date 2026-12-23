@@ -49,6 +49,13 @@ describe('fight scenes', () => {
     expect(shielded.scenes[0].results).toEqual([{ unitId: 'a2', change: 'shield', amount: 0 }])
   })
 
+  it('Determination shows the ally it steadied', () => {
+    const priest = { ...hero, divinity: 9, maxDivinity: 9, spells: ['determination' as const] }
+    const bram = makeTestUnit({ id: 'a2', name: 'Bram', tile: { x: 0, y: 1 } })
+    const steadied = castSpell(makeTestBattle([priest, bram, { ...skeleton, tile: { x: 7, y: 5 } }]), 'a1', 'determination', 'a2', dice())
+    expect(steadied.scenes[0].results).toEqual([{ unitId: 'a2', change: 'determination', amount: 0 }])
+  })
+
   it('a wraith draining life shows every hero it drained', () => {
     const wraith = { ...skeleton, kind: 'wraith', ability: { kind: 'lifeDrain' as const, range: 3, amount: 2 } }
     const bram = makeTestUnit({ id: 'a2', name: 'Bram', tile: { x: 1, y: 1 } })

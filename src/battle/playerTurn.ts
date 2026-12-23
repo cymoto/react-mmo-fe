@@ -13,6 +13,9 @@
  * A ranged attack comes with how the aiming game went (see aimAttempt.ts):
  * a bullseye hits a little harder, and a miss does no damage but still uses
  * the ammo and the adventurer's turn (the shot was fired).
+ * A melee attack comes with how the strike game went (see strikeAttempt.ts):
+ * stopped in the green it hits harder, in the yellow a bit softer, in the red
+ * only weakly. It always lands (a dodge roll aside).
  *
  * Casting a spell (not a miracle) comes with how the casting game went (see
  * castAttempt.ts): a good cast hits harder, and a fizzle does nothing and
@@ -38,6 +41,7 @@ import { canRevive } from './revive'
 import { canCast, isSpellId, SPELLS, type SpellId } from './spells'
 import { castOnTarget } from './spellCasting'
 import { judgeAim } from './aimAttempt'
+import { judgeStrike } from './strikeAttempt'
 import { judgeSpellCast } from './castAttempt'
 import { startPlayerTurn } from './newTurn'
 import { strike } from './strike'
@@ -75,16 +79,19 @@ export function cancelMove(battle: Battle, unitId: string): Battle {
 /**
  * A normal attack on an enemy within the adventurer's reach.
  * `aim` is what the screen measured in the aiming game, for a ranged attack (see aimAttempt.ts);
- * left out, it's a plain attack. A missed shot does no damage, but the ammo and the turn are used.
+ * `strike` is where the marker stopped in the strike game, for a melee attack (see strikeAttempt.ts).
+ * Left out, it's a plain attack. A missed shot does no damage, but the ammo and the turn are used.
  */
-export function attackUnit(battle: Battle, unitId: string, targetId: string, dice: SeededDice, aim?: unknown): Battle {
+export function attackUnit(battle: Battle, unitId: string, targetId: string, dice: SeededDice, aim?: unknown, strikeGame?: unknown): Battle {
   const unit = readyAdventurer(battle, unitId)
   const target = findUnit(battle, targetId)
   if (!unit || !target || !canAttack(unit, target, battle.map) || !canAfford(battle, unit, 'attack')) return battle
 
   const shot = judgeAim(unit, aim)
+  // Only one of the two games applies to any attack (ranged or melee); the other one's power is 1.
+  const power = shot.power * judgeStrike(unit, strikeGame).power
   const fired = replaceUnit(paySupplies(battle, unit, 'attack'), done(unit))
-  const after = shot.missed ? missedShot(fired, unit, target, shot.tree === true) : strike(fired, unit.id, target.id, dice, { power: shot.power })
+  const after = shot.missed ? missedShot(fired, unit, target, shot.tree === true) : strike(fired, unit.id, target.id, dice, { power })
   // An enemy with a counter attack hits back at a melee hit, if it's still standing (see counterAttack.ts).
   const countered = shot.missed ? after : counterAttack(after, unit.id, target.id, dice)
   return endTurnIfEveryoneActed(countered, dice)

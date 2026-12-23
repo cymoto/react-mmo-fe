@@ -5,8 +5,8 @@
  * src/config/aimingGame.ts.
  *
  * Only an adventurer's ranged attack (a weapon that reaches further than 1
- * step) goes through the aiming game; a melee swing and every enemy attack hit
- * as they always have.
+ * step) goes through the aiming game; a melee swing has the strike game
+ * instead (see strikeAttempt.ts), and every enemy attack hits as it always has.
  *
  * The screen runs the game and measures it; the rules only get the plain
  * number (an AimAttempt) with the attack command. Since a command can come

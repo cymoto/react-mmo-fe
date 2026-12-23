@@ -16,6 +16,7 @@ import { STAT_INFO, STAT_NAMES } from '../heroes/stats'
 import { BARRIER_BLOCK } from '../config/miracles'
 import { describeAbility } from './abilities'
 import { hasBarrier } from './barrier'
+import { determinationTurnsOf, hasDetermination } from './determination'
 import { SPELLS, type SpellId } from './spells'
 import { describeCost } from './spellText'
 import { HASTE_MOVE } from '../config/spells'
@@ -157,6 +158,7 @@ function battleLines(unit: BattleUnit): InfoLine[] {
   if (hasBarrier(unit)) lines.push({ label: 'Barrier', value: `-${BARRIER_BLOCK} damage per hit, ${turnsLeft(unit.barrierTurns)} left` })
   if (isHasted(unit)) lines.push({ label: 'Haste', value: `+${HASTE_MOVE} move, ${turnsLeft(unit.hasteTurns)} left` })
   if (isPoisoned(unit)) lines.push({ label: 'Poisoned', value: `-${poisonDamage(unit)} HP each turn, ${turnsLeft(poisonTurnsLeft(unit))} left` })
+  if (hasDetermination(unit)) lines.push({ label: 'Determination', value: `steadier strike and aim, ${turnsLeft(determinationTurnsOf(unit))} left` })
   return lines
 }
 

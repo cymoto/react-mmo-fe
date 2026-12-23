@@ -14,6 +14,7 @@
 import type { BuildingKind, ResourceKind } from '../map/resources'
 import type { Tile } from '../battle/grid'
 import type { AimAttempt } from '../battle/aimAttempt'
+import type { StrikeAttempt } from '../battle/strikeAttempt'
 import type { CastAttempt } from '../battle/castAttempt'
 import type { EquipSlot } from '../gear/gear'
 import type { TroopKind } from '../config/troops'
@@ -279,6 +280,8 @@ export interface AttackUnitAction extends BattleTarget {
   target: string
   /** How the aiming game went (ranged attacks only; see battle/aimAttempt.ts). Left out, it's a plain attack. */
   aim?: AimAttempt
+  /** How the strike game went (melee attacks only; see battle/strikeAttempt.ts). Left out, it's a plain attack. */
+  strike?: StrikeAttempt
   player: string
 }
 

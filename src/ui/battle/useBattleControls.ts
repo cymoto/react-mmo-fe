@@ -26,6 +26,10 @@
  * fired it sends the attack with where the crosshair was (finishShot). While
  * it's up, nothing else can be done either, so Escape or End turn can't take back a bad shot.
  *
+ * A normal attack with a melee weapon (a sword, axe, mace...) has the strike card
+ * (StrikeCard.tsx): a marker wanders along a green / yellow / red bar, and when it's
+ * stopped the attack is sent with where it stopped (finishStrike). It blocks the board the same way.
+ *
  * Clicking an enemy (one you aren't attacking right then) shows its info
  * on the right of the board. Hovering an enemy you can hit with an attack
  * or spell shows the forecast: its dodge chance and the damage you'd do.
@@ -46,6 +50,7 @@ import type { Tile } from '../../battle/grid'
 import type { Reachable } from '../../battle/paths'
 import type { AimAttempt } from '../../battle/aimAttempt'
 import type { CastAttempt } from '../../battle/castAttempt'
+import type { StrikeAttempt } from '../../battle/strikeAttempt'
 import type { SpellId } from '../../battle/spells'
 import type { BattleUnit } from '../../battle/units'
 import type { EquippedGear } from '../../gear/gear'
@@ -83,6 +88,7 @@ import {
 import { aimingInfo, forecastAt, isFriendlyMove, livingEnemy, rangeTiles, targetIds, type Forecast } from './battleTargets'
 import { needsAimingGame, shotActionFor, type PendingShot } from './aimCard'
 import { castActionFor, needsCastingGame, type PendingCast } from './castCard'
+import { needsStrikeGame, strikeActionFor, type PendingStrike } from './strikeCard'
 import { decideClick, type ClickCommand } from './clickDecision'
 
 // These moved to battleModes.ts and battleTargets.ts; they're passed on from here so other files can keep importing them from this one.
@@ -141,6 +147,10 @@ export interface BattleControls {
   shot: PendingShot | null
   /** The aiming game is done: sends the attack with where the shot went (the rules hit, or it misses). */
   finishShot: (aim: AimAttempt) => void
+  /** The melee attack waiting on the strike game (the strike card is up), or null. */
+  strike: PendingStrike | null
+  /** The strike game is done: sends the attack with where the marker stopped (the rules work out how hard it lands). */
+  finishStrike: (strike: StrikeAttempt) => void
 }
 
 /** Sends one battle action to the rules, with the battle's owner (the quest's or the fight's id) and the player filled in. */
@@ -158,11 +168,15 @@ export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle
   const [inspectedId, setInspectedId] = useState<string | null>(null)
   const [castChosen, setCasting] = useState<PendingCast | null>(null)
   const [shotChosen, setShot] = useState<PendingShot | null>(null)
-  // The pending spell or shot only counts while the battle is on and its caster is still there, so a card can never get stuck.
+  const [strikeChosen, setStrike] = useState<PendingStrike | null>(null)
+  // The pending spell, shot or strike only counts while the battle is on and its caster is still there, so a card can never get stuck.
   const casting = castChosen && battle.result === 'fighting' && findUnit(battle, castChosen.unit) ? castChosen : null
   const shot = shotChosen && battle.result === 'fighting' && findUnit(battle, shotChosen.unit) ? shotChosen : null
-  // While the casting or aiming card is up nobody is picked, so no menu shows and nothing on the grid reacts.
-  const mode = casting || shot ? idle() : currentMode(chosen, battle)
+  const strike = strikeChosen && battle.result === 'fighting' && findUnit(battle, strikeChosen.unit) ? strikeChosen : null
+  // A quick-time card is up: the casting, aiming or strike card.
+  const cardUp = casting !== null || shot !== null || strike !== null
+  // While one is up nobody is picked, so no menu shows and nothing on the grid reacts.
+  const mode = cardUp ? idle() : currentMode(chosen, battle)
   const selected = 'unit' in mode ? findUnit(battle, mode.unit) : undefined
   const reachable: Reachable = mode.kind === 'moving' && selected ? moveTargets(battle, selected) : new Map()
 
@@ -180,10 +194,14 @@ export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle
     setMode(idle())
   }
 
-  /** Uses a move on a unit: a spell starts the casting game first, a ranged attack the aiming game, anything else is sent straight away. */
+  /**
+   * Uses a move on a unit: a spell starts the casting game first, a ranged attack the aiming game,
+   * a melee attack the strike game; anything else (a miracle) is sent straight away.
+   */
   const actOn = (unit: BattleUnit, move: Move, target: BattleUnit) => {
     if (needsCastingGame(move)) setCasting({ unit: unit.id, spell: move, target: target.id })
     else if (needsAimingGame(unit, move)) setShot({ unit: unit.id, target: target.id })
+    else if (needsStrikeGame(unit, move)) setStrike({ unit: unit.id, target: target.id })
     else send(moveCommand(unit, move, target))
     setMode(idle())
   }
@@ -200,6 +218,13 @@ export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle
     if (!shot) return
     send(shotActionFor(shot, aim))
     setShot(null)
+  }
+
+  /** The strike card is done: send the attack with where the marker stopped. */
+  const finishStrike = (stopped: StrikeAttempt) => {
+    if (!strike) return
+    send(strikeActionFor(strike, stopped))
+    setStrike(null)
   }
 
   /** Does what decideClick said a click means. */
@@ -260,9 +285,9 @@ export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle
     clickTile: (tile) => carryOut(decideClick({ battle, mode, selected, reachable, targets, aiming }, tile)),
     back: () => goBack(stepBack(mode)),
     ...menuButtons(mode, send, setMode),
-    // End turn waits until the casting or aiming card is done.
+    // End turn waits until the casting, aiming or strike card is done.
     endTurn: () => {
-      if (casting || shot) return
+      if (cardUp) return
       send(endTurnCommand())
       setMode(idle())
     },
@@ -270,6 +295,8 @@ export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle
     finishCast,
     shot,
     finishShot,
+    strike,
+    finishStrike,
   }
 }
 

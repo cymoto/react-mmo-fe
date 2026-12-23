@@ -6,7 +6,8 @@
  *   Agility, so heavy armor (which takes Agility away) makes spells hard to
  *   use unless the caster's Agility is very high.
  * - A miracle costs Divinity. Learning it needs Faith. Heal gives back HP;
- *   Barrier makes the target take less damage for a few turns (see barrier.ts).
+ *   Barrier makes the target take less damage for a few turns (see barrier.ts);
+ *   Determination makes the quick-time games easier for a few turns (see determination.ts).
  *
  * The spells and their numbers live in src/config/spells.ts and
  * src/config/miracles.ts (all first guesses, easy to change).
@@ -15,6 +16,7 @@ import { BARRIER_BLOCK, HEAL_BASE, HEAL_PER_POWER, MIRACLE_CONFIG } from '../con
 import { blockDamage, raiseBarrier } from './barrier'
 import { HASTE_MOVE, SPELL_CONFIG } from '../config/spells'
 import { hasten } from './haste'
+import { steady } from './determination'
 import { revived, revivedHp } from './revive'
 import type { StatName } from '../heroes/stats'
 import { magicDamageFrom, poweredAmount, rollDamage } from './combat'
@@ -59,9 +61,10 @@ export interface SpellInfo {
   /**
    * What it does: hurts ('damage'), gives back HP ('heal'), shields an ally ('barrier', see barrier.ts),
    * lets an ally walk farther ('haste', see haste.ts), raises ice ('wall', see iceWall.ts)
-   * or brings back a fallen ally ('revive', see revive.ts).
+   * brings back a fallen ally ('revive', see revive.ts) or makes the quick-time games
+   * easier for an ally ('determination', see determination.ts).
    */
-  effect: 'damage' | 'heal' | 'barrier' | 'haste' | 'wall' | 'revive'
+  effect: 'damage' | 'heal' | 'barrier' | 'haste' | 'wall' | 'revive' | 'determination'
 }
 
 /** Every spell and miracle, by id (see src/config/spells.ts and miracles.ts). */
@@ -123,12 +126,12 @@ function isRightSide(caster: BattleUnit, spell: SpellId, target: BattleUnit): bo
 
 /**
  * How much a spell would hurt (before the damage roll, after any Barrier) or
- * heal the target. Screens show it as a preview. A Barrier, Haste or Ice Wall heals and hurts nobody, so it's 0.
+ * heal the target. Screens show it as a preview. A Barrier, Haste, Ice Wall or Determination heals and hurts nobody, so it's 0.
  */
 export function spellAmount(caster: BattleUnit, spell: SpellId, target: BattleUnit): number {
   const info = SPELLS[spell]
   const power = caster[info.power]
-  if (info.effect === 'barrier' || info.effect === 'haste' || info.effect === 'wall') return 0
+  if (info.effect === 'barrier' || info.effect === 'haste' || info.effect === 'wall' || info.effect === 'determination') return 0
   if (info.effect === 'revive') return revivedHp(target)
   if (info.effect === 'heal') return Math.min(HEAL_BASE + HEAL_PER_POWER * power, target.maxHp - target.hp)
   return magicDamageFrom(power, target)
@@ -169,6 +172,7 @@ function applyEffect(caster: BattleUnit, spell: SpellId, target: BattleUnit, dic
   if (info.effect === 'barrier') return { changed: raiseBarrier(target), line: `${opening}, who takes ${BARRIER_BLOCK} less damage from each hit.` }
   if (info.effect === 'revive') return { changed: revived(target), line: `${opening}, who gets back up with ${revivedHp(target)} HP.` }
   if (info.effect === 'haste') return { changed: hasten(target), line: `${opening}, who can walk ${HASTE_MOVE} tiles farther.` }
+  if (info.effect === 'determination') return { changed: steady(target), line: `${opening}, whose aim and swing are steadier.` }
   if (info.effect === 'heal') return healEffect(caster, spell, target, opening)
   return damageEffect(caster, spell, target, opening, dice, power)
 }

@@ -13,6 +13,7 @@ import {
   TARGET_SWAY_PER_AGILITY,
 } from '../../../config/aimingGame'
 import type { BattleUnit } from '../../../battle/units'
+import { DETERMINATION_AIM_SHAKE } from '../../../config/miracles'
 import { aimShake, aimSteadiness, aimTimeUp, crosshairAt, hitsTree, hitRadius, relativeTo, swayAt, swayReach, treeBand, crosshairPlacement, isOverTarget, offCentre, randomCrosshairPath, type CrosshairPath } from '../crosshair'
 
 /** Random numbers that go round a fixed list, so a test path is always the same. */
@@ -144,6 +145,11 @@ describe('aimShake: how far the crosshair drifts, as a multiplier', () => {
 
   it('a target right next to the shooter is harder', () => {
     expect(aimShake(unit({}), unit({ tile: { x: 1, y: 0 } }))).toBeCloseTo(POINT_BLANK_SHAKE)
+  })
+
+  it('Determination (the miracle) steadies it by its own factor', () => {
+    expect(aimShake(unit({ determinationTurns: 2 }), farTarget)).toBeCloseTo(DETERMINATION_AIM_SHAKE)
+    expect(aimShake(unit({ determinationTurns: 0 }), farTarget)).toBe(1)
   })
 
   it('a steady stat makes it smaller', () => {

@@ -465,6 +465,11 @@
       "frames": 4
     },
     {
+      "id": "determination",
+      "size": 32,
+      "frames": 4
+    },
+    {
       "id": "fireball-burst",
       "size": 48,
       "frames": 4

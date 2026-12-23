@@ -960,3 +960,33 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .shield-block, .shield-block-flash { animation-duration: 0.01s; }
 }
+
+/* Determination bubble (DeterminationBubble.tsx): a little white speech bubble with "..." over the
+   top right of a unit while it has the Determination miracle. Its tail (the ::after) points down at the unit. */
+.determination-bubble {
+  position: absolute;
+  top: -6%;
+  right: 2%;
+  z-index: 2;
+  padding: 0 4px 3px;
+  border: 1px solid #06090a;
+  border-radius: 7px;
+  background: #f5f7f8;
+  color: #06090a;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 9px;
+  letter-spacing: 1px;
+  /* A gentle bob up and down, so it reads as "thinking". */
+  animation: determination-bob 1.6s ease-in-out infinite;
+}
+.determination-bubble::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  bottom: -4px;
+  border-width: 4px 4px 0 0;
+  border-style: solid;
+  border-color: #f5f7f8 transparent transparent transparent;
+}
+@keyframes determination-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }

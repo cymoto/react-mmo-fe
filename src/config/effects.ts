@@ -43,6 +43,7 @@ export const EFFECT_IDS = [
   'barrier',
   'haste',
   'revive',
+  'determination',
   'dark-orb',
   'holy-flash',
   'slash',
@@ -82,6 +83,8 @@ export const EFFECTS: Record<EffectId, EffectStyle> = {
   barrier: { motion: 'land', ms: 700 },
   haste: { motion: 'land', ms: 600 },
   revive: { motion: 'land', ms: 800 },
+  // A little speech bubble with "..." over the ally: they're gathering themselves.
+  determination: { motion: 'land', ms: 800 },
   'holy-flash': { motion: 'land', ms: 400 },
   slash: { motion: 'land', ms: 250 },
   blast: { motion: 'self', ms: 450 },
@@ -143,6 +146,7 @@ export const SPELL_EFFECTS: Record<string, EffectUse> = {
   heal: { effect: 'heal' },
   barrier: { effect: 'barrier' },
   revive: { effect: 'revive' },
+  determination: { effect: 'determination' },
 }
 
 /** The effect of each enemy ability's scene, by the scene's action words (see src/battle/enemyPhase.ts). */
