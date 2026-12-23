@@ -14,6 +14,8 @@
  * - slow: they walk 1 tile less,
  * - shield: the party takes half damage.
  *
+ * Poisoned enemies lose a little HP as their turn starts (see poison.ts).
+ *
  * Special enemies use their abilities (see abilities.ts): a bog slime heals
  * at the start of its turn, a wraith drains every hero near it instead of
  * attacking, and a powder keg blows up instead of hitting.
@@ -27,6 +29,7 @@ import type { AiMode } from './ai/brain'
 import type { SeededDice } from '../core/random'
 import { addLog, findUnit, livingUnits, replaceUnit, type Battle } from './battleState'
 import { blast, drainLife, drainTargets, regenerate } from './abilities'
+import { poisonTick } from './poison'
 import { hasHeadStart, turnNotesFor, type TurnNotes } from './fightStart'
 import { rollParryArrows, triggersParry, type PendingParry } from './parry'
 import { withChangesScene } from './scenes'
@@ -47,7 +50,7 @@ export function runEnemyPhase(battle: Battle, dice: SeededDice): Battle {
   if (isFirst && hasHeadStart(battle)) {
     return addLog(counted, 'Head start! The enemies lose their first turn.')
   }
-  return enemiesAct(addLog(counted, 'Enemy turn.'), enemyTurnOrder(battle), turnNotesFor(battle, isFirst), dice)
+  return enemiesAct(poisonTick(addLog(counted, 'Enemy turn.'), 'enemy'), enemyTurnOrder(battle), turnNotesFor(battle, isFirst), dice)
 }
 
 /** The ids of the standing enemies, in the order they act on their turn. The screen shows it too. */

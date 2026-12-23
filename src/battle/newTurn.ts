@@ -5,11 +5,13 @@
  * 3. Every adventurer can walk and act again, and gets some MP back.
  * 4. Ice whose time is up melts (see iceWall.ts).
  * 5. The log says "Turn N."
+ * 6. Poisoned adventurers and troops lose a little HP (see poison.ts).
  */
 import { addLog, type Battle } from './battleState'
 import { wearDownBarriers } from './barrier'
 import { wearDownHaste } from './haste'
 import { meltIce } from './iceWall'
+import { poisonTick } from './poison'
 import { isStructure } from './structures'
 import type { BattleUnit } from './units'
 
@@ -18,11 +20,11 @@ export function mpRegen(unit: BattleUnit): number {
   return Math.floor(unit.resistance / 2)
 }
 
-/** A new turn: everyone can move and act again, gets some MP back, Barriers and Haste wear down by a turn, and old ice melts. */
+/** A new turn: everyone can move and act again, gets some MP back, Barriers and Haste wear down by a turn, old ice melts, and poison bites. */
 export function startPlayerTurn(battle: Battle): Battle {
   const turn = battle.turn + 1
   const units = wearDownHaste(wearDownBarriers(battle.units)).map((unit) => (isReadiedEachTurn(unit) ? readyForNewTurn(unit) : unit))
-  return addLog(meltIce({ ...battle, units, turn }), `Turn ${turn}.`)
+  return poisonTick(addLog(meltIce({ ...battle, units, turn }), `Turn ${turn}.`), 'party')
 }
 
 /** True for the units the player moves: adventurers and troops, not the enemies, and not a cart or door (they never act). */

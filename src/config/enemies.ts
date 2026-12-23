@@ -118,6 +118,8 @@ export const ENEMIES: Record<string, EnemyStats> = {
   powder_keg: enemy('Powder keg skeleton', { hp: 6, attack: 7, defense: 0, ability: { kind: 'blast', radius: 1 } }),
   wraith: enemy('Wraith', { hp: 10, defense: 0, resistance: 3, agility: 6, move: 4, tags: ['mage_hunter'], ability: { kind: 'lifeDrain', range: 3, amount: 2 } }),
   bog_slime: enemy('Bog slime', { hp: 18, defense: 2, agility: 0, move: 2, tags: ['sentry'], ability: { kind: 'regenerate', amount: 2 } }),
+  // A quick biter that hunts the weakest hero; its bite poisons (see src/battle/poison.ts). Numbers are guesses.
+  giant_spider: enemy('Giant spider', { hp: 11, attack: 3, defense: 1, agility: 4, move: 4, tags: ['assassin'], ability: { kind: 'poison' } }),
   grave_worm: enemy('Grave worm', { hp: 12, attack: 4, move: 4, tags: ['sentry', 'assassin'] }),
   skeleton_mortarman: classEnemy('Skeleton mortarman', 'mortarman', { weaponArt: 'gear/mortar' }),
   troll_mortarman: classEnemy('Troll mortarman', 'mortarman', { hp: 18, attack: 9, defense: 2, weaponArt: 'gear/mortar' }),
@@ -174,8 +176,8 @@ export const MINIONS_BY_TAG: Record<string, string[]> = {
   sea: ['skeleton', 'skeleton_rifleman', 'skeleton_mortarman', 'armored_skeleton', 'skeleton_rifleman'],
   // The Rattling Bishop: tanks and a healer.
   cursed: ['armored_skeleton', 'skeleton_archer', 'bone_priest', 'skeleton'],
-  // Mother Ossuary: fast hunters.
-  graves: ['bone_hound', 'skeleton', 'bone_hound', 'bone_priest'],
+  // Mother Ossuary: fast hunters, and a giant spider whose bite poisons.
+  graves: ['bone_hound', 'skeleton', 'giant_spider', 'bone_hound', 'bone_priest'],
 }
 
 /** Used when no tag of the villain has minions listed. */

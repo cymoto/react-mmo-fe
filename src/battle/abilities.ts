@@ -12,12 +12,17 @@
  *   damage, on the target's allies next to it.
  * - siphon (the necromancer): heals itself for part of the damage it does.
  * - chill (the ice wizard): a hit also drains MP from the target.
+ * - poison (the giant spider): a hit also poisons the target for a few turns
+ *   (see poison.ts; the numbers are in src/config/combat.ts).
  */
 import { blockDamage } from './barrier'
 import type { SeededDice } from '../core/random'
 import { addLog, findUnit, livingFighters, livingUnits, replaceUnit, withResult, type Battle } from './battleState'
 import { attackDamage, rollDamage } from './combat'
 import { distance } from './grid'
+import { poisoned } from './poison'
+import { isStructure } from './structures'
+import { POISON_HP_SHARE, POISON_TURNS } from '../config/combat'
 import { withDamageTaken, withHealing } from './hitPoints'
 import type { BattleUnit } from './units'
 
@@ -28,6 +33,7 @@ export type EnemyAbility =
   | { kind: 'splash'; share: number }
   | { kind: 'siphon'; share: number }
   | { kind: 'chill'; mp: number }
+  | { kind: 'poison' }
 
 /** A line for the Info tab, like "Life drain: instead of attacking, takes 2 HP from...". */
 export function describeAbility(ability: EnemyAbility): string {
@@ -44,6 +50,8 @@ export function describeAbility(ability: EnemyAbility): string {
       return `Siphon: heals itself for ${percent(ability.share)} of the damage it does`
     case 'chill':
       return `Chill: each hit also drains ${ability.mp} MP from the target`
+    case 'poison':
+      return `Poison: a hit also poisons the target, who loses ${percent(POISON_HP_SHARE)} of their most HP at the start of each of their turns for ${POISON_TURNS} turns (a new bite starts it over; it doesn't stack)`
   }
 }
 
@@ -103,7 +111,7 @@ export function regenerate(battle: Battle, unitId: string): Battle {
 
 /**
  * What the attacker's ability adds after its hit landed for `damage` (strike in strike.ts calls this).
- * Only splash, siphon and chill add to a hit; the other abilities act instead of hitting.
+ * Only splash, siphon, chill and poison add to a hit; the other abilities act instead of hitting.
  */
 export function onHit(battle: Battle, attacker: BattleUnit, target: BattleUnit, damage: number): Battle {
   const ability = attacker.ability
@@ -111,6 +119,7 @@ export function onHit(battle: Battle, attacker: BattleUnit, target: BattleUnit, 
   if (ability.kind === 'splash') return splash(battle, attacker, target, damage, ability.share)
   if (ability.kind === 'siphon') return siphon(battle, attacker, damage, ability.share)
   if (ability.kind === 'chill') return chill(battle, attacker, target, ability.mp)
+  if (ability.kind === 'poison') return poisonBite(battle, target, damage)
   return battle
 }
 
@@ -141,6 +150,13 @@ function chill(battle: Battle, attacker: BattleUnit, target: BattleUnit, mp: num
   if (current.mp <= 0) return battle
   const chilled = { ...current, mp: Math.max(0, current.mp - mp) }
   return addLog(replaceUnit(battle, chilled), `${attacker.name}'s chill drains ${current.mp - chilled.mp} MP from ${target.name}.`)
+}
+
+/** A bite that did damage poisons the target (or starts its poison over). Not a fallen target, a cart or a door. */
+function poisonBite(battle: Battle, target: BattleUnit, damage: number): Battle {
+  const current = findUnit(battle, target.id)!
+  if (damage <= 0 || current.hp <= 0 || isStructure(current)) return battle
+  return addLog(replaceUnit(battle, poisoned(current)), `${target.name} is poisoned!`)
 }
 
 /** After an ability hurt several units: say who fell (was standing before, isn't now), then check whether a side has won. */
