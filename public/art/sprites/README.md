@@ -302,6 +302,10 @@ The same list is in [`layout.json`](layout.json) under `"weapons"` (`row` and `r
 | File name |
 | --- |
 | `armored_skeleton.png` |
+| `automaton_archer.png` |
+| `automaton_mortarman.png` |
+| `automaton_rifleman.png` |
+| `automaton.png` |
 | `bog_slime.png` |
 | `bone_hound.png` |
 | `bone_priest.png` |

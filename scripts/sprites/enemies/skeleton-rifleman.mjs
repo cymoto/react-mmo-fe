@@ -39,7 +39,7 @@ export const rows = { idle: IDLE, attack: ATTACK }
 // How far along the musket each part is, in pixels from the butt.
 const STOCK_END = 8
 const LOCK_AT = 6
-const MUZZLE_AT = 18
+export const MUZZLE_AT = 18
 const BAYONET_END = 22
 
 const STOCK = material('#9a6034')
@@ -67,12 +67,12 @@ function withHandsOnGun(pose) {
 }
 
 /** The pixel `distance` along the musket from its butt. */
-function pointAlong({ butt, aim }, distance) {
+export function pointAlong({ butt, aim }, distance) {
   return [butt[0] + aim[0] * distance, butt[1] + aim[1] * distance]
 }
 
 /** Wooden stock, steel barrel with two gold bands, the flintlock, and the bayonet past the muzzle. */
-function drawMusket(canvas, gun) {
+export function drawMusket(canvas, gun) {
   const at = (d) => pointAlong(gun, d)
   canvas.line(at(0), at(STOCK_END), 3.5, STOCK)
   canvas.line(at(STOCK_END - 3), at(MUZZLE_AT), 2, BARREL)
@@ -90,7 +90,7 @@ function drawTricorn(canvas, [hx, hy]) {
 }
 
 /** The shot: a bright burst at the muzzle, white in the middle, with spikes of fire. */
-function drawMuzzleFlash(canvas, [x, y]) {
+export function drawMuzzleFlash(canvas, [x, y]) {
   canvas.ellipse(x + 1, y, 3.5, 2.5, material('#f59e0b'), { edge: false, flat: true })
   canvas.ellipse(x + 1, y, 2, 1.3, material('#fde68a'), { edge: false, flat: true })
   canvas.dots([[x + 5, y], [x + 3, y - 3], [x + 3, y + 3], [x + 1, y]], '#fef3c7')
@@ -98,7 +98,7 @@ function drawMuzzleFlash(canvas, [x, y]) {
 }
 
 /** Gun smoke: three grey puffs drifting up and away from the muzzle. */
-function drawSmoke(canvas, [x, y]) {
+export function drawSmoke(canvas, [x, y]) {
   const smoke = material('#9ca3af')
   canvas.ellipse(x + 1, y - 2, 2.5, 2, smoke, { edge: false })
   canvas.ellipse(x + 4, y - 5, 2, 1.8, smoke, { edge: false })

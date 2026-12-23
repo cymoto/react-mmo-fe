@@ -157,6 +157,14 @@ export const ENEMIES: Record<string, EnemyStats> = {
   // A big one with an axe: slow to dodge in its chain mail, but it hits hard. A brute, so it charges (no guardian: it breaks gates).
   bandit_brute: enemy('Bandit brute', { hp: 16, attack: 5, defense: 2, agility: 1, weaponArt: 'gear/great-axe', outfit: { armor: 'chain-mail', weapon: 'great-axe' } }),
   bandit_musketeer: classEnemy('Bandit musketeer', 'rifleman', { weaponArt: 'gear/musket', outfit: { armor: 'combat-suit', weapon: 'musket' } }),
+  // Automatons: Dr Warmachine's brass-and-steel robots, which float on a rolling iron ball instead of legs.
+  // The same four roles as the skeletons (sword, bow, musket, mortar), but riveted plate makes them a bit
+  // tougher (+2 or +3 HP, +1 defense), and the ball makes them slow (move 2) and bad at dodging (agility 0 or 1).
+  // All the numbers are first guesses.
+  automaton: enemy('Automaton', { hp: 15, attack: 3, defense: 2, agility: 1, move: 2, weaponArt: 'gear/short-sword', counterAttack: true }),
+  automaton_archer: classEnemy('Automaton archer', 'archer', { hp: 11, defense: 1, agility: 1, move: 2, weaponArt: 'gear/hunting-bow' }),
+  automaton_rifleman: classEnemy('Automaton rifleman', 'rifleman', { hp: 11, defense: 1, agility: 0, move: 2, weaponArt: 'gear/musket' }),
+  automaton_mortarman: classEnemy('Automaton mortarman', 'mortarman', { hp: 11, defense: 1, weaponArt: 'gear/mortar' }),
 }
 
 /** True if the text is the id of a real enemy kind. Quest files are plain data, so the rules check. */
@@ -205,6 +213,8 @@ export const MINIONS_BY_TAG: Record<string, string[]> = {
   cursed: ['armored_skeleton', 'skeleton_archer', 'bone_priest', 'skeleton', 'undead_knight'],
   // Mother Ossuary: fast hunters, riders among them, and a giant spider whose bite poisons.
   graves: ['bone_hound', 'skeleton', 'giant_spider', 'bone_hound', 'bone_priest', 'mounted_undead_knight', 'mounted_skeleton'],
+  // Dr Warmachine: only automatons. Sword automatons up front, with every kind of shooter behind them.
+  machines: ['automaton', 'automaton_archer', 'automaton', 'automaton_rifleman', 'automaton_mortarman', 'automaton_archer'],
 }
 
 /** Used when no tag of the villain has minions listed. */
