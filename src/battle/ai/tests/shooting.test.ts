@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { makeTestBattle } from '../../tests/testBattle'
 import { distance, type Tile } from '../../grid'
 import { decideTurn } from '../decideTurn'
-import { behindGuardianTest, meleeReach } from '../shooting'
+import { behindGuardianTest, meleeReach } from '../shooterSafety'
 import { makeEnemy, makePlayer, testMap } from './testAi'
 
 describe('a ranged enemy (shooting)', () => {

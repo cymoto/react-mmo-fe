@@ -17,19 +17,16 @@
  *
  * Ranking by "a, then b, then c..." is done with a list of numbers per tile,
  * compared one by one (like sorting words letter by letter). Lower is better.
+ * The two "is it safe?" questions (c and d) are answered in shooterSafety.ts.
  */
-import { BEHIND_GUARDIAN_MAX_STEPS } from '../../config/ai'
-import { moveTargets, type Battle } from '../battleState'
-import { distance, neighbors, tileKey, type Tile } from '../grid'
+import type { Battle } from '../battleState'
+import { distance, tileKey, type Tile } from '../grid'
 import type { BattleUnit } from '../units'
-import { livingAllies, livingPlayers, stepCounter } from './battleView'
-import { hasTag } from './brain'
+import { livingPlayers } from './battleView'
 import { endOf, tileToAttack, walkablePaths, type Path } from './movement'
 import { compareScoreLists } from './ranking'
 import { canHitFrom, canShootSomeoneFrom } from './reach'
-
-/** Counts steps from one fixed tile to any tile (see stepCounter in battleView.ts). */
-type StepCounter = (to: Tile) => number
+import { behindGuardianTest, meleeReach } from './shooterSafety'
 
 /** The tile this ranged unit should end its walk on this turn. */
 export function tileToShoot(battle: Battle, unit: BattleUnit, target: BattleUnit, moveRange: number): Tile {
@@ -39,77 +36,37 @@ export function tileToShoot(battle: Battle, unit: BattleUnit, target: BattleUnit
   return endOf(lowestScore(shots, shootingScore(battle, unit, target)))
 }
 
-/**
- * Every tile an adventurer could walk next to on their next turn: their
- * reachable tiles and the tiles beside those. A unit standing there could be
- * hit by a sword next turn.
- */
-export function meleeReach(battle: Battle): Set<string> {
-  const reach = new Set<string>()
-  for (const hero of livingPlayers(battle)) {
-    for (const path of moveTargets(battle, hero, hero.moveRange).values()) {
-      const end = endOf(path)
-      reach.add(tileKey(end))
-      for (const next of neighbors(battle.map, end)) reach.add(tileKey(next))
-    }
-  }
-  return reach
+/** 1 for a tile that has the problem, 0 for one that doesn't, so tiles without it sort first. */
+function penaltyIf(hasProblem: boolean): number {
+  return hasProblem ? 1 : 0
 }
 
 /**
- * A test for "is this tile behind one of my guardians?": some guardian on
- * the unit's side stands within BEHIND_GUARDIAN_MAX_STEPS of the tile, on a
- * shortest walk from the nearest adventurer to it. So an adventurer coming
- * for the shooter has to get past the guardian first.
+ * The ranking from the top of this file, as a function from a walk to its
+ * list of numbers (lower is better, the first number matters most).
+ * The danger zones are worked out once here, not once per tile.
  */
-export function behindGuardianTest(battle: Battle, unit: BattleUnit): (tile: Tile) => boolean {
-  const guardians = livingAllies(battle, unit).filter((ally) => hasTag(ally, 'guardian'))
-  if (guardians.length === 0) return () => false
-  const fromHeroes = livingPlayers(battle).map((hero) => stepCounter(battle, hero.tile))
-  const fromGuardians = guardians.map((guardian) => ({ tile: guardian.tile, steps: stepCounter(battle, guardian.tile) }))
-
-  return (tile) => {
-    const fromHero = nearestCounter(fromHeroes, tile)
-    if (!fromHero || fromHero(tile) === Infinity) return false
-    return fromGuardians.some((guardian) => shieldsTile(guardian, fromHero, tile))
-  }
-}
-
-/**
- * True if this guardian shields `tile` from the adventurer whose steps
- * `fromHero` counts: the guardian is close to the tile (but not on it), and
- * walking hero -> guardian -> tile is no longer than hero -> tile, so the
- * guardian stands right on the hero's way in.
- */
-function shieldsTile(guardian: { tile: Tile; steps: StepCounter }, fromHero: StepCounter, tile: Tile): boolean {
-  const guardianToTile = guardian.steps(tile)
-  const isClose = guardianToTile > 0 && guardianToTile <= BEHIND_GUARDIAN_MAX_STEPS
-  return isClose && fromHero(guardian.tile) + guardianToTile === fromHero(tile)
-}
-
-/** The step counter (one per adventurer) that gives the fewest steps to `tile`. The first one wins a tie. */
-function nearestCounter(counters: StepCounter[], tile: Tile): StepCounter | undefined {
-  return counters.reduce<StepCounter | undefined>((best, counter) => (!best || counter(tile) < best(tile) ? counter : best), undefined)
-}
-
-/** The ranking from the top of this file, as a function from a walk to its list of numbers. */
 function shootingScore(battle: Battle, unit: BattleUnit, target: BattleUnit): (path: Path) => number[] {
   const reach = meleeReach(battle)
   const isBehindGuardian = behindGuardianTest(battle, unit)
   const heroes = livingPlayers(battle)
-  // 1 for a tile that has the problem, 0 for one that doesn't, so tiles without it sort first.
-  const penaltyIf = (hasProblem: boolean) => (hasProblem ? 1 : 0)
+  const isNextToAHero = (tile: Tile) => heroes.some((hero) => distance(hero.tile, tile) === 1)
 
   return (path) => {
     const tile = endOf(path)
     return [
-      penaltyIf(heroes.some((hero) => distance(hero.tile, tile) === 1)), // a. right next to an adventurer
+      penaltyIf(isNextToAHero(tile)), // a. right next to an adventurer
       penaltyIf(!canHitFrom(battle.map, tile, unit, target)), // b. no shot at the favorite target
       penaltyIf(reach.has(tileKey(tile))), // c. inside the adventurers' melee reach next turn
       penaltyIf(!isBehindGuardian(tile)), // d. not behind a guardian
-      path.length - 1, // e. steps walked (the path includes the starting tile)
+      stepsWalked(path), // e. steps walked
     ]
   }
+}
+
+/** How many steps a walk takes. The path includes the tile it starts on, so that one doesn't count. */
+function stepsWalked(path: Path): number {
+  return path.length - 1
 }
 
 /** The walk with the lowest score, comparing the numbers in order. The first one found wins a tie. */

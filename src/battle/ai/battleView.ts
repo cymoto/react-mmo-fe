@@ -29,6 +29,15 @@ export function livingDoors(battle: Battle): BattleUnit[] {
   return livingUnits(battle, 'party').filter(isDoor)
 }
 
+/**
+ * What an enemy most wants to hit: the convoy's cart (if there is one),
+ * then the adventurers. Gate doors aren't here: an enemy only goes for a
+ * door when it can't get at any of these (see targeting.ts).
+ */
+export function livingCartsAndPlayers(battle: Battle): BattleUnit[] {
+  return [...livingCarts(battle), ...livingPlayers(battle)]
+}
+
 /** The living units on the same side as `unit`, not counting itself. */
 export function livingAllies(battle: Battle, unit: BattleUnit): BattleUnit[] {
   return livingUnits(battle, unit.side).filter((other) => other.id !== unit.id)

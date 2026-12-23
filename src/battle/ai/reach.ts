@@ -8,7 +8,7 @@
 import { unitAt, type Battle } from '../battleState'
 import { distance, hasLineOfSight, type BattleMap, type Tile } from '../grid'
 import type { BattleUnit } from '../units'
-import { livingCarts, livingPlayers } from './battleView'
+import { livingCartsAndPlayers } from './battleView'
 
 /**
  * True if the unit, standing on `tile`, can hit the target: the target is
@@ -30,7 +30,7 @@ export function isWithinAttackRange(unit: BattleUnit, steps: number): boolean {
  * (Not a gate door: a shooter doesn't stop to shoot planks while it could shoot over the wall.)
  */
 export function canShootSomeoneFrom(battle: Battle, unit: BattleUnit, tile: Tile): boolean {
-  return [...livingCarts(battle), ...livingPlayers(battle)].some((target) => canHitFrom(battle.map, tile, unit, target))
+  return livingCartsAndPlayers(battle).some((target) => canHitFrom(battle.map, tile, unit, target))
 }
 
 /** True if nobody but this unit stands on the tile, so it could stop there. */

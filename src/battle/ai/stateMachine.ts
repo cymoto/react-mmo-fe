@@ -35,10 +35,10 @@ export interface ModeRule {
 }
 
 export const MODE_RULES: ModeRule[] = [
-  { mode: 'fleeing', priority: 100, applies: (_battle, unit) => hasTag(unit, 'coward') && isHurtEnoughToFlee(unit) },
-  { mode: 'holding', priority: 90, applies: (battle, unit) => hasTag(unit, 'guardian') && chokepointToHold(battle, unit) !== null },
-  { mode: 'guarding', priority: 80, applies: (battle, unit) => hasTag(unit, 'guardian') && protectedAllies(battle, unit).length > 0 },
-  { mode: 'kiting', priority: 65, applies: (battle, unit) => hasTag(unit, 'skirmisher') && isRanged(unit) && isCrowded(battle, unit) },
+  { mode: 'fleeing', priority: 100, applies: (_battle, unit) => wantsToFlee(unit) },
+  { mode: 'holding', priority: 90, applies: (battle, unit) => hasGapToHold(battle, unit) },
+  { mode: 'guarding', priority: 80, applies: (battle, unit) => hasAlliesToGuard(battle, unit) },
+  { mode: 'kiting', priority: 65, applies: (battle, unit) => wantsToBackOff(battle, unit) },
   { mode: 'shooting', priority: 60, applies: (_battle, unit) => isRanged(unit) },
   // The fallback: always applies, so every enemy gets some mode.
   { mode: 'attacking', priority: 0, applies: () => true },
@@ -55,9 +55,28 @@ function rulesHighestPriorityFirst(): ModeRule[] {
   return [...MODE_RULES].sort((a, b) => b.priority - a.priority)
 }
 
-/** True for a sentry that was waiting last turn and has nothing to wake it up yet. */
-function isStillAsleep(battle: Battle, unit: BattleUnit): boolean {
-  return brainOf(unit).mode === 'waiting' && !shouldWakeUp(battle, unit)
+// ---------------------------------------------------------------------------
+// When each rule applies
+// ---------------------------------------------------------------------------
+
+/** A coward runs once it's badly hurt. */
+function wantsToFlee(unit: BattleUnit): boolean {
+  return hasTag(unit, 'coward') && isHurtEnoughToFlee(unit)
+}
+
+/** A guardian holds a narrow gap when there's one worth holding (see chokepoints.ts). */
+function hasGapToHold(battle: Battle, unit: BattleUnit): boolean {
+  return hasTag(unit, 'guardian') && chokepointToHold(battle, unit) !== null
+}
+
+/** A guardian guards in the open when it has frail or ranged allies to look after. */
+function hasAlliesToGuard(battle: Battle, unit: BattleUnit): boolean {
+  return hasTag(unit, 'guardian') && protectedAllies(battle, unit).length > 0
+}
+
+/** A ranged skirmisher backs off when an adventurer gets too close. */
+function wantsToBackOff(battle: Battle, unit: BattleUnit): boolean {
+  return hasTag(unit, 'skirmisher') && isRanged(unit) && isCrowded(battle, unit)
 }
 
 /** True when an adventurer is within KITE_WHEN_HERO_WITHIN tiles (right next to it, by default). */
@@ -68,6 +87,15 @@ function isCrowded(battle: Battle, unit: BattleUnit): boolean {
 /** True once the unit is down to FLEE_AT_HP_SHARE of its max HP (a third, by default) or less. */
 function isHurtEnoughToFlee(unit: BattleUnit): boolean {
   return unit.hp <= unit.maxHp * FLEE_AT_HP_SHARE
+}
+
+// ---------------------------------------------------------------------------
+// Sentries
+// ---------------------------------------------------------------------------
+
+/** True for a sentry that was waiting last turn and has nothing to wake it up yet. */
+function isStillAsleep(battle: Battle, unit: BattleUnit): boolean {
+  return brainOf(unit).mode === 'waiting' && !shouldWakeUp(battle, unit)
 }
 
 /** A sentry wakes up when it's been hurt or an adventurer walks within SENTRY_WAKE_STEPS steps. */

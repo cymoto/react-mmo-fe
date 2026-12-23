@@ -61,14 +61,37 @@ export interface AnimationGroup {
 
 /** Every animation, in the order the page shows them. */
 export function animationGroups(layout: CatalogLayout, names: NameLookup): AnimationGroup[] {
-  return [
-    { id: 'body', title: 'Body', entries: [bodyEntry(layout)] },
-    { id: 'armor', title: 'Armor', entries: layout.armor.map((id) => heroLayerEntry(layout, 'armor', id, names.gear(id))) },
-    { id: 'weapons', title: 'Weapons', entries: layout.weapons.map(({ id, rows }) => heroLayerEntry(layout, 'weapons', id, names.gear(id), rows)) },
-    { id: 'enemies', title: 'Enemies', entries: layout.enemies.map((id) => enemyEntry(layout, id, names.enemy(id))) },
-    { id: 'effects', title: 'Effects', entries: layout.effects.map((effect) => effectEntry(effect, names.effect(effect.id))) },
-  ]
+  return [bodyGroup(layout), armorGroup(layout, names), weaponGroup(layout, names), enemyGroup(layout, names), effectGroup(layout, names)]
 }
+
+// ---------------------------------------------------------------------------
+// One heading each
+// ---------------------------------------------------------------------------
+
+function bodyGroup(layout: CatalogLayout): AnimationGroup {
+  return { id: 'body', title: 'Body', entries: [bodyEntry(layout)] }
+}
+
+function armorGroup(layout: CatalogLayout, names: NameLookup): AnimationGroup {
+  return { id: 'armor', title: 'Armor', entries: layout.armor.map((id) => heroLayerEntry(layout, 'armor', id, names.gear(id))) }
+}
+
+function weaponGroup(layout: CatalogLayout, names: NameLookup): AnimationGroup {
+  const entries = layout.weapons.map(({ id, rows }) => heroLayerEntry(layout, 'weapons', id, names.gear(id), rows))
+  return { id: 'weapons', title: 'Weapons', entries }
+}
+
+function enemyGroup(layout: CatalogLayout, names: NameLookup): AnimationGroup {
+  return { id: 'enemies', title: 'Enemies', entries: layout.enemies.map((id) => enemyEntry(layout, id, names.enemy(id))) }
+}
+
+function effectGroup(layout: CatalogLayout, names: NameLookup): AnimationGroup {
+  return { id: 'effects', title: 'Effects', entries: layout.effects.map((effect) => effectEntry(effect, names.effect(effect.id))) }
+}
+
+// ---------------------------------------------------------------------------
+// One entry each
+// ---------------------------------------------------------------------------
 
 /** The bare body, so the base animations can be seen with nothing on top. */
 function bodyEntry(layout: CatalogLayout): FigureAnimation {

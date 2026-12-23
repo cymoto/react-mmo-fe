@@ -40,12 +40,25 @@ export function isDrawnFacingRight(unit: BattleUnit): boolean {
 /** The layers that draw this unit, bottom first. `armor` is a hero's armor; a troop or bandit has its own in its outfit. */
 export function spriteLayersFor(unit: BattleUnit, armor: string | null): SpriteLayer[] {
   if (hasOwnSheet(unit)) return [{ kind: 'enemies', id: unit.kind }]
-  const worn = armor ?? unit.outfit?.armor ?? null
-  const held = unit.weapon ?? unit.outfit?.weapon ?? null
+  return heroLayers(wornArmor(unit, armor), heldWeapon(unit))
+}
+
+/** The hero layers, bottom first: the body, then the armor and the weapon if there are any. */
+function heroLayers(armor: string | null | undefined, weapon: string | null | undefined): SpriteLayer[] {
   const layers: SpriteLayer[] = [{ kind: 'body' }]
-  if (worn) layers.push({ kind: 'armor', id: worn })
-  if (held) layers.push({ kind: 'weapons', id: held })
+  if (armor) layers.push({ kind: 'armor', id: armor })
+  if (weapon) layers.push({ kind: 'weapons', id: weapon })
   return layers
+}
+
+/** The armor drawn on the unit: the hero's own armor if one was passed, else its outfit's (a troop or bandit). */
+function wornArmor(unit: BattleUnit, armor: string | null): string | null | undefined {
+  return armor ?? unit.outfit?.armor
+}
+
+/** The weapon in the unit's hand: its own, else its outfit's (a troop or bandit). */
+function heldWeapon(unit: BattleUnit): string | null | undefined {
+  return unit.weapon ?? unit.outfit?.weapon
 }
 
 /** The row a hero plays for a normal attack when their weapon names no row of its own (or they have no weapon). */
@@ -69,6 +82,6 @@ function isCasting(action: string): boolean {
 
 /** The attack row of the weapon in the unit's hand (or its outfit's, for a bandit), if it has one and the weapon names a row. */
 function weaponRowOf(unit: BattleUnit, weaponRows: Readonly<Record<string, string>>): string | null | undefined {
-  const held = unit.weapon ?? unit.outfit?.weapon
+  const held = heldWeapon(unit)
   return held && weaponRows[held]
 }
