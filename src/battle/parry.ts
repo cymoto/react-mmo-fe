@@ -3,20 +3,22 @@
  *
  * When an enemy swings or shoots at them (a physical attack; magic can't be
  * parried), the enemy turn pauses and the arrow game pops up above the
- * adventurer: a short row of arrows to press in order before time runs out.
+ * adventurer: a short row of arrows to press in order, one at a time, each
+ * before its short window closes.
  * Press them all right and the hit is blocked. Miss one, or run out of
  * time, and the hit lands as usual. Then the rest of the enemies take their turn.
  *
  * The arrows are rolled with the battle's seeded dice and saved in the
  * battle, so a reload shows the same arrows. The clock runs on the screen
- * (rules never read the time), which sends the keys pressed when time's up.
+ * (rules never read the time), which sends the keys pressed so far when an
+ * arrow's time is up (too few keys, so the hit lands).
  */
 import type { SeededDice } from '../core/random'
 import type { BattleUnit } from './units'
-import { PARRY_ARROW_COUNT, PARRY_SECONDS } from '../config/combat'
+import { PARRY_ARROW_COUNT } from '../config/combat'
 
-// These numbers live in the config files (src/config/), so they're easy to change.
-export { PARRY_ARROW_COUNT, PARRY_SECONDS }
+// This number lives in the config files (src/config/), so it's easy to change.
+export { PARRY_ARROW_COUNT }
 
 export const PARRY_ARROWS = ['up', 'down', 'left', 'right'] as const
 

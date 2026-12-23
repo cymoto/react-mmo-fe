@@ -5,7 +5,8 @@
  * on the right, over a background made from the terrain under the first of
  * them. The one acting jumps in (a CSS animation), and at the jump either:
  * - the parry arrow game starts, when the defender is an adventurer who can
- *   parry (the enemy turn waits for the answer), or
+ *   parry (the enemy turn waits for the answer): one arrow per jump, and the
+ *   attacker jumps in again for each arrow, or
  * - each one affected shows what happened ("-5", "Dodged", "+8"), then it closes.
  *
  * Future quick-time games go inside this card the same way the parry does.
@@ -21,7 +22,7 @@ import { useFightTime } from '../settings'
 import { partyIndexOf } from './boardLook'
 import { resultText } from './battleText'
 import { actingRow, affectedUnits, backgroundFor, facesWrongWay, selfResult, type FighterRole } from './fightCardLook'
-import { ParryPrompt } from './ParryPrompt'
+import { ParryPrompt, useParryBeats } from './ParryPrompt'
 import { SceneEffect } from './SceneEffect'
 import type { BattleControls } from './useBattleControls'
 import { UnitSprite } from './UnitSprite'
@@ -62,9 +63,12 @@ export function SceneCard({ battle, scene, controls }: { battle: Battle; scene: 
   )
 }
 
-/** An enemy's attack on an adventurer who can parry: the arrow game starts at the jump. */
+/**
+ * An enemy's attack on an adventurer who can parry: a quick-time beat per arrow. Each beat the
+ * attacker jumps in and swings again, and one arrow shows at the top of the jump (see ParryPrompt.tsx).
+ */
 export function ParryCard({ battle, parry, controls }: { battle: Battle; parry: PendingParry; controls: BattleControls }) {
-  const jumped = useJumped()
+  const { beat, press, windowMs } = useParryBeats(parry.arrows, controls.answerParry, JUMP_AT_MS * useFightTime())
   const attacker = findUnit(battle, parry.attackerId)
   const defender = findUnit(battle, parry.targetId)
   if (!attacker || !defender) return null
@@ -76,8 +80,9 @@ export function ParryCard({ battle, parry, controls }: { battle: Battle; parry: 
       title={`${attacker.name} attacks ${defender.name}`}
       terrain={terrainAt(battle.map, defender.tile)}
       controls={controls}
-      // The arrow game (and its clock) only starts once the attacker jumps.
-      below={jumped && <ParryPrompt parry={parry} onAnswer={controls.answerParry} />}
+      // A new key each beat makes React draw the attacker afresh, so its jump and attack row play again.
+      actorKey={beat.pressed.length}
+      below={<ParryPrompt arrows={parry.arrows} beat={beat} windowMs={windowMs} onPress={press} />}
     >
       <Fighter battle={battle} unit={defender} role="defender" controls={controls} />
     </FightStage>
@@ -98,17 +103,19 @@ interface FightStageProps {
   actorLabel?: string
   /** True to skip the jump (casting on yourself): the one acting casts where they stand. */
   stayPut?: boolean
+  /** Change this to play the one acting's jump and attack row again (each parry beat). */
+  actorKey?: number
 }
 
 /** The card itself: background, the one acting on the left, the ones affected (children) on the right, and what goes under them. */
-function FightStage({ battle, actor, attackRow, title, terrain, controls, children, below, actorLabel, stayPut = false }: FightStageProps) {
+function FightStage({ battle, actor, attackRow, title, terrain, controls, children, below, actorLabel, stayPut = false, actorKey = 0 }: FightStageProps) {
   // The jump, and the one acting's attack row (played once over it), follow the fight speed setting (see settings.tsx).
   const jumpMs = JUMP_MS * useFightTime()
   return (
     // --jump-time is a CSS variable: the fight-jump animation in index.css reads its length from it.
     <div className="fight-card" role="dialog" aria-label={title} style={{ '--jump-time': `${jumpMs}ms` } as CSSProperties}>
       <div className="fight-stage" style={{ backgroundImage: `url('${backgroundFor(terrain)}')` }}>
-        <Fighter battle={battle} unit={actor} role="attacker" controls={controls} row={attackRow} durationMs={jumpMs} label={actorLabel} stayPut={stayPut} />
+        <Fighter key={actorKey} battle={battle} unit={actor} role="attacker" controls={controls} row={attackRow} durationMs={jumpMs} label={actorLabel} stayPut={stayPut} />
         <div className="fight-group">{children}</div>
       </div>
       <p className="fight-title">{title}</p>

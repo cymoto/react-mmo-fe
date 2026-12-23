@@ -491,8 +491,11 @@ body {
 .parry { margin-top: 6px; text-align: center; }
 .parry-title { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--teal); }
 .parry-arrows { display: flex; justify-content: center; gap: 6px; font-size: 22px; line-height: 1; }
-.parry-arrow { color: var(--ink); }
+.parry-arrow { color: var(--ink); min-width: 1em; }
+/* Pressed already: dimmed. The one to press now: bright teal. Still to come: a faint dot. */
 .parry-arrow-done { color: var(--teal-dark); opacity: 0.5; }
+.parry-arrow-current { color: var(--teal); }
+.parry-arrow-hidden { opacity: 0.3; }
 .parry-timer { height: 4px; margin: 6px 0; background: rgba(255, 255, 255, 0.15); border-radius: 2px; overflow: hidden; }
 /* The bar starts full and shrinks to nothing; the screen sets how long it takes. */
 .parry-timer div { height: 100%; background: var(--teal); animation-name: parry-shrink; animation-timing-function: linear; animation-fill-mode: forwards; }

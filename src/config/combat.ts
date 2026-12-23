@@ -21,6 +21,17 @@ export const SPREAD_CUT_PER_WISDOM = 0.03
 export const BASE_MOVE = 3
 /** ...plus one more tile for every this much Agility. */
 export const AGILITY_PER_EXTRA_MOVE = 5
-/** The parry arrow game: how many arrows to press, and how many seconds you get. */
+/**
+ * The parry arrow game: a row of quick-time beats, one per arrow. On each beat the
+ * attacker swings again and one arrow shows; press it before its window closes.
+ */
 export const PARRY_ARROW_COUNT = 4
-export const PARRY_SECONDS = 2.5
+/**
+ * Seconds to press each arrow once it shows, at normal fight speed. The fight
+ * speed setting stretches it like the rest of the fight card (slow 1.5x, fast 0.5x).
+ * (The old game gave 2.5 seconds for all four arrows seen at once, about 0.6 each;
+ * seeing one at a time needs a little more.)
+ */
+export const PARRY_ARROW_SECONDS = 0.9
+/** The shortest window an arrow ever gets, whatever the fight speed, so fast speed stays fair. */
+export const PARRY_MIN_ARROW_SECONDS = 0.7
