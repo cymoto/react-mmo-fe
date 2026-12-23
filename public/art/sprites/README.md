@@ -307,8 +307,12 @@ The same list is in [`layout.json`](layout.json) under `"weapons"` (`row` and `r
 | `bone_priest.png` |
 | `boss.png` |
 | `club_troll.png` |
+| `giant_spider.png` |
 | `grave_worm.png` |
 | `ice_wizard.png` |
+| `mounted_skeleton.png` |
+| `mounted_troll.png` |
+| `mounted_undead_knight.png` |
 | `necromancer.png` |
 | `powder_keg.png` |
 | `rock_troll.png` |
@@ -318,6 +322,7 @@ The same list is in [`layout.json`](layout.json) under `"weapons"` (`row` and `r
 | `skeleton.png` |
 | `spearman.png` |
 | `troll_mortarman.png` |
+| `undead_knight.png` |
 | `wraith.png` |
 
 The game's full list is in [`layout.json`](layout.json) (`armor`, `weapons`, `enemies`). When a
