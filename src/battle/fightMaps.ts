@@ -9,12 +9,13 @@
  *   the map except the gate in the middle (GATE_ROWS), where the two doors
  *   stand. Like a lake, nobody walks onto the wall, but shots and spells fly over it.
  *
- * Also here: the lists of tiles each side starts on.
+ * Also here: the lists of tiles each side starts on, and helpers that pick
+ * tiles from them (nearest to a spot, or spread round a ring).
  */
 import type { SeededDice } from '../core/random'
 import { AMBUSH_FORESTS, CART_TILE, GATE_ROWS, RAID_SPAWN_COLUMNS, WALL_COLUMN } from '../config/fights'
 import { MAP_COLS, MAP_ROWS } from '../config/terrain'
-import { sameTile, type BattleMap, type Tile } from './grid'
+import { distance, everyTile, sameTile, type BattleMap, type Tile } from './grid'
 
 /** An empty 10 x 6 map: plains everywhere. */
 function openMap(): BattleMap {
@@ -54,6 +55,25 @@ export function edgeRing(map: BattleMap): Tile[] {
   return ring
 }
 
+/** The tiles in order of steps from `centre`, nearest first (row by row on a tie), without `centre` itself. */
+export function tilesNearestTo(tiles: readonly Tile[], centre: Tile): Tile[] {
+  // sort keeps tiles the same distance away in the order they came in (row by row).
+  return tiles.filter((tile) => distance(tile, centre) > 0).sort((a, b) => distance(a, centre) - distance(b, centre))
+}
+
+/**
+ * `count` tiles spread evenly round a ring of tiles (like the map's edge), so the
+ * enemies come from every side. Where the spreading starts is rolled with the dice.
+ */
+export function spreadAlong(ring: readonly Tile[], count: number, dice: SeededDice): Tile[] {
+  const taken = Math.min(count, ring.length)
+  if (taken === 0) return []
+  // `gap` is how many places round the ring each tile is from the one before (it can be a fraction).
+  const gap = ring.length / taken
+  const start = dice.next() * gap
+  return Array.from({ length: taken }, (_, index) => ring[Math.floor(start + index * gap) % ring.length])
+}
+
 // ---------------------------------------------------------------------------
 // The village defense
 // ---------------------------------------------------------------------------
@@ -86,13 +106,6 @@ export function raidSpawnTiles(map: BattleMap, dice: SeededDice): Tile[] {
 // ---------------------------------------------------------------------------
 // Small helpers
 // ---------------------------------------------------------------------------
-
-/** Every tile on the map, row by row from the top, left to right in each row. */
-function everyTile(map: BattleMap): Tile[] {
-  const tiles: Tile[] = []
-  for (let y = 0; y < map.rows; y++) for (let x = 0; x < map.cols; x++) tiles.push({ x, y })
-  return tiles
-}
 
 /** True for a tile in the first or last row or column. */
 function isOnEdge(map: BattleMap, tile: Tile): boolean {

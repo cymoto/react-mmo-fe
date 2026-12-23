@@ -28,7 +28,7 @@
  */
 import { castAction, withChangesScene } from './scenes'
 import type { SeededDice } from '../core/random'
-import { addLog, afterHurt, findUnit, livingUnits, moveTargets, replaceUnit, type Battle } from './battleState'
+import { addLog, afterHurt, findUnit, isPausedOrOver, livingUnits, moveTargets, replaceUnit, type Battle } from './battleState'
 import { tileKey, type Tile } from './grid'
 import { enemiesAct, runEnemyPhase } from './enemyPhase'
 import { parryMatches, type PendingParry } from './parry'
@@ -164,7 +164,7 @@ export function waitUnit(battle: Battle, unitId: string, dice: SeededDice): Batt
 
 /** The enemies take their turn, then it's your turn again. */
 export function endTurn(battle: Battle, dice: SeededDice): Battle {
-  if (battle.result !== 'fighting' || battle.parry) return battle
+  if (isPausedOrOver(battle)) return battle
   return afterEnemyTurn(runEnemyPhase(battle, dice))
 }
 
@@ -212,9 +212,13 @@ function endTurnIfEveryoneActed(battle: Battle, dice: SeededDice): Battle {
 /** The adventurer (or troop), if the battle is still on (not paused on a parry) and they're standing and haven't acted this turn. A cart or door never acts. */
 function readyAdventurer(battle: Battle, unitId: string): BattleUnit | undefined {
   const unit = findUnit(battle, unitId)
-  const battleIsWaiting = battle.result !== 'fighting' || Boolean(battle.parry)
-  if (battleIsWaiting || !unit || unit.side !== 'party' || isStructure(unit) || unit.hp <= 0 || unit.acted) return undefined
+  if (isPausedOrOver(battle) || !unit || !isPlayerControlled(unit) || unit.hp <= 0 || unit.acted) return undefined
   return unit
+}
+
+/** True for the units the player moves: adventurers and troops on your side, never a cart or door. */
+function isPlayerControlled(unit: BattleUnit): boolean {
+  return unit.side === 'party' && !isStructure(unit)
 }
 
 /** The adventurer after acting: greyed out, and the move can't be taken back any more. */

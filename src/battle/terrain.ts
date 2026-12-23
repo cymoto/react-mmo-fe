@@ -4,7 +4,7 @@
  * layout, which later lets every player in a multiplayer game see the same map).
  *
  * How it's made:
- * 1. Start with plains everywhere on an 8 by 6 grid.
+ * 1. Start with plains everywhere on a MAP_COLS by MAP_ROWS grid (see src/config/terrain.ts).
  * 2. Drop a few mountain ranges and lakes in the middle columns. Each starts
  *    on one tile and spreads to a few tiles next to it.
  * 3. A tile is only added if someone could still walk from the left side to
@@ -15,7 +15,7 @@
  * left and the enemies on the right.
  */
 import type { SeededDice } from '../core/random'
-import { isBlocked, isForest, isInside, neighbors, tileKey, type BattleMap, type Tile } from './grid'
+import { everyTile, isBlocked, isForest, isInside, neighbors, tileKey, type BattleMap, type Tile } from './grid'
 import { MAP_COLS, MAP_ROWS, SPAWN_COLUMNS, MOUNTAIN_RANGES, LAKES, FORESTS, FEATURE_SIZE } from '../config/terrain'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
@@ -77,11 +77,7 @@ function isMiddle(map: BattleMap, tile: Tile): boolean {
 
 /** Every tile outside the starting columns, row by row. */
 function middleTiles(map: BattleMap): Tile[] {
-  const tiles: Tile[] = []
-  for (let y = 0; y < map.rows; y++) {
-    for (let x = SPAWN_COLUMNS; x < map.cols - SPAWN_COLUMNS; x++) tiles.push({ x, y })
-  }
-  return tiles
+  return everyTile(map).filter((tile) => isMiddle(map, tile))
 }
 
 /** Runs `step` this many times. */

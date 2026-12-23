@@ -19,7 +19,7 @@ import { blockDamage } from './barrier'
 import { addLog, afterHurt, findUnit, replaceUnit, unitAt, type Battle } from './battleState'
 import { magicDamageFrom, poweredAmount, rollDamage } from './combat'
 import type { SeededDice } from '../core/random'
-import { distance, hasLineOfSight, isInside, isWall, sameTile, type BattleMap, type Tile } from './grid'
+import { distance, everyTile, hasLineOfSight, isInside, isWall, sameTile, type BattleMap, type Tile } from './grid'
 import { canFreeze, iceTilesFor, raiseIce } from './iceWall'
 import { knowsAndCanPay, paidFor, SPELLS, type SpellId } from './spells'
 import { withDamageTaken } from './hitPoints'
@@ -137,9 +137,5 @@ function directionToward(from: Tile, at: Tile): Tile | null {
 
 /** Every tile on the map within `range` steps of a tile. */
 function tilesWithin(map: BattleMap, from: Tile, range: number): Tile[] {
-  const tiles: Tile[] = []
-  for (let y = 0; y < map.rows; y++) {
-    for (let x = 0; x < map.cols; x++) if (distance(from, { x, y }) <= range) tiles.push({ x, y })
-  }
-  return tiles
+  return everyTile(map).filter((tile) => distance(from, tile) <= range)
 }

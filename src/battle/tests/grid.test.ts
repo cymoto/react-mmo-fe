@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { distance, hasLineOfSight, isBlocked, isInside, isRampart, isWall, neighbors, sameTile, tileKey, type BattleMap } from '../grid'
+import { distance, everyTile, hasLineOfSight, isBlocked, isInside, isRampart, isWall, neighbors, sameTile, tileKey, type BattleMap } from '../grid'
 
 const map = { cols: 8, rows: 6, walls: [{ x: 3, y: 1 }], lakes: [], forests: [] }
 
@@ -55,5 +55,22 @@ describe('village walls (ramparts)', () => {
 
   it('a map without any (every quest battle) has none', () => {
     expect(isRampart({ cols: 5, rows: 3, walls: [], lakes: [], forests: [] }, { x: 2, y: 1 })).toBe(false)
+  })
+})
+
+describe('everyTile', () => {
+  it('lists every tile on the map once, row by row from the top, left to right in each row', () => {
+    expect(everyTile({ cols: 3, rows: 2, walls: [], lakes: [], forests: [] })).toEqual([
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+      { x: 2, y: 0 },
+      { x: 0, y: 1 },
+      { x: 1, y: 1 },
+      { x: 2, y: 1 },
+    ])
+  })
+
+  it('includes mountains and lakes too (it is every tile, not every open one)', () => {
+    expect(everyTile(map)).toHaveLength(map.cols * map.rows)
   })
 })
