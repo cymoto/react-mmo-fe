@@ -87,6 +87,11 @@ export function withOneMore(village: Village, kind: BuildingKind): Village {
   return { ...village, buildings: { ...village.buildings, [kind]: village.buildings[kind] + 1 } }
 }
 
+/** The village after raiders took everything it had stored. */
+export function withNothingStored(village: Village): Village {
+  return { ...village, stored: emptyResources() }
+}
+
 /** The village after `seconds` of making things (the same village if no time passed). */
 export function produce(village: Village, seconds: number): Village {
   if (seconds <= 0) return village

@@ -19,8 +19,7 @@
  */
 import type { Battle } from '../battle/battleState'
 import { createAmbushBattle, createDefenseBattle, survivingTroops, type FightSetup } from '../battle/fightSetups'
-import type { TroopCounts } from '../config/troops'
-import { noTroops } from '../config/troops'
+import { noTroops, type TroopCounts } from '../config/troops'
 import type { StartFightAction } from '../core/actions'
 import type { GameState } from '../core/gameState'
 import { SeededDice } from '../core/random'
@@ -28,10 +27,12 @@ import { withoutFightLetter } from '../mail/fightLetters'
 import { unfrozen } from './convoys'
 import { fightInBattle, findFight, replaceFight, withoutFight, type Fight, type FightResult } from './fights'
 import { garrisonLevel } from './garrison'
-import { emptyResources } from './resources'
 import { addTroops, takeUpTo, troopsMinus } from './troopCounts'
-import type { Village } from './villages'
-import { addMapLog, counted, findVillage, replaceVillage, type WorldMap } from './worldMap'
+import { withNothingStored, type Village } from './villages'
+import { addMapLog, counted, findConvoy, findVillage, replaceConvoy, replaceVillage, withTroopsHome, withoutConvoy, type WorldMap } from './worldMap'
+
+/** How a fight's battle ended. */
+type Outcome = FightResult['result']
 
 // --- Starting a battle ---
 
@@ -45,11 +46,15 @@ export function startFight(state: GameState, action: StartFightAction): GameStat
   const village = findVillage(state.map, fight.village)
   if (!village) return state
   const { fighting, home } = troopsForBattle(fight, village)
+  const homeTroopsSet = { ...state, map: replaceVillage(state.map, { ...village, troops: home }) }
+  return afterCommand(homeTroopsSet, withBattleStarted(fight, village, fighting))
+}
+
+/** The fight with its battle set up, using the fight's own dice (the seed they end on is kept for the battle's next roll). */
+function withBattleStarted(fight: Fight, village: Village, fighting: TroopCounts): Fight {
   const dice = new SeededDice(fight.seed)
   const battle = buildBattle(fight.kind, { troops: fighting, garrisonLevel: garrisonLevel(village), strength: fight.strength, dice })
-  const startedFight: Fight = { ...fight, troops: fighting, battle, seed: dice.seed }
-  const withHome = { ...state, map: replaceVillage(state.map, { ...village, troops: home }) }
-  return afterCommand(withHome, startedFight)
+  return { ...fight, troops: fighting, battle, seed: dice.seed }
 }
 
 /**
@@ -98,17 +103,27 @@ function afterCommand(state: GameState, fight: Fight): GameState {
 // --- Ending a fight ---
 
 /** What happens once a fight's battle is won or lost (see the top of this file). */
-export function finishFight(state: GameState, fight: Fight, result: 'won' | 'lost'): GameState {
+export function finishFight(state: GameState, fight: Fight, result: Outcome): GameState {
   const village = findVillage(state.map, fight.village)
-  const cleared = { ...state, fights: withoutFight(state.fights, fight.id), mail: withoutFightLetter(state.mail, fight.id) }
+  const cleared = withFightGone(state, fight)
   if (!village) return cleared
-  const comingHome = result === 'won' ? fight.troops : standingTroops(fight)
+  const comingHome = troopsComingHome(fight, result)
   const map = fight.kind === 'ambush' ? afterAmbush(cleared.map, fight, village, result) : afterDefense(cleared.map, village, result)
   return { ...cleared, map: troopsHome(map, fight, comingHome), fightResult: resultOf(fight, village, result, comingHome) }
 }
 
+/** The state without the fight and without its letter in the Mail. */
+function withFightGone(state: GameState, fight: Fight): GameState {
+  return { ...state, fights: withoutFight(state.fights, fight.id), mail: withoutFightLetter(state.mail, fight.id) }
+}
+
+/** The troops that come home: all of them after a win (even ones that fell), only the ones still standing after a loss. */
+function troopsComingHome(fight: Fight, result: Outcome): TroopCounts {
+  return result === 'won' ? fight.troops : standingTroops(fight)
+}
+
 /** What the battle screen shows once the fight is over: who won, the troops that fell for good, and the final board. */
-function resultOf(fight: Fight, village: Village, result: 'won' | 'lost', comingHome: TroopCounts): FightResult | null {
+function resultOf(fight: Fight, village: Village, result: Outcome, comingHome: TroopCounts): FightResult | null {
   if (!fight.battle) return null
   return { fight: fight.id, kind: fight.kind, villageName: village.name, result, troopsLost: troopsMinus(fight.troops, comingHome), battle: fight.battle }
 }
@@ -124,25 +139,29 @@ function standingTroops(fight: Fight): TroopCounts {
  * go home when it arrives); everyone else goes straight home to the village.
  */
 function troopsHome(map: WorldMap, fight: Fight, comingHome: TroopCounts): WorldMap {
-  const convoyRidesOn = fight.kind === 'ambush' && map.convoys.some((convoy) => convoy.id === fight.convoy)
-  if (convoyRidesOn) return map
-  const village = findVillage(map, fight.village)!
-  return replaceVillage(map, { ...village, troops: addTroops(village.troops, comingHome) })
+  if (convoyRidesOn(map, fight)) return map
+  return withTroopsHome(map, fight.village, comingHome)
+}
+
+/** True when the fight was an ambush and its convoy is still on the road (it was won, so the cart moves on). */
+function convoyRidesOn(map: WorldMap, fight: Fight): boolean {
+  return fight.kind === 'ambush' && fight.convoy !== null && findConvoy(map, fight.convoy) !== undefined
 }
 
 /** An ambush is over: won, the convoy moves on from the map's time; lost, it's robbed. */
-function afterAmbush(map: WorldMap, fight: Fight, village: Village, result: 'won' | 'lost'): WorldMap {
+function afterAmbush(map: WorldMap, fight: Fight, village: Village, result: Outcome): WorldMap {
+  const convoy = fight.convoy === null ? undefined : findConvoy(map, fight.convoy)
   if (result === 'won') {
-    const convoys = map.convoys.map((convoy) => (convoy.id === fight.convoy ? unfrozen(convoy, map.clock) : convoy))
-    return addMapLog({ ...map, convoys }, `Your troops beat off the ambush on the convoy from ${village.name}.`)
+    const movingAgain = convoy ? replaceConvoy(map, unfrozen(convoy, map.clock)) : map
+    return addMapLog(movingAgain, `Your troops beat off the ambush on the convoy from ${village.name}.`)
   }
-  const convoys = map.convoys.filter((convoy) => convoy.id !== fight.convoy)
-  return counted(addMapLog({ ...map, convoys }, `Raiders beat your troops and took the convoy from ${village.name}.`), 'convoysRobbed')
+  const robbed = convoy ? withoutConvoy(map, convoy.id) : map
+  return counted(addMapLog(robbed, `Raiders beat your troops and took the convoy from ${village.name}.`), 'convoysRobbed')
 }
 
 /** A defense is over: won, it counts as a raid beaten off; lost, the village loses its stores. */
-function afterDefense(map: WorldMap, village: Village, result: 'won' | 'lost'): WorldMap {
+function afterDefense(map: WorldMap, village: Village, result: Outcome): WorldMap {
   if (result === 'won') return counted(addMapLog(map, `Your troops drove the raiders out of ${village.name}.`), 'raidsBeaten')
-  const emptied = replaceVillage(map, { ...village, stored: emptyResources() })
+  const emptied = replaceVillage(map, withNothingStored(village))
   return counted(addMapLog(emptied, `Raiders beat your troops and took everything ${village.name} had stored.`), 'raidsLost')
 }

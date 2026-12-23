@@ -11,7 +11,7 @@ import type { BuyBuildingAction, NameKingdomAction, SetStockpileAction } from '.
 import type { GameState } from '../core/gameState'
 import { RESOURCE_KINDS, type BuildingKind, type ResourceKind } from './resources'
 import { hasGarrison } from './garrison'
-import { buildingCost, type Village } from './villages'
+import { buildingCost, withOneMore, type Village } from './villages'
 import { findVillage, replaceVillage } from './worldMap'
 
 /** The longest a kingdom's name can be. */
@@ -40,14 +40,13 @@ export function buyBuilding(state: GameState, action: BuyBuildingAction): GameSt
   if (action.building === 'garrison' && hasGarrison(village)) return state
   const cost = buildingCost(village, action.building)
   if (state.copper < cost) return state
-  return { ...state, copper: state.copper - cost, map: replaceVillage(state.map, withOneMore(village, action.building)) }
+  return { ...state, copper: state.copper - cost, map: replaceVillage(state.map, withOneBuilt(village, action.building)) }
 }
 
-/** The village with one more building of this kind (a new garrison starts at its first level). */
-function withOneMore(village: Village, kind: BuildingKind): Village {
-  const buildings = { ...village.buildings, [kind]: village.buildings[kind] + 1 }
-  if (kind === 'garrison') return { ...village, buildings, garrisonLevel: GARRISON_START_LEVEL }
-  return { ...village, buildings }
+/** The village with one more building of this kind, built (a new garrison starts at its first level). */
+function withOneBuilt(village: Village, kind: BuildingKind): Village {
+  const grown = withOneMore(village, kind)
+  return kind === 'garrison' ? { ...grown, garrisonLevel: GARRISON_START_LEVEL } : grown
 }
 
 /** Sets how much of a resource the village keeps, as a whole number from 0 up. */
@@ -58,12 +57,19 @@ export function setStockpile(state: GameState, action: SetStockpileAction): Game
   return { ...state, map: replaceVillage(state.map, { ...village, stockpile }) }
 }
 
-/** Any amount as a whole number of 0 or more (rounded down). Something that isn't a number counts as 0. */
+/**
+ * Any amount as a whole number of 0 or more (rounded down). Unlike
+ * wholeFromZero in troopCounts.ts, text holding a number (like "12") counts
+ * as that number; anything else that isn't a number counts as 0.
+ */
 function wholeAmountFromZero(amount: unknown): number {
   return Math.max(0, Math.floor(Number(amount) || 0))
 }
 
-/** True if this is one of the building kinds in the config (an action could name anything). */
+/**
+ * True if this is one of the building kinds in the config (an action could name anything).
+ * (`in` also finds names every object has, like "toString"; kept as it is so the rules don't change.)
+ */
 function isBuildingKind(kind: string): kind is BuildingKind {
   return kind in BUILDINGS
 }

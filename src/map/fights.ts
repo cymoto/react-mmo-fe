@@ -21,7 +21,6 @@ import {
 import { RESOURCE_VALUES } from '../config/mail'
 import type { TroopCounts } from '../config/troops'
 import type { Battle } from '../battle/battleState'
-import type { GameState } from '../core/gameState'
 import { BUILDING_KINDS, RESOURCE_KINDS, type Resources } from './resources'
 import type { Village } from './villages'
 
@@ -106,11 +105,6 @@ function strengthFrom(raw: number): number {
 }
 
 // --- Finding fights ---
-
-/** Every fight waiting for the player (or under way), oldest first. Screens use it for a "fights waiting" list. */
-export function fightsWaiting(state: GameState): Fight[] {
-  return state.fights
-}
 
 /** The fight with this id, or undefined (an action could name any id). */
 export function findFight(fights: readonly Fight[], id: string): Fight | undefined {

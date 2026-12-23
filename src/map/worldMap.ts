@@ -6,8 +6,10 @@
  */
 import { MAP_LOG_LINES, VILLAGE_SPOTS } from '../config/map'
 import type { SeededDice } from '../core/random'
+import type { TroopCounts } from '../config/troops'
 import type { Convoy } from './convoys'
 import { emptySupplies, type Supplies } from './resources'
+import { addTroops } from './troopCounts'
 import { rollVillageNames } from './villageNames'
 import { newVillage, type Village } from './villages'
 
@@ -75,4 +77,33 @@ export function replaceVillage(map: WorldMap, village: Village): WorldMap {
 /** The village with this id ("v1" to "v5"), or undefined if there isn't one (an action could name any id). */
 export function findVillage(map: WorldMap, id: string): Village | undefined {
   return map.villages.find((village) => village.id === id)
+}
+
+/** The name of the village with this id, or "a village" if it isn't on the map (so news and letters always read well). */
+export function villageNameOf(map: WorldMap, id: string): string {
+  return findVillage(map, id)?.name ?? 'a village'
+}
+
+/** The map with these troops added to the ones at home in this village (the same map if there's no such village). */
+export function withTroopsHome(map: WorldMap, villageId: string, troops: TroopCounts): WorldMap {
+  const village = findVillage(map, villageId)
+  if (!village) return map
+  return replaceVillage(map, { ...village, troops: addTroops(village.troops, troops) })
+}
+
+// --- Convoys on the map ---
+
+/** The convoy with this id, or undefined if it isn't on the road (any more). */
+export function findConvoy(map: WorldMap, id: string): Convoy | undefined {
+  return map.convoys.find((convoy) => convoy.id === id)
+}
+
+/** The map with one convoy swapped for a changed copy (matched by id). */
+export function replaceConvoy(map: WorldMap, changed: Convoy): WorldMap {
+  return { ...map, convoys: map.convoys.map((convoy) => (convoy.id === changed.id ? changed : convoy)) }
+}
+
+/** The map with the convoy with this id taken off the road. */
+export function withoutConvoy(map: WorldMap, convoyId: string): WorldMap {
+  return { ...map, convoys: map.convoys.filter((convoy) => convoy.id !== convoyId) }
 }
