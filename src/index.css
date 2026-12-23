@@ -486,6 +486,11 @@ body {
 .unit-hp { height: 4px; margin-top: 2px; background: rgba(255, 255, 255, 0.15); border-radius: 2px; overflow: hidden; }
 .unit-hp div { height: 100%; background: var(--teal); }
 .unit-enemy .unit-hp div { background: #f87171; }
+/* Thinner bars under the HP bar while a caster's pools aren't full: blue for MP, gold for Divinity. */
+.unit-pool { height: 3px; margin-top: 1px; background: rgba(255, 255, 255, 0.15); border-radius: 2px; overflow: hidden; }
+.unit-pool div { height: 100%; }
+.unit-pool-mp div { background: #3b82f6; }
+.unit-pool-divinity div { background: #f5c542; }
 /* The small number on each enemy: when it acts on the enemies' turn (1 goes first). */
 .unit-turn-order { position: absolute; top: 0; left: 0; z-index: 1; min-width: 14px; padding: 0 3px; border-radius: 3px; background: #f87171; color: var(--bg); font-size: 11px; font-weight: 700; line-height: 14px; text-align: center; }
 /* A Barrier miracle is up: a soft teal ring of light around the unit. */
