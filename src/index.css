@@ -865,3 +865,10 @@ body {
 .map-convoy-frozen img { filter: drop-shadow(0 0 3px #f87171); }
 .map-convoy-alert { position: absolute; top: -40%; left: 50%; transform: translateX(-50%); color: #f87171; font-weight: 700; font-size: 0.8rem; pointer-events: none; }
 .info-card .troop-picture { width: 64px; height: 64px; }
+
+/* The Info tab's battle playground (BattlePlayground.tsx). */
+.playground h4 { margin: 14px 0 6px; color: var(--teal); }
+.playground-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.playground-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.playground-name { min-width: 11em; }
+.playground select { background: var(--card); color: inherit; border: 1px solid var(--teal); padding: 4px 6px; font: inherit; }

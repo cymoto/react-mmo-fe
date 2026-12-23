@@ -74,7 +74,7 @@ function CurrentScreen({ screen, game, onPick }: { screen: ScreenName; game: Gam
     case 'Mail':
       return <MailScreen game={game} onOpenMap={() => onPick('Map')} />
     case 'Info':
-      return <InfoScreen />
+      return <InfoScreen game={game} />
     case 'Settings':
       return <SettingsScreen game={game} />
   }

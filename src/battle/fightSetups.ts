@@ -27,12 +27,13 @@
  * Everything here is pure and uses only the seeded dice, so the same setup
  * always makes the same battle.
  */
+import { isEnemyKind } from '../config/enemies'
 import { AMBUSH_ENEMIES, CART_TILE, fightSupplies, GATE_ROWS, RAID_ENEMIES, WALL_COLUMN } from '../config/fights'
 import { noTroops, type TroopCounts, type TroopKind } from '../config/troops'
 import type { SeededDice } from '../core/random'
 import { addLog, startingBattle, withResult, type Battle } from './battleState'
 import { ambushMap, edgeRing, gateTiles, innerTiles, insideTiles, raidSpawnTiles, spreadAlong, tilesNearestTo, villageMap } from './fightMaps'
-import { fightChallengeRating, fightEnemyCount, fightLineup } from './fightLineup'
+import { fightChallengeRating, fightLineup } from './fightLineup'
 import { tileKey, type BattleMap, type Tile } from './grid'
 import { structureUnit } from './structures'
 import { placeTroops } from './troopPlacement'
@@ -48,6 +49,13 @@ export interface FightSetup {
   /** How hard the fight is: 1 or more, bigger is harder (see fightLineup.ts). */
   strength: number
   dice: SeededDice
+  /**
+   * Optional: exactly which enemy kinds come, in order (the Info tab's battle
+   * playground picks them by hand). Left out, the fight's strength picks them.
+   */
+  enemies?: readonly string[]
+  /** Optional: the enemies' challenge rating. Left out, the fight's strength sets it. */
+  challengeRating?: number
 }
 
 /**
@@ -87,7 +95,7 @@ function anyTileWillDo(): number {
 
 /** Where an ambush's enemies start: one spot for each, spread evenly round the map's edge. */
 function ambushSpawnTiles(map: BattleMap, setup: FightSetup): Tile[] {
-  return spreadAlong(edgeRing(map), fightEnemyCount(setup.strength), setup.dice)
+  return spreadAlong(edgeRing(map), enemyKinds(setup).length, setup.dice)
 }
 
 // ---------------------------------------------------------------------------
@@ -118,12 +126,22 @@ function defenseSpotScore(kind: TroopKind, tile: Tile): number {
 // The enemies, and the battle itself
 // ---------------------------------------------------------------------------
 
-/** The fight's enemies ("e1", "e2"...) from the pool, at the strength's challenge rating, one on each of these tiles (extras stay away). */
+/** The fight's enemies ("e1", "e2"...), at the fight's challenge rating, one on each of these tiles (extras stay away). */
 function enemiesOn(tiles: Tile[], pool: readonly string[], setup: FightSetup): BattleUnit[] {
-  const challengeRating = fightChallengeRating(setup.strength)
-  return fightLineup(pool, setup.strength)
+  const challengeRating = setup.challengeRating ?? fightChallengeRating(setup.strength)
+  return enemyKinds(setup, pool)
     .slice(0, tiles.length)
     .map((kind, index) => enemyUnit(kind, `e${index + 1}`, tiles[index], challengeRating))
+}
+
+/**
+ * Which enemy kinds come: the ones picked by hand if the setup has them
+ * (anything that isn't a real enemy kind left out), otherwise the strength's
+ * lineup from the pool (see fightLineup.ts).
+ */
+function enemyKinds(setup: FightSetup, pool: readonly string[] = AMBUSH_ENEMIES): string[] {
+  if (setup.enemies) return setup.enemies.filter(isEnemyKind)
+  return fightLineup(pool, setup.strength)
 }
 
 /** The battle's starting data, on your turn 1. It's lost at once if no troop came (nobody to fight). */

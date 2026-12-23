@@ -217,3 +217,30 @@ describe('playing a fight through, with troops that only wait', () => {
     expect(last.units.find(isCart)!.hp).toBeLessThan(last.units.find(isCart)!.maxHp)
   })
 })
+
+describe('a fight with its enemies picked by hand (the Info tab playground)', () => {
+  const picked = ['troll_mortarman', 'bandit_brute', 'skeleton', 'bandit_brute']
+
+  it('an ambush brings exactly the enemies picked, in that order', () => {
+    const battle = createAmbushBattle(setup({ enemies: picked }))
+    expect(enemies(battle).map((unit) => unit.kind)).toEqual(picked)
+    expect(enemies(battle).every(isEdge)).toBe(true)
+  })
+
+  it('a defense brings exactly the enemies picked, outside the wall', () => {
+    const battle = createDefenseBattle(setup({ enemies: picked }))
+    expect(enemies(battle).map((unit) => unit.kind)).toEqual(picked)
+    expect(enemies(battle).every((unit) => unit.tile.x > WALL_COLUMN)).toBe(true)
+  })
+
+  it('the challenge rating picked makes them tougher', () => {
+    const easy = enemies(createAmbushBattle(setup({ enemies: ['bandit'], challengeRating: 1 })))[0]
+    const hard = enemies(createAmbushBattle(setup({ enemies: ['bandit'], challengeRating: 3 })))[0]
+    expect(hard.maxHp).toBeGreaterThan(easy.maxHp)
+  })
+
+  it('kinds that are not real enemies are left out', () => {
+    const battle = createAmbushBattle(setup({ enemies: ['bandit', 'not-an-enemy'] }))
+    expect(enemies(battle).map((unit) => unit.kind)).toEqual(['bandit'])
+  })
+})

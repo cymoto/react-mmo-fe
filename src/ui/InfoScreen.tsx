@@ -3,8 +3,9 @@
  * picture and what it does. The text comes from src/info/encyclopedia.ts,
  * which reads the config files, so it always matches the game.
  *
- * It has two pages, picked with the buttons at the top: the encyclopedia,
- * and Animations (every sprite animation playing, see AnimationsPage.tsx).
+ * It has three pages, picked with the buttons at the top: the encyclopedia,
+ * Animations (every sprite animation playing, see AnimationsPage.tsx), and the
+ * Battle playground (a practice garrison battle set up by hand, see BattlePlayground.tsx).
  */
 import { useState } from 'react'
 import { enemyUnit } from '../battle/units'
@@ -12,6 +13,8 @@ import type { SpellId } from '../battle/spells'
 import { infoSections, type InfoEntry, type InfoSection } from '../info/encyclopedia'
 import type { GearId } from '../gear/gear'
 import { AnimationsPage } from './AnimationsPage'
+import { BattlePlayground } from './BattlePlayground'
+import type { Game } from './useGame'
 import { gearArt, spellArt } from './art'
 import { UnitSprite } from './battle/UnitSprite'
 import { TROOP_KINDS } from '../config/troops'
@@ -20,17 +23,20 @@ import { TroopPicture } from './TroopPicture'
 import { classNames } from './classNames'
 
 /** The pages the Info tab can show. */
-const INFO_PAGES = ['Encyclopedia', 'Animations'] as const
+const INFO_PAGES = ['Encyclopedia', 'Animations', 'Battle playground'] as const
 type InfoPage = (typeof INFO_PAGES)[number]
 
-export function InfoScreen() {
+/** `game` is only for the battle playground, whose practice battle uses the battle screen. */
+export function InfoScreen({ game }: { game: Game }) {
   // Which page is open. useState keeps it while the tab is open; leaving the tab resets it.
   const [page, setPage] = useState<InfoPage>('Encyclopedia')
   return (
     <section className="panel" aria-labelledby="info-title">
       <h2 id="info-title">Info</h2>
       <InfoPagePicker current={page} onPick={setPage} />
-      {page === 'Encyclopedia' ? <EncyclopediaPage /> : <AnimationsPage />}
+      {page === 'Encyclopedia' && <EncyclopediaPage />}
+      {page === 'Animations' && <AnimationsPage />}
+      {page === 'Battle playground' && <BattlePlayground game={game} />}
     </section>
   )
 }

@@ -12,7 +12,7 @@
 import type { Action, BattleTarget, ResumeAction, TickAction } from './actions'
 import type { GameState } from './gameState'
 import { addTestResources } from './testResources'
-import { answerParry, attackUnit, cancelMove, castSpell, castSpellAt, endTurn, moveUnit, switchWeapon, waitUnit } from '../battle/playerTurn'
+import { battleCommandOf, type BattleAction, type BattleCommand } from './battleCommands'
 import { payAwayEarnings, payIncome } from '../economy/timePassing'
 import { buyGear, equipGear, unequipGear } from '../gear/armory'
 import { dismissAdventurer, hireRecruit, refreshInnIfDue } from '../heroes/inn'
@@ -21,8 +21,6 @@ import { buyAttributePoint, chooseDeity, respec, spendAttributePoint } from '../
 import { buyBuilding, nameKingdom, setStockpile } from '../map/mapActions'
 import { buyTroop, setEscort, upgradeGarrison } from '../map/garrisonActions'
 import { runFightCommand, startFight } from '../map/fightBattles'
-import type { Battle } from '../battle/battleState'
-import type { SeededDice } from './random'
 import { advanceWorldPayingUpkeep } from '../economy/upkeep'
 import { runBattleCommand } from '../quests/battleStop'
 import { fillQuestBoard } from '../quests/questBoard'
@@ -142,46 +140,17 @@ function catchUpTownAndMail(state: GameState, now: number): GameState {
   return advanceMail(boardFilled, now)
 }
 
-/** The actions that are commands in a grid battle. */
-type BattleAction = Extract<
-  Action,
-  { type: 'moveUnit' | 'cancelMove' | 'attackUnit' | 'castSpell' | 'castSpellAt' | 'switchWeapon' | 'waitUnit' | 'endTurn' | 'answerParry' }
->
-
 /**
  * A command in a grid battle: the quest's battle, or a garrison fight's
  * battle when the action names a fight. Either way the battle and its
- * seeded dice are handed to the command (battle/playerTurn.ts), and the
+ * seeded dice are handed to the command (see core/battleCommands.ts), and the
  * result is put back (see runBattleCommand in quests/battleStop.ts and
  * runFightCommand in map/fightBattles.ts).
  */
 function applyBattleAction(state: GameState, action: BattleAction): GameState {
-  const run = (command: BattleCommand) => runOnTarget(state, action, command)
-  switch (action.type) {
-    case 'moveUnit':
-      return run((battle) => moveUnit(battle, action.unit, action.to))
-    case 'cancelMove':
-      return run((battle) => cancelMove(battle, action.unit))
-    case 'attackUnit':
-      return run((battle, dice) => attackUnit(battle, action.unit, action.target, dice, action.aim))
-    case 'castSpell':
-      return run((battle, dice) => castSpell(battle, action.unit, action.spell, action.target, dice, action.attempt))
-    case 'castSpellAt':
-      return run((battle, dice) => castSpellAt(battle, action.unit, action.spell, action.at, dice, action.attempt))
-    case 'switchWeapon':
-      return run((battle) => switchWeapon(battle, action.unit))
-    case 'waitUnit':
-      return run((battle, dice) => waitUnit(battle, action.unit, dice))
-    case 'endTurn':
-      return run((battle, dice) => endTurn(battle, dice))
-    case 'answerParry':
-      // The keys come from outside the rules (the screen now, the network later), so anything but a list counts as no keys.
-      return run((battle, dice) => answerParry(battle, Array.isArray(action.keys) ? action.keys : [], dice))
-  }
+  const command = battleCommandOf(action)
+  return command ? runOnTarget(state, action, command) : state
 }
-
-/** One battle command: takes the battle and the dice, gives back the battle after it. */
-type BattleCommand = (battle: Battle, dice: SeededDice) => Battle
 
 /** Runs the command on the fight's battle if the action names a fight (a string), otherwise on the quest's. */
 function runOnTarget(state: GameState, target: BattleTarget, command: BattleCommand): GameState {
