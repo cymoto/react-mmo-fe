@@ -75,11 +75,14 @@ export function breatheFire(battle: Battle, dragonId: string, direction: BreathD
   const dragon = findUnit(battle, dragonId)!
   if (dragon.ability?.kind !== 'flameBreath') return battle
   let result = addLog(battle, `${dragon.name} breathes fire!`)
-  for (const hero of breathTargets(battle, dragon, dragon.tile, direction)) {
-    const damage = fireDamage(dragon, hero, dice, halved)
-    result = addLog(replaceUnit(result, withDamageTaken(hero, damage)), `The flames burn ${hero.name} for ${damage}.`)
-  }
+  for (const hero of breathTargets(battle, dragon, dragon.tile, direction)) result = burnHero(result, dragon, hero, dice, halved)
   return withFallen(battle, result)
+}
+
+/** One hero caught in the breath loses their share of the fire, and the log says how much. (Who fell is said once, after everyone burned.) */
+function burnHero(battle: Battle, dragon: BattleUnit, hero: BattleUnit, dice: SeededDice, halved: boolean): Battle {
+  const damage = fireDamage(dragon, hero, dice, halved)
+  return addLog(replaceUnit(battle, withDamageTaken(hero, damage)), `The flames burn ${hero.name} for ${damage}.`)
 }
 
 /** One hero's share of the fire: the dragon's magic hit, rolled, halved while shielded, then less any Barrier. */

@@ -31,3 +31,11 @@ describe('naval commands', () => {
     expect(runNavalCommand(battle, { kind: 'broadside', shipId: 'e1', side: 'port', targetId: 'p1' })).toBe(battle)
   })
 })
+
+describe('naval command edge cases', () => {
+  it('hand back the very same battle (seed and all) for an order that does nothing', () => {
+    const battle = makeTestBattle([player, enemy])
+    expect(runNavalCommand(battle, { kind: 'move', shipId: 'p1', tile: { x: 15, y: 0 }, facing: 'up' })).toBe(battle)
+    expect(runNavalCommand(battle, { kind: 'rifles', shipId: 'nobody', targetId: 'e1' })).toBe(battle)
+  })
+})

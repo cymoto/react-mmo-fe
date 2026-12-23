@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../../core/random'
-import { blast, describeAbility, drainLife, onHit, regenerate, type EnemyAbility } from '../abilities'
+import { blast, describeAbility, drainLife, onHit, regenerate, withFallen, type EnemyAbility } from '../abilities'
 import { findUnit } from '../battleState'
 import { runEnemyPhase } from '../enemyPhase'
 import { makeTestBattle } from './testBattle'
@@ -92,5 +92,66 @@ describe('describeAbility', () => {
     expect(describeAbility({ kind: 'lifeDrain', range: 3, amount: 2 })).toBe(
       'Life drain: instead of attacking, takes 2 HP from every hero within 3 squares and heals itself by the total',
     )
+  })
+})
+
+describe('ability edge cases', () => {
+  it('a blast skips units already fallen, and the shield halves it only for the party', () => {
+    const keg = foe('k', 3, 3, { kind: 'blast', radius: 1 }, { attack: 7 })
+    const ally = foe('e2', 3, 2, { kind: 'regenerate', amount: 0 }, { hp: 20, defense: 0 })
+    const fallen = hero('dead', 2, 3, { hp: 0 })
+    const battle = makeTestBattle([keg, hero('a1', 4, 3, { defense: 0 }), ally, fallen, hero('a2', 6, 3)])
+    const after = blast(battle, 'k', new SeededDice(1), true)
+    expect(findUnit(after, 'a1')!.hp).toBe(20 - 5)
+    expect(findUnit(after, 'e2')!.hp).toBe(20 - 10)
+    expect(after.log.some((line) => line.includes('hits dead'))).toBe(false)
+  })
+
+  it('life drain reaching nobody heals nothing', () => {
+    const wraith = foe('w', 7, 5, { kind: 'lifeDrain', range: 2, amount: 2 })
+    const after = drainLife(makeTestBattle([wraith, hero('a1', 0, 0)]), 'w')
+    expect(findUnit(after, 'w')!.hp).toBe(10)
+    expect(findUnit(after, 'a1')!.hp).toBe(20)
+  })
+
+  it('life drain never takes more than a hero has left', () => {
+    const wraith = foe('w', 2, 0, { kind: 'lifeDrain', range: 3, amount: 5 })
+    const after = drainLife(makeTestBattle([wraith, hero('a1', 0, 0, { hp: 2 }), hero('a2', 1, 0)]), 'w')
+    expect(findUnit(after, 'w')!.hp).toBe(10 + 2 + 5)
+    expect(after.log).toContain('w drains 7 HP from the heroes around it.')
+  })
+
+  it('regenerate does nothing at full HP, once fallen, or for a unit without it', () => {
+    const slime = foe('s', 5, 5, { kind: 'regenerate', amount: 2 })
+    const full = makeTestBattle([{ ...slime, hp: 20 }])
+    expect(regenerate(full, 's')).toBe(full)
+    const fallen = makeTestBattle([{ ...slime, hp: 0 }])
+    expect(regenerate(fallen, 's')).toBe(fallen)
+    const plain = makeTestBattle([{ ...slime, ability: null }])
+    expect(regenerate(plain, 's')).toBe(plain)
+  })
+
+  it('a boulder skips the target’s allies on a diagonal, and never hits the thrower’s own side', () => {
+    const troll = foe('t', 2, 0, { kind: 'splash', share: 0.5 })
+    const minion = foe('e2', 1, 1, { kind: 'regenerate', amount: 0 })
+    const battle = makeTestBattle([troll, hero('a1', 1, 0), hero('diag', 0, 1), minion])
+    expect(onHit(battle, troll, findUnit(battle, 'a1')!, 6)).toBe(battle)
+  })
+
+  it('a siphon at full HP and a chill on someone with no MP change nothing', () => {
+    const necro = foe('n', 1, 0, { kind: 'siphon', share: 0.5 }, { hp: 20 })
+    const wizard = foe('w', 1, 0, { kind: 'chill', mp: 3 })
+    const full = makeTestBattle([necro, hero('a1', 0, 0)])
+    expect(onHit(full, necro, findUnit(full, 'a1')!, 5)).toBe(full)
+    const empty = makeTestBattle([wizard, hero('a1', 0, 0, { mp: 0 })])
+    expect(onHit(empty, wizard, findUnit(empty, 'a1')!, 5)).toBe(empty)
+  })
+
+  it('withFallen names only the units that fell this time', () => {
+    const before = makeTestBattle([hero('a1', 0, 0), hero('a2', 1, 0, { hp: 0 }), foe('e1', 5, 5, { kind: 'poison' })])
+    const after = { ...before, units: before.units.map((unit) => (unit.id === 'a1' ? { ...unit, hp: 0 } : unit)) }
+    const result = withFallen(before, after)
+    expect(result.log).toEqual(['a1 falls.'])
+    expect(result.result).toBe('lost')
   })
 })

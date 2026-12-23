@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CANNON_DAMAGE, CANNON_RANGE, CANNONS_PER_SIDE, CREW_PER_CANNON, SHIP_HULL } from '../../config/naval'
+import { CANNON_DAMAGE, CANNON_RANGE, CANNON_SPREAD, CANNONS_PER_SIDE, CREW_PER_CANNON, SHIP_HULL } from '../../config/naval'
 import { broadsideTargets, fireBroadside, inBroadside } from '../cannons'
 import { findShip } from '../navalBattle'
 import { fixedDice, makeTestBattle, makeTestShip } from './testNaval'
@@ -64,5 +64,37 @@ describe('broadsides', () => {
     expect(battle.events[0]).toMatchObject({ sunk: true })
     expect(battle.result).toBe('won')
     expect(battle.log.join(' ')).toContain('sinks')
+  })
+})
+
+describe('broadside edge cases', () => {
+  it(`reach exactly ${CANNON_RANGE} tiles out, and not one more`, () => {
+    expect(inBroadside(gunship, 'port', { x: 7 - CANNON_RANGE, y: 5 })).toBe(true)
+    expect(inBroadside(gunship, 'port', { x: 7 - CANNON_RANGE - 1, y: 5 })).toBe(false)
+  })
+
+  it(`reach ${CANNON_SPREAD} tile ahead or behind, and not one more`, () => {
+    expect(inBroadside(gunship, 'port', { x: 5, y: 5 - CANNON_SPREAD })).toBe(true)
+    expect(inBroadside(gunship, 'port', { x: 5, y: 5 + CANNON_SPREAD })).toBe(true)
+    expect(inBroadside(gunship, 'port', { x: 5, y: 5 - CANNON_SPREAD - 1 })).toBe(false)
+  })
+
+  it('never cover the ship’s own tile, or the far side', () => {
+    expect(inBroadside(gunship, 'port', gunship.tile)).toBe(false)
+    expect(inBroadside(gunship, 'port', { x: 9, y: 5 })).toBe(false)
+    expect(inBroadside(gunship, 'starboard', { x: 9, y: 5 })).toBe(true)
+  })
+
+  it('keep the hull at 0, not below, when the ship sinks', () => {
+    const battle = makeTestBattle([gunship, { ...westEnemy, hull: 1 }, makeTestShip({ id: 'e2', side: 'enemy', tile: { x: 14, y: 0 } })])
+    const after = fireBroadside(battle, 'p1', 'port', 'e1', fixedDice(0))
+    expect(findShip(after, 'e1')).toBeUndefined()
+    expect(after.events[0]).toMatchObject({ sunk: true, damage: CANNONS_PER_SIDE * CANNON_DAMAGE })
+    expect(after.result).toBeNull()
+  })
+
+  it('stop the ship sailing on after it fires', () => {
+    const after = fireBroadside(makeTestBattle([gunship, westEnemy]), 'p1', 'port', 'e1', fixedDice(0.99))
+    expect(findShip(after, 'p1')).toMatchObject({ hasActed: true, firedPort: true })
   })
 })

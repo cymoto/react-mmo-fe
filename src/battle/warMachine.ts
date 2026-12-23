@@ -43,8 +43,9 @@ export function isWarMachine(unit: BattleUnit): boolean {
  * `plannedTargetId` is the hero the AI picked to shoot at.
  */
 export function warMachineVolley(battle: Battle, unitId: string, plannedTargetId: string | null, dice: SeededDice, halved: boolean): Battle {
+  const shots = shotsPerTurn(findUnit(battle, unitId)!)
   let current = battle
-  for (let shot = 0; shot < shotsPerTurn(findUnit(battle, unitId)!); shot++) {
+  for (let shot = 0; shot < shots; shot++) {
     if (current.result !== 'fighting') break
     current = oneAttack(current, unitId, plannedTargetId, dice, halved)
   }

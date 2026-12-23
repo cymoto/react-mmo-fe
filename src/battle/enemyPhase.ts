@@ -126,9 +126,13 @@ function regenerateFirst(battle: Battle, enemyId: string): Battle {
   return withChangesScene(battle, regenerate(battle, enemyId), enemyId, 'regenerates', [], true)
 }
 
-/** How far the enemy walks this turn: 1 less when the fight started "slow", but always at least 1. */
+/**
+ * How far the enemy walks this turn: 1 less when the fight started "slow", but the slow
+ * never takes away its last tile. An enemy that can't walk at all (0) still can't.
+ */
 function slowedMoveRange(enemy: BattleUnit, notes: TurnNotes): number {
-  return Math.max(1, enemy.moveRange - (notes.slow ? 1 : 0))
+  const cut = notes.slow && enemy.moveRange > 1 ? 1 : 0
+  return enemy.moveRange - cut
 }
 
 /** The enemy walks to the tile the AI picked and remembers its new mode (and the log notes a change of heart). */

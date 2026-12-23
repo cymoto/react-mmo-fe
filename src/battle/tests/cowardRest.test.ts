@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { COWARD_REST_SAFE_STEPS } from '../../config/ai'
 import { SeededDice } from '../../core/random'
 import { startingBrain } from '../ai/brain'
 import { findUnit } from '../battleState'
@@ -84,5 +85,24 @@ describe('on the enemy turn', () => {
     const coward = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Bone hound', tile: { x: 1, y: 0 }, hp: 2, maxHp: 20, ai: startingBrain(['coward']) })
     const after = runEnemyPhase(makeTestBattle([hero('a1', 0, 0, { hp: 20 }), coward], { map }), new SeededDice(9))
     expect(after.log.some((line) => line.includes('catches its breath'))).toBe(false)
+  })
+})
+
+describe('catchBreath edge cases', () => {
+  it(`a hero exactly ${COWARD_REST_SAFE_STEPS} steps away is still close by; one more step and it rests`, () => {
+    const close = makeTestBattle([runner(7, 5), hero('a1', 7 - COWARD_REST_SAFE_STEPS, 5)])
+    expect(catchBreath(close, 'e1')).toBe(close)
+    const clear = catchBreath(makeTestBattle([runner(7, 5), hero('a1', 7 - COWARD_REST_SAFE_STEPS - 1, 5)]), 'e1')
+    expect(findUnit(clear, 'e1')!.hp).toBe(4)
+  })
+
+  it('a unit with no AI (never fleeing) never rests', () => {
+    const battle = makeTestBattle([runner(7, 5, { ai: null }), hero('a1', 0, 0)])
+    expect(catchBreath(battle, 'e1')).toBe(battle)
+  })
+
+  it('does nothing for a unit that is not in the battle', () => {
+    const battle = makeTestBattle([runner(7, 5), hero('a1', 0, 0)])
+    expect(catchBreath(battle, 'nobody')).toBe(battle)
   })
 })

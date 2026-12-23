@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { withDamageTaken, withHealing } from '../hitPoints'
+import { isHurtButStanding, shareOfMostHp, withDamageTaken, withHealing } from '../hitPoints'
 import { makeTestUnit } from './testUnit'
 
 const hurt = makeTestUnit({ hp: 10, maxHp: 20 })
@@ -21,5 +21,22 @@ describe('withHealing', () => {
     const healed = withHealing(hurt, 1)
     expect({ ...healed, hp: hurt.hp }).toEqual(hurt)
     expect(hurt.hp).toBe(10)
+  })
+})
+
+describe('shareOfMostHp', () => {
+  it('is that share of the most HP, rounded, and never less than 1', () => {
+    expect(shareOfMostHp(20, 0.25)).toBe(5)
+    expect(shareOfMostHp(25, 0.1)).toBe(3)
+    expect(shareOfMostHp(24, 0.1)).toBe(2)
+    expect(shareOfMostHp(2, 0.1)).toBe(1)
+  })
+})
+
+describe('isHurtButStanding', () => {
+  it('is true only for a unit that has lost some HP but not all of it', () => {
+    expect(isHurtButStanding(hurt)).toBe(true)
+    expect(isHurtButStanding({ ...hurt, hp: 20 })).toBe(false)
+    expect(isHurtButStanding({ ...hurt, hp: 0 })).toBe(false)
   })
 })

@@ -171,18 +171,26 @@ function chill(battle: Battle, attacker: BattleUnit, target: BattleUnit, mp: num
   return addLog(replaceUnit(battle, chilled), `${attacker.name}'s chill drains ${current.mp - chilled.mp} MP from ${target.name}.`)
 }
 
-/** A bite that did damage poisons the target (or starts its poison over). Not a fallen target, a cart or a door. */
+/** A bite that did damage poisons the target (or starts its poison over). */
 function poisonBite(battle: Battle, target: BattleUnit, damage: number): Battle {
   const current = findUnit(battle, target.id)!
-  if (damage <= 0 || current.hp <= 0 || isStructure(current)) return battle
+  if (!canBeAfflicted(current, damage)) return battle
   return addLog(replaceUnit(battle, poisoned(current)), `${target.name} is poisoned!`)
 }
 
-/** A frost bite that did damage slows the target (or starts its slow over). Not a fallen target, a cart or a door. */
+/** A frost bite that did damage slows the target (or starts its slow over). */
 function frostBite(battle: Battle, target: BattleUnit, damage: number): Battle {
   const current = findUnit(battle, target.id)!
-  if (damage <= 0 || current.hp <= 0 || isStructure(current)) return battle
+  if (!canBeAfflicted(current, damage)) return battle
   return addLog(replaceUnit(battle, slowed(current)), `${target.name} is slowed by the frost!`)
+}
+
+/**
+ * True if a bite's poison or frost takes hold: the bite did some damage (a Barrier
+ * didn't take it all), and the target is still standing and alive (not a cart or a door).
+ */
+function canBeAfflicted(target: BattleUnit, damage: number): boolean {
+  return damage > 0 && target.hp > 0 && !isStructure(target)
 }
 
 /** After an ability hurt several units: say who fell (was standing before, isn't now), then check whether a side has won. */

@@ -10,12 +10,12 @@
 import { COWARD_REST_HEAL, COWARD_REST_SAFE_STEPS } from '../config/ai'
 import { addLog, findUnit, livingFighters, replaceUnit, type Battle } from './battleState'
 import { distance } from './grid'
-import { withHealing } from './hitPoints'
+import { isHurtButStanding, shareOfMostHp, withHealing } from './hitPoints'
 import type { BattleUnit } from './units'
 
 /** How much HP a resting coward with `maxHp` gets back: 10% (see config), rounded, but at least 1. */
 export function restHealAmount(maxHp: number): number {
-  return Math.max(1, Math.round(maxHp * COWARD_REST_HEAL))
+  return shareOfMostHp(maxHp, COWARD_REST_HEAL)
 }
 
 /**
@@ -31,8 +31,7 @@ export function catchBreath(battle: Battle, unitId: string): Battle {
 
 /** True for a hurt, still-standing unit that ran away this turn and has nobody from the party close by. */
 function canRest(battle: Battle, unit: BattleUnit): boolean {
-  const isHurt = unit.hp > 0 && unit.hp < unit.maxHp
-  return isHurt && isFleeing(unit) && !partyIsClose(battle, unit)
+  return isHurtButStanding(unit) && isFleeing(unit) && !partyIsClose(battle, unit)
 }
 
 /** True if the unit's AI ran away this turn. */

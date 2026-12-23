@@ -3,6 +3,7 @@ import { ENEMIES } from '../../config/enemies'
 import { WEAPONS } from '../../config/weapons'
 import { SeededDice } from '../../core/random'
 import { findUnit } from '../battleState'
+import { canCounter, counterAttack } from '../counterAttack'
 import { runEnemyPhase } from '../enemyPhase'
 import { answerParry, attackUnit } from '../playerTurn'
 import { bossUnit, enemyUnit } from '../units'
@@ -93,5 +94,49 @@ describe('who has a counter attack', () => {
     expect(enemyUnit('bandit_archer', 'e1', { x: 0, y: 0 }).counterAttack).toBe(false)
     expect(enemyUnit('bog_slime', 'e1', { x: 0, y: 0 }).counterAttack).toBe(false)
     expect(Object.values(ENEMIES).filter((stats) => stats.counterAttack).length).toBeGreaterThan(0)
+  })
+})
+
+describe('canCounter edge cases', () => {
+  const fighting = makeTestBattle([hero, spare, brute])
+
+  it('is true for a standing melee unit with a counter attack, side by side with its attacker', () => {
+    expect(canCounter(fighting, brute, hero)).toBe(true)
+  })
+
+  it('is false for a ranged-only unit (it cannot hit the next tile), even right beside the attacker', () => {
+    expect(canCounter(fighting, { ...brute, attackRange: 3, minAttackRange: 2 }, hero)).toBe(false)
+  })
+
+  it('is false for a unit whose attack is magic', () => {
+    expect(canCounter(fighting, { ...brute, attackKind: 'magic' }, hero)).toBe(false)
+  })
+
+  it('is false when either one has fallen', () => {
+    expect(canCounter(fighting, { ...brute, hp: 0 }, hero)).toBe(false)
+    expect(canCounter(fighting, brute, { ...hero, hp: 0 })).toBe(false)
+  })
+
+  it('is false once the battle is over', () => {
+    expect(canCounter({ ...fighting, result: 'won' }, brute, hero)).toBe(false)
+  })
+
+  it('is false two tiles apart, or diagonally', () => {
+    expect(canCounter(fighting, { ...brute, tile: { x: 2, y: 0 } }, hero)).toBe(false)
+    expect(canCounter(fighting, { ...brute, tile: { x: 1, y: 1 } }, hero)).toBe(false)
+  })
+})
+
+describe('counterAttack edge cases', () => {
+  it('a counter attack never brings another counter, even when both sides have one', () => {
+    const fencer = { ...hero, counterAttack: true }
+    const after = attackUnit(makeTestBattle([fencer, spare, brute]), 'a1', 'e1', dice())
+    expect(after.log.filter((line) => line.includes('counters')).length).toBe(1)
+  })
+
+  it('hands back the same battle for a unit that is not there', () => {
+    const battle = makeTestBattle([hero, spare, brute])
+    expect(counterAttack(battle, 'a1', 'nobody', dice())).toBe(battle)
+    expect(counterAttack(battle, 'nobody', 'e1', dice())).toBe(battle)
   })
 })
