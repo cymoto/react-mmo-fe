@@ -67,7 +67,8 @@ describe('a whole quest with the real events', () => {
     for (let seed = 1; seed <= 40; seed++) {
       const { start, end, stopsSeen } = play(seed)
       expect(stopsSeen).toBe(start.activeQuest!.stops)
-      const reward = end.questResult?.cameHome ? start.activeQuest!.reward.copper : 0
+      // Events can raise or lower the reward on the way, so this is the reward the party came home with.
+      const reward = end.questResult?.cameHome ? end.questResult.copper : 0
       expect(end.copper).toBe(start.copper + reward)
       if (end.questResult?.cameHome) cameHome++
     }

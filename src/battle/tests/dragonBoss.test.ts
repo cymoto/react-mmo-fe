@@ -22,12 +22,12 @@ describe('Naeruhn, the dragon boss', () => {
     expect(dragon.counterAttack).toBe(true)
   })
 
-  it('is a quest villain tagged dragon, so its quests can bring skeleton, golem or drake events', () => {
+  it('is a quest villain tagged dragon, whose quests bring skeleton, golem or drake events', () => {
     expect(STORY.villains).toContain('Naeruhn')
-    const tags = STORY.villainTags.Naeruhn
-    expect(tags).toEqual(expect.arrayContaining(['undead', 'golem', 'drake']))
     // The last tag picks the minions (see setup.ts), so it must be 'dragon'.
-    expect(tags[tags.length - 1]).toBe('dragon')
+    expect(STORY.villainTags.Naeruhn.at(-1)).toBe('dragon')
+    // Which events its quests can bring (see src/quests/story/forVillain.ts).
+    expect(STORY.villainFamilies.Naeruhn).toEqual(['skeletons', 'golems', 'drakes'])
   })
 
   it('brings its own minions: only real enemy kinds, skeletons among them', () => {
