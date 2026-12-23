@@ -13,7 +13,9 @@ import { convoyProgress, isFrozen, type Convoy } from '../../map/convoys'
 import { RESOURCE_KINDS } from '../../map/resources'
 import { villageRates, type Village } from '../../map/villages'
 import type { WorldMap } from '../../map/worldMap'
+import { classNames } from '../classNames'
 import { clockCountdown, msUntilNextConvoy } from '../countdowns'
+import { campLabel, convoyLabel } from './convoyText'
 import { campSpot, convoyFacesLeft, convoySpot, kingdomLabelSpot, placeAt } from './mapPlacement'
 import { rateText } from './rateText'
 import { ResourceIcon } from './ResourceIcon'
@@ -38,12 +40,7 @@ export function MapBoard({
   return (
     <div className="world-map" style={{ aspectRatio: `${MAP_WIDTH} / ${MAP_HEIGHT}` }}>
       <Roads />
-      <img className="map-castle" src="/art/map/castle.svg" alt={map.kingdomName ?? 'The kingdom'} style={placeAt(KINGDOM_SPOT)} />
-      {map.kingdomName && (
-        <span className="map-label map-kingdom-label" style={placeAt(kingdomLabelSpot())}>
-          {map.kingdomName}
-        </span>
-      )}
+      <KingdomOnMap name={map.kingdomName} />
       {map.villages.map((village, index) => (
         <VillageOnMap key={village.id} village={village} index={index} picked={village.id === picked} onPick={onPick} clock={map.clock} />
       ))}
@@ -55,12 +52,27 @@ export function MapBoard({
   )
 }
 
+/** The castle in the middle, with the kingdom's name under it once the player has named it. */
+function KingdomOnMap({ name }: { name: string | null }) {
+  return (
+    <>
+      <img className="map-castle" src="/art/map/castle.svg" alt={name ?? 'The kingdom'} style={placeAt(KINGDOM_SPOT)} />
+      {name && (
+        <span className="map-label map-kingdom-label" style={placeAt(kingdomLabelSpot())}>
+          {name}
+        </span>
+      )}
+    </>
+  )
+}
+
 /** A bandit camp: a small red tent with a campfire, partway along the village's road. */
 function CampOnMap({ village, index }: { village: Village; index: number }) {
   const at = campSpot(VILLAGE_SPOTS[index])
+  const label = campLabel(village.name)
   return (
-    <svg className="map-camp" style={placeAt(at)} viewBox="0 0 12 10" shapeRendering="crispEdges" role="img" aria-label={`Bandit camp on the road to ${village.name}`}>
-      <title>{`Bandit camp on the road to ${village.name}`}</title>
+    <svg className="map-camp" style={placeAt(at)} viewBox="0 0 12 10" shapeRendering="crispEdges" role="img" aria-label={label}>
+      <title>{label}</title>
       <polygon points="1,9 5,2 9,9" fill="#b91c1c" stroke="#1b1f2a" strokeWidth={0.6} />
       <rect x={4.4} y={6} width={1.2} height={3} fill="#1b1f2a" />
       <rect x={9.5} y={7.5} width={2} height={1.5} fill="#6b4a2a" />
@@ -111,7 +123,7 @@ function VillageOnMap({
           </li>
         ))}
       </ul>
-      <button type="button" className={picked ? 'village-button village-picked' : 'village-button'} onClick={() => onPick(village.id)}>
+      <button type="button" className={classNames('village-button', picked && 'village-picked')} onClick={() => onPick(village.id)}>
         <img src="/art/map/village.svg" alt="" />
       </button>
       <span className="map-label">{village.name}</span>
@@ -129,13 +141,13 @@ function ConvoyOnMap({ convoy, map, onPick }: { convoy: Convoy; map: WorldMap; o
   if (index < 0) return null
   const from = VILLAGE_SPOTS[index]
   const frozen = isFrozen(convoy)
-  const label = `A convoy from ${map.villages[index].name}${frozen ? ', ambushed' : ''}`
+  const label = convoyLabel(map.villages[index].name, frozen)
   // Turn the cart to face the way it's going (the picture faces right).
   const flip = convoyFacesLeft(from) ? { transform: 'scaleX(-1)' } : undefined
   return (
     <button
       type="button"
-      className={frozen ? 'map-convoy map-convoy-frozen' : 'map-convoy'}
+      className={classNames('map-convoy', frozen && 'map-convoy-frozen')}
       title={label}
       onClick={() => onPick(convoy.id)}
       style={placeAt(convoySpot(from, convoyProgress(convoy, map.clock)))}

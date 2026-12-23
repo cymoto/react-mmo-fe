@@ -5,11 +5,10 @@
  */
 import { LOCAL_PLAYER } from '../core/actions'
 import type { FightLetter } from '../mail/fightLetters'
-import { fightInBattle, findFight, type Fight } from '../map/fights'
-import { RESOURCE_KINDS } from '../map/resources'
+import { findFight, type Fight } from '../map/fights'
 import { findVillage } from '../map/worldMap'
-import { fightButtonText } from './fightText'
-import { ResourceAmounts } from './map/ResourceIcon'
+import { fightButtonText, isWaitingForAnotherBattle } from './fightText'
+import { CarriedAmounts, StoredAmounts } from './map/HeldAmounts'
 import { TroopCountIcons } from './TroopPicture'
 import type { Game } from './useGame'
 
@@ -18,8 +17,6 @@ export function FightLetterCard({ letter, game }: { letter: FightLetter; game: G
   const fight = findFight(state.fights, letter.fight)
   // A letter whose fight is gone would be cleared by the rules; draw nothing just in case.
   if (!fight) return null
-  // Only one fight's battle runs at a time, so another fight's battle greys this one out.
-  const blocked = !fight.battle && fightInBattle(state.fights) !== undefined
   // startFight starts the battle; for a battle already started, the Mail screen shows it anyway.
   const fightIt = () => send({ type: 'startFight', fight: fight.id, player: LOCAL_PLAYER })
   return (
@@ -31,7 +28,8 @@ export function FightLetterCard({ letter, game }: { letter: FightLetter; game: G
         </p>
         <Stakes fight={fight} game={game} />
       </div>
-      <button type="button" className="buy-button" onClick={fightIt} disabled={blocked}>
+      {/* Only one fight's battle runs at a time, so another fight's battle greys this one out. */}
+      <button type="button" className="buy-button" onClick={fightIt} disabled={isWaitingForAnotherBattle(fight, state.fights)}>
         {fightButtonText(fight, state.fights)}
       </button>
     </li>
@@ -40,22 +38,27 @@ export function FightLetterCard({ letter, game }: { letter: FightLetter; game: G
 
 /** What's lost if the fight is lost: the convoy's load for an ambush, the village's stores for a defense. */
 function Stakes({ fight, game }: { fight: Fight; game: Game }) {
-  const { map } = game.state
-  if (fight.kind === 'ambush') {
-    const convoy = map.convoys.find((each) => each.id === fight.convoy)
-    const carried = convoy ? RESOURCE_KINDS.filter((kind) => convoy.load[kind] > 0) : []
-    return (
-      <p className="shop-detail">
-        The convoy is stopped on the road until you fight. Lose, and raiders take its load:{' '}
-        {convoy && <ResourceAmounts kinds={carried} amounts={(kind) => convoy.load[kind]} />}
-      </p>
-    )
-  }
-  const village = findVillage(map, fight.village)
+  return fight.kind === 'ambush' ? <AmbushStakes fight={fight} game={game} /> : <DefenseStakes fight={fight} game={game} />
+}
+
+/** An ambush: the convoy waits on the road, and losing gives its load to the raiders. */
+function AmbushStakes({ fight, game }: { fight: Fight; game: Game }) {
+  const convoy = game.state.map.convoys.find((each) => each.id === fight.convoy)
+  return (
+    <p className="shop-detail">
+      The convoy is stopped on the road until you fight. Lose, and raiders take its load:{' '}
+      {convoy && <CarriedAmounts load={convoy.load} />}
+    </p>
+  )
+}
+
+/** A village under attack: its troops at home join in, and losing empties its stores. */
+function DefenseStakes({ fight, game }: { fight: Fight; game: Game }) {
+  const village = findVillage(game.state.map, fight.village)
   return (
     <p className="shop-detail">
       Troops at home join the fight too. Lose, and raiders take everything {village?.name ?? 'the village'} has stored:{' '}
-      {village && <ResourceAmounts kinds={RESOURCE_KINDS} amounts={(kind) => Math.floor(village.stored[kind])} />}
+      {village && <StoredAmounts stored={village.stored} />}
     </p>
   )
 }

@@ -11,29 +11,30 @@
 import { LOCAL_PLAYER } from '../core/actions'
 import type { FightResult } from '../map/fights'
 import { BattleView } from './battle/BattleView'
-import type { FightOnScreen } from './fightOnScreen'
+import { shownFightDetails, type FightOnScreen } from './fightOnScreen'
 import { fightResultLine, fightTitle, troopsLostLine } from './fightText'
 import type { Game } from './useGame'
 
 export function FightBattle({ game, shown, onOpenMap }: { game: Game; shown: FightOnScreen; onOpenMap: () => void }) {
-  const isOver = 'result' in shown
-  const kind = isOver ? shown.result.kind : shown.fight.kind
-  const villageName = isOver ? shown.result.villageName : shown.villageName
-  const fightId = isOver ? shown.result.fight : shown.fight.id
-  const battle = isOver ? shown.result.battle : shown.fight.battle!
+  const { fightId, kind, villageName, battle, result } = shownFightDetails(shown)
   return (
     <article className="story-card">
       <h3>{fightTitle(kind, villageName)}</h3>
       {/* The key keeps this the same BattleView from the last move to the result (so the last attack's card still plays). */}
       <BattleView key={fightId} game={game} owner={{ kind: 'fight', id: fightId }} battle={battle} />
-      {isOver && <FightOver game={game} result={shown.result} onOpenMap={onOpenMap} />}
+      {result && <FightOver game={game} result={result} onOpenMap={onOpenMap} />}
     </article>
   )
 }
 
 /** How the fight ended, which troops fell for good, and the way back to the Mail or the Map. */
 function FightOver({ game, result, onOpenMap }: { game: Game; result: FightResult; onOpenMap: () => void }) {
+  // Dismissing the result is what ends the battle screen: the Mail tab then shows the letters again.
   const dismiss = () => game.send({ type: 'dismissFightResult', player: LOCAL_PLAYER })
+  const dismissAndOpenMap = () => {
+    dismiss()
+    onOpenMap()
+  }
   return (
     <>
       <div className="story-outcome" role="status">
@@ -46,14 +47,7 @@ function FightOver({ game, result, onOpenMap }: { game: Game; result: FightResul
         <button type="button" className="buy-button" onClick={dismiss}>
           Back to Mail
         </button>
-        <button
-          type="button"
-          className="buy-button"
-          onClick={() => {
-            dismiss()
-            onOpenMap()
-          }}
-        >
+        <button type="button" className="buy-button" onClick={dismissAndOpenMap}>
           Go to the Map
         </button>
       </div>

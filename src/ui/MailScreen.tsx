@@ -13,64 +13,85 @@
 import { useEffect } from 'react'
 import { LOCAL_PLAYER } from '../core/actions'
 import { formatCoins } from '../economy/coins'
-import { isFightLetter } from '../mail/fightLetters'
+import { isFightLetter, type FightLetter } from '../mail/fightLetters'
 import { isTradeOffer, unreadCount } from '../mail/inbox'
 import { cantAcceptReason, type Goods, type TradeOffer } from '../mail/tradeOffers'
 import { RESOURCE_LABELS } from '../map/resources'
 import { secondsUntil } from './countdowns'
+import { disabledFor } from './disabledFor'
 import { FightBattle } from './FightBattle'
 import { FightLetterCard } from './FightLetterCard'
-import { fightOnScreen } from './fightOnScreen'
+import { fightOnScreen, shownFightDetails, type FightOnScreen } from './fightOnScreen'
 import { fightTitle } from './fightText'
 import { formatDuration } from './formatDuration'
 import { ResourceAmount } from './map/ResourceIcon'
+import { newestFirst } from './newestFirst'
+import { ReasonNote } from './ReasonNote'
 import type { Game } from './useGame'
 
 /** `onOpenMap` switches to the Map tab (for the button after a fight). */
 export function MailScreen({ game, onOpenMap }: { game: Game; onOpenMap: () => void }) {
-  const { state, send } = game
-  const unread = unreadCount(state.mail)
+  useMarkMailReadWhileOpen(game)
+  // A fight's battle under way (or just over) takes over the tab.
+  const shown = fightOnScreen(game.state)
+  if (shown) return <BattlePanel game={game} shown={shown} onOpenMap={onOpenMap} />
+  return <Letters game={game} />
+}
 
-  // Opening the Mail tab counts as reading the mail, so the tab's count goes away.
-  // useEffect runs after the screen is drawn, and again whenever `unread` changes (a new letter came).
+/**
+ * Opening the Mail tab counts as reading the mail, so the tab's count goes away.
+ * useEffect runs after the screen is drawn, and again whenever `unread` changes
+ * (a new letter came while the tab was open), so that letter is read too.
+ */
+function useMarkMailReadWhileOpen({ state, send }: Game): void {
+  const unread = unreadCount(state.mail)
   useEffect(() => {
     if (unread > 0) send({ type: 'markMailRead', player: LOCAL_PLAYER })
   }, [unread, send])
+}
 
-  // A fight's battle under way (or just over) takes over the tab.
-  const shown = fightOnScreen(state)
-  if (shown) {
-    const title = 'result' in shown ? fightTitle(shown.result.kind, shown.result.villageName) : fightTitle(shown.fight.kind, shown.villageName)
-    return (
-      <section className="panel" aria-label={title}>
-        <h2>Battle</h2>
-        <FightBattle game={game} shown={shown} onOpenMap={onOpenMap} />
-      </section>
-    )
-  }
-  return <Letters game={game} />
+/** The battle of the fight on screen, in the tab's panel, named for the fight (like "Defend Ashford"). */
+function BattlePanel({ game, shown, onOpenMap }: { game: Game; shown: FightOnScreen; onOpenMap: () => void }) {
+  const { kind, villageName } = shownFightDetails(shown)
+  return (
+    <section className="panel" aria-label={fightTitle(kind, villageName)}>
+      <h2>Battle</h2>
+      <FightBattle game={game} shown={shown} onOpenMap={onOpenMap} />
+    </section>
+  )
 }
 
 /** The fight letters (newest first) and then the trade offers (newest first). */
 function Letters({ game }: { game: Game }) {
   const { letters } = game.state.mail
-  // filter() makes a copy (so reverse() doesn't change the list in the state) with only one kind of letter.
-  const fights = letters.filter(isFightLetter).reverse()
-  const offers = letters.filter(isTradeOffer).reverse()
-
   return (
     <section className="panel" aria-labelledby="mail-title">
       <h2 id="mail-title">Mail</h2>
-      {fights.length > 0 && (
-        <>
-          <h3 className="section-title">Fights waiting</h3>
-          <ul className="shop-list">
-            {fights.map((letter) => (
-              <FightLetterCard key={letter.id} letter={letter} game={game} />
-            ))}
-          </ul>
-        </>
-      )}
+      <FightLetters game={game} letters={newestFirst(letters, isFightLetter)} />
+      <TradeOffers game={game} offers={newestFirst(letters, isTradeOffer)} />
+    </section>
+  )
+}
+
+/** "Fights waiting" and a card for each, or nothing at all while no fight waits. */
+function FightLetters({ game, letters }: { game: Game; letters: FightLetter[] }) {
+  if (letters.length === 0) return null
+  return (
+    <>
+      <h3 className="section-title">Fights waiting</h3>
+      <ul className="shop-list">
+        {letters.map((letter) => (
+          <FightLetterCard key={letter.id} letter={letter} game={game} />
+        ))}
+      </ul>
+    </>
+  )
+}
+
+/** "Trade offers" and a card for each, or a note when none is waiting. */
+function TradeOffers({ game, offers }: { game: Game; offers: TradeOffer[] }) {
+  return (
+    <>
       <h3 className="section-title">Trade offers</h3>
       <p className="shop-detail">Other kingdoms send trade offers now and then. Each one is taken back after a while.</p>
       {offers.length === 0 ? (
@@ -82,19 +103,15 @@ function Letters({ game }: { game: Game }) {
           ))}
         </ul>
       )}
-    </section>
+    </>
   )
 }
 
 /** One trade offer with its Accept and Deny buttons. */
 function TradeOfferCard({ offer, game }: { offer: TradeOffer; game: Game }) {
-  const { state, send } = game
-  const reason = cantAcceptReason(state, offer)
+  const { state } = game
   // lastTickAt moves forward every second, so it works as "now" for the countdown.
   const secondsLeft = secondsUntil(offer.expiresAt, state.lastTickAt)
-  const accept = () => send({ type: 'acceptTrade', letter: offer.id, player: LOCAL_PLAYER })
-  const deny = () => send({ type: 'denyTrade', letter: offer.id, player: LOCAL_PLAYER })
-
   return (
     <li className="shop-card">
       <div>
@@ -107,17 +124,27 @@ function TradeOfferCard({ offer, game }: { offer: TradeOffer; game: Game }) {
         </p>
         <p className="shop-detail">Taken back in {formatDuration(secondsLeft)}</p>
       </div>
-      <div className="mail-buttons">
-        {/* Greyed out when you're short of what they want. The rules refuse it too. */}
-        <button type="button" className="small-button" onClick={accept} disabled={reason !== null} title={reason ?? undefined}>
-          Accept
-        </button>
-        <button type="button" className="small-button small-button-danger" onClick={deny}>
-          Deny
-        </button>
-        {reason && <span className="shop-detail">{reason}</span>}
-      </div>
+      <TradeButtons offer={offer} game={game} />
     </li>
+  )
+}
+
+/** Accept (greyed out, with the reason, when you're short of what they want; the rules refuse it too) and Deny. */
+function TradeButtons({ offer, game }: { offer: TradeOffer; game: Game }) {
+  const { state, send } = game
+  const reason = cantAcceptReason(state, offer)
+  const accept = () => send({ type: 'acceptTrade', letter: offer.id, player: LOCAL_PLAYER })
+  const deny = () => send({ type: 'denyTrade', letter: offer.id, player: LOCAL_PLAYER })
+  return (
+    <div className="mail-buttons">
+      <button type="button" className="small-button" onClick={accept} {...disabledFor(reason)}>
+        Accept
+      </button>
+      <button type="button" className="small-button small-button-danger" onClick={deny}>
+        Deny
+      </button>
+      <ReasonNote reason={reason} />
+    </div>
   )
 }
 

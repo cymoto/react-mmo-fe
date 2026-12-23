@@ -3,15 +3,15 @@ import { LOCAL_PLAYER } from '../core/actions'
 import { formatCoins } from '../economy/coins'
 import { gearInfo } from '../gear/gear'
 import type { Adventurer } from '../heroes/adventurers'
-import { SUPPLY_KINDS } from '../map/resources'
 import type { QuestOffer } from '../quests/questBoard'
 import { MAX_PARTY, type QuestResult } from '../quests/questRun'
 import { capitalize } from './capitalize'
 import { HeroPortrait } from './HeroPortrait'
-import { ResourceAmounts } from './map/ResourceIcon'
+import { SupplyAmounts } from './map/HeldAmounts'
 import { startingPicks, stillHired, togglePick } from './partyPicks'
 import { QuestStop } from './QuestStop'
 import type { Game } from './useGame'
+import { classNames } from './classNames'
 
 /**
  * The quest board. While a quest is under way it shows the current stop instead.
@@ -126,7 +126,7 @@ function PickButton(props: { adventurer: Adventurer; isPicked: boolean; partyFul
   return (
     <button
       type="button"
-      className={isPicked ? 'small-button small-button-on' : 'small-button'}
+      className={classNames('small-button', isPicked && 'small-button-on')}
       aria-pressed={isPicked}
       // A full party can't take more, but you can still take someone out.
       disabled={!isPicked && partyFull}
@@ -144,7 +144,7 @@ function SuppliesToTake({ game }: { game: Game }) {
   return (
     <p className="shop-detail kingdom-supplies">
       The party takes all the kingdom's supplies:{' '}
-      <ResourceAmounts kinds={SUPPLY_KINDS} amounts={(kind) => supplies[kind]} />
+      <SupplyAmounts supplies={supplies} />
     </p>
   )
 }

@@ -16,15 +16,27 @@ import { LOCAL_PLAYER } from '../../core/actions'
 import { formatCoins } from '../../economy/coins'
 import { upkeepPerDay } from '../../economy/upkeep'
 import { canBuyTroop, canUpgradeGarrison, garrisonLevel, troopCap, troopPrice } from '../../map/garrison'
-import { defenseChance, roadRaidChance, villageRaidChance } from '../../map/raids'
 import type { Village } from '../../map/villages'
+import { disabledFor } from '../disabledFor'
+import { ReasonNote } from '../ReasonNote'
 import { TroopPicture } from '../TroopPicture'
 import { TROOP_BLURBS, troopName, troopStatsText } from '../troopWords'
 import type { Game } from '../useGame'
-import { formatPercent } from '../wording'
-import { troopCapText, troopsOut, troopWhereText, upgradeButtonText, upkeepText, villageUpkeep } from './garrisonText'
+import { escortStepLabel, troopCapText, troopsOut, troopWhereText, upgradeButtonText, upgradeNote, upkeepText, villageUpkeep } from './garrisonText'
+import { defenseText, garrisonRaidText } from './raidText'
 
-export function GarrisonPanel({ game, village }: { game: Game; village: Village }) {
+/** What every part of the panel is handed: the game (to read and send to) and the village whose garrison it is. */
+interface PanelPartProps {
+  game: Game
+  village: Village
+}
+
+/** The parts of the panel that are about one kind of troop. */
+interface TroopPartProps extends PanelPartProps {
+  kind: TroopKind
+}
+
+export function GarrisonPanel({ game, village }: PanelPartProps) {
   return (
     <section className="garrison-panel" aria-label={`${village.name}'s garrison`}>
       <h3>Garrison of {village.name}: level {garrisonLevel(village)}</h3>
@@ -43,40 +55,35 @@ export function GarrisonPanel({ game, village }: { game: Game; village: Village 
 }
 
 /** Upgrade to the next level, greyed out (with the reason) when the player can't. */
-function UpgradeButton({ game, village }: { game: Game; village: Village }) {
+function UpgradeButton({ game, village }: PanelPartProps) {
   const reason = canUpgradeGarrison(game.state, village.id)
   const upgrade = () => game.send({ type: 'upgradeGarrison', village: village.id, player: LOCAL_PLAYER })
   return (
     <div className="button-row">
-      <button type="button" className="buy-button" onClick={upgrade} disabled={reason !== null} title={reason ?? undefined}>
+      <button type="button" className="buy-button" onClick={upgrade} {...disabledFor(reason)}>
         {upgradeButtonText(village)}
       </button>
       {/* At the top level the button already says so; any other reason (like not enough copper) shows beside it. */}
-      {reason && reason !== 'The garrison is at its top level' && <span className="shop-detail">{reason}</span>}
+      <ReasonNote reason={upgradeNote(reason)} />
     </div>
   )
 }
 
 /** The numbers for the whole garrison: troops against room, raid chances, beating off raids, upkeep. */
-function GarrisonOdds({ game, village }: { game: Game; village: Village }) {
+function GarrisonOdds({ game, village }: PanelPartProps) {
   const { state } = game
   return (
     <>
       <p className="shop-detail">{troopCapText(state, village)}</p>
-      <p className="shop-detail">
-        Raid chance: {formatPercent(villageRaidChance(village))} on the village each time its convoy leaves, {formatPercent(roadRaidChance(village))} for
-        each convoy.
-      </p>
-      <p className="shop-detail">
-        The troops at home beat off a raid by themselves {formatPercent(defenseChance(village))} of the time. Otherwise you fight it from your Mail.
-      </p>
+      <p className="shop-detail">{garrisonRaidText(village)}</p>
+      <p className="shop-detail">{defenseText(village)}</p>
       <p className="shop-detail">{upkeepText(villageUpkeep(state, village.id), upkeepPerDay(state))}</p>
     </>
   )
 }
 
 /** One kind of troop: picture, what it is, its numbers, where they are, Buy, and the escort setting. */
-function TroopRow({ game, village, kind }: { game: Game; village: Village; kind: TroopKind }) {
+function TroopRow({ game, village, kind }: TroopPartProps) {
   const home = village.troops[kind]
   const out = troopsOut(game.state, village.id, kind)
   return (
@@ -97,21 +104,21 @@ function TroopRow({ game, village, kind }: { game: Game; village: Village; kind:
 }
 
 /** Hire one more of this kind, greyed out with the reason (full, short of copper) when the player can't. */
-function BuyTroopButton({ game, village, kind }: { game: Game; village: Village; kind: TroopKind }) {
+function BuyTroopButton({ game, village, kind }: TroopPartProps) {
   const reason = canBuyTroop(game.state, village.id, kind)
   const buy = () => game.send({ type: 'buyTroop', village: village.id, troop: kind, player: LOCAL_PLAYER })
   return (
     <>
-      <button type="button" className="buy-button" onClick={buy} disabled={reason !== null} title={reason ?? undefined}>
+      <button type="button" className="buy-button" onClick={buy} {...disabledFor(reason)}>
         Buy ({formatCoins(troopPrice(kind))})
       </button>
-      {reason && <span className="shop-detail">{reason}</span>}
+      <ReasonNote reason={reason} />
     </>
   )
 }
 
 /** How many of this kind ride with each convoy: − and + buttons around the number (0 up to the garrison's room). */
-function EscortSetting({ game, village, kind }: { game: Game; village: Village; kind: TroopKind }) {
+function EscortSetting({ game, village, kind }: TroopPartProps) {
   const count = village.escort[kind]
   const cap = troopCap(village)
   // The rules keep the number between 0 and the cap too; the buttons just grey out at the ends.
@@ -119,9 +126,7 @@ function EscortSetting({ game, village, kind }: { game: Game; village: Village; 
   return (
     <span className="escort-setting">
       Escort:
-      <button type="button" className="small-button" onClick={() => set(count - 1)} disabled={count <= 0} aria-label={`One fewer ${troopName(kind, 1)} per convoy`}>
-        −
-      </button>
+      <StepButton text="−" label={escortStepLabel(kind, 'fewer')} disabled={count <= 0} onClick={() => set(count - 1)} />
       <input
         type="number"
         min={0}
@@ -131,9 +136,16 @@ function EscortSetting({ game, village, kind }: { game: Game; village: Village; 
         aria-label={`${troopName(kind, 2)} per convoy`}
         onChange={(event) => set(Number(event.target.value))}
       />
-      <button type="button" className="small-button" onClick={() => set(count + 1)} disabled={count >= cap} aria-label={`One more ${troopName(kind, 1)} per convoy`}>
-        +
-      </button>
+      <StepButton text="+" label={escortStepLabel(kind, 'more')} disabled={count >= cap} onClick={() => set(count + 1)} />
     </span>
+  )
+}
+
+/** A small − or + button. `label` is what a screen reader says for it, since "−" alone says little. */
+function StepButton({ text, label, disabled, onClick }: { text: string; label: string; disabled: boolean; onClick: () => void }) {
+  return (
+    <button type="button" className="small-button" onClick={onClick} disabled={disabled} aria-label={label}>
+      {text}
+    </button>
   )
 }

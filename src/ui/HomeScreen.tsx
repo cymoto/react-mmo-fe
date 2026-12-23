@@ -6,7 +6,8 @@ import { SUPPLY_KINDS } from '../map/resources'
 import { awayEventLines, hasAwayNews } from './awayReport'
 import { CoinDisplay } from './CoinDisplay'
 import { fightsWaitingLine } from './fightText'
-import { ResourceAmounts } from './map/ResourceIcon'
+import { kindsWithSome } from './kindsWithSome'
+import { SupplyAmounts } from './map/HeldAmounts'
 import type { Game } from './useGame'
 
 /**
@@ -31,11 +32,17 @@ export function HomeScreen({ game }: { game: Game }) {
         Income: <strong>{formatCoins(copperPerSecond(state))}</strong> per second
       </p>
       <IncomeBreakdown state={state} />
-      {/* Temporary, for testing: 100 gold and 100 of every supply (see src/core/testResources.ts). */}
-      <button type="button" className="small-button" onClick={() => send({ type: 'addTestResources', player: LOCAL_PLAYER })}>
-        +100 all resources (test)
-      </button>
+      <TestResourcesButton game={game} />
     </section>
+  )
+}
+
+/** Temporary, for testing: 100 gold and 100 of every supply (see src/core/testResources.ts). */
+function TestResourcesButton({ game }: { game: Game }) {
+  return (
+    <button type="button" className="small-button" onClick={() => game.send({ type: 'addTestResources', player: LOCAL_PLAYER })}>
+      +100 all resources (test)
+    </button>
   )
 }
 
@@ -54,7 +61,7 @@ function FightsWaiting({ state }: { state: GameState }) {
 function KingdomSupplies({ state }: { state: GameState }) {
   return (
     <p className="shop-detail kingdom-supplies" aria-label="Your supplies">
-      <ResourceAmounts kinds={SUPPLY_KINDS} amounts={(kind) => state.map.supplies[kind]} />
+      <SupplyAmounts supplies={state.map.supplies} />
     </p>
   )
 }
@@ -78,12 +85,11 @@ function AwayNotice({ earnings, onDismiss }: { earnings: AwayEarnings; onDismiss
 
 /** The supplies the convoys brought, as icons with amounts (only the kinds that came in). */
 function AwaySupplies({ earnings }: { earnings: AwayEarnings }) {
-  const brought = SUPPLY_KINDS.filter((kind) => earnings.supplies[kind] > 0)
+  const brought = kindsWithSome(SUPPLY_KINDS, (kind) => earnings.supplies[kind])
   if (brought.length === 0) return null
   return (
     <p className="shop-detail" aria-label="Supplies brought in">
-      Convoys brought:{' '}
-      <ResourceAmounts kinds={brought} amounts={(kind) => earnings.supplies[kind]} />
+      Convoys brought: <SupplyAmounts supplies={earnings.supplies} onlySome />
     </p>
   )
 }

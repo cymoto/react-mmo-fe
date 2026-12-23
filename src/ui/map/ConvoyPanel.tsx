@@ -6,27 +6,22 @@
  * when the next ones leave.
  */
 import { isFrozen, type Convoy } from '../../map/convoys'
-import { RESOURCE_KINDS } from '../../map/resources'
-import { findVillage, type WorldMap } from '../../map/worldMap'
+import type { WorldMap } from '../../map/worldMap'
 import { secondsUntil, secondsUntilNextConvoy } from '../countdowns'
 import { formatDuration } from '../formatDuration'
 import { TroopCountIcons } from '../TroopPicture'
-import { ResourceAmounts } from './ResourceIcon'
+import { convoyOrigin } from './convoyText'
+import { CarriedAmounts } from './HeldAmounts'
 
 export function ConvoyPanel({ convoy, map, onClose }: { convoy: Convoy; map: WorldMap; onClose: () => void }) {
-  const from = findVillage(map, convoy.village)?.name ?? 'a village'
-  const secondsLeft = secondsUntil(convoy.arrivesAt, map.clock)
-  // Only the kinds it actually carries.
-  const carried = RESOURCE_KINDS.filter((kind) => convoy.load[kind] > 0)
   return (
     <div className="away-notice convoy-panel" role="status">
       <div>
         <p>
-          <strong>Convoy from {from}</strong>
+          <strong>Convoy from {convoyOrigin(map, convoy)}</strong>
         </p>
         <p className="shop-detail">
-          Carrying:{' '}
-          <ResourceAmounts kinds={carried} amounts={(kind) => convoy.load[kind]} />
+          Carrying: <CarriedAmounts load={convoy.load} />
         </p>
         <p className="shop-detail">
           Escort: <TroopCountIcons counts={convoy.troops} none="No escort" />
@@ -34,15 +29,22 @@ export function ConvoyPanel({ convoy, map, onClose }: { convoy: Convoy; map: Wor
         {isFrozen(convoy) ? (
           <p className="under-attack">Ambushed: stopped on the road until you fight. Open your Mail.</p>
         ) : (
-          <p className="shop-detail">
-            Left at {clockTime(convoy.leftAt)}. Arrives at {clockTime(convoy.arrivesAt)} (in {formatDuration(secondsLeft)}).
-          </p>
+          <TripTimes convoy={convoy} clock={map.clock} />
         )}
       </div>
       <button type="button" className="small-button" onClick={onClose}>
         Close
       </button>
     </div>
+  )
+}
+
+/** When a convoy on the move left, and when it gets to the kingdom (and how long that is from now). */
+function TripTimes({ convoy, clock }: { convoy: Convoy; clock: number }) {
+  return (
+    <p className="shop-detail">
+      Left at {clockTime(convoy.leftAt)}. Arrives at {clockTime(convoy.arrivesAt)} (in {formatDuration(secondsUntil(convoy.arrivesAt, clock))}).
+    </p>
   )
 }
 

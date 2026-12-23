@@ -6,6 +6,7 @@ import { gearInfo, type GearId } from '../gear/gear'
 import { maxDivinity, maxHp, maxMp, STAT_INFO, STAT_NAMES } from '../heroes/stats'
 import { gearArt } from './art'
 import { HeroPortrait } from './HeroPortrait'
+import { classNames } from './classNames'
 
 /**
  * One adventurer as a card: their portrait, name, level, HP/MP/Divinity and the six stats.
@@ -27,7 +28,7 @@ export function AdventurerCard({
   children?: ReactNode
 }) {
   return (
-    <li className={onClick ? 'adventurer-card adventurer-card-clickable' : 'adventurer-card'} {...clickableProps(onClick)}>
+    <li className={classNames('adventurer-card', onClick && 'adventurer-card-clickable')} {...clickableProps(onClick)}>
       <div className="adventurer-head">
         <HeroPortrait armor={adventurer.gear.armor} name={adventurer.name} />
         <div className="adventurer-name">

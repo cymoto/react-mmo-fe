@@ -3,7 +3,7 @@ import { noTroops } from '../../../config/troops'
 import { newConvoy } from '../../../map/convoys'
 import { emptyResources } from '../../../map/resources'
 import { gameWithFirstVillage, testVillage } from '../../../map/tests/testMap'
-import { troopCapText, troopsOut, troopWhereText, upgradeButtonText, upkeepText, villageUpkeep } from '../garrisonText'
+import { escortStepLabel, troopCapText, troopsOut, troopWhereText, upgradeButtonText, upgradeNote, upkeepText, villageUpkeep } from '../garrisonText'
 
 const garrisoned = (changes = {}) => testVillage({ garrison: 1 }, { garrisonLevel: 1, ...changes })
 
@@ -42,5 +42,16 @@ describe('the garrison panel’s words', () => {
     const game = gameWithFirstVillage(village)
     const convoy = newConvoy('c1', village, emptyResources(), 0, { ...noTroops(), priest: 2 })
     expect(villageUpkeep({ ...game, map: { ...game.map, convoys: [convoy] } }, 'v1')).toBe(3)
+  })
+
+  it('writes the reason beside the Upgrade button, except at the top level (the button says so)', () => {
+    expect(upgradeNote('Not enough copper')).toBe('Not enough copper')
+    expect(upgradeNote('The garrison is at its top level')).toBeNull()
+    expect(upgradeNote(null)).toBeNull()
+  })
+
+  it('labels the escort’s − and + buttons for screen readers', () => {
+    expect(escortStepLabel('guard', 'fewer')).toBe('One fewer Guard per convoy')
+    expect(escortStepLabel('rifleman', 'more')).toBe('One more Rifleman per convoy')
   })
 })

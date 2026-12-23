@@ -40,11 +40,20 @@ export function fightsWaitingLine(fights: readonly Fight[]): string | null {
 }
 
 /**
+ * True when this fight's battle can't start yet because another fight's
+ * battle is on (only one runs at a time). A fight whose own battle is on
+ * is never blocked: its button goes back to it.
+ */
+export function isWaitingForAnotherBattle(fight: Fight, fights: readonly Fight[]): boolean {
+  return !fight.battle && fightInBattle(fights) !== undefined
+}
+
+/**
  * What a fight letter's button says: "Fight" to start its battle, "Back to
  * the battle" once it's started, or "Another battle is on" while another
  * fight's battle runs (only one runs at a time, so that button is greyed out).
  */
 export function fightButtonText(fight: Fight, fights: readonly Fight[]): string {
   if (fight.battle) return 'Back to the battle'
-  return fightInBattle(fights) ? 'Another battle is on' : 'Fight'
+  return isWaitingForAnotherBattle(fight, fights) ? 'Another battle is on' : 'Fight'
 }

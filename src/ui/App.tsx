@@ -16,6 +16,7 @@ import { backgroundFor } from './backgroundFiles'
 import { tabLabel } from './tabLabel'
 import { CORNER_TABS, TAB_LAYOUT, tabIconUrl, type ScreenName, type TabGroup } from './tabLayout'
 import { useGame, type Game } from './useGame'
+import { classNames } from './classNames'
 
 /**
  * The whole page: the title, the tab bar and the current screen.
@@ -136,7 +137,7 @@ function TabButton({ name, current, onPick, unreadMail }: TabProps & { name: Scr
   return (
     <button
       type="button"
-      className={name === current ? 'tab tab-active' : 'tab'}
+      className={classNames('tab', name === current && 'tab-active')}
       aria-current={name === current ? 'page' : undefined}
       onClick={() => onPick(name)}
     >

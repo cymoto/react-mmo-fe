@@ -16,6 +16,7 @@ import { LevelUpControls } from './LevelUpControls'
 import { equipButtonLabel, whereItemIs } from './loadoutText'
 import { NobodyHiredYet } from './NobodyHiredYet'
 import type { Game } from './useGame'
+import { classNames } from './classNames'
 
 export function BarracksScreen({ game }: { game: Game }) {
   const [openId, setOpenId] = useState<string | null>(null)
@@ -82,7 +83,7 @@ function OwnedItems({ items, adventurer, game }: { items: LoadoutItem[]; adventu
 /** One owned item for this adventurer. Greyed out when their stats are too low for it. */
 function LoadoutRow({ item, adventurer, game }: { item: LoadoutItem; adventurer: Adventurer; game: Game }) {
   return (
-    <li className={item.canUse ? 'shop-card' : 'shop-card item-unusable'}>
+    <li className={classNames('shop-card', !item.canUse && 'item-unusable')}>
       <GearItemDetails id={item.id}>
         <p className="shop-detail">{whereItemIs(item)}</p>
       </GearItemDetails>

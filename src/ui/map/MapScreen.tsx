@@ -10,14 +10,15 @@
  * - The kingdom's own copper and supplies are shown at the top. A quest
  *   takes all the supplies with it.
  */
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { LOCAL_PLAYER } from '../../core/actions'
-import { SUPPLY_KINDS } from '../../map/resources'
+import { KINGDOM_NAME_MAX } from '../../map/mapActions'
 import { findVillage } from '../../map/worldMap'
 import { CoinDisplay } from '../CoinDisplay'
+import { toggleOpen } from '../toggleOpen'
 import type { Game } from '../useGame'
+import { SupplyAmounts } from './HeldAmounts'
 import { MapBoard } from './MapBoard'
-import { ResourceAmounts } from './ResourceIcon'
 import { ConvoyPanel, NextConvoys } from './ConvoyPanel'
 import { VillagePanel } from './VillagePanel'
 
@@ -29,15 +30,14 @@ export function MapScreen({ game }: { game: Game }) {
   const { map } = game.state
   const picked = pickedId ? findVillage(map, pickedId) : undefined
   // A convoy that has arrived (or been robbed) is gone from the list, so its panel closes by itself.
-  const convoy = map.convoys.find((c) => c.id === convoyId)
+  const convoy = map.convoys.find((each) => each.id === convoyId)
   return (
     <section className="panel" aria-labelledby="map-title">
       <h2 id="map-title">{map.kingdomName ? `Map of ${map.kingdomName}` : 'Map'}</h2>
       {!map.kingdomName && <NameKingdom game={game} />}
       <CoinDisplay copper={game.state.copper} />
       <p className="shop-detail kingdom-supplies">
-        In the kingdom:{' '}
-        <ResourceAmounts kinds={SUPPLY_KINDS} amounts={(kind) => map.supplies[kind]} />
+        In the kingdom: <SupplyAmounts supplies={map.supplies} />
       </p>
       <MapBoard
         map={map}
@@ -52,26 +52,18 @@ export function MapScreen({ game }: { game: Game }) {
   )
 }
 
-/** Clicking what's already open closes it (null); clicking anything else opens that instead. */
-function toggleOpen(openId: string | null, clicked: string): string | null {
-  return clicked === openId ? null : clicked
-}
-
-/** Asks for the kingdom's name. The rules trim it and keep it to 30 letters. */
+/** Asks for the kingdom's name. The box takes as many letters as the rules keep (they trim it too). */
 function NameKingdom({ game }: { game: Game }) {
   const [name, setName] = useState('')
-  const save = () => game.send({ type: 'nameKingdom', name, player: LOCAL_PLAYER })
+  const save = (event: FormEvent) => {
+    // Stop the browser reloading the page, which is what a form does by default.
+    event.preventDefault()
+    game.send({ type: 'nameKingdom', name, player: LOCAL_PLAYER })
+  }
   return (
-    <form
-      className="name-kingdom"
-      onSubmit={(event) => {
-        // Stop the browser reloading the page, which is what a form does by default.
-        event.preventDefault()
-        save()
-      }}
-    >
+    <form className="name-kingdom" onSubmit={save}>
       <label>
-        Name your kingdom: <input value={name} maxLength={30} onChange={(event) => setName(event.target.value)} />
+        Name your kingdom: <input value={name} maxLength={KINGDOM_NAME_MAX} onChange={(event) => setName(event.target.value)} />
       </label>
       <button type="submit" className="buy-button" disabled={!name.trim()}>
         Name it
