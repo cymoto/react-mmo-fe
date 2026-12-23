@@ -14,7 +14,7 @@ import { runEnemyPhase } from '../enemyPhase'
 import { planSceneEffect, type EffectActor } from '../sceneEffects'
 import { distance } from '../grid'
 import { bossUnit } from '../units'
-import { FLAME_ACTION, flameTargets, warMachineVolley } from '../warMachine'
+import { FLAME_ACTION, flameTargets, isWarMachine, warMachineVolley } from '../warMachine'
 import { makeTestBattle } from './testBattle'
 import { makeTestUnit } from './testUnit'
 
@@ -136,5 +136,40 @@ describe('Dr Warmachine’s fight-card effects', () => {
     const plan = planSceneEffect({ action: FLAME_ACTION, actorId: 'boss', results: [hit('a1'), hit('a2')] }, machine, 350)!
     expect(plan).toMatchObject({ effect: 'flame-jet', motion: 'beam' })
     expect(plan.targets.map((target) => target.unitId)).toEqual(['a1', 'a2'])
+  })
+})
+
+describe('war machine edge cases', () => {
+  it('isWarMachine is only true for the war machine ability', () => {
+    expect(isWarMachine(machineAt(6, 2))).toBe(true)
+    expect(isWarMachine(hero('a1', 0, 0))).toBe(false)
+    expect(isWarMachine(hero('a1', 0, 0, { ability: { kind: 'poison' } }))).toBe(false)
+  })
+
+  it('the flamethrower never burns a fallen hero, a cart, or someone a diagonal step away', () => {
+    const fallen = hero('fallen', 5, 2, { hp: 0 })
+    const cart = hero('cart', 7, 2, { structure: 'cart' })
+    const diagonal = hero('diag', 5, 1)
+    const battle = makeTestBattle([machineAt(6, 2), fallen, cart, diagonal])
+    expect(flameTargets(battle, findUnit(battle, 'boss')!)).toEqual([])
+  })
+
+  it('with no planned target it fires at the nearest hero in reach', () => {
+    const battle = makeTestBattle([machineAt(6, 2), hero('far', 1, 2), hero('near', 3, 2)])
+    const after = warMachineVolley(battle, 'boss', null, dice(), false)
+    expect(findUnit(after, 'near')!.hp).toBe(20 - 8 - 8)
+    expect(findUnit(after, 'far')!.hp).toBe(20)
+  })
+
+  it('does nothing when nobody is in reach of its gun', () => {
+    const shortGun = { ...machineAt(7, 5), attackRange: 2 }
+    const battle = makeTestBattle([shortGun, hero('a1', 0, 0)])
+    expect(warMachineVolley(battle, 'boss', 'a1', dice(), false)).toBe(battle)
+  })
+
+  it('makes as many attacks as its ability says', () => {
+    const triple = { ...machineAt(6, 2), ability: { kind: 'warMachine' as const, shots: 3 } }
+    const battle = makeTestBattle([triple, hero('a1', 1, 2, { hp: 60, maxHp: 60 })])
+    expect(warMachineVolley(battle, 'boss', 'a1', dice(), false).scenes).toHaveLength(3)
   })
 })

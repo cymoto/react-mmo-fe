@@ -58,3 +58,29 @@ describe('sailing', () => {
     expect(moveShip(battle, 'p1', { x: 7, y: 5 }, 'left')).toBe(battle)
   })
 })
+
+describe('sailing edge cases', () => {
+  it('never sails off the edge of the sea', () => {
+    const corner = makeTestShip({ id: 'p1', tile: { x: 0, y: 0 }, facing: 'up' })
+    const tiles = reachableTiles(makeTestBattle([corner]), corner)
+    expect(tiles.length).toBeGreaterThan(0)
+    expect(tiles.every((tile) => tile.x >= 0 && tile.y >= 0 && tile.x < 16 && tile.y < 10)).toBe(true)
+  })
+
+  it('can’t sail at all when boxed in by rocks', () => {
+    const boxed = makeTestShip({ id: 'p1', tile: { x: 5, y: 5 }, facing: 'right' })
+    const rocks = [{ x: 6, y: 5 }, { x: 5, y: 4 }, { x: 5, y: 6 }]
+    expect(reachableTiles(makeTestBattle([boxed], rocks), boxed)).toEqual([])
+  })
+
+  it('can’t sail once the battle is over, or when it is done for the turn', () => {
+    expect(reachableTiles({ ...makeTestBattle([ship]), result: 'won' }, ship)).toEqual([])
+    const done = { ...ship, done: true }
+    expect(reachableTiles(makeTestBattle([done]), done)).toEqual([])
+  })
+
+  it('ignores a move for a ship that is not there', () => {
+    const battle = makeTestBattle([ship])
+    expect(moveShip(battle, 'nobody', { x: 6, y: 5 }, 'right')).toBe(battle)
+  })
+})

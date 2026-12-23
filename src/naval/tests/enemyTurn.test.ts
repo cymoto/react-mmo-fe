@@ -30,3 +30,23 @@ describe('the enemy ships', () => {
     expect(findShip(battle, 'p1')?.side).toBe('enemy')
   })
 })
+
+describe('enemy turn edge cases', () => {
+  it('a ship with no crew or riflemen still sails closer, and does nothing else', () => {
+    const player = makeTestShip({ id: 'p1', tile: { x: 1, y: 1 } })
+    const empty = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 14, y: 8 }, facing: 'left', crew: 0, riflemen: 0 })
+    const battle = runEnemyTurn(makeTestBattle([player, empty]), fixedDice(0))
+    expect(distance(findShip(battle, 'e1')!.tile, player.tile)).toBeLessThan(distance(empty.tile, player.tile))
+    expect(battle.events).toEqual([])
+  })
+
+  it('taking the last player ship by boarding loses you the battle on the enemy turn', () => {
+    // Every roll succeeds, so the enemy boards the only player ship beside it.
+    const player = makeTestShip({ id: 'p1', tile: { x: 5, y: 5 }, riflemen: 0, crew: 4 })
+    const first = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 6, y: 5 }, facing: 'left', riflemen: 6, crew: 0 })
+    const second = makeTestShip({ id: 'e2', side: 'enemy', tile: { x: 14, y: 0 }, facing: 'left' })
+    const battle = runEnemyTurn(makeTestBattle([player, first, second]), fixedDice(0))
+    expect(findShip(battle, 'p1')?.side).toBe('enemy')
+    expect(battle.result).toBe('lost')
+  })
+})

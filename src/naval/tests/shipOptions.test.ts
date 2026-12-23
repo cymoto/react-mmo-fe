@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { shipOptions } from '../shipOptions'
+import { hasAnythingLeft, shipOptions } from '../shipOptions'
 import { makeTestBattle, makeTestShip } from './testNaval'
 
 describe('what a ship can do now', () => {
@@ -20,5 +20,15 @@ describe('what a ship can do now', () => {
     const done = { ...ship, done: true }
     const options = shipOptions(makeTestBattle([done, beside, farEast]), done)
     expect(options).toEqual({ canMove: false, port: [], starboard: [], rifles: [], board: [] })
+  })
+})
+
+describe('hasAnythingLeft', () => {
+  it('is true while the ship can sail or has any target, false when it has neither', () => {
+    const lonely = makeTestShip({ id: 'p1', tile: { x: 5, y: 5 } })
+    const far = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 15, y: 0 } })
+    expect(hasAnythingLeft(shipOptions(makeTestBattle([lonely, far]), lonely))).toBe(true)
+    const sailed = { ...lonely, hasMoved: true }
+    expect(hasAnythingLeft(shipOptions(makeTestBattle([sailed, far]), sailed))).toBe(false)
   })
 })

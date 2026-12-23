@@ -46,3 +46,31 @@ describe('boarding', () => {
     expect(boardShip(fired, 'p1', 'e1', fixedDice(0))).toBe(fired)
   })
 })
+
+describe('boarding edge cases', () => {
+  it('a lone boarder who wins leaves nobody aboard the prize (half of 1, rounded down)', () => {
+    const lone = { ...boarder, riflemen: 1 }
+    const battle = boardShip(makeTestBattle([lone, prize, backup]), 'p1', 'e1', fixedDice(0))
+    expect(findShip(battle, 'e1')).toMatchObject({ side: 'player', riflemen: 0 })
+    expect(findShip(battle, 'p1')!.riflemen).toBe(1)
+  })
+
+  it('a failed boarding loses half the boarders, rounded up', () => {
+    const three = { ...boarder, riflemen: 3 }
+    const battle = boardShip(makeTestBattle([three, prize, backup]), 'p1', 'e1', fixedDice(0.99))
+    expect(findShip(battle, 'p1')!.riflemen).toBe(1)
+  })
+
+  it("can't board a ship on its own side, or once the battle is over", () => {
+    const friend = { ...prize, side: 'player' as const }
+    const own = makeTestBattle([boarder, friend, backup])
+    expect(boardShip(own, 'p1', 'e1', fixedDice(0))).toBe(own)
+    const over = { ...makeTestBattle([boarder, prize]), result: 'won' as const }
+    expect(boardShip(over, 'p1', 'e1', fixedDice(0))).toBe(over)
+  })
+
+  it('a ship taken by boarding has no moves or shots left this turn', () => {
+    const battle = boardShip(makeTestBattle([boarder, prize, backup]), 'p1', 'e1', fixedDice(0))
+    expect(findShip(battle, 'e1')).toMatchObject({ hasMoved: true, hasActed: true, done: true })
+  })
+})

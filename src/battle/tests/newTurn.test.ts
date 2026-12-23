@@ -47,3 +47,31 @@ describe('startPlayerTurn', () => {
     expect(next.map.walls).toEqual([])
   })
 })
+
+describe('startPlayerTurn edge cases', () => {
+  it('also wears down slow and Determination', () => {
+    const hero = makeTestUnit({ id: 'a1', slowTurns: 2, determinationTurns: 2 })
+    expect(findUnit(startPlayerTurn(makeTestBattle([hero])), 'a1')).toMatchObject({ slowTurns: 1, determinationTurns: 1 })
+  })
+
+  it('readies troops too, but not a cart or door (they never act)', () => {
+    const troop = makeTestUnit({ id: 't1', kind: 'troop', moved: true, acted: true, tile: { x: 1, y: 0 } })
+    const cart = makeTestUnit({ id: 'c1', structure: 'cart', moved: true, acted: true, tile: { x: 2, y: 0 } })
+    const next = startPlayerTurn(makeTestBattle([troop, cart]))
+    expect(findUnit(next, 't1')).toMatchObject({ moved: false, acted: false })
+    expect(findUnit(next, 'c1')).toEqual(cart)
+  })
+
+  it('poison bites after the "Turn N." line, and can lose the battle on the spot', () => {
+    const last = makeTestUnit({ id: 'a1', name: 'Mira', hp: 1, poisonTurns: 2 })
+    const enemy = makeTestUnit({ id: 'e1', side: 'enemy', tile: { x: 5, y: 5 } })
+    const next = startPlayerTurn(makeTestBattle([last, enemy], { turn: 1 }))
+    expect(next.log).toEqual(['Turn 2.', 'Mira takes 1 poison damage.', 'Mira falls.'])
+    expect(next.result).toBe('lost')
+  })
+
+  it("doesn't touch a poisoned enemy (it hurts on the enemy turn)", () => {
+    const enemy = makeTestUnit({ id: 'e1', side: 'enemy', tile: { x: 5, y: 5 }, poisonTurns: 2 })
+    expect(findUnit(startPlayerTurn(makeTestBattle([makeTestUnit(), enemy])), 'e1')).toMatchObject({ hp: 20, poisonTurns: 2 })
+  })
+})

@@ -105,3 +105,27 @@ describe('a drake on its turn', () => {
     expect(Math.abs(moved.tile.x) + Math.abs(moved.tile.y)).toBe(1)
   })
 })
+
+describe('flying edge cases', () => {
+  it('a flyer can end its move on a mountain, but not on a mountain another unit stands on', () => {
+    const drake = makeTestUnit({ id: 'e1', side: 'enemy', tile: { x: 0, y: 0 }, moveRange: 2, flies: true })
+    const perched = makeTestUnit({ id: 'e2', side: 'enemy', tile: { x: 1, y: 0 }, flies: true })
+    const map = mountainAndLake
+    expect(moveTargets(makeTestBattle([drake], { map }), drake).has('1,0')).toBe(true)
+    expect(moveTargets(makeTestBattle([drake, perched], { map }), drake).has('1,0')).toBe(false)
+  })
+
+  it("can't fly off the edge of the map", () => {
+    const reach = findReachable(mountainAndLake, { x: 0, y: 0 }, 2, () => false, true)
+    expect([...reach.values()].every((path) => path.every((tile) => tile.x >= 0 && tile.y >= 0))).toBe(true)
+  })
+
+  it('a hero of the other side still blocks its way, mountain or not', () => {
+    // The hero stands below the drake; the mountain to its right is no trouble for a flyer.
+    const drake = makeTestUnit({ id: 'e1', side: 'enemy', tile: { x: 0, y: 0 }, moveRange: 1, flies: true })
+    const hero = makeTestUnit({ id: 'a1', tile: { x: 0, y: 1 } })
+    const targets = moveTargets(makeTestBattle([drake, hero], { map: mountainAndLake }), drake)
+    expect(targets.has('0,1')).toBe(false)
+    expect(targets.has('1,0')).toBe(true)
+  })
+})

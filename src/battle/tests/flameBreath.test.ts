@@ -79,3 +79,45 @@ describe('breathing fire', () => {
     expect(describeAbility({ kind: 'flameBreath', size: 3 })).toContain('3 x 3')
   })
 })
+
+describe('flame breath edge cases', () => {
+  it('only burns the 3 x 3 square: not a step further ahead, a step further across, or behind the dragon', () => {
+    const battle = makeTestBattle([
+      dragon(2, 2),
+      hero('inside', 5, 1),
+      hero('tooFar', 6, 1),
+      hero('tooWide', 4, 0),
+      hero('behind', 1, 2),
+      hero('beside', 2, 1),
+    ])
+    const hit = breathTargets(battle, findUnit(battle, 'boss')!, { x: 2, y: 2 }, 'right').map((unit) => unit.id)
+    expect(hit).toEqual(['inside'])
+  })
+
+  it('breathing left and down fill the mirrored squares', () => {
+    const map = makeTestBattle([]).map
+    const left = breathSquare(map, { x: 4, y: 2 }, 'left', 3)
+    expect(left).toHaveLength(9)
+    expect(left.every((tile) => tile.x >= 1 && tile.x <= 3 && tile.y >= 1 && tile.y <= 3)).toBe(true)
+    const down = breathSquare(map, { x: 2, y: 1 }, 'down', 3)
+    expect(down).toHaveLength(9)
+    expect(down.every((tile) => tile.x >= 1 && tile.x <= 3 && tile.y >= 2 && tile.y <= 4)).toBe(true)
+  })
+
+  it('a Barrier takes some of the fire off', () => {
+    const battle = makeTestBattle([dragon(2, 2), hero('a1', 3, 2, { barrierTurns: 2 }), hero('a2', 3, 3)])
+    const after = breatheFire(battle, 'boss', 'right', fixedDice(0.5), false)
+    expect(findUnit(after, 'a1')!.hp).toBeGreaterThan(findUnit(after, 'a2')!.hp)
+  })
+
+  it('finds no targets for a unit without the flame breath', () => {
+    const battle = makeTestBattle([dragon(2, 2, { ability: null }), hero('a1', 3, 2)])
+    expect(breathTargets(battle, findUnit(battle, 'boss')!, { x: 2, y: 2 }, 'right')).toEqual([])
+  })
+
+  it('a hero already fallen in the square is not burned or said to fall again', () => {
+    const battle = makeTestBattle([dragon(2, 2), hero('a1', 3, 2, { hp: 0 }), hero('a2', 0, 5)])
+    const after = breatheFire(battle, 'boss', 'right', fixedDice(0.5), false)
+    expect(after.log).toEqual(['Naeruhn breathes fire!'])
+  })
+})

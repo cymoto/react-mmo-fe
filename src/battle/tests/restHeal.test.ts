@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest'
 import { REST_HEAL_SHARE } from '../../config/restHeal'
 import { findUnit } from '../battleState'
-import { restHealAmount, restInPlace } from '../restHeal'
+import { canRestInPlace, restHealAmount, restInPlace } from '../restHeal'
 import { makeTestBattle } from './testBattle'
 import { makeTestUnit } from './testUnit'
 
@@ -59,5 +59,26 @@ describe('restInPlace', () => {
     const after = restInPlace(makeTestBattle([hero, siren({ hp: 18 })]), 'e1', still)
     expect(findUnit(after, 'e1')!.hp).toBe(20)
     expect(after.log).toContain('Chaos siren rests (+2 HP).')
+  })
+})
+
+describe('restHeal edge cases', () => {
+  it('canRestInPlace needs restHeals, a hurt standing unit, and a still turn', () => {
+    expect(canRestInPlace(siren(), still)).toBe(true)
+    expect(canRestInPlace(siren(), { walked: true, attacked: true })).toBe(false)
+    expect(canRestInPlace(siren({ hp: 20 }), still)).toBe(false)
+    expect(canRestInPlace(siren({ hp: 0 }), still)).toBe(false)
+    expect(canRestInPlace(siren({ restHeals: false }), still)).toBe(false)
+  })
+
+  it('heals just the 1 HP missing at 1 below the most', () => {
+    const after = restInPlace(makeTestBattle([hero, siren({ hp: 19 })]), 'e1', still)
+    expect(findUnit(after, 'e1')!.hp).toBe(20)
+    expect(after.log).toContain('Chaos siren rests (+1 HP).')
+  })
+
+  it('does nothing for a unit that is not in the battle', () => {
+    const battle = makeTestBattle([hero, siren()])
+    expect(restInPlace(battle, 'nobody', still)).toBe(battle)
   })
 })

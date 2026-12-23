@@ -8,7 +8,7 @@ import { describeAbility } from '../abilities'
 import { findUnit, moveTargets } from '../battleState'
 import { currentMoveRange } from '../haste'
 import { startPlayerTurn } from '../newTurn'
-import { isSlowed, slowed, wearDownSlow } from '../slow'
+import { isSlowed, slowed, slowMoveCut, wearDownSlow } from '../slow'
 import { enemyInfo } from '../unitInfo'
 import { makeTestBattle } from './testBattle'
 import { makeTestUnit } from './testUnit'
@@ -84,5 +84,36 @@ describe('the unit popup while slowed', () => {
     const lines = enemyInfo(slowed(mira())).battle
     expect(lines).toContainEqual({ label: 'Move', value: String(4 - SLOW_MOVE_CUT) })
     expect(lines.find((line) => line.label === 'Slowed')?.value).toBe(`-${SLOW_MOVE_CUT} move, 2 turns left`)
+  })
+})
+
+describe('slow edge cases', () => {
+  it("doesn't stack: a second bite only starts it over", () => {
+    expect(slowed(slowed(mira())).slowTurns).toBe(SLOW_TURNS + 1)
+    expect(slowed(mira({ slowTurns: 1 })).slowTurns).toBe(SLOW_TURNS + 1)
+  })
+
+  it('cuts nothing when not slowed', () => {
+    expect(slowMoveCut(mira())).toBe(0)
+    expect(slowMoveCut(slowed(mira()))).toBe(SLOW_MOVE_CUT)
+  })
+
+  it('counts down by one each time, and stops at 0', () => {
+    const [once] = wearDownSlow([slowed(mira())])
+    expect(once.slowTurns).toBe(SLOW_TURNS)
+    const [twice] = wearDownSlow([once])
+    expect(twice.slowTurns).toBe(0)
+    expect(wearDownSlow([twice])[0]).toBe(twice)
+  })
+
+  it("doesn't slow a target the bite made fall", () => {
+    const fallen = mira({ hp: 0 })
+    const battle = makeTestBattle([fallen, drake])
+    expect(onHit(battle, drake, fallen, 3)).toBe(battle)
+  })
+
+  it('wears off an enemy too, at the start of your turn', () => {
+    const after = startPlayerTurn(makeTestBattle([mira({ tile: { x: 0, y: 0 } }), { ...drake, tile: { x: 7, y: 5 }, slowTurns: 1 }]))
+    expect(isSlowed(findUnit(after, 'e1')!)).toBe(false)
   })
 })

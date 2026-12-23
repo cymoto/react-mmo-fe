@@ -45,8 +45,17 @@ export function inBroadside(ship: Ship, side: Broadside, tile: Tile): boolean {
 
 /** True if the ship can still fire that side this turn (not fired it yet, and crew to work a cannon). */
 export function canFireSide(battle: NavalBattle, ship: Ship, side: Broadside): boolean {
-  const fired = side === 'port' ? ship.firedPort : ship.firedStarboard
-  return canStillAct(battle, ship) && !fired && workingCannons(ship) > 0
+  return canStillAct(battle, ship) && !hasFiredSide(ship, side) && workingCannons(ship) > 0
+}
+
+/** True if that side's cannons already fired this turn. */
+function hasFiredSide(ship: Ship, side: Broadside): boolean {
+  return side === 'port' ? ship.firedPort : ship.firedStarboard
+}
+
+/** The change that marks that side as fired. */
+function markFired(side: Broadside): Partial<Ship> {
+  return side === 'port' ? { firedPort: true } : { firedStarboard: true }
 }
 
 /** The other side's ships that broadside could hit now. */
@@ -64,11 +73,11 @@ export function fireBroadside(battle: NavalBattle, shipId: string, side: Broadsi
   const hits = countHits(cannons, dice)
   const damage = hits * CANNON_DAMAGE
   const hull = Math.max(0, target.hull - damage)
-  const fired = side === 'port' ? { firedPort: true } : { firedStarboard: true }
-  let next = withShip(battle, afterActing(ship, fired))
-  next = hull === 0 ? withoutShip(next, target.id) : withShip(next, { ...target, hull })
-  next = withLog(next, broadsideLine(ship, target, side, cannons, hits, damage, hull === 0))
-  next = withEvent(next, { kind: 'broadside', shipId, targetId, side, from: ship.tile, to: target.tile, cannons, hits, damage, sunk: hull === 0 })
+  const sunk = hull === 0
+  let next = withShip(battle, afterActing(ship, markFired(side)))
+  next = sunk ? withoutShip(next, target.id) : withShip(next, { ...target, hull })
+  next = withLog(next, broadsideLine(ship, target, side, cannons, hits, damage, sunk))
+  next = withEvent(next, { kind: 'broadside', shipId, targetId, side, from: ship.tile, to: target.tile, cannons, hits, damage, sunk })
   return withResultChecked(next)
 }
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { DETERMINATION_TURNS } from '../../config/miracles'
 import { SeededDice } from '../../core/random'
 import { findUnit } from '../battleState'
-import { determinationTurnsOf, hasDetermination } from '../determination'
+import { determinationTurnsOf, hasDetermination, steady, wearDownDetermination } from '../determination'
 import { castSpell, endTurn } from '../playerTurn'
 import { canCast, castOn, spellAmount } from '../spells'
 import { describeReach } from '../spellText'
@@ -60,5 +60,19 @@ describe('Determination', () => {
     const steadied = unitInfo(makeTestAdventurer(), makeTestUnit({ determinationTurns: 2 }))
     expect(steadied.battle).toContainEqual({ label: 'Determination', value: 'steadier strike and aim, 2 turns left' })
     expect(unitInfo(makeTestAdventurer(), knight).battle.map((line) => line.label)).not.toContain('Determination')
+  })
+})
+
+describe('Determination edge cases', () => {
+  it('a fresh cast always sets it to one more than DETERMINATION_TURNS, whatever was left', () => {
+    expect(determinationTurnsOf(steady(knight))).toBe(DETERMINATION_TURNS + 1)
+    expect(determinationTurnsOf(steady({ ...knight, determinationTurns: 1 }))).toBe(DETERMINATION_TURNS + 1)
+  })
+
+  it('wears down by one a turn and stops at 0, leaving units without it alone', () => {
+    const [worn] = wearDownDetermination([{ ...knight, determinationTurns: 1 }])
+    expect(determinationTurnsOf(worn)).toBe(0)
+    expect(hasDetermination(worn)).toBe(false)
+    expect(wearDownDetermination([knight])[0]).toBe(knight)
   })
 })

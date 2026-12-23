@@ -57,3 +57,20 @@ describe('judgeStrike', () => {
     expect(judgeStrike(enemySwordsman, { position: 0.9 })).toEqual({ zone: null, power: 1 })
   })
 })
+
+describe('strike edge cases', () => {
+  it('counts the very edge of each zone as that zone', () => {
+    expect(strikeZoneAt(YELLOW_HALF_WIDTH)).toBe('yellow')
+    expect(strikeZoneAt(1)).toBe('red')
+  })
+
+  it('counts an endless place, either way, as red', () => {
+    expect(judgeStrike(swordsman, { position: Infinity })).toEqual({ zone: 'red', power: RED_POWER })
+    expect(judgeStrike(swordsman, { position: -Infinity })).toEqual({ zone: 'red', power: RED_POWER })
+  })
+
+  it('sends any attack that reaches further than the next tile to the aiming game, not the strike game', () => {
+    const reachy = makeTestUnit({ attackRange: 2, minAttackRange: 1 })
+    expect(needsStrike(reachy)).toBe(false)
+  })
+})

@@ -135,3 +135,47 @@ describe('the giant spider', () => {
     expect(MINIONS_BY_TAG.graves).toContain('giant_spider')
   })
 })
+
+describe('poison edge cases', () => {
+  it('never takes more HP than the unit has left, and the log says what it really took', () => {
+    const after = poisonTick(makeTestBattle([mira({ hp: 1, poisonTurns: 2 }), mira({ id: 'a2', name: 'Bram', tile: { x: 0, y: 5 } }), spider()]), 'party')
+    expect(findUnit(after, 'a1')!.hp).toBe(0)
+    expect(after.log[0]).toBe('Mira takes 1 poison damage.')
+  })
+
+  it('a unit that falls to poison gets no "wears off" line, even on its last poisoned turn', () => {
+    const after = poisonTick(makeTestBattle([mira({ hp: 1, poisonTurns: 1 }), mira({ id: 'a2', name: 'Bram', tile: { x: 0, y: 5 } }), spider()]), 'party')
+    expect(after.log).toEqual(['Mira takes 1 poison damage.', 'Mira falls.'])
+  })
+
+  it('hurts every poisoned unit on the side, each by its own share', () => {
+    const bram = mira({ id: 'a2', name: 'Bram', tile: { x: 0, y: 5 }, hp: 40, maxHp: 40, poisonTurns: 1 })
+    const after = poisonTick(makeTestBattle([mira({ poisonTurns: 2 }), bram, spider()]), 'party')
+    expect(findUnit(after, 'a1')!.hp).toBe(18)
+    expect(findUnit(after, 'a2')!.hp).toBe(36)
+  })
+
+  it('does nothing once the battle is already over', () => {
+    const battle = makeTestBattle([mira({ poisonTurns: 2 }), spider()], { result: 'won' })
+    expect(poisonTick(battle, 'party')).toBe(battle)
+  })
+
+  it('leaves a fallen unit that was still marked poisoned alone', () => {
+    const battle = makeTestBattle([mira({ hp: 0, poisonTurns: 2 }), mira({ id: 'a2', name: 'Bram', tile: { x: 0, y: 5 } }), spider()])
+    expect(poisonTick(battle, 'party')).toBe(battle)
+  })
+
+  it("doesn't poison a cart or a door", () => {
+    const cart = makeTestUnit({ id: 'cart', name: 'Cart', structure: 'cart', tile: { x: 1, y: 1 } })
+    const battle = makeTestBattle([spider(), cart, mira({ tile: { x: 0, y: 5 } })])
+    expect(onHit(battle, spider(), cart, 3)).toBe(battle)
+  })
+
+  it('a poisoned enemy that falls to poison as its turn starts does not act', () => {
+    // The spider stands right next to Mira, but the poison takes its last HP first.
+    const battle = makeTestBattle([spider({ hp: 1, poisonTurns: 2, agility: 5 }), mira(), makeTestUnit({ id: 'e2', side: 'enemy', name: 'Skeleton', tile: { x: 7, y: 5 }, moveRange: 0 })])
+    const after = runEnemyPhase(battle, new SeededDice(1))
+    expect(findUnit(after, 'e1')!.hp).toBe(0)
+    expect(findUnit(after, 'a1')!.poisonTurns ?? 0).toBe(0)
+  })
+})

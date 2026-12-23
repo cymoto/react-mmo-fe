@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../../core/random'
 import { findUnit } from '../battleState'
-import { runEnemyPhase } from '../enemyPhase'
+import { enemyTurnOrder, runEnemyPhase } from '../enemyPhase'
 import { makeTestBattle } from './testBattle'
 import { makeTestUnit } from './testUnit'
 import { startingBrain } from '../ai/brain'
@@ -112,5 +112,44 @@ describe('runEnemyPhase with enemy classes', () => {
     expect(findUnit(after, 'e1')!.hp).toBe(3 + 2 + 2 * 2)
     expect(findUnit(after, 'e2')!.divinity).toBe(6)
     expect(after.log).toContain('Priest casts Heal on Skeleton and heals 6.')
+  })
+})
+
+describe('runEnemyPhase edge cases', () => {
+  it('does nothing once the battle is over', () => {
+    const battle = makeTestBattle([mira, skeleton], { result: 'won' })
+    expect(runEnemyPhase(battle, dice())).toBe(battle)
+  })
+
+  it('lists only the standing enemies in the turn order', () => {
+    const fallen = { ...skeleton, id: 'e2', hp: 0, tile: { x: 7, y: 5 } }
+    expect(enemyTurnOrder(makeTestBattle([mira, skeleton, fallen]))).toEqual(['e1'])
+  })
+
+  it('stops the turn once the last adventurer falls: the enemies after that do nothing', () => {
+    const weak = { ...mira, hp: 1 }
+    const second = { ...skeleton, id: 'e2', name: 'Skeleton 2', tile: { x: 0, y: 1 } }
+    const after = runEnemyPhase(makeTestBattle([weak, skeleton, second]), dice())
+    expect(after.result).toBe('lost')
+    expect(after.log.filter((line) => line.includes('Skeleton 2'))).toEqual([])
+  })
+
+  it('counts every enemy turn, even one lost to a head start', () => {
+    const battle = makeTestBattle([mira, skeleton], { start: ['headstart'] })
+    expect(runEnemyPhase(battle, dice()).enemyPhasesDone).toBe(1)
+  })
+})
+
+describe('how far an enemy walks', () => {
+  it('an enemy that cannot walk (move 0) stays where it is', () => {
+    const rooted = { ...skeleton, moveRange: 0, tile: { x: 7, y: 5 } }
+    const after = runEnemyPhase(makeTestBattle([mira, bram, rooted]), dice())
+    expect(findUnit(after, 'e1')!.tile).toEqual({ x: 7, y: 5 })
+  })
+
+  it('a slow start never takes the last tile of walk away from an enemy that can walk', () => {
+    const plodder = { ...skeleton, moveRange: 1, tile: { x: 7, y: 5 } }
+    const after = runEnemyPhase(makeTestBattle([mira, bram, plodder], { start: ['slow'] }), dice())
+    expect(findUnit(after, 'e1')!.tile).not.toEqual({ x: 7, y: 5 })
   })
 })
