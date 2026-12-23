@@ -29,6 +29,7 @@ export const PLANNERS: Record<AiMode, Planner> = {
   guarding: planGuard,
   holding: planHold,
   shooting: planShoot,
+  charging: planCharge,
 }
 
 /** A sentry that hasn't woken up stands still and does nothing. */
@@ -40,6 +41,23 @@ function planWait(_battle: Battle, unit: BattleUnit): AiPlan {
 function planAttack(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan {
   const target = chooseTarget(battle, unit)!
   return walkThenHit(battle, unit, 'attacking', tileToAttack(battle, unit, target, moveRange), target)
+}
+
+/**
+ * A charger (Dr Warmachine) rolls straight at the nearest adventurer, right up
+ * next to them, even though its gun reaches much further. It picks its target
+ * and its tile as if it had a melee weapon (see asCloseFighter), then hits
+ * with its real reach from wherever it stopped.
+ */
+function planCharge(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan {
+  const closeIn = asCloseFighter(unit)
+  const target = chooseTarget(battle, closeIn)!
+  return walkThenHit(battle, unit, 'charging', tileToAttack(battle, closeIn, target, moveRange), target)
+}
+
+/** The same unit with a reach of 1, so "the tile it can hit from" means "the tile next to the target". */
+function asCloseFighter(unit: BattleUnit): BattleUnit {
+  return { ...unit, attackRange: 1, minAttackRange: 1, arcs: false }
 }
 
 /**

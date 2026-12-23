@@ -313,6 +313,7 @@ The same list is in [`layout.json`](layout.json) under `"weapons"` (`row` and `r
 | `chaos_siren.png` |
 | `club_troll.png` |
 | `fire_drake.png` |
+| `dr_warmachine.png` (a quest villain with its own picture: a steam train with a turret cannon) |
 | `giant_spider.png` |
 | `golem.png` |
 | `golem_guardian.png` |
@@ -531,6 +532,8 @@ Put your file at `public/art/sprites/custom/effects/<name>` (make the `effects` 
 | `flame-bite.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | A fire drake's bite: jaws snap shut, then a burst of fire. |
 | `frost-bite.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | An ice drake's bite: jaws snap shut, then ice shards. |
 | `venom-bite.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | A poison drake's bite: jaws snap shut, then a splash of venom. |
+| `cannon-shell.png` | 24 x 24 | 4 | **96 x 24** | flies | Dr Warmachine's cannonball. `muzzle-flash` plays as it leaves, `blast` where it lands. |
+| `flame-jet.png` | 32 x 32 | 4 | **128 x 32** | stretched across | Dr Warmachine's flamethrower. Draw it edge to edge, thin at the left (the nozzle) and wide at the right. |
 
 The same list (with every frame size and frame count) is in [`layout.json`](layout.json) under
 `"effects"`. The drawn placeholders are in [`effects/`](effects/): open one to paint over, it's

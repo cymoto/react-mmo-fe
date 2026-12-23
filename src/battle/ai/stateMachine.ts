@@ -3,7 +3,7 @@
  *
  * A "state machine" is a simple way to give a character moods. At any moment
  * it is in exactly one state (here called a mode: waiting, attacking,
- * guarding, holding, shooting, kiting or fleeing), and a few rules say when
+ * guarding, holding, shooting, kiting, fleeing or charging), and a few rules say when
  * it switches to another. Each enemy turn we look at the battle and pick
  * the mode for this turn; the chosen mode then decides how the enemy moves
  * and who it hits (see decideTurn.ts).
@@ -41,6 +41,8 @@ export const MODE_RULES: ModeRule[] = [
   { mode: 'fleeing', priority: 100, applies: (_battle, unit) => wantsToFlee(unit) },
   { mode: 'holding', priority: 90, applies: (battle, unit) => hasGapToHold(battle, unit) },
   { mode: 'guarding', priority: 80, applies: (battle, unit) => hasAlliesToGuard(battle, unit) },
+  // A charger rolls in close even with a long gun, so this beats shooting and kiting.
+  { mode: 'charging', priority: 70, applies: (_battle, unit) => hasTag(unit, 'charger') },
   { mode: 'kiting', priority: 65, applies: (battle, unit) => wantsToBackOff(battle, unit) },
   { mode: 'shooting', priority: 60, applies: (_battle, unit) => isRanged(unit) },
   // The fallback: always applies, so every enemy gets some mode.

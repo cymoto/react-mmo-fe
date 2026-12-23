@@ -22,8 +22,10 @@ import type { AiTag } from './tags'
  * - fleeing: running away from the adventurers,
  * - resting: a badly hurt unit that heals by resting (the chaos siren) that has run far enough
  *   away, standing still to heal (see restHeal.ts).
+ * - charging: a charger (Dr Warmachine) rolling right up to the nearest
+ *   adventurer, even though its gun could hit them from further away.
  */
-export type AiMode = 'waiting' | 'attacking' | 'guarding' | 'holding' | 'shooting' | 'kiting' | 'fleeing' | 'resting'
+export type AiMode = 'waiting' | 'attacking' | 'guarding' | 'holding' | 'shooting' | 'kiting' | 'fleeing' | 'resting' | 'charging'
 
 export interface AiBrain {
   tags: AiTag[]

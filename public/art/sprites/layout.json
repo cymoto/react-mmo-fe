@@ -420,6 +420,7 @@
     "boss",
     "chaos_siren",
     "club_troll",
+    "dr_warmachine",
     "fire_drake",
     "giant_spider",
     "golem_guardian",
@@ -466,6 +467,11 @@
       "frames": 4
     },
     {
+      "id": "cannon-shell",
+      "size": 24,
+      "frames": 4
+    },
+    {
       "id": "crossbow-bolt",
       "size": 16,
       "frames": 4
@@ -497,6 +503,11 @@
     },
     {
       "id": "flame-bite",
+      "size": 32,
+      "frames": 4
+    },
+    {
+      "id": "flame-jet",
       "size": 32,
       "frames": 4
     },

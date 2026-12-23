@@ -16,6 +16,9 @@
  *   (see poison.ts; the numbers are in src/config/combat.ts).
  * - slow (the ice drake's frost bite): a hit also cuts how far the target
  *   walks on its next turn (see slow.ts; the numbers are in src/config/combat.ts).
+ * - warMachine (Dr Warmachine, the steam-train boss): attacks several times a
+ *   turn, with its long gun, or with its flamethrower when a hero is right
+ *   next to it (see warMachine.ts).
  */
 import { blockDamage } from './barrier'
 import type { SeededDice } from '../core/random'
@@ -38,6 +41,7 @@ export type EnemyAbility =
   | { kind: 'chill'; mp: number }
   | { kind: 'poison' }
   | { kind: 'slow' }
+  | { kind: 'warMachine'; shots: number }
 
 /** A line for the Info tab, like "Life drain: instead of attacking, takes 2 HP from...". */
 export function describeAbility(ability: EnemyAbility): string {
@@ -54,6 +58,8 @@ export function describeAbility(ability: EnemyAbility): string {
       return `Siphon: heals itself for ${percent(ability.share)} of the damage it does`
     case 'chill':
       return `Chill: each hit also drains ${ability.mp} MP from the target`
+    case 'warMachine':
+      return `War machine: attacks ${ability.shots} times each turn: its long gun, or, with a hero right next to it, a flamethrower that burns every hero next to it (fire from its spell power, can't be dodged)`
     case 'poison':
       return `Poison: a hit also poisons the target, who loses ${percent(POISON_HP_SHARE)} of their most HP at the start of each of their turns for ${POISON_TURNS} turns (a new bite starts it over; it doesn't stack)`
     case 'slow':
