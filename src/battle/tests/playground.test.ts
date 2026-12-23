@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { WALL_COLUMN } from '../../config/fights'
+import { MAP_COLS, MAP_ROWS, SPAWN_COLUMNS } from '../../config/terrain'
 import { noTroops } from '../../config/troops'
+import { newAdventurer } from '../../heroes/adventurers'
+import { maxHp } from '../../heroes/stats'
 import { livingUnits } from '../battleState'
 import { endTurn, waitUnit } from '../playerTurn'
 import { createPlaygroundBattle, runPlaygroundCommand, type PlaygroundSetup } from '../playground'
@@ -10,7 +14,15 @@ const setup = (overrides: Partial<PlaygroundSetup> = {}): PlaygroundSetup => ({
   enemies: ['bandit', 'bandit_archer'],
   garrisonLevel: 1,
   challengeRating: 1,
+  heroes: [],
+  boss: null,
   ...overrides,
+})
+
+/** A made-up level 1 hero with 4 in every stat and a short sword. */
+const hero = (id: string) => ({
+  ...newAdventurer(id, `Hero ${id}`, { strength: 4, intelligence: 4, agility: 4, wisdom: 4, faith: 4, toughness: 4 }),
+  gear: { weapon: 'short-sword' as const, armor: 'leather-armor' as const },
 })
 
 describe('createPlaygroundBattle', () => {
@@ -30,6 +42,61 @@ describe('createPlaygroundBattle', () => {
     const first = createPlaygroundBattle(setup(), 9)
     expect(createPlaygroundBattle(setup(), 9)).toEqual(first)
     expect(first.seed).not.toBe(9)
+  })
+})
+
+describe('heroes in the playground', () => {
+  it('heroes alone can fight a garrison map, standing near the cart', () => {
+    const { battle } = createPlaygroundBattle(setup({ troops: noTroops(), heroes: [hero('hero-1')] }), 5)
+    expect(battle.result).toBe('fighting')
+    const unit = battle.units.find((one) => one.id === 'hero-1')!
+    expect(unit.side).toBe('party')
+    expect(unit.kind).toBe('adventurer')
+    // Built like a real hero: full HP for their stats and level.
+    expect(unit.hp).toBe(maxHp(hero('hero-1').stats, 1))
+  })
+
+  it('heroes stand inside the wall at the village gate, on free tiles', () => {
+    const { battle } = createPlaygroundBattle(setup({ map: 'defense', heroes: [hero('hero-1'), hero('hero-2')] }), 5)
+    const heroes = battle.units.filter((unit) => unit.id.startsWith('hero-'))
+    expect(heroes.length).toBe(2)
+    for (const unit of heroes) expect(unit.tile.x).toBeLessThan(WALL_COLUMN)
+    const tiles = battle.units.map((unit) => `${unit.tile.x},${unit.tile.y}`)
+    expect(new Set(tiles).size).toBe(tiles.length)
+  })
+})
+
+describe('the regular quest battle map', () => {
+  const quest = (overrides: Partial<PlaygroundSetup> = {}) => setup({ map: 'quest', heroes: [hero('hero-1'), hero('hero-2')], ...overrides })
+
+  it('rolls quest terrain, with the party on the left and the enemies on the right', () => {
+    const { battle } = createPlaygroundBattle(quest(), 5)
+    expect(battle.map.cols).toBe(MAP_COLS)
+    expect(battle.map.rows).toBe(MAP_ROWS)
+    expect(battle.result).toBe('fighting')
+    for (const unit of livingUnits(battle, 'party')) expect(unit.tile.x).toBeLessThan(SPAWN_COLUMNS)
+    for (const unit of livingUnits(battle, 'enemy')) expect(unit.tile.x).toBeGreaterThanOrEqual(MAP_COLS - SPAWN_COLUMNS)
+    expect(livingUnits(battle, 'enemy').map((unit) => unit.kind)).toEqual(['bandit', 'bandit_archer'])
+  })
+
+  it('troops fight beside the heroes', () => {
+    const { battle } = createPlaygroundBattle(quest(), 5)
+    expect(battle.units.filter((unit) => unit.id.startsWith('troop-')).length).toBe(3)
+    expect(battle.units.filter((unit) => unit.id.startsWith('hero-')).length).toBe(2)
+  })
+
+  it('brings the boss picked, or none', () => {
+    expect(createPlaygroundBattle(quest(), 5).battle.units.some((unit) => unit.kind === 'boss')).toBe(false)
+    const { battle } = createPlaygroundBattle(quest({ boss: 'the Bone Abbot' }), 5)
+    expect(battle.units.find((unit) => unit.kind === 'boss')?.name).toBe('The Bone Abbot')
+  })
+
+  it('is lost at once with nobody on your side', () => {
+    expect(createPlaygroundBattle(quest({ heroes: [], troops: noTroops() }), 5).battle.result).toBe('lost')
+  })
+
+  it('the same seed always gives the same battle', () => {
+    expect(createPlaygroundBattle(quest(), 9)).toEqual(createPlaygroundBattle(quest(), 9))
   })
 })
 
