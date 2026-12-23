@@ -30,7 +30,7 @@ describe('starting a fight’s battle', () => {
     const after = started(gameWithAmbush())
     const fight = after.fights[0]
     expect(fight.battle?.result).toBe('fighting')
-    const troopIds = fight.battle!.units.filter((unit) => unit.side === 'party').map((unit) => unit.id).sort()
+    const troopIds = fight.battle!.units.filter((unit) => unit.side === 'party' && !unit.structure).map((unit) => unit.id).sort()
     expect(troopIds).toEqual(['troop-guard-1', 'troop-guard-2', 'troop-priest-1'])
   })
 
