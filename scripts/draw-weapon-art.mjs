@@ -151,41 +151,54 @@ function shortSword(canvas) {
 }
 
 /**
- * A lance and shield: a long wooden lance slanting behind a big kite shield.
- * The lance has a blue-wrapped grip, a steel cone (the vamplate) guarding the
- * hand, a wooden shaft, a teal pennant and a steel point. The shield has a
- * gold rim and a teal emblem.
+ * A lance and shield: a long, thick wooden lance standing just to the right
+ * of a big kite shield, so the whole lance shows. The lance has a gold butt
+ * cap, a blue-wrapped grip, a steel cone (the vamplate) guarding the hand, a
+ * wooden shaft that thins toward the top, a teal pennant, and a long steel
+ * point with a ridge down its middle and a shine along its edge. The shield
+ * has a gold rim and a teal emblem.
  */
 function lanceAndShield(canvas) {
-  const f = frame([20, 82], [66, 3])
+  const f = frame([35, 82], [66, 4])
   const tip = f.length + 1
   drawLance(canvas, f, tip)
   drawPennant(canvas, f, tip)
+  drawLancePoint(canvas, f, tip)
   drawKiteShield(canvas)
-  sparkle(canvas, 60, 30, 3)
+  sparkle(canvas, ...f.at(tip - 8, 9).map(Math.round), 3)
 }
 
-/** The lance along the ruler, from its gold butt cap up to the steel point at `tip`. */
+/** The lance along the ruler, from its gold butt cap up to where the point fits on. */
 function drawLance(canvas, f, tip) {
-  canvas.ellipse(...f.at(2), 3, 3, GOLD)
-  grip(canvas, f, 3, 16, 5, BLUE_WRAP)
-  // The shaft: wide above the hand, thinner toward the point.
-  canvas.polygon(f.points([[22, 3], [tip - 17, 2], [tip - 17, -2], [22, -3]]), WOOD)
-  pen(canvas, f.at(24, 1.5), f.at(tip - 19, 1), WOOD.light)
-  // The vamplate: a steel cone that guards the hand, with a gold rim at its wide end.
-  canvas.polygon(f.points([[15, 7], [17, 7], [26, 3], [26, -3], [17, -7], [15, -7]]), STEEL)
-  canvas.polygon(f.points([[15, 7], [17, 7], [17, -7], [15, -7]]), GOLD)
-  pen(canvas, f.at(18, 5), f.at(25, 2), SHINE)
-  // An iron band where the point fits on, then the long steel point.
-  canvas.polygon(f.points([[tip - 19, 3], [tip - 16, 3], [tip - 16, -3], [tip - 19, -3]]), IRON)
-  canvas.polygon(f.points([[tip - 16, 3.5], [tip, 0], [tip - 16, -3.5]]), STEEL)
-  pen(canvas, f.at(tip - 15, 1.5), f.at(tip - 2, 0.3), SHINE)
+  canvas.ellipse(...f.at(2.5), 3.5, 3.5, GOLD)
+  grip(canvas, f, 4, 17, 6, BLUE_WRAP)
+  // The shaft: thick by the hand, thinner toward the point, with a lit streak down one side.
+  canvas.polygon(f.points([[25, 4], [tip - 24, 3], [tip - 24, -3], [25, -4]]), WOOD)
+  pen(canvas, f.at(27, 1.8), f.at(tip - 26, 1.2), WOOD.light)
+  // The vamplate: a steel cone that guards the hand, with a gold rim at its wide end and a shine.
+  canvas.polygon(f.points([[16, 8], [19, 8], [29, 3.5], [29, -3.5], [19, -8], [16, -8]]), STEEL)
+  canvas.polygon(f.points([[16, 8], [19, 8], [19, -8], [16, -8]]), GOLD)
+  pen(canvas, f.at(20, 5.5), f.at(27, 2.5), SHINE)
 }
 
-/** A small teal swallow-tailed flag tied to the shaft just below the point. */
+/**
+ * The iron collar where the point fits on, then the point itself: a long
+ * steel leaf that swells and comes to a sharp tip, a dark ridge down its
+ * middle, and a bright shine along its lit edge.
+ */
+function drawLancePoint(canvas, f, tip) {
+  canvas.polygon(f.points([[tip - 26, 4], [tip - 22, 4], [tip - 22, -4], [tip - 26, -4]]), IRON)
+  pen(canvas, f.at(tip - 24, 3), f.at(tip - 24, -3), STEEL.light)
+  canvas.polygon(f.points([[tip - 22, 4], [tip - 14, 6.5], [tip, 0], [tip - 14, -6.5], [tip - 22, -4]]), STEEL)
+  pen(canvas, f.at(tip - 21, 0), f.at(tip - 2, 0), DARK_STEEL.base)
+  pen(canvas, f.at(tip - 20, 2.5), f.at(tip - 13, 4.2), SHINE)
+  pen(canvas, f.at(tip - 13, 4.2), f.at(tip - 2, 0.6), SHINE)
+}
+
+/** A teal swallow-tailed flag tied to the shaft just below the point, blowing out to the left. */
 function drawPennant(canvas, f, tip) {
-  const from = tip - 21
-  canvas.polygon(f.points([[from, 2], [from - 10, 2], [from - 12, 10], [from - 6, 6], [from - 2, 11]]), TEAL)
+  const from = tip - 27
+  canvas.polygon(f.points([[from, 2], [from - 12, 2], [from - 15, 13], [from - 8, 8], [from - 3, 14]]), TEAL)
 }
 
 /** The kite shield in front of the weapon: gold rim, blue face, then the emblem and a shine. */

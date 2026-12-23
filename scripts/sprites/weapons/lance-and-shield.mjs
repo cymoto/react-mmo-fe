@@ -1,20 +1,23 @@
 /**
- * A lance and shield: a long wooden lance with a steel point in the front
+ * A lance and shield: a long wooden lance with a big steel point in the front
  * hand, and a blue kite shield with a gold rim and a teal cross on the back
  * arm. The shield is drawn first so the lance passes over it, and it stays
  * held up in front of the body in every pose, so it's always visible.
  * Colours match its still picture, public/art/gear/lance-and-shield.svg.
  *
  * How the lance is held:
- * - Walking about (idle, walk): couched, tucked under the arm and pointing
- *   forward and a little up, its butt behind the hand.
- * - Attacking (the swing row): it doesn't chop like a sword. It's raised
- *   (frames 1 and 2), then driven straight forward in a thrust (frame 3),
- *   then brought back to the couched hold (frame 4).
+ * - Walking about (idle, walk): upright, like a guard on watch, its butt down
+ *   by the feet and its point up above the head.
+ * - Attacking (the swing row): it doesn't chop like a sword. Four beats:
+ *   1. held up (the hand is up behind the head),
+ *   2. lowered until it's level, pointing at the enemy,
+ *   3. stabbed straight forward (the body leans in with it),
+ *   4. pulled back and raised up again, ready to go back to standing upright.
  * - Casting: held up high and leaning forward, like a standard.
  *
  * A real lance is far longer than a hero is tall, so this one is shortened to
- * fit the 48 x 48 frame, and cut short wherever it would poke out of the frame.
+ * fit the 48 x 48 frame, and cut short wherever it would poke out of the frame
+ * (the point is always drawn at the end, so it never looks snapped off).
  *
  * Each weapon file exports `id` (the weapon's gear id), `attackRow` (the hero
  * row it attacks with: swing, shoot-bow, shoot-gun or cast) and `draw(canvas, pose, row)`.
@@ -37,25 +40,32 @@ const TEAL = '#5eead4'
 const SHINE = '#ffffff'
 
 /** How long the whole lance is, butt to point, in pixels (before the frame cuts it short). */
-const LANCE_LENGTH = 30
+const LANCE_LENGTH = 40
+
+/** How thick the wooden shaft is, in pixels (the dark outline adds one more on each side). */
+const SHAFT_WIDTH = 3
 
 /**
- * How the lance is held in a frame: `dir` is the way it points, and `back` is
- * how many of its pixels are behind the hand (the rest are in front of it).
+ * How the lance is held in a frame: `dir` is the way it points (as [right, down]),
+ * and `back` is how many of its pixels are behind the hand (the rest are in front of it).
  */
-const COUCHED = { dir: [1, -0.25], back: 11 }
-const UPRIGHT = { dir: [0.6, -1], back: 9 }
+const UPRIGHT = { dir: [0.45, -1], back: 13 }
+const RAISED_HIGH = { dir: [0.5, -1], back: 10 }
 
 /**
- * The four holds of the attack. In the first two the hand is up behind the
- * head, so the lance is cocked overhead (its butt sticks out behind the head,
- * its point out in front); then it's thrust straight out, then pulled back.
+ * The four beats of the attack, one per frame of the swing row (see the list
+ * at the top). Frame 1's hand is up behind the head, so the lance is held up
+ * and cocked back: its point sticks up past the head and its butt out
+ * behind the shoulder. Frame 2's hand is still up there, but the lance has
+ * come down level, aimed at the enemy. Frame 3 drives it straight out at
+ * chest height as the body lunges in. Frame 4 tips it back up, close to
+ * how it's held standing (UPRIGHT), so going back to idle looks smooth.
  */
 const ATTACK_HOLDS = [
-  { dir: [1, -0.75], back: 12 },
-  { dir: [1, -0.35], back: 12 },
-  { dir: [1, 0.06], back: 13 },
-  { dir: [1, -0.15], back: 12 },
+  { dir: [1.3, -1], back: 20 },
+  { dir: [1, 0.12], back: 22 },
+  { dir: [1, 0.02], back: 20 },
+  { dir: [0.4, -1], back: 13 },
 ]
 
 export function draw(canvas, pose, row) {
@@ -68,49 +78,71 @@ export function draw(canvas, pose, row) {
 /** How the lance is held in this pose of this row. */
 function holdFor(pose, row) {
   if (row === 'swing') return ATTACK_HOLDS[POSES.swing.indexOf(pose)]
-  if (row === 'cast') return UPRIGHT
-  return COUCHED
+  if (row === 'cast') return RAISED_HIGH
+  return UPRIGHT
 }
 
 // ---------------------------------------------------------------------------
 // The lance (front hand)
 // ---------------------------------------------------------------------------
 
-/** The whole lance along its hold: butt and grip, the hand guard, the shaft, then the point and pennant. */
+/** The whole lance along its hold: shaft, butt cap and grip, the hand guard, then the pennant and the point. */
 function drawLance(canvas, hand, hold) {
   const at = ruler(hand, hold.dir)
   const butt = -reachInFrame(at, -1, hold.back)
   const tip = reachInFrame(at, 1, LANCE_LENGTH - hold.back)
   drawShaft(canvas, at, butt, tip)
+  drawGrip(canvas, at, butt)
   drawHandGuard(canvas, at)
-  drawPoint(canvas, at, tip)
   drawPennant(canvas, at, tip)
+  drawPoint(canvas, at, tip)
 }
 
-/** The wooden shaft from butt to point, with a gold cap on the butt and a blue grip around the hand. */
+/** The wooden shaft from butt to point, with a lighter streak along its lit side so it reads as round. */
 function drawShaft(canvas, at, butt, tip) {
-  canvas.line(at(butt), at(tip - 4), 2.2, WOOD)
-  canvas.line(at(-3), at(1), 2.6, WRAP)
-  canvas.line(at(butt), at(butt + 1), 2.6, GOLD, { edge: false })
+  canvas.line(at(butt), at(tip - 6), SHAFT_WIDTH, WOOD)
+  pen(canvas, at(butt + 2, 0.6), at(tip - 8, 0.6), WOOD.light)
 }
 
-/** The vamplate: a small steel cone just in front of the hand, wide end toward the hand, with a gold rim. */
+/** A gold cap on the butt, and the blue leather grip around the hand with a dark binding across it. */
+function drawGrip(canvas, at, butt) {
+  canvas.line(at(butt), at(butt + 1.5), SHAFT_WIDTH + 0.8, GOLD, { edge: false })
+  canvas.line(at(-3), at(1.5), SHAFT_WIDTH + 0.8, WRAP)
+  pen(canvas, at(-1, 1.4), at(-1, -1.4), WRAP.edge)
+}
+
+/**
+ * The vamplate: a steel cone just in front of the hand that guards it, wide
+ * end toward the hand with a gold rim, and a shine on its lit side.
+ */
 function drawHandGuard(canvas, at) {
-  canvas.polygon([at(1.5, 3), at(5, 1.2), at(5, -1.2), at(1.5, -3)], STEEL)
-  canvas.line(at(1.5, 3), at(1.5, -3), 1.2, GOLD, { edge: false })
+  canvas.polygon([at(1.5, 4), at(6.5, 1.6), at(6.5, -1.6), at(1.5, -4)], STEEL)
+  canvas.line(at(1.5, 4), at(1.5, -4), 1.4, GOLD, { edge: false })
+  pen(canvas, at(3, 2.2), at(5, 1.2), SHINE)
 }
 
-/** An iron band, then the steel point coming to a sharp tip, with a shine along it. */
+/**
+ * An iron collar where the point fits on, then the long steel point: a
+ * leaf shape that swells and comes to a sharp tip, with a dark ridge down
+ * its middle and a bright shine along its lit edge.
+ */
 function drawPoint(canvas, at, tip) {
-  canvas.line(at(tip - 5), at(tip - 4), 2.8, IRON, { edge: false })
-  canvas.polygon([at(tip - 4, 1.6), at(tip, 0), at(tip - 4, -1.6)], STEEL)
-  canvas.dots([at(tip - 2, 0.5).map(Math.round)], SHINE)
+  canvas.line(at(tip - 8), at(tip - 6.5), SHAFT_WIDTH + 0.8, IRON, { edge: false })
+  canvas.polygon([at(tip - 6.5, 1.8), at(tip - 4, 2.6), at(tip, 0), at(tip - 4, -2.6), at(tip - 6.5, -1.8)], STEEL)
+  pen(canvas, at(tip - 6, -0.2), at(tip - 1.5, -0.2), STEEL.shade)
+  pen(canvas, at(tip - 5.5, 1.2), at(tip - 1.5, 0.4), SHINE)
 }
 
-/** A small teal swallow-tailed flag tied on just behind the point, trailing back along the shaft. */
+/** A teal swallow-tailed flag tied on behind the point, trailing back along the shaft. */
 function drawPennant(canvas, at, tip) {
-  const knot = tip - 6
-  canvas.polygon([at(knot, -1), at(knot - 4, -1), at(knot - 4, -3.5), at(knot - 2.5, -2.5), at(knot - 1, -4)], material(TEAL), { edge: false })
+  const knot = tip - 9
+  canvas.polygon([at(knot, -1.4), at(knot - 6, -1.4), at(knot - 7, -5), at(knot - 4, -3.5), at(knot - 1.5, -5.5)], material(TEAL), { edge: false })
+}
+
+/** A one-pixel line in a single colour (a shine or a ridge), from one point to another. */
+function pen(canvas, [x0, y0], [x1, y1], color) {
+  const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2) || 1
+  for (let i = 0; i <= steps; i++) canvas.set(Math.round(x0 + ((x1 - x0) * i) / steps - 0.5), Math.round(y0 + ((y1 - y0) * i) / steps - 0.5), color)
 }
 
 /**
