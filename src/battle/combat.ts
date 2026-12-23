@@ -43,6 +43,14 @@ export function magicDamageFrom(power: number, target: BattleUnit): number {
 }
 
 /**
+ * A spell's damage after the cast's power (how well the casting game went, see castAttempt.ts):
+ * multiplied and rounded, at least 1. A power of 1 changes nothing.
+ */
+export function poweredAmount(amount: number, power: number): number {
+  return atLeastOne(Math.round(amount * power))
+}
+
+/**
  * The chance that the target dodges this attacker's physical hit: up to 0.5 from how much
  * quicker the target is, plus FOREST_DODGE if the target stands in a forest on `map`.
  * (With no map given, terrain doesn't count.)

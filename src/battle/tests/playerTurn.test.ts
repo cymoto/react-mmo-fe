@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../../core/random'
 import { findUnit, moveTargets } from '../battleState'
 import { attackUnit, canAttack, cancelMove, castSpell, castSpellAt, endTurn, moveUnit, waitUnit } from '../playerTurn'
+import { FAST_LETTERS_PER_SECOND, SLOW_LETTERS_PER_SECOND } from '../../config/castingGame'
+import { incantationFor, incantationLetters } from '../incantation'
 import { makeTestBattle } from './testBattle'
 import { makeTestUnit } from './testUnit'
 
@@ -10,6 +12,15 @@ const mira = makeTestUnit({ id: 'a1', name: 'Mira', tile: { x: 0, y: 0 }, attack
 const bram = makeTestUnit({ id: 'a2', name: 'Bram', tile: { x: 0, y: 2 } })
 const skeleton = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Skeleton', kind: 'skeleton', tile: { x: 7, y: 5 }, hp: 12, maxHp: 12 })
 const dice = () => new SeededDice(5)
+
+/** What the screen would send for a fast cast with a perfect stop, or a slow one just inside the zone. */
+function perfectCast(battle: Parameters<typeof incantationFor>[0], spell: Parameters<typeof incantationFor>[2]) {
+  return { typingSeconds: incantationLetters(incantationFor(battle, 'a1', spell)) / FAST_LETTERS_PER_SECOND, timerMiss: 0, mistyped: false }
+}
+function sloppyCast(battle: Parameters<typeof incantationFor>[0], spell: Parameters<typeof incantationFor>[2]) {
+  return { typingSeconds: incantationLetters(incantationFor(battle, 'a1', spell)) / SLOW_LETTERS_PER_SECOND, timerMiss: 0.0999, mistyped: false }
+}
+const mistyped = { typingSeconds: 3, timerMiss: 0, mistyped: true }
 
 describe('moveTargets', () => {
   it('reaches tiles in range, walks through allies but never ends on anyone', () => {
@@ -93,6 +104,37 @@ describe('castSpell', () => {
   })
 })
 
+describe('castSpell with the casting game', () => {
+  const mage = { ...mira, spells: ['firebolt' as const, 'heal' as const], mp: 6, maxMp: 6, spellPower: 3, divinity: 6, maxDivinity: 6 }
+  const battle = makeTestBattle([mage, bram, { ...skeleton, tile: { x: 3, y: 0 } }], { supplies: { gunpowder: 0, arrows: 0, reverence: 10, crystals: 10 } })
+
+  it('a fast, perfect cast hits harder (5 x 1.25 = 6), a slow, sloppy one softer (5 x 0.75 = 4)', () => {
+    expect(findUnit(castSpell(battle, 'a1', 'firebolt', 'e1', dice(), perfectCast(battle, 'firebolt')), 'e1')!.hp).toBe(12 - 6)
+    expect(findUnit(castSpell(battle, 'a1', 'firebolt', 'e1', dice(), sloppyCast(battle, 'firebolt')), 'e1')!.hp).toBe(12 - 4)
+  })
+
+  it('a fizzle does nothing to the target, uses no MP or crystals, but uses up the adventurer’s turn', () => {
+    const after = castSpell(battle, 'a1', 'firebolt', 'e1', dice(), mistyped)
+    expect(findUnit(after, 'e1')!.hp).toBe(12)
+    expect(findUnit(after, 'a1')).toMatchObject({ mp: 6, acted: true })
+    expect(after.supplies.crystals).toBe(10)
+    expect(after.log).toEqual(['Mira’s Firebolt fizzles. No MP or crystals are used.'])
+    expect(after.scenes).toEqual([])
+  })
+
+  it('can only fizzle a cast that could have gone off', () => {
+    const farAway = makeTestBattle([mage, bram, skeleton])
+    expect(castSpell(farAway, 'a1', 'firebolt', 'e1', dice(), mistyped)).toBe(farAway)
+  })
+
+  it('leaves miracles alone: a heal works the same whatever the attempt says', () => {
+    const hurt = makeTestBattle([mage, { ...bram, hp: 2, maxHp: 20, tile: { x: 1, y: 0 } }, skeleton])
+    const plain = castSpell(hurt, 'a1', 'heal', 'a2', dice())
+    const withAttempt = castSpell(hurt, 'a1', 'heal', 'a2', dice(), mistyped)
+    expect(withAttempt).toEqual(plain)
+  })
+})
+
 describe('turns', () => {
   it('waiting greys the adventurer out', () => {
     const battle = makeTestBattle([mira, bram, skeleton])
@@ -142,6 +184,16 @@ describe('castSpellAt (aimed spells)', () => {
     const after = castSpellAt(makeTestBattle([mage, bram, target]), 'a1', 'fireball', { x: 3, y: 2 }, dice())
     expect(findUnit(after, 'e1')!.hp).toBeLessThan(30)
     expect(findUnit(after, 'a1')!.acted).toBe(true)
+  })
+
+  it('puts the cast’s power on every hit, and a fizzle uses no MP but the turn', () => {
+    const battle = makeTestBattle([{ ...mage, resistance: 10 }, bram, target])
+    // 3 + 4 spell power - 1 resistance = 6, times 1.25 = 7.5, rounded to 8.
+    expect(findUnit(castSpellAt(battle, 'a1', 'fireball', { x: 3, y: 2 }, dice(), perfectCast(battle, 'fireball')), 'e1')!.hp).toBe(30 - 8)
+    const fizzled = castSpellAt(battle, 'a1', 'fireball', { x: 3, y: 2 }, dice(), mistyped)
+    expect(findUnit(fizzled, 'e1')!.hp).toBe(30)
+    expect(findUnit(fizzled, 'a1')).toMatchObject({ mp: 20, acted: true })
+    expect(fizzled.log).toEqual(['Mira’s Fireball fizzles. No MP or crystals are used.'])
   })
 
   it('does nothing for an unknown spell, a tile that can’t be aimed at, or someone who already acted', () => {

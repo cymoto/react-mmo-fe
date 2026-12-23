@@ -13,6 +13,7 @@
  */
 import type { BuildingKind, ResourceKind } from '../map/resources'
 import type { Tile } from '../battle/grid'
+import type { CastAttempt } from '../battle/castAttempt'
 import type { EquipSlot } from '../gear/gear'
 
 /** The id used for the one player in single player. Multiplayer gives each player their own. */
@@ -236,6 +237,8 @@ export interface CastSpellAction {
   /** The spell's id from battle/spells.ts, like "firebolt". */
   spell: string
   target: string
+  /** How the casting game went (spells only; see battle/castAttempt.ts). Left out, it's a plain cast. */
+  attempt?: CastAttempt
   player: string
 }
 
@@ -247,6 +250,8 @@ export interface CastSpellAtAction {
   spell: string
   /** For Fireball, the centre of the 3 x 3 square. For Lightning Bolt, any tile in the direction to shoot. */
   at: Tile
+  /** How the casting game went (see battle/castAttempt.ts). Left out, it's a plain cast. */
+  attempt?: CastAttempt
   player: string
 }
 
