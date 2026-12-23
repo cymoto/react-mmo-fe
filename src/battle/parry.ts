@@ -1,8 +1,8 @@
 /**
  * Parrying: an adventurer with a lance and shield can block an enemy's hit.
  *
- * When an enemy swings or shoots at them (a physical attack; magic can't be
- * parried), the enemy turn pauses and the arrow game pops up above the
+ * When an enemy hits them in melee (from the next tile; shots and magic
+ * can't be parried), the enemy turn pauses and the arrow game pops up above the
  * adventurer: a short row of arrows to press in order, one at a time, each
  * before its short window closes.
  * Press them all right and the hit is blocked. Miss one, or run out of
@@ -14,6 +14,7 @@
  * arrow's time is up (too few keys, so the hit lands).
  */
 import type { SeededDice } from '../core/random'
+import { distance } from './grid'
 import type { BattleUnit } from './units'
 import { PARRY_ARROW_COUNT } from '../config/combat'
 
@@ -37,9 +38,17 @@ export interface PendingParry {
   shielded: boolean
 }
 
-/** True if this attack brings up the arrow game: a physical hit on a living unit that can parry. */
+/** True if this attack brings up the arrow game: a physical melee hit on a living unit that can parry. */
 export function triggersParry(attacker: BattleUnit, target: BattleUnit): boolean {
-  return attacker.attackKind === 'physical' && target.canParry && target.hp > 0
+  return attacker.attackKind === 'physical' && isMeleeHit(attacker, target) && target.canParry && target.hp > 0
+}
+
+/**
+ * True for a melee hit: the attacker strikes from the very next tile. Shots, thrown
+ * rocks and anything else from further away can't be parried (n: only melee attacks).
+ */
+export function isMeleeHit(attacker: BattleUnit, target: BattleUnit): boolean {
+  return distance(attacker.tile, target.tile) === 1
 }
 
 /** A fresh row of arrows to press. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ParryArrow } from '../../../battle/parry'
-import { arrowWindowMs, finishedAnswer, firstBeat, pressArrow, shownArrow, showArrow, slotLooks } from '../parryBeats'
+import { blocksSoFar, arrowWindowMs, finishedAnswer, firstBeat, pressArrow, shownArrow, showArrow, slotLooks } from '../parryBeats'
 
 const arrows: ParryArrow[] = ['up', 'left', 'down', 'right']
 
@@ -58,5 +58,13 @@ describe('arrowWindowMs', () => {
 
   it('never gets shorter than the fair minimum, even at fast speed', () => {
     expect(arrowWindowMs(0.5)).toBe(700)
+  })
+})
+
+describe('blocksSoFar', () => {
+  it('counts the arrows pressed right so far (each is one blocked swing)', () => {
+    expect(blocksSoFar(['up', 'left', 'down'], { pressed: [], showing: true })).toBe(0)
+    expect(blocksSoFar(['up', 'left', 'down'], { pressed: ['up', 'left'], showing: false })).toBe(2)
+    expect(blocksSoFar(['up', 'left', 'down'], { pressed: ['up', 'right'], showing: true })).toBe(1)
   })
 })

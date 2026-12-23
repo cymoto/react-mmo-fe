@@ -22,7 +22,9 @@ import { resultText } from './battleText'
 import { actingRow, affectedUnits, selfResult } from './fightCardLook'
 import { Fighter, FightStage } from './FightStage'
 import { JUMP_AT_MS } from './fightTimings'
+import { blocksSoFar } from './parryBeats'
 import { ParryPrompt } from './ParryPrompt'
+import { ShieldBlock } from './ShieldBlock'
 import { SceneEffect } from './SceneEffect'
 import type { BattleControls } from './useBattleControls'
 import { useTrueAfter } from './useCardClocks'
@@ -68,6 +70,7 @@ export function ParryCard({ battle, parry, controls }: { battle: Battle; parry: 
   const { beat, press, windowMs } = useParryBeats(parry.arrows, controls.answerParry, JUMP_AT_MS * useFightTime())
   const attacker = findUnit(battle, parry.attackerId)
   const defender = findUnit(battle, parry.targetId)
+  const blocks = blocksSoFar(parry.arrows, beat)
   if (!attacker || !defender) return null
   return (
     <FightStage
@@ -81,7 +84,14 @@ export function ParryCard({ battle, parry, controls }: { battle: Battle; parry: 
       actorKey={beat.pressed.length}
       below={<ParryPrompt arrows={parry.arrows} beat={beat} windowMs={windowMs} onPress={press} />}
     >
-      <Fighter battle={battle} unit={defender} role="defender" controls={controls} />
+      <Fighter
+        battle={battle}
+        unit={defender}
+        role="defender"
+        controls={controls}
+        // Each arrow parried raises the shield. The key changes on every block, so the animation plays each time.
+        overlay={blocks > 0 && <ShieldBlock key={blocks} />}
+      />
     </FightStage>
   )
 }

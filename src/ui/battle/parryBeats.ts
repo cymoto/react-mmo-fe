@@ -68,3 +68,12 @@ export function slotLooks(arrows: readonly ParryArrow[], beat: ParryBeat): SlotL
 export function arrowWindowMs(fightTime: number): number {
   return Math.round(Math.max(PARRY_ARROW_SECONDS * fightTime, PARRY_MIN_ARROW_SECONDS) * 1000)
 }
+
+/**
+ * How many swings have been blocked so far: the arrows pressed right, from the first one on.
+ * The fight card raises the shield (ShieldBlock.tsx) each time this goes up.
+ */
+export function blocksSoFar(arrows: readonly ParryArrow[], beat: ParryBeat): number {
+  const firstWrong = beat.pressed.findIndex((key, index) => key !== arrows[index])
+  return firstWrong === -1 ? beat.pressed.length : firstWrong
+}

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../../core/random'
 import { findUnit } from '../battleState'
 import { runEnemyPhase } from '../enemyPhase'
-import { PARRY_ARROW_COUNT, PARRY_ARROWS } from '../parry'
+import { isMeleeHit, PARRY_ARROW_COUNT, PARRY_ARROWS, triggersParry } from '../parry'
 import { answerParry, endTurn, moveUnit, waitUnit } from '../playerTurn'
 import { makeTestBattle } from './testBattle'
 import { makeTestUnit } from './testUnit'
@@ -87,8 +87,23 @@ describe('a hit on someone with a lance and shield', () => {
     expect(findUnit(after, 'a1')!.hp).toBeLessThan(20)
   })
 
+  it('only melee hits can be parried: a shot from further away just lands', () => {
+    const archer = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Archer', tile: { x: 3, y: 0 }, attack: 3, resistance: 10, attackRange: 4 })
+    const after = runEnemyPhase(makeTestBattle([guard, archer]), dice())
+    expect(after.parry).toBeNull()
+    expect(findUnit(after, 'a1')!.hp).toBeLessThan(20)
+  })
+
   it('answering with no arrow game up changes nothing', () => {
     const battle = makeTestBattle([guard, bram, skeleton])
     expect(answerParry(battle, [], dice())).toBe(battle)
+  })
+})
+
+describe('which hits are melee', () => {
+  it('a hit from the next tile is melee, one from further away is not', () => {
+    expect(isMeleeHit(skeleton, guard)).toBe(true)
+    expect(isMeleeHit({ ...skeleton, tile: { x: 2, y: 0 } }, guard)).toBe(false)
+    expect(triggersParry({ ...skeleton, tile: { x: 2, y: 0 } }, guard)).toBe(false)
   })
 })
