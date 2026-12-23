@@ -18,6 +18,7 @@ import type { GearId } from '../gear/gear'
 import type { Adventurer } from '../heroes/adventurers'
 import { battleCommandOf } from '../core/battleCommands'
 import { BattleView } from './battle/BattleView'
+import { NavalPlayground } from './naval/NavalPlayground'
 import { classNames } from './classNames'
 import {
   armorChoices,
@@ -64,13 +65,26 @@ export function BattlePlayground({ game }: { game: Game }) {
   const [playground, setPlayground] = useState<Playground | null>(null)
   // Bumped on every Play, so the battle screen starts fresh each time (React remakes a component whose key changes).
   const [round, setRound] = useState(0)
+  // True while the naval battleground is open instead (its own setup and sea battle, see naval/NavalPlayground.tsx).
+  const [naval, setNaval] = useState(false)
 
   const play = () => {
     setPlayground(createPlaygroundBattle(setup, newSeed()))
     setRound((count) => count + 1)
   }
 
-  if (!playground) return <SetupForm setup={setup} hired={game.state.adventurers} onChange={setSetup} onPlay={play} />
+  if (naval) return <NavalPlayground onBack={() => setNaval(false)} />
+  if (!playground)
+    return (
+      <>
+        <div className="button-row">
+          <button type="button" className="small-button" onClick={() => setNaval(true)}>
+            Naval battle
+          </button>
+        </div>
+        <SetupForm setup={setup} hired={game.state.adventurers} onChange={setSetup} onPlay={play} />
+      </>
+    )
   return (
     <PlaygroundBattle
       key={round}

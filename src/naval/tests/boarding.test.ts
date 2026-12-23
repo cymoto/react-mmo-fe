@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest'
+import { BOARDING_MAX_CHANCE, BOARDING_MIN_CHANCE } from '../../config/naval'
+import { boardingChance, boardShip } from '../boarding'
+import { findShip } from '../navalBattle'
+import { fixedDice, makeTestBattle, makeTestShip } from './testNaval'
+
+const boarder = makeTestShip({ id: 'p1', tile: { x: 5, y: 5 }, riflemen: 6, crew: 8 })
+const prize = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 6, y: 5 }, riflemen: 4, crew: 5, hull: 12 })
+const backup = makeTestShip({ id: 'e2', side: 'enemy', tile: { x: 12, y: 1 } })
+
+describe('boarding chance', () => {
+  it('is 50% with equal riflemen, 10% more for each extra rifleman, kept between the limits', () => {
+    expect(boardingChance(4, 4)).toBeCloseTo(0.5)
+    expect(boardingChance(6, 4)).toBeCloseTo(0.7)
+    expect(boardingChance(2, 4)).toBeCloseTo(0.3)
+    expect(boardingChance(30, 0)).toBe(BOARDING_MAX_CHANCE)
+    expect(boardingChance(0, 30)).toBe(BOARDING_MIN_CHANCE)
+  })
+})
+
+describe('boarding', () => {
+  it('takes the ship over when it works: it changes sides, keeps its hull and crew, and half the boarders stay on it', () => {
+    const battle = boardShip(makeTestBattle([boarder, prize, backup]), 'p1', 'e1', fixedDice(0))
+    expect(findShip(battle, 'e1')).toMatchObject({ side: 'player', hull: 12, crew: 5, riflemen: 3, done: true })
+    expect(findShip(battle, 'p1')).toMatchObject({ riflemen: 3, done: true })
+    expect(battle.events[0]).toMatchObject({ kind: 'boarding', success: true })
+  })
+
+  it('costs the boarders half their riflemen when it fails', () => {
+    const battle = boardShip(makeTestBattle([boarder, prize, backup]), 'p1', 'e1', fixedDice(0.99))
+    expect(findShip(battle, 'e1')).toMatchObject({ side: 'enemy', riflemen: 4 })
+    expect(findShip(battle, 'p1')).toMatchObject({ riflemen: 3, done: true })
+  })
+
+  it('wins the battle when it takes the last enemy ship', () => {
+    const battle = boardShip(makeTestBattle([boarder, prize]), 'p1', 'e1', fixedDice(0))
+    expect(battle.result).toBe('won')
+  })
+
+  it('needs the ships side by side, a rifleman, and the rifles not fired yet', () => {
+    const apart = makeTestBattle([boarder, { ...prize, tile: { x: 7, y: 5 } }])
+    expect(boardShip(apart, 'p1', 'e1', fixedDice(0))).toBe(apart)
+    const nobody = makeTestBattle([{ ...boarder, riflemen: 0 }, prize])
+    expect(boardShip(nobody, 'p1', 'e1', fixedDice(0))).toBe(nobody)
+    const fired = makeTestBattle([{ ...boarder, riflesFired: true }, prize])
+    expect(boardShip(fired, 'p1', 'e1', fixedDice(0))).toBe(fired)
+  })
+})

@@ -1,0 +1,205 @@
+/*
+ * The naval battleground's look (src/ui/naval/). The colours come from the
+ * black-and-teal variables in src/index.css; enemy things are red like the
+ * land battle's enemy panel. Pictures are pixel art, so they're drawn with
+ * sharp pixels (image-rendering: pixelated).
+ */
+
+.naval-battle { display: flex; flex-direction: column; gap: 10px; }
+.naval-turn { margin: 0; color: var(--teal); font-weight: 600; }
+
+/* Board on the left, the picked ship's panel on the right (stacked on a narrow screen). */
+.naval-field { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 12px; align-items: start; }
+@media (max-width: 760px) { .naval-field { grid-template-columns: 1fr; } }
+
+/* The sea: a grid of square tiles, --sea-cols wide (set by SeaBoard.tsx). */
+.naval-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--sea-cols), minmax(0, 1fr));
+  border: 2px solid var(--edge);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #0a3440;
+}
+.naval-tile {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  /* A faint grid line between tiles. */
+  box-shadow: inset 0 0 0 1px rgba(94, 234, 212, 0.08);
+  background: #0c3d4a;
+  cursor: pointer;
+}
+.naval-tile:hover { box-shadow: inset 0 0 0 2px rgba(94, 234, 212, 0.4); }
+/* A rock: a grey stone in the middle of the tile. Ships can't sail there. */
+.naval-rock::after {
+  content: '';
+  position: absolute;
+  inset: 18%;
+  border-radius: 40% 55% 45% 50%;
+  background: radial-gradient(circle at 35% 30%, #9aa3a8, #59636a 60%, #343c42);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15);
+}
+.naval-tile-reachable { background: rgba(20, 184, 166, 0.45) !important; }
+.naval-tile-band { background: rgba(251, 146, 60, 0.22) !important; }
+.naval-tile-pending { box-shadow: inset 0 0 0 3px var(--teal); }
+.naval-tile-selected { box-shadow: inset 0 0 0 3px var(--teal); }
+.naval-tile-target { box-shadow: inset 0 0 0 3px #f87171; animation: naval-target-pulse 0.9s ease-in-out infinite alternate; }
+@keyframes naval-target-pulse { from { background-color: rgba(248, 113, 113, 0.1); } to { background-color: rgba(248, 113, 113, 0.4); } }
+
+/* A ship on its tile: the picture, a flag in its side's colour, and a thin hull bar along the bottom. */
+.naval-ship { position: absolute; inset: 4%; display: block; pointer-events: none; }
+.naval-ship-art { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+.naval-ship-player .naval-ship-art { filter: drop-shadow(0 0 2px var(--teal)); }
+.naval-ship-enemy .naval-ship-art { filter: drop-shadow(0 0 2px #f87171) sepia(0.3); }
+.naval-ship-spent { opacity: 0.55; }
+.naval-flag { position: absolute; top: 2%; right: 4%; width: 22%; height: 16%; border-radius: 2px; border: 1px solid #060a0b; }
+.naval-ship-player .naval-flag { background: var(--teal); }
+.naval-ship-enemy .naval-flag { background: #f87171; }
+.naval-hull-bar { position: absolute; left: 8%; right: 8%; bottom: 0; height: 8%; background: rgba(6, 10, 11, 0.8); border-radius: 2px; }
+.naval-hull-bar > span { display: block; height: 100%; background: #4ade80; border-radius: 2px; }
+
+/* The layer over the whole board for cannon shots and cards. It lets clicks through except where a card is. */
+.naval-overlay { position: absolute; inset: 0; pointer-events: none; }
+.naval-overlay > * { pointer-events: auto; }
+
+/* Cannon shots: each ball flies from --x0,--y0 to --x1,--y1 (percent of the board), then its splash or burst pops. */
+.naval-shots { position: absolute; inset: 0; }
+.naval-ball {
+  position: absolute;
+  width: 2.2%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  animation-name: naval-ball-fly;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+.naval-ball img, .naval-ball .naval-fallback { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+@keyframes naval-ball-fly {
+  0% { left: var(--x0); top: var(--y0); opacity: 1; }
+  90% { opacity: 1; }
+  100% { left: var(--x1); top: var(--y1); opacity: 0; }
+}
+.naval-impact {
+  position: absolute;
+  width: 5%;
+  aspect-ratio: 1;
+  animation-name: naval-impact-pop;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+.naval-impact img, .naval-impact .naval-fallback { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+@keyframes naval-impact-pop {
+  0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+  1% { opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.4); opacity: 0; }
+}
+.naval-burst { display: block; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle, #fde68a, #fb923c 45%, rgba(239, 68, 68, 0) 70%); }
+.naval-shot-label {
+  position: absolute;
+  transform: translate(-50%, -140%);
+  padding: 0 6px;
+  border-radius: 4px;
+  background: rgba(6, 10, 11, 0.85);
+  color: var(--ink);
+  font-weight: 700;
+  white-space: nowrap;
+  animation: naval-label-show 0.2s ease-out both;
+}
+@keyframes naval-label-show { from { opacity: 0; } to { opacity: 1; } }
+
+/* The rifle card: covers the board, two decks side by side (attacker left, defender right). */
+.naval-rifle-card {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4% 4%;
+  background: rgba(6, 10, 11, 0.75);
+}
+.naval-rifle-stage {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 6%;
+  padding: 3% 4%;
+  border: 2px solid var(--teal);
+  border-radius: 8px;
+  background: linear-gradient(#123a46, #0a2a33 60%, #082028);
+}
+.naval-deck { position: relative; flex: 0 1 46%; display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
+.naval-deck-name { text-align: center; font-weight: 600; }
+.naval-deck-player .naval-deck-name { color: var(--teal); }
+.naval-deck-enemy .naval-deck-name { color: #f87171; }
+/* The riflemen stand in a row on the deck; a big crew shrinks to fit. */
+.naval-deck-crew { display: flex; justify-content: center; align-items: flex-end; gap: 2%; height: 72px; margin-bottom: -8%; position: relative; z-index: 1; }
+.naval-sailor { position: relative; flex: 0 1 36px; min-width: 0; height: 100%; display: flex; align-items: flex-end; }
+.naval-sailor img, .naval-sailor .naval-fallback { width: 100%; height: auto; image-rendering: pixelated; display: block; }
+.naval-sailor-down { opacity: 0.75; }
+.naval-flash { position: absolute; top: 18%; right: -45%; width: 60%; height: auto; image-rendering: pixelated; }
+.naval-deck-art { width: 100%; height: auto; image-rendering: pixelated; display: block; }
+.naval-deck-losses { min-height: 1.5em; text-align: center; font-weight: 700; color: var(--ink); }
+.naval-mirrored { transform: scaleX(-1); }
+
+/* The boarding banner, in the middle of the board. */
+.naval-boarding {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 10px 18px;
+  border: 2px solid var(--teal);
+  border-radius: 8px;
+  background: rgba(6, 10, 11, 0.9);
+  text-align: center;
+}
+.naval-boarding p { margin: 0; }
+.naval-boarding-won { color: var(--teal); font-weight: 700; }
+.naval-boarding-lost { color: #f87171; font-weight: 700; }
+
+/* The picked ship's panel: name, bars, orders. */
+.naval-side { display: flex; flex-direction: column; gap: 10px; }
+.naval-panel { padding: 10px; border: 1px solid var(--edge); border-radius: 6px; }
+.naval-panel-enemy { border-color: #f87171; }
+.naval-panel h4 { margin: 0 0 8px; }
+.naval-bars { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; font-size: 14px; }
+.naval-bar-row { display: flex; flex-direction: column; gap: 2px; }
+.naval-bar { display: block; height: 8px; border-radius: 4px; background: rgba(148, 179, 176, 0.2); overflow: hidden; }
+.naval-bar > span { display: block; height: 100%; }
+.naval-bar-hull > span { background: #4ade80; }
+.naval-bar-crew > span { background: var(--teal-dark); }
+.naval-bar-riflemen > span { background: #e4f3f1; }
+.naval-orders { display: flex; flex-direction: column; gap: 6px; }
+.naval-orders .small-button { text-align: left; }
+.naval-setup-ship { flex-wrap: wrap; gap: 8px; }
+
+.naval-log { margin: 0; padding: 8px 8px 8px 28px; max-height: 180px; overflow-y: auto; border: 1px solid var(--edge); border-radius: 6px; font-size: 14px; color: var(--soft); }
+.naval-log li:first-child { color: var(--ink); }
+
+/*
+ * Stand-ins drawn when a picture file isn't there yet (NavalArt.tsx): plain boxes in roughly the right shape.
+ * A ship is a brown hull with a white sail and a pointed bow showing which way it faces.
+ */
+.naval-fallback { display: block; }
+.naval-ship-box { position: relative; width: 100%; height: 100%; }
+.naval-ship-box::before { content: ''; position: absolute; inset: 22% 30%; background: #7f5a35; border-radius: 40%; box-shadow: inset 0 0 0 3px #eef0ea; }
+.naval-ship-box::after { content: ''; position: absolute; width: 0; height: 0; border: 7px solid transparent; }
+.naval-facing-up::after { left: 50%; top: 4%; transform: translateX(-50%); border-bottom-color: #eef0ea; }
+.naval-facing-down::after { left: 50%; bottom: 4%; transform: translateX(-50%); border-top-color: #eef0ea; }
+.naval-facing-left::after { top: 50%; left: 4%; transform: translateY(-50%); border-right-color: #eef0ea; }
+.naval-facing-right::after { top: 50%; right: 4%; transform: translateY(-50%); border-left-color: #eef0ea; }
+.naval-facing-left::before, .naval-facing-right::before { inset: 30% 22%; }
+.naval-ball-box { border-radius: 50%; background: #1b1f2a; box-shadow: 0 0 0 1px #94b3b0; }
+.naval-splash-box { border-radius: 50%; box-shadow: 0 0 0 3px #e4f3f1 inset; }
+.naval-deck-box { height: 40px; border-radius: 0 0 40% 40%; background: linear-gradient(#9a6c3e, #4d311b); }
+.naval-sailor-box { width: 100%; aspect-ratio: 3 / 4; border-radius: 3px; background: linear-gradient(#1b1f2a 0 15%, #eef0ea 15% 70%, #1e3a5f 70%); }
+.naval-sailor-box-down { aspect-ratio: 4 / 3; }
+.naval-flash-box { aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fde68a, #fb923c 60%, transparent 70%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .naval-tile-target { animation: none; }
+}

@@ -1,0 +1,70 @@
+/**
+ * Boarding: sailing alongside and storming the other ship.
+ *
+ * A ship within BOARDING_RANGE (side by side) can send its riflemen over. The
+ * chance it works comes from the difference in riflemen (n): even numbers give
+ * BOARDING_BASE_CHANCE, and each rifleman more (or fewer) adds (or takes off)
+ * BOARDING_CHANCE_PER_RIFLEMAN, kept between the min and max chance.
+ *
+ * - It works: the ship is taken and switches sides (n). It keeps its hull and
+ *   crew; its own riflemen are beaten, and BOARDING_PRIZE_CREW of the boarders
+ *   (rounded down) stay aboard as its new riflemen. It can't act this turn.
+ * - It fails: the boarders lose BOARDING_FAIL_LOSS of their riflemen (rounded up).
+ *
+ * Boarding uses the riflemen, so it needs riflemen who haven't fired this
+ * turn, and it ends the boarding ship's turn either way.
+ */
+import { riflemenCount } from './words'
+import { distance } from '../battle/grid'
+import {
+  BOARDING_BASE_CHANCE,
+  BOARDING_CHANCE_PER_RIFLEMAN,
+  BOARDING_FAIL_LOSS,
+  BOARDING_MAX_CHANCE,
+  BOARDING_MIN_CHANCE,
+  BOARDING_PRIZE_CREW,
+  BOARDING_RANGE,
+} from '../config/naval'
+import type { SeededDice } from '../core/random'
+import { findShip, opponentOf, shipsOf, withEvent, withLog, withResultChecked, withShip, type NavalBattle } from './navalBattle'
+import { canFireRifles } from './rifles'
+import { afterActing, type Ship } from './ships'
+
+/** The chance a boarding party of `boarders` riflemen takes a ship defended by `defenders` riflemen. */
+export function boardingChance(boarders: number, defenders: number): number {
+  const chance = BOARDING_BASE_CHANCE + BOARDING_CHANCE_PER_RIFLEMAN * (boarders - defenders)
+  return Math.min(BOARDING_MAX_CHANCE, Math.max(BOARDING_MIN_CHANCE, chance))
+}
+
+/** The other side's ships close enough to board (and the ship's riflemen are free to go). */
+export function boardingTargets(battle: NavalBattle, ship: Ship): Ship[] {
+  if (!canFireRifles(battle, ship)) return []
+  return shipsOf(battle, opponentOf(ship.side)).filter((target) => distance(ship.tile, target.tile) <= BOARDING_RANGE)
+}
+
+/** Boards the target. Hands back the same battle if it can't. */
+export function boardShip(battle: NavalBattle, shipId: string, targetId: string, dice: SeededDice): NavalBattle {
+  const ship = findShip(battle, shipId)
+  const target = findShip(battle, targetId)
+  if (!ship || !target || !boardingTargets(battle, ship).includes(target)) return battle
+  const chance = boardingChance(ship.riflemen, target.riflemen)
+  const success = dice.next() < chance
+  const next = success ? captured(battle, ship, target) : repelled(battle, ship, target)
+  const withShot = withEvent(next, { kind: 'boarding', shipId, targetId, from: ship.tile, to: target.tile, chance, success })
+  return withResultChecked(withShot)
+}
+
+/** The boarders win: the target changes sides, with some of the boarders as its new riflemen. */
+function captured(battle: NavalBattle, ship: Ship, target: Ship): NavalBattle {
+  const prizeCrew = Math.floor(ship.riflemen * BOARDING_PRIZE_CREW)
+  let next = withShip(battle, afterActing(ship, { riflemen: ship.riflemen - prizeCrew, riflesFired: true, done: true }))
+  next = withShip(next, { ...target, side: ship.side, riflemen: prizeCrew, hasMoved: true, hasActed: true, done: true })
+  return withLog(next, `${ship.name} boards ${target.name} and takes it! ${riflemenCount(prizeCrew)} stay aboard.`)
+}
+
+/** The defenders hold: the boarders lose some riflemen. */
+function repelled(battle: NavalBattle, ship: Ship, target: Ship): NavalBattle {
+  const lost = Math.ceil(ship.riflemen * BOARDING_FAIL_LOSS)
+  const next = withShip(battle, afterActing(ship, { riflemen: ship.riflemen - lost, riflesFired: true, done: true }))
+  return withLog(next, `${ship.name} tries to board ${target.name} but is driven back, losing ${riflemenCount(lost)}.`)
+}
