@@ -47,6 +47,7 @@ function ruleParts(info: GearInfo): string[] {
   if (info.range && info.range > 1) parts.push(describeRange(info.range, info.minRange))
   if (info.arcs) parts.push('fires over mountains')
   if (info.parries) parts.push('can parry')
+  if (info.counters) parts.push('counter attacks')
   if (info.cantMoveAndShoot) parts.push("can't move and shoot")
   if (info.noDodge) parts.push('no dodging while held')
   if (info.ammo) parts.push(describeAmmo(info.ammo))

@@ -82,6 +82,7 @@ export function structureUnit(kind: StructureKind, id: string, tile: Tile, numbe
     moveRange: 0,
     spells: [],
     canParry: false,
+    counterAttack: false,
     cantMoveAndShoot: false,
     // Always done: it never takes a turn.
     moved: true,

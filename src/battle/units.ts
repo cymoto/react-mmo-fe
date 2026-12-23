@@ -72,6 +72,12 @@ export interface BattleUnit {
   spells: SpellId[]
   /** True with a lance and shield: enemy hits on this unit bring up the parry arrow game (see parry.ts). */
   canParry: boolean
+  /**
+   * True if this unit hits back at a melee attacker (see counterAttack.ts): a hero with a light weapon or
+   * the lance and shield (only after parrying every arrow), an enemy with a light weapon, or a boss.
+   * Battles saved before counter attacks don't have it, which counts as false.
+   */
+  counterAttack: boolean
   /** True with a musket (or for an enemy rifleman): it can't attack on a turn it has walked. */
   cantMoveAndShoot: boolean
   /** True once the unit has walked this turn (or acted, which ends its move too). */
@@ -123,6 +129,7 @@ export interface WeaponStance {
   noDodge: boolean
   ammo: { kind: AmmoKind; perAttack: number } | null
   canParry: boolean
+  counterAttack: boolean
   cantMoveAndShoot: boolean
 }
 
@@ -142,8 +149,8 @@ export function isAlive(unit: BattleUnit): boolean {
 
 /** The unit's current weapon numbers, so they can be put away when it switches. */
 export function currentStance(unit: BattleUnit): WeaponStance {
-  const { weapon, attack, spellPower, miraclePower, defense, attackRange, minAttackRange, arcs, noDodge, ammo, canParry, cantMoveAndShoot } = unit
-  return { weapon, attack, spellPower, miraclePower, defense, attackRange, minAttackRange, arcs, noDodge, ammo, canParry, cantMoveAndShoot }
+  const { weapon, attack, spellPower, miraclePower, defense, attackRange, minAttackRange, arcs, noDodge, ammo, canParry, counterAttack, cantMoveAndShoot } = unit
+  return { weapon, attack, spellPower, miraclePower, defense, attackRange, minAttackRange, arcs, noDodge, ammo, canParry, counterAttack, cantMoveAndShoot }
 }
 
 // ---------------------------------------------------------------------------
@@ -202,6 +209,7 @@ function weaponStance(adventurer: Adventurer, stats: Stats): WeaponStance {
     noDodge: rules.noDodge,
     ammo: rules.ammo,
     canParry: rules.parries,
+    counterAttack: rules.counters,
     cantMoveAndShoot: rules.cantMoveAndShoot,
   }
 }
@@ -231,7 +239,8 @@ export function enemyUnit(kind: string, id: string, tile: Tile, challengeRating 
 export function bossUnit(villain: string, partySize: number, hpPercent: number, tile: Tile, challengeRating = DEFAULT_CHALLENGE_RATING): BattleUnit {
   const atCr1: EnemyStats = { ...ENEMIES.skeleton, ...BOSSES[villain], name: capitalizeFirst(villain), hp: bossBaseHp(partySize) }
   const atCr = atChallengeRating(atCr1, challengeRating)
-  return unitFromStats({ ...atCr, hp: Math.max(1, scaled(atCr.hp, hpPercent)) }, 'boss', 'boss', tile)
+  // Every boss gets a counter attack (n asked for it).
+  return unitFromStats({ ...atCr, hp: Math.max(1, scaled(atCr.hp, hpPercent)), counterAttack: true }, 'boss', 'boss', tile)
 }
 
 /** The boss's HP at CR 1: a base, plus some for each adventurer. */
@@ -294,6 +303,7 @@ function unitFromStats(stats: EnemyStats, kind: string, id: string, tile: Tile):
     moveRange: stats.move,
     spells: [...stats.spells],
     canParry: false,
+    counterAttack: stats.counterAttack ?? false,
     cantMoveAndShoot: stats.cantMoveAndShoot,
     ai: startingBrain(stats.tags),
     // People (bandits) are drawn in their outfit; monsters have none.

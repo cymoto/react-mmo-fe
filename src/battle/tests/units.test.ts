@@ -156,6 +156,7 @@ describe('currentStance', () => {
       noDodge: false,
       ammo: { kind: 'arrows', perAttack: 1 },
       canParry: false,
+      counterAttack: false,
       cantMoveAndShoot: false,
     })
   })

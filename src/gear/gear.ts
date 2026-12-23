@@ -64,6 +64,11 @@ export interface GearInfo {
   range?: number
   /** True for a lance and shield: the wearer can parry hits. */
   parries?: boolean
+  /**
+   * True for a counter-attack weapon (light weapons and the lance and shield): a hero
+   * holding it hits back at a melee attacker after parrying every arrow (see counterAttack.ts).
+   */
+  counters?: boolean
   /** True for a musket: no shooting after walking in the same turn. */
   cantMoveAndShoot?: boolean
   /** Weapons only: the closest a target can be, in steps. 1 (next to you) unless it says otherwise. */
@@ -107,6 +112,7 @@ export interface WeaponRules {
   range: number
   minRange: number
   parries: boolean
+  counters: boolean
   cantMoveAndShoot: boolean
   arcs: boolean
   noDodge: boolean

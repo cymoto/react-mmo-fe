@@ -115,6 +115,7 @@ export function weaponRules(adventurer: Adventurer): WeaponRules {
     range: weapon?.range ?? 1,
     minRange: weapon?.minRange ?? 1,
     parries: weapon?.parries ?? false,
+    counters: weapon?.counters ?? false,
     cantMoveAndShoot: weapon?.cantMoveAndShoot ?? false,
     arcs: weapon?.arcs ?? false,
     noDodge: weapon?.noDodge ?? false,

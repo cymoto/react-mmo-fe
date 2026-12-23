@@ -44,6 +44,7 @@ import { strike } from './strike'
 import { isStructure } from './structures'
 import { canAfford, paySupplies } from './supplies'
 import { currentStance, type BattleUnit } from './units'
+import { counterAttack } from './counterAttack'
 import { gearInfo } from '../gear/gear'
 
 // Other files (the screen, the tests) import these from here, so they stay available from playerTurn.ts.
@@ -85,7 +86,9 @@ export function attackUnit(battle: Battle, unitId: string, targetId: string, dic
   const shot = judgeAim(unit, aim)
   const fired = replaceUnit(paySupplies(battle, unit, 'attack'), done(unit))
   const after = shot.missed ? missedShot(fired, unit, target) : strike(fired, unit.id, target.id, dice, { power: shot.power })
-  return endTurnIfEveryoneActed(after, dice)
+  // An enemy with a counter attack hits back at a melee hit, if it's still standing (see counterAttack.ts).
+  const countered = shot.missed ? after : counterAttack(after, unit.id, target.id, dice)
+  return endTurnIfEveryoneActed(countered, dice)
 }
 
 /** The shot went wide: nothing happens to the target, it's only logged. (The aiming card already showed the miss, so there's no fight scene.) */
@@ -189,7 +192,8 @@ function resolveParry(battle: Battle, parry: PendingParry, keys: readonly string
   const attacker = findUnit(battle, parry.attackerId)
   const target = findUnit(battle, parry.targetId)
   if (!attacker || !target || attacker.hp <= 0 || target.hp <= 0) return battle
-  if (parryMatches(parry.arrows, keys)) return addLog(battle, `${target.name} parries ${attacker.name}!`)
+  // Every arrow right: the hit is blocked, and a hero with a counter-attack weapon hits back (see counterAttack.ts).
+  if (parryMatches(parry.arrows, keys)) return counterAttack(addLog(battle, `${target.name} parries ${attacker.name}!`), attacker.id, target.id, dice)
   // The parry card already showed this attack, so it gets no second fight scene.
   return strike(battle, attacker.id, target.id, dice, { halved: parry.shielded, showScene: false })
 }

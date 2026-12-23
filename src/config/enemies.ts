@@ -60,6 +60,11 @@ export interface EnemyStats {
   weaponArt: string | null
   /** What makes it special (see src/battle/abilities.ts), or null for a plain enemy. */
   ability: EnemyAbility | null
+  /**
+   * True if it hits back after a hero's melee hit (a counter attack, see src/battle/counterAttack.ts):
+   * enemies with light weapons (clubs, short swords), and every boss.
+   */
+  counterAttack?: boolean
   /** For a person, like a bandit: the armor and weapon it's drawn in (the heroes' sprite layers). Left out for monsters. */
   outfit?: Outfit
 }
@@ -99,7 +104,7 @@ function classEnemy(name: string, enemyClass: EnemyClass, stats: Partial<EnemySt
 
 /** Every kind of enemy, by the id quest events use (like { "spawn": "bone_hound" }). */
 export const ENEMIES: Record<string, EnemyStats> = {
-  skeleton: enemy('Skeleton', { hp: 12, weaponArt: 'enemy-weapons/rusty-sword' }),
+  skeleton: enemy('Skeleton', { hp: 12, weaponArt: 'enemy-weapons/rusty-sword', counterAttack: true }),
   skeleton_archer: classEnemy('Skeleton archer', 'archer', { weaponArt: 'gear/hunting-bow' }),
   skeleton_rifleman: classEnemy('Skeleton rifleman', 'rifleman', { weaponArt: 'gear/musket' }),
   spearman: classEnemy('Shield spearman', 'tank', { hp: 14, defense: 3, agility: 1, move: 3, range: 2, weaponArt: 'enemy-weapons/spear' }),
@@ -107,7 +112,7 @@ export const ENEMIES: Record<string, EnemyStats> = {
   bone_hound: classEnemy('Bone hound', 'assassin', { hp: 8, attack: 3, agility: 5, tags: ['assassin', 'coward'] }),
   bone_priest: classEnemy('Bone priest', 'priest', { weaponArt: 'gear/holy-mace' }),
   rock_troll: enemy('Rock troll', { hp: 16, attack: 4, defense: 2, agility: 0, move: 2, range: 3, tags: ['skirmisher'], weaponArt: 'enemy-weapons/rock', ability: { kind: 'splash', share: 0.5 } }),
-  club_troll: enemy('Club troll', { hp: 20, attack: 5, defense: 2, agility: 0, move: 2, weaponArt: 'gear/wooden-club' }),
+  club_troll: enemy('Club troll', { hp: 20, attack: 5, defense: 2, agility: 0, move: 2, weaponArt: 'gear/wooden-club', counterAttack: true }),
   ice_wizard: enemy('Ice wizard', { hp: 10, attack: 0, spellPower: 3, resistance: 2, range: 3, attackKind: 'magic', tags: ['vulnerable', 'skirmisher'], weaponArt: 'enemy-weapons/ice-staff', ability: { kind: 'chill', mp: 2 } }),
   necromancer: enemy('Necromancer', { hp: 12, attack: 0, spellPower: 3, resistance: 3, move: 2, range: 3, attackKind: 'magic', tags: ['vulnerable', 'skirmisher', 'coward'], weaponArt: 'enemy-weapons/skull-staff', ability: { kind: 'siphon', share: 0.5 } }),
   powder_keg: enemy('Powder keg skeleton', { hp: 6, attack: 7, defense: 0, ability: { kind: 'blast', radius: 1 } }),
@@ -118,7 +123,7 @@ export const ENEMIES: Record<string, EnemyStats> = {
   troll_mortarman: classEnemy('Troll mortarman', 'mortarman', { hp: 18, attack: 9, defense: 2, weaponArt: 'gear/mortar' }),
   // Bandits: people who rob convoys and raid villages (see src/config/fights.ts). They're drawn
   // like heroes, in the armor and weapon of their outfit, so they need no sprite sheet of their own.
-  bandit: enemy('Bandit', { hp: 11, attack: 3, agility: 3, weaponArt: 'gear/short-sword', outfit: { armor: 'leather-armor', weapon: 'short-sword' } }),
+  bandit: enemy('Bandit', { hp: 11, attack: 3, agility: 3, weaponArt: 'gear/short-sword', counterAttack: true, outfit: { armor: 'leather-armor', weapon: 'short-sword' } }),
   bandit_archer: classEnemy('Bandit archer', 'archer', { weaponArt: 'gear/hunting-bow', outfit: { armor: 'padded-vest', weapon: 'hunting-bow' } }),
   // A big one with an axe: slow to dodge in its chain mail, but it hits hard. A brute, so it charges (no guardian: it breaks gates).
   bandit_brute: enemy('Bandit brute', { hp: 16, attack: 5, defense: 2, agility: 1, weaponArt: 'gear/great-axe', outfit: { armor: 'chain-mail', weapon: 'great-axe' } }),

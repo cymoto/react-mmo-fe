@@ -11,6 +11,8 @@
  * - attackStat: the stat its hits use, if not Strength.
  * - range / minRange: how far and how close it can hit, in steps (both 1 if left out).
  * - parries: lets the holder parry hits (the arrow game).
+ * - counters: a counter attack: the holder hits back at a melee attacker (heroes only after
+ *   parrying every arrow; see src/battle/counterAttack.ts). Light weapons and the lance and shield.
  * - cantMoveAndShoot: no attacking after walking in the same turn.
  * - arcs: fires over mountains. noDodge: the holder can't dodge.
  * - ammo: what each attack uses up from the quest's supplies, like 1 arrow.
@@ -20,9 +22,9 @@
 import type { GearInfo } from '../gear/gear'
 
 export const WEAPONS = {
-  'wooden-club': { name: 'Wooden club', slot: 'weapon', price: 500, needs: {}, bonus: { attack: 1 } },
-  dagger: { name: 'Dagger', slot: 'weapon', price: 1_500, needs: { agility: 3 }, bonus: { attack: 2 }, attackStat: 'agility' },
-  'short-sword': { name: 'Short sword', slot: 'weapon', price: 2_000, needs: { strength: 3 }, bonus: { attack: 3 } },
+  'wooden-club': { name: 'Wooden club', slot: 'weapon', price: 500, needs: {}, bonus: { attack: 1 }, counters: true },
+  dagger: { name: 'Dagger', slot: 'weapon', price: 1_500, needs: { agility: 3 }, bonus: { attack: 2 }, attackStat: 'agility', counters: true },
+  'short-sword': { name: 'Short sword', slot: 'weapon', price: 2_000, needs: { strength: 3 }, bonus: { attack: 3 }, counters: true },
   // A lance and shield: the shield is what lets its holder parry. The lance only reaches 1 tile, like a sword.
   'lance-and-shield': {
     name: 'Lance and shield',
@@ -31,6 +33,7 @@ export const WEAPONS = {
     needs: { strength: 3, toughness: 2 },
     bonus: { attack: 3, armor: 1 },
     parries: true,
+    counters: true,
   },
   'hunting-bow': {
     name: 'Hunting bow',
@@ -90,6 +93,7 @@ export const SECONDARY_WEAPONS = {
     bonus: { attack: 1 },
     attackStat: 'agility',
     parries: true,
+    counters: true,
   },
   'throwing-knives': {
     name: 'Throwing knives',

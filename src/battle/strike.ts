@@ -27,6 +27,8 @@ export interface StrikeOptions {
   showScene?: boolean
   /** The damage is multiplied by this (a bullseye in the aiming game, see aimAttempt.ts). Usually 1. */
   power?: number
+  /** What the fight scene and the log call the hit: "attacks" usually, "counters" for a counter attack (see counterAttack.ts). */
+  action?: 'attacks' | 'counters'
 }
 
 /**
@@ -35,15 +37,17 @@ export interface StrikeOptions {
  * `options` can change it (see StrikeOptions); left out, it's a plain hit with a fight scene.
  */
 export function strike(battle: Battle, attackerId: string, targetId: string, dice: SeededDice, options: StrikeOptions = {}): Battle {
-  const { halved = false, showScene = true, power = 1 } = options
+  const { halved = false, showScene = true, power = 1, action = 'attacks' } = options
   const attacker = findUnit(battle, attackerId)!
   const target = findUnit(battle, targetId)!
   const { dodged, damage } = rollStrike(battle, attacker, target, dice, halved, power)
-  const after = dodged ? addLog(battle, `${target.name} dodges ${attacker.name}.`) : landHit(battle, attacker, target, damage)
+  // A counter attack is named in the log first, so it reads as one.
+  const noted = action === 'counters' ? addLog(battle, `${attacker.name} counters ${target.name}!`) : battle
+  const after = dodged ? addLog(noted, `${target.name} dodges ${attacker.name}.`) : landHit(noted, attacker, target, damage)
   if (!showScene) return after
   // The target's own result is named; anyone a boulder's splash or a chill also caught is found by comparing.
   const targetResult: SceneResult = { unitId: targetId, change: dodged ? 'dodge' : 'hit', amount: damage }
-  return withChangesScene(battle, after, attackerId, 'attacks', [targetResult])
+  return withChangesScene(battle, after, attackerId, action, [targetResult])
 }
 
 /** Rolls the dodge and the damage, puts the shot's power on it, then lets a Barrier take some off. A dodge does 0. */

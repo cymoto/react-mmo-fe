@@ -4,10 +4,10 @@ import { describeBonus } from '../gear'
 describe('describeBonus', () => {
   // These lines are shown on screen in the armory, the Info tab and the battle popup.
   it('lists the bonuses, then stat bonuses, then special rules', () => {
-    expect(describeBonus('wooden-club')).toBe('+1 attack')
+    expect(describeBonus('wooden-club')).toBe('+1 attack, counter attacks')
     expect(describeBonus('cleric-robes')).toBe('+1 armor, +2 Faith')
     expect(describeBonus('plate-armor')).toBe('+7 armor, heavy armor, -5 Agility')
-    expect(describeBonus('lance-and-shield')).toBe('+3 attack, +1 armor, can parry')
+    expect(describeBonus('lance-and-shield')).toBe('+3 attack, +1 armor, can parry, counter attacks')
   })
 
   it('names spell power and miracle power in plain words', () => {
@@ -25,8 +25,8 @@ describe('describeBonus', () => {
   })
 
   it('says which stat a weapon hits with when it isn’t Strength', () => {
-    expect(describeBonus('dagger')).toBe('+2 attack, hits with Agility')
-    expect(describeBonus('parrying-knife')).toBe('+1 attack, hits with Agility, can parry')
+    expect(describeBonus('dagger')).toBe('+2 attack, hits with Agility, counter attacks')
+    expect(describeBonus('parrying-knife')).toBe('+1 attack, hits with Agility, can parry, counter attacks')
   })
 
   it('describes the secondary weapons too', () => {
