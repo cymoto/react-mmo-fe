@@ -158,7 +158,7 @@ interface FighterProps {
 function Fighter({ battle, unit, role, controls, label, row, durationMs, stayPut = false, overlay }: FighterProps) {
   return (
     <div className={`fighter fighter-${role}${stayPut ? ' fighter-in-place' : ''}`}>
-      <div className={facesWrongWay(role, unit.side) ? 'fighter-body fighter-mirrored' : 'fighter-body'}>
+      <div className={facesWrongWay(role, unit) ? 'fighter-body fighter-mirrored' : 'fighter-body'}>
         <UnitSprite unit={unit} partyIndex={partyIndexOf(battle, unit.id)} gear={controls.gearOf(unit)} row={row} once={row !== undefined} durationMs={durationMs} />
       </div>
       {overlay}

@@ -88,7 +88,27 @@ export interface BattleUnit {
   ability: EnemyAbility | null
   /** An enemy's AI tags and current mode (see src/battle/ai). Adventurers are controlled by players, so theirs is null. */
   ai: AiBrain | null
+  /**
+   * What the unit wears, for its picture, when there's no adventurer to look it up on:
+   * garrison troops (see troops.ts) and human enemies like bandits. Left out for
+   * adventurers (their armor is on the adventurer) and for monsters (they have their own sheet).
+   */
+  outfit?: Outfit | null
+  /**
+   * Set for a thing rather than a person: the convoy cart or a gate door (see structures.ts).
+   * It never acts, blocks its tile for everyone, and only enemies can hit it. Left out for everyone else.
+   */
+  structure?: StructureKind | null
 }
+
+/** The armor and weapon a unit is drawn in (gear ids, or null for none). */
+export interface Outfit {
+  armor: GearId | null
+  weapon: GearId | null
+}
+
+/** The things on a battle map that have HP but aren't people: the convoy's cart and the gate's doors. */
+export type StructureKind = 'cart' | 'door'
 
 /** Everything about a unit that comes from the weapon in its hand. Switching weapons swaps all of these. */
 export interface WeaponStance {
@@ -276,6 +296,8 @@ function unitFromStats(stats: EnemyStats, kind: string, id: string, tile: Tile):
     canParry: false,
     cantMoveAndShoot: stats.cantMoveAndShoot,
     ai: startingBrain(stats.tags),
+    // People (bandits) are drawn in their outfit; monsters have none.
+    ...(stats.outfit ? { outfit: { ...stats.outfit } } : {}),
   }
 }
 

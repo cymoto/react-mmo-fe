@@ -10,7 +10,9 @@
  */
 import { useEffect, useState } from 'react'
 import type { Battle } from '../../battle/battleState'
-import { enemyInfo, unitInfo } from '../../battle/unitInfo'
+import { enemyInfo, structureInfo, troopInfo, unitInfo, type UnitInfo } from '../../battle/unitInfo'
+import type { BattleUnit } from '../../battle/units'
+import type { Adventurer } from '../../heroes/adventurers'
 import { findAdventurer } from '../../heroes/adventurers'
 import { SUPPLY_KINDS } from '../../map/resources'
 import type { ActiveQuest } from '../../quests/questRun'
@@ -79,17 +81,23 @@ function PickedUnitPopup({ game, battle, controls }: { game: Game; battle: Battl
   // The id of the adventurer whose popup was closed with ×. Picking someone else shows it again.
   const [closedFor, setClosedFor] = useState<string | null>(null)
   const unit = controls.selected
-  const adventurer = unit && findAdventurer(game.state.adventurers, unit.id)
+  const info = unit && pickedInfo(game.state.adventurers, unit)
   const picking = controls.mode.kind !== 'idle' && controls.mode.kind !== 'walking'
-  if (!unit || !adventurer || !picking || closedFor === unit.id || battle.result !== 'fighting') return null
-  return <UnitInfoPopup info={unitInfo(adventurer, unit)} onClose={() => setClosedFor(unit.id)} />
+  if (!unit || !info || !picking || closedFor === unit.id || battle.result !== 'fighting') return null
+  return <UnitInfoPopup info={info} onClose={() => setClosedFor(unit.id)} />
 }
 
-/** The info for the enemy the player clicked, until × or until it falls. */
+/** The popup's info for a picked unit: an adventurer's (looked up on the roster) or a garrison troop's, or null. */
+function pickedInfo(adventurers: Adventurer[], unit: BattleUnit): UnitInfo | null {
+  const adventurer = findAdventurer(adventurers, unit.id)
+  return adventurer ? unitInfo(adventurer, unit) : troopInfo(unit)
+}
+
+/** The info for the enemy (or the cart, or a gate door) the player clicked, until × or until it falls. */
 function InspectedEnemyPopup({ battle, controls }: { battle: Battle; controls: BattleControls }) {
-  const enemy = controls.inspected
-  if (!enemy || battle.result !== 'fighting') return null
-  return <UnitInfoPopup info={enemyInfo(enemy)} enemy onClose={controls.stopInspecting} />
+  const unit = controls.inspected
+  if (!unit || battle.result !== 'fighting') return null
+  return <UnitInfoPopup info={unit.structure ? structureInfo(unit) : enemyInfo(unit)} enemy onClose={controls.stopInspecting} />
 }
 
 /** What's left of the supplies the party brought: bows use arrows, muskets and mortars gunpowder, spells crystals, miracles reverence. */

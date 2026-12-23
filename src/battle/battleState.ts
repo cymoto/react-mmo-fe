@@ -8,12 +8,14 @@
  * A normal attack (`strike`) lives in strike.ts.
  */
 import type { Supplies } from '../map/resources'
+import type { TroopCounts } from '../config/troops'
 import { tileKey, type BattleMap, type Tile } from './grid'
 import { currentMoveRange } from './haste'
 import type { IceTile } from './iceWall'
 import type { PendingParry } from './parry'
 import type { FightScene } from './scenes'
 import { findReachable, type Reachable } from './paths'
+import { blocksWalkingFor, destroyedLine, isCart, isStructure } from './structures'
 import { isAlive, type BattleUnit, type Side } from './units'
 
 /** Still going, or how it ended. */
@@ -42,6 +44,11 @@ export interface Battle {
   nextSceneId: number
   /** Ice Wall tiles still standing, and when each melts (see iceWall.ts). They're also in the map's walls. */
   ice: IceTile[]
+  /**
+   * A garrison fight only (see fightSetups.ts): troops that were sent but didn't fit on the map.
+   * They stay back out of harm's way and count as standing afterwards. Left out of quest battles.
+   */
+  reserveTroops?: TroopCounts
 }
 
 /** The log keeps only this many lines, so a long battle doesn't make the save huge. */
@@ -86,18 +93,18 @@ export function addLog(battle: Battle, ...lines: string[]): Battle {
 
 /**
  * Where a unit can walk this turn, with the path to each tile.
- * It can walk through its own side but not the other side, and it can't
- * stop on a tile where someone else is standing.
+ * It can walk through its own side but not the other side (nor through a
+ * cart or door, see structures.ts), and it can't stop on a tile where someone else is standing.
  */
 export function moveTargets(battle: Battle, unit: BattleUnit, moveRange: number = currentMoveRange(unit)): Reachable {
-  const reachable = findReachable(battle.map, unit.tile, moveRange, (tile) => isOtherSideOn(battle, tile, unit))
+  const reachable = findReachable(battle.map, unit.tile, moveRange, (tile) => isBlockedFor(battle, tile, unit))
   return withoutTakenEnds(battle, reachable, unit)
 }
 
-/** True if someone from the other side stands on the tile (so `unit` can't walk through it). */
-function isOtherSideOn(battle: Battle, tile: Tile, unit: BattleUnit): boolean {
+/** True if what stands on the tile stops `unit` walking through it: someone from the other side, or a structure. */
+function isBlockedFor(battle: Battle, tile: Tile, unit: BattleUnit): boolean {
   const standing = unitAt(battle, tile)
-  return standing !== undefined && standing.side !== unit.side
+  return standing !== undefined && blocksWalkingFor(standing, unit)
 }
 
 /** Drops the paths that end where someone other than `unit` stands: you can pass an ally, but not stop on them. */
@@ -113,15 +120,34 @@ function withoutTakenEnds(battle: Battle, reachable: Reachable, unit: BattleUnit
 // Falling and winning
 // ---------------------------------------------------------------------------
 
-/** After someone loses HP: say if they fell, then check whether a side has won. */
+/** After someone loses HP: say if they fell (or, for a cart or door, broke), then check whether a side has won. */
 export function afterHurt(battle: Battle, hurt: BattleUnit): Battle {
-  const logged = isAlive(hurt) ? battle : addLog(battle, `${hurt.name} falls.`)
+  const logged = isAlive(hurt) ? battle : addLog(battle, fallenLine(hurt))
   return withResult(logged)
 }
 
-/** Won when every enemy has fallen, lost when every adventurer has, otherwise still fighting. */
+/** "Guard 1 falls.", or for a structure "Gate door 1 is broken down." */
+function fallenLine(unit: BattleUnit): string {
+  return isStructure(unit) ? destroyedLine(unit) : `${unit.name} falls.`
+}
+
+/**
+ * Won when every enemy has fallen. Lost when every adventurer or troop has
+ * (a door or cart left standing doesn't count), or when a convoy's cart is
+ * destroyed. Otherwise still fighting.
+ */
 export function withResult(battle: Battle): Battle {
   if (livingUnits(battle, 'enemy').length === 0) return { ...battle, result: 'won' }
-  if (livingUnits(battle, 'party').length === 0) return { ...battle, result: 'lost' }
+  if (livingFighters(battle).length === 0 || cartDestroyed(battle)) return { ...battle, result: 'lost' }
   return battle
+}
+
+/** The party's adventurers or troops still standing: everyone on your side but the cart and doors. */
+export function livingFighters(battle: Battle): BattleUnit[] {
+  return livingUnits(battle, 'party').filter((unit) => !isStructure(unit))
+}
+
+/** True if the battle has a convoy cart and it has no HP left. */
+function cartDestroyed(battle: Battle): boolean {
+  return battle.units.some((unit) => isCart(unit) && !isAlive(unit))
 }

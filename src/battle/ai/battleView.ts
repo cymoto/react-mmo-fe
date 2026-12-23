@@ -3,15 +3,30 @@
  * fights from a distance, and how many steps apart things are. Kept here so
  * the other AI files read simply.
  */
-import { livingUnits, type Battle } from '../battleState'
+import { livingFighters, livingUnits, type Battle } from '../battleState'
 import { tileKey, type BattleMap, type Tile } from '../grid'
 import { stepsToEverywhere } from '../paths'
+import { isCart, isDoor } from '../structures'
 import type { BattleUnit } from '../units'
 import { hasTag } from './brain'
 
-/** The adventurers still standing: the units human players control. */
+/**
+ * The adventurers (or troops) still standing: the units human players control.
+ * A convoy's cart and a village's doors are on the players' side too, but
+ * they aren't people, so they're left out here (see livingCarts and livingDoors).
+ */
 export function livingPlayers(battle: Battle): BattleUnit[] {
-  return livingUnits(battle, 'party')
+  return livingFighters(battle)
+}
+
+/** A convoy's cart, if the battle has one and it's still in one piece. Enemies go for it first (see targeting.ts). */
+export function livingCarts(battle: Battle): BattleUnit[] {
+  return livingUnits(battle, 'party').filter(isCart)
+}
+
+/** A village's gate doors still standing. Enemies break them when they can't reach anyone (see targeting.ts). */
+export function livingDoors(battle: Battle): BattleUnit[] {
+  return livingUnits(battle, 'party').filter(isDoor)
 }
 
 /** The living units on the same side as `unit`, not counting itself. */

@@ -21,6 +21,7 @@
  */
 import { unitAt, type Battle } from '../battleState'
 import { isBlocked, neighbors, tileKey, type Tile } from '../grid'
+import { blocksWalkingFor } from '../structures'
 import type { BattleUnit } from '../units'
 import { everyTile } from './battleView'
 import { canHitFrom, isFreeFor } from './reach'
@@ -71,9 +72,9 @@ function hittingTiles(battle: Battle, unit: BattleUnit, target: BattleUnit): Til
   )
 }
 
-/** Mountains, lakes and the other side's living units block the way. Allies don't. */
+/** Mountains, lakes, village walls, the other side's living units, carts and doors block the way. Allies don't. */
 function canWalkThrough(battle: Battle, unit: BattleUnit, tile: Tile): boolean {
   if (isBlocked(battle.map, tile)) return false
   const standing = unitAt(battle, tile)
-  return !standing || standing.side === unit.side
+  return !standing || !blocksWalkingFor(standing, unit)
 }

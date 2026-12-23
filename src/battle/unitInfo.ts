@@ -20,7 +20,8 @@ import { SPELLS, type SpellId } from './spells'
 import { describeCost } from './spellText'
 import { HASTE_MOVE } from '../config/spells'
 import { currentMoveRange, isHasted } from './haste'
-import type { BattleUnit } from './units'
+import { troopAsAdventurer, troopKindOf } from './troops'
+import type { BattleUnit, StructureKind } from './units'
 
 /** One worn item: its id (the screen uses it to find the picture), name and what it does. */
 export interface GearLine {
@@ -94,6 +95,42 @@ export function enemyInfo(unit: BattleUnit): UnitInfo {
     battle: battleLines(unit),
     spells: unit.spells.map((spell) => spellLine(spell, unit)),
     ability: unit.ability ? describeAbility(unit.ability) : null,
+  }
+}
+
+/**
+ * Everything the popup shows for a garrison troop: like an adventurer's, from
+ * its gear and stats (see troops.ts), but with no level (troops have none of
+ * their own; their garrison's level is already in their numbers). Null for anyone who isn't a troop.
+ */
+export function troopInfo(unit: BattleUnit): UnitInfo | null {
+  const kind = troopKindOf(unit.id)
+  if (!kind) return null
+  return { ...unitInfo(troopAsAdventurer(kind, unit.id), unit), level: null }
+}
+
+/** What each structure is for, in a sentence for the popup. */
+const STRUCTURE_PURPOSE: Record<StructureKind, string> = {
+  cart: 'The convoy’s cart. Enemies go for it first, and if it’s destroyed the battle is lost.',
+  door:
+    'A door in the village gate. Nobody can walk through it until raiders break it down; shots and spells fly over the wall.',
+}
+
+/** Everything the popup shows for the convoy's cart or a gate door: its HP and defense, and what it's for. */
+export function structureInfo(unit: BattleUnit): UnitInfo {
+  return {
+    name: unit.name,
+    level: null,
+    weapon: null,
+    secondary: null,
+    armor: null,
+    stats: [],
+    battle: [
+      { label: 'HP', value: `${unit.hp} / ${unit.maxHp}` },
+      { label: 'Defense', value: String(unit.defense) },
+    ],
+    spells: [],
+    ability: unit.structure ? STRUCTURE_PURPOSE[unit.structure] : null,
   }
 }
 

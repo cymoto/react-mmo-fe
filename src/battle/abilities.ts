@@ -15,7 +15,7 @@
  */
 import { blockDamage } from './barrier'
 import type { SeededDice } from '../core/random'
-import { addLog, findUnit, livingUnits, replaceUnit, withResult, type Battle } from './battleState'
+import { addLog, findUnit, livingFighters, livingUnits, replaceUnit, withResult, type Battle } from './battleState'
 import { attackDamage, rollDamage } from './combat'
 import { distance } from './grid'
 import { withDamageTaken, withHealing } from './hitPoints'
@@ -47,11 +47,11 @@ export function describeAbility(ability: EnemyAbility): string {
   }
 }
 
-/** The heroes the unit's life drain would reach, if it has one. Empty when none are close enough. */
+/** The heroes (or troops) the unit's life drain would reach, if it has one. Empty when none are close enough. A cart or door has no life to drain. */
 export function drainTargets(battle: Battle, unit: BattleUnit): BattleUnit[] {
   if (unit.ability?.kind !== 'lifeDrain') return []
   const range = unit.ability.range
-  return livingUnits(battle, 'party').filter((hero) => distance(unit.tile, hero.tile) <= range)
+  return livingFighters(battle).filter((hero) => distance(unit.tile, hero.tile) <= range)
 }
 
 /** Life drain: every hero in reach loses HP, and the drainer heals by the total, up to its most HP. */

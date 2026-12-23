@@ -21,6 +21,7 @@ import { magicDamageFrom, poweredAmount, rollDamage } from './combat'
 import type { SeededDice } from '../core/random'
 import { distance, hasLineOfSight, type BattleMap } from './grid'
 import { withDamageTaken } from './hitPoints'
+import { isStructure } from './structures'
 import type { BattleUnit } from './units'
 
 /** Every spell and miracle id, taken from the config files. */
@@ -100,6 +101,7 @@ export function paidFor(caster: BattleUnit, spell: SpellId): BattleUnit {
 /**
  * True if the caster knows the spell, can pay for it, and the target is the
  * right side and in range, with no mountain in the way (spells fly over lakes).
+ * A cart or door is never a target: it's not alive, so heals and shields don't work on it.
  * Aimed spells are cast with aimedSpells.ts instead, and Revive is checked with canRevive in revive.ts.
  */
 export function canCast(caster: BattleUnit, spell: SpellId, target: BattleUnit, map: BattleMap): boolean {
@@ -107,6 +109,7 @@ export function canCast(caster: BattleUnit, spell: SpellId, target: BattleUnit, 
   return (
     knowsAndCanPay(caster, spell) &&
     isRightSide(caster, spell, target) &&
+    !isStructure(target) &&
     target.hp > 0 &&
     distance(caster.tile, target.tile) <= SPELLS[spell].range &&
     hasLineOfSight(map, caster.tile, target.tile)

@@ -74,3 +74,10 @@ describe('decideClick', () => {
     expect(decideClick(context({}, testBattle([hero, enemy], { parry })), hero.tile)).toEqual({ kind: 'ignore' })
   })
 })
+
+describe('clicking a cart or a door', () => {
+  it('shows what it is', () => {
+    const door = testUnit({ id: 'door-1', kind: 'door', structure: 'door', tile: { x: 2, y: 0 }, acted: true })
+    expect(decideClick(context({}, testBattle([hero, enemy, door])), door.tile)).toEqual({ kind: 'inspect', enemyId: 'door-1' })
+  })
+})

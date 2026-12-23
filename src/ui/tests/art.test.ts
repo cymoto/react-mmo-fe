@@ -3,7 +3,7 @@ import { SPELL_IDS } from '../../battle/spells'
 import { GEAR_IDS } from '../../gear/gear'
 import { BOSS_WEAPON_ART, ENEMIES } from '../../config/enemies'
 import eventsFile from '../../quests/story/data/events.json'
-import { enemyArt, enemyWeaponArt, eventArt, gearArt, spellArt } from '../art'
+import { enemyArt, enemyWeaponArt, eventArt, gearArt, spellArt, structureArt } from '../art'
 
 /**
  * Every picture in public/art, as site paths like "/art/gear/dagger.svg".
@@ -31,6 +31,15 @@ describe('art', () => {
     expect(PICTURES).toContain(enemyArt(kind))
     const weapon = enemyWeaponArt(kind)
     if (weapon) expect(PICTURES).toContain(weapon)
+  })
+
+  // The convoy's cart and the gate doors are drawn by scripts/draw-fight-art.mjs; the wall and gateway are grid tiles.
+  it.each(['cart', 'door'] as const)('has a picture for the %s', (kind) => {
+    expect(PICTURES).toContain(structureArt(kind))
+  })
+
+  it.each(['rampart', 'gate'])('has a grid tile for the village %s', (tile) => {
+    expect(PICTURES).toContain(`/art/tiles/${tile}.svg`)
   })
 
   it('gives the boss its own weapon', () => {

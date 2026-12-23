@@ -41,6 +41,7 @@ import { judgeAim } from './aimAttempt'
 import { judgeSpellCast } from './castAttempt'
 import { startPlayerTurn } from './newTurn'
 import { strike } from './strike'
+import { isStructure } from './structures'
 import { canAfford, paySupplies } from './supplies'
 import { currentStance, type BattleUnit } from './units'
 import { gearInfo } from '../gear/gear'
@@ -208,11 +209,11 @@ function endTurnIfEveryoneActed(battle: Battle, dice: SeededDice): Battle {
 // Who may act
 // ---------------------------------------------------------------------------
 
-/** The adventurer, if the battle is still on (not paused on a parry) and they're standing and haven't acted this turn. */
+/** The adventurer (or troop), if the battle is still on (not paused on a parry) and they're standing and haven't acted this turn. A cart or door never acts. */
 function readyAdventurer(battle: Battle, unitId: string): BattleUnit | undefined {
   const unit = findUnit(battle, unitId)
   const battleIsWaiting = battle.result !== 'fighting' || Boolean(battle.parry)
-  if (battleIsWaiting || !unit || unit.side !== 'party' || unit.hp <= 0 || unit.acted) return undefined
+  if (battleIsWaiting || !unit || unit.side !== 'party' || isStructure(unit) || unit.hp <= 0 || unit.acted) return undefined
   return unit
 }
 

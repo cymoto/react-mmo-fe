@@ -320,6 +320,56 @@ const TILES = {
       'gggggggggggggggg',
     ],
   },
+  /**
+   * A stretch of a village's stone wall, seen from above: a walkway running up
+   * and down between two rows of battlements (the wall runs down a column). Nobody can walk here, but shots and spells fly over it.
+   */
+  rampart: {
+    colors: { s: '#8a8f99', l: '#b4b8c2', d: '#5a5f6b', k: '#3d414b', w: '#9a9ea8' },
+    rows: [
+      'lskwwwwwwwwwwkls',
+      'sdkwwwwwwwwwwksd',
+      'lskwlwwwwlwwwkls',
+      'sdkwwwwwwwwwwksd',
+      'lskwwwwwwwwwwkls',
+      'sdkwwwwwwwwwwksd',
+      'lskwwwlwwwwwwkls',
+      'sdkwwwwwwwwlwksd',
+      'lskwwwwwwwwwwkls',
+      'sdkwwwwwwwwwwksd',
+      'lskwwwwwwwwwwkls',
+      'sdkwwwwwlwwwwksd',
+      'lskwlwwwwwwwwkls',
+      'sdkwwwwwwwwwwksd',
+      'lskwwwwwwwwwwkls',
+      'sdkwwwwwwwwwwksd',
+    ],
+  },
+  /**
+   * The gateway in a village's wall: a worn dirt road between stone posts.
+   * A gate door stands on it until it's broken down; after that anyone can walk through.
+   */
+  gate: {
+    colors: { s: '#8a8f99', l: '#b4b8c2', d: '#5a5f6b', r: '#9a7a52', p: '#b08e62', q: '#7d6040' },
+    rows: [
+      'slrrrrrrrrrrrrls',
+      'sdrrprrrrrrqrrds',
+      'slrrrrrrrrrrrrls',
+      'sdrrrrqrrrrrrrds',
+      'slrrrrrrrrprrrls',
+      'sdrprrrrrrrrrrds',
+      'slrrrrrrrrrrrqls',
+      'sdrrrrrprrrrrrds',
+      'slrqrrrrrrrrrrls',
+      'sdrrrrrrrrrrprds',
+      'slrrrrrqrrrrrrls',
+      'sdrrprrrrrrrrrds',
+      'slrrrrrrrrrqrrls',
+      'sdrrrrrrprrrrrds',
+      'slrrqrrrrrrrrrls',
+      'sdrrrrrrrrrrrrds',
+    ],
+  },
 }
 
 /** Letters that get no outline (sparkles and glows). */

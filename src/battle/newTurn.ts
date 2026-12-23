@@ -10,6 +10,7 @@ import { addLog, type Battle } from './battleState'
 import { wearDownBarriers } from './barrier'
 import { wearDownHaste } from './haste'
 import { meltIce } from './iceWall'
+import { isStructure } from './structures'
 import type { BattleUnit } from './units'
 
 /** MP comes back each turn: half the adventurer's resistance (Wisdom), rounded down. */
@@ -20,8 +21,13 @@ export function mpRegen(unit: BattleUnit): number {
 /** A new turn: everyone can move and act again, gets some MP back, Barriers and Haste wear down by a turn, and old ice melts. */
 export function startPlayerTurn(battle: Battle): Battle {
   const turn = battle.turn + 1
-  const units = wearDownHaste(wearDownBarriers(battle.units)).map((unit) => (unit.side === 'party' ? readyForNewTurn(unit) : unit))
+  const units = wearDownHaste(wearDownBarriers(battle.units)).map((unit) => (isReadiedEachTurn(unit) ? readyForNewTurn(unit) : unit))
   return addLog(meltIce({ ...battle, units, turn }), `Turn ${turn}.`)
+}
+
+/** True for the units the player moves: adventurers and troops, not the enemies, and not a cart or door (they never act). */
+function isReadiedEachTurn(unit: BattleUnit): boolean {
+  return unit.side === 'party' && !isStructure(unit)
 }
 
 /** An adventurer at the start of your turn: can walk and act again, with some MP back (never above their most). */

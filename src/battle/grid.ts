@@ -12,6 +12,8 @@
  * - lakes: nobody can walk onto them either, but shots and spells fly over.
  * - forests: anyone can walk there, and shots fly through, but whoever stands
  *   in the trees is harder to hit (see dodgeChance in combat.ts).
+ * - ramparts: a village's wall, only on the map of a village defense (see
+ *   fightMaps.ts). Like a lake, nobody can walk onto it but shots and spells fly over.
  */
 
 export interface Tile {
@@ -28,6 +30,11 @@ export interface BattleMap {
   lakes: Tile[]
   /** Forests: anyone can walk there, and standing in one makes physical hits easier to dodge. */
   forests: Tile[]
+  /**
+   * A village's wall (a village defense only): nobody can walk onto it, but shots and spells fly over it.
+   * Left out on every other map (quest battles and saves from before it existed), meaning none.
+   */
+  ramparts?: Tile[]
 }
 
 /** A short text name for a tile, like "2,5". Handy as a key in a Map or a Set. */
@@ -61,9 +68,14 @@ export function isForest(map: BattleMap, tile: Tile): boolean {
   return map.forests.some((forest) => sameTile(forest, tile))
 }
 
-/** True if nobody can walk onto the tile: a mountain or a lake. */
+/** True for a tile of a village's wall. */
+export function isRampart(map: BattleMap, tile: Tile): boolean {
+  return (map.ramparts ?? []).some((rampart) => sameTile(rampart, tile))
+}
+
+/** True if nobody can walk onto the tile: a mountain, a lake or a village wall. */
 export function isBlocked(map: BattleMap, tile: Tile): boolean {
-  return isWall(map, tile) || isLake(map, tile)
+  return isWall(map, tile) || isLake(map, tile) || isRampart(map, tile)
 }
 
 /** How many points to check along a line for each step it covers. More means fewer near misses at corners. */

@@ -439,6 +439,9 @@ body {
 .tile-forest { background-image: var(--highlight, linear-gradient(transparent, transparent)), url('/art/tiles/forest.svg'); }
 .tile-ice { background-image: url('/art/tiles/ice.svg'); cursor: default; }
 .tile-lake { background-image: var(--highlight, linear-gradient(transparent, transparent)), url('/art/tiles/lake.svg'); }
+/* A village's wall: nobody walks on it, but shots fly over (like a lake). The gateway is where a gate door stands (or stood). */
+.tile-rampart { background-image: var(--highlight, linear-gradient(transparent, transparent)), url('/art/tiles/rampart.svg'); }
+.tile-gate { background-image: var(--highlight, linear-gradient(transparent, transparent)), url('/art/tiles/gate.svg'); }
 
 .arrow-layer,
 .unit {
@@ -471,6 +474,11 @@ body {
 .gear-figure-weapon { right: -12%; bottom: 0; width: 62%; height: 72%; }
 .forecast-sprite { display: flex; flex-direction: column; }
 .unit-done { filter: grayscale(1) brightness(0.6); }
+/* A bandit is drawn with the hero layers (facing right), so it's turned round to face the party. */
+.unit-faces-left > .gear-figure { transform: scale(-1.35, 1.35); }
+/* The convoy's cart and a gate door fill their tile (no growing into the tile above), with a gold HP bar. */
+.unit-structure > .gear-figure { transform: none; }
+.unit-structure .unit-hp div { background: #f5c542; }
 /* A fallen ally, lying faded on the tile where they fell. */
 .unit-fallen { filter: grayscale(1); opacity: 0.4; }
 

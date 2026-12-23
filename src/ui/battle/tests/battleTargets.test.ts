@@ -76,6 +76,12 @@ describe('livingEnemy', () => {
     expect(livingEnemy(withFallen, 'a1')).toBeUndefined()
     expect(livingEnemy(withFallen, null)).toBeUndefined()
   })
+
+  it('also finds a standing cart or door (they can be clicked on to see what they are)', () => {
+    const door = testUnit({ id: 'door-1', structure: 'door', tile: { x: 3, y: 2 } })
+    expect(livingEnemy(testBattle([hero, door]), 'door-1')).toBe(door)
+    expect(livingEnemy(testBattle([hero, { ...door, hp: 0 }]), 'door-1')).toBeUndefined()
+  })
 })
 
 describe('unitOnTile', () => {
