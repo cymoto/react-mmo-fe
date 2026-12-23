@@ -426,7 +426,7 @@ describe('save format', () => {
       return { ...village, buildings: { ...village.buildings, garrison } }
     }
     const oldConvoy = { id: 'c1', village: 'v1', load: { copper: 5, gunpowder: 0, arrows: 0, reverence: 0, crystals: 0 }, leftAt: 0, arrivesAt: 10 }
-    const { fights: _f, nextFightNumber: _n, upkeepOwed: _u, ...oldGame } = fresh
+    const { fights: _f, nextFightNumber: _n, fightResult: _r, upkeepOwed: _u, ...oldGame } = fresh
     const oldSave = {
       ...oldGame,
       version: 29,
@@ -446,7 +446,13 @@ describe('save format', () => {
     expect(upgraded.map.convoys[0]).toEqual({ ...oldConvoy, troops: { rifleman: 0, guard: 0, mortarman: 0, priest: 0 }, roadCheckAt: null, frozenAt: null })
     expect(upgraded.fights).toEqual([])
     expect(upgraded.nextFightNumber).toBe(1)
+    expect(upgraded.fightResult).toBeNull()
     expect(upgraded.upkeepOwed).toBe(0)
+  })
+
+  it('reads a version 30 save from before the fight result was added, as having no result', () => {
+    const { fightResult: _r, ...game } = createNewGame(1000)
+    expect(readSave(JSON.stringify(game))?.fightResult ?? null).toBeNull()
   })
 
   it('gives null for a save with no list of fights', () => {

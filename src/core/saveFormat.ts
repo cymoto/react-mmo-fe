@@ -84,7 +84,17 @@ function hasMail(mail: unknown): boolean {
   return isRecord(mail) && Array.isArray(mail.letters)
 }
 
-/** The fights waiting for the player, the next fight's number, and the troop upkeep owed. */
+/**
+ * The fights waiting for the player, the next fight's number, the last fight's
+ * result (or null) and the troop upkeep owed. (A version 30 save made before
+ * the fight result was added has none, which reads as no result.)
+ */
 function hasFights(data: SaveData): boolean {
-  return Array.isArray(data.fights) && typeof data.nextFightNumber === 'number' && typeof data.upkeepOwed === 'number'
+  const result = data.fightResult
+  return (
+    Array.isArray(data.fights) &&
+    typeof data.nextFightNumber === 'number' &&
+    (result === undefined || result === null || isRecord(result)) &&
+    typeof data.upkeepOwed === 'number'
+  )
 }

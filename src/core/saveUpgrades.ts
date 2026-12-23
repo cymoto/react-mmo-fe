@@ -575,7 +575,7 @@ const OLD_GARRISON_PRICE_GROWTH = 2
  * Version 30 added garrison troops. A village now has one garrison at most,
  * so any extra garrisons are taken down and paid back at what they cost.
  * Every garrison starts at level 1 with no troops and no escort set, convoys
- * on the road carry no troops, and there are no fights or upkeep owed yet.
+ * on the road carry no troops, and there are no fights, fight result or upkeep owed yet.
  */
 function upgradeToVersion30(data: SaveData): SaveData {
   let refund = 0
@@ -591,6 +591,7 @@ function upgradeToVersion30(data: SaveData): SaveData {
     map: isRecord(map) ? { ...map, convoys: eachRecord(map.convoys, withNoEscort) } : map,
     fights: [],
     nextFightNumber: 1,
+    fightResult: null,
     upkeepOwed: 0,
   }
 }

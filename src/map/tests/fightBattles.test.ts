@@ -134,3 +134,25 @@ describe('a village defense', () => {
     expect(after.map.log.at(-1)).toBe('Raiders beat your troops and took everything Ashford had stored.')
   })
 })
+
+describe('the fight’s result, kept for the battle screen', () => {
+  it('there is none before a fight ends', () => {
+    expect(started(gameWithAmbush()).fightResult).toBeNull()
+  })
+
+  it('a won fight keeps what it was, where, that it was won, no troops lost, and the final board', () => {
+    const after = win(started(gameWithAmbush()))
+    expect(after.fightResult).toMatchObject({ fight: 'f1', kind: 'ambush', villageName: 'Ashford', result: 'won', troopsLost: noTroops() })
+    expect(after.fightResult?.battle.result).toBe('won')
+  })
+
+  it('a lost fight counts the troops that fell for good', () => {
+    const after = lose(started(gameWithDefense()), ['troop-guard-2'])
+    expect(after.fightResult).toMatchObject({ kind: 'defense', result: 'lost', troopsLost: { ...noTroops(), guard: 1 } })
+  })
+
+  it('dismissFightResult clears it', () => {
+    const after = applyAction(win(started(gameWithAmbush())), { type: 'dismissFightResult', player: LOCAL_PLAYER })
+    expect(after.fightResult).toBeNull()
+  })
+})

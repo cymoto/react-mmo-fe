@@ -48,6 +48,24 @@ export interface Fight {
 }
 
 /**
+ * How a fight ended, kept in the game state (state.fightResult) after the
+ * fight itself is gone, so the battle screen can show the final board, who
+ * won and which troops fell. The player clears it with dismissFightResult.
+ */
+export interface FightResult {
+  /** The id of the fight that ended, like "f2". */
+  fight: string
+  kind: FightKind
+  /** The name of the convoy's village, or of the village that was attacked. */
+  villageName: string
+  result: 'won' | 'lost'
+  /** The troops that fell for good (none when the fight was won: they all come home). */
+  troopsLost: TroopCounts
+  /** The battle as it ended, so the screen can still draw the board. */
+  battle: Battle
+}
+
+/**
  * Mixed into the dice's seed to give each new fight its own seed, without
  * rolling the dice (so making a fight doesn't change any later roll).
  * Any fixed number works, but it must never change, or saved fights would differ.

@@ -61,6 +61,8 @@ export function applyAction(state: GameState, action: Action): GameState {
       return setEscort(state, action)
     case 'startFight':
       return startFight(state, action)
+    case 'dismissFightResult':
+      return { ...state, fightResult: null }
     // The temporary test button (testResources.ts)
     case 'addTestResources':
       return addTestResources(state)

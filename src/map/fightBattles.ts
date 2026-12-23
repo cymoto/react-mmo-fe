@@ -14,7 +14,8 @@
  *   Lost: the convoy's load is lost (the convoy is gone), or the village
  *        loses everything it has stored. Troops that fell are gone for good;
  *        the ones still standing go home.
- *   Either way the fight and its letter are gone, with a line of map news.
+ *   Either way the fight and its letter are gone, with a line of map news,
+ *   and state.fightResult keeps how it ended for the battle screen.
  */
 import type { Battle } from '../battle/battleState'
 import { createAmbushBattle, createDefenseBattle, survivingTroops, type FightSetup } from '../battle/fightSetups'
@@ -25,10 +26,10 @@ import type { GameState } from '../core/gameState'
 import { SeededDice } from '../core/random'
 import { withoutFightLetter } from '../mail/fightLetters'
 import { unfrozen } from './convoys'
-import { fightInBattle, findFight, replaceFight, withoutFight, type Fight } from './fights'
+import { fightInBattle, findFight, replaceFight, withoutFight, type Fight, type FightResult } from './fights'
 import { garrisonLevel } from './garrison'
 import { emptyResources } from './resources'
-import { addTroops, takeUpTo } from './troopCounts'
+import { addTroops, takeUpTo, troopsMinus } from './troopCounts'
 import type { Village } from './villages'
 import { addMapLog, counted, findVillage, replaceVillage, type WorldMap } from './worldMap'
 
@@ -103,7 +104,13 @@ export function finishFight(state: GameState, fight: Fight, result: 'won' | 'los
   if (!village) return cleared
   const comingHome = result === 'won' ? fight.troops : standingTroops(fight)
   const map = fight.kind === 'ambush' ? afterAmbush(cleared.map, fight, village, result) : afterDefense(cleared.map, village, result)
-  return { ...cleared, map: troopsHome(map, fight, comingHome) }
+  return { ...cleared, map: troopsHome(map, fight, comingHome), fightResult: resultOf(fight, village, result, comingHome) }
+}
+
+/** What the battle screen shows once the fight is over: who won, the troops that fell for good, and the final board. */
+function resultOf(fight: Fight, village: Village, result: 'won' | 'lost', comingHome: TroopCounts): FightResult | null {
+  if (!fight.battle) return null
+  return { fight: fight.id, kind: fight.kind, villageName: village.name, result, troopsLost: troopsMinus(fight.troops, comingHome), battle: fight.battle }
 }
 
 /** The fight's troops still standing at the end of its battle (never more than went in). */

@@ -91,6 +91,12 @@ export interface SetEscortAction {
   player: string
 }
 
+/** The player has seen how the last fight's battle ended, so the battle screen closes. */
+export interface DismissFightResultAction {
+  type: 'dismissFightResult'
+  player: string
+}
+
 /** Start the battle of a fight waiting in the Mail (an ambushed convoy or an attacked village). Only one battle runs at a time. */
 export interface StartFightAction {
   type: 'startFight'
@@ -362,6 +368,7 @@ export type Action =
   | UpgradeGarrisonAction
   | SetEscortAction
   | StartFightAction
+  | DismissFightResultAction
   | DismissAwayEarningsAction
   | HireRecruitAction
   | DismissAdventurerAction

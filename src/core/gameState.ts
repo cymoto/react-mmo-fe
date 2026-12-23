@@ -11,7 +11,7 @@ import type { QuestOffer } from '../quests/questBoard'
 import type { ActiveQuest, QuestResult } from '../quests/questRun'
 import type { Supplies } from '../map/resources'
 import { newInbox, type Inbox } from '../mail/inbox'
-import type { Fight } from '../map/fights'
+import type { Fight, FightResult } from '../map/fights'
 import { SeededDice } from './random'
 import { STARTING_COPPER } from '../config/startingGame'
 
@@ -44,7 +44,7 @@ import { STARTING_COPPER } from '../config/startingGame'
  * Version 29 swapped the sword and shield for a lance and shield.
  * Version 30 added garrison troops: one garrison per village with a level,
  * troops at home and an escort setting, troops on convoys, fights waiting
- * for the player, and troop upkeep.
+ * for the player, how the last fight ended, and troop upkeep.
  */
 export const SAVE_VERSION = 30
 
@@ -101,6 +101,8 @@ export interface GameState {
   fights: Fight[]
   /** The number used for the next fight's id ("f1", "f2"...). */
   nextFightNumber: number
+  /** How the last fight's battle ended, shown once on the battle screen, or null (see map/fights.ts). */
+  fightResult: FightResult | null
   /** The part of a copper of troop upkeep owed but not paid yet (from 0 up to 1; see economy/upkeep.ts). */
   upkeepOwed: number
 }
@@ -144,6 +146,7 @@ export function createNewGame(now: number, seed: number = now): GameState {
     mail: newInbox(now, seed ^ MAIL_SEED_MIX),
     fights: [],
     nextFightNumber: 1,
+    fightResult: null,
     upkeepOwed: 0,
   }
 }
