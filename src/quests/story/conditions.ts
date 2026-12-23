@@ -16,8 +16,8 @@
  * you make every choice for the whole party, so every party member counts as voting for it.
  */
 import type { StoryContext } from './context'
-import { partyMembers, type PartyMember } from './party'
-import { findTargets } from './targets'
+import type { PartyMember } from './party'
+import { membersNamed } from './targets'
 import { statForCode } from './statCodes'
 import type { Condition } from './types'
 import { STAT_ROLL_AT_NEED, STAT_ROLL_CEILING, STAT_ROLL_FLOOR, STAT_ROLL_PER_POINT } from '../../config/quests'
@@ -25,12 +25,16 @@ import { STAT_ROLL_AT_NEED, STAT_ROLL_CEILING, STAT_ROLL_FLOOR, STAT_ROLL_PER_PO
 /** 'sure' checks a stat against its need; 'rolled' rolls the dice for it (see the top of this file). */
 export type CheckMode = 'sure' | 'rolled'
 
-type ConditionCheck = (condition: Record<string, unknown>, ctx: StoryContext, mode: CheckMode) => boolean
+/** A condition object's fields as loaded from JSON, like { stat: 'FAI', atLeast: 5, who: 'random' }. */
+export type ConditionFields = Record<string, unknown>
+
+/** Checks one kind of condition: true when it holds. */
+type ConditionCheck = (condition: ConditionFields, ctx: StoryContext, mode: CheckMode) => boolean
 
 /** Every kind of condition, by its name (the key that marks it, like "stat" or "hasTag"). */
 const CONDITIONS: Record<string, ConditionCheck> = {
   /** Sure: someone in "who" (default the party) has that stat at least / at most this much. Rolled: a stat roll. */
-  stat: (c, ctx, mode) => (mode === 'rolled' && isStatRoll(c) ? rollsUnder(ctx, () => statRollChanceOf(c, ctx)) : someoneHasStatInRange(c, ctx)),
+  stat: checkStat,
   /** A seeded roll with chance base + perPoint × the best of that stat in "who". */
   statChance: (c, ctx) => rollsUnder(ctx, () => statChanceOf(c, ctx)),
   /** A seeded coin flip that is true this share of the time. */
@@ -45,14 +49,18 @@ const CONDITIONS: Record<string, ConditionCheck> = {
   party: (c, ctx) => ctx.run.party.length >= Number(c.party),
   /** An earlier effect this quest gave the run this tag. */
   hasTag: (c, ctx) => ctx.run.tags.includes(String(c.hasTag)),
+  /** Every condition in the list holds (checked in order, stopping at the first that doesn't). */
   all: (c, ctx, mode) => conditionList(c.all).every((inner) => checkCondition(inner, ctx, mode)),
+  /** At least one condition in the list holds (checked in order, stopping at the first that does). */
   any: (c, ctx, mode) => conditionList(c.any).some((inner) => checkCondition(inner, ctx, mode)),
+  /** The condition inside doesn't hold. */
   not: (c, ctx, mode) => !checkCondition(c.not as Condition, ctx, mode),
 }
 
 /** True when the condition holds. An unknown condition is false (the loader reports those). */
 export function checkCondition(condition: Condition, ctx: StoryContext, mode: CheckMode = 'sure'): boolean {
   const name = conditionName(condition)
+  // conditionName already gives undefined for a string; the typeof check tells TypeScript it's an object below.
   if (!name || typeof condition === 'string') return false
   return CONDITIONS[name](condition, ctx, mode)
 }
@@ -68,13 +76,19 @@ export function isKnownCondition(condition: Condition): boolean {
   return conditionName(condition) !== undefined
 }
 
-/** The inner conditions of all/any, for the loader to check too. */
+/** The inner conditions of all/any/not, for the loader to check too. Empty for every other kind. */
 export function innerConditions(condition: Condition): Condition[] {
   if (typeof condition === 'string') return []
   if ('all' in condition) return conditionList(condition.all)
   if ('any' in condition) return conditionList(condition.any)
   if ('not' in condition) return [condition.not as Condition]
   return []
+}
+
+/** A stat condition: a dice roll inside an "if" when it has a need, otherwise a sure check of the party's stats. */
+function checkStat(c: ConditionFields, ctx: StoryContext, mode: CheckMode): boolean {
+  if (mode === 'rolled' && isStatRoll(c)) return rollsUnder(ctx, () => statRollChanceOf(c, ctx))
+  return someoneHasStatInRange(c, ctx)
 }
 
 /**
@@ -93,35 +107,32 @@ function conditionList(value: unknown): Condition[] {
   return Array.isArray(value) ? (value as Condition[]) : []
 }
 
-/** The party members a "who" names, using the same names as effect targets. Default: the party. */
-export function membersIn(who: unknown, ctx: StoryContext): PartyMember[] {
-  const ids = findTargets(typeof who === 'string' ? who : undefined, ctx)
-  return partyMembers(ctx).filter((member) => ids.includes(member.id))
-}
-
 /** The sure stat check: someone in "who" has the stat between "atLeast" and "atMost" (either can be left out). */
-function someoneHasStatInRange(c: Record<string, unknown>, ctx: StoryContext): boolean {
-  return membersIn(c.who, ctx).some((member) => statInRange(member, c))
+function someoneHasStatInRange(c: ConditionFields, ctx: StoryContext): boolean {
+  // "who" uses the same names as effect targets (see targets.ts). Left out, it's the whole party.
+  return membersNamed(c.who, ctx).some((member) => statInRange(member, c))
 }
 
-function statInRange(member: PartyMember, c: Record<string, unknown>): boolean {
+/** True when the member's stat (by its code in "stat") is at least "atLeast" and at most "atMost". */
+function statInRange(member: PartyMember, c: ConditionFields): boolean {
   const stat = statForCode(c.stat)
   if (!stat) return false
   const value = member.stats[stat]
+  // A missing limit is no limit: -Infinity and Infinity let every value through.
   const atLeast = typeof c.atLeast === 'number' ? c.atLeast : -Infinity
   const atMost = typeof c.atMost === 'number' ? c.atMost : Infinity
   return value >= atLeast && value <= atMost
 }
 
 /** base + perPoint × the best value of that stat in "who", kept between 0 and 1. */
-export function statChanceOf(c: Record<string, unknown>, ctx: StoryContext): number {
+export function statChanceOf(c: ConditionFields, ctx: StoryContext): number {
   const best = bestStatValue(c.statChance, c.who, ctx)
   const chance = Number(c.base ?? 0) + Number(c.perPoint ?? 0) * best
   return keepBetween(0, 1, chance)
 }
 
 /** True for a stat check that becomes a roll inside an "if": one with a need ("atLeast") and no upper limit. */
-export function isStatRoll(c: Record<string, unknown>): boolean {
+export function isStatRoll(c: ConditionFields): boolean {
   return typeof c.atLeast === 'number' && c.atMost === undefined
 }
 
@@ -130,9 +141,10 @@ export function isStatRoll(c: Record<string, unknown>): boolean {
  * stat, 10% more for each point over and 10% less for each point under, kept
  * between 5% and 95% (numbers in config/quests.ts).
  */
-export function statRollChanceOf(c: Record<string, unknown>, ctx: StoryContext): number {
+export function statRollChanceOf(c: ConditionFields, ctx: StoryContext): number {
   const best = bestStatValue(c.stat, c.who, ctx)
-  const chance = STAT_ROLL_AT_NEED + STAT_ROLL_PER_POINT * (best - Number(c.atLeast))
+  const pointsOverTheNeed = best - Number(c.atLeast)
+  const chance = STAT_ROLL_AT_NEED + STAT_ROLL_PER_POINT * pointsOverTheNeed
   return keepBetween(STAT_ROLL_FLOOR, STAT_ROLL_CEILING, chance)
 }
 
@@ -140,7 +152,8 @@ export function statRollChanceOf(c: Record<string, unknown>, ctx: StoryContext):
 function bestStatValue(code: unknown, who: unknown, ctx: StoryContext): number {
   const stat = statForCode(code)
   if (!stat) return 0
-  return Math.max(0, ...membersIn(who, ctx).map((member) => member.stats[stat]))
+  // The 0 in the list makes an empty "who" give 0 (Math.max of nothing would be -Infinity).
+  return Math.max(0, ...membersNamed(who, ctx).map((member) => member.stats[stat]))
 }
 
 /** The value, raised to `low` or lowered to `high` if it's outside them. */

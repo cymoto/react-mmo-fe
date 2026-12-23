@@ -1,13 +1,14 @@
 /**
  * The party on a quest, as the story sees it: each member's name, their stats
- * with the quest's bonuses added, and their quest HP.
+ * with the quest's bonuses added, and their quest HP. Also the words for the
+ * party's blanks in story text ({voters}, {voter}, {best_FAI} and friends).
  */
-import { findAdventurer } from '../../heroes/adventurers'
+import { findAdventurer, type Adventurer } from '../../heroes/adventurers'
 import { maxHp, STAT_NAMES, type StatName, type Stats } from '../../heroes/stats'
 import type { StoryContext } from './context'
 import type { Words } from './fillBlanks'
 import { nameList } from './nameList'
-import { STAT_CODES } from './statCodes'
+import { bestNameFor, STAT_CODES } from './statCodes'
 
 export interface PartyMember {
   id: string
@@ -18,21 +19,29 @@ export interface PartyMember {
   maxHp: number
 }
 
-/** The party members in the order they were picked. */
+/** What a party blank says if the party is somehow empty. */
+const NOBODY = 'The party'
+
+/** The party members in the order they were picked. An id that isn't hired (any more) is skipped. */
 export function partyMembers(ctx: StoryContext): PartyMember[] {
   const members: PartyMember[] = []
   for (const id of ctx.run.party) {
     const adventurer = findAdventurer(ctx.roster, id)
-    if (!adventurer) continue
-    members.push({
-      id,
-      name: adventurer.name,
-      stats: withBonus(adventurer.stats, ctx.run.statBonus[id] ?? {}),
-      hp: ctx.run.hp[id] ?? 0,
-      maxHp: maxHp(adventurer.stats, adventurer.level),
-    })
+    if (adventurer) members.push(memberOnTheQuest(adventurer, ctx))
   }
   return members
+}
+
+/** One adventurer as the story sees them: stats with the quest's bonus, and HP on the quest. */
+function memberOnTheQuest(adventurer: Adventurer, ctx: StoryContext): PartyMember {
+  const id = adventurer.id
+  return {
+    id,
+    name: adventurer.name,
+    stats: withBonus(adventurer.stats, ctx.run.statBonus[id] ?? {}),
+    hp: ctx.run.hp[id] ?? 0,
+    maxHp: maxHp(adventurer.stats, adventurer.level),
+  }
 }
 
 /** Stats with a quest bonus added to each, never below 0. */
@@ -64,18 +73,15 @@ export function partyWords(ctx: StoryContext): Words {
   const members = partyMembers(ctx)
   const words: Words = { voters: partyNames(members), voter: randomName(members, ctx) }
   for (const [code, stat] of Object.entries(STAT_CODES)) {
-    words[`best_${code}`] = bestAt(members, stat)?.name ?? NOBODY
+    words[bestNameFor(code)] = bestAt(members, stat)?.name ?? NOBODY
   }
   return words
 }
 
 /** One member's name, picked with the quest's dice. */
-function randomName(members: readonly { name: string }[], ctx: StoryContext): string {
+function randomName(members: readonly PartyMember[], ctx: StoryContext): string {
   return members.length === 0 ? NOBODY : ctx.dice.pickFrom(members).name
 }
-
-/** What a party blank says if the party is somehow empty. */
-const NOBODY = 'The party'
 
 /** Everyone's names, like "Mira, Bram and Tess", or NOBODY for an empty party. */
 function partyNames(members: readonly PartyMember[]): string {

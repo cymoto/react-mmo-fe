@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { makeTestAdventurer } from '../../../heroes/tests/testAdventurer'
-import { findTargets, isKnownTarget } from '../targets'
+import { findTargets, isKnownTarget, membersNamed } from '../targets'
 import { makeTestContext } from './testContext'
 
 const stats = { strength: 1, intelligence: 1, agility: 1, wisdom: 1, faith: 1, toughness: 1 }
@@ -50,5 +50,21 @@ describe('isKnownTarget', () => {
     expect(isKnownTarget('best_WIS')).toBe(true)
     expect(isKnownTarget('best_LUCK')).toBe(false)
     expect(isKnownTarget('pirate')).toBe(false)
+  })
+})
+
+describe('membersNamed', () => {
+  it('gives the party members a target names, as members with their names and stats', () => {
+    const ctx = makeTestContext([mira, bram])
+    expect(membersNamed('best_FAI', ctx).map((member) => member.name)).toEqual(['Mira'])
+    expect(membersNamed('strongest', ctx)[0].stats.strength).toBe(5)
+  })
+
+  it('gives the whole party, in pick order, when no target is given', () => {
+    expect(membersNamed(undefined, makeTestContext([bram, mira])).map((member) => member.id)).toEqual(['a2', 'a1'])
+  })
+
+  it('gives nobody for an unknown target', () => {
+    expect(membersNamed('pirate', makeTestContext([mira, bram]))).toEqual([])
   })
 })
