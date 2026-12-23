@@ -329,6 +329,16 @@
       ]
     },
     {
+      "id": "lance-and-shield",
+      "row": "swing",
+      "rows": [
+        "idle",
+        "walk",
+        "swing",
+        "cast"
+      ]
+    },
+    {
       "id": "mortar",
       "row": "shoot-gun",
       "rows": [
@@ -369,16 +379,6 @@
     },
     {
       "id": "short-sword",
-      "row": "swing",
-      "rows": [
-        "idle",
-        "walk",
-        "swing",
-        "cast"
-      ]
-    },
-    {
-      "id": "sword-and-shield",
       "row": "swing",
       "rows": [
         "idle",

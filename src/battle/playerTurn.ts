@@ -7,7 +7,7 @@
  * Acting greys the adventurer out until your next turn. Once everyone has
  * acted, or you press End turn, the enemies take their turn.
  *
- * During the enemy turn, a hit on an adventurer with a sword and shield
+ * During the enemy turn, a hit on an adventurer with a lance and shield
  * pauses for the parry arrow game; answerParry carries the turn on.
  *
  * A ranged attack comes with how the aiming game went (see aimAttempt.ts):

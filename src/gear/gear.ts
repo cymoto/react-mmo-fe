@@ -12,7 +12,7 @@
  *   away. Cloth (robes, vests, the combat suit) has no weight and costs no Agility.
  * - Robes and the combat suit raise a stat while worn.
  * - A dagger hits with Agility instead of Strength.
- * - A sword and shield lets its wearer parry (see battle/parry.ts).
+ * - A lance and shield lets its wearer parry (see battle/parry.ts).
  * - A bow and a musket hit from further away; a musket can't move and shoot in the same turn.
  * - A mortar hits with Wisdom from 5 to 10 tiles away and fires over
  *   mountains, but it can't move and shoot, and its holder can't dodge.
@@ -54,7 +54,7 @@ export interface GearInfo {
   attackStat?: StatName
   /** Weapons only: how far away it hits, in steps. 1 (next to you) unless it says otherwise. */
   range?: number
-  /** True for a sword and shield: the wearer can parry hits. */
+  /** True for a lance and shield: the wearer can parry hits. */
   parries?: boolean
   /** True for a musket: no shooting after walking in the same turn. */
   cantMoveAndShoot?: boolean

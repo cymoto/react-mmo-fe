@@ -150,14 +150,46 @@ function shortSword(canvas) {
   sparkle(canvas, ...f.at(f.length - 6, 4).map(Math.round), 4)
 }
 
-/** A sword and shield: the sword slanting behind a big kite shield with a gold rim and a teal emblem. */
-function swordAndShield(canvas) {
-  const f = frame([40, 80], [64, 6])
-  canvas.ellipse(...f.at(2), 3.5, 3.5, GOLD)
-  grip(canvas, f, 4, 15, 5, BLUE_WRAP)
-  canvas.polygon(f.points([[14, 11], [17, 11], [17, -11], [14, -11]]), GOLD)
-  blade(canvas, f, 17, f.length + 2, 8)
-  // The shield: gold rim, blue face, then the emblem and a shine.
+/**
+ * A lance and shield: a long wooden lance slanting behind a big kite shield.
+ * The lance has a blue-wrapped grip, a steel cone (the vamplate) guarding the
+ * hand, a wooden shaft, a teal pennant and a steel point. The shield has a
+ * gold rim and a teal emblem.
+ */
+function lanceAndShield(canvas) {
+  const f = frame([20, 82], [66, 3])
+  const tip = f.length + 1
+  drawLance(canvas, f, tip)
+  drawPennant(canvas, f, tip)
+  drawKiteShield(canvas)
+  sparkle(canvas, 60, 30, 3)
+}
+
+/** The lance along the ruler, from its gold butt cap up to the steel point at `tip`. */
+function drawLance(canvas, f, tip) {
+  canvas.ellipse(...f.at(2), 3, 3, GOLD)
+  grip(canvas, f, 3, 16, 5, BLUE_WRAP)
+  // The shaft: wide above the hand, thinner toward the point.
+  canvas.polygon(f.points([[22, 3], [tip - 17, 2], [tip - 17, -2], [22, -3]]), WOOD)
+  pen(canvas, f.at(24, 1.5), f.at(tip - 19, 1), WOOD.light)
+  // The vamplate: a steel cone that guards the hand, with a gold rim at its wide end.
+  canvas.polygon(f.points([[15, 7], [17, 7], [26, 3], [26, -3], [17, -7], [15, -7]]), STEEL)
+  canvas.polygon(f.points([[15, 7], [17, 7], [17, -7], [15, -7]]), GOLD)
+  pen(canvas, f.at(18, 5), f.at(25, 2), SHINE)
+  // An iron band where the point fits on, then the long steel point.
+  canvas.polygon(f.points([[tip - 19, 3], [tip - 16, 3], [tip - 16, -3], [tip - 19, -3]]), IRON)
+  canvas.polygon(f.points([[tip - 16, 3.5], [tip, 0], [tip - 16, -3.5]]), STEEL)
+  pen(canvas, f.at(tip - 15, 1.5), f.at(tip - 2, 0.3), SHINE)
+}
+
+/** A small teal swallow-tailed flag tied to the shaft just below the point. */
+function drawPennant(canvas, f, tip) {
+  const from = tip - 21
+  canvas.polygon(f.points([[from, 2], [from - 10, 2], [from - 12, 10], [from - 6, 6], [from - 2, 11]]), TEAL)
+}
+
+/** The kite shield in front of the weapon: gold rim, blue face, then the emblem and a shine. */
+function drawKiteShield(canvas) {
   const rim = [[6, 24], [44, 20], [46, 46], [26, 72], [6, 48]]
   const face = [[9, 27], [41, 23], [43, 45], [26, 67], [9, 46]]
   canvas.polygon(rim, GOLD)
@@ -167,7 +199,6 @@ function swordAndShield(canvas) {
   gem(canvas, 25, 40, 3.5, '#e8f4ff')
   pen(canvas, [12, 30], [20, 29], SHINE)
   pen(canvas, [11, 32], [11, 42], tint(SHIELD_BLUE.base, 0.45))
-  sparkle(canvas, 60, 14, 3)
 }
 
 /** A hunting bow: two curved wooden limbs with gold tips, a wrapped grip, the string, and an arrow across it. */
@@ -394,7 +425,7 @@ const WEAPONS = {
   'wooden-club': woodenClub,
   dagger,
   'short-sword': shortSword,
-  'sword-and-shield': swordAndShield,
+  'lance-and-shield': lanceAndShield,
   'hunting-bow': huntingBow,
   'oak-staff': oakStaff,
   'holy-mace': holyMace,

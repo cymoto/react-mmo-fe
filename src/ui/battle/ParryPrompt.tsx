@@ -1,6 +1,6 @@
 /**
  * The parry arrow game, shown inside the fight card (FightCard.tsx) when an
- * enemy attacks an adventurer holding a sword and shield. It's a row of
+ * enemy attacks an adventurer holding a lance and shield. It's a row of
  * quick-time beats, one per arrow: the attacker swings, ONE arrow shows, and
  * you press it (arrow keys or WASD, or tap the buttons) before its bar runs
  * out. Then the attacker swings again and the next arrow shows.

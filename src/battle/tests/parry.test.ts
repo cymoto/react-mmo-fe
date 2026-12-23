@@ -19,7 +19,7 @@ function pausedBattle() {
   return runEnemyPhase(makeTestBattle([guard, bram, skeleton, second]), dice())
 }
 
-describe('a hit on someone with a sword and shield', () => {
+describe('a hit on someone with a lance and shield', () => {
   it('pauses the enemy turn on the arrow game before the hit lands', () => {
     const paused = pausedBattle()
     expect(paused.parry).toMatchObject({ attackerId: 'e1', targetId: 'a1', enemiesLeft: ['e2'] })

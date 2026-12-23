@@ -19,7 +19,7 @@
  * attacking, and a powder keg blows up instead of hitting.
  *
  * An enemy priest heals instead of hitting when an ally is badly hurt, and
- * a hit on an adventurer with a sword and shield pauses the turn for the
+ * a hit on an adventurer with a lance and shield pauses the turn for the
  * parry arrow game (see parry.ts).
  */
 import { decideTurn, type AiPlan } from './ai/decideTurn'

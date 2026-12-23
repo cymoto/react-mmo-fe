@@ -70,7 +70,7 @@ export interface BattleUnit {
   /** How many tiles the unit can walk each turn. */
   moveRange: number
   spells: SpellId[]
-  /** True with a sword and shield: enemy hits on this unit bring up the parry arrow game (see parry.ts). */
+  /** True with a lance and shield: enemy hits on this unit bring up the parry arrow game (see parry.ts). */
   canParry: boolean
   /** True with a musket (or for an enemy rifleman): it can't attack on a turn it has walked. */
   cantMoveAndShoot: boolean

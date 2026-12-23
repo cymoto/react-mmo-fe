@@ -1,5 +1,5 @@
 /**
- * Parrying: an adventurer with a sword and shield can block an enemy's hit.
+ * Parrying: an adventurer with a lance and shield can block an enemy's hit.
  *
  * When an enemy swings or shoots at them (a physical attack; magic can't be
  * parried), the enemy turn pauses and the arrow game pops up above the

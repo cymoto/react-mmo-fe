@@ -388,6 +388,36 @@ describe('save format', () => {
     expect(readSave(JSON.stringify({ ...fresh, version: 27, questOffers: offers }))?.activeQuest).toBeNull()
   })
 
+  it('upgrades a version 28 save: every sword and shield becomes a lance and shield', () => {
+    const fresh = createNewGame(1000)
+    const hero = { ...makeTestAdventurer(), gear: { weapon: 'sword-and-shield', armor: 'padded-vest', secondary: null } }
+    const recruit = { ...makeTestAdventurer({ id: 'a2' }), gear: { weapon: 'sword-and-shield', armor: null, secondary: null } }
+    const unit = { id: 'a1', weapon: 'sword-and-shield', spareWeapon: { weapon: 'sword-and-shield', attack: 3 } }
+    const quest = { id: 'q1', event: { title: 'x', text: 'y', choices: [], setup: '', aftermath: '' }, battle: { units: [unit] } }
+    const oldSave = {
+      ...fresh,
+      version: 28,
+      stash: ['sword-and-shield', 'dagger', 'sword-and-shield'],
+      adventurers: [hero],
+      recruits: [recruit],
+      activeQuest: quest,
+      questResult: { cameHome: true, loot: 'sword-and-shield' },
+    }
+    const upgraded = readSave(JSON.stringify(oldSave))!
+    expect(upgraded.version).toBe(SAVE_VERSION)
+    expect(upgraded.stash).toEqual(['lance-and-shield', 'dagger', 'lance-and-shield'])
+    expect(upgraded.adventurers[0].gear).toEqual({ weapon: 'lance-and-shield', armor: 'padded-vest', secondary: null })
+    expect(upgraded.recruits[0].gear.weapon).toBe('lance-and-shield')
+    expect(upgraded.activeQuest?.battle?.units[0]).toMatchObject({ weapon: 'lance-and-shield', spareWeapon: { weapon: 'lance-and-shield', attack: 3 } })
+    expect(upgraded.questResult?.loot).toBe('lance-and-shield')
+  })
+
+  it('upgrades a version 28 save with nothing to rename and leaves it as it was', () => {
+    const fresh = createNewGame(1000)
+    const upgraded = readSave(JSON.stringify({ ...fresh, version: 28 }))!
+    expect(upgraded).toEqual(fresh)
+  })
+
   it('gives null for a save with no inbox', () => {
     const { mail: _mail, ...game } = createNewGame(1000)
     expect(readSave(JSON.stringify(game))).toBeNull()

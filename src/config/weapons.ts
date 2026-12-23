@@ -23,8 +23,9 @@ export const WEAPONS = {
   'wooden-club': { name: 'Wooden club', slot: 'weapon', price: 500, needs: {}, bonus: { attack: 1 } },
   dagger: { name: 'Dagger', slot: 'weapon', price: 1_500, needs: { agility: 3 }, bonus: { attack: 2 }, attackStat: 'agility' },
   'short-sword': { name: 'Short sword', slot: 'weapon', price: 2_000, needs: { strength: 3 }, bonus: { attack: 3 } },
-  'sword-and-shield': {
-    name: 'Sword and shield',
+  // A lance and shield: the shield is what lets its holder parry. The lance only reaches 1 tile, like a sword.
+  'lance-and-shield': {
+    name: 'Lance and shield',
     slot: 'weapon',
     price: 4_000,
     needs: { strength: 3, toughness: 2 },

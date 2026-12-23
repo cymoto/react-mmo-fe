@@ -39,8 +39,10 @@ import { STARTING_COPPER } from '../config/startingGame'
  * Version 25 added setup and aftermath lines to quest events.
  * Version 26 added the mail inbox (trade offers from other kingdoms).
  * Version 27 added next-battle buffs and tougher or weaker enemies from quest events.
+ * Version 28 added challenge ratings to quests.
+ * Version 29 swapped the sword and shield for a lance and shield.
  */
-export const SAVE_VERSION = 28
+export const SAVE_VERSION = 29
 
 /** What happened while the game was closed, shown once on Home. */
 export interface AwayEarnings {

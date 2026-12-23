@@ -136,8 +136,8 @@ describe('weapons with special rules', () => {
     expect(GEAR['great-axe'].bonus.attack).toBe(Math.max(...weaponAttacks))
   })
 
-  it('a sword and shield can parry; a bow needs Agility; a musket needs Wisdom, reaches far and can’t move and shoot', () => {
-    expect(GEAR['sword-and-shield'].parries).toBe(true)
+  it('a lance and shield can parry; a bow needs Agility; a musket needs Wisdom, reaches far and can’t move and shoot', () => {
+    expect(GEAR['lance-and-shield'].parries).toBe(true)
     expect(GEAR["hunting-bow"].needs.agility!).toBeGreaterThan(0)
     expect(GEAR.musket.needs.wisdom!).toBeGreaterThan(0)
     expect(GEAR.musket.cantMoveAndShoot).toBe(true)
@@ -239,7 +239,7 @@ describe('describeBonus', () => {
     expect(describeBonus('wooden-club')).toBe('+1 attack')
     expect(describeBonus('cleric-robes')).toBe('+1 armor, +2 Faith')
     expect(describeBonus('plate-armor')).toBe('+7 armor, heavy armor, -5 Agility')
-    expect(describeBonus('sword-and-shield')).toBe('+3 attack, +1 armor, can parry')
+    expect(describeBonus('lance-and-shield')).toBe('+3 attack, +1 armor, can parry')
   })
 
   it('describes reach and ammo, with "arrow" for one and the same word for any gunpowder', () => {
