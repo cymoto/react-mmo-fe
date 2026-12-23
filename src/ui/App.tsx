@@ -36,7 +36,7 @@ export function App() {
       </header>
       {/* The screen's pixel-art scene sits behind its panel (see index.css, .screen-art). */}
       <div className="screen-art" style={screenArtStyle(screen)}>
-        <CurrentScreen screen={screen} game={game} />
+        <CurrentScreen screen={screen} game={game} onPick={setScreen} />
       </div>
     </main>
   )
@@ -51,8 +51,8 @@ function screenArtStyle(screen: ScreenName): CSSProperties {
   return { '--screen-art': `url('${backgroundFor(screen)}')` } as CSSProperties
 }
 
-/** The screen for the open tab. Only that one is drawn; the others aren't on the page at all. */
-function CurrentScreen({ screen, game }: { screen: ScreenName; game: Game }) {
+/** The screen for the open tab. Only that one is drawn; the others aren't on the page at all. `onPick` lets a screen open another tab. */
+function CurrentScreen({ screen, game, onPick }: { screen: ScreenName; game: Game; onPick: (screen: ScreenName) => void }) {
   switch (screen) {
     case 'Home':
       return <HomeScreen game={game} />
@@ -71,7 +71,7 @@ function CurrentScreen({ screen, game }: { screen: ScreenName; game: Game }) {
     case 'Quests':
       return <QuestScreen game={game} />
     case 'Mail':
-      return <MailScreen game={game} />
+      return <MailScreen game={game} onOpenMap={() => onPick('Map')} />
     case 'Info':
       return <InfoScreen />
     case 'Settings':

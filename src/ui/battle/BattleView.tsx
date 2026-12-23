@@ -1,10 +1,11 @@
 /**
- * The battle screen at a quest's battle stop: what to do now, the grid
+ * The battle screen, for a quest's battle stop or a garrison fight (an
+ * ambushed convoy or a village under attack): what to do now, the grid
  * (with the picked adventurer's info on its left, a clicked enemy's on its
  * right, and the attack forecast over it), the adventurer's menu, the party's HP, MP
  * and Divinity, End turn, and the battle log.
  *
- * The battle itself lives in the game state (quest.battle), so it's saved and the rules
+ * The battle itself lives in the game state (quest.battle, or the fight's battle), so it's saved and the rules
  * change it. What the player is in the middle of doing (who's picked, where the mouse is)
  * is screen state, held by useBattleControls and handed down to every part as `controls`.
  */
@@ -15,10 +16,10 @@ import type { BattleUnit } from '../../battle/units'
 import type { Adventurer } from '../../heroes/adventurers'
 import { findAdventurer } from '../../heroes/adventurers'
 import { SUPPLY_KINDS } from '../../map/resources'
-import type { ActiveQuest } from '../../quests/questRun'
 import { ResourceAmounts } from '../map/ResourceIcon'
 import type { Game } from '../useGame'
 import { ActionMenu } from './ActionMenu'
+import type { BattleOwner } from './battleOwner'
 import { BattleBoard } from './BattleBoard'
 import { isMenuOpen } from './battleModes'
 import { enemyTurnOrderText, poolsText, statusLine } from './battleText'
@@ -29,8 +30,9 @@ import { useBattleControls, type BattleControls } from './useBattleControls'
 /** How many log lines to show, newest last. */
 const LOG_SHOWN = 6
 
-export function BattleView({ game, quest, battle }: { game: Game; quest: ActiveQuest; battle: Battle }) {
-  const controls = useBattleControls(game, quest, battle)
+/** `owner` says whose battle it is (the quest's or a fight's), so each command goes to the right one. */
+export function BattleView({ game, owner, battle }: { game: Game; owner: BattleOwner; battle: Battle }) {
+  const controls = useBattleControls(game, owner, battle)
   useEscapeGoesBack(controls)
   const fighting = battle.result === 'fighting'
   const showMenu = fighting && controls.selected && isMenuOpen(controls.mode)
@@ -52,7 +54,8 @@ export function BattleView({ game, quest, battle }: { game: Game; quest: ActiveQ
       </div>
       {showMenu && <ActionMenu unit={controls.selected!} battle={battle} controls={controls} />}
       <PartyBars battle={battle} />
-      <SuppliesLine battle={battle} />
+      {/* A fight brings plenty of its own supplies (see battle/fightSetups.ts), so only a quest's are worth showing. */}
+      {owner.kind === 'quest' && <SuppliesLine battle={battle} />}
       {fighting && <TurnBar battle={battle} controls={controls} />}
       <BattleLog lines={battle.log} />
     </div>

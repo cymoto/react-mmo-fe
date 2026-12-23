@@ -1,0 +1,50 @@
+/**
+ * Words for garrison fights (an ambushed convoy, or a village under attack;
+ * see src/map/fights.ts) on the Mail, battle and Home screens.
+ */
+import type { Fight, FightKind, FightResult } from '../map/fights'
+import { fightInBattle } from '../map/fights'
+import type { TroopCounts } from '../config/troops'
+import { hasAnyTroops } from '../map/troopCounts'
+import { troopCountsText } from './troopWords'
+import { countOf } from './wording'
+
+/** The battle screen's heading: "Ambush on the road from Ashford" or "Defend Ashford". */
+export function fightTitle(kind: FightKind, villageName: string): string {
+  return kind === 'ambush' ? `Ambush on the road from ${villageName}` : `Defend ${villageName}`
+}
+
+/** What winning or losing the fight meant, in one line. */
+export function fightResultLine(result: FightResult): string {
+  const place = result.villageName
+  if (result.result === 'won') {
+    return result.kind === 'ambush' ? `You won! The convoy from ${place} rolls on.` : `You won! The raiders are driven out of ${place}.`
+  }
+  return result.kind === 'ambush' ? `You lost. Raiders took the convoy from ${place}.` : `You lost. Raiders took everything ${place} had stored.`
+}
+
+/** "No troops were lost." or "Lost for good: 1 Guard." */
+export function troopsLostLine(lost: TroopCounts): string {
+  return hasAnyTroops(lost) ? `Lost for good: ${troopCountsText(lost)}.` : 'No troops were lost.'
+}
+
+/** Like "1 convoy ambushed and 2 villages under attack. Open your Mail to fight.", or null with no fights waiting. */
+export function fightsWaitingLine(fights: readonly Fight[]): string | null {
+  const ambushes = fights.filter((fight) => fight.kind === 'ambush').length
+  const attacks = fights.length - ambushes
+  const parts: string[] = []
+  if (ambushes > 0) parts.push(`${countOf(ambushes, 'convoy')} ambushed`)
+  if (attacks > 0) parts.push(`${countOf(attacks, 'village')} under attack`)
+  if (parts.length === 0) return null
+  return `${parts.join(' and ')}. Open your Mail to fight.`
+}
+
+/**
+ * What a fight letter's button says: "Fight" to start its battle, "Back to
+ * the battle" once it's started, or "Another battle is on" while another
+ * fight's battle runs (only one runs at a time, so that button is greyed out).
+ */
+export function fightButtonText(fight: Fight, fights: readonly Fight[]): string {
+  if (fight.battle) return 'Back to the battle'
+  return fightInBattle(fights) ? 'Another battle is on' : 'Fight'
+}

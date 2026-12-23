@@ -9,7 +9,7 @@
  * "transition" slides them smoothly between ticks.
  */
 import { KINGDOM_SPOT, MAP_HEIGHT, MAP_WIDTH, VILLAGE_SPOTS } from '../../config/map'
-import { convoyProgress, type Convoy } from '../../map/convoys'
+import { convoyProgress, isFrozen, type Convoy } from '../../map/convoys'
 import { RESOURCE_KINDS } from '../../map/resources'
 import { villageRates, type Village } from '../../map/villages'
 import type { WorldMap } from '../../map/worldMap'
@@ -119,18 +119,33 @@ function VillageOnMap({
   )
 }
 
-/** A convoy cart partway along its road. Clicking it shows what it carries and when it arrives. */
+/**
+ * A convoy cart partway along its road. Clicking it shows what it carries, its escort and when it arrives.
+ * An ambushed (frozen) cart stays where it stopped, with a red glow and a "!" over it.
+ */
 function ConvoyOnMap({ convoy, map, onPick }: { convoy: Convoy; map: WorldMap; onPick: (id: string) => void }) {
   const index = map.villages.findIndex((village) => village.id === convoy.village)
   // A convoy from a village that's no longer on the map has no road to be drawn on.
   if (index < 0) return null
   const from = VILLAGE_SPOTS[index]
-  const label = `A convoy from ${map.villages[index].name}`
+  const frozen = isFrozen(convoy)
+  const label = `A convoy from ${map.villages[index].name}${frozen ? ', ambushed' : ''}`
   // Turn the cart to face the way it's going (the picture faces right).
   const flip = convoyFacesLeft(from) ? { transform: 'scaleX(-1)' } : undefined
   return (
-    <button type="button" className="map-convoy" title={label} onClick={() => onPick(convoy.id)} style={placeAt(convoySpot(from, convoyProgress(convoy, map.clock)))}>
+    <button
+      type="button"
+      className={frozen ? 'map-convoy map-convoy-frozen' : 'map-convoy'}
+      title={label}
+      onClick={() => onPick(convoy.id)}
+      style={placeAt(convoySpot(from, convoyProgress(convoy, map.clock)))}
+    >
       <img src="/art/map/convoy.svg" alt={label} style={flip} />
+      {frozen && (
+        <span className="map-convoy-alert" aria-hidden="true">
+          !
+        </span>
+      )}
     </button>
   )
 }

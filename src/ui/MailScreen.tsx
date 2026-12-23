@@ -1,22 +1,33 @@
 /**
- * The Mail tab: trade offers from other kingdoms, newest first.
+ * The Mail tab: letters about fights at the top (an ambushed convoy, or a
+ * village under attack), then trade offers from other kingdoms, newest first.
  *
- * Each offer shows who sent it, what they give, what they want, and how long
- * until they take it back, with Accept and Deny buttons. The rules for offers
- * live in src/mail/; this file only draws them and sends the player's choice.
+ * - A fight letter says what's at stake and has a Fight button. While that
+ *   fight's battle is on (and until its result has been seen), the Mail tab
+ *   shows the battle instead of the letters (see FightBattle.tsx).
+ * - Each offer shows who sent it, what they give, what they want, and how
+ *   long until they take it back, with Accept and Deny buttons.
+ * The rules live in src/mail/ and src/map/fights.ts; this file only draws
+ * them and sends the player's choice.
  */
 import { useEffect } from 'react'
 import { LOCAL_PLAYER } from '../core/actions'
 import { formatCoins } from '../economy/coins'
+import { isFightLetter } from '../mail/fightLetters'
 import { isTradeOffer, unreadCount } from '../mail/inbox'
 import { cantAcceptReason, type Goods, type TradeOffer } from '../mail/tradeOffers'
 import { RESOURCE_LABELS } from '../map/resources'
 import { secondsUntil } from './countdowns'
+import { FightBattle } from './FightBattle'
+import { FightLetterCard } from './FightLetterCard'
+import { fightOnScreen } from './fightOnScreen'
+import { fightTitle } from './fightText'
 import { formatDuration } from './formatDuration'
 import { ResourceAmount } from './map/ResourceIcon'
 import type { Game } from './useGame'
 
-export function MailScreen({ game }: { game: Game }) {
+/** `onOpenMap` switches to the Map tab (for the button after a fight). */
+export function MailScreen({ game, onOpenMap }: { game: Game; onOpenMap: () => void }) {
   const { state, send } = game
   const unread = unreadCount(state.mail)
 
@@ -26,19 +37,47 @@ export function MailScreen({ game }: { game: Game }) {
     if (unread > 0) send({ type: 'markMailRead', player: LOCAL_PLAYER })
   }, [unread, send])
 
-  // filter() makes a copy (so reverse() doesn't change the list in the state) with only the trade offers.
-  // Letters about fights (see mail/fightLetters.ts) aren't drawn here yet.
-  const newestFirst = state.mail.letters.filter(isTradeOffer).reverse()
+  // A fight's battle under way (or just over) takes over the tab.
+  const shown = fightOnScreen(state)
+  if (shown) {
+    const title = 'result' in shown ? fightTitle(shown.result.kind, shown.result.villageName) : fightTitle(shown.fight.kind, shown.villageName)
+    return (
+      <section className="panel" aria-label={title}>
+        <h2>Battle</h2>
+        <FightBattle game={game} shown={shown} onOpenMap={onOpenMap} />
+      </section>
+    )
+  }
+  return <Letters game={game} />
+}
+
+/** The fight letters (newest first) and then the trade offers (newest first). */
+function Letters({ game }: { game: Game }) {
+  const { letters } = game.state.mail
+  // filter() makes a copy (so reverse() doesn't change the list in the state) with only one kind of letter.
+  const fights = letters.filter(isFightLetter).reverse()
+  const offers = letters.filter(isTradeOffer).reverse()
 
   return (
     <section className="panel" aria-labelledby="mail-title">
       <h2 id="mail-title">Mail</h2>
+      {fights.length > 0 && (
+        <>
+          <h3 className="section-title">Fights waiting</h3>
+          <ul className="shop-list">
+            {fights.map((letter) => (
+              <FightLetterCard key={letter.id} letter={letter} game={game} />
+            ))}
+          </ul>
+        </>
+      )}
+      <h3 className="section-title">Trade offers</h3>
       <p className="shop-detail">Other kingdoms send trade offers now and then. Each one is taken back after a while.</p>
-      {newestFirst.length === 0 ? (
-        <p className="shop-detail">No mail right now.</p>
+      {offers.length === 0 ? (
+        <p className="shop-detail">No offers right now.</p>
       ) : (
         <ul className="shop-list">
-          {newestFirst.map((offer) => (
+          {offers.map((offer) => (
             <TradeOfferCard key={offer.id} offer={offer} game={game} />
           ))}
         </ul>

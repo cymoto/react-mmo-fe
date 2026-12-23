@@ -1,13 +1,16 @@
 /**
  * The panel for the village the player clicked: what it has stored, its
- * buildings (with a Build button for each), its stockpile, its raid chances,
- * and any festival, sickness or grateful mood going on.
+ * buildings (with a Build button for each), its garrison (once built), its
+ * stockpile, its raid chances, and any festival, sickness or grateful mood going on.
  */
+import { useState } from 'react'
 import { BUILDINGS } from '../../config/buildings'
-import { CONVOY_MIN_TRIP_SECONDS, GARRISON_RAID_KEEP, STABLE_TRIP_KEEP } from '../../config/map'
+import { CONVOY_MIN_TRIP_SECONDS, STABLE_TRIP_KEEP } from '../../config/map'
 import { LOCAL_PLAYER } from '../../core/actions'
 import { formatCoins } from '../../economy/coins'
-import { defenseChance, roadRaidChance, villageRaidChance } from '../../map/raids'
+import { isUnderAttack } from '../../map/fights'
+import { garrisonLevel, hasGarrison } from '../../map/garrison'
+import { roadRaidChance, villageRaidChance } from '../../map/raids'
 import { BUILDING_KINDS, RESOURCE_KINDS, RESOURCE_LABELS, type BuildingKind, type ResourceKind } from '../../map/resources'
 import { buildingCost, type Village } from '../../map/villages'
 import { describeMood } from '../../map/villageMoods'
@@ -16,14 +19,19 @@ import { formatDuration } from '../formatDuration'
 import type { Game } from '../useGame'
 import { formatPercent } from '../wording'
 import { buildingPreview } from './buildingPreview'
+import { GarrisonPanel } from './GarrisonPanel'
 import { rateText } from './rateText'
 import { ResourceAmounts, ResourceIcon } from './ResourceIcon'
 
 export function VillagePanel({ game, village }: { game: Game; village: Village }) {
   const { clock } = game.state.map
+  // Whether the garrison's own panel is open. Screen state only (not saved).
+  const [garrisonOpen, setGarrisonOpen] = useState(false)
+  const showGarrison = garrisonOpen && hasGarrison(village)
   return (
     <div className="village-panel">
       <h3>{village.name}</h3>
+      {isUnderAttack(game.state.fights, village.id) && <p className="under-attack">Under attack: defend it from your Mail.</p>}
       {village.mood && <p className={`village-mood village-mood-${village.mood.kind}`}>{describeMood(village.mood, clock)}</p>}
       <p className="shop-detail">
         Stored:{' '}
@@ -34,12 +42,18 @@ export function VillagePanel({ game, village }: { game: Game; village: Village }
         Next convoy in {formatDuration(secondsUntilNextConvoy(clock))}, with everything above the stockpile.
       </p>
       {village.banditCamp && <BanditCampWarning />}
-      <RaidOdds village={village} />
+      {/* Once the garrison is built, its panel shows the raid chances (with what the troops do about them). */}
+      {!hasGarrison(village) && <RaidOdds village={village} />}
       <ul className="shop-list">
-        {BUILDING_KINDS.map((kind) => (
-          <BuildingCard key={kind} game={game} village={village} kind={kind} />
-        ))}
+        {BUILDING_KINDS.map((kind) =>
+          kind === 'garrison' && hasGarrison(village) ? (
+            <GarrisonCard key={kind} village={village} open={showGarrison} onToggle={() => setGarrisonOpen(!showGarrison)} />
+          ) : (
+            <BuildingCard key={kind} game={game} village={village} kind={kind} />
+          ),
+        )}
       </ul>
+      {showGarrison && <GarrisonPanel game={game} village={village} />}
       <Stockpile game={game} village={village} />
     </div>
   )
@@ -52,28 +66,46 @@ function BanditCampWarning() {
   )
 }
 
-/** The chance of a raid on the village and its road, and of beating one off. */
+/** The chance of a raid on a village with no garrison, and what a raid does with no troops to stop it. */
 function RaidOdds({ village }: { village: Village }) {
   return (
     <p className="shop-detail">
-      Raid chance: {formatPercent(villageRaidChance(village))} each time its convoy leaves, {formatPercent(roadRaidChance(village))} for each convoy. Beats off a
-      raid {formatPercent(defenseChance(village))} of the time.
+      Raid chance: {formatPercent(villageRaidChance(village))} each time its convoy leaves, {formatPercent(roadRaidChance(village))} for each convoy. With no
+      troops, a raid takes everything stored here and a robbed convoy loses its load. A garrison can hire troops to stop them.
     </p>
   )
 }
 
-/** How much a share (like GARRISON_RAID_KEEP = 0.8, "keeps 80%") takes away, as a whole percent: 0.8 -> 20. */
+/** How much a share (like STABLE_TRIP_KEEP = 0.9, "keeps 90%") takes away, as a whole percent: 0.9 -> 10. */
 function percentCut(keep: number): number {
   return Math.round((1 - keep) * 100)
 }
 
 /** What a building that makes nothing does instead, in words (the numbers come from src/config/map.ts). */
 const HELPS: Partial<Record<BuildingKind, string>> = {
-  garrison: `Each one cuts the raid chance on the village and its road by ${percentCut(GARRISON_RAID_KEEP)}%`,
+  garrison: 'Hires troops to guard the village and ride with its convoys, and makes raids less likely. One per village',
   stable: `Each one makes this village's convoys ${percentCut(STABLE_TRIP_KEEP)}% faster (never under ${CONVOY_MIN_TRIP_SECONDS / 60} minutes)`,
 }
 
-/** One building: how many there are, what each makes (or, for a garrison or stable, what one more would change), its price and a Build button. */
+/**
+ * The Garrison's card once it's built: its level and a button to open (or
+ * close) the garrison's own panel, where troops are hired and set as escorts.
+ */
+function GarrisonCard({ village, open, onToggle }: { village: Village; open: boolean; onToggle: () => void }) {
+  return (
+    <li className="shop-card">
+      <div>
+        <h3>{BUILDINGS.garrison.name}</h3>
+        <p className="shop-detail">Built, level {garrisonLevel(village)}. Hire troops and pick each convoy's escort inside.</p>
+      </div>
+      <button type="button" className="buy-button" onClick={onToggle} aria-expanded={open}>
+        {open ? 'Close garrison' : 'Open garrison'}
+      </button>
+    </li>
+  )
+}
+
+/** One building: how many there are, what each makes (or, for a garrison or stable, what it does), its price and a Build button. */
 function BuildingCard({ game, village, kind }: { game: Game; village: Village; kind: BuildingKind }) {
   const info = BUILDINGS[kind]
   const cost = buildingCost(village, kind)
@@ -106,7 +138,7 @@ function BuildingCard({ game, village, kind }: { game: Game; village: Village; k
   )
 }
 
-/** How much of each resource the village keeps when its convoy leaves. More stored means a better chance against raiders. */
+/** How much of each resource the village keeps when its convoy leaves (a raid that gets past its troops takes what's stored). */
 function Stockpile({ game, village }: { game: Game; village: Village }) {
   const set = (resource: ResourceKind, amount: number) =>
     game.send({ type: 'setStockpile', village: village.id, resource, amount, player: LOCAL_PLAYER })

@@ -5,11 +5,13 @@ import { BASE_COPPER_PER_SECOND, copperPerSecond, villagesPerSecond } from '../e
 import { SUPPLY_KINDS } from '../map/resources'
 import { awayEventLines, hasAwayNews } from './awayReport'
 import { CoinDisplay } from './CoinDisplay'
+import { fightsWaitingLine } from './fightText'
 import { ResourceAmounts } from './map/ResourceIcon'
 import type { Game } from './useGame'
 
 /**
- * The home screen: your coins and supplies, how fast coins come in, and what happened on the map while you were away.
+ * The home screen: your coins and supplies, how fast coins come in, what happened on the map while you were away,
+ * and any ambushes or attacks waiting for you in the Mail.
  *
  * Like every screen, it gets `game` from useGame (see useGame.ts): `game.state` to read and
  * `game.send` to ask the rules to do something. It keeps no state of its own.
@@ -22,6 +24,7 @@ export function HomeScreen({ game }: { game: Game }) {
     <section className="panel" aria-labelledby="home-title">
       <h2 id="home-title">Home</h2>
       {state.awayEarnings && hasAwayNews(state.awayEarnings) && <AwayNotice earnings={state.awayEarnings} onDismiss={dismiss} />}
+      <FightsWaiting state={state} />
       <CoinDisplay copper={state.copper} />
       <KingdomSupplies state={state} />
       <p className="income">
@@ -33,6 +36,17 @@ export function HomeScreen({ game }: { game: Game }) {
         +100 all resources (test)
       </button>
     </section>
+  )
+}
+
+/** A red line while convoys are ambushed or villages attacked, like "1 convoy ambushed. Open your Mail to fight." */
+function FightsWaiting({ state }: { state: GameState }) {
+  const line = fightsWaitingLine(state.fights)
+  if (!line) return null
+  return (
+    <p className="under-attack" role="status">
+      {line}
+    </p>
   )
 }
 

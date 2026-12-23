@@ -1,5 +1,5 @@
 /**
- * The encyclopedia: every weapon, armor, spell, miracle and enemy kind, with
+ * The encyclopedia: every weapon, armor, spell, miracle, garrison troop and enemy kind, with
  * what it does, as plain lines of text for the Info tab.
  *
  * It's built straight from the config files (src/config/), so changing a
@@ -15,6 +15,11 @@ import { formatCoins } from '../economy/coins'
 import { describeBonus, gearInfo, type GearId } from '../gear/gear'
 import { describeStatNeeds } from '../heroes/stats'
 import { gearInSection, spellsOfSchool } from '../gear/storeSections'
+import { TROOP_PRICES, TROOP_UPKEEP_PER_DAY } from '../config/garrison'
+import { TROOP_KINDS, type TroopKind } from '../config/troops'
+import { TROOP_LOADOUTS } from '../config/troopStats'
+import { currentMoveRange } from '../battle/haste'
+import { troopUnit } from '../battle/troops'
 import { DEFAULT_CHALLENGE_RATING, DEFENSE_PER_CR, HP_GROWTH_PER_CR, POWER_PER_CR } from '../config/challengeRating'
 
 /** One thing in the encyclopedia: its id (the screen uses it to find the picture), name and facts. */
@@ -25,10 +30,10 @@ export interface InfoEntry {
 }
 
 export interface InfoSection {
-  id: 'melee' | 'ranged' | 'secondary' | 'armor' | 'spells' | 'miracles' | 'enemies'
+  id: 'melee' | 'ranged' | 'secondary' | 'armor' | 'spells' | 'miracles' | 'troops' | 'enemies'
   title: string
   /** What kind of picture the entries have, so the screen knows where to find it. */
-  art: 'gear' | 'spell' | 'enemy'
+  art: 'gear' | 'spell' | 'troop' | 'enemy'
   entries: InfoEntry[]
   /** A line under the heading that explains the whole section, or left out. */
   intro?: string
@@ -43,6 +48,13 @@ export function infoSections(): InfoSection[] {
     { id: 'armor', title: 'Armor', art: 'gear', entries: gearInSection('armor').map(gearEntry) },
     { id: 'spells', title: 'Spells', art: 'spell', entries: spellsOfSchool('spell').map(spellEntry) },
     { id: 'miracles', title: 'Miracles', art: 'spell', entries: spellsOfSchool('miracle').map(spellEntry) },
+    {
+      id: 'troops',
+      title: 'Garrison troops',
+      art: 'troop',
+      intro: 'Hired at a village’s garrison. They guard the village and ride with its convoys, and you lead them when raiders attack.',
+      entries: TROOP_KINDS.map(troopEntry),
+    },
     {
       id: 'enemies',
       title: 'Enemies',
@@ -85,6 +97,43 @@ function spellNeedsFact(id: SpellId): string {
   const { learnNeeds, castAgility } = SPELLS[id]
   const cast = castAgility > 0 ? `, cast with Agility ${castAgility}` : ''
   return `Learn with ${describeStatNeeds(learnNeeds)}${cast}`
+}
+
+/** The id of a troop's entry, like "troop-guard" (a plain "mortarman" is an enemy kind's id too). */
+export function troopEntryId(kind: TroopKind): string {
+  return `troop-${kind}`
+}
+
+/** A garrison troop: its gear, miracles, battle numbers at garrison level 1, and what it costs to hire and keep. */
+function troopEntry(kind: TroopKind): InfoEntry {
+  const loadout = TROOP_LOADOUTS[kind]
+  const spells = loadout.spells.length > 0 ? [`Knows ${loadout.spells.map((spell) => SPELLS[spell].name).join(', ')}`] : []
+  return {
+    id: troopEntryId(kind),
+    name: loadout.name,
+    facts: [
+      `Wears ${gearInfo(loadout.armor).name} and carries a ${gearInfo(loadout.weapon).name}`,
+      ...spells,
+      `At garrison level 1: ${troopNumbersText(kind, 1)}`,
+      `Hire for ${formatCoins(TROOP_PRICES[kind])}, then ${formatCoins(TROOP_UPKEEP_PER_DAY)} a day`,
+    ],
+  }
+}
+
+/**
+ * A troop's battle numbers at a garrison level, like "HP 30 · Attack 8 ·
+ * Defense 4 · Move 4 · Range 3" (with Divinity for a troop that knows
+ * miracles, and "5-10" range for a mortar, which can't hit anyone close).
+ * It's worked out from the troop's real battle unit (see battle/troops.ts),
+ * so it always matches what the troop does in a fight. The garrison panel uses it too.
+ */
+export function troopNumbersText(kind: TroopKind, garrisonLevel: number): string {
+  const unit = troopUnit(kind, garrisonLevel, `troop-${kind}-1`, { x: 0, y: 0 })
+  const parts = [`HP ${unit.maxHp}`]
+  if (TROOP_LOADOUTS[kind].spells.length > 0) parts.push(`Divinity ${unit.maxDivinity}`)
+  const range = unit.minAttackRange > 1 ? `${unit.minAttackRange}-${unit.attackRange}` : String(unit.attackRange)
+  parts.push(`Attack ${unit.attack}`, `Defense ${unit.defense}`, `Move ${currentMoveRange(unit)}`, `Range ${range}`)
+  return parts.join(' · ')
 }
 
 /** An enemy kind: its fighting numbers, class, what's special about it, and how its AI behaves. */

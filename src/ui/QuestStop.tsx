@@ -33,7 +33,7 @@ function BattleStop({ quest, game }: { quest: ActiveQuest; game: Game }) {
   return (
     <article className="story-card">
       <h3>Battle: {capitalize(quest.villain)}</h3>
-      <BattleView game={game} quest={quest} battle={quest.battle!} />
+      <BattleView game={game} owner={{ kind: 'quest', id: quest.id }} battle={quest.battle!} />
       {quest.outcome !== null && <Outcome quest={quest} game={game} />}
     </article>
   )

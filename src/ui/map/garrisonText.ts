@@ -1,0 +1,47 @@
+/**
+ * Words and small sums for a village's garrison panel: how full the garrison
+ * is, what the Upgrade button says, where each kind of troop is, and the upkeep.
+ * The rules themselves are in src/map/garrison.ts; this only turns them into words.
+ */
+import { TROOP_UPKEEP_PER_DAY } from '../../config/garrison'
+import type { TroopKind } from '../../config/troops'
+import type { GameState } from '../../core/gameState'
+import { formatCoins } from '../../economy/coins'
+import { garrisonLevel, levelPrice, troopCap, troopsOwned } from '../../map/garrison'
+import { totalTroops } from '../../map/troopCounts'
+import type { Village } from '../../map/villages'
+
+/** Like "Troops: 5 of 8": every troop the village has (home, on convoys, in fights) against the garrison's room. */
+export function troopCapText(state: GameState, village: Village): string {
+  return `Troops: ${totalTroops(troopsOwned(state, village.id))} of ${troopCap(village)}`
+}
+
+/** "Upgrade to level 2 (2 silver)", or "Top level" when there's no level left to buy. */
+export function upgradeButtonText(village: Village): string {
+  const price = levelPrice(village)
+  if (price === null) return 'Top level'
+  return `Upgrade to level ${garrisonLevel(village) + 1} (${formatCoins(price)})`
+}
+
+/** How many of a kind of troop are away from home: riding with convoys, or in a fight. */
+export function troopsOut(state: GameState, villageId: string, kind: TroopKind): number {
+  const village = state.map.villages.find((each) => each.id === villageId)
+  if (!village) return 0
+  return troopsOwned(state, villageId)[kind] - village.troops[kind]
+}
+
+/** "2 at home", or "1 at home, 3 out with convoys or in a fight". */
+export function troopWhereText(home: number, out: number): string {
+  return out > 0 ? `${home} at home, ${out} out with convoys or in a fight` : `${home} at home`
+}
+
+/** What this village's troops cost a day (every one it has, at home or out), in copper. */
+export function villageUpkeep(state: GameState, villageId: string): number {
+  return totalTroops(troopsOwned(state, villageId)) * TROOP_UPKEEP_PER_DAY
+}
+
+/** "Upkeep: 5 copper a day here, 12 copper for the whole kingdom", or what each troop will cost while there are none. */
+export function upkeepText(here: number, kingdom: number): string {
+  if (kingdom === 0) return `Upkeep: none yet (each troop costs ${formatCoins(TROOP_UPKEEP_PER_DAY)} a day)`
+  return `Upkeep: ${formatCoins(here)} a day here, ${formatCoins(kingdom)} for the whole kingdom`
+}

@@ -1,5 +1,5 @@
 /**
- * The Info tab: every weapon, armor, spell, miracle and enemy kind, with its
+ * The Info tab: every weapon, armor, spell, miracle, garrison troop and enemy kind, with its
  * picture and what it does. The text comes from src/info/encyclopedia.ts,
  * which reads the config files, so it always matches the game.
  *
@@ -14,6 +14,9 @@ import type { GearId } from '../gear/gear'
 import { AnimationsPage } from './AnimationsPage'
 import { gearArt, spellArt } from './art'
 import { UnitSprite } from './battle/UnitSprite'
+import { TROOP_KINDS } from '../config/troops'
+import { troopEntryId } from '../info/encyclopedia'
+import { TroopPicture } from './TroopPicture'
 
 /** The pages the Info tab can show. */
 const INFO_PAGES = ['Encyclopedia', 'Animations'] as const
@@ -104,9 +107,16 @@ function InfoCard({ entry, art }: { entry: InfoEntry; art: InfoSection['art'] })
 function EntryPicture({ entry, art }: { entry: InfoEntry; art: InfoSection['art'] }) {
   if (art === 'gear') return <img className="gear-art item-art" src={gearArt(entry.id as GearId)} alt="" />
   if (art === 'spell') return <img className="spell-art item-art" src={spellArt(entry.id as SpellId)} alt="" />
+  if (art === 'troop') return <TroopEntryPicture id={entry.id} />
   return (
     <div className="item-art info-enemy">
       <UnitSprite unit={enemyUnit(entry.id, entry.id, { x: 0, y: 0 })} partyIndex={0} />
     </div>
   )
+}
+
+/** A garrison troop standing in its gear, found from its entry's id (like "troop-guard"). */
+function TroopEntryPicture({ id }: { id: string }) {
+  const kind = TROOP_KINDS.find((each) => troopEntryId(each) === id)
+  return kind ? <TroopPicture kind={kind} /> : null
 }

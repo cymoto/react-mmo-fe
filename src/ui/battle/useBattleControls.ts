@@ -50,8 +50,8 @@ import type { BattleUnit } from '../../battle/units'
 import { LOCAL_PLAYER } from '../../core/actions'
 import type { EquippedGear } from '../../gear/gear'
 import { findAdventurer } from '../../heroes/adventurers'
-import type { ActiveQuest } from '../../quests/questRun'
 import type { Game } from '../useGame'
+import { battleTargetOf, type BattleOwner } from './battleOwner'
 import {
   afterWalkStep,
   backToStart,
@@ -135,10 +135,15 @@ export interface BattleControls {
   finishShot: (aim: AimAttempt) => void
 }
 
-/** Sends one battle action to the rules, with the quest's id and the player filled in. */
+/** Sends one battle action to the rules, with the battle's owner (the quest's or the fight's id) and the player filled in. */
 type SendBattleAction = (action: Record<string, unknown>) => void
 
-export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle): BattleControls {
+/**
+ * `owner` says whose battle this is: the quest under way's or a garrison
+ * fight's (see battleOwner.ts). Every action sent names it, so the rules
+ * run the command on the right battle. Everything else works the same for both.
+ */
+export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle): BattleControls {
   // `chosen` is the mode as last set by a click or a timer. It's checked against the battle
   // on every draw (currentMode), since the battle can move on underneath it (a turn ends, someone falls).
   const [chosen, setMode] = useState<Mode>(idle)
@@ -155,7 +160,7 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
 
   useWalkingTimer(mode, setMode)
 
-  const send: SendBattleAction = (action) => game.send({ ...action, quest: quest.id, player: LOCAL_PLAYER } as never)
+  const send: SendBattleAction = (action) => game.send({ ...action, ...battleTargetOf(owner), player: LOCAL_PLAYER } as never)
   const targets = targetIds(battle, mode, selected)
   const { aiming, aimable, aimHits, hovered } = aimingInfo(battle, mode, selected)
 

@@ -843,3 +843,25 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .sprite-layer { animation: none; }
 }
+
+/* --- Garrison troops outside battle (see TroopPicture.tsx and the village's garrison panel) --- */
+/* One troop standing in its gear; the sprite figure inside fills the box. */
+.troop-picture { display: inline-flex; flex-direction: column; flex: none; width: 40px; height: 40px; vertical-align: middle; }
+.troop-picture .sprite-figure { flex: 1; }
+/* A row of "picture and count" for a group of troops. */
+.troop-counts { display: inline-flex; flex-wrap: wrap; gap: 8px; vertical-align: middle; }
+.troop-count { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; color: var(--teal); }
+/* The garrison section of a village panel: one row per kind of troop. */
+.garrison-panel { margin-top: 12px; padding: 12px; border: 1px solid var(--edge); border-radius: 6px; background: var(--card); }
+.garrison-panel h3 { margin: 0 0 8px; color: var(--teal); }
+.troop-row { display: flex; align-items: center; gap: 12px; }
+.troop-row .troop-picture { width: 56px; height: 56px; }
+.troop-row-text { flex: 1; min-width: 0; }
+.troop-row-buttons { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.escort-setting { display: inline-flex; align-items: center; gap: 4px; }
+.escort-setting input { width: 3.5em; }
+.under-attack { color: #f87171; font-weight: 600; }
+/* A frozen (ambushed) convoy on the map: a red ring and a small "!" over the cart. */
+.map-convoy-frozen img { filter: drop-shadow(0 0 3px #f87171); }
+.map-convoy-alert { position: absolute; top: -40%; left: 50%; transform: translateX(-50%); color: #f87171; font-weight: 700; font-size: 0.8rem; pointer-events: none; }
+.info-card .troop-picture { width: 64px; height: 64px; }

@@ -8,8 +8,21 @@ const sections = infoSections()
 const entry = (section: string, id: string) => sections.find((s) => s.id === section)!.entries.find((e) => e.id === id)!
 
 describe('infoSections', () => {
-  it('lists melee weapons, ranged weapons, secondary weapons, armor, spells, miracles and enemies', () => {
-    expect(sections.map((s) => s.title)).toEqual(['Melee weapons', 'Ranged weapons', 'Secondary weapons', 'Armor', 'Spells', 'Miracles', 'Enemies'])
+  it('lists melee weapons, ranged weapons, secondary weapons, armor, spells, miracles, garrison troops and enemies', () => {
+    expect(sections.map((s) => s.title)).toEqual(['Melee weapons', 'Ranged weapons', 'Secondary weapons', 'Armor', 'Spells', 'Miracles', 'Garrison troops', 'Enemies'])
+  })
+
+  it('lists every garrison troop with its gear, battle numbers, price and upkeep', () => {
+    const troops = sections.find((s) => s.id === 'troops')!
+    expect(troops.entries.map((e) => e.id)).toEqual(['troop-rifleman', 'troop-guard', 'troop-mortarman', 'troop-priest'])
+    const priest = entry('troops', 'troop-priest')
+    expect(priest.name).toBe('Priest')
+    expect(priest.facts).toContain('Wears Cleric robes and carries a Holy mace')
+    expect(priest.facts).toContain('Knows Heal, Barrier')
+    expect(priest.facts.join(' ')).toMatch(/At garrison level 1: HP \d+ · Divinity \d+ · Attack \d+ · Defense \d+ · Move \d+ · Range \d+/)
+    expect(entry('troops', 'troop-guard').facts.join(' ')).toMatch(/At garrison level 1: HP \d+ · Attack \d+ · Defense \d+ · Move \d+ · Range \d+/)
+    expect(priest.facts).toContain('Hire for 40 bronze, then 1 copper a day')
+    expect(entry('troops', 'troop-guard').facts).not.toContain('Knows ')
   })
 
   it('lists every item, spell, miracle and enemy kind once', () => {

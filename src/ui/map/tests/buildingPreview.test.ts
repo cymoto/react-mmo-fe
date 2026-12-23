@@ -3,9 +3,8 @@ import { testVillage } from '../../../map/tests/testMap'
 import { buildingPreview } from '../buildingPreview'
 
 describe('buildingPreview', () => {
-  it('shows a garrison’s raid chances now and with one more', () => {
-    // 10% each with no garrison; one garrison keeps 80% of it, so 8%.
-    expect(buildingPreview(testVillage(), 'garrison')).toBe('Raid chance now: 10% on the village, 10% per convoy. With one more: 8% and 8%.')
+  it('shows nothing for a garrison (a village has only one; its own panel shows the raid chances)', () => {
+    expect(buildingPreview(testVillage(), 'garrison')).toBeNull()
   })
 
   it('shows a stable’s convoy trip time now and with one more', () => {
