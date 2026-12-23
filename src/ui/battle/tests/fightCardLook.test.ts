@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { FightScene } from '../../../battle/scenes'
-import { actingRow, affectedUnits, backgroundFor, facesWrongWay, selfResult } from '../fightCardLook'
+import { actingRow, affectedUnits, backgroundFor, facesWrongWay, fighterBodyClass, fighterClass, selfResult } from '../fightCardLook'
 import { testBattle, testEnemy, testUnit } from './fixtures'
 
 describe('facesWrongWay', () => {
@@ -72,5 +72,23 @@ describe('casting on yourself', () => {
   it('gives the caster’s own result, to show under them', () => {
     expect(selfResult(castScene([heal('a1')]))).toEqual(heal('a1'))
     expect(selfResult(castScene([heal('a2')]))).toBeNull()
+  })
+})
+
+describe('fighterClass', () => {
+  it('names the side of the card the fighter stands on (SceneEffect.tsx finds fighters by it)', () => {
+    expect(fighterClass('attacker', false)).toBe('fighter fighter-attacker')
+    expect(fighterClass('defender', false)).toBe('fighter fighter-defender')
+  })
+
+  it('adds fighter-in-place for one that stays put', () => {
+    expect(fighterClass('attacker', true)).toBe('fighter fighter-attacker fighter-in-place')
+  })
+})
+
+describe('fighterBodyClass', () => {
+  it('adds fighter-mirrored only when the picture has to be turned round', () => {
+    expect(fighterBodyClass('attacker', testEnemy())).toBe('fighter-body fighter-mirrored')
+    expect(fighterBodyClass('attacker', testUnit())).toBe('fighter-body')
   })
 })

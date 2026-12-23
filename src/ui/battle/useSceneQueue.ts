@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react'
 import type { Battle } from '../../battle/battleState'
 import type { FightScene } from '../../battle/scenes'
 import { useFightTime } from '../settings'
-import { SCENE_MS } from './FightCard'
+import { SCENE_MS } from './fightTimings'
 
 export function useSceneQueue(battle: Battle): FightScene | null {
   const [lastShown, setLastShown] = useState(() => battle.nextSceneId - 1)

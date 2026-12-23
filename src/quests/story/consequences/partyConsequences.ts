@@ -9,10 +9,9 @@
  */
 import { STAT_INFO, type StatName, type Stats } from '../../../heroes/stats'
 import type { StoryContext } from '../context'
-import { partyMembers } from '../party'
+import type { PartyMember } from '../party'
 import { statForCode } from '../statCodes'
-import { findTargets } from '../targets'
-import { needsNumber, nameList, numberField, signed, targetedMembers, targetOf, type EffectStep, type EffectType } from './effectType'
+import { needsNumber, nameList, numberField, signed, targetedMembers, type EffectStep, type EffectType } from './effectType'
 import { feelingFor } from './statWords'
 
 export const PARTY_EFFECTS: Record<string, EffectType> = {
@@ -61,6 +60,7 @@ function changeStats(step: EffectStep, ctx: StoryContext, code: string, bonuses:
   return feelLine(members.map((member) => member.name), stat, amount, howLong)
 }
 
+/** The bonus with `amount` more of that stat (it may already have some). */
 function addToStat(bonus: Partial<Stats>, stat: StatName, amount: number): Partial<Stats> {
   return { ...bonus, [stat]: (bonus[stat] ?? 0) + amount }
 }
@@ -76,10 +76,13 @@ function feelLine(names: string[], stat: StatName, amount: number, howLong: stri
  * Someone at 0 HP has fallen in a battle, and story effects leave them alone.
  */
 function changeHp(step: EffectStep, ctx: StoryContext, amount: number): undefined {
-  const targets = findTargets(targetOf(step), ctx)
-  for (const member of partyMembers(ctx)) {
-    if (!targets.includes(member.id) || member.hp <= 0) continue
-    ctx.run.hp[member.id] = Math.min(member.maxHp, Math.max(1, member.hp + amount))
+  for (const member of targetedMembers(step, ctx)) {
+    if (member.hp > 0) ctx.run.hp[member.id] = hpAfterChange(member, amount)
   }
   return undefined
+}
+
+/** The member's HP plus `amount`, kept between 1 (a story effect never makes anyone fall) and their max HP. */
+function hpAfterChange(member: PartyMember, amount: number): number {
+  return Math.min(member.maxHp, Math.max(1, member.hp + amount))
 }

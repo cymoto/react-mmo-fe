@@ -3,7 +3,7 @@ import { makeTestBattle } from '../../tests/testBattle'
 import { distance } from '../../grid'
 import { SPELLS } from '../../spells'
 import type { BattleUnit } from '../../units'
-import { HEAL_BELOW, planHeal } from '../healing'
+import { HEAL_BELOW, isBadlyHurt, planHeal } from '../healing'
 import { makeEnemy, makePlayer, testMap } from './testAi'
 
 /** An enemy priest who knows Heal and has the divinity to cast it. */
@@ -67,5 +67,14 @@ describe('planHeal', () => {
     const broke = makePriest(7, 3, { divinity: SPELLS.heal.cost - 1 })
     expect(planHeal(makeTestBattle([hero, hurt, noSpell]), noSpell, 3)).toBeNull()
     expect(planHeal(makeTestBattle([hero, hurt, broke]), broke, 3)).toBeNull()
+  })
+})
+
+describe('isBadlyHurt', () => {
+  it('is true only below HEAL_BELOW of max HP', () => {
+    const at = (hp: number) => makeEnemy('e1', 0, 0, ['brute'], { hp, maxHp: 100 })
+    expect(isBadlyHurt(at(HEAL_BELOW * 100 - 1))).toBe(true)
+    expect(isBadlyHurt(at(HEAL_BELOW * 100))).toBe(false)
+    expect(isBadlyHurt(at(100))).toBe(false)
   })
 })

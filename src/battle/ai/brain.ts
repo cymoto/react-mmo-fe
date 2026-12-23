@@ -38,6 +38,7 @@ export function brainOf(unit: BattleUnit): AiBrain {
   return unit.ai ?? { tags: [], mode: 'attacking' }
 }
 
+/** True if the unit's AI has this tag, like 'guardian'. A unit with no brain has no tags. */
 export function hasTag(unit: BattleUnit, tag: AiTag): boolean {
   return brainOf(unit).tags.includes(tag)
 }

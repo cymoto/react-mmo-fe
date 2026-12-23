@@ -1,7 +1,7 @@
 /**
- * The plain parts of a fight card (FightCard.tsx): its background picture,
- * who stands on it, which way each fighter faces, and which animation row
- * the one acting plays.
+ * The plain parts of a fight card (FightCard.tsx and FightStage.tsx): its
+ * background picture, who stands on it, which way each fighter faces (and the
+ * classes that say so), and which animation row the one acting plays.
  */
 import { findUnit, type Battle } from '../../battle/battleState'
 import { isSelfOnly, type FightScene, type SceneResult, type Terrain } from '../../battle/scenes'
@@ -42,6 +42,16 @@ export function actingRow(actor: BattleUnit, action: string): string {
 export function facesWrongWay(role: FighterRole, unit: BattleUnit): boolean {
   if (unit.structure) return false
   return role === 'attacker' ? !isDrawnFacingRight(unit) : isDrawnFacingRight(unit)
+}
+
+/** A fighter's classes: its side of the card, and "fighter-in-place" when it stays put instead of jumping. */
+export function fighterClass(role: FighterRole, stayPut: boolean): string {
+  return `fighter fighter-${role}${stayPut ? ' fighter-in-place' : ''}`
+}
+
+/** The classes of a fighter's picture: "fighter-mirrored" is added when it has to be turned round (see facesWrongWay). */
+export function fighterBodyClass(role: FighterRole, unit: BattleUnit): string {
+  return facesWrongWay(role, unit) ? 'fighter-body fighter-mirrored' : 'fighter-body'
 }
 
 /**

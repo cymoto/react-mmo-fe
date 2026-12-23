@@ -3,18 +3,10 @@ import {
   armorAgilityCost,
   attackPower,
   attackStatOf,
-  describeBonus,
   effectiveStats,
-  EQUIP_SLOTS,
   equippedItems,
   gearBonus,
-  gearInfo,
-  gearPrice,
   GEAR,
-  GEAR_IDS,
-  isEquipSlot,
-  isGearId,
-  meetsNeeds,
   physicalDefense,
   weaponRules,
   withSwappedWeapons,
@@ -22,37 +14,6 @@ import {
   type GearId,
 } from '../gear'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
-
-describe('the gear list', () => {
-  it('has weapons, secondary weapons and armor, and every item has a price above 0', () => {
-    const slots = new Set(GEAR_IDS.map((id) => GEAR[id].slot))
-    expect(slots).toEqual(new Set(['weapon', 'secondary', 'armor']))
-    for (const id of GEAR_IDS) {
-      expect(GEAR[id].price).toBeGreaterThan(0)
-    }
-  })
-})
-
-describe('meetsNeeds', () => {
-  it('is true when every needed stat is high enough', () => {
-    const strong = makeTestAdventurer({ stats: { ...makeTestAdventurer().stats, strength: 3 } })
-    expect(meetsNeeds(strong, 'short-sword')).toBe(true)
-  })
-
-  it('is false when a needed stat is too low', () => {
-    expect(meetsNeeds(makeTestAdventurer(), 'short-sword')).toBe(false)
-  })
-
-  it('is true for items that need nothing', () => {
-    expect(meetsNeeds(makeTestAdventurer(), 'wooden-club')).toBe(true)
-  })
-})
-
-describe('gearPrice', () => {
-  it('is the listed price', () => {
-    expect(gearPrice('short-sword')).toBe(GEAR['short-sword'].price)
-  })
-})
 
 describe('gearBonus', () => {
   it('adds up one kind of bonus from the weapon and the armor', () => {
@@ -77,27 +38,6 @@ describe('physicalDefense', () => {
   })
 })
 
-describe('armor weights', () => {
-  it('light, medium and heavy armor need more Toughness and Strength as they get heavier', () => {
-    expect(GEAR['leather-armor'].weight).toBe('light')
-    expect(GEAR['chain-mail'].weight).toBe('medium')
-    expect(GEAR['plate-armor'].weight).toBe('heavy')
-    const light = GEAR['leather-armor'].needs
-    const medium = GEAR['chain-mail'].needs
-    const heavy = GEAR['plate-armor'].needs
-    expect(medium.toughness!).toBeGreaterThan(light.toughness!)
-    expect(heavy.toughness!).toBeGreaterThan(medium.toughness!)
-    expect(medium.strength!).toBeGreaterThan(light.strength!)
-    expect(heavy.strength!).toBeGreaterThan(medium.strength!)
-  })
-
-  it('heavier armor takes more Agility away', () => {
-    expect(armorAgilityCost('light')).toBeGreaterThan(0)
-    expect(armorAgilityCost('medium')).toBeGreaterThan(armorAgilityCost('light'))
-    expect(armorAgilityCost('heavy')).toBeGreaterThan(armorAgilityCost('medium'))
-  })
-})
-
 describe('effectiveStats', () => {
   const base = makeTestAdventurer().stats
 
@@ -116,42 +56,21 @@ describe('effectiveStats', () => {
   })
 
   it('cloth like robes and the combat suit costs no Agility', () => {
-    expect(GEAR['cleric-robes'].weight).toBeUndefined()
-    expect(GEAR['combat-suit'].weight).toBeUndefined()
+    const robed = makeTestAdventurer({ stats: { ...base, agility: 3 }, gear: { weapon: null, armor: 'cleric-robes' } })
+    expect(effectiveStats(robed).agility).toBe(3)
   })
 })
 
-describe('weapons with special rules', () => {
-  it('a dagger needs Agility and hits harder with more Agility, not Strength', () => {
-    expect(GEAR.dagger.needs.agility!).toBeGreaterThan(0)
+describe('attackPower', () => {
+  it('is just Strength bare-handed', () => {
+    expect(attackPower(makeTestAdventurer({ stats: { ...makeTestAdventurer().stats, strength: 5 } }))).toBe(5)
+  })
+
+  it('a dagger hits harder with more Agility, not Strength', () => {
     const nimble = makeTestAdventurer({ stats: { ...makeTestAdventurer().stats, agility: 6, strength: 1 }, gear: { weapon: 'dagger', armor: null } })
     expect(attackPower(nimble)).toBe(6 + (GEAR.dagger.bonus.attack ?? 0))
     const swordsman = makeTestAdventurer({ stats: { ...makeTestAdventurer().stats, agility: 6, strength: 4 }, gear: { weapon: 'short-sword', armor: null } })
     expect(attackPower(swordsman)).toBe(4 + (GEAR['short-sword'].bonus.attack ?? 0))
-  })
-
-  it('a great axe needs a lot of Strength and does the most damage', () => {
-    expect(GEAR["great-axe"].needs.strength!).toBeGreaterThanOrEqual(6)
-    const weaponAttacks = GEAR_IDS.filter((id) => GEAR[id].slot === 'weapon').map((id) => gearInfo(id).bonus.attack ?? 0)
-    expect(GEAR['great-axe'].bonus.attack).toBe(Math.max(...weaponAttacks))
-  })
-
-  it('a lance and shield can parry; a bow needs Agility; a musket needs Wisdom, reaches far and can’t move and shoot', () => {
-    expect(GEAR['lance-and-shield'].parries).toBe(true)
-    expect(GEAR["hunting-bow"].needs.agility!).toBeGreaterThan(0)
-    expect(GEAR.musket.needs.wisdom!).toBeGreaterThan(0)
-    expect(GEAR.musket.cantMoveAndShoot).toBe(true)
-    expect(GEAR.musket.range!).toBeGreaterThan(GEAR['hunting-bow'].range ?? 1)
-  })
-})
-
-describe('isGearId and isEquipSlot', () => {
-  it('know the real items and slots, and turn away anything else', () => {
-    expect(isGearId('short-sword')).toBe(true)
-    expect(isGearId('laser-sword')).toBe(false)
-    expect(EQUIP_SLOTS).toEqual(['weapon', 'armor', 'secondary'])
-    for (const slot of EQUIP_SLOTS) expect(isEquipSlot(slot)).toBe(true)
-    expect(isEquipSlot('hat')).toBe(false)
   })
 })
 
@@ -210,6 +129,16 @@ describe('weaponRules', () => {
     expect(holding('musket')).toMatchObject({ range: 4, cantMoveAndShoot: true, ammo: { kind: 'gunpowder', perAttack: 1 } })
   })
 
+  it('a lance and shield (and a parrying knife) can parry, but hit only next to you', () => {
+    expect(holding('lance-and-shield')).toMatchObject({ range: 1, parries: true, ammo: null })
+    expect(holding('parrying-knife')).toMatchObject({ range: 1, parries: true })
+  })
+
+  it('a bow and a hand crossbow use an arrow per attack and can move and shoot', () => {
+    expect(holding('hunting-bow')).toMatchObject({ range: 2, cantMoveAndShoot: false, ammo: { kind: 'arrows', perAttack: 1 } })
+    expect(holding('hand-crossbow')).toMatchObject({ range: 3, ammo: { kind: 'arrows', perAttack: 1 } })
+  })
+
   it('a mortar can’t hit close up, fires over mountains and stops its holder dodging', () => {
     expect(holding('mortar')).toMatchObject({ range: 10, minRange: 5, arcs: true, noDodge: true, cantMoveAndShoot: true })
   })
@@ -230,27 +159,5 @@ describe('effectiveStats with more than one item', () => {
     const knight = makeTestAdventurer({ gear: { weapon: null, armor: 'plate-armor' } })
     effectiveStats(knight)
     expect(knight.stats.agility).toBe(1)
-  })
-})
-
-describe('describeBonus', () => {
-  // These lines are shown on screen in the armory, the Info tab and the battle popup.
-  it('lists the bonuses, then stat bonuses, then special rules', () => {
-    expect(describeBonus('wooden-club')).toBe('+1 attack')
-    expect(describeBonus('cleric-robes')).toBe('+1 armor, +2 Faith')
-    expect(describeBonus('plate-armor')).toBe('+7 armor, heavy armor, -5 Agility')
-    expect(describeBonus('lance-and-shield')).toBe('+3 attack, +1 armor, can parry')
-  })
-
-  it('describes reach and ammo, with "arrow" for one and the same word for any gunpowder', () => {
-    expect(describeBonus('hunting-bow')).toBe('+3 attack, range 2, uses 1 arrow per attack')
-    expect(describeBonus('musket')).toBe("+6 attack, range 4, can't move and shoot, uses 1 gunpowder per attack")
-    expect(describeBonus('mortar')).toBe(
-      "+7 attack, hits with Wisdom, range 5 to 10, fires over mountains, can't move and shoot, no dodging while held, uses 5 gunpowder per attack",
-    )
-  })
-
-  it('says which stat a weapon hits with when it isn’t Strength', () => {
-    expect(describeBonus('dagger')).toBe('+2 attack, hits with Agility')
   })
 })

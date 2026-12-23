@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { noTroops } from '../../config/troops'
 import type { FightResult } from '../../map/fights'
 import { testFight } from '../../map/tests/testFights'
-import { fightButtonText, fightResultLine, fightsWaitingLine, fightTitle, troopsLostLine } from '../fightText'
+import { fightButtonText, fightResultLine, fightsWaitingLine, fightTitle, isWaitingForAnotherBattle, troopsLostLine } from '../fightText'
 
 const result = (changes: Partial<FightResult> = {}): FightResult => ({
   fight: 'f1',
@@ -56,5 +56,22 @@ describe('fightButtonText', () => {
     const started = testFight({ battle: {} as FightResult['battle'] })
     expect(fightButtonText(started, [started])).toBe('Back to the battle')
     expect(fightButtonText(waiting, [waiting, { ...started, id: 'f2' }])).toBe('Another battle is on')
+  })
+})
+
+describe('isWaitingForAnotherBattle', () => {
+  const waiting = testFight()
+  const started = testFight({ id: 'f2', battle: {} as FightResult['battle'] })
+
+  it('is false with no battle on', () => {
+    expect(isWaitingForAnotherBattle(waiting, [waiting])).toBe(false)
+  })
+
+  it('is true for a waiting fight while another fight’s battle is on', () => {
+    expect(isWaitingForAnotherBattle(waiting, [waiting, started])).toBe(true)
+  })
+
+  it('is false for the fight whose battle is on', () => {
+    expect(isWaitingForAnotherBattle(started, [waiting, started])).toBe(false)
   })
 })

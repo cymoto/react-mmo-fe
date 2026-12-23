@@ -51,25 +51,32 @@ function distanceField(battle: Battle, unit: BattleUnit, goals: Tile[]): Map<str
   for (const tile of goals) steps.set(tileKey(tile), 0)
 
   let frontier = goals // the tiles reached in the last round
-  while (frontier.length > 0) {
-    const nextFrontier: Tile[] = []
-    for (const tile of frontier) {
-      for (const next of neighbors(battle.map, tile)) {
-        if (steps.has(tileKey(next)) || !canWalkThrough(battle, unit, next)) continue
-        steps.set(tileKey(next), steps.get(tileKey(tile))! + 1)
-        nextFrontier.push(next)
-      }
-    }
-    frontier = nextFrontier
-  }
+  while (frontier.length > 0) frontier = spreadOneStep(battle, unit, frontier, steps)
   return steps
+}
+
+/**
+ * One round of the search: every tile in `frontier` gives its unreached,
+ * walkable neighbors its own step count plus one (written into `steps`).
+ * Gives back the tiles reached this round, the next round's frontier.
+ */
+function spreadOneStep(battle: Battle, unit: BattleUnit, frontier: Tile[], steps: Map<string, number>): Tile[] {
+  const reached: Tile[] = []
+  for (const tile of frontier) {
+    for (const next of neighbors(battle.map, tile)) {
+      if (steps.has(tileKey(next)) || !canWalkThrough(battle, unit, next)) continue
+      steps.set(tileKey(next), steps.get(tileKey(tile))! + 1)
+      reached.push(next)
+    }
+  }
+  return reached
 }
 
 /** Every tile the unit could stop on and hit the target from: in range with a clear line of sight, walkable, and free (or where it already stands). */
 function hittingTiles(battle: Battle, unit: BattleUnit, target: BattleUnit): Tile[] {
-  return everyTile(battle.map).filter(
-    (tile) => canHitFrom(battle.map, tile, unit, target) && !isBlocked(battle.map, tile) && isFreeFor(battle, tile, unit),
-  )
+  const canStandAndHitFrom = (tile: Tile) =>
+    canHitFrom(battle.map, tile, unit, target) && !isBlocked(battle.map, tile) && isFreeFor(battle, tile, unit)
+  return everyTile(battle.map).filter(canStandAndHitFrom)
 }
 
 /** Mountains, lakes, village walls, the other side's living units, carts and doors block the way. Allies don't. */

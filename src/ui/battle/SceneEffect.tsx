@@ -23,7 +23,7 @@ import type { FightScene } from '../../battle/scenes'
 import { useFightTime } from '../settings'
 import { effectSheet, effectSheetUrl } from '../sprites'
 import { distance, flipFrames, flipTiming, moveFrames, moveTiming, playsFor, spotsFromBoxes, type Box, type SpritePlay, type Spots } from './effectPlays'
-import { JUMP_AT_MS } from './FightCard'
+import { JUMP_AT_MS } from './fightTimings'
 
 /** The effect for one scene, laid over the fight card. Nothing shows for a scene without one. */
 export function SceneEffect({ scene, battle }: { scene: FightScene; battle: Battle }) {
@@ -64,7 +64,7 @@ function useFighterSpots(layer: RefObject<HTMLDivElement | null>, sceneId: numbe
   return spots
 }
 
-/** Finds the fighters in the card around the layer (by their classes, set in FightCard.tsx), and where they are on the layer. */
+/** Finds the fighters in the card around the layer (by their classes, set in FightStage.tsx), and where they are on the layer. */
 function measure(layer: HTMLElement): Spots | null {
   const card = layer.closest('.fight-card') ?? layer.parentElement
   const attacker = card?.querySelector('.fighter-attacker')

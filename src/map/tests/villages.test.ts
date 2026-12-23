@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { buildingCost, newVillage, produce, villageRates, withOneMore } from '../villages'
+import { buildingCost, newVillage, produce, villageRates, withNothingStored, withOneMore } from '../villages'
+import { emptyResources } from '../resources'
 import { testVillage, withBuildings } from './testMap'
 
 describe('a new village', () => {
@@ -67,5 +68,12 @@ describe('produce', () => {
     const village = testVillage({ copperMine: 1 })
     expect(produce(village, 0)).toBe(village)
     expect(produce(village, -5)).toBe(village)
+  })
+})
+
+describe('withNothingStored', () => {
+  it('empties what the village has stored and keeps everything else', () => {
+    const village = testVillage({ copperMine: 2 }, { stored: { ...emptyResources(), copper: 40, arrows: 3 } })
+    expect(withNothingStored(village)).toEqual({ ...village, stored: emptyResources() })
   })
 })

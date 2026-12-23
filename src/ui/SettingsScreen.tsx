@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSettings, type FightSpeed } from './settings'
 import type { Game } from './useGame'
+import { classNames } from './classNames'
 
 /** The speeds to choose from, in order, with their labels. */
 const SPEEDS: { id: FightSpeed; label: string }[] = [
@@ -29,24 +30,27 @@ function FightSpeedPicker() {
       <h3>Fight card speed</h3>
       <p className="shop-detail">How fast attacks, spells and abilities play out in battle.</p>
       <div className="button-row" role="radiogroup" aria-label="Fight card speed">
-        {SPEEDS.map(({ id, label }) => {
-          const isCurrent = settings.fightSpeed === id
-          return (
-            <button
-              key={id}
-              type="button"
-              role="radio"
-              aria-checked={isCurrent}
-              className={isCurrent ? 'small-button small-button-picked' : 'small-button'}
-              disabled={isCurrent}
-              onClick={() => change({ fightSpeed: id })}
-            >
-              {label}
-            </button>
-          )
-        })}
+        {SPEEDS.map(({ id, label }) => (
+          <SpeedButton key={id} label={label} isCurrent={settings.fightSpeed === id} onPick={() => change({ fightSpeed: id })} />
+        ))}
       </div>
     </>
+  )
+}
+
+/** One speed's button. role="radio" and aria-checked tell screen readers it's one choice of several. */
+function SpeedButton({ label, isCurrent, onPick }: { label: string; isCurrent: boolean; onPick: () => void }) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={isCurrent}
+      className={classNames('small-button', isCurrent && 'small-button-picked')}
+      disabled={isCurrent}
+      onClick={onPick}
+    >
+      {label}
+    </button>
   )
 }
 

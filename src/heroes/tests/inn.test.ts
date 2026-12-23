@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
+  dismissAdventurer,
+  hireRecruit,
   INN_REFRESH_MS,
   isRosterFull,
   RECRUITS_PER_REFRESH,
@@ -10,10 +12,12 @@ import {
   STARTING_STAT_MAX,
   STARTING_STAT_MIN,
 } from '../inn'
-import { createNewGame } from '../../core/gameState'
+import type { DismissAdventurerAction, HireRecruitAction } from '../../core/actions'
+import { createNewGame, type GameState } from '../../core/gameState'
 import { SeededDice } from '../../core/random'
 import { STAT_NAMES } from '../stats'
 import { makeTestAdventurer } from './testAdventurer'
+import { gameWithAdventurer, testAction } from './testGame'
 
 describe('rollRecruit', () => {
   it('makes a level 1 adventurer with a name and the given id', () => {
@@ -117,5 +121,57 @@ describe('refreshInnIfDue', () => {
   it('changes nothing before the refresh time', () => {
     const first = refreshInnIfDue(createNewGame(1_000), 1_000)
     expect(refreshInnIfDue(first, first.recruitsRefreshAt - 1)).toBe(first)
+  })
+})
+
+describe('hireRecruit', () => {
+  const recruit = makeTestAdventurer({ id: 'a5', name: 'Wren' })
+  const price = recruitPrice(recruit)
+  const innWith = (extra: Partial<GameState> = {}) => ({ ...createNewGame(0), recruits: [recruit], copper: price, ...extra })
+  const hire = (state: GameState, id = 'a5') => hireRecruit(state, testAction('hireRecruit', { recruit: id }) as HireRecruitAction)
+
+  it('pays the price, moves the recruit onto the roster and off the inn’s list', () => {
+    const after = hire(innWith())
+    expect(after.copper).toBe(0)
+    expect(after.adventurers).toEqual([recruit])
+    expect(after.recruits).toEqual([])
+  })
+
+  it('adds the new hire after the adventurers already on the roster', () => {
+    const before = innWith({ adventurers: [makeTestAdventurer({ id: 'a1' })] })
+    expect(hire(before).adventurers.map((adventurer) => adventurer.id)).toEqual(['a1', 'a5'])
+  })
+
+  it('does nothing without enough copper', () => {
+    const poor = innWith({ copper: price - 1 })
+    expect(hire(poor)).toBe(poor)
+  })
+
+  it('does nothing when the roster is full', () => {
+    const full = Array.from({ length: ROSTER_SLOTS }, (_, i) => makeTestAdventurer({ id: `h${i}` }))
+    const crowded = innWith({ adventurers: full })
+    expect(hire(crowded)).toBe(crowded)
+  })
+
+  it('does nothing for a recruit who isn’t at the inn', () => {
+    const game = innWith()
+    expect(hire(game, 'a9')).toBe(game)
+  })
+})
+
+describe('dismissAdventurer', () => {
+  const dismiss = (state: GameState, id = 'a1') =>
+    dismissAdventurer(state, testAction('dismissAdventurer', { adventurer: id }) as DismissAdventurerAction)
+
+  it('takes the adventurer off the roster and puts their gear back in the stash', () => {
+    const game = gameWithAdventurer({ gear: { weapon: 'dagger', armor: 'leather-armor', secondary: null } })
+    const after = dismiss(game)
+    expect(after.adventurers).toEqual([])
+    expect(after.stash).toEqual(['dagger', 'leather-armor'])
+  })
+
+  it('does nothing for an adventurer who isn’t on the roster', () => {
+    const game = gameWithAdventurer()
+    expect(dismiss(game, 'a9')).toBe(game)
   })
 })

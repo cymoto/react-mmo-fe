@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest'
+import { structureUnit } from '../../structures'
 import { makeTestBattle } from '../../tests/testBattle'
-import { everyTile, isRanged, livingAllies, livingPlayers, protectedAllies, stepCounter, stepsToNearestPlayer } from '../battleView'
+import {
+  everyTile,
+  isRanged,
+  livingAllies,
+  livingCarts,
+  livingCartsAndPlayers,
+  livingDoors,
+  livingPlayers,
+  protectedAllies,
+  stepCounter,
+  stepsToNearestPlayer,
+} from '../battleView'
 import { makeEnemy, makePlayer, mapWithGaps, testMap } from './testAi'
 
 const ids = (units: { id: string }[]) => units.map((unit) => unit.id)
@@ -73,5 +85,29 @@ describe('everyTile', () => {
   it('lists every tile row by row, left to right', () => {
     const tiles = everyTile({ ...testMap(), cols: 2, rows: 2 })
     expect(tiles).toEqual([{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 1 }])
+  })
+})
+
+describe('livingCarts, livingDoors and livingCartsAndPlayers', () => {
+  const battle = makeTestBattle([
+    makePlayer('t1', 0, 0),
+    structureUnit('door', 'door-1', { x: 3, y: 2 }, 1),
+    { ...structureUnit('door', 'door-2', { x: 3, y: 3 }, 2), hp: 0 },
+    structureUnit('cart', 'cart', { x: 4, y: 2 }),
+    makeEnemy('e1', 7, 0, ['brute']),
+  ])
+
+  it('lists the cart and the doors still standing, apart from the people', () => {
+    expect(ids(livingCarts(battle))).toEqual(['cart'])
+    expect(ids(livingDoors(battle))).toEqual(['door-1'])
+    expect(ids(livingPlayers(battle))).toEqual(['t1'])
+  })
+
+  it('puts the cart first, then the adventurers, and leaves the doors out', () => {
+    expect(ids(livingCartsAndPlayers(battle))).toEqual(['cart', 't1'])
+  })
+
+  it('is just the adventurers when there is no cart', () => {
+    expect(ids(livingCartsAndPlayers(makeTestBattle([makePlayer('a1', 0, 0)])))).toEqual(['a1'])
   })
 })

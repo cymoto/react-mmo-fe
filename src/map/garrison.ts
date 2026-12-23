@@ -74,9 +74,17 @@ export function troopsAt(village: Village): TroopCounts {
 export function troopsOwned(state: GameState, villageId: string): TroopCounts {
   const village = findVillage(state.map, villageId)
   if (!village) return noTroops()
-  const onConvoys = state.map.convoys.filter((convoy) => convoy.village === villageId).map((convoy) => convoy.troops)
-  const defending = state.fights.filter((fight) => fight.kind === 'defense' && fight.village === villageId).map((fight) => fight.troops)
-  return [...onConvoys, ...defending].reduce(addTroops, village.troops)
+  return [...troopsOnConvoys(state, villageId), ...troopsOnTheWalls(state, villageId)].reduce(addTroops, village.troops)
+}
+
+/** The escort of each of the village's convoys on the road (frozen ones too). */
+function troopsOnConvoys(state: GameState, villageId: string): TroopCounts[] {
+  return state.map.convoys.filter((convoy) => convoy.village === villageId).map((convoy) => convoy.troops)
+}
+
+/** The troops holding the village's walls in a defense fight (none, or one count). */
+function troopsOnTheWalls(state: GameState, villageId: string): TroopCounts[] {
+  return state.fights.filter((fight) => fight.kind === 'defense' && fight.village === villageId).map((fight) => fight.troops)
 }
 
 /** Every troop in the whole kingdom, in every village. Upkeep is charged on this. */

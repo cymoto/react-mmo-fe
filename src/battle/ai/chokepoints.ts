@@ -47,8 +47,9 @@ export function findChokepoints(map: BattleMap, heroes: Tile[], allies: Tile[]):
   const walks = walksBetween(map, heroes, allies)
   if (walks.length === 0) return []
   const occupied = [...heroes, ...allies]
+  const isOccupied = (tile: Tile) => occupied.some((other) => sameTile(other, tile))
   return narrowTiles(map)
-    .filter((tile) => !occupied.some((other) => sameTile(other, tile)))
+    .filter((tile) => !isOccupied(tile))
     .map((tile) => ({ tile, walksCut: walksCutBy(map, tile, walks) }))
     .filter((point) => point.walksCut > 0)
 }
@@ -62,18 +63,31 @@ export function findChokepoints(map: BattleMap, heroes: Tile[], allies: Tile[]):
  * the most walks, then the one it can get to in the fewest steps.
  */
 export function chokepointToHold(battle: Battle, guardian: BattleUnit): Tile | null {
+  const stepsFromGuardian = stepCounter(battle, guardian.tile)
+  const choices = chokepointsFor(battle, guardian).filter((point) => canTake(battle, guardian, stepsFromGuardian, point))
+  if (choices.length === 0) return null
+  return [...choices].sort(mostWalksCutThenNearest(stepsFromGuardian))[0].tile
+}
+
+/** The chokepoints between the living adventurers and the allies this guardian protects. */
+function chokepointsFor(battle: Battle, guardian: BattleUnit): Chokepoint[] {
   const heroes = livingPlayers(battle).map((hero) => hero.tile)
   const allies = protectedAllies(battle, guardian).map((ally) => ally.tile)
-  const stepsFromGuardian = stepCounter(battle, guardian.tile)
-  const canTake = (point: Chokepoint) => stepsFromGuardian(point.tile) < Infinity && isFreeFor(battle, point.tile, guardian)
-  const choices = findChokepoints(battle.map, heroes, allies).filter(canTake)
-  if (choices.length === 0) return null
+  return findChokepoints(battle.map, heroes, allies)
+}
 
-  // Sort with the best first: most walks cut, then the shortest walk for the guardian.
-  // (Every choice is reachable, so the step counts are real numbers and subtracting is safe.)
-  const mostWalksCutThenNearest = (a: Chokepoint, b: Chokepoint) =>
-    b.walksCut - a.walksCut || stepsFromGuardian(a.tile) - stepsFromGuardian(b.tile)
-  return [...choices].sort(mostWalksCutThenNearest)[0].tile
+/** True if the guardian can walk to the gap at all, and nobody else stands in it. */
+function canTake(battle: Battle, guardian: BattleUnit, stepsFromGuardian: (to: Tile) => number, point: Chokepoint): boolean {
+  return stepsFromGuardian(point.tile) < Infinity && isFreeFor(battle, point.tile, guardian)
+}
+
+/**
+ * Sorts chokepoints best first: most walks cut, then the shortest walk for
+ * the guardian. (Only reachable gaps get sorted, so the step counts are real
+ * numbers and subtracting them is safe.)
+ */
+function mostWalksCutThenNearest(stepsFromGuardian: (to: Tile) => number): (a: Chokepoint, b: Chokepoint) => number {
+  return (a, b) => b.walksCut - a.walksCut || stepsFromGuardian(a.tile) - stepsFromGuardian(b.tile)
 }
 
 /** One adventurer's walk to one ally: where it starts, where it ends, and how many steps it takes now. */
@@ -98,11 +112,9 @@ function walksBetween(map: BattleMap, heroes: Tile[], allies: Tile[]): Walk[] {
 
 /** How many of the walks get at least CHOKEPOINT_MIN_DETOUR steps longer (or impossible) with `tile` blocked. */
 function walksCutBy(map: BattleMap, tile: Tile, walks: Walk[]): number {
-  const stepsWithTileBlocked = stepCounterCache(withMountainOn(map, tile))
-  return walks.filter((walk) => {
-    const stepsNow = stepsWithTileBlocked(walk.from, walk.to)
-    return stepsNow - walk.steps >= CHOKEPOINT_MIN_DETOUR
-  }).length
+  const stepsWithTileBlocked = cachedStepsBetween(withMountainOn(map, tile))
+  const detour = (walk: Walk) => stepsWithTileBlocked(walk.from, walk.to) - walk.steps
+  return walks.filter((walk) => detour(walk) >= CHOKEPOINT_MIN_DETOUR).length
 }
 
 /**
@@ -110,11 +122,12 @@ function walksCutBy(map: BattleMap, tile: Tile, walks: Walk[]): number {
  * Several walks often start from the same hero, so each starting tile's
  * breadth-first search is done once and kept.
  */
-function stepCounterCache(map: BattleMap): (from: Tile, to: Tile) => number {
-  const stepsFrom = new Map<string, Map<string, number>>()
+function cachedStepsBetween(map: BattleMap): (from: Tile, to: Tile) => number {
+  const searchesByStart = new Map<string, Map<string, number>>() // starting tile's key -> its breadth-first search
   return (from, to) => {
-    if (!stepsFrom.has(tileKey(from))) stepsFrom.set(tileKey(from), stepsToEverywhere(map, from))
-    return stepsFrom.get(tileKey(from))!.get(tileKey(to)) ?? Infinity
+    const start = tileKey(from)
+    if (!searchesByStart.has(start)) searchesByStart.set(start, stepsToEverywhere(map, from))
+    return searchesByStart.get(start)!.get(tileKey(to)) ?? Infinity
   }
 }
 

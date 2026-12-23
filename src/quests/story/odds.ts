@@ -2,19 +2,25 @@
  * Odds: what a quest choice's success chance is, and why, for the screen to
  * show beside it, like "Send your strongest (Bill, 5 STR, 50% success chance)".
  *
- * A choice's result hangs on its first real check: a stat check (a roll, more
- * likely the more the party's best is over the need; an "at most" check is sure
- * or hopeless), a stat roll (more likely the better that stat), or a plain coin flip. Vote checks don't count:
- * in single player the whole party always agrees. A choice with no check that
- * sends the best at a stat (like "to": "best_STR") still names who goes.
+ * A choice's result hangs on its first real check, the condition of its first
+ * "if" step that is a gamble:
+ * - a stat check: a roll, more likely the more the party's best is over the
+ *   need (an "at most" check is sure or hopeless),
+ * - a stat roll (statChance): more likely the better that stat,
+ * - a plain coin flip (chance).
+ * Vote checks and tags don't count: in single player the whole party always
+ * agrees, and a tag is either there or not. A choice with no check that sends
+ * the best at a stat (like "to": "best_STR") still names who goes.
  *
- * This only reads the party and never rolls the dice, so showing odds
- * changes nothing in the game.
+ * This is only for showing: it's given a throwaway copy of the quest's dice
+ * (see choiceOddsAt in questChoices.ts), so showing odds changes nothing in the game.
  */
-import { checkCondition, conditionName, isStatRoll, membersIn, statChanceOf, statRollChanceOf } from './conditions'
+import { checkCondition, conditionName, isStatRoll, statChanceOf, statRollChanceOf, type ConditionFields } from './conditions'
 import type { StoryContext } from './context'
 import { bestAt, partyMembers, type PartyMember } from './party'
-import { statForCode } from './statCodes'
+import { codeInBestName, statForCode } from './statCodes'
+import { membersNamed } from './targets'
+import type { StatName } from '../../heroes/stats'
 import type { Condition, Step, StoryChoice } from './types'
 
 /** The chance a choice works (0 to 1), and who and which stat it hangs on, when one does. */
@@ -31,12 +37,8 @@ export interface ChoiceOdds {
 
 /** The odds of the choice, or null when it always goes the same way and names nobody. */
 export function choiceOdds(choice: StoryChoice, ctx: StoryContext): ChoiceOdds | null {
-  for (const step of choice.chosen ?? []) {
-    const check = checkOf(step)
-    const odds = check ? conditionOdds(check, ctx) : null
-    if (odds) return odds
-  }
-  return sentForStat(choice.chosen ?? [], ctx)
+  const steps = choice.chosen ?? []
+  return firstCheckOdds(steps, ctx) ?? sentForStat(steps, ctx)
 }
 
 /** "Bill, 5 STR, 50% success chance", "25% success chance" or "Bill, 5 STR" (when nothing is left to chance). */
@@ -47,8 +49,18 @@ export function describeOdds(odds: ChoiceOdds): string {
   return parts.join(', ')
 }
 
+/** The odds of the first "if" step whose condition is a gamble, or null when no step's is. */
+function firstCheckOdds(steps: readonly Step[], ctx: StoryContext): ChoiceOdds | null {
+  for (const step of steps) {
+    const check = conditionOfIf(step)
+    const odds = check ? conditionOdds(check, ctx) : null
+    if (odds) return odds
+  }
+  return null
+}
+
 /** The condition of an { "if": ... } step, or undefined for any other step. */
-function checkOf(step: Step): Condition | undefined {
+function conditionOfIf(step: Step): Condition | undefined {
   return typeof step === 'object' && step !== null && 'if' in step ? (step.if as Condition) : undefined
 }
 
@@ -56,61 +68,91 @@ function checkOf(step: Step): Condition | undefined {
 function conditionOdds(condition: Condition, ctx: StoryContext): ChoiceOdds | null {
   // A plain-string condition (one of Quest's old class names) isn't one this game knows, so it's no gamble.
   if (typeof condition === 'string') return null
-  const c = condition as Record<string, unknown>
-  const kind = conditionName(condition)
-  if (kind === 'chance') return { chance: clamp(Number(c.chance)) }
-  if (kind === 'statChance') return withBest({ chance: statChanceOf(c, ctx) }, c.statChance, c.who, ctx)
-  if (kind === 'stat') return withBest({ chance: statCheckChance(condition, ctx) }, c.stat, c.who, ctx)
-  if (kind === 'all' || kind === 'any') return combined(kind, c[kind] as Condition[], ctx)
-  if (kind === 'not') {
-    const inner = conditionOdds(c.not as Condition, ctx)
-    return inner && { ...inner, chance: 1 - inner.chance }
+  const c = condition as ConditionFields
+  switch (conditionName(condition)) {
+    case 'chance':
+      return { chance: asChance(Number(c.chance)) }
+    case 'statChance':
+      // The chance is worked out before the best member is named. Both can roll a "random" who, so keep this order.
+      return withBest({ chance: statChanceOf(c, ctx) }, c.statChance, c.who, ctx)
+    case 'stat':
+      return withBest({ chance: statCheckChance(c, ctx) }, c.stat, c.who, ctx)
+    case 'all':
+      return combinedOdds(c.all as Condition[], ctx, chanceAllPass)
+    case 'any':
+      return combinedOdds(c.any as Condition[], ctx, chanceAnyPasses)
+    case 'not':
+      return oddsAgainst(conditionOdds(c.not as Condition, ctx))
+    default:
+      return null
   }
-  return null
 }
 
 /** A stat check's chance: a roll's chance, or 1 or 0 for an "at most" check (which reads the party, never the dice). */
-function statCheckChance(condition: Condition, ctx: StoryContext): number {
-  const c = condition as Record<string, unknown>
+function statCheckChance(c: ConditionFields, ctx: StoryContext): number {
   if (isStatRoll(c)) return statRollChanceOf(c, ctx)
-  return checkCondition(condition, ctx) ? 1 : 0
+  return checkCondition(c, ctx) ? 1 : 0
 }
 
-/** "all": every part must pass (chances multiply). "any": one passing is enough. Parts that are no gamble are left out. */
-function combined(kind: 'all' | 'any', parts: Condition[], ctx: StoryContext): ChoiceOdds | null {
+/** The odds of "not" the condition: the same member named, with the opposite chance. Null stays null. */
+function oddsAgainst(odds: ChoiceOdds | null): ChoiceOdds | null {
+  return odds && { ...odds, chance: 1 - odds.chance }
+}
+
+/**
+ * The odds of all / any of these parts, from each part's chance put together by
+ * `chanceOfAll`. Parts that are no gamble are left out; null when none is a gamble.
+ * The first part that names a member names them for the whole.
+ */
+function combinedOdds(parts: Condition[], ctx: StoryContext, chanceOfAll: (odds: ChoiceOdds[]) => number): ChoiceOdds | null {
   const odds = parts.map((part) => conditionOdds(part, ctx)).filter((part): part is ChoiceOdds => part !== null)
   if (odds.length === 0) return null
-  const chance =
-    kind === 'all' ? odds.reduce((product, part) => product * part.chance, 1) : 1 - odds.reduce((product, part) => product * (1 - part.chance), 1)
   const named = odds.find((part) => part.who)
-  return { ...named, chance }
+  return { ...named, chance: chanceOfAll(odds) }
 }
 
-/** The odds with the best party member at that stat named, and their value. */
+/** "all": every part must pass, so the chances multiply. */
+function chanceAllPass(odds: ChoiceOdds[]): number {
+  return odds.reduce((product, part) => product * part.chance, 1)
+}
+
+/** "any": one passing is enough, so it fails only when every part fails. */
+function chanceAnyPasses(odds: ChoiceOdds[]): number {
+  return 1 - odds.reduce((product, part) => product * (1 - part.chance), 1)
+}
+
+/** The odds with the best member at that stat (by its code) among those "who" names, and their value. */
 function withBest(odds: ChoiceOdds, code: unknown, who: unknown, ctx: StoryContext): ChoiceOdds {
   const stat = statForCode(code)
-  const best = stat ? bestAt(membersIn(who, ctx), stat) : undefined
-  return best && stat ? { ...odds, who: best.name, stat: String(code), value: best.stats[stat] } : odds
+  // Only look for members when the stat is known: a "random" who would roll the dice.
+  if (!stat) return odds
+  const best = bestAt(membersNamed(who, ctx), stat)
+  return best ? { ...odds, ...naming(best, stat, String(code)) } : odds
 }
 
 /** For a choice with no check: the member a "best_STR"-style target sends, with their stat. */
-function sentForStat(steps: Step[], ctx: StoryContext): ChoiceOdds | null {
+function sentForStat(steps: readonly Step[], ctx: StoryContext): ChoiceOdds | null {
   for (const step of steps) {
     const code = bestStatCodeIn(step)
     const stat = statForCode(code)
     const best: PartyMember | undefined = stat ? bestAt(partyMembers(ctx), stat) : undefined
-    if (best && stat && code) return { chance: 1, who: best.name, stat: code, value: best.stats[stat], noCheck: true }
+    if (best && stat && code) return { chance: 1, ...naming(best, stat, code), noCheck: true }
   }
   return null
+}
+
+/** The odds fields that name a member and their stat, like { who: 'Bill', stat: 'STR', value: 5 }. */
+function naming(member: PartyMember, stat: StatName, code: string): Pick<ChoiceOdds, 'who' | 'stat' | 'value'> {
+  return { who: member.name, stat: code, value: member.stats[stat] }
 }
 
 /** The stat code in a step's "best_" target, like "STR" for { "hurt": 3, "to": "best_STR" }, or undefined. */
 function bestStatCodeIn(step: Step): string | undefined {
   const target = typeof step === 'object' && step !== null ? step.to : undefined
-  return typeof target === 'string' && target.startsWith('best_') ? target.slice('best_'.length) : undefined
+  return typeof target === 'string' ? codeInBestName(target) : undefined
 }
 
-/** The chance kept between 0 and 1, and 0 when it isn't a real number (like a typo in the content). */
-function clamp(chance: number): number {
+/** The number as a chance: kept between 0 and 1, and 0 when it isn't a real number (like a typo in the content). */
+function asChance(chance: number): number {
   return Math.min(1, Math.max(0, Number.isFinite(chance) ? chance : 0))
 }

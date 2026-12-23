@@ -29,74 +29,80 @@ export const FIGHT_STARTS: Record<string, string> = {
 
 export const BATTLE_EFFECTS: Record<string, EffectType> = {
   /** How the next fight starts, like an ambush (the enemies go first). */
-  fight: {
-    fields: [],
-    check: (step) => (String(step.fight) in FIGHT_STARTS ? [] : [`has an unknown start "${String(step.fight)}"`]),
-    run: (step, ctx) => {
-      ctx.run.nextFight.start.push(String(step.fight))
-      return FIGHT_STARTS[String(step.fight)]
-    },
-  },
+  fight: { fields: [], check: checkFightStart, run: noteFightStart },
   /** Extra enemies of one kind in the next battle. */
-  spawn: {
-    fields: ['count'],
-    check: (step) => checkEnemy(step, 'spawn'),
-    run: (step, ctx) => {
-      const count = countOf(step)
-      addEnemies(ctx, String(step.spawn), count)
-      return spawnLine(String(step.spawn), count)
-    },
-  },
+  spawn: { fields: ['count'], check: (step) => checkEnemy(step, 'spawn'), run: spawnEnemies },
   /** Fewer enemies in the next battle (that kind first, then any other minion). */
-  remove: {
-    fields: ['count'],
-    check: (step) => checkEnemy(step, 'remove'),
-    run: (step, ctx) => {
-      const count = countOf(step)
-      // A negative count in the notes means that many fewer (see NextFight in context.ts).
-      addEnemies(ctx, String(step.remove), -count)
-      return removeLine(count)
-    },
-  },
+  remove: { fields: ['count'], check: (step) => checkEnemy(step, 'remove'), run: removeEnemies },
   /** The boss's HP goes up or down by this many percent. */
-  boss: {
-    fields: [],
-    check: (step) => needsNumber(step, 'boss'),
-    run: (step, ctx) => {
-      const percent = numberField(step, 'boss')
-      ctx.run.nextFight.bossPercent += percent
-      const villain = capitalizeFirst(ctx.words.villain ?? 'The boss')
-      return `${villain} ${percent >= 0 ? 'grows stronger' : 'is weakened'} (${signed(percent)}% HP).`
-    },
-  },
+  boss: { fields: [], check: (step) => needsNumber(step, 'boss'), run: changeBossHp },
   /** Every minion's HP goes up or down by this many percent. */
-  enemyHp: {
-    fields: [],
-    check: (step) => needsNumber(step, 'enemyHp'),
-    run: (step, ctx) => {
-      const percent = numberField(step, 'enemyHp')
-      ctx.run.nextFight.enemyHp += percent
-      return `The enemies ahead are ${percent >= 0 ? 'on guard' : 'worn down'} (${signed(percent)}% HP).`
-    },
-  },
+  enemyHp: { fields: [], check: (step) => needsNumber(step, 'enemyHp'), run: changeMinionHp },
   /** Every minion's attack goes up or down by this many percent. */
-  enemyAttack: {
-    fields: [],
-    check: (step) => needsNumber(step, 'enemyAttack'),
-    run: (step, ctx) => {
-      const percent = numberField(step, 'enemyAttack')
-      ctx.run.nextFight.enemyAttack += percent
-      return `The enemies ahead are ${percent >= 0 ? 'fired up' : 'shaken'} (${signed(percent)}% attack).`
-    },
-  },
+  enemyAttack: { fields: [], check: (step) => needsNumber(step, 'enemyAttack'), run: changeMinionAttack },
   /** A move that starts ready. Quiet for now: skills and ults aren't in battles yet. */
-  ready: {
-    fields: ['to'],
-    run: (step, ctx) => {
-      for (const adventurer of findTargets(targetOf(step), ctx)) ctx.run.nextFight.ready.push({ move: String(step.ready), adventurer })
-      return undefined
-    },
-  },
+  ready: { fields: ['to'], run: noteReadyMoves },
+}
+
+/** A fight needs one of the known starts (see FIGHT_STARTS). */
+function checkFightStart(step: EffectStep): string[] {
+  const start = String(step.fight)
+  return start in FIGHT_STARTS ? [] : [`has an unknown start "${start}"`]
+}
+
+/** Notes how the next fight starts, and tells the player what that means. */
+function noteFightStart(step: EffectStep, ctx: StoryContext): string {
+  const start = String(step.fight)
+  ctx.run.nextFight.start.push(start)
+  return FIGHT_STARTS[start]
+}
+
+/** Notes extra enemies of the step's kind: "One more enemy in the next battle (Bone hound)." */
+function spawnEnemies(step: EffectStep, ctx: StoryContext): string {
+  const count = countOf(step)
+  addEnemies(ctx, String(step.spawn), count)
+  return spawnLine(String(step.spawn), count)
+}
+
+/** Notes fewer enemies: "One fewer enemy in the next battle." */
+function removeEnemies(step: EffectStep, ctx: StoryContext): string {
+  const count = countOf(step)
+  // A negative count in the notes means that many fewer (see NextFight in context.ts).
+  addEnemies(ctx, String(step.remove), -count)
+  return removeLine(count)
+}
+
+/** Notes a change to the boss's HP: "The Bone Abbot grows stronger (+10% HP)." */
+function changeBossHp(step: EffectStep, ctx: StoryContext): string {
+  const percent = numberField(step, 'boss')
+  ctx.run.nextFight.bossPercent += percent
+  const villain = capitalizeFirst(ctx.words.villain ?? 'The boss')
+  return `${villain} ${upOrDown(percent, 'grows stronger', 'is weakened')} (${signed(percent)}% HP).`
+}
+
+/** Notes a change to every minion's HP: "The enemies ahead are on guard (+20% HP)." */
+function changeMinionHp(step: EffectStep, ctx: StoryContext): string {
+  const percent = numberField(step, 'enemyHp')
+  ctx.run.nextFight.enemyHp += percent
+  return `The enemies ahead are ${upOrDown(percent, 'on guard', 'worn down')} (${signed(percent)}% HP).`
+}
+
+/** Notes a change to every minion's attack: "The enemies ahead are shaken (-10% attack)." */
+function changeMinionAttack(step: EffectStep, ctx: StoryContext): string {
+  const percent = numberField(step, 'enemyAttack')
+  ctx.run.nextFight.enemyAttack += percent
+  return `The enemies ahead are ${upOrDown(percent, 'fired up', 'shaken')} (${signed(percent)}% attack).`
+}
+
+/** Notes a ready move for everyone the step targets. Nothing is said yet. */
+function noteReadyMoves(step: EffectStep, ctx: StoryContext): undefined {
+  for (const adventurer of findTargets(targetOf(step), ctx)) ctx.run.nextFight.ready.push({ move: String(step.ready), adventurer })
+  return undefined
+}
+
+/** The word for a rise (0 counts as a rise) or for a drop. */
+function upOrDown(percent: number, up: string, down: string): string {
+  return percent >= 0 ? up : down
 }
 
 /** A spawn or remove needs a known enemy kind and, if it gives a count, a whole number over 0. */
@@ -113,7 +119,7 @@ function addEnemies(ctx: StoryContext, enemy: string, count: number): void {
   enemies[enemy] = (enemies[enemy] ?? 0) + count
 }
 
-/** "count" defaults to 1. */
+/** The step's "count", or 1 when it gives none. */
 function countOf(step: EffectStep): number {
   return typeof step.count === 'number' ? step.count : 1
 }

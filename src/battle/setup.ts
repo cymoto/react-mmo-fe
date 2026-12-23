@@ -16,11 +16,11 @@ import type { Adventurer } from '../heroes/adventurers'
 import type { SeededDice } from '../core/random'
 import { STAT_NAMES, type Stats } from '../heroes/stats'
 import type { NextFight } from '../quests/story/context'
-import { addLog, type Battle } from './battleState'
+import { addLog, startingBattle, type Battle } from './battleState'
 import { DEFAULT_MINIONS, isEnemyKind, MINIONS_BY_TAG } from './enemies'
 import { runEnemyPhase } from './enemyPhase'
 import { startsWithAmbush } from './fightStart'
-import type { BattleMap, Tile } from './grid'
+import type { Tile } from './grid'
 import { generateTerrain, MAP_COLS } from './terrain'
 import { bossUnit, enemyUnit, unitFromAdventurer, withPercents, type BattleUnit } from './units'
 import { emptySupplies, type Supplies } from '../map/resources'
@@ -79,8 +79,13 @@ export function createBattle(setup: BattleSetup): Battle {
   const map = generateTerrain(setup.dice)
   const standing = standingAdventurers(setup)
   const units = [...partyUnits(setup, standing), bossFor(setup, standing.length), ...minionUnits(setup, standing.length)]
-  const battle = newBattle(map, units, setup)
-  return startsWithAmbush(battle) ? runEnemyPhase(addLog(battle, 'Ambush! The enemies move first.'), setup.dice) : addLog(battle, 'Turn 1.')
+  const battle = startingBattle({ map, units, start: setup.nextFight.start, supplies: setup.supplies ?? emptySupplies() })
+  return startsWithAmbush(battle) ? openWithAmbush(battle, setup.dice) : addLog(battle, 'Turn 1.')
+}
+
+/** An ambush: the enemies take the first turn before the party can do anything. */
+function openWithAmbush(battle: Battle, dice: SeededDice): Battle {
+  return runEnemyPhase(addLog(battle, 'Ambush! The enemies move first.'), dice)
 }
 
 /** The adventurers who still have HP on the quest, in party order. */
@@ -111,24 +116,6 @@ function minionUnits(setup: BattleSetup, partySize: number): BattleUnit[] {
     .slice(0, MINION_TILES.length)
     .map((kind, index) => enemyUnit(kind, `e${index + 1}`, MINION_TILES[index], setup.challengeRating))
     .map((minion) => withPercents(minion, nextFight.enemyHp, nextFight.enemyAttack))
-}
-
-/** The battle's starting data: turn 1, nothing logged yet, and the supplies the party brought. */
-function newBattle(map: BattleMap, units: BattleUnit[], setup: BattleSetup): Battle {
-  return {
-    map,
-    units,
-    turn: 1,
-    result: 'fighting',
-    start: [...setup.nextFight.start],
-    enemyPhasesDone: 0,
-    parry: null,
-    log: [],
-    scenes: [],
-    nextSceneId: 1,
-    ice: [],
-    supplies: setup.supplies ?? emptySupplies(),
-  }
 }
 
 /** A hero's stat changes for this fight: the quest's changes plus the next-battle buffs. */

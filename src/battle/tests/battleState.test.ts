@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { addLog, afterHurt, findUnit, livingUnits, LOG_LINES_KEPT, replaceUnit, unitAt, withResult } from '../battleState'
+import { addLog, afterHurt, findUnit, isPausedOrOver, livingFighters, livingUnits, LOG_LINES_KEPT, replaceUnit, startingBattle, unitAt, withResult } from '../battleState'
+import { structureUnit } from '../structures'
 import { makeTestBattle } from './testBattle'
 import { makeTestUnit } from './testUnit'
 
@@ -66,5 +67,72 @@ describe('withResult and afterHurt', () => {
     expect(afterHurt(battle, fallen)).toMatchObject({ result: 'won', log: ['Skeleton falls.'] })
     const standing = makeTestBattle([mira, skeleton])
     expect(afterHurt(standing, skeleton).log).toEqual([])
+  })
+})
+
+describe('withResult with a cart or doors', () => {
+  const cart = structureUnit('cart', 'cart', { x: 3, y: 3 })
+  const door = structureUnit('door', 'door-1', { x: 4, y: 3 }, 1)
+
+  it('is lost when only a door is left standing on your side (doors don’t fight)', () => {
+    expect(withResult(makeTestBattle([{ ...mira, hp: 0 }, door, skeleton])).result).toBe('lost')
+  })
+
+  it('is lost once the convoy’s cart is destroyed, even with troops still standing', () => {
+    expect(withResult(makeTestBattle([mira, { ...cart, hp: 0 }, skeleton])).result).toBe('lost')
+  })
+
+  it('counts only adventurers and troops as fighters, not the cart', () => {
+    expect(livingFighters(makeTestBattle([mira, cart, skeleton])).map((unit) => unit.id)).toEqual(['a1'])
+  })
+
+  it('logs a broken door the way doors break', () => {
+    const broken = { ...door, hp: 0 }
+    expect(afterHurt(makeTestBattle([mira, broken, skeleton]), broken).log).toEqual(['Gate door 1 is broken down.'])
+  })
+})
+
+describe('isPausedOrOver', () => {
+  it('is false while the fight goes on, and true once it’s won or lost or paused on a parry', () => {
+    expect(isPausedOrOver(makeTestBattle([mira, skeleton]))).toBe(false)
+    expect(isPausedOrOver(makeTestBattle([mira], { result: 'won' }))).toBe(true)
+    expect(isPausedOrOver(makeTestBattle([skeleton], { result: 'lost' }))).toBe(true)
+    const parry = { attackerId: 'e1', targetId: 'a1', arrows: ['up' as const], enemiesLeft: [], slow: false, shielded: false }
+    expect(isPausedOrOver(makeTestBattle([mira, skeleton], { parry }))).toBe(true)
+  })
+})
+
+describe('startingBattle', () => {
+  const map = { cols: 4, rows: 3, walls: [], lakes: [], forests: [] }
+  const supplies = { gunpowder: 1, arrows: 2, reverence: 3, crystals: 4 }
+
+  it('is turn 1 of a fresh fight: nothing logged, no scenes, no ice, no parry waiting', () => {
+    const battle = startingBattle({ map, units: [mira, skeleton], start: ['slow'], supplies })
+    expect(battle).toEqual({
+      map,
+      units: [mira, skeleton],
+      turn: 1,
+      result: 'fighting',
+      start: ['slow'],
+      enemyPhasesDone: 0,
+      parry: null,
+      log: [],
+      scenes: [],
+      nextSceneId: 1,
+      ice: [],
+      supplies,
+    })
+  })
+
+  it('copies the start notes, so changing the list passed in later changes nothing', () => {
+    const start = ['ambush']
+    const battle = startingBattle({ map, units: [], start, supplies })
+    start.push('shield')
+    expect(battle.start).toEqual(['ambush'])
+  })
+
+  it('keeps the troops that stayed back, for a garrison fight', () => {
+    const reserveTroops = { rifleman: 1, guard: 0, mortarman: 0, priest: 2 }
+    expect(startingBattle({ map, units: [], start: [], supplies, reserveTroops }).reserveTroops).toEqual(reserveTroops)
   })
 })

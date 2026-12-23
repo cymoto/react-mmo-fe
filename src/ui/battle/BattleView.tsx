@@ -9,7 +9,7 @@
  * change it. What the player is in the middle of doing (who's picked, where the mouse is)
  * is screen state, held by useBattleControls and handed down to every part as `controls`.
  */
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { Battle } from '../../battle/battleState'
 import { enemyInfo, structureInfo, troopInfo, unitInfo, type UnitInfo } from '../../battle/unitInfo'
 import type { BattleUnit } from '../../battle/units'
@@ -26,6 +26,7 @@ import { enemyTurnOrderText, poolsText, statusLine } from './battleText'
 import { ForecastPopup } from './ForecastPopup'
 import { UnitInfoPopup } from './UnitInfoPopup'
 import { useBattleControls, type BattleControls } from './useBattleControls'
+import { useWindowKeyDown } from './useWindowKeyDown'
 
 /** How many log lines to show, newest last. */
 const LOG_SHOWN = 6
@@ -141,16 +142,11 @@ function BattleLog({ lines }: { lines: string[] }) {
 
 /**
  * Pressing Escape goes back a step, like right-clicking. The listener is on the whole window,
- * since the keyboard isn't tied to any one element. `controls` is new on every draw, so the
- * listener is swapped for a fresh one each time and always calls the newest back().
+ * since the keyboard isn't tied to any one element (see useWindowKeyDown.ts), and it always
+ * calls the newest back().
  */
 function useEscapeGoesBack(controls: BattleControls): void {
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') controls.backToStart()
-    }
-    window.addEventListener('keydown', onKey)
-    // Remove the listener when the screen goes away (or before adding a fresh one).
-    return () => window.removeEventListener('keydown', onKey)
-  }, [controls])
+  useWindowKeyDown((event) => {
+    if (event.key === 'Escape') controls.backToStart()
+  })
 }

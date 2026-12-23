@@ -42,6 +42,7 @@ export function tileKey(tile: Tile): string {
   return `${tile.x},${tile.y}`
 }
 
+/** True if the two tiles are the same place. */
 export function sameTile(a: Tile, b: Tile): boolean {
   return a.x === b.x && a.y === b.y
 }
@@ -51,6 +52,16 @@ export function distance(a: Tile, b: Tile): number {
   return Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
 }
 
+/** Every tile on the map, row by row from the top, left to right in each row. */
+export function everyTile(map: BattleMap): Tile[] {
+  const tiles: Tile[] = []
+  for (let y = 0; y < map.rows; y++) {
+    for (let x = 0; x < map.cols; x++) tiles.push({ x, y })
+  }
+  return tiles
+}
+
+/** True if the tile is on the map (not off an edge). */
 export function isInside(map: BattleMap, tile: Tile): boolean {
   return tile.x >= 0 && tile.y >= 0 && tile.x < map.cols && tile.y < map.rows
 }
@@ -60,10 +71,12 @@ export function isWall(map: BattleMap, tile: Tile): boolean {
   return map.walls.some((wall) => sameTile(wall, tile))
 }
 
+/** True for a lake. */
 export function isLake(map: BattleMap, tile: Tile): boolean {
   return map.lakes.some((lake) => sameTile(lake, tile))
 }
 
+/** True for a forest. */
 export function isForest(map: BattleMap, tile: Tile): boolean {
   return map.forests.some((forest) => sameTile(forest, tile))
 }

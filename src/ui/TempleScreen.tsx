@@ -6,6 +6,7 @@ import { NobodyHiredYet } from './NobodyHiredYet'
 import { SpellForSale } from './SpellForSale'
 import type { Game } from './useGame'
 import { WalletLine } from './WalletLine'
+import { classNames } from './classNames'
 
 /**
  * The temple, in two parts:
@@ -82,25 +83,28 @@ function FaithCard({ adventurer, game }: CardPartProps) {
 
 /** A button per deity. The current one is marked and can't be picked again. */
 function DeityPicker({ adventurer, game }: CardPartProps) {
-  const choose = (deity: DeityId) =>
-    game.send({ type: 'chooseDeity', adventurer: adventurer.id, deity, player: LOCAL_PLAYER })
+  const choose = (deity: DeityId) => game.send({ type: 'chooseDeity', adventurer: adventurer.id, deity, player: LOCAL_PLAYER })
   return (
     <div className="button-row">
-      {DEITY_IDS.map((deity) => {
-        const current = adventurer.deity === deity
-        return (
-          <button
-            key={deity}
-            type="button"
-            className={current ? 'small-button small-button-picked' : 'small-button'}
-            onClick={() => choose(deity)}
-            disabled={current}
-            title={DEITIES[deity].about}
-          >
-            {current ? `Follows ${DEITIES[deity].name}` : `Follow ${DEITIES[deity].name}`}
-          </button>
-        )
-      })}
+      {DEITY_IDS.map((deity) => (
+        <DeityButton key={deity} deity={deity} isCurrent={adventurer.deity === deity} onChoose={() => choose(deity)} />
+      ))}
     </div>
+  )
+}
+
+/** "Follow Solara", or "Follows Solara" (greyed out) for the deity they already follow. Hovering says what the deity is about. */
+function DeityButton({ deity, isCurrent, onChoose }: { deity: DeityId; isCurrent: boolean; onChoose: () => void }) {
+  const { name, about } = DEITIES[deity]
+  return (
+    <button
+      type="button"
+      className={classNames('small-button', isCurrent && 'small-button-picked')}
+      onClick={onChoose}
+      disabled={isCurrent}
+      title={about}
+    >
+      {isCurrent ? `Follows ${name}` : `Follow ${name}`}
+    </button>
   )
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CONVOY_MIN_TRIP_SECONDS, CONVOY_TRIP_SECONDS, STABLE_TRIP_KEEP } from '../../config/map'
 import { createNewGame } from '../../core/gameState'
-import { convoyProgress, frozen, isFrozen, newConvoy, tripSeconds, unfrozen, type Convoy } from '../convoys'
+import { convoyProgress, frozen, isFrozen, newConvoy, passedRoadCheck, tripSeconds, unfrozen, type Convoy } from '../convoys'
 import { emptyResources } from '../resources'
 import { noTroops } from '../../config/troops'
 import { firstVillageOfNewGame, withBuildings } from './testMap'
@@ -84,5 +84,12 @@ describe('convoys with troops', () => {
     expect(isFrozen(moving)).toBe(false)
     expect(moving.arrivesAt).toBe(5000)
     expect(convoyProgress(moving, 4500)).toBeCloseTo(0.5)
+  })
+})
+
+describe('passedRoadCheck', () => {
+  it('clears the halfway check, so raiders leave the convoy alone for the rest of its trip', () => {
+    const escorted = { ...convoyFrom1000To2000(), troops: { ...noTroops(), guard: 1 }, roadCheckAt: 1500 }
+    expect(passedRoadCheck(escorted)).toEqual({ ...escorted, roadCheckAt: null })
   })
 })

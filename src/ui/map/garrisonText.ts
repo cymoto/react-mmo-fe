@@ -1,6 +1,7 @@
 /**
  * Words and small sums for a village's garrison panel: how full the garrison
- * is, what the Upgrade button says, where each kind of troop is, and the upkeep.
+ * is, what the Upgrade button says (and the note beside it), where each kind
+ * of troop is, the escort buttons' labels, and the upkeep.
  * The rules themselves are in src/map/garrison.ts; this only turns them into words.
  */
 import { TROOP_UPKEEP_PER_DAY } from '../../config/garrison'
@@ -10,6 +11,10 @@ import { formatCoins } from '../../economy/coins'
 import { garrisonLevel, levelPrice, troopCap, troopsOwned } from '../../map/garrison'
 import { totalTroops } from '../../map/troopCounts'
 import type { Village } from '../../map/villages'
+import { troopName } from '../troopWords'
+
+/** The reason the rules give (see canUpgradeGarrison) when the garrison has no level left to buy. */
+const TOP_LEVEL_REASON = 'The garrison is at its top level'
 
 /** Like "Troops: 5 of 8": every troop the village has (home, on convoys, in fights) against the garrison's room. */
 export function troopCapText(state: GameState, village: Village): string {
@@ -23,6 +28,15 @@ export function upgradeButtonText(village: Village): string {
   return `Upgrade to level ${garrisonLevel(village) + 1} (${formatCoins(price)})`
 }
 
+/**
+ * The note beside a greyed-out Upgrade button: why it can't be pressed (like
+ * "Not enough copper"), or null. At the top level the button itself already
+ * says "Top level", so that reason isn't repeated beside it.
+ */
+export function upgradeNote(reason: string | null): string | null {
+  return reason === TOP_LEVEL_REASON ? null : reason
+}
+
 /** How many of a kind of troop are away from home: riding with convoys, or in a fight. */
 export function troopsOut(state: GameState, villageId: string, kind: TroopKind): number {
   const village = state.map.villages.find((each) => each.id === villageId)
@@ -33,6 +47,11 @@ export function troopsOut(state: GameState, villageId: string, kind: TroopKind):
 /** "2 at home", or "1 at home, 3 out with convoys or in a fight". */
 export function troopWhereText(home: number, out: number): string {
   return out > 0 ? `${home} at home, ${out} out with convoys or in a fight` : `${home} at home`
+}
+
+/** What a screen reader says for an escort's − or + button: "One fewer Guard per convoy" or "One more Guard per convoy". */
+export function escortStepLabel(kind: TroopKind, step: 'fewer' | 'more'): string {
+  return `One ${step} ${troopName(kind, 1)} per convoy`
 }
 
 /** What this village's troops cost a day (every one it has, at home or out), in copper. */

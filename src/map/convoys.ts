@@ -59,6 +59,11 @@ export function isFrozen(convoy: Convoy): boolean {
   return convoy.frozenAt !== null
 }
 
+/** The convoy after raiders let it pass halfway along: it's safe for the rest of its trip. */
+export function passedRoadCheck(convoy: Convoy): Convoy {
+  return { ...convoy, roadCheckAt: null }
+}
+
 /** The convoy stopped on the road at `time` by an ambush. It's checked, so raiders won't try for it again. */
 export function frozen(convoy: Convoy, time: number): Convoy {
   return { ...convoy, frozenAt: time, roadCheckAt: null }

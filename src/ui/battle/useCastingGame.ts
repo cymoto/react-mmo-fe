@@ -8,24 +8,28 @@
  * 3. "result": the card shows the power (or "Fizzled!") for a moment, then
  *    hands the attempt to `onDone`, which sends it to the rules.
  *
- * This hook holds the clock (performance.now, timers, animation frames); the
- * deciding is done by the plain functions in castTyping.ts, castTimer.ts and
- * castCard.ts, and by judgeCast in the rules (so the card shows the same power
- * the rules will use).
+ * This hook holds the clock (performance.now, timers, animation frames, with
+ * the shared clock hooks in useCardClocks.ts); the deciding is done by the
+ * plain functions in castTyping.ts, castTimer.ts and castCard.ts, and by
+ * judgeCast in the rules (so the card shows the same power the rules will use).
  */
-import { useEffect, useRef, useState } from 'react'
-import { judgeCast, type CastAttempt, type CastJudgement } from '../../battle/castAttempt'
+import { useRef, useState } from 'react'
+import { judgeCast, type CastAttempt } from '../../battle/castAttempt'
 import { CAST_RESULT_MS, TIMER_TURN_MS, TYPING_LIMIT_SECONDS } from '../../config/castingGame'
 import { useFightTime } from '../settings'
-import { stoppedTimer, typingFailed } from './castCard'
+import { castAttemptOf, RAN_OUT_MISS, stoppedTimer, typingFailed, type CastPhase } from './castCard'
 import { handTurn, missFrom, timerRanOut, zoneTurnFrom } from './castTimer'
 import { isTypingDone, lettersToType, START_TYPING, typeText, type TypingProgress } from './castTyping'
+import { useFrameClock, useHandOnAfter, useTimeoutWhile } from './useCardClocks'
 
-/** The step the game is on. */
-export type CastPhase =
-  | { kind: 'typing' }
-  | { kind: 'timer'; typingSeconds: number }
-  | { kind: 'result'; attempt: CastAttempt; judgement: CastJudgement }
+// The steps live in castCard.ts (so they can be tested); passed on from here so older imports keep working.
+export type { CastPhase }
+
+/**
+ * A little past the typing limit, in milliseconds, so the typing time sent is over the
+ * limit and the rules fizzle it too.
+ */
+const TYPING_LIMIT_MS = TYPING_LIMIT_SECONDS * 1000 + 50
 
 export interface CastingGame {
   phase: CastPhase
@@ -51,13 +55,20 @@ export function useCastingGame(words: readonly string[], onDone: (attempt: CastA
   // Where the zone sits is only for show (the score is how far from it the hand stops), so Math.random is fine here.
   // useState with a function runs it once, when the card first appears.
   const [zone] = useState(() => zoneTurnFrom(Math.random()))
-  // Refs hold values between draws without causing a redraw: when each step started, in milliseconds.
+  // Refs hold values between draws without causing a redraw: when each step started (a performance.now() time, in milliseconds).
   const typingStart = useRef(performance.now())
   const timerStart = useRef(0)
 
   /** Ends the game: works out the power (as the rules will) and shows it. */
   const finish = (attempt: CastAttempt) => setPhase({ kind: 'result', attempt, judgement: judgeCast(attempt, target.length) })
+  /** How long the player has been typing, in seconds. */
   const typingSeconds = () => (performance.now() - typingStart.current) / 1000
+
+  /** Step 2 starts: the hand starts sweeping, and the typing time is kept for the attempt. */
+  const startTimer = (seconds: number) => {
+    timerStart.current = performance.now()
+    setPhase({ kind: 'timer', typingSeconds: seconds })
+  }
 
   const type = (text: string) => {
     if (phase.kind !== 'typing') return
@@ -67,75 +78,20 @@ export function useCastingGame(words: readonly string[], onDone: (attempt: CastA
     else if (isTypingDone(target, next)) startTimer(typingSeconds())
   }
 
-  const startTimer = (seconds: number) => {
-    timerStart.current = performance.now()
-    setPhase({ kind: 'timer', typingSeconds: seconds })
-  }
-
   const stop = () => {
     if (phase.kind !== 'timer') return
     const hand = handTurn(performance.now() - timerStart.current, turnMs)
     finish(stoppedTimer(phase.typingSeconds, missFrom(hand, zone)))
   }
 
-  useTypingLimit(phase, () => finish(typingFailed(typingSeconds(), false)))
-  const elapsed = useTimerClock(phase, timerStart, turnMs, (seconds) => finish(stoppedTimer(seconds, 0.5)))
-  useResultThenDone(phase, CAST_RESULT_MS * fightTime, onDone)
+  /** The hand went round too many times: a fizzle, with the typing time kept. */
+  const handRanOut = () => {
+    if (phase.kind === 'timer') finish(stoppedTimer(phase.typingSeconds, RAN_OUT_MISS))
+  }
+
+  useTimeoutWhile(phase.kind === 'typing', TYPING_LIMIT_MS, () => finish(typingFailed(typingSeconds(), false)))
+  const elapsed = useFrameClock(phase.kind === 'timer', timerStart, (ms) => timerRanOut(ms, turnMs), handRanOut)
+  useHandOnAfter(castAttemptOf(phase), CAST_RESULT_MS * fightTime, onDone)
 
   return { phase, typing, type, zone, hand: handTurn(elapsed, turnMs), stop, turnMs }
-}
-
-/** While typing, a timer ends the game once TYPING_LIMIT_SECONDS have gone by. */
-function useTypingLimit(phase: CastPhase, onTimeUp: () => void): void {
-  const timeUp = useLatest(onTimeUp)
-  const typing = phase.kind === 'typing'
-  useEffect(() => {
-    if (!typing) return
-    // A little past the limit, so the typing time sent is over it and the rules fizzle it too.
-    const timer = setTimeout(() => timeUp.current(), TYPING_LIMIT_SECONDS * 1000 + 50)
-    return () => clearTimeout(timer)
-  }, [typing, timeUp])
-}
-
-/**
- * While the timer runs, redraws every animation frame (about 60 times a second) so the hand
- * moves, and ends the game if the hand goes round too many times. Gives back the milliseconds
- * since the timer started.
- */
-function useTimerClock(phase: CastPhase, start: { current: number }, turnMs: number, onRanOut: (typingSeconds: number) => void): number {
-  const [elapsed, setElapsed] = useState(0)
-  const ranOut = useLatest(onRanOut)
-  const typingSeconds = phase.kind === 'timer' ? phase.typingSeconds : null
-  useEffect(() => {
-    if (typingSeconds === null) return
-    let frame = 0
-    // requestAnimationFrame asks the browser to call `tick` just before it next paints the screen.
-    const tick = () => {
-      const now = performance.now() - start.current
-      if (timerRanOut(now, turnMs)) return ranOut.current(typingSeconds)
-      setElapsed(now)
-      frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [typingSeconds, start, turnMs, ranOut])
-  return elapsed
-}
-
-/** Once the result shows, waits `ms`, then hands the attempt on (once). */
-function useResultThenDone(phase: CastPhase, ms: number, onDone: (attempt: CastAttempt) => void): void {
-  const done = useLatest(onDone)
-  const attempt = phase.kind === 'result' ? phase.attempt : null
-  useEffect(() => {
-    if (!attempt) return
-    const timer = setTimeout(() => done.current(attempt), ms)
-    return () => clearTimeout(timer)
-  }, [attempt, ms, done])
-}
-
-/** A ref that always holds the newest value, so a timer set earlier calls the newest function. */
-function useLatest<T>(value: T): { current: T } {
-  const ref = useRef(value)
-  ref.current = value
-  return ref
 }

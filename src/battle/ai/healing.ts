@@ -29,11 +29,17 @@ export function planHeal(battle: Battle, unit: BattleUnit, moveRange: number): H
   const spell = healingSpellOf(unit)
   if (!spell) return null
   const tiles = walkableTiles(battle, unit, moveRange)
-  for (const ally of badlyHurtFirst([unit, ...livingAllies(battle, unit)])) {
-    const castFrom = tilesToHealFrom(battle, unit, ally, tiles, SPELLS[spell].range)
-    if (castFrom.length > 0) return { moveTo: safestTile(battle, castFrom), targetId: ally.id, spell }
+  // The worst hurt first; if it can't get in range of that one, try the next.
+  for (const patient of badlyHurtFirst(selfAndAllies(battle, unit))) {
+    const castFrom = tilesToHealFrom(battle, unit, patient, tiles, SPELLS[spell].range)
+    if (castFrom.length > 0) return { moveTo: safestTile(battle, castFrom), targetId: patient.id, spell }
   }
   return null
+}
+
+/** The healer itself, then its living allies: everyone it might heal. */
+function selfAndAllies(battle: Battle, healer: BattleUnit): BattleUnit[] {
+  return [healer, ...livingAllies(battle, healer)]
 }
 
 /**
@@ -43,7 +49,8 @@ export function planHeal(battle: Battle, unit: BattleUnit, moveRange: number): H
  */
 function tilesToHealFrom(battle: Battle, healer: BattleUnit, patient: BattleUnit, tiles: Tile[], range: number): Tile[] {
   if (patient.id === healer.id) return tiles
-  return tiles.filter((tile) => distance(tile, patient.tile) <= range && hasLineOfSight(battle.map, tile, patient.tile))
+  const canReachPatientFrom = (tile: Tile) => distance(tile, patient.tile) <= range && hasLineOfSight(battle.map, tile, patient.tile)
+  return tiles.filter(canReachPatientFrom)
 }
 
 /** The unit's healing spell, if it knows one and can pay for it now. */
@@ -58,6 +65,15 @@ function canPayFor(unit: BattleUnit, spell: SpellId): boolean {
 
 /** The badly hurt units, the one with the smallest share of HP left first. */
 function badlyHurtFirst(units: BattleUnit[]): BattleUnit[] {
-  const shareOfHpLeft = (unit: BattleUnit) => unit.hp / unit.maxHp
-  return units.filter((unit) => shareOfHpLeft(unit) < HEAL_BELOW).sort((a, b) => shareOfHpLeft(a) - shareOfHpLeft(b))
+  return units.filter(isBadlyHurt).sort((a, b) => shareOfHpLeft(a) - shareOfHpLeft(b))
+}
+
+/** True below HEAL_BELOW of max HP. */
+export function isBadlyHurt(unit: BattleUnit): boolean {
+  return shareOfHpLeft(unit) < HEAL_BELOW
+}
+
+/** How much of its HP the unit has left, from 0 (none) to 1 (full). */
+function shareOfHpLeft(unit: BattleUnit): number {
+  return unit.hp / unit.maxHp
 }

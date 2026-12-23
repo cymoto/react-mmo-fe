@@ -16,7 +16,7 @@ import type {
   RespecAction,
   SpendAttributePointAction,
 } from '../core/actions'
-import { findAdventurer, replaceAdventurer, type Adventurer } from './adventurers'
+import { findAdventurer, saveAdventurer, type Adventurer } from './adventurers'
 import { takeOffUnusableGear } from '../gear/armory'
 import { isDeityId } from './deities'
 import type { GameState } from '../core/gameState'
@@ -25,6 +25,10 @@ import { FIRST_ATTRIBUTE_POINT_PRICE, ATTRIBUTE_POINT_PRICE_GROWTH, RESPEC_PRICE
 
 // These numbers live in the config files (src/config/), so they're easy to change.
 export { FIRST_ATTRIBUTE_POINT_PRICE, ATTRIBUTE_POINT_PRICE_GROWTH, RESPEC_PRICE_PER_LEVEL }
+
+// ---------------------------------------------------------------------------
+// Prices
+// ---------------------------------------------------------------------------
 
 /** What this adventurer's next attribute point costs, in copper. */
 export function attributePointPrice(adventurer: Adventurer): number {
@@ -41,14 +45,17 @@ export function pointsAdded(adventurer: Adventurer): number {
   return Math.max(0, statTotal(adventurer.stats) - statTotal(adventurer.startingStats))
 }
 
+// ---------------------------------------------------------------------------
+// Attribute points
+// ---------------------------------------------------------------------------
+
 /** Pays for one more attribute point. Nothing changes if the player can't pay. */
 export function buyAttributePoint(state: GameState, action: BuyAttributePointAction): GameState {
   const adventurer = findAdventurer(state.adventurers, action.adventurer)
   if (!adventurer) return state
   const price = attributePointPrice(adventurer)
   if (state.copper < price) return state
-  const blessed = withBoughtAttributePoint(adventurer)
-  return { ...state, copper: state.copper - price, adventurers: replaceAdventurer(state.adventurers, blessed) }
+  return saveAdventurer({ ...state, copper: state.copper - price }, withBoughtAttributePoint(adventurer))
 }
 
 /** One more point to spend, and one more counted as bought (so the next one costs more). */
@@ -64,8 +71,7 @@ function withBoughtAttributePoint(adventurer: Adventurer): Adventurer {
 export function spendAttributePoint(state: GameState, action: SpendAttributePointAction): GameState {
   const adventurer = findAdventurer(state.adventurers, action.adventurer)
   if (!adventurer || adventurer.attributePoints < 1 || !isStatName(action.stat)) return state
-  const raised = withStatRaised(adventurer, action.stat)
-  return { ...state, adventurers: replaceAdventurer(state.adventurers, raised) }
+  return saveAdventurer(state, withStatRaised(adventurer, action.stat))
 }
 
 /** One stat up by 1, paid for with one attribute point. */
@@ -77,6 +83,10 @@ function withStatRaised(adventurer: Adventurer, stat: StatName): Adventurer {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Deities
+// ---------------------------------------------------------------------------
+
 /**
  * Picks a deity. The first pick keeps Faith. Switching from one deity to another
  * sets Faith to 0, in the starting stats too, so a respec can't undo it.
@@ -84,11 +94,14 @@ function withStatRaised(adventurer: Adventurer, stat: StatName): Adventurer {
 export function chooseDeity(state: GameState, action: ChooseDeityAction): GameState {
   const adventurer = findAdventurer(state.adventurers, action.adventurer)
   if (!adventurer || !isDeityId(action.deity) || adventurer.deity === action.deity) return state
-  const isSwitching = adventurer.deity !== null
-  const changed: Adventurer = isSwitching
-    ? withFaithLostForGood({ ...adventurer, deity: action.deity })
-    : { ...adventurer, deity: action.deity }
+  const withDeity = { ...adventurer, deity: action.deity }
+  const changed = alreadyFollowsADeity(adventurer) ? withFaithLostForGood(withDeity) : withDeity
   return withChangedStats(state, changed)
+}
+
+/** True if the adventurer already follows a deity, so picking another one is a switch, not a first pick. */
+function alreadyFollowsADeity(adventurer: Adventurer): boolean {
+  return adventurer.deity !== null
 }
 
 /** Faith set to 0 now and in the starting stats, so a respec can't bring it back. */
@@ -99,6 +112,10 @@ function withFaithLostForGood(adventurer: Adventurer): Adventurer {
     startingStats: { ...adventurer.startingStats, faith: 0 },
   }
 }
+
+// ---------------------------------------------------------------------------
+// Respec
+// ---------------------------------------------------------------------------
 
 /**
  * Puts stats back to the starting stats and returns the added points to spend again.
@@ -126,6 +143,5 @@ function withStatsReset(adventurer: Adventurer): Adventurer {
  * (Lower stats can mean a sword they could hold before is now too heavy.)
  */
 function withChangedStats(state: GameState, changed: Adventurer): GameState {
-  const saved = { ...state, adventurers: replaceAdventurer(state.adventurers, changed) }
-  return takeOffUnusableGear(saved, changed)
+  return takeOffUnusableGear(saveAdventurer(state, changed), changed)
 }

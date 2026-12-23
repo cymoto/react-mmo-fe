@@ -17,6 +17,7 @@ import { UnitSprite } from './battle/UnitSprite'
 import { TROOP_KINDS } from '../config/troops'
 import { troopEntryId } from '../info/encyclopedia'
 import { TroopPicture } from './TroopPicture'
+import { classNames } from './classNames'
 
 /** The pages the Info tab can show. */
 const INFO_PAGES = ['Encyclopedia', 'Animations'] as const
@@ -39,7 +40,7 @@ function InfoPagePicker({ current, onPick }: { current: InfoPage; onPick: (page:
   return (
     <nav className="tabs info-pages" aria-label="Info pages">
       {INFO_PAGES.map((name) => (
-        <button key={name} type="button" className={name === current ? 'tab tab-active' : 'tab'} onClick={() => onPick(name)}>
+        <button key={name} type="button" className={classNames('tab', name === current && 'tab-active')} onClick={() => onPick(name)}>
           {name}
         </button>
       ))}

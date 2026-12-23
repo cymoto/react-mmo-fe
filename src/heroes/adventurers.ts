@@ -5,6 +5,7 @@
  * Skills come in a later phase. For now skill points are only counted, ready for when skills exist.
  */
 import type { SpellId } from '../battle/spells'
+import type { GameState } from '../core/gameState'
 import type { DeityId } from './deities'
 import type { EquippedGear } from '../gear/gear'
 import type { Stats } from './stats'
@@ -33,6 +34,28 @@ export interface Adventurer {
   spells: SpellId[]
 }
 
+/**
+ * A fresh level 1 adventurer with these stats: no experience, no points,
+ * no gear, no deity and no spells yet. The inn uses it for new recruits.
+ */
+export function newAdventurer(id: string, name: string, stats: Stats): Adventurer {
+  return {
+    id,
+    name,
+    level: 1,
+    experience: 0,
+    skillPoints: 0,
+    attributePoints: 0,
+    stats,
+    // A respec puts stats back to these, so they start as the stats they were hired with.
+    startingStats: stats,
+    gear: { weapon: null, armor: null, secondary: null },
+    deity: null,
+    blessingsBought: 0,
+    spells: [],
+  }
+}
+
 /** Finds an adventurer by id in a list, or undefined if it isn't there. */
 export function findAdventurer(list: readonly Adventurer[], id: string): Adventurer | undefined {
   return list.find((adventurer) => adventurer.id === id)
@@ -46,4 +69,12 @@ export function withoutAdventurer(list: readonly Adventurer[], id: string): Adve
 /** The list with one adventurer swapped for a changed copy (matched by id). */
 export function replaceAdventurer(list: readonly Adventurer[], changed: Adventurer): Adventurer[] {
   return list.map((adventurer) => (adventurer.id === changed.id ? changed : adventurer))
+}
+
+/**
+ * The game with one adventurer on the roster swapped for a changed copy (matched by id).
+ * Most rules end with this: work out the changed adventurer, then save them back.
+ */
+export function saveAdventurer(state: GameState, changed: Adventurer): GameState {
+  return { ...state, adventurers: replaceAdventurer(state.adventurers, changed) }
 }

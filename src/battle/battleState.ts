@@ -55,6 +55,50 @@ export interface Battle {
 export const LOG_LINES_KEPT = 40
 
 // ---------------------------------------------------------------------------
+// Starting a battle
+// ---------------------------------------------------------------------------
+
+/** What every new battle needs: where it's fought, who's in it, how it starts and what the party carries. */
+export interface BattleStart {
+  map: BattleMap
+  units: BattleUnit[]
+  /** The quest events' notes on how the fight starts (see fightStart.ts). Garrison fights have none. */
+  start: readonly string[]
+  supplies: Supplies
+  /** A garrison fight only: the troops that didn't fit on the map (see Battle.reserveTroops). */
+  reserveTroops?: TroopCounts
+}
+
+/**
+ * A battle on turn 1, before anyone has done anything: no log lines, fight
+ * scenes, ice or parry yet. Quest battles (setup.ts) and garrison fights
+ * (fightSetups.ts) both start from this, then add their opening log lines.
+ */
+export function startingBattle({ map, units, start, supplies, reserveTroops }: BattleStart): Battle {
+  const battle: Battle = {
+    map,
+    units,
+    turn: 1,
+    result: 'fighting',
+    start: [...start],
+    enemyPhasesDone: 0,
+    parry: null,
+    log: [],
+    scenes: [],
+    nextSceneId: 1,
+    ice: [],
+    supplies,
+  }
+  // Only a garrison fight has reserves; a quest battle leaves the field out altogether.
+  return reserveTroops ? { ...battle, reserveTroops } : battle
+}
+
+/** True when nobody may act: the battle is won or lost, or the enemy turn is paused on the parry arrow game. */
+export function isPausedOrOver(battle: Battle): boolean {
+  return battle.result !== 'fighting' || Boolean(battle.parry)
+}
+
+// ---------------------------------------------------------------------------
 // Finding and swapping units
 // ---------------------------------------------------------------------------
 

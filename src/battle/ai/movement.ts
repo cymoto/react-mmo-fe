@@ -20,6 +20,9 @@ export type Path = Tile[]
 /** Gives a tile a score; the AI walks to the lowest. */
 type TileScore = (tile: Tile) => number
 
+/** Says yes or no about a tile. */
+type TileTest = (tile: Tile) => boolean
+
 /**
  * Charging in: the tile this turn that leaves the fewest steps until it can
  * hit the target, following the real path around walls and units (see
@@ -61,14 +64,23 @@ export function tileToFlee(battle: Battle, unit: BattleUnit, moveRange: number):
  * turn, the guardian walks as close to the ally as it can.
  */
 export function tileToGuard(battle: Battle, unit: BattleUnit, ally: BattleUnit, threat: BattleUnit, moveRange: number): Tile {
-  const fromThreat = stepCounter(battle, threat.tile)
   const fromAlly = stepCounter(battle, ally.tile)
-  const wholeWalk = fromThreat(ally.tile)
-  const isInTheWay = (tile: Tile) => fromThreat(tile) + fromAlly(tile) === wholeWalk
-
+  const isInTheWay = inTheWayTest(battle, threat, ally)
   const paths = walkablePaths(battle, unit, moveRange)
   const blocking = paths.filter((path) => isInTheWay(endOf(path)))
   return endOf(bestPath(blocking.length > 0 ? blocking : paths, fromAlly))
+}
+
+/**
+ * A test for "does this tile lie on a shortest walk from `from` to `to`?":
+ * steps from `from` to the tile plus steps from the tile to `to` add up to
+ * the whole walk. (Steps walk around walls, see stepCounter.)
+ */
+function inTheWayTest(battle: Battle, from: BattleUnit, to: BattleUnit): TileTest {
+  const fromStart = stepCounter(battle, from.tile)
+  const fromEnd = stepCounter(battle, to.tile)
+  const wholeWalk = fromStart(to.tile)
+  return (tile) => fromStart(tile) + fromEnd(tile) === wholeWalk
 }
 
 /**

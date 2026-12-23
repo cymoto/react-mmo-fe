@@ -11,7 +11,7 @@
  * changes the old one), so the same action on the same state always gives the same result.
  */
 import type { BuyGearAction, EquipGearAction, UnequipGearAction } from '../core/actions'
-import { findAdventurer, replaceAdventurer, type Adventurer } from '../heroes/adventurers'
+import { findAdventurer, saveAdventurer, type Adventurer } from '../heroes/adventurers'
 import type { GameState } from '../core/gameState'
 import { EQUIP_SLOTS, gearInfo, gearPrice, isEquipSlot, isGearId, meetsNeeds, type EquipSlot, type GearId } from './gear'
 
@@ -31,14 +31,23 @@ export function buyGear(state: GameState, action: BuyGearAction): GameState {
 export function equipGear(state: GameState, action: EquipGearAction): GameState {
   const adventurer = findAdventurer(state.adventurers, action.adventurer)
   const item = action.item
-  if (!adventurer || !isGearId(item) || !state.stash.includes(item) || !meetsNeeds(adventurer, item)) {
-    return state
-  }
-  // Each item goes only in its own slot: a secondary weapon in the secondary slot, never the main one, and the other way round.
-  // The action may leave the slot out; if it names one, it has to be the item's own.
-  const slot = gearInfo(item).slot
-  if (action.slot !== undefined && action.slot !== slot) return state
-  return putOn(state, adventurer, slot, item)
+  if (!adventurer || !isGearId(item) || !canEquipFromStash(state, adventurer, item)) return state
+  if (!isItemsOwnSlot(item, action.slot)) return state
+  return putOn(state, adventurer, gearInfo(item).slot, item)
+}
+
+/** True if a copy of the item is in the stash and the adventurer's stats meet its needs. */
+function canEquipFromStash(state: GameState, adventurer: Adventurer, item: GearId): boolean {
+  return state.stash.includes(item) && meetsNeeds(adventurer, item)
+}
+
+/**
+ * Each item goes only in its own slot: a secondary weapon in the secondary slot,
+ * never the main one, and the other way round. The action may leave the slot out
+ * (undefined), which is fine; if it names one, it has to be the item's own.
+ */
+function isItemsOwnSlot(item: GearId, slot: EquipSlot | undefined): boolean {
+  return slot === undefined || slot === gearInfo(item).slot
 }
 
 /** Puts the item (taken out of the stash) in the slot, and whatever was there before goes back in the stash. */
@@ -46,11 +55,7 @@ function putOn(state: GameState, adventurer: Adventurer, slot: EquipSlot, item: 
   const replaced = adventurer.gear[slot] ?? null
   const stash = removeOne(state.stash, item)
   const dressed = { ...adventurer, gear: { ...adventurer.gear, [slot]: item } }
-  return {
-    ...state,
-    adventurers: replaceAdventurer(state.adventurers, dressed),
-    stash: replaced ? [...stash, replaced] : stash,
-  }
+  return { ...saveAdventurer(state, dressed), stash: replaced ? [...stash, replaced] : stash }
 }
 
 /** Takes the item out of one slot and puts it back in the stash. Nothing changes if the slot is empty. */
@@ -91,11 +96,7 @@ function takeOff(state: GameState, adventurer: Adventurer, slots: readonly Equip
     if (item) removed.push(item)
     gear[slot] = null
   }
-  return {
-    ...state,
-    adventurers: replaceAdventurer(state.adventurers, { ...adventurer, gear }),
-    stash: [...state.stash, ...removed],
-  }
+  return { ...saveAdventurer(state, { ...adventurer, gear }), stash: [...state.stash, ...removed] }
 }
 
 /** The list with the first copy of this item taken out (there can be more than one). */

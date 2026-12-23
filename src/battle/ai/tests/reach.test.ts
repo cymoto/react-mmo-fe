@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { structureUnit } from '../../structures'
 import { makeTestBattle } from '../../tests/testBattle'
 import { canHitFrom, canShootSomeoneFrom, isFreeFor, isWithinAttackRange } from '../reach'
 import { makeEnemy, makePlayer, testMap } from './testAi'
@@ -39,6 +40,13 @@ describe('canShootSomeoneFrom', () => {
     const battle = makeTestBattle([hero, makePlayer('a2', 6, 5), archer])
     expect(canShootSomeoneFrom(battle, archer, { x: 6, y: 3 })).toBe(true)
     expect(canShootSomeoneFrom(battle, archer, { x: 4, y: 1 })).toBe(false)
+  })
+
+  it("counts a convoy's cart as someone to shoot, but not a gate door", () => {
+    const cart = makeTestBattle([structureUnit('cart', 'cart', { x: 4, y: 0 }), archer])
+    const door = makeTestBattle([structureUnit('door', 'door-1', { x: 4, y: 0 }, 1), archer])
+    expect(canShootSomeoneFrom(cart, archer, { x: 7, y: 0 })).toBe(true)
+    expect(canShootSomeoneFrom(door, archer, { x: 7, y: 0 })).toBe(false)
   })
 
   it('ignores fallen adventurers', () => {

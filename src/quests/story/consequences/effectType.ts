@@ -10,8 +10,8 @@
  * the table in effects.ts. See src/quests/story/data/README.md for a walk-through.
  */
 import type { StoryContext } from '../context'
-import { partyMembers } from '../party'
-import { findTargets } from '../targets'
+import type { PartyMember } from '../party'
+import { membersNamed } from '../targets'
 
 /** One effect step as written in events.json, like { "heal": 15, "to": "party" }. */
 export type EffectStep = Record<string, unknown>
@@ -34,10 +34,9 @@ export function targetOf(step: EffectStep): string | undefined {
   return typeof step.to === 'string' ? step.to : undefined
 }
 
-/** The names of the party members a step's "to" names, picked once (a "random" target rolls the dice). */
-export function targetedMembers(step: EffectStep, ctx: StoryContext) {
-  const ids = findTargets(targetOf(step), ctx)
-  return partyMembers(ctx).filter((member) => ids.includes(member.id))
+/** The party members a step's "to" names, in pick order, picked once (a "random" target rolls the dice). */
+export function targetedMembers(step: EffectStep, ctx: StoryContext): PartyMember[] {
+  return membersNamed(targetOf(step), ctx)
 }
 
 /** A number field, or the fallback when it's missing. */
