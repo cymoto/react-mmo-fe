@@ -286,7 +286,7 @@ row is the one it fights with, so make that one look good:
 | `hand-crossbow.png` | shoot-gun | idle, walk, shoot-gun, cast |
 | `holy-mace.png` | swing | idle, walk, swing, cast |
 | `hunting-bow.png` | shoot-bow | idle, walk, shoot-bow, cast |
-| `lance-and-shield.png` | swing (a forward thrust, not a chop) | idle, walk, swing, cast |
+| `lance-and-shield.png` | swing (a thrust, not a chop: held up, lowered level, stabbed forward, raised back up) | idle, walk, swing, cast |
 | `mortar.png` | shoot-gun | idle, walk, shoot-gun, cast |
 | `musket.png` | shoot-gun | idle, walk, shoot-gun, cast |
 | `oak-staff.png` | cast | idle, walk, cast |
