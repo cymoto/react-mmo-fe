@@ -69,6 +69,22 @@ export interface EnemyStats {
   outfit?: Outfit
 }
 
+/**
+ * How many more tiles a mounted enemy (one riding a horse or a beast) moves each turn
+ * than it would on foot. A first guess: big, so riders can cross most of the map in a turn or two.
+ */
+export const MOUNTED_EXTRA_MOVE = 4
+
+/**
+ * How far each mounted enemy would walk on foot; its move is this plus MOUNTED_EXTRA_MOVE.
+ * First guesses: a knight in plate and a troll walk 2, like the other heavy enemies; a skeleton walks 3.
+ */
+export const FOOT_MOVE: Record<string, number> = {
+  mounted_undead_knight: 2,
+  mounted_skeleton: 3,
+  mounted_troll: 2,
+}
+
 /** A small helper so each line below only lists what's different from a plain melee enemy. */
 function enemy(name: string, stats: Partial<EnemyStats>): EnemyStats {
   return {
@@ -121,6 +137,17 @@ export const ENEMIES: Record<string, EnemyStats> = {
   grave_worm: enemy('Grave worm', { hp: 12, attack: 4, move: 4, tags: ['sentry', 'assassin'] }),
   skeleton_mortarman: classEnemy('Skeleton mortarman', 'mortarman', { weaponArt: 'gear/mortar' }),
   troll_mortarman: classEnemy('Troll mortarman', 'mortarman', { hp: 18, attack: 9, defense: 2, weaponArt: 'gear/mortar' }),
+  // An undead knight: a big skeleton in heavy plate. A tank (so it guards frail allies), very slow and very
+  // hard to hurt, and its sword hits back after a melee hit.
+  undead_knight: classEnemy('Undead knight', 'tank', { hp: 24, attack: 5, defense: 7, agility: 0, move: 2, weaponArt: 'enemy-weapons/rusty-sword', counterAttack: true }),
+  // Riders: each moves MOUNTED_EXTRA_MOVE tiles further than it would on foot (FOOT_MOVE, above).
+  // A mounted undead knight on a horse: a 'hunter', so it rides down the adventurer easiest to kill
+  // (least HP left and least defense, see huntScore in src/battle/ai/targeting.ts).
+  mounted_undead_knight: enemy('Mounted undead knight', { hp: 20, attack: 5, defense: 5, agility: 1, move: FOOT_MOVE.mounted_undead_knight + MOUNTED_EXTRA_MOVE, tags: ['hunter'], weaponArt: 'gear/lance-and-shield' }),
+  // A skeleton on a bony horse: light and the fastest thing on the field, but easy to knock down.
+  mounted_skeleton: enemy('Mounted skeleton', { hp: 12, attack: 3, defense: 1, agility: 3, move: FOOT_MOVE.mounted_skeleton + MOUNTED_EXTRA_MOVE, weaponArt: 'enemy-weapons/spear' }),
+  // A troll riding a big elephant-like beast: lots of HP and heavy blows, but it can't dodge much.
+  mounted_troll: enemy('Mounted troll', { hp: 30, attack: 7, defense: 3, agility: 0, move: FOOT_MOVE.mounted_troll + MOUNTED_EXTRA_MOVE, weaponArt: 'gear/wooden-club' }),
   // Bandits: people who rob convoys and raid villages (see src/config/fights.ts). They're drawn
   // like heroes, in the armor and weapon of their outfit, so they need no sprite sheet of their own.
   bandit: enemy('Bandit', { hp: 11, attack: 3, agility: 3, weaponArt: 'gear/short-sword', counterAttack: true, outfit: { armor: 'leather-armor', weapon: 'short-sword' } }),
@@ -164,18 +191,18 @@ export const BOSS_HP_PER_ADVENTURER = 8
  * again if it needs more.
  */
 export const MINIONS_BY_TAG: Record<string, string[]> = {
-  troll: ['club_troll', 'rock_troll', 'troll_mortarman'],
-  undead: ['skeleton', 'skeleton_archer', 'skeleton', 'bone_hound', 'skeleton_mortarman'],
+  troll: ['club_troll', 'rock_troll', 'troll_mortarman', 'mounted_troll'],
+  undead: ['skeleton', 'skeleton_archer', 'skeleton', 'bone_hound', 'skeleton_mortarman', 'mounted_skeleton'],
   // The Bone Abbot: priests behind a wall of armor.
-  holy: ['skeleton', 'bone_priest', 'armored_skeleton', 'skeleton_archer'],
+  holy: ['skeleton', 'bone_priest', 'armored_skeleton', 'skeleton_archer', 'undead_knight'],
   // Lady Marrow: shooters.
   magic: ['skeleton_archer', 'skeleton', 'skeleton_rifleman', 'bone_priest'],
   // The Grave Admiral: a crew with rifles.
   sea: ['skeleton', 'skeleton_rifleman', 'skeleton_mortarman', 'armored_skeleton', 'skeleton_rifleman'],
-  // The Rattling Bishop: tanks and a healer.
-  cursed: ['armored_skeleton', 'skeleton_archer', 'bone_priest', 'skeleton'],
-  // Mother Ossuary: fast hunters.
-  graves: ['bone_hound', 'skeleton', 'bone_hound', 'bone_priest'],
+  // The Rattling Bishop: tanks (undead knights too) and a healer.
+  cursed: ['armored_skeleton', 'skeleton_archer', 'bone_priest', 'skeleton', 'undead_knight'],
+  // Mother Ossuary: fast hunters, riders among them.
+  graves: ['bone_hound', 'skeleton', 'bone_hound', 'bone_priest', 'mounted_undead_knight', 'mounted_skeleton'],
 }
 
 /** Used when no tag of the villain has minions listed. */

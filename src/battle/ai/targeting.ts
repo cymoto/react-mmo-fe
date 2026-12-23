@@ -6,7 +6,7 @@
  * nobody can be reached does it fall back to everyone.
  *
  * Each targeting tag brings a way to rank adventurers ("lowest HP first",
- * "strongest caster first"). The enemy's tags are used in the order they're
+ * "strongest caster first", "easiest to kill first"). The enemy's tags are used in the order they're
  * listed, so the first targeting tag matters most. Ties then go to the
  * nearest adventurer (by the real path), then the nearest around the walls
  * alone, then the one with less HP. An enemy with no targeting tag just goes
@@ -18,6 +18,7 @@
  * - a village's gate doors: only when the enemy can reach no adventurer at
  *   all, it goes for a door it can reach, to break its way in.
  */
+import { HUNTER_DEFENSE_WEIGHT } from '../../config/ai'
 import type { Battle } from '../battleState'
 import type { BattleUnit } from '../units'
 import { isCart } from '../structures'
@@ -39,6 +40,9 @@ type PathSteps = Map<string, number>
 /** Ranks adventurers by HP left, least first. */
 const leastHpFirst: TargetRanking = (a, b) => a.hp - b.hp
 
+/** Ranks adventurers by how easy they are to kill (their hunt score), easiest first. */
+const easiestKillFirst: TargetRanking = (a, b) => compareNumbers(huntScore(a), huntScore(b))
+
 /** Ranks adventurers by how dangerous their magic is, strongest first. */
 const strongestCasterFirst: TargetRanking = (a, b) => magicPower(b) - magicPower(a)
 
@@ -46,6 +50,7 @@ const strongestCasterFirst: TargetRanking = (a, b) => magicPower(b) - magicPower
 const TARGET_RANKINGS: Partial<Record<AiTag, TargetRanking>> = {
   assassin: leastHpFirst,
   mage_hunter: strongestCasterFirst,
+  hunter: easiestKillFirst,
 }
 
 /** Ranks the convoy's cart ahead of anyone else. (Number(true) is 1, Number(false) is 0.) */
@@ -107,6 +112,15 @@ function tagRankings(unit: BattleUnit): TargetRanking[] {
   return brainOf(unit)
     .tags.map((tag) => TARGET_RANKINGS[tag])
     .filter((ranking): ranking is TargetRanking => ranking !== undefined)
+}
+
+/**
+ * How hard an adventurer is to kill, for a hunter: lower is easier.
+ * It's the HP they have left (never below 0) plus HUNTER_DEFENSE_WEIGHT for
+ * each point of defense (Toughness plus armor), so low HP and low Toughness both count.
+ */
+export function huntScore(unit: BattleUnit): number {
+  return Math.max(0, unit.hp) + HUNTER_DEFENSE_WEIGHT * unit.defense
 }
 
 /** How dangerous an adventurer's spells and miracles are. */
