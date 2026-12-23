@@ -13,6 +13,11 @@
     "idle",
     "attack"
   ],
+  "enemyExtraRows": {
+    "dragon": [
+      "breathe"
+    ]
+  },
   "hands": {
     "idle": [
       {
@@ -415,6 +420,7 @@
     "bone_priest",
     "boss",
     "club_troll",
+    "dragon",
     "giant_spider",
     "grave_worm",
     "ice_wizard",
@@ -455,6 +461,11 @@
       "frames": 4
     },
     {
+      "id": "claw-swipe",
+      "size": 24,
+      "frames": 4
+    },
+    {
       "id": "crossbow-bolt",
       "size": 16,
       "frames": 4
@@ -482,6 +493,11 @@
     {
       "id": "firebolt",
       "size": 24,
+      "frames": 4
+    },
+    {
+      "id": "flame-breath",
+      "size": 32,
       "frames": 4
     },
     {

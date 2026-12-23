@@ -18,6 +18,8 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Canvas, material, SHADOW, tint } from './pixel-canvas.mjs'
+import * as dragonSprite from './sprites/enemies/dragon.mjs'
+import { FRAME } from './sprites/frame.mjs'
 
 const OUT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'art', 'enemies')
 const SIZE = 36
@@ -570,6 +572,34 @@ const ENEMY_PICTURES = {
     kingly(canvas)
   },
 }
+
+// ---------------------------------------------------------------------------
+// Naeruhn, the dragon boss
+// ---------------------------------------------------------------------------
+
+/**
+ * The dragon boss's still picture: its sprite sheet's first idle frame
+ * (scripts/sprites/enemies/dragon.mjs), drawn 3/4 size to fit 36 x 36, then
+ * turned round to face left like the other enemies. One drawing, so the two never drift apart.
+ */
+function dragon(canvas) {
+  dragonSprite.draw(shrunk(canvas, SIZE / FRAME), dragonSprite.rows.idle[0])
+  for (const row of canvas.pixels) row.reverse()
+}
+
+/** A stand-in canvas that draws every shape `scale` times smaller onto the real one. */
+function shrunk(canvas, scale) {
+  const at = ([x, y]) => [x * scale, y * scale]
+  return {
+    ellipse: (cx, cy, rx, ry, mat, options) => canvas.ellipse(cx * scale, cy * scale, rx * scale, ry * scale, mat, options),
+    polygon: (points, mat, options) => canvas.polygon(points.map(at), mat, options),
+    line: (from, to, width, mat, options) => canvas.line(at(from), at(to), Math.max(1, width * scale), mat, options),
+    rect: (x0, y0, x1, y1, mat, options) => canvas.polygon([at([x0, y0]), at([x1 + 1, y0]), at([x1 + 1, y1 + 1]), at([x0, y1 + 1])], mat, options),
+    dots: (points, color) => canvas.dots(points.map((point) => at(point).map(Math.floor)), color),
+  }
+}
+
+ENEMY_PICTURES.dragon = dragon
 
 /** Draws one enemy, then the dark outline around it. */
 function drawEnemy(draw) {

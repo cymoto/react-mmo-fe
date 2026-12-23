@@ -49,6 +49,12 @@ describe('expectedSize', () => {
   it('is 2 rows tall for enemies', () => {
     expect(expectedSize(LAYOUT, 'enemies/skeleton.png')).toEqual({ width: 192, height: 96 })
   })
+
+  it('is taller for an enemy with extra rows (the dragon’s breathe)', () => {
+    const withDragon = { ...LAYOUT, enemies: ['skeleton', 'dragon'], enemyExtraRows: { dragon: ['breathe'] } }
+    expect(expectedSize(withDragon, 'enemies/dragon.png')).toEqual({ width: 192, height: 144 })
+    expect(expectedSize(withDragon, 'enemies/skeleton.png')).toEqual({ width: 192, height: 96 })
+  })
 })
 
 describe('checkSheet', () => {

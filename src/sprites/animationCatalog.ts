@@ -14,7 +14,7 @@
  * Which picture each layer uses (custom or placeholder) is decided later,
  * when the page draws it.
  */
-import type { EffectSheet, SpriteLayout } from './spriteSheets'
+import { rowsOf, type EffectSheet, type SpriteLayout } from './spriteSheets'
 import type { SpriteLayer } from './unitSprites'
 
 /** The parts of layout.json this needs: the frame grid plus the list of every sheet. */
@@ -103,9 +103,9 @@ function heroLayerEntry(layout: CatalogLayout, kind: 'armor' | 'weapons', id: st
   return { type: 'figure', key: `${kind}-${id}`, label, layers: [{ kind: 'body' }, { kind, id }], rows }
 }
 
-/** One enemy: its sheet is the whole figure, so it's a single layer. */
+/** One enemy: its sheet is the whole figure, so it's a single layer. It plays every row its sheet has (the dragon's "breathe" too). */
 function enemyEntry(layout: CatalogLayout, id: string, label: string): FigureAnimation {
-  return { type: 'figure', key: `enemies-${id}`, label, layers: [{ kind: 'enemies', id }], rows: layout.enemyRows }
+  return { type: 'figure', key: `enemies-${id}`, label, layers: [{ kind: 'enemies', id }], rows: rowsOf(layout, 'enemies', id) }
 }
 
 /** One effect sheet. */

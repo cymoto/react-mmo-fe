@@ -81,3 +81,11 @@ describe('the real layout', () => {
     expect(counts).toEqual([1, real.armor.length, real.weapons.length, real.enemies.length, real.effects.length])
   })
 })
+
+describe('an enemy with extra rows', () => {
+  it('plays its extra rows too (the dragon’s breathe)', () => {
+    const withDragon = { ...layout, enemies: ['dragon'], enemyExtraRows: { dragon: ['breathe'] } }
+    const dragon = animationGroups(withDragon, names).find((g) => g.id === 'enemies')!.entries[0]
+    expect(dragon).toMatchObject({ key: 'enemies-dragon', rows: ['idle', 'attack', 'breathe'] })
+  })
+})

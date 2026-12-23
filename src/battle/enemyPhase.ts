@@ -18,7 +18,8 @@
  *
  * Special enemies use their abilities (see abilities.ts): a bog slime heals
  * at the start of its turn, a wraith drains every hero near it instead of
- * attacking, and a powder keg blows up instead of hitting.
+ * attacking, a powder keg blows up instead of hitting, and the dragon boss
+ * breathes fire on the biggest group of heroes (see flameBreath.ts).
  *
  * An enemy priest heals instead of hitting when an ally is badly hurt, and
  * a hit on an adventurer with a lance and shield pauses the turn for the
@@ -39,6 +40,7 @@ import { rollParryArrows, triggersParry, type PendingParry } from './parry'
 import { withChangesScene } from './scenes'
 import { canCast } from './spells'
 import { castOnTarget } from './spellCasting'
+import { breatheFire } from './flameBreath'
 import { strike } from './strike'
 import type { BattleUnit } from './units'
 
@@ -121,11 +123,13 @@ function walkAndRemember(battle: Battle, enemy: BattleUnit, plan: AiPlan): { bat
 
 /**
  * After walking, the enemy does one thing, checked in this order:
- * cast its spell, drain life (a wraith), nothing (no target), blow up (a powder keg),
+ * cast its spell, breathe fire (the dragon), drain life (a wraith), nothing (no target), blow up (a powder keg),
  * start the parry arrow game, or a plain hit.
  */
 function carryOutPlan(battle: Battle, enemy: BattleUnit, plan: AiPlan, dice: SeededDice, notes: TurnNotes, enemiesLeft: string[]): Battle {
   if (plan.spell) return enemyCasts(battle, enemy, plan, dice)
+  // The dragon breathes fire on everyone in the square instead of clawing one hero.
+  if (plan.breath) return withChangesScene(battle, breatheFire(battle, enemy.id, plan.breath, dice, notes.shielded), enemy.id, BREATH_ACTION)
   // A wraith drains everyone close by instead of attacking one hero.
   if (drainTargets(battle, enemy).length > 0) return withChangesScene(battle, drainLife(battle, enemy.id), enemy.id, 'drains life')
   if (!plan.targetId) return battle
@@ -135,6 +139,9 @@ function carryOutPlan(battle: Battle, enemy: BattleUnit, plan: AiPlan, dice: See
   if (triggersParry(enemy, target)) return startParry(battle, enemy, target, dice, notes, enemiesLeft)
   return strike(battle, enemy.id, plan.targetId, dice, { halved: notes.shielded })
 }
+
+/** The fight scene's words for the dragon's flame breath (src/config/effects.ts picks its picture by them). */
+export const BREATH_ACTION = 'breathes fire'
 
 /** An enemy priest casts its spell (Heal) on the ally the AI picked, if it still can. */
 function enemyCasts(battle: Battle, caster: BattleUnit, plan: AiPlan, dice: SeededDice): Battle {

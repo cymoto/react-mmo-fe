@@ -43,6 +43,12 @@ describe('attackRowFor', () => {
   it('an enemy always plays its attack row', () => {
     expect(attackRowFor(makeTestUnit({ side: 'enemy', kind: 'skeleton' }), 'drains life', weaponRows)).toBe('attack')
   })
+
+  it('the dragon plays its breathe row for its flame breath, and its attack row for its claws', () => {
+    const dragon = makeTestUnit({ side: 'enemy', kind: 'dragon' })
+    expect(attackRowFor(dragon, 'breathes fire', weaponRows)).toBe('breathe')
+    expect(attackRowFor(dragon, 'attacks', weaponRows)).toBe('attack')
+  })
 })
 
 describe('troops and bandits (units that carry their outfit)', () => {

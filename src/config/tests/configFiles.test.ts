@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { ARMOR, ARMOR_WEIGHTS } from '../armor'
 import { BUILDINGS } from '../buildings'
 import { ENEMY_ATTACK_EFFECTS, EFFECTS, SPELL_EFFECTS, WEAPON_EFFECTS } from '../effects'
-import { DEFAULT_MINIONS, ENEMIES, isEnemyKind, MINIONS_BY_TAG } from '../enemies'
+import { BOSS_PICTURES, DEFAULT_MINIONS, ENEMIES, isEnemyKind, MINIONS_BY_TAG } from '../enemies'
 import { ENEMY_CLASSES } from '../enemyClasses'
 import { KINGDOM_SPOT, MAP_HEIGHT, MAP_WIDTH, VILLAGE_SPOTS } from '../map'
 import { TRADE_FAIRNESS_MAX, TRADE_FAIRNESS_MIN, TRADE_VALUE_MAX, TRADE_VALUE_MIN } from '../mail'
@@ -38,8 +38,9 @@ describe('enemies config', () => {
     expect(ENEMIES.skeleton).toMatchObject({ range: 1, attackKind: 'physical', tags: ['brute'], enemyClass: null, ability: null })
   })
 
-  it('only gives attack effects to real enemy kinds', () => {
-    for (const kind of Object.keys(ENEMY_ATTACK_EFFECTS)) expect(isEnemyKind(kind)).toBe(true)
+  it('only gives attack effects to real enemy kinds (or a villain with a picture of its own, like the dragon)', () => {
+    const bossKinds = Object.values(BOSS_PICTURES)
+    for (const kind of Object.keys(ENEMY_ATTACK_EFFECTS)) expect(isEnemyKind(kind) || bossKinds.includes(kind)).toBe(true)
   })
 })
 

@@ -30,6 +30,7 @@ import { ENEMY_CLASSES, type EnemyClass } from './enemyClasses'
 import type { EnemyAbility } from '../battle/abilities'
 import type { SpellId } from '../battle/spells'
 import type { Outfit } from '../battle/units'
+import { FLAME_BREATH_SIZE } from './dragon'
 
 export interface EnemyStats {
   name: string
@@ -176,10 +177,23 @@ export const BOSSES: Record<string, Partial<EnemyStats>> = {
   'King Ossian the Hollow': { attack: 5, defense: 3, move: 2 },
   'the Rattling Bishop': { attack: 0, spellPower: 4, resistance: 2, range: 2, attackKind: 'magic', tags: ['vulnerable', 'mage_hunter'] },
   'Mother Ossuary': { attack: 4, defense: 1, agility: 3, move: 4, tags: ['assassin'] },
+  // --- Naeruhn, the dragon boss ---
+  // Two attacks: claws (its attack, a melee hit next to it) and the flame breath (its spell power, fire
+  // over the 3 x 3 square next to it, see src/battle/flameBreath.ts). Its AI goes after the biggest group
+  // of heroes (see src/battle/ai/biggestGroup.ts). All the numbers are first guesses.
+  Naeruhn: { attack: 6, spellPower: 5, defense: 3, resistance: 3, agility: 1, move: 4, range: 1, tags: ['brute'], ability: { kind: 'flameBreath', size: FLAME_BREATH_SIZE } },
 }
 
 /** The weapon picture beside every boss on the grid (see weaponArt above). */
 export const BOSS_WEAPON_ART = 'enemy-weapons/dark-blade'
+
+/**
+ * Villains with a picture of their own, by name: the picture (and sprite sheet) kind their boss unit gets,
+ * like public/art/enemies/dragon.svg. Every other villain is drawn as the skeleton lord ('boss').
+ */
+export const BOSS_PICTURES: Record<string, string> = {
+  Naeruhn: 'dragon',
+}
 
 /** The boss's HP: this much, plus BOSS_HP_PER_ADVENTURER for each adventurer in the battle. */
 export const BOSS_BASE_HP = 14
@@ -205,6 +219,14 @@ export const MINIONS_BY_TAG: Record<string, string[]> = {
   cursed: ['armored_skeleton', 'skeleton_archer', 'bone_priest', 'skeleton', 'undead_knight'],
   // Mother Ossuary: fast hunters, riders among them, and a giant spider whose bite poisons.
   graves: ['bone_hound', 'skeleton', 'giant_spider', 'bone_hound', 'bone_priest', 'mounted_undead_knight', 'mounted_skeleton'],
+  // Naeruhn, the dragon: drakes and golems, with some skeletons. The drakes and golems are added by their
+  // own feature; until they're in, onlyKnownKinds leaves them out so the list stays valid.
+  dragon: onlyKnownKinds(['fire_drake', 'golem', 'skeleton', 'ice_drake', 'golem_guardian', 'poison_drake', 'skeleton_archer', 'golem_gunner', 'skeleton']),
+}
+
+/** The kinds in the list that are real enemy kinds (in ENEMIES), in the same order. */
+function onlyKnownKinds(kinds: string[]): string[] {
+  return kinds.filter(isEnemyKind)
 }
 
 /** Used when no tag of the villain has minions listed. */

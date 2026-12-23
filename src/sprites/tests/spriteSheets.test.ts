@@ -123,3 +123,19 @@ describe('effect sheets', () => {
     expect(effectSheetSize({ id: 'arrow', size: 24, frames: 4 })).toEqual({ width: 96, height: 24 })
   })
 })
+
+describe('enemy sheets with extra rows (the dragon’s breathe)', () => {
+  const withDragon: SpriteLayout = { ...LAYOUT, enemyExtraRows: { dragon: ['breathe'] } }
+
+  it('adds the extra rows after idle and attack, only for that enemy', () => {
+    expect(rowsOf(withDragon, 'enemies', 'dragon')).toEqual(['idle', 'attack', 'breathe'])
+    expect(rowsOf(withDragon, 'enemies', 'skeleton')).toEqual(['idle', 'attack'])
+    // Layouts from before extra rows have none.
+    expect(rowsOf(LAYOUT, 'enemies', 'dragon')).toEqual(['idle', 'attack'])
+  })
+
+  it('makes that sheet a row taller, and finds the extra row in it', () => {
+    expect(sheetSize(withDragon, 'enemies', 'dragon')).toEqual({ width: 192, height: 144 })
+    expect(frameStyle(withDragon, 'enemies', 'breathe', 1, 1, 'dragon').backgroundPosition).toBe('-48px -96px')
+  })
+})

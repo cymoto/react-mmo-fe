@@ -13,7 +13,7 @@ import { startingBrain, type AiBrain } from './ai/brain'
 import { attackPower, effectiveStats, gearBonus, physicalDefense, weaponRules, type AmmoKind, type GearId } from '../gear/gear'
 import { maxDivinity, maxMp, STAT_NAMES, type Stats } from '../heroes/stats'
 import type { DamageKind } from './combat'
-import { BOSS_BASE_HP, BOSS_HP_PER_ADVENTURER, BOSSES, ENEMIES, type EnemyStats } from './enemies'
+import { BOSS_BASE_HP, BOSS_HP_PER_ADVENTURER, BOSS_PICTURES, BOSSES, ENEMIES, type EnemyStats } from './enemies'
 import type { EnemyAbility } from './abilities'
 import type { Tile } from './grid'
 import { usableSpells, type SpellId } from './spells'
@@ -244,12 +244,18 @@ export function enemyUnit(kind: string, id: string, tile: Tile, challengeRating 
  * stats grow with the quest's challenge rating (CR 1 if left out), then its
  * HP changes by `hpPercent` (quest events like "the abbot is weakened" give -10 and so on).
  * Anything the villain's line in BOSSES doesn't set comes from a plain skeleton.
+ * Its kind is 'boss' (the skeleton lord picture), or its own picture from BOSS_PICTURES (Naeruhn is a 'dragon').
  */
 export function bossUnit(villain: string, partySize: number, hpPercent: number, tile: Tile, challengeRating = DEFAULT_CHALLENGE_RATING): BattleUnit {
   const atCr1: EnemyStats = { ...ENEMIES.skeleton, ...BOSSES[villain], name: capitalizeFirst(villain), hp: bossBaseHp(partySize) }
   const atCr = atChallengeRating(atCr1, challengeRating)
   // Every boss gets a counter attack (n asked for it).
-  return unitFromStats({ ...atCr, hp: Math.max(1, scaled(atCr.hp, hpPercent)), counterAttack: true }, 'boss', 'boss', tile)
+  return unitFromStats({ ...atCr, hp: Math.max(1, scaled(atCr.hp, hpPercent)), counterAttack: true }, bossPicture(villain), 'boss', tile)
+}
+
+/** The picture kind a villain's boss unit is drawn as: its own from BOSS_PICTURES, or the skeleton lord's. */
+function bossPicture(villain: string): string {
+  return BOSS_PICTURES[villain] ?? 'boss'
 }
 
 /** The boss's HP at CR 1: a base, plus some for each adventurer. */

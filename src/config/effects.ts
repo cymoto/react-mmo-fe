@@ -48,6 +48,9 @@ export const EFFECT_IDS = [
   'holy-flash',
   'slash',
   'blast',
+  // The dragon boss (Naeruhn): its claws and its flame breath.
+  'claw-swipe',
+  'flame-breath',
 ] as const
 
 export type EffectId = (typeof EFFECT_IDS)[number]
@@ -88,6 +91,9 @@ export const EFFECTS: Record<EffectId, EffectStyle> = {
   'holy-flash': { motion: 'land', ms: 400 },
   slash: { motion: 'land', ms: 250 },
   blast: { motion: 'self', ms: 450 },
+  // The dragon boss: a claw rake on the hero, and a stream of fire stretched across to each hero it burns.
+  'claw-swipe': { motion: 'land', ms: 300 },
+  'flame-breath': { motion: 'beam', ms: 450, burst: 'fireball-burst' },
 }
 
 /** While an effect flies (or a beam crackles), each of its frames shows this long, looping. */
@@ -120,6 +126,8 @@ export const ENEMY_ATTACK_EFFECTS: Partial<Record<string, EffectId>> = {
   troll_mortarman: 'mortar-shell',
   bandit_archer: 'arrow',
   bandit_musketeer: 'bullet',
+  // Naeruhn, the dragon boss, rakes with its claws (its boss unit's kind is 'dragon', see BOSS_PICTURES).
+  dragon: 'claw-swipe',
 }
 
 /** What every attack without its own effect shows. */
@@ -154,4 +162,6 @@ export const ABILITY_EFFECTS: Record<string, EffectUse> = {
   'drains life': { effect: 'dark-orb', motion: 'return' },
   'blows up': { effect: 'blast' },
   regenerates: { effect: 'heal' },
+  // The dragon's flame breath (BREATH_ACTION in src/battle/enemyPhase.ts).
+  'breathes fire': { effect: 'flame-breath' },
 }

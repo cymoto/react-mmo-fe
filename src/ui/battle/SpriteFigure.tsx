@@ -14,6 +14,7 @@
  */
 import type { CSSProperties } from 'react'
 import type { SpriteLayer } from '../../sprites/unitSprites'
+import { rowsOf } from '../../sprites/spriteSheets'
 import { SPRITE_LAYOUT, spriteSheetUrl } from '../sprites'
 
 /** How long one loop of an idle or walk row takes, in milliseconds (4 frames). */
@@ -31,7 +32,8 @@ export function SpriteFigure({ layers, row, once = false, durationMs = LOOP_MS }
 
 /** The sheet, cut to the row, and the animation's length and repeats. */
 function layerStyle(layer: SpriteLayer, row: string, once: boolean, durationMs: number): CSSProperties {
-  const rows = layer.kind === 'enemies' ? SPRITE_LAYOUT.enemyRows : SPRITE_LAYOUT.heroRows
+  // An enemy's rows can include extras for its special move (the dragon's "breathe", see rowsOf).
+  const rows = rowsOf(SPRITE_LAYOUT, layer.kind, layer.id)
   // A row the sheet doesn't have (like an enemy asked to "walk") falls back to its first row (idle).
   const rowIndex = Math.max(0, rows.indexOf(row))
   return {
