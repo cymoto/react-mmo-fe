@@ -415,8 +415,12 @@
     "bone_priest",
     "boss",
     "club_troll",
+    "giant_spider",
     "grave_worm",
     "ice_wizard",
+    "mounted_skeleton",
+    "mounted_troll",
+    "mounted_undead_knight",
     "necromancer",
     "powder_keg",
     "rock_troll",
@@ -426,6 +430,7 @@
     "skeleton",
     "spearman",
     "troll_mortarman",
+    "undead_knight",
     "wraith"
   ],
   "effects": [
