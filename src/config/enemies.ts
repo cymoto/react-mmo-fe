@@ -157,6 +157,18 @@ export const ENEMIES: Record<string, EnemyStats> = {
   // A big one with an axe: slow to dodge in its chain mail, but it hits hard. A brute, so it charges (no guardian: it breaks gates).
   bandit_brute: enemy('Bandit brute', { hp: 16, attack: 5, defense: 2, agility: 1, weaponArt: 'gear/great-axe', outfit: { armor: 'chain-mail', weapon: 'great-axe' } }),
   bandit_musketeer: classEnemy('Bandit musketeer', 'rifleman', { weaponArt: 'gear/musket', outfit: { armor: 'combat-suit', weapon: 'musket' } }),
+
+  // --- Golems (Naeruhn's quests) ---
+  // Rock golems: the toughest enemies (more defense than any other kind, checked in
+  // src/config/tests/golems.test.ts) but stiff and slow, with agility 0 or 1, so they
+  // never use bows. Stone shrugs off swords but not magic, so their resistance stays 0.
+  // Every number here is a first guess.
+  // A golem: a brute that smashes the nearest adventurer with a stone club, and hits back.
+  golem: enemy('Rock golem', { hp: 18, attack: 5, defense: 8, agility: 0, move: 2, weaponArt: 'enemy-weapons/stone-club', counterAttack: true }),
+  // A golem guardian: a tank with a slab of stone for a shield and a maul, guarding frail allies.
+  golem_guardian: classEnemy('Golem guardian', 'tank', { hp: 22, attack: 4, defense: 10, agility: 0, move: 2, weaponArt: 'enemy-weapons/stone-maul-and-shield' }),
+  // A golem gunner: a rifleman with a musket (it can't move and shoot in the same turn).
+  golem_gunner: classEnemy('Golem gunner', 'rifleman', { hp: 14, attack: 6, defense: 8, agility: 1, move: 2, weaponArt: 'gear/musket' }),
 }
 
 /** True if the text is the id of a real enemy kind. Quest files are plain data, so the rules check. */

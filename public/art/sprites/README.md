@@ -308,6 +308,9 @@ The same list is in [`layout.json`](layout.json) under `"weapons"` (`row` and `r
 | `boss.png` |
 | `club_troll.png` |
 | `giant_spider.png` |
+| `golem.png` |
+| `golem_guardian.png` |
+| `golem_gunner.png` |
 | `grave_worm.png` |
 | `ice_wizard.png` |
 | `mounted_skeleton.png` |
