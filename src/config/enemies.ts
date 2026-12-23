@@ -18,6 +18,8 @@
  * - minRange: the closest it can hit (1 for nearly everything; a mortarman can't hit within 4)
  * - arcs: true when its shots arc over mountains (a mortarman's shells)
  * - noDodge: true when it can't dodge hits at all (a mortarman lugging its mortar)
+ * - flies: true for a flyer (the drakes): it flies over mountains and lakes and can land on them
+ *   (see src/battle/flying.ts). Left out for everyone else.
  * - ability: what makes a special enemy special, like the wraith's life drain
  *   (see src/battle/abilities.ts). Plain enemies have none.
  * - weaponArt: the weapon picture drawn beside it on the grid
@@ -67,6 +69,8 @@ export interface EnemyStats {
   counterAttack?: boolean
   /** For a person, like a bandit: the armor and weapon it's drawn in (the heroes' sprite layers). Left out for monsters. */
   outfit?: Outfit
+  /** True for a flyer (the drakes): it flies over mountains and lakes, and can land on them (see src/battle/flying.ts). */
+  flies?: boolean
 }
 
 /**
@@ -118,6 +122,9 @@ function classEnemy(name: string, enemyClass: EnemyClass, stats: Partial<EnemySt
   return enemy(name, { ...ENEMY_CLASSES[enemyClass], enemyClass, ...stats })
 }
 
+/** What every drake shares (see the drakes at the end of ENEMIES). First guesses: fast, medium HP, a little hard to pin down. */
+const DRAKE: Partial<EnemyStats> = { hp: 12, defense: 1, resistance: 2, agility: 4, move: 5, tags: ['hunter'], flies: true }
+
 /** Every kind of enemy, by the id quest events use (like { "spawn": "bone_hound" }). */
 export const ENEMIES: Record<string, EnemyStats> = {
   skeleton: enemy('Skeleton', { hp: 12, weaponArt: 'enemy-weapons/rusty-sword', counterAttack: true }),
@@ -157,6 +164,16 @@ export const ENEMIES: Record<string, EnemyStats> = {
   // A big one with an axe: slow to dodge in its chain mail, but it hits hard. A brute, so it charges (no guardian: it breaks gates).
   bandit_brute: enemy('Bandit brute', { hp: 16, attack: 5, defense: 2, agility: 1, weaponArt: 'gear/great-axe', outfit: { armor: 'chain-mail', weapon: 'great-axe' } }),
   bandit_musketeer: classEnemy('Bandit musketeer', 'rifleman', { weaponArt: 'gear/musket', outfit: { armor: 'combat-suit', weapon: 'musket' } }),
+  // --- Drakes (Naeruhn the dragon's brood) ---
+  // Small winged drakes: fast flyers (over mountains and lakes, see src/battle/flying.ts) with medium HP,
+  // and 'hunter's, so they swoop on the hero easiest to kill (least HP left and least Toughness).
+  // Each bites up close in its own way. Every number here is a first guess.
+  // A fire drake's bite is fire: a magic hit, cut by the target's resistance (Wisdom), not their armor.
+  fire_drake: enemy('Fire drake', { ...DRAKE, attack: 0, spellPower: 4, attackKind: 'magic' }),
+  // An ice drake's bite is frost: a magic hit that also slows the target's next turn (see src/battle/slow.ts).
+  ice_drake: enemy('Ice drake', { ...DRAKE, attack: 0, spellPower: 3, attackKind: 'magic', ability: { kind: 'slow' } }),
+  // A poison drake's bite poisons, like the giant spider's (see src/battle/poison.ts).
+  poison_drake: enemy('Poison drake', { ...DRAKE, hp: 11, attack: 3, agility: 5, ability: { kind: 'poison' } }),
 }
 
 /** True if the text is the id of a real enemy kind. Quest files are plain data, so the rules check. */

@@ -22,6 +22,8 @@ import { describeCost } from './spellText'
 import { HASTE_MOVE } from '../config/spells'
 import { currentMoveRange, isHasted } from './haste'
 import { isPoisoned, poisonDamage, poisonTurnsLeft } from './poison'
+import { isSlowed, slowTurnsLeft } from './slow'
+import { SLOW_MOVE_CUT } from '../config/combat'
 import { troopAsAdventurer, troopKindOf } from './troops'
 import type { BattleUnit, StructureKind } from './units'
 
@@ -158,6 +160,7 @@ function battleLines(unit: BattleUnit): InfoLine[] {
   if (hasBarrier(unit)) lines.push({ label: 'Barrier', value: `-${BARRIER_BLOCK} damage per hit, ${turnsLeft(unit.barrierTurns)} left` })
   if (isHasted(unit)) lines.push({ label: 'Haste', value: `+${HASTE_MOVE} move, ${turnsLeft(unit.hasteTurns)} left` })
   if (isPoisoned(unit)) lines.push({ label: 'Poisoned', value: `-${poisonDamage(unit)} HP each turn, ${turnsLeft(poisonTurnsLeft(unit))} left` })
+  if (isSlowed(unit)) lines.push({ label: 'Slowed', value: `-${SLOW_MOVE_CUT} move, ${turnsLeft(slowTurnsLeft(unit))} left` })
   if (hasDetermination(unit)) lines.push({ label: 'Determination', value: `steadier strike and aim, ${turnsLeft(determinationTurnsOf(unit))} left` })
   return lines
 }

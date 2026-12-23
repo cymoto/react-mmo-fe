@@ -17,10 +17,12 @@
  * - Walking to whichever reachable tile has the lowest number is the best move.
  *
  * Walking rules, same as the rest of the battle: walls and the other side's
- * units block the way; allies can be walked past but not stood on.
+ * units block the way; allies can be walked past but not stood on. A flyer
+ * (a drake, see ../flying.ts) flies over mountains and lakes, and can stop on them.
  */
 import { unitAt, type Battle } from '../battleState'
-import { isBlocked, neighbors, tileKey, type Tile } from '../grid'
+import { canFly } from '../flying'
+import { neighbors, tileKey, type Tile } from '../grid'
 import { terrainBlocker } from '../paths'
 import { blocksWalkingFor } from '../structures'
 import type { BattleUnit } from '../units'
@@ -86,20 +88,22 @@ function spreadOneStep(battle: Battle, canWalk: (tile: Tile) => boolean, frontie
   return reached
 }
 
-/** Every tile the unit could stop on and hit the target from: in range with a clear line of sight, walkable, and free (or where it already stands). */
+/** Every tile the unit could stop on and hit the target from: in range with a clear line of sight, walkable (for it), and free (or where it already stands). */
 function hittingTiles(battle: Battle, unit: BattleUnit, target: BattleUnit): Tile[] {
+  const isTerrainBlocked = terrainBlocker(battle.map, canFly(unit))
   const canStandAndHitFrom = (tile: Tile) =>
-    canHitFrom(battle.map, tile, unit, target) && !isBlocked(battle.map, tile) && isFreeFor(battle, tile, unit)
+    canHitFrom(battle.map, tile, unit, target) && !isTerrainBlocked(tile) && isFreeFor(battle, tile, unit)
   return everyTile(battle.map).filter(canStandAndHitFrom)
 }
 
 /**
  * A "can `unit` walk through this tile?" check for one search.
  * Mountains, lakes, village walls, the other side's living units, carts and doors block the way. Allies don't.
+ * A flyer flies over mountains and lakes (see ../flying.ts).
  * The terrain goes in a Set up front (see terrainBlocker), so each question is quick even on a big map.
  */
 function walkCheckerFor(battle: Battle, unit: BattleUnit): (tile: Tile) => boolean {
-  const isTerrainBlocked = terrainBlocker(battle.map)
+  const isTerrainBlocked = terrainBlocker(battle.map, canFly(unit))
   return (tile) => {
     if (isTerrainBlocked(tile)) return false
     const standing = unitAt(battle, tile)

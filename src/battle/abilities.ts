@@ -12,8 +12,10 @@
  *   damage, on the target's allies next to it.
  * - siphon (the necromancer): heals itself for part of the damage it does.
  * - chill (the ice wizard): a hit also drains MP from the target.
- * - poison (the giant spider): a hit also poisons the target for a few turns
+ * - poison (the giant spider, the poison drake): a hit also poisons the target for a few turns
  *   (see poison.ts; the numbers are in src/config/combat.ts).
+ * - slow (the ice drake's frost bite): a hit also cuts how far the target
+ *   walks on its next turn (see slow.ts; the numbers are in src/config/combat.ts).
  */
 import { blockDamage } from './barrier'
 import type { SeededDice } from '../core/random'
@@ -22,7 +24,8 @@ import { attackDamage, rollDamage } from './combat'
 import { distance } from './grid'
 import { poisoned } from './poison'
 import { isStructure } from './structures'
-import { POISON_HP_SHARE, POISON_TURNS } from '../config/combat'
+import { POISON_HP_SHARE, POISON_TURNS, SLOW_MOVE_CUT } from '../config/combat'
+import { slowed } from './slow'
 import { withDamageTaken, withHealing } from './hitPoints'
 import type { BattleUnit } from './units'
 
@@ -34,6 +37,7 @@ export type EnemyAbility =
   | { kind: 'siphon'; share: number }
   | { kind: 'chill'; mp: number }
   | { kind: 'poison' }
+  | { kind: 'slow' }
 
 /** A line for the Info tab, like "Life drain: instead of attacking, takes 2 HP from...". */
 export function describeAbility(ability: EnemyAbility): string {
@@ -52,6 +56,8 @@ export function describeAbility(ability: EnemyAbility): string {
       return `Chill: each hit also drains ${ability.mp} MP from the target`
     case 'poison':
       return `Poison: a hit also poisons the target, who loses ${percent(POISON_HP_SHARE)} of their most HP at the start of each of their turns for ${POISON_TURNS} turns (a new bite starts it over; it doesn't stack)`
+    case 'slow':
+      return `Frost bite: a hit also slows the target, who walks ${SLOW_MOVE_CUT} fewer tiles on their next turn`
   }
 }
 
@@ -111,7 +117,7 @@ export function regenerate(battle: Battle, unitId: string): Battle {
 
 /**
  * What the attacker's ability adds after its hit landed for `damage` (strike in strike.ts calls this).
- * Only splash, siphon, chill and poison add to a hit; the other abilities act instead of hitting.
+ * Only splash, siphon, chill, poison and slow add to a hit; the other abilities act instead of hitting.
  */
 export function onHit(battle: Battle, attacker: BattleUnit, target: BattleUnit, damage: number): Battle {
   const ability = attacker.ability
@@ -120,6 +126,7 @@ export function onHit(battle: Battle, attacker: BattleUnit, target: BattleUnit, 
   if (ability.kind === 'siphon') return siphon(battle, attacker, damage, ability.share)
   if (ability.kind === 'chill') return chill(battle, attacker, target, ability.mp)
   if (ability.kind === 'poison') return poisonBite(battle, target, damage)
+  if (ability.kind === 'slow') return frostBite(battle, target, damage)
   return battle
 }
 
@@ -157,6 +164,13 @@ function poisonBite(battle: Battle, target: BattleUnit, damage: number): Battle 
   const current = findUnit(battle, target.id)!
   if (damage <= 0 || current.hp <= 0 || isStructure(current)) return battle
   return addLog(replaceUnit(battle, poisoned(current)), `${target.name} is poisoned!`)
+}
+
+/** A frost bite that did damage slows the target (or starts its slow over). Not a fallen target, a cart or a door. */
+function frostBite(battle: Battle, target: BattleUnit, damage: number): Battle {
+  const current = findUnit(battle, target.id)!
+  if (damage <= 0 || current.hp <= 0 || isStructure(current)) return battle
+  return addLog(replaceUnit(battle, slowed(current)), `${target.name} is slowed by the frost!`)
 }
 
 /** After an ability hurt several units: say who fell (was standing before, isn't now), then check whether a side has won. */

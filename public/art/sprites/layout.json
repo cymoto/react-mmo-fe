@@ -415,13 +415,16 @@
     "bone_priest",
     "boss",
     "club_troll",
+    "fire_drake",
     "giant_spider",
     "grave_worm",
+    "ice_drake",
     "ice_wizard",
     "mounted_skeleton",
     "mounted_troll",
     "mounted_undead_knight",
     "necromancer",
+    "poison_drake",
     "powder_keg",
     "rock_troll",
     "skeleton_archer",
@@ -485,6 +488,16 @@
       "frames": 4
     },
     {
+      "id": "flame-bite",
+      "size": 32,
+      "frames": 4
+    },
+    {
+      "id": "frost-bite",
+      "size": 32,
+      "frames": 4
+    },
+    {
       "id": "haste",
       "size": 32,
       "frames": 4
@@ -537,6 +550,11 @@
     {
       "id": "throwing-knife",
       "size": 16,
+      "frames": 4
+    },
+    {
+      "id": "venom-bite",
+      "size": 32,
       "frames": 4
     }
   ]

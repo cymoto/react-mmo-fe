@@ -11,6 +11,7 @@
  * A unit keeps the turns left in `hasteTurns` (0 means not hasted).
  */
 import { HASTE_MOVE, HASTE_TURNS } from '../config/spells'
+import { slowMoveCut } from './slow'
 import type { BattleUnit } from './units'
 
 /** True while the unit is hasted. */
@@ -18,9 +19,12 @@ export function isHasted(unit: BattleUnit): boolean {
   return unit.hasteTurns > 0
 }
 
-/** How many tiles the unit can walk this turn: its usual move, plus Haste's if it's hasted. */
+/**
+ * How many tiles the unit can walk this turn: its usual move, plus Haste's if it's hasted,
+ * less an ice drake's slow if it's slowed (see slow.ts). Never below 0.
+ */
 export function currentMoveRange(unit: BattleUnit): number {
-  return unit.moveRange + (isHasted(unit) ? HASTE_MOVE : 0)
+  return Math.max(0, unit.moveRange + (isHasted(unit) ? HASTE_MOVE : 0) - slowMoveCut(unit))
 }
 
 /** The unit with a fresh Haste. (+1 because it goes down by one at the start of your next turn.) */

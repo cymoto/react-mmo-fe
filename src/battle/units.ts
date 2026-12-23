@@ -78,6 +78,16 @@ export interface BattleUnit {
    */
   poisonTurns?: number
   /**
+   * How many more of your turns this unit stays slowed by an ice drake's frost bite (see slow.ts).
+   * 0 or missing (battles saved before it) means not slowed.
+   */
+  slowTurns?: number
+  /**
+   * True for a flyer (the drakes): it flies over mountains and lakes (see flying.ts).
+   * Left out for everyone else, and in battles saved before flying, which counts as false.
+   */
+  flies?: boolean
+  /**
    * How many more of your turns this unit's Determination miracle lasts (see determination.ts).
    * 0 or left out (battles saved before it) means none.
    */
@@ -314,6 +324,8 @@ function unitFromStats(stats: EnemyStats, kind: string, id: string, tile: Tile):
     counterAttack: stats.counterAttack ?? false,
     cantMoveAndShoot: stats.cantMoveAndShoot,
     ai: startingBrain(stats.tags),
+    // Flyers (drakes) fly over mountains and lakes; everyone else leaves the field out.
+    ...(stats.flies ? { flies: true } : {}),
     // People (bandits) are drawn in their outfit; monsters have none.
     ...(stats.outfit ? { outfit: { ...stats.outfit } } : {}),
   }
