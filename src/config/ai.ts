@@ -37,3 +37,11 @@ export const BEHIND_GUARDIAN_MAX_STEPS = 2
  * shoots from where it stands.
  */
 export const KITE_WHEN_HERO_WITHIN = 1
+
+/**
+ * A hunter (a mounted undead knight) goes after the adventurer with the lowest
+ * hunt score: HP left plus this much for each point of defense (Toughness plus armor).
+ * 2 means one point of defense counts like 2 HP, since each point blocks some damage
+ * on every hit, and a rider needs a couple of hits to finish someone off.
+ */
+export const HUNTER_DEFENSE_WEIGHT = 2

@@ -20,6 +20,7 @@ export const AI_TAGS = [
   'skirmisher',
   'coward',
   'sentry',
+  'hunter',
 ] as const
 
 /** One of the tags above. `typeof AI_TAGS[number]` means "any item of that list", so the type stays in step with it. */
@@ -35,5 +36,6 @@ export const TAG_DESCRIPTIONS: Record<AiTag, string> = {
   skirmisher: 'Backs away to the edge of its range when an adventurer gets right next to it, so melee fighters struggle to pin it down.',
   coward: 'Runs away once it is down to a third of its HP.',
   sentry: 'Waits in place until an adventurer comes within 3 steps or it gets hurt. After that it fights.',
+  hunter: 'Rides down the adventurer who is easiest to kill: the least HP left and the least Toughness and armor.',
 }
 
