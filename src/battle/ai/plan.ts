@@ -3,6 +3,7 @@
  * helpers every mode's planner uses to build one (see modePlanners.ts).
  */
 import type { Battle } from '../battleState'
+import type { BreathDirection } from '../flameBreath'
 import type { Tile } from '../grid'
 import type { SpellId } from '../spells'
 import type { BattleUnit } from '../units'
@@ -19,6 +20,8 @@ export interface AiPlan {
   targetId: string | null
   /** The spell it casts on the target instead of hitting, like a priest's Heal. Left out for a normal hit. */
   spell?: SpellId
+  /** A dragon breathing fire after walking, and which way (see flameBreath.ts and biggestGroup.ts). Left out for everyone else. */
+  breath?: BreathDirection
 }
 
 /** A plan to stand still and hit nobody. */

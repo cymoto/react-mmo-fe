@@ -26,9 +26,9 @@ export function spriteSheetUrl(kind: SheetKind, id?: string): string {
   return pickSheet(kind, id, CUSTOM_SHEETS)
 }
 
-/** The style that shows one frame of a sheet (see frameStyle in src/sprites/spriteSheets.ts). */
-export function spriteFrameStyle(kind: SheetKind, row: string, frameNumber: number, scale = 1): FrameStyle {
-  return frameStyle(SPRITE_LAYOUT, kind, row, frameNumber, scale)
+/** The style that shows one frame of a sheet (see frameStyle in src/sprites/spriteSheets.ts). `id` is the enemy, for sheets with extra rows. */
+export function spriteFrameStyle(kind: SheetKind, row: string, frameNumber: number, scale = 1, id?: string): FrameStyle {
+  return frameStyle(SPRITE_LAYOUT, kind, row, frameNumber, scale, id)
 }
 
 /** The sheet to show for an effect (an arrow, a Heal glow): the custom one if there is one, else the drawn one. */

@@ -86,6 +86,13 @@ Frame columns are the same on every sheet:
 | 1 | 0 to 47 | `idle` | Standing still. |
 | 2 | 48 to 95 | `attack` | Its attack (a swing, a bite, a shot, a spell, whatever suits it). |
 
+A few enemies have a special move with a row of its own, under those two. Their sheet is one
+row (48 pixels) taller for each, and `layout.json` lists them under `enemyExtraRows`:
+
+| Enemy | Sheet size | Extra row | What it shows |
+| --- | --- | --- | --- |
+| `dragon` (Naeruhn, the dragon boss) | 192 x 144 | 3: `breathe` (96 to 143) | Rearing back, then fire pouring from its jaws. Its `attack` row is its claws. |
+
 ### Which way they face
 
 - **Heroes face right.**

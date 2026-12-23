@@ -13,6 +13,11 @@
     "idle",
     "attack"
   ],
+  "enemyExtraRows": {
+    "dragon": [
+      "breathe"
+    ]
+  },
   "hands": {
     "idle": [
       {
@@ -421,6 +426,7 @@
     "chaos_siren",
     "club_troll",
     "dr_warmachine",
+    "dragon",
     "fire_drake",
     "giant_spider",
     "golem_guardian",
@@ -472,6 +478,11 @@
       "frames": 4
     },
     {
+      "id": "claw-swipe",
+      "size": 24,
+      "frames": 4
+    },
+    {
       "id": "crossbow-bolt",
       "size": 16,
       "frames": 4
@@ -503,6 +514,11 @@
     },
     {
       "id": "flame-bite",
+      "size": 32,
+      "frames": 4
+    },
+    {
+      "id": "flame-breath",
       "size": 32,
       "frames": 4
     },

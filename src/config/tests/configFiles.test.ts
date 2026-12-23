@@ -38,7 +38,7 @@ describe('enemies config', () => {
     expect(ENEMIES.skeleton).toMatchObject({ range: 1, attackKind: 'physical', tags: ['brute'], enemyClass: null, ability: null })
   })
 
-  it('only gives attack effects to real enemy kinds (or villains drawn as their own picture, like Dr Warmachine)', () => {
+  it('only gives attack effects to real enemy kinds (or villains drawn as their own picture, like Dr Warmachine or the dragon)', () => {
     const bossPictures = Object.values(BOSS_PICTURES)
     for (const kind of Object.keys(ENEMY_ATTACK_EFFECTS)) expect(isEnemyKind(kind) || bossPictures.includes(kind)).toBe(true)
   })

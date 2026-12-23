@@ -17,6 +17,22 @@ const healed = (unitId: string, amount = 5): SceneResult => ({ unitId, change: '
 /** A scene with just what the planner reads. */
 const scene = (action: string, results: SceneResult[], actorId = 'a1') => ({ action, actorId, results })
 
+describe('planSceneEffect: the dragon boss', () => {
+  it('rakes a hero with a claw swipe', () => {
+    const plan = planSceneEffect(scene('attacks', [hit('a1')], 'boss'), enemy('dragon'), JUMP)!
+    expect(plan.effect).toBe('claw-swipe')
+    expect(plan.motion).toBe('land')
+  })
+
+  it('breathes a stream of fire across to every hero it burns, each bursting into flame', () => {
+    const plan = planSceneEffect(scene('breathes fire', [hit('a1'), hit('a2')], 'boss'), enemy('dragon'), JUMP)!
+    expect(plan.effect).toBe('flame-breath')
+    expect(plan.motion).toBe('beam')
+    expect(plan.burst).toBe('fireball-burst')
+    expect(plan.targets.map((target) => target.unitId)).toEqual(['a1', 'a2'])
+  })
+})
+
 describe('planSceneEffect: normal attacks', () => {
   it('a melee attack is a slash on the target at the top of the jump', () => {
     const plan = planSceneEffect(scene('attacks', [hit('e1')]), hero('short-sword'), JUMP)!

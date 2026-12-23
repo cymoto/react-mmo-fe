@@ -264,16 +264,17 @@ export function enemyUnit(kind: string, id: string, tile: Tile, challengeRating 
  * stats grow with the quest's challenge rating (CR 1 if left out), then its
  * HP changes by `hpPercent` (quest events like "the abbot is weakened" give -10 and so on).
  * Anything the villain's line in BOSSES doesn't set comes from a plain skeleton.
+ * Its kind is 'boss' (the skeleton lord picture), or its own picture from BOSS_PICTURES (Naeruhn is a 'dragon').
  */
 export function bossUnit(villain: string, partySize: number, hpPercent: number, tile: Tile, challengeRating = DEFAULT_CHALLENGE_RATING): BattleUnit {
   const atCr1: EnemyStats = { ...ENEMIES.skeleton, ...BOSSES[villain], name: capitalizeFirst(villain), hp: bossBaseHp(partySize) }
   const atCr = atChallengeRating(atCr1, challengeRating)
   // Every boss gets a counter attack (n asked for it).
-  return unitFromStats({ ...atCr, hp: Math.max(1, scaled(atCr.hp, hpPercent)), counterAttack: true }, bossKind(villain), 'boss', tile)
+  return unitFromStats({ ...atCr, hp: Math.max(1, scaled(atCr.hp, hpPercent)), counterAttack: true }, bossPicture(villain), 'boss', tile)
 }
 
-/** The kind a boss is drawn as: its own picture if it has one (like Dr Warmachine's train, see BOSS_PICTURES), else the shared 'boss'. */
-function bossKind(villain: string): string {
+/** The picture kind a villain's boss unit is drawn as: its own from BOSS_PICTURES, or the skeleton lord's (like Dr Warmachine's train or the dragon). */
+function bossPicture(villain: string): string {
   return BOSS_PICTURES[villain] ?? 'boss'
 }
 

@@ -19,6 +19,8 @@
  * - warMachine (Dr Warmachine, the steam-train boss): attacks several times a
  *   turn, with its long gun, or with its flamethrower when a hero is right
  *   next to it (see warMachine.ts).
+ * - flameBreath (Naeruhn, the dragon boss): instead of clawing, breathes fire
+ *   over the square next to it (see flameBreath.ts; the numbers are in src/config/dragon.ts).
  */
 import { blockDamage } from './barrier'
 import type { SeededDice } from '../core/random'
@@ -29,6 +31,7 @@ import { poisoned } from './poison'
 import { isStructure } from './structures'
 import { POISON_HP_SHARE, POISON_TURNS, SLOW_MOVE_CUT } from '../config/combat'
 import { slowed } from './slow'
+import { FLAME_BREATH_MIN_TARGETS } from '../config/dragon'
 import { withDamageTaken, withHealing } from './hitPoints'
 import type { BattleUnit } from './units'
 
@@ -42,6 +45,7 @@ export type EnemyAbility =
   | { kind: 'poison' }
   | { kind: 'slow' }
   | { kind: 'warMachine'; shots: number }
+  | { kind: 'flameBreath'; size: number }
 
 /** A line for the Info tab, like "Life drain: instead of attacking, takes 2 HP from...". */
 export function describeAbility(ability: EnemyAbility): string {
@@ -64,6 +68,8 @@ export function describeAbility(ability: EnemyAbility): string {
       return `Poison: a hit also poisons the target, who loses ${percent(POISON_HP_SHARE)} of their most HP at the start of each of their turns for ${POISON_TURNS} turns (a new bite starts it over; it doesn't stack)`
     case 'slow':
       return `Frost bite: a hit also slows the target, who walks ${SLOW_MOVE_CUT} fewer tiles on their next turn`
+    case 'flameBreath':
+      return `Flame breath: when it can catch ${FLAME_BREATH_MIN_TARGETS} or more heroes, breathes fire over the ${ability.size} x ${ability.size} square next to it instead of clawing, burning every hero there (magic, can't be dodged)`
   }
 }
 
@@ -180,7 +186,7 @@ function frostBite(battle: Battle, target: BattleUnit, damage: number): Battle {
 }
 
 /** After an ability hurt several units: say who fell (was standing before, isn't now), then check whether a side has won. */
-function withFallen(before: Battle, after: Battle): Battle {
+export function withFallen(before: Battle, after: Battle): Battle {
   let result = after
   for (const unit of after.units) {
     const wasStanding = (findUnit(before, unit.id)?.hp ?? 0) > 0

@@ -28,6 +28,11 @@ export interface SpriteLayout {
   heroRows: string[]
   /** The rows of an enemy sheet, top to bottom. */
   enemyRows: string[]
+  /**
+   * The few enemy sheets with more rows after those, for a special move: each one's extra rows,
+   * like { dragon: ['breathe'] }. Left out (older layouts) or missing for an enemy means none.
+   */
+  enemyExtraRows?: Record<string, string[]>
 }
 
 /**
@@ -101,14 +106,18 @@ export function effectSheetUrl(id: string, customFiles: ReadonlySet<string>): st
 // Frame maths
 // ---------------------------------------------------------------------------
 
-/** The rows a sheet of this kind has: enemies have their own short list, hero layers share the long one. */
-export function rowsOf(layout: SpriteLayout, kind: SheetKind): string[] {
-  return kind === 'enemies' ? layout.enemyRows : layout.heroRows
+/**
+ * The rows a sheet of this kind has: enemies have their own short list, hero layers share the long one.
+ * `id` is which enemy: a few have extra rows after the usual ones (the dragon's "breathe").
+ */
+export function rowsOf(layout: SpriteLayout, kind: SheetKind, id?: string): string[] {
+  if (kind !== 'enemies') return layout.heroRows
+  return [...layout.enemyRows, ...((id && layout.enemyExtraRows?.[id]) || [])]
 }
 
-/** How big a whole sheet of this kind is: one frame per column across, one frame per row down. */
-export function sheetSize(layout: SpriteLayout, kind: SheetKind): SheetSize {
-  return { width: layout.frame * layout.framesPerRow, height: layout.frame * rowsOf(layout, kind).length }
+/** How big a whole sheet of this kind (and enemy `id`) is: one frame per column across, one frame per row down. */
+export function sheetSize(layout: SpriteLayout, kind: SheetKind, id?: string): SheetSize {
+  return { width: layout.frame * layout.framesPerRow, height: layout.frame * rowsOf(layout, kind, id).length }
 }
 
 /** How big an effect sheet is: its frames side by side in one row. */
@@ -117,8 +126,8 @@ export function effectSheetSize(effect: EffectSheet): SheetSize {
 }
 
 /** Which row (counted from 0 at the top) an animation is on. */
-function rowIndex(layout: SpriteLayout, kind: SheetKind, row: string): number {
-  const index = rowsOf(layout, kind).indexOf(row)
+function rowIndex(layout: SpriteLayout, kind: SheetKind, row: string, id?: string): number {
+  const index = rowsOf(layout, kind, id).indexOf(row)
   if (index < 0) throw new Error(`A ${kind} sheet has no "${row}" row.`)
   return index
 }
@@ -126,17 +135,18 @@ function rowIndex(layout: SpriteLayout, kind: SheetKind, row: string): number {
 /**
  * The style that shows frame `frameNumber` of animation `row`, with every
  * pixel drawn `scale` times bigger. The frame number wraps around, so a
- * renderer can count up forever and the animation loops.
+ * renderer can count up forever and the animation loops. `id` is the enemy,
+ * for the few sheets with extra rows (see rowsOf).
  *
  * The background moves left and up (negative numbers) so the frame we want
  * lands in the top left corner of the window.
  */
-export function frameStyle(layout: SpriteLayout, kind: SheetKind, row: string, frameNumber: number, scale = 1): FrameStyle {
+export function frameStyle(layout: SpriteLayout, kind: SheetKind, row: string, frameNumber: number, scale = 1, id?: string): FrameStyle {
   const size = layout.frame * scale
   const column = columnOf(layout, frameNumber)
   const x = -column * size
-  const y = -rowIndex(layout, kind, row) * size
-  const sheet = sheetSize(layout, kind)
+  const y = -rowIndex(layout, kind, row, id) * size
+  const sheet = sheetSize(layout, kind, id)
   return {
     width: size,
     height: size,

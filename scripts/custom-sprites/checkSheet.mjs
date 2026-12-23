@@ -37,9 +37,11 @@ export function knownSheets(layout) {
   return sheets
 }
 
-/** The rows a sheet has: enemies their own, everything else the hero rows. */
+/** The rows a sheet has: enemies their own (plus any extra rows, like the dragon's "breathe"), everything else the hero rows. */
 function rowsFor(layout, file) {
-  return file.startsWith('enemies/') ? layout.enemyRows : layout.heroRows
+  if (!file.startsWith('enemies/')) return layout.heroRows
+  const id = file.slice('enemies/'.length, -'.png'.length)
+  return [...layout.enemyRows, ...(layout.enemyExtraRows?.[id] ?? [])]
 }
 
 /** An effect sheet's entry in the layout ({ id, size, frames }), or undefined for any other sheet. */

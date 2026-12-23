@@ -54,6 +54,9 @@ export const EFFECT_IDS = [
   // Dr Warmachine's: a cannonball from its turret, and the jet of its flamethrower.
   'cannon-shell',
   'flame-jet',
+  // The dragon boss (Naeruhn): its claws and its flame breath.
+  'claw-swipe',
+  'flame-breath',
 ] as const
 
 export type EffectId = (typeof EFFECT_IDS)[number]
@@ -102,6 +105,9 @@ export const EFFECTS: Record<EffectId, EffectStyle> = {
   // and a roaring jet of fire stretched out to everyone it burns. Times are guesses.
   'cannon-shell': { motion: 'travel', ms: 200, launch: 'muzzle-flash', burst: 'blast' },
   'flame-jet': { motion: 'beam', ms: 450 },
+  // The dragon boss: a claw rake on the hero, and a stream of fire stretched across to each hero it burns.
+  'claw-swipe': { motion: 'land', ms: 300 },
+  'flame-breath': { motion: 'beam', ms: 450, burst: 'fireball-burst' },
 }
 
 /** While an effect flies (or a beam crackles), each of its frames shows this long, looping. */
@@ -144,6 +150,8 @@ export const ENEMY_ATTACK_EFFECTS: Partial<Record<string, EffectId>> = {
   poison_drake: 'venom-bite',
   // Dr Warmachine's turret cannon (its flamethrower is in ABILITY_EFFECTS).
   dr_warmachine: 'cannon-shell',
+  // Naeruhn, the dragon boss, rakes with its claws (its boss unit's kind is 'dragon', see BOSS_PICTURES).
+  dragon: 'claw-swipe',
 }
 
 /** What every attack without its own effect shows. */
@@ -180,4 +188,6 @@ export const ABILITY_EFFECTS: Record<string, EffectUse> = {
   regenerates: { effect: 'heal' },
   // Dr Warmachine's flamethrower (FLAME_ACTION in src/battle/warMachine.ts).
   'sprays flame': { effect: 'flame-jet' },
+  // The dragon's flame breath (BREATH_ACTION in src/battle/enemyPhase.ts).
+  'breathes fire': { effect: 'flame-breath' },
 }

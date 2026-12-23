@@ -15,6 +15,9 @@
  *   frames of one row.
  * - Enemy sheets (enemies/<kind>.png) are whole on their own, with two rows:
  *   idle and attack. They're mirrored so enemies face left, toward the heroes.
+ *   An enemy with a special move can have more rows after those two (the
+ *   dragon's "breathe"): any extra key in its module's `rows`. layout.json
+ *   lists them under enemyExtraRows, so the game knows that sheet is taller.
  *
  * - Effect sheets (effects/<id>.png) are the little animations in a fight
  *   card: an arrow flying, a Fireball bursting, a Heal glowing. Each is one
@@ -98,6 +101,21 @@ function effectSheet(effect) {
   return big
 }
 
+/** An enemy sheet's rows: the usual idle and attack, then any extra rows its module draws (like the dragon's "breathe"). */
+function enemyRowsOf(layer) {
+  return [...ENEMY_ROWS, ...extraRowsOf(layer)]
+}
+
+/** The rows an enemy module draws beyond idle and attack, in the order it lists them. */
+function extraRowsOf(layer) {
+  return Object.keys(layer.rows).filter((row) => !ENEMY_ROWS.includes(row))
+}
+
+/** Each enemy with extra rows, and those rows, like { dragon: ['breathe'] }. Enemies with none are left out. */
+function enemyExtraRows(enemies) {
+  return Object.fromEntries(enemies.filter((layer) => extraRowsOf(layer).length > 0).map((layer) => [layer.id, extraRowsOf(layer)]))
+}
+
 /** What the game needs to know to cut the sheets into frames, and which sheets there are. */
 function layout(armor, weapons, enemies, effects) {
   return {
@@ -105,6 +123,8 @@ function layout(armor, weapons, enemies, effects) {
     framesPerRow: FRAMES_PER_ROW,
     heroRows: ROWS,
     enemyRows: ENEMY_ROWS,
+    // The few enemy sheets with more rows than idle and attack (each one's extra rows, in order).
+    enemyExtraRows: enemyExtraRows(enemies),
     // Where the front and back hands are in each hero frame, so a custom weapon sheet can be drawn to fit.
     hands: Object.fromEntries(ROWS.map((row) => [row, POSES[row].map((pose) => ({ front: pose.front, back: pose.back }))])),
     armor: armor.map((layer) => layer.id),
@@ -123,7 +143,7 @@ async function drawEverything() {
     body: sheet(ROWS, heroPoses, drawBody),
     armor: Object.fromEntries(armor.map((layer) => [layer.id, sheet(ROWS, heroPoses, layer.draw)])),
     weapons: Object.fromEntries(weapons.map((layer) => [layer.id, sheet(ROWS, heroPoses, layer.draw, false, weaponRows(layer.attackRow))])),
-    enemies: Object.fromEntries(enemies.map((layer) => [layer.id, sheet(ENEMY_ROWS, (row) => layer.rows[row], layer.draw, true)])),
+    enemies: Object.fromEntries(enemies.map((layer) => [layer.id, sheet(enemyRowsOf(layer), (row) => layer.rows[row], layer.draw, true)])),
     effects: Object.fromEntries(effects.map((effect) => [effect.id, effectSheet(effect)])),
   }
   const write = (folder, id, canvas) => {

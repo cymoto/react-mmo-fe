@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { SPELL_IDS } from '../../battle/spells'
 import { GEAR_IDS } from '../../gear/gear'
-import { BOSS_WEAPON_ART, ENEMIES } from '../../config/enemies'
+import { BOSS_PICTURES, BOSS_WEAPON_ART, ENEMIES } from '../../config/enemies'
 import eventsFile from '../../quests/story/data/events.json'
 import { enemyArt, enemyWeaponArt, eventArt, gearArt, spellArt, structureArt } from '../art'
 
@@ -27,7 +27,7 @@ describe('art', () => {
   })
 
   // A new enemy needs a picture in scripts/draw-enemy-art.mjs, and its weapon one in scripts/draw-weapon-art.mjs.
-  it.each([...Object.keys(ENEMIES), 'boss'])('has a picture for the %s enemy, and for its weapon if it has one', (kind) => {
+  it.each([...Object.keys(ENEMIES), 'boss', ...Object.values(BOSS_PICTURES)])('has a picture for the %s enemy, and for its weapon if it has one', (kind) => {
     expect(PICTURES).toContain(enemyArt(kind))
     const weapon = enemyWeaponArt(kind)
     if (weapon) expect(PICTURES).toContain(weapon)

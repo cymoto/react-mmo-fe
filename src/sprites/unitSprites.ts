@@ -10,13 +10,15 @@
  *   attack plays their weapon's own row (a bow plays shoot-bow, a musket,
  *   crossbow or mortar plays shoot-gun, a staff casts, a
  *   sword swings); casting a spell or miracle plays "cast". An enemy plays
- *   its "attack" row whatever it does.
+ *   its "attack" row whatever it does, unless that move has a row of its own
+ *   (the dragon's flame breath plays "breathe", see ENEMY_MOVE_ROWS).
  *
  * Pure: the caller passes a hero's armor (it lives on the adventurer, not the
  * battle unit) and the weapons' rows (from layout.json).
  */
 import type { BattleUnit } from '../battle/units'
 import type { SheetKind } from './spriteSheets'
+import { BREATH_ACTION } from '../battle/enemyPhase'
 
 /** One layer to draw: a kind of sheet, and which one (the body needs no id). */
 export interface SpriteLayer {
@@ -61,6 +63,11 @@ function heldWeapon(unit: BattleUnit): string | null | undefined {
   return unit.weapon ?? unit.outfit?.weapon
 }
 
+/** Enemy moves with a row of their own on the enemy's sheet, by the scene's action words. Everything else plays "attack". */
+const ENEMY_MOVE_ROWS: Readonly<Record<string, string>> = {
+  [BREATH_ACTION]: 'breathe',
+}
+
 /** The row a hero plays for a normal attack when their weapon names no row of its own (or they have no weapon). */
 const DEFAULT_ATTACK_ROW = 'swing'
 
@@ -70,7 +77,7 @@ const DEFAULT_ATTACK_ROW = 'swing'
  * weapon id to its attack row, like { 'hunting-bow': 'shoot-bow' }.
  */
 export function attackRowFor(unit: BattleUnit, action: string, weaponRows: Readonly<Record<string, string>>): string {
-  if (hasOwnSheet(unit)) return 'attack'
+  if (hasOwnSheet(unit)) return ENEMY_MOVE_ROWS[action] ?? 'attack'
   if (isCasting(action)) return 'cast'
   return weaponRowOf(unit, weaponRows) || DEFAULT_ATTACK_ROW
 }

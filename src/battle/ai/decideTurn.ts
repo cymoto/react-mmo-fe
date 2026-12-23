@@ -10,6 +10,7 @@
  * 1. With no adventurers left, stay put.
  * 2. Pick this turn's mode (the state machine, see stateMachine.ts).
  * 3. A healer heals a badly hurt ally if it can (see healing.ts).
+ *    A dragon goes after the biggest group with its flame breath or claws (see biggestGroup.ts).
  * 4. Otherwise the mode's planner says where to walk and who to hit (see modePlanners.ts).
  * 5. A unit that can't move and shoot in one turn (a rifleman) gets its
  *    plan trimmed to one or the other.
@@ -18,6 +19,7 @@ import { findUnit, type Battle } from '../battleState'
 import { sameTile } from '../grid'
 import type { BattleUnit } from '../units'
 import { livingPlayers } from './battleView'
+import { breathPlan } from './biggestGroup'
 import { brainOf, type AiMode } from './brain'
 import { planHeal } from './healing'
 import { PLANNERS } from './modePlanners'
@@ -43,7 +45,7 @@ export function decideTurn(battle: Battle, unitId: string, moveRange?: number): 
   if (livingPlayers(battle).length === 0) return stayPut(unit, brainOf(unit).mode)
   const mode = nextMode(battle, unit)
   const range = moveRange ?? unit.moveRange
-  return healPlan(battle, unit, mode, range) ?? modePlan(battle, unit, mode, range)
+  return healPlan(battle, unit, mode, range) ?? breathPlan(battle, unit, mode, range) ?? modePlan(battle, unit, mode, range)
 }
 
 /** A heal for this turn, as a plan, or null when there's nobody to heal. A sleeping sentry doesn't heal. */

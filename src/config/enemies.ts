@@ -32,6 +32,7 @@ import { ENEMY_CLASSES, type EnemyClass } from './enemyClasses'
 import type { EnemyAbility } from '../battle/abilities'
 import type { SpellId } from '../battle/spells'
 import type { Outfit } from '../battle/units'
+import { FLAME_BREATH_SIZE } from './dragon'
 
 export interface EnemyStats {
   name: string
@@ -247,6 +248,11 @@ export const BOSSES: Record<string, Partial<EnemyStats>> = {
   // flame's power is its spellPower; see src/battle/warMachine.ts). Heavy armor, but too big to dodge.
   // Every number is a first guess.
   'Dr Warmachine': { attack: 6, spellPower: 4, defense: 4, resistance: 1, agility: 0, move: 3, range: 6, tags: ['charger'], ability: { kind: 'warMachine', shots: 2 } },
+  // --- Naeruhn, the dragon boss ---
+  // Two attacks: claws (its attack, a melee hit next to it) and the flame breath (its spell power, fire
+  // over the 3 x 3 square next to it, see src/battle/flameBreath.ts). Its AI goes after the biggest group
+  // of heroes (see src/battle/ai/biggestGroup.ts). All the numbers are first guesses.
+  Naeruhn: { attack: 6, spellPower: 5, defense: 3, resistance: 3, agility: 1, move: 4, range: 1, tags: ['brute'], ability: { kind: 'flameBreath', size: FLAME_BREATH_SIZE } },
 }
 
 /** The weapon picture beside every boss on the grid (see weaponArt above). */
@@ -262,6 +268,8 @@ export const BOSS_WEAPON_ART = 'enemy-weapons/dark-blade'
 export const BOSS_PICTURES: Record<string, string> = {
   // Dr Warmachine: a small armored steam train with a big turret cannon on top.
   'Dr Warmachine': 'dr_warmachine',
+  // Naeruhn, the dragon: drawn as a dragon.
+  Naeruhn: 'dragon',
 }
 
 /** The boss's HP: this much, plus BOSS_HP_PER_ADVENTURER for each adventurer in the battle. */
@@ -290,6 +298,8 @@ export const MINIONS_BY_TAG: Record<string, string[]> = {
   machines: ['automaton', 'automaton_archer', 'automaton', 'automaton_rifleman', 'automaton_mortarman', 'automaton_archer'],
   // Mother Ossuary: fast hunters, riders among them (a chaos siren too), and a giant spider whose bite poisons.
   graves: ['bone_hound', 'skeleton', 'giant_spider', 'bone_hound', 'bone_priest', 'mounted_undead_knight', 'mounted_skeleton', 'chaos_siren'],
+  // Naeruhn, the dragon: drakes and golems, with some skeletons.
+  dragon: ['fire_drake', 'golem', 'skeleton', 'ice_drake', 'golem_guardian', 'poison_drake', 'skeleton_archer', 'golem_gunner', 'skeleton'],
 }
 
 /** Used when no tag of the villain has minions listed. */

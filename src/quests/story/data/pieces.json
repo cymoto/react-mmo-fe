@@ -33,7 +33,10 @@
       "treasure": "something worth taking",
       "weather": "fog, storms and cold",
       "needs_help": "someone in trouble",
-      "guarded": "watched or defended"
+      "guarded": "watched or defended",
+      "golem": "a golem of living rock",
+      "drake": "a drake (a small dragon)",
+      "dragon": "Naeruhn the dragon and his brood"
     },
     "kind": {
       "obstacle": "stands in the way and must be dealt with",
@@ -435,6 +438,12 @@
     ],
     "Dr Warmachine": [
       "machines"
+    ],
+    "Naeruhn": [
+      "undead",
+      "golem",
+      "drake",
+      "dragon"
     ]
   }
 }
