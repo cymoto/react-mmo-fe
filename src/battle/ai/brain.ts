@@ -19,9 +19,11 @@ import type { AiTag } from './tags'
  *   as far as it needs to get a shot,
  * - kiting: a skirmisher backing away from an adventurer who got too close,
  *   while still shooting,
- * - fleeing: running away from the adventurers.
+ * - fleeing: running away from the adventurers,
+ * - resting: a badly hurt unit that heals by resting (the chaos siren) that has run far enough
+ *   away, standing still to heal (see restHeal.ts).
  */
-export type AiMode = 'waiting' | 'attacking' | 'guarding' | 'holding' | 'shooting' | 'kiting' | 'fleeing'
+export type AiMode = 'waiting' | 'attacking' | 'guarding' | 'holding' | 'shooting' | 'kiting' | 'fleeing' | 'resting'
 
 export interface AiBrain {
   tags: AiTag[]

@@ -120,6 +120,16 @@ export interface BattleUnit {
    * It never acts, blocks its tile for everyone, and only enemies can hit it. Left out for everyone else.
    */
   structure?: StructureKind | null
+  /**
+   * True if it can walk through tiles where other units stand, though it must stop on an empty tile
+   * (the chaos siren, see blocksWalkingFor in structures.ts). Left out for everyone else, which counts as false.
+   */
+  passesThroughUnits?: boolean
+  /**
+   * True if it heals at the end of a turn on which it neither walked nor attacked (the chaos siren,
+   * see restHeal.ts). Left out for everyone else, which counts as false.
+   */
+  restHeals?: boolean
 }
 
 /** The armor and weapon a unit is drawn in (gear ids, or null for none). */
@@ -316,6 +326,9 @@ function unitFromStats(stats: EnemyStats, kind: string, id: string, tile: Tile):
     ai: startingBrain(stats.tags),
     // People (bandits) are drawn in their outfit; monsters have none.
     ...(stats.outfit ? { outfit: { ...stats.outfit } } : {}),
+    // Only the chaos siren has these; everyone else leaves them out.
+    ...(stats.passesThroughUnits ? { passesThroughUnits: true } : {}),
+    ...(stats.restHeals ? { restHeals: true } : {}),
   }
 }
 

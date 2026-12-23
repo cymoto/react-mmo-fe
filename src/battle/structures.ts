@@ -40,10 +40,20 @@ export function isDoor(unit: BattleUnit): boolean {
 
 /**
  * True if `standing` stops `walker` walking through its tile: anyone from the
- * other side, and any structure (even your own door). Allies can be walked past.
+ * other side, and any structure (even your own door). Allies can be walked past,
+ * and a walker that slips past people (see slipsPastPeople) walks past everyone but a structure.
  */
 export function blocksWalkingFor(standing: BattleUnit, walker: BattleUnit): boolean {
-  return standing.side !== walker.side || isStructure(standing)
+  if (isStructure(standing)) return true
+  return standing.side !== walker.side && !slipsPastPeople(walker)
+}
+
+/**
+ * True for a unit that can walk through tiles where other people stand (the chaos siren flies over them).
+ * It still can't stop on one: the walking rules drop paths that end on someone (see moveTargets in battleState.ts).
+ */
+function slipsPastPeople(walker: BattleUnit): boolean {
+  return walker.passesThroughUnits === true
 }
 
 /**

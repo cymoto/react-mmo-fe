@@ -83,6 +83,15 @@ describe('infoSections', () => {
     )
     expect(entry('enemies', 'skeleton').facts.some((fact) => fact.startsWith('Ability'))).toBe(false)
   })
+
+  it('explains the chaos siren passing through units and resting to heal, from the config numbers', () => {
+    const facts = entry('enemies', 'chaos_siren').facts
+    expect(facts).toContain('Passes through anyone in its way (heroes, troops, other enemies), but must stop on an empty tile')
+    expect(facts).toContain(
+      'Rests: on a turn it neither moves nor attacks, heals 25% of its most HP. Once badly hurt with no hero within 6 steps, it stops running and rests',
+    )
+    expect(entry('enemies', 'skeleton').facts.some((fact) => fact.startsWith('Rests'))).toBe(false)
+  })
 })
 
 describe('infoSections details', () => {

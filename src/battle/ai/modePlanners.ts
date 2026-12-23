@@ -25,6 +25,7 @@ export const PLANNERS: Record<AiMode, Planner> = {
   attacking: planAttack,
   kiting: planKite,
   fleeing: planFlee,
+  resting: planRest,
   guarding: planGuard,
   holding: planHold,
   shooting: planShoot,
@@ -59,6 +60,11 @@ function planKite(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan {
 /** Runs away. If it's still cornered next to someone, it hits back. */
 function planFlee(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan {
   return walkThenHit(battle, unit, 'fleeing', tileToFlee(battle, unit, moveRange), undefined)
+}
+
+/** A badly hurt chaos siren far from the heroes stands still and hits nobody, so she heals (see restHeal.ts). */
+function planRest(_battle: Battle, unit: BattleUnit): AiPlan {
+  return stayPut(unit, 'resting')
 }
 
 /**

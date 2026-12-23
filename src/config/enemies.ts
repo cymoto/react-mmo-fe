@@ -67,6 +67,16 @@ export interface EnemyStats {
   counterAttack?: boolean
   /** For a person, like a bandit: the armor and weapon it's drawn in (the heroes' sprite layers). Left out for monsters. */
   outfit?: Outfit
+  /**
+   * True if it can walk through tiles where other units stand (heroes, troops, its own side), though it
+   * still has to stop on an empty tile, and carts and doors still block it (the chaos siren). Left out for the rest.
+   */
+  passesThroughUnits?: boolean
+  /**
+   * True if it heals at the end of a turn on which it neither walked nor attacked (the chaos siren,
+   * see src/battle/restHeal.ts; how much is in src/config/restHeal.ts). Left out for the rest.
+   */
+  restHeals?: boolean
 }
 
 /**
@@ -83,6 +93,8 @@ export const FOOT_MOVE: Record<string, number> = {
   mounted_undead_knight: 2,
   mounted_skeleton: 3,
   mounted_troll: 2,
+  // The chaos siren on her black pegasus: a quick demon even on foot.
+  chaos_siren: 4,
 }
 
 /** A small helper so each line below only lists what's different from a plain melee enemy. */
@@ -157,6 +169,22 @@ export const ENEMIES: Record<string, EnemyStats> = {
   // A big one with an axe: slow to dodge in its chain mail, but it hits hard. A brute, so it charges (no guardian: it breaks gates).
   bandit_brute: enemy('Bandit brute', { hp: 16, attack: 5, defense: 2, agility: 1, weaponArt: 'gear/great-axe', outfit: { armor: 'chain-mail', weapon: 'great-axe' } }),
   bandit_musketeer: classEnemy('Bandit musketeer', 'rifleman', { weaponArt: 'gear/musket', outfit: { armor: 'combat-suit', weapon: 'musket' } }),
+  // --- Chaos siren ---
+  // A horned, bat-winged demon on a black pegasus. A rider, so she moves MOUNTED_EXTRA_MOVE more than on foot,
+  // and she flies past anyone in her way (passesThroughUnits). She hunts the easiest hero to kill ('hunter'),
+  // runs once badly hurt ('coward'), and heals when she stays still (restHeals, see src/battle/restHeal.ts).
+  // Her stats are guesses: frail for a rider, but quick to dodge.
+  chaos_siren: enemy('Chaos siren', {
+    hp: 14,
+    attack: 4,
+    defense: 1,
+    resistance: 2,
+    agility: 5,
+    move: FOOT_MOVE.chaos_siren + MOUNTED_EXTRA_MOVE,
+    tags: ['hunter', 'coward'],
+    passesThroughUnits: true,
+    restHeals: true,
+  }),
 }
 
 /** True if the text is the id of a real enemy kind. Quest files are plain data, so the rules check. */
@@ -203,8 +231,8 @@ export const MINIONS_BY_TAG: Record<string, string[]> = {
   sea: ['skeleton', 'skeleton_rifleman', 'skeleton_mortarman', 'armored_skeleton', 'skeleton_rifleman'],
   // The Rattling Bishop: tanks (undead knights too) and a healer.
   cursed: ['armored_skeleton', 'skeleton_archer', 'bone_priest', 'skeleton', 'undead_knight'],
-  // Mother Ossuary: fast hunters, riders among them, and a giant spider whose bite poisons.
-  graves: ['bone_hound', 'skeleton', 'giant_spider', 'bone_hound', 'bone_priest', 'mounted_undead_knight', 'mounted_skeleton'],
+  // Mother Ossuary: fast hunters, riders among them (a chaos siren too), and a giant spider whose bite poisons.
+  graves: ['bone_hound', 'skeleton', 'giant_spider', 'bone_hound', 'bone_priest', 'mounted_undead_knight', 'mounted_skeleton', 'chaos_siren'],
 }
 
 /** Used when no tag of the villain has minions listed. */
