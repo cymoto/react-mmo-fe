@@ -1,0 +1,77 @@
+/**
+ * A naval battle: the sea, every ship on it, whose turn it is, the log and
+ * the dice's seed. Like the land battles, the rules never change a battle in
+ * place: each one hands back a new battle (that's what the `...` copies do).
+ */
+import type { Tile } from '../battle/grid'
+import { sameTile } from '../battle/grid'
+import type { NavalEvent } from './events'
+import type { Sea } from './sea'
+import type { NavalSide, Ship } from './ships'
+
+export interface NavalBattle {
+  sea: Sea
+  ships: Ship[]
+  /** Counts the player's turns, from 1. */
+  turn: number
+  /** 'won' once no enemy ship is left, 'lost' once no player ship is left, null while it goes on. */
+  result: 'won' | 'lost' | null
+  /** What happened, one line each, oldest first. */
+  log: string[]
+  /** What the last command did, for the screen to play back (see events.ts). */
+  events: NavalEvent[]
+  /** The dice's seed, moved on by each roll (see core/random.ts). */
+  seed: number
+}
+
+export function findShip(battle: NavalBattle, id: string): Ship | undefined {
+  return battle.ships.find((ship) => ship.id === id)
+}
+
+/** The ship on a tile, if any. */
+export function shipAt(battle: NavalBattle, tile: Tile): Ship | undefined {
+  return battle.ships.find((ship) => sameTile(ship.tile, tile))
+}
+
+/** Every ship of one side. */
+export function shipsOf(battle: NavalBattle, side: NavalSide): Ship[] {
+  return battle.ships.filter((ship) => ship.side === side)
+}
+
+/** The other side. */
+export function opponentOf(side: NavalSide): NavalSide {
+  return side === 'player' ? 'enemy' : 'player'
+}
+
+/** The battle with this ship put back in its place (matched by id). */
+export function withShip(battle: NavalBattle, ship: Ship): NavalBattle {
+  return { ...battle, ships: battle.ships.map((other) => (other.id === ship.id ? ship : other)) }
+}
+
+/** The battle without this ship (it sank). */
+export function withoutShip(battle: NavalBattle, id: string): NavalBattle {
+  return { ...battle, ships: battle.ships.filter((ship) => ship.id !== id) }
+}
+
+/** The battle with lines added to its log. */
+export function withLog(battle: NavalBattle, ...lines: string[]): NavalBattle {
+  return { ...battle, log: [...battle.log, ...lines] }
+}
+
+/** The battle with an event added for the screen. */
+export function withEvent(battle: NavalBattle, event: NavalEvent): NavalBattle {
+  return { ...battle, events: [...battle.events, event] }
+}
+
+/** Sets the result once a side has no ships left. */
+export function withResultChecked(battle: NavalBattle): NavalBattle {
+  if (battle.result) return battle
+  if (shipsOf(battle, 'enemy').length === 0) return withLog({ ...battle, result: 'won' }, 'Every enemy ship is gone. You win!')
+  if (shipsOf(battle, 'player').length === 0) return withLog({ ...battle, result: 'lost' }, 'Your fleet is gone. You lose.')
+  return battle
+}
+
+/** True if the ship can still give orders this turn: on its side's turn, battle going on, not done. */
+export function canStillAct(battle: NavalBattle, ship: Ship): boolean {
+  return battle.result === null && !ship.done
+}

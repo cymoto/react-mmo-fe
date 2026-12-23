@@ -1,0 +1,48 @@
+/**
+ * The orders the screen can give, and the one function that runs them.
+ *
+ * Every order goes through runNavalCommand, which rolls the battle's own seeded
+ * dice (and saves the moved-on seed back), clears the last order's events, and
+ * refuses orders for ships that aren't the player's. An order that can't be
+ * carried out hands back the very same battle, so the screen can tell nothing happened.
+ */
+import type { Tile } from '../battle/grid'
+import { SeededDice } from '../core/random'
+import { boardShip } from './boarding'
+import { fireBroadside } from './cannons'
+import type { Facing } from './facing'
+import { moveShip } from './movement'
+import { findShip, type NavalBattle } from './navalBattle'
+import { fireRifles } from './rifles'
+import type { Broadside } from './ships'
+import { endPlayerTurn } from './turns'
+
+export type NavalCommand =
+  | { kind: 'move'; shipId: string; tile: Tile; facing: Facing }
+  | { kind: 'broadside'; shipId: string; side: Broadside; targetId: string }
+  | { kind: 'rifles'; shipId: string; targetId: string }
+  | { kind: 'board'; shipId: string; targetId: string }
+  | { kind: 'endTurn' }
+
+export function runNavalCommand(battle: NavalBattle, command: NavalCommand): NavalBattle {
+  if ('shipId' in command && findShip(battle, command.shipId)?.side !== 'player') return battle
+  const dice = new SeededDice(battle.seed)
+  const fresh = { ...battle, events: [] }
+  const next = carryOut(fresh, command, dice)
+  return next === fresh ? battle : { ...next, seed: dice.seed }
+}
+
+function carryOut(battle: NavalBattle, command: NavalCommand, dice: SeededDice): NavalBattle {
+  switch (command.kind) {
+    case 'move':
+      return moveShip(battle, command.shipId, command.tile, command.facing)
+    case 'broadside':
+      return fireBroadside(battle, command.shipId, command.side, command.targetId, dice)
+    case 'rifles':
+      return fireRifles(battle, command.shipId, command.targetId, dice)
+    case 'board':
+      return boardShip(battle, command.shipId, command.targetId, dice)
+    case 'endTurn':
+      return endPlayerTurn(battle, dice)
+  }
+}

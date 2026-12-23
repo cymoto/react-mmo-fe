@@ -1,0 +1,73 @@
+/**
+ * Naval combat config: every number the sea battles use (src/naval/).
+ * Change a number here and the naval rules and screen pick it up.
+ *
+ * Numbers n gave: ships move 4 tiles, 4 cannons per side, cannons reach 5 tiles,
+ * each rifleman has a 50% chance to kill. Every other number here is a guess
+ * (marked "guess") until n says otherwise.
+ */
+
+/** How big the sea is, in tiles (guess). */
+export const SEA_COLS = 16
+export const SEA_ROWS = 10
+/** How many rocks each sea gets, a number from min to max (guess). Rocks block ships. */
+export const SEA_ROCKS = { min: 3, max: 7 }
+/** How many columns on each side stay open water, for the starting spots (guess). */
+export const SEA_START_COLUMNS = 3
+
+/** How many tiles a ship can sail in one turn (n: 4). */
+export const SHIP_MOVE = 4
+/**
+ * Whether a ship can sail straight back the way it was going in one step (guess: no).
+ * Ships can't turn in place (n), so a ship that wants to turn around has to sail round in a curve.
+ */
+export const SHIP_CAN_REVERSE = false
+
+/** Every ship's hull points when the battle starts; at 0 it sinks (guess). */
+export const SHIP_HULL = 20
+
+/** Cannons on each side of a ship, port (left) and starboard (right) (n: 4). */
+export const CANNONS_PER_SIDE = 4
+/** How many tiles out to the side a broadside reaches (n: 5). */
+export const CANNON_RANGE = 5
+/**
+ * How far ahead or behind (along the ship's length) a target can be and still be "beside" the ship,
+ * so a broadside covers a band 3 tiles wide and 5 tiles out (guess).
+ */
+export const CANNON_SPREAD = 1
+/** Sailors it takes to work one cannon: fewer crew, fewer cannons fire (guess). */
+export const CREW_PER_CANNON = 2
+/** The chance each cannon hits (0.6 = 60%) (guess). */
+export const CANNON_HIT_CHANCE = 0.6
+/** Hull points each cannonball that hits knocks off (guess). */
+export const CANNON_DAMAGE = 2
+
+/** How close (tiles, counting steps) two ships must be for riflemen to shoot (guess). */
+export const RIFLE_RANGE = 2
+/** The chance each rifleman's shot kills one man on the other ship (n: 50%, configurable). */
+export const RIFLE_KILL_CHANCE = 0.5
+
+/** How close two ships must be to board: 1 = side by side, next tile over (guess). */
+export const BOARDING_RANGE = 1
+/** Boarding's chance with the same number of riflemen on both ships (guess). */
+export const BOARDING_BASE_CHANCE = 0.5
+/** Added to that chance for each rifleman the boarders have more than the defenders (taken off for each one fewer) (guess). */
+export const BOARDING_CHANCE_PER_RIFLEMAN = 0.1
+/** Boarding's chance never goes below or above these (guess). */
+export const BOARDING_MIN_CHANCE = 0.05
+export const BOARDING_MAX_CHANCE = 0.95
+/** A boarding that fails loses this share of the boarders' riflemen, rounded up (guess). */
+export const BOARDING_FAIL_LOSS = 0.5
+/** A boarding that wins leaves this share of the boarders' riflemen on the captured ship, rounded down (guess). */
+export const BOARDING_PRIZE_CREW = 0.5
+/** The enemy only tries boarding when its chance is at least this (guess). */
+export const AI_BOARDING_MIN_CHANCE = 0.6
+
+/** The playground's limits and starting numbers for the setup form (guesses). */
+export const MAX_SHIPS_PER_SIDE = 4
+export const MAX_RIFLEMEN = 12
+export const MAX_CREW = 16
+export const DEFAULT_RIFLEMEN = 4
+export const DEFAULT_CREW = 8
+/** How much the enemy values a boarding it might win, next to the damage it could do with guns (guess: more than any broadside). */
+export const AI_BOARDING_SCORE = 10

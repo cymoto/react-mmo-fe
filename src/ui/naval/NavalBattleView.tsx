@@ -1,0 +1,156 @@
+/**
+ * The sea battle screen: the board, the picked ship's panel (its bars and
+ * orders), End turn and the log.
+ *
+ * How to play: click one of your ships. The tiles it can sail to light up;
+ * click one to sail there (if it could arrive facing more than one way, pick
+ * the facing in the panel). Then use the order buttons: Fire port, Fire
+ * starboard, Rifles, Board. With one target the order goes straight away;
+ * with several, the targets light up red and you click one. End turn lets
+ * the enemy fleet sail and fire.
+ *
+ * After each order the screen plays back what happened (battle.events): the
+ * cannonballs, the rifle card or the boarding, one after another. Clicks wait
+ * until the playback is over.
+ */
+import { useState } from 'react'
+import type { Tile } from '../../battle/grid'
+import type { NavalCommand } from '../../naval/commands'
+import type { NavalEvent } from '../../naval/events'
+import type { Facing } from '../../naval/facing'
+import { facingsAt, reachableTiles } from '../../naval/movement'
+import { findShip, shipAt, type NavalBattle } from '../../naval/navalBattle'
+import type { Ship } from '../../naval/ships'
+import { shipOptions, type ShipOptions } from '../../naval/shipOptions'
+import { EventPlayback } from './EventPlayback'
+import { SeaBoard } from './SeaBoard'
+import { ShipPanel, type Order } from './ShipPanel'
+
+interface NavalBattleViewProps {
+  battle: NavalBattle
+  /** Runs an order; hands back the new battle (the same one when nothing happened). */
+  send: (command: NavalCommand) => NavalBattle | null
+}
+
+export function NavalBattleView({ battle, send }: NavalBattleViewProps) {
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  // The order waiting for a target to be clicked (when it has more than one).
+  const [aim, setAim] = useState<Order | null>(null)
+  // A tile picked to sail to, waiting for the facing to be picked.
+  const [pendingTile, setPendingTile] = useState<Tile | null>(null)
+  // What's being played back now: the last order's events, first one showing.
+  const [playing, setPlaying] = useState<NavalEvent[]>([])
+
+  const selected = selectedId ? findShip(battle, selectedId) : undefined
+  const mine = selected?.side === 'player' ? selected : undefined
+  const options = mine ? shipOptions(battle, mine) : null
+  const busy = playing.length > 0 || battle.result !== null
+
+  const run = (command: NavalCommand) => {
+    const next = send(command)
+    if (next && next !== battle) setPlaying(next.events)
+    setAim(null)
+    setPendingTile(null)
+  }
+
+  const sail = (ship: Ship, tile: Tile, facing: Facing) => run({ kind: 'move', shipId: ship.id, tile, facing })
+
+  /** An order button: fire straight away at the only target, or light up the targets to pick from. */
+  const giveOrder = (order: Order) => {
+    if (!mine || !options) return
+    const targets = targetsFor(options, order)
+    if (targets.length === 1) runOrder(mine, order, targets[0])
+    else setAim(order)
+  }
+
+  const runOrder = (ship: Ship, order: Order, target: Ship) => {
+    if (order === 'rifles') run({ kind: 'rifles', shipId: ship.id, targetId: target.id })
+    else if (order === 'board') run({ kind: 'board', shipId: ship.id, targetId: target.id })
+    else run({ kind: 'broadside', shipId: ship.id, side: order, targetId: target.id })
+  }
+
+  const clickTile = (tile: Tile) => {
+    if (busy) return
+    const ship = shipAt(battle, tile)
+    const targets = mine && options && aim ? targetsFor(options, aim) : []
+    if (mine && aim && ship && targets.includes(ship)) return runOrder(mine, aim, ship)
+    if (ship) return pick(ship.id)
+    if (!mine) return setPendingTile(null)
+    const facings = facingsAt(battle, mine, tile)
+    if (facings.length === 1) sail(mine, tile, facings[0])
+    else setPendingTile(facings.length > 1 ? tile : null)
+  }
+
+  const pick = (id: string) => {
+    setSelectedId(id)
+    setAim(null)
+    setPendingTile(null)
+  }
+
+  const endTurn = () => {
+    setSelectedId(null)
+    run({ kind: 'endTurn' })
+  }
+
+  return (
+    <div className="naval-battle">
+      <p className="naval-turn">
+        Turn {battle.turn}
+        {battle.result === 'won' && <strong> — Victory! Every enemy ship is sunk or taken.</strong>}
+        {battle.result === 'lost' && <strong> — Defeat. Your fleet is gone.</strong>}
+      </p>
+      <div className="naval-field">
+        <SeaBoard
+          battle={battle}
+          selectedId={selectedId}
+          reachable={mine && !aim ? reachableTiles(battle, mine) : []}
+          targets={mine && options && aim ? targetsFor(options, aim) : []}
+          band={mine && (aim === 'port' || aim === 'starboard') ? { ship: mine, side: aim } : null}
+          pendingTile={pendingTile}
+          onTile={clickTile}
+        >
+          {playing.length > 0 && <EventPlayback key={playing.length} event={playing[0]} sea={battle.sea} onDone={() => setPlaying(playing.slice(1))} />}
+        </SeaBoard>
+        <div className="naval-side">
+          {selected ? (
+            <ShipPanel
+              ship={selected}
+              options={options}
+              aim={aim}
+              busy={busy}
+              facings={mine && pendingTile ? facingsAt(battle, mine, pendingTile) : []}
+              onFacing={(facing) => mine && pendingTile && sail(mine, pendingTile, facing)}
+              onOrder={giveOrder}
+              onCancelAim={() => setAim(null)}
+            />
+          ) : (
+            <p className="shop-detail">Click one of your ships (teal flag) to give it orders, or an enemy ship (red flag) to see it.</p>
+          )}
+          <div className="button-row">
+            <button type="button" className="buy-button" disabled={busy} onClick={endTurn}>
+              End turn
+            </button>
+          </div>
+        </div>
+      </div>
+      <NavalLog lines={battle.log} />
+    </div>
+  )
+}
+
+/** The targets for an order, from the ship's options. */
+function targetsFor(options: ShipOptions, order: Order): Ship[] {
+  return order === 'board' ? options.board.map((option) => option.ship) : options[order]
+}
+
+/** The last few lines of what happened, newest first. */
+function NavalLog({ lines }: { lines: string[] }) {
+  const newest = lines.slice(-10).reverse()
+  return (
+    <ol className="naval-log" aria-label="Battle log">
+      {newest.map((line, index) => (
+        <li key={lines.length - index}>{line}</li>
+      ))}
+    </ol>
+  )
+}

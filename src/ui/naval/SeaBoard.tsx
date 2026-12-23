@@ -1,0 +1,88 @@
+/**
+ * The sea board: a grid of water tiles, rocks and ships.
+ *
+ * Each tile is a button (so it can be clicked or picked with the keyboard).
+ * Highlights: teal tiles are where the picked ship can sail, red outlines are
+ * targets for the order being aimed, and a faint orange band shows where a
+ * broadside reaches. Ships are drawn with the picture for their facing and a
+ * small flag in their side's colour (teal for yours, red for the enemy's).
+ *
+ * `children` are drawn over the whole board (the cannon shots and the rifle
+ * card), in a layer the same size as the board.
+ */
+import type { CSSProperties, ReactNode } from 'react'
+import { everyTile, sameTile, tileKey, type Tile } from '../../battle/grid'
+import { inBroadside } from '../../naval/cannons'
+import { shipAt, type NavalBattle } from '../../naval/navalBattle'
+import { hasAnythingLeft, shipOptions } from '../../naval/shipOptions'
+import type { Broadside, Ship } from '../../naval/ships'
+import { classNames } from '../classNames'
+import { NavalArt } from './NavalArt'
+import { shipArt } from './navalArt'
+
+interface SeaBoardProps {
+  battle: NavalBattle
+  selectedId: string | null
+  reachable: Tile[]
+  targets: Ship[]
+  /** The broadside being aimed, to shade the tiles it reaches. */
+  band: { ship: Ship; side: Broadside } | null
+  pendingTile: Tile | null
+  onTile: (tile: Tile) => void
+  children?: ReactNode
+}
+
+export function SeaBoard({ battle, selectedId, reachable, targets, band, pendingTile, onTile, children }: SeaBoardProps) {
+  const { sea } = battle
+  // everyTile wants a land map's shape; the sea has the same cols and rows, and no terrain lists.
+  const tiles = everyTile({ cols: sea.cols, rows: sea.rows, walls: [], lakes: [], forests: [] })
+  const reachableKeys = new Set(reachable.map(tileKey))
+  return (
+    <div className="naval-board" style={{ '--sea-cols': sea.cols } as CSSProperties}>
+      {tiles.map((tile) => {
+        const ship = shipAt(battle, tile)
+        const rock = sea.rocks.some((other) => sameTile(other, tile))
+        return (
+          <button
+            key={tileKey(tile)}
+            type="button"
+            className={classNames(
+              'naval-tile',
+              rock && 'naval-rock',
+              reachableKeys.has(tileKey(tile)) && 'naval-tile-reachable',
+              band && inBroadside(band.ship, band.side, tile) && 'naval-tile-band',
+              pendingTile && sameTile(pendingTile, tile) && 'naval-tile-pending',
+              ship && targets.includes(ship) && 'naval-tile-target',
+              ship && ship.id === selectedId && 'naval-tile-selected',
+            )}
+            aria-label={tileLabel(tile, ship, rock)}
+            onClick={() => onTile(tile)}
+          >
+            {ship && <ShipOnBoard battle={battle} ship={ship} />}
+          </button>
+        )
+      })}
+      <div className="naval-overlay">{children}</div>
+    </div>
+  )
+}
+
+/** A ship's picture for its facing, its side's flag, and a thin hull bar. Your ships with nothing left to do are dimmed. */
+function ShipOnBoard({ battle, ship }: { battle: NavalBattle; ship: Ship }) {
+  const spent = ship.side === 'player' && !hasAnythingLeft(shipOptions(battle, ship))
+  return (
+    <span className={classNames('naval-ship', `naval-ship-${ship.side}`, spent && 'naval-ship-spent')}>
+      <NavalArt src={shipArt(ship.facing)} className="naval-ship-art" fallback={`naval-ship-box naval-facing-${ship.facing}`} />
+      <span className="naval-flag" />
+      <span className="naval-hull-bar">
+        <span style={{ width: `${(ship.hull / ship.maxHull) * 100}%` }} />
+      </span>
+    </span>
+  )
+}
+
+function tileLabel(tile: Tile, ship: Ship | undefined, rock: boolean): string {
+  const where = `${tile.x + 1},${tile.y + 1}`
+  if (ship) return `${ship.name} (${ship.side === 'player' ? 'yours' : 'enemy'}) at ${where}, facing ${ship.facing}`
+  return rock ? `Rock at ${where}` : `Water at ${where}`
+}
