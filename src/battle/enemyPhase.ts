@@ -23,6 +23,9 @@
  * An enemy priest heals instead of hitting when an ally is badly hurt, and
  * a hit on an adventurer with a lance and shield pauses the turn for the
  * parry arrow game (see parry.ts).
+ *
+ * A coward that ran away and ends its turn with nobody from the party close
+ * by catches its breath and gets back a little HP (see cowardRest.ts).
  */
 import { decideTurn, type AiPlan } from './ai/decideTurn'
 import type { AiMode } from './ai/brain'
@@ -30,6 +33,7 @@ import type { SeededDice } from '../core/random'
 import { addLog, findUnit, livingUnits, replaceUnit, type Battle } from './battleState'
 import { blast, drainLife, drainTargets, regenerate } from './abilities'
 import { poisonTick } from './poison'
+import { catchBreath } from './cowardRest'
 import { hasHeadStart, turnNotesFor, type TurnNotes } from './fightStart'
 import { rollParryArrows, triggersParry, type PendingParry } from './parry'
 import { withChangesScene } from './scenes'
@@ -85,7 +89,18 @@ function enemyAct(battle: Battle, enemyId: string, dice: SeededDice, notes: Turn
   const enemy = findUnit(healed, enemyId)!
   const plan = decideTurn(healed, enemyId, slowedMoveRange(enemy, notes))
   const { battle: walked, enemy: afterWalking } = walkAndRemember(healed, enemy, plan)
-  return carryOutPlan(walked, afterWalking, plan, dice, notes, enemiesLeft)
+  const acted = carryOutPlan(walked, afterWalking, plan, dice, notes, enemiesLeft)
+  return restIfItGotAway(acted, enemyId)
+}
+
+/**
+ * A coward that ran clear of the party catches its breath at the end of its turn
+ * (see cowardRest.ts), with a fight scene so the board shows the "+HP".
+ * Not while the turn is paused on a parry or once the battle is over.
+ */
+function restIfItGotAway(battle: Battle, enemyId: string): Battle {
+  if (battle.parry || battle.result !== 'fighting') return battle
+  return withChangesScene(battle, catchBreath(battle, enemyId), enemyId, 'catches its breath', [], true)
 }
 
 /** A bog slime heals a little before it does anything else (with a fight scene, as it's its own target). */

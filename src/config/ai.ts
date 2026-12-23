@@ -45,3 +45,13 @@ export const KITE_WHEN_HERO_WITHIN = 1
  * on every hit, and a rider needs a couple of hits to finish someone off.
  */
 export const HUNTER_DEFENSE_WEIGHT = 2
+
+/**
+ * A coward that spent its turn running away, and ends it with no adventurer
+ * or troop this close (in steps, ignoring walls), catches its breath and
+ * gets back some HP (see src/battle/cowardRest.ts). 3 is a guess.
+ */
+export const COWARD_REST_SAFE_STEPS = 3
+
+/** How much a resting coward gets back: this share of its max HP (0.1 = 10%), rounded, at least 1. */
+export const COWARD_REST_HEAL = 0.1
