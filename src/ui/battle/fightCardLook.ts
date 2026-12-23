@@ -5,8 +5,8 @@
  */
 import { findUnit, type Battle } from '../../battle/battleState'
 import { isSelfOnly, type FightScene, type SceneResult, type Terrain } from '../../battle/scenes'
-import type { BattleUnit, Side } from '../../battle/units'
-import { attackRowFor } from '../../sprites/unitSprites'
+import type { BattleUnit } from '../../battle/units'
+import { attackRowFor, isDrawnFacingRight } from '../../sprites/unitSprites'
 import { SPRITE_LAYOUT } from '../sprites'
 
 /** Which side of the card a fighter stands on: the one acting on the left, the ones affected on the right. */
@@ -35,11 +35,13 @@ export function actingRow(actor: BattleUnit, action: string): string {
 
 /**
  * True when a fighter's picture has to be mirrored to face the other side of the card.
- * Heroes are drawn facing right and enemies facing left, so an enemy on the left (attacking)
- * or a hero on the right (defending) gets turned round.
+ * Heroes, troops and bandits are drawn facing right and other enemies facing left (see
+ * isDrawnFacingRight), so one facing left on the left (attacking) or facing right on the right
+ * (defending) gets turned round. A cart or door faces nobody, so it's never turned.
  */
-export function facesWrongWay(role: FighterRole, side: Side): boolean {
-  return role === 'attacker' ? side === 'enemy' : side === 'party'
+export function facesWrongWay(role: FighterRole, unit: BattleUnit): boolean {
+  if (unit.structure) return false
+  return role === 'attacker' ? !isDrawnFacingRight(unit) : isDrawnFacingRight(unit)
 }
 
 /**

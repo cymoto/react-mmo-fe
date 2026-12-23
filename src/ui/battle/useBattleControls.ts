@@ -101,13 +101,13 @@ export interface BattleControls {
   previewMove: (move: Move | null) => void
   /** Escape: take the adventurer back to where they started their walk, or let go. */
   backToStart: () => void
-  /** The enemy the player clicked to look at, shown on the right. */
+  /** The enemy (or cart, or gate door) the player clicked to look at, shown on the right. */
   inspected: BattleUnit | undefined
   /** Closes the enemy's info (clicking the enemy again opens it). */
   stopInspecting: () => void
   /** The hit under the mouse, while about to attack or cast on an enemy. */
   forecast: Forecast | null
-  /** What an adventurer on the grid is wearing (so they can be drawn in it), or null for an enemy. */
+  /** What an adventurer, troop or bandit on the grid is wearing (so they can be drawn in it), or null for any other enemy. */
   gearOf: (unit: BattleUnit) => EquippedGear | null
   /** Where to draw a unit: the walking adventurer is drawn partway along the arrow. */
   drawnTile: (unit: BattleUnit) => Tile
@@ -276,8 +276,12 @@ function sendMove(send: SendBattleAction, unit: BattleUnit, move: Move, target: 
   else send({ type: 'castSpell', unit: unit.id, spell: move, target: target.id })
 }
 
-/** What a unit is wearing: the armor comes from the adventurer; the weapon is whichever one they hold right now (they can switch). */
+/**
+ * What a unit is wearing: the armor comes from the adventurer; the weapon is whichever one they hold right now (they can switch).
+ * A garrison troop or a bandit isn't an adventurer: it carries its outfit on the unit (see troops.ts and enemies.ts).
+ */
 function gearInHand(game: Game, unit: BattleUnit): EquippedGear | null {
+  if (unit.outfit) return { armor: unit.outfit.armor, weapon: unit.weapon ?? unit.outfit.weapon }
   const gear = unit.side === 'party' ? findAdventurer(game.state.adventurers, unit.id)?.gear : undefined
   return gear ? { ...gear, weapon: unit.weapon } : null
 }

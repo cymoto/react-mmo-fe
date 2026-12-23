@@ -11,12 +11,14 @@
  * - An adventurer with no armor gets a little SVG figure in their party colour.
  * - An enemy is drawn as its own picture (scripts/draw-enemy-art.mjs), with
  *   its weapon beside it, unless it's a monster with none.
+ * - A garrison troop or a bandit is drawn like a hero, in its outfit.
+ * - The convoy's cart and a gate door are still pictures (scripts/draw-fight-art.mjs).
  *
  * shapeRendering="crispEdges" keeps the squares sharp instead of blurry.
  */
-import type { BattleUnit } from '../../battle/units'
+import type { BattleUnit, StructureKind } from '../../battle/units'
 import type { EquippedGear } from '../../gear/gear'
-import { enemyArt, enemyWeaponArt, gearArt } from '../art'
+import { enemyArt, enemyWeaponArt, gearArt, structureArt } from '../art'
 import { spriteLayersFor } from '../../sprites/unitSprites'
 import { hasEnemySheet, SpriteFigure } from './SpriteFigure'
 
@@ -25,10 +27,21 @@ const PARTY_COLORS = ['#14b8a6', '#f5c542', '#c084fc', '#60a5fa']
 
 export function UnitSprite(props: { unit: BattleUnit; partyIndex: number; gear?: EquippedGear | null; row?: string; once?: boolean; durationMs?: number }) {
   const { unit, partyIndex, gear = null, row = 'idle', once = false, durationMs } = props
-  if (unit.side === 'party' || hasEnemySheet(unit.kind)) {
+  if (unit.structure) return <StructureFigure kind={unit.structure} />
+  // Heroes, troops and bandits (anyone with an outfit) are drawn with the hero layers.
+  if (unit.side === 'party' || unit.outfit || hasEnemySheet(unit.kind)) {
     return <SpriteFigure layers={spriteLayersFor(unit, gear?.armor ?? null)} row={row} once={once} durationMs={durationMs} />
   }
   return <StillSprite unit={unit} partyIndex={partyIndex} gear={gear} />
+}
+
+/** The convoy's cart or a gate door: one still picture (it never moves). */
+function StructureFigure({ kind }: { kind: StructureKind }) {
+  return (
+    <div className="gear-figure structure-figure">
+      <img className="gear-figure-armor" src={structureArt(kind)} alt="" />
+    </div>
+  )
 }
 
 /** The old still pictures, kept as a fallback. */

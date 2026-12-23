@@ -149,3 +149,30 @@ describe('arrowPoints', () => {
     expect(arrowPoints([{ x: 0, y: 0 }, { x: 1, y: 2 }])).toBe('0.5,0.5 1.5,2.5')
   })
 })
+
+describe('the village wall and gate', () => {
+  const door = testUnit({ id: 'door-1', kind: 'door', structure: 'door', tile: { x: 3, y: 2 }, acted: true })
+  const battle = testBattle([door], { map: { cols: 8, rows: 6, walls: [], lakes: [], forests: [], ramparts: [{ x: 3, y: 0 }] } })
+
+  it('draws the wall, and the gateway under a door (standing or broken)', () => {
+    expect(tileClass(battle, highlights(), { x: 3, y: 0 })).toBe('tile tile-rampart')
+    expect(tileClass(battle, highlights(), { x: 3, y: 2 })).toBe('tile tile-gate')
+    const broken = testBattle([{ ...door, hp: 0 }], { map: battle.map })
+    expect(tileClass(broken, highlights(), { x: 3, y: 2 })).toBe('tile tile-gate')
+  })
+
+  it('a broken door is not drawn (the gateway is open), nor greyed out while standing', () => {
+    expect(isLyingAlly(battle, { ...door, hp: 0 })).toBe(false)
+    expect(unitClasses(battle, door, undefined)).not.toContain('unit-done')
+    expect(unitClasses(battle, door, undefined)).toContain('unit-structure')
+  })
+})
+
+describe('bandits on the board', () => {
+  it('are turned round to face the party (their hero layers face right)', () => {
+    const bandit = testEnemy({ outfit: { armor: 'leather-armor', weapon: 'short-sword' } })
+    expect(unitClasses(testBattle([bandit]), bandit, undefined)).toContain('unit-faces-left')
+    const skeleton = testEnemy()
+    expect(unitClasses(testBattle([skeleton]), skeleton, undefined)).not.toContain('unit-faces-left')
+  })
+})

@@ -4,13 +4,15 @@
  * - A hero is three layers stacked in order: the body, then their armor,
  *   then the weapon in their hand. A missing armor or weapon is left out.
  * - An enemy is one whole sheet, named by its kind (like "skeleton_archer").
+ * - A garrison troop or a bandit carries its outfit (armor and weapon) on the
+ *   unit, and is drawn with the same three layers as a hero.
  * - On a fight card the one acting plays an attack row. A hero's normal
  *   attack plays their weapon's own row (a bow plays shoot-bow, a musket,
  *   crossbow or mortar plays shoot-gun, a staff casts, a
  *   sword swings); casting a spell or miracle plays "cast". An enemy plays
  *   its "attack" row whatever it does.
  *
- * Pure: the caller passes the armor (it lives on the adventurer, not the
+ * Pure: the caller passes a hero's armor (it lives on the adventurer, not the
  * battle unit) and the weapons' rows (from layout.json).
  */
 import type { BattleUnit } from '../battle/units'
@@ -22,12 +24,27 @@ export interface SpriteLayer {
   id?: string
 }
 
-/** The layers that draw this unit, bottom first. */
+/** True for an enemy drawn from a sheet of its own (a monster or skeleton), rather than from hero layers. */
+function hasOwnSheet(unit: BattleUnit): boolean {
+  return unit.side === 'enemy' && !unit.outfit
+}
+
+/**
+ * True if the unit's picture faces right: everyone drawn with the hero layers (heroes, troops,
+ * bandits). Enemies with a sheet of their own are drawn facing left, toward the party.
+ */
+export function isDrawnFacingRight(unit: BattleUnit): boolean {
+  return !hasOwnSheet(unit)
+}
+
+/** The layers that draw this unit, bottom first. `armor` is a hero's armor; a troop or bandit has its own in its outfit. */
 export function spriteLayersFor(unit: BattleUnit, armor: string | null): SpriteLayer[] {
-  if (unit.side === 'enemy') return [{ kind: 'enemies', id: unit.kind }]
+  if (hasOwnSheet(unit)) return [{ kind: 'enemies', id: unit.kind }]
+  const worn = armor ?? unit.outfit?.armor ?? null
+  const held = unit.weapon ?? unit.outfit?.weapon ?? null
   const layers: SpriteLayer[] = [{ kind: 'body' }]
-  if (armor) layers.push({ kind: 'armor', id: armor })
-  if (unit.weapon) layers.push({ kind: 'weapons', id: unit.weapon })
+  if (worn) layers.push({ kind: 'armor', id: worn })
+  if (held) layers.push({ kind: 'weapons', id: held })
   return layers
 }
 
@@ -40,7 +57,7 @@ const DEFAULT_ATTACK_ROW = 'swing'
  * weapon id to its attack row, like { 'hunting-bow': 'shoot-bow' }.
  */
 export function attackRowFor(unit: BattleUnit, action: string, weaponRows: Readonly<Record<string, string>>): string {
-  if (unit.side === 'enemy') return 'attack'
+  if (hasOwnSheet(unit)) return 'attack'
   if (isCasting(action)) return 'cast'
   return weaponRowOf(unit, weaponRows) || DEFAULT_ATTACK_ROW
 }
@@ -50,7 +67,8 @@ function isCasting(action: string): boolean {
   return action.startsWith('casts')
 }
 
-/** The attack row of the weapon in the unit's hand, if it has one and the weapon names a row. */
+/** The attack row of the weapon in the unit's hand (or its outfit's, for a bandit), if it has one and the weapon names a row. */
 function weaponRowOf(unit: BattleUnit, weaponRows: Readonly<Record<string, string>>): string | null | undefined {
-  return unit.weapon && weaponRows[unit.weapon]
+  const held = unit.weapon ?? unit.outfit?.weapon
+  return held && weaponRows[held]
 }

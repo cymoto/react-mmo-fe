@@ -8,6 +8,7 @@ import type { Battle } from '../../battle/battleState'
 import { tileKey, type Tile } from '../../battle/grid'
 import type { Reachable } from '../../battle/paths'
 import type { SpellId } from '../../battle/spells'
+import { isStructure } from '../../battle/structures'
 import type { BattleUnit } from '../../battle/units'
 import { activeMove, isMenuOpen, walkRoute, type Mode, type Move } from './battleModes'
 import { unitOnTile } from './battleTargets'
@@ -50,7 +51,8 @@ export function decideClick(context: ClickContext, tile: Tile): ClickCommand {
     return { kind: 'walk', unit: selected, tile, route: walkRoute(mode.path, tile, reachable) }
   }
   if (isMenuOpen(mode) && selected && here && targets.has(here.id)) return { kind: 'use', unit: selected, move: activeMove(mode), target: here }
-  if (here && here.side === 'enemy') return { kind: 'inspect', enemyId: here.id }
+  // Clicking an enemy, the cart or a door shows what it is.
+  if (here && (here.side === 'enemy' || isStructure(here))) return { kind: 'inspect', enemyId: here.id }
   if (mode.kind === 'idle' || mode.kind === 'moving') {
     // A click on an adventurer who can still act picks them; a click anywhere else lets go.
     if (here && here.side === 'party' && !here.acted) return { kind: 'pick', unit: here }

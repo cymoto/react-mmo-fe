@@ -12,6 +12,7 @@ import { sameTile, tileKey, type Tile } from '../../battle/grid'
 import { canAttack, canCastOnUnit } from '../../battle/playerTurn'
 import { isAimed, SPELLS, type SpellId } from '../../battle/spells'
 import { canAfford } from '../../battle/supplies'
+import { isStructure } from '../../battle/structures'
 import type { BattleUnit } from '../../battle/units'
 import { aimedSpellOf, hoveredTile, isMenuOpen, shownMove, type Mode, type Move } from './battleModes'
 
@@ -114,10 +115,10 @@ export function forecastAt(battle: Battle, mode: Mode, unit: BattleUnit | undefi
   return { attacker: unit, target, hit: hitForecast(unit, shownMove(mode), target, battle.map) }
 }
 
-/** The enemy with this id, if it's still standing. */
+/** The enemy (or the cart, or a gate door) with this id, if it's still standing: what a click can show the info of. */
 export function livingEnemy(battle: Battle, id: string | null): BattleUnit | undefined {
   const unit = id ? findUnit(battle, id) : undefined
-  return unit && unit.side === 'enemy' && unit.hp > 0 ? unit : undefined
+  return unit && (unit.side === 'enemy' || isStructure(unit)) && unit.hp > 0 ? unit : undefined
 }
 
 /** Whoever stands on the tile, or else an ally who fell there (only Revive can be used on them). */

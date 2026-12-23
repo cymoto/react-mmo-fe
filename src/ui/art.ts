@@ -6,6 +6,7 @@
  */
 import { BOSS_WEAPON_ART, ENEMIES } from '../config/enemies'
 import type { SpellId } from '../battle/spells'
+import type { StructureKind } from '../battle/units'
 import type { GearId } from '../gear/gear'
 
 export function gearArt(id: GearId): string {
@@ -24,6 +25,11 @@ export function spellArt(id: SpellId): string {
 /** An enemy's own picture, by its kind ("skeleton", or "boss"). */
 export function enemyArt(kind: string): string {
   return `/art/enemies/${kind}.svg`
+}
+
+/** The picture of the convoy's cart or a gate door (drawn by scripts/draw-fight-art.mjs). */
+export function structureArt(kind: StructureKind): string {
+  return `/art/structures/${kind}.svg`
 }
 
 /** The weapon drawn beside an enemy, or null for a monster with none (see weaponArt in src/config/enemies.ts). */

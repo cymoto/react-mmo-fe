@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { makeTestUnit } from '../../battle/tests/testUnit'
-import { attackRowFor, spriteLayersFor } from '../unitSprites'
+import { attackRowFor, isDrawnFacingRight, spriteLayersFor } from '../unitSprites'
 
 const weaponRows = { 'short-sword': 'swing', 'hunting-bow': 'shoot-bow', musket: 'shoot-gun', 'oak-staff': 'cast' }
 
@@ -42,5 +42,36 @@ describe('attackRowFor', () => {
 
   it('an enemy always plays its attack row', () => {
     expect(attackRowFor(makeTestUnit({ side: 'enemy', kind: 'skeleton' }), 'drains life', weaponRows)).toBe('attack')
+  })
+})
+
+describe('troops and bandits (units that carry their outfit)', () => {
+  it('a troop is drawn like a hero, in the armor and weapon of its outfit', () => {
+    const rifleman = makeTestUnit({ id: 'troop-rifleman-1', kind: 'rifleman', weapon: 'musket', outfit: { armor: 'combat-suit', weapon: 'musket' } })
+    expect(spriteLayersFor(rifleman, null)).toEqual([
+      { kind: 'body' },
+      { kind: 'armor', id: 'combat-suit' },
+      { kind: 'weapons', id: 'musket' },
+    ])
+  })
+
+  it('a bandit is drawn with the hero layers too, not a sheet of its own', () => {
+    const bandit = makeTestUnit({ side: 'enemy', kind: 'bandit_archer', outfit: { armor: 'padded-vest', weapon: 'hunting-bow' } })
+    expect(spriteLayersFor(bandit, null)).toEqual([
+      { kind: 'body' },
+      { kind: 'armor', id: 'padded-vest' },
+      { kind: 'weapons', id: 'hunting-bow' },
+    ])
+  })
+
+  it("a bandit's attack plays its weapon's row, as the hero layers have no attack row", () => {
+    const bandit = makeTestUnit({ side: 'enemy', kind: 'bandit_archer', outfit: { armor: 'padded-vest', weapon: 'hunting-bow' } })
+    expect(attackRowFor(bandit, 'attacks', weaponRows)).toBe('shoot-bow')
+  })
+
+  it('heroes, troops and bandits are drawn facing right; enemies with their own sheet face left', () => {
+    expect(isDrawnFacingRight(makeTestUnit())).toBe(true)
+    expect(isDrawnFacingRight(makeTestUnit({ side: 'enemy', outfit: { armor: null, weapon: 'short-sword' } }))).toBe(true)
+    expect(isDrawnFacingRight(makeTestUnit({ side: 'enemy', kind: 'skeleton' }))).toBe(false)
   })
 })
