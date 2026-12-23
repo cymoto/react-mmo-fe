@@ -36,12 +36,13 @@ function spot(x: number, y: number): Tile {
   return { x, y: y + ROW_SHIFT }
 }
 
-/** Where adventurers start, in party order. */
-const PARTY_TILES: Tile[] = [spot(1, 1), spot(1, 4), spot(0, 2), spot(0, 3)]
+/** Where adventurers start, in party order. (The Info tab's battle playground uses these too.) */
+export const PARTY_TILES: Tile[] = [spot(1, 1), spot(1, 4), spot(0, 2), spot(0, 3)]
 /** The enemies' two starting columns: the last column (the boss and some minions) and the one before it. */
 const BACK_COLUMN = MAP_COLS - 1
 const FRONT_COLUMN = MAP_COLS - 2
-const BOSS_TILE: Tile = spot(BACK_COLUMN, 2)
+/** Where the boss starts. */
+export const BOSS_TILE: Tile = spot(BACK_COLUMN, 2)
 /** Where minions start, in order. A battle has at most this many minions. */
 const MINION_TILES: Tile[] = [
   spot(FRONT_COLUMN, 1),
@@ -118,10 +119,15 @@ function bossFor(setup: BattleSetup, partySize: number): BattleUnit {
 function minionUnits(setup: BattleSetup, partySize: number): BattleUnit[] {
   const { nextFight } = setup
   const lineup = enemyLineup(setup.villainTags[setup.villain] ?? [], partySize, nextFight.enemies)
-  return lineup
-    .slice(0, MINION_TILES.length)
-    .map((kind, index) => enemyUnit(kind, `e${index + 1}`, MINION_TILES[index], setup.challengeRating))
-    .map((minion) => withPercents(minion, nextFight.enemyHp, nextFight.enemyAttack))
+  return minionsOnTiles(lineup, setup.challengeRating).map((minion) => withPercents(minion, nextFight.enemyHp, nextFight.enemyAttack))
+}
+
+/**
+ * These enemy kinds as minions on the minions' starting tiles ("e1", "e2"...), at this
+ * challenge rating. Extra ones past the last tile stay home. (The battle playground uses it too.)
+ */
+export function minionsOnTiles(kinds: readonly string[], challengeRating?: number): BattleUnit[] {
+  return kinds.slice(0, MINION_TILES.length).map((kind, index) => enemyUnit(kind, `e${index + 1}`, MINION_TILES[index], challengeRating))
 }
 
 /** A hero's stat changes for this fight: the quest's changes plus the next-battle buffs. */

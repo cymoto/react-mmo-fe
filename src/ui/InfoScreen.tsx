@@ -5,7 +5,7 @@
  *
  * It has three pages, picked with the buttons at the top: the encyclopedia,
  * Animations (every sprite animation playing, see AnimationsPage.tsx), and the
- * Battle playground (a practice garrison battle set up by hand, see BattlePlayground.tsx).
+ * Battle playground (a practice battle set up by hand, see BattlePlayground.tsx).
  */
 import { useState } from 'react'
 import { enemyUnit } from '../battle/units'
