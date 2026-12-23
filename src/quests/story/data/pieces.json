@@ -32,7 +32,10 @@
       "treasure": "something worth taking",
       "weather": "fog, storms and cold",
       "needs_help": "someone in trouble",
-      "guarded": "watched or defended"
+      "guarded": "watched or defended",
+      "machines": "clockwork automatons and the people who build them",
+      "dragon": "dragons, drakes and their nests",
+      "golem": "living stone: golems and their runes"
     },
     "kind": {
       "obstacle": "stands in the way and must be dealt with",
@@ -431,6 +434,46 @@
     "Mother Ossuary": [
       "undead",
       "graves"
+    ],
+    "Dr Warmachine": [
+      "machines"
+    ],
+    "Naeruhn": [
+      "dragon"
+    ]
+  },
+  "families": {
+    "skeletons": "skeletons and the other walking dead (bone hounds, necromancers, wraiths). The default for a villain with no families listed.",
+    "automatons": "Dr Warmachine's clockwork automatons",
+    "golems": "rock golems",
+    "drakes": "fire, ice and poison drakes"
+  },
+  "villainFamilies": {
+    "the Bone Abbot": [
+      "skeletons"
+    ],
+    "Lady Marrow": [
+      "skeletons"
+    ],
+    "the Grave Admiral": [
+      "skeletons"
+    ],
+    "King Ossian the Hollow": [
+      "skeletons"
+    ],
+    "the Rattling Bishop": [
+      "skeletons"
+    ],
+    "Mother Ossuary": [
+      "skeletons"
+    ],
+    "Dr Warmachine": [
+      "automatons"
+    ],
+    "Naeruhn": [
+      "skeletons",
+      "golems",
+      "drakes"
     ]
   }
 }

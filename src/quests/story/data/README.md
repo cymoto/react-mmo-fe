@@ -14,6 +14,50 @@ In single player you choose for the whole party, so `voters` and `{voters}` mean
 
 The `mood` and `timeOfDay` fields aren't used yet.
 
+## Which bosses an event is for
+
+Every quest has a villain (the boss at the end). Two optional fields on an event say which villains' quests it can come up in (the rules are in `src/quests/story/forVillain.ts`):
+
+- `bosses`: a list of villain names (`"Naeruhn"`), villain tags (`"dragon"`, from `villainTags` in `pieces.json`), or `"any"`. Leave it out for any boss.
+- `family`: the minion family the event is about. The families are listed under `families` in `pieces.json`: `skeletons`, `automatons`, `golems` and `drakes`. Leave it out when the event has no minions in it (a shrine, a beggar): it then suits every villain.
+
+Each villain lists the families their quests use under `villainFamilies` in `pieces.json`. A villain who isn't listed uses `skeletons`.
+
+| Villain | Families |
+| --- | --- |
+| The six undead and troll villains | `skeletons` |
+| Dr Warmachine (`machines`) | `automatons` (no skeleton events) |
+| Naeruhn (`dragon`) | `skeletons`, `golems`, `drakes` |
+
+An event comes up only when both fit. So the skeleton herald (`"family": "skeletons"`) never meets Dr Warmachine, who sends the automaton herald instead.
+
+If an event's text or its `spawn` effects bring skeletons or other undead, give it `"family": "skeletons"`; the same goes for the other families. A `remove` is fine in any family's event, because it takes another minion when the villain has none of that kind.
+
+To add an event, copy one of the same family in `events.json` and change it. A drake event that only Naeruhn's quests (or any other dragon's) can meet:
+
+```json
+{
+  "id": "drake_nest",
+  "title": "Drake nest",
+  "image": "rockslide",
+  "kind": "discovery",
+  "tags": ["dragon", "treasure"],
+  "family": "drakes",
+  "bosses": ["dragon"],
+  "needs": ["high"],
+  "text": "On a ledge above {path} sits a nest with three warm eggs in it.",
+  "choices": [
+    { "label": "Take the eggs", "tags": ["greed"], "chosen": ["A furious screech answers.", { "copper": 200 }, { "spawn": "fire_drake" }] }
+  ],
+  "setup": "",
+  "aftermath": ""
+}
+```
+
+To add a new family (say `goblins`): add it under `families` in `pieces.json`, add it to the villains whose quests should use it under `villainFamilies`, and give its events `"family": "goblins"`. To add a new villain: add the name to `villains` in `events.json`, and give them `villainTags` and `villainFamilies` in `pieces.json` (and a stat block in `BOSSES` in `src/config/enemies.ts`). The loader reports a boss, villain tag or family it doesn't know.
+
+The new events for the new bosses reuse older pictures for now (the heralds use the skeleton herald's picture, for example).
+
 ## Effects (rewards and consequences)
 
 A choice's `chosen` list runs one step at a time: plain text is narration, and an object is an effect. Every effect that changes something the player cares about also adds a line to the outcome saying what it did, like "Mira feels stronger for the next fight (+1 STR).", so you don't have to write that line yourself (a short line saying *why* still reads well). The quest screen also shows a "Next battle" line listing everything waiting for the battle at the end of the quest.

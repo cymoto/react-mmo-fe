@@ -50,6 +50,23 @@ describe('setUpEventStop', () => {
     }
   })
 
+  it('only sets up events meant for the quest’s villain (its bosses list and minion family)', () => {
+    const skeletonHerald = makeTestEvent({ id: 'skeleton_herald', family: 'skeletons' })
+    const automatonHerald = makeTestEvent({ id: 'automaton_herald', family: 'automatons' })
+    const otherBoss = makeTestEvent({ id: 'only_naeruhn', bosses: ['Naeruhn'] })
+    const lib = makeTestLibrary({
+      events: [skeletonHerald, automatonHerald, otherBoss],
+      villains: ['Dr Warmachine'],
+      villainTags: { 'Dr Warmachine': ['machines'] },
+      villainFamilies: { 'Dr Warmachine': ['automatons'] },
+    })
+    for (let seed = 0; seed < 20; seed++) {
+      const state = gameWith([mira], lib, seed)
+      const quest = questAtTheGate(state, state.questOffers[0], ['a1'], emptySupplies())
+      expect(setUpEventStop(quest, state, lib).event.piece).toBe('automaton_herald')
+    }
+  })
+
   it('remembers the scene and the location it used, and moves the dice on', () => {
     const { state, quest } = questBeforeFirstStop()
     const stop = setUpEventStop(quest, state, library)

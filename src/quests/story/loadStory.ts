@@ -9,6 +9,7 @@
  */
 import { innerConditions, isKnownCondition } from './conditions'
 import { effectName, effectProblems } from './effects'
+import { ANY_BOSS } from './forVillain'
 import { blanksIn } from './fillBlanks'
 import { LOCATION_BLANKS, MAX_CHOICES } from './composeEvent'
 import { locationsFor } from './pickLocation'
@@ -37,14 +38,18 @@ export function loadStory(eventsFile: unknown, piecesFile: unknown): LoadResult 
   const events = record(eventsFile)
   const pieces = record(piecesFile)
   const tagGroups = readTagGroups(pieces.tags)
-  const checker = new ContentChecker(tagGroups)
+  const villains = strings(events.villains)
+  const checker = new ContentChecker(tagGroups, Object.keys(record(pieces.families)))
+  // The villains are read first, so each event's "bosses" list can be checked against them.
+  const villainTags = readVillainTags(pieces.villainTags, checker)
+  const villainFamilies = readVillainFamilies(pieces.villainFamilies, checker)
+  checker.knowBosses(villains, villainTags)
 
   const locations = list(pieces.locations).map(readLocation).filter((l) => checker.checkLocation(l))
   const rules = list(pieces.rules).map((r) => r as SharedRule).filter((r) => checker.checkRule(r))
   const storyEvents = list(events.events)
     .map(readEvent)
     .filter((e) => checker.checkEvent(e, locations))
-  const villainTags = readVillainTags(pieces.villainTags, checker)
 
   return {
     library: {
@@ -52,7 +57,8 @@ export function loadStory(eventsFile: unknown, piecesFile: unknown): LoadResult 
       locations,
       rules,
       villainTags,
-      villains: strings(events.villains),
+      villainFamilies,
+      villains,
       places: strings(events.places),
       questNames: strings(events.quests),
     },
@@ -70,12 +76,28 @@ class ContentChecker {
   private allTags: Set<string>
   /** The tags quests can pick up with addTag (the "run" group). */
   private runTags: Set<string>
+  /** The minion families on the list in pieces.json "families", like "skeletons". */
+  private families: Set<string>
+  /** What an event's "bosses" list may name: "any", a villain's name, or one of a villain's tags. */
+  private bosses = new Set<string>([ANY_BOSS])
   /** Problems found for the piece being checked right now. */
   private current: string[] = []
 
-  constructor(tagGroups: Record<string, string[]>) {
+  constructor(tagGroups: Record<string, string[]>, families: readonly string[]) {
     this.allTags = new Set(Object.values(tagGroups).flat())
     this.runTags = new Set(tagGroups.run ?? [])
+    this.families = new Set(families)
+  }
+
+  /** Learns the villains' names and tags, so events' "bosses" lists can be checked. */
+  knowBosses(villains: readonly string[], villainTags: Record<string, string[]>): void {
+    for (const name of villains) this.bosses.add(name)
+    for (const tag of Object.values(villainTags).flat()) this.bosses.add(tag)
+  }
+
+  /** For families outside an event, like a villain's. */
+  isKnownFamily(family: string): boolean {
+    return this.families.has(family)
   }
 
   /** An event: its kind, tags, blanks, "requires", 1 to MAX_CHOICES choices, and at least one location it fits. */
@@ -86,6 +108,7 @@ class ContentChecker {
     this.checkBlanks(event.title)
     this.checkBlanks(event.text)
     if (event.requires !== undefined) this.checkCondition(event.requires)
+    this.checkBosses(event)
     if (event.choices.length < 1 || event.choices.length > MAX_CHOICES) this.note('needs 1 to 4 choices')
     event.choices.forEach((choice) => this.checkChoice(choice))
     if (locationsFor(event, locations).length === 0) this.note('fits no location')
@@ -171,6 +194,14 @@ class ContentChecker {
     innerConditions(condition).forEach((inner) => this.checkCondition(inner))
   }
 
+  /** Every boss in the event's "bosses" list is known, and so is its family (see forVillain.ts). */
+  private checkBosses(event: StoryEvent): void {
+    for (const boss of event.bosses ?? []) {
+      if (!this.bosses.has(boss)) this.note(`unknown boss "${boss}"`)
+    }
+    if (event.family !== undefined && !this.families.has(event.family)) this.note(`unknown family "${event.family}"`)
+  }
+
   /** Every tag is on the tag list in pieces.json. */
   private checkTags(tags: readonly string[]): void {
     for (const tag of tags) {
@@ -202,11 +233,13 @@ class ContentChecker {
   }
 }
 
-/** An event as written, with the defaults filled in (kind obstacle, weight 1, no tags, no picture). */
+/** An event as written, with the defaults filled in (kind obstacle, weight 1, no tags, no picture, any boss). */
 function readEvent(raw: unknown): StoryEvent {
   const e = record(raw)
   return {
     ...(e as unknown as StoryEvent),
+    bosses: e.bosses === undefined ? undefined : strings(e.bosses),
+    family: e.family === undefined ? undefined : String(e.family),
     id: typeof e.id === 'string' ? e.id : String(e.title ?? 'unnamed'),
     kind: (e.kind as StoryEvent['kind']) ?? 'obstacle',
     tags: strings(e.tags),
@@ -246,6 +279,17 @@ function readVillainTags(raw: unknown, checker: ContentChecker): Record<string, 
     const unknown = strings(tags).filter((tag) => !checker.isKnownTag(tag))
     unknown.forEach((tag) => checker.problems.push(`Villain "${villain}": unknown tag "${tag}"`))
     result[villain] = strings(tags).filter((tag) => checker.isKnownTag(tag))
+  }
+  return result
+}
+
+/** Each villain's minion families, keeping only families on the list (unknown ones are reported). */
+function readVillainFamilies(raw: unknown, checker: ContentChecker): Record<string, string[]> {
+  const result: Record<string, string[]> = {}
+  for (const [villain, families] of Object.entries(record(raw))) {
+    const unknown = strings(families).filter((family) => !checker.isKnownFamily(family))
+    unknown.forEach((family) => checker.problems.push(`Villain "${villain}": unknown family "${family}"`))
+    result[villain] = strings(families).filter((family) => checker.isKnownFamily(family))
   }
   return result
 }
