@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 import { makeTestUnit } from './testUnit'
-import { enemyInfo, unitInfo } from '../unitInfo'
+import { enemyInfo, structureInfo, troopInfo, unitInfo } from '../unitInfo'
+import { structureUnit } from '../structures'
+import { troopUnit } from '../troops'
 
 describe('unitInfo', () => {
   it('lists the weapon and armor with what they do', () => {
@@ -107,5 +109,37 @@ describe('enemyInfo', () => {
   it('lists the spells it can cast', () => {
     const priest = { ...skeleton, spells: ['heal' as const], divinity: 6, maxDivinity: 6 }
     expect(enemyInfo(priest).spells).toEqual([{ id: 'heal', name: 'Heal', school: 'miracle', cost: '3 Divinity', canCast: true, note: '' }])
+  })
+})
+
+describe('troopInfo', () => {
+  it("shows a troop's gear, its stats after gear, and its miracles", () => {
+    const priest = troopUnit('priest', 2, 'troop-priest-1', { x: 0, y: 0 })
+    const info = troopInfo(priest)!
+    expect(info.name).toBe('Priest 1')
+    expect(info.level).toBeNull()
+    expect(info.weapon?.id).toBe('holy-mace')
+    expect(info.armor?.id).toBe('cleric-robes')
+    expect(info.stats.find((line) => line.label === 'Faith')?.value).toBe('6')
+    expect(info.battle.find((line) => line.label === 'HP')?.value).toBe(`${priest.hp} / ${priest.maxHp}`)
+    expect(info.spells.map((spell) => spell.id)).toEqual(['heal', 'barrier'])
+  })
+
+  it('is null for anyone who is not a troop', () => {
+    expect(troopInfo(makeTestUnit({ id: 'a1' }))).toBeNull()
+  })
+})
+
+describe('structureInfo', () => {
+  it('says what a door is, with its HP', () => {
+    const door = structureUnit('door', 'door-1', { x: 3, y: 2 }, 1)
+    const info = structureInfo(door)
+    expect(info.name).toBe('Gate door 1')
+    expect(info.battle.map((line) => line.label)).toEqual(['HP', 'Defense'])
+    expect(info.ability).toMatch(/break/i)
+  })
+
+  it('says losing the cart loses the battle', () => {
+    expect(structureInfo(structureUnit('cart', 'cart', { x: 4, y: 2 })).ability).toMatch(/lost/i)
   })
 })

@@ -11,10 +11,17 @@
  * nearest adventurer (by the real path), then the nearest around the walls
  * alone, then the one with less HP. An enemy with no targeting tag just goes
  * for the nearest one (that's the "brute" way).
+ *
+ * Two things that aren't people can be targets too (see structures.ts):
+ * - a convoy's cart: every enemy that has a path to it goes for it before
+ *   anyone else (destroying it wins them the ambush),
+ * - a village's gate doors: only when the enemy can reach no adventurer at
+ *   all, it goes for a door it can reach, to break its way in.
  */
 import type { Battle } from '../battleState'
 import type { BattleUnit } from '../units'
-import { livingPlayers, stepCounter } from './battleView'
+import { isCart } from '../structures'
+import { livingCarts, livingDoors, livingPlayers, stepCounter } from './battleView'
 import { brainOf } from './brain'
 import { stepsToHit } from './pathfinding'
 import { compareNumbers, inOrder, type Ranking } from './ranking'
@@ -32,23 +39,33 @@ const TARGET_RANKINGS: Partial<Record<AiTag, TargetRanking>> = {
   mage_hunter: (a, b) => magicPower(b) - magicPower(a),
 }
 
-/** The adventurer this enemy goes after, or undefined if none are left. */
+/** Ranks the convoy's cart ahead of anyone else. */
+const cartFirst: TargetRanking = (a, b) => Number(isCart(b)) - Number(isCart(a))
+
+/** The adventurer (or cart, or door) this enemy goes after, or undefined if none are left. */
 export function chooseTarget(battle: Battle, unit: BattleUnit): BattleUnit | undefined {
   const pathSteps = pathStepsTo(battle, unit)
-  const rankings = [...tagRankings(unit), nearestByPath(pathSteps), nearestByWalls(battle, unit), leastHpFirst]
+  const rankings = [cartFirst, ...tagRankings(unit), nearestByPath(pathSteps), nearestByWalls(battle, unit), leastHpFirst]
   return [...candidates(battle, pathSteps)].sort(inOrder(rankings))[0]
 }
 
-/** The adventurers worth considering: the ones it has a path to, or everyone if it can reach nobody. */
+/**
+ * What's worth considering, in this order:
+ * 1. the adventurers and the cart it has a path to,
+ * 2. if none, the doors it has a path to (to break in),
+ * 3. if none, every adventurer and the cart (it edges toward them around the walls).
+ */
 function candidates(battle: Battle, pathSteps: Map<string, number>): BattleUnit[] {
-  const players = livingPlayers(battle)
-  const reachable = players.filter((player) => pathSteps.get(player.id)! < Infinity)
-  return reachable.length > 0 ? reachable : players
+  const reachable = (units: BattleUnit[]) => units.filter((target) => pathSteps.get(target.id)! < Infinity)
+  const people = [...livingCarts(battle), ...livingPlayers(battle)]
+  const choices = [reachable(people), reachable(livingDoors(battle)), people]
+  return choices.find((list) => list.length > 0) ?? []
 }
 
-/** For each adventurer (by id), the steps this unit needs to walk before it can hit them. Infinity = no path. */
+/** For each possible target (by id), the steps this unit needs to walk before it can hit it. Infinity = no path. */
 function pathStepsTo(battle: Battle, unit: BattleUnit): Map<string, number> {
-  return new Map(livingPlayers(battle).map((player) => [player.id, stepsToHit(battle, unit, player)(unit.tile)]))
+  const targets = [...livingCarts(battle), ...livingPlayers(battle), ...livingDoors(battle)]
+  return new Map(targets.map((target) => [target.id, stepsToHit(battle, unit, target)(unit.tile)]))
 }
 
 /** Nearest first, by the real path (around walls and units) to a tile it can hit them from. */

@@ -21,12 +21,15 @@
  * - ability: what makes a special enemy special, like the wraith's life drain
  *   (see src/battle/abilities.ts). Plain enemies have none.
  * - weaponArt: the weapon picture drawn beside it on the grid
+ * - outfit: for people (bandits), the armor and weapon they're drawn in, with
+ *   the heroes' sprite layers instead of a sheet of their own. Left out for monsters.
  */
 import type { AiTag } from '../battle/ai/tags'
 import type { DamageKind } from '../battle/combat'
 import { ENEMY_CLASSES, type EnemyClass } from './enemyClasses'
 import type { EnemyAbility } from '../battle/abilities'
 import type { SpellId } from '../battle/spells'
+import type { Outfit } from '../battle/units'
 
 export interface EnemyStats {
   name: string
@@ -57,6 +60,8 @@ export interface EnemyStats {
   weaponArt: string | null
   /** What makes it special (see src/battle/abilities.ts), or null for a plain enemy. */
   ability: EnemyAbility | null
+  /** For a person, like a bandit: the armor and weapon it's drawn in (the heroes' sprite layers). Left out for monsters. */
+  outfit?: Outfit
 }
 
 /** A small helper so each line below only lists what's different from a plain melee enemy. */
@@ -111,6 +116,13 @@ export const ENEMIES: Record<string, EnemyStats> = {
   grave_worm: enemy('Grave worm', { hp: 12, attack: 4, move: 4, tags: ['sentry', 'assassin'] }),
   skeleton_mortarman: classEnemy('Skeleton mortarman', 'mortarman', { weaponArt: 'gear/mortar' }),
   troll_mortarman: classEnemy('Troll mortarman', 'mortarman', { hp: 18, attack: 9, defense: 2, weaponArt: 'gear/mortar' }),
+  // Bandits: people who rob convoys and raid villages (see src/config/fights.ts). They're drawn
+  // like heroes, in the armor and weapon of their outfit, so they need no sprite sheet of their own.
+  bandit: enemy('Bandit', { hp: 11, attack: 3, agility: 3, weaponArt: 'gear/short-sword', outfit: { armor: 'leather-armor', weapon: 'short-sword' } }),
+  bandit_archer: classEnemy('Bandit archer', 'archer', { weaponArt: 'gear/hunting-bow', outfit: { armor: 'padded-vest', weapon: 'hunting-bow' } }),
+  // A big one with an axe: slow to dodge in its chain mail, but it hits hard. A brute, so it charges (no guardian: it breaks gates).
+  bandit_brute: enemy('Bandit brute', { hp: 16, attack: 5, defense: 2, agility: 1, weaponArt: 'gear/great-axe', outfit: { armor: 'chain-mail', weapon: 'great-axe' } }),
+  bandit_musketeer: classEnemy('Bandit musketeer', 'rifleman', { weaponArt: 'gear/musket', outfit: { armor: 'combat-suit', weapon: 'musket' } }),
 }
 
 /** True if the text is the id of a real enemy kind. Quest files are plain data, so the rules check. */

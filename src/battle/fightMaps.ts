@@ -1,0 +1,113 @@
+/**
+ * The two maps garrison troops fight on (see fightSetups.ts). Both are the
+ * usual 10 x 6 size (MAP_COLS x MAP_ROWS, see src/config/terrain.ts).
+ *
+ * - The ambush map: open ground with a few forests, rolled with the fight's
+ *   dice. The convoy's cart stands in the middle (CART_TILE). Forests never
+ *   block anyone, so nothing can ever shut the cart in.
+ * - The village map: a wall (ramparts) down WALL_COLUMN, the whole height of
+ *   the map except the gate in the middle (GATE_ROWS), where the two doors
+ *   stand. Like a lake, nobody walks onto the wall, but shots and spells fly over it.
+ *
+ * Also here: the lists of tiles each side starts on.
+ */
+import type { SeededDice } from '../core/random'
+import { AMBUSH_FORESTS, CART_TILE, GATE_ROWS, RAID_SPAWN_COLUMNS, WALL_COLUMN } from '../config/fights'
+import { MAP_COLS, MAP_ROWS } from '../config/terrain'
+import { sameTile, type BattleMap, type Tile } from './grid'
+
+/** An empty 10 x 6 map: plains everywhere. */
+function openMap(): BattleMap {
+  return { cols: MAP_COLS, rows: MAP_ROWS, walls: [], lakes: [], forests: [] }
+}
+
+// ---------------------------------------------------------------------------
+// The ambush
+// ---------------------------------------------------------------------------
+
+/** The ambush map: open ground with a few single forests in the middle (never under the cart). */
+export function ambushMap(dice: SeededDice): BattleMap {
+  const map = openMap()
+  const spots = innerTiles(map).filter((tile) => !sameTile(tile, CART_TILE))
+  const count = dice.rollBetween(AMBUSH_FORESTS.min, AMBUSH_FORESTS.max)
+  return { ...map, forests: shuffled(spots, dice).slice(0, count) }
+}
+
+/** Every tile not on the map's edge, row by row: where the troops can stand round the cart. */
+export function innerTiles(map: BattleMap): Tile[] {
+  return everyTile(map).filter((tile) => !isOnEdge(map, tile))
+}
+
+/**
+ * Every tile on the map's edge, once each, going clockwise from the top-left
+ * corner: along the top, down the right side, back along the bottom, up the left.
+ * Enemies of an ambush spread out along this ring.
+ */
+export function edgeRing(map: BattleMap): Tile[] {
+  const right = map.cols - 1
+  const bottom = map.rows - 1
+  const ring: Tile[] = []
+  for (let x = 0; x <= right; x++) ring.push({ x, y: 0 })
+  for (let y = 1; y <= bottom; y++) ring.push({ x: right, y })
+  for (let x = right - 1; x >= 0; x--) ring.push({ x, y: bottom })
+  for (let y = bottom - 1; y >= 1; y--) ring.push({ x: 0, y })
+  return ring
+}
+
+// ---------------------------------------------------------------------------
+// The village defense
+// ---------------------------------------------------------------------------
+
+/** The village map: open ground with the wall down WALL_COLUMN, open only at the gate. */
+export function villageMap(): BattleMap {
+  const ramparts: Tile[] = []
+  for (let y = 0; y < MAP_ROWS; y++) if (!GATE_ROWS.includes(y)) ramparts.push({ x: WALL_COLUMN, y })
+  return { ...openMap(), ramparts }
+}
+
+/** The gate's two tiles, top first: one door stands on each. */
+export function gateTiles(): Tile[] {
+  return GATE_ROWS.map((y) => ({ x: WALL_COLUMN, y }))
+}
+
+/** Every tile inside the wall (left of it), row by row: where the troops start. */
+export function insideTiles(map: BattleMap): Tile[] {
+  return everyTile(map).filter((tile) => tile.x < WALL_COLUMN)
+}
+
+/** The tiles in the last RAID_SPAWN_COLUMNS columns on the right, shuffled with the dice: where the raiders start. */
+export function raidSpawnTiles(map: BattleMap, dice: SeededDice): Tile[] {
+  return shuffled(
+    everyTile(map).filter((tile) => tile.x >= map.cols - RAID_SPAWN_COLUMNS),
+    dice,
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Small helpers
+// ---------------------------------------------------------------------------
+
+/** Every tile on the map, row by row from the top, left to right in each row. */
+function everyTile(map: BattleMap): Tile[] {
+  const tiles: Tile[] = []
+  for (let y = 0; y < map.rows; y++) for (let x = 0; x < map.cols; x++) tiles.push({ x, y })
+  return tiles
+}
+
+/** True for a tile in the first or last row or column. */
+function isOnEdge(map: BattleMap, tile: Tile): boolean {
+  return tile.x === 0 || tile.y === 0 || tile.x === map.cols - 1 || tile.y === map.rows - 1
+}
+
+/**
+ * A shuffled copy of the list, using the seeded dice (the Fisher-Yates shuffle:
+ * go from the back, swapping each item with a random one at or before it).
+ */
+export function shuffled<T>(items: readonly T[], dice: SeededDice): T[] {
+  const copy = [...items]
+  for (let index = copy.length - 1; index > 0; index--) {
+    const other = dice.rollBetween(0, index)
+    ;[copy[index], copy[other]] = [copy[other], copy[index]]
+  }
+  return copy
+}

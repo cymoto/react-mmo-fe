@@ -11,9 +11,10 @@ import { REVIVE_HP_SHARE } from '../config/miracles'
 import { unitAt, type Battle } from './battleState'
 import { distance } from './grid'
 import { knowsAndCanPay, SPELLS, type SpellId } from './spells'
+import { isStructure } from './structures'
 import type { BattleUnit } from './units'
 
-/** True if the caster knows the spell, can pay for it, and the target is a fallen ally in range with room to stand up. */
+/** True if the caster knows the spell, can pay for it, and the target is a fallen ally (not a broken cart or door) in range with room to stand up. */
 export function canRevive(battle: Battle, caster: BattleUnit, spell: SpellId, target: BattleUnit): boolean {
   const info = SPELLS[spell]
   // Someone else standing where the target fell leaves no room for them to get up.
@@ -22,6 +23,7 @@ export function canRevive(battle: Battle, caster: BattleUnit, spell: SpellId, ta
     info.targets === 'fallen' &&
     knowsAndCanPay(caster, spell) &&
     target.side === caster.side &&
+    !isStructure(target) &&
     target.hp <= 0 &&
     distance(caster.tile, target.tile) <= info.range &&
     roomToStand

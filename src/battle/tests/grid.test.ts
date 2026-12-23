@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { distance, isInside, isWall, neighbors, sameTile, tileKey } from '../grid'
+import { distance, hasLineOfSight, isBlocked, isInside, isRampart, isWall, neighbors, sameTile, tileKey, type BattleMap } from '../grid'
 
 const map = { cols: 8, rows: 6, walls: [{ x: 3, y: 1 }], lakes: [], forests: [] }
 
@@ -33,5 +33,27 @@ describe('grid', () => {
       { x: 1, y: 0 },
       { x: 0, y: 1 },
     ])
+  })
+})
+
+describe('village walls (ramparts)', () => {
+  const map: BattleMap = { cols: 5, rows: 3, walls: [], lakes: [], forests: [], ramparts: [{ x: 2, y: 0 }, { x: 2, y: 1 }, { x: 2, y: 2 }] }
+
+  it('nobody can walk onto a wall', () => {
+    expect(isRampart(map, { x: 2, y: 1 })).toBe(true)
+    expect(isBlocked(map, { x: 2, y: 1 })).toBe(true)
+    expect(isBlocked(map, { x: 1, y: 1 })).toBe(false)
+  })
+
+  it('shots and spells fly over it, like over a lake', () => {
+    expect(hasLineOfSight(map, { x: 0, y: 1 }, { x: 4, y: 1 })).toBe(true)
+  })
+
+  it("isn't a mountain", () => {
+    expect(isWall(map, { x: 2, y: 1 })).toBe(false)
+  })
+
+  it('a map without any (every quest battle) has none', () => {
+    expect(isRampart({ cols: 5, rows: 3, walls: [], lakes: [], forests: [] }, { x: 2, y: 1 })).toBe(false)
   })
 })

@@ -1,0 +1,67 @@
+/**
+ * Fights config: the battles garrison troops fight (see src/battle/fightSetups.ts):
+ * - an ambush, when a convoy is attacked on the road: the cart in the middle,
+ *   the troops around it, and enemies coming from every edge of the map;
+ * - a defense, when a village is attacked: the troops behind a wall on the
+ *   left, and enemies coming from the right who must break a gate door to get in.
+ *
+ * The other parts of the game give a fight a "strength" (1 or more; bigger
+ * is harder): from the convoy's value for an ambush, from how many buildings
+ * the village has for a defense. The numbers below turn strength into how
+ * many enemies come, how tough they are (their challenge rating, see
+ * src/battle/challengeRating.ts) and which kinds. All first guesses.
+ */
+import type { Supplies } from '../map/resources'
+
+// --- The cart and the doors ---
+/** The convoy's cart: lose it and the ambush is lost. About as tough as two guards' worth of hits. */
+export const CART_HP = 30
+/** The cart's wooden sides take this much off each physical hit. */
+export const CART_DEFENSE = 2
+/** Each gate door (n: "each door hp 10"). */
+export const DOOR_HP = 10
+/** Each door's planks take this much off each physical hit, so a plain bandit needs about 3 hits. */
+export const DOOR_DEFENSE = 2
+
+// --- How strength turns into enemies ---
+/** How many enemies a strength 1 fight brings. */
+export const BASE_ENEMIES = 3
+/** Each point of strength above 1 brings this many more enemies (rounded down)... */
+export const ENEMIES_PER_STRENGTH = 1
+/** ...up to this many. Past it, a stronger fight only makes them tougher. */
+export const MAX_ENEMIES = 10
+/** Every this much strength above 1 adds 1 to the enemies' challenge rating: strength 3 is CR 2, strength 5 CR 3. */
+export const STRENGTH_PER_CR = 2
+
+/**
+ * Which enemy kinds come, in order (the list goes round again if more come).
+ * Bandits, as these are people robbing a convoy or a village (see src/config/enemies.ts).
+ * Kept free of guardians (they would hold the gate instead of breaking it) and of
+ * monsters with odd abilities, so the fight is about the cart and the doors.
+ */
+export const AMBUSH_ENEMIES = ['bandit', 'bandit_archer', 'bandit', 'bandit_brute', 'bandit_musketeer']
+export const RAID_ENEMIES = ['bandit', 'bandit_brute', 'bandit_archer', 'bandit', 'bandit_musketeer']
+
+// --- The maps (both are the usual 10 x 6, see terrain.ts) ---
+/** Where the convoy's cart stands in an ambush: about the middle of the map. */
+export const CART_TILE = { x: 4, y: 2 }
+/** How many forests an ambush map gets (a number from min to max). They never block anyone. */
+export const AMBUSH_FORESTS = { min: 1, max: 3 }
+/** The column the village wall runs down in a defense (0 is the first column). The troops start left of it. */
+export const WALL_COLUMN = 3
+/** The two rows of the wall that are the gate, one door each: the middle of the 6 rows. */
+export const GATE_ROWS = [2, 3]
+/** The enemies start in this many columns on the right in a defense. */
+export const RAID_SPAWN_COLUMNS = 3
+
+// --- Supplies ---
+/**
+ * Troops bring what they need: a fight's battle gets this much of every supply,
+ * so riflemen, mortarmen and priests never run dry (the village pays nothing for it).
+ */
+export const FIGHT_SUPPLY_AMOUNT = 999
+
+/** A fresh copy of the supplies every fight starts with. */
+export function fightSupplies(): Supplies {
+  return { gunpowder: FIGHT_SUPPLY_AMOUNT, arrows: FIGHT_SUPPLY_AMOUNT, reverence: FIGHT_SUPPLY_AMOUNT, crystals: FIGHT_SUPPLY_AMOUNT }
+}
