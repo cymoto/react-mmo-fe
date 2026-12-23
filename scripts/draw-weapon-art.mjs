@@ -425,6 +425,58 @@ function darkBlade(canvas) {
   sparkle(canvas, ...f.at(f.length - 6, -4).map(Math.round), 3, '#e9d5ff')
 }
 
+// --- Golem weapons (stone-club, stone-maul-and-shield) ---
+
+const STONE = material('#8f8574')
+const DARK_STONE = material('#62584b')
+const MOSS = material('#5f8a3a')
+const RUNE_GLOW = '#fbbf24'
+
+/** A few glowing orange cracks along a ruler: each is a short zigzag from one [t, side] to the next. */
+function glowingCracks(canvas, f, cracks) {
+  for (const crack of cracks) {
+    for (let i = 0; i < crack.length - 1; i++) pen(canvas, f.at(...crack[i]), f.at(...crack[i + 1]), RUNE_GLOW)
+  }
+}
+
+/**
+ * A golem's stone club: a rough stone handle bound with a leather strap,
+ * widening into a big lumpy boulder head with moss on top and glowing
+ * orange cracks (the same glow as a golem's eyes).
+ */
+function stoneClub(canvas) {
+  const f = frame([16, 78], [56, 12])
+  canvas.polygon(f.points([[2, 4], [26, 5], [40, 12], [52, 14], [64, 10], [68, 0], [64, -11], [50, -14], [38, -11], [26, -5], [2, -4]]), STONE)
+  grip(canvas, f, 3, 20, 9, LEATHER)
+  // Darker chipped facets on the shaded side of the head, then moss on its lit side.
+  canvas.polygon(f.points([[44, -4], [58, -10], [64, -6], [56, -1]]), DARK_STONE, { edge: false })
+  canvas.ellipse(...f.at(56, 10), 5, 2.5, MOSS, { edge: false })
+  canvas.ellipse(...f.at(46, 11), 3, 2, MOSS, { edge: false })
+  glowingCracks(canvas, f, [[[40, 4], [46, 1], [50, 5], [56, 2]], [[54, -6], [60, -3], [64, -5]]])
+  pen(canvas, f.at(28, 4), f.at(60, 11), STONE.light)
+}
+
+/**
+ * A golem guardian's maul and shield: a long stone-headed maul standing
+ * behind a big rough slab of stone used as a shield, with moss on its top
+ * edge and a glowing rune carved in its middle.
+ */
+function stoneMaulAndShield(canvas) {
+  const f = frame([40, 82], [64, 8])
+  // The maul's shaft (dark wood), then its blocky stone head at the top.
+  canvas.line(f.at(0), f.at(f.length - 10), 5, DARK_WOOD)
+  const head = frame(f.at(f.length - 6, 12), f.at(f.length - 6, -12))
+  canvas.polygon(head.points([[0, 8], [24, 8], [24, -8], [0, -8]]), STONE)
+  canvas.polygon(head.points([[14, 8], [24, 8], [24, -8], [14, -8]]), DARK_STONE, { edge: false })
+  glowingCracks(canvas, head, [[[4, 3], [9, -1], [12, 4]]])
+  // The stone slab shield in front: a rough six-sided slab, moss on top, a glowing rune.
+  canvas.polygon([[4, 28], [22, 20], [42, 26], [44, 56], [26, 72], [6, 60]], STONE)
+  canvas.polygon([[26, 46], [44, 50], [44, 56], [26, 72]], DARK_STONE, { edge: false })
+  canvas.polygon([[6, 28], [22, 21], [38, 26], [28, 29], [16, 27]], MOSS, { edge: false })
+  for (const [a, b] of [[[24, 34], [24, 56]], [[17, 42], [31, 42]], [[18, 36], [30, 50]], [[30, 36], [18, 50]]]) pen(canvas, a, b, RUNE_GLOW)
+  pen(canvas, [8, 32], [8, 54], STONE.light)
+}
+
 const ENEMY_WEAPONS = {
   'rusty-sword': rustySword,
   spear,
@@ -432,6 +484,8 @@ const ENEMY_WEAPONS = {
   'ice-staff': iceStaff,
   'skull-staff': skullStaff,
   'dark-blade': darkBlade,
+  'stone-club': stoneClub,
+  'stone-maul-and-shield': stoneMaulAndShield,
 }
 
 const WEAPONS = {
