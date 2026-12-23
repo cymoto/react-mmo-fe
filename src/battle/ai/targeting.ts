@@ -6,7 +6,7 @@
  * nobody can be reached does it fall back to everyone.
  *
  * Each targeting tag brings a way to rank adventurers ("lowest HP first",
- * "strongest caster first", "easiest to kill first"). The enemy's tags are used in the order they're
+ * "strongest caster first", "easiest to kill first", "in the biggest group first"). The enemy's tags are used in the order they're
  * listed, so the first targeting tag matters most. Ties then go to the
  * nearest adventurer (by the real path), then the nearest around the walls
  * alone, then the one with less HP. An enemy with no targeting tag just goes
@@ -23,6 +23,7 @@ import type { Battle } from '../battleState'
 import type { BattleUnit } from '../units'
 import { isCart } from '../structures'
 import { livingCartsAndPlayers, livingDoors, stepCounter } from './battleView'
+import { biggerGroupFirst } from './biggestGroup'
 import { brainOf } from './brain'
 import { stepsToHitFromHere } from './pathfinding'
 import { compareNumbers, inOrder, type Ranking } from './ranking'
@@ -46,11 +47,15 @@ const easiestKillFirst: TargetRanking = (a, b) => compareNumbers(huntScore(a), h
 /** Ranks adventurers by how dangerous their magic is, strongest first. */
 const strongestCasterFirst: TargetRanking = (a, b) => magicPower(b) - magicPower(a)
 
-/** The tags that change who an enemy goes after, and how each ranks adventurers. */
-const TARGET_RANKINGS: Partial<Record<AiTag, TargetRanking>> = {
-  assassin: leastHpFirst,
-  mage_hunter: strongestCasterFirst,
-  hunter: easiestKillFirst,
+/**
+ * The tags that change who an enemy goes after, and how each ranks adventurers.
+ * Each is a function of the battle, because some rankings (the biggest group) look at where everyone stands.
+ */
+const TARGET_RANKINGS: Partial<Record<AiTag, (battle: Battle) => TargetRanking>> = {
+  assassin: () => leastHpFirst,
+  mage_hunter: () => strongestCasterFirst,
+  hunter: () => easiestKillFirst,
+  crowd_hunter: biggerGroupFirst,
 }
 
 /** Ranks the convoy's cart ahead of anyone else. (Number(true) is 1, Number(false) is 0.) */
@@ -69,7 +74,7 @@ export function chooseTarget(battle: Battle, unit: BattleUnit): BattleUnit | und
  * walls alone, then the one with the least HP.
  */
 function targetRankings(battle: Battle, unit: BattleUnit, pathSteps: PathSteps): TargetRanking[] {
-  return [cartFirst, ...tagRankings(unit), nearestByPath(pathSteps), nearestByWalls(battle, unit), leastHpFirst]
+  return [cartFirst, ...tagRankings(battle, unit), nearestByPath(pathSteps), nearestByWalls(battle, unit), leastHpFirst]
 }
 
 /**
@@ -108,10 +113,11 @@ function nearestByWalls(battle: Battle, unit: BattleUnit): TargetRanking {
 }
 
 /** The rankings from this unit's targeting tags, in the order the tags are listed. Tags that don't change targeting are skipped. */
-function tagRankings(unit: BattleUnit): TargetRanking[] {
-  return brainOf(unit)
-    .tags.map((tag) => TARGET_RANKINGS[tag])
-    .filter((ranking): ranking is TargetRanking => ranking !== undefined)
+function tagRankings(battle: Battle, unit: BattleUnit): TargetRanking[] {
+  return brainOf(unit).tags.flatMap((tag) => {
+    const ranking = TARGET_RANKINGS[tag]
+    return ranking ? [ranking(battle)] : []
+  })
 }
 
 /**

@@ -95,7 +95,7 @@ describe('enemyUnit', () => {
   })
 
   it('gives the enemy an AI brain with its kind’s tags', () => {
-    expect(enemyUnit('spearman', 'e1', { x: 6, y: 1 }).ai).toEqual({ tags: ['guardian'], mode: 'attacking' })
+    expect(enemyUnit('spearman', 'e1', { x: 6, y: 1 }).ai).toEqual({ archetype: 'guard', tags: ['guardian'], mode: 'attacking' })
     expect(enemyUnit('grave_worm', 'e2', { x: 6, y: 2 }).ai?.mode).toBe('waiting')
   })
 })

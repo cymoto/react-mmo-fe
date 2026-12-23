@@ -12,10 +12,12 @@
  *   lobs shells 5 to 10 steps over mountains, can't hit anyone closer, can't
  *   move and shoot in the same turn, and can't dodge while lugging it.
  *
- * Each class is a set of starting numbers for an enemy's stat block. An
+ * Each class is a set of starting numbers for an enemy's stat block, and an
+ * AI archetype (see aiArchetypes.ts) with any extra AI tags. An
  * enemy kind in enemies.ts picks a class, then changes what it needs to
  * (like more HP for a troll). All the numbers are first guesses.
  */
+import { behaves } from './aiArchetypes'
 import type { EnemyStats } from './enemies'
 
 export const ENEMY_CLASS_IDS = ['tank', 'assassin', 'archer', 'rifleman', 'priest', 'mortarman'] as const
@@ -23,10 +25,10 @@ export const ENEMY_CLASS_IDS = ['tank', 'assassin', 'archer', 'rifleman', 'pries
 export type EnemyClass = (typeof ENEMY_CLASS_IDS)[number]
 
 export const ENEMY_CLASSES: Record<EnemyClass, Partial<EnemyStats>> = {
-  tank: { hp: 18, attack: 3, defense: 5, agility: 0, move: 2, tags: ['guardian'] },
-  assassin: { hp: 9, attack: 5, defense: 0, agility: 6, move: 5, range: 1, tags: ['assassin'] },
-  archer: { hp: 9, attack: 3, defense: 0, agility: 3, range: 3, tags: ['skirmisher', 'vulnerable'] },
-  rifleman: { hp: 9, attack: 6, defense: 0, agility: 1, range: 5, cantMoveAndShoot: true, tags: ['skirmisher', 'vulnerable'] },
+  tank: { hp: 18, attack: 3, defense: 5, agility: 0, move: 2, ...behaves('guard') },
+  assassin: { hp: 9, attack: 5, defense: 0, agility: 6, move: 5, range: 1, ...behaves('stalker') },
+  archer: { hp: 9, attack: 3, defense: 0, agility: 3, range: 3, ...behaves('shooter', ['vulnerable']) },
+  rifleman: { hp: 9, attack: 6, defense: 0, agility: 1, range: 5, cantMoveAndShoot: true, ...behaves('shooter', ['vulnerable']) },
   priest: {
     hp: 10,
     attack: 1,
@@ -35,7 +37,7 @@ export const ENEMY_CLASSES: Record<EnemyClass, Partial<EnemyStats>> = {
     miraclePower: 2,
     divinity: 9,
     spells: ['heal'],
-    tags: ['vulnerable', 'coward'],
+    ...behaves('healer', ['vulnerable', 'coward']),
   },
   mortarman: {
     hp: 9,
@@ -48,6 +50,6 @@ export const ENEMY_CLASSES: Record<EnemyClass, Partial<EnemyStats>> = {
     arcs: true,
     noDodge: true,
     cantMoveAndShoot: true,
-    tags: ['skirmisher', 'vulnerable'],
+    ...behaves('shooter', ['vulnerable']),
   },
 }

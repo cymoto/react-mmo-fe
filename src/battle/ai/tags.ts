@@ -1,9 +1,11 @@
 /**
  * AI tags: short labels that say how an enemy behaves in a grid battle.
  *
- * An enemy can have several tags, like ['vulnerable', 'skirmisher', 'coward']
- * for a frail spellcaster. Tags are plain text, so they save with the game
- * and can sit in data files. The rest of this folder reads them:
+ * An enemy can have several tags, like ['skirmisher', 'vulnerable', 'coward']
+ * for a frail spellcaster. Tags are plain text, so they save with the game.
+ * Enemies don't list their tags by hand: each picks an AI archetype (see
+ * src/config/aiArchetypes.ts), which brings its tags, plus maybe a few extras
+ * like 'coward'. The rest of this folder reads the tags:
  * - stateMachine.ts turns tags into a "mode" for this turn (attack, guard, flee...),
  * - targeting.ts uses tags to pick which adventurer to go after.
  *
@@ -22,6 +24,7 @@ export const AI_TAGS = [
   'sentry',
   'hunter',
   'charger',
+  'crowd_hunter',
 ] as const
 
 /** One of the tags above. `typeof AI_TAGS[number]` means "any item of that list", so the type stays in step with it. */
@@ -39,5 +42,6 @@ export const TAG_DESCRIPTIONS: Record<AiTag, string> = {
   sentry: 'Waits in place until an adventurer comes within 3 steps or it gets hurt. After that it fights.',
   hunter: 'Rides down the adventurer who is easiest to kill: the least HP left and the least Toughness and armor.',
   charger: 'Always charges right up to the nearest adventurer, even with a gun that could shoot from far away.',
+  crowd_hunter: 'Goes after the adventurer standing with the most others around them, to catch the biggest group.',
 }
 

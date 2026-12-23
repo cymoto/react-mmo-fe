@@ -7,6 +7,7 @@
  * decideTurn.ts picks the mode and calls the matching planner.
  */
 import type { Battle } from '../battleState'
+import type { Tile } from '../grid'
 import type { BattleUnit } from '../units'
 import { livingPlayers, protectedAllies, stepCounter, stepsToNearestPlayer } from './battleView'
 import type { AiMode } from './brain'
@@ -19,29 +20,37 @@ import { chooseTarget } from './targeting'
 /** Turns the battle into a plan. `moveRange` is how far the enemy may walk this turn. */
 export type Planner = (battle: Battle, unit: BattleUnit, moveRange: number) => AiPlan
 
-/** The planner for each mode. */
-export const PLANNERS: Record<AiMode, Planner> = {
-  waiting: planWait,
-  attacking: planAttack,
-  kiting: planKite,
-  fleeing: planFlee,
-  resting: planRest,
-  guarding: planGuard,
-  holding: planHold,
-  shooting: planShoot,
-  charging: planCharge,
-}
-
 /** A sentry that hasn't woken up stands still and does nothing. */
 function planWait(_battle: Battle, unit: BattleUnit): AiPlan {
   return stayPut(unit, 'waiting')
 }
 
-/** Charges its target (see targeting.ts) and hits it if it gets there. */
-function planAttack(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan {
-  const target = chooseTarget(battle, unit)!
-  return walkThenHit(battle, unit, 'attacking', tileToAttack(battle, unit, target, moveRange), target)
+/** Picks a tile to walk to, given the target it goes after. movement.ts and shooting.ts have one for each way of walking. */
+type TileForTarget = (battle: Battle, unit: BattleUnit, target: BattleUnit, moveRange: number) => Tile
+
+/**
+ * A planner for the modes that go after one target: pick the target (see
+ * targeting.ts), walk to the tile `tileFor` picks, and hit the target from
+ * there if it's in reach (otherwise whoever is weakest in reach).
+ */
+function chaseTarget(mode: AiMode, tileFor: TileForTarget): Planner {
+  return (battle, unit, moveRange) => {
+    const target = chooseTarget(battle, unit)!
+    return walkThenHit(battle, unit, mode, tileFor(battle, unit, target, moveRange), target)
+  }
 }
+
+/** Charges its target and hits it if it gets there. */
+const planAttack = chaseTarget('attacking', tileToAttack)
+
+/**
+ * A ranged enemy shoots from where it stands if it can, or walks only as far
+ * as it needs to for a shot, ideally behind a guardian (see shooting.ts).
+ */
+const planShoot = chaseTarget('shooting', tileToShoot)
+
+/** A skirmisher with an adventurer right next to it backs off to a tile it can still shoot from. */
+const planKite = chaseTarget('kiting', tileToKite)
 
 /**
  * A charger (Dr Warmachine) rolls straight at the nearest adventurer, right up
@@ -58,21 +67,6 @@ function planCharge(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan
 /** The same unit with a reach of 1, so "the tile it can hit from" means "the tile next to the target". */
 function asCloseFighter(unit: BattleUnit): BattleUnit {
   return { ...unit, attackRange: 1, minAttackRange: 1, arcs: false }
-}
-
-/**
- * A ranged enemy shoots from where it stands if it can, or walks only as far
- * as it needs to for a shot, ideally behind a guardian (see shooting.ts).
- */
-function planShoot(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan {
-  const target = chooseTarget(battle, unit)!
-  return walkThenHit(battle, unit, 'shooting', tileToShoot(battle, unit, target, moveRange), target)
-}
-
-/** A skirmisher with an adventurer right next to it backs off to a tile it can still shoot from. */
-function planKite(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan {
-  const target = chooseTarget(battle, unit)!
-  return walkThenHit(battle, unit, 'kiting', tileToKite(battle, unit, target, moveRange), target)
 }
 
 /** Runs away. If it's still cornered next to someone, it hits back. */
@@ -118,4 +112,17 @@ function nearestPlayerTo(battle: Battle, unit: BattleUnit): BattleUnit {
 /** The unit with the lowest `steps` (the first one on a tie). */
 function closestTo(units: BattleUnit[], steps: (unit: BattleUnit) => number): BattleUnit {
   return units.reduce((best, unit) => (steps(unit) < steps(best) ? unit : best))
+}
+
+/** The planner for each mode. (It's at the end of the file because the planners above must exist before it's built.) */
+export const PLANNERS: Record<AiMode, Planner> = {
+  waiting: planWait,
+  attacking: planAttack,
+  kiting: planKite,
+  fleeing: planFlee,
+  resting: planRest,
+  guarding: planGuard,
+  holding: planHold,
+  shooting: planShoot,
+  charging: planCharge,
 }

@@ -339,7 +339,7 @@ function unitFromStats(stats: EnemyStats, kind: string, id: string, tile: Tile):
     canParry: false,
     counterAttack: stats.counterAttack ?? false,
     cantMoveAndShoot: stats.cantMoveAndShoot,
-    ai: startingBrain(stats.tags),
+    ai: startingBrain(stats.tags, stats.archetype),
     // Flyers (drakes) fly over mountains and lakes; everyone else leaves the field out.
     ...(stats.flies ? { flies: true } : {}),
     // People (bandits) are drawn in their outfit; monsters have none.

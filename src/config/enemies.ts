@@ -4,14 +4,17 @@
  * The enemy kinds and names come from Quest (n's Godot game); the numbers
  * are first guesses, easy to change. Quest's special moves (an archer
  * shooting along its row, a slime splitting) aren't in yet. How each enemy
- * moves and who it goes after comes from its AI tags (see src/battle/ai/tags.ts).
+ * moves and who it goes after comes from its AI archetype (see aiArchetypes.ts).
+ * A line picks one with behaves(), like `...behaves('raider', ['coward'])`;
+ * an enemy that picks none is a 'brawler' (walks up to the nearest hero and hits them).
  *
  * - attack: physical hit power (like Strength plus a weapon)
  * - spellPower: magic hit power, for enemies whose attacks are magic
  * - defense / resistance: cut physical / magic damage taken
  * - agility: dodge chance against physical hits
  * - move: tiles per turn; range: how far away it can hit (1 = next to it)
- * - tags: how its AI behaves, like ['guardian'] or ['vulnerable', 'skirmisher']
+ * - archetype: how its AI behaves, like 'guard' or 'shooter' (see aiArchetypes.ts)
+ * - tags: the AI tags that go with it, its archetype's plus extras like 'coward' (behaves() fills both)
  * - enemyClass: its role, like 'tank' or 'priest' (see enemyClasses.ts), or null
  * - miraclePower, divinity, spells: for enemies that cast, like a priest's Heal
  * - cantMoveAndShoot: true for a rifleman, which only shoots on turns it stays put
@@ -27,6 +30,7 @@
  *   the heroes' sprite layers instead of a sheet of their own. Left out for monsters.
  */
 import type { AiTag } from '../battle/ai/tags'
+import { behaves, type AiArchetypeId } from './aiArchetypes'
 import type { DamageKind } from '../battle/combat'
 import { ENEMY_CLASSES, type EnemyClass } from './enemyClasses'
 import type { EnemyAbility } from '../battle/abilities'
@@ -48,6 +52,9 @@ export interface EnemyStats {
   arcs: boolean
   noDodge: boolean
   attackKind: DamageKind
+  /** How its AI behaves (see aiArchetypes.ts). Set it, and tags, with behaves(). */
+  archetype: AiArchetypeId
+  /** Its AI tags: its archetype's, then extras like 'coward' (see src/battle/ai/tags.ts). */
   tags: AiTag[]
   enemyClass: EnemyClass | null
   miraclePower: number
@@ -118,7 +125,7 @@ function enemy(name: string, stats: Partial<EnemyStats>): EnemyStats {
     arcs: false,
     noDodge: false,
     attackKind: 'physical',
-    tags: ['brute'],
+    ...behaves('brawler'),
     enemyClass: null,
     miraclePower: 0,
     divinity: 0,
@@ -136,7 +143,7 @@ function classEnemy(name: string, enemyClass: EnemyClass, stats: Partial<EnemySt
 }
 
 /** What every drake shares (see the drakes at the end of ENEMIES). First guesses: fast, medium HP, a little hard to pin down. */
-const DRAKE: Partial<EnemyStats> = { hp: 12, defense: 1, resistance: 2, agility: 4, move: 5, tags: ['hunter'], flies: true }
+const DRAKE: Partial<EnemyStats> = { hp: 12, defense: 1, resistance: 2, agility: 4, move: 5, ...behaves('raider'), flies: true }
 
 /** Every kind of enemy, by the id quest events use (like { "spawn": "bone_hound" }). */
 export const ENEMIES: Record<string, EnemyStats> = {
@@ -145,31 +152,31 @@ export const ENEMIES: Record<string, EnemyStats> = {
   skeleton_rifleman: classEnemy('Skeleton rifleman', 'rifleman', { weaponArt: 'gear/musket' }),
   spearman: classEnemy('Shield spearman', 'tank', { hp: 14, defense: 3, agility: 1, move: 3, range: 2, weaponArt: 'enemy-weapons/spear' }),
   armored_skeleton: classEnemy('Armored skeleton', 'tank', { hp: 14, attack: 4, weaponArt: 'gear/great-axe' }),
-  bone_hound: classEnemy('Bone hound', 'assassin', { hp: 8, attack: 3, agility: 5, tags: ['assassin', 'coward'] }),
+  bone_hound: classEnemy('Bone hound', 'assassin', { hp: 8, attack: 3, agility: 5, ...behaves('stalker', ['coward']) }),
   bone_priest: classEnemy('Bone priest', 'priest', { weaponArt: 'gear/holy-mace' }),
-  rock_troll: enemy('Rock troll', { hp: 16, attack: 4, defense: 2, agility: 0, move: 2, range: 3, tags: ['skirmisher'], weaponArt: 'enemy-weapons/rock', ability: { kind: 'splash', share: 0.5 } }),
+  rock_troll: enemy('Rock troll', { hp: 16, attack: 4, defense: 2, agility: 0, move: 2, range: 3, ...behaves('lobber'), weaponArt: 'enemy-weapons/rock', ability: { kind: 'splash', share: 0.5 } }),
   club_troll: enemy('Club troll', { hp: 20, attack: 5, defense: 2, agility: 0, move: 2, weaponArt: 'gear/wooden-club', counterAttack: true }),
-  ice_wizard: enemy('Ice wizard', { hp: 10, attack: 0, spellPower: 3, resistance: 2, range: 3, attackKind: 'magic', tags: ['vulnerable', 'skirmisher'], weaponArt: 'enemy-weapons/ice-staff', ability: { kind: 'chill', mp: 2 } }),
-  necromancer: enemy('Necromancer', { hp: 12, attack: 0, spellPower: 3, resistance: 3, move: 2, range: 3, attackKind: 'magic', tags: ['vulnerable', 'skirmisher', 'coward'], weaponArt: 'enemy-weapons/skull-staff', ability: { kind: 'siphon', share: 0.5 } }),
-  powder_keg: enemy('Powder keg skeleton', { hp: 6, attack: 7, defense: 0, ability: { kind: 'blast', radius: 1 } }),
-  wraith: enemy('Wraith', { hp: 10, defense: 0, resistance: 3, agility: 6, move: 4, tags: ['mage_hunter'], ability: { kind: 'lifeDrain', range: 3, amount: 2 } }),
-  bog_slime: enemy('Bog slime', { hp: 18, defense: 2, agility: 0, move: 2, tags: ['sentry'], ability: { kind: 'regenerate', amount: 2 } }),
+  ice_wizard: enemy('Ice wizard', { hp: 10, attack: 0, spellPower: 3, resistance: 2, range: 3, attackKind: 'magic', ...behaves('shooter', ['vulnerable']), weaponArt: 'enemy-weapons/ice-staff', ability: { kind: 'chill', mp: 2 } }),
+  necromancer: enemy('Necromancer', { hp: 12, attack: 0, spellPower: 3, resistance: 3, move: 2, range: 3, attackKind: 'magic', ...behaves('shooter', ['vulnerable', 'coward']), weaponArt: 'enemy-weapons/skull-staff', ability: { kind: 'siphon', share: 0.5 } }),
+  powder_keg: enemy('Powder keg skeleton', { hp: 6, attack: 7, defense: 0, ...behaves('bomber'), ability: { kind: 'blast', radius: 1 } }),
+  wraith: enemy('Wraith', { hp: 10, defense: 0, resistance: 3, agility: 6, move: 4, ...behaves('mageHunter'), ability: { kind: 'lifeDrain', range: 3, amount: 2 } }),
+  bog_slime: enemy('Bog slime', { hp: 18, defense: 2, agility: 0, move: 2, ...behaves('brawler', ['sentry']), ability: { kind: 'regenerate', amount: 2 } }),
   // A quick biter that hunts the weakest hero; its bite poisons (see src/battle/poison.ts). Numbers are guesses.
-  giant_spider: enemy('Giant spider', { hp: 11, attack: 3, defense: 1, agility: 4, move: 4, tags: ['assassin'], ability: { kind: 'poison' } }),
-  grave_worm: enemy('Grave worm', { hp: 12, attack: 4, move: 4, tags: ['sentry', 'assassin'] }),
+  giant_spider: enemy('Giant spider', { hp: 11, attack: 3, defense: 1, agility: 4, move: 4, ...behaves('stalker'), ability: { kind: 'poison' } }),
+  grave_worm: enemy('Grave worm', { hp: 12, attack: 4, move: 4, ...behaves('stalker', ['sentry']) }),
   skeleton_mortarman: classEnemy('Skeleton mortarman', 'mortarman', { weaponArt: 'gear/mortar' }),
   troll_mortarman: classEnemy('Troll mortarman', 'mortarman', { hp: 18, attack: 9, defense: 2, weaponArt: 'gear/mortar' }),
   // An undead knight: a big skeleton in heavy plate. A tank (so it guards frail allies), very slow and very
   // hard to hurt, and its sword hits back after a melee hit.
   undead_knight: classEnemy('Undead knight', 'tank', { hp: 24, attack: 5, defense: 7, agility: 0, move: 2, weaponArt: 'enemy-weapons/rusty-sword', counterAttack: true }),
   // Riders: each moves MOUNTED_EXTRA_MOVE tiles further than it would on foot (FOOT_MOVE, above).
-  // A mounted undead knight on a horse: a 'hunter', so it rides down the adventurer easiest to kill
+  // A mounted undead knight on a horse: a raider, so it rides down the adventurer easiest to kill
   // (least HP left and least defense, see huntScore in src/battle/ai/targeting.ts).
-  mounted_undead_knight: enemy('Mounted undead knight', { hp: 20, attack: 5, defense: 5, agility: 1, move: FOOT_MOVE.mounted_undead_knight + MOUNTED_EXTRA_MOVE, tags: ['hunter'], weaponArt: 'gear/lance-and-shield' }),
+  mounted_undead_knight: enemy('Mounted undead knight', { hp: 20, attack: 5, defense: 5, agility: 1, move: FOOT_MOVE.mounted_undead_knight + MOUNTED_EXTRA_MOVE, ...behaves('raider'), weaponArt: 'gear/lance-and-shield' }),
   // A skeleton on a bony horse: light and the fastest thing on the field, but easy to knock down.
-  mounted_skeleton: enemy('Mounted skeleton', { hp: 12, attack: 3, defense: 1, agility: 3, move: FOOT_MOVE.mounted_skeleton + MOUNTED_EXTRA_MOVE, weaponArt: 'enemy-weapons/spear' }),
+  mounted_skeleton: enemy('Mounted skeleton', { hp: 12, attack: 3, defense: 1, agility: 3, move: FOOT_MOVE.mounted_skeleton + MOUNTED_EXTRA_MOVE, ...behaves('rider'), weaponArt: 'enemy-weapons/spear' }),
   // A troll riding a big elephant-like beast: lots of HP and heavy blows, but it can't dodge much.
-  mounted_troll: enemy('Mounted troll', { hp: 30, attack: 7, defense: 3, agility: 0, move: FOOT_MOVE.mounted_troll + MOUNTED_EXTRA_MOVE, weaponArt: 'gear/wooden-club' }),
+  mounted_troll: enemy('Mounted troll', { hp: 30, attack: 7, defense: 3, agility: 0, move: FOOT_MOVE.mounted_troll + MOUNTED_EXTRA_MOVE, ...behaves('rider'), weaponArt: 'gear/wooden-club' }),
   // Bandits: people who rob convoys and raid villages (see src/config/fights.ts). They're drawn
   // like heroes, in the armor and weapon of their outfit, so they need no sprite sheet of their own.
   bandit: enemy('Bandit', { hp: 11, attack: 3, agility: 3, weaponArt: 'gear/short-sword', counterAttack: true, outfit: { armor: 'leather-armor', weapon: 'short-sword' } }),
@@ -199,7 +206,7 @@ export const ENEMIES: Record<string, EnemyStats> = {
   golem_gunner: classEnemy('Golem gunner', 'rifleman', { hp: 14, attack: 6, defense: 8, agility: 1, move: 2, weaponArt: 'gear/musket' }),
   // --- Drakes (Naeruhn the dragon's brood) ---
   // Small winged drakes: fast flyers (over mountains and lakes, see src/battle/flying.ts) with medium HP,
-  // and 'hunter's, so they swoop on the hero easiest to kill (least HP left and least Toughness).
+  // and raiders ("Mobile, Attacks Weak, Single Target"), so they swoop on the hero easiest to kill (least HP left and least Toughness).
   // Each bites up close in its own way. Every number here is a first guess.
   // A fire drake's bite is fire: a magic hit, cut by the target's resistance (Wisdom), not their armor.
   fire_drake: enemy('Fire drake', { ...DRAKE, attack: 0, spellPower: 4, attackKind: 'magic' }),
@@ -209,8 +216,8 @@ export const ENEMIES: Record<string, EnemyStats> = {
   poison_drake: enemy('Poison drake', { ...DRAKE, hp: 11, attack: 3, agility: 5, ability: { kind: 'poison' } }),
   // --- Chaos siren ---
   // A horned, bat-winged demon on a black pegasus. A rider, so she moves MOUNTED_EXTRA_MOVE more than on foot,
-  // and she flies past anyone in her way (passesThroughUnits). She hunts the easiest hero to kill ('hunter'),
-  // runs once badly hurt ('coward'), and heals when she stays still (restHeals, see src/battle/restHeal.ts).
+  // and she flies past anyone in her way (passesThroughUnits). A raider like the drakes, she hunts the easiest hero
+  // to kill, runs once badly hurt (the extra 'coward' tag), and heals when she stays still (restHeals, see src/battle/restHeal.ts).
   // Her stats are guesses: frail for a rider, but quick to dodge.
   chaos_siren: enemy('Chaos siren', {
     hp: 14,
@@ -219,7 +226,7 @@ export const ENEMIES: Record<string, EnemyStats> = {
     resistance: 2,
     agility: 5,
     move: FOOT_MOVE.chaos_siren + MOUNTED_EXTRA_MOVE,
-    tags: ['hunter', 'coward'],
+    ...behaves('raider', ['coward']),
     passesThroughUnits: true,
     restHeals: true,
   }),
@@ -236,23 +243,23 @@ export function isEnemyKind(id: string): boolean {
  * meets a tougher boss.
  */
 export const BOSSES: Record<string, Partial<EnemyStats>> = {
-  'the Bone Abbot': { attack: 4, defense: 2, resistance: 2 },
-  'Lady Marrow': { attack: 0, spellPower: 4, resistance: 3, range: 3, attackKind: 'magic', tags: ['vulnerable', 'skirmisher'] },
-  'the Grave Admiral': { attack: 4, defense: 2, range: 2 },
-  'King Ossian the Hollow': { attack: 5, defense: 3, move: 2 },
-  'the Rattling Bishop': { attack: 0, spellPower: 4, resistance: 2, range: 2, attackKind: 'magic', tags: ['vulnerable', 'mage_hunter'] },
-  'Mother Ossuary': { attack: 4, defense: 1, agility: 3, move: 4, tags: ['assassin'] },
-  // Dr Warmachine (n asked for him): an armored steam train with a big turret cannon on top. A 'charger', so
+  'the Bone Abbot': { attack: 4, defense: 2, resistance: 2, ...behaves('brawler') },
+  'Lady Marrow': { attack: 0, spellPower: 4, resistance: 3, range: 3, attackKind: 'magic', ...behaves('shooter', ['vulnerable']) },
+  'the Grave Admiral': { attack: 4, defense: 2, range: 2, ...behaves('brawler') },
+  'King Ossian the Hollow': { attack: 5, defense: 3, move: 2, ...behaves('brawler') },
+  'the Rattling Bishop': { attack: 0, spellPower: 4, resistance: 2, range: 2, attackKind: 'magic', ...behaves('mageHunter', ['vulnerable']) },
+  'Mother Ossuary': { attack: 4, defense: 1, agility: 3, move: 4, ...behaves('stalker') },
+  // Dr Warmachine (n asked for him): an armored steam train with a big turret cannon on top. A charger, so
   // it always rolls at the nearest hero. Its gun hits hard from far away (attack, range), and its 'warMachine'
   // ability makes it attack twice a turn, with a flamethrower instead when a hero is right next to it (the
   // flame's power is its spellPower; see src/battle/warMachine.ts). Heavy armor, but too big to dodge.
   // Every number is a first guess.
-  'Dr Warmachine': { attack: 6, spellPower: 4, defense: 4, resistance: 1, agility: 0, move: 3, range: 6, tags: ['charger'], ability: { kind: 'warMachine', shots: 2 } },
+  'Dr Warmachine': { attack: 6, spellPower: 4, defense: 4, resistance: 1, agility: 0, move: 3, range: 6, ...behaves('charger'), ability: { kind: 'warMachine', shots: 2 } },
   // --- Naeruhn, the dragon boss ---
   // Two attacks: claws (its attack, a melee hit next to it) and the flame breath (its spell power, fire
-  // over the 3 x 3 square next to it, see src/battle/flameBreath.ts). Its AI goes after the biggest group
+  // over the 3 x 3 square next to it, see src/battle/flameBreath.ts). Its AI (the 'dragon' archetype) goes after the biggest group
   // of heroes (see src/battle/ai/biggestGroup.ts). All the numbers are first guesses.
-  Naeruhn: { attack: 6, spellPower: 5, defense: 3, resistance: 3, agility: 1, move: 4, range: 1, tags: ['brute'], ability: { kind: 'flameBreath', size: FLAME_BREATH_SIZE } },
+  Naeruhn: { attack: 6, spellPower: 5, defense: 3, resistance: 3, agility: 1, move: 4, range: 1, ...behaves('dragon'), ability: { kind: 'flameBreath', size: FLAME_BREATH_SIZE } },
 }
 
 /** The weapon picture beside every boss on the grid (see weaponArt above). */

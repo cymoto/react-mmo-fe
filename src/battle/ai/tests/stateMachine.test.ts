@@ -19,9 +19,9 @@ const withHp = (battle: Battle, id: string, hp: number): Battle => ({
 })
 
 describe('MODE_RULES', () => {
-  it('ranks the modes: resting, fleeing, then holding a gap, guarding, charging, kiting, shooting, and attacking last', () => {
+  it('ranks the modes: waiting (a sleeping sentry), resting, fleeing, then holding a gap, guarding, charging, kiting, shooting, and attacking last', () => {
     const byPriority = [...MODE_RULES].sort((a, b) => b.priority - a.priority).map((rule) => rule.mode)
-    expect(byPriority).toEqual(['resting', 'fleeing', 'holding', 'guarding', 'charging', 'kiting', 'shooting', 'attacking'])
+    expect(byPriority).toEqual(['waiting', 'resting', 'fleeing', 'holding', 'guarding', 'charging', 'kiting', 'shooting', 'attacking'])
   })
 
   it('always has a rule that applies (attacking), so every enemy gets a mode', () => {
@@ -189,6 +189,26 @@ describe('mode changes over several turns', () => {
     battle = playEnemyTurn(battle, 'e1')
     expect(modeOf(battle, 'e1')).toBe('attacking')
     battle = playEnemyTurn(withHp(battle, 'e1', 3), 'e1')
+    expect(modeOf(battle, 'e1')).toBe('fleeing')
+  })
+
+  it('a coward keeps fleeing while badly hurt, and stops to fight again once healed above the flee line', () => {
+    let battle = makeTestBattle([hero, makeEnemy('e1', 5, 0, ['coward'], { hp: 3, maxHp: 12 })])
+    battle = playEnemyTurn(battle, 'e1')
+    expect(modeOf(battle, 'e1')).toBe('fleeing')
+    battle = playEnemyTurn(battle, 'e1')
+    expect(modeOf(battle, 'e1')).toBe('fleeing')
+    // A priest healed it to 5 of 12, above a third: it turns round and fights.
+    battle = playEnemyTurn(withHp(battle, 'e1', 5), 'e1')
+    expect(modeOf(battle, 'e1')).toBe('attacking')
+  })
+
+  it('a sleeping sentry that gets badly hurt wakes straight into fleeing if it is a coward', () => {
+    const sleeper = makeEnemy('e1', 7, 5, ['sentry', 'coward'], { hp: 12, maxHp: 12 })
+    let battle = makeTestBattle([hero, sleeper])
+    battle = playEnemyTurn(battle, 'e1')
+    expect(modeOf(battle, 'e1')).toBe('waiting')
+    battle = playEnemyTurn(withHp(battle, 'e1', 2), 'e1')
     expect(modeOf(battle, 'e1')).toBe('fleeing')
   })
 })

@@ -1,10 +1,11 @@
 /**
- * An enemy's "brain": its AI tags, plus the mode it was in last turn.
+ * An enemy's "brain": its AI archetype and tags, plus the mode it was in last turn.
  *
  * The mode is the current state of a small state machine (see stateMachine.ts).
  * It's saved on the unit, so each turn can remember the last one. That
  * matters for a sentry: once it has woken up, it stays awake.
  */
+import { archetypeName, isArchetypeId, type AiArchetypeId } from '../../config/aiArchetypes'
 import type { BattleUnit } from '../units'
 import type { AiTag } from './tags'
 
@@ -28,13 +29,20 @@ import type { AiTag } from './tags'
 export type AiMode = 'waiting' | 'attacking' | 'guarding' | 'holding' | 'shooting' | 'kiting' | 'fleeing' | 'resting' | 'charging'
 
 export interface AiBrain {
+  /**
+   * The archetype it was built from (see src/config/aiArchetypes.ts), like 'raider'. Only shown to the
+   * player: the AI itself reads the tags. Enemies saved before archetypes have none, and act the same.
+   */
+  archetype?: AiArchetypeId
+  /** Every tag it has: its archetype's, then any extras like 'coward'. */
   tags: AiTag[]
   mode: AiMode
 }
 
 /** A new brain at the start of a battle. Sentries start out waiting; everyone else is ready to attack. */
-export function startingBrain(tags: AiTag[]): AiBrain {
-  return { tags: [...tags], mode: tags.includes('sentry') ? 'waiting' : 'attacking' }
+export function startingBrain(tags: AiTag[], archetype?: AiArchetypeId): AiBrain {
+  const mode = tags.includes('sentry') ? 'waiting' : 'attacking'
+  return archetype ? { archetype, tags: [...tags], mode } : { tags: [...tags], mode }
 }
 
 /** The unit's brain, or a plain no-tag brain (which behaves like a brute) if it has none. */
@@ -45,4 +53,10 @@ export function brainOf(unit: BattleUnit): AiBrain {
 /** True if the unit's AI has this tag, like 'guardian'. A unit with no brain has no tags. */
 export function hasTag(unit: BattleUnit, tag: AiTag): boolean {
   return brainOf(unit).tags.includes(tag)
+}
+
+/** For the unit popup: a "Behaves" line naming its archetype, or nothing for a unit with none. */
+export function behaviourLines(unit: BattleUnit): { label: string; value: string }[] {
+  const archetype = unit.ai?.archetype
+  return archetype && isArchetypeId(archetype) ? [{ label: 'Behaves', value: archetypeName(archetype) }] : []
 }

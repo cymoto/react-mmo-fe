@@ -84,11 +84,18 @@ const shorterWalkFirst: Ranking<BreathSpot> = (a, b) => compareNumbers(a.path.le
  * 3 x 3 square around them. On a tie, the one fewest steps away, then the first listed.
  */
 export function biggestGroupTarget(battle: Battle, unit: BattleUnit): BattleUnit | undefined {
-  const heroes = livingPlayers(battle)
   const stepsFromDragon = stepCounter(battle, unit.tile)
-  const biggerGroupFirst: Ranking<BattleUnit> = (a, b) => compareNumbers(groupSize(heroes, b.tile), groupSize(heroes, a.tile))
   const nearerFirst: Ranking<BattleUnit> = (a, b) => compareNumbers(stepsFromDragon(a.tile), stepsFromDragon(b.tile))
-  return [...heroes].sort(inOrder([biggerGroupFirst, nearerFirst]))[0]
+  return [...livingPlayers(battle)].sort(inOrder([biggerGroupFirst(battle), nearerFirst]))[0]
+}
+
+/**
+ * Ranks heroes by the group they stand in, biggest first: how many heroes (them included)
+ * stand in the 3 x 3 square around them. Also used by the 'crowd_hunter' tag (see targeting.ts).
+ */
+export function biggerGroupFirst(battle: Battle): Ranking<BattleUnit> {
+  const heroes = livingPlayers(battle)
+  return (a, b) => compareNumbers(groupSize(heroes, b.tile), groupSize(heroes, a.tile))
 }
 
 /** How many of the heroes stand in the 3 x 3 square centred on this tile. */

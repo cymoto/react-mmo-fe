@@ -3,19 +3,18 @@
  *
  * A "state machine" is a simple way to give a character moods. At any moment
  * it is in exactly one state (here called a mode: waiting, attacking,
- * guarding, holding, shooting, kiting, fleeing or charging), and a few rules say when
+ * guarding, holding, shooting, kiting, fleeing, resting or charging), and a few rules say when
  * it switches to another. Each enemy turn we look at the battle and pick
  * the mode for this turn; the chosen mode then decides how the enemy moves
  * and who it hits (see decideTurn.ts).
  *
- * Picking the mode works in two steps:
- * 1. A waiting sentry keeps waiting until something wakes it up.
- * 2. Otherwise we go through MODE_RULES from the highest priority down and
- *    take the first rule that applies. So a chaos siren that has run far
- *    enough rests (priority 110) instead of running on (100), a guardian who is also a coward
- *    flees when badly hurt (priority 100) instead of guarding (priority 80),
- *    and a guardian holds a narrow gap (90) rather than guarding in the open
- *    (80) whenever there's a gap worth holding.
+ * Picking the mode is one step: we go through MODE_RULES from the highest
+ * priority down and take the first rule that applies. So a sentry still
+ * asleep keeps waiting (priority 120) whatever else is going on, a chaos
+ * siren that has run far enough rests (110) instead of running on (100),
+ * a guardian who is also a coward flees when badly hurt (100) instead of
+ * guarding (80), and a guardian holds a narrow gap (90) rather than guarding
+ * in the open (80) whenever there's a gap worth holding.
  * To change how enemies behave, change the priorities or add a rule.
  * The numbers the rules use (how hurt, how close) live in src/config/ai.ts.
  */
@@ -37,6 +36,8 @@ export interface ModeRule {
 }
 
 export const MODE_RULES: ModeRule[] = [
+  // A sentry that was waiting last turn keeps waiting until someone comes near or it gets hurt.
+  { mode: 'waiting', priority: 120, applies: (battle, unit) => isStillAsleep(battle, unit) },
   { mode: 'resting', priority: 110, applies: (battle, unit) => wantsToRest(battle, unit) },
   { mode: 'fleeing', priority: 100, applies: (_battle, unit) => wantsToFlee(unit) },
   { mode: 'holding', priority: 90, applies: (battle, unit) => hasGapToHold(battle, unit) },
@@ -51,7 +52,6 @@ export const MODE_RULES: ModeRule[] = [
 
 /** The mode this enemy acts in this turn. */
 export function nextMode(battle: Battle, unit: BattleUnit): AiMode {
-  if (isStillAsleep(battle, unit)) return 'waiting'
   return rulesHighestPriorityFirst().find((rule) => rule.applies(battle, unit))!.mode
 }
 

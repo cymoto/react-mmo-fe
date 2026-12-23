@@ -15,6 +15,7 @@ import { describeBonus, effectiveStats, gearInfo, type GearId } from '../gear/ge
 import { STAT_INFO, STAT_NAMES } from '../heroes/stats'
 import { BARRIER_BLOCK } from '../config/miracles'
 import { describeAbility } from './abilities'
+import { behaviourLines } from './ai/brain'
 import { hasBarrier } from './barrier'
 import { determinationTurnsOf, hasDetermination } from './determination'
 import { SPELLS, type SpellId } from './spells'
@@ -93,7 +94,7 @@ export function enemyInfo(unit: BattleUnit): UnitInfo {
     weapon: null,
     armor: null,
     stats: [],
-    battle: battleLines(unit),
+    battle: [...battleLines(unit), ...behaviourLines(unit)],
     spells: unit.spells.map((spell) => spellLine(spell, unit)),
     ability: unit.ability ? describeAbility(unit.ability) : null,
   }
