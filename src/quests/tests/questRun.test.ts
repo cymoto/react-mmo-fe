@@ -23,6 +23,11 @@ describe('questRun', () => {
     expect(LOOT_CHANCE).toBeGreaterThan(0)
   })
 
+  it('lets up to 8 adventurers go on one quest', () => {
+    expect(MAX_PARTY).toBe(8)
+    expect(LOOT_CHANCE).toBeGreaterThan(0)
+  })
+
   it('plays a whole quest, from the board to coming home', () => {
     const state = gameWith([mira, bram], library)
     const ended = playToTheEnd(startWith(state, ['a1', 'a2'], library), library)

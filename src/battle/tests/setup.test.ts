@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../../core/random'
 import { emptyNextFight } from '../../quests/story/context'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
-import { createBattle, enemyLineup } from '../setup'
+import { MAX_PARTY } from '../../config/quests'
+import { createBattle, enemyLineup, PARTY_TILES } from '../setup'
 
 const villainTags = { 'the Bone Abbot': ['undead', 'holy'], 'King Ossian the Hollow': ['troll'] }
 const mira = makeTestAdventurer({ id: 'a1', name: 'Mira' })
@@ -75,6 +76,32 @@ describe('createBattle', () => {
     const boss = battle.units.find((unit) => unit.kind === 'boss')!
     expect(Math.abs(boss.tile.y - middleRow)).toBeLessThanOrEqual(1)
     expect(battle.units.every((unit) => unit.tile.y >= 0 && unit.tile.y < battle.map.rows)).toBe(true)
+  })
+
+  it('has a starting spot for every member of the biggest party, front column first, across the middle rows', () => {
+    const full = Array.from({ length: MAX_PARTY }, (_, i) => makeTestAdventurer({ id: `a${i + 1}`, name: `a${i + 1}` }))
+    const battle = battleFor({ party: full, hp: Object.fromEntries(full.map((a) => [a.id, 10])) })
+    const party = battle.units.filter((unit) => unit.side === 'party')
+    expect(PARTY_TILES).toHaveLength(MAX_PARTY)
+    expect(party).toHaveLength(MAX_PARTY)
+    expect(new Set(party.map((unit) => `${unit.tile.x},${unit.tile.y}`)).size).toBe(MAX_PARTY)
+    expect(party.every((unit) => unit.tile.x <= 1)).toBe(true)
+    // The first half stand in the front column (x 1), the rest behind them.
+    expect(party.slice(0, MAX_PARTY / 2).every((unit) => unit.tile.x === 1)).toBe(true)
+    const middleRow = (battle.map.rows - 1) / 2
+    expect(party.reduce((sum, unit) => sum + unit.tile.y, 0) / party.length).toBe(middleRow)
+  })
+
+  it('meets a full party of 8 with 9 minions, each on their own tile, and has room for a few spawned extras', () => {
+    const full = Array.from({ length: MAX_PARTY }, (_, i) => makeTestAdventurer({ id: `a${i + 1}`, name: `a${i + 1}` }))
+    const hp = Object.fromEntries(full.map((a) => [a.id, 10]))
+    const minionsOf = (battle: ReturnType<typeof battleFor>) => battle.units.filter((unit) => unit.side === 'enemy' && unit.kind !== 'boss')
+    const plain = minionsOf(battleFor({ party: full, hp }))
+    expect(plain).toHaveLength(MAX_PARTY + 1)
+    const spawned = minionsOf(battleFor({ party: full, hp, nextFight: { ...emptyNextFight(), enemies: { skeleton: 6 } } }))
+    expect(spawned).toHaveLength(15)
+    const everyone = battleFor({ party: full, hp, nextFight: { ...emptyNextFight(), enemies: { skeleton: 6 } } }).units
+    expect(new Set(everyone.map((unit) => `${unit.tile.x},${unit.tile.y}`)).size).toBe(everyone.length)
   })
 
   it('leaves adventurers who fell earlier in the quest out of the fight', () => {

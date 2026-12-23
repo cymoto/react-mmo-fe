@@ -14,6 +14,7 @@ import { gearInfo, type GearId } from '../gear/gear'
 import { newAdventurer, type Adventurer } from '../heroes/adventurers'
 import { STAT_NAMES, type Stats } from '../heroes/stats'
 import { MAX_ENEMIES } from '../config/fights'
+import { MAX_PARTY } from '../config/quests'
 import { GARRISON_MAX_LEVEL } from '../config/garrison'
 import { noTroops, TROOP_KINDS, type TroopKind } from '../config/troops'
 
@@ -24,8 +25,8 @@ export const MAX_PLAYGROUND_ENEMIES = MAX_ENEMIES
 /** The highest garrison level and challenge rating the form offers. */
 export const MAX_PLAYGROUND_LEVEL = GARRISON_MAX_LEVEL
 export const MAX_PLAYGROUND_CR = 10
-/** The most heroes the form allows (a guess: a quest party has at most 4, this leaves room to try more). */
-export const MAX_PLAYGROUND_HEROES = 8
+/** The most heroes the form allows (as many as a full quest party, MAX_PARTY). */
+export const MAX_PLAYGROUND_HEROES = MAX_PARTY
 /** The highest stat level a made-up hero can have (every stat is set to it). A guess: 10 is plenty for every item's needs. */
 export const MAX_HERO_STAT = 10
 

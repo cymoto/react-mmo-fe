@@ -36,14 +36,35 @@ function spot(x: number, y: number): Tile {
   return { x, y: y + ROW_SHIFT }
 }
 
-/** Where adventurers start, in party order. (The Info tab's battle playground uses these too.) */
-export const PARTY_TILES: Tile[] = [spot(1, 1), spot(1, 4), spot(0, 2), spot(0, 3)]
+/**
+ * Where adventurers start, in party order: one spot for each of the MAX_PARTY
+ * (8) members. The first four stand in the front column (x 1), the next four
+ * just behind them (x 0), all on the four middle rows. (The Info tab's battle
+ * playground uses these too.)
+ */
+const PARTY_FRONT_COLUMN = 1
+const PARTY_BACK_COLUMN = 0
+export const PARTY_TILES: Tile[] = [
+  spot(PARTY_FRONT_COLUMN, 1),
+  spot(PARTY_FRONT_COLUMN, 4),
+  spot(PARTY_FRONT_COLUMN, 2),
+  spot(PARTY_FRONT_COLUMN, 3),
+  spot(PARTY_BACK_COLUMN, 2),
+  spot(PARTY_BACK_COLUMN, 3),
+  spot(PARTY_BACK_COLUMN, 1),
+  spot(PARTY_BACK_COLUMN, 4),
+]
 /** The enemies' two starting columns: the last column (the boss and some minions) and the one before it. */
 const BACK_COLUMN = MAP_COLS - 1
 const FRONT_COLUMN = MAP_COLS - 2
 /** Where the boss starts. */
 export const BOSS_TILE: Tile = spot(BACK_COLUMN, 2)
-/** Where minions start, in order. A battle has at most this many minions. */
+/**
+ * Where minions start, in order. A battle has at most this many minions (15):
+ * enough for a full party of 8's nine minions plus a few that quest events add.
+ * The last four are one row above and below the old 6-row layout (rows -1 and 6),
+ * which still sit inside the 16-row grid.
+ */
 const MINION_TILES: Tile[] = [
   spot(FRONT_COLUMN, 1),
   spot(FRONT_COLUMN, 4),
@@ -56,6 +77,10 @@ const MINION_TILES: Tile[] = [
   spot(FRONT_COLUMN, 0),
   spot(FRONT_COLUMN, 5),
   spot(BACK_COLUMN, 3),
+  spot(FRONT_COLUMN, -1),
+  spot(FRONT_COLUMN, 6),
+  spot(BACK_COLUMN, -1),
+  spot(BACK_COLUMN, 6),
 ]
 
 export interface BattleSetup {

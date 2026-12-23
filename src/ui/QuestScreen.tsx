@@ -88,7 +88,7 @@ function HomecomingText({ result }: { result: QuestResult }) {
   )
 }
 
-/** Buttons to pick up to 4 adventurers for the party. The order they are picked in doesn't matter. */
+/** Buttons to pick up to MAX_PARTY (8) adventurers for the party. The order they are picked in doesn't matter. */
 function PartyPicker({
   adventurers,
   party,

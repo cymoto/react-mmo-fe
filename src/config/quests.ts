@@ -11,8 +11,11 @@ export const QUEST_STOPS_MAX = 5
 /** What each stop is worth when the party comes home: copper (1,000 = 10 bronze), and experience for each member. */
 export const COPPER_PER_STOP = 1_000
 export const EXPERIENCE_PER_STOP = 40
-/** At most this many adventurers go on one quest. */
-export const MAX_PARTY = 4
+/**
+ * At most this many adventurers go on one quest. (The battle grid has a starting
+ * spot for each of them: PARTY_TILES in src/battle/setup.ts.)
+ */
+export const MAX_PARTY = 8
 /** The chance that a quest also brings home one armory item (0.5 = 50%). */
 export const LOOT_CHANCE = 0.5
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Adventurer } from '../../heroes/adventurers'
+import { MAX_PARTY } from '../../config/quests'
 import { startingPicks, stillHired, togglePick } from '../partyPicks'
 
 describe('togglePick', () => {
@@ -25,6 +26,11 @@ describe('startingPicks', () => {
   it('picks everyone when they all fit in one party (4 or fewer)', () => {
     expect(startingPicks(roster(3), 4)).toEqual(['a1', 'a2', 'a3'])
     expect(startingPicks(roster(4), 4)).toEqual(['a1', 'a2', 'a3', 'a4'])
+  })
+
+  it('picks a whole roster of 8 for a quest party, since 8 fit', () => {
+    expect(startingPicks(roster(8), MAX_PARTY)).toHaveLength(8)
+    expect(startingPicks(roster(9), MAX_PARTY)).toEqual([])
   })
 
   it('picks nobody when there are more than fit, so you choose', () => {

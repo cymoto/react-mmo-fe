@@ -211,7 +211,7 @@ export interface LearnSpellAction {
 
 // --- Quests ---
 
-/** Start a quest from the board with up to 4 hired adventurers. */
+/** Start a quest from the board with up to MAX_PARTY (8, see config/quests.ts) hired adventurers. */
 export interface StartQuestAction {
   type: 'startQuest'
   /** The quest's id from the board, like "q3". */
