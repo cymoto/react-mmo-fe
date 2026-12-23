@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { aimingInfo, forecastAt, hasAnyUse, keysOf, livingEnemy, targetIds, unitOnTile } from '../battleTargets'
+import { aimingInfo, forecastAt, hasAnyUse, isFriendlyMove, keysOf, livingEnemy, rangeTiles, targetIds, unitOnTile } from '../battleTargets'
 import { testBattle, testEnemy, testUnit } from './fixtures'
 
 const hero = testUnit({ tile: { x: 0, y: 0 } })
@@ -97,5 +97,55 @@ describe('unitOnTile', () => {
 describe('keysOf', () => {
   it('turns tiles into a set of keys', () => {
     expect(keysOf([{ x: 1, y: 2 }, { x: 3, y: 4 }])).toEqual(new Set(['1,2', '3,4']))
+  })
+})
+
+describe('rangeTiles', () => {
+  it('is every tile a normal attack reaches, from the closest to the furthest', () => {
+    const archer = testUnit({ tile: { x: 3, y: 3 }, attackRange: 2 })
+    const tiles = rangeTiles(testBattle([archer]), archer, 'attack')
+    expect(tiles.has('3,1')).toBe(true)
+    expect(tiles.has('4,4')).toBe(true)
+    expect(tiles.has('3,3')).toBe(false)
+    expect(tiles.has('3,0')).toBe(false)
+  })
+
+  it('leaves out tiles too close for a mortar', () => {
+    const gunner = testUnit({ tile: { x: 0, y: 0 }, attackRange: 10, minAttackRange: 5 })
+    const tiles = rangeTiles(testBattle([gunner]), gunner, 'attack')
+    expect(tiles.has('2,2')).toBe(false)
+    expect(tiles.has('5,0')).toBe(true)
+  })
+
+  it('reaches as far as a spell does, the caster’s own tile included for one cast on allies', () => {
+    const healer = testUnit({ tile: { x: 3, y: 3 }, spells: ['heal'] })
+    const tiles = rangeTiles(testBattle([healer]), healer, 'heal')
+    expect(tiles.has('3,3')).toBe(true)
+    expect(tiles.has('5,3')).toBe(true)
+    expect(tiles.has('6,3')).toBe(false)
+  })
+
+  it('is the tiles an aimed spell can be aimed at', () => {
+    const mage = testUnit({ tile: { x: 0, y: 0 }, spells: ['fireball'], mp: 20, maxMp: 20 })
+    expect(rangeTiles(testBattle([mage]), mage, 'fireball').size).toBeGreaterThan(0)
+  })
+})
+
+describe('isFriendlyMove', () => {
+  it('is true for a spell cast on your own side, and false for anything that hurts', () => {
+    expect(isFriendlyMove('heal')).toBe(true)
+    expect(isFriendlyMove('attack')).toBe(false)
+    expect(isFriendlyMove('firebolt')).toBe(false)
+  })
+})
+
+describe('targetIds while hovering a menu button', () => {
+  it('highlights who the hovered move would reach: allies for Heal', () => {
+    const healer = testUnit({ tile: { x: 0, y: 0 }, spells: ['heal'], divinity: 9, maxDivinity: 9 })
+    const hurt = testUnit({ id: 'a2', tile: { x: 1, y: 0 }, hp: 5 })
+    const enemy = testEnemy({ tile: { x: 0, y: 1 } })
+    const targets = targetIds(testBattle([healer, hurt, enemy]), { kind: 'acting', unit: 'a1', preview: 'heal' }, healer)
+    expect(targets.has('a2')).toBe(true)
+    expect(targets.has('e1')).toBe(false)
   })
 })

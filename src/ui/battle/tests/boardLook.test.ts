@@ -4,7 +4,7 @@ import { testBattle, testEnemy, testUnit } from './fixtures'
 
 /** No highlights, unless a test adds some. */
 function highlights(overrides: Partial<Highlights> = {}): Highlights {
-  return { aimHits: new Set(), aimable: new Set(), targets: new Set(), reachable: new Set(), ...overrides }
+  return { aimHits: new Set(), aimable: new Set(), targets: new Set(), reachable: new Set(), range: new Set(), friendlyRange: false, ...overrides }
 }
 
 describe('allTiles', () => {
@@ -59,6 +59,20 @@ describe('highlightClass', () => {
   it('is blue where the adventurer can walk, and nothing elsewhere', () => {
     expect(highlightClass(battle, highlights({ reachable: new Set(['5,5']) }), { x: 5, y: 5 })).toBe('tile-reach')
     expect(highlightClass(battle, highlights(), { x: 5, y: 5 })).toBeNull()
+  })
+})
+
+describe('the range of a hovered move', () => {
+  it('tints the tiles in range red for a move that hurts, and green for one cast on allies', () => {
+    const battle = testBattle([testUnit()])
+    expect(highlightClass(battle, highlights({ range: new Set(['2,2']) }), { x: 2, y: 2 })).toBe('tile-range')
+    expect(highlightClass(battle, highlights({ range: new Set(['2,2']), friendlyRange: true }), { x: 2, y: 2 })).toBe('tile-range-friendly')
+  })
+
+  it('shows a target in range in full colour over the range tint', () => {
+    const enemy = testEnemy({ tile: { x: 2, y: 2 } })
+    const battle = testBattle([testUnit(), enemy])
+    expect(highlightClass(battle, highlights({ range: new Set(['2,2']), targets: new Set(['e1']) }), { x: 2, y: 2 })).toBe('tile-target')
   })
 })
 

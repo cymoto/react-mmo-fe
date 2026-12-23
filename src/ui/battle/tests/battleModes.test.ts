@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest'
 import {
   activeMove,
   afterWalkStep,
+  backToStart,
+  playsWalk,
+  previewing,
+  shownMove,
   aimedSpellOf,
   currentMode,
   drawnTile,
@@ -16,6 +20,7 @@ import {
   stepBack,
   walkRoute,
   walkStepDelay,
+  type MenuMode,
   type Mode,
 } from '../battleModes'
 import { testBattle, testUnit } from './fixtures'
@@ -116,7 +121,7 @@ describe('walking', () => {
 describe('the mouse', () => {
   it('remembers the hovered tile while the menu is open', () => {
     const tile = { x: 1, y: 1 }
-    expect(modeOnHover({ kind: 'acting', unit: 'a1' }, tile, undefined, new Map())).toEqual({ kind: 'acting', unit: 'a1', hover: tile })
+    expect(modeOnHover({ kind: 'acting', unit: 'a1' }, tile, undefined, new Map())).toEqual({ kind: 'acting', unit: 'a1', hover: tile, preview: undefined })
   })
 
   it('stretches the arrow to a reachable tile while moving', () => {
@@ -149,5 +154,50 @@ describe('stepBack', () => {
     expect(stepBack({ kind: 'moving', unit: 'a1', path: [] })).toEqual({ next: { kind: 'idle' } })
     expect(stepBack({ kind: 'idle' })).toBeNull()
     expect(stepBack(walking(0))).toBeNull()
+  })
+})
+
+describe('backToStart (Escape)', () => {
+  it('takes a walked adventurer back to where they started, still picked so another square can be chosen', () => {
+    const walked = testUnit({ tile: { x: 3, y: 0 }, moved: true, movedFrom: { x: 1, y: 0 } })
+    expect(backToStart({ kind: 'acting', unit: 'a1' }, walked)).toEqual({ next: { kind: 'moving', unit: 'a1', path: [{ x: 1, y: 0 }] }, cancelMoveOf: 'a1' })
+  })
+
+  it('also goes all the way back from picking a target', () => {
+    const walked = testUnit({ tile: { x: 3, y: 0 }, moved: true, movedFrom: { x: 1, y: 0 } })
+    expect(backToStart({ kind: 'targeting', unit: 'a1', move: 'attack' }, walked)?.cancelMoveOf).toBe('a1')
+  })
+
+  it('lets go while moving, and does nothing when idle', () => {
+    expect(backToStart({ kind: 'moving', unit: 'a1', path: [] }, testUnit())).toEqual({ next: { kind: 'idle' } })
+    expect(backToStart({ kind: 'idle' }, undefined)).toBeNull()
+  })
+})
+
+describe('playsWalk', () => {
+  it('plays the walk animation as soon as an adventurer is picked, and while they walk', () => {
+    const unit = testUnit()
+    expect(playsWalk(startMoving(unit), unit)).toBe(true)
+    expect(playsWalk(walking(0), unit)).toBe(true)
+    expect(playsWalk({ kind: 'acting', unit: 'a1' }, unit)).toBe(false)
+    expect(playsWalk(startMoving(unit), testUnit({ id: 'a2' }))).toBe(false)
+  })
+})
+
+describe('hovering a menu button', () => {
+  it('shows that move until the mouse leaves the button', () => {
+    const acting: Mode = { kind: 'acting', unit: 'a1' }
+    const withHeal = previewing(acting, 'heal')
+    expect(shownMove(withHeal as MenuMode)).toBe('heal')
+    expect(shownMove(previewing(withHeal, null) as MenuMode)).toBe('attack')
+  })
+
+  it('shows the picked move otherwise', () => {
+    expect(shownMove({ kind: 'targeting', unit: 'a1', move: 'firebolt' })).toBe('firebolt')
+  })
+
+  it('forgets the button once the mouse is on the board again', () => {
+    const withHeal = previewing({ kind: 'acting', unit: 'a1' }, 'heal')
+    expect(modeOnHover(withHeal, { x: 1, y: 1 }, undefined, new Map())).toEqual({ kind: 'acting', unit: 'a1', hover: { x: 1, y: 1 }, preview: undefined })
   })
 })

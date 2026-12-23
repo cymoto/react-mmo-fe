@@ -13,7 +13,7 @@ import type { Battle } from '../../battle/battleState'
 import { enemyTurnOrder } from '../../battle/enemyPhase'
 import { tileKey, type Tile } from '../../battle/grid'
 import type { BattleUnit } from '../../battle/units'
-import { isWalking } from './battleModes'
+import { playsWalk } from './battleModes'
 import { unitTitle } from './battleText'
 import { allTiles, arrowPoints, enemyTurnNumber, parryKey, partyIndexOf, tileClass, unitBox, unitClasses, unitsOnBoard } from './boardLook'
 import { ParryCard, SceneCard } from './FightCard'
@@ -85,8 +85,8 @@ function UnitOnBoard({ unit, battle, controls, turnOrder }: { unit: BattleUnit; 
   const { cols, rows } = battle.map
   return (
     <div className={unitClasses(battle, unit, controls.selected?.id)} title={unitTitle(unit)} style={unitBox(controls.drawnTile(unit), cols, rows)}>
-      {/* The adventurer walking along the arrow plays the walk row; everyone else stands idle. */}
-      <UnitSprite unit={unit} partyIndex={partyIndexOf(battle, unit.id)} gear={controls.gearOf(unit)} row={isWalking(controls.mode, unit) ? 'walk' : 'idle'} />
+      {/* The adventurer picked to move plays the walk row (until they stop walking); everyone else stands idle. */}
+      <UnitSprite unit={unit} partyIndex={partyIndexOf(battle, unit.id)} gear={controls.gearOf(unit)} row={playsWalk(controls.mode, unit) ? 'walk' : 'idle'} />
       {/* Enemies show when they act on their turn: 1 goes first. */}
       {unit.side === 'enemy' && <span className="unit-turn-order">{enemyTurnNumber(turnOrder, unit.id)}</span>}
       <HpBar unit={unit} />

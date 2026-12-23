@@ -9,7 +9,9 @@
  *    arrow follows the mouse. Click a blue tile (or the arrow's end) to walk.
  * 2. "walking": the adventurer steps along the arrow, one tile at a time.
  * 3. "acting": pick Attack, a spell, Wait, or Back (to take the move back).
- *    Clicking a red (attackable) enemy attacks it straight away.
+ *    Clicking a red (attackable) enemy attacks it straight away. Hovering a
+ *    button tints that move's range and lights up who it reaches (red for
+ *    enemies, green for allies). Escape takes the adventurer back to where they started.
  * 4. "targeting": after picking Attack or a spell, click who it's for.
  *    For an aimed spell (Fireball, Lightning Bolt) the tiles it can be aimed
  *    at light up instead; hovering one shows what it would hit, and a click casts it.
@@ -40,7 +42,11 @@ import type { ActiveQuest } from '../../quests/questRun'
 import type { Game } from '../useGame'
 import {
   afterWalkStep,
+  backToStart,
   currentMode,
+  isMenuOpen,
+  previewing,
+  shownMove,
   drawnTile,
   idle,
   menuUnitOf,
@@ -52,7 +58,7 @@ import {
   type Mode,
   type Move,
 } from './battleModes'
-import { aimingInfo, forecastAt, livingEnemy, targetIds, type Forecast } from './battleTargets'
+import { aimingInfo, forecastAt, isFriendlyMove, livingEnemy, rangeTiles, targetIds, type Forecast } from './battleTargets'
 import { decideClick, type ClickCommand } from './clickDecision'
 
 // These moved to battleModes.ts and battleTargets.ts; they're passed on from here so other files can keep importing them from this one.
@@ -73,6 +79,14 @@ export interface BattleControls {
   aimable: Set<string>
   /** Tile keys the aimed spell would hit from the tile under the mouse. */
   aimHits: Set<string>
+  /** Tile keys the hovered (or picked) move reaches, tinted on the board. Empty when no move is shown. */
+  range: Set<string>
+  /** True when that move is cast on your own side (its tint is green, not red). */
+  friendlyRange: boolean
+  /** The mouse came onto a menu button (its move), or left the buttons (null). */
+  previewMove: (move: Move | null) => void
+  /** Escape: take the adventurer back to where they started their walk, or let go. */
+  backToStart: () => void
   /** The enemy the player clicked to look at, shown on the right. */
   inspected: BattleUnit | undefined
   /** Closes the enemy's info (clicking the enemy again opens it). */
@@ -152,12 +166,13 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
     if (next) setMode(next)
   }
 
-  const back = () => {
-    const step = stepBack(mode)
+  /** Goes to the mode a step back says, first asking the rules to undo the walk when it says to. */
+  const goBack = (step: ReturnType<typeof stepBack>) => {
     if (!step) return
     if (step.cancelMoveOf) send({ type: 'cancelMove', unit: step.cancelMoveOf })
     setMode(step.next)
   }
+  const range = shownRange(battle, mode, selected)
 
   return {
     mode,
@@ -167,6 +182,10 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
     targets,
     aimable,
     aimHits,
+    range: range.tiles,
+    friendlyRange: range.friendly,
+    previewMove: (move) => setMode(previewing(mode, move)),
+    backToStart: () => goBack(backToStart(mode, selected)),
     inspected: livingEnemy(battle, inspectedId),
     stopInspecting: () => setInspectedId(null),
     // An aimed spell shows its tiles instead of a forecast.
@@ -176,9 +195,19 @@ export function useBattleControls(game: Game, quest: ActiveQuest, battle: Battle
     hoverTile: (tile) => changeMode(modeOnHover(mode, tile, selected, reachable)),
     leaveBoard: () => changeMode(modeOffBoard(mode)),
     clickTile: (tile) => carryOut(decideClick({ battle, mode, selected, reachable, targets, aiming }, tile)),
-    back,
+    back: () => goBack(stepBack(mode)),
     ...menuButtons(mode, send, setMode),
   }
+}
+
+/**
+ * The range tint on the board: the tiles the move under the mouse (or the one picked) reaches,
+ * and whether it's cast on allies. Nothing while acting with no button hovered.
+ */
+function shownRange(battle: Battle, mode: Mode, unit: BattleUnit | undefined): { tiles: Set<string>; friendly: boolean } {
+  if (!unit || !isMenuOpen(mode) || (mode.kind === 'acting' && !mode.preview)) return { tiles: new Set(), friendly: false }
+  const move = shownMove(mode)
+  return { tiles: rangeTiles(battle, unit, move), friendly: isFriendlyMove(move) }
 }
 
 /** Sends a normal attack, or a spell cast on one unit. */

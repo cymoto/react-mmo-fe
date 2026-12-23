@@ -19,6 +19,10 @@ export interface Highlights {
   targets: Set<string>
   /** Tile keys the picked adventurer can walk to (blue), keyed like reachable tiles. */
   reachable: { has(key: string): boolean }
+  /** Tile keys the shown move reaches (a light tint under the targets). */
+  range: Set<string>
+  /** True when the shown move is cast on your own side, so its range is tinted green instead of red. */
+  friendlyRange: boolean
 }
 
 /** Every tile, row by row (left to right, then top to bottom), the order a CSS grid fills them in. */
@@ -41,7 +45,7 @@ export function tileClass(battle: Battle, highlights: Highlights, tile: Tile): s
   return highlight ? `${terrain} ${highlight}` : terrain
 }
 
-/** Red for a target (or a tile an aimed spell would hit), teal for someone to heal, orange to aim at, blue to walk to. */
+/** Red for a target (or a tile an aimed spell would hit), green for an ally to help, orange to aim at, blue to walk to, and a light red or green tint for the rest of a move's range. */
 export function highlightClass(battle: Battle, highlights: Highlights, tile: Tile): string | null {
   const key = tileKey(tile)
   if (highlights.aimHits.has(key)) return 'tile-target'
@@ -50,6 +54,7 @@ export function highlightClass(battle: Battle, highlights: Highlights, tile: Til
   const target = battle.units.find((unit) => highlights.targets.has(unit.id) && tileKey(unit.tile) === key)
   if (target) return target.side === 'enemy' ? 'tile-target' : 'tile-heal'
   if (highlights.reachable.has(key)) return 'tile-reach'
+  if (highlights.range.has(key)) return highlights.friendlyRange ? 'tile-range-friendly' : 'tile-range'
   return null
 }
 

@@ -5,14 +5,15 @@
  * highlights can be tested without drawing anything.
  */
 import { aimTiles, canCastAt, hitTiles } from '../../battle/aimedSpells'
+import { distance } from '../../battle/grid'
 import { findUnit, livingUnits, type Battle } from '../../battle/battleState'
 import { hitForecast, type HitForecast } from '../../battle/forecast'
 import { sameTile, tileKey, type Tile } from '../../battle/grid'
 import { canAttack, canCastOnUnit } from '../../battle/playerTurn'
-import { isAimed, type SpellId } from '../../battle/spells'
+import { isAimed, SPELLS, type SpellId } from '../../battle/spells'
 import { canAfford } from '../../battle/supplies'
 import type { BattleUnit } from '../../battle/units'
-import { activeMove, aimedSpellOf, hoveredTile, isMenuOpen, type Mode, type Move } from './battleModes'
+import { aimedSpellOf, hoveredTile, isMenuOpen, shownMove, type Mode, type Move } from './battleModes'
 
 /** The hit the mouse is on right now: who would hit whom, and what it would do. */
 export interface Forecast {
@@ -34,12 +35,43 @@ export function hasAnyUse(battle: Battle, unit: BattleUnit, move: Move): boolean
   return battle.units.some((target) => canUse(battle, unit, move, target))
 }
 
-/** Ids of who the current move can be used on. While acting (before picking), it's enemies a normal attack reaches. */
+/**
+ * Ids of who the shown move can be used on: the menu button under the mouse, or the move picked.
+ * While acting with no button hovered, it's the enemies a normal attack reaches.
+ */
 export function targetIds(battle: Battle, mode: Mode, unit: BattleUnit | undefined): Set<string> {
   if (!unit || !isMenuOpen(mode)) return new Set()
-  const move = activeMove(mode)
+  const move = shownMove(mode)
   if (!canAfford(battle, unit, move)) return new Set()
   return new Set(battle.units.filter((target) => canUse(battle, unit, move, target)).map((target) => target.id))
+}
+
+/**
+ * Every tile the move reaches from where the unit stands (shown tinted while its menu button is
+ * hovered or it's picked): a normal attack from its closest to its furthest reach, a spell as far
+ * as it goes (your own tile too, for one cast on your side), an aimed spell where it can be aimed.
+ */
+export function rangeTiles(battle: Battle, unit: BattleUnit, move: Move): Set<string> {
+  if (move !== 'attack' && isAimed(move)) return keysOf(aimTiles(battle, unit, move))
+  const [closest, furthest] = move === 'attack' ? [unit.minAttackRange, unit.attackRange] : [isFriendlyMove(move) ? 0 : 1, SPELLS[move].range]
+  return keysOf(tilesBetween(battle, unit.tile, closest, furthest))
+}
+
+/** True for a spell or miracle cast on your own side (Heal, Barrier, Haste, Revive): its range and targets show green. */
+export function isFriendlyMove(move: Move): boolean {
+  return move !== 'attack' && (SPELLS[move].targets === 'ally' || SPELLS[move].targets === 'fallen')
+}
+
+/** Every tile on the map that is at least `closest` and at most `furthest` steps from `from`. */
+function tilesBetween(battle: Battle, from: Tile, closest: number, furthest: number): Tile[] {
+  const tiles: Tile[] = []
+  for (let y = 0; y < battle.map.rows; y++) {
+    for (let x = 0; x < battle.map.cols; x++) {
+      const steps = distance(from, { x, y })
+      if (steps >= closest && steps <= furthest) tiles.push({ x, y })
+    }
+  }
+  return tiles
 }
 
 /** What aiming a spell like Fireball shows on the board. */
@@ -79,7 +111,7 @@ export function forecastAt(battle: Battle, mode: Mode, unit: BattleUnit | undefi
   if (!unit || !tile || !isMenuOpen(mode)) return null
   const target = livingUnits(battle, 'enemy').find((enemy) => sameTile(enemy.tile, tile))
   if (!target || !targets.has(target.id)) return null
-  return { attacker: unit, target, hit: hitForecast(unit, activeMove(mode), target, battle.map) }
+  return { attacker: unit, target, hit: hitForecast(unit, shownMove(mode), target, battle.map) }
 }
 
 /** The enemy with this id, if it's still standing. */

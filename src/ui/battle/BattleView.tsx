@@ -136,7 +136,7 @@ function BattleLog({ lines }: { lines: string[] }) {
 function useEscapeGoesBack(controls: BattleControls): void {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') controls.back()
+      if (event.key === 'Escape') controls.backToStart()
     }
     window.addEventListener('keydown', onKey)
     // Remove the listener when the screen goes away (or before adding a fresh one).

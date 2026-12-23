@@ -429,7 +429,10 @@ body {
    aimed spell can be aimed. */
 .tile-reach { --highlight: linear-gradient(rgba(59, 130, 246, 0.45), rgba(59, 130, 246, 0.45)); }
 .tile-target { --highlight: linear-gradient(rgba(248, 113, 113, 0.55), rgba(248, 113, 113, 0.55)); }
-.tile-heal { --highlight: linear-gradient(rgba(94, 234, 212, 0.5), rgba(94, 234, 212, 0.5)); }
+.tile-heal { --highlight: linear-gradient(rgba(74, 222, 128, 0.55), rgba(74, 222, 128, 0.55)); }
+/* The reach of the move under the mouse: a light tint, red for one that hurts, green for one cast on allies. */
+.tile-range { --highlight: linear-gradient(rgba(248, 113, 113, 0.22), rgba(248, 113, 113, 0.22)); }
+.tile-range-friendly { --highlight: linear-gradient(rgba(74, 222, 128, 0.22), rgba(74, 222, 128, 0.22)); }
 .tile-aim { --highlight: linear-gradient(rgba(251, 146, 60, 0.4), rgba(251, 146, 60, 0.4)); }
 /* Mountains and lakes: nobody can walk there. Shots fly over lakes but not mountains. */
 .tile-mountain { background-image: url('/art/tiles/mountain.svg'); cursor: default; }

@@ -5,12 +5,14 @@
  * away from React, means each one can be tested on its own.
  *
  * The steps for one adventurer, like Fire Emblem:
- * 1. "moving": an adventurer is picked. Reachable tiles turn blue, and a gold
- *    arrow (`path`) follows the mouse.
+ * 1. "moving": an adventurer is picked and starts its walk animation. Reachable
+ *    tiles turn blue, and a gold arrow (`path`) follows the mouse.
  * 2. "walking": the adventurer steps along the arrow, one tile (`step`) at a time.
- * 3. "acting": the menu is up: Attack, a spell, Wait, or Back.
+ * 3. "acting": the menu is up: Attack, a spell, Wait, or Back. Hovering a
+ *    menu button (`preview`) shows that move's range and who it would reach.
  * 4. "targeting": Attack or a spell was picked (`move`); now pick who it's for.
  * "idle" means nobody is picked. `hover` is the tile under the mouse while the menu is up.
+ * Escape takes a walked adventurer back to where they started (backToStart).
  */
 import { findUnit, livingUnits, type Battle } from '../../battle/battleState'
 import { sameTile, tileKey, type Tile } from '../../battle/grid'
@@ -29,8 +31,8 @@ export type Mode =
   | { kind: 'idle' }
   | { kind: 'moving'; unit: string; path: Tile[] }
   | { kind: 'walking'; unit: string; path: Tile[]; step: number }
-  | { kind: 'acting'; unit: string; hover?: Tile }
-  | { kind: 'targeting'; unit: string; move: Move; hover?: Tile }
+  | { kind: 'acting'; unit: string; hover?: Tile; preview?: Move }
+  | { kind: 'targeting'; unit: string; move: Move; hover?: Tile; preview?: Move }
 
 /** The two modes where the adventurer's menu is open (picking a move, or picking who it's for). */
 export type MenuMode = Extract<Mode, { kind: 'acting' | 'targeting' }>
@@ -48,6 +50,16 @@ export function isMenuOpen(mode: Mode): mode is MenuMode {
 /** The move a click on an enemy would use: the one picked, or a normal attack while the menu is up with nothing picked. */
 export function activeMove(mode: MenuMode): Move {
   return mode.kind === 'targeting' ? mode.move : 'attack'
+}
+
+/** The move whose range and targets the board shows: the menu button under the mouse, or else the active move. */
+export function shownMove(mode: MenuMode): Move {
+  return mode.preview ?? activeMove(mode)
+}
+
+/** The mode with the mouse on a menu button (`move`), or off the buttons (null). Only the open menu remembers it. */
+export function previewing(mode: Mode, move: Move | null): Mode {
+  return isMenuOpen(mode) ? { ...mode, preview: move ?? undefined } : mode
 }
 
 /** The adventurer whose menu is open, or null when no menu is open. */
@@ -112,7 +124,8 @@ function isLastStep(mode: Extract<Mode, { kind: 'walking' }>): boolean {
  * the gold arrow is stretched to the tile.
  */
 export function modeOnHover(mode: Mode, tile: Tile, selected: BattleUnit | undefined, reachable: Reachable): Mode | null {
-  if (isMenuOpen(mode)) return { ...mode, hover: tile }
+  // Back on the board, the menu button the mouse was on no longer counts.
+  if (isMenuOpen(mode)) return { ...mode, hover: tile, preview: undefined }
   if (mode.kind !== 'moving' || !selected) return null
   return { ...mode, path: nextArrowPath(mode.path, tile, reachable, currentMoveRange(selected)) }
 }
@@ -139,9 +152,28 @@ export function stepBack(mode: Mode): StepBack | null {
   return null
 }
 
+/**
+ * Escape: takes the adventurer all the way back to where they started their walk, still
+ * picked so another square can be chosen (the rules undo the walk). While moving it lets go.
+ * Null when there's nothing to undo.
+ */
+export function backToStart(mode: Mode, unit: BattleUnit | undefined): StepBack | null {
+  if (isMenuOpen(mode) && unit) {
+    const start = unit.movedFrom ?? unit.tile
+    return { next: { kind: 'moving', unit: unit.id, path: [start] }, cancelMoveOf: unit.id }
+  }
+  if (mode.kind === 'moving') return { next: idle() }
+  return null
+}
+
 /** Where to draw a unit: the walking adventurer is drawn partway along the arrow, everyone else on their tile. */
 export function drawnTile(mode: Mode, unit: BattleUnit): Tile {
   return mode.kind === 'walking' && unit.id === mode.unit ? mode.path[mode.step] : unit.tile
+}
+
+/** True while this adventurer plays the walk animation: from the moment they're picked until they stop walking. */
+export function playsWalk(mode: Mode, unit: BattleUnit): boolean {
+  return (mode.kind === 'moving' || mode.kind === 'walking') && mode.unit === unit.id
 }
 
 /** True while this adventurer is stepping along the arrow. */
