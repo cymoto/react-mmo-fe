@@ -1,7 +1,8 @@
 /**
  * The plain parts of the casting card (CastCard.tsx): who stands where on it,
- * what it says when the cast is done, and the attempt it sends to the rules
- * (see battle/castAttempt.ts for how the rules judge it).
+ * the steps its game goes through, what it says when the cast is done, and
+ * the attempt it sends to the rules (see battle/castAttempt.ts for how the
+ * rules judge it).
  */
 import { victims } from '../../battle/aimedSpells'
 import { findUnit, type Battle } from '../../battle/battleState'
@@ -26,24 +27,63 @@ export interface CastStage {
   terrain: Terrain
 }
 
+/** Where the ground comes from when neither a target nor the caster can be found: the map's top left tile. */
+const CORNER: Tile = { x: 0, y: 0 }
+
 /** The card's line-up for a pending cast: the spell's target, or everyone an aimed spell would hit. */
 export function castStage(battle: Battle, cast: PendingCast): CastStage {
   const caster = findUnit(battle, cast.unit)
-  if (cast.at) {
-    const hit = caster ? victims(battle, caster, cast.spell, cast.at) : []
-    return { caster, targets: hit, terrain: terrainAt(battle.map, hit[0]?.tile ?? cast.at) }
-  }
+  return cast.at ? aimedCastStage(battle, cast, caster, cast.at) : unitCastStage(battle, cast, caster)
+}
+
+/** A spell aimed at a tile (Fireball, Lightning Bolt): everyone it would hit, over the first one's ground (or the tile's). */
+function aimedCastStage(battle: Battle, cast: PendingCast, caster: BattleUnit | undefined, at: Tile): CastStage {
+  const hit = caster ? victims(battle, caster, cast.spell, at) : []
+  return { caster, targets: hit, terrain: terrainAt(battle.map, hit[0]?.tile ?? at) }
+}
+
+/** A spell cast on one unit: that unit on the right (nobody, cast on yourself), over its ground (or the caster's). */
+function unitCastStage(battle: Battle, cast: PendingCast, caster: BattleUnit | undefined): CastStage {
   const target = cast.target ? findUnit(battle, cast.target) : undefined
   const onSelf = !target || target.id === cast.unit
-  return { caster, targets: onSelf ? [] : [target], terrain: terrainAt(battle.map, (target ?? caster)?.tile ?? { x: 0, y: 0 }) }
+  const groundUnit = target ?? caster
+  return { caster, targets: onSelf ? [] : [target], terrain: terrainAt(battle.map, groundUnit?.tile ?? CORNER) }
+}
+
+/** The card's title, like "Mira casts Fireball". */
+export function castTitle(caster: BattleUnit, spell: SpellId): string {
+  return `${caster.name} casts ${SPELLS[spell].name}`
+}
+
+/**
+ * The step the casting game is on (useCastingGame.ts runs it):
+ * typing the words, then the circle timer (which remembers how long the typing took),
+ * then the result (the attempt to send, and how the rules will judge it).
+ */
+export type CastPhase =
+  | { kind: 'typing' }
+  | { kind: 'timer'; typingSeconds: number }
+  | { kind: 'result'; attempt: CastAttempt; judgement: CastJudgement }
+
+/** How the cast went, once the game is over (null while it's still being played). */
+export function castJudgementOf(phase: CastPhase): CastJudgement | null {
+  return phase.kind === 'result' ? phase.judgement : null
+}
+
+/** The attempt to send, once the game is over (null while it's still being played). */
+export function castAttemptOf(phase: CastPhase): CastAttempt | null {
+  return phase.kind === 'result' ? phase.attempt : null
 }
 
 /** The attempt when the typing went wrong (a wrong letter) or took too long: the hand never got stopped. */
 export function typingFailed(typingSeconds: number, mistyped: boolean): CastAttempt {
-  return { typingSeconds, timerMiss: 0.5, mistyped }
+  return { typingSeconds, timerMiss: RAN_OUT_MISS, mistyped }
 }
 
-/** The attempt once the hand is stopped (or ran out, with a miss of 0.5). */
+/** How far off the hand counts as when it went round too many times without a stop: the far side of the circle. */
+export const RAN_OUT_MISS = 0.5
+
+/** The attempt once the hand is stopped (or ran out, with a miss of RAN_OUT_MISS). */
 export function stoppedTimer(typingSeconds: number, timerMiss: number): CastAttempt {
   return { typingSeconds, timerMiss, mistyped: false }
 }

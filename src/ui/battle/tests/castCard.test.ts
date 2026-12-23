@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { castActionFor, castResultText, castStage, needsCastingGame, stoppedTimer, typingFailed } from '../castCard'
+import { castActionFor, castAttemptOf, castJudgementOf, castResultText, castStage, castTitle, needsCastingGame, RAN_OUT_MISS, stoppedTimer, typingFailed } from '../castCard'
 import { testBattle, testEnemy, testUnit } from './fixtures'
 
 describe('the attempt sent to the rules', () => {
@@ -63,5 +63,30 @@ describe('castActionFor', () => {
   it('casts on the unit, or at the tile, with the attempt', () => {
     expect(castActionFor({ unit: 'a1', spell: 'firebolt', target: 'e1' }, attempt)).toEqual({ type: 'castSpell', unit: 'a1', spell: 'firebolt', target: 'e1', attempt })
     expect(castActionFor({ unit: 'a1', spell: 'fireball', at: { x: 2, y: 1 } }, attempt)).toEqual({ type: 'castSpellAt', unit: 'a1', spell: 'fireball', at: { x: 2, y: 1 }, attempt })
+  })
+})
+
+describe('castTitle', () => {
+  it('names the caster and the spell', () => {
+    expect(castTitle(testUnit({ name: 'Mira' }), 'fireball')).toBe('Mira casts Fireball')
+  })
+})
+
+describe('the game\u2019s steps', () => {
+  const attempt = stoppedTimer(5, 0.02)
+  const judgement = { fizzled: false, power: 1.3 }
+
+  it('has no result while typing or timing', () => {
+    expect(castJudgementOf({ kind: 'typing' })).toBeNull()
+    expect(castAttemptOf({ kind: 'timer', typingSeconds: 4 })).toBeNull()
+  })
+
+  it('gives the result and the attempt to send once it is over', () => {
+    expect(castJudgementOf({ kind: 'result', attempt, judgement })).toBe(judgement)
+    expect(castAttemptOf({ kind: 'result', attempt, judgement })).toBe(attempt)
+  })
+
+  it('counts a hand that ran out as stopped on the far side of the circle', () => {
+    expect(RAN_OUT_MISS).toBe(0.5)
   })
 })

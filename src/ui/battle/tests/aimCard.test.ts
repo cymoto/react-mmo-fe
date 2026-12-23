@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { HIT_RADIUS } from '../../../config/aimingGame'
-import { aimResultText, firedAt, needsAimingGame, notFired, shotActionFor } from '../aimCard'
-import { testUnit } from './fixtures'
+import { aimAttemptOf, aimJudgementOf, aimResultText, aimTitle, firedAt, needsAimingGame, notFired, shotActionFor } from '../aimCard'
+import { testEnemy, testUnit } from './fixtures'
 
 const archer = testUnit({ attackRange: 2 })
 const swordsman = testUnit({ attackRange: 1 })
@@ -37,5 +37,26 @@ describe('aimResultText', () => {
     expect(aimResultText({ missed: true, power: 0 })).toBe('Missed!')
     expect(aimResultText({ missed: false, power: 1.2 })).toBe('Bullseye!')
     expect(aimResultText({ missed: false, power: 1 })).toBe('On target!')
+  })
+})
+
+describe('aimTitle', () => {
+  it('names the shooter and the target', () => {
+    expect(aimTitle(testUnit({ name: 'Robin' }), testEnemy())).toBe('Robin takes aim at Skeleton')
+  })
+})
+
+describe('the game\u2019s steps', () => {
+  const aim = notFired()
+  const judgement = { missed: true, power: 0 }
+
+  it('has no result while aiming', () => {
+    expect(aimJudgementOf({ kind: 'aiming' })).toBeNull()
+    expect(aimAttemptOf({ kind: 'aiming' })).toBeNull()
+  })
+
+  it('gives the result and the aim to send once the shot is fired or time ran out', () => {
+    expect(aimJudgementOf({ kind: 'result', aim, judgement })).toBe(judgement)
+    expect(aimAttemptOf({ kind: 'result', aim, judgement })).toBe(aim)
   })
 })

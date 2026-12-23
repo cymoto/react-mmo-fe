@@ -1,7 +1,8 @@
 /**
  * The plain parts of the aiming card (AimCard.tsx): which attacks go through
- * the aiming game, the aim it sends to the rules (see battle/aimAttempt.ts
- * for how the rules judge it), and what the card says once the shot is fired.
+ * the aiming game, the steps its game goes through, the aim it sends to the
+ * rules (see battle/aimAttempt.ts for how the rules judge it), and what the
+ * card says once the shot is fired.
  */
 import { needsAim, type AimAttempt, type AimJudgement } from '../../battle/aimAttempt'
 import type { SpellId } from '../../battle/spells'
@@ -14,6 +15,27 @@ export interface PendingShot {
   unit: string
   /** The target enemy's id. */
   target: string
+}
+
+/**
+ * The step the aiming game is on (useAimingGame.ts runs it): aiming, then the result
+ * (the aim to send, and how the rules will judge it).
+ */
+export type AimPhase = { kind: 'aiming' } | { kind: 'result'; aim: AimAttempt; judgement: AimJudgement }
+
+/** How the shot went, once it's fired or the time ran out (null while still aiming). */
+export function aimJudgementOf(phase: AimPhase): AimJudgement | null {
+  return phase.kind === 'result' ? phase.judgement : null
+}
+
+/** The aim to send, once it's fired or the time ran out (null while still aiming). */
+export function aimAttemptOf(phase: AimPhase): AimAttempt | null {
+  return phase.kind === 'result' ? phase.aim : null
+}
+
+/** The card's title, like "Robin takes aim at Skeleton". */
+export function aimTitle(shooter: BattleUnit, target: BattleUnit): string {
+  return `${shooter.name} takes aim at ${target.name}`
 }
 
 /** How far off a shot that was never fired counts as: well off the target, and a plain number so it can be saved and sent. */

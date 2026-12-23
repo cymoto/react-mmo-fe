@@ -35,8 +35,9 @@
  *
  * How it's split up: the deciding is done by plain functions in
  * battleModes.ts (the next mode), battleTargets.ts (who can be hit) and
- * clickDecision.ts (what a click means). This hook only holds the state,
- * runs the walking timer, and sends actions to the rules.
+ * clickDecision.ts (what a click means), and the commands it sends are built
+ * in battleActions.ts. This hook only holds the state, runs the walking
+ * timer, and sends actions to the rules.
  */
 import { useEffect, useState } from 'react'
 import { canCastAt } from '../../battle/aimedSpells'
@@ -47,11 +48,21 @@ import type { AimAttempt } from '../../battle/aimAttempt'
 import type { CastAttempt } from '../../battle/castAttempt'
 import type { SpellId } from '../../battle/spells'
 import type { BattleUnit } from '../../battle/units'
-import { LOCAL_PLAYER } from '../../core/actions'
 import type { EquippedGear } from '../../gear/gear'
 import { findAdventurer } from '../../heroes/adventurers'
 import type { Game } from '../useGame'
-import { battleTargetOf, type BattleOwner } from './battleOwner'
+import {
+  answerParryCommand,
+  cancelMoveCommand,
+  castAtCommand,
+  endTurnCommand,
+  moveCommand,
+  switchWeaponCommand,
+  waitCommand,
+  walkCommand,
+  type BattleCommand,
+} from './battleActions'
+import { ownedAction, type BattleOwner } from './battleOwner'
 import {
   afterWalkStep,
   backToStart,
@@ -136,7 +147,7 @@ export interface BattleControls {
 }
 
 /** Sends one battle action to the rules, with the battle's owner (the quest's or the fight's id) and the player filled in. */
-type SendBattleAction = (action: Record<string, unknown>) => void
+type SendBattleAction = (command: BattleCommand) => void
 
 /**
  * `owner` says whose battle this is: the quest under way's or a garrison
@@ -160,7 +171,7 @@ export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle
 
   useWalkingTimer(mode, setMode)
 
-  const send: SendBattleAction = (action) => game.send({ ...action, ...battleTargetOf(owner), player: LOCAL_PLAYER } as never)
+  const send: SendBattleAction = (command) => game.send(ownedAction(owner, command) as never)
   const targets = targetIds(battle, mode, selected)
   const { aiming, aimable, aimHits, hovered } = aimingInfo(battle, mode, selected)
 
@@ -168,7 +179,7 @@ export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle
   const aimAt = (unit: BattleUnit, spell: SpellId, tile: Tile) => {
     if (!canCastAt(battle, unit, spell, tile)) return
     if (needsCastingGame(spell)) setCasting({ unit: unit.id, spell, at: tile })
-    else send({ type: 'castSpellAt', unit: unit.id, spell, at: tile })
+    else send(castAtCommand(unit.id, spell, tile))
     setMode(idle())
   }
 
@@ -176,7 +187,7 @@ export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle
   const actOn = (unit: BattleUnit, move: Move, target: BattleUnit) => {
     if (needsCastingGame(move)) setCasting({ unit: unit.id, spell: move, target: target.id })
     else if (needsAimingGame(unit, move)) setShot({ unit: unit.id, target: target.id })
-    else sendMove(send, unit, move, target)
+    else send(moveCommand(unit, move, target))
     setMode(idle())
   }
 
@@ -201,7 +212,7 @@ export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle
         return aimAt(command.unit, command.spell, command.tile)
       case 'walk':
         // Sends the move, then shows the adventurer walking along the route.
-        send({ type: 'moveUnit', unit: command.unit.id, to: command.tile })
+        send(walkCommand(command.unit.id, command.tile))
         return setMode({ kind: 'walking', unit: command.unit.id, path: command.route, step: 0 })
       case 'use':
         return actOn(command.unit, command.move, command.target)
@@ -224,7 +235,7 @@ export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle
   /** Goes to the mode a step back says, first asking the rules to undo the walk when it says to. */
   const goBack = (step: ReturnType<typeof stepBack>) => {
     if (!step) return
-    if (step.cancelMoveOf) send({ type: 'cancelMove', unit: step.cancelMoveOf })
+    if (step.cancelMoveOf) send(cancelMoveCommand(step.cancelMoveOf))
     setMode(step.next)
   }
   const range = shownRange(battle, mode, selected)
@@ -255,7 +266,7 @@ export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle
     // End turn waits until the casting or aiming card is done.
     endTurn: () => {
       if (casting || shot) return
-      send({ type: 'endTurn' })
+      send(endTurnCommand())
       setMode(idle())
     },
     casting,
@@ -273,12 +284,6 @@ function shownRange(battle: Battle, mode: Mode, unit: BattleUnit | undefined): {
   if (!unit || !isMenuOpen(mode) || (mode.kind === 'acting' && !mode.preview)) return { tiles: new Set(), friendly: false }
   const move = shownMove(mode)
   return { tiles: rangeTiles(battle, unit, move), friendly: isFriendlyMove(move) }
-}
-
-/** Sends a normal attack (a melee one; ranged ones go through the aiming card first), or a spell cast on one unit (a miracle; spells go through the casting card first). */
-function sendMove(send: SendBattleAction, unit: BattleUnit, move: Move, target: BattleUnit): void {
-  if (move === 'attack') send({ type: 'attackUnit', unit: unit.id, target: target.id })
-  else send({ type: 'castSpell', unit: unit.id, spell: move, target: target.id })
 }
 
 /**
@@ -299,16 +304,16 @@ function menuButtons(mode: Mode, send: SendBattleAction, setMode: (mode: Mode) =
     pickMove: (move: Move) => 'unit' in mode && setMode({ kind: 'targeting', unit: mode.unit, move }),
     wait: () => {
       if (!menuUnit) return
-      send({ type: 'waitUnit', unit: menuUnit })
+      send(waitCommand(menuUnit))
       setMode(idle())
     },
     switchWeapon: () => {
       if (!menuUnit) return
-      send({ type: 'switchWeapon', unit: menuUnit })
+      send(switchWeaponCommand(menuUnit))
       // Back to the menu, since what the attack can reach has changed.
       setMode({ kind: 'acting', unit: menuUnit })
     },
-    answerParry: (keys: string[]) => send({ type: 'answerParry', keys }),
+    answerParry: (keys: string[]) => send(answerParryCommand(keys)),
   }
 }
 
