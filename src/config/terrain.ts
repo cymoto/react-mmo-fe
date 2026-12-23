@@ -4,8 +4,8 @@
  * Change a number here and the whole game picks it up.
  */
 
-/** The battle grid's size, in tiles. */
-export const MAP_COLS = 8
+/** The battle grid's size, in tiles: 10 x 6 = 60 tiles (it was 8 x 6 = 48; n asked for 25% more). */
+export const MAP_COLS = 10
 export const MAP_ROWS = 6
 /** How many columns on each side stay plains for the starting spots. */
 export const SPAWN_COLUMNS = 2

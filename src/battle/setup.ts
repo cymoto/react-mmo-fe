@@ -21,7 +21,7 @@ import { DEFAULT_MINIONS, isEnemyKind, MINIONS_BY_TAG } from './enemies'
 import { runEnemyPhase } from './enemyPhase'
 import { startsWithAmbush } from './fightStart'
 import type { BattleMap, Tile } from './grid'
-import { generateTerrain } from './terrain'
+import { generateTerrain, MAP_COLS } from './terrain'
 import { bossUnit, enemyUnit, unitFromAdventurer, withPercents, type BattleUnit } from './units'
 import { emptySupplies, type Supplies } from '../map/resources'
 
@@ -32,20 +32,23 @@ const PARTY_TILES: Tile[] = [
   { x: 0, y: 2 },
   { x: 0, y: 3 },
 ]
-const BOSS_TILE: Tile = { x: 7, y: 2 }
+/** The enemies' two starting columns: the last column (the boss and some minions) and the one before it. */
+const BACK_COLUMN = MAP_COLS - 1
+const FRONT_COLUMN = MAP_COLS - 2
+const BOSS_TILE: Tile = { x: BACK_COLUMN, y: 2 }
 /** Where minions start, in order. A battle has at most this many minions. */
 const MINION_TILES: Tile[] = [
-  { x: 6, y: 1 },
-  { x: 6, y: 4 },
-  { x: 6, y: 2 },
-  { x: 6, y: 3 },
-  { x: 7, y: 0 },
-  { x: 7, y: 5 },
-  { x: 7, y: 1 },
-  { x: 7, y: 4 },
-  { x: 6, y: 0 },
-  { x: 6, y: 5 },
-  { x: 7, y: 3 },
+  { x: FRONT_COLUMN, y: 1 },
+  { x: FRONT_COLUMN, y: 4 },
+  { x: FRONT_COLUMN, y: 2 },
+  { x: FRONT_COLUMN, y: 3 },
+  { x: BACK_COLUMN, y: 0 },
+  { x: BACK_COLUMN, y: 5 },
+  { x: BACK_COLUMN, y: 1 },
+  { x: BACK_COLUMN, y: 4 },
+  { x: FRONT_COLUMN, y: 0 },
+  { x: FRONT_COLUMN, y: 5 },
+  { x: BACK_COLUMN, y: 3 },
 ]
 
 export interface BattleSetup {
