@@ -27,6 +27,7 @@ import { useSceneQueue } from './useSceneQueue'
 import type { BattleControls } from './useBattleControls'
 import { UnitSprite } from './UnitSprite'
 import { PoisonMark } from './PoisonMark'
+import { SlowMark } from './SlowMark'
 
 /** The colour of the gold arrow and its head. */
 const ARROW_GOLD = '#f5c542'
@@ -110,6 +111,8 @@ function UnitOnBoard({ unit, battle, controls, turnOrder }: { unit: BattleUnit; 
       <UnitSprite unit={unit} partyIndex={partyIndexOf(battle, unit.id)} gear={controls.gearOf(unit)} row={playsWalk(controls.mode, unit) ? 'walk' : 'idle'} />
       {/* A green tint and drip on a unit a giant spider has poisoned. */}
       <PoisonMark unit={unit} />
+      {/* An icy tint and a snowflake on a unit an ice drake has slowed. */}
+      <SlowMark unit={unit} />
       {/* Enemies show when they act on their turn: 1 goes first. */}
       {unit.side === 'enemy' && <span className="unit-turn-order">{enemyTurnNumber(turnOrder, unit.id)}</span>}
       {/* A see-through shield over anyone whose Barrier is up, until it wears off (it goes under the HP bar). */}

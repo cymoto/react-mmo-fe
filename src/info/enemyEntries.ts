@@ -54,6 +54,7 @@ function enemySpecialFacts(stats: EnemyStats): string[] {
   const facts: string[] = []
   if (stats.enemyClass) facts.push(`Class: ${stats.enemyClass}`)
   if (stats.ability) facts.push(`Ability: ${describeAbility(stats.ability)}`)
+  if (stats.flies) facts.push('Flies over mountains and lakes, and can land on them')
   if (stats.cantMoveAndShoot) facts.push("Can't move and shoot")
   if (stats.arcs) facts.push('Shells arc over mountains')
   if (stats.noDodge) facts.push("Can't dodge")

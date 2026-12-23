@@ -311,16 +311,19 @@ The same list is in [`layout.json`](layout.json) under `"weapons"` (`row` and `r
 | `bone_priest.png` |
 | `boss.png` |
 | `club_troll.png` |
+| `fire_drake.png` |
 | `giant_spider.png` |
 | `golem.png` |
 | `golem_guardian.png` |
 | `golem_gunner.png` |
 | `grave_worm.png` |
+| `ice_drake.png` |
 | `ice_wizard.png` |
 | `mounted_skeleton.png` |
 | `mounted_troll.png` |
 | `mounted_undead_knight.png` |
 | `necromancer.png` |
+| `poison_drake.png` |
 | `powder_keg.png` |
 | `rock_troll.png` |
 | `skeleton_archer.png` |
@@ -524,6 +527,9 @@ Put your file at `public/art/sprites/custom/effects/<name>` (make the `effects` 
 | `holy-flash.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | The bone priest's blow. |
 | `slash.png` | 24 x 24 | 4 | **96 x 24** | once, on each target | Every melee hit: swords, axes, clubs, claws, the boss. |
 | `blast.png` | 48 x 48 | 4 | **192 x 48** | once, on the one acting | A powder keg blowing up (and a mortar shell landing). |
+| `flame-bite.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | A fire drake's bite: jaws snap shut, then a burst of fire. |
+| `frost-bite.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | An ice drake's bite: jaws snap shut, then ice shards. |
+| `venom-bite.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | A poison drake's bite: jaws snap shut, then a splash of venom. |
 
 The same list (with every frame size and frame count) is in [`layout.json`](layout.json) under
 `"effects"`. The drawn placeholders are in [`effects/`](effects/): open one to paint over, it's

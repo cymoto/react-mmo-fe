@@ -48,6 +48,9 @@ export const EFFECT_IDS = [
   'holy-flash',
   'slash',
   'blast',
+  'flame-bite',
+  'frost-bite',
+  'venom-bite',
 ] as const
 
 export type EffectId = (typeof EFFECT_IDS)[number]
@@ -88,6 +91,10 @@ export const EFFECTS: Record<EffectId, EffectStyle> = {
   'holy-flash': { motion: 'land', ms: 400 },
   slash: { motion: 'land', ms: 250 },
   blast: { motion: 'self', ms: 450 },
+  // The drakes' bites, played on the one bitten: a burst of fire, of frost, or of green venom.
+  'flame-bite': { motion: 'land', ms: 400 },
+  'frost-bite': { motion: 'land', ms: 400 },
+  'venom-bite': { motion: 'land', ms: 400 },
 }
 
 /** While an effect flies (or a beam crackles), each of its frames shows this long, looping. */
@@ -124,6 +131,10 @@ export const ENEMY_ATTACK_EFFECTS: Partial<Record<string, EffectId>> = {
   automaton_archer: 'arrow',
   automaton_rifleman: 'bullet',
   automaton_mortarman: 'mortar-shell',
+  // The drakes bite (see the drakes in src/config/enemies.ts).
+  fire_drake: 'flame-bite',
+  ice_drake: 'frost-bite',
+  poison_drake: 'venom-bite',
 }
 
 /** What every attack without its own effect shows. */

@@ -10,6 +10,7 @@
 import type { Supplies } from '../map/resources'
 import type { TroopCounts } from '../config/troops'
 import { tileKey, type BattleMap, type Tile } from './grid'
+import { canFly } from './flying'
 import { currentMoveRange } from './haste'
 import type { IceTile } from './iceWall'
 import type { PendingParry } from './parry'
@@ -141,7 +142,7 @@ export function addLog(battle: Battle, ...lines: string[]): Battle {
  * cart or door, see structures.ts), and it can't stop on a tile where someone else is standing.
  */
 export function moveTargets(battle: Battle, unit: BattleUnit, moveRange: number = currentMoveRange(unit)): Reachable {
-  const reachable = findReachable(battle.map, unit.tile, moveRange, (tile) => isBlockedFor(battle, tile, unit))
+  const reachable = findReachable(battle.map, unit.tile, moveRange, (tile) => isBlockedFor(battle, tile, unit), canFly(unit))
   return withoutTakenEnds(battle, reachable, unit)
 }
 

@@ -14,15 +14,17 @@ export type Reachable = Map<string, Tile[]>
  * Every tile a unit can walk to in at most `moveRange` steps, with the
  * shortest path to each. Walls and tiles where `isBlocked` says true can't
  * be walked through. The start tile is always included (a move of 0).
+ * With `flies` (a drake, see flying.ts), mountains and lakes don't block it.
  */
 export function findReachable(
   map: BattleMap,
   start: Tile,
   moveRange: number,
   isBlocked: (tile: Tile) => boolean,
+  flies = false,
 ): Reachable {
   const paths: Reachable = new Map([[tileKey(start), [start]]])
-  const isTerrainBlocked = terrainBlocker(map)
+  const isTerrainBlocked = terrainBlocker(map, flies)
   let frontier = [start]
   for (let step = 0; step < moveRange; step++) {
     const nextFrontier: Tile[] = []
@@ -71,10 +73,17 @@ function openNeighbors(map: BattleMap, tile: Tile, isBlocked: (tile: Tile) => bo
  * (Same answer as isBlocked in grid.ts.) isBlocked looks through the map's lists every time it's asked,
  * which adds up on a big map (a search asks about every tile, 4 times over).
  * So the blocked tiles are put in a Set once, and each question is then one lookup.
+ * For a flyer (`flies`, see flying.ts) only the village wall counts: it flies over mountains and lakes.
  */
-export function terrainBlocker(map: BattleMap): (tile: Tile) => boolean {
-  const blocked = new Set([...map.walls, ...map.lakes, ...(map.ramparts ?? [])].map(tileKey))
+export function terrainBlocker(map: BattleMap, flies = false): (tile: Tile) => boolean {
+  const blocked = new Set(blockingTerrain(map, flies).map(tileKey))
   return (tile) => blocked.has(tileKey(tile))
+}
+
+/** The tiles nobody can walk onto: mountains, lakes and a village's wall. Flyers only mind the wall. */
+function blockingTerrain(map: BattleMap, flies: boolean): Tile[] {
+  const ramparts = map.ramparts ?? []
+  return flies ? ramparts : [...map.walls, ...map.lakes, ...ramparts]
 }
 
 /**

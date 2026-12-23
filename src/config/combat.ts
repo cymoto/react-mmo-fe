@@ -43,3 +43,10 @@ export const PARRY_MIN_ARROW_SECONDS = 0.7
  */
 export const POISON_TURNS = 3
 export const POISON_HP_SHARE = 0.1
+/**
+ * Slow (the ice drake's frost bite, see src/battle/slow.ts): a slowed unit walks
+ * SLOW_MOVE_CUT fewer tiles (never below 0) for SLOW_TURNS of its turns after the
+ * bite. A new bite while slowed only starts it over (it doesn't stack). First guesses.
+ */
+export const SLOW_MOVE_CUT = 2
+export const SLOW_TURNS = 1
