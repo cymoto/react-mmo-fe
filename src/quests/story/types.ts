@@ -53,6 +53,17 @@ export interface StoryEvent {
   twin?: string
   /** The event only comes up for a party where this is true. */
   requires?: Condition
+  /**
+   * Which bosses the event is for: villain names (like "Naeruhn"), villain tags
+   * (like "dragon"), or "any". Missing means any boss (see forVillain.ts).
+   */
+  bosses?: string[]
+  /**
+   * The minion family the event is about, like "skeletons" or "drakes". It only
+   * comes up for villains whose quests use that family. Missing means no family:
+   * the event suits every villain.
+   */
+  family?: string
   choices: StoryChoice[]
 }
 
@@ -86,6 +97,8 @@ export interface StoryLibrary {
   rules: SharedRule[]
   /** Each villain's tags. Events sharing one with the quest's villain come up more often. */
   villainTags: Record<string, string[]>
+  /** The minion families each villain's quests use, like ["skeletons", "golems", "drakes"]. Villains not listed use DEFAULT_FAMILIES. */
+  villainFamilies: Record<string, string[]>
   villains: string[]
   /** Town names for the {place} blank. */
   places: string[]

@@ -39,6 +39,7 @@ export function makeTestLibrary(overrides: Partial<StoryLibrary> = {}): StoryLib
     locations: [makeTestLocation()],
     rules,
     villainTags: {},
+    villainFamilies: {},
     villains: ['the Bone Abbot'],
     places: ['Ashmoor'],
     questNames: ['the stolen bell of {place}'],

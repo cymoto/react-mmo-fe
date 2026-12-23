@@ -34,9 +34,9 @@
       "weather": "fog, storms and cold",
       "needs_help": "someone in trouble",
       "guarded": "watched or defended",
-      "golem": "a golem of living rock",
+      "golem": "living stone: golems and their runes",
       "drake": "a drake (a small dragon)",
-      "dragon": "Naeruhn the dragon and his brood"
+      "dragon": "dragons, drakes and their nests"
     },
     "kind": {
       "obstacle": "stands in the way and must be dealt with",
@@ -440,10 +440,41 @@
       "machines"
     ],
     "Naeruhn": [
-      "undead",
-      "golem",
-      "drake",
       "dragon"
+    ]
+  },
+  "families": {
+    "skeletons": "skeletons and the other walking dead (bone hounds, necromancers, wraiths). The default for a villain with no families listed.",
+    "automatons": "Dr Warmachine's clockwork automatons",
+    "golems": "rock golems",
+    "drakes": "fire, ice and poison drakes"
+  },
+  "villainFamilies": {
+    "the Bone Abbot": [
+      "skeletons"
+    ],
+    "Lady Marrow": [
+      "skeletons"
+    ],
+    "the Grave Admiral": [
+      "skeletons"
+    ],
+    "King Ossian the Hollow": [
+      "skeletons"
+    ],
+    "the Rattling Bishop": [
+      "skeletons"
+    ],
+    "Mother Ossuary": [
+      "skeletons"
+    ],
+    "Dr Warmachine": [
+      "automatons"
+    ],
+    "Naeruhn": [
+      "skeletons",
+      "golems",
+      "drakes"
     ]
   }
 }

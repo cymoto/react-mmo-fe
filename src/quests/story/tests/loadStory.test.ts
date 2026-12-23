@@ -15,6 +15,7 @@ const pieces = {
   locations: [{ id: 'road', tags: ['road', 'cover'], words: { spot: ['by the road'], path: ['the road'], cover: ['ditches'] } }],
   rules: [{ id: 'leave_it', needs: ['discovery'], label: 'Leave it be', tags: ['leave'], chosen: ['You leave.'] }],
   villainTags: { 'the Bone Abbot': ['undead'] },
+  families: { skeletons: 'skeletons and other walking dead' },
 }
 
 /** One event that loads fine. Each test breaks one thing about it. */
@@ -36,7 +37,8 @@ describe('loadStory with the real content', () => {
   it('loads every event, location and shared choice with no problems', () => {
     const { library, problems } = loadStory(eventsFile, piecesFile)
     expect(problems).toEqual([])
-    expect(library.events).toHaveLength(53)
+    expect(library.events).toHaveLength(eventsFile.events.length)
+    expect(eventsFile.events.length).toBe(64)
     expect(library.locations).toHaveLength(10)
     expect(library.rules).toHaveLength(5)
     expect(library.villains.length).toBeGreaterThan(0)
@@ -117,6 +119,25 @@ describe('loadStory problems', () => {
 
   it('reports an event with no choices or more than 4', () => {
     expect(load({ ...goodEvent(), choices: [] }).problems).toEqual(['Event "good": needs 1 to 4 choices'])
+  })
+
+  it('keeps an event’s bosses list and minion family', () => {
+    const { library, problems } = load({ ...goodEvent(), bosses: ['the Bone Abbot', 'undead', 'any'], family: 'skeletons' })
+    expect(problems).toEqual([])
+    expect(library.events[0]).toMatchObject({ bosses: ['the Bone Abbot', 'undead', 'any'], family: 'skeletons' })
+  })
+
+  it('reports a boss that is no villain, villain tag or "any", and a family not on the list', () => {
+    const { library, problems } = load({ ...goodEvent(), bosses: ['the Bone Abot'], family: 'goblins' })
+    expect(library.events).toEqual([])
+    expect(problems).toEqual(['Event "good": unknown boss "the Bone Abot"', 'Event "good": unknown family "goblins"'])
+  })
+
+  it('reads each villain’s minion families, and reports a family not on the list', () => {
+    const withFamilies = { ...pieces, villainFamilies: { 'the Bone Abbot': ['skeletons', 'goblins'] } }
+    const { library, problems } = loadStory({ events: [], places: [], villains: ['the Bone Abbot'], quests: [] }, withFamilies)
+    expect(library.villainFamilies).toEqual({ 'the Bone Abbot': ['skeletons'] })
+    expect(problems).toEqual(['Villain "the Bone Abbot": unknown family "goblins"'])
   })
 
   it('reports a location without words for a blank', () => {

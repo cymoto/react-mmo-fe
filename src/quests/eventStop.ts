@@ -3,7 +3,7 @@
  * event (the last is the battle, see battleStop.ts).
  *
  * Setting one up takes four steps, each rolling the quest's dice:
- * 1. pick an event the party can meet (one not met yet, if any are left),
+ * 1. pick an event the party can meet on this villain's quest (one not met yet, if any are left),
  * 2. pick where it happens, among the locations it fits,
  * 3. fill in its words (the party's names, the place, the location's words),
  * 4. keep only the choices this party can take.
@@ -17,6 +17,7 @@ import { storyContextFor } from './questContext'
 import { composeEvent } from './story/composeEvent'
 import { checkCondition } from './story/conditions'
 import type { StoryContext } from './story/context'
+import { isForVillain, villainOf, type QuestVillain } from './story/forVillain'
 import { partyWords } from './story/party'
 import { groupOf, pickEvent } from './story/pickEvent'
 import { locationsFor, pickLocation } from './story/pickLocation'
@@ -25,7 +26,7 @@ import type { ComposedEvent, StoryEvent, StoryLibrary } from './story/types'
 /** Picks and sets up the event at the quest's next stop, and moves the quest's dice on. */
 export function setUpEventStop(quest: QuestBetweenStops, state: GameState, library: StoryLibrary): ActiveQuest {
   const ctx = storyContextFor(quest, state)
-  const pool = meetableEvents(library, ctx)
+  const pool = meetableEvents(library, ctx, villainOf(quest.villain, library))
   // Once every scene in the pool has been met, start over, so a short library still fills a quest.
   const usedGroups = freshGroupsLeft(pool, quest.usedGroups) ? quest.usedGroups : []
   // The "!" tells TypeScript these can't be undefined: the loader made sure every event fits a location.
@@ -43,14 +44,15 @@ export function setUpEventStop(quest: QuestBetweenStops, state: GameState, libra
   }
 }
 
-/** The library's events this party could meet right now (see canMeet), in file order. */
-function meetableEvents(library: StoryLibrary, ctx: StoryContext): StoryEvent[] {
-  return library.events.filter((event) => canMeet(event, ctx, library))
+/** The library's events this party could meet right now on this villain's quest (see canMeet), in file order. */
+function meetableEvents(library: StoryLibrary, ctx: StoryContext, villain: QuestVillain): StoryEvent[] {
+  return library.events.filter((event) => canMeet(event, ctx, library, villain))
 }
 
-/** The event is on, its "requires" (if any) holds for this party, and it fits some location. */
-function canMeet(event: StoryEvent, ctx: StoryContext, library: StoryLibrary): boolean {
+/** The event is on, it's meant for this villain, its "requires" (if any) holds for this party, and it fits some location. */
+function canMeet(event: StoryEvent, ctx: StoryContext, library: StoryLibrary, villain: QuestVillain): boolean {
   if (event.weight <= 0) return false
+  if (!isForVillain(event, villain)) return false
   if (event.requires && !checkCondition(event.requires, ctx)) return false
   return locationsFor(event, library.locations).length > 0
 }

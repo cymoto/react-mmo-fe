@@ -208,6 +208,7 @@
       "tags": [
         "person"
       ],
+      "family": "skeletons",
       "needs": [
         "crossing"
       ],
@@ -320,6 +321,7 @@
         "person",
         "needs_help"
       ],
+      "family": "skeletons",
       "needs": [
         "travelled"
       ],
@@ -430,6 +432,7 @@
         "person",
         "needs_help"
       ],
+      "family": "skeletons",
       "needs": [
         "travelled"
       ],
@@ -544,6 +547,7 @@
       "tags": [
         "cursed"
       ],
+      "family": "skeletons",
       "needs": [
         "high"
       ],
@@ -729,6 +733,7 @@
         "undead",
         "holy"
       ],
+      "family": "skeletons",
       "needs": [
         "has_entrance"
       ],
@@ -818,6 +823,7 @@
         "magic",
         "cursed"
       ],
+      "family": "skeletons",
       "needs": [
         "trees"
       ],
@@ -917,6 +923,7 @@
         "person",
         "needs_help"
       ],
+      "family": "skeletons",
       "needs": [
         "travelled"
       ],
@@ -1035,6 +1042,7 @@
         "person",
         "needs_help"
       ],
+      "family": "skeletons",
       "needs": [
         "travelled"
       ],
@@ -1132,6 +1140,7 @@
         "weather",
         "undead"
       ],
+      "family": "skeletons",
       "needs": [
         "wild"
       ],
@@ -1226,6 +1235,7 @@
       "tags": [
         "undead"
       ],
+      "family": "skeletons",
       "forbids": [
         "underground"
       ],
@@ -1409,6 +1419,7 @@
         "holy",
         "treasure"
       ],
+      "family": "skeletons",
       "needs": [
         "holy_ground"
       ],
@@ -1503,6 +1514,7 @@
       "tags": [
         "beast"
       ],
+      "family": "skeletons",
       "needs": [
         "wild"
       ],
@@ -1694,6 +1706,7 @@
       "image": "bell",
       "kind": "discovery",
       "tags": [],
+      "family": "skeletons",
       "forbids": [
         "underground",
         "water"
@@ -1799,6 +1812,7 @@
       "tags": [
         "person"
       ],
+      "family": "skeletons",
       "needs": [
         "graves"
       ],
@@ -1878,6 +1892,7 @@
       "tags": [
         "person"
       ],
+      "family": "skeletons",
       "needs": [
         "graves"
       ],
@@ -1970,6 +1985,7 @@
       "tags": [
         "undead"
       ],
+      "family": "skeletons",
       "needs": [
         "travelled"
       ],
@@ -2164,6 +2180,7 @@
       "tags": [
         "person"
       ],
+      "family": "skeletons",
       "needs": [
         "settlement"
       ],
@@ -2386,6 +2403,7 @@
         "magic",
         "undead"
       ],
+      "family": "skeletons",
       "needs": [
         "water"
       ],
@@ -2498,6 +2516,7 @@
         "undead",
         "magic"
       ],
+      "family": "skeletons",
       "needs": [
         "underground"
       ],
@@ -2614,6 +2633,7 @@
         "undead",
         "guarded"
       ],
+      "family": "skeletons",
       "needs": [
         "high"
       ],
@@ -2715,6 +2735,7 @@
         "undead",
         "guarded"
       ],
+      "family": "skeletons",
       "needs": [
         "open"
       ],
@@ -3175,6 +3196,7 @@
       "tags": [
         "weather"
       ],
+      "family": "skeletons",
       "needs": [
         "high"
       ],
@@ -3387,6 +3409,7 @@
         "needs_help",
         "holy"
       ],
+      "family": "skeletons",
       "forbids": [
         "underground"
       ],
@@ -3491,6 +3514,7 @@
         "undead",
         "treasure"
       ],
+      "family": "skeletons",
       "needs": [
         "sea"
       ],
@@ -3701,6 +3725,7 @@
       "tags": [
         "undead"
       ],
+      "family": "skeletons",
       "needs": [
         "travelled"
       ],
@@ -3790,6 +3815,7 @@
       "tags": [
         "undead"
       ],
+      "family": "skeletons",
       "needs": [
         "travelled"
       ],
@@ -3982,6 +4008,7 @@
         "undead",
         "treasure"
       ],
+      "family": "skeletons",
       "needs": [
         "underground"
       ],
@@ -4070,6 +4097,7 @@
         "undead",
         "magic"
       ],
+      "family": "skeletons",
       "needs": [
         "graves"
       ],
@@ -4182,6 +4210,7 @@
       "tags": [
         "undead"
       ],
+      "family": "skeletons",
       "needs": [
         "castle"
       ],
@@ -4952,6 +4981,7 @@
       "tags": [
         "beast"
       ],
+      "family": "skeletons",
       "needs": [],
       "requires": {
         "hasTag": "wolf_friends"
@@ -5010,6 +5040,7 @@
       "tags": [
         "undead"
       ],
+      "family": "skeletons",
       "needs": [],
       "requires": {
         "hasTag": "skeleton_scout"
@@ -5080,6 +5111,7 @@
       "tags": [
         "undead"
       ],
+      "family": "skeletons",
       "needs": [],
       "requires": {
         "hasTag": "spared_deserter"
@@ -5192,6 +5224,925 @@
       ],
       "setup": "The cart is clean now, and loaded with fresh goods from {place}.",
       "aftermath": "The merchant's cart rattles off in the other direction."
+    },
+    {
+      "id": "automaton_herald",
+      "title": "Automaton herald",
+      "mood": "day",
+      "timeOfDay": "day",
+      "image": "herald",
+      "kind": "obstacle",
+      "tags": [
+        "machines"
+      ],
+      "family": "automatons",
+      "bosses": [
+        "machines"
+      ],
+      "forbids": [
+        "underground"
+      ],
+      "text": "Something clanks along {path}: a brass automaton rolling on an iron ball, with a herald's horn bolted to its chest. It stops, whirs, and plays a message. {villain} challenges you to come and fight.",
+      "choices": [
+        {
+          "label": "Accept the challenge",
+          "tags": [
+            "honor",
+            "brave"
+          ],
+          "chosen": [
+            "The herald clicks, bows stiffly and rolls away. {villain} will be waiting, and is a little overconfident.",
+            {
+              "spawn": "automaton_archer",
+              "count": 2
+            },
+            {
+              "boss": -15
+            }
+          ],
+          "outvoted": [
+            "{voter} raps on its brass head as it leaves."
+          ]
+        },
+        {
+          "label": "Smash the herald",
+          "tags": [
+            "bold"
+          ],
+          "chosen": [
+            "A few blows and it falls apart in a spray of springs. One fewer machine to fight, and {villain} will hear about it.",
+            {
+              "remove": "automaton",
+              "count": 1
+            },
+            {
+              "boss": 10
+            },
+            {
+              "enemyAttack": 10
+            }
+          ],
+          "outvoted": [
+            "{voter} pockets a spring on the way past."
+          ]
+        },
+        {
+          "label": "Open it up and read its gears",
+          "tags": [
+            "cautious",
+            "sneaky"
+          ],
+          "requires": {
+            "stat": "INT",
+            "atLeast": 5
+          },
+          "chosen": [
+            "{best_INT} pries off the back plate. The gears give away how {villain}'s machines march: slow to start, and stiff in the cold.",
+            {
+              "fight": "slow"
+            },
+            {
+              "enemyAttack": -5
+            }
+          ],
+          "outvoted": [
+            "{voter} copies the gear pattern into a notebook."
+          ]
+        }
+      ],
+      "setup": "A small brass plate on its back reads: Property of {villain}. Do not oil.",
+      "aftermath": "The party can still hear the herald's tinny horn far down the road."
+    },
+    {
+      "id": "clockwork_patrol",
+      "title": "Clockwork patrol",
+      "mood": "day",
+      "timeOfDay": "day",
+      "image": "watchtower",
+      "kind": "obstacle",
+      "tags": [
+        "machines",
+        "guarded"
+      ],
+      "family": "automatons",
+      "needs": [
+        "open"
+      ],
+      "forbids": [
+        "settlement"
+      ],
+      "text": "A line of automatons rolls along {path} in perfect step, crossbows ticking as they turn. They haven't seen you yet.",
+      "choices": [
+        {
+          "label": "Sneak past",
+          "tags": [
+            "sneaky",
+            "cautious"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "stat": "AGI",
+                "atLeast": 4
+              },
+              "then": [
+                "The automatons tick past without turning their heads.",
+                {
+                  "fight": "headstart"
+                }
+              ],
+              "else": [
+                "A brass head swivels your way. The patrol follows you all the way to the fight.",
+                {
+                  "spawn": "automaton_archer",
+                  "count": 2
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voters} wanted to run for it. They still do."
+          ]
+        },
+        {
+          "label": "Throw mud in their gears",
+          "tags": [
+            "nature",
+            "bold"
+          ],
+          "chosen": [
+            "{voters} pelt the patrol with mud. The gears grind and slow, but the machines turn and fire.",
+            {
+              "hurt": 6,
+              "to": "random"
+            },
+            {
+              "fight": "slow"
+            }
+          ],
+          "outvoted": [
+            "{voter} wipes the mud off their hands."
+          ]
+        },
+        {
+          "label": "Fight them head on",
+          "tags": [
+            "brave"
+          ],
+          "chosen": [
+            "Steel rings on brass. The patrol breaks apart, and {voters} feel stronger for it.",
+            {
+              "hurt": 5,
+              "to": "party"
+            },
+            {
+              "remove": "automaton_archer",
+              "count": 2
+            },
+            {
+              "stat": "STR",
+              "add": 1,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voter} kicks a dented helmet into the ditch."
+          ]
+        }
+      ],
+      "setup": "Their joints squeal. Nobody has oiled them in weeks.",
+      "aftermath": "Bits of brass glint in the grass behind the party."
+    },
+    {
+      "id": "broken_automaton",
+      "title": "A broken automaton",
+      "mood": "day",
+      "timeOfDay": "day",
+      "image": "forge",
+      "kind": "discovery",
+      "tags": [
+        "machines",
+        "needs_help"
+      ],
+      "family": "automatons",
+      "needs": [
+        "road"
+      ],
+      "text": "An automaton lies tipped over beside {path}. The iron ball it rolls on is cracked, and its eyes flicker as it tries to right itself.",
+      "choices": [
+        {
+          "label": "Mend it",
+          "tags": [
+            "mercy"
+          ],
+          "requires": {
+            "stat": "INT",
+            "atLeast": 5
+          },
+          "chosen": [
+            "{best_INT} hammers the ball back into shape. The automaton beeps, rolls off toward {villain}'s lines, and starts arguing with the others.",
+            {
+              "remove": "automaton",
+              "count": 1
+            },
+            {
+              "enemyAttack": -5
+            }
+          ],
+          "outvoted": [
+            "{voter} hands over a spare bolt."
+          ]
+        },
+        {
+          "label": "Strip it for parts",
+          "tags": [
+            "greed"
+          ],
+          "chosen": [
+            "Its powder chamber still holds a charge, and its brass plates will sell.",
+            {
+              "gainSupplies": "gunpowder",
+              "amount": 3
+            },
+            {
+              "copper": 60
+            }
+          ],
+          "outvoted": [
+            "{voter} keeps one of its glass eyes."
+          ]
+        }
+      ],
+      "setup": "Its chest plate is stamped with {villain}'s mark.",
+      "aftermath": "Behind the party, the broken ball rolls slowly down the road."
+    },
+    {
+      "id": "warmachine_workshop",
+      "title": "{villain}'s workshop",
+      "mood": "day",
+      "timeOfDay": "day",
+      "image": "forge",
+      "kind": "obstacle",
+      "tags": [
+        "machines",
+        "treasure"
+      ],
+      "family": "automatons",
+      "bosses": [
+        "Dr Warmachine"
+      ],
+      "needs": [
+        "has_entrance"
+      ],
+      "text": "Smoke pours from a workshop {spot}. Inside, half-built automatons hang from chains, and a furnace roars with nobody watching it.",
+      "choices": [
+        {
+          "label": "Sabotage the half-built machines",
+          "tags": [
+            "sneaky"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "stat": "INT",
+                "atLeast": 4
+              },
+              "then": [
+                "{best_INT} swaps a dozen gears around. The machines that roll out tomorrow will not fight well.",
+                {
+                  "enemyAttack": -15
+                },
+                {
+                  "boss": -5
+                }
+              ],
+              "else": [
+                "A gear springs loose with a loud clang. Alarms ring, and two finished automatons roll out after you.",
+                {
+                  "spawn": "automaton",
+                  "count": 2
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voter} keeps watch at the door."
+          ]
+        },
+        {
+          "label": "Smash the furnace",
+          "tags": [
+            "bold",
+            "brave"
+          ],
+          "chosen": [
+            "The furnace cracks and the workshop fills with steam. {voters} are scalded, but nothing more gets built here.",
+            {
+              "hurt": 8,
+              "to": "voters"
+            },
+            {
+              "enemyHp": -10
+            },
+            {
+              "boss": -10
+            }
+          ],
+          "outvoted": [
+            "{voter} wraps a burnt hand in a rag."
+          ]
+        },
+        {
+          "label": "Steal the blueprints",
+          "tags": [
+            "greed"
+          ],
+          "chosen": [
+            "The drawings are worth a fortune to the right buyer. {villain} will want them back.",
+            {
+              "copper": 150
+            },
+            {
+              "spawn": "automaton_rifleman",
+              "count": 1
+            }
+          ],
+          "outvoted": [
+            "{voter} rolls up a blueprint and tucks it away."
+          ]
+        }
+      ],
+      "setup": "A chalkboard by the door lists tomorrow's work in tiny, angry handwriting.",
+      "aftermath": "Behind the party, the workshop's chimney coughs one last cloud of smoke."
+    },
+    {
+      "id": "drake_herald",
+      "title": "Drake herald",
+      "mood": "day",
+      "timeOfDay": "day",
+      "image": "herald",
+      "kind": "obstacle",
+      "tags": [
+        "dragon",
+        "beast"
+      ],
+      "family": "drakes",
+      "bosses": [
+        "dragon"
+      ],
+      "forbids": [
+        "underground"
+      ],
+      "text": "A drake lands on {path} with a thud, a scroll clamped in its jaws. It drops the scroll at {voter}'s feet and hisses. {villain} challenges you to come and fight.",
+      "choices": [
+        {
+          "label": "Accept the challenge",
+          "tags": [
+            "honor",
+            "brave"
+          ],
+          "chosen": [
+            "The drake snorts a puff of smoke and flies off. {villain} will be waiting, and thinks little of you.",
+            {
+              "spawn": "fire_drake",
+              "count": 1
+            },
+            {
+              "boss": -15
+            }
+          ],
+          "outvoted": [
+            "{voter} keeps the scorched scroll."
+          ]
+        },
+        {
+          "label": "Drive it off",
+          "tags": [
+            "bold"
+          ],
+          "chosen": [
+            "{voters} chase it into the sky with spears and stones. One fewer drake to face, and {villain} will be furious.",
+            {
+              "remove": "fire_drake",
+              "count": 1
+            },
+            {
+              "boss": 10
+            },
+            {
+              "enemyAttack": 10
+            }
+          ],
+          "outvoted": [
+            "{voter} throws one last stone after it."
+          ]
+        },
+        {
+          "label": "Feed it and win its trust",
+          "tags": [
+            "nature",
+            "mercy"
+          ],
+          "requires": {
+            "stat": "WIS",
+            "atLeast": 5
+          },
+          "chosen": [
+            "{best_WIS} tosses it some dried meat. The drake eats, purrs like a kettle, and shows you how drakes hunt: they dive at whoever looks weakest. You'll be ready for the first dive.",
+            {
+              "fight": "shield"
+            }
+          ],
+          "outvoted": [
+            "{voter} keeps a hand on their weapon the whole time."
+          ]
+        }
+      ],
+      "setup": "The scroll is scorched at the edges and smells of smoke.",
+      "aftermath": "A thin trail of smoke marks where the drake flew off."
+    },
+    {
+      "id": "drake_nest",
+      "title": "Drake nest",
+      "mood": "day",
+      "timeOfDay": "day",
+      "image": "rockslide",
+      "kind": "discovery",
+      "tags": [
+        "dragon",
+        "treasure"
+      ],
+      "family": "drakes",
+      "needs": [
+        "high"
+      ],
+      "text": "On a ledge above {path} sits a nest of charred branches with three warm eggs in it. Their shells glow faintly orange.",
+      "choices": [
+        {
+          "label": "Take the eggs",
+          "tags": [
+            "greed"
+          ],
+          "chosen": [
+            "The eggs will sell for a fortune. Somewhere above, a furious screech answers.",
+            {
+              "copper": 200
+            },
+            {
+              "spawn": "fire_drake",
+              "count": 1
+            }
+          ],
+          "outvoted": [
+            "{voter} keeps watching the sky."
+          ]
+        },
+        {
+          "label": "Smash the eggs",
+          "tags": [
+            "bold"
+          ],
+          "chosen": [
+            "Fewer drakes will fly for {villain}. It's grim work, and nobody feels good about it.",
+            {
+              "remove": "fire_drake",
+              "count": 1
+            },
+            {
+              "stat": "FAI",
+              "add": -1,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voter} looks away."
+          ]
+        }
+      ],
+      "setup": "The rocks around the nest are still hot. The mother can't be far.",
+      "aftermath": "The party keeps one eye on the sky for the next mile."
+    },
+    {
+      "id": "ice_drake_roost",
+      "title": "Ice drake's roost",
+      "mood": "day",
+      "timeOfDay": "day",
+      "image": "frozen_lake",
+      "kind": "obstacle",
+      "tags": [
+        "dragon",
+        "weather"
+      ],
+      "family": "drakes",
+      "needs": [
+        "water"
+      ],
+      "forbids": [
+        "sea"
+      ],
+      "text": "Frost creeps over the water {spot}. On a rock in the middle, an ice drake sleeps, breathing out little clouds of snow.",
+      "choices": [
+        {
+          "label": "Sneak past while it sleeps",
+          "tags": [
+            "sneaky",
+            "cautious"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "stat": "AGI",
+                "atLeast": 4
+              },
+              "then": [
+                "Nobody slips on the frost. The drake sleeps on.",
+                {
+                  "fight": "headstart"
+                }
+              ],
+              "else": [
+                "{voter} slips on the frost with a crash. The drake opens one eye and follows you.",
+                {
+                  "spawn": "ice_drake",
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voters} tiptoe the whole way."
+          ]
+        },
+        {
+          "label": "Attack it while it sleeps",
+          "tags": [
+            "bold",
+            "brave"
+          ],
+          "chosen": [
+            "The drake wakes screaming and claws at you before it flees. Its frost clings to {voter}.",
+            {
+              "remove": "ice_drake",
+              "count": 1
+            },
+            {
+              "hurt": 6,
+              "to": "random"
+            },
+            {
+              "buffNextBattle": "AGI",
+              "add": -1,
+              "to": "random"
+            }
+          ],
+          "outvoted": [
+            "{voter} stamps their feet to keep warm."
+          ]
+        },
+        {
+          "label": "Light fires to warm the way",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "The fires keep the frost off you, but the smoke carries. {villain}'s drakes will know you're coming.",
+            {
+              "heal": 8,
+              "to": "party"
+            },
+            {
+              "enemyHp": 10
+            }
+          ],
+          "outvoted": [
+            "{voter} warms their hands one last time."
+          ]
+        }
+      ],
+      "setup": "Every breath it takes freezes another ring of water around its rock.",
+      "aftermath": "The frost on the party's cloaks takes an hour to melt."
+    },
+    {
+      "id": "poisoned_water",
+      "title": "Poisoned water",
+      "mood": "day",
+      "timeOfDay": "day",
+      "image": "fog",
+      "kind": "obstacle",
+      "tags": [
+        "dragon",
+        "cursed"
+      ],
+      "family": "drakes",
+      "needs": [
+        "wild",
+        "water"
+      ],
+      "text": "The water {spot} has turned green and foul. Dead fish float on top, and a poison drake's tracks run along the bank.",
+      "choices": [
+        {
+          "label": "Follow the tracks and catch it",
+          "tags": [
+            "bold",
+            "scout"
+          ],
+          "chosen": [
+            "You catch the poison drake drinking. It fights back, and its bite burns.",
+            {
+              "remove": "poison_drake",
+              "count": 1
+            },
+            {
+              "hurt": 8,
+              "to": "random"
+            }
+          ],
+          "outvoted": [
+            "{voter} scrubs their boots in clean sand."
+          ]
+        },
+        {
+          "label": "Cleanse the water",
+          "tags": [
+            "holy",
+            "mercy"
+          ],
+          "requires": {
+            "stat": "FAI",
+            "atLeast": 5
+          },
+          "chosen": [
+            "{best_FAI} prays over the water until it runs clear. Everyone drinks deep and feels tougher for it.",
+            {
+              "heal": 12,
+              "to": "party"
+            },
+            {
+              "buffNextBattle": "DEF",
+              "add": 1,
+              "to": "party"
+            }
+          ],
+          "outvoted": [
+            "{voter} fills a flask from the clean water."
+          ]
+        },
+        {
+          "label": "Go the long way around",
+          "tags": [
+            "cautious",
+            "leave"
+          ],
+          "chosen": [
+            "The long way costs hours, and the drakes find you first.",
+            {
+              "fight": "ambush"
+            }
+          ],
+          "outvoted": [
+            "{voters} hold their noses until the smell fades."
+          ]
+        }
+      ],
+      "setup": "A sickly smell hangs over everything.",
+      "aftermath": "The smell stays in the party's clothes for the rest of the day."
+    },
+    {
+      "id": "dormant_golem",
+      "title": "The dormant golem",
+      "mood": "day",
+      "timeOfDay": "day",
+      "image": "mine",
+      "kind": "discovery",
+      "tags": [
+        "golem",
+        "magic"
+      ],
+      "family": "golems",
+      "weight": 2,
+      "needs": [
+        "rocky"
+      ],
+      "text": "What looks like a pile of boulders {spot} is a golem, sitting very still. A glowing rune is carved into its chest.",
+      "choices": [
+        {
+          "label": "Scratch out the rune",
+          "tags": [
+            "sneaky",
+            "cautious"
+          ],
+          "requires": {
+            "stat": "INT",
+            "atLeast": 5
+          },
+          "chosen": [
+            "{best_INT} carefully scratches through one line of the rune. The glow goes out for good. One fewer golem for {villain}.",
+            {
+              "remove": "golem",
+              "count": 1
+            },
+            {
+              "stat": "INT",
+              "add": 1,
+              "to": "best_INT"
+            }
+          ],
+          "outvoted": [
+            "{voter} holds the lantern steady."
+          ]
+        },
+        {
+          "label": "Wake it and fight it",
+          "tags": [
+            "brave",
+            "bold"
+          ],
+          "chosen": [
+            "The golem rises slowly and swings like a falling cliff. It's slow, and {voters} learn how to dodge it before it crumbles.",
+            {
+              "hurt": 10,
+              "to": "random"
+            },
+            {
+              "stat": "AGI",
+              "add": 1,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voter} keeps a chunk of it as a souvenir."
+          ]
+        }
+      ],
+      "setup": "Moss grows on its shoulders. It hasn't moved in years.",
+      "aftermath": "The ground hums faintly under the party's feet for a mile."
+    },
+    {
+      "id": "stone_guardians",
+      "title": "Stone guardians",
+      "mood": "day",
+      "timeOfDay": "day",
+      "image": "spear_wall",
+      "kind": "obstacle",
+      "tags": [
+        "golem",
+        "guarded"
+      ],
+      "family": "golems",
+      "weight": 2,
+      "needs": [
+        "has_entrance"
+      ],
+      "forbids": [
+        "settlement"
+      ],
+      "text": "Two golems with stone shields stand on either side of the way through {spot}. They don't move, but their eyes follow you.",
+      "choices": [
+        {
+          "label": "Answer the riddle",
+          "tags": [
+            "cautious"
+          ],
+          "requires": {
+            "stat": "WIS",
+            "atLeast": 5
+          },
+          "chosen": [
+            "{best_WIS} answers the riddle carved over the gate. The guardians step aside and bow.",
+            {
+              "fight": "headstart"
+            },
+            {
+              "stat": "WIS",
+              "add": 1,
+              "to": "best_WIS"
+            }
+          ],
+          "outvoted": [
+            "{voter} is still working out the riddle."
+          ]
+        },
+        {
+          "label": "Force your way through",
+          "tags": [
+            "brave"
+          ],
+          "chosen": [
+            "The guardians are slow but very hard to hurt. You get past, battered, and one of them follows.",
+            {
+              "hurt": 8,
+              "to": "party"
+            },
+            {
+              "spawn": "golem_guardian",
+              "count": 1
+            }
+          ],
+          "outvoted": [
+            "{voter} rubs a bruised shoulder."
+          ]
+        },
+        {
+          "label": "Climb over the wall",
+          "tags": [
+            "sneaky"
+          ],
+          "requires": {
+            "stat": "AGI",
+            "atLeast": 4
+          },
+          "chosen": [
+            "{best_AGI} finds a way over the wall and lets the others down on a rope. The guardians never turn around.",
+            {
+              "buffNextBattle": "AGI",
+              "add": 1,
+              "to": "best_AGI"
+            }
+          ],
+          "outvoted": [
+            "{voter} coils the rope back up."
+          ]
+        }
+      ],
+      "setup": "Words are carved over the gate: Only the wise may pass.",
+      "aftermath": "The guardians' eyes glow after the party for a long time."
+    },
+    {
+      "id": "ridge_gunners",
+      "title": "Gunners on the ridge",
+      "mood": "day",
+      "timeOfDay": "day",
+      "image": "rockslide",
+      "kind": "obstacle",
+      "tags": [
+        "golem",
+        "guarded"
+      ],
+      "family": "golems",
+      "weight": 2,
+      "needs": [
+        "high"
+      ],
+      "text": "Smoke puffs from the ridge above {path}. Golems with cannons built into their arms are lobbing stones at anything that moves.",
+      "choices": [
+        {
+          "label": "Run through under fire",
+          "tags": [
+            "bold"
+          ],
+          "chosen": [
+            "Stones crash all around. Everyone makes it through, bruised.",
+            {
+              "hurt": 6,
+              "to": "party"
+            }
+          ],
+          "outvoted": [
+            "{voter} shakes gravel out of their boots."
+          ]
+        },
+        {
+          "label": "Climb up and silence them",
+          "tags": [
+            "brave"
+          ],
+          "chosen": [
+            "The gunners can't aim at their own feet. {voters} topple one off the ridge.",
+            {
+              "remove": "golem_gunner",
+              "count": 1
+            },
+            {
+              "hurt": 5,
+              "to": "random"
+            }
+          ],
+          "outvoted": [
+            "{voter} watches the golem roll all the way down."
+          ]
+        },
+        {
+          "label": "Wait for them to run out of stones",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "By nightfall the gunners are out of stones and stomp off to fetch more. You rest and slip past, but {villain} has had time to get ready.",
+            {
+              "heal": 8,
+              "to": "party"
+            },
+            {
+              "enemyHp": 10
+            }
+          ],
+          "outvoted": [
+            "{voters} doze behind a boulder."
+          ]
+        }
+      ],
+      "setup": "Each shot shakes loose a little shower of gravel.",
+      "aftermath": "Craters dot the road behind the party."
     }
   ],
   "places": [
