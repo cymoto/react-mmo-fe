@@ -1,22 +1,21 @@
 import { useState, type CSSProperties } from 'react'
-import { ArmoryScreen } from './ArmoryScreen'
-import { BarracksScreen } from './BarracksScreen'
-import { HomeScreen } from './HomeScreen'
-import { InnScreen } from './InnScreen'
-import { MagicAcademyScreen } from './MagicAcademyScreen'
-import { MailScreen } from './MailScreen'
+import { ArmoryScreen } from './armory/ArmoryScreen'
+import { BarracksScreen } from './barracks/BarracksScreen'
+import { HomeScreen } from './home/HomeScreen'
+import { InnScreen } from './inn/InnScreen'
+import { MagicAcademyScreen } from './magicAcademy/MagicAcademyScreen'
+import { MailScreen } from './mail/MailScreen'
 import { unreadCount } from '../mail/inbox'
-import { QuestScreen } from './QuestScreen'
+import { QuestScreen } from './quests/QuestScreen'
 import { MapScreen } from './map/MapScreen'
-import { InfoScreen } from './InfoScreen'
-import { TempleScreen } from './TempleScreen'
-import { SaveBar } from './SaveBar'
-import { SettingsScreen } from './SettingsScreen'
-import { backgroundFor } from './backgroundFiles'
-import { tabLabel } from './tabLabel'
-import { CORNER_TABS, TAB_LAYOUT, tabIconUrl, type ScreenName, type TabGroup } from './tabLayout'
+import { InfoScreen } from './info/InfoScreen'
+import { TempleScreen } from './temple/TempleScreen'
+import { SaveBar } from './saving/SaveBar'
+import { SettingsScreen } from './settings/SettingsScreen'
+import { backgroundFor } from './art/backgroundFiles'
+import { CornerTabs, TabBar } from './tabs/TabBar'
+import type { ScreenName } from './tabs/tabLayout'
 import { useGame, type Game } from './useGame'
-import { classNames } from './classNames'
 
 /**
  * The whole page: the title, the tab bar and the current screen.
@@ -78,71 +77,4 @@ function CurrentScreen({ screen, game, onPick }: { screen: ScreenName; game: Gam
     case 'Settings':
       return <SettingsScreen game={game} />
   }
-}
-
-/**
- * The tab buttons, laid out as TAB_LAYOUT says (see tabLayout.ts): single tabs, and the
- * Unit management group with its own label around its tabs. The open tab is highlighted.
- */
-function TabBar({ current, onPick, unreadMail }: { current: ScreenName; onPick: (screen: ScreenName) => void; unreadMail: number }) {
-  return (
-    <nav className="tabs" aria-label="Screens">
-      {TAB_LAYOUT.map((item) =>
-        typeof item === 'string' ? (
-          <TabButton key={item} name={item} current={current} onPick={onPick} unreadMail={unreadMail} />
-        ) : (
-          <TabGroupBox key={item.group} group={item} current={current} onPick={onPick} unreadMail={unreadMail} />
-        ),
-      )}
-    </nav>
-  )
-}
-
-/** Info and Settings, on their own in the top right corner of the page. */
-function CornerTabs({ current, onPick }: { current: ScreenName; onPick: (screen: ScreenName) => void }) {
-  return (
-    <nav className="corner-tabs" aria-label="Info and settings">
-      {CORNER_TABS.map((name) => (
-        <TabButton key={name} name={name} current={current} onPick={onPick} unreadMail={0} />
-      ))}
-    </nav>
-  )
-}
-
-interface TabProps {
-  current: ScreenName
-  onPick: (screen: ScreenName) => void
-  unreadMail: number
-}
-
-/** A labeled box around a group of tabs, like Unit management. */
-function TabGroupBox({ group, ...tabProps }: TabProps & { group: TabGroup }) {
-  return (
-    <div className="tab-group" role="group" aria-label={group.group}>
-      <span className="tab-group-label">
-        <img className="tab-icon" src={tabIconUrl(group.group)} alt="" />
-        {group.group}
-      </span>
-      <div className="tab-group-tabs">
-        {group.screens.map((name) => (
-          <TabButton key={name} name={name} {...tabProps} />
-        ))}
-      </div>
-    </div>
-  )
-}
-
-/** One tab: its icon and name. The Mail tab shows how many letters are unread, like "Mail (2)". */
-function TabButton({ name, current, onPick, unreadMail }: TabProps & { name: ScreenName }) {
-  return (
-    <button
-      type="button"
-      className={classNames('tab', name === current && 'tab-active')}
-      aria-current={name === current ? 'page' : undefined}
-      onClick={() => onPick(name)}
-    >
-      <img className="tab-icon" src={tabIconUrl(name)} alt="" />
-      {tabLabel(name, unreadMail)}
-    </button>
-  )
 }

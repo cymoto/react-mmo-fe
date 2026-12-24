@@ -12,7 +12,7 @@ import { isAimed, SPELLS, type SpellId } from '../../battle/magic/spells'
 import { supplyCost } from '../../battle/party/supplies'
 import type { BattleUnit } from '../../battle/units'
 import { RESOURCE_LABELS } from '../../map/resources'
-import type { Mode, Move } from './battleModes'
+import type { Mode, Move } from './controls/battleModes'
 
 /** The parts of the controls the status line looks at. */
 export interface StatusInput {

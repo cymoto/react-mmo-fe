@@ -1,0 +1,268 @@
+/**
+ * useBattleControls: what the player is doing on the grid right now, and
+ * what each click and mouse move means. This is screen state only (not
+ * saved): the game rules only hear about finished commands like "move a1
+ * to 4,2" or "attack e3".
+ *
+ * The steps for one adventurer, like Fire Emblem (see battleModes.ts):
+ * 1. "moving": click an adventurer. Reachable tiles turn blue, and a gold
+ *    arrow follows the mouse. Click a blue tile (or the arrow's end) to walk.
+ * 2. "walking": the adventurer steps along the arrow, one tile at a time.
+ * 3. "acting": pick Attack, a spell, Wait, or Back (to take the move back).
+ *    Clicking a red (attackable) enemy attacks it straight away. Hovering a
+ *    button tints that move's range and lights up who it reaches (red for
+ *    enemies, green for allies). Escape takes the adventurer back to where they started.
+ * 4. "targeting": after picking Attack or a spell, click who it's for.
+ *    For an aimed spell (Fireball, Lightning Bolt) the tiles it can be aimed
+ *    at light up instead; hovering one shows what it would hit, and a click casts it.
+ *
+ * Casting a spell (not a miracle) doesn't go to the rules straight away: the
+ * casting card pops up first (CastCard.tsx), and when its game is done it
+ * sends the cast with how the game went (finishCast). While it's up, nothing
+ * else can be done.
+ *
+ * A normal attack with a ranged weapon (a bow, musket, mortar...) works the
+ * same way: the aiming card pops up first (AimCard.tsx), and when the shot is
+ * fired it sends the attack with where the crosshair was (finishShot). While
+ * it's up, nothing else can be done either, so Escape or End turn can't take back a bad shot.
+ *
+ * A normal attack with a melee weapon (a sword, axe, mace...) has the strike card
+ * (StrikeCard.tsx): a marker wanders along a green / yellow / red bar, and when it's
+ * stopped the attack is sent with where it stopped (finishStrike). It blocks the board the same way.
+ *
+ * Clicking an enemy (one you aren't attacking right then) shows its info
+ * on the right of the board. Hovering an enemy you can hit with an attack
+ * or spell shows the forecast: its dodge chance and the damage you'd do.
+ *
+ * While the parry arrow game is up (the enemy turn is paused), nothing else
+ * on the grid can be clicked; answerParry sends the arrows pressed.
+ *
+ * How it's split up: the deciding is done by plain functions in
+ * battleModes.ts (the next mode), battleTargets.ts (who can be hit) and
+ * clickDecision.ts (what a click means), and the commands it sends are built
+ * in battleActions.ts. The quick-time card waiting to be played is kept by
+ * useQuickTimeCards.ts, and the walk is stepped by useWalkingTimer.ts. This
+ * hook only holds the mode and sends actions to the rules.
+ */
+import { useState } from 'react'
+import { canCastAt } from '../../../battle/magic/aimedSpells'
+import { findUnit, moveTargets, type Battle } from '../../../battle/battleState'
+import type { Tile } from '../../../battle/grid'
+import type { Reachable } from '../../../battle/board/paths'
+import type { SpellId } from '../../../battle/magic/spells'
+import type { BattleUnit } from '../../../battle/units'
+import type { EquippedGear } from '../../../gear/gear'
+import type { Game } from '../../useGame'
+import { ownedAction, type BattleOwner } from '../battleOwner'
+import {
+  answerParryCommand,
+  cancelMoveCommand,
+  castAtCommand,
+  endTurnCommand,
+  moveCommand,
+  waitCommand,
+  walkCommand,
+  type SendBattleAction,
+} from './battleActions'
+import {
+  backToStart,
+  currentMode,
+  isMenuOpen,
+  previewing,
+  shownMove,
+  drawnTile,
+  idle,
+  menuUnitOf,
+  modeOffBoard,
+  modeOnHover,
+  startMoving,
+  stepBack,
+  type Mode,
+  type Move,
+} from './battleModes'
+import { aimingInfo, forecastAt, isFriendlyMove, livingEnemy, rangeTiles, targetIds, type Forecast } from './battleTargets'
+import { decideClick, type ClickCommand } from './clickDecision'
+import { gearInHand } from './gearInHand'
+import { useQuickTimeCards, type QuickTimeCards } from './useQuickTimeCards'
+import { useWalkingTimer } from './useWalkingTimer'
+
+/** Everything the battle screen's parts need: what to draw, and what to call on a click. The quick-time card fields come from QuickTimeCards. */
+export interface BattleControls extends Omit<QuickTimeCards, 'cardUp' | 'startCardFor' | 'startAimedCastCard'> {
+  mode: Mode
+  /** The unit the player is working with, if any. */
+  selected: BattleUnit | undefined
+  /** Where the selected adventurer can walk (empty unless picking a tile). */
+  reachable: Reachable
+  /** The gold arrow, tile by tile (empty when there's no arrow). */
+  arrow: Tile[]
+  /** Ids of the units the current move (or a normal attack while acting) can be used on. */
+  targets: Set<string>
+  /** Tile keys an aimed spell can be aimed at (empty unless aiming one). */
+  aimable: Set<string>
+  /** Tile keys the aimed spell would hit from the tile under the mouse. */
+  aimHits: Set<string>
+  /** Tile keys the hovered (or picked) move reaches, tinted on the board. Empty when no move is shown. */
+  range: Set<string>
+  /** True when that move is cast on your own side (its tint is green, not red). */
+  friendlyRange: boolean
+  /** The mouse came onto a menu button (its move), or left the buttons (null). */
+  previewMove: (move: Move | null) => void
+  /** Escape: take the adventurer back to where they started their walk, or let go. */
+  backToStart: () => void
+  /** The enemy (or cart, or gate door) the player clicked to look at, shown on the right. */
+  inspected: BattleUnit | undefined
+  /** Closes the enemy's info (clicking the enemy again opens it). */
+  stopInspecting: () => void
+  /** The hit under the mouse, while about to attack or cast on an enemy. */
+  forecast: Forecast | null
+  /** What an adventurer, troop or bandit on the grid is wearing (so they can be drawn in it), or null for any other enemy. */
+  gearOf: (unit: BattleUnit) => EquippedGear | null
+  /** Where to draw a unit: the walking adventurer is drawn partway along the arrow. */
+  drawnTile: (unit: BattleUnit) => Tile
+  hoverTile: (tile: Tile) => void
+  /** The mouse left the board: forget the tile it was on, so no forecast lingers. */
+  leaveBoard: () => void
+  clickTile: (tile: Tile) => void
+  /** Pick Attack or a spell from the menu. */
+  pickMove: (move: Move) => void
+  wait: () => void
+  /** Go back one step: from targeting to the menu, from the menu to before the move, or let go. */
+  back: () => void
+  endTurn: () => void
+  /** Sends the arrows pressed in the parry arrow game. */
+  answerParry: (keys: string[]) => void
+}
+
+/**
+ * `owner` says whose battle this is: the quest under way's or a garrison
+ * fight's (see battleOwner.ts). Every action sent names it, so the rules
+ * run the command on the right battle. Everything else works the same for both.
+ */
+export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle): BattleControls {
+  // `chosen` is the mode as last set by a click or a timer. It's checked against the battle
+  // on every draw (currentMode), since the battle can move on underneath it (a turn ends, someone falls).
+  const [chosen, setMode] = useState<Mode>(idle)
+  const [inspectedId, setInspectedId] = useState<string | null>(null)
+  const send: SendBattleAction = (command) => game.send(ownedAction(owner, command) as never)
+  // The casting, aiming or strike card waiting to be played. While one is up nobody is picked,
+  // so no menu shows and nothing on the grid reacts.
+  const cards = useQuickTimeCards(battle, send)
+  const mode = cards.cardUp ? idle() : currentMode(chosen, battle)
+  const selected = 'unit' in mode ? findUnit(battle, mode.unit) : undefined
+  const reachable: Reachable = mode.kind === 'moving' && selected ? moveTargets(battle, selected) : new Map()
+
+  useWalkingTimer(mode, setMode)
+
+  const targets = targetIds(battle, mode, selected)
+  const { aiming, aimable, aimHits, hovered } = aimingInfo(battle, mode, selected)
+
+  /** Casts the aimed spell at the tile if it can go there (after the casting game), and otherwise stays aiming. */
+  const aimAt = (unit: BattleUnit, spell: SpellId, tile: Tile) => {
+    if (!canCastAt(battle, unit, spell, tile)) return
+    if (!cards.startAimedCastCard(unit, spell, tile)) send(castAtCommand(unit.id, spell, tile))
+    setMode(idle())
+  }
+
+  /** Uses a move on a unit: a quick-time card first when the move has one, and otherwise (a miracle) straight away. */
+  const actOn = (unit: BattleUnit, move: Move, target: BattleUnit) => {
+    if (!cards.startCardFor(unit, move, target)) send(moveCommand(unit, move, target))
+    setMode(idle())
+  }
+
+  /** Does what decideClick said a click means. */
+  const carryOut = (command: ClickCommand) => {
+    switch (command.kind) {
+      case 'aim':
+        return aimAt(command.unit, command.spell, command.tile)
+      case 'walk':
+        // Sends the move, then shows the adventurer walking along the route.
+        send(walkCommand(command.unit.id, command.tile))
+        return setMode({ kind: 'walking', unit: command.unit.id, path: command.route, step: 0 })
+      case 'use':
+        return actOn(command.unit, command.move, command.target)
+      case 'inspect':
+        return setInspectedId(command.enemyId)
+      case 'pick':
+        return setMode(startMoving(command.unit))
+      case 'letGo':
+        return setMode(idle())
+      case 'ignore':
+        return
+    }
+  }
+
+  /** Changes the mode when there's a change to make (null means nothing changes). */
+  const changeMode = (next: Mode | null) => {
+    if (next) setMode(next)
+  }
+
+  /** Goes to the mode a step back says, first asking the rules to undo the walk when it says to. */
+  const goBack = (step: ReturnType<typeof stepBack>) => {
+    if (!step) return
+    if (step.cancelMoveOf) send(cancelMoveCommand(step.cancelMoveOf))
+    setMode(step.next)
+  }
+  const range = shownRange(battle, mode, selected)
+
+  return {
+    mode,
+    selected,
+    reachable,
+    arrow: mode.kind === 'moving' ? mode.path : [],
+    targets,
+    aimable,
+    aimHits,
+    range: range.tiles,
+    friendlyRange: range.friendly,
+    previewMove: (move) => setMode(previewing(mode, move)),
+    backToStart: () => goBack(backToStart(mode, selected)),
+    inspected: livingEnemy(battle, inspectedId),
+    stopInspecting: () => setInspectedId(null),
+    // An aimed spell shows its tiles instead of a forecast.
+    forecast: aiming ? null : forecastAt(battle, mode, selected, targets, hovered),
+    gearOf: (unit) => gearInHand(game, unit),
+    drawnTile: (unit) => drawnTile(mode, unit),
+    hoverTile: (tile) => changeMode(modeOnHover(mode, tile, selected, reachable)),
+    leaveBoard: () => changeMode(modeOffBoard(mode)),
+    clickTile: (tile) => carryOut(decideClick({ battle, mode, selected, reachable, targets, aiming }, tile)),
+    back: () => goBack(stepBack(mode)),
+    ...menuButtons(mode, send, setMode),
+    // End turn waits until the casting, aiming or strike card is done.
+    endTurn: () => {
+      if (cards.cardUp) return
+      send(endTurnCommand())
+      setMode(idle())
+    },
+    casting: cards.casting,
+    finishCast: cards.finishCast,
+    shot: cards.shot,
+    finishShot: cards.finishShot,
+    strike: cards.strike,
+    finishStrike: cards.finishStrike,
+  }
+}
+
+/**
+ * The range tint on the board: the tiles the move under the mouse (or the one picked) reaches,
+ * and whether it's cast on allies. Nothing while acting with no button hovered.
+ */
+function shownRange(battle: Battle, mode: Mode, unit: BattleUnit | undefined): { tiles: Set<string>; friendly: boolean } {
+  if (!unit || !isMenuOpen(mode) || (mode.kind === 'acting' && !mode.preview)) return { tiles: new Set(), friendly: false }
+  const move = shownMove(mode)
+  return { tiles: rangeTiles(battle, unit, move), friendly: isFriendlyMove(move) }
+}
+
+/** The menu's buttons: pick a move, wait, and answer the parry arrow game. (End turn is in the hook.) */
+function menuButtons(mode: Mode, send: SendBattleAction, setMode: (mode: Mode) => void) {
+  /** The adventurer whose menu is open, or null when no menu is open. */
+  const menuUnit = menuUnitOf(mode)
+  return {
+    pickMove: (move: Move) => 'unit' in mode && setMode({ kind: 'targeting', unit: mode.unit, move }),
+    wait: () => {
+      if (!menuUnit) return
+      send(waitCommand(menuUnit))
+      setMode(idle())
+    },
+    answerParry: (keys: string[]) => send(answerParryCommand(keys)),
+  }
+}

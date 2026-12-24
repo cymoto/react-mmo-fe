@@ -7,7 +7,9 @@
 import type { Battle } from '../../battle/battleState'
 import type { BattleUnit } from '../../battle/units'
 import { spellButtonLabel, supplyShortNote } from './battleText'
-import { hasAnyUse, type BattleControls, type Move } from './useBattleControls'
+import type { Move } from './controls/battleModes'
+import { hasAnyUse } from './controls/battleTargets'
+import type { BattleControls } from './controls/useBattleControls'
 
 export function ActionMenu({ unit, battle, controls }: { unit: BattleUnit; battle: Battle; controls: BattleControls }) {
   // The move picked and waiting for a target, which is drawn pressed in.

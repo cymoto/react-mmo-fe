@@ -7,9 +7,9 @@
  */
 import { isFrozen, type Convoy } from '../../map/convoys'
 import type { WorldMap } from '../../map/worldMap'
-import { secondsUntil, secondsUntilNextConvoy } from '../countdowns'
-import { formatDuration } from '../formatDuration'
-import { TroopCountIcons } from '../TroopPicture'
+import { secondsUntil, secondsUntilNextConvoy } from '../shared/text/countdowns'
+import { formatDuration } from '../shared/text/formatDuration'
+import { TroopCountIcons } from '../shared/TroopPicture'
 import { convoyOrigin } from './convoyText'
 import { CarriedAmounts } from './HeldAmounts'
 

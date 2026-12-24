@@ -14,9 +14,9 @@ import { useEffect, useReducer, useRef } from 'react'
 import { LOCAL_PLAYER, type Action } from '../core/actions'
 import { applyAction } from '../core/applyAction'
 import { createNewGame, type GameState } from '../core/gameState'
-import { loadFromBrowser, saveToBrowser } from './browserSave'
-import { useCloudSave, type CloudSave } from './useCloudSave'
-import { useEveryAndOnLeave } from './useEveryAndOnLeave'
+import { loadFromBrowser, saveToBrowser } from './saving/browserSave'
+import { useCloudSave, type CloudSave } from './saving/useCloudSave'
+import { useEveryAndOnLeave } from './saving/useEveryAndOnLeave'
 
 /** How often to check the clock and pay income. Shorter than a second so the counter never looks late. */
 const TICK_EVERY_MS = 250

@@ -5,8 +5,8 @@
  * know. Enemies have no gear or stats, so those parts are left out for them.
  */
 import type { UnitInfo, GearLine, InfoLine, SpellLine } from '../../battle/descriptions/unitInfo'
-import { gearArt, spellArt } from '../art'
-import { HeroPortrait } from '../HeroPortrait'
+import { gearArt, spellArt } from '../art/art'
+import { HeroPortrait } from '../shared/HeroPortrait'
 
 export function UnitInfoPopup({ info, enemy = false, onClose }: { info: UnitInfo; enemy?: boolean; onClose: () => void }) {
   return (

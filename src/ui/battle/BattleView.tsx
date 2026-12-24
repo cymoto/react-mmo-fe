@@ -20,13 +20,13 @@ import { ResourceAmounts } from '../map/ResourceIcon'
 import type { Game } from '../useGame'
 import { ActionMenu } from './ActionMenu'
 import type { BattleOwner } from './battleOwner'
-import { BattleBoard } from './BattleBoard'
-import { isMenuOpen } from './battleModes'
+import { BattleBoard } from './board/BattleBoard'
+import { isMenuOpen } from './controls/battleModes'
 import { enemyTurnOrderText, poolsText, statusLine } from './battleText'
 import { ForecastPopup } from './ForecastPopup'
 import { UnitInfoPopup } from './UnitInfoPopup'
-import { useBattleControls, type BattleControls } from './useBattleControls'
-import { useWindowKeyDown } from './useWindowKeyDown'
+import { useBattleControls, type BattleControls } from './controls/useBattleControls'
+import { useWindowKeyDown } from './minigames/useWindowKeyDown'
 
 /** How many log lines to show, newest last. */
 const LOG_SHOWN = 6
