@@ -48,6 +48,55 @@ export function leatherHelm(canvas, [hx, hy], look) {
   shine(canvas, hx - 5, hy - 7)
 }
 
+/**
+ * A snug hood (the combat suit's): rounded and close to the head instead of pointed,
+ * with a seam over the top, a dark opening with glinting eyes, and a neck wrap in the trim colour.
+ */
+export function snugHood(canvas, [hx, hy], look) {
+  canvas.ellipse(hx, hy - 0.5, 10.5, 10.5, look.main)
+  canvas.line([hx - 1, hy - 10], [hx - 1, hy - 4], 1, { ...look.main, base: look.main.shade, light: look.main.shade }, { edge: false })
+  canvas.ellipse(hx + 4, hy + 2, 5.5, 5.5, darkInside(look.main.edge))
+  glintingEyes(canvas, hx + 4, hy, look.eyes)
+  canvas.polygon([[hx - 8, hy + 8], [hx + 9, hy + 8], [hx + 7, hy + 11], [hx - 6, hy + 11]], look.trim)
+  shine(canvas, hx - 5, hy - 7)
+}
+
+/**
+ * A bandit's bandana: cloth tied round the head with two tails flying out the back,
+ * a dark gap for the eyes, a mask over the lower face, and a white print on the cloth.
+ */
+export function bandanaHead(canvas, [hx, hy], look) {
+  canvas.line([hx - 9, hy - 2], [hx - 14, hy - 6], 2.5, look.main)
+  canvas.line([hx - 9, hy], [hx - 14, hy + 3], 2, look.main)
+  canvas.ellipse(hx, hy, 10.5, 10, look.main)
+  canvas.rect(hx - 2, hy - 1, hx + 10, hy + 2, darkInside(look.main.edge))
+  glintingEyes(canvas, hx + 4, hy - 1, look.eyes)
+  canvas.dots([[hx - 4, hy - 6], [hx + 2, hy - 7], [hx + 6, hy - 4], [hx, hy + 6], [hx + 6, hy + 5]], look.trim.light)
+  shine(canvas, hx - 5, hy - 7)
+}
+
+/** A bandit scout's hood: the pointed hood, with its collar torn ragged and a scarf pulled over the face. */
+export function raggedHood(canvas, [hx, hy], look) {
+  hood(canvas, [hx, hy], look)
+  // Torn notches in the collar.
+  for (const dx of [-7, -2, 6]) canvas.dots([[hx + dx, hy + 12], [hx + dx + 1, hy + 12], [hx + dx, hy + 11]], null)
+  // The scarf across the mouth and nose, under the eyes.
+  canvas.rect(hx - 2, hy + 4, hx + 9, hy + 7, look.trim, { edge: false })
+  canvas.dots([[hx, hy + 5], [hx + 3, hy + 6], [hx + 6, hy + 5]], look.trim.shade)
+}
+
+/** A bandit brute's dented iron pot helm with rivets on the brim, over a dark face, with a shaggy fur collar under it. */
+export function potHelmAndFur(canvas, [hx, hy], look) {
+  canvas.ellipse(hx + 1, hy + 1.5, 9.5, 9, darkInside())
+  glintingEyes(canvas, hx + 4, hy + 1, look.eyes)
+  canvas.polygon(halfDome(hx, hy - 2, 10.5, 9.5), look.steel)
+  canvas.dots([[hx + 4, hy - 8], [hx + 5, hy - 8], [hx + 4, hy - 7]], tintMat(look.steel, -0.3).base)
+  canvas.rect(hx - 12, hy - 2, hx + 12, hy - 1, tintMat(look.steel, -0.15))
+  canvas.dots([[hx - 9, hy - 2], [hx - 3, hy - 2], [hx + 3, hy - 2], [hx + 9, hy - 2]], tintMat(look.steel, 0.4).base)
+  for (const dx of [-7, -2, 3, 8]) canvas.ellipse(hx + dx, hy + 10, 3, 2.5, look.trim)
+  shine(canvas, hx - 5, hy - 8)
+}
+
 /** Points along the top half of an ellipse, for a dome that stops at the brim. */
 function halfDome(cx, cy, rx, ry) {
   const points = []

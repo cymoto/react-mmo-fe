@@ -61,17 +61,24 @@ describe('troops and bandits (units that carry their outfit)', () => {
     ])
   })
 
-  it('a bandit is drawn with the hero layers too, not a sheet of its own', () => {
-    const bandit = makeTestUnit({ side: 'enemy', kind: 'bandit_archer', outfit: { armor: 'padded-vest', weapon: 'hunting-bow' } })
+  it('a bandit is drawn with the hero layers too, not a sheet of its own, in its bandit armor', () => {
+    const bandit = makeTestUnit({ side: 'enemy', kind: 'bandit_archer', outfit: { armor: 'bandit-scout-wrap', weapon: 'hunting-bow' } })
     expect(spriteLayersFor(bandit, null)).toEqual([
       { kind: 'body' },
-      { kind: 'armor', id: 'padded-vest' },
+      { kind: 'armor', id: 'bandit-scout-wrap' },
       { kind: 'weapons', id: 'hunting-bow' },
     ])
   })
 
+  it("a bandit from a battle saved before bandit armor (still in player armor) is drawn in its kind's bandit armor", () => {
+    const saved = makeTestUnit({ side: 'enemy', kind: 'bandit_musketeer', outfit: { armor: 'combat-suit', weapon: 'musket' } })
+    expect(spriteLayersFor(saved, null)).toContainEqual({ kind: 'armor', id: 'bandit-shadow-suit' })
+    // Even if the screen passes the saved outfit's armor along as the unit's gear.
+    expect(spriteLayersFor(saved, 'combat-suit')).toContainEqual({ kind: 'armor', id: 'bandit-shadow-suit' })
+  })
+
   it("a bandit's attack plays its weapon's row, as the hero layers have no attack row", () => {
-    const bandit = makeTestUnit({ side: 'enemy', kind: 'bandit_archer', outfit: { armor: 'padded-vest', weapon: 'hunting-bow' } })
+    const bandit = makeTestUnit({ side: 'enemy', kind: 'bandit_archer', outfit: { armor: 'bandit-scout-wrap', weapon: 'hunting-bow' } })
     expect(attackRowFor(bandit, 'attacks', weaponRows)).toBe('shoot-bow')
   })
 
