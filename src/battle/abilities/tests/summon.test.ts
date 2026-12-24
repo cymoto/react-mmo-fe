@@ -4,7 +4,8 @@
  */
 import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../../../core/random'
-import { describeAbility, type EnemyAbility } from '../abilities'
+import { describeAbility } from '../../descriptions/abilityText'
+import { type EnemyAbility } from '../abilities'
 import { findUnit, livingUnits, type Battle } from '../../battleState'
 import { runEnemyPhase } from '../../turns/enemyPhase'
 import { tileKey } from '../../grid'

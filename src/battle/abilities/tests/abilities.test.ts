@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../../../core/random'
-import { blast, describeAbility, drainLife, onHit, regenerate, withFallen, type EnemyAbility } from '../abilities'
+import { blast, drainLife, regenerate, withFallen, type EnemyAbility } from '../abilities'
 import { findUnit } from '../../battleState'
 import { runEnemyPhase } from '../../turns/enemyPhase'
 import { makeTestBattle } from '../../tests/testBattle'
@@ -57,44 +57,6 @@ describe('regenerate (the bog slime)', () => {
   })
 })
 
-describe('abilities on a hit', () => {
-  it('a boulder also hits the target’s side next to it, for half', () => {
-    const troll = foe('t', 6, 2, { kind: 'splash', share: 0.5 })
-    const battle = makeTestBattle([troll, hero('a1', 3, 2), hero('a2', 3, 3), hero('a3', 1, 1)])
-    const after = onHit(battle, troll, findUnit(battle, 'a1')!, 6)
-    expect(findUnit(after, 'a2')!.hp).toBe(17)
-    expect(findUnit(after, 'a3')!.hp).toBe(20)
-  })
-
-  it('a siphon heals the attacker by half the damage, rounded up', () => {
-    const necro = foe('n', 6, 2, { kind: 'siphon', share: 0.5 })
-    const battle = makeTestBattle([necro, hero('a1', 3, 2)])
-    expect(findUnit(onHit(battle, necro, findUnit(battle, 'a1')!, 5), 'n')!.hp).toBe(13)
-  })
-
-  it('a chill drains MP from the target, not below 0', () => {
-    const wizard = foe('i', 6, 2, { kind: 'chill', mp: 2 })
-    const battle = makeTestBattle([wizard, hero('a1', 3, 2, { mp: 3, maxMp: 6 })])
-    const once = onHit(battle, wizard, findUnit(battle, 'a1')!, 4)
-    expect(findUnit(once, 'a1')!.mp).toBe(1)
-    expect(findUnit(onHit(once, wizard, findUnit(once, 'a1')!, 4), 'a1')!.mp).toBe(0)
-  })
-
-  it('a unit with no ability does nothing more on a hit', () => {
-    const plain = makeTestUnit({ id: 'e1', side: 'enemy' })
-    const battle = makeTestBattle([plain, hero('a1', 3, 2)])
-    expect(onHit(battle, plain, findUnit(battle, 'a1')!, 4)).toBe(battle)
-  })
-})
-
-describe('describeAbility', () => {
-  it('says what the ability does, in a line for the Info tab', () => {
-    expect(describeAbility({ kind: 'lifeDrain', range: 3, amount: 2 })).toBe(
-      'Life drain: instead of attacking, takes 2 HP from every hero within 3 squares and heals itself by the total',
-    )
-  })
-})
-
 describe('ability edge cases', () => {
   it('a blast skips units already fallen, and the shield halves it only for the party', () => {
     const keg = foe('k', 3, 3, { kind: 'blast', radius: 1 }, { attack: 7 })
@@ -129,22 +91,6 @@ describe('ability edge cases', () => {
     expect(regenerate(fallen, 's')).toBe(fallen)
     const plain = makeTestBattle([{ ...slime, ability: null }])
     expect(regenerate(plain, 's')).toBe(plain)
-  })
-
-  it('a boulder skips the target’s allies on a diagonal, and never hits the thrower’s own side', () => {
-    const troll = foe('t', 2, 0, { kind: 'splash', share: 0.5 })
-    const minion = foe('e2', 1, 1, { kind: 'regenerate', amount: 0 })
-    const battle = makeTestBattle([troll, hero('a1', 1, 0), hero('diag', 0, 1), minion])
-    expect(onHit(battle, troll, findUnit(battle, 'a1')!, 6)).toBe(battle)
-  })
-
-  it('a siphon at full HP and a chill on someone with no MP change nothing', () => {
-    const necro = foe('n', 1, 0, { kind: 'siphon', share: 0.5 }, { hp: 20 })
-    const wizard = foe('w', 1, 0, { kind: 'chill', mp: 3 })
-    const full = makeTestBattle([necro, hero('a1', 0, 0)])
-    expect(onHit(full, necro, findUnit(full, 'a1')!, 5)).toBe(full)
-    const empty = makeTestBattle([wizard, hero('a1', 0, 0, { mp: 0 })])
-    expect(onHit(empty, wizard, findUnit(empty, 'a1')!, 5)).toBe(empty)
   })
 
   it('withFallen names only the units that fell this time', () => {

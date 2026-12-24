@@ -7,7 +7,7 @@ import { DODGE_PER_AGILITY } from '../config/combat'
 import { DEFAULT_CHALLENGE_RATING, DEFENSE_PER_CR, HP_GROWTH_PER_CR, POWER_PER_CR } from '../config/challengeRating'
 import type { EnemyStats } from '../config/enemies'
 import { TAG_DESCRIPTIONS } from '../battle/ai/tags'
-import { describeAbility } from '../battle/abilities/abilities'
+import { describeAbility } from '../battle/descriptions/abilityText'
 import { REST_HEAL_SHARE, REST_SAFE_STEPS } from '../config/restHeal'
 import { spellNames, type InfoEntry } from './infoEntry'
 

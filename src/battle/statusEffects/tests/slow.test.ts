@@ -3,8 +3,8 @@
  */
 import { describe, expect, it } from 'vitest'
 import { SLOW_MOVE_CUT, SLOW_TURNS } from '../../../config/combat'
-import { onHit } from '../../abilities/abilities'
-import { describeAbility } from '../../abilities/abilities'
+import { onHit } from '../../abilities/onHit'
+import { describeAbility } from '../../descriptions/abilityText'
 import { findUnit, moveTargets } from '../../battleState'
 import { currentMoveRange } from '../haste'
 import { startPlayerTurn } from '../../turns/newTurn'

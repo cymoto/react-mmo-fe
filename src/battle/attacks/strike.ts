@@ -12,7 +12,7 @@
  */
 import { blockDamage } from '../statusEffects/barrier'
 import type { SeededDice } from '../../core/random'
-import { onHit } from '../abilities/abilities'
+import { onHit } from '../abilities/onHit'
 import { addLog, afterHurt, findUnit, replaceUnit, type Battle } from '../battleState'
 import { poweredAmount, resolveAttack } from './combat'
 import { withChangesScene, type SceneResult } from '../scenes/scenes'

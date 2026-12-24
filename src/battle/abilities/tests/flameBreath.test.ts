@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { describeAbility } from '../abilities'
+import { describeAbility } from '../../descriptions/abilityText'
 import { findUnit } from '../../battleState'
 import { breathSquare, breathTargets, breatheFire, BREATH_DIRECTIONS } from '../flameBreath'
 import { FLAME_BREATH_SIZE } from '../../../config/dragon'
