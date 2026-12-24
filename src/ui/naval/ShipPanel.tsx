@@ -1,12 +1,10 @@
 /**
  * The panel beside the board for the clicked ship: its hull, crew and
- * riflemen bars, and (for your own ship) its orders: the facing to end on
- * when the course allows more than one, Fire port, Fire starboard, Rifles and
- * Board. A greyed-out button has no target in reach (or was used this turn).
+ * riflemen bars, and (for your own ship) its orders: Fire port, Fire
+ * starboard, Rifles and Board. A greyed-out button has no target in reach (or was used this turn).
  */
 import { countOf, riflemenCount } from '../../naval/words'
 import { CANNONS_PER_SIDE, MAX_CREW, MAX_RIFLEMEN } from '../../config/naval'
-import type { Facing } from '../../naval/facing'
 import { workingCannons, type Broadside, type Ship } from '../../naval/ships'
 import type { ShipOptions } from '../../naval/shipOptions'
 import { classNames } from '../classNames'
@@ -20,21 +18,17 @@ interface ShipPanelProps {
   options: ShipOptions | null
   aim: Order | null
   busy: boolean
-  /** The facings to pick from for the tile picked to sail to (empty when there's no choice to make). */
-  facings: Facing[]
-  onFacing: (facing: Facing) => void
   onOrder: (order: Order) => void
   onCancelAim: () => void
 }
 
-export function ShipPanel({ ship, options, aim, busy, facings, onFacing, onOrder, onCancelAim }: ShipPanelProps) {
+export function ShipPanel({ ship, options, aim, busy, onOrder, onCancelAim }: ShipPanelProps) {
   return (
     <section className={classNames('naval-panel', `naval-panel-${ship.side}`)} aria-label={`${ship.name}'s orders`}>
       <h4>
         {ship.name} <span className="shop-detail">({ship.side === 'player' ? 'yours' : 'enemy'}, facing {ship.facing})</span>
       </h4>
       <ShipBars ship={ship} />
-      {options && facings.length > 0 && <FacingPicker facings={facings} onFacing={onFacing} />}
       {options && <OrderButtons ship={ship} options={options} aim={aim} busy={busy} onOrder={onOrder} />}
       {aim && (
         <p className="shop-detail">
@@ -71,22 +65,6 @@ function Bar({ label, value, max, kind }: { label: string; value: number; max: n
     </div>
   )
 }
-
-/** "Arrive facing": one button per way the ship can end up pointing on the picked tile. */
-function FacingPicker({ facings, onFacing }: { facings: Facing[]; onFacing: (facing: Facing) => void }) {
-  return (
-    <div className="button-row" role="group" aria-label="Arrive facing">
-      <span className="shop-detail">Arrive facing:</span>
-      {facings.map((facing) => (
-        <button key={facing} type="button" className="small-button" onClick={() => onFacing(facing)}>
-          {FACING_ARROWS[facing]} {facing}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-const FACING_ARROWS: Record<Facing, string> = { up: '↑', down: '↓', left: '←', right: '→' }
 
 /** The four orders. Each is greyed out when it has no target now. */
 function OrderButtons({ ship, options, aim, busy, onOrder }: { ship: Ship; options: ShipOptions; aim: Order | null; busy: boolean; onOrder: (order: Order) => void }) {

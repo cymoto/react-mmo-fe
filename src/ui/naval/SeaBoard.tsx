@@ -6,6 +6,8 @@
  * targets for the order being aimed, and a faint orange band shows where a
  * broadside reaches. Ships are drawn with the picture for their facing and a
  * small flag in their side's colour (teal for yours, red for the enemy's).
+ * The gold arrow (the same one as on the battle grid) shows the course the
+ * picked ship will sail; it follows the mouse through onHover.
  *
  * `children` are drawn over the whole board (the cannon shots and the rifle
  * card), in a layer the same size as the board.
@@ -16,6 +18,7 @@ import { inBroadside } from '../../naval/cannons'
 import { shipAt, type NavalBattle } from '../../naval/navalBattle'
 import { hasAnythingLeft, shipOptions } from '../../naval/shipOptions'
 import type { Broadside, Ship } from '../../naval/ships'
+import { PathArrow } from '../battle/PathArrow'
 import { classNames } from '../classNames'
 import { NavalArt } from './NavalArt'
 import { shipArt } from './navalArt'
@@ -27,12 +30,15 @@ interface SeaBoardProps {
   targets: Ship[]
   /** The broadside being aimed, to shade the tiles it reaches. */
   band: { ship: Ship; side: Broadside } | null
-  pendingTile: Tile | null
+  /** The gold arrow's tiles, starting on the picked ship's tile (fewer than 2 tiles: nothing drawn). */
+  arrow: Tile[]
   onTile: (tile: Tile) => void
+  /** The mouse moved onto a tile (or the keyboard focused it), so the arrow can follow. */
+  onHover: (tile: Tile) => void
   children?: ReactNode
 }
 
-export function SeaBoard({ battle, selectedId, reachable, targets, band, pendingTile, onTile, children }: SeaBoardProps) {
+export function SeaBoard({ battle, selectedId, reachable, targets, band, arrow, onTile, onHover, children }: SeaBoardProps) {
   const { sea } = battle
   // everyTile wants a land map's shape; the sea has the same cols and rows, and no terrain lists.
   const tiles = everyTile({ cols: sea.cols, rows: sea.rows, walls: [], lakes: [], forests: [] })
@@ -51,17 +57,19 @@ export function SeaBoard({ battle, selectedId, reachable, targets, band, pending
               rock && 'naval-rock',
               reachableKeys.has(tileKey(tile)) && 'naval-tile-reachable',
               band && inBroadside(band.ship, band.side, tile) && 'naval-tile-band',
-              pendingTile && sameTile(pendingTile, tile) && 'naval-tile-pending',
               ship && targets.includes(ship) && 'naval-tile-target',
               ship && ship.id === selectedId && 'naval-tile-selected',
             )}
             aria-label={tileLabel(tile, ship, rock)}
             onClick={() => onTile(tile)}
+            onPointerEnter={() => onHover(tile)}
+            onFocus={() => onHover(tile)}
           >
             {ship && <ShipOnBoard battle={battle} ship={ship} />}
           </button>
         )
       })}
+      <PathArrow path={arrow} cols={sea.cols} rows={sea.rows} />
       <div className="naval-overlay">{children}</div>
     </div>
   )
