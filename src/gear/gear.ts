@@ -12,6 +12,7 @@
  * - Robes and the combat suit raise a stat while worn.
  * - A dagger hits with Agility instead of Strength.
  * - A lance and shield lets its wearer parry (see battle/parry.ts).
+ * - A great hammer hits hardest of all, but its strike game is the hardest and it can't parry.
  * - A bow and a musket hit from further away; a musket can't move and shoot in the same turn.
  * - A mortar hits with Wisdom from 5 to 10 tiles away and fires over
  *   mountains, but it can't move and shoot, and its holder can't dodge.
@@ -27,6 +28,7 @@
  * Other code imports everything from here, so it doesn't need to know that split.
  */
 import type { StatName, StatNeeds, Stats } from '../heroes/stats'
+import type { StrikeDifficultyName } from '../config/strikeGame'
 // `import type` only borrows the type of GEAR, so this file runs no code from gearCatalog.ts.
 import type { GEAR } from './gearCatalog'
 
@@ -63,6 +65,16 @@ export interface GearInfo {
   range?: number
   /** True for a lance and shield: the wearer can parry hits. */
   parries?: boolean
+  /**
+   * True for a great hammer: far too heavy to block with, so its holder never gets the parry
+   * game; enemy melee hits just land. (It wins over `parries`, and the description says "can't parry".)
+   */
+  cantParry?: boolean
+  /**
+   * Melee weapons only: how hard the strike game is with it ('normal' if left out). The numbers
+   * for each are STRIKE_DIFFICULTIES in src/config/strikeGame.ts; the great hammer is 'brutal'.
+   */
+  strikeDifficulty?: StrikeDifficultyName
   /**
    * True for a counter-attack weapon (light weapons and the lance and shield): a hero
    * holding it hits back at a melee attacker after parrying every arrow (see counterAttack.ts).

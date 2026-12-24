@@ -13,8 +13,11 @@
  *
  * A calmer attacker (more Toughness and Strength, or the Determination miracle)
  * gets a gentler path: the jitter waves shrink and the whole thing moves slower.
+ * A harder weapon (the great hammer, see STRIKE_DIFFICULTIES in the config) does
+ * the opposite: bigger jitter, a faster marker, and narrower green and yellow zones.
  */
 import { hasDetermination } from '../../battle/determination'
+import type { StrikeZones } from '../../battle/strikeAttempt'
 import type { BattleUnit } from '../../battle/units'
 import { DETERMINATION_STRIKE_CALM } from '../../config/miracles'
 import {
@@ -25,7 +28,9 @@ import {
   SLIDER_REACH,
   SLIDER_SPEED_JITTER,
   SLIDER_WAVES,
+  STRIKE_DIFFICULTIES,
   YELLOW_HALF_WIDTH,
+  type StrikeDifficulty,
 } from '../../config/strikeGame'
 
 /** One wave of the marker's wandering. */
@@ -68,10 +73,13 @@ export function restlessness(attacker: BattleUnit): number {
  * A new path for one strike, from a source of random numbers from 0 to 1 (the card uses
  * Math.random, which is fine here: the path is only for show, and the rules judge where it stopped).
  * `restless` (see restlessness) shrinks the jitter waves and slows the whole path.
+ * `difficulty` (the weapon's, see strikeDifficultyOf in battle/strikeAttempt.ts) grows the
+ * jitter waves and speeds the whole path up; 'normal' changes nothing.
  */
-export function randomSliderPath(random: () => number, restless = 1): SliderPath {
+export function randomSliderPath(random: () => number, restless = 1, difficulty: StrikeDifficulty = STRIKE_DIFFICULTIES.normal): SliderPath {
+  const jitter = restless * difficulty.jitterScale
   const raw = SLIDER_WAVES.map(({ share, perSecond, calmable }) => ({
-    share: calmable ? share * restless : share,
+    share: calmable ? share * jitter : share,
     // random() * 2 - 1 is -1 to 1, so each speed is nudged anywhere from -JITTER to +JITTER.
     perSecond: perSecond * (1 + (random() * 2 - 1) * SLIDER_SPEED_JITTER),
     phase: random(),
@@ -79,7 +87,7 @@ export function randomSliderPath(random: () => number, restless = 1): SliderPath
   // Shrinking the jitter waves leaves the shares adding up to less than 1, so they're scaled back up to 1:
   // the big sweep then covers more of the bar, and the marker still reaches every zone.
   const total = raw.reduce((sum, wave) => sum + wave.share, 0)
-  return { waves: raw.map((wave) => ({ ...wave, share: wave.share / total })), pace: restless }
+  return { waves: raw.map((wave) => ({ ...wave, share: wave.share / total })), pace: restless * difficulty.speedScale }
 }
 
 /**
@@ -104,18 +112,22 @@ export function markerPlacement(position: number): string {
   return `${Math.round((50 + position * 50) * 100) / 100}%`
 }
 
+/** The zones with a normal weapon, for drawing the bar when no others are given. */
+const NORMAL_ZONES: StrikeZones = { greenHalfWidth: GREEN_HALF_WIDTH, yellowHalfWidth: YELLOW_HALF_WIDTH }
+
 /**
- * The bar's colours as one CSS gradient, from the zone widths in src/config/strikeGame.ts:
+ * The bar's colours as one CSS gradient, from the zone widths (the attacker's, from
+ * strikeZonesFor in battle/strikeAttempt.ts; the config's normal ones if left out):
  * red, yellow, green, yellow, red, with hard edges between them (two colour stops at the same place).
  */
-export function barGradient(): string {
+export function barGradient(zones: StrikeZones = NORMAL_ZONES): string {
   const red = 'var(--strike-red)'
   const yellow = 'var(--strike-yellow)'
   const green = 'var(--strike-green)'
-  const yellowFrom = 50 - YELLOW_HALF_WIDTH * 50
-  const greenFrom = 50 - GREEN_HALF_WIDTH * 50
-  const greenTo = 50 + GREEN_HALF_WIDTH * 50
-  const yellowTo = 50 + YELLOW_HALF_WIDTH * 50
+  const yellowFrom = percentFromMiddle(-zones.yellowHalfWidth)
+  const greenFrom = percentFromMiddle(-zones.greenHalfWidth)
+  const greenTo = percentFromMiddle(zones.greenHalfWidth)
+  const yellowTo = percentFromMiddle(zones.yellowHalfWidth)
   const stops = [
     `${red} 0%`, `${red} ${yellowFrom}%`,
     `${yellow} ${yellowFrom}%`, `${yellow} ${greenFrom}%`,
@@ -124,6 +136,11 @@ export function barGradient(): string {
     `${red} ${yellowTo}%`, `${red} 100%`,
   ]
   return `linear-gradient(to right, ${stops.join(', ')})`
+}
+
+/** A place on the bar (-1 to 1) as a percent across it (0 to 100). */
+function percentFromMiddle(position: number): number {
+  return 50 + position * 50
 }
 
 function clamp(value: number, low: number, high: number): number {

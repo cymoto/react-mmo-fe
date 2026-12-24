@@ -6,9 +6,10 @@
  * The line is built from three parts, always in this order:
  * 1. the bonuses ("+3 attack"),
  * 2. the stats it raises ("+2 Faith"),
- * 3. its special rules ("range 4", "can parry", "uses 1 arrow per attack").
+ * 3. its special rules ("range 4", "can parry", "hard to hit with", "uses 1 arrow per attack").
  */
 import { STAT_INFO, type StatName } from '../heroes/stats'
+import { STRIKE_DIFFICULTIES } from '../config/strikeGame'
 import { armorAgilityCost, gearInfo } from './gearCatalog'
 import type { AmmoKind, AmmoUse, BonusKind, GearId, GearInfo } from './gear'
 
@@ -46,7 +47,10 @@ function ruleParts(info: GearInfo): string[] {
   if (otherStat) parts.push(`hits with ${STAT_INFO[otherStat].label}`)
   if (info.range && info.range > 1) parts.push(describeRange(info.range, info.minRange))
   if (info.arcs) parts.push('fires over mountains')
-  if (info.parries) parts.push('can parry')
+  const strikeLabel = STRIKE_DIFFICULTIES[info.strikeDifficulty ?? 'normal'].label
+  if (strikeLabel) parts.push(strikeLabel)
+  if (info.parries && !info.cantParry) parts.push('can parry')
+  if (info.cantParry) parts.push("can't parry")
   if (info.counters) parts.push('counter attacks')
   if (info.cantMoveAndShoot) parts.push("can't move and shoot")
   if (info.bracedAim) parts.push('steadier aim standing still')

@@ -104,3 +104,33 @@ export const CALM_PER_STRENGTH = 0.03
  * (0.45 = 45% less restless), so stopping in the green always takes timing.
  */
 export const CALM_MAX = 0.45
+
+// ---------------------------------------------------------------------------
+// Harder weapons: strike difficulty
+// ---------------------------------------------------------------------------
+
+/**
+ * How hard a weapon is to swing well. A weapon's line in src/config/weapons.ts
+ * can name one of these with `strikeDifficulty`; a weapon that names none is 'normal'.
+ * - greenScale / yellowScale: the green and yellow zones are this share of their usual
+ *   width (GREEN_HALF_WIDTH and YELLOW_HALF_WIDTH above). The rules judge with these too.
+ * - speedScale: the marker moves this many times faster.
+ * - jitterScale: its quick jitter waves (the `calmable` ones) are this many times bigger,
+ *   so it lurches about more randomly.
+ * - label: what the item's description says about it ('' says nothing).
+ * 'normal' is all 1s, so every other weapon plays exactly as before.
+ */
+export const STRIKE_DIFFICULTIES = {
+  normal: { greenScale: 1, yellowScale: 1, speedScale: 1, jitterScale: 1, label: '' },
+  // The great hammer (n: "its hard to hit with"). First guesses: the green is under half as wide
+  // (0.4 x 0.2 = 0.08, a twenty-fifth of the bar), the yellow two-thirds as wide, the marker
+  // 1.6 times as fast and its jitter 1.8 times as big. That's still clearly harder than a sword
+  // even for a hero with the 10 Strength it needs (whose Strength calms the marker by 30%).
+  brutal: { greenScale: 0.4, yellowScale: 0.65, speedScale: 1.6, jitterScale: 1.8, label: 'hard to hit with' },
+} as const
+
+/** The name of a strike difficulty: 'normal' or 'brutal'. */
+export type StrikeDifficultyName = keyof typeof STRIKE_DIFFICULTIES
+
+/** One strike difficulty's numbers. */
+export type StrikeDifficulty = (typeof STRIKE_DIFFICULTIES)[StrikeDifficultyName]

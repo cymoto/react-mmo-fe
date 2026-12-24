@@ -16,7 +16,7 @@
  * cards: on "slow" the marker moves slower and there's longer to stop it.
  */
 import { useRef, useState } from 'react'
-import { judgeStrike, type StrikeAttempt } from '../../battle/strikeAttempt'
+import { judgeStrike, strikeDifficultyOf, strikeZonesFor, type StrikeAttempt, type StrikeZones } from '../../battle/strikeAttempt'
 import type { BattleUnit } from '../../battle/units'
 import { SLIDER_SPEED, STRIKE_RESULT_MS, STRIKE_TIME_MS } from '../../config/strikeGame'
 import { useFightTime } from '../settings'
@@ -32,6 +32,8 @@ export interface StrikeGame {
   stop: () => void
   /** How long the player has to stop it, after the fight speed setting. */
   limitMs: number
+  /** How wide the green and yellow zones are for this attacker's weapon (narrower with a great hammer). */
+  zones: StrikeZones
 }
 
 export function useStrikeGame(attacker: BattleUnit, onDone: (strike: StrikeAttempt) => void): StrikeGame {
@@ -42,7 +44,8 @@ export function useStrikeGame(attacker: BattleUnit, onDone: (strike: StrikeAttem
   const [phase, setPhase] = useState<StrikePhase>({ kind: 'swinging' })
   // The path is only for show (the rules judge where it stopped), so Math.random is fine here.
   // useState with a function runs it once, when the card first appears.
-  const [path] = useState<SliderPath>(() => randomSliderPath(Math.random, restlessness(attacker)))
+  // A hard weapon (the great hammer) makes the path faster and jumpier.
+  const [path] = useState<SliderPath>(() => randomSliderPath(Math.random, restlessness(attacker), strikeDifficultyOf(attacker)))
   // A ref holds a value between draws without causing a redraw: when the marker started moving (a performance.now() time, in ms).
   const start = useRef(performance.now())
 
@@ -61,5 +64,5 @@ export function useStrikeGame(attacker: BattleUnit, onDone: (strike: StrikeAttem
     finish(stoppedAt(marker))
   }
 
-  return { phase, marker, stop, limitMs }
+  return { phase, marker, stop, limitMs, zones: strikeZonesFor(attacker) }
 }

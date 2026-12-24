@@ -101,7 +101,8 @@ export function weaponRules(adventurer: Adventurer): WeaponRules {
   return {
     range: weapon?.range ?? 1,
     minRange: weapon?.minRange ?? 1,
-    parries: weapon?.parries ?? false,
+    // A weapon that can't parry (the great hammer) never does, whatever else it says.
+    parries: (weapon?.parries ?? false) && !weapon?.cantParry,
     counters: weapon?.counters ?? false,
     cantMoveAndShoot: weapon?.cantMoveAndShoot ?? false,
     arcs: weapon?.arcs ?? false,

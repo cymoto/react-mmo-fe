@@ -61,7 +61,8 @@ function StrikeStage({ battle, attacker, target, controls }: { battle: Battle; a
 /** Under the fighters: what to do, the coloured bar with its marker, and a bar for the time left. */
 function StrikeBar({ game }: { game: StrikeGame }) {
   const swinging = game.phase.kind === 'swinging'
-  const barStyle: CSSProperties = { backgroundImage: barGradient() }
+  // The zones come from the attacker's weapon: a great hammer's green and yellow are narrower.
+  const barStyle: CSSProperties = { backgroundImage: barGradient(game.zones) }
   return (
     <div className="strike-game">
       <p className="strike-step-title">{swinging ? 'Stop the marker in the green! (Space or tap)' : 'Swing!'}</p>

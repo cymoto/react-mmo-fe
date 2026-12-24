@@ -125,6 +125,10 @@ describe('weaponRules', () => {
     expect(holding('hand-crossbow')).toMatchObject({ range: 3, ammo: { kind: 'arrows', perAttack: 1 } })
   })
 
+  it('a great hammer hits next to you and never parries', () => {
+    expect(holding('great-hammer')).toMatchObject({ range: 1, parries: false, counters: false })
+  })
+
   it('a mortar can’t hit close up, fires over mountains and stops its holder dodging', () => {
     expect(holding('mortar')).toMatchObject({ range: 10, minRange: 2, arcs: true, noDodge: true, cantMoveAndShoot: true })
   })

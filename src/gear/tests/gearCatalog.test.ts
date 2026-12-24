@@ -9,6 +9,7 @@ import {
   isEquipSlot,
   isGearId,
   meetsNeeds,
+  type GearId,
 } from '../gear'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 
@@ -74,10 +75,21 @@ describe('weapons with special rules', () => {
     expect(GEAR.dagger.needs.agility!).toBeGreaterThan(0)
   })
 
-  it('a great axe needs a lot of Strength and does the most damage', () => {
+  it('a great axe needs a lot of Strength and does the most damage of any weapon but the great hammer', () => {
     expect(GEAR['great-axe'].needs.strength!).toBeGreaterThanOrEqual(6)
-    const weaponAttacks = GEAR_IDS.filter((id) => GEAR[id].slot === 'weapon').map((id) => gearInfo(id).bonus.attack ?? 0)
+    const weaponAttacks = otherWeapons('great-hammer').map((id) => gearInfo(id).bonus.attack ?? 0)
     expect(GEAR['great-axe'].bonus.attack).toBe(Math.max(...weaponAttacks))
+  })
+
+  it('a great hammer needs far more Strength than any other weapon, does the most damage, costs the most, and can’t parry', () => {
+    const hammer = gearInfo('great-hammer')
+    const others = otherWeapons('great-hammer')
+    expect(hammer.needs.strength!).toBeGreaterThan(Math.max(...others.map((id) => gearInfo(id).needs.strength ?? 0)))
+    expect(hammer.bonus.attack!).toBeGreaterThan(Math.max(...others.map((id) => gearInfo(id).bonus.attack ?? 0)))
+    expect(hammer.price).toBeGreaterThan(Math.max(...others.map((id) => gearInfo(id).price)))
+    expect(hammer.cantParry).toBe(true)
+    expect(hammer.strikeDifficulty).toBe('brutal')
+    expect(hammer.range ?? 1).toBe(1)
   })
 
   it('a lance and shield can parry; a bow needs Agility; a musket needs Wisdom, reaches far and aims steadier standing still', () => {
@@ -99,3 +111,8 @@ describe('isGearId and isEquipSlot', () => {
     expect(isEquipSlot('hat')).toBe(false)
   })
 })
+
+/** Every weapon id except the one given. */
+function otherWeapons(except: GearId): GearId[] {
+  return GEAR_IDS.filter((id) => GEAR[id].slot === 'weapon' && id !== except)
+}
