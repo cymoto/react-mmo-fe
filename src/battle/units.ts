@@ -272,7 +272,16 @@ export function bossUnit(villain: string, partySize: number, hpPercent: number, 
   const atCr1: EnemyStats = { ...ENEMIES.skeleton, ...BOSSES[villain], name: capitalizeFirst(villain), hp: bossBaseHp(partySize) }
   const atCr = atChallengeRating(atCr1, challengeRating)
   // Every boss gets a counter attack (n asked for it).
-  return unitFromStats({ ...atCr, hp: Math.max(1, scaled(atCr.hp, hpPercent)), counterAttack: true }, bossPicture(villain), 'boss', tile)
+  const stats = { ...atCr, hp: Math.max(1, scaled(atCr.hp, hpPercent)), counterAttack: true, ability: withSummonRating(atCr.ability, challengeRating) }
+  return unitFromStats(stats, bossPicture(villain), 'boss', tile)
+}
+
+/**
+ * A summoner's ability (the lich's) carries the quest's challenge rating, so what it raises
+ * is as tough as the rest of the fight. Any other ability (or none) stays as it is.
+ */
+function withSummonRating(ability: EnemyAbility | null, challengeRating: number): EnemyAbility | null {
+  return ability?.kind === 'summon' ? { ...ability, challengeRating } : ability
 }
 
 /** The picture kind a villain's boss unit is drawn as: its own from BOSS_PICTURES (like Dr Warmachine's train or the dragon), or the skeleton lord's. */

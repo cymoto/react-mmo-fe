@@ -152,6 +152,8 @@ export const ENEMY_ATTACK_EFFECTS: Partial<Record<string, EffectId>> = {
   dr_warmachine: 'cannon-shell',
   // Naeruhn, the dragon boss, rakes with its claws (its boss unit's kind is 'dragon', see BOSS_PICTURES).
   dragon: 'claw-swipe',
+  // The Lich of Ehramast throws dark magic, like the necromancer (its boss unit's kind is 'lich').
+  lich: 'dark-orb',
 }
 
 /** What every attack without its own effect shows. */

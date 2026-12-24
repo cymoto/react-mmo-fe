@@ -38,7 +38,7 @@ describe('loadStory with the real content', () => {
     const { library, problems } = loadStory(eventsFile, piecesFile)
     expect(problems).toEqual([])
     expect(library.events).toHaveLength(eventsFile.events.length)
-    expect(eventsFile.events.length).toBe(64)
+    expect(eventsFile.events.length).toBe(66)
     expect(library.locations).toHaveLength(10)
     expect(library.rules).toHaveLength(5)
     expect(library.villains.length).toBeGreaterThan(0)

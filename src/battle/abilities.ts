@@ -21,6 +21,8 @@
  *   next to it (see warMachine.ts).
  * - flameBreath (Naeruhn, the dragon boss): instead of clawing, breathes fire
  *   over the square next to it (see flameBreath.ts; the numbers are in src/config/dragon.ts).
+ * - summon (the Lich of Ehramast): on each of its turns, raises thralls on the
+ *   open tiles around it, as well as attacking (see summon.ts; the numbers are in src/config/lich.ts).
  */
 import { blockDamage } from './barrier'
 import type { SeededDice } from '../core/random'
@@ -46,6 +48,22 @@ export type EnemyAbility =
   | { kind: 'slow' }
   | { kind: 'warMachine'; shots: number }
   | { kind: 'flameBreath'; size: number }
+  | SummonAbility
+
+/**
+ * The lich's summon: each of its turns it raises `perTurn` enemies of kind `summons` (thralls)
+ * on open tiles up to `reach` steps away, while fewer than `maxLiving` of them stand.
+ * `challengeRating` is the quest's CR, so the risen are as tough as the rest of the fight
+ * (bossUnit in units.ts sets it; left out, CR 1).
+ */
+export interface SummonAbility {
+  kind: 'summon'
+  summons: string
+  perTurn: number
+  maxLiving: number
+  reach: number
+  challengeRating?: number
+}
 
 /** A line for the Info tab, like "Life drain: instead of attacking, takes 2 HP from...". */
 export function describeAbility(ability: EnemyAbility): string {
@@ -68,6 +86,8 @@ export function describeAbility(ability: EnemyAbility): string {
       return `Poison: a hit also poisons the target, who loses ${percent(POISON_HP_SHARE)} of their most HP at the start of each of their turns for ${POISON_TURNS} turns (a new bite starts it over; it doesn't stack)`
     case 'slow':
       return `Frost bite: a hit also slows the target, who walks ${SLOW_MOVE_CUT} fewer tiles on their next turn`
+    case 'summon':
+      return `Raise the dead: on each of its turns, raises ${ability.perTurn} ${plural(ability.summons, ability.perTurn)} on open tiles next to it (or up to ${ability.reach} tiles away), until ${ability.maxLiving} of its ${plural(ability.summons, 2)} are standing. A new ${ability.summons} acts from the next enemy turn`
     case 'flameBreath':
       return `Flame breath: when it can catch ${FLAME_BREATH_MIN_TARGETS} or more heroes, breathes fire over the ${ability.size} x ${ability.size} square next to it instead of clawing, burning every hero there (magic, can't be dodged)`
   }
@@ -201,6 +221,11 @@ export function withFallen(before: Battle, after: Battle): Battle {
     if (wasStanding && unit.hp <= 0) result = addLog(result, `${unit.name} falls.`)
   }
   return withResult(result)
+}
+
+/** "thrall" for 1, "thralls" for any other count. */
+function plural(word: string, count: number): string {
+  return count === 1 ? word : `${word}s`
 }
 
 /** 0.5 -> "50%". */

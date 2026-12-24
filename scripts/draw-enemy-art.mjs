@@ -20,6 +20,8 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Canvas, material, SHADOW, tint } from './pixel-canvas.mjs'
 import * as dragonSprite from './sprites/enemies/dragon.mjs'
+import * as lichSprite from './sprites/enemies/lich.mjs'
+import * as thrallSprite from './sprites/enemies/thrall.mjs'
 import { FRAME } from './sprites/frame.mjs'
 
 const OUT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'art', 'enemies')
@@ -1015,6 +1017,26 @@ function shrunk(canvas, scale) {
 }
 
 ENEMY_PICTURES.dragon = dragon
+
+// ---------------------------------------------------------------------------
+// The Lich of Ehramast and its thralls
+// ---------------------------------------------------------------------------
+
+/**
+ * A still picture made from a sprite sheet's first idle frame, the way the dragon's is:
+ * drawn 3/4 size to fit 36 x 36, then turned round to face left like the other enemies.
+ */
+function fromSpriteSheet(sprite) {
+  return (canvas) => {
+    sprite.draw(shrunk(canvas, SIZE / FRAME), sprite.rows.idle[0])
+    for (const row of canvas.pixels) row.reverse()
+  }
+}
+
+// The Lich of Ehramast: a robed skeleton king with an iron crown and a glowing green phylactery.
+ENEMY_PICTURES.lich = fromSpriteSheet(lichSprite)
+// A thrall: a hunched, grey-green corpse in rags, reaching out with both arms.
+ENEMY_PICTURES.thrall = fromSpriteSheet(thrallSprite)
 
 /** Draws one enemy, then the dark outline around it. */
 function drawEnemy(draw) {

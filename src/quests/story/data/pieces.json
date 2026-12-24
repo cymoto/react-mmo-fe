@@ -36,7 +36,8 @@
       "guarded": "watched or defended",
       "golem": "living stone: golems and their runes",
       "drake": "a drake (a small dragon)",
-      "dragon": "dragons, drakes and their nests"
+      "dragon": "dragons, drakes and their nests",
+      "lich": "a lich and the dead it raises"
     },
     "kind": {
       "obstacle": "stands in the way and must be dealt with",
@@ -441,13 +442,18 @@
     ],
     "Naeruhn": [
       "dragon"
+    ],
+    "Lich of Ehramast": [
+      "undead",
+      "lich"
     ]
   },
   "families": {
     "skeletons": "skeletons and the other walking dead (bone hounds, necromancers, wraiths). The default for a villain with no families listed.",
     "automatons": "Dr Warmachine's clockwork automatons",
     "golems": "rock golems",
-    "drakes": "fire, ice and poison drakes"
+    "drakes": "fire, ice and poison drakes",
+    "thralls": "the Lich of Ehramast's thralls: shambling corpses it raises from the ground"
   },
   "villainFamilies": {
     "the Bone Abbot": [
@@ -475,6 +481,13 @@
       "skeletons",
       "golems",
       "drakes"
+    ],
+    "Lich of Ehramast": [
+      "skeletons",
+      "automatons",
+      "golems",
+      "drakes",
+      "thralls"
     ]
   }
 }

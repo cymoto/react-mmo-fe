@@ -19,7 +19,7 @@ The `mood` and `timeOfDay` fields aren't used yet.
 Every quest has a villain (the boss at the end). Two optional fields on an event say which villains' quests it can come up in (the rules are in `src/quests/story/forVillain.ts`):
 
 - `bosses`: a list of villain names (`"Naeruhn"`), villain tags (`"dragon"`, from `villainTags` in `pieces.json`), or `"any"`. Leave it out for any boss.
-- `family`: the minion family the event is about. The families are listed under `families` in `pieces.json`: `skeletons`, `automatons`, `golems` and `drakes`. Leave it out when the event has no minions in it (a shrine, a beggar): it then suits every villain.
+- `family`: the minion family the event is about. The families are listed under `families` in `pieces.json`: `skeletons`, `automatons`, `golems`, `drakes` and `thralls` (the Lich of Ehramast's risen dead). The Lich's quests use every family. Leave it out when the event has no minions in it (a shrine, a beggar): it then suits every villain.
 
 Each villain lists the families their quests use under `villainFamilies` in `pieces.json`. A villain who isn't listed uses `skeletons`.
 
