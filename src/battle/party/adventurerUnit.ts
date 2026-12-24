@@ -1,0 +1,93 @@
+/**
+ * Making an adventurer's battle unit: their stats after gear and the quest's
+ * changes, and everything their one weapon brings (reach, ammo, parry...).
+ * What a unit is, is in ../units.ts.
+ */
+import type { Adventurer } from '../../heroes/adventurers'
+import { attackPower, effectiveStats, gearBonus, physicalDefense, weaponRules, type AmmoKind, type GearId } from '../../gear/gear'
+import { maxDivinity, maxMp, STAT_NAMES, type Stats } from '../../heroes/stats'
+import type { Tile } from '../grid'
+import { usableSpells } from '../magic/spells'
+import { freshTurnState, moveRangeFor, type BattleUnit } from '../units'
+
+/** Everything about a unit that comes from its weapon (and its gear's bonuses), worked out when the battle starts. */
+interface WeaponStance {
+  weapon: GearId | null
+  attack: number
+  spellPower: number
+  miraclePower: number
+  defense: number
+  attackRange: number
+  minAttackRange: number
+  arcs: boolean
+  noDodge: boolean
+  ammo: { kind: AmmoKind; perAttack: number } | null
+  canParry: boolean
+  counterAttack: boolean
+  cantMoveAndShoot: boolean
+}
+
+
+/**
+ * An adventurer stepping onto the grid. `hp` is what they have left on the
+ * quest; MP and Divinity start full. `bonus` is the quest's stat changes.
+ * They fight with their stats after gear (robes raise a stat, armor takes
+ * Agility away), plus the quest's changes.
+ */
+export function unitFromAdventurer(adventurer: Adventurer, hp: number, bonus: Partial<Stats>, tile: Tile): BattleUnit {
+  const stats = withBonus(effectiveStats(adventurer), bonus)
+  const mp = maxMp(stats)
+  const divinity = maxDivinity(stats)
+  return {
+    ...freshTurnState(),
+    id: adventurer.id,
+    side: 'party',
+    name: adventurer.name,
+    kind: 'adventurer',
+    tile,
+    hp,
+    maxHp: hp,
+    mp,
+    maxMp: mp,
+    divinity,
+    maxDivinity: divinity,
+    ...weaponStance(adventurer, stats),
+    resistance: stats.wisdom,
+    agility: stats.agility,
+    toughness: stats.toughness,
+    strength: stats.strength,
+    attackKind: 'physical',
+    ability: null,
+    moveRange: moveRangeFor(stats.agility),
+    spells: usableSpells(adventurer.spells, stats.agility),
+    ai: null,
+  }
+}
+
+/** The weapon-made numbers for an adventurer holding their weapon, with these fighting stats. */
+function weaponStance(adventurer: Adventurer, stats: Stats): WeaponStance {
+  const geared = { ...adventurer, stats }
+  const rules = weaponRules(adventurer)
+  return {
+    weapon: adventurer.gear.weapon,
+    attack: attackPower(geared),
+    spellPower: stats.intelligence + gearBonus(geared, 'spellPower'),
+    miraclePower: stats.faith + gearBonus(geared, 'miraclePower'),
+    defense: physicalDefense(geared),
+    attackRange: rules.range,
+    minAttackRange: rules.minRange,
+    arcs: rules.arcs,
+    noDodge: rules.noDodge,
+    ammo: rules.ammo,
+    canParry: rules.parries,
+    counterAttack: rules.counters,
+    cantMoveAndShoot: rules.cantMoveAndShoot,
+  }
+}
+
+/** The stats with the quest's changes added, never below 0. */
+function withBonus(stats: Stats, bonus: Partial<Stats>): Stats {
+  const result = { ...stats }
+  for (const name of STAT_NAMES) result[name] = Math.max(0, stats[name] + (bonus[name] ?? 0))
+  return result
+}

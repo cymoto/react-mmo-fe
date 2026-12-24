@@ -12,7 +12,7 @@ import { ENEMY_ATTACK_EFFECTS } from '../../../config/effects'
 import { MAX_LIVING_THRALLS, SUMMON_REACH, THRALLS_PER_TURN } from '../../../config/lich'
 import { BOSS_PICTURES, BOSSES, ENEMIES, isEnemyKind, MINIONS_BY_TAG } from '../enemies'
 import { enemyLineup } from '../../setup/setup'
-import { bossUnit } from '../../units'
+import { bossUnit } from '../enemyUnits'
 
 const LICH = 'Lich of Ehramast'
 

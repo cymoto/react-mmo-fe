@@ -2,7 +2,8 @@
  * One card of the Info tab's encyclopedia: an entry's picture, name, and a
  * line for each fact about it. Used by every section, grouped or not.
  */
-import { bossUnit, enemyUnit, type BattleUnit } from '../battle/units'
+import { bossUnit, enemyUnit } from '../battle/enemies/enemyUnits'
+import type { BattleUnit } from '../battle/units'
 import type { SpellId } from '../battle/magic/spells'
 import { troopEntryId, type InfoEntry, type InfoSection } from '../info/encyclopedia'
 import type { GearId } from '../gear/gear'

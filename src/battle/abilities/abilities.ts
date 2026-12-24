@@ -54,7 +54,7 @@ export type EnemyAbility =
  * The lich's summon: each of its turns it raises `perTurn` enemies of kind `summons` (thralls)
  * on open tiles up to `reach` steps away, while fewer than `maxLiving` of them stand.
  * `challengeRating` is the quest's CR, so the risen are as tough as the rest of the fight
- * (bossUnit in units.ts sets it; left out, CR 1).
+ * (bossUnit in enemies/enemyUnits.ts sets it; left out, CR 1).
  */
 export interface SummonAbility {
   kind: 'summon'

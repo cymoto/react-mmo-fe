@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { STORY } from '../../../quests/story/library'
 import { BOSS_PICTURES, isEnemyKind, MINIONS_BY_TAG } from '../enemies'
 import { enemyLineup } from '../../setup/setup'
-import { bossUnit } from '../../units'
+import { bossUnit } from '../enemyUnits'
 
 describe('Naeruhn, the dragon boss', () => {
   const dragon = bossUnit('Naeruhn', 3, 0, { x: 5, y: 2 })

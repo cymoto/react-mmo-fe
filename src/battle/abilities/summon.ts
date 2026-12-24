@@ -20,7 +20,8 @@ import { addLog, findUnit, livingUnits, unitAt, type Battle } from '../battleSta
 import { distance, everyTile, isBlocked, type Tile } from '../grid'
 import type { SummonAbility } from './abilities'
 import { isEnemyKind } from '../enemies/enemies'
-import { enemyUnit, isAlive, type BattleUnit } from '../units'
+import { enemyUnit } from '../enemies/enemyUnits'
+import { isAlive, type BattleUnit } from '../units'
 
 /** The summoner's ability if it has the summon one and raises a real enemy kind, else null (saves are plain data, so it checks). */
 function summonAbilityOf(unit: BattleUnit): SummonAbility | null {

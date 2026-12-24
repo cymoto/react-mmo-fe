@@ -38,7 +38,8 @@ import { tileKey, type BattleMap, type Tile } from '../grid'
 import { structureUnit } from '../board/structures'
 import { placeTroops } from './troopPlacement'
 import { troopKindOf } from './troops'
-import { enemyUnit, isAlive, type BattleUnit } from '../units'
+import { enemyUnit } from '../enemies/enemyUnits'
+import { isAlive, type BattleUnit } from '../units'
 
 /** What a garrison fight needs to know. */
 export interface FightSetup {

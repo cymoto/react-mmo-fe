@@ -1,6 +1,6 @@
 /**
  * "Go after the biggest group": how Naeruhn, the dragon boss, picks its move.
- * It's used by any enemy with the flame breath (see src/battle/flameBreath.ts).
+ * It's used by any enemy with the flame breath (see src/battle/abilities/flameBreath.ts).
  *
  * The rule, each turn:
  * 1. Look at every tile the dragon could stop on this turn (staying put too)

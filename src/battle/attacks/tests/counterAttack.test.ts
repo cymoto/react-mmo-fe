@@ -6,7 +6,7 @@ import { findUnit } from '../../battleState'
 import { canCounter, counterAttack } from '../counterAttack'
 import { runEnemyPhase } from '../../turns/enemyPhase'
 import { answerParry, attackUnit } from '../../turns/playerTurn'
-import { bossUnit, enemyUnit } from '../../units'
+import { bossUnit, enemyUnit } from '../../enemies/enemyUnits'
 import { makeTestBattle } from '../../tests/testBattle'
 import { makeTestUnit } from '../../tests/testUnit'
 

@@ -11,7 +11,7 @@ import { findUnit, moveTargets } from '../../battleState'
 import { runEnemyPhase } from '../../turns/enemyPhase'
 import { canFly } from '../flying'
 import { findReachable } from '../paths'
-import { enemyUnit } from '../../units'
+import { enemyUnit } from '../../enemies/enemyUnits'
 import { makeTestBattle } from '../../tests/testBattle'
 import { makeTestUnit } from '../../tests/testUnit'
 

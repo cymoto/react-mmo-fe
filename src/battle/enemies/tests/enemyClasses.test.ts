@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ENEMY_CLASS_IDS, ENEMY_CLASSES } from '../enemyClasses'
 import { ENEMIES, MINIONS_BY_TAG } from '../enemies'
-import { enemyUnit } from '../../units'
+import { enemyUnit } from '../enemyUnits'
 
 describe('enemy classes', () => {
   it('are tank, assassin, archer, rifleman, priest and mortarman', () => {

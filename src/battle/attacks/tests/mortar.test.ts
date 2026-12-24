@@ -5,7 +5,7 @@ import { dodgeChance } from '../combat'
 import { canAttack } from '../../turns/playerTurn'
 import { makeTestBattle } from '../../tests/testBattle'
 import { makeTestUnit } from '../../tests/testUnit'
-import { unitFromAdventurer } from '../../units'
+import { unitFromAdventurer } from '../../party/adventurerUnit'
 
 const stats = { ...makeTestAdventurer().stats, wisdom: 6, agility: 5, strength: 1 }
 const gunner = makeTestAdventurer({ stats, gear: { weapon: 'mortar', armor: null } })

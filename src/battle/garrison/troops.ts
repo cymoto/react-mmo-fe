@@ -5,7 +5,7 @@
  * plays the quick-time games with it. So it's built the same way: its stats
  * and gear (from src/config/troopStats.ts) go through the same rules that
  * turn an adventurer's gear into battle numbers (see unitFromAdventurer in
- * units.ts and gear.ts). That's what makes a rifleman's musket unable to
+ * party/adventurerUnit.ts and gear.ts). That's what makes a rifleman's musket unable to
  * move and shoot, a guard's lance and shield parry, and so on.
  *
  * On top of that, every troop gets stronger with its village's garrison
@@ -19,7 +19,8 @@ import { maxHp } from '../../heroes/stats'
 import { isTroopKind, type TroopKind } from '../../config/troops'
 import { TROOP_HP_LEVEL, TROOP_LEVEL_BONUS, TROOP_LOADOUTS } from '../../config/troopStats'
 import type { Tile } from '../grid'
-import { unitFromAdventurer, type BattleUnit } from '../units'
+import { unitFromAdventurer } from '../party/adventurerUnit'
+import type { BattleUnit } from '../units'
 
 /** The start of every troop's id. */
 const TROOP_ID_PREFIX = 'troop-'

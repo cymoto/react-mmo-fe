@@ -9,7 +9,7 @@ import { SeededDice } from '../../../core/random'
 import { startingBrain, type AiMode } from '../../ai/brain'
 import { findUnit, type Battle } from '../../battleState'
 import { runEnemyPhase } from '../../turns/enemyPhase'
-import { enemyUnit } from '../../units'
+import { enemyUnit } from '../enemyUnits'
 import { makeTestBattle } from '../../tests/testBattle'
 import { makeTestUnit } from '../../tests/testUnit'
 

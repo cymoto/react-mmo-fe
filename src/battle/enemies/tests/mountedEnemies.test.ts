@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_MINIONS, ENEMIES, FOOT_MOVE, MINIONS_BY_TAG, MOUNTED_EXTRA_MOVE } from '../enemies'
-import { enemyUnit } from '../../units'
+import { enemyUnit } from '../enemyUnits'
 
 // The chaos siren rides too (a black pegasus).
 const MOUNTED = ['mounted_undead_knight', 'mounted_skeleton', 'mounted_troll', 'chaos_siren']

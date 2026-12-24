@@ -22,7 +22,9 @@ import { runEnemyPhase } from '../turns/enemyPhase'
 import { startsWithAmbush } from './fightStart'
 import type { Tile } from '../grid'
 import { generateTerrain, MAP_COLS, MAP_ROWS } from './terrain'
-import { bossUnit, enemyUnit, unitFromAdventurer, withPercents, type BattleUnit } from '../units'
+import { bossUnit, enemyUnit, withPercents } from '../enemies/enemyUnits'
+import { unitFromAdventurer } from '../party/adventurerUnit'
+import type { BattleUnit } from '../units'
 import { emptySupplies, type Supplies } from '../../map/resources'
 
 /**

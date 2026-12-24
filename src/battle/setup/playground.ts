@@ -22,7 +22,9 @@ import { everyTile, isBlocked, sameTile, type BattleMap, type Tile } from '../gr
 import { BOSS_TILE, minionsOnTiles, PARTY_TILES } from './setup'
 import { generateTerrain, SPAWN_COLUMNS } from './terrain'
 import { placeTroops } from '../garrison/troopPlacement'
-import { bossUnit, unitFromAdventurer, type BattleUnit } from '../units'
+import { bossUnit } from '../enemies/enemyUnits'
+import { unitFromAdventurer } from '../party/adventurerUnit'
+import type { BattleUnit } from '../units'
 
 /** Which map to play on: the ambushed convoy, the walled village gate, or a regular quest battle (random terrain). */
 export type PlaygroundMap = 'ambush' | 'defense' | 'quest'

@@ -3,7 +3,7 @@ import { DEFAULT_ATTACK_EFFECT, ENEMY_ATTACK_EFFECTS } from '../../../config/eff
 import { decideTurn } from '../../ai/decideTurn'
 import { makePlayer } from '../../ai/tests/testAi'
 import { ENEMIES, MINIONS_BY_TAG } from '../enemies'
-import { enemyUnit } from '../../units'
+import { enemyUnit } from '../enemyUnits'
 import { makeTestBattle } from '../../tests/testBattle'
 
 const skeleton = () => enemyUnit('skeleton_mortarman', 'e1', { x: 7, y: 0 })
