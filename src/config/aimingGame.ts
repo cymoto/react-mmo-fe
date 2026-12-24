@@ -35,7 +35,7 @@ export const BULLSEYE_POWER = 1.2
 export const AIM_TIME_MS = 5000
 
 /** How far the crosshair can drift from the target's middle, up, down, left or right (in target sizes). */
-export const CROSSHAIR_REACH = 0.8
+export const CROSSHAIR_REACH = 0.6
 
 /**
  * How the crosshair drifts: on each axis it follows a few waves added
@@ -53,14 +53,14 @@ export const CROSSHAIR_WAVES = [
 ] as const
 
 /** Speeds up (above 1) or slows down (below 1) the whole crosshair drift, at normal fight speed. */
-export const CROSSHAIR_SPEED = 1
+export const CROSSHAIR_SPEED = 0.8
 
 /**
  * Each shot, every wave's speed is nudged up or down by up to this share (0.2 = 20%), at random,
  * so the up-and-down and the side-to-side don't stay in step and each shot drifts differently.
  * (The shooter's Wisdom cuts this, see SMOOTH_* below.)
  */
-export const CROSSHAIR_SPEED_JITTER = 0.2
+export const CROSSHAIR_SPEED_JITTER = 0.12
 
 /** How long the card shows "Hit!", "Bullseye!" or "Missed!" before the shot goes to the rules, at normal fight speed. */
 export const AIM_RESULT_MS = 700
@@ -140,13 +140,13 @@ export const TARGET_WAVES = [
   { share: 0.35, perSecond: 0.7 },
 ] as const
 export const TARGET_REACH_BASE = 0.02
-export const TARGET_REACH_PER_AGILITY = 0.07
-export const TARGET_REACH_MAX = 0.45
+export const TARGET_REACH_PER_AGILITY = 0.09
+export const TARGET_REACH_MAX = 0.55
 export const TARGET_UP_DOWN = 0.4
-export const TARGET_SPEED_PER_AGILITY = 0.25
-export const TARGET_SPEED_MAX = 2.5
+export const TARGET_SPEED_PER_AGILITY = 0.32
+export const TARGET_SPEED_MAX = 3
 export const TARGET_DART_PER_SECOND = 1.8
-export const TARGET_DART_PER_AGILITY = 0.07
-export const TARGET_DART_MAX = 0.4
-export const TARGET_JITTER_PER_AGILITY = 0.05
-export const TARGET_JITTER_MAX = 0.3
+export const TARGET_DART_PER_AGILITY = 0.09
+export const TARGET_DART_MAX = 0.5
+export const TARGET_JITTER_PER_AGILITY = 0.07
+export const TARGET_JITTER_MAX = 0.4

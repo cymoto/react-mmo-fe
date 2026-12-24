@@ -91,7 +91,7 @@ describe('targetAt', () => {
   it('moves smoothly: no big jump 10 ms later, even for a very nimble target', () => {
     const points = pointsOver(randomTargetPath(listRandom(RANDOM), withAgility(40)), 10)
     for (let i = 1; i < points.length; i++) {
-      expect(Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y)).toBeLessThan(0.05)
+      expect(Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y)).toBeLessThan(0.08)
     }
   })
 
