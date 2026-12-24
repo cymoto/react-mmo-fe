@@ -19,10 +19,10 @@ describe('boarding chance', () => {
 })
 
 describe('boarding', () => {
-  it('takes the ship over when it works: it changes sides, keeps its hull and crew, and half the boarders stay on it', () => {
+  it('takes the ship over when it works: it changes sides with 1 rifleman, at most 2 crew and half its hull (n)', () => {
     const battle = boardShip(makeTestBattle([boarder, prize, backup]), 'p1', 'e1', fixedDice(0))
-    expect(findShip(battle, 'e1')).toMatchObject({ side: 'player', hull: 12, crew: 5, riflemen: 3, done: true })
-    expect(findShip(battle, 'p1')).toMatchObject({ riflemen: 3, done: true })
+    expect(findShip(battle, 'e1')).toMatchObject({ side: 'player', hull: 6, crew: 2, riflemen: 1, done: true })
+    expect(findShip(battle, 'p1')).toMatchObject({ riflemen: 5, done: true })
     expect(battle.events[0]).toMatchObject({ kind: 'boarding', success: true })
   })
 
@@ -48,11 +48,25 @@ describe('boarding', () => {
 })
 
 describe('boarding edge cases', () => {
-  it('a lone boarder who wins leaves nobody aboard the prize (half of 1, rounded down)', () => {
+  it('a captured ship never keeps more crew or riflemen than it had before (n: "if there were that many before")', () => {
+    const thin = { ...prize, crew: 1, riflemen: 0 }
+    const battle = boardShip(makeTestBattle([boarder, thin, backup]), 'p1', 'e1', fixedDice(0))
+    expect(findShip(battle, 'e1')).toMatchObject({ side: 'player', crew: 1, riflemen: 0 })
+    expect(findShip(battle, 'p1')!.riflemen).toBe(6)
+  })
+
+  it('a lone boarder who wins goes aboard the prize as its one rifleman', () => {
     const lone = { ...boarder, riflemen: 1 }
     const battle = boardShip(makeTestBattle([lone, prize, backup]), 'p1', 'e1', fixedDice(0))
-    expect(findShip(battle, 'e1')).toMatchObject({ side: 'player', riflemen: 0 })
-    expect(findShip(battle, 'p1')!.riflemen).toBe(1)
+    expect(findShip(battle, 'e1')).toMatchObject({ side: 'player', riflemen: 1 })
+    expect(findShip(battle, 'p1')!.riflemen).toBe(0)
+  })
+
+  it('a captured ship keeps half its hull, rounded up, and never sinks from being taken', () => {
+    const odd = boardShip(makeTestBattle([boarder, { ...prize, hull: 7 }, backup]), 'p1', 'e1', fixedDice(0))
+    expect(findShip(odd, 'e1')!.hull).toBe(4)
+    const wreck = boardShip(makeTestBattle([boarder, { ...prize, hull: 1 }, backup]), 'p1', 'e1', fixedDice(0))
+    expect(findShip(wreck, 'e1')!.hull).toBe(1)
   })
 
   it('a failed boarding loses half the boarders, rounded up', () => {

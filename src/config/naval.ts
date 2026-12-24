@@ -58,8 +58,15 @@ export const BOARDING_MIN_CHANCE = 0.05
 export const BOARDING_MAX_CHANCE = 0.95
 /** A boarding that fails loses this share of the boarders' riflemen, rounded up (guess). */
 export const BOARDING_FAIL_LOSS = 0.5
-/** A boarding that wins leaves this share of the boarders' riflemen on the captured ship, rounded down (guess). */
-export const BOARDING_PRIZE_CREW = 0.5
+/**
+ * What a captured ship keeps when a boarding wins (n asked for these).
+ * Riflemen: at most this many of the boarders go aboard, and only if the ship had a rifleman before (n: 1).
+ */
+export const CAPTURED_MAX_RIFLEMEN = 1
+/** Sailors: the captured ship keeps at most this many, if it had that many before (n: 2). */
+export const CAPTURED_MAX_CREW = 2
+/** Hull: the captured ship keeps this share of the hull it had when boarded, rounded up, never below 1 (n: 50% less). */
+export const CAPTURED_HULL_SHARE = 0.5
 /** The enemy only tries boarding when its chance is at least this (guess). */
 export const AI_BOARDING_MIN_CHANCE = 0.6
 
