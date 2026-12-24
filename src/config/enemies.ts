@@ -155,7 +155,7 @@ export const ENEMIES: Record<string, EnemyStats> = {
   armored_skeleton: classEnemy('Armored skeleton', 'tank', { hp: 14, attack: 4, weaponArt: 'gear/great-axe' }),
   bone_hound: classEnemy('Bone hound', 'assassin', { hp: 8, attack: 3, agility: 5, ...behaves('stalker', ['coward']) }),
   bone_priest: classEnemy('Bone priest', 'priest', { weaponArt: 'gear/holy-mace' }),
-  rock_troll: enemy('Rock troll', { hp: 16, attack: 4, defense: 2, agility: 0, move: 2, range: 3, ...behaves('lobber'), weaponArt: 'enemy-weapons/rock', ability: { kind: 'splash', share: 0.5 } }),
+  rock_troll: enemy('Rock troll', { hp: 16, attack: 7, defense: 2, agility: 0, move: 2, range: 3, ...behaves('lobber'), weaponArt: 'enemy-weapons/rock', ability: { kind: 'splash', share: 0.5 } }),
   club_troll: enemy('Club troll', { hp: 20, attack: 5, defense: 2, agility: 0, move: 2, weaponArt: 'gear/wooden-club', counterAttack: true }),
   ice_wizard: enemy('Ice wizard', { hp: 10, attack: 0, spellPower: 3, resistance: 2, range: 3, attackKind: 'magic', ...behaves('shooter', ['vulnerable']), weaponArt: 'enemy-weapons/ice-staff', ability: { kind: 'chill', mp: 2 } }),
   necromancer: enemy('Necromancer', { hp: 12, attack: 0, spellPower: 3, resistance: 3, move: 2, range: 3, attackKind: 'magic', ...behaves('shooter', ['vulnerable', 'coward']), weaponArt: 'enemy-weapons/skull-staff', ability: { kind: 'siphon', share: 0.5 } }),

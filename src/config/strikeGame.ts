@@ -80,10 +80,10 @@ export const SLIDER_WAVES = [
 export const SLIDER_REACH = 1.1
 
 /** Speeds up (above 1) or slows down (below 1) the whole marker, at normal fight speed. */
-export const SLIDER_SPEED = 1
+export const SLIDER_SPEED = 0.85
 
 /** Each strike, every wave's speed is nudged up or down by up to this share (0.25 = 25%), at random, so no two strikes wander the same. */
-export const SLIDER_SPEED_JITTER = 0.25
+export const SLIDER_SPEED_JITTER = 0.18
 
 // ---------------------------------------------------------------------------
 // Calmer hands: Toughness and Strength
