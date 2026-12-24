@@ -21,11 +21,10 @@ describe('the mortar', () => {
     expect(unit.cantMoveAndShoot).toBe(true)
   })
 
-  it('can’t hit anything within 2 squares, but reaches up to 10', () => {
+  it('can’t hit the square next to it, but reaches from 2 up to 10', () => {
     const unit = mortarUnit()
-    expect(canAttack(unit, enemyAt(2, 0), open)).toBe(false)
     expect(canAttack(unit, enemyAt(1, 0), open)).toBe(false)
-    expect(canAttack(unit, enemyAt(3, 0), open)).toBe(true)
+    expect(canAttack(unit, enemyAt(2, 0), open)).toBe(true)
     expect(canAttack(unit, enemyAt(7, 3), open)).toBe(true)
     expect(canAttack(unit, enemyAt(7, 4), open)).toBe(false)
   })
@@ -44,7 +43,7 @@ describe('the mortar', () => {
 
   it('says all that in the armory', () => {
     const text = describeBonus('mortar')
-    expect(text).toContain('range 3 to 10')
+    expect(text).toContain('range 2 to 10')
     expect(text).toContain('fires over mountains')
     expect(text).toContain('no dodging')
   })

@@ -57,7 +57,7 @@ function sampleTroopUnit(kind: TroopKind, garrisonLevel: number): BattleUnit {
   return troopUnit(kind, garrisonLevel, `troop-${kind}-1`, { x: 0, y: 0 })
 }
 
-/** "3" for a unit that can hit anyone up to 3 away, "3-10" for one (a mortar) that can't hit anyone closer than 3. */
+/** "3" for a unit that can hit anyone up to 3 away, "2-10" for one (a mortar) that can't hit anyone closer than 2. */
 function attackRangeText(unit: BattleUnit): string {
   return unit.minAttackRange > 1 ? `${unit.minAttackRange}-${unit.attackRange}` : String(unit.attackRange)
 }

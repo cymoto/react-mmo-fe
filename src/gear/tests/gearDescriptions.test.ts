@@ -20,7 +20,7 @@ describe('describeBonus', () => {
     expect(describeBonus('hunting-bow')).toBe('+3 attack, range 2, uses 1 arrow per attack')
     expect(describeBonus('musket')).toBe('+6 attack, range 4, steadier aim standing still, uses 1 gunpowder per attack')
     expect(describeBonus('mortar')).toBe(
-      "+7 attack, hits with Wisdom, range 3 to 10, fires over mountains, can't move and shoot, no dodging while held, uses 5 gunpowder per attack",
+      "+7 attack, hits with Wisdom, range 2 to 10, fires over mountains, can't move and shoot, no dodging while held, uses 5 gunpowder per attack",
     )
   })
 

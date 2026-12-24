@@ -18,7 +18,7 @@
  * - enemyClass: its role, like 'tank' or 'priest' (see enemyClasses.ts), or null
  * - miraclePower, divinity, spells: for enemies that cast, like a priest's Heal
  * - cantMoveAndShoot: true for a rifleman, which only shoots on turns it stays put
- * - minRange: the closest it can hit (1 for nearly everything; a mortarman can't hit within 2)
+ * - minRange: the closest it can hit (1 for nearly everything; a mortarman can't hit the tile next to it)
  * - arcs: true when its shots arc over mountains (a mortarman's shells)
  * - noDodge: true when it can't dodge hits at all (a mortarman lugging its mortar)
  * - flies: true for a flyer (the drakes): it flies over mountains and lakes and can land on them

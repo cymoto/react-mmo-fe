@@ -12,7 +12,7 @@ const troll = () => enemyUnit('troll_mortarman', 'e2', { x: 7, y: 5 })
 describe('mortarmen', () => {
   it('follow the mortar’s rules: range 5 to 10, shots arc over mountains, no dodging, can’t move and shoot', () => {
     for (const unit of [skeleton(), troll()]) {
-      expect(unit).toMatchObject({ attackRange: 10, minAttackRange: 3, arcs: true, noDodge: true, cantMoveAndShoot: true })
+      expect(unit).toMatchObject({ attackRange: 10, minAttackRange: 2, arcs: true, noDodge: true, cantMoveAndShoot: true })
     }
   })
 

@@ -69,7 +69,7 @@ export const WEAPONS = {
     bonus: { attack: 7 },
     attackStat: 'wisdom',
     range: 10,
-    minRange: 3,
+    minRange: 2,
     cantMoveAndShoot: true,
     arcs: true,
     noDodge: true,
