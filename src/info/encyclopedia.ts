@@ -1,6 +1,6 @@
 /**
- * The encyclopedia: every weapon, armor, spell, miracle, garrison troop and enemy kind, with
- * what it does, as plain lines of text for the Info tab.
+ * The encyclopedia: the six attributes, every weapon, armor, spell, miracle, garrison troop,
+ * enemy kind, boss and quest event, with what it does, as plain lines of text for the Info tab.
  *
  * It's built straight from the config files (src/config/), so changing a
  * number there changes what the Info tab says too.
@@ -9,28 +9,41 @@
  *   gearEntries.ts    weapons and armor
  *   spellEntries.ts   spells and miracles
  *   troopEntries.ts   garrison troops (and a troop's battle numbers as one line)
+ *   attributeEntries.ts the six stats and what each one does
  *   enemyEntries.ts   enemy kinds (and what challenge rating does to them)
+ *   bossEntries.ts    the bosses (the villain at the end of each quest)
+ *   eventEntries.ts   every quest event, in groups, and the shared choices
+ *   entrySearch.ts    the search box for long sections
  *   infoEntry.ts      what an entry is, and wording they share
  */
-import { ENEMIES } from '../config/enemies'
+import { BOSS_BASE_HP, BOSS_HP_PER_ADVENTURER, ENEMIES } from '../config/enemies'
 import { TROOP_KINDS } from '../config/troops'
 import { gearInSection, spellsOfSchool } from '../gear/storeSections'
 import { challengeRatingIntro, enemyEntry } from './enemyEntries'
+import { attributeEntries } from './attributeEntries'
+import { bossEntries } from './bossEntries'
+import { eventGroups } from './eventEntries'
 import { gearEntry } from './gearEntries'
-import type { InfoEntry } from './infoEntry'
+import type { InfoEntry, InfoGroup } from './infoEntry'
 import { spellEntry } from './spellEntries'
 import { troopEntry } from './troopEntries'
 
 // The screens import these from here, so they stay available under this file's name.
-export type { InfoEntry } from './infoEntry'
+export type { InfoEntry, InfoGroup } from './infoEntry'
 export { troopEntryId, troopNumbersText } from './troopEntries'
 
 export interface InfoSection {
-  id: 'melee' | 'ranged' | 'armor' | 'spells' | 'miracles' | 'troops' | 'enemies'
+  id: 'attributes' | 'melee' | 'ranged' | 'armor' | 'spells' | 'miracles' | 'troops' | 'enemies' | 'bosses' | 'events'
   title: string
-  /** What kind of picture the entries have, so the screen knows where to find it. */
-  art: 'gear' | 'spell' | 'troop' | 'enemy'
+  /**
+   * What kind of picture the entries have, so the screen knows where to find it.
+   * 'event' uses the entry's own picture name; 'none' has no pictures (the attributes).
+   */
+  art: 'gear' | 'spell' | 'troop' | 'enemy' | 'boss' | 'event' | 'none'
+  /** The entries, for a section that isn't split into groups (empty for one that is). */
   entries: InfoEntry[]
+  /** For a long section (the quest events): its entries in groups under small headings, with a search box. */
+  groups?: InfoGroup[]
   /** A line under the heading that explains the whole section, or left out. */
   intro?: string
 }
@@ -38,6 +51,13 @@ export interface InfoSection {
 /** Every section of the Info tab, in order. */
 export function infoSections(): InfoSection[] {
   return [
+    {
+      id: 'attributes',
+      title: 'Attributes',
+      art: 'none',
+      intro: 'The six stats every adventurer has, and what each one changes. Gear can raise or lower them (the numbers below use the stats after gear).',
+      entries: attributeEntries(),
+    },
     { id: 'melee', title: 'Melee weapons', art: 'gear', entries: gearInSection('melee').map(gearEntry) },
     { id: 'ranged', title: 'Ranged weapons', art: 'gear', entries: gearInSection('ranged').map(gearEntry) },
     { id: 'armor', title: 'Armor', art: 'gear', entries: gearInSection('armor').map(gearEntry) },
@@ -57,5 +77,29 @@ export function infoSections(): InfoSection[] {
       intro: challengeRatingIntro(),
       entries: Object.entries(ENEMIES).map(([kind, stats]) => enemyEntry(kind, stats)),
     },
+    {
+      id: 'bosses',
+      title: 'Bosses',
+      art: 'boss',
+      intro: bossesIntro(),
+      entries: bossEntries(),
+    },
+    {
+      id: 'events',
+      title: 'Quest events',
+      art: 'event',
+      intro: 'Every stop a quest can make. Each group opens with a click; type in the box to search them all.',
+      entries: [],
+      groups: eventGroups(),
+    },
   ]
+}
+
+/** The line above the bosses, with the HP numbers from src/config/enemies.ts. */
+function bossesIntro(): string {
+  return (
+    'Each quest ends in a battle with its villain. ' +
+    `A boss has ${BOSS_BASE_HP} HP plus ${BOSS_HP_PER_ADVENTURER} for each adventurer you bring, and grows with challenge rating like any enemy. ` +
+    'Quest events that share a tag with the villain come up more often.'
+  )
 }

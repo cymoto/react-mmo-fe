@@ -10,6 +10,17 @@ export interface InfoEntry {
   id: string
   name: string
   facts: string[]
+  /** A picture name of its own, for entries whose picture isn't found by id (a quest event's, like "wolves"). */
+  picture?: string
+}
+
+/** A group of entries under one small heading, like the skeleton events. */
+export interface InfoGroup {
+  id: string
+  title: string
+  /** A line under the group's heading, or left out. */
+  intro?: string
+  entries: InfoEntry[]
 }
 
 /** "Price: 1 silver". */
