@@ -26,11 +26,19 @@ python3 scripts/naval/preview-naval-art.py naval-preview.png            # option
 `naval-canvas.mjs` holds the small shared helpers (save a picture, turn a letter grid into a picture).
 The shading and outline come from the shared `scripts/pixel-canvas.mjs`.
 
+## How the battle uses them
+
+`src/ui/naval/navalArt.ts` lists every picture's path. A ship is shown with the picture for
+the way it last sailed (it can't turn without moving, so after a curved course it faces the
+last step it took; see `src/naval/facing.ts`). `src/ui/naval/naval.css` gives your ships a
+teal glow and the enemy's a red one. The rules are in `src/naval/` and their numbers in
+`src/config/naval.ts`; this folder is only the art.
+
 ## Swapping in your own art
 
 Save your picture over the file with the same name in `public/art/naval/`.
-Any SVG or PNG works if you keep the name (for a PNG, change the `.svg` in the code
-that loads it). Keep the same size, or at least the same shape (a square for the
+Any SVG or PNG works if you keep the name (for a PNG, change the `.svg` in
+`src/ui/naval/navalArt.ts`). Keep the same size, or at least the same shape (a square for the
 ships, 160 x 48 for the deck, 24 x 32 for the sailor), so it lines up on the screen.
 Draw the ships with white or grey sails, because the screen colours them by side.
 Running `draw-naval-art.mjs` again writes over your files, so don't run it after swapping.

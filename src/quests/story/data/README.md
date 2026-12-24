@@ -1,6 +1,6 @@
 # Story content
 
-`events.json` and `pieces.json` come from n's Godot game Quest (cymoto/quest, `data/story/`). The format is the same, described in Quest's `data/story/EVENT_FORMAT.md`. The loader in `src/quests/story/loadStory.ts` checks both files when the game starts, and its test fails if anything is wrong.
+`events.json` and `pieces.json` come from n's Godot game Quest (cymoto/quest, `data/story/`). The format is the same, described in Quest's `data/story/EVENT_FORMAT.md`. The loader in `src/quests/story/loadStory.ts` reads both files when the game starts and runs every piece through `contentChecker.ts`; its test fails if anything is wrong. Every tag used anywhere must be on the `tags` list in `pieces.json`.
 
 What changed when they were copied over, because this game has no classes:
 
@@ -28,17 +28,24 @@ Each villain lists the families their quests use under `villainFamilies` in `pie
 | The six undead and troll villains | `skeletons` |
 | Dr Warmachine (`machines`) | `automatons` (no skeleton events) |
 | Naeruhn (`dragon`) | `skeletons`, `golems`, `drakes` |
+| Lich of Ehramast (`undead`, `lich`) | every family: `skeletons`, `automatons`, `golems`, `drakes`, `thralls` |
 
 An event comes up only when both fit. So the skeleton herald (`"family": "skeletons"`) never meets Dr Warmachine, who sends the automaton herald instead.
 
+- For one boss only: `"bosses": ["Dr Warmachine"]` (the name exactly as in `villains`).
+- For every boss of a kind: a villain tag, like `"bosses": ["dragon"]` or `["lich"]`.
+- For any boss: leave out both `bosses` and `family` (or use `"bosses": ["any"]`).
+
+A softer nudge: an event whose `tags` or `needs` share a tag with the villain's `villainTags` is three times likelier in that villain's quests, but can still come up in others (`VILLAIN_FIT_BOOST` in `src/quests/story/pickEvent.ts`).
+
 If an event's text or its `spawn` effects bring skeletons or other undead, give it `"family": "skeletons"`; the same goes for the other families. A `remove` is fine in any family's event, because it takes another minion when the villain has none of that kind.
 
-To add an event, copy one of the same family in `events.json` and change it. A drake event that only Naeruhn's quests (or any other dragon's) can meet:
+To add an event, copy one of the same family in `events.json`, give it an `id` no other event has, and change it. A drake event that only Naeruhn's quests (or any other dragon's) can meet:
 
 ```json
 {
-  "id": "drake_nest",
-  "title": "Drake nest",
+  "id": "drake_eggs",
+  "title": "Drake eggs",
   "image": "rockslide",
   "kind": "discovery",
   "tags": ["dragon", "treasure"],
@@ -54,7 +61,7 @@ To add an event, copy one of the same family in `events.json` and change it. A d
 }
 ```
 
-To add a new family (say `goblins`): add it under `families` in `pieces.json`, add it to the villains whose quests should use it under `villainFamilies`, and give its events `"family": "goblins"`. To add a new villain: add the name to `villains` in `events.json`, and give them `villainTags` and `villainFamilies` in `pieces.json` (and a stat block in `BOSSES` in `src/config/enemies.ts`). The loader reports a boss, villain tag or family it doesn't know.
+To add a new family (say `goblins`): add it under `families` in `pieces.json`, add it to the villains whose quests should use it under `villainFamilies`, and give its events `"family": "goblins"`. To add a new villain: add the name to `villains` in `events.json`, and give them `villainTags` (each on the `tags` list) and `villainFamilies` in `pieces.json`. In `src/config/enemies.ts`, give them a stat block in `BOSSES`, a minion lineup under one of their tags in `MINIONS_BY_TAG` (or they bring the undead lineup), and a picture in `BOSS_PICTURES` if they shouldn't look like the skeleton lord. The loader reports a boss, villain tag or family it doesn't know.
 
 The new events for the new bosses reuse older pictures for now (the heralds use the skeleton herald's picture, for example).
 
@@ -102,7 +109,7 @@ myEffect: {
 ```
 
 1. Write a failing test in `src/quests/story/consequences/tests/` first.
-2. Add the entry. If it changes the next battle, add a field to `NextFight` in `src/quests/story/context.ts`, read it in `src/battle/setup.ts`, add a line for it in `nextFightSummary.ts`, and bump the save version with an upgrade (see `src/core/saving/saveUpgrades.ts`).
+2. Add the entry. If it changes the next battle, add a field to `NextFight` in `src/quests/story/context.ts`, read it in `src/battle/setup/setup.ts`, add a line for it in `consequences/nextFightSummary.ts`, and bump the save version with an upgrade (see `src/core/saving/saveUpgrades.ts`).
 3. Add a row to the table above, and use it in `events.json`.
 
 Added here, not in Quest: choices where the party helps travellers (the wounded stranger, the merchant stuck in the mud, the lost pilgrims) give the quest the tag `helped_travellers`. A party that comes home with it makes a village grateful for a while (see `src/map/villageMoods.ts`).
