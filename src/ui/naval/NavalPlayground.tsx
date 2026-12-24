@@ -7,8 +7,7 @@
  * (useState), never in the saved game. The rules are in src/naval/.
  */
 import { useState } from 'react'
-// TEMPORARY: from the stub until the new move command lands (then from '../../naval/commands').
-import { runNavalCommand, type NavalCommand } from './shipArrowStub'
+import { runNavalCommand, type NavalCommand } from '../../naval/commands'
 import type { NavalBattle } from '../../naval/navalBattle'
 import { createNavalBattle, defaultNavalSetup, type NavalSetup } from '../../naval/setup'
 import { NavalBattleView } from './NavalBattleView'

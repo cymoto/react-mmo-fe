@@ -19,15 +19,14 @@
 import { useState } from 'react'
 import { sameTile, tileKey, type Tile } from '../../battle/grid'
 import type { NavalEvent } from '../../naval/events'
-import { reachableTiles } from '../../naval/movement'
+import type { NavalCommand } from '../../naval/commands'
+import { nextShipArrow, reachableTiles, shipReachable } from '../../naval/movement'
 import { findShip, shipAt, type NavalBattle } from '../../naval/navalBattle'
 import type { Ship } from '../../naval/ships'
 import { shipOptions, type ShipOptions } from '../../naval/shipOptions'
 import { EventPlayback } from './EventPlayback'
 import { SeaBoard } from './SeaBoard'
 import { ShipPanel, type Order } from './ShipPanel'
-// TEMPORARY: from the stub until the new rules land (then from '../../naval/movement' and '../../naval/commands').
-import { nextShipArrow, shipReachable, type NavalCommand } from './shipArrowStub'
 
 interface NavalBattleViewProps {
   battle: NavalBattle
