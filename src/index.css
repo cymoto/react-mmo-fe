@@ -597,6 +597,12 @@ body {
 .fighter-attacker { animation: fight-jump var(--jump-time, 0.7s) ease-in-out 1; }
 /* Casting on yourself: no jump, the spell plays where you stand. */
 .fighter-attacker.fighter-in-place { animation: none; }
+/* A great hammer's smash: no hop. useHammerSmash.ts plays its own lean-back, held beat and slam instead
+   (turning round the feet), and flips its sprite frames itself, holding the top one. */
+.fighter-attacker.fighter-smash { animation: none; transform-origin: 50% 100%; }
+.fighter-smash .sprite-layer { animation: none; }
+/* The same smash on the Info tab's Animations page (AnimationsPage.tsx), turning round the feet too. */
+.anim-smash-fighter { flex: 1; display: flex; transform-origin: 50% 100%; }
 @keyframes fight-jump {
   0% { transform: translate(0, 0); }
   50% { transform: translate(35%, -22%); }

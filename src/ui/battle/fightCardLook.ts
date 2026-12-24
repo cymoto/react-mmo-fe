@@ -44,9 +44,12 @@ export function facesWrongWay(role: FighterRole, unit: BattleUnit): boolean {
   return role === 'attacker' ? !isDrawnFacingRight(unit) : isDrawnFacingRight(unit)
 }
 
-/** A fighter's classes: its side of the card, and "fighter-in-place" when it stays put instead of jumping. */
-export function fighterClass(role: FighterRole, stayPut: boolean): string {
-  return `fighter fighter-${role}${stayPut ? ' fighter-in-place' : ''}`
+/**
+ * A fighter's classes: its side of the card, "fighter-in-place" when it stays put instead of
+ * jumping, and "fighter-smash" when it smashes with a great hammer (its own motion, see hammerSmash.ts).
+ */
+export function fighterClass(role: FighterRole, stayPut: boolean, smash = false): string {
+  return `fighter fighter-${role}${stayPut ? ' fighter-in-place' : ''}${smash ? ' fighter-smash' : ''}`
 }
 
 /** The classes of a fighter's picture: "fighter-mirrored" is added when it has to be turned round (see facesWrongWay). */

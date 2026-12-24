@@ -11,6 +11,7 @@ const layout: CatalogLayout = {
   weapons: [
     { id: 'short-sword', row: 'swing', rows: ['idle', 'swing'] },
     { id: 'old-bow', row: 'shoot-bow' },
+    { id: 'great-hammer', row: 'swing', rows: ['idle', 'swing'] },
   ],
   enemies: ['skeleton'],
   effects: [{ id: 'arrow', size: 24, frames: 4 }],
@@ -23,6 +24,11 @@ const groups = animationGroups(layout, names)
 const group = (id: string) => groups.find((g) => g.id === id)!
 
 describe('animationGroups', () => {
+  it('marks a weapon that smashes (the great hammer) so the page also shows its whole fight-card smash', () => {
+    expect(group('weapons').entries[2]).toMatchObject({ key: 'weapons-great-hammer', smash: true })
+    expect(group('weapons').entries[0]).not.toHaveProperty('smash')
+  })
+
   it('lists the groups in order: body, armor, weapons, enemies, effects', () => {
     expect(groups.map((g) => g.id)).toEqual(['body', 'armor', 'weapons', 'enemies', 'effects'])
   })

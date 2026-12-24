@@ -549,6 +549,11 @@
       "frames": 4
     },
     {
+      "id": "hammer-impact",
+      "size": 48,
+      "frames": 4
+    },
+    {
       "id": "haste",
       "size": 32,
       "frames": 4

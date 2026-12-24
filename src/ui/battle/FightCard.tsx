@@ -8,6 +8,8 @@
  *   parry (the enemy turn waits for the answer): one arrow per jump, and the
  *   attacker jumps in again for each arrow (ParryCard), or
  * - each one affected shows what happened ("-5", "Dodged", "+8"), then it closes (SceneCard).
+ * A hero swinging a great hammer doesn't hop: it leans back for a long windup,
+ * holds, then smashes down and the card shakes (hammerSmash.ts, useHammerSmash.ts).
  *
  * Both are built on the stage in FightStage.tsx, and so are the other
  * quick-time games (casting a spell in CastCard.tsx, aiming a ranged attack
@@ -21,6 +23,7 @@ import { useFightTime } from '../settings'
 import { resultText } from './battleText'
 import { actingRow, affectedUnits, selfResult } from './fightCardLook'
 import { Fighter, FightStage } from './FightStage'
+import { hitAtMsFor, playsSmash } from './hammerSmash'
 import { JUMP_AT_MS } from './fightTimings'
 import { blocksSoFar } from './parryBeats'
 import { ParryPrompt } from './ParryPrompt'
@@ -35,8 +38,9 @@ export { JUMP_AT_MS, SCENE_MS } from './fightTimings'
 
 /** A played-back attack, spell or ability: what happened to each one affected, shown after the jump. */
 export function SceneCard({ battle, scene, controls }: { battle: Battle; scene: FightScene; controls: BattleControls }) {
-  const jumped = useJumped()
   const actor = findUnit(battle, scene.actorId)
+  // A great hammer's smash lands later than a hop, so what happened shows at its impact instead.
+  const jumped = useJumped(hitAtMsFor(actor, scene.action))
   const affected = affectedUnits(battle, scene)
   // Cast on yourself: nobody on the right, and what happened shows under the caster.
   const own = selfResult(scene)
@@ -52,6 +56,8 @@ export function SceneCard({ battle, scene, controls }: { battle: Battle; scene: 
       actorLabel={own && jumped ? resultText(own) : undefined}
       // With nobody to jump at, the caster stays in place, so the effect plays right over them.
       stayPut={own !== null}
+      // A normal attack with a great hammer: a long windup, a held beat, then a heavy smash.
+      smash={own === null && playsSmash(actor, scene.action)}
     >
       {affected.map(({ unit, result }) => (
         <Fighter key={unit.id} battle={battle} unit={unit} role="defender" controls={controls} label={jumped ? resultText(result) : undefined} />
@@ -96,7 +102,10 @@ export function ParryCard({ battle, parry, controls }: { battle: Battle; parry: 
   )
 }
 
-/** False at first, then true once the one acting reaches the top of its jump (JUMP_AT_MS, scaled by the fight speed). */
-function useJumped(): boolean {
-  return useTrueAfter(JUMP_AT_MS * useFightTime())
+/**
+ * False at first, then true once the hit lands: the top of the one acting's jump (JUMP_AT_MS),
+ * or a smash's impact (`hitAtMs`), scaled by the fight speed.
+ */
+function useJumped(hitAtMs = JUMP_AT_MS): boolean {
+  return useTrueAfter(hitAtMs * useFightTime())
 }

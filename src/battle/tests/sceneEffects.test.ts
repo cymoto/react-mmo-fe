@@ -40,6 +40,11 @@ describe('planSceneEffect: normal attacks', () => {
     expect(plan.targets).toEqual([{ unitId: 'e1', dodged: false }])
   })
 
+  it('a great hammer lands with a crack and a burst of dust on the target, at the moment it lands (passed in like the jump top)', () => {
+    const plan = planSceneEffect(scene('attacks', [hit('e1')]), hero('great-hammer'), 1030)!
+    expect(plan).toMatchObject({ effect: 'hammer-impact', motion: 'land', startMs: 1030, travelMs: 0 })
+  })
+
   it('a bow shoots an arrow that travels from the attacker to the target', () => {
     const plan = planSceneEffect(scene('attacks', [hit('e1')]), hero('hunting-bow', 2), JUMP)!
     expect(plan).toMatchObject({ effect: 'arrow', motion: 'travel', startMs: JUMP })

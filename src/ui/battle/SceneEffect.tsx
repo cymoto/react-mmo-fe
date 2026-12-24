@@ -23,7 +23,7 @@ import type { FightScene } from '../../battle/scenes'
 import { useFightTime } from '../settings'
 import { effectSheet, effectSheetUrl } from '../sprites'
 import { distance, flipFrames, flipTiming, moveFrames, moveTiming, playsFor, spotsFromBoxes, type Box, type SpritePlay, type Spots } from './effectPlays'
-import { JUMP_AT_MS } from './fightTimings'
+import { hitAtMsFor } from './hammerSmash'
 
 /** The effect for one scene, laid over the fight card. Nothing shows for a scene without one. */
 export function SceneEffect({ scene, battle }: { scene: FightScene; battle: Battle }) {
@@ -50,7 +50,8 @@ function planFor(scene: FightScene, battle: Battle): EffectPlan | null {
   if (!actor || prefersReducedMotion()) return null
   // Only units still in the battle get a fighter on the card, so the effect skips the rest too.
   const shown = { ...scene, results: scene.results.filter((result) => findUnit(battle, result.unitId)) }
-  return planSceneEffect(shown, actor, JUMP_AT_MS)
+  // It starts when the hit lands: the top of the jump, or a great hammer's impact.
+  return planSceneEffect(shown, actor, hitAtMsFor(actor, scene.action))
 }
 
 /** Measures the fighters once the layer is on the page (again for each new scene). Null until then. */

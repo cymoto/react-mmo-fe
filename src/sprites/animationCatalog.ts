@@ -5,7 +5,9 @@
  * - Body: the bare hero body playing every hero row (idle, walk, swing, ...).
  * - Armor: each armor worn over the body, playing every hero row.
  * - Weapons: each weapon in the body's hand, playing only the rows its sheet
- *   draws (a sword has no shooting rows, a bow no swing).
+ *   draws (a sword has no shooting rows, a bow no swing). A weapon that
+ *   smashes (the great hammer) is marked `smash`, so the page also plays its
+ *   whole fight-card smash: the lean back, the held beat and the slam.
  * - Enemies: each enemy playing its own rows (idle, attack).
  * - Effects: each flying shot or spell glow, on its own.
  *
@@ -16,6 +18,7 @@
  */
 import { rowsOf, type EffectSheet, type SpriteLayout } from './spriteSheets'
 import type { SpriteLayer } from './unitSprites'
+import { SMASH_WEAPONS } from '../config/hammerSmash'
 
 /** The parts of layout.json this needs: the frame grid plus the list of every sheet. */
 export interface CatalogLayout extends SpriteLayout {
@@ -40,6 +43,8 @@ export interface FigureAnimation {
   label: string
   layers: SpriteLayer[]
   rows: string[]
+  /** True for a weapon that smashes (the great hammer): its whole fight-card smash is shown too. */
+  smash?: boolean
 }
 
 /** A shot or spell effect, played from its own one-row sheet. */
@@ -77,7 +82,7 @@ function armorGroup(layout: CatalogLayout, names: NameLookup): AnimationGroup {
 }
 
 function weaponGroup(layout: CatalogLayout, names: NameLookup): AnimationGroup {
-  const entries = layout.weapons.map(({ id, rows }) => heroLayerEntry(layout, 'weapons', id, names.gear(id), rows))
+  const entries = layout.weapons.map(({ id, rows }) => withSmash(heroLayerEntry(layout, 'weapons', id, names.gear(id), rows), id))
   return { id: 'weapons', title: 'Weapons', entries }
 }
 
@@ -101,6 +106,11 @@ function bodyEntry(layout: CatalogLayout): FigureAnimation {
 /** One armor or weapon sheet, drawn over the body so it's seen the way it looks in a battle. `rows` defaults to every hero row. */
 function heroLayerEntry(layout: CatalogLayout, kind: 'armor' | 'weapons', id: string, label: string, rows = layout.heroRows): FigureAnimation {
   return { type: 'figure', key: `${kind}-${id}`, label, layers: [{ kind: 'body' }, { kind, id }], rows }
+}
+
+/** Marks the entry of a weapon that smashes (see SMASH_WEAPONS in src/config/hammerSmash.ts); others are left as they are. */
+function withSmash(entry: FigureAnimation, weaponId: string): FigureAnimation {
+  return SMASH_WEAPONS.includes(weaponId) ? { ...entry, smash: true } : entry
 }
 
 /** One enemy: its sheet is the whole figure, so it's a single layer. It plays every row its sheet has (the dragon's "breathe" too). */

@@ -290,7 +290,7 @@ row is the one it fights with, so make that one look good:
 | --- | --- | --- |
 | `dagger.png` | swing | idle, walk, swing, cast |
 | `great-axe.png` | swing | idle, walk, swing, cast |
-| `great-hammer.png` | swing | idle, walk, swing, cast |
+| `great-hammer.png` | swing (a smash, not a chop: hauled back over the shoulder, raised high over the head, swung forward, slammed onto the ground; the fight card holds frame 2 for a long beat) | idle, walk, swing, cast |
 | `hand-crossbow.png` | shoot-gun | idle, walk, shoot-gun, cast |
 | `holy-mace.png` | swing | idle, walk, swing, cast |
 | `hunting-bow.png` | shoot-bow | idle, walk, shoot-bow, cast |
@@ -542,6 +542,7 @@ Put your file at `public/art/sprites/custom/effects/<name>` (make the `effects` 
 | `venom-bite.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | A poison drake's bite: jaws snap shut, then a splash of venom. |
 | `cannon-shell.png` | 24 x 24 | 4 | **96 x 24** | flies | Dr Warmachine's cannonball. `muzzle-flash` plays as it leaves, `blast` where it lands. |
 | `flame-jet.png` | 32 x 32 | 4 | **128 x 32** | stretched across | Dr Warmachine's flamethrower. Draw it edge to edge, thin at the left (the nozzle) and wide at the right. |
+| `hammer-impact.png` | 48 x 48 | 4 | **192 x 48** | once, on each target | The great hammer landing: a flash, cracks along the ground and a burst of dust. Draw it low in the frame (the bottom rows are the target's feet). |
 
 The same list (with every frame size and frame count) is in [`layout.json`](layout.json) under
 `"effects"`. The drawn placeholders are in [`effects/`](effects/): open one to paint over, it's

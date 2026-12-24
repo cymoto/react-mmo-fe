@@ -7,11 +7,13 @@
  * What's on the page comes from src/sprites/animationCatalog.ts; this file
  * only draws it.
  */
-import type { CSSProperties } from 'react'
+import { useRef, type CSSProperties } from 'react'
 import { animationGroups, type AnimationGroup, type EffectAnimation, type FigureAnimation, type NameLookup } from '../sprites/animationCatalog'
 import { ENEMIES } from '../config/enemies'
 import { gearInfo, isGearId } from '../gear/gear'
 import { SpriteFigure } from './battle/SpriteFigure'
+import { useHammerSmash } from './battle/useHammerSmash'
+import { SMASH_PREVIEW_REST_MS } from '../config/hammerSmash'
 import { capitalize } from './capitalize'
 import { SPRITE_LAYOUT, effectSheetUrl } from './sprites'
 
@@ -76,8 +78,30 @@ function FigureCard({ entry }: { entry: FigureAnimation }) {
             <figcaption>{row}</figcaption>
           </figure>
         ))}
+        {entry.smash && <SmashCell entry={entry} />}
       </div>
     </li>
+  )
+}
+
+/**
+ * The great hammer's whole smash the way a fight card plays it (see
+ * useHammerSmash.ts): leaning back, the held beat at the top, the slam and
+ * the shake, over and over with a pause between.
+ */
+function SmashCell({ entry }: { entry: FigureAnimation }) {
+  // A ref is a box React fills with the real page element once it's drawn, so the smash can animate it.
+  const stage = useRef<HTMLDivElement>(null)
+  useHammerSmash(stage, { active: true, time: 1, fighterSelector: '.anim-smash-fighter', repeatAfterMs: SMASH_PREVIEW_REST_MS })
+  return (
+    <figure className="anim-cell">
+      <div ref={stage} className="anim-figure">
+        <div className="anim-smash-fighter fighter-smash">
+          <SpriteFigure layers={entry.layers} row="swing" once />
+        </div>
+      </div>
+      <figcaption>smash (in a fight)</figcaption>
+    </figure>
   )
 }
 

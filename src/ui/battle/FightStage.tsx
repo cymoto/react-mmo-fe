@@ -8,7 +8,7 @@
  * card (CastCard.tsx), the aiming card (AimCard.tsx) and the strike card (StrikeCard.tsx).
  * The plain parts (background, facing) are in fightCardLook.ts.
  */
-import type { CSSProperties, PointerEvent, ReactNode } from 'react'
+import { useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import type { Battle } from '../../battle/battleState'
 import type { Terrain } from '../../battle/scenes'
 import type { BattleUnit } from '../../battle/units'
@@ -17,7 +17,9 @@ import { BarrierShield } from './BarrierShield'
 import { partyIndexOf } from './boardLook'
 import { backgroundFor, fighterBodyClass, fighterClass, type FighterRole } from './fightCardLook'
 import { JUMP_MS } from './fightTimings'
+import { smashTimes } from './hammerSmash'
 import type { BattleControls } from './useBattleControls'
+import { useHammerSmash } from './useHammerSmash'
 import { UnitSprite } from './UnitSprite'
 
 /** What a fight stage needs: who's acting, what they play, the card's title and ground, the ones affected (children), and what goes under them. */
@@ -38,17 +40,25 @@ interface FightStageProps {
   actorKey?: number
   /** Called when the card is pressed (a click, or a finger touching it): the aiming card fires with it. */
   onPress?: () => void
+  /** True when the one acting smashes with a great hammer: its own long windup and slam replace the hop (see hammerSmash.ts). */
+  smash?: boolean
 }
 
 /** The card itself: background, the one acting on the left, the ones affected (children) on the right, and what goes under them. */
-export function FightStage({ battle, actor, attackRow, title, terrain, controls, children, below, actorLabel, stayPut = false, actorKey = 0, onPress }: FightStageProps) {
+export function FightStage({ battle, actor, attackRow, title, terrain, controls, children, below, actorLabel, stayPut = false, actorKey = 0, onPress, smash = false }: FightStageProps) {
   // The jump, and the one acting's attack row (played once over it), follow the fight speed setting (see settings.tsx).
-  const jumpMs = JUMP_MS * useFightTime()
+  const time = useFightTime()
+  const jumpMs = JUMP_MS * time
+  // A smash plays its attack row over its own, longer motion instead of over the jump.
+  const actingMs = smash ? smashTimes().totalMs * time : jumpMs
+  // A ref is a box React fills with the real page element once it's drawn, so the smash can animate it.
+  const stage = useRef<HTMLDivElement>(null)
+  useHammerSmash(stage, { active: smash, time })
   return (
     // --jump-time is a CSS variable: the fight-jump animation in index.css reads its length from it.
     <div className="fight-card" role="dialog" aria-label={title} style={{ '--jump-time': `${jumpMs}ms` } as CSSProperties} onPointerDown={onPress && mainButtonOnly(onPress)}>
-      <div className="fight-stage" style={{ backgroundImage: `url('${backgroundFor(terrain)}')` }}>
-        <Fighter key={actorKey} battle={battle} unit={actor} role="attacker" controls={controls} row={attackRow} durationMs={jumpMs} label={actorLabel} stayPut={stayPut} />
+      <div ref={stage} className="fight-stage" style={{ backgroundImage: `url('${backgroundFor(terrain)}')` }}>
+        <Fighter key={actorKey} battle={battle} unit={actor} role="attacker" controls={controls} row={attackRow} durationMs={actingMs} label={actorLabel} stayPut={stayPut} smash={smash} />
         <div className="fight-group">{children}</div>
       </div>
       <p className="fight-title">{title}</p>
@@ -81,6 +91,8 @@ interface FighterProps {
   overlay?: ReactNode
   /** Extra style for the fighter's box (the aiming card slides a moving target about with it). */
   style?: CSSProperties
+  /** True for one smashing with a great hammer: its motion is played by useHammerSmash instead of the hop. */
+  smash?: boolean
 }
 
 /**
@@ -88,9 +100,9 @@ interface FighterProps {
  * the other side (see facesWrongWay in fightCardLook.ts). The classes fighter-attacker and fighter-defender are how
  * SceneEffect.tsx finds where the fighters stand, so they must stay.
  */
-export function Fighter({ battle, unit, role, controls, label, row, durationMs, stayPut = false, overlay, style }: FighterProps) {
+export function Fighter({ battle, unit, role, controls, label, row, durationMs, stayPut = false, overlay, style, smash = false }: FighterProps) {
   return (
-    <div className={fighterClass(role, stayPut)} style={style}>
+    <div className={fighterClass(role, stayPut, smash)} style={style}>
       <div className={fighterBodyClass(role, unit)}>
         <UnitSprite unit={unit} partyIndex={partyIndexOf(battle, unit.id)} gear={controls.gearOf(unit)} row={row} once={row !== undefined} durationMs={durationMs} />
       </div>

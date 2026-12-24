@@ -57,6 +57,8 @@ export const EFFECT_IDS = [
   // The dragon boss (Naeruhn): its claws and its flame breath.
   'claw-swipe',
   'flame-breath',
+  // The great hammer slamming down: a crack in the ground and a burst of dust.
+  'hammer-impact',
 ] as const
 
 export type EffectId = (typeof EFFECT_IDS)[number]
@@ -108,6 +110,9 @@ export const EFFECTS: Record<EffectId, EffectStyle> = {
   // The dragon boss: a claw rake on the hero, and a stream of fire stretched across to each hero it burns.
   'claw-swipe': { motion: 'land', ms: 300 },
   'flame-breath': { motion: 'beam', ms: 450, burst: 'fireball-burst' },
+  // The great hammer's smash landing on the target: a flash, a crack and dust thrown up. A guess.
+  // It plays at the moment the hammer lands (src/config/hammerSmash.ts), not at the jump top.
+  'hammer-impact': { motion: 'land', ms: 450 },
 }
 
 /** While an effect flies (or a beam crackles), each of its frames shows this long, looping. */
@@ -126,6 +131,8 @@ export const WEAPON_EFFECTS: Partial<Record<string, EffectId>> = {
   musket: 'bullet',
   mortar: 'mortar-shell',
   'throwing-knives': 'throwing-knife',
+  // Not a shot: the great hammer's smash lands with a crack and a burst of dust.
+  'great-hammer': 'hammer-impact',
 }
 
 /** The attack of each enemy kind that doesn't just slash (see src/config/enemies.ts for the kinds). */

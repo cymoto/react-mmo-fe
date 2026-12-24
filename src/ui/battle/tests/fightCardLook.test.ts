@@ -84,6 +84,10 @@ describe('fighterClass', () => {
   it('adds fighter-in-place for one that stays put', () => {
     expect(fighterClass('attacker', true)).toBe('fighter fighter-attacker fighter-in-place')
   })
+
+  it('adds fighter-smash for one smashing with a great hammer (its own motion replaces the hop)', () => {
+    expect(fighterClass('attacker', false, true)).toBe('fighter fighter-attacker fighter-smash')
+  })
 })
 
 describe('fighterBodyClass', () => {
