@@ -25,10 +25,10 @@ function sidesConnect(map: BattleMap): boolean {
 const SEEDS = Array.from({ length: 200 }, (_, i) => i * 7919 + 1)
 
 describe('generateTerrain', () => {
-  it('makes a 30 x 16 grid: 480 tiles, twice the old 20 x 12 (n asked for 2x)', () => {
+  it('makes a 22 x 16 grid: narrow enough to fit a laptop screen without scrolling sideways (n asked)', () => {
     const map = generateTerrain(new SeededDice(1))
-    expect(map).toMatchObject({ cols: 30, rows: 16 })
-    expect(map.cols * map.rows).toBe(480)
+    expect(map).toMatchObject({ cols: 22, rows: 16 })
+    expect(map.cols * map.rows).toBe(352)
   })
 
   it('always leaves a way to walk from one side to the other', () => {

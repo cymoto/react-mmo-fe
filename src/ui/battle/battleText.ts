@@ -1,7 +1,7 @@
 /**
  * The words the battle screen shows, worked out as plain text so they can
  * be tested: the "what to do now" line, what happened to each unit on a
- * fight card, each adventurer's HP/MP/Divinity, and the enemies' turn order.
+ * fight card, and the enemies' turn order.
  */
 import { hasBarrier } from '../../battle/statusEffects/barrier'
 import { findUnit, type Battle } from '../../battle/battleState'

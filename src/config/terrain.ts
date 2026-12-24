@@ -5,12 +5,13 @@
  */
 
 /**
- * A quest battle's grid size, in tiles: 30 x 16 = 480 tiles. (It was 8 x 6, then
+ * A quest battle's grid size, in tiles: 22 x 16 = 352 tiles. (It was 8 x 6, then
  * 10 x 6 = 60 when n asked for 25% more, then 20 x 12 = 240 when n asked for 4x,
- * then twice that when n asked to double it.)
+ * then 30 x 16 when n asked to double it, then 22 across so the board fits a laptop
+ * screen without scrolling sideways, when n asked for that.)
  * The garrison fights' maps have their own sizes, in src/config/fights.ts.
  */
-export const MAP_COLS = 30
+export const MAP_COLS = 22
 export const MAP_ROWS = 16
 /** How many columns on each side stay plains for the starting spots. */
 export const SPAWN_COLUMNS = 2

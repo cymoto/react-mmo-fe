@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { allTiles, arrowPoints, enemyTurnNumber, highlightClass, isLyingAlly, parryKey, partyIndexOf, poolBars, tileClass, unitBox, unitClasses, unitsOnBoard, type Highlights } from '../boardLook'
+import { allTiles, arrowPoints, highlightClass, isLyingAlly, parryKey, partyIndexOf, poolBars, tileClass, unitBox, unitClasses, unitsOnBoard, type Highlights } from '../boardLook'
 import { testBattle, testEnemy, testUnit } from '../../tests/fixtures'
 import { MAP_COLS, MAP_ROWS } from '../../../../config/terrain'
 import { AMBUSH_MAP_COLS, AMBUSH_MAP_ROWS, VILLAGE_MAP_COLS, VILLAGE_MAP_ROWS } from '../../../../config/fights'
@@ -146,12 +146,6 @@ describe('unitBox', () => {
     const spriteHeight = tileWidth - 2 * vertical
     expect(spriteWidth / tileWidth).toBeGreaterThanOrEqual(0.9)
     expect(spriteHeight / tileWidth).toBeGreaterThanOrEqual(0.9)
-  })
-})
-
-describe('enemyTurnNumber', () => {
-  it('counts from 1', () => {
-    expect(enemyTurnNumber(['e2', 'e1'], 'e1')).toBe(2)
   })
 })
 

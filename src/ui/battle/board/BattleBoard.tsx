@@ -11,12 +11,11 @@
  */
 import type { CSSProperties, MouseEvent } from 'react'
 import type { Battle } from '../../../battle/battleState'
-import { enemyTurnOrder } from '../../../battle/turns/enemyPhase'
 import { tileKey, type Tile } from '../../../battle/grid'
 import type { BattleUnit } from '../../../battle/units'
 import { playsWalk } from '../controls/battleModes'
 import { unitTitle } from '../battleText'
-import { allTiles, enemyTurnNumber, parryKey, partyIndexOf, poolBars, tileClass, unitBox, unitClasses, unitsOnBoard } from './boardLook'
+import { allTiles, parryKey, partyIndexOf, poolBars, tileClass, unitBox, unitClasses, unitsOnBoard } from './boardLook'
 import { AimCard } from '../minigames/aim/AimCard'
 import { PathArrow } from './PathArrow'
 import { BarrierShield } from '../effects/BarrierShield'
@@ -69,12 +68,10 @@ function BoardTile({ tile, battle, controls }: { tile: Tile; battle: Battle; con
 
 /** Everyone standing on the board, plus fallen allies lying where they fell. */
 function BoardUnits({ battle, controls }: { battle: Battle; controls: BattleControls }) {
-  // Worked out once for the whole board: the enemies number their turns from it.
-  const turnOrder = enemyTurnOrder(battle)
   return (
     <>
       {unitsOnBoard(battle).map((unit) => (
-        <UnitOnBoard key={unit.id} unit={unit} battle={battle} controls={controls} turnOrder={turnOrder} />
+        <UnitOnBoard key={unit.id} unit={unit} battle={battle} controls={controls} />
       ))}
     </>
   )
@@ -101,7 +98,7 @@ function FightCards({ battle, controls }: { battle: Battle; controls: BattleCont
 }
 
 /** One unit, with a small HP bar under it (and MP / Divinity bars while they aren't full). Greyed out once it has acted. */
-function UnitOnBoard({ unit, battle, controls, turnOrder }: { unit: BattleUnit; battle: Battle; controls: BattleControls; turnOrder: string[] }) {
+function UnitOnBoard({ unit, battle, controls }: { unit: BattleUnit; battle: Battle; controls: BattleControls }) {
   const { cols, rows } = battle.map
   return (
     <div className={unitClasses(battle, unit, controls.selected?.id)} title={unitTitle(unit)} style={unitBox(controls.drawnTile(unit), cols, rows)}>
@@ -111,8 +108,6 @@ function UnitOnBoard({ unit, battle, controls, turnOrder }: { unit: BattleUnit; 
       <PoisonMark unit={unit} />
       {/* An icy tint and a snowflake on a unit an ice drake has slowed. */}
       <SlowMark unit={unit} />
-      {/* Enemies show when they act on their turn: 1 goes first. */}
-      {unit.side === 'enemy' && <span className="unit-turn-order">{enemyTurnNumber(turnOrder, unit.id)}</span>}
       {/* A see-through shield over anyone whose Barrier is up, until it wears off (it goes under the HP bar). */}
       <BarrierShield unit={unit} />
       <HpBar unit={unit} />

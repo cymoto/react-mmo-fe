@@ -10,10 +10,10 @@ import type { GameState } from '../../core/gameState'
 import { livingUnits, moveTargets } from '../battleState'
 import { distance, sameTile, type Tile } from '../grid'
 
-/** Plays until the battle is won or lost (or 100 commands, so a broken test can't run forever). */
+/** Plays until the battle is won or lost (or 400 commands, so a broken test can't run forever). */
 export function playBattle(state: GameState): GameState {
   let current = state
-  for (let guard = 0; guard < 100 && current.activeQuest?.battle?.result === 'fighting'; guard++) {
+  for (let guard = 0; guard < 400 && current.activeQuest?.battle?.result === 'fighting'; guard++) {
     current = playOneAdventurer(current)
   }
   return current

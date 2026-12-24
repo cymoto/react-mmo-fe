@@ -2,8 +2,7 @@
  * The battle screen, for a quest's battle stop or a garrison fight (an
  * ambushed convoy or a village under attack): what to do now, the grid
  * (with the picked adventurer's info on its left, a clicked enemy's on its
- * right, and the attack forecast over it), the adventurer's menu, the party's HP, MP
- * and Divinity, End turn, and the battle log.
+ * right, and the attack forecast over it), the adventurer's menu, and End turn.
  *
  * The battle itself lives in the game state (quest.battle, or the fight's battle), so it's saved and the rules
  * change it. What the player is in the middle of doing (who's picked, where the mouse is)
@@ -27,9 +26,6 @@ import { ForecastPopup } from './ForecastPopup'
 import { UnitInfoPopup } from './UnitInfoPopup'
 import { useBattleControls, type BattleControls } from './controls/useBattleControls'
 import { useWindowKeyDown } from './minigames/useWindowKeyDown'
-
-/** How many log lines to show, newest last. */
-const LOG_SHOWN = 6
 
 /** `owner` says whose battle it is (the quest's or a fight's), so each command goes to the right one. */
 export function BattleView({ game, owner, battle }: { game: Game; owner: BattleOwner; battle: Battle }) {
@@ -57,7 +53,6 @@ export function BattleView({ game, owner, battle }: { game: Game; owner: BattleO
       {/* A fight brings plenty of its own supplies (see battle/fightSetups.ts), so only a quest's are worth showing. */}
       {owner.kind === 'quest' && <SuppliesLine battle={battle} />}
       {fighting && <TurnBar battle={battle} controls={controls} />}
-      <BattleLog lines={battle.log} />
     </div>
   )
 }
@@ -112,16 +107,6 @@ function SuppliesLine({ battle }: { battle: Battle }) {
   )
 }
 
-/** The newest few lines of what happened. aria-live makes screen readers read new lines out. */
-function BattleLog({ lines }: { lines: string[] }) {
-  return (
-    <div className="story-outcome battle-log" aria-live="polite">
-      {lines.slice(-LOG_SHOWN).map((line, index) => (
-        <p key={`${lines.length}-${index}`}>{line}</p>
-      ))}
-    </div>
-  )
-}
 
 /**
  * Pressing Escape goes back a step, like right-clicking. The listener is on the whole window,
