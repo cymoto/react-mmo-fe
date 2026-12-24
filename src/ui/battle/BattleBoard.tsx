@@ -16,8 +16,9 @@ import { tileKey, type Tile } from '../../battle/grid'
 import type { BattleUnit } from '../../battle/units'
 import { playsWalk } from './battleModes'
 import { unitTitle } from './battleText'
-import { allTiles, arrowPoints, enemyTurnNumber, parryKey, partyIndexOf, poolBars, tileClass, unitBox, unitClasses, unitsOnBoard } from './boardLook'
+import { allTiles, enemyTurnNumber, parryKey, partyIndexOf, poolBars, tileClass, unitBox, unitClasses, unitsOnBoard } from './boardLook'
 import { AimCard } from './AimCard'
+import { PathArrow } from './PathArrow'
 import { BarrierShield } from './BarrierShield'
 import { CastCard } from './CastCard'
 import { DeterminationBubble } from './DeterminationBubble'
@@ -28,9 +29,6 @@ import type { BattleControls } from './useBattleControls'
 import { UnitSprite } from './UnitSprite'
 import { PoisonMark } from './PoisonMark'
 import { SlowMark } from './SlowMark'
-
-/** The colour of the gold arrow and its head. */
-const ARROW_GOLD = '#f5c542'
 
 export function BattleBoard({ battle, controls }: { battle: Battle; controls: BattleControls }) {
   const { cols, rows } = battle.map
@@ -148,29 +146,5 @@ function PoolBars({ unit }: { unit: BattleUnit }) {
         </div>
       ))}
     </>
-  )
-}
-
-/** The gold arrow, as a line through the middle of each tile on the path, with a head at the end. */
-function PathArrow({ path, cols, rows }: { path: Tile[]; cols: number; rows: number }) {
-  // A path of one tile is just where the adventurer stands: nothing to draw yet.
-  if (path.length < 2) return null
-  return (
-    <svg className="arrow-layer" viewBox={`0 0 ${cols} ${rows}`} aria-hidden="true">
-      <defs>
-        <marker id="arrow-head" viewBox="0 0 4 4" refX={2} refY={2} markerWidth={2.4} markerHeight={2.4} orient="auto">
-          <path d="M0,0 L4,2 L0,4 z" fill={ARROW_GOLD} />
-        </marker>
-      </defs>
-      <polyline
-        points={arrowPoints(path)}
-        fill="none"
-        stroke={ARROW_GOLD}
-        strokeWidth={0.22}
-        strokeLinejoin="round"
-        strokeLinecap="round"
-        markerEnd="url(#arrow-head)"
-      />
-    </svg>
   )
 }

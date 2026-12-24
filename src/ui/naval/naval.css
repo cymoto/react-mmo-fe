@@ -44,7 +44,6 @@
 }
 .naval-tile-reachable { background: rgba(20, 184, 166, 0.45) !important; }
 .naval-tile-band { background: rgba(251, 146, 60, 0.22) !important; }
-.naval-tile-pending { box-shadow: inset 0 0 0 3px var(--teal); }
 .naval-tile-selected { box-shadow: inset 0 0 0 3px var(--teal); }
 .naval-tile-target { box-shadow: inset 0 0 0 3px #f87171; animation: naval-target-pulse 0.9s ease-in-out infinite alternate; }
 @keyframes naval-target-pulse { from { background-color: rgba(248, 113, 113, 0.1); } to { background-color: rgba(248, 113, 113, 0.4); } }

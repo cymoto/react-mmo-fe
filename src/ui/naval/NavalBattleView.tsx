@@ -2,9 +2,12 @@
  * The sea battle screen: the board, the picked ship's panel (its bars and
  * orders), End turn and the log.
  *
- * How to play: click one of your ships. The tiles it can sail to light up;
- * click one to sail there (if it could arrive facing more than one way, pick
- * the facing in the panel). Then use the order buttons: Fire port, Fire
+ * How to play: click one of your ships. The tiles it can sail to light up,
+ * and a gold arrow (the same as on the battle grid) follows the mouse to show
+ * its course: moving back over the arrow shortens it, moving one tile on
+ * stretches it, anything else takes the shortest course. Click a tile to sail
+ * along the arrow (or the shortest course, if the arrow doesn't end there).
+ * The ship ends facing the way of its last step. Then use the order buttons: Fire port, Fire
  * starboard, Rifles, Board. With one target the order goes straight away;
  * with several, the targets light up red and you click one. End turn lets
  * the enemy fleet sail and fire.
@@ -14,17 +17,17 @@
  * until the playback is over.
  */
 import { useState } from 'react'
-import type { Tile } from '../../battle/grid'
-import type { NavalCommand } from '../../naval/commands'
+import { sameTile, tileKey, type Tile } from '../../battle/grid'
 import type { NavalEvent } from '../../naval/events'
-import type { Facing } from '../../naval/facing'
-import { facingsAt, reachableTiles } from '../../naval/movement'
+import { reachableTiles } from '../../naval/movement'
 import { findShip, shipAt, type NavalBattle } from '../../naval/navalBattle'
 import type { Ship } from '../../naval/ships'
 import { shipOptions, type ShipOptions } from '../../naval/shipOptions'
 import { EventPlayback } from './EventPlayback'
 import { SeaBoard } from './SeaBoard'
 import { ShipPanel, type Order } from './ShipPanel'
+// TEMPORARY: from the stub until the new rules land (then from '../../naval/movement' and '../../naval/commands').
+import { nextShipArrow, shipReachable, type NavalCommand } from './shipArrowStub'
 
 interface NavalBattleViewProps {
   battle: NavalBattle
@@ -36,8 +39,8 @@ export function NavalBattleView({ battle, send }: NavalBattleViewProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   // The order waiting for a target to be clicked (when it has more than one).
   const [aim, setAim] = useState<Order | null>(null)
-  // A tile picked to sail to, waiting for the facing to be picked.
-  const [pendingTile, setPendingTile] = useState<Tile | null>(null)
+  // The gold arrow: the course the picked ship would sail, starting on its tile.
+  const [arrow, setArrow] = useState<Tile[]>([])
   // What's being played back now: the last order's events, first one showing.
   const [playing, setPlaying] = useState<NavalEvent[]>([])
 
@@ -50,10 +53,24 @@ export function NavalBattleView({ battle, send }: NavalBattleViewProps) {
     const next = send(command)
     if (next && next !== battle) setPlaying(next.events)
     setAim(null)
-    setPendingTile(null)
+    setArrow([])
   }
 
-  const sail = (ship: Ship, tile: Tile, facing: Facing) => run({ kind: 'move', shipId: ship.id, tile, facing })
+  // The arrow only shows while one of your ships is picked and no order is being aimed.
+  const steering = mine && !aim && !busy ? mine : undefined
+
+  /** The mouse moved onto a tile: grow, shrink or redraw the arrow toward it. */
+  const hoverTile = (tile: Tile) => {
+    if (!steering) return
+    setArrow(nextShipArrow(battle, steering, arrowStartingOn(arrow, steering), tile))
+  }
+
+  /** Sails along the arrow if it ends on the tile, else along the shortest course there (if there is one). */
+  const sailTo = (ship: Ship, tile: Tile) => {
+    const current = arrowStartingOn(arrow, ship)
+    const path = sameTile(current[current.length - 1], tile) ? current : shipReachable(battle, ship).get(tileKey(tile))
+    if (path && path.length > 1) run({ kind: 'move', shipId: ship.id, path })
+  }
 
   /** An order button: fire straight away at the only target, or light up the targets to pick from. */
   const giveOrder = (order: Order) => {
@@ -75,16 +92,13 @@ export function NavalBattleView({ battle, send }: NavalBattleViewProps) {
     const targets = mine && options && aim ? targetsFor(options, aim) : []
     if (mine && aim && ship && targets.includes(ship)) return runOrder(mine, aim, ship)
     if (ship) return pick(ship.id)
-    if (!mine) return setPendingTile(null)
-    const facings = facingsAt(battle, mine, tile)
-    if (facings.length === 1) sail(mine, tile, facings[0])
-    else setPendingTile(facings.length > 1 ? tile : null)
+    if (steering) sailTo(steering, tile)
   }
 
   const pick = (id: string) => {
     setSelectedId(id)
     setAim(null)
-    setPendingTile(null)
+    setArrow([])
   }
 
   const endTurn = () => {
@@ -106,8 +120,9 @@ export function NavalBattleView({ battle, send }: NavalBattleViewProps) {
           reachable={mine && !aim ? reachableTiles(battle, mine) : []}
           targets={mine && options && aim ? targetsFor(options, aim) : []}
           band={mine && (aim === 'port' || aim === 'starboard') ? { ship: mine, side: aim } : null}
-          pendingTile={pendingTile}
+          arrow={steering ? arrow : []}
           onTile={clickTile}
+          onHover={hoverTile}
         >
           {playing.length > 0 && <EventPlayback key={playing.length} event={playing[0]} sea={battle.sea} onDone={() => setPlaying(playing.slice(1))} />}
         </SeaBoard>
@@ -118,8 +133,6 @@ export function NavalBattleView({ battle, send }: NavalBattleViewProps) {
               options={options}
               aim={aim}
               busy={busy}
-              facings={mine && pendingTile ? facingsAt(battle, mine, pendingTile) : []}
-              onFacing={(facing) => mine && pendingTile && sail(mine, pendingTile, facing)}
               onOrder={giveOrder}
               onCancelAim={() => setAim(null)}
             />
@@ -136,6 +149,11 @@ export function NavalBattleView({ battle, send }: NavalBattleViewProps) {
       <NavalLog lines={battle.log} />
     </div>
   )
+}
+
+/** The arrow if it starts on the ship's tile; otherwise (a new ship, or it has sailed) a fresh arrow at its bow. */
+function arrowStartingOn(arrow: Tile[], ship: Ship): Tile[] {
+  return arrow.length > 0 && sameTile(arrow[0], ship.tile) ? arrow : [ship.tile]
 }
 
 /** The targets for an order, from the ship's options. */
