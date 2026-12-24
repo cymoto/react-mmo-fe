@@ -45,14 +45,16 @@ describe('attribute entries', () => {
     expect(toughness).toMatch(/Needed to wear: .*Plate armor/)
   })
 
-  it('Wisdom: magic resistance, MP, MP back each turn, steadier rolls and aim with every ranged weapon', () => {
+  it('Wisdom: magic resistance, MP, MP back each turn, steadier rolls and aim with guns, knives and mortars', () => {
     const wisdom = text('wisdom')
     expect(wisdom).toContain('Cuts magic damage taken by 1 per point')
     expect(wisdom).toContain(`+${MP_PER_WISDOM} most MP per point`)
     expect(wisdom).toContain('MP back at the start of each turn: half your Wisdom')
     expect(wisdom).toContain(`${percent(SPREAD_CUT_PER_WISDOM)} less per point`)
     expect(wisdom).toMatch(/Aiming \(.*Musket.*\)/)
-    expect(wisdom).toMatch(/Aiming \(.*Hunting bow.*\)/)
+    expect(wisdom).not.toMatch(/Aiming \(.*Hunting bow.*\)/)
+    expect(text('agility')).toMatch(/Aiming \(.*Hunting bow.*Hand crossbow.*\)|Aiming \(.*Hand crossbow.*Hunting bow.*\)/)
+    expect(text('agility')).not.toMatch(/Aiming \(.*Musket.*\)/)
     expect(wisdom).toContain(`drifts ${percent(STEADY_PER_POINT)} less far (${percent(STEADY_MAX)} at most)`)
     expect(wisdom).toContain(`${percent(SMOOTH_PER_WISDOM)} less random (${percent(SMOOTH_MAX)} at most)`)
     expect(wisdom).toContain(`${percent(FOCUS_PER_WISDOM)} of the way onto the target (${percent(FOCUS_MAX)} at most)`)

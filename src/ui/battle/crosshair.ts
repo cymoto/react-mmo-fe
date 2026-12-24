@@ -15,6 +15,8 @@
  */
 import type { BattleUnit } from '../../battle/units'
 import {
+  DEFAULT_STEADY_STAT,
+  STEADY_STAT_BY_AMMO,
   BRACED_MOVED_SHAKE,
   BRACED_STILL_SHAKE,
   SMOOTH_MAX,
@@ -139,16 +141,31 @@ export function hitsTree(point: AimPoint, side: TreeSide): boolean {
 }
 
 // ---------------------------------------------------------------------------
-// The shooter's Wisdom (the numbers are in src/config/aimingGame.ts)
+// The shooter's steadying stat (the numbers are in src/config/aimingGame.ts):
+// Agility for bows and crossbows, Wisdom for every other ranged weapon (STEADY_STAT_BY_AMMO).
 // (A unit's resistance is its Wisdom, see battle/units.ts.)
 // ---------------------------------------------------------------------------
 
-/** A share that grows by `perPoint` for each point of the shooter's Wisdom, from 0 up to `max`. */
-function perWisdom(shooter: BattleUnit, perPoint: number, max: number): number {
-  return Math.min(max, Math.max(0, shooter.resistance) * perPoint)
+/** The points of the stat that steadies this shooter's aim: Agility for weapons that fire arrows, else Wisdom. */
+function steadyPoints(shooter: BattleUnit): number {
+  const ammo = ammoKindOf(shooter)
+  const stat = (ammo ? STEADY_STAT_BY_AMMO[ammo] : undefined) ?? DEFAULT_STEADY_STAT
+  return stat === 'agility' ? shooter.agility : shooter.resistance
 }
 
-/** How much less far the crosshair drifts, from 0 up to STEADY_MAX: Wisdom steadies every ranged weapon. */
+/** What the shooter's weapon fires: its own ammo if it carries some, otherwise the weapon's (garrison troops carry none). */
+function ammoKindOf(shooter: BattleUnit): string | null {
+  if (shooter.ammo) return shooter.ammo.kind
+  const weapon = shooter.weapon
+  return weapon && isGearId(weapon) ? (gearInfo(weapon).ammo?.kind ?? null) : null
+}
+
+/** A share that grows by `perPoint` for each point of the shooter's steadying stat, from 0 up to `max`. */
+function perWisdom(shooter: BattleUnit, perPoint: number, max: number): number {
+  return Math.min(max, Math.max(0, steadyPoints(shooter)) * perPoint)
+}
+
+/** How much less far the crosshair drifts, from 0 up to STEADY_MAX (Agility for bows, Wisdom for the rest). */
 export function aimSteadiness(shooter: BattleUnit): number {
   return perWisdom(shooter, STEADY_PER_POINT, STEADY_MAX)
 }

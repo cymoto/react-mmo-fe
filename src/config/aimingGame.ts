@@ -66,8 +66,9 @@ export const CROSSHAIR_SPEED_JITTER = 0.2
 export const AIM_RESULT_MS = 700
 
 /**
- * A wiser shooter aims better. The shooter's Wisdom does three things to the
- * crosshair, for every ranged weapon (bows, crossbows, muskets, knives, mortars):
+ * A steadier shooter aims better. The shooter's steadying stat (Agility for bows and
+ * crossbows, Wisdom for muskets, knives and mortars; see STEADY_STAT_BY_AMMO) does three
+ * things to the crosshair:
  * - STEADY_*: it drifts less far. Each point takes STEADY_PER_POINT off how far it
  *   drifts (0.02 = 2% less per point), STEADY_MAX at most (0.25 = a quarter less).
  * - SMOOTH_*: it wanders less randomly. Each point takes SMOOTH_PER_WISDOM off the quick
@@ -83,6 +84,13 @@ export const AIM_RESULT_MS = 700
  */
 export const STEADY_PER_POINT = 0.02
 export const STEADY_MAX = 0.25
+/**
+ * Which stat steadies the crosshair (all three: STEADY_*, SMOOTH_*, FOCUS_*), by what the weapon fires.
+ * n: bows (and crossbows, which fire arrows too) use Agility; every other ranged weapon uses Wisdom.
+ */
+export const STEADY_STAT_BY_AMMO: Partial<Record<string, 'agility' | 'wisdom'>> = { arrows: 'agility' }
+export const DEFAULT_STEADY_STAT: 'agility' | 'wisdom' = 'wisdom'
+
 export const SMOOTH_PER_WISDOM = 0.05
 export const SMOOTH_MAX = 0.5
 export const FOCUS_PER_WISDOM = 0.04

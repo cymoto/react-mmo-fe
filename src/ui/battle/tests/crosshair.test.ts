@@ -122,19 +122,26 @@ describe('crosshairPlacement', () => {
   })
 })
 
-describe("the shooter's Wisdom steadies every ranged weapon", () => {
+describe("the shooter's steadying stat: Agility for bows, Wisdom for every other ranged weapon", () => {
   const shooter = (weapon: string, wisdom: number, agility = 0) => ({ weapon, resistance: wisdom, agility }) as unknown as BattleUnit
 
-  it('steadies a little per point of Wisdom, for guns, bows and knives alike; Agility does nothing', () => {
+  it('steadies guns and knives a little per point of Wisdom', () => {
     expect(aimSteadiness(shooter('musket', 5))).toBeCloseTo(5 * STEADY_PER_POINT)
-    expect(aimSteadiness(shooter('hunting-bow', 4))).toBeCloseTo(4 * STEADY_PER_POINT)
     expect(aimSteadiness(shooter('throwing-knives', 3))).toBeCloseTo(3 * STEADY_PER_POINT)
-    expect(aimSteadiness(shooter('hunting-bow', 0, 9))).toBe(0)
+    expect(aimSteadiness(shooter('musket', 0, 9))).toBe(0)
   })
 
-  it('smooths and focuses the crosshair a little per point too', () => {
-    expect(aimSmoothing(shooter('hunting-bow', 4))).toBeCloseTo(4 * SMOOTH_PER_WISDOM)
+  it('steadies bows and crossbows a little per point of Agility, not Wisdom', () => {
+    expect(aimSteadiness(shooter('hunting-bow', 0, 4))).toBeCloseTo(4 * STEADY_PER_POINT)
+    expect(aimSteadiness(shooter('hand-crossbow', 0, 2))).toBeCloseTo(2 * STEADY_PER_POINT)
+    expect(aimSteadiness(shooter('hunting-bow', 9, 0))).toBe(0)
+  })
+
+  it('smooths and focuses the crosshair a little per point of the same stat', () => {
+    expect(aimSmoothing(shooter('hunting-bow', 0, 4))).toBeCloseTo(4 * SMOOTH_PER_WISDOM)
+    expect(aimSmoothing(shooter('hunting-bow', 4, 0))).toBe(0)
     expect(aimFocus(shooter('musket', 4))).toBeCloseTo(4 * FOCUS_PER_WISDOM)
+    expect(aimFocus(shooter('hunting-bow', 0, 4))).toBeCloseTo(4 * FOCUS_PER_WISDOM)
   })
 
   it('never more than the caps, so aiming stays a challenge', () => {
@@ -194,7 +201,8 @@ describe('time on target: a nimble target is harder, a wise shooter easier', () 
     [0.71, 0.08, 0.36, 0.95, 0.22, 0.57, 0.84, 0.4],
     [0.3, 0.66, 0.12, 0.49, 0.88, 0.02, 0.6, 0.75],
   ]
-  const unit = (agility: number, wisdom: number) => ({ weapon: 'hunting-bow', agility, resistance: wisdom, tile: { x: 0, y: 0 } }) as unknown as BattleUnit
+  // Throwing knives: a weapon steadied by Wisdom (a bow would use Agility).
+  const unit = (agility: number, wisdom: number) => ({ weapon: 'throwing-knives', agility, resistance: wisdom, tile: { x: 0, y: 0 } }) as unknown as BattleUnit
 
   /** The share of 20 seconds the crosshair is over the moving target, over a few paths. */
   function timeOnTarget(agility: number, wisdom: number): number {
@@ -246,9 +254,9 @@ describe('aimShake: how far the crosshair drifts, as a multiplier', () => {
     expect(aimShake(unit({ determinationTurns: 0 }), farTarget)).toBe(1)
   })
 
-  it('Wisdom makes it smaller, Agility does not', () => {
-    expect(aimShake(unit({ resistance: 5 }), farTarget)).toBeCloseTo(1 - 5 * STEADY_PER_POINT)
-    expect(aimShake(unit({ agility: 5 }), farTarget)).toBe(1)
+  it('for a bow, Agility makes it smaller and Wisdom does not', () => {
+    expect(aimShake(unit({ agility: 5 }), farTarget)).toBeCloseTo(1 - 5 * STEADY_PER_POINT)
+    expect(aimShake(unit({ resistance: 5 }), farTarget)).toBe(1)
   })
 })
 
