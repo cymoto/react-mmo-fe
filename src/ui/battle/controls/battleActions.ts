@@ -15,6 +15,9 @@ import type { Move } from './battleModes'
 /** A battle command before the battle it's for and the player are added. */
 export type BattleCommand = Record<string, unknown>
 
+/** Sends one battle command to the rules, with the battle's owner (the quest's or the fight's id) and the player filled in. */
+export type SendBattleAction = (command: BattleCommand) => void
+
 /** Walk an adventurer to a tile. */
 export function walkCommand(unitId: string, to: Tile): BattleCommand {
   return { type: 'moveUnit', unit: unitId, to }

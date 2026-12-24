@@ -12,7 +12,8 @@ import type { Battle } from '../../battle/battleState'
 import type { BattleUnit } from '../../battle/units'
 import { rangeText } from '../shared/text/wording'
 import { partyIndexOf } from './board/boardLook'
-import type { BattleControls, Forecast } from './controls/useBattleControls'
+import type { Forecast } from './controls/battleTargets'
+import type { BattleControls } from './controls/useBattleControls'
 import { UnitSprite } from './units/UnitSprite'
 
 export function ForecastPopup({ forecast, battle, controls }: { forecast: Forecast; battle: Battle; controls: BattleControls }) {
