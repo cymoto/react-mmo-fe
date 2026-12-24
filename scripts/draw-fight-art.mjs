@@ -1,5 +1,5 @@
 /**
- * Draws the things troops defend in a garrison fight (see src/battle/structures.ts),
+ * Draws the things troops defend in a garrison fight (see src/battle/board/structures.ts),
  * at 36 x 36 pixels like the enemy pictures, into public/art/structures/<kind>.svg:
  * - cart: the convoy's covered cart, which the troops guard in an ambush,
  * - door: one of the two doors in a village's gate, which raiders break down.

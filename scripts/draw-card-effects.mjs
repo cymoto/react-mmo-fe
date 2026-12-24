@@ -1,7 +1,7 @@
 /**
  * Draws pictures the fight cards lay over the fighters, into public/art/effects/:
  * - shield-block.svg (18 x 22): a held-up shield, front on. The fight card
- *   (src/ui/battle/ShieldBlock.tsx) raises it in front of the defender on every
+ *   (src/ui/battle/fightCard/ShieldBlock.tsx) raises it in front of the defender on every
  *   arrow they parry. It matches the lance-and-shield's shield: blue with a teal
  *   cross and a gold rim.
  * - aim-tree.svg (10 x 34): a tall, narrow tree. The aiming card (AimCard.tsx)
