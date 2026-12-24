@@ -44,33 +44,36 @@ export function SeaBoard({ battle, selectedId, reachable, targets, band, arrow, 
   const tiles = everyTile({ cols: sea.cols, rows: sea.rows, walls: [], lakes: [], forests: [] })
   const reachableKeys = new Set(reachable.map(tileKey))
   return (
-    <div className="naval-board" style={{ '--sea-cols': sea.cols } as CSSProperties}>
-      {tiles.map((tile) => {
-        const ship = shipAt(battle, tile)
-        const rock = sea.rocks.some((other) => sameTile(other, tile))
-        return (
-          <button
-            key={tileKey(tile)}
-            type="button"
-            className={classNames(
-              'naval-tile',
-              rock && 'naval-rock',
-              reachableKeys.has(tileKey(tile)) && 'naval-tile-reachable',
-              band && inBroadside(band.ship, band.side, tile) && 'naval-tile-band',
-              ship && targets.includes(ship) && 'naval-tile-target',
-              ship && ship.id === selectedId && 'naval-tile-selected',
-            )}
-            aria-label={tileLabel(tile, ship, rock)}
-            onClick={() => onTile(tile)}
-            onPointerEnter={() => onHover(tile)}
-            onFocus={() => onHover(tile)}
-          >
-            {ship && <ShipOnBoard battle={battle} ship={ship} />}
-          </button>
-        )
-      })}
-      <PathArrow path={arrow} cols={sea.cols} rows={sea.rows} />
-      <div className="naval-overlay">{children}</div>
+    // The outer box scrolls sideways when the board is wider than the screen (see naval.css).
+    <div className="naval-board-scroll">
+      <div className="naval-board" style={{ '--sea-cols': sea.cols } as CSSProperties}>
+        {tiles.map((tile) => {
+          const ship = shipAt(battle, tile)
+          const rock = sea.rocks.some((other) => sameTile(other, tile))
+          return (
+            <button
+              key={tileKey(tile)}
+              type="button"
+              className={classNames(
+                'naval-tile',
+                rock && 'naval-rock',
+                reachableKeys.has(tileKey(tile)) && 'naval-tile-reachable',
+                band && inBroadside(band.ship, band.side, tile) && 'naval-tile-band',
+                ship && targets.includes(ship) && 'naval-tile-target',
+                ship && ship.id === selectedId && 'naval-tile-selected',
+              )}
+              aria-label={tileLabel(tile, ship, rock)}
+              onClick={() => onTile(tile)}
+              onPointerEnter={() => onHover(tile)}
+              onFocus={() => onHover(tile)}
+            >
+              {ship && <ShipOnBoard battle={battle} ship={ship} />}
+            </button>
+          )
+        })}
+        <PathArrow path={arrow} cols={sea.cols} rows={sea.rows} />
+        <div className="naval-overlay">{children}</div>
+      </div>
     </div>
   )
 }

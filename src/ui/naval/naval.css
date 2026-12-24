@@ -8,12 +8,23 @@
 .naval-battle { display: flex; flex-direction: column; gap: 10px; }
 .naval-turn { margin: 0; color: var(--teal); font-weight: 600; }
 
+/* The sea battle gets a wider page (like the land battle), so its big tiles fit beside the ship panel. */
+.page:has(.naval-battle) { max-width: 1500px; }
+
 /* Board on the left, the picked ship's panel on the right (stacked on a narrow screen). */
 .naval-field { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 12px; align-items: start; }
 @media (max-width: 760px) { .naval-field { grid-template-columns: 1fr; } }
 
+/* Scrolls sideways when the sea is wider than the space it has (like the land battle's board). */
+.naval-board-scroll { overflow-x: auto; }
+
 /* The sea: a grid of square tiles, --sea-cols wide (set by SeaBoard.tsx). */
 .naval-board {
+  /* The smallest a sea tile may get, in pixels. Tiles grow past this to fill a wide screen;
+     on a narrow one they keep this size and the board scrolls sideways instead.
+     (It was about 32px before; 64px is roughly double.) */
+  --naval-min-tile: 64px;
+  min-width: calc(var(--sea-cols) * var(--naval-min-tile));
   position: relative;
   display: grid;
   grid-template-columns: repeat(var(--sea-cols), minmax(0, 1fr));
@@ -48,8 +59,10 @@
 .naval-tile-target { box-shadow: inset 0 0 0 3px #f87171; animation: naval-target-pulse 0.9s ease-in-out infinite alternate; }
 @keyframes naval-target-pulse { from { background-color: rgba(248, 113, 113, 0.1); } to { background-color: rgba(248, 113, 113, 0.4); } }
 
-/* A ship on its tile: the picture, a flag in its side's colour, and a thin hull bar along the bottom. */
-.naval-ship { position: absolute; inset: 4%; display: block; pointer-events: none; }
+/* A ship on its tile: the picture, a flag in its side's colour, and a thin hull bar along the bottom.
+   --naval-ship-gap is the empty edge left round the ship inside its tile (it was 4%; 0 means the
+   picture fills the whole tile, bow to stern, and never sticks out of it). */
+.naval-ship { --naval-ship-gap: 0%; position: absolute; inset: var(--naval-ship-gap); display: block; pointer-events: none; }
 .naval-ship-art { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
 .naval-ship-player .naval-ship-art { filter: drop-shadow(0 0 2px var(--teal)); }
 .naval-ship-enemy .naval-ship-art { filter: drop-shadow(0 0 2px #f87171) sepia(0.3); }
