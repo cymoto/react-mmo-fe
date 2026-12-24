@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { SHIP_MOVE } from '../../config/naval'
-import { distance } from '../../battle/grid'
-import { facingsAt, moveShip, reachableTiles } from '../movement'
+import { distance, tileKey, type Tile } from '../../battle/grid'
+import { canExtendPath, courses, facingOfPath, isLegalPath, moveShip, nextShipArrow, reachableTiles, shipReachable } from '../movement'
 import { findShip } from '../navalBattle'
 import { makeTestBattle, makeTestShip } from './testNaval'
 
 const ship = makeTestShip({ id: 'p1', tile: { x: 5, y: 5 }, facing: 'right' })
+
+/** A path from a list of [x, y] pairs, to keep the tests short. */
+function pathOf(...points: [number, number][]): Tile[] {
+  return points.map(([x, y]) => ({ x, y }))
+}
 
 describe('sailing', () => {
   it(`reaches tiles up to ${SHIP_MOVE} steps away, never its own tile`, () => {
@@ -19,23 +24,29 @@ describe('sailing', () => {
     expect(tiles).not.toContainEqual({ x: 10, y: 5 })
   })
 
-  it('faces the way of its last step', () => {
-    const battle = moveShip(makeTestBattle([ship]), 'p1', { x: 7, y: 5 }, 'right')
+  it('sails along the path and faces the way of its last step', () => {
+    const battle = moveShip(makeTestBattle([ship]), 'p1', pathOf([5, 5], [6, 5], [7, 5]))
     expect(findShip(battle, 'p1')).toMatchObject({ tile: { x: 7, y: 5 }, facing: 'right', hasMoved: true })
+    expect(battle.log.at(-1)).toBe(`${ship.name} sails to 8,6, facing right.`)
   })
 
-  it('can end facing a new way when the course turns', () => {
+  it('ends facing a new way when the path turns at the end', () => {
     // Right, right, then up: it ends one row up, facing up.
-    expect(facingsAt(makeTestBattle([ship]), ship, { x: 7, y: 4 })).toContain('up')
-    const battle = moveShip(makeTestBattle([ship]), 'p1', { x: 7, y: 4 }, 'up')
-    expect(findShip(battle, 'p1')?.facing).toBe('up')
+    const battle = moveShip(makeTestBattle([ship]), 'p1', pathOf([5, 5], [6, 5], [7, 5], [7, 4]))
+    expect(findShip(battle, 'p1')).toMatchObject({ tile: { x: 7, y: 4 }, facing: 'up' })
   })
 
   it("can't sail straight backwards (no turning in place), so turning round takes a curve", () => {
-    // Straight back to the left is not allowed: nothing reaches (4,5) facing left...
-    expect(facingsAt(makeTestBattle([ship]), ship, { x: 4, y: 5 })).not.toContain('left')
-    // ...but it can come round: down, then left reaches (4,6) facing left.
-    expect(facingsAt(makeTestBattle([ship]), ship, { x: 4, y: 6 })).toContain('left')
+    const battle = makeTestBattle([ship])
+    expect(moveShip(battle, 'p1', pathOf([5, 5], [4, 5]))).toBe(battle)
+    // Down, then left: it comes round and ends facing left.
+    const curved = moveShip(battle, 'p1', pathOf([5, 5], [5, 6], [4, 6]))
+    expect(findShip(curved, 'p1')).toMatchObject({ tile: { x: 4, y: 6 }, facing: 'left' })
+  })
+
+  it('can’t double back partway along the path either', () => {
+    const battle = makeTestBattle([ship])
+    expect(moveShip(battle, 'p1', pathOf([5, 5], [6, 5], [6, 6], [6, 5]))).toBe(battle)
   })
 
   it("can't sail through rocks or other ships", () => {
@@ -43,19 +54,106 @@ describe('sailing', () => {
     const battle = makeTestBattle([ship, blocker], [{ x: 5, y: 4 }, { x: 5, y: 6 }])
     // Every way out (right, up, down) is blocked and it can't reverse.
     expect(reachableTiles(battle, ship)).toEqual([])
+    expect(moveShip(battle, 'p1', pathOf([5, 5], [6, 5]))).toBe(battle)
   })
 
   it('moves once per turn, and not after acting', () => {
-    const moved = moveShip(makeTestBattle([ship]), 'p1', { x: 7, y: 5 }, 'right')
-    expect(moveShip(moved, 'p1', { x: 8, y: 5 }, 'right')).toBe(moved)
+    const moved = moveShip(makeTestBattle([ship]), 'p1', pathOf([5, 5], [6, 5], [7, 5]))
+    expect(moveShip(moved, 'p1', pathOf([7, 5], [8, 5]))).toBe(moved)
     const acted = makeTestBattle([{ ...ship, hasActed: true }])
     expect(reachableTiles(acted, acted.ships[0])).toEqual([])
   })
 
-  it('ignores a move to a tile or facing it cannot reach', () => {
+  it('ignores a path that is too long, jumps a tile, or does not start at the ship', () => {
     const battle = makeTestBattle([ship])
-    expect(moveShip(battle, 'p1', { x: 15, y: 5 }, 'right')).toBe(battle)
-    expect(moveShip(battle, 'p1', { x: 7, y: 5 }, 'left')).toBe(battle)
+    expect(moveShip(battle, 'p1', pathOf([5, 5], [6, 5], [7, 5], [8, 5], [9, 5], [10, 5]))).toBe(battle)
+    expect(moveShip(battle, 'p1', pathOf([5, 5], [7, 5]))).toBe(battle)
+    expect(moveShip(battle, 'p1', pathOf([6, 5], [7, 5]))).toBe(battle)
+  })
+})
+
+describe('sailing paths', () => {
+  const battle = makeTestBattle([ship])
+
+  it('faces the way of the last step, or the way it already faces when the path has no steps', () => {
+    expect(facingOfPath(ship, pathOf([5, 5], [5, 4], [4, 4]))).toBe('left')
+    expect(facingOfPath(ship, pathOf([5, 5]))).toBe('right')
+  })
+
+  it('maps every tile it can reach (and its own) to a shortest legal path from the ship', () => {
+    const reach = shipReachable(battle, ship)
+    expect(reach.get(tileKey(ship.tile))).toEqual([ship.tile])
+    expect(reach.get('7,5')).toEqual(pathOf([5, 5], [6, 5], [7, 5]))
+    // Straight behind takes a curve: 3 steps (for example down, left, up) to get one tile back.
+    const behind = reach.get('4,5')!
+    expect(behind).toHaveLength(4)
+    expect(isLegalPath(battle, ship, behind)).toBe(true)
+    for (const tile of reachableTiles(battle, ship)) expect(isLegalPath(battle, ship, reach.get(tileKey(tile))!)).toBe(true)
+  })
+
+  it('maps nothing when the ship can’t sail', () => {
+    expect(shipReachable(battle, { ...ship, hasMoved: true }).size).toBe(0)
+  })
+
+  it('extends a path only by a legal next step', () => {
+    const path = pathOf([5, 5], [6, 5])
+    expect(canExtendPath(battle, ship, path, { x: 7, y: 5 })).toBe(true)
+    expect(canExtendPath(battle, ship, path, { x: 6, y: 4 })).toBe(true)
+    // Straight back the way it's going.
+    expect(canExtendPath(battle, ship, path, { x: 5, y: 5 })).toBe(false)
+    // Not touching the tip.
+    expect(canExtendPath(battle, ship, path, { x: 8, y: 5 })).toBe(false)
+    // Onto a rock, or past the move limit.
+    expect(canExtendPath(makeTestBattle([ship], [{ x: 7, y: 5 }]), ship, path, { x: 7, y: 5 })).toBe(false)
+    expect(canExtendPath(battle, ship, pathOf([5, 5], [6, 5], [7, 5], [8, 5], [9, 5]), { x: 10, y: 5 })).toBe(false)
+  })
+
+  it('says a path is legal only if it starts at the ship, has 1 to SHIP_MOVE legal steps, and doesn’t end where it started', () => {
+    expect(isLegalPath(battle, ship, pathOf([5, 5], [6, 5]))).toBe(true)
+    expect(isLegalPath(battle, ship, pathOf([5, 5]))).toBe(false)
+    expect(isLegalPath(battle, ship, [])).toBe(false)
+    // Round in a square, back to where it started: that's staying put.
+    expect(isLegalPath(battle, ship, pathOf([5, 5], [6, 5], [6, 4], [5, 4], [5, 5]))).toBe(false)
+  })
+})
+
+describe('the ship’s gold arrow', () => {
+  const battle = makeTestBattle([ship])
+  const start = [ship.tile]
+
+  it('grows one tile at a time as the mouse moves along', () => {
+    const one = nextShipArrow(battle, ship, start, { x: 5, y: 4 })
+    expect(one).toEqual(pathOf([5, 5], [5, 4]))
+    expect(nextShipArrow(battle, ship, one, { x: 4, y: 4 })).toEqual(pathOf([5, 5], [5, 4], [4, 4]))
+  })
+
+  it('shrinks back when the mouse goes back over it', () => {
+    const path = pathOf([5, 5], [6, 5], [7, 5])
+    expect(nextShipArrow(battle, ship, path, { x: 6, y: 5 })).toEqual(pathOf([5, 5], [6, 5]))
+    expect(nextShipArrow(battle, ship, path, ship.tile)).toEqual(start)
+  })
+
+  it('won’t grow straight backwards: it takes a legal route there instead', () => {
+    // Facing right, the mouse moves to the tile behind the ship.
+    const arrow = nextShipArrow(battle, ship, start, { x: 4, y: 5 })
+    expect(arrow).toEqual(shipReachable(battle, ship).get('4,5'))
+    expect(isLegalPath(battle, ship, arrow)).toBe(true)
+  })
+
+  it('jumps to the shortest route once growing would go past the move limit', () => {
+    const full = pathOf([5, 5], [5, 4], [6, 4], [6, 3], [7, 3])
+    expect(nextShipArrow(battle, ship, full, { x: 7, y: 4 })).toEqual(shipReachable(battle, ship).get('7,4'))
+  })
+
+  it('stays put over a tile out of reach', () => {
+    expect(nextShipArrow(battle, ship, start, { x: 15, y: 5 })).toBe(start)
+  })
+
+  it('sails along whatever the arrow shows and ends facing its last step', () => {
+    let arrow = start
+    for (const tile of pathOf([6, 5], [6, 6], [5, 6])) arrow = nextShipArrow(battle, ship, arrow, tile)
+    const sailed = moveShip(battle, 'p1', arrow)
+    expect(findShip(sailed, 'p1')).toMatchObject({ tile: { x: 5, y: 6 }, facing: 'left' })
   })
 })
 
@@ -81,6 +179,16 @@ describe('sailing edge cases', () => {
 
   it('ignores a move for a ship that is not there', () => {
     const battle = makeTestBattle([ship])
-    expect(moveShip(battle, 'nobody', { x: 6, y: 5 }, 'right')).toBe(battle)
+    expect(moveShip(battle, 'nobody', pathOf([5, 5], [6, 5]))).toBe(battle)
+  })
+
+  it('every course carries a legal path that ends on its tile, facing its way', () => {
+    const battle = makeTestBattle([ship])
+    for (const course of courses(battle, ship)) {
+      expect(isLegalPath(battle, ship, course.path)).toBe(true)
+      expect(course.path.at(-1)).toEqual(course.tile)
+      expect(facingOfPath(ship, course.path)).toBe(course.facing)
+      expect(course.path).toHaveLength(course.steps + 1)
+    }
   })
 })

@@ -42,7 +42,7 @@ function takeShipTurn(battle: NavalBattle, ship: Ship, dice: SeededDice): NavalB
 
 /** Sails to the best place found (or stays, if staying is best). */
 function sailBestCourse(battle: NavalBattle, ship: Ship): NavalBattle {
-  const stay: Course = { tile: ship.tile, facing: ship.facing, steps: 0 }
+  const stay: Course = { tile: ship.tile, facing: ship.facing, steps: 0, path: [ship.tile] }
   let best = stay
   let bestRank = rankCourse(battle, ship, stay)
   for (const course of courses(battle, ship)) {
@@ -52,7 +52,7 @@ function sailBestCourse(battle: NavalBattle, ship: Ship): NavalBattle {
       bestRank = rank
     }
   }
-  return best === stay ? battle : moveShip(battle, ship.id, best.tile, best.facing)
+  return best === stay ? battle : moveShip(battle, ship.id, best.path)
 }
 
 /** How good a place is: first how much it could attack from there, then how close it is to the nearest player ship. */

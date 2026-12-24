@@ -77,4 +77,20 @@ describe('nextArrowPath', () => {
   it('stays the same when the mouse is over a tile out of reach', () => {
     expect(nextArrowPath(start, { x: 7, y: 5 }, reach, 3)).toBe(start)
   })
+
+  it('only grows when canStep allows the next tile, otherwise takes the shortest route', () => {
+    // A rule that never lets the arrow grow: it falls back to the shortest route.
+    const path = [
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+      { x: 1, y: 1 },
+    ]
+    const neverGrow = () => false
+    expect(nextArrowPath(path, { x: 0, y: 1 }, reach, 3, neverGrow)).toEqual(reach.get('0,1'))
+    // canStep is asked about the arrow so far and the tile the mouse is on.
+    const asked: unknown[] = []
+    const alwaysGrow = (current: unknown, next: unknown) => (asked.push([current, next]), true)
+    expect(nextArrowPath(path, { x: 0, y: 1 }, reach, 3, alwaysGrow)).toEqual([...path, { x: 0, y: 1 }])
+    expect(asked).toEqual([[path, { x: 0, y: 1 }]])
+  })
 })

@@ -19,8 +19,7 @@ describe('naval commands', () => {
     const moved = runNavalCommand({ ...fired, ships: fired.ships.map((ship) => ({ ...ship, hasActed: false, hasMoved: false })) }, {
       kind: 'move',
       shipId: 'p1',
-      tile: { x: 5, y: 3 },
-      facing: 'up',
+      path: [{ x: 5, y: 5 }, { x: 5, y: 4 }, { x: 5, y: 3 }],
     })
     expect(moved.events).toEqual([])
     expect(findShip(moved, 'p1')?.tile).toEqual({ x: 5, y: 3 })
@@ -35,7 +34,7 @@ describe('naval commands', () => {
 describe('naval command edge cases', () => {
   it('hand back the very same battle (seed and all) for an order that does nothing', () => {
     const battle = makeTestBattle([player, enemy])
-    expect(runNavalCommand(battle, { kind: 'move', shipId: 'p1', tile: { x: 15, y: 0 }, facing: 'up' })).toBe(battle)
+    expect(runNavalCommand(battle, { kind: 'move', shipId: 'p1', path: [{ x: 5, y: 5 }, { x: 5, y: 6 }] })).toBe(battle)
     expect(runNavalCommand(battle, { kind: 'rifles', shipId: 'nobody', targetId: 'e1' })).toBe(battle)
   })
 })

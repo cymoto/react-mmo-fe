@@ -92,8 +92,18 @@ function blockingTerrain(map: BattleMap, flies: boolean): Tile[] {
  * - moving to the next tile adds it, as long as the arrow stays within the move range,
  * - anything else takes the shortest route to the target.
  * A target out of reach leaves the arrow as it is.
+ *
+ * `canStep` is an extra rule for adding the next tile, for movers with rules of
+ * their own (a ship can't sail straight back the way it came, see naval/movement.ts).
+ * It's asked about the arrow so far and the tile the mouse is on. Left out, any next tile is fine.
  */
-export function nextArrowPath(current: Tile[], target: Tile, reachable: Reachable, moveRange: number): Tile[] {
+export function nextArrowPath(
+  current: Tile[],
+  target: Tile,
+  reachable: Reachable,
+  moveRange: number,
+  canStep: (path: Tile[], next: Tile) => boolean = () => true,
+): Tile[] {
   const shortest = reachable.get(tileKey(target))
   if (!shortest) return current
 
@@ -104,7 +114,7 @@ export function nextArrowPath(current: Tile[], target: Tile, reachable: Reachabl
   const isNextStep = distance(arrowTip, target) === 1
   // The arrow's first tile is where the unit stands, so it has one fewer step than tiles.
   const stepsSoFar = current.length - 1
-  if (isNextStep && stepsSoFar < moveRange) return [...current, target]
+  if (isNextStep && stepsSoFar < moveRange && canStep(current, target)) return [...current, target]
 
   return shortest
 }

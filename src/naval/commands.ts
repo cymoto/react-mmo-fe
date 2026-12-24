@@ -10,7 +10,6 @@ import type { Tile } from '../battle/grid'
 import { SeededDice } from '../core/random'
 import { boardShip } from './boarding'
 import { fireBroadside } from './cannons'
-import type { Facing } from './facing'
 import { moveShip } from './movement'
 import { findShip, type NavalBattle } from './navalBattle'
 import { fireRifles } from './rifles'
@@ -18,7 +17,7 @@ import type { Broadside } from './ships'
 import { endPlayerTurn } from './turns'
 
 export type NavalCommand =
-  | { kind: 'move'; shipId: string; tile: Tile; facing: Facing }
+  | { kind: 'move'; shipId: string; path: Tile[] }
   | { kind: 'broadside'; shipId: string; side: Broadside; targetId: string }
   | { kind: 'rifles'; shipId: string; targetId: string }
   | { kind: 'board'; shipId: string; targetId: string }
@@ -35,7 +34,8 @@ export function runNavalCommand(battle: NavalBattle, command: NavalCommand): Nav
 function carryOut(battle: NavalBattle, command: NavalCommand, dice: SeededDice): NavalBattle {
   switch (command.kind) {
     case 'move':
-      return moveShip(battle, command.shipId, command.tile, command.facing)
+      // The path is the gold arrow: the ship's tile first, then each tile it sails through.
+      return moveShip(battle, command.shipId, command.path)
     case 'broadside':
       return fireBroadside(battle, command.shipId, command.side, command.targetId, dice)
     case 'rifles':
