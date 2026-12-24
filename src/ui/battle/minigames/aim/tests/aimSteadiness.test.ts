@@ -9,6 +9,7 @@ import {
   FOCUS_PER_WISDOM,
   STEADY_MAX,
   STEADY_PER_POINT,
+  TROOP_AIM_SHAKE,
 } from '../../../../../config/aimingGame'
 import type { BattleUnit } from '../../../../../battle/units'
 import { DETERMINATION_AIM_SHAKE } from '../../../../../config/miracles'
@@ -71,5 +72,15 @@ describe('aimShake: how far the crosshair drifts, as a multiplier', () => {
   it('for a bow, Agility makes it smaller and Wisdom does not', () => {
     expect(aimShake(unit({ agility: 5 }), farTarget)).toBeCloseTo(1 - 5 * STEADY_PER_POINT)
     expect(aimShake(unit({ resistance: 5 }), farTarget)).toBe(1)
+  })
+
+  it('a garrison rifleman troop aims steadier than a hero with the same musket', () => {
+    const musket = { weapon: 'musket', ammo: { kind: 'gunpowder', perAttack: 1 } }
+    const hero = aimShake(unit(musket), farTarget)
+    const rifleman = aimShake(unit({ ...musket, id: 'troop-rifleman-1' }), farTarget)
+    expect(rifleman).toBeCloseTo(hero * TROOP_AIM_SHAKE.rifleman!)
+    expect(rifleman).toBeLessThan(hero)
+    // A troop with no entry (like the mortarman) aims like a hero.
+    expect(aimShake(unit({ ...musket, id: 'troop-mortarman-1' }), farTarget)).toBeCloseTo(hero)
   })
 })
