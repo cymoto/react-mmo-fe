@@ -6,7 +6,7 @@
  * the Worker share the same address.
  */
 import type { GameState } from '../../core/gameState'
-import { readSave, writeSave } from '../../core/saveFormat'
+import { readSave, writeSave } from '../../core/saving/saveFormat'
 
 /** Who's signed in. signInOn is false until the Google secrets are set in Cloudflare. */
 export interface Account {

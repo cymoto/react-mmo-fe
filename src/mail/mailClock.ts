@@ -5,7 +5,7 @@
  * have run out are taken back, then another kingdom may send a new trade
  * offer, unless the inbox already has MAX_OPEN_TRADE_OFFERS waiting.
  *
- * Like the world clock (map/worldClock.ts), it walks from one half hour to
+ * Like the world clock (map/worldClock/worldClock.ts), it walks from one half hour to
  * the next, so running it once for 6 hours gives the same mail as running
  * it every second for 6 hours. It rolls the inbox's own seeded dice.
  * (After a week away that's a few hundred half hours, which is still quick.)

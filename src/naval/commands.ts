@@ -23,6 +23,11 @@ export type NavalCommand =
   | { kind: 'board'; shipId: string; targetId: string }
   | { kind: 'endTurn' }
 
+/**
+ * Carries out one of the player's commands, with the battle's own seeded dice.
+ * A command for a ship that isn't the player's, or one that changes nothing,
+ * gives back the very same battle.
+ */
 export function runNavalCommand(battle: NavalBattle, command: NavalCommand): NavalBattle {
   if ('shipId' in command && findShip(battle, command.shipId)?.side !== 'player') return battle
   const dice = new SeededDice(battle.seed)
@@ -31,6 +36,7 @@ export function runNavalCommand(battle: NavalBattle, command: NavalCommand): Nav
   return next === fresh ? battle : { ...next, seed: dice.seed }
 }
 
+/** Sends each kind of command to the rule for it. */
 function carryOut(battle: NavalBattle, command: NavalCommand, dice: SeededDice): NavalBattle {
   switch (command.kind) {
     case 'move':

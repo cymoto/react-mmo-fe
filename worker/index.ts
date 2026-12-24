@@ -40,6 +40,7 @@ const ROUTES: Record<string, Handler> = {
   'POST /api/signout': signOut,
 }
 
+/** Sends the request to the handler for its method and path, or answers 404. */
 async function route(request: Request, env: Env, pathname: string): Promise<Response> {
   const handler = findRoute(request.method, pathname)
   return handler ? handler(request, env) : json({ error: 'not found' }, 404)

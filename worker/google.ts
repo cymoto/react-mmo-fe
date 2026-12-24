@@ -24,6 +24,7 @@ export interface GoogleUser {
   email: string
 }
 
+/** True once the Google sign-in secrets are set on the worker. */
 export function isConfigured(env: Env): boolean {
   return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET)
 }

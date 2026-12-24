@@ -2,14 +2,14 @@
  * Words and small sums for a village's garrison panel: how full the garrison
  * is, what the Upgrade button says (and the note beside it), where each kind
  * of troop is, the escort buttons' labels, and the upkeep.
- * The rules themselves are in src/map/garrison.ts; this only turns them into words.
+ * The rules themselves are in src/map/garrison/garrison.ts; this only turns them into words.
  */
 import { TROOP_UPKEEP_PER_DAY } from '../../config/garrison'
 import type { TroopKind } from '../../config/troops'
 import type { GameState } from '../../core/gameState'
 import { formatCoins } from '../../economy/coins'
-import { garrisonLevel, levelPrice, troopCap, troopsOwned } from '../../map/garrison'
-import { totalTroops } from '../../map/troopCounts'
+import { garrisonLevel, levelPrice, troopCap, troopsOwned } from '../../map/garrison/garrison'
+import { totalTroops } from '../../map/garrison/troopCounts'
 import type { Village } from '../../map/villages'
 import { troopName } from '../shared/text/troopWords'
 

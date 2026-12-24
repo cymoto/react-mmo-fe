@@ -7,9 +7,9 @@
 import { MAP_LOG_LINES, VILLAGE_SPOTS } from '../config/map'
 import type { SeededDice } from '../core/random'
 import type { TroopCounts } from '../config/troops'
-import type { Convoy } from './convoys'
+import type { Convoy } from './convoys/convoys'
 import { emptySupplies, type Supplies } from './resources'
-import { addTroops } from './troopCounts'
+import { addTroops } from './garrison/troopCounts'
 import { rollVillageNames } from './villageNames'
 import { newVillage, type Village } from './villages'
 

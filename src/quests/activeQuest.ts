@@ -40,7 +40,7 @@ export interface ActiveQuest extends StoryRun {
   outcome: string[] | null
   /** The supplies the party took from the kingdom (see questSupplies.ts). What's left goes back when the quest ends. */
   supplies: Supplies
-  /** The village whose road's bandit camp this quest clears, or null (see map/banditCamps.ts). */
+  /** The village whose road's bandit camp this quest clears, or null (see map/raids/banditCamps.ts). */
   clearsCamp: string | null
   /** How tough the enemies are, from the quest's offer (see battle/challengeRating.ts). */
   challengeRating: number

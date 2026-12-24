@@ -5,7 +5,7 @@
  * player fights it out from the Mail. When no convoy is picked, a line says
  * when the next ones leave.
  */
-import { isFrozen, type Convoy } from '../../map/convoys'
+import { isFrozen, type Convoy } from '../../map/convoys/convoys'
 import type { WorldMap } from '../../map/worldMap'
 import { secondsUntil, secondsUntilNextConvoy } from '../shared/text/countdowns'
 import { formatDuration } from '../shared/text/formatDuration'

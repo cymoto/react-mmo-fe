@@ -65,6 +65,7 @@ export interface StoryContext {
   words: Words
 }
 
+/** A next fight that nothing has changed yet: no extra enemies, buffs or head starts. */
 export function emptyNextFight(): NextFight {
   return { start: [], enemies: {}, bossPercent: 0, ready: [], enemyHp: 0, enemyAttack: 0, buffs: {} }
 }

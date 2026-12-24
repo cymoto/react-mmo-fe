@@ -6,7 +6,7 @@
  * on that quest, so the same quest always plays out the same way for the
  * same choices. When you start a quest, it leaves the board, and a new one
  * takes its place on the next tick. While bandits camp on a road, the board
- * also has a quest to clear them (see map/banditCamps.ts).
+ * also has a quest to clear them (see map/raids/banditCamps.ts).
  */
 import type { GameState } from '../core/gameState'
 import { SeededDice } from '../core/random'
@@ -14,7 +14,7 @@ import { fillBlanks } from './story/fillBlanks'
 import { STORY } from './story/library'
 import type { StoryLibrary } from './story/types'
 import { QUEST_BOARD_SIZE, QUEST_STOPS_MIN, QUEST_STOPS_MAX, COPPER_PER_STOP, EXPERIENCE_PER_STOP, CAMP_QUEST_REWARD_BONUS } from '../config/quests'
-import { campQuestName } from '../map/banditCamps'
+import { campQuestName } from '../map/raids/banditCamps'
 import type { Village } from '../map/villages'
 import { DEFAULT_CHALLENGE_RATING } from '../config/challengeRating'
 

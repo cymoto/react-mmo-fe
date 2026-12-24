@@ -46,7 +46,7 @@ Quests (`src/quests/questBoard.ts`, `src/quests/questRun.ts`) use Quest's tagged
 
 Grid battles (`src/battle/`, started by `src/quests/battleStop.ts`) are Fire Emblem style and turn-based on an 8 by 6 map. Each battle gets its own terrain from the quest's dice (`src/battle/terrain.ts`): grassy plains, mountains and lakes, with the two columns on each side kept clear and always a way across. Nobody can walk onto mountains or lakes; shots and spells fly over lakes but mountains block them (line of sight in `grid.ts`). On your turn you click an adventurer, a gold arrow follows the mouse over the blue tiles they can reach, and a click walks them there. Then they attack, cast a spell or miracle, or wait. Fireball and Lightning Bolt are aimed at a tile instead of a unit (`src/battle/aimedSpells.ts`): Fireball hits every enemy in a 3 x 3 square, and Lightning Bolt shoots 8 tiles in a straight line and hits the first unit in the way. Once everyone has acted (or you press End turn), each enemy walks toward the nearest adventurer and hits them if it can. You win when every enemy falls and lose when every adventurer does. The villain fights as a boss with one more minion than there are adventurers; quest events add or take away minions (`spawn`, `remove`), change the boss's HP (`boss`), and change the first enemy turn (`ambush`, `headstart`, `shield`, `slow`). The rules are pure functions (`playerTurn.ts`, `enemyPhase.ts`, `setup.ts`) and every roll uses the quest's seeded dice. The screen is in `src/ui/battle/`.
 
-The game saves to this browser (localStorage) every 10 seconds and when the tab is hidden or closed. Old saves are upgraded to the current format in `src/core/saveFormat.ts`.
+The game saves to this browser (localStorage) every 10 seconds and when the tab is hidden or closed. Old saves are upgraded to the current format in `src/core/saving/saveFormat.ts`.
 
 ## Deploy
 
@@ -58,7 +58,7 @@ Every weapon, armor and spell has a small pixel picture in `public/art/` (`gear/
 
 ## Saving online (Google sign-in)
 
-Signed out, the game saves in the browser only (localStorage). Signed in with Google, it also saves online every 30 seconds and when the tab closes, and on opening it plays whichever save was played last (`src/core/cloudSave.ts`). The page side is `src/ui/saving/useCloudSave.ts`, `src/ui/saving/cloudApi.ts` and `src/ui/saving/SaveBar.tsx`.
+Signed out, the game saves in the browser only (localStorage). Signed in with Google, it also saves online every 30 seconds and when the tab closes, and on opening it plays whichever save was played last (`src/core/saving/cloudSave.ts`). The page side is `src/ui/saving/useCloudSave.ts`, `src/ui/saving/cloudApi.ts` and `src/ui/saving/SaveBar.tsx`.
 
 The Worker (`worker/index.ts`) answers `/api/*`: `google/start` and `google/callback` for sign-in (`worker/google.ts`, asking Google only for `openid email`), `me`, `save` (GET and PUT) and `signout`. Sessions are a 90-day cookie (`worker/sessions.ts`). Changes must come from the game's own page (the Worker checks the `Origin` header).
 

@@ -30,13 +30,13 @@
  * Custom sheets drawn by hand go in public/art/sprites/custom/ and win over
  * these placeholders (see public/art/sprites/README.md).
  */
-import { execFileSync } from 'node:child_process'
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { deflateSync } from 'node:zlib'
+import { toPng } from './sprite-templates/png.mjs'
 import { drawBody } from './sprites/body.mjs'
 import { Canvas, ENEMY_ROWS, FRAME, FRAMES_PER_ROW, POSES, ROWS, weaponRows } from './sprites/frame.mjs'
+import { writePreview } from './sprites/preview-gif.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const OUT_DIR = join(HERE, '..', 'public', 'art', 'sprites')
@@ -154,121 +154,6 @@ async function drawEverything() {
   for (const kind of ['armor', 'weapons', 'enemies', 'effects']) for (const [id, canvas] of Object.entries(sheets[kind])) write(kind, id, canvas)
   writeFileSync(join(OUT_DIR, 'layout.json'), JSON.stringify(layout(armor, weapons, enemies, effects), null, 2) + '\n')
   return { sheets, weapons }
-}
-
-// ---------------------------------------------------------------------------
-// The preview GIF (only with --preview)
-// ---------------------------------------------------------------------------
-
-/** Where the preview goes. Set SPRITE_PREVIEW_DIR to put it somewhere else. */
-const PREVIEW_DIR = process.env.SPRITE_PREVIEW_DIR ?? '/tmp/sprite-preview'
-const SCALE = 4
-const GAP = 6
-const BACKGROUND = '#0b1514'
-
-/** Frame `c` of a sheet's row `r`, as a grid of colours. */
-function cut(canvas, r, c) {
-  return Array.from({ length: FRAME }, (_, y) => Array.from({ length: FRAME }, (_, x) => canvas.pixels[r * FRAME + y]?.[c * FRAME + x] ?? null))
-}
-
-/** Stacks frames: later ones cover earlier ones. */
-function stack(...layers) {
-  return Array.from({ length: FRAME }, (_, y) => Array.from({ length: FRAME }, (_, x) => layers.reduce((color, layer) => layer[y][x] ?? color, null)))
-}
-
-/**
- * One GIF frame per animation frame. Each line shows one armor wearing one
- * weapon, playing that weapon's own attack row and then idle; enemies get
- * lines of their own, each playing idle then attack.
- */
-function writePreview({ sheets, weapons }) {
-  mkdirSync(PREVIEW_DIR, { recursive: true })
-  const armorIds = Object.keys(sheets.armor)
-  const weaponIds = weapons.map((w) => w.id)
-  const attackRow = Object.fromEntries(weapons.map((w) => [w.id, w.attackRow ?? 'swing']))
-  const files = []
-  for (let c = 0; c < FRAMES_PER_ROW; c++) {
-    const heroes = weaponIds.map((weapon, i) => {
-      const armor = sheets.armor[armorIds[i % armorIds.length]]
-      const r = ROWS.indexOf(attackRow[weapon])
-      return stack(cut(sheets.body, r, c), cut(armor, r, c), cut(sheets.weapons[weapon], r, c))
-    })
-    const enemies = Object.values(sheets.enemies).map((canvas) => cut(canvas, 1, c))
-    const lines = [...chunks(heroes, 7), ...chunks(enemies, 7)]
-    const file = join(PREVIEW_DIR, `frame${c}.png`)
-    writeFileSync(file, toPng(grid(lines), BACKGROUND))
-    files.push(file)
-  }
-  execFileSync('convert', ['-delay', '20', '-loop', '0', ...files, join(PREVIEW_DIR, 'preview.gif')])
-}
-
-function chunks(list, size) {
-  const out = []
-  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size))
-  return out
-}
-
-/** Lines of frames as one big grid of colours, each frame scaled up SCALE times with a gap between. */
-function grid(lines) {
-  const cell = FRAME * SCALE + GAP
-  const width = Math.max(...lines.map((line) => line.length)) * cell
-  const height = lines.length * cell
-  return Array.from({ length: height }, (_, y) =>
-    Array.from({ length: width }, (_, x) => {
-      const f = lines[Math.floor(y / cell)][Math.floor(x / cell)]
-      const fx = Math.floor((x % cell) / SCALE)
-      const fy = Math.floor((y % cell) / SCALE)
-      return f && fx < FRAME && fy < FRAME ? f[fy][fx] : null
-    }),
-  )
-}
-
-// ---------------------------------------------------------------------------
-// Writing a PNG (see-through where nothing is drawn, unless a background is given)
-// ---------------------------------------------------------------------------
-
-function toPng(pixels, background = null) {
-  const height = pixels.length
-  const width = pixels[0].length
-  const stride = width * 4 + 1
-  const raw = Buffer.alloc(stride * height)
-  pixels.forEach((line, y) => {
-    raw[y * stride] = 0
-    line.forEach((color, x) => {
-      const fill = color ?? background
-      if (!fill) return
-      const at = y * stride + 1 + x * 4
-      const [r, g, b] = [1, 3, 5].map((i) => parseInt(fill.slice(i, i + 2), 16))
-      raw[at] = r
-      raw[at + 1] = g
-      raw[at + 2] = b
-      raw[at + 3] = 255
-    })
-  })
-  const header = Buffer.alloc(13)
-  header.writeUInt32BE(width, 0)
-  header.writeUInt32BE(height, 4)
-  header[8] = 8 // 8 bits per channel
-  header[9] = 6 // red, green, blue and see-through (alpha)
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', header), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))])
-}
-
-function chunk(type, data) {
-  const length = Buffer.alloc(4)
-  length.writeUInt32BE(data.length)
-  const body = Buffer.concat([Buffer.from(type), data])
-  const crc = Buffer.alloc(4)
-  crc.writeUInt32BE(crc32(body) >>> 0)
-  return Buffer.concat([length, body, crc])
-}
-
-function crc32(buffer) {
-  let crc = 0xffffffff
-  for (const byte of buffer) {
-    crc ^= byte
-    for (let k = 0; k < 8; k++) crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1
-  }
-  return crc ^ 0xffffffff
 }
 
 const drawn = await drawEverything()

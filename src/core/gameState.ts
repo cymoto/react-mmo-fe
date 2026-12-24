@@ -11,13 +11,13 @@ import type { QuestOffer } from '../quests/questBoard'
 import type { ActiveQuest, QuestResult } from '../quests/questRun'
 import type { Supplies } from '../map/resources'
 import { newInbox, type Inbox } from '../mail/inbox'
-import type { Fight, FightResult } from '../map/fights'
+import type { Fight, FightResult } from '../map/raids/fights'
 import { SeededDice } from './random'
 import { STARTING_COPPER } from '../config/startingGame'
 
 /**
  * Bump this when the shape of GameState changes, so old saves can be upgraded
- * (see saveFormat.ts). Version 2 added buildings and away earnings.
+ * (see saving/saveFormat.ts). Version 2 added buildings and away earnings.
  * Version 3 added the seed, the roster and the inn's recruits.
  * Version 4 added the stash, and gear, deities and starting stats on adventurers.
  * Version 5 added the quest board, the quest under way and the last quest's result.
@@ -98,11 +98,11 @@ export interface GameState {
   questResult: QuestResult | null
   /** The player's mail: trade offers from other kingdoms, and letters about fights (see mail/inbox.ts). */
   mail: Inbox
-  /** Ambushed convoys and attacked villages waiting for the player to fight it out, oldest first (see map/fights.ts). */
+  /** Ambushed convoys and attacked villages waiting for the player to fight it out, oldest first (see map/raids/fights.ts). */
   fights: Fight[]
   /** The number used for the next fight's id ("f1", "f2"...). */
   nextFightNumber: number
-  /** How the last fight's battle ended, shown once on the battle screen, or null (see map/fights.ts). */
+  /** How the last fight's battle ended, shown once on the battle screen, or null (see map/raids/fights.ts). */
   fightResult: FightResult | null
   /** The part of a copper of troop upkeep owed but not paid yet (from 0 up to 1; see economy/upkeep.ts). */
   upkeepOwed: number
@@ -111,7 +111,7 @@ export interface GameState {
 /**
  * Mixed into the game's seed to give the world map and the mail their own
  * dice. Any fixed numbers work, but they must never change: old saves made
- * their maps and inboxes with them (see saveUpgrades.ts).
+ * their maps and inboxes with them (see saving/saveUpgrades.ts).
  * ("^" is XOR: it flips some bits of the seed, giving a different but still fixed seed.)
  */
 export const MAP_SEED_MIX = 0x5eed

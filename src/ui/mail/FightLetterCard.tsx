@@ -1,11 +1,11 @@
 /**
  * A letter about a fight in the Mail (an ambushed convoy, or a village under
- * attack; see src/map/fights.ts): what happened, what's at stake, and a
+ * attack; see src/map/raids/fights.ts): what happened, what's at stake, and a
  * Fight button that starts the battle. The Mail screen then shows the battle.
  */
 import { LOCAL_PLAYER } from '../../core/actions'
 import type { FightLetter } from '../../mail/fightLetters'
-import { findFight, type Fight } from '../../map/fights'
+import { findFight, type Fight } from '../../map/raids/fights'
 import { findVillage } from '../../map/worldMap'
 import { fightButtonText, isWaitingForAnotherBattle } from './fightText'
 import { CarriedAmounts, StoredAmounts } from '../map/HeldAmounts'

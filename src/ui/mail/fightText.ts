@@ -1,11 +1,11 @@
 /**
  * Words for garrison fights (an ambushed convoy, or a village under attack;
- * see src/map/fights.ts) on the Mail, battle and Home screens.
+ * see src/map/raids/fights.ts) on the Mail, battle and Home screens.
  */
-import type { Fight, FightKind, FightResult } from '../../map/fights'
-import { fightInBattle } from '../../map/fights'
+import type { Fight, FightKind, FightResult } from '../../map/raids/fights'
+import { fightInBattle } from '../../map/raids/fights'
 import type { TroopCounts } from '../../config/troops'
-import { hasAnyTroops } from '../../map/troopCounts'
+import { hasAnyTroops } from '../../map/garrison/troopCounts'
 import { troopCountsText } from '../shared/text/troopWords'
 import { countOf } from '../shared/text/wording'
 

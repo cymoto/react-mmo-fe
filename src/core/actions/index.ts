@@ -1,0 +1,78 @@
+/**
+ * Actions: every change to the game is described by a small plain object
+ * like { type: 'tick', now: 1766282400000, player: 'local' }.
+ *
+ * Because actions are plain data, they could later be sent over the
+ * network to a server that runs the same rules (multiplayer).
+ *
+ * Every action says which player sent it ("player"), and the ones that need
+ * the time carry it ("now"), so the rules never have to ask the real clock.
+ *
+ * Each kind of action has its own file in this folder (timeActions.ts,
+ * worldMapActions.ts, battleActions.ts...). This file (index.ts, the one
+ * TypeScript opens for `import ... from '../../core/actions'`) gathers them into
+ * one Action type.
+ *
+ * A new action needs three things: an interface in the file for its kind, a
+ * line in the Action list at the bottom, and a case in applyAction.ts.
+ */
+import type { AnswerParryAction, AttackUnitAction, CancelMoveAction, CastSpellAction, CastSpellAtAction, EndTurnAction, MoveUnitAction, WaitUnitAction } from './battleActions'
+import type { BuyGearAction, EquipGearAction, UnequipGearAction } from './gearActions'
+import type { BuyAttributePointAction, ChooseDeityAction, DismissAdventurerAction, HireRecruitAction, LearnSpellAction, RespecAction, SpendAttributePointAction } from './heroActions'
+import type { AddTestResourcesAction, DismissAwayEarningsAction } from './homeActions'
+import type { AcceptTradeAction, DenyTradeAction, MarkMailReadAction } from './mailActions'
+import type { ContinueQuestAction, DismissQuestResultAction, PickChoiceAction, StartQuestAction } from './questActions'
+import type { ResumeAction, TickAction } from './timeActions'
+import type { BuyBuildingAction, BuyTroopAction, DismissFightResultAction, NameKingdomAction, SetEscortAction, SetStockpileAction, StartFightAction, UpgradeGarrisonAction } from './worldMapActions'
+
+export type * from './battleActions'
+export type * from './gearActions'
+export type * from './heroActions'
+export type * from './homeActions'
+export type * from './mailActions'
+export type * from './questActions'
+export type * from './timeActions'
+export type * from './worldMapActions'
+
+/** The id used for the one player in single player. Multiplayer gives each player their own. */
+export const LOCAL_PLAYER = 'local'
+
+/** Every action the rules understand. applyAction (applyAction.ts) handles each one. */
+export type Action =
+  | TickAction
+  | AddTestResourcesAction
+  | ResumeAction
+  | BuyBuildingAction
+  | NameKingdomAction
+  | SetStockpileAction
+  | BuyTroopAction
+  | UpgradeGarrisonAction
+  | SetEscortAction
+  | StartFightAction
+  | DismissFightResultAction
+  | DismissAwayEarningsAction
+  | HireRecruitAction
+  | DismissAdventurerAction
+  | BuyGearAction
+  | EquipGearAction
+  | UnequipGearAction
+  | BuyAttributePointAction
+  | SpendAttributePointAction
+  | ChooseDeityAction
+  | RespecAction
+  | LearnSpellAction
+  | StartQuestAction
+  | PickChoiceAction
+  | ContinueQuestAction
+  | DismissQuestResultAction
+  | MoveUnitAction
+  | CancelMoveAction
+  | AttackUnitAction
+  | CastSpellAction
+  | CastSpellAtAction
+  | WaitUnitAction
+  | EndTurnAction
+  | AnswerParryAction
+  | AcceptTradeAction
+  | DenyTradeAction
+  | MarkMailReadAction

@@ -9,7 +9,7 @@
  * board, who won and which troops fell, until Continue is pressed.
  */
 import { LOCAL_PLAYER } from '../../core/actions'
-import type { FightResult } from '../../map/fights'
+import type { FightResult } from '../../map/raids/fights'
 import { BattleView } from '../battle/BattleView'
 import { shownFightDetails, type FightOnScreen } from './fightOnScreen'
 import { fightResultLine, fightTitle, troopsLostLine } from './fightText'

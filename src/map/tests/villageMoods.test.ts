@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { CONVOY_EVERY_MS, VILLAGE_MOODS } from '../../config/map'
 import { SeededDice } from '../../core/random'
-import { roadRaidChance, villageRaidChance } from '../raids'
+import { roadRaidChance, villageRaidChance } from '../raids/raids'
 import { describeMood, moodEndLine, moodIsOver, moodOutput, moodRaids, moodStartLine, rollVillageEvent, withMood } from '../villageMoods'
 import { villageRates, type Village } from '../villages'
-import { advanceWorld } from '../worldClock'
+import { advanceWorld } from '../worldClock/worldClock'
 import { gameWithFirstVillage, testVillage, neverRaided } from './testMap'
 
 const MINUTE = 60 * 1000

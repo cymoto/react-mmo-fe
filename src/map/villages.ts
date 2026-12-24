@@ -4,7 +4,7 @@
  * Each village has buildings (any number of each), what it has made and
  * not yet sent (stored), and how much of each resource the player wants it
  * to keep (its stockpile). Every 30 minutes it sends everything above the
- * stockpile to the kingdom in a convoy (see convoys.ts and worldClock.ts).
+ * stockpile to the kingdom in a convoy (see map/convoys/convoys.ts and map/worldClock/worldClock.ts).
  *
  * Like the rest of the map, a village is plain data: every function here
  * gives back a changed copy instead of changing the village it was given.
@@ -26,9 +26,9 @@ export interface Village {
   stockpile: Resources
   /** A festival, a sickness or a grateful mood going on right now, or null (see villageMoods.ts). */
   mood: VillageMood | null
-  /** True while bandits camp on this village's road (see banditCamps.ts). A quest from the board clears it. */
+  /** True while bandits camp on this village's road (see map/raids/banditCamps.ts). A quest from the board clears it. */
   banditCamp: boolean
-  /** The garrison's level: 1 when it's built, raised by upgrades (see garrison.ts). 0 with no garrison. */
+  /** The garrison's level: 1 when it's built, raised by upgrades (see map/garrison/garrison.ts). 0 with no garrison. */
   garrisonLevel: number
   /** The garrison's troops at home right now (troops out with a convoy or in a fight aren't counted here). */
   troops: TroopCounts

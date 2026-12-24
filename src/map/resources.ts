@@ -60,10 +60,12 @@ export interface BuildingInfo {
   perSecond: number
 }
 
+/** None of any resource: 0 copper, gunpowder, arrows, reverence and crystals. */
 export function emptyResources(): Resources {
   return { copper: 0, gunpowder: 0, arrows: 0, reverence: 0, crystals: 0 }
 }
 
+/** None of any supply (everything but copper). */
 export function emptySupplies(): Supplies {
   return { gunpowder: 0, arrows: 0, reverence: 0, crystals: 0 }
 }

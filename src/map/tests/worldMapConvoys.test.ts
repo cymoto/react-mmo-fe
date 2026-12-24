@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../../core/random'
 import { noTroops } from '../../config/troops'
-import { newConvoy } from '../convoys'
+import { newConvoy } from '../convoys/convoys'
 import { emptyResources } from '../resources'
 import { findConvoy, findVillage, newWorldMap, replaceConvoy, villageNameOf, withTroopsHome, withoutConvoy, type WorldMap } from '../worldMap'
 

@@ -8,14 +8,14 @@
  *   numbers, how many are home and out, a Buy button, and how many of that
  *   kind ride with each convoy (the escort).
  *
- * The rules are in src/map/garrison.ts and garrisonActions.ts; this only
+ * The rules are in src/map/garrison/garrison.ts and garrisonActions.ts; this only
  * draws them and sends the player's choices (buyTroop, upgradeGarrison, setEscort).
  */
 import { TROOP_KINDS, type TroopKind } from '../../config/troops'
 import { LOCAL_PLAYER } from '../../core/actions'
 import { formatCoins } from '../../economy/coins'
 import { upkeepPerDay } from '../../economy/upkeep'
-import { canBuyTroop, canUpgradeGarrison, garrisonLevel, troopCap, troopPrice } from '../../map/garrison'
+import { canBuyTroop, canUpgradeGarrison, garrisonLevel, troopCap, troopPrice } from '../../map/garrison/garrison'
 import type { Village } from '../../map/villages'
 import { disabledFor } from '../shared/text/disabledFor'
 import { ReasonNote } from '../shared/ReasonNote'

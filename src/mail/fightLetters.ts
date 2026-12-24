@@ -1,13 +1,13 @@
 /**
  * Letters about fights: when raiders ambush a convoy that has troops with it,
  * or attack a village whose troops couldn't beat them off by themselves, a
- * letter comes to the Mail. It names the fight (see map/fights.ts), so the
+ * letter comes to the Mail. It names the fight (see map/raids/fights.ts), so the
  * Mail screen can open that fight's battle. When the fight is over, its
  * letter leaves the inbox.
  *
  * Unlike a trade offer, a fight letter never runs out: the fight waits for the player.
  */
-import type { FightKind } from '../map/fights'
+import type { FightKind } from '../map/raids/fights'
 import { withNewLetter, withoutLetter, type Inbox, type Letter } from './inbox'
 
 export interface FightLetter {

@@ -6,7 +6,7 @@
  * Signed in with Google, the game also saves online (see useCloudSave.ts).
  */
 import type { GameState } from '../../core/gameState'
-import { readSave, writeSave } from '../../core/saveFormat'
+import { readSave, writeSave } from '../../core/saving/saveFormat'
 
 /** The localStorage key the save lives under. */
 const SAVE_KEY = 'idle-save'

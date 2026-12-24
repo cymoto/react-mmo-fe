@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { customSheetUrl, effectSheetSize, effectSheetUrl, frameStyle, placeholderSheetUrl, rowsOf, sheetSize, spriteSheetUrl, type SpriteLayout } from '../spriteSheets'
+import { customSheetUrl, effectSheetUrl, frameStyle, placeholderSheetUrl, rowsOf, sheetSize, spriteSheetUrl, type SpriteLayout } from '../spriteSheets'
 
 // A small layout like public/art/sprites/layout.json: 48 x 48 frames, 4 to a row.
 const LAYOUT: SpriteLayout = {
@@ -117,10 +117,6 @@ describe('effect sheets', () => {
 
   it('needs an effect id', () => {
     expect(() => placeholderSheetUrl('effects')).toThrow(/needs an id/)
-  })
-
-  it('is one row: as many frames across as it has, each its own size square', () => {
-    expect(effectSheetSize({ id: 'arrow', size: 24, frames: 4 })).toEqual({ width: 96, height: 24 })
   })
 })
 

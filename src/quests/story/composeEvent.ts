@@ -20,6 +20,10 @@ export const MAX_CHOICES = 4
 /** The blanks every location fills, in a fixed order so the same seed picks the same words. */
 export const LOCATION_BLANKS = ['spot', 'path', 'cover'] as const
 
+/**
+ * One quest stop, ready to show: the event piece with its location's words
+ * filled in, plus the shared choices that fit it (see the list at the top of this file).
+ */
 export function composeEvent(
   piece: StoryEvent,
   location: Location,
@@ -80,6 +84,7 @@ export function addSharedChoices(
   return choices
 }
 
+/** True when the stop already has this shared choice: the same label, or a choice with the same approach tag. */
 function alreadyOffers(choices: readonly StoryChoice[], rule: SharedRule): boolean {
   const approach = rule.tags?.[0]
   return choices.some((choice) => choice.label === rule.label || (approach !== undefined && !!choice.tags?.includes(approach)))
