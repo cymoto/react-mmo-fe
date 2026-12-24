@@ -79,7 +79,7 @@ interface FighterProps {
   stayPut?: boolean
   /** Drawn over the fighter, not turned with it (the aiming card's crosshair). */
   overlay?: ReactNode
-  /** Extra style for the fighter's box (the aiming card slides a swaying target about with it). */
+  /** Extra style for the fighter's box (the aiming card slides a moving target about with it). */
   style?: CSSProperties
 }
 

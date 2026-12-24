@@ -45,7 +45,7 @@ export const STAT_INFO: Record<StatName, StatInfo> = {
   strength: { label: 'Strength', short: 'STR', does: 'Physical attack damage' },
   intelligence: { label: 'Intelligence', short: 'INT', does: 'Spell damage, max MP, and learning spells' },
   agility: { label: 'Agility', short: 'AGI', does: 'Dodge, battle movement, casting spells, bows and daggers' },
-  wisdom: { label: 'Wisdom', short: 'WIS', does: 'MP regen, magic resistance and muskets' },
+  wisdom: { label: 'Wisdom', short: 'WIS', does: 'MP regen, magic resistance, muskets and aiming' },
   faith: { label: 'Faith', short: 'FAI', does: 'Learning miracles, heal power and Divinity' },
   toughness: { label: 'Toughness', short: 'TOU', does: 'Less physical damage taken, more HP, and armor' },
 }

@@ -4,12 +4,13 @@
  * mortar), before anything reaches the rules. Like every fight card, the
  * shooter stands on the left and the target on the right, over the target's ground.
  *
- * A crosshair drifts around over the target (useAimingGame.ts runs it, and
- * crosshair.ts says where it goes). The faint dashed ring on the target is
- * where a shot hits; its small middle is a bullseye. Space, a click or a tap
- * fires, once. A nimble target (Agility) sways about while it's aimed at, and a
- * target in a forest has a tree in front of a quarter of it that takes any shot
- * into it. A missed first shot gets a second try, with a wider ring but less
+ * The target moves about (more, faster and jerkier with its Agility; see
+ * targetPath.ts) and a crosshair drifts around over it (calmer, and settling on
+ * the target, with the shooter's Wisdom; see crosshair.ts). useAimingGame.ts
+ * runs it. The faint dashed ring on the target moves with it and is where a shot
+ * hits; its small middle is a bullseye. Space, a click or a tap fires, once. A
+ * target in a forest has a tree in front of a quarter of its spot that takes any
+ * shot into it; the tree stays put, so the target can slip behind it. A missed first shot gets a second try, with a wider ring but less
  * damage. The card then says "On target!", "Bullseye!", "Hit the tree!" or
  * "Missed!" and sends the attack to the rules. A hit then plays its own fight card (with
  * the arrow or bullet, and the usual dodge roll), as before.
@@ -61,8 +62,8 @@ function AimingStage({ battle, shooter, target, controls }: { battle: Battle; sh
         role="defender"
         controls={controls}
         label={result ? aimResultText(result) : undefined}
-        // The whole target slides as it sways; the overlay inside it moves along (see AimOverlay).
-        style={swayStyle(game.targetOffset)}
+        // The whole target slides as it moves; the overlay inside it moves along (see AimOverlay).
+        style={movedStyle(game.targetOffset)}
         overlay={<AimOverlay game={game} />}
       />
     </FightStage>
@@ -81,15 +82,15 @@ function AimHint({ game }: { game: AimingGame }) {
   )
 }
 
-/** The target's box slid by its sway: 1 target size is the box's whole width (translate's % is of the box itself). */
-function swayStyle(offset: AimPoint): CSSProperties {
+/** The target's box slid by how far it moved: 1 target size is the box's whole width (translate's % is of the box itself). */
+function movedStyle(offset: AimPoint): CSSProperties {
   return { transform: `translate(${offset.x * 100}%, ${offset.y * 100 * (6 / 7)}%)` }
 }
 
 /**
- * Over the target (inside its box, so it moves as it sways): the dashed ring where a shot hits
+ * Over the target (inside its box, so it moves with it): the dashed ring where a shot hits
  * (wider on the second shot, which has no bullseye), the tree, and the crosshair. The crosshair and
- * tree stay put while the target sways, so they're drawn shifted back by the sway.
+ * tree aren't carried by the target, so they're drawn shifted back by how far it moved.
  */
 function AimOverlay({ game }: { game: AimingGame }) {
   const fromTarget = relativeTo(game.crosshair, game.targetOffset)

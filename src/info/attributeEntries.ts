@@ -11,7 +11,7 @@
  *   unlocks, gear that raises it, quest choices that check it).
  */
 import { DIVINITY_PER_FAITH, HP_PER_STRENGTH, HP_PER_TOUGHNESS, MP_PER_INTELLIGENCE, MP_PER_WISDOM } from '../config/adventurers'
-import { STEADY_MAX, STEADY_PER_POINT } from '../config/aimingGame'
+import { FOCUS_MAX, FOCUS_PER_WISDOM, SMOOTH_MAX, SMOOTH_PER_WISDOM, STEADY_MAX, STEADY_PER_POINT } from '../config/aimingGame'
 import { ARMOR_WEIGHTS } from '../config/armor'
 import {
   AGILITY_PER_EXTRA_MOVE,
@@ -26,7 +26,7 @@ import { HEAL_BASE, HEAL_PER_POWER } from '../config/miracles'
 import { CALM_MAX, CALM_PER_STRENGTH, CALM_PER_TOUGHNESS } from '../config/strikeGame'
 import { FOREST_DODGE } from '../config/terrain'
 import { SPELL_IDS, SPELLS } from '../battle/spells'
-import { GEAR_IDS, gearInfo, type AmmoKind, type GearInfo } from '../gear/gear'
+import { GEAR_IDS, gearInfo, type GearInfo } from '../gear/gear'
 import { STAT_INFO, STAT_NAMES, type StatName } from '../heroes/stats'
 import { STORY } from '../quests/story/library'
 import { statForCode } from '../quests/story/statCodes'
@@ -67,7 +67,7 @@ const STAT_RULES: Record<StatName, () => string[]> = {
   agility: () => [
     `In battle a hero dodges ${percent(DODGE_PER_AGILITY)} of physical hits for each point over the attacker (${percent(MAX_DODGE)} at most; a forest adds ${percent(FOREST_DODGE)})`,
     `Moves ${BASE_MOVE} tiles a turn, +1 for every ${AGILITY_PER_EXTRA_MOVE} Agility`,
-    aimFact('arrows'),
+    'On the aiming card: the more Agility an enemy has, the further, faster and jerkier it moves, so it’s harder to hit',
     `Armor takes it away while worn: ${armorAgilityCosts()}`,
   ],
   toughness: () => [
@@ -80,7 +80,7 @@ const STAT_RULES: Record<StatName, () => string[]> = {
     `+${MP_PER_WISDOM} most MP per point`,
     'MP back at the start of each turn: half your Wisdom, rounded down',
     `Steadier hits: a hit can roll up to ${percent(MAX_DAMAGE_SPREAD)} higher or lower, ${percent(SPREAD_CUT_PER_WISDOM)} less per point`,
-    aimFact('gunpowder'),
+    aimFact(),
   ],
   intelligence: () => [
     `Spell power: Intelligence + gear. A damage spell hits for ${BASE_DAMAGE} + spell power − the target’s resistance, at least 1`,
@@ -97,10 +97,13 @@ function strikeSliderFact(perPoint: number, otherStat: string): string {
   return `Strike slider (the melee timing game): the marker moves ${percent(perPoint)} calmer per point (with ${otherStat}, ${percent(CALM_MAX)} at most)`
 }
 
-/** The aiming line for weapons that shoot this ammo: Agility steadies arrows, Wisdom steadies gunpowder. */
-function aimFact(ammo: AmmoKind): string {
-  const weapons = gearNames((info) => info.ammo?.kind === ammo)
-  return `Aiming (${weapons}): the crosshair is ${percent(STEADY_PER_POINT)} steadier per point (${percent(STEADY_MAX)} at most)`
+/** The aiming line: Wisdom steadies the crosshair for every ranged weapon (one that reaches further than 1 step). */
+function aimFact(): string {
+  const weapons = gearNames((info) => info.slot === 'weapon' && (info.range ?? 1) > 1)
+  return (
+    `Aiming (${weapons}): per point, the crosshair drifts ${percent(STEADY_PER_POINT)} less far (${percent(STEADY_MAX)} at most), ` +
+    `wanders ${percent(SMOOTH_PER_WISDOM)} less random (${percent(SMOOTH_MAX)} at most), and keeps settling ${percent(FOCUS_PER_WISDOM)} of the way onto the target (${percent(FOCUS_MAX)} at most)`
+  )
 }
 
 /** "Light armor −1, Medium armor −3, Heavy armor −5". */

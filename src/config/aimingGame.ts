@@ -5,8 +5,10 @@
  * Change a number here and the whole game picks it up.
  *
  * A card pops up with the shooter on the left and the target on the right.
- * A crosshair drifts around over the target in a smooth, wandering path, and
- * the player presses Space (or clicks / taps) once to fire:
+ * The target moves about (more, faster and jerkier with its Agility) and a
+ * crosshair drifts around over it in a smooth, wandering path (calmer, and
+ * settling on the target more often, with the shooter's Wisdom). The player
+ * presses Space (or clicks / taps) once to fire:
  * - crosshair over the target: a hit (the usual dodge roll still happens),
  * - right in the middle (a bullseye): a hit that does a little more damage,
  * - off the target, or no shot before the time runs out: a miss. No damage,
@@ -56,6 +58,7 @@ export const CROSSHAIR_SPEED = 1
 /**
  * Each shot, every wave's speed is nudged up or down by up to this share (0.2 = 20%), at random,
  * so the up-and-down and the side-to-side don't stay in step and each shot drifts differently.
+ * (The shooter's Wisdom cuts this, see SMOOTH_* below.)
  */
 export const CROSSHAIR_SPEED_JITTER = 0.2
 
@@ -63,15 +66,29 @@ export const CROSSHAIR_SPEED_JITTER = 0.2
 export const AIM_RESULT_MS = 700
 
 /**
- * Steadier hands: a shooter's stat calms the crosshair a little. Wisdom steadies
- * guns (musket, mortar) and Agility steadies bows (hunting bow, hand crossbow).
- * Each point of the stat takes STEADY_PER_POINT off how far the crosshair drifts
- * (0.02 = 2% less per point), but never more than STEADY_MAX in all (0.25 = a
- * quarter less), so aiming always stays a challenge. Set STEADY_PER_POINT to 0
- * to switch it off.
+ * A wiser shooter aims better. The shooter's Wisdom does three things to the
+ * crosshair, for every ranged weapon (bows, crossbows, muskets, knives, mortars):
+ * - STEADY_*: it drifts less far. Each point takes STEADY_PER_POINT off how far it
+ *   drifts (0.02 = 2% less per point), STEADY_MAX at most (0.25 = a quarter less).
+ * - SMOOTH_*: it wanders less randomly. Each point takes SMOOTH_PER_WISDOM off the quick
+ *   little waves (they go into the big slow one instead) and off the random speed
+ *   nudge (CROSSHAIR_SPEED_JITTER), SMOOTH_MAX at most (0.5 = half).
+ * - FOCUS_*: it keeps coming back to the target and lingers there. Every so often
+ *   (FOCUS_PER_SECOND times a second) it drifts toward wherever the target is, stays a
+ *   while, then wanders off again. Each point of Wisdom pulls it FOCUS_PER_WISDOM of the
+ *   way there (0.04 = 4%), FOCUS_MAX at most (0.5 = halfway), so it never sits dead on.
+ *   FOCUS_LINGER is how long it stays: higher = longer stays and quicker drifts in and
+ *   out (2 = it stays about 40% of the time, wanders about 40% and drifts the rest).
+ * Set the PER numbers to 0 to switch any of them off. The caps keep aiming a challenge.
  */
 export const STEADY_PER_POINT = 0.02
 export const STEADY_MAX = 0.25
+export const SMOOTH_PER_WISDOM = 0.05
+export const SMOOTH_MAX = 0.5
+export const FOCUS_PER_WISDOM = 0.04
+export const FOCUS_MAX = 0.5
+export const FOCUS_PER_SECOND = 0.35
+export const FOCUS_LINGER = 2
 
 /**
  * The second shot: if the first shot misses, the shooter gets one more try,
@@ -94,12 +111,34 @@ export const BRACED_MOVED_SHAKE = 1.6
 export const POINT_BLANK_SHAKE = 1.4
 
 /**
- * Nimble targets: an enemy's Agility makes it move about while it's aimed at.
- * Each point of Agility makes it sway TARGET_SWAY_PER_AGILITY target sizes from its
- * spot (0.03 = 3% of its width), up to TARGET_SWAY_MAX, swinging back and forth
- * TARGET_SWAY_PER_SECOND times a second at normal fight speed. The shot is judged
- * from where the target was when fired, so a swaying target is harder to hit.
+ * The moving target: the target's picture wanders about on the card while it's aimed
+ * at, and the shot is judged from where it is at the moment of firing. The more
+ * Agility the target has, the further, faster and jerkier it moves (0 Agility only
+ * breathes on the spot). The tree in front of a target in a forest stays put, so a
+ * moving target can slip behind it.
+ * - TARGET_WAVES: like CROSSHAIR_WAVES, a big slow wave and a middling one, for a calm target.
+ * - TARGET_REACH_*: how far it can move from its spot (in target sizes), TARGET_REACH_BASE
+ *   plus TARGET_REACH_PER_AGILITY a point, TARGET_REACH_MAX at most.
+ * - TARGET_UP_DOWN: its up-and-down is this share of its side-to-side (0.4 = 40%).
+ * - TARGET_SPEED_*: every wave goes 1 + TARGET_SPEED_PER_AGILITY a point times as fast
+ *   (0.2 = 20% faster a point), TARGET_SPEED_MAX times at most.
+ * - TARGET_DART_*: a quick darting wave (TARGET_DART_PER_SECOND swings a second) that takes
+ *   TARGET_DART_PER_AGILITY a point of its path from the slow waves, TARGET_DART_MAX at most.
+ * - TARGET_JITTER_*: each shot every wave's speed is nudged at random by up to this share,
+ *   TARGET_JITTER_PER_AGILITY a point, TARGET_JITTER_MAX at most, so a nimble target is less predictable.
  */
-export const TARGET_SWAY_PER_AGILITY = 0.03
-export const TARGET_SWAY_MAX = 0.3
-export const TARGET_SWAY_PER_SECOND = 0.7
+export const TARGET_WAVES = [
+  { share: 0.65, perSecond: 0.3 },
+  { share: 0.35, perSecond: 0.7 },
+] as const
+export const TARGET_REACH_BASE = 0.02
+export const TARGET_REACH_PER_AGILITY = 0.07
+export const TARGET_REACH_MAX = 0.45
+export const TARGET_UP_DOWN = 0.4
+export const TARGET_SPEED_PER_AGILITY = 0.25
+export const TARGET_SPEED_MAX = 2.5
+export const TARGET_DART_PER_SECOND = 1.8
+export const TARGET_DART_PER_AGILITY = 0.07
+export const TARGET_DART_MAX = 0.4
+export const TARGET_JITTER_PER_AGILITY = 0.05
+export const TARGET_JITTER_MAX = 0.3

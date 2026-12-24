@@ -1,8 +1,9 @@
 /**
  * useAimingGame: runs the aiming game on the aiming card (AimCard.tsx), one
  * step after the other:
- * 1. "aiming": the crosshair drifts over the target (a nimble target sways about
- *    too); Space, a click or a tap fires once. Not fired within the time limit, it's a miss.
+ * 1. "aiming": the target moves about (faster and jerkier with its Agility) and the
+ *    crosshair drifts over it (calmer, and settling on the target, with the shooter's
+ *    Wisdom); Space, a click or a tap fires once. Not fired within the time limit, it's a miss.
  * 2. "retry" (only after a missed first shot): the card says so for a moment, then
  *    the second shot starts: aiming again, with a wider ring but less damage.
  * 3. "result": the card shows "On target!", "Bullseye!", "Hit the tree!" or "Missed!"
@@ -27,16 +28,16 @@ import { afterShot, aimAttemptOf, firedAt, notFired, type AimPhase } from './aim
 import {
   aimShake,
   aimTimeUp,
-  crosshairAt,
+  crosshairOver,
   hitsTree,
   randomCrosshairPath,
-  randomSway,
   relativeTo,
-  swayAt,
+  steadyingOf,
   type AimPoint,
   type CrosshairPath,
   type TreeSide,
 } from './crosshair'
+import { randomTargetPath, targetAt } from './targetPath'
 import { useFrameClock, useHandOnAfter, useTimeoutWhile } from './useCardClocks'
 
 // The steps live in aimCard.ts (so they can be tested); passed on from here so older imports keep working.
@@ -46,7 +47,7 @@ export interface AimingGame {
   phase: AimPhase
   /** Where the crosshair is now, measured from the target's spot (see crosshair.ts). */
   crosshair: AimPoint
-  /** How far the target has swayed from its spot right now (0, 0 for a target with no Agility). */
+  /** How far the target has moved from its spot right now (see targetPath.ts). */
   targetOffset: AimPoint
   /** Which side the tree stands on, for a target in a forest; null when there's no tree. */
   tree: TreeSide
@@ -65,10 +66,10 @@ export function useAimingGame(battle: Battle, shooter: BattleUnit, target: Battl
   const speed = CROSSHAIR_SPEED / fightTime
   const [phase, setPhase] = useState<AimPhase>({ kind: 'aiming', second: false })
   const second = phase.kind === 'aiming' && phase.second
-  // The paths, the sway and the tree are only for show (the rules judge where the shot went), so Math.random is fine here.
+  // The paths and the tree are only for show (the rules judge where the shot went), so Math.random is fine here.
   // useState with a function runs it once, when the card first appears.
-  const [path, setPath] = useState<CrosshairPath>(() => randomCrosshairPath(Math.random, aimShake(shooter, target)))
-  const [sway] = useState(() => randomSway(Math.random, target))
+  const [path, setPath] = useState<CrosshairPath>(() => newCrosshairPath(shooter, target))
+  const [targetPath] = useState(() => randomTargetPath(Math.random, target))
   const [tree] = useState<TreeSide>(() => treeFor(battle, target))
   // A ref holds a value between draws without causing a redraw: when this shot's aiming began (a performance.now() time, in milliseconds).
   const start = useRef(performance.now())
@@ -80,14 +81,15 @@ export function useAimingGame(battle: Battle, shooter: BattleUnit, target: Battl
   const elapsed = useFrameClock(phase.kind === 'aiming', start, (ms) => aimTimeUp(ms, limitMs), () => finish(notFired(second)))
   // After a missed first shot: a moment to read it, then a fresh path and clock for the second shot.
   useTimeoutWhile(phase.kind === 'retry', AIM_RESULT_MS * fightTime, () => {
-    setPath(randomCrosshairPath(Math.random, aimShake(shooter, target)))
+    setPath(newCrosshairPath(shooter, target))
     start.current = performance.now()
     setPhase({ kind: 'aiming', second: true })
   })
   useHandOnAfter(aimAttemptOf(phase), AIM_RESULT_MS * fightTime, onDone)
 
-  const crosshair = crosshairAt(path, elapsed, speed)
-  const targetOffset = swayAt(sway, elapsed, speed)
+  // The target moves first; the crosshair wanders, pulled toward wherever the target is now.
+  const targetOffset = targetAt(targetPath, elapsed, speed)
+  const crosshair = crosshairOver(path, targetOffset, elapsed, speed)
 
   /** Fires at the crosshair as drawn right now, judged from where the target is, so the shot goes exactly where the player saw it. */
   const fire = () => {
@@ -96,6 +98,11 @@ export function useAimingGame(battle: Battle, shooter: BattleUnit, target: Battl
   }
 
   return { phase, crosshair, targetOffset, tree, second, fire, limitMs }
+}
+
+/** A fresh crosshair path for this shooter and target: its shake (Wisdom, a braced musket, point blank...) and its Wisdom's smoothing and focus. */
+function newCrosshairPath(shooter: BattleUnit, target: BattleUnit): CrosshairPath {
+  return randomCrosshairPath(Math.random, aimShake(shooter, target), steadyingOf(shooter))
 }
 
 /** A tree on a random side for a target standing in a forest; none anywhere else. */

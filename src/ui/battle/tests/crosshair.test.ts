@@ -7,14 +7,36 @@ import {
   HIT_RADIUS,
   POINT_BLANK_SHAKE,
   SECOND_SHOT_HIT_SCALE,
+  SMOOTH_MAX,
+  SMOOTH_PER_WISDOM,
+  CROSSHAIR_SPEED_JITTER,
+  FOCUS_MAX,
+  FOCUS_PER_WISDOM,
   STEADY_MAX,
   STEADY_PER_POINT,
-  TARGET_SWAY_MAX,
-  TARGET_SWAY_PER_AGILITY,
 } from '../../../config/aimingGame'
 import type { BattleUnit } from '../../../battle/units'
 import { DETERMINATION_AIM_SHAKE } from '../../../config/miracles'
-import { aimShake, aimSteadiness, aimTimeUp, crosshairAt, hitsTree, hitRadius, relativeTo, swayAt, swayReach, treeBand, crosshairPlacement, isOverTarget, offCentre, randomCrosshairPath, type CrosshairPath } from '../crosshair'
+import {
+  aimSmoothing,
+  aimFocus,
+  aimShake,
+  aimSteadiness,
+  aimTimeUp,
+  crosshairAt,
+  crosshairOver,
+  crosshairPlacement,
+  focusAt,
+  hitRadius,
+  hitsTree,
+  isOverTarget,
+  offCentre,
+  randomCrosshairPath,
+  relativeTo,
+  treeBand,
+  type CrosshairPath,
+} from '../crosshair'
+import { randomTargetPath, targetAt, type TargetPath } from '../targetPath'
 
 /** Random numbers that go round a fixed list, so a test path is always the same. */
 function listRandom(values: number[]): () => number {
@@ -100,24 +122,26 @@ describe('crosshairPlacement', () => {
   })
 })
 
-describe('steadier hands (Wisdom for guns, Agility for bows)', () => {
-  const shooter = (weapon: string, ammo: 'arrows' | 'gunpowder' | null, wisdom: number, agility: number) =>
-    ({ weapon, ammo: ammo && { kind: ammo, perAttack: 1 }, resistance: wisdom, agility }) as unknown as BattleUnit
+describe("the shooter's Wisdom steadies every ranged weapon", () => {
+  const shooter = (weapon: string, wisdom: number, agility = 0) => ({ weapon, resistance: wisdom, agility }) as unknown as BattleUnit
 
-  it('Wisdom steadies a gun and Agility a bow, a little per point', () => {
-    expect(aimSteadiness(shooter('musket', 'gunpowder', 5, 0))).toBeCloseTo(5 * STEADY_PER_POINT)
-    expect(aimSteadiness(shooter('musket', 'gunpowder', 0, 9))).toBe(0)
-    expect(aimSteadiness(shooter('hunting-bow', 'arrows', 0, 4))).toBeCloseTo(4 * STEADY_PER_POINT)
-    expect(aimSteadiness(shooter('hunting-bow', 'arrows', 9, 0))).toBe(0)
+  it('steadies a little per point of Wisdom, for guns, bows and knives alike; Agility does nothing', () => {
+    expect(aimSteadiness(shooter('musket', 5))).toBeCloseTo(5 * STEADY_PER_POINT)
+    expect(aimSteadiness(shooter('hunting-bow', 4))).toBeCloseTo(4 * STEADY_PER_POINT)
+    expect(aimSteadiness(shooter('throwing-knives', 3))).toBeCloseTo(3 * STEADY_PER_POINT)
+    expect(aimSteadiness(shooter('hunting-bow', 0, 9))).toBe(0)
   })
 
-  it('never steadies more than STEADY_MAX, and other weapons not at all', () => {
-    expect(aimSteadiness(shooter('musket', 'gunpowder', 500, 0))).toBe(STEADY_MAX)
-    expect(aimSteadiness(shooter('throwing-knives', null, 9, 9))).toBe(0)
+  it('smooths and focuses the crosshair a little per point too', () => {
+    expect(aimSmoothing(shooter('hunting-bow', 4))).toBeCloseTo(4 * SMOOTH_PER_WISDOM)
+    expect(aimFocus(shooter('musket', 4))).toBeCloseTo(4 * FOCUS_PER_WISDOM)
   })
 
-  it('reads the weapon when the unit carries no ammo of its own (a garrison troop)', () => {
-    expect(aimSteadiness(shooter('mortar', null, 5, 0))).toBeCloseTo(5 * STEADY_PER_POINT)
+  it('never more than the caps, so aiming stays a challenge', () => {
+    expect(aimSteadiness(shooter('musket', 500))).toBe(STEADY_MAX)
+    expect(aimSmoothing(shooter('musket', 500))).toBe(SMOOTH_MAX)
+    expect(aimFocus(shooter('musket', 500))).toBe(FOCUS_MAX)
+    expect(aimFocus(shooter('musket', -3))).toBe(0)
   })
 
   it('a steadier path drifts less far', () => {
@@ -125,6 +149,76 @@ describe('steadier hands (Wisdom for guns, Agility for bows)', () => {
     const steady = randomCrosshairPath(listRandom([0.3, 0.6]), 0.75)
     const furthest = (path: CrosshairPath) => Math.max(...pointsOver(path, 5).map((point) => Math.abs(point.x)))
     expect(furthest(steady)).toBeCloseTo(furthest(shaky) * 0.75)
+  })
+
+  it('a smoother path moves the quick waves into the big slow one and nudges speeds less', () => {
+    const smooth = randomCrosshairPath(listRandom([1]), 1, { smooth: 0.5 })
+    const [slow, ...quick] = smooth.x
+    expect(quick.map((wave) => wave.share)).toEqual(CROSSHAIR_WAVES.slice(1).map((wave) => expect.closeTo(wave.share * 0.5)))
+    expect(slow.share + quick.reduce((sum, wave) => sum + wave.share, 0)).toBeCloseTo(1)
+    // random() = 1 nudges every speed up by the most: CROSSHAIR_SPEED_JITTER, halved when smoothed.
+    expect(slow.perSecond).toBeCloseTo(CROSSHAIR_WAVES[0].perSecond * (1 + CROSSHAIR_SPEED_JITTER * 0.5))
+  })
+})
+
+describe('focus: a wiser shooter keeps settling on the target', () => {
+  const random = listRandom([0.13, 0.42, 0.77, 0.05, 0.91, 0.64, 0.28, 0.5, 0.33])
+
+  it('with no focus the crosshair just wanders, wherever the target is', () => {
+    const path = randomCrosshairPath(random)
+    expect(crosshairOver(path, { x: 0.3, y: 0 }, 1234, 1)).toEqual(crosshairAt(path, 1234, 1))
+  })
+
+  it('the pull goes from 0 (wandering) up to its focus (lingering), and stays at its focus a good while', () => {
+    const path = randomCrosshairPath(random, 1, { focus: 0.4 })
+    const holds = Array.from({ length: 1000 }, (_, step) => focusAt(path, step * 10, 1))
+    expect(Math.min(...holds)).toBe(0)
+    expect(Math.max(...holds)).toBeCloseTo(0.4)
+    expect(holds.filter((hold) => hold > 0.399).length / holds.length).toBeGreaterThan(0.3)
+  })
+
+  it('while lingering it is pulled that share of the way to the target', () => {
+    const path = randomCrosshairPath(random, 1, { focus: 0.4 })
+    const ms = Array.from({ length: 1000 }, (_, step) => step * 10).find((at) => focusAt(path, at, 1) > 0.399) ?? 0
+    const target = { x: 0.2, y: -0.1 }
+    const wander = crosshairAt(path, ms, 1)
+    const over = crosshairOver(path, target, ms, 1)
+    expect(over.x).toBeCloseTo(wander.x + (target.x - wander.x) * 0.4)
+    expect(over.y).toBeCloseTo(wander.y + (target.y - wander.y) * 0.4)
+  })
+})
+
+describe('time on target: a nimble target is harder, a wise shooter easier', () => {
+  const seeds = [
+    [0.13, 0.42, 0.77, 0.05, 0.91, 0.64, 0.28, 0.5],
+    [0.71, 0.08, 0.36, 0.95, 0.22, 0.57, 0.84, 0.4],
+    [0.3, 0.66, 0.12, 0.49, 0.88, 0.02, 0.6, 0.75],
+  ]
+  const unit = (agility: number, wisdom: number) => ({ weapon: 'hunting-bow', agility, resistance: wisdom, tile: { x: 0, y: 0 } }) as unknown as BattleUnit
+
+  /** The share of 20 seconds the crosshair is over the moving target, over a few paths. */
+  function timeOnTarget(agility: number, wisdom: number): number {
+    const shooter = unit(0, wisdom)
+    let over = 0
+    for (const seed of seeds) {
+      const path = randomCrosshairPath(listRandom(seed), 1 - aimSteadiness(shooter), { smooth: aimSmoothing(shooter), focus: aimFocus(shooter) })
+      const target: TargetPath = randomTargetPath(listRandom(seed.slice().reverse()), unit(agility, 0))
+      for (let ms = 0; ms < 20000; ms += 10) {
+        const at = targetAt(target, ms, 1)
+        if (isOverTarget(relativeTo(crosshairOver(path, at, ms, 1), at))) over++
+      }
+    }
+    return over / (seeds.length * 2000)
+  }
+
+  it('a nimble target is over the crosshair less of the time than a still one', () => {
+    expect(timeOnTarget(6, 0)).toBeLessThan(timeOnTarget(0, 0))
+  })
+
+  it('a wise shooter is on target more of the time, but not always', () => {
+    const wise = timeOnTarget(3, 15)
+    expect(wise).toBeGreaterThan(timeOnTarget(3, 0) + 0.1)
+    expect(wise).toBeLessThan(0.85)
   })
 })
 
@@ -152,25 +246,14 @@ describe('aimShake: how far the crosshair drifts, as a multiplier', () => {
     expect(aimShake(unit({ determinationTurns: 0 }), farTarget)).toBe(1)
   })
 
-  it('a steady stat makes it smaller', () => {
-    expect(aimShake(unit({ agility: 5 }), farTarget)).toBeCloseTo(1 - 5 * STEADY_PER_POINT)
+  it('Wisdom makes it smaller, Agility does not', () => {
+    expect(aimShake(unit({ resistance: 5 }), farTarget)).toBeCloseTo(1 - 5 * STEADY_PER_POINT)
+    expect(aimShake(unit({ agility: 5 }), farTarget)).toBe(1)
   })
 })
 
-describe('a nimble target sways while aimed at', () => {
-  it('sways further with more Agility, up to a limit, and not at all with none', () => {
-    expect(swayReach({ agility: 0 } as BattleUnit)).toBe(0)
-    expect(swayReach({ agility: 4 } as BattleUnit)).toBeCloseTo(4 * TARGET_SWAY_PER_AGILITY)
-    expect(swayReach({ agility: 99 } as BattleUnit)).toBe(TARGET_SWAY_MAX)
-  })
-
-  it('stays within its reach, and starts where its phase says', () => {
-    const sway = { reach: 0.2, phase: 0 }
-    for (let ms = 0; ms < 5000; ms += 50) expect(Math.abs(swayAt(sway, ms, 1).x)).toBeLessThanOrEqual(0.2 + 1e-9)
-    expect(swayAt(sway, 0, 1).x).toBeCloseTo(0)
-  })
-
-  it('the shot is judged from the target, wherever it swayed to', () => {
+describe('relativeTo', () => {
+  it('measures the crosshair from the target, wherever it moved to', () => {
     expect(relativeTo({ x: 0.3, y: 0.1 }, { x: 0.2, y: 0.1 })).toEqual({ x: expect.closeTo(0.1), y: expect.closeTo(0) })
   })
 })

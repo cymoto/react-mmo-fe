@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { DIVINITY_PER_FAITH, HP_PER_STRENGTH, HP_PER_TOUGHNESS, MP_PER_INTELLIGENCE, MP_PER_WISDOM } from '../../config/adventurers'
 import { AGILITY_PER_EXTRA_MOVE, BASE_DAMAGE, BASE_MOVE, DODGE_PER_AGILITY, MAX_DODGE, SPREAD_CUT_PER_WISDOM } from '../../config/combat'
 import { CALM_MAX, CALM_PER_STRENGTH, CALM_PER_TOUGHNESS } from '../../config/strikeGame'
-import { STEADY_MAX, STEADY_PER_POINT } from '../../config/aimingGame'
+import { SMOOTH_MAX, SMOOTH_PER_WISDOM, FOCUS_MAX, FOCUS_PER_WISDOM, STEADY_MAX, STEADY_PER_POINT } from '../../config/aimingGame'
 import { STAT_NAMES } from '../../heroes/stats'
 import { attributeEntries, attributeEntry } from '../attributeEntries'
 
@@ -26,13 +26,14 @@ describe('attribute entries', () => {
     expect(strength).toContain(`${percent(CALM_MAX)} at most`)
   })
 
-  it('Agility: dodge, move, casting, armor cost, bow aim, and the weapons that hit with it', () => {
+  it('Agility: dodge, move, casting, armor cost, a harder target to aim at, and the weapons that hit with it', () => {
     const agility = text('agility')
     expect(agility).toContain(`dodges ${percent(DODGE_PER_AGILITY)} of physical hits for each point over the attacker (${percent(MAX_DODGE)} at most`)
     expect(agility).toContain(`Moves ${BASE_MOVE} tiles a turn, +1 for every ${AGILITY_PER_EXTRA_MOVE} Agility`)
     expect(agility).toContain('Dagger')
     expect(agility).toMatch(/Light armor −1/)
-    expect(agility).toContain(`${percent(STEADY_PER_POINT)} steadier per point (${percent(STEADY_MAX)} at most)`)
+    expect(agility).not.toContain('steadier')
+    expect(agility).toContain('aiming card: the more Agility an enemy has, the further, faster and jerkier it moves')
     expect(agility).toMatch(/To cast: .*Firebolt 3/)
   })
 
@@ -44,13 +45,17 @@ describe('attribute entries', () => {
     expect(toughness).toMatch(/Needed to wear: .*Plate armor/)
   })
 
-  it('Wisdom: magic resistance, MP, MP back each turn, steadier rolls and gun aim', () => {
+  it('Wisdom: magic resistance, MP, MP back each turn, steadier rolls and aim with every ranged weapon', () => {
     const wisdom = text('wisdom')
     expect(wisdom).toContain('Cuts magic damage taken by 1 per point')
     expect(wisdom).toContain(`+${MP_PER_WISDOM} most MP per point`)
     expect(wisdom).toContain('MP back at the start of each turn: half your Wisdom')
     expect(wisdom).toContain(`${percent(SPREAD_CUT_PER_WISDOM)} less per point`)
-    expect(wisdom).toContain('Musket')
+    expect(wisdom).toMatch(/Aiming \(.*Musket.*\)/)
+    expect(wisdom).toMatch(/Aiming \(.*Hunting bow.*\)/)
+    expect(wisdom).toContain(`drifts ${percent(STEADY_PER_POINT)} less far (${percent(STEADY_MAX)} at most)`)
+    expect(wisdom).toContain(`${percent(SMOOTH_PER_WISDOM)} less random (${percent(SMOOTH_MAX)} at most)`)
+    expect(wisdom).toContain(`${percent(FOCUS_PER_WISDOM)} of the way onto the target (${percent(FOCUS_MAX)} at most)`)
   })
 
   it('Intelligence: spell power, MP and learning spells', () => {

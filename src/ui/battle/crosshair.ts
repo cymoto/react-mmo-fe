@@ -8,67 +8,82 @@
  * width of the picture, so 0.5 is its edge.
  *
  * How it drifts: on each axis the crosshair follows a few slow waves (sine
- * waves) added together. One wave alone would swing back and forth like a
- * pendulum; a big slow one plus a small quicker one, at speeds that don't
- * line up, wander about smoothly and don't repeat for a long while.
+ * waves) added together (see aimWaves.ts). The shooter's Wisdom makes that
+ * wander smaller (steadier), smoother, and keeps pulling it back
+ * onto the target, where it lingers a while (focus). The target moves too
+ * (see targetPath.ts), and the shot is judged from where the target is.
  */
 import type { BattleUnit } from '../../battle/units'
 import {
   BRACED_MOVED_SHAKE,
   BRACED_STILL_SHAKE,
+  SMOOTH_MAX,
+  SMOOTH_PER_WISDOM,
   CROSSHAIR_REACH,
   CROSSHAIR_SPEED_JITTER,
   CROSSHAIR_WAVES,
+  FOCUS_LINGER,
+  FOCUS_MAX,
+  FOCUS_PER_SECOND,
+  FOCUS_PER_WISDOM,
   HIT_RADIUS,
   POINT_BLANK_SHAKE,
   SECOND_SHOT_HIT_SCALE,
   STEADY_MAX,
   STEADY_PER_POINT,
-  TARGET_SWAY_MAX,
-  TARGET_SWAY_PER_AGILITY,
-  TARGET_SWAY_PER_SECOND,
 } from '../../config/aimingGame'
 import { distance } from '../../battle/grid'
 import { hasDetermination } from '../../battle/determination'
 import { DETERMINATION_AIM_SHAKE } from '../../config/miracles'
 import { gearInfo, isGearId } from '../../gear/gearCatalog'
+import { jitteredWave, waveSum, type AimPoint, type Wave } from './aimWaves'
 
-/** A place over the target, in target sizes from its middle. */
-export interface AimPoint {
-  x: number
-  y: number
-}
+// AimPoint lives in aimWaves.ts now; passed on from here so older imports keep working.
+export type { AimPoint }
 
-/** One wave of the drift on one axis. */
-interface Wave {
-  /** How much of CROSSHAIR_REACH this wave covers. */
-  share: number
-  /** How many times a second it swings back and forth, at normal speed. */
-  perSecond: number
-  /** Where in its swing it starts, as a share of one swing (0 to 1). */
-  phase: number
-}
-
-/** The waves for each axis: the crosshair's whole path for one shot. */
+/** The crosshair's whole path for one shot: the waves for each axis, how far it drifts, and how it settles on the target. */
 export interface CrosshairPath {
   x: Wave[]
   y: Wave[]
   /** How far it can drift from the middle (in target sizes): CROSSHAIR_REACH times the shot's shake (see aimShake). */
   reach: number
+  /** How far toward the target it's pulled while lingering there, from 0 (not at all) to FOCUS_MAX (see aimFocus). */
+  focus: number
+  /** Where in its come-back-to-the-target swing it starts (0 to 1). */
+  focusPhase: number
+}
+
+/** How smooth and focused the crosshair is (from the shooter's Wisdom, see aimSmoothing and aimFocus). Both 0 when left out. */
+export interface Steadying {
+  smooth?: number
+  focus?: number
 }
 
 /**
  * A new path for one shot, from a source of random numbers from 0 to 1 (the card uses
  * Math.random, which is fine here: the path is only for show, and the rules judge where the shot went).
+ * `shake` multiplies how far it drifts (see aimShake); `steadying` smooths and focuses it.
  */
-export function randomCrosshairPath(random: () => number, shake = 1): CrosshairPath {
-  return { x: randomWaves(random), y: randomWaves(random), reach: CROSSHAIR_REACH * shake }
+export function randomCrosshairPath(random: () => number, shake = 1, steadying: Steadying = {}): CrosshairPath {
+  const smooth = steadying.smooth ?? 0
+  return {
+    x: randomWaves(random, smooth),
+    y: randomWaves(random, smooth),
+    reach: CROSSHAIR_REACH * shake,
+    focus: steadying.focus ?? 0,
+    focusPhase: random(),
+  }
+}
+
+/** The shooter's steadying for a new path: how smooth and how focused (both from Wisdom). */
+export function steadyingOf(shooter: BattleUnit): Steadying {
+  return { smooth: aimSmoothing(shooter), focus: aimFocus(shooter) }
 }
 
 /**
  * How shaky this shot is, as a multiplier on how far the crosshair drifts (1 = as usual).
  * The numbers are in src/config/aimingGame.ts, and they multiply together:
- * - a steady stat (Wisdom for guns, Agility for bows) makes it a little smaller (aimSteadiness);
+ * - the shooter's Wisdom makes it a little smaller (aimSteadiness);
  * - a braced weapon (the musket) is steadier if the shooter hasn't walked this turn, a lot shakier if they have;
  * - a target right next to the shooter is harder to aim at (point blank);
  * - the Determination miracle steadies it (DETERMINATION_AIM_SHAKE in src/config/miracles.ts).
@@ -99,36 +114,7 @@ export function hitRadius(second: boolean): number {
   return second ? HIT_RADIUS * SECOND_SHOT_HIT_SCALE : HIT_RADIUS
 }
 
-// ---------------------------------------------------------------------------
-// The target swaying (a nimble target moves about while it's aimed at)
-// ---------------------------------------------------------------------------
-
-/** How a target sways: how far from its spot (in target sizes) and where in its swing it starts (0 to 1). */
-export interface TargetSway {
-  reach: number
-  phase: number
-}
-
-/** How far the target sways: more with more Agility, up to TARGET_SWAY_MAX. */
-export function swayReach(target: BattleUnit): number {
-  return Math.min(TARGET_SWAY_MAX, Math.max(0, target.agility) * TARGET_SWAY_PER_AGILITY)
-}
-
-/** A sway for this target, starting at a random place in its swing (the card uses Math.random: it's only for show). */
-export function randomSway(random: () => number, target: BattleUnit): TargetSway {
-  return { reach: swayReach(target), phase: random() }
-}
-
-/**
- * Where the swaying target is `elapsedMs` after the card opened, as an offset from its spot:
- * mostly side to side, with a little bob up and down at twice the speed.
- */
-export function swayAt(sway: TargetSway, elapsedMs: number, speed: number): AimPoint {
-  const turns = (elapsedMs / 1000) * speed * TARGET_SWAY_PER_SECOND + sway.phase
-  return { x: sway.reach * Math.sin(2 * Math.PI * turns), y: sway.reach * 0.25 * Math.sin(4 * Math.PI * turns) }
-}
-
-/** The crosshair's place measured from the target where it is now (the shot is judged from the target). */
+/** The crosshair's place measured from the target where it is now (the shot is judged from the target, wherever it moved to). */
 export function relativeTo(point: AimPoint, targetOffset: AimPoint): AimPoint {
   return { x: point.x - targetOffset.x, y: point.y - targetOffset.y }
 }
@@ -152,36 +138,45 @@ export function hitsTree(point: AimPoint, side: TreeSide): boolean {
   return point.x >= band.from && point.x <= band.to
 }
 
-/**
- * How much steadier this shooter's aim is, from 0 (not at all) up to STEADY_MAX:
- * Wisdom steadies guns (weapons that use gunpowder), Agility steadies bows (weapons
- * that use arrows), a little per point (see src/config/aimingGame.ts). Other weapons get none.
- * (A unit's resistance is its Wisdom, see battle/units.ts.)
- */
+// ---------------------------------------------------------------------------
+// The shooter's Wisdom (the numbers are in src/config/aimingGame.ts)
+// (A unit's resistance is its Wisdom, see battle/units.ts.)
+// ---------------------------------------------------------------------------
+
+/** A share that grows by `perPoint` for each point of the shooter's Wisdom, from 0 up to `max`. */
+function perWisdom(shooter: BattleUnit, perPoint: number, max: number): number {
+  return Math.min(max, Math.max(0, shooter.resistance) * perPoint)
+}
+
+/** How much less far the crosshair drifts, from 0 up to STEADY_MAX: Wisdom steadies every ranged weapon. */
 export function aimSteadiness(shooter: BattleUnit): number {
-  const ammo = ammoKindOf(shooter)
-  const stat = ammo === 'gunpowder' ? shooter.resistance : ammo === 'arrows' ? shooter.agility : 0
-  return Math.min(STEADY_MAX, Math.max(0, stat) * STEADY_PER_POINT)
+  return perWisdom(shooter, STEADY_PER_POINT, STEADY_MAX)
 }
 
-/** What the shooter's weapon fires: its own ammo if it carries some, otherwise the weapon's (garrison troops carry none). */
-function ammoKindOf(shooter: BattleUnit): string | null {
-  if (shooter.ammo) return shooter.ammo.kind
-  const weapon = shooter.weapon
-  return weapon && isGearId(weapon) ? (gearInfo(weapon).ammo?.kind ?? null) : null
+/** How much less random the crosshair's wander is, from 0 up to SMOOTH_MAX. */
+export function aimSmoothing(shooter: BattleUnit): number {
+  return perWisdom(shooter, SMOOTH_PER_WISDOM, SMOOTH_MAX)
 }
 
-/** One axis's waves: each configured wave, starting at a random place in its swing, a little faster or slower than set. */
-function randomWaves(random: () => number): Wave[] {
-  return CROSSHAIR_WAVES.map(({ share, perSecond }) => {
-    // random() * 2 - 1 is -1 to 1, so the speed is nudged anywhere from -JITTER to +JITTER.
-    const nudge = 1 + (random() * 2 - 1) * CROSSHAIR_SPEED_JITTER
-    return { share, perSecond: perSecond * nudge, phase: random() }
-  })
+/** How far toward the target the crosshair is pulled while it lingers there, from 0 up to FOCUS_MAX. */
+export function aimFocus(shooter: BattleUnit): number {
+  return perWisdom(shooter, FOCUS_PER_WISDOM, FOCUS_MAX)
 }
 
 /**
- * Where the crosshair is `elapsedMs` after the card opened. `speed` makes it drift faster (above 1)
+ * One axis's waves: each configured wave, starting at a random place in its swing, a little faster
+ * or slower than set. `smooth` (0 to 1) takes that share off the quick waves (it goes into the big
+ * slow first one, so the shares still add up to 1) and off the random speed nudge.
+ */
+function randomWaves(random: () => number, smooth: number): Wave[] {
+  const jitter = CROSSHAIR_SPEED_JITTER * (1 - smooth)
+  const quickShares = CROSSHAIR_WAVES.slice(1).map((wave) => wave.share * (1 - smooth))
+  const slowShare = 1 - quickShares.reduce((sum, share) => sum + share, 0)
+  return CROSSHAIR_WAVES.map(({ perSecond }, i) => jitteredWave(random, i === 0 ? slowShare : quickShares[i - 1], perSecond, jitter))
+}
+
+/**
+ * Where the crosshair's free wander is `elapsedMs` after the card opened (crosshairOver adds the pull toward the target). `speed` makes it drift faster (above 1)
  * or slower (below 1): the card passes CROSSHAIR_SPEED divided by the fight speed setting's time.
  */
 export function crosshairAt(path: CrosshairPath, elapsedMs: number, speed: number): AimPoint {
@@ -189,11 +184,29 @@ export function crosshairAt(path: CrosshairPath, elapsedMs: number, speed: numbe
   return { x: path.reach * waveSum(path.x, seconds), y: path.reach * waveSum(path.y, seconds) }
 }
 
-/** The waves added up at that moment, from -1 to 1 (each sine is -1 to 1, and the shares add up to 1). Times the reach, it's the place. */
-function waveSum(waves: Wave[], seconds: number): number {
-  // A whole swing is 2 x pi in radians, so a wave at `perSecond` goes perSecond x 2 x pi radians a second.
-  const total = waves.reduce((sum, wave) => sum + wave.share * Math.sin(2 * Math.PI * (wave.perSecond * seconds + wave.phase)), 0)
-  return total
+/**
+ * How strongly the crosshair is pulled toward the target `elapsedMs` in, from 0 (wandering) to the
+ * path's focus (lingering). It follows one slow wave, FOCUS_PER_SECOND swings a second, made
+ * steeper by FOCUS_LINGER and cut off at 0 and 1: so it lingers at full pull for a while, drifts
+ * off, wanders free for a while, and drifts back.
+ */
+export function focusAt(path: CrosshairPath, elapsedMs: number, speed: number): number {
+  if (path.focus <= 0) return 0
+  const seconds = (elapsedMs / 1000) * speed
+  const swing = Math.sin(2 * Math.PI * (FOCUS_PER_SECOND * seconds + path.focusPhase))
+  // 0.5 + LINGER x swing: above 1 (full pull) or below 0 (no pull) for most of the swing, sliding between in the middle.
+  const pull = Math.min(1, Math.max(0, 0.5 + FOCUS_LINGER * swing))
+  return path.focus * pull
+}
+
+/**
+ * Where the crosshair is `elapsedMs` in, with the target at `target`: its wander pulled toward
+ * the target by focusAt (part of the way, never all of it). This is what the card draws and fires.
+ */
+export function crosshairOver(path: CrosshairPath, target: AimPoint, elapsedMs: number, speed: number): AimPoint {
+  const wander = crosshairAt(path, elapsedMs, speed)
+  const pull = focusAt(path, elapsedMs, speed)
+  return { x: wander.x + (target.x - wander.x) * pull, y: wander.y + (target.y - wander.y) * pull }
 }
 
 /** How far the point is from the middle of the target, in target sizes (straight-line distance). */
