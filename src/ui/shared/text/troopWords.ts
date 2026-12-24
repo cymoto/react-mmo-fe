@@ -13,6 +13,7 @@ const PLURALS: Record<TroopKind, string> = {
   guard: 'Guards',
   mortarman: 'Mortarmen',
   priest: 'Priests',
+  pirate: 'Pirate mercenaries',
 }
 
 /** What each kind of troop is, in a short line for the garrison panel. */
@@ -21,6 +22,7 @@ export const TROOP_BLURBS: Record<TroopKind, string> = {
   guard: 'Chain mail, lance and shield. The toughest troop, and parries blows.',
   mortarman: 'Combat suit and mortar. Hits hardest from far off, but can’t hit anyone close.',
   priest: 'Robe and holy mace. Knows Heal and Barrier to keep the others standing.',
+  pirate: 'Shirtless, with a great hammer. Hits harder than any troop and has the most HP, but no armor, slow, and can’t parry.',
 }
 
 /** "Guard" for one, "Guards" for any other number. */

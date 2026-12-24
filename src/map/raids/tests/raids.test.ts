@@ -40,7 +40,7 @@ describe('beating off a raid without a battle', () => {
   })
 
   it('each troop at home adds its share: 6% a rifleman, 7% a guard, 8% a mortarman, 4% a priest', () => {
-    expect(defenseChance(withGarrison(1, { rifleman: 1, guard: 1, mortarman: 1, priest: 1 }))).toBeCloseTo(0.25)
+    expect(defenseChance(withGarrison(1, { rifleman: 1, guard: 1, mortarman: 1, priest: 1, pirate: 0 }))).toBeCloseTo(0.25)
     expect(defenseChance(withGarrison(1, { ...noTroops(), guard: 2 }))).toBeCloseTo(0.14)
   })
 

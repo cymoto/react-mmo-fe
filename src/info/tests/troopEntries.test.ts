@@ -20,6 +20,12 @@ describe('troop entries', () => {
     expect(rifleman.facts.at(-1)).toBe('Hire for 30 bronze, then 1 copper a day')
   })
 
+  it('says the pirate mercenary wears its pirate garb and carries the great hammer', () => {
+    const pirate = troopEntry('pirate')
+    expect(pirate.name).toBe('Pirate mercenary')
+    expect(pirate.facts[0]).toBe('Wears Pirate’s garb and carries a Great hammer')
+  })
+
   it('shows a mortar’s range from its closest to its furthest', () => {
     expect(troopNumbersText('mortarman', 1)).toMatch(/Range \d+-\d+$/)
     expect(troopNumbersText('rifleman', 1)).toMatch(/Range \d+$/)

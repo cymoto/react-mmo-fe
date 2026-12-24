@@ -132,7 +132,7 @@ describe('startingBattle', () => {
   })
 
   it('keeps the troops that stayed back, for a garrison fight', () => {
-    const reserveTroops = { rifleman: 1, guard: 0, mortarman: 0, priest: 2 }
+    const reserveTroops = { rifleman: 1, guard: 0, mortarman: 0, priest: 2, pirate: 0 }
     expect(startingBattle({ map, units: [], start: [], supplies, reserveTroops }).reserveTroops).toEqual(reserveTroops)
   })
 })

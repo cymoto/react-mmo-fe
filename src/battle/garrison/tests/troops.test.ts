@@ -4,14 +4,15 @@ import { TROOP_LEVEL_BONUS, TROOP_LOADOUTS } from '../../../config/troopStats'
 import { gearInfo } from '../../../gear/gear'
 import { meetsStatNeeds } from '../../../heroes/stats'
 import { SPELLS } from '../../magic/spells'
-import { isTroop, troopId, troopKindOf, troopUnit } from '../troops'
+import { isTroop, troopAsAdventurer, troopGearArmor, troopId, troopKindOf, troopUnit } from '../troops'
 
 const TILE = { x: 1, y: 2 }
 
 describe('troop loadouts', () => {
   it.each(TROOP_KINDS)("a %s's stats meet every need of its gear", (kind) => {
-    const { stats, armor, weapon } = TROOP_LOADOUTS[kind]
-    expect(meetsStatNeeds(stats, gearInfo(armor).needs)).toBe(true)
+    const { stats, weapon } = TROOP_LOADOUTS[kind]
+    const armor = troopGearArmor(kind)
+    if (armor) expect(meetsStatNeeds(stats, gearInfo(armor).needs)).toBe(true)
     expect(meetsStatNeeds(stats, gearInfo(weapon).needs)).toBe(true)
   })
 
@@ -48,15 +49,17 @@ describe('troopUnit', () => {
     expect(priest.miraclePower).toBeGreaterThan(0)
   })
 
-  it('the guard is the toughest and the mortarman hits hardest', () => {
+  it('the guard has the best defense, the pirate the most HP and the hardest hit, and the mortarman hits hardest from afar', () => {
     const units = TROOP_KINDS.map((kind) => troopUnit(kind, 1, kind, TILE))
-    const guard = units.find((unit) => unit.kind === 'guard')!
-    const mortarman = units.find((unit) => unit.kind === 'mortarman')!
-    for (const other of units.filter((unit) => unit !== guard)) {
-      expect(guard.defense).toBeGreaterThan(other.defense)
-      expect(guard.maxHp).toBeGreaterThan(other.maxHp)
+    const byKind = (kind: string) => units.find((unit) => unit.kind === kind)!
+    const [guard, pirate, mortarman] = [byKind('guard'), byKind('pirate'), byKind('mortarman')]
+    for (const other of units.filter((unit) => unit !== guard)) expect(guard.defense).toBeGreaterThan(other.defense)
+    for (const other of units.filter((unit) => unit !== pirate)) {
+      expect(pirate.maxHp).toBeGreaterThan(other.maxHp)
+      expect(pirate.attack).toBeGreaterThan(other.attack)
     }
-    for (const other of units.filter((unit) => unit !== mortarman)) expect(mortarman.attack).toBeGreaterThan(other.attack)
+    const ranged = units.filter((unit) => unit.attackRange > 1)
+    for (const other of ranged.filter((unit) => unit !== mortarman)) expect(mortarman.attack).toBeGreaterThan(other.attack)
   })
 
   it('each garrison level above 1 adds HP, attack and defense', () => {
@@ -71,6 +74,31 @@ describe('troopUnit', () => {
   it('a level below 1 (or not a whole number) counts as level 1', () => {
     expect(troopUnit('guard', 0, 'g', TILE)).toEqual(troopUnit('guard', 1, 'g', TILE))
     expect(troopUnit('guard', 2.7, 'g', TILE)).toEqual(troopUnit('guard', 2, 'g', TILE))
+  })
+})
+
+describe('the pirate mercenary', () => {
+  // n: "Add a pirate mercenary garrison guard type it's a buff shirtless guy who uses big hammer".
+  const pirate = troopUnit('pirate', 1, 'troop-pirate-1', TILE)
+
+  it('is called a Pirate mercenary', () => {
+    expect(pirate.name).toBe('Pirate mercenary 1')
+  })
+
+  it('fights up close with the great hammer, which can never parry or counter', () => {
+    expect(pirate.weapon).toBe('great-hammer')
+    expect(pirate).toMatchObject({ attackRange: 1, canParry: false, counterAttack: false })
+  })
+
+  it('is drawn shirtless in its pirate garb, but wears no armor as far as the rules go', () => {
+    expect(pirate.outfit).toEqual({ armor: 'pirate-garb', weapon: 'great-hammer' })
+    expect(troopGearArmor('pirate')).toBeNull()
+    expect(troopAsAdventurer('pirate', 'troop-pirate-1').gear).toEqual({ weapon: 'great-hammer', armor: null })
+    expect(pirate.defense).toBe(TROOP_LOADOUTS.pirate.stats.toughness)
+  })
+
+  it('is slow: it walks no further than the guard in its chain mail', () => {
+    expect(pirate.moveRange).toBeLessThanOrEqual(troopUnit('guard', 1, 'g', TILE).moveRange)
   })
 })
 

@@ -6,7 +6,9 @@
  * and gear (from src/config/troopStats.ts) go through the same rules that
  * turn an adventurer's gear into battle numbers (see unitFromAdventurer in
  * party/adventurerUnit.ts and gear.ts). That's what makes a rifleman's musket unable to
- * move and shoot, a guard's lance and shield parry, and so on.
+ * move and shoot, a guard's lance and shield parry, and so on. (A pirate mercenary
+ * wears an outfit that's only a picture, see src/config/troopOutfits.ts, so the
+ * rules count it as wearing no armor.)
  *
  * On top of that, every troop gets stronger with its village's garrison
  * level (TROOP_LEVEL_BONUS for each level above 1).
@@ -15,6 +17,8 @@
  * fight anyone can count who's still standing of each kind (see fightSetups.ts).
  */
 import type { Adventurer } from '../../heroes/adventurers'
+import type { GearId } from '../../gear/gear'
+import { isTroopOutfit } from '../../config/troopOutfits'
 import { maxHp } from '../../heroes/stats'
 import { isTroopKind, type TroopKind } from '../../config/troops'
 import { TROOP_HP_LEVEL, TROOP_LEVEL_BONUS, TROOP_LOADOUTS } from '../../config/troopStats'
@@ -69,11 +73,20 @@ export function troopAsAdventurer(kind: TroopKind, id: string): Adventurer {
     attributePoints: 0,
     stats: { ...loadout.stats },
     startingStats: { ...loadout.stats },
-    gear: { weapon: loadout.weapon, armor: loadout.armor },
+    gear: { weapon: loadout.weapon, armor: troopGearArmor(kind) },
     deity: null,
     blessingsBought: 0,
     spells: [...loadout.spells],
   }
+}
+
+/**
+ * The armor a troop wears as far as the battle rules go: its armor from the armory,
+ * or null for a troop in an outfit that's only a picture (the shirtless pirate mercenary).
+ */
+export function troopGearArmor(kind: TroopKind): GearId | null {
+  const { armor } = TROOP_LOADOUTS[kind]
+  return isTroopOutfit(armor) ? null : armor
 }
 
 /** The number at the end of a troop id ("troop-guard-2" -> "2"), or "" for any other id. */

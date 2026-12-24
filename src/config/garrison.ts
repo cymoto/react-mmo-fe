@@ -15,6 +15,8 @@ export const TROOP_PRICES: Record<TroopKind, number> = {
   guard: 2_500,
   mortarman: 5_000,
   priest: 4_000,
+  // The pirate mercenary is the dearest: a hired brute with a great hammer that hits harder than any troop (80 bronze).
+  pirate: 8_000,
 }
 /** A garrison has room for this many troops at level 1... */
 export const TROOP_CAP_BASE = 8
@@ -52,6 +54,8 @@ export const AUTO_DEFENSE_PER_TROOP: Record<TroopKind, number> = {
   guard: 0.07,
   mortarman: 0.08,
   priest: 0.04,
+  // The pirate scares raiders off best of all: a huge, shirtless brute with a hammer at the gate (10% each).
+  pirate: 0.1,
 }
 /** ...then each garrison level above 1 makes the troops' share this much bigger (0.1 = 10% more per level)... */
 export const AUTO_DEFENSE_PER_LEVEL = 0.1

@@ -54,7 +54,7 @@ describe('the battle playground setup', () => {
   it('says why it cannot play with no troops or no enemies', () => {
     const setup = defaultPlaygroundSetup()
     expect(whyCantPlay({ ...setup, enemies: [] })).toBe('Add at least one enemy.')
-    const noTroops = { ...setup, troops: { rifleman: 0, guard: 0, mortarman: 0, priest: 0 } }
+    const noTroops = { ...setup, troops: { rifleman: 0, guard: 0, mortarman: 0, priest: 0, pirate: 0 } }
     expect(whyCantPlay(noTroops)).toBe('Add at least one troop or hero.')
   })
 
@@ -116,7 +116,7 @@ describe('heroes in the battle playground setup', () => {
   })
 
   it('can play with heroes and no troops', () => {
-    const setup = { ...defaultPlaygroundSetup(), troops: { rifleman: 0, guard: 0, mortarman: 0, priest: 0 } }
+    const setup = { ...defaultPlaygroundSetup(), troops: { rifleman: 0, guard: 0, mortarman: 0, priest: 0, pirate: 0 } }
     expect(whyCantPlay(setup)).toBe('Add at least one troop or hero.')
     expect(whyCantPlay(withHeroAdded(setup, madeUpHero(defaultHeroDraft(), [])))).toBeNull()
   })

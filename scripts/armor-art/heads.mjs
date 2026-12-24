@@ -113,3 +113,35 @@ export function drawPotHelmAndFur(canvas, look) {
   for (const x of [20, 27, 34, 41, 48]) canvas.ellipse(x + 2, 43, 5, 4.5, look.trim)
   shine(canvas, 24, 12)
 }
+
+/**
+ * The pirate mercenary's head (a troop outfit): a tanned face with one fierce eye under a
+ * heavy brow, a black eyepatch on a strap over the other, a dark beard, a gold earring,
+ * and a red bandana with white dots knotted at the back, its tails flying.
+ * Unlike the hoods and helmets it shows a face: n asked for a buff shirtless guy.
+ */
+export function drawPirateHead(canvas, look) {
+  const skin = look.main
+  const bandana = material('#d0342c')
+  const dark = { base: SHADOW, light: SHADOW, shade: SHADOW, edge: SHADOW }
+  // The bandana's knot tails, flying out behind, then the face.
+  canvas.line([18, 14], [7, 9], 4, bandana)
+  canvas.line([18, 17], [8, 22], 3.5, bandana)
+  canvas.ellipse(36, 27, 19, 18, skin)
+  // The beard round the jaw and chin, with the mouth showing in it.
+  canvas.polygon([[18, 30], [24, 35], [48, 35], [54, 30], [50, 42], [36, 46], [22, 42]], material('#2a1c14'))
+  canvas.rect(32, 37, 40, 38, { ...skin, light: skin.shade, base: skin.shade, edge: skin.shade }, { edge: false })
+  // The bandana over the top of the head, with its dots.
+  canvas.polygon([[16, 22], [19, 12], [28, 7], [44, 7], [53, 12], [56, 22], [36, 18]], bandana)
+  canvas.ellipse(18, 17, 3.5, 3.5, material(tint(bandana.base, -0.1)))
+  canvas.dots([[27, 11], [36, 10], [45, 12], [31, 15], [41, 15], [50, 17]], tint(bandana.base, 0.7))
+  // The eyepatch and its strap, then the one eye under its brow.
+  canvas.line([20, 18], [52, 31], 1.5, dark, { edge: false })
+  canvas.ellipse(29, 27, 4.5, 4, dark)
+  canvas.rect(39, 21, 47, 22, material('#2a1c14'), { edge: false })
+  canvas.rect(42, 25, 44, 29, dark, { edge: false })
+  canvas.dots([[42, 25]], '#ffffff')
+  // A gold hoop in the ear.
+  canvas.ellipse(17, 34, 2, 2.5, material('#f2c94c'))
+  canvas.dots([[17, 34]], null)
+}

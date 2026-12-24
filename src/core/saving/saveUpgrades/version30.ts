@@ -2,7 +2,6 @@
  * Save upgrade for version 30: garrison troops (see ../saveUpgrades.ts for
  * how the steps run, one version at a time).
  */
-import { noTroops } from '../../../config/troops'
 import { eachRecord, eachVillage, hasVillageList, isRecord, numberOr, type SaveData } from '../saveData'
 
 /**
@@ -12,6 +11,15 @@ import { eachRecord, eachVillage, hasVillageList, isRecord, numberOr, type SaveD
  */
 const OLD_GARRISON_FIRST_COST = 20_000
 const OLD_GARRISON_PRICE_GROWTH = 2
+
+/**
+ * No troops of the four kinds there were in version 30. Written out here (not taken from the
+ * config's noTroops) so this upgrade never changes when a kind is added; kinds added later
+ * are filled in as 0 when the save is read (see ../missingTroopKinds.ts).
+ */
+function noTroops(): Record<string, number> {
+  return { rifleman: 0, guard: 0, mortarman: 0, priest: 0 }
+}
 
 /**
  * Version 30 added garrison troops. A village now has one garrison at most,
