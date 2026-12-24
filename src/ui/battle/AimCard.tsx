@@ -19,7 +19,7 @@
  */
 import type { CSSProperties } from 'react'
 import { findUnit, type Battle } from '../../battle/battleState'
-import { terrainAt } from '../../battle/scenes'
+import { terrainAt } from '../../battle/scenes/scenes'
 import type { BattleUnit } from '../../battle/units'
 import { BULLSEYE_RADIUS } from '../../config/aimingGame'
 import { aimJudgementOf, aimResultText, aimTitle, RETRY_TEXT, type PendingShot } from './aimCard'

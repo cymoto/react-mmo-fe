@@ -4,7 +4,7 @@
  * the steps run, one version at a time).
  */
 import { startingBrain } from '../../battle/ai/brain'
-import { ENEMIES } from '../../battle/enemies'
+import { ENEMIES } from '../../battle/enemies/enemies'
 import { eachRecord, eachUnit, isRecord, numberOr, upgradeBattle, type SaveData } from '../saveData'
 
 /** Version 2 added buildings and away earnings. Old saves own no buildings yet. */

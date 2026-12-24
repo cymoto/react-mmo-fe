@@ -9,7 +9,7 @@
  * plain logic (which arrow shows, when the answer is done) is in parryBeats.ts.
  * The rules (battle/parry.ts) only check the keys sent.
  */
-import { PARRY_ARROWS, type ParryArrow } from '../../battle/parry'
+import { PARRY_ARROWS, type ParryArrow } from '../../battle/attacks/parry'
 import { slotLooks, type ParryBeat } from './parryBeats'
 import { ARROW_SYMBOLS, arrowForKey } from './parryKeys'
 import { TimeBar } from './TimeBar'

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SPELL_IDS } from '../../battle/spells'
+import { SPELL_IDS } from '../../battle/magic/spells'
 import { GEAR_IDS } from '../../gear/gear'
 import { BANDIT_ARMOR_IDS } from '../../config/banditArmor'
 import { BOSS_PICTURES, BOSS_WEAPON_ART, ENEMIES } from '../../config/enemies'

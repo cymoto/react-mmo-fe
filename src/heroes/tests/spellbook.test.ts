@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applyAction } from '../../core/applyAction'
-import { SPELLS } from '../../battle/spells'
+import { SPELLS } from '../../battle/magic/spells'
 import { canLearn, meetsLearnNeeds, spellPrice } from '../spellbook'
 import { makeTestAdventurer } from './testAdventurer'
 import { firstAdventurer, gameWithAdventurer, testAction } from './testGame'

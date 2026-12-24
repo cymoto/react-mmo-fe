@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { heroesOf, type PlaygroundSetup } from '../../battle/playground'
+import { heroesOf, type PlaygroundSetup } from '../../battle/setup/playground'
 import { newAdventurer } from '../../heroes/adventurers'
 import {
   armorChoices,

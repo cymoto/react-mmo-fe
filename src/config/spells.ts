@@ -15,7 +15,7 @@
  *
  * A new spell also needs a picture: add it to scripts/draw-gear-art.mjs.
  */
-import type { SpellInfo } from '../battle/spells'
+import type { SpellInfo } from '../battle/magic/spells'
 
 export const SPELL_CONFIG = {
   firebolt: {

@@ -16,9 +16,9 @@
  */
 import { findUnit, livingUnits, type Battle } from '../../battle/battleState'
 import { sameTile, tileKey, type Tile } from '../../battle/grid'
-import { currentMoveRange } from '../../battle/haste'
-import { nextArrowPath, type Reachable } from '../../battle/paths'
-import { isAimed, type SpellId } from '../../battle/spells'
+import { currentMoveRange } from '../../battle/statusEffects/haste'
+import { nextArrowPath, type Reachable } from '../../battle/board/paths'
+import { isAimed, type SpellId } from '../../battle/magic/spells'
 import type { BattleUnit } from '../../battle/units'
 
 /** How long the adventurer takes to step onto each tile while walking, in milliseconds. */

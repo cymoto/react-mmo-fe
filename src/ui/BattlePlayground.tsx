@@ -11,7 +11,7 @@
  * battle (see battle/playground.ts and core/battleCommands.ts).
  */
 import { useState } from 'react'
-import { createPlaygroundBattle, heroesOf, runPlaygroundCommand, type Playground, type PlaygroundMap, type PlaygroundSetup } from '../battle/playground'
+import { createPlaygroundBattle, heroesOf, runPlaygroundCommand, type Playground, type PlaygroundMap, type PlaygroundSetup } from '../battle/setup/playground'
 import { TROOP_KINDS, type TroopKind } from '../config/troops'
 import type { Action } from '../core/actions'
 import type { GearId } from '../gear/gear'

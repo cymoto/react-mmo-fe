@@ -16,7 +16,7 @@
  * cards: on "slow" the marker moves slower and there's longer to stop it.
  */
 import { useRef, useState } from 'react'
-import { judgeStrike, strikeDifficultyOf, strikeZonesFor, type StrikeAttempt, type StrikeZones } from '../../battle/strikeAttempt'
+import { judgeStrike, strikeDifficultyOf, strikeZonesFor, type StrikeAttempt, type StrikeZones } from '../../battle/minigames/strikeAttempt'
 import type { BattleUnit } from '../../battle/units'
 import { SLIDER_SPEED, STRIKE_RESULT_MS, STRIKE_TIME_MS } from '../../config/strikeGame'
 import { useFightTime } from '../settings'

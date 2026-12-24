@@ -2,8 +2,8 @@
  * Encyclopedia entries for the garrison troops, and a troop's battle numbers
  * as one line of text (the garrison panel shows that line too).
  */
-import { currentMoveRange } from '../battle/haste'
-import { troopUnit } from '../battle/troops'
+import { currentMoveRange } from '../battle/statusEffects/haste'
+import { troopUnit } from '../battle/garrison/troops'
 import type { BattleUnit } from '../battle/units'
 import { formatCoins } from '../economy/coins'
 import { gearInfo } from '../gear/gear'

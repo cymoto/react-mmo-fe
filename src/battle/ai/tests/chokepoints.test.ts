@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { makeTestBattle } from '../../tests/testBattle'
 import type { BattleMap, Tile } from '../../grid'
-import { raiseIce } from '../../iceWall'
+import { raiseIce } from '../../magic/iceWall'
 import { chokepointToHold, findChokepoints, openSides } from '../chokepoints'
 import { makeEnemy, makePlayer, mountainLine, testMap } from './testAi'
 

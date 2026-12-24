@@ -18,9 +18,9 @@
  * fight card: on "slow" the crosshair drifts slower and there's longer to fire.
  */
 import { useRef, useState } from 'react'
-import { judgeAim, type AimAttempt } from '../../battle/aimAttempt'
+import { judgeAim, type AimAttempt } from '../../battle/minigames/aimAttempt'
 import type { Battle } from '../../battle/battleState'
-import { terrainAt } from '../../battle/scenes'
+import { terrainAt } from '../../battle/scenes/scenes'
 import type { BattleUnit } from '../../battle/units'
 import { AIM_RESULT_MS, AIM_TIME_MS, CROSSHAIR_SPEED } from '../../config/aimingGame'
 import { useFightTime } from '../settings'

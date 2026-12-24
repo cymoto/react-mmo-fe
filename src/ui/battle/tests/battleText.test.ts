@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { currentMoveRange } from '../../../battle/haste'
-import { SPELLS } from '../../../battle/spells'
+import { currentMoveRange } from '../../../battle/statusEffects/haste'
+import { SPELLS } from '../../../battle/magic/spells'
 import { enemyTurnOrderText, poolsText, resultText, spellButtonLabel, statusLine, supplyShortNote, unitTitle } from '../battleText'
 import { testBattle, testEnemy, testUnit } from './fixtures'
 

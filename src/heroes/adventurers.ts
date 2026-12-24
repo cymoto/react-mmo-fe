@@ -4,7 +4,7 @@
  *
  * Skills come in a later phase. For now skill points are only counted, ready for when skills exist.
  */
-import type { SpellId } from '../battle/spells'
+import type { SpellId } from '../battle/magic/spells'
 import type { GameState } from '../core/gameState'
 import type { DeityId } from './deities'
 import type { EquippedGear } from '../gear/gear'

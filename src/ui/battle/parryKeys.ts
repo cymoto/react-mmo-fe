@@ -3,7 +3,7 @@
  * count as which arrow, how each arrow is drawn, and when the presses so far
  * are a finished answer. The rules (battle/parry.ts) judge the answer itself.
  */
-import type { ParryArrow } from '../../battle/parry'
+import type { ParryArrow } from '../../battle/attacks/parry'
 
 /** How each arrow looks on screen. */
 export const ARROW_SYMBOLS: Record<ParryArrow, string> = { up: '▲', down: '▼', left: '◀', right: '▶' }

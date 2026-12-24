@@ -1,0 +1,27 @@
+/**
+ * Casting a spell or miracle on one unit, inside the battle. Adventurers do
+ * it on your turn (see castSpell in playerTurn.ts) and an enemy priest does
+ * it on the enemy turn (see enemyPhase.ts), so both sides share this.
+ *
+ * spells.ts works out what the spell does to the two units; this puts the
+ * changed units back into the battle, writes the log line and adds the fight
+ * scene. (Aimed spells, cast at a tile, are in aimedSpells.ts.)
+ */
+import type { SeededDice } from '../../core/random'
+import { addLog, replaceUnit, type Battle } from '../battleState'
+import { castAction, withChangesScene } from '../scenes/scenes'
+import { castOn, SPELLS, type SpellId } from './spells'
+import type { BattleUnit } from '../units'
+
+/**
+ * The caster casts the spell on the target (check canCast or canCastOnUnit first):
+ * the caster pays, the target changes, the log says what happened, and a fight
+ * scene shows it. Casting on yourself makes you the scene's target too.
+ * `power` multiplies a damage spell's damage (how well the casting game went, see castAttempt.ts); enemies leave it at 1.
+ */
+export function castOnTarget(battle: Battle, caster: BattleUnit, spell: SpellId, target: BattleUnit, dice: SeededDice, power = 1): Battle {
+  const result = castOn(caster, spell, target, dice, power)
+  // The caster first, then the target: when they're the same unit, the target's copy is the one kept.
+  const cast = addLog(replaceUnit(replaceUnit(battle, result.caster), result.target), result.line)
+  return withChangesScene(battle, cast, caster.id, castAction(SPELLS[spell].name), [], target.id === caster.id)
+}

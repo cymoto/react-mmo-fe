@@ -9,7 +9,7 @@
  * @keyframes rule: "at the start be here, at the end be there", and the
  * browser fills in everything between.
  */
-import type { EffectId, EffectPlan } from '../../battle/sceneEffects'
+import type { EffectId, EffectPlan } from '../../battle/scenes/sceneEffects'
 import { ARC_HEIGHT, DODGE_OVERSHOOT, EFFECTS, FLYING_FRAME_MS } from '../../config/effects'
 
 /** A point on the layer, in CSS pixels from its top left corner. */

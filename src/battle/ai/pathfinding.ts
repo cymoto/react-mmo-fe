@@ -21,10 +21,10 @@
  * (a drake, see ../flying.ts) flies over mountains and lakes, and can stop on them.
  */
 import { unitAt, type Battle } from '../battleState'
-import { canFly } from '../flying'
+import { canFly } from '../board/flying'
 import { neighbors, tileKey, type Tile } from '../grid'
-import { terrainBlocker } from '../paths'
-import { blocksWalkingFor } from '../structures'
+import { terrainBlocker } from '../board/paths'
+import { blocksWalkingFor } from '../board/structures'
 import type { BattleUnit } from '../units'
 import { everyTile } from './battleView'
 import { canHitFrom, isFreeFor } from './reach'

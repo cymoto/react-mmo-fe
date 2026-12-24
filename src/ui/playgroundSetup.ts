@@ -5,8 +5,8 @@
  * so they're easy to test.
  */
 import type { BattleResult } from '../battle/battleState'
-import { heroesOf, type PlaygroundSetup } from '../battle/playground'
-import { SPELL_IDS, SPELLS, type SpellId } from '../battle/spells'
+import { heroesOf, type PlaygroundSetup } from '../battle/setup/playground'
+import { SPELL_IDS, SPELLS, type SpellId } from '../battle/magic/spells'
 import { ARMOR } from '../config/armor'
 import { BOSSES, ENEMIES } from '../config/enemies'
 import { WEAPONS } from '../config/weapons'

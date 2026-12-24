@@ -13,9 +13,9 @@
  */
 import type { BuildingKind, ResourceKind } from '../map/resources'
 import type { Tile } from '../battle/grid'
-import type { AimAttempt } from '../battle/aimAttempt'
-import type { StrikeAttempt } from '../battle/strikeAttempt'
-import type { CastAttempt } from '../battle/castAttempt'
+import type { AimAttempt } from '../battle/minigames/aimAttempt'
+import type { StrikeAttempt } from '../battle/minigames/strikeAttempt'
+import type { CastAttempt } from '../battle/minigames/castAttempt'
 import type { EquipSlot } from '../gear/gear'
 import type { TroopKind } from '../config/troops'
 

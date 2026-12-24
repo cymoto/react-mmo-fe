@@ -11,7 +11,7 @@
  */
 import { useState } from 'react'
 import type { Battle } from '../../battle/battleState'
-import { enemyInfo, structureInfo, troopInfo, unitInfo, type UnitInfo } from '../../battle/unitInfo'
+import { enemyInfo, structureInfo, troopInfo, unitInfo, type UnitInfo } from '../../battle/descriptions/unitInfo'
 import type { BattleUnit } from '../../battle/units'
 import type { Adventurer } from '../../heroes/adventurers'
 import { findAdventurer } from '../../heroes/adventurers'

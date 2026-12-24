@@ -1,0 +1,65 @@
+/**
+ * A strike: one unit's normal attack on another (a sword swing, an arrow, a
+ * musket shot, an enemy's claw). Both sides use it: adventurers on your turn
+ * (see playerTurn.ts) and enemies on theirs (see enemyPhase.ts).
+ *
+ * In order:
+ * 1. Roll for a dodge, then roll the damage (see combat.ts).
+ * 2. A Barrier on the target takes some off (see barrier.ts).
+ * 3. Take off the HP, write it in the log, and see if the target fell.
+ * 4. A special enemy's ability may add to the hit (see onHit in abilities.ts).
+ * 5. Add a fight scene for the screen to play (see scenes.ts).
+ */
+import { blockDamage } from '../statusEffects/barrier'
+import type { SeededDice } from '../../core/random'
+import { onHit } from '../abilities/abilities'
+import { addLog, afterHurt, findUnit, replaceUnit, type Battle } from '../battleState'
+import { poweredAmount, resolveAttack } from './combat'
+import { withChangesScene, type SceneResult } from '../scenes/scenes'
+import { withDamageTaken } from '../hitPoints'
+import type { BattleUnit } from '../units'
+
+/** Ways to change a strike. Each one left out takes its usual value. */
+export interface StrikeOptions {
+  /** True while the party is shielded (a quest event's "shield" note): the damage is halved. Usually false. */
+  halved?: boolean
+  /** False to add no fight scene for the screen (see scenes.ts): a hit the parry card already showed, so it isn't shown twice. Usually true. */
+  showScene?: boolean
+  /** The damage is multiplied by this (a bullseye in the aiming game, see aimAttempt.ts, or the strike game's zone, see strikeAttempt.ts). Usually 1. */
+  power?: number
+  /** What the fight scene and the log call the hit: "attacks" usually, "counters" for a counter attack (see counterAttack.ts). */
+  action?: 'attacks' | 'counters'
+}
+
+/**
+ * One unit's normal attack on another: roll for a dodge, take off the damage,
+ * write it in the log, and see if the battle is over.
+ * `options` can change it (see StrikeOptions); left out, it's a plain hit with a fight scene.
+ */
+export function strike(battle: Battle, attackerId: string, targetId: string, dice: SeededDice, options: StrikeOptions = {}): Battle {
+  const { halved = false, showScene = true, power = 1, action = 'attacks' } = options
+  const attacker = findUnit(battle, attackerId)!
+  const target = findUnit(battle, targetId)!
+  const { dodged, damage } = rollStrike(battle, attacker, target, dice, halved, power)
+  // A counter attack is named in the log first, so it reads as one.
+  const noted = action === 'counters' ? addLog(battle, `${attacker.name} counters ${target.name}!`) : battle
+  const after = dodged ? addLog(noted, `${target.name} dodges ${attacker.name}.`) : landHit(noted, attacker, target, damage)
+  if (!showScene) return after
+  // The target's own result is named; anyone a boulder's splash or a chill also caught is found by comparing.
+  const targetResult: SceneResult = { unitId: targetId, change: dodged ? 'dodge' : 'hit', amount: damage }
+  return withChangesScene(battle, after, attackerId, action, [targetResult])
+}
+
+/** Rolls the dodge and the damage, puts the shot's power on it, then lets a Barrier take some off. A dodge does 0. */
+function rollStrike(battle: Battle, attacker: BattleUnit, target: BattleUnit, dice: SeededDice, halved: boolean, power: number): { dodged: boolean; damage: number } {
+  const { dodged, damage: rolled } = resolveAttack(attacker, target, dice, halved, battle.map)
+  return { dodged, damage: dodged ? 0 : blockDamage(target, poweredAmount(rolled, power)) }
+}
+
+/** The hit lands: take off the damage, log it, see who fell, then any ability the attacker has adds to it. */
+function landHit(battle: Battle, attacker: BattleUnit, target: BattleUnit, damage: number): Battle {
+  const hurt = withDamageTaken(target, damage)
+  const logged = addLog(replaceUnit(battle, hurt), `${attacker.name} hits ${target.name} for ${damage}.`)
+  // A special enemy's ability may add to the hit (a boulder's splash, a siphon, a chill).
+  return onHit(afterHurt(logged, hurt), attacker, hurt, damage)
+}

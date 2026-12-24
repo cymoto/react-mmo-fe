@@ -12,7 +12,7 @@
 import type { Adventurer } from '../heroes/adventurers'
 import { findAdventurer } from '../heroes/adventurers'
 import type { Battle } from '../battle/battleState'
-import { createBattle } from '../battle/setup'
+import { createBattle } from '../battle/setup/setup'
 import type { GameState } from '../core/gameState'
 import type { ActiveQuest, QuestBetweenStops } from './activeQuest'
 import { SeededDice } from '../core/random'

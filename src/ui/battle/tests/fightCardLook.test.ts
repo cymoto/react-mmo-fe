@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { FightScene } from '../../../battle/scenes'
+import type { FightScene } from '../../../battle/scenes/scenes'
 import { actingRow, affectedUnits, backgroundFor, facesWrongWay, fighterBodyClass, fighterClass, selfResult } from '../fightCardLook'
 import { testBattle, testEnemy, testUnit } from './fixtures'
 

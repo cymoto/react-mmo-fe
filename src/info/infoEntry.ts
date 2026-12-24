@@ -2,7 +2,7 @@
  * What one entry of the encyclopedia looks like, and the small bits of
  * wording that several kinds of entry share (a price, a list of spell names).
  */
-import { SPELLS, type SpellId } from '../battle/spells'
+import { SPELLS, type SpellId } from '../battle/magic/spells'
 import { formatCoins } from '../economy/coins'
 
 /** One thing in the encyclopedia: its id (the screen uses it to find the picture), name and facts. */

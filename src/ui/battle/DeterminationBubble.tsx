@@ -4,7 +4,7 @@
  * hero is gathering themselves. It stays up until the miracle wears off.
  * Its look is the "Determination bubble" block in src/index.css.
  */
-import { hasDetermination } from '../../battle/determination'
+import { hasDetermination } from '../../battle/statusEffects/determination'
 import type { BattleUnit } from '../../battle/units'
 
 export function DeterminationBubble({ unit }: { unit: BattleUnit }) {

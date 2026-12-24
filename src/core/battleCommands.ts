@@ -10,7 +10,7 @@
  * commands: a quest's battle, a garrison fight's (both in core/applyAction.ts),
  * and the Info tab's battle playground, which keeps its battle on the screen.
  */
-import { answerParry, attackUnit, cancelMove, castSpell, castSpellAt, endTurn, moveUnit, waitUnit } from '../battle/playerTurn'
+import { answerParry, attackUnit, cancelMove, castSpell, castSpellAt, endTurn, moveUnit, waitUnit } from '../battle/turns/playerTurn'
 import type { Battle } from '../battle/battleState'
 import type { Action } from './actions'
 import type { SeededDice } from './random'

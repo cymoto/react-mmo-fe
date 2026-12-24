@@ -8,7 +8,7 @@
  */
 import { useEffect, useState } from 'react'
 import { findUnit, type Battle } from '../../battle/battleState'
-import type { FightScene } from '../../battle/scenes'
+import type { FightScene } from '../../battle/scenes/scenes'
 import { useFightTime } from '../settings'
 import { SCENE_MS } from './fightTimings'
 import { cardMsFor } from './hammerSmash'

@@ -5,7 +5,7 @@
  * site's root, so public/art/gear/dagger.svg is /art/gear/dagger.svg.
  */
 import { BOSS_WEAPON_ART, ENEMIES } from '../config/enemies'
-import type { SpellId } from '../battle/spells'
+import type { SpellId } from '../battle/magic/spells'
 import type { StructureKind } from '../battle/units'
 import type { GearId } from '../gear/gear'
 import type { BanditArmorId } from '../config/banditArmor'

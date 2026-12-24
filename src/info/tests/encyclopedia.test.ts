@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { BOSSES, ENEMIES } from '../../config/enemies'
 import { STORY } from '../../quests/story/library'
 import { GEAR_IDS } from '../../gear/gear'
-import { SPELL_IDS } from '../../battle/spells'
+import { SPELL_IDS } from '../../battle/magic/spells'
 import { infoSections } from '../encyclopedia'
 
 const sections = infoSections()

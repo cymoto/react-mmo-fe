@@ -17,8 +17,8 @@
  * fightCardLook.ts, and the timings in fightTimings.ts.
  */
 import { findUnit, type Battle } from '../../battle/battleState'
-import type { PendingParry } from '../../battle/parry'
-import { terrainAt, type FightScene } from '../../battle/scenes'
+import type { PendingParry } from '../../battle/attacks/parry'
+import { terrainAt, type FightScene } from '../../battle/scenes/scenes'
 import { useFightTime } from '../settings'
 import { resultText } from './battleText'
 import { actingRow, affectedUnits, selfResult } from './fightCardLook'

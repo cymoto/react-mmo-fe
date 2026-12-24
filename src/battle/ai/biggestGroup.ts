@@ -18,7 +18,7 @@
  */
 import type { Battle } from '../battleState'
 import { FLAME_BREATH_MIN_TARGETS } from '../../config/dragon'
-import { BREATH_DIRECTIONS, breathTargets, type BreathDirection } from '../flameBreath'
+import { BREATH_DIRECTIONS, breathTargets, type BreathDirection } from '../abilities/flameBreath'
 import type { Tile } from '../grid'
 import type { BattleUnit } from '../units'
 import { livingPlayers, stepCounter } from './battleView'

@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { HUNTER_DEFENSE_WEIGHT } from '../../../config/ai'
-import { structureUnit } from '../../structures'
+import { structureUnit } from '../../board/structures'
 import { makeTestBattle } from '../../tests/testBattle'
 import { decideTurn } from '../decideTurn'
 import { chooseTarget, huntScore } from '../targeting'

@@ -8,7 +8,7 @@
  * shotActionFor in aimCard.ts), since they carry how the quick-time game went.
  */
 import type { Tile } from '../../battle/grid'
-import type { SpellId } from '../../battle/spells'
+import type { SpellId } from '../../battle/magic/spells'
 import type { BattleUnit } from '../../battle/units'
 import type { Move } from './battleModes'
 

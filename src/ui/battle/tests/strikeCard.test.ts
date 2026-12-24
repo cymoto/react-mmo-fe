@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { GREEN_HALF_WIDTH, RED_POWER } from '../../../config/strikeGame'
-import { judgeStrike } from '../../../battle/strikeAttempt'
+import { judgeStrike } from '../../../battle/minigames/strikeAttempt'
 import { needsStrikeGame, notStopped, stoppedAt, strikeActionFor, strikeResultText, strikeTitle } from '../strikeCard'
 import { testEnemy, testUnit } from './fixtures'
 

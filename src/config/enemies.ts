@@ -31,10 +31,10 @@
  */
 import type { AiTag } from '../battle/ai/tags'
 import { behaves, type AiArchetypeId } from './aiArchetypes'
-import type { DamageKind } from '../battle/combat'
+import type { DamageKind } from '../battle/attacks/combat'
 import { ENEMY_CLASSES, type EnemyClass } from './enemyClasses'
-import type { EnemyAbility } from '../battle/abilities'
-import type { SpellId } from '../battle/spells'
+import type { EnemyAbility } from '../battle/abilities/abilities'
+import type { SpellId } from '../battle/magic/spells'
 import type { Outfit } from '../battle/units'
 import { FLAME_BREATH_SIZE } from './dragon'
 import { MAX_LIVING_THRALLS, SUMMON_REACH, THRALL_KIND, THRALLS_PER_TURN } from './lich'

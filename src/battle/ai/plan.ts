@@ -3,9 +3,9 @@
  * helpers every mode's planner uses to build one (see modePlanners.ts).
  */
 import type { Battle } from '../battleState'
-import type { BreathDirection } from '../flameBreath'
+import type { BreathDirection } from '../abilities/flameBreath'
 import type { Tile } from '../grid'
-import type { SpellId } from '../spells'
+import type { SpellId } from '../magic/spells'
 import type { BattleUnit } from '../units'
 import { livingPlayers } from './battleView'
 import type { AiMode } from './brain'

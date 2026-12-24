@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addLog, afterHurt, findUnit, isPausedOrOver, livingFighters, livingUnits, LOG_LINES_KEPT, replaceUnit, startingBattle, unitAt, withResult } from '../battleState'
-import { structureUnit } from '../structures'
+import { structureUnit } from '../board/structures'
 import { makeTestBattle } from './testBattle'
 import { makeTestUnit } from './testUnit'
 

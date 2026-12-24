@@ -17,7 +17,7 @@
  */
 import type { CSSProperties } from 'react'
 import { findUnit, type Battle } from '../../battle/battleState'
-import { terrainAt } from '../../battle/scenes'
+import { terrainAt } from '../../battle/scenes/scenes'
 import type { BattleUnit } from '../../battle/units'
 import { Fighter, FightStage } from './FightStage'
 import { strikeJudgementOf, strikeResultText, strikeTitle, type PendingStrike } from './strikeCard'

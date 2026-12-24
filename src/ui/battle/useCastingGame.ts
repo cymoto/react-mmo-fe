@@ -14,7 +14,7 @@
  * judgeCast in the rules (so the card shows the same power the rules will use).
  */
 import { useRef, useState } from 'react'
-import { judgeCast, type CastAttempt } from '../../battle/castAttempt'
+import { judgeCast, type CastAttempt } from '../../battle/minigames/castAttempt'
 import { CAST_RESULT_MS, TIMER_TURN_MS, TYPING_LIMIT_SECONDS } from '../../config/castingGame'
 import { useFightTime } from '../settings'
 import { castAttemptOf, RAN_OUT_MISS, stoppedTimer, typingFailed, type CastPhase } from './castCard'

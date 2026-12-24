@@ -4,7 +4,7 @@
  * classes that say so), and which animation row the one acting plays.
  */
 import { findUnit, type Battle } from '../../battle/battleState'
-import { isSelfOnly, type FightScene, type SceneResult, type Terrain } from '../../battle/scenes'
+import { isSelfOnly, type FightScene, type SceneResult, type Terrain } from '../../battle/scenes/scenes'
 import type { BattleUnit } from '../../battle/units'
 import { attackRowFor, isDrawnFacingRight } from '../../sprites/unitSprites'
 import { SPRITE_LAYOUT } from '../sprites'

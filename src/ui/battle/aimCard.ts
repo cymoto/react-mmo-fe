@@ -4,8 +4,8 @@
  * rules (see battle/aimAttempt.ts for how the rules judge it), and what the
  * card says once the shot is fired.
  */
-import { needsAim, type AimAttempt, type AimJudgement } from '../../battle/aimAttempt'
-import type { SpellId } from '../../battle/spells'
+import { needsAim, type AimAttempt, type AimJudgement } from '../../battle/minigames/aimAttempt'
+import type { SpellId } from '../../battle/magic/spells'
 import type { BattleUnit } from '../../battle/units'
 import { offCentre, type AimPoint } from './crosshair'
 

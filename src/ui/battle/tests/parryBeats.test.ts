@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { ParryArrow } from '../../../battle/parry'
+import type { ParryArrow } from '../../../battle/attacks/parry'
 import { blocksSoFar, arrowWindowMs, finishedAnswer, firstBeat, pressArrow, shownArrow, showArrow, slotLooks } from '../parryBeats'
 
 const arrows: ParryArrow[] = ['up', 'left', 'down', 'right']

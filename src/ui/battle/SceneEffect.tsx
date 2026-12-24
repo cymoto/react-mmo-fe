@@ -18,8 +18,8 @@
  */
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { findUnit, type Battle } from '../../battle/battleState'
-import { planSceneEffect, type EffectPlan } from '../../battle/sceneEffects'
-import type { FightScene } from '../../battle/scenes'
+import { planSceneEffect, type EffectPlan } from '../../battle/scenes/sceneEffects'
+import type { FightScene } from '../../battle/scenes/scenes'
 import { useFightTime } from '../settings'
 import { effectSheet, effectSheetUrl } from '../sprites'
 import { distance, flipFrames, flipTiming, moveFrames, moveTiming, playsFor, spotsFromBoxes, type Box, type SpritePlay, type Spots } from './effectPlays'

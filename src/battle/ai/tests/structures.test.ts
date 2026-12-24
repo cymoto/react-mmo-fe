@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { BattleMap } from '../../grid'
-import { structureUnit } from '../../structures'
+import { structureUnit } from '../../board/structures'
 import { makeTestBattle } from '../../tests/testBattle'
 import { livingPlayers } from '../battleView'
 import { decideTurn } from '../decideTurn'

@@ -25,7 +25,7 @@ import {
 import { HEAL_BASE, HEAL_PER_POWER } from '../config/miracles'
 import { CALM_MAX, CALM_PER_STRENGTH, CALM_PER_TOUGHNESS } from '../config/strikeGame'
 import { FOREST_DODGE } from '../config/terrain'
-import { SPELL_IDS, SPELLS } from '../battle/spells'
+import { SPELL_IDS, SPELLS } from '../battle/magic/spells'
 import { GEAR_IDS, gearInfo, type GearInfo } from '../gear/gear'
 import { STAT_INFO, STAT_NAMES, type StatName } from '../heroes/stats'
 import { STORY } from '../quests/story/library'

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { EffectPlan } from '../../../battle/sceneEffects'
+import type { EffectPlan } from '../../../battle/scenes/sceneEffects'
 import { DODGE_OVERSHOOT, EFFECTS, FLYING_FRAME_MS } from '../../../config/effects'
 import {
   angleOf,

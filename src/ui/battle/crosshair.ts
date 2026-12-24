@@ -35,7 +35,7 @@ import {
   STEADY_PER_POINT,
 } from '../../config/aimingGame'
 import { distance } from '../../battle/grid'
-import { hasDetermination } from '../../battle/determination'
+import { hasDetermination } from '../../battle/statusEffects/determination'
 import { DETERMINATION_AIM_SHAKE } from '../../config/miracles'
 import { gearInfo, isGearId } from '../../gear/gearCatalog'
 import { jitteredWave, waveSum, type AimPoint, type Wave } from './aimWaves'

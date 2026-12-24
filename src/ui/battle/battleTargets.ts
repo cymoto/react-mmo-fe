@@ -4,15 +4,15 @@
  * current mode (see battleModes.ts), so the board's red, teal and orange
  * highlights can be tested without drawing anything.
  */
-import { aimTiles, canCastAt, hitTiles } from '../../battle/aimedSpells'
+import { aimTiles, canCastAt, hitTiles } from '../../battle/magic/aimedSpells'
 import { distance } from '../../battle/grid'
 import { findUnit, livingUnits, type Battle } from '../../battle/battleState'
-import { hitForecast, type HitForecast } from '../../battle/forecast'
+import { hitForecast, type HitForecast } from '../../battle/attacks/forecast'
 import { sameTile, tileKey, type Tile } from '../../battle/grid'
-import { canAttack, canCastOnUnit } from '../../battle/playerTurn'
-import { isAimed, SPELLS, type SpellId } from '../../battle/spells'
-import { canAfford } from '../../battle/supplies'
-import { isStructure } from '../../battle/structures'
+import { canAttack, canCastOnUnit } from '../../battle/turns/playerTurn'
+import { isAimed, SPELLS, type SpellId } from '../../battle/magic/spells'
+import { canAfford } from '../../battle/party/supplies'
+import { isStructure } from '../../battle/board/structures'
 import type { BattleUnit } from '../../battle/units'
 import { aimedSpellOf, hoveredTile, isMenuOpen, shownMove, type Mode, type Move } from './battleModes'
 

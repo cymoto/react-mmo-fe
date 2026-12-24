@@ -5,7 +5,7 @@
  * The magic academy sells spells and the temple sells miracles. Each screen
  * just asks for its part here.
  */
-import { SPELL_IDS, SPELLS, type SpellId, type SpellInfo } from '../battle/spells'
+import { SPELL_IDS, SPELLS, type SpellId, type SpellInfo } from '../battle/magic/spells'
 import { GEAR_IDS, gearInfo, type GearId, type GearInfo } from './gear'
 
 export type GearSection = 'melee' | 'ranged' | 'armor'

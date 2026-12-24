@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { readSave } from '../../saveFormat'
 import { createNewGame, SAVE_VERSION } from '../../gameState'
 import { makeTestAdventurer } from '../../../heroes/tests/testAdventurer'
-import { ENEMIES } from '../../../battle/enemies'
+import { ENEMIES } from '../../../battle/enemies/enemies'
 import { emptySupplies } from '../../../map/resources'
 
 describe('upgrading a save to versions 13 and 14 (the world map, supplies, the secondary slot, enemy abilities)', () => {

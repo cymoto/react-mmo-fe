@@ -8,7 +8,7 @@
  */
 import type { LearnSpellAction } from '../core/actions'
 import { findAdventurer, saveAdventurer, type Adventurer } from './adventurers'
-import { isSpellId, SPELLS, type SpellId } from '../battle/spells'
+import { isSpellId, SPELLS, type SpellId } from '../battle/magic/spells'
 import type { GameState } from '../core/gameState'
 import { meetsStatNeeds } from './stats'
 

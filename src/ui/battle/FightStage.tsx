@@ -10,7 +10,7 @@
  */
 import { useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import type { Battle } from '../../battle/battleState'
-import type { Terrain } from '../../battle/scenes'
+import type { Terrain } from '../../battle/scenes/scenes'
 import type { BattleUnit } from '../../battle/units'
 import { useFightTime } from '../settings'
 import { BarrierShield } from './BarrierShield'

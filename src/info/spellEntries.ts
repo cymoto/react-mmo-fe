@@ -1,8 +1,8 @@
 /**
  * Encyclopedia entries for spells (bought at the Magic Academy) and miracles (at the Temple).
  */
-import { SPELLS, type SpellId } from '../battle/spells'
-import { describeReach } from '../battle/spellText'
+import { SPELLS, type SpellId } from '../battle/magic/spells'
+import { describeReach } from '../battle/descriptions/spellText'
 import { describeStatNeeds } from '../heroes/stats'
 import { priceFact, type InfoEntry } from './infoEntry'
 

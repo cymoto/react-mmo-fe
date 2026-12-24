@@ -7,7 +7,7 @@
  * Like PoisonMark, it's a plain overlay: it sits on top of the unit's picture
  * ("position: absolute" inside the unit's box) and lets clicks through.
  */
-import { isSlowed } from '../../battle/slow'
+import { isSlowed } from '../../battle/statusEffects/slow'
 import { SLOW_MOVE_CUT } from '../../config/combat'
 import type { BattleUnit } from '../../battle/units'
 import './slowMark.css'

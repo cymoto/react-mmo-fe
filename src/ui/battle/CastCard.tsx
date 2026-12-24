@@ -15,7 +15,7 @@
  */
 import { useState } from 'react'
 import type { Battle } from '../../battle/battleState'
-import { incantationFor } from '../../battle/incantation'
+import { incantationFor } from '../../battle/minigames/incantation'
 import { castJudgementOf, castResultText, castStage, castTitle, type PendingCast } from './castCard'
 import { CastingSteps } from './CastingSteps'
 import { Fighter, FightStage } from './FightStage'

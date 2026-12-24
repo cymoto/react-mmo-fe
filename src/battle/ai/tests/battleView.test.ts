@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { structureUnit } from '../../structures'
+import { structureUnit } from '../../board/structures'
 import { makeTestBattle } from '../../tests/testBattle'
 import {
   everyTile,

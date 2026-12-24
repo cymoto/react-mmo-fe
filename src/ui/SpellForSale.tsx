@@ -6,8 +6,8 @@
  */
 import { LOCAL_PLAYER } from '../core/actions'
 import type { Adventurer } from '../heroes/adventurers'
-import { SPELLS, type SpellId } from '../battle/spells'
-import { describeCost, describeReach } from '../battle/spellText'
+import { SPELLS, type SpellId } from '../battle/magic/spells'
+import { describeCost, describeReach } from '../battle/descriptions/spellText'
 import { formatCoins } from '../economy/coins'
 import { canLearn, spellPrice } from '../heroes/spellbook'
 import { describeStatNeeds } from '../heroes/stats'

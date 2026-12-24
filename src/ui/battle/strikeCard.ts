@@ -4,8 +4,8 @@
  * sends to the rules (see battle/strikeAttempt.ts for how the rules judge
  * it), and what the card says once the marker is stopped.
  */
-import { needsStrike, type StrikeAttempt, type StrikeJudgement } from '../../battle/strikeAttempt'
-import type { SpellId } from '../../battle/spells'
+import { needsStrike, type StrikeAttempt, type StrikeJudgement } from '../../battle/minigames/strikeAttempt'
+import type { SpellId } from '../../battle/magic/spells'
 import type { BattleUnit } from '../../battle/units'
 
 /** A melee attack the player has picked but not swung yet: the strike game decides how hard it lands. */

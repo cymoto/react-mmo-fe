@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { makeTestBattle } from '../../tests/testBattle'
 import { distance } from '../../grid'
-import { SPELLS } from '../../spells'
+import { SPELLS } from '../../magic/spells'
 import type { BattleUnit } from '../../units'
 import { HEAL_BELOW, isBadlyHurt, planHeal } from '../healing'
 import { makeEnemy, makePlayer, testMap } from './testAi'

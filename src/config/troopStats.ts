@@ -20,7 +20,7 @@
  */
 import type { GearId } from '../gear/gear'
 import type { Stats } from '../heroes/stats'
-import type { SpellId } from '../battle/spells'
+import type { SpellId } from '../battle/magic/spells'
 import type { TroopKind } from './troops'
 
 /** One kind of troop: its name, its gear (ids from src/config/armor.ts and weapons.ts), its spells and its stats. */

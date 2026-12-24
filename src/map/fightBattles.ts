@@ -18,7 +18,7 @@
  *   and state.fightResult keeps how it ended for the battle screen.
  */
 import type { Battle } from '../battle/battleState'
-import { createAmbushBattle, createDefenseBattle, survivingTroops, type FightSetup } from '../battle/fightSetups'
+import { createAmbushBattle, createDefenseBattle, survivingTroops, type FightSetup } from '../battle/garrison/fightSetups'
 import { noTroops, type TroopCounts } from '../config/troops'
 import type { StartFightAction } from '../core/actions'
 import type { GameState } from '../core/gameState'

@@ -20,7 +20,7 @@
  */
 import type { BattleUnit } from '../battle/units'
 import type { SheetKind } from './spriteSheets'
-import { BREATH_ACTION } from '../battle/enemyPhase'
+import { BREATH_ACTION } from '../battle/turns/enemyPhase'
 import { ENEMIES } from '../config/enemies'
 
 /** One layer to draw: a kind of sheet, and which one (the body needs no id). */

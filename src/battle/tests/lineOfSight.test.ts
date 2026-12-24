@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../../core/random'
 import { findUnit, moveTargets } from '../battleState'
-import { aimTiles } from '../aimedSpells'
+import { aimTiles } from '../magic/aimedSpells'
 import { hasLineOfSight, isBlocked, tileKey, type BattleMap } from '../grid'
-import { attackUnit, canAttack } from '../playerTurn'
-import { canCast } from '../spells'
+import { attackUnit, canAttack } from '../turns/playerTurn'
+import { canCast } from '../magic/spells'
 import { makeTestBattle } from './testBattle'
 import { makeTestUnit } from './testUnit'
 

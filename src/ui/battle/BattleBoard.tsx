@@ -11,7 +11,7 @@
  */
 import type { CSSProperties, MouseEvent } from 'react'
 import type { Battle } from '../../battle/battleState'
-import { enemyTurnOrder } from '../../battle/enemyPhase'
+import { enemyTurnOrder } from '../../battle/turns/enemyPhase'
 import { tileKey, type Tile } from '../../battle/grid'
 import type { BattleUnit } from '../../battle/units'
 import { playsWalk } from './battleModes'

@@ -10,7 +10,7 @@
  * one, so these functions are easy to test and React re-draws on each change.
  * The rules (battle/parry.ts) still judge the final answer: the keys pressed.
  */
-import type { ParryArrow } from '../../battle/parry'
+import type { ParryArrow } from '../../battle/attacks/parry'
 import { PARRY_ARROW_SECONDS, PARRY_MIN_ARROW_SECONDS } from '../../config/combat'
 import { isAnswerReady } from './parryKeys'
 

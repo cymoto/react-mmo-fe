@@ -4,7 +4,7 @@
  * stays on them until the Barrier wears off (see src/battle/barrier.ts).
  * The drawing itself is in BarrierShield.tsx.
  */
-import { hasBarrier } from '../../battle/barrier'
+import { hasBarrier } from '../../battle/statusEffects/barrier'
 import type { BattleUnit } from '../../battle/units'
 
 /** True when the unit should show the Barrier shield: its Barrier is up and it's still standing. */

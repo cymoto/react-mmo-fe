@@ -7,7 +7,7 @@
  * It's a plain overlay: it sits on top of the unit's picture ("position:
  * absolute" inside the unit's box) and lets clicks through.
  */
-import { isPoisoned, poisonTurnsLeft } from '../../battle/poison'
+import { isPoisoned, poisonTurnsLeft } from '../../battle/statusEffects/poison'
 import type { BattleUnit } from '../../battle/units'
 import './poisonMark.css'
 

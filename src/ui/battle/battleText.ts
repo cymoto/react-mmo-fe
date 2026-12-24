@@ -3,13 +3,13 @@
  * be tested: the "what to do now" line, what happened to each unit on a
  * fight card, each adventurer's HP/MP/Divinity, and the enemies' turn order.
  */
-import { hasBarrier } from '../../battle/barrier'
+import { hasBarrier } from '../../battle/statusEffects/barrier'
 import { findUnit, type Battle } from '../../battle/battleState'
-import { enemyTurnOrder } from '../../battle/enemyPhase'
-import { currentMoveRange } from '../../battle/haste'
-import type { SceneResult } from '../../battle/scenes'
-import { isAimed, SPELLS, type SpellId } from '../../battle/spells'
-import { supplyCost } from '../../battle/supplies'
+import { enemyTurnOrder } from '../../battle/turns/enemyPhase'
+import { currentMoveRange } from '../../battle/statusEffects/haste'
+import type { SceneResult } from '../../battle/scenes/scenes'
+import { isAimed, SPELLS, type SpellId } from '../../battle/magic/spells'
+import { supplyCost } from '../../battle/party/supplies'
 import type { BattleUnit } from '../../battle/units'
 import { RESOURCE_LABELS } from '../../map/resources'
 import type { Mode, Move } from './battleModes'

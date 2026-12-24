@@ -5,8 +5,8 @@
  */
 import { livingFighters, livingUnits, type Battle } from '../battleState'
 import { tileKey, type BattleMap, type Tile } from '../grid'
-import { stepsToEverywhere } from '../paths'
-import { isCart, isDoor } from '../structures'
+import { stepsToEverywhere } from '../board/paths'
+import { isCart, isDoor } from '../board/structures'
 import type { BattleUnit } from '../units'
 import { hasTag } from './brain'
 

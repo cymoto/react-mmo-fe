@@ -3,7 +3,7 @@
  * line for each fact about it. Used by every section, grouped or not.
  */
 import { bossUnit, enemyUnit, type BattleUnit } from '../battle/units'
-import type { SpellId } from '../battle/spells'
+import type { SpellId } from '../battle/magic/spells'
 import { troopEntryId, type InfoEntry, type InfoSection } from '../info/encyclopedia'
 import type { GearId } from '../gear/gear'
 import { TROOP_KINDS } from '../config/troops'

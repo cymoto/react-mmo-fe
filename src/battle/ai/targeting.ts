@@ -21,7 +21,7 @@
 import { HUNTER_DEFENSE_WEIGHT } from '../../config/ai'
 import type { Battle } from '../battleState'
 import type { BattleUnit } from '../units'
-import { isCart } from '../structures'
+import { isCart } from '../board/structures'
 import { livingCartsAndPlayers, livingDoors, stepCounter } from './battleView'
 import { biggerGroupFirst } from './biggestGroup'
 import { brainOf } from './brain'

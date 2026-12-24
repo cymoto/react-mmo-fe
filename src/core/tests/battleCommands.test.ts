@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { noTroops } from '../../config/troops'
-import { createPlaygroundBattle } from '../../battle/playground'
+import { createPlaygroundBattle } from '../../battle/setup/playground'
 import { SeededDice } from '../random'
 import { battleCommandOf } from '../battleCommands'
 import { LOCAL_PLAYER } from '../actions'

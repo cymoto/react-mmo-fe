@@ -19,7 +19,7 @@
  */
 import type { Tile } from '../battle/grid'
 import { distance, sameTile, tileKey } from '../battle/grid'
-import { nextArrowPath, type Reachable } from '../battle/paths'
+import { nextArrowPath, type Reachable } from '../battle/board/paths'
 import { SHIP_CAN_REVERSE, SHIP_MOVE } from '../config/naval'
 import { directionBetween, FACINGS, oppositeOf, stepToward, type Facing } from './facing'
 import { canStillAct, findShip, shipAt, withLog, withShip, type NavalBattle } from './navalBattle'

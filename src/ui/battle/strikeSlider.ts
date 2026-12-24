@@ -16,8 +16,8 @@
  * A harder weapon (the great hammer, see STRIKE_DIFFICULTIES in the config) does
  * the opposite: bigger jitter, a faster marker, and narrower green and yellow zones.
  */
-import { hasDetermination } from '../../battle/determination'
-import type { StrikeZones } from '../../battle/strikeAttempt'
+import { hasDetermination } from '../../battle/statusEffects/determination'
+import type { StrikeZones } from '../../battle/minigames/strikeAttempt'
 import type { BattleUnit } from '../../battle/units'
 import { DETERMINATION_STRIKE_CALM } from '../../config/miracles'
 import {

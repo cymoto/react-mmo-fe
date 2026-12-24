@@ -3,12 +3,12 @@
  * classes (terrain picture and highlight), each unit's classes and box, and
  * which units are drawn at all. BattleBoard.tsx only draws what these say.
  */
-import { hasBarrier } from '../../battle/barrier'
+import { hasBarrier } from '../../battle/statusEffects/barrier'
 import type { Battle } from '../../battle/battleState'
 import { isForest, isLake, isRampart, isWall, sameTile, tileKey, type Tile } from '../../battle/grid'
-import { isIce } from '../../battle/iceWall'
-import { SPELLS } from '../../battle/spells'
-import { isDoor, isStructure } from '../../battle/structures'
+import { isIce } from '../../battle/magic/iceWall'
+import { SPELLS } from '../../battle/magic/spells'
+import { isDoor, isStructure } from '../../battle/board/structures'
 import type { BattleUnit } from '../../battle/units'
 import { isDrawnFacingRight } from '../../sprites/unitSprites'
 

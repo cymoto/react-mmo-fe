@@ -4,12 +4,12 @@
  * the attempt it sends to the rules (see battle/castAttempt.ts for how the
  * rules judge it).
  */
-import { victims } from '../../battle/aimedSpells'
+import { victims } from '../../battle/magic/aimedSpells'
 import { findUnit, type Battle } from '../../battle/battleState'
-import type { CastAttempt, CastJudgement } from '../../battle/castAttempt'
+import type { CastAttempt, CastJudgement } from '../../battle/minigames/castAttempt'
 import type { Tile } from '../../battle/grid'
-import { terrainAt, type Terrain } from '../../battle/scenes'
-import { SPELLS, type SpellId } from '../../battle/spells'
+import { terrainAt, type Terrain } from '../../battle/scenes/scenes'
+import { SPELLS, type SpellId } from '../../battle/magic/spells'
 import type { BattleUnit } from '../../battle/units'
 
 /** A spell the player has aimed but not cast yet: the casting game decides how it goes. Either `target` (a unit's id) or `at` (a tile) is set. */

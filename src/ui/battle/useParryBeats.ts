@@ -11,7 +11,7 @@
  * plain functions in parryBeats.ts; this hook only holds the beat and the timers.
  */
 import { useEffect, useRef, useState } from 'react'
-import type { ParryArrow } from '../../battle/parry'
+import type { ParryArrow } from '../../battle/attacks/parry'
 import { useFightTime } from '../settings'
 import { arrowWindowMs, finishedAnswer, firstBeat, pressArrow, showArrow, type ParryBeat } from './parryBeats'
 
