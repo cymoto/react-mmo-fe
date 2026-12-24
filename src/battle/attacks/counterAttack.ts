@@ -7,7 +7,7 @@
  * - A hero (or garrison troop) with a counter-attack weapon (light weapons
  *   like a dagger or club, and the lance and shield; see `counters` in
  *   src/config/weapons.ts) hits back at an enemy's melee hit, but only after
- *   parrying every arrow of it (see answerParry in playerTurn.ts).
+ *   parrying every arrow of it (see answerParry in endTurn.ts).
  *
  * Melee only: the two must stand next to each other, and the one hitting back
  * must be able to hit the next tile. A counter attack never brings another

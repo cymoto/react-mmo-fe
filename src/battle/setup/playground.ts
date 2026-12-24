@@ -124,7 +124,7 @@ function withHeroesJoining(battle: Battle, heroes: readonly Adventurer[], tiles:
 /**
  * A regular quest battle: the quest's random terrain (terrain.ts), the heroes on the
  * party's starting tiles on the left and then the troops beside them, and the enemies
- * (and the boss, if one was picked) on the right, on the same tiles a quest uses (setup.ts).
+ * (and the boss, if one was picked) on the right, on the same tiles a quest uses (startingTiles.ts).
  * It brings plenty of supplies, like a garrison fight, so nobody runs out.
  */
 function createQuestPlayground(setup: PlaygroundSetup, dice: SeededDice): Battle {

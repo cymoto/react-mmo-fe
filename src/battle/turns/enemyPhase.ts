@@ -66,7 +66,7 @@ export function enemyTurnOrder(battle: Battle): string[] {
 /**
  * The enemies in `queue` act one after another. If one of them attacks
  * someone who can parry, the turn pauses there (battle.parry is set) and the
- * rest wait; answering the arrow game carries on with them (see playerTurn.ts).
+ * rest wait; answering the arrow game carries on with them (see answerParry in endTurn.ts).
  */
 export function enemiesAct(battle: Battle, queue: readonly string[], notes: TurnNotes, dice: SeededDice): Battle {
   let current = battle

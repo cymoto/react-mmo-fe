@@ -1,6 +1,6 @@
 /**
  * Casting a spell or miracle on one unit, inside the battle. Adventurers do
- * it on your turn (see castSpell in playerTurn.ts) and an enemy priest does
+ * it on your turn (see castSpell in playerCasting.ts) and an enemy priest does
  * it on the enemy turn (see enemyPhase.ts), so both sides share this.
  *
  * spells.ts works out what the spell does to the two units; this puts the

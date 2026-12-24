@@ -7,7 +7,7 @@
  * 1. Roll for a dodge, then roll the damage (see combat.ts).
  * 2. A Barrier on the target takes some off (see barrier.ts).
  * 3. Take off the HP, write it in the log, and see if the target fell.
- * 4. A special enemy's ability may add to the hit (see onHit in abilities.ts).
+ * 4. A special enemy's ability may add to the hit (see onHit.ts).
  * 5. Add a fight scene for the screen to play (see scenes.ts).
  */
 import { blockDamage } from '../statusEffects/barrier'
