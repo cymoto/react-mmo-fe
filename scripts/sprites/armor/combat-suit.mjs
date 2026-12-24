@@ -1,43 +1,44 @@
 /**
- * The combat suit, drawn over the body in every hero pose: a close-fitting
- * dark suit with teal seams, knee pads and belt, and a hood with a glowing
- * teal visor slit in place of a face.
+ * The combat suit, drawn over the body in every hero pose: a tight-fitting
+ * brown suit (n: "tight fitting brown but with a hood") with darker seams
+ * down the chest and limbs, a thin belt, dark brown gloves and boots, and a
+ * snug rounded hood with eyes glinting in the dark (no face shows).
  *
  * Each armor file exports `id` (the armor's gear id) and `draw(canvas, pose, row)`.
  */
 import { joints } from '../frame.mjs'
-import { hood } from './parts/heads.mjs'
+import { snugHood } from './parts/heads.mjs'
 import { look } from './parts/layers.mjs'
 import { belt, drawSuit } from './parts/outfits.mjs'
 
 export const id = 'combat-suit'
 
 // The same colours as its still picture (scripts/draw-armor-art.mjs).
-const LOOK = look('#363d4a', '#5eead4')
+const LOOK = look('#7a5234', '#4a3020')
 
 export function draw(canvas, pose) {
   drawSuit(canvas, pose, LOOK, {
-    head: (c, at) => hood(c, at, LOOK, { visor: true }),
-    chestDetails: tealSeams,
-    // The suit is so dark that its front limbs are drawn lighter, not darker, to show up.
-    frontShade: 0.18,
-    backShade: -0.1,
+    head: (c, at) => snugHood(c, at, LOOK),
+    chestDetails: seams,
+    boots: LOOK.trim,
+    gloves: LOOK.trim,
+    // Tight-fitting: the limbs are drawn thinner than other suits, close to the body's own.
+    slim: true,
   })
 }
 
-/** Teal seams: one down the chest, a belt, and a pad on each knee. */
-function tealSeams(canvas, pose) {
+/** A dark seam down the chest, a thin belt, and a seam stitch at each knee. */
+function seams(canvas, pose) {
   const b = pose.bob
-  canvas.rect(26, 23 + b, 26, 31 + b, LOOK.trim, { edge: false })
-  belt(canvas, b, LOOK.trim, LOOK.trim)
-  kneePads(canvas, pose)
+  canvas.rect(24, 23 + b, 24, 31 + b, { ...LOOK.main, base: LOOK.main.shade, light: LOOK.main.shade }, { edge: false })
+  belt(canvas, b, LOOK.trim, LOOK.main)
+  kneeSeams(canvas, pose)
 }
 
-/** A small teal dot halfway down each leg (between hip and foot). */
-function kneePads(canvas, pose) {
+/** One dark pixel at each knee (halfway between hip and foot), where the suit's seams cross. */
+function kneeSeams(canvas, pose) {
   const j = joints(pose)
   for (const [hip, foot] of [[j.backHip, pose.feet[1]], [j.frontHip, pose.feet[0]]]) {
-    const knee = [Math.round((hip[0] + foot[0]) / 2 + 1), Math.round((hip[1] + foot[1]) / 2)]
-    canvas.dots([knee, [knee[0], knee[1] + 1]], LOOK.trim.light)
+    canvas.dots([[Math.round((hip[0] + foot[0]) / 2 + 1), Math.round((hip[1] + foot[1]) / 2)]], LOOK.trim.base)
   }
 }

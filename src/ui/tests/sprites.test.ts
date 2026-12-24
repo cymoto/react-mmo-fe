@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SPRITE_LAYOUT, spriteFrameStyle, spriteSheetUrl } from '../sprites'
+import { BANDIT_ARMOR_IDS } from '../../config/banditArmor'
 
 /** Every PNG under public/art/sprites, as site paths like "/art/sprites/body.png" (import.meta.glob lists files at build time). */
 const SHEETS = Object.keys(import.meta.glob('../../../public/art/sprites/**/*.png')).map((path) => path.replace('../../../public', ''))
@@ -14,6 +15,12 @@ describe('sprites', () => {
   })
 
   it.each(idsOf(SPRITE_LAYOUT.armor))('finds a sheet for the %s armor', (id) => {
+    expect(SHEETS).toContain(spriteSheetUrl('armor', id))
+  })
+
+  // Bandits are drawn with the hero layers, so each bandit armor needs an armor sheet (scripts/sprites/armor/bandit-*.mjs).
+  it.each(BANDIT_ARMOR_IDS)('has an armor sheet for the %s bandit armor', (id) => {
+    expect(idsOf(SPRITE_LAYOUT.armor)).toContain(id)
     expect(SHEETS).toContain(spriteSheetUrl('armor', id))
   })
 

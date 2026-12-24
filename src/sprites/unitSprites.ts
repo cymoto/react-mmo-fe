@@ -5,7 +5,9 @@
  *   then the weapon in their hand. A missing armor or weapon is left out.
  * - An enemy is one whole sheet, named by its kind (like "skeleton_archer").
  * - A garrison troop or a bandit carries its outfit (armor and weapon) on the
- *   unit, and is drawn with the same three layers as a hero.
+ *   unit, and is drawn with the same three layers as a hero. A bandit is always
+ *   drawn in its kind's bandit armor from src/config/enemies.ts, so a battle saved
+ *   back when bandits wore player armor still shows the new bandit look.
  * - On a fight card the one acting plays an attack row. A hero's normal
  *   attack plays their weapon's own row (a bow plays shoot-bow, a musket,
  *   crossbow or mortar plays shoot-gun, a staff casts, a
@@ -19,6 +21,7 @@
 import type { BattleUnit } from '../battle/units'
 import type { SheetKind } from './spriteSheets'
 import { BREATH_ACTION } from '../battle/enemyPhase'
+import { ENEMIES } from '../config/enemies'
 
 /** One layer to draw: a kind of sheet, and which one (the body needs no id). */
 export interface SpriteLayer {
@@ -53,9 +56,22 @@ function heroLayers(armor: string | null | undefined, weapon: string | null | un
   return layers
 }
 
-/** The armor drawn on the unit: the hero's own armor if one was passed, else its outfit's (a troop or bandit). */
+/**
+ * The armor drawn on the unit: a bandit's is its outfit's (see banditArmorOf); anyone
+ * else wears the hero's own armor if one was passed, else its outfit's (a troop).
+ */
 function wornArmor(unit: BattleUnit, armor: string | null): string | null | undefined {
+  if (unit.side === 'enemy') return banditArmorOf(unit)
   return armor ?? unit.outfit?.armor
+}
+
+/**
+ * A bandit's armor: the one its kind wears now (src/config/enemies.ts), so a bandit saved in an
+ * old battle, when bandits still wore player armor, is drawn in bandit armor too. Falls back to
+ * the outfit saved on the unit for a kind with no outfit in the config.
+ */
+function banditArmorOf(unit: BattleUnit): string | null | undefined {
+  return ENEMIES[unit.kind]?.outfit?.armor ?? unit.outfit?.armor
 }
 
 /** The weapon in the unit's hand: its own, else its outfit's (a troop or bandit). */

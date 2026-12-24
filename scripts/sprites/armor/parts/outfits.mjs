@@ -17,33 +17,35 @@ import { fittedArm, fittedLeg, robeSleeve, shoulderPad } from './limbs.mjs'
  * - head(canvas, headPoint): draws the hood or helmet.
  * - chestDetails(canvas, pose): draws stripes, straps or a belt over the chest piece.
  * - boots, gloves, pads: materials for the boots, hands and shoulder pads (the main colour if left out).
+ * - sleeves, legs: materials for the arms and legs, for mismatched clothes (the main colour if left out).
  * - frontShade, backShade: how much lighter (> 0) or darker (< 0) than the chest the
  *   front and back limbs are, so the front arm shows up against the chest.
+ * - slim: true for a tight-fitting suit: thinner limbs and a chest no wider than the body's.
  */
 export function drawSuit(canvas, pose, look, options) {
-  const { head, chestDetails, boots = look.main, gloves = look.main, pads, frontShade = -0.15, backShade = -0.25 } = options
+  const { head, chestDetails, boots = look.main, gloves = look.main, sleeves = look.main, legs = look.main, pads, frontShade = -0.15, backShade = -0.25, slim = false } = options
   const j = joints(pose)
-  const back = tintMat(look.main, backShade)
-  const front = tintMat(look.main, frontShade)
+  const fit = { slim }
   drawInBodyOrder(pose, {
-    backLeg: () => fittedLeg(canvas, j.backHip, pose.feet[1], back, tintMat(boots, -0.15)),
-    backArm: () => fittedArm(canvas, j.backShoulder, pose.back, back, tintMat(gloves, -0.15)),
+    backLeg: () => fittedLeg(canvas, j.backHip, pose.feet[1], tintMat(legs, backShade), tintMat(boots, -0.15), fit),
+    backArm: () => fittedArm(canvas, j.backShoulder, pose.back, tintMat(sleeves, backShade), tintMat(gloves, -0.15), fit),
     chest: () => {
-      chestPiece(canvas, pose.bob, look.main)
+      chestPiece(canvas, pose.bob, look.main, slim)
       chestDetails?.(canvas, pose)
     },
-    frontLeg: () => fittedLeg(canvas, j.frontHip, pose.feet[0], tintMat(look.main, frontShade / 2), boots),
+    frontLeg: () => fittedLeg(canvas, j.frontHip, pose.feet[0], tintMat(legs, frontShade / 2), boots, fit),
     frontArm: () => {
       if (pads) shoulderPad(canvas, j.frontShoulder, pads)
-      fittedArm(canvas, [j.frontShoulder[0], j.frontShoulder[1] + (pads ? 2 : 0)], pose.front, front, gloves)
+      fittedArm(canvas, [j.frontShoulder[0], j.frontShoulder[1] + (pads ? 2 : 0)], pose.front, tintMat(sleeves, frontShade), gloves, fit)
     },
     head: () => head(canvas, j.head),
   })
 }
 
-/** The chest piece: a little wider than the body's shirt so it covers it. */
-function chestPiece(canvas, bob, mat) {
-  canvas.rect(18, 22 + bob, 29, 34 + bob, mat)
+/** The chest piece: a little wider than the body's shirt so it covers it (exactly as wide when slim). */
+function chestPiece(canvas, bob, mat, slim = false) {
+  if (slim) canvas.rect(19, 22 + bob, 28, 34 + bob, mat)
+  else canvas.rect(18, 22 + bob, 29, 34 + bob, mat)
 }
 
 /** A belt across the waist with a buckle. */

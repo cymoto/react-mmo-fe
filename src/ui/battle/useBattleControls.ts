@@ -315,7 +315,8 @@ function shownRange(battle: Battle, mode: Mode, unit: BattleUnit | undefined): {
  * A garrison troop or a bandit isn't an adventurer: it carries its outfit on the unit (see troops.ts and enemies.ts).
  */
 function gearInHand(game: Game, unit: BattleUnit): EquippedGear | null {
-  if (unit.outfit) return { armor: unit.outfit.armor, weapon: unit.weapon ?? unit.outfit.weapon }
+  // The outfit's armor is drawn from the unit itself (see spriteLayersFor), so only the weapon in hand is passed.
+  if (unit.outfit) return { armor: null, weapon: unit.weapon ?? unit.outfit.weapon }
   const gear = unit.side === 'party' ? findAdventurer(game.state.adventurers, unit.id)?.gear : undefined
   return gear ? { ...gear, weapon: unit.weapon } : null
 }

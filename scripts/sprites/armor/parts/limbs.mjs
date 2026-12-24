@@ -5,19 +5,24 @@
  */
 import { bend, unit } from '../../frame.mjs'
 
-/** A covered arm from the shoulder to the hand, ending in a glove or gauntlet. */
-export function fittedArm(canvas, shoulder, hand, mat, glove = mat) {
+/**
+ * A covered arm from the shoulder to the hand, ending in a glove or gauntlet.
+ * `slim` draws it half a pixel thinner (a tight-fitting suit), still just covering the body's arm.
+ */
+export function fittedArm(canvas, shoulder, hand, mat, glove = mat, { slim = false } = {}) {
+  const thinner = slim ? 0.5 : 0
   const elbow = bend(shoulder, hand, [-1, 1])
-  canvas.line(shoulder, elbow, 5, mat)
-  canvas.line(elbow, hand, 4.5, mat)
+  canvas.line(shoulder, elbow, 5 - thinner, mat)
+  canvas.line(elbow, hand, 4.5 - thinner, mat)
   canvas.ellipse(hand[0], hand[1], 2.5, 2.5, glove)
 }
 
-/** A covered leg from the hip to the foot, ending in a boot. */
-export function fittedLeg(canvas, hip, foot, mat, boot = mat) {
+/** A covered leg from the hip to the foot, ending in a boot. `slim` draws it half a pixel thinner, like fittedArm. */
+export function fittedLeg(canvas, hip, foot, mat, boot = mat, { slim = false } = {}) {
+  const thinner = slim ? 0.5 : 0
   const knee = bend(hip, foot, [1, 0])
-  canvas.line(hip, knee, 5.5, mat)
-  canvas.line(knee, [foot[0], foot[1] - 2], 5, mat)
+  canvas.line(hip, knee, 5.5 - thinner, mat)
+  canvas.line(knee, [foot[0], foot[1] - 2], 5 - thinner, mat)
   canvas.rect(foot[0] - 2, foot[1] - 3, foot[0] + 4, foot[1], boot)
 }
 

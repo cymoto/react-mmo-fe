@@ -13,6 +13,7 @@ import { startingBrain, type AiBrain } from './ai/brain'
 import { attackPower, effectiveStats, gearBonus, physicalDefense, weaponRules, type AmmoKind, type GearId } from '../gear/gear'
 import { maxDivinity, maxMp, STAT_NAMES, type Stats } from '../heroes/stats'
 import type { DamageKind } from './combat'
+import type { BanditArmorId } from '../config/banditArmor'
 import { BOSS_BASE_HP, BOSS_HP_PER_ADVENTURER, BOSS_PICTURES, BOSSES, ENEMIES, type EnemyStats } from './enemies'
 import type { EnemyAbility } from './abilities'
 import type { Tile } from './grid'
@@ -144,7 +145,8 @@ export interface BattleUnit {
 
 /** The armor and weapon a unit is drawn in (gear ids, or null for none). */
 export interface Outfit {
-  armor: GearId | null
+  /** A troop wears armor from the gear list; a bandit wears bandit armor (src/config/banditArmor.ts), which no player can own. */
+  armor: GearId | BanditArmorId | null
   weapon: GearId | null
 }
 

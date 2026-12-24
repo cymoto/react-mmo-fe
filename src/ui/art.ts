@@ -8,9 +8,15 @@ import { BOSS_WEAPON_ART, ENEMIES } from '../config/enemies'
 import type { SpellId } from '../battle/spells'
 import type { StructureKind } from '../battle/units'
 import type { GearId } from '../gear/gear'
+import type { BanditArmorId } from '../config/banditArmor'
 
 export function gearArt(id: GearId): string {
   return `/art/gear/${id}.svg`
+}
+
+/** A bandit armor's still picture (bandit armor is never sold, so it isn't in gear/). */
+export function banditArmorArt(id: BanditArmorId): string {
+  return `/art/bandit-armor/${id}.svg`
 }
 
 /** A quest event's picture, by the image name in src/quests/story/data/events.json (like "wolves"). */

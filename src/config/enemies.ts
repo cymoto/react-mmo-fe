@@ -179,11 +179,12 @@ export const ENEMIES: Record<string, EnemyStats> = {
   mounted_troll: enemy('Mounted troll', { hp: 30, attack: 7, defense: 3, agility: 0, move: FOOT_MOVE.mounted_troll + MOUNTED_EXTRA_MOVE, ...behaves('rider'), weaponArt: 'gear/wooden-club' }),
   // Bandits: people who rob convoys and raid villages (see src/config/fights.ts). They're drawn
   // like heroes, in the armor and weapon of their outfit, so they need no sprite sheet of their own.
-  bandit: enemy('Bandit', { hp: 11, attack: 3, agility: 3, weaponArt: 'gear/short-sword', counterAttack: true, outfit: { armor: 'leather-armor', weapon: 'short-sword' } }),
-  bandit_archer: classEnemy('Bandit archer', 'archer', { weaponArt: 'gear/hunting-bow', outfit: { armor: 'padded-vest', weapon: 'hunting-bow' } }),
-  // A big one with an axe: slow to dodge in its chain mail, but it hits hard. A brute, so it charges (no guardian: it breaks gates).
-  bandit_brute: enemy('Bandit brute', { hp: 16, attack: 5, defense: 2, agility: 1, weaponArt: 'gear/great-axe', outfit: { armor: 'chain-mail', weapon: 'great-axe' } }),
-  bandit_musketeer: classEnemy('Bandit musketeer', 'rifleman', { weaponArt: 'gear/musket', outfit: { armor: 'combat-suit', weapon: 'musket' } }),
+  // Their armor is bandit armor (src/config/banditArmor.ts), never armor a player can own.
+  bandit: enemy('Bandit', { hp: 11, attack: 3, agility: 3, weaponArt: 'gear/short-sword', counterAttack: true, outfit: { armor: 'bandit-jerkin', weapon: 'short-sword' } }),
+  bandit_archer: classEnemy('Bandit archer', 'archer', { weaponArt: 'gear/hunting-bow', outfit: { armor: 'bandit-scout-wrap', weapon: 'hunting-bow' } }),
+  // A big one with an axe: slow to dodge in its scrap mail, but it hits hard. A brute, so it charges (no guardian: it breaks gates).
+  bandit_brute: enemy('Bandit brute', { hp: 16, attack: 5, defense: 2, agility: 1, weaponArt: 'gear/great-axe', outfit: { armor: 'bandit-scrap-mail', weapon: 'great-axe' } }),
+  bandit_musketeer: classEnemy('Bandit musketeer', 'rifleman', { weaponArt: 'gear/musket', outfit: { armor: 'bandit-shadow-suit', weapon: 'musket' } }),
   // Automatons: Dr Warmachine's brass-and-steel robots, which float on a rolling iron ball instead of legs.
   // The same four roles as the skeletons (sword, bow, musket, mortar), but riveted plate makes them a bit
   // tougher (+2 or +3 HP, +1 defense), and the ball makes them slow (move 2) and bad at dodging (agility 0 or 1).
