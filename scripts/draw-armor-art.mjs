@@ -67,6 +67,56 @@ function drawSuitBody(canvas, look) {
 }
 
 /**
+ * Plate armor's body, drawn bulky and heavy (n: "make the plate mail armor look
+ * more chunkier"): big round shoulder plates (pauldrons) in two layers that stick
+ * out past the body, a broad breastplate with a ridge down the middle, a skirt of
+ * hip plates, thick arms with elbow plates and big gauntlets, thick legs with
+ * knee plates, and broad steel boots.
+ */
+function drawPlateBody(canvas, look) {
+  const { main, trim } = look
+  const darker = material(tint(main.base, -0.12))
+  const lighter = material(tint(main.base, 0.1))
+  // Thick legs (greaves), knee plates with a gold rim, and broad boots (sabatons).
+  for (const side of [-1, 1]) {
+    const x = 36 + side * 7
+    canvas.rect(x - 5, 62, x + 4, 76, main)
+    canvas.ellipse(x - 0.5, 69, 6, 3.5, lighter)
+    canvas.rect(x - 4, 71, x + 3, 71, trim, { edge: false })
+    canvas.polygon([[x - 7, 75], [x + 6, 75], [x + 7 + side * 2, 82], [x - 8 + side * 2, 82]], darker)
+  }
+  // Thick arms behind the shoulders, elbow plates, then big gauntlets with gold cuffs.
+  for (const side of [-1, 1]) {
+    canvas.line([36 + side * 17, 50], [36 + side * 20, 63], 10, main)
+    canvas.ellipse(36 + side * 18.5, 57, 5, 3.5, lighter)
+    canvas.rect(36 + side * 20 - 5, 61, 36 + side * 20 + 4, 62, trim, { edge: false })
+    canvas.ellipse(36 + side * 20.5, 67, 6.5, 5.5, darker)
+    canvas.dots([[36 + side * 20.5 - 3, 64], [36 + side * 20.5 - 2, 64]], '#ffffff')
+  }
+  // The skirt of hip plates (the fauld): two overlapping bands under the belt.
+  canvas.polygon([[21, 62], [51, 62], [52, 67], [20, 67]], darker)
+  canvas.polygon([[22, 58], [50, 58], [51, 64], [21, 64]], main)
+  // The broad breastplate: wider than the shoulders' gap, with a raised ridge down the middle.
+  canvas.polygon([[21, 45], [51, 45], [54, 50], [51, 60], [21, 60], [18, 50]], main)
+  canvas.line([35, 47], [35, 58], 1, { ...main, light: main.light, base: main.light, edge: main.light }, { edge: false })
+  canvas.line([37, 47], [37, 58], 1, { ...main, light: main.shade, base: main.shade, edge: main.shade }, { edge: false })
+  canvas.ellipse(36, 51, 2.5, 2.5, material(look.gem), { edge: false })
+  canvas.dots([[35, 50]], '#ffffff')
+  canvas.dots([[24, 49], [25, 49], [24, 50]], '#ffffff')
+  // The gold belt and buckle.
+  canvas.rect(21, 58, 51, 61, trim)
+  canvas.rect(33, 58, 38, 61, material(tint(trim.base, 0.3)))
+  // Big round shoulder plates on top: a lower plate peeking out, the main dome, a gold rim and a shine.
+  for (const side of [-1, 1]) {
+    const x = 36 + side * 17
+    canvas.ellipse(x + side, 54, 9, 4, darker)
+    canvas.ellipse(x, 48, 11, 7.5, main)
+    canvas.rect(x - 8, 52, x + 7, 53, trim, { edge: false })
+    canvas.dots([[x - 6, 44], [x - 5, 44], [x - 6, 45]], '#ffffff')
+  }
+}
+
+/**
  * A robe: wide sleeves with dark openings (no hands show), a long skirt that
  * widens to the floor with fold lines, a stripe down the front, a trimmed hem and small shoes.
  */
@@ -328,7 +378,7 @@ const ARMOR = {
   'combat-suit': { body: drawTightSuitBody, head: drawSnugHood, look: look('#7a5234', '#4a3020') },
   'leather-armor': { body: drawSuitBody, head: drawLeatherHelm, look: look('#a86a3c', '#5a3620', { gem: '#e2b848' }) },
   'chain-mail': { body: drawSuitBody, head: drawChainHelm, look: look('#aab2c4', '#6a7080', { steel: '#cfd5e2', gem: '#60a5fa' }) },
-  'plate-armor': { body: drawSuitBody, head: drawPlateHelm, look: look('#eef0f6', '#e2b848', { eyes: '#7dd3fc', gem: '#4a78c8' }) },
+  'plate-armor': { body: drawPlateBody, head: drawPlateHelm, look: look('#eef0f6', '#e2b848', { eyes: '#7dd3fc', gem: '#4a78c8' }) },
 }
 
 /**
