@@ -82,6 +82,7 @@ function blockedByShip(battle: NavalBattle, ship: Ship, tile: Tile): boolean {
   return there !== undefined && there.id !== ship.id
 }
 
+/** A course as text, like "3,4:up", so two courses to the same tile and facing count as one. */
 function courseKey(course: Course): string {
   return `${tileKey(course.tile)}:${course.facing}`
 }

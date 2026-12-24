@@ -24,6 +24,7 @@ export interface NavalBattle {
   seed: number
 }
 
+/** The ship with this id, or undefined if there's none. */
 export function findShip(battle: NavalBattle, id: string): Ship | undefined {
   return battle.ships.find((ship) => ship.id === id)
 }

@@ -73,23 +73,28 @@ export function animationGroups(layout: CatalogLayout, names: NameLookup): Anima
 // One heading each
 // ---------------------------------------------------------------------------
 
+/** The Body heading: the plain body sheet. */
 function bodyGroup(layout: CatalogLayout): AnimationGroup {
   return { id: 'body', title: 'Body', entries: [bodyEntry(layout)] }
 }
 
+/** The Armor heading: one entry per armor sheet. */
 function armorGroup(layout: CatalogLayout, names: NameLookup): AnimationGroup {
   return { id: 'armor', title: 'Armor', entries: layout.armor.map((id) => heroLayerEntry(layout, 'armor', id, names.gear(id))) }
 }
 
+/** The Weapons heading: one entry per weapon sheet. */
 function weaponGroup(layout: CatalogLayout, names: NameLookup): AnimationGroup {
   const entries = layout.weapons.map(({ id, rows }) => withSmash(heroLayerEntry(layout, 'weapons', id, names.gear(id), rows), id))
   return { id: 'weapons', title: 'Weapons', entries }
 }
 
+/** The Enemies heading: one entry per enemy sheet. */
 function enemyGroup(layout: CatalogLayout, names: NameLookup): AnimationGroup {
   return { id: 'enemies', title: 'Enemies', entries: layout.enemies.map((id) => enemyEntry(layout, id, names.enemy(id))) }
 }
 
+/** The Effects heading: one entry per effect sheet. */
 function effectGroup(layout: CatalogLayout, names: NameLookup): AnimationGroup {
   return { id: 'effects', title: 'Effects', entries: layout.effects.map((effect) => effectEntry(effect, names.effect(effect.id))) }
 }

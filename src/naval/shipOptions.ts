@@ -24,6 +24,7 @@ export interface ShipOptions {
   board: BoardingOption[]
 }
 
+/** Everything this ship could do right now: whether it can sail, and who it could fire at, shoot at or board. */
 export function shipOptions(battle: NavalBattle, ship: Ship): ShipOptions {
   return {
     canMove: canSail(battle, ship),

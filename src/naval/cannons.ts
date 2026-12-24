@@ -88,6 +88,7 @@ function countHits(cannons: number, dice: SeededDice): number {
   return hits
 }
 
+/** The battle log's line for a broadside, like "Corsair fires its port broadside at Red Maw: 2 of 4 cannons hit for 6 hull damage." */
 function broadsideLine(ship: Ship, target: Ship, side: Broadside, cannons: number, hits: number, damage: number, sunk: boolean): string {
   const shot = `${ship.name} fires its ${side} broadside at ${target.name}: ${hits} of ${countOf(cannons, 'cannon', 'cannons')} hit for ${damage} hull damage.`
   return sunk ? `${shot} ${target.name} sinks!` : shot

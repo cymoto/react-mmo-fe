@@ -74,6 +74,7 @@ export function fireRifles(battle: NavalBattle, shipId: string, targetId: string
   })
 }
 
+/** The battle log's line for a rifle volley: who fired at whom, and who fell. */
 function volleyLine(shooterName: string, targetName: string, volley: VolleyResult): string {
   return `${shooterName}'s ${riflemenCount(volley.shots)} fire at ${targetName}: ${riflemenCount(volley.riflemenKilled)} and ${volley.crewKilled} crew fall.`
 }

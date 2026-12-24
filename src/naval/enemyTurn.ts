@@ -61,10 +61,12 @@ interface Rank {
   gap: number
 }
 
+/** True when this course beats the best so far: more harm, or as much harm but closer to the player. */
 function isBetter(rank: Rank, best: Rank): boolean {
   return rank.score > best.score || (rank.score === best.score && rank.gap < best.gap)
 }
 
+/** How good a course is: the harm the ship could do from its end, and how far that is from the nearest player ship. */
 function rankCourse(battle: NavalBattle, ship: Ship, course: Course): Rank {
   const there = { ...ship, tile: course.tile, facing: course.facing, hasMoved: true }
   return { score: attackScore(withShip(battle, there), there), gap: gapToNearestPlayer(battle, course) }
@@ -80,6 +82,7 @@ function attackScore(battle: NavalBattle, ship: Ship): number {
   return sides * broadside + rifles + boarding
 }
 
+/** How many tiles from the course's end to the nearest player ship. */
 function gapToNearestPlayer(battle: NavalBattle, course: Course): number {
   return Math.min(...shipsOf(battle, 'player').map((player) => distance(player.tile, course.tile)))
 }
