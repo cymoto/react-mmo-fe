@@ -33,4 +33,8 @@ describe('describeBonus', () => {
     expect(describeBonus('throwing-knives')).toBe('+1 attack, hits with Agility, range 2')
     expect(describeBonus('hand-crossbow')).toBe('+2 attack, range 3, uses 1 arrow per attack')
   })
+
+  it('says a great hammer is hard to hit with and can’t parry', () => {
+    expect(describeBonus('great-hammer')).toBe("+12 attack, hard to hit with, can't parry")
+  })
 })

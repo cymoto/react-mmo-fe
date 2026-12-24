@@ -85,6 +85,11 @@ describe('unitFromAdventurer', () => {
     const gunner = makeTestAdventurer({ stats, gear: { weapon: 'musket', armor: null } })
     expect(unitFromAdventurer(gunner, 10, {}, { x: 0, y: 0 })).toMatchObject({ canParry: false, cantMoveAndShoot: false, attackRange: 4 })
   })
+
+  it('a great hammer can’t parry, so enemy melee hits just land', () => {
+    const smasher = makeTestAdventurer({ stats, gear: { weapon: 'great-hammer', armor: null } })
+    expect(unitFromAdventurer(smasher, 10, {}, { x: 0, y: 0 })).toMatchObject({ canParry: false, attackRange: 1, weapon: 'great-hammer' })
+  })
 })
 
 describe('enemyUnit', () => {

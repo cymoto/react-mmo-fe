@@ -308,6 +308,16 @@
       ]
     },
     {
+      "id": "great-hammer",
+      "row": "swing",
+      "rows": [
+        "idle",
+        "walk",
+        "swing",
+        "cast"
+      ]
+    },
+    {
       "id": "hand-crossbow",
       "row": "shoot-gun",
       "rows": [

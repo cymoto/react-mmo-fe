@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CALM_MAX, CALM_PER_STRENGTH, CALM_PER_TOUGHNESS, GREEN_HALF_WIDTH, SLIDER_WAVES, YELLOW_HALF_WIDTH } from '../../../config/strikeGame'
+import { CALM_MAX, CALM_PER_STRENGTH, CALM_PER_TOUGHNESS, GREEN_HALF_WIDTH, SLIDER_WAVES, STRIKE_DIFFICULTIES, YELLOW_HALF_WIDTH } from '../../../config/strikeGame'
 import { DETERMINATION_STRIKE_CALM } from '../../../config/miracles'
 import { barGradient, markerPlacement, randomSliderPath, restlessness, sliderAt, sliderTimeUp, strikeCalm } from '../strikeSlider'
 import { testUnit } from './fixtures'
@@ -72,6 +72,29 @@ describe('the marker’s path', () => {
   })
 })
 
+describe('a harder weapon’s marker (strike difficulty)', () => {
+  const random = () => listRandom([0.5, 0.25, 0.75])
+  const travel = (p: ReturnType<typeof randomSliderPath>) => {
+    let total = 0
+    for (let ms = 10; ms < 4000; ms += 10) total += Math.abs(sliderAt(p, ms, 1) - sliderAt(p, ms - 10, 1))
+    return total
+  }
+
+  it('normal difficulty is exactly the same path as before', () => {
+    expect(randomSliderPath(random(), 0.7, STRIKE_DIFFICULTIES.normal)).toEqual(randomSliderPath(random(), 0.7))
+  })
+
+  it('a brutal weapon moves faster, jitters more, and covers more ground, even for a calm, strong fighter', () => {
+    const normal = randomSliderPath(random(), 0.55)
+    const brutal = randomSliderPath(random(), 0.55, STRIKE_DIFFICULTIES.brutal)
+    const jitterShare = (p: typeof normal) => p.waves.filter((_, i) => SLIDER_WAVES[i].calmable).reduce((sum, wave) => sum + wave.share, 0)
+    expect(brutal.pace).toBeGreaterThan(normal.pace)
+    expect(jitterShare(brutal)).toBeGreaterThan(jitterShare(normal))
+    expect(brutal.waves.reduce((sum, wave) => sum + wave.share, 0)).toBeCloseTo(1)
+    expect(travel(brutal)).toBeGreaterThan(travel(normal))
+  })
+})
+
 describe('the bar on screen', () => {
   it('puts the marker at 0% on the left end, 50% in the middle and 100% on the right end', () => {
     expect(markerPlacement(-1)).toBe('0%')
@@ -86,6 +109,13 @@ describe('the bar on screen', () => {
     expect(gradient).toContain(`${yellowFrom}%`)
     expect(gradient).toContain(`${greenFrom}%`)
     expect(gradient.startsWith('linear-gradient(to right')).toBe(true)
+  })
+
+  it('paints a narrower green and yellow for a weapon with narrower zones', () => {
+    const gradient = barGradient({ greenHalfWidth: 0.1, yellowHalfWidth: 0.3 })
+    expect(gradient).toContain('45%')
+    expect(gradient).toContain('35%')
+    expect(gradient).not.toContain(`${50 - GREEN_HALF_WIDTH * 50}%`)
   })
 
   it('says when time is up', () => {

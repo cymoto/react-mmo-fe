@@ -9,7 +9,8 @@
  * - bonus: what it adds: attack, spellPower, miraclePower or armor.
  * - attackStat: the stat its hits use, if not Strength.
  * - range / minRange: how far and how close it can hit, in steps (both 1 if left out).
- * - parries: lets the holder parry hits (the arrow game).
+ * - parries: lets the holder parry hits (the arrow game). cantParry: the holder never can (the great hammer).
+ * - strikeDifficulty: how hard its melee strike game is, 'normal' if left out (see STRIKE_DIFFICULTIES in strikeGame.ts).
  * - counters: a counter attack: the holder hits back at a melee attacker (heroes only after
  *   parrying every arrow; see src/battle/counterAttack.ts). Light weapons and the lance and shield.
  * - cantMoveAndShoot: no attacking after walking in the same turn.
@@ -84,6 +85,20 @@ export const WEAPONS = {
     bonus: { attack: 2, miraclePower: 2 },
   },
   'great-axe': { name: 'Great axe', slot: 'weapon', price: 8_000, needs: { strength: 6 }, bonus: { attack: 7 } },
+  // A great hammer: a huge two-handed war hammer (n: "requires a fuck ton of strength... hard to hit
+  // with... does a fuck ton of dmg. it can't parry"). First guesses: Strength 10 to hold (starting
+  // stats roll 1 to 6, so only a trained-up hero can), +12 attack (the great axe has +7), 20,000
+  // copper (2 silver, the dearest weapon), the 'brutal' strike game (see src/config/strikeGame.ts),
+  // and no parrying. It doesn't counter attack either: it isn't a light weapon.
+  'great-hammer': {
+    name: 'Great hammer',
+    slot: 'weapon',
+    price: 20_000,
+    needs: { strength: 10 },
+    bonus: { attack: 12 },
+    strikeDifficulty: 'brutal',
+    cantParry: true,
+  },
   // These three used to be secondary weapons, carried to switch to in battle. Now
   // everyone carries one weapon, so they're ordinary weapons (same numbers and prices).
   'parrying-knife': {

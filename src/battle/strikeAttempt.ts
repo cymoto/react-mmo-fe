@@ -14,8 +14,22 @@
  * counts as a red (weak) hit. No strike at all (old callers) is a plain hit
  * at 1x, as before the strike game.
  * (The hit still rolls for a dodge as usual; the power goes on the damage in strike.ts.)
+ *
+ * Some weapons are harder to swing well (the great hammer): their strike
+ * difficulty (STRIKE_DIFFICULTIES in the config) narrows the green and yellow
+ * zones, which the rules judge with here, and the screen makes the marker
+ * faster and jumpier (see src/ui/battle/strikeSlider.ts).
  */
-import { GREEN_HALF_WIDTH, GREEN_POWER, RED_POWER, YELLOW_HALF_WIDTH, YELLOW_POWER } from '../config/strikeGame'
+import {
+  GREEN_HALF_WIDTH,
+  GREEN_POWER,
+  RED_POWER,
+  STRIKE_DIFFICULTIES,
+  YELLOW_HALF_WIDTH,
+  YELLOW_POWER,
+  type StrikeDifficulty,
+} from '../config/strikeGame'
+import { gearInfo, isGearId } from '../gear/gear'
 import { needsAim } from './aimAttempt'
 import type { BattleUnit } from './units'
 
@@ -45,18 +59,43 @@ export function needsStrike(unit: BattleUnit): boolean {
   return unit.side === 'party' && !needsAim(unit)
 }
 
+/** How far the green and yellow zones reach either side of the middle, for one strike (from -1 to 1, like positions). */
+export interface StrikeZones {
+  greenHalfWidth: number
+  yellowHalfWidth: number
+}
+
+/** The zones with a normal weapon (straight from the config). */
+const NORMAL_ZONES: StrikeZones = { greenHalfWidth: GREEN_HALF_WIDTH, yellowHalfWidth: YELLOW_HALF_WIDTH }
+
+/**
+ * How hard the unit's weapon is to swing well: its `strikeDifficulty` from the weapons config,
+ * or 'normal' for bare hands, most weapons, and a unit whose weapon is missing or unknown (older saves).
+ */
+export function strikeDifficultyOf(unit: BattleUnit): StrikeDifficulty {
+  const weapon = unit.weapon
+  if (!weapon || !isGearId(weapon)) return STRIKE_DIFFICULTIES.normal
+  return STRIKE_DIFFICULTIES[gearInfo(weapon).strikeDifficulty ?? 'normal']
+}
+
+/** The green and yellow zones for this unit's strikes: the normal ones, shrunk by their weapon's difficulty. */
+export function strikeZonesFor(unit: BattleUnit): StrikeZones {
+  const { greenScale, yellowScale } = strikeDifficultyOf(unit)
+  return { greenHalfWidth: GREEN_HALF_WIDTH * greenScale, yellowHalfWidth: YELLOW_HALF_WIDTH * yellowScale }
+}
+
 /** The zone of the bar at this place: green in the middle, yellow either side, red at the ends (and anywhere off the bar). */
-export function strikeZoneAt(position: number): StrikeZone {
+export function strikeZoneAt(position: number, zones: StrikeZones = NORMAL_ZONES): StrikeZone {
   const fromMiddle = Math.abs(position)
-  if (fromMiddle <= GREEN_HALF_WIDTH) return 'green'
-  if (fromMiddle <= YELLOW_HALF_WIDTH) return 'yellow'
+  if (fromMiddle <= zones.greenHalfWidth) return 'green'
+  if (fromMiddle <= zones.yellowHalfWidth) return 'yellow'
   return 'red'
 }
 
 /** How the unit's strike went, from what the screen sent (`strike`, checked here). A ranged or enemy attack is always a plain hit. */
 export function judgeStrike(unit: BattleUnit, strike: unknown): StrikeJudgement {
   if (!needsStrike(unit) || !strike || typeof strike !== 'object') return PLAIN_STRIKE
-  const zone = strikeZoneAt(readPosition(strike as Partial<StrikeAttempt>))
+  const zone = strikeZoneAt(readPosition(strike as Partial<StrikeAttempt>), strikeZonesFor(unit))
   return { zone, power: ZONE_POWER[zone] }
 }
 

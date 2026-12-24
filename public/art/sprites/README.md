@@ -290,6 +290,7 @@ row is the one it fights with, so make that one look good:
 | --- | --- | --- |
 | `dagger.png` | swing | idle, walk, swing, cast |
 | `great-axe.png` | swing | idle, walk, swing, cast |
+| `great-hammer.png` | swing | idle, walk, swing, cast |
 | `hand-crossbow.png` | shoot-gun | idle, walk, shoot-gun, cast |
 | `holy-mace.png` | swing | idle, walk, swing, cast |
 | `hunting-bow.png` | shoot-bow | idle, walk, shoot-bow, cast |

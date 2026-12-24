@@ -303,6 +303,40 @@ function greatAxe(canvas) {
   sparkle(canvas, 64, 6, 3)
 }
 
+/**
+ * A great hammer: a huge two-handed war hammer, bigger than the great axe. A long, thick
+ * haft with a leather grip and an iron butt cap, steel langets running down from the head,
+ * and a massive square steel head across the top: two flat striking faces, iron bands,
+ * rivets and a gold band round its middle.
+ */
+function greatHammer(canvas) {
+  const f = frame([14, 83], [50, 6])
+  // The haft, thicker than the axe's, up into the head.
+  canvas.line(f.at(0), f.at(70), 7, DARK_WOOD)
+  pen(canvas, f.at(3, 2), f.at(52, 2), WOOD.light)
+  // The iron butt cap and a long leather grip for two hands.
+  canvas.polygon(f.points([[-2, 5], [5, 5], [5, -5], [-2, -5]]), IRON)
+  canvas.polygon(f.points([[8, 4.5], [32, 4.5], [32, -4.5], [8, -4.5]]), LEATHER)
+  for (let t = 10; t < 32; t += 4) pen(canvas, ...f.points([[t, 4], [t + 2, -4]]), LEATHER.shade)
+  // Steel langets: strips bolted down the haft below the head, so it can't snap off.
+  canvas.polygon(f.points([[40, 4.5], [57, 4.5], [57, -4.5], [40, -4.5]]), DARK_STEEL)
+  for (const t of [44, 51]) canvas.ellipse(...f.at(t, 0), 1.4, 1.4, IRON, { edge: false })
+  // The head: one big square block of steel across the haft...
+  canvas.polygon(f.points([[58, 18], [78, 18], [78, -18], [58, -18]]), STEEL)
+  // ...with a flat striking face flaring out at each end, a shade darker, with a lit rim.
+  for (const side of [1, -1]) {
+    canvas.polygon(f.points([[55, side * 17], [81, side * 17], [81, side * 23], [55, side * 23]]), DARK_STEEL)
+    pen(canvas, ...f.points([[57, side * 22], [79, side * 22]]), STEEL.light)
+  }
+  // A gold band round the middle of the head, and rivets either side of it.
+  canvas.polygon(f.points([[58, 3], [78, 3], [78, -3], [58, -3]]), GOLD)
+  for (const side of [10, -10]) for (const t of [62, 74]) canvas.ellipse(...f.at(t, side), 1.3, 1.3, IRON, { edge: false })
+  // Shine along the lit top edge of the head.
+  pen(canvas, ...f.points([[77, 15], [77, 5]]), SHINE)
+  pen(canvas, ...f.points([[61, 14], [72, 14]]), STEEL.light)
+  sparkle(canvas, 58, 6, 3)
+}
+
 /** A musket: wooden stock, long steel barrel with gold bands, flintlock, trigger guard and a bayonet. */
 function musket(canvas) {
   const f = frame([8, 80], [66, 4])
@@ -497,6 +531,7 @@ const WEAPONS = {
   'oak-staff': oakStaff,
   'holy-mace': holyMace,
   'great-axe': greatAxe,
+  'great-hammer': greatHammer,
   musket,
   mortar,
   'parrying-knife': parryingKnife,
