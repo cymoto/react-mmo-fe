@@ -21,7 +21,7 @@ describe('event entries', () => {
 
   it('says which villains a family group is for', () => {
     const automatons = eventGroups().find((group) => group.title === 'Automatons')!
-    expect(automatons.intro).toBe('Only on quests whose villain brings automatons: Dr Warmachine')
+    expect(automatons.intro).toBe('Only on quests whose villain brings automatons: Dr Warmachine, Lich of Ehramast')
   })
 
   it('names the event by its title, with its picture', () => {
