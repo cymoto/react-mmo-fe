@@ -118,8 +118,22 @@ export function unitClasses(battle: Battle, unit: BattleUnit, selectedId: string
 }
 
 /** Where a unit's box sits on the board, as CSS percents of the board's size (so the board can be any width). */
-export function unitBox(tile: Tile, cols: number, rows: number): { left: string; top: string; width: string; height: string } {
-  return { left: `${(tile.x * 100) / cols}%`, top: `${(tile.y * 100) / rows}%`, width: `${100 / cols}%`, height: `${100 / rows}%` }
+export function unitBox(tile: Tile, cols: number, rows: number): { left: string; top: string; width: string; height: string; padding: string } {
+  return { left: `${(tile.x * 100) / cols}%`, top: `${(tile.y * 100) / rows}%`, width: `${100 / cols}%`, height: `${100 / rows}%`, padding: unitPadding(cols) }
+}
+
+/** How much of a tile, on each side, is left empty round a unit's sprite (0.02 = 2%). Small, so the sprite fills its tile. */
+const UNIT_PADDING_SHARE = 0.02
+
+/**
+ * The little gap round a unit's sprite, as CSS padding. CSS works out a % padding from the whole
+ * board's width (the box the unit sits in), not the unit's own, so the gap is a share of one tile
+ * divided out by the number of columns. (A fixed "1% 2%" in index.css used to be wider than half a
+ * tile on the 30-wide quest board, which left the sprites no room at all, so none showed.)
+ */
+function unitPadding(cols: number): string {
+  const share = `${(100 / cols) * UNIT_PADDING_SHARE}%`
+  return `${share} ${share}`
 }
 
 /** The number shown on an enemy: when it acts on the enemy turn (1 goes first). */

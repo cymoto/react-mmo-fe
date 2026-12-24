@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { allTiles, arrowPoints, enemyTurnNumber, highlightClass, isLyingAlly, parryKey, partyIndexOf, poolBars, tileClass, unitBox, unitClasses, unitsOnBoard, type Highlights } from '../boardLook'
 import { testBattle, testEnemy, testUnit } from '../../tests/fixtures'
+import { MAP_COLS, MAP_ROWS } from '../../../../config/terrain'
+import { AMBUSH_MAP_COLS, AMBUSH_MAP_ROWS, VILLAGE_MAP_COLS, VILLAGE_MAP_ROWS } from '../../../../config/fights'
 
 /** No highlights, unless a test adds some. */
 function highlights(overrides: Partial<Highlights> = {}): Highlights {
@@ -124,7 +126,26 @@ describe('unitClasses', () => {
 
 describe('unitBox', () => {
   it('places and sizes a unit by percent of the board', () => {
-    expect(unitBox({ x: 2, y: 1 }, 4, 2)).toEqual({ left: '50%', top: '50%', width: '25%', height: '50%' })
+    expect(unitBox({ x: 2, y: 1 }, 4, 2)).toMatchObject({ left: '50%', top: '50%', width: '25%', height: '50%' })
+  })
+
+  // CSS padding in % counts from the whole board's width, not the unit's. A fixed "2%" was fine on
+  // a small board but on the 30-wide quest board it was wider than half a tile, so the sprite got
+  // no room at all and vanished (and on the 20-wide ambush board it was tiny). So the padding is
+  // worked out per board, as a share of one tile, and every board size must leave the sprite most of its tile.
+  it.each([
+    ['quest board', MAP_COLS, MAP_ROWS],
+    ['ambush board', AMBUSH_MAP_COLS, AMBUSH_MAP_ROWS],
+    ['village gate board', VILLAGE_MAP_COLS, VILLAGE_MAP_ROWS],
+    ['a tiny test board', 4, 2],
+  ])('leaves the sprite most of its tile on the %s', (_name, cols, rows) => {
+    const box = unitBox({ x: 0, y: 0 }, cols, rows)
+    const tileWidth = 100 / cols
+    const [vertical, horizontal] = box.padding.split(' ').map((part) => parseFloat(part))
+    const spriteWidth = tileWidth - 2 * horizontal
+    const spriteHeight = tileWidth - 2 * vertical
+    expect(spriteWidth / tileWidth).toBeGreaterThanOrEqual(0.9)
+    expect(spriteHeight / tileWidth).toBeGreaterThanOrEqual(0.9)
   })
 })
 

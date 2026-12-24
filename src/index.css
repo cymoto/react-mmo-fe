@@ -475,7 +475,7 @@ body {
 .unit {
   display: flex;
   flex-direction: column;
-  padding: 1% 2%;
+  /* Its padding is set per board in boardLook.ts (unitBox): a % here would count from the whole board's width. */
   transition: left 0.12s linear, top 0.12s linear;
 }
 
