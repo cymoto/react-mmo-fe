@@ -44,6 +44,9 @@ then `weapons/short-sword.png` on top of that. Because they're stacked, **every 
 drawn in exactly the same pose, frame by frame**, or the armor slides off the body and the
 sword floats away from the hand. The templates show you the pose for every frame.
 
+Garrison troops and bandits are drawn the same way as heroes: the body, their armor (or outfit),
+then their weapon.
+
 Leave a layer see-through anywhere it shouldn't cover the one below. For example, an armor
 sheet with an open helmet leaves the face empty so the body's face shows through.
 
@@ -250,7 +253,8 @@ Your PNG must follow every one of these, or it'll look wrong in the game:
 - **Hard pixels, no smoothing.** Use the pencil tool, not a soft brush, and turn off
   anti-aliasing. Every pixel should be fully one colour. If you scale anything, use
   "nearest neighbour".
-- **Exact size:** hero sheets **192 x 288**, enemy sheets **192 x 96**. Not 193, not 384, not 768.
+- **Exact size:** hero sheets **192 x 288**, enemy sheets **192 x 96** (the dragon's **192 x 144**),
+  effect sheets their own size (section 8). Not 193, not 384, not 768.
   Export at **100% / 1x**.
 - **Exact file name,** all lower case, from the lists below. Armor and weapons use
   **dashes** (`plate-armor`); enemies use **underscores** (`armored_skeleton`).
@@ -263,27 +267,32 @@ Your PNG must follow every one of these, or it'll look wrong in the game:
 | Body (every hero) | `public/art/sprites/custom/body.png` | 192 x 288 |
 | Armor | `public/art/sprites/custom/armor/<id>.png` | 192 x 288 |
 | Weapon | `public/art/sprites/custom/weapons/<id>.png` | 192 x 288 |
-| Enemy | `public/art/sprites/custom/enemies/<id>.png` | 192 x 96 |
+| Enemy | `public/art/sprites/custom/enemies/<id>.png` | 192 x 96 (the dragon: 192 x 144) |
 | Effect (arrows, spells, slashes) | `public/art/sprites/custom/effects/<id>.png` | depends on the effect, see section 8 |
 
-Create the `armor`, `weapons` or `enemies` folder inside `custom/` if it isn't there yet.
+Create the `armor`, `weapons`, `enemies` or `effects` folder inside `custom/` if it isn't there yet.
 A custom file always wins over the placeholder with the same name. You only need to make the
 ones you want to replace; everything else keeps its placeholder.
 
 ### Every name you can use
 
-**Armor** (`custom/armor/`):
+**Armor** (`custom/armor/`). The last five are never sold: bandits and the pirate troop wear them.
 
-| File name |
-| --- |
-| `chain-mail.png` |
-| `cleric-robes.png` |
-| `combat-suit.png` |
-| `leather-armor.png` |
-| `mage-robe.png` |
-| `padded-vest.png` |
-| `plate-armor.png` |
-| `scholar-robes.png` |
+| File name | Who wears it |
+| --- | --- |
+| `chain-mail.png` | heroes (bought at the armory) and some troops |
+| `cleric-robes.png` | heroes (bought at the armory) and some troops |
+| `combat-suit.png` | heroes (bought at the armory) and some troops |
+| `leather-armor.png` | heroes (bought at the armory) and some troops |
+| `mage-robe.png` | heroes (bought at the armory) and some troops |
+| `padded-vest.png` | heroes (bought at the armory) and some troops |
+| `plate-armor.png` | heroes (bought at the armory) and some troops |
+| `scholar-robes.png` | heroes (bought at the armory) and some troops |
+| `bandit-jerkin.png` | bandits (a ragged jerkin, a bandana over the face) |
+| `bandit-scout-wrap.png` | bandits (a hooded scout's wrap) |
+| `bandit-scrap-mail.png` | bandits (scrap mail) |
+| `bandit-shadow-suit.png` | bandits (a shadow suit) |
+| `pirate-garb.png` | the pirate mercenary troop. Bare-chested: this layer paints tanned skin over the body's shirt and face, so draw the skin too. |
 
 **Weapons** (`custom/weapons/`). A weapon sheet is the same 192 x 288 size as the others, but
 you only draw **idle, walk, cast and its own attack row**. Leave its other attack rows empty
@@ -326,6 +335,7 @@ The same list is in [`layout.json`](layout.json) under `"weapons"` (`row` and `r
 | `club_troll.png` |
 | `fire_drake.png` |
 | `dr_warmachine.png` (a quest villain with its own picture: a steam train with a turret cannon) |
+| `dragon.png` (Naeruhn, the dragon boss: **192 x 144**, 3 rows, see section 2) |
 | `giant_spider.png` |
 | `golem.png` |
 | `golem_guardian.png` |
@@ -333,6 +343,7 @@ The same list is in [`layout.json`](layout.json) under `"weapons"` (`row` and `r
 | `grave_worm.png` |
 | `ice_drake.png` |
 | `ice_wizard.png` |
+| `lich.png` (the Lich of Ehramast, a boss) |
 | `mounted_skeleton.png` |
 | `mounted_troll.png` |
 | `mounted_undead_knight.png` |
@@ -345,6 +356,7 @@ The same list is in [`layout.json`](layout.json) under `"weapons"` (`row` and `r
 | `skeleton_rifleman.png` |
 | `skeleton.png` |
 | `spearman.png` |
+| `thrall.png` (the corpses the Lich raises) |
 | `troll_mortarman.png` |
 | `undead_knight.png` |
 | `wraith.png` |
@@ -467,7 +479,7 @@ git push
 | What you see | Why | Fix |
 | --- | --- | --- |
 | `check-sprites` says the size is wrong (like 384 x 576 or 768 x 960) | You exported at 2x or 4x. | Export again at 100% / 1x. |
-| `check-sprites` says the size is wrong (like 200 x 250) | The canvas is the wrong size. | Resize the canvas (not the picture) to 192 x 288 (or 192 x 96 for enemies), or start again from a template. |
+| `check-sprites` says the size is wrong (like 200 x 250) | The canvas is the wrong size. | Resize the canvas (not the picture) to the size in section 5, or start again from a template. |
 | `check-sprites` says it's not the name of a sheet | A typo, a capital letter, a space, or dashes and underscores mixed up. | Copy the name exactly from the lists above. Armor and weapons use `-`, enemies use `_`. |
 | Your sheet doesn't show up at all | It's in the wrong folder, or the site hasn't rebuilt yet. | Check the path in section 5. Restart `npm run dev`, or wait for the live site to finish rebuilding after the push. |
 | A white (or black) box around the character | The background isn't transparent. | Erase the background so it shows the checkerboard, or start from a template, then export again. |
@@ -475,7 +487,7 @@ git push
 | The edges look soft or blurry, with in-between colours | Smoothing / anti-aliasing was on, or the picture was scaled with smoothing. | Use the pencil tool, turn off anti-aliasing, and scale only with "nearest neighbour". |
 | The character jumps around or slides between frames | It's not lined up with the guide in every frame. | Match the head, hands and feet to the marks in every frame, and keep the feet on y = 45. |
 | The armor doesn't fit the body, or the sword floats | The layer isn't in the body's pose. | Draw over the template's pose in every frame, with the weapon grip on the red dot. |
-| The wrong animation plays (walking when it should swing) | The rows are in the wrong order. | Hero rows top to bottom: idle, walk, swing, shoot-bow, shoot-gun, cast. Enemy rows: idle, attack. |
+| The wrong animation plays (walking when it should swing) | The rows are in the wrong order. | Hero rows top to bottom: idle, walk, swing, shoot-bow, shoot-gun, cast. Enemy rows: idle, attack (the dragon then breathe). |
 | The hero faces left or the enemy faces right | Drawn facing the wrong way. | Flip the whole picture horizontally (look for Flip Horizontal in the Edit or Image menu), then check the hand marks again for heroes. |
 | Part of the character is cut off | It crosses the edge of its 48 x 48 frame. | Keep every frame inside its own box. Anything past the edge lands in the next frame instead. |
 
@@ -507,7 +519,7 @@ How it plays depends on the effect (the "How it plays" column):
 - **once, on each target / on the shooter / on the one acting:** the frames play **once**, start
   to end, centred on that fighter, then it's gone. Make frame 1 the start (a spark) and frame 4
   the end (fading smoke, a last twinkle).
-- **stretched across:** Lightning only. Draw the bolt **from the left edge to the right edge** of
+- **stretched across:** Lightning, Dr Warmachine's flamethrower and the dragon's breath. Draw it **from the left edge to the right edge** of
   the frame, through the middle. The game stretches the frame across the whole gap from the
   caster to the target (wider only, not taller), and loops the frames so it crackles.
 
@@ -539,7 +551,8 @@ Put your file at `public/art/sprites/custom/effects/<name>` (make the `effects` 
 | `barrier.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | The Barrier miracle: a shield of light around the target. |
 | `haste.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | The Haste spell: speed lines. |
 | `revive.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | The Revive miracle: rising light. |
-| `dark-orb.png` | 16 x 16 | 4 | **64 x 16** | flies | The necromancer's attack. A wraith's life drain sends it the other way, from each hero back to the wraith. |
+| `determination.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | The Determination miracle: a speech bubble whose "..." dots appear one by one. |
+| `dark-orb.png` | 16 x 16 | 4 | **64 x 16** | flies | The necromancer's and the Lich's attack. A wraith's life drain sends it the other way, from each hero back to the wraith. |
 | `holy-flash.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | The bone priest's blow. |
 | `slash.png` | 24 x 24 | 4 | **96 x 24** | once, on each target | Every melee hit: swords, axes, clubs, claws, the boss. |
 | `blast.png` | 48 x 48 | 4 | **192 x 48** | once, on the one acting | A powder keg blowing up (and a mortar shell landing). |
@@ -548,6 +561,8 @@ Put your file at `public/art/sprites/custom/effects/<name>` (make the `effects` 
 | `venom-bite.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | A poison drake's bite: jaws snap shut, then a splash of venom. |
 | `cannon-shell.png` | 24 x 24 | 4 | **96 x 24** | flies | Dr Warmachine's cannonball. `muzzle-flash` plays as it leaves, `blast` where it lands. |
 | `flame-jet.png` | 32 x 32 | 4 | **128 x 32** | stretched across | Dr Warmachine's flamethrower. Draw it edge to edge, thin at the left (the nozzle) and wide at the right. |
+| `claw-swipe.png` | 24 x 24 | 4 | **96 x 24** | once, on each target | The dragon's claws: three red streaks raked across. |
+| `flame-breath.png` | 32 x 32 | 4 | **128 x 32** | stretched across | The dragon's flame breath. Draw it edge to edge, narrow at the left (the jaws) and wide at the right. `fireball-burst` plays on each hero it burns. |
 | `hammer-impact.png` | 48 x 48 | 4 | **192 x 48** | once, on each target | The great hammer landing: a flash, cracks along the ground and a burst of dust. Draw it low in the frame (the bottom rows are the target's feet). |
 
 The same list (with every frame size and frame count) is in [`layout.json`](layout.json) under
@@ -576,13 +591,28 @@ drawing script too (`scripts/sprites/effects/<name>.mjs`, `frames`), run
 ## For whoever changes the code
 
 - The placeholders are drawn by `scripts/draw-sprite-sheets.mjs` (run `node scripts/draw-sprite-sheets.mjs`),
-  which also writes `layout.json`. The poses are in `scripts/sprites/frame.mjs`.
+  which also writes `layout.json` and then redraws the templates. The poses are in `scripts/sprites/frame.mjs`
+  and the body in `scripts/sprites/body.mjs`. Each armor, weapon, enemy and effect is one file in
+  `scripts/sprites/armor/`, `weapons/`, `enemies/` or `effects/` (shared bits in each folder's `parts/`),
+  found by the script by itself: to add one, copy a file there and run the script again. An enemy file
+  whose `rows` has more than idle and attack gets extra rows (the dragon's `breathe`).
+- Add `--preview` (`node scripts/draw-sprite-sheets.mjs --preview`) to also write an animated GIF of every
+  sheet to `/tmp/sprite-preview/` (or `SPRITE_PREVIEW_DIR`). It needs ImageMagick's `convert`; the code is in
+  `scripts/sprites/preview-gif.mjs`. The Info tab's Animations page plays every sheet in the game too.
+- The small still pictures (`public/art/enemies/`, `public/art/gear/` and so on) are not sprite sheets. They're
+  drawn by `scripts/draw-enemy-art.mjs`, `draw-weapon-art.mjs`, `draw-armor-art.mjs` and `draw-gear-art.mjs`,
+  with their parts in `scripts/enemy-art/`, `weapon-art/`, `armor-art/` and `gear-art/`.
+- Which sheet to show (custom or placeholder) and how to cut a frame out of it is in `src/sprites/spriteSheets.ts`;
+  `src/ui/art/sprites.ts` finds the custom files; `src/sprites/unitSprites.ts` picks a unit's layers and row;
+  `src/ui/battle/units/SpriteFigure.tsx` draws them. `npm run check-sprites` is `scripts/check-custom-sprites.mjs`
+  (its rules in `scripts/custom-sprites/checkSheet.mjs`).
 - The effect sheets are drawn by the same script from `scripts/sprites/effects/` (one file each:
   `id`, `frames`, `size` and `draw(canvas, frame)`). Which effect a weapon, enemy or spell uses, and
-  every effect's timing, is in `src/config/effects.ts`; `src/battle/sceneEffects.ts` picks it and
-  `src/ui/battle/SceneEffect.tsx` plays it over the fight card.
+  every effect's timing, is in `src/config/effects.ts`; `src/battle/scenes/sceneEffects.ts` picks it and
+  `src/ui/battle/effects/SceneEffect.tsx` plays it over the fight card.
 - The templates are drawn by `scripts/draw-sprite-templates.mjs` from the same poses and from
   `layout.json` (run `node scripts/draw-sprite-templates.mjs`; `draw-sprite-sheets.mjs` runs it at the end).
+  The marks, the per-enemy and per-effect templates and the PNG writer are in `scripts/sprite-templates/`.
   A test fails if any enemy or effect sheet has no template of the right size.
 - If the frame size, the rows or the poses ever change, redraw every sheet and the templates,
   and update this page.
