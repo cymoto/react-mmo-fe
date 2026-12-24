@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { ENEMIES } from '../../config/enemies'
+import { BOSSES, ENEMIES } from '../../config/enemies'
+import { STORY } from '../../quests/story/library'
 import { GEAR_IDS } from '../../gear/gear'
 import { SPELL_IDS } from '../../battle/spells'
 import { infoSections } from '../encyclopedia'
@@ -8,8 +9,26 @@ const sections = infoSections()
 const entry = (section: string, id: string) => sections.find((s) => s.id === section)!.entries.find((e) => e.id === id)!
 
 describe('infoSections', () => {
-  it('lists melee weapons, ranged weapons, armor, spells, miracles, garrison troops and enemies', () => {
-    expect(sections.map((s) => s.title)).toEqual(['Melee weapons', 'Ranged weapons', 'Armor', 'Spells', 'Miracles', 'Garrison troops', 'Enemies'])
+  it('lists attributes, melee weapons, ranged weapons, armor, spells, miracles, garrison troops, enemies, bosses and quest events', () => {
+    expect(sections.map((s) => s.title)).toEqual([
+      'Attributes',
+      'Melee weapons',
+      'Ranged weapons',
+      'Armor',
+      'Spells',
+      'Miracles',
+      'Garrison troops',
+      'Enemies',
+      'Bosses',
+      'Quest events',
+    ])
+  })
+
+  it('lists every boss in BOSSES and every quest event, the events in groups', () => {
+    expect(sections.find((s) => s.id === 'bosses')!.entries.map((e) => e.id)).toEqual(Object.keys(BOSSES))
+    const events = sections.find((s) => s.id === 'events')!
+    const eventIds = events.groups!.flatMap((group) => group.entries.map((e) => e.id))
+    for (const event of STORY.events) expect(eventIds).toContain(`event-${event.id}`)
   })
 
   it('lists every garrison troop with its gear, battle numbers, price and upkeep', () => {

@@ -1,6 +1,7 @@
 /**
  * Encyclopedia entries for every kind of enemy, and the line that explains
- * challenge rating above them.
+ * challenge rating above them. The boss entries (bossEntries.ts) reuse the
+ * movement, special and behaviour lines, so a boss reads like any other enemy.
  */
 import { DODGE_PER_AGILITY } from '../config/combat'
 import { DEFAULT_CHALLENGE_RATING, DEFENSE_PER_CR, HP_GROWTH_PER_CR, POWER_PER_CR } from '../config/challengeRating'
@@ -40,7 +41,7 @@ function enemyFightingFact(stats: EnemyStats): string {
 }
 
 /** How far it walks and hits, and how its Agility helps it dodge. */
-function enemyMovementFact(stats: EnemyStats): string {
+export function enemyMovementFact(stats: EnemyStats): string {
   const dodgePercent = Math.round(DODGE_PER_AGILITY * 100)
   return `Moves ${stats.move} · Range ${enemyRangeText(stats)} · Agility ${stats.agility} (dodges ${dodgePercent}% of physical hits for each point it has over the attacker)`
 }
@@ -51,7 +52,7 @@ function enemyRangeText(stats: EnemyStats): string {
 }
 
 /** Only the facts that apply to this kind: its class, ability, shooting rule, spells, and the chaos siren's walking and resting. */
-function enemySpecialFacts(stats: EnemyStats): string[] {
+export function enemySpecialFacts(stats: EnemyStats): string[] {
   const facts: string[] = []
   if (stats.enemyClass) facts.push(`Class: ${stats.enemyClass}`)
   if (stats.ability) facts.push(`Ability: ${describeAbility(stats.ability)}`)
@@ -72,6 +73,6 @@ function restFact(): string {
 }
 
 /** "Behaves: ..." with what each of its AI tags makes it do. */
-function enemyBehaviourFact(stats: EnemyStats): string {
+export function enemyBehaviourFact(stats: EnemyStats): string {
   return `Behaves: ${stats.tags.map((tag) => TAG_DESCRIPTIONS[tag]).join(' ')}`
 }
