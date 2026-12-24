@@ -3,8 +3,8 @@
  * temple, quests, grid battles and enemy AI (see ../saveUpgrades.ts for how
  * the steps run, one version at a time).
  */
-import { startingBrain } from '../../battle/ai/brain'
-import { ENEMIES } from '../../battle/enemies'
+import { startingBrain } from '../../../battle/ai/brain'
+import { ENEMIES } from '../../../battle/enemies'
 import { eachRecord, eachUnit, isRecord, numberOr, upgradeBattle, type SaveData } from '../saveData'
 
 /** Version 2 added buildings and away earnings. Old saves own no buildings yet. */

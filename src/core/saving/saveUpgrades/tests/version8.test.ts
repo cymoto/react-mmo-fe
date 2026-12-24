@@ -4,10 +4,10 @@
  */
 import { describe, expect, it } from 'vitest'
 import { readSave } from '../../saveFormat'
-import { makeTestAdventurer } from '../../../heroes/tests/testAdventurer'
-import { makeTestBattle } from '../../../battle/tests/testBattle'
-import { makeTestUnit } from '../../../battle/tests/testUnit'
-import { gameOnQuest } from '../../tests/gameOnQuest'
+import { makeTestAdventurer } from '../../../../heroes/tests/testAdventurer'
+import { makeTestBattle } from '../../../../battle/tests/testBattle'
+import { makeTestUnit } from '../../../../battle/tests/testUnit'
+import { gameOnQuest } from '../../../tests/gameOnQuest'
 
 describe('upgrading a save to version 8 (learned spells, armor weights, parrying)', () => {
   it('upgrades a version 7 save (from before learned spells and parrying)', () => {

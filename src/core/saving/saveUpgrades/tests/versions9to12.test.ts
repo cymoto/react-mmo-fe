@@ -4,11 +4,11 @@
  */
 import { describe, expect, it } from 'vitest'
 import { readSave } from '../../saveFormat'
-import { createNewGame, SAVE_VERSION } from '../../gameState'
-import { makeTestAdventurer } from '../../../heroes/tests/testAdventurer'
-import { makeTestBattle } from '../../../battle/tests/testBattle'
-import { makeTestUnit } from '../../../battle/tests/testUnit'
-import { gameOnQuest } from '../../tests/gameOnQuest'
+import { createNewGame, SAVE_VERSION } from '../../../gameState'
+import { makeTestAdventurer } from '../../../../heroes/tests/testAdventurer'
+import { makeTestBattle } from '../../../../battle/tests/testBattle'
+import { makeTestUnit } from '../../../../battle/tests/testUnit'
+import { gameOnQuest } from '../../../tests/gameOnQuest'
 
 describe('upgrading a save to versions 9 to 12 (no Charisma, the musket, lakes, the mortar)', () => {
   it('upgrades a version 8 save (from before Charisma was taken out)', () => {

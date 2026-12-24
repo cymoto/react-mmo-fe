@@ -1,7 +1,7 @@
 /**
  * Upgrading old saves: each save version added something, so an old save is
  * brought up to date one version at a time (1 to 2, 2 to 3, and so on) until
- * it matches SAVE_VERSION (see gameState.ts). Only saveFormat.ts uses this.
+ * it matches SAVE_VERSION (see core/gameState.ts). Only saveFormat.ts uses this.
  *
  * This file only lists the steps and runs them in order. Each step lives in
  * the saveUpgrades/ folder, grouped by the versions it covers (version30.ts

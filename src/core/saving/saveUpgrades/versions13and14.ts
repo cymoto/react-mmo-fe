@@ -3,11 +3,11 @@
  * secondary weapon slot and enemy abilities (see ../saveUpgrades.ts for how
  * the steps run, one version at a time).
  */
-import { ENEMIES } from '../../battle/enemies'
-import { emptySupplies } from '../../map/resources'
-import { newWorldMap } from '../../map/worldMap'
-import { MAP_SEED_MIX } from '../gameState'
-import { SeededDice } from '../random'
+import { ENEMIES } from '../../../battle/enemies'
+import { emptySupplies } from '../../../map/resources'
+import { newWorldMap } from '../../../map/worldMap'
+import { MAP_SEED_MIX } from '../../gameState'
+import { SeededDice } from '../../random'
 import { eachRecord, isRecord, numberOr, withBattle, type SaveData } from '../saveData'
 
 /**

@@ -6,7 +6,7 @@
  * clock last ticked. That way playing on a phone, then a laptop, picks up
  * where you left off. On a tie, keep this browser's.
  */
-import type { GameState } from './gameState'
+import type { GameState } from '../gameState'
 
 /** The save to play: whichever of the two was played last, or the one that exists. Null when there's neither. */
 export function pickNewerSave(browser: GameState | null, online: GameState | null): GameState | null {

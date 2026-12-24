@@ -17,7 +17,7 @@ import { STARTING_COPPER } from '../config/startingGame'
 
 /**
  * Bump this when the shape of GameState changes, so old saves can be upgraded
- * (see saveFormat.ts). Version 2 added buildings and away earnings.
+ * (see saving/saveFormat.ts). Version 2 added buildings and away earnings.
  * Version 3 added the seed, the roster and the inn's recruits.
  * Version 4 added the stash, and gear, deities and starting stats on adventurers.
  * Version 5 added the quest board, the quest under way and the last quest's result.
@@ -111,7 +111,7 @@ export interface GameState {
 /**
  * Mixed into the game's seed to give the world map and the mail their own
  * dice. Any fixed numbers work, but they must never change: old saves made
- * their maps and inboxes with them (see saveUpgrades.ts).
+ * their maps and inboxes with them (see saving/saveUpgrades.ts).
  * ("^" is XOR: it flips some bits of the seed, giving a different but still fixed seed.)
  */
 export const MAP_SEED_MIX = 0x5eed

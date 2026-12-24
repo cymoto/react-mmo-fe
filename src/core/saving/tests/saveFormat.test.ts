@@ -4,9 +4,9 @@
  */
 import { describe, expect, it } from 'vitest'
 import { readSave, writeSave } from '../saveFormat'
-import { createNewGame } from '../gameState'
-import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
-import { gameOnQuest } from './gameOnQuest'
+import { createNewGame } from '../../gameState'
+import { makeTestAdventurer } from '../../../heroes/tests/testAdventurer'
+import { gameOnQuest } from '../../tests/gameOnQuest'
 
 describe('save format', () => {
   it('reads back exactly what it wrote', () => {

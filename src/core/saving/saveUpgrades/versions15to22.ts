@@ -3,7 +3,7 @@
  * secondary weapons, the map's tally, Haste, Ice Wall and forests (see
  * ../saveUpgrades.ts for how the steps run, one version at a time).
  */
-import { emptyTally } from '../../map/worldMap'
+import { emptyTally } from '../../../map/worldMap'
 import { eachRecord, eachUnit, eachVillage, isRecord, upgradeBattle, withBattleMap, type SaveData } from '../saveData'
 
 /** Version 15 added the Barrier miracle. In a battle under way, nobody has a Barrier up yet. */

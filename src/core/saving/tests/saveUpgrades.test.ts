@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { upgradeOldSave } from '../saveUpgrades'
-import { createNewGame, SAVE_VERSION } from '../gameState'
+import { createNewGame, SAVE_VERSION } from '../../gameState'
 
 describe('upgrading old saves', () => {
   it('passes anything that is not a save through untouched', () => {

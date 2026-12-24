@@ -3,9 +3,9 @@
  * lines, mail, quest consequences and challenge ratings (see
  * ../saveUpgrades.ts for how the steps run, one version at a time).
  */
-import { DEFAULT_CHALLENGE_RATING } from '../../config/challengeRating'
-import { newInbox } from '../../mail/inbox'
-import { MAIL_SEED_MIX } from '../gameState'
+import { DEFAULT_CHALLENGE_RATING } from '../../../config/challengeRating'
+import { newInbox } from '../../../mail/inbox'
+import { MAIL_SEED_MIX } from '../../gameState'
 import { eachRecord, eachVillage, hasVillageList, isRecord, numberOr, type SaveData } from '../saveData'
 
 /** Version 23 added village moods (festivals, sicknesses, grateful villages). Every village starts in none. */

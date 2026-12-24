@@ -4,8 +4,8 @@
  */
 import { describe, expect, it } from 'vitest'
 import { readSave } from '../../saveFormat'
-import { createNewGame, SAVE_VERSION } from '../../gameState'
-import { makeTestAdventurer } from '../../../heroes/tests/testAdventurer'
+import { createNewGame, SAVE_VERSION } from '../../../gameState'
+import { makeTestAdventurer } from '../../../../heroes/tests/testAdventurer'
 
 describe('upgrading a save to version 29 (the lance and shield)', () => {
   it('upgrades a version 28 save: every sword and shield becomes a lance and shield', () => {

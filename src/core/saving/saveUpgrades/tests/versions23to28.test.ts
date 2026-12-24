@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { readSave } from '../../saveFormat'
-import { createNewGame, SAVE_VERSION } from '../../gameState'
+import { createNewGame, SAVE_VERSION } from '../../../gameState'
 
 describe('upgrading a save to versions 23 to 28 (moods, bandit camps, event lines, mail, quest consequences, challenge ratings)', () => {
   it('upgrades a version 22 save: every village is in no mood', () => {

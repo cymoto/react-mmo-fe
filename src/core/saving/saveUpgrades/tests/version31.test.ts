@@ -4,8 +4,8 @@
  */
 import { describe, expect, it } from 'vitest'
 import { readSave } from '../../saveFormat'
-import { createNewGame, SAVE_VERSION } from '../../gameState'
-import { makeTestAdventurer } from '../../../heroes/tests/testAdventurer'
+import { createNewGame, SAVE_VERSION } from '../../../gameState'
+import { makeTestAdventurer } from '../../../../heroes/tests/testAdventurer'
 
 /** A saved battle with one hero holding a sword and carrying a hand crossbow, as version 30 saved it. */
 function oldBattle() {

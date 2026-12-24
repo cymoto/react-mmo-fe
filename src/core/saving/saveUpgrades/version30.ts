@@ -2,7 +2,7 @@
  * Save upgrade for version 30: garrison troops (see ../saveUpgrades.ts for
  * how the steps run, one version at a time).
  */
-import { noTroops } from '../../config/troops'
+import { noTroops } from '../../../config/troops'
 import { eachRecord, eachVillage, hasVillageList, isRecord, numberOr, type SaveData } from '../saveData'
 
 /**

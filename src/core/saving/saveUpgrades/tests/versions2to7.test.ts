@@ -4,11 +4,11 @@
  */
 import { describe, expect, it } from 'vitest'
 import { readSave } from '../../saveFormat'
-import { createNewGame, SAVE_VERSION } from '../../gameState'
-import { makeTestBattle } from '../../../battle/tests/testBattle'
-import { makeTestUnit } from '../../../battle/tests/testUnit'
-import { startingBrain } from '../../../battle/ai/brain'
-import { gameOnQuest } from '../../tests/gameOnQuest'
+import { createNewGame, SAVE_VERSION } from '../../../gameState'
+import { makeTestBattle } from '../../../../battle/tests/testBattle'
+import { makeTestUnit } from '../../../../battle/tests/testUnit'
+import { startingBrain } from '../../../../battle/ai/brain'
+import { gameOnQuest } from '../../../tests/gameOnQuest'
 
 describe('upgrading a save to versions 2 to 7 (buildings, the inn, the armory, quests, battles, enemy AI)', () => {
   it('upgrades a version 1 save (from before the shop) and keeps its copper', () => {

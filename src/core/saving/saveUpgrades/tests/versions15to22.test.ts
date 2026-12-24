@@ -4,8 +4,8 @@
  */
 import { describe, expect, it } from 'vitest'
 import { readSave } from '../../saveFormat'
-import { createNewGame, SAVE_VERSION } from '../../gameState'
-import { makeTestAdventurer } from '../../../heroes/tests/testAdventurer'
+import { createNewGame, SAVE_VERSION } from '../../../gameState'
+import { makeTestAdventurer } from '../../../../heroes/tests/testAdventurer'
 
 describe('upgrading a save to versions 15 to 22 (Barrier, stables, fight scenes, secondary weapons, the tally, Haste, Ice Wall, forests)', () => {
   it('upgrades a version 14 save: units in a battle under way have no Barrier', () => {

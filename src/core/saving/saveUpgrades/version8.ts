@@ -2,8 +2,8 @@
  * Save upgrade for version 8: learned spells, armor weights and parrying
  * (see ../saveUpgrades.ts for how the steps run, one version at a time).
  */
-import { isGearId, meetsNeeds } from '../../gear/gear'
-import type { Adventurer } from '../../heroes/adventurers'
+import { isGearId, meetsNeeds } from '../../../gear/gear'
+import type { Adventurer } from '../../../heroes/adventurers'
 import { eachRecord, eachUnit, isRecord, withBattle, type SaveData } from '../saveData'
 
 /**

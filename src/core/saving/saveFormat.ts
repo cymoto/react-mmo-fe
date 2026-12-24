@@ -5,7 +5,7 @@
  * Old saves are upgraded step by step (see saveUpgrades.ts): a version 1 save
  * becomes version 2, then version 3, and so on, until it matches SAVE_VERSION.
  */
-import { SAVE_VERSION, type GameState } from './gameState'
+import { SAVE_VERSION, type GameState } from '../gameState'
 import { isRecord, type SaveData } from './saveData'
 import { upgradeOldSave } from './saveUpgrades'
 

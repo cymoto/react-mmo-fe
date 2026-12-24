@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { readSave } from '../../saveFormat'
-import { createNewGame, SAVE_VERSION } from '../../gameState'
+import { createNewGame, SAVE_VERSION } from '../../../gameState'
 
 describe('upgrading a save to version 30 (garrison troops)', () => {
   it('upgrades a version 29 save: one garrison per village (extras refunded), troops on nobody, and no fights or upkeep yet', () => {

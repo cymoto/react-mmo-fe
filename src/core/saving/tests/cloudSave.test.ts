@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { pickNewerSave } from '../cloudSave'
-import { createNewGame } from '../gameState'
+import { createNewGame } from '../../gameState'
 
 describe('pickNewerSave', () => {
   const older = { ...createNewGame(1000), lastTickAt: 5_000 }
