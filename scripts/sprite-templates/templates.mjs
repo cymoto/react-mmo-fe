@@ -51,7 +51,7 @@ const GUIDE_COLORS = {
 // ---------------------------------------------------------------------------
 
 /** An empty (all see-through) grid. */
-function blankGrid(width, height, color = null) {
+export function blankGrid(width, height, color = null) {
   return Array.from({ length: height }, () => Array(width).fill(color))
 }
 
@@ -87,7 +87,7 @@ function ellipseOutline(plot, [cx, cy], rx, ry, color) {
 }
 
 /** The outline of a box from (x0, y0) to (x1, y1), both corners included. */
-function boxOutline(plot, x0, y0, x1, y1, color) {
+export function boxOutline(plot, x0, y0, x1, y1, color) {
   line(plot, [x0, y0], [x1, y0], color)
   line(plot, [x0, y1], [x1, y1], color)
   line(plot, [x0, y0], [x0, y1], color)

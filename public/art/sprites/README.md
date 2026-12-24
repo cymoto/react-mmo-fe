@@ -107,12 +107,16 @@ Use these. They're made to be painted over.
 | File | Size | What it's for |
 | --- | --- | --- |
 | [`templates/hero-template.png`](templates/hero-template.png) | 192 x 288 | Open this to draw a body, armor or weapon sheet. See-through, faint guide marks. |
-| [`templates/enemy-template.png`](templates/enemy-template.png) | 192 x 96 | Open this to draw an enemy sheet. See-through, faint guide marks. |
+| [`templates/enemy-template.png`](templates/enemy-template.png) | 192 x 96 | A plain 2-row enemy sheet with a person-sized figure. See-through, faint guide marks. |
 | [`templates/hero-template-guide.png`](templates/hero-template-guide.png) | big | The hero marks 4 times bigger, with labels. Keep it open next to your drawing. |
 | [`templates/enemy-template-guide.png`](templates/enemy-template-guide.png) | big | The enemy marks 4 times bigger, with labels. |
+| [`templates/enemies/<id>.png`](templates/enemies/) | that enemy's sheet size | **One per enemy** (`lich.png`, `dragon.png`, ...). The exact size and rows of that enemy's sheet (the dragon's has its 3rd `breathe` row), the guide lines, and the current placeholder drawn faintly underneath to trace over. The row names and the enemy's name are written in the first frame. |
+| [`templates/effects/<id>.png`](templates/effects/) | that effect's sheet size | **One per effect** (`arrow.png`, `fireball.png`, ...), the same way: exact size, frame edges, a dotted cross through the middle of each frame, and the placeholder faint underneath. |
+| [`templates/effect-16.png`](templates/effect-16.png), [`-24`](templates/effect-24.png), [`-32`](templates/effect-32.png), [`-48`](templates/effect-48.png) | 64 x 16, 96 x 24, 128 x 32, 192 x 48 | A blank effect sheet of each frame size, for a brand new effect. |
 
-You can also start from the placeholder sheet you're replacing (for example `armor/plate-armor.png`)
-and paint over that. It's already the right size and in the right poses.
+For an enemy or an effect, use its own template from `templates/enemies/` or `templates/effects/`:
+it's already the right size and shows what's there now. There's one for every sheet in
+[`layout.json`](layout.json), and they're redrawn whenever the placeholders are.
 
 ### Hero guide
 
@@ -367,7 +371,9 @@ The easiest way: **open the template PNG itself** in your app (File > Open, or I
 The canvas is then already the right size.
 
 - Body, armor or weapon sheet: open `templates/hero-template.png` (192 x 288).
-- Enemy sheet: open `templates/enemy-template.png` (192 x 96).
+- Enemy sheet: open that enemy's own template, `templates/enemies/<id>.png` (for example
+  `templates/enemies/lich.png`), or the plain `templates/enemy-template.png` (192 x 96).
+- Effect sheet: open `templates/effects/<id>.png`, or `templates/effect-<size>.png` for a new one.
 
 If you'd rather start from a blank canvas, make a new picture that is **192 wide and 288 tall**
 (or 192 x 96 for an enemy), with a **transparent** background, then import the template into it.
@@ -574,7 +580,8 @@ drawing script too (`scripts/sprites/effects/<name>.mjs`, `frames`), run
   `id`, `frames`, `size` and `draw(canvas, frame)`). Which effect a weapon, enemy or spell uses, and
   every effect's timing, is in `src/config/effects.ts`; `src/battle/sceneEffects.ts` picks it and
   `src/ui/battle/SceneEffect.tsx` plays it over the fight card.
-- The templates are drawn by `scripts/draw-sprite-templates.mjs` from the same poses
-  (run `node scripts/draw-sprite-templates.mjs`).
+- The templates are drawn by `scripts/draw-sprite-templates.mjs` from the same poses and from
+  `layout.json` (run `node scripts/draw-sprite-templates.mjs`; `draw-sprite-sheets.mjs` runs it at the end).
+  A test fails if any enemy or effect sheet has no template of the right size.
 - If the frame size, the rows or the poses ever change, redraw every sheet and the templates,
   and update this page.

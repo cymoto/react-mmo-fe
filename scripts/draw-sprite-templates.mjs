@@ -5,25 +5,39 @@
  *   put it on its own layer, and paint on a layer above it.
  * - hero-template-guide.png and enemy-template-guide.png: the same marks 4
  *   times bigger, with labels and a legend, to read while you draw.
+ * - enemies/<kind>.png: one per enemy sheet, its exact size and rows (extra
+ *   rows like the dragon's "breathe" included), with that enemy's current
+ *   placeholder drawn faintly underneath to trace over.
+ * - effects/<id>.png: the same for every effect sheet.
+ * - effect-<size>.png: a blank template for each effect frame size.
  * Run it with:  node scripts/draw-sprite-templates.mjs
+ * (scripts/draw-sprite-sheets.mjs runs it at the end, so the templates follow the placeholders.)
  *
- * The marks themselves are drawn in scripts/sprite-templates/templates.mjs.
+ * Which templates there are comes from public/art/sprites/layout.json; the
+ * marks are drawn in scripts/sprite-templates/templates.mjs and sheetTemplates.mjs.
  */
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { toPng } from './sprite-templates/png.mjs'
-import { enemyGuide, enemyTemplate, heroGuide, heroTemplate } from './sprite-templates/templates.mjs'
+import { fromPng, toPng } from './sprite-templates/png.mjs'
+import { templateFiles } from './sprite-templates/sheetTemplates.mjs'
 
-const OUT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'art', 'sprites', 'templates')
+const SPRITES_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'art', 'sprites')
+const OUT_DIR = join(SPRITES_DIR, 'templates')
 
-const PICTURES = {
-  'hero-template.png': heroTemplate,
-  'enemy-template.png': enemyTemplate,
-  'hero-template-guide.png': heroGuide,
-  'enemy-template-guide.png': enemyGuide,
+/** A placeholder sheet as a grid of colours, or null when there isn't one. */
+function readPlaceholder(path) {
+  if (!path || !existsSync(join(SPRITES_DIR, path))) return null
+  return fromPng(readFileSync(join(SPRITES_DIR, path)))
 }
 
-mkdirSync(OUT_DIR, { recursive: true })
-for (const [name, draw] of Object.entries(PICTURES)) writeFileSync(join(OUT_DIR, name), toPng(draw()))
-console.log(`Drew ${Object.keys(PICTURES).length} sprite templates into public/art/sprites/templates/.`)
+const layout = JSON.parse(readFileSync(join(SPRITES_DIR, 'layout.json'), 'utf8'))
+const files = templateFiles(layout)
+
+// Clear the per-sheet folders first, so a removed enemy or effect doesn't leave an old template behind.
+for (const folder of ['enemies', 'effects']) rmSync(join(OUT_DIR, folder), { recursive: true, force: true })
+for (const { path, placeholder, draw } of files) {
+  mkdirSync(dirname(join(OUT_DIR, path)), { recursive: true })
+  writeFileSync(join(OUT_DIR, path), toPng(draw(readPlaceholder(placeholder))))
+}
+console.log(`Drew ${files.length} sprite templates into public/art/sprites/templates/.`)
