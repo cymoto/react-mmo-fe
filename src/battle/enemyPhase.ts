@@ -20,7 +20,9 @@
  * at the start of its turn, a wraith drains every hero near it instead of
  * attacking, a powder keg blows up instead of hitting, Dr Warmachine
  * fires twice, with its gun or, up close, its flamethrower (see warMachine.ts),
- * and the dragon boss breathes fire on the biggest group of heroes (see flameBreath.ts).
+ * the dragon boss breathes fire on the biggest group of heroes (see flameBreath.ts),
+ * and the Lich of Ehramast raises thralls around it after it walks, then attacks
+ * as usual (see summon.ts). The new thralls first act on the next enemy turn.
  *
  * An enemy priest heals instead of hitting when an ally is badly hurt, and
  * a hit on an adventurer with a lance and shield pauses the turn for the
@@ -47,6 +49,7 @@ import { canCast } from './spells'
 import { castOnTarget } from './spellCasting'
 import { breatheFire } from './flameBreath'
 import { strike } from './strike'
+import { raiseThralls } from './summon'
 import { isWarMachine, warMachineVolley } from './warMachine'
 import type { BattleUnit } from './units'
 
@@ -90,14 +93,19 @@ export function enemiesAct(battle: Battle, queue: readonly string[], notes: Turn
 // One enemy's turn
 // ---------------------------------------------------------------------------
 
-/** One enemy does what its AI decided: walk, remember its mode, then heal, hit, or wait for a parry. */
+/**
+ * One enemy does what its AI decided: walk, remember its mode, raise the dead (the lich),
+ * then heal, hit, or wait for a parry.
+ */
 function enemyAct(battle: Battle, enemyId: string, dice: SeededDice, notes: TurnNotes, enemiesLeft: string[]): Battle {
   if (findUnit(battle, enemyId)!.hp <= 0) return battle
   const healed = regenerateFirst(battle, enemyId)
   const enemy = findUnit(healed, enemyId)!
   const plan = decideTurn(healed, enemyId, slowedMoveRange(enemy, notes))
   const { battle: walked, enemy: afterWalking } = walkAndRemember(healed, enemy, plan)
-  const acted = carryOutPlan(walked, afterWalking, plan, dice, notes, enemiesLeft)
+  // The lich raises its thralls where it now stands, before it attacks (so a parry pause can't skip it).
+  const summoned = raiseThralls(walked, enemyId)
+  const acted = carryOutPlan(summoned, afterWalking, plan, dice, notes, enemiesLeft)
   return restAtTurnEnd(acted, enemyId, deedsOf(enemy, plan))
 }
 

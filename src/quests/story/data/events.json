@@ -6143,6 +6143,169 @@
       ],
       "setup": "Each shot shakes loose a little shower of gravel.",
       "aftermath": "Craters dot the road behind the party."
+    },
+    {
+      "id": "thrall_herald",
+      "title": "Thrall herald",
+      "mood": "dusk",
+      "timeOfDay": "night",
+      "image": "herald",
+      "kind": "obstacle",
+      "tags": [
+        "undead",
+        "lich"
+      ],
+      "family": "thralls",
+      "bosses": [
+        "lich"
+      ],
+      "text": "A thrall shambles out onto {path}, grey-green skin hanging off its bones, a sealed letter stuck to its rags. It stops in front of {voter} and groans. {villain} invites you to join the dead.",
+      "choices": [
+        {
+          "label": "Accept the challenge",
+          "tags": [
+            "honor",
+            "brave"
+          ],
+          "chosen": [
+            "The thrall turns and shuffles off the way it came. {villain} will be waiting, and doesn't think much of you.",
+            {
+              "spawn": "thrall",
+              "count": 1
+            },
+            {
+              "boss": -15
+            }
+          ],
+          "outvoted": [
+            "{voter} keeps the letter, holding it by one corner."
+          ]
+        },
+        {
+          "label": "Put it back in the ground",
+          "tags": [
+            "bold"
+          ],
+          "chosen": [
+            "{voters} cut it down before it takes another step. One fewer corpse to face, and {villain} will be furious.",
+            {
+              "remove": "thrall",
+              "count": 1
+            },
+            {
+              "boss": 10
+            },
+            {
+              "enemyAttack": 10
+            }
+          ],
+          "outvoted": [
+            "{voter} wipes the blade on the grass."
+          ]
+        },
+        {
+          "label": "Bless the body and lay it to rest",
+          "tags": [
+            "holy",
+            "mercy"
+          ],
+          "requires": {
+            "stat": "FAI",
+            "atLeast": 5
+          },
+          "chosen": [
+            "{best_FAI} says the old words over it. The thrall sighs and lies down for good, and the lich's hold on its other servants slips a little.",
+            {
+              "enemyHp": -10
+            }
+          ],
+          "outvoted": [
+            "{voter} mutters a short prayer of their own."
+          ]
+        }
+      ],
+      "setup": "The letter's wax seal is a crown over a glowing stone.",
+      "aftermath": "A trail of loose earth leads back toward {villain}'s lands."
+    },
+    {
+      "id": "open_graves",
+      "title": "Open graves",
+      "mood": "night",
+      "timeOfDay": "night",
+      "image": "gravedigger",
+      "kind": "obstacle",
+      "tags": [
+        "undead",
+        "lich",
+        "cursed"
+      ],
+      "family": "thralls",
+      "weight": 2,
+      "forbids": [
+        "settlement"
+      ],
+      "text": "Fresh graves gape open across {spot}. Something is still digging its way out of the last one, groaning.",
+      "choices": [
+        {
+          "label": "Fill the graves back in",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "{voters} shovel earth over the graves until the groaning stops. It takes all night, but nothing else crawls out.",
+            {
+              "hurt": 4,
+              "to": "party"
+            },
+            {
+              "fight": "headstart"
+            }
+          ],
+          "outvoted": [
+            "{voter} leans on a shovel, aching."
+          ]
+        },
+        {
+          "label": "Fight whatever comes out",
+          "tags": [
+            "brave",
+            "bold"
+          ],
+          "chosen": [
+            "Two thralls drag themselves out and stagger after you. They are slow and soft, but they follow you all the way.",
+            {
+              "spawn": "thrall",
+              "count": 2
+            }
+          ],
+          "outvoted": [
+            "{voter} keeps glancing back at the graves."
+          ]
+        },
+        {
+          "label": "Sneak past before they wake",
+          "tags": [
+            "sneaky"
+          ],
+          "requires": {
+            "stat": "AGI",
+            "atLeast": 4
+          },
+          "chosen": [
+            "{best_AGI} leads the way between the graves without a sound. The dead never notice you go by.",
+            {
+              "buffNextBattle": "AGI",
+              "add": 1,
+              "to": "best_AGI"
+            }
+          ],
+          "outvoted": [
+            "{voter} holds their breath the whole way."
+          ]
+        }
+      ],
+      "setup": "The earth on each grave was turned from below.",
+      "aftermath": "Behind you, the last grave is still moving."
     }
   ],
   "places": [
@@ -6162,7 +6325,8 @@
     "the Rattling Bishop",
     "Mother Ossuary",
     "Dr Warmachine",
-    "Naeruhn"
+    "Naeruhn",
+    "Lich of Ehramast"
   ],
   "quests": [
     "the stolen bell of {place}",

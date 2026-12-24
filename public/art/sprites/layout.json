@@ -439,6 +439,7 @@
     "grave_worm",
     "ice_drake",
     "ice_wizard",
+    "lich",
     "mounted_skeleton",
     "mounted_troll",
     "mounted_undead_knight",
@@ -451,6 +452,7 @@
     "skeleton_rifleman",
     "skeleton",
     "spearman",
+    "thrall",
     "troll_mortarman",
     "undead_knight",
     "wraith"

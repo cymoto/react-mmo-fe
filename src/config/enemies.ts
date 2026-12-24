@@ -37,6 +37,7 @@ import type { EnemyAbility } from '../battle/abilities'
 import type { SpellId } from '../battle/spells'
 import type { Outfit } from '../battle/units'
 import { FLAME_BREATH_SIZE } from './dragon'
+import { MAX_LIVING_THRALLS, SUMMON_REACH, THRALL_KIND, THRALLS_PER_TURN } from './lich'
 
 export interface EnemyStats {
   name: string
@@ -231,6 +232,11 @@ export const ENEMIES: Record<string, EnemyStats> = {
     passesThroughUnits: true,
     restHeals: true,
   }),
+  // --- Thralls (the Lich of Ehramast's risen dead) ---
+  // A thrall: a fresh corpse the lich drags out of the ground, rotting grey-green skin in rags. It shambles
+  // (move 2) at the nearest hero and claws weakly: less HP, attack and defense than a plain skeleton, and
+  // too stiff to dodge. Dangerous only in numbers. Every number is a first guess.
+  thrall: enemy('Thrall', { hp: 8, attack: 2, defense: 0, resistance: 0, agility: 0, move: 2, ...behaves('brawler') }),
 }
 
 /** True if the text is the id of a real enemy kind. Quest files are plain data, so the rules check. */
@@ -261,6 +267,23 @@ export const BOSSES: Record<string, Partial<EnemyStats>> = {
   // over the 3 x 3 square next to it, see src/battle/flameBreath.ts). Its AI (the 'dragon' archetype) goes after the biggest group
   // of heroes (see src/battle/ai/biggestGroup.ts). All the numbers are first guesses.
   Naeruhn: { attack: 6, spellPower: 5, defense: 3, resistance: 3, agility: 1, move: 4, range: 1, ...behaves('dragon'), ability: { kind: 'flameBreath', size: FLAME_BREATH_SIZE } },
+  // --- The Lich of Ehramast (n asked for it) ---
+  // A robed skeletal sorcerer king. Each of its turns it raises thralls around it (its 'summon' ability, see
+  // src/battle/summon.ts; how many and the cap are in src/config/lich.ts), then throws dark magic from range
+  // (its spell power, against the hero's resistance). A shooter, so it keeps its distance behind its thralls,
+  // and 'vulnerable', so guards shield it. Frail in the body but hard to hurt with magic. Every number is a first guess.
+  'Lich of Ehramast': {
+    attack: 0,
+    spellPower: 5,
+    defense: 2,
+    resistance: 4,
+    agility: 1,
+    move: 3,
+    range: 3,
+    attackKind: 'magic',
+    ...behaves('shooter', ['vulnerable']),
+    ability: { kind: 'summon', summons: THRALL_KIND, perTurn: THRALLS_PER_TURN, maxLiving: MAX_LIVING_THRALLS, reach: SUMMON_REACH },
+  },
 }
 
 /** The weapon picture beside every boss on the grid (see weaponArt above). */
@@ -278,6 +301,8 @@ export const BOSS_PICTURES: Record<string, string> = {
   'Dr Warmachine': 'dr_warmachine',
   // Naeruhn, the dragon: drawn as a dragon.
   Naeruhn: 'dragon',
+  // The Lich of Ehramast: a robed skeleton with a crown and a glowing phylactery.
+  'Lich of Ehramast': 'lich',
 }
 
 /** The boss's HP: this much, plus BOSS_HP_PER_ADVENTURER for each adventurer in the battle. */
@@ -308,6 +333,9 @@ export const MINIONS_BY_TAG: Record<string, string[]> = {
   graves: ['bone_hound', 'skeleton', 'giant_spider', 'bone_hound', 'bone_priest', 'mounted_undead_knight', 'mounted_skeleton', 'chaos_siren'],
   // Naeruhn, the dragon: drakes and golems, with some skeletons.
   dragon: ['fire_drake', 'golem', 'skeleton', 'ice_drake', 'golem_guardian', 'poison_drake', 'skeleton_archer', 'golem_gunner', 'skeleton'],
+  // The Lich of Ehramast: thralls up front, with a mix of the dead it commands behind them
+  // (a priest, a bowman, a wraith and a knight to guard it).
+  lich: ['thrall', 'skeleton_archer', 'thrall', 'bone_priest', 'thrall', 'wraith', 'undead_knight', 'necromancer'],
 }
 
 /** Used when no tag of the villain has minions listed. */
