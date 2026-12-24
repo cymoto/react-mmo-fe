@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { BANDIT_CAMP_ROAD_RAID, CONVOY_EVERY_MS } from '../../config/map'
-import { createNewGame, type GameState } from '../../core/gameState'
-import { SeededDice } from '../../core/random'
+import { BANDIT_CAMP_ROAD_RAID, CONVOY_EVERY_MS } from '../../../config/map'
+import { createNewGame, type GameState } from '../../../core/gameState'
+import { SeededDice } from '../../../core/random'
 import { campQuestName, clearedCamp, rollBanditCamp } from '../banditCamps'
 import { roadRaidChance } from '../raids'
-import { advanceWorld } from '../worldClock'
-import { testVillage } from './testMap'
+import { advanceWorld } from '../../worldClock/worldClock'
+import { testVillage } from '../../tests/testMap'
 
 /** A new game where every village's road has a bandit camp. */
 function gameWithCampsEverywhere(): GameState {

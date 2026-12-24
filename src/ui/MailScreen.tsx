@@ -7,7 +7,7 @@
  *   shows the battle instead of the letters (see FightBattle.tsx).
  * - Each offer shows who sent it, what they give, what they want, and how
  *   long until they take it back, with Accept and Deny buttons.
- * The rules live in src/mail/ and src/map/fights.ts; this file only draws
+ * The rules live in src/mail/ and src/map/raids/fights.ts; this file only draws
  * them and sends the player's choice.
  */
 import { useEffect } from 'react'

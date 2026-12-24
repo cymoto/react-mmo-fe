@@ -1,7 +1,7 @@
 /**
  * Grid battle actions. Each of these acts on one battle: the quest's (give
  * `quest`, the quest's id) or a garrison fight's (give `fight`, the fight's
- * id, like "f2"; see map/fights.ts). When both are given, `fight` wins.
+ * id, like "f2"; see map/raids/fights.ts). When both are given, `fight` wins.
  */
 import type { Tile } from '../../battle/grid'
 import type { AimAttempt } from '../../battle/aimAttempt'

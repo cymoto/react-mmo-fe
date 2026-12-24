@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { newConvoy } from '../../../map/convoys'
+import { newConvoy } from '../../../map/convoys/convoys'
 import { emptyResources } from '../../../map/resources'
 import { gameWithFirstVillage, testVillage } from '../../../map/tests/testMap'
 import { campLabel, convoyLabel, convoyOrigin } from '../convoyText'

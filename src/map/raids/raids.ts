@@ -2,7 +2,7 @@
  * Raids: raiders can hit a village (each time its convoy is due to leave, every 30 minutes) or a convoy on its road.
  *
  * - A garrison makes both less likely: each of its levels keeps only 80% of the chance.
- *   A grateful village is raided less too (see villageMoods.ts), and a
+ *   A grateful village is raided less too (see map/villageMoods.ts), and a
  *   bandit camp on a road makes its convoys much likelier to be robbed (see banditCamps.ts).
  * - When a village is raided, its troops at home may beat the raiders off by
  *   themselves (defenseChance below). If they don't, the player fights it
@@ -13,12 +13,12 @@
  * What a village has stored no longer helps it beat off a raid: only troops do.
  * The numbers are in src/config/map.ts and src/config/garrison.ts.
  */
-import { AUTO_DEFENSE_MAX, AUTO_DEFENSE_PER_LEVEL, AUTO_DEFENSE_PER_TROOP, GARRISON_LEVEL_RAID_KEEP } from '../config/garrison'
-import { BANDIT_CAMP_ROAD_RAID, ROAD_RAID_CHANCE, VILLAGE_RAID_CHANCE } from '../config/map'
-import { TROOP_KINDS } from '../config/troops'
-import { garrisonLevel } from './garrison'
-import { moodRaids } from './villageMoods'
-import type { Village } from './villages'
+import { AUTO_DEFENSE_MAX, AUTO_DEFENSE_PER_LEVEL, AUTO_DEFENSE_PER_TROOP, GARRISON_LEVEL_RAID_KEEP } from '../../config/garrison'
+import { BANDIT_CAMP_ROAD_RAID, ROAD_RAID_CHANCE, VILLAGE_RAID_CHANCE } from '../../config/map'
+import { TROOP_KINDS } from '../../config/troops'
+import { garrisonLevel } from '../garrison/garrison'
+import { moodRaids } from '../villageMoods'
+import type { Village } from '../villages'
 
 /** The chance (0 to 1) raiders hit this village each time its convoy is due to leave (every 30 minutes). */
 export function villageRaidChance(village: Village): number {

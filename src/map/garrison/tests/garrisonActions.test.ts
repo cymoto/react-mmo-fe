@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { LOCAL_PLAYER, type Action } from '../../core/actions'
-import { applyAction } from '../../core/applyAction'
-import type { GameState } from '../../core/gameState'
-import { noTroops } from '../../config/troops'
-import { gameWithFirstVillage, testVillage } from './testMap'
+import { LOCAL_PLAYER, type Action } from '../../../core/actions'
+import { applyAction } from '../../../core/applyAction'
+import type { GameState } from '../../../core/gameState'
+import { noTroops } from '../../../config/troops'
+import { gameWithFirstVillage, testVillage } from '../../tests/testMap'
 
 /** A game whose first village (v1) has a garrison at this level and these troops at home, with this much copper. */
 function gameWithGarrison(copper = 100_000, level = 1, troops = noTroops()): GameState {

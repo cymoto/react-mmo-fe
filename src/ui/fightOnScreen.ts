@@ -6,7 +6,7 @@
  */
 import type { Battle } from '../battle/battleState'
 import type { GameState } from '../core/gameState'
-import { fightInBattle, type Fight, type FightKind, type FightResult } from '../map/fights'
+import { fightInBattle, type Fight, type FightKind, type FightResult } from '../map/raids/fights'
 import { findVillage } from '../map/worldMap'
 
 /** The fight under way (with its village's name), or the result of the one just over. */

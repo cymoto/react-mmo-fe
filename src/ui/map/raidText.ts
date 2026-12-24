@@ -1,9 +1,9 @@
 /**
  * The raid lines on a village's panels: how likely a raid is, and, once the
  * village has a garrison, how often its troops beat one off by themselves.
- * The chances come from src/map/raids.ts; this only puts them into words.
+ * The chances come from src/map/raids/raids.ts; this only puts them into words.
  */
-import { defenseChance, roadRaidChance, villageRaidChance } from '../../map/raids'
+import { defenseChance, roadRaidChance, villageRaidChance } from '../../map/raids/raids'
 import type { Village } from '../../map/villages'
 import { formatPercent } from '../wording'
 

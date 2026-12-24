@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { LOCAL_PLAYER } from '../../core/actions'
 import { applyAction } from '../../core/applyAction'
-import { runFightCommand } from '../../map/fightBattles'
+import { runFightCommand } from '../../map/raids/fightBattles'
 import { gameWithAmbush } from '../../map/tests/testFights'
 import { fightOnScreen, shownFightDetails } from '../fightOnScreen'
 

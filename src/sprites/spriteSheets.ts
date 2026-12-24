@@ -120,11 +120,6 @@ export function sheetSize(layout: SpriteLayout, kind: SheetKind, id?: string): S
   return { width: layout.frame * layout.framesPerRow, height: layout.frame * rowsOf(layout, kind, id).length }
 }
 
-/** How big an effect sheet is: its frames side by side in one row. */
-export function effectSheetSize(effect: EffectSheet): SheetSize {
-  return { width: effect.size * effect.frames, height: effect.size }
-}
-
 /** Which row (counted from 0 at the top) an animation is on. */
 function rowIndex(layout: SpriteLayout, kind: SheetKind, row: string, id?: string): number {
   const index = rowsOf(layout, kind, id).indexOf(row)

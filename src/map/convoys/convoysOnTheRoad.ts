@@ -1,9 +1,9 @@
 /**
- * What happens to a convoy on the road, for the world clock (see worldClock.ts):
+ * What happens to a convoy on the road, for the world clock (see map/worldClock/worldClock.ts):
  *
  * - Halfway along, a convoy with troops is checked for raiders. If they
  *   strike, the convoy is frozen where it is and a fight waits for the
- *   player in the Mail (see fights.ts). Otherwise it's safe for the rest of the trip.
+ *   player in the Mail (see map/raids/fights.ts). Otherwise it's safe for the rest of the trip.
  * - When a convoy reaches the kingdom, a convoy with no troops may turn out
  *   to have been robbed on the way. If not, its copper goes to the player and
  *   its supplies to the kingdom. Any troops riding with it go straight home.
@@ -11,15 +11,15 @@
  * Each roll of the seeded dice is pointed out, because the clock must roll
  * them in exactly the same order every time.
  */
-import type { SeededDice } from '../core/random'
-import { withMap, withNewFight, type FightStart, type World } from './clockWorld'
+import type { SeededDice } from '../../core/random'
+import { withMap, withNewFight, type FightStart, type World } from '../worldClock/clockWorld'
 import { frozen, isFrozen, passedRoadCheck, type Convoy } from './convoys'
-import { ambushStrength } from './fights'
-import { roadRaidChance } from './raids'
-import { addSupplies, takeSupplies } from './resources'
-import { hasAnyTroops } from './troopCounts'
-import type { Village } from './villages'
-import { addMapLog, counted, findVillage, replaceConvoy, villageNameOf, withTroopsHome, withoutConvoy, type WorldMap } from './worldMap'
+import { ambushStrength } from '../raids/fights'
+import { roadRaidChance } from '../raids/raids'
+import { addSupplies, takeSupplies } from '../resources'
+import { hasAnyTroops } from '../garrison/troopCounts'
+import type { Village } from '../villages'
+import { addMapLog, counted, findVillage, replaceConvoy, villageNameOf, withTroopsHome, withoutConvoy, type WorldMap } from '../worldMap'
 
 // --- Which convoys have something happen at a moment ---
 

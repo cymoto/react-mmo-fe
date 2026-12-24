@@ -11,19 +11,19 @@
  *   and any troops riding with it go straight home to their village.
  * - A convoy with troops is checked for raiders halfway along its road
  *   instead. If they strike, it's frozen where it is, and a fight waits for
- *   the player in the Mail (see fights.ts).
+ *   the player in the Mail (see map/raids/fights.ts).
  * - A raided village with troops at home may beat the raiders off; if they
  *   don't, a fight waits for the player too. Until it's fought, the village
  *   sends no convoys and isn't raided again (it still makes things).
  * - When a village's mood (a festival, a sickness, being grateful) runs out,
  *   it ends. And at convoy time, a village in no mood may get a festival or a
- *   sickness (see villageMoods.ts), and bandits may camp on its road (see banditCamps.ts).
+ *   sickness (see map/villageMoods.ts), and bandits may camp on its road (see map/raids/banditCamps.ts).
  *
  * Walking event by event means running it once for 3 hours gives the same
  * result as running it every second for 3 hours. The rolls use the seeded dice.
  *
  * This file walks the clock; what happens at each event lives next door:
- * - convoysOnTheRoad.ts: a convoy's halfway check and its arrival.
+ * - map/convoys/convoysOnTheRoad.ts: a convoy's halfway check and its arrival.
  * - convoyTime.ts: what happens in a village when convoys are due to leave.
  * - clockWorld.ts: the small "world" (map, copper, fights) passed along.
  *
@@ -32,21 +32,21 @@
  * then convoy robberies, then for each village in turn its mood, its bandit
  * camp and its raid). Rolling in another order would give a saved game a
  * different future than it had before. (Making a fight rolls no dice: its
- * seed is mixed from the dice's seed, see fightSeed in fights.ts.)
+ * seed is mixed from the dice's seed, see fightSeed in map/raids/fights.ts.)
  */
-import { CONVOY_EVERY_MS } from '../config/map'
-import type { GameState } from '../core/gameState'
-import { SeededDice } from '../core/random'
-import { withFightLetter } from '../mail/fightLetters'
-import type { Inbox } from '../mail/inbox'
+import { CONVOY_EVERY_MS } from '../../config/map'
+import type { GameState } from '../../core/gameState'
+import { SeededDice } from '../../core/random'
+import { withFightLetter } from '../../mail/fightLetters'
+import type { Inbox } from '../../mail/inbox'
 import { worldOf, type World } from './clockWorld'
-import { isFrozen } from './convoys'
+import { isFrozen } from '../convoys/convoys'
 import { convoyTimeIn } from './convoyTime'
-import { checkHalfway, convoyArrives, convoysArrivedBy, roadChecksDueBy } from './convoysOnTheRoad'
-import type { Fight } from './fights'
-import { moodEndLine, moodIsOver } from './villageMoods'
-import { produce } from './villages'
-import { addMapLog, replaceVillage, villageNameOf, type WorldMap } from './worldMap'
+import { checkHalfway, convoyArrives, convoysArrivedBy, roadChecksDueBy } from '../convoys/convoysOnTheRoad'
+import type { Fight } from '../raids/fights'
+import { moodEndLine, moodIsOver } from '../villageMoods'
+import { produce } from '../villages'
+import { addMapLog, replaceVillage, villageNameOf, type WorldMap } from '../worldMap'
 
 /** The game after the map has been worked out up to `now`. Nothing changes if `now` is before the map's clock. */
 export function advanceWorld(state: GameState, now: number): GameState {

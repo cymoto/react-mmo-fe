@@ -4,7 +4,7 @@
  *
  * Every helper gives back a new count and never changes the ones it was given.
  */
-import { TROOP_KINDS, noTroops, type TroopCounts, type TroopKind } from '../config/troops'
+import { TROOP_KINDS, noTroops, type TroopCounts, type TroopKind } from '../../config/troops'
 
 /** A count made by working out each kind's number, like mapping over an array but for the four kinds of troop. */
 function eachKind(countOf: (kind: TroopKind) => number): TroopCounts {
@@ -41,16 +41,6 @@ export function troopsMinus(a: TroopCounts, b: TroopCounts): TroopCounts {
 export function takeUpTo(from: TroopCounts, wanted: TroopCounts): { taken: TroopCounts; left: TroopCounts } {
   const taken = eachKind((kind) => Math.min(from[kind], wanted[kind]))
   return { taken, left: troopsMinus(from, taken) }
-}
-
-/**
- * Any value read as a troop count: whole numbers from 0 up for each kind,
- * with anything missing or not a number as 0. Saves and actions are plain
- * data that could hold anything, so the rules read them through this.
- */
-export function wholeTroops(value: unknown): TroopCounts {
-  const record = typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {}
-  return eachKind((kind) => wholeFromZero(record[kind]))
 }
 
 /** A number rounded down and kept at 0 or more. Anything that isn't a number is 0. */

@@ -6,13 +6,13 @@
  * back the very same state if it isn't, because actions are plain data that
  * could come from anywhere.
  */
-import { isTroopKind } from '../config/troops'
-import type { BuyTroopAction, SetEscortAction, UpgradeGarrisonAction } from '../core/actions'
-import type { GameState } from '../core/gameState'
+import { isTroopKind } from '../../config/troops'
+import type { BuyTroopAction, SetEscortAction, UpgradeGarrisonAction } from '../../core/actions'
+import type { GameState } from '../../core/gameState'
 import { canBuyTroop, canUpgradeGarrison, garrisonLevel, hasGarrison, levelPrice, troopCap, troopPrice } from './garrison'
 import { wholeFromZero } from './troopCounts'
-import type { Village } from './villages'
-import { findVillage, replaceVillage } from './worldMap'
+import type { Village } from '../villages'
+import { findVillage, replaceVillage } from '../worldMap'
 
 /** Hires one troop: pays its price, and the troop waits at home in the village. */
 export function buyTroop(state: GameState, action: BuyTroopAction): GameState {

@@ -19,8 +19,8 @@ import { dismissAdventurer, hireRecruit, refreshInnIfDue } from '../heroes/inn'
 import { learnSpell } from '../heroes/spellbook'
 import { buyAttributePoint, chooseDeity, respec, spendAttributePoint } from '../heroes/temple'
 import { buyBuilding, nameKingdom, setStockpile } from '../map/mapActions'
-import { buyTroop, setEscort, upgradeGarrison } from '../map/garrisonActions'
-import { runFightCommand, startFight } from '../map/fightBattles'
+import { buyTroop, setEscort, upgradeGarrison } from '../map/garrison/garrisonActions'
+import { runFightCommand, startFight } from '../map/raids/fightBattles'
 import { advanceWorldPayingUpkeep } from '../economy/upkeep'
 import { runBattleCommand } from '../quests/battleStop'
 import { fillQuestBoard } from '../quests/questBoard'
@@ -46,7 +46,7 @@ export function applyAction(state: GameState, action: Action): GameState {
       return nameKingdom(state, action)
     case 'setStockpile':
       return setStockpile(state, action)
-    // Garrisons and their troops (map/garrisonActions.ts), and their fights (map/fightBattles.ts)
+    // Garrisons and their troops (map/garrison/garrisonActions.ts), and their fights (map/raids/fightBattles.ts)
     case 'buyTroop':
       return buyTroop(state, action)
     case 'upgradeGarrison':
@@ -147,7 +147,7 @@ function catchUpTownAndMail(state: GameState, now: number): GameState {
  * battle when the action names a fight. Either way the battle and its
  * seeded dice are handed to the command (see core/battleCommands.ts), and the
  * result is put back (see runBattleCommand in quests/battleStop.ts and
- * runFightCommand in map/fightBattles.ts).
+ * runFightCommand in map/raids/fightBattles.ts).
  */
 function applyBattleAction(state: GameState, action: BattleAction): GameState {
   const command = battleCommandOf(action)

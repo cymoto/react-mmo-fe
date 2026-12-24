@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { LOCAL_PLAYER, type Action } from '../../core/actions'
-import { applyAction } from '../../core/applyAction'
-import type { GameState } from '../../core/gameState'
-import { noTroops } from '../../config/troops'
-import type { Battle } from '../../battle/battleState'
-import { letterForFight } from '../../mail/fightLetters'
+import { LOCAL_PLAYER, type Action } from '../../../core/actions'
+import { applyAction } from '../../../core/applyAction'
+import type { GameState } from '../../../core/gameState'
+import { noTroops } from '../../../config/troops'
+import type { Battle } from '../../../battle/battleState'
+import { letterForFight } from '../../../mail/fightLetters'
 import { runFightCommand } from '../fightBattles'
-import { gameWithAmbush, gameWithDefense, SMALL_ESCORT, testFight } from './testFights'
+import { gameWithAmbush, gameWithDefense, SMALL_ESCORT, testFight } from '../../tests/testFights'
 
 const startFight = (fight = 'f1'): Action => ({ type: 'startFight', fight, player: LOCAL_PLAYER })
 

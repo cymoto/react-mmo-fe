@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { noTroops } from '../../config/troops'
-import { canBuyTroop, canUpgradeGarrison, garrisonLevel, hasGarrison, levelPrice, troopCap, troopPrice, troopsAt, troopsOwned } from '../garrison'
-import { gameWithFirstVillage, testVillage } from './testMap'
-import type { Convoy } from '../convoys'
-import { emptyResources } from '../resources'
+import { noTroops } from '../../../config/troops'
+import { canBuyTroop, canUpgradeGarrison, garrisonLevel, hasGarrison, levelPrice, troopCap, troopPrice, troopsOwned } from '../garrison'
+import { gameWithFirstVillage, testVillage } from '../../tests/testMap'
+import type { Convoy } from '../../convoys/convoys'
+import { emptyResources } from '../../resources'
 
 /** A village with a garrison at this level and these troops at home. */
 const guarded = (level = 1, troops = noTroops()) => testVillage({ garrison: 1 }, { garrisonLevel: level, troops })
@@ -44,11 +44,6 @@ describe('a village’s garrison', () => {
 })
 
 describe('troops a village has', () => {
-  it('troopsAt is the troops at home', () => {
-    const troops = { ...noTroops(), guard: 2 }
-    expect(troopsAt(guarded(1, troops))).toEqual(troops)
-  })
-
   it('troopsOwned counts the troops at home and out with its convoys', () => {
     const game = gameWithFirstVillage(guarded(1, { ...noTroops(), guard: 2 }))
     const withConvoy = { ...game, map: { ...game.map, convoys: [convoyWith({ ...noTroops(), guard: 1, priest: 1 })] } }

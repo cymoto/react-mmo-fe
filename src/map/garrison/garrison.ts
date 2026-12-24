@@ -3,10 +3,10 @@
  *
  * - A garrison starts at level 1. Each level costs more copper, gives room
  *   for more troops, makes raids on the village and its road less likely
- *   (see raids.ts), and makes the village's troops tougher in battle.
+ *   (see map/raids/raids.ts), and makes the village's troops tougher in battle.
  * - Troops cost copper to hire (once), and a little copper each day to keep
  *   (see economy/upkeep.ts).
- * - Troops guard the village (see raids.ts) and ride with its convoys as
+ * - Troops guard the village (see map/raids/raids.ts) and ride with its convoys as
  *   escorts (see Village.escort and the world clock).
  *
  * These are the small questions a screen asks ("how much is the next
@@ -21,12 +21,12 @@ import {
   TROOP_CAP_BASE,
   TROOP_CAP_PER_LEVEL,
   TROOP_PRICES,
-} from '../config/garrison'
-import { noTroops, type TroopCounts, type TroopKind } from '../config/troops'
-import type { GameState } from '../core/gameState'
+} from '../../config/garrison'
+import { noTroops, type TroopCounts, type TroopKind } from '../../config/troops'
+import type { GameState } from '../../core/gameState'
 import { addTroops, totalTroops } from './troopCounts'
-import type { Village } from './villages'
-import { findVillage } from './worldMap'
+import type { Village } from '../villages'
+import { findVillage } from '../worldMap'
 
 // --- One village's garrison ---
 
@@ -60,11 +60,6 @@ export function levelPrice(village: Village): number | null {
 }
 
 // --- Counting a village's troops ---
-
-/** The village's troops at home right now (not out with a convoy or in a fight). */
-export function troopsAt(village: Village): TroopCounts {
-  return village.troops
-}
 
 /**
  * Every troop the village has: at home, riding with its convoys, and

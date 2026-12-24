@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { CONVOY_MIN_TRIP_SECONDS, CONVOY_TRIP_SECONDS, STABLE_TRIP_KEEP } from '../../config/map'
-import { createNewGame } from '../../core/gameState'
+import { CONVOY_MIN_TRIP_SECONDS, CONVOY_TRIP_SECONDS, STABLE_TRIP_KEEP } from '../../../config/map'
+import { createNewGame } from '../../../core/gameState'
 import { convoyProgress, frozen, isFrozen, newConvoy, passedRoadCheck, tripSeconds, unfrozen, type Convoy } from '../convoys'
-import { emptyResources } from '../resources'
-import { noTroops } from '../../config/troops'
-import { firstVillageOfNewGame, withBuildings } from './testMap'
-import type { Village } from '../villages'
+import { emptyResources } from '../../resources'
+import { noTroops } from '../../../config/troops'
+import { firstVillageOfNewGame, withBuildings } from '../../tests/testMap'
+import type { Village } from '../../villages'
 
 /** The first village of a new game, with this many stables. */
 function villageWithStables(stable: number): Village {

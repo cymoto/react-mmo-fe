@@ -7,9 +7,9 @@
  *
  * The numbers are in src/config/map.ts and src/config/quests.ts.
  */
-import { BANDIT_CAMP_CHANCE } from '../config/map'
-import type { SeededDice } from '../core/random'
-import type { Village } from './villages'
+import { BANDIT_CAMP_CHANCE } from '../../config/map'
+import type { SeededDice } from '../../core/random'
+import type { Village } from '../villages'
 
 /**
  * True if bandits set up camp on this village's road now (only where there's no camp yet).

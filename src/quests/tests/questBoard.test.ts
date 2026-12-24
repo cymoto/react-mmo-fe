@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createNewGame } from '../../core/gameState'
 import { SeededDice } from '../../core/random'
-import { campQuestName } from '../../map/banditCamps'
+import { campQuestName } from '../../map/raids/banditCamps'
 import { campQuest, fillQuestBoard, QUEST_BOARD_SIZE, questReward, QUEST_STOPS_MAX, QUEST_STOPS_MIN, rollQuestOffer } from '../questBoard'
 import { makeTestLibrary } from '../story/tests/testStory'
 import { bram, campGame, mira, startWith } from './testQuest'

@@ -1,10 +1,10 @@
 // Tests for the small "world" the world clock passes along (clockWorld.ts).
 import { describe, expect, it } from 'vitest'
-import { noTroops } from '../../config/troops'
-import { createNewGame } from '../../core/gameState'
-import { SeededDice } from '../../core/random'
+import { noTroops } from '../../../config/troops'
+import { createNewGame } from '../../../core/gameState'
+import { SeededDice } from '../../../core/random'
 import { withMap, withNewFight, worldOf, type FightStart } from '../clockWorld'
-import { fightSeed } from '../fights'
+import { fightSeed } from '../../raids/fights'
 
 /** What a defense fight for village v1 is about. */
 const defenseOfV1: FightStart = { kind: 'defense', village: 'v1', convoy: null, strength: 3, troops: { ...noTroops(), guard: 2 } }

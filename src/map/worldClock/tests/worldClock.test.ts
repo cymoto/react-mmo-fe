@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { CONVOY_EVERY_MS } from '../../config/map'
-import { type GameState } from '../../core/gameState'
-import { emptyResources } from '../resources'
-import { tripSeconds } from '../convoys'
+import { CONVOY_EVERY_MS } from '../../../config/map'
+import { type GameState } from '../../../core/gameState'
+import { emptyResources } from '../../resources'
+import { tripSeconds } from '../../convoys/convoys'
 import { advanceWorld } from '../worldClock'
-import { firstVillageOfNewGame, gameWithFirstVillage, seedsUntil } from './testMap'
-import type { Village } from '../villages'
-import { noTroops } from '../../config/troops'
+import { firstVillageOfNewGame, gameWithFirstVillage, seedsUntil } from '../../tests/testMap'
+import type { Village } from '../../villages'
+import { noTroops } from '../../../config/troops'
 
 /** The game with these changes made to its first village. */
 function withFirstVillage(game: GameState, changes: Partial<Village>): GameState {

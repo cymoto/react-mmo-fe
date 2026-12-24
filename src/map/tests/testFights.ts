@@ -4,8 +4,8 @@
  */
 import { noTroops, type TroopCounts } from '../../config/troops'
 import type { GameState } from '../../core/gameState'
-import { frozen, newConvoy } from '../convoys'
-import type { Fight } from '../fights'
+import { frozen, newConvoy } from '../convoys/convoys'
+import type { Fight } from '../raids/fights'
 import { emptyResources } from '../resources'
 import { withFightLetter } from '../../mail/fightLetters'
 import { gameWithFirstVillage, testVillage } from './testMap'

@@ -4,13 +4,13 @@
  * Every village sends one every 30 minutes with everything above its stockpile.
  * A convoy spends 1.5 hours on the road (less with stables in its village),
  * and its load reaches the kingdom only when it arrives. On the way it can be
- * robbed (see raids.ts). The numbers are in src/config/map.ts.
+ * robbed (see map/raids/raids.ts). The numbers are in src/config/map.ts.
  */
-import { CONVOY_MIN_TRIP_SECONDS, CONVOY_TRIP_SECONDS, STABLE_TRIP_KEEP } from '../config/map'
-import { noTroops, type TroopCounts } from '../config/troops'
-import type { Resources } from './resources'
-import { hasAnyTroops } from './troopCounts'
-import type { Village } from './villages'
+import { CONVOY_MIN_TRIP_SECONDS, CONVOY_TRIP_SECONDS, STABLE_TRIP_KEEP } from '../../config/map'
+import { noTroops, type TroopCounts } from '../../config/troops'
+import type { Resources } from '../resources'
+import { hasAnyTroops } from '../garrison/troopCounts'
+import type { Village } from '../villages'
 
 /** One convoy on the road. It's plain data, so it saves with the game. */
 export interface Convoy {
@@ -18,7 +18,7 @@ export interface Convoy {
   id: string
   /** The id of the village it left from. */
   village: string
-  /** What it carries: whole items only (see excessOver in resources.ts). */
+  /** What it carries: whole items only (see excessOver in map/resources.ts). */
   load: Resources
   /**
    * When it left and when it gets to the kingdom (milliseconds since 1970).
@@ -35,7 +35,7 @@ export interface Convoy {
    * convoy with no troops, which is checked when it arrives instead.
    */
   roadCheckAt: number | null
-  /** When an ambush stopped it on the road, or null while it's moving. A frozen convoy waits for its battle (see fights.ts). */
+  /** When an ambush stopped it on the road, or null while it's moving. A frozen convoy waits for its battle (see map/raids/fights.ts). */
   frozenAt: number | null
 }
 

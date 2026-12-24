@@ -6,10 +6,10 @@
  * Like everything on the map, it's plain data: every function here gives
  * back a changed copy instead of changing the world it was given.
  */
-import type { GameState } from '../core/gameState'
-import type { SeededDice } from '../core/random'
-import { fightSeed, type Fight } from './fights'
-import type { WorldMap } from './worldMap'
+import type { GameState } from '../../core/gameState'
+import type { SeededDice } from '../../core/random'
+import { fightSeed, type Fight } from '../raids/fights'
+import type { WorldMap } from '../worldMap'
 
 /** The things the clock changes: the map, the player's copper, and the fights waiting for the player. */
 export interface World {

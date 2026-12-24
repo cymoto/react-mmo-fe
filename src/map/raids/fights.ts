@@ -2,7 +2,7 @@
  * Fights waiting for the player: battles the garrison troops have to fight.
  *
  * - An ambush: raiders stopped a convoy that had troops with it. The convoy
- *   is frozen on the road (see convoys.ts) until the player fights it out.
+ *   is frozen on the road (see map/convoys/convoys.ts) until the player fights it out.
  * - A defense: raiders attacked a village whose troops couldn't beat them
  *   off by themselves. The village keeps making things, but sends no
  *   convoys until the fight is done.
@@ -17,12 +17,12 @@ import {
   AMBUSH_COPPER_PER_STRENGTH,
   DEFENSE_STRENGTH_PER_BUILDING,
   FIGHT_STRENGTH_MAX,
-} from '../config/garrison'
-import { RESOURCE_VALUES } from '../config/mail'
-import type { TroopCounts } from '../config/troops'
-import type { Battle } from '../battle/battleState'
-import { BUILDING_KINDS, RESOURCE_KINDS, type Resources } from './resources'
-import type { Village } from './villages'
+} from '../../config/garrison'
+import { RESOURCE_VALUES } from '../../config/mail'
+import type { TroopCounts } from '../../config/troops'
+import type { Battle } from '../../battle/battleState'
+import { BUILDING_KINDS, RESOURCE_KINDS, type Resources } from '../resources'
+import type { Village } from '../villages'
 
 export type FightKind = 'ambush' | 'defense'
 
@@ -90,12 +90,12 @@ export function defenseStrength(village: Village): number {
 }
 
 /** What a convoy's load is worth in copper (each resource at its trade value, see config/mail.ts). */
-export function loadValue(load: Resources): number {
+function loadValue(load: Resources): number {
   return RESOURCE_KINDS.reduce((total, kind) => total + load[kind] * RESOURCE_VALUES[kind], 0)
 }
 
 /** How many buildings the village has, of every kind together. */
-export function buildingCount(village: Village): number {
+function buildingCount(village: Village): number {
   return BUILDING_KINDS.reduce((total, kind) => total + village.buildings[kind], 0)
 }
 
@@ -124,11 +124,6 @@ export function defenseOf(fights: readonly Fight[], villageId: string): Fight | 
 /** True while the village waits to be defended: it keeps making things but sends no convoys. */
 export function isUnderAttack(fights: readonly Fight[], villageId: string): boolean {
   return defenseOf(fights, villageId) !== undefined
-}
-
-/** The ambush fight for this convoy, or undefined if the convoy isn't held up. Screens use it to open the battle from a frozen cart. */
-export function ambushOf(fights: readonly Fight[], convoyId: string): Fight | undefined {
-  return fights.find((fight) => fight.kind === 'ambush' && fight.convoy === convoyId)
 }
 
 /** The list with this fight swapped for a changed copy (matched by id). */

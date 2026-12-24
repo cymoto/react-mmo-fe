@@ -17,19 +17,19 @@
  *   Either way the fight and its letter are gone, with a line of map news,
  *   and state.fightResult keeps how it ended for the battle screen.
  */
-import type { Battle } from '../battle/battleState'
-import { createAmbushBattle, createDefenseBattle, survivingTroops, type FightSetup } from '../battle/fightSetups'
-import { noTroops, type TroopCounts } from '../config/troops'
-import type { StartFightAction } from '../core/actions'
-import type { GameState } from '../core/gameState'
-import { SeededDice } from '../core/random'
-import { withoutFightLetter } from '../mail/fightLetters'
-import { unfrozen } from './convoys'
+import type { Battle } from '../../battle/battleState'
+import { createAmbushBattle, createDefenseBattle, survivingTroops, type FightSetup } from '../../battle/fightSetups'
+import { noTroops, type TroopCounts } from '../../config/troops'
+import type { StartFightAction } from '../../core/actions'
+import type { GameState } from '../../core/gameState'
+import { SeededDice } from '../../core/random'
+import { withoutFightLetter } from '../../mail/fightLetters'
+import { unfrozen } from '../convoys/convoys'
 import { fightInBattle, findFight, replaceFight, withoutFight, type Fight, type FightResult } from './fights'
-import { garrisonLevel } from './garrison'
-import { addTroops, takeUpTo, troopsMinus } from './troopCounts'
-import { withNothingStored, type Village } from './villages'
-import { addMapLog, counted, findConvoy, findVillage, replaceConvoy, replaceVillage, withTroopsHome, withoutConvoy, type WorldMap } from './worldMap'
+import { garrisonLevel } from '../garrison/garrison'
+import { addTroops, takeUpTo, troopsMinus } from '../garrison/troopCounts'
+import { withNothingStored, type Village } from '../villages'
+import { addMapLog, counted, findConvoy, findVillage, replaceConvoy, replaceVillage, withTroopsHome, withoutConvoy, type WorldMap } from '../worldMap'
 
 /** How a fight's battle ended. */
 type Outcome = FightResult['result']

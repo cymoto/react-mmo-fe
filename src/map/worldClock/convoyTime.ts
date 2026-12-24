@@ -2,11 +2,11 @@
  * Convoy time in one village, for the world clock (see worldClock.ts).
  * Every 30 minutes (CONVOY_EVERY_MS), in each village, in this order:
  *
- * 1. A village in no mood may get a festival or a sickness (see villageMoods.ts).
- * 2. Bandits may set up camp on its road (see banditCamps.ts).
+ * 1. A village in no mood may get a festival or a sickness (see map/villageMoods.ts).
+ * 2. Bandits may set up camp on its road (see map/raids/banditCamps.ts).
  * 3. Raiders may hit it, if it has something stored. Its troops at home may
  *    beat them off; if they don't, a defense fight waits for the player (see
- *    fights.ts), and a village with no troops loses everything it had stored.
+ *    map/raids/fights.ts), and a village with no troops loses everything it had stored.
  * 4. It sends a convoy with everything above its stockpile, and its escort rides along.
  *
  * A village under attack (a defense fight still waiting) isn't raided again
@@ -14,18 +14,18 @@
  *
  * The order above is the order the seeded dice are rolled in, so it must not change.
  */
-import { noTroops } from '../config/troops'
-import type { SeededDice } from '../core/random'
-import { rollBanditCamp } from './banditCamps'
+import { noTroops } from '../../config/troops'
+import type { SeededDice } from '../../core/random'
+import { rollBanditCamp } from '../raids/banditCamps'
 import { withMap, withNewFight, type FightStart, type World } from './clockWorld'
-import { newConvoy } from './convoys'
-import { defenseStrength, isUnderAttack } from './fights'
-import { defenseChance, villageRaidChance } from './raids'
-import { excessOver, isEmpty } from './resources'
-import { hasAnyTroops, takeUpTo } from './troopCounts'
-import { moodStartLine, rollVillageEvent, withMood } from './villageMoods'
-import { withNothingStored, type Village } from './villages'
-import { addMapLog, counted, findVillage, replaceVillage, type WorldMap } from './worldMap'
+import { newConvoy } from '../convoys/convoys'
+import { defenseStrength, isUnderAttack } from '../raids/fights'
+import { defenseChance, villageRaidChance } from '../raids/raids'
+import { excessOver, isEmpty } from '../resources'
+import { hasAnyTroops, takeUpTo } from '../garrison/troopCounts'
+import { moodStartLine, rollVillageEvent, withMood } from '../villageMoods'
+import { withNothingStored, type Village } from '../villages'
+import { addMapLog, counted, findVillage, replaceVillage, type WorldMap } from '../worldMap'
 
 /** Everything that happens in one village when convoys are due to leave (see the top of this file). */
 export function convoyTimeIn(world: World, villageId: string, time: number, dice: SeededDice): World {

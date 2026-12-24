@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { noTroops } from '../../config/troops'
-import type { FightResult } from '../../map/fights'
+import type { FightResult } from '../../map/raids/fights'
 import { testFight } from '../../map/tests/testFights'
 import { fightButtonText, fightResultLine, fightsWaitingLine, fightTitle, isWaitingForAnotherBattle, troopsLostLine } from '../fightText'
 

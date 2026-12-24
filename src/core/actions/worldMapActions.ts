@@ -1,7 +1,7 @@
 /**
  * Actions on the world map: buildings, the kingdom's name, stockpiles,
  * garrisons and their troops, and the fights they have to fight. Their rules
- * are in map/mapActions.ts, map/garrisonActions.ts and map/fightBattles.ts.
+ * are in map/mapActions.ts, map/garrison/garrisonActions.ts and map/raids/fightBattles.ts.
  */
 import type { TroopKind } from '../../config/troops'
 import type { BuildingKind, ResourceKind } from '../../map/resources'
@@ -31,7 +31,7 @@ export interface SetStockpileAction {
   player: string
 }
 
-// --- Garrisons and their troops (map/garrisonActions.ts) ---
+// --- Garrisons and their troops (map/garrison/garrisonActions.ts) ---
 
 /** Hire one troop of a kind in a village's garrison (needs a garrison, room in it, and the copper). */
 export interface BuyTroopAction {
@@ -67,7 +67,7 @@ export interface DismissFightResultAction {
 /** Start the battle of a fight waiting in the Mail (an ambushed convoy or an attacked village). Only one battle runs at a time. */
 export interface StartFightAction {
   type: 'startFight'
-  /** The fight's id, like "f2" (see map/fights.ts). */
+  /** The fight's id, like "f2" (see map/raids/fights.ts). */
   fight: string
   player: string
 }

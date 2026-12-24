@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { noTroops } from '../../config/troops'
-import { addTroops, hasAnyTroops, takeUpTo, totalTroops, troopsMinus, wholeTroops } from '../troopCounts'
+import { noTroops } from '../../../config/troops'
+import { addTroops, hasAnyTroops, takeUpTo, totalTroops, troopsMinus } from '../troopCounts'
 
 const some = { rifleman: 2, guard: 3, mortarman: 0, priest: 1 }
 
@@ -27,10 +27,5 @@ describe('troop counts', () => {
     const { taken, left } = takeUpTo(some, { rifleman: 1, guard: 5, mortarman: 2, priest: 0 })
     expect(taken).toEqual({ rifleman: 1, guard: 3, mortarman: 0, priest: 0 })
     expect(left).toEqual({ rifleman: 1, guard: 0, mortarman: 0, priest: 1 })
-  })
-
-  it('reads any saved or sent value as whole counts from 0 up', () => {
-    expect(wholeTroops({ rifleman: 2.7, guard: -1, mortarman: 'x', priest: 1 })).toEqual({ rifleman: 2, guard: 0, mortarman: 0, priest: 1 })
-    expect(wholeTroops(null)).toEqual(noTroops())
   })
 })

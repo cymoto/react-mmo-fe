@@ -9,7 +9,7 @@
  * "transition" slides them smoothly between ticks.
  */
 import { KINGDOM_SPOT, MAP_HEIGHT, MAP_WIDTH, VILLAGE_SPOTS } from '../../config/map'
-import { convoyProgress, isFrozen, type Convoy } from '../../map/convoys'
+import { convoyProgress, isFrozen, type Convoy } from '../../map/convoys/convoys'
 import { RESOURCE_KINDS } from '../../map/resources'
 import { villageRates, type Village } from '../../map/villages'
 import type { WorldMap } from '../../map/worldMap'
@@ -19,7 +19,7 @@ import { campLabel, convoyLabel } from './convoyText'
 import { campSpot, convoyFacesLeft, convoySpot, kingdomLabelSpot, placeAt } from './mapPlacement'
 import { rateText } from './rateText'
 import { convoyTimerTitle, rateTitle, upkeepLabel, UPKEEP_TITLE } from './villageLabels'
-import { hasGarrison } from '../../map/garrison'
+import { hasGarrison } from '../../map/garrison/garrison'
 import { ResourceIcon } from './ResourceIcon'
 
 /**

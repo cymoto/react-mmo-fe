@@ -2,7 +2,7 @@
  * Income: the kingdom's own copper each second, and what its villages make.
  *
  * The kingdom earns its base income straight away. What villages make
- * reaches the kingdom only when their convoys arrive (see map/worldClock.ts),
+ * reaches the kingdom only when their convoys arrive (see map/worldClock/worldClock.ts),
  * so it's shown separately.
  */
 import { BASE_COPPER_PER_SECOND } from '../config/map'

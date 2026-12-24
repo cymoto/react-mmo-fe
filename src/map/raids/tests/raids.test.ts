@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { emptyResources } from '../resources'
-import { noTroops } from '../../config/troops'
+import { emptyResources } from '../../resources'
+import { noTroops } from '../../../config/troops'
 import { defenseChance, roadRaidChance, villageRaidChance } from '../raids'
-import { withMood } from '../villageMoods'
-import { testVillage } from './testMap'
+import { withMood } from '../../villageMoods'
+import { testVillage } from '../../tests/testMap'
 
 /** A village with a garrison at this level (and these troops at home). */
 const withGarrison = (garrisonLevel: number, troops = noTroops()) => testVillage({ garrison: 1 }, { garrisonLevel, troops })

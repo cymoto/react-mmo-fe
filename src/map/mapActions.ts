@@ -1,7 +1,7 @@
 /**
  * The player's commands on the world map: naming the kingdom, building in a
  * village, and setting a village's stockpile. (Hiring troops and the like
- * are in garrisonActions.ts.) Each checks it's allowed and
+ * are in map/garrison/garrisonActions.ts.) Each checks it's allowed and
  * gives back the same state if it isn't, because actions are plain data
  * that could come from anywhere.
  */
@@ -10,7 +10,7 @@ import { GARRISON_START_LEVEL } from '../config/garrison'
 import type { BuyBuildingAction, NameKingdomAction, SetStockpileAction } from '../core/actions'
 import type { GameState } from '../core/gameState'
 import { RESOURCE_KINDS, type BuildingKind, type ResourceKind } from './resources'
-import { hasGarrison } from './garrison'
+import { hasGarrison } from './garrison/garrison'
 import { buildingCost, withOneMore, type Village } from './villages'
 import { findVillage, replaceVillage } from './worldMap'
 
@@ -32,7 +32,7 @@ function cleanKingdomName(name: unknown): string {
 /**
  * Buys one building in the village, if the player has the copper.
  * A village has one garrison at most (it's upgraded instead, see
- * garrisonActions.ts), so a second one is refused. A new garrison starts at level 1.
+ * map/garrison/garrisonActions.ts), so a second one is refused. A new garrison starts at level 1.
  */
 export function buyBuilding(state: GameState, action: BuyBuildingAction): GameState {
   const village = findVillage(state.map, action.village)
@@ -59,7 +59,7 @@ export function setStockpile(state: GameState, action: SetStockpileAction): Game
 
 /**
  * Any amount as a whole number of 0 or more (rounded down). Unlike
- * wholeFromZero in troopCounts.ts, text holding a number (like "12") counts
+ * wholeFromZero in map/garrison/troopCounts.ts, text holding a number (like "12") counts
  * as that number; anything else that isn't a number counts as 0.
  */
 function wholeAmountFromZero(amount: unknown): number {

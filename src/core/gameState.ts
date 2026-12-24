@@ -11,7 +11,7 @@ import type { QuestOffer } from '../quests/questBoard'
 import type { ActiveQuest, QuestResult } from '../quests/questRun'
 import type { Supplies } from '../map/resources'
 import { newInbox, type Inbox } from '../mail/inbox'
-import type { Fight, FightResult } from '../map/fights'
+import type { Fight, FightResult } from '../map/raids/fights'
 import { SeededDice } from './random'
 import { STARTING_COPPER } from '../config/startingGame'
 
@@ -98,11 +98,11 @@ export interface GameState {
   questResult: QuestResult | null
   /** The player's mail: trade offers from other kingdoms, and letters about fights (see mail/inbox.ts). */
   mail: Inbox
-  /** Ambushed convoys and attacked villages waiting for the player to fight it out, oldest first (see map/fights.ts). */
+  /** Ambushed convoys and attacked villages waiting for the player to fight it out, oldest first (see map/raids/fights.ts). */
   fights: Fight[]
   /** The number used for the next fight's id ("f1", "f2"...). */
   nextFightNumber: number
-  /** How the last fight's battle ended, shown once on the battle screen, or null (see map/fights.ts). */
+  /** How the last fight's battle ended, shown once on the battle screen, or null (see map/raids/fights.ts). */
   fightResult: FightResult | null
   /** The part of a copper of troop upkeep owed but not paid yet (from 0 up to 1; see economy/upkeep.ts). */
   upkeepOwed: number
