@@ -9,3 +9,4 @@
 - Tests go in a `tests/` folder beside the files they test: `src/battle/attacks/combat.ts` is tested by `src/battle/attacks/tests/combat.test.ts`.
 - Run `npm test` and `npm run build` before pushing.
 - Keep the sprite templates in `public/art/sprites/templates/` up to date with every art change (enemies, bosses, effects, weapons, armor, animations, new rows): run `node scripts/draw-sprite-sheets.mjs` (it redraws the templates too) and commit the templates with the art. A test in `scripts/sprite-templates/tests/` fails if a sheet has no template of the right size.
+- Keep the READMEs up to date with every change (root `README.md`, `public/art/sprites/README.md`, `public/art/backgrounds/README.md`, `scripts/naval/README.md`, `src/quests/story/data/README.md`, and this file): when a change makes a path, list, number or step in one stale, fix it in the same change.
