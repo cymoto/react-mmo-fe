@@ -1,0 +1,136 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vitest'
+import { expectedSize, pngSize } from '../../custom-sprites/checkSheet.mjs'
+import { fromPng, toPng } from '../png.mjs'
+import { SHEET_COLORS } from '../templates.mjs'
+import {
+  LABEL_COLOR,
+  effectSizeTemplate,
+  effectTemplate,
+  enemyKindTemplate,
+  enemyRowsOf,
+  faint,
+  templateFiles,
+} from '../sheetTemplates.mjs'
+
+const SPRITES_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'public', 'art', 'sprites')
+const LAYOUT = JSON.parse(readFileSync(join(SPRITES_DIR, 'layout.json'), 'utf8'))
+
+/** A grid's width and height. */
+const sizeOf = (grid) => ({ width: grid[0].length, height: grid.length })
+
+/** The width and height of a template PNG on disk, or null when the file isn't there. */
+function sizeOnDisk(path) {
+  const file = join(SPRITES_DIR, 'templates', path)
+  return existsSync(file) ? pngSize(readFileSync(file)) : null
+}
+
+// A small layout with a made-up extra row, to show extra rows are read from the layout.
+const SMALL_LAYOUT = {
+  frame: 48,
+  framesPerRow: 4,
+  enemyRows: ['idle', 'attack'],
+  enemyExtraRows: { skeleton: ['dance', 'bow'] },
+  enemies: ['skeleton', 'slime'],
+  effects: [{ id: 'arrow', size: 24, frames: 4 }, { id: 'bullet', size: 16, frames: 4 }, { id: 'rock', size: 16, frames: 4 }],
+}
+
+describe('enemyRowsOf', () => {
+  it('is idle and attack, then any extra rows layout.json lists for that kind', () => {
+    expect(enemyRowsOf(SMALL_LAYOUT, 'slime')).toEqual(['idle', 'attack'])
+    expect(enemyRowsOf(SMALL_LAYOUT, 'skeleton')).toEqual(['idle', 'attack', 'dance', 'bow'])
+  })
+})
+
+describe('enemyKindTemplate', () => {
+  it('has one 48-pixel row per animation, extra rows included', () => {
+    expect(sizeOf(enemyKindTemplate(SMALL_LAYOUT, 'slime', null))).toEqual({ width: 192, height: 96 })
+    expect(sizeOf(enemyKindTemplate(SMALL_LAYOUT, 'skeleton', null))).toEqual({ width: 192, height: 192 })
+  })
+
+  it('draws the ground line in every row', () => {
+    const grid = enemyKindTemplate(SMALL_LAYOUT, 'skeleton', null)
+    for (let r = 0; r < 4; r++) expect(grid[r * 48 + 46][10]).toBe(SHEET_COLORS.ground)
+  })
+
+  it('draws the placeholder underneath, faint', () => {
+    const placeholder = Array.from({ length: 96 }, () => Array(192).fill(null))
+    placeholder[40][100] = '#ff0000'
+    expect(enemyKindTemplate(SMALL_LAYOUT, 'slime', placeholder)[40][100]).toBe(faint(placeholder)[40][100])
+    expect(faint(placeholder)[40][100]).toMatch(/^#ff0000[0-9a-f]{2}$/)
+    expect(faint(placeholder)[40][100]).not.toBe('#ff0000ff')
+  })
+
+  it('writes a label in the first frame', () => {
+    const grid = enemyKindTemplate(SMALL_LAYOUT, 'slime', null)
+    const top = grid.slice(0, 20).flatMap((line) => line.slice(0, 48))
+    expect(top).toContain(LABEL_COLOR)
+  })
+})
+
+describe('effect templates', () => {
+  it('an effect size template is one row of that many frames of that size', () => {
+    expect(sizeOf(effectSizeTemplate(16, 4))).toEqual({ width: 64, height: 16 })
+    expect(sizeOf(effectSizeTemplate(48, 4))).toEqual({ width: 192, height: 48 })
+  })
+
+  it('an effect template is the size of its own sheet', () => {
+    expect(sizeOf(effectTemplate({ id: 'arrow', size: 24, frames: 4 }, null))).toEqual({ width: 96, height: 24 })
+  })
+})
+
+describe('templateFiles', () => {
+  it('names a template for every enemy, every effect and every effect size, plus the hero and plain enemy ones', () => {
+    const names = templateFiles(SMALL_LAYOUT).map((file) => file.path)
+    expect(names).toEqual(
+      expect.arrayContaining([
+        'hero-template.png',
+        'enemy-template.png',
+        'enemies/skeleton.png',
+        'enemies/slime.png',
+        'effects/arrow.png',
+        'effects/bullet.png',
+        'effect-16.png',
+        'effect-24.png',
+      ]),
+    )
+    expect(names.filter((name) => name === 'effect-16.png')).toHaveLength(1)
+  })
+})
+
+describe('fromPng', () => {
+  it('reads back what toPng wrote', () => {
+    const grid = [[null, '#ff000080'], ['#00ff00', null]]
+    expect(fromPng(toPng(grid))).toEqual([[null, '#ff000080'], ['#00ff00ff', null]])
+  })
+})
+
+// These read the real files, so a new enemy or effect without a template (or with a stale size) fails here.
+// Fix: node scripts/draw-sprite-templates.mjs (draw-sprite-sheets.mjs runs it too).
+describe('the templates on disk', () => {
+  it('has a template of the right size for every enemy sheet', () => {
+    for (const id of LAYOUT.enemies) expect([id, sizeOnDisk(`enemies/${id}.png`)]).toEqual([id, expectedSize(LAYOUT, `enemies/${id}.png`)])
+  })
+
+  it('has a template of the right size for every effect sheet', () => {
+    for (const { id } of LAYOUT.effects) expect([id, sizeOnDisk(`effects/${id}.png`)]).toEqual([id, expectedSize(LAYOUT, `effects/${id}.png`)])
+  })
+
+  it('has a template for every effect sheet size', () => {
+    for (const { size, frames } of LAYOUT.effects) {
+      const file = templateFiles(LAYOUT).find((f) => f.effectSize === size && f.frames === frames)
+      expect(sizeOnDisk(file.path)).toEqual({ width: size * frames, height: size })
+    }
+  })
+
+  it('has a hero template with every hero row, and every weapon row is a hero row', () => {
+    expect(sizeOnDisk('hero-template.png')).toEqual({ width: 192, height: 48 * LAYOUT.heroRows.length })
+    for (const weapon of LAYOUT.weapons) for (const row of weapon.rows) expect(LAYOUT.heroRows).toContain(row)
+  })
+
+  it('has the plain enemy template at the plain enemy size', () => {
+    expect(sizeOnDisk('enemy-template.png')).toEqual({ width: 192, height: 48 * LAYOUT.enemyRows.length })
+  })
+})

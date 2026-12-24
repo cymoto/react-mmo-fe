@@ -10,7 +10,7 @@
  * of picture), IDAT (the pixels, squashed with zlib) and IEND (the end).
  * Each chunk ends with a CRC, a checksum the reader uses to spot damage.
  */
-import { deflateSync } from 'node:zlib'
+import { deflateSync, inflateSync } from 'node:zlib'
 
 const SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
 
@@ -60,4 +60,74 @@ function crc32(buffer) {
     for (let k = 0; k < 8; k++) crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1
   }
   return crc ^ 0xffffffff
+}
+
+// ---------------------------------------------------------------------------
+// Reading a PNG back into a grid (for drawing a placeholder sheet faintly
+// under its template). Only the kind this project writes: 8 bits per
+// channel, RGBA (colour type 6), no interlacing.
+// ---------------------------------------------------------------------------
+
+/** A byte (0-255) as two hex digits, like 255 -> 'ff'. */
+const hex = (byte) => byte.toString(16).padStart(2, '0')
+
+/** The IHDR data and every IDAT chunk's data joined together (the squashed pixels). */
+function readChunks(bytes) {
+  let header = null
+  const data = []
+  for (let at = 8; at < bytes.length; ) {
+    const length = bytes.readUInt32BE(at)
+    const type = bytes.toString('ascii', at + 4, at + 8)
+    const body = bytes.subarray(at + 8, at + 8 + length)
+    if (type === 'IHDR') header = body
+    if (type === 'IDAT') data.push(body)
+    at += 12 + length // length, type, data, CRC
+  }
+  return { header, data: Buffer.concat(data) }
+}
+
+/** The Paeth guess: whichever of left, up and up-left is closest to left + up - up-left. */
+function paeth(left, up, upLeft) {
+  const guess = left + up - upLeft
+  const [dl, du, dul] = [left, up, upLeft].map((value) => Math.abs(guess - value))
+  if (dl <= du && dl <= dul) return left
+  return du <= dul ? up : upLeft
+}
+
+/**
+ * Undoes the per-row "filter" PNG writers may use to squash better: each
+ * byte was stored as the difference from a guess (the byte to the left, the
+ * one above, their average, or the Paeth guess), so add the guess back.
+ */
+function unfilter(raw, width, height) {
+  const stride = width * 4
+  const out = Buffer.alloc(stride * height)
+  for (let y = 0; y < height; y++) {
+    const filter = raw[y * (stride + 1)]
+    for (let i = 0; i < stride; i++) {
+      const value = raw[y * (stride + 1) + 1 + i]
+      const left = i >= 4 ? out[y * stride + i - 4] : 0
+      const up = y > 0 ? out[(y - 1) * stride + i] : 0
+      const upLeft = y > 0 && i >= 4 ? out[(y - 1) * stride + i - 4] : 0
+      const guess = [0, left, up, (left + up) >> 1, paeth(left, up, upLeft)][filter]
+      out[y * stride + i] = (value + guess) & 0xff
+    }
+  }
+  return out
+}
+
+/** A PNG's pixels as a grid: '#rrggbbaa' for each pixel, null where it is fully see-through. */
+export function fromPng(bytes) {
+  const { header, data } = readChunks(bytes)
+  const width = header.readUInt32BE(0)
+  const height = header.readUInt32BE(4)
+  if (header[8] !== 8 || header[9] !== 6 || header[12] !== 0) throw new Error('fromPng only reads 8-bit RGBA PNGs without interlacing')
+  const pixels = unfilter(inflateSync(data), width, height)
+  return Array.from({ length: height }, (_, y) =>
+    Array.from({ length: width }, (_, x) => {
+      const at = (y * width + x) * 4
+      if (pixels[at + 3] === 0) return null
+      return '#' + [0, 1, 2, 3].map((k) => hex(pixels[at + k])).join('')
+    }),
+  )
 }

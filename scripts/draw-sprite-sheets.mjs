@@ -284,3 +284,7 @@ console.log(
   Object.keys(drawn.sheets.effects).length,
   'effect sprite sheets.',
 )
+
+// Redraw the templates too, so every new or changed sheet gets a matching template
+// (with this new placeholder art faint underneath). See scripts/draw-sprite-templates.mjs.
+await import('./draw-sprite-templates.mjs')
