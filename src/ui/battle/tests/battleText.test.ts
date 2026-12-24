@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { currentMoveRange } from '../../../battle/statusEffects/haste'
 import { SPELLS } from '../../../battle/magic/spells'
-import { enemyTurnOrderText, poolsText, resultText, spellButtonLabel, statusLine, supplyShortNote, unitTitle } from '../battleText'
+import { enemyTurnOrderText, resultText, spellButtonLabel, statusLine, supplyShortNote, unitTitle } from '../battleText'
 import { testBattle, testEnemy, testUnit } from './fixtures'
 
 const hero = testUnit()
@@ -53,17 +53,6 @@ describe('resultText', () => {
     expect(resultText({ unitId: 'a1', change: 'haste', amount: 0 })).toBe('Haste')
     expect(resultText({ unitId: 'a1', change: 'determination', amount: 0 })).toBe('Determination')
     expect(resultText({ unitId: 'a1', change: 'dodge', amount: 0 })).toBe('Dodged')
-  })
-})
-
-describe('poolsText', () => {
-  it('shows only HP for someone with no MP or Divinity', () => {
-    expect(poolsText(testUnit({ hp: 12, maxHp: 20 }))).toBe('HP 12 / 20')
-  })
-
-  it('adds MP and Divinity for those who have them', () => {
-    const caster = testUnit({ hp: 12, maxHp: 20, mp: 3, maxMp: 6, divinity: 4, maxDivinity: 4 })
-    expect(poolsText(caster)).toBe('HP 12 / 20 · MP 3 / 6 · Divinity 4 / 4')
   })
 })
 

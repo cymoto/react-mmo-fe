@@ -545,7 +545,6 @@ body {
 }
 
 .battle-menu { justify-content: flex-start; }
-.battle-fallen { opacity: 0.45; text-decoration: line-through; }
 .battle-log { margin: 0; font-size: 14px; }
 
 /* The parry arrow game: a small box over the adventurer being attacked. */

@@ -22,7 +22,7 @@ import { ActionMenu } from './ActionMenu'
 import type { BattleOwner } from './battleOwner'
 import { BattleBoard } from './board/BattleBoard'
 import { isMenuOpen } from './controls/battleModes'
-import { enemyTurnOrderText, poolsText, statusLine } from './battleText'
+import { enemyTurnOrderText, statusLine } from './battleText'
 import { ForecastPopup } from './ForecastPopup'
 import { UnitInfoPopup } from './UnitInfoPopup'
 import { useBattleControls, type BattleControls } from './controls/useBattleControls'
@@ -54,7 +54,6 @@ export function BattleView({ game, owner, battle }: { game: Game; owner: BattleO
         </div>
       </div>
       {showMenu && <ActionMenu unit={controls.selected!} battle={battle} controls={controls} />}
-      <PartyBars battle={battle} />
       {/* A fight brings plenty of its own supplies (see battle/fightSetups.ts), so only a quest's are worth showing. */}
       {owner.kind === 'quest' && <SuppliesLine battle={battle} />}
       {fighting && <TurnBar battle={battle} controls={controls} />}
@@ -110,22 +109,6 @@ function SuppliesLine({ battle }: { battle: Battle }) {
     <p className="shop-detail kingdom-supplies">
       Supplies: <ResourceAmounts kinds={SUPPLY_KINDS} amounts={(kind) => battle.supplies[kind]} />
     </p>
-  )
-}
-
-/** HP, MP and Divinity for each adventurer, so you can see them without hovering. */
-function PartyBars({ battle }: { battle: Battle }) {
-  return (
-    <ul className="income-list">
-      {battle.units
-        .filter((unit) => unit.side === 'party')
-        .map((unit) => (
-          <li key={unit.id} className={unit.hp <= 0 ? 'battle-fallen' : undefined}>
-            <span>{unit.name}</span>
-            <span>{poolsText(unit)}</span>
-          </li>
-        ))}
-    </ul>
   )
 }
 

@@ -64,14 +64,6 @@ export function resultText(result: SceneResult): string {
   }
 }
 
-/** "HP 12 / 20 · MP 3 / 6 · Divinity 4 / 4": MP and Divinity only for those who have any. */
-export function poolsText(unit: BattleUnit): string {
-  const parts = [`HP ${unit.hp} / ${unit.maxHp}`]
-  if (unit.maxMp > 0) parts.push(`MP ${unit.mp} / ${unit.maxMp}`)
-  if (unit.maxDivinity > 0) parts.push(`Divinity ${unit.divinity} / ${unit.maxDivinity}`)
-  return parts.join(' · ')
-}
-
 /** "1. Skeleton, 2. Skeleton archer, 3. The Bone Abbot": the living enemies in the order they act, matching the numbers on the board. */
 export function enemyTurnOrderText(battle: Battle): string {
   return enemyTurnOrder(battle)
