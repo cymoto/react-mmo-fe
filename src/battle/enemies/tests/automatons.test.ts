@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest'
 import { ENEMY_ATTACK_EFFECTS } from '../../../config/effects'
 import { ENEMIES, MINIONS_BY_TAG } from '../enemies'
-import { enemyLineup } from '../../setup/setup'
+import { enemyLineup } from '../../setup/enemyLineup'
 
 /** Each automaton kind, with the skeleton kind it mirrors. */
 const PAIRS = [

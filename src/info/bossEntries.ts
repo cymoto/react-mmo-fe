@@ -9,7 +9,7 @@
 import { AI_ARCHETYPES, archetypeName } from '../config/aiArchetypes'
 import { DEFAULT_CHALLENGE_RATING } from '../config/challengeRating'
 import { BOSS_BASE_HP, BOSS_HP_PER_ADVENTURER, BOSSES, ENEMIES, type EnemyStats } from '../config/enemies'
-import { enemyLineup } from '../battle/setup/setup'
+import { enemyLineup } from '../battle/setup/enemyLineup'
 import { villainOf } from '../quests/story/forVillain'
 import { STORY } from '../quests/story/library'
 import { enemyBehaviourFact, enemyMovementFact, enemySpecialFacts } from './enemyEntries'

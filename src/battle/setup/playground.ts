@@ -19,7 +19,7 @@ import { addLog, startingBattle, unitAt, withResult, type Battle } from '../batt
 import { gateTiles, innerTiles, insideTiles, tilesNearestTo } from '../garrison/fightMaps'
 import { createAmbushBattle, createDefenseBattle, type FightSetup } from '../garrison/fightSetups'
 import { everyTile, isBlocked, sameTile, type BattleMap, type Tile } from '../grid'
-import { BOSS_TILE, minionsOnTiles, PARTY_TILES } from './setup'
+import { BOSS_TILE, minionsOnTiles, PARTY_TILES } from './startingTiles'
 import { generateTerrain, SPAWN_COLUMNS } from './terrain'
 import { placeTroops } from '../garrison/troopPlacement'
 import { bossUnit } from '../enemies/enemyUnits'
