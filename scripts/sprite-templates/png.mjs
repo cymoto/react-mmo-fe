@@ -1,6 +1,7 @@
 /**
- * Turns a grid of colours into the bytes of a PNG file (the same way
- * scripts/draw-sprite-sheets.mjs does, plus see-through colours).
+ * Turns a grid of colours into the bytes of a PNG file, and back again.
+ * The sprite sheets (scripts/draw-sprite-sheets.mjs), their preview and the
+ * templates are all written with it.
  *
  * - The grid is a list of rows, each a list of colours.
  * - A colour is '#rrggbb' (solid) or '#rrggbbaa' (aa = how solid, 00 to ff).
@@ -34,6 +35,7 @@ function rawPixels(grid) {
   return raw
 }
 
+/** The bytes of a PNG file showing the grid. */
 export function toPng(grid) {
   const header = Buffer.alloc(13)
   header.writeUInt32BE(grid[0].length, 0)
@@ -53,6 +55,7 @@ function chunk(type, data) {
   return Buffer.concat([length, body, crc])
 }
 
+/** The CRC-32 checksum of the bytes, the one PNG chunks end with. */
 function crc32(buffer) {
   let crc = 0xffffffff
   for (const byte of buffer) {
