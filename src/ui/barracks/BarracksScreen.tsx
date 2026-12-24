@@ -2,18 +2,20 @@
  * The barracks: pick an adventurer, then level them up and change their gear.
  *
  * The first page lists every adventurer. Clicking one opens a page with just
- * them: buying and spending attribute points, a respec, and every item you
- * own to put on or take off. Items their stats are too low for are greyed
- * out. Which adventurer is open is screen state only (useState), not saved.
+ * them: their weapon and armor slots, then buying and spending attribute
+ * points and a respec. Clicking a slot opens the gear picker (SlotPicker.tsx):
+ * pick a kind (like Melee or Ranged), then Equip a free item from the stash
+ * or Buy and equip one right there. Which adventurer and slot are open is
+ * screen state only (useState), not saved.
  */
 import { useState } from 'react'
-import { LOCAL_PLAYER } from '../../core/actions'
 import { findAdventurer, type Adventurer } from '../../heroes/adventurers'
-import { loadoutItems, type LoadoutItem } from '../../gear/loadout'
+import { EQUIP_SLOTS, gearInfo, type EquipSlot } from '../../gear/gear'
+import { gearArt } from '../art/art'
 import { AdventurerCard } from '../shared/AdventurerCard'
-import { GearItemDetails } from '../shared/GearItemDetails'
+import { WalletLine } from '../shared/WalletLine'
 import { LevelUpControls } from './LevelUpControls'
-import { equipButtonLabel, whereItemIs } from './loadoutText'
+import { SlotPicker } from './SlotPicker'
 import { NobodyHiredYet } from '../shared/NobodyHiredYet'
 import type { Game } from '../useGame'
 import { classNames } from '../shared/classNames'
@@ -50,8 +52,13 @@ function AdventurerPicker({ game, onPick }: { game: Game; onPick: (id: string) =
   )
 }
 
-/** One adventurer: levelling up, then every item you own, each with Equip or Take off. */
+/**
+ * One adventurer: their weapon and armor slots, then levelling up.
+ * Clicking a slot opens the gear picker for it under the slots (clicking it again closes it).
+ */
 function AdventurerLoadout({ adventurer, game, onBack }: { adventurer: Adventurer; game: Game; onBack: () => void }) {
+  const [openSlot, setOpenSlot] = useState<EquipSlot | null>(null)
+  const toggle = (slot: EquipSlot) => setOpenSlot(openSlot === slot ? null : slot)
   return (
     <>
       <button type="button" className="small-button" onClick={onBack}>
@@ -60,56 +67,32 @@ function AdventurerLoadout({ adventurer, game, onBack }: { adventurer: Adventure
       <ul className="adventurer-list loadout-hero">
         <AdventurerCard adventurer={adventurer} showGearArt />
       </ul>
+      <h3 className="section-title">Gear</h3>
+      <WalletLine copper={game.state.copper} />
+      <p className="shop-detail">Click a slot to change what's in it.</p>
+      <div className="gear-slots">
+        {EQUIP_SLOTS.map((slot) => (
+          <SlotButton key={slot} adventurer={adventurer} slot={slot} open={openSlot === slot} onClick={() => toggle(slot)} />
+        ))}
+      </div>
+      {openSlot && <SlotPicker key={openSlot} adventurer={adventurer} slot={openSlot} game={game} onClose={() => setOpenSlot(null)} />}
       <h3 className="section-title">Level up</h3>
       <LevelUpControls adventurer={adventurer} game={game} />
-      <h3 className="section-title">Your items</h3>
-      <OwnedItems items={loadoutItems(game.state, adventurer)} adventurer={adventurer} game={game} />
     </>
   )
 }
 
-/** Every item you own, as rows for this adventurer, or a note when you own none. */
-function OwnedItems({ items, adventurer, game }: { items: LoadoutItem[]; adventurer: Adventurer; game: Game }) {
-  if (items.length === 0) return <p className="shop-detail">You don't own any items yet. Buy some at the armory.</p>
+/** One slot as a big button: the picture and name of what's in it, or "empty". Lit up teal while its picker is open. */
+function SlotButton({ adventurer, slot, open, onClick }: { adventurer: Adventurer; slot: EquipSlot; open: boolean; onClick: () => void }) {
+  const item = adventurer.gear[slot]
   return (
-    <ul className="shop-list">
-      {items.map((item) => (
-        <LoadoutRow key={item.id} item={item} adventurer={adventurer} game={game} />
-      ))}
-    </ul>
-  )
-}
-
-/** One owned item for this adventurer. Greyed out when their stats are too low for it. */
-function LoadoutRow({ item, adventurer, game }: { item: LoadoutItem; adventurer: Adventurer; game: Game }) {
-  return (
-    <li className={classNames('shop-card', !item.canUse && 'item-unusable')}>
-      <GearItemDetails id={item.id}>
-        <p className="shop-detail">{whereItemIs(item)}</p>
-      </GearItemDetails>
-      <LoadoutButton item={item} adventurer={adventurer} game={game} />
-    </li>
-  )
-}
-
-/**
- * Take off (if they wear it), Equip (if a spare is free and they can use it),
- * or a greyed-out button saying why not. The rules refuse those equips too.
- */
-function LoadoutButton({ item, adventurer, game }: { item: LoadoutItem; adventurer: Adventurer; game: Game }) {
-  const send = (action: Record<string, unknown>) => game.send({ ...action, adventurer: adventurer.id, player: LOCAL_PLAYER } as never)
-  if (item.wornIn) {
-    return (
-      <button type="button" className="small-button" onClick={() => send({ type: 'unequipGear', slot: item.wornIn })}>
-        Take off
-      </button>
-    )
-  }
-  const label = equipButtonLabel(item)
-  // Each item goes in its own slot (weapon or armor) by itself, so one Equip button does for everything.
-  return (
-    <button type="button" className="buy-button" disabled={label !== 'Equip'} onClick={() => send({ type: 'equipGear', item: item.id })}>
-      {label}
+    <button type="button" className={classNames('gear-slot', open && 'gear-slot-open')} aria-expanded={open} onClick={onClick}>
+      {item ? <img className="gear-art" src={gearArt(item)} alt="" /> : <span className="gear-art gear-art-empty" />}
+      <span>
+        <span className="gear-slot-name">{slot === 'weapon' ? 'Weapon' : 'Armor'}</span>
+        <br />
+        {item ? gearInfo(item).name : 'empty'}
+      </span>
     </button>
   )
 }

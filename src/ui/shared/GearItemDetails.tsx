@@ -5,7 +5,7 @@ import { gearArt } from '../art/art'
 
 /**
  * An item's picture, name, slot, bonus and needs. Shared by the Armory and
- * Loadout screens. `children` adds extra lines (like the price or counts).
+ * the Barracks gear picker. `children` adds extra lines (like the price or counts).
  */
 export function GearItemDetails({ id, children }: { id: GearId; children?: ReactNode }) {
   const info = gearInfo(id)

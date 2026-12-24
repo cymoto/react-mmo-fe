@@ -1016,3 +1016,29 @@ body {
   border-color: #f5f7f8 transparent transparent transparent;
 }
 @keyframes determination-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+
+/* Barracks: the weapon and armor slot buttons, and the gear picker that opens under them. */
+.gear-slots { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.gear-slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 200px;
+  padding: 8px 14px;
+  background: var(--card);
+  border: 2px solid var(--edge);
+  border-radius: 6px;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.gear-slot .gear-art { width: 48px; height: 48px; }
+.gear-slot:hover,
+.gear-slot-open { border-color: var(--teal); }
+.gear-slot-name { color: var(--teal); font-weight: 600; }
+.slot-picker { margin-top: 12px; padding: 12px 16px 16px; border: 2px solid var(--teal-dark); border-radius: 6px; background: var(--card); }
+.slot-picker .section-title { margin-top: 0; }
+.slot-picker-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.slot-picker-action { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+.slot-picker-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
