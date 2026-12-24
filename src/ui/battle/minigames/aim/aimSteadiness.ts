@@ -5,7 +5,6 @@
  * tested without a screen. The numbers are in src/config/aimingGame.ts.
  */
 import {
-  TROOP_AIM_SHAKE,
   DEFAULT_STEADY_STAT,
   STEADY_STAT_BY_AMMO,
   BRACED_MOVED_SHAKE,
@@ -19,7 +18,6 @@ import {
   STEADY_PER_POINT,
 } from '../../../../config/aimingGame'
 import { distance } from '../../../../battle/grid'
-import { troopKindOf } from '../../../../battle/garrison/troops'
 import { hasDetermination } from '../../../../battle/statusEffects/determination'
 import type { BattleUnit } from '../../../../battle/units'
 import { DETERMINATION_AIM_SHAKE } from '../../../../config/miracles'
@@ -45,13 +43,7 @@ export function steadyingOf(shooter: BattleUnit): Steadying {
  * - the Determination miracle steadies it (DETERMINATION_AIM_SHAKE in src/config/miracles.ts).
  */
 export function aimShake(shooter: BattleUnit, target: BattleUnit): number {
-  return (1 - aimSteadiness(shooter)) * bracedShake(shooter) * pointBlankShake(shooter, target) * determinationShake(shooter) * troopShake(shooter)
-}
-
-/** A garrison troop's own easing from TROOP_AIM_SHAKE (the riflemen aim easier), otherwise 1. */
-function troopShake(shooter: BattleUnit): number {
-  const kind = troopKindOf(shooter.id)
-  return (kind && TROOP_AIM_SHAKE[kind]) ?? 1
+  return (1 - aimSteadiness(shooter)) * bracedShake(shooter) * pointBlankShake(shooter, target) * determinationShake(shooter)
 }
 
 /** DETERMINATION_AIM_SHAKE while the shooter has the Determination miracle, otherwise 1. */

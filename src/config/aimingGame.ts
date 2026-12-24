@@ -108,13 +108,6 @@ export const SECOND_SHOT_HIT_SCALE = 1.6
 export const SECOND_SHOT_POWER = 0.5
 
 /**
- * Garrison troops that aim easier than a hero would with the same gear: their crosshair drifts
- * this share as far (0.6 = 40% less). n found the musket riflemen far too hard to hit with.
- * A troop kind not listed here aims like a hero.
- */
-export const TROOP_AIM_SHAKE: Partial<Record<string, number>> = { rifleman: 0.6 }
-
-/**
  * Shakier or steadier hands. Each is a multiplier on how far the crosshair drifts
  * (1 = as usual, above 1 = shakier, below 1 = steadier), and they multiply together.
  * - BRACED_*: weapons that are aimed from a stance (the musket): standing still all
