@@ -126,7 +126,7 @@ describe('weaponRules', () => {
   })
 
   it('a mortar can’t hit close up, fires over mountains and stops its holder dodging', () => {
-    expect(holding('mortar')).toMatchObject({ range: 10, minRange: 5, arcs: true, noDodge: true, cantMoveAndShoot: true })
+    expect(holding('mortar')).toMatchObject({ range: 10, minRange: 3, arcs: true, noDodge: true, cantMoveAndShoot: true })
   })
 })
 

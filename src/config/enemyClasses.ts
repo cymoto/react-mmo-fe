@@ -46,7 +46,7 @@ export const ENEMY_CLASSES: Record<EnemyClass, Partial<EnemyStats>> = {
     agility: 0,
     move: 2,
     range: 10,
-    minRange: 5,
+    minRange: 3,
     arcs: true,
     noDodge: true,
     cantMoveAndShoot: true,

@@ -38,7 +38,7 @@ describe('troopUnit', () => {
   it("follows its gear's rules, like the adventurers' gear does", () => {
     expect(troopUnit('rifleman', 1, 'r', TILE)).toMatchObject({ cantMoveAndShoot: false, attackRange: 4 })
     expect(troopUnit('guard', 1, 'g', TILE)).toMatchObject({ canParry: true, attackRange: 1 })
-    expect(troopUnit('mortarman', 1, 'm', TILE)).toMatchObject({ minAttackRange: 5, attackRange: 10, arcs: true, noDodge: true, cantMoveAndShoot: true })
+    expect(troopUnit('mortarman', 1, 'm', TILE)).toMatchObject({ minAttackRange: 3, attackRange: 10, arcs: true, noDodge: true, cantMoveAndShoot: true })
   })
 
   it('a priest knows Heal and Barrier and has the Divinity to cast them', () => {

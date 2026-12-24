@@ -60,7 +60,7 @@ describe('infoSections', () => {
 
   it('gives a mortarman’s range from its closest to its furthest, and its mortar rules', () => {
     const facts = entry('enemies', 'troll_mortarman').facts
-    expect(facts.some((fact) => fact.includes('Range 5 to 10'))).toBe(true)
+    expect(facts.some((fact) => fact.includes('Range 3 to 10'))).toBe(true)
     expect(facts).toContain('Shells arc over mountains')
     expect(facts).toContain("Can't dodge")
   })

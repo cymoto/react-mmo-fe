@@ -45,7 +45,7 @@ function enemyMovementFact(stats: EnemyStats): string {
   return `Moves ${stats.move} · Range ${enemyRangeText(stats)} · Agility ${stats.agility} (dodges ${dodgePercent}% of physical hits for each point it has over the attacker)`
 }
 
-/** "3" for an enemy that can hit anyone up to 3 away, "5 to 10" for one (a mortarman) that can't hit anyone closer than 5. */
+/** "3" for an enemy that can hit anyone up to 3 away, "3 to 10" for one (a mortarman) that can't hit anyone closer than 3. */
 function enemyRangeText(stats: EnemyStats): string {
   return stats.minRange > 1 ? `${stats.minRange} to ${stats.range}` : String(stats.range)
 }

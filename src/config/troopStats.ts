@@ -61,7 +61,7 @@ export const TROOP_LOADOUTS: Record<TroopKind, TroopLoadout> = {
     weapon: 'mortar',
     spells: [],
     // Wisdom 6 for the mortar (it needs 5), and the mortar hits with Wisdom: 6 + 7 = 13, the hardest hitter.
-    // It can't hit anyone within 4 tiles and can't dodge while it carries the mortar.
+    // It can't hit anyone within 2 tiles and can't dodge while it carries the mortar.
     stats: { strength: 3, intelligence: 1, agility: 2, wisdom: 6, faith: 1, toughness: 3 },
   },
   priest: {
