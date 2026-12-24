@@ -10,7 +10,7 @@
  */
 import { riflemenCount } from '../../naval/words'
 import type { RifleEvent, VolleyResult } from '../../naval/events'
-import { classNames } from '../classNames'
+import { classNames } from '../shared/classNames'
 import { NavalArt } from './NavalArt'
 import { NAVAL_ART } from './navalArt'
 import { RIFLE_BEATS_MS, RIFLE_NO_REPLY_CLOSE_MS } from './timing'

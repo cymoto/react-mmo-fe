@@ -7,7 +7,7 @@ import { countOf, riflemenCount } from '../../naval/words'
 import { CANNONS_PER_SIDE, MAX_CREW, MAX_RIFLEMEN } from '../../config/naval'
 import { workingCannons, type Broadside, type Ship } from '../../naval/ships'
 import type { ShipOptions } from '../../naval/shipOptions'
-import { classNames } from '../classNames'
+import { classNames } from '../shared/classNames'
 
 /** The orders that need a target. */
 export type Order = Broadside | 'rifles' | 'board'

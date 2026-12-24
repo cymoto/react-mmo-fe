@@ -1,0 +1,45 @@
+/**
+ * Where each picture lives. The pictures are pixel SVGs in public/art/,
+ * drawn by the scripts in scripts/, plus the quest event pictures: small
+ * 96 x 54 PNGs copied from the Quest game (assets/story/scenes). Files in public/ are served from the
+ * site's root, so public/art/gear/dagger.svg is /art/gear/dagger.svg.
+ */
+import { BOSS_WEAPON_ART, ENEMIES } from '../../config/enemies'
+import type { SpellId } from '../../battle/spells'
+import type { StructureKind } from '../../battle/units'
+import type { GearId } from '../../gear/gear'
+import type { BanditArmorId } from '../../config/banditArmor'
+
+export function gearArt(id: GearId): string {
+  return `/art/gear/${id}.svg`
+}
+
+/** A bandit armor's still picture (bandit armor is never sold, so it isn't in gear/). */
+export function banditArmorArt(id: BanditArmorId): string {
+  return `/art/bandit-armor/${id}.svg`
+}
+
+/** A quest event's picture, by the image name in src/quests/story/data/events.json (like "wolves"). */
+export function eventArt(image: string): string {
+  return `/art/events/${image}.png`
+}
+
+export function spellArt(id: SpellId): string {
+  return `/art/spells/${id}.svg`
+}
+
+/** An enemy's own picture, by its kind ("skeleton", or "boss"). */
+export function enemyArt(kind: string): string {
+  return `/art/enemies/${kind}.svg`
+}
+
+/** The picture of the convoy's cart or a gate door (drawn by scripts/draw-fight-art.mjs). */
+export function structureArt(kind: StructureKind): string {
+  return `/art/structures/${kind}.svg`
+}
+
+/** The weapon drawn beside an enemy, or null for a monster with none (see weaponArt in src/config/enemies.ts). */
+export function enemyWeaponArt(kind: string): string | null {
+  const path = kind === 'boss' ? BOSS_WEAPON_ART : (ENEMIES[kind]?.weaponArt ?? null)
+  return path ? `/art/${path}.svg` : null
+}

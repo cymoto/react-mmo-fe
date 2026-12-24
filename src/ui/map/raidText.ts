@@ -5,7 +5,7 @@
  */
 import { defenseChance, roadRaidChance, villageRaidChance } from '../../map/raids'
 import type { Village } from '../../map/villages'
-import { formatPercent } from '../wording'
+import { formatPercent } from '../shared/text/wording'
 
 /** For a village with no garrison: the raid chances, and what a raid does with no troops to stop it. */
 export function unguardedRaidText(village: Village): string {

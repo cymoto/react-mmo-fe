@@ -6,7 +6,7 @@
  * Like ResourceAmounts, they draw no box of their own.
  */
 import { RESOURCE_KINDS, SUPPLY_KINDS, type Resources, type Supplies } from '../../map/resources'
-import { kindsWithSome } from '../kindsWithSome'
+import { kindsWithSome } from '../shared/text/kindsWithSome'
 import { ResourceAmounts } from './ResourceIcon'
 
 /** A convoy's load: only the kinds it actually carries. */

@@ -11,7 +11,7 @@ import { formatCoins } from '../../economy/coins'
 import { garrisonLevel, levelPrice, troopCap, troopsOwned } from '../../map/garrison'
 import { totalTroops } from '../../map/troopCounts'
 import type { Village } from '../../map/villages'
-import { troopName } from '../troopWords'
+import { troopName } from '../shared/text/troopWords'
 
 /** The reason the rules give (see canUpgradeGarrison) when the garrison has no level left to buy. */
 const TOP_LEVEL_REASON = 'The garrison is at its top level'

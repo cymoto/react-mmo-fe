@@ -1,0 +1,101 @@
+import { LOCAL_PLAYER } from '../../core/actions'
+import type { Adventurer } from '../../heroes/adventurers'
+import { formatCoins } from '../../economy/coins'
+import { isRosterFull, recruitPrice, ROSTER_SLOTS } from '../../heroes/inn'
+import { isOnQuest } from '../../quests/questRun'
+import { AdventurerCard } from '../shared/AdventurerCard'
+import { secondsUntil } from '../shared/text/countdowns'
+import { formatDuration } from '../shared/text/formatDuration'
+import type { Game } from '../useGame'
+import { WalletLine } from '../shared/WalletLine'
+
+/** The inn: hire recruits from a list that changes every few minutes, and see your roster. */
+export function InnScreen({ game }: { game: Game }) {
+  return (
+    <section className="panel" aria-labelledby="inn-title">
+      <h2 id="inn-title">Inn</h2>
+      <WalletLine copper={game.state.copper} />
+      <RecruitList game={game} />
+      <Roster game={game} />
+    </section>
+  )
+}
+
+/** The recruits for hire right now, and when new ones arrive. */
+function RecruitList({ game }: { game: Game }) {
+  const { state } = game
+  // lastTickAt moves forward every second, so it works as "now" for the countdown.
+  const secondsLeft = secondsUntil(state.recruitsRefreshAt, state.lastTickAt)
+
+  return (
+    <>
+      <h3 className="section-title">Recruits</h3>
+      <p className="shop-detail">New recruits in {formatDuration(secondsLeft)}</p>
+      {state.recruits.length === 0 ? (
+        <p className="shop-detail">Everyone here has been hired. More will come.</p>
+      ) : (
+        <ul className="adventurer-list">
+          {state.recruits.map((recruit) => (
+            <RecruitCard key={recruit.id} recruit={recruit} game={game} />
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}
+
+/** One recruit with their price and a Hire button. */
+function RecruitCard({ recruit, game }: { recruit: Adventurer; game: Game }) {
+  const { state, send } = game
+  const price = recruitPrice(recruit)
+  const rosterFull = isRosterFull(state)
+  const canHire = !rosterFull && state.copper >= price
+  const hire = () => send({ type: 'hireRecruit', recruit: recruit.id, player: LOCAL_PLAYER })
+
+  return (
+    <AdventurerCard adventurer={recruit}>
+      <span className="shop-detail">
+        Price: <strong>{formatCoins(price)}</strong>
+      </span>
+      {/* Greyed out when you can't pay or the roster is full. The rules refuse those hires too. */}
+      <button type="button" className="buy-button" onClick={hire} disabled={!canHire}>
+        {rosterFull ? 'Roster full' : 'Hire'}
+      </button>
+    </AdventurerCard>
+  )
+}
+
+/** The adventurers you've hired, each with a Dismiss button to free their slot. */
+function Roster({ game }: { game: Game }) {
+  const { state } = game
+
+  return (
+    <>
+      <h3 className="section-title">
+        Your adventurers ({state.adventurers.length} of {ROSTER_SLOTS})
+      </h3>
+      {state.adventurers.length === 0 ? (
+        <p className="shop-detail">Nobody yet. Hire someone above.</p>
+      ) : (
+        <ul className="adventurer-list">
+          {state.adventurers.map((adventurer) => (
+            <AdventurerCard key={adventurer.id} adventurer={adventurer} showGearArt>
+              <DismissButton adventurer={adventurer} game={game} />
+            </AdventurerCard>
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}
+
+/** Dismiss, to let an adventurer go. Nobody can be let go while they're away on a quest (the rules refuse it too). */
+function DismissButton({ adventurer, game }: { adventurer: Adventurer; game: Game }) {
+  if (isOnQuest(game.state, adventurer.id)) return <span className="shop-detail">Away on a quest</span>
+  const dismiss = () => game.send({ type: 'dismissAdventurer', adventurer: adventurer.id, player: LOCAL_PLAYER })
+  return (
+    <button type="button" className="small-button" onClick={dismiss}>
+      Dismiss
+    </button>
+  )
+}

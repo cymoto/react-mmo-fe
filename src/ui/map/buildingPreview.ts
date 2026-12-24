@@ -9,7 +9,7 @@
 import { tripSeconds } from '../../map/convoys'
 import type { BuildingKind } from '../../map/resources'
 import { withOneMore, type Village } from '../../map/villages'
-import { formatDuration } from '../formatDuration'
+import { formatDuration } from '../shared/text/formatDuration'
 
 /** The line for this building's card: only a stable has one. */
 export function buildingPreview(village: Village, kind: BuildingKind): string | null {
