@@ -144,6 +144,13 @@ describe('createDefenseBattle', () => {
     for (const mortarman of troopUnits(battle).filter((unit) => unit.kind === 'mortarman')) expect(mortarman.tile.x).toBe(0)
   })
 
+  it('puts pirates at the front by the gate too, like the guards', () => {
+    const withPirates = createDefenseBattle(setup({ troops: troops({ pirate: 2, rifleman: 1 }) }))
+    const pirates = troopUnits(withPirates).filter((unit) => unit.kind === 'pirate')
+    expect(pirates).toHaveLength(2)
+    for (const pirate of pirates) expect(pirate.tile.x).toBe(WALL_COLUMN - 1)
+  })
+
   it("troops can't walk out while the doors stand", () => {
     const guard = battle.units.find((unit) => unit.id === 'troop-guard-1')!
     for (const key of moveTargets(battle, guard).keys()) expect(Number(key.split(',')[0])).toBeLessThan(WALL_COLUMN)

@@ -1,7 +1,8 @@
 /**
  * Draws the armor pictures (public/art/gear/<armor id>.svg) as chibi anime
  * figures: a big helmet or hood on a small body, 72 x 84 pixels. It also draws
- * the bandits' own armor (public/art/bandit-armor/<id>.svg), which no player can own.
+ * the bandits' own armor (public/art/bandit-armor/<id>.svg), which no player can own,
+ * and the outfits only troops wear (public/art/troop-outfits/<id>.svg), like the pirate's garb.
  * Run it with:  node scripts/draw-armor-art.mjs
  * (Weapons are drawn by scripts/draw-weapon-art.mjs, and spells by
  * scripts/draw-gear-art.mjs. The canvas and shading are in scripts/pixel-canvas.mjs.)
@@ -26,14 +27,15 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Canvas, material } from './pixel-canvas.mjs'
-import { drawJerkinBody, drawPlateBody, drawRobeBody, drawSuitBody, drawTightSuitBody, drawWrapBody } from './armor-art/bodies.mjs'
+import { drawJerkinBody, drawPirateBody, drawPlateBody, drawRobeBody, drawSuitBody, drawTightSuitBody, drawWrapBody } from './armor-art/bodies.mjs'
 import { ringPattern } from './armor-art/details.mjs'
-import { drawBandanaHead, drawChainHelm, drawHood, drawLeatherHelm, drawPlateHelm, drawPotHelmAndFur, drawRaggedHood, drawSnugHood } from './armor-art/heads.mjs'
+import { drawBandanaHead, drawChainHelm, drawHood, drawLeatherHelm, drawPirateHead, drawPlateHelm, drawPotHelmAndFur, drawRaggedHood, drawSnugHood } from './armor-art/heads.mjs'
 
 const ART_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'art')
 // Player armor goes in gear/ (the armory shows it); bandit armor, which is never sold, in bandit-armor/.
 const OUT_DIR = join(ART_DIR, 'gear')
 const BANDIT_OUT_DIR = join(ART_DIR, 'bandit-armor')
+const TROOP_OUTFIT_OUT_DIR = join(ART_DIR, 'troop-outfits')
 const WIDTH = 72
 const HEIGHT = 84
 
@@ -84,6 +86,14 @@ const BANDIT_ARMOR = {
   },
 }
 
+/**
+ * The outfits only garrison troops wear (src/config/troopOutfits.ts), never sold either.
+ * The pirate's look: main is its tanned skin, trim its crimson sash (the same colours as its sprite layer).
+ */
+const TROOP_OUTFITS = {
+  'pirate-garb': { body: drawPirateBody, head: drawPirateHead, look: look('#c8875a', '#8e1f33') },
+}
+
 /** Draws one armor: body, then head, then the outline around it all. `rings` turns its mail into rings. */
 function drawArmor({ body, head, look, rings = false }) {
   const canvas = new Canvas(WIDTH, HEIGHT)
@@ -102,4 +112,5 @@ function drawAll(armors, folder) {
 
 drawAll(ARMOR, OUT_DIR)
 drawAll(BANDIT_ARMOR, BANDIT_OUT_DIR)
-console.log('Drew', Object.keys(ARMOR).length, 'armor and', Object.keys(BANDIT_ARMOR).length, 'bandit armor pictures at', `${WIDTH} x ${HEIGHT}.`)
+drawAll(TROOP_OUTFITS, TROOP_OUTFIT_OUT_DIR)
+console.log('Drew', Object.keys(ARMOR).length, 'armor,', Object.keys(BANDIT_ARMOR).length, 'bandit armor and', Object.keys(TROOP_OUTFITS).length, 'troop outfit pictures at', `${WIDTH} x ${HEIGHT}.`)

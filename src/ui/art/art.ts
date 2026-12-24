@@ -9,6 +9,7 @@ import type { SpellId } from '../../battle/magic/spells'
 import type { StructureKind } from '../../battle/units'
 import type { GearId } from '../../gear/gear'
 import type { BanditArmorId } from '../../config/banditArmor'
+import type { TroopOutfitId } from '../../config/troopOutfits'
 
 export function gearArt(id: GearId): string {
   return `/art/gear/${id}.svg`
@@ -17,6 +18,11 @@ export function gearArt(id: GearId): string {
 /** A bandit armor's still picture (bandit armor is never sold, so it isn't in gear/). */
 export function banditArmorArt(id: BanditArmorId): string {
   return `/art/bandit-armor/${id}.svg`
+}
+
+/** A troop outfit's still picture, like the pirate's garb (never sold either, so it has a folder of its own). */
+export function troopOutfitArt(id: TroopOutfitId): string {
+  return `/art/troop-outfits/${id}.svg`
 }
 
 /** A quest event's picture, by the image name in src/quests/story/data/events.json (like "wolves"). */

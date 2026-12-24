@@ -1,10 +1,12 @@
 /**
  * Upgrading saves to version 30 (see ../version30.ts).
- * Each test reads an old save through readSave, so it runs every later upgrade too.
+ * Each test reads an old save through readSave, so it runs every later upgrade too (and troop kinds
+ * added since, like the pirate, are filled in as 0: the counts come out as today's noTroops()).
  */
 import { describe, expect, it } from 'vitest'
 import { readSave } from '../../saveFormat'
 import { createNewGame, SAVE_VERSION } from '../../../gameState'
+import { noTroops } from '../../../../config/troops'
 
 describe('upgrading a save to version 30 (garrison troops)', () => {
   it('upgrades a version 29 save: one garrison per village (extras refunded), troops on nobody, and no fights or upkeep yet', () => {
@@ -29,10 +31,10 @@ describe('upgrading a save to version 30 (garrison troops)', () => {
     expect(upgraded.map.villages.map((village) => village.buildings.garrison)).toEqual([1, 1, 0])
     expect(upgraded.map.villages.map((village) => village.garrisonLevel)).toEqual([1, 1, 0])
     for (const village of upgraded.map.villages) {
-      expect(village.troops).toEqual({ rifleman: 0, guard: 0, mortarman: 0, priest: 0 })
-      expect(village.escort).toEqual({ rifleman: 0, guard: 0, mortarman: 0, priest: 0 })
+      expect(village.troops).toEqual(noTroops())
+      expect(village.escort).toEqual(noTroops())
     }
-    expect(upgraded.map.convoys[0]).toEqual({ ...oldConvoy, troops: { rifleman: 0, guard: 0, mortarman: 0, priest: 0 }, roadCheckAt: null, frozenAt: null })
+    expect(upgraded.map.convoys[0]).toEqual({ ...oldConvoy, troops: noTroops(), roadCheckAt: null, frozenAt: null })
     expect(upgraded.fights).toEqual([])
     expect(upgraded.nextFightNumber).toBe(1)
     expect(upgraded.fightResult).toBeNull()

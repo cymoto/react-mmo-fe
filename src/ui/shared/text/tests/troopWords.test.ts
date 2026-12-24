@@ -9,6 +9,8 @@ describe('troopName', () => {
     expect(troopName('rifleman', 3)).toBe('Riflemen')
     expect(troopName('mortarman', 0)).toBe('Mortarmen')
     expect(troopName('priest', 2)).toBe('Priests')
+    expect(troopName('pirate', 1)).toBe('Pirate mercenary')
+    expect(troopName('pirate', 2)).toBe('Pirate mercenaries')
   })
 })
 

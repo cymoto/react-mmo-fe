@@ -24,7 +24,7 @@ import { TROOP_LOADOUTS } from '../troopStats'
 
 describe('troop kinds', () => {
   it('gives no troops of every kind', () => {
-    expect(noTroops()).toEqual({ rifleman: 0, guard: 0, mortarman: 0, priest: 0 })
+    expect(noTroops()).toEqual({ rifleman: 0, guard: 0, mortarman: 0, priest: 0, pirate: 0 })
   })
 
   it('makes a fresh object each time, so changing one never changes another', () => {

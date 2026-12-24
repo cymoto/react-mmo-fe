@@ -3,6 +3,7 @@ import { SMASH_SHAKE, SMASH_TIMING } from '../../../../config/hammerSmash'
 import { JUMP_AT_MS, SCENE_MS } from '../fightTimings'
 import { cardMsFor, hitAtMsFor, playsSmash, shakeKeyframes, smashBodyKeyframes, smashFrameKeyframes, smashTimes } from '../hammerSmash'
 import { testEnemy, testUnit } from '../../tests/fixtures'
+import { troopUnit } from '../../../../battle/garrison/troops'
 
 const hammerer = testUnit({ weapon: 'great-hammer' })
 const swordsman = testUnit({ weapon: 'short-sword' })
@@ -16,6 +17,10 @@ describe('playsSmash', () => {
     expect(playsSmash(swordsman, 'attacks')).toBe(false)
     expect(playsSmash(hammerer, 'casts Heal')).toBe(false)
     expect(playsSmash(undefined, 'attacks')).toBe(false)
+  })
+
+  it('plays for the pirate mercenary troop, who swings the great hammer', () => {
+    expect(playsSmash(troopUnit('pirate', 1, 'troop-pirate-1', { x: 0, y: 0 }), 'attacks')).toBe(true)
   })
 
   it('counts a troop or bandit carrying a great hammer in its outfit', () => {

@@ -60,8 +60,8 @@ export interface FightSetup {
 }
 
 /**
- * Where inside the wall each kind likes to stand, as a column: guards right
- * behind the gate, riflemen and priests a step back, mortarmen at the very
+ * Where inside the wall each kind likes to stand, as a column: guards and
+ * pirate mercenaries (both melee, the front line) right behind the gate, riflemen and priests a step back, mortarmen at the very
  * back (a mortar can't hit anyone within 4 tiles, so it wants room).
  */
 const DEFENSE_COLUMN: Record<TroopKind, number> = {
@@ -69,6 +69,7 @@ const DEFENSE_COLUMN: Record<TroopKind, number> = {
   rifleman: WALL_COLUMN - 2,
   priest: WALL_COLUMN - 2,
   mortarman: 0,
+  pirate: WALL_COLUMN - 1,
 }
 
 /** The id of the convoy's cart. */

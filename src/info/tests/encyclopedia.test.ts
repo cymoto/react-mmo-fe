@@ -33,7 +33,7 @@ describe('infoSections', () => {
 
   it('lists every garrison troop with its gear, battle numbers, price and upkeep', () => {
     const troops = sections.find((s) => s.id === 'troops')!
-    expect(troops.entries.map((e) => e.id)).toEqual(['troop-rifleman', 'troop-guard', 'troop-mortarman', 'troop-priest'])
+    expect(troops.entries.map((e) => e.id)).toEqual(['troop-rifleman', 'troop-guard', 'troop-mortarman', 'troop-priest', 'troop-pirate'])
     const priest = entry('troops', 'troop-priest')
     expect(priest.name).toBe('Priest')
     expect(priest.facts).toContain('Wears Cleric robes and carries a Holy mace')

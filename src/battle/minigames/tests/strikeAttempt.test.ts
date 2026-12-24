@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { GREEN_HALF_WIDTH, GREEN_POWER, RED_POWER, STRIKE_DIFFICULTIES, YELLOW_HALF_WIDTH, YELLOW_POWER } from '../../../config/strikeGame'
+import { troopUnit } from '../../garrison/troops'
 import { judgeStrike, needsStrike, strikeDifficultyOf, strikeZoneAt, strikeZonesFor } from '../strikeAttempt'
 import { makeTestUnit } from '../../tests/testUnit'
 
@@ -84,6 +85,12 @@ describe('strike difficulty: some weapons make the strike game harder', () => {
     expect(strikeDifficultyOf(makeTestUnit({ weapon: null }))).toBe(STRIKE_DIFFICULTIES.normal)
     expect(strikeDifficultyOf({ ...makeTestUnit(), weapon: undefined as never })).toBe(STRIKE_DIFFICULTIES.normal)
     expect(strikeDifficultyOf({ ...makeTestUnit(), weapon: 'laser-sword' as never })).toBe(STRIKE_DIFFICULTIES.normal)
+  })
+
+  it('the pirate mercenary troop plays the hammer’s brutal strike game too', () => {
+    const pirate = troopUnit('pirate', 1, 'troop-pirate-1', { x: 0, y: 0 })
+    expect(needsStrike(pirate)).toBe(true)
+    expect(strikeDifficultyOf(pirate)).toBe(STRIKE_DIFFICULTIES.brutal)
   })
 
   it('normal keeps today’s zones exactly', () => {

@@ -20,6 +20,11 @@ describe('placeTroops', () => {
     ])
   })
 
+  it('puts pirates in the front line with the guards, after them and before the riflemen', () => {
+    const placed = placeTroops(troops({ rifleman: 1, pirate: 1, guard: 1 }), 1, row(3), noPreference)
+    expect(placed.units.map((unit) => unit.id)).toEqual(['troop-guard-1', 'troop-pirate-1', 'troop-rifleman-1'])
+  })
+
   it('numbers each kind from 1', () => {
     const placed = placeTroops(troops({ guard: 2, rifleman: 2 }), 1, row(4), noPreference)
     expect(placed.units.map((unit) => unit.id)).toEqual(['troop-guard-1', 'troop-guard-2', 'troop-rifleman-1', 'troop-rifleman-2'])

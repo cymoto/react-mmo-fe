@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { SPELL_IDS } from '../../../battle/magic/spells'
 import { GEAR_IDS } from '../../../gear/gear'
 import { BANDIT_ARMOR_IDS } from '../../../config/banditArmor'
+import { TROOP_OUTFIT_IDS } from '../../../config/troopOutfits'
 import { BOSS_PICTURES, BOSS_WEAPON_ART, ENEMIES } from '../../../config/enemies'
 import eventsFile from '../../../quests/story/data/events.json'
-import { banditArmorArt, enemyArt, enemyWeaponArt, eventArt, gearArt, spellArt, structureArt } from '../art'
+import { banditArmorArt, troopOutfitArt, enemyArt, enemyWeaponArt, eventArt, gearArt, spellArt, structureArt } from '../art'
 
 /**
  * Every picture in public/art, as site paths like "/art/gear/dagger.svg".
@@ -21,6 +22,11 @@ describe('art', () => {
   // Bandit armor is never sold, so its pictures sit in their own folder (drawn by scripts/draw-armor-art.mjs too).
   it.each(BANDIT_ARMOR_IDS)('has a picture for the %s bandit armor', (id) => {
     expect(PICTURES).toContain(banditArmorArt(id))
+  })
+
+  // Troop outfits (the pirate's garb) aren't sold either, so they sit in a folder of their own too.
+  it.each(TROOP_OUTFIT_IDS)('has a picture for the %s troop outfit', (id) => {
+    expect(PICTURES).toContain(troopOutfitArt(id))
   })
 
   // The event pictures are Quest's scene pictures (96 x 54 PNGs), copied into public/art/events/.

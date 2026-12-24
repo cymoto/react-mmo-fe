@@ -57,11 +57,11 @@ describe('convoyProgress', () => {
 
 describe('convoys with troops', () => {
   const village = firstVillageOfNewGame()
-  const escort = { rifleman: 1, guard: 2, mortarman: 0, priest: 0 }
+  const escort = { rifleman: 1, guard: 2, mortarman: 0, priest: 0, pirate: 0 }
 
   it('a convoy with no troops is checked for raiders when it arrives, and is never frozen', () => {
     const convoy = newConvoy('c1', village, emptyResources(), 0)
-    expect(convoy.troops).toEqual({ rifleman: 0, guard: 0, mortarman: 0, priest: 0 })
+    expect(convoy.troops).toEqual({ rifleman: 0, guard: 0, mortarman: 0, priest: 0, pirate: 0 })
     expect(convoy.roadCheckAt).toBeNull()
     expect(isFrozen(convoy)).toBe(false)
   })

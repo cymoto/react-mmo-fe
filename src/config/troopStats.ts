@@ -12,22 +12,29 @@
  * - cleric robes: Faith 2 (and they give +2 Faith),
  * - musket: Wisdom 4. Mortar: Wisdom 5. Lance and shield: Strength 3, Toughness 2.
  *   Holy mace: Faith 3, Strength 2. Heal is learned with Faith 3, Barrier with Faith 4.
+ *   Great hammer: Strength 10.
  *
  * The stats are picked to "match the equipment" (first guesses, easy to change):
  * the rifleman has the Wisdom a musket wants, the guard is tough and strong
  * for chain mail and a lance, the mortarman has the Wisdom a mortar hits
- * with, and the priest has the Faith for miracles.
+ * with, the priest has the Faith for miracles, and the pirate mercenary has
+ * the huge Strength a great hammer needs.
  */
 import type { GearId } from '../gear/gear'
 import type { Stats } from '../heroes/stats'
 import type { SpellId } from '../battle/magic/spells'
+import type { TroopOutfitId } from './troopOutfits'
 import type { TroopKind } from './troops'
 
 /** One kind of troop: its name, its gear (ids from src/config/armor.ts and weapons.ts), its spells and its stats. */
 export interface TroopLoadout {
   /** The name shown on screen; each troop adds its number, like "Guard 2". */
   name: string
-  armor: GearId
+  /**
+   * What it wears: armor from the armory, or an outfit only troops wear (troopOutfits.ts), which is
+   * only a picture: the battle rules count a troop in an outfit as wearing no armor.
+   */
+  armor: GearId | TroopOutfitId
   weapon: GearId
   /** The miracles it knows (only the priest has any). */
   spells: SpellId[]
@@ -72,6 +79,18 @@ export const TROOP_LOADOUTS: Record<TroopKind, TroopLoadout> = {
     // Faith 4 to know Barrier (Heal needs 3), +2 from the robes: 6 Faith gives 12 Divinity
     // and miracle power 6 + the mace's 2 = 8. Strength 3 for the mace (it needs 2).
     stats: { strength: 3, intelligence: 2, agility: 2, wisdom: 3, faith: 4, toughness: 2 },
+  },
+  // n: "Add a pirate mercenary garrison guard type it's a buff shirtless guy who uses big hammer".
+  pirate: {
+    name: 'Pirate mercenary',
+    // Shirtless: its garb is only a picture, so it has no armor (defense is just its Toughness).
+    armor: 'pirate-garb',
+    weapon: 'great-hammer',
+    spells: [],
+    // Strength 10 for the great hammer (it needs 10): attack 10 + the hammer's 12 = 22, by far the hardest hitter,
+    // but the hammer can't parry and its strike game is brutal. Toughness 4 and all that Strength give the most HP
+    // (10 + 3 x 4 + 10 + 5 = 37), though with no armor its defense is only 4. Agility 1: slow, it walks 3.
+    stats: { strength: 10, intelligence: 1, agility: 1, wisdom: 1, faith: 1, toughness: 4 },
   },
 }
 

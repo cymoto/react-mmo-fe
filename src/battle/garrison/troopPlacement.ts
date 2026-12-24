@@ -1,8 +1,8 @@
 /**
  * Placing garrison troops on a fight's map (see fightSetups.ts).
  *
- * The troops go down front line first (PLACING_ORDER): guards, then riflemen,
- * priests and mortarmen. Each one takes the best tile still free, as a score
+ * The troops go down front line first (PLACING_ORDER): guards, then pirate
+ * mercenaries, riflemen, priests and mortarmen. Each one takes the best tile still free, as a score
  * says: the lowest score wins, and on a tie the tile that comes first in the
  * list. So a fight decides where each kind likes to stand just by how it
  * scores tiles (and by the order of the tile list it hands over).
@@ -17,9 +17,10 @@ import type { BattleUnit } from '../units'
 
 /**
  * The order troops are placed in, front line first: guards take the spots
- * nearest the danger (beside the cart, or by the gate), mortarmen the furthest.
+ * nearest the danger (beside the cart, or by the gate), then the pirates (melee
+ * brutes who need to be close to swing their hammers), and mortarmen the furthest.
  */
-const PLACING_ORDER: readonly TroopKind[] = ['guard', 'rifleman', 'priest', 'mortarman']
+const PLACING_ORDER: readonly TroopKind[] = ['guard', 'pirate', 'rifleman', 'priest', 'mortarman']
 
 /** How good a tile is for a kind of troop: lower is better. */
 export type TileScore = (kind: TroopKind, tile: Tile) => number

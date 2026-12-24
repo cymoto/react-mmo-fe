@@ -9,7 +9,8 @@ import { formatCoins } from '../economy/coins'
 import { gearInfo } from '../gear/gear'
 import { TROOP_PRICES, TROOP_UPKEEP_PER_DAY } from '../config/garrison'
 import type { TroopKind } from '../config/troops'
-import { TROOP_LOADOUTS } from '../config/troopStats'
+import { TROOP_LOADOUTS, type TroopLoadout } from '../config/troopStats'
+import { isTroopOutfit, TROOP_OUTFITS } from '../config/troopOutfits'
 import { spellNames, type InfoEntry } from './infoEntry'
 
 /** The id of a troop's entry, like "troop-guard" (a plain "mortarman" is an enemy kind's id too). */
@@ -24,7 +25,7 @@ export function troopEntry(kind: TroopKind): InfoEntry {
     id: troopEntryId(kind),
     name: loadout.name,
     facts: [
-      `Wears ${gearInfo(loadout.armor).name} and carries a ${gearInfo(loadout.weapon).name}`,
+      `Wears ${wornName(loadout.armor)} and carries a ${gearInfo(loadout.weapon).name}`,
       ...(knowsMiracles(kind) ? [`Knows ${spellNames(loadout.spells)}`] : []),
       `At garrison level 1: ${troopNumbersText(kind, 1)}`,
       `Hire for ${formatCoins(TROOP_PRICES[kind])}, then ${formatCoins(TROOP_UPKEEP_PER_DAY)} a day`,
@@ -45,6 +46,11 @@ export function troopNumbersText(kind: TroopKind, garrisonLevel: number): string
   if (knowsMiracles(kind)) parts.push(`Divinity ${unit.maxDivinity}`)
   parts.push(`Attack ${unit.attack}`, `Defense ${unit.defense}`, `Move ${currentMoveRange(unit)}`, `Range ${attackRangeText(unit)}`)
   return parts.join(' · ')
+}
+
+/** The name of what a troop wears: its armor from the armory, or its troop-only outfit (the pirate's garb). */
+function wornName(armor: TroopLoadout['armor']): string {
+  return isTroopOutfit(armor) ? TROOP_OUTFITS[armor].name : gearInfo(armor).name
 }
 
 /** True for a troop that knows miracles (only the priest, for now). */

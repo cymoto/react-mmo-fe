@@ -13,6 +13,7 @@ import type { AiBrain } from './ai/brain'
 import type { AmmoKind, GearId } from '../gear/gear'
 import type { DamageKind } from './attacks/combat'
 import type { BanditArmorId } from '../config/banditArmor'
+import type { TroopOutfitId } from '../config/troopOutfits'
 import type { EnemyAbility } from './abilities/abilities'
 import type { Tile } from './grid'
 import type { SpellId } from './magic/spells'
@@ -141,8 +142,11 @@ export interface BattleUnit {
 
 /** The armor and weapon a unit is drawn in (gear ids, or null for none). */
 export interface Outfit {
-  /** A troop wears armor from the gear list; a bandit wears bandit armor (src/config/banditArmor.ts), which no player can own. */
-  armor: GearId | BanditArmorId | null
+  /**
+   * A troop wears armor from the gear list, or an outfit only troops wear (src/config/troopOutfits.ts);
+   * a bandit wears bandit armor (src/config/banditArmor.ts). No player can own either of those.
+   */
+  armor: GearId | BanditArmorId | TroopOutfitId | null
   weapon: GearId | null
 }
 

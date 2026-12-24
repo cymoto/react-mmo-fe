@@ -50,3 +50,39 @@ describe('save format', () => {
     expect(readSave(JSON.stringify(game))).toBeNull()
   })
 })
+
+// The pirate mercenary was added without a new save version: a save from before it has no 'pirate'
+// in its troop counts, which must read as 0 pirates (not as a missing number that breaks the sums).
+describe('troop counts saved before a kind of troop was added', () => {
+  /** A count from before the pirate: the four older kinds only. */
+  const oldCount = () => ({ rifleman: 1, guard: 2, mortarman: 0, priest: 1 })
+
+  /** A save whose every troop count was written before the pirate existed. */
+  function saveFromBeforeThePirate(): string {
+    const game = createNewGame(1000)
+    const data = JSON.parse(writeSave(game))
+    data.map.villages = data.map.villages.map((village: object) => ({ ...village, troops: oldCount(), escort: oldCount() }))
+    data.map.convoys = [{ id: 'c1', troops: oldCount() }]
+    data.fights = [{ id: 'f1', troops: oldCount(), battle: { units: [], reserveTroops: oldCount() } }]
+    data.fightResult = { fight: 'f0', troopsLost: oldCount(), battle: { units: [], reserveTroops: oldCount() } }
+    return JSON.stringify(data)
+  }
+
+  it('reads every missing kind as 0 and keeps the counts that were there', () => {
+    const read = readSave(saveFromBeforeThePirate())!
+    const expected = { ...oldCount(), pirate: 0 }
+    for (const village of read.map.villages) {
+      expect(village.troops).toEqual(expected)
+      expect(village.escort).toEqual(expected)
+    }
+    expect(read.map.convoys[0].troops).toEqual(expected)
+    expect(read.fights[0].troops).toEqual(expected)
+    expect(read.fights[0].battle?.reserveTroops).toEqual(expected)
+    expect(read.fightResult?.troopsLost).toEqual(expected)
+    expect(read.fightResult?.battle.reserveTroops).toEqual(expected)
+  })
+
+  it('keeps the same save version', () => {
+    expect(readSave(saveFromBeforeThePirate())?.version).toBe(createNewGame(1000).version)
+  })
+})
