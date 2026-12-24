@@ -33,9 +33,6 @@ import type { BattleControls } from '../controls/useBattleControls'
 import { useTrueAfter } from '../minigames/useCardClocks'
 import { useParryBeats } from '../minigames/parry/useParryBeats'
 
-// The timings live in fightTimings.ts; they're passed on from here too, so older imports keep working.
-export { JUMP_AT_MS, SCENE_MS } from './fightTimings'
-
 /** A played-back attack, spell or ability: what happened to each one affected, shown after the jump. */
 export function SceneCard({ battle, scene, controls }: { battle: Battle; scene: FightScene; controls: BattleControls }) {
   const actor = findUnit(battle, scene.actorId)

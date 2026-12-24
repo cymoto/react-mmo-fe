@@ -25,23 +25,11 @@ import type { BattleUnit } from '../../../../battle/units'
 import { AIM_RESULT_MS, AIM_TIME_MS, CROSSHAIR_SPEED } from '../../../../config/aimingGame'
 import { useFightTime } from '../../../settings/settings'
 import { afterShot, aimAttemptOf, firedAt, notFired, type AimPhase } from './aimCard'
-import {
-  aimShake,
-  aimTimeUp,
-  crosshairOver,
-  hitsTree,
-  randomCrosshairPath,
-  relativeTo,
-  steadyingOf,
-  type AimPoint,
-  type CrosshairPath,
-  type TreeSide,
-} from './crosshair'
+import { aimShake, steadyingOf } from './aimSteadiness'
+import type { AimPoint } from './aimWaves'
+import { aimTimeUp, crosshairOver, hitsTree, randomCrosshairPath, relativeTo, type CrosshairPath, type TreeSide } from './crosshair'
 import { randomTargetPath, targetAt } from './targetPath'
 import { useFrameClock, useHandOnAfter, useTimeoutWhile } from '../useCardClocks'
-
-// The steps live in aimCard.ts (so they can be tested); passed on from here so older imports keep working.
-export type { AimPhase }
 
 export interface AimingGame {
   phase: AimPhase

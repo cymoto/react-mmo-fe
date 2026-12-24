@@ -22,9 +22,6 @@ import { handTurn, missFrom, timerRanOut, zoneTurnFrom } from './castTimer'
 import { isTypingDone, lettersToType, START_TYPING, typeText, type TypingProgress } from './castTyping'
 import { useFrameClock, useHandOnAfter, useTimeoutWhile } from '../useCardClocks'
 
-// The steps live in castCard.ts (so they can be tested); passed on from here so older imports keep working.
-export type { CastPhase }
-
 /**
  * A little past the typing limit, in milliseconds, so the typing time sent is over the
  * limit and the rules fizzle it too.

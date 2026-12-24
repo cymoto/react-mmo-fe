@@ -10,38 +10,20 @@
  * How it drifts: on each axis the crosshair follows a few slow waves (sine
  * waves) added together (see aimWaves.ts). The shooter's Wisdom makes that
  * wander smaller (steadier), smoother, and keeps pulling it back
- * onto the target, where it lingers a while (focus). The target moves too
+ * onto the target, where it lingers a while (focus): see aimSteadiness.ts. The target moves too
  * (see targetPath.ts), and the shot is judged from where the target is.
  */
-import type { BattleUnit } from '../../../../battle/units'
 import {
-  DEFAULT_STEADY_STAT,
-  STEADY_STAT_BY_AMMO,
-  BRACED_MOVED_SHAKE,
-  BRACED_STILL_SHAKE,
-  SMOOTH_MAX,
-  SMOOTH_PER_WISDOM,
   CROSSHAIR_REACH,
   CROSSHAIR_SPEED_JITTER,
   CROSSHAIR_WAVES,
   FOCUS_LINGER,
-  FOCUS_MAX,
   FOCUS_PER_SECOND,
-  FOCUS_PER_WISDOM,
   HIT_RADIUS,
-  POINT_BLANK_SHAKE,
   SECOND_SHOT_HIT_SCALE,
-  STEADY_MAX,
-  STEADY_PER_POINT,
 } from '../../../../config/aimingGame'
-import { distance } from '../../../../battle/grid'
-import { hasDetermination } from '../../../../battle/determination'
-import { DETERMINATION_AIM_SHAKE } from '../../../../config/miracles'
-import { gearInfo, isGearId } from '../../../../gear/gearCatalog'
+import type { Steadying } from './aimSteadiness'
 import { jitteredWave, waveSum, type AimPoint, type Wave } from './aimWaves'
-
-// AimPoint lives in aimWaves.ts now; passed on from here so older imports keep working.
-export type { AimPoint }
 
 /** The crosshair's whole path for one shot: the waves for each axis, how far it drifts, and how it settles on the target. */
 export interface CrosshairPath {
@@ -53,12 +35,6 @@ export interface CrosshairPath {
   focus: number
   /** Where in its come-back-to-the-target swing it starts (0 to 1). */
   focusPhase: number
-}
-
-/** How smooth and focused the crosshair is (from the shooter's Wisdom, see aimSmoothing and aimFocus). Both 0 when left out. */
-export interface Steadying {
-  smooth?: number
-  focus?: number
 }
 
 /**
@@ -75,40 +51,6 @@ export function randomCrosshairPath(random: () => number, shake = 1, steadying: 
     focus: steadying.focus ?? 0,
     focusPhase: random(),
   }
-}
-
-/** The shooter's steadying for a new path: how smooth and how focused (both from Wisdom). */
-export function steadyingOf(shooter: BattleUnit): Steadying {
-  return { smooth: aimSmoothing(shooter), focus: aimFocus(shooter) }
-}
-
-/**
- * How shaky this shot is, as a multiplier on how far the crosshair drifts (1 = as usual).
- * The numbers are in src/config/aimingGame.ts, and they multiply together:
- * - the shooter's Wisdom makes it a little smaller (aimSteadiness);
- * - a braced weapon (the musket) is steadier if the shooter hasn't walked this turn, a lot shakier if they have;
- * - a target right next to the shooter is harder to aim at (point blank);
- * - the Determination miracle steadies it (DETERMINATION_AIM_SHAKE in src/config/miracles.ts).
- */
-export function aimShake(shooter: BattleUnit, target: BattleUnit): number {
-  return (1 - aimSteadiness(shooter)) * bracedShake(shooter) * pointBlankShake(shooter, target) * determinationShake(shooter)
-}
-
-/** DETERMINATION_AIM_SHAKE while the shooter has the Determination miracle, otherwise 1. */
-function determinationShake(shooter: BattleUnit): number {
-  return hasDetermination(shooter) ? DETERMINATION_AIM_SHAKE : 1
-}
-
-/** A braced weapon's multiplier: steadier standing still, shakier after walking. 1 for every other weapon. */
-function bracedShake(shooter: BattleUnit): number {
-  const weapon = shooter.weapon
-  if (!weapon || !isGearId(weapon) || !gearInfo(weapon).bracedAim) return 1
-  return shooter.moved ? BRACED_MOVED_SHAKE : BRACED_STILL_SHAKE
-}
-
-/** POINT_BLANK_SHAKE for a target on the very next tile, otherwise 1. */
-function pointBlankShake(shooter: BattleUnit, target: BattleUnit): number {
-  return distance(shooter.tile, target.tile) <= 1 ? POINT_BLANK_SHAKE : 1
 }
 
 /** How far a ring a shot has to land in counts as a hit: wider on the second shot (see src/config/aimingGame.ts). */
@@ -138,46 +80,6 @@ export function hitsTree(point: AimPoint, side: TreeSide): boolean {
   if (!side) return false
   const band = treeBand(side)
   return point.x >= band.from && point.x <= band.to
-}
-
-// ---------------------------------------------------------------------------
-// The shooter's steadying stat (the numbers are in src/config/aimingGame.ts):
-// Agility for bows and crossbows, Wisdom for every other ranged weapon (STEADY_STAT_BY_AMMO).
-// (A unit's resistance is its Wisdom, see battle/units.ts.)
-// ---------------------------------------------------------------------------
-
-/** The points of the stat that steadies this shooter's aim: Agility for weapons that fire arrows, else Wisdom. */
-function steadyPoints(shooter: BattleUnit): number {
-  const ammo = ammoKindOf(shooter)
-  const stat = (ammo ? STEADY_STAT_BY_AMMO[ammo] : undefined) ?? DEFAULT_STEADY_STAT
-  return stat === 'agility' ? shooter.agility : shooter.resistance
-}
-
-/** What the shooter's weapon fires: its own ammo if it carries some, otherwise the weapon's (garrison troops carry none). */
-function ammoKindOf(shooter: BattleUnit): string | null {
-  if (shooter.ammo) return shooter.ammo.kind
-  const weapon = shooter.weapon
-  return weapon && isGearId(weapon) ? (gearInfo(weapon).ammo?.kind ?? null) : null
-}
-
-/** A share that grows by `perPoint` for each point of the shooter's steadying stat, from 0 up to `max`. */
-function perWisdom(shooter: BattleUnit, perPoint: number, max: number): number {
-  return Math.min(max, Math.max(0, steadyPoints(shooter)) * perPoint)
-}
-
-/** How much less far the crosshair drifts, from 0 up to STEADY_MAX (Agility for bows, Wisdom for the rest). */
-export function aimSteadiness(shooter: BattleUnit): number {
-  return perWisdom(shooter, STEADY_PER_POINT, STEADY_MAX)
-}
-
-/** How much less random the crosshair's wander is, from 0 up to SMOOTH_MAX. */
-export function aimSmoothing(shooter: BattleUnit): number {
-  return perWisdom(shooter, SMOOTH_PER_WISDOM, SMOOTH_MAX)
-}
-
-/** How far toward the target the crosshair is pulled while it lingers there, from 0 up to FOCUS_MAX. */
-export function aimFocus(shooter: BattleUnit): number {
-  return perWisdom(shooter, FOCUS_PER_WISDOM, FOCUS_MAX)
 }
 
 /**
