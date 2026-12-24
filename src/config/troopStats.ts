@@ -48,9 +48,10 @@ export const TROOP_LOADOUTS: Record<TroopKind, TroopLoadout> = {
     armor: 'combat-suit',
     weapon: 'musket',
     spells: [],
-    // Wisdom 5 for the musket (it needs 4). Agility 4, +2 from the suit, so it dodges and walks 4.
+    // Wisdom 10: a musket needs 4, and Wisdom steadies its aim, so a rifleman is a steady shot
+    // (n found Wisdom 5 far too hard to hit with). Agility 4, +2 from the suit, so it dodges and walks 4.
     // Strength 2 is what its musket hits with: attack 2 + the musket's 6 = 8. Toughness 2: not much armor.
-    stats: { strength: 2, intelligence: 1, agility: 4, wisdom: 5, faith: 1, toughness: 2 },
+    stats: { strength: 2, intelligence: 1, agility: 4, wisdom: 10, faith: 1, toughness: 2 },
   },
   guard: {
     name: 'Guard',
