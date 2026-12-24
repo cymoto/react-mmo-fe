@@ -14,13 +14,15 @@ import { moveShip } from './movement'
 import { findShip, type NavalBattle } from './navalBattle'
 import { fireRifles } from './rifles'
 import type { Broadside } from './ships'
-import { endPlayerTurn } from './turns'
+import { endPlayerTurn, finishShip } from './turns'
 
 export type NavalCommand =
   | { kind: 'move'; shipId: string; path: Tile[] }
   | { kind: 'broadside'; shipId: string; side: Broadside; targetId: string }
   | { kind: 'rifles'; shipId: string; targetId: string }
   | { kind: 'board'; shipId: string; targetId: string }
+  /** The player is done with this ship for the turn, even if it has moves or guns left. */
+  | { kind: 'finishShip'; shipId: string }
   | { kind: 'endTurn' }
 
 /**
@@ -48,6 +50,8 @@ function carryOut(battle: NavalBattle, command: NavalCommand, dice: SeededDice):
       return fireRifles(battle, command.shipId, command.targetId, dice)
     case 'board':
       return boardShip(battle, command.shipId, command.targetId, dice)
+    case 'finishShip':
+      return finishShip(battle, command.shipId)
     case 'endTurn':
       return endPlayerTurn(battle, dice)
   }

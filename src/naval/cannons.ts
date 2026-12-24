@@ -6,7 +6,8 @@
  * to starboard (n). A broadside reaches a band of tiles beside the ship:
  * from 1 to CANNON_RANGE tiles out to that side, and at most CANNON_SPREAD
  * tiles ahead or behind (so the target has to be roughly beside the ship,
- * not in front of it). Each side fires once a turn, and a ship may fire both.
+ * not in front of it). Each side fires once a turn, and a ship may fire both,
+ * before, after or between its legs of sailing.
  *
  * Every working cannon (see workingCannons: it takes crew to fire one) rolls
  * to hit, and each hit knocks CANNON_DAMAGE off the target's hull. A ship whose
@@ -29,7 +30,7 @@ import {
   withShip,
   type NavalBattle,
 } from './navalBattle'
-import { afterActing, workingCannons, type Broadside, type Ship } from './ships'
+import { workingCannons, type Broadside, type Ship } from './ships'
 
 /** The way a broadside points: the ship's left (port) or right (starboard) as it faces. */
 export function broadsideDirection(ship: Ship, side: Broadside): Facing {
@@ -74,7 +75,7 @@ export function fireBroadside(battle: NavalBattle, shipId: string, side: Broadsi
   const damage = hits * CANNON_DAMAGE
   const hull = Math.max(0, target.hull - damage)
   const sunk = hull === 0
-  let next = withShip(battle, afterActing(ship, markFired(side)))
+  let next = withShip(battle, { ...ship, ...markFired(side) })
   next = sunk ? withoutShip(next, target.id) : withShip(next, { ...target, hull })
   next = withLog(next, broadsideLine(ship, target, side, cannons, hits, damage, sunk))
   next = withEvent(next, { kind: 'broadside', shipId, targetId, side, from: ship.tile, to: target.tile, cannons, hits, damage, sunk })

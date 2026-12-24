@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { SHIP_MOVE } from '../../config/naval'
 import { hasAnythingLeft, shipOptions } from '../shipOptions'
 import { makeTestBattle, makeTestShip } from './testNaval'
 
@@ -28,7 +29,7 @@ describe('hasAnythingLeft', () => {
     const lonely = makeTestShip({ id: 'p1', tile: { x: 5, y: 5 } })
     const far = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 15, y: 0 } })
     expect(hasAnythingLeft(shipOptions(makeTestBattle([lonely, far]), lonely))).toBe(true)
-    const sailed = { ...lonely, hasMoved: true }
+    const sailed = { ...lonely, movesUsed: SHIP_MOVE }
     expect(hasAnythingLeft(shipOptions(makeTestBattle([sailed, far]), sailed))).toBe(false)
   })
 })

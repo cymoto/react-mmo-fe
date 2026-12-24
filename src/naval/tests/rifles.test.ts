@@ -24,7 +24,7 @@ describe('firing rifles', () => {
     // 4 shots: one kill. Then the 2 survivors shoot back: both kill.
     const battle = fireRifles(makeTestBattle([shooter, target]), 'p1', 'e1', diceRolling([0, 0.9, 0.9, 0.9, 0, 0]))
     expect(findShip(battle, 'e1')).toMatchObject({ riflemen: 2, riflesFired: true })
-    expect(findShip(battle, 'p1')).toMatchObject({ riflemen: 2, riflesFired: true, hasActed: true })
+    expect(findShip(battle, 'p1')).toMatchObject({ riflemen: 2, riflesFired: true })
     expect(battle.events[0]).toMatchObject({
       kind: 'rifles',
       shipId: 'p1',

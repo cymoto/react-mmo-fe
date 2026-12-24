@@ -7,11 +7,11 @@ import { fixedDice, makeTestBattle, makeTestShip } from './testNaval'
 
 describe('ending the turn', () => {
   it("runs the enemy's turn, then gives every player ship its moves and shots back", () => {
-    const tired = makeTestShip({ id: 'p1', tile: { x: 1, y: 5 }, hasMoved: true, hasActed: true, firedPort: true, riflesFired: true })
+    const tired = makeTestShip({ id: 'p1', tile: { x: 1, y: 5 }, movesUsed: 4, firedPort: true, riflesFired: true })
     const enemy = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 14, y: 5 }, facing: 'left' })
     const battle = endPlayerTurn(makeTestBattle([tired, enemy]), fixedDice(0.5))
     expect(battle.turn).toBe(2)
-    expect(findShip(battle, 'p1')).toMatchObject({ hasMoved: false, hasActed: false, firedPort: false, riflesFired: false })
+    expect(findShip(battle, 'p1')).toMatchObject({ movesUsed: 0, firedPort: false, riflesFired: false })
     // The enemy sailed closer.
     expect(distance(findShip(battle, 'e1')!.tile, tired.tile)).toBeLessThan(13)
   })

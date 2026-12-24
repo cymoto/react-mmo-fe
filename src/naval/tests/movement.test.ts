@@ -26,7 +26,7 @@ describe('sailing', () => {
 
   it('sails along the path and faces the way of its last step', () => {
     const battle = moveShip(makeTestBattle([ship]), 'p1', pathOf([5, 5], [6, 5], [7, 5]))
-    expect(findShip(battle, 'p1')).toMatchObject({ tile: { x: 7, y: 5 }, facing: 'right', hasMoved: true })
+    expect(findShip(battle, 'p1')).toMatchObject({ tile: { x: 7, y: 5 }, facing: 'right', movesUsed: 2 })
     expect(battle.log.at(-1)).toBe(`${ship.name} sails to 8,6, facing right.`)
   })
 
@@ -57,11 +57,37 @@ describe('sailing', () => {
     expect(moveShip(battle, 'p1', pathOf([5, 5], [6, 5]))).toBe(battle)
   })
 
-  it('moves once per turn, and not after acting', () => {
-    const moved = moveShip(makeTestBattle([ship]), 'p1', pathOf([5, 5], [6, 5], [7, 5]))
-    expect(moveShip(moved, 'p1', pathOf([7, 5], [8, 5]))).toBe(moved)
-    const acted = makeTestBattle([{ ...ship, hasActed: true }])
-    expect(reachableTiles(acted, acted.ships[0])).toEqual([])
+  it(`can sail more than once a turn, until its ${SHIP_MOVE} moves are used up`, () => {
+    const once = moveShip(makeTestBattle([ship]), 'p1', pathOf([5, 5], [6, 5], [7, 5]))
+    const twice = moveShip(once, 'p1', pathOf([7, 5], [8, 5]))
+    expect(findShip(twice, 'p1')).toMatchObject({ tile: { x: 8, y: 5 }, movesUsed: 3 })
+    // One move left: two more steps is too many, one is fine.
+    expect(moveShip(twice, 'p1', pathOf([8, 5], [9, 5], [10, 5]))).toBe(twice)
+    const spent = moveShip(twice, 'p1', pathOf([8, 5], [8, 4]))
+    expect(findShip(spent, 'p1')).toMatchObject({ tile: { x: 8, y: 4 }, facing: 'up', movesUsed: SHIP_MOVE })
+    expect(reachableTiles(spent, findShip(spent, 'p1')!)).toEqual([])
+  })
+
+  it('sails on from the way it faces after a stop, so it still can’t reverse', () => {
+    const once = moveShip(makeTestBattle([ship]), 'p1', pathOf([5, 5], [6, 5]))
+    expect(moveShip(once, 'p1', pathOf([6, 5], [5, 5]))).toBe(once)
+  })
+
+  it('only reaches as far as its moves left', () => {
+    const tired = { ...ship, movesUsed: SHIP_MOVE - 1 }
+    const tiles = reachableTiles(makeTestBattle([tired]), tired)
+    expect(tiles).toEqual(expect.arrayContaining([{ x: 6, y: 5 }, { x: 5, y: 4 }, { x: 5, y: 6 }]))
+    expect(tiles).toHaveLength(3)
+  })
+
+  it('can still sail after firing (firing no longer ends its sailing)', () => {
+    const fired = { ...ship, firedPort: true, firedStarboard: true, riflesFired: true }
+    expect(reachableTiles(makeTestBattle([fired]), fired).length).toBeGreaterThan(0)
+  })
+
+  it('treats a ship with no moves count (an older saved battle) as not having sailed yet', () => {
+    const old = { ...ship, movesUsed: undefined }
+    expect(reachableTiles(makeTestBattle([old]), old)).toContainEqual({ x: 9, y: 5 })
   })
 
   it('ignores a path that is too long, jumps a tile, or does not start at the ship', () => {
@@ -92,7 +118,7 @@ describe('sailing paths', () => {
   })
 
   it('maps nothing when the ship can’t sail', () => {
-    expect(shipReachable(battle, { ...ship, hasMoved: true }).size).toBe(0)
+    expect(shipReachable(battle, { ...ship, movesUsed: SHIP_MOVE }).size).toBe(0)
   })
 
   it('extends a path only by a legal next step', () => {
@@ -136,13 +162,53 @@ describe('the ship’s gold arrow', () => {
   it('won’t grow straight backwards: it takes a legal route there instead', () => {
     // Facing right, the mouse moves to the tile behind the ship.
     const arrow = nextShipArrow(battle, ship, start, { x: 4, y: 5 })
-    expect(arrow).toEqual(shipReachable(battle, ship).get('4,5'))
+    expect(arrow).toHaveLength(4)
+    expect(arrow.at(-1)).toEqual({ x: 4, y: 5 })
     expect(isLegalPath(battle, ship, arrow)).toBe(true)
   })
 
-  it('jumps to the shortest route once growing would go past the move limit', () => {
+  it('stays as it is, never snapping back to a straight line, when the mouse jumps somewhere the moves left can’t reach from the tip', () => {
     const full = pathOf([5, 5], [5, 4], [6, 4], [6, 3], [7, 3])
-    expect(nextShipArrow(battle, ship, full, { x: 7, y: 4 })).toEqual(shipReachable(battle, ship).get('7,4'))
+    expect(nextShipArrow(battle, ship, full, { x: 7, y: 4 })).toBe(full)
+    const two = pathOf([5, 5], [5, 4], [5, 3])
+    expect(nextShipArrow(battle, ship, two, { x: 8, y: 5 })).toBe(two)
+  })
+
+  it('fills a gap (the mouse jumped past a tile) with the shortest legal way on from the tip, not from the ship', () => {
+    // It went down a tile, then the mouse cut across to the tile straight ahead of the ship.
+    const down = pathOf([5, 5], [5, 6])
+    const arrow = nextShipArrow(battle, ship, down, { x: 6, y: 5 })
+    expect(arrow).toEqual(pathOf([5, 5], [5, 6], [6, 6], [6, 5]))
+    // So it ends straight ahead of where it was, but facing up.
+    expect(facingOfPath(ship, arrow)).toBe('up')
+  })
+
+  it('follows the mouse round a loop, tile by tile', () => {
+    let arrow = start
+    for (const tile of pathOf([5, 4], [6, 4], [6, 5])) arrow = nextShipArrow(battle, ship, arrow, tile)
+    expect(arrow).toEqual(pathOf([5, 5], [5, 4], [6, 4], [6, 5]))
+    expect(facingOfPath(ship, arrow)).toBe('down')
+  })
+
+  it('never fills a gap back over its own tiles', () => {
+    let arrow = start
+    for (const tile of pathOf([5, 4], [4, 4])) arrow = nextShipArrow(battle, ship, arrow, tile)
+    const filled = nextShipArrow(battle, ship, arrow, { x: 4, y: 6 })
+    expect(new Set(filled.map(tileKey)).size).toBe(filled.length)
+    expect(isLegalPath(battle, ship, filled)).toBe(true)
+  })
+
+  it('is only as long as the moves left', () => {
+    const tired = { ...ship, movesUsed: SHIP_MOVE - 2 }
+    const tiredBattle = makeTestBattle([tired])
+    const two = nextShipArrow(tiredBattle, tired, start, { x: 7, y: 5 })
+    expect(two).toEqual(pathOf([5, 5], [6, 5], [7, 5]))
+    expect(nextShipArrow(tiredBattle, tired, two, { x: 8, y: 5 })).toBe(two)
+  })
+
+  it('leaves the arrow alone when the mouse is on its tip', () => {
+    const path = pathOf([5, 5], [6, 5])
+    expect(nextShipArrow(battle, ship, path, { x: 6, y: 5 })).toEqual(path)
   })
 
   it('stays put over a tile out of reach', () => {

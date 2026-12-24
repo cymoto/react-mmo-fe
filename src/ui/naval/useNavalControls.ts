@@ -28,7 +28,7 @@ export interface NavalControls {
   aim: Order | null
   /** True while events play back or the battle is over: orders and End turn wait. */
   busy: boolean
-  /** Tiles your picked ship can sail to (none while aiming). */
+  /** Tiles your picked ship can sail to with its moves left (none while aiming). */
   reachable: Tile[]
   /** Ships the aimed order can be used on (red). */
   targets: Ship[]
@@ -42,6 +42,8 @@ export interface NavalControls {
   clickTile: (tile: Tile) => void
   giveOrder: (order: Order) => void
   cancelAim: () => void
+  /** The picked ship is done for this turn (its Done button). */
+  finishShip: () => void
   endTurn: () => void
   /** The event showing has finished playing: go on to the next. */
   nextEvent: () => void
@@ -71,16 +73,22 @@ export function useNavalControls(battle: NavalBattle, send: (command: NavalComma
   // The arrow only shows while one of your ships is picked and no order is being aimed.
   const steering = mine && !aim && !busy ? mine : undefined
 
-  /** The mouse moved onto a tile: grow, shrink or redraw the arrow toward it. */
+  /** The mouse moved onto a tile: the arrow grows to it, shrinks back to it, or stays (see nextShipArrow). */
   const hoverTile = (tile: Tile) => {
     if (!steering) return
     setArrow(nextShipArrow(battle, steering, arrowStartingOn(arrow, steering), tile))
   }
 
-  /** Sails along the arrow if it ends on the tile, else along the shortest course there (if there is one). */
+  /**
+   * Sails along the arrow if it ends on the tile. Otherwise (a tap with no
+   * mouse moving first) it tries growing the arrow to the tile, and failing
+   * that takes the shortest course there from the ship (if there is one).
+   */
   const sailTo = (ship: Ship, tile: Tile) => {
     const current = arrowStartingOn(arrow, ship)
-    const path = sameTile(current[current.length - 1], tile) ? current : shipReachable(battle, ship).get(tileKey(tile))
+    const grown = nextShipArrow(battle, ship, current, tile)
+    const endsThere = sameTile(grown[grown.length - 1], tile)
+    const path = endsThere ? grown : shipReachable(battle, ship).get(tileKey(tile))
     if (path && path.length > 1) run({ kind: 'move', shipId: ship.id, path })
   }
 
@@ -113,6 +121,10 @@ export function useNavalControls(battle: NavalBattle, send: (command: NavalComma
     setArrow([])
   }
 
+  const finishShip = () => {
+    if (mine && !busy) run({ kind: 'finishShip', shipId: mine.id })
+  }
+
   const endTurn = () => {
     setSelectedId(null)
     run({ kind: 'endTurn' })
@@ -134,12 +146,13 @@ export function useNavalControls(battle: NavalBattle, send: (command: NavalComma
     clickTile,
     giveOrder,
     cancelAim: () => setAim(null),
+    finishShip,
     endTurn,
     nextEvent: () => setPlaying(playing.slice(1)),
   }
 }
 
-/** The arrow if it starts on the ship's tile; otherwise (a new ship, or it has sailed) a fresh arrow at its bow. */
+/** The arrow if it starts on the ship's tile; otherwise (a new ship, or it has just sailed a leg) a fresh arrow at its bow. */
 function arrowStartingOn(arrow: Tile[], ship: Ship): Tile[] {
   return arrow.length > 0 && sameTile(arrow[0], ship.tile) ? arrow : [ship.tile]
 }

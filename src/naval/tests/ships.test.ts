@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { CANNONS_PER_SIDE, CREW_PER_CANNON, SHIP_HULL } from '../../config/naval'
-import { makeShip, readyForTurn, workingCannons } from '../ships'
+import { CANNONS_PER_SIDE, CREW_PER_CANNON, SHIP_HULL, SHIP_MOVE } from '../../config/naval'
+import { makeShip, movesLeft, readyForTurn, workingCannons } from '../ships'
 import { makeTestShip } from './testNaval'
 
 describe('ships', () => {
   it('start with a full hull and nothing done yet', () => {
     const ship = makeShip({ id: 'p1', side: 'player', tile: { x: 1, y: 2 }, facing: 'right', riflemen: 3, crew: 8 })
-    expect(ship).toMatchObject({ hull: SHIP_HULL, maxHull: SHIP_HULL, riflemen: 3, crew: 8, hasMoved: false, hasActed: false, riflesFired: false })
+    expect(ship).toMatchObject({ hull: SHIP_HULL, maxHull: SHIP_HULL, riflemen: 3, crew: 8, movesUsed: 0, firedPort: false, firedStarboard: false, riflesFired: false, done: false })
   })
 
   it(`work one cannon per ${CREW_PER_CANNON} crew, up to ${CANNONS_PER_SIDE} a side`, () => {
@@ -16,7 +16,13 @@ describe('ships', () => {
   })
 
   it('get everything back at the start of a turn', () => {
-    const tired = makeTestShip({ id: 'a', hasMoved: true, hasActed: true, firedPort: true, firedStarboard: true, riflesFired: true, done: true })
-    expect(readyForTurn(tired)).toMatchObject({ hasMoved: false, hasActed: false, firedPort: false, firedStarboard: false, riflesFired: false, done: false })
+    const tired = makeTestShip({ id: 'a', movesUsed: 4, firedPort: true, firedStarboard: true, riflesFired: true, done: true })
+    expect(readyForTurn(tired)).toMatchObject({ movesUsed: 0, firedPort: false, firedStarboard: false, riflesFired: false, done: false })
+  })
+
+  it(`have ${SHIP_MOVE} moves a turn, less what they've used (none used if the count is missing)`, () => {
+    expect(movesLeft(makeTestShip({ id: 'a' }))).toBe(SHIP_MOVE)
+    expect(movesLeft(makeTestShip({ id: 'a', movesUsed: 3 }))).toBe(SHIP_MOVE - 3)
+    expect(movesLeft(makeTestShip({ id: 'a', movesUsed: undefined }))).toBe(SHIP_MOVE)
   })
 })

@@ -15,7 +15,10 @@ export const SEA_ROCKS = { min: 3, max: 7 }
 /** How many columns on each side stay open water, for the starting spots (guess). */
 export const SEA_START_COLUMNS = 3
 
-/** How many tiles a ship can sail in one turn (n: 4). */
+/**
+ * How many tiles a ship can sail in one turn (n: 4). It can split them up:
+ * sail some, fire, sail on with the rest (n).
+ */
 export const SHIP_MOVE = 4
 /**
  * Whether a ship can sail straight back the way it was going in one step (guess: no).
@@ -76,5 +79,10 @@ export const MAX_RIFLEMEN = 12
 export const MAX_CREW = 16
 export const DEFAULT_RIFLEMEN = 4
 export const DEFAULT_CREW = 8
+/**
+ * The most times one enemy ship goes round "sail, then fire what bears" in a turn (guess).
+ * Each round that does anything sails or fires something, so 2 broadsides + rifles + a last sail fits easily.
+ */
+export const AI_MAX_ROUNDS = 6
 /** How much the enemy values a boarding it might win, next to the damage it could do with guns (guess: more than any broadside). */
 export const AI_BOARDING_SCORE = 10

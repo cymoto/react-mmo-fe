@@ -14,7 +14,7 @@ import { RIFLE_KILL_CHANCE, RIFLE_RANGE } from '../config/naval'
 import type { SeededDice } from '../core/random'
 import type { VolleyResult } from './events'
 import { canStillAct, findShip, opponentOf, shipsOf, withEvent, withLog, withShip, type NavalBattle } from './navalBattle'
-import { afterActing, type Ship } from './ships'
+import type { Ship } from './ships'
 
 /** The men a volley can hit: riflemen first, then crew. */
 interface Men {
@@ -57,7 +57,7 @@ export function fireRifles(battle: NavalBattle, shipId: string, targetId: string
   const canReply = hitTarget.riflemen > 0 && !target.riflesFired
   const reply = canReply ? rollVolley(hitTarget.riflemen, shooter, dice) : null
   const shotShooter = reply ? afterVolley(shooter, reply) : shooter
-  let next = withShip(battle, afterActing(shotShooter, { riflesFired: true }))
+  let next = withShip(battle, { ...shotShooter, riflesFired: true })
   next = withShip(next, canReply ? { ...hitTarget, riflesFired: true } : hitTarget)
   next = withLog(next, volleyLine(shooter.name, target.name, volley), ...(reply ? [volleyLine(target.name, shooter.name, reply)] : []))
   return withEvent(next, {

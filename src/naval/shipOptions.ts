@@ -17,6 +17,7 @@ export interface BoardingOption {
 }
 
 export interface ShipOptions {
+  /** It has moves left to sail with (it can sail again after firing). */
   canMove: boolean
   port: Ship[]
   starboard: Ship[]

@@ -1,23 +1,28 @@
 /**
  * The enemy's turn: a simple plan for each enemy ship, one after another.
+ * Like the player's ships, it can sail, fire, and sail on with the moves it
+ * has left, so it goes round these steps until they change nothing:
  *
- * 1. Sail: look at every place it could end up (and staying put), and pick the
- *    one where it could do the most: working cannons for each broadside that
- *    would have a target, riflemen if a ship is in rifle range, and a big
- *    bonus if it could board with good odds. If nothing is in reach anywhere,
- *    it sails as close as it can to the nearest player ship.
+ * 1. Sail: look at every place it could end up with its moves left (and
+ *    staying put), and pick the one where its guns not yet fired could do the
+ *    most: working cannons for each broadside that would have a target,
+ *    riflemen if a ship is in rifle range, and a big bonus if it could board
+ *    with good odds. Of the places that are equally good for shooting, it takes
+ *    the one with the fewest steps, to keep moves for later. If nothing is in
+ *    reach anywhere (or it has fired everything), it sails as close as it can
+ *    to the nearest player ship.
  * 2. Fire each broadside that has a target, at the one with the least hull.
  * 3. Board if the odds are at least AI_BOARDING_MIN_CHANCE; otherwise fire
  *    its rifles at the ship in range with the most riflemen (riflemen go for
  *    riflemen first, n).
  */
 import { distance } from '../battle/grid'
-import { AI_BOARDING_MIN_CHANCE, AI_BOARDING_SCORE, CANNON_DAMAGE, CANNON_HIT_CHANCE, RIFLE_KILL_CHANCE } from '../config/naval'
+import { AI_BOARDING_MIN_CHANCE, AI_BOARDING_SCORE, AI_MAX_ROUNDS, CANNON_DAMAGE, CANNON_HIT_CHANCE, RIFLE_KILL_CHANCE } from '../config/naval'
 import type { SeededDice } from '../core/random'
 import { boardShip } from './boarding'
 import { fireBroadside } from './cannons'
 import { courses, moveShip, type Course } from './movement'
-import { findShip, shipsOf, withShip, type NavalBattle } from './navalBattle'
+import { canStillAct, findShip, shipsOf, withShip, type NavalBattle } from './navalBattle'
 import { fireRifles } from './rifles'
 import { workingCannons, type Broadside, type Ship } from './ships'
 import { shipOptions } from './shipOptions'
@@ -28,16 +33,29 @@ export function runEnemyTurn(battle: NavalBattle, dice: SeededDice): NavalBattle
   for (const { id } of shipsOf(battle, 'enemy')) {
     const ship = findShip(next, id)
     if (next.result || !ship || ship.side !== 'enemy') continue
-    next = takeShipTurn(next, ship, dice)
+    next = takeShipTurn(next, id, dice)
   }
   return next
 }
 
-/** One enemy ship's turn: sail, broadsides, then board or rifles. */
-function takeShipTurn(battle: NavalBattle, ship: Ship, dice: SeededDice): NavalBattle {
+/** One enemy ship's turn: sail and fire, again and again, until a round changes nothing (or the battle ends). */
+function takeShipTurn(battle: NavalBattle, shipId: string, dice: SeededDice): NavalBattle {
+  let next = battle
+  for (let round = 0; round < AI_MAX_ROUNDS; round++) {
+    const before = next
+    next = sailThenFire(next, shipId, dice)
+    if (next === before || next.result) break
+  }
+  return next
+}
+
+/** One round: sail to the best place, fire each broadside that bears, then board or fire the rifles. */
+function sailThenFire(battle: NavalBattle, shipId: string, dice: SeededDice): NavalBattle {
+  const ship = findShip(battle, shipId)
+  if (!ship || !canStillAct(battle, ship)) return battle
   let next = sailBestCourse(battle, ship)
-  for (const side of ['port', 'starboard'] as Broadside[]) next = fireBestBroadside(next, ship.id, side, dice)
-  return boardOrShoot(next, ship.id, dice)
+  for (const side of ['port', 'starboard'] as Broadside[]) next = fireBestBroadside(next, shipId, side, dice)
+  return boardOrShoot(next, shipId, dice)
 }
 
 /** Sails to the best place found (or stays, if staying is best). */
@@ -55,24 +73,32 @@ function sailBestCourse(battle: NavalBattle, ship: Ship): NavalBattle {
   return best === stay ? battle : moveShip(battle, ship.id, best.path)
 }
 
-/** How good a place is: first how much it could attack from there, then how close it is to the nearest player ship. */
+/** How good a place is: how much it could attack from there, how close it is to the nearest player ship, and how many moves it takes. */
 interface Rank {
   score: number
   gap: number
+  steps: number
 }
 
-/** True when this course beats the best so far: more harm, or as much harm but closer to the player. */
+/**
+ * True when this course beats the best so far: more harm first. With equal
+ * harm: if it can shoot, fewer steps (moves kept for after firing), then closer;
+ * if it can't, closer, then fewer steps.
+ */
 function isBetter(rank: Rank, best: Rank): boolean {
-  return rank.score > best.score || (rank.score === best.score && rank.gap < best.gap)
+  if (rank.score !== best.score) return rank.score > best.score
+  const [first, second] = rank.score > 0 ? (['steps', 'gap'] as const) : (['gap', 'steps'] as const)
+  if (rank[first] !== best[first]) return rank[first] < best[first]
+  return rank[second] < best[second]
 }
 
-/** How good a course is: the harm the ship could do from its end, and how far that is from the nearest player ship. */
+/** How good a course is: the harm the ship could do from its end, how far that is from the nearest player ship, and its steps. */
 function rankCourse(battle: NavalBattle, ship: Ship, course: Course): Rank {
-  const there = { ...ship, tile: course.tile, facing: course.facing, hasMoved: true }
-  return { score: attackScore(withShip(battle, there), there), gap: gapToNearestPlayer(battle, course) }
+  const there = { ...ship, tile: course.tile, facing: course.facing, movesUsed: (ship.movesUsed ?? 0) + course.steps }
+  return { score: attackScore(withShip(battle, there), there), gap: gapToNearestPlayer(battle, course), steps: course.steps }
 }
 
-/** Roughly how much harm the ship could do from where it is now. */
+/** Roughly how much harm the ship could do from where it is now, with the guns it hasn't fired yet this turn. */
 function attackScore(battle: NavalBattle, ship: Ship): number {
   const options = shipOptions(battle, ship)
   const broadside = workingCannons(ship) * CANNON_HIT_CHANCE * CANNON_DAMAGE

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CANNON_DAMAGE, CANNON_RANGE, CANNON_SPREAD, CANNONS_PER_SIDE, CREW_PER_CANNON, SHIP_HULL } from '../../config/naval'
-import { broadsideTargets, fireBroadside, inBroadside } from '../cannons'
+import { broadsideTargets, canFireSide, fireBroadside, inBroadside } from '../cannons'
+import { canSail } from '../movement'
 import { findShip } from '../navalBattle'
 import { fixedDice, makeTestBattle, makeTestShip } from './testNaval'
 
@@ -32,7 +33,7 @@ describe('broadsides', () => {
   it('fire every working cannon on that side, each hit knocking hull off', () => {
     const battle = fireBroadside(makeTestBattle([gunship, westEnemy]), 'p1', 'port', 'e1', fixedDice(0))
     expect(findShip(battle, 'e1')?.hull).toBe(SHIP_HULL - CANNONS_PER_SIDE * CANNON_DAMAGE)
-    expect(findShip(battle, 'p1')).toMatchObject({ firedPort: true, firedStarboard: false, hasActed: true })
+    expect(findShip(battle, 'p1')).toMatchObject({ firedPort: true, firedStarboard: false })
     expect(battle.events[0]).toMatchObject({ kind: 'broadside', shipId: 'p1', targetId: 'e1', cannons: CANNONS_PER_SIDE, hits: CANNONS_PER_SIDE })
   })
 
@@ -93,8 +94,11 @@ describe('broadside edge cases', () => {
     expect(after.result).toBeNull()
   })
 
-  it('stop the ship sailing on after it fires', () => {
+  it('leave the ship free to sail on, and to fire its other side, after one side fires', () => {
     const after = fireBroadside(makeTestBattle([gunship, westEnemy]), 'p1', 'port', 'e1', fixedDice(0.99))
-    expect(findShip(after, 'p1')).toMatchObject({ hasActed: true, firedPort: true })
+    const ship = findShip(after, 'p1')!
+    expect(canSail(after, ship)).toBe(true)
+    expect(canFireSide(after, ship, 'port')).toBe(false)
+    expect(canFireSide(after, ship, 'starboard')).toBe(true)
   })
 })

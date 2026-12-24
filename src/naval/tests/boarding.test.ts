@@ -85,6 +85,13 @@ describe('boarding edge cases', () => {
 
   it('a ship taken by boarding has no moves or shots left this turn', () => {
     const battle = boardShip(makeTestBattle([boarder, prize, backup]), 'p1', 'e1', fixedDice(0))
-    expect(findShip(battle, 'e1')).toMatchObject({ hasMoved: true, hasActed: true, done: true })
+    expect(findShip(battle, 'e1')).toMatchObject({ done: true })
+  })
+
+  it('ends the boarding ship’s turn, win or lose, even with moves left', () => {
+    for (const roll of [0, 0.99]) {
+      const battle = boardShip(makeTestBattle([boarder, prize, backup]), 'p1', 'e1', fixedDice(roll))
+      expect(findShip(battle, 'p1')).toMatchObject({ done: true })
+    }
   })
 })

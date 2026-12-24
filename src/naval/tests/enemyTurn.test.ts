@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { distance } from '../../battle/grid'
-import { SHIP_HULL } from '../../config/naval'
+import { SHIP_HULL, SHIP_MOVE } from '../../config/naval'
 import { runEnemyTurn } from '../enemyTurn'
 import { findShip } from '../navalBattle'
 import { fixedDice, makeTestBattle, makeTestShip } from './testNaval'
@@ -28,6 +28,36 @@ describe('the enemy ships', () => {
     const enemy = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 8, y: 5 }, facing: 'left', riflemen: 6, crew: 0 })
     const battle = runEnemyTurn(makeTestBattle([player, spare, enemy]), fixedDice(0))
     expect(findShip(battle, 'p1')?.side).toBe('enemy')
+  })
+})
+
+describe('enemy ships with split turns', () => {
+  it('fire what bears, then sail on to bring the other broadside to bear and fire that too', () => {
+    // Facing up, player A sits off its port (west) side now, so it fires port from where it is,
+    // then spends moves to bring its starboard guns round onto a player ship and fires those.
+    const shipA = makeTestShip({ id: 'pA', tile: { x: 5, y: 5 }, riflemen: 0 })
+    const shipB = makeTestShip({ id: 'pB', tile: { x: 11, y: 1 }, riflemen: 0 })
+    const enemy = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 8, y: 5 }, facing: 'up', riflemen: 0 })
+    const battle = runEnemyTurn(makeTestBattle([shipA, shipB, enemy]), fixedDice(0))
+    const shots = battle.events.flatMap((event) => (event.kind === 'broadside' ? [event] : []))
+    expect(shots.map((shot) => shot.side)).toEqual(['port', 'starboard'])
+    expect(shots[0]).toMatchObject({ from: enemy.tile, targetId: 'pA' })
+    expect(shots[1].from).not.toEqual(enemy.tile)
+    expect(findShip(battle, 'e1')!.movesUsed).toBeGreaterThan(0)
+  })
+
+  it('use the moves left after firing to close in', () => {
+    // Facing left, its port side looks south, straight at the player: it fires from where it is,
+    // then (nothing else to fire) sails closer with its moves.
+    const player = makeTestShip({ id: 'p1', tile: { x: 5, y: 6 }, riflemen: 0 })
+    const enemy = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 5, y: 2 }, facing: 'left', riflemen: 0 })
+    const battle = runEnemyTurn(makeTestBattle([player, enemy]), fixedDice(0))
+    const shot = battle.events.find((event) => event.kind === 'broadside')
+    expect(shot).toMatchObject({ from: enemy.tile })
+    const after = findShip(battle, 'e1')!
+    expect(after.movesUsed).toBeGreaterThan(0)
+    expect(after.movesUsed).toBeLessThanOrEqual(SHIP_MOVE)
+    expect(distance(after.tile, player.tile)).toBeLessThan(distance(enemy.tile, player.tile))
   })
 })
 

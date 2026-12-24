@@ -14,7 +14,8 @@
  * - It fails: the boarders lose BOARDING_FAIL_LOSS of their riflemen (rounded up).
  *
  * Boarding uses the riflemen, so it needs riflemen who haven't fired this
- * turn, and it ends the boarding ship's turn either way.
+ * turn, and it ends the boarding ship's turn either way, even with moves left:
+ * its riflemen are over the side and the two ships are lashed together.
  */
 import { countOf, riflemenCount } from './words'
 import { distance } from '../battle/grid'
@@ -32,7 +33,7 @@ import {
 import type { SeededDice } from '../core/random'
 import { findShip, opponentOf, shipsOf, withEvent, withLog, withResultChecked, withShip, type NavalBattle } from './navalBattle'
 import { canFireRifles } from './rifles'
-import { afterActing, type Ship } from './ships'
+import type { Ship } from './ships'
 
 /** The chance a boarding party of `boarders` riflemen takes a ship defended by `defenders` riflemen. */
 export function boardingChance(boarders: number, defenders: number): number {
@@ -63,8 +64,8 @@ function captured(battle: NavalBattle, ship: Ship, target: Ship): NavalBattle {
   const prizeCrew = riflemenLeftAboard(ship, target)
   const crew = crewLeftAboard(target)
   const hull = hullLeftAfterBoarding(target)
-  let next = withShip(battle, afterActing(ship, { riflemen: ship.riflemen - prizeCrew, riflesFired: true, done: true }))
-  next = withShip(next, { ...target, side: ship.side, riflemen: prizeCrew, crew, hull, hasMoved: true, hasActed: true, done: true })
+  let next = withShip(battle, { ...ship, riflemen: ship.riflemen - prizeCrew, riflesFired: true, done: true })
+  next = withShip(next, { ...target, side: ship.side, riflemen: prizeCrew, crew, hull, done: true })
   const aboard = `${riflemenCount(prizeCrew)} and ${countOf(crew, 'sailor', 'sailors')} are left aboard, hull down to ${hull}.`
   return withLog(next, `${ship.name} boards ${target.name} and takes it! ${aboard}`)
 }
@@ -91,6 +92,6 @@ export function hullLeftAfterBoarding(target: Ship): number {
 /** The defenders hold: the boarders lose some riflemen. */
 function repelled(battle: NavalBattle, ship: Ship, target: Ship): NavalBattle {
   const lost = Math.ceil(ship.riflemen * BOARDING_FAIL_LOSS)
-  const next = withShip(battle, afterActing(ship, { riflemen: ship.riflemen - lost, riflesFired: true, done: true }))
+  const next = withShip(battle, { ...ship, riflemen: ship.riflemen - lost, riflesFired: true, done: true })
   return withLog(next, `${ship.name} tries to board ${target.name} but is driven back, losing ${riflemenCount(lost)}.`)
 }

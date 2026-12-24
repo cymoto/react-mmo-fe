@@ -2,15 +2,18 @@
  * The sea battle screen: the board, the picked ship's panel (its bars and
  * orders), End turn and the log.
  *
- * How to play: click one of your ships. The tiles it can sail to light up,
- * and a gold arrow (the same as on the battle grid) follows the mouse to show
- * its course: moving back over the arrow shortens it, moving one tile on
- * stretches it, anything else takes the shortest course. Click a tile to sail
- * along the arrow (or the shortest course, if the arrow doesn't end there).
- * The ship ends facing the way of its last step. Then use the order buttons: Fire port, Fire
- * starboard, Rifles, Board. With one target the order goes straight away;
- * with several, the targets light up red and you click one. End turn lets
- * the enemy fleet sail and fire.
+ * How to play: click one of your ships. The tiles it can sail to with its
+ * moves left light up, and a gold arrow follows the mouse tile by tile to
+ * show its course: moving back over the arrow shortens it, moving on
+ * stretches it (so you can draw a loop and end up straight ahead but facing
+ * up or down), and a tile you skipped past is filled in by the shortest way
+ * on. Click the arrow's end to sail there. The ship ends facing the way of its
+ * last step. A ship has SHIP_MOVE moves a turn (4) and can split them up: sail a bit, use
+ * an order (Fire port, Fire starboard, Rifles, Board), sail on, fire the
+ * other side, and so on, until it runs out or you press Done with this ship.
+ * Each gun fires once a turn; boarding ends the ship's turn. With one target an
+ * order goes straight away; with several, the targets light up red and you
+ * click one. End turn lets the enemy fleet sail and fire.
  *
  * After each order the screen plays back what happened (battle.events): the
  * cannonballs, the rifle card or the boarding, one after another. Clicks wait
@@ -62,6 +65,7 @@ export function NavalBattleView({ battle, send }: NavalBattleViewProps) {
               busy={controls.busy}
               onOrder={controls.giveOrder}
               onCancelAim={controls.cancelAim}
+              onFinish={controls.finishShip}
             />
           ) : (
             <p className="shop-detail">Click one of your ships (teal flag) to give it orders, or an enemy ship (red flag) to see it.</p>
