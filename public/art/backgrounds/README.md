@@ -6,10 +6,16 @@ Settings) shows a pixel-art scene behind its panel, dimmed so the text stays rea
 The drawn ones in this folder (`<name>.svg`) come from `scripts/draw-screen-backgrounds.mjs`.
 Don't edit them by hand: run `node scripts/draw-screen-backgrounds.mjs` after changing the script.
 
+The code that picks each screen's picture is `src/ui/art/screenBackgrounds.ts` (and
+`backgroundFiles.ts` beside it, which lists your custom PNGs). The tint and sizing are
+`.screen-art` in `src/index.css`. The fight card's backgrounds aren't here: it uses the
+battle tile it's on (`public/art/tiles/`).
+
 ## Using your own picture
 
-1. Draw a **PNG**, ideally **96 x 54 pixels** (any 16:9 size works; it's stretched to fill the
-   panel with hard pixel edges, so small pixel art looks right).
+1. Draw a **PNG**, ideally **96 x 54 pixels** (any 16:9 size works). It's scaled up to the
+   panel's width with hard pixel edges, keeping its shape, and sits at the top of the panel,
+   so small pixel art looks right. On a long screen the rest of the panel below it is plain.
 2. Name it after the screen, all lower case, spaces as dashes:
 
    | Screen | File |
