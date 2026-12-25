@@ -18,6 +18,8 @@
  *   a lot shakier when they have (BRACED_* in src/config/aimingGame.ts).
  * - arcs: fires over mountains. noDodge: the holder can't dodge.
  * - ammo: what each attack uses up from the quest's supplies, like 1 arrow.
+ * - focus: 'spell' or 'miracle': its holder casts that kind at full strength. Without it,
+ *   a hero's damage spells and heals are much weaker (see src/config/castingFocus.ts).
  *
  * A new weapon also needs a picture: add it to scripts/draw-weapon-art.mjs.
  *
@@ -76,13 +78,16 @@ export const WEAPONS = {
     noDodge: true,
     ammo: { kind: 'gunpowder', perAttack: 5 },
   },
-  'oak-staff': { name: 'Oak staff', slot: 'weapon', price: 2_000, needs: { intelligence: 3 }, bonus: { spellPower: 3 } },
+  // The magic staff: spells are only at full strength with it in hand (n: "make spells really weak... but make those weapons buff them a lot").
+  'oak-staff': { name: 'Oak staff', slot: 'weapon', price: 2_000, needs: { intelligence: 3 }, bonus: { spellPower: 3 }, focus: 'spell' },
+  // The holy weapon: miracles are only at full strength with it in hand.
   'holy-mace': {
     name: 'Holy mace',
     slot: 'weapon',
     price: 3_000,
     needs: { faith: 3, strength: 2 },
     bonus: { attack: 2, miraclePower: 2 },
+    focus: 'miracle',
   },
   'great-axe': { name: 'Great axe', slot: 'weapon', price: 8_000, needs: { strength: 6 }, bonus: { attack: 7 } },
   // A great hammer: a huge two-handed war hammer (n: "requires a fuck ton of strength... hard to hit

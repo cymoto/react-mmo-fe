@@ -65,6 +65,7 @@ describe('attribute entries', () => {
     expect(intelligence).toContain(`+${MP_PER_INTELLIGENCE} most MP per point`)
     expect(intelligence).toMatch(/To learn: .*Firebolt 3/)
     expect(intelligence).toContain('Spell power')
+    expect(intelligence).toContain('full strength only with an Oak staff in hand (25% without)')
   })
 
   it('Faith: miracle power, Divinity and learning miracles', () => {
@@ -72,6 +73,7 @@ describe('attribute entries', () => {
     expect(faith).toContain(`+${DIVINITY_PER_FAITH} most Divinity per point`)
     expect(faith).toMatch(/To learn: .*Heal/)
     expect(faith).toContain('Miracle power')
+    expect(faith).toContain('full strength only with a Holy mace in hand (25% without)')
   })
 
   it('says how many quest choices check the stat', () => {

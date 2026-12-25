@@ -4,7 +4,8 @@
  */
 import { BARRIER_BLOCK, BARRIER_TURNS, DETERMINATION_TURNS, REVIVE_HP_SHARE } from '../../config/miracles'
 import { HASTE_MOVE, HASTE_TURNS, ICE_WALL_LENGTH, ICE_WALL_TURNS } from '../../config/spells'
-import { SPELLS, type SpellId } from '../magic/spells'
+import { scalesWithPower, SPELLS, type SpellId } from '../magic/spells'
+import { focusWeaponName, unfocusedPercent } from '../magic/castingFocus'
 
 /** What the spell hits or does, in a few words, like "Hits one enemy up to 3 away". */
 export function describeReach(spell: SpellId): string {
@@ -24,4 +25,13 @@ export function describeReach(spell: SpellId): string {
 export function describeCost(spell: SpellId): string {
   const info = SPELLS[spell]
   return `${info.cost} ${info.pays === 'mp' ? 'MP' : 'Divinity'}`
+}
+
+/**
+ * "Full strength only with an Oak staff in hand (25% without)" for a spell that hurts or
+ * heals (see castingFocus.ts), or "" for one that doesn't, since no weapon changes it.
+ */
+export function describeFocus(spell: SpellId): string {
+  if (!scalesWithPower(spell)) return ''
+  return `Full strength only with ${focusWeaponName(SPELLS[spell].school)} in hand (${unfocusedPercent()} without)`
 }

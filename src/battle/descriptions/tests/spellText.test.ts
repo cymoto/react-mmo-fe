@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { BARRIER_BLOCK, BARRIER_TURNS, REVIVE_HP_SHARE } from '../../../config/miracles'
 import { HASTE_MOVE, HASTE_TURNS, ICE_WALL_LENGTH, ICE_WALL_TURNS } from '../../../config/spells'
 import { SPELL_IDS, SPELLS } from '../../magic/spells'
-import { describeCost, describeReach } from '../spellText'
+import { describeCost, describeFocus, describeReach } from '../spellText'
 
 describe('describeCost', () => {
   it('says what casting costs, in MP for spells and Divinity for miracles', () => {
@@ -29,5 +29,19 @@ describe('describeReach', () => {
 
   it('has words for every spell and miracle', () => {
     for (const spell of SPELL_IDS) expect(describeReach(spell).length).toBeGreaterThan(0)
+  })
+})
+
+describe('describeFocus', () => {
+  it('says damage spells need a staff and heals need a holy mace for full strength', () => {
+    expect(describeFocus('firebolt')).toBe('Full strength only with an Oak staff in hand (25% without)')
+    expect(describeFocus('fireball')).toBe('Full strength only with an Oak staff in hand (25% without)')
+    expect(describeFocus('heal')).toBe('Full strength only with a Holy mace in hand (25% without)')
+  })
+
+  it('says nothing for spells that hurt and heal nobody', () => {
+    expect(describeFocus('haste')).toBe('')
+    expect(describeFocus('barrier')).toBe('')
+    expect(describeFocus('revive')).toBe('')
   })
 })

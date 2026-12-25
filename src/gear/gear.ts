@@ -29,6 +29,7 @@
  */
 import type { StatName, StatNeeds, Stats } from '../heroes/stats'
 import type { StrikeDifficultyName } from '../config/strikeGame'
+import type { SpellSchool } from '../battle/magic/spells'
 // `import type` only borrows the type of GEAR, so this file runs no code from gearCatalog.ts.
 import type { GEAR } from './gearCatalog'
 
@@ -92,6 +93,11 @@ export interface GearInfo {
   noDodge?: boolean
   /** Weapons only: what each attack uses up from the quest's supplies, like 1 arrow. */
   ammo?: AmmoUse
+  /**
+   * Weapons only: the kind of magic it powers ('spell' for the oak staff, 'miracle' for the holy mace).
+   * A hero casts that kind at full strength only while holding it (see src/config/castingFocus.ts).
+   */
+  focus?: SpellSchool
 }
 
 /** The supplies a weapon can use up. */
@@ -127,6 +133,8 @@ export interface WeaponRules {
   cantMoveAndShoot: boolean
   arcs: boolean
   noDodge: boolean
+  /** The kind of magic it powers ('spell' or 'miracle'), or null. */
+  focus: SpellSchool | null
   /** What each attack uses up from the quest's supplies, or null. */
   ammo: AmmoUse | null
 }

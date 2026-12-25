@@ -109,3 +109,14 @@ describe('castAt', () => {
     expect(after.result).toBe('won')
   })
 })
+
+describe('castAt without a staff', () => {
+  it('a Fireball keeps only the unfocused share of its damage (see castingFocus.ts)', () => {
+    // 10 Wisdom: no damage roll, so the numbers are exact. Full: 3 + 4 - 1 = 6; a quarter of 6 rounds to 2.
+    const steady = { ...mage, resistance: 10 }
+    const full = castAt(makeTestBattle([steady, enemy('e1', 3, 2)]), 'a1', 'fireball', { x: 3, y: 2 }, new SeededDice(1))
+    expect(findUnit(full, 'e1')!.hp).toBe(12 - 6)
+    const weak = castAt(makeTestBattle([{ ...steady, weakSchools: ['spell' as const] }, enemy('e1', 3, 2)]), 'a1', 'fireball', { x: 3, y: 2 }, new SeededDice(1))
+    expect(findUnit(weak, 'e1')!.hp).toBe(12 - 2)
+  })
+})

@@ -107,6 +107,7 @@ export function weaponRules(adventurer: Adventurer): WeaponRules {
     cantMoveAndShoot: weapon?.cantMoveAndShoot ?? false,
     arcs: weapon?.arcs ?? false,
     noDodge: weapon?.noDodge ?? false,
+    focus: weapon?.focus ?? null,
     ammo: weapon?.ammo ?? null,
   }
 }

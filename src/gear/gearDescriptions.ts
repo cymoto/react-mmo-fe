@@ -10,6 +10,8 @@
  */
 import { STAT_INFO, type StatName } from '../heroes/stats'
 import { STRIKE_DIFFICULTIES } from '../config/strikeGame'
+import { UNFOCUSED_POWER_SHARE } from '../config/castingFocus'
+import type { SpellSchool } from '../battle/magic/spells'
 import { armorAgilityCost, gearInfo } from './gearCatalog'
 import type { AmmoKind, AmmoUse, BonusKind, GearId, GearInfo } from './gear'
 
@@ -56,7 +58,13 @@ function ruleParts(info: GearInfo): string[] {
   if (info.bracedAim) parts.push('steadier aim standing still')
   if (info.noDodge) parts.push('no dodging while held')
   if (info.ammo) parts.push(describeAmmo(info.ammo))
+  if (info.focus) parts.push(describeFocus(info.focus))
   return parts
+}
+
+/** "powers up spells (25% as strong without it)": the holder's spells or miracles are only at full strength with it. */
+function describeFocus(focus: SpellSchool): string {
+  return `powers up ${focus}s (${Math.round(UNFOCUSED_POWER_SHARE * 100)}% as strong without it)`
 }
 
 /** "heavy armor, -5 Agility" and so on. */

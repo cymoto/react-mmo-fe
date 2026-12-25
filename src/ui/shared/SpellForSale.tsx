@@ -7,7 +7,7 @@
 import { LOCAL_PLAYER } from '../../core/actions'
 import type { Adventurer } from '../../heroes/adventurers'
 import { SPELLS, type SpellId } from '../../battle/magic/spells'
-import { describeCost, describeReach } from '../../battle/descriptions/spellText'
+import { describeCost, describeFocus, describeReach } from '../../battle/descriptions/spellText'
 import { formatCoins } from '../../economy/coins'
 import { canLearn, spellPrice } from '../../heroes/spellbook'
 import { describeStatNeeds } from '../../heroes/stats'
@@ -34,12 +34,16 @@ export function SpellForSale({ spell, game }: { spell: SpellId; game: Game }) {
   )
 }
 
-/** "Spell · 3 MP · hits one enemy up to 3 away · learn with Intelligence 3, cast with Agility 3". */
+/**
+ * "Spell · 3 MP · hits one enemy up to 3 away · full strength only with an Oak staff in hand (25% without) ·
+ * learn with Intelligence 3, cast with Agility 3". The staff (or holy mace) part only shows for spells that hurt or heal.
+ */
 function describeSpell(spell: SpellId): string {
   const info = SPELLS[spell]
   const school = info.school === 'spell' ? 'Spell' : 'Miracle'
   const cast = info.castAgility > 0 ? `, cast with Agility ${info.castAgility}` : ''
-  return `${school} · ${describeCost(spell)} · ${lowerFirst(describeReach(spell))} · learn with ${describeStatNeeds(info.learnNeeds)}${cast}`
+  const focus = describeFocus(spell) ? ` · ${lowerFirst(describeFocus(spell))}` : ''
+  return `${school} · ${describeCost(spell)} · ${lowerFirst(describeReach(spell))}${focus} · learn with ${describeStatNeeds(info.learnNeeds)}${cast}`
 }
 
 /** One button per adventurer. Greyed out when they already know it, their stats are too low, or you can't pay. */

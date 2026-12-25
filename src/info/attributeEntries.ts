@@ -23,6 +23,7 @@ import {
   SPREAD_CUT_PER_WISDOM,
 } from '../config/combat'
 import { HEAL_BASE, HEAL_PER_POWER } from '../config/miracles'
+import { focusWeaponName, unfocusedPercent } from '../battle/magic/castingFocus'
 import { CALM_MAX, CALM_PER_STRENGTH, CALM_PER_TOUGHNESS } from '../config/strikeGame'
 import { FOREST_DODGE } from '../config/terrain'
 import { SPELL_IDS, SPELLS } from '../battle/magic/spells'
@@ -84,11 +85,11 @@ const STAT_RULES: Record<StatName, () => string[]> = {
     aimFact('wisdom'),
   ],
   intelligence: () => [
-    `Spell power: Intelligence + gear. A damage spell hits for ${BASE_DAMAGE} + spell power − the target’s resistance, at least 1`,
+    `Spell power: Intelligence + gear. A damage spell hits for ${BASE_DAMAGE} + spell power − the target’s resistance, at least 1, full strength only with ${focusWeaponName('spell')} in hand (${unfocusedPercent()} without)`,
     `+${MP_PER_INTELLIGENCE} most MP per point`,
   ],
   faith: () => [
-    `Miracle power: Faith + gear. Heal gives back ${HEAL_BASE} + ${HEAL_PER_POWER} × miracle power HP`,
+    `Miracle power: Faith + gear. Heal gives back ${HEAL_BASE} + ${HEAL_PER_POWER} × miracle power HP, full strength only with ${focusWeaponName('miracle')} in hand (${unfocusedPercent()} without)`,
     `+${DIVINITY_PER_FAITH} most Divinity per point (Divinity pays for miracles)`,
   ],
 }

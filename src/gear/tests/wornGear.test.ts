@@ -104,7 +104,7 @@ describe('weaponRules', () => {
   const holding = (weapon: GearId | null) => weaponRules(makeTestAdventurer({ gear: { weapon, armor: null } }))
 
   it('bare hands and plain weapons hit next to you, with no special rules', () => {
-    const plain = { range: 1, minRange: 1, parries: false, counters: false, cantMoveAndShoot: false, arcs: false, noDodge: false, ammo: null }
+    const plain = { range: 1, minRange: 1, parries: false, counters: false, cantMoveAndShoot: false, arcs: false, noDodge: false, focus: null, ammo: null }
     expect(holding(null)).toEqual(plain)
     expect(holding('great-axe')).toEqual(plain)
     // A short sword is light, so it counter attacks (see counterAttack.ts).
@@ -149,5 +149,15 @@ describe('effectiveStats with more than one item', () => {
     const knight = makeTestAdventurer({ gear: { weapon: null, armor: 'plate-armor' } })
     effectiveStats(knight)
     expect(knight.stats.agility).toBe(1)
+  })
+})
+
+describe('weaponRules focus', () => {
+  const holding = (weapon: GearId | null) => weaponRules(makeTestAdventurer({ gear: { weapon, armor: null } }))
+
+  it('the oak staff powers spells and the holy mace powers miracles', () => {
+    expect(holding('oak-staff').focus).toBe('spell')
+    expect(holding('holy-mace').focus).toBe('miracle')
+    expect(holding('short-sword').focus).toBeNull()
   })
 })
