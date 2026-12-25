@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_CREW, DEFAULT_RIFLEMEN, MAX_CREW, MAX_RIFLEMEN, MAX_SHIPS_PER_SIDE, SEA_START_COLUMNS, SHIP_HULL } from '../../config/naval'
+import { DEFAULT_CREW, DEFAULT_RIFLEMEN, MAX_CREW, MAX_RIFLEMEN, MAX_SHIPS_PER_SIDE, SEA_START_COLUMNS, DEFAULT_SHIP_KIND } from '../../config/naval'
+import { SHIP_KINDS } from '../../config/port'
 import { sameTile } from '../../battle/grid'
 import { createNavalBattle, defaultNavalSetup, withShipCount, withShipPlan } from '../setup'
 
@@ -37,8 +38,8 @@ describe('starting a naval battle', () => {
     const enemies = battle.ships.filter((ship) => ship.side === 'enemy')
     expect(players).toHaveLength(2)
     expect(enemies).toHaveLength(3)
-    for (const ship of players) expect(ship).toMatchObject({ facing: 'right', hull: SHIP_HULL })
-    for (const ship of enemies) expect(ship.facing).toBe('left')
+    for (const ship of players) expect(ship).toMatchObject({ facing: 'right', kind: DEFAULT_SHIP_KIND.player, hull: SHIP_KINDS[DEFAULT_SHIP_KIND.player].hull })
+    for (const ship of enemies) expect(ship).toMatchObject({ facing: 'left', kind: DEFAULT_SHIP_KIND.enemy })
     expect(Math.max(...players.map((ship) => ship.tile.x))).toBeLessThan(SEA_START_COLUMNS)
     expect(Math.min(...enemies.map((ship) => ship.tile.x))).toBeGreaterThanOrEqual(battle.sea.cols - SEA_START_COLUMNS)
     expect(players[0]).toMatchObject({ riflemen: 7, crew: 5 })
@@ -56,5 +57,13 @@ describe('starting a naval battle', () => {
     expect(createNavalBattle(setup, 42)).toEqual(battle)
     expect(battle.turn).toBe(1)
     expect(battle.result).toBeNull()
+  })
+})
+
+describe('ship kinds in the playground', () => {
+  it('makes a ship of the kind its plan names', () => {
+    const setup = { player: [{ riflemen: 2, crew: 9, kind: 'ship-of-the-line' as const }], enemy: [{ riflemen: 2, crew: 4, kind: 'raider' as const }] }
+    const battle = createNavalBattle(setup, 1)
+    expect(battle.ships.map((ship) => ship.kind)).toEqual(['ship-of-the-line', 'raider'])
   })
 })

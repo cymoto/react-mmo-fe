@@ -32,7 +32,13 @@ The shading and outline come from the shared `scripts/pixel-canvas.mjs`.
 the way it last sailed (it can't turn without moving, so after a curved course it faces the
 last step it took; see `src/naval/facing.ts`). `src/ui/naval/naval.css` gives your ships a
 teal glow and the enemy's a red one. The rules are in `src/naval/` and their numbers in
-`src/config/naval.ts`; this folder is only the art.
+`src/config/naval.ts` and `src/config/port.ts`; this folder is only the art.
+
+Every ship has a kind (`src/naval/shipKinds.ts`), and `shipKindArt(kind, facing)` in `navalArt.ts`
+gives the port's sea battles a picture per kind: `public/art/naval/ships/<kind>-<facing>.svg`.
+A port raid's far-left column is the beach wall (`beach-wall.svg`) with wall cannons on it
+(`wall-cannon.svg`, `PORT_RAID_ART` in `navalArt.ts`). The playground still draws every ship
+with the plain `ship-<facing>.svg`.
 
 ## Swapping in your own art
 

@@ -6,7 +6,8 @@
  * shot first; once the other ship has none left, the rest of the hits kill
  * crew (n). Then the other ship's surviving riflemen shoot back once, the
  * same way, unless they already fired this turn: riflemen fire once a turn,
- * and shooting back counts (n).
+ * and shooting back counts (n). Wall cannons have nobody aboard, so riflemen
+ * never aim at them.
  */
 import { riflemenCount } from './words'
 import { distance } from '../battle/grid'
@@ -14,6 +15,7 @@ import { RIFLE_KILL_CHANCE, RIFLE_RANGE } from '../config/naval'
 import type { SeededDice } from '../core/random'
 import type { VolleyResult } from './events'
 import { canStillAct, findShip, opponentOf, shipsOf, withEvent, withLog, withShip, type NavalBattle } from './navalBattle'
+import { isWallCannon } from './shipKinds'
 import type { Ship } from './ships'
 
 /** The men a volley can hit: riflemen first, then crew. */
@@ -41,10 +43,10 @@ export function canFireRifles(battle: NavalBattle, ship: Ship): boolean {
   return canStillAct(battle, ship) && ship.riflemen > 0 && !ship.riflesFired
 }
 
-/** The other side's ships close enough for the riflemen to shoot. */
+/** The other side's ships close enough for the riflemen to shoot (never a wall cannon). */
 export function rifleTargets(battle: NavalBattle, ship: Ship): Ship[] {
   if (!canFireRifles(battle, ship)) return []
-  return shipsOf(battle, opponentOf(ship.side)).filter((target) => distance(ship.tile, target.tile) <= RIFLE_RANGE)
+  return shipsOf(battle, opponentOf(ship.side)).filter((target) => !isWallCannon(target) && distance(ship.tile, target.tile) <= RIFLE_RANGE)
 }
 
 /** Fires the ship's rifles at a target, and the target's survivors shoot back. Hands back the same battle if it can't. */

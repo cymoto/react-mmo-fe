@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { SHIP_MOVE } from '../../config/naval'
+import { SHIP_KINDS } from '../../config/port'
 import { distance, tileKey, type Tile } from '../../battle/grid'
 import { canExtendPath, courses, facingOfPath, isLegalPath, moveShip, nextShipArrow, reachableTiles, shipReachable } from '../movement'
 import { findShip } from '../navalBattle'
 import { makeTestBattle, makeTestShip } from './testNaval'
 
-const ship = makeTestShip({ id: 'p1', tile: { x: 5, y: 5 }, facing: 'right' })
+const ship = makeTestShip({ id: 'p1', tile: { x: 5, y: 5 }, facing: 'right', kind: 'escort' })
+/** The test ship's moves a turn (an Escort's). */
+const escortMove = SHIP_KINDS.escort.move
 
 /** A path from a list of [x, y] pairs, to keep the tests short. */
 function pathOf(...points: [number, number][]): Tile[] {
@@ -13,11 +15,11 @@ function pathOf(...points: [number, number][]): Tile[] {
 }
 
 describe('sailing', () => {
-  it(`reaches tiles up to ${SHIP_MOVE} steps away, never its own tile`, () => {
+  it(`reaches tiles up to ${escortMove} steps away, never its own tile`, () => {
     const tiles = reachableTiles(makeTestBattle([ship]), ship)
     expect(tiles.length).toBeGreaterThan(0)
     for (const tile of tiles) {
-      expect(distance(tile, ship.tile)).toBeLessThanOrEqual(SHIP_MOVE)
+      expect(distance(tile, ship.tile)).toBeLessThanOrEqual(escortMove)
       expect(tile).not.toEqual(ship.tile)
     }
     expect(tiles).toContainEqual({ x: 9, y: 5 })
@@ -57,14 +59,14 @@ describe('sailing', () => {
     expect(moveShip(battle, 'p1', pathOf([5, 5], [6, 5]))).toBe(battle)
   })
 
-  it(`can sail more than once a turn, until its ${SHIP_MOVE} moves are used up`, () => {
+  it(`can sail more than once a turn, until its ${escortMove} moves are used up`, () => {
     const once = moveShip(makeTestBattle([ship]), 'p1', pathOf([5, 5], [6, 5], [7, 5]))
     const twice = moveShip(once, 'p1', pathOf([7, 5], [8, 5]))
     expect(findShip(twice, 'p1')).toMatchObject({ tile: { x: 8, y: 5 }, movesUsed: 3 })
     // One move left: two more steps is too many, one is fine.
     expect(moveShip(twice, 'p1', pathOf([8, 5], [9, 5], [10, 5]))).toBe(twice)
     const spent = moveShip(twice, 'p1', pathOf([8, 5], [8, 4]))
-    expect(findShip(spent, 'p1')).toMatchObject({ tile: { x: 8, y: 4 }, facing: 'up', movesUsed: SHIP_MOVE })
+    expect(findShip(spent, 'p1')).toMatchObject({ tile: { x: 8, y: 4 }, facing: 'up', movesUsed: escortMove })
     expect(reachableTiles(spent, findShip(spent, 'p1')!)).toEqual([])
   })
 
@@ -74,7 +76,7 @@ describe('sailing', () => {
   })
 
   it('only reaches as far as its moves left', () => {
-    const tired = { ...ship, movesUsed: SHIP_MOVE - 1 }
+    const tired = { ...ship, movesUsed: escortMove - 1 }
     const tiles = reachableTiles(makeTestBattle([tired]), tired)
     expect(tiles).toEqual(expect.arrayContaining([{ x: 6, y: 5 }, { x: 5, y: 4 }, { x: 5, y: 6 }]))
     expect(tiles).toHaveLength(3)
@@ -118,7 +120,7 @@ describe('sailing paths', () => {
   })
 
   it('maps nothing when the ship can’t sail', () => {
-    expect(shipReachable(battle, { ...ship, movesUsed: SHIP_MOVE }).size).toBe(0)
+    expect(shipReachable(battle, { ...ship, movesUsed: escortMove }).size).toBe(0)
   })
 
   it('extends a path only by a legal next step', () => {
@@ -134,7 +136,7 @@ describe('sailing paths', () => {
     expect(canExtendPath(battle, ship, pathOf([5, 5], [6, 5], [7, 5], [8, 5], [9, 5]), { x: 10, y: 5 })).toBe(false)
   })
 
-  it('says a path is legal only if it starts at the ship, has 1 to SHIP_MOVE legal steps, and doesn’t end where it started', () => {
+  it('says a path is legal only if it starts at the ship, has 1 to escortMove legal steps, and doesn’t end where it started', () => {
     expect(isLegalPath(battle, ship, pathOf([5, 5], [6, 5]))).toBe(true)
     expect(isLegalPath(battle, ship, pathOf([5, 5]))).toBe(false)
     expect(isLegalPath(battle, ship, [])).toBe(false)
@@ -199,7 +201,7 @@ describe('the ship’s gold arrow', () => {
   })
 
   it('is only as long as the moves left', () => {
-    const tired = { ...ship, movesUsed: SHIP_MOVE - 2 }
+    const tired = { ...ship, movesUsed: escortMove - 2 }
     const tiredBattle = makeTestBattle([tired])
     const two = nextShipArrow(tiredBattle, tired, start, { x: 7, y: 5 })
     expect(two).toEqual(pathOf([5, 5], [6, 5], [7, 5]))
@@ -256,5 +258,37 @@ describe('sailing edge cases', () => {
       expect(facingOfPath(ship, course.path)).toBe(course.facing)
       expect(course.path).toHaveLength(course.steps + 1)
     }
+  })
+})
+
+describe('the beach and the crew', () => {
+  it('never sails onto the beach wall down the far-left column', () => {
+    const nearWall = makeTestShip({ id: 'p1', tile: { x: 1, y: 5 }, facing: 'up' })
+    const battle = { ...makeTestBattle([nearWall]), sea: { cols: 16, rows: 10, rocks: [], beach: true } }
+    expect(canExtendPath(battle, nearWall, [nearWall.tile], { x: 0, y: 5 })).toBe(false)
+    expect(reachableTiles(battle, nearWall).some((tile) => tile.x === 0)).toBe(false)
+  })
+
+  it('can sail into the far-left column when the sea has no beach', () => {
+    const nearEdge = makeTestShip({ id: 'p1', tile: { x: 1, y: 5 }, facing: 'up' })
+    expect(canExtendPath(makeTestBattle([nearEdge]), nearEdge, [nearEdge.tile], { x: 0, y: 5 })).toBe(true)
+  })
+
+  it('can’t sail with no sailors aboard', () => {
+    const noCrew = makeTestShip({ id: 'p1', tile: { x: 5, y: 5 }, crew: 0 })
+    expect(reachableTiles(makeTestBattle([noCrew]), noCrew)).toEqual([])
+  })
+
+  it('never moves a wall cannon', () => {
+    const wall = makeTestShip({ id: 'w1', kind: 'wall-cannon', tile: { x: 0, y: 5 }, facing: 'up', crew: 0, riflemen: 0 })
+    expect(reachableTiles(makeTestBattle([wall]), wall)).toEqual([])
+  })
+
+  it('sails as far as its kind allows: a Skiff further than a Ship of the Line', () => {
+    const skiff = makeTestShip({ id: 'p1', kind: 'skiff', tile: { x: 5, y: 5 } })
+    const slow = makeTestShip({ id: 'p1', kind: 'ship-of-the-line', tile: { x: 5, y: 5 } })
+    const farthest = (tiles: Tile[], from: Tile) => Math.max(...tiles.map((tile) => distance(tile, from)))
+    expect(farthest(reachableTiles(makeTestBattle([skiff]), skiff), skiff.tile)).toBe(SHIP_KINDS.skiff.move)
+    expect(farthest(reachableTiles(makeTestBattle([slow]), slow), slow.tile)).toBe(SHIP_KINDS['ship-of-the-line'].move)
   })
 })

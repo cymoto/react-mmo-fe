@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { BOARDING_MAX_CHANCE, BOARDING_MIN_CHANCE } from '../../config/naval'
-import { boardingChance, boardShip } from '../boarding'
+import { BOARDING_MAX_CHANCE, BOARDING_MIN_CHANCE, DEFAULT_SHIP_KIND } from '../../config/naval'
+import { boardingTargets, boardingChance, boardShip } from '../boarding'
 import { findShip } from '../navalBattle'
 import { fixedDice, makeTestBattle, makeTestShip } from './testNaval'
 
@@ -93,5 +93,21 @@ describe('boarding edge cases', () => {
       const battle = boardShip(makeTestBattle([boarder, prize, backup]), 'p1', 'e1', fixedDice(roll))
       expect(findShip(battle, 'p1')).toMatchObject({ done: true })
     }
+  })
+})
+
+describe('boarding the wall', () => {
+  it('can’t board a wall cannon: it is on the beach, not a ship', () => {
+    const pirate = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 1, y: 4 }, riflemen: 9 })
+    const wall = makeTestShip({ id: 'w1', kind: 'wall-cannon', tile: { x: 0, y: 4 }, facing: 'up', riflemen: 0, crew: 0 })
+    expect(boardingTargets(makeTestBattle([pirate, wall]), pirate)).toEqual([])
+  })
+})
+
+describe('a taken ship’s kind', () => {
+  it('stays the kind it was, even when it was saved without one', () => {
+    const oldPrize = { ...prize, kind: undefined }
+    const battle = boardShip(makeTestBattle([boarder, oldPrize, backup]), 'p1', 'e1', fixedDice(0))
+    expect(findShip(battle, 'e1')).toMatchObject({ side: 'player', kind: DEFAULT_SHIP_KIND.enemy })
   })
 })

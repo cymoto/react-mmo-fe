@@ -7,8 +7,8 @@
  * this turn). Done ends that ship's turn early.
  */
 import { countOf, riflemenCount } from '../../naval/words'
-import { CANNONS_PER_SIDE, MAX_CREW, MAX_RIFLEMEN, SHIP_MOVE } from '../../config/naval'
-import { movesLeft, workingCannons, type Broadside, type Ship } from '../../naval/ships'
+import { MAX_CREW, MAX_RIFLEMEN } from '../../config/naval'
+import { cannonsOnSide, cannonsReady, cannonsReadyOn, movesLeft, shipMove, type Broadside, type Ship } from '../../naval/ships'
 import type { ShipOptions } from '../../naval/shipOptions'
 import { classNames } from '../shared/classNames'
 
@@ -48,12 +48,12 @@ export function ShipPanel({ ship, options, aim, busy, onOrder, onCancelAim, onFi
   )
 }
 
-/** Hull, crew (and how many cannons that works) and riflemen, each as a bar. */
+/** Hull, crew (and how many more cannons it can fire this turn: one sailor steers, each cannon takes one more) and riflemen, each as a bar. */
 export function ShipBars({ ship }: { ship: Ship }) {
   return (
     <div className="naval-bars">
       <Bar label="Hull" value={ship.hull} max={ship.maxHull} kind="hull" />
-      <Bar label={`Crew (${workingCannons(ship)} of ${CANNONS_PER_SIDE} cannons a side)`} value={ship.crew} max={Math.max(ship.crew, MAX_CREW)} kind="crew" />
+      <Bar label={`Crew (${cannonsReadyOn(ship, ['port', 'starboard'])} of ${cannonsOnSide(ship, 'port') + cannonsOnSide(ship, 'starboard')} cannons can fire)`} value={ship.crew} max={Math.max(ship.crew, MAX_CREW)} kind="crew" />
       <Bar label="Riflemen" value={ship.riflemen} max={Math.max(ship.riflemen, MAX_RIFLEMEN)} kind="riflemen" />
     </div>
   )
@@ -78,7 +78,7 @@ function TurnLeft({ ship, options }: { ship: Ship; options: ShipOptions }) {
   const moves = options.canMove ? movesLeft(ship) : 0
   return (
     <p className="shop-detail">
-      Moves left: <strong>{moves}</strong> of {SHIP_MOVE}. Sail, fire, and sail on in any order.
+      Moves left: <strong>{moves}</strong> of {shipMove(ship)}. Sail, fire, and sail on in any order.
     </p>
   )
 }
@@ -91,10 +91,9 @@ function gunLabel(label: string, fired: boolean): string {
 /** The four orders and Done. Each order is greyed out when it has no target now. */
 function OrderButtons({ ship, options, aim, busy, onOrder, onFinish }: { ship: Ship; options: ShipOptions; aim: Order | null; busy: boolean; onOrder: (order: Order) => void; onFinish: () => void }) {
   const best = options.board.reduce((highest, option) => Math.max(highest, option.chance), 0)
-  const cannons = countOf(workingCannons(ship), 'cannon', 'cannons')
   const orders: { order: Order; label: string; targets: number }[] = [
-    { order: 'port', label: gunLabel(`Fire port (left side, ${cannons})`, ship.firedPort), targets: options.port.length },
-    { order: 'starboard', label: gunLabel(`Fire starboard (right side, ${cannons})`, ship.firedStarboard), targets: options.starboard.length },
+    { order: 'port', label: gunLabel(`Fire port (left side, ${countOf(cannonsReady(ship, 'port'), 'cannon', 'cannons')})`, ship.firedPort), targets: options.port.length },
+    { order: 'starboard', label: gunLabel(`Fire starboard (right side, ${countOf(cannonsReady(ship, 'starboard'), 'cannon', 'cannons')})`, ship.firedStarboard), targets: options.starboard.length },
     { order: 'rifles', label: gunLabel(`Rifles (${riflemenCount(ship.riflemen)})`, ship.riflesFired), targets: options.rifles.length },
     { order: 'board', label: options.board.length > 0 ? `Board (${Math.round(best * 100)}% chance)` : 'Board', targets: options.board.length },
   ]

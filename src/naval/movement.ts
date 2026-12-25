@@ -1,8 +1,10 @@
 /**
  * Sailing: where a ship can get to this turn, and which way it faces when it gets there.
  *
- * A ship has SHIP_MOVE moves a turn. It sails one step at a time up, down,
- * left or right, around rocks and other ships, and can stop partway, fire,
+ * A ship has its kind's moves a turn (a Skiff many, a Ship of the Line few),
+ * and none without the sailors to sail it (see movesLeft in ships.ts); a wall
+ * cannon never moves. It sails one step at a time up, down, left or right,
+ * around rocks, other ships and a port's beach wall, and can stop partway, fire,
  * and sail on with the moves it has left (n). It ends each leg facing the way
  * of its last step (n). It can't turn in place, and it can't sail straight
  * backwards (SHIP_CAN_REVERSE), so to turn round it sails in a curve. A new

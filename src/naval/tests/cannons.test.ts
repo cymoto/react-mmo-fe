@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { CANNON_DAMAGE, CANNON_RANGE, CANNON_SPREAD, CANNONS_PER_SIDE, CREW_PER_CANNON, SHIP_HULL } from '../../config/naval'
+import { CANNON_DAMAGE, CANNON_RANGE, CANNON_SPREAD } from '../../config/naval'
+import { SAILORS_TO_SAIL, WALL_CANNON_RANGE } from '../../config/port'
 import { broadsideTargets, canFireSide, fireBroadside, inBroadside } from '../cannons'
 import { canSail } from '../movement'
 import { findShip } from '../navalBattle'
+import { cannonsOnSide } from '../ships'
 import { fixedDice, makeTestBattle, makeTestShip } from './testNaval'
 
 // Facing up, so port (left) is to the west and starboard (right) to the east.
 const gunship = makeTestShip({ id: 'p1', tile: { x: 7, y: 5 }, facing: 'up' })
 const westEnemy = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 4, y: 5 } })
+// The cannons on one side of the test ship (its kind's cannons, half a side).
+const cannonsASide = cannonsOnSide(gunship, 'port')
+const enemyHull = westEnemy.maxHull
 
 describe('broadsides', () => {
   it(`cover a band ${CANNON_RANGE} tiles out to the side and one tile ahead or behind`, () => {
@@ -32,20 +37,20 @@ describe('broadsides', () => {
 
   it('fire every working cannon on that side, each hit knocking hull off', () => {
     const battle = fireBroadside(makeTestBattle([gunship, westEnemy]), 'p1', 'port', 'e1', fixedDice(0))
-    expect(findShip(battle, 'e1')?.hull).toBe(SHIP_HULL - CANNONS_PER_SIDE * CANNON_DAMAGE)
+    expect(findShip(battle, 'e1')?.hull).toBe(enemyHull - cannonsASide * CANNON_DAMAGE)
     expect(findShip(battle, 'p1')).toMatchObject({ firedPort: true, firedStarboard: false })
-    expect(battle.events[0]).toMatchObject({ kind: 'broadside', shipId: 'p1', targetId: 'e1', cannons: CANNONS_PER_SIDE, hits: CANNONS_PER_SIDE })
+    expect(battle.events[0]).toMatchObject({ kind: 'broadside', shipId: 'p1', targetId: 'e1', cannons: cannonsASide, hits: cannonsASide })
   })
 
   it('can miss', () => {
     const battle = fireBroadside(makeTestBattle([gunship, westEnemy]), 'p1', 'port', 'e1', fixedDice(0.99))
-    expect(findShip(battle, 'e1')?.hull).toBe(SHIP_HULL)
+    expect(findShip(battle, 'e1')?.hull).toBe(enemyHull)
   })
 
-  it('fire fewer cannons with fewer crew, and none with no crew', () => {
-    const shortHanded = { ...gunship, crew: CREW_PER_CANNON }
+  it('fire one cannon per sailor beyond the one steering, and none with no crew', () => {
+    const shortHanded = { ...gunship, crew: SAILORS_TO_SAIL + 1 }
     const battle = fireBroadside(makeTestBattle([shortHanded, westEnemy]), 'p1', 'port', 'e1', fixedDice(0))
-    expect(findShip(battle, 'e1')?.hull).toBe(SHIP_HULL - CANNON_DAMAGE)
+    expect(findShip(battle, 'e1')?.hull).toBe(enemyHull - CANNON_DAMAGE)
     const noCrew = makeTestBattle([{ ...gunship, crew: 0 }, westEnemy])
     expect(fireBroadside(noCrew, 'p1', 'port', 'e1', fixedDice(0))).toBe(noCrew)
   })
@@ -56,7 +61,7 @@ describe('broadsides', () => {
     const afterPort = battle
     expect(fireBroadside(battle, 'p1', 'port', 'e1', fixedDice(0))).toBe(afterPort)
     battle = fireBroadside(battle, 'p1', 'starboard', 'e2', fixedDice(0))
-    expect(findShip(battle, 'e2')?.hull).toBeLessThan(SHIP_HULL)
+    expect(findShip(battle, 'e2')?.hull).toBeLessThan(enemyHull)
   })
 
   it('sink a ship whose hull reaches 0, and sinking the last enemy wins', () => {
@@ -90,7 +95,7 @@ describe('broadside edge cases', () => {
     const battle = makeTestBattle([gunship, { ...westEnemy, hull: 1 }, makeTestShip({ id: 'e2', side: 'enemy', tile: { x: 14, y: 0 } })])
     const after = fireBroadside(battle, 'p1', 'port', 'e1', fixedDice(0))
     expect(findShip(after, 'e1')).toBeUndefined()
-    expect(after.events[0]).toMatchObject({ sunk: true, damage: CANNONS_PER_SIDE * CANNON_DAMAGE })
+    expect(after.events[0]).toMatchObject({ sunk: true, damage: cannonsASide * CANNON_DAMAGE })
     expect(after.result).toBeNull()
   })
 
@@ -100,5 +105,55 @@ describe('broadside edge cases', () => {
     expect(canSail(after, ship)).toBe(true)
     expect(canFireSide(after, ship, 'port')).toBe(false)
     expect(canFireSide(after, ship, 'starboard')).toBe(true)
+  })
+})
+
+describe('the crew rule across both broadsides', () => {
+  it('lets 2 crew fire just one cannon a turn, whichever side fires first (n)', () => {
+    const eastEnemy = makeTestShip({ id: 'e2', side: 'enemy', tile: { x: 9, y: 5 } })
+    const twoCrew = { ...gunship, crew: 2 }
+    const battle = fireBroadside(makeTestBattle([twoCrew, westEnemy, eastEnemy]), 'p1', 'port', 'e1', fixedDice(0))
+    expect(battle.events[0]).toMatchObject({ cannons: 1, hits: 1 })
+    expect(findShip(battle, 'p1')).toMatchObject({ cannonsFired: 1 })
+    expect(canFireSide(battle, findShip(battle, 'p1')!, 'starboard')).toBe(false)
+    expect(fireBroadside(battle, 'p1', 'starboard', 'e2', fixedDice(0))).toBe(battle)
+  })
+
+  it('lets a ship with crew to spare fire both sides in full', () => {
+    const eastEnemy = makeTestShip({ id: 'e2', side: 'enemy', tile: { x: 9, y: 5 } })
+    let battle = fireBroadside(makeTestBattle([{ ...gunship, crew: 99 }, westEnemy, eastEnemy]), 'p1', 'port', 'e1', fixedDice(0))
+    battle = fireBroadside(battle, 'p1', 'starboard', 'e2', fixedDice(0))
+    expect(findShip(battle, 'p1')!.cannonsFired).toBe(cannonsASide * 2)
+  })
+
+  it('gives a Transport no broadsides', () => {
+    const transport = makeTestShip({ id: 'p1', kind: 'transport', tile: { x: 7, y: 5 }, facing: 'up', crew: 9 })
+    const battle = makeTestBattle([transport, westEnemy])
+    expect(broadsideTargets(battle, transport, 'port')).toEqual([])
+  })
+})
+
+describe('wall cannons', () => {
+  // Wall cannons stand facing up the wall, so their starboard side looks out to sea (east).
+  const wall = makeTestShip({ id: 'w1', kind: 'wall-cannon', tile: { x: 0, y: 4 }, facing: 'up', crew: 0, riflemen: 0 })
+
+  it(`fire straight out along their row, up to ${WALL_CANNON_RANGE} tiles`, () => {
+    expect(inBroadside(wall, 'starboard', { x: WALL_CANNON_RANGE, y: 4 })).toBe(true)
+    expect(inBroadside(wall, 'starboard', { x: WALL_CANNON_RANGE + 1, y: 4 })).toBe(false)
+    expect(inBroadside(wall, 'starboard', { x: 2, y: 5 })).toBe(false)
+  })
+
+  it('fire their one cannon with no crew, once a turn', () => {
+    const pirate = makeTestShip({ id: 'e1', side: 'enemy', kind: 'skiff', tile: { x: 3, y: 4 } })
+    const battle = fireBroadside(makeTestBattle([wall, pirate]), 'w1', 'starboard', 'e1', fixedDice(0))
+    expect(battle.events[0]).toMatchObject({ kind: 'broadside', cannons: 1, hits: 1, damage: CANNON_DAMAGE })
+    expect(fireBroadside(battle, 'w1', 'starboard', 'e1', fixedDice(0))).toBe(battle)
+  })
+
+  it('can be shot and knocked out, and losing the last one (with no ships) loses the raid', () => {
+    const pirate = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 1, y: 4 }, facing: 'up' })
+    const battle = fireBroadside(makeTestBattle([{ ...wall, hull: 1 }, pirate]), 'e1', 'port', 'w1', fixedDice(0))
+    expect(findShip(battle, 'w1')).toBeUndefined()
+    expect(battle.result).toBe('lost')
   })
 })

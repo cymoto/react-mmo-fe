@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { distance } from '../../battle/grid'
-import { SHIP_HULL, SHIP_MOVE } from '../../config/naval'
+import { DEFAULT_SHIP_KIND } from '../../config/naval'
+import { SAILORS_TO_SAIL, SHIP_KINDS } from '../../config/port'
 import { runEnemyTurn } from '../enemyTurn'
 import { findShip } from '../navalBattle'
 import { fixedDice, makeTestBattle, makeTestShip } from './testNaval'
@@ -18,14 +19,14 @@ describe('the enemy ships', () => {
     const player = makeTestShip({ id: 'p1', tile: { x: 5, y: 5 }, riflemen: 0, crew: 8 })
     const enemy = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 9, y: 2 }, facing: 'left', riflemen: 0 })
     const battle = runEnemyTurn(makeTestBattle([player, enemy]), fixedDice(0))
-    expect(findShip(battle, 'p1')!.hull).toBeLessThan(SHIP_HULL)
+    expect(findShip(battle, 'p1')!.hull).toBeLessThan(player.maxHull)
     expect(battle.events.some((event) => event.kind === 'broadside')).toBe(true)
   })
 
   it('board a weaker ship beside them when the odds are good', () => {
     const player = makeTestShip({ id: 'p1', tile: { x: 5, y: 5 }, riflemen: 0, crew: 4 })
     const spare = makeTestShip({ id: 'p2', tile: { x: 1, y: 9 } })
-    const enemy = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 8, y: 5 }, facing: 'left', riflemen: 6, crew: 0 })
+    const enemy = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 8, y: 5 }, facing: 'left', riflemen: 6, crew: SAILORS_TO_SAIL }) // just the one who steers: no gunners
     const battle = runEnemyTurn(makeTestBattle([player, spare, enemy]), fixedDice(0))
     expect(findShip(battle, 'p1')?.side).toBe('enemy')
   })
@@ -56,27 +57,59 @@ describe('enemy ships with split turns', () => {
     expect(shot).toMatchObject({ from: enemy.tile })
     const after = findShip(battle, 'e1')!
     expect(after.movesUsed).toBeGreaterThan(0)
-    expect(after.movesUsed).toBeLessThanOrEqual(SHIP_MOVE)
+    expect(after.movesUsed).toBeLessThanOrEqual(SHIP_KINDS[DEFAULT_SHIP_KIND.enemy].move)
     expect(distance(after.tile, player.tile)).toBeLessThan(distance(enemy.tile, player.tile))
   })
 })
 
 describe('enemy turn edge cases', () => {
-  it('a ship with no crew or riflemen still sails closer, and does nothing else', () => {
+  it('a ship with only the sailor who steers (no gunners, no riflemen) still sails closer, and does nothing else', () => {
+    const player = makeTestShip({ id: 'p1', tile: { x: 1, y: 1 } })
+    const pilotOnly = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 14, y: 8 }, facing: 'left', crew: SAILORS_TO_SAIL, riflemen: 0 })
+    const battle = runEnemyTurn(makeTestBattle([player, pilotOnly]), fixedDice(0))
+    expect(distance(findShip(battle, 'e1')!.tile, player.tile)).toBeLessThan(distance(pilotOnly.tile, player.tile))
+    expect(battle.events).toEqual([])
+  })
+
+  it('a ship with no crew at all stays where it is', () => {
     const player = makeTestShip({ id: 'p1', tile: { x: 1, y: 1 } })
     const empty = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 14, y: 8 }, facing: 'left', crew: 0, riflemen: 0 })
     const battle = runEnemyTurn(makeTestBattle([player, empty]), fixedDice(0))
-    expect(distance(findShip(battle, 'e1')!.tile, player.tile)).toBeLessThan(distance(empty.tile, player.tile))
-    expect(battle.events).toEqual([])
+    expect(findShip(battle, 'e1')!.tile).toEqual(empty.tile)
   })
 
   it('taking the last player ship by boarding loses you the battle on the enemy turn', () => {
     // Every roll succeeds, so the enemy boards the only player ship beside it.
     const player = makeTestShip({ id: 'p1', tile: { x: 5, y: 5 }, riflemen: 0, crew: 4 })
-    const first = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 6, y: 5 }, facing: 'left', riflemen: 6, crew: 0 })
+    const first = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 6, y: 5 }, facing: 'left', riflemen: 6, crew: SAILORS_TO_SAIL })
     const second = makeTestShip({ id: 'e2', side: 'enemy', tile: { x: 14, y: 0 }, facing: 'left' })
     const battle = runEnemyTurn(makeTestBattle([player, first, second]), fixedDice(0))
     expect(findShip(battle, 'p1')?.side).toBe('enemy')
     expect(battle.result).toBe('lost')
+  })
+})
+
+describe('the enemy at a port raid', () => {
+  // A beach wall down column 0, with a wall cannon on row 4.
+  const wall = makeTestShip({ id: 'w1', kind: 'wall-cannon', tile: { x: 0, y: 4 }, facing: 'up', crew: 0, riflemen: 0 })
+
+  it('turns its guns on a wall cannon when that is all that is left', () => {
+    const pirate = makeTestShip({ id: 'e1', side: 'enemy', kind: 'skirmisher', tile: { x: 4, y: 1 }, facing: 'left', riflemen: 0 })
+    const battle = runEnemyTurn({ ...makeTestBattle([wall, pirate]), sea: { cols: 16, rows: 10, rocks: [], beach: true } }, fixedDice(0))
+    expect(battle.events.some((event) => event.kind === 'broadside' && event.targetId === 'w1')).toBe(true)
+  })
+
+  it('never sails onto the beach', () => {
+    const pirate = makeTestShip({ id: 'e1', side: 'enemy', kind: 'skiff', tile: { x: 2, y: 8 }, facing: 'left', riflemen: 0, crew: 3 })
+    const battle = runEnemyTurn({ ...makeTestBattle([wall, pirate]), sea: { cols: 16, rows: 10, rocks: [], beach: true } }, fixedDice(0))
+    expect(findShip(battle, 'e1')!.tile.x).toBeGreaterThan(0)
+  })
+
+  it('fires only as many cannons as its crew can work (one sailor steers)', () => {
+    const player = makeTestShip({ id: 'p1', tile: { x: 5, y: 5 }, riflemen: 0 })
+    const pirate = makeTestShip({ id: 'e1', side: 'enemy', kind: 'raider', tile: { x: 5, y: 2 }, facing: 'left', riflemen: 0, crew: 2 })
+    const battle = runEnemyTurn(makeTestBattle([player, pirate]), fixedDice(0))
+    const shots = battle.events.flatMap((event) => (event.kind === 'broadside' ? [event.cannons] : []))
+    expect(shots).toEqual([1])
   })
 })

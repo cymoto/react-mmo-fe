@@ -3,7 +3,8 @@
  * riflemen and crew on each ship. Crew work the cannons (fewer crew, fewer
  * cannons fire); riflemen shoot up close and board.
  */
-import { CREW_PER_CANNON, MAX_CREW, MAX_RIFLEMEN, MAX_SHIPS_PER_SIDE, SHIP_MOVE } from '../../config/naval'
+import { DEFAULT_SHIP_KIND, MAX_CREW, MAX_RIFLEMEN, MAX_SHIPS_PER_SIDE } from '../../config/naval'
+import { SAILORS_TO_SAIL, SHIP_KINDS } from '../../config/port'
 import { withShipCount, withShipPlan, type NavalSetup, type ShipPlan } from '../../naval/setup'
 import { ENEMY_SHIP_NAMES, PLAYER_SHIP_NAMES, shipName } from '../../naval/shipNames'
 import type { NavalSide } from '../../naval/ships'
@@ -21,8 +22,9 @@ export function NavalSetupForm({ setup, onChange, onPlay, onBack }: NavalSetupFo
     <article className="story-card playground">
       <h3>Naval battle</h3>
       <p>
-        A practice sea battle. Ships sail up to {SHIP_MOVE} tiles and face the way they last sailed. Cannons fire from the sides
-        (one cannon per {CREW_PER_CANNON} crew), riflemen shoot up close, and a ship alongside can be boarded.
+        A practice sea battle: your {SHIP_KINDS[DEFAULT_SHIP_KIND.player].name}s against their {SHIP_KINDS[DEFAULT_SHIP_KIND.enemy].name}s. Ships sail
+        a few tiles and face the way they last sailed. Cannons fire from the sides ({SAILORS_TO_SAIL} sailor steers, each cannon fired takes one more),
+        riflemen shoot up close, and a ship alongside can be boarded.
       </p>
       <FleetForm side="player" title="Your fleet" setup={setup} onChange={onChange} />
       <FleetForm side="enemy" title="Enemy fleet" setup={setup} onChange={onChange} />

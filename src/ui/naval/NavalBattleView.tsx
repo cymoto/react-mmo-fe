@@ -8,7 +8,7 @@
  * stretches it (so you can draw a loop and end up straight ahead but facing
  * up or down), and a tile you skipped past is filled in by the shortest way
  * on. Click the arrow's end to sail there. The ship ends facing the way of its
- * last step. A ship has SHIP_MOVE moves a turn (4) and can split them up: sail a bit, use
+ * last step. A ship has its kind's moves a turn and can split them up: sail a bit, use
  * an order (Fire port, Fire starboard, Rifles, Board), sail on, fire the
  * other side, and so on, until it runs out or you press Done with this ship.
  * Each gun fires once a turn; boarding ends the ship's turn. With one target an

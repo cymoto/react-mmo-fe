@@ -2,10 +2,12 @@
  * Naval combat config: every number the sea battles use (src/naval/).
  * Change a number here and the naval rules and screen pick it up.
  *
- * Numbers n gave: ships move 4 tiles, 4 cannons per side, cannons reach 5 tiles,
- * each rifleman has a 50% chance to kill. Every other number here is a guess
- * (marked "guess") until n says otherwise.
+ * Numbers n gave: cannons reach 5 tiles, each rifleman has a 50% chance to kill.
+ * Every other number here is a guess (marked "guess") until n says otherwise.
+ * Each kind of ship's hull, moves and cannons, the crew rule (SAILORS_TO_SAIL) and the
+ * wall cannons' numbers live in port.ts, beside the rest of the port.
  */
+import type { ShipKind } from './port'
 
 /** How big the sea is, in tiles (guess). */
 export const SEA_COLS = 16
@@ -16,21 +18,18 @@ export const SEA_ROCKS = { min: 3, max: 7 }
 export const SEA_START_COLUMNS = 3
 
 /**
- * How many tiles a ship can sail in one turn (n: 4). It can split them up:
- * sail some, fire, sail on with the rest (n).
+ * The kind a ship is when nobody said (the playground's ships, and battles saved before
+ * ships had kinds): the player's are Escorts, the enemy's Skirmishers (guess). A ship sails
+ * as many tiles a turn as its kind's `move`, and can split them up: sail some, fire, sail on
+ * with the rest (n).
  */
-export const SHIP_MOVE = 4
+export const DEFAULT_SHIP_KIND: Record<'player' | 'enemy', ShipKind> = { player: 'escort', enemy: 'skirmisher' }
 /**
  * Whether a ship can sail straight back the way it was going in one step (guess: no).
  * Ships can't turn in place (n), so a ship that wants to turn around has to sail round in a curve.
  */
 export const SHIP_CAN_REVERSE = false
 
-/** Every ship's hull points when the battle starts; at 0 it sinks (guess). */
-export const SHIP_HULL = 20
-
-/** Cannons on each side of a ship, port (left) and starboard (right) (n: 4). */
-export const CANNONS_PER_SIDE = 4
 /** How many tiles out to the side a broadside reaches (n: 5). */
 export const CANNON_RANGE = 5
 /**
@@ -38,8 +37,6 @@ export const CANNON_RANGE = 5
  * so a broadside covers a band 3 tiles wide and 5 tiles out (guess).
  */
 export const CANNON_SPREAD = 1
-/** Sailors it takes to work one cannon: fewer crew, fewer cannons fire (guess). */
-export const CREW_PER_CANNON = 2
 /** The chance each cannon hits (0.6 = 60%) (guess). */
 export const CANNON_HIT_CHANCE = 0.6
 /** Hull points each cannonball that hits knocks off (guess). */

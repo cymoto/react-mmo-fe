@@ -1,10 +1,12 @@
 /**
  * The naval playground's setup: how many ships each side has, and how many
- * riflemen and crew each ship carries. Then createNavalBattle makes the battle:
+ * riflemen and crew each ship carries (and, if given, its kind; otherwise the
+ * side's default kind, DEFAULT_SHIP_KIND in config/naval.ts). Then createNavalBattle makes the battle:
  * a sea with a few rocks, the player's ships down the left edge facing right,
  * the enemy's down the right edge facing left.
  */
 import { DEFAULT_CREW, DEFAULT_RIFLEMEN, MAX_CREW, MAX_RIFLEMEN, MAX_SHIPS_PER_SIDE } from '../config/naval'
+import type { ShipKind } from '../config/port'
 import { SeededDice } from '../core/random'
 import type { NavalBattle } from './navalBattle'
 import { makeSea } from './sea'
@@ -15,6 +17,8 @@ import { ENEMY_SHIP_NAMES, PLAYER_SHIP_NAMES, shipName } from './shipNames'
 export interface ShipPlan {
   riflemen: number
   crew: number
+  /** Missing: the side's default kind. */
+  kind?: ShipKind
 }
 
 export interface NavalSetup {
@@ -41,7 +45,7 @@ export function withShipCount(setup: NavalSetup, side: NavalSide, count: number)
 
 /** The setup with one ship's riflemen and crew changed, kept inside the limits. */
 export function withShipPlan(setup: NavalSetup, side: NavalSide, index: number, plan: ShipPlan): NavalSetup {
-  const kept = { riflemen: clampWhole(plan.riflemen, 0, MAX_RIFLEMEN), crew: clampWhole(plan.crew, 0, MAX_CREW) }
+  const kept = { ...plan, riflemen: clampWhole(plan.riflemen, 0, MAX_RIFLEMEN), crew: clampWhole(plan.crew, 0, MAX_CREW) }
   return { ...setup, [side]: setup[side].map((old, at) => (at === index ? kept : old)) }
 }
 

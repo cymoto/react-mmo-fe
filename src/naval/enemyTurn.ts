@@ -10,7 +10,11 @@
  *    with good odds. Of the places that are equally good for shooting, it takes
  *    the one with the fewest steps, to keep moves for later. If nothing is in
  *    reach anywhere (or it has fired everything), it sails as close as it can
- *    to the nearest player ship.
+ *    to the nearest player ship. At a port raid the port's wall cannons count
+ *    as player ships to close in on and fire at (they can't be shot with rifles
+ *    or boarded), and the beach is never a place it can sail to.
+ *    The cannons it counts are the ones its crew can work (see cannonsReadyOn:
+ *    one sailor steers, each cannon fired takes one more).
  * 2. Fire each broadside that has a target, at the one with the least hull.
  * 3. Board if the odds are at least AI_BOARDING_MIN_CHANCE; otherwise fire
  *    its rifles at the ship in range with the most riflemen (riflemen go for
@@ -24,7 +28,7 @@ import { fireBroadside } from './cannons'
 import { courses, moveShip, type Course } from './movement'
 import { canStillAct, findShip, shipsOf, withShip, type NavalBattle } from './navalBattle'
 import { fireRifles } from './rifles'
-import { workingCannons, type Broadside, type Ship } from './ships'
+import { cannonsReadyOn, type Broadside, type Ship } from './ships'
 import { shipOptions } from './shipOptions'
 
 /** Every enemy ship takes its turn, in order, until the battle ends. */
@@ -101,11 +105,11 @@ function rankCourse(battle: NavalBattle, ship: Ship, course: Course): Rank {
 /** Roughly how much harm the ship could do from where it is now, with the guns it hasn't fired yet this turn. */
 function attackScore(battle: NavalBattle, ship: Ship): number {
   const options = shipOptions(battle, ship)
-  const broadside = workingCannons(ship) * CANNON_HIT_CHANCE * CANNON_DAMAGE
-  const sides = (options.port.length > 0 ? 1 : 0) + (options.starboard.length > 0 ? 1 : 0)
+  const sidesWithTargets = (['port', 'starboard'] as Broadside[]).filter((side) => options[side].length > 0)
+  const cannons = cannonsReadyOn(ship, sidesWithTargets) * CANNON_HIT_CHANCE * CANNON_DAMAGE
   const rifles = options.rifles.length > 0 ? ship.riflemen * RIFLE_KILL_CHANCE : 0
   const boarding = options.board.some((option) => option.chance >= AI_BOARDING_MIN_CHANCE) ? AI_BOARDING_SCORE : 0
-  return sides * broadside + rifles + boarding
+  return cannons + rifles + boarding
 }
 
 /** How many tiles from the course's end to the nearest player ship. */

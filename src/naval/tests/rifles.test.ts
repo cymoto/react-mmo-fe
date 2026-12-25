@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { RIFLE_KILL_CHANCE, RIFLE_RANGE } from '../../config/naval'
 import { findShip } from '../navalBattle'
-import { fireRifles, rollVolley } from '../rifles'
+import { rifleTargets, fireRifles, rollVolley } from '../rifles'
 import { diceRolling, fixedDice, makeTestBattle, makeTestShip } from './testNaval'
 
 const shooter = makeTestShip({ id: 'p1', tile: { x: 5, y: 5 }, riflemen: 4, crew: 8 })
@@ -56,5 +56,13 @@ describe('firing rifles', () => {
     expect(fireRifles(fired, 'p1', 'e1', fixedDice(0))).toBe(fired)
     const noRiflemen = makeTestBattle([{ ...shooter, riflemen: 0 }, target])
     expect(fireRifles(noRiflemen, 'p1', 'e1', fixedDice(0))).toBe(noRiflemen)
+  })
+})
+
+describe('rifles and the wall', () => {
+  it('never aim at a wall cannon: there is nobody aboard to shoot', () => {
+    const pirate = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 1, y: 4 }, riflemen: 4 })
+    const wall = makeTestShip({ id: 'w1', kind: 'wall-cannon', tile: { x: 0, y: 4 }, facing: 'up', riflemen: 0, crew: 0 })
+    expect(rifleTargets(makeTestBattle([pirate, wall]), pirate)).toEqual([])
   })
 })
