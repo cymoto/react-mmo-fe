@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { DEFAULT_ESCORT } from '../../config/garrison'
+import { TROOP_KINDS } from '../../config/troops'
 import { buildingCost, newVillage, produce, villageRates, withNothingStored, withOneMore } from '../villages'
 import { emptyResources } from '../resources'
 import { testVillage, withBuildings } from './testMap'
@@ -75,5 +77,12 @@ describe('withNothingStored', () => {
   it('empties what the village has stored and keeps everything else', () => {
     const village = testVillage({ copperMine: 2 }, { stored: { ...emptyResources(), copper: 40, arrows: 3 } })
     expect(withNothingStored(village)).toEqual({ ...village, stored: emptyResources() })
+  })
+})
+
+describe('a new village', () => {
+  it('sends 1 of each troop with every convoy by default (n asked); a convoy takes what is at home, up to this', () => {
+    expect(newVillage('v1', 'Ashford').escort).toEqual(DEFAULT_ESCORT)
+    for (const kind of TROOP_KINDS) expect(DEFAULT_ESCORT[kind]).toBe(1)
   })
 })

@@ -28,7 +28,7 @@
  * always makes the same battle.
  */
 import { isEnemyKind } from '../../config/enemies'
-import { AMBUSH_ENEMIES, CART_TILE, fightSupplies, GATE_ROWS, RAID_ENEMIES, WALL_COLUMN } from '../../config/fights'
+import { AMBUSH_ENEMIES, CART_TILE, fightSupplies, GATE_ROWS, RAID_ENEMIES, RAID_ENEMY_SCALE, WALL_COLUMN } from '../../config/fights'
 import { noTroops, type TroopCounts, type TroopKind } from '../../config/troops'
 import type { SeededDice } from '../../core/random'
 import { addLog, startingBattle, withResult, type Battle } from '../battleState'
@@ -109,11 +109,12 @@ export function createDefenseBattle(setup: FightSetup): Battle {
   const map = villageMap()
   const doors = gateTiles().map((tile, index) => structureUnit('door', `door-${index + 1}`, tile, index + 1))
   const placed = placeTroops(setup.troops, setup.garrisonLevel, insideTiles(map), defenseSpotScore)
-  const raiders = enemiesOn(raidSpawnTiles(map, setup.dice), RAID_ENEMIES, setup)
+  // Raiders come in bigger numbers than an ambush of the same strength (RAID_ENEMY_SCALE, n asked).
+  const raiders = enemiesOn(raidSpawnTiles(map, setup.dice), RAID_ENEMIES, setup, RAID_ENEMY_SCALE)
   return startFight(map, [...placed.units, ...doors, ...raiders], placed.reserves, 'Raiders at the gate! Hold the village.')
 }
 
-/** The row halfway between the gate's top and bottom tiles (2.5 for a gate on rows 2 and 3). */
+/** The row halfway between the gate's top and bottom tiles (3.5 for a gate on rows 3 and 4). */
 const GATE_MIDDLE_ROW = (GATE_ROWS[0] + GATE_ROWS[GATE_ROWS.length - 1]) / 2
 
 /**
@@ -128,10 +129,13 @@ function defenseSpotScore(kind: TroopKind, tile: Tile): number {
 // The enemies, and the battle itself
 // ---------------------------------------------------------------------------
 
-/** The fight's enemies ("e1", "e2"...), at the fight's challenge rating, one on each of these tiles (extras stay away). */
-function enemiesOn(tiles: Tile[], pool: readonly string[], setup: FightSetup): BattleUnit[] {
+/**
+ * The fight's enemies ("e1", "e2"...), at the fight's challenge rating, one on each of these tiles (extras stay away).
+ * `scale` brings that many times the usual number (see fightLineup).
+ */
+function enemiesOn(tiles: Tile[], pool: readonly string[], setup: FightSetup, scale = 1): BattleUnit[] {
   const challengeRating = setup.challengeRating ?? fightChallengeRating(setup.strength)
-  return enemyKinds(setup, pool)
+  return enemyKinds(setup, pool, scale)
     .slice(0, tiles.length)
     .map((kind, index) => enemyUnit(kind, `e${index + 1}`, tiles[index], challengeRating))
 }
@@ -141,9 +145,9 @@ function enemiesOn(tiles: Tile[], pool: readonly string[], setup: FightSetup): B
  * (anything that isn't a real enemy kind left out), otherwise the strength's
  * lineup from the pool (see fightLineup.ts).
  */
-function enemyKinds(setup: FightSetup, pool: readonly string[] = AMBUSH_ENEMIES): string[] {
+function enemyKinds(setup: FightSetup, pool: readonly string[] = AMBUSH_ENEMIES, scale = 1): string[] {
   if (setup.enemies) return setup.enemies.filter(isEnemyKind)
-  return fightLineup(pool, setup.strength)
+  return fightLineup(pool, setup.strength, scale)
 }
 
 /** The battle's starting data, on your turn 1. It's lost at once if no troop came (nobody to fight). */

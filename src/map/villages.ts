@@ -11,6 +11,7 @@
  */
 import { BUILDINGS } from '../config/buildings'
 import { noTroops, type TroopCounts } from '../config/troops'
+import { DEFAULT_ESCORT } from '../config/garrison'
 import { BUILDING_KINDS, RESOURCE_KINDS, emptyResources, type BuildingKind, type Resources } from './resources'
 import { moodOutput, type VillageMood } from './villageMoods'
 
@@ -36,7 +37,7 @@ export interface Village {
   escort: TroopCounts
 }
 
-/** A brand-new village: no buildings, nothing stored, no stockpile, no mood, no bandit camp and no troops. */
+/** A brand-new village: no buildings, nothing stored, no stockpile, no mood, no bandit camp, no troops, and the default escort. */
 export function newVillage(id: string, name: string): Village {
   return {
     id,
@@ -48,7 +49,8 @@ export function newVillage(id: string, name: string): Village {
     banditCamp: false,
     garrisonLevel: 0,
     troops: noTroops(),
-    escort: noTroops(),
+    // 1 of each troop rides with every convoy unless the player changes it (see DEFAULT_ESCORT).
+    escort: { ...DEFAULT_ESCORT },
   }
 }
 

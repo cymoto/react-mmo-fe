@@ -6,7 +6,7 @@
  * Every number here is a first guess, to be tuned once it's been played.
  * (Troops' battle stats are in troopStats.ts; the names of the troop kinds in troops.ts.)
  */
-import type { TroopKind } from './troops'
+import { TROOP_KINDS, type TroopCounts, type TroopKind } from './troops'
 
 // --- Hiring troops ---
 /** What one troop of each kind costs to hire, in copper (paid once; 100 copper = 1 bronze). */
@@ -70,3 +70,10 @@ export const AMBUSH_COPPER_PER_STRENGTH = 2_000
 export const DEFENSE_STRENGTH_PER_BUILDING = 0.5
 /** Neither goes above this, so a huge convoy or town still gets a fight that can be won. */
 export const FIGHT_STRENGTH_MAX = 10
+
+/**
+ * How many of each troop ride with every convoy in a new village: 1 of each kind
+ * (n: "default to sending 1 of each soldier type with each convoy"). A convoy only takes
+ * what's at home, so a village missing a kind sends what it has. The player can change it per village.
+ */
+export const DEFAULT_ESCORT: Readonly<TroopCounts> = Object.fromEntries(TROOP_KINDS.map((kind) => [kind, 1])) as TroopCounts

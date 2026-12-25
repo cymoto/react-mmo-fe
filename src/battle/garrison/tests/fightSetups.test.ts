@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CART_TILE, DOOR_HP, GATE_ROWS, MAX_ENEMIES, WALL_COLUMN } from '../../../config/fights'
+import { CART_TILE, DOOR_HP, GATE_ROWS, MAX_ENEMIES, RAID_ENEMY_SCALE, WALL_COLUMN } from '../../../config/fights'
 import { AMBUSH_MAP_COLS, AMBUSH_MAP_ROWS, VILLAGE_MAP_ROWS } from '../../../config/fights'
 import { noTroops, type TroopCounts } from '../../../config/troops'
 import { SeededDice } from '../../../core/random'
@@ -121,6 +121,22 @@ describe('createAmbushBattle', () => {
 describe('createDefenseBattle', () => {
   const battle = createDefenseBattle(setup())
   const doors = battle.units.filter(isDoor)
+
+  it('is a 15 x 8 map: twice the old 10 x 6 village map (n asked for 2x the tiles)', () => {
+    expect(battle.map.cols * battle.map.rows).toBe(2 * 10 * 6)
+    expect({ cols: battle.map.cols, rows: battle.map.rows }).toEqual({ cols: 15, rows: 8 })
+  })
+
+  it('brings 1.5x the enemies of an ambush of the same strength, rounded up (n asked)', () => {
+    for (const strength of [1, 2, 4, 100]) {
+      const raiders = enemies(createDefenseBattle(setup({ strength })))
+      expect(raiders).toHaveLength(Math.ceil(fightEnemyCount(strength) * RAID_ENEMY_SCALE))
+    }
+  })
+
+  it('keeps the gate in the middle of the wall', () => {
+    expect(GATE_ROWS).toEqual([3, 4])
+  })
 
   it('walls off the left with a wall column, except for a 2 tile gate in the middle', () => {
     for (let y = 0; y < VILLAGE_MAP_ROWS; y++) {

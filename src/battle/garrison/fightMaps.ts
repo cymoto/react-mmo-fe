@@ -1,6 +1,6 @@
 /**
  * The two maps garrison troops fight on (see fightSetups.ts). The ambush map
- * is 20 x 12 and the village map 10 x 6 (sizes in src/config/fights.ts).
+ * is 20 x 12 and the village map 15 x 8 (sizes in src/config/fights.ts).
  *
  * - The ambush map: open ground with a few forests, rolled with the fight's
  *   dice. The convoy's cart stands in the middle (CART_TILE). Forests never

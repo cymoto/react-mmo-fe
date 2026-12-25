@@ -4,7 +4,8 @@
  *
  * Strength is 1 or more, bigger is harder (the convoy's value or the village's
  * buildings decide it, elsewhere). The numbers live in src/config/fights.ts:
- * - count: BASE_ENEMIES, plus ENEMIES_PER_STRENGTH for each point above 1, at most MAX_ENEMIES,
+ * - count: BASE_ENEMIES, plus ENEMIES_PER_STRENGTH for each point above 1, at most MAX_ENEMIES
+ *   (a village defense then brings RAID_ENEMY_SCALE times that, rounded up),
  * - challenge rating: 1, plus 1 for every STRENGTH_PER_CR above 1 (see challengeRating.ts),
  * - kinds: taken from the fight's list in order, going round again if more come.
  */
@@ -26,7 +27,11 @@ export function fightChallengeRating(strength: number): number {
   return 1 + Math.floor((usableStrength(strength) - 1) / STRENGTH_PER_CR)
 }
 
-/** Which enemy kinds come to a fight of this strength: `pool` in order, round again if more are needed. */
-export function fightLineup(pool: readonly string[], strength: number): string[] {
-  return Array.from({ length: fightEnemyCount(strength) }, (_, index) => pool[index % pool.length])
+/**
+ * Which enemy kinds come to a fight of this strength: `pool` in order, round again if more are needed.
+ * `scale` brings that many times the usual count, rounded up (a village defense brings 1.5x, RAID_ENEMY_SCALE).
+ */
+export function fightLineup(pool: readonly string[], strength: number, scale = 1): string[] {
+  const count = Math.ceil(fightEnemyCount(strength) * scale)
+  return Array.from({ length: count }, (_, index) => pool[index % pool.length])
 }

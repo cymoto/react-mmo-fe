@@ -30,6 +30,11 @@ export const BASE_ENEMIES = 3
 export const ENEMIES_PER_STRENGTH = 1
 /** ...up to this many. Past it, a stronger fight only makes them tougher. */
 export const MAX_ENEMIES = 10
+/**
+ * A village defense brings this many times the enemies an ambush of the same strength
+ * would, rounded up (n: "make 1.5x more enemies appear"), so 3 become 5 and the most, 10, becomes 15.
+ */
+export const RAID_ENEMY_SCALE = 1.5
 /** Every this much strength above 1 adds 1 to the enemies' challenge rating: strength 3 is CR 2, strength 5 CR 3. */
 export const STRENGTH_PER_CR = 2
 
@@ -46,9 +51,9 @@ export const RAID_ENEMIES = ['bandit', 'bandit_brute', 'bandit_archer', 'bandit'
 /** The ambush map's size, in tiles: 20 x 12 = 240. (It was 10 x 6, then 15 x 8 = 120, then twice that: n asked for 2x both times.) */
 export const AMBUSH_MAP_COLS = 20
 export const AMBUSH_MAP_ROWS = 12
-/** The village (gate) map's size, in tiles: 10 x 6. */
-export const VILLAGE_MAP_COLS = 10
-export const VILLAGE_MAP_ROWS = 6
+/** The village (gate) map's size, in tiles: 15 x 8 = 120. (It was 10 x 6 = 60, then twice that: n asked for 2x the tiles.) */
+export const VILLAGE_MAP_COLS = 15
+export const VILLAGE_MAP_ROWS = 8
 /**
  * Where the convoy's cart stands in an ambush: the middle of the map.
  * Worked out from the size (on a 20 x 12 map: column 9, row 5), so it stays in the middle if the size changes.
@@ -58,8 +63,8 @@ export const CART_TILE = { x: Math.floor((AMBUSH_MAP_COLS - 1) / 2), y: Math.flo
 export const AMBUSH_FORESTS = { min: 4, max: 12 }
 /** The column the village wall runs down in a defense (0 is the first column). The troops start left of it. */
 export const WALL_COLUMN = 3
-/** The two rows of the wall that are the gate, one door each: the middle of the village map's 6 rows. */
-export const GATE_ROWS = [2, 3]
+/** The two rows of the wall that are the gate, one door each: the middle two of the village map's rows (3 and 4 of 8). */
+export const GATE_ROWS = [VILLAGE_MAP_ROWS / 2 - 1, VILLAGE_MAP_ROWS / 2]
 /** The enemies start in this many columns on the right in a defense. */
 export const RAID_SPAWN_COLUMNS = 3
 

@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { readSave } from '../../saveFormat'
 import { createNewGame, SAVE_VERSION } from '../../../gameState'
 import { noTroops } from '../../../../config/troops'
+import { DEFAULT_ESCORT } from '../../../../config/garrison'
 
 describe('upgrading a save to version 30 (garrison troops)', () => {
   it('upgrades a version 29 save: one garrison per village (extras refunded), troops on nobody, and no fights or upkeep yet', () => {
@@ -32,7 +33,8 @@ describe('upgrading a save to version 30 (garrison troops)', () => {
     expect(upgraded.map.villages.map((village) => village.garrisonLevel)).toEqual([1, 1, 0])
     for (const village of upgraded.map.villages) {
       expect(village.troops).toEqual(noTroops())
-      expect(village.escort).toEqual(noTroops())
+      // Version 30 gave no escort; version 33 then gave every village with none the default (1 of each troop).
+      expect(village.escort).toEqual(DEFAULT_ESCORT)
     }
     expect(upgraded.map.convoys[0]).toEqual({ ...oldConvoy, troops: noTroops(), roadCheckAt: null, frozenAt: null })
     expect(upgraded.fights).toEqual([])
