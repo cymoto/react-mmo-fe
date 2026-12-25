@@ -140,11 +140,11 @@ export const TARGET_WAVES = [
   { share: 0.35, perSecond: 0.7 },
 ] as const
 export const TARGET_REACH_BASE = 0.02
-export const TARGET_REACH_PER_AGILITY = 0.09
-export const TARGET_REACH_MAX = 0.55
+export const TARGET_REACH_PER_AGILITY = 0.14
+export const TARGET_REACH_MAX = 0.85
 export const TARGET_UP_DOWN = 0.4
-export const TARGET_SPEED_PER_AGILITY = 0.32
-export const TARGET_SPEED_MAX = 3
+export const TARGET_SPEED_PER_AGILITY = 0.45
+export const TARGET_SPEED_MAX = 4
 export const TARGET_DART_PER_SECOND = 1.8
 export const TARGET_DART_PER_AGILITY = 0.09
 export const TARGET_DART_MAX = 0.5
