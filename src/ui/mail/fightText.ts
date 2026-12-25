@@ -6,6 +6,7 @@ import type { Fight, FightKind, FightResult } from '../../map/raids/fights'
 import { fightInBattle } from '../../map/raids/fights'
 import type { TroopCounts } from '../../config/troops'
 import { hasAnyTroops } from '../../map/garrison/troopCounts'
+import type { NavalFight } from '../../port/navalFights'
 import { troopCountsText } from '../shared/text/troopWords'
 import { countOf } from '../shared/text/wording'
 
@@ -28,13 +29,20 @@ export function troopsLostLine(lost: TroopCounts): string {
   return hasAnyTroops(lost) ? `Lost for good: ${troopCountsText(lost)}.` : 'No troops were lost.'
 }
 
-/** Like "1 convoy ambushed and 2 villages under attack. Open your Mail to fight.", or null with no fights waiting. */
-export function fightsWaitingLine(fights: readonly Fight[]): string | null {
+/**
+ * Like "1 convoy ambushed and 2 villages under attack. Open your Mail to fight.", or null with no fights waiting.
+ * `navalFights` are the port's pirate fights (trade trips stopped at sea, and raids on the port).
+ */
+export function fightsWaitingLine(fights: readonly Fight[], navalFights: readonly Pick<NavalFight, 'kind'>[] = []): string | null {
   const ambushes = fights.filter((fight) => fight.kind === 'ambush').length
   const attacks = fights.length - ambushes
+  const seaFights = navalFights.filter((fight) => fight.kind === 'seaFight').length
+  const portRaided = navalFights.some((fight) => fight.kind === 'portRaid')
   const parts: string[] = []
   if (ambushes > 0) parts.push(`${countOf(ambushes, 'convoy')} ambushed`)
   if (attacks > 0) parts.push(`${countOf(attacks, 'village')} under attack`)
+  if (seaFights > 0) parts.push(`${countOf(seaFights, 'trade trip')} stopped by pirates`)
+  if (portRaided) parts.push('the port under attack')
   if (parts.length === 0) return null
   return `${parts.join(' and ')}. Open your Mail to fight.`
 }

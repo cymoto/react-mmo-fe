@@ -46,9 +46,9 @@ function TestResourcesButton({ game }: { game: Game }) {
   )
 }
 
-/** A red line while convoys are ambushed or villages attacked, like "1 convoy ambushed. Open your Mail to fight." */
+/** A red line while convoys are ambushed, villages attacked, trade trips stopped by pirates or the port raided, like "1 convoy ambushed. Open your Mail to fight." */
 function FightsWaiting({ state }: { state: GameState }) {
-  const line = fightsWaitingLine(state.fights)
+  const line = fightsWaitingLine(state.fights, state.port.fights)
   if (!line) return null
   return (
     <p className="under-attack" role="status">

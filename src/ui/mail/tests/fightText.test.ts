@@ -47,6 +47,13 @@ describe('fightsWaitingLine', () => {
     const both = [testFight(), testFight({ id: 'f2', kind: 'defense' }), testFight({ id: 'f3', kind: 'defense' })]
     expect(fightsWaitingLine(both)).toBe('1 convoy ambushed and 2 villages under attack. Open your Mail to fight.')
   })
+
+  it('counts pirate fights too: trade trips stopped at sea and raids on the port', () => {
+    const sea = { kind: 'seaFight' } as const
+    const raid = { kind: 'portRaid' } as const
+    expect(fightsWaitingLine([], [sea, sea, raid])).toBe('2 trade trips stopped by pirates and the port under attack. Open your Mail to fight.')
+    expect(fightsWaitingLine([testFight()], [raid])).toBe('1 convoy ambushed and the port under attack. Open your Mail to fight.')
+  })
 })
 
 describe('fightButtonText', () => {
