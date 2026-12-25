@@ -865,6 +865,14 @@ body {
 .anim-cell { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; }
 .anim-cell figcaption { color: var(--soft); font-size: 12px; }
 .anim-figure { display: flex; width: 96px; height: 96px; }
+
+/* Info tab, Hero looks: every hair style (rows) in every color (columns). Scrolls sideways on a small screen. */
+.hero-looks { display: grid; gap: 8px; overflow-x: auto; }
+.hero-looks-grid { border-collapse: collapse; }
+.hero-looks-grid th { padding: 4px 6px; font-size: 12px; font-weight: 600; color: var(--teal); text-align: center; }
+.hero-looks-grid th[scope='row'] { text-align: left; white-space: nowrap; }
+.hero-looks-grid td { padding: 2px; border: 1px solid rgba(20, 184, 166, 0.2); }
+.hero-looks-figure { display: flex; width: 72px; height: 72px; }
 .anim-effect {
   background-repeat: no-repeat;
   image-rendering: pixelated;

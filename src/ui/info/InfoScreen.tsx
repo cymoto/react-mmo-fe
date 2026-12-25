@@ -3,13 +3,15 @@
  * boss and quest event, with its picture and what it does. The text comes from src/info/encyclopedia.ts,
  * which reads the config files, so it always matches the game.
  *
- * It has three pages, picked with the buttons at the top: the encyclopedia,
- * Animations (every sprite animation playing, see AnimationsPage.tsx), and the
+ * It has four pages, picked with the buttons at the top: the encyclopedia,
+ * Animations (every sprite animation playing, see AnimationsPage.tsx), Hero looks
+ * (every hair style in every color, by gender and skin tone, see HeroLooksPage.tsx), and the
  * Battle playground (a practice battle set up by hand, see BattlePlayground.tsx).
  */
 import { useState } from 'react'
 import { infoSections, type InfoSection } from '../../info/encyclopedia'
 import { AnimationsPage } from './AnimationsPage'
+import { HeroLooksPage } from './HeroLooksPage'
 import { BattlePlayground } from './playground/BattlePlayground'
 import type { Game } from '../useGame'
 import { classNames } from '../shared/classNames'
@@ -17,7 +19,7 @@ import { InfoCard } from './InfoCard'
 import { InfoGroups } from './InfoGroups'
 
 /** The pages the Info tab can show. */
-const INFO_PAGES = ['Encyclopedia', 'Animations', 'Battle playground'] as const
+const INFO_PAGES = ['Encyclopedia', 'Animations', 'Hero looks', 'Battle playground'] as const
 type InfoPage = (typeof INFO_PAGES)[number]
 
 /** `game` is only for the battle playground, whose practice battle uses the battle screen. */
@@ -30,6 +32,7 @@ export function InfoScreen({ game }: { game: Game }) {
       <InfoPagePicker current={page} onPick={setPage} />
       {page === 'Encyclopedia' && <EncyclopediaPage />}
       {page === 'Animations' && <AnimationsPage />}
+      {page === 'Hero looks' && <HeroLooksPage />}
       {page === 'Battle playground' && <BattlePlayground game={game} />}
     </section>
   )
