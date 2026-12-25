@@ -22,8 +22,8 @@
  * Every number here is a first guess, easy to change.
  */
 
-/** Fired within this far of the target's middle (in target sizes) counts as a hit. 0.35 is a bit inside the picture's edge. */
-export const HIT_RADIUS = 0.35
+/** Fired within this far of the target's middle (in target sizes) counts as a hit. 0.31 is well inside the picture's edge (it was 0.35 until n asked for aiming a little harder). */
+export const HIT_RADIUS = 0.31
 
 /** Fired within this far of the middle is a bullseye: a hit that does a little more damage. */
 export const BULLSEYE_RADIUS = 0.08

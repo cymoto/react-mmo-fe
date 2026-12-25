@@ -31,6 +31,8 @@
 .aim-crosshair { filter: drop-shadow(0 0 1px rgba(6, 10, 11, 0.9)); }
 
 /* The tree in front of a target in a forest: a quarter of its width, the full height of its box, over the target, under the crosshair. */
+/* The tree's holder fills the target's box, slid back against the target's move so the tree stays put. */
+.aim-tree-holder { position: absolute; inset: 0; z-index: 1; }
 .aim-tree { position: absolute; top: -4%; height: 108%; object-fit: fill; image-rendering: pixelated; z-index: 1; }
 .aim-crosshair { z-index: 2; }
 /* Between the shots: the first one missed. */

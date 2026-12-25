@@ -105,11 +105,20 @@ function AimOverlay({ game }: { game: AimingGame }) {
   )
 }
 
-/** The tree in front of a target in a forest, over a quarter of the target's width on its side. */
+/**
+ * The tree in front of a target in a forest, over a quarter of the target's width on its side.
+ * It's drawn inside the target's box (which slides as the target moves), so it sits in a holder
+ * slid back the other way by the same amount: the two moves cancel out and the tree stands still
+ * on the target's own spot, while the target moves behind it (n asked).
+ */
 function AimTree({ side, offset }: { side: Exclude<TreeSide, null>; offset: AimPoint }) {
   const band = treeBand(side)
-  const style: CSSProperties = { left: `${50 + (band.from - offset.x) * 100}%`, width: `${(band.to - band.from) * 100}%` }
-  return <img className="aim-tree" src="/art/effects/aim-tree.svg" alt="" style={style} />
+  const style: CSSProperties = { left: `${50 + band.from * 100}%`, width: `${(band.to - band.from) * 100}%` }
+  return (
+    <div className="aim-tree-holder" style={movedStyle({ x: -offset.x, y: -offset.y })}>
+      <img className="aim-tree" src="/art/effects/aim-tree.svg" alt="" style={style} />
+    </div>
+  )
 }
 
 /** A circle's width as a share of the target's width: its diameter is twice its radius (a radius of 0.25 is 50%). */
