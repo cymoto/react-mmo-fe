@@ -21,7 +21,7 @@ export function troopCapText(state: GameState, village: Village): string {
   return `Troops: ${totalTroops(troopsOwned(state, village.id))} of ${troopCap(village)}`
 }
 
-/** "Upgrade to level 2 (2 silver)", or "Top level" when there's no level left to buy. */
+/** "Upgrade to level 2 (10 silver)", or "Top level" when there's no level left to buy. */
 export function upgradeButtonText(village: Village): string {
   const price = levelPrice(village)
   if (price === null) return 'Top level'

@@ -17,7 +17,7 @@ describe('troop entries', () => {
   it('names the troop and puts its hire price and upkeep last', () => {
     const rifleman = troopEntry('rifleman')
     expect(rifleman.name).toBe('Rifleman')
-    expect(rifleman.facts.at(-1)).toBe('Hire for 30 bronze, then 1 copper a day')
+    expect(rifleman.facts.at(-1)).toBe('Hire for 1 silver 50 bronze, then 5 copper a day')
   })
 
   it('says the pirate mercenary wears its pirate garb and carries the great hammer', () => {

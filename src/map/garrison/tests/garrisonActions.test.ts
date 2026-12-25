@@ -6,7 +6,7 @@ import { noTroops } from '../../../config/troops'
 import { gameWithFirstVillage, testVillage } from '../../tests/testMap'
 
 /** A game whose first village (v1) has a garrison at this level and these troops at home, with this much copper. */
-function gameWithGarrison(copper = 100_000, level = 1, troops = noTroops()): GameState {
+function gameWithGarrison(copper = 500_000, level = 1, troops = noTroops()): GameState {
   return { ...gameWithFirstVillage(testVillage({ garrison: 1 }, { garrisonLevel: level, troops })), copper }
 }
 
@@ -19,7 +19,7 @@ describe('buying a garrison', () => {
   const buyGarrison: Action = { type: 'buyBuilding', village: 'v1', building: 'garrison', player: LOCAL_PLAYER }
 
   it('builds it at level 1', () => {
-    const after = applyAction({ ...gameWithFirstVillage(testVillage()), copper: 20_000 }, buyGarrison)
+    const after = applyAction({ ...gameWithFirstVillage(testVillage()), copper: 100_000 }, buyGarrison)
     expect(after.map.villages[0].buildings.garrison).toBe(1)
     expect(after.map.villages[0].garrisonLevel).toBe(1)
     expect(after.copper).toBe(0)
@@ -33,17 +33,17 @@ describe('buying a garrison', () => {
 
 describe('hiring troops', () => {
   it('takes the price and puts the troop at home', () => {
-    const after = applyAction(gameWithGarrison(10_000), buyTroop('guard'))
+    const after = applyAction(gameWithGarrison(50_000), buyTroop('guard'))
     expect(after.map.villages[0].troops.guard).toBe(1)
-    expect(after.copper).toBe(7_500)
+    expect(after.copper).toBe(50_000 - 12_500)
   })
 
   it('refuses with no garrison, no copper, no room, or a made-up troop or village', () => {
-    const noGarrison = { ...gameWithFirstVillage(testVillage()), copper: 100_000 }
+    const noGarrison = { ...gameWithFirstVillage(testVillage()), copper: 500_000 }
     expect(applyAction(noGarrison, buyTroop('guard'))).toBe(noGarrison)
     const poor = gameWithGarrison(100)
     expect(applyAction(poor, buyTroop('guard'))).toBe(poor)
-    const full = gameWithGarrison(100_000, 1, { ...noTroops(), priest: 8 })
+    const full = gameWithGarrison(500_000, 1, { ...noTroops(), priest: 8 })
     expect(applyAction(full, buyTroop('guard'))).toBe(full)
     const game = gameWithGarrison()
     expect(applyAction(game, buyTroop('dragon'))).toBe(game)
@@ -53,13 +53,13 @@ describe('hiring troops', () => {
 
 describe('upgrading a garrison', () => {
   it('takes the price and raises the level, making room for 4 more troops', () => {
-    const after = applyAction(gameWithGarrison(50_000), upgrade())
+    const after = applyAction(gameWithGarrison(250_000), upgrade())
     expect(after.map.villages[0].garrisonLevel).toBe(2)
-    expect(after.copper).toBe(30_000)
+    expect(after.copper).toBe(250_000 - 100_000)
   })
 
   it('refuses with no garrison, not enough copper, or at the top level', () => {
-    const noGarrison = { ...gameWithFirstVillage(testVillage()), copper: 100_000 }
+    const noGarrison = { ...gameWithFirstVillage(testVillage()), copper: 500_000 }
     expect(applyAction(noGarrison, upgrade())).toBe(noGarrison)
     const poor = gameWithGarrison(19_999)
     expect(applyAction(poor, upgrade())).toBe(poor)

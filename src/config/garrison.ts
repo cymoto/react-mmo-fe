@@ -7,16 +7,17 @@
  * (Troops' battle stats are in troopStats.ts; the names of the troop kinds in troops.ts.)
  */
 import { TROOP_KINDS, type TroopCounts, type TroopKind } from './troops'
+import { priced } from './economy'
 
 // --- Hiring troops ---
-/** What one troop of each kind costs to hire, in copper (paid once; 100 copper = 1 bronze). */
+/** What one troop of each kind costs to hire, in copper (paid once; 100 copper = 1 bronze). priced(...) makes it PRICE_SCALE (5) times the base number. */
 export const TROOP_PRICES: Record<TroopKind, number> = {
-  rifleman: 3_000,
-  guard: 2_500,
-  mortarman: 5_000,
-  priest: 4_000,
-  // The pirate mercenary is the dearest: a hired brute with a great hammer that hits harder than any troop (80 bronze).
-  pirate: 8_000,
+  rifleman: priced(3_000),
+  guard: priced(2_500),
+  mortarman: priced(5_000),
+  priest: priced(4_000),
+  // The pirate mercenary is the dearest: a hired brute with a great hammer that hits harder than any troop (5 x 8,000 = 4 silver).
+  pirate: priced(8_000),
 }
 /** A garrison has room for this many troops at level 1... */
 export const TROOP_CAP_BASE = 8
@@ -24,8 +25,8 @@ export const TROOP_CAP_BASE = 8
 export const TROOP_CAP_PER_LEVEL = 4
 
 // --- Upkeep ---
-/** Every troop costs this much copper a day to keep, at home or out with a convoy. It's charged a bit at a time as time passes. */
-export const TROOP_UPKEEP_PER_DAY = 1
+/** Every troop costs this much copper a day to keep, at home or out with a convoy. It's charged a bit at a time as time passes (5 x 1 = 5 copper). */
+export const TROOP_UPKEEP_PER_DAY = priced(1)
 /** How long a day is, in seconds (24 hours on the game's clock). */
 export const SECONDS_PER_DAY = 24 * 60 * 60
 
@@ -34,9 +35,9 @@ export const SECONDS_PER_DAY = 24 * 60 * 60
 export const GARRISON_START_LEVEL = 1
 /** ...and can be upgraded up to this level. */
 export const GARRISON_MAX_LEVEL = 10
-/** Going from level 1 to 2 costs this much copper... */
-export const GARRISON_LEVEL_FIRST_PRICE = 20_000
-/** ...and each level after that costs this many times the last (2 = double: 20,000, 40,000, 80,000...). */
+/** Going from level 1 to 2 costs this much copper (5 x 20,000 = 10 silver)... */
+export const GARRISON_LEVEL_FIRST_PRICE = priced(20_000)
+/** ...and each level after that costs this many times the last (2 = double: 100,000, 200,000, 400,000...). */
 export const GARRISON_LEVEL_PRICE_GROWTH = 2
 
 // --- Raids ---

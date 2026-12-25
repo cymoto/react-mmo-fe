@@ -1,8 +1,10 @@
 /**
  * Adventurers config: hiring, levels, HP, MP and Divinity, and the temple's prices.
  * Change a number here and the whole game picks it up. Prices are in copper
- * (100 copper = 1 bronze, 100 bronze = 1 silver).
+ * (100 copper = 1 bronze, 100 bronze = 1 silver), written as a base number in
+ * priced(...), which multiplies it by PRICE_SCALE (5, see economy.ts).
  */
+import { priced } from './economy'
 
 // --- The inn ---
 /** How many adventurers the roster holds. */
@@ -14,8 +16,8 @@ export const INN_REFRESH_MS = 10 * 60 * 1000
 /** Each starting stat is rolled from this lowest to this highest value. */
 export const STARTING_STAT_MIN = 1
 export const STARTING_STAT_MAX = 6
-/** A recruit costs this much copper for each stat point they arrive with. */
-export const COPPER_PER_STAT_POINT = 50
+/** A recruit costs this much copper for each stat point they arrive with (5 x 50 = 250). */
+export const COPPER_PER_STAT_POINT = priced(50)
 
 // --- HP, MP and Divinity ---
 /** Most HP: HP_BASE, plus these for each point of Toughness and Strength and each level. */
@@ -38,9 +40,9 @@ export const SKILL_POINTS_PER_LEVEL = 4
 export const ATTRIBUTE_POINT_EVERY = 4
 
 // --- The temple and barracks ---
-/** The first attribute point an adventurer buys (20 bronze)... */
-export const FIRST_ATTRIBUTE_POINT_PRICE = 2_000
+/** The first attribute point an adventurer buys (5 x 2,000 = 1 silver)... */
+export const FIRST_ATTRIBUTE_POINT_PRICE = priced(2_000)
 /** ...and each one after that costs this many times the last. */
 export const ATTRIBUTE_POINT_PRICE_GROWTH = 1.5
-/** A respec costs this much per level (10 bronze). */
-export const RESPEC_PRICE_PER_LEVEL = 1_000
+/** A respec costs this much per level (5 x 1,000 = 50 bronze). */
+export const RESPEC_PRICE_PER_LEVEL = priced(1_000)

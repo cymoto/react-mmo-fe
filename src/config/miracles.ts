@@ -6,7 +6,7 @@
  *   also how much reverence it uses up from the quest's supplies.
  * - range: how far away the target can be, in steps. targets: 'ally' (anyone on your side)
  *   or 'fallen' (someone on your side who has fallen).
- * - price: what learning it costs, in copper. learnNeeds: stats needed to learn it.
+ * - price: what learning it costs, in copper (the base number in priced(...) times PRICE_SCALE, 5, see economy.ts). learnNeeds: stats needed to learn it.
  * - effect: 'heal' (gives back HP), 'barrier' (the target takes less damage for a few turns),
  *   'revive' (a fallen ally gets back up, see battle/revive.ts) or 'determination'
  *   (the quick-time games are easier for the target for a few turns, see battle/determination.ts).
@@ -14,6 +14,7 @@
  * A new miracle also needs a picture: add it to scripts/draw-gear-art.mjs.
  */
 import type { SpellInfo } from '../battle/magic/spells'
+import { priced } from './economy'
 
 export const MIRACLE_CONFIG = {
   heal: {
@@ -24,7 +25,7 @@ export const MIRACLE_CONFIG = {
     range: 2,
     targets: 'ally',
     power: 'miraclePower',
-    price: 3_000,
+    price: priced(3_000),
     learnNeeds: { faith: 3 },
     castAgility: 0,
     effect: 'heal',
@@ -37,7 +38,7 @@ export const MIRACLE_CONFIG = {
     range: 3,
     targets: 'ally',
     power: 'miraclePower',
-    price: 4_000,
+    price: priced(4_000),
     learnNeeds: { faith: 4 },
     castAgility: 0,
     effect: 'barrier',
@@ -50,7 +51,7 @@ export const MIRACLE_CONFIG = {
     range: 1,
     targets: 'fallen',
     power: 'miraclePower',
-    price: 8_000,
+    price: priced(8_000),
     learnNeeds: { faith: 5 },
     castAgility: 0,
     effect: 'revive',
@@ -63,7 +64,7 @@ export const MIRACLE_CONFIG = {
     range: 3,
     targets: 'ally',
     power: 'miraclePower',
-    price: 5_000,
+    price: priced(5_000),
     learnNeeds: { faith: 4 },
     castAgility: 0,
     effect: 'determination',

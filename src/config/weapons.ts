@@ -4,7 +4,7 @@
  *
  * Each line:
  * - name: shown on screen. slot: always 'weapon' (everyone carries just one weapon).
- * - price: in copper (100 copper = 1 bronze, 100 bronze = 1 silver).
+ * - price: in copper, the base number in priced(...) times PRICE_SCALE (5, see economy.ts) (100 copper = 1 bronze, 100 bronze = 1 silver).
  * - needs: the lowest stats to equip it, like { strength: 3 }.
  * - bonus: what it adds: attack, spellPower, miraclePower or armor.
  * - attackStat: the stat its hits use, if not Strength.
@@ -28,16 +28,17 @@
  * weapon's battle rules are (weaponRules in src/gear/wornGear.ts).
  */
 import type { GearInfo } from '../gear/gear'
+import { priced } from './economy'
 
 export const WEAPONS = {
-  'wooden-club': { name: 'Wooden club', slot: 'weapon', price: 500, needs: {}, bonus: { attack: 1 }, counters: true },
-  dagger: { name: 'Dagger', slot: 'weapon', price: 1_500, needs: { agility: 3 }, bonus: { attack: 2 }, attackStat: 'agility', counters: true },
-  'short-sword': { name: 'Short sword', slot: 'weapon', price: 2_000, needs: { strength: 3 }, bonus: { attack: 3 }, counters: true },
+  'wooden-club': { name: 'Wooden club', slot: 'weapon', price: priced(500), needs: {}, bonus: { attack: 1 }, counters: true },
+  dagger: { name: 'Dagger', slot: 'weapon', price: priced(1_500), needs: { agility: 3 }, bonus: { attack: 2 }, attackStat: 'agility', counters: true },
+  'short-sword': { name: 'Short sword', slot: 'weapon', price: priced(2_000), needs: { strength: 3 }, bonus: { attack: 3 }, counters: true },
   // A lance and shield: the shield is what lets its holder parry. The lance only reaches 1 tile, like a sword.
   'lance-and-shield': {
     name: 'Lance and shield',
     slot: 'weapon',
-    price: 4_000,
+    price: priced(4_000),
     needs: { strength: 3, toughness: 2 },
     bonus: { attack: 3, armor: 1 },
     parries: true,
@@ -46,7 +47,7 @@ export const WEAPONS = {
   'hunting-bow': {
     name: 'Hunting bow',
     slot: 'weapon',
-    price: 2_000,
+    price: priced(2_000),
     needs: { agility: 3 },
     bonus: { attack: 3 },
     range: 2,
@@ -56,7 +57,7 @@ export const WEAPONS = {
   musket: {
     name: 'Musket',
     slot: 'weapon',
-    price: 6_000,
+    price: priced(6_000),
     needs: { wisdom: 4 },
     bonus: { attack: 6 },
     range: 4,
@@ -67,7 +68,7 @@ export const WEAPONS = {
   mortar: {
     name: 'Mortar',
     slot: 'weapon',
-    price: 10_000,
+    price: priced(10_000),
     needs: { wisdom: 5 },
     bonus: { attack: 7 },
     attackStat: 'wisdom',
@@ -79,26 +80,26 @@ export const WEAPONS = {
     ammo: { kind: 'gunpowder', perAttack: 5 },
   },
   // The magic staff: spells are only at full strength with it in hand (n: "make spells really weak... but make those weapons buff them a lot").
-  'oak-staff': { name: 'Oak staff', slot: 'weapon', price: 2_000, needs: { intelligence: 3 }, bonus: { spellPower: 3 }, focus: 'spell' },
+  'oak-staff': { name: 'Oak staff', slot: 'weapon', price: priced(2_000), needs: { intelligence: 3 }, bonus: { spellPower: 3 }, focus: 'spell' },
   // The holy weapon: miracles are only at full strength with it in hand.
   'holy-mace': {
     name: 'Holy mace',
     slot: 'weapon',
-    price: 3_000,
+    price: priced(3_000),
     needs: { faith: 3, strength: 2 },
     bonus: { attack: 2, miraclePower: 2 },
     focus: 'miracle',
   },
-  'great-axe': { name: 'Great axe', slot: 'weapon', price: 8_000, needs: { strength: 6 }, bonus: { attack: 7 } },
+  'great-axe': { name: 'Great axe', slot: 'weapon', price: priced(8_000), needs: { strength: 6 }, bonus: { attack: 7 } },
   // A great hammer: a huge two-handed war hammer (n: "requires a fuck ton of strength... hard to hit
   // with... does a fuck ton of dmg. it can't parry"). First guesses: Strength 10 to hold (starting
   // stats roll 1 to 6, so only a trained-up hero can), +12 attack (the great axe has +7), 20,000
-  // copper (2 silver, the dearest weapon), the 'brutal' strike game (see src/config/strikeGame.ts),
+  // copper (5 x 2 silver = 10 silver, the dearest weapon), the 'brutal' strike game (see src/config/strikeGame.ts),
   // and no parrying. It doesn't counter attack either: it isn't a light weapon.
   'great-hammer': {
     name: 'Great hammer',
     slot: 'weapon',
-    price: 20_000,
+    price: priced(20_000),
     needs: { strength: 10 },
     bonus: { attack: 12 },
     strikeDifficulty: 'brutal',
@@ -109,7 +110,7 @@ export const WEAPONS = {
   'parrying-knife': {
     name: 'Parrying knife',
     slot: 'weapon',
-    price: 1_200,
+    price: priced(1_200),
     needs: { agility: 2 },
     bonus: { attack: 1 },
     attackStat: 'agility',
@@ -119,7 +120,7 @@ export const WEAPONS = {
   'throwing-knives': {
     name: 'Throwing knives',
     slot: 'weapon',
-    price: 1_500,
+    price: priced(1_500),
     needs: { agility: 3 },
     bonus: { attack: 1 },
     attackStat: 'agility',
@@ -128,7 +129,7 @@ export const WEAPONS = {
   'hand-crossbow': {
     name: 'Hand crossbow',
     slot: 'weapon',
-    price: 2_000,
+    price: priced(2_000),
     needs: { agility: 2 },
     bonus: { attack: 2 },
     range: 3,

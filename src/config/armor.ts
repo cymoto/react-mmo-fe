@@ -4,13 +4,14 @@
  *
  * - Light, medium and heavy armor take their needs and Agility cost from
  *   ARMOR_WEIGHTS. Cloth (robes, vests, the combat suit) has no weight.
- * - price is in copper. bonus.armor adds to Toughness's cut to physical damage.
+ * - price is in copper: the base number in priced(...), times PRICE_SCALE (5, see economy.ts). bonus.armor adds to Toughness's cut to physical damage.
  * - statBonus raises a stat while it's worn, like { faith: 2 }.
  *
  * A new armor also needs a picture: add it to scripts/draw-armor-art.mjs.
  */
 import type { ArmorWeight, GearInfo } from '../gear/gear'
 import type { StatName } from '../heroes/stats'
+import { priced } from './economy'
 
 /** What each armor weight needs and how much Agility it takes away while worn. */
 export const ARMOR_WEIGHTS: Record<ArmorWeight, { needs: Partial<Record<StatName, number>>; agilityCost: number }> = {
@@ -20,20 +21,20 @@ export const ARMOR_WEIGHTS: Record<ArmorWeight, { needs: Partial<Record<StatName
 }
 
 /** A suit of light, medium or heavy armor: its needs come from its weight. */
-function armorOfWeight(name: string, weight: ArmorWeight, price: number, armor: number): GearInfo {
-  return { name, slot: 'armor', price, needs: ARMOR_WEIGHTS[weight].needs, bonus: { armor }, weight }
+function armorOfWeight(name: string, weight: ArmorWeight, basePrice: number, armor: number): GearInfo {
+  return { name, slot: 'armor', price: priced(basePrice), needs: ARMOR_WEIGHTS[weight].needs, bonus: { armor }, weight }
 }
 
 /** Robes and suits: cloth that raises one stat by 2 and needs a little of it. */
-function clothThatRaises(name: string, stat: StatName, price: number): GearInfo {
-  return { name, slot: 'armor', price, needs: { [stat]: 2 }, bonus: { armor: 1 }, statBonus: { [stat]: 2 } }
+function clothThatRaises(name: string, stat: StatName, basePrice: number): GearInfo {
+  return { name, slot: 'armor', price: priced(basePrice), needs: { [stat]: 2 }, bonus: { armor: 1 }, statBonus: { [stat]: 2 } }
 }
 
 /** Every armor, by id. */
 export const ARMOR = {
   // Cloth armor
-  'padded-vest': { name: 'Padded vest', slot: 'armor', price: 500, needs: {}, bonus: { armor: 1 } },
-  'mage-robe': { name: 'Mage robe', slot: 'armor', price: 3_000, needs: { wisdom: 3 }, bonus: { armor: 1, spellPower: 2 } },
+  'padded-vest': { name: 'Padded vest', slot: 'armor', price: priced(500), needs: {}, bonus: { armor: 1 } },
+  'mage-robe': { name: 'Mage robe', slot: 'armor', price: priced(3_000), needs: { wisdom: 3 }, bonus: { armor: 1, spellPower: 2 } },
   'cleric-robes': clothThatRaises('Cleric robes', 'faith', 3_000),
   'scholar-robes': clothThatRaises('Scholar robes', 'intelligence', 3_000),
   'combat-suit': clothThatRaises('Combat suit', 'agility', 3_000),

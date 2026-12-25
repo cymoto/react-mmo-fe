@@ -48,19 +48,19 @@ describe('canLearn', () => {
 
 describe('learnSpell', () => {
   it('pays the price and adds the spell to what the adventurer knows', () => {
-    const game = gameWithAdventurer({ stats: smartStats }, { copper: 10_000 })
+    const game = gameWithAdventurer({ stats: smartStats }, { copper: 50_000 })
     const after = applyAction(game, learn('firebolt'))
     expect(firstAdventurer(after).spells).toEqual(['firebolt'])
-    expect(after.copper).toBe(10_000 - spellPrice('firebolt'))
+    expect(after.copper).toBe(50_000 - spellPrice('firebolt'))
   })
 
   it('adds a new spell after the ones already known', () => {
-    const game = gameWithAdventurer({ stats: { ...smartStats, faith: 3 }, spells: ['heal'] }, { copper: 10_000 })
+    const game = gameWithAdventurer({ stats: { ...smartStats, faith: 3 }, spells: ['heal'] }, { copper: 50_000 })
     expect(firstAdventurer(applyAction(game, learn('firebolt'))).spells).toEqual(['heal', 'firebolt'])
   })
 
   it('does nothing without the stats', () => {
-    const weak = gameWithAdventurer({}, { copper: 10_000 })
+    const weak = gameWithAdventurer({}, { copper: 50_000 })
     expect(applyAction(weak, learn('firebolt'))).toEqual(weak)
   })
 
@@ -70,14 +70,14 @@ describe('learnSpell', () => {
   })
 
   it('does nothing for a spell they can’t learn yet or an adventurer who isn’t on the roster', () => {
-    const smart = gameWithAdventurer({ stats: smartStats }, { copper: 10_000 })
+    const smart = gameWithAdventurer({ stats: smartStats }, { copper: 50_000 })
     // Fireball needs Intelligence 5, so 4 isn't enough.
     expect(applyAction(smart, learn('fireball'))).toEqual(smart)
     expect(applyAction(smart, learn('firebolt', 'nobody'))).toEqual(smart)
   })
 
   it('does nothing for a spell that does not exist', () => {
-    const smart = gameWithAdventurer({ stats: smartStats }, { copper: 10_000 })
+    const smart = gameWithAdventurer({ stats: smartStats }, { copper: 50_000 })
     expect(applyAction(smart, learn('summon-dragon'))).toEqual(smart)
   })
 })

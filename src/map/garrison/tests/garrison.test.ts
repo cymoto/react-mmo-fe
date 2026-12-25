@@ -31,13 +31,13 @@ describe('a village’s garrison', () => {
   })
 
   it('has a price for each troop', () => {
-    expect(troopPrice('guard')).toBe(2_500)
-    expect(troopPrice('mortarman')).toBe(5_000)
+    expect(troopPrice('guard')).toBe(5 * 2_500)
+    expect(troopPrice('mortarman')).toBe(5 * 5_000)
   })
 
   it('doubles the price of each level, and has none past the top level or without a garrison', () => {
-    expect(levelPrice(guarded(1))).toBe(20_000)
-    expect(levelPrice(guarded(2))).toBe(40_000)
+    expect(levelPrice(guarded(1))).toBe(5 * 20_000)
+    expect(levelPrice(guarded(2))).toBe(5 * 40_000)
     expect(levelPrice(guarded(10))).toBeNull()
     expect(levelPrice(testVillage())).toBeNull()
   })
@@ -54,7 +54,7 @@ describe('troops a village has', () => {
 
 describe('canBuyTroop', () => {
   it('needs a garrison, room and copper', () => {
-    const rich = (village = guarded()) => ({ ...gameWithFirstVillage(village), copper: 10_000 })
+    const rich = (village = guarded()) => ({ ...gameWithFirstVillage(village), copper: 50_000 })
     expect(canBuyTroop(rich(), 'v1', 'guard')).toBeNull()
     expect(canBuyTroop(rich(testVillage()), 'v1', 'guard')).toBe('Build a garrison first')
     expect(canBuyTroop({ ...rich(), copper: 100 }, 'v1', 'guard')).toBe('Not enough copper')
@@ -65,7 +65,7 @@ describe('canBuyTroop', () => {
 
 describe('canUpgradeGarrison', () => {
   it('needs a garrison below the top level and the copper', () => {
-    const game = (village = guarded(), copper = 50_000) => ({ ...gameWithFirstVillage(village), copper })
+    const game = (village = guarded(), copper = 250_000) => ({ ...gameWithFirstVillage(village), copper })
     expect(canUpgradeGarrison(game(), 'v1')).toBeNull()
     expect(canUpgradeGarrison(game(testVillage()), 'v1')).toBe('Build a garrison first')
     expect(canUpgradeGarrison(game(guarded(10)), 'v1')).toBe('The garrison is at its top level')
