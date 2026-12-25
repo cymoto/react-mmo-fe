@@ -97,7 +97,11 @@ function FightCards({ battle, controls }: { battle: Battle; controls: BattleCont
   return null
 }
 
-/** One unit, with a small HP bar under it (and MP / Divinity bars while they aren't full). Greyed out once it has acted. */
+/**
+ * One unit, with a small HP bar laid over the bottom of its sprite (and MP / Divinity bars while
+ * they aren't full). Greyed out once it has acted. The bars float on top (see UnitBars), so the
+ * sprite gets the whole tile instead of being squashed to make room for them.
+ */
 function UnitOnBoard({ unit, battle, controls }: { unit: BattleUnit; battle: Battle; controls: BattleControls }) {
   const { cols, rows } = battle.map
   return (
@@ -110,15 +114,28 @@ function UnitOnBoard({ unit, battle, controls }: { unit: BattleUnit; battle: Bat
       <SlowMark unit={unit} />
       {/* A see-through shield over anyone whose Barrier is up, until it wears off (it goes under the HP bar). */}
       <BarrierShield unit={unit} />
-      <HpBar unit={unit} />
-      <PoolBars unit={unit} />
+      <UnitBars unit={unit} />
       {/* A "..." speech bubble while the Determination miracle is up (see DeterminationBubble.tsx). */}
       <DeterminationBubble unit={unit} />
     </div>
   )
 }
 
-/** The small bar under a unit: its width is the share of HP left. */
+/**
+ * The HP bar and any MP / Divinity bars, stacked in one little box. The CSS (.unit-bars in
+ * index.css) pins that box over the bottom of the sprite with `position: absolute`, which takes
+ * it out of the normal layout: the sprite no longer has to share the tile's height with it.
+ */
+function UnitBars({ unit }: { unit: BattleUnit }) {
+  return (
+    <div className="unit-bars">
+      <HpBar unit={unit} />
+      <PoolBars unit={unit} />
+    </div>
+  )
+}
+
+/** The small HP bar: its width is the share of HP left. */
 function HpBar({ unit }: { unit: BattleUnit }) {
   return (
     <div className="unit-hp">
@@ -128,7 +145,7 @@ function HpBar({ unit }: { unit: BattleUnit }) {
 }
 
 /**
- * The MP (blue) and Divinity (gold) bars under the HP bar. boardLook.ts decides which show:
+ * The MP (blue) and Divinity (gold) bars, stacked under the HP bar. boardLook.ts decides which show:
  * only for pools the unit uses (it knows a spell / a miracle), and only while not full.
  * React draws one bar per item in the list; `key` lets React tell the bars apart between redraws.
  */

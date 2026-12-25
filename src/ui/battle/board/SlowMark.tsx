@@ -1,6 +1,6 @@
 /**
  * The mark on a slowed unit on the grid (see src/battle/slow.ts): a faint
- * icy-blue tint over it and a little snowflake that glints by its feet, so
+ * icy-blue tint over it and a little snowflake that glints by its head, so
  * you can see at a glance who an ice drake has bitten. Draws nothing for
  * everyone else.
  *

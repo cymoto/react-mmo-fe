@@ -10,10 +10,10 @@
   pointer-events: none;
 }
 
-/* A small snowflake in the bottom left corner that fades in and out, over and over. */
+/* A small snowflake in the top left corner (the bottom is where the HP bar lies) that fades in and out, over and over. */
 .slow-flake {
   position: absolute;
-  bottom: 4%;
+  top: 6%;
   left: 8%;
   font-size: 0.7em;
   line-height: 1;

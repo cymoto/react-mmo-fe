@@ -503,12 +503,29 @@ body {
 /* A fallen ally, lying faded on the tile where they fell. */
 .unit-fallen { filter: grayscale(1); opacity: 0.4; }
 
-/* A thin HP bar under each unit: teal for the party, red for enemies. */
-.unit-hp { height: 4px; margin-top: 2px; background: rgba(255, 255, 255, 0.15); border-radius: 2px; overflow: hidden; }
+/* The bars' box (UnitBars in BattleBoard.tsx): laid over the bottom of the sprite instead of under it.
+   `position: absolute` takes it out of the unit's column, so the sprite gets the tile's full height
+   (it used to be squashed to leave room for the bars). bottom/left/right pin it to the tile's bottom
+   edge, a little in from the sides; z-index keeps it above the sprite, the Barrier shield and the
+   poison / frost tints, so it's always easy to read. It ignores the mouse like the rest of the unit. */
+.unit-bars {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 2%;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  pointer-events: none;
+}
+/* A thin HP bar over the bottom of each unit: teal for the party, red for enemies. The dark,
+   slightly see-through track keeps the bar readable over any sprite while the sprite still shows through. */
+.unit-hp { height: 4px; background: rgba(0, 0, 0, 0.55); border-radius: 2px; overflow: hidden; }
 .unit-hp div { height: 100%; background: var(--teal); }
 .unit-enemy .unit-hp div { background: #f87171; }
-/* Thinner bars under the HP bar while a caster's pools aren't full: blue for MP, gold for Divinity. */
-.unit-pool { height: 3px; margin-top: 1px; background: rgba(255, 255, 255, 0.15); border-radius: 2px; overflow: hidden; }
+/* Thinner bars under the HP bar (in the same box) while a caster's pools aren't full: blue for MP, gold for Divinity. */
+.unit-pool { height: 3px; background: rgba(0, 0, 0, 0.55); border-radius: 2px; overflow: hidden; }
 .unit-pool div { height: 100%; }
 .unit-pool-mp div { background: #3b82f6; }
 .unit-pool-divinity div { background: #f5c542; }
@@ -531,9 +548,7 @@ body {
 }
 /* On the board: grown like the unit's sprite (its head pokes into the tile above). */
 .unit > .barrier-shield { left: -8%; right: -8%; top: -30%; bottom: 0; }
-/* The HP and pool bars stay on top of the shield, so they're easy to read. */
-.barrier-shield ~ .unit-hp,
-.barrier-shield ~ .unit-pool { position: relative; z-index: 1; }
+/* (The HP and pool bars stay on top of the shield through .unit-bars' z-index, above.) */
 /* In a fight card: around the fighter. */
 .fighter > .barrier-shield { inset: -6% -10%; }
 /* With percent positions, 0% shows the first frame and 100% the last, so 4 steps go 0%, 33%, 67%, 100%. */
