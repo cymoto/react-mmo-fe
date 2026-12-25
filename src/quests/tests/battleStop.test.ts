@@ -11,7 +11,7 @@ import { continueQuest, pickChoice } from '../questRun'
 import { makeTestEvent, makeTestLibrary } from '../story/tests/testStory'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 import { emptyNextFight } from '../story/context'
-import { bram, continueOn, gameWith, mira, pickAt, startWith } from './testQuest'
+import { bram, continueOn, gameWith, mira, pickAt, startWith, youWith } from './testQuest'
 
 const ambush = makeTestEvent({
   id: 'ambush',
@@ -195,6 +195,31 @@ describe('battleOutcome', () => {
   it('gives one line for a loss', () => {
     const battle = toTheBattle().activeQuest!.battle!
     expect(battleOutcome({ ...battle, result: 'lost' }, 'the Bone Abbot')).toEqual(['The party fell to the Bone Abbot.'])
+  })
+
+  it('says the quest has failed when a hero who must survive fell', () => {
+    const battle = toTheBattle().activeQuest!.battle!
+    const units = battle.units.map((unit) => (unit.id === 'a1' ? { ...unit, hp: 0, mustSurvive: true } : unit))
+    expect(battleOutcome({ ...battle, result: 'lost', units }, 'the Bone Abbot')).toEqual(['Mira has fallen. The quest has failed.'])
+  })
+})
+
+describe('your own character in the quest’s battle', () => {
+  /** Starts a quest with Rook as your character and Mira picked, and plays on to the battle. */
+  function toTheBattleWithYou(): GameState {
+    let state = startWith(youWith([mira], library), ['a1'], library)
+    while (!state.activeQuest!.battle) state = continueOn(pickAt(state, 0), library)
+    return state
+  }
+
+  it('must survive the battle; the others needn’t', () => {
+    const battle = toTheBattleWithYou().activeQuest!.battle!
+    expect(findUnit(battle, 'a3')!.mustSurvive).toBe(true)
+    expect(findUnit(battle, 'a1')!.mustSurvive).toBeUndefined()
+  })
+
+  it('nobody must survive a battle when you have no character', () => {
+    expect(toTheBattle().activeQuest!.battle!.units.some((unit) => unit.mustSurvive)).toBe(false)
   })
 })
 

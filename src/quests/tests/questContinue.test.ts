@@ -3,7 +3,7 @@ import { LOCAL_PLAYER } from '../../core/actions'
 import { isBattleStop } from '../battleStop'
 import { continueQuest } from '../questContinue'
 import { makeTestEvent, makeTestLibrary } from '../story/tests/testStory'
-import { bram, continueOn, gameWith, mira, pickAt, playToTheEnd, startWith } from './testQuest'
+import { bram, continueOn, gameWith, mira, pickAt, playToTheEnd, startWith, youWith } from './testQuest'
 
 const fork = makeTestEvent({ id: 'fork', choices: [{ label: 'Rest', tags: ['cautious'], chosen: ['You rest.'] }] })
 const wolves = makeTestEvent({ id: 'wolves', choices: [{ label: 'Fight', tags: ['brave'], chosen: ['Grr.'] }] })
@@ -46,6 +46,15 @@ describe('continueQuest', () => {
     const ended = continueOn(pickAt(fallen, 0), library)
     expect(ended.activeQuest).toBeNull()
     expect(ended.questResult?.cameHome).toBe(false)
+  })
+
+  it('comes home at once, failed, when your own character has fallen, even with others standing', () => {
+    const state = startWith(youWith([mira], library), ['a1'], library)
+    const quest = state.activeQuest!
+    const fallen = { ...state, activeQuest: { ...quest, hp: { ...quest.hp, a3: 0 } } }
+    const ended = continueOn(pickAt(fallen, 0), library)
+    expect(ended.activeQuest).toBeNull()
+    expect(ended.questResult).toMatchObject({ cameHome: false, fallenHero: 'Rook' })
   })
 
   it('does nothing for another quest’s id', () => {

@@ -7,6 +7,7 @@ import { adventurerLayers } from '../../sprites/unitSprites'
 import { SpriteFigure } from '../battle/units/SpriteFigure'
 import { maxDivinity, maxHp, maxMp, STAT_INFO, STAT_NAMES } from '../../heroes/stats'
 import { HeroPortrait } from './HeroPortrait'
+import { PlayerHeroTag } from './PlayerHeroTag'
 import { classNames } from './classNames'
 
 /**
@@ -16,15 +17,18 @@ import { classNames } from './classNames'
  * `showGearArt` puts the hero standing in their weapon and armor next to their name
  * (the inn's roster and the barracks use it; recruits don't, since they have no gear yet).
  * `onClick` makes the whole card a button (the barracks uses it to open an adventurer).
+ * `isYou` puts a small "You" tag by the name, for your own character.
  */
 export function AdventurerCard({
   adventurer,
   showGearArt = false,
+  isYou = false,
   onClick,
   children,
 }: {
   adventurer: Adventurer
   showGearArt?: boolean
+  isYou?: boolean
   onClick?: () => void
   children?: ReactNode
 }) {
@@ -33,7 +37,10 @@ export function AdventurerCard({
       <div className="adventurer-head">
         <HeroPortrait adventurer={adventurer} />
         <div className="adventurer-name">
-          <h3>{adventurer.name}</h3>
+          <h3>
+            {adventurer.name}
+            {isYou && <PlayerHeroTag />}
+          </h3>
           <span className="adventurer-level">Level {adventurer.level}</span>
         </div>
         {showGearArt && <HeroInGear adventurer={adventurer} />}

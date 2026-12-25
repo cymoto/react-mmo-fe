@@ -1063,3 +1063,16 @@ body {
 .slot-picker-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
 .slot-picker-action { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
 .slot-picker-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+
+/* The character maker (src/ui/characterMaker/): the preview on the left, the choices beside it. */
+.character-maker { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.character-maker-preview { display: flex; flex: none; width: 144px; height: 144px; border: 1px solid var(--edge); border-radius: 6px; background: var(--card); }
+.character-maker-choices { display: grid; flex: 1; gap: 12px; min-width: 260px; }
+.character-maker-row { display: grid; gap: 4px; }
+.character-maker-label { font-size: 13px; color: var(--teal); }
+.character-maker-stats { display: grid; gap: 4px; }
+.character-maker-stat { display: grid; grid-template-columns: 1fr auto 2em auto; align-items: center; gap: 6px; font-size: 14px; }
+.character-maker-stat strong { text-align: center; color: var(--teal); }
+
+/* The small "You" tag beside your own character's name on the inn, barracks and quest screens. */
+.player-hero-tag { margin-left: 6px; padding: 0 5px; border: 1px solid var(--teal-dark); border-radius: 4px; font-size: 11px; font-weight: 600; color: var(--teal); vertical-align: middle; }

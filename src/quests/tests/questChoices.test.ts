@@ -3,7 +3,7 @@ import { maxHp } from '../../heroes/stats'
 import { badlyHurtLines, choiceOddsAt } from '../questChoices'
 import { makeTestEvent, makeTestLibrary } from '../story/tests/testStory'
 import { makeTestContext } from '../story/tests/testContext'
-import { bram, gameWith, mira, pickAt, startAtEvent, startWith } from './testQuest'
+import { bram, gameWith, mira, pickAt, rook, startAtEvent, startWith, youWith } from './testQuest'
 
 const fork = makeTestEvent({
   id: 'fork',
@@ -72,6 +72,13 @@ describe('the outcome’s lines', () => {
     const state = started()
     const hurt = { ...state, activeQuest: { ...state.activeQuest!, hp: { a1: 1 } } }
     expect(pickAt(hurt, 0).activeQuest!.outcome).toEqual(['You follow the tracks.', 'Mira is badly hurt.', `The road goes on toward ${state.activeQuest!.place}.`])
+  })
+
+  it('says the quest has failed when your own character has fallen, in place of the aftermath', () => {
+    const state = startWith(youWith([mira], tracksLibrary), ['a1'], tracksLibrary)
+    const quest = state.activeQuest!
+    const fallen = { ...state, activeQuest: { ...quest, hp: { ...quest.hp, a3: 0 } } }
+    expect(pickAt(fallen, 0).activeQuest!.outcome).toEqual(['You follow the tracks.', `${rook.name} has fallen. The quest has failed.`])
   })
 })
 

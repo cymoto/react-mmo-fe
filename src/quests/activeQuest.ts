@@ -66,6 +66,8 @@ export interface QuestResult {
   helpedVillage: string | null
   /** The village whose road the party cleared of bandits, or null. */
   clearedCamp: string | null
+  /** The name of your own character when their fall failed the quest, or null (see questFailed). */
+  fallenHero: string | null
 }
 
 /** True when this adventurer is away on the quest under way. */
@@ -77,6 +79,16 @@ export function isOnQuest(state: GameState, adventurerId: string): boolean {
 /** True when every party member is down to 0 HP. */
 export function everyoneFell(run: StoryRun): boolean {
   return run.party.every((id) => (run.hp[id] ?? 0) <= 0)
+}
+
+/** True when your own character (by id; null when you have none yet) is on this quest and down to 0 HP. */
+export function playerHeroFell(run: StoryRun, playerHeroId: string | null): boolean {
+  return playerHeroId !== null && run.party.includes(playerHeroId) && (run.hp[playerHeroId] ?? 0) <= 0
+}
+
+/** The quest has failed: the whole party fell, or your own character did (they must come home). */
+export function questFailed(run: StoryRun, playerHeroId: string | null): boolean {
+  return everyoneFell(run) || playerHeroFell(run, playerHeroId)
 }
 
 /** Just the parts of a quest that story effects can change (see StoryRun in story/context.ts). */

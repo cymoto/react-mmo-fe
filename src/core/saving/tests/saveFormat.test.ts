@@ -1,6 +1,7 @@
 /**
  * Writing a game state as text and reading it back, and which saves it refuses.
- * (Upgrading old saves is tested beside each upgrade, in ../saveUpgrades/tests/.)
+ * Saves from before version 34 (the fresh start, when every player made their own character)
+ * have no upgrade: they read as no save, so the game starts fresh.
  */
 import { describe, expect, it } from 'vitest'
 import { readSave, writeSave } from '../saveFormat'
@@ -35,9 +36,24 @@ describe('save format', () => {
     expect(readSave(writeSave(game))).toEqual(game)
   })
 
-  it('reads a version 30 save from before the fight result was added, as having no result', () => {
+  it('reads an older save as no save at all, so the game starts fresh (n: every old save is cleared)', () => {
+    expect(readSave(JSON.stringify({ ...createNewGame(1000), version: 33 }))).toBeNull()
+    expect(readSave(JSON.stringify({ version: 1, copper: 500, lastTickAt: 1000 }))).toBeNull()
+  })
+
+  it('keeps your own character when reading back a save', () => {
+    const game = { ...createNewGame(1000), adventurers: [makeTestAdventurer()], playerHeroId: 'a1' }
+    expect(readSave(writeSave(game))).toEqual(game)
+  })
+
+  it('gives null for a save with no word on your own character', () => {
+    const { playerHeroId: _you, ...game } = createNewGame(1000)
+    expect(readSave(JSON.stringify(game))).toBeNull()
+  })
+
+  it('gives null for a save with no fight result field', () => {
     const { fightResult: _r, ...game } = createNewGame(1000)
-    expect(readSave(JSON.stringify(game))?.fightResult ?? null).toBeNull()
+    expect(readSave(JSON.stringify(game))).toBeNull()
   })
 
   it('gives null for a save with no list of fights', () => {

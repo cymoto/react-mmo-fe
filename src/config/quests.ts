@@ -12,8 +12,9 @@ export const QUEST_STOPS_MAX = 5
 export const COPPER_PER_STOP = 1_000
 export const EXPERIENCE_PER_STOP = 40
 /**
- * At most this many adventurers go on one quest. (The battle grid has a starting
- * spot for each of them: PARTY_TILES in src/battle/setup.ts.)
+ * At most this many adventurers you pick go on one quest. Your own character always
+ * goes too, on top of them. (The battle grid has a starting spot for each of them,
+ * and one more for your character: PARTY_TILES in src/battle/setup/startingTiles.ts.)
  */
 export const MAX_PARTY = 8
 /** The chance that a quest also brings home one armory item (0.5 = 50%). */

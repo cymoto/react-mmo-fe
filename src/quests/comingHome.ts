@@ -1,5 +1,6 @@
 /**
- * Coming home: the quest is over, after its last stop or because everyone fell.
+ * Coming home: the quest is over, after its last stop or because it failed
+ * (everyone fell, or your own character did).
  *
  * Whatever happened, the supplies the party didn't use go back to the kingdom.
  * If anyone is still standing, the party also brings home:
@@ -7,7 +8,7 @@
  * - maybe one armory item for the stash (a dice roll, see LOOT_CHANCE),
  * - a grateful village, if the party helped travellers on the road,
  * - a cleared road, if this was a quest to clear a bandit camp.
- * If everyone fell, nothing is paid.
+ * If the quest failed, nothing is paid.
  */
 import type { GameState } from '../core/gameState'
 import { SeededDice } from '../core/random'
@@ -18,19 +19,21 @@ import { addExperience } from '../heroes/levels'
 import { clearedCamp } from '../map/raids/banditCamps'
 import { moodStartLine, withMood } from '../map/villageMoods'
 import { addMapLog, findVillage, replaceVillage, type WorldMap } from '../map/worldMap'
-import { everyoneFell, type ActiveQuest, type QuestResult } from './activeQuest'
+import { everyoneFell, playerHeroFell, questFailed, type ActiveQuest, type QuestResult } from './activeQuest'
+import { playerHero } from '../heroes/playerCharacter'
 import { returnSupplies } from './questSupplies'
 
-/** Ends the quest: the party comes home, with the reward unless everyone fell. */
+/** Ends the quest: the party comes home, with the reward unless it failed (everyone, or your own character, fell). */
 export function comeHome(state: GameState, quest: ActiveQuest): GameState {
   // Unused supplies come back to the kingdom whether the quest was won or lost.
   const restocked = returnSupplies(state, quest.supplies)
-  return everyoneFell(quest) ? homeEmptyHanded(restocked, quest) : homeWithTheReward(restocked, quest)
+  return questFailed(quest, state.playerHeroId) ? homeEmptyHanded(restocked, quest) : homeWithTheReward(restocked, quest)
 }
 
-/** Everyone fell: the quest ends and pays nothing. */
+/** The quest failed: it ends and pays nothing. If your own character's fall failed it, the result names them. */
 function homeEmptyHanded(state: GameState, quest: ActiveQuest): GameState {
-  const result: QuestResult = { name: quest.name, cameHome: false, copper: 0, experience: 0, loot: null, helpedVillage: null, clearedCamp: null }
+  const fallenHero = !everyoneFell(quest) && playerHeroFell(quest, state.playerHeroId) ? (playerHero(state)?.name ?? null) : null
+  const result: QuestResult = { name: quest.name, cameHome: false, copper: 0, experience: 0, loot: null, helpedVillage: null, clearedCamp: null, fallenHero }
   return { ...state, activeQuest: null, questResult: result }
 }
 
@@ -49,6 +52,7 @@ function homeWithTheReward(state: GameState, quest: ActiveQuest): GameState {
     loot,
     helpedVillage: thanks?.villageName ?? null,
     clearedCamp: clearing.villageName,
+    fallenHero: null,
   }
   return {
     ...state,

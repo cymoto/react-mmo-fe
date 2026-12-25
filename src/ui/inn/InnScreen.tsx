@@ -1,7 +1,8 @@
 import { LOCAL_PLAYER } from '../../core/actions'
 import type { Adventurer } from '../../heroes/adventurers'
 import { formatCoins } from '../../economy/coins'
-import { isRosterFull, recruitPrice, ROSTER_SLOTS } from '../../heroes/inn'
+import { isRosterFull, recruitPrice, rosterSlotsUsed, ROSTER_SLOTS } from '../../heroes/inn'
+import { isPlayerHero } from '../../heroes/playerCharacter'
 import { isOnQuest } from '../../quests/questRun'
 import { AdventurerCard } from '../shared/AdventurerCard'
 import { secondsUntil } from '../shared/text/countdowns'
@@ -65,21 +66,24 @@ function RecruitCard({ recruit, game }: { recruit: Adventurer; game: Game }) {
   )
 }
 
-/** The adventurers you've hired, each with a Dismiss button to free their slot. */
+/**
+ * The adventurers you've hired, each with a Dismiss button to free their slot.
+ * Your own character is listed too, but takes no slot and can't be dismissed.
+ */
 function Roster({ game }: { game: Game }) {
   const { state } = game
 
   return (
     <>
       <h3 className="section-title">
-        Your adventurers ({state.adventurers.length} of {ROSTER_SLOTS})
+        Your adventurers ({rosterSlotsUsed(state)} of {ROSTER_SLOTS}, plus you)
       </h3>
       {state.adventurers.length === 0 ? (
         <p className="shop-detail">Nobody yet. Hire someone above.</p>
       ) : (
         <ul className="adventurer-list">
           {state.adventurers.map((adventurer) => (
-            <AdventurerCard key={adventurer.id} adventurer={adventurer} showGearArt>
+            <AdventurerCard key={adventurer.id} adventurer={adventurer} showGearArt isYou={isPlayerHero(state, adventurer.id)}>
               <DismissButton adventurer={adventurer} game={game} />
             </AdventurerCard>
           ))}
@@ -89,9 +93,13 @@ function Roster({ game }: { game: Game }) {
   )
 }
 
-/** Dismiss, to let an adventurer go. Nobody can be let go while they're away on a quest (the rules refuse it too). */
+/**
+ * Dismiss, to let an adventurer go. Nobody can be let go while they're away on a quest,
+ * and your own character never can (the rules refuse both too).
+ */
 function DismissButton({ adventurer, game }: { adventurer: Adventurer; game: Game }) {
   if (isOnQuest(game.state, adventurer.id)) return <span className="shop-detail">Away on a quest</span>
+  if (isPlayerHero(game.state, adventurer.id)) return <span className="shop-detail">Goes on every quest</span>
   const dismiss = () => game.send({ type: 'dismissAdventurer', adventurer: adventurer.id, player: LOCAL_PLAYER })
   return (
     <button type="button" className="small-button" onClick={dismiss}>

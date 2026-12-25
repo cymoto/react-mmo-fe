@@ -22,7 +22,22 @@ export interface DismissAdventurerAction {
   player: string
 }
 
-// --- The temple, barracks and spell schools ---
+// --- Your own character ---
+
+/**
+ * Make your own character when a new game starts: a name, a look and how the stats are spread.
+ * It only works once (see heroes/playerCharacter.ts). Every field comes in as plain data,
+ * so the rules check each one before trusting it.
+ */
+export interface CreateCharacterAction {
+  type: 'createCharacter'
+  name: string
+  /** The look picked in the character maker: gender, skin, hair style and hair color (see heroes/heroLook.ts). */
+  look: unknown
+  /** The six stats after spending the points, like { strength: 4, intelligence: 2, ... }. */
+  stats: Record<string, unknown>
+  player: string
+}
 
 // --- The temple, barracks and spell schools ---
 

@@ -32,6 +32,8 @@ import { enemyLineup } from './enemyLineup'
 export interface BattleSetup {
   /** The adventurers on the quest, in party order. */
   party: Adventurer[]
+  /** The id of a hero whose fall loses the battle (the player's own character), or null/left out for none. */
+  mustSurvive?: string | null
   /** Their HP on the quest, by id. */
   hp: Record<string, number>
   /** Stat changes quest events gave them, by id. */
@@ -71,11 +73,15 @@ function standingAdventurers(setup: BattleSetup): Adventurer[] {
   return setup.party.filter((adventurer) => (setup.hp[adventurer.id] ?? 0) > 0)
 }
 
-/** The standing adventurers as units on their starting tiles, with their quest HP and this fight's stat changes. */
+/**
+ * The standing adventurers as units on their starting tiles, with their quest HP and this
+ * fight's stat changes. The one who must survive (if any) is marked, so their fall loses the battle.
+ */
 function partyUnits(setup: BattleSetup, standing: Adventurer[]): BattleUnit[] {
-  return standing.map((adventurer, index) =>
-    unitFromAdventurer(adventurer, setup.hp[adventurer.id], fightBonus(setup, adventurer.id), PARTY_TILES[index]),
-  )
+  return standing.map((adventurer, index) => {
+    const unit = unitFromAdventurer(adventurer, setup.hp[adventurer.id], fightBonus(setup, adventurer.id), PARTY_TILES[index])
+    return adventurer.id === setup.mustSurvive ? { ...unit, mustSurvive: true } : unit
+  })
 }
 
 /** The villain as a boss, sized to the party. */

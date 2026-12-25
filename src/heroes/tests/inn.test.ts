@@ -81,6 +81,13 @@ describe('isRosterFull', () => {
   it('is true once every slot is taken', () => {
     expect(isRosterFull(rosterOf(ROSTER_SLOTS))).toBe(true)
   })
+
+  it('doesn’t count your own character against the slots', () => {
+    const full = rosterOf(ROSTER_SLOTS)
+    const withYou = { ...full, adventurers: [...full.adventurers, makeTestAdventurer({ id: 'you' })], playerHeroId: 'you' }
+    expect(isRosterFull({ ...withYou, adventurers: withYou.adventurers.slice(1) })).toBe(false)
+    expect(isRosterFull(withYou)).toBe(true)
+  })
 })
 
 describe('recruitPrice', () => {
@@ -202,5 +209,10 @@ describe('dismissAdventurer', () => {
   it('does nothing for an adventurer who isn’t on the roster', () => {
     const game = gameWithAdventurer()
     expect(dismiss(game, 'a9')).toBe(game)
+  })
+
+  it('never lets your own character go', () => {
+    const game = gameWithAdventurer({}, { playerHeroId: 'a1' })
+    expect(dismiss(game)).toBe(game)
   })
 })

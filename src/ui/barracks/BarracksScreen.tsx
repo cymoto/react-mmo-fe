@@ -10,6 +10,7 @@
  */
 import { useState } from 'react'
 import { findAdventurer, type Adventurer } from '../../heroes/adventurers'
+import { isPlayerHero } from '../../heroes/playerCharacter'
 import { EQUIP_SLOTS, gearInfo, type EquipSlot } from '../../gear/gear'
 import { gearArt } from '../art/art'
 import { AdventurerCard } from '../shared/AdventurerCard'
@@ -45,7 +46,7 @@ function AdventurerPicker({ game, onPick }: { game: Game; onPick: (id: string) =
       <p className="shop-detail">Pick an adventurer to level them up or change their gear.</p>
       <ul className="adventurer-list">
         {adventurers.map((adventurer) => (
-          <AdventurerCard key={adventurer.id} adventurer={adventurer} showGearArt onClick={() => onPick(adventurer.id)} />
+          <AdventurerCard key={adventurer.id} adventurer={adventurer} showGearArt isYou={isPlayerHero(game.state, adventurer.id)} onClick={() => onPick(adventurer.id)} />
         ))}
       </ul>
     </>
@@ -65,7 +66,7 @@ function AdventurerLoadout({ adventurer, game, onBack }: { adventurer: Adventure
         ← All adventurers
       </button>
       <ul className="adventurer-list loadout-hero">
-        <AdventurerCard adventurer={adventurer} showGearArt />
+        <AdventurerCard adventurer={adventurer} showGearArt isYou={isPlayerHero(game.state, adventurer.id)} />
       </ul>
       <h3 className="section-title">Gear</h3>
       <WalletLine copper={game.state.copper} />

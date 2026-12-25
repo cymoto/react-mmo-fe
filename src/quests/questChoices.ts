@@ -10,7 +10,9 @@ import type { GameState } from '../core/gameState'
 import { BADLY_HURT_SHARE } from '../config/quests'
 import { findAdventurer } from '../heroes/adventurers'
 import { maxHp } from '../heroes/stats'
-import type { ActiveQuest } from './activeQuest'
+import { playerHeroFell, type ActiveQuest } from './activeQuest'
+import { questFailedLine } from './battleStop'
+import { playerHero } from '../heroes/playerCharacter'
 import { storyContextFor } from './questContext'
 import type { StoryRun } from './story/context'
 import { runSteps } from './story/effects'
@@ -29,18 +31,20 @@ export function pickChoice(state: GameState, action: PickChoiceAction): GameStat
 
   const ctx = storyContextFor(quest, state)
   runSteps(choice.chosen ?? [], ctx)
-  const outcome = outcomeLines(ctx.lines, badlyHurtLines(ctx.run, state), quest)
+  const outcome = [...ctx.lines, ...badlyHurtLines(ctx.run, state), ...endingLines(ctx.run, state, quest)]
   // The changed run goes back on the quest, with the dice's moved-on seed.
   return { ...state, activeQuest: { ...quest, ...ctx.run, seed: ctx.dice.seed, outcome } }
 }
 
 /**
- * What the player reads after a choice, in this order: what the choice did,
- * who's badly hurt now, then the event's aftermath line as the party moves on.
+ * The last line the player reads after a choice (after what the choice did and who's
+ * badly hurt): the event's aftermath line as the party moves on, or nothing when it has none.
+ * If your own character has fallen, the party doesn't move on: "<name> has fallen. The quest has failed." ends it instead.
  */
-function outcomeLines(choiceLines: readonly string[], hurtLines: readonly string[], quest: ActiveQuest): string[] {
-  const aftermath = quest.event.aftermath ? [quest.event.aftermath] : []
-  return [...choiceLines, ...hurtLines, ...aftermath]
+function endingLines(run: StoryRun, state: GameState, quest: ActiveQuest): string[] {
+  const you = playerHero(state)
+  if (you && playerHeroFell(run, you.id)) return [questFailedLine(you.name)]
+  return quest.event.aftermath ? [quest.event.aftermath] : []
 }
 
 /** "Mira is badly hurt." for each party member still standing with a quarter of their HP or less. */

@@ -7,7 +7,7 @@ import { emptySupplies } from '../../map/resources'
 import { clearCampOnRoad, comeHome, giveExperience, rollLoot, thankedVillage } from '../comingHome'
 import { LOOT_CHANCE } from '../questRun'
 import { makeTestEvent, makeTestLibrary } from '../story/tests/testStory'
-import { bram, campGame, continueOn, gameWith, mira, pickAt, playToTheEnd, startWith } from './testQuest'
+import { bram, campGame, continueOn, gameWith, mira, pickAt, playToTheEnd, startWith, youWith } from './testQuest'
 
 const library = makeTestLibrary()
 const started = (party = ['a1', 'a2']) => startWith(gameWith([mira, bram], library), party, library)
@@ -40,6 +40,22 @@ describe('coming home after the last stop', () => {
     expect(ended.copper).toBe(state.copper)
     expect(ended.questResult).toMatchObject({ cameHome: false, copper: 0, experience: 0, loot: null, helpedVillage: null, clearedCamp: null })
     expect(ended.adventurers).toEqual(state.adventurers)
+  })
+
+  it('pays nothing when your own character has fallen, even with others still standing, and says who fell', () => {
+    const state = startWith(youWith([mira], library), ['a1'], library)
+    const quest = state.activeQuest!
+    const ended = comeHome(state, { ...quest, hp: { ...quest.hp, a3: 0 } })
+    expect(ended.copper).toBe(state.copper)
+    expect(ended.questResult).toMatchObject({ cameHome: false, copper: 0, experience: 0, fallenHero: 'Rook' })
+    expect(ended.adventurers).toEqual(state.adventurers)
+  })
+
+  it('names nobody when the whole party fell, and nobody when the quest went well', () => {
+    const state = started()
+    const fallen = comeHome(state, { ...state.activeQuest!, hp: { a1: 0, a2: 0 } })
+    expect(fallen.questResult?.fallenHero).toBeNull()
+    expect(playToTheEnd(started(), library).questResult?.fallenHero).toBeNull()
   })
 
   it('gives the unused supplies back to the kingdom, won or lost', () => {

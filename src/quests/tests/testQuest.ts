@@ -19,6 +19,13 @@ export const STRONG_STATS = { ...PLAIN_STATS, strength: 9, toughness: 9, agility
 
 export const mira = makeTestAdventurer({ id: 'a1', name: 'Mira', stats: STRONG_STATS })
 export const bram = makeTestAdventurer({ id: 'a2', name: 'Bram', stats: STRONG_STATS })
+/** The player's own character in the tests that need one (see youWith). */
+export const rook = makeTestAdventurer({ id: 'a3', name: 'Rook', stats: STRONG_STATS })
+
+/** Like gameWith, with Rook on the roster too as the player's own character. */
+export function youWith(adventurers: Adventurer[], library: StoryLibrary, seed = 3): GameState {
+  return { ...gameWith([...adventurers, rook], library, seed), playerHeroId: rook.id }
+}
 
 /** A new game (from this seed) with these adventurers hired and the quest board filled from the library. */
 export function gameWith(adventurers: Adventurer[], library: StoryLibrary, seed = 3): GameState {

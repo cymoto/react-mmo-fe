@@ -17,6 +17,13 @@ describe('pickNewerSave', () => {
     expect(pickNewerSave(null, null)).toBeNull()
   })
 
+  it('counts a game with no character made yet as no save, so a new browser never replaces a real online game', () => {
+    const fresh = { ...createNewGame(1000), lastTickAt: 99_000 }
+    const playing = { ...newer, playerHeroId: 'a1' }
+    expect(pickNewerSave(fresh, playing)).toBe(playing)
+    expect(pickNewerSave(playing, { ...fresh })).toBe(playing)
+  })
+
   it('keeps this browser’s save on a tie', () => {
     const same = { ...newer }
     expect(pickNewerSave(same, newer)).toBe(same)

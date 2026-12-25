@@ -2,16 +2,16 @@
  * Giving heroes in a save a look when theirs is missing or broken.
  *
  * Every hero (on the roster or waiting at the inn) has a look: face, skin, hair
- * style and hair color (see heroes/heroLook.ts). Saves from before version 32 have
- * none, and a hand-edited or half-broken save could hold one that makes no sense
- * (an unknown color, or a hair style for the other gender). Both get a random look.
+ * style and hair color (see heroes/heroLook.ts). A hand-edited or half-broken save
+ * could hold a missing look, or one that makes no sense (an unknown color, or a hair
+ * style for the other gender). Either way the hero gets a random look.
  *
  * "Random" here still has to be the same every time, or a hero would change
  * face each time the game loads. So the dice are seeded from the hero
  * themselves (a number made from their id and name), not from the game's seed.
  *
- * It runs in the version 32 upgrade and again on every save as it's read (see
- * saveFormat.ts). A valid look is always kept exactly as it was.
+ * It runs on every save as it's read (see saveFormat.ts). A valid look is always
+ * kept exactly as it was.
  */
 import { SeededDice } from '../random'
 import { isHeroLook, rollHeroLook } from '../../heroes/heroLook'

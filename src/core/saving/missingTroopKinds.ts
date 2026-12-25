@@ -9,7 +9,7 @@
  * every sum after it. A missing kind just means none of them, so this fills
  * each count in with 0 for every kind it's missing.
  *
- * It runs on every save as it's read (see saveFormat.ts), after the version
+ * It runs on every save as it's read (see saveFormat.ts), after any version
  * upgrades, so a new troop kind needs no new save version. Counts that are
  * already there are kept exactly, and anything that isn't a plain object is
  * left as it was (the save's shape is checked afterwards).

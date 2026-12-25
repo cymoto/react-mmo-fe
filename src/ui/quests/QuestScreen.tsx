@@ -7,6 +7,8 @@ import type { QuestOffer } from '../../quests/questBoard'
 import { MAX_PARTY, type QuestResult } from '../../quests/questRun'
 import { capitalize } from '../shared/text/capitalize'
 import { HeroPortrait } from '../shared/HeroPortrait'
+import { PlayerHeroTag } from '../shared/PlayerHeroTag'
+import { playerHero } from '../../heroes/playerCharacter'
 import { SupplyAmounts } from '../map/HeldAmounts'
 import { startingPicks, stillHired, togglePick } from './partyPicks'
 import { QuestStop } from './QuestStop'
@@ -28,31 +30,56 @@ export function QuestScreen({ game }: { game: Game }) {
   )
 }
 
-/** The board between quests: how the last one went, who's going, the supplies they'll take, and the quests on offer. */
+/**
+ * The board between quests: how the last one went, who's going, the supplies they'll take, and the quests on offer.
+ * Your own character always goes, so they're shown on their own and only the others can be picked.
+ */
 function QuestBoard({ game }: { game: Game }) {
   const { state } = game
+  const you = playerHero(state)
+  // Everyone but your own character can be picked (you always go, on top of them).
+  const pickable = state.adventurers.filter((adventurer) => adventurer.id !== you?.id)
   // Which adventurers are picked to go. useState keeps the list between redraws; it's only
   // screen state (the rules hear about it when Start is pressed), so it isn't saved.
   // It starts with everyone picked when they all fit in one party (the function runs once, when the board opens).
-  const [picked, setPicked] = useState<string[]>(() => startingPicks(state.adventurers, MAX_PARTY))
+  const [picked, setPicked] = useState<string[]>(() => startingPicks(pickable, MAX_PARTY))
   // Forget anyone who has since been dismissed.
-  const party = stillHired(picked, state.adventurers)
+  const party = stillHired(picked, pickable)
+  // Start works once anyone at all is going: you, or someone picked.
+  const anyoneGoing = you !== undefined || party.length > 0
 
   return (
     <>
       {state.questResult && <ResultNotice result={state.questResult} game={game} />}
-      {state.adventurers.length === 0 ? (
-        <p className="shop-detail">You need adventurers to go on a quest. Hire someone at the inn.</p>
+      {you && <AlwaysGoing you={you} />}
+      {pickable.length === 0 ? (
+        <p className="shop-detail">Hire adventurers at the inn to take more along.</p>
       ) : (
-        <PartyPicker adventurers={state.adventurers} party={party} onChange={setPicked} />
+        <PartyPicker adventurers={pickable} party={party} onChange={setPicked} />
       )}
       <SuppliesToTake game={game} />
       <h3 className="section-title">Quests</h3>
       <ul className="shop-list">
         {state.questOffers.map((offer) => (
-          <OfferCard key={offer.id} offer={offer} party={party} game={game} />
+          <OfferCard key={offer.id} offer={offer} party={party} canStart={anyoneGoing} game={game} />
         ))}
       </ul>
+    </>
+  )
+}
+
+/** Your own character, who goes on every quest: shown pressed in, and it can't be taken out. */
+function AlwaysGoing({ you }: { you: Adventurer }) {
+  return (
+    <>
+      <h3 className="section-title">Going on every quest</h3>
+      <div className="button-row party-picker">
+        <button type="button" className="small-button small-button-picked" aria-pressed disabled>
+          <HeroPortrait adventurer={you} />
+          {you.name} (level {you.level})
+          <PlayerHeroTag />
+        </button>
+      </div>
     </>
   )
 }
@@ -62,12 +89,21 @@ function ResultNotice({ result, game }: { result: QuestResult; game: Game }) {
   const dismiss = () => game.send({ type: 'dismissQuestResult', player: LOCAL_PLAYER })
   return (
     <div className="away-notice">
-      <p>{result.cameHome ? <HomecomingText result={result} /> : <>Everyone fell on {result.name}. The party came home with nothing.</>}</p>
+      <p>
+        <ResultText result={result} />
+      </p>
       <button type="button" className="small-button" onClick={dismiss}>
         OK
       </button>
     </div>
   )
+}
+
+/** How the last quest ended: what it brought home, or how it failed. */
+function ResultText({ result }: { result: QuestResult }) {
+  if (result.cameHome) return <HomecomingText result={result} />
+  if (result.fallenHero) return <>{result.fallenHero} fell on {result.name}, so the quest failed. The party came home with nothing.</>
+  return <>Everyone fell on {result.name}. The party came home with nothing.</>
 }
 
 /** What a party that came home brought back (coins, experience, maybe an item), and what it changed on the map. */
@@ -88,7 +124,7 @@ function HomecomingText({ result }: { result: QuestResult }) {
   )
 }
 
-/** Buttons to pick up to MAX_PARTY (8) adventurers for the party. The order they are picked in doesn't matter. */
+/** Buttons to pick up to MAX_PARTY (8) adventurers for the party, on top of your own character. The order they are picked in doesn't matter. */
 function PartyPicker({
   adventurers,
   party,
@@ -102,7 +138,7 @@ function PartyPicker({
   return (
     <>
       <h3 className="section-title">
-        Party ({party.length} of {MAX_PARTY})
+        Party ({party.length} of {MAX_PARTY}, plus you)
       </h3>
       <p className="shop-detail">Pick who goes.</p>
       <div className="button-row party-picker">
@@ -149,8 +185,8 @@ function SuppliesToTake({ game }: { game: Game }) {
   )
 }
 
-/** One quest on the board: its name, villain, stops and reward, and a Start button. */
-function OfferCard({ offer, party, game }: { offer: QuestOffer; party: string[]; game: Game }) {
+/** One quest on the board: its name, villain, stops and reward, and a Start button (greyed out until anyone is going). */
+function OfferCard({ offer, party, canStart, game }: { offer: QuestOffer; party: string[]; canStart: boolean; game: Game }) {
   const start = () => game.send({ type: 'startQuest', offer: offer.id, party, player: LOCAL_PLAYER })
   return (
     <li className="shop-card">
@@ -165,7 +201,7 @@ function OfferCard({ offer, party, game }: { offer: QuestOffer; party: string[];
           each, maybe an item
         </p>
       </div>
-      <button type="button" className="buy-button" onClick={start} disabled={party.length === 0}>
+      <button type="button" className="buy-button" onClick={start} disabled={!canStart}>
         Start
       </button>
     </li>

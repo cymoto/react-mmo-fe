@@ -7,7 +7,7 @@ import { MAX_PARTY } from '../questRun'
 import { isValidParty, questAtTheGate, startQuest } from '../questStart'
 import { emptyNextFight } from '../story/context'
 import { makeTestEvent, makeTestLibrary } from '../story/tests/testStory'
-import { bram, gameWith, mira, startWith } from './testQuest'
+import { bram, gameWith, mira, rook, startWith, youWith } from './testQuest'
 
 const fork = makeTestEvent({ id: 'fork', choices: [{ label: 'Rest', tags: ['cautious'], chosen: ['You rest.'] }] })
 const wolves = makeTestEvent({ id: 'wolves', title: 'Wolves', choices: [{ label: 'Fight', tags: ['brave'], chosen: ['Grr.'] }] })
@@ -35,7 +35,7 @@ describe('startQuest', () => {
   })
 
   it('hides the last quest’s result', () => {
-    const state = { ...readyGame(), questResult: { name: 'old', cameHome: true, copper: 1, experience: 1, loot: null, helpedVillage: null, clearedCamp: null } }
+    const state = { ...readyGame(), questResult: { name: 'old', cameHome: true, copper: 1, experience: 1, loot: null, helpedVillage: null, clearedCamp: null, fallenHero: null } }
     expect(startWith(state, ['a1'], library).questResult).toBeNull()
   })
 
@@ -97,5 +97,31 @@ describe('questAtTheGate', () => {
     const state = gameWith([mira, bram], library)
     const offer = { ...state.questOffers[0], challengeRating: 3 }
     expect(questAtTheGate(state, offer, ['a2'], emptySupplies()).challengeRating).toBe(3)
+  })
+})
+
+describe('your own character on a quest', () => {
+  const withYou = () => youWith([mira, bram], library)
+
+  it('always goes, first in the party, on top of the heroes picked', () => {
+    const quest = startWith(withYou(), ['a1', 'a2'], library).activeQuest!
+    expect(quest.party).toEqual(['a3', 'a1', 'a2'])
+    expect(quest.hp.a3).toBe(maxHp(rook.stats, 1))
+  })
+
+  it('can go alone, with nobody else picked', () => {
+    expect(startWith(withYou(), [], library).activeQuest!.party).toEqual(['a3'])
+  })
+
+  it('goes only once when picked as well', () => {
+    expect(startWith(withYou(), ['a3', 'a1'], library).activeQuest!.party).toEqual(['a3', 'a1'])
+  })
+
+  it('doesn’t count against the most heroes a party can take', () => {
+    const others = Array.from({ length: MAX_PARTY + 1 }, (_, i) => makeTestAdventurer({ id: `h${i + 1}` }))
+    const crowded = youWith(others, library)
+    const full = others.slice(0, MAX_PARTY).map((a) => a.id)
+    expect(startWith(crowded, full, library).activeQuest!.party).toEqual(['a3', ...full])
+    expect(startWith(crowded, others.map((a) => a.id), library)).toBe(crowded)
   })
 })

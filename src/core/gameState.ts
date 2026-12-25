@@ -16,40 +16,13 @@ import { SeededDice } from './random'
 import { STARTING_COPPER } from '../config/startingGame'
 
 /**
- * Bump this when the shape of GameState changes, so old saves can be upgraded
- * (see saving/saveFormat.ts). Version 2 added buildings and away earnings.
- * Version 3 added the seed, the roster and the inn's recruits.
- * Version 4 added the stash, and gear, deities and starting stats on adventurers.
- * Version 5 added the quest board, the quest under way and the last quest's result.
- * Version 6 added the grid battle to the quest under way.
- * Version 7 added an AI brain (tags and mode) to every unit in a battle.
- * Version 8 added learned spells on adventurers, and parrying (plus the
- * parry and musket rules on battle units).
- * Versions 9 to 12 removed Charisma, renamed the rifle, and added lakes and mortar rules to battles.
- * Version 13 swapped the village's buildings for the world map, and added supplies to quests and battles.
- * Version 14 added the secondary weapon slot and enemy abilities.
- * Version 15 added the Barrier miracle (a Barrier's turns left on battle units).
- * Version 16 added the stable to villages.
- * Version 17 added fight scenes to battles; version 18 made them cover spells and abilities.
- * Version 19 made the secondary slot take only secondary weapons.
- * Version 20 added the map's tally and a fuller away report.
- * Version 21 added Haste and Ice Wall (a unit's Haste turns, a battle's ice).
- * Version 22 added forests to battle maps.
- * Version 23 added village moods, and the village a quest's help on the road made grateful.
- * Version 24 added bandit camps on roads, and quests that clear them.
- * Version 25 added setup and aftermath lines to quest events.
- * Version 26 added the mail inbox (trade offers from other kingdoms).
- * Version 27 added next-battle buffs and tougher or weaker enemies from quest events.
- * Version 28 added challenge ratings to quests.
- * Version 29 swapped the sword and shield for a lance and shield.
- * Version 30 added garrison troops: one garrison per village with a level,
- * troops at home and an escort setting, troops on convoys, fights waiting
- * for the player, how the last fight ended, and troop upkeep.
- * Version 31 took away the secondary weapon slot: everyone carries one weapon.
- * Version 32 gave every hero a look: face, skin tone, hair style and hair color.
- * Version 33 made every convoy take 1 of each troop by default; villages with no escort set got it.
+ * Bump this when the shape of GameState changes, and add an upgrade step so older
+ * saves are brought up to date (see saving/saveUpgrades.ts).
+ * Versions 1 to 33 came before; version 34 added your own character (playerHeroId)
+ * and cleared every older save, so all players start fresh and make their character
+ * (n: "we'll clear out all existing saves"). A save from before 34 reads as no save.
  */
-export const SAVE_VERSION = 33
+export const SAVE_VERSION = 34
 
 /** What happened while the game was closed, shown once on Home. */
 export interface AwayEarnings {
@@ -82,8 +55,13 @@ export interface GameState {
   seed: number
   /** The number used for the next adventurer id ("a1", "a2"...), so every id is different. */
   nextAdventurerNumber: number
-  /** The adventurers you've hired (the roster). */
+  /** The adventurers you've hired (the roster). Your own character is on it too. */
   adventurers: Adventurer[]
+  /**
+   * The id of your own character on the roster (see heroes/playerCharacter.ts), or null
+   * before you've made one. A new game opens the character maker until it's set.
+   */
+  playerHeroId: string | null
   /** The adventurers the inn is offering right now. */
   recruits: Adventurer[]
   /** When the inn rolls a new list of recruits (milliseconds since 1970). */
@@ -112,8 +90,7 @@ export interface GameState {
 
 /**
  * Mixed into the game's seed to give the world map and the mail their own
- * dice. Any fixed numbers work, but they must never change: old saves made
- * their maps and inboxes with them (see saving/saveUpgrades.ts).
+ * dice. Any fixed numbers work, but changing one changes every new game's map or inbox.
  * ("^" is XOR: it flips some bits of the seed, giving a different but still fixed seed.)
  */
 export const MAP_SEED_MIX = 0x5eed
@@ -136,6 +113,8 @@ export function createNewGame(now: number, seed: number = now): GameState {
     seed: seed >>> 0,
     nextAdventurerNumber: 1,
     adventurers: [],
+    // No character yet: the character maker comes first.
+    playerHeroId: null,
     // The inn is due right away, so the first tick rolls the first recruits.
     recruits: [],
     recruitsRefreshAt: now,

@@ -156,6 +156,11 @@ export interface BattleUnit {
    * see restHeal.ts). Left out for everyone else, which counts as false.
    */
   restHeals?: boolean
+  /**
+   * True if the battle is lost the moment this unit falls, whoever else is still standing
+   * (the player's own character on a quest, see quests/battleStop.ts). Left out for everyone else, which counts as false.
+   */
+  mustSurvive?: boolean
 }
 
 /** The armor and weapon a unit is drawn in (gear ids, or null for none). */

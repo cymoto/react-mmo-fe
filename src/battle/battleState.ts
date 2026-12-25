@@ -167,8 +167,13 @@ function withoutTakenEnds(battle: Battle, reachable: Reachable, unit: BattleUnit
 
 /** After someone loses HP: say if they fell (or, for a cart or door, broke), then check whether a side has won. */
 export function afterHurt(battle: Battle, hurt: BattleUnit): Battle {
-  const logged = isAlive(hurt) ? battle : addLog(battle, fallenLine(hurt))
+  const logged = isAlive(hurt) ? battle : addLog(battle, ...fallenLines(hurt))
   return withResult(logged)
+}
+
+/** What the log says when a unit falls: its fall, and for a unit that must survive, that the battle is lost. */
+function fallenLines(unit: BattleUnit): string[] {
+  return unit.mustSurvive ? [fallenLine(unit), `${unit.name} has fallen. The battle is lost.`] : [fallenLine(unit)]
 }
 
 /** "Guard 1 falls.", or for a structure "Gate door 1 is broken down." */
@@ -177,11 +182,13 @@ function fallenLine(unit: BattleUnit): string {
 }
 
 /**
- * Won when every enemy has fallen. Lost when every adventurer or troop has
- * (a door or cart left standing doesn't count), or when a convoy's cart is
- * destroyed. Otherwise still fighting.
+ * Lost when a unit that must survive has fallen (checked first, so falling with
+ * the last enemy still loses). Won when every enemy has fallen. Lost when every
+ * adventurer or troop has (a door or cart left standing doesn't count), or when
+ * a convoy's cart is destroyed. Otherwise still fighting.
  */
 export function withResult(battle: Battle): Battle {
+  if (mustSurviveFell(battle)) return { ...battle, result: 'lost' }
   if (livingUnits(battle, 'enemy').length === 0) return { ...battle, result: 'won' }
   if (livingFighters(battle).length === 0 || cartDestroyed(battle)) return { ...battle, result: 'lost' }
   return battle
@@ -190,6 +197,11 @@ export function withResult(battle: Battle): Battle {
 /** The party's adventurers or troops still standing: everyone on your side but the cart and doors. */
 export function livingFighters(battle: Battle): BattleUnit[] {
   return livingUnits(battle, 'party').filter((unit) => !isStructure(unit))
+}
+
+/** True if a unit that must survive (see BattleUnit.mustSurvive) has no HP left. */
+function mustSurviveFell(battle: Battle): boolean {
+  return battle.units.some((unit) => unit.mustSurvive === true && !isAlive(unit))
 }
 
 /** True if the battle has a convoy cart and it has no HP left. */

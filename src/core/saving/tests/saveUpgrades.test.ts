@@ -1,11 +1,11 @@
 /**
  * The upgrade loop itself (saveUpgrades.ts): it runs the steps one version at a
- * time and leaves alone anything it has no step for. What each step adds is
- * tested beside it, in ../saveUpgrades/tests/.
+ * time and leaves alone anything it has no step for. There are no steps yet:
+ * version 34 started everyone fresh, so older saves stay old and read as no save.
  */
 import { describe, expect, it } from 'vitest'
 import { upgradeOldSave } from '../saveUpgrades'
-import { createNewGame, SAVE_VERSION } from '../../gameState'
+import { createNewGame } from '../../gameState'
 
 describe('upgrading old saves', () => {
   it('passes anything that is not a save through untouched', () => {
@@ -20,18 +20,8 @@ describe('upgrading old saves', () => {
     expect(upgradeOldSave(game)).toBe(game)
   })
 
-  it('leaves a save from an unknown version as it is', () => {
-    expect(upgradeOldSave({ version: 999, copper: 5 })).toEqual({ version: 999, copper: 5 })
-  })
-
-  it('brings a version 1 save all the way up to the current version', () => {
-    const upgraded = upgradeOldSave({ version: 1, copper: 500, lastTickAt: 1000 }) as { version: number; copper: number }
-    expect(upgraded.version).toBe(SAVE_VERSION)
-    expect(upgraded.copper).toBe(500)
-  })
-
-  it('upgrades the same old save the same way every time (the seeded map and mail come out alike)', () => {
-    const oldSave = { version: 1, copper: 500, lastTickAt: 123_456 }
-    expect(upgradeOldSave(oldSave)).toEqual(upgradeOldSave(oldSave))
+  it('leaves a save from before the fresh start (version 33 or older) at its old version', () => {
+    expect(upgradeOldSave({ version: 33, copper: 5 })).toEqual({ version: 33, copper: 5 })
+    expect(upgradeOldSave({ version: 1, copper: 5 })).toEqual({ version: 1, copper: 5 })
   })
 })

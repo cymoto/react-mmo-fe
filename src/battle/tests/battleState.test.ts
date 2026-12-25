@@ -70,6 +70,27 @@ describe('withResult and afterHurt', () => {
   })
 })
 
+describe('withResult with a unit that must survive', () => {
+  const leader = { ...mira, mustSurvive: true }
+
+  it('is lost as soon as a unit that must survive falls, even with others still standing', () => {
+    expect(withResult(makeTestBattle([{ ...leader, hp: 0 }, bram, skeleton])).result).toBe('lost')
+  })
+
+  it('is lost, not won, when they fall in the same blow as the last enemy', () => {
+    expect(withResult(makeTestBattle([{ ...leader, hp: 0 }, bram, { ...skeleton, hp: 0 }])).result).toBe('lost')
+  })
+
+  it('goes on while they stand, whoever else falls', () => {
+    expect(withResult(makeTestBattle([leader, { ...bram, hp: 0 }, skeleton])).result).toBe('fighting')
+  })
+
+  it('says the battle is lost when they fall', () => {
+    const fallen = { ...leader, hp: 0 }
+    expect(afterHurt(makeTestBattle([fallen, bram, skeleton]), fallen).log).toEqual(['Mira falls.', 'Mira has fallen. The battle is lost.'])
+  })
+})
+
 describe('withResult with a cart or doors', () => {
   const cart = structureUnit('cart', 'cart', { x: 3, y: 3 })
   const door = structureUnit('door', 'door-1', { x: 4, y: 3 }, 1)

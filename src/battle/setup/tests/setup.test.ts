@@ -53,7 +53,9 @@ describe('createBattle', () => {
     const full = Array.from({ length: MAX_PARTY }, (_, i) => makeTestAdventurer({ id: `a${i + 1}`, name: `a${i + 1}` }))
     const battle = battleFor({ party: full, hp: Object.fromEntries(full.map((a) => [a.id, 10])) })
     const party = battle.units.filter((unit) => unit.side === 'party')
-    expect(PARTY_TILES).toHaveLength(MAX_PARTY)
+    // One spot more than the biggest party: the player's own character goes on top of it.
+    expect(PARTY_TILES).toHaveLength(MAX_PARTY + 1)
+    expect(new Set(PARTY_TILES.map((tile) => `${tile.x},${tile.y}`)).size).toBe(MAX_PARTY + 1)
     expect(party).toHaveLength(MAX_PARTY)
     expect(new Set(party.map((unit) => `${unit.tile.x},${unit.tile.y}`)).size).toBe(MAX_PARTY)
     expect(party.every((unit) => unit.tile.x <= 1)).toBe(true)

@@ -16,6 +16,7 @@ import { findAdventurer, newAdventurer, withoutAdventurer, type Adventurer } fro
 import type { GameState } from '../core/gameState'
 import { RECRUIT_NAMES } from './names'
 import { rollHeroLook } from './heroLook'
+import { isPlayerHero } from './playerCharacter'
 import { SeededDice } from '../core/random'
 import { STAT_NAMES, statTotal, type Stats } from './stats'
 import { ROSTER_SLOTS, RECRUITS_PER_REFRESH, INN_REFRESH_MS, STARTING_STAT_MIN, STARTING_STAT_MAX, COPPER_PER_STAT_POINT } from '../config/adventurers'
@@ -118,7 +119,12 @@ export function recruitPrice(recruit: Adventurer): number {
 
 /** True when the roster has no free slot. */
 export function isRosterFull(state: GameState): boolean {
-  return state.adventurers.length >= ROSTER_SLOTS
+  return rosterSlotsUsed(state) >= ROSTER_SLOTS
+}
+
+/** How many roster slots are taken: everyone you've hired. Your own character comes on top and takes no slot. */
+export function rosterSlotsUsed(state: GameState): number {
+  return state.adventurers.filter((adventurer) => !isPlayerHero(state, adventurer.id)).length
 }
 
 /**
@@ -143,11 +149,11 @@ function canHire(state: GameState, recruit: Adventurer): boolean {
 
 /**
  * Lets an adventurer go: their gear goes back to the stash, then they leave the roster.
- * Nobody can be let go while they're away on a quest.
+ * Nobody can be let go while they're away on a quest, and your own character never can.
  */
 export function dismissAdventurer(state: GameState, action: DismissAdventurerAction): GameState {
   const adventurer = findAdventurer(state.adventurers, action.adventurer)
-  if (!adventurer || isOnQuest(state, adventurer.id)) return state
+  if (!adventurer || isOnQuest(state, adventurer.id) || isPlayerHero(state, adventurer.id)) return state
   const withGearBack = returnAllGear(state, adventurer)
   return { ...withGearBack, adventurers: withoutAdventurer(withGearBack.adventurers, adventurer.id) }
 }

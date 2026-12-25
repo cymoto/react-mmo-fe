@@ -21,9 +21,10 @@ function spot(x: number, y: number): Tile {
 
 /**
  * Where adventurers start, in party order: one spot for each of the MAX_PARTY
- * (8) members. The first four stand in the front column (x 1), the next four
- * just behind them (x 0), all on the four middle rows. (The Info tab's battle
- * playground uses these too.)
+ * (8) members, plus one for the player's own character, who goes on top of them.
+ * The first four stand in the front column (x 1), the next four just behind them
+ * (x 0), all on the four middle rows; the ninth stands behind, one row above.
+ * (The Info tab's battle playground uses these too.)
  */
 const PARTY_FRONT_COLUMN = 1
 const PARTY_BACK_COLUMN = 0
@@ -36,6 +37,7 @@ export const PARTY_TILES: Tile[] = [
   spot(PARTY_BACK_COLUMN, 3),
   spot(PARTY_BACK_COLUMN, 1),
   spot(PARTY_BACK_COLUMN, 4),
+  spot(PARTY_BACK_COLUMN, 0),
 ]
 /** The enemies' two starting columns: the last column (the boss and some minions) and the one before it. */
 const BACK_COLUMN = MAP_COLS - 1

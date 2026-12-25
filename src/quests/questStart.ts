@@ -19,7 +19,8 @@ import { STORY } from './story/library'
 import type { StoryLibrary } from './story/types'
 
 /**
- * Starts a quest from the board with the picked adventurers, and sets up the first stop.
+ * Starts a quest from the board with the picked adventurers (and your own character,
+ * who always goes), and sets up the first stop.
  * Nothing changes if a quest is already under way, the quest isn't on the board,
  * or the party is empty, too big, has someone twice or someone not hired.
  */
@@ -27,8 +28,9 @@ export function startQuest(state: GameState, action: StartQuestAction, library: 
   const offer = state.questOffers.find((quest) => quest.id === action.offer)
   if (state.activeQuest || !offer || !isValidParty(state, action.party)) return state
 
+  const party = partyWithYou(state, action.party)
   const { state: kingdomWithoutSupplies, supplies } = takeSuppliesForQuest(state)
-  const firstStop = setUpEventStop(questAtTheGate(state, offer, action.party, supplies), state, library)
+  const firstStop = setUpEventStop(questAtTheGate(state, offer, party, supplies), state, library)
   return {
     ...kingdomWithoutSupplies,
     activeQuest: firstStop,
@@ -38,12 +40,26 @@ export function startQuest(state: GameState, action: StartQuestAction, library: 
   }
 }
 
-/** A party of 1 to MAX_PARTY different adventurers, all of them hired. */
-export function isValidParty(state: GameState, party: readonly string[]): boolean {
+/**
+ * True for a picked party of different, hired adventurers, with at most MAX_PARTY
+ * of them besides your own character, and at least one going in all (you count).
+ */
+export function isValidParty(state: GameState, picked: readonly string[]): boolean {
   // A Set keeps one of each id, so it's smaller than the list when someone is in it twice.
-  const allDifferent = new Set(party).size === party.length
-  const allHired = party.every((id) => findAdventurer(state.adventurers, id))
-  return party.length >= 1 && party.length <= MAX_PARTY && allDifferent && allHired
+  const allDifferent = new Set(picked).size === picked.length
+  const allHired = picked.every((id) => findAdventurer(state.adventurers, id))
+  const others = picked.filter((id) => id !== state.playerHeroId)
+  return partyWithYou(state, picked).length >= 1 && others.length <= MAX_PARTY && allDifferent && allHired
+}
+
+/**
+ * Who really goes: your own character first (they go on every quest), then the picked
+ * heroes. You're never in it twice, even if picked too. With no character yet, just the picks.
+ */
+export function partyWithYou(state: GameState, picked: readonly string[]): string[] {
+  const you = state.playerHeroId
+  if (you === null || !findAdventurer(state.adventurers, you)) return [...picked]
+  return [you, ...picked.filter((id) => id !== you)]
 }
 
 /** The quest before its first stop: the party at full HP, nothing met yet, carrying these supplies. */

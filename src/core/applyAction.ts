@@ -17,6 +17,7 @@ import { payAwayEarnings, payIncome } from '../economy/timePassing'
 import { buyGear, equipGear, unequipGear } from '../gear/armory'
 import { dismissAdventurer, hireRecruit, refreshInnIfDue } from '../heroes/inn'
 import { learnSpell } from '../heroes/spellbook'
+import { createCharacter } from '../heroes/playerCharacter'
 import { buyAttributePoint, chooseDeity, respec, spendAttributePoint } from '../heroes/temple'
 import { buyBuilding, nameKingdom, setStockpile } from '../map/mapActions'
 import { buyTroop, setEscort, upgradeGarrison } from '../map/garrison/garrisonActions'
@@ -60,6 +61,9 @@ export function applyAction(state: GameState, action: Action): GameState {
     // The temporary test button (testResources.ts)
     case 'addTestResources':
       return addTestResources(state)
+    // Your own character (heroes/playerCharacter.ts)
+    case 'createCharacter':
+      return createCharacter(state, action)
     // The inn (heroes/inn.ts)
     case 'hireRecruit':
       return hireRecruit(state, action)

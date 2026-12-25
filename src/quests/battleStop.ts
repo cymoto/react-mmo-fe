@@ -27,11 +27,13 @@ export function isBattleStop(stopIndex: number, stops: number): boolean {
 /**
  * Sets up the quest's battle with the quest's dice. The notes events left
  * for the fight are used up, so a later battle wouldn't get them again.
+ * `playerHeroId` is your own character (or null): the battle is lost if they fall.
  */
-export function withBattle<Q extends QuestBetweenStops>(quest: Q, roster: readonly Adventurer[], library: StoryLibrary): Q {
+export function withBattle<Q extends QuestBetweenStops>(quest: Q, roster: readonly Adventurer[], library: StoryLibrary, playerHeroId: string | null = null): Q {
   const dice = new SeededDice(quest.seed)
   const battle = createBattle({
     party: partyAdventurers(quest.party, roster),
+    mustSurvive: playerHeroId,
     hp: quest.hp,
     statBonus: quest.statBonus,
     villain: quest.villain,
@@ -85,9 +87,19 @@ export function hpAfterBattle(questHp: Record<string, number>, battle: Battle): 
   return hp
 }
 
-/** The lines shown after the battle: "You beat the Bone Abbot!" and who fell, or "The party fell to ..." for a loss. */
+/**
+ * The lines shown after the battle: "You beat the Bone Abbot!" and who fell, or for a loss
+ * "<your character> has fallen. The quest has failed." (when they fell) or "The party fell to ...".
+ */
 export function battleOutcome(battle: Battle, villain: string): string[] {
+  const fallenLeader = battle.units.find((unit) => unit.mustSurvive && unit.hp <= 0)
+  if (battle.result === 'lost' && fallenLeader) return [questFailedLine(fallenLeader.name)]
   if (battle.result === 'lost') return [`The party fell to ${villain}.`]
   const fallen = battle.units.filter((unit) => unit.side === 'party' && unit.hp <= 0).map((unit) => `${unit.name} fell in the battle.`)
   return [`You beat ${villain}!`, ...fallen]
+}
+
+/** The line that ends a quest when your own character falls: "Rook has fallen. The quest has failed." */
+export function questFailedLine(heroName: string): string {
+  return `${heroName} has fallen. The quest has failed.`
 }

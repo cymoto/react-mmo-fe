@@ -109,7 +109,7 @@ myEffect: {
 ```
 
 1. Write a failing test in `src/quests/story/consequences/tests/` first.
-2. Add the entry. If it changes the next battle, add a field to `NextFight` in `src/quests/story/context.ts`, read it in `src/battle/setup/setup.ts`, add a line for it in `consequences/nextFightSummary.ts`, and bump the save version with an upgrade (see `src/core/saving/saveUpgrades.ts`).
+2. Add the entry. If it changes the next battle, add a field to `NextFight` in `src/quests/story/context.ts`, read it in `src/battle/setup/setup.ts`, add a line for it in `consequences/nextFightSummary.ts`, and bump the save version with an upgrade step (see `src/core/saving/saveUpgrades.ts`).
 3. Add a row to the table above, and use it in `events.json`.
 
 Added here, not in Quest: choices where the party helps travellers (the wounded stranger, the merchant stuck in the mud, the lost pilgrims) give the quest the tag `helped_travellers`. A party that comes home with it makes a village grateful for a while (see `src/map/villageMoods.ts`).

@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import { ArmoryScreen } from './armory/ArmoryScreen'
 import { BarracksScreen } from './barracks/BarracksScreen'
+import { CharacterMakerScreen } from './characterMaker/CharacterMakerScreen'
 import { HomeScreen } from './home/HomeScreen'
 import { InnScreen } from './inn/InnScreen'
 import { MagicAcademyScreen } from './magicAcademy/MagicAcademyScreen'
@@ -20,12 +21,14 @@ import { useGame, type Game } from './useGame'
 /**
  * The whole page: the title, the tab bar and the current screen.
  * useGame (see useGame.ts) holds the game for the whole page; every screen gets it as `game`.
+ * A new game has no character yet, so it shows the character maker (with no tabs) until you've made one.
  */
 export function App() {
   const game = useGame()
   // useState remembers which tab is open. Changing it redraws the page with the new screen.
   const [screen, setScreen] = useState<ScreenName>('Home')
 
+  if (game.state.playerHeroId === null) return <NewGamePage game={game} />
   return (
     <main className="page">
       <header className="header">
@@ -37,6 +40,21 @@ export function App() {
       {/* The screen's pixel-art scene sits behind its panel (see index.css, .screen-art). */}
       <div className="screen-art" style={screenArtStyle(screen)}>
         <CurrentScreen screen={screen} game={game} onPick={setScreen} />
+      </div>
+    </main>
+  )
+}
+
+/** The page for a new game: the title and save bar as usual, then the character maker in place of the tabs. */
+function NewGamePage({ game }: { game: Game }) {
+  return (
+    <main className="page">
+      <header className="header">
+        <h1>idle.cycat.dev</h1>
+        <SaveBar cloud={game.cloud} />
+      </header>
+      <div className="screen-art" style={screenArtStyle('Home')}>
+        <CharacterMakerScreen game={game} />
       </div>
     </main>
   )
