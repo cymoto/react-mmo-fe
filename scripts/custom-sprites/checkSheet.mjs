@@ -11,8 +11,14 @@
 /** The 8 bytes every PNG file starts with. */
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 
-/** The folders that hold layer, enemy and effect sheets; each is also the layout list naming that folder's sheets. */
-const FOLDERS = ['armor', 'weapons', 'enemies', 'effects']
+/**
+ * The folders that hold sheets, and the layout list naming each folder's sheets:
+ * the layers and enemies and effects (each listed under its own folder's name), and the
+ * heroes' own looks: bald bodies (body/, listed as "bodies"), hair (hair/) and armor
+ * with no head cover (hero-armor/, listed as "heroArmor").
+ */
+const LAYOUT_LISTS = { armor: 'armor', weapons: 'weapons', enemies: 'enemies', effects: 'effects', body: 'bodies', hair: 'hair', 'hero-armor': 'heroArmor' }
+const FOLDERS = Object.keys(LAYOUT_LISTS)
 
 /**
  * A PNG's width and height, or null if the bytes aren't a PNG.
@@ -27,7 +33,7 @@ export function pngSize(bytes) {
 
 /** The ids in one of the layout's lists. Weapons are listed as { id, row } and effects as { id, size, frames }; the rest are plain ids. */
 function idsIn(layout, folder) {
-  return (layout[folder] ?? []).map((entry) => (typeof entry === 'string' ? entry : entry.id))
+  return (layout[LAYOUT_LISTS[folder]] ?? []).map((entry) => (typeof entry === 'string' ? entry : entry.id))
 }
 
 /** Every sheet the layout knows about, like "body.png" and "armor/plate-armor.png". */
@@ -67,7 +73,7 @@ function unknownNameProblem(layout, file) {
     const names = idsIn(layout, folder).map((id) => `${id}.png`)
     return `is not the name of a sheet. Known ${folder} sheets: ${names.join(', ') || '(none yet)'}`
   }
-  return 'is not the name of a sheet. Sheets go in custom/ (body.png) or custom/armor/, custom/weapons/, custom/enemies/, custom/effects/ named after a sheet in layout.json'
+  return `is not the name of a sheet. Sheets go in custom/ (body.png) or ${FOLDERS.map((name) => `custom/${name}/`).join(', ')} named after a sheet in layout.json`
 }
 
 /** Why a sheet's size is wrong, spelling out the grid it should follow. */

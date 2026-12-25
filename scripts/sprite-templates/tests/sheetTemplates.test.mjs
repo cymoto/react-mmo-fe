@@ -12,6 +12,8 @@ import {
   enemyKindTemplate,
   enemyRowsOf,
   faint,
+  hairStyleOf,
+  heroLookTemplate,
   templateFiles,
 } from '../sheetTemplates.mjs'
 
@@ -100,6 +102,27 @@ describe('templateFiles', () => {
   })
 })
 
+describe('hero look templates', () => {
+  const WITH_LOOKS = { ...SMALL_LAYOUT, heroRows: ['idle', 'walk', 'swing', 'shoot-bow', 'shoot-gun', 'cast'], bodies: ['male-pale'], hair: ['bob-teal', 'bob-pink', 'middle-part-red'], heroArmor: ['plate-armor'] }
+
+  it('takes the style from a hair sheet id (the color is the last word)', () => {
+    expect(hairStyleOf('bob-teal')).toBe('bob')
+    expect(hairStyleOf('middle-part-red')).toBe('middle-part')
+  })
+
+  it('names one template per hero body, per hair style (not per color) and per hero armor, plus the hair template', () => {
+    const names = templateFiles(WITH_LOOKS).map((file) => file.path)
+    expect(names).toEqual(expect.arrayContaining(['hair-template.png', 'hair-template-guide.png', 'body/male-pale.png', 'hair/bob.png', 'hair/middle-part.png', 'hero-armor/plate-armor.png']))
+    expect(names.filter((name) => name.startsWith('hair/'))).toHaveLength(2)
+  })
+
+  it('is the size of a hero sheet, with a label in the first frame', () => {
+    const grid = heroLookTemplate(WITH_LOOKS, ['HAIR'], null)
+    expect(sizeOf(grid)).toEqual({ width: 192, height: 288 })
+    expect(grid.slice(0, 10).flatMap((line) => line.slice(0, 48))).toContain(LABEL_COLOR)
+  })
+})
+
 describe('fromPng', () => {
   it('reads back what toPng wrote', () => {
     const grid = [[null, '#ff000080'], ['#00ff00', null]]
@@ -128,6 +151,14 @@ describe('the templates on disk', () => {
   it('has a hero template with every hero row, and every weapon row is a hero row', () => {
     expect(sizeOnDisk('hero-template.png')).toEqual({ width: 192, height: 48 * LAYOUT.heroRows.length })
     for (const weapon of LAYOUT.weapons) for (const row of weapon.rows) expect(LAYOUT.heroRows).toContain(row)
+  })
+
+  it('has a template of the right size for every hero body, every hair style and every hero armor sheet', () => {
+    const heroSize = { width: 192, height: 48 * LAYOUT.heroRows.length }
+    for (const id of LAYOUT.bodies) expect([id, sizeOnDisk(`body/${id}.png`)]).toEqual([id, heroSize])
+    for (const style of new Set(LAYOUT.hair.map(hairStyleOf))) expect([style, sizeOnDisk(`hair/${style}.png`)]).toEqual([style, heroSize])
+    for (const id of LAYOUT.heroArmor) expect([id, sizeOnDisk(`hero-armor/${id}.png`)]).toEqual([id, heroSize])
+    expect(sizeOnDisk('hair-template.png')).toEqual(heroSize)
   })
 
   it('has the plain enemy template at the plain enemy size', () => {

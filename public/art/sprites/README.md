@@ -29,26 +29,39 @@ laid out in a grid like a comic strip.
 - Plan on about **5 frames a second** (each frame shows for about 0.2 seconds), so one
   row is a bit under a second long.
 
-### Layers (heroes only)
+### Layers (heroes, troops and bandits)
 
-A hero is **three sheets stacked on top of each other**, like paper cut-outs:
+Garrison troops and bandits are **three sheets stacked on top of each other**, like paper cut-outs:
 
 | Bottom to top | Sheet | What's on it |
 | --- | --- | --- |
-| 1 (bottom) | `body.png` | A plain person: skin, hair, plain clothes. Every hero uses it. |
+| 1 (bottom) | `body.png` | A plain person: skin, hair, plain clothes. Every troop and bandit uses it. |
 | 2 (middle) | `armor/<id>.png` | Just the armor (and its helmet or hood), nothing else. |
 | 3 (top) | `weapons/<id>.png` | Just the weapon, held in the hand. |
 
-So a hero in plate armor with a short sword is `body.png`, then `armor/plate-armor.png` on top,
+So a guard in plate armor with a short sword is `body.png`, then `armor/plate-armor.png` on top,
 then `weapons/short-sword.png` on top of that. Because they're stacked, **every layer must be
 drawn in exactly the same pose, frame by frame**, or the armor slides off the body and the
 sword floats away from the hand. The templates show you the pose for every frame.
 
-Garrison troops and bandits are drawn the same way as heroes: the body, their armor (or outfit),
-then their weapon.
+**Heroes** (the adventurers from the inn) have their own look (n: "I wanna see their face + hair
+at all times"), so they're stacked from their own sheets:
 
-Leave a layer see-through anywhere it shouldn't cover the one below. For example, an armor
-sheet with an open helmet leaves the face empty so the body's face shows through.
+| Bottom to top | Sheet | What's on it |
+| --- | --- | --- |
+| 1 (bottom) | `body/<gender>-<skin>.png` | A **bald** person with a man's or a woman's face, in one skin tone: `male-pale`, `male-tan`, `male-brown`, `female-pale`, `female-tan`, `female-brown`. |
+| 2 | `hero-armor/<id>.png` | The armor with **no helmet, hood or face cover**, so the face and hair always show (plate keeps its neck guard, robes and the padded vest a collar, the combat suit its neck wrap). Same stats as the normal armor. |
+| 3 | `hair/<style>-<color>.png` | Just the hair, following the head in every frame. It goes over the armor, so long hair and braids hang down over the back. |
+| 4 (top) | `weapons/<id>.png` | The same weapon sheets everyone uses. |
+
+Hair styles: `short`, `spiky`, `flattop` (men) and `ponytail`, `braid`, `bob`, `middle-part`, `long`
+(women). Colors: `pink`, `teal`, `red`, `brown`, `black`, `white`, `blonde`. So a woman with
+a teal bob is `hair/bob-teal.png`. The looks themselves (and their colors) are in
+[`src/config/heroLooks.ts`](../../../src/config/heroLooks.ts); the inn picks one for each new hero.
+Troops and bandits keep `body.png` and `armor/<id>.png`, helmets and hoods included.
+
+Leave a layer see-through anywhere it shouldn't cover the one below. For example, a hero armor
+sheet leaves the head empty so the body's face shows through, and a hair sheet leaves the face empty.
 
 ### Enemies
 
@@ -62,7 +75,7 @@ Draw the enemy, its clothes and its weapon all together.
 Every frame is **48 x 48 pixels**. There are always **4 frames across**, so every sheet is
 **192 pixels wide** (4 x 48). How tall it is depends on how many rows it has.
 
-### Hero sheets (body, armor, weapons): 192 x 288 pixels, 6 rows
+### Hero sheets (bodies, armor, hair, weapons): 192 x 288 pixels, 6 rows
 
 | Row | Pixels from the top | Name | What it shows |
 | --- | --- | --- | --- |
@@ -115,6 +128,11 @@ Use these. They're made to be painted over.
 | [`templates/enemy-template-guide.png`](templates/enemy-template-guide.png) | big | The enemy marks 4 times bigger, with labels. |
 | [`templates/enemies/<id>.png`](templates/enemies/) | that enemy's sheet size | **One per enemy** (`lich.png`, `dragon.png`, ...). The exact size and rows of that enemy's sheet (the dragon's has its 3rd `breathe` row), the guide lines, and the current placeholder drawn faintly underneath to trace over. The row names and the enemy's name are written in the first frame. |
 | [`templates/effects/<id>.png`](templates/effects/) | that effect's sheet size | **One per effect** (`arrow.png`, `fireball.png`, ...), the same way: exact size, frame edges, a dotted cross through the middle of each frame, and the placeholder faint underneath. |
+| [`templates/hair-template.png`](templates/hair-template.png) | 192 x 288 | The hero marks plus the **head**: its outline (the bodies are bald), a dot in its middle that sinks a pixel when the hero bobs, and the eye, which hair must never cover. Use it for a new hair sheet. |
+| [`templates/hair-template-guide.png`](templates/hair-template-guide.png) | big | The hair marks 4 times bigger, with labels. |
+| [`templates/body/<gender>-<skin>.png`](templates/body/) | 192 x 288 | **One per hero body**, with that body faint underneath. |
+| [`templates/hair/<style>.png`](templates/hair/) | 192 x 288 | **One per hair style** (the head marks, with that style faint underneath). Draw each color as its own sheet. |
+| [`templates/hero-armor/<id>.png`](templates/hero-armor/) | 192 x 288 | **One per hero armor**, with the open-faced armor faint underneath. |
 | [`templates/effect-16.png`](templates/effect-16.png), [`-24`](templates/effect-24.png), [`-32`](templates/effect-32.png), [`-48`](templates/effect-48.png) | 64 x 16, 96 x 24, 128 x 32, 192 x 48 | A blank effect sheet of each frame size, for a brand new effect. |
 
 For an enemy or an effect, use its own template from `templates/enemies/` or `templates/effects/`:
@@ -264,30 +282,35 @@ Your PNG must follow every one of these, or it'll look wrong in the game:
 
 | Kind | Put your file here | Size |
 | --- | --- | --- |
-| Body (every hero) | `public/art/sprites/custom/body.png` | 192 x 288 |
-| Armor | `public/art/sprites/custom/armor/<id>.png` | 192 x 288 |
+| Body (troops and bandits) | `public/art/sprites/custom/body.png` | 192 x 288 |
+| Hero body (bald, one per gender and skin) | `public/art/sprites/custom/body/<gender>-<skin>.png` | 192 x 288 |
+| Hair (heroes, one per style and color) | `public/art/sprites/custom/hair/<style>-<color>.png` | 192 x 288 |
+| Hero armor (no helmet or hood) | `public/art/sprites/custom/hero-armor/<id>.png` | 192 x 288 |
+| Armor (troops and bandits) | `public/art/sprites/custom/armor/<id>.png` | 192 x 288 |
 | Weapon | `public/art/sprites/custom/weapons/<id>.png` | 192 x 288 |
 | Enemy | `public/art/sprites/custom/enemies/<id>.png` | 192 x 96 (the dragon: 192 x 144) |
 | Effect (arrows, spells, slashes) | `public/art/sprites/custom/effects/<id>.png` | depends on the effect, see section 8 |
 
-Create the `armor`, `weapons`, `enemies` or `effects` folder inside `custom/` if it isn't there yet.
+Create the `armor`, `weapons`, `enemies`, `effects`, `body`, `hair` or `hero-armor` folder inside `custom/` if it isn't there yet.
 A custom file always wins over the placeholder with the same name. You only need to make the
 ones you want to replace; everything else keeps its placeholder.
 
 ### Every name you can use
 
 **Armor** (`custom/armor/`). The last five are never sold: bandits and the pirate troop wear them.
+The first eight are the armory's armor as troops wear it (with helmets and hoods). Heroes wear the
+same eight from `custom/hero-armor/` (same names), drawn with no helmet, hood or face cover.
 
 | File name | Who wears it |
 | --- | --- |
-| `chain-mail.png` | heroes (bought at the armory) and some troops |
-| `cleric-robes.png` | heroes (bought at the armory) and some troops |
-| `combat-suit.png` | heroes (bought at the armory) and some troops |
-| `leather-armor.png` | heroes (bought at the armory) and some troops |
-| `mage-robe.png` | heroes (bought at the armory) and some troops |
-| `padded-vest.png` | heroes (bought at the armory) and some troops |
-| `plate-armor.png` | heroes (bought at the armory) and some troops |
-| `scholar-robes.png` | heroes (bought at the armory) and some troops |
+| `chain-mail.png` | troops (heroes: `hero-armor/chain-mail.png`) |
+| `cleric-robes.png` | troops (heroes: `hero-armor/cleric-robes.png`) |
+| `combat-suit.png` | troops (heroes: `hero-armor/combat-suit.png`) |
+| `leather-armor.png` | troops (heroes: `hero-armor/leather-armor.png`) |
+| `mage-robe.png` | troops (heroes: `hero-armor/mage-robe.png`) |
+| `padded-vest.png` | troops (heroes: `hero-armor/padded-vest.png`) |
+| `plate-armor.png` | troops (heroes: `hero-armor/plate-armor.png`) |
+| `scholar-robes.png` | troops (heroes: `hero-armor/scholar-robes.png`) |
 | `bandit-jerkin.png` | bandits (a ragged jerkin, a bandana over the face) |
 | `bandit-scout-wrap.png` | bandits (a hooded scout's wrap) |
 | `bandit-scrap-mail.png` | bandits (scrap mail) |
@@ -361,8 +384,16 @@ The same list is in [`layout.json`](layout.json) under `"weapons"` (`row` and `r
 | `undead_knight.png` |
 | `wraith.png` |
 
-The game's full list is in [`layout.json`](layout.json) (`armor`, `weapons`, `enemies`). When a
-new item is added to the game, it shows up there.
+**Hero bodies** (`custom/body/`): `male-pale.png`, `male-tan.png`, `male-brown.png`,
+`female-pale.png`, `female-tan.png`, `female-brown.png`. Bald: the hair is its own sheet.
+
+**Hair** (`custom/hair/`): `<style>-<color>.png`, every style in every color, like `ponytail-pink.png`
+or `middle-part-blonde.png` (56 in all, listed in `layout.json` under `hair`). Draw the hair alone,
+around the head (see `templates/hair-template.png`), and leave the face see-through.
+
+The game's full list is in [`layout.json`](layout.json) (`armor`, `weapons`, `enemies`, `bodies`,
+`hair`, `heroArmor`). When a new item is added to the game, it shows up there. `heads` in it says
+where the middle of the head is in every hero frame (like `hands` for the hands).
 
 ---
 
@@ -596,6 +627,13 @@ drawing script too (`scripts/sprites/effects/<name>.mjs`, `frames`), run
   `scripts/sprites/armor/`, `weapons/`, `enemies/` or `effects/` (shared bits in each folder's `parts/`),
   found by the script by itself: to add one, copy a file there and run the script again. An enemy file
   whose `rows` has more than idle and attack gets extra rows (the dragon's `breathe`).
+- The heroes' looks: `scripts/sprites/body.mjs` also draws the bald hero bodies (`heroBodyDrawer(gender, skin)`,
+  a man's and a woman's face), `scripts/sprites/hair.mjs` draws every hair style (one function each, around
+  the head joint), and every armor file that exports `forHeroes` is drawn a second time with
+  `{ headCover: false }` into `hero-armor/`. The skin and hair colors are copied from `src/config/heroLooks.ts`
+  into `scripts/sprites/heroLooks.mjs` (a test checks they match). The sheet ids are made by
+  `src/sprites/heroLookSheets.ts` (`heroBodySheetId`, `hairSheetId`); the sheet kinds are `body` (with an id),
+  `hair` and `heroArmor` in `src/sprites/spriteSheets.ts`.
 - Add `--preview` (`node scripts/draw-sprite-sheets.mjs --preview`) to also write an animated GIF of every
   sheet to `/tmp/sprite-preview/` (or `SPRITE_PREVIEW_DIR`). It needs ImageMagick's `convert`; the code is in
   `scripts/sprites/preview-gif.mjs`. The Info tab's Animations page plays every sheet in the game too.

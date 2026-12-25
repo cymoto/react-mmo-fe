@@ -11,13 +11,16 @@
  * Every plate is its own shape, so each gets its own shading and dark edge line
  * (see scripts/pixel-canvas.mjs), which is what makes the plates read as separate pieces.
  *
- * Each armor file exports `id` (the armor's gear id) and `draw(canvas, pose, row)`.
+ * Each armor file exports `id` (the armor's gear id) and `draw(canvas, pose, row, options)`.
+ * `forHeroes` means heroes can wear it, so it also gets a hero sheet (hero-armor/<id>.png)
+ * drawn with `{ headCover: false }`: no great helm, only the neck guard, so the hero's face and hair show.
  * scripts/draw-sprite-sheets.mjs finds every file in this folder by itself.
  */
 import { bend, joints, material, tintMat } from '../frame.mjs'
 import { drawInBodyOrder } from './parts/layers.mjs'
 
 export const id = 'plate-armor'
+export const forHeroes = true
 
 const STEEL = material('#b8c0cc')
 const TRIM = material('#d4a72c')
@@ -28,7 +31,7 @@ const VISOR = material('#1b1f2a')
 const EYE_GLINT = '#7dd3fc'
 const SHINE = '#ffffff'
 
-export function draw(canvas, pose) {
+export function draw(canvas, pose, row, { headCover = true } = {}) {
   const j = joints(pose)
   drawInBodyOrder(pose, {
     backLeg: () => plateLeg(canvas, j.backHip, pose.feet[1], BACK_LIMBS),
@@ -43,7 +46,7 @@ export function draw(canvas, pose) {
       // A little lighter than the breastplate, so it stands out in front of it.
       pauldron(canvas, [j.frontShoulder[0] + 2, j.frontShoulder[1]], tintMat(STEEL, 0.15))
     },
-    head: () => greatHelm(canvas, j.head),
+    head: () => (headCover ? greatHelm(canvas, j.head) : openGorget(canvas, j.head)),
   })
 }
 
@@ -131,4 +134,13 @@ function greatHelm(canvas, [hx, hy]) {
   canvas.rect(hx - 9, hy + 6, hx + 9, hy + 6, TRIM, { edge: false })
   // A shine on the top left of the dome.
   canvas.dots([[hx - 6, hy - 6], [hx - 5, hy - 6], [hx - 6, hy - 5], [hx - 7, hy - 4]], SHINE)
+}
+
+/**
+ * The neck guard (gorget) alone, for the heroes' plate (no helm): sat a little lower
+ * than under the helm so it stops under the chin, with a gold rim along its top.
+ */
+function openGorget(canvas, [hx, hy]) {
+  canvas.polygon([[hx - 8, hy + 8.5], [hx + 8, hy + 8.5], [hx + 9.5, hy + 11], [hx - 9.5, hy + 11]], tintMat(STEEL, -0.1))
+  canvas.rect(hx - 7, hy + 9, hx + 7, hy + 9, TRIM, { edge: false })
 }

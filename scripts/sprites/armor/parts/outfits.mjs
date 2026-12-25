@@ -15,6 +15,9 @@ import { fittedArm, fittedLeg, robeSleeve, shoulderPad } from './limbs.mjs'
 /**
  * Fitted armor. `options`:
  * - head(canvas, headPoint): draws the hood or helmet.
+ * - headCover: false leaves the hood or helmet off, so the face and hair show (the
+ *   heroes' sheets, hero-armor/<id>.png). Then openHead(canvas, headPoint), if given,
+ *   draws what's left round the neck instead (a collar, a neck wrap).
  * - chestDetails(canvas, pose): draws stripes, straps or a belt over the chest piece.
  * - boots, gloves, pads: materials for the boots, hands and shoulder pads (the main colour if left out).
  * - sleeves, legs: materials for the arms and legs, for mismatched clothes (the main colour if left out).
@@ -23,7 +26,7 @@ import { fittedArm, fittedLeg, robeSleeve, shoulderPad } from './limbs.mjs'
  * - slim: true for a tight-fitting suit: thinner limbs and a chest no wider than the body's.
  */
 export function drawSuit(canvas, pose, look, options) {
-  const { head, chestDetails, boots = look.main, gloves = look.main, sleeves = look.main, legs = look.main, pads, frontShade = -0.15, backShade = -0.25, slim = false } = options
+  const { head, headCover = true, openHead, chestDetails, boots = look.main, gloves = look.main, sleeves = look.main, legs = look.main, pads, frontShade = -0.15, backShade = -0.25, slim = false } = options
   const j = joints(pose)
   const fit = { slim }
   drawInBodyOrder(pose, {
@@ -38,7 +41,7 @@ export function drawSuit(canvas, pose, look, options) {
       if (pads) shoulderPad(canvas, j.frontShoulder, pads)
       fittedArm(canvas, [j.frontShoulder[0], j.frontShoulder[1] + (pads ? 2 : 0)], pose.front, tintMat(sleeves, frontShade), gloves, fit)
     },
-    head: () => head(canvas, j.head),
+    head: () => (headCover ? head : openHead)?.(canvas, j.head),
   })
 }
 
@@ -57,15 +60,16 @@ export function belt(canvas, bob, trim, buckle) {
 /**
  * A long robe. `options.head` draws the hood. The robe has a stripe down the
  * front, a sash with a gem, fold lines and a trimmed hem.
+ * `headCover: false` leaves the hood off and draws `openHead` (a collar) instead, like drawSuit.
  */
-export function drawRobe(canvas, pose, look, { head }) {
+export function drawRobe(canvas, pose, look, { head, headCover = true, openHead }) {
   const j = joints(pose)
   drawInBodyOrder(pose, {
     // The back sleeve is plain and darker; the front one is a shade darker than the robe, so it shows up against it.
     backArm: () => robeSleeve(canvas, j.backShoulder, pose.back, tintMat(look.main, -0.3), tintMat(look.main, -0.3)),
     chest: () => robeSkirt(canvas, pose, look),
     frontArm: () => robeSleeve(canvas, j.frontShoulder, pose.front, tintMat(look.main, -0.18), look.trim),
-    head: () => head(canvas, j.head),
+    head: () => (headCover ? head : openHead)?.(canvas, j.head),
   })
 }
 

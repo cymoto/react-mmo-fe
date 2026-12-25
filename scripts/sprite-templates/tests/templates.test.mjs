@@ -3,8 +3,8 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { checkSheet } from '../../custom-sprites/checkSheet.mjs'
-import { POSES } from '../../sprites/frame.mjs'
-import { GROUND_Y, SHEET_COLORS, enemyGuide, enemyTemplate, heroGuide, heroTemplate } from '../templates.mjs'
+import { POSES, joints } from '../../sprites/frame.mjs'
+import { GROUND_Y, SHEET_COLORS, enemyGuide, enemyTemplate, hairGuide, hairTemplate, heroGuide, heroTemplate } from '../templates.mjs'
 import { toPng } from '../png.mjs'
 
 const LAYOUT = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'public', 'art', 'sprites', 'layout.json'), 'utf8'))
@@ -46,6 +46,25 @@ describe('heroTemplate', () => {
 
   it('would pass the sprite checker if saved as a body sheet', () => {
     expect(checkSheet(LAYOUT, 'body.png', toPng(heroTemplate())).problems).toEqual([])
+  })
+})
+
+describe('hairTemplate', () => {
+  it('is the size of a hero sheet and marks the middle of the head in every frame, where the poses put it', () => {
+    const grid = hairTemplate()
+    expect(sizeOf(grid)).toEqual({ width: 192, height: 288 })
+    LAYOUT.heroRows.forEach((row, r) =>
+      POSES[row].forEach((pose, c) => {
+        const [x, y] = joints(pose).head
+        expect(grid[r * 48 + y][c * 48 + x]).toBe(SHEET_COLORS.headMiddle)
+        expect(grid[r * 48 + y][c * 48 + x + 5]).toBe(SHEET_COLORS.eye)
+      }),
+    )
+  })
+
+  it('has a bigger guide with a solid background', () => {
+    expect(sizeOf(hairGuide()).width).toBeGreaterThan(192 * 4)
+    expect(hairGuide()[0][0]).not.toBeNull()
   })
 })
 

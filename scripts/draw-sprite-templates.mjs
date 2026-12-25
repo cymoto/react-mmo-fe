@@ -9,6 +9,10 @@
  *   rows like the dragon's "breathe" included), with that enemy's current
  *   placeholder drawn faintly underneath to trace over.
  * - effects/<id>.png: the same for every effect sheet.
+ * - hair-template.png and hair-template-guide.png: the hero marks plus the head's
+ *   outline, middle and eye in every frame, for drawing hair that follows the head.
+ * - body/<gender>-<skin>.png, hair/<style>.png and hero-armor/<id>.png: one per hero
+ *   body, hair style and hero armor sheet, with its placeholder faint underneath.
  * - effect-<size>.png: a blank template for each effect frame size.
  * Run it with:  node scripts/draw-sprite-templates.mjs
  * (scripts/draw-sprite-sheets.mjs runs it at the end, so the templates follow the placeholders.)
@@ -35,7 +39,7 @@ const layout = JSON.parse(readFileSync(join(SPRITES_DIR, 'layout.json'), 'utf8')
 const files = templateFiles(layout)
 
 // Clear the per-sheet folders first, so a removed enemy or effect doesn't leave an old template behind.
-for (const folder of ['enemies', 'effects']) rmSync(join(OUT_DIR, folder), { recursive: true, force: true })
+for (const folder of ['enemies', 'effects', 'body', 'hair', 'hero-armor']) rmSync(join(OUT_DIR, folder), { recursive: true, force: true })
 for (const { path, placeholder, draw } of files) {
   mkdirSync(dirname(join(OUT_DIR, path)), { recursive: true })
   writeFileSync(join(OUT_DIR, path), toPng(draw(readPlaceholder(placeholder))))
