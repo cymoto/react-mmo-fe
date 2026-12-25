@@ -3,7 +3,9 @@
  * Change a number here and the whole game picks it up.
  *
  * - name: shown on the map.
- * - firstCost: the price of the first one in a village, in copper (10,000 = 100 bronze).
+ * - firstCost: the price of the first one in a village, in copper: the base number
+ *   in priced(...) times PRICE_SCALE (5, see economy.ts), so priced(10_000) = 50,000 = 5 silver.
+ *   Only prices are scaled: perSecond (what it makes) is not.
  * - priceGrowth: each one after that in the same village costs this many
  *   times the last (1.15 = 15% more). Garrisons and stables double (2), so
  *   stacking lots of them in one village gets expensive fast.
@@ -14,13 +16,14 @@
  * A new building also needs adding to the BuildingKind list in src/map/resources.ts.
  */
 import type { BuildingInfo } from '../map/resources'
+import { priced } from './economy'
 
 export const BUILDINGS = {
-  copperMine: { name: 'Copper mine', firstCost: 10_000, priceGrowth: 1.15, makes: 'copper', perSecond: 1 },
-  alchemist: { name: 'Alchemist shop', firstCost: 15_000, priceGrowth: 1.15, makes: 'gunpowder', perSecond: 0.05 },
-  fletcher: { name: 'Fletcher', firstCost: 10_000, priceGrowth: 1.15, makes: 'arrows', perSecond: 0.1 },
-  mageOutpost: { name: 'Mage outpost', firstCost: 20_000, priceGrowth: 1.15, makes: 'crystals', perSecond: 0.1 },
-  temple: { name: 'Temple', firstCost: 15_000, priceGrowth: 1.15, makes: 'reverence', perSecond: 0.1 },
-  garrison: { name: 'Garrison', firstCost: 20_000, priceGrowth: 2, makes: null, perSecond: 0 },
-  stable: { name: 'Stable', firstCost: 15_000, priceGrowth: 2, makes: null, perSecond: 0 },
+  copperMine: { name: 'Copper mine', firstCost: priced(10_000), priceGrowth: 1.15, makes: 'copper', perSecond: 1 },
+  alchemist: { name: 'Alchemist shop', firstCost: priced(15_000), priceGrowth: 1.15, makes: 'gunpowder', perSecond: 0.05 },
+  fletcher: { name: 'Fletcher', firstCost: priced(10_000), priceGrowth: 1.15, makes: 'arrows', perSecond: 0.1 },
+  mageOutpost: { name: 'Mage outpost', firstCost: priced(20_000), priceGrowth: 1.15, makes: 'crystals', perSecond: 0.1 },
+  temple: { name: 'Temple', firstCost: priced(15_000), priceGrowth: 1.15, makes: 'reverence', perSecond: 0.1 },
+  garrison: { name: 'Garrison', firstCost: priced(20_000), priceGrowth: 2, makes: null, perSecond: 0 },
+  stable: { name: 'Stable', firstCost: priced(15_000), priceGrowth: 2, makes: null, perSecond: 0 },
 } satisfies Record<string, BuildingInfo>

@@ -8,7 +8,7 @@
  *   centre of its square; for Lightning Bolt, how long the line is).
  * - targets: 'enemy' (one enemy), 'ally' (someone on your side), 'area' (a 3 x 3 square),
  *   'line' (a straight line) or 'wall' (a tile to raise ice on).
- * - power: which number makes it stronger. price: what learning it costs, in copper.
+ * - power: which number makes it stronger. price: what learning it costs, in copper (the base number in priced(...) times PRICE_SCALE, 5, see economy.ts).
  * - learnNeeds: stats needed to learn it. castAgility: Agility (after armor) needed to cast it.
  * - effect: 'damage' (hurts), 'haste' (walk farther, see battle/haste.ts) or
  *   'wall' (raises ice, see battle/iceWall.ts).
@@ -16,6 +16,7 @@
  * A new spell also needs a picture: add it to scripts/draw-gear-art.mjs.
  */
 import type { SpellInfo } from '../battle/magic/spells'
+import { priced } from './economy'
 
 export const SPELL_CONFIG = {
   firebolt: {
@@ -26,7 +27,7 @@ export const SPELL_CONFIG = {
     range: 3,
     targets: 'enemy',
     power: 'spellPower',
-    price: 3_000,
+    price: priced(3_000),
     learnNeeds: { intelligence: 3 },
     effect: 'damage',
     castAgility: 3,
@@ -39,7 +40,7 @@ export const SPELL_CONFIG = {
     range: 3,
     targets: 'area',
     power: 'spellPower',
-    price: 8_000,
+    price: priced(8_000),
     learnNeeds: { intelligence: 5 },
     effect: 'damage',
     castAgility: 4,
@@ -52,7 +53,7 @@ export const SPELL_CONFIG = {
     range: 8,
     targets: 'line',
     power: 'spellPower',
-    price: 5_000,
+    price: priced(5_000),
     learnNeeds: { intelligence: 4 },
     effect: 'damage',
     castAgility: 3,
@@ -65,7 +66,7 @@ export const SPELL_CONFIG = {
     range: 3,
     targets: 'ally',
     power: 'spellPower',
-    price: 4_000,
+    price: priced(4_000),
     learnNeeds: { intelligence: 3 },
     effect: 'haste',
     castAgility: 2,
@@ -78,7 +79,7 @@ export const SPELL_CONFIG = {
     range: 3,
     targets: 'wall',
     power: 'spellPower',
-    price: 6_000,
+    price: priced(6_000),
     learnNeeds: { intelligence: 4 },
     effect: 'wall',
     castAgility: 3,

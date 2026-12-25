@@ -4,6 +4,7 @@
  * throwing knives, hand crossbow) are now ordinary main weapons.
  */
 import { describe, expect, it } from 'vitest'
+import { priced } from '../../config/economy'
 import { LOCAL_PLAYER } from '../../core/actions'
 import { applyAction } from '../../core/applyAction'
 import { createNewGame, type GameState } from '../../core/gameState'
@@ -31,7 +32,7 @@ describe('one weapon each', () => {
       expect(id in WEAPONS).toBe(true)
       expect(gearInfo(id).slot).toBe('weapon')
     }
-    expect(gearInfo('hand-crossbow')).toMatchObject({ price: 2_000, bonus: { attack: 2 }, range: 3 })
+    expect(gearInfo('hand-crossbow')).toMatchObject({ price: priced(2_000), bonus: { attack: 2 }, range: 3 })
   })
 
   it('sorts them into the melee and ranged sections like any weapon', () => {

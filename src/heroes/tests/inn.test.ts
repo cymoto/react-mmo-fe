@@ -91,9 +91,9 @@ describe('isRosterFull', () => {
 })
 
 describe('recruitPrice', () => {
-  it('is 50 copper for each stat point', () => {
+  it('is 250 copper (5 x 50) for each stat point', () => {
     // makeTestAdventurer has 1 in all six stats: 6 points.
-    expect(recruitPrice(makeTestAdventurer())).toBe(300)
+    expect(recruitPrice(makeTestAdventurer())).toBe(1_500)
   })
 
   it('costs more for a better recruit', () => {

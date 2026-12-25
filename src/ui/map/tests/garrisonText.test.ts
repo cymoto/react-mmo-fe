@@ -14,7 +14,7 @@ describe('the garrison panel’s words', () => {
   })
 
   it('the upgrade button names the next level and its price, or says it’s the top level', () => {
-    expect(upgradeButtonText(garrisoned())).toBe('Upgrade to level 2 (2 silver)')
+    expect(upgradeButtonText(garrisoned())).toBe('Upgrade to level 2 (10 silver)')
     expect(upgradeButtonText(garrisoned({ garrisonLevel: 10 }))).toBe('Top level')
   })
 
@@ -33,7 +33,7 @@ describe('the garrison panel’s words', () => {
   })
 
   it('says the upkeep a day here and for the whole kingdom', () => {
-    expect(upkeepText(0, 0)).toBe('Upkeep: none yet (each troop costs 1 copper a day)')
+    expect(upkeepText(0, 0)).toBe('Upkeep: none yet (each troop costs 5 copper a day)')
     expect(upkeepText(5, 12)).toBe('Upkeep: 5 copper a day here, 12 copper for the whole kingdom')
   })
 
@@ -41,7 +41,7 @@ describe('the garrison panel’s words', () => {
     const village = garrisoned({ troops: { ...noTroops(), guard: 1 } })
     const game = gameWithFirstVillage(village)
     const convoy = newConvoy('c1', village, emptyResources(), 0, { ...noTroops(), priest: 2 })
-    expect(villageUpkeep({ ...game, map: { ...game.map, convoys: [convoy] } }, 'v1')).toBe(3)
+    expect(villageUpkeep({ ...game, map: { ...game.map, convoys: [convoy] } }, 'v1')).toBe(3 * 5)
   })
 
   it('writes the reason beside the Upgrade button, except at the top level (the button says so)', () => {

@@ -40,7 +40,7 @@ describe('infoSections', () => {
     expect(priest.facts).toContain('Knows Heal, Barrier')
     expect(priest.facts.join(' ')).toMatch(/At garrison level 1: HP \d+ · Divinity \d+ · Attack \d+ · Defense \d+ · Move \d+ · Range \d+/)
     expect(entry('troops', 'troop-guard').facts.join(' ')).toMatch(/At garrison level 1: HP \d+ · Attack \d+ · Defense \d+ · Move \d+ · Range \d+/)
-    expect(priest.facts).toContain('Hire for 40 bronze, then 1 copper a day')
+    expect(priest.facts).toContain('Hire for 2 silver, then 5 copper a day')
     expect(entry('troops', 'troop-guard').facts).not.toContain('Knows ')
   })
 
@@ -55,7 +55,7 @@ describe('infoSections', () => {
     expect(mortar.facts).toContain('Needs Wisdom 5')
     expect(mortar.facts.join(' ')).toContain('uses 5 gunpowder per attack')
     expect(mortar.facts.join(' ')).toContain("can't move and shoot")
-    expect(mortar.facts).toContain('Price: 1 silver')
+    expect(mortar.facts).toContain('Price: 5 silver')
   })
 
   it('says what a spell costs in MP and crystals, what it hits and what it needs', () => {

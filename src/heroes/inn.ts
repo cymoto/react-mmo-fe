@@ -112,7 +112,7 @@ function withNewRecruits(state: GameState, now: number): GameState {
 // Hiring and letting go
 // ---------------------------------------------------------------------------
 
-/** What hiring this recruit costs: a set price (COPPER_PER_STAT_POINT, 50 for now) per stat point. */
+/** What hiring this recruit costs: a set price (COPPER_PER_STAT_POINT, 250 for now) per stat point. */
 export function recruitPrice(recruit: Adventurer): number {
   return statTotal(recruit.stats) * COPPER_PER_STAT_POINT
 }

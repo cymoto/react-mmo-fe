@@ -26,14 +26,14 @@ function gameWith(stash: GearId[] = [], copper = 0, gear: EquippedGear = noGear)
 
 describe('buyGear', () => {
   it('takes the price and puts the item in the stash', () => {
-    const game = gameWith([], 5_000)
+    const game = gameWith([], 50_000)
     const after = applyAction(game, buy('short-sword'))
-    expect(after.copper).toBe(5_000 - gearPrice('short-sword'))
+    expect(after.copper).toBe(50_000 - gearPrice('short-sword'))
     expect(after.stash).toEqual(['short-sword'])
   })
 
   it('adds another copy when one is already in the stash', () => {
-    const after = applyAction(gameWith(['short-sword'], 5_000), buy('short-sword'))
+    const after = applyAction(gameWith(['short-sword'], 50_000), buy('short-sword'))
     expect(after.stash).toEqual(['short-sword', 'short-sword'])
   })
 
@@ -43,7 +43,7 @@ describe('buyGear', () => {
   })
 
   it('does nothing for an item that does not exist', () => {
-    const game = gameWith([], 5_000)
+    const game = gameWith([], 50_000)
     expect(applyAction(game, buy('laser-sword'))).toEqual(game)
   })
 })
