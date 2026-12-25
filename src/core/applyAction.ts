@@ -2,7 +2,7 @@
  * The rules of the game in one place: applyAction(state, action) returns a new state.
  *
  * This file only sends each action to the rule for it; the rules themselves
- * live in their feature folders (economy, heroes, gear, map, quests, battle, mail).
+ * live in their feature folders (economy, heroes, gear, map, port, quests, battle, mail).
  *
  * Rules here never touch React, timers, Math.random or the real clock.
  * The time always comes in on the action ("now"), so the same action
@@ -29,6 +29,8 @@ import { continueQuest, pickChoice, startQuest } from '../quests/questRun'
 import { markAllRead } from '../mail/inbox'
 import { advanceMail } from '../mail/mailClock'
 import { acceptTrade, denyTrade } from '../mail/tradeOffers'
+import { buildPortBuilding, buildWallCannon, crewShip, hirePortCrew, orderShip, shipStockpileHome, startTradeTrip } from '../port/portActions'
+import { navalFightCommand, startNavalFight } from '../port/navalFightBattles'
 
 /** Returns the state after the action. The state passed in is never changed. */
 export function applyAction(state: GameState, action: Action): GameState {
@@ -113,6 +115,27 @@ export function applyAction(state: GameState, action: Action): GameState {
       return denyTrade(state, action)
     case 'markMailRead':
       return { ...state, mail: markAllRead(state.mail) }
+    // The port town (port/portActions.ts) and its naval fights (port/navalFightBattles.ts)
+    case 'buildPortBuilding':
+      return buildPortBuilding(state, action)
+    case 'buildWallCannon':
+      return buildWallCannon(state)
+    case 'orderShip':
+      return orderShip(state, action)
+    case 'hirePortCrew':
+      return hirePortCrew(state, action)
+    case 'crewShip':
+      return crewShip(state, action)
+    case 'startTradeTrip':
+      return startTradeTrip(state, action)
+    case 'shipStockpileHome':
+      return shipStockpileHome(state)
+    case 'startNavalFight':
+      return startNavalFight(state, action)
+    case 'navalFightCommand':
+      return navalFightCommand(state, action)
+    case 'dismissNavalFightResult':
+      return { ...state, port: { ...state.port, fightResult: null } }
     // An action this version doesn't know (like the old switchWeapon, from before everyone had one weapon) changes nothing.
     default:
       return state

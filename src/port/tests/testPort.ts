@@ -1,0 +1,29 @@
+/**
+ * Helpers for the port tests only: a game with plenty of copper and a port set up
+ * the way a test wants, and ready-made ships.
+ */
+import { createNewGame, type GameState } from '../../core/gameState'
+import { LOCAL_PLAYER } from '../../core/actions'
+import type { Port, PortShip } from '../port'
+
+/** Plenty of copper for anything the port sells. */
+export const LOTS_OF_COPPER = 100_000_000
+
+/** A new game at time 0 (seed 1) with lots of copper and these changes to its port. */
+export function gameWithPort(changes: Partial<Port> = {}): GameState {
+  const game = createNewGame(0, 1)
+  return { ...game, copper: LOTS_OF_COPPER, port: { ...game.port, ...changes } }
+}
+
+/** The same game with both port buildings built. */
+export function withBothBuildings(game: GameState): GameState {
+  return { ...game, port: { ...game.port, buildings: { shipyard: true, merchantCorps: true } } }
+}
+
+/** A port ship with this id, of this kind, with these men aboard. */
+export function portShip(id: string, kind: PortShip['kind'] = 'escort', crew = 6, riflemen = 4): PortShip {
+  return { id, kind, crew, riflemen, name: `Test ${id}` }
+}
+
+/** Every port action comes from the local player. */
+export const player = LOCAL_PLAYER

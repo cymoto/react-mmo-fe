@@ -12,6 +12,7 @@ import type { ActiveQuest, QuestResult } from '../quests/questRun'
 import type { Supplies } from '../map/resources'
 import { newInbox, type Inbox } from '../mail/inbox'
 import type { Fight, FightResult } from '../map/raids/fights'
+import { newPort, type Port } from '../port/port'
 import { SeededDice } from './random'
 import { STARTING_COPPER } from '../config/startingGame'
 
@@ -21,8 +22,9 @@ import { STARTING_COPPER } from '../config/startingGame'
  * Versions 1 to 33 came before; version 34 added your own character (playerHeroId)
  * and cleared every older save, so all players start fresh and make their character
  * (n: "we'll clear out all existing saves"). A save from before 34 reads as no save.
+ * Version 35 added the port town (state.port); a version 34 save gets an empty port.
  */
-export const SAVE_VERSION = 34
+export const SAVE_VERSION = 35
 
 /** What happened while the game was closed, shown once on Home. */
 export interface AwayEarnings {
@@ -86,15 +88,18 @@ export interface GameState {
   fightResult: FightResult | null
   /** The part of a copper of troop upkeep owed but not paid yet (from 0 up to 1; see economy/upkeep.ts). */
   upkeepOwed: number
+  /** The port town on the shore: its buildings, ships, trade trips and pirate fights (see port/port.ts). */
+  port: Port
 }
 
 /**
- * Mixed into the game's seed to give the world map and the mail their own
- * dice. Any fixed numbers work, but changing one changes every new game's map or inbox.
+ * Mixed into the game's seed to give the world map, the mail and the port their own
+ * dice. Any fixed numbers work, but changing one changes every new game's map, inbox or port.
  * ("^" is XOR: it flips some bits of the seed, giving a different but still fixed seed.)
  */
 export const MAP_SEED_MIX = 0x5eed
 export const MAIL_SEED_MIX = 0x3a11
+export const PORT_SEED_MIX = 0x9047
 
 /**
  * A brand-new game that starts at the given moment.
@@ -130,5 +135,7 @@ export function createNewGame(now: number, seed: number = now): GameState {
     nextFightNumber: 1,
     fightResult: null,
     upkeepOwed: 0,
+    // The port rolls its own dice too (see port/port.ts).
+    port: newPort(now, seed ^ PORT_SEED_MIX),
   }
 }

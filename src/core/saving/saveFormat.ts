@@ -54,7 +54,8 @@ function isGameState(data: unknown): data is GameState {
     hasHeroesAndArmory(data) &&
     hasQuests(data) &&
     hasMail(data.mail) &&
-    hasFights(data)
+    hasFights(data) &&
+    hasPort(data.port)
   )
 }
 
@@ -93,6 +94,19 @@ function hasQuests(data: SaveData): boolean {
 /** The inbox and its letters. */
 function hasMail(mail: unknown): boolean {
   return isRecord(mail) && Array.isArray(mail.letters)
+}
+
+/** The port town: its ships, trade trips, naval fights, stockpile and its own clock. */
+function hasPort(port: unknown): boolean {
+  return (
+    isRecord(port) &&
+    Array.isArray(port.ships) &&
+    Array.isArray(port.trips) &&
+    Array.isArray(port.fights) &&
+    Array.isArray(port.shipOrders) &&
+    isRecord(port.stockpile) &&
+    typeof port.clock === 'number'
+  )
 }
 
 /** The fights waiting for the player, the next fight's number, the last fight's result (or null) and the troop upkeep owed. */

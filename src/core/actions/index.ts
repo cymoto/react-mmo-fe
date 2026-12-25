@@ -23,6 +23,18 @@ import type { AddTestResourcesAction, DismissAwayEarningsAction } from './homeAc
 import type { AcceptTradeAction, DenyTradeAction, MarkMailReadAction } from './mailActions'
 import type { ContinueQuestAction, DismissQuestResultAction, PickChoiceAction, StartQuestAction } from './questActions'
 import type { ResumeAction, TickAction } from './timeActions'
+import type {
+  BuildPortBuildingAction,
+  BuildWallCannonAction,
+  CrewShipAction,
+  DismissNavalFightResultAction,
+  HirePortCrewAction,
+  NavalFightCommandAction,
+  OrderShipAction,
+  ShipStockpileHomeAction,
+  StartNavalFightAction,
+  StartTradeTripAction,
+} from './portActions'
 import type { BuyBuildingAction, BuyTroopAction, DismissFightResultAction, NameKingdomAction, SetEscortAction, SetStockpileAction, StartFightAction, UpgradeGarrisonAction } from './worldMapActions'
 
 export type * from './battleActions'
@@ -30,6 +42,7 @@ export type * from './gearActions'
 export type * from './heroActions'
 export type * from './homeActions'
 export type * from './mailActions'
+export type * from './portActions'
 export type * from './questActions'
 export type * from './timeActions'
 export type * from './worldMapActions'
@@ -77,3 +90,13 @@ export type Action =
   | AcceptTradeAction
   | DenyTradeAction
   | MarkMailReadAction
+  | BuildPortBuildingAction
+  | BuildWallCannonAction
+  | OrderShipAction
+  | HirePortCrewAction
+  | CrewShipAction
+  | StartTradeTripAction
+  | ShipStockpileHomeAction
+  | StartNavalFightAction
+  | NavalFightCommandAction
+  | DismissNavalFightResultAction

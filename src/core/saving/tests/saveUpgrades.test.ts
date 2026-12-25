@@ -1,11 +1,13 @@
 /**
  * The upgrade loop itself (saveUpgrades.ts): it runs the steps one version at a
- * time and leaves alone anything it has no step for. There are no steps yet:
- * version 34 started everyone fresh, so older saves stay old and read as no save.
+ * time and leaves alone anything it has no step for. Version 34 started everyone
+ * fresh, so older saves stay old and read as no save. 34 to 35 adds the port.
  */
 import { describe, expect, it } from 'vitest'
 import { upgradeOldSave } from '../saveUpgrades'
-import { createNewGame } from '../../gameState'
+import { readSave, writeSave } from '../saveFormat'
+import { createNewGame, PORT_SEED_MIX, SAVE_VERSION } from '../../gameState'
+import { newPort } from '../../../port/port'
 
 describe('upgrading old saves', () => {
   it('passes anything that is not a save through untouched', () => {
@@ -23,5 +25,25 @@ describe('upgrading old saves', () => {
   it('leaves a save from before the fresh start (version 33 or older) at its old version', () => {
     expect(upgradeOldSave({ version: 33, copper: 5 })).toEqual({ version: 33, copper: 5 })
     expect(upgradeOldSave({ version: 1, copper: 5 })).toEqual({ version: 1, copper: 5 })
+  })
+
+  it('gives a version 34 save an empty port, starting on the map’s clock with its own seed', () => {
+    const game = createNewGame(1000, 9)
+    const { port: _port, ...withoutPort } = { ...game, map: { ...game.map, clock: 5000 } }
+    const old = { ...withoutPort, version: 34 }
+    const upgraded = readSave(JSON.stringify(old))
+    expect(upgraded?.version).toBe(SAVE_VERSION)
+    expect(upgraded?.port).toEqual(newPort(5000, game.seed ^ PORT_SEED_MIX))
+  })
+
+  it('keeps a version 34 save’s port if it somehow has one', () => {
+    const game = createNewGame(1000, 9)
+    const old = { ...game, version: 34, port: { ...game.port, wallCannons: 3 } }
+    expect(readSave(JSON.stringify(old))?.port.wallCannons).toBe(3)
+  })
+
+  it('reads back a save of this version with its port', () => {
+    const game = createNewGame(1000, 9)
+    expect(readSave(writeSave(game))).toEqual(game)
   })
 })

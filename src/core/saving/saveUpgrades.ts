@@ -15,6 +15,7 @@
  * out: saves of every version are still around, and must keep upgrading the same way.
  */
 import { isRecord, type SaveData } from './saveData'
+import { upgradeToVersion35 } from './saveUpgrades/upgradeToVersion35'
 
 /** One upgrade step: a save of one version in, the same save at the next version out. */
 type UpgradeStep = (data: SaveData) => SaveData
@@ -23,7 +24,10 @@ type UpgradeStep = (data: SaveData) => SaveData
  * Each upgrade turns a save of one version into the next. The key is the
  * version it upgrades from, so a new version adds one line here (like `34: upgradeToVersion35`).
  */
-const UPGRADES: Record<number, UpgradeStep> = {}
+const UPGRADES: Record<number, UpgradeStep> = {
+  // 35: the port town (an empty port).
+  34: upgradeToVersion35,
+}
 
 /** If the data is an older save, fills in what newer versions added, one version at a time. Anything else passes through. */
 export function upgradeOldSave(data: unknown): unknown {

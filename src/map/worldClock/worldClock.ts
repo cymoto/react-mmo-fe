@@ -26,6 +26,8 @@
  * - map/convoys/convoysOnTheRoad.ts: a convoy's halfway check and its arrival.
  * - convoyTime.ts: what happens in a village when convoys are due to leave.
  * - clockWorld.ts: the small "world" (map, copper, fights) passed along.
+ * - port/portClock.ts: the port town's own clock (ships built, trade trips, pirate raids),
+ *   run right after the map's, up to the same moment.
  *
  * Careful when changing this file: the dice must be rolled in exactly the
  * same order every time (at each moment: escorted convoys' road checks,
@@ -47,9 +49,18 @@ import type { Fight } from '../raids/fights'
 import { moodEndLine, moodIsOver } from '../villageMoods'
 import { produce } from '../villages'
 import { addMapLog, replaceVillage, villageNameOf, type WorldMap } from '../worldMap'
+import { advancePortInGame } from '../../port/portClock'
+
+/**
+ * The game after the map, and then the port town (see port/portClock.ts), have been
+ * worked out up to `now`. The port keeps its own clock and dice, so it never changes the map's rolls.
+ */
+export function advanceWorld(state: GameState, now: number): GameState {
+  return advancePortInGame(advanceMap(state, now), now)
+}
 
 /** The game after the map has been worked out up to `now`. Nothing changes if `now` is before the map's clock. */
-export function advanceWorld(state: GameState, now: number): GameState {
+function advanceMap(state: GameState, now: number): GameState {
   if (now <= state.map.clock) return state
   // The dice start from the game's seed, and the seed they end on is saved,
   // so the next run carries on the same sequence of rolls.
