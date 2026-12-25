@@ -18,7 +18,8 @@ import { describeAbility } from './abilityText'
 import { behaviourLines } from '../ai/brain'
 import { hasBarrier } from '../statusEffects/barrier'
 import { determinationTurnsOf, hasDetermination } from '../statusEffects/determination'
-import { SPELLS, type SpellId } from '../magic/spells'
+import { scalesWithPower, SPELLS, type SpellId } from '../magic/spells'
+import { focusShare, focusWeaponName, unfocusedPercent } from '../magic/castingFocus'
 import { describeCost } from './spellText'
 import { HASTE_MOVE } from '../../config/spells'
 import { currentMoveRange, isHasted } from '../statusEffects/haste'
@@ -190,6 +191,13 @@ function spellLine(spell: SpellId, unit: BattleUnit): SpellLine {
     school: info.school,
     cost: describeCost(spell),
     canCast,
-    note: canCast ? '' : `Needs ${info.castAgility} Agility to cast`,
+    note: canCast ? weakNote(spell, unit) : `Needs ${info.castAgility} Agility to cast`,
   }
+}
+
+/** "25% strength: no Oak staff in hand" when the unit casts this spell weakly (see castingFocus.ts), or "". */
+function weakNote(spell: SpellId, unit: BattleUnit): string {
+  const { school } = SPELLS[spell]
+  if (!scalesWithPower(spell) || focusShare(unit, school) === 1) return ''
+  return `${unfocusedPercent()} strength: no ${focusWeaponName(school).replace(/^an? /, '')} in hand`
 }

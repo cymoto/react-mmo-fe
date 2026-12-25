@@ -54,7 +54,8 @@ export function troopUnit(kind: TroopKind, level: number, id: string, tile: Tile
   const soldier = troopAsAdventurer(kind, id)
   const geared = unitFromAdventurer(soldier, maxHp(soldier.stats, TROOP_HP_LEVEL), {}, tile)
   const loadout = TROOP_LOADOUTS[kind]
-  const drawn = { ...geared, kind, outfit: { armor: loadout.armor, weapon: loadout.weapon } }
+  // Troops have no gear choices, so they always cast at full strength (no weak spells or miracles; see castingFocus.ts).
+  const drawn = { ...geared, kind, outfit: { armor: loadout.armor, weapon: loadout.weapon }, weakSchools: undefined }
   return withLevelBonus(drawn, levelsAbove1(level))
 }
 

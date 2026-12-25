@@ -18,6 +18,7 @@ import { HASTE_MOVE, SPELL_CONFIG } from '../../config/spells'
 import { hasten } from '../statusEffects/haste'
 import { steady } from '../statusEffects/determination'
 import { revived, revivedHp } from './revive'
+import { focusedAmount } from './castingFocus'
 import type { StatName } from '../../heroes/stats'
 import { magicDamageFrom, poweredAmount, rollDamage } from '../attacks/combat'
 import type { SeededDice } from '../../core/random'
@@ -29,10 +30,13 @@ import type { BattleUnit } from '../units'
 /** Every spell and miracle id, taken from the config files. */
 export type SpellId = keyof typeof SPELL_CONFIG | keyof typeof MIRACLE_CONFIG
 
+/** The two kinds of magic: spells (MP, Intelligence) and miracles (Divinity, Faith). */
+export type SpellSchool = 'spell' | 'miracle'
+
 export interface SpellInfo {
   name: string
   /** A spell (paid with MP, needs Intelligence to learn) or a miracle (paid with Divinity, needs Faith). */
-  school: 'spell' | 'miracle'
+  school: SpellSchool
   /** What the spell is paid with. */
   pays: 'mp' | 'divinity'
   cost: number
@@ -83,6 +87,12 @@ export function isSpellId(id: string): id is SpellId {
   return id in SPELLS
 }
 
+/** True for spells whose amount comes from power (they hurt or heal), so a staff or holy mace makes them stronger (see castingFocus.ts). */
+export function scalesWithPower(spell: SpellId): boolean {
+  const { effect } = SPELLS[spell]
+  return effect === 'damage' || effect === 'heal'
+}
+
 /** True for spells aimed at a tile or a direction (Fireball, Lightning Bolt, Ice Wall) instead of at one unit. */
 export function isAimed(spell: SpellId): boolean {
   const { targets } = SPELLS[spell]
@@ -127,14 +137,16 @@ function isRightSide(caster: BattleUnit, spell: SpellId, target: BattleUnit): bo
 /**
  * How much a spell would hurt (before the damage roll, after any Barrier) or
  * heal the target. Screens show it as a preview. A Barrier, Haste, Ice Wall or Determination heals and hurts nobody, so it's 0.
+ * A hero without the right weapon (a staff for spells, a holy mace for miracles) only
+ * gets a share of the hurt or heal (see castingFocus.ts).
  */
 export function spellAmount(caster: BattleUnit, spell: SpellId, target: BattleUnit): number {
   const info = SPELLS[spell]
   const power = caster[info.power]
   if (info.effect === 'barrier' || info.effect === 'haste' || info.effect === 'wall' || info.effect === 'determination') return 0
   if (info.effect === 'revive') return revivedHp(target)
-  if (info.effect === 'heal') return Math.min(HEAL_BASE + HEAL_PER_POWER * power, target.maxHp - target.hp)
-  return magicDamageFrom(power, target)
+  if (info.effect === 'heal') return Math.min(focusedAmount(caster, info.school, HEAL_BASE + HEAL_PER_POWER * power), target.maxHp - target.hp)
+  return focusedAmount(caster, info.school, magicDamageFrom(power, target))
 }
 
 export interface CastResult {

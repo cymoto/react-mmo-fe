@@ -16,7 +16,7 @@ import type { BanditArmorId } from '../config/banditArmor'
 import type { TroopOutfitId } from '../config/troopOutfits'
 import type { EnemyAbility } from './abilities/abilities'
 import type { Tile } from './grid'
-import type { SpellId } from './magic/spells'
+import type { SpellId, SpellSchool } from './magic/spells'
 import { BASE_MOVE, AGILITY_PER_EXTRA_MOVE } from '../config/combat'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
@@ -44,6 +44,13 @@ export interface BattleUnit {
   spellPower: number
   /** Miracle power: Faith plus gear. */
   miraclePower: number
+  /**
+   * The kinds of magic this unit casts weakly, because it isn't holding the weapon that
+   * powers them (a hero without an oak staff has 'spell', one without a holy mace has
+   * 'miracle'; see src/battle/magic/castingFocus.ts). Left out for enemies, garrison troops
+   * and battles saved before this rule: they cast at full strength.
+   */
+  weakSchools?: SpellSchool[]
   /** Cuts physical damage taken: Toughness plus armor. */
   defense: number
   /** Cuts magic damage taken: Wisdom. Also how much MP comes back each turn (half of it). */

@@ -17,11 +17,11 @@
  */
 import { blockDamage } from '../statusEffects/barrier'
 import { addLog, afterHurt, findUnit, replaceUnit, unitAt, type Battle } from '../battleState'
-import { magicDamageFrom, poweredAmount, rollDamage } from '../attacks/combat'
+import { poweredAmount, rollDamage } from '../attacks/combat'
 import type { SeededDice } from '../../core/random'
 import { distance, everyTile, hasLineOfSight, isInside, isWall, sameTile, type BattleMap, type Tile } from '../grid'
 import { canFreeze, iceTilesFor, raiseIce } from './iceWall'
-import { knowsAndCanPay, paidFor, SPELLS, type SpellId } from './spells'
+import { knowsAndCanPay, paidFor, spellAmount, SPELLS, type SpellId } from './spells'
 import { withDamageTaken } from '../hitPoints'
 import type { BattleUnit } from '../units'
 
@@ -112,7 +112,7 @@ function hitVictims(battle: Battle, hit: BattleUnit[], caster: BattleUnit, spell
   let next = battle
   const parts: string[] = []
   for (const target of hit) {
-    const amount = blockDamage(target, rollDamage(poweredAmount(magicDamageFrom(caster.spellPower, target), power), caster, dice))
+    const amount = blockDamage(target, rollDamage(poweredAmount(spellAmount(caster, spell, target), power), caster, dice))
     next = replaceUnit(next, withDamageTaken(findUnit(next, target.id)!, amount))
     parts.push(`${target.name} for ${amount}`)
   }

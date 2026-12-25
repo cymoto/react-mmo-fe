@@ -144,3 +144,20 @@ describe('structureInfo', () => {
     expect(structureInfo(structureUnit('cart', 'cart', { x: 4, y: 2 })).ability).toMatch(/lost/i)
   })
 })
+
+describe('unitInfo spell notes for casting focus', () => {
+  it('says a damage spell or heal is weak without the weapon that powers it', () => {
+    const adventurer = makeTestAdventurer({ spells: ['firebolt', 'heal', 'barrier'] })
+    const weak = makeTestUnit({ spells: ['firebolt', 'heal', 'barrier'], weakSchools: ['spell', 'miracle'] })
+    expect(unitInfo(adventurer, weak).spells.map((spell) => spell.note)).toEqual([
+      '25% strength: no Oak staff in hand',
+      '25% strength: no Holy mace in hand',
+      '',
+    ])
+  })
+
+  it('says nothing when they hold the right weapon', () => {
+    const adventurer = makeTestAdventurer({ spells: ['firebolt'] })
+    expect(unitInfo(adventurer, makeTestUnit({ spells: ['firebolt'], weakSchools: ['miracle'] })).spells[0].note).toBe('')
+  })
+})

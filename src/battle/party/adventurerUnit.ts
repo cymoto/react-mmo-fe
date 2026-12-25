@@ -7,7 +7,8 @@ import type { Adventurer } from '../../heroes/adventurers'
 import { attackPower, effectiveStats, gearBonus, physicalDefense, weaponRules, type AmmoKind, type GearId } from '../../gear/gear'
 import { maxDivinity, maxMp, STAT_NAMES, type Stats } from '../../heroes/stats'
 import type { Tile } from '../grid'
-import { usableSpells } from '../magic/spells'
+import { usableSpells, type SpellSchool } from '../magic/spells'
+import { weakSchoolsFor } from '../magic/castingFocus'
 import { freshTurnState, moveRangeFor, type BattleUnit } from '../units'
 
 /** Everything about a unit that comes from its weapon (and its gear's bonuses), worked out when the battle starts. */
@@ -16,6 +17,8 @@ interface WeaponStance {
   attack: number
   spellPower: number
   miraclePower: number
+  /** The kinds of magic they cast weakly: whatever their weapon doesn't power (see castingFocus.ts). */
+  weakSchools: SpellSchool[]
   defense: number
   attackRange: number
   minAttackRange: number
@@ -73,6 +76,8 @@ function weaponStance(adventurer: Adventurer, stats: Stats): WeaponStance {
     attack: attackPower(geared),
     spellPower: stats.intelligence + gearBonus(geared, 'spellPower'),
     miraclePower: stats.faith + gearBonus(geared, 'miraclePower'),
+    // A staff powers spells and a holy mace miracles; the other kind (or both, with any other weapon) is weak.
+    weakSchools: weakSchoolsFor(rules.focus),
     defense: physicalDefense(geared),
     attackRange: rules.range,
     minAttackRange: rules.minRange,

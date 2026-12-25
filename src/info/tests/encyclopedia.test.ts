@@ -63,6 +63,8 @@ describe('infoSections', () => {
     expect(firebolt.facts).toContain('Costs 3 MP and 3 magic crystals')
     expect(firebolt.facts).toContain('Hits one enemy up to 3 away')
     expect(firebolt.facts).toContain('Learn with Intelligence 3, cast with Agility 3')
+    expect(firebolt.facts).toContain('Full strength only with an Oak staff in hand (25% without)')
+    expect(entry('spells', 'haste').facts.join(' ')).not.toContain('Full strength')
   })
 
   it('says what a miracle costs in Divinity and reverence', () => {

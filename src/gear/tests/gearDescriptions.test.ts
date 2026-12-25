@@ -11,9 +11,9 @@ describe('describeBonus', () => {
   })
 
   it('names spell power and miracle power in plain words', () => {
-    expect(describeBonus('oak-staff')).toBe('+3 spell power')
+    expect(describeBonus('oak-staff')).toBe('+3 spell power, powers up spells (25% as strong without it)')
     expect(describeBonus('mage-robe')).toBe('+1 armor, +2 spell power')
-    expect(describeBonus('holy-mace')).toBe('+2 attack, +2 miracle power')
+    expect(describeBonus('holy-mace')).toBe('+2 attack, +2 miracle power, powers up miracles (25% as strong without it)')
   })
 
   it('describes reach and ammo, with "arrow" for one and the same word for any gunpowder', () => {
@@ -36,5 +36,13 @@ describe('describeBonus', () => {
 
   it('says a great hammer is hard to hit with and can’t parry', () => {
     expect(describeBonus('great-hammer')).toBe("+12 attack, hard to hit with, can't parry")
+  })
+})
+
+describe('describeBonus for the casting weapons', () => {
+  it('says the oak staff powers up spells and the holy mace powers up miracles', () => {
+    expect(describeBonus('oak-staff')).toContain('powers up spells')
+    expect(describeBonus('holy-mace')).toContain('powers up miracles')
+    expect(describeBonus('short-sword')).not.toContain('powers up')
   })
 })
