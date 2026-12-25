@@ -1,5 +1,5 @@
 """
-Renders every SVG in public/art/naval/ into one preview PNG, so you can check
+Renders every SVG in public/art/naval/ (and its ships/ folder) into one preview PNG, so you can check
 the art without opening the game. Each picture is drawn 6x bigger on a dark
 sea-blue backdrop (the pictures themselves are see-through).
 
@@ -35,7 +35,7 @@ def load_svg(path):
 
 def main():
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("naval-preview.png")
-    pictures = [(p.name, load_svg(p)) for p in sorted(ART_DIR.glob("*.svg"))]
+    pictures = [(str(p.relative_to(ART_DIR)), load_svg(p)) for p in sorted(ART_DIR.rglob("*.svg"))]
     # NEAREST keeps the pixels square and sharp when making them bigger.
     big = [(name, img.resize((img.width * SCALE, img.height * SCALE), Image.NEAREST)) for name, img in pictures]
     rows_width = 1100

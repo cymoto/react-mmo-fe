@@ -15,6 +15,15 @@ python3 scripts/naval/preview-naval-art.py naval-preview.png            # option
 | File | Size (pixels) | What it is | Drawn by |
 | --- | --- | --- | --- |
 | `ship-up.svg`, `ship-down.svg`, `ship-left.svg`, `ship-right.svg` | 48 x 48 | The warship seen from above, bow pointing the way it sails, 4 cannons per side, white sails (the screen tints them by side) | `draw-ships.mjs` |
+| `ships/transport-<up/down/left/right>.svg` | 48 x 48 | Transport (player): short and wide with a blunt bow, one white sail up front and an open deck with a cargo hatch, crates and barrels for riflemen. No cannons | `draw-ship-kinds.mjs` |
+| `ships/escort-<facing>.svg` | 48 x 48 | Escort (player): slim and pointed, two white sails, 2 cannons a side | `draw-ship-kinds.mjs` |
+| `ships/ship-of-the-line-<facing>.svg` | 48 x 48 | Ship of the Line (player): fills most of the square, dark hull with a gold stripe, three big white sails, 4 cannons a side, stern lanterns | `draw-ship-kinds.mjs` |
+| `ships/skiff-<facing>.svg` | 48 x 48 | Skiff (pirate): small and sleek, dark wood, one slanted black triangular sail with a white skull, 1 cannon a side | `draw-ship-kinds.mjs` |
+| `ships/skirmisher-<facing>.svg` | 48 x 48 | Skirmisher (pirate): medium, dark wood with a dark red stripe, two black sails (the big one with a skull), 2 cannons a side | `draw-ship-kinds.mjs` |
+| `ships/raider-<facing>.svg` | 48 x 48 | Raider (pirate): big, dark wood with a red stripe, three black sails (the middle one with a skull), 3 cannons a side | `draw-ship-kinds.mjs` |
+| `beach-wall.svg` | 48 x 48 | One tile of the port's stone sea wall seen from above: the walkway on the left, battlements with a gap every 12 rows (rows 21-23 in the middle), sand, wet sand, foam and shallow water on the right (the far right is see-through so the sea shows). It repeats every 12 rows, so a column of them is one long wall | `draw-port-pieces.mjs` |
+| `wall-cannon.svg` | 48 x 48 | A cannon on its carriage, to lay over a beach-wall tile, its barrel through the gap at rows 21-23, pointing right out to sea, with a pile of cannonballs | `draw-port-pieces.mjs` |
+| `wall-cannon-down.svg` | 48 x 48 | The wall cannon knocked out: scorch mark, splinters, the barrel thrown askew | `draw-port-pieces.mjs` |
 | `ship-deck.svg` | 160 x 48 | Side view of a deck for the rifle card (used twice, the second one mirrored). The floor is rows 24 to 33; riflemen stand with their feet on about row 30-32 | `draw-deck.mjs` |
 | `sailor-rifleman.svg` | 24 x 32 | Sailor in white with a musket and bayonet, side on, facing right. Feet on row 30 | `draw-sailors.mjs` |
 | `sailor-rifleman-fire.svg` | 24 x 32 | Same pose, with a flash at the muzzle | `draw-sailors.mjs` |
@@ -23,12 +32,17 @@ python3 scripts/naval/preview-naval-art.py naval-preview.png            # option
 | `splash.svg` | 16 x 16 | Water thrown up by a miss | `draw-effects.mjs` |
 | `musket-flash.svg` | 12 x 12 | A musket's bang, to lay over a rifleman | `draw-effects.mjs` |
 
+Each ship kind (its numbers are in `src/config/port.ts`) is one plan in `draw-ship-kinds.mjs`: where its bow and stern are,
+how wide it is, its cannon rows, its sails and colours. Change a plan's numbers and run the script again.
+
 `naval-canvas.mjs` holds the small shared helpers (save a picture, turn a letter grid into a picture).
+`turned-painter.mjs` paints a ship described sailing up and turns it for the other three directions.
 The shading and outline come from the shared `scripts/pixel-canvas.mjs`.
 
 ## How the battle uses them
 
-`src/ui/naval/navalArt.ts` lists every picture's path. A ship is shown with the picture for
+`src/ui/naval/navalArt.ts` lists every picture's path (`shipKindArt(kind, facing)` for the ship kinds,
+and `src/ui/naval/tests/navalArt.test.ts` fails if one is missing). A ship is shown with the picture for
 the way it last sailed (it can't turn without moving, so after a curved course it faces the
 last step it took; see `src/naval/facing.ts`). `src/ui/naval/naval.css` gives your ships a
 teal glow and the enemy's a red one. The rules are in `src/naval/` and their numbers in
@@ -46,5 +60,5 @@ Save your picture over the file with the same name in `public/art/naval/`.
 Any SVG or PNG works if you keep the name (for a PNG, change the `.svg` in
 `src/ui/naval/navalArt.ts`). Keep the same size, or at least the same shape (a square for the
 ships, 160 x 48 for the deck, 24 x 32 for the sailor), so it lines up on the screen.
-Draw the ships with white or grey sails, because the screen colours them by side.
+Draw the player's ships with white or grey sails, because the screen colours them by side (pirate ships keep their black sails and skull).
 Running `draw-naval-art.mjs` again writes over your files, so don't run it after swapping.

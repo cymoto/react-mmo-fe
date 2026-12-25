@@ -2,18 +2,13 @@
  * Draws the warship seen from above, one picture per way it can sail:
  * ship-up.svg, ship-down.svg, ship-left.svg, ship-right.svg (48 x 48 each).
  *
- * How it works:
- * - The ship is described once, sailing UP (bow at the top), in "ship
- *   coordinates" on a 48 x 48 square.
- * - For the other three directions every point is turned around the middle of
- *   the square before it's painted. Turning the points (not the finished
- *   picture) keeps the light coming from the top left in every picture.
- * - The sails are white so the battle screen can tint them by side.
+ * The ship is described once, sailing up, and turned for the other directions
+ * (see turned-painter.mjs).
+ * The sails are white so the battle screen can tint them by side.
  */
-import { Canvas, material } from '../pixel-canvas.mjs'
+import { material } from '../pixel-canvas.mjs'
 import { savePicture } from './naval-canvas.mjs'
-
-const SIZE = 48
+import { TURNS, TurnedPainter } from './turned-painter.mjs'
 
 const HULL = material('#6b4426') // outer hull wood
 const DECK = material('#b0814f') // deck planks
@@ -24,37 +19,6 @@ const PORT = '#1b1f2a' // the dark opening the cannon pokes out of
 const MAST = material('#5a3a20')
 const SAIL = material('#eef0ea')
 const ROPE = '#8c7a5b'
-
-/** How each direction turns a point from the "sailing up" ship onto the canvas. */
-const TURNS = {
-  up: ([x, y]) => [x, y],
-  right: ([x, y]) => [SIZE - y, x],
-  down: ([x, y]) => [SIZE - x, SIZE - y],
-  left: ([x, y]) => [y, SIZE - x],
-}
-
-/** Paints shapes given in ship coordinates onto a canvas turned one way. */
-class TurnedPainter {
-  constructor(direction) {
-    this.canvas = new Canvas(SIZE, SIZE)
-    this.turn = TURNS[direction]
-  }
-
-  /** A filled, shaded shape through these corner points. */
-  shape(points, mat, options) {
-    this.canvas.polygon(points.map(this.turn), mat, options)
-  }
-
-  /** A box covering the pixels from (x0, y0) up to, not including, (x1, y1). */
-  box(x0, y0, x1, y1, mat, options) {
-    this.shape([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], mat, options)
-  }
-
-  /** Flat single-colour pixels with no shading or edge (seams, ropes). */
-  flat(x0, y0, x1, y1, color) {
-    this.box(x0, y0, x1, y1, { base: color, light: color, shade: color, edge: color }, { edge: false, flat: true })
-  }
-}
 
 // ---------------------------------------------------------------------------
 // The parts of the ship (sailing up, bow at the top)

@@ -1,7 +1,8 @@
 /**
  * Draws the world map's pictures into public/art/map/: the castle (the
- * kingdom), a village, a convoy cart, and an icon for each resource
- * (copper, gunpowder, arrows, reverence, magic crystals).
+ * kingdom), a village, a convoy cart, the port town, the shore strip for the
+ * map's left edge, and an icon for each resource (copper, gunpowder, arrows,
+ * reverence, magic crystals).
  * Run it with:  node scripts/draw-map-art.mjs
  *
  * It uses the same shaded-shape canvas as the armor and weapons (see
@@ -119,6 +120,92 @@ function convoy() {
   return canvas.toSvg()
 }
 
+/** A small ship moored at the pier, seen from the side: a brown hull, one white sail and a teal flag. */
+function mooredShip(canvas) {
+  canvas.rect(9, 14, 9, 34, DARK_WOOD, { edge: false })
+  canvas.polygon([[4, 18], [15, 18], [16, 30], [3, 30]], CLOTH)
+  canvas.rect(3, 30, 16, 30, DARK_WOOD, { edge: false })
+  canvas.polygon([[10, 12], [15, 13.5], [10, 15]], TEAL_ROOF)
+  canvas.polygon([[0, 33], [19, 33], [16, 39], [3, 39]], WOOD)
+  canvas.rect(2, 35, 17, 35, DARK_WOOD, { edge: false })
+}
+
+/** The wooden pier the ship ties up at, on posts, with a few crates waiting on it. */
+function pier(canvas) {
+  for (const x of [14, 20, 26]) canvas.rect(x, 38, x + 1, 43, DARK_WOOD, { edge: false })
+  canvas.rect(12, 36, 32, 38, WOOD)
+  for (const x of [15, 18, 21, 24, 27, 30]) canvas.rect(x, 36, x, 38, DARK_WOOD, { edge: false })
+  canvas.rect(17, 32, 20, 35, material('#a8763f'))
+  canvas.rect(21, 33, 23, 35, material('#a8763f'))
+}
+
+/** A big warehouse by the water: plank walls, a teal roof and wide double doors. */
+function warehouse(canvas) {
+  canvas.rect(25, 22, 39, 35, WOOD)
+  for (const x of [28, 32, 36]) canvas.rect(x, 23, x, 35, DARK_WOOD, { edge: false })
+  canvas.polygon([[23, 23], [42, 23], [32.5, 13]], TEAL_ROOF)
+  canvas.rect(30, 28, 34, 35, DARK_WOOD)
+}
+
+/** A lighthouse: a tall white tower with red bands, a dark railing and a glowing lamp under a red cap. */
+function lighthouse(canvas) {
+  canvas.polygon([[46, 44], [55, 44], [54, 11], [47, 11]], PLASTER)
+  for (const y of [18, 30]) canvas.rect(47, y, 54, y + 3, RED_ROOF, { edge: false })
+  canvas.rect(46, 9, 55, 10, IRON)
+  canvas.rect(48, 5, 53, 8, material(WINDOW_LIGHT), { flat: true })
+  canvas.polygon([[47, 5], [55, 5], [51, 0]], RED_ROOF)
+  canvas.rect(50, 38, 51, 44, DARK_WOOD, { edge: false })
+}
+
+/**
+ * The port town: a ship moored at a pier, a warehouse, a cottage and a lighthouse. 56 x 46.
+ * The ship and the pier are on the left, so the picture sits on the shore with them over the water.
+ */
+function portTown() {
+  const canvas = new Canvas(56, 46)
+  lighthouse(canvas)
+  warehouse(canvas)
+  cottage(canvas, 37, 32, 8, RED_ROOF)
+  pier(canvas)
+  mooredShip(canvas)
+  canvas.dots([[50, 6], [28, 17]], SHINE)
+  canvas.outline()
+  return canvas.toSvg()
+}
+
+/** A small fixed "random" number from 0 to 1 for a pixel, so the sand and waves are the same every run. */
+function speckle(x, y) {
+  const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453
+  return n - Math.floor(n)
+}
+
+/** How far right the water reaches on a row of the shore: it wanders, repeating every 48 rows so the strip tiles. */
+function waterEdge(y) {
+  return 12 + Math.round(1.5 * Math.sin((2 * Math.PI * y) / 48) + Math.sin((2 * Math.PI * y) / 16))
+}
+
+/** The colour of one pixel of the shore strip (null lets the grass show through). */
+function shoreColour(x, y) {
+  const edge = waterEdge(y)
+  const grassEdge = edge + 6 + Math.round(speckle(1, y) * 2)
+  if (x < edge - 2) return speckle(x, y) > 0.93 ? '#8cc8e8' : x < 5 ? '#245f8a' : '#2f7fb0'
+  if (x < edge) return '#5aa6cf'
+  if (x === edge) return '#f4fbff'
+  if (x < grassEdge) return speckle(x, y) > 0.8 ? '#cdb077' : '#e0c48a'
+  return null
+}
+
+/**
+ * The shore along the far left of the map: sea on the left, a line of foam, then sand that
+ * runs ragged into the grass. 24 x 96, and it repeats from top to bottom, so it can be tiled
+ * down the whole left edge of the map.
+ */
+function shore() {
+  const canvas = new Canvas(24, 96)
+  for (let y = 0; y < 96; y++) for (let x = 0; x < 24; x++) canvas.set(x, y, shoreColour(x, y))
+  return canvas.toSvg()
+}
+
 /** A copper coin: an orange-brown disc with a raised rim and a shine. */
 function copperIcon(canvas) {
   canvas.ellipse(12, 12, 9, 9, material('#c8743a'))
@@ -176,6 +263,8 @@ const PICTURES = {
   castle: castle(),
   village: village(),
   convoy: convoy(),
+  'port-town': portTown(),
+  shore: shore(),
   copper: icon(copperIcon),
   gunpowder: icon(gunpowderIcon),
   arrows: icon(arrowsIcon),

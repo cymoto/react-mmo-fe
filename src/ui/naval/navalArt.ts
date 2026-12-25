@@ -12,12 +12,14 @@ export function shipArt(facing: Facing): string {
 }
 
 /**
- * The picture for a unit of a kind (the port's sea battles): a ship kind's own picture for
- * the way it sails, /art/naval/ships/<kind>-<facing>.svg, or the wall cannon's picture.
- * (The playground still draws every ship with shipArt until the port's screens use this.)
+ * The picture for a unit of a kind (the port's sea battles): a ship kind's own picture for the way
+ * it sails, /art/naval/ships/<kind>-<facing>.svg, or the wall cannon's picture. The kinds are
+ * Transport, Escort, Ship of the Line, and the pirates' Skiff, Skirmisher and Raider (see SHIP_KINDS
+ * in src/config/port.ts). The player's kinds have white sails (the screen tints them by side);
+ * pirates have black sails with a skull. (The playground still draws every ship with shipArt.)
  */
 export function shipKindArt(kind: NavalUnitKind, facing: Facing): string {
-  return kind === 'wall-cannon' ? PORT_RAID_ART.wallCannon : `/art/naval/ships/${kind}-${facing}.svg`
+  return kind === 'wall-cannon' ? NAVAL_ART.wallCannon : `/art/naval/ships/${kind}-${facing}.svg`
 }
 
 /** The rest of the naval pictures, by name. */
@@ -29,10 +31,8 @@ export const NAVAL_ART = {
   cannonball: '/art/naval/cannonball.svg',
   splash: '/art/naval/splash.svg',
   musketFlash: '/art/naval/musket-flash.svg',
-}
-
-/** The port raid's pictures: a gun on the beach wall, and a tile of the wall itself (drawn by the port art step). */
-export const PORT_RAID_ART = {
-  wallCannon: '/art/naval/wall-cannon.svg',
+  // A port raid: one tile of the stone sea wall on the beach, and a wall cannon (and a knocked-out one) laid over it.
   beachWall: '/art/naval/beach-wall.svg',
+  wallCannon: '/art/naval/wall-cannon.svg',
+  wallCannonDown: '/art/naval/wall-cannon-down.svg',
 }

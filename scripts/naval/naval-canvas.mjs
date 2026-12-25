@@ -28,10 +28,10 @@ export function gridCanvas(rows, colours) {
   return canvas
 }
 
-/** Writes the canvas as public/art/naval/<name>.svg and says so. */
+/** Writes the canvas as public/art/naval/<name>.svg and says so (a name like "ships/escort-up" goes in a subfolder). */
 export function savePicture(name, canvas) {
-  mkdirSync(NAVAL_ART_DIR, { recursive: true })
   const file = join(NAVAL_ART_DIR, `${name}.svg`)
+  mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, canvas.toSvg())
   console.log(`Wrote ${file} (${canvas.width} x ${canvas.height})`)
 }

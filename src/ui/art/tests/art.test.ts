@@ -5,7 +5,7 @@ import { BANDIT_ARMOR_IDS } from '../../../config/banditArmor'
 import { TROOP_OUTFIT_IDS } from '../../../config/troopOutfits'
 import { BOSS_PICTURES, BOSS_WEAPON_ART, ENEMIES } from '../../../config/enemies'
 import eventsFile from '../../../quests/story/data/events.json'
-import { banditArmorArt, troopOutfitArt, enemyArt, enemyWeaponArt, eventArt, gearArt, spellArt, structureArt } from '../art'
+import { MAP_ART, banditArmorArt, troopOutfitArt, enemyArt, enemyWeaponArt, eventArt, gearArt, spellArt, structureArt } from '../art'
 
 /**
  * Every picture in public/art, as site paths like "/art/gear/dagger.svg".
@@ -56,5 +56,10 @@ describe('art', () => {
 
   it('gives the boss its own weapon', () => {
     expect(enemyWeaponArt('boss')).toBe(`/art/${BOSS_WEAPON_ART}.svg`)
+  })
+
+  // The world map's pictures (castle, villages, convoys, the port town and the shore) are drawn by scripts/draw-map-art.mjs.
+  it.each(Object.entries(MAP_ART))('has the map picture %s', (_name, path) => {
+    expect(PICTURES).toContain(path)
   })
 })
