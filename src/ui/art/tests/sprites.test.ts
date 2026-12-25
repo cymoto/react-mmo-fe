@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { SPRITE_LAYOUT, spriteFrameStyle, spriteSheetUrl } from '../sprites'
 import { BANDIT_ARMOR_IDS } from '../../../config/banditArmor'
 import { TROOP_OUTFIT_IDS } from '../../../config/troopOutfits'
+import { ARMOR } from '../../../config/armor'
+import { allHairSheetIds, allHeroBodySheetIds } from '../../../sprites/heroLookSheets'
 
 /** Every PNG under public/art/sprites, as site paths like "/art/sprites/body.png" (import.meta.glob lists files at build time). */
 const SHEETS = Object.keys(import.meta.glob('../../../../public/art/sprites/**/*.png')).map((path) => path.replace('../../../../public', ''))
@@ -37,6 +39,26 @@ describe('sprites', () => {
 
   it.each(idsOf(SPRITE_LAYOUT.enemies))('finds a sheet for the %s enemy', (id) => {
     expect(SHEETS).toContain(spriteSheetUrl('enemies', id))
+  })
+
+  // Heroes have their own looks (src/config/heroLooks.ts): a bald body per gender and skin, hair per style and color,
+  // and every armor sold in the armory drawn with no helmet or hood (scripts/draw-sprite-sheets.mjs draws them all).
+  it('lists every hero body, every hair sheet and every armory armor in layout.json', () => {
+    expect(SPRITE_LAYOUT.bodies).toEqual(allHeroBodySheetIds())
+    expect(SPRITE_LAYOUT.hair).toEqual(allHairSheetIds())
+    expect([...SPRITE_LAYOUT.heroArmor].sort()).toEqual(Object.keys(ARMOR).sort())
+  })
+
+  it.each(allHeroBodySheetIds())('finds a sheet for the %s hero body', (id) => {
+    expect(SHEETS).toContain(spriteSheetUrl('body', id))
+  })
+
+  it.each(allHairSheetIds())('finds a sheet for the %s hair', (id) => {
+    expect(SHEETS).toContain(spriteSheetUrl('hair', id))
+  })
+
+  it.each(Object.keys(ARMOR))('finds a hero sheet (no head cover) for the %s armor', (id) => {
+    expect(SHEETS).toContain(spriteSheetUrl('heroArmor', id))
   })
 
   it('cuts frames with the real layout', () => {

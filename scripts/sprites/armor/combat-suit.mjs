@@ -4,21 +4,26 @@
  * down the chest and limbs, a thin belt, dark brown gloves and boots, and a
  * snug rounded hood with eyes glinting in the dark (no face shows).
  *
- * Each armor file exports `id` (the armor's gear id) and `draw(canvas, pose, row)`.
+ * Each armor file exports `id` (the armor's gear id) and `draw(canvas, pose, row, options)`.
+ * `forHeroes` means heroes can wear it, so it also gets a hero sheet (hero-armor/<id>.png)
+ * drawn with `{ headCover: false }`: no hood, just its neck wrap, so the hero's face and hair show.
  */
 import { joints } from '../frame.mjs'
-import { snugHood } from './parts/heads.mjs'
+import { neckWrap, snugHood } from './parts/heads.mjs'
 import { look } from './parts/layers.mjs'
 import { belt, drawSuit } from './parts/outfits.mjs'
 
 export const id = 'combat-suit'
+export const forHeroes = true
 
 // The same colours as its still picture (scripts/draw-armor-art.mjs).
 const LOOK = look('#7a5234', '#4a3020')
 
-export function draw(canvas, pose) {
+export function draw(canvas, pose, row, { headCover = true } = {}) {
   drawSuit(canvas, pose, LOOK, {
     head: (c, at) => snugHood(c, at, LOOK),
+    headCover,
+    openHead: (c, at) => neckWrap(c, at, LOOK),
     chestDetails: seams,
     boots: LOOK.trim,
     gloves: LOOK.trim,

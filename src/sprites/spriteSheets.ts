@@ -15,8 +15,16 @@
  * file never looks at the disk or the network and is easy to test.
  */
 
-/** The four kinds of sheet. Body, armor and weapons are hero layers stacked in that order; an enemy sheet is whole. */
-export type SheetKind = 'body' | 'armor' | 'weapons' | 'enemies'
+/**
+ * The kinds of sheet. Body, armor and weapons are layers stacked in that order (troops
+ * and bandits); an enemy sheet is whole. Heroes have their own look on top of that:
+ * - 'body' with an id is a hero's bald body for their gender and skin, like "female-tan"
+ *   (body/<id>.png; with no id it's the troops' body.png, see src/sprites/heroLookSheets.ts),
+ * - 'hair' is a hero's hair, one sheet per style and color, like "bob-teal" (hair/<id>.png),
+ * - 'heroArmor' is an armor drawn with no helmet or hood, so the face and hair show (hero-armor/<id>.png).
+ * Every one of those is cut like a hero layer (the hero rows).
+ */
+export type SheetKind = 'body' | 'armor' | 'weapons' | 'enemies' | 'hair' | 'heroArmor'
 
 /** The part of public/art/sprites/layout.json that says how the sheets are cut into frames. */
 export interface SpriteLayout {
@@ -33,6 +41,12 @@ export interface SpriteLayout {
    * like { dragon: ['breathe'] }. Left out (older layouts) or missing for an enemy means none.
    */
   enemyExtraRows?: Record<string, string[]>
+  /** The heroes' bald body sheets (body/<id>.png), like "male-pale". Left out in older layouts. */
+  bodies?: string[]
+  /** The heroes' hair sheets (hair/<id>.png), like "bob-teal". Left out in older layouts. */
+  hair?: string[]
+  /** The armor sheets drawn for heroes with no head cover (hero-armor/<id>.png). Left out in older layouts. */
+  heroArmor?: string[]
 }
 
 /**
@@ -67,14 +81,28 @@ const CUSTOM_URL = `${SPRITES_URL}/custom`
 // Which picture
 // ---------------------------------------------------------------------------
 
-/** The folders a sheet can be in: the four kinds, plus effects (which aren't cut like the rest, see EffectSheet). */
-type SheetFolder = SheetKind | 'effects'
+/** The kinds a sheet can be: the sheet kinds, plus effects (which aren't cut like the rest, see EffectSheet). */
+export type SheetFolder = SheetKind | 'effects'
 
-/** A sheet's file name inside the sprites folder: "body.png", or "<kind>/<id>.png" for the rest. */
+/** The folder each kind's sheets are in, inside the sprites folder (most kinds' folder is their own name). */
+const FOLDER_NAMES: Record<SheetFolder, string> = {
+  body: 'body',
+  armor: 'armor',
+  weapons: 'weapons',
+  enemies: 'enemies',
+  effects: 'effects',
+  hair: 'hair',
+  heroArmor: 'hero-armor',
+}
+
+/**
+ * A sheet's file name inside the sprites folder: "body.png" for the body with no id,
+ * or "<folder>/<id>.png" for the rest (a hero's body is "body/<id>.png", hero armor "hero-armor/<id>.png").
+ */
 function sheetFile(kind: SheetFolder, id?: string): string {
-  if (kind === 'body') return 'body.png'
+  if (kind === 'body' && !id) return 'body.png'
   if (!id) throw new Error(`A ${kind} sheet needs an id (like "plate-armor").`)
-  return `${kind}/${id}.png`
+  return `${FOLDER_NAMES[kind]}/${id}.png`
 }
 
 /** Where the drawn placeholder sheet is, like "/art/sprites/armor/plate-armor.png". */
@@ -90,7 +118,7 @@ export function customSheetUrl(kind: SheetFolder, id?: string): string {
 /**
  * The sheet to show: the custom one if it's among `customFiles` (site paths
  * like "/art/sprites/custom/body.png"), otherwise the placeholder.
- * `id` is left out for the body, which has only one sheet.
+ * `id` is left out for the troops' body (body.png); a hero's body has one, like "male-pale".
  */
 export function spriteSheetUrl(kind: SheetFolder, id: string | undefined, customFiles: ReadonlySet<string>): string {
   const custom = customSheetUrl(kind, id)

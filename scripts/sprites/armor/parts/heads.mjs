@@ -57,8 +57,22 @@ export function snugHood(canvas, [hx, hy], look) {
   canvas.line([hx - 1, hy - 10], [hx - 1, hy - 4], 1, { ...look.main, base: look.main.shade, light: look.main.shade }, { edge: false })
   canvas.ellipse(hx + 4, hy + 2, 5.5, 5.5, darkInside(look.main.edge))
   glintingEyes(canvas, hx + 4, hy, look.eyes)
-  canvas.polygon([[hx - 8, hy + 8], [hx + 9, hy + 8], [hx + 7, hy + 11], [hx - 6, hy + 11]], look.trim)
+  neckWrap(canvas, [hx, hy], look)
   shine(canvas, hx - 5, hy - 7)
+}
+
+/** The snug hood's neck wrap in the trim colour. The hero combat suit wears it with no hood (see headCover). */
+export function neckWrap(canvas, [hx, hy], look) {
+  canvas.polygon([[hx - 8, hy + 8], [hx + 9, hy + 8], [hx + 7, hy + 11], [hx - 6, hy + 11]], look.trim)
+}
+
+/**
+ * The bottom of the chain-mail hood, left round the neck and shoulders when the
+ * helmet and hood are left off (hero chain mail, see headCover). The caller's
+ * ring pattern turns it into rings like the rest of the mail.
+ */
+export function mailCollar(canvas, [hx, hy], look) {
+  canvas.polygon([[hx - 9, hy + 8], [hx + 9, hy + 8], [hx + 10, hy + 11], [hx - 10, hy + 11]], look.main)
 }
 
 /**
@@ -107,8 +121,8 @@ function halfDome(cx, cy, rx, ry) {
   return points
 }
 
-/** The collar and gem clasp under a hood, covering the neck. */
-function collar(canvas, [hx, hy], look) {
+/** The collar and gem clasp under a hood, covering the neck. Hero robes and the padded vest wear it with no hood (see headCover). */
+export function collar(canvas, [hx, hy], look) {
   canvas.polygon([[hx - 9, hy + 8], [hx + 10, hy + 8], [hx + 8, hy + 12], [hx - 7, hy + 12]], look.trim)
   canvas.ellipse(hx + 3.5, hy + 10, 1.5, 1.5, look.gem, { edge: false })
 }

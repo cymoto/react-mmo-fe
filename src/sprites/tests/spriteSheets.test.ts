@@ -23,6 +23,41 @@ describe('placeholder and custom sheet urls', () => {
   })
 })
 
+describe('hero look sheet urls', () => {
+  it('puts a hero body in the body folder, by its id, and keeps body.png for no id', () => {
+    expect(placeholderSheetUrl('body', 'female-tan')).toBe('/art/sprites/body/female-tan.png')
+    expect(customSheetUrl('body', 'female-tan')).toBe('/art/sprites/custom/body/female-tan.png')
+    expect(placeholderSheetUrl('body')).toBe('/art/sprites/body.png')
+  })
+
+  it('puts hair in hair/ and hero armor in hero-armor/', () => {
+    expect(placeholderSheetUrl('hair', 'bob-teal')).toBe('/art/sprites/hair/bob-teal.png')
+    expect(placeholderSheetUrl('heroArmor', 'plate-armor')).toBe('/art/sprites/hero-armor/plate-armor.png')
+    expect(customSheetUrl('heroArmor', 'plate-armor')).toBe('/art/sprites/custom/hero-armor/plate-armor.png')
+  })
+
+  it('uses a custom hero body, hair or hero armor sheet when one was dropped in', () => {
+    const custom = new Set(['/art/sprites/custom/body/male-pale.png', '/art/sprites/custom/hair/long-pink.png', '/art/sprites/custom/hero-armor/chain-mail.png'])
+    expect(spriteSheetUrl('body', 'male-pale', custom)).toBe('/art/sprites/custom/body/male-pale.png')
+    expect(spriteSheetUrl('body', 'male-tan', custom)).toBe('/art/sprites/body/male-tan.png')
+    expect(spriteSheetUrl('hair', 'long-pink', custom)).toBe('/art/sprites/custom/hair/long-pink.png')
+    expect(spriteSheetUrl('heroArmor', 'chain-mail', custom)).toBe('/art/sprites/custom/hero-armor/chain-mail.png')
+    // A troops' armor sheet with the same id is a different sheet.
+    expect(spriteSheetUrl('armor', 'chain-mail', custom)).toBe('/art/sprites/armor/chain-mail.png')
+  })
+
+  it('needs an id for hair and hero armor', () => {
+    expect(() => placeholderSheetUrl('hair')).toThrow(/needs an id/)
+    expect(() => placeholderSheetUrl('heroArmor')).toThrow(/needs an id/)
+  })
+
+  it('cuts hair and hero armor like any hero layer', () => {
+    expect(rowsOf(LAYOUT, 'hair')).toEqual(LAYOUT.heroRows)
+    expect(sheetSize(LAYOUT, 'heroArmor')).toEqual({ width: 192, height: 288 })
+    expect(frameStyle(LAYOUT, 'hair', 'swing', 3).backgroundPosition).toBe('-144px -96px')
+  })
+})
+
 describe('spriteSheetUrl', () => {
   const custom = new Set(['/art/sprites/custom/armor/plate-armor.png', '/art/sprites/custom/body.png'])
 

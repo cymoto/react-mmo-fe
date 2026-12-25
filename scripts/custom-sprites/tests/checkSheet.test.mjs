@@ -40,6 +40,26 @@ describe('knownSheets', () => {
   })
 })
 
+describe('the heroes’ own sheets', () => {
+  const WITH_LOOKS = { ...LAYOUT, bodies: ['female-tan'], hair: ['bob-teal'], heroArmor: ['plate-armor'] }
+
+  it('knows hero bodies, hair and hero armor by the layout lists', () => {
+    const sheets = knownSheets(WITH_LOOKS)
+    expect(sheets.has('body/female-tan.png')).toBe(true)
+    expect(sheets.has('hair/bob-teal.png')).toBe(true)
+    expect(sheets.has('hero-armor/plate-armor.png')).toBe(true)
+  })
+
+  it('wants them as tall as any hero layer', () => {
+    expect(checkSheet(WITH_LOOKS, 'hair/bob-teal.png', fakePng(192, 288)).problems).toEqual([])
+    expect(checkSheet(WITH_LOOKS, 'hero-armor/plate-armor.png', fakePng(192, 96)).problems[0]).toMatch(/should be 192 x 288/)
+  })
+
+  it('names the known hair sheets when the name matches none', () => {
+    expect(checkSheet(WITH_LOOKS, 'hair/bob.png', fakePng(192, 288)).problems).toEqual(['is not the name of a sheet. Known hair sheets: bob-teal.png'])
+  })
+})
+
 describe('expectedSize', () => {
   it('is 6 rows tall for the body, armor and weapons', () => {
     expect(expectedSize(LAYOUT, 'body.png')).toEqual({ width: 192, height: 288 })

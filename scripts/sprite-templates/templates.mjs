@@ -28,6 +28,10 @@ export const SHEET_COLORS = {
   frontHand: '#ff3030',
   backHand: '#3080ff',
   feet: '#20c050',
+  // The hair template's marks: the head's outline, its middle, and the eye (the face side, keep it clear).
+  head: '#f59e0b90',
+  headMiddle: '#f59e0b',
+  eye: '#e879f9',
 }
 
 /** Colours for the big guides, all solid, on a dark teal background. */
@@ -42,6 +46,9 @@ const GUIDE_COLORS = {
   frontHand: '#ff4040',
   backHand: '#4d8dff',
   feet: '#34d058',
+  head: '#b87a12',
+  headMiddle: '#f59e0b',
+  eye: '#e879f9',
   title: '#5eead4',
   text: '#e5e7eb',
 }
@@ -129,6 +136,18 @@ function handAndFootDots(plot, pose, colors) {
   plot(pose.front[0], pose.front[1], colors.frontHand)
 }
 
+/**
+ * The hair template's marks on the head: its outline (the same circle the bodies draw),
+ * a dot in its middle (the head joint, which every hair sheet follows), and the eye,
+ * which hair must never cover (the face is on the right, 5 pixels from the middle).
+ */
+function headMarks(plot, pose, colors) {
+  const [x, y] = joints(pose).head
+  ellipseOutline(plot, [x, y], 9, 8.5, colors.head)
+  plot(x, y, colors.headMiddle)
+  for (let dy = 0; dy < 4; dy++) for (const dx of [5, 6]) plot(x + dx, y + dy, colors.eye)
+}
+
 /** A dotted line down the middle of the frame (every other pixel). */
 function middleLine(plot, colors) {
   for (let y = 1; y < GROUND_Y; y += 2) plot(MIDDLE_X, y, colors.middle)
@@ -143,8 +162,8 @@ function frameEdge(plot, colors) {
 // Whole sheets of marks
 // ---------------------------------------------------------------------------
 
-/** Every hero frame: ground, body outline from its pose, then the hand and foot dots. */
-function heroMarks(colors, withEdges) {
+/** Every hero frame: ground, body outline from its pose, then the hand and foot dots (and the head marks, `withHead`). */
+function heroMarks(colors, withEdges, withHead = false) {
   const grid = blankGrid(FRAME * FRAMES_PER_ROW, FRAME * ROWS.length)
   ROWS.forEach((row, r) =>
     POSES[row].forEach((pose, c) => {
@@ -152,6 +171,7 @@ function heroMarks(colors, withEdges) {
       if (withEdges) frameEdge(plot, colors)
       groundLine(plot, colors)
       bodyOutline(plot, pose, colors)
+      if (withHead) headMarks(plot, pose, colors)
       handAndFootDots(plot, pose, colors)
     }),
   )
@@ -179,6 +199,11 @@ function enemyMarks(colors, withEdges) {
 /** The real-size hero template: 192 x 288, see-through, faint guides. */
 export function heroTemplate() {
   return heroMarks(SHEET_COLORS, true)
+}
+
+/** The real-size hair template: the hero template plus the head's outline, middle and eye in every frame. */
+export function hairTemplate() {
+  return heroMarks(SHEET_COLORS, true, true)
 }
 
 /** The real-size enemy template: 192 x 96, see-through, faint guides. */
@@ -288,6 +313,18 @@ export function heroGuide() {
     [colors.body, 'BODY GUIDE (HEAD, CHEST, ARMS, LEGS)'],
     ...commonLegend(colors),
   ], bigHeroDots)
+}
+
+/** The big hair guide: the hero guide with the head marks, 4x bigger, labelled, with a legend. */
+export function hairGuide() {
+  const colors = GUIDE_COLORS
+  return guide(heroMarks(colors, false, true), ROWS, 'HAIR SHEET 192 X 288 - FOLLOW THE HEAD', [
+    [colors.headMiddle, 'MIDDLE OF THE HEAD - IT SINKS A PIXEL WHEN THE HERO BOBS'],
+    [colors.head, 'THE HEAD (THE BODY IS BALD) - COVER THE TOP AND BACK'],
+    [colors.eye, 'THE EYE - KEEP THE FACE CLEAR'],
+    [colors.body, 'BODY GUIDE (HEAD, CHEST, ARMS, LEGS)'],
+    ...commonLegend(colors),
+  ])
 }
 
 /** The big enemy guide: 4x bigger, labelled, with a legend. */

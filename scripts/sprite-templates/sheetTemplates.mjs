@@ -12,7 +12,7 @@
  * '#ff3030' or '#9ca3af50' (last two digits = how solid), null = see-through.
  */
 import { drawText } from './pixelFont.mjs'
-import { GROUND_Y, SHEET_COLORS, blankGrid, boxOutline, enemyGuide, enemyTemplate, heroGuide, heroTemplate } from './templates.mjs'
+import { GROUND_Y, SHEET_COLORS, blankGrid, boxOutline, enemyGuide, enemyTemplate, hairGuide, hairTemplate, heroGuide, heroTemplate } from './templates.mjs'
 
 /** How solid the placeholder art is under the guides (hex 00-ff). Faint, so your own drawing stands out. */
 const FAINT_ALPHA = '48'
@@ -98,6 +98,58 @@ export function enemyKindTemplate(layout, id, placeholder) {
 }
 
 // ---------------------------------------------------------------------------
+// Hero look templates (a hero's bald body, hair and armor with no head cover)
+// ---------------------------------------------------------------------------
+
+/** The rows of a hero sheet, in order (the same for every hero layer). */
+const heroRowCount = (layout) => layout.heroRows.length
+
+/**
+ * A template for one of the heroes' own sheets: the hero template's marks (or the hair
+ * template's, which add the head) over that sheet's placeholder drawn faintly, with a label.
+ */
+export function heroLookTemplate(layout, words, placeholder, marks = heroTemplate()) {
+  const size = layout.frame
+  const grid = underlay(placeholder, size * layout.framesPerRow, size * heroRowCount(layout))
+  marks.forEach((line, y) => line.forEach((color, x) => color && (grid[y][x] = color)))
+  label(grid, words, 2, 2)
+  return grid
+}
+
+/** One hair style's id from a hair sheet id, like "middle-part-blonde" -> "middle-part" (the color is the last word). */
+export function hairStyleOf(hairId) {
+  return hairId.slice(0, hairId.lastIndexOf('-'))
+}
+
+/** Every hair style the layout has sheets for, each with its first sheet (drawn faintly under the style's template). */
+function hairStyles(layout) {
+  const firstSheet = new Map()
+  for (const id of layout.hair ?? []) if (!firstSheet.has(hairStyleOf(id))) firstSheet.set(hairStyleOf(id), id)
+  return [...firstSheet.entries()].map(([style, sheet]) => ({ style, sheet }))
+}
+
+/** The templates for the heroes' own sheets: one per body, one per hair style, one per hero armor. */
+function heroLookFiles(layout) {
+  return [
+    ...(layout.bodies ?? []).map((id) => ({
+      path: `body/${id}.png`,
+      placeholder: `body/${id}.png`,
+      draw: (placeholder) => heroLookTemplate(layout, ['BODY', ...wordsOf(id.replaceAll('-', ' '))], placeholder),
+    })),
+    ...hairStyles(layout).map(({ style, sheet }) => ({
+      path: `hair/${style}.png`,
+      placeholder: `hair/${sheet}.png`,
+      draw: (placeholder) => heroLookTemplate(layout, ['HAIR', ...wordsOf(style.replaceAll('-', ' '))], placeholder, hairTemplate()),
+    })),
+    ...(layout.heroArmor ?? []).map((id) => ({
+      path: `hero-armor/${id}.png`,
+      placeholder: `hero-armor/${id}.png`,
+      draw: (placeholder) => heroLookTemplate(layout, wordsOf(id.replaceAll('-', ' ')), placeholder),
+    })),
+  ]
+}
+
+// ---------------------------------------------------------------------------
 // Effect templates
 // ---------------------------------------------------------------------------
 
@@ -157,6 +209,9 @@ export function templateFiles(layout) {
     { path: 'enemy-template.png', draw: enemyTemplate },
     { path: 'hero-template-guide.png', draw: heroGuide },
     { path: 'enemy-template-guide.png', draw: enemyGuide },
+    { path: 'hair-template.png', draw: hairTemplate },
+    { path: 'hair-template-guide.png', draw: hairGuide },
+    ...heroLookFiles(layout),
     ...layout.enemies.map((id) => ({
       path: `enemies/${id}.png`,
       placeholder: `enemies/${id}.png`,

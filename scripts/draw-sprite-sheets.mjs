@@ -12,7 +12,13 @@
  * - body.png is a plain person. Each armor sheet (armor/<id>.png) is drawn
  *   over the body in the same poses, and each weapon sheet (weapons/<id>.png)
  *   in the hand. The game stacks body, armor, weapon, and steps through the
- *   frames of one row.
+ *   frames of one row. Troops and bandits are drawn this way.
+ * - Heroes have their own look (src/config/heroLooks.ts): a bald body per gender
+ *   and skin tone (body/<gender>-<skin>.png, see scripts/sprites/body.mjs), a
+ *   hair sheet per style and color on top (hair/<style>-<color>.png, see
+ *   scripts/sprites/hair.mjs), and armor with no helmet or hood
+ *   (hero-armor/<id>.png: every armor file with `forHeroes`, drawn with
+ *   `{ headCover: false }`), so a hero's face and hair always show.
  * - Enemy sheets (enemies/<kind>.png) are whole on their own, with two rows:
  *   idle and attack. They're mirrored so enemies face left, toward the heroes.
  *   An enemy with a special move can have more rows after those two (the
@@ -30,12 +36,14 @@
  * Custom sheets drawn by hand go in public/art/sprites/custom/ and win over
  * these placeholders (see public/art/sprites/README.md).
  */
-import { mkdirSync, readdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { toPng } from './sprite-templates/png.mjs'
-import { drawBody } from './sprites/body.mjs'
-import { Canvas, ENEMY_ROWS, FRAME, FRAMES_PER_ROW, POSES, ROWS, weaponRows } from './sprites/frame.mjs'
+import { drawBody, heroBodyDrawer } from './sprites/body.mjs'
+import { Canvas, ENEMY_ROWS, FRAME, FRAMES_PER_ROW, POSES, ROWS, joints, weaponRows } from './sprites/frame.mjs'
+import { hairDrawer } from './sprites/hair.mjs'
+import { HAIR_COLORS, HAIR_STYLES, HERO_GENDERS, SKIN_TONES, hairId, heroBodyId } from './sprites/heroLooks.mjs'
 import { writePreview } from './sprites/preview-gif.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -116,8 +124,27 @@ function enemyExtraRows(enemies) {
   return Object.fromEntries(enemies.filter((layer) => extraRowsOf(layer).length > 0).map((layer) => [layer.id, extraRowsOf(layer)]))
 }
 
+// ---------------------------------------------------------------------------
+// Hero looks: bodies per gender and skin, hair per style and color, armor with no head cover
+// ---------------------------------------------------------------------------
+
+/** Every hero body sheet: { id: 'male-pale', draw }, one per gender and skin tone. */
+function heroBodies() {
+  return HERO_GENDERS.flatMap((gender) => Object.keys(SKIN_TONES).map((skin) => ({ id: heroBodyId(gender, skin), draw: heroBodyDrawer(gender, skin) })))
+}
+
+/** Every hair sheet: { id: 'bob-teal', draw }, one per style and color. */
+function hairSheets() {
+  return Object.keys(HAIR_STYLES).flatMap((style) => Object.keys(HAIR_COLORS).map((color) => ({ id: hairId(style, color), draw: hairDrawer(style, color) })))
+}
+
+/** The armor a hero can wear (each file with `forHeroes`), drawn with no helmet, hood or face cover. */
+function heroArmorOf(armor) {
+  return armor.filter((layer) => layer.forHeroes).map((layer) => ({ id: layer.id, draw: (c, pose, row) => layer.draw(c, pose, row, { headCover: false }) }))
+}
+
 /** What the game needs to know to cut the sheets into frames, and which sheets there are. */
-function layout(armor, weapons, enemies, effects) {
+function layout(armor, weapons, enemies, effects, looks) {
   return {
     frame: FRAME,
     framesPerRow: FRAMES_PER_ROW,
@@ -127,7 +154,13 @@ function layout(armor, weapons, enemies, effects) {
     enemyExtraRows: enemyExtraRows(enemies),
     // Where the front and back hands are in each hero frame, so a custom weapon sheet can be drawn to fit.
     hands: Object.fromEntries(ROWS.map((row) => [row, POSES[row].map((pose) => ({ front: pose.front, back: pose.back }))])),
+    // Where the middle of the head is in each hero frame, so custom hair can be drawn to follow it.
+    heads: Object.fromEntries(ROWS.map((row) => [row, POSES[row].map((pose) => joints(pose).head)])),
     armor: armor.map((layer) => layer.id),
+    // The heroes' own sheets: bald bodies (body/<id>.png), hair (hair/<id>.png) and armor with no head cover (hero-armor/<id>.png).
+    bodies: looks.bodies.map((sheet) => sheet.id),
+    hair: looks.hair.map((sheet) => sheet.id),
+    heroArmor: looks.heroArmor.map((sheet) => sheet.id),
     // Each weapon's attack row, and every row its sheet draws (the rest of its sheet is empty).
     weapons: weapons.map((layer) => ({ id: layer.id, row: layer.attackRow ?? 'swing', rows: weaponRows(layer.attackRow) })),
     enemies: enemies.map((layer) => layer.id),
@@ -136,15 +169,23 @@ function layout(armor, weapons, enemies, effects) {
   }
 }
 
+/** The folder each kind of hero look sheet goes in. */
+const HERO_LOOK_FOLDERS = { bodies: 'body', hair: 'hair', heroArmor: 'hero-armor' }
+
 async function drawEverything() {
   const [armor, weapons, enemies, effects] = await Promise.all([layersIn('armor'), layersIn('weapons'), layersIn('enemies'), layersIn('effects')])
   const heroPoses = (row) => POSES[row]
+  const looks = { bodies: heroBodies(), hair: hairSheets(), heroArmor: heroArmorOf(armor) }
+  const heroSheets = (list) => Object.fromEntries(list.map(({ id, draw }) => [id, sheet(ROWS, heroPoses, draw)]))
   const sheets = {
     body: sheet(ROWS, heroPoses, drawBody),
     armor: Object.fromEntries(armor.map((layer) => [layer.id, sheet(ROWS, heroPoses, layer.draw)])),
     weapons: Object.fromEntries(weapons.map((layer) => [layer.id, sheet(ROWS, heroPoses, layer.draw, false, weaponRows(layer.attackRow))])),
     enemies: Object.fromEntries(enemies.map((layer) => [layer.id, sheet(enemyRowsOf(layer), (row) => layer.rows[row], layer.draw, true)])),
     effects: Object.fromEntries(effects.map((effect) => [effect.id, effectSheet(effect)])),
+    bodies: heroSheets(looks.bodies),
+    hair: heroSheets(looks.hair),
+    heroArmor: heroSheets(looks.heroArmor),
   }
   const write = (folder, id, canvas) => {
     mkdirSync(join(OUT_DIR, folder), { recursive: true })
@@ -152,7 +193,12 @@ async function drawEverything() {
   }
   write('.', 'body', sheets.body)
   for (const kind of ['armor', 'weapons', 'enemies', 'effects']) for (const [id, canvas] of Object.entries(sheets[kind])) write(kind, id, canvas)
-  writeFileSync(join(OUT_DIR, 'layout.json'), JSON.stringify(layout(armor, weapons, enemies, effects), null, 2) + '\n')
+  // The hero look folders are wiped first, so a removed style or color leaves no old sheet behind.
+  for (const [kind, folder] of Object.entries(HERO_LOOK_FOLDERS)) {
+    rmSync(join(OUT_DIR, folder), { recursive: true, force: true })
+    for (const [id, canvas] of Object.entries(sheets[kind])) write(folder, id, canvas)
+  }
+  writeFileSync(join(OUT_DIR, 'layout.json'), JSON.stringify(layout(armor, weapons, enemies, effects, looks), null, 2) + '\n')
   return { sheets, weapons }
 }
 
@@ -167,7 +213,13 @@ console.log(
   Object.keys(drawn.sheets.enemies).length,
   'enemy and',
   Object.keys(drawn.sheets.effects).length,
-  'effect sprite sheets.',
+  'effect,',
+  Object.keys(drawn.sheets.bodies).length,
+  'hero body,',
+  Object.keys(drawn.sheets.hair).length,
+  'hair and',
+  Object.keys(drawn.sheets.heroArmor).length,
+  'hero armor sprite sheets.',
 )
 
 // Redraw the templates too, so every new or changed sheet gets a matching template

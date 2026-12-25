@@ -272,6 +272,116 @@
       }
     ]
   },
+  "heads": {
+    "idle": [
+      [
+        24,
+        13
+      ],
+      [
+        24,
+        13
+      ],
+      [
+        24,
+        14
+      ],
+      [
+        24,
+        14
+      ]
+    ],
+    "walk": [
+      [
+        24,
+        13
+      ],
+      [
+        24,
+        14
+      ],
+      [
+        24,
+        13
+      ],
+      [
+        24,
+        14
+      ]
+    ],
+    "swing": [
+      [
+        24,
+        13
+      ],
+      [
+        24,
+        13
+      ],
+      [
+        24,
+        14
+      ],
+      [
+        24,
+        14
+      ]
+    ],
+    "shoot-bow": [
+      [
+        24,
+        13
+      ],
+      [
+        24,
+        13
+      ],
+      [
+        24,
+        13
+      ],
+      [
+        24,
+        13
+      ]
+    ],
+    "shoot-gun": [
+      [
+        24,
+        13
+      ],
+      [
+        24,
+        13
+      ],
+      [
+        24,
+        13
+      ],
+      [
+        24,
+        13
+      ]
+    ],
+    "cast": [
+      [
+        24,
+        13
+      ],
+      [
+        24,
+        13
+      ],
+      [
+        24,
+        14
+      ],
+      [
+        24,
+        14
+      ]
+    ]
+  },
   "armor": [
     "bandit-jerkin",
     "bandit-scout-wrap",
@@ -284,6 +394,82 @@
     "mage-robe",
     "padded-vest",
     "pirate-garb",
+    "plate-armor",
+    "scholar-robes"
+  ],
+  "bodies": [
+    "male-pale",
+    "male-tan",
+    "male-brown",
+    "female-pale",
+    "female-tan",
+    "female-brown"
+  ],
+  "hair": [
+    "short-pink",
+    "short-teal",
+    "short-red",
+    "short-brown",
+    "short-black",
+    "short-white",
+    "short-blonde",
+    "spiky-pink",
+    "spiky-teal",
+    "spiky-red",
+    "spiky-brown",
+    "spiky-black",
+    "spiky-white",
+    "spiky-blonde",
+    "flattop-pink",
+    "flattop-teal",
+    "flattop-red",
+    "flattop-brown",
+    "flattop-black",
+    "flattop-white",
+    "flattop-blonde",
+    "ponytail-pink",
+    "ponytail-teal",
+    "ponytail-red",
+    "ponytail-brown",
+    "ponytail-black",
+    "ponytail-white",
+    "ponytail-blonde",
+    "braid-pink",
+    "braid-teal",
+    "braid-red",
+    "braid-brown",
+    "braid-black",
+    "braid-white",
+    "braid-blonde",
+    "bob-pink",
+    "bob-teal",
+    "bob-red",
+    "bob-brown",
+    "bob-black",
+    "bob-white",
+    "bob-blonde",
+    "middle-part-pink",
+    "middle-part-teal",
+    "middle-part-red",
+    "middle-part-brown",
+    "middle-part-black",
+    "middle-part-white",
+    "middle-part-blonde",
+    "long-pink",
+    "long-teal",
+    "long-red",
+    "long-brown",
+    "long-black",
+    "long-white",
+    "long-blonde"
+  ],
+  "heroArmor": [
+    "chain-mail",
+    "cleric-robes",
+    "combat-suit",
+    "leather-armor",
+    "mage-robe",
+    "padded-vest",
     "plate-armor",
     "scholar-robes"
   ],
