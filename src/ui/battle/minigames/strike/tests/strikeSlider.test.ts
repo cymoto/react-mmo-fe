@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CALM_MAX, CALM_PER_STRENGTH, CALM_PER_TOUGHNESS, GREEN_HALF_WIDTH, SLIDER_WAVES, STRIKE_DIFFICULTIES, YELLOW_HALF_WIDTH } from '../../../../../config/strikeGame'
+import { CALM_MAX, CALM_PER_STRENGTH, CALM_PER_TOUGHNESS, GREEN_HALF_WIDTH, HAMMER_MOMENTUM, SLIDER_WAVES, STRIKE_DIFFICULTIES, YELLOW_HALF_WIDTH } from '../../../../../config/strikeGame'
 import { DETERMINATION_STRIKE_CALM } from '../../../../../config/miracles'
 import { barGradient, markerPlacement, randomSliderPath, restlessness, sliderAt, sliderTimeUp, strikeCalm } from '../strikeSlider'
 import { testUnit } from '../../../tests/fixtures'
@@ -74,24 +74,62 @@ describe('the marker’s path', () => {
 
 describe('a harder weapon’s marker (strike difficulty)', () => {
   const random = () => listRandom([0.5, 0.25, 0.75])
-  const travel = (p: ReturnType<typeof randomSliderPath>) => {
-    let total = 0
-    for (let ms = 10; ms < 4000; ms += 10) total += Math.abs(sliderAt(p, ms, 1) - sliderAt(p, ms - 10, 1))
-    return total
-  }
-
   it('normal difficulty is exactly the same path as before', () => {
     expect(randomSliderPath(random(), 0.7, STRIKE_DIFFICULTIES.normal)).toEqual(randomSliderPath(random(), 0.7))
   })
 
-  it('a brutal weapon moves faster, jitters more, and covers more ground, even for a calm, strong fighter', () => {
+  it('a brutal weapon (the great hammer) moves by momentum instead of waves, and goes faster', () => {
     const normal = randomSliderPath(random(), 0.55)
     const brutal = randomSliderPath(random(), 0.55, STRIKE_DIFFICULTIES.brutal)
-    const jitterShare = (p: typeof normal) => p.waves.filter((_, i) => SLIDER_WAVES[i].calmable).reduce((sum, wave) => sum + wave.share, 0)
+    expect(normal.momentum).toBeUndefined()
+    expect(brutal.momentum).toBeDefined()
     expect(brutal.pace).toBeGreaterThan(normal.pace)
-    expect(jitterShare(brutal)).toBeGreaterThan(jitterShare(normal))
-    expect(brutal.waves.reduce((sum, wave) => sum + wave.share, 0)).toBeCloseTo(1)
-    expect(travel(brutal)).toBeGreaterThan(travel(normal))
+  })
+})
+
+describe('the great hammer’s marker: momentum (n: "make it move by applying acceleration")', () => {
+  // Real randomness is fine here: the tests check rules that hold for any path.
+  const paths = Array.from({ length: 20 }, () => randomSliderPath(Math.random, 1, STRIKE_DIFFICULTIES.brutal))
+  const STEP = 10
+  const placesOf = (p: (typeof paths)[number]) => Array.from({ length: 400 }, (_, i) => sliderAt(p, i * STEP, 1))
+
+  it('always stays on the bar', () => {
+    for (const p of paths) for (const at of placesOf(p)) expect(Math.abs(at)).toBeLessThanOrEqual(1)
+  })
+
+  it('never goes faster than its top speed', () => {
+    for (const p of paths) {
+      const places = placesOf(p)
+      for (let i = 1; i < places.length; i++) {
+        expect(Math.abs(places[i] - places[i - 1])).toBeLessThanOrEqual(HAMMER_MOMENTUM.maxSpeed * p.pace * (STEP / 1000) + 1e-9)
+      }
+    }
+  })
+
+  it('speeds up and slows down gradually: away from the ends, its speed never changes by more than the strongest push allows', () => {
+    const most = HAMMER_MOMENTUM.accelMax * (STEP / 1000) * (STEP / 1000)
+    for (const p of paths) {
+      const places = placesOf(p)
+      for (let i = 2; i < places.length; i++) {
+        const nearEnd = [places[i], places[i - 1], places[i - 2]].some((at) => Math.abs(at) > 0.97)
+        if (nearEnd) continue
+        const change = places[i] - 2 * places[i - 1] + places[i - 2]
+        expect(Math.abs(change)).toBeLessThanOrEqual(most * p.pace * p.pace * 1.5 + 1e-9)
+      }
+    }
+  })
+
+  it('the same random numbers give the same path', () => {
+    const a = randomSliderPath(listRandom([0.1, 0.9, 0.4, 0.7]), 1, STRIKE_DIFFICULTIES.brutal)
+    const b = randomSliderPath(listRandom([0.1, 0.9, 0.4, 0.7]), 1, STRIKE_DIFFICULTIES.brutal)
+    expect([0, 500, 1500, 3000].map((ms) => sliderAt(a, ms, 1))).toEqual([0, 500, 1500, 3000].map((ms) => sliderAt(b, ms, 1)))
+  })
+
+  it('a calmer hero (more Strength and Toughness) gets a slower marker', () => {
+    const travel = (p: (typeof paths)[number]) => placesOf(p).reduce((sum, at, i, all) => (i ? sum + Math.abs(at - all[i - 1]) : 0), 0)
+    const wild = randomSliderPath(listRandom([0.1, 0.9, 0.4, 0.7]), 1, STRIKE_DIFFICULTIES.brutal)
+    const calm = randomSliderPath(listRandom([0.1, 0.9, 0.4, 0.7]), 0.5, STRIKE_DIFFICULTIES.brutal)
+    expect(travel(calm)).toBeLessThan(travel(wild))
   })
 })
 

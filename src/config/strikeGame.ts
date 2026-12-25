@@ -117,16 +117,18 @@ export const CALM_MAX = 0.45
  * - speedScale: the marker moves this many times faster.
  * - jitterScale: its quick jitter waves (the `calmable` ones) are this many times bigger,
  *   so it lurches about more randomly.
+ * - momentum: true to move the marker by momentum (see HAMMER_MOMENTUM below) instead of the waves.
  * - label: what the item's description says about it ('' says nothing).
  * 'normal' is all 1s, so every other weapon plays exactly as before.
  */
 export const STRIKE_DIFFICULTIES = {
-  normal: { greenScale: 1, yellowScale: 1, speedScale: 1, jitterScale: 1, label: '' },
+  normal: { greenScale: 1, yellowScale: 1, speedScale: 1, jitterScale: 1, momentum: false, label: '' },
   // The great hammer (n: "its hard to hit with"). First guesses: the green is under half as wide
   // (0.4 x 0.2 = 0.08, a twenty-fifth of the bar), the yellow two-thirds as wide, the marker
   // 1.6 times as fast and its jitter 1.8 times as big. That's still clearly harder than a sword
   // even for a hero with the 10 Strength it needs (whose Strength calms the marker by 30%).
-  brutal: { greenScale: 0.4, yellowScale: 0.65, speedScale: 1.6, jitterScale: 1.8, label: 'hard to hit with' },
+  // Its marker moves by momentum (n asked), so jitterScale has no waves to grow; it's kept for a weapon without momentum.
+  brutal: { greenScale: 0.4, yellowScale: 0.65, speedScale: 1.6, jitterScale: 1.8, momentum: true, label: 'hard to hit with' },
 } as const
 
 /** The name of a strike difficulty: 'normal' or 'brutal'. */
@@ -134,3 +136,33 @@ export type StrikeDifficultyName = keyof typeof STRIKE_DIFFICULTIES
 
 /** One strike difficulty's numbers. */
 export type StrikeDifficulty = (typeof STRIKE_DIFFICULTIES)[StrikeDifficultyName]
+
+// ---------------------------------------------------------------------------
+// The great hammer's marker: momentum
+// ---------------------------------------------------------------------------
+
+/**
+ * How the great hammer's marker moves (n: "make it move by applying acceleration so it doesn't
+ * just switch left right instantly the faster its going left the longer it takes to go back
+ * right but make the amount of acceleration and the direction still random").
+ *
+ * The marker has a speed. Every so often it gets a new push (an acceleration) of a random size
+ * and a random direction, and the push changes its speed bit by bit, so a fast marker takes a
+ * while to slow down and turn round. Places on the bar go from -1 to 1 (the bar is 2 wide).
+ * - accelMin / accelMax: how hard a push is, in bar places per second per second.
+ * - maxSpeed: the fastest it ever goes, in bar places per second.
+ * - pushEveryMinMs / pushEveryMaxMs: a new push comes after a random time between these.
+ * - edgeBounce: at an end of the bar it bounces back with this share of its speed (0.5 = half).
+ * - stepMs: how finely the movement is worked out (smaller is smoother; 10 is plenty).
+ * All of these are at normal fight speed, before the weapon's speedScale and the hero's calm.
+ * First guesses, easy to tune.
+ */
+export const HAMMER_MOMENTUM = {
+  accelMin: 3,
+  accelMax: 9,
+  maxSpeed: 2.2,
+  pushEveryMinMs: 250,
+  pushEveryMaxMs: 750,
+  edgeBounce: 0.5,
+  stepMs: 10,
+} as const

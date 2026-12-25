@@ -31,8 +31,8 @@ export const BULLSEYE_RADIUS = 0.08
 /** A bullseye's damage is multiplied by this (1.2 = a fifth more). Set it to 1 for no bonus. */
 export const BULLSEYE_POWER = 1.2
 
-/** How long the player has to fire, at normal fight speed (the fight speed setting stretches it). Not fired by then, it's a miss. */
-export const AIM_TIME_MS = 5000
+/** How long the player has to fire, at normal fight speed (the fight speed setting stretches it). Not fired by then, it's a miss. (5000 until n asked for more time to line up shots.) */
+export const AIM_TIME_MS = 7500
 
 /** How far the crosshair can drift from the target's middle, up, down, left or right (in target sizes). */
 export const CROSSHAIR_REACH = 0.6

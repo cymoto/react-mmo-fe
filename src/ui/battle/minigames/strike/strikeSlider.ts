@@ -14,11 +14,13 @@
  * A calmer attacker (more Toughness and Strength, or the Determination miracle)
  * gets a gentler path: the jitter waves shrink and the whole thing moves slower.
  * A harder weapon (the great hammer, see STRIKE_DIFFICULTIES in the config) does
- * the opposite: bigger jitter, a faster marker, and narrower green and yellow zones.
+ * the opposite: a faster marker and narrower green and yellow zones, and the great hammer's
+ * marker moves by momentum instead of waves (see momentumSlider.ts).
  */
 import { hasDetermination } from '../../../../battle/statusEffects/determination'
 import type { StrikeZones } from '../../../../battle/minigames/strikeAttempt'
 import type { BattleUnit } from '../../../../battle/units'
+import { momentumAt, randomMomentumPath, type MomentumPath } from './momentumSlider'
 import { DETERMINATION_STRIKE_CALM } from '../../../../config/miracles'
 import {
   CALM_MAX,
@@ -48,6 +50,8 @@ export interface SliderPath {
   waves: Wave[]
   /** How fast it all goes, as a multiplier: 1 for a restless attacker, lower for a calm one (see restlessness). */
   pace: number
+  /** Set for a weapon whose marker moves by momentum (the great hammer): it's used instead of the waves (see momentumSlider.ts). */
+  momentum?: MomentumPath
 }
 
 /**
@@ -87,7 +91,9 @@ export function randomSliderPath(random: () => number, restless = 1, difficulty:
   // Shrinking the jitter waves leaves the shares adding up to less than 1, so they're scaled back up to 1:
   // the big sweep then covers more of the bar, and the marker still reaches every zone.
   const total = raw.reduce((sum, wave) => sum + wave.share, 0)
-  return { waves: raw.map((wave) => ({ ...wave, share: wave.share / total })), pace: restless * difficulty.speedScale }
+  const path = { waves: raw.map((wave) => ({ ...wave, share: wave.share / total })), pace: restless * difficulty.speedScale }
+  // A momentum weapon picks its pushes after the waves, so every other weapon's path stays exactly as it was.
+  return difficulty.momentum ? { ...path, momentum: randomMomentumPath(random) } : path
 }
 
 /**
@@ -95,6 +101,8 @@ export function randomSliderPath(random: () => number, restless = 1, difficulty:
  * (above 1) or slower (below 1): the card passes SLIDER_SPEED divided by the fight speed setting's time.
  */
 export function sliderAt(path: SliderPath, elapsedMs: number, speed: number): number {
+  // A momentum marker (the great hammer) works out its own place from its pushes.
+  if (path.momentum) return momentumAt(path.momentum, elapsedMs * speed * path.pace)
   const seconds = (elapsedMs / 1000) * speed * path.pace
   // A whole swing is 2 x pi in radians, so a wave at `perSecond` goes perSecond x 2 x pi radians a second.
   const sum = path.waves.reduce((total, wave) => total + wave.share * Math.sin(2 * Math.PI * (wave.perSecond * seconds + wave.phase)), 0)

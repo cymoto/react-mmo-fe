@@ -130,6 +130,17 @@ describe('forests', () => {
     expect(dodgeChance(makeTestUnit({ agility: 9 }), { ...inTrees, agility: 0 }, map)).toBeCloseTo(FOREST_DODGE)
   })
 
+  it('help a hero dodge an enemy shot from range too (an archer, a musket, a boulder), not only a melee hit (n asked)', () => {
+    const archer = makeTestUnit({ id: 'e1', side: 'enemy', agility: 2, attackRange: 5, tile: { x: 3, y: 5 } })
+    const heroInTrees = makeTestUnit({ id: 'a1', agility: 2, tile: { x: 3, y: 0 } })
+    const heroInField = { ...heroInTrees, tile: { x: 4, y: 0 } }
+    expect(dodgeChance(archer, heroInTrees, map)).toBeCloseTo(dodgeChance(archer, heroInField, map) + FOREST_DODGE)
+    let dodges = 0
+    const dice = new SeededDice(5)
+    for (let i = 0; i < 1000; i++) if (resolveAttack(archer, heroInTrees, dice, false, map).dodged) dodges++
+    expect(dodges / 1000).toBeGreaterThan(FOREST_DODGE - 0.05)
+  })
+
   it("don't help someone holding a mortar (they can't dodge at all)", () => {
     expect(dodgeChance(makeTestUnit(), makeTestUnit({ noDodge: true, tile: { x: 3, y: 0 } }), map)).toBe(0)
   })
