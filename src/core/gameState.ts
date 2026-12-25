@@ -46,8 +46,9 @@ import { STARTING_COPPER } from '../config/startingGame'
  * troops at home and an escort setting, troops on convoys, fights waiting
  * for the player, how the last fight ended, and troop upkeep.
  * Version 31 took away the secondary weapon slot: everyone carries one weapon.
+ * Version 32 gave every hero a look: face, skin tone, hair style and hair color.
  */
-export const SAVE_VERSION = 31
+export const SAVE_VERSION = 32
 
 /** What happened while the game was closed, shown once on Home. */
 export interface AwayEarnings {

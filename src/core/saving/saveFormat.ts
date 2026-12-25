@@ -9,6 +9,7 @@ import { SAVE_VERSION, type GameState } from '../gameState'
 import { isRecord, type SaveData } from './saveData'
 import { upgradeOldSave } from './saveUpgrades'
 import { withEveryTroopKind } from './missingTroopKinds'
+import { withEveryHeroLook } from './missingHeroLooks'
 
 /** The game state as text, ready to store. */
 export function writeSave(state: GameState): string {
@@ -17,10 +18,11 @@ export function writeSave(state: GameState): string {
 
 /**
  * Reads saved text back into a game state, or gives null if the text isn't a save this version can read.
- * After the upgrades, troop kinds added since the save was written are filled in as 0 (see missingTroopKinds.ts).
+ * After the upgrades, troop kinds added since the save was written are filled in as 0 (see missingTroopKinds.ts),
+ * and any hero with a missing or broken look gets a new one (see missingHeroLooks.ts).
  */
 export function readSave(text: string): GameState | null {
-  const data = withEveryTroopKind(upgradeOldSave(parseJson(text)))
+  const data = withEveryHeroLook(withEveryTroopKind(upgradeOldSave(parseJson(text))))
   return isGameState(data) ? data : null
 }
 

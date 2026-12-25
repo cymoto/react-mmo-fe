@@ -73,6 +73,8 @@ describe('upgrading a save to versions 2 to 7 (buildings, the inn, the armory, q
       blessingsBought: 0,
       // Version 8 teaches Firebolt to anyone with the Intelligence that used to give it for free.
       spells: ['firebolt'],
+      // Version 32 gave every hero a random look (checked in version32.test.ts).
+      look: upgraded?.adventurers[0].look,
     })
     expect(upgraded?.recruits[0].gear).toEqual({ weapon: null, armor: null })
   })

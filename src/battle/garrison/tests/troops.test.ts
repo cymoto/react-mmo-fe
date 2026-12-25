@@ -23,6 +23,11 @@ describe('troop loadouts', () => {
 })
 
 describe('troopUnit', () => {
+  it('has no hero look: troops keep their own pictures', () => {
+    expect(troopUnit('guard', 1, 'troop-guard-1', TILE).look).toBeUndefined()
+    expect('look' in troopUnit('rifleman', 2, 'troop-rifleman-1', TILE)).toBe(false)
+  })
+
   it('is a party unit with a troop id, its kind, and full HP', () => {
     const guard = troopUnit('guard', 1, 'troop-guard-2', TILE)
     expect(guard).toMatchObject({ id: 'troop-guard-2', side: 'party', kind: 'guard', tile: TILE, ai: null })

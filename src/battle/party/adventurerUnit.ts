@@ -64,6 +64,8 @@ export function unitFromAdventurer(adventurer: Adventurer, hp: number, bonus: Pa
     moveRange: moveRangeFor(stats.agility),
     spells: usableSpells(adventurer.spells, stats.agility),
     ai: null,
+    // Only heroes have a look; troops built through here drop it again (see garrison/troops.ts).
+    look: adventurer.look,
   }
 }
 

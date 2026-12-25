@@ -17,6 +17,7 @@
  * fight anyone can count who's still standing of each kind (see fightSetups.ts).
  */
 import type { Adventurer } from '../../heroes/adventurers'
+import { DEFAULT_HERO_LOOK } from '../../heroes/heroLook'
 import type { GearId } from '../../gear/gear'
 import { isTroopOutfit } from '../../config/troopOutfits'
 import { maxHp } from '../../heroes/stats'
@@ -52,7 +53,9 @@ export function isTroop(unit: BattleUnit): boolean {
  */
 export function troopUnit(kind: TroopKind, level: number, id: string, tile: Tile): BattleUnit {
   const soldier = troopAsAdventurer(kind, id)
-  const geared = unitFromAdventurer(soldier, maxHp(soldier.stats, TROOP_HP_LEVEL), {}, tile)
+  // A troop keeps its own picture, so the hero look its stand-in adventurer had is dropped
+  // ("look: _noLook" takes that field out; the rest of the unit is kept as `geared`).
+  const { look: _noLook, ...geared } = unitFromAdventurer(soldier, maxHp(soldier.stats, TROOP_HP_LEVEL), {}, tile)
   const loadout = TROOP_LOADOUTS[kind]
   // Troops have no gear choices, so they always cast at full strength (no weak spells or miracles; see castingFocus.ts).
   const drawn = { ...geared, kind, outfit: { armor: loadout.armor, weapon: loadout.weapon }, weakSchools: undefined }
@@ -78,6 +81,8 @@ export function troopAsAdventurer(kind: TroopKind, id: string): Adventurer {
     deity: null,
     blessingsBought: 0,
     spells: [...loadout.spells],
+    // Only heroes are drawn with a look, so this is just a placeholder; troopUnit drops it.
+    look: DEFAULT_HERO_LOOK,
   }
 }
 

@@ -15,6 +15,7 @@ import { isOnQuest } from '../quests/questRun'
 import { findAdventurer, newAdventurer, withoutAdventurer, type Adventurer } from './adventurers'
 import type { GameState } from '../core/gameState'
 import { RECRUIT_NAMES } from './names'
+import { rollHeroLook } from './heroLook'
 import { SeededDice } from '../core/random'
 import { STAT_NAMES, statTotal, type Stats } from './stats'
 import { ROSTER_SLOTS, RECRUITS_PER_REFRESH, INN_REFRESH_MS, STARTING_STAT_MIN, STARTING_STAT_MAX, COPPER_PER_STAT_POINT } from '../config/adventurers'
@@ -26,13 +27,26 @@ export { ROSTER_SLOTS, RECRUITS_PER_REFRESH, INN_REFRESH_MS, STARTING_STAT_MIN, 
 // Rolling recruits
 // ---------------------------------------------------------------------------
 
-/** Makes one new level 1 adventurer with a random name and random starting stats. */
-export function rollRecruit(dice: SeededDice, id: string): Adventurer {
+/**
+ * Mixed into the game's seed to give heroes' looks their own dice. Looks came after names
+ * and stats, so they roll on separate dice: that way every seed still gives the same names
+ * and stats as before, and the game's seed moves on exactly as it used to. Any fixed number
+ * works, but it must never change, or the inn would roll different looks from the same save.
+ * ("^" is XOR: it flips some bits of the seed, giving a different but still fixed seed.)
+ */
+export const LOOK_SEED_MIX = 0x10c5
+
+/**
+ * Makes one new level 1 adventurer with a random name and random starting stats from `dice`,
+ * then a random look from `lookDice` (see heroLook.ts).
+ */
+export function rollRecruit(dice: SeededDice, id: string, lookDice: SeededDice): Adventurer {
   // Roll the name first, then the stats. The order matters: seeded dice give the
   // same numbers in the same order, so swapping these would change every recruit.
   const name = dice.pickFrom(RECRUIT_NAMES)
   const stats = rollStartingStats(dice)
-  return newAdventurer(id, name, stats)
+  const look = rollHeroLook(lookDice)
+  return newAdventurer(id, name, stats, look)
 }
 
 /** Rolls each stat on its own, in STAT_NAMES order (strength first). */
@@ -45,10 +59,10 @@ function rollStartingStats(dice: SeededDice): Stats {
 }
 
 /** Rolls a full list of recruits, numbering their ids on from firstNumber ("a7", "a8", ...). */
-function rollRecruitList(dice: SeededDice, firstNumber: number): Adventurer[] {
+function rollRecruitList(dice: SeededDice, lookDice: SeededDice, firstNumber: number): Adventurer[] {
   const recruits: Adventurer[] = []
   for (let i = 0; i < RECRUITS_PER_REFRESH; i++) {
-    recruits.push(rollRecruit(dice, adventurerId(firstNumber + i)))
+    recruits.push(rollRecruit(dice, adventurerId(firstNumber + i), lookDice))
   }
   return recruits
 }
@@ -80,7 +94,10 @@ function withNewRecruits(state: GameState, now: number): GameState {
   // The dice start from the saved seed, and the seed they end on is saved back,
   // so the next refresh carries on where this one stopped.
   const dice = new SeededDice(state.seed)
-  const recruits = rollRecruitList(dice, state.nextAdventurerNumber)
+  // Looks roll on their own dice, made from the same saved seed (so the same save still rolls
+  // the same looks). Their seed isn't saved back: the next refresh starts from a new saved seed anyway.
+  const lookDice = new SeededDice(state.seed ^ LOOK_SEED_MIX)
+  const recruits = rollRecruitList(dice, lookDice, state.nextAdventurerNumber)
   return {
     ...state,
     recruits,

@@ -15,6 +15,12 @@ describe('unitFromAdventurer', () => {
     expect(unit.divinity).toBe(4)
   })
 
+  it('carries the hero’s look, so the battle can draw their face and hair', () => {
+    const look = { gender: 'female', skin: 'tan', hair: 'ponytail', hairColor: 'red' } as const
+    const unit = unitFromAdventurer({ ...mira, look }, 12, {}, { x: 0, y: 0 })
+    expect(unit.look).toEqual(look)
+  })
+
   it('adds gear bonuses to the fighting numbers', () => {
     const unit = unitFromAdventurer(mira, 12, {}, { x: 0, y: 0 })
     // Short sword +3 attack; mage robe +1 armor and +2 spell power.

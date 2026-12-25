@@ -3,6 +3,7 @@
  * Only test files use this.
  */
 import type { Adventurer } from '../adventurers'
+import { DEFAULT_HERO_LOOK } from '../heroLook'
 
 export function makeTestAdventurer(overrides: Partial<Adventurer> = {}): Adventurer {
   const stats = { strength: 1, intelligence: 1, agility: 1, wisdom: 1, faith: 1, toughness: 1 }
@@ -20,6 +21,7 @@ export function makeTestAdventurer(overrides: Partial<Adventurer> = {}): Adventu
     deity: null,
     blessingsBought: 0,
     spells: [],
+    look: DEFAULT_HERO_LOOK,
     ...overrides,
   }
 }

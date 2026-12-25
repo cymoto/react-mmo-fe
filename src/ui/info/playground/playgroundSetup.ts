@@ -12,6 +12,8 @@ import { BOSSES, ENEMIES } from '../../../config/enemies'
 import { WEAPONS } from '../../../config/weapons'
 import { gearInfo, type GearId } from '../../../gear/gear'
 import { newAdventurer, type Adventurer } from '../../../heroes/adventurers'
+import { rollHeroLook } from '../../../heroes/heroLook'
+import { SeededDice } from '../../../core/random'
 import { STAT_NAMES, type Stats } from '../../../heroes/stats'
 import { MAX_ENEMIES } from '../../../config/fights'
 import { MAX_PARTY } from '../../../config/quests'
@@ -114,10 +116,12 @@ export function defaultHeroDraft(): HeroDraft {
  * A made-up level 1 hero from the draft, numbered after the heroes already picked
  * ("hero-1", "Hero 1"). It's an ordinary adventurer, so the battle builds it with
  * the real rules (unitFromAdventurer). The gear's stat needs aren't checked: it's a playground.
+ * Its look is rolled from dice seeded with its number, so Hero 1 always looks the same.
  */
 export function madeUpHero(draft: HeroDraft, picked: readonly Adventurer[]): Adventurer {
   const number = nextHeroNumber(picked)
-  const hero = newAdventurer(`hero-${number}`, `Hero ${number}`, statsAll(clampWhole(draft.statLevel, 1, MAX_HERO_STAT)))
+  const look = rollHeroLook(new SeededDice(number))
+  const hero = newAdventurer(`hero-${number}`, `Hero ${number}`, statsAll(clampWhole(draft.statLevel, 1, MAX_HERO_STAT)), look)
   return { ...hero, gear: { weapon: draft.weapon, armor: draft.armor }, spells: [...draft.spells] }
 }
 

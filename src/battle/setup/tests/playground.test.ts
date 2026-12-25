@@ -3,6 +3,7 @@ import { WALL_COLUMN } from '../../../config/fights'
 import { MAP_COLS, MAP_ROWS, SPAWN_COLUMNS } from '../../../config/terrain'
 import { noTroops } from '../../../config/troops'
 import { newAdventurer } from '../../../heroes/adventurers'
+import { DEFAULT_HERO_LOOK } from '../../../heroes/heroLook'
 import { maxHp } from '../../../heroes/stats'
 import { livingUnits } from '../../battleState'
 import { endTurn, waitUnit } from '../../turns/playerTurn'
@@ -21,7 +22,7 @@ const setup = (overrides: Partial<PlaygroundSetup> = {}): PlaygroundSetup => ({
 
 /** A made-up level 1 hero with 4 in every stat and a short sword. */
 const hero = (id: string) => ({
-  ...newAdventurer(id, `Hero ${id}`, { strength: 4, intelligence: 4, agility: 4, wisdom: 4, faith: 4, toughness: 4 }),
+  ...newAdventurer(id, `Hero ${id}`, { strength: 4, intelligence: 4, agility: 4, wisdom: 4, faith: 4, toughness: 4 }, DEFAULT_HERO_LOOK),
   gear: { weapon: 'short-sword' as const, armor: 'leather-armor' as const },
 })
 

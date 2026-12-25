@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { heroesOf, type PlaygroundSetup } from '../../../../battle/setup/playground'
 import { newAdventurer } from '../../../../heroes/adventurers'
+import { DEFAULT_HERO_LOOK, isHeroLook } from '../../../../heroes/heroLook'
 import {
   armorChoices,
   bossChoices,
@@ -89,6 +90,12 @@ describe('heroes in the battle playground setup', () => {
     expect(hero.spells).toEqual(['firebolt'])
   })
 
+  it('gives each made-up hero a valid look that stays the same for the same number', () => {
+    const first = madeUpHero(defaultHeroDraft(), [])
+    expect(isHeroLook(first.look)).toBe(true)
+    expect(madeUpHero(defaultHeroDraft(), []).look).toEqual(first.look)
+  })
+
   it('keeps the stat level in range and gives each new hero a fresh number', () => {
     const draft = { ...defaultHeroDraft(), statLevel: 99 }
     const first = madeUpHero(draft, [])
@@ -107,7 +114,7 @@ describe('heroes in the battle playground setup', () => {
 
   it('adds heroes up to the most allowed, never the same one twice, and removes one by its place', () => {
     let setup = defaultPlaygroundSetup()
-    const hired = newAdventurer('a3', 'Mira', { strength: 3, intelligence: 1, agility: 2, wisdom: 1, faith: 1, toughness: 3 })
+    const hired = newAdventurer('a3', 'Mira', { strength: 3, intelligence: 1, agility: 2, wisdom: 1, faith: 1, toughness: 3 }, DEFAULT_HERO_LOOK)
     setup = withHeroAdded(withHeroAdded(setup, hired), hired)
     expect(heroesOf(setup).map((hero) => hero.id)).toEqual(['a3'])
     for (let i = 0; i < 20; i++) setup = withHeroAdded(setup, madeUpHero(defaultHeroDraft(), heroesOf(setup)))

@@ -17,6 +17,7 @@ import type { TroopOutfitId } from '../config/troopOutfits'
 import type { EnemyAbility } from './abilities/abilities'
 import type { Tile } from './grid'
 import type { SpellId, SpellSchool } from './magic/spells'
+import type { HeroLook } from '../heroes/heroLook'
 import { BASE_MOVE, AGILITY_PER_EXTRA_MOVE } from '../config/combat'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
@@ -130,6 +131,11 @@ export interface BattleUnit {
    * adventurers (their armor is on the adventurer) and for monsters (they have their own sheet).
    */
   outfit?: Outfit | null
+  /**
+   * A hero's face, skin and hair, for their picture (see src/heroes/heroLook.ts). Set only for
+   * heroes; troops, enemies, structures and battles saved before looks leave it out.
+   */
+  look?: HeroLook
   /**
    * Set for a thing rather than a person: the convoy cart or a gate door (see structures.ts).
    * It never acts, blocks its tile for everyone, and only enemies can hit it. Left out for everyone else.

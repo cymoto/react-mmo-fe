@@ -16,12 +16,13 @@ import type { DismissAdventurerAction, HireRecruitAction } from '../../core/acti
 import { createNewGame, type GameState } from '../../core/gameState'
 import { SeededDice } from '../../core/random'
 import { STAT_NAMES } from '../stats'
+import { isHeroLook } from '../heroLook'
 import { makeTestAdventurer } from './testAdventurer'
 import { gameWithAdventurer, testAction } from './testGame'
 
 describe('rollRecruit', () => {
   it('makes a level 1 adventurer with a name and the given id', () => {
-    const recruit = rollRecruit(new SeededDice(1), 'a7')
+    const recruit = rollRecruit(new SeededDice(1), 'a7', new SeededDice(2))
     expect(recruit.id).toBe('a7')
     expect(recruit.name.length).toBeGreaterThan(0)
     expect(recruit.level).toBe(1)
@@ -31,7 +32,7 @@ describe('rollRecruit', () => {
   it('rolls every starting stat between the lowest and highest allowed', () => {
     const dice = new SeededDice(5)
     for (let i = 0; i < 50; i++) {
-      const recruit = rollRecruit(dice, `a${i}`)
+      const recruit = rollRecruit(dice, `a${i}`, dice)
       for (const stat of STAT_NAMES) {
         expect(recruit.stats[stat]).toBeGreaterThanOrEqual(STARTING_STAT_MIN)
         expect(recruit.stats[stat]).toBeLessThanOrEqual(STARTING_STAT_MAX)
@@ -40,14 +41,29 @@ describe('rollRecruit', () => {
   })
 
   it('starts with nothing yet: no points, gear, deity or spells, and starting stats that match their stats', () => {
-    const recruit = rollRecruit(new SeededDice(3), 'a1')
+    const recruit = rollRecruit(new SeededDice(3), 'a1', new SeededDice(4))
     expect(recruit).toMatchObject({ skillPoints: 0, attributePoints: 0, blessingsBought: 0, deity: null, spells: [] })
     expect(recruit.gear).toEqual({ weapon: null, armor: null })
     expect(recruit.startingStats).toEqual(recruit.stats)
   })
 
   it('rolls the same recruit from the same seed', () => {
-    expect(rollRecruit(new SeededDice(9), 'a1')).toEqual(rollRecruit(new SeededDice(9), 'a1'))
+    expect(rollRecruit(new SeededDice(9), 'a1', new SeededDice(9))).toEqual(rollRecruit(new SeededDice(9), 'a1', new SeededDice(9)))
+  })
+
+  it('rolls the same name and stats as before looks were added (the look has its own dice)', () => {
+    // Pinned from before heroes had looks: seed 9 always made this recruit, and moved the seed on to this.
+    const dice = new SeededDice(9)
+    const recruit = rollRecruit(dice, 'a1', new SeededDice(1))
+    expect(recruit.name).toBe('Hale')
+    expect(recruit.stats).toEqual({ strength: 6, intelligence: 1, agility: 5, wisdom: 5, faith: 5, toughness: 2 })
+    expect(dice.seed).toBe(4231026108)
+  })
+
+  it('gives every recruit a valid look, and the same seed the same look', () => {
+    const dice = new SeededDice(11)
+    for (let i = 0; i < 30; i++) expect(isHeroLook(rollRecruit(dice, `a${i}`, dice).look)).toBe(true)
+    expect(rollRecruit(new SeededDice(9), 'a1', new SeededDice(9)).look).toEqual(rollRecruit(new SeededDice(9), 'a1', new SeededDice(9)).look)
   })
 })
 
@@ -118,6 +134,13 @@ describe('refreshInnIfDue', () => {
     expect(after.seed).toBe(4103143747)
   })
 
+  it('gives each new recruit a valid look, the same every time from the same save', () => {
+    const before = { ...createNewGame(0), seed: 42 }
+    const after = refreshInnIfDue(before, 0)
+    for (const recruit of after.recruits) expect(isHeroLook(recruit.look)).toBe(true)
+    expect(refreshInnIfDue(before, 0).recruits.map((recruit) => recruit.look)).toEqual(after.recruits.map((recruit) => recruit.look))
+  })
+
   it('changes nothing before the refresh time', () => {
     const first = refreshInnIfDue(createNewGame(1_000), 1_000)
     expect(refreshInnIfDue(first, first.recruitsRefreshAt - 1)).toBe(first)
@@ -135,6 +158,12 @@ describe('hireRecruit', () => {
     expect(after.copper).toBe(0)
     expect(after.adventurers).toEqual([recruit])
     expect(after.recruits).toEqual([])
+  })
+
+  it('keeps the look the recruit was rolled with', () => {
+    const look = { gender: 'female', skin: 'pale', hair: 'braid', hairColor: 'teal' } as const
+    const after = hire(innWith({ recruits: [{ ...recruit, look }] }))
+    expect(after.adventurers[0].look).toEqual(look)
   })
 
   it('adds the new hire after the adventurers already on the roster', () => {
