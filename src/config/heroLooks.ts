@@ -78,5 +78,5 @@ export type HairColor = keyof typeof HAIR_COLORS
 /** Every hair color id. */
 export const HAIR_COLOR_IDS = Object.keys(HAIR_COLORS) as HairColor[]
 
-/** Everyone has the same eye color. */
+/** The eye color, for the troops' body (body.png). Heroes are drawn with no eyes (n found them weird). */
 export const EYE_COLOR = '#1b1f2a'

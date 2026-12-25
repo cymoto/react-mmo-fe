@@ -6,12 +6,12 @@
  * - drawBody: body.png, the troops' and bandits' body: pale skin, short brown hair
  *   and a one-pixel eye. Their armor (armor/<id>.png) covers the head anyway.
  * - heroBodyDrawer(gender, skin): the heroes' bodies, body/<gender>-<skin>.png.
- *   These are BALD, with a bigger anime face (a man's or a woman's), because
+ *   These are BALD, with a simple face (a brow, and a mouth for men; no eyes), because
  *   each hero's hair is its own layer on top (hair/<style>-<color>.png, drawn by
  *   scripts/sprites/hair.mjs), and hero armor never covers the face (hero-armor/).
  */
 import { bend, joints, material, tint, tintMat } from './frame.mjs'
-import { EYE_COLOR, SKIN_TONES } from './heroLooks.mjs'
+import { SKIN_TONES } from './heroLooks.mjs'
 
 const SKIN = material('#f1c9a5')
 const HAIR = material('#5b3a22')
@@ -73,38 +73,21 @@ function heroHead(canvas, [x, y], skin, face) {
 }
 
 /**
- * One big chibi anime eye, 2 pixels wide and 4 tall, looking right: darkest at the
- * top and bottom, with a white shine. (x, y) is its top-left pixel.
+ * The man's face: no eyes (n: "get rid of the eys too they look weird"), just a straight brow
+ * and a short flat mouth.
  */
-function animeEye(canvas, x, y) {
-  canvas.dots([[x, y], [x + 1, y], [x, y + 3], [x + 1, y + 3]], EYE_COLOR)
-  canvas.dots([[x, y + 1], [x, y + 2], [x + 1, y + 2]], '#3a4458')
-  canvas.dots([[x + 1, y + 1]], '#ffffff')
-}
-
-/** The man's face: a big eye under a straight brow, and a short flat mouth. */
 function maleFace(canvas, x, y, skin) {
-  animeEye(canvas, x + 5, y)
   // A thick, straight eyebrow, in the skin's darkest tone so it suits every hair color.
   canvas.dots([[x + 4, y - 2], [x + 5, y - 2], [x + 6, y - 2], [x + 7, y - 2]], tint(skin.shade, -0.45))
   canvas.dots([[x + 5, y + 6], [x + 6, y + 6]], tint(skin.shade, -0.3))
 }
 
-/** The woman's face, a bit softer: a big eye with lashes flicking out, a thin brow, a pink blush and a small pink mouth. */
+/**
+ * The woman's face: no eyes, and no pink blush or pink mouth (n: "get rid of the pink stuff
+ * near the mouth... get rid of the eys too"), just a thin brow.
+ */
 function femaleFace(canvas, x, y, skin) {
-  animeEye(canvas, x + 5, y)
-  // Lashes: the top of the eye a pixel wider, flicking up at the outer corner.
-  canvas.dots([[x + 4, y], [x + 7, y - 1], [x + 7, y]], EYE_COLOR)
   canvas.dots([[x + 5, y - 2], [x + 6, y - 2]], tint(skin.shade, -0.3))
-  canvas.dots([[x + 3, y + 5], [x + 4, y + 5]], blush(skin))
-  canvas.dots([[x + 6, y + 6]], '#c0506a')
-}
-
-/** A soft pink blush that shows up on every skin tone: the skin mixed halfway toward pink. */
-function blush(skin) {
-  const pink = '#ff7a9a'
-  const half = (i) => Math.round((parseInt(skin.base.slice(i, i + 2), 16) + parseInt(pink.slice(i, i + 2), 16)) / 2)
-  return `#${[1, 3, 5].map((i) => half(i).toString(16).padStart(2, '0')).join('')}`
 }
 
 // ---------------------------------------------------------------------------

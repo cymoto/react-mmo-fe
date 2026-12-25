@@ -22,12 +22,21 @@ const LOOP_MS = 800
 
 export function SpriteFigure({ layers, row, once = false, durationMs = LOOP_MS }: { layers: SpriteLayer[]; row: string; once?: boolean; durationMs?: number }) {
   return (
-    <div className="gear-figure sprite-figure" aria-hidden="true">
+    // The key names every layer, so when any layer changes (a new skin tone, other armor) the whole
+    // figure is built again and every layer's animation starts together. Without it React would
+    // rebuild only the changed layer, which then plays out of step with the rest (the head bobbing
+    // while the hair stood still, n saw on the Hero looks page).
+    <div key={figureKey(layers)} className="gear-figure sprite-figure" aria-hidden="true">
       {layers.map((layer) => (
         <div key={`${layer.kind}-${layer.id ?? ''}`} className="sprite-layer" style={layerStyle(layer, row, once, durationMs)} />
       ))}
     </div>
   )
+}
+
+/** One name for a whole stack of layers, like "body-male-tan|hair-bob-teal": it changes when any layer does. */
+export function figureKey(layers: readonly SpriteLayer[]): string {
+  return layers.map((layer) => `${layer.kind}-${layer.id ?? ''}`).join('|')
 }
 
 /** The sheet, cut to the row, and the animation's length and repeats. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { rowPositionY } from '../SpriteFigure'
+import { figureKey, rowPositionY } from '../SpriteFigure'
 
 describe('rowPositionY', () => {
   it('spreads the rows from 0% (top) to 100% (bottom)', () => {
@@ -10,5 +10,20 @@ describe('rowPositionY', () => {
 
   it('keeps a one-row sheet at the top', () => {
     expect(rowPositionY(0, 1)).toBe('0%')
+  })
+})
+
+describe('figureKey', () => {
+  const body = { kind: 'body', id: 'male-pale' } as const
+  const hair = { kind: 'hair', id: 'bob-teal' } as const
+
+  it('changes when any one layer changes, so the whole figure restarts together and the hair never drifts from the head', () => {
+    const before = figureKey([body, hair])
+    expect(figureKey([{ kind: 'body', id: 'male-tan' }, hair])).not.toBe(before)
+    expect(figureKey([body, { kind: 'hair', id: 'bob-red' }])).not.toBe(before)
+  })
+
+  it('stays the same for the same layers', () => {
+    expect(figureKey([body, hair])).toBe(figureKey([{ ...body }, { ...hair }]))
   })
 })

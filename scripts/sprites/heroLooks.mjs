@@ -40,7 +40,7 @@ export const HAIR_COLORS = {
   blonde: { color: '#f2cf63', shade: '#cfa53c' },
 }
 
-/** Everyone has the same eye color. */
+/** The eye color, for the troops' body (body.png). Heroes are drawn with no eyes (n found them weird). */
 export const EYE_COLOR = '#1b1f2a'
 
 /** A hero body sheet's id, like "female-tan" (the same as heroBodySheetId in src/sprites/heroLookSheets.ts). */
