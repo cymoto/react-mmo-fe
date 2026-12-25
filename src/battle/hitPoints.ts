@@ -4,9 +4,10 @@
  */
 import type { BattleUnit } from './units'
 
-/** The unit after losing `damage` HP, never below 0. */
+/** The unit after losing `damage` HP, never below 0. A convoy cart also counts the hit (see BattleUnit.hitsTaken). */
 export function withDamageTaken(unit: BattleUnit, damage: number): BattleUnit {
-  return { ...unit, hp: Math.max(0, unit.hp - damage) }
+  const hurt = { ...unit, hp: Math.max(0, unit.hp - damage) }
+  return unit.structure === 'cart' && damage > 0 ? { ...hurt, hitsTaken: (unit.hitsTaken ?? 0) + 1 } : hurt
 }
 
 /** The unit after getting back `amount` HP, never above its most HP. */

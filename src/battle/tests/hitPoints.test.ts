@@ -40,3 +40,18 @@ describe('isHurtButStanding', () => {
     expect(isHurtButStanding({ ...hurt, hp: 0 })).toBe(false)
   })
 })
+
+describe('counting hits on the convoy cart', () => {
+  const cart = makeTestUnit({ id: 'cart', structure: 'cart', hp: 60, maxHp: 60 })
+
+  it('a cart counts every hit that does damage (each one loses some of its load, see fightBattles.ts)', () => {
+    const once = withDamageTaken(cart, 4)
+    expect(once.hitsTaken).toBe(1)
+    expect(withDamageTaken(once, 2).hitsTaken).toBe(2)
+    expect(withDamageTaken(cart, 0).hitsTaken ?? 0).toBe(0)
+  })
+
+  it('nobody else counts hits', () => {
+    expect(withDamageTaken(makeTestUnit({ hp: 10 }), 3).hitsTaken).toBeUndefined()
+  })
+})

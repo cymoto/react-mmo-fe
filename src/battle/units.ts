@@ -142,6 +142,11 @@ export interface BattleUnit {
    */
   structure?: StructureKind | null
   /**
+   * For the convoy cart only: how many hits have done it damage this battle. Each one spills
+   * some of the convoy's load (CART_LOAD_LOSS_PER_HIT, see map/raids/fightBattles.ts). Left out until it's hit.
+   */
+  hitsTaken?: number
+  /**
    * True if it can walk through tiles where other units stand, though it must stop on an empty tile
    * (the chaos siren, see blocksWalkingFor in structures.ts). Left out for everyone else, which counts as false.
    */

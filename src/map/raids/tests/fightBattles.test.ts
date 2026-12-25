@@ -6,6 +6,8 @@ import { noTroops } from '../../../config/troops'
 import type { Battle } from '../../../battle/battleState'
 import { letterForFight } from '../../../mail/fightLetters'
 import { runFightCommand } from '../fightBattles'
+import { CART_ID } from '../../../battle/garrison/fightSetups'
+import { CART_LOAD_LOSS_PER_HIT } from '../../../config/fights'
 import { gameWithAmbush, gameWithDefense, SMALL_ESCORT, testFight } from '../../tests/testFights'
 
 const startFight = (fight = 'f1'): Action => ({ type: 'startFight', fight, player: LOCAL_PLAYER })
@@ -65,6 +67,26 @@ describe('battle commands in a fight', () => {
     const game = gameWithAmbush()
     expect(applyAction(game, { type: 'endTurn', fight: 'f1', player: LOCAL_PLAYER })).toBe(game)
     expect(applyAction(game, { type: 'endTurn', fight: 'f9', player: LOCAL_PLAYER })).toBe(game)
+  })
+})
+
+describe('the cart losing its load as it is hit (n: "everytime it\'s attacked it loses 5% of the supplies it holds")', () => {
+  /** Wins f1's ambush with the cart hit this many times. */
+  const winWithCartHits = (hits: number) =>
+    runFightCommand(started(gameWithAmbush()), 'f1', (battle) => ({
+      ...battle,
+      result: 'won',
+      units: battle.units.map((unit) => (unit.id === CART_ID ? { ...unit, hitsTaken: hits } : unit)),
+    }))
+
+  it('loses CART_LOAD_LOSS_PER_HIT of what is left of each resource every time it is hit, rounded down', () => {
+    const after = winWithCartHits(2)
+    expect(after.map.convoys[0].load.copper).toBe(Math.floor(100 * (1 - CART_LOAD_LOSS_PER_HIT) ** 2))
+  })
+
+  it('keeps all its load if it was never hit, and says how much was lost if it was', () => {
+    expect(winWithCartHits(0).map.convoys[0].load.copper).toBe(100)
+    expect(winWithCartHits(3).map.log.join(' ')).toContain('The cart was hit 3 times and lost some of its load.')
   })
 })
 

@@ -8,7 +8,8 @@
  *   through runFightCommand, with the fight's own seeded dice, the same way a
  *   quest's battle commands do (see quests/battleStop.ts).
  * - When the battle is won or lost, finishFight works out what happens:
- *   Won: an ambushed convoy carries on (later by the time it stood still);
+ *   Won: an ambushed convoy carries on (later by the time it stood still),
+ *        less 5% of its load for every hit its cart took (CART_LOAD_LOSS_PER_HIT);
  *        a defended village is fine and sends convoys again. Every troop
  *        comes home alive, even ones that fell.
  *   Lost: the convoy's load is lost (the convoy is gone), or the village
@@ -18,13 +19,15 @@
  *   and state.fightResult keeps how it ended for the battle screen.
  */
 import type { Battle } from '../../battle/battleState'
-import { createAmbushBattle, createDefenseBattle, survivingTroops, type FightSetup } from '../../battle/garrison/fightSetups'
+import { CART_ID, createAmbushBattle, createDefenseBattle, survivingTroops, type FightSetup } from '../../battle/garrison/fightSetups'
+import { CART_LOAD_LOSS_PER_HIT } from '../../config/fights'
 import { noTroops, type TroopCounts } from '../../config/troops'
 import type { StartFightAction } from '../../core/actions'
 import type { GameState } from '../../core/gameState'
 import { SeededDice } from '../../core/random'
 import { withoutFightLetter } from '../../mail/fightLetters'
-import { unfrozen } from '../convoys/convoys'
+import { unfrozen, type Convoy } from '../convoys/convoys'
+import type { Resources } from '../resources'
 import { fightInBattle, findFight, replaceFight, withoutFight, type Fight, type FightResult } from './fights'
 import { garrisonLevel } from '../garrison/garrison'
 import { addTroops, takeUpTo, troopsMinus } from '../garrison/troopCounts'
@@ -152,11 +155,29 @@ function convoyRidesOn(map: WorldMap, fight: Fight): boolean {
 function afterAmbush(map: WorldMap, fight: Fight, village: Village, result: Outcome): WorldMap {
   const convoy = fight.convoy === null ? undefined : findConvoy(map, fight.convoy)
   if (result === 'won') {
-    const movingAgain = convoy ? replaceConvoy(map, unfrozen(convoy, map.clock)) : map
-    return addMapLog(movingAgain, `Your troops beat off the ambush on the convoy from ${village.name}.`)
+    const hits = cartHits(fight)
+    const movingAgain = convoy ? replaceConvoy(map, unfrozen(withLoadSpilled(convoy, hits), map.clock)) : map
+    const beaten = addMapLog(movingAgain, `Your troops beat off the ambush on the convoy from ${village.name}.`)
+    return hits > 0 ? addMapLog(beaten, `The cart was hit ${hits} ${hits === 1 ? 'time' : 'times'} and lost some of its load.`) : beaten
   }
   const robbed = convoy ? withoutConvoy(map, convoy.id) : map
   return counted(addMapLog(robbed, `Raiders beat your troops and took the convoy from ${village.name}.`), 'convoysRobbed')
+}
+
+/** How many hits did the cart damage in the fight's battle (0 if it was never hit). */
+function cartHits(fight: Fight): number {
+  return fight.battle?.units.find((unit) => unit.id === CART_ID)?.hitsTaken ?? 0
+}
+
+/**
+ * The convoy after its cart was hit `hits` times: each hit spills CART_LOAD_LOSS_PER_HIT of what's
+ * left of each resource, so the loads are multiplied by (1 - the loss) once per hit, rounded down.
+ */
+function withLoadSpilled(convoy: Convoy, hits: number): Convoy {
+  if (hits === 0) return convoy
+  const kept = (1 - CART_LOAD_LOSS_PER_HIT) ** hits
+  const load = Object.fromEntries(Object.entries(convoy.load).map(([kind, amount]) => [kind, Math.floor(amount * kept)])) as Resources
+  return { ...convoy, load }
 }
 
 /** A defense is over: won, it counts as a raid beaten off; lost, the village loses its stores. */

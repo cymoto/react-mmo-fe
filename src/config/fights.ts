@@ -14,8 +14,14 @@
 import type { Supplies } from '../map/resources'
 
 // --- The cart and the doors ---
-/** The convoy's cart: lose it and the ambush is lost. About as tough as two guards' worth of hits. */
-export const CART_HP = 30
+/** The convoy's cart: lose it and the ambush is lost. (30 until n asked for more HP; 60 is a first guess.) */
+export const CART_HP = 60
+/**
+ * Every hit on the cart spills this share of what's left of each resource it carries
+ * (n: "everytime it's attacked it loses 5% of the supplies it holds"): 0.05 = 5%. Two hits
+ * leave 95% of 95%. The loss is taken off the convoy's load when the ambush is won.
+ */
+export const CART_LOAD_LOSS_PER_HIT = 0.05
 /** The cart's wooden sides take this much off each physical hit. */
 export const CART_DEFENSE = 2
 /** Each gate door (n: "each door hp 10"). */
