@@ -5,6 +5,8 @@
  * - A fight letter says what's at stake and has a Fight button. While that
  *   fight's battle is on (and until its result has been seen), the Mail tab
  *   shows the battle instead of the letters (see FightBattle.tsx).
+ * - Naval fight letters (pirates at sea, or raiding the port) work the same
+ *   way, with a sea battle (see NavalFightBattle.tsx).
  * - Each offer shows who sent it, what they give, what they want, and how
  *   long until they take it back, with Accept and Deny buttons.
  * The rules live in src/mail/ and src/map/raids/fights.ts; this file only draws
@@ -15,6 +17,7 @@ import { LOCAL_PLAYER } from '../../core/actions'
 import { formatCoins } from '../../economy/coins'
 import { isFightLetter, type FightLetter } from '../../mail/fightLetters'
 import { isTradeOffer, unreadCount } from '../../mail/inbox'
+import { isNavalFightLetter, type NavalFightLetter } from '../../mail/navalFightLetters'
 import { cantAcceptReason, type Goods, type TradeOffer } from '../../mail/tradeOffers'
 import { RESOURCE_LABELS } from '../../map/resources'
 import { secondsUntil } from '../shared/text/countdowns'
@@ -23,6 +26,10 @@ import { FightBattle } from './FightBattle'
 import { FightLetterCard } from './FightLetterCard'
 import { fightOnScreen, shownFightDetails, type FightOnScreen } from './fightOnScreen'
 import { fightTitle } from './fightText'
+import { NavalFightBattle } from './NavalFightBattle'
+import { NavalFightLetterCard } from './NavalFightLetterCard'
+import { navalFightOnScreen, type NavalFightOnScreen } from './navalFightOnScreen'
+import { navalFightTitle } from './navalFightText'
 import { formatDuration } from '../shared/text/formatDuration'
 import { ResourceAmount } from '../map/ResourceIcon'
 import { newestFirst } from './newestFirst'
@@ -35,6 +42,9 @@ export function MailScreen({ game, onOpenMap }: { game: Game; onOpenMap: () => v
   // A fight's battle under way (or just over) takes over the tab.
   const shown = fightOnScreen(game.state)
   if (shown) return <BattlePanel game={game} shown={shown} onOpenMap={onOpenMap} />
+  // So does a naval fight's sea battle.
+  const naval = navalFightOnScreen(game.state)
+  if (naval) return <NavalBattlePanel game={game} shown={naval} onOpenMap={onOpenMap} />
   return <Letters game={game} />
 }
 
@@ -61,27 +71,40 @@ function BattlePanel({ game, shown, onOpenMap }: { game: Game; shown: FightOnScr
   )
 }
 
+/** A naval fight's sea battle in the tab's panel, named for the fight ("Pirates at sea" or "Defend the port"). */
+function NavalBattlePanel({ game, shown, onOpenMap }: { game: Game; shown: NavalFightOnScreen; onOpenMap: () => void }) {
+  return (
+    <section className="panel" aria-label={navalFightTitle(shown.kind)}>
+      <h2>Battle</h2>
+      <NavalFightBattle game={game} shown={shown} onOpenMap={onOpenMap} />
+    </section>
+  )
+}
+
 /** The fight letters (newest first) and then the trade offers (newest first). */
 function Letters({ game }: { game: Game }) {
   const { letters } = game.state.mail
   return (
     <section className="panel" aria-labelledby="mail-title">
       <h2 id="mail-title">Mail</h2>
-      <FightLetters game={game} letters={newestFirst(letters, isFightLetter)} />
+      <FightLetters game={game} letters={newestFirst(letters, isFightLetter)} navalLetters={newestFirst(letters, isNavalFightLetter)} />
       <TradeOffers game={game} offers={newestFirst(letters, isTradeOffer)} />
     </section>
   )
 }
 
-/** "Fights waiting" and a card for each, or nothing at all while no fight waits. */
-function FightLetters({ game, letters }: { game: Game; letters: FightLetter[] }) {
-  if (letters.length === 0) return null
+/** "Fights waiting" and a card for each (the garrison's first, then the naval ones), or nothing at all while no fight waits. */
+function FightLetters({ game, letters, navalLetters }: { game: Game; letters: FightLetter[]; navalLetters: NavalFightLetter[] }) {
+  if (letters.length === 0 && navalLetters.length === 0) return null
   return (
     <>
       <h3 className="section-title">Fights waiting</h3>
       <ul className="shop-list">
         {letters.map((letter) => (
           <FightLetterCard key={letter.id} letter={letter} game={game} />
+        ))}
+        {navalLetters.map((letter) => (
+          <NavalFightLetterCard key={letter.id} letter={letter} game={game} />
         ))}
       </ul>
     </>

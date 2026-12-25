@@ -1,6 +1,6 @@
 /**
  * The encyclopedia: the six attributes, every weapon, armor, spell, miracle, garrison troop,
- * enemy kind, boss and quest event, with what it does, as plain lines of text for the Info tab.
+ * ship (and the port's wall cannon), enemy kind, boss and quest event, with what it does, as plain lines of text for the Info tab.
  *
  * It's built straight from the config files (src/config/), so changing a
  * number there changes what the Info tab says too.
@@ -9,6 +9,7 @@
  *   gearEntries.ts    weapons and armor
  *   spellEntries.ts   spells and miracles
  *   troopEntries.ts   garrison troops (and a troop's battle numbers as one line)
+ *   shipEntries.ts    the port's ships, the pirates' ships and the wall cannon
  *   attributeEntries.ts the six stats and what each one does
  *   enemyEntries.ts   enemy kinds (and what challenge rating does to them)
  *   bossEntries.ts    the bosses (the villain at the end of each quest)
@@ -17,6 +18,7 @@
  *   infoEntry.ts      what an entry is, and wording they share
  */
 import { BOSS_BASE_HP, BOSS_HP_PER_ADVENTURER, ENEMIES } from '../config/enemies'
+import { SAILORS_TO_SAIL } from '../config/port'
 import { TROOP_KINDS } from '../config/troops'
 import { gearInSection, spellsOfSchool } from '../gear/storeSections'
 import { challengeRatingIntro, enemyEntry } from './enemyEntries'
@@ -25,6 +27,7 @@ import { bossEntries } from './bossEntries'
 import { eventGroups } from './eventEntries'
 import { gearEntry } from './gearEntries'
 import type { InfoEntry, InfoGroup } from './infoEntry'
+import { shipEntries } from './shipEntries'
 import { spellEntry } from './spellEntries'
 import { troopEntry } from './troopEntries'
 
@@ -33,13 +36,13 @@ export type { InfoEntry, InfoGroup } from './infoEntry'
 export { troopEntryId, troopNumbersText } from './troopEntries'
 
 export interface InfoSection {
-  id: 'attributes' | 'melee' | 'ranged' | 'armor' | 'spells' | 'miracles' | 'troops' | 'enemies' | 'bosses' | 'events'
+  id: 'attributes' | 'melee' | 'ranged' | 'armor' | 'spells' | 'miracles' | 'troops' | 'ships' | 'enemies' | 'bosses' | 'events'
   title: string
   /**
    * What kind of picture the entries have, so the screen knows where to find it.
    * 'event' uses the entry's own picture name; 'none' has no pictures (the attributes).
    */
-  art: 'gear' | 'spell' | 'troop' | 'enemy' | 'boss' | 'event' | 'none'
+  art: 'gear' | 'spell' | 'troop' | 'ship' | 'enemy' | 'boss' | 'event' | 'none'
   /** The entries, for a section that isn't split into groups (empty for one that is). */
   entries: InfoEntry[]
   /** For a long section (the quest events): its entries in groups under small headings, with a search box. */
@@ -69,6 +72,13 @@ export function infoSections(): InfoSection[] {
       art: 'troop',
       intro: 'Hired at a village’s garrison. They guard the village and ride with its convoys, and you lead them when raiders attack.',
       entries: TROOP_KINDS.map(troopEntry),
+    },
+    {
+      id: 'ships',
+      title: 'Ships',
+      art: 'ship',
+      intro: `The port’s Shipyard builds the first three; pirates sail the next three. A ship needs ${SAILORS_TO_SAIL} sailor to sail, and 1 more for each cannon it fires in a turn.`,
+      entries: shipEntries(),
     },
     {
       id: 'enemies',

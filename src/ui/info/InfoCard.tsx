@@ -8,9 +8,11 @@ import type { SpellId } from '../../battle/magic/spells'
 import { troopEntryId, type InfoEntry, type InfoSection } from '../../info/encyclopedia'
 import type { GearId } from '../../gear/gear'
 import { TROOP_KINDS } from '../../config/troops'
+import { shipKindOfEntry } from '../../info/shipEntries'
 import { eventArt, gearArt, spellArt } from '../art/art'
 import { UnitSprite } from '../battle/units/UnitSprite'
 import { TroopPicture } from '../shared/TroopPicture'
+import { shipKindArt } from '../naval/navalArt'
 
 /** Where every picture is drawn from: the top-left tile (any tile works, the figure is drawn on its own). */
 const PICTURE_TILE = { x: 0, y: 0 }
@@ -43,6 +45,8 @@ function EntryPicture({ entry, art }: { entry: InfoEntry; art: InfoSection['art'
       return <img className="spell-art item-art" src={spellArt(entry.id as SpellId)} alt="" />
     case 'troop':
       return <TroopEntryPicture id={entry.id} />
+    case 'ship':
+      return <ShipEntryPicture id={entry.id} />
     case 'enemy':
       return <FigurePicture unit={enemyUnit(entry.id, entry.id, PICTURE_TILE)} />
     case 'boss':
@@ -63,6 +67,12 @@ function FigurePicture({ unit }: { unit: BattleUnit }) {
       <UnitSprite unit={unit} partyIndex={0} />
     </div>
   )
+}
+
+/** A ship kind's picture sailing right (player ships face the pirates that way), or the wall cannon's. */
+function ShipEntryPicture({ id }: { id: string }) {
+  const kind = shipKindOfEntry(id)
+  return <img className="item-art info-ship-art" src={shipKindArt(kind ?? 'wall-cannon', 'right')} alt="" />
 }
 
 /** A garrison troop standing in its gear, found from its entry's id (like "troop-guard"). */

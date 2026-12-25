@@ -23,6 +23,10 @@ export const VILLAGE_SPOTS = [
   { x: 50, y: 62 },
   { x: 12, y: 52 },
 ]
+/** How wide the shore strip down the map's left edge is (n: "add a shore to the left with a port town"; guess). */
+export const SHORE_WIDTH = 8
+/** The port town sits on the shore, about halfway down (guess). */
+export const PORT_SPOT = { x: 6, y: 34 }
 
 // --- Convoys ---
 /** Each village sends a convoy this often, on the half hour (milliseconds: 30 minutes). */

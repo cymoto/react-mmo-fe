@@ -24,6 +24,7 @@ import type { NavalBattle } from '../../naval/navalBattle'
 import { EventPlayback } from './EventPlayback'
 import { SeaBoard } from './SeaBoard'
 import { ShipPanel } from './ShipPanel'
+import { useKnockedOutWalls } from './useKnockedOutWalls'
 import { useNavalControls } from './useNavalControls'
 
 interface NavalBattleViewProps {
@@ -36,6 +37,8 @@ export function NavalBattleView({ battle, send }: NavalBattleViewProps) {
   // What's picked, aimed and playing, and what each click does (see useNavalControls.ts).
   const controls = useNavalControls(battle, send)
   const playing = controls.playing
+  // At a port raid: the wall cannons knocked out so far, drawn broken on the beach wall.
+  const knockedOut = useKnockedOutWalls(battle)
   return (
     <div className="naval-battle">
       <p className="naval-turn">
@@ -53,6 +56,7 @@ export function NavalBattleView({ battle, send }: NavalBattleViewProps) {
           arrow={controls.arrow}
           onTile={controls.clickTile}
           onHover={controls.hoverTile}
+          knockedOut={knockedOut}
         >
           {playing.length > 0 && <EventPlayback key={playing.length} event={playing[0]} sea={battle.sea} onDone={controls.nextEvent} />}
         </SeaBoard>

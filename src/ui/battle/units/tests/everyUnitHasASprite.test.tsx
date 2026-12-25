@@ -36,7 +36,7 @@ import { createNavalBattle } from '../../../../naval/setup'
 import { MAX_SHIPS_PER_SIDE, MAX_CREW, MAX_RIFLEMEN } from '../../../../config/naval'
 import { emptyNextFight } from '../../../../quests/story/context'
 import { STORY } from '../../../../quests/story/library'
-import { NAVAL_ART, shipArt } from '../../../naval/navalArt'
+import { NAVAL_ART, shipArt, shipPicture } from '../../../naval/navalArt'
 import { battleSpriteProblems, boardGear, isPublicFile, spriteLayers, unitSpriteProblems } from './spriteChecks'
 import { HAIR_COLOR_IDS, HERO_GENDERS, SKIN_TONE_IDS, hairStylesFor } from '../../../../config/heroLooks'
 import { DEFAULT_HERO_LOOK, type HeroLook } from '../../../../heroes/heroLook'
@@ -281,7 +281,7 @@ describe('every ship in a sea battle has a picture', () => {
     const fleet = Array.from({ length: MAX_SHIPS_PER_SIDE }, () => ({ riflemen: MAX_RIFLEMEN, crew: MAX_CREW }))
     const battle = createNavalBattle({ player: fleet, enemy: fleet }, 1)
     expect(battle.ships.length).toBe(MAX_SHIPS_PER_SIDE * 2)
-    expect(battle.ships.map((ship) => shipArt(ship.facing)).filter((file) => !isPublicFile(file))).toEqual([])
+    expect(battle.ships.map(shipPicture).filter((file) => !isPublicFile(file))).toEqual([])
   })
 
   it('the rest of the sea battle pictures (deck, sailors, shots) are files', () => {

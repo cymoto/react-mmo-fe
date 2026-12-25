@@ -48,11 +48,16 @@ last step it took; see `src/naval/facing.ts`). `src/ui/naval/naval.css` gives yo
 teal glow and the enemy's a red one. The rules are in `src/naval/` and their numbers in
 `src/config/naval.ts` and `src/config/port.ts`; this folder is only the art.
 
-Every ship has a kind (`src/naval/shipKinds.ts`), and `shipKindArt(kind, facing)` in `navalArt.ts`
-gives the port's sea battles a picture per kind: `public/art/naval/ships/<kind>-<facing>.svg`.
-A port raid's far-left column is the beach wall (`beach-wall.svg`) with wall cannons on it
-(`wall-cannon.svg`, `PORT_RAID_ART` in `navalArt.ts`). The playground still draws every ship
-with the plain `ship-<facing>.svg`.
+Every ship has a kind (`src/naval/shipKinds.ts`), and the sea board (`src/ui/naval/SeaBoard.tsx`)
+draws each ship with `shipPicture(ship)` in `navalArt.ts`, which is `shipKindArt(kind, facing)`:
+`public/art/naval/ships/<kind>-<facing>.svg`. That goes for the playground too (its ships are
+Escorts and Skirmishers unless a kind is picked) and for a ship from an old save with no kind (its
+side's default kind). A port raid's far-left column is the beach wall: every tile there is drawn with
+`beach-wall.svg`, the wall cannons stand on it (`wall-cannon.svg`, no flag), and a knocked-out one is
+drawn as `wall-cannon-down.svg` (`NAVAL_ART` in `navalArt.ts`; the screen remembers which tiles had a
+cannon, see `src/ui/naval/wallCannonTiles.ts`). The Info tab's Ships section and the Port panel's
+Shipyard show each kind's `-right` picture. The plain `ship-<facing>.svg` pictures are no longer drawn
+in battle.
 
 ## Swapping in your own art
 

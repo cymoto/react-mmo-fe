@@ -9,7 +9,7 @@ const sections = infoSections()
 const entry = (section: string, id: string) => sections.find((s) => s.id === section)!.entries.find((e) => e.id === id)!
 
 describe('infoSections', () => {
-  it('lists attributes, melee weapons, ranged weapons, armor, spells, miracles, garrison troops, enemies, bosses and quest events', () => {
+  it('lists attributes, melee weapons, ranged weapons, armor, spells, miracles, garrison troops, ships, enemies, bosses and quest events', () => {
     expect(sections.map((s) => s.title)).toEqual([
       'Attributes',
       'Melee weapons',
@@ -18,6 +18,7 @@ describe('infoSections', () => {
       'Spells',
       'Miracles',
       'Garrison troops',
+      'Ships',
       'Enemies',
       'Bosses',
       'Quest events',
@@ -42,6 +43,12 @@ describe('infoSections', () => {
     expect(entry('troops', 'troop-guard').facts.join(' ')).toMatch(/At garrison level 1: HP \d+ · Attack \d+ · Defense \d+ · Move \d+ · Range \d+/)
     expect(priest.facts).toContain('Hire for 2 silver, then 5 copper a day')
     expect(entry('troops', 'troop-guard').facts).not.toContain('Knows ')
+  })
+
+  it('lists the six ship kinds and the wall cannon', () => {
+    const ships = sections.find((s) => s.id === 'ships')!
+    expect(ships.art).toBe('ship')
+    expect(ships.entries.map((e) => e.name)).toEqual(['Transport', 'Escort', 'Ship of the Line', 'Skiff', 'Skirmisher', 'Raider', 'Wall cannon'])
   })
 
   it('lists every item, spell, miracle and enemy kind once', () => {

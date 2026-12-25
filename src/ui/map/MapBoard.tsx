@@ -1,14 +1,14 @@
 /**
- * The map itself: grass, a road from the castle to each village, the
- * castle, the villages with their next-convoy timers and per-second
- * counters, and the convoys.
+ * The map itself: grass, the shore down the left edge with the port town
+ * on it, a road from the castle to each village, the castle, the villages
+ * with their next-convoy timers and per-second counters, and the convoys.
  *
  * Everything is placed by percent of the map's size (positions come from
  * src/config/map.ts), so the map can be any width. Convoys are drawn
  * partway along their road, worked out from the map's clock, and CSS
  * "transition" slides them smoothly between ticks.
  */
-import { KINGDOM_SPOT, MAP_HEIGHT, MAP_WIDTH, VILLAGE_SPOTS } from '../../config/map'
+import { KINGDOM_SPOT, MAP_HEIGHT, MAP_WIDTH, PORT_SPOT, SHORE_WIDTH, VILLAGE_SPOTS } from '../../config/map'
 import { convoyProgress, isFrozen, type Convoy } from '../../map/convoys/convoys'
 import { RESOURCE_KINDS } from '../../map/resources'
 import { villageRates, type Village } from '../../map/villages'
@@ -21,6 +21,10 @@ import { rateText } from './rateText'
 import { convoyTimerTitle, rateTitle, upkeepLabel, UPKEEP_TITLE } from './villageLabels'
 import { hasGarrison } from '../../map/garrison/garrison'
 import { ResourceIcon } from './ResourceIcon'
+import { MAP_ART } from '../art/art'
+
+/** What the Port panel's open/closed state uses for the port in place of a village id. */
+export const PORT_PICK_ID = 'port'
 
 /**
  * The whole map. `picked` is the id of the village whose panel is open (it's drawn highlighted);
@@ -34,16 +38,22 @@ export function MapBoard({
   onPick,
   onPickConvoy,
   upkeepOf,
+  portNeedsYou,
 }: {
   map: WorldMap
+  /** The id of the open village, or PORT_PICK_ID when the port's panel is open. */
   picked: string | null
   onPick: (id: string) => void
   onPickConvoy: (id: string) => void
   /** What a village's garrison troops cost a day, in copper (shown above villages with a garrison). */
   upkeepOf: (villageId: string) => number
+  /** True while pirates wait to be fought (a trip stopped at sea, or a raid): the port gets a red "!". */
+  portNeedsYou: boolean
 }) {
   return (
     <div className="world-map" style={{ aspectRatio: `${MAP_WIDTH} / ${MAP_HEIGHT}` }}>
+      <Shore />
+      <PortOnMap picked={picked === PORT_PICK_ID} alert={portNeedsYou} onPick={() => onPick(PORT_PICK_ID)} />
       <Roads />
       <KingdomOnMap name={map.kingdomName} />
       {map.villages.map((village, index) => (
@@ -76,6 +86,28 @@ function KingdomOnMap({ name }: { name: string | null }) {
         </span>
       )}
     </>
+  )
+}
+
+/** The shore strip down the map's left edge: sea, foam and sand, its picture repeated from top to bottom (see index.css). */
+function Shore() {
+  return <div className="map-shore" style={{ width: `${(SHORE_WIDTH * 100) / MAP_WIDTH}%`, backgroundImage: `url('${MAP_ART.shore}')` }} aria-hidden="true" />
+}
+
+/** The port town on the shore: a button like a village's, with "Port" under it and a red "!" while pirates wait to be fought. */
+function PortOnMap({ picked, alert, onPick }: { picked: boolean; alert: boolean; onPick: () => void }) {
+  return (
+    <div className="map-village map-port" style={placeAt(PORT_SPOT)}>
+      <button type="button" className={classNames('village-button', picked && 'village-picked')} onClick={onPick} title="The port town">
+        <img src={MAP_ART.portTown} alt="Port town" />
+        {alert && (
+          <span className="map-convoy-alert" aria-label="Pirates wait to be fought">
+            !
+          </span>
+        )}
+      </button>
+      <span className="map-label">Port</span>
+    </div>
   )
 }
 

@@ -6,6 +6,8 @@
  * - Above each village is what it makes per second.
  * - Clicking a village opens its panel under the map: build there, set its
  *   stockpile, and see its raid chances.
+ * - The port town sits on the shore at the left. Clicking it opens the Port
+ *   panel: its buildings, ships, trade trips and stockpile (see ui/port/).
  * - Convoys roll along the roads; clicking one shows what it carries and when it arrives.
  * - The kingdom's own copper and supplies are shown at the top. A quest
  *   takes all the supplies with it.
@@ -18,7 +20,8 @@ import { CoinDisplay } from '../shared/CoinDisplay'
 import { toggleOpen } from '../shared/toggleOpen'
 import type { Game } from '../useGame'
 import { SupplyAmounts } from './HeldAmounts'
-import { MapBoard } from './MapBoard'
+import { MapBoard, PORT_PICK_ID } from './MapBoard'
+import { PortPanel } from '../port/PortPanel'
 import { villageUpkeep } from './garrisonText'
 import { ConvoyPanel, NextConvoys } from './ConvoyPanel'
 import { VillagePanel } from './VillagePanel'
@@ -29,7 +32,6 @@ export function MapScreen({ game }: { game: Game }) {
   const [pickedId, setPickedId] = useState<string | null>(null)
   const [convoyId, setConvoyId] = useState<string | null>(null)
   const { map } = game.state
-  const picked = pickedId ? findVillage(map, pickedId) : undefined
   // A convoy that has arrived (or been robbed) is gone from the list, so its panel closes by itself.
   const convoy = map.convoys.find((each) => each.id === convoyId)
   return (
@@ -46,12 +48,20 @@ export function MapScreen({ game }: { game: Game }) {
         onPick={(id) => setPickedId(toggleOpen(pickedId, id))}
         onPickConvoy={(id) => setConvoyId(toggleOpen(convoyId, id))}
         upkeepOf={(id) => villageUpkeep(game.state, id)}
+        portNeedsYou={game.state.port.fights.length > 0}
       />
       {convoy ? <ConvoyPanel convoy={convoy} map={map} onClose={() => setConvoyId(null)} /> : <NextConvoys map={map} />}
-      {picked ? <VillagePanel game={game} village={picked} /> : <p className="shop-detail">Click a village to build there or set its stockpile.</p>}
+      <PickedPanel game={game} pickedId={pickedId} />
       <MapNews lines={map.log} />
     </section>
   )
+}
+
+/** The open panel under the map: the port's, a village's, or a hint to click one. */
+function PickedPanel({ game, pickedId }: { game: Game; pickedId: string | null }) {
+  if (pickedId === PORT_PICK_ID) return <PortPanel game={game} />
+  const village = pickedId ? findVillage(game.state.map, pickedId) : undefined
+  return village ? <VillagePanel game={game} village={village} /> : <p className="shop-detail">Click a village to build there or set its stockpile, or the port to build ships and trade.</p>
 }
 
 /** Asks for the kingdom's name. The box takes as many letters as the rules keep (they trim it too). */

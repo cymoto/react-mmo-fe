@@ -1,0 +1,16 @@
+/*
+ * The Port panel's look (src/ui/port/). It mostly reuses the shop cards, the
+ * garrison panel's rows and the village panel from src/index.css; this adds the
+ * ship pictures, the small headings and lists, and the ship tick boxes.
+ */
+
+/* A ship's picture on a card, on a patch of sea so the white sails show. */
+.port-ship-art { width: 56px; height: 56px; flex: none; image-rendering: pixelated; background: #0c3d4a; border-radius: 4px; }
+.port-ship-art.naval-fallback { display: block; }
+.port-heading { margin: 14px 0 4px; color: var(--teal); }
+.port-list { margin: 4px 0; padding-left: 18px; color: var(--soft); }
+.port-list li { margin: 3px 0; }
+.port-hire-row { flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0; }
+.port-ship-picker { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; border: 1px solid var(--edge); border-radius: 6px; }
+.port-ship-picker label { display: flex; align-items: center; gap: 6px; }
+.port-cant-sail { color: var(--soft); }
