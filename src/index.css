@@ -371,10 +371,9 @@ body {
 
 /* Weapon and armor pictures next to a hired adventurer's name (inn and barracks):
    the armor figure in the middle, the weapon pulled in so it overlaps its right side and stays inside the card. */
-.gear-pictures { display: flex; align-items: flex-end; flex: none; }
-.gear-pictures .gear-art { width: 48px; height: 48px; }
-.gear-pictures .gear-art-beside { width: 36px; height: 36px; position: relative; z-index: 1; }
-.gear-pictures .gear-art-right { margin-left: -10px; }
+/* The hero standing in their gear on an adventurer card (HeroInGear in AdventurerCard.tsx); the sprite figure fills the box. */
+.hero-figure { display: inline-flex; flex-direction: column; flex: none; width: 56px; height: 56px; }
+.hero-figure .sprite-figure { flex: 1; }
 
 /* The quest board and quest stops. */
 .party-picker { justify-content: flex-start; margin-top: 8px; }
@@ -893,7 +892,7 @@ body {
 .story-next-fight { margin: 8px 0 0; padding: 8px 12px; border: 1px dashed var(--edge); border-radius: 6px; color: var(--soft); }
 .story-next-fight strong { color: var(--teal); }
 
-/* A hero's round portrait: the top of their armor picture (helmet or hood and shoulders). */
+/* A hero's round portrait: their own sprite's head and shoulders (see HeroPortrait.tsx). */
 .hero-portrait {
   position: relative;
   display: inline-block;
@@ -906,8 +905,10 @@ body {
   background: rgba(20, 184, 166, 0.12);
   vertical-align: middle;
 }
-.hero-portrait img { position: absolute; left: -15%; top: 4%; width: 130%; image-rendering: pixelated; }
-.hero-portrait svg { width: 100%; height: 100%; display: block; }
+/* The sprite inside, drawn bigger than the circle and slid so the head shows (its width, left and top are set in HeroPortrait.tsx). */
+.hero-portrait-sprite { position: absolute; display: block; }
+/* A portrait stands still on the first idle frame: no animation, so the sheet stays at its first column. */
+.hero-portrait .sprite-layer { animation: none; }
 /* Smaller in the party picker and the party list. */
 .party-picker .hero-portrait,
 .portrait-name .hero-portrait { width: 26px; height: 26px; margin-right: 6px; }

@@ -1,11 +1,16 @@
 /**
  * Which sprite sheets draw a battle unit, and which row (animation) plays.
  *
- * - A hero is three layers stacked in order: the body, then their armor,
- *   then the weapon in their hand. A missing armor or weapon is left out.
+ * - A hero (an adventurer from the inn) is drawn from their own look (src/heroes/heroLook.ts),
+ *   four layers stacked like paper cut-outs, bottom first: their bald body for their gender and
+ *   skin, their armor drawn with no helmet or hood (kind 'heroArmor', so the face always shows),
+ *   their hair, then the weapon in their hand. A missing armor or weapon is left out.
+ *   A hero from a battle saved before looks existed has none on the unit, and is drawn in
+ *   DEFAULT_HERO_LOOK (still with no helmet).
  * - An enemy is one whole sheet, named by its kind (like "skeleton_archer").
  * - A garrison troop or a bandit carries its outfit (armor and weapon) on the
- *   unit, and is drawn with the same three layers as a hero. A bandit is always
+ *   unit, and is drawn with three layers: the plain body (body.png), the normal
+ *   armor (helmets and hoods and all), then the weapon. A bandit is always
  *   drawn in its kind's bandit armor from src/config/enemies.ts, so a battle saved
  *   back when bandits wore player armor still shows the new bandit look.
  * - On a fight card the one acting plays an attack row. A hero's normal
@@ -16,10 +21,15 @@
  *   (the dragon's flame breath plays "breathe", see ENEMY_MOVE_ROWS).
  *
  * Pure: the caller passes a hero's armor (it lives on the adventurer, not the
- * battle unit) and the weapons' rows (from layout.json).
+ * battle unit) and the weapons' rows (from layout.json). Screens outside battle,
+ * which have an adventurer rather than a unit, use adventurerLayers and
+ * portraitLayers, so a hero looks the same everywhere.
  */
 import type { BattleUnit } from '../battle/units'
 import type { SheetKind } from './spriteSheets'
+import type { Adventurer } from '../heroes/adventurers'
+import { DEFAULT_HERO_LOOK, type HeroLook } from '../heroes/heroLook'
+import { hairSheetId, heroBodySheetId } from './heroLookSheets'
 import { BREATH_ACTION } from '../battle/turns/enemyAction'
 import { ENEMIES } from '../config/enemies'
 
@@ -45,11 +55,51 @@ export function isDrawnFacingRight(unit: BattleUnit): boolean {
 /** The layers that draw this unit, bottom first. `armor` is a hero's armor; a troop or bandit has its own in its outfit. */
 export function spriteLayersFor(unit: BattleUnit, armor: string | null): SpriteLayer[] {
   if (hasOwnSheet(unit)) return [{ kind: 'enemies', id: unit.kind }]
-  return heroLayers(wornArmor(unit, armor), heldWeapon(unit))
+  if (isHero(unit)) return heroLayers(unit.look ?? DEFAULT_HERO_LOOK, armor, heldWeapon(unit))
+  return outfitLayers(wornArmor(unit, armor), heldWeapon(unit))
 }
 
-/** The hero layers, bottom first: the body, then the armor and the weapon if there are any. */
-function heroLayers(armor: string | null | undefined, weapon: string | null | undefined): SpriteLayer[] {
+/**
+ * True for a hero's unit: one with a look, or (from a battle saved before looks) one on the
+ * party's side with no outfit. Troops carry an outfit, so they are never heroes here.
+ */
+function isHero(unit: BattleUnit): boolean {
+  return Boolean(unit.look) || (unit.side === 'party' && !unit.outfit)
+}
+
+/**
+ * A hero's layers, bottom first: their body (gender and skin), their armor with no head cover
+ * (if they wear any), their hair, and the weapon (if they hold one). Hair goes over the armor so
+ * long hair and braids hang down over the back.
+ */
+export function heroLayers(look: HeroLook, armor: string | null | undefined, weapon: string | null | undefined): SpriteLayer[] {
+  const layers: SpriteLayer[] = [{ kind: 'body', id: heroBodySheetId(look.gender, look.skin) }]
+  if (armor) layers.push({ kind: 'heroArmor', id: armor })
+  layers.push({ kind: 'hair', id: hairSheetId(look.hair, look.hairColor) })
+  if (weapon) layers.push({ kind: 'weapons', id: weapon })
+  return layers
+}
+
+/** An adventurer standing in their gear, for screens outside battle (the same layers as their battle unit). */
+export function adventurerLayers(adventurer: Pick<Adventurer, 'look' | 'gear'>): SpriteLayer[] {
+  return heroLayers(adventurer.look, adventurer.gear.armor, adventurer.gear.weapon)
+}
+
+/** A hero's layers for their round portrait: body, armor and hair, with no weapon in the way. */
+export function portraitLayers(look: HeroLook, armor: string | null | undefined): SpriteLayer[] {
+  return heroLayers(look, armor, null)
+}
+
+/**
+ * The layers for a battle unit's round portrait (the popup when it's picked): the same as on the
+ * board, with the weapon left out. A hero shows their face and hair; a troop its helmet or hood.
+ */
+export function unitPortraitLayers(unit: BattleUnit, armor: string | null): SpriteLayer[] {
+  return spriteLayersFor(unit, armor).filter((layer) => layer.kind !== 'weapons')
+}
+
+/** A troop's or bandit's layers, bottom first: the plain body, then the armor and the weapon if there are any. */
+function outfitLayers(armor: string | null | undefined, weapon: string | null | undefined): SpriteLayer[] {
   const layers: SpriteLayer[] = [{ kind: 'body' }]
   if (armor) layers.push({ kind: 'armor', id: armor })
   if (weapon) layers.push({ kind: 'weapons', id: weapon })
@@ -57,8 +107,8 @@ function heroLayers(armor: string | null | undefined, weapon: string | null | un
 }
 
 /**
- * The armor drawn on the unit: a bandit's is its outfit's (see banditArmorOf); anyone
- * else wears the hero's own armor if one was passed, else its outfit's (a troop).
+ * The armor drawn on a troop or bandit: a bandit's is its outfit's (see banditArmorOf); a troop
+ * wears the armor passed in if there is one, else its outfit's (the board passes none for troops).
  */
 function wornArmor(unit: BattleUnit, armor: string | null): string | null | undefined {
   if (unit.side === 'enemy') return banditArmorOf(unit)

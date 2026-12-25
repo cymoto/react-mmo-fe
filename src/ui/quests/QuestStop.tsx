@@ -127,7 +127,7 @@ function PartyMemberRow({ id, quest, game }: { id: string; quest: ActiveQuest; g
   return (
     <li>
       <span className="portrait-name">
-        <HeroPortrait armor={adventurer.gear.armor} name={adventurer.name} />
+        <HeroPortrait adventurer={adventurer} />
         {adventurer.name}
       </span>
       <span>

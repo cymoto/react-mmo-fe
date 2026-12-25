@@ -8,7 +8,8 @@
  * - a sheet it uses isn't in layout.json (so its rows and size are guessed),
  * - a picture file it points at isn't in public/ (the browser draws nothing),
  * - the animation row it plays isn't in its sheet (a blank frame, or a blank weapon),
- * - its box on the board leaves the sprite no room (what made quest units vanish).
+ * - its box on the board leaves the sprite no room (what made quest units vanish),
+ * - a hero is drawn without their own face and hair (or in a helmet), or a troop with a hero's sheets.
  *
  * Each check returns plain sentences ("skeleton: no file /art/..."), so a failing
  * test lists every problem at once instead of stopping at the first.
@@ -23,8 +24,9 @@ import type { BattleUnit } from '../../../../battle/units'
 import { BREATH_ACTION } from '../../../../battle/turns/enemyAction'
 import type { EquippedGear } from '../../../../gear/gear'
 import type { Adventurer } from '../../../../heroes/adventurers'
-import { rowsOf } from '../../../../sprites/spriteSheets'
-import { spriteLayersFor, type SpriteLayer } from '../../../../sprites/unitSprites'
+import { placeholderSheetUrl, rowsOf } from '../../../../sprites/spriteSheets'
+import { heroLayers, spriteLayersFor, type SpriteLayer } from '../../../../sprites/unitSprites'
+import { DEFAULT_HERO_LOOK } from '../../../../heroes/heroLook'
 import { SPRITE_LAYOUT } from '../../../art/sprites'
 import { unitBox, unitsOnBoard } from '../../board/boardLook'
 import { gearInHand } from '../../controls/gearInHand'
@@ -80,7 +82,7 @@ export function unitSpriteProblems(unit: BattleUnit, gear: EquippedGear | null, 
   const name = `${unit.name} (${unit.kind}, ${unit.id})`
   const html = renderToStaticMarkup(<UnitSprite unit={unit} partyIndex={0} gear={gear} />)
   const problems = [...pictureProblems(unit, html), ...missingFiles(html), ...boxProblems(unit, map)]
-  if (!unit.structure) problems.push(...spriteLayers(unit, gear).flatMap((layer) => layerProblems(unit, layer)))
+  if (!unit.structure) problems.push(...spriteLayers(unit, gear).flatMap((layer) => layerProblems(unit, layer)), ...lookProblems(unit, gear))
   return problems.map((problem) => `${name}: ${problem}`)
 }
 
@@ -95,8 +97,49 @@ function pictureProblems(unit: BattleUnit, html: string): string[] {
 }
 
 /** The layers the board draws for the unit (the same call UnitSprite makes). */
-function spriteLayers(unit: BattleUnit, gear: EquippedGear | null): SpriteLayer[] {
+export function spriteLayers(unit: BattleUnit, gear: EquippedGear | null): SpriteLayer[] {
   return spriteLayersFor(unit, gear?.armor ?? null)
+}
+
+// ---------------------------------------------------------------------------
+// Is a hero drawn from their own look, and a troop or bandit from the plain body?
+// ---------------------------------------------------------------------------
+
+/**
+ * A hero (n: "I wanna see their face + hair at all times") must be drawn from their look's body
+ * and hair sheets, and wear armor from hero-armor/ (no helmet or hood), never armor/. A hero from a
+ * battle saved before looks uses the default look. A troop or bandit (it has an outfit) must use
+ * the plain body.png and armor/, with no hair or hero armor. Monsters with their own sheet are skipped.
+ */
+function lookProblems(unit: BattleUnit, gear: EquippedGear | null): string[] {
+  const kinds = spriteLayers(unit, gear).map((layer) => layer.kind)
+  if (kinds.includes('enemies')) return []
+  return unit.outfit ? outfitLookProblems(unit, gear) : heroLookProblems(unit, gear)
+}
+
+/** A hero's layers must be exactly their look's (body, hero armor if worn, hair, weapon). */
+function heroLookProblems(unit: BattleUnit, gear: EquippedGear | null): string[] {
+  const expected = heroLayers(unit.look ?? DEFAULT_HERO_LOOK, gear?.armor, unit.weapon)
+  const drawn = spriteLayers(unit, gear)
+  return sameLayers(drawn, expected) ? [] : [`a hero drawn from ${layerNames(drawn)}, not their look's ${layerNames(expected)}`]
+}
+
+/** A troop or bandit must use body.png and normal armor, with no hero sheets. */
+function outfitLookProblems(unit: BattleUnit, gear: EquippedGear | null): string[] {
+  const drawn = spriteLayers(unit, gear)
+  const bodyIsPlain = drawn.some((layer) => layer.kind === 'body' && !layer.id)
+  const hasHeroSheet = drawn.some((layer) => layer.kind === 'hair' || layer.kind === 'heroArmor' || (layer.kind === 'body' && layer.id))
+  return bodyIsPlain && !hasHeroSheet ? [] : [`a troop or bandit drawn from ${layerNames(drawn)}, not body.png and armor/`]
+}
+
+/** True if both lists hold the same layers in the same order. */
+function sameLayers(first: SpriteLayer[], second: SpriteLayer[]): boolean {
+  return layerNames(first) === layerNames(second)
+}
+
+/** The layers as one readable line, like "body/male-tan, hair/short-brown". */
+function layerNames(layers: SpriteLayer[]): string {
+  return layers.map((layer) => (layer.id ? `${layer.kind}/${layer.id}` : layer.kind)).join(', ')
 }
 
 // ---------------------------------------------------------------------------
@@ -128,9 +171,12 @@ function layerProblems(unit: BattleUnit, layer: SpriteLayer): string[] {
   return rowsPlayed(unit).flatMap((row) => rowProblems(layer, row))
 }
 
-/** True if layout.json lists this sheet (the body always has one). */
+/**
+ * True if layout.json lists this sheet. The troops' body (body.png, no id) always is; a hero's
+ * body (with an id) must be under "bodies", hair under "hair" and open-faced armor under "heroArmor".
+ */
 function isListed(layer: SpriteLayer): boolean {
-  if (layer.kind === 'body') return true
+  if (layer.kind === 'body') return !layer.id || SPRITE_LAYOUT.bodies.includes(layer.id)
   if (layer.kind === 'weapons') return SPRITE_LAYOUT.weapons.some((weapon) => weapon.id === layer.id)
   return (SPRITE_LAYOUT[layer.kind] as string[]).includes(layer.id!)
 }
@@ -171,9 +217,9 @@ function sheetHeightProblems(layer: SpriteLayer, rowIndex: number): string[] {
   return height >= needed ? [] : [`its sheet ${file} is ${height}px tall, too short for row ${rowIndex + 1}`]
 }
 
-/** The placeholder sheet's site path (what's drawn unless a custom sheet is dropped in). */
+/** The placeholder sheet's site path (what's drawn unless a custom sheet is dropped in), like "/art/sprites/hero-armor/plate-armor.png". */
 function sheetFileOf(layer: SpriteLayer): string {
-  return layer.kind === 'body' ? '/art/sprites/body.png' : `/art/sprites/${layer.kind}/${layer.id}.png`
+  return placeholderSheetUrl(layer.kind, layer.id)
 }
 
 /**

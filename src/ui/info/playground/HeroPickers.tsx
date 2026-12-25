@@ -7,6 +7,7 @@ import { heroesOf, type PlaygroundSetup } from '../../../battle/setup/playground
 import type { GearId } from '../../../gear/gear'
 import type { Adventurer } from '../../../heroes/adventurers'
 import { classNames } from '../../shared/classNames'
+import { HeroPortrait } from '../../shared/HeroPortrait'
 import { NumberRow } from './NumberSteppers'
 import {
   armorChoices,
@@ -123,14 +124,17 @@ export function BossPicker({ setup, onChange }: { setup: PlaygroundSetup; onChan
   )
 }
 
-/** The heroes picked so far, in order. Clicking one (×) takes it out. */
+/** The heroes picked so far, in order, each with their portrait. Clicking one (×) takes it out. */
 export function PickedHeroes({ setup, onChange }: { setup: PlaygroundSetup; onChange: (setup: PlaygroundSetup) => void }) {
   return (
     <div className="button-row">
       {heroesOf(setup).length === 0 && <span className="shop-detail">No heroes yet.</span>}
       {heroesOf(setup).map((hero, index) => (
         <button key={hero.id} type="button" className="small-button" aria-label={`Remove ${hero.name}`} onClick={() => onChange(withHeroRemoved(setup, index))}>
-          {heroLabel(hero)} ×
+          <span className="portrait-name">
+            <HeroPortrait adventurer={hero} />
+            {heroLabel(hero)} ×
+          </span>
         </button>
       ))}
     </div>

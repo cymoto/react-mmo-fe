@@ -1,32 +1,47 @@
 /**
- * A hero's portrait: a small round picture of their head and shoulders,
- * cut from their armor's picture (so a hero in plate shows a helmet, one in
- * robes shows a hood). A hero with no armor gets a plain face.
+ * A hero's portrait: a small round picture of their head and shoulders, cut
+ * from their own sprite (the same body, armor and hair they have in battle,
+ * standing still in the first idle frame, with no weapon in the way). Armor
+ * never covers the face (n: "I wanna see their face + hair at all times"),
+ * so every portrait shows the hero's face and hair.
  *
- * The cut is done with CSS (see .hero-portrait in index.css): the armor
- * picture is drawn bigger than the circle and lined up so only its top part
- * shows, and the circle hides the rest.
+ * How the cut works: the sprite is drawn much bigger than the circle and slid
+ * left and up so only the square around the head shows; the circle (CSS
+ * overflow: hidden and a round border, see .hero-portrait in index.css) hides
+ * the rest. The size and slide come from src/sprites/heroPortrait.ts.
+ *
+ * HeroPortrait is for an adventurer (the inn, the barracks, the quest screens).
+ * SpritePortrait cuts the same circle from any layers, for the battle popup,
+ * which also shows garrison troops (in their helmets and hoods).
  */
-import type { GearId } from '../../gear/gear'
-import { gearArt } from '../art/art'
+import type { CSSProperties } from 'react'
+import type { Adventurer } from '../../heroes/adventurers'
+import { portraitCrop } from '../../sprites/heroPortrait'
+import { portraitLayers, type SpriteLayer } from '../../sprites/unitSprites'
+import { SPRITE_LAYOUT } from '../art/sprites'
+import { SpriteFigure } from '../battle/units/SpriteFigure'
 
-export function HeroPortrait({ armor, name }: { armor: GearId | null; name: string }) {
+/** An adventurer's portrait: their look and the armor they wear now. */
+export function HeroPortrait({ adventurer }: { adventurer: Pick<Adventurer, 'look' | 'gear' | 'name'> }) {
+  return <SpritePortrait layers={portraitLayers(adventurer.look, adventurer.gear.armor)} name={adventurer.name} />
+}
+
+/** A round portrait cut from these sprite layers (bottom first), standing still on the first idle frame. */
+export function SpritePortrait({ layers, name }: { layers: SpriteLayer[]; name: string }) {
   return (
     <span className="hero-portrait" role="img" aria-label={`${name}'s portrait`}>
-      {armor ? <img src={gearArt(armor)} alt="" /> : <PlainFace />}
+      <span className="hero-portrait-sprite" style={CROP_STYLE}>
+        <SpriteFigure layers={layers} row="idle" />
+      </span>
     </span>
   )
 }
 
-/** A face with brown hair and a teal collar, for a hero with no armor yet. */
-function PlainFace() {
-  return (
-    <svg viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
-      <rect x={3} y={2} width={6} height={6} fill="#f1c9a5" />
-      <rect x={3} y={2} width={6} height={2} fill="#3b2a1a" />
-      <rect x={4} y={5} width={1} height={1} fill="#1b1f2a" />
-      <rect x={7} y={5} width={1} height={1} fill="#1b1f2a" />
-      <rect x={2} y={9} width={8} height={3} fill="#14b8a6" />
-    </svg>
-  )
+/** Where the sprite sits inside the circle. It's the same for every hero, so it's worked out once. */
+const CROP_STYLE: CSSProperties = cropStyle()
+
+/** The size and slide from portraitCrop, as CSS percentages of the circle. */
+function cropStyle(): CSSProperties {
+  const crop = portraitCrop(SPRITE_LAYOUT)
+  return { width: `${crop.sizePercent}%`, left: `${crop.leftPercent}%`, top: `${crop.topPercent}%` }
 }

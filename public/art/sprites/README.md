@@ -60,6 +60,15 @@ a teal bob is `hair/bob-teal.png`. The looks themselves (and their colors) are i
 [`src/config/heroLooks.ts`](../../../src/config/heroLooks.ts); the inn picks one for each new hero.
 Troops and bandits keep `body.png` and `armor/<id>.png`, helmets and hoods included.
 
+A hero is drawn from these sheets **everywhere they appear**: on the battle board and fight cards,
+standing in their gear on the inn and barracks cards, and in every round **portrait** (the inn,
+recruits waiting to be hired included, the barracks, the quest screens and the battle popup). A
+portrait is the hero's first `idle` frame (body, hero armor and hair, no weapon) cut to a 30 x 30
+square around the head, using the head's spot from `layout.json` (`heads`). So a hand-drawn body,
+hair or hero armor sheet shows up in the portraits too. A hero from a battle saved before looks
+existed is drawn in the default look (a man, tan skin, short brown hair). The Info tab's
+**Animations** page shows every hero body, every hair style and every hero armor.
+
 Leave a layer see-through anywhere it shouldn't cover the one below. For example, a hero armor
 sheet leaves the head empty so the body's face shows through, and a hair sheet leaves the face empty.
 

@@ -1,18 +1,17 @@
 /**
  * Pictures for units on the grid and on fight cards.
  *
- * Every unit is drawn from its animated sprite sheets (see SpriteFigure.tsx):
- * a hero as body, armor and weapon layers; an enemy as its own sheet. `row`
- * picks the animation (idle by default), and `once` plays it one time.
- * The still pictures below are only a fallback for an enemy with no sheet.
+ * Every unit is drawn from its animated sprite sheets (see SpriteFigure.tsx;
+ * which sheets is decided by spriteLayersFor in src/sprites/unitSprites.ts):
+ * - a hero from their own look: their body (face and skin), their armor with
+ *   no helmet or hood, their hair, and their weapon, so the face always shows;
+ * - a garrison troop or a bandit as the plain body, its outfit's armor and weapon;
+ * - an enemy as its own sheet.
+ * `row` picks the animation (idle by default), and `once` plays it one time.
+ * The convoy's cart and a gate door are still pictures (scripts/draw-fight-art.mjs).
  *
- * - An adventurer wearing armor is drawn as that armor's picture (the same
- *   one the Armory shows), with their weapon's picture beside them.
- * - An adventurer with no armor gets a little SVG figure in their party colour.
- * - An enemy is drawn as its own picture (scripts/draw-enemy-art.mjs), with
- *   its weapon beside it, unless it's a monster with none.
- * - A garrison troop or a bandit is drawn like a hero, in its outfit.
- * - The convoy's cart and a gate door are still pictures (scripts/draw-fight-art.mjs).
+ * The still pictures further down are only a fallback for an enemy with no sheet
+ * (an enemy's own picture from scripts/draw-enemy-art.mjs, with its weapon beside it).
  *
  * shapeRendering="crispEdges" keeps the squares sharp instead of blurry.
  */
@@ -28,7 +27,7 @@ const PARTY_COLORS = ['#14b8a6', '#f5c542', '#c084fc', '#60a5fa']
 export function UnitSprite(props: { unit: BattleUnit; partyIndex: number; gear?: EquippedGear | null; row?: string; once?: boolean; durationMs?: number }) {
   const { unit, partyIndex, gear = null, row = 'idle', once = false, durationMs } = props
   if (unit.structure) return <StructureFigure kind={unit.structure} />
-  // Heroes, troops and bandits (anyone with an outfit) are drawn with the hero layers.
+  // Heroes (their own look), troops and bandits (anyone with an outfit) and enemies with a sheet are drawn from sprite layers.
   if (unit.side === 'party' || unit.outfit || hasEnemySheet(unit.kind)) {
     return <SpriteFigure layers={spriteLayersFor(unit, gear?.armor ?? null)} row={row} once={once} durationMs={durationMs} />
   }

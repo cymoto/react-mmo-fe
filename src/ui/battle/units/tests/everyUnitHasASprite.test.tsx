@@ -37,7 +37,10 @@ import { MAX_SHIPS_PER_SIDE, MAX_CREW, MAX_RIFLEMEN } from '../../../../config/n
 import { emptyNextFight } from '../../../../quests/story/context'
 import { STORY } from '../../../../quests/story/library'
 import { NAVAL_ART, shipArt } from '../../../naval/navalArt'
-import { battleSpriteProblems, boardGear, isPublicFile, unitSpriteProblems } from './spriteChecks'
+import { battleSpriteProblems, boardGear, isPublicFile, spriteLayers, unitSpriteProblems } from './spriteChecks'
+import { HAIR_COLOR_IDS, HERO_GENDERS, SKIN_TONE_IDS, hairStylesFor } from '../../../../config/heroLooks'
+import { DEFAULT_HERO_LOOK, type HeroLook } from '../../../../heroes/heroLook'
+import { allHairSheetIds, allHeroBodySheetIds, hairSheetId, heroBodySheetId } from '../../../../sprites/heroLookSheets'
 
 // ---------------------------------------------------------------------------
 // What to build: every kind, straight from the config lists
@@ -58,15 +61,25 @@ const PLAYGROUND_GROUP_SIZE = 5
 /** Stats high enough to wear and hold anything in the armory. */
 const STRONG = { strength: 20, intelligence: 20, agility: 20, wisdom: 20, faith: 20, toughness: 20 }
 
-/** An adventurer wearing this armor and holding this weapon (either can be null). */
-function adventurerWith(id: string, armor: GearId | null, weapon: GearId | null): Adventurer {
-  return makeTestAdventurer({ id, name: id, stats: STRONG, gear: { armor, weapon } })
+/**
+ * Every look a hero can have: each gender's hair styles, going round the skin tones and hair colors
+ * so every body sheet and every style and color shows up (each look is a whole, valid one).
+ */
+const LOOKS: HeroLook[] = HERO_GENDERS.flatMap((gender) =>
+  hairStylesFor(gender).flatMap((hair, styleIndex) =>
+    HAIR_COLOR_IDS.map((hairColor, colorIndex) => ({ gender, hair, hairColor, skin: SKIN_TONE_IDS[(styleIndex + colorIndex) % SKIN_TONE_IDS.length] })),
+  ),
+)
+
+/** An adventurer wearing this armor and holding this weapon (either can be null), with a look (the default unless given). */
+function adventurerWith(id: string, armor: GearId | null, weapon: GearId | null, look: HeroLook = DEFAULT_HERO_LOOK): Adventurer {
+  return makeTestAdventurer({ id, name: id, stats: STRONG, gear: { armor, weapon }, look })
 }
 
-/** A party of `size` adventurers, going round the armor and weapons so each party is dressed differently. */
+/** A party of `size` adventurers, going round the armor, weapons and looks so each party is dressed differently. */
 function partyOf(size: number): Adventurer[] {
   return Array.from({ length: size }, (_, index) =>
-    adventurerWith(`a${index + 1}`, ARMOR_IDS[index % ARMOR_IDS.length], WEAPON_IDS[index % WEAPON_IDS.length]),
+    adventurerWith(`a${index + 1}`, ARMOR_IDS[index % ARMOR_IDS.length], WEAPON_IDS[index % WEAPON_IDS.length], LOOKS[index % LOOKS.length]),
   )
 }
 
@@ -227,6 +240,31 @@ describe('every unit kind draws a sprite', () => {
       }),
     )
     expect(problems).toEqual([])
+  })
+
+  it('a hero in every look (every body, hair style and color), in every armor', () => {
+    const problems = LOOKS.flatMap((look, index) =>
+      [null, ...ARMOR_IDS].flatMap((armor) => {
+        const adventurer = adventurerWith(`look-${index}+${armor ?? 'no-armor'}`, armor, 'short-sword', look)
+        const unit = unitFromAdventurer(adventurer, 30, {}, TILE)
+        return unitSpriteProblems(unit, boardGear(unit, [adventurer]), QUEST_BOARD)
+      }),
+    )
+    expect(problems).toEqual([])
+  })
+
+  it('a hero from a battle saved before looks (no look on the unit) is drawn in the default look', () => {
+    const adventurer = adventurerWith('old-save', 'plate-armor', 'short-sword')
+    const { look: _look, ...unit } = unitFromAdventurer(adventurer, 30, {}, TILE)
+    expect(unitSpriteProblems(unit, boardGear(unit, [adventurer]), QUEST_BOARD)).toEqual([])
+    expect(spriteLayers(unit, boardGear(unit, [adventurer]))).toContainEqual({ kind: 'heroArmor', id: 'plate-armor' })
+  })
+
+  it('every hero look in the test above uses every body and every hair sheet', () => {
+    const bodies = new Set(LOOKS.map((look) => heroBodySheetId(look.gender, look.skin)))
+    const hair = new Set(LOOKS.map((look) => hairSheetId(look.hair, look.hairColor)))
+    expect(allHeroBodySheetIds().filter((id) => !bodies.has(id))).toEqual([])
+    expect(allHairSheetIds().filter((id) => !hair.has(id))).toEqual([])
   })
 })
 

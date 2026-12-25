@@ -3,8 +3,9 @@ import type { Adventurer } from '../../heroes/adventurers'
 import { DEITIES } from '../../heroes/deities'
 import { SPELLS } from '../../battle/magic/spells'
 import { gearInfo, type GearId } from '../../gear/gear'
+import { adventurerLayers } from '../../sprites/unitSprites'
+import { SpriteFigure } from '../battle/units/SpriteFigure'
 import { maxDivinity, maxHp, maxMp, STAT_INFO, STAT_NAMES } from '../../heroes/stats'
-import { gearArt } from '../art/art'
 import { HeroPortrait } from './HeroPortrait'
 import { classNames } from './classNames'
 
@@ -12,8 +13,8 @@ import { classNames } from './classNames'
  * One adventurer as a card: their portrait, name, level, HP/MP/Divinity and the six stats.
  * `children` is whatever goes at the bottom, like a Hire or Dismiss button,
  * so the inn and the roster can share this card.
- * `showGearArt` puts pictures of their weapon and armor next to their name
- * (the inn's roster and the barracks use it; recruits don't, since they have no gear).
+ * `showGearArt` puts the hero standing in their weapon and armor next to their name
+ * (the inn's roster and the barracks use it; recruits don't, since they have no gear yet).
  * `onClick` makes the whole card a button (the barracks uses it to open an adventurer).
  */
 export function AdventurerCard({
@@ -30,12 +31,12 @@ export function AdventurerCard({
   return (
     <li className={classNames('adventurer-card', onClick && 'adventurer-card-clickable')} {...clickableProps(onClick)}>
       <div className="adventurer-head">
-        <HeroPortrait armor={adventurer.gear.armor} name={adventurer.name} />
+        <HeroPortrait adventurer={adventurer} />
         <div className="adventurer-name">
           <h3>{adventurer.name}</h3>
           <span className="adventurer-level">Level {adventurer.level}</span>
         </div>
-        {showGearArt && <GearPictures adventurer={adventurer} />}
+        {showGearArt && <HeroInGear adventurer={adventurer} />}
       </div>
       <Pools adventurer={adventurer} />
       <StatGrid adventurer={adventurer} />
@@ -101,24 +102,17 @@ function StatGrid({ adventurer }: { adventurer: Adventurer }) {
 }
 
 /**
- * Their armor as the figure in the middle and their one weapon tucked against its right side,
- * so both fit in the card. An empty slot is an empty box. Hovering shows the item's name.
+ * The hero standing in their gear: their own sprite (face, hair, armor with no helmet, and
+ * weapon in hand), the same figure as on the battle board, playing its idle loop.
+ * Hovering it names the weapon and armor.
  */
-function GearPictures({ adventurer }: { adventurer: Adventurer }) {
+function HeroInGear({ adventurer }: { adventurer: Adventurer }) {
+  const label = `Weapon: ${nameOrNone(adventurer.gear.weapon)}, armor: ${nameOrNone(adventurer.gear.armor)}`
   return (
-    <div className="gear-pictures">
-      <GearPicture slot="Armor" item={adventurer.gear.armor} />
-      <GearPicture slot="Weapon" item={adventurer.gear.weapon} side="right" />
-    </div>
+    <span className="hero-figure" role="img" aria-label={label} title={label}>
+      <SpriteFigure layers={adventurerLayers(adventurer)} row="idle" />
+    </span>
   )
-}
-
-/** One picture. `side` marks the weapon beside the figure, which overlaps the figure's edge a little. */
-function GearPicture({ slot, item, side }: { slot: string; item: GearId | null; side?: 'right' }) {
-  const label = `${slot}: ${nameOrNone(item)}`
-  const className = side ? `gear-art gear-art-beside gear-art-${side}` : 'gear-art'
-  if (!item) return <span className={`${className} gear-art-empty`} title={label} aria-label={label} />
-  return <img className={className} src={gearArt(item)} alt={label} title={label} />
 }
 
 /** Skill and attribute points waiting to be spent. Shown only when there are some. */

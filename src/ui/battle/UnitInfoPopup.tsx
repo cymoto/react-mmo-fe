@@ -6,13 +6,18 @@
  */
 import type { UnitInfo, GearLine, InfoLine, SpellLine } from '../../battle/descriptions/unitInfo'
 import { gearArt, spellArt } from '../art/art'
-import { HeroPortrait } from '../shared/HeroPortrait'
+import type { SpriteLayer } from '../../sprites/unitSprites'
+import { SpritePortrait } from '../shared/HeroPortrait'
 
-export function UnitInfoPopup({ info, enemy = false, onClose }: { info: UnitInfo; enemy?: boolean; onClose: () => void }) {
+/**
+ * `portrait` is the sprite layers to cut the round portrait from (a hero's face and hair, or a
+ * troop's helmet; see unitPortraitLayers). Left out for enemies, which get no portrait.
+ */
+export function UnitInfoPopup({ info, portrait, enemy = false, onClose }: { info: UnitInfo; portrait?: SpriteLayer[]; enemy?: boolean; onClose: () => void }) {
   return (
     <aside className={enemy ? 'unit-info unit-info-enemy' : 'unit-info'} aria-label={`${info.name}'s info`}>
       <div className="unit-info-head">
-        {!enemy && <HeroPortrait armor={info.armor?.id ?? null} name={info.name} />}
+        {portrait && <SpritePortrait layers={portrait} name={info.name} />}
         <h3>{info.name}</h3>
         {info.level !== null && <span className="adventurer-level">Level {info.level}</span>}
         <button type="button" className="unit-info-close" onClick={onClose} aria-label="Close">

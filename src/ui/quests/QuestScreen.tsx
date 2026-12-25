@@ -132,7 +132,7 @@ function PickButton(props: { adventurer: Adventurer; isPicked: boolean; partyFul
       disabled={!isPicked && partyFull}
       onClick={onToggle}
     >
-      <HeroPortrait armor={adventurer.gear.armor} name={adventurer.name} />
+      <HeroPortrait adventurer={adventurer} />
       {adventurer.name} (level {adventurer.level})
     </button>
   )

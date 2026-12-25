@@ -47,6 +47,12 @@ export interface SpriteLayout {
   hair?: string[]
   /** The armor sheets drawn for heroes with no head cover (hero-armor/<id>.png). Left out in older layouts. */
   heroArmor?: string[]
+  /**
+   * Where a hero's head's centre is, as [x, y] in pixels, in every frame of every hero row
+   * (like heads.idle[0] = [24, 13]). The portraits are cut around it. Left out in older layouts.
+   * (Each spot is a plain list of numbers, as JSON has no pairs: x first, then y.)
+   */
+  heads?: Record<string, number[][]>
 }
 
 /**

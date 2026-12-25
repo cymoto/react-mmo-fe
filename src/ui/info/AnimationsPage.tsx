@@ -1,6 +1,7 @@
 /**
  * The Animations page under the Info tab: every sprite animation in the
- * game, playing on a loop, grouped (body, armor, weapons, enemies, effects)
+ * game, playing on a loop, grouped (body, hero bodies, hair, armor, hero
+ * armor, weapons, enemies, effects)
  * and labeled. Hand-drawn custom sheets show here instead of the
  * placeholders, the same as in battles, so it's a handy place to check one.
  *

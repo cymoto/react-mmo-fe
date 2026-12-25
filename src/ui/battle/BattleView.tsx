@@ -15,6 +15,7 @@ import type { BattleUnit } from '../../battle/units'
 import type { Adventurer } from '../../heroes/adventurers'
 import { findAdventurer } from '../../heroes/adventurers'
 import { SUPPLY_KINDS } from '../../map/resources'
+import { unitPortraitLayers, type SpriteLayer } from '../../sprites/unitSprites'
 import { ResourceAmounts } from '../map/ResourceIcon'
 import type { Game } from '../useGame'
 import { ActionMenu } from './ActionMenu'
@@ -82,13 +83,18 @@ function PickedUnitPopup({ game, battle, controls }: { game: Game; battle: Battl
   const info = unit && pickedInfo(game.state.adventurers, unit)
   const picking = controls.mode.kind !== 'idle' && controls.mode.kind !== 'walking'
   if (!unit || !info || !picking || closedFor === unit.id || battle.result !== 'fighting') return null
-  return <UnitInfoPopup info={info} onClose={() => setClosedFor(unit.id)} />
+  return <UnitInfoPopup info={info} portrait={pickedPortrait(game.state.adventurers, unit)} onClose={() => setClosedFor(unit.id)} />
 }
 
 /** The popup's info for a picked unit: an adventurer's (looked up on the roster) or a garrison troop's, or null. */
 function pickedInfo(adventurers: Adventurer[], unit: BattleUnit): UnitInfo | null {
   const adventurer = findAdventurer(adventurers, unit.id)
   return adventurer ? unitInfo(adventurer, unit) : troopInfo(unit)
+}
+
+/** The picked unit's portrait: a hero's face and hair in the armor they wear (looked up on the roster), or a troop in its outfit. */
+function pickedPortrait(adventurers: Adventurer[], unit: BattleUnit): SpriteLayer[] {
+  return unitPortraitLayers(unit, findAdventurer(adventurers, unit.id)?.gear.armor ?? null)
 }
 
 /** The info for the enemy (or the cart, or a gate door) the player clicked, until × or until it falls. */

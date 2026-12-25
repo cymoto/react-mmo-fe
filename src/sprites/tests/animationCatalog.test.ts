@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { animationGroups, type CatalogLayout } from '../animationCatalog'
+import { HAIR_STYLE_IDS, HERO_GENDERS, SKIN_TONE_IDS } from '../../config/heroLooks'
 
 // A tiny made-up layout: two hero rows, two enemy rows, one of each sheet.
 const layout: CatalogLayout = {
@@ -29,13 +30,45 @@ describe('animationGroups', () => {
     expect(group('weapons').entries[0]).not.toHaveProperty('smash')
   })
 
-  it('lists the groups in order: body, armor, weapons, enemies, effects', () => {
-    expect(groups.map((g) => g.id)).toEqual(['body', 'armor', 'weapons', 'enemies', 'effects'])
+  it('lists the groups in order: body, hero bodies, hair, armor, hero armor, weapons, enemies, effects', () => {
+    expect(groups.map((g) => g.id)).toEqual(['body', 'heroBodies', 'hair', 'armor', 'heroArmor', 'weapons', 'enemies', 'effects'])
   })
 
-  it('shows the bare body playing every hero row', () => {
+  it('shows the bare troops’ body playing every hero row', () => {
     expect(group('body').entries).toEqual([
-      { type: 'figure', key: 'body', label: 'Body', layers: [{ kind: 'body' }], rows: ['idle', 'swing', 'shoot-bow'] },
+      { type: 'figure', key: 'body', label: 'Body (troops and bandits)', layers: [{ kind: 'body' }], rows: ['idle', 'swing', 'shoot-bow'] },
+    ])
+  })
+
+  it('shows every hero body (one per gender and skin), bald, playing every hero row', () => {
+    const bodies = group('heroBodies').entries
+    expect(bodies).toHaveLength(HERO_GENDERS.length * SKIN_TONE_IDS.length)
+    expect(bodies[0]).toEqual({
+      type: 'figure',
+      key: 'heroBodies-male-pale',
+      label: 'Man, pale skin',
+      layers: [{ kind: 'body', id: 'male-pale' }],
+      rows: ['idle', 'swing', 'shoot-bow'],
+    })
+  })
+
+  it('shows every hair style once, on a body of its gender, going round the colors', () => {
+    const hair = group('hair').entries
+    expect(hair).toHaveLength(HAIR_STYLE_IDS.length)
+    expect(hair[0]).toMatchObject({ key: 'hair-short', label: 'Short hair (pink)', layers: [{ kind: 'body', id: 'male-tan' }, { kind: 'hair', id: 'short-pink' }] })
+    expect(hair.find((entry) => entry.key === 'hair-bob')).toMatchObject({ layers: [{ kind: 'body', id: 'female-tan' }, { kind: 'hair', id: expect.stringMatching(/^bob-/) }] })
+  })
+
+  it('shows each hero armor (no helmet or hood) worn by a hero in the default look', () => {
+    const withHeroArmor = animationGroups({ ...layout, heroArmor: ['plate-armor'] }, names).find((g) => g.id === 'heroArmor')!
+    expect(withHeroArmor.entries).toEqual([
+      {
+        type: 'figure',
+        key: 'heroArmor-plate-armor',
+        label: 'Gear plate-armor',
+        layers: [{ kind: 'body', id: 'male-tan' }, { kind: 'heroArmor', id: 'plate-armor' }, { kind: 'hair', id: 'short-brown' }],
+        rows: ['idle', 'swing', 'shoot-bow'],
+      },
     ])
   })
 
@@ -84,7 +117,7 @@ describe('the real layout', () => {
   it('has a group entry for every sheet listed in layout.json', async () => {
     const real = (await import('../../../public/art/sprites/layout.json')).default as CatalogLayout
     const counts = animationGroups(real, names).map((g) => g.entries.length)
-    expect(counts).toEqual([1, real.armor.length, real.weapons.length, real.enemies.length, real.effects.length])
+    expect(counts).toEqual([1, real.bodies!.length, HAIR_STYLE_IDS.length, real.armor.length, real.heroArmor!.length, real.weapons.length, real.enemies.length, real.effects.length])
   })
 })
 
