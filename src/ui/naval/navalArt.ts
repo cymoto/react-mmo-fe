@@ -3,11 +3,21 @@
  * scripts/naval/. Files in public/ are served from the site's root, so
  * public/art/naval/ship-up.svg is /art/naval/ship-up.svg.
  */
+import type { ShipKind } from '../../config/port'
 import type { Facing } from '../../naval/facing'
 
 /** A ship seen from above, sailing that way (drawn with white sails; the screen tints it by side). */
 export function shipArt(facing: Facing): string {
   return `/art/naval/ship-${facing}.svg`
+}
+
+/**
+ * One kind of ship (Transport, Escort, Ship of the Line, or a pirate Skiff, Skirmisher or Raider,
+ * see SHIP_KINDS in src/config/port.ts) seen from above, sailing that way.
+ * The player's kinds have white sails (the screen tints them by side); pirates have black sails with a skull.
+ */
+export function shipKindArt(kind: ShipKind, facing: Facing): string {
+  return `/art/naval/ships/${kind}-${facing}.svg`
 }
 
 /** The rest of the naval pictures, by name. */
@@ -19,4 +29,8 @@ export const NAVAL_ART = {
   cannonball: '/art/naval/cannonball.svg',
   splash: '/art/naval/splash.svg',
   musketFlash: '/art/naval/musket-flash.svg',
+  // A port raid: one tile of the stone sea wall on the beach, and a wall cannon (and a knocked-out one) laid over it.
+  beachWall: '/art/naval/beach-wall.svg',
+  wallCannon: '/art/naval/wall-cannon.svg',
+  wallCannonDown: '/art/naval/wall-cannon-down.svg',
 }

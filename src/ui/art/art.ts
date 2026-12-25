@@ -49,3 +49,15 @@ export function enemyWeaponArt(kind: string): string | null {
   const path = kind === 'boss' ? BOSS_WEAPON_ART : (ENEMIES[kind]?.weaponArt ?? null)
   return path ? `/art/${path}.svg` : null
 }
+
+/**
+ * The world map's pictures (drawn by scripts/draw-map-art.mjs). The port town sits on the shore,
+ * and the shore strip repeats from top to bottom down the map's left edge.
+ */
+export const MAP_ART = {
+  castle: '/art/map/castle.svg',
+  village: '/art/map/village.svg',
+  convoy: '/art/map/convoy.svg',
+  portTown: '/art/map/port-town.svg',
+  shore: '/art/map/shore.svg',
+}
