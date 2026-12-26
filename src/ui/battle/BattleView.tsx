@@ -2,7 +2,8 @@
  * The battle screen, for a quest's battle stop or a garrison fight (an
  * ambushed convoy or a village under attack): what to do now, the grid
  * (with the picked adventurer's info on its left, a clicked enemy's on its
- * right, and the attack forecast over it), the adventurer's menu, and End turn.
+ * right, the attack forecast over it, and the action popup beside the adventurer
+ * who just walked, see ActionPopup.tsx), and End turn.
  *
  * The battle itself lives in the game state (quest.battle, or the fight's battle), so it's saved and the rules
  * change it. What the player is in the middle of doing (who's picked, where the mouse is)
@@ -18,22 +19,17 @@ import { SUPPLY_KINDS } from '../../map/resources'
 import { unitPortraitLayers, type SpriteLayer } from '../../sprites/unitSprites'
 import { ResourceAmounts } from '../map/ResourceIcon'
 import type { Game } from '../useGame'
-import { ActionMenu } from './ActionMenu'
 import type { BattleOwner } from './battleOwner'
 import { BattleBoard } from './board/BattleBoard'
-import { isMenuOpen } from './controls/battleModes'
 import { enemyTurnOrderText, statusLine } from './battleText'
 import { ForecastPopup } from './ForecastPopup'
 import { UnitInfoPopup } from './UnitInfoPopup'
 import { useBattleControls, type BattleControls } from './controls/useBattleControls'
-import { useWindowKeyDown } from './minigames/useWindowKeyDown'
 
 /** `owner` says whose battle it is (the quest's or a fight's), so each command goes to the right one. */
 export function BattleView({ game, owner, battle }: { game: Game; owner: BattleOwner; battle: Battle }) {
   const controls = useBattleControls(game, owner, battle)
-  useEscapeGoesBack(controls)
   const fighting = battle.result === 'fighting'
-  const showMenu = fighting && controls.selected && isMenuOpen(controls.mode)
 
   return (
     <div className="battle">
@@ -50,7 +46,6 @@ export function BattleView({ game, owner, battle }: { game: Game; owner: BattleO
           <InspectedEnemyPopup battle={battle} controls={controls} />
         </div>
       </div>
-      {showMenu && <ActionMenu unit={controls.selected!} battle={battle} controls={controls} />}
       {/* A fight brings plenty of its own supplies (see battle/fightSetups.ts), so only a quest's are worth showing. */}
       {owner.kind === 'quest' && <SuppliesLine battle={battle} />}
       {fighting && <TurnBar battle={battle} controls={controls} />}
@@ -58,12 +53,18 @@ export function BattleView({ game, owner, battle }: { game: Game; owner: BattleO
   )
 }
 
-/** The turn number, the enemies' turn order, and End turn (greyed out mid-walk, while a parry waits, or while a spell is being cast). */
+/**
+ * The turn number and the keys, the enemies' turn order, Back (for a touch screen, which has no
+ * Escape or right-click) and End turn (greyed out mid-walk, while a parry waits, or while a spell is being cast).
+ */
 function TurnBar({ battle, controls }: { battle: Battle; controls: BattleControls }) {
   return (
     <div className="button-row">
-      <span className="shop-detail">Turn {battle.turn}. Esc or right-click goes back a step.</span>
+      <span className="shop-detail">Turn {battle.turn}. Arrows or WASD move, Enter picks, Tab switches adventurer, Esc or right-click goes back a step.</span>
       <span className="shop-detail enemy-turn-order">Enemies act in this order: {enemyTurnOrderText(battle)}</span>
+      <button type="button" className="small-button" onClick={controls.back} disabled={controls.mode.kind === 'idle' || controls.mode.kind === 'walking'}>
+        Back
+      </button>
       <button type="button" className="buy-button" onClick={controls.endTurn} disabled={controls.mode.kind === 'walking' || battle.parry !== null || controls.casting !== null || controls.shot !== null || controls.strike !== null}>
         End turn
       </button>
@@ -113,14 +114,3 @@ function SuppliesLine({ battle }: { battle: Battle }) {
   )
 }
 
-
-/**
- * Pressing Escape goes back a step, like right-clicking. The listener is on the whole window,
- * since the keyboard isn't tied to any one element (see useWindowKeyDown.ts), and it always
- * calls the newest back().
- */
-function useEscapeGoesBack(controls: BattleControls): void {
-  useWindowKeyDown((event) => {
-    if (event.key === 'Escape') controls.backToStart()
-  })
-}

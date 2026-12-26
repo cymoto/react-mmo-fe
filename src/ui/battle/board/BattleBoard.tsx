@@ -8,9 +8,15 @@
  * "position: absolute", placed by percent so the board can be any width.
  * On a big map the board keeps a minimum tile size and scrolls sideways.
  * Which classes each tile and unit get is worked out in boardLook.ts.
+ *
+ * After an adventurer walks, the action popup (ActionPopup.tsx) shows beside them, on the
+ * board. The board also listens to the keyboard (useBattleKeys.ts), except while a fight card is up.
  */
 import type { CSSProperties, MouseEvent } from 'react'
 import type { Battle } from '../../../battle/battleState'
+import type { FightScene } from '../../../battle/scenes/scenes'
+import { ActionPopup } from '../ActionPopup'
+import { useBattleKeys } from '../controls/useBattleKeys'
 import { tileKey, type Tile } from '../../../battle/grid'
 import type { BattleUnit } from '../../../battle/units'
 import { playsWalk } from '../controls/battleModes'
@@ -31,6 +37,9 @@ import { SlowMark } from './SlowMark'
 
 export function BattleBoard({ battle, controls }: { battle: Battle; controls: BattleControls }) {
   const { cols, rows } = battle.map
+  // The fight scene playing now, if any (it covers the board, so the keys wait for it too).
+  const scene = useSceneQueue(battle)
+  useBattleKeys(battle, controls, scene !== null || isCardUp(battle, controls))
   // Right-click goes back a step instead of opening the browser's menu.
   const backOnRightClick = (event: MouseEvent) => {
     event.preventDefault()
@@ -54,11 +63,22 @@ export function BattleBoard({ battle, controls }: { battle: Battle; controls: Ba
           ))}
           <PathArrow path={controls.arrow} cols={cols} rows={rows} />
           <BoardUnits battle={battle} controls={controls} />
+          {showsPopup(battle, controls) && <ActionPopup unit={controls.selected!} battle={battle} popup={controls.popup} />}
         </div>
       </div>
-      <FightCards battle={battle} controls={controls} />
+      <FightCards battle={battle} scene={scene} controls={controls} />
     </div>
   )
+}
+
+/** True while a quick-time card or the parry is up, or the battle is over: then the grid's keys do nothing. */
+function isCardUp(battle: Battle, controls: BattleControls): boolean {
+  return battle.result !== 'fighting' || battle.parry !== null || controls.casting !== null || controls.shot !== null || controls.strike !== null
+}
+
+/** The popup shows once the picked adventurer has walked and is choosing what to do (not while they pick a target). */
+function showsPopup(battle: Battle, controls: BattleControls): boolean {
+  return battle.result === 'fighting' && controls.mode.kind === 'acting' && controls.selected !== undefined
 }
 
 /** One square of the grid. It tells the controls when the mouse comes onto it and when it's clicked. */
@@ -82,8 +102,7 @@ function BoardUnits({ battle, controls }: { battle: Battle; controls: BattleCont
  * that's waiting gets its card. While a card is up it covers the board, so nothing
  * else can be clicked.
  */
-function FightCards({ battle, controls }: { battle: Battle; controls: BattleControls }) {
-  const scene = useSceneQueue(battle)
+function FightCards({ battle, scene, controls }: { battle: Battle; scene: FightScene | null; controls: BattleControls }) {
   if (scene) return <SceneCard key={scene.id} battle={battle} scene={scene} controls={controls} />
   // A spell waiting on the casting game (see CastCard.tsx).
   if (controls.casting) return <CastCard battle={battle} cast={controls.casting} controls={controls} />

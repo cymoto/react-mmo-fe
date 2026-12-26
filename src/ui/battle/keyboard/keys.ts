@@ -1,0 +1,73 @@
+/**
+ * Which keyboard key means what in battle, as plain functions (so they can be tested).
+ *
+ * - The arrow keys and W, A, S, D are the four directions everywhere: the action
+ *   popup's menu, picking a target, moving a spell's ground cursor, the parry arrows.
+ * - Space, and any WASD key, is "the Space key" on the quick-time cards: it fires a
+ *   shot in the aiming game, stops the strike marker, and stops the casting circle.
+ *   (Two places leave WASD alone: the parry only reads it as arrows, and the spell's
+ *   typing box takes it as letters. Those cards simply don't ask for a Space-like key.)
+ * - On the grid, Enter confirms, Escape goes back a step, and Tab / Shift+Tab pick
+ *   the next / previous adventurer who can still move.
+ *
+ * The `key` names are the ones the browser puts on a KeyboardEvent ("ArrowUp", "w", " ", "Enter").
+ */
+import type { Tile } from '../../../battle/grid'
+
+/** One of the four ways the arrow keys (and WASD) point. */
+export type Direction = 'up' | 'down' | 'left' | 'right'
+
+/** What a key does on the battle grid. */
+export type BattleKey = Direction | 'confirm' | 'back' | 'nextUnit' | 'previousUnit'
+
+/** Which keys count as which direction: the arrow keys, and WASD (looked up in lower case). */
+const KEY_TO_DIRECTION: Record<string, Direction> = {
+  ArrowUp: 'up',
+  ArrowDown: 'down',
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+  w: 'up',
+  a: 'left',
+  s: 'down',
+  d: 'right',
+}
+
+/** The `key` a keyboard event gives for the space bar. */
+const SPACE = ' '
+
+/** The direction a key stands for (WASD in either case, so Caps Lock doesn't matter), or undefined for any other key. */
+export function directionOfKey(key: string): Direction | undefined {
+  return KEY_TO_DIRECTION[key] ?? KEY_TO_DIRECTION[key.toLowerCase()]
+}
+
+/** True for W, A, S or D, in either case. */
+export function isWasdKey(key: string): boolean {
+  return key.length === 1 && 'wasd'.includes(key.toLowerCase())
+}
+
+/** True for a key that works like Space on the quick-time cards: Space itself, or any WASD key. */
+export function isSpaceLikeKey(key: string): boolean {
+  return key === SPACE || isWasdKey(key)
+}
+
+/** What a key does on the battle grid, or null for a key the grid doesn't use. `shift` is whether Shift is held. */
+export function battleKeyOf(key: string, shift: boolean): BattleKey | null {
+  if (key === 'Enter') return 'confirm'
+  if (key === 'Escape') return 'back'
+  if (key === 'Tab') return shift ? 'previousUnit' : 'nextUnit'
+  return directionOfKey(key) ?? null
+}
+
+/** How far one step that way moves on the grid. y counts down the screen, so "up" is y - 1. */
+const STEPS: Record<Direction, Tile> = {
+  up: { x: 0, y: -1 },
+  down: { x: 0, y: 1 },
+  left: { x: -1, y: 0 },
+  right: { x: 1, y: 0 },
+}
+
+/** The tile one step from `tile` in that direction (it may be off the map: the caller checks). */
+export function stepToward(tile: Tile, direction: Direction): Tile {
+  const step = STEPS[direction]
+  return { x: tile.x + step.x, y: tile.y + step.y }
+}
