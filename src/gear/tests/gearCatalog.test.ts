@@ -8,9 +8,14 @@ import {
   gearPrice,
   isEquipSlot,
   isGearId,
+  itemsInTier,
+  baseGearId,
+  gearTier,
+  gearInTier,
   meetsNeeds,
   type GearId,
 } from '../gear'
+import { compareMoney, toMoney, tierValue } from '../../economy/money'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 
 describe('the gear list', () => {
@@ -40,7 +45,47 @@ describe('meetsNeeds', () => {
 
 describe('gearPrice', () => {
   it('is the listed price', () => {
-    expect(gearPrice('short-sword')).toBe(GEAR['short-sword'].price)
+    expect(gearPrice('short-sword')).toBe(toMoney(GEAR['short-sword'].price))
+  })
+
+  it('counts a tiered item\'s price in the tier\'s own money', () => {
+    expect(gearPrice('plate-armor@sapphire')).toBe(toMoney(GEAR['plate-armor'].price) * tierValue('sapphire'))
+  })
+})
+
+describe('tiered gear', () => {
+  it('knows tiered ids, but clubs only come in copper', () => {
+    expect(isGearId('short-sword@gold')).toBe(true)
+    expect(isGearId('plate-armor@redDiamond')).toBe(true)
+    expect(isGearId('short-sword@cheese')).toBe(false)
+    expect(isGearId('laser-sword@gold')).toBe(false)
+    expect(isGearId('wooden-club@gold')).toBe(false)
+  })
+
+  it('looks up a tiered item with its tier\'s name and numbers', () => {
+    const info = gearInfo('short-sword@gold')
+    expect(info.name).toBe('Gold short sword')
+    expect(info.bonus.attack).toBe((GEAR['short-sword'].bonus.attack ?? 0) + 3)
+    expect(info.needs.strength).toBe((GEAR['short-sword'].needs.strength ?? 0) + 3)
+    expect(info.slot).toBe('weapon')
+  })
+
+  it('reads the plain id and the tier back out of an id', () => {
+    expect(baseGearId('plate-armor@sapphire')).toBe('plate-armor')
+    expect(gearTier('plate-armor@sapphire')).toBe('sapphire')
+    expect(gearTier('plate-armor')).toBe('copper')
+    expect(gearInTier('plate-armor', 'copper')).toBe('plate-armor')
+  })
+
+  it('lists the items of a tier, leaving out clubs above copper', () => {
+    expect(itemsInTier(['wooden-club', 'dagger'], 'copper')).toEqual(['wooden-club', 'dagger'])
+    expect(itemsInTier(['wooden-club', 'dagger'], 'gold')).toEqual(['dagger@gold'])
+  })
+
+  it('needs more stats for a higher tier', () => {
+    const strength5 = makeTestAdventurer({ stats: { ...makeTestAdventurer().stats, strength: 5 } })
+    expect(meetsNeeds(strength5, 'short-sword@silver')).toBe(true)
+    expect(meetsNeeds(strength5, 'short-sword@gold')).toBe(false)
   })
 })
 
@@ -86,7 +131,7 @@ describe('weapons with special rules', () => {
     const others = otherWeapons('great-hammer')
     expect(hammer.needs.strength!).toBeGreaterThan(Math.max(...others.map((id) => gearInfo(id).needs.strength ?? 0)))
     expect(hammer.bonus.attack!).toBeGreaterThan(Math.max(...others.map((id) => gearInfo(id).bonus.attack ?? 0)))
-    expect(hammer.price).toBeGreaterThan(Math.max(...others.map((id) => gearInfo(id).price)))
+    for (const id of others) expect(compareMoney(hammer.price, gearInfo(id).price)).toBe(1)
     expect(hammer.cantParry).toBe(true)
     expect(hammer.strikeDifficulty).toBe('brutal')
     expect(hammer.range ?? 1).toBe(1)

@@ -6,7 +6,7 @@
  * just asks for its part here.
  */
 import { SPELL_IDS, SPELLS, type SpellId, type SpellInfo } from '../battle/magic/spells'
-import { GEAR_IDS, gearInfo, type GearId, type GearInfo } from './gear'
+import { GEAR_IDS, gearInfo, type BaseGearId, type GearId, type GearInfo } from './gear'
 
 export type GearSection = 'melee' | 'ranged' | 'armor'
 
@@ -29,8 +29,8 @@ function hitsFromAfar(info: GearInfo): boolean {
   return (info.range ?? 1) > 1
 }
 
-/** The items in one section, in the armory's order. */
-export function gearInSection(section: GearSection): GearId[] {
+/** The items in one section (by plain id, the Copper tier), in the armory's order. */
+export function gearInSection(section: GearSection): BaseGearId[] {
   return GEAR_IDS.filter((id) => gearSection(id) === section)
 }
 

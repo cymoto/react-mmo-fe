@@ -1140,3 +1140,43 @@ body {
 
 /* The small "You" tag beside your own character's name on the inn, barracks and quest screens. */
 .player-hero-tag { margin-left: 6px; padding: 0 5px; border: 1px solid var(--teal-dark); border-radius: 4px; font-size: 11px; font-weight: 600; color: var(--teal); vertical-align: middle; }
+
+/* --- Gear tier tints (see src/ui/art/tint.ts) ---
+   A tiered item's picture is drawn grey, with a box of the tier's color on top, cut to the
+   picture's own shape by a mask and multiplied with it, so the shading stays. Copper is never tinted.
+   `isolation: isolate` keeps the blend inside the picture, so it never mixes with the page behind. */
+.tinted-picture { position: relative; display: inline-block; isolation: isolate; }
+.tinted-picture-image { display: block; width: 100%; height: 100%; image-rendering: pixelated; object-fit: contain; }
+.tinted-picture-color {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+  mask-size: contain;
+  -webkit-mask-size: contain;
+  mask-position: center;
+  -webkit-mask-position: center;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+}
+/* A tinted sprite layer: the same frames as the sprite layer under it, but sliding its mask instead of its background. */
+.sprite-figure { isolation: isolate; }
+.sprite-tint {
+  mix-blend-mode: multiply;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  animation-name: sprite-mask-frames;
+}
+@keyframes sprite-mask-frames {
+  from { mask-position: 0% var(--row-y); -webkit-mask-position: 0% var(--row-y); }
+  to { mask-position: 100% var(--row-y); -webkit-mask-position: 100% var(--row-y); }
+}
+/* Stand still with the sprite layer under it when the player asks for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .sprite-tint { animation: none; }
+}
+/* The tier buttons in the Armory and the Barracks gear picker (TierPicker.tsx): one small swatch per tier. */
+.tier-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 8px 0; }
+.tier-picker-label { margin-right: 4px; color: var(--soft); }
+.tier-swatch { width: 20px; height: 20px; padding: 0; border: 2px solid var(--edge); border-radius: 4px; cursor: pointer; }
+.tier-swatch-on { border-color: var(--teal); box-shadow: 0 0 0 2px var(--teal); }
+.tier-picker-name { margin-left: 6px; font-weight: 600; color: var(--teal); }

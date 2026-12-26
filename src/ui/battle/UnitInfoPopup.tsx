@@ -5,7 +5,8 @@
  * know. Enemies have no gear or stats, so those parts are left out for them.
  */
 import type { UnitInfo, GearLine, InfoLine, SpellLine } from '../../battle/descriptions/unitInfo'
-import { gearArt, spellArt } from '../art/art'
+import { spellArt } from '../art/art'
+import { GearPicture } from '../shared/GearPicture'
 import type { SpriteLayer } from '../../sprites/unitSprites'
 import { SpritePortrait } from '../shared/HeroPortrait'
 
@@ -38,7 +39,7 @@ export function UnitInfoPopup({ info, portrait, enemy = false, onClose }: { info
 function GearRow({ label, item }: { label: string; item: GearLine | null }) {
   return (
     <div className="unit-info-row">
-      {item ? <img className="gear-art" src={gearArt(item.id)} alt="" /> : <span className="gear-art gear-art-empty" />}
+      {item ? <GearPicture id={item.id} /> : <span className="gear-art gear-art-empty" />}
       <div>
         <p className="unit-info-label">{label}</p>
         <p className="unit-info-name">{item ? item.name : 'None'}</p>

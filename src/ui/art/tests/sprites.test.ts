@@ -4,6 +4,10 @@ import { BANDIT_ARMOR_IDS } from '../../../config/banditArmor'
 import { TROOP_OUTFIT_IDS } from '../../../config/troopOutfits'
 import { ARMOR } from '../../../config/armor'
 import { allHairSheetIds, allHeroBodySheetIds } from '../../../sprites/heroLookSheets'
+import { GEAR_IDS, GEAR_TIER_IDS, gearInfo, gearInTier, tiersOf } from '../../../gear/gear'
+import { heroLayers, spriteLayersFor } from '../../../sprites/unitSprites'
+import { DEFAULT_HERO_LOOK } from '../../../heroes/heroLook'
+import { makeTestUnit } from '../../../battle/tests/testUnit'
 
 /** Every PNG under public/art/sprites, as site paths like "/art/sprites/body.png" (import.meta.glob lists files at build time). */
 const SHEETS = Object.keys(import.meta.glob('../../../../public/art/sprites/**/*.png')).map((path) => path.replace('../../../../public', ''))
@@ -59,6 +63,17 @@ describe('sprites', () => {
 
   it.each(Object.keys(ARMOR))('finds a hero sheet (no head cover) for the %s armor', (id) => {
     expect(SHEETS).toContain(spriteSheetUrl('heroArmor', id))
+  })
+
+  // Tiered gear ("plate-armor@sapphire") is drawn from its plain sheet with a tint (see gearLayer in src/sprites/unitSprites.ts),
+  // so every tier of every weapon and armor still finds a real sheet, on a hero and on a troop.
+  it.each(GEAR_TIER_IDS)('finds the hero and troop sheets for %s tier gear', (tier) => {
+    for (const base of GEAR_IDS.filter((id) => tiersOf(id).includes(tier))) {
+      const item = gearInTier(base, tier)
+      const onHero = heroLayers(DEFAULT_HERO_LOOK, gearInfo(item).slot === 'armor' ? item : null, gearInfo(item).slot === 'weapon' ? item : null)
+      const onTroop = spriteLayersFor(makeTestUnit({ kind: 'guard', outfit: { armor: 'plate-armor', weapon: 'musket' }, weapon: gearInfo(item).slot === 'weapon' ? item : 'musket' }), gearInfo(item).slot === 'armor' ? item : null)
+      for (const layer of [...onHero, ...onTroop]) expect(SHEETS).toContain(spriteSheetUrl(layer.kind, layer.id))
+    }
   })
 
   it('cuts frames with the real layout', () => {

@@ -32,11 +32,17 @@ import { DEFAULT_HERO_LOOK, type HeroLook } from '../heroes/heroLook'
 import { hairSheetId, heroBodySheetId } from './heroLookSheets'
 import { BREATH_ACTION } from '../battle/turns/enemyAction'
 import { ENEMIES } from '../config/enemies'
+import { baseIdOf, tintOf } from '../gear/gearTiers'
 
 /** One layer to draw: a kind of sheet, and which one (the body needs no id). */
 export interface SpriteLayer {
   kind: SheetKind
   id?: string
+  /**
+   * A color to tint the layer with: the tier color of tiered gear (see src/gear/gearTiers.ts),
+   * like a Sapphire plate armor drawn blue. Left out for everything else (Copper gear too).
+   */
+  tint?: string
 }
 
 /** True for an enemy drawn from a sheet of its own (a monster or skeleton), rather than from hero layers. */
@@ -74,10 +80,21 @@ function isHero(unit: BattleUnit): boolean {
  */
 export function heroLayers(look: HeroLook, armor: string | null | undefined, weapon: string | null | undefined): SpriteLayer[] {
   const layers: SpriteLayer[] = [{ kind: 'body', id: heroBodySheetId(look.gender, look.skin) }]
-  if (armor) layers.push({ kind: 'heroArmor', id: armor })
+  if (armor) layers.push(gearLayer('heroArmor', armor))
   layers.push({ kind: 'hair', id: hairSheetId(look.hair, look.hairColor) })
-  if (weapon) layers.push({ kind: 'weapons', id: weapon })
+  if (weapon) layers.push(gearLayer('weapons', weapon))
   return layers
+}
+
+/**
+ * The layer for a piece of gear. Tiered gear ("plate-armor@sapphire") is drawn from its plain
+ * sheet (plate-armor's) with the tier's color as a tint; Copper gear, bandit armor and troop
+ * outfits get no tint, so they look as they always have.
+ */
+function gearLayer(kind: SheetKind, item: string): SpriteLayer {
+  const tint = tintOf(item)
+  const layer: SpriteLayer = { kind, id: baseIdOf(item) }
+  return tint ? { ...layer, tint } : layer
 }
 
 /** An adventurer standing in their gear, for screens outside battle (the same layers as their battle unit). */
@@ -101,8 +118,8 @@ export function unitPortraitLayers(unit: BattleUnit, armor: string | null): Spri
 /** A troop's or bandit's layers, bottom first: the plain body, then the armor and the weapon if there are any. */
 function outfitLayers(armor: string | null | undefined, weapon: string | null | undefined): SpriteLayer[] {
   const layers: SpriteLayer[] = [{ kind: 'body' }]
-  if (armor) layers.push({ kind: 'armor', id: armor })
-  if (weapon) layers.push({ kind: 'weapons', id: weapon })
+  if (armor) layers.push(gearLayer('armor', armor))
+  if (weapon) layers.push(gearLayer('weapons', weapon))
   return layers
 }
 
@@ -156,5 +173,6 @@ function isCasting(action: string): boolean {
 /** The attack row of the weapon in the unit's hand (or its outfit's, for a bandit), if it has one and the weapon names a row. */
 function weaponRowOf(unit: BattleUnit, weaponRows: Readonly<Record<string, string>>): string | null | undefined {
   const held = heldWeapon(unit)
-  return held && weaponRows[held]
+  // A tiered weapon ("hunting-bow@gold") plays the same row as its plain one.
+  return held && weaponRows[baseIdOf(held)]
 }

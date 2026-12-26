@@ -13,6 +13,10 @@ describe('playsSmash', () => {
     expect(playsSmash(hammerer, 'attacks')).toBe(true)
   })
 
+  it('is true for a tiered great hammer too', () => {
+    expect(playsSmash(testUnit({ weapon: 'great-hammer@onyx' }), 'attacks')).toBe(true)
+  })
+
   it('is false for other weapons, for spells, and for no one', () => {
     expect(playsSmash(swordsman, 'attacks')).toBe(false)
     expect(playsSmash(hammerer, 'casts Heal')).toBe(false)

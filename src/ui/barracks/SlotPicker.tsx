@@ -3,22 +3,25 @@
  * weapon slot or armor slot.
  *
  * At the top, buttons for each kind of item (Melee / Ranged weapons, or
- * Light / Medium / Heavy armor and Robes and cloth). Below, every item of the
- * picked kind with its stats, needs and price, and one button each:
+ * Light / Medium / Heavy armor and Robes and cloth), and a row of tier buttons
+ * (Copper up to Red diamond, see src/gear/gearTiers.ts). Below, every item of the
+ * picked kind in the picked tier with its stats, needs and price, and one button each:
  * - "Equip" when a free copy is in the stash,
  * - "Buy and equip" (with the price) when none is free,
  * - greyed out with the reason beside it ("Stats too low", "Not enough copper").
  * At the bottom: take off what they wear in this slot, or close the picker.
  *
- * Which kind is picked is screen state only (useState). The rules (which
+ * Which kind and tier are picked is screen state only (useState). The rules (which
  * button, and why not) live in src/gear/slotPicker.ts.
  */
 import { useState } from 'react'
 import { LOCAL_PLAYER } from '../../core/actions'
 import { formatMoney } from '../../economy/money'
 import type { Adventurer } from '../../heroes/adventurers'
-import { gearInfo, type EquipSlot, type GearId } from '../../gear/gear'
-import { gearOfKind, kindsForSlot, slotOffer, startingKind, type GearKind, type SlotOffer } from '../../gear/slotPicker'
+import { gearInfo, type EquipSlot, type GearId, type GearTierId } from '../../gear/gear'
+import { gearOfKind, kindsForSlot, slotOffer, startingKind, startingTier, type GearKind, type SlotOffer } from '../../gear/slotPicker'
+import { MoneyText } from '../shared/MoneyText'
+import { TierPicker } from '../shared/TierPicker'
 import { GearItemDetails } from '../shared/GearItemDetails'
 import { ReasonNote } from '../shared/ReasonNote'
 import { classNames } from '../shared/classNames'
@@ -34,14 +37,17 @@ interface SlotPickerProps {
 export function SlotPicker({ adventurer, slot, game, onClose }: SlotPickerProps) {
   // The kind starts on whatever they wear in this slot, so their own item is in view.
   const [kind, setKind] = useState<GearKind>(() => startingKind(adventurer, slot))
+  // The tier starts on the tier of what they wear (Copper if nothing).
+  const [tier, setTier] = useState<GearTierId>(() => startingTier(adventurer, slot))
   return (
     <div className="slot-picker" aria-label={`Choose ${slotName(slot).toLowerCase()}`}>
       <h3 className="section-title">
         {slotName(slot)} for {adventurer.name}
       </h3>
       <KindButtons slot={slot} picked={kind} onPick={setKind} />
+      <TierPicker picked={tier} onPick={setTier} />
       <ul className="shop-list">
-        {gearOfKind(kind).map((item) => (
+        {gearOfKind(kind, tier).map((item) => (
           <OfferRow key={item} offer={slotOffer(game.state, adventurer, item)} adventurer={adventurer} game={game} onDone={onClose} />
         ))}
       </ul>
@@ -80,7 +86,11 @@ function OfferRow({ offer, adventurer, game, onDone }: { offer: SlotOffer; adven
     <li className={classNames('shop-card', offer.reason === 'Stats too low' && 'item-unusable')}>
       <GearItemDetails id={offer.item}>
         <p className="shop-detail">
-          Price: <strong>{formatMoney(offer.price)}</strong> · Free in the stash: <strong>{offer.spare}</strong>
+          Price:{' '}
+          <strong>
+            <MoneyText amount={offer.price} />
+          </strong>{' '}
+          · Free in the stash: <strong>{offer.spare}</strong>
         </p>
       </GearItemDetails>
       <div className="slot-picker-action">

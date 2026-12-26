@@ -3,8 +3,8 @@ import { createNewGame, type GameState } from '../../core/gameState'
 import type { Adventurer } from '../../heroes/adventurers'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 import { GEAR_IDS, gearPrice, type GearId } from '../gear'
-import { gearKind, gearOfKind, kindsForSlot, slotOffer, startingKind } from '../slotPicker'
-import { toMoney, type MoneyLike } from '../../economy/money'
+import { gearKind, gearOfKind, kindsForSlot, slotOffer, startingKind, startingTier } from '../slotPicker'
+import { subtractMoney, toMoney, type MoneyLike } from '../../economy/money'
 
 const strong = makeTestAdventurer({ stats: { ...makeTestAdventurer().stats, strength: 5 } })
 const weak = makeTestAdventurer({ id: 'a2', name: 'Pip' })
@@ -53,6 +53,23 @@ describe('gearOfKind', () => {
   })
 })
 
+describe('gearOfKind in a tier', () => {
+  it('lists that tier of each item, and leaves out clubs above copper', () => {
+    expect(gearOfKind('heavy', 'sapphire')).toEqual(['plate-armor@sapphire'])
+    expect(gearOfKind('melee', 'copper')).toContain('wooden-club')
+    expect(gearOfKind('melee', 'gold')).not.toContain('wooden-club@gold')
+    expect(gearOfKind('melee', 'gold')).toContain('dagger@gold')
+  })
+})
+
+describe('startingTier', () => {
+  it('opens on the tier of what they wear in that slot, or copper', () => {
+    const knight = { ...strong, gear: { weapon: null, armor: 'plate-armor@ruby' as const } }
+    expect(startingTier(knight, 'armor')).toBe('ruby')
+    expect(startingTier(knight, 'weapon')).toBe('copper')
+  })
+})
+
 describe('startingKind', () => {
   it('opens on the kind of what they wear in that slot', () => {
     const archer = { ...strong, gear: { weapon: 'hunting-bow' as const, armor: 'chain-mail' as const } }
@@ -97,8 +114,13 @@ describe('slotOffer', () => {
   })
 
   it('gives the reason when buying costs more copper than you have', () => {
-    const offer = slotOffer(gameWith(strong, [], gearPrice('short-sword') - 1), strong, 'short-sword')
+    const offer = slotOffer(gameWith(strong, [], subtractMoney(gearPrice('short-sword'), 1)), strong, 'short-sword')
     expect(offer).toMatchObject({ choice: 'buyAndEquip', reason: 'Not enough copper' })
+  })
+
+  it('prices a tiered item at its tier\'s price, and checks its higher needs', () => {
+    expect(slotOffer(gameWith(strong), strong, 'short-sword@bronze')).toMatchObject({ price: gearPrice('short-sword@bronze'), reason: null })
+    expect(slotOffer(gameWith(strong), strong, 'short-sword@gold').reason).toBe('Stats too low')
   })
 
   it('needs no copper to equip a free one', () => {

@@ -27,6 +27,7 @@ import {
 } from '../../config/effects'
 import { CAST_ACTION_PREFIX, isSelfOnly, type FightScene } from './scenes'
 import { SPELL_IDS, SPELLS } from '../magic/spells'
+import { baseIdOf } from '../../gear/gearTiers'
 
 export type { EffectId, EffectMotion }
 
@@ -103,7 +104,8 @@ function choiceOf(use: EffectUse): EffectChoice {
 
 /** A normal attack: the hero's weapon's shot, or the enemy kind's attack, or a slash. */
 function attackEffect(actor: EffectActor): EffectId {
-  const byWeapon = actor.weapon ? WEAPON_EFFECTS[actor.weapon] : undefined
+  // A tiered weapon ("hunting-bow@gold") fires the same shot as its plain one.
+  const byWeapon = actor.weapon ? WEAPON_EFFECTS[baseIdOf(actor.weapon)] : undefined
   return byWeapon ?? ENEMY_ATTACK_EFFECTS[actor.kind] ?? DEFAULT_ATTACK_EFFECT
 }
 

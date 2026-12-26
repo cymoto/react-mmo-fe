@@ -1,26 +1,35 @@
+import { useState } from 'react'
 import { LOCAL_PLAYER } from '../../core/actions'
-import { formatMoney } from '../../economy/money'
-import { gearPrice, type GearId } from '../../gear/gear'
+import { gearPrice, itemsInTier, type GearId, type GearTierId } from '../../gear/gear'
 import { gearCounts } from '../../gear/loadout'
 import { GEAR_SECTIONS, gearInSection } from '../../gear/storeSections'
+import { canAfford } from '../../economy/wallet'
 import { GearItemDetails } from '../shared/GearItemDetails'
+import { MoneyText } from '../shared/MoneyText'
+import { ReasonNote } from '../shared/ReasonNote'
+import { TierPicker } from '../shared/TierPicker'
 import type { Game } from '../useGame'
 import { WalletLine } from '../shared/WalletLine'
 
 /**
  * The armory: buy weapons and armor, in sections (melee weapons, ranged
- * weapons, armor). Each item says how many you own and how many of those are
- * being worn. Bought items wait in the stash until you put them on someone
- * in the Barracks.
+ * weapons, armor). A row of tier buttons at the top picks the tier (Copper
+ * up to Red diamond, see src/gear/gearTiers.ts), and every item is shown in
+ * that tier, with its picture tinted in the tier's color. Each item says how
+ * many you own and how many of those are being worn. Bought items wait in
+ * the stash until you put them on someone in the Barracks.
  */
 export function ArmoryScreen({ game }: { game: Game }) {
+  // Which tier is shown is screen state only (useState): it starts on Copper, today's gear.
+  const [tier, setTier] = useState<GearTierId>('copper')
   return (
     <section className="panel" aria-labelledby="armory-title">
       <h2 id="armory-title">Armory</h2>
       <WalletLine copper={game.state.copper} />
       <p className="shop-detail">Put items on your adventurers in the Barracks.</p>
+      <TierPicker picked={tier} onPick={setTier} />
       {GEAR_SECTIONS.map((section) => (
-        <StoreSection key={section.id} title={section.title} items={gearInSection(section.id)} game={game} />
+        <StoreSection key={section.id} title={section.title} items={itemsInTier(gearInSection(section.id), tier)} game={game} />
       ))}
     </section>
   )
@@ -40,25 +49,32 @@ function StoreSection({ title, items, game }: { title: string; items: GearId[]; 
   )
 }
 
-/** One item: its details, price, how many you own and have equipped, and a Buy button. */
+/** One item: its details, price, how many you own and have equipped, and a Buy button (greyed out, with why, when you can't pay). */
 function ItemForSale({ id, game }: { id: GearId; game: Game }) {
   const { state, send } = game
   const price = gearPrice(id)
+  const affordable = canAfford(state, price)
   const { owned, equipped } = gearCounts(state, id)
   const buy = () => send({ type: 'buyGear', item: id, player: LOCAL_PLAYER })
   return (
     <li className="shop-card">
       <GearItemDetails id={id}>
         <p className="shop-detail">
-          Price: <strong>{formatMoney(price)}</strong>
+          Price:{' '}
+          <strong>
+            <MoneyText amount={price} />
+          </strong>
         </p>
         <p className="shop-detail">
           Owned: <strong>{owned}</strong> · Equipped: <strong>{equipped}</strong>
         </p>
       </GearItemDetails>
-      <button type="button" className="buy-button" onClick={buy} disabled={state.copper < price}>
-        Buy
-      </button>
+      <div className="slot-picker-action">
+        <button type="button" className="buy-button" onClick={buy} disabled={!affordable}>
+          Buy
+        </button>
+        <ReasonNote reason={affordable ? null : 'Not enough copper'} />
+      </div>
     </li>
   )
 }

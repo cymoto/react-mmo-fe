@@ -43,6 +43,18 @@ describe('buyGear', () => {
     expect(applyAction(game, buy('short-sword'))).toEqual(game)
   })
 
+  it('buys a tiered item at its tier\'s price', () => {
+    const price = gearPrice('short-sword@bronze')
+    const after = applyAction(gameWith([], price), buy('short-sword@bronze'))
+    expect(after.copper).toBe(0n)
+    expect(after.stash).toEqual(['short-sword@bronze'])
+  })
+
+  it('does nothing for a club above copper (clubs only come in copper)', () => {
+    const game = gameWith([], 10n ** 30n)
+    expect(applyAction(game, buy('wooden-club@gold'))).toEqual(game)
+  })
+
   it('does nothing for an item that does not exist', () => {
     const game = gameWith([], 50_000)
     expect(applyAction(game, buy('laser-sword'))).toEqual(game)
@@ -50,6 +62,14 @@ describe('buyGear', () => {
 })
 
 describe('equipGear', () => {
+  it('equips a tiered item from the stash when the stats meet its higher needs', () => {
+    // Strength 5 meets the short sword in Silver (3 + 2) but not in Gold (3 + 3).
+    const silver = applyAction(gameWith(['short-sword@silver']), equip('a1', 'short-sword@silver'))
+    expect(firstAdventurer(silver).gear.weapon).toBe('short-sword@silver')
+    const gold = gameWith(['short-sword@gold'])
+    expect(applyAction(gold, equip('a1', 'short-sword@gold'))).toEqual(gold)
+  })
+
   it('moves the item from the stash onto the adventurer', () => {
     const after = applyAction(gameWith(['short-sword']), equip('a1', 'short-sword'))
     expect(firstAdventurer(after).gear.weapon).toBe('short-sword')

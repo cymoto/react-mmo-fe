@@ -28,7 +28,7 @@ import { createPlaygroundBattle, type PlaygroundMap } from '../../../../battle/s
 import { createBattle } from '../../../../battle/setup/setup'
 import { BOSS_TILE } from '../../../../battle/setup/startingTiles'
 import { runEnemyPhase } from '../../../../battle/turns/enemyPhase'
-import { GEAR_IDS, gearInfo, type GearId } from '../../../../gear/gear'
+import { GEAR_IDS, GEAR_TIER_IDS, gearInfo, itemsInTier, type GearId } from '../../../../gear/gear'
 import type { Adventurer } from '../../../../heroes/adventurers'
 import { makeTestAdventurer } from '../../../../heroes/tests/testAdventurer'
 import { FACINGS } from '../../../../naval/facing'
@@ -260,6 +260,20 @@ describe('every unit kind draws a sprite', () => {
       }),
     )
     expect(problems).toEqual([])
+  })
+
+  // Tiered gear (Bronze up to Red diamond) is drawn from its plain sheet with a tint, so in every tier it must still find a real sheet.
+  it.each(GEAR_TIER_IDS)('%s tier: an adventurer in every armor holding every weapon', (tier) => {
+    const armors = itemsInTier(ARMOR_IDS, tier)
+    const weapons = itemsInTier(WEAPON_IDS, tier)
+    const problems = armors.flatMap((armor) =>
+      weapons.map((weapon) => {
+        const adventurer = adventurerWith(`${armor}+${weapon}`, armor, weapon)
+        const unit = unitFromAdventurer(adventurer, 30, {}, TILE)
+        return unitSpriteProblems(unit, boardGear(unit, [adventurer]), QUEST_BOARD)
+      }),
+    )
+    expect(problems.flat()).toEqual([])
   })
 
   it('a hero in every look (every body, hair style and color), in every armor', () => {

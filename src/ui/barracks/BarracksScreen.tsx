@@ -12,7 +12,7 @@ import { useState } from 'react'
 import { findAdventurer, type Adventurer } from '../../heroes/adventurers'
 import { isPlayerHero } from '../../heroes/playerCharacter'
 import { EQUIP_SLOTS, gearInfo, type EquipSlot } from '../../gear/gear'
-import { gearArt } from '../art/art'
+import { GearPicture } from '../shared/GearPicture'
 import { AdventurerCard } from '../shared/AdventurerCard'
 import { WalletLine } from '../shared/WalletLine'
 import { LevelUpControls } from './LevelUpControls'
@@ -88,7 +88,7 @@ function SlotButton({ adventurer, slot, open, onClick }: { adventurer: Adventure
   const item = adventurer.gear[slot]
   return (
     <button type="button" className={classNames('gear-slot', open && 'gear-slot-open')} aria-expanded={open} onClick={onClick}>
-      {item ? <img className="gear-art" src={gearArt(item)} alt="" /> : <span className="gear-art gear-art-empty" />}
+      {item ? <GearPicture id={item} /> : <span className="gear-art gear-art-empty" />}
       <span>
         <span className="gear-slot-name">{slot === 'weapon' ? 'Weapon' : 'Armor'}</span>
         <br />

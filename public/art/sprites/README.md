@@ -60,6 +60,11 @@ a teal bob is `hair/bob-teal.png`. The looks themselves (and their colors) are i
 [`src/config/heroLooks.ts`](../../../src/config/heroLooks.ts); the inn picks one for each new hero.
 Troops and bandits keep `body.png` and `armor/<id>.png`, helmets and hoods included.
 
+Gear tiers (Bronze up to Red diamond, see `src/gear/gearTiers.ts`) need no sheets of their own: a
+tiered weapon or armor is drawn from its plain sheets (`armor/plate-armor.png` and `hero-armor/plate-armor.png` for a Sapphire plate
+armor), turned grey and tinted in the tier's color on screen. So draw armor and weapons in their own
+colors as usual; the Copper tier shows the sheet exactly as drawn.
+
 A hero is drawn from these sheets **everywhere they appear**: on the battle board and fight cards,
 standing in their gear on the inn and barracks cards, and in every round **portrait** (the inn,
 recruits waiting to be hired included, the barracks, the quest screens and the battle popup). A

@@ -9,11 +9,13 @@
  * can't be taken right now, it says why, like "Stats too low".
  *
  * Only items the armory sells are listed (GEAR_IDS), so bandit armor and troop
- * outfits never show up here.
+ * outfits never show up here. A row of tier buttons picks the tier (Copper up to
+ * Red diamond, see gearTiers.ts), and the list shows every item in that tier.
  */
 import type { GameState } from '../core/gameState'
 import type { Adventurer } from '../heroes/adventurers'
-import { GEAR_IDS, gearInfo, gearPrice, meetsNeeds, type EquipSlot, type GearId } from './gear'
+import { GEAR_IDS, gearInfo, gearPrice, gearTier, itemsInTier, meetsNeeds, type EquipSlot, type GearId, type GearTierId } from './gear'
+import type { Money } from '../economy/money'
 import { countInStash } from './loadout'
 import { GEAR_SECTIONS, gearSection } from './storeSections'
 import { canAfford } from '../economy/wallet'
@@ -53,9 +55,15 @@ export function gearKind(id: GearId): GearKind {
   return gearSection(id) as GearKind
 }
 
-/** Every item of one kind, in the armory's order. */
-export function gearOfKind(kind: GearKind): GearId[] {
-  return GEAR_IDS.filter((id) => gearKind(id) === kind)
+/** Every item of one kind in one tier (Copper if left out), in the armory's order. Clubs are only in Copper. */
+export function gearOfKind(kind: GearKind, tier: GearTierId = 'copper'): GearId[] {
+  return itemsInTier(GEAR_IDS.filter((id) => gearKind(id) === kind), tier)
+}
+
+/** The tier the picker opens on: the tier of what they wear in that slot, or Copper if it's empty. */
+export function startingTier(adventurer: Adventurer, slot: EquipSlot): GearTierId {
+  const worn = adventurer.gear[slot]
+  return worn ? gearTier(worn) : 'copper'
 }
 
 /** The kind the picker opens on: the kind of what they wear in that slot, or the first kind if it's empty. */
@@ -71,8 +79,8 @@ export type SlotChoice = 'wearing' | 'equip' | 'buyAndEquip'
 export interface SlotOffer {
   item: GearId
   choice: SlotChoice
-  /** The item's price in copper (what Buy and equip costs). */
-  price: number
+  /** The item's price in copper (what Buy and equip costs), as Money: a high tier's price is a BigInt. */
+  price: Money
   /** Free copies in the stash. */
   spare: number
   /** Why the button is greyed out, like "Stats too low", or null when it works. */

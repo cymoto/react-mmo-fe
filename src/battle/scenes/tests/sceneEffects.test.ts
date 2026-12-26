@@ -51,6 +51,10 @@ describe('planSceneEffect: normal attacks', () => {
     expect(plan.travelMs).toBe(EFFECTS.arrow.ms)
   })
 
+  it('a tiered bow shoots the same arrow as a copper one', () => {
+    expect(planSceneEffect(scene('attacks', [hit('e1')]), hero('hunting-bow@sapphire', 2), JUMP)!.effect).toBe('arrow')
+  })
+
   it('each ranged weapon has its own shot', () => {
     const shotOf = (weapon: string) => planSceneEffect(scene('attacks', [hit('e1')]), hero(weapon, 3), JUMP)!.effect
     expect(shotOf('hand-crossbow')).toBe('crossbow-bolt')

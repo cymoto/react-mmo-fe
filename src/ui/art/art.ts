@@ -8,6 +8,7 @@ import { BOSS_WEAPON_ART, ENEMIES } from '../../config/enemies'
 import type { SpellId } from '../../battle/magic/spells'
 import type { StructureKind } from '../../battle/units'
 import type { GearId } from '../../gear/gear'
+import { baseIdOf } from '../../gear/gearTiers'
 import type { BanditArmorId } from '../../config/banditArmor'
 import type { TroopOutfitId } from '../../config/troopOutfits'
 import type { MoneyTierId } from '../../config/money'
@@ -17,8 +18,12 @@ export function gemArt(id: MoneyTierId): string {
   return `/art/money/${id}.svg`
 }
 
+/**
+ * An item's still picture, like /art/gear/dagger.svg. A tiered item ("plate-armor@sapphire")
+ * uses its plain item's picture; GearPicture.tsx tints it in the tier's color.
+ */
 export function gearArt(id: GearId): string {
-  return `/art/gear/${id}.svg`
+  return `/art/gear/${baseIdOf(id)}.svg`
 }
 
 /** A bandit armor's still picture (bandit armor is never sold, so it isn't in gear/). */

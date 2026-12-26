@@ -9,7 +9,8 @@ import { troopEntryId, type InfoEntry, type InfoSection } from '../../info/encyc
 import type { GearId } from '../../gear/gear'
 import { TROOP_KINDS } from '../../config/troops'
 import { shipKindOfEntry } from '../../info/shipEntries'
-import { eventArt, gearArt, spellArt } from '../art/art'
+import { eventArt, spellArt } from '../art/art'
+import { GearPicture } from '../shared/GearPicture'
 import { UnitSprite } from '../battle/units/UnitSprite'
 import { TroopPicture } from '../shared/TroopPicture'
 import { shipKindArt } from '../naval/navalArt'
@@ -40,7 +41,7 @@ export function InfoCard({ entry, art }: { entry: InfoEntry; art: InfoSection['a
 function EntryPicture({ entry, art }: { entry: InfoEntry; art: InfoSection['art'] }) {
   switch (art) {
     case 'gear':
-      return <img className="gear-art item-art" src={gearArt(entry.id as GearId)} alt="" />
+      return <GearPicture id={entry.id as GearId} className="gear-art item-art" />
     case 'spell':
       return <img className="spell-art item-art" src={spellArt(entry.id as SpellId)} alt="" />
     case 'troop':

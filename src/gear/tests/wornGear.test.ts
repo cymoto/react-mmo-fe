@@ -22,6 +22,13 @@ describe('gearBonus', () => {
     )
   })
 
+  it('counts a tiered item\'s bigger bonus', () => {
+    const adventurer = makeTestAdventurer({ gear: { weapon: 'oak-staff@silver', armor: 'mage-robe@bronze' } })
+    expect(gearBonus(adventurer, 'spellPower')).toBe(
+      (GEAR['oak-staff'].bonus.spellPower ?? 0) + 2 + (GEAR['mage-robe'].bonus.spellPower ?? 0) + 1,
+    )
+  })
+
   it('is 0 with nothing equipped', () => {
     expect(gearBonus(makeTestAdventurer(), 'attack')).toBe(0)
   })

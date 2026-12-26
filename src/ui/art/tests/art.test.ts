@@ -20,6 +20,12 @@ describe('art', () => {
     expect(PICTURES).toContain(gearArt(id))
   })
 
+  // A tiered item ("plate-armor@sapphire") uses its plain item's picture, tinted on screen (GearPicture.tsx).
+  it('finds the plain picture for a tiered item', () => {
+    expect(gearArt('plate-armor@sapphire')).toBe(gearArt('plate-armor'))
+    expect(PICTURES).toContain(gearArt('short-sword@redDiamond'))
+  })
+
   // Bandit armor is never sold, so its pictures sit in their own folder (drawn by scripts/draw-armor-art.mjs too).
   it.each(BANDIT_ARMOR_IDS)('has a picture for the %s bandit armor', (id) => {
     expect(PICTURES).toContain(banditArmorArt(id))

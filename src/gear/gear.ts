@@ -18,24 +18,30 @@
  *   mountains, but it can't move and shoot, and its holder can't dodge.
  *
  * The items and their numbers live in the config files src/config/weapons.ts
- * and src/config/armor.ts (all first guesses, easy to change).
+ * and src/config/armor.ts (all first guesses, easy to change). Those are the
+ * Copper tier; every weapon but the club and every armor also comes in Bronze,
+ * Silver, Gold and the 15 gems, each better by a step (src/config/gearTiers.ts).
  *
  * This file is the front door for gear: it holds the types, and passes on
  * (re-exports) the rules, which live in three smaller files:
  * - gearCatalog.ts      the list of items, looking them up, and the slots
  * - wornGear.ts         what worn gear does: stats, attack, defense, weapon rules
  * - gearDescriptions.ts the short lines that say on screen what an item does
+ * - gearTiers.ts        the tiers every weapon and armor comes in (Copper up to Red diamond)
  * Other code imports everything from here, so it doesn't need to know that split.
  */
 import type { StatName, StatNeeds, Stats } from '../heroes/stats'
 import type { StrikeDifficultyName } from '../config/strikeGame'
 import type { SpellSchool } from '../battle/magic/spells'
+import type { MoneyLike } from '../economy/money'
+import type { UpperGearTierId } from './gearTiers'
 // `import type` only borrows the type of GEAR, so this file runs no code from gearCatalog.ts.
 import type { GEAR } from './gearCatalog'
 
 export * from './gearCatalog'
 export * from './wornGear'
 export * from './gearDescriptions'
+export * from './gearTiers'
 
 /** Which slot an item goes in: everyone carries one weapon and wears one suit of armor. */
 export type GearSlot = 'weapon' | 'armor'
@@ -50,8 +56,11 @@ export type ArmorWeight = 'light' | 'medium' | 'heavy'
 export interface GearInfo {
   name: string
   slot: GearSlot
-  /** The price in copper. */
-  price: number
+  /**
+   * The price in copper. The config files write plain numbers (today's Copper tier);
+   * a higher tier's price is a BigInt, since a Red diamond item costs far more than a number can hold.
+   */
+  price: MoneyLike
   /** The lowest stats needed to equip it. A stat that isn't listed isn't needed. */
   needs: StatNeeds
   /** What it adds. "armor" adds to Toughness's cut to physical damage taken. */
@@ -109,8 +118,16 @@ export interface AmmoUse {
   perAttack: number
 }
 
-/** The id of an item, like 'short-sword' or 'plate-armor': one of the keys of GEAR. */
-export type GearId = keyof typeof GEAR
+/** The plain id of an item in the catalog, like 'short-sword' or 'plate-armor': one of the keys of GEAR. */
+export type BaseGearId = keyof typeof GEAR
+
+/**
+ * The id of an item you can own and wear: the plain id for a Copper item
+ * ('plate-armor'), or the plain id, an @ and the tier for any other tier
+ * ('plate-armor@sapphire', see gearTiers.ts). The stash and gear slots hold these.
+ * (Clubs only come in Copper; isGearId turns down a 'wooden-club@gold'.)
+ */
+export type GearId = BaseGearId | `${BaseGearId}@${UpperGearTierId}`
 
 /** What one adventurer has equipped: an item id per slot, or null for an empty slot. */
 export interface EquippedGear {

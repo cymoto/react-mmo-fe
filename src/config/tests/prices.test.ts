@@ -36,7 +36,7 @@ describe('every price is 5x its base number', () => {
   })
 
   it('gear: the wooden club is 5 x 500', () => {
-    expect(gearPrice('wooden-club')).toBe(5 * 500)
+    expect(gearPrice('wooden-club')).toBe(BigInt(5 * 500))
   })
 
   it('spells and miracles: Firebolt is 5 x 3,000, Heal is 5 x 3,000', () => {

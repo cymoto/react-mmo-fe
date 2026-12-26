@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { makeTestUnit } from '../../battle/tests/testUnit'
 import { DEFAULT_HERO_LOOK, type HeroLook } from '../../heroes/heroLook'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
+import { GEAR_TIER_COLORS } from '../../config/gearTiers'
 import { adventurerLayers, attackRowFor, heroLayers, isDrawnFacingRight, portraitLayers, spriteLayersFor, unitPortraitLayers } from '../unitSprites'
 
 const weaponRows = { 'short-sword': 'swing', 'hunting-bow': 'shoot-bow', musket: 'shoot-gun', 'oak-staff': 'cast' }
@@ -17,6 +18,21 @@ describe('spriteLayersFor', () => {
       { kind: 'hair', id: 'bob-teal' },
       { kind: 'weapons', id: 'short-sword' },
     ])
+  })
+
+  it('draws tiered gear with its plain sheet, tinted in the tier color', () => {
+    const hero = makeTestUnit({ weapon: 'short-sword@gold', look: LOOK })
+    expect(spriteLayersFor(hero, 'plate-armor@sapphire')).toEqual([
+      { kind: 'body', id: 'female-brown' },
+      { kind: 'heroArmor', id: 'plate-armor', tint: GEAR_TIER_COLORS.sapphire },
+      { kind: 'hair', id: 'bob-teal' },
+      { kind: 'weapons', id: 'short-sword', tint: GEAR_TIER_COLORS.gold },
+    ])
+  })
+
+  it('never tints copper gear', () => {
+    const layers = heroLayers(LOOK, 'plate-armor', 'short-sword')
+    expect(layers.every((layer) => !('tint' in layer))).toBe(true)
   })
 
   it('leaves out the armor or weapon a hero has none of, but never their body or hair', () => {
@@ -77,6 +93,10 @@ describe('attackRowFor', () => {
     expect(attackRowFor(makeTestUnit({ weapon: 'musket' }), 'attacks', weaponRows)).toBe('shoot-gun')
     expect(attackRowFor(makeTestUnit({ weapon: 'short-sword' }), 'attacks', weaponRows)).toBe('swing')
     expect(attackRowFor(makeTestUnit({ weapon: null }), 'attacks', weaponRows)).toBe('swing')
+  })
+
+  it("a tiered weapon plays its plain weapon's row", () => {
+    expect(attackRowFor(makeTestUnit({ weapon: 'hunting-bow@ruby' }), 'attacks', weaponRows)).toBe('shoot-bow')
   })
 
   it('swings a weapon that names no row of its own', () => {

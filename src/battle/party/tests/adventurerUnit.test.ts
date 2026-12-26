@@ -31,6 +31,16 @@ describe('unitFromAdventurer', () => {
     expect(unit.moveRange).toBe(4)
   })
 
+  it('fights with a tiered item\'s bigger bonus, and keeps its tier on the unit', () => {
+    const tiered = { ...mira, gear: { weapon: 'short-sword@gold', armor: 'mage-robe@bronze' } as const }
+    const unit = unitFromAdventurer(tiered, 12, {}, { x: 0, y: 0 })
+    // Gold is 3 tiers up (+3 attack), Bronze 1 (+1 armor, +1 spell power).
+    expect(unit.attack).toBe(4 + 3 + 3)
+    expect(unit.defense).toBe(3 + 1 + 1)
+    expect(unit.spellPower).toBe(3 + 2 + 1)
+    expect(unit.weapon).toBe('short-sword@gold')
+  })
+
   it('keeps its own Toughness and Strength (after the quest’s changes) for the strike game', () => {
     expect(unitFromAdventurer(mira, 12, {}, { x: 0, y: 0 })).toMatchObject({ toughness: 3, strength: 4 })
     expect(unitFromAdventurer(mira, 12, { strength: 2, toughness: -1 }, { x: 0, y: 0 })).toMatchObject({ toughness: 2, strength: 6 })
