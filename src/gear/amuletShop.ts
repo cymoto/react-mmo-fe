@@ -19,6 +19,7 @@ import { canAfford, pay } from '../economy/wallet'
 import { findAdventurer, saveAdventurer, type Adventurer } from '../heroes/adventurers'
 import { amuletPrice, isAmuletTier, isValidSpread, withoutEmptyStats, wornAmulet, type AmuletTier, type WornAmulet } from './amulets'
 import { returnAmulet, takeOffUnusableGear } from './armory'
+import { removeOne } from './stash'
 
 /** Buys one amulet into the amulet stash, paying in its own tier. Nothing changes for a made-up tier or when the player can't pay. */
 export function buyAmulet(state: GameState, action: BuyAmuletAction): GameState {
@@ -78,10 +79,4 @@ export function amuletCounts(state: GameState, tier: AmuletTier): { owned: numbe
 function afterLosingPoints(state: GameState, heroId: string): GameState {
   const hero = findAdventurer(state.adventurers, heroId)
   return hero ? takeOffUnusableGear(state, hero) : state
-}
-
-/** The list with the first amulet of this tier taken out (there can be more than one). */
-function removeOne(stash: readonly AmuletTier[], tier: AmuletTier): AmuletTier[] {
-  const index = stash.indexOf(tier)
-  return [...stash.slice(0, index), ...stash.slice(index + 1)]
 }
