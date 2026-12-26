@@ -33,7 +33,8 @@ export function QuestStop({ quest, game }: { quest: ActiveQuest; game: Game }) {
 /** The grid battle against the villain. Once it's over, what happened and Continue show under it. */
 function BattleStop({ quest, game }: { quest: ActiveQuest; game: Game }) {
   return (
-    <article className="story-card">
+    // data-testid is a name for the smoke tests (see smoke/README.md), like the others in this file.
+    <article className="story-card" data-testid="quest-battle">
       <h3>Battle: {capitalize(quest.villain)}</h3>
       <BattleView game={game} owner={{ kind: 'quest', id: quest.id }} battle={quest.battle!} />
       {quest.outcome !== null && <Outcome quest={quest} game={game} />}
@@ -77,7 +78,7 @@ function Choices({ quest, game }: { quest: ActiveQuest; game: Game }) {
   return (
     <div className="button-column story-choices">
       {quest.event.choices.map((choice, index) => (
-        <button key={index} type="button" className="small-button story-choice" onClick={() => pick(index)}>
+        <button key={index} type="button" className="small-button story-choice" data-testid="quest-choice" onClick={() => pick(index)}>
           {choice.label}
           <ChoiceOddsNote odds={choiceOddsAt(game.state, index)} />
         </button>
@@ -103,7 +104,7 @@ function Outcome({ quest, game }: { quest: ActiveQuest; game: Game }) {
           <p key={index}>{line}</p>
         ))}
       </div>
-      <button type="button" className="buy-button" onClick={goOn}>
+      <button type="button" className="buy-button" data-testid="quest-continue" onClick={goOn}>
         {isLastStop ? 'Head home' : 'Continue'}
       </button>
     </>

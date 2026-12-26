@@ -54,6 +54,8 @@ export function BattleBoard({ battle, controls }: { battle: Battle; controls: Ba
       <div className="board-scroll">
         <div
           className="board"
+          // A name for the smoke tests (see smoke/README.md), like every data-testid in this file.
+          data-testid="battle-board"
           style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, aspectRatio: `${cols} / ${rows}` }}
           onPointerLeave={controls.leaveBoard}
           onContextMenu={backOnRightClick}
@@ -83,7 +85,7 @@ export function showsPopup(battle: Battle, controls: BattleControls): boolean {
 
 /** One square of the grid. It tells the controls when the mouse comes onto it and when it's clicked. */
 function BoardTile({ tile, battle, controls }: { tile: Tile; battle: Battle; controls: BattleControls }) {
-  return <div className={tileClass(battle, controls, tile)} onPointerEnter={() => controls.hoverTile(tile)} onClick={() => controls.clickTile(tile)} />
+  return <div className={tileClass(battle, controls, tile)} data-testid="battle-tile" onPointerEnter={() => controls.hoverTile(tile)} onClick={() => controls.clickTile(tile)} />
 }
 
 /** Everyone standing on the board, plus fallen allies lying where they fell. */
@@ -124,7 +126,15 @@ function FightCards({ battle, scene, controls }: { battle: Battle; scene: FightS
 function UnitOnBoard({ unit, battle, controls }: { unit: BattleUnit; battle: Battle; controls: BattleControls }) {
   const { cols, rows } = battle.map
   return (
-    <div className={unitClasses(battle, unit, controls.selected?.id)} title={unitTitle(unit)} style={unitBox(controls.drawnTile(unit), cols, rows)}>
+    <div
+      className={unitClasses(battle, unit, controls.selected?.id)}
+      title={unitTitle(unit)}
+      style={unitBox(controls.drawnTile(unit), cols, rows)}
+      // For the smoke tests: which side the unit is on, and its structure (a cart or a door) if it is one.
+      data-testid="battle-unit"
+      data-side={unit.side}
+      data-structure={unit.structure ?? undefined}
+    >
       {/* The adventurer picked to move plays the walk row (until they stop walking); everyone else stands idle. */}
       <UnitSprite unit={unit} partyIndex={partyIndexOf(battle, unit.id)} gear={controls.gearOf(unit)} row={playsWalk(controls.mode, unit) ? 'walk' : 'idle'} />
       {/* A green tint and drip on a unit a giant spider has poisoned. */}

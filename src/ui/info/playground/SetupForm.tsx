@@ -60,7 +60,7 @@ export function SetupForm({ setup, hired, onChange, onPlay }: SetupFormProps) {
         onSet={(rating) => onChange({ ...setup, challengeRating: rating })}
       />
       <div className="button-row">
-        <button type="button" className="buy-button" onClick={onPlay} disabled={reason !== null}>
+        <button type="button" className="buy-button" data-testid="playground-play" onClick={onPlay} disabled={reason !== null}>
           Play
         </button>
         <ReasonNote reason={reason} />
@@ -83,7 +83,7 @@ function MapPicker({ map, onPick }: { map: PlaygroundMap; onPick: (map: Playgrou
   return (
     <div className="button-row" role="group" aria-label="Map">
       {maps.map(({ id, label }) => (
-        <button key={id} type="button" className={classNames('small-button', id === map && 'small-button-on')} onClick={() => onPick(id)}>
+        <button key={id} type="button" className={classNames('small-button', id === map && 'small-button-on')} data-testid={`playground-map-${id}`} onClick={() => onPick(id)}>
           {label}
         </button>
       ))}

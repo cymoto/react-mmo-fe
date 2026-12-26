@@ -43,7 +43,7 @@ function InfoPagePicker({ current, onPick }: { current: InfoPage; onPick: (page:
   return (
     <nav className="tabs info-pages" aria-label="Info pages">
       {INFO_PAGES.map((name) => (
-        <button key={name} type="button" className={classNames('tab', name === current && 'tab-active')} onClick={() => onPick(name)}>
+        <button key={name} type="button" className={classNames('tab', name === current && 'tab-active')} data-testid={`info-page-${name}`} onClick={() => onPick(name)}>
           {name}
         </button>
       ))}

@@ -178,7 +178,8 @@ function VillageOnMap({
           </li>
         ))}
       </ul>
-      <button type="button" className={classNames('village-button', picked && 'village-picked')} onClick={() => onPick(village.id)}>
+      {/* data-testid is a name for the smoke tests (see smoke/README.md): the first village is "village-0". */}
+      <button type="button" className={classNames('village-button', picked && 'village-picked')} data-testid={`village-${index}`} onClick={() => onPick(village.id)}>
         <img src="/art/map/village.svg" alt="" />
       </button>
       <span className="map-label">{village.name}</span>

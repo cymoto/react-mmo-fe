@@ -17,7 +17,7 @@ export function PathArrow({ path, cols, rows }: { path: Tile[]; cols: number; ro
   // A path of one tile is just where the unit stands: nothing to draw yet.
   if (path.length < 2) return null
   return (
-    <svg className="arrow-layer" viewBox={`0 0 ${cols} ${rows}`} aria-hidden="true">
+    <svg className="arrow-layer" data-testid="path-arrow" viewBox={`0 0 ${cols} ${rows}`} aria-hidden="true">
       <defs>
         {/* A "marker" is a small shape SVG stamps on the end of a line: here, the arrow's head. */}
         <marker id="arrow-head" viewBox="0 0 4 4" refX={2} refY={2} markerWidth={2.4} markerHeight={2.4} orient="auto">

@@ -122,10 +122,13 @@ function BuildingCard({ game, village, kind }: PanelPartProps & { kind: Building
   const preview = buildingPreview(village, kind)
   const build = () => game.send({ type: 'buyBuilding', village: village.id, building: kind, player: LOCAL_PLAYER })
   return (
-    <li className="shop-card">
+    // data-testid and data-count are for the smoke tests (see smoke/README.md), like "building-copperMine".
+    <li className="shop-card" data-testid={`building-${kind}`}>
       <div>
         <h3>{BUILDINGS[kind].name}</h3>
-        <p className="shop-detail">Here: {village.buildings[kind]}</p>
+        <p className="shop-detail" data-testid={`building-count-${kind}`} data-count={village.buildings[kind]}>
+          Here: {village.buildings[kind]}
+        </p>
         <p className="shop-detail">
           <WhatItDoes kind={kind} />
         </p>
@@ -135,7 +138,7 @@ function BuildingCard({ game, village, kind }: PanelPartProps & { kind: Building
         </p>
       </div>
       {/* Greyed out until you have enough coins. The rules also refuse a build you can't afford. */}
-      <button type="button" className="buy-button" onClick={build} disabled={game.state.copper < cost}>
+      <button type="button" className="buy-button" data-testid={`build-${kind}`} onClick={build} disabled={game.state.copper < cost}>
         Build
       </button>
     </li>

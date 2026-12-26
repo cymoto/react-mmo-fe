@@ -52,12 +52,13 @@ export function NavalBattleView({ battle, send, deckView }: NavalBattleViewProps
   if (battle.boarding && playing.length === 0) return <DeckFight battle={battle} deck={deckView(battle.boarding.battle)} />
   return (
     <div className="naval-battle">
-      <p className="naval-turn">
+      {/* data-testid and data-turn are for the smoke tests (see smoke/README.md), like the others in this file. */}
+      <p className="naval-turn" data-testid="naval-turn" data-turn={battle.turn}>
         Turn {battle.turn}
         {battle.result === 'won' && <strong> — Victory! Every enemy ship is sunk or taken.</strong>}
         {battle.result === 'lost' && <strong> — Defeat. Your fleet is gone.</strong>}
       </p>
-      <div className="naval-field">
+      <div className="naval-field" data-testid="naval-field" data-busy={controls.busy}>
         <SeaBoard
           battle={battle}
           selectedId={controls.selectedId}
@@ -86,7 +87,7 @@ export function NavalBattleView({ battle, send, deckView }: NavalBattleViewProps
             <p className="shop-detail">Click one of your ships (teal flag) to give it orders, or an enemy ship (red flag) to see it.</p>
           )}
           <div className="button-row">
-            <button type="button" className="buy-button" disabled={controls.busy} onClick={controls.endTurn}>
+            <button type="button" className="buy-button" data-testid="naval-end-turn" disabled={controls.busy} onClick={controls.endTurn}>
               End turn
             </button>
           </div>
@@ -103,7 +104,7 @@ function DeckFight({ battle, deck }: { battle: NavalBattle; deck: ReactNode }) {
   const boarder = battle.ships.find((ship) => ship.id === boarding.boarderId)
   const target = battle.ships.find((ship) => ship.id === boarding.targetId)
   return (
-    <div className="naval-battle">
+    <div className="naval-battle" data-testid="naval-deck-fight">
       <p className="naval-turn">
         <strong>
           {boarder?.name ?? 'A ship'} boarded {target?.name ?? 'a ship'}!

@@ -16,6 +16,7 @@ import { applyAction } from '../core/applyAction'
 import { createNewGame, type GameState } from '../core/gameState'
 import { loadFromBrowser, saveToBrowser } from './saving/browserSave'
 import { useCloudSave, type CloudSave } from './saving/useCloudSave'
+import { smokeSeed } from './shared/smokeSeed'
 import { useEveryAndOnLeave } from './saving/useEveryAndOnLeave'
 
 /** How often to check the clock and pay income. Shorter than a second so the counter never looks late. */
@@ -24,10 +25,13 @@ const TICK_EVERY_MS = 250
 /** How often to save to the browser. */
 const SAVE_EVERY_MS = 10_000
 
-/** Loads the saved game (or starts a new one) and tells the rules the game was opened. */
+/**
+ * Loads the saved game (or starts a new one) and tells the rules the game was opened.
+ * A new game's dice use the smoke tests' fixed seed when the address has one (dev server only, see smokeSeed.ts).
+ */
 function startGame(): GameState {
   const now = Date.now()
-  const saved = loadFromBrowser() ?? createNewGame(now)
+  const saved = loadFromBrowser() ?? createNewGame(now, smokeSeed() ?? now)
   return applyAction(saved, { type: 'resume', now, player: LOCAL_PLAYER })
 }
 

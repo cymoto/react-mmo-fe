@@ -51,7 +51,7 @@ export function PlaygroundBattle({ game, heroes, playground, onChange, onPlayAga
         <button type="button" className="buy-button" onClick={onPlayAgain}>
           Play again
         </button>
-        <button type="button" className="buy-button" onClick={onBack}>
+        <button type="button" className="buy-button" data-testid="playground-change-setup" onClick={onBack}>
           Change setup
         </button>
       </div>

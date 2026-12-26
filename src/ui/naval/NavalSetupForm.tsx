@@ -29,7 +29,7 @@ export function NavalSetupForm({ setup, onChange, onPlay, onBack }: NavalSetupFo
       <FleetForm side="player" title="Your fleet" setup={setup} onChange={onChange} />
       <FleetForm side="enemy" title="Enemy fleet" setup={setup} onChange={onChange} />
       <div className="button-row">
-        <button type="button" className="buy-button" onClick={onPlay}>
+        <button type="button" className="buy-button" data-testid="naval-play" onClick={onPlay}>
           Play
         </button>
         <button type="button" className="buy-button" onClick={onBack}>

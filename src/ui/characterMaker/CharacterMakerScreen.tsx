@@ -35,7 +35,7 @@ export function CharacterMakerScreen({ game }: { game: Game }) {
   }
 
   return (
-    <section className="panel" aria-labelledby="maker-title">
+    <section className="panel" aria-labelledby="maker-title" data-testid="character-maker">
       <h2 id="maker-title">Make your hero</h2>
       <p className="shop-detail">This is you. You go on every quest, on top of the party you pick. If you fall, the quest fails.</p>
       <form className="character-maker" onSubmit={start}>
@@ -47,7 +47,7 @@ export function CharacterMakerScreen({ game }: { game: Game }) {
           <NameBox name={draft.name} onChange={(name) => setDraft({ ...draft, name })} />
           <LookChoices look={draft.look} onChange={setLook} />
           <StatSpender stats={draft.stats} onChange={setStats} />
-          <button type="submit" className="buy-button" disabled={!isReadyToStart(draft)}>
+          <button type="submit" className="buy-button" data-testid="character-start" disabled={!isReadyToStart(draft)}>
             Start
           </button>
         </div>
@@ -60,7 +60,7 @@ export function CharacterMakerScreen({ game }: { game: Game }) {
 function NameBox({ name, onChange }: { name: string; onChange: (name: string) => void }) {
   return (
     <label className="name-kingdom">
-      Name: <input value={name} maxLength={PLAYER_NAME_MAX_LENGTH} onChange={(event) => onChange(event.target.value)} />
+      Name: <input data-testid="character-name" value={name} maxLength={PLAYER_NAME_MAX_LENGTH} onChange={(event) => onChange(event.target.value)} />
     </label>
   )
 }
@@ -84,7 +84,15 @@ function Choices<T extends string>({ label, options, current, nameOf, onPick }: 
       <span className="character-maker-label">{label}</span>
       <div className="button-row" role="group" aria-label={label}>
         {options.map((id) => (
-          <button key={id} type="button" className={classNames('small-button', id === current && 'small-button-on')} aria-pressed={id === current} onClick={() => onPick(id)}>
+          <button
+            key={id}
+            type="button"
+            className={classNames('small-button', id === current && 'small-button-on')}
+            aria-pressed={id === current}
+            // A name for the smoke tests (see smoke/README.md), like "look-Hair color-black".
+            data-testid={`look-${label}-${id}`}
+            onClick={() => onPick(id)}
+          >
             {nameOf(id)}
           </button>
         ))}
@@ -98,7 +106,7 @@ function StatSpender({ stats, onChange }: { stats: Stats; onChange: (stats: Stat
   return (
     <div className="character-maker-stats">
       <p className="adventurer-points">
-        Points left: {pointsLeft(stats)} (every stat starts at {PLAYER_STAT_START}; spend all {PLAYER_STAT_POINTS})
+        Points left: <span data-testid="points-left">{pointsLeft(stats)}</span> (every stat starts at {PLAYER_STAT_START}; spend all {PLAYER_STAT_POINTS})
       </p>
       {STAT_NAMES.map((stat) => (
         <StatLine key={stat} stat={stat} stats={stats} onChange={onChange} />
@@ -115,11 +123,11 @@ function StatLine({ stat, stats, onChange }: { stat: StatName; stats: Stats; onC
       <span title={info.does}>
         {info.label} <span className="shop-detail">({info.does})</span>
       </span>
-      <button type="button" className="small-button" aria-label={`Lower ${info.label}`} disabled={!canLower(stats, stat)} onClick={() => onChange(lowered(stats, stat))}>
+      <button type="button" className="small-button" aria-label={`Lower ${info.label}`} data-testid={`lower-${stat}`} disabled={!canLower(stats, stat)} onClick={() => onChange(lowered(stats, stat))}>
         −
       </button>
       <strong>{stats[stat]}</strong>
-      <button type="button" className="small-button" aria-label={`Raise ${info.label}`} disabled={!canRaise(stats)} onClick={() => onChange(raised(stats, stat))}>
+      <button type="button" className="small-button" aria-label={`Raise ${info.label}`} data-testid={`raise-${stat}`} disabled={!canRaise(stats)} onClick={() => onChange(raised(stats, stat))}>
         +
       </button>
     </div>

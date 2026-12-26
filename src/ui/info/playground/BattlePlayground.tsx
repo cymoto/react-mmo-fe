@@ -13,14 +13,18 @@
 import { useState } from 'react'
 import { createPlaygroundBattle, heroesOf, type Playground, type PlaygroundSetup } from '../../../battle/setup/playground'
 import { NavalPlayground } from '../../naval/NavalPlayground'
+import { smokeSeed } from '../../shared/smokeSeed'
 import type { Game } from '../../useGame'
 import { defaultPlaygroundSetup } from './playgroundSetup'
 import { PlaygroundBattle } from './PlaygroundBattle'
 import { SetupForm } from './SetupForm'
 
-/** A fresh seed for the dice, so each Play is a different battle. (Screens may use Math.random; the rules never do.) */
+/**
+ * A fresh seed for the dice, so each Play is a different battle. (Screens may use Math.random; the rules never do.)
+ * The smoke tests' fixed seed wins when the address has one (dev server only, see shared/smokeSeed.ts).
+ */
 function newSeed(): number {
-  return Math.floor(Math.random() * 2 ** 31)
+  return smokeSeed() ?? Math.floor(Math.random() * 2 ** 31)
 }
 
 export function BattlePlayground({ game }: { game: Game }) {
@@ -42,7 +46,7 @@ export function BattlePlayground({ game }: { game: Game }) {
     return (
       <>
         <div className="button-row">
-          <button type="button" className="small-button" onClick={() => setNaval(true)}>
+          <button type="button" className="small-button" data-testid="playground-naval" onClick={() => setNaval(true)}>
             Naval battle
           </button>
         </div>
