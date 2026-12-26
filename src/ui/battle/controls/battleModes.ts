@@ -8,11 +8,11 @@
  * 1. "moving": an adventurer is picked and starts its walk animation. Reachable
  *    tiles turn blue, and a gold arrow (`path`) follows the mouse.
  * 2. "walking": the adventurer steps along the arrow, one tile (`step`) at a time.
- * 3. "acting": the menu is up: Attack, a spell, Wait, or Back. Hovering a
- *    menu button (`preview`) shows that move's range and who it would reach.
+ * 3. "acting": the action popup is up: Attack (or Shoot), Spell, Miracle, Wait. The line
+ *    the cursor or mouse is on (`preview`) shows that move's range and who it would reach.
  * 4. "targeting": Attack or a spell was picked (`move`); now pick who it's for.
- * "idle" means nobody is picked. `hover` is the tile under the mouse while the menu is up.
- * Escape takes a walked adventurer back to where they started (backToStart).
+ * "idle" means nobody is picked. `hover` is the tile under the mouse (or the keyboard's cursor) while the menu is up.
+ * Escape goes back one step (escapeStep): from a target to the popup, then the walk is undone (backToStart).
  */
 import { findUnit, livingUnits, type Battle } from '../../../battle/battleState'
 import { sameTile, tileKey, type Tile } from '../../../battle/grid'
@@ -164,6 +164,17 @@ export function backToStart(mode: Mode, unit: BattleUnit | undefined): StepBack 
   }
   if (mode.kind === 'moving') return { next: idle() }
   return null
+}
+
+/**
+ * Escape, one step at a time: from picking a target back to the popup; from the popup the walk is
+ * undone and the adventurer stays picked on the tile they started from (backToStart); while picking
+ * where to walk it lets go. Null when there's nothing to undo. (Closing an open submenu comes first,
+ * in useActionPopup.ts.)
+ */
+export function escapeStep(mode: Mode, unit: BattleUnit | undefined): StepBack | null {
+  if (mode.kind === 'targeting') return { next: { kind: 'acting', unit: mode.unit } }
+  return backToStart(mode, unit)
 }
 
 /** Where to draw a unit: the walking adventurer is drawn partway along the arrow, everyone else on their tile. */

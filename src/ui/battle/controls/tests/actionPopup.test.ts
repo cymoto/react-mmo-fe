@@ -1,0 +1,133 @@
+import { describe, expect, it } from 'vitest'
+import {
+  choiceAt,
+  cursorAfterDirection,
+  highlightedMove,
+  mainItems,
+  openedOn,
+  popupPlacement,
+  startCursor,
+  subItems,
+  type MenuCursor,
+} from '../actionPopup'
+import { testBattle, testEnemy, testUnit } from '../../tests/fixtures'
+
+// A mage who knows a spell and a miracle, with an enemy right beside them.
+const mage = testUnit({ spells: ['firebolt', 'heal'], mp: 20, maxMp: 20, divinity: 20, maxDivinity: 20 })
+const nextDoor = testEnemy({ tile: { x: 1, y: 0 } })
+const battle = testBattle([mage, nextDoor])
+
+const ids = (items: { id: string }[]) => items.map((item) => item.id)
+const enabled = (items: { id: string; enabled: boolean }[]) => items.filter((item) => item.enabled).map((item) => item.id)
+const subFor = (school: 'spell' | 'miracle') => subItems(battle, mage, school)
+
+describe('mainItems', () => {
+  it('lists Attack, Spell, Miracle and Wait', () => {
+    expect(ids(mainItems(battle, mage))).toEqual(['attack', 'spell', 'miracle', 'wait'])
+    expect(mainItems(battle, mage)[0].label).toBe('Attack')
+  })
+
+  it('greys out Spell and Miracle when the unit knows none, and Attack when nobody is in reach', () => {
+    const fighter = testUnit()
+    const far = testEnemy({ tile: { x: 7, y: 5 } })
+    expect(enabled(mainItems(testBattle([fighter, far]), fighter))).toEqual(['wait'])
+  })
+
+  it('reads Shoot for a weapon that fires from range (it goes through the aiming game)', () => {
+    const archer = testUnit({ attackRange: 3, minAttackRange: 2 })
+    expect(mainItems(testBattle([archer, nextDoor]), archer)[0].label).toBe('Shoot')
+  })
+})
+
+describe('subItems', () => {
+  it('lists only the spells of that school, with their cost', () => {
+    expect(ids(subFor('spell'))).toEqual(['firebolt'])
+    expect(ids(subFor('miracle'))).toEqual(['heal'])
+    expect(subFor('miracle')[0].label).toMatch(/Heal/)
+  })
+
+  it('greys out a spell nobody is in range for', () => {
+    const lonely = testBattle([mage, testEnemy({ tile: { x: 7, y: 5 } })])
+    expect(enabled(subItems(lonely, mage, 'spell'))).toEqual([])
+  })
+})
+
+describe('moving the cursor', () => {
+  const main = mainItems(battle, mage)
+  const start = startCursor(main)
+
+  it('starts on the first item that can be used', () => {
+    expect(start).toEqual({ main: 0, open: null, sub: 0 })
+    const fighter = testUnit()
+    expect(startCursor(mainItems(testBattle([fighter]), fighter)).main).toBe(3)
+  })
+
+  it('goes down and up, wrapping round', () => {
+    expect(cursorAfterDirection(start, main, subFor, 'down').main).toBe(1)
+    expect(cursorAfterDirection(start, main, subFor, 'up').main).toBe(3)
+  })
+
+  it('skips greyed-out items', () => {
+    const fighter = testUnit()
+    const items = mainItems(testBattle([fighter, nextDoor]), fighter)
+    const onAttack: MenuCursor = { main: 0, open: null, sub: 0 }
+    expect(cursorAfterDirection(onAttack, items, () => [], 'down').main).toBe(3)
+  })
+
+  it('opens the submenu with right, and closes it with left', () => {
+    const onSpell: MenuCursor = { main: 1, open: null, sub: 0 }
+    const opened = cursorAfterDirection(onSpell, main, subFor, 'right')
+    expect(opened.open).toBe('spell')
+    expect(cursorAfterDirection(opened, main, subFor, 'left').open).toBeNull()
+  })
+
+  it('moves inside the open submenu', () => {
+    const twoSpells = testUnit({ spells: ['firebolt', 'haste'], mp: 20, maxMp: 20 })
+    const twoBattle = testBattle([twoSpells, nextDoor])
+    const items = mainItems(twoBattle, twoSpells)
+    const open: MenuCursor = { main: 1, open: 'spell', sub: 0 }
+    const sub = (school: 'spell' | 'miracle') => subItems(twoBattle, twoSpells, school)
+    expect(cursorAfterDirection(open, items, sub, 'down').sub).toBe(1)
+    expect(cursorAfterDirection(open, items, sub, 'down').main).toBe(1)
+  })
+})
+
+describe('choosing', () => {
+  const main = mainItems(battle, mage)
+
+  it('picks Attack, waits, or opens a submenu', () => {
+    expect(choiceAt({ main: 0, open: null, sub: 0 }, main, subFor)).toEqual({ kind: 'move', move: 'attack' })
+    expect(choiceAt({ main: 1, open: null, sub: 0 }, main, subFor)).toEqual({ kind: 'open', school: 'spell' })
+    expect(choiceAt({ main: 3, open: null, sub: 0 }, main, subFor)).toEqual({ kind: 'wait' })
+  })
+
+  it('picks the spell in the open submenu', () => {
+    expect(choiceAt({ main: 2, open: 'miracle', sub: 0 }, main, subFor)).toEqual({ kind: 'move', move: 'heal' })
+  })
+
+  it('does nothing on a greyed-out item', () => {
+    const fighter = testUnit()
+    const items = mainItems(testBattle([fighter]), fighter)
+    expect(choiceAt({ main: 0, open: null, sub: 0 }, items, () => [])).toEqual({ kind: 'none' })
+  })
+
+  it('opens a submenu on its first usable spell', () => {
+    expect(openedOn({ main: 1, open: null, sub: 0 }, 'spell', subFor)).toEqual({ main: 1, open: 'spell', sub: 0 })
+  })
+
+  it('says which move the cursor is on, for the range tint', () => {
+    expect(highlightedMove({ main: 0, open: null, sub: 0 }, main, subFor)).toBe('attack')
+    expect(highlightedMove({ main: 2, open: 'miracle', sub: 0 }, main, subFor)).toBe('heal')
+    expect(highlightedMove({ main: 3, open: null, sub: 0 }, main, subFor)).toBeNull()
+  })
+})
+
+describe('popupPlacement', () => {
+  it('sits to the right of a unit in the left half, level with its top', () => {
+    expect(popupPlacement({ x: 1, y: 1 }, 10, 10)).toEqual({ side: 'right', style: { left: '20%', top: '10%' } })
+  })
+
+  it('sits to the left of a unit in the right half, and grows upward in the bottom half', () => {
+    expect(popupPlacement({ x: 8, y: 7 }, 10, 10)).toEqual({ side: 'left', style: { right: '20%', bottom: '20%' } })
+  })
+})

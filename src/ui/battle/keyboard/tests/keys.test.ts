@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest'
+import { battleKeyOf, directionOfKey, isSpaceLikeKey, isWasdKey, stepToward } from '../keys'
+
+describe('directionOfKey', () => {
+  it('reads the arrow keys', () => {
+    expect(directionOfKey('ArrowUp')).toBe('up')
+    expect(directionOfKey('ArrowDown')).toBe('down')
+    expect(directionOfKey('ArrowLeft')).toBe('left')
+    expect(directionOfKey('ArrowRight')).toBe('right')
+  })
+
+  it('reads WASD the same way, in either case (so Caps Lock and Shift do not matter)', () => {
+    expect(directionOfKey('w')).toBe('up')
+    expect(directionOfKey('A')).toBe('left')
+    expect(directionOfKey('s')).toBe('down')
+    expect(directionOfKey('D')).toBe('right')
+  })
+
+  it('ignores other keys', () => {
+    expect(directionOfKey('x')).toBeUndefined()
+    expect(directionOfKey('Enter')).toBeUndefined()
+    expect(directionOfKey(' ')).toBeUndefined()
+  })
+})
+
+describe('isWasdKey and isSpaceLikeKey', () => {
+  it('knows the WASD keys', () => {
+    expect(['w', 'a', 's', 'd', 'W', 'D'].every(isWasdKey)).toBe(true)
+    expect(isWasdKey('ArrowUp')).toBe(false)
+    expect(isWasdKey('q')).toBe(false)
+  })
+
+  it('counts Space and any WASD key as Space (to fire a shot or stop a marker)', () => {
+    expect(isSpaceLikeKey(' ')).toBe(true)
+    expect(isSpaceLikeKey('w')).toBe(true)
+    expect(isSpaceLikeKey('S')).toBe(true)
+    expect(isSpaceLikeKey('ArrowUp')).toBe(false)
+    expect(isSpaceLikeKey('Enter')).toBe(false)
+  })
+})
+
+describe('battleKeyOf', () => {
+  it('turns arrows and WASD into directions', () => {
+    expect(battleKeyOf('ArrowRight', false)).toBe('right')
+    expect(battleKeyOf('w', false)).toBe('up')
+  })
+
+  it('reads Enter as confirm and Escape as back', () => {
+    expect(battleKeyOf('Enter', false)).toBe('confirm')
+    expect(battleKeyOf('Escape', false)).toBe('back')
+  })
+
+  it('reads Tab as the next unit, and Shift+Tab as the one before', () => {
+    expect(battleKeyOf('Tab', false)).toBe('nextUnit')
+    expect(battleKeyOf('Tab', true)).toBe('previousUnit')
+  })
+
+  it('gives null for keys the battle grid does not use', () => {
+    expect(battleKeyOf('x', false)).toBeNull()
+    expect(battleKeyOf(' ', false)).toBeNull()
+  })
+})
+
+describe('stepToward', () => {
+  it('moves one tile that way (y grows downward)', () => {
+    expect(stepToward({ x: 2, y: 2 }, 'up')).toEqual({ x: 2, y: 1 })
+    expect(stepToward({ x: 2, y: 2 }, 'down')).toEqual({ x: 2, y: 3 })
+    expect(stepToward({ x: 2, y: 2 }, 'left')).toEqual({ x: 1, y: 2 })
+    expect(stepToward({ x: 2, y: 2 }, 'right')).toEqual({ x: 3, y: 2 })
+  })
+})

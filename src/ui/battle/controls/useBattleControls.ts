@@ -8,13 +8,19 @@
  * 1. "moving": click an adventurer. Reachable tiles turn blue, and a gold
  *    arrow follows the mouse. Click a blue tile (or the arrow's end) to walk.
  * 2. "walking": the adventurer steps along the arrow, one tile at a time.
- * 3. "acting": pick Attack, a spell, Wait, or Back (to take the move back).
- *    Clicking a red (attackable) enemy attacks it straight away. Hovering a
- *    button tints that move's range and lights up who it reaches (red for
- *    enemies, green for allies). Escape takes the adventurer back to where they started.
- * 4. "targeting": after picking Attack or a spell, click who it's for.
+ * 3. "acting": the action popup beside the adventurer (ActionPopup.tsx, its cursor in
+ *    useActionPopup.ts): Attack (Shoot with a ranged weapon), Spell ▸, Miracle ▸, Wait.
+ *    Clicking a red (attackable) enemy attacks it straight away. The line the cursor
+ *    is on tints that move's range and lights up who it reaches (red for enemies,
+ *    green for allies).
+ * 4. "targeting": after picking Attack or a spell, click (or arrow to) who it's for.
  *    For an aimed spell (Fireball, Lightning Bolt) the tiles it can be aimed
  *    at light up instead; hovering one shows what it would hit, and a click casts it.
+ *
+ * Every step works from the keyboard too (useBattleKeys.ts): arrows or WASD move the
+ * arrow, the popup's cursor or the target, Enter confirms, Escape goes back a step
+ * (escapeStep: a target back to the popup, then the walk is undone), Tab / Shift+Tab
+ * pick the next / previous adventurer who can still move.
  *
  * Casting a spell (not a miracle) doesn't go to the rules straight away: the
  * casting card pops up first (CastCard.tsx), and when its game is done it
@@ -65,8 +71,8 @@ import {
   type SendBattleAction,
 } from './battleActions'
 import {
-  backToStart,
   currentMode,
+  escapeStep,
   isMenuOpen,
   previewing,
   shownMove,
@@ -83,6 +89,8 @@ import {
 import { aimingInfo, forecastAt, isFriendlyMove, livingEnemy, rangeTiles, targetIds, type Forecast } from './battleTargets'
 import { decideClick, type ClickCommand } from './clickDecision'
 import { gearInHand } from './gearInHand'
+import { startTargeting } from './keyboardTargeting'
+import { useActionPopup, type ActionPopupControls } from './useActionPopup'
 import { useQuickTimeCards, type QuickTimeCards } from './useQuickTimeCards'
 import { useWalkingTimer } from './useWalkingTimer'
 
@@ -107,8 +115,12 @@ export interface BattleControls extends Omit<QuickTimeCards, 'cardUp' | 'startCa
   friendlyRange: boolean
   /** The mouse came onto a menu button (its move), or left the buttons (null). */
   previewMove: (move: Move | null) => void
-  /** Escape: take the adventurer back to where they started their walk, or let go. */
-  backToStart: () => void
+  /** Escape: close an open submenu, or go back one step (see escapeStep in battleModes.ts). */
+  escape: () => void
+  /** The action popup's menu and cursor (see useActionPopup.ts). */
+  popup: ActionPopupControls
+  /** Picks an adventurer to move (Tab and Shift+Tab use it). */
+  pickUnit: (unit: BattleUnit) => void
   /** The enemy (or cart, or gate door) the player clicked to look at, shown on the right. */
   inspected: BattleUnit | undefined
   /** Closes the enemy's info (clicking the enemy again opens it). */
@@ -123,7 +135,7 @@ export interface BattleControls extends Omit<QuickTimeCards, 'cardUp' | 'startCa
   /** The mouse left the board: forget the tile it was on, so no forecast lingers. */
   leaveBoard: () => void
   clickTile: (tile: Tile) => void
-  /** Pick Attack or a spell from the menu. */
+  /** Pick Attack or a spell from the popup: then pick who it's for (already on the nearest target). */
   pickMove: (move: Move) => void
   wait: () => void
   /** Go back one step: from targeting to the menu, from the menu to before the move, or let go. */
@@ -203,6 +215,9 @@ export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle
     setMode(step.next)
   }
   const range = shownRange(battle, mode, selected)
+  const buttons = menuButtons(battle, mode, selected, send, setMode)
+  const previewMove = (move: Move | null) => setMode(previewing(mode, move))
+  const popup = useActionPopup(battle, selected, { pickMove: buttons.pickMove, wait: buttons.wait, previewMove })
 
   return {
     mode,
@@ -214,8 +229,14 @@ export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle
     aimHits,
     range: range.tiles,
     friendlyRange: range.friendly,
-    previewMove: (move) => setMode(previewing(mode, move)),
-    backToStart: () => goBack(backToStart(mode, selected)),
+    previewMove,
+    escape: () => {
+      // An open submenu closes first, but only while the popup shows (once a spell is picked it's hidden).
+      if (mode.kind === 'acting' && popup.closeSubmenu()) return
+      goBack(escapeStep(mode, selected))
+    },
+    popup,
+    pickUnit: (unit) => setMode(startMoving(unit)),
     inspected: livingEnemy(battle, inspectedId),
     stopInspecting: () => setInspectedId(null),
     // An aimed spell shows its tiles instead of a forecast.
@@ -226,7 +247,7 @@ export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle
     leaveBoard: () => changeMode(modeOffBoard(mode)),
     clickTile: (tile) => carryOut(decideClick({ battle, mode, selected, reachable, targets, aiming }, tile)),
     back: () => goBack(stepBack(mode)),
-    ...menuButtons(mode, send, setMode),
+    ...buttons,
     // End turn waits until the casting, aiming or strike card is done.
     endTurn: () => {
       if (cards.cardUp) return
@@ -252,12 +273,14 @@ function shownRange(battle: Battle, mode: Mode, unit: BattleUnit | undefined): {
   return { tiles: rangeTiles(battle, unit, move), friendly: isFriendlyMove(move) }
 }
 
-/** The menu's buttons: pick a move, wait, and answer the parry arrow game. (End turn is in the hook.) */
-function menuButtons(mode: Mode, send: SendBattleAction, setMode: (mode: Mode) => void) {
+/** The popup's choices: pick a move, wait, and answer the parry arrow game. (End turn is in the hook.) */
+function menuButtons(battle: Battle, mode: Mode, selected: BattleUnit | undefined, send: SendBattleAction, setMode: (mode: Mode) => void) {
   /** The adventurer whose menu is open, or null when no menu is open. */
   const menuUnit = menuUnitOf(mode)
   return {
-    pickMove: (move: Move) => 'unit' in mode && setMode({ kind: 'targeting', unit: mode.unit, move }),
+    pickMove: (move: Move) => {
+      if (selected && isMenuOpen(mode)) setMode(startTargeting(battle, selected, move))
+    },
     wait: () => {
       if (!menuUnit) return
       send(waitCommand(menuUnit))

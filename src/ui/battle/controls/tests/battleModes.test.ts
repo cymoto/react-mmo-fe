@@ -9,6 +9,7 @@ import {
   aimedSpellOf,
   currentMode,
   drawnTile,
+  escapeStep,
   hoveredTile,
   isMenuOpen,
   isWalking,
@@ -138,6 +139,26 @@ describe('the mouse', () => {
   it('forgets the hovered tile when the mouse leaves the board', () => {
     expect(modeOffBoard({ kind: 'acting', unit: 'a1', hover: { x: 1, y: 1 } })).toEqual({ kind: 'acting', unit: 'a1', hover: undefined })
     expect(modeOffBoard({ kind: 'acting', unit: 'a1' })).toBeNull()
+  })
+})
+
+describe('escapeStep', () => {
+  const walked = testUnit({ tile: { x: 2, y: 0 }, moved: true, movedFrom: { x: 0, y: 0 } })
+
+  it('goes from picking a target back to the popup', () => {
+    expect(escapeStep({ kind: 'targeting', unit: 'a1', move: 'attack' }, walked)).toEqual({ next: { kind: 'acting', unit: 'a1' } })
+  })
+
+  it('from the popup, undoes the walk and leaves the adventurer picked on their first tile', () => {
+    expect(escapeStep({ kind: 'acting', unit: 'a1' }, walked)).toEqual({
+      next: { kind: 'moving', unit: 'a1', path: [{ x: 0, y: 0 }] },
+      cancelMoveOf: 'a1',
+    })
+  })
+
+  it('lets go while picking where to walk, and does nothing with nobody picked', () => {
+    expect(escapeStep({ kind: 'moving', unit: 'a1', path: [] }, walked)).toEqual({ next: { kind: 'idle' } })
+    expect(escapeStep({ kind: 'idle' }, undefined)).toBeNull()
   })
 })
 

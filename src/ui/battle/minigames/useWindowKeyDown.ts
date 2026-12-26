@@ -7,8 +7,8 @@
  * newest `onKeyDown` through a ref, so the newest state is always used without
  * taking the listener off and on again on every draw.
  *
- * The battle screen uses it for Escape (BattleView.tsx), the parry arrows
- * (ParryPrompt.tsx) and Space on the quick-time cards (useSpaceKey.ts).
+ * The battle screen uses it for the grid's keys (useBattleKeys.ts), the parry arrows
+ * (ParryPrompt.tsx) and Space (or WASD) on the quick-time cards (useSpaceKey.ts).
  */
 import { useEffect } from 'react'
 import { useLatest } from './useCardClocks'

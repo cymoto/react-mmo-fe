@@ -7,6 +7,9 @@
   --teal-dark: #14b8a6;
   --ink: #e4f3f1;
   --soft: #94b3b0;
+  /* The battle's action popup: black, with a rounded white border and teal text. */
+  --popup-bg: #000;
+  --popup-border: #fff;
   color-scheme: dark;
 }
 
@@ -557,7 +560,41 @@ body {
   .barrier-shield { animation: none; }
 }
 
-.battle-menu { justify-content: flex-start; }
+/*
+ * The action popup beside the adventurer who just walked (ActionPopup.tsx). It sits inside the
+ * board, placed by percent from the tile (left/right/top/bottom come from popupPlacement), and
+ * floats over the units. A submenu column opens on the side away from the unit.
+ */
+.action-popup {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 4px;
+  background: var(--popup-bg);
+  border: 2px solid var(--popup-border);
+  border-radius: 10px;
+}
+/* On the unit's left, the submenu goes on the far left: row-reverse lays the columns out right to left. */
+.action-popup-left { flex-direction: row-reverse; }
+.action-popup-column { display: flex; flex-direction: column; gap: 2px; }
+.action-popup-line {
+  padding: 3px 12px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--teal);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* The line the cursor is on, and the line whose submenu is open. */
+.action-popup-line-on { border-color: var(--teal); background: rgba(20, 184, 166, 0.25); }
+.action-popup-line-open { background: rgba(20, 184, 166, 0.12); }
+.action-popup-line:disabled { color: var(--soft); opacity: 0.45; cursor: not-allowed; }
 
 /* The parry arrow game: a small box over the adventurer being attacked. */
 .parry { margin-top: 6px; text-align: center; }
