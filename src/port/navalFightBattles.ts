@@ -36,16 +36,11 @@ import { createPortRaidBattle, createSeaFightBattle, survivingFleet } from '../n
 import type { NavalBattle } from '../naval/navalBattle'
 import { isWallCannon } from '../naval/shipKinds'
 import { findNavalFight, navalFightInBattle, replaceNavalFight, withoutNavalFight, type NavalFight, type NavalFightResult } from './navalFights'
-import { withPortLog, type Port, type PortShip } from './port'
+import { withPort, withPortLog, type Port, type PortShip } from './port'
 import { hasDefense } from './portRaids'
 import { findTrip, replaceTrip, unfrozenTrip, withoutTrip } from './tradeTrips'
 
 type Outcome = NavalFightResult['result']
-
-/** The state with a changed port. */
-function withPort(state: GameState, port: Port): GameState {
-  return { ...state, port }
-}
 
 // --- Starting a battle ---
 

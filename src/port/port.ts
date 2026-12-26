@@ -22,6 +22,7 @@
  */
 import { MAP_LOG_LINES } from '../config/map'
 import { SHIP_KINDS, type PortBuildingKind, type ShipKind } from '../config/port'
+import type { GameState } from '../core/gameState'
 import type { FleetShip } from '../naval/fleetBattles'
 import { emptyResources, type Resources } from '../map/resources'
 import type { NavalFight, NavalFightResult } from './navalFights'
@@ -110,6 +111,11 @@ export function newPort(now: number, seed: number): Port {
     nextFightNumber: 1,
     log: [],
   }
+}
+
+/** The game state with a changed port. */
+export function withPort(state: GameState, port: Port): GameState {
+  return { ...state, port }
 }
 
 /** The port with one more line of news, keeping only the newest MAP_LOG_LINES lines. */
