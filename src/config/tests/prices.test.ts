@@ -27,8 +27,12 @@ describe('PRICE_SCALE', () => {
 })
 
 describe('every price is 5x its base number', () => {
-  it('buildings: the first copper mine is 5 x 10,000', () => {
-    expect(buildingCost(testVillage(), 'copperMine')).toBe(5 * 10_000)
+  it('buildings: the first fletcher is 5 x 10,000 (copper mines are the one exception, see below)', () => {
+    expect(buildingCost(testVillage(), 'fletcher')).toBe(5 * 10_000)
+  })
+
+  it('the first copper mine in a village costs 1 silver, not 5x (n asked for cheaper mines)', () => {
+    expect(buildingCost(testVillage(), 'copperMine')).toBe(10_000)
   })
 
   it('gear: the wooden club is 5 x 500', () => {

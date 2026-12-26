@@ -35,10 +35,17 @@ describe('villageRates', () => {
 describe('buildingCost', () => {
   it('each building costs 15% more than the last of its kind in the same village', () => {
     const village = testVillage()
-    expect(buildingCost(village, 'copperMine')).toBe(50_000)
+    expect(buildingCost(village, 'copperMine')).toBe(10_000)
     const withTwo = withBuildings(village, { copperMine: 2 })
-    expect(buildingCost(withTwo, 'copperMine')).toBe(66_125)
+    expect(buildingCost(withTwo, 'copperMine')).toBe(13_225)
     expect(buildingCost(withTwo, 'fletcher')).toBe(50_000)
+  })
+
+  it('a mine price only rises with mines in its own village: buying in one never raises another', () => {
+    const busy = withBuildings(testVillage(), { copperMine: 5 })
+    const fresh = testVillage()
+    expect(buildingCost(busy, 'copperMine')).toBeGreaterThan(buildingCost(fresh, 'copperMine'))
+    expect(buildingCost(fresh, 'copperMine')).toBe(10_000)
   })
 
   it('garrisons and stables double in price with each one already in the village', () => {

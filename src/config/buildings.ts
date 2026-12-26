@@ -19,7 +19,8 @@ import type { BuildingInfo } from '../map/resources'
 import { priced } from './economy'
 
 export const BUILDINGS = {
-  copperMine: { name: 'Copper mine', firstCost: priced(10_000), priceGrowth: 1.15, makes: 'copper', perSecond: 1 },
+  // The first mine in each village is 1 silver, left out of the 5x (n: "Make mines start out cheaper per village").
+  copperMine: { name: 'Copper mine', firstCost: 10_000, priceGrowth: 1.15, makes: 'copper', perSecond: 1 },
   alchemist: { name: 'Alchemist shop', firstCost: priced(15_000), priceGrowth: 1.15, makes: 'gunpowder', perSecond: 0.05 },
   fletcher: { name: 'Fletcher', firstCost: priced(10_000), priceGrowth: 1.15, makes: 'arrows', perSecond: 0.1 },
   mageOutpost: { name: 'Mage outpost', firstCost: priced(20_000), priceGrowth: 1.15, makes: 'crystals', perSecond: 0.1 },
