@@ -62,7 +62,7 @@ export interface SpritePlay {
 // Where the fighters stand
 // ---------------------------------------------------------------------------
 
-/** How far the attacker's jump carries it at its top, as shares of its own size (the fight-jump keyframes in index.css). */
+/** How far the attacker's jump carries it at its top, as shares of its own size (the fight-jump keyframes in fightCard/fightCard.css). */
 const JUMP_TOP = { x: 0.35, y: -0.22 }
 /** Where a shot leaves the attacker's box, as shares of its size: its front hand, about chest high. */
 const HAND = { x: 0.8, y: 0.45 }

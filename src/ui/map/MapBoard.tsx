@@ -15,10 +15,10 @@ import { villageRates, type Village } from '../../map/villages'
 import type { WorldMap } from '../../map/worldMap'
 import { classNames } from '../shared/classNames'
 import { clockCountdown, msUntilNextConvoy } from '../shared/text/countdowns'
-import { campLabel, convoyLabel } from './convoyText'
+import { campLabel, convoyLabel } from './text/convoyText'
 import { campSpot, convoyFacesLeft, convoySpot, kingdomLabelSpot, placeAt } from './mapPlacement'
-import { rateText } from './rateText'
-import { convoyTimerTitle, rateTitle, upkeepLabel, UPKEEP_TITLE } from './villageLabels'
+import { rateText } from './text/rateText'
+import { convoyTimerTitle, rateTitle, upkeepLabel, UPKEEP_TITLE } from './text/villageLabels'
 import { hasGarrison } from '../../map/garrison/garrison'
 import { ResourceIcon } from './ResourceIcon'
 import { MAP_ART } from '../art/art'
@@ -89,7 +89,7 @@ function KingdomOnMap({ name }: { name: string | null }) {
   )
 }
 
-/** The shore strip down the map's left edge: sea, foam and sand, its picture repeated from top to bottom (see index.css). */
+/** The shore strip down the map's left edge: sea, foam and sand, its picture repeated from top to bottom (see .map-shore in map.css). */
 function Shore() {
   return <div className="map-shore" style={{ width: `${(SHORE_WIDTH * 100) / MAP_WIDTH}%`, backgroundImage: `url('${MAP_ART.shore}')` }} aria-hidden="true" />
 }

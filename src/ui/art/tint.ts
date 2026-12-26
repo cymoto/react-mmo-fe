@@ -9,7 +9,7 @@
  *    the grey pixel under it).
  * So the picture keeps its light and dark shading, but every pixel is the tier's
  * color: a Sapphire plate armor is a blue plate armor. Copper gear has no tint and
- * is drawn exactly as before. The CSS classes are in src/index.css (search "tint").
+ * is drawn exactly as before. The CSS classes are in src/ui/shared/sprites.css (search "tint").
  */
 import type { CSSProperties } from 'react'
 import { GEAR_TINT_BRIGHTNESS } from '../../config/gearTiers'

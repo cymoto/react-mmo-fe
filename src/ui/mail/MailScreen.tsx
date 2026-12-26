@@ -4,36 +4,29 @@
  *
  * - A fight letter says what's at stake and has a Fight button. While that
  *   fight's battle is on (and until its result has been seen), the Mail tab
- *   shows the battle instead of the letters (see FightBattle.tsx).
+ *   shows the battle instead of the letters (see landFight/FightBattle.tsx).
  * - Naval fight letters (pirates at sea, or raiding the port) work the same
- *   way, with a sea battle (see NavalFightBattle.tsx).
+ *   way, with a sea battle (see navalFight/NavalFightBattle.tsx).
  * - Each offer shows who sent it, what they give, what they want, and how
- *   long until they take it back, with Accept and Deny buttons.
+ *   long until they take it back, with Accept and Deny buttons (TradeOffers.tsx).
  * The rules live in src/mail/ and src/map/raids/fights.ts; this file only draws
  * them and sends the player's choice.
  */
 import { useEffect } from 'react'
 import { LOCAL_PLAYER } from '../../core/actions'
-import { formatMoney } from '../../economy/money'
 import { isFightLetter, type FightLetter } from '../../mail/fightLetters'
 import { isTradeOffer, unreadCount } from '../../mail/inbox'
 import { isNavalFightLetter, type NavalFightLetter } from '../../mail/navalFightLetters'
-import { cantAcceptReason, type Goods, type TradeOffer } from '../../mail/tradeOffers'
-import { RESOURCE_LABELS } from '../../map/resources'
-import { secondsUntil } from '../shared/text/countdowns'
-import { disabledFor } from '../shared/text/disabledFor'
-import { FightBattle } from './FightBattle'
-import { FightLetterCard } from './FightLetterCard'
-import { fightOnScreen, shownFightDetails, type FightOnScreen } from './fightOnScreen'
-import { fightTitle } from './fightText'
-import { NavalFightBattle } from './NavalFightBattle'
-import { NavalFightLetterCard } from './NavalFightLetterCard'
-import { navalFightOnScreen, type NavalFightOnScreen } from './navalFightOnScreen'
-import { navalFightTitle } from './navalFightText'
-import { formatDuration } from '../shared/text/formatDuration'
-import { ResourceAmount } from '../map/ResourceIcon'
+import { FightBattle } from './landFight/FightBattle'
+import { FightLetterCard } from './landFight/FightLetterCard'
+import { fightOnScreen, shownFightDetails, type FightOnScreen } from './landFight/fightOnScreen'
+import { fightTitle } from './landFight/fightText'
+import { NavalFightBattle } from './navalFight/NavalFightBattle'
+import { NavalFightLetterCard } from './navalFight/NavalFightLetterCard'
+import { navalFightOnScreen, type NavalFightOnScreen } from './navalFight/navalFightOnScreen'
+import { navalFightTitle } from './navalFight/navalFightText'
 import { newestFirst } from './newestFirst'
-import { ReasonNote } from '../shared/ReasonNote'
+import { TradeOffers } from './TradeOffers'
 import type { Game } from '../useGame'
 
 /** `onOpenMap` switches to the Map tab (for the button after a fight). */
@@ -108,76 +101,5 @@ function FightLetters({ game, letters, navalLetters }: { game: Game; letters: Fi
         ))}
       </ul>
     </>
-  )
-}
-
-/** "Trade offers" and a card for each, or a note when none is waiting. */
-function TradeOffers({ game, offers }: { game: Game; offers: TradeOffer[] }) {
-  return (
-    <>
-      <h3 className="section-title">Trade offers</h3>
-      <p className="shop-detail">Other kingdoms send trade offers now and then. Each one is taken back after a while.</p>
-      {offers.length === 0 ? (
-        <p className="shop-detail">No offers right now.</p>
-      ) : (
-        <ul className="shop-list">
-          {offers.map((offer) => (
-            <TradeOfferCard key={offer.id} offer={offer} game={game} />
-          ))}
-        </ul>
-      )}
-    </>
-  )
-}
-
-/** One trade offer with its Accept and Deny buttons. */
-function TradeOfferCard({ offer, game }: { offer: TradeOffer; game: Game }) {
-  const { state } = game
-  // lastTickAt moves forward every second, so it works as "now" for the countdown.
-  const secondsLeft = secondsUntil(offer.expiresAt, state.lastTickAt)
-  return (
-    <li className="shop-card">
-      <div>
-        <h3>Trade offer from {offer.from}</h3>
-        <p className="shop-detail">
-          They give: <GoodsAmount goods={offer.gives} />
-        </p>
-        <p className="shop-detail">
-          They want: <GoodsAmount goods={offer.wants} />
-        </p>
-        <p className="shop-detail">Taken back in {formatDuration(secondsLeft)}</p>
-      </div>
-      <TradeButtons offer={offer} game={game} />
-    </li>
-  )
-}
-
-/** Accept (greyed out, with the reason, when you're short of what they want; the rules refuse it too) and Deny. */
-function TradeButtons({ offer, game }: { offer: TradeOffer; game: Game }) {
-  const { state, send } = game
-  const reason = cantAcceptReason(state, offer)
-  const accept = () => send({ type: 'acceptTrade', letter: offer.id, player: LOCAL_PLAYER })
-  const deny = () => send({ type: 'denyTrade', letter: offer.id, player: LOCAL_PLAYER })
-  return (
-    <div className="mail-buttons">
-      <button type="button" className="small-button" onClick={accept} {...disabledFor(reason)}>
-        Accept
-      </button>
-      <button type="button" className="small-button small-button-danger" onClick={deny}>
-        Deny
-      </button>
-      <ReasonNote reason={reason} />
-    </div>
-  )
-}
-
-/** Copper as coins ("15 bronze"), anything else as its picture and a number. */
-function GoodsAmount({ goods }: { goods: Goods }) {
-  if (goods.resource === 'copper') return <strong>{formatMoney(goods.amount)}</strong>
-  return (
-    <strong>
-      <ResourceAmount kind={goods.resource} amount={goods.amount} />
-      {RESOURCE_LABELS[goods.resource]}
-    </strong>
   )
 }

@@ -1,0 +1,194 @@
+/* The grid battle's board (BattleBoard.tsx): tiles, the gold arrow, units and their bars, the Barrier shield and the Determination bubble. */
+
+/* Grid battles: the board, its tiles, the gold arrow and the units on top. */
+.battle { display: flex; flex-direction: column; gap: 12px; }
+.battle-status { min-height: 1.5em; }
+
+/* The board's frame: the fight cards sit over it, covering the part of the board you can see (see BattleBoard.tsx). */
+.board-frame {
+  position: relative;
+  /* The smallest a tile may get. Below this they're too small to click and read on a laptop,
+     so a map too wide for the screen keeps this size and the board scrolls sideways instead. */
+  --min-tile: 28px;
+}
+/* Scrolls sideways when the board is wider than the space it has. A scroll box cuts off
+   anything past its edges, so it keeps some room round the board for units that stick out:
+   a unit on the top row pokes its head up, one on the first or last column its arm and weapon.
+   That's about 40% of a tile ("40% / columns" is 40% of a tile's width, as % padding counts
+   from the width), and at least 16px. */
+.board-scroll {
+  --board-overhang: max(16px, calc(40% / var(--board-cols)));
+  overflow-x: auto;
+  padding: var(--board-overhang) var(--board-overhang) 0;
+}
+
+.board {
+  position: relative;
+  min-width: calc(var(--board-cols) * var(--min-tile));
+  display: grid;
+  border: 2px solid var(--edge);
+  border-radius: 6px;
+  /* Visible, so a unit on the top row can stick its head up past the board's edge (units are drawn bigger than a tile). */
+  overflow: visible;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.tile {
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  /* Grassy plains, with a highlight colour laid over it when the tile has one. */
+  background-image: var(--highlight, linear-gradient(transparent, transparent)), url('/art/tiles/grass.svg');
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+}
+
+/* Blue: where the picked adventurer can walk. Red: an enemy you can hit (or a
+   tile an aimed spell would hit). Teal: someone you can heal. Orange: where an
+   aimed spell can be aimed. */
+.tile-reach { --highlight: linear-gradient(rgba(59, 130, 246, 0.45), rgba(59, 130, 246, 0.45)); }
+.tile-target { --highlight: linear-gradient(rgba(248, 113, 113, 0.55), rgba(248, 113, 113, 0.55)); }
+.tile-heal { --highlight: linear-gradient(rgba(74, 222, 128, 0.55), rgba(74, 222, 128, 0.55)); }
+/* The reach of the move under the mouse: a light tint, red for one that hurts, green for one cast on allies. */
+.tile-range { --highlight: linear-gradient(rgba(248, 113, 113, 0.22), rgba(248, 113, 113, 0.22)); }
+.tile-range-friendly { --highlight: linear-gradient(rgba(74, 222, 128, 0.22), rgba(74, 222, 128, 0.22)); }
+.tile-aim { --highlight: linear-gradient(rgba(251, 146, 60, 0.4), rgba(251, 146, 60, 0.4)); }
+/* Mountains and lakes: nobody can walk there. Shots fly over lakes but not mountains. */
+.tile-mountain { background-image: url('/art/tiles/mountain.svg'); cursor: default; }
+.tile-forest { background-image: var(--highlight, linear-gradient(transparent, transparent)), url('/art/tiles/forest.svg'); }
+.tile-ice { background-image: url('/art/tiles/ice.svg'); cursor: default; }
+.tile-lake { background-image: var(--highlight, linear-gradient(transparent, transparent)), url('/art/tiles/lake.svg'); }
+/* A village's wall: nobody walks on it, but shots fly over (like a lake). The gateway is where a gate door stands (or stood). */
+.tile-rampart { background-image: var(--highlight, linear-gradient(transparent, transparent)), url('/art/tiles/rampart.svg'); }
+.tile-gate { background-image: var(--highlight, linear-gradient(transparent, transparent)), url('/art/tiles/gate.svg'); }
+/* A ship's deck in a boarding battle: wooden planks, and masts nobody walks onto or shoots through (like a mountain). */
+.tile-deck { background-image: var(--highlight, linear-gradient(transparent, transparent)), url('/art/tiles/deck.svg'); }
+.tile-mast { background-image: url('/art/tiles/mast.svg'); cursor: default; }
+
+.arrow-layer,
+.unit {
+  position: absolute;
+  pointer-events: none;
+}
+
+.arrow-layer { inset: 0; width: 100%; height: 100%; }
+
+.unit {
+  display: flex;
+  flex-direction: column;
+  /* Its padding is set per board in boardLook.ts (unitBox): a % here would count from the whole board's width. */
+  transition: left 0.12s linear, top 0.12s linear;
+}
+
+/* Units are drawn bigger than their tile: grown 35% from the bottom middle, so their feet stay on
+   their tile and their head pokes up into the tile above (like most tactics games). */
+.unit > svg,
+.unit > .gear-figure { transform: scale(1.35); transform-origin: 50% 100%; }
+
+.unit svg { flex: 1; width: 100%; min-height: 0; display: block; }
+.unit-selected svg,
+.unit-selected .gear-figure { filter: drop-shadow(0 0 5px #f5c542); }
+
+/* An adventurer drawn in their armor, with their weapon in front at the bottom right. */
+.gear-figure { position: relative; flex: 1; min-height: 0; }
+.gear-figure img { position: absolute; image-rendering: pixelated; object-fit: contain; }
+.gear-figure-armor { inset: 0; width: 100%; height: 100%; }
+.gear-figure-weapon { right: -12%; bottom: 0; width: 62%; height: 72%; }
+.unit-done { filter: grayscale(1) brightness(0.6); }
+/* A bandit is drawn with the hero layers (facing right), so it's turned round to face the party. */
+.unit-faces-left > .gear-figure { transform: scale(-1.35, 1.35); }
+/* The convoy's cart and a gate door fill their tile (no growing into the tile above), with a gold HP bar. */
+.unit-structure > .gear-figure { transform: none; }
+.unit-structure .unit-hp div { background: #f5c542; }
+/* A fallen ally, lying faded on the tile where they fell. */
+.unit-fallen { filter: grayscale(1); opacity: 0.4; }
+
+/* The bars' box (UnitBars.tsx): laid over the bottom of the sprite instead of under it.
+   `position: absolute` takes it out of the unit's column, so the sprite gets the tile's full height
+   (it used to be squashed to leave room for the bars). bottom/left/right pin it to the tile's bottom
+   edge, a little in from the sides; z-index keeps it above the sprite, the Barrier shield and the
+   poison / frost tints, so it's always easy to read. It ignores the mouse like the rest of the unit. */
+.unit-bars {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 2%;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  pointer-events: none;
+}
+/* A thin HP bar over the bottom of each unit: teal for the party, red for enemies. The dark,
+   slightly see-through track keeps the bar readable over any sprite while the sprite still shows through. */
+.unit-hp { height: 4px; background: rgba(0, 0, 0, 0.55); border-radius: 2px; overflow: hidden; }
+.unit-hp div { height: 100%; background: var(--teal); }
+.unit-enemy .unit-hp div { background: #f87171; }
+/* Thinner bars under the HP bar (in the same box) while a caster's pools aren't full: blue for MP, gold for Divinity. */
+.unit-pool { height: 3px; background: rgba(0, 0, 0, 0.55); border-radius: 2px; overflow: hidden; }
+.unit-pool div { height: 100%; }
+.unit-pool-mp div { background: #3b82f6; }
+.unit-pool-divinity div { background: #f5c542; }
+/* The small number on each enemy: when it acts on the enemies' turn (1 goes first). */
+/* A Barrier miracle is up: a soft teal ring of light around the unit. */
+.unit-barrier { box-shadow: inset 0 0 0 2px var(--teal), inset 0 0 10px rgba(20, 184, 166, 0.6); border-radius: 6px; }
+
+/* Barrier shield (BarrierShield.tsx): the Barrier's shimmering bubble, drawn see-through over a unit
+   until its Barrier wears off. The sheet has 4 frames side by side (background-size 400% makes each frame
+   the box's width); barrier-shield-frames flips through them, barrier-shield-pulse fades it gently in and out.
+   It ignores the mouse, so clicks reach the tile under it. */
+.barrier-shield {
+  position: absolute;
+  pointer-events: none;
+  background-size: 400% 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  opacity: 0.45;
+  animation: barrier-shield-frames 1.6s steps(4) infinite, barrier-shield-pulse 2.4s ease-in-out infinite;
+}
+/* On the board: grown like the unit's sprite (its head pokes into the tile above). */
+.unit > .barrier-shield { left: -8%; right: -8%; top: -30%; bottom: 0; }
+/* (The HP and pool bars stay on top of the shield through .unit-bars' z-index, above.) */
+/* With percent positions, 0% shows the first frame and 100% the last, so 4 steps go 0%, 33%, 67%, 100%. */
+@keyframes barrier-shield-frames { from { background-position: 0% 0; } to { background-position: 133.333% 0; } }
+@keyframes barrier-shield-pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) {
+  .barrier-shield { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unit { transition: none; }
+}
+
+/* An enemy's weapon sits on its left (toward the party), flipped to point that way. */
+.gear-figure-weapon.enemy-weapon { right: auto; left: -12%; transform: scaleX(-1); }
+
+/* Determination bubble (DeterminationBubble.tsx): a little white speech bubble with "..." over the
+   top right of a unit while it has the Determination miracle. Its tail (the ::after) points down at the unit. */
+.determination-bubble {
+  position: absolute;
+  top: -6%;
+  right: 2%;
+  z-index: 2;
+  padding: 0 4px 3px;
+  border: 1px solid #06090a;
+  border-radius: 7px;
+  background: #f5f7f8;
+  color: #06090a;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 9px;
+  letter-spacing: 1px;
+  /* A gentle bob up and down, so it reads as "thinking". */
+  animation: determination-bob 1.6s ease-in-out infinite;
+}
+.determination-bubble::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  bottom: -4px;
+  border-width: 4px 4px 0 0;
+  border-style: solid;
+  border-color: #f5f7f8 transparent transparent transparent;
+}
+@keyframes determination-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }

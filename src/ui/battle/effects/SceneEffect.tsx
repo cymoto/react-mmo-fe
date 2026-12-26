@@ -103,7 +103,7 @@ function EffectSprite({ play, scale }: { play: SpritePlay; scale: number }) {
   return <div ref={element} className="scene-effect-sprite" style={style} />
 }
 
-/** True when the player's device asks for less motion; then no effects play (the jump is off too, see index.css). */
+/** True when the player's device asks for less motion; then no effects play (the jump is off too, see fightCard/fightCard.css). */
 function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 }

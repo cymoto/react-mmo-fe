@@ -65,6 +65,7 @@ export function useNavalControls(battle: NavalBattle, send: (command: NavalComma
   const options = mine ? shipOptions(battle, mine) : null
   const busy = playing.length > 0 || battle.result !== null
 
+  /** Sends an order to the rules, starts playing back what it did, and clears the aim and the arrow. */
   const run = (command: NavalCommand) => {
     const next = send(command)
     if (next && next !== battle) setPlaying(next.events)
@@ -81,40 +82,25 @@ export function useNavalControls(battle: NavalBattle, send: (command: NavalComma
     setArrow(nextShipArrow(battle, steering, arrowStartingOn(arrow, steering), tile))
   }
 
-  /**
-   * Sails along the arrow if it ends on the tile. Otherwise (a tap with no
-   * mouse moving first) it tries growing the arrow to the tile, and failing
-   * that takes the shortest course there from the ship (if there is one).
-   */
-  const sailTo = (ship: Ship, tile: Tile) => {
-    const current = arrowStartingOn(arrow, ship)
-    const grown = nextShipArrow(battle, ship, current, tile)
-    const endsThere = sameTile(grown[grown.length - 1], tile)
-    const path = endsThere ? grown : shipReachable(battle, ship).get(tileKey(tile))
-    if (path && path.length > 1) run({ kind: 'move', shipId: ship.id, path })
-  }
-
   /** An order button: fire straight away at the only target, or light up the targets to pick from. */
   const giveOrder = (order: Order) => {
     if (!mine || !options) return
     const targets = targetsFor(options, order)
-    if (targets.length === 1) runOrder(mine, order, targets[0])
+    if (targets.length === 1) run(orderCommand(mine, order, targets[0]))
     else setAim(order)
   }
 
-  const runOrder = (ship: Ship, order: Order, target: Ship) => {
-    if (order === 'rifles') run({ kind: 'rifles', shipId: ship.id, targetId: target.id })
-    else if (order === 'board') run({ kind: 'board', shipId: ship.id, targetId: target.id })
-    else run({ kind: 'broadside', shipId: ship.id, side: order, targetId: target.id })
-  }
+  // The ships the aimed order can be used on (red), or none when no order is aimed.
+  const targets = mine && options && aim ? targetsFor(options, aim) : []
 
+  /** A click on the sea: use the aimed order on a lit-up target, pick a ship, or sail the picked one there. */
   const clickTile = (tile: Tile) => {
     if (busy) return
     const ship = shipAt(battle, tile)
-    const targets = mine && options && aim ? targetsFor(options, aim) : []
-    if (mine && aim && ship && targets.includes(ship)) return runOrder(mine, aim, ship)
+    if (mine && aim && ship && targets.includes(ship)) return run(orderCommand(mine, aim, ship))
     if (ship) return pick(ship.id)
-    if (steering) sailTo(steering, tile)
+    const sail = steering ? sailCommand(battle, steering, arrow, tile) : null
+    if (sail) run(sail)
   }
 
   const pick = (id: string) => {
@@ -132,7 +118,6 @@ export function useNavalControls(battle: NavalBattle, send: (command: NavalComma
     run({ kind: 'endTurn' })
   }
 
-  const targets = mine && options && aim ? targetsFor(options, aim) : []
   return {
     selectedId,
     selected,
@@ -173,6 +158,25 @@ function usePlaybackWhenBoardingEnds(battle: NavalBattle, setPlaying: (events: N
 /** The arrow if it starts on the ship's tile; otherwise (a new ship, or it has just sailed a leg) a fresh arrow at its bow. */
 function arrowStartingOn(arrow: Tile[], ship: Ship): Tile[] {
   return arrow.length > 0 && sameTile(arrow[0], ship.tile) ? arrow : [ship.tile]
+}
+
+/**
+ * The order to sail along the arrow, if it ends on the tile. Otherwise (a tap with no
+ * mouse moving first) it tries growing the arrow to the tile, and failing that takes
+ * the shortest course there from the ship. Null when the ship can't get there.
+ */
+function sailCommand(battle: NavalBattle, ship: Ship, arrow: Tile[], tile: Tile): NavalCommand | null {
+  const grown = nextShipArrow(battle, ship, arrowStartingOn(arrow, ship), tile)
+  const endsThere = sameTile(grown[grown.length - 1], tile)
+  const path = endsThere ? grown : shipReachable(battle, ship).get(tileKey(tile))
+  return path && path.length > 1 ? { kind: 'move', shipId: ship.id, path } : null
+}
+
+/** The command for an order button used on a target: rifles, boarding, or a broadside from one side. */
+function orderCommand(ship: Ship, order: Order, target: Ship): NavalCommand {
+  if (order === 'rifles') return { kind: 'rifles', shipId: ship.id, targetId: target.id }
+  if (order === 'board') return { kind: 'board', shipId: ship.id, targetId: target.id }
+  return { kind: 'broadside', shipId: ship.id, side: order, targetId: target.id }
 }
 
 /** The targets for an order, from the ship's options. */

@@ -1,0 +1,71 @@
+/* The page itself: the dark background, the centred column, the header (title, save bar) and the panel each screen sits in. */
+
+* { box-sizing: border-box; }
+
+/* Always leave room for the scrollbar, so a long screen and a short one put everything in the same place. */
+html { scrollbar-gutter: stable; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+.page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 48px 20px;
+}
+
+/*
+ * The header (title, save bar, tabs) is always the same width and centred, even on
+ * screens that make the page wider (the map and battles), so the tab buttons never move
+ * when you switch screens. Info and Settings sit in its top right corner.
+ */
+.header { position: relative; max-width: 820px; margin: 0 auto; }
+.corner-tabs { position: absolute; top: 0; right: 0; display: flex; gap: 8px; }
+/* On a narrow screen there's no room beside the title, so they sit above it instead. */
+@media (max-width: 640px) {
+  .corner-tabs { position: static; justify-content: flex-end; margin-bottom: 8px; }
+}
+
+.header h1 {
+  margin: 0 0 16px;
+  font-size: clamp(32px, 6vw, 48px);
+  color: var(--teal);
+  font-family: ui-monospace, monospace;
+}
+
+.panel {
+  padding: 24px;
+  background: var(--card);
+  border: 2px solid var(--edge);
+  border-radius: 6px;
+}
+
+.panel h2 { margin: 0 0 16px; color: var(--teal); }
+
+/*
+ * Each screen's pixel-art scene behind its panel (drawn by scripts/draw-screen-backgrounds.mjs,
+ * or a custom PNG). A dark tint sits on top so text stays easy to read, and the
+ * scene keeps its hard pixel edges when stretched. The cards inside get a little
+ * tint of their own so they stand out from the scene.
+ * The scene is as wide as the panel and keeps its shape, at the top. (Stretching it to
+ * cover the whole panel blew it up huge on long pages like Info, where it showed only
+ * big coloured stripes of the bookshelf that lined up with nothing.)
+ */
+.screen-art > .panel {
+  background:
+    linear-gradient(rgba(11, 19, 21, 0.8), rgba(11, 19, 21, 0.8)),
+    var(--screen-art) center top / 100% auto no-repeat,
+    var(--card);
+  image-rendering: pixelated;
+}
+.screen-art .shop-card { background: rgba(11, 19, 21, 0.55); }
+
+/* The saving line under the title: signed in with Google or not. */
+.save-bar { margin: -8px 0 12px; font-size: 14px; color: var(--soft); }
+.save-bar a.small-button { display: inline-block; text-decoration: none; }
+.save-bar-error { color: #f87171; }

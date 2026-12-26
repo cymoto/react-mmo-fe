@@ -1,0 +1,60 @@
+/* Money: coin counts on Home (CoinDisplay.tsx) and money inside a line of text (MoneyText.tsx). */
+
+/* Coin counts, one row per coin. */
+.coins {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.coin-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+}
+
+.coin {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.4);
+  flex-shrink: 0;
+}
+
+.coin-gold { background: #f5c542; }
+.coin-silver { background: #c9d1d6; }
+.coin-bronze { background: #c07a3a; }
+.coin-copper { background: #b4532a; }
+/* A gem (onyx and up) is a pixel picture instead of a dot: square, no border, kept crisp when scaled up. */
+.coin.gem {
+  border: none;
+  border-radius: 0;
+  image-rendering: pixelated;
+}
+
+/* Money in a line of text (MoneyText.tsx): each tier with a small coin or gem the size of the letters. */
+.money-part { white-space: nowrap; }
+.money-part + .money-part { margin-left: 0.4em; }
+.money-text .coin {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border-width: 1px;
+  vertical-align: -0.15em;
+}
+.money-text .coin.gem { border: none; }
+
+.coin-count {
+  font-family: ui-monospace, monospace;
+  font-size: 22px;
+  font-weight: 700;
+  min-width: 2ch;
+}
+
+.coin-name { color: var(--soft); }

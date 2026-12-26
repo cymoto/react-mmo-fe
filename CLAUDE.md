@@ -4,7 +4,7 @@
 - Add plenty of plain comments so someone new to React and game code (but who knows programming) can follow along.
 - Use TDD for game rules (every folder in `src/` except `src/ui/`): write the failing test first. Visuals don't need tests.
 - Game rules stay pure: `applyAction(state, action)`, no React, timers, `Math.random` or `Date.now()` outside `src/ui/`.
-- Keep the black and teal look (colors in `src/index.css`).
+- Keep the black and teal look (colors in `src/index.css`; each screen's rules are in a `.css` file beside its code, imported in order by `src/index.css`).
 - Build one phase of the plan at a time, and wait for the go-ahead before the next phase.
 - Tests go in a `tests/` folder beside the files they test: `src/battle/attacks/combat.ts` is tested by `src/battle/attacks/tests/combat.test.ts`.
 - Run `npm test` and `npm run build` before pushing.

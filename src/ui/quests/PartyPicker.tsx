@@ -1,0 +1,77 @@
+/**
+ * Who goes on the next quest (see QuestScreen.tsx): your own character, who always goes,
+ * and a button per adventurer to pick up to MAX_PARTY of the others. The picks are
+ * screen state kept by the quest board; the rules only hear about them when Start is pressed.
+ */
+import type { Adventurer } from '../../heroes/adventurers'
+import { MAX_PARTY } from '../../quests/questRun'
+import { classNames } from '../shared/classNames'
+import { HeroPortrait } from '../shared/HeroPortrait'
+import { PlayerHeroTag } from '../shared/PlayerHeroTag'
+import { togglePick } from './partyPicks'
+
+/** Your own character, who goes on every quest: shown pressed in, and it can't be taken out. */
+export function AlwaysGoing({ you }: { you: Adventurer }) {
+  return (
+    <>
+      <h3 className="section-title">Going on every quest</h3>
+      <div className="button-row party-picker">
+        <button type="button" className="small-button small-button-picked" aria-pressed disabled>
+          <HeroPortrait adventurer={you} />
+          {you.name} (level {you.level})
+          <PlayerHeroTag />
+        </button>
+      </div>
+    </>
+  )
+}
+
+/** Buttons to pick up to MAX_PARTY (8) adventurers for the party, on top of your own character. The order they are picked in doesn't matter. */
+export function PartyPicker({
+  adventurers,
+  party,
+  onChange,
+}: {
+  adventurers: Adventurer[]
+  party: string[]
+  onChange: (party: string[]) => void
+}) {
+  const isFull = party.length >= MAX_PARTY
+  return (
+    <>
+      <h3 className="section-title">
+        Party ({party.length} of {MAX_PARTY}, plus you)
+      </h3>
+      <p className="shop-detail">Pick who goes.</p>
+      <div className="button-row party-picker">
+        {adventurers.map((adventurer) => (
+          <PickButton
+            key={adventurer.id}
+            adventurer={adventurer}
+            isPicked={party.includes(adventurer.id)}
+            partyFull={isFull}
+            onToggle={() => onChange(togglePick(party, adventurer.id))}
+          />
+        ))}
+      </div>
+    </>
+  )
+}
+
+/** One adventurer's button in the party picker: pressed in (highlighted) while they're picked. */
+function PickButton(props: { adventurer: Adventurer; isPicked: boolean; partyFull: boolean; onToggle: () => void }) {
+  const { adventurer, isPicked, partyFull, onToggle } = props
+  return (
+    <button
+      type="button"
+      className={classNames('small-button', isPicked && 'small-button-on')}
+      aria-pressed={isPicked}
+      // A full party can't take more, but you can still take someone out.
+      disabled={!isPicked && partyFull}
+      onClick={onToggle}
+    >
+      <HeroPortrait adventurer={adventurer} />
+      {adventurer.name} (level {adventurer.level})
+    </button>
+  )
+}

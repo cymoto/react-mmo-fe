@@ -37,7 +37,7 @@ export function App() {
         <SaveBar cloud={game.cloud} />
         <TabBar current={screen} onPick={setScreen} unreadMail={unreadCount(game.state.mail)} />
       </header>
-      {/* The screen's pixel-art scene sits behind its panel (see index.css, .screen-art). */}
+      {/* The screen's pixel-art scene sits behind its panel (see .screen-art in src/ui/page.css). */}
       <div className="screen-art" style={screenArtStyle(screen)}>
         <CurrentScreen screen={screen} game={game} onPick={setScreen} />
       </div>
@@ -62,7 +62,7 @@ function NewGamePage({ game }: { game: Game }) {
 
 /**
  * Hands the screen's background picture to the CSS as a custom property (a CSS
- * variable), which index.css then layers under a dark tint behind the panel.
+ * variable), which page.css then layers under a dark tint behind the panel.
  */
 function screenArtStyle(screen: ScreenName): CSSProperties {
   // TypeScript doesn't know about made-up CSS properties like --screen-art, hence the cast.

@@ -11,7 +11,7 @@
  *
  * It's drawn inside the board, so it's placed by percent like the units (see
  * popupPlacement in actionPopup.ts) and scrolls with a wide board. Its look is
- * `.action-popup` in index.css.
+ * `.action-popup` in actionPopup.css.
  */
 import type { CSSProperties } from 'react'
 import type { Battle } from '../../battle/battleState'

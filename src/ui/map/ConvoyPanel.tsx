@@ -10,7 +10,7 @@ import type { WorldMap } from '../../map/worldMap'
 import { secondsUntil, secondsUntilNextConvoy } from '../shared/text/countdowns'
 import { formatDuration } from '../shared/text/formatDuration'
 import { TroopCountIcons } from '../shared/TroopPicture'
-import { convoyOrigin } from './convoyText'
+import { convoyOrigin } from './text/convoyText'
 import { CarriedAmounts } from './HeldAmounts'
 
 export function ConvoyPanel({ convoy, map, onClose }: { convoy: Convoy; map: WorldMap; onClose: () => void }) {

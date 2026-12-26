@@ -9,7 +9,7 @@ Don't edit them by hand: run `node scripts/draw-screen-backgrounds.mjs` after ch
 
 The code that picks each screen's picture is `src/ui/art/screenBackgrounds.ts` (and
 `backgroundFiles.ts` beside it, which lists your custom PNGs). The tint and sizing are
-`.screen-art` in `src/index.css`. The fight card's backgrounds aren't here: it uses the
+`.screen-art` in `src/ui/page.css`. The fight card's backgrounds aren't here: it uses the
 battle tile it's on (`public/art/tiles/`).
 
 ## Using your own picture

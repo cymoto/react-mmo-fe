@@ -124,7 +124,7 @@ function EffectCard({ entry }: { entry: EffectAnimation }) {
 /**
  * The effect's sheet, sized so the box shows one frame, sliding sideways in
  * as many jumps (steps) as the sheet has frames. Uses the same sprite-frames
- * keyframes as the characters (see index.css).
+ * keyframes as the characters (sprite-frames in shared/sprites.css).
  */
 function effectStyle(entry: EffectAnimation): CSSProperties {
   const { frames, size } = entry.effect

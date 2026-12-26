@@ -168,52 +168,15 @@ export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle
   const targets = targetIds(battle, mode, selected)
   const { aiming, aimable, aimHits, hovered } = aimingInfo(battle, mode, selected)
 
-  /** Casts the aimed spell at the tile if it can go there (after the casting game), and otherwise stays aiming. */
-  const aimAt = (unit: BattleUnit, spell: SpellId, tile: Tile) => {
-    if (!canCastAt(battle, unit, spell, tile)) return
-    if (!cards.startAimedCastCard(unit, spell, tile)) send(castAtCommand(unit.id, spell, tile))
-    setMode(idle())
-  }
-
-  /** Uses a move on a unit: a quick-time card first when the move has one, and otherwise (a miracle) straight away. */
-  const actOn = (unit: BattleUnit, move: Move, target: BattleUnit) => {
-    if (!cards.startCardFor(unit, move, target)) send(moveCommand(unit, move, target))
-    setMode(idle())
-  }
-
-  /** Does what decideClick said a click means. */
-  const carryOut = (command: ClickCommand) => {
-    switch (command.kind) {
-      case 'aim':
-        return aimAt(command.unit, command.spell, command.tile)
-      case 'walk':
-        // Sends the move, then shows the adventurer walking along the route.
-        send(walkCommand(command.unit.id, command.tile))
-        return setMode({ kind: 'walking', unit: command.unit.id, path: command.route, step: 0 })
-      case 'use':
-        return actOn(command.unit, command.move, command.target)
-      case 'inspect':
-        return setInspectedId(command.enemyId)
-      case 'pick':
-        return setMode(startMoving(command.unit))
-      case 'letGo':
-        return setMode(idle())
-      case 'ignore':
-        return
-    }
-  }
+  // What each click and step back sends to the rules, and the mode it moves on to.
+  const carryOut = clickCarrier({ battle, cards, send, setMode, inspect: setInspectedId })
+  const goBack = backStepper(send, setMode)
 
   /** Changes the mode when there's a change to make (null means nothing changes). */
   const changeMode = (next: Mode | null) => {
     if (next) setMode(next)
   }
 
-  /** Goes to the mode a step back says, first asking the rules to undo the walk when it says to. */
-  const goBack = (step: ReturnType<typeof stepBack>) => {
-    if (!step) return
-    if (step.cancelMoveOf) send(cancelMoveCommand(step.cancelMoveOf))
-    setMode(step.next)
-  }
   const range = shownRange(battle, mode, selected)
   const buttons = menuButtons(battle, mode, selected, send, setMode)
   const previewMove = (move: Move | null) => setMode(previewing(mode, move))
@@ -254,12 +217,68 @@ export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle
       send(endTurnCommand())
       setMode(idle())
     },
+    // The casting, aiming and strike cards, and what each sends once its game is done.
     casting: cards.casting,
     finishCast: cards.finishCast,
     shot: cards.shot,
     finishShot: cards.finishShot,
     strike: cards.strike,
     finishStrike: cards.finishStrike,
+  }
+}
+
+/** What carrying out a click needs: the battle, the quick-time cards, and ways to send a command, change the mode and show an enemy's info. */
+interface ClickDoers {
+  battle: Battle
+  cards: QuickTimeCards
+  send: SendBattleAction
+  setMode: (mode: Mode) => void
+  inspect: (enemyId: string) => void
+}
+
+/** Makes the function that does what decideClick said a click means: sends it to the rules (or puts up its card first) and moves the mode on. */
+function clickCarrier({ battle, cards, send, setMode, inspect }: ClickDoers): (command: ClickCommand) => void {
+  /** Casts the aimed spell at the tile if it can go there (after the casting game), and otherwise stays aiming. */
+  const aimAt = (unit: BattleUnit, spell: SpellId, tile: Tile) => {
+    if (!canCastAt(battle, unit, spell, tile)) return
+    if (!cards.startAimedCastCard(unit, spell, tile)) send(castAtCommand(unit.id, spell, tile))
+    setMode(idle())
+  }
+
+  /** Uses a move on a unit: a quick-time card first when the move has one, and otherwise (a miracle) straight away. */
+  const actOn = (unit: BattleUnit, move: Move, target: BattleUnit) => {
+    if (!cards.startCardFor(unit, move, target)) send(moveCommand(unit, move, target))
+    setMode(idle())
+  }
+
+  return (command) => {
+    switch (command.kind) {
+      case 'aim':
+        return aimAt(command.unit, command.spell, command.tile)
+      case 'walk':
+        // Sends the move, then shows the adventurer walking along the route.
+        send(walkCommand(command.unit.id, command.tile))
+        return setMode({ kind: 'walking', unit: command.unit.id, path: command.route, step: 0 })
+      case 'use':
+        return actOn(command.unit, command.move, command.target)
+      case 'inspect':
+        return inspect(command.enemyId)
+      case 'pick':
+        return setMode(startMoving(command.unit))
+      case 'letGo':
+        return setMode(idle())
+      case 'ignore':
+        return
+    }
+  }
+}
+
+/** Makes the function that goes to the mode a step back says, first asking the rules to undo the walk when it says to. */
+function backStepper(send: SendBattleAction, setMode: (mode: Mode) => void): (step: ReturnType<typeof stepBack>) => void {
+  return (step) => {
+    if (!step) return
+    if (step.cancelMoveOf) send(cancelMoveCommand(step.cancelMoveOf))
+    setMode(step.next)
   }
 }
 

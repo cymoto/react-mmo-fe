@@ -28,11 +28,11 @@ import type { ReactNode } from 'react'
 import type { Battle } from '../../battle/battleState'
 import type { NavalCommand } from '../../naval/commands'
 import type { NavalBattle } from '../../naval/navalBattle'
-import { EventPlayback } from './EventPlayback'
-import { SeaBoard } from './SeaBoard'
+import { EventPlayback } from './playback/EventPlayback'
+import { SeaBoard } from './board/SeaBoard'
 import { ShipPanel } from './ShipPanel'
-import { useKnockedOutWalls } from './useKnockedOutWalls'
-import { useNavalControls } from './useNavalControls'
+import { useKnockedOutWalls } from './board/useKnockedOutWalls'
+import { useNavalControls, type NavalControls } from './useNavalControls'
 
 interface NavalBattleViewProps {
   battle: NavalBattle
@@ -72,28 +72,35 @@ export function NavalBattleView({ battle, send, deckView }: NavalBattleViewProps
         >
           {playing.length > 0 && <EventPlayback key={playing.length} event={playing[0]} sea={battle.sea} onDone={controls.nextEvent} />}
         </SeaBoard>
-        <div className="naval-side">
-          {controls.selected ? (
-            <ShipPanel
-              ship={controls.selected}
-              options={controls.options}
-              aim={controls.aim}
-              busy={controls.busy}
-              onOrder={controls.giveOrder}
-              onCancelAim={controls.cancelAim}
-              onFinish={controls.finishShip}
-            />
-          ) : (
-            <p className="shop-detail">Click one of your ships (teal flag) to give it orders, or an enemy ship (red flag) to see it.</p>
-          )}
-          <div className="button-row">
-            <button type="button" className="buy-button" data-testid="naval-end-turn" disabled={controls.busy} onClick={controls.endTurn}>
-              End turn
-            </button>
-          </div>
-        </div>
+        <SidePanel controls={controls} />
       </div>
       <NavalLog lines={battle.log} />
+    </div>
+  )
+}
+
+/** Beside the sea: the picked ship's panel (or how to pick one) and End turn. */
+function SidePanel({ controls }: { controls: NavalControls }) {
+  return (
+    <div className="naval-side">
+      {controls.selected ? (
+        <ShipPanel
+          ship={controls.selected}
+          options={controls.options}
+          aim={controls.aim}
+          busy={controls.busy}
+          onOrder={controls.giveOrder}
+          onCancelAim={controls.cancelAim}
+          onFinish={controls.finishShip}
+        />
+      ) : (
+        <p className="shop-detail">Click one of your ships (teal flag) to give it orders, or an enemy ship (red flag) to see it.</p>
+      )}
+      <div className="button-row">
+        <button type="button" className="buy-button" data-testid="naval-end-turn" disabled={controls.busy} onClick={controls.endTurn}>
+          End turn
+        </button>
+      </div>
     </div>
   )
 }

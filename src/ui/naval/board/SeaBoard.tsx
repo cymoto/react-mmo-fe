@@ -1,0 +1,122 @@
+/**
+ * The sea board: a grid of water tiles, rocks and ships.
+ *
+ * Each tile is a button (so it can be clicked or picked with the keyboard).
+ * Highlights: teal tiles are where the picked ship can sail, red outlines are
+ * targets for the order being aimed, and a faint orange band shows where a
+ * broadside reaches. Ships are drawn with the picture for their facing and a
+ * small flag in their side's colour (teal for yours, red for the enemy's).
+ * Each ship is drawn with its kind's own picture (a Transport, an Escort, a
+ * pirate Raider...). At a port raid the far-left column is the port's beach
+ * wall: stone wall tiles, with the wall cannons standing on some of them, and a
+ * broken cannon where one was knocked out.
+ * The gold arrow (the same one as on the battle grid) shows the course the
+ * picked ship will sail; it follows the mouse through onHover.
+ *
+ * `children` are drawn over the whole board (the cannon shots and the rifle
+ * card), in a layer the same size as the board.
+ */
+import type { CSSProperties, ReactNode } from 'react'
+import { everyTile, sameTile, tileKey, type Tile } from '../../../battle/grid'
+import { inBroadside } from '../../../naval/cannons'
+import { shipAt, type NavalBattle } from '../../../naval/navalBattle'
+import { isBeach } from '../../../naval/sea'
+import { isWallCannon } from '../../../naval/shipKinds'
+import { hasAnythingLeft, shipOptions } from '../../../naval/shipOptions'
+import type { Broadside, Ship } from '../../../naval/ships'
+import { PathArrow } from '../../battle/board/PathArrow'
+import { classNames } from '../../shared/classNames'
+import { NavalArt } from './NavalArt'
+import { NAVAL_ART, shipPicture } from './navalArt'
+
+interface SeaBoardProps {
+  battle: NavalBattle
+  selectedId: string | null
+  reachable: Tile[]
+  targets: Ship[]
+  /** The broadside being aimed, to shade the tiles it reaches. */
+  band: { ship: Ship; side: Broadside } | null
+  /** The gold arrow's tiles, starting on the picked ship's tile (fewer than 2 tiles: nothing drawn). */
+  arrow: Tile[]
+  onTile: (tile: Tile) => void
+  /** The mouse moved onto a tile (or the keyboard focused it), so the arrow can follow. */
+  onHover: (tile: Tile) => void
+  /** Beach wall tiles whose wall cannon was knocked out (drawn as a broken cannon). Left out: none. */
+  knockedOut?: Tile[]
+  children?: ReactNode
+}
+
+export function SeaBoard({ battle, selectedId, reachable, targets, band, arrow, onTile, onHover, knockedOut = [], children }: SeaBoardProps) {
+  const { sea } = battle
+  // everyTile wants a land map's shape; the sea has the same cols and rows, and no terrain lists.
+  const tiles = everyTile({ cols: sea.cols, rows: sea.rows, walls: [], lakes: [], forests: [] })
+  const reachableKeys = new Set(reachable.map(tileKey))
+  return (
+    // The outer box scrolls sideways when the board is wider than the screen (see naval.css).
+    <div className="naval-board-scroll">
+      <div className="naval-board" style={{ '--sea-cols': sea.cols } as CSSProperties}>
+        {tiles.map((tile) => {
+          const ship = shipAt(battle, tile)
+          const rock = sea.rocks.some((other) => sameTile(other, tile))
+          const beach = isBeach(sea, tile)
+          const broken = !ship && knockedOut.some((other) => sameTile(other, tile))
+          return (
+            <button
+              key={tileKey(tile)}
+              type="button"
+              className={classNames(
+                'naval-tile',
+                rock && 'naval-rock',
+                beach && 'naval-beach',
+                reachableKeys.has(tileKey(tile)) && 'naval-tile-reachable',
+                band && inBroadside(band.ship, band.side, tile) && 'naval-tile-band',
+                ship && targets.includes(ship) && 'naval-tile-target',
+                ship && ship.id === selectedId && 'naval-tile-selected',
+              )}
+              aria-label={tileLabel(tile, ship, rock, beach)}
+              // For the smoke tests (see smoke/README.md): where the tile is and whether the picked ship can sail there.
+              data-testid="sea-tile"
+              data-x={tile.x}
+              data-y={tile.y}
+              data-reachable={reachableKeys.has(tileKey(tile))}
+              data-target={Boolean(ship && targets.includes(ship))}
+              onClick={() => onTile(tile)}
+              onPointerEnter={() => onHover(tile)}
+              onFocus={() => onHover(tile)}
+            >
+              {ship && <ShipOnBoard battle={battle} ship={ship} />}
+              {broken && <NavalArt src={NAVAL_ART.wallCannonDown} className="naval-ship-art naval-wall-down" fallback="naval-ship-box" alt="" />}
+            </button>
+          )
+        })}
+        <PathArrow path={arrow} cols={sea.cols} rows={sea.rows} />
+        <div className="naval-overlay">{children}</div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * A ship's picture (its kind's, for its facing), its side's flag, and a thin hull bar. Your ships
+ * with nothing left to do are dimmed. A wall cannon gets no flag: it's always yours, on the wall.
+ */
+function ShipOnBoard({ battle, ship }: { battle: NavalBattle; ship: Ship }) {
+  const spent = ship.side === 'player' && !hasAnythingLeft(shipOptions(battle, ship))
+  return (
+    <span className={classNames('naval-ship', `naval-ship-${ship.side}`, spent && 'naval-ship-spent')} data-testid="sea-ship" data-side={ship.side}>
+      <NavalArt src={shipPicture(ship)} className="naval-ship-art" fallback={`naval-ship-box naval-facing-${ship.facing}`} />
+      {!isWallCannon(ship) && <span className="naval-flag" />}
+      <span className="naval-hull-bar">
+        <span style={{ width: `${(ship.hull / ship.maxHull) * 100}%` }} />
+      </span>
+    </span>
+  )
+}
+
+function tileLabel(tile: Tile, ship: Ship | undefined, rock: boolean, beach: boolean): string {
+  const where = `${tile.x + 1},${tile.y + 1}`
+  if (ship && isWallCannon(ship)) return `${ship.name} on the beach wall at ${where}`
+  if (ship) return `${ship.name} (${ship.side === 'player' ? 'yours' : 'enemy'}) at ${where}, facing ${ship.facing}`
+  if (beach) return `Beach wall at ${where}`
+  return rock ? `Rock at ${where}` : `Water at ${where}`
+}

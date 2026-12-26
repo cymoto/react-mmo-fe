@@ -149,7 +149,7 @@ export function aimTimeUp(elapsedMs: number, limitMs: number): boolean {
   return elapsedMs >= limitMs
 }
 
-/** The target's picture is 6 wide and 7 tall (the .fighter box in index.css), so one width is 6/7 of its height. */
+/** The target's picture is 6 wide and 7 tall (the .fighter box in fightCard/fightCard.css), so one width is 6/7 of its height. */
 const WIDTH_PER_HEIGHT = 6 / 7
 
 /**

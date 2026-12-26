@@ -41,21 +41,21 @@ The shading and outline come from the shared `scripts/pixel-canvas.mjs`.
 
 ## How the battle uses them
 
-`src/ui/naval/navalArt.ts` lists every picture's path (`shipKindArt(kind, facing)` for the ship kinds,
-and `src/ui/naval/tests/navalArt.test.ts` fails if one is missing). A ship is shown with the picture for
+`src/ui/naval/board/navalArt.ts` lists every picture's path (`shipKindArt(kind, facing)` for the ship kinds,
+and `src/ui/naval/board/tests/navalArt.test.ts` fails if one is missing). A ship is shown with the picture for
 the way it last sailed (it can't turn without moving, so after a curved course it faces the
 last step it took; see `src/naval/facing.ts`). `src/ui/naval/naval.css` gives your ships a
 teal glow and the enemy's a red one. The rules are in `src/naval/` and their numbers in
 `src/config/naval.ts` and `src/config/port.ts`; this folder is only the art.
 
-Every ship has a kind (`src/naval/shipKinds.ts`), and the sea board (`src/ui/naval/SeaBoard.tsx`)
+Every ship has a kind (`src/naval/shipKinds.ts`), and the sea board (`src/ui/naval/board/SeaBoard.tsx`)
 draws each ship with `shipPicture(ship)` in `navalArt.ts`, which is `shipKindArt(kind, facing)`:
 `public/art/naval/ships/<kind>-<facing>.svg`. That goes for the playground too (its ships are
 Escorts and Skirmishers unless a kind is picked) and for a ship from an old save with no kind (its
 side's default kind). A port raid's far-left column is the beach wall: every tile there is drawn with
 `beach-wall.svg`, the wall cannons stand on it (`wall-cannon.svg`, no flag), and a knocked-out one is
 drawn as `wall-cannon-down.svg` (`NAVAL_ART` in `navalArt.ts`; the screen remembers which tiles had a
-cannon, see `src/ui/naval/wallCannonTiles.ts`). The Info tab's Ships section and the Port panel's
+cannon, see `src/ui/naval/board/wallCannonTiles.ts`). The Info tab's Ships section and the Port panel's
 Shipyard show each kind's `-right` picture. The plain `ship-<facing>.svg` pictures are no longer drawn
 in battle.
 
@@ -64,14 +64,14 @@ deck and mast tiles are `public/art/tiles/deck.svg` and `mast.svg` (letter grids
 `scripts/gear-art/tiles.mjs`, drawn by `scripts/draw-gear-art.mjs`), and its people are sprite
 sheets in `public/art/sprites/` (the Pirate Captain's own sheet, `scripts/sprites/enemies/pirate-captain.mjs`;
 the pirate riflemen and deckhands in their own armor layers, `scripts/sprites/armor/pirate-*.mjs`).
-The boarding banner over the sea (`src/ui/naval/BoardingBanner.tsx`) says when a boarding starts
+The boarding banner over the sea (`src/ui/naval/playback/BoardingBanner.tsx`) says when a boarding starts
 and how it ended.
 
 ## Swapping in your own art
 
 Save your picture over the file with the same name in `public/art/naval/`.
 Any SVG or PNG works if you keep the name (for a PNG, change the `.svg` in
-`src/ui/naval/navalArt.ts`). Keep the same size, or at least the same shape (a square for the
+`src/ui/naval/board/navalArt.ts`). Keep the same size, or at least the same shape (a square for the
 ships, 160 x 48 for the deck, 24 x 32 for the sailor), so it lines up on the screen.
 Draw the player's ships with white or grey sails, because the screen colours them by side (pirate ships keep their black sails and skull).
 Running `draw-naval-art.mjs` again writes over your files, so don't run it after swapping.

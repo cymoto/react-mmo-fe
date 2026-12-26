@@ -13,7 +13,7 @@ import { eventArt, spellArt } from '../art/art'
 import { GearPicture } from '../shared/GearPicture'
 import { UnitSprite } from '../battle/units/UnitSprite'
 import { TroopPicture } from '../shared/TroopPicture'
-import { shipKindArt } from '../naval/navalArt'
+import { shipKindArt } from '../naval/board/navalArt'
 
 /** Where every picture is drawn from: the top-left tile (any tile works, the figure is drawn on its own). */
 const PICTURE_TILE = { x: 0, y: 0 }

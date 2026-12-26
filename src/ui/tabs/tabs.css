@@ -1,0 +1,47 @@
+/* The tab bar under the title (TabBar.tsx): one button per screen, some in labeled groups. */
+
+/* Tab bar along the top: one button per screen. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  /* Single tabs line up with the bottom row of a group's tabs. */
+  align-items: flex-end;
+  margin-bottom: 24px;
+}
+
+.tab {
+  padding: 8px 16px;
+  background: rgba(20, 184, 166, 0.2);
+  border: 2px solid var(--edge);
+  border-radius: 6px;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tab-active { border-color: var(--teal); color: var(--teal); }
+
+/* A tab's little pixel-art icon (drawn by scripts/draw-tab-icons.mjs), before its name. */
+.tab { display: inline-flex; align-items: center; gap: 6px; }
+.tab-icon { width: 18px; height: 18px; image-rendering: pixelated; flex: none; }
+
+/* A labeled group of tabs (Unit management): a box with its label on top and its tabs inside. */
+.tab-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 6px 6px;
+  border: 2px dashed var(--edge);
+  border-radius: 6px;
+}
+.tab-group-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--soft);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.tab-group-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
