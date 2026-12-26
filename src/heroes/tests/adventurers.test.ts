@@ -53,7 +53,7 @@ describe('newAdventurer', () => {
 
   it('starts with nothing yet: no experience, points, gear, deity or spells', () => {
     expect(fresh).toMatchObject({ experience: 0, skillPoints: 0, attributePoints: 0, deity: null, blessingsBought: 0, spells: [] })
-    expect(fresh.gear).toEqual({ weapon: null, armor: null })
+    expect(fresh.gear).toEqual({ weapon: null, armor: null, amulet: null })
   })
 
   it('has the look it was given', () => {

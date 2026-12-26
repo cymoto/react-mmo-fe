@@ -17,7 +17,7 @@
  * line in the Action list at the bottom, and a case in applyAction.ts.
  */
 import type { AnswerParryAction, AttackUnitAction, CancelMoveAction, CastSpellAction, CastSpellAtAction, EndTurnAction, MoveUnitAction, UsePotionAction, WaitUnitAction } from './battleActions'
-import type { BuyGearAction, EquipGearAction, UnequipGearAction } from './gearActions'
+import type { BuyAmuletAction, BuyGearAction, EquipAmuletAction, EquipGearAction, SetAmuletPointsAction, UnequipAmuletAction, UnequipGearAction } from './gearActions'
 import type { BuyAttributePointAction, ChooseDeityAction, CreateCharacterAction, DismissAdventurerAction, HireRecruitAction, LearnSpellAction, RespecAction, SpendAttributePointAction } from './heroActions'
 import type { AddTestResourcesAction, DismissAwayEarningsAction } from './homeActions'
 import type { AcceptTradeAction, DenyTradeAction, MarkMailReadAction } from './mailActions'
@@ -71,6 +71,10 @@ export type Action =
   | BuyGearAction
   | EquipGearAction
   | UnequipGearAction
+  | BuyAmuletAction
+  | EquipAmuletAction
+  | SetAmuletPointsAction
+  | UnequipAmuletAction
   | BuyAttributePointAction
   | SpendAttributePointAction
   | ChooseDeityAction

@@ -2,21 +2,24 @@
  * The barracks: pick an adventurer, then level them up and change their gear.
  *
  * The first page lists every adventurer. Clicking one opens a page with just
- * them: their weapon and armor slots, then buying and spending attribute
+ * them: their weapon, armor and amulet slots, then buying and spending attribute
  * points and a respec. Clicking a slot opens the gear picker (SlotPicker.tsx):
  * pick a kind (like Melee or Ranged), then Equip a free item from the stash
- * or Buy and equip one right there. Which adventurer and slot are open is
+ * or Buy and equip one right there. The amulet slot opens the amulet picker
+ * (AmuletPicker.tsx), which also asks which stats the amulet's points go into. Which adventurer and slot are open is
  * screen state only (useState), not saved.
  */
 import { useState } from 'react'
 import { findAdventurer, type Adventurer } from '../../heroes/adventurers'
 import { isPlayerHero } from '../../heroes/playerCharacter'
 import { EQUIP_SLOTS, gearInfo, type EquipSlot } from '../../gear/gear'
-import { gearArt } from '../art/art'
+import { amuletArt, gearArt } from '../art/art'
+import { amuletName, describeAmuletPoints, wornAmulet } from '../../gear/amulets'
 import { AdventurerCard } from '../shared/AdventurerCard'
 import { WalletLine } from '../shared/WalletLine'
 import { LevelUpControls } from './LevelUpControls'
 import { SlotPicker } from './SlotPicker'
+import { AmuletPicker } from './AmuletPicker'
 import { NobodyHiredYet } from '../shared/NobodyHiredYet'
 import type { Game } from '../useGame'
 import { classNames } from '../shared/classNames'
@@ -53,13 +56,16 @@ function AdventurerPicker({ game, onPick }: { game: Game; onPick: (id: string) =
   )
 }
 
+/** A slot on the loadout page: weapon, armor, or the amulet (which has a picker of its own). */
+type LoadoutSlot = EquipSlot | 'amulet'
+
 /**
- * One adventurer: their weapon and armor slots, then levelling up.
- * Clicking a slot opens the gear picker for it under the slots (clicking it again closes it).
+ * One adventurer: their weapon, armor and amulet slots, then levelling up.
+ * Clicking a slot opens its picker under the slots (clicking it again closes it).
  */
 function AdventurerLoadout({ adventurer, game, onBack }: { adventurer: Adventurer; game: Game; onBack: () => void }) {
-  const [openSlot, setOpenSlot] = useState<EquipSlot | null>(null)
-  const toggle = (slot: EquipSlot) => setOpenSlot(openSlot === slot ? null : slot)
+  const [openSlot, setOpenSlot] = useState<LoadoutSlot | null>(null)
+  const toggle = (slot: LoadoutSlot) => setOpenSlot(openSlot === slot ? null : slot)
   return (
     <>
       <button type="button" className="small-button" onClick={onBack}>
@@ -75,8 +81,10 @@ function AdventurerLoadout({ adventurer, game, onBack }: { adventurer: Adventure
         {EQUIP_SLOTS.map((slot) => (
           <SlotButton key={slot} adventurer={adventurer} slot={slot} open={openSlot === slot} onClick={() => toggle(slot)} />
         ))}
+        <AmuletSlotButton adventurer={adventurer} open={openSlot === 'amulet'} onClick={() => toggle('amulet')} />
       </div>
-      {openSlot && <SlotPicker key={openSlot} adventurer={adventurer} slot={openSlot} game={game} onClose={() => setOpenSlot(null)} />}
+      {openSlot === 'amulet' && <AmuletPicker adventurer={adventurer} game={game} onClose={() => setOpenSlot(null)} />}
+      {openSlot && openSlot !== 'amulet' && <SlotPicker key={openSlot} adventurer={adventurer} slot={openSlot} game={game} onClose={() => setOpenSlot(null)} />}
       <h3 className="section-title">Level up</h3>
       <LevelUpControls adventurer={adventurer} game={game} />
     </>
@@ -93,6 +101,21 @@ function SlotButton({ adventurer, slot, open, onClick }: { adventurer: Adventure
         <span className="gear-slot-name">{slot === 'weapon' ? 'Weapon' : 'Armor'}</span>
         <br />
         {item ? gearInfo(item).name : 'empty'}
+      </span>
+    </button>
+  )
+}
+
+/** The amulet slot as a big button, like the others: the amulet's picture, name and where its points go, or "empty". */
+function AmuletSlotButton({ adventurer, open, onClick }: { adventurer: Adventurer; open: boolean; onClick: () => void }) {
+  const amulet = wornAmulet(adventurer)
+  return (
+    <button type="button" className={classNames('gear-slot', open && 'gear-slot-open')} aria-expanded={open} onClick={onClick}>
+      {amulet ? <img className="gear-art" src={amuletArt(amulet.tier)} alt="" /> : <span className="gear-art gear-art-empty" />}
+      <span>
+        <span className="gear-slot-name">Amulet</span>
+        <br />
+        {amulet ? `${amuletName(amulet.tier)} (${describeAmuletPoints(amulet.points)})` : 'empty'}
       </span>
     </button>
   )

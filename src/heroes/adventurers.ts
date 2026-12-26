@@ -25,7 +25,7 @@ export interface Adventurer {
   stats: Stats
   /** The stats they were hired with. A respec at the temple puts stats back to these. */
   startingStats: Stats
-  /** The weapon and armor they're wearing (item ids from gear.ts), or null for an empty slot. */
+  /** The weapon and armor they're wearing (item ids from gear.ts) and their amulet (see gear/amulets.ts), or null for an empty slot. */
   gear: EquippedGear
   /** The god they follow, or null if they haven't picked one yet. */
   deity: DeityId | null
@@ -52,7 +52,7 @@ export function newAdventurer(id: string, name: string, stats: Stats, look: Hero
     stats,
     // A respec puts stats back to these, so they start as the stats they were hired with.
     startingStats: stats,
-    gear: { weapon: null, armor: null },
+    gear: { weapon: null, armor: null, amulet: null },
     deity: null,
     blessingsBought: 0,
     spells: [],

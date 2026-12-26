@@ -14,7 +14,7 @@ import { isEnemyKind } from '../../config/enemies'
 import type { TroopCounts } from '../../config/troops'
 import { SeededDice } from '../../core/random'
 import type { Adventurer } from '../../heroes/adventurers'
-import { maxHp } from '../../heroes/stats'
+import { heroMaxHp } from '../../gear/gear'
 import { addLog, startingBattle, unitAt, withResult, type Battle } from '../battleState'
 import { ambushStartTiles, gateTiles, insideTiles, tilesNearestTo } from '../garrison/fightMaps'
 import { createAmbushBattle, createDefenseBattle, type FightSetup } from '../garrison/fightSetups'
@@ -98,7 +98,7 @@ function challengeRatingOf(setup: PlaygroundSetup): number {
 
 /** A hero as a battle unit at full HP, built just like a real quest's (unitFromAdventurer). */
 function heroUnit(adventurer: Adventurer, tile: Tile): BattleUnit {
-  return unitFromAdventurer(adventurer, maxHp(adventurer.stats, adventurer.level), {}, tile)
+  return unitFromAdventurer(adventurer, heroMaxHp(adventurer), {}, tile)
 }
 
 /** The heroes on the first of these tiles, in order. Heroes past the last tile stay out. */

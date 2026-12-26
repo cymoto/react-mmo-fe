@@ -8,6 +8,7 @@ import { BOSS_WEAPON_ART, ENEMIES } from '../../config/enemies'
 import type { SpellId } from '../../battle/magic/spells'
 import type { StructureKind } from '../../battle/units'
 import type { GearId } from '../../gear/gear'
+import type { AmuletTier } from '../../gear/amulets'
 import type { BanditArmorId } from '../../config/banditArmor'
 import type { TroopOutfitId } from '../../config/troopOutfits'
 import type { MoneyTierId } from '../../config/money'
@@ -19,6 +20,11 @@ export function gemArt(id: MoneyTierId): string {
 
 export function gearArt(id: GearId): string {
   return `/art/gear/${id}.svg`
+}
+
+/** An amulet's shop picture, like /art/gear/amulet-gold.svg (drawn by scripts/draw-amulet-art.mjs). Amulets have no battle sprite. */
+export function amuletArt(tier: AmuletTier): string {
+  return `/art/gear/amulet-${tier}.svg`
 }
 
 /** A bandit armor's still picture (bandit armor is never sold, so it isn't in gear/). */

@@ -47,7 +47,7 @@ describe('createCharacter', () => {
     const game = createCharacter(newGame(), makeAction())
     const hero = playerHero(game)!
     expect(hero).toMatchObject({ name: 'Rook', look: LOOK, level: 1, experience: 0, deity: null, spells: [] })
-    expect(hero.gear).toEqual({ weapon: null, armor: null })
+    expect(hero.gear).toEqual({ weapon: null, armor: null, amulet: null })
     expect(hero.stats).toEqual(spentStats())
     expect(hero.startingStats).toEqual(spentStats())
     expect(game.adventurers).toContain(hero)

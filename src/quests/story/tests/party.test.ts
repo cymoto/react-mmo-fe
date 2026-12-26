@@ -17,6 +17,13 @@ describe('partyMembers', () => {
     expect(second.stats.strength).toBe(8)
   })
 
+  it('counts the points of the amulet a member wears, in their stats and their most HP', () => {
+    const withAmulet = { ...bram, gear: { weapon: null, armor: null, amulet: { tier: 'silver' as const, points: { toughness: 3 } } } }
+    const [member] = partyMembers(makeTestContext([withAmulet]))
+    expect(member.stats.toughness).toBe(4)
+    expect(member.maxHp).toBeGreaterThan(partyMembers(makeTestContext([bram]))[0].maxHp)
+  })
+
   it('never lets a stat drop below 0', () => {
     const ctx = makeTestContext([mira])
     ctx.run.statBonus = { a1: { faith: -20 } }

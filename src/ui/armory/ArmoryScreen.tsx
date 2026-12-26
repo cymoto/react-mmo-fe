@@ -6,10 +6,11 @@ import { GEAR_SECTIONS, gearInSection } from '../../gear/storeSections'
 import { GearItemDetails } from '../shared/GearItemDetails'
 import type { Game } from '../useGame'
 import { WalletLine } from '../shared/WalletLine'
+import { AmuletsForSale } from './AmuletsForSale'
 
 /**
  * The armory: buy weapons and armor, in sections (melee weapons, ranged
- * weapons, armor). Each item says how many you own and how many of those are
+ * weapons, armor), and amulets (AmuletsForSale.tsx). Each item says how many you own and how many of those are
  * being worn. Bought items wait in the stash until you put them on someone
  * in the Barracks.
  */
@@ -22,6 +23,7 @@ export function ArmoryScreen({ game }: { game: Game }) {
       {GEAR_SECTIONS.map((section) => (
         <StoreSection key={section.id} title={section.title} items={gearInSection(section.id)} game={game} />
       ))}
+      <AmuletsForSale game={game} />
     </section>
   )
 }

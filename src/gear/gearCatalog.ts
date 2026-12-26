@@ -10,6 +10,7 @@ import type { Adventurer } from '../heroes/adventurers'
 import { ARMOR, ARMOR_WEIGHTS } from '../config/armor'
 import { WEAPONS } from '../config/weapons'
 import { meetsStatNeeds } from '../heroes/stats'
+import { statsWithAmulet } from './amulets'
 import type { ArmorWeight, EquipSlot, GearId, GearInfo } from './gear'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
@@ -44,9 +45,12 @@ export function gearPrice(id: GearId): number {
   return gearInfo(id).price
 }
 
-/** True if every stat the item needs is high enough on this adventurer (their own stats, before gear). */
+/**
+ * True if every stat the item needs is high enough on this adventurer: their own stats
+ * plus their amulet's points (but not what robes raise or armor takes away).
+ */
 export function meetsNeeds(adventurer: Adventurer, id: GearId): boolean {
-  return meetsStatNeeds(adventurer.stats, gearInfo(id).needs)
+  return meetsStatNeeds(statsWithAmulet(adventurer), gearInfo(id).needs)
 }
 
 /** How much Agility armor of this weight takes away while worn. */

@@ -2,16 +2,18 @@ import type { KeyboardEvent, ReactNode } from 'react'
 import type { Adventurer } from '../../heroes/adventurers'
 import { DEITIES } from '../../heroes/deities'
 import { SPELLS } from '../../battle/magic/spells'
-import { gearInfo, type GearId } from '../../gear/gear'
+import { gearInfo, heroMaxHp, type GearId } from '../../gear/gear'
+import { amuletName, amuletStatBonus, statsWithAmulet, wornAmulet } from '../../gear/amulets'
 import { adventurerLayers } from '../../sprites/unitSprites'
 import { SpriteFigure } from '../battle/units/SpriteFigure'
-import { maxDivinity, maxHp, maxMp, STAT_INFO, STAT_NAMES } from '../../heroes/stats'
+import { maxDivinity, maxMp, STAT_INFO, STAT_NAMES } from '../../heroes/stats'
 import { HeroPortrait } from './HeroPortrait'
 import { PlayerHeroTag } from './PlayerHeroTag'
 import { classNames } from './classNames'
 
 /**
- * One adventurer as a card: their portrait, name, level, HP/MP/Divinity and the six stats.
+ * One adventurer as a card: their portrait, name, level, HP/MP/Divinity and the six stats
+ * (with their amulet's points shown beside each stat and counted in HP, MP and Divinity).
  * `children` is whatever goes at the bottom, like a Hire or Dismiss button,
  * so the inn and the roster can share this card.
  * `showGearArt` puts the hero standing in their weapon and armor next to their name
@@ -73,12 +75,12 @@ function clickableProps(onClick?: () => void) {
   }
 }
 
-/** HP, MP and Divinity, worked out from the stats. */
+/** HP, MP and Divinity, worked out from the stats (with the amulet's points added). */
 function Pools({ adventurer }: { adventurer: Adventurer }) {
-  const { stats, level } = adventurer
+  const stats = statsWithAmulet(adventurer)
   return (
     <dl className="pools">
-      <Pool label="HP" value={maxHp(stats, level)} />
+      <Pool label="HP" value={heroMaxHp(adventurer)} />
       <Pool label="MP" value={maxMp(stats)} />
       <Pool label="Divinity" value={maxDivinity(stats)} />
     </dl>
@@ -94,14 +96,21 @@ function Pool({ label, value }: { label: string; value: number }) {
   )
 }
 
-/** The six stats in a small grid. Hovering a stat shows what it does. */
+/**
+ * The six stats in a small grid. Hovering a stat shows what it does.
+ * Points from their amulet show after the stat in teal, like "3 +2".
+ */
 function StatGrid({ adventurer }: { adventurer: Adventurer }) {
+  const fromAmulet = amuletStatBonus(adventurer)
   return (
     <dl className="stat-grid">
       {STAT_NAMES.map((name) => (
         <div key={name} className="stat" title={`${STAT_INFO[name].label}: ${STAT_INFO[name].does}`}>
           <dt>{STAT_INFO[name].short}</dt>
-          <dd>{adventurer.stats[name]}</dd>
+          <dd>
+            {adventurer.stats[name]}
+            {(fromAmulet[name] ?? 0) > 0 && <span className="stat-bonus" title="From their amulet"> +{fromAmulet[name]}</span>}
+          </dd>
         </div>
       ))}
     </dl>
@@ -135,10 +144,11 @@ function UnspentPoints({ adventurer }: { adventurer: Adventurer }) {
 /** What they're wearing, who they follow and what they've learned. Hidden until there's something to show (new recruits have none). */
 function GearAndDeity({ adventurer }: { adventurer: Adventurer }) {
   const { weapon, armor } = adventurer.gear
-  if (!weapon && !armor && !adventurer.deity && adventurer.spells.length === 0) return null
+  const amulet = wornAmulet(adventurer)
+  if (!weapon && !armor && !amulet && !adventurer.deity && adventurer.spells.length === 0) return null
   return (
     <p className="adventurer-gear">
-      Weapon: {nameOrNone(weapon)} · Armor: {nameOrNone(armor)}
+      Weapon: {nameOrNone(weapon)} · Armor: {nameOrNone(armor)} · Amulet: {amulet ? amuletName(amulet.tier) : 'none'}
       <br />
       Deity: {adventurer.deity ? DEITIES[adventurer.deity].name : 'none'}
       {adventurer.spells.length > 0 && (

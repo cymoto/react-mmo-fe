@@ -3,7 +3,8 @@
  *
  * There are no classes, so any adventurer can use any item, as long as
  * their stats meet what the item needs (like "Strength 3").
- * Every adventurer has two slots: one weapon and one suit of armor.
+ * Every adventurer has two item slots, one weapon and one suit of armor, and
+ * a third slot for an amulet (see amulets.ts), which adds stat points they choose.
  *
  * Some items have rules of their own:
  * - Armor comes in weights. Light, medium and heavy armor need more
@@ -32,6 +33,7 @@ import type { StrikeDifficultyName } from '../config/strikeGame'
 import type { SpellSchool } from '../battle/magic/spells'
 // `import type` only borrows the type of GEAR, so this file runs no code from gearCatalog.ts.
 import type { GEAR } from './gearCatalog'
+import type { WornAmulet } from './amulets'
 
 export * from './gearCatalog'
 export * from './wornGear'
@@ -116,6 +118,11 @@ export type GearId = keyof typeof GEAR
 export interface EquippedGear {
   weapon: GearId | null
   armor: GearId | null
+  /**
+   * The amulet they wear (its tier and where its stat points go, see amulets.ts), or null.
+   * Optional because troops, enemies and stand-ins never wear one: missing means none.
+   */
+  amulet?: WornAmulet | null
 }
 
 /** The slots an adventurer has: weapon and armor. Each item goes only in its own. */

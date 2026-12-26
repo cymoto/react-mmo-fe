@@ -44,7 +44,7 @@ describe('rollRecruit', () => {
   it('starts with nothing yet: no points, gear, deity or spells, and starting stats that match their stats', () => {
     const recruit = rollRecruit(new SeededDice(3), 'a1', new SeededDice(4))
     expect(recruit).toMatchObject({ skillPoints: 0, attributePoints: 0, blessingsBought: 0, deity: null, spells: [] })
-    expect(recruit.gear).toEqual({ weapon: null, armor: null })
+    expect(recruit.gear).toEqual({ weapon: null, armor: null, amulet: null })
     expect(recruit.startingStats).toEqual(recruit.stats)
   })
 

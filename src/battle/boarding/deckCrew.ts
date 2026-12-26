@@ -11,7 +11,7 @@
  * adventurers, so the armory's gear rules turn their gear into battle numbers.
  */
 import { PLAYGROUND_CAPTAIN_LOADOUT, SAILOR_LOADOUT } from '../../config/boarding'
-import type { GearId } from '../../gear/gear'
+import { heroMaxHp, type GearId } from '../../gear/gear'
 import type { Adventurer } from '../../heroes/adventurers'
 import { DEFAULT_HERO_LOOK } from '../../heroes/heroLook'
 import { maxHp, type Stats } from '../../heroes/stats'
@@ -35,7 +35,7 @@ export function sailorUnit(id: string, tile: Tile): BattleUnit {
 
 /** A hero as their ship's captain: their own battle unit at their full HP. It stands off the deck until the battle places it. */
 export function heroCaptainUnit(hero: Adventurer): BattleUnit {
-  return unitFromAdventurer(hero, maxHp(hero.stats, hero.level), {}, OFF_DECK)
+  return unitFromAdventurer(hero, heroMaxHp(hero), {}, OFF_DECK)
 }
 
 /** The naval playground's stand-in captain (chain mail and a short sword), with this id. */
