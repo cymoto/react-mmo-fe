@@ -118,6 +118,7 @@ export function applyAction(state: GameState, action: Action): GameState {
     case 'waitUnit':
     case 'endTurn':
     case 'answerParry':
+    case 'usePotion':
       return applyBattleAction(state, action)
     // Mail (mail/tradeOffers.ts and mail/inbox.ts)
     case 'acceptTrade':

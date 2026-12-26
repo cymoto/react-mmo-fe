@@ -222,6 +222,18 @@ describe('boarding in a naval fight', () => {
     expect(battleOf(deckTurn).boarding?.battle.turn).toBe(2)
   })
 
+  it('a rifleman on deck can use a potion on the hurt ally beside them (usePotion reaches the deck battle)', () => {
+    const boarded = applyAction(besideThePirates(), { type: 'navalFightCommand', fight: 'n1', command: { kind: 'board', shipId: 's1', targetId: 'pirate-1' }, player })
+    // Riflemen 1 and 2 stand side by side on deck; hurt rifleman 2.
+    const naval = battleOf(boarded)
+    const deck = naval.boarding!.battle
+    const units = deck.units.map((unit) => (unit.id === 'troop-rifleman-2' ? { ...unit, hp: 1 } : unit))
+    const hurt = { ...naval, boarding: { ...naval.boarding!, battle: { ...deck, units } } }
+    const game = { ...boarded, port: { ...boarded.port, fights: [{ ...boarded.port.fights[0], battle: hurt }] } }
+    const after = applyAction(game, { type: 'usePotion', boarding: 'n1', unit: 'troop-rifleman-1', target: 'troop-rifleman-2', player })
+    expect(battleOf(after).boarding!.battle.units.find((unit) => unit.id === 'troop-rifleman-2')!.hp).toBeGreaterThan(1)
+  })
+
   it('a deck command changes nothing when there’s no fight on deck', () => {
     const game = started(gameWithStoppedTrip())
     expect(applyAction(game, { type: 'endTurn', boarding: 'n1', player })).toBe(game)
