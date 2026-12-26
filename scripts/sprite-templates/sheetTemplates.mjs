@@ -12,7 +12,8 @@
  * '#ff3030' or '#9ca3af50' (last two digits = how solid), null = see-through.
  */
 import { drawText } from './pixelFont.mjs'
-import { GROUND_Y, SHEET_COLORS, blankGrid, boxOutline, enemyGuide, enemyTemplate, hairGuide, hairTemplate, heroGuide, heroTemplate } from './templates.mjs'
+import { enemyGuide, hairGuide, heroGuide } from './guides.mjs'
+import { GROUND_Y, SHEET_COLORS, blankGrid, boxOutline, enemyTemplate, hairTemplate, heroTemplate } from './templates.mjs'
 
 /** How solid the placeholder art is under the guides (hex 00-ff). Faint, so your own drawing stands out. */
 const FAINT_ALPHA = '48'

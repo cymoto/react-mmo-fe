@@ -667,7 +667,8 @@ drawing script too (`scripts/sprites/effects/<name>.mjs`, `frames`), run
   `src/ui/battle/effects/SceneEffect.tsx` plays it over the fight card.
 - The templates are drawn by `scripts/draw-sprite-templates.mjs` from the same poses and from
   `layout.json` (run `node scripts/draw-sprite-templates.mjs`; `draw-sprite-sheets.mjs` runs it at the end).
-  The marks, the per-enemy and per-effect templates and the PNG writer are in `scripts/sprite-templates/`.
+  The marks (`templates.mjs`), the big labelled guides (`guides.mjs`), the per-enemy and per-effect
+  templates and the PNG writer are in `scripts/sprite-templates/`.
   A test fails if any enemy or effect sheet has no template of the right size.
 - If the frame size, the rows or the poses ever change, redraw every sheet and the templates,
   and update this page.
