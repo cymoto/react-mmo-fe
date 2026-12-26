@@ -222,3 +222,12 @@ describe('markMailRead', () => {
     expect(after.mail.letters.map((each) => each.read)).toEqual([true, true])
   })
 })
+
+describe('an action this version does not know', () => {
+  it('changes nothing (like an old saved switchWeapon), even one named like a built-in object function', () => {
+    const game = newGame(START)
+    for (const type of ['switchWeapon', 'toString', 'constructor']) {
+      expect(applyAction(game, { type, player: LOCAL_PLAYER } as unknown as Action)).toBe(game)
+    }
+  })
+})

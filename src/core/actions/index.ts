@@ -14,7 +14,8 @@
  * one Action type.
  *
  * A new action needs three things: an interface in the file for its kind, a
- * line in the Action list at the bottom, and a case in applyAction.ts.
+ * line in the Action list at the bottom, and a rule in applyAction.ts's rule book (a battle command
+ * goes in BATTLE_ACTION_TYPES and battleCommandOf in battleCommands.ts instead).
  */
 import type { AnswerParryAction, AttackUnitAction, CancelMoveAction, CastSpellAction, CastSpellAtAction, EndTurnAction, MoveUnitAction, UsePotionAction, WaitUnitAction } from './battleActions'
 import type { BuyAmuletAction, BuyGearAction, EquipAmuletAction, EquipGearAction, SetAmuletPointsAction, UnequipAmuletAction, UnequipGearAction } from './gearActions'
