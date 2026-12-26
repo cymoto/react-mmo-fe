@@ -6,8 +6,8 @@
  *   centred on that tile. Allies in the square are safe.
  * - Lightning Bolt ('line'): pick a tile straight up, down, left or right of
  *   the caster. The bolt shoots that way for up to its range (8 tiles),
- *   stopping at mountains (it flies over lakes), and hits the first unit in
- *   the way, friend or foe.
+ *   stopping at mountains (it flies over lakes and over a convoy's carts),
+ *   and hits the first unit in the way, friend or foe.
  *
  * - Ice Wall ('wall'): pick an empty tile within range that the caster can
  *   see. Ice rises there and beside it (see iceWall.ts). It hurts nobody.
@@ -23,6 +23,7 @@ import { distance, everyTile, hasLineOfSight, isInside, isWall, sameTile, type B
 import { canFreeze, iceTilesFor, raiseIce } from './iceWall'
 import { knowsAndCanPay, paidFor, spellAmount, SPELLS, type SpellId } from './spells'
 import { withDamageTaken } from '../hitPoints'
+import { isCart } from '../board/structures'
 import type { BattleUnit } from '../units'
 
 /** The four straight directions a line spell can go. */
@@ -74,10 +75,16 @@ export function hitTiles(battle: Battle, caster: BattleUnit, spell: SpellId, at:
   if (info.targets === 'wall') return iceTilesFor(battle, caster, at)
   const direction = directionToward(caster.tile, at)
   if (info.targets !== 'line' || !direction) return []
-  // The bolt's path, cut short at the first unit it reaches.
+  // The bolt's path, cut short at the first unit it reaches (it flies over carts, see boltStopsAt).
   const path = lineTiles(battle.map, caster.tile, direction, info.range)
-  const hitAt = path.findIndex((tile) => unitAt(battle, tile))
+  const hitAt = path.findIndex((tile) => boltStopsAt(battle, tile))
   return hitAt === -1 ? path : path.slice(0, hitAt + 1)
+}
+
+/** True if a bolt stops on this tile: someone stands there who isn't a convoy cart (bolts fly over carts, like shots do). */
+function boltStopsAt(battle: Battle, tile: Tile): boolean {
+  const standing = unitAt(battle, tile)
+  return standing !== undefined && !isCart(standing)
 }
 
 /** True if the caster knows the spell, can pay for it, the tile is one they can aim at, and something would be hit (or frozen). */
@@ -126,7 +133,8 @@ export function victims(battle: Battle, caster: BattleUnit, spell: SpellId, at: 
   const tiles = hitTiles(battle, caster, spell, at)
   const standing = tiles.map((tile) => unitAt(battle, tile)).filter((unit): unit is BattleUnit => unit !== undefined)
   if (SPELLS[spell].targets === 'area') return standing.filter((unit) => unit.side !== caster.side)
-  return standing.slice(0, 1)
+  // A bolt hits the first unit on its path, skipping the carts it flew over.
+  return standing.filter((unit) => !isCart(unit)).slice(0, 1)
 }
 
 /** One step toward `at` if it's straight up, down, left or right of `from`, otherwise null. */

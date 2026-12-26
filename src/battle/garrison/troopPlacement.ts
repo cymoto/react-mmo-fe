@@ -17,7 +17,7 @@ import type { BattleUnit } from '../units'
 
 /**
  * The order troops are placed in, front line first: guards take the spots
- * nearest the danger (beside the cart, or by the gate), then the pirates (melee
+ * nearest the danger (beside a cart, or by the gate), then the pirates (melee
  * brutes who need to be close to swing their hammers), and mortarmen the furthest.
  */
 const PLACING_ORDER: readonly TroopKind[] = ['guard', 'pirate', 'rifleman', 'priest', 'mortarman']

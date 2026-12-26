@@ -142,8 +142,8 @@ export interface BattleUnit {
    */
   structure?: StructureKind | null
   /**
-   * For the convoy cart only: how many hits have done it damage this battle. Each one spills
-   * some of the convoy's load (CART_LOAD_LOSS_PER_HIT, see map/raids/fightBattles.ts). Left out until it's hit.
+   * For a convoy cart only: how many hits have done it damage this battle. Each one spills
+   * some of that cart's share of the load (CART_LOAD_LOSS_PER_HIT, see map/raids/cartLoad.ts). Left out until it's hit.
    */
   hitsTaken?: number
   /**

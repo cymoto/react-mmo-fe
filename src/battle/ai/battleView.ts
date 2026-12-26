@@ -19,7 +19,7 @@ export function livingPlayers(battle: Battle): BattleUnit[] {
   return livingFighters(battle)
 }
 
-/** A convoy's cart, if the battle has one and it's still in one piece. Enemies go for it first (see targeting.ts). */
+/** A convoy's carts that are still in one piece (none outside an ambush). Enemies go for them first (see targeting.ts). */
 export function livingCarts(battle: Battle): BattleUnit[] {
   return livingUnits(battle, 'party').filter(isCart)
 }

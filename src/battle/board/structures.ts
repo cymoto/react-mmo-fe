@@ -1,6 +1,6 @@
 /**
  * Structures: things on the battle map that have HP but aren't people.
- * - the convoy's cart in an ambush (lose it and the battle is lost),
+ * - the convoy's 7 carts in an ambush (lose them all and the battle is lost),
  * - the two gate doors in a village's wall (enemies break them to get in).
  *
  * A structure is a battle unit on the party's side, so the enemies treat it
@@ -23,12 +23,12 @@ const STRUCTURES: Record<StructureKind, { name: string; hp: number; defense: num
   door: { name: 'Gate door', hp: DOOR_HP, defense: DOOR_DEFENSE },
 }
 
-/** True for the cart or a door. */
+/** True for a cart or a door. */
 export function isStructure(unit: BattleUnit): boolean {
   return Boolean(unit.structure)
 }
 
-/** True for the convoy's cart. */
+/** True for one of the convoy's carts. */
 export function isCart(unit: BattleUnit): boolean {
   return unit.structure === 'cart'
 }
@@ -57,8 +57,8 @@ function slipsPastPeople(walker: BattleUnit): boolean {
 }
 
 /**
- * A cart or door on a tile, at full HP. `number` is added to a door's name
- * ("Gate door 1") so the log can tell the two apart.
+ * A cart or door on a tile, at full HP. `number` is added to its name
+ * ("Gate door 1", "Convoy cart 3") so the log can tell them apart.
  */
 export function structureUnit(kind: StructureKind, id: string, tile: Tile, number?: number): BattleUnit {
   const { name, hp, defense } = STRUCTURES[kind]

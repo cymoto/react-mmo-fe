@@ -63,8 +63,19 @@ describe('winning and losing with structures', () => {
     expect(withResult(makeTestBattle([{ ...troop, hp: 0 }, door, enemy])).result).toBe('lost')
   })
 
-  it('is lost when the cart is destroyed, even with troops standing', () => {
+  it('is lost when every cart is destroyed, even with troops standing', () => {
     expect(withResult(makeTestBattle([troop, { ...cart, hp: 0 }, enemy])).result).toBe('lost')
+    const second = structureUnit('cart', 'cart-2', { x: 5, y: 2 }, 2)
+    expect(withResult(makeTestBattle([troop, { ...cart, hp: 0 }, { ...second, hp: 0 }, enemy])).result).toBe('lost')
+  })
+
+  it('goes on while at least one cart is still in one piece', () => {
+    const second = structureUnit('cart', 'cart-2', { x: 5, y: 2 }, 2)
+    expect(withResult(makeTestBattle([troop, { ...cart, hp: 0 }, second, enemy])).result).toBe('fighting')
+  })
+
+  it('is still lost when every troop has fallen, carts or no carts', () => {
+    expect(withResult(makeTestBattle([{ ...troop, hp: 0 }, cart, enemy])).result).toBe('lost')
   })
 
   it('a broken door does not lose the battle', () => {
@@ -78,6 +89,23 @@ describe('winning and losing with structures', () => {
   it('says a door is broken down, not that it falls', () => {
     const broken = { ...door, hp: 0 }
     expect(afterHurt(makeTestBattle([troop, broken, enemy]), broken).log).toContain('Gate door 1 is broken down.')
+  })
+})
+
+describe('shots and spells pass over carts', () => {
+  // A row: archer at 0, cart at 2, enemy at 4.
+  const archer = makeTestUnit({ id: 't', tile: { x: 0, y: 0 }, attackRange: 4 })
+  const cart = structureUnit('cart', 'cart-1', { x: 2, y: 0 }, 1)
+  const enemy = makeTestUnit({ id: 'e1', side: 'enemy', tile: { x: 4, y: 0 } })
+
+  it('an arrow flies over a cart to the enemy behind it', () => {
+    const battle = makeTestBattle([archer, cart, enemy])
+    expect(canAttack(archer, enemy, battle.map)).toBe(true)
+  })
+
+  it('but nobody can walk through one', () => {
+    const battle = makeTestBattle([archer, cart, enemy], { map: { cols: 5, rows: 1, walls: [], lakes: [], forests: [] } })
+    expect(moveTargets(battle, archer, 4).has(tileKey({ x: 3, y: 0 }))).toBe(false)
   })
 })
 

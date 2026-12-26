@@ -6,7 +6,7 @@ import { noTroops } from '../../../config/troops'
 import type { Battle } from '../../../battle/battleState'
 import { letterForFight } from '../../../mail/fightLetters'
 import { runFightCommand } from '../fightBattles'
-import { CART_ID } from '../../../battle/garrison/fightSetups'
+import { cartId } from '../../../battle/garrison/fightSetups'
 import { CART_LOAD_LOSS_PER_HIT } from '../../../config/fights'
 import { gameWithAmbush, gameWithDefense, SMALL_ESCORT, testFight } from '../../tests/testFights'
 
@@ -70,23 +70,52 @@ describe('battle commands in a fight', () => {
   })
 })
 
-describe('the cart losing its load as it is hit (n: "everytime it\'s attacked it loses 5% of the supplies it holds")', () => {
-  /** Wins f1's ambush with the cart hit this many times. */
-  const winWithCartHits = (hits: number) =>
+describe('the carts losing their load as they are hit (n: "everytime it\'s attacked it loses 5% of the supplies it holds")', () => {
+  /** What happened to one cart in the fight: how often it was hit, and whether it was destroyed. */
+  type CartFate = { hits?: number; destroyed?: boolean }
+
+  /** Wins f1's ambush with each numbered cart (1 to 7) faring as given; the rest untouched. */
+  const winWithCarts = (fates: Record<number, CartFate>) =>
     runFightCommand(started(gameWithAmbush()), 'f1', (battle) => ({
       ...battle,
       result: 'won',
-      units: battle.units.map((unit) => (unit.id === CART_ID ? { ...unit, hitsTaken: hits } : unit)),
+      units: battle.units.map((unit) => {
+        const fate = Object.entries(fates).find(([number]) => cartId(Number(number)) === unit.id)?.[1]
+        if (!fate) return unit
+        return { ...unit, hitsTaken: fate.hits ?? 0, hp: fate.destroyed ? 0 : unit.hp }
+      }),
     }))
 
-  it('loses CART_LOAD_LOSS_PER_HIT of what is left of each resource every time it is hit, rounded down', () => {
-    const after = winWithCartHits(2)
-    expect(after.map.convoys[0].load.copper).toBe(Math.floor(100 * (1 - CART_LOAD_LOSS_PER_HIT) ** 2))
+  it('keeps all its load if no cart was hit', () => {
+    const after = winWithCarts({})
+    expect(after.map.convoys[0].load.copper).toBe(100)
+    expect(after.map.convoys[0].load.arrows).toBe(10)
   })
 
-  it('keeps all its load if it was never hit, and says how much was lost if it was', () => {
-    expect(winWithCartHits(0).map.convoys[0].load.copper).toBe(100)
-    expect(winWithCartHits(3).map.log.join(' ')).toContain('The cart was hit 3 times and lost some of its load.')
+  it('each hit costs CART_LOAD_LOSS_PER_HIT of what is left of that cart\'s own share (a seventh of the load)', () => {
+    // 100 copper: six carts keep their 100/7 each, cart 1 keeps 95% of 95% of its 100/7. Rounded down at the end.
+    const after = winWithCarts({ 1: { hits: 2 } })
+    expect(after.map.convoys[0].load.copper).toBe(Math.floor((100 / 7) * 6 + (100 / 7) * (1 - CART_LOAD_LOSS_PER_HIT) ** 2))
+    expect(after.map.convoys[0].load.copper).toBe(98)
+  })
+
+  it('brings home the sum of every cart\'s share after its losses', () => {
+    // Every cart hit once: each keeps 95% of its share, so 95% of the whole load.
+    const allHitOnce = winWithCarts({ 1: { hits: 1 }, 2: { hits: 1 }, 3: { hits: 1 }, 4: { hits: 1 }, 5: { hits: 1 }, 6: { hits: 1 }, 7: { hits: 1 } })
+    expect(allHitOnce.map.convoys[0].load.copper).toBe(95)
+  })
+
+  it('a destroyed cart loses its whole share', () => {
+    // One of 7 carts gone: 6/7 of 100 copper is 85.7, so 85; 6/7 of 10 arrows is 8.6, so 8.
+    const after = winWithCarts({ 3: { hits: 9, destroyed: true } })
+    expect(after.map.convoys[0].load.copper).toBe(85)
+    expect(after.map.convoys[0].load.arrows).toBe(8)
+    expect(after.map.log.join(' ')).toContain('1 cart was destroyed and its load lost.')
+  })
+
+  it('says how often the carts were hit', () => {
+    expect(winWithCarts({ 1: { hits: 2 }, 2: { hits: 1 } }).map.log.join(' ')).toContain('The carts were hit 3 times and lost some of their load.')
+    expect(winWithCarts({}).map.log.join(' ')).not.toContain('were hit')
   })
 })
 

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../../../core/random'
 import { findUnit } from '../../battleState'
-import { aimTiles, areaTiles, canCastAt, castAt, hitTiles, lineTiles } from '../aimedSpells'
+import { aimTiles, areaTiles, canCastAt, castAt, hitTiles, lineTiles, victims } from '../aimedSpells'
+import { structureUnit } from '../../board/structures'
 import { tileKey } from '../../grid'
 import { canCast } from '../spells'
 import { makeTestBattle } from '../../tests/testBattle'
@@ -42,6 +43,15 @@ describe('lineTiles', () => {
   it('stops before a wall', () => {
     const battle = makeTestBattle([], { map: { cols: 8, rows: 6, walls: [{ x: 4, y: 2 }], lakes: [], forests: [] } })
     expect(lineTiles(battle.map, { x: 1, y: 2 }, { x: 1, y: 0 }).map(tileKey)).toEqual(['2,2', '3,2'])
+  })
+})
+
+describe('Lightning Bolt and convoy carts', () => {
+  it('flies over a cart and hits the first unit behind it', () => {
+    const cart = structureUnit('cart', 'cart-1', { x: 3, y: 2 }, 1)
+    const battle = makeTestBattle([mage, cart, enemy('e1', 5, 2)])
+    expect(victims(battle, mage, 'lightning-bolt', { x: 5, y: 2 }).map((unit) => unit.id)).toEqual(['e1'])
+    expect(hitTiles(battle, mage, 'lightning-bolt', { x: 5, y: 2 }).map(tileKey)).toEqual(['2,2', '3,2', '4,2', '5,2'])
   })
 })
 

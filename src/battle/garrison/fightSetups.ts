@@ -3,10 +3,13 @@
  * (no heroes), and the player leads them like heroes: walk, attack, cast, and
  * the quick-time games for parrying, casting and aiming.
  *
- * - An ambush (a convoy attacked on the road): the convoy's cart in the
- *   middle of the map, the troops that rode with it around it (guards right
- *   beside it), and enemies spread all round the edges of the map. The
- *   enemies go for the cart; lose it, or every troop, and the ambush is lost.
+ * - An ambush (a convoy attacked on the road): the convoy's 7 carts in a ring
+ *   in the middle of the map (open at the top, see fightMaps.ts), the troops
+ *   that rode with it just outside the ring (guards right beside a cart), and
+ *   enemies spread all round the edges of the map. The enemies go for the
+ *   carts. Carts block walking but not shots or spells. Lose every cart, or
+ *   every troop, and the ambush is lost; a cart destroyed in a won ambush
+ *   loses its share of the load (see map/raids/fightBattles.ts).
  * - A defense (a village attacked): a wall down the left part of the map
  *   with a two-door gate in the middle. The troops start inside, the
  *   enemies on the right. Enemies must break a door (10 HP each) to get in,
@@ -28,11 +31,11 @@
  * always makes the same battle.
  */
 import { isEnemyKind } from '../../config/enemies'
-import { AMBUSH_ENEMIES, CART_TILE, fightSupplies, GATE_ROWS, RAID_ENEMIES, RAID_ENEMY_SCALE, WALL_COLUMN } from '../../config/fights'
+import { AMBUSH_ENEMIES, fightSupplies, GATE_ROWS, RAID_ENEMIES, RAID_ENEMY_SCALE, WALL_COLUMN } from '../../config/fights'
 import { noTroops, type TroopCounts, type TroopKind } from '../../config/troops'
 import type { SeededDice } from '../../core/random'
 import { addLog, startingBattle, withResult, type Battle } from '../battleState'
-import { ambushMap, edgeRing, gateTiles, innerTiles, insideTiles, raidSpawnTiles, spreadAlong, tilesNearestTo, villageMap } from './fightMaps'
+import { ambushMap, ambushStartTiles, cartRingTiles, edgeRing, gateTiles, insideTiles, raidSpawnTiles, spreadAlong, villageMap } from './fightMaps'
 import { fightChallengeRating, fightLineup } from './fightLineup'
 import { tileKey, type BattleMap, type Tile } from '../grid'
 import { structureUnit } from '../board/structures'
@@ -72,22 +75,28 @@ const DEFENSE_COLUMN: Record<TroopKind, number> = {
   pirate: WALL_COLUMN - 1,
 }
 
-/** The id of the convoy's cart. */
-export const CART_ID = 'cart'
+/** The id of the convoy's cart number `number` (1 to 7): "cart-1". */
+export function cartId(number: number): string {
+  return `cart-${number}`
+}
 
 // ---------------------------------------------------------------------------
 // The ambush
 // ---------------------------------------------------------------------------
 
-/** A convoy ambushed on the road: the cart in the middle, its troops around it, and enemies coming from every edge. */
+/** A convoy ambushed on the road: its carts in a ring in the middle, its troops just outside, and enemies coming from every edge. */
 export function createAmbushBattle(setup: FightSetup): Battle {
   // The map is rolled first, then the enemies' spots: always in that order, so the same dice give the same fight.
   const map = ambushMap(setup.dice)
-  const cart = structureUnit('cart', CART_ID, CART_TILE)
-  // Nearest the cart first, and every kind is happy anywhere: so the guards (placed first) stand right beside it.
-  const placed = placeTroops(setup.troops, setup.garrisonLevel, tilesNearestTo(innerTiles(map), CART_TILE), anyTileWillDo)
+  // Nearest the ring first, and every kind is happy anywhere: so the guards (placed first) stand right beside a cart.
+  const placed = placeTroops(setup.troops, setup.garrisonLevel, ambushStartTiles(map), anyTileWillDo)
   const enemies = enemiesOn(ambushSpawnTiles(map, setup), AMBUSH_ENEMIES, setup)
-  return startFight(map, [...placed.units, cart, ...enemies], placed.reserves, 'The convoy is ambushed! Protect the cart.')
+  return startFight(map, [...placed.units, ...convoyCarts(), ...enemies], placed.reserves, 'The convoy is ambushed! Protect the carts.')
+}
+
+/** The convoy's carts, "Convoy cart 1" to 7, one on each tile of the ring, at full HP. */
+function convoyCarts(): BattleUnit[] {
+  return cartRingTiles().map((tile, index) => structureUnit('cart', cartId(index + 1), tile, index + 1))
 }
 
 /** In an ambush, every tile scores the same, so troops simply take the next tile in the list. */

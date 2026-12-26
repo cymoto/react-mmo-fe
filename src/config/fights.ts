@@ -1,7 +1,7 @@
 /**
  * Fights config: the battles garrison troops fight (see src/battle/fightSetups.ts):
- * - an ambush, when a convoy is attacked on the road: the cart in the middle,
- *   the troops around it, and enemies coming from every edge of the map;
+ * - an ambush, when a convoy is attacked on the road: 7 carts in a ring in the middle,
+ *   the troops outside it, and enemies coming from every edge of the map;
  * - a defense, when a village is attacked: the troops behind a wall on the
  *   left, and enemies coming from the right who must break a gate door to get in.
  *
@@ -13,16 +13,20 @@
  */
 import type { Supplies } from '../map/resources'
 
-// --- The cart and the doors ---
-/** The convoy's cart: lose it and the ambush is lost. (30 until n asked for more HP; 60 is a first guess.) */
+// --- The carts and the doors ---
+/**
+ * Each of the convoy's carts (there are 7, in a ring, see CART_RING_CENTRE).
+ * (30 until n asked for more HP; 60 is a first guess.)
+ */
 export const CART_HP = 60
 /**
- * Every hit on the cart spills this share of what's left of each resource it carries
- * (n: "everytime it's attacked it loses 5% of the supplies it holds"): 0.05 = 5%. Two hits
- * leave 95% of 95%. The loss is taken off the convoy's load when the ambush is won.
+ * The convoy's load is split evenly across its carts. Every hit on a cart spills this share
+ * of what's left of that cart's own share (n: "everytime it's attacked it loses 5% of the
+ * supplies it holds"): 0.05 = 5%. Two hits leave 95% of 95% of that cart's share. A destroyed
+ * cart loses its whole share. The losses are taken off the convoy's load when the ambush is won.
  */
 export const CART_LOAD_LOSS_PER_HIT = 0.05
-/** The cart's wooden sides take this much off each physical hit. */
+/** Each cart's wooden sides take this much off each physical hit. */
 export const CART_DEFENSE = 2
 /** Each gate door (n: "each door hp 10"). */
 export const DOOR_HP = 10
@@ -48,7 +52,7 @@ export const STRENGTH_PER_CR = 2
  * Which enemy kinds come, in order (the list goes round again if more come).
  * Bandits, as these are people robbing a convoy or a village (see src/config/enemies.ts).
  * Kept free of guardians (they would hold the gate instead of breaking it) and of
- * monsters with odd abilities, so the fight is about the cart and the doors.
+ * monsters with odd abilities, so the fight is about the carts and the doors.
  */
 export const AMBUSH_ENEMIES = ['bandit', 'bandit_archer', 'bandit', 'bandit_brute', 'bandit_musketeer']
 export const RAID_ENEMIES = ['bandit', 'bandit_brute', 'bandit_archer', 'bandit', 'bandit_musketeer']
@@ -61,10 +65,13 @@ export const AMBUSH_MAP_ROWS = 12
 export const VILLAGE_MAP_COLS = 15
 export const VILLAGE_MAP_ROWS = 8
 /**
- * Where the convoy's cart stands in an ambush: the middle of the map.
+ * The middle square of the ring of carts in an ambush: the middle of the map. The carts stand
+ * on the 8 tiles around it, all but the one CART_RING_GAP names, so 7 carts (n asked).
  * Worked out from the size (on a 20 x 12 map: column 9, row 5), so it stays in the middle if the size changes.
  */
-export const CART_TILE = { x: Math.floor((AMBUSH_MAP_COLS - 1) / 2), y: Math.floor((AMBUSH_MAP_ROWS - 1) / 2) }
+export const CART_RING_CENTRE = { x: Math.floor((AMBUSH_MAP_COLS - 1) / 2), y: Math.floor((AMBUSH_MAP_ROWS - 1) / 2) }
+/** Which tile of the ring is left open, as a step from the middle square: { x: 0, y: -1 } is the one straight above (n: "a gap at the top"). */
+export const CART_RING_GAP = { x: 0, y: -1 }
 /** How many forests an ambush map gets (a number from min to max). They never block anyone. (Doubled with the map.) */
 export const AMBUSH_FORESTS = { min: 4, max: 12 }
 /** The column the village wall runs down in a defense (0 is the first column). The troops start left of it. */

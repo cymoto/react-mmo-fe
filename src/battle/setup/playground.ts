@@ -9,14 +9,14 @@
  * same battle commands, so it plays exactly like one.
  */
 import { DEFAULT_CHALLENGE_RATING } from '../../config/challengeRating'
-import { CART_TILE, fightSupplies } from '../../config/fights'
+import { fightSupplies } from '../../config/fights'
 import { isEnemyKind } from '../../config/enemies'
 import type { TroopCounts } from '../../config/troops'
 import { SeededDice } from '../../core/random'
 import type { Adventurer } from '../../heroes/adventurers'
 import { maxHp } from '../../heroes/stats'
 import { addLog, startingBattle, unitAt, withResult, type Battle } from '../battleState'
-import { gateTiles, innerTiles, insideTiles, tilesNearestTo } from '../garrison/fightMaps'
+import { ambushStartTiles, gateTiles, insideTiles, tilesNearestTo } from '../garrison/fightMaps'
 import { createAmbushBattle, createDefenseBattle, type FightSetup } from '../garrison/fightSetups'
 import { everyTile, isBlocked, sameTile, type BattleMap, type Tile } from '../grid'
 import { BOSS_TILE, minionsOnTiles, PARTY_TILES } from './startingTiles'
@@ -68,7 +68,7 @@ function battleOn(setup: PlaygroundSetup, dice: SeededDice): Battle {
   const fightSetup = garrisonFightSetup(setup, dice)
   if (setup.map === 'ambush') {
     const battle = createAmbushBattle(fightSetup)
-    return withHeroesJoining(battle, heroesOf(setup), tilesNearestTo(innerTiles(battle.map), CART_TILE))
+    return withHeroesJoining(battle, heroesOf(setup), ambushStartTiles(battle.map))
   }
   const battle = createDefenseBattle(fightSetup)
   return withHeroesJoining(battle, heroesOf(setup), tilesNearestTo(insideTiles(battle.map), gateTiles()[0]))

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { CART_RING_CENTRE } from '../../../config/fights'
 import { WALL_COLUMN } from '../../../config/fights'
 import { MAP_COLS, MAP_ROWS, SPAWN_COLUMNS } from '../../../config/terrain'
 import { noTroops } from '../../../config/troops'
@@ -29,7 +30,7 @@ const hero = (id: string) => ({
 describe('createPlaygroundBattle', () => {
   it('sets up an ambush with the troops and enemies picked', () => {
     const { battle } = createPlaygroundBattle(setup(), 5)
-    expect(battle.units.some((unit) => unit.structure === 'cart')).toBe(true)
+    expect(battle.units.filter((unit) => unit.structure === 'cart').length).toBe(7)
     expect(livingUnits(battle, 'enemy').map((unit) => unit.kind)).toEqual(['bandit', 'bandit_archer'])
     expect(battle.units.filter((unit) => unit.id.startsWith('troop-')).length).toBe(3)
   })
@@ -47,7 +48,7 @@ describe('createPlaygroundBattle', () => {
 })
 
 describe('heroes in the playground', () => {
-  it('heroes alone can fight a garrison map, standing near the cart', () => {
+  it('heroes alone can fight a garrison map, standing just outside the ring of carts', () => {
     const { battle } = createPlaygroundBattle(setup({ troops: noTroops(), heroes: [hero('hero-1')] }), 5)
     expect(battle.result).toBe('fighting')
     const unit = battle.units.find((one) => one.id === 'hero-1')!
@@ -55,6 +56,8 @@ describe('heroes in the playground', () => {
     expect(unit.kind).toBe('adventurer')
     // Built like a real hero: full HP for their stats and level.
     expect(unit.hp).toBe(maxHp(hero('hero-1').stats, 1))
+    // Outside the ring's 3 x 3 block (counting corners as one step).
+    expect(Math.max(Math.abs(unit.tile.x - CART_RING_CENTRE.x), Math.abs(unit.tile.y - CART_RING_CENTRE.y))).toBe(2)
   })
 
   it('heroes stand inside the wall at the village gate, on free tiles', () => {

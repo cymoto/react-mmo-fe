@@ -185,16 +185,17 @@ function fallenLine(unit: BattleUnit): string {
  * Lost when a unit that must survive has fallen (checked first, so falling with
  * the last enemy still loses). Won when every enemy has fallen. Lost when every
  * adventurer or troop has (a door or cart left standing doesn't count), or when
- * a convoy's cart is destroyed. Otherwise still fighting.
+ * every one of a convoy's carts is destroyed (losing some of them only costs their
+ * share of the load, see map/raids/fightBattles.ts). Otherwise still fighting.
  */
 export function withResult(battle: Battle): Battle {
   if (mustSurviveFell(battle)) return { ...battle, result: 'lost' }
   if (livingUnits(battle, 'enemy').length === 0) return { ...battle, result: 'won' }
-  if (livingFighters(battle).length === 0 || cartDestroyed(battle)) return { ...battle, result: 'lost' }
+  if (livingFighters(battle).length === 0 || everyCartDestroyed(battle)) return { ...battle, result: 'lost' }
   return battle
 }
 
-/** The party's adventurers or troops still standing: everyone on your side but the cart and doors. */
+/** The party's adventurers or troops still standing: everyone on your side but the carts and doors. */
 export function livingFighters(battle: Battle): BattleUnit[] {
   return livingUnits(battle, 'party').filter((unit) => !isStructure(unit))
 }
@@ -204,7 +205,8 @@ function mustSurviveFell(battle: Battle): boolean {
   return battle.units.some((unit) => unit.mustSurvive === true && !isAlive(unit))
 }
 
-/** True if the battle has a convoy cart and it has no HP left. */
-function cartDestroyed(battle: Battle): boolean {
-  return battle.units.some((unit) => isCart(unit) && !isAlive(unit))
+/** True if the battle has convoy carts and none of them has any HP left. (A battle with no carts, like a defense, never loses this way.) */
+function everyCartDestroyed(battle: Battle): boolean {
+  const carts = battle.units.filter(isCart)
+  return carts.length > 0 && !carts.some(isAlive)
 }

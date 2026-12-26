@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { CART_TILE, DOOR_HP, GATE_ROWS, MAX_ENEMIES, RAID_ENEMY_SCALE, WALL_COLUMN } from '../../../config/fights'
+import { CART_HP, CART_RING_CENTRE, DOOR_HP, GATE_ROWS, MAX_ENEMIES, RAID_ENEMY_SCALE, WALL_COLUMN } from '../../../config/fights'
 import { AMBUSH_MAP_COLS, AMBUSH_MAP_ROWS, VILLAGE_MAP_ROWS } from '../../../config/fights'
 import { noTroops, type TroopCounts } from '../../../config/troops'
 import { SeededDice } from '../../../core/random'
 import { livingUnits, moveTargets, type Battle } from '../../battleState'
 import { fightChallengeRating, fightEnemyCount } from '../fightLineup'
-import { createAmbushBattle, createDefenseBattle, survivingTroops, type FightSetup } from '../fightSetups'
+import { cartId, createAmbushBattle, createDefenseBattle, survivingTroops, type FightSetup } from '../fightSetups'
 import { distance, isBlocked, isRampart, sameTile, tileKey } from '../../grid'
 import { isCart, isDoor, isStructure } from '../../board/structures'
 import { troopKindOf } from '../troops'
@@ -61,24 +61,53 @@ describe('createAmbushBattle', () => {
     expect(battle.supplies.gunpowder).toBeGreaterThan(100)
   })
 
-  it('has the convoy cart in the middle', () => {
+  it('has 7 carts of CART_HP in a ring round the middle square, open at the top', () => {
     const carts = battle.units.filter(isCart)
-    expect(carts).toHaveLength(1)
-    expect(carts[0].tile).toEqual(CART_TILE)
+    expect(carts.map((cart) => cart.id)).toEqual([1, 2, 3, 4, 5, 6, 7].map(cartId))
+    for (const cart of carts) {
+      expect(cart.hp).toBe(CART_HP)
+      expect(Math.max(Math.abs(cart.tile.x - CART_RING_CENTRE.x), Math.abs(cart.tile.y - CART_RING_CENTRE.y))).toBe(1)
+    }
+    const gap = { x: CART_RING_CENTRE.x, y: CART_RING_CENTRE.y - 1 }
+    expect(carts.some((cart) => sameTile(cart.tile, gap))).toBe(false)
+    // Their names tell them apart in the log.
+    expect(carts[0].name).toBe('Convoy cart 1')
   })
 
-  it('has every troop sent, with troop ids, around the cart and never on the edge', () => {
+  it('has every troop sent, with troop ids, just outside the ring and never on the edge', () => {
     expect(troopUnits(battle).map((unit) => unit.id).sort()).toEqual(
       ['troop-guard-1', 'troop-guard-2', 'troop-mortarman-1', 'troop-priest-1', 'troop-rifleman-1', 'troop-rifleman-2'],
     )
     for (const troop of troopUnits(battle)) {
       expect(isEdge(troop)).toBe(false)
-      expect(distance(troop.tile, CART_TILE)).toBeLessThanOrEqual(2)
+      // Outside the ring's 3 x 3 block (2 or more steps from the middle, counting corners as 1)...
+      expect(Math.max(Math.abs(troop.tile.x - CART_RING_CENTRE.x), Math.abs(troop.tile.y - CART_RING_CENTRE.y))).toBeGreaterThanOrEqual(2)
+      // ...but close to it.
+      expect(distance(troop.tile, CART_RING_CENTRE)).toBeLessThanOrEqual(3)
     }
   })
 
-  it('guards stand right beside the cart', () => {
-    for (const guard of troopUnits(battle).filter((unit) => unit.kind === 'guard')) expect(distance(guard.tile, CART_TILE)).toBe(1)
+  it('guards stand right beside a cart', () => {
+    const carts = battle.units.filter(isCart)
+    for (const guard of troopUnits(battle).filter((unit) => unit.kind === 'guard')) {
+      expect(carts.some((cart) => distance(guard.tile, cart.tile) === 1)).toBe(true)
+    }
+  })
+
+  it('the only way into the middle of the ring is through the gap at the top', () => {
+    const troop = troopUnits(battle)[0]
+    const path = moveTargets(battle, troop, 30).get(tileKey(CART_RING_CENTRE))!
+    expect(path).toBeDefined()
+    // The step before the middle square is the gap, straight above it.
+    expect(path[path.length - 2]).toEqual({ x: CART_RING_CENTRE.x, y: CART_RING_CENTRE.y - 1 })
+  })
+
+  it('carts block walking: no troop can step onto one', () => {
+    const carts = battle.units.filter(isCart)
+    for (const troop of troopUnits(battle)) {
+      const ends = [...moveTargets(battle, troop).keys()]
+      for (const cart of carts) expect(ends).not.toContain(tileKey(cart.tile))
+    }
   })
 
   it('has its enemies all round the edges, spread out', () => {
@@ -233,11 +262,11 @@ describe('playing a fight through, with troops that only wait', () => {
     expect(last.log.join(' ')).not.toContain('undefined')
   })
 
-  it('ambushers go for the cart and win if nobody stops them', () => {
+  it('ambushers go for the carts and win if nobody stops them', () => {
     const history = playOut(createAmbushBattle(setup({ strength: 4 })), 30)
     const last = history[history.length - 1]
     expect(last.result).toBe('lost')
-    expect(last.units.find(isCart)!.hp).toBeLessThan(last.units.find(isCart)!.maxHp)
+    expect(last.units.filter(isCart).some((cart) => cart.hp < cart.maxHp)).toBe(true)
   })
 })
 

@@ -13,8 +13,8 @@
  * for the nearest one (that's the "brute" way).
  *
  * Two things that aren't people can be targets too (see structures.ts):
- * - a convoy's cart: every enemy that has a path to it goes for it before
- *   anyone else (destroying it wins them the ambush),
+ * - a convoy's carts: every enemy that has a path to one goes for it before
+ *   anyone else (destroying them all wins them the ambush),
  * - a village's gate doors: only when the enemy can reach no adventurer at
  *   all, it goes for a door it can reach, to break its way in.
  */
