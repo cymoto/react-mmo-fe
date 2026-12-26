@@ -70,7 +70,7 @@ export const MOVEMENT_STYLES: Record<MovementStyle, ArchetypePart> = {
   },
 }
 
-/** Who an enemy goes after. (Any enemy goes for a convoy's cart first; see src/battle/ai/targeting.ts.) */
+/** Who an enemy goes after. (Any enemy goes for a convoy's cart first; see src/battle/ai/choices/targeting.ts.) */
 export const TARGET_STYLES: Record<TargetStyle, ArchetypePart> = {
   nearest: { label: 'Attacks Nearest', meaning: 'Goes for the nearest hero it can reach.', tags: [] },
   weak: { label: 'Attacks Weak', meaning: 'Goes for the hero easiest to kill: the least HP left and the least Toughness and armor.', tags: ['hunter'] },

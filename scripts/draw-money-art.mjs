@@ -1,7 +1,7 @@
 /**
  * Draws a 16 x 16 pixel gem for every gem tier of money (onyx up to red diamond,
  * see src/config/money.ts) into public/art/money/. The four coins (copper to
- * gold) aren't pictures: they're round CSS dots (see .coin in src/index.css).
+ * gold) aren't pictures: they're round CSS dots (see .coin in src/ui/shared/money.css).
  * Run it with:  node scripts/draw-money-art.mjs
  *
  * It uses the same shaded-shape canvas as the map icons (see

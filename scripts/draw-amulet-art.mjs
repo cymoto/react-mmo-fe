@@ -23,7 +23,7 @@ const OUT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'a
 const SIZE = 24
 const SHINE = '#ffffff'
 
-/** The metals' colours (the same as the coin dots in src/index.css). */
+/** The metals' colours (the same as the coin dots in src/ui/shared/money.css). */
 const METALS = {
   copper: '#b4532a',
   bronze: '#c07a3a',

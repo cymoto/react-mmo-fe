@@ -11,7 +11,7 @@ export const FLEE_AT_HP_SHARE = 1 / 3
 export const SENTRY_WAKE_STEPS = 3
 
 /**
- * Chokepoints (see src/battle/ai/chokepoints.ts): a tile only counts as a
+ * Chokepoints (see src/battle/ai/senses/chokepoints.ts): a tile only counts as a
  * narrow gap if this many of its four sides, or fewer, can be walked onto.
  * 2 means a one-tile-wide gap or corridor (walls, lakes, ice or the map edge
  * on the other sides).

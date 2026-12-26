@@ -15,6 +15,6 @@ export const FLAME_BREATH_SIZE = 3
 
 /**
  * The dragon only breathes fire when the square would catch at least this many heroes.
- * With fewer, it uses its claws instead (see src/battle/ai/biggestGroup.ts).
+ * With fewer, it uses its claws instead (see src/battle/ai/choices/biggestGroup.ts).
  */
 export const FLAME_BREATH_MIN_TARGETS = 2

@@ -173,7 +173,7 @@ export const ENEMIES: Record<string, EnemyStats> = {
   undead_knight: classEnemy('Undead knight', 'tank', { hp: 24, attack: 5, defense: 7, agility: 0, move: 2, weaponArt: 'enemy-weapons/rusty-sword', counterAttack: true }),
   // Riders: each moves MOUNTED_EXTRA_MOVE tiles further than it would on foot (FOOT_MOVE, above).
   // A mounted undead knight on a horse: a raider, so it rides down the adventurer easiest to kill
-  // (least HP left and least defense, see huntScore in src/battle/ai/targeting.ts).
+  // (least HP left and least defense, see huntScore in src/battle/ai/choices/targeting.ts).
   mounted_undead_knight: enemy('Mounted undead knight', { hp: 20, attack: 5, defense: 5, agility: 1, move: FOOT_MOVE.mounted_undead_knight + MOUNTED_EXTRA_MOVE, ...behaves('raider'), weaponArt: 'gear/lance-and-shield' }),
   // A skeleton on a bony horse: light and the fastest thing on the field, but easy to knock down.
   mounted_skeleton: enemy('Mounted skeleton', { hp: 12, attack: 3, defense: 1, agility: 3, move: FOOT_MOVE.mounted_skeleton + MOUNTED_EXTRA_MOVE, ...behaves('rider'), weaponArt: 'enemy-weapons/spear' }),
@@ -285,7 +285,7 @@ export const BOSSES: Record<string, Partial<EnemyStats>> = {
   // --- Naeruhn, the dragon boss ---
   // Two attacks: claws (its attack, a melee hit next to it) and the flame breath (its spell power, fire
   // over the 3 x 3 square next to it, see src/battle/flameBreath.ts). Its AI (the 'dragon' archetype) goes after the biggest group
-  // of heroes (see src/battle/ai/biggestGroup.ts). All the numbers are first guesses.
+  // of heroes (see src/battle/ai/choices/biggestGroup.ts). All the numbers are first guesses.
   Naeruhn: { attack: 6, spellPower: 5, defense: 3, resistance: 3, agility: 1, move: 4, range: 1, ...behaves('dragon'), ability: { kind: 'flameBreath', size: FLAME_BREATH_SIZE } },
   // --- The Lich of Ehramast (n asked for it) ---
   // A robed skeletal sorcerer king. Each of its turns it raises thralls around it (its 'summon' ability, see

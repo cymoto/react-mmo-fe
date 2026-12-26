@@ -34,7 +34,7 @@ export const COPPER_ONLY_WORD = 'club'
 /**
  * The color of each tier, shown on the shop's tier buttons and used to tint the
  * item's picture and its battle sprite. The coins match the coin dots in
- * src/index.css, the gems match their icons (scripts/draw-money-art.mjs).
+ * src/ui/shared/money.css, the gems match their icons (scripts/draw-money-art.mjs).
  * Copper gear is never tinted: it looks exactly as it always has.
  */
 export const GEAR_TIER_COLORS: Record<MoneyTierId, string> = {
