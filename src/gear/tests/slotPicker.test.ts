@@ -115,7 +115,7 @@ describe('slotOffer', () => {
 
   it('gives the reason when buying costs more copper than you have', () => {
     const offer = slotOffer(gameWith(strong, [], subtractMoney(gearPrice('short-sword'), 1)), strong, 'short-sword')
-    expect(offer).toMatchObject({ choice: 'buyAndEquip', reason: 'Not enough copper' })
+    expect(offer).toMatchObject({ choice: 'buyAndEquip', reason: 'Not enough money' })
   })
 
   it('prices a tiered item at its tier\'s price, and checks its higher needs', () => {

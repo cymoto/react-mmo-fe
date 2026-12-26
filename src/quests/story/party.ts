@@ -4,7 +4,9 @@
  * party's blanks in story text ({voters}, {voter}, {best_FAI} and friends).
  */
 import { findAdventurer, type Adventurer } from '../../heroes/adventurers'
-import { maxHp, STAT_NAMES, type StatName, type Stats } from '../../heroes/stats'
+import { STAT_NAMES, type StatName, type Stats } from '../../heroes/stats'
+import { statsWithAmulet } from '../../gear/amulets'
+import { heroMaxHp } from '../../gear/gear'
 import type { StoryContext } from './context'
 import type { Words } from './fillBlanks'
 import { nameList } from './nameList'
@@ -13,7 +15,7 @@ import { bestNameFor, STAT_CODES } from './statCodes'
 export interface PartyMember {
   id: string
   name: string
-  /** Their stats plus anything events gave or took this quest, never below 0. */
+  /** Their stats plus their amulet's points and anything events gave or took this quest, never below 0. */
   stats: Stats
   hp: number
   maxHp: number
@@ -32,15 +34,15 @@ export function partyMembers(ctx: StoryContext): PartyMember[] {
   return members
 }
 
-/** One adventurer as the story sees them: stats with the quest's bonus, and HP on the quest. */
+/** One adventurer as the story sees them: stats with their amulet and the quest's bonus, and HP on the quest. */
 function memberOnTheQuest(adventurer: Adventurer, ctx: StoryContext): PartyMember {
   const id = adventurer.id
   return {
     id,
     name: adventurer.name,
-    stats: withBonus(adventurer.stats, ctx.run.statBonus[id] ?? {}),
+    stats: withBonus(statsWithAmulet(adventurer), ctx.run.statBonus[id] ?? {}),
     hp: ctx.run.hp[id] ?? 0,
-    maxHp: maxHp(adventurer.stats, adventurer.level),
+    maxHp: heroMaxHp(adventurer),
   }
 }
 

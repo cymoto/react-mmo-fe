@@ -9,7 +9,7 @@ import type { PickChoiceAction } from '../core/actions'
 import type { GameState } from '../core/gameState'
 import { BADLY_HURT_SHARE } from '../config/quests'
 import { findAdventurer } from '../heroes/adventurers'
-import { maxHp } from '../heroes/stats'
+import { heroMaxHp } from '../gear/gear'
 import { playerHeroFell, type ActiveQuest } from './activeQuest'
 import { questFailedLine } from './battleStop'
 import { playerHero } from '../heroes/playerCharacter'
@@ -53,7 +53,7 @@ export function badlyHurtLines(run: StoryRun, state: GameState): string[] {
   return run.party.flatMap((id) => {
     const adventurer = findAdventurer(state.adventurers, id)
     const hp = run.hp[id] ?? 0
-    const badly = adventurer && hp > 0 && hp <= maxHp(adventurer.stats, adventurer.level) * BADLY_HURT_SHARE
+    const badly = adventurer && hp > 0 && hp <= heroMaxHp(adventurer) * BADLY_HURT_SHARE
     return badly ? [`${adventurer.name} is badly hurt.`] : []
   })
 }

@@ -8,7 +8,7 @@
  * picked kind in the picked tier with its stats, needs and price, and one button each:
  * - "Equip" when a free copy is in the stash,
  * - "Buy and equip" (with the price) when none is free,
- * - greyed out with the reason beside it ("Stats too low", "Not enough copper").
+ * - greyed out with the reason beside it ("Stats too low", "Not enough money").
  * At the bottom: take off what they wear in this slot, or close the picker.
  *
  * Which kind and tier are picked is screen state only (useState). The rules (which

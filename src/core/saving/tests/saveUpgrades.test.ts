@@ -2,13 +2,14 @@
  * The upgrade loop itself (saveUpgrades.ts): it runs the steps one version at a
  * time and leaves alone anything it has no step for. Version 34 started everyone
  * fresh, so older saves stay old and read as no save. 34 to 35 adds the port, 35 to 36 ship captains,
- * 36 to 37 turns money into a BigInt.
+ * 36 to 37 turns money into a BigInt, 37 to 38 adds amulets.
  */
 import { describe, expect, it } from 'vitest'
 import { upgradeOldSave } from '../saveUpgrades'
 import { readSave, writeSave } from '../saveFormat'
 import { createNewGame, PORT_SEED_MIX, SAVE_VERSION } from '../../gameState'
 import { newPort } from '../../../port/port'
+import { makeTestAdventurer } from '../../../heroes/tests/testAdventurer'
 /** A game written the way saves before version 37 were: money as a plain number of copper. */
 function asOldSave<Game extends { copper: bigint }>(game: Game, version: number) {
   return { ...game, copper: Number(game.copper), version }
@@ -74,6 +75,23 @@ describe('upgrading old saves', () => {
     const upgraded = readSave(JSON.stringify(asOldSave(createNewGame(1000, 9), 36)))
     expect(upgraded?.copper).toBe(createNewGame(1000, 9).copper)
     expect(upgraded?.awayEarnings).toBeNull()
+  })
+
+  it('gives every hero and recruit of a version 37 save an empty amulet slot, and an empty amulet stash', () => {
+    const game = { ...createNewGame(1000, 9), adventurers: [makeTestAdventurer()], recruits: [makeTestAdventurer({ id: 'a2' })] }
+    const { amuletStash: _none, ...withoutAmulets } = game
+    const upgraded = readSave(writeSave({ ...withoutAmulets, version: 37 } as never))
+    expect(upgraded?.version).toBe(SAVE_VERSION)
+    expect(upgraded?.amuletStash).toEqual([])
+    expect(upgraded?.adventurers[0].gear).toEqual({ weapon: null, armor: null, amulet: null })
+    expect(upgraded?.recruits[0].gear.amulet).toBeNull()
+  })
+
+  it('keeps an amulet a version 37 save’s hero somehow wears already', () => {
+    const amulet = { tier: 'gold', points: { strength: 4 } } as const
+    const game = { ...createNewGame(1000, 9), adventurers: [makeTestAdventurer({ gear: { weapon: null, armor: null, amulet } })] }
+    const upgraded = readSave(writeSave({ ...game, version: 37 }))
+    expect(upgraded?.adventurers[0].gear.amulet).toEqual(amulet)
   })
 
   it('keeps money far bigger than a plain number can hold exact through a save', () => {

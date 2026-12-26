@@ -10,14 +10,16 @@ import { ReasonNote } from '../shared/ReasonNote'
 import { TierPicker } from '../shared/TierPicker'
 import type { Game } from '../useGame'
 import { WalletLine } from '../shared/WalletLine'
+import { AmuletsForSale } from './AmuletsForSale'
 
 /**
  * The armory: buy weapons and armor, in sections (melee weapons, ranged
- * weapons, armor). A row of tier buttons at the top picks the tier (Copper
- * up to Red diamond, see src/gear/gearTiers.ts), and every item is shown in
- * that tier, with its picture tinted in the tier's color. Each item says how
- * many you own and how many of those are being worn. Bought items wait in
- * the stash until you put them on someone in the Barracks.
+ * weapons, armor) and amulets (AmuletsForSale.tsx). A row of tier buttons at
+ * the top picks the weapons' and armor's tier (Copper up to Red diamond, see
+ * src/gear/gearTiers.ts), and every item is shown in that tier, with its picture
+ * tinted in the tier's color. Each item says how many you own and how many of
+ * those are being worn. Bought items wait in the stash until you put them on
+ * someone in the Barracks.
  */
 export function ArmoryScreen({ game }: { game: Game }) {
   // Which tier is shown is screen state only (useState): it starts on Copper, today's gear.
@@ -31,6 +33,7 @@ export function ArmoryScreen({ game }: { game: Game }) {
       {GEAR_SECTIONS.map((section) => (
         <StoreSection key={section.id} title={section.title} items={itemsInTier(gearInSection(section.id), tier)} game={game} />
       ))}
+      <AmuletsForSale game={game} />
     </section>
   )
 }
@@ -73,7 +76,7 @@ function ItemForSale({ id, game }: { id: GearId; game: Game }) {
         <button type="button" className="buy-button" onClick={buy} disabled={!affordable}>
           Buy
         </button>
-        <ReasonNote reason={affordable ? null : 'Not enough copper'} />
+        <ReasonNote reason={affordable ? null : 'Not enough money'} />
       </div>
     </li>
   )

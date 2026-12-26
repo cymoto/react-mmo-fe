@@ -14,6 +14,7 @@ import { findAdventurer, saveAdventurer, type Adventurer } from '../heroes/adven
 import type { GameState } from '../core/gameState'
 import { EQUIP_SLOTS, gearInfo, gearPrice, isEquipSlot, isGearId, meetsNeeds, type EquipSlot, type GearId } from './gear'
 import { canAfford, pay } from '../economy/wallet'
+import { wornAmulet } from './amulets'
 
 /** Buys one item into the stash. Nothing changes if the item doesn't exist or the player can't pay. */
 export function buyGear(state: GameState, action: BuyGearAction): GameState {
@@ -82,9 +83,18 @@ function slotsWithUnusableGear(adventurer: Adventurer): EquipSlot[] {
   })
 }
 
-/** Everything an adventurer is wearing goes back in the stash (used when they're dismissed). */
+/** Everything an adventurer is wearing goes back in the stash, their amulet too (used when they're dismissed). */
 export function returnAllGear(state: GameState, adventurer: Adventurer): GameState {
-  return takeOff(state, adventurer, EQUIP_SLOTS)
+  const unarmed = takeOff(state, adventurer, EQUIP_SLOTS)
+  return returnAmulet(unarmed, findAdventurer(unarmed.adventurers, adventurer.id) ?? adventurer)
+}
+
+/** The hero's amulet (if any) back in the amulet stash and their amulet slot empty (see amuletShop.ts). */
+export function returnAmulet(state: GameState, hero: Adventurer): GameState {
+  const amulet = wornAmulet(hero)
+  if (!amulet) return state
+  const bare = { ...hero, gear: { ...hero.gear, amulet: null } }
+  return { ...saveAdventurer(state, bare), amuletStash: [...state.amuletStash, amulet.tier] }
 }
 
 /** Empties the given slots and puts their items back in the stash, in the order of the slots. */

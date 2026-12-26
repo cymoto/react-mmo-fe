@@ -16,6 +16,7 @@ import { meetsStatNeeds } from '../heroes/stats'
 import { toMoney, type Money } from '../economy/money'
 import { splitTier, tieredGearId, tiersOf, withTier, type GearTierId } from './gearTiers'
 import type { ArmorWeight, BaseGearId, EquipSlot, GearId, GearInfo } from './gear'
+import { statsWithAmulet } from './amulets'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
 export { ARMOR_WEIGHTS }
@@ -75,9 +76,12 @@ export function itemsInTier(bases: readonly BaseGearId[], tier: GearTierId): Gea
   return bases.filter((base) => tiersOf(base).includes(tier)).map((base) => gearInTier(base, tier))
 }
 
-/** True if every stat the item needs is high enough on this adventurer (their own stats, before gear). */
+/**
+ * True if every stat the item needs is high enough on this adventurer: their own stats
+ * plus their amulet's points (but not what robes raise or armor takes away).
+ */
 export function meetsNeeds(adventurer: Adventurer, id: GearId): boolean {
-  return meetsStatNeeds(adventurer.stats, gearInfo(id).needs)
+  return meetsStatNeeds(statsWithAmulet(adventurer), gearInfo(id).needs)
 }
 
 /** How much Agility armor of this weight takes away while worn. */

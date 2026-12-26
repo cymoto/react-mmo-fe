@@ -108,6 +108,6 @@ function choiceFor(adventurer: Adventurer, item: GearId, spare: number): SlotCho
 function reasonAgainst(state: GameState, adventurer: Adventurer, item: GearId, choice: SlotChoice): string | null {
   if (choice === 'wearing') return null
   if (!meetsNeeds(adventurer, item)) return 'Stats too low'
-  if (choice === 'buyAndEquip' && !canAfford(state, gearPrice(item))) return 'Not enough copper'
+  if (choice === 'buyAndEquip' && !canAfford(state, gearPrice(item))) return 'Not enough money'
   return null
 }

@@ -1,7 +1,8 @@
 /**
  * Worn gear: what an adventurer's equipped items do for them.
  *
- * Everyone has two slots, one weapon and one suit of armor, and both count here.
+ * Everyone has two item slots, one weapon and one suit of armor, and both count here,
+ * as do the stat points of the amulet they wear (see amulets.ts).
  *
  * The battle code (battle/units.ts) turns these numbers into a unit on the
  * grid, and garrison troops go through the very same rules (battle/troops.ts
@@ -9,7 +10,8 @@
  * just like an adventurer's would.
  */
 import type { Adventurer } from '../heroes/adventurers'
-import { STAT_NAMES, type StatName, type Stats } from '../heroes/stats'
+import { maxHp, STAT_NAMES, type StatName, type Stats } from '../heroes/stats'
+import { statsWithAmulet } from './amulets'
 import { armorAgilityCost, EQUIP_SLOTS, gearInfo } from './gearCatalog'
 import type { BonusKind, GearId, GearInfo, WeaponRules } from './gear'
 
@@ -42,12 +44,12 @@ function itemBonus(id: GearId, kind: BonusKind): number {
 }
 
 /**
- * The stats an adventurer fights with: their own stats, plus what robes and
- * suits raise, minus the Agility their armor takes away (never below 0).
+ * The stats an adventurer fights with: their own stats, plus their amulet's points
+ * and what robes and suits raise, minus the Agility their armor takes away (never below 0).
  */
 export function effectiveStats(adventurer: Adventurer): Stats {
-  // A copy, so the adventurer's own stats are never changed.
-  const stats = { ...adventurer.stats }
+  // statsWithAmulet gives back a new object, so the adventurer's own stats are never changed.
+  const stats = statsWithAmulet(adventurer)
   for (const id of wornItems(adventurer)) {
     applyItemToStats(stats, gearInfo(id))
   }
@@ -59,6 +61,14 @@ export function effectiveStats(adventurer: Adventurer): Stats {
 function applyItemToStats(stats: Stats, info: GearInfo): void {
   for (const name of STAT_NAMES) stats[name] += info.statBonus?.[name] ?? 0
   if (info.weight) stats.agility -= armorAgilityCost(info.weight)
+}
+
+/**
+ * A hero's most HP: from their stats with their amulet's points (an amulet putting points
+ * into Toughness or Strength raises it). Weapons and armor don't change HP.
+ */
+export function heroMaxHp(adventurer: Adventurer): number {
+  return maxHp(statsWithAmulet(adventurer), adventurer.level)
 }
 
 /** The same stats with any negative number raised to 0. */

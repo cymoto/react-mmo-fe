@@ -6,6 +6,7 @@
  */
 import type { Adventurer } from '../heroes/adventurers'
 import type { GearId } from '../gear/gear'
+import type { AmuletTier } from '../gear/amulets'
 import { newWorldMap, type WorldMap } from '../map/worldMap'
 import type { QuestOffer } from '../quests/questBoard'
 import type { ActiveQuest, QuestResult } from '../quests/questRun'
@@ -28,8 +29,10 @@ import type { Money } from '../economy/money'
  * save's ships get no captain.
  * Version 37 made money a BigInt (state.copper and awayEarnings.copper, see economy/money.ts),
  * so it can count up to red diamonds exactly; a version 36 save's numbers are turned into BigInts.
+ * Version 38 added amulets: an amulet slot on every hero (gear.amulet) and a bag of spare
+ * amulets (state.amuletStash); a version 37 save's heroes get an empty slot and the bag starts empty.
  */
-export const SAVE_VERSION = 37
+export const SAVE_VERSION = 38
 
 /** What happened while the game was closed, shown once on Home. */
 export interface AwayEarnings {
@@ -75,6 +78,8 @@ export interface GameState {
   recruitsRefreshAt: number
   /** Items bought at the armory that nobody is wearing right now (item ids; the same id can be in it twice). */
   stash: GearId[]
+  /** Amulets bought that nobody is wearing, by tier (the same tier can be in it twice; see gear/amulets.ts). */
+  amuletStash: AmuletTier[]
   /** The quests on the quest board right now. */
   questOffers: QuestOffer[]
   /** The number used for the next quest id ("q1", "q2"...). */
@@ -129,6 +134,7 @@ export function createNewGame(now: number, seed: number = now): GameState {
     recruits: [],
     recruitsRefreshAt: now,
     stash: [],
+    amuletStash: [],
     // The board is empty, so the first tick puts the first quests on it.
     questOffers: [],
     nextQuestNumber: 1,

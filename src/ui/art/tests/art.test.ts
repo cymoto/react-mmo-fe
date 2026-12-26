@@ -6,7 +6,8 @@ import { TROOP_OUTFIT_IDS } from '../../../config/troopOutfits'
 import { BOSS_PICTURES, BOSS_WEAPON_ART, ENEMIES } from '../../../config/enemies'
 import eventsFile from '../../../quests/story/data/events.json'
 import { MONEY_TIERS } from '../../../config/money'
-import { MAP_ART, gemArt, banditArmorArt, troopOutfitArt, enemyArt, enemyWeaponArt, eventArt, gearArt, spellArt, structureArt } from '../art'
+import { AMULET_TIERS } from '../../../gear/amulets'
+import { MAP_ART, amuletArt, gemArt, banditArmorArt, troopOutfitArt, enemyArt, enemyWeaponArt, eventArt, gearArt, spellArt, structureArt } from '../art'
 
 /**
  * Every picture in public/art, as site paths like "/art/gear/dagger.svg".
@@ -24,6 +25,11 @@ describe('art', () => {
   it('finds the plain picture for a tiered item', () => {
     expect(gearArt('plate-armor@sapphire')).toBe(gearArt('plate-armor'))
     expect(PICTURES).toContain(gearArt('short-sword@redDiamond'))
+  })
+
+  // Amulets are drawn by scripts/draw-amulet-art.mjs: one shop picture per tier.
+  it.each(AMULET_TIERS)('has a picture for the %s amulet', (tier) => {
+    expect(PICTURES).toContain(amuletArt(tier))
   })
 
   // Bandit armor is never sold, so its pictures sit in their own folder (drawn by scripts/draw-armor-art.mjs too).

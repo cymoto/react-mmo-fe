@@ -4,7 +4,7 @@ import { isPlayerHero } from '../../heroes/playerCharacter'
 import { choiceOddsAt, type ActiveQuest } from '../../quests/questRun'
 import { describeOdds, type ChoiceOdds } from '../../quests/story/odds'
 import { nextFightSummary } from '../../quests/story/consequences/nextFightSummary'
-import { maxHp } from '../../heroes/stats'
+import { heroMaxHp } from '../../gear/gear'
 import { eventArt } from '../art/art'
 import { BattleView } from '../battle/BattleView'
 import { capitalize } from '../shared/text/capitalize'
@@ -135,7 +135,7 @@ function PartyMemberRow({ id, quest, game }: { id: string; quest: ActiveQuest; g
         {isPlayerHero(game.state, id) && <PlayerHeroTag />}
       </span>
       <span>
-        {statBonusText(quest.statBonus[id] ?? {})} HP {quest.hp[id]} / {maxHp(adventurer.stats, adventurer.level)}
+        {statBonusText(quest.statBonus[id] ?? {})} HP {quest.hp[id]} / {heroMaxHp(adventurer)}
       </span>
     </li>
   )

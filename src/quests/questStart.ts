@@ -9,7 +9,7 @@ import { isAtSea } from '../port/captains'
 import type { GameState } from '../core/gameState'
 import { MAX_PARTY } from '../config/quests'
 import { findAdventurer, type Adventurer } from '../heroes/adventurers'
-import { maxHp } from '../heroes/stats'
+import { heroMaxHp } from '../gear/gear'
 import type { Supplies } from '../map/resources'
 import type { QuestBetweenStops } from './activeQuest'
 import { setUpEventStop } from './eventStop'
@@ -97,7 +97,7 @@ function fullHpOf(roster: readonly Adventurer[], party: readonly string[]): Reco
   for (const id of party) {
     // isValidParty already checked everyone is hired, so "!" is safe here.
     const adventurer = findAdventurer(roster, id)!
-    hp[id] = maxHp(adventurer.stats, adventurer.level)
+    hp[id] = heroMaxHp(adventurer)
   }
   return hp
 }

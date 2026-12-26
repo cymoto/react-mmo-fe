@@ -15,6 +15,7 @@ import { addTestResources } from './testResources'
 import { battleCommandOf, type BattleAction, type BattleCommand } from './battleCommands'
 import { payAwayEarnings, payIncome } from '../economy/timePassing'
 import { buyGear, equipGear, unequipGear } from '../gear/armory'
+import { buyAmulet, equipAmulet, setAmuletPoints, unequipAmulet } from '../gear/amuletShop'
 import { dismissAdventurer, hireRecruit, refreshInnIfDue } from '../heroes/inn'
 import { learnSpell } from '../heroes/spellbook'
 import { createCharacter } from '../heroes/playerCharacter'
@@ -79,6 +80,15 @@ export function applyAction(state: GameState, action: Action): GameState {
       return equipGear(state, action)
     case 'unequipGear':
       return unequipGear(state, action)
+    // Amulets (gear/amuletShop.ts)
+    case 'buyAmulet':
+      return buyAmulet(state, action)
+    case 'equipAmulet':
+      return equipAmulet(state, action)
+    case 'setAmuletPoints':
+      return setAmuletPoints(state, action)
+    case 'unequipAmulet':
+      return unequipAmulet(state, action)
     // The temple and barracks (heroes/temple.ts), and learning spells (heroes/spellbook.ts)
     case 'buyAttributePoint':
       return buyAttributePoint(state, action)
