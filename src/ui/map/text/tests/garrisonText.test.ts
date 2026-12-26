@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { noTroops } from '../../../config/troops'
-import { newConvoy } from '../../../map/convoys/convoys'
-import { emptyResources } from '../../../map/resources'
-import { gameWithFirstVillage, testVillage } from '../../../map/tests/testMap'
+import { noTroops } from '../../../../config/troops'
+import { newConvoy } from '../../../../map/convoys/convoys'
+import { emptyResources } from '../../../../map/resources'
+import { gameWithFirstVillage, testVillage } from '../../../../map/tests/testMap'
 import { escortStepLabel, troopCapText, troopsOut, troopWhereText, upgradeButtonText, upgradeNote, upkeepText, villageUpkeep } from '../garrisonText'
 
 const garrisoned = (changes = {}) => testVillage({ garrison: 1 }, { garrisonLevel: 1, ...changes })

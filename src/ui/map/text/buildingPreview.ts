@@ -6,10 +6,10 @@
  * A village has only one garrison, so its card gets none either: once built,
  * its own panel shows the raid chances (see GarrisonPanel.tsx).
  */
-import { tripSeconds } from '../../map/convoys/convoys'
-import type { BuildingKind } from '../../map/resources'
-import { withOneMore, type Village } from '../../map/villages'
-import { formatDuration } from '../shared/text/formatDuration'
+import { tripSeconds } from '../../../map/convoys/convoys'
+import type { BuildingKind } from '../../../map/resources'
+import { withOneMore, type Village } from '../../../map/villages'
+import { formatDuration } from '../../shared/text/formatDuration'
 
 /** The line for this building's card: only a stable has one. */
 export function buildingPreview(village: Village, kind: BuildingKind): string | null {

@@ -3,9 +3,9 @@
  * village has a garrison, how often its troops beat one off by themselves.
  * The chances come from src/map/raids/raids.ts; this only puts them into words.
  */
-import { defenseChance, roadRaidChance, villageRaidChance } from '../../map/raids/raids'
-import type { Village } from '../../map/villages'
-import { formatPercent } from '../shared/text/wording'
+import { defenseChance, roadRaidChance, villageRaidChance } from '../../../map/raids/raids'
+import type { Village } from '../../../map/villages'
+import { formatPercent } from '../../shared/text/wording'
 
 /** For a village with no garrison: the raid chances, and what a raid does with no troops to stop it. */
 export function unguardedRaidText(village: Village): string {

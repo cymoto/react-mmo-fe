@@ -4,7 +4,7 @@
  */
 import { RESOURCE_LABELS, type ResourceKind } from '../../map/resources'
 
-export { rateText } from './rateText'
+export { rateText } from './text/rateText'
 
 /** `title` is what hovering the picture says: the resource's name unless something more is given. */
 export function ResourceIcon({ kind, title }: { kind: ResourceKind; title?: string }) {

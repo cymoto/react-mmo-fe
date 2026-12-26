@@ -4,14 +4,14 @@
  * of troop is, the escort buttons' labels, and the upkeep.
  * The rules themselves are in src/map/garrison/garrison.ts; this only turns them into words.
  */
-import { TROOP_UPKEEP_PER_DAY } from '../../config/garrison'
-import type { TroopKind } from '../../config/troops'
-import type { GameState } from '../../core/gameState'
-import { formatMoney } from '../../economy/money'
-import { garrisonLevel, levelPrice, troopCap, troopsOwned } from '../../map/garrison/garrison'
-import { totalTroops } from '../../map/garrison/troopCounts'
-import type { Village } from '../../map/villages'
-import { troopName } from '../shared/text/troopWords'
+import { TROOP_UPKEEP_PER_DAY } from '../../../config/garrison'
+import type { TroopKind } from '../../../config/troops'
+import type { GameState } from '../../../core/gameState'
+import { formatMoney } from '../../../economy/money'
+import { garrisonLevel, levelPrice, troopCap, troopsOwned } from '../../../map/garrison/garrison'
+import { totalTroops } from '../../../map/garrison/troopCounts'
+import type { Village } from '../../../map/villages'
+import { troopName } from '../../shared/text/troopWords'
 
 /** The reason the rules give (see canUpgradeGarrison) when the garrison has no level left to buy. */
 const TOP_LEVEL_REASON = 'The garrison is at its top level'

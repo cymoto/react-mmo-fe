@@ -22,7 +22,7 @@ import type { Game } from '../useGame'
 import { SupplyAmounts } from './HeldAmounts'
 import { MapBoard, PORT_PICK_ID } from './MapBoard'
 import { PortPanel } from '../port/PortPanel'
-import { villageUpkeep } from './garrisonText'
+import { villageUpkeep } from './text/garrisonText'
 import { ConvoyPanel, NextConvoys } from './ConvoyPanel'
 import { VillagePanel } from './VillagePanel'
 

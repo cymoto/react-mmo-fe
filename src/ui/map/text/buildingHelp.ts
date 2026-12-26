@@ -3,8 +3,8 @@
  * in words for its card on the village panel. The numbers come from
  * src/config/map.ts, so the words always match the rules.
  */
-import { CONVOY_MIN_TRIP_SECONDS, STABLE_TRIP_KEEP } from '../../config/map'
-import type { BuildingKind } from '../../map/resources'
+import { CONVOY_MIN_TRIP_SECONDS, STABLE_TRIP_KEEP } from '../../../config/map'
+import type { BuildingKind } from '../../../map/resources'
 
 /** How much a share (like STABLE_TRIP_KEEP = 0.9, "keeps 90%") takes away, as a whole percent: 0.9 -> 10. */
 export function percentCut(keep: number): number {

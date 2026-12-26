@@ -2,8 +2,8 @@
  * Words about convoys and bandit camps on the map: the hover text and
  * screen-reader labels of the pictures, and which village a convoy came from.
  */
-import type { Convoy } from '../../map/convoys/convoys'
-import { findVillage, type WorldMap } from '../../map/worldMap'
+import type { Convoy } from '../../../map/convoys/convoys'
+import { findVillage, type WorldMap } from '../../../map/worldMap'
 
 /** "A convoy from Ashford", with ", ambushed" added while raiders hold it up. */
 export function convoyLabel(villageName: string, ambushed: boolean): string {

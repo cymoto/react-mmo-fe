@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { newConvoy } from '../../../map/convoys/convoys'
-import { emptyResources } from '../../../map/resources'
-import { gameWithFirstVillage, testVillage } from '../../../map/tests/testMap'
+import { newConvoy } from '../../../../map/convoys/convoys'
+import { emptyResources } from '../../../../map/resources'
+import { gameWithFirstVillage, testVillage } from '../../../../map/tests/testMap'
 import { campLabel, convoyLabel, convoyOrigin } from '../convoyText'
 
 describe('convoy and camp words on the map', () => {

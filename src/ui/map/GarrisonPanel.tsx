@@ -22,8 +22,8 @@ import { ReasonNote } from '../shared/ReasonNote'
 import { TroopPicture } from '../shared/TroopPicture'
 import { TROOP_BLURBS, troopName, troopStatsText } from '../shared/text/troopWords'
 import type { Game } from '../useGame'
-import { escortStepLabel, troopCapText, troopsOut, troopWhereText, upgradeButtonText, upgradeNote, upkeepText, villageUpkeep } from './garrisonText'
-import { defenseText, garrisonRaidText } from './raidText'
+import { escortStepLabel, troopCapText, troopsOut, troopWhereText, upgradeButtonText, upgradeNote, upkeepText, villageUpkeep } from './text/garrisonText'
+import { defenseText, garrisonRaidText } from './text/raidText'
 
 /** What every part of the panel is handed: the game (to read and send to) and the village whose garrison it is. */
 interface PanelPartProps {

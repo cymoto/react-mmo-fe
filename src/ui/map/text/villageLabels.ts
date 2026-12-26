@@ -4,8 +4,8 @@
  * hovers over it, plus the upkeep line on the garrison's building card.
  * Plain functions, so they're easy to test.
  */
-import { formatMoney } from '../../economy/money'
-import { RESOURCE_LABELS, type ResourceKind } from '../../map/resources'
+import { formatMoney } from '../../../economy/money'
+import { RESOURCE_LABELS, type ResourceKind } from '../../../map/resources'
 
 /** What hovering a per-second number says, like "Copper this village makes per second". */
 export function rateTitle(kind: ResourceKind): string {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { testVillage } from '../../../map/tests/testMap'
+import { testVillage } from '../../../../map/tests/testMap'
 import { buildingPreview } from '../buildingPreview'
 
 describe('buildingPreview', () => {
