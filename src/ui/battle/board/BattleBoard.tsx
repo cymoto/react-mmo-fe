@@ -46,10 +46,10 @@ export function BattleBoard({ battle, controls }: { battle: Battle; controls: Ba
     controls.back()
   }
   // The frame holds a box that scrolls sideways when the board is wider than the screen
-  // (a big map with tiles kept at a usable size, see .board in index.css), and the fight
+  // (a big map with tiles kept at a usable size, see .board in board.css), and the fight
   // cards, which cover the part of the board you can see rather than the whole wide board.
   return (
-    // "--board-cols" is a CSS variable: index.css uses it for the board's minimum width and the room kept round it.
+    // "--board-cols" is a CSS variable: board.css uses it for the board's minimum width and the room kept round it.
     <div className="board-frame" style={{ '--board-cols': cols } as CSSProperties}>
       <div className="board-scroll">
         <div
@@ -152,7 +152,7 @@ function UnitOnBoard({ unit, battle, controls }: { unit: BattleUnit; battle: Bat
 
 /**
  * The HP bar and any MP / Divinity bars, stacked in one little box. The CSS (.unit-bars in
- * index.css) pins that box over the bottom of the sprite with `position: absolute`, which takes
+ * board.css) pins that box over the bottom of the sprite with `position: absolute`, which takes
  * it out of the normal layout: the sprite no longer has to share the tile's height with it.
  */
 function UnitBars({ unit }: { unit: BattleUnit }) {

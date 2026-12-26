@@ -7,7 +7,7 @@
  *
  * How the cut works: the sprite is drawn much bigger than the circle and slid
  * left and up so only the square around the head shows; the circle (CSS
- * overflow: hidden and a round border, see .hero-portrait in index.css) hides
+ * overflow: hidden and a round border, see .hero-portrait in shared/sprites.css) hides
  * the rest. The size and slide come from src/sprites/heroPortrait.ts.
  *
  * HeroPortrait is for an adventurer (the inn, the barracks, the quest screens).

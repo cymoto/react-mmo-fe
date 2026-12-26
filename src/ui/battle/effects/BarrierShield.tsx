@@ -3,7 +3,7 @@
  * sprite sheet its cast effect plays in a fight card), drawn see-through
  * over a unit for as long as its Barrier is up. barrierShield.ts decides who
  * gets it; the look (see-through, the gentle pulse, flipping through the
- * frames) is the "Barrier shield" block in index.css.
+ * frames) is the "Barrier shield" block in battle/board/board.css.
  *
  * It's only a picture: it ignores the mouse (pointer-events: none), so
  * clicks still reach the tile under it.

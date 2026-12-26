@@ -3,7 +3,7 @@ import { gemArt } from '../art/art'
 
 /**
  * The little picture for one tier of money: a round colored dot for a coin
- * (copper, bronze, silver, gold; colors in index.css), or a pixel gem for a gem.
+ * (copper, bronze, silver, gold; colors in shared/money.css), or a pixel gem for a gem.
  */
 export function MoneyIcon({ tier }: { tier: Pick<TierCount, 'id' | 'kind'> }) {
   if (tier.kind === 'coin') return <span className={`coin coin-${tier.id}`} aria-hidden="true" />

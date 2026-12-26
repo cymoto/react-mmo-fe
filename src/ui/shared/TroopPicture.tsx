@@ -15,7 +15,7 @@ function troopLayers(kind: TroopKind): SpriteLayer[] {
   return [{ kind: 'body' }, { kind: 'armor', id: armor }, { kind: 'weapons', id: weapon }]
 }
 
-/** One troop of this kind standing still (the idle row loops). The box's size is set in index.css (.troop-picture). */
+/** One troop of this kind standing still (the idle row loops). The box's size is set in shared/sprites.css (.troop-picture). */
 export function TroopPicture({ kind }: { kind: TroopKind }) {
   return (
     <span className="troop-picture" role="img" aria-label={TROOP_LOADOUTS[kind].name}>

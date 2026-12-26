@@ -1,7 +1,7 @@
 /**
  * How long the fight cards' moves take, in milliseconds at normal speed. The
  * fight speed setting (useFightTime in settings.tsx) stretches or shrinks
- * them all the same way. The CSS jump (fight-jump in index.css) matches them.
+ * them all the same way. The CSS jump (fight-jump in fightCard.css) matches them.
  */
 
 /** When, after the card opens, the attacker reaches the top of its jump. */

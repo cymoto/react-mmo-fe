@@ -69,7 +69,7 @@ function layerStyle(layer: SpriteLayer, row: string, once: boolean, durationMs: 
 
 /**
  * The tint over a layer: the tint color, masked by the same sheet cut the same way. Its
- * animation (sprite-mask-frames in index.css) slides the mask like sprite-frames slides the
+ * animation (sprite-mask-frames in shared/sprites.css) slides the mask like sprite-frames slides the
  * sheet; the row's height is passed in as the CSS variable --row-y for it to use.
  */
 function tintStyle(layer: SpriteLayer, tint: string, row: string, once: boolean, durationMs: number): CSSProperties {

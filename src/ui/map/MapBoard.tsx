@@ -89,7 +89,7 @@ function KingdomOnMap({ name }: { name: string | null }) {
   )
 }
 
-/** The shore strip down the map's left edge: sea, foam and sand, its picture repeated from top to bottom (see index.css). */
+/** The shore strip down the map's left edge: sea, foam and sand, its picture repeated from top to bottom (see .map-shore in map.css). */
 function Shore() {
   return <div className="map-shore" style={{ width: `${(SHORE_WIDTH * 100) / MAP_WIDTH}%`, backgroundImage: `url('${MAP_ART.shore}')` }} aria-hidden="true" />
 }
