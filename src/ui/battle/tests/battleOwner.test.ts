@@ -6,6 +6,7 @@ describe('battleTargetOf', () => {
   it('names the quest for a quest’s battle and the fight for a fight’s', () => {
     expect(battleTargetOf({ kind: 'quest', id: 'q3' })).toEqual({ quest: 'q3' })
     expect(battleTargetOf({ kind: 'fight', id: 'f2' })).toEqual({ fight: 'f2' })
+    expect(battleTargetOf({ kind: 'boarding', id: 'n2' })).toEqual({ boarding: 'n2' })
   })
 })
 

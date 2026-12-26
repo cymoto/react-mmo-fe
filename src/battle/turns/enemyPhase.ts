@@ -23,6 +23,9 @@
  * fire, drain life, blow up, fire a volley, hit, or wait for a parry) is in
  * enemyAction.ts.
  *
+ * In a boarding battle a pirate rifleman with a potion uses it on a badly hurt ally
+ * next to it instead of walking and shooting (see boarding/potions.ts).
+ *
  * A coward that ran away and ends its turn with nobody from the party close
  * by catches its breath and gets back a little HP (see cowardRest.ts).
  * A chaos siren that neither walked nor attacked rests and gets back more
@@ -42,6 +45,7 @@ import { withChangesScene } from '../scenes/scenes'
 import { raiseThralls } from '../abilities/summon'
 import type { BattleUnit } from '../units'
 import { carryOutPlan } from './enemyAction'
+import { enemyUsesPotion } from '../boarding/potions'
 
 // Other files import these from here, so they stay available from enemyPhase.ts.
 export { hasHeadStart, type TurnNotes }
@@ -85,11 +89,14 @@ export function enemiesAct(battle: Battle, queue: readonly string[], notes: Turn
 
 /**
  * One enemy does what its AI decided: walk, remember its mode, raise the dead (the lich),
- * then heal, hit, or wait for a parry.
+ * then heal, hit, or wait for a parry. (Or, with a potion and a badly hurt ally beside it, it uses the potion.)
  */
 function enemyAct(battle: Battle, enemyId: string, dice: SeededDice, notes: TurnNotes, enemiesLeft: string[]): Battle {
   if (findUnit(battle, enemyId)!.hp <= 0) return battle
   const healed = regenerateFirst(battle, enemyId)
+  // A pirate rifleman may spend its turn on a potion for a badly hurt ally beside it.
+  const potion = enemyUsesPotion(healed, enemyId)
+  if (potion !== healed) return potion
   const enemy = findUnit(healed, enemyId)!
   const plan = decideTurn(healed, enemyId, slowedMoveRange(enemy, notes))
   const { battle: walked, enemy: afterWalking } = walkAndRemember(healed, enemy, plan)

@@ -1,6 +1,7 @@
 /**
- * A boarding played back: a banner over the board saying who boards whom and
- * the chance, then whether the ship was taken or the boarders driven back.
+ * A boarding played back: a banner over the board. When it starts: "Boarding!" (then
+ * the fight on deck comes up). When it's over: whether the ship was taken or the
+ * boarders driven back.
  */
 import type { BoardingEvent } from '../../naval/events'
 import { BOARDING_MS } from './timing'
@@ -11,12 +12,13 @@ export function BoardingBanner({ event, onDone }: { event: BoardingEvent; onDone
   const elapsed = useElapsed()
   useDoneAfter(BOARDING_MS * time, onDone)
   const revealed = elapsed >= (BOARDING_MS / 2) * time
+  const over = event.outcome !== 'starts'
   return (
     <div className="naval-boarding" role="status" onPointerDown={onDone}>
       <p>
-        <strong>Boarding!</strong> ({Math.round(event.chance * 100)}% chance)
+        <strong>Boarding!</strong> {over ? 'The fight on deck is over.' : 'To the deck!'}
       </p>
-      {revealed && <p className={event.success ? 'naval-boarding-won' : 'naval-boarding-lost'}>{event.success ? 'The ship is taken!' : 'Driven back!'}</p>}
+      {over && revealed && <p className={event.outcome === 'taken' ? 'naval-boarding-won' : 'naval-boarding-lost'}>{event.outcome === 'taken' ? 'The ship is taken!' : 'Driven back!'}</p>}
     </div>
   )
 }

@@ -37,7 +37,7 @@ export function BattlePlayground({ game }: { game: Game }) {
     setRound((count) => count + 1)
   }
 
-  if (naval) return <NavalPlayground onBack={() => setNaval(false)} />
+  if (naval) return <NavalPlayground game={game} onBack={() => setNaval(false)} />
   if (!playground)
     return (
       <>

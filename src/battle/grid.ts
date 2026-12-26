@@ -14,6 +14,8 @@
  *   in the trees is harder to hit (see dodgeChance in combat.ts).
  * - ramparts: a village's wall, only on the map of a village defense (see
  *   fightMaps.ts). Like a lake, nobody can walk onto it but shots and spells fly over.
+ * - a ship's deck (boarding battles only, see src/battle/boarding/deckMap.ts): planks
+ *   everywhere, with masts that work just like mountains.
  */
 
 export interface Tile {
@@ -35,6 +37,12 @@ export interface BattleMap {
    * Left out on every other map (quest battles and saves from before it existed), meaning none.
    */
   ramparts?: Tile[]
+  /**
+   * True for a ship's deck in a boarding battle (see src/battle/boarding/deckMap.ts): its open
+   * tiles are wooden planks and its walls are masts (nobody walks onto a mast, and shots can't
+   * pass it, like a mountain). Only the pictures change. Left out on every other map, meaning false.
+   */
+  deck?: boolean
 }
 
 /** A short text name for a tile, like "2,5". Handy as a key in a Map or a Set. */

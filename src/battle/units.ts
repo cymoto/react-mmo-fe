@@ -161,6 +161,17 @@ export interface BattleUnit {
    * (the player's own character on a quest, see quests/battleStop.ts). Left out for everyone else, which counts as false.
    */
   mustSurvive?: boolean
+  /**
+   * True for a ship's captain in a boarding battle (a hero, or the Pirate Captain; see
+   * src/battle/boarding/). The side whose captain falls loses at once (see withResult in battleState.ts).
+   * Left out for everyone else, which counts as false.
+   */
+  captain?: boolean
+  /**
+   * How many potions this unit still carries (a rifleman in a boarding battle has 2, see
+   * src/battle/boarding/potions.ts). Left out for everyone else, which counts as none.
+   */
+  potions?: number
 }
 
 /** The armor and weapon a unit is drawn in (gear ids, or null for none). */

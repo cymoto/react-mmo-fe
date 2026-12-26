@@ -67,3 +67,11 @@ describe('ship kinds in the playground', () => {
     expect(battle.ships.map((ship) => ship.kind)).toEqual(['ship-of-the-line', 'raider'])
   })
 })
+
+describe('captains in the playground', () => {
+  it('gives each of the player’s ships a stand-in captain (there are no heroes there), and the enemy none of its own', () => {
+    const battle = createNavalBattle(defaultNavalSetup, 3)
+    for (const ship of battle.ships.filter((one) => one.side === 'player')) expect(ship.captain).toMatchObject({ id: `captain-${ship.id}`, name: 'Captain' })
+    for (const ship of battle.ships.filter((one) => one.side === 'enemy')) expect(ship.captain).toBeUndefined()
+  })
+})

@@ -19,14 +19,15 @@ function testPort(changes: Partial<Port> = {}): Port {
   return { ...newPort(0, 7), nextRaidAt: hours(1000), ...changes }
 }
 
-const strongShip = portShip('s1', 'ship-of-the-line', SHIP_KINDS['ship-of-the-line'].maxCrew, SHIP_KINDS['ship-of-the-line'].maxRiflemen)
-const weakShip = portShip('s2', 'transport', 1, 0)
+// Both have a captain, so they defend the port in a raid (a ship with none stays out of it).
+const strongShip = portShip('s1', 'ship-of-the-line', SHIP_KINDS['ship-of-the-line'].maxCrew, SHIP_KINDS['ship-of-the-line'].maxRiflemen, 'a2')
+const weakShip = portShip('s2', 'transport', 1, 0, 'a3')
 
 describe('the Shipyard, as time passes', () => {
   it('finishes each ship when it’s due, with nobody aboard', () => {
     const port = testPort({ shipOrders: [{ kind: 'escort', startsAt: 0, doneAt: hours(4) }, { kind: 'transport', startsAt: hours(4), doneAt: hours(6) }] })
     const at5 = advancePort(port, hours(5))
-    expect(at5.ships).toEqual([{ id: 's1', kind: 'escort', crew: 0, riflemen: 0, name: 'Escort 1' }])
+    expect(at5.ships).toEqual([{ id: 's1', kind: 'escort', crew: 0, riflemen: 0, name: 'Escort 1', captain: null }])
     expect(at5.shipOrders).toHaveLength(1)
     const at6 = advancePort(at5, hours(6))
     expect(at6.ships.map((ship) => ship.name)).toEqual(['Escort 1', 'Transport 2'])

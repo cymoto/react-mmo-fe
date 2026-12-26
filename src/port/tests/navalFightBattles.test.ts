@@ -11,6 +11,7 @@ import type { NavalFight } from '../navalFights'
 import { hours } from '../port'
 import { frozenTrip, newTradeTrip } from '../tradeTrips'
 import { gameWithPort, player, portShip } from './testPort'
+import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 
 const pirates: FleetShip[] = [{ id: 'pirate-1', kind: 'skiff', crew: 3, riflemen: 6, name: 'Black Gull' }]
 const cargo = { ...emptyResources(), copper: 900 }
@@ -35,7 +36,8 @@ function gameWithStoppedTrip(): GameState {
 
 /** A game with two ships in port, three wall cannons and a stockpile, with a raid waiting. */
 function gameWithRaid(): GameState {
-  const game = gameWithPort({ ships: [portShip('s1'), portShip('s2')], wallCannons: 3, stockpile: cargo, clock: hours(3), nextRaidAt: hours(1000) })
+  // Both have a captain, so both defend the port (a ship with none stays out of a raid).
+  const game = gameWithPort({ ships: [portShip('s1', 'escort', 6, 4, 'a2'), portShip('s2', 'escort', 6, 4, 'a3')], wallCannons: 3, stockpile: cargo, clock: hours(3), nextRaidAt: hours(1000) })
   return withWaitingFight(game, waitingFight('portRaid'))
 }
 
@@ -75,6 +77,25 @@ describe('starting a naval fight', () => {
     expect(game.port.fights[0].wallCannons).toBe(3)
   })
 
+  it('leaves a ship with no captain in port, out of the raid (n: every ship needs a captain)', () => {
+    const base = gameWithRaid()
+    const game = started({ ...base, port: { ...base.port, ships: [...base.port.ships, portShip('s3')] } })
+    expect(findShip(battleOf(game), 's3')).toBeUndefined()
+    expect(game.port.ships.map((ship) => ship.id)).toEqual(['s3'])
+  })
+
+  it('brings each ship’s hero captain along as their battle unit, and they’re still its captain after', () => {
+    const base = gameWithStoppedTrip()
+    const [trip] = base.port.trips
+    const captained = { ...trip, ships: [{ ...trip.ships[0], captain: 'a2' }, trip.ships[1]] }
+    const game = started({ ...base, adventurers: [makeTestAdventurer({ id: 'a2', name: 'Vela' })], port: { ...base.port, trips: [captained] } })
+    expect(findShip(battleOf(game), 's1')?.captain).toMatchObject({ id: 'a2', name: 'Vela' })
+    expect(findShip(battleOf(game), 's2')?.captain).toBeNull()
+    const fight = fightAfter(game, piratesSunk)
+    const after = finishNavalFight(game, fight, 'won')
+    expect(after.port.trips[0].ships.map((ship) => ship.captain)).toEqual(['a2', null])
+  })
+
   it('loses a raid at once when the port has no ships and no wall cannons left', () => {
     const base = gameWithRaid()
     const empty = { ...base, port: { ...base.port, ships: [], wallCannons: 0 } }
@@ -107,9 +128,12 @@ describe('orders in a naval fight', () => {
 
   it('end the fight once the battle is won or lost', () => {
     let game = started(gameWithStoppedTrip())
-    // The player only ends turns; the pirates fight until one side is gone.
-    for (let turn = 0; turn < 200 && game.port.fights.length > 0; turn++) {
-      game = applyAction(game, { type: 'navalFightCommand', fight: 'n1', command: { kind: 'endTurn' }, player })
+    // The player only ends turns (at sea, and on deck when pirates board); the pirates fight until one side is gone.
+    for (let turn = 0; turn < 400 && game.port.fights.length > 0; turn++) {
+      const boarding = game.port.fights[0].battle?.boarding
+      game = boarding
+        ? applyAction(game, { type: 'endTurn', boarding: 'n1', player })
+        : applyAction(game, { type: 'navalFightCommand', fight: 'n1', command: { kind: 'endTurn' }, player })
     }
     expect(game.port.fights).toEqual([])
     expect(game.port.fightResult?.fight).toBe('n1')
@@ -124,7 +148,7 @@ describe('the end of a sea fight', () => {
     const after = finishNavalFight({ ...game, port: { ...game.port, fights: [fight] } }, fight, 'won')
     const [trip] = after.port.trips
     expect(trip.frozenAt).toBeNull()
-    expect(trip.ships).toEqual([{ id: 's1', kind: 'escort', crew: s1.crew, riflemen: s1.riflemen, name: 'Test s1' }])
+    expect(trip.ships).toEqual([{ id: 's1', kind: 'escort', crew: s1.crew, riflemen: s1.riflemen, name: 'Test s1', captain: null }])
     expect(trip.arrivesAt).toBe(hours(24) + hours(2))
     expect(after.port.fightResult).toMatchObject({ result: 'won', shipsLost: ['Test s2'], resourcesLost: emptyResources() })
     expect(after.mail.letters.filter(isNavalFightLetter)).toEqual([])
@@ -178,5 +202,28 @@ describe('the end of a port raid', () => {
     const game = started({ ...gameWithRaid(), port: { ...gameWithRaid().port, ships: [], wallCannons: 0 } })
     const dismissed = applyAction(game, { type: 'dismissNavalFightResult', player })
     expect(dismissed.port.fightResult).toBeNull()
+  })
+})
+
+describe('boarding in a naval fight', () => {
+  /** The stopped trip's fight, started, with s1 right beside the pirate ship. */
+  function besideThePirates(): GameState {
+    const game = started(gameWithStoppedTrip())
+    const battle = battleOf(game)
+    const pirate = findShip(battle, 'pirate-1')!
+    const moved = withShip(battle, { ...findShip(battle, 's1')!, tile: { x: pirate.tile.x - 1, y: pirate.tile.y } })
+    return { ...game, port: { ...game.port, fights: [{ ...game.port.fights[0], battle: moved }] } }
+  }
+
+  it('Board starts the fight on deck, and deck commands (named by the boarding) play it out', () => {
+    const boarded = applyAction(besideThePirates(), { type: 'navalFightCommand', fight: 'n1', command: { kind: 'board', shipId: 's1', targetId: 'pirate-1' }, player })
+    expect(battleOf(boarded).boarding).toMatchObject({ boarderId: 's1', targetId: 'pirate-1' })
+    const deckTurn = applyAction(boarded, { type: 'endTurn', boarding: 'n1', player })
+    expect(battleOf(deckTurn).boarding?.battle.turn).toBe(2)
+  })
+
+  it('a deck command changes nothing when there’s no fight on deck', () => {
+    const game = started(gameWithStoppedTrip())
+    expect(applyAction(game, { type: 'endTurn', boarding: 'n1', player })).toBe(game)
   })
 })

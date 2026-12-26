@@ -17,6 +17,7 @@
  * - portRaids.ts: when pirates raid and whether the port beats them off by itself,
  * - portClock.ts: time passing at the port,
  * - portActions.ts: what the player does at the port,
+ * - captains.ts: the heroes who captain the port's ships,
  * - navalFightBattles.ts: fighting a naval fight out.
  */
 import { MAP_LOG_LINES } from '../config/map'
@@ -34,8 +35,11 @@ export function hours(count: number): number {
   return count * MS_PER_HOUR
 }
 
-/** A ship the port owns: its kind, the sailors (crew) and riflemen aboard, and its name. */
-export type PortShip = FleetShip & { name: string }
+/**
+ * A ship the port owns: its kind, the sailors (crew) and riflemen aboard, its name, and its
+ * captain: the id of the hero who captains it, or null for none (see captains.ts).
+ */
+export type PortShip = FleetShip & { name: string; captain: string | null }
 
 /** A ship the Shipyard is building. Ships are built one at a time, in the order they were ordered. */
 export interface ShipOrder {
@@ -123,9 +127,9 @@ export function replacePortShip(port: Port, changed: PortShip): Port {
   return { ...port, ships: port.ships.map((ship) => (ship.id === changed.id ? changed : ship)) }
 }
 
-/** A newly built ship: no one aboard yet, named after its kind and number, like "Escort 3". */
+/** A newly built ship: no one aboard yet and no captain, named after its kind and number, like "Escort 3". */
 export function newPortShip(kind: ShipKind, number: number): PortShip {
-  return { id: `s${number}`, kind, crew: 0, riflemen: 0, name: `${SHIP_KINDS[kind].name} ${number}` }
+  return { id: `s${number}`, kind, crew: 0, riflemen: 0, name: `${SHIP_KINDS[kind].name} ${number}`, captain: null }
 }
 
 /** The ships' names, joined for a line of news, like "Escort 1, Transport 2". */

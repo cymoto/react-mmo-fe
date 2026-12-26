@@ -5,17 +5,30 @@
  * turn starts. At the start of each side's turn that side's ships get their
  * moves and shots back, and every ship's riflemen can fire again (they fire
  * once a turn, and shooting back counts, n).
+ *
+ * When a pirate boards one of the player's ships on the enemy turn, the turn stops
+ * there while the fight on deck is played out (see boarding.ts). Once it's over,
+ * boardingBattle.ts calls continueEnemyTurn with the enemy ships still to act.
  */
 import type { SeededDice } from '../core/random'
 import { runEnemyTurn } from './enemyTurn'
-import { findShip, withLog, withShip, type NavalBattle } from './navalBattle'
+import { findShip, shipsOf, withLog, withShip, type NavalBattle } from './navalBattle'
 import { readyForTurn, type NavalSide } from './ships'
 
-/** Ends the player's turn: the enemy sails and fires, then the player's next turn starts. */
+/** Ends the player's turn: the enemy sails and fires, then the player's next turn starts. Not while a fight on deck is on. */
 export function endPlayerTurn(battle: NavalBattle, dice: SeededDice): NavalBattle {
-  if (battle.result) return battle
-  const afterEnemy = runEnemyTurn(startSideTurn(withLog(battle, 'The enemy fleet moves.'), 'enemy'), dice)
-  if (afterEnemy.result) return afterEnemy
+  if (battle.result || battle.boarding) return battle
+  const enemyTurn = startSideTurn(withLog(battle, 'The enemy fleet moves.'), 'enemy')
+  return continueEnemyTurn(enemyTurn, shipsOf(enemyTurn, 'enemy').map((ship) => ship.id), dice)
+}
+
+/**
+ * The enemy ships in `queue` take their turns, then the player's next turn starts, unless
+ * the battle ends or a pirate boards (then it waits there for the fight on deck).
+ */
+export function continueEnemyTurn(battle: NavalBattle, queue: readonly string[], dice: SeededDice): NavalBattle {
+  const afterEnemy = runEnemyTurn(battle, dice, queue)
+  if (afterEnemy.result || afterEnemy.boarding) return afterEnemy
   const turn = afterEnemy.turn + 1
   return withLog(startSideTurn({ ...afterEnemy, turn }, 'player'), `Turn ${turn}: your fleet's orders.`)
 }

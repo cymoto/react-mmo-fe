@@ -28,7 +28,8 @@ describe('the enemy ships', () => {
     const spare = makeTestShip({ id: 'p2', tile: { x: 1, y: 9 } })
     const enemy = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 8, y: 5 }, facing: 'left', riflemen: 6, crew: SAILORS_TO_SAIL }) // just the one who steers: no gunners
     const battle = runEnemyTurn(makeTestBattle([player, spare, enemy]), fixedDice(0))
-    expect(findShip(battle, 'p1')?.side).toBe('enemy')
+    // The fight on the player's deck starts, and waits for the player to play it out.
+    expect(battle.boarding).toMatchObject({ boarderId: 'e1', targetId: 'p1', enemyShipsLeft: [] })
   })
 })
 
@@ -78,14 +79,14 @@ describe('enemy turn edge cases', () => {
     expect(findShip(battle, 'e1')!.tile).toEqual(empty.tile)
   })
 
-  it('taking the last player ship by boarding loses you the battle on the enemy turn', () => {
-    // Every roll succeeds, so the enemy boards the only player ship beside it.
+  it('a boarding stops the enemy turn there, keeping the ships still to act for after the fight on deck', () => {
     const player = makeTestShip({ id: 'p1', tile: { x: 5, y: 5 }, riflemen: 0, crew: 4 })
     const first = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 6, y: 5 }, facing: 'left', riflemen: 6, crew: SAILORS_TO_SAIL })
     const second = makeTestShip({ id: 'e2', side: 'enemy', tile: { x: 14, y: 0 }, facing: 'left' })
     const battle = runEnemyTurn(makeTestBattle([player, first, second]), fixedDice(0))
-    expect(findShip(battle, 'p1')?.side).toBe('enemy')
-    expect(battle.result).toBe('lost')
+    expect(battle.boarding).toMatchObject({ boarderId: 'e1', targetId: 'p1', enemyShipsLeft: ['e2'] })
+    // e2 hasn't sailed yet.
+    expect(findShip(battle, 'e2')!.tile).toEqual(second.tile)
   })
 })
 

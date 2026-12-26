@@ -23,8 +23,10 @@ import { STARTING_COPPER } from '../config/startingGame'
  * and cleared every older save, so all players start fresh and make their character
  * (n: "we'll clear out all existing saves"). A save from before 34 reads as no save.
  * Version 35 added the port town (state.port); a version 34 save gets an empty port.
+ * Version 36 added ship captains (PortShip.captain) and boarding fights on deck; a version 35
+ * save's ships get no captain.
  */
-export const SAVE_VERSION = 35
+export const SAVE_VERSION = 36
 
 /** What happened while the game was closed, shown once on Home. */
 export interface AwayEarnings {

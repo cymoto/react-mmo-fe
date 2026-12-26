@@ -393,7 +393,9 @@
     "leather-armor",
     "mage-robe",
     "padded-vest",
+    "pirate-deck-rags",
     "pirate-garb",
+    "pirate-gunner-coat",
     "plate-armor",
     "scholar-robes"
   ],
@@ -649,6 +651,7 @@
     "mounted_troll",
     "mounted_undead_knight",
     "necromancer",
+    "pirate_captain",
     "poison_drake",
     "powder_keg",
     "rock_troll",

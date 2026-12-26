@@ -12,6 +12,7 @@
 import type { DismissAdventurerAction, HireRecruitAction } from '../core/actions'
 import { returnAllGear } from '../gear/armory'
 import { isOnQuest } from '../quests/questRun'
+import { isAtSea, withoutCaptain } from '../port/captains'
 import { findAdventurer, newAdventurer, withoutAdventurer, type Adventurer } from './adventurers'
 import type { GameState } from '../core/gameState'
 import { RECRUIT_NAMES } from './names'
@@ -148,12 +149,14 @@ function canHire(state: GameState, recruit: Adventurer): boolean {
 }
 
 /**
- * Lets an adventurer go: their gear goes back to the stash, then they leave the roster.
- * Nobody can be let go while they're away on a quest, and your own character never can.
+ * Lets an adventurer go: their gear goes back to the stash, then they leave the roster
+ * (and if they captain a ship in port, it's left with no captain).
+ * Nobody can be let go while they're away on a quest or at sea captaining a ship on a
+ * trade trip, and your own character never can.
  */
 export function dismissAdventurer(state: GameState, action: DismissAdventurerAction): GameState {
   const adventurer = findAdventurer(state.adventurers, action.adventurer)
-  if (!adventurer || isOnQuest(state, adventurer.id) || isPlayerHero(state, adventurer.id)) return state
+  if (!adventurer || isOnQuest(state, adventurer.id) || isAtSea(state, adventurer.id) || isPlayerHero(state, adventurer.id)) return state
   const withGearBack = returnAllGear(state, adventurer)
-  return { ...withGearBack, adventurers: withoutAdventurer(withGearBack.adventurers, adventurer.id) }
+  return { ...withGearBack, adventurers: withoutAdventurer(withGearBack.adventurers, adventurer.id), port: withoutCaptain(withGearBack.port, adventurer.id) }
 }

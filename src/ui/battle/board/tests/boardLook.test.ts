@@ -20,6 +20,14 @@ describe('allTiles', () => {
   })
 })
 
+describe('tileClass on a ship’s deck', () => {
+  it('draws planks for open tiles and masts for walls', () => {
+    const battle = testBattle([], { map: { cols: 3, rows: 1, walls: [{ x: 1, y: 0 }], lakes: [], forests: [], deck: true } })
+    expect(tileClass(battle, highlights(), { x: 0, y: 0 })).toBe('tile tile-deck')
+    expect(tileClass(battle, highlights(), { x: 1, y: 0 })).toBe('tile tile-mast')
+  })
+})
+
 describe('tileClass', () => {
   const battle = testBattle([], {
     map: { cols: 8, rows: 6, walls: [{ x: 1, y: 0 }], lakes: [{ x: 2, y: 0 }], forests: [{ x: 3, y: 0 }] },

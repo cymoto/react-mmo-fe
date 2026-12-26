@@ -7,11 +7,13 @@
  * (the rules themselves are in battle/playerTurn.ts).
  *
  * Splitting the two lets every place that holds a battle run the same
- * commands: a quest's battle, a garrison fight's (both in core/applyAction.ts),
- * and the Info tab's battle playground, which keeps its battle on the screen.
+ * commands: a quest's battle, a garrison fight's, a naval fight's boarding battle
+ * (all in core/applyAction.ts), and the Info tab's battle playgrounds, which keep
+ * their battles on the screen.
  */
 import { answerParry, attackUnit, cancelMove, castSpell, castSpellAt, endTurn, moveUnit, waitUnit } from '../battle/turns/playerTurn'
 import type { Battle } from '../battle/battleState'
+import { usePotion } from '../battle/boarding/potions'
 import type { Action } from './actions'
 import type { SeededDice } from './random'
 
@@ -21,7 +23,7 @@ export type BattleCommand = (battle: Battle, dice: SeededDice) => Battle
 /** The actions that are commands in a grid battle. */
 export type BattleAction = Extract<
   Action,
-  { type: 'moveUnit' | 'cancelMove' | 'attackUnit' | 'castSpell' | 'castSpellAt' | 'waitUnit' | 'endTurn' | 'answerParry' }
+  { type: 'moveUnit' | 'cancelMove' | 'attackUnit' | 'castSpell' | 'castSpellAt' | 'waitUnit' | 'endTurn' | 'answerParry' | 'usePotion' }
 >
 
 /** The battle command an action stands for, or null if the action isn't a battle command. */
@@ -44,6 +46,9 @@ export function battleCommandOf(action: Action): BattleCommand | null {
     case 'answerParry':
       // The keys come from outside the rules (the screen now, the network later), so anything but a list counts as no keys.
       return (battle, dice) => answerParry(battle, Array.isArray(action.keys) ? action.keys : [], dice)
+    case 'usePotion':
+      // A rifleman's potion on the ally next to them (boarding battles, see battle/boarding/potions.ts).
+      return (battle, dice) => usePotion(battle, action.unit, action.target, dice)
     default:
       return null
   }

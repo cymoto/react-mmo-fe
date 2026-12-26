@@ -7,7 +7,7 @@
  * and the events being played back, and hands the view what to draw and
  * what to call.
  */
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { sameTile, tileKey, type Tile } from '../../battle/grid'
 import type { NavalCommand } from '../../naval/commands'
 import type { NavalEvent } from '../../naval/events'
@@ -57,6 +57,8 @@ export function useNavalControls(battle: NavalBattle, send: (command: NavalComma
   const [arrow, setArrow] = useState<Tile[]>([])
   // What's being played back now: the last order's events, first one showing.
   const [playing, setPlaying] = useState<NavalEvent[]>([])
+
+  usePlaybackWhenBoardingEnds(battle, setPlaying)
 
   const selected = selectedId ? findShip(battle, selectedId) : undefined
   const mine = selected?.side === 'player' ? selected : undefined
@@ -150,6 +152,22 @@ export function useNavalControls(battle: NavalBattle, send: (command: NavalComma
     endTurn,
     nextEvent: () => setPlaying(playing.slice(1)),
   }
+}
+
+/**
+ * When a fight on deck ends (the battle had a boarding, and now it has none), plays back what
+ * happened: the boarding's end, and the rest of the enemy turn if it was theirs. Those events
+ * come from the deck's commands, not from an order sent here, so they're picked up this way.
+ */
+function usePlaybackWhenBoardingEnds(battle: NavalBattle, setPlaying: (events: NavalEvent[]) => void): void {
+  // useRef keeps a value between draws without causing a new draw: here, whether a boarding was on last time.
+  const wasBoarding = useRef(Boolean(battle.boarding))
+  // useEffect runs after React has drawn, each time the battle changes.
+  useEffect(() => {
+    const boardingNow = Boolean(battle.boarding)
+    if (wasBoarding.current && !boardingNow) setPlaying(battle.events)
+    wasBoarding.current = boardingNow
+  }, [battle, setPlaying])
 }
 
 /** The arrow if it starts on the ship's tile; otherwise (a new ship, or it has just sailed a leg) a fresh arrow at its bow. */

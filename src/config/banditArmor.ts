@@ -1,5 +1,6 @@
 /**
- * Bandit armor: the rough, mismatched outlaw gear the bandits are drawn in.
+ * Bandit armor: the rough, mismatched outlaw gear the bandits (and the pirates on
+ * deck in a boarding battle) are drawn in.
  *
  * n asked that bandits never wear armor a player can own ("its too confusing"),
  * so each bandit kind has a look of its own here. It's only a picture: a bandit's
@@ -21,6 +22,11 @@ export const BANDIT_ARMOR = {
   'bandit-scrap-mail': { name: 'Scrap mail' },
   // The bandit musketeer: the old combat suit (dark, with a teal visor slit), now bandits only.
   'bandit-shadow-suit': { name: 'Shadow suit' },
+  // Pirates on deck (boarding battles), drawn like bandits, so they get looks of their own too.
+  // The pirate deckhand: a blue and white striped shirt and a black bandana.
+  'pirate-deck-rags': { name: 'Deckhand’s rags' },
+  // The pirate rifleman: a long crimson coat with gold buttons, a bandolier, and a navy bandana.
+  'pirate-gunner-coat': { name: 'Gunner’s coat' },
 } satisfies Record<string, { name: string }>
 
 /** The id of a bandit's armor, like 'bandit-jerkin'. */

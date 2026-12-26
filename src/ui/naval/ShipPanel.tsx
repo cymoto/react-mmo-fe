@@ -90,12 +90,12 @@ function gunLabel(label: string, fired: boolean): string {
 
 /** The four orders and Done. Each order is greyed out when it has no target now. */
 function OrderButtons({ ship, options, aim, busy, onOrder, onFinish }: { ship: Ship; options: ShipOptions; aim: Order | null; busy: boolean; onOrder: (order: Order) => void; onFinish: () => void }) {
-  const best = options.board.reduce((highest, option) => Math.max(highest, option.chance), 0)
   const orders: { order: Order; label: string; targets: number }[] = [
     { order: 'port', label: gunLabel(`Fire port (left side, ${countOf(cannonsReady(ship, 'port'), 'cannon', 'cannons')})`, ship.firedPort), targets: options.port.length },
     { order: 'starboard', label: gunLabel(`Fire starboard (right side, ${countOf(cannonsReady(ship, 'starboard'), 'cannon', 'cannons')})`, ship.firedStarboard), targets: options.starboard.length },
     { order: 'rifles', label: gunLabel(`Rifles (${riflemenCount(ship.riflemen)})`, ship.riflesFired), targets: options.rifles.length },
-    { order: 'board', label: options.board.length > 0 ? `Board (${Math.round(best * 100)}% chance)` : 'Board', targets: options.board.length },
+    // Boarding starts a fight on the enemy's deck (riflemen and captain go over), so it shows no odds.
+    { order: 'board', label: options.board.length > 0 ? 'Board (fight on their deck)' : 'Board', targets: options.board.length },
   ]
   return (
     <div className="naval-orders">

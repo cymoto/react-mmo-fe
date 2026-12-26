@@ -1,6 +1,7 @@
 /**
- * The battle screen, for a quest's battle stop or a garrison fight (an
- * ambushed convoy or a village under attack): what to do now, the grid
+ * The battle screen, for a quest's battle stop, a garrison fight (an
+ * ambushed convoy or a village under attack), or a fight on a ship's deck (a
+ * boarding in a sea battle): what to do now, the grid
  * (with the picked adventurer's info on its left, a clicked enemy's on its
  * right, the attack forecast over it, and the action popup beside the adventurer
  * who just walked, see ActionPopup.tsx), and End turn.
@@ -19,10 +20,11 @@ import { SUPPLY_KINDS } from '../../map/resources'
 import { unitPortraitLayers, type SpriteLayer } from '../../sprites/unitSprites'
 import { ResourceAmounts } from '../map/ResourceIcon'
 import type { Game } from '../useGame'
-import type { BattleOwner } from './battleOwner'
-import { BattleBoard } from './board/BattleBoard'
+import { ownedAction, type BattleOwner } from './battleOwner'
+import { BattleBoard, showsPopup } from './board/BattleBoard'
 import { enemyTurnOrderText, statusLine } from './battleText'
 import { ForecastPopup } from './ForecastPopup'
+import { PotionButtons } from './PotionButtons'
 import { UnitInfoPopup } from './UnitInfoPopup'
 import { useBattleControls, type BattleControls } from './controls/useBattleControls'
 
@@ -46,6 +48,10 @@ export function BattleView({ game, owner, battle }: { game: Game; owner: BattleO
           <InspectedEnemyPopup battle={battle} controls={controls} />
         </div>
       </div>
+      {/* A rifleman in a boarding battle can use a potion on the ally next to them, while their action popup is up. */}
+      {showsPopup(battle, controls) && (
+        <PotionButtons unit={controls.selected!} battle={battle} onUse={(target) => game.send(ownedAction(owner, { type: 'usePotion', unit: controls.selected!.id, target }) as never)} />
+      )}
       {/* A fight brings plenty of its own supplies (see battle/fightSetups.ts), so only a quest's are worth showing. */}
       {owner.kind === 'quest' && <SuppliesLine battle={battle} />}
       {fighting && <TurnBar battle={battle} controls={controls} />}

@@ -14,7 +14,7 @@
  *   skeletal horse or (the troll) an elephant-like beast, drawn small enough that rider and mount fit one tile.
  * - automatons.mjs: brass-and-steel robots floating over a rolling iron ball.
  * - golems.mjs, drakes.mjs, chaos-siren.mjs (she rides a black pegasus), dr-warmachine.mjs.
- * - sprite-sheet-pictures.mjs: the dragon, the lich and its thralls, drawn from their sprite sheets.
+ * - sprite-sheet-pictures.mjs: the dragon, the lich and its thralls, and the Pirate Captain, drawn from their sprite sheets.
  * - shared.mjs: the picture size and the colours and eyes many of them share.
  *
  * Weapons are separate pictures drawn beside the enemy on the grid (see

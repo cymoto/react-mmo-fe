@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { gameWithPort, portShip } from '../../../port/tests/testPort'
-import { cannonsPerTurnText, crewLimits } from '../shipText'
+import { captainText, cannonsPerTurnText, crewLimits } from '../shipText'
+import { makeTestAdventurer } from '../../../heroes/tests/testAdventurer'
 
 describe('ship words on the Port panel', () => {
   it('says how many cannons the crew can fire a turn: one sailor steers, each cannon takes one more', () => {
@@ -15,5 +16,13 @@ describe('ship words on the Port panel', () => {
     const ship = portShip('s1', 'escort', 2, 1)
     expect(crewLimits(ship, gameWithPort({ sailors: 1, riflemen: 10 }).port)).toEqual({ crew: 3, riflemen: 4 })
     expect(crewLimits(ship, gameWithPort({ sailors: 50, riflemen: 0 }).port)).toEqual({ crew: 6, riflemen: 1 })
+  })
+})
+
+describe('captainText', () => {
+  it('names the ship’s captain, or says it has none', () => {
+    const game = { ...gameWithPort(), adventurers: [makeTestAdventurer({ id: 'a2', name: 'Vela' })] }
+    expect(captainText(game, portShip('s1', 'escort', 1, 0, 'a2'))).toBe('Captain Vela')
+    expect(captainText(game, portShip('s1'))).toBe('no captain')
   })
 })

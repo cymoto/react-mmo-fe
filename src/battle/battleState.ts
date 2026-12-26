@@ -183,13 +183,16 @@ function fallenLine(unit: BattleUnit): string {
 
 /**
  * Lost when a unit that must survive has fallen (checked first, so falling with
- * the last enemy still loses). Won when every enemy has fallen. Lost when every
- * adventurer or troop has (a door or cart left standing doesn't count), or when
- * every one of a convoy's carts is destroyed (losing some of them only costs their
- * share of the load, see map/raids/fightBattles.ts). Otherwise still fighting.
+ * the last enemy still loses). In a boarding battle, lost when your captain has
+ * fallen and won when the enemy captain has (see BattleUnit.captain). Won when every
+ * enemy has fallen. Lost when every adventurer or troop has (a door or cart left
+ * standing doesn't count), or when every one of a convoy's carts is destroyed (losing
+ * some of them only costs their share of the load, see map/raids/fightBattles.ts).
+ * Otherwise still fighting.
  */
 export function withResult(battle: Battle): Battle {
-  if (mustSurviveFell(battle)) return { ...battle, result: 'lost' }
+  if (mustSurviveFell(battle) || captainFell(battle, 'party')) return { ...battle, result: 'lost' }
+  if (captainFell(battle, 'enemy')) return { ...battle, result: 'won' }
   if (livingUnits(battle, 'enemy').length === 0) return { ...battle, result: 'won' }
   if (livingFighters(battle).length === 0 || everyCartDestroyed(battle)) return { ...battle, result: 'lost' }
   return battle
@@ -205,6 +208,11 @@ function mustSurviveFell(battle: Battle): boolean {
   return battle.units.some((unit) => unit.mustSurvive === true && !isAlive(unit))
 }
 
+/** True if that side has a captain (a boarding battle) and the captain has no HP left. */
+function captainFell(battle: Battle, side: Side): boolean {
+  return battle.units.some((unit) => unit.side === side && unit.captain === true && !isAlive(unit))
+
+}
 /** True if the battle has convoy carts and none of them has any HP left. (A battle with no carts, like a defense, never loses this way.) */
 function everyCartDestroyed(battle: Battle): boolean {
   const carts = battle.units.filter(isCart)

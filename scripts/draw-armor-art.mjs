@@ -84,6 +84,18 @@ const BANDIT_ARMOR = {
     head: (canvas, l) => drawHood(canvas, l, { visor: true }),
     look: look('#363d4a', '#5eead4'),
   },
+  // Pirates on deck (boarding battles): a deckhand's striped shirt under a black bandana,
+  // and a rifleman's crimson coat with gold trim under a navy bandana (the same colours as their sprite layers).
+  'pirate-deck-rags': {
+    body: drawJerkinBody,
+    head: (canvas, l) => drawBandanaHead(canvas, { ...l, main: material('#26262e'), trim: material('#1a1a20') }),
+    look: look('#e8e2d2', '#2f4f86', { eyes: '#f0e0b0' }),
+  },
+  'pirate-gunner-coat': {
+    body: drawSuitBody,
+    head: (canvas, l) => drawBandanaHead(canvas, { ...l, main: material('#24345a'), trim: material('#1a2440') }),
+    look: look('#8e2430', '#e2b848', { eyes: '#f0e0b0' }),
+  },
 }
 
 /**

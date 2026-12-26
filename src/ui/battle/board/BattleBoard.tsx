@@ -77,7 +77,7 @@ function isCardUp(battle: Battle, controls: BattleControls): boolean {
 }
 
 /** The popup shows once the picked adventurer has walked and is choosing what to do (not while they pick a target). */
-function showsPopup(battle: Battle, controls: BattleControls): boolean {
+export function showsPopup(battle: Battle, controls: BattleControls): boolean {
   return battle.result === 'fighting' && controls.mode.kind === 'acting' && controls.selected !== undefined
 }
 

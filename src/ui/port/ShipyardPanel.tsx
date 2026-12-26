@@ -5,8 +5,9 @@
  * - the build queue with the time left on each,
  * - hiring sailors and riflemen (a price each, pick how many),
  * - the ships in port, each with steppers for its sailors and riflemen (taken
- *   from, or sent back to, the men waiting in port) and how many cannons that
- *   crew can fire a turn.
+ *   from, or sent back to, the men waiting in port), how many cannons that
+ *   crew can fire a turn, and its captain: a hero picked from the roster (n: every
+ *   ship needs a captain to sail on a trade trip or defend the port; see port/captains.ts).
  * The rules are in src/port/portActions.ts; this only draws them and sends the choices.
  */
 import { useState } from 'react'
@@ -14,6 +15,7 @@ import { PLAYER_SHIP_KINDS, SAILOR_PRICE, SAILORS_TO_SAIL, SEA_RIFLEMAN_PRICE, S
 import { LOCAL_PLAYER } from '../../core/actions'
 import { formatCoins } from '../../economy/coins'
 import { shipNumbersText } from '../../info/shipEntries'
+import { canCaptain } from '../../port/captains'
 import type { PortShip } from '../../port/port'
 import { NavalStepper } from '../naval/NavalStepper'
 import { ReasonNote } from '../shared/ReasonNote'
@@ -145,6 +147,30 @@ function ShipsInPort({ game }: { game: Game }) {
   )
 }
 
+/**
+ * Who captains the ship: "No captain", or one of the heroes who could (on the roster, not your
+ * own character, not on a quest, not captaining another ship), and the one captaining it now.
+ */
+function CaptainPicker({ game, ship }: { game: Game; ship: PortShip }) {
+  const { state } = game
+  const heroes = state.adventurers.filter((hero) => hero.id === ship.captain || canCaptain(state, hero.id))
+  // An empty value stands for no captain (a <select> only holds text).
+  const assign = (hero: string) => game.send({ type: 'assignCaptain', ship: ship.id, hero: hero === '' ? null : hero, player: LOCAL_PLAYER })
+  return (
+    <label className="escort-setting">
+      Captain:{' '}
+      <select value={ship.captain ?? ''} onChange={(event) => assign(event.target.value)} aria-label={`Captain of ${ship.name}`}>
+        <option value="">No captain</option>
+        {heroes.map((hero) => (
+          <option key={hero.id} value={hero.id}>
+            {hero.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
 /** One ship in port: its picture and name, steppers for its sailors and riflemen, and what that crew can fire. */
 function ShipInPortCard({ game, ship }: { game: Game; ship: PortShip }) {
   const most = crewLimits(ship, game.state.port)
@@ -156,8 +182,10 @@ function ShipInPortCard({ game, ship }: { game: Game; ship: PortShip }) {
         <h3>{ship.name}</h3>
         <p className="shop-detail">{shipNumbersText(ship.kind)}</p>
         <p className="shop-detail">{cannonsPerTurnText(ship.kind, ship.crew)}</p>
+        {!ship.captain && <p className="shop-detail">Needs a captain to sail on a trip or defend the port.</p>}
       </div>
       <div className="troop-row-buttons">
+        <CaptainPicker game={game} ship={ship} />
         <span className="escort-setting">
           Sailors: <NavalStepper value={ship.crew} min={0} max={most.crew} label={`Sailors on ${ship.name}`} onSet={(crew) => setAboard(crew, ship.riflemen)} />
         </span>

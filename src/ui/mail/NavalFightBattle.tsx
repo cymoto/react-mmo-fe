@@ -3,7 +3,8 @@
  * on the Mail tab while it's on and until the player has seen how it ended.
  * It reuses the naval playground's battle view (src/ui/naval/NavalBattleView.tsx),
  * but the battle lives in the game state (state.port.fights), so every order goes
- * to the rules as a navalFightCommand action and the game saves it.
+ * to the rules as a navalFightCommand action and the game saves it. While a ship is
+ * boarded, the fight on deck is the grid battle screen, whose commands name the boarding.
  *
  * The moment the battle is won or lost the fight is gone, and port.fightResult keeps
  * the final sea, who won, the ships and wall cannons lost and what the pirates took,
@@ -15,6 +16,7 @@ import { runNavalCommand, type NavalCommand } from '../../naval/commands'
 import type { NavalBattle } from '../../naval/navalBattle'
 import type { NavalFightResult } from '../../port/navalFights'
 import { CarriedAmounts } from '../map/HeldAmounts'
+import { BattleView } from '../battle/BattleView'
 import { NavalBattleView } from '../naval/NavalBattleView'
 import '../naval/naval.css'
 import type { Game } from '../useGame'
@@ -37,7 +39,15 @@ export function NavalFightBattle({ game, shown, onOpenMap }: { game: Game; shown
     <article className="story-card">
       <h3>{navalFightTitle(kind)}</h3>
       {/* The key keeps this the same view from the last order to the result (so the last shots still play). */}
-      {battle && <NavalBattleView key={fightId} battle={battle} send={send} />}
+      {battle && (
+        <NavalBattleView
+          key={fightId}
+          battle={battle}
+          send={send}
+          // The fight on deck's commands go to the rules named by the boarding (the naval fight's id), so the game saves them.
+          deckView={(deck) => <BattleView key={`${fightId}-deck`} game={game} owner={{ kind: 'boarding', id: fightId }} battle={deck} />}
+        />
+      )}
       {result && <NavalFightOver game={game} result={result} onOpenMap={onOpenMap} />}
     </article>
   )

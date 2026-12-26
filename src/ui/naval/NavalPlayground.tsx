@@ -5,11 +5,22 @@
  *
  * Like the land playground, the battle lives only in this screen's state
  * (useState), never in the saved game. The rules are in src/naval/.
+ *
+ * A boarding's fight on deck uses the real battle screen too. It's handed a copy of
+ * the game whose `send` runs grid battle commands on this screen's battle instead of
+ * the saved game (like the land playground, see info/playground/PlaygroundBattle.tsx).
+ * The playground's ships have stand-in captains (see naval/setup.ts).
  */
 import { useState } from 'react'
+import type { Battle } from '../../battle/battleState'
+import type { Action } from '../../core/actions'
+import { battleCommandOf } from '../../core/battleCommands'
+import { runBoardingCommand } from '../../naval/boardingBattle'
 import { runNavalCommand, type NavalCommand } from '../../naval/commands'
 import type { NavalBattle } from '../../naval/navalBattle'
 import { createNavalBattle, defaultNavalSetup, type NavalSetup } from '../../naval/setup'
+import { BattleView } from '../battle/BattleView'
+import type { Game } from '../useGame'
 import { NavalBattleView } from './NavalBattleView'
 import { NavalSetupForm } from './NavalSetupForm'
 import './naval.css'
@@ -19,7 +30,7 @@ function newSeed(): number {
   return Math.floor(Math.random() * 2 ** 31)
 }
 
-export function NavalPlayground({ onBack }: { onBack: () => void }) {
+export function NavalPlayground({ game, onBack }: { game: Game; onBack: () => void }) {
   const [setup, setSetup] = useState<NavalSetup>(defaultNavalSetup)
   const [battle, setBattle] = useState<NavalBattle | null>(null)
   // Bumped on every Play, so the battle screen starts fresh (React remakes a component whose key changes).
@@ -38,11 +49,19 @@ export function NavalPlayground({ onBack }: { onBack: () => void }) {
     return next
   }
 
+  /** Runs a command from the deck's battle screen on the fight on deck (anything that isn't a battle command is ignored). */
+  const sendOnDeck = (action: Action) => {
+    const command = battleCommandOf(action)
+    // The update form (current => next) always works on the newest battle, even if two commands come quickly.
+    if (command) setBattle((current) => current && runBoardingCommand(current, command))
+  }
+  const deckView = (deck: Battle) => <BattleView game={{ ...game, send: sendOnDeck }} owner={{ kind: 'boarding', id: 'playground' }} battle={deck} />
+
   if (!battle) return <NavalSetupForm setup={setup} onChange={setSetup} onPlay={play} onBack={onBack} />
   return (
     <article className="story-card">
       <h3>Naval battle</h3>
-      <NavalBattleView key={round} battle={battle} send={send} />
+      <NavalBattleView key={round} battle={battle} send={send} deckView={deckView} />
       <div className="button-row">
         <button type="button" className="buy-button" onClick={play}>
           Play again

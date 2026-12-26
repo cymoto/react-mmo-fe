@@ -16,7 +16,7 @@
  * A new action needs three things: an interface in the file for its kind, a
  * line in the Action list at the bottom, and a case in applyAction.ts.
  */
-import type { AnswerParryAction, AttackUnitAction, CancelMoveAction, CastSpellAction, CastSpellAtAction, EndTurnAction, MoveUnitAction, WaitUnitAction } from './battleActions'
+import type { AnswerParryAction, AttackUnitAction, CancelMoveAction, CastSpellAction, CastSpellAtAction, EndTurnAction, MoveUnitAction, UsePotionAction, WaitUnitAction } from './battleActions'
 import type { BuyGearAction, EquipGearAction, UnequipGearAction } from './gearActions'
 import type { BuyAttributePointAction, ChooseDeityAction, CreateCharacterAction, DismissAdventurerAction, HireRecruitAction, LearnSpellAction, RespecAction, SpendAttributePointAction } from './heroActions'
 import type { AddTestResourcesAction, DismissAwayEarningsAction } from './homeActions'
@@ -24,6 +24,7 @@ import type { AcceptTradeAction, DenyTradeAction, MarkMailReadAction } from './m
 import type { ContinueQuestAction, DismissQuestResultAction, PickChoiceAction, StartQuestAction } from './questActions'
 import type { ResumeAction, TickAction } from './timeActions'
 import type {
+  AssignCaptainAction,
   BuildPortBuildingAction,
   BuildWallCannonAction,
   CrewShipAction,
@@ -87,6 +88,7 @@ export type Action =
   | WaitUnitAction
   | EndTurnAction
   | AnswerParryAction
+  | UsePotionAction
   | AcceptTradeAction
   | DenyTradeAction
   | MarkMailReadAction
@@ -95,6 +97,7 @@ export type Action =
   | OrderShipAction
   | HirePortCrewAction
   | CrewShipAction
+  | AssignCaptainAction
   | StartTradeTripAction
   | ShipStockpileHomeAction
   | StartNavalFightAction

@@ -91,6 +91,23 @@ describe('withResult with a unit that must survive', () => {
   })
 })
 
+describe('withResult with captains (boarding battles)', () => {
+  const ourCaptain = { ...mira, captain: true }
+  const theirCaptain = { ...skeleton, id: 'e2', captain: true }
+
+  it('is won the moment the enemy captain falls, even with other enemies standing', () => {
+    expect(withResult(makeTestBattle([ourCaptain, skeleton, { ...theirCaptain, hp: 0 }])).result).toBe('won')
+  })
+
+  it('is lost the moment your captain falls, even with others standing', () => {
+    expect(withResult(makeTestBattle([{ ...ourCaptain, hp: 0 }, bram, skeleton, theirCaptain])).result).toBe('lost')
+  })
+
+  it('goes on while both captains stand', () => {
+    expect(withResult(makeTestBattle([ourCaptain, { ...bram, hp: 0 }, { ...skeleton, hp: 0 }, theirCaptain])).result).toBe('fighting')
+  })
+})
+
 describe('withResult with a cart or doors', () => {
   const cart = structureUnit('cart', 'cart', { x: 3, y: 3 })
   const door = structureUnit('door', 'door-1', { x: 4, y: 3 }, 1)
