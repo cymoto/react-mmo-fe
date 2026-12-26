@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { describeStatNeeds, isStatName, maxDivinity, maxHp, maxMp, meetsStatNeeds, STAT_NAMES, statTotal, type Stats } from '../stats'
+import { describeStatNeeds, isStatName, maxDivinity, maxHp, maxMp, meetsStatNeeds, STAT_NAMES, statTotal, withStatBonus, type Stats } from '../stats'
 
 /** Stats where every stat is the same number, to keep tests short. */
 function allStats(value: number): Stats {
@@ -83,5 +83,15 @@ describe('describeStatNeeds', () => {
 
   it('is empty when nothing is needed', () => {
     expect(describeStatNeeds({})).toBe('')
+  })
+})
+
+describe('withStatBonus', () => {
+  it('adds each stat’s bonus, leaving the stats with none as they are', () => {
+    expect(withStatBonus(allStats(5), { strength: 2, faith: -1 })).toEqual({ ...allStats(5), strength: 7, faith: 4 })
+  })
+
+  it('never takes a stat below 0', () => {
+    expect(withStatBonus(allStats(1), { agility: -4 }).agility).toBe(0)
   })
 })
