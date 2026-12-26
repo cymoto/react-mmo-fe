@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest'
+import { POTIONS_PER_RIFLEMAN } from '../../../config/boarding'
+import { livingUnits } from '../../battleState'
+import { tileKey } from '../../grid'
+import { createBoardingBattle, fallenOnDeck, placedOnDeck, type BoardingSetup } from '../boardingSetup'
+import { mastColumn } from '../deckMap'
+import { playgroundCaptainUnit } from '../deckCrew'
+
+const setup: BoardingSetup = {
+  deck: 'skirmisher',
+  playerBoards: true,
+  player: { riflemen: 3, crew: 0, captain: playgroundCaptainUnit('captain-p1') },
+  pirates: { riflemen: 2, crew: 4 },
+}
+
+describe('createBoardingBattle', () => {
+  const battle = createBoardingBattle(setup)
+
+  it('puts everyone on the boarded ship’s deck, on turn 1', () => {
+    expect(battle.map).toMatchObject({ cols: 7, rows: 7, deck: true })
+    expect(battle).toMatchObject({ turn: 1, result: 'fighting' })
+    expect(battle.units).toHaveLength(1 + 3 + 1 + 2 + 4)
+  })
+
+  it('the player’s side: their captain, and riflemen who each carry potions, left of the masts', () => {
+    const party = livingUnits(battle, 'party')
+    expect(party.map((unit) => unit.id)).toEqual(['captain-p1', 'troop-rifleman-1', 'troop-rifleman-2', 'troop-rifleman-3'])
+    expect(party[0].captain).toBe(true)
+    expect(party.slice(1).every((unit) => unit.potions === POTIONS_PER_RIFLEMAN && unit.weapon === 'musket')).toBe(true)
+    expect(party.every((unit) => unit.tile.x < mastColumn(7))).toBe(true)
+  })
+
+  it('the pirates: the Pirate Captain, riflemen with potions and deckhands with clubs, on the right', () => {
+    const pirates = livingUnits(battle, 'enemy')
+    expect(pirates.map((unit) => unit.kind)).toEqual(['pirate_captain', 'pirate_rifleman', 'pirate_rifleman', 'pirate_deckhand', 'pirate_deckhand', 'pirate_deckhand', 'pirate_deckhand'])
+    expect(pirates[0]).toMatchObject({ id: 'pirate-captain', captain: true })
+    expect(pirates.filter((unit) => unit.kind === 'pirate_rifleman').every((unit) => unit.potions === POTIONS_PER_RIFLEMAN)).toBe(true)
+    expect(pirates.every((unit) => unit.tile.x >= mastColumn(7))).toBe(true)
+  })
+
+  it('never puts two people on one tile, or anyone on a mast', () => {
+    const keys = battle.units.map((unit) => tileKey(unit.tile))
+    expect(new Set(keys).size).toBe(keys.length)
+    expect(battle.units.some((unit) => battle.map.walls.some((mast) => tileKey(mast) === tileKey(unit.tile)))).toBe(false)
+  })
+
+  it('works with no player captain too (a ship taken in the fight sails without one)', () => {
+    const captainless = createBoardingBattle({ ...setup, player: { ...setup.player, captain: null } })
+    expect(livingUnits(captainless, 'party').some((unit) => unit.captain)).toBe(false)
+    expect(captainless.result).toBe('fighting')
+  })
+
+  it('leaves aboard their own ship whoever doesn’t fit on their half of the deck', () => {
+    const crowded = createBoardingBattle({ ...setup, deck: 'skiff', pirates: { riflemen: 12, crew: 16 } })
+    expect(livingUnits(crowded, 'enemy').length).toBeLessThan(1 + 12 + 16)
+    expect(placedOnDeck(crowded, 'enemy').crew).toBeLessThan(16)
+  })
+})
+
+describe('counting the people on deck', () => {
+  it('counts who went on deck and who fell, riflemen and crew apart, for each side', () => {
+    const battle = createBoardingBattle(setup)
+    const fallen = battle.units.map((unit) => (unit.id === 'troop-rifleman-2' || unit.id === 'pirate-deckhand-1' ? { ...unit, hp: 0 } : unit))
+    const after = { ...battle, units: fallen }
+    expect(placedOnDeck(after, 'party')).toEqual({ riflemen: 3, crew: 0 })
+    expect(fallenOnDeck(after, 'party')).toEqual({ riflemen: 1, crew: 0 })
+    expect(placedOnDeck(after, 'enemy')).toEqual({ riflemen: 2, crew: 4 })
+    expect(fallenOnDeck(after, 'enemy')).toEqual({ riflemen: 0, crew: 1 })
+  })
+})

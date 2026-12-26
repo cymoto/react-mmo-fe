@@ -21,3 +21,15 @@ describe('battleCommandOf', () => {
     expect(battleCommandOf({ type: 'markMailRead', player: LOCAL_PLAYER } as never)).toBeNull()
   })
 })
+
+describe('battleCommandOf for a potion', () => {
+  it('turns usePotion into a command (a rifleman with no potion changes nothing)', () => {
+    const { battle } = createPlaygroundBattle(
+      { map: 'ambush', troops: { ...noTroops(), rifleman: 1 }, enemies: ['bandit'], garrisonLevel: 1, challengeRating: 1 },
+      3,
+    )
+    const command = battleCommandOf({ type: 'usePotion', unit: 'troop-rifleman-1', target: 'troop-rifleman-1', player: LOCAL_PLAYER })
+    expect(command).not.toBeNull()
+    expect(command!(battle, new SeededDice(1))).toBe(battle)
+  })
+})

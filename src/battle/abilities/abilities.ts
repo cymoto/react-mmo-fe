@@ -23,6 +23,9 @@
  *   over the square next to it (see flameBreath.ts; the numbers are in src/config/dragon.ts).
  * - summon (the Lich of Ehramast): on each of its turns, raises thralls on the
  *   open tiles around it, as well as attacking (see summon.ts; the numbers are in src/config/lich.ts).
+ * - pistolAndSword (the Pirate Captain, boarding battles only): each turn it fires its pistol
+ *   (a short-range shot) and strikes with its sword, both in the same turn
+ *   (see src/battle/boarding/pirateCaptain.ts; the numbers are in src/config/boarding.ts).
  *
  * The abilities that act on the enemy's own turn (life drain, blast, regenerate)
  * are in this file. What splash, siphon, chill, poison and slow add to a hit is
@@ -47,6 +50,7 @@ export type EnemyAbility =
   | { kind: 'slow' }
   | { kind: 'warMachine'; shots: number }
   | { kind: 'flameBreath'; size: number }
+  | { kind: 'pistolAndSword'; pistolRange: number; pistolAttack: number }
   | SummonAbility
 
 /**

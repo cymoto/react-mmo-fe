@@ -59,6 +59,14 @@ cannon, see `src/ui/naval/wallCannonTiles.ts`). The Info tab's Ships section and
 Shipyard show each kind's `-right` picture. The plain `ship-<facing>.svg` pictures are no longer drawn
 in battle.
 
+When a ship boards another, the fight on deck is a grid battle, not drawn from this folder: its
+deck and mast tiles are `public/art/tiles/deck.svg` and `mast.svg` (letter grids in
+`scripts/gear-art/tiles.mjs`, drawn by `scripts/draw-gear-art.mjs`), and its people are sprite
+sheets in `public/art/sprites/` (the Pirate Captain's own sheet, `scripts/sprites/enemies/pirate-captain.mjs`;
+the pirate riflemen and deckhands in their own armor layers, `scripts/sprites/armor/pirate-*.mjs`).
+The boarding banner over the sea (`src/ui/naval/BoardingBanner.tsx`) says when a boarding starts
+and how it ended.
+
 ## Swapping in your own art
 
 Save your picture over the file with the same name in `public/art/naval/`.

@@ -50,6 +50,19 @@ export interface CrewShipAction {
   player: string
 }
 
+/**
+ * Make a hero the captain of a ship in port, or (hero null) leave it with none.
+ * Every ship needs a captain to sail on a trade trip or to defend the port.
+ */
+export interface AssignCaptainAction {
+  type: 'assignCaptain'
+  /** The ship's id, like "s2". */
+  ship: string
+  /** The hero's (adventurer's) id, like "a3", or null for no captain. */
+  hero: string | null
+  player: string
+}
+
 /** Send a trade trip from the Merchant Corps: this cargo (from the kingdom) on these ships in port, with their crew. */
 export interface StartTradeTripAction {
   type: 'startTradeTrip'

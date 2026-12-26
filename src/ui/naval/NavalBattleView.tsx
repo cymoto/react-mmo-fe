@@ -18,7 +18,14 @@
  * After each order the screen plays back what happened (battle.events): the
  * cannonballs, the rifle card or the boarding, one after another. Clicks wait
  * until the playback is over.
+ *
+ * Boarding starts a fight on the boarded ship's deck (see src/naval/boarding.ts).
+ * Once the playback is over, the deck's grid battle (`deckView`, the battle screen
+ * of src/ui/battle/BattleView.tsx) shows instead of the sea until the fight on deck
+ * is won or lost; then the sea comes back and the boarding's end plays.
  */
+import type { ReactNode } from 'react'
+import type { Battle } from '../../battle/battleState'
 import type { NavalCommand } from '../../naval/commands'
 import type { NavalBattle } from '../../naval/navalBattle'
 import { EventPlayback } from './EventPlayback'
@@ -31,14 +38,18 @@ interface NavalBattleViewProps {
   battle: NavalBattle
   /** Runs an order; hands back the new battle (the same one when nothing happened). */
   send: (command: NavalCommand) => NavalBattle | null
+  /** Draws the fight on deck while a ship is being boarded (the grid battle screen, sending to the right battle). */
+  deckView: (deck: Battle) => ReactNode
 }
 
-export function NavalBattleView({ battle, send }: NavalBattleViewProps) {
+export function NavalBattleView({ battle, send, deckView }: NavalBattleViewProps) {
   // What's picked, aimed and playing, and what each click does (see useNavalControls.ts).
   const controls = useNavalControls(battle, send)
   const playing = controls.playing
   // At a port raid: the wall cannons knocked out so far, drawn broken on the beach wall.
   const knockedOut = useKnockedOutWalls(battle)
+  // The fight on deck shows once what led up to it has played.
+  if (battle.boarding && playing.length === 0) return <DeckFight battle={battle} deck={deckView(battle.boarding.battle)} />
   return (
     <div className="naval-battle">
       <p className="naval-turn">
@@ -81,6 +92,25 @@ export function NavalBattleView({ battle, send }: NavalBattleViewProps) {
           </div>
         </div>
       </div>
+      <NavalLog lines={battle.log} />
+    </div>
+  )
+}
+
+/** The fight on deck: who boarded whom, the grid battle, and the sea battle's log under it. */
+function DeckFight({ battle, deck }: { battle: NavalBattle; deck: ReactNode }) {
+  const boarding = battle.boarding!
+  const boarder = battle.ships.find((ship) => ship.id === boarding.boarderId)
+  const target = battle.ships.find((ship) => ship.id === boarding.targetId)
+  return (
+    <div className="naval-battle">
+      <p className="naval-turn">
+        <strong>
+          {boarder?.name ?? 'A ship'} boarded {target?.name ?? 'a ship'}!
+        </strong>{' '}
+        The fight is on {target?.name ?? 'its'}’s deck. Beat the enemy captain to win the ship; if your captain falls, it’s lost.
+      </p>
+      {deck}
       <NavalLog lines={battle.log} />
     </div>
   )

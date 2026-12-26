@@ -11,6 +11,7 @@ import { PlayerHeroTag } from '../shared/PlayerHeroTag'
 import { playerHero } from '../../heroes/playerCharacter'
 import { SupplyAmounts } from '../map/HeldAmounts'
 import { startingPicks, stillHired, togglePick } from './partyPicks'
+import { isAtSea } from '../../port/captains'
 import { QuestStop } from './QuestStop'
 import type { Game } from '../useGame'
 import { classNames } from '../shared/classNames'
@@ -37,8 +38,9 @@ export function QuestScreen({ game }: { game: Game }) {
 function QuestBoard({ game }: { game: Game }) {
   const { state } = game
   const you = playerHero(state)
-  // Everyone but your own character can be picked (you always go, on top of them).
-  const pickable = state.adventurers.filter((adventurer) => adventurer.id !== you?.id)
+  // Everyone but your own character can be picked (you always go, on top of them), and
+  // nobody away at sea captaining a ship on a trade trip (they're back when the trip is).
+  const pickable = state.adventurers.filter((adventurer) => adventurer.id !== you?.id && !isAtSea(state, adventurer.id))
   // Which adventurers are picked to go. useState keeps the list between redraws; it's only
   // screen state (the rules hear about it when Start is pressed), so it isn't saved.
   // It starts with everyone picked when they all fit in one party (the function runs once, when the board opens).

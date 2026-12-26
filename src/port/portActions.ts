@@ -8,7 +8,8 @@
  * - orderShip (needs the Shipyard): paid now, built one at a time, done after its build hours.
  * - hirePortCrew (needs the Shipyard): sailors or riflemen, paid per head, waiting in port.
  * - crewShip: how many sailors and riflemen are aboard a ship in port (up to its kind's room).
- * - startTradeTrip (needs the Merchant Corps): cargo from the kingdom, ships from port.
+ * - startTradeTrip (needs the Merchant Corps): cargo from the kingdom, ships from port
+ *   (each with a sailor and a captain who isn't away on a quest, see captains.ts).
  * - shipStockpileHome: what trips brought back goes from the port to the kingdom.
  */
 import { SEA_ROWS } from '../config/naval'
@@ -31,6 +32,7 @@ import type {
 import type { GameState } from '../core/gameState'
 import { addSupplies, emptyResources, isEmpty, SUPPLY_KINDS, takeSupplies, type Resources, type Supplies } from '../map/resources'
 import { cargoFrom, cargoValue, isWholePile } from './cargo'
+import { captainCanSail } from './captains'
 import { raidWaiting } from './navalFights'
 import { findPortShip, hours, replacePortShip, shipNames, withPortLog, type Port, type PortShip } from './port'
 import { newTradeTrip } from './tradeTrips'
@@ -130,12 +132,12 @@ function fitsAboard(ship: PortShip, crew: number, riflemen: number): boolean {
 
 /**
  * Sends a trade trip. Refused without a Merchant Corps, with no cargo, with more of
- * a resource than the kingdom has, with no ships, or with a ship that isn't in port
- * or has fewer than SAILORS_TO_SAIL sailors aboard.
+ * a resource than the kingdom has, with no ships, or with a ship that isn't in port,
+ * has fewer than SAILORS_TO_SAIL sailors aboard, or has no captain ready to sail.
  */
 export function startTradeTrip(state: GameState, action: StartTradeTripAction): GameState {
   const cargo = cargoFrom(action.cargo)
-  const ships = shipsForTrip(state.port, action.ships)
+  const ships = shipsForTrip(state, action.ships)
   if (!state.port.buildings.merchantCorps || !ships || !canSendCargo(state, cargo)) return state
   const port = state.port
   const trip = newTradeTrip(`t${port.nextTripNumber}`, cargo, ships, action.now)
@@ -147,10 +149,10 @@ export function startTradeTrip(state: GameState, action: StartTradeTripAction): 
 }
 
 /** The ships in port with these ids, or null if the list is empty, names a ship twice, or names one that isn't in port or can't sail. */
-function shipsForTrip(port: Port, ids: readonly string[]): PortShip[] | null {
+function shipsForTrip(state: GameState, ids: readonly string[]): PortShip[] | null {
   if (ids.length === 0 || new Set(ids).size !== ids.length) return null
-  const ships = ids.map((id) => findPortShip(port, id))
-  return ships.every((ship): ship is PortShip => ship !== undefined && ship.crew >= SAILORS_TO_SAIL) ? ships : null
+  const ships = ids.map((id) => findPortShip(state.port, id))
+  return ships.every((ship): ship is PortShip => ship !== undefined && ship.crew >= SAILORS_TO_SAIL && captainCanSail(state, ship)) ? ships : null
 }
 
 /** True when the cargo is whole, worth something, and the kingdom has that much of every resource. */

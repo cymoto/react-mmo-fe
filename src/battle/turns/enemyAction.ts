@@ -4,6 +4,8 @@
  * - an enemy priest casts its spell (Heal) on a badly hurt ally,
  * - the dragon boss breathes fire on the biggest group of heroes (see flameBreath.ts),
  * - a wraith drains every hero near it instead of attacking (see abilities.ts),
+ * - the Pirate Captain fires its pistol and swings its sword (see boarding/pirateCaptain.ts),
+ *   even with no one picked (its pistol may still reach someone),
  * - nothing, if the AI picked no one to hit,
  * - a powder keg blows up instead of hitting,
  * - Dr Warmachine fires twice, with its gun or, up close, its flamethrower (see warMachine.ts),
@@ -23,11 +25,13 @@ import { castOnTarget } from '../magic/spellCasting'
 import { breatheFire } from '../abilities/flameBreath'
 import { strike } from '../attacks/strike'
 import { isWarMachine, warMachineVolley } from '../abilities/warMachine'
+import { isPistolAndSword, pistolAndSwordTurn } from '../boarding/pirateCaptain'
 import type { BattleUnit } from '../units'
 
 /**
  * After walking, the enemy does one thing, checked in this order:
- * cast its spell, breathe fire (the dragon), drain life (a wraith), nothing (no target), blow up (a powder keg),
+ * cast its spell, breathe fire (the dragon), drain life (a wraith), pistol and sword (the Pirate Captain),
+ * nothing (no target), blow up (a powder keg),
  * fire its volley (Dr Warmachine), start the parry arrow game, or a plain hit.
  */
 export function carryOutPlan(battle: Battle, enemy: BattleUnit, plan: AiPlan, dice: SeededDice, notes: TurnNotes, enemiesLeft: string[]): Battle {
@@ -36,6 +40,8 @@ export function carryOutPlan(battle: Battle, enemy: BattleUnit, plan: AiPlan, di
   if (plan.breath) return withChangesScene(battle, breatheFire(battle, enemy.id, plan.breath, dice, notes.shielded), enemy.id, BREATH_ACTION)
   // A wraith drains everyone close by instead of attacking one hero.
   if (drainTargets(battle, enemy).length > 0) return withChangesScene(battle, drainLife(battle, enemy.id), enemy.id, 'drains life')
+  // The Pirate Captain shoots and strikes in the same turn.
+  if (isPistolAndSword(enemy)) return pistolAndSwordTurn(battle, enemy.id, plan.targetId, dice, notes.shielded)
   if (!plan.targetId) return battle
   // A powder keg blows up instead of hitting.
   if (enemy.ability?.kind === 'blast') return withChangesScene(battle, blast(battle, enemy.id, dice, notes.shielded), enemy.id, 'blows up')

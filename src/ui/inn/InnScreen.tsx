@@ -4,6 +4,7 @@ import { formatCoins } from '../../economy/coins'
 import { isRosterFull, recruitPrice, rosterSlotsUsed, ROSTER_SLOTS } from '../../heroes/inn'
 import { isPlayerHero } from '../../heroes/playerCharacter'
 import { isOnQuest } from '../../quests/questRun'
+import { isAtSea } from '../../port/captains'
 import { AdventurerCard } from '../shared/AdventurerCard'
 import { secondsUntil } from '../shared/text/countdowns'
 import { formatDuration } from '../shared/text/formatDuration'
@@ -94,11 +95,12 @@ function Roster({ game }: { game: Game }) {
 }
 
 /**
- * Dismiss, to let an adventurer go. Nobody can be let go while they're away on a quest,
- * and your own character never can (the rules refuse both too).
+ * Dismiss, to let an adventurer go. Nobody can be let go while they're away on a quest
+ * or at sea captaining a ship, and your own character never can (the rules refuse them all too).
  */
 function DismissButton({ adventurer, game }: { adventurer: Adventurer; game: Game }) {
   if (isOnQuest(game.state, adventurer.id)) return <span className="shop-detail">Away on a quest</span>
+  if (isAtSea(game.state, adventurer.id)) return <span className="shop-detail">At sea, captaining a ship</span>
   if (isPlayerHero(game.state, adventurer.id)) return <span className="shop-detail">Goes on every quest</span>
   const dismiss = () => game.send({ type: 'dismissAdventurer', adventurer: adventurer.id, player: LOCAL_PLAYER })
   return (

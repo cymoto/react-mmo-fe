@@ -5,6 +5,7 @@
  * leaves the board, and its first stop is set up (see eventStop.ts).
  */
 import type { StartQuestAction } from '../core/actions'
+import { isAtSea } from '../port/captains'
 import type { GameState } from '../core/gameState'
 import { MAX_PARTY } from '../config/quests'
 import { findAdventurer, type Adventurer } from '../heroes/adventurers'
@@ -43,13 +44,15 @@ export function startQuest(state: GameState, action: StartQuestAction, library: 
 /**
  * True for a picked party of different, hired adventurers, with at most MAX_PARTY
  * of them besides your own character, and at least one going in all (you count).
+ * A hero captaining a ship on a trade trip is at sea and can't go (see port/captains.ts).
  */
 export function isValidParty(state: GameState, picked: readonly string[]): boolean {
   // A Set keeps one of each id, so it's smaller than the list when someone is in it twice.
   const allDifferent = new Set(picked).size === picked.length
   const allHired = picked.every((id) => findAdventurer(state.adventurers, id))
+  const noneAtSea = !picked.some((id) => isAtSea(state, id))
   const others = picked.filter((id) => id !== state.playerHeroId)
-  return partyWithYou(state, picked).length >= 1 && others.length <= MAX_PARTY && allDifferent && allHired
+  return partyWithYou(state, picked).length >= 1 && others.length <= MAX_PARTY && allDifferent && allHired && noneAtSea
 }
 
 /**

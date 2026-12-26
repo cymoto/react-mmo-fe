@@ -16,9 +16,13 @@
  *    The cannons it counts are the ones its crew can work (see cannonsReadyOn:
  *    one sailor steers, each cannon fired takes one more).
  * 2. Fire each broadside that has a target, at the one with the least hull.
- * 3. Board if the odds are at least AI_BOARDING_MIN_CHANCE; otherwise fire
- *    its rifles at the ship in range with the most riflemen (riflemen go for
+ * 3. Board if its rough odds (boardingChance) are at least AI_BOARDING_MIN_CHANCE; otherwise
+ *    fire its rifles at the ship in range with the most riflemen (riflemen go for
  *    riflemen first, n).
+ *
+ * Boarding starts a fight on the player's ship's deck, which the player plays out (see
+ * boarding.ts). The enemy turn stops there, and the ships that haven't had their turn yet
+ * are kept on the boarding (enemyShipsLeft), to go once the fight is over.
  */
 import { distance } from '../battle/grid'
 import { AI_BOARDING_MIN_CHANCE, AI_BOARDING_SCORE, AI_MAX_ROUNDS, CANNON_DAMAGE, CANNON_HIT_CHANCE, RIFLE_KILL_CHANCE } from '../config/naval'
@@ -31,15 +35,25 @@ import { fireRifles } from './rifles'
 import { cannonsReadyOn, type Broadside, type Ship } from './ships'
 import { shipOptions } from './shipOptions'
 
-/** Every enemy ship takes its turn, in order, until the battle ends. */
-export function runEnemyTurn(battle: NavalBattle, dice: SeededDice): NavalBattle {
+/**
+ * The enemy ships with these ids take their turns, in order (every enemy ship, if no list is
+ * given), until the battle ends or one of them boards: then the rest wait on the boarding.
+ */
+export function runEnemyTurn(battle: NavalBattle, dice: SeededDice, queue: readonly string[] = shipsOf(battle, 'enemy').map((ship) => ship.id)): NavalBattle {
   let next = battle
-  for (const { id } of shipsOf(battle, 'enemy')) {
-    const ship = findShip(next, id)
-    if (next.result || !ship || ship.side !== 'enemy') continue
-    next = takeShipTurn(next, id, dice)
+  for (let index = 0; index < queue.length; index++) {
+    const ship = findShip(next, queue[index])
+    if (next.result) break
+    if (!ship || ship.side !== 'enemy') continue
+    next = takeShipTurn(next, ship.id, dice)
+    if (next.boarding) return withShipsLeft(next, queue.slice(index + 1))
   }
   return next
+}
+
+/** The battle with the enemy ships still to act written on its boarding, for when the fight on deck is over. */
+function withShipsLeft(battle: NavalBattle, shipsLeft: string[]): NavalBattle {
+  return battle.boarding ? { ...battle, boarding: { ...battle.boarding, enemyShipsLeft: shipsLeft } } : battle
 }
 
 /** One enemy ship's turn: sail and fire, again and again, until a round changes nothing (or the battle ends). */
@@ -48,7 +62,7 @@ function takeShipTurn(battle: NavalBattle, shipId: string, dice: SeededDice): Na
   for (let round = 0; round < AI_MAX_ROUNDS; round++) {
     const before = next
     next = sailThenFire(next, shipId, dice)
-    if (next === before || next.result) break
+    if (next === before || next.result || next.boarding) break
   }
   return next
 }
@@ -132,7 +146,7 @@ function boardOrShoot(battle: NavalBattle, shipId: string, dice: SeededDice): Na
   if (!ship || battle.result) return battle
   const options = shipOptions(battle, ship)
   const bestBoarding = [...options.board].sort((a, b) => b.chance - a.chance)[0]
-  if (bestBoarding && bestBoarding.chance >= AI_BOARDING_MIN_CHANCE) return boardShip(battle, shipId, bestBoarding.ship.id, dice)
+  if (bestBoarding && bestBoarding.chance >= AI_BOARDING_MIN_CHANCE) return boardShip(battle, shipId, bestBoarding.ship.id)
   const mostRiflemen = [...options.rifles].sort((a, b) => b.riflemen - a.riflemen || a.hull - b.hull)[0]
   return mostRiflemen ? fireRifles(battle, shipId, mostRiflemen.id, dice) : battle
 }

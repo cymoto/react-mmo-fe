@@ -1,7 +1,9 @@
 /**
  * Grid battle actions. Each of these acts on one battle: the quest's (give
- * `quest`, the quest's id) or a garrison fight's (give `fight`, the fight's
- * id, like "f2"; see map/raids/fights.ts). When both are given, `fight` wins.
+ * `quest`, the quest's id), a garrison fight's (give `fight`, the fight's
+ * id, like "f2"; see map/raids/fights.ts), or the boarding battle inside a naval
+ * fight's sea battle (give `boarding`, the naval fight's id, like "n2"; see
+ * port/navalFightBattles.ts). `boarding` wins over `fight`, and `fight` over `quest`.
  */
 import type { Tile } from '../../battle/grid'
 import type { AimAttempt } from '../../battle/minigames/aimAttempt'
@@ -14,6 +16,8 @@ export interface BattleTarget {
   quest?: string
   /** A fight's id, like "f2", for a garrison fight's battle. */
   fight?: string
+  /** A naval fight's id, like "n2", for the boarding battle going on in its sea battle. */
+  boarding?: string
 }
 
 /** Battle: walk an adventurer to a tile on the grid. */
@@ -86,5 +90,15 @@ export interface EndTurnAction extends BattleTarget {
 export interface AnswerParryAction extends BattleTarget {
   type: 'answerParry'
   keys: string[]
+  player: string
+}
+
+/** Battle (boarding battles): a rifleman uses one of their potions on the hurt ally right next to them. */
+export interface UsePotionAction extends BattleTarget {
+  type: 'usePotion'
+  /** The rifleman's id, like "troop-rifleman-2". */
+  unit: string
+  /** The ally's id. */
+  target: string
   player: string
 }

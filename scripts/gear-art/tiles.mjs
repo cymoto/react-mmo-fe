@@ -168,4 +168,54 @@ export const TILES = {
       'sdrrrrrrrrrrrrds',
     ],
   },
+  /**
+   * A ship's deck (boarding battles): wooden planks running left to right, with dark
+   * seams between them and a few nail heads and knots. Anyone can walk here.
+   */
+  deck: {
+    colors: { p: '#a8743e', l: '#bf8a4e', d: '#6e4520', n: '#3a2a1a' },
+    rows: [
+      'pppppppplppppppp',
+      'ppnpppppppppnppp',
+      'pppplpppppppppll',
+      'dddddddddddddddd',
+      'llpppppppppplppp',
+      'pppppnpppppppppn',
+      'ppppppplpppppppp',
+      'dddddddddddddddd',
+      'pppplpppppppppll',
+      'pnpppppppppnpppp',
+      'pppppppplppppppp',
+      'dddddddddddddddd',
+      'lppppppppplppppp',
+      'pppppnpppppppnpp',
+      'ppppppplpppppppp',
+      'dddddddddddddddd',
+    ],
+  },
+  /**
+   * A mast standing on the deck, seen from above: a round wooden trunk with rope
+   * coiled round its foot, on the planks. Nobody can walk here or shoot through it.
+   */
+  mast: {
+    colors: { p: '#a8743e', d: '#6e4520', t: '#5a3818', m: '#7a4e26', h: '#9a6634', r: '#d8c08a' },
+    rows: [
+      'pppppppppppppppp',
+      'pppppppppppppppp',
+      'dddddrrrrrrddddd',
+      'ppprrrrrrrrrrppp',
+      'pprrrttttttrrrpp',
+      'pprrtmmmmmmtrrpp',
+      'dprrtmhhmmmtrrpd',
+      'pprtmmhmmmmmtrpp',
+      'pprtmmmmmmmmtrpp',
+      'pprrtmmmmmmtrrpp',
+      'dprrtmmmmmmtrrpd',
+      'pprrrttttttrrrpp',
+      'ppprrrrrrrrrrppp',
+      'dddddrrrrrrddddd',
+      'pppppppppppppppp',
+      'pppppppppppppppp',
+    ],
+  },
 }

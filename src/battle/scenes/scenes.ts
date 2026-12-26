@@ -17,7 +17,7 @@ import { isForest, isLake, isWall, type BattleMap, type Tile } from '../grid'
 import type { BattleUnit } from '../units'
 
 /** The kind of ground under a fight, which picks the scene's background. */
-export type Terrain = 'plains' | 'mountain' | 'lake' | 'forest'
+export type Terrain = 'plains' | 'mountain' | 'lake' | 'forest' | 'deck'
 
 /** What happened to one unit in a scene. `amount` is the HP (or MP) it lost or gained; 0 for a dodge or a shield. */
 export interface SceneResult {
@@ -67,6 +67,8 @@ export interface SceneRecord {
 
 /** The kind of ground on a tile. */
 export function terrainAt(map: BattleMap, tile: Tile): Terrain {
+  // On a ship's deck every fight happens on the planks (nobody can stand on a mast).
+  if (map.deck) return 'deck'
   if (isWall(map, tile)) return 'mountain'
   if (isLake(map, tile)) return 'lake'
   if (isForest(map, tile)) return 'forest'

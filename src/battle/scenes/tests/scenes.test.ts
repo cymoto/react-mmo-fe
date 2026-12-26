@@ -85,6 +85,11 @@ describe('fight scenes', () => {
     const map = { cols: 4, rows: 1, walls: [{ x: 1, y: 0 }], lakes: [{ x: 2, y: 0 }], forests: [{ x: 3, y: 0 }] }
     expect([0, 1, 2, 3].map((x) => terrainAt(map, { x, y: 0 }))).toEqual(['plains', 'mountain', 'lake', 'forest'])
   })
+
+  it('calls every tile of a ship’s deck "deck" (boarding battles)', () => {
+    const deck = { cols: 2, rows: 1, walls: [{ x: 1, y: 0 }], lakes: [], forests: [], deck: true }
+    expect([0, 1].map((x) => terrainAt(deck, { x, y: 0 }))).toEqual(['deck', 'deck'])
+  })
 })
 
 describe('isSelfOnly', () => {

@@ -317,13 +317,15 @@ same eight from `custom/hero-armor/` (same names), drawn with no helmet, hood or
 | `combat-suit.png` | troops (heroes: `hero-armor/combat-suit.png`) |
 | `leather-armor.png` | troops (heroes: `hero-armor/leather-armor.png`) |
 | `mage-robe.png` | troops (heroes: `hero-armor/mage-robe.png`) |
-| `padded-vest.png` | troops (heroes: `hero-armor/padded-vest.png`) |
+| `padded-vest.png` | troops, and the sailors on deck in a boarding battle (heroes: `hero-armor/padded-vest.png`) |
 | `plate-armor.png` | troops (heroes: `hero-armor/plate-armor.png`) |
 | `scholar-robes.png` | troops (heroes: `hero-armor/scholar-robes.png`) |
 | `bandit-jerkin.png` | bandits (a ragged jerkin, a bandana over the face) |
 | `bandit-scout-wrap.png` | bandits (a hooded scout's wrap) |
 | `bandit-scrap-mail.png` | bandits (scrap mail) |
 | `bandit-shadow-suit.png` | bandits (a shadow suit) |
+| `pirate-deck-rags.png` | pirate deckhands in boarding battles (a striped shirt, a black bandana over the face) |
+| `pirate-gunner-coat.png` | pirate riflemen in boarding battles (a crimson coat with a bandolier, a navy bandana over the face) |
 | `pirate-garb.png` | the pirate mercenary troop. Bare-chested: this layer paints tanned skin over the body's shirt and face, so draw the skin too. |
 
 **Weapons** (`custom/weapons/`). A weapon sheet is the same 192 x 288 size as the others, but
@@ -380,6 +382,7 @@ The same list is in [`layout.json`](layout.json) under `"weapons"` (`row` and `r
 | `mounted_troll.png` |
 | `mounted_undead_knight.png` |
 | `necromancer.png` |
+| `pirate_captain.png` (the pirates' captain in boarding battles: a navy coat and tricorn, a cutlass in the front hand and a pistol in the back hand; its attack row fires the pistol, then swings the cutlass) |
 | `poison_drake.png` |
 | `powder_keg.png` |
 | `rock_troll.png` |

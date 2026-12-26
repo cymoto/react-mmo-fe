@@ -1,9 +1,11 @@
 /**
  * Enemies whose still picture is made from their own sprite sheet (the
- * dragon boss Naeruhn, the Lich of Ehramast and its thralls), so the two never drift apart.
+ * dragon boss Naeruhn, the Lich of Ehramast and its thralls, the Pirate Captain),
+ * so the two never drift apart.
  */
 import * as dragonSprite from '../sprites/enemies/dragon.mjs'
 import * as lichSprite from '../sprites/enemies/lich.mjs'
+import * as pirateCaptainSprite from '../sprites/enemies/pirate-captain.mjs'
 import * as thrallSprite from '../sprites/enemies/thrall.mjs'
 import { FRAME } from '../sprites/frame.mjs'
 import { SIZE } from './shared.mjs'
@@ -39,4 +41,6 @@ export const SPRITE_SHEET_PICTURES = {
   lich: fromSpriteSheet(lichSprite),
   // A thrall: a hunched, grey-green corpse in rags, reaching out with both arms.
   thrall: fromSpriteSheet(thrallSprite),
+  // The Pirate Captain (boarding battles): a bearded man in a navy coat and tricorn, with a cutlass and a pistol.
+  pirate_captain: fromSpriteSheet(pirateCaptainSprite),
 }

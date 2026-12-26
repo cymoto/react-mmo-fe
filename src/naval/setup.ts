@@ -4,7 +4,12 @@
  * side's default kind, DEFAULT_SHIP_KIND in config/naval.ts). Then createNavalBattle makes the battle:
  * a sea with a few rocks, the player's ships down the left edge facing right,
  * the enemy's down the right edge facing left.
+ *
+ * The playground has no heroes, so each of the player's ships gets a stand-in captain
+ * (see playgroundCaptainUnit in src/battle/boarding/deckCrew.ts), who fights on deck when
+ * it boards or is boarded. The enemy's ships have the Pirate Captain, like every pirate ship.
  */
+import { playgroundCaptainUnit } from '../battle/boarding/deckCrew'
 import { DEFAULT_CREW, DEFAULT_RIFLEMEN, MAX_CREW, MAX_RIFLEMEN, MAX_SHIPS_PER_SIDE } from '../config/naval'
 import type { ShipKind } from '../config/port'
 import { SeededDice } from '../core/random'
@@ -60,14 +65,17 @@ export function createNavalBattle(setup: NavalSetup, seed: number): NavalBattle 
 /** One side's ships in a column, spread evenly down the sea, facing the other side. */
 function placeFleet(plans: ShipPlan[], side: NavalSide, column: number, rows: number): Ship[] {
   const names = side === 'player' ? PLAYER_SHIP_NAMES : ENEMY_SHIP_NAMES
-  return plans.map((plan, index) =>
-    makeShip({
-      id: `${side === 'player' ? 'p' : 'e'}${index + 1}`,
+  return plans.map((plan, index) => {
+    const id = `${side === 'player' ? 'p' : 'e'}${index + 1}`
+    return makeShip({
+      id,
       name: shipName(names, index),
       side,
       tile: { x: column, y: Math.floor(((index + 0.5) * rows) / plans.length) },
       facing: side === 'player' ? 'right' : 'left',
       ...plan,
-    }),
-  )
+      // Only the player's ships carry a captain; the enemy always has the Pirate Captain.
+      captain: side === 'player' ? playgroundCaptainUnit(`captain-${id}`) : undefined,
+    })
+  })
 }

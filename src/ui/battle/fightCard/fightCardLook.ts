@@ -18,6 +18,8 @@ const BACKGROUNDS: Record<Terrain, string> = {
   mountain: '/art/tiles/mountain.svg',
   lake: '/art/tiles/lake.svg',
   forest: '/art/tiles/forest.svg',
+  // A boarding battle, on a ship's deck.
+  deck: '/art/tiles/deck.svg',
 }
 
 /** Each weapon's attack row (swing, shoot-bow, shoot-gun or cast), from layout.json. */

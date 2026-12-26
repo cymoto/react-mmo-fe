@@ -3,6 +3,7 @@ import { SEA_ROWS } from '../../config/naval'
 import { PORT_BUILDINGS, SAILOR_PRICE, SEA_RIFLEMAN_PRICE, SHIP_KINDS, TRADE_TRIP_HOURS, WALL_CANNON_PRICE } from '../../config/port'
 import { applyAction } from '../../core/applyAction'
 import { emptyResources } from '../../map/resources'
+import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 import { hours } from '../port'
 import { gameWithPort, LOTS_OF_COPPER, player, portShip, withBothBuildings } from './testPort'
 
@@ -95,15 +96,17 @@ describe('crewing a ship', () => {
 })
 
 describe('trade trips', () => {
-  const base = withBothBuildings(gameWithPort({ ships: [portShip('s1'), portShip('s2', 'transport', 0, 0)] }))
-  const game = { ...base, map: { ...base.map, supplies: { ...base.map.supplies, arrows: 10 } } }
+  // s1 is captained by Vela (a2); s3 has no captain.
+  const base = withBothBuildings(gameWithPort({ ships: [portShip('s1', 'escort', 6, 4, 'a2'), portShip('s2', 'transport', 0, 0, 'a3'), portShip('s3')] }))
+  const heroes = [makeTestAdventurer({ id: 'a2', name: 'Vela' }), makeTestAdventurer({ id: 'a3', name: 'Oren' })]
+  const game = { ...base, adventurers: heroes, map: { ...base.map, supplies: { ...base.map.supplies, arrows: 10 } } }
   const trip = (changes = {}) => ({ type: 'startTradeTrip' as const, cargo: { copper: 500, arrows: 4 }, ships: ['s1'], now: 5000, player, ...changes })
 
   it('take the cargo from the kingdom and the ships from port, for 24 hours', () => {
     const after = applyAction(game, trip())
     expect(after.copper).toBe(LOTS_OF_COPPER - 500)
     expect(after.map.supplies.arrows).toBe(6)
-    expect(after.port.ships.map((ship) => ship.id)).toEqual(['s2'])
+    expect(after.port.ships.map((ship) => ship.id)).toEqual(['s2', 's3'])
     const [sailing] = after.port.trips
     expect(sailing).toMatchObject({ id: 't1', leftAt: 5000, arrivesAt: 5000 + hours(TRADE_TRIP_HOURS), frozenAt: null })
     expect(sailing.cargo).toEqual({ ...emptyResources(), copper: 500, arrows: 4 })
@@ -127,6 +130,12 @@ describe('trade trips', () => {
     expect(applyAction(game, trip({ ships: ['s1', 's1'] }))).toBe(game)
     expect(applyAction(game, trip({ ships: ['s9'] }))).toBe(game)
     expect(applyAction(game, trip({ ships: ['s2'] }))).toBe(game)
+  })
+
+  it('refuse a ship with no captain, or whose captain is away on a quest (n: every ship needs a captain)', () => {
+    expect(applyAction(game, trip({ ships: ['s3'] }))).toBe(game)
+    const questing = { ...game, activeQuest: { party: ['a2'] } } as unknown as typeof game
+    expect(applyAction(questing, trip())).toBe(questing)
   })
 })
 

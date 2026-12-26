@@ -30,7 +30,8 @@ import { markAllRead } from '../mail/inbox'
 import { advanceMail } from '../mail/mailClock'
 import { acceptTrade, denyTrade } from '../mail/tradeOffers'
 import { buildPortBuilding, buildWallCannon, crewShip, hirePortCrew, orderShip, shipStockpileHome, startTradeTrip } from '../port/portActions'
-import { navalFightCommand, startNavalFight } from '../port/navalFightBattles'
+import { boardingFightCommand, navalFightCommand, startNavalFight } from '../port/navalFightBattles'
+import { assignCaptain } from '../port/captains'
 
 /** Returns the state after the action. The state passed in is never changed. */
 export function applyAction(state: GameState, action: Action): GameState {
@@ -126,6 +127,8 @@ export function applyAction(state: GameState, action: Action): GameState {
       return hirePortCrew(state, action)
     case 'crewShip':
       return crewShip(state, action)
+    case 'assignCaptain':
+      return assignCaptain(state, action)
     case 'startTradeTrip':
       return startTradeTrip(state, action)
     case 'shipStockpileHome':
@@ -170,8 +173,9 @@ function catchUpTownAndMail(state: GameState, now: number): GameState {
 }
 
 /**
- * A command in a grid battle: the quest's battle, or a garrison fight's
- * battle when the action names a fight. Either way the battle and its
+ * A command in a grid battle: the quest's battle, a garrison fight's
+ * battle when the action names a fight, or the fight on deck in a naval fight's
+ * sea battle when it names a boarding. Either way the battle and its
  * seeded dice are handed to the command (see core/battleCommands.ts), and the
  * result is put back (see runBattleCommand in quests/battleStop.ts and
  * runFightCommand in map/raids/fightBattles.ts).
@@ -181,8 +185,12 @@ function applyBattleAction(state: GameState, action: BattleAction): GameState {
   return command ? runOnTarget(state, action, command) : state
 }
 
-/** Runs the command on the fight's battle if the action names a fight (a string), otherwise on the quest's. */
+/**
+ * Runs the command on a naval fight's boarding battle if the action names one, else on a garrison
+ * fight's battle if it names a fight (a string), otherwise on the quest's.
+ */
 function runOnTarget(state: GameState, target: BattleTarget, command: BattleCommand): GameState {
+  if (typeof target.boarding === 'string') return boardingFightCommand(state, target.boarding, command)
   if (typeof target.fight === 'string') return runFightCommand(state, target.fight, command)
   return runBattleCommand(state, String(target.quest ?? ''), command)
 }

@@ -170,8 +170,8 @@ describe('the fleet that comes home', () => {
   it('lists the player’s ships still afloat, with the men they have left', () => {
     const hurt = withShip(battle, { ...findShip(battle, 'ship-1')!, crew: 2, riflemen: 1 })
     expect(survivingFleet(hurt)).toEqual([
-      { id: 'ship-1', kind: 'escort', crew: 2, riflemen: 1, name: 'Gull' },
-      { id: 'ship-2', kind: 'transport', crew: 2, riflemen: 8, name: findShip(battle, 'ship-2')!.name },
+      { id: 'ship-1', kind: 'escort', crew: 2, riflemen: 1, name: 'Gull', captainUnit: null },
+      { id: 'ship-2', kind: 'transport', crew: 2, riflemen: 8, name: findShip(battle, 'ship-2')!.name, captainUnit: null },
     ])
   })
 

@@ -28,6 +28,7 @@ import {
   type ShipKindInfo,
 } from '../config/port'
 import type { Tile } from '../battle/grid'
+import type { BattleUnit } from '../battle/units'
 import { SeededDice } from '../core/random'
 import type { NavalBattle } from './navalBattle'
 import { BEACH_COLUMN, makeSea, type Sea } from './sea'
@@ -46,6 +47,11 @@ export interface FleetShip {
   crew: number
   riflemen: number
   name?: string
+  /**
+   * The player's ship's captain as a battle unit (a hero at full HP, see port/captains.ts), for
+   * when it's boarded or boards. Null or missing: no captain. Pirate ships always have the Pirate Captain.
+   */
+  captainUnit?: BattleUnit | null
 }
 
 /** A fight at sea: the player's fleet on the left facing right, the pirates on the right facing left, rocks between. */
@@ -97,6 +103,8 @@ function fleetOnSea(fleet: FleetShip[], side: NavalSide, sea: Sea): Ship[] {
       facing: player ? 'right' : 'left',
       crew: ship.crew,
       riflemen: ship.riflemen,
+      // Only the player's ships carry their captain; pirates always have the Pirate Captain.
+      captain: player ? (ship.captainUnit ?? null) : undefined,
     }),
   )
 }
@@ -214,7 +222,7 @@ function isPortBuilt(ship: Ship): boolean {
   return kind !== 'wall-cannon' && SHIP_KINDS[kind].owner === 'player'
 }
 
-/** A battle ship back as a fleet ship: its id, kind, name and the men left aboard. */
+/** A battle ship back as a fleet ship: its id, kind, name, the men left aboard and its captain (none if it was taken and retaken). */
 function toFleetShip(ship: Ship): FleetShip {
-  return { id: ship.id, kind: kindOf(ship) as ShipKind, crew: ship.crew, riflemen: ship.riflemen, name: ship.name }
+  return { id: ship.id, kind: kindOf(ship) as ShipKind, crew: ship.crew, riflemen: ship.riflemen, name: ship.name, captainUnit: ship.captain ?? null }
 }

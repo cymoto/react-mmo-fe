@@ -153,3 +153,14 @@ describe('how far an enemy walks', () => {
     expect(findUnit(after, 'e1')!.tile).not.toEqual({ x: 7, y: 5 })
   })
 })
+
+describe('runEnemyPhase with potions (boarding battles)', () => {
+  it('a pirate rifleman uses a potion on the badly hurt ally next to it instead of walking or shooting', () => {
+    const rifleman = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Pirate rifleman', tile: { x: 5, y: 2 }, attackRange: 5, potions: 2, ai: startingBrain([]) })
+    const mate = makeTestUnit({ id: 'e2', side: 'enemy', name: 'Deckhand', tile: { x: 5, y: 3 }, hp: 4, maxHp: 20, ai: startingBrain([]) })
+    const after = runEnemyPhase(makeTestBattle([mira, rifleman, mate]), dice())
+    expect(findUnit(after, 'e1')).toMatchObject({ potions: 1, tile: { x: 5, y: 2 } })
+    expect(findUnit(after, 'e2')!.hp).toBeGreaterThan(4)
+    expect(findUnit(after, 'a1')!.hp).toBe(20)
+  })
+})

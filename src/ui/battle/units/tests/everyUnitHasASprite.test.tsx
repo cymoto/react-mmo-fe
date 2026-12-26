@@ -33,6 +33,9 @@ import type { Adventurer } from '../../../../heroes/adventurers'
 import { makeTestAdventurer } from '../../../../heroes/tests/testAdventurer'
 import { FACINGS } from '../../../../naval/facing'
 import { createNavalBattle } from '../../../../naval/setup'
+import { createBoardingBattle } from '../../../../battle/boarding/boardingSetup'
+import { heroCaptainUnit, playgroundCaptainUnit } from '../../../../battle/boarding/deckCrew'
+import { SHIP_KIND_IDS } from '../../../../config/port'
 import { MAX_SHIPS_PER_SIDE, MAX_CREW, MAX_RIFLEMEN } from '../../../../config/naval'
 import { emptyNextFight } from '../../../../quests/story/context'
 import { STORY } from '../../../../quests/story/library'
@@ -167,6 +170,23 @@ function garrisonBattles(): BattleCase[] {
   )
 }
 
+/**
+ * Boarding battles (a fight on a ship's deck): on every kind of ship's deck, the player's side with
+ * a hero captain, riflemen and sailors, and the pirates with their captain, riflemen and deckhands.
+ * Also one with the naval playground's stand-in captain.
+ */
+function boardingBattles(): BattleCase[] {
+  const [hero] = partyOf(1)
+  const crews = { riflemen: 2, crew: 2 }
+  const onEveryDeck = SHIP_KIND_IDS.map((deck) => ({
+    name: `boarding battle on a ${deck}'s deck`,
+    battle: createBoardingBattle({ deck, playerBoards: false, player: { ...crews, captain: heroCaptainUnit(hero) }, pirates: crews }),
+    adventurers: [hero],
+  }))
+  const playground = createBoardingBattle({ deck: 'escort', playerBoards: true, player: { ...crews, captain: playgroundCaptainUnit('captain-p1') }, pirates: crews })
+  return [...onEveryDeck, { name: 'boarding battle with the playground captain', battle: playground, adventurers: [] }]
+}
+
 /** The playground's maps. */
 const PLAYGROUND_MAPS: PlaygroundMap[] = ['ambush', 'defense', 'quest']
 
@@ -186,7 +206,7 @@ function playgroundBattles(): BattleCase[] {
   return [...withEnemies, ...withBosses]
 }
 
-const BATTLES: BattleCase[] = [...questBattles(), ...summonerBattles(), ...garrisonBattles(), ...playgroundBattles()]
+const BATTLES: BattleCase[] = [...questBattles(), ...summonerBattles(), ...garrisonBattles(), ...boardingBattles(), ...playgroundBattles()]
 
 describe('every unit in every battle draws a sprite', () => {
   it.each(BATTLES.map((each) => [each.name, each] as const))('%s', (_name, { battle, adventurers }) => {

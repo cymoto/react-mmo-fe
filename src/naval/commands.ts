@@ -5,6 +5,8 @@
  * dice (and saves the moved-on seed back), clears the last order's events, and
  * refuses orders for ships that aren't the player's. An order that can't be
  * carried out hands back the very same battle, so the screen can tell nothing happened.
+ * While a fight on deck is going on (battle.boarding), no order goes at sea: the deck
+ * fight's own commands are run by runBoardingCommand (boardingBattle.ts).
  */
 import type { Tile } from '../battle/grid'
 import { SeededDice } from '../core/random'
@@ -31,7 +33,7 @@ export type NavalCommand =
  * gives back the very same battle.
  */
 export function runNavalCommand(battle: NavalBattle, command: NavalCommand): NavalBattle {
-  if ('shipId' in command && findShip(battle, command.shipId)?.side !== 'player') return battle
+  if (battle.boarding || ('shipId' in command && findShip(battle, command.shipId)?.side !== 'player')) return battle
   const dice = new SeededDice(battle.seed)
   const fresh = { ...battle, events: [] }
   const next = carryOut(fresh, command, dice)
@@ -49,7 +51,7 @@ function carryOut(battle: NavalBattle, command: NavalCommand, dice: SeededDice):
     case 'rifles':
       return fireRifles(battle, command.shipId, command.targetId, dice)
     case 'board':
-      return boardShip(battle, command.shipId, command.targetId, dice)
+      return boardShip(battle, command.shipId, command.targetId)
     case 'finishShip':
       return finishShip(battle, command.shipId)
     case 'endTurn':

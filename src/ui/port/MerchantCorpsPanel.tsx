@@ -15,6 +15,8 @@ import { formatCoins } from '../../economy/coins'
 import { RESOURCE_KINDS, RESOURCE_LABELS, type ResourceKind } from '../../map/resources'
 import { cargoFrom } from '../../port/cargo'
 import { shipNames, type PortShip } from '../../port/port'
+import { captainCanSail } from '../../port/captains'
+import { captainText } from './shipText'
 import type { TradeTrip } from '../../port/tradeTrips'
 import { CarriedAmounts } from '../map/HeldAmounts'
 import { ResourceIcon } from '../map/ResourceIcon'
@@ -69,7 +71,7 @@ function TradeForm({ game }: { game: Game }) {
           <CargoInput key={kind} kind={kind} amount={cargo[kind]} most={available(state, kind)} onSet={(amount) => setAmounts({ ...amounts, [kind]: amount })} />
         ))}
       </fieldset>
-      <ShipPicker ships={state.port.ships} picked={shipIds} onToggle={toggleShip} />
+      <ShipPicker state={state} picked={shipIds} onToggle={toggleShip} />
       <p className="shop-detail">{dangerText(tripDanger(cargo, ships))}</p>
       <div className="button-row">
         <button type="button" className="buy-button" onClick={goTrade} {...disabledFor(reason)}>
@@ -94,23 +96,34 @@ function CargoInput({ kind, amount, most, onSet }: { kind: ResourceKind; amount:
   )
 }
 
-/** A tick box per ship in port. A ship with no sailor aboard can't sail, so its box is greyed out. */
-function ShipPicker({ ships, picked, onToggle }: { ships: PortShip[]; picked: string[]; onToggle: (id: string) => void }) {
+/**
+ * A tick box per ship in port, with its captain. A ship with no sailor aboard, or no captain
+ * ready to sail (none, or away on a quest), can't sail, so its box is greyed out with why.
+ */
+function ShipPicker({ state, picked, onToggle }: { state: GameState; picked: string[]; onToggle: (id: string) => void }) {
+  const ships = state.port.ships
   if (ships.length === 0) return <p className="shop-detail">No ships in port to send. The Shipyard builds them.</p>
   return (
     <fieldset className="port-ship-picker">
       <legend>Ships to send</legend>
       {ships.map((ship) => {
-        const canSail = ship.crew >= SAILORS_TO_SAIL
+        const why = cantSailReason(state, ship)
         return (
-          <label key={ship.id} className={classNames(!canSail && 'port-cant-sail')}>
-            <input type="checkbox" checked={picked.includes(ship.id)} disabled={!canSail} onChange={() => onToggle(ship.id)} />
-            {ship.name} ({ship.crew} sailors, {ship.riflemen} riflemen){!canSail && ': needs a sailor'}
+          <label key={ship.id} className={classNames(why !== null && 'port-cant-sail')}>
+            <input type="checkbox" checked={picked.includes(ship.id)} disabled={why !== null} onChange={() => onToggle(ship.id)} />
+            {ship.name} ({ship.crew} sailors, {ship.riflemen} riflemen, {captainText(state, ship)}){why && `: ${why}`}
           </label>
         )
       })}
     </fieldset>
   )
+}
+
+/** Why a ship can't go on a trade trip, or null when it can. */
+function cantSailReason(state: GameState, ship: PortShip): string | null {
+  if (ship.crew < SAILORS_TO_SAIL) return 'needs a sailor'
+  if (!captainCanSail(state, ship)) return ship.captain ? 'its captain is away on a quest' : 'needs a captain (Shipyard)'
+  return null
 }
 
 /** The trips at sea, or nothing while none is out. */

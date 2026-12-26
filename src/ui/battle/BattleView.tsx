@@ -1,6 +1,7 @@
 /**
- * The battle screen, for a quest's battle stop or a garrison fight (an
- * ambushed convoy or a village under attack): what to do now, the grid
+ * The battle screen, for a quest's battle stop, a garrison fight (an
+ * ambushed convoy or a village under attack), or a fight on a ship's deck (a
+ * boarding in a sea battle): what to do now, the grid
  * (with the picked adventurer's info on its left, a clicked enemy's on its
  * right, and the attack forecast over it), the adventurer's menu, and End turn.
  *
@@ -19,11 +20,12 @@ import { unitPortraitLayers, type SpriteLayer } from '../../sprites/unitSprites'
 import { ResourceAmounts } from '../map/ResourceIcon'
 import type { Game } from '../useGame'
 import { ActionMenu } from './ActionMenu'
-import type { BattleOwner } from './battleOwner'
+import { ownedAction, type BattleOwner } from './battleOwner'
 import { BattleBoard } from './board/BattleBoard'
 import { isMenuOpen } from './controls/battleModes'
 import { enemyTurnOrderText, statusLine } from './battleText'
 import { ForecastPopup } from './ForecastPopup'
+import { PotionButtons } from './PotionButtons'
 import { UnitInfoPopup } from './UnitInfoPopup'
 import { useBattleControls, type BattleControls } from './controls/useBattleControls'
 import { useWindowKeyDown } from './minigames/useWindowKeyDown'
@@ -51,6 +53,8 @@ export function BattleView({ game, owner, battle }: { game: Game; owner: BattleO
         </div>
       </div>
       {showMenu && <ActionMenu unit={controls.selected!} battle={battle} controls={controls} />}
+      {/* A rifleman in a boarding battle can use a potion on the ally next to them instead. */}
+      {showMenu && <PotionButtons unit={controls.selected!} battle={battle} onUse={(target) => game.send(ownedAction(owner, { type: 'usePotion', unit: controls.selected!.id, target }) as never)} />}
       {/* A fight brings plenty of its own supplies (see battle/fightSetups.ts), so only a quest's are worth showing. */}
       {owner.kind === 'quest' && <SuppliesLine battle={battle} />}
       {fighting && <TurnBar battle={battle} controls={controls} />}

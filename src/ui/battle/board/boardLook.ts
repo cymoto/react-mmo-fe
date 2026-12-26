@@ -42,14 +42,19 @@ export function allTiles(cols: number, rows: number): Tile[] {
  */
 export function tileClass(battle: Battle, highlights: Highlights, tile: Tile): string {
   if (isIce(battle, tile)) return 'tile tile-ice'
-  if (isWall(battle.map, tile)) return 'tile tile-mountain'
+  // On a ship's deck (a boarding battle) the walls are masts.
+  if (isWall(battle.map, tile)) return battle.map.deck ? 'tile tile-mast' : 'tile tile-mountain'
   const terrain = `tile${terrainClass(battle, tile)}`
   const highlight = highlightClass(battle, highlights, tile)
   return highlight ? `${terrain} ${highlight}` : terrain
 }
 
-/** The extra class for a tile's ground: a lake, a forest, a village wall or the gateway under a gate door (" tile-lake"), or "" for plains. */
+/**
+ * The extra class for a tile's ground: a ship's deck planks, a lake, a forest, a village wall or the
+ * gateway under a gate door (" tile-lake"), or "" for plains.
+ */
 function terrainClass(battle: Battle, tile: Tile): string {
+  if (battle.map.deck) return ' tile-deck'
   if (isLake(battle.map, tile)) return ' tile-lake'
   if (isForest(battle.map, tile)) return ' tile-forest'
   if (isRampart(battle.map, tile)) return ' tile-rampart'

@@ -59,10 +59,31 @@ function bruteMail(canvas) {
   canvas.dots([[15, 3]], SHINE)
 }
 
-/** Every bandit's picture, by enemy kind. */
+/** A bandana tied over the head, its tails hanging behind, for the pirates on deck. */
+function pirateBandana(color) {
+  return (canvas) => {
+    const cloth = material(color)
+    canvas.ellipse(18, 5, 6, 3.5, cloth)
+    canvas.line([12, 5], [9, 9], 2, cloth)
+  }
+}
+
+/** Blue stripes across a deckhand's white shirt. */
+function shirtStripes(canvas) {
+  for (const y of [17, 20, 26]) canvas.rect(12, y, 24, y, material('#2f4f86'), { edge: false })
+}
+
+/** Every bandit's picture, by enemy kind. The pirates on deck (boarding battles) are drawn the same way. */
 export const BANDIT_PICTURES = {
   bandit: bandit('#6b5a3a', banditHood('#5a4632')),
   bandit_archer: bandit('#4a5e34', banditHood('#3f6a32')),
   bandit_brute: bandit('#5a3a3a', bruteMail),
   bandit_musketeer: bandit('#3a4a5e', slouchHat),
+  // A pirate deckhand: a blue and white striped shirt and a black bandana.
+  pirate_deckhand: bandit('#e8e2d2', (canvas) => {
+    shirtStripes(canvas)
+    pirateBandana('#26262e')(canvas)
+  }),
+  // A pirate rifleman: a crimson gunner's coat and a navy bandana.
+  pirate_rifleman: bandit('#8e2430', pirateBandana('#24345a')),
 }

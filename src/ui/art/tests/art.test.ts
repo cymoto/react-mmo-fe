@@ -54,6 +54,10 @@ describe('art', () => {
     expect(PICTURES).toContain(`/art/tiles/${tile}.svg`)
   })
 
+  it.each(['deck', 'mast'])('has a grid tile for a ship’s %s (boarding battles)', (tile) => {
+    expect(PICTURES).toContain(`/art/tiles/${tile}.svg`)
+  })
+
   it('gives the boss its own weapon', () => {
     expect(enemyWeaponArt('boss')).toBe(`/art/${BOSS_WEAPON_ART}.svg`)
   })

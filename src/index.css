@@ -462,6 +462,9 @@ body {
 /* A village's wall: nobody walks on it, but shots fly over (like a lake). The gateway is where a gate door stands (or stood). */
 .tile-rampart { background-image: var(--highlight, linear-gradient(transparent, transparent)), url('/art/tiles/rampart.svg'); }
 .tile-gate { background-image: var(--highlight, linear-gradient(transparent, transparent)), url('/art/tiles/gate.svg'); }
+/* A ship's deck in a boarding battle: wooden planks, and masts nobody walks onto or shoots through (like a mountain). */
+.tile-deck { background-image: var(--highlight, linear-gradient(transparent, transparent)), url('/art/tiles/deck.svg'); }
+.tile-mast { background-image: url('/art/tiles/mast.svg'); cursor: default; }
 
 .arrow-layer,
 .unit {

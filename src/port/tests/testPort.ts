@@ -20,9 +20,9 @@ export function withBothBuildings(game: GameState): GameState {
   return { ...game, port: { ...game.port, buildings: { shipyard: true, merchantCorps: true } } }
 }
 
-/** A port ship with this id, of this kind, with these men aboard. */
-export function portShip(id: string, kind: PortShip['kind'] = 'escort', crew = 6, riflemen = 4): PortShip {
-  return { id, kind, crew, riflemen, name: `Test ${id}` }
+/** A port ship with this id, of this kind, with these men aboard, and this captain (none unless given). */
+export function portShip(id: string, kind: PortShip['kind'] = 'escort', crew = 6, riflemen = 4, captain: string | null = null): PortShip {
+  return { id, kind, crew, riflemen, name: `Test ${id}`, captain }
 }
 
 /** Every port action comes from the local player. */

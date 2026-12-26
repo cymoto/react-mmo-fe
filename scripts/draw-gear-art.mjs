@@ -1,6 +1,6 @@
 /**
  * Draws the pixel art for every spell and battle grid tile (grass,
- * mountain, lake, ice), and saves each one as a small SVG in public/art/.
+ * mountain, lake, ice, a ship's deck and mast...), and saves each one as a small SVG in public/art/.
  * Run it with:  node scripts/draw-gear-art.mjs
  * (Armor and weapons are drawn at a higher resolution by
  * scripts/draw-armor-art.mjs and scripts/draw-weapon-art.mjs.)

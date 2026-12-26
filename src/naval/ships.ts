@@ -16,6 +16,7 @@
  * cannon a turn, whichever side. A wall cannon needs no crew.
  */
 import type { Tile } from '../battle/grid'
+import type { BattleUnit } from '../battle/units'
 import { SAILORS_TO_SAIL } from '../config/port'
 import type { Facing } from './facing'
 import { kindOf, statsOf, type NavalUnitKind } from './shipKinds'
@@ -58,6 +59,13 @@ export interface Ship {
   riflesFired: boolean
   /** Can't do anything more this turn (it boarded, was just taken by boarding, or the player said it's done). */
   done: boolean
+  /**
+   * The player's ship's captain, as the battle unit they fight as if the ship is boarded (a hero
+   * from the Shipyard, or the naval playground's stand-in; see src/battle/boarding/deckCrew.ts).
+   * Pirate ships always have the Pirate Captain, so theirs is left out. Null or missing: no captain
+   * (a ship taken in the fight, or a battle saved before captains).
+   */
+  captain?: BattleUnit | null
 }
 
 /** What a new ship needs; everything else starts fresh (full hull, nothing done). */
@@ -71,6 +79,8 @@ export interface NewShip {
   facing: Facing
   riflemen: number
   crew: number
+  /** The player's ship's captain (see Ship.captain). Missing: none. */
+  captain?: BattleUnit | null
 }
 
 /** A ship at the start of a battle: its kind's full hull, nothing done yet. Any other field can be given too (tests use that). */

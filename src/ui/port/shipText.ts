@@ -2,6 +2,8 @@
  * Small bits of wording and limits for ships on the Port panel.
  */
 import { SAILORS_TO_SAIL, SHIP_KINDS, type ShipKind } from '../../config/port'
+import type { GameState } from '../../core/gameState'
+import { findAdventurer } from '../../heroes/adventurers'
 import type { Port, PortShip } from '../../port/port'
 
 /**
@@ -19,4 +21,10 @@ export function cannonsPerTurnText(kind: ShipKind, crew: number): string {
 export function crewLimits(ship: PortShip, port: Port): { crew: number; riflemen: number } {
   const info = SHIP_KINDS[ship.kind]
   return { crew: Math.min(info.maxCrew, ship.crew + port.sailors), riflemen: Math.min(info.maxRiflemen, ship.riflemen + port.riflemen) }
+}
+
+/** Who captains the ship, like "Captain Vela", or "no captain". */
+export function captainText(state: GameState, ship: PortShip): string {
+  const hero = ship.captain ? findAdventurer(state.adventurers, ship.captain) : undefined
+  return hero ? `Captain ${hero.name}` : 'no captain'
 }

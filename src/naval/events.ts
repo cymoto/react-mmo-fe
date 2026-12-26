@@ -1,6 +1,6 @@
 /**
  * What happened in the last command, for the screen to play back: a broadside's
- * cannonballs, a rifle volley's card, a boarding. The rules write these into
+ * cannonballs, a rifle volley's card, a boarding starting or ending. The rules write these into
  * battle.events; each new command starts the list afresh (see commands.ts).
  * The tiles are where the ships were at that moment, so the screen can draw the
  * shot even if the ship has since sailed on or sunk.
@@ -46,14 +46,17 @@ export interface RifleEvent {
   reply: VolleyResult | null
 }
 
+/**
+ * A boarding: it starts (the fight on deck comes next), or it's over, with the ship
+ * taken by the boarders or the boarders lost.
+ */
 export interface BoardingEvent {
   kind: 'boarding'
   shipId: string
   targetId: string
   from: Tile
   to: Tile
-  chance: number
-  success: boolean
+  outcome: 'starts' | 'taken' | 'repelled'
 }
 
 export type NavalEvent = BroadsideEvent | RifleEvent | BoardingEvent
