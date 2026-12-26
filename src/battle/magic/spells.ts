@@ -9,21 +9,16 @@
  *   Barrier makes the target take less damage for a few turns (see barrier.ts);
  *   Determination makes the quick-time games easier for a few turns (see determination.ts).
  *
+ * This file says what each spell is and who can cast it on whom. What a cast
+ * does (the damage, the heal, the log line) is in spellEffects.ts.
+ *
  * The spells and their numbers live in src/config/spells.ts and
  * src/config/miracles.ts (all first guesses, easy to change).
  */
-import { BARRIER_BLOCK, HEAL_BASE, HEAL_PER_POWER, MIRACLE_CONFIG } from '../../config/miracles'
-import { blockDamage, raiseBarrier } from '../statusEffects/barrier'
-import { HASTE_MOVE, SPELL_CONFIG } from '../../config/spells'
-import { hasten } from '../statusEffects/haste'
-import { steady } from '../statusEffects/determination'
-import { revived, revivedHp } from './revive'
-import { focusedAmount } from './castingFocus'
+import { MIRACLE_CONFIG } from '../../config/miracles'
+import { SPELL_CONFIG } from '../../config/spells'
 import type { StatName } from '../../heroes/stats'
-import { magicDamageFrom, poweredAmount, rollDamage } from '../attacks/combat'
-import type { SeededDice } from '../../core/random'
 import { distance, hasLineOfSight, type BattleMap } from '../grid'
-import { withDamageTaken } from '../hitPoints'
 import { isStructure } from '../board/structures'
 import type { BattleUnit } from '../units'
 
@@ -132,71 +127,4 @@ export function canCast(caster: BattleUnit, spell: SpellId, target: BattleUnit, 
 /** Heals and shields go on your own side (yourself included); everything else on the other side. */
 function isRightSide(caster: BattleUnit, spell: SpellId, target: BattleUnit): boolean {
   return SPELLS[spell].targets === 'ally' ? target.side === caster.side : target.side !== caster.side
-}
-
-/**
- * How much a spell would hurt (before the damage roll, after any Barrier) or
- * heal the target. Screens show it as a preview. A Barrier, Haste, Ice Wall or Determination heals and hurts nobody, so it's 0.
- * A hero without the right weapon (a staff for spells, a holy mace for miracles) only
- * gets a share of the hurt or heal (see castingFocus.ts).
- */
-export function spellAmount(caster: BattleUnit, spell: SpellId, target: BattleUnit): number {
-  const info = SPELLS[spell]
-  const power = caster[info.power]
-  if (info.effect === 'barrier' || info.effect === 'haste' || info.effect === 'wall' || info.effect === 'determination') return 0
-  if (info.effect === 'revive') return revivedHp(target)
-  if (info.effect === 'heal') return Math.min(focusedAmount(caster, info.school, HEAL_BASE + HEAL_PER_POWER * power), target.maxHp - target.hp)
-  return focusedAmount(caster, info.school, magicDamageFrom(power, target))
-}
-
-export interface CastResult {
-  caster: BattleUnit
-  target: BattleUnit
-  /** What happened, for the battle log. */
-  line: string
-}
-
-/**
- * Casts the spell (check canCast first). Gives back the changed caster and
- * target. When someone casts on themselves, both are the same changed unit.
- * `power` is how well the casting game went (see castAttempt.ts): a damage
- * spell's damage is multiplied by it. Left out, it's 1 (as for enemy priests).
- */
-export function castOn(caster: BattleUnit, spell: SpellId, target: BattleUnit, dice: SeededDice, power = 1): CastResult {
-  const paid = paidFor(caster, spell)
-  const castOnSelf = caster.id === target.id
-  // When the caster targets themselves, start from the unit that already paid.
-  const before = castOnSelf ? paid : target
-  const { changed, line } = applyEffect(caster, spell, before, dice, power)
-  return { caster: castOnSelf ? changed : paid, target: changed, line }
-}
-
-/** A spell's effect on its target: the changed target, and the log line that says so. */
-interface EffectOutcome {
-  changed: BattleUnit
-  line: string
-}
-
-/** What the spell does to its target, and the log line that says so. */
-function applyEffect(caster: BattleUnit, spell: SpellId, target: BattleUnit, dice: SeededDice, power: number): EffectOutcome {
-  const info = SPELLS[spell]
-  const opening = `${caster.name} casts ${info.name} on ${target.name}`
-  if (info.effect === 'barrier') return { changed: raiseBarrier(target), line: `${opening}, who takes ${BARRIER_BLOCK} less damage from each hit.` }
-  if (info.effect === 'revive') return { changed: revived(target), line: `${opening}, who gets back up with ${revivedHp(target)} HP.` }
-  if (info.effect === 'haste') return { changed: hasten(target), line: `${opening}, who can walk ${HASTE_MOVE} tiles farther.` }
-  if (info.effect === 'determination') return { changed: steady(target), line: `${opening}, whose aim and swing are steadier.` }
-  if (info.effect === 'heal') return healEffect(caster, spell, target, opening)
-  return damageEffect(caster, spell, target, opening, dice, power)
-}
-
-/** Heals give the same every time: the preview amount (which never goes past the target's most HP). */
-function healEffect(caster: BattleUnit, spell: SpellId, target: BattleUnit, opening: string): EffectOutcome {
-  const amount = spellAmount(caster, spell, target)
-  return { changed: { ...target, hp: target.hp + amount }, line: `${opening} and heals ${amount}.` }
-}
-
-/** Damage is the preview times the cast's power, rolled up or down (see combat.ts), then a Barrier takes some off. */
-function damageEffect(caster: BattleUnit, spell: SpellId, target: BattleUnit, opening: string, dice: SeededDice, power: number): EffectOutcome {
-  const amount = blockDamage(target, rollDamage(poweredAmount(spellAmount(caster, spell, target), power), caster, dice))
-  return { changed: withDamageTaken(target, amount), line: `${opening} for ${amount}.` }
 }

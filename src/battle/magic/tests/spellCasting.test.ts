@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../../../core/random'
 import { findUnit } from '../../battleState'
 import { castOnTarget } from '../spellCasting'
-import { spellAmount } from '../spells'
+import { spellAmount } from '../spellEffects'
 import { makeTestBattle } from '../../tests/testBattle'
 import { makeTestUnit } from '../../tests/testUnit'
 

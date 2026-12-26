@@ -6,7 +6,7 @@ import { unitFromAdventurer } from '../../party/adventurerUnit'
 import { enemyUnit } from '../../enemies/enemyUnits'
 import { troopUnit } from '../../garrison/troops'
 import { makeTestUnit } from '../../tests/testUnit'
-import { castOn, spellAmount } from '../spells'
+import { castOn, spellAmount } from '../spellEffects'
 import { focusShare, focusedAmount } from '../castingFocus'
 
 // 10 Wisdom so hits aren't rolled up or down: the numbers below are exact.

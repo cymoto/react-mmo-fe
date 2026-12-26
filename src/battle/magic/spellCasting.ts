@@ -10,7 +10,8 @@
 import type { SeededDice } from '../../core/random'
 import { addLog, replaceUnit, type Battle } from '../battleState'
 import { castAction, withChangesScene } from '../scenes/scenes'
-import { castOn, SPELLS, type SpellId } from './spells'
+import { SPELLS, type SpellId } from './spells'
+import { castOn } from './spellEffects'
 import type { BattleUnit } from '../units'
 
 /**

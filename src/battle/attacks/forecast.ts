@@ -7,7 +7,8 @@
  */
 import { blockDamage } from '../statusEffects/barrier'
 import { attackDamage, damageRange, dodgeChance } from './combat'
-import { spellAmount, type SpellId } from '../magic/spells'
+import type { SpellId } from '../magic/spells'
+import { spellAmount } from '../magic/spellEffects'
 import type { BattleMap } from '../grid'
 import type { BattleUnit } from '../units'
 
