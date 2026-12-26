@@ -12,19 +12,19 @@
  * The playground's ships have stand-in captains (see naval/setup.ts).
  */
 import { useState } from 'react'
-import type { Battle } from '../../battle/battleState'
-import type { Action } from '../../core/actions'
-import { battleCommandOf } from '../../core/battleCommands'
-import { runBoardingCommand } from '../../naval/boardingBattle'
-import { runNavalCommand, type NavalCommand } from '../../naval/commands'
-import type { NavalBattle } from '../../naval/navalBattle'
-import { createNavalBattle, defaultNavalSetup, type NavalSetup } from '../../naval/setup'
-import { BattleView } from '../battle/BattleView'
-import { smokeSeed } from '../shared/smokeSeed'
-import type { Game } from '../useGame'
-import { NavalBattleView } from './NavalBattleView'
+import type { Battle } from '../../../battle/battleState'
+import type { Action } from '../../../core/actions'
+import { battleCommandOf } from '../../../core/battleCommands'
+import { runBoardingCommand } from '../../../naval/boardingBattle'
+import { runNavalCommand, type NavalCommand } from '../../../naval/commands'
+import type { NavalBattle } from '../../../naval/navalBattle'
+import { createNavalBattle, defaultNavalSetup, type NavalSetup } from '../../../naval/setup'
+import { BattleView } from '../../battle/BattleView'
+import { smokeSeed } from '../../shared/smokeSeed'
+import type { Game } from '../../useGame'
+import { NavalBattleView } from '../NavalBattleView'
 import { NavalSetupForm } from './NavalSetupForm'
-import './naval.css'
+import '../naval.css'
 
 /**
  * A fresh seed for the dice, so each Play is a different sea. (Screens may use Math.random; the rules never do.)

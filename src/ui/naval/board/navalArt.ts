@@ -3,9 +3,9 @@
  * scripts/naval/. Files in public/ are served from the site's root, so
  * public/art/naval/ship-up.svg is /art/naval/ship-up.svg.
  */
-import type { Facing } from '../../naval/facing'
-import { kindOf, type NavalUnitKind } from '../../naval/shipKinds'
-import type { Ship } from '../../naval/ships'
+import type { Facing } from '../../../naval/facing'
+import { kindOf, type NavalUnitKind } from '../../../naval/shipKinds'
+import type { Ship } from '../../../naval/ships'
 
 /** A ship seen from above, sailing that way (drawn with white sails; the screen tints it by side). */
 export function shipArt(facing: Facing): string {

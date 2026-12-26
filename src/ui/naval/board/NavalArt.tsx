@@ -4,7 +4,7 @@
  * class, styled in naval.css), so the screen works while the art is being made.
  */
 import { useState } from 'react'
-import { classNames } from '../shared/classNames'
+import { classNames } from '../../shared/classNames'
 
 interface NavalArtProps {
   src: string

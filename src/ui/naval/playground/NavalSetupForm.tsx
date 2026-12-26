@@ -3,11 +3,11 @@
  * riflemen and crew on each ship. Crew work the cannons (fewer crew, fewer
  * cannons fire); riflemen shoot up close and board.
  */
-import { DEFAULT_SHIP_KIND, MAX_CREW, MAX_RIFLEMEN, MAX_SHIPS_PER_SIDE } from '../../config/naval'
-import { SAILORS_TO_SAIL, SHIP_KINDS } from '../../config/port'
-import { withShipCount, withShipPlan, type NavalSetup, type ShipPlan } from '../../naval/setup'
-import { ENEMY_SHIP_NAMES, PLAYER_SHIP_NAMES, shipName } from '../../naval/shipNames'
-import type { NavalSide } from '../../naval/ships'
+import { DEFAULT_SHIP_KIND, MAX_CREW, MAX_RIFLEMEN, MAX_SHIPS_PER_SIDE } from '../../../config/naval'
+import { SAILORS_TO_SAIL, SHIP_KINDS } from '../../../config/port'
+import { withShipCount, withShipPlan, type NavalSetup, type ShipPlan } from '../../../naval/setup'
+import { ENEMY_SHIP_NAMES, PLAYER_SHIP_NAMES, shipName } from '../../../naval/shipNames'
+import type { NavalSide } from '../../../naval/ships'
 import { NavalStepper } from './NavalStepper'
 
 interface NavalSetupFormProps {

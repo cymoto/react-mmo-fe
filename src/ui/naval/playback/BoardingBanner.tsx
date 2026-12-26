@@ -3,7 +3,7 @@
  * the fight on deck comes up). When it's over: whether the ship was taken or the
  * boarders driven back.
  */
-import type { BoardingEvent } from '../../naval/events'
+import type { BoardingEvent } from '../../../naval/events'
 import { BOARDING_MS } from './timing'
 import { useDoneAfter, useElapsed, useNavalTime } from './useNavalClock'
 

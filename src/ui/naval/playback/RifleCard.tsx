@@ -8,11 +8,11 @@
  * they hit on the left drop. Hits beyond the riflemen kill crew, written under
  * the deck. Clicking the card closes it early.
  */
-import { riflemenCount } from '../../naval/words'
-import type { RifleEvent, VolleyResult } from '../../naval/events'
-import { classNames } from '../shared/classNames'
-import { NavalArt } from './NavalArt'
-import { NAVAL_ART } from './navalArt'
+import { riflemenCount } from '../../../naval/words'
+import type { RifleEvent, VolleyResult } from '../../../naval/events'
+import { classNames } from '../../shared/classNames'
+import { NavalArt } from '../board/NavalArt'
+import { NAVAL_ART } from '../board/navalArt'
 import { RIFLE_BEATS_MS, RIFLE_NO_REPLY_CLOSE_MS } from './timing'
 import { useDoneAfter, useElapsed, useNavalTime } from './useNavalClock'
 

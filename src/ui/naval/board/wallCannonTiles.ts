@@ -5,9 +5,9 @@
  * it has seen; a tile it saw once with nothing on it now is a knocked-out cannon.
  * (A battle reloaded halfway only knows the cannons still standing.)
  */
-import { sameTile, type Tile } from '../../battle/grid'
-import type { NavalBattle } from '../../naval/navalBattle'
-import { isWallCannon } from '../../naval/shipKinds'
+import { sameTile, type Tile } from '../../../battle/grid'
+import type { NavalBattle } from '../../../naval/navalBattle'
+import { isWallCannon } from '../../../naval/shipKinds'
 
 /** The tiles the battle's wall cannons stand on right now. */
 export function wallCannonTiles(battle: NavalBattle): Tile[] {

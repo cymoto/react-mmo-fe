@@ -8,11 +8,11 @@
  * the board), so React only has to draw them once.
  */
 import type { CSSProperties } from 'react'
-import type { Tile } from '../../battle/grid'
-import type { BroadsideEvent } from '../../naval/events'
-import type { Sea } from '../../naval/sea'
-import { NavalArt } from './NavalArt'
-import { NAVAL_ART } from './navalArt'
+import type { Tile } from '../../../battle/grid'
+import type { BroadsideEvent } from '../../../naval/events'
+import type { Sea } from '../../../naval/sea'
+import { NavalArt } from '../board/NavalArt'
+import { NAVAL_ART } from '../board/navalArt'
 import { BALL_FLIGHT_MS, BALL_GAP_MS, IMPACT_MS, SHOT_LINGER_MS } from './timing'
 import { useDoneAfter, useNavalTime } from './useNavalClock'
 

@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { SHIP_KIND_IDS } from '../../../config/port'
-import { FACINGS } from '../../../naval/facing'
-import { DEFAULT_SHIP_KIND } from '../../../config/naval'
-import { makeShip } from '../../../naval/ships'
+import { SHIP_KIND_IDS } from '../../../../config/port'
+import { FACINGS } from '../../../../naval/facing'
+import { DEFAULT_SHIP_KIND } from '../../../../config/naval'
+import { makeShip } from '../../../../naval/ships'
 import { NAVAL_ART, shipKindArt, shipPicture } from '../navalArt'
 
 /**
  * Every picture in public/art/naval, as site paths like "/art/naval/ship-up.svg".
  * import.meta.glob is a Vite feature that lists files matching a pattern.
  */
-const PICTURES = Object.keys(import.meta.glob('../../../../public/art/naval/**/*.svg')).map((path) => path.replace('../../../../public', ''))
+const PICTURES = Object.keys(import.meta.glob('../../../../../public/art/naval/**/*.svg')).map((path) => path.replace('../../../../../public', ''))
 
 // A new kind of ship in src/config/port.ts needs a plan in scripts/naval/draw-ship-kinds.mjs (then run draw-naval-art.mjs).
 describe('naval art', () => {

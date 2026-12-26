@@ -12,7 +12,7 @@
  */
 import { useState } from 'react'
 import { createPlaygroundBattle, heroesOf, type Playground, type PlaygroundSetup } from '../../../battle/setup/playground'
-import { NavalPlayground } from '../../naval/NavalPlayground'
+import { NavalPlayground } from '../../naval/playground/NavalPlayground'
 import { smokeSeed } from '../../shared/smokeSeed'
 import type { Game } from '../../useGame'
 import { defaultPlaygroundSetup } from './playgroundSetup'
@@ -33,7 +33,7 @@ export function BattlePlayground({ game }: { game: Game }) {
   const [playground, setPlayground] = useState<Playground | null>(null)
   // Bumped on every Play, so the battle screen starts fresh each time (React remakes a component whose key changes).
   const [round, setRound] = useState(0)
-  // True while the naval battleground is open instead (its own setup and sea battle, see naval/NavalPlayground.tsx).
+  // True while the naval battleground is open instead (its own setup and sea battle, see naval/playground/NavalPlayground.tsx).
   const [naval, setNaval] = useState(false)
 
   const play = () => {

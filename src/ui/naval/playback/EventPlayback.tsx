@@ -2,8 +2,8 @@
  * Plays back one thing that happened (a NavalEvent from the rules) over the
  * board, then calls onDone so the next one can play. Clicking skips it.
  */
-import type { NavalEvent } from '../../naval/events'
-import type { Sea } from '../../naval/sea'
+import type { NavalEvent } from '../../../naval/events'
+import type { Sea } from '../../../naval/sea'
 import { BoardingBanner } from './BoardingBanner'
 import { CannonShots } from './CannonShots'
 import { RifleCard } from './RifleCard'

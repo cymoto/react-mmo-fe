@@ -28,10 +28,10 @@ import type { ReactNode } from 'react'
 import type { Battle } from '../../battle/battleState'
 import type { NavalCommand } from '../../naval/commands'
 import type { NavalBattle } from '../../naval/navalBattle'
-import { EventPlayback } from './EventPlayback'
-import { SeaBoard } from './SeaBoard'
+import { EventPlayback } from './playback/EventPlayback'
+import { SeaBoard } from './board/SeaBoard'
 import { ShipPanel } from './ShipPanel'
-import { useKnockedOutWalls } from './useKnockedOutWalls'
+import { useKnockedOutWalls } from './board/useKnockedOutWalls'
 import { useNavalControls } from './useNavalControls'
 
 interface NavalBattleViewProps {

@@ -4,7 +4,7 @@
  * stop them when the piece closes, so a timer never fires on something that's gone.
  */
 import { useEffect, useRef, useState } from 'react'
-import { useFightTime } from '../settings/settings'
+import { useFightTime } from '../../settings/settings'
 
 /** The fight speed setting as a multiplier for times (1.5 slow, 1 normal, 0.5 fast). */
 export function useNavalTime(): number {

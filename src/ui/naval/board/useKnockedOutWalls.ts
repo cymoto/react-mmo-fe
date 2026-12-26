@@ -5,8 +5,8 @@
  * without redrawing when it changes: here it holds every wall cannon tile seen.
  */
 import { useRef } from 'react'
-import type { Tile } from '../../battle/grid'
-import type { NavalBattle } from '../../naval/navalBattle'
+import type { Tile } from '../../../battle/grid'
+import type { NavalBattle } from '../../../naval/navalBattle'
 import { knockedOutWallTiles, withWallTilesSeen } from './wallCannonTiles'
 
 export function useKnockedOutWalls(battle: NavalBattle): Tile[] {

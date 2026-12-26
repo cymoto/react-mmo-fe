@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { createPortRaidBattle } from '../../../naval/fleetBattles'
-import { withoutShip } from '../../../naval/navalBattle'
+import { createPortRaidBattle } from '../../../../naval/fleetBattles'
+import { withoutShip } from '../../../../naval/navalBattle'
 import { knockedOutWallTiles, wallCannonTiles, withWallTilesSeen } from '../wallCannonTiles'
 
 const escort = { id: 's1', kind: 'escort' as const, crew: 6, riflemen: 4 }

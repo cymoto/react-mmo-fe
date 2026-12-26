@@ -10,7 +10,7 @@ import { formatMoney } from '../../economy/money'
 import { ReasonNote } from '../shared/ReasonNote'
 import { disabledFor } from '../shared/text/disabledFor'
 import type { Game } from '../useGame'
-import { NAVAL_ART } from '../naval/navalArt'
+import { NAVAL_ART } from '../naval/board/navalArt'
 import { buildingBlockedReason, wallCannonBlockedReason } from './portButtons'
 
 /** What each port building does, in a line. */
