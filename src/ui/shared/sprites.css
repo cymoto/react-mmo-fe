@@ -1,0 +1,85 @@
+/* Characters drawn from their sprite sheets (SpriteFigure.tsx), hero portraits, troop pictures and gear tier tints. */
+
+/* A hero's round portrait: their own sprite's head and shoulders (see HeroPortrait.tsx). */
+.hero-portrait {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border: 2px solid var(--teal);
+  border-radius: 50%;
+  background: rgba(20, 184, 166, 0.12);
+  vertical-align: middle;
+}
+/* The sprite inside, drawn bigger than the circle and slid so the head shows (its width, left and top are set in HeroPortrait.tsx). */
+.hero-portrait-sprite { position: absolute; display: block; }
+/* A portrait stands still on the first idle frame: no animation, so the sheet stays at its first column. */
+.hero-portrait .sprite-layer { animation: none; }
+/* Smaller in the party picker and the party list. */
+.party-picker .hero-portrait,
+.portrait-name .hero-portrait { width: 26px; height: 26px; margin-right: 6px; }
+.portrait-name { display: inline-flex; align-items: center; }
+
+/* A unit drawn from its sprite sheets (see SpriteFigure.tsx): square layers stacked on top of each other,
+   each sliding its sheet sideways in 4 steps to play one row of frames. */
+.sprite-figure { position: relative; aspect-ratio: 1; }
+.sprite-layer {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  animation-name: sprite-frames;
+  animation-timing-function: steps(4, jump-none);
+  animation-fill-mode: forwards;
+}
+@keyframes sprite-frames {
+  from { background-position-x: 0%; }
+  to { background-position-x: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sprite-layer { animation: none; }
+}
+
+/* --- Garrison troops outside battle (see TroopPicture.tsx and the village's garrison panel) --- */
+/* One troop standing in its gear; the sprite figure inside fills the box. */
+.troop-picture { display: inline-flex; flex-direction: column; flex: none; width: 40px; height: 40px; vertical-align: middle; }
+.troop-picture .sprite-figure { flex: 1; }
+/* A row of "picture and count" for a group of troops. */
+.troop-counts { display: inline-flex; flex-wrap: wrap; gap: 8px; vertical-align: middle; }
+.troop-count { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; color: var(--teal); }
+
+/* --- Gear tier tints (see src/ui/art/tint.ts) ---
+   A tiered item's picture is drawn grey, with a box of the tier's color on top, cut to the
+   picture's own shape by a mask and multiplied with it, so the shading stays. Copper is never tinted.
+   `isolation: isolate` keeps the blend inside the picture, so it never mixes with the page behind. */
+.tinted-picture { position: relative; display: inline-block; isolation: isolate; }
+.tinted-picture-image { display: block; width: 100%; height: 100%; image-rendering: pixelated; object-fit: contain; }
+.tinted-picture-color {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+  mask-size: contain;
+  -webkit-mask-size: contain;
+  mask-position: center;
+  -webkit-mask-position: center;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+}
+/* A tinted sprite layer: the same frames as the sprite layer under it, but sliding its mask instead of its background. */
+.sprite-figure { isolation: isolate; }
+.sprite-tint {
+  mix-blend-mode: multiply;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  animation-name: sprite-mask-frames;
+}
+@keyframes sprite-mask-frames {
+  from { mask-position: 0% var(--row-y); -webkit-mask-position: 0% var(--row-y); }
+  to { mask-position: 100% var(--row-y); -webkit-mask-position: 100% var(--row-y); }
+}
+/* Stand still with the sprite layer under it when the player asks for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .sprite-tint { animation: none; }
+}

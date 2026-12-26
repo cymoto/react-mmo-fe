@@ -1,0 +1,182 @@
+/* The shared pieces most screens use: buttons, card lists, adventurer cards, gear pictures and the tier picker. */
+
+/* Shared look for buttons: teal fill like the tabs. */
+.small-button,
+.buy-button {
+  padding: 6px 14px;
+  background: rgba(20, 184, 166, 0.2);
+  border: 2px solid var(--edge);
+  border-radius: 6px;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.buy-button { padding: 8px 22px; }
+.buy-button:disabled { opacity: 0.4; cursor: not-allowed; }
+.small-button:hover,
+.buy-button:not(:disabled):hover { border-color: var(--teal); color: var(--teal); }
+
+/* Card lists (village buildings, armory items): one card each. */
+.shop-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shop-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+}
+
+.shop-card h3 { margin: 0 0 6px; color: var(--teal); }
+.shop-detail { margin: 2px 0; color: var(--soft); }
+.shop-detail strong { color: var(--ink); }
+
+/* The inn: recruits and the roster, one card per adventurer. */
+.section-title { margin: 24px 0 4px; color: var(--teal); }
+
+.adventurer-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adventurer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+}
+
+.adventurer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.adventurer-name { display: flex; flex: 1; min-width: 0; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; }
+
+.adventurer-head h3 { margin: 0; color: var(--teal); }
+.adventurer-head .adventurer-name { flex: 1; }
+.adventurer-level { color: var(--soft); font-size: 14px; }
+
+/* HP, MP and Divinity in a row. */
+.pools {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+}
+
+.pool {
+  flex: 1;
+  padding: 6px;
+  text-align: center;
+  background: rgba(20, 184, 166, 0.12);
+  border-radius: 6px;
+}
+
+.pool dt { color: var(--soft); font-size: 12px; }
+.pool dd { margin: 0; font-family: ui-monospace, monospace; font-size: 18px; font-weight: 700; }
+
+/* The seven stats, four to a row. */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 0;
+}
+
+.stat {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 6px;
+  border: 1px solid rgba(31, 143, 132, 0.4);
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: help;
+}
+
+.stat dt { color: var(--soft); }
+.stat dd { margin: 0; font-family: ui-monospace, monospace; font-weight: 700; }
+
+.adventurer-points { margin: 0; color: var(--teal); font-size: 14px; }
+
+.adventurer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}
+
+/* Armory and temple: rows of small buttons inside cards. */
+.card-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.button-column {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.small-button:disabled { opacity: 0.4; cursor: not-allowed; }
+.small-button-danger { border-color: #f87171; color: #f87171; }
+.small-button-picked:disabled { opacity: 1; border-color: var(--teal); color: var(--teal); cursor: default; }
+
+.adventurer-gear { margin: 0; color: var(--soft); font-size: 14px; }
+
+/* An item's picture beside its details in the armory. Armor is a tall head-to-toe figure. */
+.item-details { display: flex; align-items: center; gap: 12px; }
+.item-details .item-art { width: 64px; height: 64px; }
+
+/* Weapon and armor pictures next to a hired adventurer's name (inn and barracks):
+   the armor figure in the middle, the weapon pulled in so it overlaps its right side and stays inside the card. */
+/* The hero standing in their gear on an adventurer card (HeroInGear in AdventurerCard.tsx); the sprite figure fills the box. */
+.hero-figure { display: inline-flex; flex-direction: column; flex: none; width: 56px; height: 56px; }
+.hero-figure .sprite-figure { flex: 1; }
+/* A small button that is switched on (a picked party member, kind or order). */
+.small-button-on { border-color: var(--teal); color: var(--teal); background: rgba(20, 184, 166, 0.35); }
+
+/* The pixel pictures. "pixelated" keeps the squares sharp when scaled up. */
+.gear-art,
+.spell-art { flex: none; image-rendering: pixelated; object-fit: contain; }
+.gear-art { width: 40px; height: 40px; }
+.spell-art { width: 28px; height: 28px; }
+.gear-art-empty { display: inline-block; border: 1px dashed var(--edge); border-radius: 4px; }
+/* A stat's points from the hero's amulet, after the stat on the adventurer card. */
+.stat-bonus { color: var(--teal); }
+
+/* The small "You" tag beside your own character's name on the inn, barracks and quest screens. */
+.player-hero-tag { margin-left: 6px; padding: 0 5px; border: 1px solid var(--teal-dark); border-radius: 4px; font-size: 11px; font-weight: 600; color: var(--teal); vertical-align: middle; }
+/* The tier buttons in the Armory and the Barracks gear picker (TierPicker.tsx): one small swatch per tier. */
+.tier-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 8px 0; }
+.tier-picker-label { margin-right: 4px; color: var(--soft); }
+.tier-swatch { width: 20px; height: 20px; padding: 0; border: 2px solid var(--edge); border-radius: 4px; cursor: pointer; }
+.tier-swatch-on { border-color: var(--teal); box-shadow: 0 0 0 2px var(--teal); }
+.tier-picker-name { margin-left: 6px; font-weight: 600; color: var(--teal); }
