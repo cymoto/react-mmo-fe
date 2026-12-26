@@ -15,7 +15,7 @@
  */
 import { useState } from 'react'
 import { LOCAL_PLAYER } from '../../core/actions'
-import { formatCoins } from '../../economy/coins'
+import { formatMoney } from '../../economy/money'
 import type { Adventurer } from '../../heroes/adventurers'
 import { gearInfo, type EquipSlot, type GearId } from '../../gear/gear'
 import { gearOfKind, kindsForSlot, slotOffer, startingKind, type GearKind, type SlotOffer } from '../../gear/slotPicker'
@@ -80,7 +80,7 @@ function OfferRow({ offer, adventurer, game, onDone }: { offer: SlotOffer; adven
     <li className={classNames('shop-card', offer.reason === 'Stats too low' && 'item-unusable')}>
       <GearItemDetails id={offer.item}>
         <p className="shop-detail">
-          Price: <strong>{formatCoins(offer.price)}</strong> · Free in the stash: <strong>{offer.spare}</strong>
+          Price: <strong>{formatMoney(offer.price)}</strong> · Free in the stash: <strong>{offer.spare}</strong>
         </p>
       </GearItemDetails>
       <div className="slot-picker-action">
@@ -103,7 +103,7 @@ function OfferButton({ offer, adventurer, game, onDone }: { offer: SlotOffer; ad
     equipOn(game, adventurer, offer.item)
     onDone()
   }
-  const label = offer.choice === 'equip' ? 'Equip' : `Buy and equip (${formatCoins(offer.price)})`
+  const label = offer.choice === 'equip' ? 'Equip' : `Buy and equip (${formatMoney(offer.price)})`
   return (
     <button type="button" className="buy-button" disabled={offer.reason !== null} onClick={putOn}>
       {label}

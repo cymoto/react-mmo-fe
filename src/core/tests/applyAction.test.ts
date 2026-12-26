@@ -7,6 +7,7 @@ import { QUEST_BOARD_SIZE } from '../../quests/questBoard'
 import { RECRUITS_PER_REFRESH, recruitPrice, ROSTER_SLOTS } from '../../heroes/inn'
 import { emptySupplies } from '../../map/resources'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
+import { subtractMoney, toMoney } from '../../economy/money'
 
 const START = 1_766_282_400_000 // a fixed moment, in milliseconds
 const HOUR = 60 * 60 * 1000
@@ -18,7 +19,7 @@ const resumeAt = (now: number) => ({ type: 'resume', now, player: LOCAL_PLAYER }
 
 /** A new game with no money, so a test can count exactly what comes in. */
 function newGame(now: number): GameState {
-  return { ...createNewGame(now), copper: 0 }
+  return { ...createNewGame(now), copper: 0n }
 }
 
 describe('createNewGame', () => {
@@ -33,74 +34,74 @@ describe('tick', () => {
   it('adds 1 copper for each whole second that passed', () => {
     const game = newGame(START)
     const after = applyAction(game, tickAt(START + 5_000))
-    expect(after.copper).toBe(5)
+    expect(after.copper).toBe(5n)
   })
 
   it('keeps the leftover part of a second for the next tick', () => {
     const game = newGame(START)
     const first = applyAction(game, tickAt(START + 1_500))
     const second = applyAction(first, tickAt(START + 2_000))
-    expect(first.copper).toBe(1)
-    expect(second.copper).toBe(2)
+    expect(first.copper).toBe(1n)
+    expect(second.copper).toBe(2n)
   })
 
   it('earns nothing if less than a second passed', () => {
     const game = newGame(START)
     const after = applyAction(game, tickAt(START + 999))
-    expect(after.copper).toBe(0)
+    expect(after.copper).toBe(0n)
   })
 
   it('earns nothing and resets the clock if the clock went backwards', () => {
     const game = newGame(START)
     const after = applyAction(game, tickAt(START - 10_000))
-    expect(after.copper).toBe(0)
+    expect(after.copper).toBe(0n)
     expect(after.lastTickAt).toBe(START - 10_000)
   })
 
   it('does not change the state it was given', () => {
     const game = newGame(START)
     applyAction(game, tickAt(START + 5_000))
-    expect(game.copper).toBe(0)
+    expect(game.copper).toBe(0n)
   })
 })
 
 describe('resume', () => {
   it('pays for each whole second the game was closed', () => {
-    const game = { ...newGame(START), copper: 7 }
+    const game = { ...newGame(START), copper: 7n }
     const after = applyAction(game, resumeAt(START + 60_000))
-    expect(after.copper).toBe(67)
+    expect(after.copper).toBe(67n)
     expect(after.lastTickAt).toBe(START + 60_000)
   })
 
   it('pays for at most 8 hours away', () => {
     const game = newGame(START)
     const after = applyAction(game, resumeAt(START + 20 * HOUR))
-    expect(after.copper).toBe(8 * 60 * 60)
+    expect(after.copper).toBe(toMoney(8 * 60 * 60))
   })
 
   it('remembers what was earned and for how long, to show on Home', () => {
     const game = newGame(START)
     const after = applyAction(game, resumeAt(START + 90_000))
-    expect(after.awayEarnings).toMatchObject({ copper: 90, seconds: 90 })
+    expect(after.awayEarnings).toMatchObject({ copper: 90n, seconds: 90 })
   })
 
   it('counts only up to 8 hours in the time away', () => {
     const game = newGame(START)
     const after = applyAction(game, resumeAt(START + 20 * HOUR))
-    expect(after.awayEarnings).toMatchObject({ copper: 8 * 60 * 60, seconds: 8 * 60 * 60 })
+    expect(after.awayEarnings).toMatchObject({ copper: toMoney(8 * 60 * 60), seconds: 8 * 60 * 60 })
   })
 
   it('shows nothing when less than a second passed', () => {
     const game = newGame(START)
     const after = applyAction(game, resumeAt(START + 500))
-    expect(after.copper).toBe(0)
+    expect(after.copper).toBe(0n)
     expect(after.awayEarnings).toBeNull()
   })
 
   it('pays nothing if the clock went backwards', () => {
-    const game = { ...newGame(START), copper: 7 }
+    const game = { ...newGame(START), copper: 7n }
     const after = applyAction(game, resumeAt(START - 60_000))
-    expect(after.copper).toBe(7)
+    expect(after.copper).toBe(7n)
     expect(after.awayEarnings).toBeNull()
     expect(after.lastTickAt).toBe(START - 60_000)
   })
@@ -108,10 +109,10 @@ describe('resume', () => {
 
 describe('dismissAwayEarnings', () => {
   it('clears the away earnings message and keeps the copper', () => {
-    const game = { ...newGame(START), copper: 90, awayEarnings: { copper: 90, seconds: 90, supplies: emptySupplies(), convoys: 0, robbed: 0, raidsBeaten: 0, raidsLost: 0 } }
+    const game = { ...newGame(START), copper: 90n, awayEarnings: { copper: 90n, seconds: 90, supplies: emptySupplies(), convoys: 0, robbed: 0, raidsBeaten: 0, raidsLost: 0 } }
     const after = applyAction(game, { type: 'dismissAwayEarnings', player: LOCAL_PLAYER })
     expect(after.awayEarnings).toBeNull()
-    expect(after.copper).toBe(90)
+    expect(after.copper).toBe(90n)
   })
 })
 
@@ -131,34 +132,34 @@ describe('the inn on tick and resume', () => {
 
 describe('hireRecruit', () => {
   /** A game with copper to spend and its first recruits rolled. */
-  function gameAtInn(copper: number) {
+  function gameAtInn(copper: bigint) {
     const game = { ...newGame(START), copper }
     return applyAction(game, tickAt(START))
   }
   const hire = (recruit: string) => ({ type: 'hireRecruit', recruit, player: LOCAL_PLAYER }) as const
 
   it('moves the recruit onto the roster and takes the price', () => {
-    const game = gameAtInn(100_000)
+    const game = gameAtInn(100_000n)
     const recruit = game.recruits[0]
     const after = applyAction(game, hire(recruit.id))
     expect(after.adventurers).toEqual([recruit])
     expect(after.recruits).not.toContainEqual(recruit)
-    expect(after.copper).toBe(100_000 - recruitPrice(recruit))
+    expect(after.copper).toBe(subtractMoney(100_000n, recruitPrice(recruit)))
   })
 
   it('changes nothing when you cannot afford the recruit', () => {
-    const game = gameAtInn(0)
+    const game = gameAtInn(0n)
     expect(applyAction(game, hire(game.recruits[0].id))).toEqual(game)
   })
 
   it('changes nothing when the roster is full', () => {
     const fullRoster = Array.from({ length: ROSTER_SLOTS }, (_, i) => makeTestAdventurer({ id: `x${i}` }))
-    const game = { ...gameAtInn(100_000), adventurers: fullRoster }
+    const game = { ...gameAtInn(100_000n), adventurers: fullRoster }
     expect(applyAction(game, hire(game.recruits[0].id))).toEqual(game)
   })
 
   it('changes nothing for a recruit that is not on the list', () => {
-    const game = gameAtInn(100_000)
+    const game = gameAtInn(100_000n)
     expect(applyAction(game, hire('nobody'))).toEqual(game)
   })
 })

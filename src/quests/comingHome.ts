@@ -22,6 +22,7 @@ import { addMapLog, findVillage, replaceVillage, type WorldMap } from '../map/wo
 import { everyoneFell, playerHeroFell, questFailed, type ActiveQuest, type QuestResult } from './activeQuest'
 import { playerHero } from '../heroes/playerCharacter'
 import { returnSupplies } from './questSupplies'
+import { earn } from '../economy/wallet'
 
 /** Ends the quest: the party comes home, with the reward unless it failed (everyone, or your own character, fell). */
 export function comeHome(state: GameState, quest: ActiveQuest): GameState {
@@ -55,9 +56,8 @@ function homeWithTheReward(state: GameState, quest: ActiveQuest): GameState {
     fallenHero: null,
   }
   return {
-    ...state,
+    ...earn(state, quest.reward.copper),
     map: clearing.map,
-    copper: state.copper + quest.reward.copper,
     adventurers: giveExperience(state.adventurers, quest.party, quest.reward.experience),
     stash: loot ? [...state.stash, loot] : state.stash,
     activeQuest: null,

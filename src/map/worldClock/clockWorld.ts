@@ -10,11 +10,13 @@ import type { GameState } from '../../core/gameState'
 import type { SeededDice } from '../../core/random'
 import { fightSeed, type Fight } from '../raids/fights'
 import type { WorldMap } from '../worldMap'
+import type { Money } from '../../economy/money'
 
 /** The things the clock changes: the map, the player's copper, and the fights waiting for the player. */
 export interface World {
   map: WorldMap
-  copper: number
+  /** The player's money, counted in copper (a BigInt, see economy/money.ts). */
+  copper: Money
   fights: Fight[]
   nextFightNumber: number
 }

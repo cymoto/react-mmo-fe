@@ -21,6 +21,7 @@ import { isPlayerHero } from './playerCharacter'
 import { SeededDice } from '../core/random'
 import { STAT_NAMES, statTotal, type Stats } from './stats'
 import { ROSTER_SLOTS, RECRUITS_PER_REFRESH, INN_REFRESH_MS, STARTING_STAT_MIN, STARTING_STAT_MAX, COPPER_PER_STAT_POINT } from '../config/adventurers'
+import { canAfford, pay } from '../economy/wallet'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
 export { ROSTER_SLOTS, RECRUITS_PER_REFRESH, INN_REFRESH_MS, STARTING_STAT_MIN, STARTING_STAT_MAX, COPPER_PER_STAT_POINT }
@@ -136,8 +137,7 @@ export function hireRecruit(state: GameState, action: HireRecruitAction): GameSt
   const recruit = findAdventurer(state.recruits, action.recruit)
   if (!recruit || !canHire(state, recruit)) return state
   return {
-    ...state,
-    copper: state.copper - recruitPrice(recruit),
+    ...pay(state, recruitPrice(recruit)),
     adventurers: [...state.adventurers, recruit],
     recruits: withoutAdventurer(state.recruits, recruit.id),
   }
@@ -145,7 +145,7 @@ export function hireRecruit(state: GameState, action: HireRecruitAction): GameSt
 
 /** True if the roster has room for the recruit and the player has the copper to pay them. */
 function canHire(state: GameState, recruit: Adventurer): boolean {
-  return !isRosterFull(state) && state.copper >= recruitPrice(recruit)
+  return !isRosterFull(state) && canAfford(state, recruitPrice(recruit))
 }
 
 /**

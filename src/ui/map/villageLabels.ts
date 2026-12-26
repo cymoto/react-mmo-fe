@@ -4,7 +4,7 @@
  * hovers over it, plus the upkeep line on the garrison's building card.
  * Plain functions, so they're easy to test.
  */
-import { formatCoins } from '../../economy/coins'
+import { formatMoney } from '../../economy/money'
 import { RESOURCE_LABELS, type ResourceKind } from '../../map/resources'
 
 /** What hovering a per-second number says, like "Copper this village makes per second". */
@@ -19,7 +19,7 @@ export function convoyTimerTitle(): string {
 
 /** The garrison's upkeep above the village, like "Upkeep 5 copper/day". */
 export function upkeepLabel(perDay: number): string {
-  return `Upkeep ${formatCoins(perDay)}/day`
+  return `Upkeep ${formatMoney(perDay)}/day`
 }
 
 /** What hovering the upkeep label says. */
@@ -27,5 +27,5 @@ export const UPKEEP_TITLE = "What this village's garrison troops cost a day (at 
 
 /** The garrison card's upkeep line: "Upkeep now: 7 copper a day.", or nothing while it has no troops. */
 export function garrisonCardUpkeep(perDay: number): string {
-  return perDay > 0 ? `Upkeep now: ${formatCoins(perDay)} a day.` : 'Upkeep now: nothing (no troops yet).'
+  return perDay > 0 ? `Upkeep now: ${formatMoney(perDay)} a day.` : 'Upkeep now: nothing (no troops yet).'
 }

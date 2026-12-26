@@ -155,6 +155,24 @@ body {
 .coin-silver { background: #c9d1d6; }
 .coin-bronze { background: #c07a3a; }
 .coin-copper { background: #b4532a; }
+/* A gem (onyx and up) is a pixel picture instead of a dot: square, no border, kept crisp when scaled up. */
+.coin.gem {
+  border: none;
+  border-radius: 0;
+  image-rendering: pixelated;
+}
+
+/* Money in a line of text (MoneyText.tsx): each tier with a small coin or gem the size of the letters. */
+.money-part { white-space: nowrap; }
+.money-part + .money-part { margin-left: 0.4em; }
+.money-text .coin {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border-width: 1px;
+  vertical-align: -0.15em;
+}
+.money-text .coin.gem { border: none; }
 
 .coin-count {
   font-family: ui-monospace, monospace;

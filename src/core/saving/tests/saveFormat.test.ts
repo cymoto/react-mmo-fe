@@ -5,13 +5,14 @@
  */
 import { describe, expect, it } from 'vitest'
 import { readSave, writeSave } from '../saveFormat'
+import { stringifyWithBigInts } from '../bigintJson'
 import { createNewGame } from '../../gameState'
 import { makeTestAdventurer } from '../../../heroes/tests/testAdventurer'
 import { gameOnQuest } from '../../tests/gameOnQuest'
 
 describe('save format', () => {
   it('reads back exactly what it wrote', () => {
-    const game = { ...createNewGame(1000), copper: 123 }
+    const game = { ...createNewGame(1000), copper: 123n }
     expect(readSave(writeSave(game))).toEqual(game)
   })
 
@@ -21,7 +22,7 @@ describe('save format', () => {
   })
 
   it('gives null for a save from an unknown version', () => {
-    const text = JSON.stringify({ ...createNewGame(1000), version: 999 })
+    const text = stringifyWithBigInts({ ...createNewGame(1000), version: 999 })
     expect(readSave(text)).toBeNull()
   })
 
@@ -37,8 +38,8 @@ describe('save format', () => {
   })
 
   it('reads an older save as no save at all, so the game starts fresh (n: every old save is cleared)', () => {
-    expect(readSave(JSON.stringify({ ...createNewGame(1000), version: 33 }))).toBeNull()
-    expect(readSave(JSON.stringify({ version: 1, copper: 500, lastTickAt: 1000 }))).toBeNull()
+    expect(readSave(stringifyWithBigInts({ ...createNewGame(1000), version: 33 }))).toBeNull()
+    expect(readSave(stringifyWithBigInts({ version: 1, copper: 500, lastTickAt: 1000 }))).toBeNull()
   })
 
   it('keeps your own character when reading back a save', () => {
@@ -48,22 +49,22 @@ describe('save format', () => {
 
   it('gives null for a save with no word on your own character', () => {
     const { playerHeroId: _you, ...game } = createNewGame(1000)
-    expect(readSave(JSON.stringify(game))).toBeNull()
+    expect(readSave(stringifyWithBigInts(game))).toBeNull()
   })
 
   it('gives null for a save with no fight result field', () => {
     const { fightResult: _r, ...game } = createNewGame(1000)
-    expect(readSave(JSON.stringify(game))).toBeNull()
+    expect(readSave(stringifyWithBigInts(game))).toBeNull()
   })
 
   it('gives null for a save with no list of fights', () => {
     const { fights: _fights, ...game } = createNewGame(1000)
-    expect(readSave(JSON.stringify(game))).toBeNull()
+    expect(readSave(stringifyWithBigInts(game))).toBeNull()
   })
 
   it('gives null for a save with no inbox', () => {
     const { mail: _mail, ...game } = createNewGame(1000)
-    expect(readSave(JSON.stringify(game))).toBeNull()
+    expect(readSave(stringifyWithBigInts(game))).toBeNull()
   })
 })
 
@@ -81,7 +82,7 @@ describe('troop counts saved before a kind of troop was added', () => {
     data.map.convoys = [{ id: 'c1', troops: oldCount() }]
     data.fights = [{ id: 'f1', troops: oldCount(), battle: { units: [], reserveTroops: oldCount() } }]
     data.fightResult = { fight: 'f0', troopsLost: oldCount(), battle: { units: [], reserveTroops: oldCount() } }
-    return JSON.stringify(data)
+    return stringifyWithBigInts(data)
   }
 
   it('reads every missing kind as 0 and keeps the counts that were there', () => {

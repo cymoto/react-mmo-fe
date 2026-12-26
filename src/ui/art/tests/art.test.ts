@@ -5,7 +5,8 @@ import { BANDIT_ARMOR_IDS } from '../../../config/banditArmor'
 import { TROOP_OUTFIT_IDS } from '../../../config/troopOutfits'
 import { BOSS_PICTURES, BOSS_WEAPON_ART, ENEMIES } from '../../../config/enemies'
 import eventsFile from '../../../quests/story/data/events.json'
-import { MAP_ART, banditArmorArt, troopOutfitArt, enemyArt, enemyWeaponArt, eventArt, gearArt, spellArt, structureArt } from '../art'
+import { MONEY_TIERS } from '../../../config/money'
+import { MAP_ART, gemArt, banditArmorArt, troopOutfitArt, enemyArt, enemyWeaponArt, eventArt, gearArt, spellArt, structureArt } from '../art'
 
 /**
  * Every picture in public/art, as site paths like "/art/gear/dagger.svg".
@@ -32,6 +33,11 @@ describe('art', () => {
   // The event pictures are Quest's scene pictures (96 x 54 PNGs), copied into public/art/events/.
   it.each(eventsFile.events.map((event) => [event.id, event.image]))('has a picture for the %s event', (_id, image) => {
     expect(PICTURES).toContain(eventArt(image))
+  })
+
+  // The gems (onyx and up) are drawn by scripts/draw-money-art.mjs; the four coins are CSS dots, with no picture.
+  it.each(MONEY_TIERS.filter((tier) => tier.kind === 'gem').map((tier) => tier.id))('has a picture for the %s gem', (id) => {
+    expect(PICTURES).toContain(gemArt(id))
   })
 
   it.each(SPELL_IDS)('has a picture for %s', (id) => {

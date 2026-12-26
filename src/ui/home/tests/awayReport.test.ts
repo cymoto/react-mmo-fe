@@ -5,7 +5,7 @@ import { awayEventLines, hasAwayNews } from '../awayReport'
 /** Nothing happened while away, unless a test says otherwise. */
 function earnings(overrides: Partial<AwayEarnings> = {}): AwayEarnings {
   return {
-    copper: 0,
+    copper: 0n,
     seconds: 60,
     supplies: { gunpowder: 0, arrows: 0, reverence: 0, crystals: 0 },
     convoys: 0,
@@ -40,7 +40,7 @@ describe('awayEventLines', () => {
 
 describe('hasAwayNews', () => {
   it('has nothing to show when only copper came in (the copper itself is never reported)', () => {
-    expect(hasAwayNews(earnings({ copper: 90, seconds: 90 }))).toBe(false)
+    expect(hasAwayNews(earnings({ copper: 90n, seconds: 90 }))).toBe(false)
   })
 
   it('has news when convoys brought supplies', () => {

@@ -11,6 +11,7 @@ import { findAdventurer, saveAdventurer, type Adventurer } from './adventurers'
 import { isSpellId, SPELLS, type SpellId } from '../battle/magic/spells'
 import type { GameState } from '../core/gameState'
 import { meetsStatNeeds } from './stats'
+import { canAfford, pay } from '../economy/wallet'
 
 /** What learning the spell costs, in copper. */
 export function spellPrice(spell: SpellId): number {
@@ -40,8 +41,8 @@ export function learnSpell(state: GameState, action: LearnSpellAction): GameStat
   const adventurer = findAdventurer(state.adventurers, action.adventurer)
   if (!adventurer || !isSpellId(action.spell) || !canLearn(adventurer, action.spell)) return state
   const price = spellPrice(action.spell)
-  if (state.copper < price) return state
-  return saveAdventurer({ ...state, copper: state.copper - price }, withSpellLearned(adventurer, action.spell))
+  if (!canAfford(state, price)) return state
+  return saveAdventurer(pay(state, price), withSpellLearned(adventurer, action.spell))
 }
 
 /** A copy of the adventurer with the spell added to the end of their list. */

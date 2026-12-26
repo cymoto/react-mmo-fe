@@ -4,13 +4,14 @@ import type { Adventurer } from '../../heroes/adventurers'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 import { GEAR_IDS, gearPrice, type GearId } from '../gear'
 import { gearKind, gearOfKind, kindsForSlot, slotOffer, startingKind } from '../slotPicker'
+import { toMoney, type MoneyLike } from '../../economy/money'
 
 const strong = makeTestAdventurer({ stats: { ...makeTestAdventurer().stats, strength: 5 } })
 const weak = makeTestAdventurer({ id: 'a2', name: 'Pip' })
 
 /** A game with this adventurer, the given stash and plenty of copper unless a test says otherwise. */
-function gameWith(adventurer: Adventurer, stash: GearId[] = [], copper = 1_000_000): GameState {
-  return { ...createNewGame(0), adventurers: [adventurer], stash, copper }
+function gameWith(adventurer: Adventurer, stash: GearId[] = [], copper: MoneyLike = 1_000_000): GameState {
+  return { ...createNewGame(0), adventurers: [adventurer], stash, copper: toMoney(copper) }
 }
 
 describe('kindsForSlot', () => {

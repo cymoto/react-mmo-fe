@@ -13,7 +13,7 @@
  */
 import { TROOP_KINDS, type TroopKind } from '../../config/troops'
 import { LOCAL_PLAYER } from '../../core/actions'
-import { formatCoins } from '../../economy/coins'
+import { formatMoney } from '../../economy/money'
 import { upkeepPerDay } from '../../economy/upkeep'
 import { canBuyTroop, canUpgradeGarrison, garrisonLevel, troopCap, troopPrice } from '../../map/garrison/garrison'
 import type { Village } from '../../map/villages'
@@ -110,7 +110,7 @@ function BuyTroopButton({ game, village, kind }: TroopPartProps) {
   return (
     <>
       <button type="button" className="buy-button" onClick={buy} {...disabledFor(reason)}>
-        Buy ({formatCoins(troopPrice(kind))})
+        Buy ({formatMoney(troopPrice(kind))})
       </button>
       <ReasonNote reason={reason} />
     </>

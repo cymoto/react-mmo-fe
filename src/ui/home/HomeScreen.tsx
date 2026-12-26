@@ -1,6 +1,6 @@
 import { LOCAL_PLAYER } from '../../core/actions'
 import type { AwayEarnings, GameState } from '../../core/gameState'
-import { formatCoins } from '../../economy/coins'
+import { formatMoney } from '../../economy/money'
 import { BASE_COPPER_PER_SECOND, copperPerSecond, villagesPerSecond } from '../../economy/income'
 import { SUPPLY_KINDS } from '../../map/resources'
 import { awayEventLines, hasAwayNews } from './awayReport'
@@ -29,7 +29,7 @@ export function HomeScreen({ game }: { game: Game }) {
       <CoinDisplay copper={state.copper} />
       <KingdomSupplies state={state} />
       <p className="income">
-        Income: <strong>{formatCoins(copperPerSecond(state))}</strong> per second
+        Income: <strong>{formatMoney(copperPerSecond(state))}</strong> per second
       </p>
       <IncomeBreakdown state={state} />
       <TestResourcesButton game={game} />
@@ -113,11 +113,11 @@ function IncomeBreakdown({ state }: { state: GameState }) {
     <ul className="income-list" aria-label="Income by source">
       <li>
         <span>The kingdom</span>
-        <span>{formatCoins(BASE_COPPER_PER_SECOND)} per second</span>
+        <span>{formatMoney(BASE_COPPER_PER_SECOND)} per second</span>
       </li>
       <li>
         <span>Villages (sent by convoy every 30 minutes)</span>
-        <span>{formatCoins(Math.floor(fromVillages))} per second</span>
+        <span>{formatMoney(Math.floor(fromVillages))} per second</span>
       </li>
     </ul>
   )

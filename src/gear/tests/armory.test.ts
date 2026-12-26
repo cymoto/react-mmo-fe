@@ -6,6 +6,7 @@ import { returnAllGear, takeOffUnusableGear } from '../armory'
 import { gearPrice, type EquippedGear, type GearId } from '../gear'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 import { firstAdventurer, gameWithAdventurer } from '../../heroes/tests/testGame'
+import { subtractMoney, toMoney, type MoneyLike } from '../../economy/money'
 
 const buy = (item: string) => ({ type: 'buyGear', item, player: LOCAL_PLAYER }) as const
 const equip = (adventurer: string, item: string) =>
@@ -20,15 +21,15 @@ const strongStats = { ...makeTestAdventurer().stats, strength: 5 }
 const noGear: EquippedGear = { weapon: null, armor: null }
 
 /** A game with one strong adventurer (a1) wearing `gear`, some copper and the given items in the stash. */
-function gameWith(stash: GearId[] = [], copper = 0, gear: EquippedGear = noGear): GameState {
-  return gameWithAdventurer({ stats: strongStats, gear }, { copper, stash })
+function gameWith(stash: GearId[] = [], copper: MoneyLike = 0, gear: EquippedGear = noGear): GameState {
+  return gameWithAdventurer({ stats: strongStats, gear }, { copper: toMoney(copper), stash })
 }
 
 describe('buyGear', () => {
   it('takes the price and puts the item in the stash', () => {
     const game = gameWith([], 50_000)
     const after = applyAction(game, buy('short-sword'))
-    expect(after.copper).toBe(50_000 - gearPrice('short-sword'))
+    expect(after.copper).toBe(subtractMoney(50_000, gearPrice('short-sword')))
     expect(after.stash).toEqual(['short-sword'])
   })
 

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { LOCAL_PLAYER } from '../../core/actions'
-import { formatCoins } from '../../economy/coins'
+import { formatMoney } from '../../economy/money'
 import { gearInfo } from '../../gear/gear'
 import type { Adventurer } from '../../heroes/adventurers'
 import type { QuestOffer } from '../../quests/questBoard'
@@ -112,7 +112,7 @@ function ResultText({ result }: { result: QuestResult }) {
 function HomecomingText({ result }: { result: QuestResult }) {
   return (
     <>
-      Back from {result.name} with <strong>{formatCoins(result.copper)}</strong> and{' '}
+      Back from {result.name} with <strong>{formatMoney(result.copper)}</strong> and{' '}
       <strong>{result.experience} experience</strong> each
       {result.loot && (
         <>
@@ -199,7 +199,7 @@ function OfferCard({ offer, party, canStart, game }: { offer: QuestOffer; party:
         </p>
         {offer.clearsCamp && <p className="shop-detail">Coming home clears the camp, so that road's convoys are safer again.</p>}
         <p className="shop-detail">
-          Reward: <strong>{formatCoins(offer.reward.copper)}</strong> and <strong>{offer.reward.experience} experience</strong>{' '}
+          Reward: <strong>{formatMoney(offer.reward.copper)}</strong> and <strong>{offer.reward.experience} experience</strong>{' '}
           each, maybe an item
         </p>
       </div>

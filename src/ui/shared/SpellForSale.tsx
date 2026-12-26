@@ -8,7 +8,7 @@ import { LOCAL_PLAYER } from '../../core/actions'
 import type { Adventurer } from '../../heroes/adventurers'
 import { SPELLS, type SpellId } from '../../battle/magic/spells'
 import { describeCost, describeFocus, describeReach } from '../../battle/descriptions/spellText'
-import { formatCoins } from '../../economy/coins'
+import { formatMoney } from '../../economy/money'
 import { canLearn, spellPrice } from '../../heroes/spellbook'
 import { describeStatNeeds } from '../../heroes/stats'
 import { spellArt } from '../art/art'
@@ -25,7 +25,7 @@ export function SpellForSale({ spell, game }: { spell: SpellId; game: Game }) {
           <h3>{info.name}</h3>
           <p className="shop-detail">{describeSpell(spell)}</p>
           <p className="shop-detail">
-            Price: <strong>{formatCoins(spellPrice(spell))}</strong>
+            Price: <strong>{formatMoney(spellPrice(spell))}</strong>
           </p>
         </div>
       </div>

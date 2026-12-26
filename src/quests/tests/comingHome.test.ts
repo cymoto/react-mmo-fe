@@ -8,6 +8,7 @@ import { clearCampOnRoad, comeHome, giveExperience, rollLoot, thankedVillage } f
 import { LOOT_CHANCE } from '../questRun'
 import { makeTestEvent, makeTestLibrary } from '../story/tests/testStory'
 import { bram, campGame, continueOn, gameWith, mira, pickAt, playToTheEnd, startWith, youWith } from './testQuest'
+import { addMoney } from '../../economy/money'
 
 const library = makeTestLibrary()
 const started = (party = ['a1', 'a2']) => startWith(gameWith([mira, bram], library), party, library)
@@ -17,7 +18,7 @@ describe('coming home after the last stop', () => {
     const state = gameWith([mira, bram], library)
     const offer = state.questOffers[0]
     const ended = playToTheEnd(startWith(state, ['a1'], library), library)
-    expect(ended.copper).toBe(state.copper + offer.reward.copper)
+    expect(ended.copper).toBe(addMoney(state.copper, offer.reward.copper))
     expect(ended.questResult).toMatchObject({ cameHome: true, copper: offer.reward.copper, experience: offer.reward.experience })
     const went = ended.adventurers.find((a) => a.id === 'a1')!
     const stayed = ended.adventurers.find((a) => a.id === 'a2')!

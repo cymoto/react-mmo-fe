@@ -13,6 +13,7 @@ import { canBuyTroop, canUpgradeGarrison, garrisonLevel, hasGarrison, levelPrice
 import { wholeFromZero } from './troopCounts'
 import type { Village } from '../villages'
 import { findVillage, replaceVillage } from '../worldMap'
+import { pay } from '../../economy/wallet'
 
 /** Hires one troop: pays its price, and the troop waits at home in the village. */
 export function buyTroop(state: GameState, action: BuyTroopAction): GameState {
@@ -20,7 +21,7 @@ export function buyTroop(state: GameState, action: BuyTroopAction): GameState {
   if (!isTroopKind(kind) || canBuyTroop(state, action.village, kind) !== null) return state
   // canBuyTroop said yes, so the village is there.
   const village = findVillage(state.map, action.village)!
-  const paid = { ...state, copper: state.copper - troopPrice(kind) }
+  const paid = pay(state, troopPrice(kind))
   return withVillage(paid, { ...village, troops: { ...village.troops, [kind]: village.troops[kind] + 1 } })
 }
 
@@ -29,7 +30,7 @@ export function upgradeGarrison(state: GameState, action: UpgradeGarrisonAction)
   if (canUpgradeGarrison(state, action.village) !== null) return state
   const village = findVillage(state.map, action.village)!
   // canUpgradeGarrison said yes, so there is a next level and it has a price.
-  const paid = { ...state, copper: state.copper - levelPrice(village)! }
+  const paid = pay(state, levelPrice(village)!)
   return withVillage(paid, { ...village, garrisonLevel: garrisonLevel(village) + 1 })
 }
 

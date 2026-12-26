@@ -13,6 +13,7 @@ import { RESOURCE_KINDS, type BuildingKind, type ResourceKind } from './resource
 import { hasGarrison } from './garrison/garrison'
 import { buildingCost, withOneMore, type Village } from './villages'
 import { findVillage, replaceVillage } from './worldMap'
+import { canAfford, pay } from '../economy/wallet'
 
 /** The longest a kingdom's name can be. */
 export const KINGDOM_NAME_MAX = 30
@@ -39,8 +40,8 @@ export function buyBuilding(state: GameState, action: BuyBuildingAction): GameSt
   if (!village || !isBuildingKind(action.building)) return state
   if (action.building === 'garrison' && hasGarrison(village)) return state
   const cost = buildingCost(village, action.building)
-  if (state.copper < cost) return state
-  return { ...state, copper: state.copper - cost, map: replaceVillage(state.map, withOneBuilt(village, action.building)) }
+  if (!canAfford(state, cost)) return state
+  return { ...pay(state, cost), map: replaceVillage(state.map, withOneBuilt(village, action.building)) }
 }
 
 /** The village with one more building of this kind, built (a new garrison starts at its first level). */

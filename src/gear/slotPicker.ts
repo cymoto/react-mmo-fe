@@ -16,6 +16,7 @@ import type { Adventurer } from '../heroes/adventurers'
 import { GEAR_IDS, gearInfo, gearPrice, meetsNeeds, type EquipSlot, type GearId } from './gear'
 import { countInStash } from './loadout'
 import { GEAR_SECTIONS, gearSection } from './storeSections'
+import { canAfford } from '../economy/wallet'
 
 /** A kind of item the picker can show: the armory's weapon sections, and armor by weight. */
 export type GearKind = 'melee' | 'ranged' | 'light' | 'medium' | 'heavy' | 'cloth'
@@ -99,6 +100,6 @@ function choiceFor(adventurer: Adventurer, item: GearId, spare: number): SlotCho
 function reasonAgainst(state: GameState, adventurer: Adventurer, item: GearId, choice: SlotChoice): string | null {
   if (choice === 'wearing') return null
   if (!meetsNeeds(adventurer, item)) return 'Stats too low'
-  if (choice === 'buyAndEquip' && state.copper < gearPrice(item)) return 'Not enough copper'
+  if (choice === 'buyAndEquip' && !canAfford(state, gearPrice(item))) return 'Not enough copper'
   return null
 }

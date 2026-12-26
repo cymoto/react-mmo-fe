@@ -11,12 +11,13 @@
 import { SAVE_VERSION, type GameState } from '../gameState'
 import { isRecord, type SaveData } from './saveData'
 import { upgradeOldSave } from './saveUpgrades'
+import { parseWithBigInts, stringifyWithBigInts } from './bigintJson'
 import { withEveryTroopKind } from './missingTroopKinds'
 import { withEveryHeroLook } from './missingHeroLooks'
 
-/** The game state as text, ready to store. */
+/** The game state as text, ready to store. Money is a BigInt, which plain JSON can't hold, so it's tagged (see bigintJson.ts). */
 export function writeSave(state: GameState): string {
-  return JSON.stringify(state)
+  return stringifyWithBigInts(state)
 }
 
 /**
@@ -30,10 +31,10 @@ export function readSave(text: string): GameState | null {
   return isGameState(data) ? data : null
 }
 
-/** JSON.parse that gives null instead of throwing on bad text. */
+/** JSON.parse (reading tagged BigInts back, see bigintJson.ts) that gives null instead of throwing on bad text. */
 function parseJson(text: string): unknown {
   try {
-    return JSON.parse(text)
+    return parseWithBigInts(text)
   } catch {
     return null
   }
@@ -59,9 +60,9 @@ function isGameState(data: unknown): data is GameState {
   )
 }
 
-/** The copper, the clock and the dice's seed. */
+/** The money (a BigInt count of copper), the clock and the dice's seed. */
 function hasMoneyAndClock(data: SaveData): boolean {
-  return typeof data.copper === 'number' && typeof data.lastTickAt === 'number' && typeof data.seed === 'number'
+  return typeof data.copper === 'bigint' && typeof data.lastTickAt === 'number' && typeof data.seed === 'number'
 }
 
 /** The world map: its villages, convoys on the roads, supplies and its own clock. */

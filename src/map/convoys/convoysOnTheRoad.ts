@@ -20,6 +20,7 @@ import { addSupplies, takeSupplies } from '../resources'
 import { hasAnyTroops } from '../garrison/troopCounts'
 import type { Village } from '../villages'
 import { addMapLog, counted, findVillage, replaceConvoy, villageNameOf, withTroopsHome, withoutConvoy, type WorldMap } from '../worldMap'
+import { addMoney } from '../../economy/money'
 
 // --- Which convoys have something happen at a moment ---
 
@@ -90,5 +91,5 @@ function deliverLoad(world: World, convoy: Convoy): World {
   const { taken: supplies, left: copperOnly } = takeSupplies(convoy.load)
   const stocked = { ...world.map, supplies: addSupplies(world.map.supplies, supplies) }
   const map = counted(addMapLog(stocked, `A convoy from ${villageNameOf(world.map, convoy.village)} arrived.`), 'convoysArrived')
-  return { ...world, copper: world.copper + copperOnly.copper, map }
+  return { ...world, copper: addMoney(world.copper, copperOnly.copper), map }
 }

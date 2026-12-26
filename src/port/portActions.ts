@@ -36,6 +36,8 @@ import { captainCanSail } from './captains'
 import { raidWaiting } from './navalFights'
 import { findPortShip, hours, replacePortShip, shipNames, withPortLog, type Port, type PortShip } from './port'
 import { newTradeTrip } from './tradeTrips'
+import { canAfford, earn, pay } from '../economy/wallet'
+import type { MoneyLike } from '../economy/money'
 
 /** The state with a changed port. */
 function withPort(state: GameState, port: Port): GameState {
@@ -43,8 +45,8 @@ function withPort(state: GameState, port: Port): GameState {
 }
 
 /** The state after paying `price` copper, or null when the player can't afford it. */
-function paid(state: GameState, price: number): GameState | null {
-  return state.copper >= price ? { ...state, copper: state.copper - price } : null
+function paid(state: GameState, price: MoneyLike): GameState | null {
+  return canAfford(state, price) ? pay(state, price) : null
 }
 
 /** True for a whole number of at least `least` (actions come from screens, so they're checked). */
@@ -158,13 +160,13 @@ function shipsForTrip(state: GameState, ids: readonly string[]): PortShip[] | nu
 /** True when the cargo is whole, worth something, and the kingdom has that much of every resource. */
 function canSendCargo(state: GameState, cargo: Resources): boolean {
   if (!isWholePile(cargo) || cargoValue(cargo) === 0) return false
-  return cargo.copper <= state.copper && SUPPLY_KINDS.every((kind) => cargo[kind] <= state.map.supplies[kind])
+  return canAfford(state, cargo.copper) && SUPPLY_KINDS.every((kind) => cargo[kind] <= state.map.supplies[kind])
 }
 
 /** The state with the cargo taken out of the kingdom (copper from the player's copper, the rest from the kingdom's supplies). */
 function takeFromKingdom(state: GameState, cargo: Resources): GameState {
   const supplies = SUPPLY_KINDS.reduce((left, kind) => ({ ...left, [kind]: left[kind] - cargo[kind] }), state.map.supplies) as Supplies
-  return { ...state, copper: state.copper - cargo.copper, map: { ...state.map, supplies } }
+  return { ...pay(state, cargo.copper), map: { ...state.map, supplies } }
 }
 
 // --- The stockpile ---
@@ -180,5 +182,5 @@ export function shipStockpileHome(state: GameState): GameState {
   const { taken } = takeSupplies(port.stockpile)
   const map = { ...state.map, supplies: addSupplies(state.map.supplies, taken) }
   const emptied = withPortLog({ ...port, stockpile: emptyResources() }, 'The port’s stockpile went home to the kingdom.')
-  return { ...state, copper: state.copper + port.stockpile.copper, map, port: emptied }
+  return { ...earn(state, port.stockpile.copper), map, port: emptied }
 }

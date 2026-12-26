@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SHIP_KIND_IDS, WALL_CANNON_HP, WALL_CANNON_PRICE, WALL_CANNON_RANGE } from '../../config/port'
-import { formatCoins } from '../../economy/coins'
+import { formatMoney } from '../../economy/money'
 import { shipEntries, shipEntryId, shipKindOfEntry, shipNumbersText, WALL_CANNON_ENTRY_ID } from '../shipEntries'
 
 const byId = (id: string) => shipEntries().find((entry) => entry.id === id)!
@@ -40,6 +40,6 @@ describe('ship entries', () => {
     const wall = byId(WALL_CANNON_ENTRY_ID)
     expect(wall.name).toBe('Wall cannon')
     expect(wall.facts).toContain(`1 cannon · Hull ${WALL_CANNON_HP} · Fires ${WALL_CANNON_RANGE} tiles out along its row`)
-    expect(wall.facts).toContain(`Price: ${formatCoins(WALL_CANNON_PRICE)}`)
+    expect(wall.facts).toContain(`Price: ${formatMoney(WALL_CANNON_PRICE)}`)
   })
 })

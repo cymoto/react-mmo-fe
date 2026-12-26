@@ -54,10 +54,10 @@ describe('troops a village has', () => {
 
 describe('canBuyTroop', () => {
   it('needs a garrison, room and copper', () => {
-    const rich = (village = guarded()) => ({ ...gameWithFirstVillage(village), copper: 50_000 })
+    const rich = (village = guarded()) => ({ ...gameWithFirstVillage(village), copper: 50_000n })
     expect(canBuyTroop(rich(), 'v1', 'guard')).toBeNull()
     expect(canBuyTroop(rich(testVillage()), 'v1', 'guard')).toBe('Build a garrison first')
-    expect(canBuyTroop({ ...rich(), copper: 100 }, 'v1', 'guard')).toBe('Not enough copper')
+    expect(canBuyTroop({ ...rich(), copper: 100n }, 'v1', 'guard')).toBe('Not enough copper')
     expect(canBuyTroop(rich(guarded(1, { ...noTroops(), rifleman: 8 })), 'v1', 'guard')).toBe('The garrison is full')
     expect(canBuyTroop(rich(), 'v9', 'guard')).toBe('No such village')
   })
@@ -65,10 +65,10 @@ describe('canBuyTroop', () => {
 
 describe('canUpgradeGarrison', () => {
   it('needs a garrison below the top level and the copper', () => {
-    const game = (village = guarded(), copper = 250_000) => ({ ...gameWithFirstVillage(village), copper })
+    const game = (village = guarded(), copper = 250_000n) => ({ ...gameWithFirstVillage(village), copper })
     expect(canUpgradeGarrison(game(), 'v1')).toBeNull()
     expect(canUpgradeGarrison(game(testVillage()), 'v1')).toBe('Build a garrison first')
     expect(canUpgradeGarrison(game(guarded(10)), 'v1')).toBe('The garrison is at its top level')
-    expect(canUpgradeGarrison(game(guarded(), 100), 'v1')).toBe('Not enough copper')
+    expect(canUpgradeGarrison(game(guarded(), 100n), 'v1')).toBe('Not enough copper')
   })
 })

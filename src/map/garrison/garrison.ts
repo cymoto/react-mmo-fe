@@ -27,6 +27,7 @@ import type { GameState } from '../../core/gameState'
 import { addTroops, totalTroops } from './troopCounts'
 import type { Village } from '../villages'
 import { findVillage } from '../worldMap'
+import { canAfford } from '../../economy/wallet'
 
 // --- One village's garrison ---
 
@@ -95,7 +96,7 @@ export function canBuyTroop(state: GameState, villageId: string, kind: TroopKind
   if (!village) return 'No such village'
   if (!hasGarrison(village)) return 'Build a garrison first'
   if (totalTroops(troopsOwned(state, villageId)) >= troopCap(village)) return 'The garrison is full'
-  if (state.copper < troopPrice(kind)) return 'Not enough copper'
+  if (!canAfford(state, troopPrice(kind))) return 'Not enough copper'
   return null
 }
 
@@ -106,6 +107,6 @@ export function canUpgradeGarrison(state: GameState, villageId: string): string 
   if (!hasGarrison(village)) return 'Build a garrison first'
   const price = levelPrice(village)
   if (price === null) return 'The garrison is at its top level'
-  if (state.copper < price) return 'Not enough copper'
+  if (!canAfford(state, price)) return 'Not enough copper'
   return null
 }

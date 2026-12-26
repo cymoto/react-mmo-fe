@@ -11,6 +11,7 @@ import { firstVillageOfNewGame, gameWithFirstVillage, seedsUntil } from '../../t
 import { LOCAL_PLAYER } from '../../../core/actions'
 import { applyAction } from '../../../core/applyAction'
 import { runFightCommand } from '../../raids/fightBattles'
+import { addMoney } from '../../../economy/money'
 
 const GAP = CONVOY_EVERY_MS
 
@@ -158,7 +159,7 @@ describe('an ambush from start to finish', () => {
     expect(before.map.convoys.some((each) => each.id === 'c1')).toBe(true)
     const after = advanceWorld(before, newArrival)
     expect(after.map.convoys.some((each) => each.id === 'c1')).toBe(false)
-    expect(after.copper).toBeGreaterThanOrEqual(before.copper + convoy.load.copper)
+    expect(after.copper).toBeGreaterThanOrEqual(addMoney(before.copper, convoy.load.copper))
     expect(after.map.log).toContain(`A convoy from ${camped.map.villages[0].name} arrived.`)
   })
 })

@@ -13,13 +13,14 @@ import type { BuyGearAction, EquipGearAction, UnequipGearAction } from '../core/
 import { findAdventurer, saveAdventurer, type Adventurer } from '../heroes/adventurers'
 import type { GameState } from '../core/gameState'
 import { EQUIP_SLOTS, gearInfo, gearPrice, isEquipSlot, isGearId, meetsNeeds, type EquipSlot, type GearId } from './gear'
+import { canAfford, pay } from '../economy/wallet'
 
 /** Buys one item into the stash. Nothing changes if the item doesn't exist or the player can't pay. */
 export function buyGear(state: GameState, action: BuyGearAction): GameState {
   if (!isGearId(action.item)) return state
   const price = gearPrice(action.item)
-  if (state.copper < price) return state
-  return { ...state, copper: state.copper - price, stash: [...state.stash, action.item] }
+  if (!canAfford(state, price)) return state
+  return { ...pay(state, price), stash: [...state.stash, action.item] }
 }
 
 /**

@@ -42,16 +42,16 @@ describe('building in a village', () => {
   const buyMine = { type: 'buyBuilding', village: 'v2', building: 'copperMine', player: LOCAL_PLAYER } as const
 
   it('takes the price and adds the building to that village', () => {
-    const after = applyAction({ ...game(), copper: 12_000 }, buyMine)
+    const after = applyAction({ ...game(), copper: 12_000n }, buyMine)
     expect(after.map.villages[1].buildings.copperMine).toBe(1)
     expect(after.map.villages[0].buildings.copperMine).toBe(0)
-    expect(after.copper).toBe(2_000)
+    expect(after.copper).toBe(2_000n)
   })
 
   it('changes nothing when you can’t afford it, or the village or building isn’t real', () => {
-    const poor = { ...game(), copper: 9_999 }
+    const poor = { ...game(), copper: 9_999n }
     expect(applyAction(poor, buyMine)).toBe(poor)
-    const rich = { ...game(), copper: 99_999 }
+    const rich = { ...game(), copper: 99_999n }
     expect(applyAction(rich, { ...buyMine, village: 'v9' })).toBe(rich)
     expect(applyAction(rich, { ...buyMine, building: 'castle' as never })).toBe(rich)
   })
@@ -77,7 +77,7 @@ describe('setting a stockpile', () => {
 describe('time passing on the map', () => {
   it('a tick runs the world map too', () => {
     const after = applyAction(gameWithFirstVillageBuildings({ copperMine: 1 }), { type: 'tick', now: 5_000, player: LOCAL_PLAYER })
-    expect(after.copper).toBe(5)
+    expect(after.copper).toBe(5n)
     expect(after.map.villages[0].stored.copper).toBeCloseTo(5)
   })
 

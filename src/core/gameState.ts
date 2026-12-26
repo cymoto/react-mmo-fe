@@ -15,6 +15,7 @@ import type { Fight, FightResult } from '../map/raids/fights'
 import { newPort, type Port } from '../port/port'
 import { SeededDice } from './random'
 import { STARTING_COPPER } from '../config/startingGame'
+import type { Money } from '../economy/money'
 
 /**
  * Bump this when the shape of GameState changes, and add an upgrade step so older
@@ -25,13 +26,15 @@ import { STARTING_COPPER } from '../config/startingGame'
  * Version 35 added the port town (state.port); a version 34 save gets an empty port.
  * Version 36 added ship captains (PortShip.captain) and boarding fights on deck; a version 35
  * save's ships get no captain.
+ * Version 37 made money a BigInt (state.copper and awayEarnings.copper, see economy/money.ts),
+ * so it can count up to red diamonds exactly; a version 36 save's numbers are turned into BigInts.
  */
-export const SAVE_VERSION = 36
+export const SAVE_VERSION = 37
 
 /** What happened while the game was closed, shown once on Home. */
 export interface AwayEarnings {
-  /** Copper earned while away. */
-  copper: number
+  /** Money earned while away, counted in copper (less upkeep, so it can be below 0). */
+  copper: Money
   /** How many seconds of being away were paid for (at most 8 hours). */
   seconds: number
   /** The supplies convoys brought in. */
@@ -47,8 +50,8 @@ export interface AwayEarnings {
 export interface GameState {
   /** Which save format this state uses. */
   version: number
-  /** All the player's money, counted in copper (see coins.ts). */
-  copper: number
+  /** All the player's money: a BigInt count of copper (see economy/money.ts for the tiers, copper up to red diamond). */
+  copper: Money
   /** The moment (in milliseconds since 1970) that income was last paid up to. */
   lastTickAt: number
   /** The world map: the kingdom, its villages, convoys and supplies (see map/worldMap.ts). */

@@ -1,6 +1,6 @@
 import { LOCAL_PLAYER } from '../../core/actions'
 import type { Adventurer } from '../../heroes/adventurers'
-import { formatCoins } from '../../economy/coins'
+import { formatMoney } from '../../economy/money'
 import { isRosterFull, recruitPrice, rosterSlotsUsed, ROSTER_SLOTS } from '../../heroes/inn'
 import { isPlayerHero } from '../../heroes/playerCharacter'
 import { isOnQuest } from '../../quests/questRun'
@@ -57,7 +57,7 @@ function RecruitCard({ recruit, game }: { recruit: Adventurer; game: Game }) {
   return (
     <AdventurerCard adventurer={recruit}>
       <span className="shop-detail">
-        Price: <strong>{formatCoins(price)}</strong>
+        Price: <strong>{formatMoney(price)}</strong>
       </span>
       {/* Greyed out when you can't pay or the roster is full. The rules refuse those hires too. */}
       <button type="button" className="buy-button" onClick={hire} disabled={!canHire}>

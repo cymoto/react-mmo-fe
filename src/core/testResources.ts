@@ -4,19 +4,17 @@
  * button on Home) before the game is done.
  */
 import type { GameState } from './gameState'
-import { COINS_PER_NEXT_COIN } from '../economy/coins'
+import { moneyOf } from '../economy/money'
+import { earn } from '../economy/wallet'
 import { addSupplies, SUPPLY_KINDS, type Supplies } from '../map/resources'
 
 /** How much the button adds of each thing. */
 export const TEST_AMOUNT = 100
-/** 100 copper is 1 bronze, 100 bronze is 1 silver, 100 silver is 1 gold: 1,000,000 copper in all. */
-export const COPPER_PER_GOLD = COINS_PER_NEXT_COIN ** 3
 
 /** The game with 100 gold and 100 of every supply (gunpowder, arrows, reverence, crystals) added. */
 export function addTestResources(state: GameState): GameState {
   return {
-    ...state,
-    copper: state.copper + TEST_AMOUNT * COPPER_PER_GOLD,
+    ...earn(state, moneyOf(TEST_AMOUNT, 'gold')),
     map: { ...state.map, supplies: addSupplies(state.map.supplies, testSupplies()) },
   }
 }

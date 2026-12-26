@@ -7,7 +7,7 @@
 import { TROOP_UPKEEP_PER_DAY } from '../../config/garrison'
 import type { TroopKind } from '../../config/troops'
 import type { GameState } from '../../core/gameState'
-import { formatCoins } from '../../economy/coins'
+import { formatMoney } from '../../economy/money'
 import { garrisonLevel, levelPrice, troopCap, troopsOwned } from '../../map/garrison/garrison'
 import { totalTroops } from '../../map/garrison/troopCounts'
 import type { Village } from '../../map/villages'
@@ -25,7 +25,7 @@ export function troopCapText(state: GameState, village: Village): string {
 export function upgradeButtonText(village: Village): string {
   const price = levelPrice(village)
   if (price === null) return 'Top level'
-  return `Upgrade to level ${garrisonLevel(village) + 1} (${formatCoins(price)})`
+  return `Upgrade to level ${garrisonLevel(village) + 1} (${formatMoney(price)})`
 }
 
 /**
@@ -61,6 +61,6 @@ export function villageUpkeep(state: GameState, villageId: string): number {
 
 /** "Upkeep: 5 copper a day here, 12 copper for the whole kingdom", or what each troop will cost while there are none. */
 export function upkeepText(here: number, kingdom: number): string {
-  if (kingdom === 0) return `Upkeep: none yet (each troop costs ${formatCoins(TROOP_UPKEEP_PER_DAY)} a day)`
-  return `Upkeep: ${formatCoins(here)} a day here, ${formatCoins(kingdom)} for the whole kingdom`
+  if (kingdom === 0) return `Upkeep: none yet (each troop costs ${formatMoney(TROOP_UPKEEP_PER_DAY)} a day)`
+  return `Upkeep: ${formatMoney(here)} a day here, ${formatMoney(kingdom)} for the whole kingdom`
 }

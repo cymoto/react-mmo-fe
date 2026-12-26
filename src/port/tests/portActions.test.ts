@@ -6,17 +6,18 @@ import { emptyResources } from '../../map/resources'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 import { hours } from '../port'
 import { gameWithPort, LOTS_OF_COPPER, player, portShip, withBothBuildings } from './testPort'
+import { toMoney } from '../../economy/money'
 
 describe('port buildings', () => {
   it('are built once each, for their price', () => {
     const built = applyAction(gameWithPort(), { type: 'buildPortBuilding', building: 'shipyard', player })
     expect(built.port.buildings.shipyard).toBe(true)
-    expect(built.copper).toBe(LOTS_OF_COPPER - PORT_BUILDINGS.shipyard.price)
+    expect(built.copper).toBe(toMoney(LOTS_OF_COPPER - PORT_BUILDINGS.shipyard.price))
     expect(applyAction(built, { type: 'buildPortBuilding', building: 'shipyard', player })).toBe(built)
   })
 
   it('are refused when the player can’t afford them', () => {
-    const poor = { ...gameWithPort(), copper: 0 }
+    const poor = { ...gameWithPort(), copper: 0n }
     expect(applyAction(poor, { type: 'buildPortBuilding', building: 'merchantCorps', player })).toBe(poor)
   })
 })
@@ -25,7 +26,7 @@ describe('wall cannons', () => {
   it('are built one at a time, for their price', () => {
     const built = applyAction(gameWithPort(), { type: 'buildWallCannon', player })
     expect(built.port.wallCannons).toBe(1)
-    expect(built.copper).toBe(LOTS_OF_COPPER - WALL_CANNON_PRICE)
+    expect(built.copper).toBe(toMoney(LOTS_OF_COPPER - WALL_CANNON_PRICE))
   })
 
   it('stop at one a row of the naval map', () => {
@@ -44,7 +45,7 @@ describe('ordering ships', () => {
     const game = withBothBuildings(gameWithPort())
     const one = applyAction(game, { type: 'orderShip', kind: 'escort', now: 1000, player })
     const two = applyAction(one, { type: 'orderShip', kind: 'transport', now: 2000, player })
-    expect(two.copper).toBe(LOTS_OF_COPPER - SHIP_KINDS.escort.price - SHIP_KINDS.transport.price)
+    expect(two.copper).toBe(toMoney(LOTS_OF_COPPER - SHIP_KINDS.escort.price - SHIP_KINDS.transport.price))
     const [first, second] = two.port.shipOrders
     expect(first).toEqual({ kind: 'escort', startsAt: 1000, doneAt: 1000 + hours(SHIP_KINDS.escort.buildHours) })
     expect(second.startsAt).toBe(first.doneAt)
@@ -64,7 +65,7 @@ describe('hiring sailors and riflemen', () => {
     const riflemen = applyAction(sailors, { type: 'hirePortCrew', role: 'rifleman', count: 2, player })
     expect(riflemen.port.sailors).toBe(3)
     expect(riflemen.port.riflemen).toBe(2)
-    expect(riflemen.copper).toBe(LOTS_OF_COPPER - 3 * SAILOR_PRICE - 2 * SEA_RIFLEMAN_PRICE)
+    expect(riflemen.copper).toBe(toMoney(LOTS_OF_COPPER - 3 * SAILOR_PRICE - 2 * SEA_RIFLEMAN_PRICE))
   })
 
   it('needs a Shipyard and a whole count of 1 or more', () => {
@@ -104,7 +105,7 @@ describe('trade trips', () => {
 
   it('take the cargo from the kingdom and the ships from port, for 24 hours', () => {
     const after = applyAction(game, trip())
-    expect(after.copper).toBe(LOTS_OF_COPPER - 500)
+    expect(after.copper).toBe(toMoney(LOTS_OF_COPPER - 500))
     expect(after.map.supplies.arrows).toBe(6)
     expect(after.port.ships.map((ship) => ship.id)).toEqual(['s2', 's3'])
     const [sailing] = after.port.trips
@@ -143,7 +144,7 @@ describe('moving the stockpile home', () => {
   it('sends its copper to the player and the rest to the kingdom’s supplies', () => {
     const game = gameWithPort({ stockpile: { ...emptyResources(), copper: 300, crystals: 2 } })
     const home = applyAction(game, { type: 'shipStockpileHome', player })
-    expect(home.copper).toBe(LOTS_OF_COPPER + 300)
+    expect(home.copper).toBe(toMoney(LOTS_OF_COPPER + 300))
     expect(home.map.supplies.crystals).toBe(game.map.supplies.crystals + 2)
     expect(home.port.stockpile).toEqual(emptyResources())
   })

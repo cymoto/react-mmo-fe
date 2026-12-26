@@ -4,6 +4,7 @@ import { createNewGame, type GameState } from '../../core/gameState'
 import type { TradeOffer } from '../tradeOffers'
 import { acceptTrade, cantAcceptReason, denyTrade } from '../trading'
 import { makeTestOffer } from './testOffer'
+import { addMoney } from '../../economy/money'
 
 /** A new game with these letters in its inbox. */
 function gameWithLetters(letters: TradeOffer[], changes: Partial<GameState> = {}): GameState {
@@ -20,9 +21,9 @@ describe('accepting a trade', () => {
   const accept = (id: string) => ({ type: 'acceptTrade' as const, letter: id, player: LOCAL_PLAYER })
 
   it('pays what they want and gets what they give, and the letter leaves the inbox', () => {
-    const game = gameWithLetters([makeTestOffer()], { copper: 1500 })
+    const game = gameWithLetters([makeTestOffer()], { copper: 1500n })
     const after = acceptTrade(game, accept('m1'))
-    expect(after.copper).toBe(500)
+    expect(after.copper).toBe(500n)
     expect(after.map.supplies.arrows).toBe(game.map.supplies.arrows + 100)
     expect(after.mail.letters).toEqual([])
   })
@@ -39,28 +40,28 @@ describe('accepting a trade', () => {
     const offer = makeTestOffer({ gives: { resource: 'copper', amount: 900 }, wants: { resource: 'arrows', amount: 100 } })
     const stocked = withSupply(gameWithLetters([offer]), 'arrows', 100)
     const after = acceptTrade(stocked, accept('m1'))
-    expect(after.copper).toBe(stocked.copper + 900)
+    expect(after.copper).toBe(addMoney(stocked.copper, 900))
     expect(after.map.supplies.arrows).toBe(0)
   })
 
   it('is refused when you have too little of what they want', () => {
-    const game = gameWithLetters([makeTestOffer()], { copper: 999 })
+    const game = gameWithLetters([makeTestOffer()], { copper: 999n })
     expect(acceptTrade(game, accept('m1'))).toBe(game)
   })
 
   it('does nothing for a letter that is not in the inbox', () => {
-    const game = gameWithLetters([makeTestOffer()], { copper: 5000 })
+    const game = gameWithLetters([makeTestOffer()], { copper: 5000n })
     expect(acceptTrade(game, accept('m7'))).toBe(game)
   })
 })
 
 describe('why a trade cannot be accepted', () => {
   it('is null when you have enough, even with nothing to spare', () => {
-    expect(cantAcceptReason(gameWithLetters([], { copper: 1000 }), makeTestOffer())).toBeNull()
+    expect(cantAcceptReason(gameWithLetters([], { copper: 1000n }), makeTestOffer())).toBeNull()
   })
 
   it('names what you are short of', () => {
-    expect(cantAcceptReason(gameWithLetters([], { copper: 10 }), makeTestOffer())).toBe('Not enough copper')
+    expect(cantAcceptReason(gameWithLetters([], { copper: 10n }), makeTestOffer())).toBe('Not enough copper')
     const wantsArrows = makeTestOffer({ wants: { resource: 'arrows', amount: 5 } })
     expect(cantAcceptReason(gameWithLetters([]), wantsArrows)).toBe('Not enough arrows')
     const wantsCrystals = makeTestOffer({ wants: { resource: 'crystals', amount: 5 } })
@@ -70,9 +71,9 @@ describe('why a trade cannot be accepted', () => {
 
 describe('denying a trade', () => {
   it('takes the letter out of the inbox and changes nothing else', () => {
-    const game = gameWithLetters([makeTestOffer({ id: 'm1' }), makeTestOffer({ id: 'm2' })], { copper: 5000 })
+    const game = gameWithLetters([makeTestOffer({ id: 'm1' }), makeTestOffer({ id: 'm2' })], { copper: 5000n })
     const after = denyTrade(game, { type: 'denyTrade', letter: 'm1', player: LOCAL_PLAYER })
     expect(after.mail.letters.map((letter) => letter.id)).toEqual(['m2'])
-    expect(after.copper).toBe(5000)
+    expect(after.copper).toBe(5000n)
   })
 })

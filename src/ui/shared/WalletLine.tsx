@@ -1,13 +1,17 @@
-import { formatCoins } from '../../economy/coins'
+import type { MoneyLike } from '../../economy/money'
+import { MoneyText } from './MoneyText'
 
 /**
- * "You have 3 silver 20 bronze", shown near the top of every store screen
+ * "You have [coin] 3 silver [coin] 20 bronze", shown near the top of every store screen
  * (Inn, Armory, Magic Academy, Temple) so the player can see what they can afford.
  */
-export function WalletLine({ copper }: { copper: number }) {
+export function WalletLine({ copper }: { copper: MoneyLike }) {
   return (
     <p className="income">
-      You have <strong>{formatCoins(copper)}</strong>
+      You have{' '}
+      <strong>
+        <MoneyText amount={copper} />
+      </strong>
     </p>
   )
 }

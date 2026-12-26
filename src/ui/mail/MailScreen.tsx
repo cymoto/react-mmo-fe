@@ -14,7 +14,7 @@
  */
 import { useEffect } from 'react'
 import { LOCAL_PLAYER } from '../../core/actions'
-import { formatCoins } from '../../economy/coins'
+import { formatMoney } from '../../economy/money'
 import { isFightLetter, type FightLetter } from '../../mail/fightLetters'
 import { isTradeOffer, unreadCount } from '../../mail/inbox'
 import { isNavalFightLetter, type NavalFightLetter } from '../../mail/navalFightLetters'
@@ -173,7 +173,7 @@ function TradeButtons({ offer, game }: { offer: TradeOffer; game: Game }) {
 
 /** Copper as coins ("15 bronze"), anything else as its picture and a number. */
 function GoodsAmount({ goods }: { goods: Goods }) {
-  if (goods.resource === 'copper') return <strong>{formatCoins(goods.amount)}</strong>
+  if (goods.resource === 'copper') return <strong>{formatMoney(goods.amount)}</strong>
   return (
     <strong>
       <ResourceAmount kind={goods.resource} amount={goods.amount} />

@@ -15,6 +15,7 @@ import type { GameState } from '../core/gameState'
 import { allTroops } from '../map/garrison/garrison'
 import { advanceWorld } from '../map/worldClock/worldClock'
 import { secondsBetween } from './seconds'
+import { subtractMoney } from './money'
 
 /** What all the kingdom's troops cost a day, in copper. Screens can show it next to the income. */
 export function upkeepPerDay(state: GameState): number {
@@ -28,8 +29,9 @@ export function payUpkeep(state: GameState, seconds: number): GameState {
   // What these seconds cost, added to the part of a copper already owed.
   const owed = state.upkeepOwed + (perDay * seconds) / SECONDS_PER_DAY
   const wholeCopper = Math.floor(owed)
-  // Math.max keeps copper at 0 or more: what the player can't pay is let go.
-  return { ...state, copper: Math.max(0, state.copper - wholeCopper), upkeepOwed: owed - wholeCopper }
+  // Copper stays at 0 or more: what the player can't pay is let go.
+  const left = subtractMoney(state.copper, wholeCopper)
+  return { ...state, copper: left > 0n ? left : 0n, upkeepOwed: owed - wholeCopper }
 }
 
 /**

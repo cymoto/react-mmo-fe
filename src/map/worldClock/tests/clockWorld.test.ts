@@ -11,8 +11,8 @@ const defenseOfV1: FightStart = { kind: 'defense', village: 'v1', convoy: null, 
 
 describe('worldOf', () => {
   it('takes the map, copper, fights and fight number from the game', () => {
-    const game = { ...createNewGame(0, 1), copper: 77, nextFightNumber: 4 }
-    expect(worldOf(game)).toEqual({ map: game.map, copper: 77, fights: game.fights, nextFightNumber: 4 })
+    const game = { ...createNewGame(0, 1), copper: 77n, nextFightNumber: 4 }
+    expect(worldOf(game)).toEqual({ map: game.map, copper: 77n, fights: game.fights, nextFightNumber: 4 })
   })
 })
 

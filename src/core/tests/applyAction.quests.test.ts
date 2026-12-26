@@ -10,6 +10,7 @@ import { createNewGame, type GameState } from '../gameState'
 import { QUEST_BOARD_SIZE } from '../../quests/questBoard'
 import { choiceOddsAt } from '../../quests/questRun'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
+import { addMoney } from '../../economy/money'
 
 const START = 1_766_282_400_000
 
@@ -69,7 +70,7 @@ describe('a whole quest with the real events', () => {
       expect(stopsSeen).toBe(start.activeQuest!.stops)
       // Events can raise or lower the reward on the way, so this is the reward the party came home with.
       const reward = end.questResult?.cameHome ? end.questResult.copper : 0
-      expect(end.copper).toBe(start.copper + reward)
+      expect(end.copper).toBe(addMoney(start.copper, reward))
       if (end.questResult?.cameHome) cameHome++
     }
     // The party is strong, but battles have rolls, so now and then one is lost.

@@ -6,7 +6,7 @@
 import { SEA_ROWS } from '../../config/naval'
 import { PORT_BUILDINGS, WALL_CANNON_PRICE, type PortBuildingKind } from '../../config/port'
 import { LOCAL_PLAYER } from '../../core/actions'
-import { formatCoins } from '../../economy/coins'
+import { formatMoney } from '../../economy/money'
 import { ReasonNote } from '../shared/ReasonNote'
 import { disabledFor } from '../shared/text/disabledFor'
 import type { Game } from '../useGame'
@@ -43,7 +43,7 @@ function PortBuildingCard({ game, kind }: { game: Game; kind: PortBuildingKind }
       <div>
         <h3>{PORT_BUILDINGS[kind].name}</h3>
         <p className="shop-detail">{BUILDING_BLURBS[kind]}</p>
-        {built ? <p className="shop-detail">Built.</p> : <p className="shop-detail">Price: <strong>{formatCoins(PORT_BUILDINGS[kind].price)}</strong></p>}
+        {built ? <p className="shop-detail">Built.</p> : <p className="shop-detail">Price: <strong>{formatMoney(PORT_BUILDINGS[kind].price)}</strong></p>}
       </div>
       {!built && (
         <div className="troop-row-buttons">
@@ -70,7 +70,7 @@ function WallCannonCard({ game }: { game: Game }) {
           {game.state.port.wallCannons} of {SEA_ROWS} on the beach wall. They fire on pirates who raid the port.
         </p>
         <p className="shop-detail">
-          Price: <strong>{formatCoins(WALL_CANNON_PRICE)}</strong> each
+          Price: <strong>{formatMoney(WALL_CANNON_PRICE)}</strong> each
         </p>
       </div>
       <div className="troop-row-buttons">

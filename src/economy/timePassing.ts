@@ -12,6 +12,8 @@ import { MAX_AWAY_SECONDS } from '../config/map'
 import { advanceWorldPayingUpkeep } from './upkeep'
 import { copperPerSecond } from './income'
 import { MILLISECONDS_PER_SECOND, wholeSecondsBetween } from './seconds'
+import { earn } from './wallet'
+import { subtractMoney } from './money'
 
 /** Pays income for every whole second since the last tick, and keeps the leftover part of a second. */
 export function payIncome(state: GameState, action: TickAction): GameState {
@@ -23,8 +25,7 @@ export function payIncome(state: GameState, action: TickAction): GameState {
 
   const wholeSeconds = wholeSecondsBetween(state.lastTickAt, action.now)
   return {
-    ...state,
-    copper: state.copper + wholeSeconds * copperPerSecond(state),
+    ...earn(state, wholeSeconds * copperPerSecond(state)),
     // Move the clock forward only by the seconds we paid for,
     // so a leftover half second still counts on the next tick.
     lastTickAt: state.lastTickAt + wholeSeconds * MILLISECONDS_PER_SECOND,
@@ -48,7 +49,7 @@ export function payAwayEarnings(state: GameState, action: ResumeAction): GameSta
 
 /** The kingdom's own income for `seconds` away added, with the income clock moved to now. */
 function withAwayIncome(state: GameState, seconds: number, now: number): GameState {
-  return { ...state, copper: state.copper + seconds * copperPerSecond(state), lastTickAt: now }
+  return { ...earn(state, seconds * copperPerSecond(state)), lastTickAt: now }
 }
 
 /** What changed between closing the game (before) and opening it again (after). */
@@ -58,7 +59,7 @@ function awayReport(before: GameState, after: GameState, seconds: number): AwayE
   const tallyBefore = before.map.tally
   const tallyAfter = after.map.tally
   return {
-    copper: after.copper - before.copper,
+    copper: subtractMoney(after.copper, before.copper),
     seconds,
     supplies: suppliesGained(before.map.supplies, after.map.supplies),
     convoys: tallyAfter.convoysArrived - tallyBefore.convoysArrived,
@@ -71,7 +72,7 @@ function awayReport(before: GameState, after: GameState, seconds: number): AwayE
 /** True when the report has anything worth showing. */
 function somethingHappened(report: AwayEarnings): boolean {
   const mapEvents = report.convoys + report.robbed + report.raidsBeaten + report.raidsLost
-  return report.copper > 0 || mapEvents > 0 || hasAnySupplies(report.supplies)
+  return report.copper > 0n || mapEvents > 0 || hasAnySupplies(report.supplies)
 }
 
 /** Moves the map's clock up to 8 hours before now, so a long time away only counts its last 8 hours. */

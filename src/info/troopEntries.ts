@@ -5,7 +5,7 @@
 import { currentMoveRange } from '../battle/statusEffects/haste'
 import { troopUnit } from '../battle/garrison/troops'
 import type { BattleUnit } from '../battle/units'
-import { formatCoins } from '../economy/coins'
+import { formatMoney } from '../economy/money'
 import { gearInfo } from '../gear/gear'
 import { TROOP_PRICES, TROOP_UPKEEP_PER_DAY } from '../config/garrison'
 import type { TroopKind } from '../config/troops'
@@ -28,7 +28,7 @@ export function troopEntry(kind: TroopKind): InfoEntry {
       `Wears ${wornName(loadout.armor)} and carries a ${gearInfo(loadout.weapon).name}`,
       ...(knowsMiracles(kind) ? [`Knows ${spellNames(loadout.spells)}`] : []),
       `At garrison level 1: ${troopNumbersText(kind, 1)}`,
-      `Hire for ${formatCoins(TROOP_PRICES[kind])}, then ${formatCoins(TROOP_UPKEEP_PER_DAY)} a day`,
+      `Hire for ${formatMoney(TROOP_PRICES[kind])}, then ${formatMoney(TROOP_UPKEEP_PER_DAY)} a day`,
     ],
   }
 }

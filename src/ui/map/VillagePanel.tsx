@@ -6,7 +6,7 @@
 import { useState } from 'react'
 import { BUILDINGS } from '../../config/buildings'
 import { LOCAL_PLAYER } from '../../core/actions'
-import { formatCoins } from '../../economy/coins'
+import { formatMoney } from '../../economy/money'
 import { isUnderAttack } from '../../map/raids/fights'
 import { garrisonLevel, hasGarrison } from '../../map/garrison/garrison'
 import { BUILDING_KINDS, RESOURCE_KINDS, RESOURCE_LABELS, type BuildingKind, type ResourceKind } from '../../map/resources'
@@ -131,7 +131,7 @@ function BuildingCard({ game, village, kind }: PanelPartProps & { kind: Building
         </p>
         {preview && <p className="shop-detail">{preview}</p>}
         <p className="shop-detail">
-          Price: <strong>{formatCoins(cost)}</strong>
+          Price: <strong>{formatMoney(cost)}</strong>
         </p>
       </div>
       {/* Greyed out until you have enough coins. The rules also refuse a build you can't afford. */}

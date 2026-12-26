@@ -7,6 +7,7 @@ import { advanceWorld } from '../worldClock'
 import { firstVillageOfNewGame, gameWithFirstVillage, seedsUntil } from '../../tests/testMap'
 import type { Village } from '../../villages'
 import { noTroops } from '../../../config/troops'
+import { addMoney } from '../../../economy/money'
 
 /** The game with these changes made to its first village. */
 function withFirstVillage(game: GameState, changes: Partial<Village>): GameState {
@@ -77,7 +78,7 @@ describe('advanceWorld', () => {
     expect(onTheWay.map.supplies.arrows).toBe(0)
 
     const arrived = advanceWorld(onTheWay, arrival)
-    expect(arrived.copper).toBe(game.copper + 1_800)
+    expect(arrived.copper).toBe(addMoney(game.copper, 1_800))
     expect(arrived.map.supplies.arrows).toBe(180)
     // Only the first convoy has arrived; the ones that left after it are still on the road.
     expect(arrived.map.convoys.filter((convoy) => convoy.leftAt === GAP)).toEqual([])
@@ -126,7 +127,7 @@ describe('advanceWorld', () => {
       return after.map.log.some((line) => line.includes('robbed')) ? after : null
     })
     expect(robbed.map.convoys.filter((convoy) => convoy.village === 'v1' && convoy.leftAt === GAP)).toEqual([])
-    expect(robbed.copper).toBe(0)
+    expect(robbed.copper).toBe(0n)
     expect(robbed.map.tally.convoysRobbed).toBeGreaterThan(0)
   })
 

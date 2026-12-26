@@ -13,8 +13,9 @@ import {
   tradeBlockedReason,
   wallCannonBlockedReason,
 } from '../portButtons'
+import { moneyToNumber, toMoney } from '../../../economy/money'
 
-const broke = (game = gameWithPort()) => ({ ...game, copper: 0 })
+const broke = (game = gameWithPort()) => ({ ...game, copper: 0n })
 
 describe('why a port button is greyed out', () => {
   it('a building: already built, or too dear', () => {
@@ -41,7 +42,7 @@ describe('why a port button is greyed out', () => {
     const game = withBothBuildings(gameWithPort())
     expect(hireBlockedReason(game, 'sailor', 0)).toBe('Pick how many')
     expect(hireBlockedReason(game, 'sailor', 2)).toBeNull()
-    expect(hireBlockedReason({ ...game, copper: SAILOR_PRICE }, 'sailor', 2)).toBe('Not enough copper')
+    expect(hireBlockedReason({ ...game, copper: toMoney(SAILOR_PRICE) }, 'sailor', 2)).toBe('Not enough copper')
   })
 
   it('a trade trip: needs ships with a sailor and a captain each, and cargo the kingdom has', () => {
@@ -52,7 +53,7 @@ describe('why a port button is greyed out', () => {
     expect(tradeBlockedReason(game, emptyResources(), ['s1'])).toBe('Pick some cargo')
     expect(tradeBlockedReason(game, cargo, ['s2'])).toBe('Each ship needs a sailor aboard')
     expect(tradeBlockedReason(game, cargo, ['s3'])).toBe('Each ship needs a captain (not away on a quest)')
-    expect(tradeBlockedReason(game, { ...cargo, copper: game.copper + 1 }, ['s1'])).toBe('The kingdom hasn’t that much')
+    expect(tradeBlockedReason(game, { ...cargo, copper: moneyToNumber(game.copper) + 1 }, ['s1'])).toBe('The kingdom hasn’t that much')
     expect(tradeBlockedReason(game, { ...emptyResources(), arrows: 1 }, ['s1'])).toBe('The kingdom hasn’t that much')
     expect(tradeBlockedReason(game, cargo, ['s1'])).toBeNull()
   })

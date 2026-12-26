@@ -4,7 +4,7 @@
  */
 import { LOCAL_PLAYER } from '../../core/actions'
 import type { Adventurer } from '../../heroes/adventurers'
-import { formatCoins } from '../../economy/coins'
+import { formatMoney } from '../../economy/money'
 import { STAT_INFO, STAT_NAMES } from '../../heroes/stats'
 import { attributePointPrice, pointsAdded, respecPrice } from '../../heroes/temple'
 import type { Game } from '../useGame'
@@ -31,7 +31,7 @@ function BuyPoint({ adventurer, game }: Props) {
   return (
     <div className="button-row">
       <span className="shop-detail">
-        Attribute point: <strong>{formatCoins(price)}</strong>
+        Attribute point: <strong>{formatMoney(price)}</strong>
       </span>
       <button type="button" className="small-button" onClick={buy} disabled={game.state.copper < price}>
         Buy
@@ -70,7 +70,7 @@ function Respec({ adventurer, game }: Props) {
   return (
     <div className="button-row">
       <span className="shop-detail">
-        Respec ({added} points back): <strong>{formatCoins(price)}</strong>
+        Respec ({added} points back): <strong>{formatMoney(price)}</strong>
       </span>
       <button type="button" className="small-button" onClick={respec} disabled={added === 0 || game.state.copper < price}>
         Respec

@@ -22,6 +22,7 @@ import { isDeityId } from './deities'
 import type { GameState } from '../core/gameState'
 import { isStatName, statTotal, type StatName } from './stats'
 import { FIRST_ATTRIBUTE_POINT_PRICE, ATTRIBUTE_POINT_PRICE_GROWTH, RESPEC_PRICE_PER_LEVEL } from '../config/adventurers'
+import { canAfford, pay } from '../economy/wallet'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
 export { FIRST_ATTRIBUTE_POINT_PRICE, ATTRIBUTE_POINT_PRICE_GROWTH, RESPEC_PRICE_PER_LEVEL }
@@ -54,8 +55,8 @@ export function buyAttributePoint(state: GameState, action: BuyAttributePointAct
   const adventurer = findAdventurer(state.adventurers, action.adventurer)
   if (!adventurer) return state
   const price = attributePointPrice(adventurer)
-  if (state.copper < price) return state
-  return saveAdventurer({ ...state, copper: state.copper - price }, withBoughtAttributePoint(adventurer))
+  if (!canAfford(state, price)) return state
+  return saveAdventurer(pay(state, price), withBoughtAttributePoint(adventurer))
 }
 
 /** One more point to spend, and one more counted as bought (so the next one costs more). */
@@ -125,8 +126,8 @@ export function respec(state: GameState, action: RespecAction): GameState {
   const adventurer = findAdventurer(state.adventurers, action.adventurer)
   if (!adventurer || pointsAdded(adventurer) === 0) return state
   const price = respecPrice(adventurer)
-  if (state.copper < price) return state
-  return withChangedStats({ ...state, copper: state.copper - price }, withStatsReset(adventurer))
+  if (!canAfford(state, price)) return state
+  return withChangedStats(pay(state, price), withStatsReset(adventurer))
 }
 
 /** Stats back to how they were at hiring, with every added point handed back to spend again. */

@@ -3,7 +3,7 @@
  * wording that several kinds of entry share (a price, a list of spell names).
  */
 import { SPELLS, type SpellId } from '../battle/magic/spells'
-import { formatCoins } from '../economy/coins'
+import { formatMoney, type MoneyLike } from '../economy/money'
 
 /** One thing in the encyclopedia: its id (the screen uses it to find the picture), name and facts. */
 export interface InfoEntry {
@@ -23,9 +23,9 @@ export interface InfoGroup {
   entries: InfoEntry[]
 }
 
-/** "Price: 1 silver". */
-export function priceFact(copper: number): string {
-  return `Price: ${formatCoins(copper)}`
+/** "Price: 1 silver" (or "Price: 3 sapphire": it takes a plain number of copper or Money). */
+export function priceFact(copper: MoneyLike): string {
+  return `Price: ${formatMoney(copper)}`
 }
 
 /** Spells and miracles by name, like "Heal, Barrier". */

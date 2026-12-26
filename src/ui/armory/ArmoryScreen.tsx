@@ -1,5 +1,5 @@
 import { LOCAL_PLAYER } from '../../core/actions'
-import { formatCoins } from '../../economy/coins'
+import { formatMoney } from '../../economy/money'
 import { gearPrice, type GearId } from '../../gear/gear'
 import { gearCounts } from '../../gear/loadout'
 import { GEAR_SECTIONS, gearInSection } from '../../gear/storeSections'
@@ -50,7 +50,7 @@ function ItemForSale({ id, game }: { id: GearId; game: Game }) {
     <li className="shop-card">
       <GearItemDetails id={id}>
         <p className="shop-detail">
-          Price: <strong>{formatCoins(price)}</strong>
+          Price: <strong>{formatMoney(price)}</strong>
         </p>
         <p className="shop-detail">
           Owned: <strong>{owned}</strong> · Equipped: <strong>{equipped}</strong>

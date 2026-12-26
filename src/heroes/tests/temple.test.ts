@@ -3,6 +3,7 @@ import { applyAction } from '../../core/applyAction'
 import { attributePointPrice, FIRST_ATTRIBUTE_POINT_PRICE, pointsAdded, respecPrice, RESPEC_PRICE_PER_LEVEL } from '../temple'
 import { makeTestAdventurer } from './testAdventurer'
 import { firstAdventurer, gameWithAdventurer, testAction } from './testGame'
+import { subtractMoney } from '../../economy/money'
 
 /** The test adventurer's stats: 1 in every stat. */
 const baseStats = makeTestAdventurer().stats
@@ -33,24 +34,24 @@ describe('pointsAdded', () => {
 
 describe('buyAttributePoint', () => {
   it('takes the price and gives one attribute point', () => {
-    const after = applyAction(gameWithAdventurer({}, { copper: 10_000 }), testAction('buyAttributePoint'))
-    expect(after.copper).toBe(10_000 - FIRST_ATTRIBUTE_POINT_PRICE)
+    const after = applyAction(gameWithAdventurer({}, { copper: 10_000n }), testAction('buyAttributePoint'))
+    expect(after.copper).toBe(subtractMoney(10_000, FIRST_ATTRIBUTE_POINT_PRICE))
     expect(firstAdventurer(after).attributePoints).toBe(1)
     expect(firstAdventurer(after).blessingsBought).toBe(1)
   })
 
   it('makes the next point cost more', () => {
-    const after = applyAction(gameWithAdventurer({}, { copper: 10_000 }), testAction('buyAttributePoint'))
+    const after = applyAction(gameWithAdventurer({}, { copper: 10_000n }), testAction('buyAttributePoint'))
     expect(attributePointPrice(firstAdventurer(after))).toBeGreaterThan(FIRST_ATTRIBUTE_POINT_PRICE)
   })
 
   it('does nothing if the player cannot pay', () => {
-    const game = gameWithAdventurer({}, { copper: 10 })
+    const game = gameWithAdventurer({}, { copper: 10n })
     expect(applyAction(game, testAction('buyAttributePoint'))).toEqual(game)
   })
 
   it('does nothing for an adventurer who is not on the roster', () => {
-    const game = gameWithAdventurer({}, { copper: 10_000 })
+    const game = gameWithAdventurer({}, { copper: 10_000n })
     expect(applyAction(game, testAction('buyAttributePoint', { adventurer: 'nobody' }))).toEqual(game)
   })
 })
@@ -123,25 +124,25 @@ describe('respec', () => {
   })
 
   it('puts stats back to where they started and gives back the points', () => {
-    const game = gameWithAdventurer({ stats: raised, startingStats: baseStats, attributePoints: 1 }, { copper: 10_000 })
+    const game = gameWithAdventurer({ stats: raised, startingStats: baseStats, attributePoints: 1 }, { copper: 10_000n })
     const after = applyAction(game, testAction('respec'))
     expect(firstAdventurer(after).stats).toEqual(baseStats)
     expect(firstAdventurer(after).attributePoints).toBe(6)
-    expect(after.copper).toBe(10_000 - RESPEC_PRICE_PER_LEVEL)
+    expect(after.copper).toBe(subtractMoney(10_000, RESPEC_PRICE_PER_LEVEL))
   })
 
   it('does nothing when no points were added yet', () => {
-    const game = gameWithAdventurer({}, { copper: 10_000 })
+    const game = gameWithAdventurer({}, { copper: 10_000n })
     expect(applyAction(game, testAction('respec'))).toEqual(game)
   })
 
   it('does nothing if the player cannot pay', () => {
-    const game = gameWithAdventurer({ stats: raised, startingStats: baseStats }, { copper: 10 })
+    const game = gameWithAdventurer({ stats: raised, startingStats: baseStats }, { copper: 10n })
     expect(applyAction(game, testAction('respec'))).toEqual(game)
   })
 
   it('takes off gear the adventurer can no longer use', () => {
-    const game = gameWithAdventurer({ stats: raised, startingStats: baseStats, gear: { weapon: 'short-sword', armor: null } }, { copper: 10_000 })
+    const game = gameWithAdventurer({ stats: raised, startingStats: baseStats, gear: { weapon: 'short-sword', armor: null } }, { copper: 10_000n })
     const after = applyAction(game, testAction('respec'))
     expect(firstAdventurer(after).gear.weapon).toBeNull()
     expect(after.stash).toEqual(['short-sword'])

@@ -1,15 +1,19 @@
-import { COIN_NAMES, splitIntoCoins } from '../../economy/coins'
+import { shownTiers, type MoneyLike } from '../../economy/money'
+import { MoneyIcon } from './MoneyIcon'
 
-/** Shows an amount as four coin counts: gold, silver, bronze and copper, each with a colored coin. */
-export function CoinDisplay({ copper }: { copper: number }) {
-  const purse = splitIntoCoins(copper)
+/**
+ * Shows an amount as four tier counts, biggest first, each with its coin or gem:
+ * gold, silver, bronze and copper while you have less than 1 onyx, then the
+ * biggest tier you have and the three below it (see shownTiers in economy/money.ts).
+ */
+export function CoinDisplay({ copper }: { copper: MoneyLike }) {
   return (
     <ul className="coins" aria-label="Your coins">
-      {COIN_NAMES.map((name) => (
-        <li key={name} className="coin-row">
-          <span className={`coin coin-${name}`} aria-hidden="true" />
-          <span className="coin-count">{purse[name]}</span>
-          <span className="coin-name">{name}</span>
+      {shownTiers(copper).map((tier) => (
+        <li key={tier.id} className="coin-row">
+          <MoneyIcon tier={tier} />
+          <span className="coin-count">{tier.count}</span>
+          <span className="coin-name">{tier.name}</span>
         </li>
       ))}
     </ul>

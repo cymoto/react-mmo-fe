@@ -11,6 +11,7 @@ import type { GameState } from '../core/gameState'
 import { RESOURCE_LABELS, type ResourceKind } from '../map/resources'
 import { findTradeOffer, withoutLetter } from './inbox'
 import type { Goods, TradeOffer } from './tradeOffers'
+import { canAfford, earn } from '../economy/wallet'
 
 /** Why the player can't accept this offer right now (like "Not enough copper"), or null if they can. */
 export function cantAcceptReason(state: GameState, offer: TradeOffer): string | null {
@@ -32,19 +33,15 @@ export function denyTrade(state: GameState, action: DenyTradeAction): GameState 
   return { ...state, mail: withoutLetter(state.mail, action.letter) }
 }
 
-/** True when the player holds at least this many of these goods. */
+/** True when the player holds at least this many of these goods (copper is the player's wallet, the rest the kingdom's supplies). */
 function hasEnough(state: GameState, goods: Goods): boolean {
-  return amountHeld(state, goods.resource) >= goods.amount
-}
-
-/** How much of a resource the player has: copper is state.copper, the rest are the kingdom's supplies. */
-function amountHeld(state: GameState, kind: ResourceKind): number {
-  return kind === 'copper' ? state.copper : state.map.supplies[kind]
+  if (goods.resource === 'copper') return canAfford(state, goods.amount)
+  return state.map.supplies[goods.resource] >= goods.amount
 }
 
 /** The state with `change` added to one resource (a negative change takes some away). */
 function changeHeld(state: GameState, kind: ResourceKind, change: number): GameState {
-  if (kind === 'copper') return { ...state, copper: state.copper + change }
+  if (kind === 'copper') return earn(state, change)
   const supplies = { ...state.map.supplies, [kind]: state.map.supplies[kind] + change }
   return { ...state, map: { ...state.map, supplies } }
 }

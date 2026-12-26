@@ -19,6 +19,7 @@ import { STAT_NAMES } from '../stats'
 import { isHeroLook } from '../heroLook'
 import { makeTestAdventurer } from './testAdventurer'
 import { gameWithAdventurer, testAction } from './testGame'
+import { toMoney } from '../../economy/money'
 
 describe('rollRecruit', () => {
   it('makes a level 1 adventurer with a name and the given id', () => {
@@ -157,12 +158,12 @@ describe('refreshInnIfDue', () => {
 describe('hireRecruit', () => {
   const recruit = makeTestAdventurer({ id: 'a5', name: 'Wren' })
   const price = recruitPrice(recruit)
-  const innWith = (extra: Partial<GameState> = {}) => ({ ...createNewGame(0), recruits: [recruit], copper: price, ...extra })
+  const innWith = (extra: Partial<GameState> = {}) => ({ ...createNewGame(0), recruits: [recruit], copper: toMoney(price), ...extra })
   const hire = (state: GameState, id = 'a5') => hireRecruit(state, testAction('hireRecruit', { recruit: id }) as HireRecruitAction)
 
   it('pays the price, moves the recruit onto the roster and off the inn’s list', () => {
     const after = hire(innWith())
-    expect(after.copper).toBe(0)
+    expect(after.copper).toBe(0n)
     expect(after.adventurers).toEqual([recruit])
     expect(after.recruits).toEqual([])
   })
@@ -179,7 +180,7 @@ describe('hireRecruit', () => {
   })
 
   it('does nothing without enough copper', () => {
-    const poor = innWith({ copper: price - 1 })
+    const poor = innWith({ copper: toMoney(price - 1) })
     expect(hire(poor)).toBe(poor)
   })
 

@@ -11,7 +11,7 @@ import { useState } from 'react'
 import { SAILORS_TO_SAIL, SEA_FIGHT_EVERY_HOURS, TRADE_RETURN_SHARE, TRADE_TRIP_HOURS } from '../../config/port'
 import { LOCAL_PLAYER } from '../../core/actions'
 import type { GameState } from '../../core/gameState'
-import { formatCoins } from '../../economy/coins'
+import { formatMoney, moneyToNumber } from '../../economy/money'
 import { RESOURCE_KINDS, RESOURCE_LABELS, type ResourceKind } from '../../map/resources'
 import { cargoFrom } from '../../port/cargo'
 import { shipNames, type PortShip } from '../../port/port'
@@ -38,9 +38,12 @@ export function MerchantCorpsPanel({ game }: { game: Game }) {
   )
 }
 
-/** How much of a resource the kingdom has to send: the player's copper, or the kingdom's supplies. */
+/**
+ * How much of a resource the kingdom has to send: the player's copper, or the kingdom's supplies.
+ * Cargo is counted in plain numbers, so a huge wallet offers at most about 90 citrine of copper (see moneyToNumber).
+ */
 function available(state: GameState, kind: ResourceKind): number {
-  return kind === 'copper' ? state.copper : state.map.supplies[kind]
+  return kind === 'copper' ? moneyToNumber(state.copper) : state.map.supplies[kind]
 }
 
 /** Picking the cargo and the ships, the danger, and Go trade. What's picked is screen state only, until it's sent. */
@@ -87,7 +90,7 @@ function TradeForm({ game }: { game: Game }) {
 function CargoInput({ kind, amount, most, onSet }: { kind: ResourceKind; amount: number; most: number; onSet: (amount: number) => void }) {
   // Keeps a typed number whole and between 0 and what the kingdom has.
   const set = (typed: number) => onSet(Math.min(Math.floor(most), Math.max(0, Math.floor(typed) || 0)))
-  const has = kind === 'copper' ? formatCoins(most) : Math.floor(most)
+  const has = kind === 'copper' ? formatMoney(most) : Math.floor(most)
   return (
     <label>
       <ResourceIcon kind={kind} /> {RESOURCE_LABELS[kind]} <span className="shop-detail">(have {has})</span>

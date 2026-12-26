@@ -13,7 +13,7 @@
 import { useState } from 'react'
 import { PLAYER_SHIP_KINDS, SAILOR_PRICE, SAILORS_TO_SAIL, SEA_RIFLEMAN_PRICE, SHIP_KINDS, type ShipKind, type ShipKindInfo } from '../../config/port'
 import { LOCAL_PLAYER } from '../../core/actions'
-import { formatCoins } from '../../economy/coins'
+import { formatMoney } from '../../economy/money'
 import { shipNumbersText } from '../../info/shipEntries'
 import { canCaptain } from '../../port/captains'
 import type { PortShip } from '../../port/port'
@@ -62,7 +62,7 @@ function ShipKindCard({ game, kind }: { game: Game; kind: ShipKind }) {
           Room for {info.maxCrew} sailors and {info.maxRiflemen} riflemen
         </p>
         <p className="shop-detail">
-          Price: <strong>{formatCoins(shipPrice(kind))}</strong>, built in {info.buildHours ?? 0} hours
+          Price: <strong>{formatMoney(shipPrice(kind))}</strong>, built in {info.buildHours ?? 0} hours
         </p>
       </div>
       <div className="troop-row-buttons">
@@ -117,11 +117,11 @@ function HireRow({ game, role, label, price }: { game: Game; role: CrewRole; lab
   return (
     <div className="button-row port-hire-row">
       <span>
-        {label} ({formatCoins(price)} each):
+        {label} ({formatMoney(price)} each):
       </span>
       <NavalStepper value={count} min={1} max={MOST_HIRED_AT_ONCE} label={`${label} to hire`} onSet={setCount} />
       <button type="button" className="small-button" onClick={hire} {...disabledFor(reason)}>
-        Hire for {formatCoins(hirePrice(role, count))}
+        Hire for {formatMoney(hirePrice(role, count))}
       </button>
       <ReasonNote reason={reason} />
     </div>

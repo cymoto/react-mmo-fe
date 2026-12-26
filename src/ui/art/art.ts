@@ -10,6 +10,12 @@ import type { StructureKind } from '../../battle/units'
 import type { GearId } from '../../gear/gear'
 import type { BanditArmorId } from '../../config/banditArmor'
 import type { TroopOutfitId } from '../../config/troopOutfits'
+import type { MoneyTierId } from '../../config/money'
+
+/** A gem tier's picture, like /art/money/sapphire.svg (drawn by scripts/draw-money-art.mjs). Coins have no picture: they're CSS dots. */
+export function gemArt(id: MoneyTierId): string {
+  return `/art/money/${id}.svg`
+}
 
 export function gearArt(id: GearId): string {
   return `/art/gear/${id}.svg`

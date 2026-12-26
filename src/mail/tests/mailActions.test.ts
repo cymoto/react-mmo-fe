@@ -9,7 +9,7 @@ const HOUR = 60 * 60 * 1000
 
 /** A new game with two unread offers in the inbox and plenty of copper. */
 function gameWithTwoOffers(): GameState {
-  const game = { ...createNewGame(0, 1), copper: 5000 }
+  const game = { ...createNewGame(0, 1), copper: 5000n }
   return { ...game, mail: { ...game.mail, letters: [makeTestOffer({ id: 'm1' }), makeTestOffer({ id: 'm2' })] } }
 }
 
@@ -27,7 +27,7 @@ describe('mail through applyAction', () => {
 
   it('accepts a trade', () => {
     const after = applyAction(gameWithTwoOffers(), { type: 'acceptTrade', letter: 'm1', player: LOCAL_PLAYER })
-    expect(after.copper).toBe(4000)
+    expect(after.copper).toBe(4000n)
     expect(after.mail.letters.map((letter) => letter.id)).toEqual(['m2'])
   })
 
