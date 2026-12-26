@@ -21,7 +21,7 @@ import { tileKey, type Tile } from '../../../battle/grid'
 import type { BattleUnit } from '../../../battle/units'
 import { playsWalk } from '../controls/battleModes'
 import { unitTitle } from '../battleText'
-import { allTiles, parryKey, partyIndexOf, poolBars, tileClass, unitBox, unitClasses, unitsOnBoard } from './boardLook'
+import { allTiles, parryKey, partyIndexOf, tileClass, unitBox, unitClasses, unitsOnBoard } from './boardLook'
 import { AimCard } from '../minigames/aim/AimCard'
 import { PathArrow } from './PathArrow'
 import { BarrierShield } from '../effects/BarrierShield'
@@ -34,6 +34,7 @@ import type { BattleControls } from '../controls/useBattleControls'
 import { UnitSprite } from '../units/UnitSprite'
 import { PoisonMark } from './PoisonMark'
 import { SlowMark } from './SlowMark'
+import { UnitBars } from './UnitBars'
 
 export function BattleBoard({ battle, controls }: { battle: Battle; controls: BattleControls }) {
   const { cols, rows } = battle.map
@@ -147,45 +148,5 @@ function UnitOnBoard({ unit, battle, controls }: { unit: BattleUnit; battle: Bat
       {/* A "..." speech bubble while the Determination miracle is up (see DeterminationBubble.tsx). */}
       <DeterminationBubble unit={unit} />
     </div>
-  )
-}
-
-/**
- * The HP bar and any MP / Divinity bars, stacked in one little box. The CSS (.unit-bars in
- * board.css) pins that box over the bottom of the sprite with `position: absolute`, which takes
- * it out of the normal layout: the sprite no longer has to share the tile's height with it.
- */
-function UnitBars({ unit }: { unit: BattleUnit }) {
-  return (
-    <div className="unit-bars">
-      <HpBar unit={unit} />
-      <PoolBars unit={unit} />
-    </div>
-  )
-}
-
-/** The small HP bar: its width is the share of HP left. */
-function HpBar({ unit }: { unit: BattleUnit }) {
-  return (
-    <div className="unit-hp">
-      <div style={{ width: `${(unit.hp * 100) / unit.maxHp}%` }} />
-    </div>
-  )
-}
-
-/**
- * The MP (blue) and Divinity (gold) bars, stacked under the HP bar. boardLook.ts decides which show:
- * only for pools the unit uses (it knows a spell / a miracle), and only while not full.
- * React draws one bar per item in the list; `key` lets React tell the bars apart between redraws.
- */
-function PoolBars({ unit }: { unit: BattleUnit }) {
-  return (
-    <>
-      {poolBars(unit).map((bar) => (
-        <div key={bar.pool} className={`unit-pool unit-pool-${bar.pool}`}>
-          <div style={{ width: `${bar.percent}%` }} />
-        </div>
-      ))}
-    </>
   )
 }

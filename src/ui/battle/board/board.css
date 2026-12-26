@@ -103,7 +103,7 @@
 /* A fallen ally, lying faded on the tile where they fell. */
 .unit-fallen { filter: grayscale(1); opacity: 0.4; }
 
-/* The bars' box (UnitBars in BattleBoard.tsx): laid over the bottom of the sprite instead of under it.
+/* The bars' box (UnitBars.tsx): laid over the bottom of the sprite instead of under it.
    `position: absolute` takes it out of the unit's column, so the sprite gets the tile's full height
    (it used to be squashed to leave room for the bars). bottom/left/right pin it to the tile's bottom
    edge, a little in from the sides; z-index keeps it above the sprite, the Barrier shield and the
