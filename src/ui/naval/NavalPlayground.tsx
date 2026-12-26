@@ -20,14 +20,18 @@ import { runNavalCommand, type NavalCommand } from '../../naval/commands'
 import type { NavalBattle } from '../../naval/navalBattle'
 import { createNavalBattle, defaultNavalSetup, type NavalSetup } from '../../naval/setup'
 import { BattleView } from '../battle/BattleView'
+import { smokeSeed } from '../shared/smokeSeed'
 import type { Game } from '../useGame'
 import { NavalBattleView } from './NavalBattleView'
 import { NavalSetupForm } from './NavalSetupForm'
 import './naval.css'
 
-/** A fresh seed for the dice, so each Play is a different sea. (Screens may use Math.random; the rules never do.) */
+/**
+ * A fresh seed for the dice, so each Play is a different sea. (Screens may use Math.random; the rules never do.)
+ * The smoke tests' fixed seed wins when the address has one (dev server only, see shared/smokeSeed.ts).
+ */
 function newSeed(): number {
-  return Math.floor(Math.random() * 2 ** 31)
+  return smokeSeed() ?? Math.floor(Math.random() * 2 ** 31)
 }
 
 export function NavalPlayground({ game, onBack }: { game: Game; onBack: () => void }) {

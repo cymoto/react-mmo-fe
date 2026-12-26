@@ -59,7 +59,7 @@ export function HeroMaker({ setup, onChange }: { setup: PlaygroundSetup; onChang
         ))}
       </div>
       <div className="button-row">
-        <button type="button" className="small-button" disabled={full} onClick={() => onChange(withHeroAdded(setup, madeUpHero(draft, heroesOf(setup))))}>
+        <button type="button" className="small-button" data-testid="playground-add-hero" disabled={full} onClick={() => onChange(withHeroAdded(setup, madeUpHero(draft, heroesOf(setup))))}>
           Add hero
         </button>
         <span className="shop-detail">
@@ -112,7 +112,7 @@ export function BossPicker({ setup, onChange }: { setup: PlaygroundSetup; onChan
   return (
     <p className="playground-row">
       <span className="playground-name">Boss (regular battle)</span>
-      <select value={setup.boss ?? ''} aria-label="Boss" disabled={!regular} onChange={(event) => onChange({ ...setup, boss: event.target.value || null })}>
+      <select value={setup.boss ?? ''} aria-label="Boss" data-testid="playground-boss" disabled={!regular} onChange={(event) => onChange({ ...setup, boss: event.target.value || null })}>
         <option value="">No boss</option>
         {bossChoices().map((villain) => (
           <option key={villain} value={villain}>

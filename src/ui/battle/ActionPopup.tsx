@@ -23,7 +23,7 @@ export function ActionPopup({ unit, battle, popup }: { unit: BattleUnit; battle:
   const placement = popupPlacement(unit.tile, battle.map.cols, battle.map.rows)
   return (
     // The submenu opens on the side away from the unit, so the unit stays in view.
-    <div className={`action-popup action-popup-${placement.side}`} style={placement.style as CSSProperties} role="menu" aria-label={`${unit.name}'s actions`}>
+    <div className={`action-popup action-popup-${placement.side}`} style={placement.style as CSSProperties} role="menu" aria-label={`${unit.name}'s actions`} data-testid="action-popup">
       <MenuColumn items={popup.items} highlighted={popup.cursor.open ? null : popup.cursor.main} opened={openedIndex(popup)} onHover={popup.hoverMain} onClick={popup.clickMain} />
       {popup.cursor.open && <MenuColumn items={popup.openItems} highlighted={popup.cursor.sub} opened={null} onHover={popup.hoverOpen} onClick={popup.clickOpen} />}
     </div>
@@ -53,6 +53,9 @@ function MenuColumn({ items, highlighted, opened, onHover, onClick }: MenuColumn
           key={item.id}
           type="button"
           role="menuitem"
+          // For the smoke tests: the line's id (like "wait") and whether the cursor is on it.
+          data-testid={`action-${item.id}`}
+          data-highlighted={index === highlighted}
           className={lineClass(index === highlighted, index === opened)}
           title={item.note}
           disabled={!item.enabled}

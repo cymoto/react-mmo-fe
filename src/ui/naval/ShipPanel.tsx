@@ -104,13 +104,15 @@ function OrderButtons({ ship, options, aim, busy, onOrder, onFinish }: { ship: S
           key={order}
           type="button"
           className={classNames('small-button', aim === order && 'small-button-on')}
+          // A name for the smoke tests (see smoke/README.md), like "ship-order-board".
+          data-testid={`ship-order-${order}`}
           disabled={busy || targets === 0}
           onClick={() => onOrder(order)}
         >
           {label}
         </button>
       ))}
-      <button type="button" className="small-button" disabled={busy || ship.done} onClick={onFinish}>
+      <button type="button" className="small-button" data-testid="ship-done" disabled={busy || ship.done} onClick={onFinish}>
         Done with this ship
       </button>
     </div>

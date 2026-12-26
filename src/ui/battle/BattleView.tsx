@@ -34,7 +34,8 @@ export function BattleView({ game, owner, battle }: { game: Game; owner: BattleO
   const fighting = battle.result === 'fighting'
 
   return (
-    <div className="battle">
+    // data-testid and data-owner are for the smoke tests (see smoke/README.md): data-owner is "quest", "fight" or "boarding".
+    <div className="battle" data-testid="battle" data-owner={owner.kind}>
       <p className="shop-detail battle-status">{statusLine(battle, controls)}</p>
       <div className="battle-field">
         <div className="battle-side battle-side-left">
@@ -66,12 +67,20 @@ export function BattleView({ game, owner, battle }: { game: Game; owner: BattleO
 function TurnBar({ battle, controls }: { battle: Battle; controls: BattleControls }) {
   return (
     <div className="button-row">
-      <span className="shop-detail">Turn {battle.turn}. Arrows or WASD move, Enter picks, Tab switches adventurer, Esc or right-click goes back a step.</span>
+      <span className="shop-detail" data-testid="battle-turn" data-turn={battle.turn}>
+        Turn {battle.turn}. Arrows or WASD move, Enter picks, Tab switches adventurer, Esc or right-click goes back a step.
+      </span>
       <span className="shop-detail enemy-turn-order">Enemies act in this order: {enemyTurnOrderText(battle)}</span>
       <button type="button" className="small-button" onClick={controls.back} disabled={controls.mode.kind === 'idle' || controls.mode.kind === 'walking'}>
         Back
       </button>
-      <button type="button" className="buy-button" onClick={controls.endTurn} disabled={controls.mode.kind === 'walking' || battle.parry !== null || controls.casting !== null || controls.shot !== null || controls.strike !== null}>
+      <button
+        type="button"
+        className="buy-button"
+        data-testid="end-turn"
+        onClick={controls.endTurn}
+        disabled={controls.mode.kind === 'walking' || battle.parry !== null || controls.casting !== null || controls.shot !== null || controls.strike !== null}
+      >
         End turn
       </button>
     </div>

@@ -74,6 +74,12 @@ export function SeaBoard({ battle, selectedId, reachable, targets, band, arrow, 
                 ship && ship.id === selectedId && 'naval-tile-selected',
               )}
               aria-label={tileLabel(tile, ship, rock, beach)}
+              // For the smoke tests (see smoke/README.md): where the tile is and whether the picked ship can sail there.
+              data-testid="sea-tile"
+              data-x={tile.x}
+              data-y={tile.y}
+              data-reachable={reachableKeys.has(tileKey(tile))}
+              data-target={Boolean(ship && targets.includes(ship))}
               onClick={() => onTile(tile)}
               onPointerEnter={() => onHover(tile)}
               onFocus={() => onHover(tile)}
@@ -97,7 +103,7 @@ export function SeaBoard({ battle, selectedId, reachable, targets, band, arrow, 
 function ShipOnBoard({ battle, ship }: { battle: NavalBattle; ship: Ship }) {
   const spent = ship.side === 'player' && !hasAnythingLeft(shipOptions(battle, ship))
   return (
-    <span className={classNames('naval-ship', `naval-ship-${ship.side}`, spent && 'naval-ship-spent')}>
+    <span className={classNames('naval-ship', `naval-ship-${ship.side}`, spent && 'naval-ship-spent')} data-testid="sea-ship" data-side={ship.side}>
       <NavalArt src={shipPicture(ship)} className="naval-ship-art" fallback={`naval-ship-box naval-facing-${ship.facing}`} />
       {!isWallCannon(ship) && <span className="naval-flag" />}
       <span className="naval-hull-bar">

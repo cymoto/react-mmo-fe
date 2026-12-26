@@ -94,7 +94,7 @@ function ResultNotice({ result, game }: { result: QuestResult; game: Game }) {
       <p>
         <ResultText result={result} />
       </p>
-      <button type="button" className="small-button" onClick={dismiss}>
+      <button type="button" className="small-button" data-testid="quest-result-ok" onClick={dismiss}>
         OK
       </button>
     </div>
@@ -191,7 +191,8 @@ function SuppliesToTake({ game }: { game: Game }) {
 function OfferCard({ offer, party, canStart, game }: { offer: QuestOffer; party: string[]; canStart: boolean; game: Game }) {
   const start = () => game.send({ type: 'startQuest', offer: offer.id, party, player: LOCAL_PLAYER })
   return (
-    <li className="shop-card">
+    // data-testid is a name for the smoke tests (see smoke/README.md).
+    <li className="shop-card" data-testid="quest-offer">
       <div>
         <h3>{capitalize(offer.name)}</h3>
         <p className="shop-detail">
@@ -203,7 +204,7 @@ function OfferCard({ offer, party, canStart, game }: { offer: QuestOffer; party:
           each, maybe an item
         </p>
       </div>
-      <button type="button" className="buy-button" onClick={start} disabled={!canStart}>
+      <button type="button" className="buy-button" data-testid="quest-start" onClick={start} disabled={!canStart}>
         Start
       </button>
     </li>

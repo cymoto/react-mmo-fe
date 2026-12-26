@@ -65,6 +65,8 @@ function TabButton({ name, current, onPick, unreadMail }: TabProps & { name: Scr
       type="button"
       className={classNames('tab', name === current && 'tab-active')}
       aria-current={name === current ? 'page' : undefined}
+      // data-testid is a name for the smoke tests to find this button by (see smoke/README.md). Players never see it.
+      data-testid={`tab-${name}`}
       onClick={() => onPick(name)}
     >
       <img className="tab-icon" src={tabIconUrl(name)} alt="" />

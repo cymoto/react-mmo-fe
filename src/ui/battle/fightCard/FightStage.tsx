@@ -56,7 +56,7 @@ export function FightStage({ battle, actor, attackRow, title, terrain, controls,
   useHammerSmash(stage, { active: smash, time })
   return (
     // --jump-time is a CSS variable: the fight-jump animation in index.css reads its length from it.
-    <div className="fight-card" role="dialog" aria-label={title} style={{ '--jump-time': `${jumpMs}ms` } as CSSProperties} onPointerDown={onPress && mainButtonOnly(onPress)}>
+    <div className="fight-card" data-testid="fight-card" role="dialog" aria-label={title} style={{ '--jump-time': `${jumpMs}ms` } as CSSProperties} onPointerDown={onPress && mainButtonOnly(onPress)}>
       <div ref={stage} className="fight-stage" style={{ backgroundImage: `url('${backgroundFor(terrain)}')` }}>
         <Fighter key={actorKey} battle={battle} unit={actor} role="attacker" controls={controls} row={attackRow} durationMs={actingMs} label={actorLabel} stayPut={stayPut} smash={smash} />
         <div className="fight-group">{children}</div>
