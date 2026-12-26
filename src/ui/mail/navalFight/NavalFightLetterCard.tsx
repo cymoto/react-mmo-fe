@@ -4,13 +4,13 @@
  * stake, and a Fight button that starts the sea battle. The Mail screen then
  * shows the battle (see NavalFightBattle.tsx).
  */
-import { LOCAL_PLAYER } from '../../core/actions'
-import type { NavalFightLetter } from '../../mail/navalFightLetters'
-import { findNavalFight, navalFightInBattle, type NavalFight } from '../../port/navalFights'
-import { shipNames } from '../../port/port'
-import { findTrip } from '../../port/tradeTrips'
-import { CarriedAmounts } from '../map/HeldAmounts'
-import type { Game } from '../useGame'
+import { LOCAL_PLAYER } from '../../../core/actions'
+import type { NavalFightLetter } from '../../../mail/navalFightLetters'
+import { findNavalFight, navalFightInBattle, type NavalFight } from '../../../port/navalFights'
+import { shipNames } from '../../../port/port'
+import { findTrip } from '../../../port/tradeTrips'
+import { CarriedAmounts } from '../../map/HeldAmounts'
+import type { Game } from '../../useGame'
 import { pirateFleetText } from './navalFightText'
 
 export function NavalFightLetterCard({ letter, game }: { letter: NavalFightLetter; game: Game }) {

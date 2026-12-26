@@ -3,14 +3,14 @@
  * attack; see src/map/raids/fights.ts): what happened, what's at stake, and a
  * Fight button that starts the battle. The Mail screen then shows the battle.
  */
-import { LOCAL_PLAYER } from '../../core/actions'
-import type { FightLetter } from '../../mail/fightLetters'
-import { findFight, type Fight } from '../../map/raids/fights'
-import { findVillage } from '../../map/worldMap'
+import { LOCAL_PLAYER } from '../../../core/actions'
+import type { FightLetter } from '../../../mail/fightLetters'
+import { findFight, type Fight } from '../../../map/raids/fights'
+import { findVillage } from '../../../map/worldMap'
 import { fightButtonText, isWaitingForAnotherBattle } from './fightText'
-import { CarriedAmounts, StoredAmounts } from '../map/HeldAmounts'
-import { TroopCountIcons } from '../shared/TroopPicture'
-import type { Game } from '../useGame'
+import { CarriedAmounts, StoredAmounts } from '../../map/HeldAmounts'
+import { TroopCountIcons } from '../../shared/TroopPicture'
+import type { Game } from '../../useGame'
 
 export function FightLetterCard({ letter, game }: { letter: FightLetter; game: Game }) {
   const { state, send } = game

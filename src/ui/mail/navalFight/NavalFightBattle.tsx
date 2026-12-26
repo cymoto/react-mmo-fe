@@ -10,16 +10,16 @@
  * the final sea, who won, the ships and wall cannons lost and what the pirates took,
  * until Done is pressed.
  */
-import { LOCAL_PLAYER } from '../../core/actions'
-import { isEmpty } from '../../map/resources'
-import { runNavalCommand, type NavalCommand } from '../../naval/commands'
-import type { NavalBattle } from '../../naval/navalBattle'
-import type { NavalFightResult } from '../../port/navalFights'
-import { CarriedAmounts } from '../map/HeldAmounts'
-import { BattleView } from '../battle/BattleView'
-import { NavalBattleView } from '../naval/NavalBattleView'
-import '../naval/naval.css'
-import type { Game } from '../useGame'
+import { LOCAL_PLAYER } from '../../../core/actions'
+import { isEmpty } from '../../../map/resources'
+import { runNavalCommand, type NavalCommand } from '../../../naval/commands'
+import type { NavalBattle } from '../../../naval/navalBattle'
+import type { NavalFightResult } from '../../../port/navalFights'
+import { CarriedAmounts } from '../../map/HeldAmounts'
+import { BattleView } from '../../battle/BattleView'
+import { NavalBattleView } from '../../naval/NavalBattleView'
+import '../../naval/naval.css'
+import type { Game } from '../../useGame'
 import type { NavalFightOnScreen } from './navalFightOnScreen'
 import { navalFightTitle, navalResultLines } from './navalFightText'
 

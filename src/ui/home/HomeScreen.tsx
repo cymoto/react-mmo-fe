@@ -5,7 +5,7 @@ import { BASE_COPPER_PER_SECOND, copperPerSecond, villagesPerSecond } from '../.
 import { SUPPLY_KINDS } from '../../map/resources'
 import { awayEventLines, hasAwayNews } from './awayReport'
 import { CoinDisplay } from '../shared/CoinDisplay'
-import { fightsWaitingLine } from '../mail/fightText'
+import { fightsWaitingLine } from '../mail/landFight/fightText'
 import { kindsWithSome } from '../shared/text/kindsWithSome'
 import { SupplyAmounts } from '../map/HeldAmounts'
 import type { Game } from '../useGame'

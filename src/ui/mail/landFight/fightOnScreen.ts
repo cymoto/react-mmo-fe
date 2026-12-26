@@ -4,10 +4,10 @@
  * seen it). Switching tabs away and back finds it again, since it all comes
  * from the game state.
  */
-import type { Battle } from '../../battle/battleState'
-import type { GameState } from '../../core/gameState'
-import { fightInBattle, type Fight, type FightKind, type FightResult } from '../../map/raids/fights'
-import { findVillage } from '../../map/worldMap'
+import type { Battle } from '../../../battle/battleState'
+import type { GameState } from '../../../core/gameState'
+import { fightInBattle, type Fight, type FightKind, type FightResult } from '../../../map/raids/fights'
+import { findVillage } from '../../../map/worldMap'
 
 /** The fight under way (with its village's name), or the result of the one just over. */
 export type FightOnScreen = { fight: Fight; villageName: string } | { result: FightResult }

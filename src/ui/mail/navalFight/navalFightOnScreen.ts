@@ -1,11 +1,11 @@
 /**
  * Which naval fight (pirates at sea, or a raid on the port; see src/port/navalFights.ts)
  * the Mail tab's battle screen shows, if any: the one whose battle is on, or else how
- * the last one ended until the player has seen it. Like fightOnScreen.ts for the garrison's fights.
+ * the last one ended until the player has seen it. Like landFight/fightOnScreen.ts for the garrison's fights.
  */
-import type { GameState } from '../../core/gameState'
-import type { NavalBattle } from '../../naval/navalBattle'
-import { navalFightInBattle, type NavalFightKind, type NavalFightResult } from '../../port/navalFights'
+import type { GameState } from '../../../core/gameState'
+import type { NavalBattle } from '../../../naval/navalBattle'
+import { navalFightInBattle, type NavalFightKind, type NavalFightResult } from '../../../port/navalFights'
 
 export interface NavalFightOnScreen {
   /** The naval fight's id, like "n2". */

@@ -8,12 +8,12 @@
  * it's won or lost the fight is gone, and state.fightResult keeps the final
  * board, who won and which troops fell, until Continue is pressed.
  */
-import { LOCAL_PLAYER } from '../../core/actions'
-import type { FightResult } from '../../map/raids/fights'
-import { BattleView } from '../battle/BattleView'
+import { LOCAL_PLAYER } from '../../../core/actions'
+import type { FightResult } from '../../../map/raids/fights'
+import { BattleView } from '../../battle/BattleView'
 import { shownFightDetails, type FightOnScreen } from './fightOnScreen'
 import { fightResultLine, fightTitle, troopsLostLine } from './fightText'
-import type { Game } from '../useGame'
+import type { Game } from '../../useGame'
 
 export function FightBattle({ game, shown, onOpenMap }: { game: Game; shown: FightOnScreen; onOpenMap: () => void }) {
   const { fightId, kind, villageName, battle, result } = shownFightDetails(shown)

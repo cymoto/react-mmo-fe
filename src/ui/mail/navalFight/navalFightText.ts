@@ -2,10 +2,10 @@
  * Words for naval fights (pirates stopping a trade trip, or raiding the port) on
  * the Mail tab and its battle screen.
  */
-import { SHIP_KINDS, type ShipKind } from '../../config/port'
-import { isEmpty } from '../../map/resources'
-import type { FleetShip } from '../../naval/fleetBattles'
-import type { NavalFightKind, NavalFightResult } from '../../port/navalFights'
+import { SHIP_KINDS, type ShipKind } from '../../../config/port'
+import { isEmpty } from '../../../map/resources'
+import type { FleetShip } from '../../../naval/fleetBattles'
+import type { NavalFightKind, NavalFightResult } from '../../../port/navalFights'
 
 /** The battle screen's heading. */
 export function navalFightTitle(kind: NavalFightKind): string {

@@ -2,13 +2,13 @@
  * Words for garrison fights (an ambushed convoy, or a village under attack;
  * see src/map/raids/fights.ts) on the Mail, battle and Home screens.
  */
-import type { Fight, FightKind, FightResult } from '../../map/raids/fights'
-import { fightInBattle } from '../../map/raids/fights'
-import type { TroopCounts } from '../../config/troops'
-import { hasAnyTroops } from '../../map/garrison/troopCounts'
-import type { NavalFight } from '../../port/navalFights'
-import { troopCountsText } from '../shared/text/troopWords'
-import { countOf } from '../shared/text/wording'
+import type { Fight, FightKind, FightResult } from '../../../map/raids/fights'
+import { fightInBattle } from '../../../map/raids/fights'
+import type { TroopCounts } from '../../../config/troops'
+import { hasAnyTroops } from '../../../map/garrison/troopCounts'
+import type { NavalFight } from '../../../port/navalFights'
+import { troopCountsText } from '../../shared/text/troopWords'
+import { countOf } from '../../shared/text/wording'
 
 /** The battle screen's heading: "Ambush on the road from Ashford" or "Defend Ashford". */
 export function fightTitle(kind: FightKind, villageName: string): string {

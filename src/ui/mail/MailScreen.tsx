@@ -4,9 +4,9 @@
  *
  * - A fight letter says what's at stake and has a Fight button. While that
  *   fight's battle is on (and until its result has been seen), the Mail tab
- *   shows the battle instead of the letters (see FightBattle.tsx).
+ *   shows the battle instead of the letters (see landFight/FightBattle.tsx).
  * - Naval fight letters (pirates at sea, or raiding the port) work the same
- *   way, with a sea battle (see NavalFightBattle.tsx).
+ *   way, with a sea battle (see navalFight/NavalFightBattle.tsx).
  * - Each offer shows who sent it, what they give, what they want, and how
  *   long until they take it back, with Accept and Deny buttons.
  * The rules live in src/mail/ and src/map/raids/fights.ts; this file only draws
@@ -22,14 +22,14 @@ import { cantAcceptReason, type Goods, type TradeOffer } from '../../mail/tradeO
 import { RESOURCE_LABELS } from '../../map/resources'
 import { secondsUntil } from '../shared/text/countdowns'
 import { disabledFor } from '../shared/text/disabledFor'
-import { FightBattle } from './FightBattle'
-import { FightLetterCard } from './FightLetterCard'
-import { fightOnScreen, shownFightDetails, type FightOnScreen } from './fightOnScreen'
-import { fightTitle } from './fightText'
-import { NavalFightBattle } from './NavalFightBattle'
-import { NavalFightLetterCard } from './NavalFightLetterCard'
-import { navalFightOnScreen, type NavalFightOnScreen } from './navalFightOnScreen'
-import { navalFightTitle } from './navalFightText'
+import { FightBattle } from './landFight/FightBattle'
+import { FightLetterCard } from './landFight/FightLetterCard'
+import { fightOnScreen, shownFightDetails, type FightOnScreen } from './landFight/fightOnScreen'
+import { fightTitle } from './landFight/fightText'
+import { NavalFightBattle } from './navalFight/NavalFightBattle'
+import { NavalFightLetterCard } from './navalFight/NavalFightLetterCard'
+import { navalFightOnScreen, type NavalFightOnScreen } from './navalFight/navalFightOnScreen'
+import { navalFightTitle } from './navalFight/navalFightText'
 import { formatDuration } from '../shared/text/formatDuration'
 import { ResourceAmount } from '../map/ResourceIcon'
 import { newestFirst } from './newestFirst'
