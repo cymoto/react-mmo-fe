@@ -148,8 +148,13 @@ function statLines(adventurer: Adventurer): InfoLine[] {
   return STAT_NAMES.map((name) => ({ label: STAT_INFO[name].label, value: String(stats[name]) }))
 }
 
-/** HP, MP and Divinity (only if they have any), then attack, defense, how far they walk and how far they hit. */
+/** The battle numbers, then a line for each lasting effect on the unit (Barrier, Haste, poison...). */
 function battleLines(unit: BattleUnit): InfoLine[] {
+  return [...numberLines(unit), ...statusEffectLines(unit)]
+}
+
+/** HP, MP and Divinity (only if they have any), then attack, defense, how far they walk and how far they hit. */
+function numberLines(unit: BattleUnit): InfoLine[] {
   const lines: InfoLine[] = [{ label: 'HP', value: `${unit.hp} / ${unit.maxHp}` }]
   if (unit.maxMp > 0) lines.push({ label: 'MP', value: `${unit.mp} / ${unit.maxMp}` })
   if (unit.maxDivinity > 0) lines.push({ label: 'Divinity', value: `${unit.divinity} / ${unit.maxDivinity}` })
@@ -159,6 +164,12 @@ function battleLines(unit: BattleUnit): InfoLine[] {
     { label: 'Move', value: String(currentMoveRange(unit)) },
     { label: 'Range', value: rangeText(unit) },
   )
+  return lines
+}
+
+/** One line for each effect on the unit right now, saying what it does and how many turns it has left. */
+function statusEffectLines(unit: BattleUnit): InfoLine[] {
+  const lines: InfoLine[] = []
   if (hasBarrier(unit)) lines.push({ label: 'Barrier', value: `-${BARRIER_BLOCK} damage per hit, ${turnsLeft(unit.barrierTurns)} left` })
   if (isHasted(unit)) lines.push({ label: 'Haste', value: `+${HASTE_MOVE} move, ${turnsLeft(unit.hasteTurns)} left` })
   if (isPoisoned(unit)) lines.push({ label: 'Poisoned', value: `-${poisonDamage(unit)} HP each turn, ${turnsLeft(poisonTurnsLeft(unit))} left` })

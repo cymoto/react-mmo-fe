@@ -111,12 +111,18 @@ const SIGHT_SAMPLES_PER_STEP = 4
 export function hasLineOfSight(map: BattleMap, from: Tile, to: Tile): boolean {
   const samples = Math.max(1, distance(from, to) * SIGHT_SAMPLES_PER_STEP)
   for (let sample = 1; sample < samples; sample++) {
-    // How far along the line this point is, from 0 (at `from`) to 1 (at `to`).
-    const along = sample / samples
-    const tile = { x: Math.round(from.x + (to.x - from.x) * along), y: Math.round(from.y + (to.y - from.y) * along) }
+    const tile = tileAlong(from, to, sample / samples)
     if (!sameTile(tile, from) && !sameTile(tile, to) && isWall(map, tile)) return false
   }
   return true
+}
+
+/**
+ * The tile under a point on the straight line between two tiles' centres. `along` says how
+ * far along the line the point is, from 0 (at `from`) to 1 (at `to`); 0.5 is halfway.
+ */
+function tileAlong(from: Tile, to: Tile, along: number): Tile {
+  return { x: Math.round(from.x + (to.x - from.x) * along), y: Math.round(from.y + (to.y - from.y) * along) }
 }
 
 /** One step right, down, left and up, in that order (the order paths are searched in). */

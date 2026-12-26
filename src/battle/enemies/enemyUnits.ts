@@ -86,18 +86,7 @@ function unitFromStats(stats: EnemyStats, kind: string, id: string, tile: Tile):
     maxMp: 0,
     divinity: stats.divinity,
     maxDivinity: stats.divinity,
-    attack: stats.attack,
-    spellPower: stats.spellPower,
-    miraclePower: stats.miraclePower,
-    defense: stats.defense,
-    resistance: stats.resistance,
-    agility: stats.agility,
-    attackKind: stats.attackKind,
-    attackRange: stats.range,
-    // Only mortarmen have the mortar's rules. Enemies carry no supplies, and their weapon is in their stats.
-    minAttackRange: stats.minRange,
-    arcs: stats.arcs,
-    noDodge: stats.noDodge,
+    ...fightingNumbers(stats),
     ammo: null,
     weapon: null,
     ability: stats.ability,
@@ -107,11 +96,42 @@ function unitFromStats(stats: EnemyStats, kind: string, id: string, tile: Tile):
     counterAttack: stats.counterAttack ?? false,
     cantMoveAndShoot: stats.cantMoveAndShoot,
     ai: startingBrain(stats.tags, stats.archetype),
-    // Flyers (drakes) fly over mountains and lakes; everyone else leaves the field out.
+    ...rareTraits(stats),
+  }
+}
+
+/** How hard the enemy hits and how well it takes hits, straight from its stat block. */
+function fightingNumbers(stats: EnemyStats): Pick<
+  BattleUnit,
+  'attack' | 'spellPower' | 'miraclePower' | 'defense' | 'resistance' | 'agility' | 'attackKind' | 'attackRange' | 'minAttackRange' | 'arcs' | 'noDodge'
+> {
+  return {
+    attack: stats.attack,
+    spellPower: stats.spellPower,
+    miraclePower: stats.miraclePower,
+    defense: stats.defense,
+    resistance: stats.resistance,
+    agility: stats.agility,
+    attackKind: stats.attackKind,
+    attackRange: stats.range,
+    // Only mortarmen have the mortar's rules (a closest range above 1, shots that arc, no dodging).
+    minAttackRange: stats.minRange,
+    arcs: stats.arcs,
+    noDodge: stats.noDodge,
+  }
+}
+
+/**
+ * The fields only a few enemies have. Everyone else leaves them out altogether
+ * (the unit's optional fields count as false or none when missing), so saves stay small.
+ */
+function rareTraits(stats: EnemyStats): Partial<BattleUnit> {
+  return {
+    // Flyers (drakes) fly over mountains and lakes.
     ...(stats.flies ? { flies: true } : {}),
     // People (bandits) are drawn in their outfit; monsters have none.
     ...(stats.outfit ? { outfit: { ...stats.outfit } } : {}),
-    // Only the chaos siren has these; everyone else leaves them out.
+    // Only the chaos siren has these two.
     ...(stats.passesThroughUnits ? { passesThroughUnits: true } : {}),
     ...(stats.restHeals ? { restHeals: true } : {}),
   }

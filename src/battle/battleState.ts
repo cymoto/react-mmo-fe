@@ -211,8 +211,8 @@ function mustSurviveFell(battle: Battle): boolean {
 /** True if that side has a captain (a boarding battle) and the captain has no HP left. */
 function captainFell(battle: Battle, side: Side): boolean {
   return battle.units.some((unit) => unit.side === side && unit.captain === true && !isAlive(unit))
-
 }
+
 /** True if the battle has convoy carts and none of them has any HP left. (A battle with no carts, like a defense, never loses this way.) */
 function everyCartDestroyed(battle: Battle): boolean {
   const carts = battle.units.filter(isCart)

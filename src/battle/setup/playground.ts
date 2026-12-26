@@ -21,7 +21,7 @@ import { createAmbushBattle, createDefenseBattle, type FightSetup } from '../gar
 import { everyTile, isBlocked, sameTile, type BattleMap, type Tile } from '../grid'
 import { BOSS_TILE, minionsOnTiles, PARTY_TILES } from './startingTiles'
 import { generateTerrain, SPAWN_COLUMNS } from './terrain'
-import { placeTroops } from '../garrison/troopPlacement'
+import { inListOrder, placeTroops } from '../garrison/troopPlacement'
 import { bossUnit } from '../enemies/enemyUnits'
 import { unitFromAdventurer } from '../party/adventurerUnit'
 import type { BattleUnit } from '../units'
@@ -65,12 +65,19 @@ export function heroesOf(setup: PlaygroundSetup): readonly Adventurer[] {
 /** The battle for the picked map. */
 function battleOn(setup: PlaygroundSetup, dice: SeededDice): Battle {
   if (setup.map === 'quest') return createQuestPlayground(setup, dice)
-  const fightSetup = garrisonFightSetup(setup, dice)
-  if (setup.map === 'ambush') {
-    const battle = createAmbushBattle(fightSetup)
-    return withHeroesJoining(battle, heroesOf(setup), ambushStartTiles(battle.map))
-  }
-  const battle = createDefenseBattle(fightSetup)
+  if (setup.map === 'ambush') return createAmbushPlayground(setup, dice)
+  return createDefensePlayground(setup, dice)
+}
+
+/** The ambushed convoy, with any heroes on the free tiles round the carts (nearest the ring first). */
+function createAmbushPlayground(setup: PlaygroundSetup, dice: SeededDice): Battle {
+  const battle = createAmbushBattle(garrisonFightSetup(setup, dice))
+  return withHeroesJoining(battle, heroesOf(setup), ambushStartTiles(battle.map))
+}
+
+/** The village gate, with any heroes on the free tiles inside the wall (nearest the gate first). */
+function createDefensePlayground(setup: PlaygroundSetup, dice: SeededDice): Battle {
+  const battle = createDefenseBattle(garrisonFightSetup(setup, dice))
   return withHeroesJoining(battle, heroesOf(setup), tilesNearestTo(insideTiles(battle.map), gateTiles()[0]))
 }
 
@@ -131,7 +138,7 @@ function createQuestPlayground(setup: PlaygroundSetup, dice: SeededDice): Battle
   const map = generateTerrain(dice)
   const tiles = leftSideTiles(map)
   const heroes = heroesOn(heroesOf(setup), tiles)
-  const troops = placeTroops(setup.troops, setup.garrisonLevel, tiles.slice(heroes.length), frontLineFirst).units
+  const troops = placeTroops(setup.troops, setup.garrisonLevel, tiles.slice(heroes.length), inListOrder).units
   const party = [...heroes, ...troops]
   const enemies = [...bossFor(setup, party.length), ...minionsOnTiles(setup.enemies.filter(isEnemyKind), challengeRatingOf(setup))]
   const battle = startingBattle({ map, units: [...party, ...enemies], start: [], supplies: fightSupplies() })
@@ -152,11 +159,6 @@ function leftSideTiles(map: BattleMap): Tile[] {
   const frontMiddle = { x: SPAWN_COLUMNS - 1, y: (map.rows - 1) / 2 }
   const rest = everyTile(map).filter((tile) => tile.x < SPAWN_COLUMNS && !PARTY_TILES.some((taken) => sameTile(taken, tile)))
   return [...PARTY_TILES, ...tilesNearestTo(rest, frontMiddle)]
-}
-
-/** Troops on the quest map simply take the next tile in the list (it's already best first). */
-function frontLineFirst(): number {
-  return 0
 }
 
 /**

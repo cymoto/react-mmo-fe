@@ -25,6 +25,14 @@ const PLACING_ORDER: readonly TroopKind[] = ['guard', 'pirate', 'rifleman', 'pri
 /** How good a tile is for a kind of troop: lower is better. */
 export type TileScore = (kind: TroopKind, tile: Tile) => number
 
+/**
+ * A score that rates every tile the same, so each troop simply takes the next free
+ * tile in the list. For fights whose tile list is already in the order troops should fill it.
+ */
+export function inListOrder(): number {
+  return 0
+}
+
 /** The troops placed on the map, and how many of each kind didn't fit. */
 export interface PlacedTroops {
   units: BattleUnit[]

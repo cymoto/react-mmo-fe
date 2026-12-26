@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { noTroops, type TroopCounts, type TroopKind } from '../../../config/troops'
 import type { Tile } from '../../grid'
-import { placeTroops, wholeCount } from '../troopPlacement'
+import { inListOrder, placeTroops, wholeCount } from '../troopPlacement'
 
 const troops = (counts: Partial<TroopCounts>): TroopCounts => ({ ...noTroops(), ...counts })
 /** A row of tiles along the top: (0,0), (1,0), (2,0)... */
 const row = (length: number): Tile[] => Array.from({ length }, (_, x) => ({ x, y: 0 }))
 /** Every tile is as good as any other, so the first free one in the list wins. */
-const noPreference = () => 0
+const noPreference = inListOrder
 
 describe('placeTroops', () => {
   it('places the front line first: guards, then riflemen, priests and mortarmen', () => {
@@ -67,5 +67,13 @@ describe('wholeCount', () => {
     expect(wholeCount(-1)).toBe(0)
     expect(wholeCount(NaN)).toBe(0)
     expect(wholeCount(Infinity)).toBe(0)
+  })
+})
+
+describe('inListOrder', () => {
+  it('scores every tile the same, so troops fill the list from the front', () => {
+    expect(inListOrder()).toBe(0)
+    const placed = placeTroops(troops({ guard: 2 }), 1, [{ x: 5, y: 5 }, { x: 0, y: 0 }], inListOrder)
+    expect(placed.units.map((unit) => unit.tile)).toEqual([{ x: 5, y: 5 }, { x: 0, y: 0 }])
   })
 })

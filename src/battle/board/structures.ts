@@ -63,6 +63,7 @@ function slipsPastPeople(walker: BattleUnit): boolean {
 export function structureUnit(kind: StructureKind, id: string, tile: Tile, number?: number): BattleUnit {
   const { name, hp, defense } = STRUCTURES[kind]
   return {
+    ...neverFights(),
     id,
     side: 'party',
     name: number === undefined ? name : `${name} ${number}`,
@@ -71,6 +72,16 @@ export function structureUnit(kind: StructureKind, id: string, tile: Tile, numbe
     tile,
     hp,
     maxHp: hp,
+    defense,
+  }
+}
+
+/**
+ * Everything about a structure that isn't its name, HP or defense: no MP, Divinity,
+ * attack, spells or walking, it never dodges, and it's always done for the turn.
+ */
+function neverFights(): Omit<BattleUnit, 'id' | 'side' | 'name' | 'kind' | 'structure' | 'tile' | 'hp' | 'maxHp' | 'defense'> {
+  return {
     mp: 0,
     maxMp: 0,
     divinity: 0,
@@ -78,7 +89,6 @@ export function structureUnit(kind: StructureKind, id: string, tile: Tile, numbe
     attack: 0,
     spellPower: 0,
     miraclePower: 0,
-    defense,
     resistance: 0,
     agility: 0,
     attackKind: 'physical',

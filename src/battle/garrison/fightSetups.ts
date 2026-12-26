@@ -39,7 +39,7 @@ import { ambushMap, ambushStartTiles, cartRingTiles, edgeRing, gateTiles, inside
 import { fightChallengeRating, fightLineup } from './fightLineup'
 import { tileKey, type BattleMap, type Tile } from '../grid'
 import { structureUnit } from '../board/structures'
-import { placeTroops } from './troopPlacement'
+import { inListOrder, placeTroops } from './troopPlacement'
 import { troopKindOf } from './troops'
 import { enemyUnit } from '../enemies/enemyUnits'
 import { isAlive, type BattleUnit } from '../units'
@@ -89,7 +89,7 @@ export function createAmbushBattle(setup: FightSetup): Battle {
   // The map is rolled first, then the enemies' spots: always in that order, so the same dice give the same fight.
   const map = ambushMap(setup.dice)
   // Nearest the ring first, and every kind is happy anywhere: so the guards (placed first) stand right beside a cart.
-  const placed = placeTroops(setup.troops, setup.garrisonLevel, ambushStartTiles(map), anyTileWillDo)
+  const placed = placeTroops(setup.troops, setup.garrisonLevel, ambushStartTiles(map), inListOrder)
   const enemies = enemiesOn(ambushSpawnTiles(map, setup), AMBUSH_ENEMIES, setup)
   return startFight(map, [...placed.units, ...convoyCarts(), ...enemies], placed.reserves, 'The convoy is ambushed! Protect the carts.')
 }
@@ -97,11 +97,6 @@ export function createAmbushBattle(setup: FightSetup): Battle {
 /** The convoy's carts, "Convoy cart 1" to 7, one on each tile of the ring, at full HP. */
 function convoyCarts(): BattleUnit[] {
   return cartRingTiles().map((tile, index) => structureUnit('cart', cartId(index + 1), tile, index + 1))
-}
-
-/** In an ambush, every tile scores the same, so troops simply take the next tile in the list. */
-function anyTileWillDo(): number {
-  return 0
 }
 
 /** Where an ambush's enemies start: one spot for each, spread evenly round the map's edge. */
