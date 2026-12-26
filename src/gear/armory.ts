@@ -15,6 +15,7 @@ import type { GameState } from '../core/gameState'
 import { EQUIP_SLOTS, gearInfo, gearPrice, isEquipSlot, isGearId, meetsNeeds, type EquipSlot, type GearId } from './gear'
 import { canAfford, pay } from '../economy/wallet'
 import { wornAmulet } from './amulets'
+import { removeOne } from './stash'
 
 /** Buys one item into the stash. Nothing changes if the item doesn't exist or the player can't pay. */
 export function buyGear(state: GameState, action: BuyGearAction): GameState {
@@ -107,10 +108,4 @@ function takeOff(state: GameState, adventurer: Adventurer, slots: readonly Equip
     gear[slot] = null
   }
   return { ...saveAdventurer(state, { ...adventurer, gear }), stash: [...state.stash, ...removed] }
-}
-
-/** The list with the first copy of this item taken out (there can be more than one). */
-function removeOne(stash: readonly GearId[], item: GearId): GearId[] {
-  const index = stash.indexOf(item)
-  return [...stash.slice(0, index), ...stash.slice(index + 1)]
 }

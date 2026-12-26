@@ -4,7 +4,7 @@
  * party's blanks in story text ({voters}, {voter}, {best_FAI} and friends).
  */
 import { findAdventurer, type Adventurer } from '../../heroes/adventurers'
-import { STAT_NAMES, type StatName, type Stats } from '../../heroes/stats'
+import { withStatBonus, type StatName, type Stats } from '../../heroes/stats'
 import { statsWithAmulet } from '../../gear/amulets'
 import { heroMaxHp } from '../../gear/gear'
 import type { StoryContext } from './context'
@@ -40,19 +40,10 @@ function memberOnTheQuest(adventurer: Adventurer, ctx: StoryContext): PartyMembe
   return {
     id,
     name: adventurer.name,
-    stats: withBonus(statsWithAmulet(adventurer), ctx.run.statBonus[id] ?? {}),
+    stats: withStatBonus(statsWithAmulet(adventurer), ctx.run.statBonus[id] ?? {}),
     hp: ctx.run.hp[id] ?? 0,
     maxHp: heroMaxHp(adventurer),
   }
-}
-
-/** Stats with a quest bonus added to each, never below 0. */
-function withBonus(stats: Stats, bonus: Partial<Stats>): Stats {
-  const result = { ...stats }
-  for (const name of STAT_NAMES) {
-    result[name] = Math.max(0, stats[name] + (bonus[name] ?? 0))
-  }
-  return result
 }
 
 /** The member with the highest of that stat (the first one picked wins a tie), or undefined for an empty party. */

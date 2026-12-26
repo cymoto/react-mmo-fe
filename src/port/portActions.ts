@@ -34,15 +34,10 @@ import { addSupplies, emptyResources, isEmpty, SUPPLY_KINDS, takeSupplies, type 
 import { cargoFrom, cargoValue, isWholePile } from './cargo'
 import { captainCanSail } from './captains'
 import { raidWaiting } from './navalFights'
-import { findPortShip, hours, replacePortShip, shipNames, withPortLog, type Port, type PortShip } from './port'
+import { findPortShip, hours, replacePortShip, shipNames, withPort, withPortLog, type PortShip } from './port'
 import { newTradeTrip } from './tradeTrips'
 import { canAfford, earn, pay } from '../economy/wallet'
 import type { MoneyLike } from '../economy/money'
-
-/** The state with a changed port. */
-function withPort(state: GameState, port: Port): GameState {
-  return { ...state, port }
-}
 
 /** The state after paying `price` copper, or null when the player can't afford it. */
 function paid(state: GameState, price: MoneyLike): GameState | null {

@@ -60,6 +60,13 @@ export function statTotal(stats: Stats): number {
   return STAT_NAMES.reduce((total, name) => total + stats[name], 0)
 }
 
+/** The stats with a bonus (like a quest's changes) added to each, never below 0. A stat the bonus leaves out stays as it is. */
+export function withStatBonus(stats: Stats, bonus: Partial<Stats>): Stats {
+  const result = { ...stats }
+  for (const name of STAT_NAMES) result[name] = Math.max(0, stats[name] + (bonus[name] ?? 0))
+  return result
+}
+
 /** Most damage an adventurer can take: 10, plus 3 per Toughness, 1 per Strength and 5 per level. */
 export function maxHp(stats: Stats, level: number): number {
   return HP_BASE + HP_PER_TOUGHNESS * stats.toughness + HP_PER_STRENGTH * stats.strength + HP_PER_LEVEL * level

@@ -1,7 +1,7 @@
 /**
  * The rules of the game in one place: applyAction(state, action) returns a new state.
  *
- * This file only sends each action to the rule for it; the rules themselves
+ * This file only sends each action to the rule for it (the rule book below); the rules themselves
  * live in their feature folders (economy, heroes, gear, map, port, quests, battle, mail).
  *
  * Rules here never touch React, timers, Math.random or the real clock.
@@ -12,7 +12,7 @@
 import type { Action, BattleTarget, ResumeAction, TickAction } from './actions'
 import type { GameState } from './gameState'
 import { addTestResources } from './testResources'
-import { battleCommandOf, type BattleAction, type BattleCommand } from './battleCommands'
+import { battleCommandOf, isBattleAction, type BattleAction, type BattleCommand } from './battleCommands'
 import { payAwayEarnings, payIncome } from '../economy/timePassing'
 import { buyGear, equipGear, unequipGear } from '../gear/armory'
 import { buyAmulet, equipAmulet, setAmuletPoints, unequipAmulet } from '../gear/amuletShop'
@@ -36,124 +36,117 @@ import { assignCaptain } from '../port/captains'
 
 /** Returns the state after the action. The state passed in is never changed. */
 export function applyAction(state: GameState, action: Action): GameState {
-  switch (action.type) {
-    // Time passing (economy/timePassing.ts)
-    case 'tick':
-      return afterTick(state, action)
-    case 'resume':
-      return afterResume(state, action)
-    case 'dismissAwayEarnings':
-      return { ...state, awayEarnings: null }
-    // The world map (map/mapActions.ts)
-    case 'buyBuilding':
-      return buyBuilding(state, action)
-    case 'nameKingdom':
-      return nameKingdom(state, action)
-    case 'setStockpile':
-      return setStockpile(state, action)
-    // Garrisons and their troops (map/garrison/garrisonActions.ts), and their fights (map/raids/fightBattles.ts)
-    case 'buyTroop':
-      return buyTroop(state, action)
-    case 'upgradeGarrison':
-      return upgradeGarrison(state, action)
-    case 'setEscort':
-      return setEscort(state, action)
-    case 'startFight':
-      return startFight(state, action)
-    case 'dismissFightResult':
-      return { ...state, fightResult: null }
-    // The temporary test button (testResources.ts)
-    case 'addTestResources':
-      return addTestResources(state)
-    // Your own character (heroes/playerCharacter.ts)
-    case 'createCharacter':
-      return createCharacter(state, action)
-    // The inn (heroes/inn.ts)
-    case 'hireRecruit':
-      return hireRecruit(state, action)
-    case 'dismissAdventurer':
-      return dismissAdventurer(state, action)
-    // The armory (gear/armory.ts)
-    case 'buyGear':
-      return buyGear(state, action)
-    case 'equipGear':
-      return equipGear(state, action)
-    case 'unequipGear':
-      return unequipGear(state, action)
-    // Amulets (gear/amuletShop.ts)
-    case 'buyAmulet':
-      return buyAmulet(state, action)
-    case 'equipAmulet':
-      return equipAmulet(state, action)
-    case 'setAmuletPoints':
-      return setAmuletPoints(state, action)
-    case 'unequipAmulet':
-      return unequipAmulet(state, action)
-    // The temple and barracks (heroes/temple.ts), and learning spells (heroes/spellbook.ts)
-    case 'buyAttributePoint':
-      return buyAttributePoint(state, action)
-    case 'spendAttributePoint':
-      return spendAttributePoint(state, action)
-    case 'chooseDeity':
-      return chooseDeity(state, action)
-    case 'respec':
-      return respec(state, action)
-    case 'learnSpell':
-      return learnSpell(state, action)
-    // Quests (quests/questRun.ts)
-    case 'startQuest':
-      return startQuest(state, action)
-    case 'pickChoice':
-      return pickChoice(state, action)
-    case 'continueQuest':
-      return continueQuest(state, action)
-    case 'dismissQuestResult':
-      return { ...state, questResult: null }
-    // Grid battles: every battle command goes the same way (see applyBattleAction below)
-    case 'moveUnit':
-    case 'cancelMove':
-    case 'attackUnit':
-    case 'castSpell':
-    case 'castSpellAt':
-    case 'waitUnit':
-    case 'endTurn':
-    case 'answerParry':
-      return applyBattleAction(state, action)
-    // Mail (mail/tradeOffers.ts and mail/inbox.ts)
-    case 'acceptTrade':
-      return acceptTrade(state, action)
-    case 'denyTrade':
-      return denyTrade(state, action)
-    case 'markMailRead':
-      return { ...state, mail: markAllRead(state.mail) }
-    // The port town (port/portActions.ts) and its naval fights (port/navalFightBattles.ts)
-    case 'buildPortBuilding':
-      return buildPortBuilding(state, action)
-    case 'buildWallCannon':
-      return buildWallCannon(state)
-    case 'orderShip':
-      return orderShip(state, action)
-    case 'hirePortCrew':
-      return hirePortCrew(state, action)
-    case 'crewShip':
-      return crewShip(state, action)
-    case 'assignCaptain':
-      return assignCaptain(state, action)
-    case 'startTradeTrip':
-      return startTradeTrip(state, action)
-    case 'shipStockpileHome':
-      return shipStockpileHome(state)
-    case 'startNavalFight':
-      return startNavalFight(state, action)
-    case 'navalFightCommand':
-      return navalFightCommand(state, action)
-    case 'dismissNavalFightResult':
-      return { ...state, port: { ...state.port, fightResult: null } }
-    // An action this version doesn't know (like the old switchWeapon, from before everyone had one weapon) changes nothing.
-    default:
-      return state
-  }
+  // Grid battle commands all go the same way (see applyBattleAction below).
+  if (isBattleAction(action)) return applyBattleAction(state, action)
+  const rule = ruleFor(action)
+  // An action this version doesn't know (like the old switchWeapon, from before everyone had one weapon) changes nothing.
+  return rule ? rule(state, action) : state
 }
+
+// ---------------------------------------------------------------------------
+// The rule book: which rule each action goes to
+// ---------------------------------------------------------------------------
+
+/** A rule: takes the state and one kind of action, gives back the state after it. */
+type Rule<A extends Action> = (state: GameState, action: A) => GameState
+
+/** Every action that isn't a grid battle command (those go to applyBattleAction). */
+type OtherAction = Exclude<Action, BattleAction>
+
+/**
+ * One rule for every other action type. TypeScript checks the list is whole:
+ * a new action with no rule here won't build (so it can't quietly change nothing).
+ */
+type RuleBook = { [T in OtherAction['type']]: Rule<Extract<OtherAction, { type: T }>> }
+
+/** Time passing (economy/timePassing.ts and the steps below). */
+const TIME_RULES = {
+  tick: afterTick,
+  resume: afterResume,
+  dismissAwayEarnings: (state) => ({ ...state, awayEarnings: null }),
+  // The temporary test button (testResources.ts).
+  addTestResources: (state) => addTestResources(state),
+} satisfies Partial<RuleBook>
+
+/** The world map (map/mapActions.ts), garrisons and their troops (map/garrison/garrisonActions.ts), and their fights (map/raids/fightBattles.ts). */
+const MAP_RULES = {
+  buyBuilding,
+  nameKingdom,
+  setStockpile,
+  buyTroop,
+  upgradeGarrison,
+  setEscort,
+  startFight,
+  dismissFightResult: (state) => ({ ...state, fightResult: null }),
+} satisfies Partial<RuleBook>
+
+/** Your own character (heroes/playerCharacter.ts), the inn (heroes/inn.ts), the temple and barracks (heroes/temple.ts), and spells (heroes/spellbook.ts). */
+const HERO_RULES = {
+  createCharacter,
+  hireRecruit,
+  dismissAdventurer,
+  buyAttributePoint,
+  spendAttributePoint,
+  chooseDeity,
+  respec,
+  learnSpell,
+} satisfies Partial<RuleBook>
+
+/** The armory (gear/armory.ts) and amulets (gear/amuletShop.ts). */
+const GEAR_RULES = {
+  buyGear,
+  equipGear,
+  unequipGear,
+  buyAmulet,
+  equipAmulet,
+  setAmuletPoints,
+  unequipAmulet,
+} satisfies Partial<RuleBook>
+
+/** Quests (quests/questRun.ts). */
+const QUEST_RULES = {
+  startQuest,
+  pickChoice,
+  continueQuest,
+  dismissQuestResult: (state) => ({ ...state, questResult: null }),
+} satisfies Partial<RuleBook>
+
+/** Mail (mail/tradeOffers.ts and mail/inbox.ts). */
+const MAIL_RULES = {
+  acceptTrade,
+  denyTrade,
+  markMailRead: (state) => ({ ...state, mail: markAllRead(state.mail) }),
+} satisfies Partial<RuleBook>
+
+/** The port town (port/portActions.ts, port/captains.ts) and its naval fights (port/navalFightBattles.ts). */
+const PORT_RULES = {
+  buildPortBuilding,
+  buildWallCannon: (state) => buildWallCannon(state),
+  orderShip,
+  hirePortCrew,
+  crewShip,
+  assignCaptain,
+  startTradeTrip,
+  shipStockpileHome: (state) => shipStockpileHome(state),
+  startNavalFight,
+  navalFightCommand,
+  dismissNavalFightResult: (state) => ({ ...state, port: { ...state.port, fightResult: null } }),
+} satisfies Partial<RuleBook>
+
+/** The whole rule book, every feature's rules together. */
+const RULES: RuleBook = { ...TIME_RULES, ...MAP_RULES, ...HERO_RULES, ...GEAR_RULES, ...QUEST_RULES, ...MAIL_RULES, ...PORT_RULES }
+
+/** The rule for this action, or undefined for an action type this version doesn't know. */
+function ruleFor(action: OtherAction): Rule<OtherAction> | undefined {
+  // Object.hasOwn so a saved or sent type like "toString" doesn't find a built-in object function.
+  if (!Object.hasOwn(RULES, action.type)) return undefined
+  // TypeScript can't see that the rule found by action.type takes that very action, so it's told here.
+  return RULES[action.type] as Rule<OtherAction>
+}
+
+// ---------------------------------------------------------------------------
+// The steps behind the rules above
+// ---------------------------------------------------------------------------
 
 /**
  * A tick (about once a second while the game is open): pay the kingdom's

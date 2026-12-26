@@ -44,10 +44,19 @@ export function drawSuitBody(canvas, look) {
  * knee plates, and broad steel boots.
  */
 export function drawPlateBody(canvas, look) {
-  const { main, trim } = look
-  const darker = material(tint(main.base, -0.12))
-  const lighter = material(tint(main.base, 0.1))
-  // Thick legs (greaves), knee plates with a gold rim, and broad boots (sabatons).
+  // Two more shades of the armor's colour, for the plates that sit behind and in front.
+  const plate = { ...look, darker: material(tint(look.main.base, -0.12)), lighter: material(tint(look.main.base, 0.1)) }
+  // Drawn back to front, so each part covers the one before it.
+  plateLegs(canvas, plate)
+  plateArms(canvas, plate)
+  plateSkirt(canvas, plate)
+  breastplate(canvas, plate)
+  plateBelt(canvas, plate)
+  pauldrons(canvas, plate)
+}
+
+/** Thick legs (greaves), knee plates with a gold rim, and broad boots (sabatons). */
+function plateLegs(canvas, { main, trim, darker, lighter }) {
   for (const side of [-1, 1]) {
     const x = 36 + side * 7
     canvas.rect(x - 5, 62, x + 4, 76, main)
@@ -55,7 +64,10 @@ export function drawPlateBody(canvas, look) {
     canvas.rect(x - 4, 71, x + 3, 71, trim, { edge: false })
     canvas.polygon([[x - 7, 75], [x + 6, 75], [x + 7 + side * 2, 82], [x - 8 + side * 2, 82]], darker)
   }
-  // Thick arms behind the shoulders, elbow plates, then big gauntlets with gold cuffs.
+}
+
+/** Thick arms behind the shoulders, elbow plates, then big gauntlets with gold cuffs. */
+function plateArms(canvas, { main, trim, darker, lighter }) {
   for (const side of [-1, 1]) {
     canvas.line([36 + side * 17, 50], [36 + side * 20, 63], 10, main)
     canvas.ellipse(36 + side * 18.5, 57, 5, 3.5, lighter)
@@ -63,20 +75,32 @@ export function drawPlateBody(canvas, look) {
     canvas.ellipse(36 + side * 20.5, 67, 6.5, 5.5, darker)
     canvas.dots([[36 + side * 20.5 - 3, 64], [36 + side * 20.5 - 2, 64]], '#ffffff')
   }
-  // The skirt of hip plates (the fauld): two overlapping bands under the belt.
+}
+
+/** The skirt of hip plates (the fauld): two overlapping bands under the belt. */
+function plateSkirt(canvas, { main, darker }) {
   canvas.polygon([[21, 62], [51, 62], [52, 67], [20, 67]], darker)
   canvas.polygon([[22, 58], [50, 58], [51, 64], [21, 64]], main)
-  // The broad breastplate: wider than the shoulders' gap, with a raised ridge down the middle.
+}
+
+/** The broad breastplate: wider than the shoulders' gap, with a raised ridge down the middle and a gem. */
+function breastplate(canvas, { main, gem }) {
   canvas.polygon([[21, 45], [51, 45], [54, 50], [51, 60], [21, 60], [18, 50]], main)
   canvas.line([35, 47], [35, 58], 1, { ...main, light: main.light, base: main.light, edge: main.light }, { edge: false })
   canvas.line([37, 47], [37, 58], 1, { ...main, light: main.shade, base: main.shade, edge: main.shade }, { edge: false })
-  canvas.ellipse(36, 51, 2.5, 2.5, material(look.gem), { edge: false })
+  canvas.ellipse(36, 51, 2.5, 2.5, material(gem), { edge: false })
   canvas.dots([[35, 50]], '#ffffff')
   canvas.dots([[24, 49], [25, 49], [24, 50]], '#ffffff')
-  // The gold belt and buckle.
+}
+
+/** The gold belt and buckle. */
+function plateBelt(canvas, { trim }) {
   canvas.rect(21, 58, 51, 61, trim)
   canvas.rect(33, 58, 38, 61, material(tint(trim.base, 0.3)))
-  // Big round shoulder plates on top: a lower plate peeking out, the main dome, a gold rim and a shine.
+}
+
+/** Big round shoulder plates (pauldrons) on top: a lower plate peeking out, the main dome, a gold rim and a shine. */
+function pauldrons(canvas, { main, trim, darker }) {
   for (const side of [-1, 1]) {
     const x = 36 + side * 17
     canvas.ellipse(x + side, 54, 9, 4, darker)

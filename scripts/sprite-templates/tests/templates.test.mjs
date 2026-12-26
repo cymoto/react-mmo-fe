@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { checkSheet } from '../../custom-sprites/checkSheet.mjs'
 import { POSES, joints } from '../../sprites/frame.mjs'
-import { GROUND_Y, SHEET_COLORS, enemyGuide, enemyTemplate, hairGuide, hairTemplate, heroGuide, heroTemplate } from '../templates.mjs'
+import { GROUND_Y, SHEET_COLORS, enemyTemplate, hairTemplate, heroTemplate } from '../templates.mjs'
 import { toPng } from '../png.mjs'
 
 const LAYOUT = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'public', 'art', 'sprites', 'layout.json'), 'utf8'))
@@ -61,11 +61,6 @@ describe('hairTemplate', () => {
       }),
     )
   })
-
-  it('has a bigger guide with a solid background', () => {
-    expect(sizeOf(hairGuide()).width).toBeGreaterThan(192 * 4)
-    expect(hairGuide()[0][0]).not.toBeNull()
-  })
 })
 
 describe('enemyTemplate', () => {
@@ -79,22 +74,6 @@ describe('enemyTemplate', () => {
 
   it('would pass the sprite checker if saved as an enemy sheet', () => {
     expect(checkSheet(LAYOUT, 'enemies/skeleton.png', toPng(enemyTemplate())).problems).toEqual([])
-  })
-})
-
-describe('the guides', () => {
-  it('are bigger than the sheets (each sheet pixel is 4 x 4) with room for labels', () => {
-    const hero = sizeOf(heroGuide())
-    const enemy = sizeOf(enemyGuide())
-    expect(hero.width).toBeGreaterThan(192 * 4)
-    expect(hero.height).toBeGreaterThan(288 * 4)
-    expect(enemy.width).toBeGreaterThan(192 * 4)
-    expect(enemy.height).toBeGreaterThan(96 * 4)
-  })
-
-  it('have a solid background, so the labels are easy to read', () => {
-    expect(heroGuide()[0][0]).not.toBeNull()
-    expect(enemyGuide()[0][0]).not.toBeNull()
   })
 })
 

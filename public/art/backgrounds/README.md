@@ -3,7 +3,8 @@
 Each screen (Home, Map, Inn, Quests, Mail, Barracks, Armory, Magic Academy, Temple, Info,
 Settings) shows a pixel-art scene behind its panel, dimmed so the text stays readable.
 
-The drawn ones in this folder (`<name>.svg`) come from `scripts/draw-screen-backgrounds.mjs`.
+The drawn ones in this folder (`<name>.svg`) come from `scripts/draw-screen-backgrounds.mjs`
+(each scene is in `scripts/screen-backgrounds/scenes.mjs`, the walls, floors and props they share in `pieces.mjs` there).
 Don't edit them by hand: run `node scripts/draw-screen-backgrounds.mjs` after changing the script.
 
 The code that picks each screen's picture is `src/ui/art/screenBackgrounds.ts` (and

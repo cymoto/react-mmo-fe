@@ -36,16 +36,11 @@ import { createPortRaidBattle, createSeaFightBattle, survivingFleet } from '../n
 import type { NavalBattle } from '../naval/navalBattle'
 import { isWallCannon } from '../naval/shipKinds'
 import { findNavalFight, navalFightInBattle, replaceNavalFight, withoutNavalFight, type NavalFight, type NavalFightResult } from './navalFights'
-import { withPortLog, type Port, type PortShip } from './port'
+import { withPort, withPortLog, type Port, type PortShip } from './port'
 import { hasDefense } from './portRaids'
 import { findTrip, replaceTrip, unfrozenTrip, withoutTrip } from './tradeTrips'
 
 type Outcome = NavalFightResult['result']
-
-/** The state with a changed port. */
-function withPort(state: GameState, port: Port): GameState {
-  return { ...state, port }
-}
 
 // --- Starting a battle ---
 
@@ -88,11 +83,7 @@ function withFight(state: GameState, fight: NavalFight): GameState {
 export function navalFightCommand(state: GameState, action: NavalFightCommandAction): GameState {
   const fight = findNavalFight(state.port.fights, action.fight)
   if (!fight?.battle || fight.battle.result) return state
-  const battle = runNavalCommand(fight.battle, action.command)
-  // An order that changes nothing gives back the very same battle.
-  if (battle === fight.battle) return state
-  const changed = { ...fight, battle }
-  return battle.result ? finishNavalFight(state, changed, battle.result) : withFight(state, changed)
+  return afterCommand(state, fight, runNavalCommand(fight.battle, action.command))
 }
 
 /**
@@ -102,7 +93,15 @@ export function navalFightCommand(state: GameState, action: NavalFightCommandAct
 export function boardingFightCommand(state: GameState, fightId: string, command: BattleCommand): GameState {
   const fight = findNavalFight(state.port.fights, fightId)
   if (!fight?.battle || fight.battle.result) return state
-  const battle = runBoardingCommand(fight.battle, command)
+  return afterCommand(state, fight, runBoardingCommand(fight.battle, command))
+}
+
+/**
+ * The state once a command has run on the fight's battle: the fight ends if the battle is
+ * won or lost, otherwise it goes on with the changed battle. A command that changed nothing
+ * gives back the very same battle, and then nothing changes here either.
+ */
+function afterCommand(state: GameState, fight: NavalFight, battle: NavalBattle): GameState {
   if (battle === fight.battle) return state
   const changed = { ...fight, battle }
   return battle.result ? finishNavalFight(state, changed, battle.result) : withFight(state, changed)
