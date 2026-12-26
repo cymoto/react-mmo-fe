@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { makeTestBattle } from '../../tests/testBattle'
-import type { BattleMap, Tile } from '../../grid'
-import { raiseIce } from '../../magic/iceWall'
+import { makeTestBattle } from '../../../tests/testBattle'
+import type { BattleMap, Tile } from '../../../grid'
+import { raiseIce } from '../../../magic/iceWall'
 import { chokepointToHold, findChokepoints, openSides } from '../chokepoints'
-import { makeEnemy, makePlayer, mountainLine, testMap } from './testAi'
+import { makeEnemy, makePlayer, mountainLine, testMap } from '../../tests/testAi'
 
 // Most maps here have a line of mountains down column 3 (see mountainLine), so the
 // adventurers (on the left) have to come through a gap to reach the enemies'

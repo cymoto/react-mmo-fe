@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { makeTestBattle } from '../../tests/testBattle'
+import { makeTestBattle } from '../../../tests/testBattle'
 import { chooseTarget } from '../targeting'
-import { makeEnemy, makePlayer, testMap } from './testAi'
+import { makeEnemy, makePlayer, testMap } from '../../tests/testAi'
 
 // Mira is close but healthy and can't cast. Bram is far, hurt, and a strong caster.
 const mira = makePlayer('mira', 3, 0, { hp: 20, spellPower: 0 })

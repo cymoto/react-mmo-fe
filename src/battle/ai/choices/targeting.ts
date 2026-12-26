@@ -18,16 +18,16 @@
  * - a village's gate doors: only when the enemy can reach no adventurer at
  *   all, it goes for a door it can reach, to break its way in.
  */
-import { HUNTER_DEFENSE_WEIGHT } from '../../config/ai'
-import type { Battle } from '../battleState'
-import type { BattleUnit } from '../units'
-import { isCart } from '../board/structures'
-import { livingCartsAndPlayers, livingDoors, stepCounter } from './battleView'
+import { HUNTER_DEFENSE_WEIGHT } from '../../../config/ai'
+import type { Battle } from '../../battleState'
+import type { BattleUnit } from '../../units'
+import { isCart } from '../../board/structures'
+import { livingCartsAndPlayers, livingDoors, stepCounter } from '../senses/battleView'
 import { biggerGroupFirst } from './biggestGroup'
-import { brainOf } from './brain'
-import { stepsToHitFromHere } from './pathfinding'
+import { brainOf } from '../brain'
+import { stepsToHitFromHere } from '../senses/pathfinding'
 import { compareNumbers, inOrder, type Ranking } from './ranking'
-import type { AiTag } from './tags'
+import type { AiTag } from '../tags'
 
 /** A way to sort possible targets: negative means `a` is the better target, positive means `b` is. */
 type TargetRanking = Ranking<BattleUnit>

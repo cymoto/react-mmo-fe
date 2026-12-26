@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { ENEMIES } from '../../../config/enemies'
-import { stepsToHitFromHere } from '../../ai/pathfinding'
+import { stepsToHitFromHere } from '../../ai/senses/pathfinding'
 import { makeEnemy, makePlayer, testMap } from '../../ai/tests/testAi'
 import { SeededDice } from '../../../core/random'
 import { findUnit, moveTargets } from '../../battleState'

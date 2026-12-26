@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest'
 import type { BattleMap } from '../../grid'
 import { structureUnit } from '../../board/structures'
 import { makeTestBattle } from '../../tests/testBattle'
-import { livingPlayers } from '../battleView'
+import { livingPlayers } from '../senses/battleView'
 import { decideTurn } from '../decideTurn'
-import { hasPathToHit } from '../pathfinding'
-import { chooseTarget } from '../targeting'
+import { hasPathToHit } from '../senses/pathfinding'
+import { chooseTarget } from '../choices/targeting'
 import { makeEnemy, makePlayer, testMap } from './testAi'
 
 describe('the convoy cart (an ambush)', () => {

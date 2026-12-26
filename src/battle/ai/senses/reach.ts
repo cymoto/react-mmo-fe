@@ -5,9 +5,9 @@
  * Kept in their own file because movement, shooting, healing, pathfinding
  * and chokepoints all need them, and they must all give the same answer.
  */
-import { unitAt, type Battle } from '../battleState'
-import { distance, hasLineOfSight, type BattleMap, type Tile } from '../grid'
-import type { BattleUnit } from '../units'
+import { unitAt, type Battle } from '../../battleState'
+import { distance, hasLineOfSight, type BattleMap, type Tile } from '../../grid'
+import type { BattleUnit } from '../../units'
 import { livingCartsAndPlayers } from './battleView'
 
 /**

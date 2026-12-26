@@ -2,7 +2,7 @@
  * Pathfinding for the enemy AI: how many steps a unit needs to get to a
  * tile from where it can hit a target, walking around walls and units.
  *
- * It uses breadth-first search (BFS), the same idea as battle/paths.ts:
+ * It uses breadth-first search (BFS), the same idea as src/battle/board/paths.ts:
  * start from some tiles, step to their neighbors, then their neighbors, one
  * step further each round. The first time a tile is reached is always by
  * the shortest walk. On a grid where every step costs the same, BFS finds
@@ -20,12 +20,12 @@
  * units block the way; allies can be walked past but not stood on. A flyer
  * (a drake, see ../flying.ts) flies over mountains and lakes, and can stop on them.
  */
-import { unitAt, type Battle } from '../battleState'
-import { canFly } from '../board/flying'
-import { neighbors, tileKey, type Tile } from '../grid'
-import { terrainBlocker } from '../board/paths'
-import { blocksWalkingFor } from '../board/structures'
-import type { BattleUnit } from '../units'
+import { unitAt, type Battle } from '../../battleState'
+import { canFly } from '../../board/flying'
+import { neighbors, tileKey, type Tile } from '../../grid'
+import { terrainBlocker } from '../../board/paths'
+import { blocksWalkingFor } from '../../board/structures'
+import type { BattleUnit } from '../../units'
 import { everyTile } from './battleView'
 import { canHitFrom, isFreeFor } from './reach'
 

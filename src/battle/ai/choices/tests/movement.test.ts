@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { makeTestBattle } from '../../tests/testBattle'
-import { distance } from '../../grid'
+import { makeTestBattle } from '../../../tests/testBattle'
+import { distance } from '../../../grid'
 import { endOf, safestTile, tileToAttack, tileToFlee, tileToHold, tileToKite, walkableTiles } from '../movement'
-import { makeEnemy, makePlayer, mapWithGaps, testMap } from './testAi'
+import { makeEnemy, makePlayer, mapWithGaps, testMap } from '../../tests/testAi'
 
 describe('walkableTiles', () => {
   it('includes the tile the unit stands on, and every tile within its move range', () => {

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { makeTestBattle } from '../../tests/testBattle'
-import { distance, type Tile } from '../../grid'
-import { decideTurn } from '../decideTurn'
+import { makeTestBattle } from '../../../tests/testBattle'
+import { distance, type Tile } from '../../../grid'
+import { decideTurn } from '../../decideTurn'
 import { behindGuardianTest, meleeReach } from '../shooterSafety'
-import { makeEnemy, makePlayer, testMap } from './testAi'
+import { makeEnemy, makePlayer, testMap } from '../../tests/testAi'
 
 describe('a ranged enemy (shooting)', () => {
   it('stays put and shoots when an adventurer is already in range', () => {

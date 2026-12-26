@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { structureUnit } from '../../board/structures'
-import { makeTestBattle } from '../../tests/testBattle'
+import { structureUnit } from '../../../board/structures'
+import { makeTestBattle } from '../../../tests/testBattle'
 import {
   everyTile,
   isRanged,
@@ -13,7 +13,7 @@ import {
   stepCounter,
   stepsToNearestPlayer,
 } from '../battleView'
-import { makeEnemy, makePlayer, mapWithGaps, testMap } from './testAi'
+import { makeEnemy, makePlayer, mapWithGaps, testMap } from '../../tests/testAi'
 
 const ids = (units: { id: string }[]) => units.map((unit) => unit.id)
 

@@ -19,13 +19,13 @@
  * compared one by one (like sorting words letter by letter). Lower is better.
  * The two "is it safe?" questions (c and d) are answered in shooterSafety.ts.
  */
-import type { Battle } from '../battleState'
-import { distance, tileKey, type Tile } from '../grid'
-import type { BattleUnit } from '../units'
-import { livingPlayers } from './battleView'
+import type { Battle } from '../../battleState'
+import { distance, tileKey, type Tile } from '../../grid'
+import type { BattleUnit } from '../../units'
+import { livingPlayers } from '../senses/battleView'
 import { endOf, tileToAttack, walkablePaths, type Path } from './movement'
 import { compareScoreLists } from './ranking'
-import { canHitFrom, canShootSomeoneFrom } from './reach'
+import { canHitFrom, canShootSomeoneFrom } from '../senses/reach'
 import { behindGuardianTest, meleeReach } from './shooterSafety'
 
 /** The tile this ranged unit should end its walk on this turn. */

@@ -7,9 +7,9 @@ import type { BreathDirection } from '../abilities/flameBreath'
 import type { Tile } from '../grid'
 import type { SpellId } from '../magic/spells'
 import type { BattleUnit } from '../units'
-import { livingPlayers } from './battleView'
+import { livingPlayers } from './senses/battleView'
 import type { AiMode } from './brain'
-import { canHitFrom } from './reach'
+import { canHitFrom } from './senses/reach'
 
 export interface AiPlan {
   /** The mode the enemy acted in. The battle saves it on the enemy for next turn. */

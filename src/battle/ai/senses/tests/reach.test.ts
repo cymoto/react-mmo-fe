@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { structureUnit } from '../../board/structures'
-import { makeTestBattle } from '../../tests/testBattle'
+import { structureUnit } from '../../../board/structures'
+import { makeTestBattle } from '../../../tests/testBattle'
 import { canHitFrom, canShootSomeoneFrom, isFreeFor, isWithinAttackRange } from '../reach'
-import { makeEnemy, makePlayer, testMap } from './testAi'
+import { makeEnemy, makePlayer, testMap } from '../../tests/testAi'
 
 const hero = makePlayer('a1', 0, 0)
 

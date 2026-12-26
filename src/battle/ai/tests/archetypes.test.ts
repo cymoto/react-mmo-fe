@@ -12,7 +12,7 @@ import { bossUnit, enemyUnit } from '../../enemies/enemyUnits'
 import type { BattleUnit } from '../../units'
 import { decideTurn } from '../decideTurn'
 import { nextMode } from '../stateMachine'
-import { chooseTarget } from '../targeting'
+import { chooseTarget } from '../choices/targeting'
 import { makePlayer, mapWithGaps } from './testAi'
 
 /** An enemy of a kind from enemies.ts, standing on a tile. */

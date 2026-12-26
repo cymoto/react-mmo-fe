@@ -21,11 +21,11 @@
  *
  * Everything here is pure: it only reads the map and the units.
  */
-import { CHOKEPOINT_MAX_OPEN_SIDES, CHOKEPOINT_MIN_DETOUR } from '../../config/ai'
-import type { Battle } from '../battleState'
-import { isBlocked, neighbors, sameTile, tileKey, type BattleMap, type Tile } from '../grid'
-import { stepsToEverywhere } from '../board/paths'
-import type { BattleUnit } from '../units'
+import { CHOKEPOINT_MAX_OPEN_SIDES, CHOKEPOINT_MIN_DETOUR } from '../../../config/ai'
+import type { Battle } from '../../battleState'
+import { isBlocked, neighbors, sameTile, tileKey, type BattleMap, type Tile } from '../../grid'
+import { stepsToEverywhere } from '../../board/paths'
+import type { BattleUnit } from '../../units'
 import { everyTile, livingPlayers, protectedAllies, stepCounter } from './battleView'
 import { isFreeFor } from './reach'
 

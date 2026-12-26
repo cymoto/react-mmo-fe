@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { makeTestBattle } from '../../tests/testBattle'
+import { makeTestBattle } from '../../../tests/testBattle'
 import { stepsToHit, stepsToHitFromHere } from '../pathfinding'
-import { makeEnemy, makePlayer, testMap } from './testAi'
+import { makeEnemy, makePlayer, testMap } from '../../tests/testAi'
 
 const target = makePlayer('a1', 0, 0)
 

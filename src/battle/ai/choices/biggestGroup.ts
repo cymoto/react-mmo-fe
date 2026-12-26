@@ -16,15 +16,15 @@
  *
  * A dragon that's asleep (a sentry waiting) or running away doesn't use it.
  */
-import type { Battle } from '../battleState'
-import { FLAME_BREATH_MIN_TARGETS } from '../../config/dragon'
-import { BREATH_DIRECTIONS, breathTargets, type BreathDirection } from '../abilities/flameBreath'
-import type { Tile } from '../grid'
-import type { BattleUnit } from '../units'
-import { livingPlayers, stepCounter } from './battleView'
-import type { AiMode } from './brain'
+import type { Battle } from '../../battleState'
+import { FLAME_BREATH_MIN_TARGETS } from '../../../config/dragon'
+import { BREATH_DIRECTIONS, breathTargets, type BreathDirection } from '../../abilities/flameBreath'
+import type { Tile } from '../../grid'
+import type { BattleUnit } from '../../units'
+import { livingPlayers, stepCounter } from '../senses/battleView'
+import type { AiMode } from '../brain'
 import { endOf, tileToAttack, walkablePaths, type Path } from './movement'
-import { walkThenHit, type AiPlan } from './plan'
+import { walkThenHit, type AiPlan } from '../plan'
 import { compareNumbers, inOrder, type Ranking } from './ranking'
 
 /** One place the dragon could breathe from: the walk there, which way it breathes, and how many heroes it would catch. */

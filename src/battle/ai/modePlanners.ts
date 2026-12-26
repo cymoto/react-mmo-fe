@@ -9,13 +9,13 @@
 import type { Battle } from '../battleState'
 import type { Tile } from '../grid'
 import type { BattleUnit } from '../units'
-import { livingPlayers, protectedAllies, stepCounter, stepsToNearestPlayer } from './battleView'
+import { livingPlayers, protectedAllies, stepCounter, stepsToNearestPlayer } from './senses/battleView'
 import type { AiMode } from './brain'
-import { chokepointToHold } from './chokepoints'
-import { tileToAttack, tileToFlee, tileToGuard, tileToHold, tileToKite } from './movement'
+import { chokepointToHold } from './senses/chokepoints'
+import { tileToAttack, tileToFlee, tileToGuard, tileToHold, tileToKite } from './choices/movement'
 import { stayPut, walkThenHit, type AiPlan } from './plan'
-import { tileToShoot } from './shooting'
-import { chooseTarget } from './targeting'
+import { tileToShoot } from './choices/shooting'
+import { chooseTarget } from './choices/targeting'
 
 /** Turns the battle into a plan. `moveRange` is how far the enemy may walk this turn. */
 export type Planner = (battle: Battle, unit: BattleUnit, moveRange: number) => AiPlan

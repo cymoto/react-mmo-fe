@@ -15,7 +15,7 @@
  * Barrier still takes some off. The dragon's own side is never burned.
  *
  * Which side it breathes to, and where it walks first, is the AI's choice
- * (see src/battle/ai/biggestGroup.ts).
+ * (see src/battle/ai/choices/biggestGroup.ts).
  */
 import { blockDamage } from '../statusEffects/barrier'
 import type { SeededDice } from '../../core/random'

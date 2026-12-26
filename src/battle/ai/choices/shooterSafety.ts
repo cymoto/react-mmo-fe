@@ -7,12 +7,12 @@
  * Both are worked out once per turn and give back a quick test, because the
  * shooter asks them about every tile it could walk to.
  */
-import { BEHIND_GUARDIAN_MAX_STEPS } from '../../config/ai'
-import { moveTargets, type Battle } from '../battleState'
-import { neighbors, tileKey, type Tile } from '../grid'
-import type { BattleUnit } from '../units'
-import { livingAllies, livingPlayers, stepCounter } from './battleView'
-import { hasTag } from './brain'
+import { BEHIND_GUARDIAN_MAX_STEPS } from '../../../config/ai'
+import { moveTargets, type Battle } from '../../battleState'
+import { neighbors, tileKey, type Tile } from '../../grid'
+import type { BattleUnit } from '../../units'
+import { livingAllies, livingPlayers, stepCounter } from '../senses/battleView'
+import { hasTag } from '../brain'
 import { endOf } from './movement'
 
 /** Counts steps from one fixed tile to any tile (see stepCounter in battleView.ts). */

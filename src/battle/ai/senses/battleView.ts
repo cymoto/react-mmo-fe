@@ -3,12 +3,12 @@
  * fights from a distance, and how many steps apart things are. Kept here so
  * the other AI files read simply.
  */
-import { livingFighters, livingUnits, type Battle } from '../battleState'
-import { tileKey, type BattleMap, type Tile } from '../grid'
-import { stepsToEverywhere } from '../board/paths'
-import { isCart, isDoor } from '../board/structures'
-import type { BattleUnit } from '../units'
-import { hasTag } from './brain'
+import { livingFighters, livingUnits, type Battle } from '../../battleState'
+import { tileKey, type BattleMap, type Tile } from '../../grid'
+import { stepsToEverywhere } from '../../board/paths'
+import { isCart, isDoor } from '../../board/structures'
+import type { BattleUnit } from '../../units'
+import { hasTag } from '../brain'
 
 /**
  * The adventurers (or troops) still standing: the units human players control.

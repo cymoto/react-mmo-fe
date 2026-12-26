@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest'
 import { moveTargets } from '../../battleState'
 import { tileKey } from '../../grid'
-import { stepsToHitFromHere } from '../../ai/pathfinding'
+import { stepsToHitFromHere } from '../../ai/senses/pathfinding'
 import { blocksWalkingFor, structureUnit } from '../structures'
 import { makeTestBattle } from '../../tests/testBattle'
 import { makeTestUnit } from '../../tests/testUnit'

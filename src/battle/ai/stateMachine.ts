@@ -23,9 +23,9 @@ import { REST_SAFE_STEPS } from '../../config/restHeal'
 import type { Battle } from '../battleState'
 import { distance } from '../grid'
 import type { BattleUnit } from '../units'
-import { isRanged, livingPlayers, protectedAllies, stepCounter, stepsToNearestPlayer } from './battleView'
+import { isRanged, livingPlayers, protectedAllies, stepCounter, stepsToNearestPlayer } from './senses/battleView'
 import { brainOf, hasTag, type AiMode } from './brain'
-import { chokepointToHold } from './chokepoints'
+import { chokepointToHold } from './senses/chokepoints'
 
 /** One way an enemy can behave, and when it applies. */
 export interface ModeRule {

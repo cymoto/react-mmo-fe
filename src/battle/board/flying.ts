@@ -5,7 +5,7 @@
  * The other side's units still block its way, as they do for walkers.
  *
  * The walking rules that use this are in paths.ts (findReachable,
- * terrainBlocker) and ai/pathfinding.ts. Battles saved before flying don't
+ * terrainBlocker) and ai/senses/pathfinding.ts. Battles saved before flying don't
  * have the `flies` field, which counts as "doesn't fly".
  */
 import type { BattleUnit } from '../units'

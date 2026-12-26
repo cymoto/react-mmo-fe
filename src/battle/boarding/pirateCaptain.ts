@@ -17,8 +17,8 @@
  */
 import type { SeededDice } from '../../core/random'
 import { findUnit, replaceUnit, type Battle } from '../battleState'
-import { livingCartsAndPlayers } from '../ai/battleView'
-import { canHitFrom } from '../ai/reach'
+import { livingCartsAndPlayers } from '../ai/senses/battleView'
+import { canHitFrom } from '../ai/senses/reach'
 import { strike } from '../attacks/strike'
 import { distance } from '../grid'
 import type { BattleUnit } from '../units'

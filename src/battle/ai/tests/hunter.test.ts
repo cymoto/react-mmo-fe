@@ -8,7 +8,7 @@ import { HUNTER_DEFENSE_WEIGHT } from '../../../config/ai'
 import { structureUnit } from '../../board/structures'
 import { makeTestBattle } from '../../tests/testBattle'
 import { decideTurn } from '../decideTurn'
-import { chooseTarget, huntScore } from '../targeting'
+import { chooseTarget, huntScore } from '../choices/targeting'
 import { makeEnemy, makePlayer, testMap } from './testAi'
 
 const hunterAt = (x: number, y: number) => makeEnemy('e1', x, y, ['hunter'])

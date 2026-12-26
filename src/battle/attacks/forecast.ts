@@ -32,6 +32,7 @@ function canBeDodged(attacker: BattleUnit, move: 'attack' | SpellId): boolean {
   return move === 'attack' && attacker.attackKind === 'physical'
 }
 
+/** A chance from 0 to 1 as a whole percent: 0.255 becomes 26. */
 function toPercent(chance: number): number {
   return Math.round(chance * 100)
 }

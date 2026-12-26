@@ -7,11 +7,11 @@
  * the spell, and it can walk to a tile in the spell's range this turn. Of
  * those tiles it picks the one furthest from the adventurers, to stay safe.
  */
-import type { Battle } from '../battleState'
-import { distance, hasLineOfSight, type Tile } from '../grid'
-import { SPELLS, type SpellId } from '../magic/spells'
-import type { BattleUnit } from '../units'
-import { livingAllies } from './battleView'
+import type { Battle } from '../../battleState'
+import { distance, hasLineOfSight, type Tile } from '../../grid'
+import { SPELLS, type SpellId } from '../../magic/spells'
+import type { BattleUnit } from '../../units'
+import { livingAllies } from '../senses/battleView'
 import { safestTile, walkableTiles } from './movement'
 
 /** An ally counts as badly hurt below this share of their max HP. A first guess. */

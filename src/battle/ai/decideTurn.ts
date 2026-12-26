@@ -18,15 +18,15 @@
 import { findUnit, type Battle } from '../battleState'
 import { sameTile } from '../grid'
 import type { BattleUnit } from '../units'
-import { livingPlayers } from './battleView'
-import { breathPlan } from './biggestGroup'
+import { livingPlayers } from './senses/battleView'
+import { breathPlan } from './choices/biggestGroup'
 import { brainOf, type AiMode } from './brain'
-import { planHeal } from './healing'
+import { planHeal } from './choices/healing'
 import { PLANNERS } from './modePlanners'
 import { holdFire, stayPut, walkThenHit, type AiPlan } from './plan'
-import { canShootSomeoneFrom } from './reach'
+import { canShootSomeoneFrom } from './senses/reach'
 import { nextMode } from './stateMachine'
-import { chooseTarget } from './targeting'
+import { chooseTarget } from './choices/targeting'
 
 // The plan type lives in plan.ts; other files import it from here.
 export type { AiPlan }

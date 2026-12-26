@@ -6,13 +6,13 @@
  * path, and picks the best. Lower scores are better. On a tie it takes the
  * path with fewer steps.
  */
-import { moveTargets, type Battle } from '../battleState'
-import type { Tile } from '../grid'
-import type { BattleUnit } from '../units'
-import { nearestPlayerCounter, stepCounter } from './battleView'
-import { stepsToHit } from './pathfinding'
+import { moveTargets, type Battle } from '../../battleState'
+import type { Tile } from '../../grid'
+import type { BattleUnit } from '../../units'
+import { nearestPlayerCounter, stepCounter } from '../senses/battleView'
+import { stepsToHit } from '../senses/pathfinding'
 import { compareNumbers } from './ranking'
-import { canHitFrom } from './reach'
+import { canHitFrom } from '../senses/reach'
 
 /** A walk from the unit's tile: the first tile is where it stands now, the last is where it stops. */
 export type Path = Tile[]

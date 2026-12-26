@@ -26,8 +26,8 @@ import { withDamageTaken } from '../hitPoints'
 import { withChangesScene } from '../scenes/scenes'
 import { strike } from '../attacks/strike'
 import type { BattleUnit } from '../units'
-import { livingCartsAndPlayers } from '../ai/battleView'
-import { canHitFrom } from '../ai/reach'
+import { livingCartsAndPlayers } from '../ai/senses/battleView'
+import { canHitFrom } from '../ai/senses/reach'
 
 /** The fight scene's words for the flamethrower ("Dr Warmachine sprays flame"). The effect is picked by them (src/config/effects.ts). */
 export const FLAME_ACTION = 'sprays flame'
