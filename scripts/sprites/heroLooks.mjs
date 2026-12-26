@@ -33,6 +33,7 @@ export const HAIR_STYLES = {
 export const HAIR_COLORS = {
   pink: { color: '#f28cc0', shade: '#cc5f98' },
   teal: { color: '#2dd4bf', shade: '#0f9488' },
+  blue: { color: '#3b82f6', shade: '#1d4ed8' },
   red: { color: '#d6402f', shade: '#a12a1e' },
   brown: { color: '#7a4a2a', shade: '#5b3520' },
   black: { color: '#2a2630', shade: '#16131b' },

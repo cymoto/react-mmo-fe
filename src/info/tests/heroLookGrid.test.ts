@@ -8,10 +8,10 @@ describe('heroLookGrid', () => {
     expect(heroLookGrid('female', 'pale').map((row) => row.style)).toEqual(hairStylesFor('female'))
   })
 
-  it('has one cell per hair color in every row: 21 looks for men, 35 for women', () => {
+  it('has one cell per hair color in every row: 24 looks for men, 40 for women (8 colors)', () => {
     for (const row of heroLookGrid('female', 'tan')) expect(row.cells.map((cell) => cell.color)).toEqual(HAIR_COLOR_IDS)
-    expect(heroLookGrid('male', 'tan').flatMap((row) => row.cells)).toHaveLength(21)
-    expect(heroLookGrid('female', 'tan').flatMap((row) => row.cells)).toHaveLength(35)
+    expect(heroLookGrid('male', 'tan').flatMap((row) => row.cells)).toHaveLength(24)
+    expect(heroLookGrid('female', 'tan').flatMap((row) => row.cells)).toHaveLength(40)
   })
 
   it('every cell is the look for its gender, skin, row style and column color', () => {

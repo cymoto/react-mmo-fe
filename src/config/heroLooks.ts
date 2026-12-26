@@ -65,6 +65,8 @@ export function hairStylesFor(gender: HeroGender): HairStyle[] {
 export const HAIR_COLORS = {
   pink: { name: 'Pink', color: '#f28cc0', shade: '#cc5f98' },
   teal: { name: 'Teal', color: '#2dd4bf', shade: '#0f9488' },
+  // n asked for blue too (Dec 26).
+  blue: { name: 'Blue', color: '#3b82f6', shade: '#1d4ed8' },
   red: { name: 'Red', color: '#d6402f', shade: '#a12a1e' },
   brown: { name: 'Brown', color: '#7a4a2a', shade: '#5b3520' },
   black: { name: 'Black', color: '#2a2630', shade: '#16131b' },

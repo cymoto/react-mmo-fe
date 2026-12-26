@@ -52,3 +52,11 @@ describe('isHeroLook', () => {
     expect(isHeroLook('pretty')).toBe(false)
   })
 })
+
+describe('blue hair (n asked, Dec 26)', () => {
+  it('is a hair color the character maker offers and the inn can roll', () => {
+    expect(HAIR_COLOR_IDS).toContain('blue')
+    const seen = new Set(Array.from({ length: 400 }, (_, seed) => rollHeroLook(new SeededDice(seed + 1)).hairColor))
+    expect(seen.has('blue')).toBe(true)
+  })
+})

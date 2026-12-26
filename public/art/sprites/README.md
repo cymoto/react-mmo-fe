@@ -55,7 +55,7 @@ at all times"), so they're stacked from their own sheets:
 | 4 (top) | `weapons/<id>.png` | The same weapon sheets everyone uses. |
 
 Hair styles: `short`, `spiky`, `flattop` (men) and `ponytail`, `braid`, `bob`, `middle-part`, `long`
-(women). Colors: `pink`, `teal`, `red`, `brown`, `black`, `white`, `blonde`. So a woman with
+(women). Colors: `pink`, `teal`, `blue`, `red`, `brown`, `black`, `white`, `blonde`. So a woman with
 a teal bob is `hair/bob-teal.png`. The looks themselves (and their colors) are in
 [`src/config/heroLooks.ts`](../../../src/config/heroLooks.ts); the inn picks one for each new hero.
 Troops and bandits keep `body.png` and `armor/<id>.png`, helmets and hoods included.
