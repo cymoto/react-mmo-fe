@@ -17,7 +17,7 @@ The code is split by feature. Every folder but `src/ui/` holds game rules as pla
 
 | Folder | What's in it |
 | --- | --- |
-| `src/core/` | The game state, `applyAction(state, action)` (every change goes through it; time comes in as `{ type: 'tick', now, player }`), the seeded dice (`random.ts`), `actions/` (the action types, one file per kind) and `saving/` (`saveFormat.ts`, `cloudSave.ts`, and `saveUpgrades.ts`, which brings saves from version 34 on up to date, one file a version in `saveUpgrades/`) |
+| `src/core/` | The game state, `applyAction(state, action)` (every change goes through it, sent to its feature's rule by the rule book in `applyAction.ts`, battle commands by `battleCommands.ts`; time comes in as `{ type: 'tick', now, player }`), the seeded dice (`random.ts`), `actions/` (the action types, one file per kind) and `saving/` (`saveFormat.ts`, `cloudSave.ts`, and `saveUpgrades.ts`, which brings saves from version 34 on up to date, one file a version in `saveUpgrades/`) |
 | `src/economy/` | Money (copper up to red diamond) and the wallet, income, time passing and troop upkeep |
 | `src/heroes/` | Adventurers, your own character (`playerCharacter.ts`), their looks (`heroLook.ts`), stats, levels, the inn, the temple (deities, attribute points) and learning spells |
 | `src/gear/` | Weapons, armor and amulets, the armory, loadouts and the store sections |
