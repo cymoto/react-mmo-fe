@@ -15,15 +15,22 @@
  * `forHeroes` means heroes can wear it, so it also gets a hero sheet (hero-armor/<id>.png)
  * drawn with `{ headCover: false }`: no great helm, only the neck guard, so the hero's face and hair show.
  * scripts/draw-sprite-sheets.mjs finds every file in this folder by itself.
+ *
+ * Tiers (`options.tier`): the plates' rims (the neck rim, the belt, the shoulder
+ * plates' rims, the gorget's rim and the helm's crest and band) take the tier's
+ * colour, Copper's too (they used to be gold on every plate). The buckle is the tier's
+ * metal on Copper to Gold; on gem tiers it's steel with a gem in it, and small
+ * gems are set into the breastplate's ridge and each shoulder plate.
  */
 import { bend, joints, material, tintMat } from '../frame.mjs'
 import { drawInBodyOrder } from './parts/layers.mjs'
+import { buckleIn } from './parts/tierLook.mjs'
+import { edgeMaterial, setGems, tierOf } from '../tierParts.mjs'
 
 export const id = 'plate-armor'
 export const forHeroes = true
 
 const STEEL = material('#b8c0cc')
-const TRIM = material('#d4a72c')
 // The front arm is a shade darker than the breastplate, so it shows up against it.
 const FRONT_ARM = material('#8f99a8')
 const BACK_LIMBS = tintMat(STEEL, -0.15)
@@ -31,22 +38,25 @@ const VISOR = material('#1b1f2a')
 const EYE_GLINT = '#7dd3fc'
 const SHINE = '#ffffff'
 
-export function draw(canvas, pose, row, { headCover = true } = {}) {
+export function draw(canvas, pose, row, options = {}) {
+  const { headCover = true } = options
+  const tier = tierOf(options)
+  const trim = edgeMaterial(tier)
   const j = joints(pose)
   drawInBodyOrder(pose, {
     backLeg: () => plateLeg(canvas, j.backHip, pose.feet[1], BACK_LIMBS),
     backArm: () => {
       plateArm(canvas, j.backShoulder, pose.back, BACK_LIMBS)
-      pauldron(canvas, [j.backShoulder[0] - 2, j.backShoulder[1]], BACK_LIMBS)
+      pauldron(canvas, [j.backShoulder[0] - 2, j.backShoulder[1]], BACK_LIMBS, trim, tier)
     },
-    chest: () => breastplate(canvas, pose.bob),
+    chest: () => breastplate(canvas, pose.bob, trim, tier),
     frontLeg: () => plateLeg(canvas, j.frontHip, pose.feet[0], STEEL),
     frontArm: () => {
       plateArm(canvas, [j.frontShoulder[0], j.frontShoulder[1] + 2], pose.front, FRONT_ARM)
       // A little lighter than the breastplate, so it stands out in front of it.
-      pauldron(canvas, [j.frontShoulder[0] + 2, j.frontShoulder[1]], tintMat(STEEL, 0.15))
+      pauldron(canvas, [j.frontShoulder[0] + 2, j.frontShoulder[1]], tintMat(STEEL, 0.15), trim, tier)
     },
-    head: () => (headCover ? greatHelm(canvas, j.head) : openGorget(canvas, j.head)),
+    head: () => (headCover ? greatHelm(canvas, j.head, trim) : openGorget(canvas, j.head, trim)),
   })
 }
 
@@ -57,10 +67,10 @@ function flat(color) {
 
 /**
  * The breastplate: wider than the body on each side, so it looks broad and
- * heavy, with a raised ridge down the middle catching the light, a gold rim at
- * the neck, a gold belt, and two overlapping hip plates under it.
+ * heavy, with a raised ridge down the middle catching the light, a rim at the
+ * neck, a belt (both in `trim`, the tier's colour), and two overlapping hip plates under it.
  */
-function breastplate(canvas, bob) {
+function breastplate(canvas, bob, trim, tier) {
   const y = (dy) => dy + bob
   // Hip plates first, so the breastplate's bottom edge overlaps them.
   canvas.polygon([[16, y(34)], [31, y(34)], [31, y(37)], [16, y(37)]], tintMat(STEEL, -0.1))
@@ -70,20 +80,22 @@ function breastplate(canvas, bob) {
   // The raised ridge down the middle: a light line beside a dark one.
   canvas.rect(24, y(24), 24, y(30), flat(STEEL.light), { edge: false })
   canvas.rect(25, y(24), 25, y(30), flat(STEEL.shade), { edge: false })
-  // Gold rim at the neck, and a gold belt with a buckle.
-  canvas.rect(18, y(22), 29, y(23), TRIM, { edge: false })
-  canvas.rect(16, y(31), 31, y(32), TRIM, { edge: false })
-  canvas.rect(23, y(31), 25, y(32), material('#f0d070'), { edge: false })
+  // The rim at the neck, and the belt with a buckle (the tier's metal, or steel holding a gem on gem tiers).
+  canvas.rect(18, y(22), 29, y(23), trim, { edge: false })
+  canvas.rect(16, y(31), 31, y(32), trim, { edge: false })
+  canvas.rect(23, y(31), 25, y(32), material(buckleIn(tier).light), { edge: false })
+  setGems(canvas, [[24, y(31)], [24, y(27)]], tier)
   // A glint on the upper left of the chest.
   canvas.dots([[18, y(25)], [19, y(25)], [18, y(26)]], SHINE)
 }
 
-/** A big rounded shoulder plate with a second plate (a lame) peeking out under it, and a gold rim. */
-function pauldron(canvas, [x, y], mat) {
+/** A big rounded shoulder plate with a second plate (a lame) peeking out under it, a rim in `trim`, and a gem on gem tiers. */
+function pauldron(canvas, [x, y], mat, trim, tier) {
   canvas.ellipse(x, y + 4, 5, 2.5, tintMat(mat, -0.15))
   canvas.ellipse(x, y + 0.5, 6.5, 4.5, mat)
-  canvas.rect(x - 4, y + 3, x + 3, y + 3, TRIM, { edge: false })
+  canvas.rect(x - 4, y + 3, x + 3, y + 3, trim, { edge: false })
   canvas.dots([[x - 3, y - 2], [x - 2, y - 2], [x - 3, y - 1]], mat.light)
+  setGems(canvas, [[x, y + 1]], tier)
 }
 
 /** A thick armored arm: a plate on the upper arm, an elbow plate, a forearm plate and a big gauntlet. */
@@ -117,30 +129,30 @@ function sabaton(canvas, [x, y], mat) {
 }
 
 /**
- * The great helm: a round dome bigger than the head, a gold crest along the
- * top, a dark visor slit with a glint of eyes, and a steel
+ * The great helm: a round dome bigger than the head, a crest along the top
+ * (in `trim`), a dark visor slit with a glint of eyes, and a steel
  * neck guard (gorget) that sits on the shoulders.
  */
-function greatHelm(canvas, [hx, hy]) {
+function greatHelm(canvas, [hx, hy], trim) {
   // The neck guard, under the dome.
   canvas.polygon([[hx - 8, hy + 7], [hx + 8, hy + 7], [hx + 9, hy + 11], [hx - 9, hy + 11]], tintMat(STEEL, -0.1))
   canvas.ellipse(hx, hy, 10.5, 10, STEEL)
-  // The crest: a gold ridge over the top, front to back.
-  canvas.polygon([[hx - 6, hy - 9], [hx - 1, hy - 13], [hx + 4, hy - 12], [hx + 2, hy - 9]], TRIM)
+  // The crest: a ridge over the top, front to back.
+  canvas.polygon([[hx - 6, hy - 9], [hx - 1, hy - 13], [hx + 4, hy - 12], [hx + 2, hy - 9]], trim)
   // The visor slit, with two glints of eyes in the dark.
   canvas.rect(hx + 1, hy, hx + 10, hy + 1, VISOR, { edge: false })
   canvas.dots([[hx + 5, hy], [hx + 8, hy]], EYE_GLINT)
-  // A gold band round the bottom rim of the dome.
-  canvas.rect(hx - 9, hy + 6, hx + 9, hy + 6, TRIM, { edge: false })
+  // A band round the bottom rim of the dome.
+  canvas.rect(hx - 9, hy + 6, hx + 9, hy + 6, trim, { edge: false })
   // A shine on the top left of the dome.
   canvas.dots([[hx - 6, hy - 6], [hx - 5, hy - 6], [hx - 6, hy - 5], [hx - 7, hy - 4]], SHINE)
 }
 
 /**
  * The neck guard (gorget) alone, for the heroes' plate (no helm): sat a little lower
- * than under the helm so it stops under the chin, with a gold rim along its top.
+ * than under the helm so it stops under the chin, with a rim (in `trim`) along its top.
  */
-function openGorget(canvas, [hx, hy]) {
+function openGorget(canvas, [hx, hy], trim) {
   canvas.polygon([[hx - 8, hy + 8.5], [hx + 8, hy + 8.5], [hx + 9.5, hy + 11], [hx - 9.5, hy + 11]], tintMat(STEEL, -0.1))
-  canvas.rect(hx - 7, hy + 9, hx + 7, hy + 9, TRIM, { edge: false })
+  canvas.rect(hx - 7, hy + 9, hx + 7, hy + 9, trim, { edge: false })
 }

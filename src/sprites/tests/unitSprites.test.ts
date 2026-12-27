@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { makeTestUnit } from '../../battle/tests/testUnit'
 import { DEFAULT_HERO_LOOK, type HeroLook } from '../../heroes/heroLook'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
-import { GEAR_TIER_COLORS } from '../../config/gearTiers'
 import { adventurerLayers, attackRowFor, heroLayers, isDrawnFacingRight, portraitLayers, spriteLayersFor, unitPortraitLayers } from '../unitSprites'
 
 const weaponRows = { 'short-sword': 'swing', 'hunting-bow': 'shoot-bow', musket: 'shoot-gun', 'oak-staff': 'cast' }
@@ -20,19 +19,28 @@ describe('spriteLayersFor', () => {
     ])
   })
 
-  it('draws tiered gear with its plain sheet, tinted in the tier color', () => {
+  it("draws tiered gear from that tier's own sheet (its tips, edges and trim are drawn in the tier's color)", () => {
     const hero = makeTestUnit({ weapon: 'short-sword@gold', look: LOOK })
     expect(spriteLayersFor(hero, 'plate-armor@sapphire')).toEqual([
       { kind: 'body', id: 'female-brown' },
-      { kind: 'heroArmor', id: 'plate-armor', tint: GEAR_TIER_COLORS.sapphire },
+      { kind: 'heroArmor', id: 'plate-armor@sapphire' },
       { kind: 'hair', id: 'bob-teal' },
-      { kind: 'weapons', id: 'short-sword', tint: GEAR_TIER_COLORS.gold },
+      { kind: 'weapons', id: 'short-sword@gold' },
     ])
   })
 
-  it('never tints copper gear', () => {
-    const layers = heroLayers(LOOK, 'plate-armor', 'short-sword')
+  it('never tints a layer: the tier is in the sheet itself', () => {
+    const layers = heroLayers(LOOK, 'plate-armor@ruby', 'dagger@onyx')
     expect(layers.every((layer) => !('tint' in layer))).toBe(true)
+  })
+
+  it('draws tiered armor on a troop from its plain sheet (helmeted armor has no tier sheets)', () => {
+    const guard = makeTestUnit({ kind: 'guard', weapon: 'musket@silver', outfit: { armor: 'plate-armor', weapon: 'musket' } })
+    expect(spriteLayersFor(guard, 'plate-armor@silver')).toEqual([
+      { kind: 'body' },
+      { kind: 'armor', id: 'plate-armor' },
+      { kind: 'weapons', id: 'musket@silver' },
+    ])
   })
 
   it('leaves out the armor or weapon a hero has none of, but never their body or hair', () => {

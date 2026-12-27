@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { expectedSize, pngSize } from '../../custom-sprites/checkSheet.mjs'
 import { fromPng, toPng } from '../png.mjs'
 import { SHEET_COLORS } from '../templates.mjs'
+import { tierSheets } from '../../sprites/tierSheets.mjs'
 import {
   LABEL_COLOR,
   effectSizeTemplate,
@@ -116,6 +117,22 @@ describe('hero look templates', () => {
     expect(names.filter((name) => name.startsWith('hair/'))).toHaveLength(2)
   })
 
+  it('names a template for every weapon sheet and every tier sheet (weapons and hero armor in each tier above Copper)', () => {
+    const tiered = { ...WITH_LOOKS, weapons: [{ id: 'dagger', row: 'swing', rows: ['idle'] }], tiers: ['gold', 'ruby'], tieredWeapons: ['dagger'], tieredHeroArmor: ['plate-armor'] }
+    const names = templateFiles(tiered).map((file) => file.path)
+    expect(names).toEqual(
+      expect.arrayContaining([
+        'weapons/dagger.png',
+        'weapons/tiers/dagger@gold.png',
+        'weapons/tiers/dagger@ruby.png',
+        'hero-armor/tiers/plate-armor@gold.png',
+        'hero-armor/tiers/plate-armor@ruby.png',
+      ]),
+    )
+    const ruby = templateFiles(tiered).find((file) => file.path === 'weapons/tiers/dagger@ruby.png')
+    expect(ruby.placeholder).toBe('weapons/tiers/dagger@ruby.png')
+  })
+
   it('is the size of a hero sheet, with a label in the first frame', () => {
     const grid = heroLookTemplate(WITH_LOOKS, ['HAIR'], null)
     expect(sizeOf(grid)).toEqual({ width: 192, height: 288 })
@@ -159,6 +176,13 @@ describe('the templates on disk', () => {
     for (const style of new Set(LAYOUT.hair.map(hairStyleOf))) expect([style, sizeOnDisk(`hair/${style}.png`)]).toEqual([style, heroSize])
     for (const id of LAYOUT.heroArmor) expect([id, sizeOnDisk(`hero-armor/${id}.png`)]).toEqual([id, heroSize])
     expect(sizeOnDisk('hair-template.png')).toEqual(heroSize)
+  })
+
+  it('has a template of the right size for every weapon sheet and every tier sheet', () => {
+    const heroSize = { width: 192, height: 48 * LAYOUT.heroRows.length }
+    for (const { id } of LAYOUT.weapons) expect([id, sizeOnDisk(`weapons/${id}.png`)]).toEqual([id, heroSize])
+    expect(tierSheets(LAYOUT).length).toBeGreaterThan(0)
+    for (const { path } of tierSheets(LAYOUT)) expect([path, sizeOnDisk(path)]).toEqual([path, heroSize])
   })
 
   it('has the plain enemy template at the plain enemy size', () => {

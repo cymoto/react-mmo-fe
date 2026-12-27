@@ -10,8 +10,14 @@
  *
  * Colours match its still picture (public/art/gear/oak-staff.svg, drawn by
  * scripts/draw-weapon-art.mjs).
+ *
+ * Tiers: the staff is wood, so its metal is a cap on its foot and a band where
+ * the curl starts: those take the tier's colour. On gem tiers a small gem is
+ * set into the band. draw(canvas, pose, row, options) takes the tier in
+ * options.tier (see scripts/sprites/tierParts.mjs).
  */
 import { material, POSES, unit } from '../frame.mjs'
+import { edgeMaterial, setGems, tierOf } from '../tierParts.mjs'
 
 export const id = 'oak-staff'
 
@@ -34,30 +40,40 @@ const FOOT = -13
 /** How bright the orb is in each cast frame: 0 = not lit, 3 = brightest. */
 const CAST_GLOW = [0, 1, 3, 2]
 
-export function draw(canvas, pose, row) {
+export function draw(canvas, pose, row, options) {
+  const tier = tierOf(options)
   if (row === 'cast') {
     const frame = POSES[row].indexOf(pose)
     // Frame 0 still holds it upright; after that it tilts forward toward the target.
     // The hand slides 5 pixels up the shaft (held = 5) so the raised orb and its glow stay inside the frame.
     const tilt = frame === 0 ? [0.2, -1] : [0.3, -1]
-    drawStaff(canvas, ruler(pose.front, tilt, 5), CAST_GLOW[frame])
+    drawStaff(canvas, ruler(pose.front, tilt, 5), CAST_GLOW[frame], tier)
     return
   }
   // Swung, it's held further up still, so the orb end stays near the hand and inside the frame.
-  if (row === 'swing') return drawStaff(canvas, ruler(pose.front, pose.aim, 8), 0)
+  if (row === 'swing') return drawStaff(canvas, ruler(pose.front, pose.aim, 8), 0, tier)
   // Leaning a little forward, so the orb sits beside the face rather than over it.
-  drawStaff(canvas, ruler(pose.front, [0.2, -1]), 0)
+  drawStaff(canvas, ruler(pose.front, [0.2, -1]), 0, tier)
 }
 
 /** The whole staff along a ruler (t = 0 at the hand, up toward the orb), with the orb lit to `glow`. */
-function drawStaff(canvas, at, glow) {
+function drawStaff(canvas, at, glow, tier) {
   canvas.line(at(FOOT), at(TOP - 2), 2.5, OAK)
   // Two dark knots on the shaft, like the still picture's.
   for (const t of [-7, 6]) canvas.dots([at(t, 0).map(Math.round)], DARK_WOOD.base)
+  drawMetalFittings(canvas, at, tier)
   drawGlow(canvas, at(TOP + 1), glow)
   drawOrb(canvas, at(TOP + 1))
   drawCurl(canvas, at)
   if (glow === 3) drawSparkles(canvas, at(TOP + 1))
+}
+
+/** The metal cap on the staff's foot and the band below the curl, in the tier's colour (a gem in the band on gem tiers). */
+function drawMetalFittings(canvas, at, tier) {
+  const metal = edgeMaterial(tier)
+  canvas.line(at(FOOT), at(FOOT + 2), 3, metal, { edge: false })
+  canvas.line(at(TOP - 4), at(TOP - 2.5), 3.2, metal, { edge: false })
+  setGems(canvas, [at(TOP - 3.2)], tier)
 }
 
 /** The light around the orb: nothing when unlit, a small halo, then a bigger one with a dim outer ring (brightest at 3). */

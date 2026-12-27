@@ -11,6 +11,7 @@
  * A grid here is the same as in templates.mjs: rows of colours like
  * '#ff3030' or '#9ca3af50' (last two digits = how solid), null = see-through.
  */
+import { tierSheets } from '../sprites/tierSheets.mjs'
 import { drawText } from './pixelFont.mjs'
 import { enemyGuide, hairGuide, heroGuide } from './guides.mjs'
 import { GROUND_Y, SHEET_COLORS, blankGrid, boxOutline, enemyTemplate, hairTemplate, heroTemplate } from './templates.mjs'
@@ -151,6 +152,35 @@ function heroLookFiles(layout) {
 }
 
 // ---------------------------------------------------------------------------
+// Weapon and tier templates (each weapon sheet, and every tiered sheet in each tier above Copper)
+// ---------------------------------------------------------------------------
+
+/** "redDiamond" -> ['RED', 'DIAMOND']: a tier's name as label words. */
+function tierWords(tier) {
+  return wordsOf(tier.replace(/([a-z])([A-Z])/g, '$1 $2'))
+}
+
+/**
+ * One template per weapon sheet (weapons/<id>.png, drawn on the hero rows), and one per tier
+ * sheet (weapons/tiers/<id>@<tier>.png and hero-armor/tiers/<id>@<tier>.png, see
+ * scripts/sprites/tierSheets.mjs), each with that sheet faint underneath and its name and tier as the label.
+ */
+function weaponAndTierFiles(layout) {
+  return [
+    ...(layout.weapons ?? []).map(({ id }) => ({
+      path: `weapons/${id}.png`,
+      placeholder: `weapons/${id}.png`,
+      draw: (placeholder) => heroLookTemplate(layout, wordsOf(id.replaceAll('-', ' ')), placeholder),
+    })),
+    ...tierSheets(layout).map(({ base, tier, path }) => ({
+      path,
+      placeholder: path,
+      draw: (placeholder) => heroLookTemplate(layout, [...wordsOf(base.replaceAll('-', ' ')), ...tierWords(tier)], placeholder),
+    })),
+  ]
+}
+
+// ---------------------------------------------------------------------------
 // Effect templates
 // ---------------------------------------------------------------------------
 
@@ -213,6 +243,7 @@ export function templateFiles(layout) {
     { path: 'hair-template.png', draw: hairTemplate },
     { path: 'hair-template-guide.png', draw: hairGuide },
     ...heroLookFiles(layout),
+    ...weaponAndTierFiles(layout),
     ...layout.enemies.map((id) => ({
       path: `enemies/${id}.png`,
       placeholder: `enemies/${id}.png`,

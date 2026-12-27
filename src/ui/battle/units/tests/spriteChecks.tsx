@@ -26,6 +26,7 @@ import type { EquippedGear } from '../../../../gear/gear'
 import type { Adventurer } from '../../../../heroes/adventurers'
 import { placeholderSheetUrl, rowsOf } from '../../../../sprites/spriteSheets'
 import { heroLayers, spriteLayersFor, type SpriteLayer } from '../../../../sprites/unitSprites'
+import { baseIdOf, splitTier } from '../../../../gear/gearTiers'
 import { DEFAULT_HERO_LOOK } from '../../../../heroes/heroLook'
 import { SPRITE_LAYOUT } from '../../../art/sprites'
 import { unitBox, unitsOnBoard } from '../../board/boardLook'
@@ -174,11 +175,20 @@ function layerProblems(unit: BattleUnit, layer: SpriteLayer): string[] {
 /**
  * True if layout.json lists this sheet. The troops' body (body.png, no id) always is; a hero's
  * body (with an id) must be under "bodies", hair under "hair" and open-faced armor under "heroArmor".
+ * A tiered weapon or hero armor ("dagger@sapphire") must also be drawn in that tier: its plain id
+ * under "tieredWeapons" or "tieredHeroArmor", and the tier under "tiers".
  */
 function isListed(layer: SpriteLayer): boolean {
   if (layer.kind === 'body') return !layer.id || SPRITE_LAYOUT.bodies.includes(layer.id)
-  if (layer.kind === 'weapons') return SPRITE_LAYOUT.weapons.some((weapon) => weapon.id === layer.id)
-  return (SPRITE_LAYOUT[layer.kind] as string[]).includes(layer.id!)
+  const { base, tier } = splitTier(layer.id!) ?? { base: layer.id!, tier: 'copper' }
+  const baseListed = layer.kind === 'weapons' ? SPRITE_LAYOUT.weapons.some((weapon) => weapon.id === base) : (SPRITE_LAYOUT[layer.kind] as string[]).includes(base)
+  return baseListed && (tier === 'copper' || isTierListed(layer.kind, base, tier))
+}
+
+/** True if layout.json says this item is drawn in this tier above Copper (a sheet in tiers/). */
+function isTierListed(kind: SpriteLayer['kind'], base: string, tier: string): boolean {
+  const items = kind === 'weapons' ? SPRITE_LAYOUT.tieredWeapons : kind === 'heroArmor' ? SPRITE_LAYOUT.tieredHeroArmor : []
+  return items.includes(base) && SPRITE_LAYOUT.tiers.includes(tier)
 }
 
 /**
@@ -203,7 +213,8 @@ function rowProblems(layer: SpriteLayer, row: string): string[] {
   const rows = rowsOf(SPRITE_LAYOUT, layer.kind, layer.id)
   const index = rows.indexOf(row)
   if (index < 0) return [`its ${layer.kind} sheet "${layer.id ?? 'body'}" has no "${row}" row`]
-  const weapon = layer.kind === 'weapons' ? SPRITE_LAYOUT.weapons.find((each) => each.id === layer.id) : undefined
+  // A tiered weapon ("dagger@sapphire") draws the same rows as its plain one.
+  const weapon = layer.kind === 'weapons' ? SPRITE_LAYOUT.weapons.find((each) => each.id === baseIdOf(layer.id!)) : undefined
   if (weapon && !weapon.rows.includes(row)) return [`its weapon "${layer.id}" is not drawn in the "${row}" row`]
   return sheetHeightProblems(layer, index)
 }

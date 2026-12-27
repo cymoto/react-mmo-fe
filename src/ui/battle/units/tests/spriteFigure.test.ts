@@ -23,9 +23,9 @@ describe('figureKey', () => {
     expect(figureKey([body, { kind: 'hair', id: 'bob-red' }])).not.toBe(before)
   })
 
-  it('changes when a layer gets a tier tint (Copper armor swapped for Sapphire)', () => {
+  it('changes when a layer changes tier (Copper armor swapped for Sapphire)', () => {
     const armor = { kind: 'heroArmor', id: 'plate-armor' } as const
-    expect(figureKey([body, { ...armor, tint: '#1d48b8' }])).not.toBe(figureKey([body, armor]))
+    expect(figureKey([body, { kind: 'heroArmor', id: 'plate-armor@sapphire' }])).not.toBe(figureKey([body, armor]))
   })
 
   it('stays the same for the same layers', () => {

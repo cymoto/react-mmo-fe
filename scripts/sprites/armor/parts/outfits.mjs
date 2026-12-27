@@ -59,7 +59,8 @@ export function belt(canvas, bob, trim, buckle) {
 
 /**
  * A long robe. `options.head` draws the hood. The robe has a stripe down the
- * front, a sash with a gem, fold lines and a trimmed hem.
+ * front, a sash with a gem, fold lines and a trimmed hem (with small gems above it
+ * when `look.hemGem` is a colour: a robe in a gem tier, see parts/tierLook.mjs).
  * `headCover: false` leaves the hood off and draws `openHead` (a collar) instead, like drawSuit.
  */
 export function drawRobe(canvas, pose, look, { head, headCover = true, openHead }) {
@@ -99,4 +100,15 @@ function robeSkirt(canvas, pose, look) {
   canvas.rect(17, 31 + b, 30, 32 + b, look.trim, { edge: false })
   canvas.ellipse(26.5, 31.5 + b, 1.5, 1.5, look.gem, { edge: false })
   canvas.rect(left, HEM_Y - 1, right - 1, HEM_Y, look.trim, { edge: false })
+  hemGems(canvas, left, right, look.hemGem)
+}
+
+/**
+ * Small gems in a row just above the hem, every few pixels, on gem tiers (`color` is null on the
+ * rest, see robeLookIn in tierLook.mjs). They sit on the robe's cloth, not on the trim, because on a
+ * gem tier the trim is the gem's colour too.
+ */
+function hemGems(canvas, left, right, color) {
+  if (!color) return
+  for (let x = left + 2; x < right - 1; x += 4) canvas.set(x, HEM_Y - 2, color)
 }

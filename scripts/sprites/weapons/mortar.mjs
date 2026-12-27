@@ -10,8 +10,13 @@
  * Colours match its still picture (public/art/gear/mortar.svg, drawn by
  * scripts/draw-weapon-art.mjs). The still picture's wooden bed is left out:
  * a hero holds the tube itself.
+ *
+ * Tiers: it has no blade, so its edge is the flared muzzle ring: that takes the
+ * tier's colour. On gem tiers two small gems are set into the iron tube.
+ * draw(canvas, pose, row, options) takes the tier in options.tier (see scripts/sprites/tierParts.mjs).
  */
 import { material, POSES, unit } from '../frame.mjs'
+import { edgeMaterial, setGems, tierOf } from '../tierParts.mjs'
 
 export const id = 'mortar'
 
@@ -27,17 +32,18 @@ const SMOKE = material('#c8ccd6')
 /** Up and forward, the way the tube points while shooting. */
 const AIM_UP = [0.75, -0.66]
 
-export function draw(canvas, pose, row) {
+export function draw(canvas, pose, row, options) {
+  const tier = tierOf(options)
   if (row !== 'shoot-gun') {
     // Held round its middle, muzzle up.
-    drawTube(canvas, ruler(pose.front, [0.2, -1]))
+    drawTube(canvas, ruler(pose.front, [0.2, -1]), tier)
     return
   }
   const firing = isLastFrame(pose, row)
   // The front hand is under the middle of the tube, so the tube sits 3 pixels above it.
   // Firing, the tube kicks back 1 pixel (the spot 1 pixel ahead now sits over the hand).
   const at = ruler([pose.front[0], pose.front[1] - 3], AIM_UP, firing ? 1 : 0)
-  drawTube(canvas, at)
+  drawTube(canvas, at, tier)
   if (firing) drawSmokePuff(canvas, at)
 }
 
@@ -46,12 +52,13 @@ export function draw(canvas, pose, row) {
  * (t = -6) to its muzzle (t = 7). `side` is how far from the middle line, so
  * side -3.5 to 3.5 makes it 7 pixels across: short and fat.
  */
-function drawTube(canvas, at) {
+function drawTube(canvas, at, tier) {
   canvas.ellipse(...at(-5), 3.5, 3.5, IRON)
   canvas.polygon([at(-5, 3.5), at(5, 3.5), at(5, -3.5), at(-5, -3.5)], IRON)
   for (const t of [-3, 1]) canvas.polygon([at(t, 3.5), at(t + 1, 3.5), at(t + 1, -3.5), at(t, -3.5)], GOLD, { edge: false })
-  // The flared muzzle ring, a bit wider than the tube, and the dark opening across its end.
-  canvas.polygon([at(4.5, 4.5), at(7, 4.5), at(7, -4.5), at(4.5, -4.5)], DARK_STEEL)
+  setGems(canvas, [at(-1, 1.5), at(-1, -1.5)], tier)
+  // The flared muzzle ring, a bit wider than the tube, in the tier's colour, and the dark opening across its end.
+  canvas.polygon([at(4.5, 4.5), at(7, 4.5), at(7, -4.5), at(4.5, -4.5)], edgeMaterial(tier))
   canvas.polygon([at(6.5, 3), at(7.5, 3), at(7.5, -3), at(6.5, -3)], HOLE, { edge: false })
 }
 

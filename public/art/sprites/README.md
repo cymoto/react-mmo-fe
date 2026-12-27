@@ -60,10 +60,19 @@ a teal bob is `hair/bob-teal.png`. The looks themselves (and their colors) are i
 [`src/config/heroLooks.ts`](../../../src/config/heroLooks.ts); the inn picks one for each new hero.
 Troops and bandits keep `body.png` and `armor/<id>.png`, helmets and hoods included.
 
-Gear tiers (Bronze up to Red diamond, see `src/gear/gearTiers.ts`) need no sheets of their own: a
-tiered weapon or armor is drawn from its plain sheets (`armor/plate-armor.png` and `hero-armor/plate-armor.png` for a Sapphire plate
-armor), turned grey and tinted in the tier's color on screen. So draw armor and weapons in their own
-colors as usual; the Copper tier shows the sheet exactly as drawn.
+Gear tiers (Copper up to Red diamond, see `src/gear/gearTiers.ts`): every weapon (but the
+Copper-only wooden club) and every hero armor has **a sheet per tier**. Nothing is tinted: only the
+metal parts change. On Copper, Bronze, Silver and Gold the tips and edges (blade edges, arrow, bolt
+and spear tips, the hammer's striking faces, the shield's rim, plate rims, buckles and studs) take
+that metal's color; on the gem tiers (Onyx and up) they take the gem's color and small gems are set
+into the metal. Robes, the padded vest and the combat suit are cloth, so only their trim, buckles
+and clasps change (Copper keeps its own trim). The Copper sheet keeps the plain name
+(`weapons/dagger.png`, `hero-armor/plate-armor.png`); every other tier sits in a `tiers/` folder beside
+it, named `<id>@<tier>.png` (`weapons/tiers/dagger@sapphire.png`, `hero-armor/tiers/plate-armor@redDiamond.png`).
+The tier names are the money tiers: `bronze`, `silver`, `gold`, `onyx`, `amethyst`, `citrine`, `garnet`,
+`peridot`, `topaz`, `aquamarine`, `opal`, `tanzanite`, `sapphire`, `emerald`, `ruby`, `diamond`,
+`alexandrite`, `redDiamond`. Troops' and bandits' helmeted armor (`armor/<id>.png`) has only its
+Copper sheet.
 
 A hero is drawn from these sheets **everywhere they appear**: on the battle board and fight cards,
 standing in their gear on the inn and barracks cards, and in every round **portrait** (the inn,
@@ -147,6 +156,8 @@ Use these. They're made to be painted over.
 | [`templates/body/<gender>-<skin>.png`](templates/body/) | 192 x 288 | **One per hero body**, with that body faint underneath. |
 | [`templates/hair/<style>.png`](templates/hair/) | 192 x 288 | **One per hair style** (the head marks, with that style faint underneath). Draw each color as its own sheet. |
 | [`templates/hero-armor/<id>.png`](templates/hero-armor/) | 192 x 288 | **One per hero armor**, with the open-faced armor faint underneath. |
+| [`templates/weapons/<id>.png`](templates/weapons/) | 192 x 288 | **One per weapon**, with the weapon faint underneath (in the hand, on the hero marks). |
+| [`templates/weapons/tiers/<id>@<tier>.png`](templates/weapons/tiers/), [`templates/hero-armor/tiers/<id>@<tier>.png`](templates/hero-armor/tiers/) | 192 x 288 | **One per tier sheet** (each weapon and hero armor in every tier above Copper), with that tier's sheet faint underneath and the item and tier written in the first frame. |
 | [`templates/effect-16.png`](templates/effect-16.png), [`-24`](templates/effect-24.png), [`-32`](templates/effect-32.png), [`-48`](templates/effect-48.png) | 64 x 16, 96 x 24, 128 x 32, 192 x 48 | A blank effect sheet of each frame size, for a brand new effect. |
 
 For an enemy or an effect, use its own template from `templates/enemies/` or `templates/effects/`:
@@ -300,8 +311,10 @@ Your PNG must follow every one of these, or it'll look wrong in the game:
 | Hero body (bald, one per gender and skin) | `public/art/sprites/custom/body/<gender>-<skin>.png` | 192 x 288 |
 | Hair (heroes, one per style and color) | `public/art/sprites/custom/hair/<style>-<color>.png` | 192 x 288 |
 | Hero armor (no helmet or hood) | `public/art/sprites/custom/hero-armor/<id>.png` | 192 x 288 |
+| Hero armor in a tier above Copper | `public/art/sprites/custom/hero-armor/tiers/<id>@<tier>.png` | 192 x 288 |
 | Armor (troops and bandits) | `public/art/sprites/custom/armor/<id>.png` | 192 x 288 |
 | Weapon | `public/art/sprites/custom/weapons/<id>.png` | 192 x 288 |
+| Weapon in a tier above Copper | `public/art/sprites/custom/weapons/tiers/<id>@<tier>.png` | 192 x 288 |
 | Enemy | `public/art/sprites/custom/enemies/<id>.png` | 192 x 96 (the dragon: 192 x 144) |
 | Effect (arrows, spells, slashes) | `public/art/sprites/custom/effects/<id>.png` | depends on the effect, see section 8 |
 
@@ -409,7 +422,7 @@ or `middle-part-blonde.png` (56 in all, listed in `layout.json` under `hair`). D
 around the head (see `templates/hair-template.png`), and leave the face see-through.
 
 The game's full list is in [`layout.json`](layout.json) (`armor`, `weapons`, `enemies`, `bodies`,
-`hair`, `heroArmor`). When a new item is added to the game, it shows up there. `heads` in it says
+`hair`, `heroArmor`, and for gear tiers `tiers`, `tieredWeapons` and `tieredHeroArmor`). When a new item is added to the game, it shows up there. `heads` in it says
 where the middle of the head is in every hero frame (like `hands` for the hands).
 
 ---
@@ -651,6 +664,14 @@ drawing script too (`scripts/sprites/effects/<name>.mjs`, `frames`), run
   into `scripts/sprites/heroLooks.mjs` (a test checks they match). The sheet ids are made by
   `src/sprites/heroLookSheets.ts` (`heroBodySheetId`, `hairSheetId`); the sheet kinds are `body` (with an id),
   `hair` and `heroArmor` in `src/sprites/spriteSheets.ts`.
+- Gear tiers: each weapon and armor file's `draw(canvas, pose, row, options)` takes `options.tier`
+  (Copper when left out) and colors only its own metal tips, edges, trim and gems for that tier, with the
+  helpers in `scripts/sprites/tierParts.mjs` (cloth armor uses `scripts/sprites/armor/parts/tierLook.mjs`;
+  the colors come from `scripts/tier-art/tierPalette.mjs`). The sheet script draws every weapon (but one
+  with `tiered = false`, the club) and every hero armor once per tier above Copper into `tiers/`, and lists
+  them in `layout.json`; `scripts/sprites/tierSheets.mjs` turns that list into paths for the templates and
+  the custom sheet check. In the game, `src/sprites/unitSprites.ts` keeps the tier in a weapon or hero
+  armor layer's id (`dagger@sapphire`) and `src/sprites/spriteSheets.ts` finds its sheet in `tiers/`.
 - Add `--preview` (`node scripts/draw-sprite-sheets.mjs --preview`) to also write an animated GIF of every
   sheet to `/tmp/sprite-preview/` (or `SPRITE_PREVIEW_DIR`). It needs ImageMagick's `convert`; the code is in
   `scripts/sprites/preview-gif.mjs`. The Info tab's Animations page plays every sheet in the game too.
@@ -669,6 +690,6 @@ drawing script too (`scripts/sprites/effects/<name>.mjs`, `frames`), run
   `layout.json` (run `node scripts/draw-sprite-templates.mjs`; `draw-sprite-sheets.mjs` runs it at the end).
   The marks (`templates.mjs`), the big labelled guides (`guides.mjs`), the per-enemy and per-effect
   templates and the PNG writer are in `scripts/sprite-templates/`.
-  A test fails if any enemy or effect sheet has no template of the right size.
+  A test fails if any enemy, effect, weapon, hero look or tier sheet has no template of the right size.
 - If the frame size, the rows or the poses ever change, redraw every sheet and the templates,
   and update this page.

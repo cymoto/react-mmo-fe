@@ -35,6 +35,13 @@ describe('pngSize', () => {
 })
 
 describe('knownSheets', () => {
+  it('lists every tier sheet too (tiers/<id>@<tier>.png beside the Copper one), so a hand-drawn tier sheet is checked', () => {
+    const tiered = { ...LAYOUT, heroArmor: ['plate-armor'], tiers: ['gold'], tieredWeapons: ['short-sword'], tieredHeroArmor: ['plate-armor'] }
+    expect(knownSheets(tiered)).toContain('weapons/tiers/short-sword@gold.png')
+    expect(knownSheets(tiered)).toContain('hero-armor/tiers/plate-armor@gold.png')
+    expect(checkSheet(tiered, 'weapons/tiers/short-sword@gold.png', fakePng(192, 288)).problems).toEqual([])
+  })
+
   it('lists every sheet the layout has, as paths inside the sprites folder', () => {
     expect([...knownSheets(LAYOUT)].sort()).toEqual(['armor/plate-armor.png', 'body.png', 'effects/arrow.png', 'enemies/skeleton.png', 'weapons/short-sword.png'])
   })

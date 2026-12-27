@@ -6,11 +6,16 @@
  * front hand, head down, the way the pose aims. Colours match its still
  * picture, public/art/gear/great-axe.svg.
  *
+ * Tiers: both blades' curved cutting edges take the tier's colour, and on gem
+ * tiers a small gem is set into each blade by the haft.
+ *
  * Each weapon file exports `id` (the weapon's gear id), `attackRow` (the hero
- * row it attacks with: swing, shoot-bow, shoot-gun or cast) and `draw(canvas, pose, row)`.
+ * row it attacks with: swing, shoot-bow, shoot-gun or cast) and `draw(canvas, pose, row, options)`,
+ * where `options.tier` is the gear tier to draw (see scripts/sprites/tierParts.mjs).
  * scripts/draw-sprite-sheets.mjs finds every file in this folder by itself.
  */
 import { FRAME, material, unit } from '../frame.mjs'
+import { edgeLine, edgeMaterial, setGems, tierOf } from '../tierParts.mjs'
 
 export const id = 'great-axe'
 
@@ -29,11 +34,11 @@ const HEAD_PAST_HAND = 9
 /** How far the haft sticks out behind the hand that holds it lowest. */
 const BUTT_LENGTH = 3
 
-export function draw(canvas, pose, row) {
+export function draw(canvas, pose, row, options) {
   const { butt, hand, dir } = row === attackRow ? twoHandedGrip(pose) : carriedGrip(pose)
   const head = along(hand, dir, reachInFrame(hand, dir, HEAD_PAST_HAND, 6))
   drawHaft(canvas, butt, along(head, dir, 1.5), dir)
-  drawHead(canvas, head, dir)
+  drawHead(canvas, head, dir, tierOf(options))
 }
 
 /** A point `t` pixels from `start` along the axe, and `side` pixels across it. */
@@ -64,16 +69,28 @@ function drawHaft(canvas, butt, top, dir) {
  * where it meets the haft and fanning out to a long curved cutting edge, then
  * a dark steel socket holding them, with the red gem in the middle.
  */
-function drawHead(canvas, head, dir) {
+function drawHead(canvas, head, dir, tier) {
   for (const side of [1, -1]) {
     const blade = BLADE_SHAPE.map(([t, out]) => along(head, dir, t, side * out))
     canvas.polygon(blade, STEEL)
+    drawCuttingEdge(canvas, head, dir, side, tier)
     // A white shine just inside the cutting edge.
-    canvas.dots([along(head, dir, -1, side * 6.8).map(Math.round), along(head, dir, 1, side * 6.8).map(Math.round)], SHINE)
+    canvas.dots([along(head, dir, -1, side * 5.8).map(Math.round), along(head, dir, 1, side * 5.8).map(Math.round)], SHINE)
+    setGems(canvas, [along(head, dir, 0, side * 3.4)], tier)
   }
   canvas.polygon([along(head, dir, -2.2, 1.7), along(head, dir, 2.2, 1.7), along(head, dir, 2.2, -1.7), along(head, dir, -2.2, -1.7)], SOCKET)
   canvas.dots([head.map(Math.round)], GEM)
 }
+
+/** The curved cutting edge just inside one blade's outer rim, in the tier's colour. */
+function drawCuttingEdge(canvas, head, dir, side, tier) {
+  const edge = edgeMaterial(tier).base
+  const rim = CUTTING_EDGE.map(([t, out]) => along(head, dir, t, side * out))
+  for (let i = 1; i < rim.length; i++) edgeLine(canvas, rim[i - 1], rim[i], edge)
+}
+
+/** The cutting edge's points, a pixel inside the blade's curved rim (the outline's own dark pixels stay). */
+const CUTTING_EDGE = [[-3.8, 5.4], [-2.2, 6.6], [0, 7], [2.2, 6.6], [3.8, 5.4]]
 
 /** One blade's outline as [along the haft, out from the haft] pairs: neck, then the curved edge. */
 const BLADE_SHAPE = [[-1.5, 1.5], [-4.4, 6.2], [-2.4, 7.4], [0, 7.8], [2.4, 7.4], [4.4, 6.2], [1.5, 1.5]]

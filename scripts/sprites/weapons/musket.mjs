@@ -10,8 +10,13 @@
  *
  * Colours match its still picture (public/art/gear/musket.svg, drawn by
  * scripts/draw-weapon-art.mjs).
+ *
+ * Tiers: the bayonet's blade takes the tier's colour (its edge and point), and
+ * on gem tiers a small gem is set into the flintlock's steel plate.
+ * draw(canvas, pose, row, options) takes the tier in options.tier (see scripts/sprites/tierParts.mjs).
  */
 import { material, POSES, unit } from '../frame.mjs'
+import { edgeMaterial, setGems, tierOf } from '../tierParts.mjs'
 
 export const id = 'musket'
 
@@ -33,29 +38,31 @@ const BUTT = -19
 const MUZZLE = 6
 const BAYONET_TIP = 12
 
-export function draw(canvas, pose, row) {
-  if (row === 'shoot-gun') return drawAiming(canvas, pose, row)
-  if (row === 'swing') return drawMusket(canvas, ruler(pose.front, pose.aim, -6))
+export function draw(canvas, pose, row, options) {
+  const tier = tierOf(options)
+  if (row === 'shoot-gun') return drawAiming(canvas, pose, row, tier)
+  if (row === 'swing') return drawMusket(canvas, ruler(pose.front, pose.aim, -6), tier)
   // Carried upright, leaning forward so it clears the face: the hand holds it near the lock, about 8 pixels behind the front hand's usual grip.
-  drawMusket(canvas, ruler(pose.front, [0.45, -1], -8))
+  drawMusket(canvas, ruler(pose.front, [0.45, -1], -8), tier)
 }
 
 /** Raised to the shoulder, then aimed level; the last frame fires and kicks back. The back hand sits at the trigger. */
-function drawAiming(canvas, pose, row) {
+function drawAiming(canvas, pose, row, tier) {
   const firing = isLastFrame(pose, row)
   // Kicking back: the spot 1 pixel ahead of the grip now sits in the hand, so the whole gun moves back.
   const kick = firing ? 1 : 0
   // Along the pose's aim: tilted up while it's raised in the first frame, level after that.
   const at = ruler([pose.front[0], pose.front[1] - 2], pose.aim, kick)
-  drawMusket(canvas, at)
+  drawMusket(canvas, at, tier)
   if (firing) drawMuzzleFlash(canvas, at)
 }
 
 /** The whole gun along a ruler: stock, barrel, lock, then the bayonet. */
-function drawMusket(canvas, at) {
+function drawMusket(canvas, at, tier) {
   drawStock(canvas, at)
   drawBarrel(canvas, at)
-  drawBayonet(canvas, at)
+  setGems(canvas, [at(-8.5, 1.5)], tier)
+  drawBayonet(canvas, at, tier)
 }
 
 /** The stock: a wide butt at the back, a narrow wrist, and the fore-end under the barrel. */
@@ -73,10 +80,10 @@ function drawBarrel(canvas, at) {
   canvas.polygon([at(-10, 0), at(-7, 0), at(-7, 3), at(-10, 3)], STEEL)
 }
 
-/** The bayonet: an iron socket round the muzzle and a thin steel blade past it. */
-function drawBayonet(canvas, at) {
+/** The bayonet: an iron socket round the muzzle and a thin blade past it, in the tier's colour (it's all edge). */
+function drawBayonet(canvas, at, tier) {
   canvas.polygon([at(MUZZLE - 1, 0), at(MUZZLE + 1, 0), at(MUZZLE + 1, 3), at(MUZZLE - 1, 3)], IRON, { edge: false })
-  canvas.polygon([at(MUZZLE + 1, 2.5), at(BAYONET_TIP, 1.5), at(MUZZLE + 1, 0.5)], STEEL, { edge: false })
+  canvas.polygon([at(MUZZLE + 1, 2.5), at(BAYONET_TIP, 1.5), at(MUZZLE + 1, 0.5)], edgeMaterial(tier), { edge: false })
 }
 
 /** The shot: a white-hot centre, yellow and orange fire around it, and grey smoke just above. */

@@ -29,6 +29,16 @@
  *   card: an arrow flying, a Fireball bursting, a Heal glowing. Each is one
  *   row of frames, and each effect picks its own frame size (16, 24, 32 or 48).
  *
+ * - Gear tiers (n's tier art plan, see scripts/tier-art/tierPalette.mjs): every
+ *   weapon and every hero armor is drawn once per tier, passing `{ tier }` to its
+ *   draw(). Only its metal tips, edges and trim change (scripts/sprites/tierParts.mjs).
+ *   Copper is the plain sheet (weapons/<id>.png, hero-armor/<id>.png); each tier
+ *   above it goes in a tiers/ folder beside it, named <id>@<tier>
+ *   (weapons/tiers/dagger@sapphire.png). A weapon with `tiered = false` (the
+ *   Copper-only club) gets no tier sheets. The troops' and bandits' helmeted
+ *   armor (armor/<id>.png) is only drawn in Copper. layout.json lists the tiers
+ *   and the tiered items (tiers, tieredWeapons, tieredHeroArmor).
+ *
  * Each armor, weapon, enemy and effect is its own file in scripts/sprites/armor/,
  * weapons/, enemies/ or effects/, which this script finds by itself. To add one, add a
  * file there (copy one that's already there) and run the script again.
@@ -45,6 +55,8 @@ import { Canvas, ENEMY_ROWS, FRAME, FRAMES_PER_ROW, POSES, ROWS, joints, weaponR
 import { hairDrawer } from './sprites/hair.mjs'
 import { HAIR_COLORS, HAIR_STYLES, HERO_GENDERS, SKIN_TONES, hairId, heroBodyId } from './sprites/heroLooks.mjs'
 import { writePreview } from './sprites/preview-gif.mjs'
+import { TIER_IDS, tierFolder, tieredName } from './tier-art/tierPalette.mjs'
+import { PLAIN_TIER } from './sprites/tierParts.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const OUT_DIR = join(HERE, '..', 'public', 'art', 'sprites')
@@ -143,6 +155,40 @@ function heroArmorOf(armor) {
   return armor.filter((layer) => layer.forHeroes).map((layer) => ({ id: layer.id, draw: (c, pose, row) => layer.draw(c, pose, row, { headCover: false }) }))
 }
 
+// ---------------------------------------------------------------------------
+// Gear tiers: weapons and hero armor drawn once more for every tier above Copper
+// ---------------------------------------------------------------------------
+
+/** Every tier above Copper: each gets its own sheets in a tiers/ folder. */
+const UPPER_TIERS = TIER_IDS.filter((tier) => tier !== PLAIN_TIER)
+
+/** True for an item drawn in every tier (all but one with `tiered = false`, the Copper-only club). */
+function isTiered(layer) {
+  return layer.tiered !== false
+}
+
+/**
+ * Every tier sheet to draw for these layers, as { id, tier, draw }: one per tiered layer per tier
+ * above Copper. `draw(canvas, pose, row)` draws the layer in that tier; `extra` is any other
+ * option the layer's draw needs (the hero armor's headCover: false).
+ */
+function tierVersions(layers, extra = {}) {
+  return layers.filter(isTiered).flatMap((layer) =>
+    UPPER_TIERS.map((tier) => ({ layer, id: tieredName(layer.id, tier), tier, draw: (c, pose, row) => layer.draw(c, pose, row, { ...extra, tier }) })),
+  )
+}
+
+/** The weapon sheets in every tier above Copper, as { id ("dagger@sapphire"), tier, canvas }. */
+function tieredWeaponSheets(weapons, heroPoses) {
+  return tierVersions(weapons).map(({ layer, id, tier, draw }) => ({ id, tier, canvas: sheet(ROWS, heroPoses, draw, false, weaponRows(layer.attackRow)) }))
+}
+
+/** The hero armor sheets (no head cover) in every tier above Copper, as { id ("plate-armor@sapphire"), tier, canvas }. */
+function tieredHeroArmorSheets(armor, heroPoses) {
+  const forHeroes = armor.filter((layer) => layer.forHeroes)
+  return tierVersions(forHeroes, { headCover: false }).map(({ id, tier, draw }) => ({ id, tier, canvas: sheet(ROWS, heroPoses, draw) }))
+}
+
 /** What the game needs to know to cut the sheets into frames, and which sheets there are. */
 function layout(armor, weapons, enemies, effects, looks) {
   return {
@@ -166,6 +212,11 @@ function layout(armor, weapons, enemies, effects, looks) {
     enemies: enemies.map((layer) => layer.id),
     // Effect sheets are one row each, so each one says its own frame size and count.
     effects: effects.map((effect) => ({ id: effect.id, size: effect.size, frames: effect.frames })),
+    // Gear tiers: the tiers above Copper, and the weapons and hero armor drawn in every one of them
+    // (weapons/tiers/<id>@<tier>.png and hero-armor/tiers/<id>@<tier>.png; Copper is the plain sheet).
+    tiers: UPPER_TIERS,
+    tieredWeapons: weapons.filter(isTiered).map((layer) => layer.id),
+    tieredHeroArmor: armor.filter((layer) => layer.forHeroes && isTiered(layer)).map((layer) => layer.id),
   }
 }
 
@@ -186,6 +237,8 @@ async function drawEverything() {
     bodies: heroSheets(looks.bodies),
     hair: heroSheets(looks.hair),
     heroArmor: heroSheets(looks.heroArmor),
+    tieredWeapons: tieredWeaponSheets(weapons, heroPoses),
+    tieredHeroArmor: tieredHeroArmorSheets(armor, heroPoses),
   }
   const write = (folder, id, canvas) => {
     mkdirSync(join(OUT_DIR, folder), { recursive: true })
@@ -198,6 +251,10 @@ async function drawEverything() {
     rmSync(join(OUT_DIR, folder), { recursive: true, force: true })
     for (const [id, canvas] of Object.entries(sheets[kind])) write(folder, id, canvas)
   }
+  // The tier sheets, in a tiers/ folder beside each Copper sheet (wiped first too, for the same reason).
+  rmSync(join(OUT_DIR, 'weapons', 'tiers'), { recursive: true, force: true })
+  for (const { id, tier, canvas } of sheets.tieredWeapons) write(join('weapons', tierFolder(tier)), id, canvas)
+  for (const { id, tier, canvas } of sheets.tieredHeroArmor) write(join('hero-armor', tierFolder(tier)), id, canvas)
   writeFileSync(join(OUT_DIR, 'layout.json'), JSON.stringify(layout(armor, weapons, enemies, effects, looks), null, 2) + '\n')
   return { sheets, weapons }
 }
@@ -219,7 +276,9 @@ console.log(
   Object.keys(drawn.sheets.hair).length,
   'hair and',
   Object.keys(drawn.sheets.heroArmor).length,
-  'hero armor sprite sheets.',
+  'hero armor sprite sheets, and',
+  drawn.sheets.tieredWeapons.length + drawn.sheets.tieredHeroArmor.length,
+  'tier sheets (weapons and hero armor above Copper).',
 )
 
 // Redraw the templates too, so every new or changed sheet gets a matching template

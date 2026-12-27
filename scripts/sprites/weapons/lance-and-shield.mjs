@@ -6,6 +6,10 @@
  * held up in front of the body in every pose, so it's always visible.
  * Colours match its still picture, public/art/gear/lance-and-shield.svg.
  *
+ * Tiers: the lance's point (its edge and tip), and the shield's metal rim, take
+ * the tier's colour. On gem tiers the shield's emblem holds a gem where the
+ * cross meets, and a small gem is set into the hand guard.
+ *
  * How the lance is held:
  * - Walking about (idle, walk): upright, like a guard on watch, its butt down
  *   by the feet and its point up above the head.
@@ -21,10 +25,12 @@
  * (the point is always drawn at the end, so it never looks snapped off).
  *
  * Each weapon file exports `id` (the weapon's gear id), `attackRow` (the hero
- * row it attacks with: swing, shoot-bow, shoot-gun or cast) and `draw(canvas, pose, row)`.
+ * row it attacks with: swing, shoot-bow, shoot-gun or cast) and `draw(canvas, pose, row, options)`,
+ * where `options.tier` is the gear tier to draw (see scripts/sprites/tierParts.mjs).
  * scripts/draw-sprite-sheets.mjs finds every file in this folder by itself.
  */
 import { FRAME, joints, material, POSES, unit } from '../frame.mjs'
+import { edgeMaterial, gemColor, setGems, tierOf } from '../tierParts.mjs'
 
 export const id = 'lance-and-shield'
 
@@ -69,9 +75,10 @@ const ATTACK_HOLDS = [
   { dir: [0.36, -1], back: 15 },
 ]
 
-export function draw(canvas, pose, row) {
-  drawShield(canvas, pose.back)
-  drawLance(canvas, pose.front, holdFor(pose, row))
+export function draw(canvas, pose, row, options) {
+  const tier = tierOf(options)
+  drawShield(canvas, pose.back, tier)
+  drawLance(canvas, pose.front, holdFor(pose, row), tier)
   // In the raised frames the hand is behind the head, so the lance near it is too.
   if (pose.raised) eraseOverHead(canvas, pose)
 }
@@ -88,15 +95,15 @@ function holdFor(pose, row) {
 // ---------------------------------------------------------------------------
 
 /** The whole lance along its hold: shaft, butt cap and grip, the hand guard, then the pennant and the point. */
-function drawLance(canvas, hand, hold) {
+function drawLance(canvas, hand, hold, tier) {
   const at = ruler(hand, hold.dir)
   const butt = -reachInFrame(at, -1, hold.back)
   const tip = reachInFrame(at, 1, LANCE_LENGTH - hold.back)
   drawShaft(canvas, at, butt, tip)
   drawGrip(canvas, at, butt)
-  drawHandGuard(canvas, at)
+  drawHandGuard(canvas, at, tier)
   drawPennant(canvas, at, tip)
-  drawPoint(canvas, at, tip)
+  drawPoint(canvas, at, tip, tier)
 }
 
 /** The wooden shaft from butt to point, with a lighter streak along its lit side so it reads as round. */
@@ -119,23 +126,28 @@ function drawGrip(canvas, at, butt) {
  * The vamplate: a steel cone just in front of the hand that guards it, wide
  * end toward the hand with a gold rim, and a shine on its lit side.
  */
-function drawHandGuard(canvas, at) {
+function drawHandGuard(canvas, at, tier) {
   canvas.polygon([at(1.5, 5.5), at(9, 2.2), at(9, -2.2), at(1.5, -5.5)], STEEL)
   canvas.line(at(1.5, 5.5), at(1.5, -5.5), 1.6, GOLD, { edge: false })
   pen(canvas, at(3, 3.6), at(7.5, 1.8), SHINE)
   pen(canvas, at(3, -3.6), at(7.5, -1.8), STEEL.shade)
+  setGems(canvas, [at(5, 0)], tier)
 }
 
 /**
  * An iron collar where the point fits on, then the long steel point: a
  * leaf shape that swells and comes to a sharp tip, with a dark ridge down
- * its middle and a bright shine along its lit edge.
+ * its middle and a bright shine along its lit edge. Its other edge and its
+ * tip are in the tier's colour.
  */
-function drawPoint(canvas, at, tip) {
+function drawPoint(canvas, at, tip, tier) {
+  const edge = edgeMaterial(tier)
   canvas.line(at(tip - 10), at(tip - 8), SHAFT_WIDTH + 1.2, IRON, { edge: false })
   canvas.polygon([at(tip - 8, 2.2), at(tip - 5, 3.2), at(tip, 0), at(tip - 5, -3.2), at(tip - 8, -2.2)], STEEL)
-  pen(canvas, at(tip - 7.5, -0.2), at(tip - 1.5, -0.2), STEEL.shade)
-  pen(canvas, at(tip - 7, 1.6), at(tip - 1.5, 0.4), SHINE)
+  canvas.polygon([at(tip - 7.5, -1), at(tip - 5, -2.4), at(tip, 0), at(tip - 3, -0.2)], edge, { edge: false })
+  canvas.polygon([at(tip - 3, 1.3), at(tip, 0), at(tip - 3, -1.3)], edge, { edge: false })
+  pen(canvas, at(tip - 7.5, -0.2), at(tip - 3.5, -0.2), STEEL.shade)
+  pen(canvas, at(tip - 7, 1.6), at(tip - 3, 0.8), SHINE)
 }
 
 /** A teal swallow-tailed flag tied on behind the point, trailing back along the shaft. */
@@ -183,19 +195,19 @@ const RIM = 1.5
 /**
  * The heater shield, strapped to the back arm with its middle a little in
  * front of the back hand: flat on top, straight sides, then curving in to a
- * point at the bottom. Gold rim, blue face, a shine down its lit (left) side,
- * then the emblem.
+ * point at the bottom. A metal rim in the tier's colour, blue face, a shine down
+ * its lit (left) side, then the emblem.
  */
-function drawShield(canvas, backHand) {
+function drawShield(canvas, backHand, tier) {
   const cx = backHand[0] + 1
   // When the back hand comes up (casting), the shield hangs from it no higher
   // than this, so it never covers the face.
   const cy = Math.max(backHand[1] - 1, LOWEST_SHIELD_MIDDLE)
   const { halfWidth, top, bottom } = SHIELD
-  canvas.polygon(heater(cx, cy, halfWidth, top, bottom), GOLD)
+  canvas.polygon(heater(cx, cy, halfWidth, top, bottom), edgeMaterial(tier))
   canvas.polygon(heater(cx, cy, halfWidth - RIM, top - RIM, bottom - RIM * 1.6), SHIELD_FACE)
   pen(canvas, [cx - halfWidth + 2.5, cy - top + 2.5], [cx - halfWidth + 2.5, cy + 2], SHIELD_FACE.light)
-  drawEmblem(canvas, Math.round(cx), Math.round(cy))
+  drawEmblem(canvas, Math.round(cx), Math.round(cy), gemColor(tier) ?? SHINE)
 }
 
 /**
@@ -218,13 +230,13 @@ function heater(cx, cy, halfWidth, top, bottom) {
   ]
 }
 
-/** The teal cross on the shield's face, two pixels thick, with a white gem where its lines meet. */
-function drawEmblem(canvas, x, y) {
+/** The teal cross on the shield's face, two pixels thick, with a gem where its lines meet (white, or the tier's gem on gem tiers). */
+function drawEmblem(canvas, x, y, gem) {
   const cross = []
   for (let i = -6; i <= 7; i++) cross.push([x, y + i], [x + 1, y + i])
   for (let i = -4; i <= 5; i++) cross.push([x + i, y - 2], [x + i, y - 1])
   canvas.dots(cross, TEAL)
-  canvas.dots([[x, y - 2], [x + 1, y - 2], [x, y - 1], [x + 1, y - 1]], SHINE)
+  canvas.dots([[x, y - 2], [x + 1, y - 2], [x, y - 1], [x + 1, y - 1]], gem)
 }
 
 // ---------------------------------------------------------------------------

@@ -811,5 +811,50 @@
       "size": 32,
       "frames": 4
     }
+  ],
+  "tiers": [
+    "bronze",
+    "silver",
+    "gold",
+    "onyx",
+    "amethyst",
+    "citrine",
+    "garnet",
+    "peridot",
+    "topaz",
+    "aquamarine",
+    "opal",
+    "tanzanite",
+    "sapphire",
+    "emerald",
+    "ruby",
+    "diamond",
+    "alexandrite",
+    "redDiamond"
+  ],
+  "tieredWeapons": [
+    "dagger",
+    "great-axe",
+    "great-hammer",
+    "hand-crossbow",
+    "holy-mace",
+    "hunting-bow",
+    "lance-and-shield",
+    "mortar",
+    "musket",
+    "oak-staff",
+    "parrying-knife",
+    "short-sword",
+    "throwing-knives"
+  ],
+  "tieredHeroArmor": [
+    "chain-mail",
+    "cleric-robes",
+    "combat-suit",
+    "leather-armor",
+    "mage-robe",
+    "padded-vest",
+    "plate-armor",
+    "scholar-robes"
   ]
 }

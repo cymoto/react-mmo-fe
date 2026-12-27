@@ -17,11 +17,16 @@
  * The hero's body uses the same swing poses as every weapon; the fight card
  * leans the whole hero back during the windup and lunges them in for the smash.
  *
+ * Tiers: the two striking faces (the head's edges) take the tier's colour, and
+ * on gem tiers a small gem is set into the steel either side of the gold band.
+ *
  * Each weapon file exports `id` (the weapon's gear id), `attackRow` (the hero
- * row it attacks with: swing, shoot-bow, shoot-gun or cast) and `draw(canvas, pose, row)`.
+ * row it attacks with: swing, shoot-bow, shoot-gun or cast) and `draw(canvas, pose, row, options)`,
+ * where `options.tier` is the gear tier to draw (see scripts/sprites/tierParts.mjs).
  * scripts/draw-sprite-sheets.mjs finds every file in this folder by itself.
  */
 import { FRAME, joints, material, POSES, unit } from '../frame.mjs'
+import { edgeMaterial, setGems, tierOf } from '../tierParts.mjs'
 
 export const id = 'great-hammer'
 
@@ -31,7 +36,6 @@ export const attackRow = 'swing'
 const WOOD = material('#6a4024')
 const LEATHER = material('#7a4a2c')
 const STEEL = material('#c4cad8')
-const DARK_STEEL = material('#6a7286')
 const GOLD = material('#e2b848')
 const SHINE = '#ffffff'
 /** The swoosh's arcs round the front shoulder: how far out each one is, and its colour (the outer one fainter). */
@@ -70,28 +74,29 @@ const SMASH_HOLDS = [
   { dir: [0.8, 0.55], back: 10, behindHead: false, dust: true },
 ]
 
-export function draw(canvas, pose, row) {
-  if (row === attackRow) return drawSmashBeat(canvas, pose, SMASH_HOLDS[POSES.swing.indexOf(pose)])
+export function draw(canvas, pose, row, options) {
+  const tier = tierOf(options)
+  if (row === attackRow) return drawSmashBeat(canvas, pose, SMASH_HOLDS[POSES.swing.indexOf(pose)], tier)
   const { butt, hand, dir } = carriedGrip(pose)
   const head = along(hand, dir, reachInFrame(hand, dir, HEAD_PAST_HAND, 6))
   drawHaft(canvas, butt, hand, along(head, dir, 1), dir)
-  drawHead(canvas, head, dir)
+  drawHead(canvas, head, dir, tier)
 }
 
 /**
  * One frame of the smash: the haft (wiped off the head when it's behind it),
  * then the head as far out as fits in the frame, then the swoosh or the dust.
  */
-function drawSmashBeat(canvas, pose, hold) {
+function drawSmashBeat(canvas, pose, hold, tier) {
   const hand = pose.front
   const dir = unit(hold.dir)
   const head = along(hand, dir, headReachInFrame(hand, dir, HEAD_PAST_HAND))
   drawHaft(canvas, along(hand, dir, -hold.back), hand, along(head, dir, 1), dir)
   if (hold.swoosh) drawSwoosh(canvas, pose)
-  if (!hold.headOnTop) drawHead(canvas, head, dir)
+  if (!hold.headOnTop) drawHead(canvas, head, dir, tier)
   // Raised behind the head: the head covers the hammer where they cross (all but a head held up over it).
   if (hold.behindHead) eraseOverHead(canvas, pose)
-  if (hold.headOnTop) drawHead(canvas, head, dir)
+  if (hold.headOnTop) drawHead(canvas, head, dir, tier)
   if (hold.dust) drawDust(canvas, lowestCorner(head, dir))
 }
 
@@ -113,19 +118,21 @@ function drawHaft(canvas, butt, hand, top, dir) {
 }
 
 /**
- * The head: a big steel block across the haft, a darker flat striking face at
- * each end (a little wider than the block), a gold band in the middle and a shine.
+ * The head: a big steel block across the haft, a flat striking face at each end
+ * (a little wider than the block) in the tier's colour, a gold band in the
+ * middle, a shine, and on gem tiers a gem either side of the band.
  */
-function drawHead(canvas, head, dir) {
+function drawHead(canvas, head, dir, tier) {
   const corner = (t, side) => along(head, dir, t, side)
   const a = HEAD_HALF_ALONG
   const w = HEAD_HALF_ACROSS
   canvas.polygon([corner(-a, w), corner(a, w), corner(a, -w), corner(-a, -w)], STEEL)
   for (const side of [1, -1]) {
-    canvas.polygon([corner(-a - 1, side * (w - 2)), corner(a + 1, side * (w - 2)), corner(a + 1, side * (w + 0.5)), corner(-a - 1, side * (w + 0.5))], DARK_STEEL)
+    canvas.polygon([corner(-a - 1, side * (w - 2)), corner(a + 1, side * (w - 2)), corner(a + 1, side * (w + 0.5)), corner(-a - 1, side * (w + 0.5))], edgeMaterial(tier))
   }
   canvas.polygon([corner(-a, 1.2), corner(a, 1.2), corner(a, -1.2), corner(-a, -1.2)], GOLD, { edge: false })
   canvas.dots([corner(a - 1, 4).map(Math.round), corner(a - 1, 5).map(Math.round)], SHINE)
+  setGems(canvas, [corner(0, 3.5), corner(0, -3.5)], tier)
 }
 
 /**
