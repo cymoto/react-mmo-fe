@@ -9,6 +9,7 @@
 
 import type { Env } from './env'
 import { readCookie, randomToken, redirect, sha256, workerCookie } from './helpers'
+import { isAllowedEmail } from './allowedEmail'
 import { startSession } from './sessions'
 
 const REDIRECT_URI = 'https://idle.cycat.dev/api/google/callback'
@@ -52,7 +53,8 @@ export async function finishSignIn(request: Request, env: Env): Promise<Response
   if (!stateOk || !code || !isConfigured(env)) return fail
 
   const user = await signInClaims(env, code)
-  if (!user) return fail
+  // Only the one allowed account may sign in (worker/allowedEmail.ts).
+  if (!user || !(await isAllowedEmail(user.email, env.ALLOWED_EMAIL_SHA256))) return fail
   return redirect('/?signin=done', [clear, await startSession(env, user.sub, user.email)])
 }
 

@@ -24,6 +24,8 @@ export interface Env {
   /** Set as Worker secrets in Cloudflare (see the README). Until they're set, sign-in is switched off. */
   GOOGLE_CLIENT_ID?: string
   GOOGLE_CLIENT_SECRET?: string
+  /** SHA-256 of the one email allowed to sign in (a plain var in wrangler.jsonc; see worker/allowedEmail.ts). */
+  ALLOWED_EMAIL_SHA256?: string
   /** Serves the built game in ./dist. */
   ASSETS: { fetch(request: Request): Promise<Response> }
 }

@@ -116,6 +116,8 @@ Signed out, the game saves in the browser only (localStorage). Signed in with Go
 
 The Worker (`worker/index.ts`) answers `/api/*`: `google/start` and `google/callback` for sign-in (`worker/google.ts`, asking Google only for `openid email`), `me`, `save` (GET and PUT) and `signout`. Sessions are a 90-day cookie (`worker/sessions.ts`). Changes must come from the game's own page (the Worker checks the `Origin` header).
 
+Only one Google account may sign in: the Worker hashes the email from Google and compares it with `ALLOWED_EMAIL_SHA256` in `wrangler.jsonc` (`worker/allowedEmail.ts`), at sign-in and on every saved session. Google's Testing mode doesn't block plain email sign-ins, so this check is what keeps other accounts out. To allow a different account, replace the hash with the output of `printf '%s' 'someone@gmail.com' | sha256sum` and push. If it's missing, nobody can sign in.
+
 The D1 database is `react-mmo-fe`, with the tables in `migrations/0001_cloud_saves.sql` (`players`, `sessions`, `oauth_states`, `saves`). For a new migration, run just that file: `npx wrangler d1 execute react-mmo-fe --remote --file migrations/00NN_name.sql`.
 
 Secrets, set in Cloudflare (Workers & Pages > react-mmo-fe > Settings > Variables and Secrets): `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, from a Google Cloud Web application OAuth client with the redirect URI `https://idle.cycat.dev/api/google/callback`. Until they're set, the sign-in button stays hidden.
