@@ -16,8 +16,8 @@ import { AmuletsForSale } from './AmuletsForSale'
  * The armory: buy weapons and armor, in sections (melee weapons, ranged
  * weapons, armor) and amulets (AmuletsForSale.tsx). A row of tier buttons at
  * the top picks the weapons' and armor's tier (Copper up to Red diamond, see
- * src/gear/gearTiers.ts), and every item is shown in that tier, with its picture
- * tinted in the tier's color. Each item says how many you own and how many of
+ * src/gear/gearTiers.ts), and every item is shown in that tier, with that
+ * tier's own picture. Each item says how many you own and how many of
  * those are being worn. Bought items wait in the stash until you put them on
  * someone in the Barracks.
  */

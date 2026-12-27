@@ -8,7 +8,7 @@ import { BOSS_WEAPON_ART, ENEMIES } from '../../config/enemies'
 import type { SpellId } from '../../battle/magic/spells'
 import type { StructureKind } from '../../battle/units'
 import type { GearId } from '../../gear/gear'
-import { baseIdOf } from '../../gear/gearTiers'
+import { splitTier } from '../../gear/gearTiers'
 import type { AmuletTier } from '../../gear/amulets'
 import type { BanditArmorId } from '../../config/banditArmor'
 import type { TroopOutfitId } from '../../config/troopOutfits'
@@ -20,11 +20,14 @@ export function gemArt(id: MoneyTierId): string {
 }
 
 /**
- * An item's still picture, like /art/gear/dagger.svg. A tiered item ("plate-armor@sapphire")
- * uses its plain item's picture; GearPicture.tsx tints it in the tier's color.
+ * An item's still picture. Each tier has its own picture (only its tips and edges,
+ * trim and small gems change; drawn by scripts/draw-weapon-art.mjs and draw-armor-art.mjs):
+ * - Copper keeps the plain name: /art/gear/dagger.svg
+ * - every other tier sits in tiers/, named like the item's id: /art/gear/tiers/dagger@sapphire.svg
  */
 export function gearArt(id: GearId): string {
-  return `/art/gear/${baseIdOf(id)}.svg`
+  const tier = splitTier(id)?.tier ?? 'copper'
+  return tier === 'copper' ? `/art/gear/${id}.svg` : `/art/gear/tiers/${id}.svg`
 }
 
 /** An amulet's shop picture, like /art/gear/amulet-gold.svg (drawn by scripts/draw-amulet-art.mjs). Amulets have no battle sprite. */
