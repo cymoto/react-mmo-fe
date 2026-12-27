@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SPELL_IDS } from '../../../battle/magic/spells'
-import { GEAR_IDS } from '../../../gear/gear'
+import { GEAR_IDS, gearInTier, tiersOf } from '../../../gear/gear'
 import { BANDIT_ARMOR_IDS } from '../../../config/banditArmor'
 import { TROOP_OUTFIT_IDS } from '../../../config/troopOutfits'
 import { BOSS_PICTURES, BOSS_WEAPON_ART, ENEMIES } from '../../../config/enemies'
@@ -21,10 +21,16 @@ describe('art', () => {
     expect(PICTURES).toContain(gearArt(id))
   })
 
-  // A tiered item ("plate-armor@sapphire") uses its plain item's picture, tinted on screen (GearPicture.tsx).
-  it('finds the plain picture for a tiered item', () => {
-    expect(gearArt('plate-armor@sapphire')).toBe(gearArt('plate-armor'))
-    expect(PICTURES).toContain(gearArt('short-sword@redDiamond'))
+  // Each tier has a picture of its own (n's tier art plan: only the tips and edges, trim and gems change).
+  // Copper keeps the plain file name; the other tiers sit in gear/tiers/, named <id>@<tier>.
+  it('keeps the plain file for Copper and puts every other tier in tiers/', () => {
+    expect(gearArt('short-sword')).toBe('/art/gear/short-sword.svg')
+    expect(gearArt('plate-armor@sapphire')).toBe('/art/gear/tiers/plate-armor@sapphire.svg')
+  })
+
+  // Every tier of every tiered weapon and armor, drawn by scripts/draw-weapon-art.mjs and scripts/draw-armor-art.mjs.
+  it.each(GEAR_IDS.flatMap((base) => tiersOf(base).map((tier) => gearInTier(base, tier))))('has a picture for %s', (id) => {
+    expect(PICTURES).toContain(gearArt(id))
   })
 
   // Amulets are drawn by scripts/draw-amulet-art.mjs: one shop picture per tier.

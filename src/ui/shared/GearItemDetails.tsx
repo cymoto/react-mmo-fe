@@ -6,7 +6,7 @@ import { GearPicture } from './GearPicture'
 /**
  * An item's picture, name, slot, bonus and needs. Shared by the Armory and
  * the Barracks gear picker. `children` adds extra lines (like the price or counts).
- * A tiered item's picture is tinted in its tier's color (GearPicture).
+ * A tiered item shows its own tier's picture (GearPicture).
  */
 export function GearItemDetails({ id, children }: { id: GearId; children?: ReactNode }) {
   const info = gearInfo(id)

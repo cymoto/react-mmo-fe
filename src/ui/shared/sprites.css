@@ -50,23 +50,6 @@
 .troop-counts { display: inline-flex; flex-wrap: wrap; gap: 8px; vertical-align: middle; }
 .troop-count { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; color: var(--teal); }
 
-/* --- Gear tier tints (see src/ui/art/tint.ts) ---
-   A tiered item's picture is drawn grey, with a box of the tier's color on top, cut to the
-   picture's own shape by a mask and multiplied with it, so the shading stays. Copper is never tinted.
-   `isolation: isolate` keeps the blend inside the picture, so it never mixes with the page behind. */
-.tinted-picture { position: relative; display: inline-block; isolation: isolate; }
-.tinted-picture-image { display: block; width: 100%; height: 100%; image-rendering: pixelated; object-fit: contain; }
-.tinted-picture-color {
-  position: absolute;
-  inset: 0;
-  mix-blend-mode: multiply;
-  mask-size: contain;
-  -webkit-mask-size: contain;
-  mask-position: center;
-  -webkit-mask-position: center;
-  mask-repeat: no-repeat;
-  -webkit-mask-repeat: no-repeat;
-}
 /* A tinted sprite layer: the same frames as the sprite layer under it, but sliding its mask instead of its background. */
 .sprite-figure { isolation: isolate; }
 .sprite-tint {
