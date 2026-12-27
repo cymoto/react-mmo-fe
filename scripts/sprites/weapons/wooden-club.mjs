@@ -5,6 +5,8 @@
  *
  * Each weapon file exports `id` (the weapon's gear id), `attackRow` (the hero
  * row it attacks with: swing, shoot-bow, shoot-gun or cast) and `draw(canvas, pose, row)`.
+ * Clubs only come in Copper (COPPER_ONLY_WORD in src/config/gearTiers.ts), so this one sets
+ * `tiered = false` and gets no tier sheets.
  * scripts/draw-sprite-sheets.mjs finds every file in this folder by itself.
  */
 import { FRAME, material, unit } from '../frame.mjs'
@@ -13,6 +15,9 @@ export const id = 'wooden-club'
 
 /** Which hero row this weapon attacks with (swing, shoot-bow, shoot-gun or cast). */
 export const attackRow = 'swing'
+
+/** False: clubs only come in Copper, so the sheet script draws no tier sheets for this one. */
+export const tiered = false
 
 const WOOD = material('#9a6034')
 const DARK_WOOD = material('#6a4024')

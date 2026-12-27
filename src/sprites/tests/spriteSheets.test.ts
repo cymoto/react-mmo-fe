@@ -23,6 +23,18 @@ describe('placeholder and custom sheet urls', () => {
   })
 })
 
+describe('tiered gear sheet urls', () => {
+  it('puts a tiered weapon or hero armor sheet in a tiers/ folder beside its Copper sheet, named id@tier', () => {
+    expect(placeholderSheetUrl('weapons', 'short-sword@sapphire')).toBe('/art/sprites/weapons/tiers/short-sword@sapphire.png')
+    expect(placeholderSheetUrl('heroArmor', 'plate-armor@redDiamond')).toBe('/art/sprites/hero-armor/tiers/plate-armor@redDiamond.png')
+    expect(customSheetUrl('weapons', 'dagger@gold')).toBe('/art/sprites/custom/weapons/tiers/dagger@gold.png')
+  })
+
+  it('keeps a Copper item (no @) at its plain path', () => {
+    expect(placeholderSheetUrl('weapons', 'dagger')).toBe('/art/sprites/weapons/dagger.png')
+  })
+})
+
 describe('hero look sheet urls', () => {
   it('puts a hero body in the body folder, by its id, and keeps body.png for no id', () => {
     expect(placeholderSheetUrl('body', 'female-tan')).toBe('/art/sprites/body/female-tan.png')

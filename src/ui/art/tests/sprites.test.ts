@@ -65,8 +65,8 @@ describe('sprites', () => {
     expect(SHEETS).toContain(spriteSheetUrl('heroArmor', id))
   })
 
-  // Tiered gear ("plate-armor@sapphire") is drawn from its plain sheet with a tint (see gearLayer in src/sprites/unitSprites.ts),
-  // so every tier of every weapon and armor still finds a real sheet, on a hero and on a troop.
+  // Tiered gear ("plate-armor@sapphire") is drawn from that tier's own sheet (see gearLayer in src/sprites/unitSprites.ts;
+  // a troop's helmeted armor uses its plain sheet), so every tier of every weapon and armor finds a real sheet, on a hero and on a troop.
   it.each(GEAR_TIER_IDS)('finds the hero and troop sheets for %s tier gear', (tier) => {
     for (const base of GEAR_IDS.filter((id) => tiersOf(id).includes(tier))) {
       const item = gearInTier(base, tier)

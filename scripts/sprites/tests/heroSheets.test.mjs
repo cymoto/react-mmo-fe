@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { fromPng } from '../../sprite-templates/png.mjs'
 import { POSES, joints } from '../frame.mjs'
 import { HAIR_COLORS, HAIR_STYLES, HERO_GENDERS, SKIN_TONES, hairId, heroBodyId } from '../heroLooks.mjs'
+import { tierSheets } from '../tierSheets.mjs'
 
 // These read the real sheets in public/art/sprites/, drawn by scripts/draw-sprite-sheets.mjs.
 // If one fails after a change to the looks, run that script again.
@@ -49,6 +50,28 @@ describe('the hero look sheets on disk', () => {
 
   it('lists the head joint of every frame, for custom hair', () => {
     LAYOUT.heroRows.forEach((row) => expect(LAYOUT.heads[row]).toEqual(POSES[row].map((pose) => joints(pose).head)))
+  })
+})
+
+// Gear tiers: every tiered weapon and hero armor has a sheet in each tier above Copper (scripts/sprites/tierSheets.mjs).
+describe('the tier sheets on disk', () => {
+  const sheets = tierSheets(LAYOUT)
+  const heroArmorSheets = sheets.filter((each) => each.folder === 'hero-armor')
+
+  it('lists every tier above Copper, every weapon but the Copper-only club, and every hero armor', () => {
+    expect(LAYOUT.tiers).toHaveLength(18)
+    expect(LAYOUT.tiers).not.toContain('copper')
+    expect(LAYOUT.tieredWeapons).toEqual(LAYOUT.weapons.map((weapon) => weapon.id).filter((id) => !id.includes('club')))
+    expect(LAYOUT.tieredHeroArmor).toEqual(LAYOUT.heroArmor)
+  })
+
+  it.each(heroArmorSheets.map((each) => each.path))('has a whole %s', (path) => expectWholeHeroSheet(path))
+
+  it.each(sheets.map((each) => [each.path, each]))('%s is the size of a hero sheet and differs from its Copper sheet', (_path, { path, folder, base }) => {
+    const grid = sheet(path)
+    expect(grid, `${path} is missing`).not.toBeNull()
+    expect([grid[0].length, grid.length]).toEqual([FRAME * LAYOUT.framesPerRow, FRAME * LAYOUT.heroRows.length])
+    expect(JSON.stringify(grid)).not.toEqual(JSON.stringify(sheet(`${folder}/${base}.png`)))
   })
 })
 

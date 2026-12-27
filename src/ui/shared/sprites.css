@@ -50,19 +50,3 @@
 .troop-counts { display: inline-flex; flex-wrap: wrap; gap: 8px; vertical-align: middle; }
 .troop-count { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; color: var(--teal); }
 
-/* A tinted sprite layer: the same frames as the sprite layer under it, but sliding its mask instead of its background. */
-.sprite-figure { isolation: isolate; }
-.sprite-tint {
-  mix-blend-mode: multiply;
-  mask-repeat: no-repeat;
-  -webkit-mask-repeat: no-repeat;
-  animation-name: sprite-mask-frames;
-}
-@keyframes sprite-mask-frames {
-  from { mask-position: 0% var(--row-y); -webkit-mask-position: 0% var(--row-y); }
-  to { mask-position: 100% var(--row-y); -webkit-mask-position: 100% var(--row-y); }
-}
-/* Stand still with the sprite layer under it when the player asks for less motion. */
-@media (prefers-reduced-motion: reduce) {
-  .sprite-tint { animation: none; }
-}

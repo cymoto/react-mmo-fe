@@ -90,12 +90,6 @@ export function tiersOf(base: string): readonly GearTierId[] {
   return base.includes(COPPER_ONLY_WORD) ? ['copper'] : GEAR_TIER_IDS
 }
 
-/** The color to tint an item's picture with, or null for Copper (and anything that isn't tiered gear). */
-export function tintOf(id: string | null | undefined): string | null {
-  const tier = id ? splitTier(id)?.tier : undefined
-  return tier && tier !== 'copper' ? tierColorOf(tier) : null
-}
-
 // ---------------------------------------------------------------------------
 // What a tier does to an item
 // ---------------------------------------------------------------------------

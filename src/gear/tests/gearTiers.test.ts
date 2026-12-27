@@ -7,7 +7,6 @@ import {
   tierLabel,
   tierRank,
   tiersOf,
-  tintOf,
   withTier,
 } from '../gearTiers'
 import { MONEY_TIERS } from '../../config/money'
@@ -104,20 +103,5 @@ describe('withTier', () => {
   it('keeps everything else, like the range and rules', () => {
     const bow: GearInfo = { ...SWORD, range: 2, ammo: { kind: 'arrows', perAttack: 1 } }
     expect(withTier(bow, 'opal')).toMatchObject({ slot: 'weapon', range: 2, ammo: { kind: 'arrows', perAttack: 1 } })
-  })
-})
-
-describe('tintOf', () => {
-  it('is null for copper gear (it looks as it always has)', () => {
-    expect(tintOf('plate-armor')).toBeNull()
-  })
-
-  it('is the tier color for tiered gear', () => {
-    expect(tintOf('plate-armor@emerald')).toBe(GEAR_TIER_COLORS.emerald)
-  })
-
-  it('is null for anything that is not tiered gear, like a bandit outfit', () => {
-    expect(tintOf('bandit-scout-wrap')).toBeNull()
-    expect(tintOf(null)).toBeNull()
   })
 })

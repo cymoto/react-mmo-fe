@@ -8,6 +8,8 @@
  * "armor/plate-armor.png" (the same inside custom/).
  */
 
+import { tierSheets } from '../sprites/tierSheets.mjs'
+
 /** The 8 bytes every PNG file starts with. */
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 
@@ -36,10 +38,14 @@ function idsIn(layout, folder) {
   return (layout[LAYOUT_LISTS[folder]] ?? []).map((entry) => (typeof entry === 'string' ? entry : entry.id))
 }
 
-/** Every sheet the layout knows about, like "body.png" and "armor/plate-armor.png". */
+/**
+ * Every sheet the layout knows about, like "body.png" and "armor/plate-armor.png", plus every
+ * tier sheet of tiered gear, like "weapons/tiers/dagger@sapphire.png" (see scripts/sprites/tierSheets.mjs).
+ */
 export function knownSheets(layout) {
   const sheets = new Set(['body.png'])
   for (const folder of FOLDERS) for (const id of idsIn(layout, folder)) sheets.add(`${folder}/${id}.png`)
+  for (const { path } of tierSheets(layout)) sheets.add(path)
   return sheets
 }
 

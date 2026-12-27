@@ -32,17 +32,16 @@ import { DEFAULT_HERO_LOOK, type HeroLook } from '../heroes/heroLook'
 import { hairSheetId, heroBodySheetId } from './heroLookSheets'
 import { BREATH_ACTION } from '../battle/turns/enemyAction'
 import { ENEMIES } from '../config/enemies'
-import { baseIdOf, tintOf } from '../gear/gearTiers'
+import { baseIdOf } from '../gear/gearTiers'
 
-/** One layer to draw: a kind of sheet, and which one (the body needs no id). */
+/**
+ * One layer to draw: a kind of sheet, and which one (the body needs no id).
+ * A tiered weapon or hero armor keeps its tier in the id, like "plate-armor@sapphire": that tier
+ * has a sheet of its own (see sheetFile in src/sprites/spriteSheets.ts), so nothing is tinted.
+ */
 export interface SpriteLayer {
   kind: SheetKind
   id?: string
-  /**
-   * A color to tint the layer with: the tier color of tiered gear (see src/gear/gearTiers.ts),
-   * like a Sapphire plate armor drawn blue. Left out for everything else (Copper gear too).
-   */
-  tint?: string
 }
 
 /** True for an enemy drawn from a sheet of its own (a monster or skeleton), rather than from hero layers. */
@@ -87,14 +86,18 @@ export function heroLayers(look: HeroLook, armor: string | null | undefined, wea
 }
 
 /**
- * The layer for a piece of gear. Tiered gear ("plate-armor@sapphire") is drawn from its plain
- * sheet (plate-armor's) with the tier's color as a tint; Copper gear, bandit armor and troop
- * outfits get no tint, so they look as they always have.
+ * The layer for a piece of gear. A tiered weapon or hero armor ("plate-armor@sapphire") is drawn
+ * from that tier's own sheet, where only its metal tips, edges and trim take the tier's color
+ * (scripts/draw-sprite-sheets.mjs draws one per tier). Helmeted armor (kind 'armor', worn by
+ * troops and bandits) has no tier sheets, so a tiered one there falls back to its plain sheet.
  */
 function gearLayer(kind: SheetKind, item: string): SpriteLayer {
-  const tint = tintOf(item)
-  const layer: SpriteLayer = { kind, id: baseIdOf(item) }
-  return tint ? { ...layer, tint } : layer
+  return { kind, id: hasTierSheets(kind) ? item : baseIdOf(item) }
+}
+
+/** True for the kinds of sheet drawn once per tier: weapons and the heroes' open-faced armor. */
+function hasTierSheets(kind: SheetKind): boolean {
+  return kind === 'weapons' || kind === 'heroArmor'
 }
 
 /** An adventurer standing in their gear, for screens outside battle (the same layers as their battle unit). */

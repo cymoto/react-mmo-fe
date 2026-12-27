@@ -14,6 +14,7 @@
  * Everything here is pure: the caller says which custom files exist, so this
  * file never looks at the disk or the network and is easy to test.
  */
+import { splitTier } from '../gear/gearTiers'
 
 /**
  * The kinds of sheet. Body, armor and weapons are layers stacked in that order (troops
@@ -53,6 +54,14 @@ export interface SpriteLayout {
    * (Each spot is a plain list of numbers, as JSON has no pairs: x first, then y.)
    */
   heads?: Record<string, number[][]>
+  /**
+   * Gear tiers: the tiers above Copper (like "sapphire"), and the weapons and hero armor drawn
+   * in every one of them, each in a tiers/ folder beside its Copper sheet (weapons/tiers/dagger@sapphire.png).
+   * Left out in older layouts.
+   */
+  tiers?: string[]
+  tieredWeapons?: string[]
+  tieredHeroArmor?: string[]
 }
 
 /**
@@ -104,11 +113,19 @@ const FOLDER_NAMES: Record<SheetFolder, string> = {
 /**
  * A sheet's file name inside the sprites folder: "body.png" for the body with no id,
  * or "<folder>/<id>.png" for the rest (a hero's body is "body/<id>.png", hero armor "hero-armor/<id>.png").
+ * Tiered gear above Copper ("short-sword@sapphire") sits in a tiers/ folder beside its Copper
+ * sheet: "weapons/tiers/short-sword@sapphire.png".
  */
 function sheetFile(kind: SheetFolder, id?: string): string {
   if (kind === 'body' && !id) return 'body.png'
   if (!id) throw new Error(`A ${kind} sheet needs an id (like "plate-armor").`)
-  return `${FOLDER_NAMES[kind]}/${id}.png`
+  return `${FOLDER_NAMES[kind]}/${tierFolderOf(id)}${id}.png`
+}
+
+/** "tiers/" for gear in a tier above Copper ("short-sword@sapphire"), "" for anything else (see src/gear/gearTiers.ts). */
+function tierFolderOf(id: string): string {
+  const tier = splitTier(id)?.tier
+  return tier && tier !== 'copper' ? 'tiers/' : ''
 }
 
 /** Where the drawn placeholder sheet is, like "/art/sprites/armor/plate-armor.png". */

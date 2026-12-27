@@ -12,17 +12,13 @@
  *   (an attack on a fight card); otherwise it loops (idle, walk).
  * Custom sheets win over the placeholders (see src/ui/art/sprites.ts).
  *
- * A layer with a tint (tiered gear, like a Sapphire plate armor) is drawn grey,
- * with a second div right above it filled with the tint color and cut to the
- * layer's own pixels by a mask of the same sheet (see src/ui/art/tint.ts). The
- * mask slides through the frames in step with the sheet, so the color follows
- * the animation. Layers above (the hair over the armor) aren't tinted.
+ * Tiered gear (like a Sapphire plate armor) needs nothing special here: each tier
+ * has its own sheet, with only its metal tips, edges and trim in the tier's color.
  */
-import { Fragment, type CSSProperties } from 'react'
+import type { CSSProperties } from 'react'
 import type { SpriteLayer } from '../../../sprites/unitSprites'
 import { rowsOf } from '../../../sprites/spriteSheets'
 import { SPRITE_LAYOUT, spriteSheetUrl } from '../../art/sprites'
-import { TINT_FILTER, tintMaskStyle } from '../../art/tint'
 
 /** How long one loop of an idle or walk row takes, in milliseconds (4 frames). */
 const LOOP_MS = 800
@@ -35,11 +31,7 @@ export function SpriteFigure({ layers, row, once = false, durationMs = LOOP_MS }
     // while the hair stood still, n saw on the Hero looks page).
     <div key={figureKey(layers)} className="gear-figure sprite-figure" aria-hidden="true">
       {layers.map((layer) => (
-        // A Fragment groups the layer and its tint (if any) without adding an element to the page.
-        <Fragment key={layerKey(layer)}>
-          <div className="sprite-layer" style={layerStyle(layer, row, once, durationMs)} />
-          {layer.tint && <div className="sprite-layer sprite-tint" style={tintStyle(layer, layer.tint, row, once, durationMs)} />}
-        </Fragment>
+        <div key={layerKey(layer)} className="sprite-layer" style={layerStyle(layer, row, once, durationMs)} />
       ))}
     </div>
   )
@@ -50,37 +42,18 @@ export function figureKey(layers: readonly SpriteLayer[]): string {
   return layers.map(layerKey).join('|')
 }
 
-/** One layer's name, like "heroArmor-plate-armor" or "heroArmor-plate-armor-#1d48b8" when it's tinted. */
+/** One layer's name, like "heroArmor-plate-armor" or "heroArmor-plate-armor@sapphire". */
 function layerKey(layer: SpriteLayer): string {
-  return [layer.kind, layer.id ?? '', layer.tint].filter((part) => part !== undefined).join('-')
+  return `${layer.kind}-${layer.id ?? ''}`
 }
 
-/** The sheet, cut to the row, and the animation's length and repeats. A tinted layer is drawn grey (its tint goes on top). */
+/** The sheet, cut to the row, and the animation's length and repeats. */
 function layerStyle(layer: SpriteLayer, row: string, once: boolean, durationMs: number): CSSProperties {
   const { size, positionY } = sheetCut(layer, row)
   return {
     backgroundImage: `url('${spriteSheetUrl(layer.kind, layer.id)}')`,
     backgroundSize: size,
     backgroundPositionY: positionY,
-    ...(layer.tint ? { filter: TINT_FILTER } : {}),
-    ...animationStyle(once, durationMs),
-  }
-}
-
-/**
- * The tint over a layer: the tint color, masked by the same sheet cut the same way. Its
- * animation (sprite-mask-frames in shared/sprites.css) slides the mask like sprite-frames slides the
- * sheet; the row's height is passed in as the CSS variable --row-y for it to use.
- */
-function tintStyle(layer: SpriteLayer, tint: string, row: string, once: boolean, durationMs: number): CSSProperties {
-  const { size, positionY } = sheetCut(layer, row)
-  return {
-    ...tintMaskStyle(spriteSheetUrl(layer.kind, layer.id), tint),
-    maskSize: size,
-    WebkitMaskSize: size,
-    maskPosition: `0% ${positionY}`,
-    WebkitMaskPosition: `0% ${positionY}`,
-    ['--row-y' as string]: positionY,
     ...animationStyle(once, durationMs),
   }
 }

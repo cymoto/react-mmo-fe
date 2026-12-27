@@ -32,10 +32,11 @@ export const GEAR_TIER_NEEDS_STEP = 1
 export const COPPER_ONLY_WORD = 'club'
 
 /**
- * The color of each tier, shown on the shop's tier buttons and used to tint the
- * item's picture and its battle sprite. The coins match the coin dots in
- * src/ui/shared/money.css, the gems match their icons (scripts/draw-money-art.mjs).
- * Copper gear is never tinted: it looks exactly as it always has.
+ * The color of each tier, shown on the shop's tier buttons. The tier art (the
+ * tips, edges, trim and small gems on each tier's own pictures and sprite sheets)
+ * uses the same colors, from scripts/tier-art/tierPalette.mjs: keep the two in step.
+ * The coins match the coin dots in src/ui/shared/money.css, the gems match their
+ * icons (scripts/draw-money-art.mjs).
  */
 export const GEAR_TIER_COLORS: Record<MoneyTierId, string> = {
   copper: '#b4532a',
@@ -59,10 +60,3 @@ export const GEAR_TIER_COLORS: Record<MoneyTierId, string> = {
   redDiamond: '#f2283c',
 }
 
-/**
- * How a tinted picture is drawn (see GearPicture.tsx and SpriteFigure.tsx): the
- * item's own picture is turned grey and brightened by this much, then the tier's
- * color is multiplied over it, so the shading stays and the color is the tier's.
- * Higher = lighter, brighter tints (first guess: 1.4).
- */
-export const GEAR_TINT_BRIGHTNESS = 1.4

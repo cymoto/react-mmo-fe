@@ -262,7 +262,7 @@ describe('every unit kind draws a sprite', () => {
     expect(problems).toEqual([])
   })
 
-  // Tiered gear (Bronze up to Red diamond) is drawn from its plain sheet with a tint, so in every tier it must still find a real sheet.
+  // Tiered gear (Bronze up to Red diamond) is drawn from that tier's own sheet (weapons/tiers/, hero-armor/tiers/), so every tier must have one.
   it.each(GEAR_TIER_IDS)('%s tier: an adventurer in every armor holding every weapon', (tier) => {
     const armors = itemsInTier(ARMOR_IDS, tier)
     const weapons = itemsInTier(WEAPON_IDS, tier)

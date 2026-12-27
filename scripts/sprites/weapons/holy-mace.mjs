@@ -4,11 +4,16 @@
  * with a pale halo. It points the way the pose aims. Colours match its still
  * picture, public/art/gear/holy-mace.svg.
  *
+ * Tiers: the tips of the four flanges take the tier's colour, and on gem tiers
+ * two small gems are set into the steel shaft.
+ *
  * Each weapon file exports `id` (the weapon's gear id), `attackRow` (the hero
- * row it attacks with: swing, shoot-bow, shoot-gun or cast) and `draw(canvas, pose, row)`.
+ * row it attacks with: swing, shoot-bow, shoot-gun or cast) and `draw(canvas, pose, row, options)`,
+ * where `options.tier` is the gear tier to draw (see scripts/sprites/tierParts.mjs).
  * scripts/draw-sprite-sheets.mjs finds every file in this folder by itself.
  */
 import { FRAME, material, unit } from '../frame.mjs'
+import { edgeMaterial, setGems, tierOf } from '../tierParts.mjs'
 
 export const id = 'holy-mace'
 
@@ -24,14 +29,16 @@ const GEM = '#4a78c8'
 /** How far the middle of the mace's head is from the hand. */
 const HEAD_AT = 11
 
-export function draw(canvas, pose) {
+export function draw(canvas, pose, row, options) {
+  const tier = tierOf(options)
   const hand = pose.front
   const dir = unit(pose.aim)
   const headAt = reachInFrame(hand, dir, HEAD_AT, 6)
   const head = along(hand, dir, headAt)
   drawHalo(canvas, head)
   drawHandle(canvas, hand, dir, headAt)
-  drawHead(canvas, head, dir)
+  setGems(canvas, [along(hand, dir, 3.5), along(hand, dir, headAt - 3.5)], tier)
+  drawHead(canvas, head, dir, tier)
 }
 
 /** A point `t` pixels from the hand along the mace, and `side` pixels across it. */
@@ -51,14 +58,18 @@ function drawHandle(canvas, hand, dir, headAt) {
   canvas.line(along(hand, dir, 2), along(hand, dir, headAt - 2), 2, SHAFT)
 }
 
-/** The gold head: four short flanges sticking out, a round middle and a blue gem. */
-function drawHead(canvas, head, dir) {
-  for (const [t, side] of [[0, 4.8], [0, -4.8], [4.8, 0], [-3, 0]]) {
+/** The gold head: four short flanges sticking out, their tips in the tier's colour, a round middle and a blue gem. */
+function drawHead(canvas, head, dir, tier) {
+  for (const [t, side] of FLANGES) {
     canvas.line(head, along(head, dir, t, side), 2, GOLD)
+    canvas.line(along(head, dir, t * 0.7, side * 0.7), along(head, dir, t, side), 2, edgeMaterial(tier), { edge: false })
   }
   canvas.ellipse(head[0], head[1], 2.5, 2.5, GOLD)
   canvas.dots([head.map(Math.round)], GEM)
 }
+
+/** Where each flange's tip is from the middle of the head, as [along the shaft, across it]. */
+const FLANGES = [[0, 4.8], [0, -4.8], [4.8, 0], [-3, 0]]
 
 /**
  * How far along `dir` from `start` the weapon can reach, up to `wanted`,
