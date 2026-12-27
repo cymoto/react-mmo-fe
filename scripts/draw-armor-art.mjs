@@ -20,6 +20,14 @@
  * The bodies are in scripts/armor-art/bodies.mjs, the helmets and hoods in
  * heads.mjs, and the small helpers they share in details.mjs.
  *
+ * Tiers: every armor the armory sells comes in 19 tiers (Copper up to Red
+ * diamond), and each tier gets its own picture. The armor isn't recoloured:
+ * only its metal rims (or, for cloth, its trim, buckles and clasps) take the
+ * tier's colour, and gem tiers get small gems set in (scripts/armor-art/tierLooks.mjs,
+ * colours from scripts/tier-art/tierPalette.mjs). Copper keeps the plain file name,
+ * public/art/gear/<id>.svg; the other tiers go in public/art/gear/tiers/<id>@<tier>.svg.
+ * Bandit armor and troop outfits are never sold, so they have one picture each.
+ *
  * To change a picture, change its shapes or colours there (or an armor's
  * colours below) and run the script again.
  */
@@ -30,6 +38,8 @@ import { Canvas, material } from './pixel-canvas.mjs'
 import { drawJerkinBody, drawPirateBody, drawPlateBody, drawRobeBody, drawSuitBody, drawTightSuitBody, drawWrapBody } from './armor-art/bodies.mjs'
 import { ringPattern } from './armor-art/details.mjs'
 import { drawBandanaHead, drawChainHelm, drawHood, drawLeatherHelm, drawPirateHead, drawPlateHelm, drawPotHelmAndFur, drawRaggedHood, drawSnugHood } from './armor-art/heads.mjs'
+import { chainTier, combatSuitTier, leatherTier, paddedTier, plateTier, robeTier } from './armor-art/tierLooks.mjs'
+import { TIER_IDS, tierFolder, tieredName } from './tier-art/tierPalette.mjs'
 
 const ART_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'art')
 // Player armor goes in gear/ (the armory shows it); bandit armor, which is never sold, in bandit-armor/.
@@ -48,16 +58,17 @@ function look(main, trim, { eyes = '#e8f4ff', gem = '#5eead4', steel = main } = 
   return { main: material(main), trim: material(trim), steel: material(steel), eyes, gem }
 }
 
+// Each sold armor's `tier` says which of its parts take the tier's colour (scripts/armor-art/tierLooks.mjs).
 const ARMOR = {
-  'padded-vest': { body: drawSuitBody, head: drawHood, look: look('#d8c8a4', '#7a5a3a', { gem: '#b07646' }) },
-  'mage-robe': { body: drawRobeBody, head: drawHood, look: look('#5a48b0', '#e2b848', { eyes: '#f8d848', gem: '#c084fc' }) },
-  'cleric-robes': { body: drawRobeBody, head: drawHood, look: look('#e8ebf3', '#e2b848', { eyes: '#7dd3fc', gem: '#60a5fa' }) },
-  'scholar-robes': { body: drawRobeBody, head: drawHood, look: look('#8a6a48', '#5eead4', { eyes: '#5eead4' }) },
+  'padded-vest': { body: drawSuitBody, head: drawHood, look: look('#d8c8a4', '#7a5a3a', { gem: '#b07646' }), tier: paddedTier },
+  'mage-robe': { body: drawRobeBody, head: drawHood, look: look('#5a48b0', '#e2b848', { eyes: '#f8d848', gem: '#c084fc' }), tier: robeTier },
+  'cleric-robes': { body: drawRobeBody, head: drawHood, look: look('#e8ebf3', '#e2b848', { eyes: '#7dd3fc', gem: '#60a5fa' }), tier: robeTier },
+  'scholar-robes': { body: drawRobeBody, head: drawHood, look: look('#8a6a48', '#5eead4', { eyes: '#5eead4' }), tier: robeTier },
   // n: "the combat suit for players make it tight fitting brown but with a hood".
-  'combat-suit': { body: drawTightSuitBody, head: drawSnugHood, look: look('#7a5234', '#4a3020') },
-  'leather-armor': { body: drawSuitBody, head: drawLeatherHelm, look: look('#a86a3c', '#5a3620', { gem: '#e2b848' }) },
-  'chain-mail': { body: drawSuitBody, head: drawChainHelm, look: look('#aab2c4', '#6a7080', { steel: '#cfd5e2', gem: '#60a5fa' }) },
-  'plate-armor': { body: drawPlateBody, head: drawPlateHelm, look: look('#eef0f6', '#e2b848', { eyes: '#7dd3fc', gem: '#4a78c8' }) },
+  'combat-suit': { body: drawTightSuitBody, head: drawSnugHood, look: look('#7a5234', '#4a3020'), tier: combatSuitTier },
+  'leather-armor': { body: drawSuitBody, head: drawLeatherHelm, look: look('#a86a3c', '#5a3620', { gem: '#e2b848' }), tier: leatherTier },
+  'chain-mail': { body: drawSuitBody, head: drawChainHelm, look: look('#aab2c4', '#6a7080', { steel: '#cfd5e2', gem: '#60a5fa' }), tier: chainTier },
+  'plate-armor': { body: drawPlateBody, head: drawPlateHelm, look: look('#eef0f6', '#e2b848', { eyes: '#7dd3fc', gem: '#4a78c8' }), tier: plateTier },
 }
 
 /**
@@ -116,13 +127,26 @@ function drawArmor({ body, head, look, rings = false }) {
   return canvas.toSvg()
 }
 
-/** Writes each armor's picture into a folder. */
+/** Writes each armor's picture into a folder (for armor with no tiers: bandits and troops). */
 function drawAll(armors, folder) {
   mkdirSync(folder, { recursive: true })
   for (const [id, armor] of Object.entries(armors)) writeFileSync(join(folder, `${id}.svg`), drawArmor(armor))
 }
 
-drawAll(ARMOR, OUT_DIR)
+/** The file one tier of an armor goes in: gear/<id>.svg for Copper, gear/tiers/<id>@<tier>.svg otherwise. */
+function tierFile(id, tier) {
+  return join(OUT_DIR, tierFolder(tier), `${tieredName(id, tier)}.svg`)
+}
+
+/** Writes every tier's picture of every sold armor, each with its tier's parts (see tierLooks.mjs). */
+function drawAllTiers(armors) {
+  mkdirSync(join(OUT_DIR, tierFolder('bronze')), { recursive: true })
+  for (const [id, armor] of Object.entries(armors)) {
+    for (const tier of TIER_IDS) writeFileSync(tierFile(id, tier), drawArmor({ ...armor, look: armor.tier(armor.look, tier) }))
+  }
+}
+
+drawAllTiers(ARMOR)
 drawAll(BANDIT_ARMOR, BANDIT_OUT_DIR)
 drawAll(TROOP_OUTFITS, TROOP_OUTFIT_OUT_DIR)
-console.log('Drew', Object.keys(ARMOR).length, 'armor,', Object.keys(BANDIT_ARMOR).length, 'bandit armor and', Object.keys(TROOP_OUTFITS).length, 'troop outfit pictures at', `${WIDTH} x ${HEIGHT}.`)
+console.log('Drew', Object.keys(ARMOR).length, 'armor in', TIER_IDS.length, 'tiers,', Object.keys(BANDIT_ARMOR).length, 'bandit armor and', Object.keys(TROOP_OUTFITS).length, 'troop outfit pictures at', `${WIDTH} x ${HEIGHT}.`)

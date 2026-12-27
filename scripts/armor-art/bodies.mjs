@@ -3,6 +3,31 @@
  * overlaps the neck). Each takes the canvas and the armor's look (its colours).
  */
 import { material, SHADOW, tint } from '../pixel-canvas.mjs'
+import { smallGems } from './details.mjs'
+
+/**
+ * The tier parts a look may carry (all optional; with none the armor looks as it always has).
+ * They're set by scripts/armor-art/tierLooks.mjs for the armory's tiers:
+ * - rim: the trim stripes and belt that take the tier's colour (otherwise the armor's own trim).
+ * - buckle: the belt buckle (otherwise a lighter shade of the trim).
+ * - studs: metal studs on leather shoulder pads (otherwise none).
+ * - gems: the small gems set in on gem tiers (otherwise none).
+ */
+
+/** The belt buckle's material: the tier's buckle if it has one, else the trim made lighter by `amount`. */
+function buckleOf(look, amount) {
+  return look.buckle ?? material(tint(look.trim.base, amount))
+}
+
+/** Two metal studs on each shoulder pad, for leather armor (only when the look has studs). */
+function shoulderStuds(canvas, studs) {
+  if (!studs) return
+  for (const side of [-1, 1]) {
+    const x = 36 + side * 14
+    canvas.dots([[x - 3, 49], [x + 2, 49]], studs.light)
+    canvas.dots([[x - 3, 50], [x + 2, 50]], studs.shade)
+  }
+}
 
 /**
  * A suit: round shoulder plates, arms with gauntlets, a chest plate with a
@@ -10,6 +35,7 @@ import { material, SHADOW, tint } from '../pixel-canvas.mjs'
  */
 export function drawSuitBody(canvas, look) {
   const { main, trim, boots = look.main } = look
+  const rim = look.rim ?? trim
   // Legs and boots.
   for (const side of [-1, 1]) {
     const x = 36 + side * 6
@@ -24,16 +50,19 @@ export function drawSuitBody(canvas, look) {
   }
   // Chest plate, its trim stripe and gem, and the belt.
   canvas.polygon([[24, 46], [48, 46], [46, 64], [26, 64]], main)
-  canvas.rect(34, 47, 37, 60, trim)
+  canvas.rect(34, 47, 37, 60, rim)
   canvas.ellipse(35.5, 52, 2.5, 2.5, material(look.gem), { edge: false })
   canvas.dots([[34, 51]], '#ffffff')
-  canvas.rect(25, 60, 46, 64, trim)
-  canvas.rect(33, 60, 38, 64, material(tint(trim.base, 0.3)))
-  // Round shoulder plates on top.
+  canvas.rect(25, 60, 46, 64, rim)
+  canvas.rect(33, 60, 38, 64, buckleOf(look, 0.3))
+  // Round shoulder plates on top (with a rim stripe, and studs on leather).
   for (const side of [-1, 1]) {
     canvas.ellipse(36 + side * 14, 49, 8, 6.5, main)
-    canvas.rect(36 + side * 14 - 6, 53, 36 + side * 14 + 5, 54, trim, { edge: false })
+    canvas.rect(36 + side * 14 - 6, 53, 36 + side * 14 + 5, 54, rim, { edge: false })
   }
+  shoulderStuds(canvas, look.studs)
+  // Gem tiers: a small gem on each shoulder plate, one each side of the buckle, and one in the buckle.
+  smallGems(canvas, look.gems, [[21, 47], [50, 47], [28, 61], [42, 61], [35, 61]])
 }
 
 /**
@@ -53,6 +82,8 @@ export function drawPlateBody(canvas, look) {
   breastplate(canvas, plate)
   plateBelt(canvas, plate)
   pauldrons(canvas, plate)
+  // Gem tiers: a small gem on each pauldron, each knee plate and in the buckle.
+  smallGems(canvas, look.gems, [[21, 46], [51, 46], [28, 68], [42, 68], [35, 59]])
 }
 
 /** Thick legs (greaves), knee plates with a gold rim, and broad boots (sabatons). */
@@ -121,8 +152,11 @@ export function drawRobeBody(canvas, look) {
   for (const x of [24, 30, 42, 48]) canvas.line([x + (x < 36 ? 1 : -1) * 2, 60], [x + (x < 36 ? -1 : 1) * 2, 79], 1.2, { ...main, edge: main.shade, light: main.shade, base: main.shade }, { edge: false })
   canvas.rect(33, 46, 38, 80, trim)
   canvas.rect(15, 77, 56, 80, trim)
+  // The clasp on the front stripe: the robe's own gem, or the tier's gem on gem tiers.
   canvas.ellipse(35.5, 55, 2.5, 2.5, material(look.gem), { edge: false })
   canvas.dots([[34, 54]], '#ffffff')
+  // Gem tiers: small gems set along the hem and down the front stripe.
+  smallGems(canvas, look.gems, [[19, 78], [26, 78], [45, 78], [52, 78], [35, 64], [35, 71]])
   // Sleeves: wide at the cuff, with a dark opening.
   for (const side of [-1, 1]) {
     const cuff = 36 + side * 19
@@ -157,8 +191,10 @@ export function drawTightSuitBody(canvas, look) {
   canvas.polygon([[26, 45], [46, 45], [43, 64], [29, 64]], main)
   canvas.line([36, 46], [36, 60], 1, seam, { edge: false })
   for (const side of [-1, 1]) canvas.line([36 + side * 2, 50], [36 + side * 9, 47], 1, seam, { edge: false })
-  canvas.rect(29, 60, 43, 62, trim)
-  canvas.rect(34, 60, 37, 62, material(tint(trim.base, 0.35)))
+  canvas.rect(29, 60, 43, 62, look.rim ?? trim)
+  canvas.rect(34, 60, 37, 62, buckleOf(look, 0.35))
+  // Gem tiers: a small gem in the buckle and one each side of it on the belt.
+  smallGems(canvas, look.gems, [[35, 60], [30, 60], [40, 60]])
 }
 
 /**

@@ -24,3 +24,23 @@ export function ringPattern(canvas, x0, y0, x1, y1, color) {
     }
   }
 }
+
+/**
+ * A small gem set into the armor (gem tiers only): a 2 x 2 stone with a light
+ * corner, a dark corner and a white glint, ringed by the gem's own dark edge so
+ * it still reads when it sits on trim of the same colour.
+ * (x, y) is the stone's top-left pixel. `gem` is a material (see material()).
+ */
+export function smallGem(canvas, x, y, gem) {
+  const ring = [[x - 1, y], [x - 1, y + 1], [x + 2, y], [x + 2, y + 1], [x, y - 1], [x + 1, y - 1], [x, y + 2], [x + 1, y + 2]]
+  canvas.dots(ring, gem.edge)
+  canvas.dots([[x + 1, y], [x, y + 1]], gem.base)
+  canvas.dots([[x + 1, y + 1]], gem.shade)
+  canvas.dots([[x, y]], '#ffffff')
+}
+
+/** Sets a small gem at each spot, when the armor has small gems (`gems` is null below the gem tiers). */
+export function smallGems(canvas, gems, spots) {
+  if (!gems) return
+  for (const [x, y] of spots) smallGem(canvas, x, y, gems)
+}
