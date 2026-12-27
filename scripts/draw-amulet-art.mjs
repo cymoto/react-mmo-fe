@@ -3,108 +3,110 @@
  * in src/config/money.ts) into public/art/gear/amulet-<tier>.svg.
  * Run it with:  node scripts/draw-amulet-art.mjs
  *
- * Each picture is a pendant hanging on a thin chain, 24 x 24 pixels:
- * - the four metal amulets (copper, bronze, silver, gold) are a round medallion of
- *   that metal with a raised middle, on a chain of the same metal;
- * - the fifteen gem amulets are that gem (the same colours as its money icon in
- *   public/art/money/, drawn by scripts/draw-money-art.mjs) set in a gold rim, on a gold chain.
+ * n's tier art plan: an amulet is a plain chain with the tier's metal or gem as the
+ * pendant. So every amulet has the same chain, and only the pendant changes:
+ * - the chain and the little loop that holds the pendant are one plain dark steel
+ *   for every tier;
+ * - the four metal amulets (copper, bronze, silver, gold) hang a round medallion of
+ *   that metal, with a raised middle;
+ * - the fifteen gem amulets hang that gem in a thin dark steel rim (the same steel as
+ *   the chain, so the gem's colour is the only thing that changes).
+ * The tier colours come from scripts/tier-art/tierPalette.mjs, shared by every tier art
+ * script (the same colours as the game's tier buttons and money icons).
  *
- * Amulets only have shop pictures: they don't show on the battle sprites.
+ * Each picture is 24 x 24 pixels. Amulets only have shop pictures: they don't show on
+ * the battle sprites.
  *
  * It uses the same shaded-shape canvas as the money and map icons (scripts/pixel-canvas.mjs).
- * To change an amulet, change its colours here and run the script again.
+ * To change an amulet, change it here and run the script again.
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Canvas, material, tint } from './pixel-canvas.mjs'
+import { TIER_COLORS, TIER_IDS, isGemTier } from './tier-art/tierPalette.mjs'
 
 const OUT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'art', 'gear')
 const SIZE = 24
 const SHINE = '#ffffff'
 
-/** The metals' colours (the same as the coin dots in src/ui/shared/money.css). */
-const METALS = {
-  copper: '#b4532a',
-  bronze: '#c07a3a',
-  silver: '#c9d1d6',
-  gold: '#f5c542',
-}
-
-/** Each gem's base colour (the same as in scripts/draw-money-art.mjs). */
-const GEMS = {
-  onyx: '#3a3546',
-  amethyst: '#8b3fd1',
-  citrine: '#eea12a',
-  garnet: '#8e1a2c',
-  peridot: '#8aa32c',
-  topaz: '#c9832a',
-  aquamarine: '#7cc8dc',
-  opal: '#e4e0da',
-  tanzanite: '#5546c8',
-  sapphire: '#1d48b8',
-  emerald: '#1c9a50',
-  ruby: '#d6213a',
-  diamond: '#cdeefc',
-  alexandrite: '#1aa69c',
-  redDiamond: '#f2283c',
-}
+/** The one plain chain colour every amulet shares (a guess: dark steel). */
+const CHAIN_STEEL = '#6b7686'
 
 /** Where the pendant hangs: its centre and how big it is. */
 const PENDANT = { x: 12, y: 15.5, radius: 6.5 }
 
+/** How big a gem is inside its steel rim (the rim is the space between this and PENDANT.radius). */
+const GEM_RADIUS = 5.3
+
 // ---------------------------------------------------------------------------
-// The parts
+// The chain (the same on every amulet)
 // ---------------------------------------------------------------------------
 
 /**
  * The chain: two strands from the top corners down to the pendant's loop, every other
  * pixel lit so it reads as links. Drawn after the outline, so it stays one pixel thin.
  */
-function chain(canvas, color) {
+function chain(canvas) {
   const strands = [
     [[3, 0], [11, 8]],
     [[20, 0], [12, 8]],
   ]
-  for (const [[x0, y0], [x1, y1]] of strands) {
-    const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))
-    for (let i = 0; i <= steps; i++) {
-      const x = Math.round(x0 + ((x1 - x0) * i) / steps)
-      const y = Math.round(y0 + ((y1 - y0) * i) / steps)
-      canvas.set(x, y, i % 2 === 0 ? tint(color, 0.3) : tint(color, -0.25))
-    }
+  for (const [start, end] of strands) chainStrand(canvas, start, end)
+}
+
+/** One strand of links from one point to another: light and dark pixels in turn. */
+function chainStrand(canvas, [x0, y0], [x1, y1]) {
+  const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))
+  for (let i = 0; i <= steps; i++) {
+    const x = Math.round(x0 + ((x1 - x0) * i) / steps)
+    const y = Math.round(y0 + ((y1 - y0) * i) / steps)
+    canvas.set(x, y, i % 2 === 0 ? tint(CHAIN_STEEL, 0.3) : tint(CHAIN_STEEL, -0.25))
   }
 }
 
-/** The little loop (the "bail") that holds the pendant on the chain. */
-function bail(canvas, color) {
-  canvas.rect(11, 7, 12, 9, material(color))
+/** The little loop (the "bail") that holds the pendant on the chain, in the chain's steel. */
+function bail(canvas) {
+  canvas.rect(11, 7, 12, 9, material(CHAIN_STEEL))
 }
 
-/** A metal medallion: a disc of the metal with a raised middle and a shine. */
+// ---------------------------------------------------------------------------
+// The pendants (the only part that changes by tier)
+// ---------------------------------------------------------------------------
+
+/** A metal medallion: a disc of the tier's metal with a raised middle and a shine. */
 function medallion(canvas, metal) {
   canvas.ellipse(PENDANT.x, PENDANT.y, PENDANT.radius, PENDANT.radius, material(metal))
   canvas.ellipse(PENDANT.x, PENDANT.y, 3, 3, material(tint(metal, 0.2)))
   canvas.dots([[9, 12], [10, 12], [9, 13]], SHINE)
 }
 
-/** A gem in a gold rim: the rim first, then the stone inside it, then a shine. */
-function setGem(canvas, id, color) {
-  canvas.ellipse(PENDANT.x, PENDANT.y, PENDANT.radius, PENDANT.radius, material(METALS.gold))
-  canvas.ellipse(PENDANT.x, PENDANT.y, 4.6, 4.6, material(color))
-  gemExtras(canvas, id)
+/** A gem in a thin steel rim: the rim first, then the stone inside it, then a shine. */
+function setGem(canvas, tier, color) {
+  canvas.ellipse(PENDANT.x, PENDANT.y, PENDANT.radius, PENDANT.radius, material(CHAIN_STEEL))
+  canvas.ellipse(PENDANT.x, PENDANT.y, GEM_RADIUS, GEM_RADIUS, material(color))
+  gemExtras(canvas, tier)
   canvas.dots([[10, 13], [11, 13], [10, 14]], SHINE)
 }
 
 /** What makes a few gems stand out, like on their money icons: opal's colour flecks, alexandrite's two colours. */
-function gemExtras(canvas, id) {
-  if (id === 'opal') {
-    canvas.dots([[11, 16], [14, 14]], '#ff6b8a')
-    canvas.dots([[13, 17], [10, 17]], '#4ad6a0')
-    canvas.dots([[12, 15], [14, 17]], '#5aa8ff')
-  }
-  if (id === 'alexandrite') {
-    for (let y = 12; y <= 19; y++) for (let x = 13; x <= 16; x++) if (((x + 0.5 - 12) / 4.6) ** 2 + ((y + 0.5 - 15.5) / 4.6) ** 2 <= 0.8) canvas.set(x, y, '#8d3cb4')
+function gemExtras(canvas, tier) {
+  if (tier === 'opal') opalFlecks(canvas)
+  if (tier === 'alexandrite') alexandriteRightHalf(canvas)
+}
+
+/** Opal's little flecks of pink, green and blue fire. */
+function opalFlecks(canvas) {
+  canvas.dots([[11, 16], [14, 14]], '#ff6b8a')
+  canvas.dots([[13, 17], [10, 17]], '#4ad6a0')
+  canvas.dots([[12, 15], [14, 17]], '#5aa8ff')
+}
+
+/** Alexandrite changes colour, so the right part of the stone is purple instead of teal. */
+function alexandriteRightHalf(canvas) {
+  const insideStone = (x, y) => ((x + 0.5 - PENDANT.x) / GEM_RADIUS) ** 2 + ((y + 0.5 - PENDANT.y) / GEM_RADIUS) ** 2 <= 0.8
+  for (let y = 11; y <= 20; y++) {
+    for (let x = 13; x <= 17; x++) if (insideStone(x, y)) canvas.set(x, y, '#8d3cb4')
   }
 }
 
@@ -117,20 +119,19 @@ function twinkle(canvas, x, y) {
 // Drawing them all
 // ---------------------------------------------------------------------------
 
-/** One amulet as an SVG: the pendant, the outline around it, then the chain and any twinkle on top. */
-function amuletSvg(id) {
+/** One amulet as an SVG: the loop and pendant, the outline around them, then the chain on top. */
+function amuletSvg(tier) {
   const canvas = new Canvas(SIZE, SIZE)
-  const metal = METALS[id] ?? METALS.gold
-  bail(canvas, metal)
-  if (METALS[id]) medallion(canvas, metal)
-  else setGem(canvas, id, GEMS[id])
+  bail(canvas)
+  if (isGemTier(tier)) setGem(canvas, tier, TIER_COLORS[tier])
+  else medallion(canvas, TIER_COLORS[tier])
   canvas.outline()
-  chain(canvas, metal)
-  if (id === 'diamond' || id === 'redDiamond') twinkle(canvas, 18, 11)
+  chain(canvas)
+  // The twinkle sits on top of the outline, so it's drawn last.
+  if (tier === 'diamond' || tier === 'redDiamond') twinkle(canvas, 18, 11)
   return canvas.toSvg()
 }
 
 mkdirSync(OUT_DIR, { recursive: true })
-const ids = [...Object.keys(METALS), ...Object.keys(GEMS)]
-for (const id of ids) writeFileSync(join(OUT_DIR, `amulet-${id}.svg`), amuletSvg(id))
-console.log('Drew', ids.length, 'amulets.')
+for (const tier of TIER_IDS) writeFileSync(join(OUT_DIR, `amulet-${tier}.svg`), amuletSvg(tier))
+console.log('Drew', TIER_IDS.length, 'amulets.')
