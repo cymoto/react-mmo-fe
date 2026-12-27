@@ -4,7 +4,7 @@
  * so no face (and no gender) shows.
  */
 import { material, SHADOW, tint } from '../pixel-canvas.mjs'
-import { arcPoints, ringPattern, shine } from './details.mjs'
+import { arcPoints, ringPattern, shine, smallGems } from './details.mjs'
 
 /** A rounded great helm: a gold ridge, a red plume sweeping back, and a visor slit with glinting eyes. */
 export function drawPlateHelm(canvas, look) {
@@ -20,6 +20,8 @@ export function drawPlateHelm(canvas, look) {
   // Gold cheek guards along the bottom rim.
   for (const side of [-1, 1]) canvas.line([36 + side * 9, 43], [36 + side * 18, 36], 2, look.trim, { edge: false })
   shine(canvas, 22, 13)
+  // Gem tiers: a small gem on each side of the helm, either side of the ridge.
+  smallGems(canvas, look.gems, [[26, 17], [45, 17]])
 }
 
 /** A round helmet with a brim and nose guard, over a mail hood that hangs to the shoulders. */
@@ -31,9 +33,12 @@ export function drawChainHelm(canvas, look) {
   canvas.eyes(36, 28, 6, look.eyes)
   // The helmet: a dome cut off by a brim, with a nose guard down the middle.
   canvas.polygon(arcPoints(36, 22, 19, 17, Math.PI, 2 * Math.PI), look.steel)
-  canvas.rect(15, 20, 56, 24, look.trim)
+  // The brim is the helmet's metal rim: it takes the tier's colour when the look has a rim.
+  canvas.rect(15, 20, 56, 24, look.rim ?? look.trim)
   canvas.rect(34, 24, 37, 36, look.steel)
   shine(canvas, 24, 10)
+  // Gem tiers: a small gem on each side of the dome, and one where the nose guard meets the brim.
+  smallGems(canvas, look.gems, [[25, 15], [45, 15], [35, 21]])
 }
 
 /** A closed leather helmet: round goggles with shining glass on a strap, and a face guard. */
@@ -41,12 +46,15 @@ export function drawLeatherHelm(canvas, look) {
   canvas.ellipse(36, 26, 20, 20, look.main)
   canvas.rect(16, 23, 55, 27, look.trim)
   for (const side of [-1, 1]) {
-    canvas.ellipse(36 + side * 9, 25, 6.5, 6, material('#6a6f7a'))
+    // The goggles' metal frames (the tier's metal when the look has one).
+    canvas.ellipse(36 + side * 9, 25, 6.5, 6, look.metal ?? material('#6a6f7a'))
     canvas.ellipse(36 + side * 9, 25, 4.5, 4, material('#7dd3fc'), { edge: false })
     canvas.dots([[36 + side * 9 - 3, 23], [36 + side * 9 - 2, 22], [36 + side * 9 - 2, 23]], '#f0fffc')
   }
   canvas.polygon([[20, 34], [52, 34], [48, 44], [24, 44]], material(tint(look.main.base, -0.1)))
   shine(canvas, 22, 12)
+  // Gem tiers: a small gem in the middle of the goggle strap, and one on the face guard.
+  smallGems(canvas, look.gems, [[35, 24], [35, 38]])
 }
 
 /** A big pointed hood with a dark inside, glinting eyes, and a collar clasp. */
@@ -55,9 +63,12 @@ export function drawHood(canvas, look, { visor = false } = {}) {
   canvas.ellipse(36, 30, 13, 12, { base: SHADOW, light: SHADOW, shade: SHADOW, edge: look.main.edge })
   if (visor) canvas.rect(26, 28, 45, 30, look.trim, { edge: false })
   else canvas.eyes(36, 27, 6, look.eyes)
-  canvas.polygon([[18, 40], [54, 40], [50, 47], [22, 47]], look.trim)
+  // The collar band is trim (the tier's colour when the look has a rim), held by a gem clasp.
+  canvas.polygon([[18, 40], [54, 40], [50, 47], [22, 47]], look.rim ?? look.trim)
   canvas.ellipse(35.5, 44, 2.5, 2.5, material(look.gem), { edge: false })
   shine(canvas, 26, 9)
+  // Gem tiers: a small gem set into the collar on each side of the clasp.
+  smallGems(canvas, look.gems, [[26, 43], [44, 43]])
 }
 
 /**
@@ -71,6 +82,9 @@ export function drawSnugHood(canvas, look) {
   canvas.ellipse(36, 29, 12, 11, { base: SHADOW, light: SHADOW, shade: SHADOW, edge: look.main.edge })
   canvas.eyes(36, 26, 6, look.eyes)
   canvas.polygon([[22, 40], [50, 40], [47, 47], [25, 47]], look.trim)
+  // The tiers add a metal clasp to the neck wrap (and a small gem in it on gem tiers).
+  if (look.clasp) canvas.ellipse(36, 44, 3, 2.5, look.clasp)
+  smallGems(canvas, look.gems, [[35, 43]])
   shine(canvas, 24, 11)
 }
 
