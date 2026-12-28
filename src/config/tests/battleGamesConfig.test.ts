@@ -4,7 +4,7 @@
  * that" pair must be in order, or the game could never be won (or never lost).
  */
 import { describe, expect, it } from 'vitest'
-import { BULLSEYE_POWER, BULLSEYE_RADIUS, CROSSHAIR_REACH, CROSSHAIR_WAVES, HIT_RADIUS } from '../aimingGame'
+import { BULLSEYE_POWER, BULLSEYE_RADIUS, CROSSHAIR_REACH, CROSSHAIR_WAVES, HIT_RADIUS, TARGET_REACH_MAX } from '../aimingGame'
 import {
   FAST_LETTERS_PER_SECOND,
   FIZZLE_MISS,
@@ -27,8 +27,14 @@ describe('aiming game config', () => {
     expect(BULLSEYE_RADIUS).toBeLessThan(HIT_RADIUS)
   })
 
-  it('lets the crosshair drift off the target, so a shot can miss', () => {
-    expect(CROSSHAIR_REACH).toBeGreaterThan(HIT_RADIUS)
+  // n: "greatly reduce the baseline aim randomness, but increase baseline enemy movement". The player
+  // aims with the mouse or keys now, and a shot can miss because the target moves out from under it.
+  it('keeps the drift small: on its own it never takes the crosshair out of the hit ring around where it is pointed', () => {
+    expect(CROSSHAIR_REACH * Math.SQRT2).toBeLessThan(HIT_RADIUS)
+  })
+
+  it('lets a nimble target slip out from under the crosshair, so a shot can miss', () => {
+    expect(TARGET_REACH_MAX).toBeGreaterThan(HIT_RADIUS)
   })
 
   it('never makes a bullseye weaker than a plain hit', () => {

@@ -88,10 +88,11 @@ describe('targetAt', () => {
     }
   })
 
+  // Under 0.2 of a target size in 10 ms (it was 0.12 until n asked for faster, further-moving targets; a calm target moves far less).
   it('moves smoothly: no big jump 10 ms later, even for a very nimble target', () => {
     const points = pointsOver(randomTargetPath(listRandom(RANDOM), withAgility(40)), 10)
     for (let i = 1; i < points.length; i++) {
-      expect(Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y)).toBeLessThan(0.12)
+      expect(Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y)).toBeLessThan(0.2)
     }
   })
 
