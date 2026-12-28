@@ -8,7 +8,7 @@
  * Under them is a bar: green in the middle, yellow either side of that, red
  * at both ends. A marker wanders left and right along the bar in a restless,
  * random-looking way. The player can push it with A / D or the left / right
- * arrows (STRIKE_KEY_PUSH, at the bottom) and presses Space (or clicks / taps) once
+ * arrows (STRIKE_KEY_PUSH, at the bottom) and presses Space or Enter (or clicks / taps) once
  * to stop it:
  * - stopped in the green: the hardest hit,
  * - in the yellow: a middling hit,
@@ -25,6 +25,7 @@
  *
  * Every number here is a first guess, easy to change.
  */
+import { KEY_PUSH_EASE_IN_SECONDS, KEY_PUSH_EASE_OUT_SECONDS } from './aimerKeys'
 
 // ---------------------------------------------------------------------------
 // The zones and what they do
@@ -183,8 +184,11 @@ export const HAMMER_MOMENTUM = {
  * - drag: how quickly the push's speed dies away (per second). Top speed while holding is accel / drag (16 / 6 = about 2.7).
  * - fadeBack: once the key is let go, how quickly the marker slides back onto its own path (per second).
  * - maxOffset: the furthest the keys can push it from its own path.
- * First guesses: holding a key moves it about 0.9 (nearly half the bar) in half a second, enough to fight
- * the wandering, but it glides about 0.45 after you let go, so stopping in the green still takes timing.
+ * - easeInSeconds / easeOutSeconds: how long a key's push takes to fade in when held and out when let go
+ *   (shared with the crosshair: KEY_PUSH_EASE_IN_SECONDS / KEY_PUSH_EASE_OUT_SECONDS in src/config/aimerKeys.ts).
+ * First guesses: holding a key moves it about 0.8 (nearly half the bar) in half a second, enough to fight
+ * the wandering, and it glides on about 0.25 after you let go while the push fades, so stopping in the
+ * green still takes timing.
  * The same numbers steer the great hammer's bar. The attacker's stats can scale `accel` later (see src/config/aimerKeys.ts).
  */
-export const STRIKE_KEY_PUSH = { accel: 16, drag: 6, fadeBack: 2, maxOffset: 1.2 } as const
+export const STRIKE_KEY_PUSH = { accel: 16, drag: 6, fadeBack: 2, maxOffset: 1.2, easeInSeconds: KEY_PUSH_EASE_IN_SECONDS, easeOutSeconds: KEY_PUSH_EASE_OUT_SECONDS } as const

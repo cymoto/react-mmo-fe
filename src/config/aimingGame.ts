@@ -9,7 +9,7 @@
  * crosshair drifts around over it in a smooth, wandering path (calmer, and
  * settling on the target more often, with the shooter's Wisdom). The player
  * can steer the crosshair with WASD or the arrow keys (AIM_KEY_PUSH, at the bottom) and
- * presses Space (or clicks / taps) once to fire:
+ * presses Space or Enter (or clicks / taps) once to fire:
  * - crosshair over the target: a hit (the usual dodge roll still happens),
  * - right in the middle (a bullseye): a hit that does a little more damage,
  * - off the target, or no shot before the time runs out: a miss. No damage,
@@ -22,6 +22,7 @@
  *
  * Every number here is a first guess, easy to change.
  */
+import { KEY_PUSH_EASE_IN_SECONDS, KEY_PUSH_EASE_OUT_SECONDS } from './aimerKeys'
 
 /** Fired within this far of the target's middle (in target sizes) counts as a hit. 0.31 is well inside the picture's edge (it was 0.35 until n asked for aiming a little harder). */
 export const HIT_RADIUS = 0.31
@@ -164,9 +165,11 @@ export const TARGET_JITTER_MAX = 0.4
  * - fadeBack: once the key is let go, how quickly the crosshair slides back onto its own path
  *   (per second; 2 = about two thirds of the way back each half second).
  * - maxOffset: the furthest the keys can push it from its own path.
- * First guesses: holding a key drags the crosshair about 0.7 target sizes in half a second (enough to
- * pull it onto the target against the drift), but it glides about a third of a target size after you let
- * go, so landing it in the ring still takes timing. The shooter's stats can scale `accel` later
+ * - easeInSeconds / easeOutSeconds: how long a key's push takes to fade in when held and out when let go
+ *   (shared with the strike bar: KEY_PUSH_EASE_IN_SECONDS / KEY_PUSH_EASE_OUT_SECONDS in src/config/aimerKeys.ts).
+ * First guesses: holding a key drags the crosshair about 0.6 target sizes in half a second (enough to
+ * pull it onto the target against the drift), and it glides on about 0.15 to 0.2 after you let go while
+ * the push fades, so landing it in the ring still takes timing. The shooter's stats can scale `accel` later
  * (see src/config/aimerKeys.ts).
  */
-export const AIM_KEY_PUSH = { accel: 12, drag: 6, fadeBack: 2, maxOffset: 1.2 } as const
+export const AIM_KEY_PUSH = { accel: 12, drag: 6, fadeBack: 2, maxOffset: 1.2, easeInSeconds: KEY_PUSH_EASE_IN_SECONDS, easeOutSeconds: KEY_PUSH_EASE_OUT_SECONDS } as const

@@ -4,11 +4,19 @@ import { NO_PLANE_PUSH, NO_PUSH, pulledPlane, pullsOf, pushedAxis, pushedPlane, 
 /** Round numbers so the tests are easy to follow: top speed accel / drag = 2. */
 const TUNING: KeyPushTuning = { accel: 12, drag: 6, fadeBack: 2, maxOffset: 1.2 }
 
+/** The same, but the keys ease in over 0.1 s and out over 0.2 s instead of switching on and off at once. */
+const EASED: KeyPushTuning = { ...TUNING, easeInSeconds: 0.1, easeOutSeconds: 0.2 }
+
 /** Holds `pull` for `ms`, fed in frames of `frameMs` (like the card's animation frames). */
-function holdFor(pull: -1 | 0 | 1, ms: number, frameMs = 16, start = NO_PUSH) {
+function holdFor(pull: -1 | 0 | 1, ms: number, frameMs = 16, start = NO_PUSH, tuning = TUNING) {
   let push = start
-  for (let done = 0; done < ms; done += frameMs) push = pushedAxis(push, pull, Math.min(frameMs, ms - done), TUNING)
+  for (let done = 0; done < ms; done += frameMs) push = pushedAxis(push, pull, Math.min(frameMs, ms - done), tuning)
   return push
+}
+
+/** The same with the eased tuning. */
+function holdEased(pull: -1 | 0 | 1, ms: number, start = NO_PUSH) {
+  return holdFor(pull, ms, 10, start, EASED)
 }
 
 describe('pushedAxis: one axis of the key push', () => {
@@ -40,6 +48,11 @@ describe('pushedAxis: one axis of the key push', () => {
     const pushed = holdFor(1, 5000)
     expect(pushed.offset).toBe(TUNING.maxOffset)
     expect(pushed.velocity).toBe(0)
+  })
+
+  it('switches the keys fully on at once when no ease is set', () => {
+    expect(holdFor(1, 16).input).toBe(1)
+    expect(holdFor(0, 16, 16, holdFor(1, 100)).input).toBe(0)
   })
 
   it('fades back to nothing once the key is let go, so the aimer returns to its own path', () => {
@@ -83,6 +96,57 @@ describe('pushedAxis: one axis of the key push', () => {
   })
 })
 
+describe('pushedAxis with easing: the keys fade in and out instead of switching', () => {
+  it('turns the keys up a bit at a time while held: halfway after half the ease-in, fully on after it', () => {
+    expect(holdEased(1, 50).input).toBeCloseTo(0.5)
+    expect(holdEased(1, 100).input).toBeCloseTo(1)
+    expect(holdEased(1, 300).input).toBe(1)
+    expect(holdEased(-1, 50).input).toBeCloseTo(-0.5)
+  })
+
+  it('starts the push gentler than switching straight on', () => {
+    expect(holdEased(1, 60).velocity).toBeLessThan(holdFor(1, 60, 10).velocity)
+    expect(holdEased(1, 60).velocity).toBeGreaterThan(0)
+  })
+
+  it('reaches the same top speed after a long hold', () => {
+    expect(holdEased(1, 1000).velocity).toBeCloseTo(holdFor(1, 1000, 10).velocity, 3)
+  })
+
+  it('turns the keys down a bit at a time after letting go, and keeps pushing a little meanwhile', () => {
+    const held = holdEased(1, 400)
+    expect(holdEased(0, 100, held).input).toBeCloseTo(0.5)
+    expect(holdEased(0, 200, held).input).toBeCloseTo(0)
+    // Still pushed along a little while the keys fade, so it glides further than switching straight off.
+    expect(holdEased(0, 100, held).offset).toBeGreaterThan(holdFor(0, 100, 10, held).offset)
+  })
+
+  it('still fades all the way back to the aimer’s own path in the end', () => {
+    const later = holdEased(0, 3000, holdEased(1, 400))
+    expect(Math.abs(later.offset)).toBeLessThan(0.01)
+    expect(later.input).toBe(0)
+  })
+
+  it('turns round smoothly when the other key is pressed', () => {
+    const right = holdEased(1, 400)
+    expect(holdEased(-1, 50, right).input).toBeCloseTo(0.5)
+    expect(holdEased(-1, 200, right).input).toBeCloseTo(-1)
+  })
+
+  it('gives the same answer for the same key timeline', () => {
+    expect(holdEased(1, 230)).toEqual(holdEased(1, 230))
+    expect(holdFor(1, 500, 33, NO_PUSH, EASED).offset).toBeCloseTo(holdFor(1, 500, 8, NO_PUSH, EASED).offset, 2)
+  })
+
+  it('still stays inside the room it is given', () => {
+    const room = { low: -0.3, high: 0.2 }
+    let push = NO_PUSH
+    for (let i = 0; i < 100; i++) push = pushedAxis(push, 1, 16, EASED, 1, room)
+    expect(push.offset).toBe(0.2)
+    expect(push.velocity).toBe(0)
+  })
+})
+
 describe('pullsOf: which way the held keys pull', () => {
   it('pulls nowhere with no keys held', () => {
     expect(pullsOf(new Set())).toEqual({ x: 0, y: 0 })
@@ -110,7 +174,7 @@ describe('pushedPlane and withPush: both axes at once', () => {
   })
 
   it('adds the push on top of the aimer’s own place', () => {
-    const push = { x: { offset: 0.2, velocity: 1 }, y: { offset: -0.1, velocity: 0 } }
+    const push = { x: { offset: 0.2, velocity: 1, input: 1 }, y: { offset: -0.1, velocity: 0, input: 0 } }
     const moved = withPush({ x: 0.5, y: 0.5 }, push)
     expect(moved.x).toBeCloseTo(0.7)
     expect(moved.y).toBeCloseTo(0.4)

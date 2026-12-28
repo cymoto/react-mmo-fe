@@ -2,7 +2,7 @@
  * useStrikeGame: runs the strike game on the strike card (StrikeCard.tsx),
  * one step after the other:
  * 1. "swinging": the marker wanders along the bar; A / D or the left / right arrows
- *    push it on top of that (see keyPush/); Space, a click or a tap stops it once. Not stopped within the time limit, it counts as the end of
+ *    push it on top of that (see keyPush/); Space, Enter, a click or a tap stops it once. Not stopped within the time limit, it counts as the end of
  *    the bar (a weak hit).
  * 2. "result": the card shows "Great hit!", "Solid hit" or "Weak hit..." for a
  *    moment, then hands the strike to `onDone`, which sends the attack to the rules.
@@ -32,7 +32,7 @@ export interface StrikeGame {
   phase: StrikePhase
   /** Where the marker is now on the bar, from -1 (left end) to 1 (right end). */
   marker: number
-  /** Stops the marker (Space, a click or a tap). Only the first press counts. */
+  /** Stops the marker (Space, Enter, a click or a tap). Only the first press counts. */
   stop: () => void
   /** How long the player has to stop it, after the fight speed setting. */
   limitMs: number

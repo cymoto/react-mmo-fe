@@ -5,20 +5,22 @@
  * the strike card's marker (StrikeCard.tsx).
  *
  * On the casting circle any WASD key counts as Space too (see keyboard/keys.ts). The
- * aimers pass `{ wasdFires: false }`, because there WASD steers instead (see keyPush/).
+ * aimers pass `{ wasdFires: false }`, because there WASD steers instead (see keyPush/),
+ * and there Enter fires too (n: "enter and space should both work for shooting/aiming").
  * The casting card's typing step doesn't use it, so there W, A, S and D are
  * just letters typed into the box.
  */
-import { isSpaceKey, isSpaceLikeKey } from '../keyboard/keys'
+import { isAimerFireKey, isSpaceLikeKey } from '../keyboard/keys'
 import { useWindowKeyDown } from './useWindowKeyDown'
 
 export function useSpaceKey(onSpace: () => void, options: { wasdFires?: boolean } = {}): void {
   const wasdFires = options.wasdFires ?? true
   useWindowKeyDown((event) => {
-    const fires = wasdFires ? isSpaceLikeKey(event.key) : isSpaceKey(event.key)
+    // The casting circle: Space or WASD. The aimers: Space or Enter.
+    const fires = wasdFires ? isSpaceLikeKey(event.key) : isAimerFireKey(event.key)
     // event.repeat is true for the extra presses a held-down key sends; only the first one counts.
     if (event.repeat || !fires) return
-    // preventDefault stops Space scrolling the page or pressing a button that has focus.
+    // preventDefault stops Space scrolling the page, and Space or Enter pressing a button that has focus.
     event.preventDefault()
     onSpace()
   })

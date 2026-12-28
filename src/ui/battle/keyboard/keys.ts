@@ -5,7 +5,7 @@
  *   popup's menu, picking a target, moving a spell's ground cursor, the parry arrows.
  * - On the aimers (the aiming game's crosshair and the strike game's marker), the arrow
  *   keys and WASD steer (see steeringDirectionOfKey and minigames/keyPush/), and only
- *   Space (or a click or tap) fires the shot or stops the marker. The strike bar only
+ *   Space or Enter (or a click or tap) fires the shot or stops the marker (isAimerFireKey). The strike bar only
  *   goes left and right, so there W, S, up and down do nothing.
  * - On the casting circle, Space and any WASD key stop it (isSpaceLikeKey). The parry only
  *   reads WASD as arrows, and the spell's typing box takes it as letters.
@@ -50,6 +50,11 @@ export function isWasdKey(key: string): boolean {
 /** True for the space bar only. */
 export function isSpaceKey(key: string): boolean {
   return key === SPACE
+}
+
+/** True for a key that fires the shot or stops the marker on the aimers: Space or Enter. */
+export function isAimerFireKey(key: string): boolean {
+  return key === SPACE || key === 'Enter'
 }
 
 /** True for a key that works like Space on the casting circle: Space itself, or any WASD key. */

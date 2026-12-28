@@ -11,6 +11,11 @@
  * - once the key is let go, the offset also slides back toward 0 (fadeBack), so the
  *   aimer goes back to moving the way it did on its own.
  *
+ * The keys don't switch fully on and off at once: each axis keeps an "input" between -1 and 1
+ * that eases toward the way the keys pull (over easeInSeconds while a key is held, and back to 0
+ * over easeOutSeconds after it's let go). The acceleration is that input times accel, so a tap
+ * gives a gentle nudge and a hold builds up smoothly (n: "make the arrow key inputs a little smoother").
+ *
  * This is worked out in small steps of time, the same way every time, so the same keys
  * held for the same frames always give the same push. The numbers are in the config:
  * AIM_KEY_PUSH (src/config/aimingGame.ts) and STRIKE_KEY_PUSH (src/config/strikeGame.ts).
@@ -24,16 +29,24 @@ export interface KeyPushTuning {
   drag: number
   fadeBack: number
   maxOffset: number
+  /** How long a held key takes to go from off to fully on, in seconds. Left out (or 0) = at once. */
+  easeInSeconds?: number
+  /** How long a let-go key takes to go from fully on to off, in seconds. Left out (or 0) = at once. */
+  easeOutSeconds?: number
 }
 
-/** One axis of the push: how far it has moved the aimer, and how fast that's changing (a second). */
+/**
+ * One axis of the push: how far it has moved the aimer, how fast that's changing (a second), and
+ * how hard the keys are pushing right now (input: -1 to 1, easing toward the held keys' pull).
+ */
 export interface AxisPush {
   offset: number
   velocity: number
+  input: number
 }
 
 /** No push at all (before any key is pressed). */
-export const NO_PUSH: AxisPush = { offset: 0, velocity: 0 }
+export const NO_PUSH: AxisPush = { offset: 0, velocity: 0, input: 0 }
 
 /** Which way the keys pull on one axis: -1 (left or up), 0 (neither, or both at once) or 1 (right or down). */
 export type Pull = -1 | 0 | 1
@@ -61,21 +74,40 @@ export function pushedAxis(push: AxisPush, pull: Pull, ms: number, tuning: KeyPu
 }
 
 /**
- * One small step of `seconds`. The key (if any) speeds the push up, drag slows it down, then the
- * speed moves the offset. With no key held the offset also slides back toward 0.
+ * One small step of `seconds`. First the keys' input eases a little toward the pull. Then the
+ * input speeds the push up, drag slows it down, and the speed moves the offset. The offset also
+ * slides back toward 0, more the further the keys have faded (fully once they're off, not at all
+ * while fully on), so the aimer drifts back onto its own path as the keys let go.
  */
 function stepped(push: AxisPush, pull: Pull, seconds: number, tuning: KeyPushTuning, multiplier: number, limits: Room): AxisPush {
-  const accel = pull * tuning.accel * multiplier - tuning.drag * push.velocity
+  const input = easedInput(push.input, pull, seconds, tuning)
+  const accel = input * tuning.accel * multiplier - tuning.drag * push.velocity
   const velocity = push.velocity + accel * seconds
   const moved = push.offset + velocity * seconds
-  const offset = pull === 0 ? moved - moved * tuning.fadeBack * seconds : moved
-  return keptInside({ offset, velocity }, limits)
+  const offset = moved - moved * tuning.fadeBack * (1 - Math.abs(input)) * seconds
+  return keptInside({ offset, velocity, input }, limits)
 }
 
-/** An offset past its limits is put back on the limit, and its speed stops (it hit the end). */
+/**
+ * The keys' input after `seconds` more, moved toward the pull at a steady rate: the whole way
+ * (0 to 1) takes easeInSeconds while a key is held, or easeOutSeconds once none is.
+ */
+function easedInput(input: number, pull: Pull, seconds: number, tuning: KeyPushTuning): number {
+  const easeSeconds = pull === 0 ? tuning.easeOutSeconds : tuning.easeInSeconds
+  if (!easeSeconds) return pull
+  return movedToward(input, pull, seconds / easeSeconds)
+}
+
+/** `value` moved toward `target` by at most `most`, never past it. */
+function movedToward(value: number, target: number, most: number): number {
+  if (value < target) return Math.min(target, value + most)
+  return Math.max(target, value - most)
+}
+
+/** An offset past its limits is put back on the limit, and its speed stops (it hit the end). The keys' input carries on. */
 function keptInside(push: AxisPush, limits: Room): AxisPush {
-  if (push.offset > limits.high) return { offset: limits.high, velocity: 0 }
-  if (push.offset < limits.low) return { offset: limits.low, velocity: 0 }
+  if (push.offset > limits.high) return { ...push, offset: limits.high, velocity: 0 }
+  if (push.offset < limits.low) return { ...push, offset: limits.low, velocity: 0 }
   return push
 }
 

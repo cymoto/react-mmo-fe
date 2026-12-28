@@ -4,7 +4,7 @@
  * 1. "aiming": the target moves about (faster and jerkier with its Agility) and the
  *    crosshair drifts over it (calmer, and settling on the target, with the shooter's
  *    Wisdom); WASD or the arrow keys push it about on top of that drift (see keyPush/);
- *    Space, a click or a tap fires once. Not fired within the time limit, it's a miss.
+ *    Space, Enter, a click or a tap fires once. Not fired within the time limit, it's a miss.
  * 2. "retry" (only after a missed first shot): the card says so for a moment, then
  *    the second shot starts: aiming again, with a wider ring but less damage.
  * 3. "result": the card shows "On target!", "Bullseye!", "Hit the tree!" or "Missed!"
@@ -46,7 +46,7 @@ export interface AimingGame {
   tree: TreeSide
   /** True on the second shot (after the first one missed): the ring is wider. */
   second: boolean
-  /** Fires the shot (Space, a click or a tap). Only the first press of each shot counts. */
+  /** Fires the shot (Space, Enter, a click or a tap). Only the first press of each shot counts. */
   fire: () => void
   /** How long the player has to fire, after the fight speed setting. */
   limitMs: number

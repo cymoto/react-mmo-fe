@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { battleKeyOf, directionOfKey, isSpaceKey, isSpaceLikeKey, isWasdKey, steeringDirectionOfKey, stepToward } from '../keys'
+import { battleKeyOf, directionOfKey, isAimerFireKey, isSpaceKey, isSpaceLikeKey, isWasdKey, steeringDirectionOfKey, stepToward } from '../keys'
 
 describe('directionOfKey', () => {
   it('reads the arrow keys', () => {
@@ -75,6 +75,19 @@ describe('isSpaceKey: only the space bar (the aimers, where WASD steers instead)
     expect(isSpaceKey(' ')).toBe(true)
     expect(isSpaceKey('w')).toBe(false)
     expect(isSpaceKey('ArrowUp')).toBe(false)
+  })
+})
+
+describe('isAimerFireKey: what fires the shot or stops the marker on the aimers', () => {
+  it('is true for Space and Enter', () => {
+    expect(isAimerFireKey(' ')).toBe(true)
+    expect(isAimerFireKey('Enter')).toBe(true)
+  })
+
+  it('is false for the steering keys and anything else', () => {
+    expect(isAimerFireKey('w')).toBe(false)
+    expect(isAimerFireKey('ArrowLeft')).toBe(false)
+    expect(isAimerFireKey('Escape')).toBe(false)
   })
 })
 
