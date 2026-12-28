@@ -137,6 +137,8 @@ row (48 pixels) taller for each, and `layout.json` lists them under `enemyExtraR
 - **Heroes face right.**
 - **Enemies face left** (toward the heroes). Draw them facing left in your sheet.
 
+Draw each sheet facing that one way only. On the battle board the game mirrors a sprite when the unit looks the other way: a hero who walked left, a monster that walked right, or a bandit (drawn with the hero layers, so facing right) on the enemy side. Units turn the way they last walked left or right and toward whoever they attack (see `src/battle/board/facing.ts`). Carts and gate doors never flip. The fight card mirrors sprites the same way, so the attacker always looks right and the defender left.
+
 ---
 
 ## 3. The templates

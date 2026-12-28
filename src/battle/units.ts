@@ -18,6 +18,7 @@ import type { EnemyAbility } from './abilities/abilities'
 import type { Tile } from './grid'
 import type { SpellId, SpellSchool } from './magic/spells'
 import type { HeroLook } from '../heroes/heroLook'
+import type { Facing } from './board/facing'
 import { BASE_MOVE, AGILITY_PER_EXTRA_MOVE } from '../config/combat'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
@@ -172,6 +173,17 @@ export interface BattleUnit {
    * src/battle/boarding/potions.ts). Left out for everyone else, which counts as none.
    */
   potions?: number
+  /**
+   * Which way the unit looks on the board, left or right (see board/facing.ts; read it with
+   * facingOf). Left out until the unit first turns, and in battles saved before facing: then
+   * the party faces right and the enemies left.
+   */
+  facing?: Facing
+  /**
+   * The facing the unit had before this turn's walk, so taking the walk back turns it back too.
+   * Only looked at while `movedFrom` is set.
+   */
+  facingBeforeMove?: Facing
 }
 
 /** The armor and weapon a unit is drawn in (gear ids, or null for none). */

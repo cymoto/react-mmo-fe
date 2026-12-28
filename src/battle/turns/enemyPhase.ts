@@ -39,7 +39,9 @@ import { regenerate } from '../abilities/abilities'
 import { poisonTick } from '../statusEffects/poison'
 import { catchBreath } from './cowardRest'
 import { canRestInPlace, restInPlace, type TurnDeeds } from '../abilities/restHeal'
-import { sameTile } from '../grid'
+import { sameTile, type Tile } from '../grid'
+import { withFacingToward } from '../board/facing'
+import type { BreathDirection } from '../abilities/flameBreath'
 import { hasHeadStart, turnNotesFor, type TurnNotes } from '../setup/fightStart'
 import { withChangesScene } from '../scenes/scenes'
 import { raiseThralls } from '../abilities/summon'
@@ -140,11 +142,29 @@ function slowedMoveRange(enemy: BattleUnit, notes: TurnNotes): number {
   return enemy.moveRange - cut
 }
 
-/** The enemy walks to the tile the AI picked and remembers its new mode (and the log notes a change of heart). */
+/**
+ * The enemy walks to the tile the AI picked and remembers its new mode (and the log notes a change of heart).
+ * It turns the way it walked, then toward whoever (or whichever way) it's about to hit (see board/facing.ts).
+ */
 function walkAndRemember(battle: Battle, enemy: BattleUnit, plan: AiPlan): { battle: Battle; enemy: BattleUnit } {
-  const walked = { ...enemy, tile: plan.moveTo, ai: enemy.ai && { ...enemy.ai, mode: plan.mode } }
+  const stepped = { ...withFacingToward(enemy, plan.moveTo), tile: plan.moveTo, ai: enemy.ai && { ...enemy.ai, mode: plan.mode } }
+  const aimedAt = aimedTile(battle, stepped, plan)
+  const walked = aimedAt ? withFacingToward(stepped, aimedAt) : stepped
   return { battle: announceModeChange(replaceUnit(battle, walked), enemy, plan.mode), enemy: walked }
 }
+
+/**
+ * The tile the enemy aims at after walking, to turn toward: its target's, or for the dragon's
+ * flame breath one step the way it breathes. Null when it aims at nobody.
+ */
+function aimedTile(battle: Battle, enemy: BattleUnit, plan: AiPlan): Tile | null {
+  if (plan.breath) return { x: enemy.tile.x + BREATH_SIDEWAYS_STEP[plan.breath], y: enemy.tile.y }
+  const target = plan.targetId ? findUnit(battle, plan.targetId) : undefined
+  return target ? target.tile : null
+}
+
+/** How far left (-1) or right (+1) each way of breathing fire goes. Up and down go neither way, so the dragon keeps its facing. */
+const BREATH_SIDEWAYS_STEP: Record<BreathDirection, number> = { up: 0, down: 0, left: -1, right: 1 }
 
 /** Adds a log line when an enemy wakes up or starts to run, so players can see the AI change its mind. */
 function announceModeChange(battle: Battle, before: BattleUnit, mode: AiMode): Battle {

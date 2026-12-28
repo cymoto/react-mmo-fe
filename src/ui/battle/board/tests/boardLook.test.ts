@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { allTiles, arrowPoints, highlightClass, isLyingAlly, parryKey, partyIndexOf, poolBars, tileClass, unitBox, unitClasses, unitsOnBoard, type Highlights } from '../boardLook'
+import { allTiles, arrowPoints, highlightClass, isFlipped, isLyingAlly, parryKey, partyIndexOf, poolBars, tileClass, unitBox, unitClasses, unitsOnBoard, type Highlights } from '../boardLook'
 import { testBattle, testEnemy, testUnit } from '../../tests/fixtures'
 import { MAP_COLS, MAP_ROWS } from '../../../../config/terrain'
 import { AMBUSH_MAP_COLS, AMBUSH_MAP_ROWS, VILLAGE_MAP_COLS, VILLAGE_MAP_ROWS } from '../../../../config/fights'
@@ -191,12 +191,22 @@ describe('the village wall and gate', () => {
   })
 })
 
-describe('bandits on the board', () => {
-  it('are turned round to face the party (their hero layers face right)', () => {
+describe('facing on the board (unit-flipped)', () => {
+  it('turns bandits round to face the party at the start (their hero layers face right)', () => {
     const bandit = testEnemy({ outfit: { armor: 'leather-armor', weapon: 'short-sword' } })
-    expect(unitClasses(testBattle([bandit]), bandit, undefined)).toContain('unit-faces-left')
+    expect(unitClasses(testBattle([bandit]), bandit, undefined)).toContain('unit-flipped')
     const skeleton = testEnemy()
-    expect(unitClasses(testBattle([skeleton]), skeleton, undefined)).not.toContain('unit-faces-left')
+    expect(unitClasses(testBattle([skeleton]), skeleton, undefined)).not.toContain('unit-flipped')
+  })
+
+  it('flips a hero who faces left and a monster who faces right', () => {
+    expect(isFlipped(testUnit({ side: 'party' }))).toBe(false)
+    expect(isFlipped(testUnit({ side: 'party', facing: 'left' }))).toBe(true)
+    expect(isFlipped(testEnemy({ facing: 'right' }))).toBe(true)
+  })
+
+  it('never flips a cart or a door', () => {
+    expect(isFlipped(testUnit({ side: 'party', structure: 'cart', facing: 'left' }))).toBe(false)
   })
 })
 
