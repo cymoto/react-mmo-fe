@@ -2,8 +2,8 @@
 
 /*
  * The action popup beside the adventurer who just walked (ActionPopup.tsx). It sits inside the
- * board, placed by percent from the tile (left/right/top/bottom come from popupPlacement), and
- * floats over the units. A submenu column opens on the side away from the unit.
+ * board, placed by percent from the tile (left/right/top/bottom come from popupPlacement in
+ * menuPlacement.ts), and floats over the units. A submenu column opens on the side away from the unit.
  */
 .action-popup {
   position: absolute;
@@ -16,6 +16,8 @@
   border: 2px solid var(--popup-border);
   border-radius: 10px;
 }
+/* While a target is being picked the popup only shows the picked move: clicks go through it to the board. */
+.action-popup-passive { pointer-events: none; }
 /* On the unit's left, the submenu goes on the far left: row-reverse lays the columns out right to left. */
 .action-popup-left { flex-direction: row-reverse; }
 .action-popup-column { display: flex; flex-direction: column; gap: 2px; }
