@@ -1,6 +1,11 @@
 /* The aiming card (AimCard.tsx): a crosshair drifting over the target.
    Colours come from the black and teal variables in src/index.css. */
 
+/* The holder around the card that follows the mouse: it draws no box of its own, so the card lays out as before. */
+.aim-card-host { display: contents; }
+/* Over the picture the mouse's own pointer is hidden, so only the crosshair shows where it aims. */
+.aim-card-host .fight-stage { cursor: none; }
+
 .aim-game { margin-top: 6px; text-align: center; }
 .aim-step-title { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--teal); }
 /* The small line under it saying which keys steer and which key shoots. */

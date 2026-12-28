@@ -6,10 +6,11 @@
  *
  * A card pops up with the shooter on the left and the target on the right.
  * The target moves about (more, faster and jerkier with its Agility) and a
- * crosshair drifts around over it in a smooth, wandering path (calmer, and
- * settling on the target more often, with the shooter's Wisdom). The player
- * can steer the crosshair with WASD or the arrow keys (AIM_KEY_PUSH, at the bottom) and
- * presses Space or Enter (or clicks / taps) once to fire:
+ * crosshair follows the mouse (n: "let users aim with mouse") with a little smooth,
+ * wandering drift on top (calmer with the shooter's Wisdom or Agility). Before the mouse
+ * moves it drifts about the target's middle. WASD or the arrow keys push it about on
+ * top of all that (AIM_KEY_PUSH, at the bottom), and a click, Space or Enter (or a
+ * tap) fires once:
  * - crosshair over the target: a hit (the usual dodge roll still happens),
  * - right in the middle (a bullseye): a hit that does a little more damage,
  * - off the target, or no shot before the time runs out: a miss. No damage,
@@ -36,8 +37,14 @@ export const BULLSEYE_POWER = 1.2
 /** How long the player has to fire, at normal fight speed (the fight speed setting stretches it). Not fired by then, it's a miss. (5000 until n asked for more time to line up shots.) */
 export const AIM_TIME_MS = 7500
 
-/** How far the crosshair can drift from the target's middle, up, down, left or right (in target sizes). */
-export const CROSSHAIR_REACH = 0.6
+/**
+ * How far the crosshair can drift on its own from where it's pointed (the mouse, or the target's
+ * middle before the mouse has moved), up, down, left or right (in target sizes).
+ * n: "greatly reduce the baseline aim randomness": it was 0.6, now about a third of that, so on its
+ * own it stays inside the hit ring and the challenge is following the moving target. The shakes
+ * below (a musket after walking, point blank) still widen it, and Wisdom / Agility still calm it.
+ */
+export const CROSSHAIR_REACH = 0.2
 
 /**
  * How the crosshair drifts: on each axis it follows a few waves added
@@ -45,8 +52,7 @@ export const CROSSHAIR_REACH = 0.6
  * path wanders smoothly and doesn't repeat for a long while.
  * `share` is how much of CROSSHAIR_REACH each wave covers (they must add up to 1),
  * and `perSecond` is how many times a second it swings back and forth, at normal speed.
- * With these numbers (and HIT_RADIUS 0.35) the crosshair is over the target about a
- * third of the time, and always comes over it well before AIM_TIME_MS runs out.
+ * With CROSSHAIR_REACH 0.2 the drift alone never takes it out of the hit ring around where it's pointed.
  */
 export const CROSSHAIR_WAVES = [
   { share: 0.5, perSecond: 0.5 },
@@ -121,7 +127,8 @@ export const BRACED_MOVED_SHAKE = 1.6
 export const POINT_BLANK_SHAKE = 1.4
 
 /**
- * The moving target: the target's picture wanders about on the card while it's aimed
+ * The moving target (n: "increase baseline enemy movement": its reach and its slow waves' speed
+ * are 1.5 times what they were; old values in brackets): the target's picture wanders about on the card while it's aimed
  * at, and the shot is judged from where it is at the moment of firing. The more
  * Agility the target has, the further, faster and jerkier it moves (0 Agility only
  * breathes on the spot). The tree in front of a target in a forest stays put, so a
@@ -138,15 +145,21 @@ export const POINT_BLANK_SHAKE = 1.4
  *   TARGET_JITTER_PER_AGILITY a point, TARGET_JITTER_MAX at most, so a nimble target is less predictable.
  */
 export const TARGET_WAVES = [
-  { share: 0.65, perSecond: 0.3 },
-  { share: 0.35, perSecond: 0.7 },
+  { share: 0.65, perSecond: 0.45 }, // (0.3)
+  { share: 0.35, perSecond: 1.05 }, // (0.7)
 ] as const
-export const TARGET_REACH_BASE = 0.02
-export const TARGET_REACH_PER_AGILITY = 0.14
-export const TARGET_REACH_MAX = 0.85
+export const TARGET_REACH_BASE = 0.03 // (0.02)
+export const TARGET_REACH_PER_AGILITY = 0.21 // (0.14)
+/** (0.85) Only up to 1.1, not 1.5 times, so a nimble target doesn't slide off the card. */
+export const TARGET_REACH_MAX = 1.1
 export const TARGET_UP_DOWN = 0.4
 export const TARGET_SPEED_PER_AGILITY = 0.45
-export const TARGET_SPEED_MAX = 4
+/**
+ * (4) The top end is held about where it was, so the nimblest target still moves smoothly: the slow
+ * waves top out at 3 x 1.5 = 4.5 times their old speed against 4 before, and the dart (which only
+ * nimble targets have) keeps its old speed.
+ */
+export const TARGET_SPEED_MAX = 3
 export const TARGET_DART_PER_SECOND = 1.8
 export const TARGET_DART_PER_AGILITY = 0.09
 export const TARGET_DART_MAX = 0.5

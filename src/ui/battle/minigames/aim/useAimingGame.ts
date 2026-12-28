@@ -2,9 +2,10 @@
  * useAimingGame: runs the aiming game on the aiming card (AimCard.tsx), one
  * step after the other:
  * 1. "aiming": the target moves about (faster and jerkier with its Agility) and the
- *    crosshair drifts over it (calmer, and settling on the target, with the shooter's
- *    Wisdom); WASD or the arrow keys push it about on top of that drift (see keyPush/);
- *    Space, Enter, a click or a tap fires once. Not fired within the time limit, it's a miss.
+ *    crosshair follows the mouse with a little drift on top (calmer with the shooter's
+ *    Wisdom or Agility; before the mouse moves it drifts about the target's middle and
+ *    settles on the target); WASD or the arrow keys push it about on top (see keyPush/);
+ *    a click, Space, Enter or a tap fires once. Not fired within the time limit, it's a miss.
  * 2. "retry" (only after a missed first shot): the card says so for a moment, then
  *    the second shot starts: aiming again, with a wider ring but less damage.
  * 3. "result": the card shows "On target!", "Bullseye!", "Hit the tree!" or "Missed!"
@@ -28,13 +29,14 @@ import { useFightTime } from '../../../settings/settings'
 import { afterShot, aimAttemptOf, firedAt, notFired, type AimPhase } from './aimCard'
 import { aimShake, steadyingOf } from './aimSteadiness'
 import type { AimPoint } from './aimWaves'
-import { aimTimeUp, crosshairOver, hitsTree, randomCrosshairPath, relativeTo, type CrosshairPath, type TreeSide } from './crosshair'
+import { aimAnchors, aimTimeUp, crosshairAround, hitsTree, randomCrosshairPath, relativeTo, type CrosshairPath, type TreeSide } from './crosshair'
 import { randomTargetPath, targetAt } from './targetPath'
 import { useFrameClock, useHandOnAfter, useTimeoutWhile } from '../useCardClocks'
 import { pulledPlane, withPush } from '../keyPush/keyPush'
 import { keyPushMultiplier } from '../keyPush/keyPushMultiplier'
 import { useKeyPush } from '../keyPush/useKeyPush'
 import { useSteeringKeys } from '../keyPush/useSteeringKeys'
+import { usePointerAim, type PointerAim } from './usePointerAim'
 
 export interface AimingGame {
   phase: AimPhase
@@ -50,6 +52,8 @@ export interface AimingGame {
   fire: () => void
   /** How long the player has to fire, after the fight speed setting. */
   limitMs: number
+  /** The pointer events to put around the card, so the mouse aims (see usePointerAim.ts). */
+  pointer: PointerAim['handlers']
 }
 
 export function useAimingGame(battle: Battle, shooter: BattleUnit, target: BattleUnit, onDone: (aim: AimAttempt) => void): AimingGame {
@@ -86,9 +90,11 @@ export function useAimingGame(battle: Battle, shooter: BattleUnit, target: Battl
   const multiplier = keyPushMultiplier(shooter)
   const push = useKeyPush(elapsed, (now, ms) => pulledPlane(now, held.current, ms / fightTime, AIM_KEY_PUSH, multiplier))
 
-  // The target moves first; the crosshair wanders, pulled toward wherever the target is now, and the keys push it on top.
+  // The target moves first. The crosshair is pointed by the mouse (or at the middle before the mouse
+  // moves), drifts a little about that point, and the keys push it on top.
   const targetOffset = targetAt(targetPath, elapsed, speed)
-  const crosshair = withPush(crosshairOver(path, targetOffset, elapsed, speed), push)
+  const pointer = usePointerAim(targetOffset)
+  const crosshair = withPush(crosshairAround(path, aimAnchors(pointer.mouse.current, targetOffset), elapsed, speed), push)
 
   /** Fires at the crosshair as drawn right now (keys' push included), judged from where the target is, so the shot goes exactly where the player saw it. */
   const fire = () => {
@@ -96,7 +102,7 @@ export function useAimingGame(battle: Battle, shooter: BattleUnit, target: Battl
     finish(firedAt(relativeTo(crosshair, targetOffset), second, hitsTree(crosshair, tree)))
   }
 
-  return { phase, crosshair, targetOffset, tree, second, fire, limitMs }
+  return { phase, crosshair, targetOffset, tree, second, fire, limitMs, pointer: pointer.handlers }
 }
 
 /** A fresh crosshair path for this shooter and target: its shake (Wisdom, a braced musket, point blank...) and its Wisdom's smoothing and focus. */

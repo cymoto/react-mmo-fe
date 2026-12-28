@@ -12,6 +12,9 @@
  * wander smaller (steadier), smoother, and keeps pulling it back
  * onto the target, where it lingers a while (focus): see aimSteadiness.ts. The target moves too
  * (see targetPath.ts), and the shot is judged from where the target is.
+ *
+ * The drift is small, and added to where the crosshair is pointed: the mouse once it has moved over
+ * the card, the target's middle before that (aimAnchors and crosshairAround, near the bottom).
  */
 import {
   CROSSHAIR_REACH,
@@ -126,6 +129,35 @@ export function crosshairOver(path: CrosshairPath, target: AimPoint, elapsedMs: 
   const wander = crosshairAt(path, elapsedMs, speed)
   const pull = focusAt(path, elapsedMs, speed)
   return { x: wander.x + (target.x - wander.x) * pull, y: wander.y + (target.y - wander.y) * pull }
+}
+
+/**
+ * The two points the crosshair is drawn from (n: "let users aim with mouse"):
+ * - base: where it's pointed, which its drift is added to: the mouse, or the target's middle (0, 0)
+ *   before the mouse has moved (or while it's off the card).
+ * - focusOn: where the shooter's focus (Wisdom / Agility) pulls the drift: back onto the mouse point
+ *   when there is one (a steady hand settles where you point), otherwise onto the target, as before.
+ */
+export interface AimAnchors {
+  base: AimPoint
+  focusOn: AimPoint
+}
+
+/** The anchors for this moment: from the mouse point (null when there's none) and where the target is now. */
+export function aimAnchors(mouse: AimPoint | null, target: AimPoint): AimAnchors {
+  if (mouse) return { base: mouse, focusOn: mouse }
+  return { base: { x: 0, y: 0 }, focusOn: target }
+}
+
+/**
+ * Where the crosshair is `elapsedMs` in: its drift (crosshairOver, measured from the base and
+ * pulled toward focusOn) added to the base. At the middle this is exactly crosshairOver.
+ * The card adds the keys' push on top of this (keyPush/).
+ */
+export function crosshairAround(path: CrosshairPath, anchors: AimAnchors, elapsedMs: number, speed: number): AimPoint {
+  const { base, focusOn } = anchors
+  const drift = crosshairOver(path, relativeTo(focusOn, base), elapsedMs, speed)
+  return { x: base.x + drift.x, y: base.y + drift.y }
 }
 
 /** How far the point is from the middle of the target, in target sizes (straight-line distance). */

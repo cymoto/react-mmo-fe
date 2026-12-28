@@ -3,7 +3,9 @@ import { CROSSHAIR_REACH, CROSSHAIR_WAVES, HIT_RADIUS, SECOND_SHOT_HIT_SCALE, CR
 import type { BattleUnit } from '../../../../../battle/units'
 import { aimFocus, aimSmoothing, aimSteadiness } from '../aimSteadiness'
 import {
+  aimAnchors,
   aimTimeUp,
+  crosshairAround,
   crosshairAt,
   crosshairOver,
   crosshairPlacement,
@@ -61,10 +63,8 @@ describe('crosshairAt', () => {
     }
   })
 
-  it('passes over the target often, and drifts off it too', () => {
-    const over = pointsOver(path, 20).filter(isOverTarget).length / 2000
-    expect(over).toBeGreaterThan(0.15)
-    expect(over).toBeLessThan(0.6)
+  it('drifts only a little on its own: never out of the hit ring from where it is pointed (n: "greatly reduce the baseline aim randomness")', () => {
+    for (const point of pointsOver(path, 20)) expect(isOverTarget(point)).toBe(true)
   })
 
   it('goes half as fast at half the speed (the slow fight speed)', () => {
@@ -207,5 +207,35 @@ describe('hitRadius', () => {
   it('is wider on the second shot', () => {
     expect(hitRadius(false)).toBe(HIT_RADIUS)
     expect(hitRadius(true)).toBeCloseTo(HIT_RADIUS * SECOND_SHOT_HIT_SCALE)
+  })
+})
+
+describe('aiming with the mouse: the point the drift is added to', () => {
+  const path = randomCrosshairPath(listRandom([0.13, 0.42, 0.77, 0.05, 0.91, 0.64, 0.28, 0.5]), 1, { focus: 0.5 })
+  const target = { x: 0.3, y: -0.1 }
+
+  it('with no mouse yet, drifts about the middle and settles on the target, as before', () => {
+    expect(aimAnchors(null, target)).toEqual({ base: { x: 0, y: 0 }, focusOn: target })
+  })
+
+  it('with the mouse, drifts about the mouse point and settles back onto it', () => {
+    const mouse = { x: -0.2, y: 0.4 }
+    expect(aimAnchors(mouse, target)).toEqual({ base: mouse, focusOn: mouse })
+  })
+
+  it('at the middle, aimed at the target, it is where crosshairOver puts it', () => {
+    for (const ms of [0, 700, 2500, 6100]) {
+      expect(crosshairAround(path, { base: { x: 0, y: 0 }, focusOn: target }, ms, 1)).toEqual(crosshairOver(path, target, ms, 1))
+    }
+  })
+
+  it('moved to the mouse point, it is the same drift shifted there, and settling pulls it toward the mouse point', () => {
+    const mouse = { x: -0.2, y: 0.4 }
+    for (const ms of [0, 700, 2500, 6100]) {
+      const drift = crosshairOver(path, { x: 0, y: 0 }, ms, 1)
+      const point = crosshairAround(path, { base: mouse, focusOn: mouse }, ms, 1)
+      expect(point.x).toBeCloseTo(mouse.x + drift.x)
+      expect(point.y).toBeCloseTo(mouse.y + drift.y)
+    }
   })
 })
