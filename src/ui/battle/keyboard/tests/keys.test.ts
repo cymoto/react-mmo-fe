@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { battleKeyOf, directionOfKey, isSpaceKey, isSpaceLikeKey, isWasdKey, steeringDirectionOfKey, stepToward } from '../keys'
+import { battleKeyOf, directionOfKey, isPageScrollKey, isSpaceKey, isSpaceLikeKey, isWasdKey, steeringDirectionOfKey, stepToward } from '../keys'
 
 describe('directionOfKey', () => {
   it('reads the arrow keys', () => {
@@ -45,8 +45,9 @@ describe('battleKeyOf', () => {
     expect(battleKeyOf('w', false)).toBe('up')
   })
 
-  it('reads Enter as confirm and Escape as back', () => {
+  it('reads Enter and Space as confirm, and Escape as back', () => {
     expect(battleKeyOf('Enter', false)).toBe('confirm')
+    expect(battleKeyOf(' ', false)).toBe('confirm')
     expect(battleKeyOf('Escape', false)).toBe('back')
   })
 
@@ -57,7 +58,19 @@ describe('battleKeyOf', () => {
 
   it('gives null for keys the battle grid does not use', () => {
     expect(battleKeyOf('x', false)).toBeNull()
-    expect(battleKeyOf(' ', false)).toBeNull()
+  })
+})
+
+describe('isPageScrollKey: the keys the battle screen stops scrolling the page', () => {
+  it('is true for Space and the arrow keys', () => {
+    expect(isPageScrollKey(' ')).toBe(true)
+    expect(isPageScrollKey('ArrowDown')).toBe(true)
+    expect(isPageScrollKey('ArrowLeft')).toBe(true)
+  })
+
+  it('is false for WASD and other keys (they never scroll)', () => {
+    expect(isPageScrollKey('s')).toBe(false)
+    expect(isPageScrollKey('Enter')).toBe(false)
   })
 })
 

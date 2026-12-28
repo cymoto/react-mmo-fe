@@ -9,7 +9,7 @@
  *   goes left and right, so there W, S, up and down do nothing.
  * - On the casting circle, Space and any WASD key stop it (isSpaceLikeKey). The parry only
  *   reads WASD as arrows, and the spell's typing box takes it as letters.
- * - On the grid, Enter confirms, Escape goes back a step, and Tab / Shift+Tab pick
+ * - On the grid, Enter or Space confirms, Escape goes back a step, and Tab / Shift+Tab pick
  *   the next / previous adventurer who can still move.
  *
  * The `key` names are the ones the browser puts on a KeyboardEvent ("ArrowUp", "w", " ", "Enter").
@@ -69,10 +69,19 @@ export function steeringDirectionOfKey(key: string, axes: SteerAxes): Direction 
 
 /** What a key does on the battle grid, or null for a key the grid doesn't use. `shift` is whether Shift is held. */
 export function battleKeyOf(key: string, shift: boolean): BattleKey | null {
-  if (key === 'Enter') return 'confirm'
+  // Space works the same as Enter on the grid.
+  if (key === 'Enter' || key === SPACE) return 'confirm'
   if (key === 'Escape') return 'back'
   if (key === 'Tab') return shift ? 'previousUnit' : 'nextUnit'
   return directionOfKey(key) ?? null
+}
+
+/** The keys a browser scrolls the page with: Space and the four arrow keys. */
+const PAGE_SCROLL_KEYS = new Set([SPACE, 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
+
+/** True for a key the browser would scroll the page with (the battle screen stops that, see useBattleKeys.ts). */
+export function isPageScrollKey(key: string): boolean {
+  return PAGE_SCROLL_KEYS.has(key)
 }
 
 /** How far one step that way moves on the grid. y counts down the screen, so "up" is y - 1. */

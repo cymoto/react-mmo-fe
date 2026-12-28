@@ -20,7 +20,8 @@
  * Every step works from the keyboard too (useBattleKeys.ts): arrows or WASD move the
  * arrow, the popup's cursor or the target, Enter confirms, Escape goes back a step
  * (escapeStep: a target back to the popup, then the walk is undone), Tab / Shift+Tab
- * pick the next / previous adventurer who can still move.
+ * pick the next / previous adventurer who can still move. While nobody is picked, a teal
+ * cursor (useBoardCursor.ts) moves over the tiles, and Enter or Space works on the tile under it.
  *
  * Casting a spell (not a miracle) doesn't go to the rules straight away: the
  * casting card pops up first (CastCard.tsx), and when its game is done it
@@ -91,6 +92,7 @@ import { decideClick, type ClickCommand } from './clickDecision'
 import { gearInHand } from './gearInHand'
 import { startTargeting } from './keyboardTargeting'
 import { useActionPopup, type ActionPopupControls } from './useActionPopup'
+import { useBoardCursor, type BoardCursorControls } from './useBoardCursor'
 import { useQuickTimeCards, type QuickTimeCards } from './useQuickTimeCards'
 import { useWalkingTimer } from './useWalkingTimer'
 
@@ -132,6 +134,10 @@ export interface BattleControls extends Omit<QuickTimeCards, 'cardUp' | 'startCa
   /** Where to draw a unit: the walking adventurer is drawn partway along the arrow. */
   drawnTile: (unit: BattleUnit) => Tile
   hoverTile: (tile: Tile) => void
+  /** The keyboard's board cursor: the teal outline while nobody is picked, and on the target while picking one. */
+  cursor: BoardCursorControls
+  /** The mouse came onto a tile: hovers it (hoverTile), and the cursor follows it, hidden. */
+  pointAt: (tile: Tile) => void
   /** The mouse left the board: forget the tile it was on, so no forecast lingers. */
   leaveBoard: () => void
   clickTile: (tile: Tile) => void
@@ -164,6 +170,7 @@ export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle
   const reachable: Reachable = mode.kind === 'moving' && selected ? moveTargets(battle, selected) : new Map()
 
   useWalkingTimer(mode, setMode)
+  const cursor = useBoardCursor(battle, mode)
 
   const targets = targetIds(battle, mode, selected)
   const { aiming, aimable, aimHits, hovered } = aimingInfo(battle, mode, selected)
@@ -207,6 +214,11 @@ export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle
     gearOf: (unit) => gearInHand(game, unit),
     drawnTile: (unit) => drawnTile(mode, unit),
     hoverTile: (tile) => changeMode(modeOnHover(mode, tile, selected, reachable)),
+    cursor,
+    pointAt: (tile) => {
+      changeMode(modeOnHover(mode, tile, selected, reachable))
+      cursor.followMouse(tile)
+    },
     leaveBoard: () => changeMode(modeOffBoard(mode)),
     clickTile: (tile) => carryOut(decideClick({ battle, mode, selected, reachable, targets, aiming }, tile)),
     back: () => goBack(stepBack(mode)),
