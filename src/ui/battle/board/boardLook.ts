@@ -11,6 +11,7 @@ import { SPELLS } from '../../../battle/magic/spells'
 import { isDoor, isStructure } from '../../../battle/board/structures'
 import type { BattleUnit } from '../../../battle/units'
 import { isDrawnFacingRight } from '../../../sprites/unitSprites'
+import { facingOf } from '../../../battle/board/facing'
 
 /** The highlight sets from the controls (see useBattleControls.ts) that colour the tiles. */
 export interface Highlights {
@@ -112,7 +113,8 @@ export function partyIndexOf(battle: Battle, unitId: string): number {
 /**
  * A unit's CSS classes on the board: red-tinted for an enemy, gold-ringed while picked (or while
  * being parried at), grey once it has acted, faded once fallen, and glowing under a Barrier.
- * A cart or door gets "unit-structure", and an enemy drawn facing right gets "unit-faces-left".
+ * A cart or door gets "unit-structure", and a unit whose picture faces the other way from where
+ * it looks now gets "unit-flipped" (see isFlipped).
  */
 export function unitClasses(battle: Battle, unit: BattleUnit, selectedId: string | undefined): string {
   const classes = ['unit', unit.side === 'enemy' ? 'unit-enemy' : '']
@@ -120,13 +122,25 @@ export function unitClasses(battle: Battle, unit: BattleUnit, selectedId: string
   // A cart or door is always "done" (it never acts), so it isn't greyed out: it gets its own look instead.
   if (isStructure(unit)) classes.push('unit-structure')
   else if (unit.side === 'party' && unit.acted && unit.hp > 0) classes.push('unit-done')
-  // A bandit is drawn with the hero layers, which face right, so on the enemy side it's turned round.
-  if (unit.side === 'enemy' && isDrawnFacingRight(unit)) classes.push('unit-faces-left')
+  // The picture is mirrored when the unit looks the other way from how it's drawn (see isFlipped).
+  if (isFlipped(unit)) classes.push('unit-flipped')
   // A fallen ally lies faded where they fell, so Revive can be cast on them.
   if (unit.hp <= 0) classes.push('unit-fallen')
   // A teal glow around anyone with a Barrier miracle up (see barrier.ts).
   if (hasBarrier(unit)) classes.push('unit-barrier')
   return classes.join(' ')
+}
+
+/**
+ * True when the unit's picture has to be mirrored: it looks one way on the board (its facing, see
+ * src/battle/board/facing.ts) but its picture is drawn looking the other. Heroes, troops and bandits
+ * are drawn facing right and monsters facing left (see isDrawnFacingRight), so a hero who walked
+ * left is flipped, and so is a bandit at the start (enemies start facing left). Carts and doors never flip.
+ */
+export function isFlipped(unit: BattleUnit): boolean {
+  if (isStructure(unit)) return false
+  const drawnFacing = isDrawnFacingRight(unit) ? 'right' : 'left'
+  return facingOf(unit) !== drawnFacing
 }
 
 /** Where a unit's box sits on the board, as CSS percents of the board's size (so the board can be any width). */

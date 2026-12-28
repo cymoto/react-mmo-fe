@@ -23,15 +23,18 @@ import { canAfford, paySupplies } from '../party/supplies'
 import type { BattleUnit } from '../units'
 import { done, readyAdventurer } from './actingUnit'
 import { endTurnIfEveryoneActed } from './endTurn'
+import { withFacingToward } from '../board/facing'
 
 /**
  * Cast a spell or miracle the adventurer knows on a target in range.
  * `attempt` is what the screen measured in the casting game (see castAttempt.ts); left out, it's a plain cast.
  */
 export function castSpell(battle: Battle, unitId: string, spell: string, targetId: string, dice: SeededDice, attempt?: unknown): Battle {
-  const unit = readyAdventurer(battle, unitId)
+  const ready = readyAdventurer(battle, unitId)
   const target = findUnit(battle, targetId)
-  if (!unit || !target || !isSpellId(spell) || !canCastOnUnit(battle, unit, spell, target) || !canAfford(battle, unit, spell)) return battle
+  if (!ready || !target || !isSpellId(spell) || !canCastOnUnit(battle, ready, spell, target) || !canAfford(battle, ready, spell)) return battle
+  // The caster turns toward the target (see board/facing.ts), even if the spell fizzles.
+  const unit = withFacingToward(ready, target.tile)
 
   const judged = judgeSpellCast(battle, unit, spell, attempt)
   if (judged.fizzled) return fizzle(battle, unit, spell, dice)
@@ -47,8 +50,10 @@ export function canCastOnUnit(battle: Battle, unit: BattleUnit, spell: SpellId, 
 
 /** Cast an aimed spell (Fireball, Lightning Bolt, Ice Wall) at a tile. See aimedSpells.ts for what it hits, and castSpell for `attempt`. */
 export function castSpellAt(battle: Battle, unitId: string, spell: string, at: Tile, dice: SeededDice, attempt?: unknown): Battle {
-  const unit = readyAdventurer(battle, unitId)
-  if (!unit || !isSpellId(spell) || !canCastAt(battle, unit, spell, at) || !canAfford(battle, unit, spell)) return battle
+  const ready = readyAdventurer(battle, unitId)
+  if (!ready || !isSpellId(spell) || !canCastAt(battle, ready, spell, at) || !canAfford(battle, ready, spell)) return battle
+  // The caster turns toward the tile they aim at (see board/facing.ts), even if the spell fizzles.
+  const unit = withFacingToward(ready, at)
 
   const judged = judgeSpellCast(battle, unit, spell, attempt)
   if (judged.fizzled) return fizzle(battle, unit, spell, dice)

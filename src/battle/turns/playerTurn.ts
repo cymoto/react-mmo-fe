@@ -35,6 +35,7 @@ import type { BattleUnit } from '../units'
 import { counterAttack } from '../attacks/counterAttack'
 import { done, readyAdventurer } from './actingUnit'
 import { endTurnIfEveryoneActed } from './endTurn'
+import { facingOf, withFacingToward } from '../board/facing'
 
 // Other files (the screen, the tests) import these from here, so every command of
 // your turn stays available from playerTurn.ts.
@@ -47,18 +48,24 @@ export { answerParry, endTurn } from './endTurn'
 // Walking
 // ---------------------------------------------------------------------------
 
-/** Walk an adventurer to a tile. They can still act afterward. */
+/**
+ * Walk an adventurer to a tile. They can still act afterward. They turn the way they walked
+ * (left or right, from where they stood to where they stop; see board/facing.ts), and the
+ * facing they had is kept so the walk can be taken back.
+ */
 export function moveUnit(battle: Battle, unitId: string, to: Tile): Battle {
   const unit = readyAdventurer(battle, unitId)
   if (!unit || unit.moved || !moveTargets(battle, unit).has(tileKey(to))) return battle
-  return replaceUnit(battle, { ...unit, tile: { x: to.x, y: to.y }, moved: true, movedFrom: unit.tile })
+  const turned = withFacingToward(unit, to)
+  return replaceUnit(battle, { ...turned, tile: { x: to.x, y: to.y }, moved: true, movedFrom: unit.tile, facingBeforeMove: facingOf(unit) })
 }
 
-/** Take back a move, as long as the adventurer hasn't acted yet. */
+/** Take back a move, as long as the adventurer hasn't acted yet. They face the way they did before it. */
 export function cancelMove(battle: Battle, unitId: string): Battle {
   const unit = readyAdventurer(battle, unitId)
   if (!unit || !unit.movedFrom) return battle
-  return replaceUnit(battle, { ...unit, tile: unit.movedFrom, moved: false, movedFrom: null })
+  const facing = unit.facingBeforeMove ?? facingOf(unit)
+  return replaceUnit(battle, { ...unit, tile: unit.movedFrom, moved: false, movedFrom: null, facing })
 }
 
 // ---------------------------------------------------------------------------
@@ -79,7 +86,9 @@ export function attackUnit(battle: Battle, unitId: string, targetId: string, dic
   const shot = judgeAim(unit, aim)
   // Only one of the two games applies to any attack (ranged or melee); the other one's power is 1.
   const power = shot.power * judgeStrike(unit, strikeGame).power
-  const fired = replaceUnit(paySupplies(battle, unit, 'attack'), done(unit))
+  // The adventurer turns toward the enemy first, so they face it even if the shot misses.
+  const turned = withFacingToward(unit, target.tile)
+  const fired = replaceUnit(paySupplies(battle, turned, 'attack'), done(turned))
   const after = shot.missed ? missedShot(fired, unit, target, shot.tree === true) : strike(fired, unit.id, target.id, dice, { power })
   // An enemy with a counter attack hits back at a melee hit, if it's still standing (see counterAttack.ts).
   const countered = shot.missed ? after : counterAttack(after, unit.id, target.id, dice)

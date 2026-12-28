@@ -9,6 +9,7 @@
  * 3. Take off the HP, write it in the log, and see if the target fell.
  * 4. A special enemy's ability may add to the hit (see onHit.ts).
  * 5. Add a fight scene for the screen to play (see scenes.ts).
+ * First of all, the attacker turns toward the target (see board/facing.ts).
  */
 import { blockDamage } from '../statusEffects/barrier'
 import type { SeededDice } from '../../core/random'
@@ -18,6 +19,7 @@ import { poweredAmount, resolveAttack } from './combat'
 import { withChangesScene, type SceneResult } from '../scenes/scenes'
 import { withDamageTaken } from '../hitPoints'
 import type { BattleUnit } from '../units'
+import { turnToward } from '../board/facing'
 
 /** Ways to change a strike. Each one left out takes its usual value. */
 export interface StrikeOptions {
@@ -36,8 +38,10 @@ export interface StrikeOptions {
  * write it in the log, and see if the battle is over.
  * `options` can change it (see StrikeOptions); left out, it's a plain hit with a fight scene.
  */
-export function strike(battle: Battle, attackerId: string, targetId: string, dice: SeededDice, options: StrikeOptions = {}): Battle {
+export function strike(unturned: Battle, attackerId: string, targetId: string, dice: SeededDice, options: StrikeOptions = {}): Battle {
   const { halved = false, showScene = true, power = 1, action = 'attacks' } = options
+  // The attacker turns toward the one it hits (see board/facing.ts): this is how a counter attack turns round.
+  const battle = turnToward(unturned, attackerId, findUnit(unturned, targetId)!.tile)
   const attacker = findUnit(battle, attackerId)!
   const target = findUnit(battle, targetId)!
   const { dodged, damage } = rollStrike(battle, attacker, target, dice, halved, power)
