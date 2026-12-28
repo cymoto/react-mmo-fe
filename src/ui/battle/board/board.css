@@ -73,6 +73,19 @@
 
 .arrow-layer { inset: 0; width: 100%; height: 100%; }
 
+/* The keyboard's cursor (BoardCursorOutline in BattleBoard.tsx): a teal square outline on one tile,
+   placed like a unit (by percent). z-index 3 keeps it over the units and their bars, but under the
+   action popup (z-index 4). It ignores the mouse, so clicks reach the tile under it. */
+.board-cursor {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  box-sizing: border-box;
+  border: 3px solid var(--teal);
+  border-radius: 3px;
+  box-shadow: 0 0 6px var(--teal), inset 0 0 4px var(--teal);
+}
+
 .unit {
   display: flex;
   flex-direction: column;

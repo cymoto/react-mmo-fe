@@ -40,7 +40,8 @@ export function BattleBoard({ battle, controls }: { battle: Battle; controls: Ba
   const { cols, rows } = battle.map
   // The fight scene playing now, if any (it covers the board, so the keys wait for it too).
   const scene = useSceneQueue(battle)
-  useBattleKeys(battle, controls, scene !== null || isCardUp(battle, controls))
+  const keysBlocked = scene !== null || isCardUp(battle, controls)
+  useBattleKeys(battle, controls, keysBlocked)
   // Right-click goes back a step instead of opening the browser's menu.
   const backOnRightClick = (event: MouseEvent) => {
     event.preventDefault()
@@ -66,6 +67,8 @@ export function BattleBoard({ battle, controls }: { battle: Battle; controls: Ba
           ))}
           <PathArrow path={controls.arrow} cols={cols} rows={rows} />
           <BoardUnits battle={battle} controls={controls} />
+          {/* The teal cursor hides while the keys can't move it (a card or fight scene is up). */}
+          <BoardCursorOutline tile={keysBlocked ? null : controls.cursor.outline} cols={cols} rows={rows} />
           {showsPopup(battle, controls) && <ActionPopup unit={controls.selected!} battle={battle} popup={controls.popup} />}
         </div>
       </div>
@@ -86,7 +89,17 @@ export function showsPopup(battle: Battle, controls: BattleControls): boolean {
 
 /** One square of the grid. It tells the controls when the mouse comes onto it and when it's clicked. */
 function BoardTile({ tile, battle, controls }: { tile: Tile; battle: Battle; controls: BattleControls }) {
-  return <div className={tileClass(battle, controls, tile)} data-testid="battle-tile" onPointerEnter={() => controls.hoverTile(tile)} onClick={() => controls.clickTile(tile)} />
+  return <div className={tileClass(battle, controls, tile)} data-testid="battle-tile" onPointerEnter={() => controls.pointAt(tile)} onClick={() => controls.clickTile(tile)} />
+}
+
+/**
+ * The keyboard's cursor: a teal square outline on one tile (see boardCursor.ts), drawn over the
+ * units so it shows on whoever it's on. Clicks go straight through it to the tile underneath.
+ */
+function BoardCursorOutline({ tile, cols, rows }: { tile: Tile | null; cols: number; rows: number }) {
+  if (!tile) return null
+  const { left, top, width, height } = unitBox(tile, cols, rows)
+  return <div className="board-cursor" data-testid="battle-cursor" style={{ left, top, width, height }} />
 }
 
 /** Everyone standing on the board, plus fallen allies lying where they fell. */
