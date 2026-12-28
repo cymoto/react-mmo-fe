@@ -7,16 +7,17 @@
  * start uploading: every 30 seconds and when the tab is hidden or closed.
  * Signed out, nothing changes: the game keeps saving in this browser only.
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LOCAL_PLAYER } from '../../core/actions'
 import { applyAction } from '../../core/applyAction'
 import { pickNewerSave } from '../../core/saving/cloudSave'
 import type { GameState } from '../../core/gameState'
-import { fetchAccount, fetchOnlineSave, signOut, uploadSave, type Account } from './cloudApi'
+import { fetchAccount, fetchOnlineSave, signOut, SIGNED_OUT, type Account } from './cloudApi'
 import { useEveryAndOnLeave } from './useEveryAndOnLeave'
+import { syncOnline } from './syncOnline'
 import type { GameMessage } from '../useGame'
 
-/** How often to save online while signed in. */
+/** How often to sync online (pick up gifts, then save) while signed in. */
 const UPLOAD_EVERY_MS = 30_000
 
 /** What the page shows about the online save. */
@@ -30,19 +31,21 @@ export interface CloudSave {
 }
 
 export function useCloudSave(latestState: { current: GameState }, dispatch: (message: GameMessage) => void): CloudSave {
-  const [account, setAccount] = useState<Account>({ signInOn: false, email: null })
+  const [account, setAccount] = useState<Account>(SIGNED_OUT)
   const [status, setStatus] = useState<CloudSave['status']>('checking')
   const [signInNote] = useState(readSignInNote)
 
   useAccountCheck(latestState, dispatch, setAccount, setStatus)
 
-  // Uploads only start once the check above has finished, so an old save can't be uploaded
+  // Syncs only start once the check above has finished, so an old save can't be uploaded
   // over a newer online one before the newer one has been loaded.
   const uploading = account.email !== null && status !== 'checking'
-  useEveryAndOnLeave(() => uploadSave(latestState.current).then((ok) => setStatus(ok ? 'ready' : 'error')), UPLOAD_EVERY_MS, uploading)
+  const sync = (leaving: boolean) => syncOnline(latestState, dispatch, leaving).then((ok) => setStatus(ok ? 'ready' : 'error'))
+  useSyncOnceWhenOn(sync, uploading)
+  useEveryAndOnLeave(sync, UPLOAD_EVERY_MS, uploading)
 
   const signOutHere = () => {
-    signOut().finally(() => setAccount((old) => ({ ...old, email: null })))
+    signOut().finally(() => setAccount((old) => ({ ...old, email: null, isAdmin: false })))
   }
   return { account, status, signInNote, signOut: signOutHere }
 }
@@ -71,6 +74,16 @@ function useAccountCheck(
       cancelled = true
     }
   }, [latestState, dispatch, setAccount, setStatus])
+}
+
+/** Runs one sync as soon as syncing switches on (right after the page's sign-in check), so waiting gifts show up at once. */
+function useSyncOnceWhenOn(sync: (leaving: boolean) => void, on: boolean): void {
+  // A ref holds the newest sync function without making the effect run again on every redraw.
+  const latestSync = useRef(sync)
+  latestSync.current = sync
+  useEffect(() => {
+    if (on) latestSync.current(false)
+  }, [on])
 }
 
 /** Plays the online save instead of this browser's when it was played later. */

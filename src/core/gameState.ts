@@ -17,6 +17,7 @@ import { newPort, type Port } from '../port/port'
 import { SeededDice } from './random'
 import { STARTING_COPPER } from '../config/startingGame'
 import type { Money } from '../economy/money'
+import type { GiftBox } from '../economy/gifts'
 
 /**
  * Bump this when the shape of GameState changes, and add an upgrade step so older
@@ -100,6 +101,11 @@ export interface GameState {
   upkeepOwed: number
   /** The port town on the shore: its buildings, ships, trade trips and pirate fights (see port/port.ts). */
   port: Port
+  /**
+   * Money the admin gave this player: the "You got 5 gold" note and the gifts already added (see economy/gifts.ts).
+   * Optional, so older saves (and games that never got a gift) simply have none; no save upgrade needed.
+   */
+  giftBox?: GiftBox
 }
 
 /**

@@ -128,6 +128,13 @@ function settings(c) {
   c.ellipse(9, 9, 2, 2, material('#15121e'), { edge: false, flat: true })
 }
 
+/** Admin (only the admin sees it): a gold crown with a teal gem. */
+function admin(c) {
+  c.polygon([[2, 14], [2, 5], [5.5, 9], [9, 3], [12.5, 9], [16, 5], [16, 14]], GOLD)
+  c.rect(2, 13, 16, 15, GOLD)
+  c.ellipse(9, 11, 1.6, 1.6, TEAL, { edge: false })
+}
+
 /** Unit management (the group of tabs): two swords crossed over a green banner. */
 function unitManagement(c) {
   c.rect(5, 2, 12, 12, GREEN)
@@ -149,6 +156,7 @@ const ICONS = {
   mail,
   info,
   settings,
+  admin,
   'unit-management': unitManagement,
 }
 

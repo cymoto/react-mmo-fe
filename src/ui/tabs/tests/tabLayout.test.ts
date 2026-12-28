@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CORNER_TABS, SCREENS, TAB_LAYOUT, tabIconUrl } from '../tabLayout'
+import { CORNER_TABS, cornerTabsFor, SCREENS, TAB_LAYOUT, tabIconUrl } from '../tabLayout'
 
 describe('TAB_LAYOUT', () => {
   it('puts Barracks, Armory, Magic Academy and Temple together under Unit management', () => {
@@ -18,7 +18,14 @@ describe('TAB_LAYOUT', () => {
   })
 
   it('lists every screen once, the main row first, then the corner', () => {
-    expect(SCREENS).toEqual(['Home', 'Map', 'Inn', 'Quests', 'Mail', 'Barracks', 'Armory', 'Magic Academy', 'Temple', 'Info', 'Settings'])
+    expect(SCREENS).toEqual(['Home', 'Map', 'Inn', 'Quests', 'Mail', 'Barracks', 'Armory', 'Magic Academy', 'Temple', 'Info', 'Settings', 'Admin'])
+  })
+})
+
+describe('cornerTabsFor', () => {
+  it('adds the Admin tab to the corner only for the admin', () => {
+    expect(cornerTabsFor(false)).toEqual(['Info', 'Settings'])
+    expect(cornerTabsFor(true)).toEqual(['Info', 'Settings', 'Admin'])
   })
 })
 

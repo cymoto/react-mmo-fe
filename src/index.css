@@ -12,6 +12,7 @@
 @import './ui/shared/cards.css';
 @import './ui/shared/sprites.css';
 @import './ui/mail/mail.css';
+@import './ui/admin/admin.css';
 @import './ui/barracks/barracks.css';
 @import './ui/characterMaker/characterMaker.css';
 @import './ui/quests/quests.css';

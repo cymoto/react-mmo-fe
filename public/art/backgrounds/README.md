@@ -1,7 +1,7 @@
 # Screen backgrounds
 
 Each screen (Home, Map, Inn, Quests, Mail, Barracks, Armory, Magic Academy, Temple, Info,
-Settings) shows a pixel-art scene behind its panel, dimmed so the text stays readable.
+Settings, and Admin, which only the admin sees and which shares the Settings scene) shows a pixel-art scene behind its panel, dimmed so the text stays readable.
 
 The drawn ones in this folder (`<name>.svg`) come from `scripts/draw-screen-backgrounds.mjs`
 (each scene is in `scripts/screen-backgrounds/scenes.mjs`, the walls, floors and props they share in `pieces.mjs` there).
@@ -32,6 +32,7 @@ battle tile it's on (`public/art/tiles/`).
    | Temple | `custom/temple.png` |
    | Info | `custom/info.png` |
    | Settings | `custom/settings.png` |
+   | Admin | `custom/admin.png` |
 
 3. Put it in `public/art/backgrounds/custom/` (make the `custom` folder if it isn't there).
 4. Run `npm run dev` and reload, or push to main for the live site. Your picture now shows

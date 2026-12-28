@@ -7,13 +7,19 @@
  */
 import type { GameState } from '../../core/gameState'
 import { readSave, writeSave } from '../../core/saving/saveFormat'
+import type { ReceivedGift } from '../../economy/gifts'
 
 /** Who's signed in. signInOn is false until the Google secrets are set in Cloudflare. */
 export interface Account {
   signInOn: boolean
   /** The Google email signed in on this browser, or null when signed out. */
   email: string | null
+  /** True for the admin (the game then shows the Admin tab; the Worker checks again on every admin request). */
+  isAdmin: boolean
 }
+
+/** Signed out, with sign-in off: what the page assumes until the Worker answers, or when it can't be reached. */
+export const SIGNED_OUT: Account = { signInOn: false, email: null, isAdmin: false }
 
 /** Where to send the browser to sign in with Google. */
 export const SIGN_IN_ADDRESS = '/api/google/start'
@@ -22,10 +28,12 @@ export const SIGN_IN_ADDRESS = '/api/google/start'
 export async function fetchAccount(): Promise<Account> {
   try {
     const response = await fetch('/api/me')
-    if (!response.ok) return { signInOn: false, email: null }
-    return (await response.json()) as Account
+    if (!response.ok) return SIGNED_OUT
+    const found = (await response.json()) as Account
+    // isAdmin is only true when the Worker says exactly true.
+    return { ...found, isAdmin: found.isAdmin === true }
   } catch {
-    return { signInOn: false, email: null }
+    return SIGNED_OUT
   }
 }
 
@@ -54,4 +62,26 @@ export async function uploadSave(state: GameState): Promise<boolean> {
 /** Signs this browser out of Google sign-in (the game stays saved in this browser). */
 export async function signOut(): Promise<void> {
   await fetch('/api/signout', { method: 'POST' })
+}
+
+/** Money the admin gave this player, waiting on the server to be picked up (none when it can't be reached). */
+export async function fetchGifts(): Promise<ReceivedGift[]> {
+  try {
+    const response = await fetch('/api/gifts')
+    if (!response.ok) return []
+    const { gifts } = (await response.json()) as { gifts: ReceivedGift[] }
+    return Array.isArray(gifts) ? gifts : []
+  } catch {
+    return []
+  }
+}
+
+/** Tells the server the game has added these gifts, so it stops handing them out. True when it heard. */
+export async function claimGifts(ids: number[]): Promise<boolean> {
+  try {
+    const response = await fetch('/api/gifts/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) })
+    return response.ok
+  } catch {
+    return false
+  }
 }

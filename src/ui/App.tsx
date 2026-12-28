@@ -13,6 +13,8 @@ import { InfoScreen } from './info/InfoScreen'
 import { TempleScreen } from './temple/TempleScreen'
 import { SaveBar } from './saving/SaveBar'
 import { SettingsScreen } from './settings/SettingsScreen'
+import { AdminScreen } from './admin/AdminScreen'
+import { GiftNotice } from './gifts/GiftNotice'
 import { backgroundFor } from './art/backgroundFiles'
 import { CornerTabs, TabBar } from './tabs/TabBar'
 import type { ScreenName } from './tabs/tabLayout'
@@ -26,17 +28,22 @@ import { useGame, type Game } from './useGame'
 export function App() {
   const game = useGame()
   // useState remembers which tab is open. Changing it redraws the page with the new screen.
-  const [screen, setScreen] = useState<ScreenName>('Home')
+  const [picked, setScreen] = useState<ScreenName>('Home')
+  const { isAdmin } = game.cloud.account
+  // The Admin tab is only there for the admin: after signing out, Home shows instead.
+  const screen = picked === 'Admin' && !isAdmin ? 'Home' : picked
 
   if (game.state.playerHeroId === null) return <NewGamePage game={game} />
   return (
     <main className="page">
       <header className="header">
-        <CornerTabs current={screen} onPick={setScreen} />
+        <CornerTabs current={screen} onPick={setScreen} isAdmin={isAdmin} />
         <h1>idle.cycat.dev</h1>
         <SaveBar cloud={game.cloud} />
         <TabBar current={screen} onPick={setScreen} unreadMail={unreadCount(game.state.mail)} />
       </header>
+      {/* "You got 5 gold" when the admin's gift comes in, over every screen until OK is pressed. */}
+      <GiftNotice game={game} />
       {/* The screen's pixel-art scene sits behind its panel (see .screen-art in src/ui/page.css). */}
       <div className="screen-art" style={screenArtStyle(screen)}>
         <CurrentScreen screen={screen} game={game} onPick={setScreen} />
@@ -94,5 +101,7 @@ function CurrentScreen({ screen, game, onPick }: { screen: ScreenName; game: Gam
       return <InfoScreen game={game} />
     case 'Settings':
       return <SettingsScreen game={game} />
+    case 'Admin':
+      return <AdminScreen myEmail={game.cloud.account.email ?? ''} />
   }
 }
