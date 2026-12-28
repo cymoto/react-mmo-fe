@@ -3,10 +3,12 @@
  *
  * - The arrow keys and W, A, S, D are the four directions everywhere: the action
  *   popup's menu, picking a target, moving a spell's ground cursor, the parry arrows.
- * - Space, and any WASD key, is "the Space key" on the quick-time cards: it fires a
- *   shot in the aiming game, stops the strike marker, and stops the casting circle.
- *   (Two places leave WASD alone: the parry only reads it as arrows, and the spell's
- *   typing box takes it as letters. Those cards simply don't ask for a Space-like key.)
+ * - On the aimers (the aiming game's crosshair and the strike game's marker), the arrow
+ *   keys and WASD steer (see steeringDirectionOfKey and minigames/keyPush/), and only
+ *   Space (or a click or tap) fires the shot or stops the marker. The strike bar only
+ *   goes left and right, so there W, S, up and down do nothing.
+ * - On the casting circle, Space and any WASD key stop it (isSpaceLikeKey). The parry only
+ *   reads WASD as arrows, and the spell's typing box takes it as letters.
  * - On the grid, Enter confirms, Escape goes back a step, and Tab / Shift+Tab pick
  *   the next / previous adventurer who can still move.
  *
@@ -45,9 +47,24 @@ export function isWasdKey(key: string): boolean {
   return key.length === 1 && 'wasd'.includes(key.toLowerCase())
 }
 
-/** True for a key that works like Space on the quick-time cards: Space itself, or any WASD key. */
+/** True for the space bar only. */
+export function isSpaceKey(key: string): boolean {
+  return key === SPACE
+}
+
+/** True for a key that works like Space on the casting circle: Space itself, or any WASD key. */
 export function isSpaceLikeKey(key: string): boolean {
   return key === SPACE || isWasdKey(key)
+}
+
+/** Which ways an aimer can be steered: all four (the crosshair), or only left and right (the strike bar). */
+export type SteerAxes = 'all' | 'sideways'
+
+/** The way a key steers an aimer (arrows or WASD), or undefined for a key that doesn't steer it. */
+export function steeringDirectionOfKey(key: string, axes: SteerAxes): Direction | undefined {
+  const direction = directionOfKey(key)
+  if (axes === 'sideways' && (direction === 'up' || direction === 'down')) return undefined
+  return direction
 }
 
 /** What a key does on the battle grid, or null for a key the grid doesn't use. `shift` is whether Shift is held. */

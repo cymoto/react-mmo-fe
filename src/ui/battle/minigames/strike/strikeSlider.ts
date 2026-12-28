@@ -21,6 +21,7 @@ import { hasDetermination } from '../../../../battle/statusEffects/determination
 import type { StrikeZones } from '../../../../battle/minigames/strikeAttempt'
 import type { BattleUnit } from '../../../../battle/units'
 import { momentumAt, randomMomentumPath, type MomentumPath } from './momentumSlider'
+import type { Room } from '../keyPush/keyPush'
 import { DETERMINATION_STRIKE_CALM } from '../../../../config/miracles'
 import {
   CALM_MAX,
@@ -108,6 +109,19 @@ export function sliderAt(path: SliderPath, elapsedMs: number, speed: number): nu
   const sum = path.waves.reduce((total, wave) => total + wave.share * Math.sin(2 * Math.PI * (wave.perSecond * seconds + wave.phase)), 0)
   // SLIDER_REACH is a little over 1 so the marker can touch the ends; clamping keeps it on the bar.
   return clamp(sum * SLIDER_REACH, -1, 1)
+}
+
+/**
+ * How far the keys may push the marker from `base` (where it is on its own path) without leaving the
+ * bar: up to each end, and never more than `maxOffset` (see STRIKE_KEY_PUSH in the config).
+ */
+export function barRoom(base: number, maxOffset: number): Room {
+  return { low: Math.max(-maxOffset, -1 - base), high: Math.min(maxOffset, 1 - base) }
+}
+
+/** Where the marker is with the keys' push added (see minigames/keyPush/keyPush.ts), kept on the bar. This is drawn and judged. */
+export function steeredMarker(base: number, pushOffset: number): number {
+  return clamp(base + pushOffset, -1, 1)
 }
 
 /** True once the time to stop the marker has run out. */

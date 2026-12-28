@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CALM_MAX, CALM_PER_STRENGTH, CALM_PER_TOUGHNESS, GREEN_HALF_WIDTH, HAMMER_MOMENTUM, SLIDER_WAVES, STRIKE_DIFFICULTIES, YELLOW_HALF_WIDTH } from '../../../../../config/strikeGame'
 import { DETERMINATION_STRIKE_CALM } from '../../../../../config/miracles'
-import { barGradient, markerPlacement, randomSliderPath, restlessness, sliderAt, sliderTimeUp, strikeCalm } from '../strikeSlider'
+import { barGradient, barRoom, markerPlacement, steeredMarker, randomSliderPath, restlessness, sliderAt, sliderTimeUp, strikeCalm } from '../strikeSlider'
 import { testUnit } from '../../../tests/fixtures'
 
 /** Random numbers that go round a fixed list, so a test path is always the same. */
@@ -159,5 +159,23 @@ describe('the bar on screen', () => {
   it('says when time is up', () => {
     expect(sliderTimeUp(3999, 4000)).toBe(false)
     expect(sliderTimeUp(4000, 4000)).toBe(true)
+  })
+})
+
+describe('barRoom and steeredMarker: the keys push the marker but never off the bar', () => {
+  it('gives the push room up to each end of the bar from where the marker is', () => {
+    const room = barRoom(0.5, 1.2)
+    expect(room.low).toBeCloseTo(-1.2)
+    expect(room.high).toBeCloseTo(0.5)
+  })
+
+  it('never gives more room than maxOffset', () => {
+    expect(barRoom(0, 0.3)).toEqual({ low: -0.3, high: 0.3 })
+  })
+
+  it('adds the push to the marker, kept on the bar', () => {
+    expect(steeredMarker(0.2, 0.3)).toBeCloseTo(0.5)
+    expect(steeredMarker(0.9, 0.5)).toBe(1)
+    expect(steeredMarker(-0.9, -0.5)).toBe(-1)
   })
 })

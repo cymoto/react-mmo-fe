@@ -3,7 +3,8 @@
  * step after the other:
  * 1. "aiming": the target moves about (faster and jerkier with its Agility) and the
  *    crosshair drifts over it (calmer, and settling on the target, with the shooter's
- *    Wisdom); Space, a click or a tap fires once. Not fired within the time limit, it's a miss.
+ *    Wisdom); WASD or the arrow keys push it about on top of that drift (see keyPush/);
+ *    Space, a click or a tap fires once. Not fired within the time limit, it's a miss.
  * 2. "retry" (only after a missed first shot): the card says so for a moment, then
  *    the second shot starts: aiming again, with a wider ring but less damage.
  * 3. "result": the card shows "On target!", "Bullseye!", "Hit the tree!" or "Missed!"
@@ -22,7 +23,7 @@ import { judgeAim, type AimAttempt } from '../../../../battle/minigames/aimAttem
 import type { Battle } from '../../../../battle/battleState'
 import { terrainAt } from '../../../../battle/scenes/scenes'
 import type { BattleUnit } from '../../../../battle/units'
-import { AIM_RESULT_MS, AIM_TIME_MS, CROSSHAIR_SPEED } from '../../../../config/aimingGame'
+import { AIM_KEY_PUSH, AIM_RESULT_MS, AIM_TIME_MS, CROSSHAIR_SPEED } from '../../../../config/aimingGame'
 import { useFightTime } from '../../../settings/settings'
 import { afterShot, aimAttemptOf, firedAt, notFired, type AimPhase } from './aimCard'
 import { aimShake, steadyingOf } from './aimSteadiness'
@@ -30,6 +31,10 @@ import type { AimPoint } from './aimWaves'
 import { aimTimeUp, crosshairOver, hitsTree, randomCrosshairPath, relativeTo, type CrosshairPath, type TreeSide } from './crosshair'
 import { randomTargetPath, targetAt } from './targetPath'
 import { useFrameClock, useHandOnAfter, useTimeoutWhile } from '../useCardClocks'
+import { pulledPlane, withPush } from '../keyPush/keyPush'
+import { keyPushMultiplier } from '../keyPush/keyPushMultiplier'
+import { useKeyPush } from '../keyPush/useKeyPush'
+import { useSteeringKeys } from '../keyPush/useSteeringKeys'
 
 export interface AimingGame {
   phase: AimPhase
@@ -75,11 +80,17 @@ export function useAimingGame(battle: Battle, shooter: BattleUnit, target: Battl
   })
   useHandOnAfter(aimAttemptOf(phase), AIM_RESULT_MS * fightTime, onDone)
 
-  // The target moves first; the crosshair wanders, pulled toward wherever the target is now.
-  const targetOffset = targetAt(targetPath, elapsed, speed)
-  const crosshair = crosshairOver(path, targetOffset, elapsed, speed)
+  // WASD and the arrow keys push the crosshair on top of its own drift. The push runs on the fight
+  // speed's clock too (slow fights push slower), and starts from nothing again on the second shot.
+  const held = useSteeringKeys('all')
+  const multiplier = keyPushMultiplier(shooter)
+  const push = useKeyPush(elapsed, (now, ms) => pulledPlane(now, held.current, ms / fightTime, AIM_KEY_PUSH, multiplier))
 
-  /** Fires at the crosshair as drawn right now, judged from where the target is, so the shot goes exactly where the player saw it. */
+  // The target moves first; the crosshair wanders, pulled toward wherever the target is now, and the keys push it on top.
+  const targetOffset = targetAt(targetPath, elapsed, speed)
+  const crosshair = withPush(crosshairOver(path, targetOffset, elapsed, speed), push)
+
+  /** Fires at the crosshair as drawn right now (keys' push included), judged from where the target is, so the shot goes exactly where the player saw it. */
   const fire = () => {
     if (phase.kind !== 'aiming') return
     finish(firedAt(relativeTo(crosshair, targetOffset), second, hitsTree(crosshair, tree)))

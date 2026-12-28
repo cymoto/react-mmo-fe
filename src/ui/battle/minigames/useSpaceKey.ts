@@ -1,20 +1,23 @@
 /**
  * useSpaceKey: calls `onSpace` each time Space is pressed (not again while it's
- * held down). Any WASD key counts as Space too (see keyboard/keys.ts). The
- * quick-time cards use it: stopping the casting card's circle timer
+ * held down). The quick-time cards use it: stopping the casting card's circle timer
  * (CastingSteps.tsx), firing the aiming card's shot (AimCard.tsx) and stopping
  * the strike card's marker (StrikeCard.tsx).
  *
+ * On the casting circle any WASD key counts as Space too (see keyboard/keys.ts). The
+ * aimers pass `{ wasdFires: false }`, because there WASD steers instead (see keyPush/).
  * The casting card's typing step doesn't use it, so there W, A, S and D are
  * just letters typed into the box.
  */
-import { isSpaceLikeKey } from '../keyboard/keys'
+import { isSpaceKey, isSpaceLikeKey } from '../keyboard/keys'
 import { useWindowKeyDown } from './useWindowKeyDown'
 
-export function useSpaceKey(onSpace: () => void): void {
+export function useSpaceKey(onSpace: () => void, options: { wasdFires?: boolean } = {}): void {
+  const wasdFires = options.wasdFires ?? true
   useWindowKeyDown((event) => {
+    const fires = wasdFires ? isSpaceLikeKey(event.key) : isSpaceKey(event.key)
     // event.repeat is true for the extra presses a held-down key sends; only the first one counts.
-    if (event.repeat || !isSpaceLikeKey(event.key)) return
+    if (event.repeat || !fires) return
     // preventDefault stops Space scrolling the page or pressing a button that has focus.
     event.preventDefault()
     onSpace()

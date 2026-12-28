@@ -3,6 +3,8 @@
 
 .aim-game { margin-top: 6px; text-align: center; }
 .aim-step-title { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--teal); }
+/* The small line under it saying which keys steer and which key shoots. */
+.aim-keys-hint { margin: 0 0 4px; font-size: 11px; color: var(--soft); }
 
 /* The time left to fire: starts full and shrinks to nothing (the card sets how long). */
 .aim-time-bar { height: 4px; margin: 6px auto 0; max-width: 60%; background: rgba(255, 255, 255, 0.15); border-radius: 2px; overflow: hidden; }

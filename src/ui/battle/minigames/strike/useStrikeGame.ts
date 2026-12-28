@@ -1,8 +1,8 @@
 /**
  * useStrikeGame: runs the strike game on the strike card (StrikeCard.tsx),
  * one step after the other:
- * 1. "swinging": the marker wanders along the bar; Space, a click or a tap
- *    stops it once. Not stopped within the time limit, it counts as the end of
+ * 1. "swinging": the marker wanders along the bar; A / D or the left / right arrows
+ *    push it on top of that (see keyPush/); Space, a click or a tap stops it once. Not stopped within the time limit, it counts as the end of
  *    the bar (a weak hit).
  * 2. "result": the card shows "Great hit!", "Solid hit" or "Weak hit..." for a
  *    moment, then hands the strike to `onDone`, which sends the attack to the rules.
@@ -18,11 +18,15 @@
 import { useRef, useState } from 'react'
 import { judgeStrike, strikeDifficultyOf, strikeZonesFor, type StrikeAttempt, type StrikeZones } from '../../../../battle/minigames/strikeAttempt'
 import type { BattleUnit } from '../../../../battle/units'
-import { SLIDER_SPEED, STRIKE_RESULT_MS, STRIKE_TIME_MS } from '../../../../config/strikeGame'
+import { SLIDER_SPEED, STRIKE_KEY_PUSH, STRIKE_RESULT_MS, STRIKE_TIME_MS } from '../../../../config/strikeGame'
 import { useFightTime } from '../../../settings/settings'
 import { notStopped, stoppedAt, strikeAttemptOf, type StrikePhase } from './strikeCard'
-import { randomSliderPath, restlessness, sliderAt, sliderTimeUp, type SliderPath } from './strikeSlider'
+import { barRoom, randomSliderPath, restlessness, sliderAt, sliderTimeUp, steeredMarker, type SliderPath } from './strikeSlider'
 import { useFrameClock, useHandOnAfter } from '../useCardClocks'
+import { NO_PUSH, pullsOf, pushedAxis } from '../keyPush/keyPush'
+import { keyPushMultiplier } from '../keyPush/keyPushMultiplier'
+import { useKeyPush } from '../keyPush/useKeyPush'
+import { useSteeringKeys } from '../keyPush/useSteeringKeys'
 
 export interface StrikeGame {
   phase: StrikePhase
@@ -56,9 +60,19 @@ export function useStrikeGame(attacker: BattleUnit, onDone: (strike: StrikeAttem
   const elapsed = useFrameClock(phase.kind === 'swinging', start, (ms) => sliderTimeUp(ms, limitMs), () => finish(notStopped()))
   useHandOnAfter(strikeAttemptOf(phase), STRIKE_RESULT_MS * fightTime, onDone)
 
-  const marker = sliderAt(path, elapsed, speed)
+  // Where the marker is on its own path, then pushed by A / D or the left / right arrows on top
+  // (only sideways: the bar has no up and down). The push runs on the fight speed's clock too, and
+  // is given room only up to the ends of the bar, so the marker stops there.
+  const base = sliderAt(path, elapsed, speed)
+  const held = useSteeringKeys('sideways')
+  const multiplier = keyPushMultiplier(attacker)
+  const push = useKeyPush(elapsed, (now, ms) => ({
+    x: pushedAxis(now.x, pullsOf(held.current).x, ms / fightTime, STRIKE_KEY_PUSH, multiplier, barRoom(base, STRIKE_KEY_PUSH.maxOffset)),
+    y: NO_PUSH,
+  }))
+  const marker = steeredMarker(base, push.x.offset)
 
-  /** Stops the marker where it's drawn right now, so the strike lands exactly where the player saw it. */
+  /** Stops the marker where it's drawn right now (keys' push included), so the strike lands exactly where the player saw it. */
   const stop = () => {
     if (phase.kind !== 'swinging') return
     finish(stoppedAt(marker))

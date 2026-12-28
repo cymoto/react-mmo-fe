@@ -8,7 +8,7 @@
  * taking the listener off and on again on every draw.
  *
  * The battle screen uses it for the grid's keys (useBattleKeys.ts), the parry arrows
- * (ParryPrompt.tsx) and Space (or WASD) on the quick-time cards (useSpaceKey.ts).
+ * (ParryPrompt.tsx) and Space on the quick-time cards (useSpaceKey.ts; WASD too on the casting circle).
  */
 import { useEffect } from 'react'
 import { useLatest } from './useCardClocks'

@@ -8,7 +8,8 @@
  * targetPath.ts) and a crosshair drifts around over it (calmer, and settling on
  * the target, with the shooter's Wisdom; see crosshair.ts). useAimingGame.ts
  * runs it. The faint dashed ring on the target moves with it and is where a shot
- * hits; its small middle is a bullseye. Space, a click or a tap fires, once. A
+ * hits; its small middle is a bullseye. WASD or the arrow keys steer the crosshair (they push
+ * it on top of its drift; see keyPush/), and Space, a click or a tap fires, once. A
  * target in a forest has a tree in front of a quarter of its spot that takes any
  * shot into it; the tree stays put, so the target can slip behind it. A missed first shot gets a second try, with a wider ring but less
  * damage. The card then says "On target!", "Bullseye!", "Hit the tree!" or
@@ -42,7 +43,8 @@ export function AimCard({ battle, shot, controls }: { battle: Battle; shot: Pend
 /** The card once both fighters are known. (Hooks must run on every draw, so they live here, after the check above.) */
 function AimingStage({ battle, shooter, target, controls }: { battle: Battle; shooter: BattleUnit; target: BattleUnit; controls: BattleControls }) {
   const game = useAimingGame(battle, shooter, target, controls.finishShot)
-  useSpaceKey(game.fire)
+  // WASD steers the crosshair here, so only Space (or a click or tap) fires.
+  useSpaceKey(game.fire, { wasdFires: false })
   const result = aimJudgementOf(game.phase)
   return (
     <FightStage
@@ -76,7 +78,8 @@ function AimHint({ game }: { game: AimingGame }) {
   if (game.phase.kind === 'retry') return <p className="aim-step-title aim-retry">{RETRY_TEXT}</p>
   return (
     <div className="aim-game">
-      <p className="aim-step-title">{game.second ? 'Second shot! Easier to hit, but weaker.' : 'Fire when the crosshair is on target! (Space or tap)'}</p>
+      <p className="aim-step-title">{game.second ? 'Second shot! Easier to hit, but weaker.' : 'Fire when the crosshair is on target!'}</p>
+      <p className="aim-keys-hint">WASD or arrows to steer, Space or click to shoot</p>
       {/* The bar shrinks over the time limit. A new key on the second shot starts a fresh bar. */}
       <TimeBar key={game.second ? 'second' : 'first'} className="aim-time-bar" duration={`${game.limitMs}ms`} />
     </div>

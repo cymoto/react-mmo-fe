@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { battleKeyOf, directionOfKey, isSpaceLikeKey, isWasdKey, stepToward } from '../keys'
+import { battleKeyOf, directionOfKey, isSpaceKey, isSpaceLikeKey, isWasdKey, steeringDirectionOfKey, stepToward } from '../keys'
 
 describe('directionOfKey', () => {
   it('reads the arrow keys', () => {
@@ -67,5 +67,34 @@ describe('stepToward', () => {
     expect(stepToward({ x: 2, y: 2 }, 'down')).toEqual({ x: 2, y: 3 })
     expect(stepToward({ x: 2, y: 2 }, 'left')).toEqual({ x: 1, y: 2 })
     expect(stepToward({ x: 2, y: 2 }, 'right')).toEqual({ x: 3, y: 2 })
+  })
+})
+
+describe('isSpaceKey: only the space bar (the aimers, where WASD steers instead)', () => {
+  it('is true for Space and nothing else', () => {
+    expect(isSpaceKey(' ')).toBe(true)
+    expect(isSpaceKey('w')).toBe(false)
+    expect(isSpaceKey('ArrowUp')).toBe(false)
+  })
+})
+
+describe('steeringDirectionOfKey: which way a key steers an aimer', () => {
+  it('reads all four ways, arrows and WASD, for the crosshair', () => {
+    expect(steeringDirectionOfKey('ArrowUp', 'all')).toBe('up')
+    expect(steeringDirectionOfKey('s', 'all')).toBe('down')
+    expect(steeringDirectionOfKey('A', 'all')).toBe('left')
+    expect(steeringDirectionOfKey('ArrowRight', 'all')).toBe('right')
+  })
+
+  it('reads only left and right for the strike bar (W, S, up and down do nothing there)', () => {
+    expect(steeringDirectionOfKey('a', 'sideways')).toBe('left')
+    expect(steeringDirectionOfKey('ArrowRight', 'sideways')).toBe('right')
+    expect(steeringDirectionOfKey('w', 'sideways')).toBeUndefined()
+    expect(steeringDirectionOfKey('ArrowDown', 'sideways')).toBeUndefined()
+  })
+
+  it('ignores other keys', () => {
+    expect(steeringDirectionOfKey(' ', 'all')).toBeUndefined()
+    expect(steeringDirectionOfKey('q', 'all')).toBeUndefined()
   })
 })

@@ -10,6 +10,8 @@
   --strike-red: #d9463b;
 }
 .strike-step-title { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--teal); }
+/* The small line under it saying which keys steer and which key shoots. */
+.strike-keys-hint { margin: 0 0 4px; font-size: 11px; color: var(--soft); }
 
 /* The bar: its colours are one gradient the card sets. A dark edge keeps it crisp on any ground. */
 .strike-bar { position: relative; height: 16px; margin: 0 auto; max-width: 80%; border: 2px solid #06090a; border-radius: 3px; }

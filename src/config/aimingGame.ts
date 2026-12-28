@@ -8,6 +8,7 @@
  * The target moves about (more, faster and jerkier with its Agility) and a
  * crosshair drifts around over it in a smooth, wandering path (calmer, and
  * settling on the target more often, with the shooter's Wisdom). The player
+ * can steer the crosshair with WASD or the arrow keys (AIM_KEY_PUSH, at the bottom) and
  * presses Space (or clicks / taps) once to fire:
  * - crosshair over the target: a hit (the usual dodge roll still happens),
  * - right in the middle (a bullseye): a hit that does a little more damage,
@@ -150,3 +151,22 @@ export const TARGET_DART_PER_AGILITY = 0.09
 export const TARGET_DART_MAX = 0.5
 export const TARGET_JITTER_PER_AGILITY = 0.07
 export const TARGET_JITTER_MAX = 0.4
+
+/**
+ * Steering the crosshair with the keys (n: "allow the wasd keys and arrow keys to influence the
+ * acceleration of the aimer"). While W, A, S, D or an arrow key is held, the crosshair speeds up
+ * that way, on top of its own drift; let go and the push dies away, so it goes back to drifting
+ * the way it did on its own (see src/ui/battle/minigames/keyPush/keyPush.ts). Distances are in
+ * target sizes, like everything above.
+ * - accel: how hard a held key pushes, in target sizes a second, every second.
+ * - drag: how quickly the push's speed dies away (per second; higher = a lower top speed and less glide).
+ *   The top speed while holding is accel / drag (12 / 6 = 2 target sizes a second).
+ * - fadeBack: once the key is let go, how quickly the crosshair slides back onto its own path
+ *   (per second; 2 = about two thirds of the way back each half second).
+ * - maxOffset: the furthest the keys can push it from its own path.
+ * First guesses: holding a key drags the crosshair about 0.7 target sizes in half a second (enough to
+ * pull it onto the target against the drift), but it glides about a third of a target size after you let
+ * go, so landing it in the ring still takes timing. The shooter's stats can scale `accel` later
+ * (see src/config/aimerKeys.ts).
+ */
+export const AIM_KEY_PUSH = { accel: 12, drag: 6, fadeBack: 2, maxOffset: 1.2 } as const

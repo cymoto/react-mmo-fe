@@ -7,7 +7,8 @@
  * A card pops up with the attacker on the left and the target on the right.
  * Under them is a bar: green in the middle, yellow either side of that, red
  * at both ends. A marker wanders left and right along the bar in a restless,
- * random-looking way, and the player presses Space (or clicks / taps) once
+ * random-looking way. The player can push it with A / D or the left / right
+ * arrows (STRIKE_KEY_PUSH, at the bottom) and presses Space (or clicks / taps) once
  * to stop it:
  * - stopped in the green: the hardest hit,
  * - in the yellow: a middling hit,
@@ -166,3 +167,24 @@ export const HAMMER_MOMENTUM = {
   edgeBounce: 0.5,
   stepMs: 10,
 } as const
+
+// ---------------------------------------------------------------------------
+// Steering the marker with the keys
+// ---------------------------------------------------------------------------
+
+/**
+ * Steering the marker with A / D or the left / right arrows (n: "allow the wasd keys and arrow keys
+ * to influence the acceleration of the aimer"; W, S, up and down do nothing on the bar). While a key
+ * is held the marker speeds up that way, on top of its own wandering (the waves, or the great hammer's
+ * momentum); let go and the push dies away, so it goes back to moving the way it did on its own (see
+ * src/ui/battle/minigames/keyPush/keyPush.ts). It never leaves the bar: it stops at the ends.
+ * Places are bar places (-1 to 1, so the bar is 2 wide).
+ * - accel: how hard a held key pushes, in bar places a second, every second.
+ * - drag: how quickly the push's speed dies away (per second). Top speed while holding is accel / drag (16 / 6 = about 2.7).
+ * - fadeBack: once the key is let go, how quickly the marker slides back onto its own path (per second).
+ * - maxOffset: the furthest the keys can push it from its own path.
+ * First guesses: holding a key moves it about 0.9 (nearly half the bar) in half a second, enough to fight
+ * the wandering, but it glides about 0.45 after you let go, so stopping in the green still takes timing.
+ * The same numbers steer the great hammer's bar. The attacker's stats can scale `accel` later (see src/config/aimerKeys.ts).
+ */
+export const STRIKE_KEY_PUSH = { accel: 16, drag: 6, fadeBack: 2, maxOffset: 1.2 } as const
