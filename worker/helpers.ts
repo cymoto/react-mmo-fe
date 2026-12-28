@@ -46,3 +46,13 @@ export function redirect(location: string, cookies: string[]): Response {
 export function workerCookie(name: string, value: string, path: string, maxAgeSeconds: number): string {
   return `${name}=${value}; Path=${path}; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAgeSeconds}`
 }
+
+/** The request's body read as a JSON object, or an empty object when it's missing, broken or not an object. */
+export async function readJsonObject(request: Request): Promise<Record<string, unknown>> {
+  try {
+    const body: unknown = await request.json()
+    return typeof body === 'object' && body !== null && !Array.isArray(body) ? (body as Record<string, unknown>) : {}
+  } catch {
+    return {}
+  }
+}

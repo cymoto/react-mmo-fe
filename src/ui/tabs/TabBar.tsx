@@ -1,10 +1,10 @@
 /**
  * The tabs along the top of the page (App.tsx): the main tab bar, and Info
- * and Settings in the top right corner.
+ * and Settings (and Admin, for the admin) in the top right corner.
  */
 import { classNames } from '../shared/classNames'
 import { tabLabel } from './tabLabel'
-import { CORNER_TABS, TAB_LAYOUT, tabIconUrl, type ScreenName, type TabGroup } from './tabLayout'
+import { cornerTabsFor, TAB_LAYOUT, tabIconUrl, type ScreenName, type TabGroup } from './tabLayout'
 
 /**
  * The tab buttons, laid out as TAB_LAYOUT says (see tabLayout.ts): single tabs, and the
@@ -24,11 +24,11 @@ export function TabBar({ current, onPick, unreadMail }: { current: ScreenName; o
   )
 }
 
-/** Info and Settings, on their own in the top right corner of the page. */
-export function CornerTabs({ current, onPick }: { current: ScreenName; onPick: (screen: ScreenName) => void }) {
+/** Info and Settings, on their own in the top right corner of the page, and Admin after them for the admin. */
+export function CornerTabs({ current, onPick, isAdmin }: { current: ScreenName; onPick: (screen: ScreenName) => void; isAdmin: boolean }) {
   return (
     <nav className="corner-tabs" aria-label="Info and settings">
-      {CORNER_TABS.map((name) => (
+      {cornerTabsFor(isAdmin).map((name) => (
         <TabButton key={name} name={name} current={current} onPick={onPick} unreadMail={0} />
       ))}
     </nav>

@@ -189,4 +189,6 @@ export const SCENES = {
   temple,
   info,
   settings,
+  // The Admin tab (only the admin sees it) shares the Settings workshop.
+  admin: settings,
 }

@@ -1,0 +1,17 @@
+/* The Admin tab (src/ui/admin/): the accounts table and the allow list. Colors come from src/index.css. */
+
+.admin-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+.admin-table th,
+.admin-table td { padding: 6px 8px; border-bottom: 1px solid var(--edge); text-align: left; vertical-align: top; }
+.admin-table th { color: var(--teal); font-weight: normal; }
+
+/* A small row of controls: an amount box, a metal or gem picker and a button (also the allow list's email box). */
+.admin-give { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+.admin-give input,
+.admin-give select { background: var(--card); color: var(--ink); border: 1px solid var(--teal); border-radius: 4px; padding: 4px 6px; font: inherit; }
+.admin-give input[inputmode='numeric'] { width: 7em; }
+
+.admin-confirm p { margin: 0 0 6px; max-width: 22em; }
+.admin-emails { margin: 0; padding-left: 1.2rem; }
+.admin-emails li { margin-bottom: 6px; }
+.admin-error { color: #f87171; }

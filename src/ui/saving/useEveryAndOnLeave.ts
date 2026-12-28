@@ -13,7 +13,8 @@
  */
 import { useEffect, useRef } from 'react'
 
-export function useEveryAndOnLeave(job: () => void, everyMs: number, on = true): void {
+/** The job is told whether the player is leaving, for a job that has less to do then (see syncOnline.ts). */
+export function useEveryAndOnLeave(job: (leaving: boolean) => void, everyMs: number, on = true): void {
   // The newest job, kept in a ref so the timer always runs it without the effect restarting
   // each time the component redraws with a new function.
   const latestJob = useRef(job)
@@ -21,19 +22,20 @@ export function useEveryAndOnLeave(job: () => void, everyMs: number, on = true):
 
   useEffect(() => {
     if (!on) return
-    const run = () => latestJob.current()
+    const run = () => latestJob.current(false)
+    const runOnLeave = () => latestJob.current(true)
     const runIfHidden = () => {
-      if (document.visibilityState === 'hidden') run()
+      if (document.visibilityState === 'hidden') runOnLeave()
     }
 
     const timer = setInterval(run, everyMs)
     // "pagehide" fires when the tab closes; "visibilitychange" when it's hidden (phones often skip pagehide).
-    window.addEventListener('pagehide', run)
+    window.addEventListener('pagehide', runOnLeave)
     document.addEventListener('visibilitychange', runIfHidden)
 
     return () => {
       clearInterval(timer)
-      window.removeEventListener('pagehide', run)
+      window.removeEventListener('pagehide', runOnLeave)
       document.removeEventListener('visibilitychange', runIfHidden)
     }
   }, [everyMs, on])

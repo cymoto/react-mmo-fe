@@ -1,5 +1,5 @@
 // Cloudflare Worker for idle.cycat.dev.
-// /api/* runs worker/index.ts (Google sign-in and cloud saves); everything else is the built game in ./dist.
+// /api/* runs worker/index.ts (Google sign-in, cloud saves and the admin panel); everything else is the built game in ./dist.
 {
   "name": "react-mmo-fe",
   "main": "worker/index.ts",
@@ -18,7 +18,8 @@
       "migrations_dir": "migrations"
     }
   ],
-  // SHA-256 of the one email allowed to sign in (see worker/allowedEmail.ts). The email itself isn't written here.
+  // SHA-256 of the admin's email (see worker/allowedEmail.ts): the admin may always sign in and sees the Admin tab.
+  // Everyone else needs their email on the allow list (the allowed_emails table). The email itself isn't written here.
   "vars": {
     "ALLOWED_EMAIL_SHA256": "5b0520cce2457c2892981a9baf0aa93cdd61d9ee8ea53a7784a9d1fbd44a2077"
   },

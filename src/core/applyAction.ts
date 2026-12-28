@@ -14,6 +14,7 @@ import type { GameState } from './gameState'
 import { addTestResources } from './testResources'
 import { battleCommandOf, isBattleAction, type BattleAction, type BattleCommand } from './battleCommands'
 import { payAwayEarnings, payIncome } from '../economy/timePassing'
+import { dismissGiftNote, receiveGifts } from '../economy/gifts'
 import { buyGear, equipGear, unequipGear } from '../gear/armory'
 import { buyAmulet, equipAmulet, setAmuletPoints, unequipAmulet } from '../gear/amuletShop'
 import { dismissAdventurer, hireRecruit, refreshInnIfDue } from '../heroes/inn'
@@ -133,8 +134,14 @@ const PORT_RULES = {
   dismissNavalFightResult: (state) => ({ ...state, port: { ...state.port, fightResult: null } }),
 } satisfies Partial<RuleBook>
 
+/** Money the admin gave the player, picked up by the online sync (economy/gifts.ts). */
+const GIFT_RULES = {
+  receiveGifts,
+  dismissGiftNote,
+} satisfies Partial<RuleBook>
+
 /** The whole rule book, every feature's rules together. */
-const RULES: RuleBook = { ...TIME_RULES, ...MAP_RULES, ...HERO_RULES, ...GEAR_RULES, ...QUEST_RULES, ...MAIL_RULES, ...PORT_RULES }
+const RULES: RuleBook = { ...TIME_RULES, ...MAP_RULES, ...HERO_RULES, ...GEAR_RULES, ...QUEST_RULES, ...MAIL_RULES, ...PORT_RULES, ...GIFT_RULES }
 
 /** The rule for this action, or undefined for an action type this version doesn't know. */
 function ruleFor(action: OtherAction): Rule<OtherAction> | undefined {

@@ -1,6 +1,6 @@
 // Sessions: after a Google sign-in, the browser gets a cookie that says who the player is.
 
-import { isAllowedEmail } from './allowedEmail'
+import { maySignIn } from './allowedEmail'
 import type { Env } from './env'
 import { readCookie, randomToken, sha256, workerCookie } from './helpers'
 
@@ -35,8 +35,8 @@ export async function currentPlayer(env: Env, request: Request): Promise<{ googl
   )
     .bind(await sha256(token), Date.now())
     .first<{ googleId: string; email: string }>()
-  // A session from before only one account was allowed still counts only for that account.
-  return row && (await isAllowedEmail(row.email, env.ALLOWED_EMAIL_SHA256)) ? row : null
+  // A session only counts while its email may still sign in, so taking an email off the allow list signs that player out.
+  return row && (await maySignIn(env, row.email)) ? row : null
 }
 
 /** Signs this browser out: forgets the session and clears the cookie. Returns the Set-Cookie header. */

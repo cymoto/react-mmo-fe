@@ -21,6 +21,7 @@ import type { AnswerParryAction, AttackUnitAction, CancelMoveAction, CastSpellAc
 import type { BuyAmuletAction, BuyGearAction, EquipAmuletAction, EquipGearAction, SetAmuletPointsAction, UnequipAmuletAction, UnequipGearAction } from './gearActions'
 import type { BuyAttributePointAction, ChooseDeityAction, CreateCharacterAction, DismissAdventurerAction, HireRecruitAction, LearnSpellAction, RespecAction, SpendAttributePointAction } from './heroActions'
 import type { AddTestResourcesAction, DismissAwayEarningsAction } from './homeActions'
+import type { DismissGiftNoteAction, ReceiveGiftsAction } from './giftActions'
 import type { AcceptTradeAction, DenyTradeAction, MarkMailReadAction } from './mailActions'
 import type { ContinueQuestAction, DismissQuestResultAction, PickChoiceAction, StartQuestAction } from './questActions'
 import type { ResumeAction, TickAction } from './timeActions'
@@ -41,6 +42,7 @@ import type { BuyBuildingAction, BuyTroopAction, DismissFightResultAction, NameK
 
 export type * from './battleActions'
 export type * from './gearActions'
+export type * from './giftActions'
 export type * from './heroActions'
 export type * from './homeActions'
 export type * from './mailActions'
@@ -108,3 +110,5 @@ export type Action =
   | StartNavalFightAction
   | NavalFightCommandAction
   | DismissNavalFightResultAction
+  | ReceiveGiftsAction
+  | DismissGiftNoteAction
