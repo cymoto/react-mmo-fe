@@ -26,6 +26,8 @@ export interface Highlights {
   range: Set<string>
   /** True when the shown move is cast on your own side, so its range is tinted green instead of red. */
   friendlyRange: boolean
+  /** Tile keys a ranged adventurer could shoot from the tile they'd walk to (red, laid over the blue). */
+  walkShots: Set<string>
 }
 
 /** Every tile, row by row (left to right, then top to bottom), the order a CSS grid fills them in. */
@@ -67,7 +69,11 @@ function isGateway(battle: Battle, tile: Tile): boolean {
   return battle.units.some((unit) => isDoor(unit) && sameTile(unit.tile, tile))
 }
 
-/** Red for a target (or a tile an aimed spell would hit), green for an ally to help, orange to aim at, blue to walk to, and a light red or green tint for the rest of a move's range. */
+/**
+ * Red for a target (or a tile an aimed spell would hit), green for an ally to help, orange to aim at,
+ * blue to walk to (with red over it, or red alone, where a ranged adventurer could shoot from the
+ * tile they'd walk to), and a light red or green tint for the rest of a move's range.
+ */
 export function highlightClass(battle: Battle, highlights: Highlights, tile: Tile): string | null {
   const key = tileKey(tile)
   if (highlights.aimHits.has(key)) return 'tile-target'
@@ -75,6 +81,7 @@ export function highlightClass(battle: Battle, highlights: Highlights, tile: Til
   // Targets are living units, or a fallen ally while Revive is being cast.
   const target = battle.units.find((unit) => highlights.targets.has(unit.id) && tileKey(unit.tile) === key)
   if (target) return target.side === 'enemy' ? 'tile-target' : 'tile-heal'
+  if (highlights.walkShots.has(key)) return highlights.reachable.has(key) ? 'tile-reach-shot' : 'tile-shot'
   if (highlights.reachable.has(key)) return 'tile-reach'
   if (highlights.range.has(key)) return highlights.friendlyRange ? 'tile-range-friendly' : 'tile-range'
   return null

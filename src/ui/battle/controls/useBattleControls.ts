@@ -7,6 +7,7 @@
  * The steps for one adventurer, like Fire Emblem (see battleModes.ts):
  * 1. "moving": click an adventurer. Reachable tiles turn blue, and a gold
  *    arrow follows the mouse. Click a blue tile (or the arrow's end) to walk.
+ *    With a ranged weapon, the tiles they could shoot from the arrow's end are tinted red.
  * 2. "walking": the adventurer steps along the arrow, one tile at a time.
  * 3. "acting": the action popup beside the adventurer (ActionPopup.tsx, its cursor in
  *    useActionPopup.ts): Attack (Shoot with a ranged weapon), Spell ▸, Miracle ▸, Wait.
@@ -87,7 +88,7 @@ import {
   type Mode,
   type Move,
 } from './battleModes'
-import { aimingInfo, forecastAt, isFriendlyMove, livingEnemy, rangeTiles, targetIds, type Forecast } from './battleTargets'
+import { aimingInfo, forecastAt, isFriendlyMove, livingEnemy, rangeTiles, targetIds, walkShotTiles, type Forecast } from './battleTargets'
 import { decideClick, type ClickCommand } from './clickDecision'
 import { gearInHand } from './gearInHand'
 import { startTargeting } from './keyboardTargeting'
@@ -115,6 +116,8 @@ export interface BattleControls extends Omit<QuickTimeCards, 'cardUp' | 'startCa
   range: Set<string>
   /** True when that move is cast on your own side (its tint is green, not red). */
   friendlyRange: boolean
+  /** Tile keys a ranged adventurer could shoot from the end of the gold arrow, tinted red while picking where to walk (see walkShotTiles). */
+  walkShots: Set<string>
   /** The mouse came onto a menu button (its move), or left the buttons (null). */
   previewMove: (move: Move | null) => void
   /** Escape: close an open submenu, or go back one step (see escapeStep in battleModes.ts). */
@@ -199,6 +202,7 @@ export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle
     aimHits,
     range: range.tiles,
     friendlyRange: range.friendly,
+    walkShots: walkShotTiles(battle, mode, selected),
     previewMove,
     escape: () => {
       // An open submenu closes first, but only while the popup shows (once a spell is picked it's hidden).

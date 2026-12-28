@@ -5,9 +5,9 @@
  * (a mortar can't hit anyone right next to it) and no further than its
  * furthest, and no mountain stands between them (shots fly over lakes; a
  * mortar's shots arc over mountains too). A musket can't shoot on a turn its
- * holder has walked.
+ * holder has walked. shotTilesFrom lists every tile a unit could shoot from any tile (the board tints them while a ranged adventurer picks where to walk).
  */
-import { distance, hasLineOfSight, sameTile, type BattleMap, type Tile } from '../grid'
+import { distance, everyTile, hasLineOfSight, isWall, sameTile, type BattleMap, type Tile } from '../grid'
 import type { BattleUnit } from '../units'
 
 /**
@@ -19,7 +19,7 @@ import type { BattleUnit } from '../units'
 export function canAttack(unit: BattleUnit, target: BattleUnit, map: BattleMap): boolean {
   if (target.side === unit.side || target.hp <= 0) return false
   if (unit.cantMoveAndShoot && hasWalked(unit)) return false
-  return inReach(unit, unit.tile, target.tile) && canShootOver(unit, map, target.tile)
+  return inReach(unit, unit.tile, target.tile) && canShootOver(unit, map, unit.tile, target.tile)
 }
 
 /** True if the target's tile is no nearer than the unit's closest reach and no further than its furthest. */
@@ -28,9 +28,18 @@ export function inReach(unit: BattleUnit, from: Tile, to: Tile): boolean {
   return steps >= unit.minAttackRange && steps <= unit.attackRange
 }
 
-/** True if nothing blocks the shot: a mortar arcs over everything, anything else needs a clear line (see hasLineOfSight). */
-function canShootOver(unit: BattleUnit, map: BattleMap, to: Tile): boolean {
-  return unit.arcs || hasLineOfSight(map, unit.tile, to)
+/**
+ * Every tile the unit could shoot at if it stood on `from` (which needn't be where it stands now):
+ * the same reach and line-of-sight rules as a normal attack, leaving out mountains (nobody stands
+ * on one). The board tints these while a ranged adventurer picks where to walk.
+ */
+export function shotTilesFrom(map: BattleMap, unit: BattleUnit, from: Tile): Tile[] {
+  return everyTile(map).filter((tile) => !isWall(map, tile) && inReach(unit, from, tile) && canShootOver(unit, map, from, tile))
+}
+
+/** True if nothing blocks a shot from one tile to another: a mortar arcs over everything, anything else needs a clear line (see hasLineOfSight). */
+function canShootOver(unit: BattleUnit, map: BattleMap, from: Tile, to: Tile): boolean {
+  return unit.arcs || hasLineOfSight(map, from, to)
 }
 
 /** True if the unit has stepped off the tile it started this turn on. */

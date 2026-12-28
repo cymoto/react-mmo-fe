@@ -6,7 +6,7 @@ import { AMBUSH_MAP_COLS, AMBUSH_MAP_ROWS, VILLAGE_MAP_COLS, VILLAGE_MAP_ROWS } 
 
 /** No highlights, unless a test adds some. */
 function highlights(overrides: Partial<Highlights> = {}): Highlights {
-  return { aimHits: new Set(), aimable: new Set(), targets: new Set(), reachable: new Set(), range: new Set(), friendlyRange: false, ...overrides }
+  return { aimHits: new Set(), aimable: new Set(), targets: new Set(), reachable: new Set(), range: new Set(), friendlyRange: false, walkShots: new Set(), ...overrides }
 }
 
 describe('allTiles', () => {
@@ -234,5 +234,13 @@ describe('poolBars', () => {
       { pool: 'mp', percent: 0 },
       { pool: 'divinity', percent: 50 },
     ])
+  })
+})
+
+describe('the shot range from the walk tile', () => {
+  it('tints red where a ranged adventurer could shoot from the tile they’d walk to, mixed with blue where they could also walk', () => {
+    const battle = testBattle([testUnit()])
+    expect(highlightClass(battle, highlights({ walkShots: new Set(['4,4']) }), { x: 4, y: 4 })).toBe('tile-shot')
+    expect(highlightClass(battle, highlights({ walkShots: new Set(['4,4']), reachable: new Set(['4,4']) }), { x: 4, y: 4 })).toBe('tile-reach-shot')
   })
 })

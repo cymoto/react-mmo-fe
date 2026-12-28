@@ -8,6 +8,8 @@ import { aimTiles, canCastAt, hitTiles } from '../../../battle/magic/aimedSpells
 import { distance } from '../../../battle/grid'
 import { findUnit, livingUnits, type Battle } from '../../../battle/battleState'
 import { hitForecast, type HitForecast } from '../../../battle/attacks/forecast'
+import { shotTilesFrom } from '../../../battle/attacks/reach'
+import { needsAim } from '../../../battle/minigames/aimAttempt'
 import { sameTile, tileKey, type Tile } from '../../../battle/grid'
 import { canAttack, canCastOnUnit } from '../../../battle/turns/playerTurn'
 import { isAimed, SPELLS, type SpellId } from '../../../battle/magic/spells'
@@ -56,6 +58,18 @@ export function rangeTiles(battle: Battle, unit: BattleUnit, move: Move): Set<st
   if (move !== 'attack' && isAimed(move)) return keysOf(aimTiles(battle, unit, move))
   const [closest, furthest] = move === 'attack' ? [unit.minAttackRange, unit.attackRange] : [isFriendlyMove(move) ? 0 : 1, SPELLS[move].range]
   return keysOf(tilesBetween(battle, unit.tile, closest, furthest))
+}
+
+/**
+ * While a ranged adventurer (a bow, musket, mortar, throwing knives or hand crossbow: anything that
+ * reaches further than next to them) picks where to walk: every tile they could shoot from the
+ * end of the gold arrow (the tile the mouse or keys are on), by the same rules as a real shot
+ * (closest and furthest reach, mountains block, lakes don't, a mortar arcs over). Empty at every other step.
+ */
+export function walkShotTiles(battle: Battle, mode: Mode, unit: BattleUnit | undefined): Set<string> {
+  if (mode.kind !== 'moving' || !unit || !needsAim(unit)) return new Set()
+  const walkTile = mode.path[mode.path.length - 1]
+  return keysOf(shotTilesFrom(battle.map, unit, walkTile))
 }
 
 /** True for a spell or miracle cast on your own side (Heal, Barrier, Haste, Revive): its range and targets show green. */

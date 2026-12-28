@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { aimingInfo, forecastAt, hasAnyUse, isFriendlyMove, keysOf, livingEnemy, rangeTiles, targetIds, unitOnTile } from '../battleTargets'
+import { aimingInfo, forecastAt, hasAnyUse, isFriendlyMove, keysOf, livingEnemy, rangeTiles, targetIds, unitOnTile, walkShotTiles } from '../battleTargets'
 import { testBattle, testEnemy, testUnit } from '../../tests/fixtures'
 
 const hero = testUnit({ tile: { x: 0, y: 0 } })
@@ -153,5 +153,25 @@ describe('targetIds while hovering a menu button', () => {
     const targets = targetIds(testBattle([healer, hurt, enemy]), { kind: 'acting', unit: 'a1', preview: 'heal' }, healer)
     expect(targets.has('a2')).toBe(true)
     expect(targets.has('e1')).toBe(false)
+  })
+})
+
+describe('walkShotTiles', () => {
+  const archer = testUnit({ attackRange: 2 })
+  const walkingTo = (tile: { x: number; y: number }) => ({ kind: 'moving' as const, unit: 'a1', path: [archer.tile, tile] })
+
+  it('is where a ranged adventurer could shoot from the end of the gold arrow', () => {
+    const tiles = walkShotTiles(testBattle([archer]), walkingTo({ x: 3, y: 3 }), archer)
+    expect(tiles.has('5,3')).toBe(true)
+    expect(tiles.has('3,2')).toBe(true)
+    expect(tiles.has('6,3')).toBe(false)
+    // Not from where the archer stands now.
+    expect(tiles.has('0,1')).toBe(false)
+  })
+
+  it('is empty for a melee adventurer, and at any step but picking where to walk', () => {
+    expect(walkShotTiles(battle, walkingTo({ x: 1, y: 1 }), hero)).toEqual(new Set())
+    expect(walkShotTiles(battle, { kind: 'acting', unit: 'a1' }, archer)).toEqual(new Set())
+    expect(walkShotTiles(battle, { kind: 'idle' }, undefined)).toEqual(new Set())
   })
 })
