@@ -12,7 +12,6 @@
  * a submenu, left closes it. Greyed-out items are skipped. Enter picks (choiceAt).
  */
 import type { Battle } from '../../../battle/battleState'
-import type { Tile } from '../../../battle/grid'
 import { needsAim } from '../../../battle/minigames/aimAttempt'
 import { SPELLS, type SpellSchool } from '../../../battle/magic/spells'
 import type { BattleUnit } from '../../../battle/units'
@@ -146,25 +145,4 @@ export function choiceAt(cursor: MenuCursor, main: MenuItem[], subFor: SubItemsF
 export function highlightedMove(cursor: MenuCursor, main: MenuItem[], subFor: SubItemsFor): Move | null {
   const item = cursor.open ? subFor(cursor.open)[cursor.sub] : main[cursor.main]
   return item?.choice.kind === 'move' ? item.choice.move : null
-}
-
-/** Where the popup sits on the board, as CSS percentages, and which side of the unit it's on. */
-export interface PopupPlacement {
-  side: 'left' | 'right'
-  style: { left?: string; right?: string; top?: string; bottom?: string }
-}
-
-/**
- * The popup goes beside the unit: to its right in the left half of the board, to its left in
- * the right half, so it stays on the board. It lines up with the unit's top in the top half and
- * grows upward from the unit's bottom in the bottom half, for the same reason.
- */
-export function popupPlacement(tile: Tile, cols: number, rows: number): PopupPlacement {
-  const percent = (share: number) => `${(share * 100) / cols}%`
-  const rowPercent = (share: number) => `${(share * 100) / rows}%`
-  const onLeftHalf = tile.x < cols / 2
-  const onTopHalf = tile.y < rows / 2
-  const across = onLeftHalf ? { left: percent(tile.x + 1) } : { right: percent(cols - tile.x) }
-  const down = onTopHalf ? { top: rowPercent(tile.y) } : { bottom: rowPercent(rows - tile.y - 1) }
-  return { side: onLeftHalf ? 'right' : 'left', style: { ...across, ...down } }
 }

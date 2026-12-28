@@ -10,7 +10,7 @@
  * Which classes each tile and unit get is worked out in boardLook.ts.
  *
  * After an adventurer walks, the action popup (ActionPopup.tsx) shows beside them, on the
- * board. The board also listens to the keyboard (useBattleKeys.ts), except while a fight card is up.
+ * board, and stays (only on show) while they pick a target. The board also listens to the keyboard (useBattleKeys.ts), except while a fight card is up.
  */
 import type { CSSProperties, MouseEvent } from 'react'
 import type { Battle } from '../../../battle/battleState'
@@ -19,7 +19,7 @@ import { ActionPopup } from '../ActionPopup'
 import { useBattleKeys } from '../controls/useBattleKeys'
 import { tileKey, type Tile } from '../../../battle/grid'
 import type { BattleUnit } from '../../../battle/units'
-import { playsWalk } from '../controls/battleModes'
+import { isMenuOpen, playsWalk } from '../controls/battleModes'
 import { unitTitle } from '../battleText'
 import { allTiles, parryKey, partyIndexOf, tileClass, unitBox, unitClasses, unitsOnBoard } from './boardLook'
 import { AimCard } from '../minigames/aim/AimCard'
@@ -69,7 +69,18 @@ export function BattleBoard({ battle, controls }: { battle: Battle; controls: Ba
           <BoardUnits battle={battle} controls={controls} />
           {/* The teal cursor hides while the keys can't move it (a card or fight scene is up). */}
           <BoardCursorOutline tile={keysBlocked ? null : controls.cursor.outline} cols={cols} rows={rows} />
-          {showsPopup(battle, controls) && <ActionPopup unit={controls.selected!} battle={battle} popup={controls.popup} />}
+          {showsMenu(battle, controls) && (
+            <ActionPopup
+              unit={controls.selected!}
+              battle={battle}
+              popup={controls.popup}
+              // While a target is picked, it moves out of the way of the tile being targeted (by the keys or the mouse).
+              // Not while choosing a move: it would jump away just as the mouse heads for it.
+              keepClear={targetedTile(controls.mode)}
+              // While a target is picked it only shows the picked move; clicks go through to the board.
+              passive={controls.mode.kind === 'targeting'}
+            />
+          )}
         </div>
       </div>
       <FightCards battle={battle} scene={scene} controls={controls} />
@@ -82,7 +93,20 @@ function isCardUp(battle: Battle, controls: BattleControls): boolean {
   return battle.result !== 'fighting' || battle.parry !== null || controls.casting !== null || controls.shot !== null || controls.strike !== null
 }
 
-/** The popup shows once the picked adventurer has walked and is choosing what to do (not while they pick a target). */
+/**
+ * The action popup is on the board from the moment the picked adventurer has walked until they've
+ * acted: while they choose what to do, and (just to show what was picked) while they pick a target.
+ */
+function showsMenu(battle: Battle, controls: BattleControls): boolean {
+  return battle.result === 'fighting' && isMenuOpen(controls.mode) && controls.selected !== undefined
+}
+
+/** The tile being targeted while a target is picked, or undefined at any other time. */
+function targetedTile(mode: BattleControls['mode']): Tile | undefined {
+  return mode.kind === 'targeting' ? mode.hover : undefined
+}
+
+/** True once the picked adventurer has walked and is choosing what to do (not while they pick a target): the potions show then. */
 export function showsPopup(battle: Battle, controls: BattleControls): boolean {
   return battle.result === 'fighting' && controls.mode.kind === 'acting' && controls.selected !== undefined
 }

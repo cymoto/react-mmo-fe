@@ -5,7 +5,6 @@ import {
   highlightedMove,
   mainItems,
   openedOn,
-  popupPlacement,
   startCursor,
   subItems,
   type MenuCursor,
@@ -119,15 +118,5 @@ describe('choosing', () => {
     expect(highlightedMove({ main: 0, open: null, sub: 0 }, main, subFor)).toBe('attack')
     expect(highlightedMove({ main: 2, open: 'miracle', sub: 0 }, main, subFor)).toBe('heal')
     expect(highlightedMove({ main: 3, open: null, sub: 0 }, main, subFor)).toBeNull()
-  })
-})
-
-describe('popupPlacement', () => {
-  it('sits to the right of a unit in the left half, level with its top', () => {
-    expect(popupPlacement({ x: 1, y: 1 }, 10, 10)).toEqual({ side: 'right', style: { left: '20%', top: '10%' } })
-  })
-
-  it('sits to the left of a unit in the right half, and grows upward in the bottom half', () => {
-    expect(popupPlacement({ x: 8, y: 7 }, 10, 10)).toEqual({ side: 'left', style: { right: '20%', bottom: '20%' } })
   })
 })
