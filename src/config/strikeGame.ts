@@ -62,7 +62,7 @@ export const STRIKE_RESULT_MS = 600
 
 /**
  * The marker's path: a few waves added together, like the aiming game's
- * crosshair (see src/ui/battle/strikeSlider.ts). A big slow sweep from side
+ * crosshair (see src/ui/battle/minigames/strike/strikeSlider.ts). A big slow sweep from side
  * to side, a middling wobble and a small quick jitter. `share` is how much of
  * the bar each one covers (they add up to 1) and `perSecond` how many times a
  * second it swings back and forth, at normal speed. The jitter waves are the

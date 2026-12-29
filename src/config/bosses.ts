@@ -32,7 +32,7 @@ export const BOSSES: Record<string, Partial<EnemyStats>> = {
   // --- Naeruhn, the dragon boss ---
   // Two attacks: claws (its attack, a melee hit next to it) and the flame breath (its spell power, fire
   // over the 3 x 3 square next to it, see src/battle/flameBreath.ts). Its AI (the 'dragon' archetype) goes after the biggest group
-  // of heroes (see src/battle/ai/choices/biggestGroup.ts). All the numbers are first guesses.
+  // of heroes (see src/battle/ai/targeting/biggestGroup.ts). All the numbers are first guesses.
   Naeruhn: { attack: 6, spellPower: 5, defense: 3, resistance: 3, agility: 1, move: 4, range: 1, ...behaves('dragon'), ability: { kind: 'flameBreath', size: FLAME_BREATH_SIZE } },
   // --- The Lich of Ehramast (n asked for it) ---
   // A robed skeletal sorcerer king. Each of its turns it raises thralls around it (its 'summon' ability, see

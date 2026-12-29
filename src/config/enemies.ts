@@ -171,7 +171,7 @@ export const ENEMIES: Record<string, EnemyStats> = {
   undead_knight: classEnemy('Undead knight', 'tank', { hp: 24, attack: 5, defense: 7, agility: 0, move: 2, weaponArt: 'enemy-weapons/rusty-sword', counterAttack: true }),
   // Riders: each moves MOUNTED_EXTRA_MOVE tiles further than it would on foot (FOOT_MOVE, above).
   // A mounted undead knight on a horse: a raider, so it rides down the adventurer easiest to kill
-  // (least HP left and least defense, see huntScore in src/battle/ai/choices/targeting.ts).
+  // (least HP left and least defense, see huntScore in src/battle/ai/targeting/targeting.ts).
   mounted_undead_knight: enemy('Mounted undead knight', { hp: 20, attack: 5, defense: 5, agility: 1, move: FOOT_MOVE.mounted_undead_knight + MOUNTED_EXTRA_MOVE, ...behaves('raider'), weaponArt: 'gear/lance-and-shield' }),
   // A skeleton on a bony horse: light and the fastest thing on the field, but easy to knock down.
   mounted_skeleton: enemy('Mounted skeleton', { hp: 12, attack: 3, defense: 1, agility: 3, move: FOOT_MOVE.mounted_skeleton + MOUNTED_EXTRA_MOVE, ...behaves('rider'), weaponArt: 'enemy-weapons/spear' }),

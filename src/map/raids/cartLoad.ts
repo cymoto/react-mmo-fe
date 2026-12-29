@@ -2,7 +2,7 @@
  * How much of a convoy's load comes home after an ambush (see fightBattles.ts).
  *
  * The load is split evenly across the convoy's carts (7 in an ambush, see
- * battle/garrison/fightMaps.ts), so each cart holds the same share of every
+ * battle/garrison/ambushMap.ts), so each cart holds the same share of every
  * resource. Then, cart by cart:
  * - every hit it took spills CART_LOAD_LOSS_PER_HIT (5%) of what's left of its
  *   share, so two hits leave 95% of 95% of it;

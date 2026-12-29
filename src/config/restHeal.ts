@@ -1,6 +1,6 @@
 /**
  * Resting in place: the chaos siren's way of getting her HP back (see src/battle/restHeal.ts
- * and the 'resting' AI mode in src/battle/ai/stateMachine.ts). Both numbers are first guesses.
+ * and the 'resting' AI mode in src/battle/ai/modes/stateMachine.ts). Both numbers are first guesses.
  */
 
 /** At the end of a turn on which she neither walked nor attacked, she gets back this share of her most HP (0.25 = 25%), rounded, at least 1. */

@@ -18,7 +18,7 @@
  * Some weapons are harder to swing well (the great hammer): their strike
  * difficulty (STRIKE_DIFFICULTIES in the config) narrows the green and yellow
  * zones, which the rules judge with here, and the screen makes the marker
- * faster and jumpier (see src/ui/battle/strikeSlider.ts).
+ * faster and jumpier (see src/ui/battle/minigames/strike/strikeSlider.ts).
  */
 import {
   GREEN_HALF_WIDTH,

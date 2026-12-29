@@ -5,7 +5,7 @@
  * game's marker (a melee attack) wanders calmer, and the aiming game's
  * crosshair (a ranged attack) drifts less. The screen runs those games, so
  * this file only says who has it; the numbers are in src/config/miracles.ts
- * (and the screen uses them in src/ui/battle/strikeSlider.ts and crosshair.ts).
+ * (and the screen uses them in src/ui/battle/minigames/strike/strikeSlider.ts and crosshair.ts).
  *
  * Like Haste, it lasts the rest of the turn it's cast on (handy if the target
  * hasn't attacked yet), then DETERMINATION_TURNS more of your turns: it goes
