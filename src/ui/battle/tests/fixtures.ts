@@ -67,7 +67,7 @@ export const testBattle = (units: BattleUnit[], overrides: Partial<Battle> = {})
     scenes: [],
     nextSceneId: 1,
     ice: [],
-    supplies: { gunpowder: 999, arrows: 999, reverence: 999, crystals: 999 },
+    supplies: { gunpowder: 999, arrows: 999, reverence: 999, crystals: 999, food: 0, medicine: 0 },
     ...overrides,
   }
 }

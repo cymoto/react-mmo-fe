@@ -15,6 +15,7 @@ import { parseWithBigInts, stringifyWithBigInts } from './bigintJson'
 import { withEveryTroopKind } from './missingTroopKinds'
 import { withEveryHeroLook } from './missingHeroLooks'
 import { withEveryBuildingKind } from './missingBuildingKinds'
+import { withEveryResourceKind } from './missingResourceKinds'
 
 /** The game state as text, ready to store. Money is a BigInt, which plain JSON can't hold, so it's tagged (see bigintJson.ts). */
 export const writeSave = (state: GameState): string => {
@@ -25,10 +26,10 @@ export const writeSave = (state: GameState): string => {
  * Reads saved text back into a game state, or gives null if the text isn't a save this
  * version can read (a save from before version 34 included). After any upgrades, troop
  * kinds added since the save was written are filled in as 0 (see missingTroopKinds.ts), so
- * are building kinds (see missingBuildingKinds.ts), and any hero with a missing or broken look gets a new one (see missingHeroLooks.ts).
+ * are building kinds (see missingBuildingKinds.ts) and resource kinds in every pile (see missingResourceKinds.ts), and any hero with a missing or broken look gets a new one (see missingHeroLooks.ts).
  */
 export const readSave = (text: string): GameState | null => {
-  const filledIn = withEveryBuildingKind(withEveryTroopKind(upgradeOldSave(parseJson(text))))
+  const filledIn = withEveryResourceKind(withEveryBuildingKind(withEveryTroopKind(upgradeOldSave(parseJson(text)))))
   const data = withEveryHeroLook(filledIn)
   return isGameState(data) ? data : null
 }

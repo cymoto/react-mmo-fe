@@ -109,7 +109,7 @@ describe('isPausedOrOver', () => {
 
 describe('startingBattle', () => {
   const map = { cols: 4, rows: 3, walls: [], lakes: [], forests: [] }
-  const supplies = { gunpowder: 1, arrows: 2, reverence: 3, crystals: 4 }
+  const supplies = { gunpowder: 1, arrows: 2, reverence: 3, crystals: 4, food: 0, medicine: 0 }
 
   it('is turn 1 of a fresh fight: nothing logged, no scenes, no ice, no parry waiting', () => {
     const battle = startingBattle({ map, units: [mira, skeleton], start: ['slow'], supplies })

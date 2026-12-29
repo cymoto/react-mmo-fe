@@ -83,7 +83,7 @@ A choice's `chosen` list runs one step at a time: plain text is narration, and a
 | `boss` | `{ "boss": -10 }` | The boss's HP, in percent. | "The Bone Abbot is weakened (-10% HP)." |
 | `enemyHp` | `{ "enemyHp": 20 }` | Every minion's HP, in percent (not the boss). | "The enemies ahead are on guard (+20% HP)." |
 | `enemyAttack` | `{ "enemyAttack": -10 }` | Every minion's attack and spell power, in percent (not the boss). | "The enemies ahead are shaken (-10% attack)." |
-| `gainSupplies` | `{ "gainSupplies": "arrows", "amount": 5 }` | Supplies the party carries: `arrows`, `gunpowder`, `crystals` or `reverence`. What's left goes back to the kingdom. | "The party gains 5 arrows." |
+| `gainSupplies` | `{ "gainSupplies": "arrows", "amount": 5 }` | Supplies the party carries: `arrows`, `gunpowder`, `crystals`, `reverence`, `food` or `medicine`. What's left goes back to the kingdom. | "The party gains 5 arrows." |
 | `loseSupplies` | `{ "loseSupplies": "gunpowder", "amount": 2 }` | Takes supplies away, never more than the party has. | "The party loses 2 gunpowder." (nothing if it had none) |
 | `copper` | `{ "copper": 200 }` | Adds to (or with a negative number, takes from) the quest's reward, never below 0. Paid only if the party comes home. | "The quest’s reward goes up by 200 copper." |
 | `ready` | `{ "ready": "ult", "to": "best_STR" }` | Written down, but not used yet: there are no skills or ults in battles yet. | None. |

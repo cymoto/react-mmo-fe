@@ -33,4 +33,8 @@ export const BUILDINGS = {
   // 3 gold each to start (1 gold = 1,000,000 copper), left out of the 5x. A guess, n can dial it.
   hospital: { name: 'Hospital', firstCost: 3_000_000, priceGrowth: 1.15, makes: null, perSecond: 0 },
   communityCenter: { name: 'Community center', firstCost: 3_000_000, priceGrowth: 1.15, makes: null, perSecond: 0 },
+  // n: "add a new building type, farm. generates food" and "apothecary, makes medicine".
+  // Nothing uses food or medicine yet; they pile up in the kingdom for later.
+  farm: { name: 'Farm', firstCost: priced(10_000), priceGrowth: 1.15, makes: 'food', perSecond: 0.1 },
+  apothecary: { name: 'Apothecary', firstCost: priced(15_000), priceGrowth: 1.15, makes: 'medicine', perSecond: 0.05 },
 } satisfies Record<string, BuildingInfo>

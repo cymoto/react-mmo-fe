@@ -73,7 +73,7 @@ describe('troop counts saved before a kind of troop was added', () => {
   })
 })
 
-// The hospital and the community center were added without a new save version:
+// The hospital and the community center (and later the farm and the apothecary) were added without a new save version:
 // a save from before them has no count for them in its villages, which must read
 // as 0 of each (not as a missing number that breaks the sums).
 describe('building counts saved before a kind of building was added', () => {
@@ -90,8 +90,47 @@ describe('building counts saved before a kind of building was added', () => {
   it('reads every missing kind as 0, keeps the counts that were there and keeps the save version', () => {
     const read = readSave(saveFromBeforeHospitals())!
     for (const village of read.map.villages) {
-      expect(village.buildings).toEqual({ ...oldBuildings(), hospital: 0, communityCenter: 0 })
+      expect(village.buildings).toEqual({ ...oldBuildings(), hospital: 0, communityCenter: 0, farm: 0, apothecary: 0 })
     }
     expect(read.version).toBe(createNewGame(1000).version)
+  })
+})
+
+// Food and medicine (farms and apothecaries) were added without a new save version:
+// every pile of resources or supplies in a save from before them has no food or medicine,
+// which must read as 0 of each (not as a missing number that breaks the sums).
+describe('resource piles saved before food and medicine were added', () => {
+  /** A pile of resources from before food and medicine: the five older kinds only. */
+  const oldResources = () => ({ copper: 7, gunpowder: 1, arrows: 2, reverence: 3, crystals: 4 })
+  /** A pile of supplies from before food and medicine: the four older kinds only. */
+  const oldSupplies = () => ({ gunpowder: 1, arrows: 2, reverence: 3, crystals: 4 })
+
+  /** A save whose village stores, convoy loads, kingdom supplies and port stockpile were written before food and medicine. */
+  const saveFromBeforeFood = (): string => {
+    const data = JSON.parse(writeSave(createNewGame(1000)))
+    data.map.villages = data.map.villages.map((village: object) => ({ ...village, stored: oldResources(), stockpile: oldResources() }))
+    data.map.convoys = [{ id: 'c1', load: oldResources() }]
+    data.map.supplies = oldSupplies()
+    data.port.stockpile = oldResources()
+    return stringifyWithBigInts(data)
+  }
+
+  it('reads every pile with 0 food and 0 medicine, keeps what was there and keeps the save version', () => {
+    const read = readSave(saveFromBeforeFood())!
+    expect(read.version).toBe(createNewGame(1000).version)
+    const resources = { ...oldResources(), food: 0, medicine: 0 }
+    for (const village of read.map.villages) {
+      expect(village.stored).toEqual(resources)
+      expect(village.stockpile).toEqual(resources)
+    }
+    expect(read.map.convoys[0].load).toEqual(resources)
+    expect(read.map.supplies).toEqual({ ...oldSupplies(), food: 0, medicine: 0 })
+    expect(read.port.stockpile).toEqual(resources)
+  })
+
+  it('keeps food and medicine that a save already has', () => {
+    const game = createNewGame(1000)
+    const withFood = { ...game, map: { ...game.map, supplies: { ...game.map.supplies, food: 4, medicine: 2 } } }
+    expect(readSave(writeSave(withFood))?.map.supplies).toEqual(withFood.map.supplies)
   })
 })

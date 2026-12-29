@@ -2,7 +2,7 @@
  * Draws the world map's pictures into public/art/map/: the castle (the
  * kingdom), a village, a convoy cart, the port town, a bandit camp, the dirt
  * the roads are filled with, the shore strip for the map's left edge, and an
- * icon for each resource (copper, gunpowder, arrows, reverence, magic crystals).
+ * icon for each resource (copper, gunpowder, arrows, reverence, magic crystals, food, medicine).
  * Run it with:  node scripts/draw-map-art.mjs
  *
  * It uses the same shaded-shape canvas as the armor and weapons (see
@@ -425,6 +425,27 @@ const crystalIcon = (canvas) => {
   canvas.dots([[9, 6], [8, 7], [10, 5]], SHINE)
 }
 
+/** Food: a round loaf of bread with three cuts across its crust and a wheat ear beside it. */
+const foodIcon = (canvas) => {
+  canvas.line([20, 1], [16, 13], 1.2, material('#a87a2a'), { edge: false })
+  for (const [x, y] of [[18, 3], [21, 4], [17, 6], [20, 7], [16, 9], [19, 10]]) canvas.ellipse(x, y, 1.5, 1.2, material('#f0c850'), { edge: false })
+  canvas.ellipse(11, 15, 9, 6, material('#c8843a'))
+  canvas.ellipse(11, 13, 7, 3.5, material('#dc9a4a'), { edge: false })
+  for (const x of [7, 11, 15]) canvas.line([x - 1, 16], [x + 1, 11], 1.4, material('#f4dca0'), { edge: false })
+  canvas.dots([[6, 11], [7, 10]], '#f8e0b0')
+}
+
+/** Medicine: a squat glass jar of green tonic with a cork and a white label with a red cross. */
+const medicineIcon = (canvas) => {
+  canvas.rect(9, 2, 14, 5, material('#b07a48'))
+  canvas.rect(8, 5, 15, 7, material('#9fb8c8'), { edge: false })
+  canvas.ellipse(11.5, 15, 8, 8, material('#3fae62'))
+  canvas.rect(6, 12, 17, 18, material('#f2efe6'), { edge: false })
+  canvas.rect(11, 13, 12, 17, material('#d23c3c'), { edge: false, flat: true })
+  canvas.rect(9, 14, 14, 15, material('#d23c3c'), { edge: false, flat: true })
+  canvas.dots([[6, 9], [5, 10]], SHINE)
+}
+
 /** Draws one 24 x 24 icon with its outline. */
 const icon = (draw) => {
   const canvas = new Canvas(24, 24)
@@ -446,6 +467,8 @@ const PICTURES = {
   arrows: icon(arrowsIcon),
   reverence: icon(reverenceIcon),
   crystals: icon(crystalIcon),
+  food: icon(foodIcon),
+  medicine: icon(medicineIcon),
 }
 
 mkdirSync(OUT_DIR, { recursive: true })

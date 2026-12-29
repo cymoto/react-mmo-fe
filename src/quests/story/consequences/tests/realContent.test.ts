@@ -16,7 +16,7 @@ describe('the real events’ consequences', () => {
         // A few seeds, so both sides of chance checks get run.
         for (const seed of [1, 2, 3]) {
           const ctx = makeTestContext(party, seed)
-          ctx.run.supplies = { gunpowder: 10, arrows: 10, reverence: 10, crystals: 10 }
+          ctx.run.supplies = { gunpowder: 10, arrows: 10, reverence: 10, crystals: 10, food: 0, medicine: 0 }
           runSteps(choice.chosen ?? [], ctx)
           for (const line of ctx.lines) expect(line, `${event.id}: ${choice.label}`).not.toMatch(/undefined|NaN|\{|\}/)
         }

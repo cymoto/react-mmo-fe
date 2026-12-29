@@ -110,7 +110,7 @@ describe('attackUnit with the aiming game (ranged attacks)', () => {
   // Mira with a bow: reach 2, 1 arrow a shot. The skeleton 2 steps away; it never dodges (agility 0).
   const archer = { ...mira, attackRange: 2, ammo: { kind: 'arrows' as const, perAttack: 1 } }
   const target = { ...skeleton, tile: { x: 2, y: 0 } }
-  const battle = makeTestBattle([archer, bram, target], { supplies: { gunpowder: 0, arrows: 3, reverence: 0, crystals: 0 } })
+  const battle = makeTestBattle([archer, bram, target], { supplies: { gunpowder: 0, arrows: 3, reverence: 0, crystals: 0, food: 0, medicine: 0 } })
 
   it('hits as before with the crosshair over the target, or with no aim sent', () => {
     expect(findUnit(attackUnit(battle, 'a1', 'e1', dice(), { offCentre: HIT_RADIUS }), 'e1')!.hp).toBe(12 - 6)
@@ -131,9 +131,9 @@ describe('attackUnit with the aiming game (ranged attacks)', () => {
   })
 
   it('can only miss a shot that could have been taken', () => {
-    const tooFar = makeTestBattle([archer, bram, skeleton], { supplies: { gunpowder: 0, arrows: 3, reverence: 0, crystals: 0 } })
+    const tooFar = makeTestBattle([archer, bram, skeleton], { supplies: { gunpowder: 0, arrows: 3, reverence: 0, crystals: 0, food: 0, medicine: 0 } })
     expect(attackUnit(tooFar, 'a1', 'e1', dice(), { offCentre: 1 })).toBe(tooFar)
-    const noArrows = makeTestBattle([archer, bram, target], { supplies: { gunpowder: 0, arrows: 0, reverence: 0, crystals: 0 } })
+    const noArrows = makeTestBattle([archer, bram, target], { supplies: { gunpowder: 0, arrows: 0, reverence: 0, crystals: 0, food: 0, medicine: 0 } })
     expect(attackUnit(noArrows, 'a1', 'e1', dice(), { offCentre: 1 })).toBe(noArrows)
   })
 
@@ -160,7 +160,7 @@ describe('attackUnit with the strike game (melee attacks)', () => {
 
   it('leaves ranged attacks alone: a shot hits whatever the strike says', () => {
     const archer = { ...mira, attackRange: 2, ammo: { kind: 'arrows' as const, perAttack: 1 } }
-    const shooting = makeTestBattle([archer, bram, { ...skeleton, tile: { x: 2, y: 0 } }], { supplies: { gunpowder: 0, arrows: 3, reverence: 0, crystals: 0 } })
+    const shooting = makeTestBattle([archer, bram, { ...skeleton, tile: { x: 2, y: 0 } }], { supplies: { gunpowder: 0, arrows: 3, reverence: 0, crystals: 0, food: 0, medicine: 0 } })
     expect(findUnit(attackUnit(shooting, 'a1', 'e1', dice(), undefined, { position: 1 }), 'e1')!.hp).toBe(12 - 6)
   })
 })
@@ -183,7 +183,7 @@ describe('castSpell', () => {
 
 describe('castSpell with the casting game', () => {
   const mage = { ...mira, spells: ['firebolt' as const, 'heal' as const], mp: 6, maxMp: 6, spellPower: 3, divinity: 6, maxDivinity: 6 }
-  const battle = makeTestBattle([mage, bram, { ...skeleton, tile: { x: 3, y: 0 } }], { supplies: { gunpowder: 0, arrows: 0, reverence: 10, crystals: 10 } })
+  const battle = makeTestBattle([mage, bram, { ...skeleton, tile: { x: 3, y: 0 } }], { supplies: { gunpowder: 0, arrows: 0, reverence: 10, crystals: 10, food: 0, medicine: 0 } })
 
   it('a fast, perfect cast hits harder (5 x 1.25 = 6), a slow, sloppy one softer (5 x 0.75 = 4)', () => {
     expect(findUnit(castSpell(battle, 'a1', 'firebolt', 'e1', dice(), perfectCast(battle, 'firebolt')), 'e1')!.hp).toBe(12 - 6)

@@ -16,6 +16,8 @@ const BUILDING_ART: Record<BuildingKind, string> = {
   stable: '/art/buildings/stable.svg',
   hospital: '/art/buildings/hospital.svg',
   communityCenter: '/art/buildings/community-center.svg',
+  farm: '/art/buildings/farm.svg',
+  apothecary: '/art/buildings/apothecary.svg',
 }
 
 /** This building's picture (a path the site serves from public/). */

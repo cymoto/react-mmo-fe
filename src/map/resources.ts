@@ -1,11 +1,13 @@
 /**
- * Resources: the five things villages make and the kingdom collects.
+ * Resources: the seven things villages make and the kingdom collects.
  *
  * - copper: money. In the kingdom it's simply the player's copper (state.copper).
  * - gunpowder: used by muskets and mortars on quests.
  * - arrows: used by bows on quests.
  * - reverence: used by miracles on quests.
  * - crystals (magic crystals): used by spells on quests.
+ * - food: made by farms. Nothing uses it yet (n: "we'll use these resources later").
+ * - medicine: made by apothecaries. Nothing uses it yet either.
  *
  * Everything but copper is a "supply": a quest takes all the kingdom's
  * supplies with it and brings back what's left.
@@ -15,14 +17,14 @@
  */
 import type { AmmoKind } from '../gear/gear'
 
-export const RESOURCE_KINDS = ['copper', 'gunpowder', 'arrows', 'reverence', 'crystals'] as const
+export const RESOURCE_KINDS = ['copper', 'gunpowder', 'arrows', 'reverence', 'crystals', 'food', 'medicine'] as const
 export type ResourceKind = (typeof RESOURCE_KINDS)[number]
 
 /** An amount of each resource, like { copper: 120, arrows: 4, ... }. */
 export type Resources = Record<ResourceKind, number>
 
 /** The resources a quest can use up: everything but copper. */
-export const SUPPLY_KINDS = ['gunpowder', 'arrows', 'reverence', 'crystals'] as const satisfies readonly ResourceKind[]
+export const SUPPLY_KINDS = ['gunpowder', 'arrows', 'reverence', 'crystals', 'food', 'medicine'] as const satisfies readonly ResourceKind[]
 export type SupplyKind = (typeof SUPPLY_KINDS)[number]
 export type Supplies = Record<SupplyKind, number>
 
@@ -41,10 +43,12 @@ export const RESOURCE_LABELS: Record<ResourceKind, string> = {
   arrows: 'Arrows',
   reverence: 'Reverence',
   crystals: 'Magic crystals',
+  food: 'Food',
+  medicine: 'Medicine',
 }
 
 /** Every kind of village building. Their numbers are in src/config/buildings.ts. */
-export const BUILDING_KINDS = ['copperMine', 'alchemist', 'fletcher', 'mageOutpost', 'temple', 'garrison', 'stable', 'hospital', 'communityCenter'] as const
+export const BUILDING_KINDS = ['copperMine', 'alchemist', 'fletcher', 'mageOutpost', 'temple', 'garrison', 'stable', 'hospital', 'communityCenter', 'farm', 'apothecary'] as const
 export type BuildingKind = (typeof BUILDING_KINDS)[number]
 
 /** What the config says about one kind of building. */
@@ -60,14 +64,14 @@ export interface BuildingInfo {
   perSecond: number
 }
 
-/** None of any resource: 0 copper, gunpowder, arrows, reverence and crystals. */
+/** None of any resource: 0 copper, gunpowder, arrows, reverence, crystals, food and medicine. */
 export const emptyResources = (): Resources => {
-  return { copper: 0, gunpowder: 0, arrows: 0, reverence: 0, crystals: 0 }
+  return { copper: 0, ...emptySupplies() }
 }
 
 /** None of any supply (everything but copper). */
 export const emptySupplies = (): Supplies => {
-  return { gunpowder: 0, arrows: 0, reverence: 0, crystals: 0 }
+  return { gunpowder: 0, arrows: 0, reverence: 0, crystals: 0, food: 0, medicine: 0 }
 }
 
 /** Two piles added together. */
@@ -112,14 +116,14 @@ export const takeSupplies = (pile: Resources): { taken: Supplies; left: Resource
   return { taken, left: { ...emptyResources(), copper: pile.copper } }
 }
 
-/** A pile made by working out each kind's amount, like mapping over an array but for the five resources. */
+/** A pile made by working out each kind's amount, like mapping over an array but for the seven resources. */
 const mapKinds = (amountOf: (kind: ResourceKind) => number): Resources => {
   const pile = emptyResources()
   for (const kind of RESOURCE_KINDS) pile[kind] = amountOf(kind)
   return pile
 }
 
-/** The same as mapKinds, for the four supplies only. */
+/** The same as mapKinds, for the six supplies only. */
 const mapSupplyKinds = (amountOf: (kind: SupplyKind) => number): Supplies => {
   const pile = emptySupplies()
   for (const kind of SUPPLY_KINDS) pile[kind] = amountOf(kind)

@@ -78,7 +78,7 @@ describe('the menu labels', () => {
 
   it('says what supply is short, only when it is', () => {
     const archer = testUnit({ ammo: { kind: 'arrows', perAttack: 1 } })
-    const empty = testBattle([archer], { supplies: { gunpowder: 0, arrows: 0, reverence: 0, crystals: 0 } })
+    const empty = testBattle([archer], { supplies: { gunpowder: 0, arrows: 0, reverence: 0, crystals: 0, food: 0, medicine: 0 } })
     expect(supplyShortNote(empty, archer, 'attack')).toBe('Needs 1 arrows')
     expect(supplyShortNote(testBattle([archer]), archer, 'attack')).toBeUndefined()
     expect(supplyShortNote(empty, hero, 'attack')).toBeUndefined()
