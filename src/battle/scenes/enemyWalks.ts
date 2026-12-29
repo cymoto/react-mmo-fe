@@ -10,6 +10,10 @@
  *
  * Walks are numbered too (counting up from 1), so the screen can tell new ones
  * from ones it has played. Only the newest few are kept, so the save stays small.
+ *
+ * Something new on the board, like a thrall the lich raises, can be marked with
+ * the newest walk and scene so far (`playMarkNow`): the screen only shows it once
+ * those have played, so it doesn't pop up before the lich has walked over.
  */
 import type { Battle } from '../battleState'
 import type { Facing } from '../board/facing'
@@ -26,6 +30,16 @@ export interface EnemyWalk {
   startFacing: Facing
   /** The number of the next fight scene when it walked: the walk plays just before that scene. */
   beforeScene: number
+}
+
+/**
+ * A point in the playback: the number of the last walk and of the last fight scene
+ * written down at that moment (0 for none yet). The screen has reached it once it has
+ * played that walk and that scene.
+ */
+export interface PlayMark {
+  walk: number
+  scene: number
 }
 
 /** Only the newest walks are kept (a turn's worth is plenty: the screen plays them right away). */
@@ -50,4 +64,9 @@ export const recordWalk = <T extends Battle>(battle: T, unitId: string, path: Ti
 /** One more than the newest walk's number (the list is kept oldest first), or 1 for the first walk. */
 const nextWalkId = (walks: EnemyWalk[]): number => {
   return (walks.at(-1)?.id ?? 0) + 1
+}
+
+/** The playback mark for right now: the newest walk and the newest scene written down so far. */
+export const playMarkNow = (battle: Pick<Battle, 'walks' | 'nextSceneId'>): PlayMark => {
+  return { walk: walksOf(battle).at(-1)?.id ?? 0, scene: battle.nextSceneId - 1 }
 }

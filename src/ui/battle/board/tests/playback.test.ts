@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { EnemyWalk } from '../../../../battle/scenes/enemyWalks'
 import type { FightScene } from '../../../../battle/scenes/scenes'
 import { testBattle, testEnemy } from '../../tests/fixtures'
-import { afterPlaying, nextToPlay, shownAtStart, unitAsPlayedBack, walkStepDelay, walkerFacing, type WalkPlay } from '../playback'
+import { afterPlaying, hasAppeared, isPlayingBack, nextToPlay, shownAtStart, unitAsPlayedBack, walkStepDelay, walkerFacing, type WalkPlay } from '../playback'
 
 const scene = (id: number): FightScene => ({ id, actorId: 'e1', action: 'attacks', terrain: 'plains', results: [] })
 const walk = (id: number, beforeScene: number, unitId = 'e1'): EnemyWalk => ({
@@ -83,5 +83,28 @@ describe('where units are drawn while the enemy turn plays', () => {
 
   it('draws everyone as they are once their walk has played', () => {
     expect(unitAsPlayedBack(battle, { scene: 1, walk: 1 }, null, enemy)).toBe(enemy)
+  })
+})
+
+describe('the end of the playback', () => {
+  it('is still playing while a walk or a scene is left, and over once both have played', () => {
+    const battle = testBattle([], { scenes: [scene(1)], nextSceneId: 2, walks: [walk(1, 1)] })
+    expect(isPlayingBack(battle, { scene: 0, walk: 0 })).toBe(true)
+    expect(isPlayingBack(battle, { scene: 0, walk: 1 })).toBe(true)
+    expect(isPlayingBack(battle, { scene: 1, walk: 1 })).toBe(false)
+  })
+})
+
+describe('a raised thrall showing up', () => {
+  const thrall = testEnemy({ id: 'thrall-risen-1', appearsAfter: { walk: 2, scene: 3 } })
+
+  it("stays hidden until the lich's walk and the scenes before the raise have played", () => {
+    expect(hasAppeared({ scene: 3, walk: 1 }, thrall)).toBe(false)
+    expect(hasAppeared({ scene: 2, walk: 2 }, thrall)).toBe(false)
+    expect(hasAppeared({ scene: 3, walk: 2 }, thrall)).toBe(true)
+  })
+
+  it('always shows anyone who was never raised (and units saved before thralls were marked)', () => {
+    expect(hasAppeared({ scene: 0, walk: 0 }, testEnemy())).toBe(true)
   })
 })

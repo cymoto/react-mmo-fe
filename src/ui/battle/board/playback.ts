@@ -9,7 +9,10 @@
  *
  * While that goes on, the rules have already moved every enemy to where it stopped. So an enemy
  * whose walk hasn't played yet is drawn where it started, and the one walking is drawn on the
- * tile it has got to (see unitAsPlayedBack).
+ * tile it has got to (see unitAsPlayedBack). A unit that rose mid-turn (a thrall the lich raised)
+ * isn't drawn at all until the playback has got to the moment it rose (see hasAppeared).
+ *
+ * Until it has all played, End turn stays greyed out (see isPlayingBack).
  */
 import type { Battle } from '../../../battle/battleState'
 import { facingAfterMove, type Facing } from '../../../battle/board/facing'
@@ -47,6 +50,20 @@ export const nextToPlay = (battle: Battle, shown: PlaybackShown): PlaybackItem |
   const scene = battle.scenes.find((each) => each.id > shown.scene)
   if (walk && (!scene || walk.beforeScene <= scene.id)) return { kind: 'walk', walk }
   return scene ? { kind: 'scene', scene } : null
+}
+
+/** True while something written down is still to play (a walk or a scene card): the enemy turn is still showing. */
+export const isPlayingBack = (battle: Battle, shown: PlaybackShown): boolean => {
+  return nextToPlay(battle, shown) !== null
+}
+
+/**
+ * True once the board should draw this unit: always, unless it rose mid-turn (`appearsAfter`,
+ * a thrall the lich raised) and the playback hasn't yet played the walk and scene it rose after.
+ */
+export const hasAppeared = (shown: PlaybackShown, unit: BattleUnit): boolean => {
+  const mark = unit.appearsAfter
+  return !mark || (shown.walk >= mark.walk && shown.scene >= mark.scene)
 }
 
 /** What has played once `item` is done. */

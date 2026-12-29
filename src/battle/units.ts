@@ -20,6 +20,7 @@ import type { SpellId, SpellSchool } from './magic/spells'
 import type { HeroLook } from '../heroes/heroLook'
 import type { Facing } from './board/facing'
 import type { ItemBag } from '../items/items'
+import type { PlayMark } from './scenes/enemyWalks'
 import { BASE_MOVE, AGILITY_PER_EXTRA_MOVE } from '../config/combat'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
@@ -100,6 +101,13 @@ export interface BattleUnit {
    * 0 or left out (battles saved before it) means none.
    */
   determinationTurns?: number
+  /**
+   * For a unit that came onto the board mid-turn (a thrall the lich raises): the walk and scene
+   * that had been written down when it rose (see playMarkNow in scenes/enemyWalks.ts). The board
+   * only draws it once the playback has got that far, so it shows up after the lich has walked
+   * there. Left out for everyone else (and in older saves): always drawn.
+   */
+  appearsAfter?: PlayMark
   /** What each of this adventurer's attacks uses up from the battle's supplies (like 1 arrow), or null. Enemies have none. */
   ammo: { kind: AmmoKind; perAttack: number } | null
   /** How many tiles the unit can walk each turn. */

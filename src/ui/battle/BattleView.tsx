@@ -10,6 +10,8 @@
  * The battle itself lives in the game state (quest.battle, or the fight's battle), so it's saved and the rules
  * change it. What the player is in the middle of doing (who's picked, where the mouse is)
  * is screen state, held by useBattleControls and handed down to every part as `controls`.
+ * The enemy turn's playback (usePlayback) runs here too, so the board can draw it and the
+ * turn bar can grey out End turn until it's over.
  */
 import type { Battle } from '../../battle/battleState'
 import { SUPPLY_KINDS } from '../../map/resources'
@@ -22,10 +24,13 @@ import { ForecastPopup } from './panels/ForecastPopup'
 import { InspectedEnemyPopup, PickedUnitPopup } from './panels/SidePanels'
 import { TurnBar } from './panels/TurnBar'
 import { useBattleControls } from './controls/useBattleControls'
+import { usePlayback } from './board/usePlayback'
 
 /** `owner` says whose battle it is (the quest's or a fight's), so each command goes to the right one. */
 export const BattleView = ({ game, owner, battle }: { game: Game; owner: BattleOwner; battle: Battle }) => {
   const controls = useBattleControls(game, owner, battle)
+  // The enemy walks and fight scene cards still to play, for the board and End turn.
+  const playback = usePlayback(battle)
   const fighting = battle.result === 'fighting'
 
   return (
@@ -37,7 +42,7 @@ export const BattleView = ({ game, owner, battle }: { game: Game; owner: BattleO
           <PickedUnitPopup game={game} battle={battle} controls={controls} />
         </div>
         <div className="board-area">
-          <BattleBoard battle={battle} controls={controls} />
+          <BattleBoard battle={battle} controls={controls} playback={playback} />
           {controls.forecast && <ForecastPopup forecast={controls.forecast} battle={battle} controls={controls} />}
         </div>
         <div className="battle-side battle-side-right">
@@ -46,7 +51,7 @@ export const BattleView = ({ game, owner, battle }: { game: Game; owner: BattleO
       </div>
       {/* A fight brings plenty of its own supplies (see battle/fightSetups.ts), so only a quest's are worth showing. */}
       {owner.kind === 'quest' && <SuppliesLine battle={battle} />}
-      {fighting && <TurnBar battle={battle} controls={controls} />}
+      {fighting && <TurnBar battle={battle} controls={controls} playingBack={playback.playing} />}
     </div>
   )
 }

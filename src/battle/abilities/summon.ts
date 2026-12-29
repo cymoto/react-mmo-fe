@@ -10,6 +10,9 @@
  * - only while fewer than the cap (6) of them are standing, so the board can't
  *   fill up. Fallen thralls don't count, so killing them makes room for more.
  *
+ * Each new thrall is marked with the walk and scene written down so far (`appearsAfter`,
+ * see enemyWalks.ts), so the board only shows it once the lich's walk has played.
+ *
  * The new thralls aren't in this enemy turn's queue (it was made before they
  * rose, see enemiesAct in enemyPhase.ts), so they first act on the next enemy turn.
  *
@@ -22,6 +25,7 @@ import type { SummonAbility } from './abilities'
 import { isEnemyKind } from '../enemies/enemies'
 import { enemyUnit } from '../enemies/enemyUnits'
 import { isAlive, type BattleUnit } from '../units'
+import { playMarkNow } from '../scenes/enemyWalks'
 
 /** The summoner's ability if it has the summon one and raises a real enemy kind, else null (saves are plain data, so it checks). */
 const summonAbilityOf = (unit: BattleUnit): SummonAbility | null => {
@@ -74,9 +78,13 @@ const howManyToRaise = (battle: Battle, summoner: BattleUnit, ability: SummonAbi
   return Math.max(0, Math.min(ability.perTurn, ability.maxLiving - standing))
 }
 
-/** One new thrall on its tile, at the ability's challenge rating, with an id no other unit has. */
+/**
+ * One new thrall on its tile, at the ability's challenge rating, with an id no other unit has,
+ * marked to show on the board only once what has happened so far (the lich's walk) has played.
+ */
 const risenUnit = (battle: Battle, ability: SummonAbility, tile: Tile, index: number): BattleUnit => {
-  return enemyUnit(ability.summons, risenId(battle, ability.summons, index), tile, ability.challengeRating)
+  const thrall = enemyUnit(ability.summons, risenId(battle, ability.summons, index), tile, ability.challengeRating)
+  return { ...thrall, appearsAfter: playMarkNow(battle) }
 }
 
 /**

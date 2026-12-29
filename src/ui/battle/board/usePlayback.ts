@@ -7,8 +7,11 @@
  * - An enemy's walk steps one tile every STEP_MS, as fast as an adventurer walks, and is over
  *   as soon as it reaches its last tile (straight away when the computer asks for less motion).
  *
- * It gives back the scene playing now and the walk playing now (at most one of the two), and
- * what has played so far, which the board needs to draw units that haven't walked yet.
+ * It gives back the scene playing now and the walk playing now (at most one of the two),
+ * what has played so far, which the board needs to draw units that haven't walked yet, and
+ * whether anything is still to play (End turn stays greyed out until it's all over).
+ *
+ * BattleView.tsx calls it, and hands it to the board and the turn bar.
  *
  * Each step is a timer set by useEffect (which runs after a draw where what it depends on
  * changed). Its cleanup clears the timer, so a timer from before can never fire late.
@@ -19,7 +22,7 @@ import type { FightScene } from '../../../battle/scenes/scenes'
 import { useFightTime } from '../../settings/settings'
 import { SCENE_MS } from '../fightCard/fightTimings'
 import { cardMsFor } from '../fightCard/hammerSmash'
-import { afterPlaying, hasArrived, nextToPlay, shownAtStart, walkStepDelay, type PlaybackItem, type PlaybackShown, type WalkPlay } from './playback'
+import { afterPlaying, hasArrived, isPlayingBack, nextToPlay, shownAtStart, walkStepDelay, type PlaybackItem, type PlaybackShown, type WalkPlay } from './playback'
 
 export interface Playback {
   /** The fight scene whose card is up now, or null. */
@@ -28,6 +31,8 @@ export interface Playback {
   walk: WalkPlay | null
   /** The last scene and walk played, so the board can draw enemies whose walk is still to come where they started. */
   shown: PlaybackShown
+  /** True while walks or scene cards are still to play (the enemy turn is still showing). */
+  playing: boolean
 }
 
 /** The step a walk has got to: remembered with the walk's number, so a new walk starts again at 0. */
@@ -45,7 +50,7 @@ export const usePlayback = (battle: Battle): Playback => {
 
   useSceneTimer(battle, scene, next, setShown)
   useWalkTimer(walk, next, setShown, setWalkStep)
-  return { scene, walk, shown }
+  return { scene, walk, shown, playing: isPlayingBack(battle, shown) }
 }
 
 /** While a scene's card is up: once its time is over, counts it as played. */
