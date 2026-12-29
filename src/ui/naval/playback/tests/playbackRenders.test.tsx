@@ -20,7 +20,7 @@ const battle = makeTestBattle([ship])
 const noop = () => {}
 
 /** The event drawn once as HTML, the way the sea board shows it over the board. */
-function drawn(event: NavalEvent): string {
+const drawn = (event: NavalEvent): string => {
   return renderToStaticMarkup(<EventPlayback event={event} battle={battle} onDone={noop} />)
 }
 

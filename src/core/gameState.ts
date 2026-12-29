@@ -127,7 +127,7 @@ export const PORT_SEED_MIX = 0x9047
  * The seed decides every random roll. It defaults to the start time,
  * so each new game gets its own recruits.
  */
-export function createNewGame(now: number, seed: number = now): GameState {
+export const createNewGame = (now: number, seed: number = now): GameState => {
   return {
     version: SAVE_VERSION,
     copper: STARTING_COPPER,
@@ -142,7 +142,7 @@ export function createNewGame(now: number, seed: number = now): GameState {
 }
 
 /** A new game's heroes and their gear: no character yet, no adventurers, an empty stash. */
-function newHeroParts(now: number) {
+const newHeroParts = (now: number) => {
   return {
     nextAdventurerNumber: 1,
     adventurers: [],
@@ -158,7 +158,7 @@ function newHeroParts(now: number) {
 }
 
 /** A new game's quests: the board is empty, so the first tick puts the first quests on it. */
-function newQuestParts() {
+const newQuestParts = () => {
   return {
     questOffers: [],
     nextQuestNumber: 1,
@@ -172,7 +172,7 @@ function newQuestParts() {
  * The map, the mail and the port each roll their own dice (the seed mixed with their
  * own number above), so none of them changes the others' rolls, or the inn's first recruits.
  */
-function newWorldParts(now: number, seed: number) {
+const newWorldParts = (now: number, seed: number) => {
   return {
     map: newWorldMap(new SeededDice(seed ^ MAP_SEED_MIX), now),
     mail: newInbox(now, seed ^ MAIL_SEED_MIX),

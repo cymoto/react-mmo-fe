@@ -110,7 +110,7 @@ export const FOOT_MOVE: Record<string, number> = {
 }
 
 /** A small helper so each line below only lists what's different from a plain melee enemy. */
-function enemy(name: string, stats: Partial<EnemyStats>): EnemyStats {
+const enemy = (name: string, stats: Partial<EnemyStats>): EnemyStats => {
   return {
     name,
     hp: 10,
@@ -138,7 +138,7 @@ function enemy(name: string, stats: Partial<EnemyStats>): EnemyStats {
 }
 
 /** An enemy of a class: the class's numbers first, then what's different about this kind. */
-function classEnemy(name: string, enemyClass: EnemyClass, stats: Partial<EnemyStats> = {}): EnemyStats {
+const classEnemy = (name: string, enemyClass: EnemyClass, stats: Partial<EnemyStats> = {}): EnemyStats => {
   return enemy(name, { ...ENEMY_CLASSES[enemyClass], enemyClass, ...stats })
 }
 
@@ -258,7 +258,7 @@ export const ENEMIES: Record<string, EnemyStats> = {
 }
 
 /** True if the text is the id of a real enemy kind. Quest files are plain data, so the rules check. */
-export function isEnemyKind(id: string): boolean {
+export const isEnemyKind = (id: string): boolean => {
   return id in ENEMIES
 }
 

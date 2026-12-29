@@ -25,12 +25,12 @@ import { addMoney } from '../../economy/money'
 // --- Which convoys have something happen at a moment ---
 
 /** The moving convoys with troops that are halfway along their road by `time`, in the order they're on the map. */
-export function roadChecksDueBy(map: WorldMap, time: number): Convoy[] {
+export const roadChecksDueBy = (map: WorldMap, time: number): Convoy[] => {
   return map.convoys.filter((convoy) => !isFrozen(convoy) && convoy.roadCheckAt !== null && convoy.roadCheckAt <= time)
 }
 
 /** The moving convoys that have reached the kingdom by `time`, in the order they're on the map. */
-export function convoysArrivedBy(map: WorldMap, time: number): Convoy[] {
+export const convoysArrivedBy = (map: WorldMap, time: number): Convoy[] => {
   return map.convoys.filter((convoy) => !isFrozen(convoy) && convoy.arrivesAt <= time)
 }
 
@@ -42,14 +42,14 @@ export function convoysArrivedBy(map: WorldMap, time: number): Convoy[] {
  * it up: it's frozen where it is and a fight waits for the player.
  * Otherwise it's safe for the rest of the trip.
  */
-export function checkHalfway(world: World, convoy: Convoy, time: number, dice: SeededDice): World {
+export const checkHalfway = (world: World, convoy: Convoy, time: number, dice: SeededDice): World => {
   const village = findVillage(world.map, convoy.village)
   if (village && dice.next() < roadRaidChance(village)) return ambushed(world, convoy, village, time, dice)
   return withMap(world, replaceConvoy(world.map, passedRoadCheck(convoy)))
 }
 
 /** The convoy is frozen on the road, and a fight for it waits for the player, with a line of news. */
-function ambushed(world: World, convoy: Convoy, village: Village, time: number, dice: SeededDice): World {
+const ambushed = (world: World, convoy: Convoy, village: Village, time: number, dice: SeededDice): World => {
   const stopped = replaceConvoy(world.map, frozen(convoy, time))
   const map = addMapLog(stopped, `Raiders ambushed the convoy from ${village.name}. Its troops wait for your orders.`)
   const start: FightStart = { kind: 'ambush', village: village.id, convoy: convoy.id, strength: ambushStrength(convoy.load), troops: convoy.troops }
@@ -64,7 +64,7 @@ function ambushed(world: World, convoy: Convoy, village: Village, time: number, 
  * nothing here: its load is delivered and its troops go home.
  * A convoy with no troops rolls the dice once to see if it was robbed (if its village still exists).
  */
-export function convoyArrives(world: World, convoy: Convoy, dice: SeededDice): World {
+export const convoyArrives = (world: World, convoy: Convoy, dice: SeededDice): World => {
   const offTheRoad = withMap(world, withoutConvoy(world.map, convoy.id))
   if (hasAnyTroops(convoy.troops)) {
     const escortHome = withMap(offTheRoad, withTroopsHome(offTheRoad.map, convoy.village, convoy.troops))
@@ -75,19 +75,19 @@ export function convoyArrives(world: World, convoy: Convoy, dice: SeededDice): W
 }
 
 /** Rolls the dice once to see if raiders robbed this convoy (no roll, and not robbed, if its village is gone). */
-function wasRobbed(map: WorldMap, convoy: Convoy, dice: SeededDice): boolean {
+const wasRobbed = (map: WorldMap, convoy: Convoy, dice: SeededDice): boolean => {
   const village = findVillage(map, convoy.village)
   return village !== undefined && dice.next() < roadRaidChance(village)
 }
 
 /** The map after raiders robbed the convoy: its load is lost, with a line of news. */
-function convoyRobbed(map: WorldMap, convoy: Convoy): WorldMap {
+const convoyRobbed = (map: WorldMap, convoy: Convoy): WorldMap => {
   const news = addMapLog(map, `Raiders robbed the convoy from ${villageNameOf(map, convoy.village)} on the road.`)
   return counted(news, 'convoysRobbed')
 }
 
 /** The convoy's copper goes to the player and its supplies to the kingdom, with a line of news. */
-function deliverLoad(world: World, convoy: Convoy): World {
+const deliverLoad = (world: World, convoy: Convoy): World => {
   const { taken: supplies, left: copperOnly } = takeSupplies(convoy.load)
   const stocked = { ...world.map, supplies: addSupplies(world.map.supplies, supplies) }
   const map = counted(addMapLog(stocked, `A convoy from ${villageNameOf(world.map, convoy.village)} arrived.`), 'convoysArrived')

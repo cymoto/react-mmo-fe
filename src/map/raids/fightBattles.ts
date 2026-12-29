@@ -29,7 +29,7 @@ import { findVillage, replaceVillage } from '../worldMap'
  * Starts a fight's battle. Refused (the same state back) if the fight isn't
  * there, its battle has already started, or another fight's battle is on.
  */
-export function startFight(state: GameState, action: StartFightAction): GameState {
+export const startFight = (state: GameState, action: StartFightAction): GameState => {
   const fight = findFight(state.fights, action.fight)
   if (!fight || fight.battle !== null || fightInBattle(state.fights)) return state
   const village = findVillage(state.map, fight.village)
@@ -40,7 +40,7 @@ export function startFight(state: GameState, action: StartFightAction): GameStat
 }
 
 /** The fight with its battle set up, using the fight's own dice (the seed they end on is kept for the battle's next roll). */
-function withBattleStarted(fight: Fight, village: Village, fighting: TroopCounts): Fight {
+const withBattleStarted = (fight: Fight, village: Village, fighting: TroopCounts): Fight => {
   const dice = new SeededDice(fight.seed)
   const battle = buildBattle(fight.kind, { troops: fighting, garrisonLevel: garrisonLevel(village), strength: fight.strength, dice })
   return { ...fight, troops: fighting, battle, seed: dice.seed }
@@ -51,13 +51,13 @@ function withBattleStarted(fight: Fight, village: Village, fighting: TroopCounts
  * In a defense, everyone at home joins the troops already on the walls
  * (so troops hired since the attack help too), and nobody stays home.
  */
-function troopsForBattle(fight: Fight, village: Village): { fighting: TroopCounts; home: TroopCounts } {
+const troopsForBattle = (fight: Fight, village: Village): { fighting: TroopCounts; home: TroopCounts } => {
   if (fight.kind === 'ambush') return { fighting: fight.troops, home: village.troops }
   return { fighting: addTroops(fight.troops, village.troops), home: noTroops() }
 }
 
 /** The battle for this kind of fight, from the battle's own setups. */
-function buildBattle(kind: Fight['kind'], setup: FightSetup): Battle {
+const buildBattle = (kind: Fight['kind'], setup: FightSetup): Battle => {
   return kind === 'ambush' ? createAmbushBattle(setup) : createDefenseBattle(setup)
 }
 
@@ -68,11 +68,11 @@ function buildBattle(kind: Fight['kind'], setup: FightSetup): Battle {
  * such fight, its battle hasn't started, or the command changed nothing.
  * Once the battle is won or lost, the fight ends (see finishFight in fightOutcome.ts).
  */
-export function runFightCommand(
+export const runFightCommand = (
   state: GameState,
   fightId: string,
   command: (battle: Battle, dice: SeededDice) => Battle,
-): GameState {
+): GameState => {
   const fight = findFight(state.fights, fightId)
   if (!fight || !fight.battle || fight.battle.result !== 'fighting') return state
   const dice = new SeededDice(fight.seed)
@@ -83,7 +83,7 @@ export function runFightCommand(
 }
 
 /** The fight with its new battle put back, or, if the battle is over, the fight ended. */
-function afterCommand(state: GameState, fight: Fight): GameState {
+const afterCommand = (state: GameState, fight: Fight): GameState => {
   const result = fight.battle?.result
   if (result === 'won' || result === 'lost') return finishFight(state, fight, result)
   return { ...state, fights: replaceFight(state.fights, fight) }

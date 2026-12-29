@@ -5,7 +5,7 @@
 import { clampWhole } from './playgroundSetup'
 
 /** A labelled number from 1 to `max` (garrison level, challenge rating). */
-export function NumberRow({ label, value, max, onSet }: { label: string; value: number; max: number; onSet: (value: number) => void }) {
+export const NumberRow = ({ label, value, max, onSet }: { label: string; value: number; max: number; onSet: (value: number) => void }) => {
   return (
     <p className="playground-row">
       <span className="playground-name">{label}</span>
@@ -15,7 +15,7 @@ export function NumberRow({ label, value, max, onSet }: { label: string; value: 
 }
 
 /** − / number box / + for a whole number kept from `min` to `max`. */
-export function Stepper({ value, min, max, label, onSet }: { value: number; min: number; max: number; label: string; onSet: (value: number) => void }) {
+export const Stepper = ({ value, min, max, label, onSet }: { value: number; min: number; max: number; label: string; onSet: (value: number) => void }) => {
   const set = (next: number) => onSet(clampWhole(next, min, max))
   return (
     <span className="escort-setting">

@@ -32,7 +32,7 @@ import type { TradeTrip } from './tradeTrips'
 export const MS_PER_HOUR = 3_600_000
 
 /** `count` hours in milliseconds. */
-export function hours(count: number): number {
+export const hours = (count: number): number => {
   return count * MS_PER_HOUR
 }
 
@@ -90,7 +90,7 @@ export interface Port {
  * Its first raid time is `now`: the port has nothing to take yet, so that
  * raid passes it by and the next one is rolled (see portRaids.ts).
  */
-export function newPort(now: number, seed: number): Port {
+export const newPort = (now: number, seed: number): Port => {
   return {
     buildings: { shipyard: false, merchantCorps: false },
     wallCannons: 0,
@@ -114,31 +114,31 @@ export function newPort(now: number, seed: number): Port {
 }
 
 /** The game state with a changed port. */
-export function withPort(state: GameState, port: Port): GameState {
+export const withPort = (state: GameState, port: Port): GameState => {
   return { ...state, port }
 }
 
 /** The port with one more line of news, keeping only the newest MAP_LOG_LINES lines. */
-export function withPortLog(port: Port, line: string): Port {
+export const withPortLog = (port: Port, line: string): Port => {
   return { ...port, log: [...port.log, line].slice(-MAP_LOG_LINES) }
 }
 
 /** The ship in port with this id, or undefined (an action could name any id). */
-export function findPortShip(port: Port, id: string): PortShip | undefined {
+export const findPortShip = (port: Port, id: string): PortShip | undefined => {
   return port.ships.find((ship) => ship.id === id)
 }
 
 /** The port with this ship swapped for a changed copy (matched by id). */
-export function replacePortShip(port: Port, changed: PortShip): Port {
+export const replacePortShip = (port: Port, changed: PortShip): Port => {
   return { ...port, ships: port.ships.map((ship) => (ship.id === changed.id ? changed : ship)) }
 }
 
 /** A newly built ship: no one aboard yet and no captain, named after its kind and number, like "Escort 3". */
-export function newPortShip(kind: ShipKind, number: number): PortShip {
+export const newPortShip = (kind: ShipKind, number: number): PortShip => {
   return { id: `s${number}`, kind, crew: 0, riflemen: 0, name: `${SHIP_KINDS[kind].name} ${number}`, captain: null }
 }
 
 /** The ships' names, joined for a line of news, like "Escort 1, Transport 2". */
-export function shipNames(ships: readonly { name?: string }[]): string {
+export const shipNames = (ships: readonly { name?: string }[]): string => {
   return ships.map((ship) => ship.name ?? 'a ship').join(', ')
 }

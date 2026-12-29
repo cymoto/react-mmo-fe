@@ -12,18 +12,18 @@
 import { BASE_ENEMIES, ENEMIES_PER_STRENGTH, MAX_ENEMIES, STRENGTH_PER_CR } from '../../config/fights'
 
 /** The strength as a usable number: anything below 1, or not a number at all, counts as 1. */
-function usableStrength(strength: number): number {
+const usableStrength = (strength: number): number => {
   return Number.isFinite(strength) ? Math.max(1, strength) : 1
 }
 
 /** How many enemies a fight of this strength brings. */
-export function fightEnemyCount(strength: number): number {
+export const fightEnemyCount = (strength: number): number => {
   const extra = Math.floor((usableStrength(strength) - 1) * ENEMIES_PER_STRENGTH)
   return Math.min(MAX_ENEMIES, BASE_ENEMIES + extra)
 }
 
 /** The enemies' challenge rating for a fight of this strength (a whole number, 1 or more). */
-export function fightChallengeRating(strength: number): number {
+export const fightChallengeRating = (strength: number): number => {
   return 1 + Math.floor((usableStrength(strength) - 1) / STRENGTH_PER_CR)
 }
 
@@ -31,7 +31,7 @@ export function fightChallengeRating(strength: number): number {
  * Which enemy kinds come to a fight of this strength: `pool` in order, round again if more are needed.
  * `scale` brings that many times the usual count, rounded up (a village defense brings 1.5x, RAID_ENEMY_SCALE).
  */
-export function fightLineup(pool: readonly string[], strength: number, scale = 1): string[] {
+export const fightLineup = (pool: readonly string[], strength: number, scale = 1): string[] => {
   // An empty pool has nothing to take from (and `index % 0` would be NaN), so nobody comes.
   if (pool.length === 0) return []
   const count = Math.ceil(fightEnemyCount(strength) * scale)

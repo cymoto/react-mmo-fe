@@ -27,13 +27,20 @@ const EYE_GLOW = '#f87171'
  * - tail: where the tip of the tail is.
  * - bite: true on the frame the jaw snaps shut on something.
  */
-function hound({ x = 0, y = 0, head, jaw = 0, feet, tail, bite = false }) {
+const hound = ({ x = 0, y = 0, head, jaw = 0, feet, tail, bite = false }) => {
   return { x, y, head: head ?? [30 + x, 19 + y], jaw, feet: feet ?? standingFeet(x), tail, bite }
 }
 
 /** Where the four feet are when it just stands. */
-function standingFeet(x) {
+const standingFeet = (x) => {
   return [[27 + x, 45], [24 + x, 45], [12 + x, 45], [9 + x, 45]]
+}
+
+/** A bony tail curving up from the hip to its tip. */
+const tail = (canvas, hip, tip) => {
+  const middle = bend(hip, tip, [1, -1])
+  canvas.line(hip, middle, 2, BONE, { edge: false })
+  canvas.line(middle, tip, 1.5, BONE, { edge: false })
 }
 
 const IDLE = [
@@ -56,7 +63,7 @@ const LUNGE = [
 
 export const rows = { idle: IDLE, attack: LUNGE }
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   const hip = [12 + pose.x, 29 + pose.y]
   const shoulder = [26 + pose.x, 27 + pose.y]
   // The far legs first (a shade darker), so the near ones cover them.
@@ -72,7 +79,7 @@ export function draw(canvas, pose) {
 }
 
 /** The spine from hip to shoulder, ribs hanging under it, and a little pelvis. */
-function spineAndRibs(canvas, hip, shoulder) {
+const spineAndRibs = (canvas, hip, shoulder) => {
   canvas.line(hip, shoulder, 3, SPINE, { edge: false })
   for (let i = 0; i < 4; i++) {
     const t = 0.3 + i * 0.18
@@ -83,7 +90,7 @@ function spineAndRibs(canvas, hip, shoulder) {
 }
 
 /** A back leg: thigh, then the shin bends backward at the hock like a dog's. */
-function backLeg(canvas, hip, foot, bone) {
+const backLeg = (canvas, hip, foot, bone) => {
   const hock = bend(hip, foot, [-2, 1])
   canvas.line(hip, hock, 3, bone, { edge: false })
   canvas.line(hock, foot, 2.2, bone, { edge: false })
@@ -91,25 +98,18 @@ function backLeg(canvas, hip, foot, bone) {
 }
 
 /** A front leg: nearly straight, with a paw. */
-function frontLeg(canvas, shoulder, foot, bone) {
+const frontLeg = (canvas, shoulder, foot, bone) => {
   const knee = bend(shoulder, foot, [1, 0])
   canvas.line(shoulder, knee, 3, bone, { edge: false })
   canvas.line(knee, foot, 2.2, bone, { edge: false })
   canvas.rect(foot[0], foot[1] - 1, foot[0] + 2, foot[1], bone)
 }
 
-/** A bony tail curving up from the hip to its tip. */
-function tail(canvas, hip, tip) {
-  const middle = bend(hip, tip, [1, -1])
-  canvas.line(hip, middle, 2, BONE, { edge: false })
-  canvas.line(middle, tip, 1.5, BONE, { edge: false })
-}
-
 /**
  * The long dog skull: a round back of the head with a pointed ear, a long
  * snout, and a lower jaw that swings open from a hinge under the eye.
  */
-function houndSkull(canvas, [x, y], jaw) {
+const houndSkull = (canvas, [x, y], jaw) => {
   // The lower jaw first, so the snout covers its hinge.
   const hinge = [x + 1, y + 2]
   const jawTip = [x + 10, y + 3 + jaw * 6]
@@ -126,6 +126,6 @@ function houndSkull(canvas, [x, y], jaw) {
 }
 
 /** White sparks above and below the snout on the frame the jaw snaps shut. */
-function biteFlash(canvas, [x, y]) {
+const biteFlash = (canvas, [x, y]) => {
   canvas.dots([[x + 8, y - 4], [x + 9, y - 5], [x + 11, y - 3], [x + 12, y - 4], [x + 8, y + 6], [x + 9, y + 7], [x + 11, y + 6]], '#ffffff')
 }

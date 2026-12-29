@@ -14,19 +14,19 @@ const LAYOUT = JSON.parse(readFileSync(join(SPRITES_DIR, 'layout.json'), 'utf8')
 const FRAME = LAYOUT.frame
 
 /** A sheet as a grid of colours (null = see-through), or null if the file isn't there. */
-function sheet(path) {
+const sheet = (path) => {
   const file = join(SPRITES_DIR, path)
   return existsSync(file) ? fromPng(readFileSync(file)) : null
 }
 
 /** True if frame `c` of row `r` has any pixel drawn. */
-function frameHasPixels(grid, r, c) {
+const frameHasPixels = (grid, r, c) => {
   for (let y = 0; y < FRAME; y++) for (let x = 0; x < FRAME; x++) if (grid[r * FRAME + y][c * FRAME + x]) return true
   return false
 }
 
 /** Checks a hero sheet is 4 frames across, one row per hero row, and has something drawn in every frame. */
-function expectWholeHeroSheet(path) {
+const expectWholeHeroSheet = (path) => {
   const grid = sheet(path)
   expect(grid, `${path} is missing`).not.toBeNull()
   expect([path, grid[0].length, grid.length]).toEqual([path, FRAME * LAYOUT.framesPerRow, FRAME * LAYOUT.heroRows.length])

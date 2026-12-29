@@ -38,47 +38,47 @@ export type Mode =
 export type MenuMode = Extract<Mode, { kind: 'acting' | 'targeting' }>
 
 /** Nobody picked. (A fresh object each time, like a new click: React redraws for each one.) */
-export function idle(): Mode {
+export const idle = (): Mode => {
   return { kind: 'idle' }
 }
 
 /** True while the adventurer's menu is open. */
-export function isMenuOpen(mode: Mode): mode is MenuMode {
+export const isMenuOpen = (mode: Mode): mode is MenuMode => {
   return mode.kind === 'acting' || mode.kind === 'targeting'
 }
 
 /** The move a click on an enemy would use: the one picked, or a normal attack while the menu is up with nothing picked. */
-export function activeMove(mode: MenuMode): Move {
+export const activeMove = (mode: MenuMode): Move => {
   return mode.kind === 'targeting' ? mode.move : 'attack'
 }
 
 /** The move whose range and targets the board shows: the menu button under the mouse, or else the active move. */
-export function shownMove(mode: MenuMode): Move {
+export const shownMove = (mode: MenuMode): Move => {
   return mode.preview ?? activeMove(mode)
 }
 
 /** The mode with the mouse on a menu button (`move`), or off the buttons (null). Only the open menu remembers it. */
-export function previewing(mode: Mode, move: Move | null): Mode {
+export const previewing = (mode: Mode, move: Move | null): Mode => {
   return isMenuOpen(mode) ? { ...mode, preview: move ?? undefined } : mode
 }
 
 /** The adventurer whose menu is open, or null when no menu is open. */
-export function menuUnitOf(mode: Mode): string | null {
+export const menuUnitOf = (mode: Mode): string | null => {
   return isMenuOpen(mode) ? mode.unit : null
 }
 
 /** The tile under the mouse while the menu is open, if any. */
-export function hoveredTile(mode: Mode): Tile | undefined {
+export const hoveredTile = (mode: Mode): Tile | undefined => {
   return isMenuOpen(mode) ? mode.hover : undefined
 }
 
 /** The aimed spell (Fireball, Lightning Bolt) being aimed right now, if any. */
-export function aimedSpellOf(mode: Mode): SpellId | null {
+export const aimedSpellOf = (mode: Mode): SpellId | null => {
   return mode.kind === 'targeting' && mode.move !== 'attack' && isAimed(mode.move) ? mode.move : null
 }
 
 /** Picking an adventurer: the arrow starts at their feet. */
-export function startMoving(unit: BattleUnit): Mode {
+export const startMoving = (unit: BattleUnit): Mode => {
   return { kind: 'moving', unit: unit.id, path: [unit.tile] }
 }
 
@@ -87,7 +87,7 @@ export function startMoving(unit: BattleUnit): Mode {
  * (the turn ended, someone fell) a stale mode drops back to idle. And an
  * adventurer who has walked but not acted (say, after a reload) gets the menu.
  */
-export function currentMode(chosen: Mode, battle: Battle): Mode {
+export const currentMode = (chosen: Mode, battle: Battle): Mode => {
   if (battle.result !== 'fighting' || battle.parry) return idle()
   if ('unit' in chosen) {
     const unit = findUnit(battle, chosen.unit)
@@ -104,7 +104,7 @@ export function currentMode(chosen: Mode, battle: Battle): Mode {
  * With the menu open it remembers the tile (for the forecast); while moving,
  * the gold arrow is stretched to the tile.
  */
-export function modeOnHover(mode: Mode, tile: Tile, selected: BattleUnit | undefined, reachable: Reachable): Mode | null {
+export const modeOnHover = (mode: Mode, tile: Tile, selected: BattleUnit | undefined, reachable: Reachable): Mode | null => {
   // Back on the board, the menu button the mouse was on no longer counts.
   if (isMenuOpen(mode)) return { ...mode, hover: tile, preview: undefined }
   if (mode.kind !== 'moving' || !selected) return null
@@ -112,6 +112,6 @@ export function modeOnHover(mode: Mode, tile: Tile, selected: BattleUnit | undef
 }
 
 /** The mode after the mouse leaves the board: the remembered tile is forgotten. Null when there was none. */
-export function modeOffBoard(mode: Mode): Mode | null {
+export const modeOffBoard = (mode: Mode): Mode | null => {
   return isMenuOpen(mode) && mode.hover ? { ...mode, hover: undefined } : null
 }

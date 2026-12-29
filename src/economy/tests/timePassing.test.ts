@@ -11,7 +11,7 @@ const tickAt = (now: number) => ({ type: 'tick', now, player: LOCAL_PLAYER }) as
 const resumeAt = (now: number) => ({ type: 'resume', now, player: LOCAL_PLAYER }) as const
 
 /** A new game whose first village has this many copper mines, so convoys bring copper in. */
-function gameWithMines(mines: number): GameState {
+const gameWithMines = (mines: number): GameState => {
   const game = createNewGame(START, 5)
   const [first, ...others] = game.map.villages
   const villages = [{ ...first, buildings: { ...first.buildings, copperMine: mines } }, ...others]

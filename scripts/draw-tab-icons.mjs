@@ -31,7 +31,7 @@ const GREEN = material('#4f9a3e')
 const SHINE = '#ffffff'
 
 /** Home: a little house with a teal roof, a door and a lit window. */
-function home(c) {
+const home = (c) => {
   c.polygon([[1, 9], [9, 1], [17, 9]], TEAL)
   c.rect(3, 9, 14, 16, PAPER)
   c.rect(7, 12, 9, 16, DARK_WOOD, { edge: false })
@@ -39,7 +39,7 @@ function home(c) {
 }
 
 /** Map: an unrolled map with a dotted path and a red X. */
-function map(c) {
+const map = (c) => {
   c.polygon([[1, 3], [6, 1], [11, 3], [16, 1], [16, 15], [11, 17], [6, 15], [1, 17]], PAPER)
   c.rect(6, 2, 6, 15, material('#c8b890'), { edge: false, flat: true })
   c.rect(11, 3, 11, 16, material('#c8b890'), { edge: false, flat: true })
@@ -48,7 +48,7 @@ function map(c) {
 }
 
 /** Inn: a frothy mug of ale. */
-function inn(c) {
+const inn = (c) => {
   c.rect(3, 6, 11, 16, GOLD)
   c.ellipse(7.5, 5, 5, 2.5, FOAM)
   c.line([12, 8], [15, 9], 2, DARK_WOOD)
@@ -58,7 +58,7 @@ function inn(c) {
 }
 
 /** Barracks: a soldier's helmet with a red plume. */
-function barracks(c) {
+const barracks = (c) => {
   c.polygon([[8, 1], [12, 1], [14, 4], [9, 6]], RED)
   c.ellipse(9, 10, 7, 6, STEEL)
   c.rect(2, 10, 16, 16, STEEL)
@@ -68,7 +68,7 @@ function barracks(c) {
 }
 
 /** Armory: a shield with a sword behind it. */
-function armory(c) {
+const armory = (c) => {
   c.line([2, 2], [15, 15], 2, STEEL)
   c.line([12, 12], [16, 16], 2.5, DARK_WOOD)
   c.polygon([[3, 4], [13, 4], [13, 10], [8, 16], [3, 10]], BLUE)
@@ -76,7 +76,7 @@ function armory(c) {
 }
 
 /** Bazaar: a market stall with a striped red and white awning, and a red potion on its counter. */
-function bazaar(c) {
+const bazaar = (c) => {
   c.polygon([[1, 6], [3, 1], [15, 1], [17, 6]], PAPER)
   for (const x of [3, 9, 15]) c.polygon([[x - 1, 6], [x, 1], [x + 2, 1], [x + 1, 6]], RED, { edge: false })
   c.rect(2, 7, 3, 16, WOOD)
@@ -88,7 +88,7 @@ function bazaar(c) {
 }
 
 /** Magic Academy: a wizard's hat with stars. */
-function magicAcademy(c) {
+const magicAcademy = (c) => {
   c.polygon([[9, 1], [14, 13], [4, 13]], PURPLE)
   c.ellipse(9, 14, 8, 2.5, material('#7c3aed'))
   c.rect(5, 11, 13, 12, GOLD, { edge: false })
@@ -96,14 +96,14 @@ function magicAcademy(c) {
 }
 
 /** Temple: a golden sun with rays (the gods' light). */
-function temple(c) {
+const temple = (c) => {
   for (const [x0, y0, x1, y1] of [[9, 0, 9, 3], [9, 14, 9, 17], [0, 9, 3, 9], [14, 9, 17, 9], [3, 3, 5, 5], [13, 13, 15, 15], [3, 15, 5, 13], [13, 5, 15, 3]]) c.line([x0, y0], [x1, y1], 1.6, GOLD, { edge: false })
   c.ellipse(9, 9, 5, 5, material('#f5c542'))
   c.dots([[7, 7], [8, 6]], SHINE)
 }
 
 /** Quests: a rolled scroll with a red wax seal. */
-function quests(c) {
+const quests = (c) => {
   c.rect(3, 3, 14, 14, PAPER)
   c.ellipse(3, 8.5, 2, 6, material('#c8b890'))
   c.ellipse(15, 8.5, 2, 6, material('#c8b890'))
@@ -112,7 +112,7 @@ function quests(c) {
 }
 
 /** Mail: an envelope. */
-function mail(c) {
+const mail = (c) => {
   c.rect(1, 4, 16, 14, PAPER)
   c.line([1, 4], [8.5, 10], 1.2, material('#a89878'), { edge: false })
   c.line([16.5, 4], [8.5, 10], 1.2, material('#a89878'), { edge: false })
@@ -120,7 +120,7 @@ function mail(c) {
 }
 
 /** Info: an open book. */
-function info(c) {
+const info = (c) => {
   c.polygon([[1, 3], [8, 4], [8, 16], [1, 15]], FOAM)
   c.polygon([[9, 4], [16, 3], [16, 15], [9, 16]], FOAM)
   c.rect(8, 4, 8, 16, DARK_WOOD, { edge: false })
@@ -131,7 +131,7 @@ function info(c) {
 }
 
 /** Settings: a cog. */
-function settings(c) {
+const settings = (c) => {
   for (let i = 0; i < 8; i++) {
     const angle = (i * Math.PI) / 4
     c.line([9 + Math.cos(angle) * 4, 9 + Math.sin(angle) * 4], [9 + Math.cos(angle) * 7.5, 9 + Math.sin(angle) * 7.5], 3, STONE)
@@ -141,14 +141,14 @@ function settings(c) {
 }
 
 /** Admin (only the admin sees it): a gold crown with a teal gem. */
-function admin(c) {
+const admin = (c) => {
   c.polygon([[2, 14], [2, 5], [5.5, 9], [9, 3], [12.5, 9], [16, 5], [16, 14]], GOLD)
   c.rect(2, 13, 16, 15, GOLD)
   c.ellipse(9, 11, 1.6, 1.6, TEAL, { edge: false })
 }
 
 /** Unit management (the group of tabs): two swords crossed over a green banner. */
-function unitManagement(c) {
+const unitManagement = (c) => {
   c.rect(5, 2, 12, 12, GREEN)
   c.polygon([[5, 12], [12, 12], [8.5, 16]], GREEN)
   c.line([2, 2], [15, 15], 1.6, STEEL)
@@ -174,7 +174,7 @@ const ICONS = {
 }
 
 /** Draws one icon on a fresh canvas, outlined. */
-function drawIcon(draw) {
+const drawIcon = (draw) => {
   const canvas = new Canvas(SIZE, SIZE)
   draw(canvas)
   canvas.outline()

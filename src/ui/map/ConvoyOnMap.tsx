@@ -9,7 +9,7 @@ import { convoyLabel } from './text/convoyText'
  * A convoy cart partway along its road. Clicking it shows what it carries, its escort and when it arrives.
  * An ambushed (frozen) cart stays where it stopped, with a red glow and a "!" over it.
  */
-export function ConvoyOnMap({ convoy, map, onPick }: { convoy: Convoy; map: WorldMap; onPick: (id: string) => void }) {
+export const ConvoyOnMap = ({ convoy, map, onPick }: { convoy: Convoy; map: WorldMap; onPick: (id: string) => void }) => {
   const index = map.villages.findIndex((village) => village.id === convoy.village)
   // A convoy from a village that's no longer on the map has no road to be drawn on.
   if (index < 0) return null

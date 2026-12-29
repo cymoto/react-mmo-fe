@@ -13,7 +13,7 @@ const FANG_ROWS = [4, 4, 4, 2, 2]
  * Two rows of three fangs, `gap` pixels above and below the middle: the top
  * row points down, the bottom row points up, so a small gap is a closed bite.
  */
-export function fangs(canvas, gap, color = '#f8fafc') {
+export const fangs = (canvas, gap, color = '#f8fafc') => {
   for (const x of [C - 9, C - 2, C + 5]) {
     fang(canvas, x, C - gap - FANG_ROWS.length, 1, color)
     fang(canvas, x, C + gap + FANG_ROWS.length - 1, -1, color)
@@ -21,7 +21,7 @@ export function fangs(canvas, gap, color = '#f8fafc') {
 }
 
 /** One fang with its root's left end at (x, rootY), pointing down (direction 1) or up (-1). */
-function fang(canvas, x, rootY, direction, color) {
+const fang = (canvas, x, rootY, direction, color) => {
   FANG_ROWS.forEach((width, row) => {
     const left = x + (FANG_ROWS[0] - width) / 2
     for (let dx = 0; dx < width; dx++) canvas.set(left + dx, rootY + row * direction, color)

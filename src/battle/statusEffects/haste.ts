@@ -15,7 +15,7 @@ import { slowMoveCut } from './slow'
 import type { BattleUnit } from '../units'
 
 /** True while the unit is hasted. */
-export function isHasted(unit: BattleUnit): boolean {
+export const isHasted = (unit: BattleUnit): boolean => {
   return unit.hasteTurns > 0
 }
 
@@ -23,16 +23,16 @@ export function isHasted(unit: BattleUnit): boolean {
  * How many tiles the unit can walk this turn: its usual move, plus Haste's if it's hasted,
  * less an ice drake's slow if it's slowed (see slow.ts). Never below 0.
  */
-export function currentMoveRange(unit: BattleUnit): number {
+export const currentMoveRange = (unit: BattleUnit): number => {
   return Math.max(0, unit.moveRange + (isHasted(unit) ? HASTE_MOVE : 0) - slowMoveCut(unit))
 }
 
 /** The unit with a fresh Haste. (+1 because it goes down by one at the start of your next turn.) */
-export function hasten(unit: BattleUnit): BattleUnit {
+export const hasten = (unit: BattleUnit): BattleUnit => {
   return { ...unit, hasteTurns: HASTE_TURNS + 1 }
 }
 
 /** Every unit's Haste one turn closer to ending (called at the start of each of your turns). */
-export function wearDownHaste(units: BattleUnit[]): BattleUnit[] {
+export const wearDownHaste = (units: BattleUnit[]): BattleUnit[] => {
   return units.map((unit) => (isHasted(unit) ? { ...unit, hasteTurns: unit.hasteTurns - 1 } : unit))
 }

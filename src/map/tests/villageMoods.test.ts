@@ -10,7 +10,7 @@ const MINUTE = 60 * 1000
 const HOUR = 60 * MINUTE
 
 /** A village with one copper mine, so it makes 1 copper a second. */
-function mineVillage(): Village {
+const mineVillage = (): Village => {
   return testVillage({ copperMine: 1 })
 }
 
@@ -123,7 +123,7 @@ describe('moodChances: hospitals and community centers', () => {
 
 describe('rollVillageEvent with hospitals and community centers', () => {
   /** How many of 4000 seeded rolls give this mood in this village. */
-  function count(village: Village, kind: 'festival' | 'sickness'): number {
+  const count = (village: Village, kind: 'festival' | 'sickness'): number => {
     return Array.from({ length: 4000 }, (_, seed) => rollVillageEvent(village, new SeededDice(seed))).filter((mood) => mood === kind).length
   }
 

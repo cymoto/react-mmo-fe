@@ -26,7 +26,7 @@ export interface SeaCursor {
   followMouse: (tile: Tile) => void
 }
 
-export function useSeaCursor(sea: Sea): SeaCursor {
+export const useSeaCursor = (sea: Sea): SeaCursor => {
   // useState with a function: the function only runs on the first draw, to make the starting value.
   const [cursor, setCursor] = useState(() => ({ tile: middleOf(sea), shown: false }))
   return {
@@ -39,6 +39,6 @@ export function useSeaCursor(sea: Sea): SeaCursor {
 }
 
 /** The middle tile of the sea (rounded down). */
-function middleOf(sea: Sea): Tile {
+const middleOf = (sea: Sea): Tile => {
   return { x: Math.floor(sea.cols / 2), y: Math.floor(sea.rows / 2) }
 }

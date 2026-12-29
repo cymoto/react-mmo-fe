@@ -15,7 +15,7 @@ import { DEFENSE_PER_CR, HP_GROWTH_PER_CR, POWER_PER_CR } from '../../config/cha
 import type { EnemyStats } from './enemies'
 
 /** The enemy's stats at this CR (anything that isn't a whole number of 1 or more counts as CR 1). */
-export function atChallengeRating(stats: EnemyStats, challengeRating: number): EnemyStats {
+export const atChallengeRating = (stats: EnemyStats, challengeRating: number): EnemyStats => {
   const stepsAbove1 = isChallengeRating(challengeRating) ? challengeRating - 1 : 0
   if (stepsAbove1 === 0) return stats
   return {
@@ -30,21 +30,21 @@ export function atChallengeRating(stats: EnemyStats, challengeRating: number): E
 }
 
 /** True for a usable CR: a whole number of 1 or more (saves are plain data, so the rules check). */
-export function isChallengeRating(value: unknown): value is number {
+export const isChallengeRating = (value: unknown): value is number => {
   return typeof value === 'number' && Number.isInteger(value) && value >= 1
 }
 
 /** The CR 1 HP plus a share of it for each step above CR 1, rounded. */
-function grownHp(hp: number, steps: number): number {
+const grownHp = (hp: number, steps: number): number => {
   return Math.round(hp * (1 + HP_GROWTH_PER_CR * steps))
 }
 
 /** A kind of power the enemy has grows; one it doesn't have (0) stays 0. */
-function grownPower(power: number, steps: number): number {
+const grownPower = (power: number, steps: number): number => {
   return power > 0 ? power + POWER_PER_CR * steps : power
 }
 
 /** Defense or resistance, grown by a share per step, rounded down. */
-function grownDefense(defense: number, steps: number): number {
+const grownDefense = (defense: number, steps: number): number => {
   return defense + Math.floor(DEFENSE_PER_CR * steps)
 }

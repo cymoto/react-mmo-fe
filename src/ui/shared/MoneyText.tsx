@@ -6,7 +6,7 @@ import { MoneyIcon } from './MoneyIcon'
  * like "[gem] 3 sapphire [gem] 4 opal". It names the same tiers as formatMoney
  * (economy/money.ts); use formatMoney where only plain text fits, like a button's label.
  */
-export function MoneyText({ amount }: { amount: MoneyLike }) {
+export const MoneyText = ({ amount }: { amount: MoneyLike }) => {
   const tiers = nonZeroShownTiers(amount)
   if (tiers.length === 0) return <span className="money-text">0 copper</span>
   return (

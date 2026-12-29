@@ -61,7 +61,7 @@ const SMOKE = material('#8b8f99')
 const FIRE = '#f97316'
 const HOT = '#fde68a'
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   const b = pose.bob
   wheels(canvas, pose.rod)
   chassis(canvas, b)
@@ -76,7 +76,7 @@ export function draw(canvas, pose) {
 }
 
 /** Three big red wheels with dark hubs and brass spokes, and a brass rod joining them that turns with `rod`. */
-function wheels(canvas, rod) {
+const wheels = (canvas, rod) => {
   const centers = [11, 22, 33]
   for (const x of centers) {
     canvas.ellipse(x, 41, 5, 5, WHEEL)
@@ -90,12 +90,12 @@ function wheels(canvas, rod) {
 }
 
 /** The heavy iron frame the wheels hang from. */
-function chassis(canvas, b) {
+const chassis = (canvas, b) => {
   canvas.rect(3, 34 + b, 41, 36 + b, IRON)
 }
 
 /** The driver's cab at the back: maroon walls, a dark roof, and a glowing window with the doctor in goggles. */
-function cab(canvas, b) {
+const cab = (canvas, b) => {
   canvas.rect(2, 16 + b, 13, 34 + b, CAB)
   canvas.rect(1, 14 + b, 14, 16 + b, DARK_ARMOR)
   canvas.rect(5, 19 + b, 10, 24 + b, GLASS, { edge: false })
@@ -107,14 +107,14 @@ function cab(canvas, b) {
 }
 
 /** A tall black smokestack behind the turret, flared at the top. */
-function smokestack(canvas, b) {
+const smokestack = (canvas, b) => {
   canvas.rect(12, 8 + b, 15, 22 + b, IRON)
   canvas.rect(11, 6 + b, 16, 8 + b, IRON)
   canvas.dots([[12, 6 + b], [15, 6 + b]], tint('#2e323c', 0.4))
 }
 
 /** The armored boiler: grey plates, brass bands, a row of rivets, and the furnace's glowing grille at the front. */
-function boiler(canvas, b) {
+const boiler = (canvas, b) => {
   canvas.rect(13, 21 + b, 39, 34 + b, ARMOR)
   canvas.ellipse(39, 27.5 + b, 3, 6.5, DARK_ARMOR)
   for (const x of [20, 30]) canvas.rect(x, 21 + b, x + 1, 34 + b, BRASS, { edge: false })
@@ -125,13 +125,13 @@ function boiler(canvas, b) {
 }
 
 /** The wedge-shaped plough at the front, low to the ground. */
-function cowcatcher(canvas) {
+const cowcatcher = (canvas) => {
   canvas.polygon([[37, 36], [43, 36], [47, 46], [37, 46]], DARK_ARMOR)
   for (const x of [40, 43]) canvas.line([x, 37], [x + 1, 45], 1, IRON, { edge: false })
 }
 
 /** The flamethrower's nozzle sticking out of the boiler's front, with a flickering pilot flame. */
-function nozzle(canvas, b, pilot) {
+const nozzle = (canvas, b, pilot) => {
   canvas.rect(41, 32 + b, 45, 33 + b, BRASS)
   canvas.rect(45, 31 + b, 46, 34 + b, IRON)
   canvas.dots([[47, 32 + b]], FIRE)
@@ -143,7 +143,7 @@ function nozzle(canvas, b, pilot) {
  * brass band and a dark sight slit, and a long, thick cannon pointing forward,
  * slid back by `recoil`.
  */
-function turret(canvas, b, recoil) {
+const turret = (canvas, b, recoil) => {
   canvas.rect(16, 19 + b, 35, 22 + b, BRASS)
   canvas.line([30 - recoil, 14 + b], [42 - recoil, 12 + b], 5, IRON)
   canvas.rect(41 - recoil, 9 + b, 44 - recoil, 16 + b, BRASS)
@@ -154,7 +154,7 @@ function turret(canvas, b, recoil) {
 }
 
 /** The fire at the cannon's mouth: a small glow, the full blast, or the blast fading. */
-function muzzleFire(canvas, b, recoil, flash) {
+const muzzleFire = (canvas, b, recoil, flash) => {
   if (flash === 0) return
   const [x, y] = [46 - recoil, 12.5 + b]
   if (flash === 1) return canvas.ellipse(x, y, 1.5, 1.5, material(FIRE), { edge: false, flat: true })

@@ -34,7 +34,7 @@ import type { BattleUnit } from '../units'
  * nothing (no target), blow up (a powder keg),
  * fire its volley (Dr Warmachine), start the parry arrow game, or a plain hit.
  */
-export function carryOutPlan(battle: Battle, enemy: BattleUnit, plan: AiPlan, dice: SeededDice, notes: TurnNotes, enemiesLeft: string[]): Battle {
+export const carryOutPlan = (battle: Battle, enemy: BattleUnit, plan: AiPlan, dice: SeededDice, notes: TurnNotes, enemiesLeft: string[]): Battle => {
   if (plan.spell) return enemyCasts(battle, enemy, plan, dice)
   // The dragon breathes fire on everyone in the square instead of clawing one hero.
   if (plan.breath) return withChangesScene(battle, breatheFire(battle, enemy.id, plan.breath, dice, notes.shielded), enemy.id, BREATH_ACTION)
@@ -56,7 +56,7 @@ export function carryOutPlan(battle: Battle, enemy: BattleUnit, plan: AiPlan, di
 export const BREATH_ACTION = 'breathes fire'
 
 /** An enemy priest casts its spell (Heal) on the ally the AI picked, if it still can. */
-function enemyCasts(battle: Battle, caster: BattleUnit, plan: AiPlan, dice: SeededDice): Battle {
+const enemyCasts = (battle: Battle, caster: BattleUnit, plan: AiPlan, dice: SeededDice): Battle => {
   const spell = plan.spell!
   const target = findUnit(battle, plan.targetId!)!
   if (!canCast(caster, spell, target, battle.map)) return battle
@@ -64,20 +64,20 @@ function enemyCasts(battle: Battle, caster: BattleUnit, plan: AiPlan, dice: Seed
 }
 
 /** Pauses the enemy turn on the arrow game, before the hit lands. */
-function startParry(
+const startParry = (
   battle: Battle,
   attacker: BattleUnit,
   target: BattleUnit,
   dice: SeededDice,
   notes: TurnNotes,
   enemiesLeft: string[],
-): Battle {
+): Battle => {
   const parry = pendingParry(attacker, target, dice, notes, enemiesLeft)
   return addLog({ ...battle, parry }, `${attacker.name} attacks ${target.name}. Parry!`)
 }
 
 /** The paused attack, saved on the battle until the arrow game is answered. Rolls the arrows to press. */
-function pendingParry(attacker: BattleUnit, target: BattleUnit, dice: SeededDice, notes: TurnNotes, enemiesLeft: string[]): PendingParry {
+const pendingParry = (attacker: BattleUnit, target: BattleUnit, dice: SeededDice, notes: TurnNotes, enemiesLeft: string[]): PendingParry => {
   // Copy only the two turn notes: the notes passed in can be a whole earlier PendingParry, whose
   // attacker, arrows and queue must not carry over into this new one.
   return { attackerId: attacker.id, targetId: target.id, arrows: rollParryArrows(dice), enemiesLeft, slow: notes.slow, shielded: notes.shielded }

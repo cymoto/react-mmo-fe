@@ -81,12 +81,12 @@ export const POSES = {
  * attack row, and cast (a hero holding any weapon can still cast a spell).
  * Its other attack rows stay empty, so a sword has no shooting frames.
  */
-export function weaponRows(attackRow = 'swing') {
+export const weaponRows = (attackRow = 'swing') => {
   return ROWS.filter((row) => row === 'idle' || row === 'walk' || row === 'cast' || row === attackRow)
 }
 
 /** Where a pose's head, shoulders and hips are (they move with bob). */
-export function joints(pose) {
+export const joints = (pose) => {
   const b = pose.bob
   return {
     head: [24, 13 + b],
@@ -98,24 +98,24 @@ export function joints(pose) {
 }
 
 /** A point partway from a to b, for elbows and knees, pushed out a little so limbs bend. */
-export function bend(a, b, push) {
+export const bend = (a, b, push) => {
   return [(a[0] + b[0]) / 2 + push[0], (a[1] + b[1]) / 2 + push[1]]
 }
 
 
 /** A material a little lighter (amount > 0) or darker (amount < 0). */
-export function tintMat(mat, amount) {
+export const tintMat = (mat, amount) => {
   return material(tint(mat.base, amount))
 }
 
 /** A direction made one pixel long. */
-export function unit([x, y]) {
+export const unit = ([x, y]) => {
   const length = Math.hypot(x, y) || 1
   return [x / length, y / length]
 }
 
 /** A one-pixel string between two points. */
-export function stringLine(canvas, [x0, y0], [x1, y1]) {
+export const stringLine = (canvas, [x0, y0], [x1, y1]) => {
   const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))
   for (let i = 0; i <= steps; i++) canvas.set(Math.round(x0 + ((x1 - x0) * i) / steps), Math.round(y0 + ((y1 - y0) * i) / steps), '#e8e2d0')
 }

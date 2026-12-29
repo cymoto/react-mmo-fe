@@ -8,7 +8,7 @@ import { makeTestOffer } from './testOffer'
 const HOUR = 60 * 60 * 1000
 
 /** A new game with two unread offers in the inbox and plenty of copper. */
-function gameWithTwoOffers(): GameState {
+const gameWithTwoOffers = (): GameState => {
   const game = { ...createNewGame(0, 1), copper: 5000n }
   return { ...game, mail: { ...game.mail, letters: [makeTestOffer({ id: 'm1' }), makeTestOffer({ id: 'm2' })] } }
 }

@@ -19,7 +19,7 @@ import { runBattleCommand } from '../quests/battleStop'
 import { boardingFightCommand } from '../port/navalFightBattles'
 
 /** Returns the state after the action. The state passed in is never changed. */
-export function applyAction(state: GameState, action: Action): GameState {
+export const applyAction = (state: GameState, action: Action): GameState => {
   // Grid battle commands all go the same way (see applyBattleAction below).
   if (isBattleAction(action)) return applyBattleAction(state, action)
   const rule = ruleFor(action)
@@ -39,7 +39,7 @@ export function applyAction(state: GameState, action: Action): GameState {
  * result is put back (see runBattleCommand in quests/battleStop.ts and
  * runFightCommand in map/raids/fightBattles.ts).
  */
-function applyBattleAction(state: GameState, action: BattleAction): GameState {
+const applyBattleAction = (state: GameState, action: BattleAction): GameState => {
   const command = battleCommandOf(action)
   return command ? runOnTarget(state, action, command) : state
 }
@@ -48,7 +48,7 @@ function applyBattleAction(state: GameState, action: BattleAction): GameState {
  * Runs the command on a naval fight's boarding battle if the action names one, else on a garrison
  * fight's battle if it names a fight (a string), otherwise on the quest's.
  */
-function runOnTarget(state: GameState, target: BattleTarget, command: BattleCommand): GameState {
+const runOnTarget = (state: GameState, target: BattleTarget, command: BattleCommand): GameState => {
   if (typeof target.boarding === 'string') return boardingFightCommand(state, target.boarding, command)
   if (typeof target.fight === 'string') return runFightCommand(state, target.fight, command)
   return runBattleCommand(state, String(target.quest ?? ''), command)

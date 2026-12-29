@@ -4,7 +4,7 @@ import type { Game } from '../useGame'
 import { WalletLine } from '../shared/WalletLine'
 
 /** The magic academy: teach spells to adventurers. (Miracles are taught at the temple.) */
-export function MagicAcademyScreen({ game }: { game: Game }) {
+export const MagicAcademyScreen = ({ game }: { game: Game }) => {
   return (
     <section className="panel" aria-labelledby="academy-title">
       <h2 id="academy-title">Magic Academy</h2>

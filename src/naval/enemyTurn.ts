@@ -21,7 +21,7 @@ import type { Broadside } from './ships'
  * The enemy ships with these ids take their turns, in order (every enemy ship, if no list is
  * given), until the battle ends or one of them boards: then the rest wait on the boarding.
  */
-export function runEnemyTurn(battle: NavalBattle, dice: SeededDice, queue: readonly string[] = shipsOf(battle, 'enemy').map((ship) => ship.id)): NavalBattle {
+export const runEnemyTurn = (battle: NavalBattle, dice: SeededDice, queue: readonly string[] = shipsOf(battle, 'enemy').map((ship) => ship.id)): NavalBattle => {
   let next = battle
   for (let index = 0; index < queue.length; index++) {
     const ship = findShip(next, queue[index])
@@ -34,12 +34,12 @@ export function runEnemyTurn(battle: NavalBattle, dice: SeededDice, queue: reado
 }
 
 /** The battle with the enemy ships still to act written on its boarding, for when the fight on deck is over. */
-function withShipsLeft(battle: NavalBattle, shipsLeft: string[]): NavalBattle {
+const withShipsLeft = (battle: NavalBattle, shipsLeft: string[]): NavalBattle => {
   return battle.boarding ? { ...battle, boarding: { ...battle.boarding, enemyShipsLeft: shipsLeft } } : battle
 }
 
 /** One enemy ship's turn: sail and fire, again and again, until a round changes nothing (or the battle ends). */
-function takeShipTurn(battle: NavalBattle, shipId: string, dice: SeededDice): NavalBattle {
+const takeShipTurn = (battle: NavalBattle, shipId: string, dice: SeededDice): NavalBattle => {
   let next = battle
   for (let round = 0; round < AI_MAX_ROUNDS; round++) {
     const before = next
@@ -50,7 +50,7 @@ function takeShipTurn(battle: NavalBattle, shipId: string, dice: SeededDice): Na
 }
 
 /** One round: sail to the best place, fire each broadside that bears, then board or fire the rifles. */
-function sailThenFire(battle: NavalBattle, shipId: string, dice: SeededDice): NavalBattle {
+const sailThenFire = (battle: NavalBattle, shipId: string, dice: SeededDice): NavalBattle => {
   const ship = findShip(battle, shipId)
   if (!ship || !canStillAct(battle, ship)) return battle
   let next = sailBestCourse(battle, ship)

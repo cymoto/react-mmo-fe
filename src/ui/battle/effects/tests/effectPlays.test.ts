@@ -5,7 +5,7 @@ import { playsFor } from '../effectPlays'
 import { past, type Spots } from '../effectSpots'
 
 /** An arrow flying straight at one target that doesn't dodge, unless a test says otherwise. */
-function plan(overrides: Partial<EffectPlan> = {}): EffectPlan {
+const plan = (overrides: Partial<EffectPlan> = {}): EffectPlan => {
   return {
     effect: 'arrow',
     motion: 'travel',

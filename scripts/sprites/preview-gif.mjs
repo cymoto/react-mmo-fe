@@ -15,12 +15,12 @@ const GAP = 6
 const BACKGROUND = '#0b1514'
 
 /** Frame `c` of a sheet's row `r`, as a grid of colours. */
-function cut(canvas, r, c) {
+const cut = (canvas, r, c) => {
   return Array.from({ length: FRAME }, (_, y) => Array.from({ length: FRAME }, (_, x) => canvas.pixels[r * FRAME + y]?.[c * FRAME + x] ?? null))
 }
 
 /** Stacks frames: later ones cover earlier ones. */
-function stack(...layers) {
+const stack = (...layers) => {
   return Array.from({ length: FRAME }, (_, y) => Array.from({ length: FRAME }, (_, x) => layers.reduce((color, layer) => layer[y][x] ?? color, null)))
 }
 
@@ -29,7 +29,7 @@ function stack(...layers) {
  * weapon, playing that weapon's own attack row and then idle; enemies get
  * lines of their own, each playing idle then attack.
  */
-export function writePreview({ sheets, weapons }) {
+export const writePreview = ({ sheets, weapons }) => {
   mkdirSync(PREVIEW_DIR, { recursive: true })
   const armorIds = Object.keys(sheets.armor)
   const weaponIds = weapons.map((w) => w.id)
@@ -51,14 +51,14 @@ export function writePreview({ sheets, weapons }) {
 }
 
 /** The list cut into pieces of `size` (the last one may be shorter). */
-function chunks(list, size) {
+const chunks = (list, size) => {
   const out = []
   for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size))
   return out
 }
 
 /** Lines of frames as one big grid of colours, each frame scaled up SCALE times with a gap between. */
-function grid(lines) {
+const grid = (lines) => {
   const cell = FRAME * SCALE + GAP
   const width = Math.max(...lines.map((line) => line.length)) * cell
   const height = lines.length * cell
@@ -73,6 +73,6 @@ function grid(lines) {
 }
 
 /** The grid with every see-through pixel filled with the dark background colour. */
-function withBackground(pixels) {
+const withBackground = (pixels) => {
   return pixels.map((line) => line.map((color) => color ?? BACKGROUND))
 }

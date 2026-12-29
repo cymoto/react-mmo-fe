@@ -23,7 +23,7 @@ import { choiceOdds, type ChoiceOdds } from './story/odds'
  * Nothing changes if it's another quest, a choice was already made, the
  * battle is on, or there's no choice with that number.
  */
-export function pickChoice(state: GameState, action: PickChoiceAction): GameState {
+export const pickChoice = (state: GameState, action: PickChoiceAction): GameState => {
   const quest = state.activeQuest
   if (!quest || quest.id !== action.quest || quest.outcome !== null || quest.battle) return state
   const choice = quest.event.choices[action.choice]
@@ -41,14 +41,14 @@ export function pickChoice(state: GameState, action: PickChoiceAction): GameStat
  * badly hurt): the event's aftermath line as the party moves on, or nothing when it has none.
  * If your own character has fallen, the party doesn't move on: "<name> has fallen. The quest has failed." ends it instead.
  */
-function endingLines(run: StoryRun, state: GameState, quest: ActiveQuest): string[] {
+const endingLines = (run: StoryRun, state: GameState, quest: ActiveQuest): string[] => {
   const you = playerHero(state)
   if (you && playerHeroFell(run, you.id)) return [questFailedLine(you.name)]
   return quest.event.aftermath ? [quest.event.aftermath] : []
 }
 
 /** "Mira is badly hurt." for each party member still standing with a quarter of their HP or less. */
-export function badlyHurtLines(run: StoryRun, state: GameState): string[] {
+export const badlyHurtLines = (run: StoryRun, state: GameState): string[] => {
   // flatMap lets each member give zero or one line, all in one list.
   return run.party.flatMap((id) => {
     const adventurer = findAdventurer(state.adventurers, id)
@@ -63,7 +63,7 @@ export function badlyHurtLines(run: StoryRun, state: GameState): string[] {
  * for the screen to show beside it. Null when the choice always goes the same way.
  * It only reads: the dice it uses are a throwaway copy, so the game doesn't change.
  */
-export function choiceOddsAt(state: GameState, choiceIndex: number): ChoiceOdds | null {
+export const choiceOddsAt = (state: GameState, choiceIndex: number): ChoiceOdds | null => {
   const quest = state.activeQuest
   const choice = quest?.event.choices[choiceIndex]
   return quest && choice ? choiceOdds(choice, storyContextFor(quest, state)) : null

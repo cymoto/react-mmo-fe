@@ -17,22 +17,22 @@ export type Path = Tile[]
 export type TileScore = (tile: Tile) => number
 
 /** Every walk the unit can make this turn (including standing still). */
-export function walkablePaths(battle: Battle, unit: BattleUnit, moveRange: number): Path[] {
+export const walkablePaths = (battle: Battle, unit: BattleUnit, moveRange: number): Path[] => {
   return [...moveTargets(battle, unit, moveRange).values()]
 }
 
 /** Where a walk stops. */
-export function endOf(path: Path): Tile {
+export const endOf = (path: Path): Tile => {
   return path[path.length - 1]
 }
 
 /** Every tile the unit can stop on this turn (including where it stands). */
-export function walkableTiles(battle: Battle, unit: BattleUnit, moveRange: number): Tile[] {
+export const walkableTiles = (battle: Battle, unit: BattleUnit, moveRange: number): Tile[] => {
   return walkablePaths(battle, unit, moveRange).map(endOf)
 }
 
 /** The path whose end tile scores lowest. On a tie, the one with fewer steps (then the first one found). */
-export function bestPath(paths: Path[], score: TileScore): Path {
+export const bestPath = (paths: Path[], score: TileScore): Path => {
   return paths.reduce((best, path) => {
     const difference = compareNumbers(score(endOf(path)), score(endOf(best)))
     const scoresLower = difference < 0
@@ -46,13 +46,13 @@ export function bestPath(paths: Path[], score: TileScore): Path {
  * Our "best" is always the lowest score, so the minus sign turns
  * "most steps away" into "lowest score".
  */
-export function furthestFromPlayers(battle: Battle): TileScore {
+export const furthestFromPlayers = (battle: Battle): TileScore => {
   const stepsToNearest = nearestPlayerCounter(battle)
   return (tile) => -stepsToNearest(tile)
 }
 
 /** Of these tiles, the one furthest from every adventurer (the first one on a tie, however long the walk). */
-export function safestTile(battle: Battle, tiles: Tile[]): Tile {
+export const safestTile = (battle: Battle, tiles: Tile[]): Tile => {
   const danger = furthestFromPlayers(battle)
   return tiles.reduce((best, tile) => (compareNumbers(danger(tile), danger(best)) < 0 ? tile : best))
 }

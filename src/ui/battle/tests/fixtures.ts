@@ -6,7 +6,7 @@ import type { Battle } from '../../../battle/battleState'
 import type { BattleUnit } from '../../../battle/units'
 
 /** A plain adventurer standing at 0,0 who hasn't moved or acted. */
-export function testUnit(overrides: Partial<BattleUnit> = {}): BattleUnit {
+export const testUnit = (overrides: Partial<BattleUnit> = {}): BattleUnit => {
   return {
     id: 'a1',
     side: 'party',
@@ -49,12 +49,12 @@ export function testUnit(overrides: Partial<BattleUnit> = {}): BattleUnit {
 }
 
 /** An enemy, like testUnit but on the other side. */
-export function testEnemy(overrides: Partial<BattleUnit> = {}): BattleUnit {
+export const testEnemy = (overrides: Partial<BattleUnit> = {}): BattleUnit => {
   return testUnit({ id: 'e1', side: 'enemy', name: 'Skeleton', kind: 'skeleton', ...overrides })
 }
 
 /** An open 8 by 6 battle with these units, still being fought, with plenty of supplies. */
-export function testBattle(units: BattleUnit[], overrides: Partial<Battle> = {}): Battle {
+export const testBattle = (units: BattleUnit[], overrides: Partial<Battle> = {}): Battle => {
   return {
     map: { cols: 8, rows: 6, walls: [], lakes: [], forests: [] },
     units,

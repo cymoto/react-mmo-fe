@@ -52,7 +52,7 @@ import { walkAndRemember } from './enemyWalk'
 export { hasHeadStart, type TurnNotes }
 
 /** The whole enemy turn: lost to a head start, or every standing enemy acts in turn order. */
-export function runEnemyPhase(battle: Battle, dice: SeededDice): Battle {
+export const runEnemyPhase = (battle: Battle, dice: SeededDice): Battle => {
   if (battle.result !== 'fighting') return battle
   const isFirst = battle.enemyPhasesDone === 0
   const counted = { ...battle, enemyPhasesDone: battle.enemyPhasesDone + 1 }
@@ -64,7 +64,7 @@ export function runEnemyPhase(battle: Battle, dice: SeededDice): Battle {
 }
 
 /** The ids of the standing enemies, in the order they act on their turn. The screen shows it too. */
-export function enemyTurnOrder(battle: Battle): string[] {
+export const enemyTurnOrder = (battle: Battle): string[] => {
   return livingUnits(battle, 'enemy').map((enemy) => enemy.id)
 }
 
@@ -73,7 +73,7 @@ export function enemyTurnOrder(battle: Battle): string[] {
  * someone who can parry, the turn pauses there (battle.parry is set) and the
  * rest wait; answering the arrow game carries on with them (see answerParry in endTurn.ts).
  */
-export function enemiesAct(battle: Battle, queue: readonly string[], notes: TurnNotes, dice: SeededDice): Battle {
+export const enemiesAct = (battle: Battle, queue: readonly string[], notes: TurnNotes, dice: SeededDice): Battle => {
   let current = battle
   for (let index = 0; index < queue.length; index++) {
     if (current.result !== 'fighting') break
@@ -92,7 +92,7 @@ export function enemiesAct(battle: Battle, queue: readonly string[], notes: Turn
  * One enemy does what its AI decided: walk, remember its mode, raise the dead (the lich),
  * then heal, hit, or wait for a parry. (With a potion and a badly hurt ally beside it, it uses the potion first.)
  */
-function enemyAct(battle: Battle, enemyId: string, dice: SeededDice, notes: TurnNotes, enemiesLeft: string[]): Battle {
+const enemyAct = (battle: Battle, enemyId: string, dice: SeededDice, notes: TurnNotes, enemiesLeft: string[]): Battle => {
   if (findUnit(battle, enemyId)!.hp <= 0) return battle
   // A pirate rifleman may use a potion on a badly hurt ally beside it (or itself), then carries on.
   const healed = enemyUsesPotion(regenerateFirst(battle, enemyId), enemyId)
@@ -106,7 +106,7 @@ function enemyAct(battle: Battle, enemyId: string, dice: SeededDice, notes: Turn
 }
 
 /** What the enemy did this turn, for the rest rules: walked off its tile, and hit or cast at someone. */
-function deedsOf(before: BattleUnit, plan: AiPlan): TurnDeeds {
+const deedsOf = (before: BattleUnit, plan: AiPlan): TurnDeeds => {
   return { walked: !sameTile(plan.moveTo, before.tile), attacked: Boolean(plan.targetId || plan.spell) }
 }
 
@@ -117,7 +117,7 @@ function deedsOf(before: BattleUnit, plan: AiPlan): TurnDeeds {
  * Each comes with a fight scene so the board shows the "+HP".
  * Not while the turn is paused on a parry or once the battle is over.
  */
-function restAtTurnEnd(battle: Battle, enemyId: string, deeds: TurnDeeds): Battle {
+const restAtTurnEnd = (battle: Battle, enemyId: string, deeds: TurnDeeds): Battle => {
   if (battle.parry || battle.result !== 'fighting') return battle
   if (canRestInPlace(findUnit(battle, enemyId)!, deeds)) {
     return withChangesScene(battle, restInPlace(battle, enemyId, deeds), enemyId, 'rests', [], true)
@@ -126,7 +126,7 @@ function restAtTurnEnd(battle: Battle, enemyId: string, deeds: TurnDeeds): Battl
 }
 
 /** A bog slime heals a little before it does anything else (with a fight scene, as it's its own target). */
-function regenerateFirst(battle: Battle, enemyId: string): Battle {
+const regenerateFirst = (battle: Battle, enemyId: string): Battle => {
   return withChangesScene(battle, regenerate(battle, enemyId), enemyId, 'regenerates', [], true)
 }
 
@@ -134,7 +134,7 @@ function regenerateFirst(battle: Battle, enemyId: string): Battle {
  * How far the enemy walks this turn: 1 less when the fight started "slow", but the slow
  * never takes away its last tile. An enemy that can't walk at all (0) still can't.
  */
-function slowedMoveRange(enemy: BattleUnit, notes: TurnNotes): number {
+const slowedMoveRange = (enemy: BattleUnit, notes: TurnNotes): number => {
   const cut = notes.slow && enemy.moveRange > 1 ? 1 : 0
   return enemy.moveRange - cut
 }

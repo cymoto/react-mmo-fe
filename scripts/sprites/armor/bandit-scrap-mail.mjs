@@ -16,7 +16,7 @@ export const id = 'bandit-scrap-mail'
 // The same colours as its still picture (scripts/draw-armor-art.mjs).
 const LOOK = look('#9a6a4a', '#6a5040', { steel: '#6a6a72', eyes: '#f08a5a', gem: '#b05a3a' })
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   drawSuit(canvas, pose, LOOK, {
     head: (c, at) => potHelmAndFur(c, at, LOOK),
     chestDetails: (c, p) => belt(c, p.bob, material('#3a2a20'), LOOK.steel),

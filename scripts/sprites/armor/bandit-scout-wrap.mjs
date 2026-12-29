@@ -18,7 +18,7 @@ export const id = 'bandit-scout-wrap'
 const LOOK = look('#4f6b3a', '#a89470', { eyes: '#e8f0a0', gem: '#8a6a48' })
 const WRAPS = material('#8a6a48')
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   drawSuit(canvas, pose, LOOK, {
     head: (c, at) => raggedHood(c, at, LOOK),
     chestDetails: quiverStrapAndHem,
@@ -29,7 +29,7 @@ export function draw(canvas, pose) {
 }
 
 /** The quiver strap from the front shoulder down to the back hip, and a torn, jagged hem at the waist. */
-function quiverStrapAndHem(canvas, pose) {
+const quiverStrapAndHem = (canvas, pose) => {
   const b = pose.bob
   canvas.line([28, 23 + b], [19, 33 + b], 1.5, material('#5a3a22'), { edge: false })
   for (const x of [19, 22, 25, 28]) canvas.dots([[x, 35 + b], [x + 1, 35 + b], [x, 36 + b]], LOOK.main.shade)

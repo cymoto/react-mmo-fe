@@ -8,7 +8,7 @@ const hero = testUnit({ tile: { x: 0, y: 0 } })
 const enemy = testEnemy({ tile: { x: 1, y: 0 } })
 
 /** A click context on a battle with the hero and the enemy, idle unless a test says otherwise. */
-function context(overrides: Partial<ClickContext> = {}, battle: Battle = testBattle([hero, enemy])): ClickContext {
+const context = (overrides: Partial<ClickContext> = {}, battle: Battle = testBattle([hero, enemy])): ClickContext => {
   return { battle, mode: { kind: 'idle' }, selected: undefined, reachable: new Map(), targets: new Set(), aiming: null, ...overrides }
 }
 

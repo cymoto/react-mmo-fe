@@ -16,7 +16,7 @@ import type { MoneyTierId } from '../../config/money'
 import type { ItemId } from '../../items/items'
 
 /** A gem tier's picture, like /art/money/sapphire.svg (drawn by scripts/draw-money-art.mjs). Coins have no picture: they're CSS dots. */
-export function gemArt(id: MoneyTierId): string {
+export const gemArt = (id: MoneyTierId): string => {
   return `/art/money/${id}.svg`
 }
 
@@ -26,52 +26,52 @@ export function gemArt(id: MoneyTierId): string {
  * - Copper keeps the plain name: /art/gear/dagger.svg
  * - every other tier sits in tiers/, named like the item's id: /art/gear/tiers/dagger@sapphire.svg
  */
-export function gearArt(id: GearId): string {
+export const gearArt = (id: GearId): string => {
   const tier = splitTier(id)?.tier ?? 'copper'
   return tier === 'copper' ? `/art/gear/${id}.svg` : `/art/gear/tiers/${id}.svg`
 }
 
 /** An amulet's shop picture, like /art/gear/amulet-gold.svg (drawn by scripts/draw-amulet-art.mjs). Amulets have no battle sprite. */
-export function amuletArt(tier: AmuletTier): string {
+export const amuletArt = (tier: AmuletTier): string => {
   return `/art/gear/amulet-${tier}.svg`
 }
 
 /** A usable item's picture, like /art/items/potion.svg (drawn by scripts/draw-gear-art.mjs from scripts/gear-art/items.mjs). */
-export function itemArt(item: ItemId): string {
+export const itemArt = (item: ItemId): string => {
   return `/art/items/${item}.svg`
 }
 
 /** A bandit armor's still picture (bandit armor is never sold, so it isn't in gear/). */
-export function banditArmorArt(id: BanditArmorId): string {
+export const banditArmorArt = (id: BanditArmorId): string => {
   return `/art/bandit-armor/${id}.svg`
 }
 
 /** A troop outfit's still picture, like the pirate's garb (never sold either, so it has a folder of its own). */
-export function troopOutfitArt(id: TroopOutfitId): string {
+export const troopOutfitArt = (id: TroopOutfitId): string => {
   return `/art/troop-outfits/${id}.svg`
 }
 
 /** A quest event's picture, by the image name in src/quests/story/data/events.json (like "wolves"). */
-export function eventArt(image: string): string {
+export const eventArt = (image: string): string => {
   return `/art/events/${image}.png`
 }
 
-export function spellArt(id: SpellId): string {
+export const spellArt = (id: SpellId): string => {
   return `/art/spells/${id}.svg`
 }
 
 /** An enemy's own picture, by its kind ("skeleton", or "boss"). */
-export function enemyArt(kind: string): string {
+export const enemyArt = (kind: string): string => {
   return `/art/enemies/${kind}.svg`
 }
 
 /** The picture of the convoy's cart or a gate door (drawn by scripts/draw-fight-art.mjs). */
-export function structureArt(kind: StructureKind): string {
+export const structureArt = (kind: StructureKind): string => {
   return `/art/structures/${kind}.svg`
 }
 
 /** The weapon drawn beside an enemy, or null for a monster with none (see weaponArt in src/config/enemies.ts). */
-export function enemyWeaponArt(kind: string): string | null {
+export const enemyWeaponArt = (kind: string): string | null => {
   const path = kind === 'boss' ? BOSS_WEAPON_ART : (ENEMIES[kind]?.weaponArt ?? null)
   return path ? `/art/${path}.svg` : null
 }

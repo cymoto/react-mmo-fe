@@ -31,7 +31,7 @@ export const GEAR_IDS = Object.keys(GEAR) as BaseGearId[]
 export const EQUIP_SLOTS: readonly EquipSlot[] = ['weapon', 'armor']
 
 /** True if the text is the name of a slot. Actions come in as plain data, so the rules check. */
-export function isEquipSlot(slot: string): slot is EquipSlot {
+export const isEquipSlot = (slot: string): slot is EquipSlot => {
   return (EQUIP_SLOTS as readonly string[]).includes(slot)
 }
 
@@ -40,39 +40,39 @@ export function isEquipSlot(slot: string): slot is EquipSlot {
  * "short-sword" or "short-sword@gold" (but not "wooden-club@gold": clubs are
  * Copper only). Actions come in as plain data, so the rules check.
  */
-export function isGearId(id: string): id is GearId {
+export const isGearId = (id: string): id is GearId => {
   const parts = splitTier(id)
   return parts !== null && parts.base in GEAR && tiersOf(parts.base).includes(parts.tier)
 }
 
 /** Looks up an item's details in its tier (see withTier in gearTiers.ts). */
-export function gearInfo(id: GearId): GearInfo {
+export const gearInfo = (id: GearId): GearInfo => {
   const { base, tier } = splitTier(id) ?? { base: id, tier: 'copper' }
   return withTier(GEAR[base as BaseGearId] as GearInfo, tier)
 }
 
 /** The item's price in copper, as Money (a BigInt), since a high tier costs more than a number can hold. */
-export function gearPrice(id: GearId): Money {
+export const gearPrice = (id: GearId): Money => {
   return toMoney(gearInfo(id).price)
 }
 
 /** The item's plain id, without its tier: "plate-armor@sapphire" is "plate-armor". */
-export function baseGearId(id: GearId): BaseGearId {
+export const baseGearId = (id: GearId): BaseGearId => {
   return (splitTier(id)?.base ?? id) as BaseGearId
 }
 
 /** The item's tier: "plate-armor@sapphire" is Sapphire, and a plain id is Copper. */
-export function gearTier(id: GearId): GearTierId {
+export const gearTier = (id: GearId): GearTierId => {
   return splitTier(id)?.tier ?? 'copper'
 }
 
 /** The id of an item in a tier, like ('plate-armor', 'sapphire') to "plate-armor@sapphire". */
-export function gearInTier(base: BaseGearId, tier: GearTierId): GearId {
+export const gearInTier = (base: BaseGearId, tier: GearTierId): GearId => {
   return tieredGearId(base, tier) as GearId
 }
 
 /** The items (by plain id) that come in this tier, as that tier's ids. Clubs only show up for Copper. */
-export function itemsInTier(bases: readonly BaseGearId[], tier: GearTierId): GearId[] {
+export const itemsInTier = (bases: readonly BaseGearId[], tier: GearTierId): GearId[] => {
   return bases.filter((base) => tiersOf(base).includes(tier)).map((base) => gearInTier(base, tier))
 }
 
@@ -80,11 +80,11 @@ export function itemsInTier(bases: readonly BaseGearId[], tier: GearTierId): Gea
  * True if every stat the item needs is high enough on this adventurer: their own stats
  * plus their amulet's points (but not what robes raise or armor takes away).
  */
-export function meetsNeeds(adventurer: Adventurer, id: GearId): boolean {
+export const meetsNeeds = (adventurer: Adventurer, id: GearId): boolean => {
   return meetsStatNeeds(statsWithAmulet(adventurer), gearInfo(id).needs)
 }
 
 /** How much Agility armor of this weight takes away while worn. */
-export function armorAgilityCost(weight: ArmorWeight): number {
+export const armorAgilityCost = (weight: ArmorWeight): number => {
   return ARMOR_WEIGHTS[weight].agilityCost
 }

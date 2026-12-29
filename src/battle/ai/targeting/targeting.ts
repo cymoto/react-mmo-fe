@@ -51,6 +51,20 @@ const easiestKillFirst: TargetRanking = (a, b) => compareNumbers(huntScore(a), h
 const strongestCasterFirst: TargetRanking = (a, b) => magicPower(b) - magicPower(a)
 
 /**
+ * How hard an adventurer is to kill, for a hunter: lower is easier.
+ * It's the HP they have left (never below 0) plus HUNTER_DEFENSE_WEIGHT for
+ * each point of defense (Toughness plus armor), so low HP and low Toughness both count.
+ */
+export const huntScore = (unit: BattleUnit): number => {
+  return Math.max(0, unit.hp) + HUNTER_DEFENSE_WEIGHT * unit.defense
+}
+
+/** How dangerous an adventurer's spells and miracles are. */
+const magicPower = (unit: BattleUnit): number => {
+  return unit.spellPower + unit.miraclePower
+}
+
+/**
  * The tags that change who an enemy goes after, and how each ranks adventurers.
  * Each is a function of the battle, because some rankings (the biggest group) look at where everyone stands.
  */
@@ -65,7 +79,7 @@ const TARGET_RANKINGS: Partial<Record<AiTag, (battle: Battle) => TargetRanking>>
 const cartFirst: TargetRanking = (a, b) => Number(isCart(b)) - Number(isCart(a))
 
 /** The adventurer (or cart, or door) this enemy goes after, or undefined if none are left. */
-export function chooseTarget(battle: Battle, unit: BattleUnit): BattleUnit | undefined {
+export const chooseTarget = (battle: Battle, unit: BattleUnit): BattleUnit | undefined => {
   const pathSteps = pathStepsTo(battle, unit)
   const bestTargetFirst = inOrder(targetRankings(battle, unit, pathSteps))
   return [...candidates(battle, pathSteps)].sort(bestTargetFirst)[0]
@@ -76,7 +90,7 @@ export function chooseTarget(battle: Battle, unit: BattleUnit): BattleUnit | und
  * own targeting tags, then the nearest by path, then the nearest around the
  * walls alone, then the one with the least HP.
  */
-function targetRankings(battle: Battle, unit: BattleUnit, pathSteps: PathSteps): TargetRanking[] {
+const targetRankings = (battle: Battle, unit: BattleUnit, pathSteps: PathSteps): TargetRanking[] => {
   return [cartFirst, ...tagRankings(battle, unit), nearestByPath(pathSteps), nearestByWalls(battle, unit), leastHpFirst]
 }
 
@@ -86,7 +100,7 @@ function targetRankings(battle: Battle, unit: BattleUnit, pathSteps: PathSteps):
  * 2. if none, the doors it has a path to (to break in),
  * 3. if none, every adventurer and the cart (it edges toward them around the walls).
  */
-function candidates(battle: Battle, pathSteps: PathSteps): BattleUnit[] {
+const candidates = (battle: Battle, pathSteps: PathSteps): BattleUnit[] => {
   const reachable = (targets: BattleUnit[]) => targets.filter((target) => hasPath(pathSteps, target))
   const cartAndPeople = livingCartsAndPlayers(battle)
   const choicesInOrder = [reachable(cartAndPeople), reachable(livingDoors(battle)), cartAndPeople]
@@ -94,45 +108,31 @@ function candidates(battle: Battle, pathSteps: PathSteps): BattleUnit[] {
 }
 
 /** True if the enemy has some path to a tile it can hit this target from. */
-function hasPath(pathSteps: PathSteps, target: BattleUnit): boolean {
+const hasPath = (pathSteps: PathSteps, target: BattleUnit): boolean => {
   return pathSteps.get(target.id)! < Infinity
 }
 
 /** For each possible target (the cart, the adventurers and the doors), the steps this unit needs to walk before it can hit it. */
-function pathStepsTo(battle: Battle, unit: BattleUnit): PathSteps {
+const pathStepsTo = (battle: Battle, unit: BattleUnit): PathSteps => {
   const targets = [...livingCartsAndPlayers(battle), ...livingDoors(battle)]
   return new Map(targets.map((target) => [target.id, stepsToHitFromHere(battle, unit, target)]))
 }
 
 /** Nearest first, by the real path (around walls and units) to a tile it can hit them from. */
-function nearestByPath(pathSteps: PathSteps): TargetRanking {
+const nearestByPath = (pathSteps: PathSteps): TargetRanking => {
   return (a, b) => compareNumbers(pathSteps.get(a.id)!, pathSteps.get(b.id)!)
 }
 
 /** Nearest first, by steps around walls only, ignoring units: a tie-breaker for when nobody can be reached. */
-function nearestByWalls(battle: Battle, unit: BattleUnit): TargetRanking {
+const nearestByWalls = (battle: Battle, unit: BattleUnit): TargetRanking => {
   const wallSteps = stepCounter(battle, unit.tile)
   return (a, b) => compareNumbers(wallSteps(a.tile), wallSteps(b.tile))
 }
 
 /** The rankings from this unit's targeting tags, in the order the tags are listed. Tags that don't change targeting are skipped. */
-function tagRankings(battle: Battle, unit: BattleUnit): TargetRanking[] {
+const tagRankings = (battle: Battle, unit: BattleUnit): TargetRanking[] => {
   return brainOf(unit).tags.flatMap((tag) => {
     const ranking = TARGET_RANKINGS[tag]
     return ranking ? [ranking(battle)] : []
   })
-}
-
-/**
- * How hard an adventurer is to kill, for a hunter: lower is easier.
- * It's the HP they have left (never below 0) plus HUNTER_DEFENSE_WEIGHT for
- * each point of defense (Toughness plus armor), so low HP and low Toughness both count.
- */
-export function huntScore(unit: BattleUnit): number {
-  return Math.max(0, unit.hp) + HUNTER_DEFENSE_WEIGHT * unit.defense
-}
-
-/** How dangerous an adventurer's spells and miracles are. */
-function magicPower(unit: BattleUnit): number {
-  return unit.spellPower + unit.miraclePower
 }

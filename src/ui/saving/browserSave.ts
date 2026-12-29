@@ -12,12 +12,12 @@ import { readSave, writeSave } from '../../core/saving/saveFormat'
 const SAVE_KEY = 'idle-save'
 
 /** Loads the saved game, or null if there is none (or it can't be read). */
-export function loadFromBrowser(): GameState | null {
+export const loadFromBrowser = (): GameState | null => {
   const text = localStorage.getItem(SAVE_KEY)
   return text === null ? null : readSave(text)
 }
 
 /** Stores the game in this browser, replacing the old save. */
-export function saveToBrowser(state: GameState): void {
+export const saveToBrowser = (state: GameState): void => {
   localStorage.setItem(SAVE_KEY, writeSave(state))
 }

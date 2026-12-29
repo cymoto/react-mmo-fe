@@ -14,7 +14,7 @@ import type { SpellLine } from './unitInfo'
  * usableSpells in spells.ts), so a learned spell missing from it is one
  * their Agility after armor is too low for.
  */
-export function spellLine(spell: SpellId, unit: BattleUnit): SpellLine {
+export const spellLine = (spell: SpellId, unit: BattleUnit): SpellLine => {
   const info = SPELLS[spell]
   const canCast = unit.spells.includes(spell)
   return {
@@ -28,7 +28,7 @@ export function spellLine(spell: SpellId, unit: BattleUnit): SpellLine {
 }
 
 /** "25% strength: no Oak staff in hand" when the unit casts this spell weakly (see castingFocus.ts), or "". */
-function weakNote(spell: SpellId, unit: BattleUnit): string {
+const weakNote = (spell: SpellId, unit: BattleUnit): string => {
   const { school } = SPELLS[spell]
   if (!scalesWithPower(spell) || focusShare(unit, school) === 1) return ''
   return `${unfocusedPercent()} strength: no ${focusWeaponName(school).replace(/^an? /, '')} in hand`

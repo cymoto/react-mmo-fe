@@ -13,7 +13,7 @@ import { atChallengeRating } from './challengeRating'
 import { freshTurnState, type BattleUnit } from '../units'
 
 /** One enemy of a kind from enemies.ts, at full HP, with its stats for the quest's challenge rating (CR 1 if left out). */
-export function enemyUnit(kind: string, id: string, tile: Tile, challengeRating = DEFAULT_CHALLENGE_RATING): BattleUnit {
+export const enemyUnit = (kind: string, id: string, tile: Tile, challengeRating = DEFAULT_CHALLENGE_RATING): BattleUnit => {
   return unitFromStats(atChallengeRating(ENEMIES[kind], challengeRating), kind, id, tile)
 }
 
@@ -24,7 +24,7 @@ export function enemyUnit(kind: string, id: string, tile: Tile, challengeRating 
  * Anything the villain's line in BOSSES doesn't set comes from a plain skeleton.
  * Its kind is 'boss' (the skeleton lord picture), or its own picture from BOSS_PICTURES (Naeruhn is a 'dragon').
  */
-export function bossUnit(villain: string, partySize: number, hpPercent: number, tile: Tile, challengeRating = DEFAULT_CHALLENGE_RATING): BattleUnit {
+export const bossUnit = (villain: string, partySize: number, hpPercent: number, tile: Tile, challengeRating = DEFAULT_CHALLENGE_RATING): BattleUnit => {
   const atCr1: EnemyStats = { ...ENEMIES.skeleton, ...BOSSES[villain], name: capitalizeFirst(villain), hp: bossBaseHp(partySize) }
   const atCr = atChallengeRating(atCr1, challengeRating)
   // Every boss gets a counter attack (n asked for it).
@@ -36,17 +36,17 @@ export function bossUnit(villain: string, partySize: number, hpPercent: number, 
  * A summoner's ability (the lich's) carries the quest's challenge rating, so what it raises
  * is as tough as the rest of the fight. Any other ability (or none) stays as it is.
  */
-function withSummonRating(ability: EnemyAbility | null, challengeRating: number): EnemyAbility | null {
+const withSummonRating = (ability: EnemyAbility | null, challengeRating: number): EnemyAbility | null => {
   return ability?.kind === 'summon' ? { ...ability, challengeRating } : ability
 }
 
 /** The picture kind a villain's boss unit is drawn as: its own from BOSS_PICTURES (like Dr Warmachine's train or the dragon), or the skeleton lord's. */
-function bossPicture(villain: string): string {
+const bossPicture = (villain: string): string => {
   return BOSS_PICTURES[villain] ?? 'boss'
 }
 
 /** The boss's HP at CR 1: a base, plus some for each adventurer. */
-function bossBaseHp(partySize: number): number {
+const bossBaseHp = (partySize: number): number => {
   return BOSS_BASE_HP + BOSS_HP_PER_ADVENTURER * partySize
 }
 
@@ -55,7 +55,7 @@ function bossBaseHp(partySize: number): number {
  * and spell power go up or down by these percents, like +20 or -10. HP stays at
  * least 1 and attack at least 0.
  */
-export function withPercents(unit: BattleUnit, hpPercent: number, attackPercent: number): BattleUnit {
+export const withPercents = (unit: BattleUnit, hpPercent: number, attackPercent: number): BattleUnit => {
   const maxHp = Math.max(1, scaled(unit.maxHp, hpPercent))
   return {
     ...unit,
@@ -67,12 +67,12 @@ export function withPercents(unit: BattleUnit, hpPercent: number, attackPercent:
 }
 
 /** The number changed by this many percent, rounded: scaled(10, 20) is 12, scaled(10, -10) is 9. */
-function scaled(value: number, percent: number): number {
+const scaled = (value: number, percent: number): number => {
   return Math.round((value * (100 + percent)) / 100)
 }
 
 /** An enemy (or boss) unit from its stat block. Enemies carry no gear, supplies or MP. */
-function unitFromStats(stats: EnemyStats, kind: string, id: string, tile: Tile): BattleUnit {
+const unitFromStats = (stats: EnemyStats, kind: string, id: string, tile: Tile): BattleUnit => {
   return {
     ...freshTurnState(),
     id,
@@ -101,10 +101,10 @@ function unitFromStats(stats: EnemyStats, kind: string, id: string, tile: Tile):
 }
 
 /** How hard the enemy hits and how well it takes hits, straight from its stat block. */
-function fightingNumbers(stats: EnemyStats): Pick<
+const fightingNumbers = (stats: EnemyStats): Pick<
   BattleUnit,
   'attack' | 'spellPower' | 'miraclePower' | 'defense' | 'resistance' | 'agility' | 'attackKind' | 'attackRange' | 'minAttackRange' | 'arcs' | 'noDodge'
-> {
+> => {
   return {
     attack: stats.attack,
     spellPower: stats.spellPower,
@@ -125,7 +125,7 @@ function fightingNumbers(stats: EnemyStats): Pick<
  * The fields only a few enemies have. Everyone else leaves them out altogether
  * (the unit's optional fields count as false or none when missing), so saves stay small.
  */
-function rareTraits(stats: EnemyStats): Partial<BattleUnit> {
+const rareTraits = (stats: EnemyStats): Partial<BattleUnit> => {
   return {
     // Flyers (drakes) fly over mountains and lakes.
     ...(stats.flies ? { flies: true } : {}),
@@ -138,6 +138,6 @@ function rareTraits(stats: EnemyStats): Partial<BattleUnit> {
 }
 
 /** "the Bone Abbot" -> "The Bone Abbot". */
-function capitalizeFirst(text: string): string {
+const capitalizeFirst = (text: string): string => {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }

@@ -38,7 +38,7 @@ export interface Village {
 }
 
 /** A brand-new village: no buildings, nothing stored, no stockpile, no mood, no bandit camp, no troops, and the default escort. */
-export function newVillage(id: string, name: string): Village {
+export const newVillage = (id: string, name: string): Village => {
   return {
     id,
     name,
@@ -55,14 +55,14 @@ export function newVillage(id: string, name: string): Village {
 }
 
 /** A count of 0 for every kind of building. */
-function noBuildings(): Record<BuildingKind, number> {
+const noBuildings = (): Record<BuildingKind, number> => {
   const buildings = {} as Record<BuildingKind, number>
   for (const kind of BUILDING_KINDS) buildings[kind] = 0
   return buildings
 }
 
 /** How much of each resource the village makes each second (more during a festival, less in a sickness). */
-export function villageRates(village: Village): Resources {
+export const villageRates = (village: Village): Resources => {
   const rates = emptyResources()
   const moodMultiplier = moodOutput(village)
   for (const kind of BUILDING_KINDS) {
@@ -78,24 +78,24 @@ export function villageRates(village: Village): Resources {
  * Each one already there multiplies the price by the building's priceGrowth
  * (1.15 = 15% more each time), counted per village.
  */
-export function buildingCost(village: Village, kind: BuildingKind): number {
+export const buildingCost = (village: Village, kind: BuildingKind): number => {
   const info = BUILDINGS[kind]
   const alreadyBuilt = village.buildings[kind]
   return Math.round(info.firstCost * info.priceGrowth ** alreadyBuilt)
 }
 
 /** The same village with one more of this building: lets a screen show what building it would change, before you buy it. */
-export function withOneMore(village: Village, kind: BuildingKind): Village {
+export const withOneMore = (village: Village, kind: BuildingKind): Village => {
   return { ...village, buildings: { ...village.buildings, [kind]: village.buildings[kind] + 1 } }
 }
 
 /** The village after raiders took everything it had stored. */
-export function withNothingStored(village: Village): Village {
+export const withNothingStored = (village: Village): Village => {
   return { ...village, stored: emptyResources() }
 }
 
 /** The village after `seconds` of making things (the same village if no time passed). */
-export function produce(village: Village, seconds: number): Village {
+export const produce = (village: Village, seconds: number): Village => {
   if (seconds <= 0) return village
   const rates = villageRates(village)
   const stored = { ...village.stored }

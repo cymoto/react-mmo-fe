@@ -14,7 +14,7 @@ const oren = makeTestAdventurer({ id: 'a3', name: 'Oren' })
 const you = makeTestAdventurer({ id: 'a1', name: 'You' })
 
 /** A game with a Shipyard, two ships in port, and three heroes (a1 is your own character). */
-function game(): GameState {
+const game = (): GameState => {
   const base = withBothBuildings(gameWithPort({ ships: [portShip('s1'), portShip('s2')] }))
   return { ...base, adventurers: [you, vela, oren], playerHeroId: 'a1' }
 }

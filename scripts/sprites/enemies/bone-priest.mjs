@@ -38,7 +38,7 @@ const SMITE = [
 
 export const rows = { idle: IDLE, attack: SMITE }
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   const j = joints(pose)
   arm(canvas, j.backShoulder, pose.back, material('#c9cdd6'))
   robe(canvas, pose)
@@ -50,13 +50,13 @@ export function draw(canvas, pose) {
 }
 
 /** The mace, with its holy glow behind it when the pose has one. */
-function maceWithGlow(canvas, pose) {
+const maceWithGlow = (canvas, pose) => {
   if (pose.glow) holyGlow(canvas, maceHead(pose), pose.glow, pose.flash)
   holyMace(canvas, pose)
 }
 
 /** The long robe from the shoulders to the ground, a gold stripe down the front, and bony toes peeking out. */
-function robe(canvas, pose) {
+const robe = (canvas, pose) => {
   const b = pose.bob
   for (const [x, y] of pose.feet) canvas.rect(x - 1, y - 1, x + 3, y, BONE)
   canvas.polygon([[18, 21 + b], [29, 21 + b], [32, 44], [15, 44]], ROBE)
@@ -65,7 +65,7 @@ function robe(canvas, pose) {
 }
 
 /** A tall pointed mitre on the skull, with a gold band and a gold cross. */
-function mitre(canvas, [x, y]) {
+const mitre = (canvas, [x, y]) => {
   canvas.polygon([[x - 6, y - 4], [x - 1, y - 14], [x + 1, y - 14], [x + 6, y - 4]], ROBE)
   canvas.rect(x - 6, y - 5, x + 6, y - 4, GOLD)
   canvas.rect(x, y - 13, x, y - 7, GOLD, { edge: false })
@@ -73,19 +73,19 @@ function mitre(canvas, [x, y]) {
 }
 
 /** A wide sleeve from the shoulder to the elbow, then a bony forearm and hand. */
-function arm(canvas, shoulder, hand, sleeve) {
+const arm = (canvas, shoulder, hand, sleeve) => {
   const elbow = [(shoulder[0] + hand[0]) / 2 - 1, (shoulder[1] + hand[1]) / 2 + 1]
   canvas.line(shoulder, elbow, 4.5, sleeve)
   boneLimb(canvas, elbow, hand, BONE, 2.2)
 }
 
 /** Where the mace head is: 11 pixels up the shaft from the hand. */
-function maceHead(pose) {
+const maceHead = (pose) => {
   return weaponAxis(pose.front, pose.aim).at(11)
 }
 
 /** The holy mace: blue grip, steel shaft and a gold flanged head with a blue gem. */
-function holyMace(canvas, pose) {
+const holyMace = (canvas, pose) => {
   const { at } = weaponAxis(pose.front, pose.aim)
   canvas.line(at(-4), at(3), 2.5, MACE_GRIP)
   canvas.line(at(3), at(9), 2, MACE_SHAFT)
@@ -96,7 +96,7 @@ function holyMace(canvas, pose) {
 }
 
 /** A soft round glow around the mace head; on the hit frame it bursts with rays. */
-function holyGlow(canvas, [x, y], size, flash) {
+const holyGlow = (canvas, [x, y], size, flash) => {
   canvas.ellipse(x, y, size, size, GLOW_OUTER, { edge: false, flat: true })
   canvas.ellipse(x, y, size * 0.7, size * 0.7, GLOW_INNER, { edge: false, flat: true })
   if (flash) {

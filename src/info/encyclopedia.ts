@@ -54,12 +54,12 @@ export interface InfoSection {
 }
 
 /** Every section of the Info tab, in order. */
-export function infoSections(): InfoSection[] {
+export const infoSections = (): InfoSection[] => {
   return [attributesSection(), ...gearSections(), troopsSection(), shipsSection(), enemiesSection(), bossesSection(), eventsSection()]
 }
 
 /** The six stats. */
-function attributesSection(): InfoSection {
+const attributesSection = (): InfoSection => {
   return {
     id: 'attributes',
     title: 'Attributes',
@@ -70,7 +70,7 @@ function attributesSection(): InfoSection {
 }
 
 /** The armory's weapons and armor, then the spells and miracles, one section each. */
-function gearSections(): InfoSection[] {
+const gearSections = (): InfoSection[] => {
   return [
     { id: 'melee', title: 'Melee weapons', art: 'gear', entries: gearInSection('melee').map(gearEntry) },
     { id: 'ranged', title: 'Ranged weapons', art: 'gear', entries: gearInSection('ranged').map(gearEntry) },
@@ -81,7 +81,7 @@ function gearSections(): InfoSection[] {
 }
 
 /** The troops a village's garrison hires. */
-function troopsSection(): InfoSection {
+const troopsSection = (): InfoSection => {
   return {
     id: 'troops',
     title: 'Garrison troops',
@@ -92,7 +92,7 @@ function troopsSection(): InfoSection {
 }
 
 /** The port's ships, the pirates' ships and the wall cannon. */
-function shipsSection(): InfoSection {
+const shipsSection = (): InfoSection => {
   return {
     id: 'ships',
     title: 'Ships',
@@ -103,7 +103,7 @@ function shipsSection(): InfoSection {
 }
 
 /** Every enemy kind (src/config/enemies.ts). */
-function enemiesSection(): InfoSection {
+const enemiesSection = (): InfoSection => {
   return {
     id: 'enemies',
     title: 'Enemies',
@@ -114,12 +114,12 @@ function enemiesSection(): InfoSection {
 }
 
 /** The villains at the end of the quests. */
-function bossesSection(): InfoSection {
+const bossesSection = (): InfoSection => {
   return { id: 'bosses', title: 'Bosses', art: 'boss', intro: bossesIntro(), entries: bossEntries() }
 }
 
 /** Every quest event, in groups with a search box. */
-function eventsSection(): InfoSection {
+const eventsSection = (): InfoSection => {
   return {
     id: 'events',
     title: 'Quest events',
@@ -131,7 +131,7 @@ function eventsSection(): InfoSection {
 }
 
 /** The line above the bosses, with the HP numbers from src/config/enemies.ts. */
-function bossesIntro(): string {
+const bossesIntro = (): string => {
   return (
     'Each quest ends in a battle with its villain. ' +
     `A boss has ${BOSS_BASE_HP} HP plus ${BOSS_HP_PER_ADVENTURER} for each adventurer you bring, and grows with challenge rating like any enemy. ` +

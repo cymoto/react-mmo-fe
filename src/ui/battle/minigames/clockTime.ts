@@ -9,7 +9,7 @@
  */
 
 /** The milliseconds since the game began, never under 0: a time under 0 or not a number is the start (0). */
-export function startedMs(elapsedMs: number): number {
+export const startedMs = (elapsedMs: number): number => {
   // `elapsedMs >= 0` is false for NaN as well as for a time under 0, so both become 0.
   return elapsedMs >= 0 ? elapsedMs : 0
 }

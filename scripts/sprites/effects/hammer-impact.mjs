@@ -28,7 +28,7 @@ const DUST_DARK = '#8a7454'
 const CRACK = '#2a1f17'
 const CHIP = '#6b5a48'
 
-export function draw(canvas, frame) {
+export const draw = (canvas, frame) => {
   if (frame === 0) {
     oval(canvas, X, GROUND - 2, 10, 4, DUST_LIGHT)
     flash(canvas, 9)
@@ -48,7 +48,7 @@ export function draw(canvas, frame) {
 }
 
 /** A bright star where the hammer strikes: a white centre and short rays. */
-function flash(canvas, reach) {
+const flash = (canvas, reach) => {
   for (const [dx, dy] of [[1, 0], [-1, 0], [0.7, -0.7], [-0.7, -0.7], [0, -1]]) {
     thinLine(canvas, [X, GROUND - 3], [Math.round(X + dx * reach), Math.round(GROUND - 3 + dy * reach)], FLASH)
   }
@@ -56,7 +56,7 @@ function flash(canvas, reach) {
 }
 
 /** Lumpy puffs of dust thrown up either side of where it landed, `grow` times as big. */
-function dustCloud(canvas, grow) {
+const dustCloud = (canvas, grow) => {
   for (const side of [-1, 1]) {
     for (let i = 0; i < 4; i++) {
       const out = (4 + i * 3.5) * grow
@@ -69,7 +69,7 @@ function dustCloud(canvas, grow) {
 }
 
 /** The last of the dust, thin and low, drifting out to the sides. */
-function settlingDust(canvas) {
+const settlingDust = (canvas) => {
   for (const side of [-1, 1]) {
     oval(canvas, X + side * 14, GROUND - 3, 7, 2.5, DUST_DARK)
     oval(canvas, X + side * 7, GROUND - 2, 4, 1.5, DUST_DARK)
@@ -77,7 +77,7 @@ function settlingDust(canvas) {
 }
 
 /** Jagged cracks running out along the ground both ways, `reach` pixels long. */
-function cracks(canvas, reach) {
+const cracks = (canvas, reach) => {
   for (const side of [-1, 1]) {
     const mid = [X + side * reach * 0.5, GROUND + 1]
     const end = [X + side * reach, GROUND]
@@ -89,7 +89,7 @@ function cracks(canvas, reach) {
 }
 
 /** Little chips of stone flying up and out, `reach` pixels from where it landed. */
-function chips(canvas, reach) {
+const chips = (canvas, reach) => {
   for (let i = 0; i < 8; i++) {
     // Only the upper half: chips fly up out of the ground, never down into it.
     const angle = Math.PI + noise(i + 11) * Math.PI

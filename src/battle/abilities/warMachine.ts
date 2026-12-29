@@ -33,7 +33,7 @@ import { canHitFrom } from '../ai/senses/reach'
 export const FLAME_ACTION = 'sprays flame'
 
 /** True for a unit with the war machine ability (Dr Warmachine). */
-export function isWarMachine(unit: BattleUnit): boolean {
+export const isWarMachine = (unit: BattleUnit): boolean => {
   return unit.ability?.kind === 'warMachine'
 }
 
@@ -42,7 +42,7 @@ export function isWarMachine(unit: BattleUnit): boolean {
  * another, each with the flamethrower or the gun (see the top of this file).
  * `plannedTargetId` is the hero the AI picked to shoot at.
  */
-export function warMachineVolley(battle: Battle, unitId: string, plannedTargetId: string | null, dice: SeededDice, halved: boolean): Battle {
+export const warMachineVolley = (battle: Battle, unitId: string, plannedTargetId: string | null, dice: SeededDice, halved: boolean): Battle => {
   const shots = shotsPerTurn(findUnit(battle, unitId)!)
   let current = battle
   for (let shot = 0; shot < shots; shot++) {
@@ -53,12 +53,12 @@ export function warMachineVolley(battle: Battle, unitId: string, plannedTargetId
 }
 
 /** How many attacks it makes each turn (from its ability; 1 for anything else). */
-function shotsPerTurn(unit: BattleUnit): number {
+const shotsPerTurn = (unit: BattleUnit): number => {
   return unit.ability?.kind === 'warMachine' ? unit.ability.shots : 1
 }
 
 /** One attack: the flamethrower if someone is right next to it, else the gun, else nothing. */
-function oneAttack(battle: Battle, unitId: string, plannedTargetId: string | null, dice: SeededDice, halved: boolean): Battle {
+const oneAttack = (battle: Battle, unitId: string, plannedTargetId: string | null, dice: SeededDice, halved: boolean): Battle => {
   const machine = findUnit(battle, unitId)!
   if (flameTargets(battle, machine).length > 0) return flamethrower(battle, machine, dice, halved)
   const target = gunTarget(battle, machine, plannedTargetId)
@@ -70,19 +70,19 @@ function oneAttack(battle: Battle, unitId: string, plannedTargetId: string | nul
 // ---------------------------------------------------------------------------
 
 /** The heroes (or troops) right next to it: everyone its flamethrower would burn. Never its own side, a cart or a door. */
-export function flameTargets(battle: Battle, machine: BattleUnit): BattleUnit[] {
+export const flameTargets = (battle: Battle, machine: BattleUnit): BattleUnit[] => {
   return livingFighters(battle).filter((unit) => distance(unit.tile, machine.tile) === 1)
 }
 
 /** Fire over every hero next to it, each with its own damage roll, as one fight scene. */
-function flamethrower(battle: Battle, machine: BattleUnit, dice: SeededDice, halved: boolean): Battle {
+const flamethrower = (battle: Battle, machine: BattleUnit, dice: SeededDice, halved: boolean): Battle => {
   let after = addLog(battle, `${machine.name} sprays flame!`)
   for (const target of flameTargets(battle, machine)) after = burn(after, machine, target, dice, halved)
   return withChangesScene(battle, after, machine.id, FLAME_ACTION)
 }
 
 /** One hero caught in the flame: loses the fire's damage, and the log says if they fell. */
-function burn(battle: Battle, machine: BattleUnit, target: BattleUnit, dice: SeededDice, halved: boolean): Battle {
+const burn = (battle: Battle, machine: BattleUnit, target: BattleUnit, dice: SeededDice, halved: boolean): Battle => {
   const damage = flameDamage(machine, target, dice, halved)
   const hurt = withDamageTaken(target, damage)
   const logged = addLog(replaceUnit(battle, hurt), `The flame burns ${target.name} for ${damage}.`)
@@ -90,7 +90,7 @@ function burn(battle: Battle, machine: BattleUnit, target: BattleUnit, dice: See
 }
 
 /** The fire's damage on one hero: magic from its spell power, rolled, halved while shielded, then less any Barrier. */
-function flameDamage(machine: BattleUnit, target: BattleUnit, dice: SeededDice, halved: boolean): number {
+const flameDamage = (machine: BattleUnit, target: BattleUnit, dice: SeededDice, halved: boolean): number => {
   const rolled = rollDamage(magicDamageFrom(machine.spellPower, target), machine, dice)
   return blockDamage(target, halved ? Math.ceil(rolled / 2) : rolled)
 }
@@ -100,19 +100,19 @@ function flameDamage(machine: BattleUnit, target: BattleUnit, dice: SeededDice, 
 // ---------------------------------------------------------------------------
 
 /** Who the gun fires at: the planned hero if it can still hit them, else the nearest one it can hit, else nobody. */
-function gunTarget(battle: Battle, machine: BattleUnit, plannedTargetId: string | null): BattleUnit | undefined {
+const gunTarget = (battle: Battle, machine: BattleUnit, plannedTargetId: string | null): BattleUnit | undefined => {
   const planned = plannedTargetId ? findUnit(battle, plannedTargetId) : undefined
   if (planned && canShoot(battle, machine, planned)) return planned
   return nearestInReach(battle, machine)
 }
 
 /** The hero (or convoy cart) nearest to it that its gun can hit from where it stands, if any (the first listed on a tie). */
-function nearestInReach(battle: Battle, machine: BattleUnit): BattleUnit | undefined {
+const nearestInReach = (battle: Battle, machine: BattleUnit): BattleUnit | undefined => {
   const inReach = livingCartsAndPlayers(battle).filter((unit) => canShoot(battle, machine, unit))
   return inReach.sort((a, b) => distance(a.tile, machine.tile) - distance(b.tile, machine.tile))[0]
 }
 
 /** True if the target still stands and the gun can hit it from where the machine is. */
-function canShoot(battle: Battle, machine: BattleUnit, target: BattleUnit): boolean {
+const canShoot = (battle: Battle, machine: BattleUnit, target: BattleUnit): boolean => {
   return target.hp > 0 && canHitFrom(battle.map, machine.tile, machine, target)
 }

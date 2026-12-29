@@ -33,7 +33,7 @@ import { canHitFrom, isFreeFor } from './reach'
  * For any tile, the steps `unit` would need from there to reach a tile
  * from where it can hit `target`. Infinity means it can't get there at all.
  */
-export function stepsToHit(battle: Battle, unit: BattleUnit, target: BattleUnit): (from: Tile) => number {
+export const stepsToHit = (battle: Battle, unit: BattleUnit, target: BattleUnit): (from: Tile) => number => {
   const steps = distanceField(battle, unit, hittingTiles(battle, unit, target))
   return (from) => steps.get(tileKey(from)) ?? Infinity
 }
@@ -43,13 +43,13 @@ export function stepsToHit(battle: Battle, unit: BattleUnit, target: BattleUnit)
  * Same answer as stepsToHit(...)(unit.tile), but the search stops as soon as
  * it reaches the unit, which saves searching the rest of a big map.
  */
-export function stepsToHitFromHere(battle: Battle, unit: BattleUnit, target: BattleUnit): number {
+export const stepsToHitFromHere = (battle: Battle, unit: BattleUnit, target: BattleUnit): number => {
   const steps = distanceField(battle, unit, hittingTiles(battle, unit, target), unit.tile)
   return steps.get(tileKey(unit.tile)) ?? Infinity
 }
 
 /** True if `unit` has some path to a tile from where it can hit `target`. */
-export function hasPathToHit(battle: Battle, unit: BattleUnit, target: BattleUnit): boolean {
+export const hasPathToHit = (battle: Battle, unit: BattleUnit, target: BattleUnit): boolean => {
   return stepsToHitFromHere(battle, unit, target) < Infinity
 }
 
@@ -60,7 +60,7 @@ export function hasPathToHit(battle: Battle, unit: BattleUnit, target: BattleUni
  * tiles that never got reached aren't in it.
  * Given `stopAt`, it stops once that tile has its steps (the rest may be missing).
  */
-function distanceField(battle: Battle, unit: BattleUnit, goals: Tile[], stopAt?: Tile): Map<string, number> {
+const distanceField = (battle: Battle, unit: BattleUnit, goals: Tile[], stopAt?: Tile): Map<string, number> => {
   const steps = new Map<string, number>()
   for (const tile of goals) steps.set(tileKey(tile), 0)
 
@@ -76,7 +76,7 @@ function distanceField(battle: Battle, unit: BattleUnit, goals: Tile[], stopAt?:
  * walkable neighbors its own step count plus one (written into `steps`).
  * Gives back the tiles reached this round, the next round's frontier.
  */
-function spreadOneStep(battle: Battle, canWalk: (tile: Tile) => boolean, frontier: Tile[], steps: Map<string, number>): Tile[] {
+const spreadOneStep = (battle: Battle, canWalk: (tile: Tile) => boolean, frontier: Tile[], steps: Map<string, number>): Tile[] => {
   const reached: Tile[] = []
   for (const tile of frontier) {
     for (const next of neighbors(battle.map, tile)) {
@@ -89,7 +89,7 @@ function spreadOneStep(battle: Battle, canWalk: (tile: Tile) => boolean, frontie
 }
 
 /** Every tile the unit could stop on and hit the target from: in range with a clear line of sight, walkable (for it), and free (or where it already stands). */
-function hittingTiles(battle: Battle, unit: BattleUnit, target: BattleUnit): Tile[] {
+const hittingTiles = (battle: Battle, unit: BattleUnit, target: BattleUnit): Tile[] => {
   const isTerrainBlocked = terrainBlocker(battle.map, canFly(unit))
   const canStandAndHitFrom = (tile: Tile) =>
     canHitFrom(battle.map, tile, unit, target) && !isTerrainBlocked(tile) && isFreeFor(battle, tile, unit)
@@ -102,7 +102,7 @@ function hittingTiles(battle: Battle, unit: BattleUnit, target: BattleUnit): Til
  * A flyer flies over mountains and lakes (see ../flying.ts).
  * The terrain goes in a Set up front (see terrainBlocker), so each question is quick even on a big map.
  */
-function walkCheckerFor(battle: Battle, unit: BattleUnit): (tile: Tile) => boolean {
+const walkCheckerFor = (battle: Battle, unit: BattleUnit): (tile: Tile) => boolean => {
   const isTerrainBlocked = terrainBlocker(battle.map, canFly(unit))
   return (tile) => {
     if (isTerrainBlocked(tile)) return false

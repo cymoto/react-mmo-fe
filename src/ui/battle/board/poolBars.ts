@@ -19,7 +19,7 @@ export interface PoolBar {
  * a spell, and the Divinity bar if it knows a miracle, and each bar shows only while that pool
  * is below its max (so a full caster's sprite isn't cluttered).
  */
-export function poolBars(unit: BattleUnit): PoolBar[] {
+export const poolBars = (unit: BattleUnit): PoolBar[] => {
   const bars: PoolBar[] = []
   if (knowsSchool(unit, 'spell') && isBelowMax(unit.mp, unit.maxMp)) bars.push({ pool: 'mp', percent: percentOf(unit.mp, unit.maxMp) })
   if (knowsSchool(unit, 'miracle') && isBelowMax(unit.divinity, unit.maxDivinity)) {
@@ -29,16 +29,16 @@ export function poolBars(unit: BattleUnit): PoolBar[] {
 }
 
 /** True if the unit knows at least one spell ('spell') or one miracle ('miracle'). */
-function knowsSchool(unit: BattleUnit, school: 'spell' | 'miracle'): boolean {
+const knowsSchool = (unit: BattleUnit, school: 'spell' | 'miracle'): boolean => {
   return unit.spells.some((id) => SPELLS[id].school === school)
 }
 
 /** True when a pool has room to fill: it has a max at all, and isn't at it. */
-function isBelowMax(value: number, max: number): boolean {
+const isBelowMax = (value: number, max: number): boolean => {
   return max > 0 && value < max
 }
 
 /** How full a pool is, as a percent (0 to 100). */
-function percentOf(value: number, max: number): number {
+const percentOf = (value: number, max: number): number => {
   return (Math.max(0, value) * 100) / max
 }

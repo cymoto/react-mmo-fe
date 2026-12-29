@@ -14,7 +14,7 @@ interface ShipPanelProps {
   options: ShipOptions | null
 }
 
-export function ShipPanel({ ship, options }: ShipPanelProps) {
+export const ShipPanel = ({ ship, options }: ShipPanelProps) => {
   return (
     <section className={classNames('naval-panel', `naval-panel-${ship.side}`)} aria-label={`${ship.name}'s details`}>
       <h4>
@@ -27,7 +27,7 @@ export function ShipPanel({ ship, options }: ShipPanelProps) {
 }
 
 /** Hull, crew (and how many more cannons it can fire this turn: one sailor steers, each cannon takes one more) and riflemen, each as a bar. */
-export function ShipBars({ ship }: { ship: Ship }) {
+export const ShipBars = ({ ship }: { ship: Ship }) => {
   return (
     <div className="naval-bars">
       <Bar label="Hull" value={ship.hull} max={ship.maxHull} kind="hull" />
@@ -37,7 +37,7 @@ export function ShipBars({ ship }: { ship: Ship }) {
   )
 }
 
-function Bar({ label, value, max, kind }: { label: string; value: number; max: number; kind: string }) {
+const Bar = ({ label, value, max, kind }: { label: string; value: number; max: number; kind: string }) => {
   return (
     <div className="naval-bar-row">
       <span>
@@ -51,7 +51,7 @@ function Bar({ label, value, max, kind }: { label: string; value: number; max: n
 }
 
 /** What's left of this ship's turn: its moves, or that it's done. */
-function TurnLeft({ ship, options }: { ship: Ship; options: ShipOptions }) {
+const TurnLeft = ({ ship, options }: { ship: Ship; options: ShipOptions }) => {
   if (ship.done) return <p className="shop-detail">Done for this turn.</p>
   const moves = options.canMove ? movesLeft(ship) : 0
   return (

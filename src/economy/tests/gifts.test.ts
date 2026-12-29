@@ -7,12 +7,12 @@ import { readSave, writeSave } from '../../core/saving/saveFormat'
 import { giftAmount, MAX_REMEMBERED_GIFTS, type ReceivedGift } from '../gifts'
 
 /** A new game with no money, so a test can count exactly what a gift adds. */
-function newGame(): GameState {
+const newGame = (): GameState => {
   return { ...createNewGame(0), copper: 0n }
 }
 
 /** The game after its sync hands it these gifts. */
-function receive(state: GameState, gifts: ReceivedGift[]): GameState {
+const receive = (state: GameState, gifts: ReceivedGift[]): GameState => {
   return applyAction(state, { type: 'receiveGifts', gifts, player: LOCAL_PLAYER })
 }
 

@@ -20,7 +20,7 @@ const ARMS = material('#c8875a')
 const TROUSERS = material('#6a6a72')
 const SASH = material('#8e1f33')
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   drawSuit(canvas, pose, LOOK, {
     head: (c, at) => bandanaHead(c, at, BANDANA),
     chestDetails: stripesAndSash,
@@ -32,7 +32,7 @@ export function draw(canvas, pose) {
 }
 
 /** Blue stripes across the white shirt, then a red sash for a belt. */
-function stripesAndSash(canvas, pose) {
+const stripesAndSash = (canvas, pose) => {
   const b = pose.bob
   for (const y of [23, 26, 29]) canvas.rect(18, y + b, 29, y + 1 + b, LOOK.trim, { edge: false })
   belt(canvas, b, SASH, SASH)

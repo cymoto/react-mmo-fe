@@ -31,12 +31,12 @@ import { gearNames, listFacts } from './attributeLists'
 import { capitalize, type InfoEntry } from './infoEntry'
 
 /** Every stat, in the order screens list them. */
-export function attributeEntries(): InfoEntry[] {
+export const attributeEntries = (): InfoEntry[] => {
   return STAT_NAMES.map(attributeEntry)
 }
 
 /** One stat: what it does in a line, its own rules, then the lists built for every stat. */
-export function attributeEntry(stat: StatName): InfoEntry {
+export const attributeEntry = (stat: StatName): InfoEntry => {
   const info = STAT_INFO[stat]
   return {
     id: `stat-${stat}`,
@@ -50,8 +50,34 @@ export function attributeEntry(stat: StatName): InfoEntry {
 // ---------------------------------------------------------------------------
 
 /** A share as a whole percent, like "5%" for 0.05. */
-function percent(share: number): string {
+const percent = (share: number): string => {
   return `${Math.round(share * 100)}%`
+}
+
+/** The strike slider line for Strength or Toughness (they calm the marker together). */
+const strikeSliderFact = (perPoint: number, otherStat: string): string => {
+  return `Strike slider (the melee timing game): the marker moves ${percent(perPoint)} calmer per point (with ${otherStat}, ${percent(CALM_MAX)} at most)`
+}
+
+/** The aiming line for one stat: it steadies the crosshair for the ranged weapons it covers (Agility for bows, Wisdom for the rest). */
+const aimFact = (stat: 'agility' | 'wisdom'): string => {
+  const weapons = gearNames((info) => info.slot === 'weapon' && (info.range ?? 1) > 1 && steadyStatOfAmmo(info.ammo?.kind) === stat)
+  return (
+    `Aiming (${weapons}): per point, the crosshair drifts ${percent(STEADY_PER_POINT)} less far (${percent(STEADY_MAX)} at most), ` +
+    `wanders ${percent(SMOOTH_PER_WISDOM)} less random (${percent(SMOOTH_MAX)} at most), and keeps settling ${percent(FOCUS_PER_WISDOM)} of the way onto the target (${percent(FOCUS_MAX)} at most)`
+  )
+}
+
+/** Which stat steadies aiming with a weapon that fires this ammo (see STEADY_STAT_BY_AMMO). */
+const steadyStatOfAmmo = (ammo: string | undefined): 'agility' | 'wisdom' => {
+  return (ammo ? STEADY_STAT_BY_AMMO[ammo] : undefined) ?? DEFAULT_STEADY_STAT
+}
+
+/** "Light armor −1, Medium armor −3, Heavy armor −5". */
+const armorAgilityCosts = (): string => {
+  return Object.entries(ARMOR_WEIGHTS)
+    .map(([weight, rules]) => `${capitalize(weight)} armor −${rules.agilityCost}`)
+    .join(', ')
 }
 
 /** What a stat does on its own, as lines. Functions, so the lists are only built when the tab asks. */
@@ -88,30 +114,4 @@ const STAT_RULES: Record<StatName, () => string[]> = {
     `Miracle power: Faith + gear. Heal gives back ${HEAL_BASE} + ${HEAL_PER_POWER} × miracle power HP, full strength only with ${focusWeaponName('miracle')} in hand (${unfocusedPercent()} without)`,
     `+${DIVINITY_PER_FAITH} most Divinity per point (Divinity pays for miracles)`,
   ],
-}
-
-/** The strike slider line for Strength or Toughness (they calm the marker together). */
-function strikeSliderFact(perPoint: number, otherStat: string): string {
-  return `Strike slider (the melee timing game): the marker moves ${percent(perPoint)} calmer per point (with ${otherStat}, ${percent(CALM_MAX)} at most)`
-}
-
-/** The aiming line for one stat: it steadies the crosshair for the ranged weapons it covers (Agility for bows, Wisdom for the rest). */
-function aimFact(stat: 'agility' | 'wisdom'): string {
-  const weapons = gearNames((info) => info.slot === 'weapon' && (info.range ?? 1) > 1 && steadyStatOfAmmo(info.ammo?.kind) === stat)
-  return (
-    `Aiming (${weapons}): per point, the crosshair drifts ${percent(STEADY_PER_POINT)} less far (${percent(STEADY_MAX)} at most), ` +
-    `wanders ${percent(SMOOTH_PER_WISDOM)} less random (${percent(SMOOTH_MAX)} at most), and keeps settling ${percent(FOCUS_PER_WISDOM)} of the way onto the target (${percent(FOCUS_MAX)} at most)`
-  )
-}
-
-/** Which stat steadies aiming with a weapon that fires this ammo (see STEADY_STAT_BY_AMMO). */
-function steadyStatOfAmmo(ammo: string | undefined): 'agility' | 'wisdom' {
-  return (ammo ? STEADY_STAT_BY_AMMO[ammo] : undefined) ?? DEFAULT_STEADY_STAT
-}
-
-/** "Light armor −1, Medium armor −3, Heavy armor −5". */
-function armorAgilityCosts(): string {
-  return Object.entries(ARMOR_WEIGHTS)
-    .map(([weight, rules]) => `${capitalize(weight)} armor −${rules.agilityCost}`)
-    .join(', ')
 }

@@ -11,7 +11,7 @@ export const size = 16
 
 const ICE = material('#7dd3fc')
 
-export function draw(canvas, frame) {
+export const draw = (canvas, frame) => {
   canvas.polygon([[2, 8], [6, 5], [11, 6], [15, 8], [11, 10], [6, 11]], ICE)
   canvas.dots([[6, 7], [7, 7], [8, 7], [11, 7]], '#f0f9ff')
   canvas.outline()

@@ -14,11 +14,11 @@ import { villageRates } from '../map/villages'
 export { BASE_COPPER_PER_SECOND }
 
 /** Copper the kingdom earns each second on its own. */
-export function copperPerSecond(_state: GameState): number {
+export const copperPerSecond = (_state: GameState): number => {
   return BASE_COPPER_PER_SECOND
 }
 
 /** What all the villages together make each second (sent to the kingdom by convoy). */
-export function villagesPerSecond(state: GameState): Resources {
+export const villagesPerSecond = (state: GameState): Resources => {
   return state.map.villages.reduce((total, village) => addResources(total, villageRates(village)), emptyResources())
 }

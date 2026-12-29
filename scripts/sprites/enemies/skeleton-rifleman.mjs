@@ -15,6 +15,16 @@ export const id = 'skeleton_rifleman'
 
 const STANCE = [[28, 45], [19, 45]]
 
+/** Puts the back hand on the stock (the trigger) and the front hand under the barrel. */
+const withHandsOnGun = (pose) => {
+  return { ...pose, back: pointAlong(pose.gun, 4), front: pointAlong(pose.gun, 11) }
+}
+
+/** The pixel `distance` along the musket from its butt. */
+export const pointAlong = ({ butt, aim }, distance) => {
+  return [butt[0] + aim[0] * distance, butt[1] + aim[1] * distance]
+}
+
 /**
  * Its own poses. Besides the usual fields (see POSES in frame.mjs), each has
  * - gun: where the butt of the musket is and which way it points,
@@ -48,7 +58,7 @@ const GOLD = material('#e2b848')
 const BAYONET = material('#d9dde6')
 const FELT = material('#2a2a3a')
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   drawSkeleton(canvas, pose, {
     onHead: (c, j) => drawTricorn(c, j.head),
     inFront: (c) => {
@@ -61,18 +71,8 @@ export function draw(canvas, pose) {
   })
 }
 
-/** Puts the back hand on the stock (the trigger) and the front hand under the barrel. */
-function withHandsOnGun(pose) {
-  return { ...pose, back: pointAlong(pose.gun, 4), front: pointAlong(pose.gun, 11) }
-}
-
-/** The pixel `distance` along the musket from its butt. */
-export function pointAlong({ butt, aim }, distance) {
-  return [butt[0] + aim[0] * distance, butt[1] + aim[1] * distance]
-}
-
 /** Wooden stock, steel barrel with two gold bands, the flintlock, and the bayonet past the muzzle. */
-export function drawMusket(canvas, gun) {
+export const drawMusket = (canvas, gun) => {
   const at = (d) => pointAlong(gun, d)
   canvas.line(at(0), at(STOCK_END), 3.5, STOCK)
   canvas.line(at(STOCK_END - 3), at(MUZZLE_AT), 2, BARREL)
@@ -82,7 +82,7 @@ export function drawMusket(canvas, gun) {
 }
 
 /** A black three-cornered hat, as in the still picture: a wide peaked brim over a low crown, with gold trim. */
-function drawTricorn(canvas, [hx, hy]) {
+const drawTricorn = (canvas, [hx, hy]) => {
   canvas.rect(hx - 6, hy - 9, hx + 6, hy - 5, FELT)
   canvas.polygon([[hx - 12, hy - 4], [hx, hy - 12], [hx + 12, hy - 4], [hx + 8, hy - 3], [hx, hy - 6], [hx - 8, hy - 3]], FELT)
   canvas.rect(hx - 9, hy - 4, hx + 9, hy - 4, GOLD, { edge: false })
@@ -90,7 +90,7 @@ function drawTricorn(canvas, [hx, hy]) {
 }
 
 /** The shot: a bright burst at the muzzle, white in the middle, with spikes of fire. */
-export function drawMuzzleFlash(canvas, [x, y]) {
+export const drawMuzzleFlash = (canvas, [x, y]) => {
   canvas.ellipse(x + 1, y, 3.5, 2.5, material('#f59e0b'), { edge: false, flat: true })
   canvas.ellipse(x + 1, y, 2, 1.3, material('#fde68a'), { edge: false, flat: true })
   canvas.dots([[x + 5, y], [x + 3, y - 3], [x + 3, y + 3], [x + 1, y]], '#fef3c7')
@@ -98,7 +98,7 @@ export function drawMuzzleFlash(canvas, [x, y]) {
 }
 
 /** Gun smoke: three grey puffs drifting up and away from the muzzle. */
-export function drawSmoke(canvas, [x, y]) {
+export const drawSmoke = (canvas, [x, y]) => {
   const smoke = material('#9ca3af')
   canvas.ellipse(x + 1, y - 2, 2.5, 2, smoke, { edge: false })
   canvas.ellipse(x + 4, y - 5, 2, 1.8, smoke, { edge: false })
@@ -106,6 +106,6 @@ export function drawSmoke(canvas, [x, y]) {
 }
 
 /** A lighter grey for the farthest puff, which has thinned out. */
-function tintMat(mat) {
+const tintMat = (mat) => {
   return material(tint(mat.base, 0.3))
 }

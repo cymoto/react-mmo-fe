@@ -67,7 +67,7 @@ export interface UnitInfo {
 }
 
 /** Everything the popup shows for one adventurer on the grid. */
-export function unitInfo(adventurer: Adventurer, unit: BattleUnit): UnitInfo {
+export const unitInfo = (adventurer: Adventurer, unit: BattleUnit): UnitInfo => {
   return {
     name: adventurer.name,
     level: adventurer.level,
@@ -85,7 +85,7 @@ export function unitInfo(adventurer: Adventurer, unit: BattleUnit): UnitInfo {
  * no six stats (their numbers are set straight on the unit), so it's the
  * battle numbers and any spells they know.
  */
-export function enemyInfo(unit: BattleUnit): UnitInfo {
+export const enemyInfo = (unit: BattleUnit): UnitInfo => {
   return {
     name: unit.name,
     level: null,
@@ -104,7 +104,7 @@ export function enemyInfo(unit: BattleUnit): UnitInfo {
  * their own; their garrison's level is already in their numbers). The default captain of a ship
  * with no hero gets one too (see defaultCaptainInfo). Null for anyone else who isn't a troop.
  */
-export function troopInfo(unit: BattleUnit): UnitInfo | null {
+export const troopInfo = (unit: BattleUnit): UnitInfo | null => {
   if (isDefaultCaptain(unit)) return defaultCaptainInfo(unit)
   const kind = troopKindOf(unit.id)
   if (!kind) return null
@@ -112,7 +112,7 @@ export function troopInfo(unit: BattleUnit): UnitInfo | null {
 }
 
 /** What the popup shows for the default captain on a ship's deck: his sword, his battle numbers and his pistol and sword. */
-function defaultCaptainInfo(unit: BattleUnit): UnitInfo {
+const defaultCaptainInfo = (unit: BattleUnit): UnitInfo => {
   return {
     name: unit.name,
     level: null,
@@ -133,7 +133,7 @@ const STRUCTURE_PURPOSE: Record<StructureKind, string> = {
 }
 
 /** Everything the popup shows for the convoy's cart or a gate door: its HP and defense, and what it's for. */
-export function structureInfo(unit: BattleUnit): UnitInfo {
+export const structureInfo = (unit: BattleUnit): UnitInfo => {
   return {
     name: unit.name,
     level: null,
@@ -150,29 +150,29 @@ export function structureInfo(unit: BattleUnit): UnitInfo {
 }
 
 /** The item's name and what it does, or null for an empty slot. */
-function gearLine(id: GearId | null): GearLine | null {
+const gearLine = (id: GearId | null): GearLine | null => {
   if (!id) return null
   return { id, name: gearInfo(id).name, detail: describeBonus(id) }
 }
 
 /** Each stat after gear, in the usual order. */
-function statLines(adventurer: Adventurer): InfoLine[] {
+const statLines = (adventurer: Adventurer): InfoLine[] => {
   const stats = effectiveStats(adventurer)
   return STAT_NAMES.map((name) => ({ label: STAT_INFO[name].label, value: String(stats[name]) }))
 }
 
 /** The battle numbers, then a line for each lasting effect on the unit (Barrier, Haste, poison...). */
-function battleLines(unit: BattleUnit): InfoLine[] {
+const battleLines = (unit: BattleUnit): InfoLine[] => {
   return [...numberLines(unit), ...itemLines(unit), ...statusEffectLines(unit)]
 }
 
 /** The items the unit carries, like "Potion ×2" (see src/items/), or no line when it carries none. */
-function itemLines(unit: BattleUnit): InfoLine[] {
+const itemLines = (unit: BattleUnit): InfoLine[] => {
   return bagLines(unit.items).length > 0 ? [{ label: 'Items', value: describeBag(unit.items) }] : []
 }
 
 /** HP, MP and Divinity (only if they have any), then attack, defense, how far they walk and how far they hit. */
-function numberLines(unit: BattleUnit): InfoLine[] {
+const numberLines = (unit: BattleUnit): InfoLine[] => {
   const lines: InfoLine[] = [{ label: 'HP', value: `${unit.hp} / ${unit.maxHp}` }]
   if (unit.maxMp > 0) lines.push({ label: 'MP', value: `${unit.mp} / ${unit.maxMp}` })
   if (unit.maxDivinity > 0) lines.push({ label: 'Divinity', value: `${unit.divinity} / ${unit.maxDivinity}` })
@@ -186,6 +186,6 @@ function numberLines(unit: BattleUnit): InfoLine[] {
 }
 
 /** How far the unit's attack reaches: "3", or "5-10" for a mortar, which can't hit anyone close. */
-function rangeText(unit: BattleUnit): string {
+const rangeText = (unit: BattleUnit): string => {
   return unit.minAttackRange > 1 ? `${unit.minAttackRange}-${unit.attackRange}` : String(unit.attackRange)
 }

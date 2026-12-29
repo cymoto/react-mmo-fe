@@ -27,6 +27,11 @@ const KNOWN_BLANKS = new Set([
   ...Object.keys(STAT_CODES).map((code) => `best_${code}`),
 ])
 
+/** The value as a list of steps, or [] when it isn't a list (the checker checks each step). */
+const asSteps = (value: unknown): Step[] => {
+  return Array.isArray(value) ? (value as Step[]) : []
+}
+
 /**
  * Checks one piece of content at a time and writes down what's wrong.
  * Each check gives true when the piece is fine to use.
@@ -195,9 +200,4 @@ export class ContentChecker {
     this.problems.push(...this.current.map((problem) => `${what}: ${problem}`))
     return this.current.length === 0
   }
-}
-
-/** The value as a list of steps, or [] when it isn't a list (the checker checks each step). */
-function asSteps(value: unknown): Step[] {
-  return Array.isArray(value) ? (value as Step[]) : []
 }

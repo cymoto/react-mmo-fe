@@ -16,7 +16,7 @@ import {
 import { MONEY_TIERS } from '../../config/money'
 
 /** The tiers as "count id" pairs, which reads better in a test than whole tier objects. */
-function counts(tiers: { id: string; count: number }[]): string[] {
+const counts = (tiers: { id: string; count: number }[]): string[] => {
   return tiers.map((tier) => `${tier.count} ${tier.id}`)
 }
 

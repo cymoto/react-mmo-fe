@@ -42,6 +42,11 @@ const LEAST_TILE_SHARE = 0.9
 /** The public/ folder, as the glob patterns below see it from this file. */
 const PUBLIC = '../../../../../public'
 
+/** A glob's file path ("../../../../../public/art/x.png") as a site path ("/art/x.png"). */
+const toSitePath = (path: string): string => {
+  return path.replace(PUBLIC, '')
+}
+
 /** Every picture in public/art/, as a site path like "/art/sprites/body.png" (files in public/ are served from the site's root). */
 const PICTURES: ReadonlySet<string> = new Set(Object.keys(import.meta.glob('../../../../../public/art/**/*.{svg,png}')).map(toSitePath))
 
@@ -55,18 +60,13 @@ const SHEET_DATA: Readonly<Record<string, string>> = Object.fromEntries(
   ),
 )
 
-/** A glob's file path ("../../../../../public/art/x.png") as a site path ("/art/x.png"). */
-function toSitePath(path: string): string {
-  return path.replace(PUBLIC, '')
-}
-
 /** True if a site path (like "/art/sprites/body.png") is a real picture in public/. */
-export function isPublicFile(sitePath: string): boolean {
+export const isPublicFile = (sitePath: string): boolean => {
   return PICTURES.has(sitePath)
 }
 
 /** Every problem drawing these units, each on the given battle's board, with the gear the board would pass them. */
-export function battleSpriteProblems(battle: Battle, adventurers: readonly Adventurer[] = []): string[] {
+export const battleSpriteProblems = (battle: Battle, adventurers: readonly Adventurer[] = []): string[] => {
   return unitsOnBoard(battle).flatMap((unit) => unitSpriteProblems(unit, boardGear(unit, adventurers), battle.map))
 }
 
@@ -74,13 +74,13 @@ export function battleSpriteProblems(battle: Battle, adventurers: readonly Adven
  * The gear the board passes a unit (the same gearInHand the battle screen uses). It only reads
  * the roster from the game, so a game with just the adventurers is enough here.
  */
-export function boardGear(unit: BattleUnit, adventurers: readonly Adventurer[]): EquippedGear | null {
+export const boardGear = (unit: BattleUnit, adventurers: readonly Adventurer[]): EquippedGear | null => {
   const game = { state: { adventurers } } as unknown as Game
   return gearInHand(game, unit)
 }
 
 /** Every problem drawing one unit with this gear on a board shaped like `map`. Empty when it draws fine. */
-export function unitSpriteProblems(unit: BattleUnit, gear: EquippedGear | null, map: Pick<BattleMap, 'cols' | 'rows'>): string[] {
+export const unitSpriteProblems = (unit: BattleUnit, gear: EquippedGear | null, map: Pick<BattleMap, 'cols' | 'rows'>): string[] => {
   const name = `${unit.name} (${unit.kind}, ${unit.id})`
   const html = renderToStaticMarkup(<UnitSprite unit={unit} partyIndex={0} gear={gear} />)
   const problems = [...pictureProblems(unit, html), ...missingFiles(html), ...boxProblems(unit, map)]
@@ -93,13 +93,13 @@ export function unitSpriteProblems(unit: BattleUnit, gear: EquippedGear | null, 
 // ---------------------------------------------------------------------------
 
 /** A cart or door must show its picture; everyone else at least one sprite layer (not the old still picture). */
-function pictureProblems(unit: BattleUnit, html: string): string[] {
+const pictureProblems = (unit: BattleUnit, html: string): string[] => {
   if (unit.structure) return imageSources(html).length > 0 ? [] : ['no picture drawn for the structure']
   return html.includes('sprite-layer') ? [] : ['drawn as a still picture, not from a sprite sheet']
 }
 
 /** The layers the board draws for the unit (the same call UnitSprite makes). */
-export function spriteLayers(unit: BattleUnit, gear: EquippedGear | null): SpriteLayer[] {
+export const spriteLayers = (unit: BattleUnit, gear: EquippedGear | null): SpriteLayer[] => {
   return spriteLayersFor(unit, gear?.armor ?? null)
 }
 
@@ -113,21 +113,21 @@ export function spriteLayers(unit: BattleUnit, gear: EquippedGear | null): Sprit
  * battle saved before looks uses the default look. A troop or bandit (it has an outfit) must use
  * the plain body.png and armor/, with no hair or hero armor. Monsters with their own sheet are skipped.
  */
-function lookProblems(unit: BattleUnit, gear: EquippedGear | null): string[] {
+const lookProblems = (unit: BattleUnit, gear: EquippedGear | null): string[] => {
   const kinds = spriteLayers(unit, gear).map((layer) => layer.kind)
   if (kinds.includes('enemies')) return []
   return unit.outfit ? outfitLookProblems(unit, gear) : heroLookProblems(unit, gear)
 }
 
 /** A hero's layers must be exactly their look's (body, hero armor if worn, hair, weapon). */
-function heroLookProblems(unit: BattleUnit, gear: EquippedGear | null): string[] {
+const heroLookProblems = (unit: BattleUnit, gear: EquippedGear | null): string[] => {
   const expected = heroLayers(unit.look ?? DEFAULT_HERO_LOOK, gear?.armor, unit.weapon)
   const drawn = spriteLayers(unit, gear)
   return sameLayers(drawn, expected) ? [] : [`a hero drawn from ${layerNames(drawn)}, not their look's ${layerNames(expected)}`]
 }
 
 /** A troop or bandit must use body.png and normal armor, with no hero sheets. */
-function outfitLookProblems(unit: BattleUnit, gear: EquippedGear | null): string[] {
+const outfitLookProblems = (unit: BattleUnit, gear: EquippedGear | null): string[] => {
   const drawn = spriteLayers(unit, gear)
   const bodyIsPlain = drawn.some((layer) => layer.kind === 'body' && !layer.id)
   const hasHeroSheet = drawn.some((layer) => layer.kind === 'hair' || layer.kind === 'heroArmor' || (layer.kind === 'body' && layer.id))
@@ -135,12 +135,12 @@ function outfitLookProblems(unit: BattleUnit, gear: EquippedGear | null): string
 }
 
 /** True if both lists hold the same layers in the same order. */
-function sameLayers(first: SpriteLayer[], second: SpriteLayer[]): boolean {
+const sameLayers = (first: SpriteLayer[], second: SpriteLayer[]): boolean => {
   return layerNames(first) === layerNames(second)
 }
 
 /** The layers as one readable line, like "body/male-tan, hair/short-brown". */
-function layerNames(layers: SpriteLayer[]): string {
+const layerNames = (layers: SpriteLayer[]): string => {
   return layers.map((layer) => (layer.id ? `${layer.kind}/${layer.id}` : layer.kind)).join(', ')
 }
 
@@ -149,17 +149,17 @@ function layerNames(layers: SpriteLayer[]): string {
 // ---------------------------------------------------------------------------
 
 /** Every picture the drawn unit uses (sheet backgrounds and <img> pictures) that isn't a file in public/. */
-function missingFiles(html: string): string[] {
+const missingFiles = (html: string): string[] => {
   return [...backgroundUrls(html), ...imageSources(html)].filter((url) => !isPublicFile(url)).map((url) => `no file public${url}`)
 }
 
 /** The sheet URLs in the drawn HTML's styles. React writes the quotes in url('...') as &#x27;. */
-function backgroundUrls(html: string): string[] {
+const backgroundUrls = (html: string): string[] => {
   return [...html.matchAll(/url\((?:&#x27;|')?([^'&)]+)(?:&#x27;|')?\)/g)].map((match) => match[1])
 }
 
 /** The src of every <img> in the drawn HTML. */
-function imageSources(html: string): string[] {
+const imageSources = (html: string): string[] => {
   return [...html.matchAll(/<img[^>]* src="([^"]+)"/g)].map((match) => match[1])
 }
 
@@ -168,7 +168,7 @@ function imageSources(html: string): string[] {
 // ---------------------------------------------------------------------------
 
 /** Problems with one layer: not listed in layout.json, or missing a row the unit plays (in the list or in the file). */
-function layerProblems(unit: BattleUnit, layer: SpriteLayer): string[] {
+const layerProblems = (unit: BattleUnit, layer: SpriteLayer): string[] => {
   if (!isListed(layer)) return [`its ${layer.kind} sheet "${layer.id}" is not listed in layout.json`]
   return rowsPlayed(unit).flatMap((row) => rowProblems(layer, row))
 }
@@ -179,7 +179,7 @@ function layerProblems(unit: BattleUnit, layer: SpriteLayer): string[] {
  * A tiered weapon or hero armor ("dagger@sapphire") must also be drawn in that tier: its plain id
  * under "tieredWeapons" or "tieredHeroArmor", and the tier under "tiers".
  */
-function isListed(layer: SpriteLayer): boolean {
+const isListed = (layer: SpriteLayer): boolean => {
   if (layer.kind === 'body') return !layer.id || SPRITE_LAYOUT.bodies.includes(layer.id)
   const { base, tier } = splitTier(layer.id!) ?? { base: layer.id!, tier: 'copper' }
   const baseListed = layer.kind === 'weapons' ? SPRITE_LAYOUT.weapons.some((weapon) => weapon.id === base) : (SPRITE_LAYOUT[layer.kind] as string[]).includes(base)
@@ -187,7 +187,7 @@ function isListed(layer: SpriteLayer): boolean {
 }
 
 /** True if layout.json says this item is drawn in this tier above Copper (a sheet in tiers/). */
-function isTierListed(kind: SpriteLayer['kind'], base: string, tier: string): boolean {
+const isTierListed = (kind: SpriteLayer['kind'], base: string, tier: string): boolean => {
   const items = kind === 'weapons' ? SPRITE_LAYOUT.tieredWeapons : kind === 'heroArmor' ? SPRITE_LAYOUT.tieredHeroArmor : []
   return items.includes(base) && SPRITE_LAYOUT.tiers.includes(tier)
 }
@@ -197,7 +197,7 @@ function isTierListed(kind: SpriteLayer['kind'], base: string, tier: string): bo
  * (an enemy's own sheet has no walk, and falls back to idle on purpose), its attack on a fight
  * card, "cast" if it knows a spell or miracle, and the dragon's breath if it breathes fire.
  */
-function rowsPlayed(unit: BattleUnit): string[] {
+const rowsPlayed = (unit: BattleUnit): string[] => {
   const rows = ['idle', actingRow(unit, 'attacks')]
   if (unit.side === 'party' || unit.outfit) rows.push('walk')
   if (unit.spells.length > 0) rows.push(actingRow(unit, 'casts a spell'))
@@ -210,7 +210,7 @@ function rowsPlayed(unit: BattleUnit): string[] {
  * draw itself in that row (layout.json's "rows"; else it vanishes from the hand), and the PNG
  * must be tall enough to hold it.
  */
-function rowProblems(layer: SpriteLayer, row: string): string[] {
+const rowProblems = (layer: SpriteLayer, row: string): string[] => {
   const rows = rowsOf(SPRITE_LAYOUT, layer.kind, layer.id)
   const index = rows.indexOf(row)
   if (index < 0) return [`its ${layer.kind} sheet "${layer.id ?? 'body'}" has no "${row}" row`]
@@ -221,7 +221,7 @@ function rowProblems(layer: SpriteLayer, row: string): string[] {
 }
 
 /** The sheet's PNG must be at least as tall as the row it plays (it would show blank below its end). */
-function sheetHeightProblems(layer: SpriteLayer, rowIndex: number): string[] {
+const sheetHeightProblems = (layer: SpriteLayer, rowIndex: number): string[] => {
   const file = sheetFileOf(layer)
   if (!SHEET_DATA[file]) return [] // A missing file is already reported by missingFiles.
   const needed = (rowIndex + 1) * SPRITE_LAYOUT.frame
@@ -230,7 +230,7 @@ function sheetHeightProblems(layer: SpriteLayer, rowIndex: number): string[] {
 }
 
 /** The placeholder sheet's site path (what's drawn unless a custom sheet is dropped in), like "/art/sprites/hero-armor/plate-armor.png". */
-function sheetFileOf(layer: SpriteLayer): string {
+const sheetFileOf = (layer: SpriteLayer): string => {
   return placeholderSheetUrl(layer.kind, layer.id)
 }
 
@@ -238,14 +238,14 @@ function sheetFileOf(layer: SpriteLayer): string {
  * A sprite sheet's width and height. Every PNG starts with an 8-byte signature and then its
  * "IHDR" header, which holds the width at byte 16 and the height at byte 20 (4 bytes each, big end first).
  */
-export function pngSize(sitePath: string): { width: number; height: number } {
+export const pngSize = (sitePath: string): { width: number; height: number } => {
   // atob turns the base64 text after the comma back into the file's bytes (one character per byte).
   const bytes = atob(SHEET_DATA[sitePath].split(',')[1].slice(0, 32))
   return { width: bigEndianAt(bytes, 16), height: bigEndianAt(bytes, 20) }
 }
 
 /** The 4-byte whole number starting at `offset`, biggest byte first. */
-function bigEndianAt(bytes: string, offset: number): number {
+const bigEndianAt = (bytes: string, offset: number): number => {
   let value = 0
   for (let index = offset; index < offset + 4; index++) value = value * 256 + bytes.charCodeAt(index)
   return value
@@ -259,7 +259,7 @@ function bigEndianAt(bytes: string, offset: number): number {
  * The unit's box on this board must leave the sprite most of its tile. CSS counts a % padding
  * from the board's width, so both the side and the top/bottom padding are compared with a tile's width.
  */
-function boxProblems(unit: BattleUnit, map: Pick<BattleMap, 'cols' | 'rows'>): string[] {
+const boxProblems = (unit: BattleUnit, map: Pick<BattleMap, 'cols' | 'rows'>): string[] => {
   const box = unitBox(unit.tile, map.cols, map.rows)
   const tileWidth = 100 / map.cols
   const [vertical, horizontal] = box.padding.split(' ').map((part) => parseFloat(part))

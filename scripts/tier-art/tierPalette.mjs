@@ -57,7 +57,7 @@ export const TIER_COLORS = {
 }
 
 /** True for the gem tiers (Onyx and up): those get small gems set into the metal. */
-export function isGemTier(tier) {
+export const isGemTier = (tier) => {
   return !METAL_TIER_IDS.includes(tier)
 }
 
@@ -65,16 +65,16 @@ export function isGemTier(tier) {
  * The shaded colours for a tier's tips, edges and trim: { base, light, shade, edge }
  * (see material() in scripts/pixel-canvas.mjs).
  */
-export function tierMaterial(tier) {
+export const tierMaterial = (tier) => {
   return material(TIER_COLORS[tier])
 }
 
 /** The file name (no folder, no extension) for an item in a tier: "dagger" for Copper, "dagger@sapphire" otherwise. */
-export function tieredName(id, tier) {
+export const tieredName = (id, tier) => {
   return tier === 'copper' ? id : `${id}@${tier}`
 }
 
 /** The folder, under a picture's normal folder, that holds a tier's file: "" for Copper, "tiers" otherwise. */
-export function tierFolder(tier) {
+export const tierFolder = (tier) => {
   return tier === 'copper' ? '' : 'tiers'
 }

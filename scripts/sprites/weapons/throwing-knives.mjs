@@ -31,7 +31,7 @@ const LEATHER = material('#7a4a2c')
 /** Which way the knife in hand points in each frame of the throw: back and up while winding up, then forward. */
 const THROW_AIMS = [[-0.4, -1], [0.4, -1], [1, -0.25]]
 
-export function draw(canvas, pose, row, options) {
+export const draw = (canvas, pose, row, options) => {
   const tier = tierOf(options)
   drawSheath(canvas, pose, tier)
   if (row !== 'swing') return
@@ -41,7 +41,7 @@ export function draw(canvas, pose, row, options) {
 }
 
 /** One knife held at `hand`, its blade pointing along `aim`: a ring pommel, a red grip and a leaf-shaped blade with a tier-coloured point. */
-function drawKnife(canvas, hand, aim, tier) {
+const drawKnife = (canvas, hand, aim, tier) => {
   const at = ruler(hand, aim)
   canvas.ellipse(...at(-2.5), 1.2, 1.2, STEEL, { edge: false })
   setGems(canvas, [at(-2.5)], tier)
@@ -51,12 +51,12 @@ function drawKnife(canvas, hand, aim, tier) {
 }
 
 /** The thrown knife, level and well clear of the now-empty hand (the gap is what shows it was let go). */
-function drawFlyingKnife(canvas, hand, tier) {
+const drawFlyingKnife = (canvas, hand, tier) => {
   drawKnife(canvas, [hand[0] + 7, hand[1] - 2], [1, 0], tier)
 }
 
 /** A small leather sheath on the back hip with three knife handles poking out of its top. */
-function drawSheath(canvas, pose, tier) {
+const drawSheath = (canvas, pose, tier) => {
   const [x, y] = joints(pose).backHip
   canvas.rect(x - 5, y - 1, x + 1, y + 2, LEATHER)
   // Each handle is one pixel wide: two red pixels of grip and a metal cap on top, a pixel apart.
@@ -76,7 +76,7 @@ function drawSheath(canvas, pose, tier) {
  * pixels along it and `side` pixels to its left. Drawing along a ruler means
  * the same knife works at any angle.
  */
-function ruler(origin, direction) {
+const ruler = (origin, direction) => {
   const [ux, uy] = unit(direction)
   return (t, side = 0) => [origin[0] + ux * t + uy * side, origin[1] + uy * t - ux * side]
 }

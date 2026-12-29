@@ -38,7 +38,7 @@ export interface StrikeOptions {
  * write it in the log, and see if the battle is over.
  * `options` can change it (see StrikeOptions); left out, it's a plain hit with a fight scene.
  */
-export function strike(unturned: Battle, attackerId: string, targetId: string, dice: SeededDice, options: StrikeOptions = {}): Battle {
+export const strike = (unturned: Battle, attackerId: string, targetId: string, dice: SeededDice, options: StrikeOptions = {}): Battle => {
   const { halved = false, showScene = true, power = 1, action = 'attacks' } = options
   // The attacker turns toward the one it hits (see board/facing.ts): this is how a counter attack turns round.
   const battle = turnToward(unturned, attackerId, findUnit(unturned, targetId)!.tile)
@@ -55,13 +55,13 @@ export function strike(unturned: Battle, attackerId: string, targetId: string, d
 }
 
 /** Rolls the dodge and the damage, puts the shot's power on it, then lets a Barrier take some off. A dodge does 0. */
-function rollStrike(battle: Battle, attacker: BattleUnit, target: BattleUnit, dice: SeededDice, halved: boolean, power: number): { dodged: boolean; damage: number } {
+const rollStrike = (battle: Battle, attacker: BattleUnit, target: BattleUnit, dice: SeededDice, halved: boolean, power: number): { dodged: boolean; damage: number } => {
   const { dodged, damage: rolled } = resolveAttack(attacker, target, dice, halved, battle.map)
   return { dodged, damage: dodged ? 0 : blockDamage(target, poweredAmount(rolled, power)) }
 }
 
 /** The hit lands: take off the damage, log it, see who fell, then any ability the attacker has adds to it. */
-function landHit(battle: Battle, attacker: BattleUnit, target: BattleUnit, damage: number): Battle {
+const landHit = (battle: Battle, attacker: BattleUnit, target: BattleUnit, damage: number): Battle => {
   const hurt = withDamageTaken(target, damage)
   const logged = addLog(replaceUnit(battle, hurt), `${attacker.name} hits ${target.name} for ${damage}.`)
   // A special enemy's ability may add to the hit (a boulder's splash, a siphon, a chill).

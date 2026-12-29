@@ -15,7 +15,7 @@ export const id = 'hunting-bow'
 /** Which hero row this weapon attacks with (swing, shoot-bow, shoot-gun or cast). */
 export const attackRow = 'shoot-bow'
 
-export function draw(canvas, pose, row, options) {
+export const draw = (canvas, pose, row, options) => {
   const tier = tierOf(options)
   const wood = material('#8a5a2b')
   const [hx, hy] = pose.front
@@ -38,13 +38,13 @@ export function draw(canvas, pose, row, options) {
 }
 
 /** A metal cap on each limb's tip: two pixels in the tier's colour. */
-function drawTipCaps(canvas, tips, tier) {
+const drawTipCaps = (canvas, tips, tier) => {
   const cap = edgeMaterial(tier)
   for (const [x, y] of tips) canvas.dots([[Math.round(x), Math.round(y)], [Math.round(x) + 1, Math.round(y)]], cap.base)
 }
 
 /** The nocked arrow: a wooden shaft from the string, and a small head in the tier's colour past the bow. */
-function drawArrow(canvas, nock, [x, y], tier) {
+const drawArrow = (canvas, nock, [x, y], tier) => {
   canvas.line(nock, [x, y], 1.5, material('#c8a46a'), { edge: false })
   canvas.dots([[x, y], [x + 1, y], [x, y - 1], [x, y + 1]], edgeMaterial(tier).base)
 }

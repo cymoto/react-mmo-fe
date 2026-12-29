@@ -20,7 +20,7 @@ export interface HitForecast {
 }
 
 /** What hitting the target with a normal attack ('attack') or a spell would do. */
-export function hitForecast(attacker: BattleUnit, move: 'attack' | SpellId, target: BattleUnit, map?: BattleMap): HitForecast {
+export const hitForecast = (attacker: BattleUnit, move: 'attack' | SpellId, target: BattleUnit, map?: BattleMap): HitForecast => {
   const base = move === 'attack' ? attackDamage(attacker, target) : spellAmount(attacker, move, target)
   const { min, max } = damageRange(base, attacker)
   const dodgePercent = canBeDodged(attacker, move) ? toPercent(dodgeChance(attacker, target, map)) : 0
@@ -28,11 +28,11 @@ export function hitForecast(attacker: BattleUnit, move: 'attack' | SpellId, targ
 }
 
 /** Only a normal physical attack (weapons) can be dodged. Magic and spells always land. */
-function canBeDodged(attacker: BattleUnit, move: 'attack' | SpellId): boolean {
+const canBeDodged = (attacker: BattleUnit, move: 'attack' | SpellId): boolean => {
   return move === 'attack' && attacker.attackKind === 'physical'
 }
 
 /** A chance from 0 to 1 as a whole percent: 0.255 becomes 26. */
-function toPercent(chance: number): number {
+const toPercent = (chance: number): number => {
   return Math.round(chance * 100)
 }

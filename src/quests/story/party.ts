@@ -25,7 +25,7 @@ export interface PartyMember {
 const NOBODY = 'The party'
 
 /** The party members in the order they were picked. An id that isn't hired (any more) is skipped. */
-export function partyMembers(ctx: StoryContext): PartyMember[] {
+export const partyMembers = (ctx: StoryContext): PartyMember[] => {
   const members: PartyMember[] = []
   for (const id of ctx.run.party) {
     const adventurer = findAdventurer(ctx.roster, id)
@@ -35,7 +35,7 @@ export function partyMembers(ctx: StoryContext): PartyMember[] {
 }
 
 /** One adventurer as the story sees them: stats with their amulet and the quest's bonus, and HP on the quest. */
-function memberOnTheQuest(adventurer: Adventurer, ctx: StoryContext): PartyMember {
+const memberOnTheQuest = (adventurer: Adventurer, ctx: StoryContext): PartyMember => {
   const id = adventurer.id
   return {
     id,
@@ -47,7 +47,7 @@ function memberOnTheQuest(adventurer: Adventurer, ctx: StoryContext): PartyMembe
 }
 
 /** The member with the highest of that stat (the first one picked wins a tie), or undefined for an empty party. */
-export function bestAt(members: readonly PartyMember[], stat: StatName): PartyMember | undefined {
+export const bestAt = (members: readonly PartyMember[], stat: StatName): PartyMember | undefined => {
   let best: PartyMember | undefined
   for (const member of members) {
     if (!best || member.stats[stat] > best.stats[stat]) best = member
@@ -62,7 +62,7 @@ export function bestAt(members: readonly PartyMember[], stat: StatName): PartyMe
  * order never matters); {best_FAI} and friends name whoever is best at that stat.
  * The {best_...} blanks stand where Quest's text named a class, like "The Cleric".
  */
-export function partyWords(ctx: StoryContext): Words {
+export const partyWords = (ctx: StoryContext): Words => {
   const members = partyMembers(ctx)
   const words: Words = { voters: partyNames(members), voter: randomName(members, ctx) }
   for (const [code, stat] of Object.entries(STAT_CODES)) {
@@ -72,11 +72,11 @@ export function partyWords(ctx: StoryContext): Words {
 }
 
 /** One member's name, picked with the quest's dice. */
-function randomName(members: readonly PartyMember[], ctx: StoryContext): string {
+const randomName = (members: readonly PartyMember[], ctx: StoryContext): string => {
   return members.length === 0 ? NOBODY : ctx.dice.pickFrom(members).name
 }
 
 /** Everyone's names, like "Mira, Bram and Tess", or NOBODY for an empty party. */
-function partyNames(members: readonly PartyMember[]): string {
+const partyNames = (members: readonly PartyMember[]): string => {
   return members.length === 0 ? NOBODY : nameList(members.map((member) => member.name))
 }

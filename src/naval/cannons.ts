@@ -39,12 +39,12 @@ import { statsOf } from './shipKinds'
 import { cannonsReady, type Broadside, type Ship } from './ships'
 
 /** The way a broadside points: the ship's left (port) or right (starboard) as it faces. */
-export function broadsideDirection(ship: Ship, side: Broadside): Facing {
+export const broadsideDirection = (ship: Ship, side: Broadside): Facing => {
   return side === 'port' ? portOf(ship.facing) : starboardOf(ship.facing)
 }
 
 /** True if the tile is in that broadside's band: 1 to the ship's cannon range out, at most its spread ahead or behind. */
-export function inBroadside(ship: Ship, side: Broadside, tile: Tile): boolean {
+export const inBroadside = (ship: Ship, side: Broadside, tile: Tile): boolean => {
   const { cannonRange, cannonSpread } = statsOf(ship)
   const out = offsetAlong(ship.tile, tile, broadsideDirection(ship, side))
   const ahead = offsetAlong(ship.tile, tile, ship.facing)
@@ -52,24 +52,24 @@ export function inBroadside(ship: Ship, side: Broadside, tile: Tile): boolean {
 }
 
 /** True if the ship can still fire that side this turn (not fired it yet, and a sailor free to work a cannon there). */
-export function canFireSide(battle: NavalBattle, ship: Ship, side: Broadside): boolean {
+export const canFireSide = (battle: NavalBattle, ship: Ship, side: Broadside): boolean => {
   return canStillAct(battle, ship) && cannonsReady(ship, side) > 0
 }
 
 /** The change that marks that side as fired, with `cannons` more of the crew's cannons used this turn. */
-function markFired(ship: Ship, side: Broadside, cannons: number): Partial<Ship> {
+const markFired = (ship: Ship, side: Broadside, cannons: number): Partial<Ship> => {
   const cannonsFired = (ship.cannonsFired ?? 0) + cannons
   return side === 'port' ? { firedPort: true, cannonsFired } : { firedStarboard: true, cannonsFired }
 }
 
 /** The other side's ships that broadside could hit now. */
-export function broadsideTargets(battle: NavalBattle, ship: Ship, side: Broadside): Ship[] {
+export const broadsideTargets = (battle: NavalBattle, ship: Ship, side: Broadside): Ship[] => {
   if (!canFireSide(battle, ship, side)) return []
   return shipsOf(battle, opponentOf(ship.side)).filter((target) => inBroadside(ship, side, target.tile))
 }
 
 /** Fires one broadside at a target. Hands back the same battle if it can't. */
-export function fireBroadside(battle: NavalBattle, shipId: string, side: Broadside, targetId: string, dice: SeededDice): NavalBattle {
+export const fireBroadside = (battle: NavalBattle, shipId: string, side: Broadside, targetId: string, dice: SeededDice): NavalBattle => {
   const ship = findShip(battle, shipId)
   const target = findShip(battle, targetId)
   if (!ship || !target || !broadsideTargets(battle, ship, side).includes(target)) return battle
@@ -86,14 +86,14 @@ export function fireBroadside(battle: NavalBattle, shipId: string, side: Broadsi
 }
 
 /** Rolls each cannon: how many hit. */
-function countHits(cannons: number, dice: SeededDice): number {
+const countHits = (cannons: number, dice: SeededDice): number => {
   let hits = 0
   for (let cannon = 0; cannon < cannons; cannon++) if (dice.next() < CANNON_HIT_CHANCE) hits++
   return hits
 }
 
 /** The battle log's line for a broadside, like "Corsair fires its port broadside at Red Maw: 2 of 4 cannons hit for 6 hull damage." */
-function broadsideLine(ship: Ship, target: Ship, side: Broadside, cannons: number, hits: number, damage: number, sunk: boolean): string {
+const broadsideLine = (ship: Ship, target: Ship, side: Broadside, cannons: number, hits: number, damage: number, sunk: boolean): string => {
   const shot = `${ship.name} fires its ${side} broadside at ${target.name}: ${hits} of ${countOf(cannons, 'cannon', 'cannons')} hit for ${damage} hull damage.`
   return sunk ? `${shot} ${target.name} sinks!` : shot
 }

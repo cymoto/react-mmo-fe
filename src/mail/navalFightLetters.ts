@@ -28,27 +28,27 @@ export interface NavalFightNews {
 }
 
 /** The letter's words. */
-export function navalFightLetterTitle(kind: NavalFightKind): string {
+export const navalFightLetterTitle = (kind: NavalFightKind): string => {
   return kind === 'seaFight' ? 'Pirates stopped your trade trip at sea' : 'Pirates are raiding the port'
 }
 
 /** The inbox with a new, unread letter about this naval fight at the end. */
-export function withNavalFightLetter(inbox: Inbox, news: NavalFightNews): Inbox {
+export const withNavalFightLetter = (inbox: Inbox, news: NavalFightNews): Inbox => {
   return withNewLetter(inbox, (id) => ({ kind: 'navalFight', id, fight: news.fight, fightKind: news.fightKind, title: navalFightLetterTitle(news.fightKind), sentAt: news.sentAt, read: false }))
 }
 
 /** The letter about this naval fight, or undefined. */
-export function letterForNavalFight(inbox: Inbox, fightId: string): NavalFightLetter | undefined {
+export const letterForNavalFight = (inbox: Inbox, fightId: string): NavalFightLetter | undefined => {
   return inbox.letters.find((letter): letter is NavalFightLetter => isNavalFightLetter(letter) && letter.fight === fightId)
 }
 
 /** The inbox without the letter about this naval fight (its fight is over). */
-export function withoutNavalFightLetter(inbox: Inbox, fightId: string): Inbox {
+export const withoutNavalFightLetter = (inbox: Inbox, fightId: string): Inbox => {
   const letter = letterForNavalFight(inbox, fightId)
   return letter ? withoutLetter(inbox, letter.id) : inbox
 }
 
 /** True for a letter about a naval fight. */
-export function isNavalFightLetter(letter: Letter): letter is NavalFightLetter {
+export const isNavalFightLetter = (letter: Letter): letter is NavalFightLetter => {
   return letter.kind === 'navalFight'
 }

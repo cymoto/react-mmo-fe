@@ -142,7 +142,7 @@ export interface BattleControls extends Omit<QuickTimeCards, 'cardUp' | 'startCa
  * fight's (see battleOwner.ts). Every action sent names it, so the rules
  * run the command on the right battle. Everything else works the same for both.
  */
-export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle): BattleControls {
+export const useBattleControls = (game: Game, owner: BattleOwner, battle: Battle): BattleControls => {
   // `chosen` is the mode as last set by a click or a timer. It's checked against the battle
   // on every draw (currentMode), since the battle can move on underneath it (a turn ends, someone falls).
   const [chosen, setMode] = useState<Mode>(idle)
@@ -222,7 +222,7 @@ interface PointerState {
 }
 
 /** The mouse moving over the board: hovering a tile (the arrow or target follows it) and leaving the board. */
-function pointerHandlers({ mode, selected, reachable, cursor, setMode }: PointerState): Pick<BattleControls, 'hoverTile' | 'pointAt' | 'leaveBoard'> {
+const pointerHandlers = ({ mode, selected, reachable, cursor, setMode }: PointerState): Pick<BattleControls, 'hoverTile' | 'pointAt' | 'leaveBoard'> => {
   /** Changes the mode when there's a change to make (null means nothing changes). */
   const changeMode = (next: Mode | null) => {
     if (next) setMode(next)
@@ -239,7 +239,7 @@ function pointerHandlers({ mode, selected, reachable, cursor, setMode }: Pointer
 }
 
 /** End turn: sends it and lets go of whoever was picked, but waits until the casting, aiming or strike card is done. */
-function turnEnder(cards: QuickTimeCards, send: SendBattleAction, setMode: SetMode): () => void {
+const turnEnder = (cards: QuickTimeCards, send: SendBattleAction, setMode: SetMode): () => void => {
   return () => {
     if (cards.cardUp) return
     send(endTurnCommand())

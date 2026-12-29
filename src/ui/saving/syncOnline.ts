@@ -19,7 +19,7 @@ import type { GameMessage } from '../useGame'
  * Runs one sync and says whether the save went up. `leaving` is true when the tab is being hidden
  * or closed: then there's only time for the upload, so gifts wait for the next sync.
  */
-export async function syncOnline(latestState: { current: GameState }, dispatch: (message: GameMessage) => void, leaving: boolean): Promise<boolean> {
+export const syncOnline = async (latestState: { current: GameState }, dispatch: (message: GameMessage) => void, leaving: boolean): Promise<boolean> => {
   if (leaving) return uploadSave(latestState.current)
   const gifts = await fetchGifts()
   if (gifts.length === 0) return uploadSave(latestState.current)

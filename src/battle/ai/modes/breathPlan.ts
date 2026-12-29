@@ -42,7 +42,7 @@ const RESTING_MODES: AiMode[] = ['waiting', 'fleeing']
  * The dragon's plan this turn (breathe on the biggest group, or claw), or null for a
  * unit without the flame breath, or one asleep or running away (its usual mode plan is used then).
  */
-export function breathPlan(battle: Battle, unit: BattleUnit, mode: AiMode, moveRange: number): AiPlan | null {
+export const breathPlan = (battle: Battle, unit: BattleUnit, mode: AiMode, moveRange: number): AiPlan | null => {
   if (unit.ability?.kind !== 'flameBreath' || RESTING_MODES.includes(mode)) return null
   const spot = bestBreathSpot(battle, unit, moveRange)
   if (spot && spot.caught >= FLAME_BREATH_MIN_TARGETS) return { mode, moveTo: endOf(spot.path), targetId: null, breath: spot.direction }
@@ -50,7 +50,7 @@ export function breathPlan(battle: Battle, unit: BattleUnit, mode: AiMode, moveR
 }
 
 /** The claws: walk toward the hero in the biggest group and hit whoever is next to the dragon at the end. */
-function clawPlan(battle: Battle, unit: BattleUnit, mode: AiMode, moveRange: number): AiPlan | null {
+const clawPlan = (battle: Battle, unit: BattleUnit, mode: AiMode, moveRange: number): AiPlan | null => {
   const target = biggestGroupTarget(battle, unit)
   if (!target) return null
   return walkThenHit(battle, unit, mode, tileToAttack(battle, unit, target, moveRange), target)
@@ -61,13 +61,13 @@ function clawPlan(battle: Battle, unit: BattleUnit, mode: AiMode, moveRange: num
 // ---------------------------------------------------------------------------
 
 /** The spot this turn whose breath catches the most heroes (shorter walk, then the first direction, on a tie). */
-function bestBreathSpot(battle: Battle, unit: BattleUnit, moveRange: number): BreathSpot | undefined {
+const bestBreathSpot = (battle: Battle, unit: BattleUnit, moveRange: number): BreathSpot | undefined => {
   const spots = walkablePaths(battle, unit, moveRange).flatMap((path) => spotsAlong(battle, unit, path))
   return [...spots].sort(inOrder([mostCaughtFirst, shorterWalkFirst]))[0]
 }
 
 /** The four ways the dragon could breathe at the end of this walk. */
-function spotsAlong(battle: Battle, unit: BattleUnit, path: Path): BreathSpot[] {
+const spotsAlong = (battle: Battle, unit: BattleUnit, path: Path): BreathSpot[] => {
   const end = endOf(path)
   const standingThere = { ...unit, tile: end }
   return BREATH_DIRECTIONS.map((direction) => ({ path, direction, caught: breathTargets(battle, standingThere, end, direction).length }))

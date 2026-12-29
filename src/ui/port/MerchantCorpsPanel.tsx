@@ -28,7 +28,7 @@ import { tradeBlockedReason } from './portButtons'
 import { tripStatusText } from './portTimes'
 import { dangerText, tripDanger } from './tripDanger'
 
-export function MerchantCorpsPanel({ game }: { game: Game }) {
+export const MerchantCorpsPanel = ({ game }: { game: Game }) => {
   return (
     <section className="garrison-panel" aria-label="Merchant Corps">
       <h3>Merchant Corps</h3>
@@ -42,12 +42,12 @@ export function MerchantCorpsPanel({ game }: { game: Game }) {
  * How much of a resource the kingdom has to send: the player's copper, or the kingdom's supplies.
  * Cargo is counted in plain numbers, so a huge wallet offers at most about 90 citrine of copper (see moneyToNumber).
  */
-function available(state: GameState, kind: ResourceKind): number {
+const available = (state: GameState, kind: ResourceKind): number => {
   return kind === 'copper' ? moneyToNumber(state.copper) : state.map.supplies[kind]
 }
 
 /** Picking the cargo and the ships, the danger, and Go trade. What's picked is screen state only, until it's sent. */
-function TradeForm({ game }: { game: Game }) {
+const TradeForm = ({ game }: { game: Game }) => {
   const { state } = game
   const [amounts, setAmounts] = useState<Partial<Record<ResourceKind, number>>>({})
   const [picked, setPicked] = useState<string[]>([])
@@ -87,7 +87,7 @@ function TradeForm({ game }: { game: Game }) {
 }
 
 /** How much of one resource to send, from 0 up to what the kingdom has. Copper also shows as coins. */
-function CargoInput({ kind, amount, most, onSet }: { kind: ResourceKind; amount: number; most: number; onSet: (amount: number) => void }) {
+const CargoInput = ({ kind, amount, most, onSet }: { kind: ResourceKind; amount: number; most: number; onSet: (amount: number) => void }) => {
   // Keeps a typed number whole and between 0 and what the kingdom has.
   const set = (typed: number) => onSet(Math.min(Math.floor(most), Math.max(0, Math.floor(typed) || 0)))
   const has = kind === 'copper' ? formatMoney(most) : Math.floor(most)
@@ -104,7 +104,7 @@ function CargoInput({ kind, amount, most, onSet }: { kind: ResourceKind; amount:
  * captain is away on a quest, can't sail, so its box is greyed out with why. (A ship with no hero
  * sails with the default captain.)
  */
-function ShipPicker({ state, picked, onToggle }: { state: GameState; picked: string[]; onToggle: (id: string) => void }) {
+const ShipPicker = ({ state, picked, onToggle }: { state: GameState; picked: string[]; onToggle: (id: string) => void }) => {
   const ships = state.port.ships
   if (ships.length === 0) return <p className="shop-detail">No ships in port to send. The Shipyard builds them.</p>
   return (
@@ -124,7 +124,7 @@ function ShipPicker({ state, picked, onToggle }: { state: GameState; picked: str
 }
 
 /** Why a ship can't go on a trade trip, or null when it can. */
-function cantSailReason(state: GameState, ship: PortShip): string | null {
+const cantSailReason = (state: GameState, ship: PortShip): string | null => {
   if (ship.crew < SAILORS_TO_SAIL) return 'needs a sailor'
   // A ship with no hero sails with the default captain, so only a hero captain away can stop it.
   if (!captainCanSail(state, ship)) return 'its captain is away on a quest'
@@ -132,7 +132,7 @@ function cantSailReason(state: GameState, ship: PortShip): string | null {
 }
 
 /** The trips at sea, or nothing while none is out. */
-function TripsAtSea({ game }: { game: Game }) {
+const TripsAtSea = ({ game }: { game: Game }) => {
   const { trips, clock } = game.state.port
   if (trips.length === 0) return null
   return (
@@ -148,7 +148,7 @@ function TripsAtSea({ game }: { game: Game }) {
 }
 
 /** One trip: its ships, its cargo and when it's home (in red while pirates hold it at sea). */
-function TripLine({ trip, clock }: { trip: TradeTrip; clock: number }) {
+const TripLine = ({ trip, clock }: { trip: TradeTrip; clock: number }) => {
   return (
     <li>
       <strong>{shipNames(trip.ships)}</strong> carrying <CarriedAmounts load={trip.cargo} />{' '}

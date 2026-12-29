@@ -17,12 +17,12 @@ import { conditionText, shownText, spaced } from './eventWords'
 import { capitalize, type InfoEntry, type InfoGroup } from './infoEntry'
 
 /** Every event in its group, then the shared choices. */
-export function eventGroups(): InfoGroup[] {
+export const eventGroups = (): InfoGroup[] => {
   return [...eventGroupsByFamily(), sharedChoicesGroup()]
 }
 
 /** One quest event: its kind, text, who it's for, where it happens, and its choices. */
-export function eventEntry(event: StoryEvent): InfoEntry {
+export const eventEntry = (event: StoryEvent): InfoEntry => {
   return {
     id: `event-${event.id}`,
     name: shownText(event.title),
@@ -39,7 +39,7 @@ export function eventEntry(event: StoryEvent): InfoEntry {
 }
 
 /** A shared choice (like "Leave it be"): the scenes it shows up in, and what it needs. */
-export function sharedChoiceEntry(rule: SharedRule): InfoEntry {
+export const sharedChoiceEntry = (rule: SharedRule): InfoEntry => {
   return {
     id: `choice-${rule.id}`,
     name: shownText(rule.label),
@@ -60,7 +60,7 @@ const ANY_VILLAIN_GROUP = 'any'
 const SOME_VILLAINS_GROUP = 'some'
 
 /** The event groups: any villain first, then each family in the order events.json first uses it. */
-function eventGroupsByFamily(): InfoGroup[] {
+const eventGroupsByFamily = (): InfoGroup[] => {
   const keys = [ANY_VILLAIN_GROUP, SOME_VILLAINS_GROUP, ...new Set(STORY.events.flatMap((e) => (e.family ? [e.family] : [])))]
   return keys
     .map((key) => ({ ...groupHeading(key), id: `events-${key}`, entries: STORY.events.filter((e) => groupKeyOf(e) === key).map(eventEntry) }))
@@ -68,25 +68,25 @@ function eventGroupsByFamily(): InfoGroup[] {
 }
 
 /** Which group an event goes in: its family, or any / some villains when it has none. */
-function groupKeyOf(event: StoryEvent): string {
+const groupKeyOf = (event: StoryEvent): string => {
   if (event.family) return event.family
   return villainsFor(event).length === STORY.villains.length ? ANY_VILLAIN_GROUP : SOME_VILLAINS_GROUP
 }
 
 /** A group's title and the line under it. */
-function groupHeading(key: string): { title: string; intro?: string } {
+const groupHeading = (key: string): { title: string; intro?: string } => {
   if (key === ANY_VILLAIN_GROUP) return { title: 'Any villain', intro: 'These can come up on any quest.' }
   if (key === SOME_VILLAINS_GROUP) return { title: 'Some villains', intro: 'Only on the quests of the villains each one names.' }
   return { title: capitalize(key), intro: `Only on quests whose villain brings ${key}: ${villainsUsingFamily(key).join(', ')}` }
 }
 
 /** The villains whose quests use this minion family. */
-function villainsUsingFamily(family: string): string[] {
+const villainsUsingFamily = (family: string): string[] => {
   return STORY.villains.filter((villain) => villainOf(villain, STORY).families.includes(family))
 }
 
 /** The shared choices, as the last group. */
-function sharedChoicesGroup(): InfoGroup {
+const sharedChoicesGroup = (): InfoGroup => {
   return {
     id: 'events-shared',
     title: 'Choices any event can get',
@@ -106,19 +106,19 @@ const KIND_FACTS: Record<StoryEvent['kind'], string> = {
 }
 
 /** "Comes up for: every villain", or the villains it suits by name. */
-function villainsFact(event: StoryEvent): string {
+const villainsFact = (event: StoryEvent): string => {
   const villains = villainsFor(event)
   const who = villains.length === STORY.villains.length ? 'every villain' : villains.join(', ') || 'no villain yet'
   return `Comes up for: ${who}`
 }
 
 /** The villains whose quests can meet this event (its "bosses" list and family both fit; see forVillain.ts). */
-function villainsFor(event: StoryEvent): string[] {
+const villainsFor = (event: StoryEvent): string[] => {
   return STORY.villains.filter((villain) => isForVillain(event, villainOf(villain, STORY)))
 }
 
 /** The location tags the place must have, and must not have. */
-function placeFacts(needs: readonly string[], forbids: readonly string[]): string[] {
+const placeFacts = (needs: readonly string[], forbids: readonly string[]): string[] => {
   const facts: string[] = []
   if (needs.length > 0) facts.push(`Only where there is: ${tagWords(needs)}`)
   if (forbids.length > 0) facts.push(`Never where there is: ${tagWords(forbids)}`)
@@ -126,7 +126,7 @@ function placeFacts(needs: readonly string[], forbids: readonly string[]): strin
 }
 
 /** The scene tags a shared choice needs, and must not have. */
-function sceneFacts(needs: readonly string[], forbids: readonly string[]): string[] {
+const sceneFacts = (needs: readonly string[], forbids: readonly string[]): string[] => {
   const facts: string[] = []
   if (needs.length > 0) facts.push(`Shows up in scenes with: ${tagWords(needs)}`)
   if (forbids.length > 0) facts.push(`Never in scenes with: ${tagWords(forbids)}`)
@@ -134,12 +134,12 @@ function sceneFacts(needs: readonly string[], forbids: readonly string[]): strin
 }
 
 /** Tags as words, like "holy ground, water" for ["holy_ground", "water"]. */
-function tagWords(tags: readonly string[]): string {
+const tagWords = (tags: readonly string[]): string => {
   return tags.map(spaced).join(', ')
 }
 
 /** "Choice: Bless the shrine (needs Faith 5)". */
-function choiceFact(choice: StoryChoice): string {
+const choiceFact = (choice: StoryChoice): string => {
   const needs = choice.requires === undefined ? '' : ` (needs ${conditionText(choice.requires)})`
   return `Choice: ${shownText(choice.label)}${needs}`
 }

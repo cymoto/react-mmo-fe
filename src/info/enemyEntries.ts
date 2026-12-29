@@ -12,7 +12,7 @@ import { REST_HEAL_SHARE, REST_SAFE_STEPS } from '../config/restHeal'
 import { spellNames, type InfoEntry } from './infoEntry'
 
 /** An enemy kind: its fighting numbers, class, what's special about it, and how its AI behaves. */
-export function enemyEntry(kind: string, stats: EnemyStats): InfoEntry {
+export const enemyEntry = (kind: string, stats: EnemyStats): InfoEntry => {
   return {
     id: kind,
     name: stats.name,
@@ -24,7 +24,7 @@ export function enemyEntry(kind: string, stats: EnemyStats): InfoEntry {
  * What challenge rating (CR) does to enemies, with the numbers from
  * src/config/challengeRating.ts, so the text always matches the rule.
  */
-export function challengeRatingIntro(): string {
+export const challengeRatingIntro = (): string => {
   const hpPercent = Math.round(HP_GROWTH_PER_CR * 100)
   const crPerDefense = Math.round(1 / DEFENSE_PER_CR)
   return (
@@ -35,24 +35,24 @@ export function challengeRatingIntro(): string {
 }
 
 /** "At CR 1: HP 12 · Attack 3 · Defense 1 · Resistance 0" (or "Magic attack 3" for an enemy whose hits are magic). */
-function enemyFightingFact(stats: EnemyStats): string {
+const enemyFightingFact = (stats: EnemyStats): string => {
   const hit = stats.attackKind === 'magic' ? `Magic attack ${stats.spellPower}` : `Attack ${stats.attack}`
   return `At CR ${DEFAULT_CHALLENGE_RATING}: HP ${stats.hp} · ${hit} · Defense ${stats.defense} · Resistance ${stats.resistance}`
 }
 
 /** How far it walks and hits, and how its Agility helps it dodge. */
-export function enemyMovementFact(stats: EnemyStats): string {
+export const enemyMovementFact = (stats: EnemyStats): string => {
   const dodgePercent = Math.round(DODGE_PER_AGILITY * 100)
   return `Moves ${stats.move} · Range ${enemyRangeText(stats)} · Agility ${stats.agility} (dodges ${dodgePercent}% of physical hits for each point it has over the attacker)`
 }
 
 /** "3" for an enemy that can hit anyone up to 3 away, "2 to 10" for one (a mortarman) that can't hit anyone closer than 2. */
-function enemyRangeText(stats: EnemyStats): string {
+const enemyRangeText = (stats: EnemyStats): string => {
   return stats.minRange > 1 ? `${stats.minRange} to ${stats.range}` : String(stats.range)
 }
 
 /** Only the facts that apply to this kind: its class, ability, shooting rule, spells, and the chaos siren's walking and resting. */
-export function enemySpecialFacts(stats: EnemyStats): string[] {
+export const enemySpecialFacts = (stats: EnemyStats): string[] => {
   const facts: string[] = []
   if (stats.enemyClass) facts.push(`Class: ${stats.enemyClass}`)
   if (stats.ability) facts.push(`Ability: ${describeAbility(stats.ability)}`)
@@ -67,12 +67,12 @@ export function enemySpecialFacts(stats: EnemyStats): string[] {
 }
 
 /** The chaos siren's rest heal, with the numbers from src/config/restHeal.ts. */
-function restFact(): string {
+const restFact = (): string => {
   const percent = Math.round(REST_HEAL_SHARE * 100)
   return `Rests: on a turn it neither moves nor attacks, heals ${percent}% of its most HP. Once badly hurt with no hero within ${REST_SAFE_STEPS} steps, it stops running and rests`
 }
 
 /** "Behaves: ..." with what each of its AI tags makes it do. */
-export function enemyBehaviourFact(stats: EnemyStats): string {
+export const enemyBehaviourFact = (stats: EnemyStats): string => {
   return `Behaves: ${stats.tags.map((tag) => TAG_DESCRIPTIONS[tag]).join(' ')}`
 }

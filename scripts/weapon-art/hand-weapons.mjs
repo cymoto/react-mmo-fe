@@ -10,7 +10,7 @@ import { setGems, tierBladeEdges, tierTip } from './tier-parts.mjs'
 // colour of its tips and edges, and the gem to set into its metal on gem tiers.
 
 /** A knobbly wooden club: a wrapped handle widening to a heavy, knotted head. */
-function woodenClub(canvas) {
+const woodenClub = (canvas) => {
   const f = frame([16, 76], [56, 12])
   canvas.polygon(f.points([[4, 3], [26, 4], [44, 9], [58, 10], [64, 7], [66, 0], [64, -7], [58, -10], [44, -9], [26, -4], [4, -3]]), WOOD)
   canvas.ellipse(...f.at(3), 4.5, 4.5, DARK_WOOD)
@@ -26,7 +26,7 @@ function woodenClub(canvas) {
  * A dagger: a gem pommel, a wrapped grip, a curved gold guard and a short shining blade.
  * Tier: the blade's edges and point; gems in the guard's two arms.
  */
-function dagger(canvas, look) {
+const dagger = (canvas, look) => {
   const f = frame([20, 70], [54, 16])
   gem(canvas, ...f.at(2), 4, '#c084fc')
   grip(canvas, f, 5, 18, 5, RED_WRAP)
@@ -42,7 +42,7 @@ function dagger(canvas, look) {
  * A short sword: gold pommel and guard with a gem, a blue-wrapped grip and a long steel blade.
  * Tier: the blade's edges and point; gems in the pommel and the guard's arms.
  */
-function shortSword(canvas, look) {
+const shortSword = (canvas, look) => {
   const f = frame([14, 78], [60, 8])
   canvas.ellipse(...f.at(2), 4, 4, GOLD)
   setGems(canvas, look, [f.at(2)])
@@ -65,7 +65,7 @@ function shortSword(canvas, look) {
  * shield has a gold rim and a teal cross with a gem.
  * Tier: the lance's point and the shield's rim; gems in the vamplate's rim and round the shield's rim.
  */
-function lanceAndShield(canvas, look) {
+const lanceAndShield = (canvas, look) => {
   const f = frame([47, 83], [67, 4])
   const tip = f.length + 1
   drawLance(canvas, f, tip, look)
@@ -76,7 +76,7 @@ function lanceAndShield(canvas, look) {
 }
 
 /** The lance along the ruler, from its gold butt cap up to where the point fits on. */
-function drawLance(canvas, f, tip, look) {
+const drawLance = (canvas, f, tip, look) => {
   canvas.ellipse(...f.at(3), 4.5, 4.5, GOLD)
   grip(canvas, f, 5, 19, 8, BLUE_WRAP)
   // The shaft: thick by the hand, a little thinner toward the point, with a lit streak down one side.
@@ -95,7 +95,7 @@ function drawLance(canvas, f, tip, look) {
  * steel leaf that swells and comes to a sharp tip, a dark ridge down its
  * middle, and a bright shine along its lit edge.
  */
-function drawLancePoint(canvas, f, tip, look) {
+const drawLancePoint = (canvas, f, tip, look) => {
   canvas.polygon(f.points([[tip - 28, 5], [tip - 23, 5], [tip - 23, -5], [tip - 28, -5]]), IRON)
   pen(canvas, f.at(tip - 25.5, 4), f.at(tip - 25.5, -4), STEEL.light)
   tierTip(canvas, f.points([[tip - 23, 5], [tip - 14, 7.5], [tip, 0], [tip - 14, -7.5], [tip - 23, -5]]), look)
@@ -105,7 +105,7 @@ function drawLancePoint(canvas, f, tip, look) {
 }
 
 /** A teal swallow-tailed flag tied to the shaft just below the point, blowing out to the left. */
-function drawPennant(canvas, f, tip) {
+const drawPennant = (canvas, f, tip) => {
   const from = tip - 29
   canvas.polygon(f.points([[from, 2], [from - 12, 2], [from - 15, 14], [from - 8, 9], [from - 3, 15]]), TEAL)
 }
@@ -115,7 +115,7 @@ function drawPennant(canvas, f, tip) {
  * then curved edges down to a point. A rim in the tier's colour, blue face, then
  * the teal cross, its gem and a shine. On gem tiers, gems sit round the rim.
  */
-function drawKiteShield(canvas, look) {
+const drawKiteShield = (canvas, look) => {
   const rim = [[2, 18], [48, 14], [50, 48], [47, 60], [40, 70], [26, 81], [12, 72], [5, 62], [2, 50]]
   const face = [[5, 21], [45, 17], [47, 47], [44, 58], [38, 67], [26, 76], [14, 69], [8, 60], [5, 49]]
   tierTip(canvas, rim, look)
@@ -132,7 +132,7 @@ function drawKiteShield(canvas, look) {
  * A holy mace: a wrapped handle and a flanged gold head with a glowing white halo and a blue gem.
  * Tier: the flanges (the striking edges); gems in the gold head round its big gem.
  */
-function holyMace(canvas, look) {
+const holyMace = (canvas, look) => {
   const f = frame([18, 78], [50, 20])
   canvas.ellipse(...f.at(2), 3.5, 3.5, GOLD)
   grip(canvas, f, 4, 22, 5, BLUE_WRAP)
@@ -156,7 +156,7 @@ function holyMace(canvas, look) {
  * A great axe: a long wooden haft with gold bands and a huge double crescent blade at the top.
  * Tier: the curved cutting edge of each blade; gems in each blade's neck.
  */
-function greatAxe(canvas, look) {
+const greatAxe = (canvas, look) => {
   const f = frame([12, 80], [56, 8])
   canvas.line(f.at(0), f.at(f.length), 6, WOOD)
   pen(canvas, f.at(2, 2), f.at(f.length - 2, 2), WOOD.light)
@@ -182,7 +182,7 @@ function greatAxe(canvas, look) {
  * One axe blade's cutting edge, in the tier's colour: a band about 3 pixels deep
  * that follows the blade's curved outer edge (the same curve as in greatAxe), with a lit line inside it.
  */
-function drawAxeEdge(canvas, f, side, look) {
+const drawAxeEdge = (canvas, f, side, look) => {
   const outer = []
   const inner = []
   for (let i = 0; i <= 12; i++) {
@@ -202,7 +202,7 @@ function drawAxeEdge(canvas, f, side, look) {
  * rivets and a gold band round its middle.
  * Tier: the two flat striking faces; gems in the gold band.
  */
-function greatHammer(canvas, look) {
+const greatHammer = (canvas, look) => {
   const f = frame([14, 83], [50, 6])
   // The haft, thicker than the axe's, up into the head.
   canvas.line(f.at(0), f.at(70), 7, DARK_WOOD)

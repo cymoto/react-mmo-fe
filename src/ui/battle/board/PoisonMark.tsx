@@ -11,7 +11,7 @@ import { isPoisoned, poisonTurnsLeft } from '../../../battle/statusEffects/poiso
 import type { BattleUnit } from '../../../battle/units'
 import './poisonMark.css'
 
-export function PoisonMark({ unit }: { unit: BattleUnit }) {
+export const PoisonMark = ({ unit }: { unit: BattleUnit }) => {
   if (!isPoisoned(unit) || unit.hp <= 0) return null
   return (
     <span className="poison-mark" aria-label={`Poisoned, ${poisonTurnsLeft(unit)} turns left`}>

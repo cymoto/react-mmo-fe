@@ -29,48 +29,48 @@ export interface TradeTrip {
 }
 
 /** A trip leaving at `time`: home TRADE_TRIP_HOURS later, its first pirate check SEA_FIGHT_EVERY_HOURS in. */
-export function newTradeTrip(id: string, cargo: Resources, ships: PortShip[], time: number): TradeTrip {
+export const newTradeTrip = (id: string, cargo: Resources, ships: PortShip[], time: number): TradeTrip => {
   return { id, cargo, ships, leftAt: time, arrivesAt: time + hours(TRADE_TRIP_HOURS), nextFightAt: time + hours(SEA_FIGHT_EVERY_HOURS), frozenAt: null }
 }
 
 /** True while the trip sails (it isn't stopped at sea by pirates). */
-export function isSailing(trip: TradeTrip): boolean {
+export const isSailing = (trip: TradeTrip): boolean => {
   return trip.frozenAt === null
 }
 
 /** The next thing due for a sailing trip: getting home, or a pirate check, whichever is sooner. */
-export function nextTripEventAt(trip: TradeTrip): number {
+export const nextTripEventAt = (trip: TradeTrip): number => {
   return Math.min(trip.arrivesAt, trip.nextFightAt)
 }
 
 /** The trip with its next pirate check moved SEA_FIGHT_EVERY_HOURS on. */
-export function withNextFightLater(trip: TradeTrip): TradeTrip {
+export const withNextFightLater = (trip: TradeTrip): TradeTrip => {
   return { ...trip, nextFightAt: trip.nextFightAt + hours(SEA_FIGHT_EVERY_HOURS) }
 }
 
 /** The trip stopped at sea at `time` (pirates it couldn't beat off by itself). */
-export function frozenTrip(trip: TradeTrip, time: number): TradeTrip {
+export const frozenTrip = (trip: TradeTrip, time: number): TradeTrip => {
   return { ...trip, frozenAt: time }
 }
 
 /** The trip sailing again at `time`: when it left, its next check and when it gets home all move on by the time it stood still. */
-export function unfrozenTrip(trip: TradeTrip, time: number): TradeTrip {
+export const unfrozenTrip = (trip: TradeTrip, time: number): TradeTrip => {
   if (trip.frozenAt === null) return trip
   const heldFor = Math.max(0, time - trip.frozenAt)
   return { ...trip, leftAt: trip.leftAt + heldFor, arrivesAt: trip.arrivesAt + heldFor, nextFightAt: trip.nextFightAt + heldFor, frozenAt: null }
 }
 
 /** The trip with this id, or undefined. */
-export function findTrip(trips: readonly TradeTrip[], id: string): TradeTrip | undefined {
+export const findTrip = (trips: readonly TradeTrip[], id: string): TradeTrip | undefined => {
   return trips.find((trip) => trip.id === id)
 }
 
 /** The list with this trip swapped for a changed copy (matched by id). */
-export function replaceTrip(trips: readonly TradeTrip[], changed: TradeTrip): TradeTrip[] {
+export const replaceTrip = (trips: readonly TradeTrip[], changed: TradeTrip): TradeTrip[] => {
   return trips.map((trip) => (trip.id === changed.id ? changed : trip))
 }
 
 /** The list without the trip with this id. */
-export function withoutTrip(trips: readonly TradeTrip[], id: string): TradeTrip[] {
+export const withoutTrip = (trips: readonly TradeTrip[], id: string): TradeTrip[] => {
   return trips.filter((trip) => trip.id !== id)
 }

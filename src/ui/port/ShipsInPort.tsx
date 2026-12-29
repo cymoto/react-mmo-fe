@@ -15,7 +15,7 @@ import { ShipKindPicture } from './ShipKindPicture'
 import { cannonsPerTurnText, crewLimits } from './shipText'
 
 /** The ships in port (ships away on a trade trip aren't here), or a note while there are none. */
-export function ShipsInPort({ game }: { game: Game }) {
+export const ShipsInPort = ({ game }: { game: Game }) => {
   const { ships } = game.state.port
   return (
     <>
@@ -37,7 +37,7 @@ export function ShipsInPort({ game }: { game: Game }) {
  * Who captains the ship: the default captain (no hero), or one of the heroes who could (on the roster, not your
  * own character, not on a quest, not captaining another ship), and the one captaining it now.
  */
-function CaptainPicker({ game, ship }: { game: Game; ship: PortShip }) {
+const CaptainPicker = ({ game, ship }: { game: Game; ship: PortShip }) => {
   const { state } = game
   const heroes = state.adventurers.filter((hero) => hero.id === ship.captain || canCaptain(state, hero.id))
   // An empty value stands for no hero, so the default captain (a <select> only holds text).
@@ -58,7 +58,7 @@ function CaptainPicker({ game, ship }: { game: Game; ship: PortShip }) {
 }
 
 /** One ship in port: its picture and name, steppers for its sailors and riflemen, and what that crew can fire. */
-function ShipInPortCard({ game, ship }: { game: Game; ship: PortShip }) {
+const ShipInPortCard = ({ game, ship }: { game: Game; ship: PortShip }) => {
   const most = crewLimits(ship, game.state.port)
   const setAboard = (crew: number, riflemen: number) => game.send({ type: 'crewShip', ship: ship.id, crew, riflemen, player: LOCAL_PLAYER })
   return (

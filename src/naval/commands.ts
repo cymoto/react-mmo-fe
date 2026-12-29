@@ -35,7 +35,7 @@ export type NavalCommand =
  * A command for a ship that isn't the player's, or one that changes nothing,
  * gives back the very same battle.
  */
-export function runNavalCommand(battle: NavalBattle, command: NavalCommand): NavalBattle {
+export const runNavalCommand = (battle: NavalBattle, command: NavalCommand): NavalBattle => {
   if (battle.boarding || ('shipId' in command && findShip(battle, command.shipId)?.side !== 'player')) return battle
   const dice = new SeededDice(battle.seed)
   const fresh = { ...withRecordsCleared(battle, command), events: [] }
@@ -48,13 +48,13 @@ export function runNavalCommand(battle: NavalBattle, command: NavalCommand): Nav
  * (see undoSail.ts), so a sail can only be taken back until something else happens.
  * A ship sailing again keeps its own record, so its legs go back together.
  */
-function withRecordsCleared(battle: NavalBattle, command: NavalCommand): NavalBattle {
+const withRecordsCleared = (battle: NavalBattle, command: NavalCommand): NavalBattle => {
   if (command.kind === 'undoSail') return battle
   return withoutSailRecords(battle, command.kind === 'move' ? command.shipId : undefined)
 }
 
 /** Sends each kind of command to the rule for it. */
-function carryOut(battle: NavalBattle, command: NavalCommand, dice: SeededDice): NavalBattle {
+const carryOut = (battle: NavalBattle, command: NavalCommand, dice: SeededDice): NavalBattle => {
   switch (command.kind) {
     case 'move':
       // The path is the gold arrow: the ship's tile first, then each tile it sails through.

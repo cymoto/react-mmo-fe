@@ -7,7 +7,7 @@ import { gameWithFirstVillage, testVillage } from '../../tests/testMap'
 import { toMoney, type MoneyLike } from '../../../economy/money'
 
 /** A game whose first village (v1) has a garrison at this level and these troops at home, with this much copper. */
-function gameWithGarrison(copper: MoneyLike = 500_000, level = 1, troops = noTroops()): GameState {
+const gameWithGarrison = (copper: MoneyLike = 500_000, level = 1, troops = noTroops()): GameState => {
   return { ...gameWithFirstVillage(testVillage({ garrison: 1 }, { garrisonLevel: level, troops })), copper: toMoney(copper) }
 }
 

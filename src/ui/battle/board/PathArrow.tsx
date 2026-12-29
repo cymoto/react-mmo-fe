@@ -13,7 +13,7 @@ import { arrowPoints } from './boardLook'
 const ARROW_GOLD = '#f5c542'
 
 /** The gold arrow, as a line through the middle of each tile on the path, with a head at the end. */
-export function PathArrow({ path, cols, rows }: { path: Tile[]; cols: number; rows: number }) {
+export const PathArrow = ({ path, cols, rows }: { path: Tile[]; cols: number; rows: number }) => {
   // A path of one tile is just where the unit stands: nothing to draw yet.
   if (path.length < 2) return null
   return (

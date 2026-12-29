@@ -16,7 +16,7 @@ import { armorAgilityCost, gearInfo } from './gearCatalog'
 import type { AmmoKind, AmmoUse, BonusKind, GearId, GearInfo } from './gear'
 
 /** A short line like "+3 attack, +1 armor, can parry" for showing what an item does. */
-export function describeBonus(id: GearId): string {
+export const describeBonus = (id: GearId): string => {
   const info = gearInfo(id)
   return [...bonusParts(info), ...statBonusParts(info), ...ruleParts(info)].join(', ')
 }
@@ -30,19 +30,19 @@ const BONUS_LABELS: Record<BonusKind, string> = {
 }
 
 /** "+3 attack", "+1 armor" and so on. */
-function bonusParts(info: GearInfo): string[] {
+const bonusParts = (info: GearInfo): string[] => {
   const bonuses = Object.entries(info.bonus) as [BonusKind, number][]
   return bonuses.map(([kind, amount]) => `+${amount} ${BONUS_LABELS[kind]}`)
 }
 
 /** "+2 Faith" and so on, for robes and suits. */
-function statBonusParts(info: GearInfo): string[] {
+const statBonusParts = (info: GearInfo): string[] => {
   const raised = Object.entries(info.statBonus ?? {}) as [StatName, number][]
   return raised.map(([stat, amount]) => `+${amount} ${STAT_INFO[stat].label}`)
 }
 
 /** The special rules, in a few words each, in a fixed order. */
-function ruleParts(info: GearInfo): string[] {
+const ruleParts = (info: GearInfo): string[] => {
   const parts: string[] = []
   if (info.weight) parts.push(describeWeight(info.weight))
   const otherStat = attackStatIfNotStrength(info)
@@ -63,32 +63,32 @@ function ruleParts(info: GearInfo): string[] {
 }
 
 /** "powers up spells (25% as strong without it)": the holder's spells or miracles are only at full strength with it. */
-function describeFocus(focus: SpellSchool): string {
+const describeFocus = (focus: SpellSchool): string => {
   return `powers up ${focus}s (${Math.round(UNFOCUSED_POWER_SHARE * 100)}% as strong without it)`
 }
 
 /** "heavy armor, -5 Agility" and so on. */
-function describeWeight(weight: NonNullable<GearInfo['weight']>): string {
+const describeWeight = (weight: NonNullable<GearInfo['weight']>): string => {
   return `${weight} armor, -${armorAgilityCost(weight)} Agility`
 }
 
 /** The stat a weapon hits with when it isn't Strength (a dagger's Agility, a mortar's Wisdom), or null. */
-function attackStatIfNotStrength(info: GearInfo): StatName | null {
+const attackStatIfNotStrength = (info: GearInfo): StatName | null => {
   return info.attackStat && info.attackStat !== 'strength' ? info.attackStat : null
 }
 
 /** "range 4", or "range 5 to 10" for a weapon that can't hit close up. */
-function describeRange(range: number, minRange: number | undefined): string {
+const describeRange = (range: number, minRange: number | undefined): string => {
   return minRange ? `range ${minRange} to ${range}` : `range ${range}`
 }
 
 /** "uses 1 arrow per attack", "uses 5 gunpowder per attack" and so on. */
-function describeAmmo(ammo: AmmoUse): string {
+const describeAmmo = (ammo: AmmoUse): string => {
   return `uses ${ammo.perAttack} ${ammoWord(ammo.kind, ammo.perAttack)} per attack`
 }
 
 /** The word for the ammo: "arrow" or "arrows" by how many; gunpowder is the same either way. */
-function ammoWord(kind: AmmoKind, count: number): string {
+const ammoWord = (kind: AmmoKind, count: number): string => {
   if (kind === 'arrows') return count === 1 ? 'arrow' : 'arrows'
   return 'gunpowder'
 }

@@ -19,42 +19,42 @@ const TOO_DEAR = 'Not enough copper'
 export type CrewRole = 'sailor' | 'rifleman'
 
 /** What hiring `count` sailors or riflemen costs, in copper. */
-export function hirePrice(role: CrewRole, count: number): number {
+export const hirePrice = (role: CrewRole, count: number): number => {
   return (role === 'sailor' ? SAILOR_PRICE : SEA_RIFLEMAN_PRICE) * count
 }
 
 /** What the Shipyard charges for a ship of this kind (pirate kinds have no price: 0). */
-export function shipPrice(kind: ShipKind): number {
+export const shipPrice = (kind: ShipKind): number => {
   const info: ShipKindInfo = SHIP_KINDS[kind]
   return info.price ?? 0
 }
 
 /** The Shipyard's or the Merchant Corps' Build button. */
-export function buildingBlockedReason(state: GameState, building: PortBuildingKind): string | null {
+export const buildingBlockedReason = (state: GameState, building: PortBuildingKind): string | null => {
   if (state.port.buildings[building]) return 'Already built'
   return state.copper < PORT_BUILDINGS[building].price ? TOO_DEAR : null
 }
 
 /** The Build wall cannon button: one a row of the sea, at most. */
-export function wallCannonBlockedReason(state: GameState): string | null {
+export const wallCannonBlockedReason = (state: GameState): string | null => {
   if (state.port.wallCannons >= SEA_ROWS) return 'The wall is full'
   return state.copper < WALL_CANNON_PRICE ? TOO_DEAR : null
 }
 
 /** A ship kind's Order button. */
-export function orderBlockedReason(state: GameState, kind: ShipKind): string | null {
+export const orderBlockedReason = (state: GameState, kind: ShipKind): string | null => {
   if (!state.port.buildings.shipyard) return 'Build the Shipyard first'
   return state.copper < shipPrice(kind) ? TOO_DEAR : null
 }
 
 /** The Hire button for `count` sailors or riflemen. */
-export function hireBlockedReason(state: GameState, role: CrewRole, count: number): string | null {
+export const hireBlockedReason = (state: GameState, role: CrewRole, count: number): string | null => {
   if (count < 1) return 'Pick how many'
   return state.copper < hirePrice(role, count) ? TOO_DEAR : null
 }
 
 /** The Go trade button, for this cargo on the ships with these ids. */
-export function tradeBlockedReason(state: GameState, cargo: Resources, shipIds: readonly string[]): string | null {
+export const tradeBlockedReason = (state: GameState, cargo: Resources, shipIds: readonly string[]): string | null => {
   if (shipIds.length === 0) return 'Pick a ship to send'
   if (cargoValue(cargo) === 0) return 'Pick some cargo'
   const ships = shipIds.map((id) => findPortShip(state.port, id))
@@ -64,12 +64,12 @@ export function tradeBlockedReason(state: GameState, cargo: Resources, shipIds: 
 }
 
 /** True when the kingdom has at least this much of every resource (copper is the player's copper). */
-function kingdomHas(state: GameState, cargo: Resources): boolean {
+const kingdomHas = (state: GameState, cargo: Resources): boolean => {
   return cargo.copper <= state.copper && SUPPLY_KINDS.every((kind) => cargo[kind] <= state.map.supplies[kind])
 }
 
 /** The Ship to the kingdom button. */
-export function stockpileBlockedReason(port: Port): string | null {
+export const stockpileBlockedReason = (port: Port): string | null => {
   if (isEmpty(port.stockpile)) return 'Nothing in the stockpile'
   return raidWaiting(port.fights) ? 'Pirates are raiding the port' : null
 }

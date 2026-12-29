@@ -34,7 +34,7 @@ export interface GiftBox {
 }
 
 /** The gift as money, or null when its tier or count can't be read (a whole number above 0, at most MAX_GIFT_DIGITS digits). */
-export function giftAmount(gift: ReceivedGift): Money | null {
+export const giftAmount = (gift: ReceivedGift): Money | null => {
   const tier = MONEY_TIERS.find((each) => each.id === gift.tier)
   const countOk = new RegExp(`^[1-9][0-9]{0,${MAX_GIFT_DIGITS - 1}}$`).test(gift.count)
   // BigInt("5") reads the text as an exact whole number; tierValue is what one of that tier is worth in copper.
@@ -42,7 +42,7 @@ export function giftAmount(gift: ReceivedGift): Money | null {
 }
 
 /** The rule for receiveGifts: adds every gift not added before to the wallet and to the note. */
-export function receiveGifts(state: GameState, action: ReceiveGiftsAction): GameState {
+export const receiveGifts = (state: GameState, action: ReceiveGiftsAction): GameState => {
   const box = giftBoxOf(state)
   const fresh = action.gifts.filter((gift) => !box.receivedIds.includes(gift.id))
   if (fresh.length === 0) return state
@@ -53,16 +53,16 @@ export function receiveGifts(state: GameState, action: ReceiveGiftsAction): Game
 }
 
 /** The rule for dismissGiftNote: the player pressed OK, so the note goes away (the money stays). */
-export function dismissGiftNote(state: GameState, _action: DismissGiftNoteAction): GameState {
+export const dismissGiftNote = (state: GameState, _action: DismissGiftNoteAction): GameState => {
   return { ...state, giftBox: { ...giftBoxOf(state), note: null } }
 }
 
 /** The game's gift box, or an empty one for a game that never got a gift (older saves have none). */
-function giftBoxOf(state: GameState): GiftBox {
+const giftBoxOf = (state: GameState): GiftBox => {
   return state.giftBox ?? { note: null, receivedIds: [] }
 }
 
 /** All these gifts added up, skipping any that can't be read. */
-function totalOf(gifts: ReceivedGift[]): Money {
+const totalOf = (gifts: ReceivedGift[]): Money => {
   return gifts.reduce((sum, gift) => addMoney(sum, giftAmount(gift) ?? 0n), 0n as Money)
 }

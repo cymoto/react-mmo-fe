@@ -38,7 +38,7 @@ const BUTT = -19
 const MUZZLE = 6
 const BAYONET_TIP = 12
 
-export function draw(canvas, pose, row, options) {
+export const draw = (canvas, pose, row, options) => {
   const tier = tierOf(options)
   if (row === 'shoot-gun') return drawAiming(canvas, pose, row, tier)
   if (row === 'swing') return drawMusket(canvas, ruler(pose.front, pose.aim, -6), tier)
@@ -47,7 +47,7 @@ export function draw(canvas, pose, row, options) {
 }
 
 /** Raised to the shoulder, then aimed level; the last frame fires and kicks back. The back hand sits at the trigger. */
-function drawAiming(canvas, pose, row, tier) {
+const drawAiming = (canvas, pose, row, tier) => {
   const firing = isLastFrame(pose, row)
   // Kicking back: the spot 1 pixel ahead of the grip now sits in the hand, so the whole gun moves back.
   const kick = firing ? 1 : 0
@@ -58,7 +58,7 @@ function drawAiming(canvas, pose, row, tier) {
 }
 
 /** The whole gun along a ruler: stock, barrel, lock, then the bayonet. */
-function drawMusket(canvas, at, tier) {
+const drawMusket = (canvas, at, tier) => {
   drawStock(canvas, at)
   drawBarrel(canvas, at)
   setGems(canvas, [at(-8.5, 1.5)], tier)
@@ -66,7 +66,7 @@ function drawMusket(canvas, at, tier) {
 }
 
 /** The stock: a wide butt at the back, a narrow wrist, and the fore-end under the barrel. */
-function drawStock(canvas, at) {
+const drawStock = (canvas, at) => {
   canvas.polygon([at(BUTT, -3), at(BUTT, 1.5), at(-11, 1), at(1, 1), at(1, -1), at(-10, -1), at(-13, -3)], WOOD)
   canvas.polygon([at(BUTT - 0.5, -3), at(BUTT + 1.5, -3), at(BUTT + 1.5, 1.5), at(BUTT - 0.5, 1.5)], DARK_WOOD, { edge: false })
   // The trigger guard: a small gold loop under the wrist.
@@ -74,20 +74,20 @@ function drawStock(canvas, at) {
 }
 
 /** The barrel on top of the stock, with two gold bands and the flintlock at its back end. */
-function drawBarrel(canvas, at) {
+const drawBarrel = (canvas, at) => {
   canvas.polygon([at(-9, 0.5), at(MUZZLE, 0.5), at(MUZZLE, 2.5), at(-9, 2.5)], DARK_STEEL)
   for (const t of [-3, 2]) canvas.polygon([at(t, 0), at(t + 1, 0), at(t + 1, 3), at(t, 3)], GOLD, { edge: false })
   canvas.polygon([at(-10, 0), at(-7, 0), at(-7, 3), at(-10, 3)], STEEL)
 }
 
 /** The bayonet: an iron socket round the muzzle and a thin blade past it, in the tier's colour (it's all edge). */
-function drawBayonet(canvas, at, tier) {
+const drawBayonet = (canvas, at, tier) => {
   canvas.polygon([at(MUZZLE - 1, 0), at(MUZZLE + 1, 0), at(MUZZLE + 1, 3), at(MUZZLE - 1, 3)], IRON, { edge: false })
   canvas.polygon([at(MUZZLE + 1, 2.5), at(BAYONET_TIP, 1.5), at(MUZZLE + 1, 0.5)], edgeMaterial(tier), { edge: false })
 }
 
 /** The shot: a white-hot centre, yellow and orange fire around it, and grey smoke just above. */
-function drawMuzzleFlash(canvas, at) {
+const drawMuzzleFlash = (canvas, at) => {
   const [x, y] = at(MUZZLE + 3, 1.5)
   canvas.ellipse(x, y - 3.5, 2.5, 2, material('#b8bcc8'), { edge: false })
   canvas.ellipse(x, y, 3.5, 2.5, material('#f59e0b'), { edge: false, flat: true })
@@ -105,12 +105,12 @@ function drawMuzzleFlash(canvas, at) {
  * that's up). `held` is which t sits at `origin`: 0 by default, -8 to hold
  * the gun 8 pixels further back along it. Drawing along a ruler means the same parts work at any angle.
  */
-function ruler(origin, direction, held = 0) {
+const ruler = (origin, direction, held = 0) => {
   const [ux, uy] = unit(direction)
   return (t, side = 0) => [origin[0] + ux * (t - held) + uy * side, origin[1] + uy * (t - held) - ux * side]
 }
 
 /** True for the last frame of a row (the poses are shared objects, so we can find this one's place). */
-function isLastFrame(pose, row) {
+const isLastFrame = (pose, row) => {
   return POSES[row].indexOf(pose) === POSES[row].length - 1
 }

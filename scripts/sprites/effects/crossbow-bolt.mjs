@@ -14,7 +14,7 @@ const HEAD = material('#a8b0c0')
 const VANE = material('#c0392b')
 const STREAK = '#cbd5e1'
 
-export function draw(canvas, frame) {
+export const draw = (canvas, frame) => {
   const streak = [3, 5, 4, 6][frame]
   thinLine(canvas, [Math.max(0, 4 - streak), 8], [3, 8], STREAK)
   canvas.rect(4, 7, 11, 8, SHAFT, { edge: false })

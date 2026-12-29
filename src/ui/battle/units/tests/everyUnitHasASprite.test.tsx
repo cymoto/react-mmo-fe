@@ -74,29 +74,29 @@ const LOOKS: HeroLook[] = HERO_GENDERS.flatMap((gender) =>
 )
 
 /** An adventurer wearing this armor and holding this weapon (either can be null), with a look (the default unless given). */
-function adventurerWith(id: string, armor: GearId | null, weapon: GearId | null, look: HeroLook = DEFAULT_HERO_LOOK): Adventurer {
+const adventurerWith = (id: string, armor: GearId | null, weapon: GearId | null, look: HeroLook = DEFAULT_HERO_LOOK): Adventurer => {
   return makeTestAdventurer({ id, name: id, stats: STRONG, gear: { armor, weapon }, look })
 }
 
 /** A party of `size` adventurers, going round the armor, weapons and looks so each party is dressed differently. */
-function partyOf(size: number): Adventurer[] {
+const partyOf = (size: number): Adventurer[] => {
   return Array.from({ length: size }, (_, index) =>
     adventurerWith(`a${index + 1}`, ARMOR_IDS[index % ARMOR_IDS.length], WEAPON_IDS[index % WEAPON_IDS.length], LOOKS[index % LOOKS.length]),
   )
 }
 
 /** The list cut into groups of `size` (the last one can be smaller). */
-function groupsOf<T>(list: readonly T[], size: number): T[][] {
+const groupsOf = <T,>(list: readonly T[], size: number): T[][] => {
   return Array.from({ length: Math.ceil(list.length / size) }, (_, index) => list.slice(index * size, (index + 1) * size))
 }
 
 /** This many of every troop kind. */
-function everyTroop(count: number): TroopCounts {
+const everyTroop = (count: number): TroopCounts => {
   return Object.fromEntries(TROOP_KINDS.map((kind) => [kind, count])) as TroopCounts
 }
 
 /** Only this many of one troop kind. */
-function onlyTroop(kind: keyof TroopCounts, count: number): TroopCounts {
+const onlyTroop = (kind: keyof TroopCounts, count: number): TroopCounts => {
   return { ...noTroops(), [kind]: count }
 }
 
@@ -112,7 +112,7 @@ interface BattleCase {
 }
 
 /** A quest's battle against this villain, set up the way a quest sets it up (setup.ts), with their real minions (pieces.json tags). */
-function questBattle(villain: string, partySize: number, challengeRating: number): BattleCase {
+const questBattle = (villain: string, partySize: number, challengeRating: number): BattleCase => {
   const party = partyOf(partySize)
   const hp = Object.fromEntries(party.map((adventurer) => [adventurer.id, 30]))
   const battle = createBattle({
@@ -129,7 +129,7 @@ function questBattle(villain: string, partySize: number, challengeRating: number
 }
 
 /** Every villain's quest battle, at each party size and challenge rating. */
-function questBattles(): BattleCase[] {
+const questBattles = (): BattleCase[] => {
   return VILLAINS.flatMap((villain) => PARTY_SIZES.flatMap((size) => CHALLENGE_RATINGS.map((cr) => questBattle(villain, size, cr))))
 }
 
@@ -137,7 +137,7 @@ function questBattles(): BattleCase[] {
  * Quest battles against every villain who raises the dead (the Lich), after one enemy turn, so the
  * thralls it summons are on the board too. Found by ability, so a new summoner is checked as well.
  */
-function summonerBattles(): BattleCase[] {
+const summonerBattles = (): BattleCase[] => {
   return SUMMONERS.map((villain) => {
     const start = questBattle(villain, 2, 1)
     return { ...start, name: `${start.name}, after it summons`, battle: afterOneEnemyTurn(start.battle) }
@@ -148,7 +148,7 @@ function summonerBattles(): BattleCase[] {
 const SUMMONERS = VILLAINS.filter((villain) => BOSSES[villain].ability?.kind === 'summon')
 
 /** The battle after the enemies take one turn (the party just waits). */
-function afterOneEnemyTurn(battle: Battle): Battle {
+const afterOneEnemyTurn = (battle: Battle): Battle => {
   return runEnemyPhase(battle, new SeededDice(11))
 }
 
@@ -156,7 +156,7 @@ function afterOneEnemyTurn(battle: Battle): Battle {
 const GARRISON_FIGHTS = { 'convoy ambush': createAmbushBattle, 'village gate defense': createDefenseBattle }
 
 /** Every garrison fight with every troop kind together, then each kind alone, against bandits (their outfits), at two strengths. */
-function garrisonBattles(): BattleCase[] {
+const garrisonBattles = (): BattleCase[] => {
   const troopMixes: [string, TroopCounts][] = [['every troop', everyTroop(2)], ...TROOP_KINDS.map((kind): [string, TroopCounts] => [`${kind}s`, onlyTroop(kind, 3)])]
   return Object.entries(GARRISON_FIGHTS).flatMap(([fightName, create]) =>
     troopMixes.flatMap(([mixName, troops]) =>
@@ -174,7 +174,7 @@ function garrisonBattles(): BattleCase[] {
  * a hero captain, riflemen and sailors, and the pirates with their captain, riflemen and deckhands.
  * Also one with the default captain (a ship with no hero, and every ship in the naval playground).
  */
-function boardingBattles(): BattleCase[] {
+const boardingBattles = (): BattleCase[] => {
   const [hero] = partyOf(1)
   const crews = { riflemen: 2, crew: 2 }
   const onEveryDeck = SHIP_KIND_IDS.map((deck) => ({
@@ -190,7 +190,7 @@ function boardingBattles(): BattleCase[] {
 const PLAYGROUND_MAPS: PlaygroundMap[] = ['ambush', 'defense', 'quest']
 
 /** A playground battle on this map with these enemies (and this boss), with heroes and one of every troop on your side. */
-function playgroundBattle(map: PlaygroundMap, enemies: string[], boss: string | null): BattleCase {
+const playgroundBattle = (map: PlaygroundMap, enemies: string[], boss: string | null): BattleCase => {
   const heroes = partyOf(2)
   const setup = { map, troops: everyTroop(1), enemies, garrisonLevel: 1, challengeRating: 1, heroes, boss }
   const name = `playground ${map}, ${boss ?? enemies.join(', ')}`
@@ -198,7 +198,7 @@ function playgroundBattle(map: PlaygroundMap, enemies: string[], boss: string | 
 }
 
 /** Every enemy kind on every playground map (a few at a time, so they fit), and every boss on the quest map. */
-function playgroundBattles(): BattleCase[] {
+const playgroundBattles = (): BattleCase[] => {
   const enemyGroups = groupsOf(ENEMY_KINDS, PLAYGROUND_GROUP_SIZE)
   const withEnemies = PLAYGROUND_MAPS.flatMap((map) => enemyGroups.map((group) => playgroundBattle(map, group, null)))
   const withBosses = VILLAINS.map((villain) => playgroundBattle('quest', ['skeleton'], villain))

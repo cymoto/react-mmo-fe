@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { describeStatNeeds, isStatName, maxDivinity, maxHp, maxMp, meetsStatNeeds, STAT_NAMES, statTotal, withStatBonus, type Stats } from '../stats'
 
 /** Stats where every stat is the same number, to keep tests short. */
-function allStats(value: number): Stats {
+const allStats = (value: number): Stats => {
   return {
     strength: value,
     intelligence: value,

@@ -40,7 +40,7 @@ export interface CrosshairPath {
  * Math.random, which is fine here: the path is only for show, and the rules judge where the shot went).
  * `shake` multiplies how far it drifts (see aimShake); `steadying` smooths and focuses it.
  */
-export function randomCrosshairPath(random: () => number, shake = 1, steadying: Steadying = {}): CrosshairPath {
+export const randomCrosshairPath = (random: () => number, shake = 1, steadying: Steadying = {}): CrosshairPath => {
   const smooth = steadying.smooth ?? 0
   return {
     x: randomWaves(random, smooth),
@@ -56,7 +56,7 @@ export function randomCrosshairPath(random: () => number, shake = 1, steadying: 
  * or slower than set. `smooth` (0 to 1) takes that share off the quick waves (it goes into the big
  * slow first one, so the shares still add up to 1) and off the random speed nudge.
  */
-function randomWaves(random: () => number, smooth: number): Wave[] {
+const randomWaves = (random: () => number, smooth: number): Wave[] => {
   const jitter = CROSSHAIR_SPEED_JITTER * (1 - smooth)
   const quickShares = CROSSHAIR_WAVES.slice(1).map((wave) => wave.share * (1 - smooth))
   const slowShare = 1 - quickShares.reduce((sum, share) => sum + share, 0)
@@ -67,7 +67,7 @@ function randomWaves(random: () => number, smooth: number): Wave[] {
  * Where the crosshair's free wander is `elapsedMs` after the card opened (crosshairOver adds the pull toward the target). `speed` makes it drift faster (above 1)
  * or slower (below 1): the card passes CROSSHAIR_SPEED divided by the fight speed setting's time.
  */
-export function crosshairAt(path: CrosshairPath, elapsedMs: number, speed: number): AimPoint {
+export const crosshairAt = (path: CrosshairPath, elapsedMs: number, speed: number): AimPoint => {
   // A time under 0 (or not a number) from the browser's clock counts as the start (see clockTime.ts).
   const seconds = (startedMs(elapsedMs) / 1000) * speed
   return { x: path.reach * waveSum(path.x, seconds), y: path.reach * waveSum(path.y, seconds) }
@@ -79,7 +79,7 @@ export function crosshairAt(path: CrosshairPath, elapsedMs: number, speed: numbe
  * steeper by FOCUS_LINGER and cut off at 0 and 1: so it lingers at full pull for a while, drifts
  * off, wanders free for a while, and drifts back.
  */
-export function focusAt(path: CrosshairPath, elapsedMs: number, speed: number): number {
+export const focusAt = (path: CrosshairPath, elapsedMs: number, speed: number): number => {
   if (path.focus <= 0) return 0
   const seconds = (startedMs(elapsedMs) / 1000) * speed
   const swing = Math.sin(2 * Math.PI * (FOCUS_PER_SECOND * seconds + path.focusPhase))
@@ -92,7 +92,7 @@ export function focusAt(path: CrosshairPath, elapsedMs: number, speed: number): 
  * Where the crosshair is `elapsedMs` in, with the target at `target`: its wander pulled toward
  * the target by focusAt (part of the way, never all of it). This is what the card draws and fires.
  */
-export function crosshairOver(path: CrosshairPath, target: AimPoint, elapsedMs: number, speed: number): AimPoint {
+export const crosshairOver = (path: CrosshairPath, target: AimPoint, elapsedMs: number, speed: number): AimPoint => {
   const wander = crosshairAt(path, elapsedMs, speed)
   const pull = focusAt(path, elapsedMs, speed)
   return { x: wander.x + (target.x - wander.x) * pull, y: wander.y + (target.y - wander.y) * pull }
@@ -111,7 +111,7 @@ export interface AimAnchors {
 }
 
 /** The anchors for this moment: from the mouse point (null when there's none) and where the target is now. */
-export function aimAnchors(mouse: AimPoint | null, target: AimPoint): AimAnchors {
+export const aimAnchors = (mouse: AimPoint | null, target: AimPoint): AimAnchors => {
   if (mouse) return { base: mouse, focusOn: mouse }
   return { base: { x: 0, y: 0 }, focusOn: target }
 }
@@ -121,7 +121,7 @@ export function aimAnchors(mouse: AimPoint | null, target: AimPoint): AimAnchors
  * pulled toward focusOn) added to the base. At the middle this is exactly crosshairOver.
  * The card adds the keys' push on top of this (keyPush/).
  */
-export function crosshairAround(path: CrosshairPath, anchors: AimAnchors, elapsedMs: number, speed: number): AimPoint {
+export const crosshairAround = (path: CrosshairPath, anchors: AimAnchors, elapsedMs: number, speed: number): AimPoint => {
   const { base, focusOn } = anchors
   const drift = crosshairOver(path, relativeTo(focusOn, base), elapsedMs, speed)
   return { x: base.x + drift.x, y: base.y + drift.y }
@@ -134,11 +134,11 @@ const WIDTH_PER_HEIGHT = 6 / 7
  * Where to draw the crosshair inside the target's picture, as CSS left and top percents.
  * Across, 1 target size is the picture's whole width (100%); down, it's the same distance, which is 6/7 of its height.
  */
-export function crosshairPlacement(point: AimPoint): { left: string; top: string } {
+export const crosshairPlacement = (point: AimPoint): { left: string; top: string } => {
   return { left: percent(50 + point.x * 100), top: percent(50 + point.y * 100 * WIDTH_PER_HEIGHT) }
 }
 
 /** 42.857 becomes "42.86%". */
-function percent(value: number): string {
+const percent = (value: number): string => {
   return `${Math.round(value * 100) / 100}%`
 }

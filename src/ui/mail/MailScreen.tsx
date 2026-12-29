@@ -30,7 +30,7 @@ import { TradeOffers } from './TradeOffers'
 import type { Game } from '../useGame'
 
 /** `onOpenMap` switches to the Map tab (for the button after a fight). */
-export function MailScreen({ game, onOpenMap }: { game: Game; onOpenMap: () => void }) {
+export const MailScreen = ({ game, onOpenMap }: { game: Game; onOpenMap: () => void }) => {
   useMarkMailReadWhileOpen(game)
   // A fight's battle under way (or just over) takes over the tab.
   const shown = fightOnScreen(game.state)
@@ -46,7 +46,7 @@ export function MailScreen({ game, onOpenMap }: { game: Game; onOpenMap: () => v
  * useEffect runs after the screen is drawn, and again whenever `unread` changes
  * (a new letter came while the tab was open), so that letter is read too.
  */
-function useMarkMailReadWhileOpen({ state, send }: Game): void {
+const useMarkMailReadWhileOpen = ({ state, send }: Game): void => {
   const unread = unreadCount(state.mail)
   useEffect(() => {
     if (unread > 0) send({ type: 'markMailRead', player: LOCAL_PLAYER })
@@ -54,7 +54,7 @@ function useMarkMailReadWhileOpen({ state, send }: Game): void {
 }
 
 /** The battle of the fight on screen, in the tab's panel, named for the fight (like "Defend Ashford"). */
-function BattlePanel({ game, shown, onOpenMap }: { game: Game; shown: FightOnScreen; onOpenMap: () => void }) {
+const BattlePanel = ({ game, shown, onOpenMap }: { game: Game; shown: FightOnScreen; onOpenMap: () => void }) => {
   const { kind, villageName } = shownFightDetails(shown)
   return (
     <section className="panel" aria-label={fightTitle(kind, villageName)}>
@@ -65,7 +65,7 @@ function BattlePanel({ game, shown, onOpenMap }: { game: Game; shown: FightOnScr
 }
 
 /** A naval fight's sea battle in the tab's panel, named for the fight ("Pirates at sea" or "Defend the port"). */
-function NavalBattlePanel({ game, shown, onOpenMap }: { game: Game; shown: NavalFightOnScreen; onOpenMap: () => void }) {
+const NavalBattlePanel = ({ game, shown, onOpenMap }: { game: Game; shown: NavalFightOnScreen; onOpenMap: () => void }) => {
   return (
     <section className="panel" aria-label={navalFightTitle(shown.kind)}>
       <h2>Battle</h2>
@@ -75,7 +75,7 @@ function NavalBattlePanel({ game, shown, onOpenMap }: { game: Game; shown: Naval
 }
 
 /** The fight letters (newest first) and then the trade offers (newest first). */
-function Letters({ game }: { game: Game }) {
+const Letters = ({ game }: { game: Game }) => {
   const { letters } = game.state.mail
   return (
     <section className="panel" aria-labelledby="mail-title">
@@ -87,7 +87,7 @@ function Letters({ game }: { game: Game }) {
 }
 
 /** "Fights waiting" and a card for each (the garrison's first, then the naval ones), or nothing at all while no fight waits. */
-function FightLetters({ game, letters, navalLetters }: { game: Game; letters: FightLetter[]; navalLetters: NavalFightLetter[] }) {
+const FightLetters = ({ game, letters, navalLetters }: { game: Game; letters: FightLetter[]; navalLetters: NavalFightLetter[] }) => {
   if (letters.length === 0 && navalLetters.length === 0) return null
   return (
     <>

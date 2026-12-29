@@ -43,7 +43,7 @@ export interface ClickContext {
 }
 
 /** What clicking this tile does. The checks go in order; the first that fits wins. */
-export function decideClick(context: ClickContext, tile: Tile): ClickCommand {
+export const decideClick = (context: ClickContext, tile: Tile): ClickCommand => {
   const { battle, mode, selected, reachable, targets, aiming } = context
   const here = unitOnTile(battle, tile)
   if (mode.kind === 'walking' || battle.result !== 'fighting' || battle.parry) return { kind: 'ignore' }

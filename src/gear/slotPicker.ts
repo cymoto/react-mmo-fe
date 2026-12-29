@@ -44,30 +44,30 @@ const ARMOR_KINDS: GearKindChoice[] = [
 ]
 
 /** The kinds to pick from for one slot, in the order the picker shows them. */
-export function kindsForSlot(slot: EquipSlot): GearKindChoice[] {
+export const kindsForSlot = (slot: EquipSlot): GearKindChoice[] => {
   return slot === 'weapon' ? WEAPON_KINDS : ARMOR_KINDS
 }
 
 /** Which kind an item is: a weapon's armory section, or an armor's weight (cloth if it has none). */
-export function gearKind(id: GearId): GearKind {
+export const gearKind = (id: GearId): GearKind => {
   const info = gearInfo(id)
   if (info.slot === 'armor') return info.weight ?? 'cloth'
   return gearSection(id) as GearKind
 }
 
 /** Every item of one kind in one tier (Copper if left out), in the armory's order. Clubs are only in Copper. */
-export function gearOfKind(kind: GearKind, tier: GearTierId = 'copper'): GearId[] {
+export const gearOfKind = (kind: GearKind, tier: GearTierId = 'copper'): GearId[] => {
   return itemsInTier(GEAR_IDS.filter((id) => gearKind(id) === kind), tier)
 }
 
 /** The tier the picker opens on: the tier of what they wear in that slot, or Copper if it's empty. */
-export function startingTier(adventurer: Adventurer, slot: EquipSlot): GearTierId {
+export const startingTier = (adventurer: Adventurer, slot: EquipSlot): GearTierId => {
   const worn = adventurer.gear[slot]
   return worn ? gearTier(worn) : 'copper'
 }
 
 /** The kind the picker opens on: the kind of what they wear in that slot, or the first kind if it's empty. */
-export function startingKind(adventurer: Adventurer, slot: EquipSlot): GearKind {
+export const startingKind = (adventurer: Adventurer, slot: EquipSlot): GearKind => {
   const worn = adventurer.gear[slot]
   return worn ? gearKind(worn) : kindsForSlot(slot)[0].id
 }
@@ -88,14 +88,14 @@ export interface SlotOffer {
 }
 
 /** The picker's offer for one item (see SlotOffer). */
-export function slotOffer(state: GameState, adventurer: Adventurer, item: GearId): SlotOffer {
+export const slotOffer = (state: GameState, adventurer: Adventurer, item: GearId): SlotOffer => {
   const spare = countInStash(state, item)
   const choice = choiceFor(adventurer, item, spare)
   return { item, choice, price: gearPrice(item), spare, reason: reasonAgainst(state, adventurer, item, choice) }
 }
 
 /** Wearing it already, a free copy to put on, or nothing free so it has to be bought. */
-function choiceFor(adventurer: Adventurer, item: GearId, spare: number): SlotChoice {
+const choiceFor = (adventurer: Adventurer, item: GearId, spare: number): SlotChoice => {
   if (adventurer.gear[gearInfo(item).slot] === item) return 'wearing'
   return spare > 0 ? 'equip' : 'buyAndEquip'
 }
@@ -105,7 +105,7 @@ function choiceFor(adventurer: Adventurer, item: GearId, spare: number): SlotCho
  * rules make: equipGear refuses stats that are too low, and buyGear refuses
  * when you can't pay.
  */
-function reasonAgainst(state: GameState, adventurer: Adventurer, item: GearId, choice: SlotChoice): string | null {
+const reasonAgainst = (state: GameState, adventurer: Adventurer, item: GearId, choice: SlotChoice): string | null => {
   if (choice === 'wearing') return null
   if (!meetsNeeds(adventurer, item)) return 'Stats too low'
   if (choice === 'buyAndEquip' && !canAfford(state, gearPrice(item))) return 'Not enough money'

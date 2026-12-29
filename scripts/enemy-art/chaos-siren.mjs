@@ -18,7 +18,7 @@ const HORN = material('#e3d7c3')
 const SIREN_GLOW = '#f472b6'
 
 /** The black pegasus side on, facing left: far legs, a flowing violet tail, body, near legs, neck, head with a pink-glowing eye and a violet mane. */
-function blackPegasus(canvas) {
+const blackPegasus = (canvas) => {
   for (const [from, to] of [[[27, 24], [30, 35]], [[14, 24], [16, 35]]]) canvas.line(from, to, 2, FAR_PEGASUS, { edge: false })
   canvas.line([28, 20], [33, 24], 2.5, PEGASUS_MANE, { edge: false })
   canvas.line([33, 24], [34, 31], 2, PEGASUS_MANE, { edge: false })
@@ -36,7 +36,7 @@ function blackPegasus(canvas) {
 }
 
 /** A feathered wing raised up and back from the pegasus's shoulders: long dark feathers with pale tips. */
-function pegasusWing(canvas) {
+const pegasusWing = (canvas) => {
   canvas.polygon([[20, 20], [27, 13], [33, 8], [35, 9], [34, 13], [32, 17], [28, 21]], FEATHER)
   for (let i = 0; i < 4; i++) {
     const tip = [35 - i * 1.5, 10 + i * 3]
@@ -46,7 +46,7 @@ function pegasusWing(canvas) {
 }
 
 /** A bat wing rising from the rider's back: dark red skin stretched between three bony fingers. */
-function sirenBatWing(canvas) {
+const sirenBatWing = (canvas) => {
   canvas.polygon([[22, 11], [24, 4], [27, 0], [31, 1], [30, 4], [32, 6], [29, 8], [29, 11], [25, 13]], BAT_WING)
   for (const tip of [[27, 0], [31, 1], [32, 6]]) canvas.line([23, 10], tip, 1, material('#3b0d1f'), { edge: false })
   canvas.dots([[27, 0]], HORN.base)
@@ -57,7 +57,7 @@ function sirenBatWing(canvas) {
  * crimson collar and long sleeves, her arm reaching forward with pale clawed fingers, a pale violet
  * face with a glowing pink eye, long dark hair down her back, and two horns curving back.
  */
-function sirenRider(canvas) {
+const sirenRider = (canvas) => {
   canvas.polygon([[17, 16], [24, 16], [26, 28], [23, 27], [20, 29], [17, 27]], SIREN_ROBE)
   canvas.polygon([[17, 8], [23, 8], [24, 17], [16, 17]], SIREN_ARMOR)
   canvas.rect(17, 8, 22, 9, material('#be123c'), { edge: false })
@@ -76,7 +76,7 @@ function sirenRider(canvas) {
 }
 
 /** The chaos siren on her black pegasus: wings behind, then the horse, then the rider. */
-function chaosSiren(canvas) {
+const chaosSiren = (canvas) => {
   sirenBatWing(canvas)
   pegasusWing(canvas)
   blackPegasus(canvas)

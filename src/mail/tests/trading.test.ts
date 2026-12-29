@@ -7,13 +7,13 @@ import { makeTestOffer } from './testOffer'
 import { addMoney } from '../../economy/money'
 
 /** A new game with these letters in its inbox. */
-function gameWithLetters(letters: TradeOffer[], changes: Partial<GameState> = {}): GameState {
+const gameWithLetters = (letters: TradeOffer[], changes: Partial<GameState> = {}): GameState => {
   const game = createNewGame(0, 1)
   return { ...game, ...changes, mail: { ...game.mail, letters } }
 }
 
 /** The same game with this much of one supply in the kingdom. */
-function withSupply(game: GameState, kind: keyof GameState['map']['supplies'], amount: number): GameState {
+const withSupply = (game: GameState, kind: keyof GameState['map']['supplies'], amount: number): GameState => {
   return { ...game, map: { ...game.map, supplies: { ...game.map.supplies, [kind]: amount } } }
 }
 

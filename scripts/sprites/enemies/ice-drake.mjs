@@ -10,14 +10,14 @@ export const id = 'ice_drake'
 export const rows = { idle: DRAKE_IDLE, attack: DRAKE_ATTACK }
 
 /** A frost sparkle (a little white plus sign) on its back, and a cold breath at its jaws. */
-function aura(canvas, at, pose, [mx, my]) {
+const aura = (canvas, at, pose, [mx, my]) => {
   const [sx, sy] = at([22, 26])
   canvas.dots([[sx, sy], [sx - 1, sy], [sx + 1, sy], [sx, sy - 1], [sx, sy + 1]], '#ffffff')
   canvas.dots([[mx + 1, my + 1], [mx + 2, my]], pose.wing > 0.5 ? '#e0f2fe' : '#bae6fd')
 }
 
 /** Ice shards flying out of the open jaws: white points with cyan around them. */
-function burst(canvas, [mx, my]) {
+const burst = (canvas, [mx, my]) => {
   for (const [dx, dy] of [[1, 0], [3, -2], [4, 2], [5, -1], [5, 3], [3, -3]]) {
     canvas.dots([[mx + dx, my + 1 + dy]], '#ffffff')
     canvas.dots([[mx + dx - 1, my + 1 + dy], [mx + dx, my + dy]], '#67e8f9')

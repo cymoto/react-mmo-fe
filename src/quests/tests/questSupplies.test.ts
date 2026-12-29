@@ -7,7 +7,7 @@ import { returnSupplies, takeSuppliesForQuest } from '../questSupplies'
 
 const START = 1_766_282_400_000
 
-function gameWithSupplies(): GameState {
+const gameWithSupplies = (): GameState => {
   const game = createNewGame(START, 3)
   return { ...game, map: { ...game.map, supplies: { gunpowder: 4, arrows: 10, reverence: 2, crystals: 6 } } }
 }

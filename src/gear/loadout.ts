@@ -10,18 +10,18 @@ import type { GameState } from '../core/gameState'
 import { equippedItems, type GearId } from './gear'
 
 /** How many of one item you own in all, and how many of those are being worn. */
-export function gearCounts(state: GameState, id: GearId): { owned: number; equipped: number } {
+export const gearCounts = (state: GameState, id: GearId): { owned: number; equipped: number } => {
   const inStash = countInStash(state, id)
   const equipped = wearersOf(state, id).length
   return { owned: inStash + equipped, equipped }
 }
 
 /** How many copies of the item are in the stash. */
-export function countInStash(state: GameState, id: GearId): number {
+export const countInStash = (state: GameState, id: GearId): number => {
   return state.stash.filter((item) => item === id).length
 }
 
 /** The adventurers wearing the item (in either slot). */
-function wearersOf(state: GameState, id: GearId): Adventurer[] {
+const wearersOf = (state: GameState, id: GearId): Adventurer[] => {
   return state.adventurers.filter((adventurer) => equippedItems(adventurer).includes(id))
 }

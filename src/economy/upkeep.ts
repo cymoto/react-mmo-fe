@@ -18,12 +18,12 @@ import { secondsBetween } from './seconds'
 import { subtractMoney } from './money'
 
 /** What all the kingdom's troops cost a day, in copper. Screens can show it next to the income. */
-export function upkeepPerDay(state: GameState): number {
+export const upkeepPerDay = (state: GameState): number => {
   return allTroops(state) * TROOP_UPKEEP_PER_DAY
 }
 
 /** The game after `seconds` of upkeep: whole copper paid, the part of a copper still owed kept for next time. */
-export function payUpkeep(state: GameState, seconds: number): GameState {
+export const payUpkeep = (state: GameState, seconds: number): GameState => {
   const perDay = upkeepPerDay(state)
   if (perDay === 0 || seconds <= 0) return state
   // What these seconds cost, added to the part of a copper already owed.
@@ -39,7 +39,7 @@ export function payUpkeep(state: GameState, seconds: number): GameState {
  * troops' upkeep for the time the map moved on. Time that doesn't count on
  * the map (more than 8 hours away) costs no upkeep either.
  */
-export function advanceWorldPayingUpkeep(state: GameState, now: number): GameState {
+export const advanceWorldPayingUpkeep = (state: GameState, now: number): GameState => {
   const moved = advanceWorld(state, now)
   return payUpkeep(moved, secondsBetween(state.map.clock, moved.map.clock))
 }

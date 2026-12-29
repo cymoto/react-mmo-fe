@@ -16,7 +16,7 @@ import { formatDuration } from '../shared/text/formatDuration'
 import type { Game } from '../useGame'
 
 /** "Trade offers" and a card for each, or a note when none is waiting. */
-export function TradeOffers({ game, offers }: { game: Game; offers: TradeOffer[] }) {
+export const TradeOffers = ({ game, offers }: { game: Game; offers: TradeOffer[] }) => {
   return (
     <>
       <h3 className="section-title">Trade offers</h3>
@@ -35,7 +35,7 @@ export function TradeOffers({ game, offers }: { game: Game; offers: TradeOffer[]
 }
 
 /** One trade offer with its Accept and Deny buttons. */
-function TradeOfferCard({ offer, game }: { offer: TradeOffer; game: Game }) {
+const TradeOfferCard = ({ offer, game }: { offer: TradeOffer; game: Game }) => {
   const { state } = game
   // lastTickAt moves forward every second, so it works as "now" for the countdown.
   const secondsLeft = secondsUntil(offer.expiresAt, state.lastTickAt)
@@ -57,7 +57,7 @@ function TradeOfferCard({ offer, game }: { offer: TradeOffer; game: Game }) {
 }
 
 /** Accept (greyed out, with the reason, when you're short of what they want; the rules refuse it too) and Deny. */
-function TradeButtons({ offer, game }: { offer: TradeOffer; game: Game }) {
+const TradeButtons = ({ offer, game }: { offer: TradeOffer; game: Game }) => {
   const { state, send } = game
   const reason = cantAcceptReason(state, offer)
   const accept = () => send({ type: 'acceptTrade', letter: offer.id, player: LOCAL_PLAYER })
@@ -76,7 +76,7 @@ function TradeButtons({ offer, game }: { offer: TradeOffer; game: Game }) {
 }
 
 /** Copper as coins ("15 bronze"), anything else as its picture and a number. */
-function GoodsAmount({ goods }: { goods: Goods }) {
+const GoodsAmount = ({ goods }: { goods: Goods }) => {
   if (goods.resource === 'copper') return <strong>{formatMoney(goods.amount)}</strong>
   return (
     <strong>

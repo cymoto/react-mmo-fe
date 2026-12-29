@@ -27,12 +27,12 @@ const ROPE = '#8c7a5b'
 const PORT = '#1b1f2a'
 
 /** One flat pixel colour (no shading) over a box of pixels, ends included. */
-function flat(canvas, x0, y0, x1, y1, color) {
+const flat = (canvas, x0, y0, x1, y1, color) => {
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) canvas.set(x, y, color)
 }
 
 /** The mast standing in the middle, with ropes slanting down to the rail on both sides. */
-function paintMast(canvas) {
+const paintMast = (canvas) => {
   for (const [from, to] of [[[79, 0], [52, 14]], [[80, 0], [108, 14]], [[79, 4], [62, 14]], [[80, 4], [98, 14]]]) {
     canvas.line(from, to, 1, { base: ROPE, light: ROPE, shade: ROPE, edge: ROPE }, { edge: false, flat: true })
   }
@@ -41,7 +41,7 @@ function paintMast(canvas) {
 }
 
 /** The far rail: a wooden wall with a lighter cap and posts. */
-function paintFarRail(canvas) {
+const paintFarRail = (canvas) => {
   flat(canvas, 0, 14, WIDTH - 1, 23, WALL.base)
   flat(canvas, 0, 22, WIDTH - 1, 23, WALL.shade) // shadow where the wall meets the floor
   flat(canvas, 0, 13, WIDTH - 1, 14, WALL.light)
@@ -49,7 +49,7 @@ function paintFarRail(canvas) {
 }
 
 /** The deck floor: long planks with their joins staggered. */
-function paintFloor(canvas) {
+const paintFloor = (canvas) => {
   flat(canvas, 0, 24, WIDTH - 1, 33, FLOOR.base)
   flat(canvas, 0, 24, WIDTH - 1, 24, FLOOR.shade) // shadow under the far rail
   for (const y of [26, 29, 32]) flat(canvas, 0, y, WIDTH - 1, y, FLOOR.shade)
@@ -61,7 +61,7 @@ function paintFloor(canvas) {
 }
 
 /** The near side of the hull: its top rail, planks, a painted stripe and closed gun ports. */
-function paintHullSide(canvas) {
+const paintHullSide = (canvas) => {
   flat(canvas, 0, 34, WIDTH - 1, HEIGHT - 1, HULL.base)
   flat(canvas, 0, 34, WIDTH - 1, 35, HULL.light)
   for (const y of [38, 43, 46]) flat(canvas, 0, y, WIDTH - 1, y, HULL.shade)
@@ -77,7 +77,7 @@ function paintHullSide(canvas) {
  * A barrel standing on the deck (9 wide, 12 tall): fatter in the middle, lit
  * on its left, with dark iron hoops near the top and bottom.
  */
-function paintBarrel(canvas, x, bottom) {
+const paintBarrel = (canvas, x, bottom) => {
   const halfWidths = [3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3] // top row to bottom row
   halfWidths.forEach((half, row) => {
     const y = bottom - 11 + row
@@ -92,12 +92,12 @@ function paintBarrel(canvas, x, bottom) {
 }
 
 /** A small wooden crate. */
-function paintCrate(canvas, x, bottom) {
+const paintCrate = (canvas, x, bottom) => {
   canvas.rect(x, bottom - 7, x + 8, bottom, WALL)
   flat(canvas, x + 1, bottom - 4, x + 7, bottom - 4, WALL.edge)
 }
 
-export function drawDeck() {
+export const drawDeck = () => {
   const canvas = new Canvas(WIDTH, HEIGHT)
   paintFarRail(canvas)
   paintMast(canvas) // after the rail, so the mast stands in front of it

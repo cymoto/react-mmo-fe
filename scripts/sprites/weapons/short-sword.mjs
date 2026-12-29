@@ -18,7 +18,7 @@ export const id = 'short-sword'
 /** Which hero row this weapon attacks with (swing, shoot-bow, shoot-gun or cast). */
 export const attackRow = 'swing'
 
-export function draw(canvas, pose, row, options) {
+export const draw = (canvas, pose, row, options) => {
   const tier = tierOf(options)
   const hand = pose.front
   const [dx, dy] = unit(pose.aim)
@@ -34,7 +34,7 @@ export function draw(canvas, pose, row, options) {
 }
 
 /** The blade's cutting edge (one side, from just past the guard) and its last three pixels in the tier's colour. */
-function drawTieredEdge(canvas, guard, tip, [dx, dy], tier) {
+const drawTieredEdge = (canvas, guard, tip, [dx, dy], tier) => {
   const edge = edgeMaterial(tier)
   edgeLine(canvas, [guard[0] + dx * 2 + dy * 0.8, guard[1] + dy * 2 - dx * 0.8], [tip[0] - dx * 2 + dy * 0.8, tip[1] - dy * 2 - dx * 0.8], edge.base)
   canvas.line([tip[0] - dx * 3, tip[1] - dy * 3], tip, 3, edge, { edge: false })

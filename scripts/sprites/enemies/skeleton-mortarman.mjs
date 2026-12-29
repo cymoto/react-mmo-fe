@@ -22,6 +22,11 @@ const STANCE = [[28, 45], [19, 45]]
 /** Up and forward, the way the tube points while shooting. */
 const LOB = [0.72, -0.7]
 
+/** Puts the back hand under the rounded back end of the tube and the front hand under its middle. */
+const withHandsOnMortar = (pose) => {
+  return { ...pose, back: gripOn(pose.mortar, -6, 0), front: gripOn(pose.mortar, 1.5) }
+}
+
 /**
  * Its own poses. Besides the usual fields (see POSES in frame.mjs), each has
  * - mortar: where the tube's middle is and which way it points (see parts/hand-mortar.mjs),
@@ -47,7 +52,7 @@ const IRON_HAT = material('#8a92a4')
 const STRAP = material('#7a4a2c')
 const BUCKLE = '#e2b848'
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   drawSkeleton(canvas, pose, {
     onBody: (c, j) => drawStrap(c, j),
     onHead: (c, j) => drawKettleHat(c, j.head),
@@ -61,13 +66,8 @@ export function draw(canvas, pose) {
   })
 }
 
-/** Puts the back hand under the rounded back end of the tube and the front hand under its middle. */
-function withHandsOnMortar(pose) {
-  return { ...pose, back: gripOn(pose.mortar, -6, 0), front: gripOn(pose.mortar, 1.5) }
-}
-
 /** A leather strap from the back shoulder down across the ribs to the front hip, with a gold buckle. */
-function drawStrap(canvas, j) {
+const drawStrap = (canvas, j) => {
   const from = [j.backShoulder[0] - 1, j.backShoulder[1]]
   const to = [j.frontHip[0] + 2, j.frontHip[1] - 1]
   canvas.line(from, to, 2, STRAP, { edge: false })
@@ -76,7 +76,7 @@ function drawStrap(canvas, j) {
 }
 
 /** A dented iron kettle hat: a round low dome with a wide flat brim, and a shine on top. */
-function drawKettleHat(canvas, [hx, hy]) {
+const drawKettleHat = (canvas, [hx, hy]) => {
   canvas.ellipse(hx, hy - 6, 6.5, 4, IRON_HAT)
   canvas.rect(hx - 10, hy - 4, hx + 10, hy - 3, IRON_HAT)
   // The dent, and a bright spot where the light hits the dome.

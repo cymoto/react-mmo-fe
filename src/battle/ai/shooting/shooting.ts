@@ -30,7 +30,7 @@ import { compareScoreLists } from '../ranking'
 import { behindGuardianTest, meleeReach } from './shooterSafety'
 
 /** The tile this ranged unit should end its walk on this turn. */
-export function tileToShoot(battle: Battle, unit: BattleUnit, target: BattleUnit, moveRange: number): Tile {
+export const tileToShoot = (battle: Battle, unit: BattleUnit, target: BattleUnit, moveRange: number): Tile => {
   if (canShootSomeoneFrom(battle, unit, unit.tile)) return unit.tile
   const shots = walkablePaths(battle, unit, moveRange).filter((path) => canShootSomeoneFrom(battle, unit, endOf(path)))
   if (shots.length === 0) return tileToAttack(battle, unit, target, moveRange)
@@ -38,7 +38,7 @@ export function tileToShoot(battle: Battle, unit: BattleUnit, target: BattleUnit
 }
 
 /** 1 for a tile that has the problem, 0 for one that doesn't, so tiles without it sort first. */
-function penaltyIf(hasProblem: boolean): number {
+const penaltyIf = (hasProblem: boolean): number => {
   return hasProblem ? 1 : 0
 }
 
@@ -47,7 +47,7 @@ function penaltyIf(hasProblem: boolean): number {
  * list of numbers (lower is better, the first number matters most).
  * The danger zones are worked out once here, not once per tile.
  */
-function shootingScore(battle: Battle, unit: BattleUnit, target: BattleUnit): (path: Path) => number[] {
+const shootingScore = (battle: Battle, unit: BattleUnit, target: BattleUnit): (path: Path) => number[] => {
   const reach = meleeReach(battle)
   const isBehindGuardian = behindGuardianTest(battle, unit)
   const heroes = livingPlayers(battle)
@@ -66,12 +66,12 @@ function shootingScore(battle: Battle, unit: BattleUnit, target: BattleUnit): (p
 }
 
 /** How many steps a walk takes. The path includes the tile it starts on, so that one doesn't count. */
-function stepsWalked(path: Path): number {
+const stepsWalked = (path: Path): number => {
   return path.length - 1
 }
 
 /** The walk with the lowest score, comparing the numbers in order. The first one found wins a tie. */
-function lowestScore(paths: Path[], score: (path: Path) => number[]): Path {
+const lowestScore = (paths: Path[], score: (path: Path) => number[]): Path => {
   const scored = paths.map((path) => ({ path, score: score(path) }))
   return scored.reduce((best, each) => (compareScoreLists(each.score, best.score) < 0 ? each : best)).path
 }

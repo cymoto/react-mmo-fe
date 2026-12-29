@@ -153,7 +153,7 @@ describe('the order of the dice rolls', () => {
   })
 
   /** The seed dice started from `seed` have after this many rolls. */
-  function seedAfterRolls(seed: number, rolls: number): number {
+  const seedAfterRolls = (seed: number, rolls: number): number => {
     const dice = new SeededDice(seed)
     for (let i = 0; i < rolls; i++) dice.next()
     return dice.seed

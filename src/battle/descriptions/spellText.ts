@@ -8,7 +8,7 @@ import { scalesWithPower, SPELLS, type SpellId } from '../magic/spells'
 import { focusWeaponName, unfocusedPercent } from '../magic/castingFocus'
 
 /** What the spell hits or does, in a few words, like "Hits one enemy up to 3 away". */
-export function describeReach(spell: SpellId): string {
+export const describeReach = (spell: SpellId): string => {
   const { targets, range, effect } = SPELLS[spell]
   if (targets === 'area') return `Hits every enemy in a 3 x 3 area up to ${range} away`
   if (targets === 'line') return `Shoots ${range} tiles in a straight line and hits the first one in the way`
@@ -22,7 +22,7 @@ export function describeReach(spell: SpellId): string {
 }
 
 /** What casting it costs, like "3 MP" or "2 Divinity". */
-export function describeCost(spell: SpellId): string {
+export const describeCost = (spell: SpellId): string => {
   const info = SPELLS[spell]
   return `${info.cost} ${info.pays === 'mp' ? 'MP' : 'Divinity'}`
 }
@@ -31,7 +31,7 @@ export function describeCost(spell: SpellId): string {
  * "Full strength only with an Oak staff in hand (25% without)" for a spell that hurts or
  * heals (see castingFocus.ts), or "" for one that doesn't, since no weapon changes it.
  */
-export function describeFocus(spell: SpellId): string {
+export const describeFocus = (spell: SpellId): string => {
   if (!scalesWithPower(spell)) return ''
   return `Full strength only with ${focusWeaponName(SPELLS[spell].school)} in hand (${unfocusedPercent()} without)`
 }

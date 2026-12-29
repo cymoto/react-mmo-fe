@@ -13,12 +13,12 @@ const GOLEM_MOSS = material('#5f8a3a')
 const GOLEM_GLOW = '#fbbf24'
 
 /** Short glowing cracks in the rock: each is a list of pixels lit orange. */
-function golemCracks(canvas, cracks) {
+const golemCracks = (canvas, cracks) => {
   for (const crack of cracks) canvas.dots(crack, GOLEM_GLOW)
 }
 
 /** The rock body every golem shares: legs, a big chest, shoulder boulders, arms and fists. */
-function golemBody(canvas) {
+const golemBody = (canvas) => {
   for (const x of [10, 21]) canvas.rect(x, 28, x + 5, 35, DARK_ROCK)
   canvas.polygon([[8, 14], [28, 14], [30, 22], [26, 30], [10, 30], [6, 22]], ROCK)
   canvas.polygon([[18, 22], [30, 22], [26, 30], [18, 30]], DARK_ROCK, { edge: false })
@@ -34,7 +34,7 @@ function golemBody(canvas) {
 }
 
 /** A small square head sunk between the shoulders, with a heavy brow and two glowing eyes. */
-function golemHead(canvas) {
+const golemHead = (canvas) => {
   canvas.rect(13, 5, 23, 13, ROCK)
   canvas.rect(13, 5, 23, 6, DARK_ROCK, { edge: false })
   glowingEyes(canvas, 18, 8, 2.5, GOLEM_GLOW)
@@ -43,7 +43,7 @@ function golemHead(canvas) {
 }
 
 /** A plain golem, then what makes each kind different. */
-function golem(extras = () => {}) {
+const golem = (extras = () => {}) => {
   return (canvas) => {
     golemBody(canvas)
     golemHead(canvas)
@@ -52,7 +52,7 @@ function golem(extras = () => {}) {
 }
 
 /** A stone slab strapped over the guardian's chest and a squared stone helm. */
-function golemGuardianGear(canvas) {
+const golemGuardianGear = (canvas) => {
   canvas.polygon([[10, 16], [26, 16], [25, 27], [11, 27]], DARK_ROCK)
   for (const [a, b] of [[[18, 18], [18, 25]], [[15, 21], [21, 21]]]) canvas.line(a, b, 1, material(GOLEM_GLOW), { edge: false })
   canvas.rect(12, 3, 24, 6, DARK_ROCK)
@@ -60,7 +60,7 @@ function golemGuardianGear(canvas) {
 }
 
 /** A leather bandolier with powder flasks across the gunner's chest. */
-function golemGunnerGear(canvas) {
+const golemGunnerGear = (canvas) => {
   const strap = material('#7a4a2c')
   canvas.line([9, 15], [25, 29], 1.6, strap, { edge: false })
   for (const [x, y] of [[13, 19], [17, 22], [21, 26]]) canvas.dots([[x, y]], GOLD.base)

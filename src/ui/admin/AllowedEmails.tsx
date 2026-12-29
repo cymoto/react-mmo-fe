@@ -6,7 +6,7 @@ import { formatWhen } from './adminText'
  * The allow list: the emails that may sign up (besides you, the admin, who always can).
  * Add one by typing it in; Remove takes it off again, which also signs that player out.
  */
-export function AllowedEmails({ emails, onChanged }: { emails: AllowedEmail[]; onChanged: () => void }) {
+export const AllowedEmails = ({ emails, onChanged }: { emails: AllowedEmail[]; onChanged: () => void }) => {
   return (
     <>
       <h3>Allowed emails ({emails.length})</h3>
@@ -22,7 +22,7 @@ export function AllowedEmails({ emails, onChanged }: { emails: AllowedEmail[]; o
 }
 
 /** An email box and an Add button. */
-function AddEmailForm({ onAdded }: { onAdded: () => void }) {
+const AddEmailForm = ({ onAdded }: { onAdded: () => void }) => {
   const [typed, setTyped] = useState('')
   const [failed, setFailed] = useState(false)
   const add = (event: FormEvent) => {
@@ -47,7 +47,7 @@ function AddEmailForm({ onAdded }: { onAdded: () => void }) {
 }
 
 /** One allowed email, when it was added, and its Remove button. */
-function AllowedEmailRow({ allowed, onRemoved }: { allowed: AllowedEmail; onRemoved: () => void }) {
+const AllowedEmailRow = ({ allowed, onRemoved }: { allowed: AllowedEmail; onRemoved: () => void }) => {
   const [failed, setFailed] = useState(false)
   const remove = () => {
     disallowEmail(allowed.email)

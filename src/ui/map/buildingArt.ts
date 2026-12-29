@@ -11,6 +11,6 @@ const BUILDING_ART: Partial<Record<BuildingKind, string>> = {
 }
 
 /** This building's picture, or null if it has none yet. */
-export function buildingArt(kind: BuildingKind): string | null {
+export const buildingArt = (kind: BuildingKind): string | null => {
   return BUILDING_ART[kind] ?? null
 }

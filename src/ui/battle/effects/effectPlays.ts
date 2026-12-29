@@ -34,7 +34,7 @@ export interface SpritePlay {
  * Every sprite the plan needs: the launch flash, the main effect for each target, and each burst.
  * `time` is the fight speed setting's multiplier (1 at normal speed); every time is scaled by it.
  */
-export function playsFor(plan: EffectPlan, spots: Spots, time: number): SpritePlay[] {
+export const playsFor = (plan: EffectPlan, spots: Spots, time: number): SpritePlay[] => {
   const at = (ms: number) => ms * time
   const plays: SpritePlay[] = []
   if (plan.launch) plays.push(onSpot('launch', plan.launch, spots.launch, at(plan.startMs), at(EFFECTS[plan.launch].ms)))
@@ -51,7 +51,7 @@ export function playsFor(plan: EffectPlan, spots: Spots, time: number): SpritePl
 }
 
 /** The main effect for one target, moving the way the plan says. Null when nothing goes to it. */
-export function mainPlay(plan: EffectPlan, spots: Spots, spot: Point, dodged: boolean, at: (ms: number) => number): SpritePlay | null {
+export const mainPlay = (plan: EffectPlan, spots: Spots, spot: Point, dodged: boolean, at: (ms: number) => number): SpritePlay | null => {
   const base = { key: '', effect: plan.effect, delayMs: at(plan.startMs) }
   switch (plan.motion) {
     case 'travel':
@@ -73,6 +73,6 @@ export function mainPlay(plan: EffectPlan, spots: Spots, spot: Point, dodged: bo
 }
 
 /** A sprite that plays its frames once on one spot. */
-export function onSpot(key: string, effect: EffectId, spot: Point, delayMs: number, durationMs: number): SpritePlay {
+export const onSpot = (key: string, effect: EffectId, spot: Point, delayMs: number, durationMs: number): SpritePlay => {
   return { key, effect, path: [spot], delayMs, durationMs, loop: false }
 }

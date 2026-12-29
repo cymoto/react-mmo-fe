@@ -11,12 +11,12 @@ import { troopCountsText } from '../../shared/text/troopWords'
 import { countOf } from '../../shared/text/wording'
 
 /** The battle screen's heading: "Ambush on the road from Ashford" or "Defend Ashford". */
-export function fightTitle(kind: FightKind, villageName: string): string {
+export const fightTitle = (kind: FightKind, villageName: string): string => {
   return kind === 'ambush' ? `Ambush on the road from ${villageName}` : `Defend ${villageName}`
 }
 
 /** What winning or losing the fight meant, in one line. */
-export function fightResultLine(result: FightResult): string {
+export const fightResultLine = (result: FightResult): string => {
   const place = result.villageName
   if (result.result === 'won') {
     return result.kind === 'ambush' ? `You won! The convoy from ${place} rolls on.` : `You won! The raiders are driven out of ${place}.`
@@ -25,7 +25,7 @@ export function fightResultLine(result: FightResult): string {
 }
 
 /** "No troops were lost." or "Lost for good: 1 Guard." */
-export function troopsLostLine(lost: TroopCounts): string {
+export const troopsLostLine = (lost: TroopCounts): string => {
   return hasAnyTroops(lost) ? `Lost for good: ${troopCountsText(lost)}.` : 'No troops were lost.'
 }
 
@@ -33,7 +33,7 @@ export function troopsLostLine(lost: TroopCounts): string {
  * Like "1 convoy ambushed and 2 villages under attack. Open your Mail to fight.", or null with no fights waiting.
  * `navalFights` are the port's pirate fights (trade trips stopped at sea, and raids on the port).
  */
-export function fightsWaitingLine(fights: readonly Fight[], navalFights: readonly Pick<NavalFight, 'kind'>[] = []): string | null {
+export const fightsWaitingLine = (fights: readonly Fight[], navalFights: readonly Pick<NavalFight, 'kind'>[] = []): string | null => {
   const ambushes = fights.filter((fight) => fight.kind === 'ambush').length
   const attacks = fights.length - ambushes
   const seaFights = navalFights.filter((fight) => fight.kind === 'seaFight').length
@@ -52,7 +52,7 @@ export function fightsWaitingLine(fights: readonly Fight[], navalFights: readonl
  * battle is on (only one runs at a time). A fight whose own battle is on
  * is never blocked: its button goes back to it.
  */
-export function isWaitingForAnotherBattle(fight: Fight, fights: readonly Fight[]): boolean {
+export const isWaitingForAnotherBattle = (fight: Fight, fights: readonly Fight[]): boolean => {
   return !fight.battle && fightInBattle(fights) !== undefined
 }
 
@@ -61,7 +61,7 @@ export function isWaitingForAnotherBattle(fight: Fight, fights: readonly Fight[]
  * the battle" once it's started, or "Another battle is on" while another
  * fight's battle runs (only one runs at a time, so that button is greyed out).
  */
-export function fightButtonText(fight: Fight, fights: readonly Fight[]): string {
+export const fightButtonText = (fight: Fight, fights: readonly Fight[]): string => {
   if (fight.battle) return 'Back to the battle'
   return isWaitingForAnotherBattle(fight, fights) ? 'Another battle is on' : 'Fight'
 }

@@ -24,16 +24,16 @@ export interface InfoGroup {
 }
 
 /** "Price: 1 silver" (or "Price: 3 sapphire": it takes a plain number of copper or Money). */
-export function priceFact(copper: MoneyLike): string {
+export const priceFact = (copper: MoneyLike): string => {
   return `Price: ${formatMoney(copper)}`
 }
 
 /** Spells and miracles by name, like "Heal, Barrier". */
-export function spellNames(spells: readonly SpellId[]): string {
+export const spellNames = (spells: readonly SpellId[]): string => {
   return spells.map((spell) => SPELLS[spell].name).join(', ')
 }
 
 /** The text with its first letter made a capital, like "adds 3 attack" to "Adds 3 attack". */
-export function capitalize(text: string): string {
+export const capitalize = (text: string): string => {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }

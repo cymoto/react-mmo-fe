@@ -25,7 +25,7 @@ export const LOOK_SEED_MIX = 0x10c5
  * Makes one new level 1 adventurer with a random name and random starting stats from `dice`,
  * then a random look from `lookDice` (see heroLook.ts).
  */
-export function rollRecruit(dice: SeededDice, id: string, lookDice: SeededDice): Adventurer {
+export const rollRecruit = (dice: SeededDice, id: string, lookDice: SeededDice): Adventurer => {
   // Roll the name first, then the stats. The order matters: seeded dice give the
   // same numbers in the same order, so swapping these would change every recruit.
   const name = dice.pickFrom(RECRUIT_NAMES)
@@ -35,7 +35,7 @@ export function rollRecruit(dice: SeededDice, id: string, lookDice: SeededDice):
 }
 
 /** Rolls each stat on its own, in STAT_NAMES order (strength first). */
-function rollStartingStats(dice: SeededDice): Stats {
+const rollStartingStats = (dice: SeededDice): Stats => {
   const stats = {} as Stats
   for (const name of STAT_NAMES) {
     stats[name] = dice.rollBetween(STARTING_STAT_MIN, STARTING_STAT_MAX)
@@ -44,7 +44,7 @@ function rollStartingStats(dice: SeededDice): Stats {
 }
 
 /** Rolls a full list of recruits, numbering their ids on from firstNumber ("a7", "a8", ...). */
-export function rollRecruitList(dice: SeededDice, lookDice: SeededDice, firstNumber: number): Adventurer[] {
+export const rollRecruitList = (dice: SeededDice, lookDice: SeededDice, firstNumber: number): Adventurer[] => {
   const recruits: Adventurer[] = []
   for (let i = 0; i < RECRUITS_PER_REFRESH; i++) {
     recruits.push(rollRecruit(dice, adventurerId(firstNumber + i), lookDice))
@@ -53,6 +53,6 @@ export function rollRecruitList(dice: SeededDice, lookDice: SeededDice, firstNum
 }
 
 /** The id for the nth adventurer ever rolled, like "a7". */
-function adventurerId(number: number): string {
+const adventurerId = (number: number): string => {
   return `a${number}`
 }

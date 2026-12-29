@@ -13,7 +13,7 @@ const SESSION_MS = 90 * 24 * 60 * 60 * 1000
  * The three statements run as one batch: old sessions are cleared out, the player is added (or
  * their email updated), and the new session's token is stored hashed.
  */
-export async function startSession(env: Env, googleId: string, email: string): Promise<string> {
+export const startSession = async (env: Env, googleId: string, email: string): Promise<string> => {
   const token = randomToken()
   const now = Date.now()
   await env.DB.batch([
@@ -27,7 +27,7 @@ export async function startSession(env: Env, googleId: string, email: string): P
 }
 
 /** Who is signed in on this browser, or null. */
-export async function currentPlayer(env: Env, request: Request): Promise<{ googleId: string; email: string } | null> {
+export const currentPlayer = async (env: Env, request: Request): Promise<{ googleId: string; email: string } | null> => {
   const token = readCookie(request, SESSION_COOKIE)
   if (!token) return null
   const row = await env.DB.prepare(
@@ -40,13 +40,13 @@ export async function currentPlayer(env: Env, request: Request): Promise<{ googl
 }
 
 /** Signs this browser out: forgets the session and clears the cookie. Returns the Set-Cookie header. */
-export async function endSession(env: Env, request: Request): Promise<string> {
+export const endSession = async (env: Env, request: Request): Promise<string> => {
   const token = readCookie(request, SESSION_COOKIE)
   if (token) await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha256(token)).run()
   return sessionCookie('', 0)
 }
 
 /** The session cookie, sent back to every /api address. HttpOnly: page scripts can't read it. SameSite=Lax: it comes back after Google sends the browser home. */
-export function sessionCookie(token: string, maxAgeSeconds: number): string {
+export const sessionCookie = (token: string, maxAgeSeconds: number): string => {
   return workerCookie(SESSION_COOKIE, token, '/api', maxAgeSeconds)
 }

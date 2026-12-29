@@ -8,7 +8,7 @@ export const id = 'bullet'
 export const frames = 4
 export const size = 16
 
-export function draw(canvas, frame) {
+export const draw = (canvas, frame) => {
   const [long, short] = [[9, 5], [11, 7], [8, 6], [10, 4]][frame]
   thinLine(canvas, [12 - long, 8], [10, 8], '#fde68a')
   thinLine(canvas, [12 - short, 6], [9, 6], '#f8fafc')

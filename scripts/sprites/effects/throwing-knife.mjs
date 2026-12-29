@@ -12,7 +12,7 @@ const BLADE = material('#d4d9e4')
 const HANDLE = material('#4a3426')
 const CENTRE = [8, 8]
 
-export function draw(canvas, frame) {
+export const draw = (canvas, frame) => {
   // Frame 0 points right (blade forward), then each frame turns it 90 degrees.
   const angle = (frame * Math.PI) / 2
   const at = (x, y) => turn([x, y], CENTRE, angle)

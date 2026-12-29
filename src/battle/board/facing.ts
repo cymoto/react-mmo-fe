@@ -21,12 +21,12 @@ import { isStructure } from './structures'
 export type Facing = 'left' | 'right'
 
 /** How each side faces when a battle starts: the party right, the enemies left. */
-export function startingFacing(side: Side): Facing {
+export const startingFacing = (side: Side): Facing => {
   return side === 'party' ? 'right' : 'left'
 }
 
 /** The way a unit faces now: the facing it has, or its side's starting facing if it hasn't turned yet. */
-export function facingOf(unit: BattleUnit): Facing {
+export const facingOf = (unit: BattleUnit): Facing => {
   return unit.facing ?? startingFacing(unit.side)
 }
 
@@ -34,7 +34,7 @@ export function facingOf(unit: BattleUnit): Facing {
  * The facing after going from one tile to another: right if `to` is further right, left if it's
  * further left, and `current` (no change) if it's in the same column.
  */
-export function facingAfterMove(current: Facing, from: Tile, to: Tile): Facing {
+export const facingAfterMove = (current: Facing, from: Tile, to: Tile): Facing => {
   if (to.x > from.x) return 'right'
   if (to.x < from.x) return 'left'
   return current
@@ -44,7 +44,7 @@ export function facingAfterMove(current: Facing, from: Tile, to: Tile): Facing {
  * A copy of the unit turned toward a tile: the tile it walks to (call it before moving the
  * unit), or the tile of whoever it attacks or casts at. A cart or door comes back as it was.
  */
-export function withFacingToward(unit: BattleUnit, tile: Tile): BattleUnit {
+export const withFacingToward = (unit: BattleUnit, tile: Tile): BattleUnit => {
   if (isStructure(unit)) return unit
   const facing = facingAfterMove(facingOf(unit), unit.tile, tile)
   return facing === facingOf(unit) ? unit : { ...unit, facing }
@@ -55,7 +55,7 @@ export function withFacingToward(unit: BattleUnit, tile: Tile): BattleUnit {
  * back when nothing turned: it already faces that way, the tile is straight above or below, or
  * the unit is a cart or door.
  */
-export function turnToward(battle: Battle, unitId: string, tile: Tile): Battle {
+export const turnToward = (battle: Battle, unitId: string, tile: Tile): Battle => {
   const unit = findUnit(battle, unitId)
   if (!unit) return battle
   const turned = withFacingToward(unit, tile)

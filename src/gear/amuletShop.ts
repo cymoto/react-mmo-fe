@@ -22,7 +22,7 @@ import { returnAmulet, takeOffUnusableGear } from './armory'
 import { removeOne } from './stash'
 
 /** Buys one amulet into the amulet stash, paying in its own tier. Nothing changes for a made-up tier or when the player can't pay. */
-export function buyAmulet(state: GameState, action: BuyAmuletAction): GameState {
+export const buyAmulet = (state: GameState, action: BuyAmuletAction): GameState => {
   if (!isAmuletTier(action.tier)) return state
   const price = amuletPrice(action.tier)
   if (!canAfford(state, price)) return state
@@ -34,7 +34,7 @@ export function buyAmulet(state: GameState, action: BuyAmuletAction): GameState 
  * Nothing changes if the hero isn't on the roster, no amulet of that tier is spare,
  * or the points don't add up to exactly the tier's points.
  */
-export function equipAmulet(state: GameState, action: EquipAmuletAction): GameState {
+export const equipAmulet = (state: GameState, action: EquipAmuletAction): GameState => {
   const hero = findAdventurer(state.adventurers, action.adventurer)
   const tier = action.tier
   if (!hero || !isAmuletTier(tier) || !state.amuletStash.includes(tier)) return state
@@ -45,7 +45,7 @@ export function equipAmulet(state: GameState, action: EquipAmuletAction): GameSt
 }
 
 /** The hero wearing `amulet` (taken out of the stash); the amulet they wore before goes back in. */
-function withAmuletOn(state: GameState, hero: Adventurer, amulet: WornAmulet): GameState {
+const withAmuletOn = (state: GameState, hero: Adventurer, amulet: WornAmulet): GameState => {
   const old = wornAmulet(hero)
   const stash = removeOne(state.amuletStash, amulet.tier)
   const dressed = { ...hero, gear: { ...hero.gear, amulet } }
@@ -53,7 +53,7 @@ function withAmuletOn(state: GameState, hero: Adventurer, amulet: WornAmulet): G
 }
 
 /** Spreads the worn amulet's points again, for free. Nothing changes with no amulet on, or points that don't add up. */
-export function setAmuletPoints(state: GameState, action: SetAmuletPointsAction): GameState {
+export const setAmuletPoints = (state: GameState, action: SetAmuletPointsAction): GameState => {
   const hero = findAdventurer(state.adventurers, action.adventurer)
   const amulet = hero ? wornAmulet(hero) : null
   if (!hero || !amulet || !isValidSpread(amulet.tier, action.points)) return state
@@ -62,21 +62,21 @@ export function setAmuletPoints(state: GameState, action: SetAmuletPointsAction)
 }
 
 /** Takes the hero's amulet off and puts it back in the stash. Nothing changes with no amulet on. */
-export function unequipAmulet(state: GameState, action: UnequipAmuletAction): GameState {
+export const unequipAmulet = (state: GameState, action: UnequipAmuletAction): GameState => {
   const hero = findAdventurer(state.adventurers, action.adventurer)
   if (!hero || !wornAmulet(hero)) return state
   return afterLosingPoints(returnAmulet(state, hero), hero.id)
 }
 
 /** How many amulets of one tier you own in all (spare and worn), and how many of those are worn (the Armory shows this). */
-export function amuletCounts(state: GameState, tier: AmuletTier): { owned: number; equipped: number } {
+export const amuletCounts = (state: GameState, tier: AmuletTier): { owned: number; equipped: number } => {
   const spare = state.amuletStash.filter((each) => each === tier).length
   const equipped = state.adventurers.filter((hero) => wornAmulet(hero)?.tier === tier).length
   return { owned: spare + equipped, equipped }
 }
 
 /** After a hero's amulet points changed: any weapon or armor they no longer meet the needs of goes back to the stash. */
-function afterLosingPoints(state: GameState, heroId: string): GameState {
+const afterLosingPoints = (state: GameState, heroId: string): GameState => {
   const hero = findAdventurer(state.adventurers, heroId)
   return hero ? takeOffUnusableGear(state, hero) : state
 }

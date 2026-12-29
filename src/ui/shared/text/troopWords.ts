@@ -26,17 +26,17 @@ export const TROOP_BLURBS: Record<TroopKind, string> = {
 }
 
 /** "Guard" for one, "Guards" for any other number. */
-export function troopName(kind: TroopKind, count: number): string {
+export const troopName = (kind: TroopKind, count: number): string => {
   return count === 1 ? TROOP_LOADOUTS[kind].name : PLURALS[kind]
 }
 
 /** Like "2 Guards, 1 Priest" (only the kinds there are), or "No troops". */
-export function troopCountsText(counts: TroopCounts): string {
+export const troopCountsText = (counts: TroopCounts): string => {
   const parts = TROOP_KINDS.filter((kind) => counts[kind] > 0).map((kind) => `${counts[kind]} ${troopName(kind, counts[kind])}`)
   return parts.length > 0 ? parts.join(', ') : 'No troops'
 }
 
 /** A troop's battle numbers at this garrison level, like "HP 22 · Attack 8 · Defense 4 · Move 6 · Range 3" (see the encyclopedia). */
-export function troopStatsText(kind: TroopKind, garrisonLevel: number): string {
+export const troopStatsText = (kind: TroopKind, garrisonLevel: number): string => {
   return troopNumbersText(kind, garrisonLevel)
 }

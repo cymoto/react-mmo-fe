@@ -18,7 +18,7 @@ export interface NavalFightOnScreen {
 }
 
 /** The naval fight to draw, or null when no naval battle is on and no result waits. */
-export function navalFightOnScreen(state: GameState): NavalFightOnScreen | null {
+export const navalFightOnScreen = (state: GameState): NavalFightOnScreen | null => {
   const fight = navalFightInBattle(state.port.fights)
   if (fight) return { fightId: fight.id, kind: fight.kind, battle: fight.battle, result: null }
   const result = state.port.fightResult

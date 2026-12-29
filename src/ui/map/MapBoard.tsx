@@ -27,7 +27,7 @@ export const PORT_PICK_ID = 'port'
  * Villages are matched to their spots by their place in the list: the first village sits on
  * VILLAGE_SPOTS[0], and so on.
  */
-export function MapBoard({
+export const MapBoard = ({
   map,
   picked,
   onPick,
@@ -44,7 +44,7 @@ export function MapBoard({
   upkeepOf: (villageId: string) => number
   /** True while pirates wait to be fought (a trip stopped at sea, or a raid): the port gets a red "!". */
   portNeedsYou: boolean
-}) {
+}) => {
   return (
     <div className="world-map" style={{ aspectRatio: `${MAP_WIDTH} / ${MAP_HEIGHT}` }}>
       <Shore />

@@ -17,7 +17,7 @@ import { withEveryHeroLook } from './missingHeroLooks'
 import { withEveryBuildingKind } from './missingBuildingKinds'
 
 /** The game state as text, ready to store. Money is a BigInt, which plain JSON can't hold, so it's tagged (see bigintJson.ts). */
-export function writeSave(state: GameState): string {
+export const writeSave = (state: GameState): string => {
   return stringifyWithBigInts(state)
 }
 
@@ -27,14 +27,14 @@ export function writeSave(state: GameState): string {
  * kinds added since the save was written are filled in as 0 (see missingTroopKinds.ts), so
  * are building kinds (see missingBuildingKinds.ts), and any hero with a missing or broken look gets a new one (see missingHeroLooks.ts).
  */
-export function readSave(text: string): GameState | null {
+export const readSave = (text: string): GameState | null => {
   const filledIn = withEveryBuildingKind(withEveryTroopKind(upgradeOldSave(parseJson(text))))
   const data = withEveryHeroLook(filledIn)
   return isGameState(data) ? data : null
 }
 
 /** JSON.parse (reading tagged BigInts back, see bigintJson.ts) that gives null instead of throwing on bad text. */
-function parseJson(text: string): unknown {
+const parseJson = (text: string): unknown => {
   try {
     return parseWithBigInts(text)
   } catch {
@@ -47,7 +47,7 @@ function parseJson(text: string): unknown {
  * the shape (a number here, a list there), not every value inside, so a
  * save from this version reads back but a broken file gives null.
  */
-function isGameState(data: unknown): data is GameState {
+const isGameState = (data: unknown): data is GameState => {
   return (
     isRecord(data) &&
     data.version === SAVE_VERSION &&
@@ -63,17 +63,17 @@ function isGameState(data: unknown): data is GameState {
 }
 
 /** The money (a BigInt count of copper), the clock and the dice's seed. */
-function hasMoneyAndClock(data: SaveData): boolean {
+const hasMoneyAndClock = (data: SaveData): boolean => {
   return typeof data.copper === 'bigint' && typeof data.lastTickAt === 'number' && typeof data.seed === 'number'
 }
 
 /** The world map: its villages, convoys on the roads, supplies and its own clock. */
-function hasWorldMap(map: unknown): boolean {
+const hasWorldMap = (map: unknown): boolean => {
   return isRecord(map) && Array.isArray(map.villages) && Array.isArray(map.convoys) && isRecord(map.supplies) && typeof map.clock === 'number'
 }
 
 /** The roster (with your own character's id, or null), the inn, the armory's stash, the spare amulets and the Bazaar's spare items. */
-function hasHeroesAndArmory(data: SaveData): boolean {
+const hasHeroesAndArmory = (data: SaveData): boolean => {
   return (
     typeof data.nextAdventurerNumber === 'number' &&
     Array.isArray(data.adventurers) &&
@@ -87,7 +87,7 @@ function hasHeroesAndArmory(data: SaveData): boolean {
 }
 
 /** The quest board, the quest under way (or null) and the last quest's result (or null). */
-function hasQuests(data: SaveData): boolean {
+const hasQuests = (data: SaveData): boolean => {
   return (
     Array.isArray(data.questOffers) &&
     typeof data.nextQuestNumber === 'number' &&
@@ -97,12 +97,12 @@ function hasQuests(data: SaveData): boolean {
 }
 
 /** The inbox and its letters. */
-function hasMail(mail: unknown): boolean {
+const hasMail = (mail: unknown): boolean => {
   return isRecord(mail) && Array.isArray(mail.letters)
 }
 
 /** The port town: its ships, trade trips, naval fights, stockpile and its own clock. */
-function hasPort(port: unknown): boolean {
+const hasPort = (port: unknown): boolean => {
   return (
     isRecord(port) &&
     Array.isArray(port.ships) &&
@@ -115,7 +115,7 @@ function hasPort(port: unknown): boolean {
 }
 
 /** The fights waiting for the player, the next fight's number, the last fight's result (or null) and the troop upkeep owed. */
-function hasFights(data: SaveData): boolean {
+const hasFights = (data: SaveData): boolean => {
   const result = data.fightResult
   return (
     Array.isArray(data.fights) &&

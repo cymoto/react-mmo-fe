@@ -4,6 +4,6 @@
  */
 
 /** The kinds (in the order given) whose amount is above 0. */
-export function kindsWithSome<Kind extends string>(kinds: readonly Kind[], amountOf: (kind: Kind) => number): Kind[] {
+export const kindsWithSome = <Kind extends string>(kinds: readonly Kind[], amountOf: (kind: Kind) => number): Kind[] => {
   return kinds.filter((kind) => amountOf(kind) > 0)
 }

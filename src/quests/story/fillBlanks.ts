@@ -11,7 +11,7 @@
 export type Words = Record<string, string>
 
 /** The text with every blank that has a word filled in. */
-export function fillBlanks(text: string, words: Words): string {
+export const fillBlanks = (text: string, words: Words): string => {
   // The regular expression /\{(\w+)\}/g finds every {name}. The function decides what replaces it.
   return text.replace(/\{(\w+)\}/g, (blank, name: string) => words[name] ?? blank)
 }
@@ -20,7 +20,7 @@ export function fillBlanks(text: string, words: Words): string {
  * Fills the blanks in every piece of text inside a list or object, however deep
  * (narration lines, "say" effects, if/then/else lists). Gives back a new copy.
  */
-export function fillBlanksDeep<T>(value: T, words: Words): T {
+export const fillBlanksDeep = <T>(value: T, words: Words): T => {
   if (typeof value === 'string') return fillBlanks(value, words) as T
   if (Array.isArray(value)) return value.map((item) => fillBlanksDeep(item, words)) as T
   if (typeof value === 'object' && value !== null) {
@@ -32,7 +32,7 @@ export function fillBlanksDeep<T>(value: T, words: Words): T {
 }
 
 /** The names of the blanks in a text, like ['place', 'cover']. */
-export function blanksIn(text: string): string[] {
+export const blanksIn = (text: string): string[] => {
   // matchAll gives every match. match[1] is the part inside the brackets.
   return [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1])
 }

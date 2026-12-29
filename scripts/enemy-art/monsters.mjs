@@ -6,12 +6,12 @@ import { material, SHADOW, tint } from '../pixel-canvas.mjs'
 import { BONE, DARK, glowingEyes } from './shared.mjs'
 
 /** A leather pad on the troll's shoulder, where its heavy mortar rests. */
-function shoulderPad(canvas) {
+const shoulderPad = (canvas) => {
   canvas.ellipse(7, 15, 4, 3, material('#7a4a2c'))
 }
 
 /** A skeletal hound, side on and facing left: a long skull, ribs, four bony legs and a tail. */
-function boneHound(canvas) {
+const boneHound = (canvas) => {
   canvas.line([13, 18], [29, 18], 2, material(tint(BONE.base, -0.2)), { edge: false })
   for (const x of [16, 19, 22, 25]) canvas.line([x, 16], [x, 23], 1.5, BONE, { edge: false })
   for (const [x, dx] of [[14, -2], [17, 1], [25, -1], [28, 2]]) canvas.line([x, 20], [x + dx, 31], 2, BONE)
@@ -24,7 +24,7 @@ function boneHound(canvas) {
 }
 
 /** A big troll: hunched body, small head with tusks and yellow eyes, thick arms and legs. */
-function troll(skin, rocky) {
+const troll = (skin, rocky) => {
   return (canvas) => {
     for (const x of [12, 24]) canvas.line([x, 26], [x + (x < 18 ? -1 : 1), 34], 6, skin)
     canvas.ellipse(18, 20, 12, 10, skin)
@@ -42,7 +42,7 @@ function troll(skin, rocky) {
 }
 
 /** A robed caster with a deep hood or a pointed hat, a dark face and glowing eyes (no face shows). */
-function caster(robeColor, eyeColor, hat) {
+const caster = (robeColor, eyeColor, hat) => {
   return (canvas) => {
     const robe = material(robeColor)
     canvas.polygon([[12, 14], [24, 14], [29, 35], [7, 35]], robe)
@@ -62,18 +62,18 @@ function caster(robeColor, eyeColor, hat) {
 }
 
 /** Snowflakes around the ice wizard. */
-function frost(canvas) {
+const frost = (canvas) => {
   for (const [x, y] of [[4, 6], [32, 10], [6, 28]]) canvas.dots([[x, y], [x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]], '#e0f2fe')
 }
 
 /** A little skull pendant on the necromancer's chest. */
-function skullPendant(canvas) {
+const skullPendant = (canvas) => {
   canvas.ellipse(18, 19, 2.5, 2, BONE)
   canvas.dots([[17, 19], [19, 19]], SHADOW)
 }
 
 /** A wraith: a pale, see-through-looking ghost with a ragged trailing hem, hollow eyes and wispy arms. */
-function wraith(canvas) {
+const wraith = (canvas) => {
   const mist = material('#a5b4fc')
   const pale = material('#c7d2fe')
   const hem = []
@@ -90,7 +90,7 @@ function wraith(canvas) {
 }
 
 /** A bog slime: a green blob with a shine, two eyes and drips. */
-function bogSlime(canvas) {
+const bogSlime = (canvas) => {
   const slime = material('#65a30d')
   canvas.polygon([[3, 34], [5, 22], [10, 14], [18, 11], [26, 14], [31, 22], [33, 34]], slime)
   canvas.ellipse(18, 23, 14, 11, slime)
@@ -103,7 +103,7 @@ function bogSlime(canvas) {
 }
 
 /** A grave worm rearing out of a dirt mound, segment by segment, with a round mouth full of teeth. */
-function graveWorm(canvas) {
+const graveWorm = (canvas) => {
   const skin = material('#b45309')
   canvas.ellipse(18, 33, 15, 4, material('#5a3e22'))
   const segments = [[22, 28], [24, 23], [23, 18], [20, 13], [15, 10]]
@@ -120,7 +120,7 @@ function graveWorm(canvas) {
  * its body (the far ones darker), a big hairy back half with an orange mark,
  * a cluster of glowing red eyes and two fangs dripping green poison.
  */
-function giantSpider(canvas) {
+const giantSpider = (canvas) => {
   const body = material('#6b5545')
   const nearLeg = material('#5e4a3c')
   const farLeg = material('#3f332b')

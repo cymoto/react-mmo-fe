@@ -25,7 +25,7 @@ export interface HealPlan {
 }
 
 /** Where to walk and who to heal, or null if there's nobody to heal (or no way to). */
-export function planHeal(battle: Battle, unit: BattleUnit, moveRange: number): HealPlan | null {
+export const planHeal = (battle: Battle, unit: BattleUnit, moveRange: number): HealPlan | null => {
   const spell = healingSpellOf(unit)
   if (!spell) return null
   const tiles = walkableTiles(battle, unit, moveRange)
@@ -38,7 +38,7 @@ export function planHeal(battle: Battle, unit: BattleUnit, moveRange: number): H
 }
 
 /** The healer itself, then its living allies: everyone it might heal. */
-function selfAndAllies(battle: Battle, healer: BattleUnit): BattleUnit[] {
+const selfAndAllies = (battle: Battle, healer: BattleUnit): BattleUnit[] => {
   return [healer, ...livingAllies(battle, healer)]
 }
 
@@ -47,33 +47,33 @@ function selfAndAllies(battle: Battle, healer: BattleUnit): BattleUnit[] {
  * from. Healing itself works from anywhere; anyone else has to be within
  * the spell's range of where it stops, with no mountain in between.
  */
-function tilesToHealFrom(battle: Battle, healer: BattleUnit, patient: BattleUnit, tiles: Tile[], range: number): Tile[] {
+const tilesToHealFrom = (battle: Battle, healer: BattleUnit, patient: BattleUnit, tiles: Tile[], range: number): Tile[] => {
   if (patient.id === healer.id) return tiles
   const canReachPatientFrom = (tile: Tile) => distance(tile, patient.tile) <= range && hasLineOfSight(battle.map, tile, patient.tile)
   return tiles.filter(canReachPatientFrom)
 }
 
 /** The unit's healing spell, if it knows one and can pay for it now. */
-function healingSpellOf(unit: BattleUnit): SpellId | undefined {
+const healingSpellOf = (unit: BattleUnit): SpellId | undefined => {
   return unit.spells.find((spell) => SPELLS[spell].effect === 'heal' && canPayFor(unit, spell))
 }
 
 /** True if the unit has enough MP (or divinity, for a miracle) left to cast the spell. */
-function canPayFor(unit: BattleUnit, spell: SpellId): boolean {
+const canPayFor = (unit: BattleUnit, spell: SpellId): boolean => {
   return unit[SPELLS[spell].pays] >= SPELLS[spell].cost
 }
 
 /** The badly hurt units, the one with the smallest share of HP left first. */
-function badlyHurtFirst(units: BattleUnit[]): BattleUnit[] {
+const badlyHurtFirst = (units: BattleUnit[]): BattleUnit[] => {
   return units.filter(isBadlyHurt).sort((a, b) => shareOfHpLeft(a) - shareOfHpLeft(b))
 }
 
 /** True below HEAL_BELOW of max HP. */
-export function isBadlyHurt(unit: BattleUnit): boolean {
+export const isBadlyHurt = (unit: BattleUnit): boolean => {
   return shareOfHpLeft(unit) < HEAL_BELOW
 }
 
 /** How much of its HP the unit has left, from 0 (none) to 1 (full). */
-function shareOfHpLeft(unit: BattleUnit): number {
+const shareOfHpLeft = (unit: BattleUnit): number => {
   return unit.hp / unit.maxHp
 }

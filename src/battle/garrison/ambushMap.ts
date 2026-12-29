@@ -15,7 +15,7 @@ import { distance, sameTile, type BattleMap, type Tile } from '../grid'
 import { innerTiles, openMap, shuffled } from './mapTiles'
 
 /** The ambush map: open ground with a few single forests (never in the ring of carts, its gap or its middle). */
-export function ambushMap(dice: SeededDice): BattleMap {
+export const ambushMap = (dice: SeededDice): BattleMap => {
   const map = openMap(AMBUSH_MAP_COLS, AMBUSH_MAP_ROWS)
   const spots = innerTiles(map).filter((tile) => !isInCartRingBlock(tile))
   const count = dice.rollBetween(AMBUSH_FORESTS.min, AMBUSH_FORESTS.max)
@@ -41,7 +41,7 @@ const AROUND_STEPS: readonly Tile[] = [
  * Where the convoy's carts stand: the 8 tiles around CART_RING_CENTRE, clockwise from the
  * top-left corner, leaving out the gap (CART_RING_GAP, the one straight above). So 7 tiles.
  */
-export function cartRingTiles(): Tile[] {
+export const cartRingTiles = (): Tile[] => {
   return AROUND_STEPS.filter((step) => !sameTile(step, CART_RING_GAP)).map((step) => ({
     x: CART_RING_CENTRE.x + step.x,
     y: CART_RING_CENTRE.y + step.y,
@@ -52,7 +52,7 @@ export function cartRingTiles(): Tile[] {
  * True for a tile of the ring's 3 x 3 block: a cart's tile, the gap or the middle square.
  * (A tile is in it when it's at most 1 step away across and at most 1 step away down.)
  */
-function isInCartRingBlock(tile: Tile): boolean {
+const isInCartRingBlock = (tile: Tile): boolean => {
   return Math.abs(tile.x - CART_RING_CENTRE.x) <= 1 && Math.abs(tile.y - CART_RING_CENTRE.y) <= 1
 }
 
@@ -61,7 +61,7 @@ function isInCartRingBlock(tile: Tile): boolean {
  * off the map's edge and outside the ring's block, nearest a cart first (row by row on a tie),
  * so the first troops placed (the guards) stand right beside a cart.
  */
-export function ambushStartTiles(map: BattleMap): Tile[] {
+export const ambushStartTiles = (map: BattleMap): Tile[] => {
   const carts = cartRingTiles()
   const stepsToNearestCart = (tile: Tile) => Math.min(...carts.map((cart) => distance(tile, cart)))
   // sort keeps tiles the same distance away in the order they came in (row by row).

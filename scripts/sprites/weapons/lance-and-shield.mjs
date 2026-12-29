@@ -75,7 +75,7 @@ const ATTACK_HOLDS = [
   { dir: [0.36, -1], back: 15 },
 ]
 
-export function draw(canvas, pose, row, options) {
+export const draw = (canvas, pose, row, options) => {
   const tier = tierOf(options)
   drawShield(canvas, pose.back, tier)
   drawLance(canvas, pose.front, holdFor(pose, row), tier)
@@ -84,7 +84,7 @@ export function draw(canvas, pose, row, options) {
 }
 
 /** How the lance is held in this pose of this row. */
-function holdFor(pose, row) {
+const holdFor = (pose, row) => {
   if (row === 'swing') return ATTACK_HOLDS[POSES.swing.indexOf(pose)]
   if (row === 'cast') return RAISED_HIGH
   return UPRIGHT
@@ -95,7 +95,7 @@ function holdFor(pose, row) {
 // ---------------------------------------------------------------------------
 
 /** The whole lance along its hold: shaft, butt cap and grip, the hand guard, then the pennant and the point. */
-function drawLance(canvas, hand, hold, tier) {
+const drawLance = (canvas, hand, hold, tier) => {
   const at = ruler(hand, hold.dir)
   const butt = -reachInFrame(at, -1, hold.back)
   const tip = reachInFrame(at, 1, LANCE_LENGTH - hold.back)
@@ -107,7 +107,7 @@ function drawLance(canvas, hand, hold, tier) {
 }
 
 /** The wooden shaft from butt to point, with a lighter streak along its lit side so it reads as round. */
-function drawShaft(canvas, at, butt, tip) {
+const drawShaft = (canvas, at, butt, tip) => {
   canvas.line(at(butt), at(tip - 8), SHAFT_WIDTH, WOOD)
   pen(canvas, at(butt + 2, 1), at(tip - 10, 1), WOOD.light)
 }
@@ -116,7 +116,7 @@ function drawShaft(canvas, at, butt, tip) {
  * A gold cap on the butt, and a long, solid blue leather grip around the
  * hand, a little fatter than the shaft, with two dark bindings across it.
  */
-function drawGrip(canvas, at, butt) {
+const drawGrip = (canvas, at, butt) => {
   canvas.line(at(butt), at(butt + 2), SHAFT_WIDTH + 1.2, GOLD, { edge: false })
   canvas.line(at(-5), at(1.5), SHAFT_WIDTH + 1.2, WRAP)
   for (const t of [-3.5, -0.5]) pen(canvas, at(t, 2), at(t, -2), WRAP.edge)
@@ -126,7 +126,7 @@ function drawGrip(canvas, at, butt) {
  * The vamplate: a steel cone just in front of the hand that guards it, wide
  * end toward the hand with a gold rim, and a shine on its lit side.
  */
-function drawHandGuard(canvas, at, tier) {
+const drawHandGuard = (canvas, at, tier) => {
   canvas.polygon([at(1.5, 5.5), at(9, 2.2), at(9, -2.2), at(1.5, -5.5)], STEEL)
   canvas.line(at(1.5, 5.5), at(1.5, -5.5), 1.6, GOLD, { edge: false })
   pen(canvas, at(3, 3.6), at(7.5, 1.8), SHINE)
@@ -140,7 +140,7 @@ function drawHandGuard(canvas, at, tier) {
  * its middle and a bright shine along its lit edge. Its other edge and its
  * tip are in the tier's colour.
  */
-function drawPoint(canvas, at, tip, tier) {
+const drawPoint = (canvas, at, tip, tier) => {
   const edge = edgeMaterial(tier)
   canvas.line(at(tip - 10), at(tip - 8), SHAFT_WIDTH + 1.2, IRON, { edge: false })
   canvas.polygon([at(tip - 8, 2.2), at(tip - 5, 3.2), at(tip, 0), at(tip - 5, -3.2), at(tip - 8, -2.2)], STEEL)
@@ -151,13 +151,13 @@ function drawPoint(canvas, at, tip, tier) {
 }
 
 /** A teal swallow-tailed flag tied on behind the point, trailing back along the shaft. */
-function drawPennant(canvas, at, tip) {
+const drawPennant = (canvas, at, tip) => {
   const knot = tip - 11
   canvas.polygon([at(knot, -1.8), at(knot - 7, -1.8), at(knot - 8, -6), at(knot - 4.5, -4.2), at(knot - 1.5, -6.5)], material(TEAL), { edge: false })
 }
 
 /** A one-pixel line in a single colour (a shine or a ridge), from one point to another. */
-function pen(canvas, [x0, y0], [x1, y1], color) {
+const pen = (canvas, [x0, y0], [x1, y1], color) => {
   const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2) || 1
   for (let i = 0; i <= steps; i++) canvas.set(Math.round(x0 + ((x1 - x0) * i) / steps - 0.5), Math.round(y0 + ((y1 - y0) * i) / steps - 0.5), color)
 }
@@ -167,7 +167,7 @@ function pen(canvas, [x0, y0], [x1, y1], color) {
  * it: the body draws that arm before the head, and the lance should look
  * like it's behind the head too. (The head's size matches scripts/sprites/body.mjs.)
  */
-function eraseOverHead(canvas, pose) {
+const eraseOverHead = (canvas, pose) => {
   const [hx, hy] = joints(pose).head
   for (let y = 0; y < FRAME; y++) {
     for (let x = 0; x < FRAME; x++) {
@@ -198,7 +198,7 @@ const RIM = 1.5
  * point at the bottom. A metal rim in the tier's colour, blue face, a shine down
  * its lit (left) side, then the emblem.
  */
-function drawShield(canvas, backHand, tier) {
+const drawShield = (canvas, backHand, tier) => {
   const cx = backHand[0] + 1
   // When the back hand comes up (casting), the shield hangs from it no higher
   // than this, so it never covers the face.
@@ -216,7 +216,7 @@ function drawShield(canvas, backHand, tier) {
  * edges (a few short straight steps each) that meet at the point, `bottom`
  * below the middle.
  */
-function heater(cx, cy, halfWidth, top, bottom) {
+const heater = (cx, cy, halfWidth, top, bottom) => {
   const sideEnd = cy + 1
   const curve = [0.35, 0.7, 0.9].map((k) => [halfWidth * (1 - k * k), sideEnd + (cy + bottom - sideEnd) * k])
   return [
@@ -231,7 +231,7 @@ function heater(cx, cy, halfWidth, top, bottom) {
 }
 
 /** The teal cross on the shield's face, two pixels thick, with a gem where its lines meet (white, or the tier's gem on gem tiers). */
-function drawEmblem(canvas, x, y, gem) {
+const drawEmblem = (canvas, x, y, gem) => {
   const cross = []
   for (let i = -6; i <= 7; i++) cross.push([x, y + i], [x + 1, y + i])
   for (let i = -4; i <= 5; i++) cross.push([x + i, y - 2], [x + i, y - 1])
@@ -248,7 +248,7 @@ function drawEmblem(canvas, x, y, gem) {
  * pixels along it and `side` pixels to its left (for a ruler pointing right,
  * that's up). Drawing along a ruler means the same parts work at any angle.
  */
-function ruler(origin, direction) {
+const ruler = (origin, direction) => {
   const [ux, uy] = unit(direction)
   return (t, side = 0) => [origin[0] + ux * t + uy * side, origin[1] + uy * t - ux * side]
 }
@@ -258,7 +258,7 @@ function ruler(origin, direction) {
  * forward (`way` 1) or backward (`way` -1) along the ruler, while staying a
  * pixel inside the frame. A long lance would otherwise poke out and be cut off.
  */
-function reachInFrame(at, way, wanted) {
+const reachInFrame = (at, way, wanted) => {
   const inside = ([x, y]) => x >= 1 && y >= 1 && x <= FRAME - 2 && y <= FRAME - 2
   let t = wanted
   while (t > 4 && !inside(at(way * t))) t -= 0.5

@@ -20,14 +20,14 @@ const ambush = makeTestEvent({
 const library = makeTestLibrary({ events: [ambush], villainTags: { 'the Bone Abbot': ['undead'] } })
 
 /** Starts the first quest and takes the first choice at every stop until the battle. */
-function toTheBattle(adventurers = [mira, bram]): GameState {
+const toTheBattle = (adventurers = [mira, bram]): GameState => {
   let state = startWith(gameWith(adventurers, library), adventurers.map((a) => a.id), library)
   while (!state.activeQuest!.battle) state = continueOn(pickAt(state, 0), library)
   return state
 }
 
 /** Sends a battle command (or "Continue") for the quest under way through applyAction. */
-function send(state: GameState, action: Record<string, unknown>): GameState {
+const send = (state: GameState, action: Record<string, unknown>): GameState => {
   return applyAction(state, { quest: state.activeQuest!.id, player: LOCAL_PLAYER, ...action } as Action)
 }
 
@@ -142,7 +142,7 @@ describe('items in the quest’s battle', () => {
 
 describe('casting a spell through applyAction', () => {
   /** The quest's battle swapped for a small one: Mira knows Firebolt and Fireball, and a skeleton stands in range. */
-  function withMageBattle(): GameState {
+  const withMageBattle = (): GameState => {
     const state = toTheBattle()
     const mage = makeTestUnit({ id: 'a1', name: 'Mira', spells: ['firebolt', 'fireball'], mp: 10, maxMp: 10, spellPower: 3 })
     const skeleton = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Skeleton', tile: { x: 2, y: 0 }, hp: 30, maxHp: 30 })
@@ -168,7 +168,7 @@ describe('casting a spell through applyAction', () => {
 
 describe('a ranged attack through applyAction', () => {
   /** The quest's battle swapped for a small one: Mira holds a bow with arrows to spare, and a skeleton stands 2 steps away. */
-  function withArcherBattle(): GameState {
+  const withArcherBattle = (): GameState => {
     const state = toTheBattle()
     const archer = makeTestUnit({ id: 'a1', name: 'Mira', attackRange: 2, ammo: { kind: 'arrows', perAttack: 1 } })
     const skeleton = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Skeleton', tile: { x: 2, y: 0 }, hp: 30, maxHp: 30 })
@@ -221,7 +221,7 @@ describe('battleOutcome', () => {
 
 describe('your own character in the quest’s battle', () => {
   /** Starts a quest with Rook as your character and Mira picked, and plays on to the battle. */
-  function toTheBattleWithYou(): GameState {
+  const toTheBattleWithYou = (): GameState => {
     let state = startWith(youWith([mira], library), ['a1'], library)
     while (!state.activeQuest!.battle) state = continueOn(pickAt(state, 0), library)
     return state

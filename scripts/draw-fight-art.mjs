@@ -28,7 +28,7 @@ const STONE = material('#8a8f99')
 const SHINE = '#ffffff'
 
 /** The convoy's cart, side on: a wooden bed under a cloth cover, two big wheels, crates peeking out, and the shaft in front. */
-function cart(canvas) {
+const cart = (canvas) => {
   // The shaft a horse would be hitched to, sticking out on the left.
   canvas.line([1, 24], [7, 22], 1.6, DARK_WOOD, { edge: false })
   // The cloth cover, arched over hoops.
@@ -53,7 +53,7 @@ function cart(canvas) {
 }
 
 /** A gate door, seen from the front: thick planks with two iron bands and studs, a ring to pull it, in a stone arch. */
-function door(canvas) {
+const door = (canvas) => {
   // The stone arch round it.
   canvas.rect(3, 6, 32, 35, STONE)
   canvas.ellipse(18, 8, 15, 7, STONE)
@@ -74,7 +74,7 @@ function door(canvas) {
 const PICTURES = { cart, door }
 
 /** Draws one picture, then the dark outline around it. */
-function drawPicture(draw) {
+const drawPicture = (draw) => {
   const canvas = new Canvas(SIZE, SIZE)
   draw(canvas)
   canvas.outline()

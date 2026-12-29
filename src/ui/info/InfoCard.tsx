@@ -19,7 +19,7 @@ import { shipKindArt } from '../naval/board/navalArt'
 const PICTURE_TILE = { x: 0, y: 0 }
 
 /** One entry: its picture, name, and a line for each fact about it. */
-export function InfoCard({ entry, art }: { entry: InfoEntry; art: InfoSection['art'] }) {
+export const InfoCard = ({ entry, art }: { entry: InfoEntry; art: InfoSection['art'] }) => {
   return (
     <li className="shop-card info-card">
       <div className="item-details">
@@ -38,7 +38,7 @@ export function InfoCard({ entry, art }: { entry: InfoEntry; art: InfoSection['a
 }
 
 /** The entry's picture: the item or spell art, a troop or enemy as it looks on the grid, a boss, or an event's scene. */
-function EntryPicture({ entry, art }: { entry: InfoEntry; art: InfoSection['art'] }) {
+const EntryPicture = ({ entry, art }: { entry: InfoEntry; art: InfoSection['art'] }) => {
   switch (art) {
     case 'gear':
       return <GearPicture id={entry.id as GearId} className="gear-art item-art" />
@@ -62,7 +62,7 @@ function EntryPicture({ entry, art }: { entry: InfoEntry; art: InfoSection['art'
 }
 
 /** A unit's figure as it stands on the grid. */
-function FigurePicture({ unit }: { unit: BattleUnit }) {
+const FigurePicture = ({ unit }: { unit: BattleUnit }) => {
   return (
     <div className="item-art info-enemy">
       <UnitSprite unit={unit} partyIndex={0} />
@@ -71,13 +71,13 @@ function FigurePicture({ unit }: { unit: BattleUnit }) {
 }
 
 /** A ship kind's side-on picture sailing right (player ships face the pirates that way), or the wall cannon's. */
-function ShipEntryPicture({ id }: { id: string }) {
+const ShipEntryPicture = ({ id }: { id: string }) => {
   const kind = shipKindOfEntry(id)
   return <img className="item-art info-ship-art" src={shipKindArt(kind ?? 'wall-cannon')} alt="" />
 }
 
 /** A garrison troop standing in its gear, found from its entry's id (like "troop-guard"). */
-function TroopEntryPicture({ id }: { id: string }) {
+const TroopEntryPicture = ({ id }: { id: string }) => {
   const kind = TROOP_KINDS.find((each) => troopEntryId(each) === id)
   return kind ? <TroopPicture kind={kind} /> : null
 }

@@ -31,7 +31,7 @@ import {
  * or miracles, then Add hero. What's picked here stays in this part of the form
  * (useState) until it's added, so it can make several heroes alike.
  */
-export function HeroMaker({ setup, onChange }: { setup: PlaygroundSetup; onChange: (setup: PlaygroundSetup) => void }) {
+export const HeroMaker = ({ setup, onChange }: { setup: PlaygroundSetup; onChange: (setup: PlaygroundSetup) => void }) => {
   const [draft, setDraft] = useState<HeroDraft>(defaultHeroDraft)
   const full = heroesOf(setup).length >= MAX_PLAYGROUND_HEROES
   return (
@@ -71,7 +71,7 @@ export function HeroMaker({ setup, onChange }: { setup: PlaygroundSetup; onChang
 }
 
 /** A drop-down of gear (a weapon or an armor), with "None" first. An empty value means none. */
-function GearSelect({ label, value, choices, onPick }: { label: string; value: GearId | null; choices: Choice<GearId>[]; onPick: (id: GearId | null) => void }) {
+const GearSelect = ({ label, value, choices, onPick }: { label: string; value: GearId | null; choices: Choice<GearId>[]; onPick: (id: GearId | null) => void }) => {
   return (
     <select value={value ?? ''} aria-label={label} onChange={(event) => onPick((event.target.value || null) as GearId | null)}>
       <option value="">None</option>
@@ -85,7 +85,7 @@ function GearSelect({ label, value, choices, onPick }: { label: string; value: G
 }
 
 /** A drop-down of your own hired adventurers, and Add: a copy of them fights, at full HP. */
-export function HiredHeroAdder({ setup, hired, onChange }: { setup: PlaygroundSetup; hired: readonly Adventurer[]; onChange: (setup: PlaygroundSetup) => void }) {
+export const HiredHeroAdder = ({ setup, hired, onChange }: { setup: PlaygroundSetup; hired: readonly Adventurer[]; onChange: (setup: PlaygroundSetup) => void }) => {
   const [adding, setAdding] = useState(hired[0]?.id ?? '')
   const chosen = hired.find((adventurer) => adventurer.id === adding)
   const full = heroesOf(setup).length >= MAX_PLAYGROUND_HEROES
@@ -107,7 +107,7 @@ export function HiredHeroAdder({ setup, hired, onChange }: { setup: PlaygroundSe
 }
 
 /** A drop-down of quest villains to fight as a boss, or none. Only the regular battle has a boss, so it's greyed out on the others. */
-export function BossPicker({ setup, onChange }: { setup: PlaygroundSetup; onChange: (setup: PlaygroundSetup) => void }) {
+export const BossPicker = ({ setup, onChange }: { setup: PlaygroundSetup; onChange: (setup: PlaygroundSetup) => void }) => {
   const regular = setup.map === 'quest'
   return (
     <p className="playground-row">
@@ -125,7 +125,7 @@ export function BossPicker({ setup, onChange }: { setup: PlaygroundSetup; onChan
 }
 
 /** The heroes picked so far, in order, each with their portrait. Clicking one (×) takes it out. */
-export function PickedHeroes({ setup, onChange }: { setup: PlaygroundSetup; onChange: (setup: PlaygroundSetup) => void }) {
+export const PickedHeroes = ({ setup, onChange }: { setup: PlaygroundSetup; onChange: (setup: PlaygroundSetup) => void }) => {
   return (
     <div className="button-row">
       {heroesOf(setup).length === 0 && <span className="shop-detail">No heroes yet.</span>}

@@ -7,7 +7,7 @@ import { SeededDice } from '../../core/random'
 import { HAIR_COLOR_IDS, HAIR_STYLE_IDS, HAIR_STYLES, HERO_GENDERS, SKIN_TONE_IDS } from '../../config/heroLooks'
 
 /** The looks rolled from seeds 1 to `count`, one fresh dice each. */
-function looksFromSeeds(count: number): HeroLook[] {
+const looksFromSeeds = (count: number): HeroLook[] => {
   return Array.from({ length: count }, (_, i) => rollHeroLook(new SeededDice(i + 1)))
 }
 

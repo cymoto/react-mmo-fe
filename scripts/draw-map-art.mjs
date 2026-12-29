@@ -39,20 +39,20 @@ const DARK = { base: SHADOW, light: SHADOW, shade: SHADOW, edge: SHADOW }
 const DARK_ONLY = (colour) => ({ base: colour, light: colour, shade: colour, edge: colour })
 
 /** A small one-colour pennant flag on a pole. */
-function flag(canvas, x, y, color) {
+const flag = (canvas, x, y, color) => {
   canvas.rect(x, y, x, y + 7, DARK_WOOD, { edge: false })
   canvas.polygon([[x + 1, y], [x + 7, y + 2], [x + 1, y + 4]], material(color))
 }
 
 /** A round tower: stone body with window slits and a cone roof. */
-function tower(canvas, cx, top, bottom, halfWidth, roof) {
+const tower = (canvas, cx, top, bottom, halfWidth, roof) => {
   canvas.rect(cx - halfWidth, top, cx + halfWidth, bottom, STONE)
   canvas.polygon([[cx - halfWidth - 2, top + 1], [cx + halfWidth + 3, top + 1], [cx + 0.5, top - halfWidth * 2.2]], roof)
   canvas.rect(cx, top + 4, cx, top + 7, DARK, { edge: false })
 }
 
 /** The kingdom: a walled castle with four towers, a big keep, a gate and flags. 64 x 60. */
-function castle() {
+const castle = () => {
   const canvas = new Canvas(64, 60)
   // Back towers and the keep.
   tower(canvas, 14, 18, 40, 5, ROOF)
@@ -78,7 +78,7 @@ function castle() {
 }
 
 /** A cottage: plaster walls, a pitched roof, a door and a lit window (the port town's little house). */
-function cottage(canvas, x, y, width, roof) {
+const cottage = (canvas, x, y, width, roof) => {
   canvas.rect(x, y, x + width, y + 9, PLASTER)
   canvas.polygon([[x - 2, y + 1], [x + width + 3, y + 1], [x + width / 2 + 0.5, y - 7]], roof)
   canvas.rect(x + 2, y + 4, x + 4, y + 9, DARK_WOOD, { edge: false })
@@ -86,7 +86,7 @@ function cottage(canvas, x, y, width, roof) {
 }
 
 /** Rows of darker shingle lines across a pitched roof, so it reads as tiles and not one flat shape. */
-function shingleRows(canvas, x, y, width, roof) {
+const shingleRows = (canvas, x, y, width, roof) => {
   const peak = x + width / 2 + 0.5
   for (let row = y - 4; row <= y - 1; row += 2) {
     // The roof gets wider further down, so each row's line is longer.
@@ -96,7 +96,7 @@ function shingleRows(canvas, x, y, width, roof) {
 }
 
 /** A little stone chimney with a puff of grey smoke, standing on a roof. */
-function chimney(canvas, x, y) {
+const chimney = (canvas, x, y) => {
   canvas.rect(x, y, x + 1, y + 2, DARK_STONE, { edge: false })
   canvas.dots([[x, y - 1], [x + 1, y - 2], [x + 2, y - 2], [x + 2, y - 3]], '#c8ccd4')
 }
@@ -106,7 +106,7 @@ function chimney(canvas, x, y) {
  * a tiled roof with shingle rows, a plank door with a knob, and a lit window with a cross
  * in it and a sill. `withChimney` puts a smoking chimney on the roof.
  */
-function villageCottage(canvas, x, y, width, roof, withChimney) {
+const villageCottage = (canvas, x, y, width, roof, withChimney) => {
   canvas.rect(x, y, x + width, y + 9, PLASTER)
   // Timber frame: a beam under the roof, one along the floor, and posts at the corners.
   for (const beamY of [y + 1, y + 9]) canvas.rect(x, beamY, x + width, beamY, DARK_WOOD, { edge: false })
@@ -127,7 +127,7 @@ function villageCottage(canvas, x, y, width, roof, withChimney) {
 }
 
 /** A leafy tree: a few overlapping leaf clumps on a trunk, with light leaves on top. */
-function tree(canvas, cx, cy, size) {
+const tree = (canvas, cx, cy, size) => {
   canvas.rect(cx - 1, cy + size - 1, cx + 1, cy + size * 2, DARK_WOOD)
   canvas.ellipse(cx - size * 0.45, cy + size * 0.3, size * 0.7, size * 0.65, DARK_LEAF)
   canvas.ellipse(cx + size * 0.45, cy + size * 0.35, size * 0.7, size * 0.65, DARK_LEAF)
@@ -137,7 +137,7 @@ function tree(canvas, cx, cy, size) {
 }
 
 /** The village well: a stone ring with water, two posts holding a little roof, and a bucket on a rope. */
-function well(canvas, cx, cy) {
+const well = (canvas, cx, cy) => {
   for (const postX of [cx - 4, cx + 4]) canvas.rect(postX, cy - 8, postX, cy, DARK_WOOD, { edge: false })
   canvas.polygon([[cx - 6, cy - 7], [cx + 6, cy - 7], [cx, cy - 11]], BROWN_ROOF)
   canvas.rect(cx - 3, cy - 6, cx + 3, cy - 6, DARK_WOOD, { edge: false })
@@ -149,7 +149,7 @@ function well(canvas, cx, cy) {
 }
 
 /** A short picket fence: posts with pointed tops and two rails between them. */
-function fence(canvas, x0, x1, y) {
+const fence = (canvas, x0, x1, y) => {
   for (let x = x0; x <= x1; x += 2) {
     canvas.rect(x, y, x, y + 4, WOOD, { edge: false })
     canvas.dots([[x, y - 1]], WOOD.light)
@@ -158,7 +158,7 @@ function fence(canvas, x0, x1, y) {
 }
 
 /** A few small flowers in the grass: a coloured dot on a green stem. */
-function flowers(canvas, spots) {
+const flowers = (canvas, spots) => {
   for (const [x, y, colour] of spots) {
     canvas.dots([[x, y + 1]], LEAF.shade)
     canvas.dots([[x, y]], colour)
@@ -166,7 +166,7 @@ function flowers(canvas, spots) {
 }
 
 /** A hay bale by a cottage: a round golden bundle with a tie around it. */
-function hayBale(canvas, cx, cy) {
+const hayBale = (canvas, cx, cy) => {
   canvas.ellipse(cx, cy, 2.5, 2, material('#d8b04a'))
   canvas.rect(cx, cy - 2, cx, cy + 2, material('#9a7a2a'), { edge: false })
 }
@@ -176,7 +176,7 @@ function hayBale(canvas, cx, cy) {
  * an apple tree, a picket fence with flowers behind it, and a hay bale. 44 x 34, the same size as
  * before, so it takes the same space on the map.
  */
-function village() {
+const village = () => {
   const canvas = new Canvas(44, 34)
   tree(canvas, 38, 8, 5)
   villageCottage(canvas, 4, 12, 12, RED_ROOF, true)
@@ -192,7 +192,7 @@ function village() {
 }
 
 /** A bandit tent: a red canvas tent with a dark stripe, an open flap showing the dark inside, and guy ropes pegged out. */
-function banditTent(canvas, left, right, top, bottom, cloth) {
+const banditTent = (canvas, left, right, top, bottom, cloth) => {
   const middle = (left + right) / 2
   canvas.line([left - 1, bottom], [left - 3, bottom], 1, DARK_WOOD, { edge: false })
   canvas.line([right + 1, bottom], [right + 3, bottom], 1, DARK_WOOD, { edge: false })
@@ -203,7 +203,7 @@ function banditTent(canvas, left, right, top, bottom, cloth) {
 }
 
 /** A campfire: crossed logs with orange and yellow flames and a spark. */
-function campfire(canvas, cx, bottom) {
+const campfire = (canvas, cx, bottom) => {
   canvas.line([cx - 3, bottom], [cx + 3, bottom - 1], 1.4, DARK_WOOD, { edge: false })
   canvas.line([cx - 3, bottom - 1], [cx + 3, bottom], 1.4, WOOD, { edge: false })
   canvas.polygon([[cx - 2.5, bottom - 1], [cx, bottom - 7], [cx + 2.5, bottom - 1]], material('#f97316'), { edge: false })
@@ -212,7 +212,7 @@ function campfire(canvas, cx, bottom) {
 }
 
 /** A row of sharpened wooden stakes (a rough wall), each a post with a pointed light tip. */
-function stakes(canvas, x0, x1, top, bottom) {
+const stakes = (canvas, x0, x1, top, bottom) => {
   for (let x = x0; x <= x1; x += 2) {
     canvas.rect(x, top + 1, x, bottom, WOOD, { edge: false })
     canvas.dots([[x, top]], WOOD.light)
@@ -221,14 +221,14 @@ function stakes(canvas, x0, x1, top, bottom) {
 }
 
 /** The bandits' black flag with a white skull dot, on a tall pole. */
-function banditFlag(canvas, x, top) {
+const banditFlag = (canvas, x, top) => {
   canvas.rect(x, top, x, top + 11, DARK_WOOD, { edge: false })
   canvas.rect(x + 1, top, x + 6, top + 4, material('#2a2a33'), { edge: false })
   canvas.dots([[x + 3, top + 1], [x + 4, top + 1], [x + 3, top + 2], [x + 4, top + 2]], '#f4f1e6')
 }
 
 /** A loot chest: a wooden box with an iron band and a gold lock. */
-function lootChest(canvas, x, y) {
+const lootChest = (canvas, x, y) => {
   canvas.rect(x, y, x + 5, y + 3, WOOD)
   canvas.rect(x, y + 1, x + 5, y + 1, IRON, { edge: false })
   canvas.dots([[x + 2, y + 2], [x + 3, y + 2]], GOLD.base)
@@ -239,7 +239,7 @@ function lootChest(canvas, x, y) {
  * stakes, a black flag and a chest of stolen loot. 30 x 25: it's drawn at the same size on
  * the map as the old 12 x 10 tent, just with more (smaller) pixels for the extra detail.
  */
-function banditCamp() {
+const banditCamp = () => {
   const canvas = new Canvas(30, 25)
   banditFlag(canvas, 1, 2)
   stakes(canvas, 0, 6, 15, 22)
@@ -257,7 +257,7 @@ function banditCamp() {
  * light grains. 12 x 12 and it tiles, so the map fills each road with it (see Roads in
  * src/ui/map/MapLandmarks.tsx). It has no outline, because it's a ground texture.
  */
-function roadDirt() {
+const roadDirt = () => {
   const canvas = new Canvas(12, 12)
   for (let y = 0; y < 12; y++) {
     for (let x = 0; x < 12; x++) {
@@ -272,7 +272,7 @@ function roadDirt() {
 }
 
 /** A convoy: a covered wooden cart with big wheels, pulled by a horse. 40 x 24. */
-function convoy() {
+const convoy = () => {
   const canvas = new Canvas(40, 24)
   // Horse.
   canvas.ellipse(32, 13, 5.5, 3.5, material('#8a5a34'))
@@ -295,7 +295,7 @@ function convoy() {
 }
 
 /** A small ship moored at the pier, seen from the side: a brown hull, one white sail and a teal flag. */
-function mooredShip(canvas) {
+const mooredShip = (canvas) => {
   canvas.rect(9, 14, 9, 34, DARK_WOOD, { edge: false })
   canvas.polygon([[4, 18], [15, 18], [16, 30], [3, 30]], CLOTH)
   canvas.rect(3, 30, 16, 30, DARK_WOOD, { edge: false })
@@ -305,7 +305,7 @@ function mooredShip(canvas) {
 }
 
 /** The wooden pier the ship ties up at, on posts, with a few crates waiting on it. */
-function pier(canvas) {
+const pier = (canvas) => {
   for (const x of [14, 20, 26]) canvas.rect(x, 38, x + 1, 43, DARK_WOOD, { edge: false })
   canvas.rect(12, 36, 32, 38, WOOD)
   for (const x of [15, 18, 21, 24, 27, 30]) canvas.rect(x, 36, x, 38, DARK_WOOD, { edge: false })
@@ -314,7 +314,7 @@ function pier(canvas) {
 }
 
 /** A big warehouse by the water: plank walls, a teal roof and wide double doors. */
-function warehouse(canvas) {
+const warehouse = (canvas) => {
   canvas.rect(25, 22, 39, 35, WOOD)
   for (const x of [28, 32, 36]) canvas.rect(x, 23, x, 35, DARK_WOOD, { edge: false })
   canvas.polygon([[23, 23], [42, 23], [32.5, 13]], TEAL_ROOF)
@@ -322,7 +322,7 @@ function warehouse(canvas) {
 }
 
 /** A lighthouse: a tall white tower with red bands, a dark railing and a glowing lamp under a red cap. */
-function lighthouse(canvas) {
+const lighthouse = (canvas) => {
   canvas.polygon([[46, 44], [55, 44], [54, 11], [47, 11]], PLASTER)
   for (const y of [18, 30]) canvas.rect(47, y, 54, y + 3, RED_ROOF, { edge: false })
   canvas.rect(46, 9, 55, 10, IRON)
@@ -335,7 +335,7 @@ function lighthouse(canvas) {
  * The port town: a ship moored at a pier, a warehouse, a cottage and a lighthouse. 56 x 46.
  * The ship and the pier are on the left, so the picture sits on the shore with them over the water.
  */
-function portTown() {
+const portTown = () => {
   const canvas = new Canvas(56, 46)
   lighthouse(canvas)
   warehouse(canvas)
@@ -348,18 +348,18 @@ function portTown() {
 }
 
 /** A small fixed "random" number from 0 to 1 for a pixel, so the sand and waves are the same every run. */
-function speckle(x, y) {
+const speckle = (x, y) => {
   const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453
   return n - Math.floor(n)
 }
 
 /** How far right the water reaches on a row of the shore: it wanders, repeating every 48 rows so the strip tiles. */
-function waterEdge(y) {
+const waterEdge = (y) => {
   return 12 + Math.round(1.5 * Math.sin((2 * Math.PI * y) / 48) + Math.sin((2 * Math.PI * y) / 16))
 }
 
 /** The colour of one pixel of the shore strip (null lets the grass show through). */
-function shoreColour(x, y) {
+const shoreColour = (x, y) => {
   const edge = waterEdge(y)
   const grassEdge = edge + 6 + Math.round(speckle(1, y) * 2)
   if (x < edge - 2) return speckle(x, y) > 0.93 ? '#8cc8e8' : x < 5 ? '#245f8a' : '#2f7fb0'
@@ -374,14 +374,14 @@ function shoreColour(x, y) {
  * runs ragged into the grass. 24 x 96, and it repeats from top to bottom, so it can be tiled
  * down the whole left edge of the map.
  */
-function shore() {
+const shore = () => {
   const canvas = new Canvas(24, 96)
   for (let y = 0; y < 96; y++) for (let x = 0; x < 24; x++) canvas.set(x, y, shoreColour(x, y))
   return canvas.toSvg()
 }
 
 /** A copper coin: an orange-brown disc with a raised rim and a shine. */
-function copperIcon(canvas) {
+const copperIcon = (canvas) => {
   canvas.ellipse(12, 12, 9, 9, material('#c8743a'))
   canvas.ellipse(12, 12, 6, 6, material('#d88a4a'), { edge: true })
   canvas.rect(11, 8, 12, 15, material('#a85a2a'), { edge: false })
@@ -389,7 +389,7 @@ function copperIcon(canvas) {
 }
 
 /** A gunpowder keg: a wooden barrel with iron hoops and a fuse. */
-function gunpowderIcon(canvas) {
+const gunpowderIcon = (canvas) => {
   canvas.ellipse(12, 13, 8, 9, WOOD)
   for (const y of [7, 18]) canvas.rect(5, y, 19, y + 1, IRON, { edge: false })
   canvas.rect(11, 3, 12, 6, material('#e8e0c8'), { edge: false })
@@ -398,7 +398,7 @@ function gunpowderIcon(canvas) {
 }
 
 /** Arrows: three arrows in a bundle, with red fletching. */
-function arrowsIcon(canvas) {
+const arrowsIcon = (canvas) => {
   for (const dx of [-3, 0, 3]) {
     canvas.line([6 + dx, 20], [17 + dx, 5], 1.6, WOOD, { edge: false })
     canvas.polygon([[17 + dx, 2], [20 + dx, 6], [15 + dx, 6]], material('#c4cad8'))
@@ -408,7 +408,7 @@ function arrowsIcon(canvas) {
 }
 
 /** Reverence: a glowing white candle with a golden halo. */
-function reverenceIcon(canvas) {
+const reverenceIcon = (canvas) => {
   canvas.ellipse(12, 9, 8, 8, material('#fff6c8'), { edge: false, flat: true })
   canvas.rect(9, 10, 14, 21, material('#f4f1e6'))
   canvas.ellipse(11.5, 21, 5, 1.5, GOLD)
@@ -418,7 +418,7 @@ function reverenceIcon(canvas) {
 }
 
 /** A magic crystal: a tall faceted purple gem with a sparkle. */
-function crystalIcon(canvas) {
+const crystalIcon = (canvas) => {
   canvas.polygon([[12, 1], [19, 9], [12, 23], [5, 9]], material('#a855f7'))
   canvas.polygon([[12, 1], [12, 23], [5, 9]], material('#c084fc'))
   canvas.rect(5, 9, 19, 9, material('#7c3aed'), { edge: false })
@@ -426,7 +426,7 @@ function crystalIcon(canvas) {
 }
 
 /** Draws one 24 x 24 icon with its outline. */
-function icon(draw) {
+const icon = (draw) => {
   const canvas = new Canvas(24, 24)
   draw(canvas)
   canvas.outline()

@@ -14,7 +14,7 @@ import { gameWithFirstVillage, testVillage } from './testMap'
 export const SMALL_ESCORT: TroopCounts = { ...noTroops(), guard: 2, priest: 1 }
 
 /** A fight for tests, with any changes. */
-export function testFight(changes: Partial<Fight> = {}): Fight {
+export const testFight = (changes: Partial<Fight> = {}): Fight => {
   return { id: 'f1', kind: 'ambush', village: 'v1', convoy: 'c1', strength: 2, troops: SMALL_ESCORT, seed: 7, startedAt: 1000, battle: null, ...changes }
 }
 
@@ -23,7 +23,7 @@ export function testFight(changes: Partial<Fight> = {}): Fight {
  * and whose convoy c1 (100 copper, 10 arrows, with SMALL_ESCORT) was ambushed
  * and frozen at time 1000, with its fight f1 and letter waiting.
  */
-export function gameWithAmbush(): GameState {
+export const gameWithAmbush = (): GameState => {
   const village = testVillage({ garrison: 1 }, { garrisonLevel: 1 })
   const game = gameWithFirstVillage(village)
   const load = { ...emptyResources(), copper: 100, arrows: 10 }
@@ -37,7 +37,7 @@ export function gameWithAmbush(): GameState {
  * A game at map time 5000 whose first village (Ashford, v1) is under attack:
  * its garrison's troops (SMALL_ESCORT) hold the walls in fight f1, and it has 500 copper stored.
  */
-export function gameWithDefense(): GameState {
+export const gameWithDefense = (): GameState => {
   const village = testVillage({ garrison: 1, copperMine: 1 }, { garrisonLevel: 2, stored: { ...emptyResources(), copper: 500 } })
   const game = gameWithFirstVillage(village)
   const mail = withFightLetter(game.mail, { fight: 'f1', fightKind: 'defense', villageName: 'Ashford', sentAt: 1000 })

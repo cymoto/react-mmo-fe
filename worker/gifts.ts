@@ -24,22 +24,22 @@ export interface Gift {
 }
 
 /** True when this is the id of one of the money tiers, like 'gold' or 'diamond' (src/config/money.ts). */
-export function isMoneyTier(tier: unknown): boolean {
+export const isMoneyTier = (tier: unknown): boolean => {
   return MONEY_TIERS.some((each) => each.id === tier)
 }
 
 /** True for a whole number above 0 written as text, with no leading 0, and at most MAX_GIFT_DIGITS digits. */
-export function isGiftCount(count: unknown): boolean {
+export const isGiftCount = (count: unknown): boolean => {
   return typeof count === 'string' && new RegExp(`^[1-9][0-9]{0,${MAX_GIFT_DIGITS - 1}}$`).test(count)
 }
 
 /** Stores a gift for this player, waiting for their game to pick it up. */
-export async function addGift(env: Env, googleId: string, tier: string, count: string): Promise<void> {
+export const addGift = async (env: Env, googleId: string, tier: string, count: string): Promise<void> => {
   await env.DB.prepare('INSERT INTO gifts (google_id, tier, count, created_at) VALUES (?, ?, ?, ?)').bind(googleId, tier, count, Date.now()).run()
 }
 
 /** GET /api/gifts: the signed-in player's gifts not picked up yet, oldest first. */
-export async function listGifts(request: Request, env: Env): Promise<Response> {
+export const listGifts = async (request: Request, env: Env): Promise<Response> => {
   const player = await currentPlayer(env, request)
   if (!player) return json({ error: 'signed out' }, 401)
   const { results } = await env.DB.prepare('SELECT id, tier, count FROM gifts WHERE google_id = ? AND delivered_at IS NULL ORDER BY id')
@@ -52,7 +52,7 @@ export async function listGifts(request: Request, env: Env): Promise<Response> {
  * POST /api/gifts/claim: marks the named gifts as picked up. Only the player's own gifts are touched,
  * and a gift already picked up stays as it was, so claiming twice does no harm.
  */
-export async function claimGifts(request: Request, env: Env): Promise<Response> {
+export const claimGifts = async (request: Request, env: Env): Promise<Response> => {
   const player = await currentPlayer(env, request)
   if (!player) return json({ error: 'signed out' }, 401)
   const { ids } = await readJsonObject(request)
@@ -62,11 +62,11 @@ export async function claimGifts(request: Request, env: Env): Promise<Response> 
 }
 
 /** True for a list of up to MAX_CLAIM_IDS whole numbers. */
-function isIdList(ids: unknown): ids is number[] {
+const isIdList = (ids: unknown): ids is number[] => {
   return Array.isArray(ids) && ids.length <= MAX_CLAIM_IDS && ids.every((id) => Number.isInteger(id))
 }
 
 /** The statement that marks one of this player's gifts as picked up now. */
-function markDelivered(env: Env, googleId: string, id: number) {
+const markDelivered = (env: Env, googleId: string, id: number) => {
   return env.DB.prepare('UPDATE gifts SET delivered_at = ? WHERE id = ? AND google_id = ? AND delivered_at IS NULL').bind(Date.now(), id, googleId)
 }

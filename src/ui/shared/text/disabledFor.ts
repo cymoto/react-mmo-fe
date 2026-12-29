@@ -8,6 +8,6 @@
  */
 
 /** `disabled` and its hover `title` for a button the rules refuse with `reason` (null: the button works). */
-export function disabledFor(reason: string | null): { disabled: boolean; title: string | undefined } {
+export const disabledFor = (reason: string | null): { disabled: boolean; title: string | undefined } => {
   return { disabled: reason !== null, title: reason ?? undefined }
 }

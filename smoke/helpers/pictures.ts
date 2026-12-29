@@ -19,7 +19,7 @@ import type { Page } from '@playwright/test'
 import { expect } from './fixtures'
 
 /** Fails the test if any picture on the page is broken. `where` names the screen, for the failure message. */
-export async function expectAllPicturesLoaded(page: Page, where: string): Promise<void> {
+export const expectAllPicturesLoaded = async (page: Page, where: string): Promise<void> => {
   const { broken, addresses } = await page.evaluate(findPictures)
   expect(broken, `Broken <img> pictures on ${where}`).toEqual([])
   const badFiles = await filesThatAreNotPictures(page, addresses)
@@ -30,7 +30,7 @@ export async function expectAllPicturesLoaded(page: Page, where: string): Promis
  * Fails the test if any unit on the battle board has nothing drawn for it, or is drawn
  * with no size. Every unit is a sprite (divs with sheet backgrounds) or a still picture.
  */
-export async function expectEveryUnitDrawn(page: Page): Promise<void> {
+export const expectEveryUnitDrawn = async (page: Page): Promise<void> => {
   const units = page.getByTestId('battle-unit')
   const count = await units.count()
   expect(count, 'units on the board').toBeGreaterThan(0)
@@ -53,7 +53,7 @@ interface PicturesOnPage {
  * Runs inside the browser (page.evaluate sends this function there), so it can only use
  * what a web page has: document, getComputedStyle and so on, not Playwright or Node.
  */
-async function findPictures(): Promise<PicturesOnPage> {
+const findPictures = async (): Promise<PicturesOnPage> => {
   const broken: string[] = []
   const addresses = new Set<string>()
   for (const img of Array.from(document.images)) {
@@ -78,7 +78,7 @@ async function findPictures(): Promise<PicturesOnPage> {
 }
 
 /** Fetches each address and lists the ones that didn't come back as a picture, with what came back. */
-async function filesThatAreNotPictures(page: Page, addresses: string[]): Promise<string[]> {
+const filesThatAreNotPictures = async (page: Page, addresses: string[]): Promise<string[]> => {
   const bad: string[] = []
   for (const address of addresses) {
     const response = await page.request.get(address)

@@ -16,14 +16,14 @@ import { useSpaceKey } from '../useSpaceKey'
 const RING_RADIUS = 40
 
 /** Under the fighters: the typing, then the circle timer. Nothing once the result shows (it's over the caster). */
-export function CastingSteps({ words, game }: { words: string[]; game: CastingGame }) {
+export const CastingSteps = ({ words, game }: { words: string[]; game: CastingGame }) => {
   if (game.phase.kind === 'typing') return <TypingStep words={words} game={game} />
   if (game.phase.kind === 'timer') return <TimerStep game={game} />
   return null
 }
 
 /** The words, lit up letter by letter as they're typed, a box that takes the typing, and a bar for the time left. */
-function TypingStep({ words, game }: { words: string[]; game: CastingGame }) {
+const TypingStep = ({ words, game }: { words: string[]; game: CastingGame }) => {
   // A ref is a box React fills with the real input element once it's drawn, so it can be focused.
   const input = useRef<HTMLInputElement>(null)
   return (
@@ -52,7 +52,7 @@ function TypingStep({ words, game }: { words: string[]; game: CastingGame }) {
 }
 
 /** The incantation, one span per letter, each marked typed, next or waiting (castCard.css colours them). */
-function IncantationWords({ words, typed }: { words: string[]; typed: number }) {
+const IncantationWords = ({ words, typed }: { words: string[]; typed: number }) => {
   return (
     <p className="cast-words">
       {wordLetters(words, typed).map((letters, wordIndex) => (
@@ -69,7 +69,7 @@ function IncantationWords({ words, typed }: { words: string[]; typed: number }) 
 }
 
 /** The circle timer: Space, a click or a tap stops the hand. */
-function TimerStep({ game }: { game: CastingGame }) {
+const TimerStep = ({ game }: { game: CastingGame }) => {
   useSpaceKey(game.stop)
   return (
     <div className="cast-game" role="group" aria-label="Stop the hand on the mark">
@@ -82,7 +82,7 @@ function TimerStep({ game }: { game: CastingGame }) {
 }
 
 /** The circle itself: the zone (its bright middle is perfect), and the hand sweeping round. Places are turns of the circle (see castTimer.ts). */
-function TimerDial({ zone, hand }: { zone: number; hand: number }) {
+const TimerDial = ({ zone, hand }: { zone: number; hand: number }) => {
   const tip = pointOnCircle(hand, RING_RADIUS)
   return (
     <svg viewBox="-50 -50 100 100" aria-hidden="true">

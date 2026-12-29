@@ -8,7 +8,7 @@ import { advanceWorld } from '../../worldClock/worldClock'
 import { testVillage } from '../../tests/testMap'
 
 /** A new game where every village's road has a bandit camp. */
-function gameWithCampsEverywhere(): GameState {
+const gameWithCampsEverywhere = (): GameState => {
   const game = createNewGame(0, 1)
   return { ...game, map: { ...game.map, villages: game.map.villages.map((village) => ({ ...village, banditCamp: true })) } }
 }

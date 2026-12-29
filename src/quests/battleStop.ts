@@ -21,7 +21,7 @@ import { withItemsFromUnits } from '../items/afterBattle'
 import type { StoryLibrary } from './story/types'
 
 /** The last stop of a quest is its battle. `stopIndex` counts from 0. */
-export function isBattleStop(stopIndex: number, stops: number): boolean {
+export const isBattleStop = (stopIndex: number, stops: number): boolean => {
   return stopIndex === stops - 1
 }
 
@@ -30,7 +30,7 @@ export function isBattleStop(stopIndex: number, stops: number): boolean {
  * for the fight are used up, so a later battle wouldn't get them again.
  * `playerHeroId` is your own character (or null): the battle is lost if they fall.
  */
-export function withBattle<Q extends QuestBetweenStops>(quest: Q, roster: readonly Adventurer[], library: StoryLibrary, playerHeroId: string | null = null): Q {
+export const withBattle = <Q extends QuestBetweenStops>(quest: Q, roster: readonly Adventurer[], library: StoryLibrary, playerHeroId: string | null = null): Q => {
   const dice = new SeededDice(quest.seed)
   const battle = createBattle({
     party: partyAdventurers(quest.party, roster),
@@ -48,7 +48,7 @@ export function withBattle<Q extends QuestBetweenStops>(quest: Q, roster: readon
 }
 
 /** The party's adventurers from the roster, in party order, skipping any id that isn't hired. */
-function partyAdventurers(party: readonly string[], roster: readonly Adventurer[]): Adventurer[] {
+const partyAdventurers = (party: readonly string[], roster: readonly Adventurer[]): Adventurer[] => {
   // The filter's "a is Adventurer" tells TypeScript that the undefineds are gone.
   return party.map((id) => findAdventurer(roster, id)).filter((a): a is Adventurer => a !== undefined)
 }
@@ -57,11 +57,11 @@ function partyAdventurers(party: readonly string[], roster: readonly Adventurer[
  * Runs one battle command on the quest under way. Nothing changes if the
  * quest isn't this one, there's no battle on, or the battle is already over.
  */
-export function runBattleCommand(
+export const runBattleCommand = (
   state: GameState,
   questId: string,
   command: (battle: Battle, dice: SeededDice) => Battle,
-): GameState {
+): GameState => {
   const quest = state.activeQuest
   if (!quest || quest.id !== questId || !quest.battle || quest.outcome !== null) return state
 
@@ -77,14 +77,14 @@ export function runBattleCommand(
 }
 
 /** The battle is over: copy each adventurer's HP back to the quest, and say how it went. */
-function finishBattle(quest: ActiveQuest): ActiveQuest {
+const finishBattle = (quest: ActiveQuest): ActiveQuest => {
   const battle = quest.battle!
   // What the party didn't use in the battle stays with the quest, to come home with them.
   return { ...quest, hp: hpAfterBattle(quest.hp, battle), supplies: battle.supplies, outcome: battleOutcome(battle, quest.villain) }
 }
 
 /** The quest's HP list with each party unit's HP from the battle copied in. */
-export function hpAfterBattle(questHp: Record<string, number>, battle: Battle): Record<string, number> {
+export const hpAfterBattle = (questHp: Record<string, number>, battle: Battle): Record<string, number> => {
   const hp = { ...questHp }
   for (const unit of battle.units) if (unit.side === 'party') hp[unit.id] = unit.hp
   return hp
@@ -94,7 +94,7 @@ export function hpAfterBattle(questHp: Record<string, number>, battle: Battle): 
  * The lines shown after the battle: "You beat the Bone Abbot!" and who fell, or for a loss
  * "<your character> has fallen. The quest has failed." (when they fell) or "The party fell to ...".
  */
-export function battleOutcome(battle: Battle, villain: string): string[] {
+export const battleOutcome = (battle: Battle, villain: string): string[] => {
   const fallenLeader = battle.units.find((unit) => unit.mustSurvive && unit.hp <= 0)
   if (battle.result === 'lost' && fallenLeader) return [questFailedLine(fallenLeader.name)]
   if (battle.result === 'lost') return [`The party fell to ${villain}.`]
@@ -103,6 +103,6 @@ export function battleOutcome(battle: Battle, villain: string): string[] {
 }
 
 /** The line that ends a quest when your own character falls: "Rook has fallen. The quest has failed." */
-export function questFailedLine(heroName: string): string {
+export const questFailedLine = (heroName: string): string => {
   return `${heroName} has fallen. The quest has failed.`
 }

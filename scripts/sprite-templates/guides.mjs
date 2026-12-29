@@ -33,7 +33,7 @@ const LEGEND_LINE = 24
 const CELL = FRAME * SCALE
 
 /** Copies the marks in, each pixel as a SCALE x SCALE square, over a frame-coloured box with grid lines. */
-function scaledMarks(guide, marks, colors) {
+const scaledMarks = (guide, marks, colors) => {
   const width = marks[0].length
   const height = marks.length
   fillBox(guide, LEFT, TOP, width * SCALE, height * SCALE, colors.frameFill)
@@ -46,7 +46,7 @@ function scaledMarks(guide, marks, colors) {
  * Bigger hand and foot dots for the hero guide: one sheet pixel is only a
  * 4 x 4 square there, so each dot is drawn as a bigger square centred on it.
  */
-function bigHeroDots(guide, colors) {
+const bigHeroDots = (guide, colors) => {
   const dot = (row, column, [x, y], color, size) => {
     const centreX = LEFT + (column * FRAME + x) * SCALE + SCALE / 2
     const centreY = TOP + (row * FRAME + y) * SCALE + SCALE / 2
@@ -62,13 +62,13 @@ function bigHeroDots(guide, colors) {
 }
 
 /** Two-pixel teal lines round every frame. */
-function frameEdges(guide, rowCount, colors) {
+const frameEdges = (guide, rowCount, colors) => {
   for (let c = 0; c <= FRAMES_PER_ROW; c++) fillBox(guide, LEFT + c * CELL - 1, TOP, 2, rowCount * CELL, colors.edge)
   for (let r = 0; r <= rowCount; r++) fillBox(guide, LEFT - 1, TOP + r * CELL - 1, FRAMES_PER_ROW * CELL + 2, 2, colors.edge)
 }
 
 /** The title, "FRAME 1" to "FRAME 4" over the columns, and each row's name and number on the left. */
-function labels(guide, title, rows, colors) {
+const labels = (guide, title, rows, colors) => {
   drawText(guide, title, LEFT, 10, 3, colors.title)
   for (let c = 0; c < FRAMES_PER_ROW; c++) {
     const text = `FRAME ${c + 1}`
@@ -81,7 +81,7 @@ function labels(guide, title, rows, colors) {
 }
 
 /** Under the sheet: a coloured square and what it means, one per line. */
-function legend(guide, items, top, colors) {
+const legend = (guide, items, top, colors) => {
   items.forEach(([color, text], i) => {
     const y = top + i * LEGEND_LINE
     fillSquare(guide, LEFT, y, 12, color)
@@ -90,7 +90,7 @@ function legend(guide, items, top, colors) {
 }
 
 /** A whole guide picture: background, labels, the scaled marks, frame edges, any extra marks, and the legend. */
-function guide(marks, rows, title, items, extra = () => {}) {
+const guide = (marks, rows, title, items, extra = () => {}) => {
   const colors = GUIDE_COLORS
   const sheetHeight = rows.length * CELL
   const legendTop = TOP + sheetHeight + 20
@@ -106,7 +106,7 @@ function guide(marks, rows, title, items, extra = () => {}) {
 }
 
 /** The common legend lines: ground, frame edge and grid. */
-function commonLegend(colors) {
+const commonLegend = (colors) => {
   return [
     [colors.ground, 'GROUND LINE (Y 46) - FEET STAND ON THE ROW ABOVE IT'],
     [colors.edge, 'FRAME EDGE - EACH FRAME IS 48 X 48 PIXELS'],
@@ -115,7 +115,7 @@ function commonLegend(colors) {
 }
 
 /** The big hero guide: 4x bigger, labelled, with a legend. */
-export function heroGuide() {
+export const heroGuide = () => {
   const colors = GUIDE_COLORS
   return guide(heroMarks(colors, false), ROWS, 'HERO SHEET 192 X 288 - FACES RIGHT', [
     [colors.frontHand, 'FRONT HAND - WEAPON GRIP GOES HERE'],
@@ -127,7 +127,7 @@ export function heroGuide() {
 }
 
 /** The big hair guide: the hero guide with the head marks, 4x bigger, labelled, with a legend. */
-export function hairGuide() {
+export const hairGuide = () => {
   const colors = GUIDE_COLORS
   return guide(heroMarks(colors, false, true), ROWS, 'HAIR SHEET 192 X 288 - FOLLOW THE HEAD', [
     [colors.headMiddle, 'MIDDLE OF THE HEAD - IT SINKS A PIXEL WHEN THE HERO BOBS'],
@@ -139,7 +139,7 @@ export function hairGuide() {
 }
 
 /** The big enemy guide: 4x bigger, labelled, with a legend. */
-export function enemyGuide() {
+export const enemyGuide = () => {
   const colors = GUIDE_COLORS
   return guide(enemyMarks(colors, false), ENEMY_ROWS, 'ENEMY SHEET 192 X 96 - FACES LEFT', [
     [colors.body, 'SIZE GUIDE - A PERSON-SIZED ENEMY'],

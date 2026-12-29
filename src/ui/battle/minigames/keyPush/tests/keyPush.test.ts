@@ -10,14 +10,14 @@ const TUNING: KeyPushTuning = { accel: 12, drag: 6, fadeBack: 2, maxOffset: 1.2 
 const EASED: KeyPushTuning = { ...TUNING, easeInSeconds: 0.1, easeOutSeconds: 0.2 }
 
 /** Holds `pull` for `ms`, fed in frames of `frameMs` (like the card's animation frames). */
-function holdFor(pull: -1 | 0 | 1, ms: number, frameMs = 16, start = NO_PUSH, tuning = TUNING) {
+const holdFor = (pull: -1 | 0 | 1, ms: number, frameMs = 16, start = NO_PUSH, tuning = TUNING) => {
   let push = start
   for (let done = 0; done < ms; done += frameMs) push = pushedAxis(push, pull, Math.min(frameMs, ms - done), tuning)
   return push
 }
 
 /** The same with the eased tuning. */
-function holdEased(pull: -1 | 0 | 1, ms: number, start = NO_PUSH) {
+const holdEased = (pull: -1 | 0 | 1, ms: number, start = NO_PUSH) => {
   return holdFor(pull, ms, 10, start, EASED)
 }
 

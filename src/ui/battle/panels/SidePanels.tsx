@@ -18,7 +18,7 @@ import { UnitInfoPopup } from './UnitInfoPopup'
  * while they choose where to walk and what to do (not while they walk),
  * and stays closed after × until another adventurer is picked.
  */
-export function PickedUnitPopup({ game, battle, controls }: { game: Game; battle: Battle; controls: BattleControls }) {
+export const PickedUnitPopup = ({ game, battle, controls }: { game: Game; battle: Battle; controls: BattleControls }) => {
   // The id of the adventurer whose popup was closed with ×. Picking someone else shows it again.
   const [closedFor, setClosedFor] = useState<string | null>(null)
   const unit = controls.selected
@@ -29,18 +29,18 @@ export function PickedUnitPopup({ game, battle, controls }: { game: Game; battle
 }
 
 /** The popup's info for a picked unit: an adventurer's (looked up on the roster) or a garrison troop's, or null. */
-function pickedInfo(adventurers: Adventurer[], unit: BattleUnit): UnitInfo | null {
+const pickedInfo = (adventurers: Adventurer[], unit: BattleUnit): UnitInfo | null => {
   const adventurer = findAdventurer(adventurers, unit.id)
   return adventurer ? unitInfo(adventurer, unit) : troopInfo(unit)
 }
 
 /** The picked unit's portrait: a hero's face and hair in the armor they wear (looked up on the roster), or a troop in its outfit. */
-function pickedPortrait(adventurers: Adventurer[], unit: BattleUnit): SpriteLayer[] {
+const pickedPortrait = (adventurers: Adventurer[], unit: BattleUnit): SpriteLayer[] => {
   return unitPortraitLayers(unit, findAdventurer(adventurers, unit.id)?.gear.armor ?? null)
 }
 
 /** The info for the enemy (or the cart, or a gate door) the player clicked, until × or until it falls. */
-export function InspectedEnemyPopup({ battle, controls }: { battle: Battle; controls: BattleControls }) {
+export const InspectedEnemyPopup = ({ battle, controls }: { battle: Battle; controls: BattleControls }) => {
   const unit = controls.inspected
   if (!unit || battle.result !== 'fighting') return null
   return <UnitInfoPopup info={unit.structure ? structureInfo(unit) : enemyInfo(unit)} enemy onClose={controls.stopInspecting} />

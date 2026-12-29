@@ -29,7 +29,7 @@ export type TileScore = (kind: TroopKind, tile: Tile) => number
  * A score that rates every tile the same, so each troop simply takes the next free
  * tile in the list. For fights whose tile list is already in the order troops should fill it.
  */
-export function inListOrder(): number {
+export const inListOrder = (): number => {
   return 0
 }
 
@@ -43,7 +43,7 @@ export interface PlacedTroops {
  * Puts the troops (`counts` of each kind, at the garrison's `level`) on the
  * free `tiles`, front line first. The list passed in isn't changed.
  */
-export function placeTroops(counts: TroopCounts, level: number, tiles: readonly Tile[], score: TileScore): PlacedTroops {
+export const placeTroops = (counts: TroopCounts, level: number, tiles: readonly Tile[], score: TileScore): PlacedTroops => {
   const free = [...tiles]
   const units: BattleUnit[] = []
   const reserves = noTroops()
@@ -58,7 +58,7 @@ export function placeTroops(counts: TroopCounts, level: number, tiles: readonly 
 }
 
 /** Takes the lowest-scoring tile out of `free` (the first one on a tie) and gives it back, or undefined if none are left. */
-function takeBestTile(free: Tile[], score: (tile: Tile) => number): Tile | undefined {
+const takeBestTile = (free: Tile[], score: (tile: Tile) => number): Tile | undefined => {
   if (free.length === 0) return undefined
   const best = free.reduce((chosen, tile) => (score(tile) < score(chosen) ? tile : chosen))
   // splice takes the tile out of the list, so the next troop can't take it too.
@@ -67,6 +67,6 @@ function takeBestTile(free: Tile[], score: (tile: Tile) => number): Tile | undef
 }
 
 /** A troop count as a whole number, 0 or more (counts are plain data from the save, so the rules check). */
-export function wholeCount(count: number): number {
+export const wholeCount = (count: number): number => {
   return Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0
 }

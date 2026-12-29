@@ -47,7 +47,7 @@ const WEAPONS = { ...HAND_WEAPONS, ...RANGED_WEAPONS, ...LIGHT_WEAPONS }
 const COPPER_ONLY_WORD = 'club'
 
 /** Draws one weapon in a tier's look (enemy weapons get no look), then the dark outline around it. */
-function drawWeapon(draw, look) {
+const drawWeapon = (draw, look) => {
   const canvas = new Canvas(WIDTH, HEIGHT)
   draw(canvas, look)
   canvas.outline()
@@ -55,12 +55,12 @@ function drawWeapon(draw, look) {
 }
 
 /** The tiers a weapon is drawn in: just Copper for clubs, all 19 for the rest. */
-function tiersOf(id) {
+const tiersOf = (id) => {
   return id.includes(COPPER_ONLY_WORD) ? ['copper'] : TIER_IDS
 }
 
 /** Writes one weapon's picture in one tier, to gear/<id>.svg (Copper) or gear/tiers/<id>@<tier>.svg. */
-function writeTieredWeapon(id, draw, tier) {
+const writeTieredWeapon = (id, draw, tier) => {
   const folder = join(OUT_DIR, tierFolder(tier))
   mkdirSync(folder, { recursive: true })
   writeFileSync(join(folder, `${tieredName(id, tier)}.svg`), drawWeapon(draw, tierLook(tier)))

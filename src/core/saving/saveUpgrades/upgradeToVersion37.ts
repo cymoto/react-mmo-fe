@@ -12,12 +12,12 @@
 import { isRecord, type SaveData } from '../saveData'
 
 /** A version 36 save with its money as BigInts. */
-export function upgradeToVersion37(data: SaveData): SaveData {
+export const upgradeToVersion37 = (data: SaveData): SaveData => {
   const awayEarnings = isRecord(data.awayEarnings) ? { ...data.awayEarnings, copper: asBigInt(data.awayEarnings.copper) } : data.awayEarnings
   return { ...data, copper: asBigInt(data.copper), awayEarnings, version: 37 }
 }
 
 /** A whole-number BigInt for a saved number of copper; anything else (a broken save) stays as it was. */
-function asBigInt(value: unknown): unknown {
+const asBigInt = (value: unknown): unknown => {
   return typeof value === 'number' && Number.isFinite(value) ? BigInt(Math.floor(value)) : value
 }

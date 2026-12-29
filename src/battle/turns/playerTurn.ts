@@ -55,7 +55,7 @@ export { answerParry, endTurn } from './endTurn'
  * (left or right, from where they stood to where they stop; see board/facing.ts), and the
  * facing they had is kept so the walk can be taken back.
  */
-export function moveUnit(battle: Battle, unitId: string, to: Tile): Battle {
+export const moveUnit = (battle: Battle, unitId: string, to: Tile): Battle => {
   const unit = readyAdventurer(battle, unitId)
   if (!unit || unit.moved || !moveTargets(battle, unit).has(tileKey(to))) return battle
   const turned = withFacingToward(unit, to)
@@ -63,7 +63,7 @@ export function moveUnit(battle: Battle, unitId: string, to: Tile): Battle {
 }
 
 /** Take back a move, as long as the adventurer hasn't acted yet. They face the way they did before it. */
-export function cancelMove(battle: Battle, unitId: string): Battle {
+export const cancelMove = (battle: Battle, unitId: string): Battle => {
   const unit = readyAdventurer(battle, unitId)
   if (!unit || !unit.movedFrom) return battle
   const facing = unit.facingBeforeMove ?? facingOf(unit)
@@ -80,7 +80,7 @@ export function cancelMove(battle: Battle, unitId: string): Battle {
  * `strike` is where the marker stopped in the strike game, for a melee attack (see strikeAttempt.ts).
  * Left out, it's a plain attack. A missed shot does no damage, but the ammo and the turn are used.
  */
-export function attackUnit(battle: Battle, unitId: string, targetId: string, dice: SeededDice, aim?: unknown, strikeGame?: unknown): Battle {
+export const attackUnit = (battle: Battle, unitId: string, targetId: string, dice: SeededDice, aim?: unknown, strikeGame?: unknown): Battle => {
   const unit = readyAdventurer(battle, unitId)
   const target = findUnit(battle, targetId)
   if (!unit || !target || !canAttack(unit, target, battle.map) || !canAfford(battle, unit, 'attack')) return battle
@@ -101,19 +101,19 @@ export function attackUnit(battle: Battle, unitId: string, targetId: string, dic
  * The attack lands: a plain strike, or for the default captain (a pistol and a sword, see
  * boarding/pirateCaptain.ts) a pistol shot and then a sword swing at the same enemy.
  */
-function hit(battle: Battle, unit: BattleUnit, target: BattleUnit, dice: SeededDice, power: number): Battle {
+const hit = (battle: Battle, unit: BattleUnit, target: BattleUnit, dice: SeededDice, power: number): Battle => {
   if (isPistolAndSword(unit)) return pistolAndSwordAttack(battle, unit.id, target.id, dice, power)
   return strike(battle, unit.id, target.id, dice, { power })
 }
 
 /** The shot went wide: nothing happens to the target, it's only logged. (The aiming card already showed the miss, so there's no fight scene.) */
-function missedShot(battle: Battle, unit: BattleUnit, target: BattleUnit, tree: boolean): Battle {
+const missedShot = (battle: Battle, unit: BattleUnit, target: BattleUnit, tree: boolean): Battle => {
   if (tree) return addLog(battle, `${unit.name}’s shot hits the tree in front of ${target.name}.`)
   return addLog(battle, `${unit.name}’s shot misses ${target.name}.`)
 }
 
 /** Do nothing more this turn. */
-export function waitUnit(battle: Battle, unitId: string, dice: SeededDice): Battle {
+export const waitUnit = (battle: Battle, unitId: string, dice: SeededDice): Battle => {
   const unit = readyAdventurer(battle, unitId)
   if (!unit) return battle
   return endTurnIfEveryoneActed(replaceUnit(battle, done(unit)), dice)

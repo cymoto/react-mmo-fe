@@ -15,7 +15,7 @@ import { compareNumbers, inOrder, type Ranking } from '../ranking'
  * The hero standing in the biggest group: the most heroes (them included) in the
  * 3 x 3 square around them. On a tie, the one fewest steps away, then the first listed.
  */
-export function biggestGroupTarget(battle: Battle, unit: BattleUnit): BattleUnit | undefined {
+export const biggestGroupTarget = (battle: Battle, unit: BattleUnit): BattleUnit | undefined => {
   const stepsFromUnit = stepCounter(battle, unit.tile)
   const nearerFirst: Ranking<BattleUnit> = (a, b) => compareNumbers(stepsFromUnit(a.tile), stepsFromUnit(b.tile))
   return [...livingPlayers(battle)].sort(inOrder([biggerGroupFirst(battle), nearerFirst]))[0]
@@ -25,12 +25,12 @@ export function biggestGroupTarget(battle: Battle, unit: BattleUnit): BattleUnit
  * Ranks heroes by the group they stand in, biggest first: how many heroes (them included)
  * stand in the 3 x 3 square around them. Also used by the 'crowd_hunter' tag (see targeting.ts).
  */
-export function biggerGroupFirst(battle: Battle): Ranking<BattleUnit> {
+export const biggerGroupFirst = (battle: Battle): Ranking<BattleUnit> => {
   const heroes = livingPlayers(battle)
   return (a, b) => compareNumbers(groupSize(heroes, b.tile), groupSize(heroes, a.tile))
 }
 
 /** How many of the heroes stand in the 3 x 3 square centred on this tile. */
-function groupSize(heroes: BattleUnit[], center: Tile): number {
+const groupSize = (heroes: BattleUnit[], center: Tile): number => {
   return heroes.filter((hero) => Math.abs(hero.tile.x - center.x) <= 1 && Math.abs(hero.tile.y - center.y) <= 1).length
 }

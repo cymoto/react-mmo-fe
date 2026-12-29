@@ -17,12 +17,12 @@ const SOMEWHERE = { x: 0, y: 0 }
  * Wisdom 4, so resistance 4. Built from an enemy unit with its numbers swapped,
  * since only defense and resistance matter to the damage.
  */
-function typicalHero(): BattleUnit {
+const typicalHero = (): BattleUnit => {
   return { ...enemyUnit('skeleton', 'hero', SOMEWHERE), side: 'party', defense: 8, resistance: 4 }
 }
 
 /** The least damage this unit's normal attack can roll against the typical hero. */
-function leastDamage(attacker: BattleUnit): number {
+const leastDamage = (attacker: BattleUnit): number => {
   return damageRange(attackDamage(attacker, typicalHero()), attacker).min
 }
 

@@ -34,7 +34,7 @@ import { useTrueAfter } from '../minigames/useCardClocks'
 import { useParryBeats } from '../minigames/parry/useParryBeats'
 
 /** A played-back attack, spell or ability: what happened to each one affected, shown after the jump. */
-export function SceneCard({ battle, scene, controls }: { battle: Battle; scene: FightScene; controls: BattleControls }) {
+export const SceneCard = ({ battle, scene, controls }: { battle: Battle; scene: FightScene; controls: BattleControls }) => {
   const actor = findUnit(battle, scene.actorId)
   // A great hammer's smash lands later than a hop, so what happened shows at its impact instead.
   const jumped = useJumped(hitAtMsFor(actor, scene.action))
@@ -69,7 +69,7 @@ export function SceneCard({ battle, scene, controls }: { battle: Battle; scene: 
  * An enemy's attack on an adventurer who can parry: a quick-time beat per arrow. Each beat the
  * attacker jumps in and swings again, and one arrow shows at the top of the jump (see ParryPrompt.tsx).
  */
-export function ParryCard({ battle, parry, controls }: { battle: Battle; parry: PendingParry; controls: BattleControls }) {
+export const ParryCard = ({ battle, parry, controls }: { battle: Battle; parry: PendingParry; controls: BattleControls }) => {
   const { beat, press, windowMs } = useParryBeats(parry.arrows, controls.answerParry, JUMP_AT_MS * useFightTime())
   const attacker = findUnit(battle, parry.attackerId)
   const defender = findUnit(battle, parry.targetId)
@@ -103,6 +103,6 @@ export function ParryCard({ battle, parry, controls }: { battle: Battle; parry: 
  * False at first, then true once the hit lands: the top of the one acting's jump (JUMP_AT_MS),
  * or a smash's impact (`hitAtMs`), scaled by the fight speed.
  */
-function useJumped(hitAtMs = JUMP_AT_MS): boolean {
+const useJumped = (hitAtMs = JUMP_AT_MS): boolean => {
   return useTrueAfter(hitAtMs * useFightTime())
 }

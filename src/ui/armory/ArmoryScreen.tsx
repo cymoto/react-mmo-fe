@@ -21,7 +21,7 @@ import { AmuletsForSale } from './AmuletsForSale'
  * those are being worn. Bought items wait in the stash until you put them on
  * someone in the Barracks.
  */
-export function ArmoryScreen({ game }: { game: Game }) {
+export const ArmoryScreen = ({ game }: { game: Game }) => {
   // Which tier is shown is screen state only (useState): it starts on Copper, today's gear.
   const [tier, setTier] = useState<GearTierId>('copper')
   return (
@@ -39,7 +39,7 @@ export function ArmoryScreen({ game }: { game: Game }) {
 }
 
 /** One section of the store (like "Melee weapons"): a heading and every item in it. */
-function StoreSection({ title, items, game }: { title: string; items: GearId[]; game: Game }) {
+const StoreSection = ({ title, items, game }: { title: string; items: GearId[]; game: Game }) => {
   return (
     <div>
       <h3 className="section-title">{title}</h3>
@@ -53,7 +53,7 @@ function StoreSection({ title, items, game }: { title: string; items: GearId[]; 
 }
 
 /** One item: its details, price, how many you own and have equipped, and a Buy button (greyed out, with why, when you can't pay). */
-function ItemForSale({ id, game }: { id: GearId; game: Game }) {
+const ItemForSale = ({ id, game }: { id: GearId; game: Game }) => {
   const { state, send } = game
   const price = gearPrice(id)
   const affordable = canAfford(state, price)

@@ -15,7 +15,7 @@ import { shownFightDetails, type FightOnScreen } from './fightOnScreen'
 import { fightResultLine, fightTitle, troopsLostLine } from './fightText'
 import type { Game } from '../../useGame'
 
-export function FightBattle({ game, shown, onOpenMap }: { game: Game; shown: FightOnScreen; onOpenMap: () => void }) {
+export const FightBattle = ({ game, shown, onOpenMap }: { game: Game; shown: FightOnScreen; onOpenMap: () => void }) => {
   const { fightId, kind, villageName, battle, result } = shownFightDetails(shown)
   return (
     <article className="story-card">
@@ -28,7 +28,7 @@ export function FightBattle({ game, shown, onOpenMap }: { game: Game; shown: Fig
 }
 
 /** How the fight ended, which troops fell for good, and the way back to the Mail or the Map. */
-function FightOver({ game, result, onOpenMap }: { game: Game; result: FightResult; onOpenMap: () => void }) {
+const FightOver = ({ game, result, onOpenMap }: { game: Game; result: FightResult; onOpenMap: () => void }) => {
   // Dismissing the result is what ends the battle screen: the Mail tab then shows the letters again.
   const dismiss = () => game.send({ type: 'dismissFightResult', player: LOCAL_PLAYER })
   const dismissAndOpenMap = () => {

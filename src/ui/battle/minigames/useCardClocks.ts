@@ -19,14 +19,14 @@ export type ValueBox<T> = { current: T }
  * A ref that always holds the newest value, so a timer set on an earlier draw
  * calls the newest function (with the newest state in it), not a stale copy.
  */
-export function useLatest<T>(value: T): ValueBox<T> {
+export const useLatest = <T>(value: T): ValueBox<T> => {
   const ref = useRef(value)
   ref.current = value
   return ref
 }
 
 /** False at first, then true once `ms` milliseconds have passed since the component appeared. */
-export function useTrueAfter(ms: number): boolean {
+export const useTrueAfter = (ms: number): boolean => {
   const [done, setDone] = useState(false)
   useEffect(() => {
     const timer = setTimeout(() => setDone(true), ms)
@@ -37,7 +37,7 @@ export function useTrueAfter(ms: number): boolean {
 }
 
 /** While `active`, calls `onTime` once `ms` milliseconds have gone by (counted from when it became active). */
-export function useTimeoutWhile(active: boolean, ms: number, onTime: () => void): void {
+export const useTimeoutWhile = (active: boolean, ms: number, onTime: () => void): void => {
   const time = useLatest(onTime)
   useEffect(() => {
     if (!active) return
@@ -50,7 +50,7 @@ export function useTimeoutWhile(active: boolean, ms: number, onTime: () => void)
  * Once `value` is set (not null), waits `ms`, then hands it to `onDone` (once).
  * The games use it to show their result for a moment before sending it on.
  */
-export function useHandOnAfter<T>(value: T | null, ms: number, onDone: (value: T) => void): void {
+export const useHandOnAfter = <T>(value: T | null, ms: number, onDone: (value: T) => void): void => {
   const done = useLatest(onDone)
   useEffect(() => {
     if (value === null) return
@@ -65,7 +65,7 @@ export function useHandOnAfter<T>(value: T | null, ms: number, onDone: (value: T
  * the time is up, it stops and calls `onOver` instead. Once it stops running, the number it gives
  * back stays where it was (so a crosshair or a hand freezes where it stopped).
  */
-export function useFrameClock(running: boolean, start: ValueBox<number>, isOver: (elapsedMs: number) => boolean, onOver: () => void): number {
+export const useFrameClock = (running: boolean, start: ValueBox<number>, isOver: (elapsedMs: number) => boolean, onOver: () => void): number => {
   const [elapsed, setElapsed] = useState(0)
   // Through refs, so a new function on each draw doesn't restart the loop.
   const overCheck = useLatest(isOver)

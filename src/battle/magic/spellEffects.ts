@@ -26,7 +26,7 @@ import type { BattleUnit } from '../units'
  * A hero without the right weapon (a staff for spells, a holy mace for miracles) only
  * gets a share of the hurt or heal (see castingFocus.ts).
  */
-export function spellAmount(caster: BattleUnit, spell: SpellId, target: BattleUnit): number {
+export const spellAmount = (caster: BattleUnit, spell: SpellId, target: BattleUnit): number => {
   const info = SPELLS[spell]
   const power = caster[info.power]
   if (info.effect === 'barrier' || info.effect === 'haste' || info.effect === 'wall' || info.effect === 'determination') return 0
@@ -48,7 +48,7 @@ export interface CastResult {
  * `power` is how well the casting game went (see castAttempt.ts): a damage
  * spell's damage is multiplied by it. Left out, it's 1 (as for enemy priests).
  */
-export function castOn(caster: BattleUnit, spell: SpellId, target: BattleUnit, dice: SeededDice, power = 1): CastResult {
+export const castOn = (caster: BattleUnit, spell: SpellId, target: BattleUnit, dice: SeededDice, power = 1): CastResult => {
   const paid = paidFor(caster, spell)
   const castOnSelf = caster.id === target.id
   // When the caster targets themselves, start from the unit that already paid.
@@ -64,7 +64,7 @@ interface EffectOutcome {
 }
 
 /** What the spell does to its target, and the log line that says so. */
-function applyEffect(caster: BattleUnit, spell: SpellId, target: BattleUnit, dice: SeededDice, power: number): EffectOutcome {
+const applyEffect = (caster: BattleUnit, spell: SpellId, target: BattleUnit, dice: SeededDice, power: number): EffectOutcome => {
   const info = SPELLS[spell]
   const opening = `${caster.name} casts ${info.name} on ${target.name}`
   if (info.effect === 'barrier') return { changed: raiseBarrier(target), line: `${opening}, who takes ${BARRIER_BLOCK} less damage from each hit.` }
@@ -76,13 +76,13 @@ function applyEffect(caster: BattleUnit, spell: SpellId, target: BattleUnit, dic
 }
 
 /** Heals give the same every time: the preview amount (which never goes past the target's most HP). */
-function healEffect(caster: BattleUnit, spell: SpellId, target: BattleUnit, opening: string): EffectOutcome {
+const healEffect = (caster: BattleUnit, spell: SpellId, target: BattleUnit, opening: string): EffectOutcome => {
   const amount = spellAmount(caster, spell, target)
   return { changed: { ...target, hp: target.hp + amount }, line: `${opening} and heals ${amount}.` }
 }
 
 /** Damage is the preview times the cast's power, rolled up or down (see combat.ts), then a Barrier takes some off. */
-function damageEffect(caster: BattleUnit, spell: SpellId, target: BattleUnit, opening: string, dice: SeededDice, power: number): EffectOutcome {
+const damageEffect = (caster: BattleUnit, spell: SpellId, target: BattleUnit, opening: string, dice: SeededDice, power: number): EffectOutcome => {
   const amount = blockDamage(target, rollDamage(poweredAmount(spellAmount(caster, spell, target), power), caster, dice))
   return { changed: withDamageTaken(target, amount), line: `${opening} for ${amount}.` }
 }

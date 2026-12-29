@@ -57,7 +57,7 @@ const SPAN_BEFORE_MEASURING: MenuSpan = { cols: 3, rows: 3 }
  * Where the popup goes for a unit on `tile`, on a board `cols` wide and `rows` tall. With a
  * `keepClear` tile (the one being targeted), it moves out of the way of that tile when it can.
  */
-export function popupPlacement(tile: Tile, cols: number, rows: number, keepClear?: Tile, span: MenuSpan = SPAN_BEFORE_MEASURING): PopupPlacement {
+export const popupPlacement = (tile: Tile, cols: number, rows: number, keepClear?: Tile, span: MenuSpan = SPAN_BEFORE_MEASURING): PopupPlacement => {
   const usual = usualLayout(tile, cols, rows)
   const layout = keepClear ? layoutKeepingClear(usual, tile, keepClear, span, { cols, rows }) : usual
   return { side: layout.side, style: placementStyle(layout, tile, cols, rows) }
@@ -67,17 +67,17 @@ export function popupPlacement(tile: Tile, cols: number, rows: number, keepClear
  * How many tiles a menu of this many pixels covers each way. A menu that reaches even a little
  * into a tile counts as covering it, so it's rounded up (and it's always at least one tile).
  */
-export function menuSpanOf(menu: PixelSize, tile: PixelSize): MenuSpan {
+export const menuSpanOf = (menu: PixelSize, tile: PixelSize): MenuSpan => {
   return { cols: tilesCovered(menu.width, tile.width), rows: tilesCovered(menu.height, tile.height) }
 }
 
 /** How many tiles of `tileSize` pixels a length of `pixels` reaches into (at least one). */
-function tilesCovered(pixels: number, tileSize: number): number {
+const tilesCovered = (pixels: number, tileSize: number): number => {
   return Math.max(1, Math.ceil(pixels / tileSize))
 }
 
 /** The usual layout: on the side with more board, hanging toward the middle of the board. */
-function usualLayout(tile: Tile, cols: number, rows: number): Layout {
+const usualLayout = (tile: Tile, cols: number, rows: number): Layout => {
   return { side: tile.x < cols / 2 ? 'right' : 'left', growth: tile.y < rows / 2 ? 'down' : 'up' }
 }
 
@@ -86,7 +86,7 @@ function usualLayout(tile: Tile, cols: number, rows: number): Layout {
  * leaves it uncovered and fits on the board: the other side first, then growing the other way,
  * then both. When none does, the usual layout after all.
  */
-function layoutKeepingClear(usual: Layout, tile: Tile, keepClear: Tile, span: MenuSpan, board: MenuSpan): Layout {
+const layoutKeepingClear = (usual: Layout, tile: Tile, keepClear: Tile, span: MenuSpan, board: MenuSpan): Layout => {
   if (!covers(menuBox(usual, tile, span), keepClear)) return usual
   const flippedSide: Layout = { ...usual, side: usual.side === 'right' ? 'left' : 'right' }
   const flippedGrowth: Layout = { ...usual, growth: usual.growth === 'down' ? 'up' : 'down' }
@@ -99,19 +99,19 @@ function layoutKeepingClear(usual: Layout, tile: Tile, keepClear: Tile, span: Me
 }
 
 /** The tiles the menu covers in this layout, beside the unit on `tile`. */
-function menuBox(layout: Layout, tile: Tile, span: MenuSpan): TileBox {
+const menuBox = (layout: Layout, tile: Tile, span: MenuSpan): TileBox => {
   const left = layout.side === 'right' ? tile.x + 1 : tile.x - span.cols
   const top = layout.growth === 'down' ? tile.y : tile.y - span.rows + 1
   return { left, right: left + span.cols - 1, top, bottom: top + span.rows - 1 }
 }
 
 /** True when the tile is one of the tiles in the box. */
-function covers(box: TileBox, tile: Tile): boolean {
+const covers = (box: TileBox, tile: Tile): boolean => {
   return tile.x >= box.left && tile.x <= box.right && tile.y >= box.top && tile.y <= box.bottom
 }
 
 /** True when the whole box is on the board (nothing hangs off an edge). */
-function fitsOnBoard(box: TileBox, board: MenuSpan): boolean {
+const fitsOnBoard = (box: TileBox, board: MenuSpan): boolean => {
   return box.left >= 0 && box.top >= 0 && box.right <= board.cols - 1 && box.bottom <= board.rows - 1
 }
 
@@ -120,7 +120,7 @@ function fitsOnBoard(box: TileBox, board: MenuSpan): boolean {
  * On the right it starts at the left edge of the next column; on the left its right edge is the
  * unit's left edge. Hanging down it starts at the unit's top; growing up it ends at the unit's bottom.
  */
-function placementStyle(layout: Layout, tile: Tile, cols: number, rows: number): PopupPlacement['style'] {
+const placementStyle = (layout: Layout, tile: Tile, cols: number, rows: number): PopupPlacement['style'] => {
   const colPercent = (count: number) => `${(count * 100) / cols}%`
   const rowPercent = (count: number) => `${(count * 100) / rows}%`
   const across = layout.side === 'right' ? { left: colPercent(tile.x + 1) } : { right: colPercent(cols - tile.x) }

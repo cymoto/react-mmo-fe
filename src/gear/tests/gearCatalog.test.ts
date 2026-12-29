@@ -106,6 +106,11 @@ describe('armor weights', () => {
   })
 })
 
+/** Every weapon id except the one given. */
+const otherWeapons = (except: GearId): GearId[] => {
+  return GEAR_IDS.filter((id) => GEAR[id].slot === 'weapon' && id !== except)
+}
+
 describe('weapons with special rules', () => {
   it('a dagger needs Agility', () => {
     expect(GEAR.dagger.needs.agility!).toBeGreaterThan(0)
@@ -146,8 +151,3 @@ describe('isGearId and isEquipSlot', () => {
     expect(isEquipSlot('hat')).toBe(false)
   })
 })
-
-/** Every weapon id except the one given. */
-function otherWeapons(except: GearId): GearId[] {
-  return GEAR_IDS.filter((id) => GEAR[id].slot === 'weapon' && id !== except)
-}

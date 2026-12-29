@@ -241,7 +241,7 @@ describe('survivingTroops', () => {
 
 describe('playing a fight through, with troops that only wait', () => {
   /** Ends turns (and fails every parry) until the battle is over or `turns` turns have passed. */
-  function playOut(start: Battle, turns: number): Battle[] {
+  const playOut = (start: Battle, turns: number): Battle[] => {
     const dice = new SeededDice(3)
     const seen = [start]
     let battle = start

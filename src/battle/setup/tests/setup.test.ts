@@ -10,7 +10,7 @@ const villainTags = { 'the Bone Abbot': ['undead', 'holy'], 'King Ossian the Hol
 const mira = makeTestAdventurer({ id: 'a1', name: 'Mira' })
 const bram = makeTestAdventurer({ id: 'a2', name: 'Bram' })
 
-function battleFor(overrides: Partial<Parameters<typeof createBattle>[0]> = {}) {
+const battleFor = (overrides: Partial<Parameters<typeof createBattle>[0]> = {}) => {
   return createBattle({
     party: [mira, bram],
     hp: { a1: 20, a2: 15 },

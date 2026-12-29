@@ -50,7 +50,7 @@ interface NavalBattleViewProps {
   deckView: (deck: Battle) => ReactNode
 }
 
-export function NavalBattleView({ battle, send, deckView }: NavalBattleViewProps) {
+export const NavalBattleView = ({ battle, send, deckView }: NavalBattleViewProps) => {
   // What's picked, aimed and playing, and what each click does (see useNavalControls.ts).
   const controls = useNavalControls(battle, send)
   const playing = controls.playing
@@ -98,7 +98,7 @@ export function NavalBattleView({ battle, send, deckView }: NavalBattleViewProps
 }
 
 /** Under the sea: the picked (or clicked) ship's panel, and End turn at the right. */
-function BottomBar({ controls }: { controls: NavalControls }) {
+const BottomBar = ({ controls }: { controls: NavalControls }) => {
   return (
     <div className="naval-bottom">
       {controls.selected ? <ShipPanel ship={controls.selected} options={controls.options} /> : <span />}
@@ -110,7 +110,7 @@ function BottomBar({ controls }: { controls: NavalControls }) {
 }
 
 /** The fight on deck: who boarded whom, the grid battle, and the sea battle's log under it. */
-function DeckFight({ battle, deck }: { battle: NavalBattle; deck: ReactNode }) {
+const DeckFight = ({ battle, deck }: { battle: NavalBattle; deck: ReactNode }) => {
   const boarding = battle.boarding!
   const boarder = battle.ships.find((ship) => ship.id === boarding.boarderId)
   const target = battle.ships.find((ship) => ship.id === boarding.targetId)
@@ -129,7 +129,7 @@ function DeckFight({ battle, deck }: { battle: NavalBattle; deck: ReactNode }) {
 }
 
 /** The last few lines of what happened, newest first. */
-function NavalLog({ lines }: { lines: string[] }) {
+const NavalLog = ({ lines }: { lines: string[] }) => {
   const newest = lines.slice(-10).reverse()
   return (
     <ol className="naval-log" aria-label="Battle log">

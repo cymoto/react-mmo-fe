@@ -15,7 +15,7 @@ import { useEffect, useRef } from 'react'
 import { directionOfKey, steeringDirectionOfKey, type Direction, type SteerAxes } from '../../keyboard/keys'
 import type { ValueBox } from '../useCardClocks'
 
-export function useSteeringKeys(axes: SteerAxes): ValueBox<Set<Direction>> {
+export const useSteeringKeys = (axes: SteerAxes): ValueBox<Set<Direction>> => {
   // A ref, not state: holding a key shouldn't redraw the card by itself (the card's frame clock already redraws it every frame).
   const held = useRef(new Set<Direction>())
   useEffect(() => {

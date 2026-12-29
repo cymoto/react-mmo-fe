@@ -36,6 +36,6 @@ export type BanditArmorId = keyof typeof BANDIT_ARMOR
 export const BANDIT_ARMOR_IDS = Object.keys(BANDIT_ARMOR) as BanditArmorId[]
 
 /** True if the id is a bandit's armor (and so never a player's). */
-export function isBanditArmor(id: string): id is BanditArmorId {
+export const isBanditArmor = (id: string): id is BanditArmorId => {
   return Object.hasOwn(BANDIT_ARMOR, id)
 }

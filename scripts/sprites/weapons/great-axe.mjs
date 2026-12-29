@@ -34,7 +34,7 @@ const HEAD_PAST_HAND = 9
 /** How far the haft sticks out behind the hand that holds it lowest. */
 const BUTT_LENGTH = 3
 
-export function draw(canvas, pose, row, options) {
+export const draw = (canvas, pose, row, options) => {
   const { butt, hand, dir } = row === attackRow ? twoHandedGrip(pose) : carriedGrip(pose)
   const head = along(hand, dir, reachInFrame(hand, dir, HEAD_PAST_HAND, 6))
   drawHaft(canvas, butt, along(head, dir, 1.5), dir)
@@ -42,24 +42,24 @@ export function draw(canvas, pose, row, options) {
 }
 
 /** A point `t` pixels from `start` along the axe, and `side` pixels across it. */
-function along(start, [dx, dy], t, side = 0) {
+const along = (start, [dx, dy], t, side = 0) => {
   return [start[0] + dx * t - dy * side, start[1] + dy * t + dx * side]
 }
 
 /** Swinging: the haft lies along the line from the back hand to the front hand. */
-function twoHandedGrip(pose) {
+const twoHandedGrip = (pose) => {
   const dir = unit([pose.front[0] - pose.back[0], pose.front[1] - pose.back[1]])
   return { butt: along(pose.back, dir, -BUTT_LENGTH), hand: pose.front, dir }
 }
 
 /** Carrying: one hand on the haft, which points the way the pose aims (down and forward). */
-function carriedGrip(pose) {
+const carriedGrip = (pose) => {
   const dir = unit(pose.aim)
   return { butt: along(pose.front, dir, -7), hand: pose.front, dir }
 }
 
 /** The wooden haft from the butt to the head, with two gold bands. */
-function drawHaft(canvas, butt, top, dir) {
+const drawHaft = (canvas, butt, top, dir) => {
   canvas.line(butt, top, 2.5, WOOD)
   for (const t of [1, 4]) canvas.line(along(butt, dir, t), along(butt, dir, t + 1), 3.2, GOLD, { edge: false })
 }
@@ -69,7 +69,7 @@ function drawHaft(canvas, butt, top, dir) {
  * where it meets the haft and fanning out to a long curved cutting edge, then
  * a dark steel socket holding them, with the red gem in the middle.
  */
-function drawHead(canvas, head, dir, tier) {
+const drawHead = (canvas, head, dir, tier) => {
   for (const side of [1, -1]) {
     const blade = BLADE_SHAPE.map(([t, out]) => along(head, dir, t, side * out))
     canvas.polygon(blade, STEEL)
@@ -83,7 +83,7 @@ function drawHead(canvas, head, dir, tier) {
 }
 
 /** The curved cutting edge just inside one blade's outer rim, in the tier's colour. */
-function drawCuttingEdge(canvas, head, dir, side, tier) {
+const drawCuttingEdge = (canvas, head, dir, side, tier) => {
   const edge = edgeMaterial(tier).base
   const rim = CUTTING_EDGE.map(([t, out]) => along(head, dir, t, side * out))
   for (let i = 1; i < rim.length; i++) edgeLine(canvas, rim[i - 1], rim[i], edge)
@@ -101,7 +101,7 @@ const BLADE_SHAPE = [[-1.5, 1.5], [-4.4, 6.2], [-2.4, 7.4], [0, 7.8], [2.4, 7.4]
  * the hand is near the top, so a full-length weapon would poke out of the
  * frame and be cut off; this shortens it just enough for those frames.
  */
-function reachInFrame(start, dir, wanted, margin) {
+const reachInFrame = (start, dir, wanted, margin) => {
   const inside = ([x, y]) => x >= margin && y >= margin && x <= FRAME - 1 - margin && y <= FRAME - 1 - margin
   let t = wanted
   while (t > 4 && !inside(along(start, dir, t))) t -= 0.5

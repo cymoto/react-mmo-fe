@@ -17,7 +17,7 @@ const KNIGHT_GLOW = '#f87171'
  * bar down the face (the T), a gold rim and a red crest. `half` and `tall`
  * are how far it reaches from its middle, across and up/down.
  */
-function bucketHelm(canvas, x, y, half, tall) {
+const bucketHelm = (canvas, x, y, half, tall) => {
   canvas.polygon([[x - half, y - tall + 2], [x - half + 2, y - tall], [x + half - 2, y - tall], [x + half, y - tall + 2], [x + half, y + tall], [x - half, y + tall]], PLATE)
   canvas.rect(x - half, y - 1, x + 1, y, SLIT, { edge: false })
   canvas.rect(x - 3, y - 1, x - 2, y + tall - 2, SLIT, { edge: false })
@@ -29,14 +29,14 @@ function bucketHelm(canvas, x, y, half, tall) {
 }
 
 /** A torn cape hanging behind, from the shoulders down to a ragged hem at `hemY`, flaring out to the right. */
-function tornCape(canvas, x0, x1, top, hemY, flare) {
+const tornCape = (canvas, x0, x1, top, hemY, flare) => {
   const hem = []
   for (let i = 0; i <= 6; i++) hem.push([x1 + flare - (i * (x1 - x0 + flare + 2)) / 6, hemY - (i % 2 === 0 ? 0 : 3)])
   canvas.polygon([[x0, top], [x1, top], ...hem], CAPE)
 }
 
 /** A kite shield, point down, with a gold rim and a pale skull on its dark face. */
-function kiteShield(canvas, x, y, w, h) {
+const kiteShield = (canvas, x, y, w, h) => {
   canvas.polygon([[x - w, y - h], [x + w, y - h], [x + w, y + h * 0.2], [x, y + h], [x - w, y + h * 0.2]], GOLD)
   canvas.polygon([[x - w + 1, y - h + 1], [x + w - 1, y - h + 1], [x + w - 1, y + h * 0.2], [x, y + h - 1.5], [x - w + 1, y + h * 0.2]], material('#2f3340'), { edge: false })
   canvas.ellipse(x, y - 2, 2, 1.8, BONE, { edge: false })
@@ -48,7 +48,7 @@ function kiteShield(canvas, x, y, w, h) {
  * at the neck, waist, thighs and forearms. A torn red cape hangs behind and a
  * kite shield is held up in front.
  */
-function undeadKnight(canvas) {
+const undeadKnight = (canvas) => {
   tornCape(canvas, 11, 25, 13, 35, 6)
   for (const [hip, knee, foot] of [[[15, 25], [14, 29], [12, 33]], [[21, 25], [22, 29], [23, 33]]]) {
     canvas.line(hip, knee, 2, BONE)
@@ -79,7 +79,7 @@ function undeadKnight(canvas) {
  * spine, four bony legs with dark hooves and a wispy tail. `barding` adds a
  * ragged cloth over its body and an iron plate down its face.
  */
-function skeletalHorse(canvas, barding) {
+const skeletalHorse = (canvas, barding) => {
   const hip = [28, 20]
   const withers = [14, 19]
   const poll = [9, 9]
@@ -110,7 +110,7 @@ function skeletalHorse(canvas, barding) {
 }
 
 /** The undead knight on its barded warhorse: a plated leg down the horse's side, the breastplate, a shoulder plate, the helm and its torn cape. */
-function mountedUndeadKnight(canvas) {
+const mountedUndeadKnight = (canvas) => {
   tornCape(canvas, 19, 25, 9, 21, 5)
   skeletalHorse(canvas, CAPE)
   canvas.line([21, 19], [17, 22], 3, PLATE)
@@ -124,7 +124,7 @@ function mountedUndeadKnight(canvas) {
 }
 
 /** A plain skeleton on a bare skeletal horse: a small skull, ribs on the saddle, a bony leg and arm. */
-function mountedSkeleton(canvas) {
+const mountedSkeleton = (canvas) => {
   skeletalHorse(canvas, null)
   canvas.line([23, 8], [26, 15], 1.6, material('#b8b09a'), { edge: false })
   canvas.rect(21, 8, 22, 19, material(tint(BONE.base, -0.2)), { edge: false })
@@ -144,7 +144,7 @@ function mountedSkeleton(canvas) {
  * curling trunk; a red blanket and a wooden howdah on its back; and the green
  * troll (club troll colours) sitting in the howdah.
  */
-function mountedTroll(canvas) {
+const mountedTroll = (canvas) => {
   const hide = material('#8a7f78')
   const farHide = material(tint('#8a7f78', -0.2))
   const trollSkin = material('#6b8f4e')

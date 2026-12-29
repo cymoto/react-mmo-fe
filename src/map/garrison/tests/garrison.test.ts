@@ -9,7 +9,7 @@ import { emptyResources } from '../../resources'
 const guarded = (level = 1, troops = noTroops()) => testVillage({ garrison: 1 }, { garrisonLevel: level, troops })
 
 /** A convoy from v1 carrying these troops. */
-function convoyWith(troops: Convoy['troops']): Convoy {
+const convoyWith = (troops: Convoy['troops']): Convoy => {
   return { id: 'c1', village: 'v1', load: emptyResources(), leftAt: 0, arrivesAt: 1000, troops, roadCheckAt: null, frozenAt: null }
 }
 

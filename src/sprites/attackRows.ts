@@ -28,19 +28,19 @@ const DEFAULT_ATTACK_ROW = 'swing'
  * scene's action, like "attacks" or "casts Heal"). `weaponRows` maps a
  * weapon id to its attack row, like { 'hunting-bow': 'shoot-bow' }.
  */
-export function attackRowFor(unit: BattleUnit, action: string, weaponRows: Readonly<Record<string, string>>): string {
+export const attackRowFor = (unit: BattleUnit, action: string, weaponRows: Readonly<Record<string, string>>): string => {
   if (hasOwnSheet(unit)) return ENEMY_MOVE_ROWS[action] ?? 'attack'
   if (isCasting(action)) return 'cast'
   return weaponRowOf(unit, weaponRows) || DEFAULT_ATTACK_ROW
 }
 
 /** True for a scene action that is a spell or miracle, like "casts Heal". */
-function isCasting(action: string): boolean {
+const isCasting = (action: string): boolean => {
   return action.startsWith('casts')
 }
 
 /** The attack row of the weapon in the unit's hand (or its outfit's, for a bandit), if it has one and the weapon names a row. */
-function weaponRowOf(unit: BattleUnit, weaponRows: Readonly<Record<string, string>>): string | null | undefined {
+const weaponRowOf = (unit: BattleUnit, weaponRows: Readonly<Record<string, string>>): string | null | undefined => {
   const held = heldWeapon(unit)
   // A tiered weapon ("hunting-bow@gold") plays the same row as its plain one.
   return held && weaponRows[baseIdOf(held)]

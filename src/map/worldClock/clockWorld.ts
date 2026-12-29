@@ -22,12 +22,12 @@ export interface World {
 }
 
 /** The world part of a game state, for the clock to work on. */
-export function worldOf(state: GameState): World {
+export const worldOf = (state: GameState): World => {
   return { map: state.map, copper: state.copper, fights: state.fights, nextFightNumber: state.nextFightNumber }
 }
 
 /** The same world with a changed map. */
-export function withMap(world: World, map: WorldMap): World {
+export const withMap = (world: World, map: WorldMap): World => {
   return { ...world, map }
 }
 
@@ -38,7 +38,7 @@ export type FightStart = Pick<Fight, 'kind' | 'village' | 'convoy' | 'strength' 
  * The world with a new fight waiting for the player, numbered "f1", "f2"...
  * Its seed is mixed from the dice's seed (see fightSeed), so no dice are rolled.
  */
-export function withNewFight(world: World, start: FightStart, time: number, dice: SeededDice): World {
+export const withNewFight = (world: World, start: FightStart, time: number, dice: SeededDice): World => {
   const number = world.nextFightNumber
   const fight: Fight = { ...start, id: `f${number}`, seed: fightSeed(dice.seed, number), startedAt: time, battle: null }
   return { ...world, fights: [...world.fights, fight], nextFightNumber: number + 1 }

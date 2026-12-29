@@ -54,37 +54,37 @@ export interface Playground {
 }
 
 /** Sets the playground's battle up from what was picked, rolled with dice starting at `seed`. */
-export function createPlaygroundBattle(setup: PlaygroundSetup, seed: number): Playground {
+export const createPlaygroundBattle = (setup: PlaygroundSetup, seed: number): Playground => {
   const dice = new SeededDice(seed)
   return { battle: battleOn(setup, dice), seed: dice.seed }
 }
 
 /** The heroes picked (none if the setup leaves them out). */
-export function heroesOf(setup: PlaygroundSetup): readonly Adventurer[] {
+export const heroesOf = (setup: PlaygroundSetup): readonly Adventurer[] => {
   return setup.heroes ?? []
 }
 
 /** The battle for the picked map. */
-function battleOn(setup: PlaygroundSetup, dice: SeededDice): Battle {
+const battleOn = (setup: PlaygroundSetup, dice: SeededDice): Battle => {
   if (setup.map === 'quest') return createQuestPlayground(setup, dice)
   if (setup.map === 'ambush') return createAmbushPlayground(setup, dice)
   return createDefensePlayground(setup, dice)
 }
 
 /** The ambushed convoy, with any heroes on the free tiles round the carts (nearest the ring first). */
-function createAmbushPlayground(setup: PlaygroundSetup, dice: SeededDice): Battle {
+const createAmbushPlayground = (setup: PlaygroundSetup, dice: SeededDice): Battle => {
   const battle = createAmbushBattle(garrisonFightSetup(setup, dice))
   return withHeroesJoining(battle, heroesOf(setup), ambushStartTiles(battle.map))
 }
 
 /** The village gate, with any heroes on the free tiles inside the wall (nearest the gate first). */
-function createDefensePlayground(setup: PlaygroundSetup, dice: SeededDice): Battle {
+const createDefensePlayground = (setup: PlaygroundSetup, dice: SeededDice): Battle => {
   const battle = createDefenseBattle(garrisonFightSetup(setup, dice))
   return withHeroesJoining(battle, heroesOf(setup), tilesNearestTo(insideTiles(battle.map), gateTiles()[0]))
 }
 
 /** What the garrison fights (fightSetups.ts) need to know, from what was picked. */
-function garrisonFightSetup(setup: PlaygroundSetup, dice: SeededDice): FightSetup {
+const garrisonFightSetup = (setup: PlaygroundSetup, dice: SeededDice): FightSetup => {
   return {
     troops: setup.troops,
     garrisonLevel: setup.garrisonLevel,
@@ -97,7 +97,7 @@ function garrisonFightSetup(setup: PlaygroundSetup, dice: SeededDice): FightSetu
 }
 
 /** The enemies' challenge rating (1 if it's missing). */
-function challengeRatingOf(setup: PlaygroundSetup): number {
+const challengeRatingOf = (setup: PlaygroundSetup): number => {
   return setup.challengeRating || DEFAULT_CHALLENGE_RATING
 }
 
@@ -106,12 +106,12 @@ function challengeRatingOf(setup: PlaygroundSetup): number {
 // ---------------------------------------------------------------------------
 
 /** A hero as a battle unit at full HP, built just like a real quest's (unitFromAdventurer), but with no items: the playground gets no potions (n). */
-function heroUnit(adventurer: Adventurer, tile: Tile): BattleUnit {
+const heroUnit = (adventurer: Adventurer, tile: Tile): BattleUnit => {
   return unitFromAdventurer({ ...adventurer, items: {} }, heroMaxHp(adventurer), {}, tile)
 }
 
 /** The heroes on the first of these tiles, in order. Heroes past the last tile stay out. */
-function heroesOn(heroes: readonly Adventurer[], tiles: readonly Tile[]): BattleUnit[] {
+const heroesOn = (heroes: readonly Adventurer[], tiles: readonly Tile[]): BattleUnit[] => {
   return heroes.slice(0, tiles.length).map((adventurer, index) => heroUnit(adventurer, tiles[index]))
 }
 
@@ -119,7 +119,7 @@ function heroesOn(heroes: readonly Adventurer[], tiles: readonly Tile[]): Battle
  * A garrison battle with the heroes added on the free tiles of `tiles` (best first), after the troops
  * have taken theirs. Who's winning is checked again, since heroes alone (no troops) can fight too.
  */
-function withHeroesJoining(battle: Battle, heroes: readonly Adventurer[], tiles: readonly Tile[]): Battle {
+const withHeroesJoining = (battle: Battle, heroes: readonly Adventurer[], tiles: readonly Tile[]): Battle => {
   if (heroes.length === 0) return battle
   const free = tiles.filter((tile) => !unitAt(battle, tile) && !isBlocked(battle.map, tile))
   const units = [...battle.units, ...heroesOn(heroes, free)]
@@ -136,7 +136,7 @@ function withHeroesJoining(battle: Battle, heroes: readonly Adventurer[], tiles:
  * (and the boss, if one was picked) on the right, on the same tiles a quest uses (startingTiles.ts).
  * It brings plenty of supplies, like a garrison fight, so nobody runs out.
  */
-function createQuestPlayground(setup: PlaygroundSetup, dice: SeededDice): Battle {
+const createQuestPlayground = (setup: PlaygroundSetup, dice: SeededDice): Battle => {
   const map = generateTerrain(dice)
   const tiles = leftSideTiles(map)
   const heroes = heroesOn(heroesOf(setup), tiles)
@@ -148,7 +148,7 @@ function createQuestPlayground(setup: PlaygroundSetup, dice: SeededDice): Battle
 }
 
 /** The picked villain as a boss sized to your side, or nobody. */
-function bossFor(setup: PlaygroundSetup, partySize: number): BattleUnit[] {
+const bossFor = (setup: PlaygroundSetup, partySize: number): BattleUnit[] => {
   if (!setup.boss) return []
   return [bossUnit(setup.boss, partySize, 0, BOSS_TILE, challengeRatingOf(setup))]
 }
@@ -157,7 +157,7 @@ function bossFor(setup: PlaygroundSetup, partySize: number): BattleUnit[] {
  * Every tile in the party's starting columns on the left: the quest's party tiles
  * first, then the rest, nearest the front middle first.
  */
-function leftSideTiles(map: BattleMap): Tile[] {
+const leftSideTiles = (map: BattleMap): Tile[] => {
   const frontMiddle = { x: SPAWN_COLUMNS - 1, y: (map.rows - 1) / 2 }
   const rest = everyTile(map).filter((tile) => tile.x < SPAWN_COLUMNS && !PARTY_TILES.some((taken) => sameTile(taken, tile)))
   return [...PARTY_TILES, ...tilesNearestTo(rest, frontMiddle)]
@@ -168,7 +168,7 @@ function leftSideTiles(map: BattleMap): Tile[] {
  * battle. The same playground comes back if the battle is over or the
  * command changed nothing.
  */
-export function runPlaygroundCommand(playground: Playground, command: (battle: Battle, dice: SeededDice) => Battle): Playground {
+export const runPlaygroundCommand = (playground: Playground, command: (battle: Battle, dice: SeededDice) => Battle): Playground => {
   if (playground.battle.result !== 'fighting') return playground
   const dice = new SeededDice(playground.seed)
   const battle = command(playground.battle, dice)

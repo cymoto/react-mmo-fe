@@ -17,7 +17,7 @@ import { UnitBars } from './UnitBars'
 import { partyIndexOf, unitBox, unitClasses, unitsOnBoard } from './unitLook'
 
 /** Everyone standing on the board, plus fallen allies lying where they fell. */
-export function BoardUnits({ battle, controls }: { battle: Battle; controls: BattleControls }) {
+export const BoardUnits = ({ battle, controls }: { battle: Battle; controls: BattleControls }) => {
   return (
     <>
       {unitsOnBoard(battle).map((unit) => (
@@ -32,7 +32,7 @@ export function BoardUnits({ battle, controls }: { battle: Battle; controls: Bat
  * they aren't full). Greyed out once it has acted. The bars float on top (see UnitBars), so the
  * sprite gets the whole tile instead of being squashed to make room for them.
  */
-function UnitOnBoard({ unit, battle, controls }: { unit: BattleUnit; battle: Battle; controls: BattleControls }) {
+const UnitOnBoard = ({ unit, battle, controls }: { unit: BattleUnit; battle: Battle; controls: BattleControls }) => {
   const { cols, rows } = battle.map
   return (
     <div

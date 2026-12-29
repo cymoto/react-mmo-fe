@@ -14,12 +14,12 @@ export const ARROW_SYMBOLS: Record<ParryArrow, string> = { up: '▲', down: '▼
  * or undefined for any other key. The four directions are the same ones the rest of the battle uses
  * (see keyboard/keys.ts). In the parry WASD only answers the arrows; it never acts as Space here.
  */
-export function arrowForKey(key: string): ParryArrow | undefined {
+export const arrowForKey = (key: string): ParryArrow | undefined => {
   return directionOfKey(key)
 }
 
 /** True once the presses should be sent: the newest one is wrong, or every arrow has been pressed. */
-export function isAnswerReady(arrows: ParryArrow[], pressed: ParryArrow[]): boolean {
+export const isAnswerReady = (arrows: ParryArrow[], pressed: ParryArrow[]): boolean => {
   const newest = pressed.length - 1
   const wrong = arrows[newest] !== pressed[newest]
   return wrong || pressed.length === arrows.length

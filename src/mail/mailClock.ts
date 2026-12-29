@@ -17,7 +17,7 @@ import { isTradeOffer, withNewLetter, withoutExpired, type Inbox } from './inbox
 import { rollTradeOffer } from './tradeOffers'
 
 /** The game after the mail has been worked out up to `now`. Nothing changes if `now` isn't after the mail's clock. */
-export function advanceMail(state: GameState, now: number): GameState {
+export const advanceMail = (state: GameState, now: number): GameState => {
   const inbox = state.mail
   if (now <= inbox.clock) return state
   const dice = new SeededDice(inbox.seed)
@@ -32,14 +32,14 @@ export function advanceMail(state: GameState, now: number): GameState {
 }
 
 /** Every offer time (each whole half hour) after `from`, up to and including `until`. */
-function offerTimesBetween(from: number, until: number): number[] {
+const offerTimesBetween = (from: number, until: number): number[] => {
   const times: number[] = []
   for (let time = firstOfferTimeAfter(from); time <= until; time += TRADE_OFFER_EVERY_MS) times.push(time)
   return times
 }
 
 /** The first whole half hour (a multiple of TRADE_OFFER_EVERY_MS) strictly after `time`. */
-function firstOfferTimeAfter(time: number): number {
+const firstOfferTimeAfter = (time: number): number => {
   return (Math.floor(time / TRADE_OFFER_EVERY_MS) + 1) * TRADE_OFFER_EVERY_MS
 }
 
@@ -48,7 +48,7 @@ function firstOfferTimeAfter(time: number): number {
  * another trade offer (letters about fights don't count).
  * A full inbox rolls no dice, so it doesn't use up a roll.
  */
-function maybeNewOffer(inbox: Inbox, time: number, dice: SeededDice): Inbox {
+const maybeNewOffer = (inbox: Inbox, time: number, dice: SeededDice): Inbox => {
   if (inbox.letters.filter(isTradeOffer).length >= MAX_OPEN_TRADE_OFFERS) return inbox
   if (dice.next() >= TRADE_OFFER_CHANCE) return inbox
   return withNewLetter(inbox, (id) => rollTradeOffer(dice, id, time))

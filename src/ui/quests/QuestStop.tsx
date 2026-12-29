@@ -18,7 +18,7 @@ import type { Game } from '../useGame'
  * and either its choices or, once you've picked, what happened and Continue.
  * At the battle stop: the grid battle, then how it went and Continue.
  */
-export function QuestStop({ quest, game }: { quest: ActiveQuest; game: Game }) {
+export const QuestStop = ({ quest, game }: { quest: ActiveQuest; game: Game }) => {
   return (
     <>
       <p className="shop-detail">
@@ -31,7 +31,7 @@ export function QuestStop({ quest, game }: { quest: ActiveQuest; game: Game }) {
 }
 
 /** The grid battle against the villain. Once it's over, what happened and Continue show under it. */
-function BattleStop({ quest, game }: { quest: ActiveQuest; game: Game }) {
+const BattleStop = ({ quest, game }: { quest: ActiveQuest; game: Game }) => {
   return (
     // data-testid is a name for the smoke tests (see smoke/README.md), like the others in this file.
     <article className="story-card" data-testid="quest-battle">
@@ -43,7 +43,7 @@ function BattleStop({ quest, game }: { quest: ActiveQuest; game: Game }) {
 }
 
 /** A story event: the party's state, what the next battle will be like, the event card, and its choices or outcome. */
-function EventStop({ quest, game }: { quest: ActiveQuest; game: Game }) {
+const EventStop = ({ quest, game }: { quest: ActiveQuest; game: Game }) => {
   return (
     <>
       <PartyStatus quest={quest} game={game} />
@@ -58,7 +58,7 @@ function EventStop({ quest, game }: { quest: ActiveQuest; game: Game }) {
 }
 
 /** The event's picture, title, story text and what the party notices. */
-function EventText({ quest }: { quest: ActiveQuest }) {
+const EventText = ({ quest }: { quest: ActiveQuest }) => {
   const { event } = quest
   return (
     <>
@@ -73,7 +73,7 @@ function EventText({ quest }: { quest: ActiveQuest }) {
 }
 
 /** A button for each choice. Picking one runs it. */
-function Choices({ quest, game }: { quest: ActiveQuest; game: Game }) {
+const Choices = ({ quest, game }: { quest: ActiveQuest; game: Game }) => {
   const pick = (choice: number) => game.send({ type: 'pickChoice', quest: quest.id, choice, player: LOCAL_PLAYER })
   return (
     <div className="button-column story-choices">
@@ -88,13 +88,13 @@ function Choices({ quest, game }: { quest: ActiveQuest; game: Game }) {
 }
 
 /** "(Bill, 5 STR, 50% success chance)" after a choice whose result hangs on a check or a stat. */
-function ChoiceOddsNote({ odds }: { odds: ChoiceOdds | null }) {
+const ChoiceOddsNote = ({ odds }: { odds: ChoiceOdds | null }) => {
   if (!odds) return null
   return <span className="story-odds"> ({describeOdds(odds)})</span>
 }
 
 /** What happened after the choice, then Continue (or Head home after the last stop). */
-function Outcome({ quest, game }: { quest: ActiveQuest; game: Game }) {
+const Outcome = ({ quest, game }: { quest: ActiveQuest; game: Game }) => {
   const goOn = () => game.send({ type: 'continueQuest', quest: quest.id, player: LOCAL_PLAYER })
   const isLastStop = quest.stopsDone + 1 >= quest.stops
   return (
@@ -112,7 +112,7 @@ function Outcome({ quest, game }: { quest: ActiveQuest; game: Game }) {
 }
 
 /** Each party member's name, HP on this quest, and any stat changes events gave them. */
-function PartyStatus({ quest, game }: { quest: ActiveQuest; game: Game }) {
+const PartyStatus = ({ quest, game }: { quest: ActiveQuest; game: Game }) => {
   return (
     <ul className="income-list">
       {quest.party.map((id) => (
@@ -123,7 +123,7 @@ function PartyStatus({ quest, game }: { quest: ActiveQuest; game: Game }) {
 }
 
 /** One party member: portrait and name, then their stat changes and HP left on this quest. */
-function PartyMemberRow({ id, quest, game }: { id: string; quest: ActiveQuest; game: Game }) {
+const PartyMemberRow = ({ id, quest, game }: { id: string; quest: ActiveQuest; game: Game }) => {
   const adventurer = findAdventurer(game.state.adventurers, id)
   // Someone dismissed mid-quest (an old save) has no adventurer left to show.
   if (!adventurer) return null
@@ -147,7 +147,7 @@ function PartyMemberRow({ id, quest, game }: { id: string; quest: ActiveQuest; g
  * Nothing shows until a choice changes something. Saves from before version 27 have
  * no buffs or enemy percents, but the save upgrade fills those in.
  */
-function NextBattle({ quest, game }: { quest: ActiveQuest; game: Game }) {
+const NextBattle = ({ quest, game }: { quest: ActiveQuest; game: Game }) => {
   const lines = nextFightSummary(quest.nextFight, game.state.adventurers)
   if (lines.length === 0) return null
   return (

@@ -7,7 +7,7 @@ import type { BoardingEvent } from '../../../naval/events'
 import { BOARDING_MS } from './timing'
 import { useDoneAfter, useElapsed, useNavalTime } from './useNavalClock'
 
-export function BoardingBanner({ event, onDone }: { event: BoardingEvent; onDone: () => void }) {
+export const BoardingBanner = ({ event, onDone }: { event: BoardingEvent; onDone: () => void }) => {
   const time = useNavalTime()
   const elapsed = useElapsed()
   useDoneAfter(BOARDING_MS * time, onDone)

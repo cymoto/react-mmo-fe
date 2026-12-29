@@ -28,17 +28,17 @@ export { BASE_DAMAGE, DODGE_PER_AGILITY, MAX_DODGE, MAX_DAMAGE_SPREAD, SPREAD_CU
 export type DamageKind = 'physical' | 'magic'
 
 /** A physical hit's damage before the roll: 3 + attack - the target's defense, at least 1. */
-export function physicalDamage(attacker: BattleUnit, target: BattleUnit): number {
+export const physicalDamage = (attacker: BattleUnit, target: BattleUnit): number => {
   return atLeastOne(BASE_DAMAGE + attacker.attack - target.defense)
 }
 
 /** A magic attack's damage before the roll: 3 + spell power - the target's resistance, at least 1. */
-export function magicDamage(attacker: BattleUnit, target: BattleUnit): number {
+export const magicDamage = (attacker: BattleUnit, target: BattleUnit): number => {
   return magicDamageFrom(attacker.spellPower, target)
 }
 
 /** Magic damage from any power number (spells use spell power, miracles use miracle power). */
-export function magicDamageFrom(power: number, target: BattleUnit): number {
+export const magicDamageFrom = (power: number, target: BattleUnit): number => {
   return atLeastOne(BASE_DAMAGE + power - target.resistance)
 }
 
@@ -47,7 +47,7 @@ export function magicDamageFrom(power: number, target: BattleUnit): number {
  * or a shot's after its aim (a bullseye, see aimAttempt.ts): multiplied and rounded, at least 1.
  * A power of 1 changes nothing.
  */
-export function poweredAmount(amount: number, power: number): number {
+export const poweredAmount = (amount: number, power: number): number => {
   return atLeastOne(Math.round(amount * power))
 }
 
@@ -56,7 +56,7 @@ export function poweredAmount(amount: number, power: number): number {
  * quicker the target is, plus FOREST_DODGE if the target stands in a forest on `map`.
  * (With no map given, terrain doesn't count.)
  */
-export function dodgeChance(attacker: BattleUnit, target: BattleUnit, map?: BattleMap): number {
+export const dodgeChance = (attacker: BattleUnit, target: BattleUnit, map?: BattleMap): number => {
   if (target.noDodge) return 0
   const quicker = Math.max(0, target.agility - attacker.agility)
   const inTrees = map && isForest(map, target.tile) ? FOREST_DODGE : 0
@@ -64,12 +64,12 @@ export function dodgeChance(attacker: BattleUnit, target: BattleUnit, map?: Batt
 }
 
 /** How far (0 to 0.3) the attacker's hits can roll up or down. A unit's resistance is its Wisdom. */
-export function damageSpread(attacker: BattleUnit): number {
+export const damageSpread = (attacker: BattleUnit): number => {
   return Math.max(0, MAX_DAMAGE_SPREAD - attacker.resistance * SPREAD_CUT_PER_WISDOM)
 }
 
 /** The lowest and highest a hit of `base` damage can roll for this attacker. */
-export function damageRange(base: number, attacker: BattleUnit): { min: number; max: number } {
+export const damageRange = (base: number, attacker: BattleUnit): { min: number; max: number } => {
   const spread = damageSpread(attacker)
   return { min: atLeastOne(Math.round(base * (1 - spread))), max: atLeastOne(Math.round(base * (1 + spread))) }
 }
@@ -78,14 +78,14 @@ export function damageRange(base: number, attacker: BattleUnit): { min: number; 
  * Rolls a hit of `base` damage up or down within the attacker's spread.
  * A roll of 0 gives the bottom of the range, 0.5 the base, and just under 1 the top.
  */
-export function rollDamage(base: number, attacker: BattleUnit, dice: SeededDice): number {
+export const rollDamage = (base: number, attacker: BattleUnit, dice: SeededDice): number => {
   // dice.next() is 0 to 1; times 2 minus 1 makes it -1 to 1, so the swing is anywhere in -spread to +spread.
   const swing = (dice.next() * 2 - 1) * damageSpread(attacker)
   return atLeastOne(Math.round(base * (1 + swing)))
 }
 
 /** The damage a unit's normal attack would do, before any dodge or roll. Screens show it as a preview. */
-export function attackDamage(attacker: BattleUnit, target: BattleUnit): number {
+export const attackDamage = (attacker: BattleUnit, target: BattleUnit): number => {
   return attacker.attackKind === 'magic' ? magicDamage(attacker, target) : physicalDamage(attacker, target)
 }
 
@@ -99,7 +99,7 @@ export interface AttackResult {
  * One normal attack. `halved` is true while the target is shielded (a quest
  * event can give the party a shield for the first enemy turn). `map` lets a forest help the target dodge.
  */
-export function resolveAttack(attacker: BattleUnit, target: BattleUnit, dice: SeededDice, halved: boolean, map?: BattleMap): AttackResult {
+export const resolveAttack = (attacker: BattleUnit, target: BattleUnit, dice: SeededDice, halved: boolean, map?: BattleMap): AttackResult => {
   if (attacker.attackKind === 'physical' && dice.next() < dodgeChance(attacker, target, map)) {
     return { dodged: true, damage: 0 }
   }
@@ -108,6 +108,6 @@ export function resolveAttack(attacker: BattleUnit, target: BattleUnit, dice: Se
 }
 
 /** Every hit does at least 1. */
-function atLeastOne(damage: number): number {
+const atLeastOne = (damage: number): number => {
   return Math.max(1, damage)
 }

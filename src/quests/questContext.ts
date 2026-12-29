@@ -16,7 +16,7 @@ import { copyRun, type StoryContext } from './story/context'
  * change it freely), dice that start from the quest's saved seed, and the
  * words that stay the same all quest ({place} and {villain}).
  */
-export function storyContextFor(quest: QuestBetweenStops, state: GameState): StoryContext {
+export const storyContextFor = (quest: QuestBetweenStops, state: GameState): StoryContext => {
   return {
     run: copyRun(storyRunOf(quest)),
     roster: state.adventurers,

@@ -22,11 +22,11 @@ export type TroopKind = (typeof TROOP_KINDS)[number]
 export type TroopCounts = Record<TroopKind, number>
 
 /** No troops of any kind. (A fresh object each time, so changing one never changes another.) */
-export function noTroops(): TroopCounts {
+export const noTroops = (): TroopCounts => {
   return { rifleman: 0, guard: 0, mortarman: 0, priest: 0, pirate: 0 }
 }
 
 /** True if the text names a kind of troop. Saves and actions are plain data, so the rules check. */
-export function isTroopKind(text: unknown): text is TroopKind {
+export const isTroopKind = (text: unknown): text is TroopKind => {
   return typeof text === 'string' && (TROOP_KINDS as readonly string[]).includes(text)
 }

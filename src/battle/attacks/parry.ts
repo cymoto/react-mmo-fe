@@ -39,7 +39,7 @@ export interface PendingParry {
 }
 
 /** True if this attack brings up the arrow game: a physical melee hit on a living unit that can parry. */
-export function triggersParry(attacker: BattleUnit, target: BattleUnit): boolean {
+export const triggersParry = (attacker: BattleUnit, target: BattleUnit): boolean => {
   return attacker.attackKind === 'physical' && isMeleeHit(attacker, target) && target.canParry && target.hp > 0
 }
 
@@ -47,16 +47,16 @@ export function triggersParry(attacker: BattleUnit, target: BattleUnit): boolean
  * True for a melee hit: the attacker strikes from the very next tile. Shots, thrown
  * rocks and anything else from further away can't be parried (n: only melee attacks).
  */
-export function isMeleeHit(attacker: BattleUnit, target: BattleUnit): boolean {
+export const isMeleeHit = (attacker: BattleUnit, target: BattleUnit): boolean => {
   return distance(attacker.tile, target.tile) === 1
 }
 
 /** A fresh row of arrows to press. */
-export function rollParryArrows(dice: SeededDice): ParryArrow[] {
+export const rollParryArrows = (dice: SeededDice): ParryArrow[] => {
   return Array.from({ length: PARRY_ARROW_COUNT }, () => dice.pickFrom(PARRY_ARROWS))
 }
 
 /** True if the keys pressed are exactly the arrows, in order. */
-export function parryMatches(arrows: readonly ParryArrow[], keys: readonly string[]): boolean {
+export const parryMatches = (arrows: readonly ParryArrow[], keys: readonly string[]): boolean => {
   return keys.length === arrows.length && arrows.every((arrow, index) => keys[index] === arrow)
 }

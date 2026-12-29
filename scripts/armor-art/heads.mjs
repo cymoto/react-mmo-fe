@@ -7,7 +7,7 @@ import { material, SHADOW, tint } from '../pixel-canvas.mjs'
 import { arcPoints, ringPattern, shine, smallGems } from './details.mjs'
 
 /** A rounded great helm: a gold ridge, a red plume sweeping back, and a visor slit with glinting eyes. */
-export function drawPlateHelm(canvas, look) {
+export const drawPlateHelm = (canvas, look) => {
   const plume = material('#d83a3a')
   canvas.line([36, 8], [52, 4], 6, plume)
   canvas.line([50, 4], [60, 12], 5, plume)
@@ -25,7 +25,7 @@ export function drawPlateHelm(canvas, look) {
 }
 
 /** A round helmet with a brim and nose guard, over a mail hood that hangs to the shoulders. */
-export function drawChainHelm(canvas, look) {
+export const drawChainHelm = (canvas, look) => {
   // The mail hood: a checked ring pattern, two pixels per ring.
   canvas.ellipse(36, 30, 21, 19, look.main, { flat: true })
   ringPattern(canvas, 15, 11, 57, 49, look.main.shade)
@@ -42,7 +42,7 @@ export function drawChainHelm(canvas, look) {
 }
 
 /** A closed leather helmet: round goggles with shining glass on a strap, and a face guard. */
-export function drawLeatherHelm(canvas, look) {
+export const drawLeatherHelm = (canvas, look) => {
   canvas.ellipse(36, 26, 20, 20, look.main)
   canvas.rect(16, 23, 55, 27, look.trim)
   for (const side of [-1, 1]) {
@@ -58,7 +58,7 @@ export function drawLeatherHelm(canvas, look) {
 }
 
 /** A big pointed hood with a dark inside, glinting eyes, and a collar clasp. */
-export function drawHood(canvas, look, { visor = false } = {}) {
+export const drawHood = (canvas, look, { visor = false } = {}) => {
   canvas.polygon([[36, 2], [48, 10], [56, 26], [54, 42], [18, 42], [16, 26], [24, 10]], look.main)
   canvas.ellipse(36, 30, 13, 12, { base: SHADOW, light: SHADOW, shade: SHADOW, edge: look.main.edge })
   if (visor) canvas.rect(26, 28, 45, 30, look.trim, { edge: false })
@@ -75,7 +75,7 @@ export function drawHood(canvas, look, { visor = false } = {}) {
  * A snug hood (the combat suit's): rounded and close to the head instead of pointed,
  * a dark opening with glinting eyes, and a wrap of the suit's trim round the neck.
  */
-export function drawSnugHood(canvas, look) {
+export const drawSnugHood = (canvas, look) => {
   canvas.ellipse(36, 25, 19, 20, look.main)
   // A seam over the top of the hood, front to back.
   canvas.line([36, 6], [36, 16], 1, { ...look.main, light: look.main.shade, base: look.main.shade, edge: look.main.shade }, { edge: false })
@@ -89,7 +89,7 @@ export function drawSnugHood(canvas, look) {
 }
 
 /** A bandit's red bandana: tied round the head with tails flying, a mask over the lower face, and a dark eye gap. */
-export function drawBandanaHead(canvas, look) {
+export const drawBandanaHead = (canvas, look) => {
   // The knot's two tails, flying out behind.
   canvas.line([16, 18], [6, 12], 4, look.main)
   canvas.line([16, 21], [7, 24], 3.5, look.main)
@@ -104,7 +104,7 @@ export function drawBandanaHead(canvas, look) {
 }
 
 /** A bandit scout's ragged hood: pointed like the others, with torn edges and a scarf pulled over the face. */
-export function drawRaggedHood(canvas, look) {
+export const drawRaggedHood = (canvas, look) => {
   drawHood(canvas, look)
   // Torn notches along the hood's bottom edge.
   for (const x of [20, 27, 45, 52]) canvas.polygon([[x - 2, 47], [x + 2, 47], [x, 44]], { base: SHADOW, light: SHADOW, shade: SHADOW, edge: SHADOW }, { edge: false })
@@ -114,7 +114,7 @@ export function drawRaggedHood(canvas, look) {
 }
 
 /** A bandit brute's dented iron pot helm with rivets, over a dark face, and a shaggy fur collar. */
-export function drawPotHelmAndFur(canvas, look) {
+export const drawPotHelmAndFur = (canvas, look) => {
   // The dark face under the helm.
   canvas.ellipse(36, 30, 15, 12, { base: SHADOW, light: SHADOW, shade: SHADOW, edge: SHADOW })
   canvas.eyes(36, 28, 6, look.eyes)
@@ -134,7 +134,7 @@ export function drawPotHelmAndFur(canvas, look) {
  * and a red bandana with white dots knotted at the back, its tails flying.
  * Unlike the hoods and helmets it shows a face: n asked for a buff shirtless guy.
  */
-export function drawPirateHead(canvas, look) {
+export const drawPirateHead = (canvas, look) => {
   const skin = look.main
   const bandana = material('#d0342c')
   const dark = { base: SHADOW, light: SHADOW, shade: SHADOW, edge: SHADOW }

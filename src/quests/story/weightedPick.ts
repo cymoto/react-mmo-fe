@@ -5,7 +5,7 @@
 import type { SeededDice } from '../../core/random'
 
 /** One item from the list, or undefined when the list is empty or every weight is 0. */
-export function pickWeighted<T>(items: readonly T[], weightOf: (item: T) => number, dice: SeededDice): T | undefined {
+export const pickWeighted = <T>(items: readonly T[], weightOf: (item: T) => number, dice: SeededDice): T | undefined => {
   const weights = items.map((item) => usableWeight(weightOf(item)))
   const total = weights.reduce((sum, weight) => sum + weight, 0)
   if (total <= 0) return undefined
@@ -22,6 +22,6 @@ export function pickWeighted<T>(items: readonly T[], weightOf: (item: T) => numb
 }
 
 /** A weight below 0, or one that isn't a real number (NaN, from a weight missing in the data), counts as 0. */
-function usableWeight(weight: number): number {
+const usableWeight = (weight: number): number => {
   return Number.isFinite(weight) ? Math.max(0, weight) : 0
 }

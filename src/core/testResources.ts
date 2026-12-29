@@ -12,7 +12,7 @@ import { addSupplies, SUPPLY_KINDS, type Supplies } from '../map/resources'
 export const TEST_AMOUNT = 100
 
 /** The game with 100 gold and 100 of every supply (gunpowder, arrows, reverence, crystals) added. */
-export function addTestResources(state: GameState): GameState {
+export const addTestResources = (state: GameState): GameState => {
   return {
     ...earn(state, moneyOf(TEST_AMOUNT, 'gold')),
     map: { ...state.map, supplies: addSupplies(state.map.supplies, testSupplies()) },
@@ -20,6 +20,6 @@ export function addTestResources(state: GameState): GameState {
 }
 
 /** TEST_AMOUNT of every kind of supply, like { gunpowder: 100, arrows: 100, ... }. */
-function testSupplies(): Supplies {
+const testSupplies = (): Supplies => {
   return Object.fromEntries(SUPPLY_KINDS.map((kind) => [kind, TEST_AMOUNT])) as Supplies
 }

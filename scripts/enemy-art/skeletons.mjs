@@ -6,7 +6,7 @@ import { material, SHADOW, tint } from '../pixel-canvas.mjs'
 import { BONE, IRON, DARK_IRON, GOLD, WOOD, DARK, SHINE, glowingEyes } from './shared.mjs'
 
 /** A skull: a round head, a jaw with teeth, dark eye holes with a red glow, and a nose hole. */
-function skull(canvas, cx = 18, cy = 9, bone = BONE) {
+const skull = (canvas, cx = 18, cy = 9, bone = BONE) => {
   canvas.ellipse(cx, cy, 6, 5.5, bone)
   canvas.rect(cx - 3, cy + 4, cx + 2, cy + 6, bone)
   for (let x = cx - 2; x <= cx + 1; x += 2) canvas.dots([[x, cy + 5]], bone.edge)
@@ -15,7 +15,7 @@ function skull(canvas, cx = 18, cy = 9, bone = BONE) {
 }
 
 /** A skeleton's body: spine, ribs, pelvis, bony arms and legs. */
-function skeletonBody(canvas, bone = BONE) {
+const skeletonBody = (canvas, bone = BONE) => {
   canvas.rect(17, 15, 18, 26, material(tint(bone.base, -0.2)), { edge: false })
   for (const y of [17, 19.5, 22]) canvas.line([12.5, y], [23.5, y], 1.6, bone, { edge: false })
   canvas.ellipse(17.5, 26.5, 4.5, 2, bone)
@@ -28,7 +28,7 @@ function skeletonBody(canvas, bone = BONE) {
 }
 
 /** A plain skeleton, then what makes each kind different. */
-function skeleton(extras = () => {}, behind = () => {}) {
+const skeleton = (extras = () => {}, behind = () => {}) => {
   return (canvas) => {
     behind(canvas)
     skeletonBody(canvas)
@@ -38,7 +38,7 @@ function skeleton(extras = () => {}, behind = () => {}) {
 }
 
 /** A green hood with a little cape, for the archer. */
-function archerHood(canvas) {
+const archerHood = (canvas) => {
   const hood = material('#3f7a3a')
   canvas.polygon([[11, 10], [13, 3], [18, 1], [23, 3], [25, 10], [23, 8], [18, 5], [13, 8]], hood)
   canvas.polygon([[12, 15], [24, 15], [26, 22], [10, 22]], hood)
@@ -46,7 +46,7 @@ function archerHood(canvas) {
 }
 
 /** A black three-cornered hat with a gold trim, for the rifleman. */
-function tricorn(canvas) {
+const tricorn = (canvas) => {
   const felt = material('#2a2a3a')
   canvas.polygon([[8, 6], [18, 1], [28, 6], [24, 7], [18, 5], [12, 7]], felt)
   canvas.rect(13, 3, 23, 5, felt)
@@ -54,7 +54,7 @@ function tricorn(canvas) {
 }
 
 /** A dented iron kettle hat with a wide brim, and a leather strap across the ribs, for the mortarman. */
-function mortarmanGear(canvas) {
+const mortarmanGear = (canvas) => {
   const strap = material('#7a4a2c')
   canvas.line([12.5, 16], [21, 26], 1.6, strap, { edge: false })
   canvas.dots([[17, 21]], GOLD.base)
@@ -65,7 +65,7 @@ function mortarmanGear(canvas) {
 }
 
 /** An iron helmet and a round wooden shield with an iron boss, for the spearman. */
-function spearmanGear(canvas) {
+const spearmanGear = (canvas) => {
   canvas.ellipse(18, 5, 7, 4, IRON)
   canvas.rect(11, 5, 25, 6, DARK_IRON)
   canvas.dots([[15, 3]], SHINE)
@@ -75,7 +75,7 @@ function spearmanGear(canvas) {
 }
 
 /** A full iron helmet with a slit, and a breastplate and pauldrons, for the armored skeleton. */
-function heavyArmor(canvas) {
+const heavyArmor = (canvas) => {
   canvas.polygon([[12, 16], [24, 16], [23, 26], [13, 26]], IRON)
   for (const x of [11, 25]) canvas.ellipse(x, 17, 4, 3, DARK_IRON)
   canvas.ellipse(18, 8, 7, 7, IRON)
@@ -86,7 +86,7 @@ function heavyArmor(canvas) {
 }
 
 /** A long white robe with gold trim and a tall mitre with a cross, for the priest. */
-function priestRobes(canvas) {
+const priestRobes = (canvas) => {
   const robe = material('#e8ebf3')
   canvas.polygon([[12, 15], [24, 15], [28, 35], [8, 35]], robe)
   canvas.rect(17, 15, 18, 35, GOLD, { edge: false })
@@ -98,7 +98,7 @@ function priestRobes(canvas) {
 }
 
 /** A powder keg strapped to its back with a lit fuse. */
-function kegOnBack(canvas) {
+const kegOnBack = (canvas) => {
   canvas.ellipse(24, 20, 7, 8, WOOD)
   for (const y of [15, 25]) canvas.rect(17, y, 31, y, DARK_IRON, { edge: false })
   canvas.line([28, 12], [31, 6], 1, material('#e8e0c8'), { edge: false })
@@ -106,7 +106,7 @@ function kegOnBack(canvas) {
 }
 
 /** A gold crown with red gems and a dark red cape, for the boss. */
-function kingly(canvas) {
+const kingly = (canvas) => {
   canvas.polygon([[11, 4], [13, -1], [15, 2], [18, -2], [21, 2], [23, -1], [25, 4]], GOLD)
   canvas.dots([[18, 1], [13, 2], [23, 2]], '#e11d48')
   canvas.polygon([[12, 15], [24, 15], [27, 34], [9, 34]], material('#6d28d9'))
@@ -114,7 +114,7 @@ function kingly(canvas) {
 }
 
 /** A long dark red cape behind the boss. */
-function bossCape(canvas) {
+const bossCape = (canvas) => {
   canvas.polygon([[10, 14], [26, 14], [32, 35], [4, 35]], material('#9f1239'))
 }
 

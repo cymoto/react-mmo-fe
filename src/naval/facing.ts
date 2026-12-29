@@ -23,35 +23,35 @@ const STEPS: Record<Facing, { dx: number; dy: number }> = {
 }
 
 /** The tile one step from `tile`, that way. */
-export function stepToward(tile: Tile, facing: Facing): Tile {
+export const stepToward = (tile: Tile, facing: Facing): Tile => {
   const { dx, dy } = STEPS[facing]
   return { x: tile.x + dx, y: tile.y + dy }
 }
 
 /** The way straight back. */
-export function oppositeOf(facing: Facing): Facing {
+export const oppositeOf = (facing: Facing): Facing => {
   return FACINGS[(FACINGS.indexOf(facing) + 2) % 4]
 }
 
 /** A ship's port (left) side, as it faces: a quarter turn anticlockwise. */
-export function portOf(facing: Facing): Facing {
+export const portOf = (facing: Facing): Facing => {
   return FACINGS[(FACINGS.indexOf(facing) + 3) % 4]
 }
 
 /** A ship's starboard (right) side, as it faces: a quarter turn clockwise. */
-export function starboardOf(facing: Facing): Facing {
+export const starboardOf = (facing: Facing): Facing => {
   return FACINGS[(FACINGS.indexOf(facing) + 1) % 4]
 }
 
 /** The way from one tile to the tile next to it (they must touch). */
-export function directionBetween(from: Tile, to: Tile): Facing {
+export const directionBetween = (from: Tile, to: Tile): Facing => {
   if (to.x > from.x) return 'right'
   if (to.x < from.x) return 'left'
   return to.y < from.y ? 'up' : 'down'
 }
 
 /** How far a tile is along a facing from another tile (negative when it's behind). */
-export function offsetAlong(from: Tile, to: Tile, facing: Facing): number {
+export const offsetAlong = (from: Tile, to: Tile, facing: Facing): number => {
   const { dx, dy } = STEPS[facing]
   return (to.x - from.x) * dx + (to.y - from.y) * dy
 }

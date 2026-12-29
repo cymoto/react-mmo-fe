@@ -16,7 +16,7 @@ import { STORY } from './story/library'
 import type { StoryLibrary } from './story/types'
 
 /** After a choice (or a battle): on to the next stop, or home after the last one. */
-export function continueQuest(state: GameState, action: ContinueQuestAction, library: StoryLibrary = STORY): GameState {
+export const continueQuest = (state: GameState, action: ContinueQuestAction, library: StoryLibrary = STORY): GameState => {
   const quest = state.activeQuest
   // "Continue" only works once this stop has an outcome to read.
   if (!quest || quest.id !== action.quest || quest.outcome === null) return state
@@ -31,6 +31,6 @@ export function continueQuest(state: GameState, action: ContinueQuestAction, lib
 }
 
 /** The quest ends after its last stop, or as soon as it has failed (the whole party, or your own character, has fallen). */
-function isQuestOver(quest: ActiveQuest, stopsDone: number, playerHeroId: string | null): boolean {
+const isQuestOver = (quest: ActiveQuest, stopsDone: number, playerHeroId: string | null): boolean => {
   return stopsDone >= quest.stops || questFailed(quest, playerHeroId)
 }

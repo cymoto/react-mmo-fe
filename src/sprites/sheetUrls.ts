@@ -35,25 +35,25 @@ const FOLDER_NAMES: Record<SheetFolder, string> = {
  * Tiered gear above Copper ("short-sword@sapphire") sits in a tiers/ folder beside its Copper
  * sheet: "weapons/tiers/short-sword@sapphire.png".
  */
-function sheetFile(kind: SheetFolder, id?: string): string {
+const sheetFile = (kind: SheetFolder, id?: string): string => {
   if (kind === 'body' && !id) return 'body.png'
   if (!id) throw new Error(`A ${kind} sheet needs an id (like "plate-armor").`)
   return `${FOLDER_NAMES[kind]}/${tierFolderOf(id)}${id}.png`
 }
 
 /** "tiers/" for gear in a tier above Copper ("short-sword@sapphire"), "" for anything else (see src/gear/gearTiers.ts). */
-function tierFolderOf(id: string): string {
+const tierFolderOf = (id: string): string => {
   const tier = splitTier(id)?.tier
   return tier && tier !== 'copper' ? 'tiers/' : ''
 }
 
 /** Where the drawn placeholder sheet is, like "/art/sprites/armor/plate-armor.png". */
-export function placeholderSheetUrl(kind: SheetFolder, id?: string): string {
+export const placeholderSheetUrl = (kind: SheetFolder, id?: string): string => {
   return `${SPRITES_URL}/${sheetFile(kind, id)}`
 }
 
 /** Where a hand-drawn sheet would be, like "/art/sprites/custom/armor/plate-armor.png". */
-export function customSheetUrl(kind: SheetFolder, id?: string): string {
+export const customSheetUrl = (kind: SheetFolder, id?: string): string => {
   return `${CUSTOM_URL}/${sheetFile(kind, id)}`
 }
 
@@ -62,12 +62,12 @@ export function customSheetUrl(kind: SheetFolder, id?: string): string {
  * like "/art/sprites/custom/body.png"), otherwise the placeholder.
  * `id` is left out for the troops' body (body.png); a hero's body has one, like "male-pale".
  */
-export function spriteSheetUrl(kind: SheetFolder, id: string | undefined, customFiles: ReadonlySet<string>): string {
+export const spriteSheetUrl = (kind: SheetFolder, id: string | undefined, customFiles: ReadonlySet<string>): string => {
   const custom = customSheetUrl(kind, id)
   return customFiles.has(custom) ? custom : placeholderSheetUrl(kind, id)
 }
 
 /** The effect sheet to show, like "/art/sprites/effects/arrow.png": the custom one if it's among `customFiles`. */
-export function effectSheetUrl(id: string, customFiles: ReadonlySet<string>): string {
+export const effectSheetUrl = (id: string, customFiles: ReadonlySet<string>): string => {
   return spriteSheetUrl('effects', id, customFiles)
 }

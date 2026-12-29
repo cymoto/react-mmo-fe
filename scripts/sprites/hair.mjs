@@ -27,7 +27,7 @@ import { joints, material, tint } from './frame.mjs'
 import { HAIR_COLORS } from './heroLooks.mjs'
 
 /** A draw function for one hair sheet: style `style` (like 'bob') in color `color` (like 'teal'). */
-export function hairDrawer(style, color) {
+export const hairDrawer = (style, color) => {
   const drawStyle = STYLES[style]
   if (!drawStyle) throw new Error(`No hair style "${style}" in scripts/sprites/hair.mjs.`)
   const mat = hairMaterial(color)
@@ -38,7 +38,7 @@ export function hairDrawer(style, color) {
 }
 
 /** A hair color as a material: its light side worked out, its darker side from the look config. */
-function hairMaterial(color) {
+const hairMaterial = (color) => {
   const { color: base, shade } = HAIR_COLORS[color]
   return { ...material(base), shade, edge: tint(shade, -0.3) }
 }
@@ -51,7 +51,7 @@ function hairMaterial(color) {
 const WIPE = '#ff00fe'
 
 /** Wipes every pixel inside a polygon back to see-through (so the body under the hair shows). */
-function erase(canvas, points) {
+const erase = (canvas, points) => {
   canvas.polygon(points, { base: WIPE, light: WIPE, shade: WIPE, edge: WIPE })
   canvas.pixels.forEach((line, py) => line.forEach((color, px) => color === WIPE && canvas.set(px, py, null)))
 }
@@ -60,33 +60,33 @@ function erase(canvas, points) {
  * Cuts the face back out of the hair: everything in front of `front` (x offset from the
  * head's middle) and below `top` (y offset). With `ear`, the ear shows too (short men's styles).
  */
-function eraseFace(canvas, x, y, { front = 1, top = -4.5, ear = false } = {}) {
+const eraseFace = (canvas, x, y, { front = 1, top = -4.5, ear = false } = {}) => {
   erase(canvas, [[x + front, y + top], [x + 14, y + top], [x + 14, y + 14], [x + front, y + 14]])
   if (ear) erase(canvas, [[x - 4.5, y - 0.5], [x + front + 0.5, y - 0.5], [x + front + 0.5, y + 14], [x - 4.5, y + 14]])
 }
 
 /** A flat material of one colour, for thin strand lines and shines that shouldn't be shaded. */
-function flat(color) {
+const flat = (color) => {
   return { base: color, light: color, shade: color, edge: color }
 }
 
 /** Thin darker lines through the hair, so it reads as strands. Each line is [from, to] as offsets from the head. */
-function strands(canvas, x, y, mat, lines) {
+const strands = (canvas, x, y, mat, lines) => {
   for (const [[x0, y0], [x1, y1]] of lines) canvas.line([x + x0, y + y0], [x + x1, y + y1], 1, flat(mat.shade), { edge: false })
 }
 
 /** An anime shine: a short streak of the light colour on the top of the hair. Points are offsets from the head. */
-function shine(canvas, x, y, mat, points) {
+const shine = (canvas, x, y, mat, points) => {
   canvas.dots(points.map(([dx, dy]) => [x + dx, y + dy]), tint(mat.base, 0.55))
 }
 
 /** Points as offsets from the head's middle, turned into real points. */
-function around(x, y, points) {
+const around = (x, y, points) => {
   return points.map(([dx, dy]) => [x + dx, y + dy])
 }
 
 /** The hair over the whole skull: a round cap a little bigger than the head, low at the back. */
-function skullCap(canvas, x, y, mat) {
+const skullCap = (canvas, x, y, mat) => {
   canvas.ellipse(x - 0.5, y - 2.5, 10.5, 8.5, mat)
 }
 
@@ -95,7 +95,7 @@ function skullCap(canvas, x, y, mat) {
 // ---------------------------------------------------------------------------
 
 /** Short anime hair: a round cap with pointed bangs over the forehead and little tufts sticking out the back. */
-function short(canvas, x, y, mat) {
+const short = (canvas, x, y, mat) => {
   // Tufts at the back and top, under the cap so they look like they stick out of it.
   for (const tuft of [[[-8, -8], [-13, -7], [-9, -4]], [[-9, -4], [-13, -1], [-9, 0]], [[-4, -10], [-6, -13], [0, -11]]]) {
     canvas.polygon(around(x, y, tuft), mat)
@@ -112,7 +112,7 @@ function short(canvas, x, y, mat) {
  * Spiky like Dragon Ball: big sharp spikes standing up and sweeping back from the
  * whole head, with a few spikes hanging down over the forehead.
  */
-function spiky(canvas, x, y, mat) {
+const spiky = (canvas, x, y, mat) => {
   const spikes = [
     [[-8, -2], [-15, -3], [-9, -6]],
     [[-9, -5], [-15, -10], [-6, -8]],
@@ -134,7 +134,7 @@ function spiky(canvas, x, y, mat) {
  * A tall flat top: a tall block of hair standing straight up with a dead flat top,
  * over sides cut very short (a fade, drawn in the darker shade so the skin shows through).
  */
-function flattop(canvas, x, y, mat) {
+const flattop = (canvas, x, y, mat) => {
   // The short sides and back: a close cap in the darker shade, down to just behind the ear.
   canvas.ellipse(x - 0.5, y - 2.5, 9.8, 8, { ...mat, base: mat.shade, light: mat.shade })
   // The block: straight up from the hairline to a flat top, a little narrower than the head.
@@ -150,12 +150,12 @@ function flattop(canvas, x, y, mat) {
 // ---------------------------------------------------------------------------
 
 /** Bangs swept to the side over the forehead, falling toward the front. */
-function sweptBangs(canvas, x, y, mat) {
+const sweptBangs = (canvas, x, y, mat) => {
   canvas.polygon(around(x, y, [[-1, -8], [4, -10], [10, -6], [10.5, -2], [8, -3.5], [5, -4.5], [1, -3.5]]), mat)
 }
 
 /** A ponytail: the hair pulled back to a tie high on the back of the head, and the tail swinging down from it. */
-function ponytail(canvas, x, y, mat, pose) {
+const ponytail = (canvas, x, y, mat, pose) => {
   const sway = pose.bob
   canvas.polygon(around(x, y, [[-8, -8], [-14, -6], [-17, 0], [-16 - sway, 8], [-13 - sway, 14], [-12, 8], [-11, 2], [-8, -3]]), mat)
   skullCap(canvas, x, y, mat)
@@ -168,7 +168,7 @@ function ponytail(canvas, x, y, mat, pose) {
 }
 
 /** A very long braid: the hair pulled back, then one thick braid hanging down the back past the waist, tied at the end. */
-function braid(canvas, x, y, mat) {
+const braid = (canvas, x, y, mat) => {
   skullCap(canvas, x, y, mat)
   canvas.polygon(around(x, y, [[-10, -3], [-10, 4], [-7, 7], [-4, 4]]), mat)
   eraseFace(canvas, x, y)
@@ -185,7 +185,7 @@ function braid(canvas, x, y, mat) {
 }
 
 /** A cute bob: round and full, cut straight at the chin, with blunt bangs and the hair round the cheek. */
-function bob(canvas, x, y, mat) {
+const bob = (canvas, x, y, mat) => {
   canvas.ellipse(x - 1, y - 1, 11, 9.5, mat)
   // Cut at the chin, a little shorter at the back (the nape) than at the front, then the face cut out in front of the cheek hair.
   erase(canvas, around(x, y, [[-14, 4.5], [2, 7.5], [14, 7.5], [14, 14], [-14, 14]]))
@@ -203,7 +203,7 @@ function bob(canvas, x, y, mat) {
  * Medium hair with a middle part: no bangs, the forehead shows in a V under the part,
  * the hair falls to the shoulders at the back and frames the face on the far side.
  */
-function middlePart(canvas, x, y, mat) {
+const middlePart = (canvas, x, y, mat) => {
   skullCap(canvas, x, y, mat)
   // Down the back to the shoulders, the ends flicking out a little.
   canvas.polygon(around(x, y, [[-10, -3], [-11, 6], [-12.5, 11], [-6, 10], [-2, 9], [0, 3]]), mat)
@@ -220,7 +220,7 @@ function middlePart(canvas, x, y, mat) {
  * Long straight hair (like Alice from DDR): straight, heavy bangs cut across the forehead,
  * the far side falling past the jaw, and a straight curtain down the back, cut square.
  */
-function long(canvas, x, y, mat) {
+const long = (canvas, x, y, mat) => {
   // The curtain down the back, cut straight across at the bottom.
   canvas.polygon(around(x, y, [[-10, -4], [-12, 4], [-12.5, 25], [-3, 25], [-2, 10], [0, 3]]), mat)
   skullCap(canvas, x, y, mat)

@@ -3,7 +3,7 @@ import { googleSignInAddress } from '../google'
 import { readJwtPayload, trustedUser } from '../googleToken'
 
 /** A JWT with these claims (the header and signature aren't read, so they're placeholders). */
-function jwtWith(claims: Record<string, unknown>): string {
+const jwtWith = (claims: Record<string, unknown>): string => {
   const base64url = btoa(JSON.stringify(claims)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
   return `header.${base64url}.signature`
 }
@@ -11,7 +11,7 @@ function jwtWith(claims: Record<string, unknown>): string {
 const NOW = 1_700_000_000_000
 
 /** Claims that check out for the client id "app", unless a test changes one. */
-function goodClaims(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+const goodClaims = (overrides: Record<string, unknown> = {}): Record<string, unknown> => {
   return { iss: 'https://accounts.google.com', aud: 'app', exp: NOW / 1000 + 60, email_verified: true, sub: '123', email: 'player@example.com', ...overrides }
 }
 

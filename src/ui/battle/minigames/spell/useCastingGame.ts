@@ -43,7 +43,7 @@ export interface CastingGame {
   turnMs: number
 }
 
-export function useCastingGame(words: readonly string[], onDone: (attempt: CastAttempt) => void): CastingGame {
+export const useCastingGame = (words: readonly string[], onDone: (attempt: CastAttempt) => void): CastingGame => {
   const fightTime = useFightTime()
   const turnMs = TIMER_TURN_MS * fightTime
   const target = lettersToType(words)

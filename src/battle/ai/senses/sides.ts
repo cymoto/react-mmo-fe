@@ -14,17 +14,17 @@ import { hasTag } from '../brain'
  * A convoy's cart and a village's doors are on the players' side too, but
  * they aren't people, so they're left out here (see livingCarts and livingDoors).
  */
-export function livingPlayers(battle: Battle): BattleUnit[] {
+export const livingPlayers = (battle: Battle): BattleUnit[] => {
   return livingFighters(battle)
 }
 
 /** A convoy's carts that are still in one piece (none outside an ambush). Enemies go for them first (see targeting.ts). */
-export function livingCarts(battle: Battle): BattleUnit[] {
+export const livingCarts = (battle: Battle): BattleUnit[] => {
   return livingUnits(battle, 'party').filter(isCart)
 }
 
 /** A village's gate doors still standing. Enemies break them when they can't reach anyone (see targeting.ts). */
-export function livingDoors(battle: Battle): BattleUnit[] {
+export const livingDoors = (battle: Battle): BattleUnit[] => {
   return livingUnits(battle, 'party').filter(isDoor)
 }
 
@@ -33,17 +33,17 @@ export function livingDoors(battle: Battle): BattleUnit[] {
  * then the adventurers. Gate doors aren't here: an enemy only goes for a
  * door when it can't get at any of these (see targeting.ts).
  */
-export function livingCartsAndPlayers(battle: Battle): BattleUnit[] {
+export const livingCartsAndPlayers = (battle: Battle): BattleUnit[] => {
   return [...livingCarts(battle), ...livingPlayers(battle)]
 }
 
 /** The living units on the same side as `unit`, not counting itself. */
-export function livingAllies(battle: Battle, unit: BattleUnit): BattleUnit[] {
+export const livingAllies = (battle: Battle, unit: BattleUnit): BattleUnit[] => {
   return livingUnits(battle, unit.side).filter((other) => other.id !== unit.id)
 }
 
 /** True for a unit that hits from further than the tile next to it: archers, riflemen, mages. */
-export function isRanged(unit: BattleUnit): boolean {
+export const isRanged = (unit: BattleUnit): boolean => {
   return unit.attackRange >= 2
 }
 
@@ -53,11 +53,11 @@ export function isRanged(unit: BattleUnit): boolean {
  * they're frail up close (unless they're guardians themselves). The
  * guardian never counts itself.
  */
-export function protectedAllies(battle: Battle, unit: BattleUnit): BattleUnit[] {
+export const protectedAllies = (battle: Battle, unit: BattleUnit): BattleUnit[] => {
   return livingAllies(battle, unit).filter((ally) => hasTag(ally, 'vulnerable') || isRangedNonGuardian(ally))
 }
 
 /** A ranged ally that isn't a guardian itself (a ranged guardian looks after itself). */
-function isRangedNonGuardian(ally: BattleUnit): boolean {
+const isRangedNonGuardian = (ally: BattleUnit): boolean => {
   return isRanged(ally) && !hasTag(ally, 'guardian')
 }

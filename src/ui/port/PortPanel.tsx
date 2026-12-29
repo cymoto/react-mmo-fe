@@ -20,7 +20,7 @@ import { ShipyardPanel } from './ShipyardPanel'
 import '../naval/naval.css'
 import './port.css'
 
-export function PortPanel({ game }: { game: Game }) {
+export const PortPanel = ({ game }: { game: Game }) => {
   const { port } = game.state
   return (
     <div className="village-panel">
@@ -36,7 +36,7 @@ export function PortPanel({ game }: { game: Game }) {
 }
 
 /** What trade trips brought back, waiting at the port, and the button that ships it home. */
-function PortStockpile({ game }: { game: Game }) {
+const PortStockpile = ({ game }: { game: Game }) => {
   const { port } = game.state
   const reason = stockpileBlockedReason(port)
   const shipHome = () => game.send({ type: 'shipStockpileHome', player: LOCAL_PLAYER })
@@ -57,7 +57,7 @@ function PortStockpile({ game }: { game: Game }) {
 }
 
 /** The port's latest news, newest last (like the map's). */
-function PortNews({ lines }: { lines: string[] }) {
+const PortNews = ({ lines }: { lines: string[] }) => {
   if (lines.length === 0) return null
   return (
     <div className="story-outcome map-news" aria-live="polite">

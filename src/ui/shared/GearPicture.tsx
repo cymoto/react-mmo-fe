@@ -5,6 +5,6 @@
 import type { GearId } from '../../gear/gear'
 import { gearArt } from '../art/art'
 
-export function GearPicture({ id, className = 'gear-art' }: { id: GearId; className?: string }) {
+export const GearPicture = ({ id, className = 'gear-art' }: { id: GearId; className?: string }) => {
   return <img className={className} src={gearArt(id)} alt="" />
 }

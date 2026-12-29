@@ -20,6 +20,19 @@ import { isAllowedOrigin } from './origin'
 import { loadSave, storeSave } from './saves'
 import { currentPlayer, endSession } from './sessions'
 
+/** Sends the request to the handler for its method and path, or answers 404. */
+const route = async (request: Request, env: Env, pathname: string): Promise<Response> => {
+  const handler = findRoute(request.method, pathname)
+  return handler ? handler(request, env) : json({ error: 'not found' }, 404)
+}
+
+/** The handler for this method and path, or undefined when there's none (a 404). */
+const findRoute = (method: string, pathname: string): Handler | undefined => {
+  const key = `${method} ${pathname}`
+  // Object.hasOwn skips names every object has (like "toString"), so only the routes above match.
+  return Object.hasOwn(ROUTES, key) ? ROUTES[key] : undefined
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url)
@@ -32,6 +45,18 @@ export default {
 
 /** Answers one /api request. Each handler gets the request and the Worker's bindings. */
 type Handler = (request: Request, env: Env) => Promise<Response>
+
+/** Who's signed in on this browser, whether they're the admin (the game then shows the Admin tab), and whether sign-in is switched on at all. */
+const me = async (request: Request, env: Env): Promise<Response> => {
+  const player = await currentPlayer(env, request)
+  return json({ signInOn: isConfigured(env), email: player?.email ?? null, isAdmin: await isAdmin(env, player) })
+}
+
+/** Signs this browser out. (Its answer has no Cache-Control header, unlike json().) */
+const signOut = async (request: Request, env: Env): Promise<Response> => {
+  const cookie = await endSession(env, request)
+  return new Response(JSON.stringify({ ok: true }), { headers: { 'Content-Type': 'application/json', 'Set-Cookie': cookie } })
+}
 
 /** Every /api address, keyed by method and path like "GET /api/me" (the list at the top of this file). */
 const ROUTES: Record<string, Handler> = {
@@ -50,29 +75,4 @@ const ROUTES: Record<string, Handler> = {
   'POST /api/admin/allowed': adminOnly(addAllowed),
   'DELETE /api/admin/allowed': adminOnly(removeAllowed),
   'POST /api/admin/gift': adminOnly(giveGift),
-}
-
-/** Sends the request to the handler for its method and path, or answers 404. */
-async function route(request: Request, env: Env, pathname: string): Promise<Response> {
-  const handler = findRoute(request.method, pathname)
-  return handler ? handler(request, env) : json({ error: 'not found' }, 404)
-}
-
-/** The handler for this method and path, or undefined when there's none (a 404). */
-function findRoute(method: string, pathname: string): Handler | undefined {
-  const key = `${method} ${pathname}`
-  // Object.hasOwn skips names every object has (like "toString"), so only the routes above match.
-  return Object.hasOwn(ROUTES, key) ? ROUTES[key] : undefined
-}
-
-/** Who's signed in on this browser, whether they're the admin (the game then shows the Admin tab), and whether sign-in is switched on at all. */
-async function me(request: Request, env: Env): Promise<Response> {
-  const player = await currentPlayer(env, request)
-  return json({ signInOn: isConfigured(env), email: player?.email ?? null, isAdmin: await isAdmin(env, player) })
-}
-
-/** Signs this browser out. (Its answer has no Cache-Control header, unlike json().) */
-async function signOut(request: Request, env: Env): Promise<Response> {
-  const cookie = await endSession(env, request)
-  return new Response(JSON.stringify({ ok: true }), { headers: { 'Content-Type': 'application/json', 'Set-Cookie': cookie } })
 }

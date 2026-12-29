@@ -16,7 +16,7 @@ export const DARK = { base: SHADOW, light: SHADOW, shade: SHADOW, edge: SHADOW }
 export const SHINE = '#ffffff'
 
 /** Two glowing eyes in a dark face or skull, like a little ember in each. */
-export function glowingEyes(canvas, cx, y, gap, color) {
+export const glowingEyes = (canvas, cx, y, gap, color) => {
   for (const side of [-1, 1]) {
     const x = Math.round(cx + side * gap) - (side < 0 ? 1 : 0)
     canvas.rect(x, y, x + 1, y + 1, DARK, { edge: false })

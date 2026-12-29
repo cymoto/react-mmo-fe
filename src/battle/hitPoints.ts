@@ -5,13 +5,13 @@
 import type { BattleUnit } from './units'
 
 /** The unit after losing `damage` HP, never below 0. A convoy cart also counts the hit (see BattleUnit.hitsTaken). */
-export function withDamageTaken(unit: BattleUnit, damage: number): BattleUnit {
+export const withDamageTaken = (unit: BattleUnit, damage: number): BattleUnit => {
   const hurt = { ...unit, hp: Math.max(0, unit.hp - damage) }
   return unit.structure === 'cart' && damage > 0 ? { ...hurt, hitsTaken: (unit.hitsTaken ?? 0) + 1 } : hurt
 }
 
 /** The unit after getting back `amount` HP, never above its most HP. */
-export function withHealing(unit: BattleUnit, amount: number): BattleUnit {
+export const withHealing = (unit: BattleUnit, amount: number): BattleUnit => {
   return { ...unit, hp: Math.min(unit.maxHp, unit.hp + amount) }
 }
 
@@ -19,11 +19,11 @@ export function withHealing(unit: BattleUnit, amount: number): BattleUnit {
  * A share of the unit's most HP (like 0.25 for a quarter), rounded, but never less than 1.
  * Poison, a chaos siren's rest and a coward catching its breath all count HP this way.
  */
-export function shareOfMostHp(maxHp: number, share: number): number {
+export const shareOfMostHp = (maxHp: number, share: number): number => {
   return Math.max(1, Math.round(maxHp * share))
 }
 
 /** True for a unit that has lost some HP but is still standing (so healing would do something). */
-export function isHurtButStanding(unit: BattleUnit): boolean {
+export const isHurtButStanding = (unit: BattleUnit): boolean => {
   return unit.hp > 0 && unit.hp < unit.maxHp
 }

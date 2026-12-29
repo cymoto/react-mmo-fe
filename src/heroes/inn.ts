@@ -36,17 +36,17 @@ export { ROSTER_SLOTS, RECRUITS_PER_REFRESH, INN_REFRESH_MS, STARTING_STAT_MIN, 
  * If the refresh time has come, replaces the recruit list with new ones
  * and sets the next refresh time. Otherwise gives back the same state.
  */
-export function refreshInnIfDue(state: GameState, now: number): GameState {
+export const refreshInnIfDue = (state: GameState, now: number): GameState => {
   return isRefreshDue(state, now) ? withNewRecruits(state, now) : state
 }
 
 /** True once the time for the next refresh has come. */
-function isRefreshDue(state: GameState, now: number): boolean {
+const isRefreshDue = (state: GameState, now: number): boolean => {
   return now >= state.recruitsRefreshAt
 }
 
 /** The game with a freshly rolled recruit list, and the next refresh set INN_REFRESH_MS from now. */
-function withNewRecruits(state: GameState, now: number): GameState {
+const withNewRecruits = (state: GameState, now: number): GameState => {
   // The dice start from the saved seed, and the seed they end on is saved back,
   // so the next refresh carries on where this one stopped.
   const dice = new SeededDice(state.seed)
@@ -68,17 +68,17 @@ function withNewRecruits(state: GameState, now: number): GameState {
 // ---------------------------------------------------------------------------
 
 /** What hiring this recruit costs: a set price (COPPER_PER_STAT_POINT, 250 for now) per stat point. */
-export function recruitPrice(recruit: Adventurer): number {
+export const recruitPrice = (recruit: Adventurer): number => {
   return statTotal(recruit.stats) * COPPER_PER_STAT_POINT
 }
 
 /** True when the roster has no free slot. */
-export function isRosterFull(state: GameState): boolean {
+export const isRosterFull = (state: GameState): boolean => {
   return rosterSlotsUsed(state) >= ROSTER_SLOTS
 }
 
 /** How many roster slots are taken: everyone you've hired. Your own character comes on top and takes no slot. */
-export function rosterSlotsUsed(state: GameState): number {
+export const rosterSlotsUsed = (state: GameState): number => {
   return state.adventurers.filter((adventurer) => !isPlayerHero(state, adventurer.id)).length
 }
 
@@ -86,7 +86,7 @@ export function rosterSlotsUsed(state: GameState): number {
  * Hires a recruit from the inn: they leave the inn's list and join the roster.
  * Nothing changes if they aren't on the list, the roster is full, or the player can't pay.
  */
-export function hireRecruit(state: GameState, action: HireRecruitAction): GameState {
+export const hireRecruit = (state: GameState, action: HireRecruitAction): GameState => {
   const recruit = findAdventurer(state.recruits, action.recruit)
   if (!recruit || !canHire(state, recruit)) return state
   return {
@@ -97,7 +97,7 @@ export function hireRecruit(state: GameState, action: HireRecruitAction): GameSt
 }
 
 /** True if the roster has room for the recruit and the player has the copper to pay them. */
-function canHire(state: GameState, recruit: Adventurer): boolean {
+const canHire = (state: GameState, recruit: Adventurer): boolean => {
   return !isRosterFull(state) && canAfford(state, recruitPrice(recruit))
 }
 
@@ -107,7 +107,7 @@ function canHire(state: GameState, recruit: Adventurer): boolean {
  * Nobody can be let go while they're away on a quest or at sea captaining a ship on a
  * trade trip (or out fighting a pirate raid), and your own character never can.
  */
-export function dismissAdventurer(state: GameState, action: DismissAdventurerAction): GameState {
+export const dismissAdventurer = (state: GameState, action: DismissAdventurerAction): GameState => {
   const adventurer = findAdventurer(state.adventurers, action.adventurer)
   if (!adventurer || isOnQuest(state, adventurer.id) || isAtSea(state, adventurer.id) || isPlayerHero(state, adventurer.id)) return state
   const withGearBack = returnAllItems(returnAllGear(state, adventurer), adventurer.id)

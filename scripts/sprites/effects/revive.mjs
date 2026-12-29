@@ -8,7 +8,7 @@ export const id = 'revive'
 export const frames = 4
 export const size = 32
 
-export function draw(canvas, frame) {
+export const draw = (canvas, frame) => {
   const top = 28 - (frame + 1) * 7
   oval(canvas, 16, 29, 10, 2.5, '#a16207')
   for (let y = top; y <= 29; y++) {

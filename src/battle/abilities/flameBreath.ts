@@ -45,7 +45,7 @@ const STEP: Record<BreathDirection, Tile> = {
  * square whose near edge touches the dragon, centred on the dragon's row or
  * column. Tiles off the map are left out.
  */
-export function breathSquare(map: BattleMap, from: Tile, direction: BreathDirection, size: number): Tile[] {
+export const breathSquare = (map: BattleMap, from: Tile, direction: BreathDirection, size: number): Tile[] => {
   const forward = STEP[direction]
   // "Sideways" is forward turned a quarter: across the dragon's row when it breathes up or down.
   const sideways = { x: forward.y, y: forward.x }
@@ -60,7 +60,7 @@ export function breathSquare(map: BattleMap, from: Tile, direction: BreathDirect
 }
 
 /** The heroes (or troops) standing in the breath's square if `dragon` breathed from `from` toward `direction`. */
-export function breathTargets(battle: Battle, dragon: BattleUnit, from: Tile, direction: BreathDirection): BattleUnit[] {
+export const breathTargets = (battle: Battle, dragon: BattleUnit, from: Tile, direction: BreathDirection): BattleUnit[] => {
   if (dragon.ability?.kind !== 'flameBreath') return []
   const burning = new Set(breathSquare(battle.map, from, direction, dragon.ability.size).map(tileKey))
   return livingFighters(battle).filter((hero) => hero.side !== dragon.side && burning.has(tileKey(hero.tile)))
@@ -71,7 +71,7 @@ export function breathTargets(battle: Battle, dragon: BattleUnit, from: Tile, di
  * in the square takes their own rolled fire damage (halved for the party while
  * they're shielded), then the log says who fell and whether the battle is over (withFallen in abilities.ts).
  */
-export function breatheFire(battle: Battle, dragonId: string, direction: BreathDirection, dice: SeededDice, halved: boolean): Battle {
+export const breatheFire = (battle: Battle, dragonId: string, direction: BreathDirection, dice: SeededDice, halved: boolean): Battle => {
   const dragon = findUnit(battle, dragonId)!
   if (dragon.ability?.kind !== 'flameBreath') return battle
   let result = addLog(battle, `${dragon.name} breathes fire!`)
@@ -80,13 +80,13 @@ export function breatheFire(battle: Battle, dragonId: string, direction: BreathD
 }
 
 /** One hero caught in the breath loses their share of the fire, and the log says how much. (Who fell is said once, after everyone burned.) */
-function burnHero(battle: Battle, dragon: BattleUnit, hero: BattleUnit, dice: SeededDice, halved: boolean): Battle {
+const burnHero = (battle: Battle, dragon: BattleUnit, hero: BattleUnit, dice: SeededDice, halved: boolean): Battle => {
   const damage = fireDamage(dragon, hero, dice, halved)
   return addLog(replaceUnit(battle, withDamageTaken(hero, damage)), `The flames burn ${hero.name} for ${damage}.`)
 }
 
 /** One hero's share of the fire: the dragon's magic hit, rolled, halved while shielded, then less any Barrier. */
-function fireDamage(dragon: BattleUnit, hero: BattleUnit, dice: SeededDice, halved: boolean): number {
+const fireDamage = (dragon: BattleUnit, hero: BattleUnit, dice: SeededDice, halved: boolean): number => {
   const rolled = rollDamage(magicDamage(dragon, hero), dragon, dice)
   return blockDamage(hero, halved ? Math.ceil(rolled / 2) : rolled)
 }

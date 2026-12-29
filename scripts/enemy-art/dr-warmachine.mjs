@@ -9,7 +9,7 @@ import { SIZE } from './shared.mjs'
  * Draws a picture facing right, then flips it so it faces left, toward the
  * party. Handy for machines, whose shapes are easier to lay out front-right.
  */
-function facingLeft(draw) {
+const facingLeft = (draw) => {
   return (canvas) => {
     const right = new Canvas(SIZE, SIZE)
     draw(right)
@@ -25,7 +25,7 @@ function facingLeft(draw) {
  * with the flamethrower's nozzle above it, and on top a big domed turret with
  * a long cannon.
  */
-function drWarmachine(canvas) {
+const drWarmachine = (canvas) => {
   // Drawn back to front, so each part covers the one before it.
   warmachineWheels(canvas)
   warmachineCab(canvas)
@@ -44,7 +44,7 @@ const RIVET = '#e2c56a'
 const FIRE = '#f97316'
 
 /** Three red wheels, the brass rod joining them, and the iron frame above. */
-function warmachineWheels(canvas) {
+const warmachineWheels = (canvas) => {
   for (const x of [8, 17, 26]) {
     canvas.ellipse(x, 31, 4, 4, material('#8b1e2c'))
     canvas.ellipse(x, 31, 1.2, 1.2, IRON, { edge: false })
@@ -54,7 +54,7 @@ function warmachineWheels(canvas) {
 }
 
 /** The cab, with the doctor in goggles at the window. */
-function warmachineCab(canvas) {
+const warmachineCab = (canvas) => {
   canvas.rect(1, 12, 10, 26, material('#6b2f2f'))
   canvas.rect(0, 10, 11, 12, DARK_ARMOR)
   canvas.rect(4, 14, 7, 18, material('#f5c26b'), { edge: false })
@@ -64,14 +64,14 @@ function warmachineCab(canvas) {
 }
 
 /** The smokestack, with a puff of smoke. */
-function warmachineSmokestack(canvas) {
+const warmachineSmokestack = (canvas) => {
   canvas.rect(9, 5, 11, 16, IRON)
   canvas.rect(8, 4, 12, 5, IRON)
   canvas.ellipse(10, 1.5, 2, 1.5, material('#8b8f99'), { edge: false })
 }
 
 /** The riveted boiler, its glowing furnace grille, the plough and the flamethrower's nozzle. */
-function warmachineBoiler(canvas) {
+const warmachineBoiler = (canvas) => {
   canvas.rect(10, 16, 29, 26, ARMOR)
   canvas.ellipse(29, 21, 2, 5, DARK_ARMOR)
   for (const x of [15, 22]) canvas.rect(x, 16, x, 26, BRASS, { edge: false })
@@ -84,7 +84,7 @@ function warmachineBoiler(canvas) {
 }
 
 /** The big domed turret on top and its long cannon. */
-function warmachineTurret(canvas) {
+const warmachineTurret = (canvas) => {
   canvas.rect(12, 14, 27, 16, BRASS)
   canvas.line([23, 10], [32, 8], 4, IRON)
   canvas.rect(32, 6, 34, 11, BRASS)

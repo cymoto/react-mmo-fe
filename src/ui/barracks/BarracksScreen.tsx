@@ -29,7 +29,7 @@ import { NobodyHiredYet } from '../shared/NobodyHiredYet'
 import type { Game } from '../useGame'
 import { classNames } from '../shared/classNames'
 
-export function BarracksScreen({ game }: { game: Game }) {
+export const BarracksScreen = ({ game }: { game: Game }) => {
   const [openId, setOpenId] = useState<string | null>(null)
   // If the open adventurer was dismissed, this finds nobody and the list shows again.
   const open = openId ? findAdventurer(game.state.adventurers, openId) : undefined
@@ -46,7 +46,7 @@ export function BarracksScreen({ game }: { game: Game }) {
 }
 
 /** Every adventurer as a card with their gear. Clicking a card opens their loadout. */
-function AdventurerPicker({ game, onPick }: { game: Game; onPick: (id: string) => void }) {
+const AdventurerPicker = ({ game, onPick }: { game: Game; onPick: (id: string) => void }) => {
   const { adventurers } = game.state
   if (adventurers.length === 0) return <NobodyHiredYet />
   return (
@@ -68,7 +68,7 @@ type LoadoutSlot = EquipSlot | 'amulet' | 'items'
  * One adventurer: their weapon, armor, amulet and items slots, then levelling up.
  * Clicking a slot opens its picker under the slots (clicking it again closes it).
  */
-function AdventurerLoadout({ adventurer, game, onBack }: { adventurer: Adventurer; game: Game; onBack: () => void }) {
+const AdventurerLoadout = ({ adventurer, game, onBack }: { adventurer: Adventurer; game: Game; onBack: () => void }) => {
   const [openSlot, setOpenSlot] = useState<LoadoutSlot | null>(null)
   const toggle = (slot: LoadoutSlot) => setOpenSlot(openSlot === slot ? null : slot)
   return (
@@ -99,7 +99,7 @@ function AdventurerLoadout({ adventurer, game, onBack }: { adventurer: Adventure
 }
 
 /** One slot as a big button: the picture and name of what's in it, or "empty". Lit up teal while its picker is open. */
-function SlotButton({ adventurer, slot, open, onClick }: { adventurer: Adventurer; slot: EquipSlot; open: boolean; onClick: () => void }) {
+const SlotButton = ({ adventurer, slot, open, onClick }: { adventurer: Adventurer; slot: EquipSlot; open: boolean; onClick: () => void }) => {
   const item = adventurer.gear[slot]
   return (
     <button type="button" className={classNames('gear-slot', open && 'gear-slot-open')} aria-expanded={open} onClick={onClick}>
@@ -114,7 +114,7 @@ function SlotButton({ adventurer, slot, open, onClick }: { adventurer: Adventure
 }
 
 /** The amulet slot as a big button, like the others: the amulet's picture, name and where its points go, or "empty". */
-function AmuletSlotButton({ adventurer, open, onClick }: { adventurer: Adventurer; open: boolean; onClick: () => void }) {
+const AmuletSlotButton = ({ adventurer, open, onClick }: { adventurer: Adventurer; open: boolean; onClick: () => void }) => {
   const amulet = wornAmulet(adventurer)
   return (
     <button type="button" className={classNames('gear-slot', open && 'gear-slot-open')} aria-expanded={open} onClick={onClick}>
@@ -129,7 +129,7 @@ function AmuletSlotButton({ adventurer, open, onClick }: { adventurer: Adventure
 }
 
 /** The items slot as a big button, like the others: the first item's picture and everything they carry ("Potion ×2"), or "none". */
-function ItemsSlotButton({ adventurer, open, onClick }: { adventurer: Adventurer; open: boolean; onClick: () => void }) {
+const ItemsSlotButton = ({ adventurer, open, onClick }: { adventurer: Adventurer; open: boolean; onClick: () => void }) => {
   const first = bagLines(adventurer.items)[0]
   return (
     <button type="button" className={classNames('gear-slot', open && 'gear-slot-open')} aria-expanded={open} onClick={onClick}>

@@ -21,7 +21,7 @@ const LAYERS = [
   { color: '#fef3c7', width: 0.2 },
 ]
 
-export function draw(canvas, frame) {
+export const draw = (canvas, frame) => {
   for (const layer of LAYERS) flatPolygon(canvas, cone(frame, layer.width), layer.color)
   sparks(canvas, frame)
 }
@@ -30,7 +30,7 @@ export function draw(canvas, frame) {
  * The outline of one layer: across the frame, its half-height grows from 1 to 14 (times the
  * layer's width), with a wobble that changes each frame so the fire seems to move.
  */
-function cone(frame, width) {
+const cone = (frame, width) => {
   const top = []
   const bottom = []
   for (let x = 0; x <= 32; x += 4) {
@@ -43,7 +43,7 @@ function cone(frame, width) {
 }
 
 /** A few sparks flying off the edges. */
-function sparks(canvas, frame) {
+const sparks = (canvas, frame) => {
   for (let i = 0; i < 6; i++) {
     const x = 8 + Math.round(noise(frame * 31 + i) * 23)
     const side = i % 2 ? 1 : -1

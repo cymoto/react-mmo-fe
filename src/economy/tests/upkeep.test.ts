@@ -14,7 +14,7 @@ const DAY_MS = SECONDS_PER_DAY * 1000
 const HALF_A_COPPER_SECONDS = SECONDS_PER_DAY / TROOP_UPKEEP_PER_DAY / 2
 
 /** A game with this much copper whose first village has these guards at home and nothing that makes anything. */
-function gameWithGuards(guards: number, copper: MoneyLike = 1_000): GameState {
+const gameWithGuards = (guards: number, copper: MoneyLike = 1_000): GameState => {
   return { ...gameWithFirstVillage(neverRaided(testVillage({}, { troops: { ...noTroops(), guard: guards } }))), copper: toMoney(copper) }
 }
 

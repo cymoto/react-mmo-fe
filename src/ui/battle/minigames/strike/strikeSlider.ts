@@ -57,7 +57,7 @@ export interface SliderPath {
  * How much the attacker's Toughness and Strength calm the marker, from 0 (not at all) up to CALM_MAX.
  * A unit from a battle saved before the strike game has neither number, which counts as 0.
  */
-export function strikeCalm(attacker: BattleUnit): number {
+export const strikeCalm = (attacker: BattleUnit): number => {
   const toughness = Math.max(0, attacker.toughness ?? 0)
   const strength = Math.max(0, attacker.strength ?? 0)
   return Math.min(CALM_MAX, toughness * CALM_PER_TOUGHNESS + strength * CALM_PER_STRENGTH)
@@ -67,7 +67,7 @@ export function strikeCalm(attacker: BattleUnit): number {
  * How restless the marker is for this attacker, as a multiplier (1 = as wild as it gets):
  * Toughness and Strength calm it (strikeCalm), and the Determination miracle calms it more.
  */
-export function restlessness(attacker: BattleUnit): number {
+export const restlessness = (attacker: BattleUnit): number => {
   const determination = hasDetermination(attacker) ? DETERMINATION_STRIKE_CALM : 1
   return (1 - strikeCalm(attacker)) * determination
 }
@@ -79,7 +79,7 @@ export function restlessness(attacker: BattleUnit): number {
  * `difficulty` (the weapon's, see strikeDifficultyOf in battle/strikeAttempt.ts) grows the
  * jitter waves and speeds the whole path up; 'normal' changes nothing.
  */
-export function randomSliderPath(random: () => number, restless = 1, difficulty: StrikeDifficulty = STRIKE_DIFFICULTIES.normal): SliderPath {
+export const randomSliderPath = (random: () => number, restless = 1, difficulty: StrikeDifficulty = STRIKE_DIFFICULTIES.normal): SliderPath => {
   const jitter = restless * difficulty.jitterScale
   const raw = SLIDER_WAVES.map(({ share, perSecond, calmable }) => ({
     share: calmable ? share * jitter : share,
@@ -99,7 +99,7 @@ export function randomSliderPath(random: () => number, restless = 1, difficulty:
  * Where the marker is `elapsedMs` after the card opened, from -1 to 1. `speed` makes it faster
  * (above 1) or slower (below 1): the card passes SLIDER_SPEED divided by the fight speed setting's time.
  */
-export function sliderAt(path: SliderPath, elapsedMs: number, speed: number): number {
+export const sliderAt = (path: SliderPath, elapsedMs: number, speed: number): number => {
   // A time just under 0 (or not a number) from the browser's clock counts as the start (see clockTime.ts).
   const ms = startedMs(elapsedMs)
   // A momentum marker (the great hammer) works out its own place from its pushes.
@@ -115,21 +115,21 @@ export function sliderAt(path: SliderPath, elapsedMs: number, speed: number): nu
  * How far the keys may push the marker from `base` (where it is on its own path) without leaving the
  * bar: up to each end, and never more than `maxOffset` (see STRIKE_KEY_PUSH in the config).
  */
-export function barRoom(base: number, maxOffset: number): Room {
+export const barRoom = (base: number, maxOffset: number): Room => {
   return { low: Math.max(-maxOffset, -1 - base), high: Math.min(maxOffset, 1 - base) }
 }
 
 /** Where the marker is with the keys' push added (see minigames/keyPush/keyPush.ts), kept on the bar. This is drawn and judged. */
-export function steeredMarker(base: number, pushOffset: number): number {
+export const steeredMarker = (base: number, pushOffset: number): number => {
   return clamp(base + pushOffset, -1, 1)
 }
 
 /** True once the time to stop the marker has run out. */
-export function sliderTimeUp(elapsedMs: number, limitMs: number): boolean {
+export const sliderTimeUp = (elapsedMs: number, limitMs: number): boolean => {
   return elapsedMs >= limitMs
 }
 
 /** The value kept from `low` to `high`. */
-function clamp(value: number, low: number, high: number): number {
+const clamp = (value: number, low: number, high: number): number => {
   return Math.min(high, Math.max(low, value))
 }

@@ -16,6 +16,6 @@ const CUSTOM_BACKGROUNDS: ReadonlySet<string> = new Set(
 )
 
 /** The background to show behind this screen (custom if there is one). */
-export function backgroundFor(screen: ScreenName): string {
+export const backgroundFor = (screen: ScreenName): string => {
   return screenBackgroundUrl(screen, CUSTOM_BACKGROUNDS)
 }

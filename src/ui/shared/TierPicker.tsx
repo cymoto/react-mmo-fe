@@ -8,7 +8,7 @@
 import { GEAR_TIER_IDS, tierColorOf, tierLabel, type GearTierId } from '../../gear/gearTiers'
 import { classNames } from './classNames'
 
-export function TierPicker({ picked, onPick }: { picked: GearTierId; onPick: (tier: GearTierId) => void }) {
+export const TierPicker = ({ picked, onPick }: { picked: GearTierId; onPick: (tier: GearTierId) => void }) => {
   return (
     <div className="tier-picker" role="group" aria-label="Tier">
       <span className="tier-picker-label">Tier:</span>

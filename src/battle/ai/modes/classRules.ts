@@ -16,13 +16,13 @@ import { chooseTarget } from '../targeting/targeting'
 import { holdFire, walkThenHit, type AiPlan } from './plan'
 
 /** A heal for this turn, as a plan, or null when there's nobody to heal. A sleeping sentry doesn't heal. */
-export function healFirst(battle: Battle, unit: BattleUnit, mode: AiMode, moveRange: number): AiPlan | null {
+export const healFirst = (battle: Battle, unit: BattleUnit, mode: AiMode, moveRange: number): AiPlan | null => {
   const heal = mode === 'waiting' ? null : planHeal(battle, unit, moveRange)
   return heal ? { mode, ...heal } : null
 }
 
 /** The plan as it is, or trimmed to "move or shoot" for a unit that can't do both in one turn. */
-export function withMoveOrShootRule(battle: Battle, unit: BattleUnit, plan: AiPlan): AiPlan {
+export const withMoveOrShootRule = (battle: Battle, unit: BattleUnit, plan: AiPlan): AiPlan => {
   return unit.cantMoveAndShoot ? moveOrShoot(battle, unit, plan) : plan
 }
 
@@ -32,7 +32,7 @@ export function withMoveOrShootRule(battle: Battle, unit: BattleUnit, plan: AiPl
  * is in reach). Otherwise it walks as planned and holds its fire.
  * (A fleeing one always runs, even with a shot lined up.)
  */
-function moveOrShoot(battle: Battle, unit: BattleUnit, plan: AiPlan): AiPlan {
+const moveOrShoot = (battle: Battle, unit: BattleUnit, plan: AiPlan): AiPlan => {
   if (plan.mode !== 'fleeing' && canShootSomeoneFrom(battle, unit, unit.tile)) {
     return walkThenHit(battle, unit, plan.mode, unit.tile, plannedTargetOrNew(battle, unit, plan))
   }
@@ -40,7 +40,7 @@ function moveOrShoot(battle: Battle, unit: BattleUnit, plan: AiPlan): AiPlan {
 }
 
 /** The target the plan named, or (if it named nobody) whoever the enemy would go after now. */
-function plannedTargetOrNew(battle: Battle, unit: BattleUnit, plan: AiPlan): BattleUnit | undefined {
+const plannedTargetOrNew = (battle: Battle, unit: BattleUnit, plan: AiPlan): BattleUnit | undefined => {
   const planned = plan.targetId ? findUnit(battle, plan.targetId) : undefined
   return planned ?? chooseTarget(battle, unit)
 }

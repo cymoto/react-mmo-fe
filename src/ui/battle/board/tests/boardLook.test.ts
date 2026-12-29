@@ -4,7 +4,7 @@ import { isLyingAlly, unitClasses } from '../unitLook'
 import { testBattle, testEnemy, testUnit } from '../../tests/fixtures'
 
 /** No highlights, unless a test adds some. */
-function highlights(overrides: Partial<Highlights> = {}): Highlights {
+const highlights = (overrides: Partial<Highlights> = {}): Highlights => {
   return { aimHits: new Set(), aimable: new Set(), targets: new Set(), reachable: new Set(), range: new Set(), friendlyRange: false, walkShots: new Set(), ...overrides }
 }
 

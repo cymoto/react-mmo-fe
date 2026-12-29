@@ -56,7 +56,7 @@ const MUSKET_FLASH = [
 ]
 
 /** A dark iron ball with a shine on its top left. */
-function cannonball() {
+const cannonball = () => {
   const canvas = new Canvas(8, 8)
   canvas.ellipse(4, 4, 3, 3, material('#3a3f4b'))
   canvas.dots([[2, 2], [3, 2], [2, 3]], '#9aa3b2')
@@ -64,7 +64,7 @@ function cannonball() {
   return canvas
 }
 
-export function drawEffects() {
+export const drawEffects = () => {
   savePicture('cannonball', cannonball())
   savePicture('splash', gridCanvas(SPLASH, COLOURS))
   savePicture('musket-flash', gridCanvas(MUSKET_FLASH, COLOURS))

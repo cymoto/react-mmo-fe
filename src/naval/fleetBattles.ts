@@ -46,7 +46,7 @@ export interface FleetShip {
 }
 
 /** A fight at sea: the player's fleet on the left facing right, the pirates on the right facing left, rocks between. */
-export function createSeaFightBattle(playerFleet: FleetShip[], pirateFleet: FleetShip[], seed: number): NavalBattle {
+export const createSeaFightBattle = (playerFleet: FleetShip[], pirateFleet: FleetShip[], seed: number): NavalBattle => {
   const dice = new SeededDice(seed)
   const sea = makeSea(dice)
   const ships = [...fleetOnSea(playerFleet, 'player', sea), ...fleetOnSea(pirateFleet, 'enemy', sea)]
@@ -58,7 +58,7 @@ export function createSeaFightBattle(playerFleet: FleetShip[], pirateFleet: Flee
  * `wallCannons` wall cannons on it (one a row, rows picked at random, never more
  * than the sea has rows), the port's ships just right of the wall, the pirates on the right.
  */
-export function createPortRaidBattle(portShips: FleetShip[], wallCannons: number, pirateFleet: FleetShip[], seed: number): NavalBattle {
+export const createPortRaidBattle = (portShips: FleetShip[], wallCannons: number, pirateFleet: FleetShip[], seed: number): NavalBattle => {
   const dice = new SeededDice(seed)
   const sea: Sea = { ...makeSea(dice), beach: true }
   const walls = wallRows(wallCannons, sea.rows, dice).map(wallCannonOnRow)
@@ -67,7 +67,7 @@ export function createPortRaidBattle(portShips: FleetShip[], wallCannons: number
 }
 
 /** A new battle on the player's first turn, with the dice's moved-on seed. */
-function startingBattle(sea: Sea, ships: Ship[], dice: SeededDice, firstLine: string): NavalBattle {
+const startingBattle = (sea: Sea, ships: Ship[], dice: SeededDice, firstLine: string): NavalBattle => {
   return { sea, ships, turn: 1, result: null, log: [firstLine], events: [], seed: dice.seed }
 }
 
@@ -80,7 +80,7 @@ function startingBattle(sea: Sea, ships: Ship[], dice: SeededDice, firstLine: st
  * of the beach wall) facing right, the pirates' in the second column from the right
  * facing left. A fleet with more ships than the sea has rows goes on into the next column in.
  */
-function fleetOnSea(fleet: FleetShip[], side: NavalSide, sea: Sea): Ship[] {
+const fleetOnSea = (fleet: FleetShip[], side: NavalSide, sea: Sea): Ship[] => {
   const player = side === 'player'
   const tiles = fleetTiles(fleet.length, player ? BEACH_COLUMN + 1 : sea.cols - 2, player ? 1 : -1, sea.rows)
   const names = player ? PLAYER_SHIP_NAMES : PIRATE_SHIP_NAMES
@@ -104,7 +104,7 @@ function fleetOnSea(fleet: FleetShip[], side: NavalSide, sea: Sea): Ship[] {
  * Where `count` ships start: down `column`, spread evenly from top to bottom.
  * Once a column is full (one ship a row), the rest go one column further in (`inward` is +1 or -1).
  */
-export function fleetTiles(count: number, column: number, inward: 1 | -1, rows: number): Tile[] {
+export const fleetTiles = (count: number, column: number, inward: 1 | -1, rows: number): Tile[] => {
   const tiles: Tile[] = []
   for (let first = 0; first < count; first += rows) {
     const inThisColumn = Math.min(rows, count - first)
@@ -115,7 +115,7 @@ export function fleetTiles(count: number, column: number, inward: 1 | -1, rows: 
 }
 
 /** The rows the wall cannons stand on: `count` different rows picked at random (at most every row), top to bottom. */
-function wallRows(count: number, rows: number, dice: SeededDice): number[] {
+const wallRows = (count: number, rows: number, dice: SeededDice): number[] => {
   const free = Array.from({ length: rows }, (_, row) => row)
   const picked: number[] = []
   while (picked.length < Math.min(count, rows)) {
@@ -130,7 +130,7 @@ function wallRows(count: number, rows: number, dice: SeededDice): number[] {
  * A wall cannon on the beach wall, on that row. It faces up the wall, so its starboard
  * gun looks out to sea along its row (see shipKinds.ts). It has no crew or riflemen.
  */
-function wallCannonOnRow(row: number): Ship {
+const wallCannonOnRow = (row: number): Ship => {
   return makeShip({ id: `wall-${row + 1}`, name: `Wall cannon (row ${row + 1})`, kind: 'wall-cannon', side: 'player', tile: { x: BEACH_COLUMN, y: row }, facing: 'up', crew: 0, riflemen: 0 })
 }
 
@@ -144,17 +144,17 @@ function wallCannonOnRow(row: number): Ship {
  * ships, and pirate ships the player took don't join the port (only ships the port built
  * come back; one the pirates took and the player took back does come home).
  */
-export function survivingFleet(battle: NavalBattle): FleetShip[] {
+export const survivingFleet = (battle: NavalBattle): FleetShip[] => {
   return battle.ships.filter((ship) => ship.side === 'player' && isPortBuilt(ship)).map(toFleetShip)
 }
 
 /** True if the ship is one of the kinds the player's Shipyard builds (not a pirate kind, not a wall cannon). */
-function isPortBuilt(ship: Ship): boolean {
+const isPortBuilt = (ship: Ship): boolean => {
   const kind = kindOf(ship)
   return kind !== 'wall-cannon' && SHIP_KINDS[kind].owner === 'player'
 }
 
 /** A battle ship back as a fleet ship: its id, kind, name, the men left aboard and its captain (none if it was taken and retaken). */
-function toFleetShip(ship: Ship): FleetShip {
+const toFleetShip = (ship: Ship): FleetShip => {
   return { id: ship.id, kind: kindOf(ship) as ShipKind, crew: ship.crew, riflemen: ship.riflemen, name: ship.name, captainUnit: ship.captain ?? null }
 }

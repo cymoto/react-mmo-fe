@@ -54,7 +54,7 @@ const HEIGHT = 84
 // ---------------------------------------------------------------------------
 
 /** The colours one armor uses. */
-function look(main, trim, { eyes = '#e8f4ff', gem = '#5eead4', steel = main } = {}) {
+const look = (main, trim, { eyes = '#e8f4ff', gem = '#5eead4', steel = main } = {}) => {
   return { main: material(main), trim: material(trim), steel: material(steel), eyes, gem }
 }
 
@@ -118,7 +118,7 @@ const TROOP_OUTFITS = {
 }
 
 /** Draws one armor: body, then head, then the outline around it all. `rings` turns its mail into rings. */
-function drawArmor({ body, head, look, rings = false }) {
+const drawArmor = ({ body, head, look, rings = false }) => {
   const canvas = new Canvas(WIDTH, HEIGHT)
   body(canvas, look)
   if (rings) ringPattern(canvas, 14, 44, 58, 82, look.main.shade)
@@ -128,18 +128,18 @@ function drawArmor({ body, head, look, rings = false }) {
 }
 
 /** Writes each armor's picture into a folder (for armor with no tiers: bandits and troops). */
-function drawAll(armors, folder) {
+const drawAll = (armors, folder) => {
   mkdirSync(folder, { recursive: true })
   for (const [id, armor] of Object.entries(armors)) writeFileSync(join(folder, `${id}.svg`), drawArmor(armor))
 }
 
 /** The file one tier of an armor goes in: gear/<id>.svg for Copper, gear/tiers/<id>@<tier>.svg otherwise. */
-function tierFile(id, tier) {
+const tierFile = (id, tier) => {
   return join(OUT_DIR, tierFolder(tier), `${tieredName(id, tier)}.svg`)
 }
 
 /** Writes every tier's picture of every sold armor, each with its tier's parts (see tierLooks.mjs). */
-function drawAllTiers(armors) {
+const drawAllTiers = (armors) => {
   mkdirSync(join(OUT_DIR, tierFolder('bronze')), { recursive: true })
   for (const [id, armor] of Object.entries(armors)) {
     for (const tier of TIER_IDS) writeFileSync(tierFile(id, tier), drawArmor({ ...armor, look: armor.tier(armor.look, tier) }))

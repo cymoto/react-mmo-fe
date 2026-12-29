@@ -72,7 +72,7 @@ export interface FightResult {
 const FIGHT_SEED_MIX = 0xf16e
 
 /** A fight's own seed, made from the world dice's seed at that moment and the fight's number. */
-export function fightSeed(diceSeed: number, fightNumber: number): number {
+export const fightSeed = (diceSeed: number, fightNumber: number): number => {
   // Math.imul multiplies like 32-bit integers do, so each fight number lands far from the last; ">>> 0" keeps it a whole number from 0 up.
   return (diceSeed ^ FIGHT_SEED_MIX ^ Math.imul(fightNumber, 0x9e3779b1)) >>> 0
 }
@@ -80,58 +80,58 @@ export function fightSeed(diceSeed: number, fightNumber: number): number {
 // --- How strong the enemies are ---
 
 /** An ambush's strength: 1, plus 1 for every AMBUSH_COPPER_PER_STRENGTH copper the convoy's load is worth. */
-export function ambushStrength(load: Resources): number {
+export const ambushStrength = (load: Resources): number => {
   return strengthFrom(1 + loadValue(load) / AMBUSH_COPPER_PER_STRENGTH)
 }
 
 /** A village defense's strength: 1, plus DEFENSE_STRENGTH_PER_BUILDING for every building in the village. */
-export function defenseStrength(village: Village): number {
+export const defenseStrength = (village: Village): number => {
   return strengthFrom(1 + buildingCount(village) * DEFENSE_STRENGTH_PER_BUILDING)
 }
 
 /** What a convoy's load is worth in copper (each resource at its trade value, see config/mail.ts). */
-function loadValue(load: Resources): number {
+const loadValue = (load: Resources): number => {
   return RESOURCE_KINDS.reduce((total, kind) => total + load[kind] * RESOURCE_VALUES[kind], 0)
 }
 
 /** How many buildings the village has, of every kind together. */
-function buildingCount(village: Village): number {
+const buildingCount = (village: Village): number => {
   return BUILDING_KINDS.reduce((total, kind) => total + village.buildings[kind], 0)
 }
 
 /** A strength kept between 1 and FIGHT_STRENGTH_MAX, to one decimal place (like 2.4). */
-function strengthFrom(raw: number): number {
+const strengthFrom = (raw: number): number => {
   return Math.round(Math.min(FIGHT_STRENGTH_MAX, Math.max(1, raw)) * 10) / 10
 }
 
 // --- Finding fights ---
 
 /** The fight with this id, or undefined (an action could name any id). */
-export function findFight(fights: readonly Fight[], id: string): Fight | undefined {
+export const findFight = (fights: readonly Fight[], id: string): Fight | undefined => {
   return fights.find((fight) => fight.id === id)
 }
 
 /** The fight whose battle is going on right now, or undefined. Only one battle runs at a time. */
-export function fightInBattle(fights: readonly Fight[]): Fight | undefined {
+export const fightInBattle = (fights: readonly Fight[]): Fight | undefined => {
   return fights.find((fight) => fight.battle !== null)
 }
 
 /** The defense fight waiting for this village, or undefined if it isn't under attack. */
-export function defenseOf(fights: readonly Fight[], villageId: string): Fight | undefined {
+export const defenseOf = (fights: readonly Fight[], villageId: string): Fight | undefined => {
   return fights.find((fight) => fight.kind === 'defense' && fight.village === villageId)
 }
 
 /** True while the village waits to be defended: it keeps making things but sends no convoys. */
-export function isUnderAttack(fights: readonly Fight[], villageId: string): boolean {
+export const isUnderAttack = (fights: readonly Fight[], villageId: string): boolean => {
   return defenseOf(fights, villageId) !== undefined
 }
 
 /** The list with this fight swapped for a changed copy (matched by id). */
-export function replaceFight(fights: readonly Fight[], changed: Fight): Fight[] {
+export const replaceFight = (fights: readonly Fight[], changed: Fight): Fight[] => {
   return fights.map((fight) => (fight.id === changed.id ? changed : fight))
 }
 
 /** The list without the fight with this id. */
-export function withoutFight(fights: readonly Fight[], id: string): Fight[] {
+export const withoutFight = (fights: readonly Fight[], id: string): Fight[] => {
   return fights.filter((fight) => fight.id !== id)
 }

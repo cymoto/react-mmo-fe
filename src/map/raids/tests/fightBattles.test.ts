@@ -19,7 +19,7 @@ const started = (game: GameState) => applyAction(game, startFight())
 const win = (game: GameState) => runFightCommand(game, 'f1', (battle) => ({ ...battle, result: 'won' }))
 
 /** Ends f1's battle as lost, with the troop units whose ids are given fallen. */
-function lose(game: GameState, fallen: string[]): GameState {
+const lose = (game: GameState, fallen: string[]): GameState => {
   return runFightCommand(game, 'f1', (battle): Battle => ({
     ...battle,
     result: 'lost',

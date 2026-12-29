@@ -17,17 +17,17 @@ export interface TurnNotes {
 }
 
 /** A head start counts unless an ambush cancels it out. */
-export function hasHeadStart(battle: Battle): boolean {
+export const hasHeadStart = (battle: Battle): boolean => {
   return battle.start.includes('headstart') && !battle.start.includes('ambush')
 }
 
 /** An ambush lets the enemies move first, unless a head start cancels it out. */
-export function startsWithAmbush(battle: Battle): boolean {
+export const startsWithAmbush = (battle: Battle): boolean => {
   return battle.start.includes('ambush') && !battle.start.includes('headstart')
 }
 
 /** The "slow" and "shield" notes for an enemy turn. Only the first enemy turn gets them; later ones get neither. */
-export function turnNotesFor(battle: Battle, isFirstEnemyTurn: boolean): TurnNotes {
+export const turnNotesFor = (battle: Battle, isFirstEnemyTurn: boolean): TurnNotes => {
   return {
     slow: isFirstEnemyTurn && battle.start.includes('slow'),
     shielded: isFirstEnemyTurn && battle.start.includes('shield'),

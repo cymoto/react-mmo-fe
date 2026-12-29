@@ -18,18 +18,18 @@ import { everyTile, isBlocked, type BattleMap, type Tile } from '../grid'
 export type DeckSide = 'left' | 'right'
 
 /** The column the masts stand in: the middle one (for an even size, the first column of the right half). */
-export function mastColumn(size: number): number {
+export const mastColumn = (size: number): number => {
   return Math.floor(size / 2)
 }
 
 /** The deck of a ship of this kind: planks, with its masts down the middle column. */
-export function deckMap(kind: ShipKind): BattleMap {
+export const deckMap = (kind: ShipKind): BattleMap => {
   const size = DECK_SIZE[kind]
   return { cols: size, rows: size, walls: mastTiles(size, DECK_MASTS[kind]), lakes: [], forests: [], deck: true }
 }
 
 /** `count` masts down the middle column, spread evenly from top to bottom (one a row at most). */
-function mastTiles(size: number, count: number): Tile[] {
+const mastTiles = (size: number, count: number): Tile[] => {
   const masts = Math.min(count, size)
   return Array.from({ length: masts }, (_, index) => ({ x: mastColumn(size), y: Math.floor(((index + 0.5) * size) / masts) }))
 }
@@ -40,7 +40,7 @@ function mastTiles(size: number, count: number): Tile[] {
  * The left side is everything left of the mast column; the right side is the rest (the free
  * tiles of the mast column too, since the right side is the bigger half).
  */
-export function deckSideTiles(map: BattleMap, side: DeckSide): Tile[] {
+export const deckSideTiles = (map: BattleMap, side: DeckSide): Tile[] => {
   const masts = mastColumn(map.cols)
   const onSide = everyTile(map).filter((tile) => !isBlocked(map, tile) && (side === 'left' ? tile.x < masts : tile.x >= masts))
   const fromEdge = (tile: Tile) => (side === 'left' ? tile.x : map.cols - 1 - tile.x)

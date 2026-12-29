@@ -21,7 +21,7 @@ const strongStats = { ...makeTestAdventurer().stats, strength: 5 }
 const noGear: EquippedGear = { weapon: null, armor: null }
 
 /** A game with one strong adventurer (a1) wearing `gear`, some copper and the given items in the stash. */
-function gameWith(stash: GearId[] = [], copper: MoneyLike = 0, gear: EquippedGear = noGear): GameState {
+const gameWith = (stash: GearId[] = [], copper: MoneyLike = 0, gear: EquippedGear = noGear): GameState => {
   return gameWithAdventurer({ stats: strongStats, gear }, { copper: toMoney(copper), stash })
 }
 

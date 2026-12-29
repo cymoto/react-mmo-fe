@@ -22,7 +22,7 @@ import { stayPut, walkThenHit, type AiPlan } from './plan'
 export type Planner = (battle: Battle, unit: BattleUnit, moveRange: number) => AiPlan
 
 /** A sentry that hasn't woken up stands still and does nothing. */
-function planWait(_battle: Battle, unit: BattleUnit): AiPlan {
+const planWait = (_battle: Battle, unit: BattleUnit): AiPlan => {
   return stayPut(unit, 'waiting')
 }
 
@@ -34,7 +34,7 @@ type TileForTarget = (battle: Battle, unit: BattleUnit, target: BattleUnit, move
  * targeting.ts), walk to the tile `tileFor` picks, and hit the target from
  * there if it's in reach (otherwise whoever is weakest in reach).
  */
-function chaseTarget(mode: AiMode, tileFor: TileForTarget): Planner {
+const chaseTarget = (mode: AiMode, tileFor: TileForTarget): Planner => {
   return (battle, unit, moveRange) => {
     const target = chooseTarget(battle, unit)!
     return walkThenHit(battle, unit, mode, tileFor(battle, unit, target, moveRange), target)
@@ -59,24 +59,24 @@ const planKite = chaseTarget('kiting', tileToKite)
  * and its tile as if it had a melee weapon (see asCloseFighter), then hits
  * with its real reach from wherever it stopped.
  */
-function planCharge(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan {
+const planCharge = (battle: Battle, unit: BattleUnit, moveRange: number): AiPlan => {
   const closeIn = asCloseFighter(unit)
   const target = chooseTarget(battle, closeIn)!
   return walkThenHit(battle, unit, 'charging', tileToAttack(battle, closeIn, target, moveRange), target)
 }
 
 /** The same unit with a reach of 1, so "the tile it can hit from" means "the tile next to the target". */
-function asCloseFighter(unit: BattleUnit): BattleUnit {
+const asCloseFighter = (unit: BattleUnit): BattleUnit => {
   return { ...unit, attackRange: 1, minAttackRange: 1, arcs: false }
 }
 
 /** Runs away. If it's still cornered next to someone, it hits back. */
-function planFlee(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan {
+const planFlee = (battle: Battle, unit: BattleUnit, moveRange: number): AiPlan => {
   return walkThenHit(battle, unit, 'fleeing', tileToFlee(battle, unit, moveRange), undefined)
 }
 
 /** A badly hurt chaos siren far from the heroes stands still and hits nobody, so she heals (see restHeal.ts). */
-function planRest(_battle: Battle, unit: BattleUnit): AiPlan {
+const planRest = (_battle: Battle, unit: BattleUnit): AiPlan => {
   return stayPut(unit, 'resting')
 }
 
@@ -84,7 +84,7 @@ function planRest(_battle: Battle, unit: BattleUnit): AiPlan {
  * A guardian holds a chokepoint: it walks into the narrow gap and stays
  * there, hitting whoever comes into reach, but never steps out to chase.
  */
-function planHold(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan {
+const planHold = (battle: Battle, unit: BattleUnit, moveRange: number): AiPlan => {
   const gap = chokepointToHold(battle, unit)!
   return walkThenHit(battle, unit, 'holding', tileToHold(battle, unit, gap, moveRange), undefined)
 }
@@ -93,7 +93,7 @@ function planHold(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan {
  * Protects the vulnerable ally in the most danger (the one an adventurer is
  * closest to), by standing in the way of that adventurer and hitting them.
  */
-function planGuard(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan {
+const planGuard = (battle: Battle, unit: BattleUnit, moveRange: number): AiPlan => {
   const ally = allyInMostDanger(battle, unit)
   const threat = nearestPlayerTo(battle, ally)
   return walkThenHit(battle, unit, 'guarding', tileToGuard(battle, unit, ally, threat, moveRange), threat)

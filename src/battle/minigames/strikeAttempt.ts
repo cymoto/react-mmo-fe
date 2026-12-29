@@ -55,7 +55,7 @@ const PLAIN_STRIKE: StrikeJudgement = { zone: null, power: 1 }
 const ZONE_POWER: Record<StrikeZone, number> = { green: GREEN_POWER, yellow: YELLOW_POWER, red: RED_POWER }
 
 /** True if the unit's normal attack goes through the strike game: an adventurer whose attack reaches only the next tile. */
-export function needsStrike(unit: BattleUnit): boolean {
+export const needsStrike = (unit: BattleUnit): boolean => {
   return unit.side === 'party' && !needsAim(unit)
 }
 
@@ -72,20 +72,20 @@ const NORMAL_ZONES: StrikeZones = { greenHalfWidth: GREEN_HALF_WIDTH, yellowHalf
  * How hard the unit's weapon is to swing well: its `strikeDifficulty` from the weapons config,
  * or 'normal' for bare hands, most weapons, and a unit whose weapon is missing or unknown (older saves).
  */
-export function strikeDifficultyOf(unit: BattleUnit): StrikeDifficulty {
+export const strikeDifficultyOf = (unit: BattleUnit): StrikeDifficulty => {
   const weapon = unit.weapon
   if (!weapon || !isGearId(weapon)) return STRIKE_DIFFICULTIES.normal
   return STRIKE_DIFFICULTIES[gearInfo(weapon).strikeDifficulty ?? 'normal']
 }
 
 /** The green and yellow zones for this unit's strikes: the normal ones, shrunk by their weapon's difficulty. */
-export function strikeZonesFor(unit: BattleUnit): StrikeZones {
+export const strikeZonesFor = (unit: BattleUnit): StrikeZones => {
   const { greenScale, yellowScale } = strikeDifficultyOf(unit)
   return { greenHalfWidth: GREEN_HALF_WIDTH * greenScale, yellowHalfWidth: YELLOW_HALF_WIDTH * yellowScale }
 }
 
 /** The zone of the bar at this place: green in the middle, yellow either side, red at the ends (and anywhere off the bar). */
-export function strikeZoneAt(position: number, zones: StrikeZones = NORMAL_ZONES): StrikeZone {
+export const strikeZoneAt = (position: number, zones: StrikeZones = NORMAL_ZONES): StrikeZone => {
   const fromMiddle = Math.abs(position)
   if (fromMiddle <= zones.greenHalfWidth) return 'green'
   if (fromMiddle <= zones.yellowHalfWidth) return 'yellow'
@@ -93,14 +93,14 @@ export function strikeZoneAt(position: number, zones: StrikeZones = NORMAL_ZONES
 }
 
 /** How the unit's strike went, from what the screen sent (`strike`, checked here). A ranged or enemy attack is always a plain hit. */
-export function judgeStrike(unit: BattleUnit, strike: unknown): StrikeJudgement {
+export const judgeStrike = (unit: BattleUnit, strike: unknown): StrikeJudgement => {
   if (!needsStrike(unit) || !strike || typeof strike !== 'object') return PLAIN_STRIKE
   const zone = strikeZoneAt(readPosition(strike as Partial<StrikeAttempt>), strikeZonesFor(unit))
   return { zone, power: ZONE_POWER[zone] }
 }
 
 /** The strike's place, made safe: anything that isn't a real place on the bar (missing, not a number) counts as off the end. */
-function readPosition(strike: Partial<StrikeAttempt>): number {
+const readPosition = (strike: Partial<StrikeAttempt>): number => {
   const value = strike.position
   return typeof value === 'number' && Number.isFinite(value) ? value : Infinity
 }

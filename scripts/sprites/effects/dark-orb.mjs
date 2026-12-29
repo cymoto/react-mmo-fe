@@ -9,7 +9,7 @@ export const id = 'dark-orb'
 export const frames = 4
 export const size = 16
 
-export function draw(canvas, frame) {
+export const draw = (canvas, frame) => {
   const pulse = [0, 0.6, 1, 0.6][frame]
   disc(canvas, 8, 8, 5.5 + pulse, '#581c87')
   disc(canvas, 8, 8, 4 + pulse, '#9333ea')

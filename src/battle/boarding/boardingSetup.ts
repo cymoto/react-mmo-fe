@@ -63,7 +63,7 @@ const RIFLEMAN_KINDS = ['rifleman', PIRATE_KINDS.rifleman]
 const CREW_KINDS = ['sailor', PIRATE_KINDS.crew]
 
 /** The boarding battle on turn 1: both sides on the deck (see the top of this file). */
-export function createBoardingBattle(setup: BoardingSetup): Battle {
+export const createBoardingBattle = (setup: BoardingSetup): Battle => {
   const map = deckMap(setup.deck)
   const player = onTiles(playerPeople(setup.player), deckSideTiles(map, 'left'))
   const pirates = onTiles(piratePeople(setup.pirates), deckSideTiles(map, 'right'))
@@ -72,7 +72,7 @@ export function createBoardingBattle(setup: BoardingSetup): Battle {
 }
 
 /** What the log says first: who storms whose deck, how to win, and turn 1. */
-function openingLines(playerBoards: boolean): string[] {
+const openingLines = (playerBoards: boolean): string[] => {
   const storm = playerBoards ? 'Your boarders storm the pirates’ deck!' : 'Pirates storm your deck!'
   return [storm, 'Beat the enemy captain to win the ship. If your captain falls, it’s lost.', 'Turn 1.']
 }
@@ -82,7 +82,7 @@ function openingLines(playerBoards: boolean): string[] {
 // ---------------------------------------------------------------------------
 
 /** The player's people, in the order they take their tiles: the captain (if any), the riflemen, the sailors. */
-function playerPeople(player: BoardingSetup['player']): BattleUnit[] {
+const playerPeople = (player: BoardingSetup['player']): BattleUnit[] => {
   const captain = player.captain ? [{ ...player.captain, captain: true }] : []
   const riflemen = numbered(player.riflemen, (n) => troopUnit('rifleman', 1, troopId('rifleman', n), OFF_DECK))
   const sailors = numbered(player.crew, (n) => sailorUnit(`sailor-${n}`, OFF_DECK))
@@ -90,7 +90,7 @@ function playerPeople(player: BoardingSetup['player']): BattleUnit[] {
 }
 
 /** The pirates, in the order they take their tiles: the Pirate Captain, the riflemen, the deckhands. */
-function piratePeople(pirates: DeckCount): BattleUnit[] {
+const piratePeople = (pirates: DeckCount): BattleUnit[] => {
   const captain = { ...pirate(PIRATE_KINDS.captain, PIRATE_CAPTAIN_ID), captain: true }
   const riflemen = numbered(pirates.riflemen, (n) => withPotions(pirate(PIRATE_KINDS.rifleman, `pirate-rifleman-${n}`)))
   const deckhands = numbered(pirates.crew, (n) => pirate(PIRATE_KINDS.crew, `pirate-deckhand-${n}`))
@@ -101,12 +101,12 @@ function piratePeople(pirates: DeckCount): BattleUnit[] {
 const OFF_DECK: Tile = { x: 0, y: 0 }
 
 /** A pirate of this enemy kind, at the boarding battle's challenge rating. */
-function pirate(kind: string, id: string): BattleUnit {
+const pirate = (kind: string, id: string): BattleUnit => {
   return enemyUnit(kind, id, OFF_DECK, BOARDING_PIRATE_CR)
 }
 
 /** A pirate rifleman carrying their potions. */
-function withPotions(unit: BattleUnit): BattleUnit {
+const withPotions = (unit: BattleUnit): BattleUnit => {
   return { ...unit, items: { potion: PIRATE_RIFLEMAN_POTIONS } }
 }
 
@@ -114,13 +114,13 @@ function withPotions(unit: BattleUnit): BattleUnit {
  * `count` units made by `make`, numbered from 1 (a count below 0, or not whole, makes none or rounds down).
  * A count that isn't a real number (NaN, or endless from a broken save) makes none too, since an endless list can't be made.
  */
-function numbered(count: number, make: (number: number) => BattleUnit): BattleUnit[] {
+const numbered = (count: number, make: (number: number) => BattleUnit): BattleUnit[] => {
   const usable = Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0
   return Array.from({ length: usable }, (_, index) => make(index + 1))
 }
 
 /** Each unit on the next tile, in order. Units left over when the tiles run out stay off the deck (left out). */
-function onTiles(units: BattleUnit[], tiles: Tile[]): BattleUnit[] {
+const onTiles = (units: BattleUnit[], tiles: Tile[]): BattleUnit[] => {
   return units.slice(0, tiles.length).map((unit, index) => ({ ...unit, tile: tiles[index] }))
 }
 
@@ -129,17 +129,17 @@ function onTiles(units: BattleUnit[], tiles: Tile[]): BattleUnit[] {
 // ---------------------------------------------------------------------------
 
 /** How many of one side's riflemen and crew went on deck. */
-export function placedOnDeck(battle: Battle, side: Side): DeckCount {
+export const placedOnDeck = (battle: Battle, side: Side): DeckCount => {
   return countOf(battle.units.filter((unit) => unit.side === side))
 }
 
 /** How many of one side's riflemen and crew fell on deck. */
-export function fallenOnDeck(battle: Battle, side: Side): DeckCount {
+export const fallenOnDeck = (battle: Battle, side: Side): DeckCount => {
   return countOf(battle.units.filter((unit) => unit.side === side && unit.hp <= 0))
 }
 
 /** How many riflemen and crew are among these units (captains count as neither). */
-function countOf(units: BattleUnit[]): DeckCount {
+const countOf = (units: BattleUnit[]): DeckCount => {
   return {
     riflemen: units.filter((unit) => RIFLEMAN_KINDS.includes(unit.kind)).length,
     crew: units.filter((unit) => CREW_KINDS.includes(unit.kind)).length,

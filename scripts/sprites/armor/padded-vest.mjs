@@ -24,7 +24,7 @@ export const forHeroes = true
 // The same colours as its still picture (scripts/draw-armor-art.mjs).
 const LOOK = look('#d8c8a4', '#7a5a3a', { gem: '#b07646' })
 
-export function draw(canvas, pose, row, options = {}) {
+export const draw = (canvas, pose, row, options = {}) => {
   const { headCover = true } = options
   const tier = tierOf(options)
   drawSuit(canvas, pose, LOOK, {
@@ -38,14 +38,14 @@ export function draw(canvas, pose, row, options = {}) {
 }
 
 /** The collar's colours in a tier: its trim takes the tier's colour and its clasp the tier's gem on gem tiers. */
-function collarLookIn(tier) {
+const collarLookIn = (tier) => {
   if (isPlainCloth(tier)) return LOOK
   const trim = edgeMaterial(tier)
   return { ...LOOK, trim, gem: gemMaterial(tier, trim) }
 }
 
 /** Rows of stitches across the chest (that's what makes it look quilted), then the belt, its buckle in the tier's colour. */
-function quilting(canvas, pose, tier) {
+const quilting = (canvas, pose, tier) => {
   const b = pose.bob
   for (const y of [25, 28]) {
     for (let x = 19; x <= 28; x += 2) canvas.set(x, y + b, LOOK.trim.base)

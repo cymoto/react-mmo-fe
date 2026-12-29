@@ -25,7 +25,7 @@ interface NavalActionPopupProps {
   onPick: (index: number) => void
 }
 
-export function NavalActionPopup({ menu, cols, rows, onHover, onPick }: NavalActionPopupProps) {
+export const NavalActionPopup = ({ menu, cols, rows, onHover, onPick }: NavalActionPopupProps) => {
   // A ref is a box React fills with the drawn element, so useMenuSpan can measure how many tiles it covers.
   const menuRef = useRef<HTMLDivElement>(null)
   const span = useMenuSpan(menuRef, cols, rows)
@@ -50,7 +50,7 @@ export function NavalActionPopup({ menu, cols, rows, onHover, onPick }: NavalAct
 }
 
 /** One line: its name, and the reason in small print when it's greyed out. */
-function PopupLine({ line, highlighted, onHover, onPick }: { line: ShipMenuLine; highlighted: boolean; onHover: () => void; onPick: () => void }) {
+const PopupLine = ({ line, highlighted, onHover, onPick }: { line: ShipMenuLine; highlighted: boolean; onHover: () => void; onPick: () => void }) => {
   return (
     <button
       type="button"

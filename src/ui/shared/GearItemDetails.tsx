@@ -8,7 +8,7 @@ import { GearPicture } from './GearPicture'
  * the Barracks gear picker. `children` adds extra lines (like the price or counts).
  * A tiered item shows its own tier's picture (GearPicture).
  */
-export function GearItemDetails({ id, children }: { id: GearId; children?: ReactNode }) {
+export const GearItemDetails = ({ id, children }: { id: GearId; children?: ReactNode }) => {
   const info = gearInfo(id)
   return (
     <div className="item-details">
@@ -26,6 +26,6 @@ export function GearItemDetails({ id, children }: { id: GearId; children?: React
 }
 
 /** "Strength 3, Toughness 4", or "nothing" for items anyone can use. */
-function describeNeeds(id: GearId): string {
+const describeNeeds = (id: GearId): string => {
   return describeStatNeeds(gearInfo(id).needs) || 'nothing'
 }

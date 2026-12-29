@@ -34,18 +34,18 @@ export const ITEM_IDS = Object.keys(ITEMS) as ItemId[]
 // ---------------------------------------------------------------------------
 
 /** True if the text is a real item id. Actions come in as plain data, so the rules check. */
-export function isItemId(text: unknown): text is ItemId {
+export const isItemId = (text: unknown): text is ItemId => {
   // Object.hasOwn so "toString" (which every object has built in) doesn't count as an item.
   return typeof text === 'string' && Object.hasOwn(ITEMS, text)
 }
 
 /** The item's name players read, like "Potion". */
-export function itemName(item: ItemId): string {
+export const itemName = (item: ItemId): string => {
   return ITEMS[item].name
 }
 
 /** What one of the item costs at the Bazaar. */
-export function itemPrice(item: ItemId): Money {
+export const itemPrice = (item: ItemId): Money => {
   const { count, tier } = ITEMS[item].price
   return moneyOf(count, tier)
 }
@@ -55,17 +55,17 @@ export function itemPrice(item: ItemId): Money {
 // ---------------------------------------------------------------------------
 
 /** How many of the item are in the bag (0 when it isn't there, or there's no bag at all). */
-export function countOf(bag: ItemBag | undefined, item: ItemId): number {
+export const countOf = (bag: ItemBag | undefined, item: ItemId): number => {
   return bag?.[item] ?? 0
 }
 
 /** The bag with `count` more of the item (1 more when left out). The old bag isn't changed. */
-export function withMore(bag: ItemBag, item: ItemId, count = 1): ItemBag {
+export const withMore = (bag: ItemBag, item: ItemId, count = 1): ItemBag => {
   return { ...bag, [item]: countOf(bag, item) + count }
 }
 
 /** The bag with one fewer of the item; an item with none left is taken out. A bag without it comes back the same. */
-export function withOneLess(bag: ItemBag, item: ItemId): ItemBag {
+export const withOneLess = (bag: ItemBag, item: ItemId): ItemBag => {
   const left = countOf(bag, item) - 1
   if (left > 0) return { ...bag, [item]: left }
   // Taking `item` out by name and keeping the rest ("...rest").
@@ -74,12 +74,12 @@ export function withOneLess(bag: ItemBag, item: ItemId): ItemBag {
 }
 
 /** What's in the bag, one line per item it holds, in the item list's order. */
-export function bagLines(bag: ItemBag | undefined): BagLine[] {
+export const bagLines = (bag: ItemBag | undefined): BagLine[] => {
   return ITEM_IDS.map((item) => ({ item, count: countOf(bag, item) })).filter((line) => line.count > 0)
 }
 
 /** The bag in words, like "Potion ×2", or "none" when it's empty. */
-export function describeBag(bag: ItemBag | undefined): string {
+export const describeBag = (bag: ItemBag | undefined): string => {
   const lines = bagLines(bag)
   return lines.length > 0 ? lines.map((line) => `${itemName(line.item)} ×${line.count}`).join(', ') : 'none'
 }

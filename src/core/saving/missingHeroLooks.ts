@@ -18,7 +18,7 @@ import { isHeroLook, rollHeroLook } from '../../heroes/heroLook'
 import { eachRecord, isRecord, type SaveData } from './saveData'
 
 /** The save with every hero and recruit given a valid look. Anything that isn't a plain object passes through. */
-export function withEveryHeroLook(data: unknown): unknown {
+export const withEveryHeroLook = (data: unknown): unknown => {
   if (!isRecord(data)) return data
   return {
     ...data,
@@ -28,7 +28,7 @@ export function withEveryHeroLook(data: unknown): unknown {
 }
 
 /** One saved hero with their look kept if it's valid, or a look rolled from the hero's own seed if not. */
-function withValidLook(hero: SaveData): SaveData {
+const withValidLook = (hero: SaveData): SaveData => {
   if (isHeroLook(hero.look)) return hero
   return { ...hero, look: rollHeroLook(new SeededDice(lookSeedFor(hero))) }
 }
@@ -38,7 +38,7 @@ function withValidLook(hero: SaveData): SaveData {
  * It's the FNV-1a hash: start from a set number, then for each letter mix the letter in (^, XOR)
  * and multiply by a set prime. Math.imul multiplies like 32-bit whole numbers do.
  */
-function lookSeedFor(hero: SaveData): number {
+const lookSeedFor = (hero: SaveData): number => {
   const text = `${String(hero.id)}|${String(hero.name)}`
   let hash = 0x811c9dc5
   for (let i = 0; i < text.length; i++) {

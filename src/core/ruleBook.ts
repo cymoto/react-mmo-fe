@@ -133,7 +133,7 @@ const GIFT_RULES = {
 const RULES: RuleBook = { ...TIME_RULES, ...MAP_RULES, ...HERO_RULES, ...GEAR_RULES, ...ITEM_RULES, ...QUEST_RULES, ...MAIL_RULES, ...PORT_RULES, ...GIFT_RULES }
 
 /** The rule for this action, or undefined for an action type this version doesn't know. */
-export function ruleFor(action: OtherAction): Rule<OtherAction> | undefined {
+export const ruleFor = (action: OtherAction): Rule<OtherAction> | undefined => {
   // Object.hasOwn so a saved or sent type like "toString" doesn't find a built-in object function.
   if (!Object.hasOwn(RULES, action.type)) return undefined
   // TypeScript can't see that the rule found by action.type takes that very action, so it's told here.

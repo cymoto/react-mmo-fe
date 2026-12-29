@@ -17,13 +17,13 @@ import { sha256 } from './helpers'
 const LONGEST_EMAIL = 254
 
 /** True when this email (from Google's sign-in token or a saved session) is the admin's. */
-export async function isAdminEmail(email: unknown, adminEmailSha256: string | undefined): Promise<boolean> {
+export const isAdminEmail = async (email: unknown, adminEmailSha256: string | undefined): Promise<boolean> => {
   if (typeof email !== 'string' || !adminEmailSha256) return false
   return (await sha256(cleanEmail(email))) === adminEmailSha256.toLowerCase()
 }
 
 /** True when this email may sign in: it's the admin's, or it's on the allow list. */
-export async function maySignIn(env: Env, email: unknown): Promise<boolean> {
+export const maySignIn = async (env: Env, email: unknown): Promise<boolean> => {
   if (typeof email !== 'string') return false
   if (await isAdminEmail(email, env.ALLOWED_EMAIL_SHA256)) return true
   const row = await env.DB.prepare('SELECT 1 AS found FROM allowed_emails WHERE email = ?').bind(cleanEmail(email)).first()
@@ -31,7 +31,7 @@ export async function maySignIn(env: Env, email: unknown): Promise<boolean> {
 }
 
 /** An email the way the allow list keeps it: lower case (Gmail ignores letter case, so we do too), no spaces around it. */
-export function cleanEmail(email: string): string {
+export const cleanEmail = (email: string): string => {
   return email.trim().toLowerCase()
 }
 
@@ -39,6 +39,6 @@ export function cleanEmail(email: string): string {
  * True for text shaped like an email: something@something.something, with no spaces, and not too long.
  * It doesn't prove the address works; Google's sign-in does that.
  */
-export function looksLikeEmail(email: string): boolean {
+export const looksLikeEmail = (email: string): boolean => {
   return email.length <= LONGEST_EMAIL && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 }

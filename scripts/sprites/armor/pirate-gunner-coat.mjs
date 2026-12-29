@@ -18,7 +18,7 @@ const LOOK = look('#8e2430', '#e2b848', { eyes: '#f0e0b0' })
 const BANDANA = look('#24345a', '#e8d8c8', { eyes: '#f0e0b0' })
 const STRAP = material('#5a3a22')
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   drawSuit(canvas, pose, LOOK, {
     head: (c, at) => bandanaHead(c, at, BANDANA),
     chestDetails: buttonsAndStrap,
@@ -29,7 +29,7 @@ export function draw(canvas, pose) {
 }
 
 /** A row of gold buttons down the coat, a leather bandolier across it, and a dark belt. */
-function buttonsAndStrap(canvas, pose) {
+const buttonsAndStrap = (canvas, pose) => {
   const b = pose.bob
   canvas.line([19, 23 + b], [28, 31 + b], 1.5, STRAP)
   canvas.dots([[22, 24 + b], [22, 27 + b], [22, 30 + b]], LOOK.trim.light)

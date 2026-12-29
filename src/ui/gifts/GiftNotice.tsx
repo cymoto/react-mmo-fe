@@ -7,7 +7,7 @@ import type { Game } from '../useGame'
  * the admin gave this player (see economy/gifts.ts), until the player presses OK.
  * The money is already in the wallet; this only says where it came from.
  */
-export function GiftNotice({ game }: { game: Game }) {
+export const GiftNotice = ({ game }: { game: Game }) => {
   const note = game.state.giftBox?.note ?? null
   if (note === null) return null
   return (

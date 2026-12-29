@@ -42,7 +42,7 @@ const CUT = [
 
 export const rows = { idle: IDLE, attack: CUT }
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   drawSkeletalHorse(canvas, pose.horse)
   const seat = saddle(pose.horse)
   const hand = [seat[0] + pose.hand[0], seat[1] + pose.hand[1]]
@@ -50,7 +50,7 @@ export function draw(canvas, pose) {
 }
 
 /** The rider: the far arm on the reins, ribs and pelvis on the saddle, the near leg down the horse's side, the skull and the sword arm. */
-function ridingSkeleton(canvas, [sx, sy], hand, pose) {
+const ridingSkeleton = (canvas, [sx, sy], hand, pose) => {
   const shoulder = [sx + 2, sy - 10]
   canvas.line([sx + 1, sy - 10], [sx + 8, sy - 5], 2, DARK_BONE, { edge: false })
   canvas.rect(sx, sy - 11, sx + 1, sy, BONE)
@@ -63,7 +63,7 @@ function ridingSkeleton(canvas, [sx, sy], hand, pose) {
   if (!pose.raised) swordArm(canvas, shoulder, hand, pose)
 }
 
-function swordArm(canvas, shoulder, hand, pose) {
+const swordArm = (canvas, shoulder, hand, pose) => {
   if (pose.raised) rustySword(canvas, hand, pose.aim)
   canvas.line(shoulder, hand, 2.2, BONE)
   canvas.ellipse(hand[0], hand[1], 1.5, 1.5, BONE, { edge: false })
@@ -71,7 +71,7 @@ function swordArm(canvas, shoulder, hand, pose) {
 }
 
 /** A short rusty sword: a leather grip, a bronze guard and a pitted blade. */
-function rustySword(canvas, hand, aim) {
+const rustySword = (canvas, hand, aim) => {
   const { at } = weaponAxis(hand, aim)
   canvas.line(at(-2), at(1), 1.6, GRIP)
   canvas.line(at(1.5, -2.5), at(1.5, 2.5), 1.6, GUARD)

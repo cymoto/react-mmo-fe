@@ -21,7 +21,7 @@ import { classNames } from './classNames'
  * `onClick` makes the whole card a button (the barracks uses it to open an adventurer).
  * `isYou` puts a small "You" tag by the name, for your own character.
  */
-export function AdventurerCard({
+export const AdventurerCard = ({
   adventurer,
   showGearArt = false,
   isYou = false,
@@ -33,7 +33,7 @@ export function AdventurerCard({
   isYou?: boolean
   onClick?: () => void
   children?: ReactNode
-}) {
+}) => {
   return (
     <li className={classNames('adventurer-card', onClick && 'adventurer-card-clickable')} {...clickableProps(onClick)}>
       <div className="adventurer-head">
@@ -60,7 +60,7 @@ export function AdventurerCard({
  * What makes a card act like a button when it has an onClick: it can be
  * tabbed to, and Enter or Space opens it, like a real button.
  */
-function clickableProps(onClick?: () => void) {
+const clickableProps = (onClick?: () => void) => {
   if (!onClick) return {}
   return {
     role: 'button',
@@ -76,7 +76,7 @@ function clickableProps(onClick?: () => void) {
 }
 
 /** HP, MP and Divinity, worked out from the stats (with the amulet's points added). */
-function Pools({ adventurer }: { adventurer: Adventurer }) {
+const Pools = ({ adventurer }: { adventurer: Adventurer }) => {
   const stats = statsWithAmulet(adventurer)
   return (
     <dl className="pools">
@@ -87,7 +87,7 @@ function Pools({ adventurer }: { adventurer: Adventurer }) {
   )
 }
 
-function Pool({ label, value }: { label: string; value: number }) {
+const Pool = ({ label, value }: { label: string; value: number }) => {
   return (
     <div className="pool">
       <dt>{label}</dt>
@@ -100,7 +100,7 @@ function Pool({ label, value }: { label: string; value: number }) {
  * The six stats in a small grid. Hovering a stat shows what it does.
  * Points from their amulet show after the stat in teal, like "3 +2".
  */
-function StatGrid({ adventurer }: { adventurer: Adventurer }) {
+const StatGrid = ({ adventurer }: { adventurer: Adventurer }) => {
   const fromAmulet = amuletStatBonus(adventurer)
   return (
     <dl className="stat-grid">
@@ -122,7 +122,7 @@ function StatGrid({ adventurer }: { adventurer: Adventurer }) {
  * weapon in hand), the same figure as on the battle board, playing its idle loop.
  * Hovering it names the weapon and armor.
  */
-function HeroInGear({ adventurer }: { adventurer: Adventurer }) {
+const HeroInGear = ({ adventurer }: { adventurer: Adventurer }) => {
   const label = `Weapon: ${nameOrNone(adventurer.gear.weapon)}, armor: ${nameOrNone(adventurer.gear.armor)}`
   return (
     <span className="hero-figure" role="img" aria-label={label} title={label}>
@@ -132,7 +132,7 @@ function HeroInGear({ adventurer }: { adventurer: Adventurer }) {
 }
 
 /** Skill and attribute points waiting to be spent. Shown only when there are some. */
-function UnspentPoints({ adventurer }: { adventurer: Adventurer }) {
+const UnspentPoints = ({ adventurer }: { adventurer: Adventurer }) => {
   if (adventurer.skillPoints === 0 && adventurer.attributePoints === 0) return null
   return (
     <p className="adventurer-points">
@@ -142,7 +142,7 @@ function UnspentPoints({ adventurer }: { adventurer: Adventurer }) {
 }
 
 /** What they're wearing, who they follow and what they've learned. Hidden until there's something to show (new recruits have none). */
-function GearAndDeity({ adventurer }: { adventurer: Adventurer }) {
+const GearAndDeity = ({ adventurer }: { adventurer: Adventurer }) => {
   const { weapon, armor } = adventurer.gear
   const amulet = wornAmulet(adventurer)
   if (!weapon && !armor && !amulet && !adventurer.deity && adventurer.spells.length === 0) return null
@@ -162,6 +162,6 @@ function GearAndDeity({ adventurer }: { adventurer: Adventurer }) {
 }
 
 /** An item's name, or "none" for an empty slot. */
-function nameOrNone(item: GearId | null): string {
+const nameOrNone = (item: GearId | null): string => {
   return item ? gearInfo(item).name : 'none'
 }

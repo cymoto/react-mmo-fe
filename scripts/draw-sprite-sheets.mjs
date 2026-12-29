@@ -66,7 +66,7 @@ const OUT_DIR = join(HERE, '..', 'public', 'art', 'sprites')
 // ---------------------------------------------------------------------------
 
 /** Every module in scripts/sprites/<folder>/, sorted by file name. Each exports `id` and `draw`. */
-async function layersIn(folder) {
+const layersIn = async (folder) => {
   const dir = join(HERE, 'sprites', folder)
   const files = readdirSync(dir).filter((name) => name.endsWith('.mjs')).sort()
   return Promise.all(files.map((name) => import(pathToFileURL(join(dir, name)).href)))
@@ -77,7 +77,7 @@ async function layersIn(folder) {
 // ---------------------------------------------------------------------------
 
 /** One frame: a fresh canvas, drawn on, outlined. */
-function frame(draw, pose, row) {
+const frame = (draw, pose, row) => {
   const canvas = new Canvas(FRAME, FRAME)
   draw(canvas, pose, row)
   canvas.outline()
@@ -88,7 +88,7 @@ function frame(draw, pose, row) {
  * A whole sheet: every row's frames, laid out in a grid. `mirror` flips each frame (for enemies, who face left).
  * Rows not in `drawnRows` are left empty (a sword sheet has no shooting frames), but keep their place in the grid.
  */
-function sheet(rows, posesFor, draw, mirror = false, drawnRows = rows) {
+const sheet = (rows, posesFor, draw, mirror = false, drawnRows = rows) => {
   const big = new Canvas(FRAME * FRAMES_PER_ROW, FRAME * rows.length)
   rows.forEach((row, r) => {
     if (!drawnRows.includes(row)) return
@@ -111,7 +111,7 @@ function sheet(rows, posesFor, draw, mirror = false, drawnRows = rows) {
  * no outline is added, since glows and sparks shouldn't have one (a module
  * outlines itself when it wants one, like the arrow).
  */
-function effectSheet(effect) {
+const effectSheet = (effect) => {
   const big = new Canvas(effect.size * effect.frames, effect.size)
   for (let f = 0; f < effect.frames; f++) {
     const one = new Canvas(effect.size, effect.size)
@@ -122,17 +122,17 @@ function effectSheet(effect) {
 }
 
 /** An enemy sheet's rows: the usual idle and attack, then any extra rows its module draws (like the dragon's "breathe"). */
-function enemyRowsOf(layer) {
+const enemyRowsOf = (layer) => {
   return [...ENEMY_ROWS, ...extraRowsOf(layer)]
 }
 
 /** The rows an enemy module draws beyond idle and attack, in the order it lists them. */
-function extraRowsOf(layer) {
+const extraRowsOf = (layer) => {
   return Object.keys(layer.rows).filter((row) => !ENEMY_ROWS.includes(row))
 }
 
 /** Each enemy with extra rows, and those rows, like { dragon: ['breathe'] }. Enemies with none are left out. */
-function enemyExtraRows(enemies) {
+const enemyExtraRows = (enemies) => {
   return Object.fromEntries(enemies.filter((layer) => extraRowsOf(layer).length > 0).map((layer) => [layer.id, extraRowsOf(layer)]))
 }
 
@@ -141,17 +141,17 @@ function enemyExtraRows(enemies) {
 // ---------------------------------------------------------------------------
 
 /** Every hero body sheet: { id: 'male-pale', draw }, one per gender and skin tone. */
-function heroBodies() {
+const heroBodies = () => {
   return HERO_GENDERS.flatMap((gender) => Object.keys(SKIN_TONES).map((skin) => ({ id: heroBodyId(gender, skin), draw: heroBodyDrawer(gender, skin) })))
 }
 
 /** Every hair sheet: { id: 'bob-teal', draw }, one per style and color. */
-function hairSheets() {
+const hairSheets = () => {
   return Object.keys(HAIR_STYLES).flatMap((style) => Object.keys(HAIR_COLORS).map((color) => ({ id: hairId(style, color), draw: hairDrawer(style, color) })))
 }
 
 /** The armor a hero can wear (each file with `forHeroes`), drawn with no helmet, hood or face cover. */
-function heroArmorOf(armor) {
+const heroArmorOf = (armor) => {
   return armor.filter((layer) => layer.forHeroes).map((layer) => ({ id: layer.id, draw: (c, pose, row) => layer.draw(c, pose, row, { headCover: false }) }))
 }
 
@@ -163,7 +163,7 @@ function heroArmorOf(armor) {
 const UPPER_TIERS = TIER_IDS.filter((tier) => tier !== PLAIN_TIER)
 
 /** True for an item drawn in every tier (all but one with `tiered = false`, the Copper-only club). */
-function isTiered(layer) {
+const isTiered = (layer) => {
   return layer.tiered !== false
 }
 
@@ -172,25 +172,25 @@ function isTiered(layer) {
  * above Copper. `draw(canvas, pose, row)` draws the layer in that tier; `extra` is any other
  * option the layer's draw needs (the hero armor's headCover: false).
  */
-function tierVersions(layers, extra = {}) {
+const tierVersions = (layers, extra = {}) => {
   return layers.filter(isTiered).flatMap((layer) =>
     UPPER_TIERS.map((tier) => ({ layer, id: tieredName(layer.id, tier), tier, draw: (c, pose, row) => layer.draw(c, pose, row, { ...extra, tier }) })),
   )
 }
 
 /** The weapon sheets in every tier above Copper, as { id ("dagger@sapphire"), tier, canvas }. */
-function tieredWeaponSheets(weapons, heroPoses) {
+const tieredWeaponSheets = (weapons, heroPoses) => {
   return tierVersions(weapons).map(({ layer, id, tier, draw }) => ({ id, tier, canvas: sheet(ROWS, heroPoses, draw, false, weaponRows(layer.attackRow)) }))
 }
 
 /** The hero armor sheets (no head cover) in every tier above Copper, as { id ("plate-armor@sapphire"), tier, canvas }. */
-function tieredHeroArmorSheets(armor, heroPoses) {
+const tieredHeroArmorSheets = (armor, heroPoses) => {
   const forHeroes = armor.filter((layer) => layer.forHeroes)
   return tierVersions(forHeroes, { headCover: false }).map(({ id, tier, draw }) => ({ id, tier, canvas: sheet(ROWS, heroPoses, draw) }))
 }
 
 /** What the game needs to know to cut the sheets into frames, and which sheets there are. */
-function layout(armor, weapons, enemies, effects, looks) {
+const layout = (armor, weapons, enemies, effects, looks) => {
   return {
     frame: FRAME,
     framesPerRow: FRAMES_PER_ROW,
@@ -224,7 +224,7 @@ function layout(armor, weapons, enemies, effects, looks) {
 const HERO_LOOK_FOLDERS = { bodies: 'body', hair: 'hair', heroArmor: 'hero-armor' }
 
 /** Reads every layer module, draws every sheet, writes them all with layout.json, and hands back what it drew. */
-async function drawEverything() {
+const drawEverything = async () => {
   const [armor, weapons, enemies, effects] = await Promise.all([layersIn('armor'), layersIn('weapons'), layersIn('enemies'), layersIn('effects')])
   const looks = { bodies: heroBodies(), hair: hairSheets(), heroArmor: heroArmorOf(armor) }
   const sheets = drawSheets(armor, weapons, enemies, effects, looks)
@@ -234,7 +234,7 @@ async function drawEverything() {
 }
 
 /** Every sheet as a canvas, by kind: { body, armor: { id: canvas }, ..., tieredWeapons: [{ id, tier, canvas }] }. */
-function drawSheets(armor, weapons, enemies, effects, looks) {
+const drawSheets = (armor, weapons, enemies, effects, looks) => {
   const heroPoses = (row) => POSES[row]
   const heroSheets = (list) => Object.fromEntries(list.map(({ id, draw }) => [id, sheet(ROWS, heroPoses, draw)]))
   return {
@@ -252,13 +252,13 @@ function drawSheets(armor, weapons, enemies, effects, looks) {
 }
 
 /** Writes one sheet as public/art/sprites/<folder>/<id>.png. */
-function writeSheet(folder, id, canvas) {
+const writeSheet = (folder, id, canvas) => {
   mkdirSync(join(OUT_DIR, folder), { recursive: true })
   writeFileSync(join(OUT_DIR, folder, `${id}.png`), toPng(canvas.pixels))
 }
 
 /** Writes every sheet drawSheets made into its folder. */
-function writeSheets(sheets) {
+const writeSheets = (sheets) => {
   writeSheet('.', 'body', sheets.body)
   for (const kind of ['armor', 'weapons', 'enemies', 'effects']) for (const [id, canvas] of Object.entries(sheets[kind])) writeSheet(kind, id, canvas)
   // The hero look folders are wiped first, so a removed style or color leaves no old sheet behind.

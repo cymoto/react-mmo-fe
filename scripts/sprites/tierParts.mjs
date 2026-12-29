@@ -17,22 +17,22 @@ import { material } from './frame.mjs'
 export const PLAIN_TIER = 'copper'
 
 /** The tier in a draw call's options (Copper when there's none). */
-export function tierOf(options) {
+export const tierOf = (options) => {
   return options?.tier ?? PLAIN_TIER
 }
 
 /** The shaded colours for this tier's tips, edges and rims: { base, light, shade, edge }. */
-export function edgeMaterial(tier) {
+export const edgeMaterial = (tier) => {
   return tierMaterial(tier)
 }
 
 /** The colour of the small gems set into the metal on a gem tier, or null on a metal tier (Copper to Gold). */
-export function gemColor(tier) {
+export const gemColor = (tier) => {
   return isGemTier(tier) ? TIER_COLORS[tier] : null
 }
 
 /** The gem's colour as a material (for a gem drawn as a little shape, like a clasp), or `fallback` on a metal tier. */
-export function gemMaterial(tier, fallback) {
+export const gemMaterial = (tier, fallback) => {
   const color = gemColor(tier)
   return color ? material(color) : fallback
 }
@@ -41,7 +41,7 @@ export function gemMaterial(tier, fallback) {
  * Sets one-pixel gems at `points` (rounded to whole pixels), only on gem tiers.
  * Each gem is the gem's colour; nothing is drawn on Copper to Gold.
  */
-export function setGems(canvas, points, tier) {
+export const setGems = (canvas, points, tier) => {
   const color = gemColor(tier)
   if (!color) return
   canvas.dots(points.map(([x, y]) => [Math.round(x), Math.round(y)]), color)
@@ -51,7 +51,7 @@ export function setGems(canvas, points, tier) {
  * A one-pixel line in one colour from one point to another (a cutting edge,
  * a rim). It steps in half pixels so a slanted line has no gaps.
  */
-export function edgeLine(canvas, [x0, y0], [x1, y1], color) {
+export const edgeLine = (canvas, [x0, y0], [x1, y1], color) => {
   const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2) || 1
   for (let i = 0; i <= steps; i++) canvas.set(Math.round(x0 + ((x1 - x0) * i) / steps), Math.round(y0 + ((y1 - y0) * i) / steps), color)
 }

@@ -16,7 +16,7 @@ import { findVillage, replaceVillage } from '../worldMap'
 import { pay } from '../../economy/wallet'
 
 /** Hires one troop: pays its price, and the troop waits at home in the village. */
-export function buyTroop(state: GameState, action: BuyTroopAction): GameState {
+export const buyTroop = (state: GameState, action: BuyTroopAction): GameState => {
   const kind = action.troop
   if (!isTroopKind(kind) || canBuyTroop(state, action.village, kind) !== null) return state
   // canBuyTroop said yes, so the village is there.
@@ -26,7 +26,7 @@ export function buyTroop(state: GameState, action: BuyTroopAction): GameState {
 }
 
 /** Upgrades the garrison by one level and pays for it. */
-export function upgradeGarrison(state: GameState, action: UpgradeGarrisonAction): GameState {
+export const upgradeGarrison = (state: GameState, action: UpgradeGarrisonAction): GameState => {
   if (canUpgradeGarrison(state, action.village) !== null) return state
   const village = findVillage(state.map, action.village)!
   // canUpgradeGarrison said yes, so there is a next level and it has a price.
@@ -35,7 +35,7 @@ export function upgradeGarrison(state: GameState, action: UpgradeGarrisonAction)
 }
 
 /** Sets how many of one troop ride with each convoy: a whole number from 0 up to the garrison's cap. */
-export function setEscort(state: GameState, action: SetEscortAction): GameState {
+export const setEscort = (state: GameState, action: SetEscortAction): GameState => {
   const village = findVillage(state.map, action.village)
   if (!village || !hasGarrison(village) || !isTroopKind(action.troop)) return state
   // The count comes from outside the rules, so it's read as a whole number from 0 up, and no more than the garrison can hold.
@@ -44,6 +44,6 @@ export function setEscort(state: GameState, action: SetEscortAction): GameState 
 }
 
 /** The state with this village swapped in for its old copy. */
-function withVillage(state: GameState, village: Village): GameState {
+const withVillage = (state: GameState, village: Village): GameState => {
   return { ...state, map: replaceVillage(state.map, village) }
 }

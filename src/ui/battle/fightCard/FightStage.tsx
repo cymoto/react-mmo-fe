@@ -45,7 +45,7 @@ interface FightStageProps {
 }
 
 /** The card itself: background, the one acting on the left, the ones affected (children) on the right, and what goes under them. */
-export function FightStage({ battle, actor, attackRow, title, terrain, controls, children, below, actorLabel, stayPut = false, actorKey = 0, onPress, smash = false }: FightStageProps) {
+export const FightStage = ({ battle, actor, attackRow, title, terrain, controls, children, below, actorLabel, stayPut = false, actorKey = 0, onPress, smash = false }: FightStageProps) => {
   // The jump, and the one acting's attack row (played once over it), follow the fight speed setting (see settings.tsx).
   const time = useFightTime()
   const jumpMs = JUMP_MS * time
@@ -72,7 +72,7 @@ export function FightStage({ battle, actor, attackRow, title, terrain, controls,
  * is too), so a right-click doesn't count. Pointer-down fires the moment a mouse button or finger
  * goes down (a click waits for it to come back up), which matters for timing.
  */
-function mainButtonOnly(press: () => void) {
+const mainButtonOnly = (press: () => void) => {
   return (event: PointerEvent) => event.button === 0 && press()
 }
 
@@ -100,7 +100,7 @@ interface FighterProps {
  * the other side (see facesWrongWay in fightCardLook.ts). The classes fighter-attacker and fighter-defender are how
  * SceneEffect.tsx finds where the fighters stand, so they must stay.
  */
-export function Fighter({ battle, unit, role, controls, label, row, durationMs, stayPut = false, overlay, style, smash = false }: FighterProps) {
+export const Fighter = ({ battle, unit, role, controls, label, row, durationMs, stayPut = false, overlay, style, smash = false }: FighterProps) => {
   return (
     <div className={fighterClass(role, stayPut, smash)} style={style}>
       <div className={fighterBodyClass(role, unit)}>

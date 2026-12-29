@@ -25,7 +25,7 @@ export const forHeroes = true
 // The same colours as its still picture (scripts/draw-armor-art.mjs).
 const LOOK = look('#7a5234', '#4a3020')
 
-export function draw(canvas, pose, row, options = {}) {
+export const draw = (canvas, pose, row, options = {}) => {
   const { headCover = true } = options
   const tier = tierOf(options)
   drawSuit(canvas, pose, LOOK, {
@@ -44,7 +44,7 @@ export function draw(canvas, pose, row, options = {}) {
 }
 
 /** A dark seam down the chest, a thin belt (its buckle in the tier's colour), and a seam stitch at each knee. */
-function seams(canvas, pose, tier) {
+const seams = (canvas, pose, tier) => {
   const b = pose.bob
   canvas.rect(24, 23 + b, 24, 31 + b, { ...LOOK.main, base: LOOK.main.shade, light: LOOK.main.shade }, { edge: false })
   belt(canvas, b, LOOK.trim, buckleIn(tier, LOOK.main, { cloth: true }))
@@ -53,14 +53,14 @@ function seams(canvas, pose, tier) {
 }
 
 /** A small clasp on the front of the neck wrap, from Bronze up: two pixels of the tier's metal, one a gem on gem tiers. */
-function neckClasp(canvas, [hx, hy], tier) {
+const neckClasp = (canvas, [hx, hy], tier) => {
   if (isPlainCloth(tier)) return
   canvas.dots([[hx + 3, hy + 9], [hx + 4, hy + 9]], buckleIn(tier, LOOK.trim).light)
   setGems(canvas, [[hx + 3, hy + 9]], tier)
 }
 
 /** One dark pixel at each knee (halfway between hip and foot), where the suit's seams cross. */
-function kneeSeams(canvas, pose) {
+const kneeSeams = (canvas, pose) => {
   const j = joints(pose)
   for (const [hip, foot] of [[j.backHip, pose.feet[1]], [j.frontHip, pose.feet[0]]]) {
     canvas.dots([[Math.round((hip[0] + foot[0]) / 2 + 1), Math.round((hip[1] + foot[1]) / 2)]], LOOK.trim.base)

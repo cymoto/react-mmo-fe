@@ -29,7 +29,7 @@ const GROUND = 45
  * - squint: true when it scrunches its eyes (squashing down to spring).
  * - splat: true on the hit frame, when goo flies off the front.
  */
-function blob(x, width, height, { lift = 0, squint = false, splat = false } = {}) {
+const blob = (x, width, height, { lift = 0, squint = false, splat = false } = {}) => {
   return { x, width, height, lift, squint, splat }
 }
 
@@ -48,7 +48,7 @@ const POUNCE = [
 
 export const rows = { idle: IDLE, attack: POUNCE }
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   const bottom = GROUND - pose.lift
   const top = bottom - pose.height
   goo(canvas, pose, bottom)
@@ -61,7 +61,7 @@ export function draw(canvas, pose) {
  * The blob itself, as one shape so no line shows inside it: a round dome on
  * top that flares out a little at the bottom, like goo sagging. Then two drips.
  */
-function goo(canvas, { x, width, height }, bottom) {
+const goo = (canvas, { x, width, height }, bottom) => {
   const middle = bottom - height * 0.45
   const dome = []
   for (let i = 0; i <= 16; i++) {
@@ -73,7 +73,7 @@ function goo(canvas, { x, width, height }, bottom) {
 }
 
 /** Two big eyes looking right (or squeezed shut) and a wide dark mouth. */
-function face(canvas, { x, width, height, squint }, top) {
+const face = (canvas, { x, width, height, squint }, top) => {
   const eyeY = top + Math.max(4, height * 0.32)
   const gap = Math.min(5, width * 0.4)
   for (const ex of [x - gap + 1, x + gap + 1]) {
@@ -90,7 +90,7 @@ function face(canvas, { x, width, height, squint }, top) {
 }
 
 /** Blobs of goo flying off the front and a splash at the ground on the hit frame. */
-function splatter(canvas, { x, width }, bottom) {
+const splatter = (canvas, { x, width }, bottom) => {
   const front = x + width
   for (const [dx, dy, r] of [[1, -12, 1.5], [3, -7, 1.3], [0, -17, 1.2], [3, -2, 1.5]]) canvas.ellipse(front + dx, bottom + dy, r, r, SLIME, { edge: false })
   canvas.dots([[front + 1, bottom - 13], [front + 3, bottom - 8]], SHINE.base)

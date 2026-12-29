@@ -49,7 +49,7 @@ const CAST = [
 
 export const rows = { idle: IDLE, attack: CAST }
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   const j = joints(pose)
   sleeve(canvas, j.backShoulder, pose.back, FOLD)
   robe(canvas, pose)
@@ -61,7 +61,7 @@ export function draw(canvas, pose) {
 }
 
 /** The long robe from the shoulders to the ground, with two darker folds and bony toes. */
-function robe(canvas, pose) {
+const robe = (canvas, pose) => {
   const b = pose.bob
   for (const [x, y] of pose.feet) canvas.rect(x - 1, y - 1, x + 3, y, BONE)
   canvas.polygon([[18, 21 + b], [29, 21 + b], [33, 44], [15, 44]], ROBE)
@@ -72,7 +72,7 @@ function robe(canvas, pose) {
  * The hat: a round hood around a dark face with two glowing eyes, a light
  * brim, and a tall cone that bends back at the tip.
  */
-function pointedHat(canvas, [x, y]) {
+const pointedHat = (canvas, [x, y]) => {
   canvas.ellipse(x, y + 1, 7.5, 7, ROBE)
   canvas.ellipse(x + 1.5, y + 2, 4.5, 4, FACE, { edge: false })
   canvas.dots([[x, y + 1], [x + 3, y + 1]], EYE_GLOW)
@@ -81,13 +81,13 @@ function pointedHat(canvas, [x, y]) {
 }
 
 /** A wide sleeve from the shoulder to the hand, with a bony hand poking out. */
-function sleeve(canvas, shoulder, hand, cloth) {
+const sleeve = (canvas, shoulder, hand, cloth) => {
   canvas.line(shoulder, hand, 4.5, cloth)
   canvas.ellipse(hand[0], hand[1], 1.8, 1.8, BONE, { edge: false })
 }
 
 /** The ice staff: held near its middle, a pale shaft with a diamond of ice on top, glowing when it casts. */
-function iceStaff(canvas, pose) {
+const iceStaff = (canvas, pose) => {
   const { at } = weaponAxis(pose.front, pose.aim)
   canvas.line(at(-14), at(8), 2.2, STAFF, { edge: false })
   const middle = at(11)
@@ -98,7 +98,7 @@ function iceStaff(canvas, pose) {
 }
 
 /** A pale glow just around the crystal, and a ring of sparkles `size` pixels further out. */
-function frostHalo(canvas, [x, y], size) {
+const frostHalo = (canvas, [x, y], size) => {
   canvas.ellipse(x, y, 5.5, 5.5, ICE_LIGHT, { edge: false, flat: true })
   for (let i = 0; i < 10; i++) {
     const angle = (Math.PI * 2 * i) / 10
@@ -107,7 +107,7 @@ function frostHalo(canvas, [x, y], size) {
 }
 
 /** Little flecks of frost being drawn in toward the crystal. */
-function frostGathering(canvas, [x, y], size) {
+const frostGathering = (canvas, [x, y], size) => {
   const reach = size + 8
   for (let i = 0; i < 5; i++) {
     const angle = (Math.PI * 2 * i) / 5 + size * 0.4
@@ -116,13 +116,13 @@ function frostGathering(canvas, [x, y], size) {
 }
 
 /** The ice bolt: a pointed shard of ice flying right, with a frosty trail behind it. */
-function iceBolt(canvas, [x, y], trail) {
+const iceBolt = (canvas, [x, y], trail) => {
   for (let i = 1; i <= trail; i++) canvas.dots([[x - 4 - i, y + (i % 2 === 0 ? -1 : 1)]], FROST)
   canvas.polygon([[x - 5, y - 2], [x + 2, y], [x - 5, y + 2], [x - 3, y]], ICE)
   canvas.dots([[x - 3, y - 1], [x - 1, y]], FROST)
 }
 
 /** A tiny snowflake: a plus sign of frost. */
-function snowflake(canvas, [x, y]) {
+const snowflake = (canvas, [x, y]) => {
   canvas.dots([[x, y], [x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]], FROST)
 }

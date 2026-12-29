@@ -15,7 +15,7 @@ export const id = 'automaton_rifleman'
 
 export const rows = { idle: withRoll(riflemanRows.idle), attack: withRoll(riflemanRows.attack, false) }
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   drawAutomaton(canvas, pose, {
     onHead: (c, j) => drawAntenna(c, j.head),
     inFront: (c) => {
@@ -30,7 +30,7 @@ export function draw(canvas, pose) {
 }
 
 /** A thin steel antenna leaning back from the dome, with a glowing red bulb on its tip. */
-function drawAntenna(canvas, [hx, hy]) {
+const drawAntenna = (canvas, [hx, hy]) => {
   canvas.line([hx - 2, hy - 6], [hx - 5, hy - 12], 1, STEEL, { edge: false })
   canvas.dots([[hx - 5, hy - 13], [hx - 6, hy - 13], [hx - 5, hy - 12]], '#f87171')
 }

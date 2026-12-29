@@ -14,7 +14,7 @@ import type { Game } from '../useGame'
  * button. A bought amulet waits in the amulet stash; you choose its stats when you
  * put it on someone in the Barracks.
  */
-export function AmuletsForSale({ game }: { game: Game }) {
+export const AmuletsForSale = ({ game }: { game: Game }) => {
   return (
     <>
       {AMULET_KINDS.map((kind) => (
@@ -32,7 +32,7 @@ export function AmuletsForSale({ game }: { game: Game }) {
 }
 
 /** One amulet tier for sale. Its Buy button is greyed out when you can't pay. */
-function AmuletForSale({ tier, game }: { tier: AmuletTier; game: Game }) {
+const AmuletForSale = ({ tier, game }: { tier: AmuletTier; game: Game }) => {
   const price = amuletPrice(tier)
   const { owned, equipped } = amuletCounts(game.state, tier)
   const affordable = canAfford(game.state, price)

@@ -15,10 +15,10 @@ const skeleton = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Skeleton', kind:
 const dice = () => new SeededDice(5)
 
 /** What the screen would send for a fast cast with a perfect stop, or a slow one just inside the zone. */
-function perfectCast(battle: Parameters<typeof incantationFor>[0], spell: Parameters<typeof incantationFor>[2]) {
+const perfectCast = (battle: Parameters<typeof incantationFor>[0], spell: Parameters<typeof incantationFor>[2]) => {
   return { typingSeconds: incantationLetters(incantationFor(battle, 'a1', spell)) / FAST_LETTERS_PER_SECOND, timerMiss: 0, mistyped: false }
 }
-function sloppyCast(battle: Parameters<typeof incantationFor>[0], spell: Parameters<typeof incantationFor>[2]) {
+const sloppyCast = (battle: Parameters<typeof incantationFor>[0], spell: Parameters<typeof incantationFor>[2]) => {
   return { typingSeconds: incantationLetters(incantationFor(battle, 'a1', spell)) / SLOW_LETTERS_PER_SECOND, timerMiss: 0.0999, mistyped: false }
 }
 const mistyped = { typingSeconds: 3, timerMiss: 0, mistyped: true }

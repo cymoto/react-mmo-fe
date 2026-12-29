@@ -12,7 +12,7 @@ import { CarriedAmounts, StoredAmounts } from '../../map/HeldAmounts'
 import { TroopCountIcons } from '../../shared/TroopPicture'
 import type { Game } from '../../useGame'
 
-export function FightLetterCard({ letter, game }: { letter: FightLetter; game: Game }) {
+export const FightLetterCard = ({ letter, game }: { letter: FightLetter; game: Game }) => {
   const { state, send } = game
   const fight = findFight(state.fights, letter.fight)
   // A letter whose fight is gone would be cleared by the rules; draw nothing just in case.
@@ -37,12 +37,12 @@ export function FightLetterCard({ letter, game }: { letter: FightLetter; game: G
 }
 
 /** What's lost if the fight is lost: the convoy's load for an ambush, the village's stores for a defense. */
-function Stakes({ fight, game }: { fight: Fight; game: Game }) {
+const Stakes = ({ fight, game }: { fight: Fight; game: Game }) => {
   return fight.kind === 'ambush' ? <AmbushStakes fight={fight} game={game} /> : <DefenseStakes fight={fight} game={game} />
 }
 
 /** An ambush: the convoy waits on the road, and losing gives its load to the raiders. */
-function AmbushStakes({ fight, game }: { fight: Fight; game: Game }) {
+const AmbushStakes = ({ fight, game }: { fight: Fight; game: Game }) => {
   const convoy = game.state.map.convoys.find((each) => each.id === fight.convoy)
   return (
     <p className="shop-detail">
@@ -53,7 +53,7 @@ function AmbushStakes({ fight, game }: { fight: Fight; game: Game }) {
 }
 
 /** A village under attack: its troops at home join in, and losing empties its stores. */
-function DefenseStakes({ fight, game }: { fight: Fight; game: Game }) {
+const DefenseStakes = ({ fight, game }: { fight: Fight; game: Game }) => {
   const village = findVillage(game.state.map, fight.village)
   return (
     <p className="shop-detail">

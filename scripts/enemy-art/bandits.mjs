@@ -9,7 +9,7 @@ const SKIN = material('#d9a47a')
 const LEATHER = material('#7a4a2c')
 
 /** A bandit's body: a head with a dark cloth mask over the mouth, a tunic with a belt, legs and boots. */
-function banditBody(canvas, tunicColor) {
+const banditBody = (canvas, tunicColor) => {
   const tunic = material(tunicColor)
   for (const x of [15, 21]) canvas.line([x, 27], [x + (x < 18 ? -1 : 1), 33], 3, material('#3b3328'))
   canvas.rect(11, 33, 16, 35, LEATHER)
@@ -27,7 +27,7 @@ function banditBody(canvas, tunicColor) {
 }
 
 /** A plain bandit with a brown hood, then what makes each kind different. */
-function bandit(tunicColor, headgear) {
+const bandit = (tunicColor, headgear) => {
   return (canvas) => {
     banditBody(canvas, tunicColor)
     headgear(canvas)
@@ -35,7 +35,7 @@ function bandit(tunicColor, headgear) {
 }
 
 /** A hood pulled up over the head. */
-function banditHood(color) {
+const banditHood = (color) => {
   return (canvas) => {
     const hood = material(color)
     canvas.polygon([[12, 9], [13, 3], [18, 1], [23, 3], [24, 9], [22, 6], [18, 4], [14, 6]], hood)
@@ -44,7 +44,7 @@ function banditHood(color) {
 }
 
 /** A floppy wide-brimmed hat, for the musketeer. */
-function slouchHat(canvas) {
+const slouchHat = (canvas) => {
   const felt = material('#4a3b2a')
   canvas.ellipse(18, 4, 5, 3, felt)
   canvas.rect(9, 5, 27, 6, felt)
@@ -52,7 +52,7 @@ function slouchHat(canvas) {
 }
 
 /** An iron cap and a chain mail shirt over the tunic, for the brute. */
-function bruteMail(canvas) {
+const bruteMail = (canvas) => {
   canvas.polygon([[12, 15], [24, 15], [25, 23], [11, 23]], IRON)
   for (let y = 17; y <= 21; y += 2) for (let x = 13; x <= 23; x += 2) canvas.dots([[x, y]], DARK_IRON.base)
   canvas.ellipse(18, 4.5, 6, 3.5, DARK_IRON)
@@ -60,7 +60,7 @@ function bruteMail(canvas) {
 }
 
 /** A bandana tied over the head, its tails hanging behind, for the pirates on deck. */
-function pirateBandana(color) {
+const pirateBandana = (color) => {
   return (canvas) => {
     const cloth = material(color)
     canvas.ellipse(18, 5, 6, 3.5, cloth)
@@ -69,7 +69,7 @@ function pirateBandana(color) {
 }
 
 /** Blue stripes across a deckhand's white shirt. */
-function shirtStripes(canvas) {
+const shirtStripes = (canvas) => {
   for (const y of [17, 20, 26]) canvas.rect(12, y, 24, y, material('#2f4f86'), { edge: false })
 }
 

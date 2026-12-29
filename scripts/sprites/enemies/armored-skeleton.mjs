@@ -27,6 +27,24 @@ const GOLD = material('#e2b848')
 const STEEL = material('#c4cad8')
 const AXE_NECK = material('#62656c')
 
+/** The back hand grips the haft a little below the front hand. */
+const withBackHand = (pose) => {
+  const { at } = weaponAxis(pose.front, pose.aim)
+  return { ...pose, back: at(-5).map(Math.round) }
+}
+
+/**
+ * A way to place points on a held weapon. `at(t, s)` is the point `t` pixels
+ * along the weapon (the way the pose aims) from the hand and `s` pixels to the
+ * side of it. Drawing in these "along / sideways" numbers means the weapon
+ * turns with the arm without any rotating of pictures.
+ */
+export const weaponAxis = (hand, aim) => {
+  const length = Math.hypot(aim[0], aim[1]) || 1
+  const [dx, dy] = [aim[0] / length, aim[1] / length]
+  return { at: (t, s = 0) => [hand[0] + dx * t - dy * s, hand[1] + dy * t + dx * s], dir: [dx, dy] }
+}
+
 /** Standing still, holding the axe upright in front of it. */
 const IDLE = POSES.idle.map((pose) => withBackHand({ ...pose, aim: [0.3, -1] }))
 
@@ -44,7 +62,7 @@ const CHOP = [
 
 export const rows = { idle: IDLE, attack: CHOP }
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   const j = joints(pose)
   boneLimb(canvas, j.backHip, pose.feet[1], DARK_BONE)
   boot(canvas, pose.feet[1], DARK_IRON)
@@ -68,7 +86,7 @@ export function draw(canvas, pose) {
 // ---------------------------------------------------------------------------
 
 /** A thin bone from one joint to the next, with a knob (elbow or knee) in the middle. */
-export function boneLimb(canvas, from, to, bone, width = 2.5) {
+export const boneLimb = (canvas, from, to, bone, width = 2.5) => {
   const middle = bend(from, to, [0, 0])
   canvas.line(from, middle, width, bone)
   canvas.line(middle, to, width, bone)
@@ -76,14 +94,14 @@ export function boneLimb(canvas, from, to, bone, width = 2.5) {
 }
 
 /** The spine, three ribs and the pelvis, sinking by `bob` when the pose breathes. */
-export function ribcage(canvas, bob, bone) {
+export const ribcage = (canvas, bob, bone) => {
   canvas.rect(23, 23 + bob, 24, 34 + bob, bone)
   for (const y of [24, 27, 30]) canvas.rect(19, y + bob, 28, y + 1 + bob, bone)
   canvas.rect(20, 33 + bob, 27, 35 + bob, bone)
 }
 
 /** A skull at the head point: dark eye holes with a red glow and a row of teeth. `size` scales it. */
-export function skull(canvas, [hx, hy], bone, size = 1) {
+export const skull = (canvas, [hx, hy], bone, size = 1) => {
   canvas.ellipse(hx, hy, 8 * size, 7.5 * size, bone)
   const gap = Math.round(3 * size)
   for (const x of [hx + gap - 1, hx - gap - 1]) {
@@ -93,36 +111,18 @@ export function skull(canvas, [hx, hy], bone, size = 1) {
   canvas.rect(hx - 2, hy + Math.round(4 * size), hx + 4, hy + Math.round(5 * size), material(tint(bone.base, -0.3)))
 }
 
-/**
- * A way to place points on a held weapon. `at(t, s)` is the point `t` pixels
- * along the weapon (the way the pose aims) from the hand and `s` pixels to the
- * side of it. Drawing in these "along / sideways" numbers means the weapon
- * turns with the arm without any rotating of pictures.
- */
-export function weaponAxis(hand, aim) {
-  const length = Math.hypot(aim[0], aim[1]) || 1
-  const [dx, dy] = [aim[0] / length, aim[1] / length]
-  return { at: (t, s = 0) => [hand[0] + dx * t - dy * s, hand[1] + dy * t + dx * s], dir: [dx, dy] }
-}
-
 // ---------------------------------------------------------------------------
 // This enemy's own parts
 // ---------------------------------------------------------------------------
 
 /** The front arm with its shoulder plate. */
-function frontArm(canvas, j, pose) {
+const frontArm = (canvas, j, pose) => {
   boneLimb(canvas, j.frontShoulder, pose.front, BONE)
   pauldron(canvas, j.frontShoulder)
 }
 
-/** The back hand grips the haft a little below the front hand. */
-function withBackHand(pose) {
-  const { at } = weaponAxis(pose.front, pose.aim)
-  return { ...pose, back: at(-5).map(Math.round) }
-}
-
 /** An iron breastplate over the ribs, a belt, and a few rust spots. */
-function breastplate(canvas, bob) {
+const breastplate = (canvas, bob) => {
   canvas.polygon([[18, 22 + bob], [29, 22 + bob], [28, 33 + bob], [19, 33 + bob]], IRON)
   canvas.rect(19, 33 + bob, 28, 34 + bob, DARK_IRON)
   canvas.dots([[21, 26 + bob], [26, 30 + bob], [22, 31 + bob]], RUST)
@@ -130,13 +130,13 @@ function breastplate(canvas, bob) {
 }
 
 /** A round iron shoulder plate. */
-function pauldron(canvas, [x, y]) {
+const pauldron = (canvas, [x, y]) => {
   canvas.ellipse(x, y, 4, 3, DARK_IRON)
   canvas.dots([[x + 1, y + 1]], RUST)
 }
 
 /** A full iron helm with a dark eye slit, two red eyes and a crest down the middle. */
-function helm(canvas, [x, y]) {
+const helm = (canvas, [x, y]) => {
   canvas.ellipse(x, y, 8.5, 8, IRON)
   canvas.rect(x - 2, y - 1, x + 7, y, SOCKET, { edge: false })
   canvas.dots([[x + 1, y - 1], [x + 5, y - 1]], EYE_GLOW)
@@ -146,7 +146,7 @@ function helm(canvas, [x, y]) {
 }
 
 /** An iron boot on a foot. */
-function boot(canvas, [x, y], iron) {
+const boot = (canvas, [x, y], iron) => {
   canvas.rect(x - 2, y - 2, x + 3, y, iron)
 }
 
@@ -154,7 +154,7 @@ function boot(canvas, [x, y], iron) {
  * The great axe: a wooden haft with gold bands and a double crescent blade
  * at the far end, one crescent on each side of the haft.
  */
-function greatAxe(canvas, pose) {
+const greatAxe = (canvas, pose) => {
   const { at } = weaponAxis(pose.front, pose.aim)
   canvas.line(at(-8), at(15), 2.5, WOOD)
   for (const t of [-2, 6]) canvas.line(at(t), at(t + 1), 3, GOLD, { edge: false })
@@ -166,12 +166,12 @@ function greatAxe(canvas, pose) {
 }
 
 /** Where the axe head is, for the dust on the hit frame. */
-function axeHeadSpot(pose) {
+const axeHeadSpot = (pose) => {
   return weaponAxis(pose.front, pose.aim).at(14).map(Math.round)
 }
 
 /** A puff of dust and a few flying bits where the axe hits the ground. */
-function dustPuff(canvas, [x]) {
+const dustPuff = (canvas, [x]) => {
   const dust = material('#a8977a')
   canvas.ellipse(x - 4, 45, 3, 2, dust, { edge: false })
   canvas.ellipse(x + 3, 45, 3, 2, dust, { edge: false })

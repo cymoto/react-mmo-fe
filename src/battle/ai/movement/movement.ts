@@ -26,7 +26,7 @@ type TileTest = (tile: Tile) => boolean
  * the shortest walk. If there's no path at all, it just edges toward the
  * target around the walls.
  */
-export function tileToAttack(battle: Battle, unit: BattleUnit, target: BattleUnit, moveRange: number): Tile {
+export const tileToAttack = (battle: Battle, unit: BattleUnit, target: BattleUnit, moveRange: number): Tile => {
   const paths = walkablePaths(battle, unit, moveRange)
   const stepsUntilInReach = stepsToHit(battle, unit, target)
   const best = endOf(bestPath(paths, stepsUntilInReach))
@@ -39,14 +39,14 @@ export function tileToAttack(battle: Battle, unit: BattleUnit, target: BattleUni
  * from every adventurer, so melee fighters have a long walk to reach it.
  * If it can't hit the target this turn, it just walks closer like a charger.
  */
-export function tileToKite(battle: Battle, unit: BattleUnit, target: BattleUnit, moveRange: number): Tile {
+export const tileToKite = (battle: Battle, unit: BattleUnit, target: BattleUnit, moveRange: number): Tile => {
   const hitting = walkablePaths(battle, unit, moveRange).filter((path) => canHitFrom(battle.map, endOf(path), unit, target))
   if (hitting.length === 0) return tileToAttack(battle, unit, target, moveRange)
   return endOf(bestPath(hitting, furthestFromPlayers(battle)))
 }
 
 /** Fleeing: the tile furthest from every adventurer. */
-export function tileToFlee(battle: Battle, unit: BattleUnit, moveRange: number): Tile {
+export const tileToFlee = (battle: Battle, unit: BattleUnit, moveRange: number): Tile => {
   return endOf(bestPath(walkablePaths(battle, unit, moveRange), furthestFromPlayers(battle)))
 }
 
@@ -59,7 +59,7 @@ export function tileToFlee(battle: Battle, unit: BattleUnit, moveRange: number):
  * the ally, add up to the whole walk. If no such tile can be reached this
  * turn, the guardian walks as close to the ally as it can.
  */
-export function tileToGuard(battle: Battle, unit: BattleUnit, ally: BattleUnit, threat: BattleUnit, moveRange: number): Tile {
+export const tileToGuard = (battle: Battle, unit: BattleUnit, ally: BattleUnit, threat: BattleUnit, moveRange: number): Tile => {
   const fromAlly = stepCounter(battle, ally.tile)
   const isInTheWay = inTheWayTest(battle, threat, ally)
   const paths = walkablePaths(battle, unit, moveRange)
@@ -72,7 +72,7 @@ export function tileToGuard(battle: Battle, unit: BattleUnit, ally: BattleUnit, 
  * steps from `from` to the tile plus steps from the tile to `to` add up to
  * the whole walk. (Steps walk around walls, see stepCounter.)
  */
-function inTheWayTest(battle: Battle, from: BattleUnit, to: BattleUnit): TileTest {
+const inTheWayTest = (battle: Battle, from: BattleUnit, to: BattleUnit): TileTest => {
   const fromStart = stepCounter(battle, from.tile)
   const fromEnd = stepCounter(battle, to.tile)
   const wholeWalk = fromStart(to.tile)
@@ -84,6 +84,6 @@ function inTheWayTest(battle: Battle, from: BattleUnit, to: BattleUnit): TileTes
  * reached this turn, otherwise as close to it as possible. Once there, the
  * best tile is the one it already stands on, so it stays put.
  */
-export function tileToHold(battle: Battle, unit: BattleUnit, gap: Tile, moveRange: number): Tile {
+export const tileToHold = (battle: Battle, unit: BattleUnit, gap: Tile, moveRange: number): Tile => {
   return endOf(bestPath(walkablePaths(battle, unit, moveRange), stepCounter(battle, gap)))
 }

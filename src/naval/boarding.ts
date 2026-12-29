@@ -56,19 +56,19 @@ export interface Boarding {
 }
 
 /** The AI's rough odds that `boarders` riflemen take a ship defended by `defenders` riflemen (see the top of this file). */
-export function boardingChance(boarders: number, defenders: number): number {
+export const boardingChance = (boarders: number, defenders: number): number => {
   const chance = BOARDING_BASE_CHANCE + BOARDING_CHANCE_PER_RIFLEMAN * (boarders - defenders)
   return Math.min(BOARDING_MAX_CHANCE, Math.max(BOARDING_MIN_CHANCE, chance))
 }
 
 /** The other side's ships close enough to board (and the ship's riflemen are free to go). Never a wall cannon. */
-export function boardingTargets(battle: NavalBattle, ship: Ship): Ship[] {
+export const boardingTargets = (battle: NavalBattle, ship: Ship): Ship[] => {
   if (!canFireRifles(battle, ship)) return []
   return shipsOf(battle, opponentOf(ship.side)).filter((target) => !isWallCannon(target) && distance(ship.tile, target.tile) <= BOARDING_RANGE)
 }
 
 /** True while a fight on deck is going on. */
-export function isBoarding(battle: NavalBattle): boolean {
+export const isBoarding = (battle: NavalBattle): boolean => {
   return Boolean(battle.boarding)
 }
 
@@ -77,7 +77,7 @@ export function isBoarding(battle: NavalBattle): boolean {
 // ---------------------------------------------------------------------------
 
 /** Boards the target: the fight on its deck starts. Hands back the same battle if it can't. */
-export function boardShip(battle: NavalBattle, shipId: string, targetId: string): NavalBattle {
+export const boardShip = (battle: NavalBattle, shipId: string, targetId: string): NavalBattle => {
   const ship = findShip(battle, shipId)
   const target = findShip(battle, targetId)
   if (isBoarding(battle) || !ship || !target || !boardingTargets(battle, ship).includes(target)) return battle
@@ -91,7 +91,7 @@ export function boardShip(battle: NavalBattle, shipId: string, targetId: string)
 }
 
 /** Who goes on deck: the boarders' riflemen (and captain), and the defenders' riflemen and crew (and captain). */
-function boardingSetupFor(ship: Ship, target: Ship): BoardingSetup {
+const boardingSetupFor = (ship: Ship, target: Ship): BoardingSetup => {
   const playerBoards = ship.side === 'player'
   const playerShip = playerBoards ? ship : target
   const pirateShip = playerBoards ? target : ship

@@ -17,7 +17,7 @@ import { parryKey } from './fightCardLook'
  * that's waiting gets its card. While a card is up it covers the board, so nothing
  * else can be clicked.
  */
-export function FightCards({ battle, scene, controls }: { battle: Battle; scene: FightScene | null; controls: BattleControls }) {
+export const FightCards = ({ battle, scene, controls }: { battle: Battle; scene: FightScene | null; controls: BattleControls }) => {
   if (scene) return <SceneCard key={scene.id} battle={battle} scene={scene} controls={controls} />
   // A spell waiting on the casting game (see CastCard.tsx).
   if (controls.casting) return <CastCard battle={battle} cast={controls.casting} controls={controls} />

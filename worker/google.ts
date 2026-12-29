@@ -17,12 +17,12 @@ import { readStateCookie, rememberState, stateCookie, STATE_MS, tooManyOpenSignI
 import { startSession } from './sessions'
 
 /** True once the Google sign-in secrets are set on the worker. */
-export function isConfigured(env: Env): boolean {
+export const isConfigured = (env: Env): boolean => {
   return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET)
 }
 
 /** Sends the browser to Google's sign-in page. */
-export async function startSignIn(env: Env): Promise<Response> {
+export const startSignIn = async (env: Env): Promise<Response> => {
   if (!isConfigured(env)) return redirect('/?signin=off', [])
   if (await tooManyOpenSignIns(env)) return redirect('/?signin=error', [])
 
@@ -32,7 +32,7 @@ export async function startSignIn(env: Env): Promise<Response> {
 }
 
 /** Google sends the browser back here. Always answers by sending the browser to the game. */
-export async function finishSignIn(request: Request, env: Env): Promise<Response> {
+export const finishSignIn = async (request: Request, env: Env): Promise<Response> => {
   const url = new URL(request.url)
   const state = url.searchParams.get('state') ?? ''
   const code = url.searchParams.get('code') ?? ''
@@ -50,7 +50,7 @@ export async function finishSignIn(request: Request, env: Env): Promise<Response
 }
 
 /** The address of Google's sign-in page for this app, asking only for the player's email. */
-export function googleSignInAddress(clientId: string, state: string): string {
+export const googleSignInAddress = (clientId: string, state: string): string => {
   const params = new URLSearchParams({
     client_id: clientId,
     redirect_uri: REDIRECT_URI,

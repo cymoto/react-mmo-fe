@@ -13,13 +13,13 @@ import { createNavalBattle, defaultNavalSetup } from '../setup'
 import { countOf } from '../../items/items'
 
 /** What the deck's battle screen sends, run on the playground's battle like sendOnDeck does. */
-function onDeck(battle: NavalBattle, action: Record<string, unknown>): NavalBattle {
+const onDeck = (battle: NavalBattle, action: Record<string, unknown>): NavalBattle => {
   const command = battleCommandOf({ boarding: 'playground', player: 'local', ...action } as unknown as Action)
   return command ? runBoardingCommand(battle, command) : battle
 }
 
 /** The default playground battle with the player's first ship moved right beside the first enemy ship. */
-function besideAnEnemy(): NavalBattle {
+const besideAnEnemy = (): NavalBattle => {
   const battle = createNavalBattle(defaultNavalSetup, 7)
   const enemy = shipsOf(battle, 'enemy')[0]
   return withShip(battle, { ...findShip(battle, 'p1')!, tile: { x: enemy.tile.x - 1, y: enemy.tile.y } })

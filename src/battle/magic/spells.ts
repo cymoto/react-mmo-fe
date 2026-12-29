@@ -73,35 +73,35 @@ export const SPELLS: Record<SpellId, SpellInfo> = { ...SPELL_CONFIG, ...MIRACLE_
 export const SPELL_IDS = Object.keys(SPELLS) as SpellId[]
 
 /** Of the spells someone has learned, the ones their Agility (after armor) lets them cast. */
-export function usableSpells(learned: readonly SpellId[], agility: number): SpellId[] {
+export const usableSpells = (learned: readonly SpellId[], agility: number): SpellId[] => {
   return learned.filter((spell) => agility >= SPELLS[spell].castAgility)
 }
 
 /** True if the text is the id of a real spell. Actions come in as plain data, so the rules check. */
-export function isSpellId(id: string): id is SpellId {
+export const isSpellId = (id: string): id is SpellId => {
   return id in SPELLS
 }
 
 /** True for spells whose amount comes from power (they hurt or heal), so a staff or holy mace makes them stronger (see castingFocus.ts). */
-export function scalesWithPower(spell: SpellId): boolean {
+export const scalesWithPower = (spell: SpellId): boolean => {
   const { effect } = SPELLS[spell]
   return effect === 'damage' || effect === 'heal'
 }
 
 /** True for spells aimed at a tile or a direction (Fireball, Lightning Bolt, Ice Wall) instead of at one unit. */
-export function isAimed(spell: SpellId): boolean {
+export const isAimed = (spell: SpellId): boolean => {
   const { targets } = SPELLS[spell]
   return targets === 'area' || targets === 'line' || targets === 'wall'
 }
 
 /** True if the caster has learned the spell (and can cast it in their gear) and has the MP or Divinity to pay for it. */
-export function knowsAndCanPay(caster: BattleUnit, spell: SpellId): boolean {
+export const knowsAndCanPay = (caster: BattleUnit, spell: SpellId): boolean => {
   const info = SPELLS[spell]
   return caster.spells.includes(spell) && caster[info.pays] >= info.cost
 }
 
 /** The caster after paying the spell's MP or Divinity (check knowsAndCanPay first). */
-export function paidFor(caster: BattleUnit, spell: SpellId): BattleUnit {
+export const paidFor = (caster: BattleUnit, spell: SpellId): BattleUnit => {
   const info = SPELLS[spell]
   return { ...caster, [info.pays]: caster[info.pays] - info.cost }
 }
@@ -112,7 +112,7 @@ export function paidFor(caster: BattleUnit, spell: SpellId): BattleUnit {
  * A cart or door is never a target: it's not alive, so heals and shields don't work on it.
  * Aimed spells are cast with aimedSpells.ts instead, and Revive is checked with canRevive in revive.ts.
  */
-export function canCast(caster: BattleUnit, spell: SpellId, target: BattleUnit, map: BattleMap): boolean {
+export const canCast = (caster: BattleUnit, spell: SpellId, target: BattleUnit, map: BattleMap): boolean => {
   if (isAimed(spell) || SPELLS[spell].targets === 'fallen') return false
   return (
     knowsAndCanPay(caster, spell) &&
@@ -125,6 +125,6 @@ export function canCast(caster: BattleUnit, spell: SpellId, target: BattleUnit, 
 }
 
 /** Heals and shields go on your own side (yourself included); everything else on the other side. */
-function isRightSide(caster: BattleUnit, spell: SpellId, target: BattleUnit): boolean {
+const isRightSide = (caster: BattleUnit, spell: SpellId, target: BattleUnit): boolean => {
   return SPELLS[spell].targets === 'ally' ? target.side === caster.side : target.side !== caster.side
 }

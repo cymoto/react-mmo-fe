@@ -18,23 +18,23 @@ export const GEAR_SECTIONS: { id: GearSection; title: string }[] = [
 ]
 
 /** Armor has its own section. A weapon that hits from further than next to you is ranged; the rest are melee. */
-export function gearSection(id: GearId): GearSection {
+export const gearSection = (id: GearId): GearSection => {
   const info = gearInfo(id)
   if (info.slot === 'armor') return 'armor'
   return hitsFromAfar(info) ? 'ranged' : 'melee'
 }
 
 /** True for a weapon that reaches further than the next tile (a range of 1 is next to you). */
-function hitsFromAfar(info: GearInfo): boolean {
+const hitsFromAfar = (info: GearInfo): boolean => {
   return (info.range ?? 1) > 1
 }
 
 /** The items in one section (by plain id, the Copper tier), in the armory's order. */
-export function gearInSection(section: GearSection): BaseGearId[] {
+export const gearInSection = (section: GearSection): BaseGearId[] => {
   return GEAR_IDS.filter((id) => gearSection(id) === section)
 }
 
 /** Spells (the magic academy sells them) or miracles (the temple sells them). */
-export function spellsOfSchool(school: SpellInfo['school']): SpellId[] {
+export const spellsOfSchool = (school: SpellInfo['school']): SpellId[] => {
   return SPELL_IDS.filter((spell) => SPELLS[spell].school === school)
 }

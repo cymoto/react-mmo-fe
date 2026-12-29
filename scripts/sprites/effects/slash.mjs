@@ -9,7 +9,7 @@ export const id = 'slash'
 export const frames = 4
 export const size = 24
 
-export function draw(canvas, frame) {
+export const draw = (canvas, frame) => {
   if (frame === 3) return sparks(canvas)
   const thickness = [1.5, 3.5, 2][frame]
   // The streak is part of a ring, cut down to the arc from the top right to the bottom left.
@@ -18,7 +18,7 @@ export function draw(canvas, frame) {
 }
 
 /** Clears the ring outside the arc; the arc grows across the first two frames. */
-function cutToArc(canvas, frame) {
+const cutToArc = (canvas, frame) => {
   const reach = frame === 0 ? 0.55 : 1
   for (let y = 0; y < 24; y++) {
     for (let x = 0; x < 24; x++) {
@@ -28,6 +28,6 @@ function cutToArc(canvas, frame) {
   }
 }
 
-function sparks(canvas) {
+const sparks = (canvas) => {
   for (let i = 0; i < 6; i++) canvas.set(10 + Math.round(noise(i) * 10), 6 + Math.round(noise(i + 9) * 12), i % 2 ? '#fde68a' : '#ffffff')
 }

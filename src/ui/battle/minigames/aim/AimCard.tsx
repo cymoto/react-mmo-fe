@@ -35,7 +35,7 @@ import { useAimingGame, type AimingGame } from './useAimingGame'
 import { useSpaceKey } from '../useSpaceKey'
 import './aimCard.css'
 
-export function AimCard({ battle, shot, controls }: { battle: Battle; shot: PendingShot; controls: BattleControls }) {
+export const AimCard = ({ battle, shot, controls }: { battle: Battle; shot: PendingShot; controls: BattleControls }) => {
   const shooter = findUnit(battle, shot.unit)
   const target = findUnit(battle, shot.target)
   if (!shooter || !target) return null
@@ -43,7 +43,7 @@ export function AimCard({ battle, shot, controls }: { battle: Battle; shot: Pend
 }
 
 /** The card once both fighters are known. (Hooks must run on every draw, so they live here, after the check above.) */
-function AimingStage({ battle, shooter, target, controls }: { battle: Battle; shooter: BattleUnit; target: BattleUnit; controls: BattleControls }) {
+const AimingStage = ({ battle, shooter, target, controls }: { battle: Battle; shooter: BattleUnit; target: BattleUnit; controls: BattleControls }) => {
   const game = useAimingGame(battle, shooter, target, controls.finishShot)
   // WASD steers the crosshair here, so only Space or Enter (or a click or tap) fires.
   useSpaceKey(game.fire, { wasdFires: false })
@@ -80,7 +80,7 @@ function AimingStage({ battle, shooter, target, controls }: { battle: Battle; sh
 }
 
 /** Under the fighters while aiming: what to do, and a bar for the time left. Between the shots, it says the first one missed. */
-function AimHint({ game }: { game: AimingGame }) {
+const AimHint = ({ game }: { game: AimingGame }) => {
   if (game.phase.kind === 'retry') return <p className="aim-step-title aim-retry">{RETRY_TEXT}</p>
   return (
     <div className="aim-game">
@@ -93,7 +93,7 @@ function AimHint({ game }: { game: AimingGame }) {
 }
 
 /** The target's box slid by how far it moved: 1 target size is the box's whole width (translate's % is of the box itself). */
-function movedStyle(offset: AimPoint): CSSProperties {
+const movedStyle = (offset: AimPoint): CSSProperties => {
   return { transform: `translate(${offset.x * 100}%, ${offset.y * 100 * (6 / 7)}%)` }
 }
 
@@ -102,7 +102,7 @@ function movedStyle(offset: AimPoint): CSSProperties {
  * (wider on the second shot, which has no bullseye), the tree, and the crosshair. The crosshair and
  * tree aren't carried by the target, so they're drawn shifted back by how far it moved.
  */
-function AimOverlay({ game }: { game: AimingGame }) {
+const AimOverlay = ({ game }: { game: AimingGame }) => {
   const fromTarget = relativeTo(game.crosshair, game.targetOffset)
   return (
     <div className="aim-overlay" aria-hidden="true">
@@ -120,7 +120,7 @@ function AimOverlay({ game }: { game: AimingGame }) {
  * slid back the other way by the same amount: the two moves cancel out and the tree stands still
  * on the target's own spot, while the target moves behind it (n asked).
  */
-function AimTree({ side, offset }: { side: Exclude<TreeSide, null>; offset: AimPoint }) {
+const AimTree = ({ side, offset }: { side: Exclude<TreeSide, null>; offset: AimPoint }) => {
   const band = treeBand(side)
   const style: CSSProperties = { left: `${50 + band.from * 100}%`, width: `${(band.to - band.from) * 100}%` }
   return (
@@ -131,12 +131,12 @@ function AimTree({ side, offset }: { side: Exclude<TreeSide, null>; offset: AimP
 }
 
 /** A circle's width as a share of the target's width: its diameter is twice its radius (a radius of 0.25 is 50%). */
-function sizeAcross(radius: number): CSSProperties {
+const sizeAcross = (radius: number): CSSProperties => {
   return { width: `${radius * 200}%` }
 }
 
 /** The crosshair: a ring, four ticks and a dot, lit teal while it's on target. */
-function Crosshair({ point, on }: { point: AimPoint; on: boolean }) {
+const Crosshair = ({ point, on }: { point: AimPoint; on: boolean }) => {
   return (
     <svg className={on ? 'aim-crosshair aim-crosshair-on' : 'aim-crosshair'} style={crosshairPlacement(point)} viewBox="-10 -10 20 20">
       <circle r={6} />

@@ -7,7 +7,7 @@
 import { hasDetermination } from '../../../battle/statusEffects/determination'
 import type { BattleUnit } from '../../../battle/units'
 
-export function DeterminationBubble({ unit }: { unit: BattleUnit }) {
+export const DeterminationBubble = ({ unit }: { unit: BattleUnit }) => {
   if (!hasDetermination(unit)) return null
   // aria-hidden: the unit's info popup already says it has Determination, with the turns left.
   return (

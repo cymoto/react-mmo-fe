@@ -46,7 +46,7 @@ const SMASH = [
 
 export const rows = { idle: IDLE, attack: SMASH }
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   const b = pose.bob
   const frontShoulder = [32, 22 + b]
   // Far side first: the back arm and the back leg, a shade darker.
@@ -62,20 +62,20 @@ export function draw(canvas, pose) {
 }
 
 /** A thick leg from the hip to a wide, flat foot. */
-function leg(canvas, hip, foot, skin) {
+const leg = (canvas, hip, foot, skin) => {
   canvas.line(hip, [foot[0], foot[1] - 2], 6, skin)
   canvas.rect(foot[0] - 3, foot[1] - 2, foot[0] + 4, foot[1], skin)
 }
 
 /** The big round body, a couple of warts, and a ragged loincloth. */
-function belly(canvas, b) {
+const belly = (canvas, b) => {
   canvas.ellipse(24, 27 + b, 12, 10, SKIN)
   canvas.dots([[18, 24 + b], [19, 24 + b], [28, 30 + b]], tint(SKIN.base, -0.3))
   canvas.polygon([[14, 32 + b], [34, 32 + b], [33, 38 + b], [29, 36 + b], [25, 39 + b], [21, 36 + b], [16, 38 + b]], LOINCLOTH)
 }
 
 /** A small head hunched forward: a heavy dark brow, yellow eyes and two tusks. */
-function head(canvas, [x, y]) {
+const head = (canvas, [x, y]) => {
   canvas.ellipse(x, y, 7, 6, SKIN)
   canvas.rect(x - 4, y - 2, x + 6, y - 1, BROW, { edge: false })
   canvas.dots([[x - 1, y], [x + 4, y]], EYE)
@@ -85,7 +85,7 @@ function head(canvas, [x, y]) {
 }
 
 /** The thick front arm, its fist, and the club in it. */
-function clubArm(canvas, shoulder, pose) {
+const clubArm = (canvas, shoulder, pose) => {
   if (pose.raised) woodenClub(canvas, pose)
   const elbow = [(shoulder[0] + pose.hand[0]) / 2 + 1, (shoulder[1] + pose.hand[1]) / 2 + 1]
   canvas.line(shoulder, elbow, 6, SKIN)
@@ -98,7 +98,7 @@ function clubArm(canvas, shoulder, pose) {
  * The wooden club: a leather grip, then wood that gets fatter toward the end,
  * with a dark knot and three iron studs.
  */
-function woodenClub(canvas, pose) {
+const woodenClub = (canvas, pose) => {
   const { at } = weaponAxis(pose.hand, pose.aim)
   canvas.line(at(-4), at(2), 3, LEATHER)
   canvas.polygon([at(2, -2), at(11, -3.5), at(16, -5), at(17.5, 0), at(16, 5), at(11, 3.5), at(2, 2)], WOOD)
@@ -107,12 +107,12 @@ function woodenClub(canvas, pose) {
 }
 
 /** Where the club's head is, for the shockwave on the hit frame. */
-function clubHeadSpot(pose) {
+const clubHeadSpot = (pose) => {
   return weaponAxis(pose.hand, pose.aim).at(15).map(Math.round)
 }
 
 /** Dust clouds on both sides of the club and stones flying up where it slams the ground. */
-function shockwave(canvas, [x]) {
+const shockwave = (canvas, [x]) => {
   canvas.ellipse(x - 6, 45, 3.5, 2, DUST, { edge: false })
   canvas.ellipse(x + 4, 45, 3, 2, DUST, { edge: false })
   canvas.dots([[x - 9, 40], [x - 4, 38], [x + 3, 39], [x + 1, 36], [x - 11, 43]], '#d6c8a8')

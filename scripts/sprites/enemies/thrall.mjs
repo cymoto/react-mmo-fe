@@ -46,7 +46,7 @@ const EYE = '#e8d36a'
 const MOUTH = '#2a1a1a'
 const SCRATCH = '#e5e7eb'
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   const j = thrallJoints(pose)
   drawLeg(canvas, j.backHip, pose.feet[1], tintMat(TROUSERS, -0.15))
   drawArm(canvas, j.backShoulder, pose.back, DARK_SKIN, DARK_SHIRT)
@@ -58,7 +58,7 @@ export function draw(canvas, pose) {
 }
 
 /** Where its head, shoulders and hips are: the top half tipped forward (by `lurch`) like a hunched corpse. */
-function thrallJoints(pose) {
+const thrallJoints = (pose) => {
   const b = pose.bob
   const lean = 2 + pose.lurch
   return {
@@ -71,7 +71,7 @@ function thrallJoints(pose) {
 }
 
 /** The body: a torn shirt slanting forward, with a rip that shows its ribs, and ragged ends at the hem. */
-function drawTorso(canvas, j) {
+const drawTorso = (canvas, j) => {
   const [sx, sy] = j.backShoulder
   const [hx, hy] = j.backHip
   canvas.polygon([[sx - 2, sy - 1], [sx + 9, sy - 1], [hx + 8, hy + 1], [hx - 2, hy + 1]], SHIRT)
@@ -83,7 +83,7 @@ function drawTorso(canvas, j) {
 }
 
 /** A sagging head: grey-green skin, thin dark hair, a dull yellow eye and a slack open mouth. */
-function drawHead(canvas, [x, y]) {
+const drawHead = (canvas, [x, y]) => {
   canvas.ellipse(x, y, 8, 7.5, SKIN)
   canvas.polygon([[x - 8, y - 1], [x - 6, y - 7], [x + 1, y - 8], [x + 6, y - 5], [x + 2, y - 4], [x - 4, y - 3], [x - 6, y + 2]], HAIR)
   // A dark sunken patch round the eye, and the eye in it.
@@ -94,7 +94,7 @@ function drawHead(canvas, [x, y]) {
 }
 
 /** An arm reaching out: a torn sleeve to the elbow, then bare rotting skin and a clawed hand. */
-function drawArm(canvas, shoulder, hand, skin, sleeve) {
+const drawArm = (canvas, shoulder, hand, skin, sleeve) => {
   const elbow = bend(shoulder, hand, [0, 1])
   canvas.line(shoulder, elbow, 4, sleeve)
   canvas.line(elbow, hand, 3, skin)
@@ -105,7 +105,7 @@ function drawArm(canvas, shoulder, hand, skin, sleeve) {
 }
 
 /** A stiff leg in ragged trousers, with a bare grey-green foot. */
-function drawLeg(canvas, hip, foot, trousers) {
+const drawLeg = (canvas, hip, foot, trousers) => {
   const knee = bend(hip, foot, [1, 0])
   canvas.line(hip, knee, 4.5, trousers)
   canvas.line(knee, [foot[0], foot[1] - 3], 4, trousers)
@@ -113,7 +113,7 @@ function drawLeg(canvas, hip, foot, trousers) {
 }
 
 /** The rake landing: three short white scratch marks just past its hand. */
-function drawScratches(canvas, [hx, hy]) {
+const drawScratches = (canvas, [hx, hy]) => {
   for (const dy of [-3, 0, 3]) {
     for (let step = 0; step < 4; step++) canvas.set(hx + 3 + step, hy + dy + step, SCRATCH)
   }

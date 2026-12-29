@@ -30,7 +30,7 @@ interface GuardianPost {
  * reachable tiles and the tiles beside those. A unit standing there could be
  * hit by a sword next turn. The set holds tile keys (see tileKey in grid.ts).
  */
-export function meleeReach(battle: Battle): Set<string> {
+export const meleeReach = (battle: Battle): Set<string> => {
   const reach = new Set<string>()
   for (const hero of livingPlayers(battle)) {
     for (const tile of tilesHeroCanWalkTo(battle, hero)) {
@@ -42,7 +42,7 @@ export function meleeReach(battle: Battle): Set<string> {
 }
 
 /** Every tile this adventurer could stop on next turn. */
-function tilesHeroCanWalkTo(battle: Battle, hero: BattleUnit): Tile[] {
+const tilesHeroCanWalkTo = (battle: Battle, hero: BattleUnit): Tile[] => {
   return [...moveTargets(battle, hero, hero.moveRange).values()].map(endOf)
 }
 
@@ -52,7 +52,7 @@ function tilesHeroCanWalkTo(battle: Battle, hero: BattleUnit): Tile[] {
  * shortest walk from the nearest adventurer to it. So an adventurer coming
  * for the shooter has to get past the guardian first.
  */
-export function behindGuardianTest(battle: Battle, unit: BattleUnit): (tile: Tile) => boolean {
+export const behindGuardianTest = (battle: Battle, unit: BattleUnit): (tile: Tile) => boolean => {
   const posts = guardianPosts(battle, unit)
   if (posts.length === 0) return () => false
   const fromHeroes = livingPlayers(battle).map((hero) => stepCounter(battle, hero.tile))
@@ -65,7 +65,7 @@ export function behindGuardianTest(battle: Battle, unit: BattleUnit): (tile: Til
 }
 
 /** The guardians on the unit's side (not itself), each with a step counter from where it stands. */
-function guardianPosts(battle: Battle, unit: BattleUnit): GuardianPost[] {
+const guardianPosts = (battle: Battle, unit: BattleUnit): GuardianPost[] => {
   const guardians = livingAllies(battle, unit).filter((ally) => hasTag(ally, 'guardian'))
   return guardians.map((guardian) => ({ tile: guardian.tile, steps: stepCounter(battle, guardian.tile) }))
 }
@@ -76,13 +76,13 @@ function guardianPosts(battle: Battle, unit: BattleUnit): GuardianPost[] {
  * walking hero -> guardian -> tile is no longer than hero -> tile, so the
  * guardian stands right on the hero's way in.
  */
-function shieldsTile(guardian: GuardianPost, fromHero: StepCounter, tile: Tile): boolean {
+const shieldsTile = (guardian: GuardianPost, fromHero: StepCounter, tile: Tile): boolean => {
   const guardianToTile = guardian.steps(tile)
   const isClose = guardianToTile > 0 && guardianToTile <= BEHIND_GUARDIAN_MAX_STEPS
   return isClose && fromHero(guardian.tile) + guardianToTile === fromHero(tile)
 }
 
 /** The step counter (one per adventurer) that gives the fewest steps to `tile`. The first one wins a tie. */
-function nearestCounter(counters: StepCounter[], tile: Tile): StepCounter | undefined {
+const nearestCounter = (counters: StepCounter[], tile: Tile): StepCounter | undefined => {
   return counters.reduce<StepCounter | undefined>((best, counter) => (!best || counter(tile) < best(tile) ? counter : best), undefined)
 }

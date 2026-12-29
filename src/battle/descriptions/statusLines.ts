@@ -15,7 +15,7 @@ import type { BattleUnit } from '../units'
 import type { InfoLine } from './unitInfo'
 
 /** One line for each effect on the unit right now, saying what it does and how many turns it has left. */
-export function statusEffectLines(unit: BattleUnit): InfoLine[] {
+export const statusEffectLines = (unit: BattleUnit): InfoLine[] => {
   const lines: InfoLine[] = []
   if (hasBarrier(unit)) lines.push({ label: 'Barrier', value: `-${BARRIER_BLOCK} damage per hit, ${turnsLeft(unit.barrierTurns)} left` })
   if (isHasted(unit)) lines.push({ label: 'Haste', value: `+${HASTE_MOVE} move, ${turnsLeft(unit.hasteTurns)} left` })
@@ -26,6 +26,6 @@ export function statusEffectLines(unit: BattleUnit): InfoLine[] {
 }
 
 /** "1 turn" or "3 turns". */
-function turnsLeft(turns: number): string {
+const turnsLeft = (turns: number): string => {
   return turns === 1 ? '1 turn' : `${turns} turns`
 }

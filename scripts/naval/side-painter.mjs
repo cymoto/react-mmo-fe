@@ -22,7 +22,7 @@ export const SIDE_HEIGHT = 72
 export const TILE_TOP = SIDE_HEIGHT - SIDE_WIDTH
 
 /** A material made of one colour (for ropes, seams and other flat bits). */
-export function flatColour(color) {
+export const flatColour = (color) => {
   return { base: color, light: color, shade: color, edge: color }
 }
 

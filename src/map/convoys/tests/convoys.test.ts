@@ -8,12 +8,12 @@ import { firstVillageOfNewGame, withBuildings } from '../../tests/testMap'
 import type { Village } from '../../villages'
 
 /** The first village of a new game, with this many stables. */
-function villageWithStables(stable: number): Village {
+const villageWithStables = (stable: number): Village => {
   return withBuildings(firstVillageOfNewGame(), { stable })
 }
 
 /** A convoy on the road from time 1000 to time 2000. */
-function convoyFrom1000To2000(): Convoy {
+const convoyFrom1000To2000 = (): Convoy => {
   return { id: 'c1', village: 'v1', load: emptyResources(), leftAt: 1000, arrivesAt: 2000, troops: noTroops(), roadCheckAt: null, frozenAt: null }
 }
 

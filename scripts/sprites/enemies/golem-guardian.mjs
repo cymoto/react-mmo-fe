@@ -40,7 +40,7 @@ const WOOD = material('#6a4024')
 const GLOW = '#fbbf24'
 const BRIGHT_GLOW = '#fef08a'
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   drawGolem(canvas, pose, {
     behind: (c) => drawMaul(c, pose.back),
     onHead: (c, j) => drawHelm(c, j.head),
@@ -50,21 +50,21 @@ export function draw(canvas, pose) {
 }
 
 /** The maul resting over its far shoulder: a dark wooden haft and a blocky stone head up behind it. */
-function drawMaul(canvas, [x, y]) {
+const drawMaul = (canvas, [x, y]) => {
   canvas.line([x + 3, y + 6], [x - 6, y - 10], 2.5, WOOD)
   canvas.polygon([[x - 13, y - 14], [x - 3, y - 18], [x, y - 11], [x - 10, y - 7]], ROCK)
   canvas.polygon([[x - 6, y - 16], [x - 3, y - 18], [x, y - 11], [x - 4, y - 9]], DARK_ROCK, { edge: false })
 }
 
 /** A squared stone helm on its head, with a tuft of moss. */
-function drawHelm(canvas, [hx, hy]) {
+const drawHelm = (canvas, [hx, hy]) => {
   canvas.rect(hx - 6, hy - 8, hx + 6, hy - 3, DARK_ROCK)
   canvas.rect(hx - 6, hy - 3, hx - 4, hy + 3, DARK_ROCK)
   canvas.dots([[hx - 4, hy - 9], [hx - 3, hy - 9], [hx + 2, hy - 9]], MOSS.base)
 }
 
 /** The stone slab shield held up in front of the front fist: moss on top and a glowing rune carved in it. */
-function drawSlabShield(canvas, pose) {
+const drawSlabShield = (canvas, pose) => {
   const [x, y] = pose.front
   canvas.polygon([[x - 3, y - 11], [x + 3, y - 13], [x + 5, y - 8], [x + 5, y + 9], [x + 1, y + 13], [x - 3, y + 9]], ROCK)
   canvas.polygon([[x + 1, y], [x + 5, y], [x + 5, y + 9], [x + 1, y + 13]], DARK_ROCK, { edge: false })

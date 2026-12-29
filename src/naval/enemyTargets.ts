@@ -16,7 +16,7 @@ import type { Broadside } from './ships'
 import { shipOptions } from './shipOptions'
 
 /** Fires that broadside at the target with the least hull, if there is one. */
-export function fireBestBroadside(battle: NavalBattle, shipId: string, side: Broadside, dice: SeededDice): NavalBattle {
+export const fireBestBroadside = (battle: NavalBattle, shipId: string, side: Broadside, dice: SeededDice): NavalBattle => {
   const ship = findShip(battle, shipId)
   if (!ship) return battle
   const targets = shipOptions(battle, ship)[side]
@@ -25,7 +25,7 @@ export function fireBestBroadside(battle: NavalBattle, shipId: string, side: Bro
 }
 
 /** Boards when the odds are good, otherwise fires the rifles at the ship with the most riflemen. */
-export function boardOrShoot(battle: NavalBattle, shipId: string, dice: SeededDice): NavalBattle {
+export const boardOrShoot = (battle: NavalBattle, shipId: string, dice: SeededDice): NavalBattle => {
   const ship = findShip(battle, shipId)
   if (!ship || battle.result) return battle
   const options = shipOptions(battle, ship)

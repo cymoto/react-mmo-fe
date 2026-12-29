@@ -22,7 +22,7 @@ const THREE_GUARDS: TroopCounts = { ...noTroops(), guard: 3 }
  * A new game at time 0 whose first village has a copper mine and a garrison
  * at this level, these troops at home and this escort (any other changes on top).
  */
-function gameWithTroops(troops: TroopCounts, escort: TroopCounts, garrisonLevel = 200, changes: Partial<Village> = {}): GameState {
+const gameWithTroops = (troops: TroopCounts, escort: TroopCounts, garrisonLevel = 200, changes: Partial<Village> = {}): GameState => {
   const first = firstVillageOfNewGame()
   const buildings = { ...first.buildings, copperMine: 1, garrison: 1 }
   return gameWithFirstVillage({ ...first, buildings, garrisonLevel, troops, escort, ...changes })

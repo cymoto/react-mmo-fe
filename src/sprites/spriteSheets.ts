@@ -91,18 +91,18 @@ export interface FrameStyle {
  * The rows a sheet of this kind has: enemies have their own short list, hero layers share the long one.
  * `id` is which enemy: a few have extra rows after the usual ones (the dragon's "breathe").
  */
-export function rowsOf(layout: SpriteLayout, kind: SheetKind, id?: string): string[] {
+export const rowsOf = (layout: SpriteLayout, kind: SheetKind, id?: string): string[] => {
   if (kind !== 'enemies') return layout.heroRows
   return [...layout.enemyRows, ...((id && layout.enemyExtraRows?.[id]) || [])]
 }
 
 /** How big a whole sheet of this kind (and enemy `id`) is: one frame per column across, one frame per row down. */
-export function sheetSize(layout: SpriteLayout, kind: SheetKind, id?: string): SheetSize {
+export const sheetSize = (layout: SpriteLayout, kind: SheetKind, id?: string): SheetSize => {
   return { width: layout.frame * layout.framesPerRow, height: layout.frame * rowsOf(layout, kind, id).length }
 }
 
 /** Which row (counted from 0 at the top) an animation is on. */
-function rowIndex(layout: SpriteLayout, kind: SheetKind, row: string, id?: string): number {
+const rowIndex = (layout: SpriteLayout, kind: SheetKind, row: string, id?: string): number => {
   const index = rowsOf(layout, kind, id).indexOf(row)
   if (index < 0) throw new Error(`A ${kind} sheet has no "${row}" row.`)
   return index
@@ -117,7 +117,7 @@ function rowIndex(layout: SpriteLayout, kind: SheetKind, row: string, id?: strin
  * The background moves left and up (negative numbers) so the frame we want
  * lands in the top left corner of the window.
  */
-export function frameStyle(layout: SpriteLayout, kind: SheetKind, row: string, frameNumber: number, scale = 1, id?: string): FrameStyle {
+export const frameStyle = (layout: SpriteLayout, kind: SheetKind, row: string, frameNumber: number, scale = 1, id?: string): FrameStyle => {
   const size = layout.frame * scale
   const column = columnOf(layout, frameNumber)
   const x = -column * size
@@ -136,7 +136,7 @@ export function frameStyle(layout: SpriteLayout, kind: SheetKind, row: string, f
  * The frame number often comes from a clock, so it may be between two frames (rounded down),
  * below 0 (wrapped back from the end: -1 is the last frame) or NaN (the first frame).
  */
-function columnOf(layout: SpriteLayout, frameNumber: number): number {
+const columnOf = (layout: SpriteLayout, frameNumber: number): number => {
   if (!Number.isFinite(frameNumber)) return 0
   // JavaScript's % keeps the sign (-1 % 4 is -1), so adding the row length once more
   // and taking % again turns -1 into 3, the last column.
@@ -145,11 +145,11 @@ function columnOf(layout: SpriteLayout, frameNumber: number): number {
 }
 
 /** Two CSS lengths in pixels, like "-96px -48px" (for background-position and background-size). */
-function cssPair(first: number, second: number): string {
+const cssPair = (first: number, second: number): string => {
   return `${px(first)} ${px(second)}`
 }
 
 /** A CSS length in pixels, like "-96px". */
-function px(value: number): string {
+const px = (value: number): string => {
   return `${value}px`
 }

@@ -4,7 +4,7 @@ import { formatWhen, removeQuestion } from './adminText'
 import { GiveMoneyForm } from './GiveMoneyForm'
 
 /** Every registered account: email, when they joined and last saved, Give money, and Remove (not on your own row). */
-export function AccountsTable({ accounts, myEmail, onChanged }: { accounts: AdminAccount[]; myEmail: string; onChanged: () => void }) {
+export const AccountsTable = ({ accounts, myEmail, onChanged }: { accounts: AdminAccount[]; myEmail: string; onChanged: () => void }) => {
   return (
     <>
       <h3>Accounts ({accounts.length})</h3>
@@ -29,7 +29,7 @@ export function AccountsTable({ accounts, myEmail, onChanged }: { accounts: Admi
 }
 
 /** One account's row. */
-function AccountRow({ account, isMine, onChanged }: { account: AdminAccount; isMine: boolean; onChanged: () => void }) {
+const AccountRow = ({ account, isMine, onChanged }: { account: AdminAccount; isMine: boolean; onChanged: () => void }) => {
   return (
     <tr data-testid={`admin-account-${account.email}`}>
       <td>
@@ -50,7 +50,7 @@ function AccountRow({ account, isMine, onChanged }: { account: AdminAccount; isM
  * Remove: asks first, naming the email ("Remove friend@example.com? ..."), since it can't be undone.
  * Yes deletes the account on the server and the list loads again.
  */
-function RemoveAccountButton({ account, onRemoved }: { account: AdminAccount; onRemoved: () => void }) {
+const RemoveAccountButton = ({ account, onRemoved }: { account: AdminAccount; onRemoved: () => void }) => {
   // Screen state only: whether the question is showing, and whether the last try failed.
   const [asking, setAsking] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -86,6 +86,6 @@ function RemoveAccountButton({ account, onRemoved }: { account: AdminAccount; on
 }
 
 /** True when two emails are the same, ignoring letter case and spaces (as the Worker does). */
-function sameEmail(a: string, b: string): boolean {
+const sameEmail = (a: string, b: string): boolean => {
   return a.trim().toLowerCase() === b.trim().toLowerCase()
 }

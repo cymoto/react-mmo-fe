@@ -23,7 +23,7 @@ import { MAP_COLS, MAP_ROWS, SPAWN_COLUMNS, MOUNTAIN_RANGES, LAKES, FORESTS, FEA
 export { MAP_COLS, MAP_ROWS, SPAWN_COLUMNS, MOUNTAIN_RANGES, LAKES, FEATURE_SIZE }
 
 /** A new terrain layout for one battle. */
-export function generateTerrain(dice: SeededDice): BattleMap {
+export const generateTerrain = (dice: SeededDice): BattleMap => {
   const map: BattleMap = { cols: MAP_COLS, rows: MAP_ROWS, walls: [], lakes: [], forests: [] }
   repeat(dice.rollBetween(MOUNTAIN_RANGES.min, MOUNTAIN_RANGES.max), () => growFeature(map, dice, map.walls))
   repeat(dice.rollBetween(LAKES.min, LAKES.max), () => growFeature(map, dice, map.lakes))
@@ -32,12 +32,12 @@ export function generateTerrain(dice: SeededDice): BattleMap {
 }
 
 /** A forest can grow on any plains tile in the middle that isn't already a forest. */
-function canPlant(map: BattleMap, tile: Tile): boolean {
+const canPlant = (map: BattleMap, tile: Tile): boolean => {
   return isMiddle(map, tile) && !isBlocked(map, tile) && !isForest(map, tile)
 }
 
 /** Starts a mountain range, lake or forest on a random middle tile and spreads it to a few neighbours that `fits` allows. */
-function growFeature(map: BattleMap, dice: SeededDice, into: Tile[], fits: (map: BattleMap, tile: Tile) => boolean = canPlace): void {
+const growFeature = (map: BattleMap, dice: SeededDice, into: Tile[], fits: (map: BattleMap, tile: Tile) => boolean = canPlace): void => {
   let tile = dice.pickFrom(middleTiles(map))
   repeat(dice.rollBetween(FEATURE_SIZE.min, FEATURE_SIZE.max), () => {
     if (fits(map, tile)) into.push(tile)
@@ -47,7 +47,7 @@ function growFeature(map: BattleMap, dice: SeededDice, into: Tile[], fits: (map:
 }
 
 /** A tile can become a mountain or lake if it's plains in the middle and the two sides still connect afterward. */
-function canPlace(map: BattleMap, tile: Tile): boolean {
+const canPlace = (map: BattleMap, tile: Tile): boolean => {
   if (!isMiddle(map, tile) || isBlocked(map, tile)) return false
   return !wouldCutTheMap(map, tile)
 }
@@ -64,7 +64,7 @@ function canPlace(map: BattleMap, tile: Tile): boolean {
  * There are only a few dozen blocked tiles, so this is much quicker than
  * walking across the whole map (sidesConnect) every time.
  */
-function wouldCutTheMap(map: BattleMap, tile: Tile): boolean {
+const wouldCutTheMap = (map: BattleMap, tile: Tile): boolean => {
   const isTerrainBlocked = terrainBlocker(map)
   const seen = new Set([tileKey(tile)])
   const group = [tile] // the new tile and the blocked tiles joined to it
@@ -79,7 +79,7 @@ function wouldCutTheMap(map: BattleMap, tile: Tile): boolean {
 }
 
 /** The 8 tiles around this one: the 4 sides and the 4 corners (some may be off the map). */
-function tilesAround(tile: Tile): Tile[] {
+const tilesAround = (tile: Tile): Tile[] => {
   const around: Tile[] = []
   for (let dy = -1; dy <= 1; dy++) {
     for (let dx = -1; dx <= 1; dx++) if (dx !== 0 || dy !== 0) around.push({ x: tile.x + dx, y: tile.y + dy })
@@ -88,7 +88,7 @@ function tilesAround(tile: Tile): Tile[] {
 }
 
 /** True if someone could walk from the left column to the right column (a breadth-first search). */
-export function sidesConnect(map: BattleMap): boolean {
+export const sidesConnect = (map: BattleMap): boolean => {
   const leftColumn: Tile[] = []
   for (let y = 0; y < map.rows; y++) leftColumn.push({ x: 0, y })
   const isTerrainBlocked = terrainBlocker(map) // a quick lookup, made once for this search
@@ -108,16 +108,16 @@ export function sidesConnect(map: BattleMap): boolean {
 }
 
 /** True for tiles outside the starting columns on both sides. */
-function isMiddle(map: BattleMap, tile: Tile): boolean {
+const isMiddle = (map: BattleMap, tile: Tile): boolean => {
   return isInside(map, tile) && tile.x >= SPAWN_COLUMNS && tile.x < map.cols - SPAWN_COLUMNS
 }
 
 /** Every tile outside the starting columns, row by row. */
-function middleTiles(map: BattleMap): Tile[] {
+const middleTiles = (map: BattleMap): Tile[] => {
   return everyTile(map).filter((tile) => isMiddle(map, tile))
 }
 
 /** Runs `step` this many times. */
-function repeat(times: number, step: () => void): void {
+const repeat = (times: number, step: () => void): void => {
   for (let i = 0; i < times; i++) step()
 }

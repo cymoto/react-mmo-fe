@@ -20,7 +20,7 @@ const PANTS = material('#4b5563')
 const SHOES = material('#3b2f2a')
 
 /** The troops' and bandits' body (body.png): pale skin, brown hair, a small eye. */
-export function drawBody(canvas, pose) {
+export const drawBody = (canvas, pose) => {
   drawPerson(canvas, pose, SKIN, (at) => troopHead(canvas, at))
 }
 
@@ -28,7 +28,7 @@ export function drawBody(canvas, pose) {
  * A draw function for one hero body (body/<gender>-<skin>.png): bald, with the
  * man's or the woman's face, in skin tone `skin` (an id from scripts/sprites/heroLooks.mjs).
  */
-export function heroBodyDrawer(gender, skin) {
+export const heroBodyDrawer = (gender, skin) => {
   const tone = SKIN_TONES[skin]
   // The skin's own darker side from the look config, instead of the worked-out one.
   const skinMat = { ...material(tone.color), shade: tone.shade }
@@ -41,7 +41,7 @@ export function heroBodyDrawer(gender, skin) {
  * Back leg and back arm first, so the front ones cover them; then the body, the
  * front leg, the head and the front arm (behind the head when it's raised for a swing).
  */
-function drawPerson(canvas, pose, skin, drawHead) {
+const drawPerson = (canvas, pose, skin, drawHead) => {
   const j = joints(pose)
   drawLeg(canvas, j.backHip, pose.feet[1], PANTS, SHOES, tintMat(PANTS, -0.15))
   drawArm(canvas, j.backShoulder, pose.back, tintMat(skin, -0.12), tintMat(SHIRT, -0.15))
@@ -53,7 +53,7 @@ function drawPerson(canvas, pose, skin, drawHead) {
 }
 
 /** The troop head: skin, brown hair over the top and back, and one eye on the side facing right. */
-function troopHead(canvas, [x, y]) {
+const troopHead = (canvas, [x, y]) => {
   canvas.ellipse(x, y, 9, 8.5, SKIN)
   canvas.polygon([[x - 9, y - 1], [x - 6, y - 8], [x + 3, y - 9], [x + 9, y - 4], [x + 6, y - 3], [x - 4, y - 3], [x - 6, y + 4]], HAIR)
   canvas.dots([[x + 5, y + 1], [x + 5, y + 2]], '#1b1f2a')
@@ -64,7 +64,7 @@ function troopHead(canvas, [x, y]) {
 // ---------------------------------------------------------------------------
 
 /** A bald hero head: the round head, an ear toward the back, then the face on the right side. */
-function heroHead(canvas, [x, y], skin, face) {
+const heroHead = (canvas, [x, y], skin, face) => {
   canvas.ellipse(x, y, 9, 8.5, skin)
   // The ear: a small darker oval a little behind the middle of the head, with a dot inside.
   canvas.ellipse(x - 2, y + 2, 1.6, 2.2, { ...skin, base: skin.shade, light: skin.shade }, { edge: false })
@@ -76,7 +76,7 @@ function heroHead(canvas, [x, y], skin, face) {
  * The man's face: no eyes (n: "get rid of the eys too they look weird"), just a straight brow
  * and a short flat mouth.
  */
-function maleFace(canvas, x, y, skin) {
+const maleFace = (canvas, x, y, skin) => {
   // A thick, straight eyebrow, in the skin's darkest tone so it suits every hair color.
   canvas.dots([[x + 4, y - 2], [x + 5, y - 2], [x + 6, y - 2], [x + 7, y - 2]], tint(skin.shade, -0.45))
   canvas.dots([[x + 5, y + 6], [x + 6, y + 6]], tint(skin.shade, -0.3))
@@ -86,7 +86,7 @@ function maleFace(canvas, x, y, skin) {
  * The woman's face: no eyes, and no pink blush or pink mouth (n: "get rid of the pink stuff
  * near the mouth... get rid of the eys too"), just a thin brow.
  */
-function femaleFace(canvas, x, y, skin) {
+const femaleFace = (canvas, x, y, skin) => {
   canvas.dots([[x + 5, y - 2], [x + 6, y - 2]], tint(skin.shade, -0.3))
 }
 
@@ -95,7 +95,7 @@ function femaleFace(canvas, x, y, skin) {
 // ---------------------------------------------------------------------------
 
 /** An arm from the shoulder to the hand, with a sleeve on the upper half. */
-function drawArm(canvas, shoulder, hand, skin, sleeve) {
+const drawArm = (canvas, shoulder, hand, skin, sleeve) => {
   const elbow = bend(shoulder, hand, [-1, 1])
   canvas.line(shoulder, elbow, 4, sleeve)
   canvas.line(elbow, hand, 3.5, skin)
@@ -103,7 +103,7 @@ function drawArm(canvas, shoulder, hand, skin, sleeve) {
 }
 
 /** A leg from the hip to the foot, with a shoe. */
-function drawLeg(canvas, hip, foot, pants, shoes, darker = pants) {
+const drawLeg = (canvas, hip, foot, pants, shoes, darker = pants) => {
   const knee = bend(hip, foot, [1, 0])
   canvas.line(hip, knee, 4.5, darker)
   canvas.line(knee, [foot[0], foot[1] - 2], 4, darker)

@@ -16,7 +16,7 @@ import { NAVAL_ART } from '../board/navalArt'
 import { BALL_FLIGHT_MS, BALL_GAP_MS, IMPACT_MS, SHOT_LINGER_MS } from './timing'
 import { useDoneAfter, useNavalTime } from './useNavalClock'
 
-export function CannonShots({ event, sea, onDone }: { event: BroadsideEvent; sea: Sea; onDone: () => void }) {
+export const CannonShots = ({ event, sea, onDone }: { event: BroadsideEvent; sea: Sea; onDone: () => void }) => {
   const time = useNavalTime()
   const lastLanding = (BALL_FLIGHT_MS + BALL_GAP_MS * (event.cannons - 1)) * time
   useDoneAfter(lastLanding + (IMPACT_MS + SHOT_LINGER_MS) * time, onDone)
@@ -34,7 +34,7 @@ export function CannonShots({ event, sea, onDone }: { event: BroadsideEvent; sea
 }
 
 /** One cannonball and where it lands. The first `hits` balls hit; the rest splash into the sea. */
-function CannonBall({ event, sea, index, time }: { event: BroadsideEvent; sea: Sea; index: number; time: number }) {
+const CannonBall = ({ event, sea, index, time }: { event: BroadsideEvent; sea: Sea; index: number; time: number }) => {
   const delay = BALL_GAP_MS * index * time
   const flight = BALL_FLIGHT_MS * time
   const landing = scatter(event.to, index)
@@ -56,7 +56,7 @@ function CannonBall({ event, sea, index, time }: { event: BroadsideEvent; sea: S
 }
 
 /** Spreads the balls a little around the target tile, so they don't all land on one spot. */
-function scatter(tile: Tile, index: number): Tile {
+const scatter = (tile: Tile, index: number): Tile => {
   const offsets = [
     [-0.25, -0.2],
     [0.25, 0.15],
@@ -68,11 +68,11 @@ function scatter(tile: Tile, index: number): Tile {
 }
 
 /** The middle of a tile, as left/top percentages of the board. */
-function pointOn(sea: Sea, tile: Tile): { left: string; top: string } {
+const pointOn = (sea: Sea, tile: Tile): { left: string; top: string } => {
   return { left: `${((tile.x + 0.5) / sea.cols) * 100}%`, top: `${((tile.y + 0.5) / sea.rows) * 100}%` }
 }
 
-function shotText(event: BroadsideEvent): string {
+const shotText = (event: BroadsideEvent): string => {
   if (event.sunk) return 'Sunk!'
   return event.hits === 0 ? 'All miss' : `−${event.damage} hull`
 }

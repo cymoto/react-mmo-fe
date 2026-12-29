@@ -18,12 +18,12 @@ const library = loadStory(eventsFile, piecesFile).library
 const allEvents = eventsFile.events as unknown as StoryEvent[]
 
 /** The ids of the events this villain's quests can meet. */
-function eventIdsFor(villain: string): string[] {
+const eventIdsFor = (villain: string): string[] => {
   return allEvents.filter((event) => isForVillain(event, villainOf(villain, library))).map((event) => event.id)
 }
 
 /** Every kind an event's choices spawn, inside if/then/else too. */
-function spawnsIn(event: StoryEvent): string[] {
+const spawnsIn = (event: StoryEvent): string[] => {
   const kinds: string[] = []
   const walk = (value: unknown): void => {
     if (Array.isArray(value)) value.forEach(walk)

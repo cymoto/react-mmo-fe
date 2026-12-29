@@ -17,7 +17,7 @@ export const SHADOW = '#15121e'
 // ---------------------------------------------------------------------------
 
 /** A colour mixed toward white (amount > 0) or black (amount < 0). */
-export function tint(hex, amount) {
+export const tint = (hex, amount) => {
   const target = amount > 0 ? 255 : 0
   const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
   const mixed = channels.map((c) => Math.round(c + (target - c) * Math.abs(amount)))
@@ -25,8 +25,29 @@ export function tint(hex, amount) {
 }
 
 /** A base colour with its light side, shade and edge line worked out. */
-export function material(base) {
+export const material = (base) => {
   return { base, light: tint(base, 0.35), shade: tint(base, -0.28), edge: tint(base, -0.5) }
+}
+
+/** Light from the top left: pixels toward that corner of the part are lighter, those away from it darker. */
+const shadeFor = (x, y, box, mat) => {
+  const u = (x + 0.5 - box.x0) / Math.max(1, box.x1 - box.x0) - 0.5
+  const v = (y + 0.5 - box.y0) / Math.max(1, box.y1 - box.y0) - 0.5
+  const towardLight = -0.7 * u - 0.7 * v
+  if (towardLight > 0.32) return mat.light
+  if (towardLight < -0.3) return mat.shade
+  return mat.base
+}
+
+/** The even-odd rule: a point is inside if a line from it crosses the edges an odd number of times. */
+const insidePolygon = (points, x, y) => {
+  let inside = false
+  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+    const [xi, yi] = points[i]
+    const [xj, yj] = points[j]
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
+  }
+  return inside
 }
 
 // ---------------------------------------------------------------------------
@@ -126,26 +147,5 @@ export class Canvas {
     })
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.width} ${this.height}" shape-rendering="crispEdges">${rects.join('')}</svg>\n`
   }
-}
-
-/** Light from the top left: pixels toward that corner of the part are lighter, those away from it darker. */
-function shadeFor(x, y, box, mat) {
-  const u = (x + 0.5 - box.x0) / Math.max(1, box.x1 - box.x0) - 0.5
-  const v = (y + 0.5 - box.y0) / Math.max(1, box.y1 - box.y0) - 0.5
-  const towardLight = -0.7 * u - 0.7 * v
-  if (towardLight > 0.32) return mat.light
-  if (towardLight < -0.3) return mat.shade
-  return mat.base
-}
-
-/** The even-odd rule: a point is inside if a line from it crosses the edges an odd number of times. */
-function insidePolygon(points, x, y) {
-  let inside = false
-  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
-    const [xi, yi] = points[i]
-    const [xj, yj] = points[j]
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
-  }
-  return inside
 }
 

@@ -23,14 +23,7 @@ const EFFECT_LOOP_MS = 600
 /** How many screen pixels one effect pixel takes, so small 16-pixel shots are big enough to see. */
 const EFFECT_SCALE = 3
 
-/** Names people read, from the game's config (falling back to the id with dashes as spaces). */
-const NAMES: NameLookup = {
-  gear: (id) => (isGearId(id) ? gearInfo(id).name : readable(id)),
-  enemy: (id) => ENEMIES[id]?.name ?? readable(id),
-  effect: readable,
-}
-
-export function AnimationsPage() {
+export const AnimationsPage = () => {
   const groups = animationGroups(SPRITE_LAYOUT, NAMES)
   return (
     <>
@@ -50,7 +43,7 @@ export function AnimationsPage() {
 }
 
 /** One group: its heading and a card per animation. */
-function AnimationGroupList({ group }: { group: AnimationGroup }) {
+const AnimationGroupList = ({ group }: { group: AnimationGroup }) => {
   return (
     <>
       <h3 className="section-title" id={`anim-${group.id}`}>
@@ -66,7 +59,7 @@ function AnimationGroupList({ group }: { group: AnimationGroup }) {
 }
 
 /** A character: one looping figure for each of its rows, each labeled with the row's name. */
-function FigureCard({ entry }: { entry: FigureAnimation }) {
+const FigureCard = ({ entry }: { entry: FigureAnimation }) => {
   return (
     <li className="shop-card anim-card">
       <h4>{entry.label}</h4>
@@ -90,7 +83,7 @@ function FigureCard({ entry }: { entry: FigureAnimation }) {
  * useHammerSmash.ts): leaning back, the held beat at the top, the slam and
  * the shake, over and over with a pause between.
  */
-function SmashCell({ entry }: { entry: FigureAnimation }) {
+const SmashCell = ({ entry }: { entry: FigureAnimation }) => {
   // A ref is a box React fills with the real page element once it's drawn, so the smash can animate it.
   const stage = useRef<HTMLDivElement>(null)
   useHammerSmash(stage, { active: true, time: 1, fighterSelector: '.anim-smash-fighter', repeatAfterMs: SMASH_PREVIEW_REST_MS })
@@ -107,7 +100,7 @@ function SmashCell({ entry }: { entry: FigureAnimation }) {
 }
 
 /** An effect: its one row of frames, looping. */
-function EffectCard({ entry }: { entry: EffectAnimation }) {
+const EffectCard = ({ entry }: { entry: EffectAnimation }) => {
   return (
     <li className="shop-card anim-card">
       <h4>{entry.label}</h4>
@@ -126,7 +119,7 @@ function EffectCard({ entry }: { entry: EffectAnimation }) {
  * as many jumps (steps) as the sheet has frames. Uses the same sprite-frames
  * keyframes as the characters (sprite-frames in shared/sprites.css).
  */
-function effectStyle(entry: EffectAnimation): CSSProperties {
+const effectStyle = (entry: EffectAnimation): CSSProperties => {
   const { frames, size } = entry.effect
   return {
     width: size * EFFECT_SCALE,
@@ -139,6 +132,13 @@ function effectStyle(entry: EffectAnimation): CSSProperties {
 }
 
 /** "crossbow-bolt" or "bone_priest" -> "Crossbow bolt" / "Bone priest". */
-function readable(id: string): string {
+const readable = (id: string): string => {
   return capitalize(id.replace(/[-_]/g, ' '))
+}
+
+/** Names people read, from the game's config (falling back to the id with dashes as spaces). */
+const NAMES: NameLookup = {
+  gear: (id) => (isGearId(id) ? gearInfo(id).name : readable(id)),
+  enemy: (id) => ENEMIES[id]?.name ?? readable(id),
+  effect: readable,
 }

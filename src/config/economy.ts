@@ -19,6 +19,6 @@
 export const PRICE_SCALE = 5
 
 /** A price in copper: the base number times PRICE_SCALE, e.g. priced(500) = 2,500. */
-export function priced(baseCopper: number): number {
+export const priced = (baseCopper: number): number => {
   return baseCopper * PRICE_SCALE
 }

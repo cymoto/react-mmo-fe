@@ -4,7 +4,7 @@ import { moneyOf } from '../money'
 import { canAfford, earn, pay } from '../wallet'
 
 /** A new game holding this much money. */
-function gameWith(copper: bigint): GameState {
+const gameWith = (copper: bigint): GameState => {
   return { ...createNewGame(0), copper }
 }
 

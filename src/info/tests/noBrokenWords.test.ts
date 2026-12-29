@@ -12,7 +12,7 @@ import type { InfoEntry } from '../infoEntry'
 const BROKEN_WORDS = /\bNaN\b|\bInfinity\b|\bundefined\b|\bnull\b|\[object /
 
 /** Every entry of every section, grouped or not. */
-function allEntries(): InfoEntry[] {
+const allEntries = (): InfoEntry[] => {
   return infoSections().flatMap((section) => [...section.entries, ...(section.groups ?? []).flatMap((group) => group.entries)])
 }
 

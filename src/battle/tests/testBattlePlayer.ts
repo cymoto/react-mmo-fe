@@ -11,7 +11,7 @@ import { livingUnits, moveTargets } from '../battleState'
 import { distance, sameTile, type Tile } from '../grid'
 
 /** Plays until the battle is won or lost (or 400 commands, so a broken test can't run forever). */
-export function playBattle(state: GameState): GameState {
+export const playBattle = (state: GameState): GameState => {
   let current = state
   for (let guard = 0; guard < 400 && current.activeQuest?.battle?.result === 'fighting'; guard++) {
     current = playOneAdventurer(current)
@@ -19,7 +19,7 @@ export function playBattle(state: GameState): GameState {
   return current
 }
 
-function playOneAdventurer(state: GameState): GameState {
+const playOneAdventurer = (state: GameState): GameState => {
   const quest = state.activeQuest!
   const battle = quest.battle!
   const unit = livingUnits(battle, 'party').find((u) => !u.acted)
@@ -40,12 +40,12 @@ function playOneAdventurer(state: GameState): GameState {
   return send(walk(state, send, unit.id, unit.tile, closest), { type: 'waitUnit', unit: unit.id })
 }
 
-function walk(
+const walk = (
   state: GameState,
   send: (state: GameState, action: Record<string, unknown>) => GameState,
   unit: string,
   from: Tile,
   to: Tile,
-): GameState {
+): GameState => {
   return sameTile(from, to) ? state : send(state, { type: 'moveUnit', unit, to })
 }

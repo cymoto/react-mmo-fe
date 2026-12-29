@@ -35,12 +35,12 @@ export interface FightNews {
 }
 
 /** The letter's words, like "Your convoy from Ashford was ambushed" or "Ashford is under attack". */
-export function fightLetterTitle(kind: FightKind, villageName: string): string {
+export const fightLetterTitle = (kind: FightKind, villageName: string): string => {
   return kind === 'ambush' ? `Your convoy from ${villageName} was ambushed` : `${villageName} is under attack`
 }
 
 /** The inbox with a new, unread letter about this fight at the end. */
-export function withFightLetter(inbox: Inbox, news: FightNews): Inbox {
+export const withFightLetter = (inbox: Inbox, news: FightNews): Inbox => {
   return withNewLetter(inbox, (id) => ({
     kind: 'fight',
     id,
@@ -53,17 +53,17 @@ export function withFightLetter(inbox: Inbox, news: FightNews): Inbox {
 }
 
 /** The letter about this fight, or undefined if there isn't one. */
-export function letterForFight(inbox: Inbox, fightId: string): FightLetter | undefined {
+export const letterForFight = (inbox: Inbox, fightId: string): FightLetter | undefined => {
   return inbox.letters.find((letter): letter is FightLetter => isFightLetter(letter) && letter.fight === fightId)
 }
 
 /** The inbox without the letter about this fight (its fight is over). */
-export function withoutFightLetter(inbox: Inbox, fightId: string): Inbox {
+export const withoutFightLetter = (inbox: Inbox, fightId: string): Inbox => {
   const letter = letterForFight(inbox, fightId)
   return letter ? withoutLetter(inbox, letter.id) : inbox
 }
 
 /** True for a letter about a fight. */
-export function isFightLetter(letter: Letter): letter is FightLetter {
+export const isFightLetter = (letter: Letter): letter is FightLetter => {
   return letter.kind === 'fight'
 }

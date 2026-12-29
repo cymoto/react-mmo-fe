@@ -19,7 +19,7 @@ export type PlaygroundMap = 'ambush' | 'defense' | 'quest'
 const ENEMY_TURN_MS = 120_000
 
 /** A new game with a character, then Info > Battle playground. */
-export async function openPlayground(page: Page, seed?: number): Promise<void> {
+export const openPlayground = async (page: Page, seed?: number): Promise<void> => {
   await startPlaying(page, seed)
   await openTab(page, 'Info')
   await page.getByTestId('info-page-Battle playground').click()
@@ -27,23 +27,23 @@ export async function openPlayground(page: Page, seed?: number): Promise<void> {
 }
 
 /** Picks one of the land maps in the playground's setup form. */
-export async function pickPlaygroundMap(page: Page, map: PlaygroundMap): Promise<void> {
+export const pickPlaygroundMap = async (page: Page, map: PlaygroundMap): Promise<void> => {
   await page.getByTestId(`playground-map-${map}`).click()
 }
 
 /** Presses Play and waits for the battle board. */
-export async function playPlayground(page: Page): Promise<void> {
+export const playPlayground = async (page: Page): Promise<void> => {
   await page.getByTestId('playground-play').click()
   await expect(page.getByTestId('battle-board')).toBeVisible()
 }
 
 /** The turn number the battle's turn bar shows. */
-export async function battleTurn(page: Page): Promise<number> {
+export const battleTurn = async (page: Page): Promise<number> => {
   return Number(await page.getByTestId('battle-turn').getAttribute('data-turn'))
 }
 
 /** Checks everything drawn on the battle screen: every unit has a sprite, and every picture loaded. */
-export async function expectBattleDrawn(page: Page, where: string): Promise<void> {
+export const expectBattleDrawn = async (page: Page, where: string): Promise<void> => {
   await expect(page.getByTestId('battle-tile').first()).toBeVisible()
   await expectEveryUnitDrawn(page)
   await expectAllPicturesLoaded(page, where)
@@ -54,7 +54,7 @@ export async function expectBattleDrawn(page: Page, where: string): Promise<void
  * The first fight card that shows on the way (an enemy attacking) gets its pictures
  * checked too: its background, the attacker and the one attacked.
  */
-export async function endTurnAndWait(page: Page, where: string): Promise<void> {
+export const endTurnAndWait = async (page: Page, where: string): Promise<void> => {
   const turn = await battleTurn(page)
   await page.getByTestId('end-turn').click()
   await checkFirstFightCard(page, `${where}, an enemy's fight card`)
@@ -64,7 +64,7 @@ export async function endTurnAndWait(page: Page, where: string): Promise<void> {
 }
 
 /** If a fight card shows in the next few seconds, checks its pictures. Nothing happens if none comes (no enemy reached anyone). */
-async function checkFirstFightCard(page: Page, where: string): Promise<void> {
+const checkFirstFightCard = async (page: Page, where: string): Promise<void> => {
   const card = page.getByTestId('fight-card').first()
   const showed = await card.waitFor({ state: 'visible', timeout: 10_000 }).then(
     () => true,
@@ -74,7 +74,7 @@ async function checkFirstFightCard(page: Page, where: string): Promise<void> {
 }
 
 /** The whole check for one playground map: Play, check the board, play a turn, check it again. */
-export async function playOneTurnOn(page: Page, where: string): Promise<void> {
+export const playOneTurnOn = async (page: Page, where: string): Promise<void> => {
   await playPlayground(page)
   await expectBattleDrawn(page, `${where}, turn 1`)
   await endTurnAndWait(page, where)

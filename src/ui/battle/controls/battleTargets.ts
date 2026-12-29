@@ -26,12 +26,12 @@ export interface Forecast {
 }
 
 /** True if the unit can use this move on the target from where it stands (Revive goes on a fallen ally). */
-export function canUse(battle: Battle, unit: BattleUnit, move: Move, target: BattleUnit): boolean {
+export const canUse = (battle: Battle, unit: BattleUnit, move: Move, target: BattleUnit): boolean => {
   return move === 'attack' ? canAttack(unit, target, battle.map) : canCastOnUnit(battle, unit, move, target)
 }
 
 /** True if the move can be used at all from here: on some unit, or (for an aimed spell) at some tile. */
-export function hasAnyUse(battle: Battle, unit: BattleUnit, move: Move): boolean {
+export const hasAnyUse = (battle: Battle, unit: BattleUnit, move: Move): boolean => {
   // Out of arrows, gunpowder, crystals or reverence for this move.
   if (!canAfford(battle, unit, move)) return false
   if (move !== 'attack' && isAimed(move)) return aimTiles(battle, unit, move).some((tile) => canCastAt(battle, unit, move, tile))
@@ -42,7 +42,7 @@ export function hasAnyUse(battle: Battle, unit: BattleUnit, move: Move): boolean
  * Ids of who the shown move can be used on: the menu button under the mouse, or the move picked.
  * While acting with no button hovered, it's the enemies a normal attack reaches.
  */
-export function targetIds(battle: Battle, mode: Mode, unit: BattleUnit | undefined): Set<string> {
+export const targetIds = (battle: Battle, mode: Mode, unit: BattleUnit | undefined): Set<string> => {
   if (!unit || !isMenuOpen(mode)) return new Set()
   const move = shownMove(mode)
   if (!canAfford(battle, unit, move)) return new Set()
@@ -54,7 +54,7 @@ export function targetIds(battle: Battle, mode: Mode, unit: BattleUnit | undefin
  * hovered or it's picked): a normal attack from its closest to its furthest reach, a spell as far
  * as it goes (your own tile too, for one cast on your side), an aimed spell where it can be aimed.
  */
-export function rangeTiles(battle: Battle, unit: BattleUnit, move: Move): Set<string> {
+export const rangeTiles = (battle: Battle, unit: BattleUnit, move: Move): Set<string> => {
   if (move !== 'attack' && isAimed(move)) return keysOf(aimTiles(battle, unit, move))
   const [closest, furthest] = move === 'attack' ? [unit.minAttackRange, furthestReach(unit)] : [isFriendlyMove(move) ? 0 : 1, SPELLS[move].range]
   return keysOf(tilesBetween(battle, unit.tile, closest, furthest))
@@ -66,7 +66,7 @@ export function rangeTiles(battle: Battle, unit: BattleUnit, move: Move): Set<st
  * end of the gold arrow (the tile the mouse or keys are on), by the same rules as a real shot
  * (closest and furthest reach, mountains block, lakes don't, a mortar arcs over). Empty at every other step.
  */
-export function walkShotTiles(battle: Battle, mode: Mode, unit: BattleUnit | undefined): Set<string> {
+export const walkShotTiles = (battle: Battle, mode: Mode, unit: BattleUnit | undefined): Set<string> => {
   if (mode.kind !== 'moving' || !unit || !needsAim(unit)) return new Set()
   const walkTile = mode.path[mode.path.length - 1]
   return keysOf(shotTilesFrom(battle.map, unit, walkTile))
@@ -82,19 +82,19 @@ export interface ShownRange {
  * The range tint on the board: the tiles the move under the mouse (or the one picked) reaches,
  * and whether it's cast on allies. Nothing while acting with no button hovered.
  */
-export function shownRange(battle: Battle, mode: Mode, unit: BattleUnit | undefined): ShownRange {
+export const shownRange = (battle: Battle, mode: Mode, unit: BattleUnit | undefined): ShownRange => {
   if (!unit || !isMenuOpen(mode) || (mode.kind === 'acting' && !mode.preview)) return { tiles: new Set(), friendly: false }
   const move = shownMove(mode)
   return { tiles: rangeTiles(battle, unit, move), friendly: isFriendlyMove(move) }
 }
 
 /** True for a spell or miracle cast on your own side (Heal, Barrier, Haste, Revive): its range and targets show green. */
-export function isFriendlyMove(move: Move): boolean {
+export const isFriendlyMove = (move: Move): boolean => {
   return move !== 'attack' && (SPELLS[move].targets === 'ally' || SPELLS[move].targets === 'fallen')
 }
 
 /** Every tile on the map that is at least `closest` and at most `furthest` steps from `from`. */
-function tilesBetween(battle: Battle, from: Tile, closest: number, furthest: number): Tile[] {
+const tilesBetween = (battle: Battle, from: Tile, closest: number, furthest: number): Tile[] => {
   const tiles: Tile[] = []
   for (let y = 0; y < battle.map.rows; y++) {
     for (let x = 0; x < battle.map.cols; x++) {
@@ -122,7 +122,7 @@ export interface Aiming {
  * the tiles it would hit from the tile under the mouse, and that tile. Empty sets when not aiming
  * (or when the party can't pay for the spell).
  */
-export function aimingInfo(battle: Battle, mode: Mode, selected: BattleUnit | undefined): Aiming {
+export const aimingInfo = (battle: Battle, mode: Mode, selected: BattleUnit | undefined): Aiming => {
   const aiming = aimedSpellOf(mode)
   const hovered = hoveredTile(mode)
   const canAim = aiming && selected && canAfford(battle, selected, aiming)
@@ -138,7 +138,7 @@ export function aimingInfo(battle: Battle, mode: Mode, selected: BattleUnit | un
  * get none: a heal isn't a hit, and an aimed spell shows its tiles instead
  * (the caller leaves aimed spells out).
  */
-export function forecastAt(battle: Battle, mode: Mode, unit: BattleUnit | undefined, targets: Set<string>, tile: Tile | undefined): Forecast | null {
+export const forecastAt = (battle: Battle, mode: Mode, unit: BattleUnit | undefined, targets: Set<string>, tile: Tile | undefined): Forecast | null => {
   if (!unit || !tile || !isMenuOpen(mode)) return null
   const target = livingUnits(battle, 'enemy').find((enemy) => sameTile(enemy.tile, tile))
   if (!target || !targets.has(target.id)) return null
@@ -146,18 +146,18 @@ export function forecastAt(battle: Battle, mode: Mode, unit: BattleUnit | undefi
 }
 
 /** The enemy (or the cart, or a gate door) with this id, if it's still standing: what a click can show the info of. */
-export function livingEnemy(battle: Battle, id: string | null): BattleUnit | undefined {
+export const livingEnemy = (battle: Battle, id: string | null): BattleUnit | undefined => {
   const unit = id ? findUnit(battle, id) : undefined
   return unit && (unit.side === 'enemy' || isStructure(unit)) && unit.hp > 0 ? unit : undefined
 }
 
 /** Whoever stands on the tile, or else an ally who fell there (only Revive can be used on them). */
-export function unitOnTile(battle: Battle, tile: Tile): BattleUnit | undefined {
+export const unitOnTile = (battle: Battle, tile: Tile): BattleUnit | undefined => {
   const standing = livingUnits(battle, 'party').concat(livingUnits(battle, 'enemy')).find((unit) => sameTile(unit.tile, tile))
   return standing ?? battle.units.find((unit) => unit.side === 'party' && unit.hp <= 0 && sameTile(unit.tile, tile))
 }
 
 /** The tiles' keys (like "2,5") as a Set, for quick "is this tile in it?" checks. */
-export function keysOf(tiles: Tile[]): Set<string> {
+export const keysOf = (tiles: Tile[]): Set<string> => {
   return new Set(tiles.map(tileKey))
 }

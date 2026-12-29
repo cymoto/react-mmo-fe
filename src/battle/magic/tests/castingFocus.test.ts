@@ -16,7 +16,7 @@ const skeleton = makeTestUnit({ id: 'e1', side: 'enemy', resistance: 1, hp: 30, 
 const hurt = makeTestUnit({ id: 'a2', hp: 1, maxHp: 30, tile: { x: 1, y: 0 } })
 
 /** A hero holding this weapon who knows Firebolt and Heal. */
-function heroWith(weapon: 'oak-staff' | 'holy-mace' | 'short-sword' | null) {
+const heroWith = (weapon: 'oak-staff' | 'holy-mace' | 'short-sword' | null) => {
   const adventurer = makeTestAdventurer({ stats, gear: { weapon, armor: null }, spells: ['firebolt', 'heal'] })
   return unitFromAdventurer(adventurer, 20, {}, at)
 }

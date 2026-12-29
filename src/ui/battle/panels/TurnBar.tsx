@@ -6,7 +6,7 @@ import type { BattleControls } from '../controls/useBattleControls'
  * The turn number and the keys, the enemies' turn order, Back (for a touch screen, which has no
  * Escape or right-click) and End turn (greyed out mid-walk, while a parry waits, or while a spell is being cast).
  */
-export function TurnBar({ battle, controls }: { battle: Battle; controls: BattleControls }) {
+export const TurnBar = ({ battle, controls }: { battle: Battle; controls: BattleControls }) => {
   return (
     <div className="button-row">
       <span className="shop-detail" data-testid="battle-turn" data-turn={battle.turn}>

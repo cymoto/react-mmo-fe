@@ -15,13 +15,13 @@ import { facingOf } from '../../../battle/board/facing'
  * True for an ally who has fallen, on a tile nobody stands on now (only they can be revived, see revive.ts).
  * A broken door or cart isn't one: it's gone, and the gateway it stood in is open.
  */
-export function isLyingAlly(battle: Battle, unit: BattleUnit): boolean {
+export const isLyingAlly = (battle: Battle, unit: BattleUnit): boolean => {
   const someoneThere = battle.units.some((other) => other.hp > 0 && tileKey(other.tile) === tileKey(unit.tile))
   return unit.side === 'party' && !isStructure(unit) && unit.hp <= 0 && !someoneThere
 }
 
 /** The units drawn on the board: everyone standing, and fallen allies lying where nobody stands. */
-export function unitsOnBoard(battle: Battle): BattleUnit[] {
+export const unitsOnBoard = (battle: Battle): BattleUnit[] => {
   return battle.units.filter((unit) => unit.hp > 0 || isLyingAlly(battle, unit))
 }
 
@@ -29,7 +29,7 @@ export function unitsOnBoard(battle: Battle): BattleUnit[] {
  * Which party slot (0 to 3) an adventurer is in, which picks their colour when they have no armor
  * picture. -1 for an enemy (enemies don't use it).
  */
-export function partyIndexOf(battle: Battle, unitId: string): number {
+export const partyIndexOf = (battle: Battle, unitId: string): number => {
   return battle.units.filter((unit) => unit.side === 'party').findIndex((unit) => unit.id === unitId)
 }
 
@@ -39,7 +39,7 @@ export function partyIndexOf(battle: Battle, unitId: string): number {
  * A cart or door gets "unit-structure", and a unit whose picture faces the other way from where
  * it looks now gets "unit-flipped" (see isFlipped).
  */
-export function unitClasses(battle: Battle, unit: BattleUnit, selectedId: string | undefined): string {
+export const unitClasses = (battle: Battle, unit: BattleUnit, selectedId: string | undefined): string => {
   const classes = ['unit', unit.side === 'enemy' ? 'unit-enemy' : '']
   if (selectedId === unit.id || battle.parry?.targetId === unit.id) classes.push('unit-selected')
   // A cart or door is always "done" (it never acts), so it isn't greyed out: it gets its own look instead.
@@ -60,14 +60,14 @@ export function unitClasses(battle: Battle, unit: BattleUnit, selectedId: string
  * are drawn facing right and monsters facing left (see isDrawnFacingRight), so a hero who walked
  * left is flipped, and so is a bandit at the start (enemies start facing left). Carts and doors never flip.
  */
-export function isFlipped(unit: BattleUnit): boolean {
+export const isFlipped = (unit: BattleUnit): boolean => {
   if (isStructure(unit)) return false
   const drawnFacing = isDrawnFacingRight(unit) ? 'right' : 'left'
   return facingOf(unit) !== drawnFacing
 }
 
 /** Where a unit's box sits on the board, as CSS percents of the board's size (so the board can be any width). */
-export function unitBox(tile: Tile, cols: number, rows: number): { left: string; top: string; width: string; height: string; padding: string } {
+export const unitBox = (tile: Tile, cols: number, rows: number): { left: string; top: string; width: string; height: string; padding: string } => {
   return { left: `${(tile.x * 100) / cols}%`, top: `${(tile.y * 100) / rows}%`, width: `${100 / cols}%`, height: `${100 / rows}%`, padding: unitPadding(cols) }
 }
 
@@ -80,7 +80,7 @@ const UNIT_PADDING_SHARE = 0.02
  * divided out by the number of columns. (A fixed "1% 2%" in the CSS used to be wider than half a
  * tile on a 30-wide board, which left the sprites no room at all, so none showed.)
  */
-function unitPadding(cols: number): string {
+const unitPadding = (cols: number): string => {
   const share = `${(100 / cols) * UNIT_PADDING_SHARE}%`
   return `${share} ${share}`
 }

@@ -32,7 +32,7 @@ const SMOKE = material('#c8ccd6')
 /** Up and forward, the way the tube points while shooting. */
 const AIM_UP = [0.75, -0.66]
 
-export function draw(canvas, pose, row, options) {
+export const draw = (canvas, pose, row, options) => {
   const tier = tierOf(options)
   if (row !== 'shoot-gun') {
     // Held round its middle, muzzle up.
@@ -52,7 +52,7 @@ export function draw(canvas, pose, row, options) {
  * (t = -6) to its muzzle (t = 7). `side` is how far from the middle line, so
  * side -3.5 to 3.5 makes it 7 pixels across: short and fat.
  */
-function drawTube(canvas, at, tier) {
+const drawTube = (canvas, at, tier) => {
   canvas.ellipse(...at(-5), 3.5, 3.5, IRON)
   canvas.polygon([at(-5, 3.5), at(5, 3.5), at(5, -3.5), at(-5, -3.5)], IRON)
   for (const t of [-3, 1]) canvas.polygon([at(t, 3.5), at(t + 1, 3.5), at(t + 1, -3.5), at(t, -3.5)], GOLD, { edge: false })
@@ -63,7 +63,7 @@ function drawTube(canvas, at, tier) {
 }
 
 /** The shot: a flash of orange at the muzzle and three grey puffs of smoke rolling up out of it. */
-function drawSmokePuff(canvas, at) {
+const drawSmokePuff = (canvas, at) => {
   // The puffs lean up (side > 0) so they stay inside the 48 x 48 frame.
   canvas.ellipse(...at(10, 1.5), 3, 3, SMOKE, { edge: false })
   canvas.ellipse(...at(12, 4.5), 2.5, 2.5, SMOKE, { edge: false })
@@ -81,12 +81,12 @@ function drawSmokePuff(canvas, at) {
  * pixels along it and `side` pixels to its left. `held` is which t sits at
  * `origin` (0 by default). Drawing along a ruler means the same parts work at any angle.
  */
-function ruler(origin, direction, held = 0) {
+const ruler = (origin, direction, held = 0) => {
   const [ux, uy] = unit(direction)
   return (t, side = 0) => [origin[0] + ux * (t - held) + uy * side, origin[1] + uy * (t - held) - ux * side]
 }
 
 /** True for the last frame of a row (the poses are shared objects, so we can find this one's place). */
-function isLastFrame(pose, row) {
+const isLastFrame = (pose, row) => {
   return POSES[row].indexOf(pose) === POSES[row].length - 1
 }

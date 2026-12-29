@@ -8,7 +8,7 @@ import { giftCountFrom } from './adminText'
  * and a Give button. The gift waits on the server until that player's game syncs, then it's added
  * to their wallet with a "You got 5 gold" note. Only giving is possible, never taking away.
  */
-export function GiveMoneyForm({ account }: { account: AdminAccount }) {
+export const GiveMoneyForm = ({ account }: { account: AdminAccount }) => {
   // Screen state: what's typed and picked, and a short line about the last gift.
   const [typed, setTyped] = useState('')
   const [tier, setTier] = useState<MoneyTierId>('gold')
@@ -47,6 +47,6 @@ export function GiveMoneyForm({ account }: { account: AdminAccount }) {
 }
 
 /** The name players read for a tier, like "red diamond". */
-function tierName(tier: MoneyTierId): string {
+const tierName = (tier: MoneyTierId): string => {
   return MONEY_TIERS.find((each) => each.id === tier)?.name ?? tier
 }

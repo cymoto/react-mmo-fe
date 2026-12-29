@@ -29,7 +29,7 @@ import { withFacingToward } from '../board/facing'
  * Cast a spell or miracle the adventurer knows on a target in range.
  * `attempt` is what the screen measured in the casting game (see castAttempt.ts); left out, it's a plain cast.
  */
-export function castSpell(battle: Battle, unitId: string, spell: string, targetId: string, dice: SeededDice, attempt?: unknown): Battle {
+export const castSpell = (battle: Battle, unitId: string, spell: string, targetId: string, dice: SeededDice, attempt?: unknown): Battle => {
   const ready = readyAdventurer(battle, unitId)
   const target = findUnit(battle, targetId)
   if (!ready || !target || !isSpellId(spell) || !canCastOnUnit(battle, ready, spell, target) || !canAfford(battle, ready, spell)) return battle
@@ -44,12 +44,12 @@ export function castSpell(battle: Battle, unitId: string, spell: string, targetI
 }
 
 /** True if the spell can go on that unit: Revive on a fallen ally (see revive.ts), anything else on someone standing. */
-export function canCastOnUnit(battle: Battle, unit: BattleUnit, spell: SpellId, target: BattleUnit): boolean {
+export const canCastOnUnit = (battle: Battle, unit: BattleUnit, spell: SpellId, target: BattleUnit): boolean => {
   return SPELLS[spell].targets === 'fallen' ? canRevive(battle, unit, spell, target) : canCast(unit, spell, target, battle.map)
 }
 
 /** Cast an aimed spell (Fireball, Lightning Bolt, Ice Wall) at a tile. See aimedSpells.ts for what it hits, and castSpell for `attempt`. */
-export function castSpellAt(battle: Battle, unitId: string, spell: string, at: Tile, dice: SeededDice, attempt?: unknown): Battle {
+export const castSpellAt = (battle: Battle, unitId: string, spell: string, at: Tile, dice: SeededDice, attempt?: unknown): Battle => {
   const ready = readyAdventurer(battle, unitId)
   if (!ready || !isSpellId(spell) || !canCastAt(battle, ready, spell, at) || !canAfford(battle, ready, spell)) return battle
   // The caster turns toward the tile they aim at (see board/facing.ts), even if the spell fizzles.
@@ -68,7 +68,7 @@ export function castSpellAt(battle: Battle, unitId: string, spell: string, at: T
  * happens to anyone, but the adventurer has used their turn. (The casting card
  * already showed the fizzle, so there's no fight scene.)
  */
-function fizzle(battle: Battle, unit: BattleUnit, spell: SpellId, dice: SeededDice): Battle {
+const fizzle = (battle: Battle, unit: BattleUnit, spell: SpellId, dice: SeededDice): Battle => {
   const flubbed = addLog(replaceUnit(battle, done(unit)), `${unit.name}’s ${SPELLS[spell].name} fizzles. No MP or crystals are used.`)
   return endTurnIfEveryoneActed(flubbed, dice)
 }

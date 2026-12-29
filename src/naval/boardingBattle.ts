@@ -18,7 +18,7 @@ import type { NavalBattle } from './navalBattle'
 import { continueEnemyTurn } from './turns'
 
 /** Runs one grid battle command on the fight on deck (see the top of this file). */
-export function runBoardingCommand(battle: NavalBattle, command: BattleCommand): NavalBattle {
+export const runBoardingCommand = (battle: NavalBattle, command: BattleCommand): NavalBattle => {
   const boarding = battle.boarding
   if (!boarding || boarding.battle.result !== 'fighting' || battle.result) return battle
   const dice = new SeededDice(battle.seed)
@@ -32,7 +32,7 @@ export function runBoardingCommand(battle: NavalBattle, command: BattleCommand):
 }
 
 /** The fight on deck is over: sort out the ships, then let the rest of the enemy turn go on if it was the enemy's. */
-function afterTheFight(battle: NavalBattle, enemyShipsLeft: string[] | null, dice: SeededDice): NavalBattle {
+const afterTheFight = (battle: NavalBattle, enemyShipsLeft: string[] | null, dice: SeededDice): NavalBattle => {
   const finished = finishBoarding(battle)
   if (enemyShipsLeft === null || finished.result) return finished
   return continueEnemyTurn(finished, enemyShipsLeft, dice)

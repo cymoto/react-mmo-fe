@@ -13,24 +13,24 @@ import { everyTile, type BattleMap, type Tile } from '../grid'
 import { openMap, shuffled } from './mapTiles'
 
 /** The village map: open ground with the wall down WALL_COLUMN, open only at the gate. */
-export function villageMap(): BattleMap {
+export const villageMap = (): BattleMap => {
   const ramparts: Tile[] = []
   for (let y = 0; y < VILLAGE_MAP_ROWS; y++) if (!GATE_ROWS.includes(y)) ramparts.push({ x: WALL_COLUMN, y })
   return { ...openMap(VILLAGE_MAP_COLS, VILLAGE_MAP_ROWS), ramparts }
 }
 
 /** The gate's two tiles, top first: one door stands on each. */
-export function gateTiles(): Tile[] {
+export const gateTiles = (): Tile[] => {
   return GATE_ROWS.map((y) => ({ x: WALL_COLUMN, y }))
 }
 
 /** Every tile inside the wall (left of it), row by row: where the troops start. */
-export function insideTiles(map: BattleMap): Tile[] {
+export const insideTiles = (map: BattleMap): Tile[] => {
   return everyTile(map).filter((tile) => tile.x < WALL_COLUMN)
 }
 
 /** The tiles in the last RAID_SPAWN_COLUMNS columns on the right, shuffled with the dice: where the raiders start. */
-export function raidSpawnTiles(map: BattleMap, dice: SeededDice): Tile[] {
+export const raidSpawnTiles = (map: BattleMap, dice: SeededDice): Tile[] => {
   return shuffled(
     everyTile(map).filter((tile) => tile.x >= map.cols - RAID_SPAWN_COLUMNS),
     dice,

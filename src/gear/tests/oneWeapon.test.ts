@@ -18,7 +18,7 @@ import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 const stats = { strength: 5, intelligence: 1, agility: 4, wisdom: 4, faith: 1, toughness: 3 }
 const FORMER_SECONDARIES: GearId[] = ['parrying-knife', 'throwing-knives', 'hand-crossbow']
 
-function gameWith(stash: string[]): GameState {
+const gameWith = (stash: string[]): GameState => {
   return { ...createNewGame(0), adventurers: [makeTestAdventurer({ stats })], stash: stash as GameState['stash'] }
 }
 

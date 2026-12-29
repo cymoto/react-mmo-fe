@@ -18,7 +18,7 @@ import { advanceMail } from '../mail/mailClock'
  * income, move the world map on (convoys, raids) and pay the troops' upkeep,
  * then let the town and the mail catch up. The order matters, since each step rolls the seeded dice.
  */
-export function afterTick(state: GameState, action: TickAction): GameState {
+export const afterTick = (state: GameState, action: TickAction): GameState => {
   if (!isRealTime(action.now)) return state
   const paid = payIncome(state, action)
   const worldMovedOn = advanceWorldPayingUpkeep(paid, action.now)
@@ -29,7 +29,7 @@ export function afterTick(state: GameState, action: TickAction): GameState {
  * The game was opened again: pay for the time away (payAwayEarnings also
  * moves the world map on, up to 8 hours), then let the town and the mail catch up.
  */
-export function afterResume(state: GameState, action: ResumeAction): GameState {
+export const afterResume = (state: GameState, action: ResumeAction): GameState => {
   if (!isRealTime(action.now)) return state
   const paid = payAwayEarnings(state, action)
   return catchUpTownAndMail(paid, action.now)
@@ -40,12 +40,12 @@ export function afterResume(state: GameState, action: ResumeAction): GameState {
  * number") or Infinity time would turn every clock in the game into NaN (and
  * paying NaN copper throws, which blanks the page), so such a tick is skipped.
  */
-function isRealTime(now: number): boolean {
+const isRealTime = (now: number): boolean => {
   return Number.isFinite(now)
 }
 
 /** After time passes: the inn rolls new recruits if due, the quest board fills its empty spots, and new mail arrives. */
-function catchUpTownAndMail(state: GameState, now: number): GameState {
+const catchUpTownAndMail = (state: GameState, now: number): GameState => {
   const innRefreshed = refreshInnIfDue(state, now)
   const boardFilled = fillQuestBoard(innRefreshed)
   return advanceMail(boardFilled, now)

@@ -40,7 +40,7 @@ export interface StrikeGame {
   zones: StrikeZones
 }
 
-export function useStrikeGame(attacker: BattleUnit, onDone: (strike: StrikeAttempt) => void): StrikeGame {
+export const useStrikeGame = (attacker: BattleUnit, onDone: (strike: StrikeAttempt) => void): StrikeGame => {
   const fightTime = useFightTime()
   const limitMs = STRIKE_TIME_MS * fightTime
   // Slow fights (a fightTime above 1) make the marker move slower by the same amount.

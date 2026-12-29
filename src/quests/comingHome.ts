@@ -25,21 +25,21 @@ import { returnSupplies } from './questSupplies'
 import { earn } from '../economy/wallet'
 
 /** Ends the quest: the party comes home, with the reward unless it failed (everyone, or your own character, fell). */
-export function comeHome(state: GameState, quest: ActiveQuest): GameState {
+export const comeHome = (state: GameState, quest: ActiveQuest): GameState => {
   // Unused supplies come back to the kingdom whether the quest was won or lost.
   const restocked = returnSupplies(state, quest.supplies)
   return questFailed(quest, state.playerHeroId) ? homeEmptyHanded(restocked, quest) : homeWithTheReward(restocked, quest)
 }
 
 /** The quest failed: it ends and pays nothing. If your own character's fall failed it, the result names them. */
-function homeEmptyHanded(state: GameState, quest: ActiveQuest): GameState {
+const homeEmptyHanded = (state: GameState, quest: ActiveQuest): GameState => {
   const fallenHero = !everyoneFell(quest) && playerHeroFell(quest, state.playerHeroId) ? (playerHero(state)?.name ?? null) : null
   const result: QuestResult = { name: quest.name, cameHome: false, copper: 0, experience: 0, loot: null, helpedVillage: null, clearedCamp: null, fallenHero }
   return { ...state, activeQuest: null, questResult: result }
 }
 
 /** Someone is still standing: pay the reward, hand out experience and loot, and tell the villages. */
-function homeWithTheReward(state: GameState, quest: ActiveQuest): GameState {
+const homeWithTheReward = (state: GameState, quest: ActiveQuest): GameState => {
   const dice = new SeededDice(quest.seed)
   // The loot is rolled before the grateful village is picked. Keep that order:
   // swapping it would change what a saved quest brings home.
@@ -72,7 +72,7 @@ interface VillageNews {
 }
 
 /** The party helped travellers, so word reaches a village (picked at random), which turns grateful. A map with no villages stays as it is. */
-export function thankedVillage(map: WorldMap, dice: SeededDice): VillageNews {
+export const thankedVillage = (map: WorldMap, dice: SeededDice): VillageNews => {
   // A map with no villages has no one to thank (picking from an empty list gives undefined).
   if (map.villages.length === 0) return { map, villageName: null }
   const village = dice.pickFrom(map.villages)
@@ -81,7 +81,7 @@ export function thankedVillage(map: WorldMap, dice: SeededDice): VillageNews {
 }
 
 /** For a quest that clears a bandit camp: the camp on that village's road is gone, and the map log says so. */
-export function clearCampOnRoad(map: WorldMap, villageId: string | null): VillageNews {
+export const clearCampOnRoad = (map: WorldMap, villageId: string | null): VillageNews => {
   const village = villageId ? findVillage(map, villageId) : undefined
   if (!village) return { map, villageName: null }
   const cleared = replaceVillage(map, clearedCamp(village))
@@ -89,13 +89,13 @@ export function clearCampOnRoad(map: WorldMap, villageId: string | null): Villag
 }
 
 /** LOOT_CHANCE of the time (half), one random armory item; otherwise null. */
-export function rollLoot(dice: SeededDice): GearId | null {
+export const rollLoot = (dice: SeededDice): GearId | null => {
   if (dice.next() >= LOOT_CHANCE) return null
   return dice.pickFrom(GEAR_IDS)
 }
 
 /** The roster with `amount` experience added to each party member (which can level them up). */
-export function giveExperience(roster: readonly Adventurer[], party: readonly string[], amount: number): Adventurer[] {
+export const giveExperience = (roster: readonly Adventurer[], party: readonly string[], amount: number): Adventurer[] => {
   let result = [...roster]
   for (const id of party) {
     const adventurer = findAdventurer(result, id)

@@ -48,7 +48,7 @@ const CUT = [
 
 export const rows = { idle: IDLE, attack: CUT }
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   const b = pose.bob
   tatteredCape(canvas, [[17, 19 + b], [26, 19 + b]], 43, 9)
   plateLeg(canvas, [21, 33 + b], [18, 45], DARK_PLATE)
@@ -67,7 +67,7 @@ export function draw(canvas, pose) {
 }
 
 /** The bones that show below the breastplate: the spine, a last rib and the pelvis, with plate tassets hanging off the hips. */
-function bonyWaist(canvas, b) {
+const bonyWaist = (canvas, b) => {
   canvas.rect(23, 30 + b, 24, 34 + b, BONE)
   canvas.rect(19, 31 + b, 28, 31 + b, BONE)
   canvas.rect(19, 33 + b, 28, 35 + b, BONE)
@@ -82,7 +82,7 @@ function bonyWaist(canvas, b) {
  * A torn cape hanging from the shoulders down to `hemY`, ragged at the bottom
  * and flaring back by `flare` pixels (it trails behind, to the left).
  */
-export function tatteredCape(canvas, [left, right], hemY, flare) {
+export const tatteredCape = (canvas, [left, right], hemY, flare) => {
   const width = right[0] - left[0]
   const hem = []
   for (let i = 0; i <= 6; i++) hem.push([right[0] - (i * (width + flare)) / 6, hemY - (i % 2 === 0 ? 0 : 3)])
@@ -91,7 +91,7 @@ export function tatteredCape(canvas, [left, right], hemY, flare) {
 }
 
 /** A leg: a bare thigh bone from the hip, a knee cop, then a plated shin down to an iron boot. */
-function plateLeg(canvas, hip, foot, plate) {
+const plateLeg = (canvas, hip, foot, plate) => {
   const knee = [(hip[0] + foot[0]) / 2, (hip[1] + foot[1]) / 2]
   canvas.line(hip, knee, 2.5, BONE)
   canvas.line(knee, [foot[0], foot[1] - 2], 4.5, plate)
@@ -100,7 +100,7 @@ function plateLeg(canvas, hip, foot, plate) {
 }
 
 /** The breastplate from top-left to bottom-right corner: blackened steel, a gold rim and a sword belt. */
-export function cuirass(canvas, [x0, y0], [x1, y1]) {
+export const cuirass = (canvas, [x0, y0], [x1, y1]) => {
   canvas.polygon([[x0, y0], [x1, y0], [x1 - 1, y1], [x0 + 1, y1]], PLATE)
   canvas.rect(x0 + 1, y1 - 3, x1 - 1, y1 - 2, DARK_PLATE)
   canvas.rect(x0, y0, x1 - 1, y0, GOLD, { edge: false })
@@ -110,7 +110,7 @@ export function cuirass(canvas, [x0, y0], [x1, y1]) {
 }
 
 /** A big round shoulder plate with a gold rim. */
-export function pauldron(canvas, [x, y], size) {
+export const pauldron = (canvas, [x, y], size) => {
   canvas.ellipse(x, y, 5 * size, 4 * size, DARK_PLATE)
   canvas.rect(x - Math.round(4 * size), y + Math.round(2 * size), x + Math.round(4 * size), y + Math.round(2 * size), GOLD, { edge: false })
 }
@@ -119,7 +119,7 @@ export function pauldron(canvas, [x, y], size) {
  * A flat-topped bucket helm facing right: two glowing eye slits joined by a
  * dark T down the face, breathing holes, and a short crest on top.
  */
-export function bucketHelm(canvas, [x, y], size) {
+export const bucketHelm = (canvas, [x, y], size) => {
   const half = Math.round(6.5 * size)
   const tall = Math.round(7 * size)
   canvas.polygon([[x - half, y - tall + 2], [x - half + 2, y - tall], [x + half - 2, y - tall], [x + half, y - tall + 2], [x + half, y + tall], [x - half, y + tall]], PLATE)
@@ -137,7 +137,7 @@ export function bucketHelm(canvas, [x, y], size) {
  * A kite shield held up on the far arm: point down, a gold rim, and a pale
  * skull painted on its dark face. `at` is the middle of the shield.
  */
-export function kiteShield(canvas, [x, y], size) {
+export const kiteShield = (canvas, [x, y], size) => {
   const w = 5 * size
   const h = 8 * size
   canvas.polygon([[x - w, y - h], [x + w, y - h], [x + w, y + h * 0.2], [x, y + h], [x - w, y + h * 0.2]], GOLD)
@@ -147,7 +147,7 @@ export function kiteShield(canvas, [x, y], size) {
 }
 
 /** The sword arm: plated upper arm, a bony forearm showing through, a fist and the sword in it. */
-function swordArm(canvas, shoulder, pose) {
+const swordArm = (canvas, shoulder, pose) => {
   if (pose.raised) bigSword(canvas, pose.hand, pose.aim, 1)
   const elbow = [(shoulder[0] + pose.hand[0]) / 2, (shoulder[1] + pose.hand[1]) / 2 + 1]
   canvas.line(shoulder, elbow, 4.5, PLATE)
@@ -161,7 +161,7 @@ function swordArm(canvas, shoulder, pose) {
  * crossguard, then a long steel blade with a dark groove (the fuller).
  * `size` shortens it for the mounted knight.
  */
-export function bigSword(canvas, hand, aim, size) {
+export const bigSword = (canvas, hand, aim, size) => {
   const { at } = weaponAxis(hand, aim)
   const len = 14 * size
   canvas.line(at(-3 * size), at(1), 2, GRIP)
@@ -172,7 +172,7 @@ export function bigSword(canvas, hand, aim, size) {
 }
 
 /** A pale arc of dots behind the blade as it cuts down. */
-function slashTrail(canvas, pose) {
+const slashTrail = (canvas, pose) => {
   const { at } = weaponAxis(pose.hand, pose.aim)
   for (const [t, s] of [[8, -3], [11, -4], [13, -5], [6, -2]]) canvas.dots([at(t, s).map(Math.round)], '#e0f2fe')
 }

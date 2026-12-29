@@ -10,7 +10,7 @@ export const size = 48
 
 const C = 24
 
-export function draw(canvas, frame) {
+export const draw = (canvas, frame) => {
   if (frame === 0) {
     disc(canvas, C, C, 9, '#f97316')
     disc(canvas, C, C, 6, '#fde68a')
@@ -33,7 +33,7 @@ export function draw(canvas, frame) {
 }
 
 /** A few flying sparks around the edge. */
-function embers(canvas, reach) {
+const embers = (canvas, reach) => {
   for (let i = 0; i < 10; i++) {
     const angle = noise(i) * Math.PI * 2
     const d = reach * (0.7 + noise(i + 50) * 0.3)

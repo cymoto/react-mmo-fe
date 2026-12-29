@@ -7,7 +7,7 @@ import type { PlaygroundSetup } from '../../../battle/setup/playground'
 import { enemyChoices, enemyName, MAX_PLAYGROUND_ENEMIES, withEnemyAdded, withEnemyRemoved } from './playgroundSetup'
 
 /** A drop-down of every enemy kind, Add, and how many are picked out of the most allowed. */
-export function EnemyAdder({ setup, onChange }: { setup: PlaygroundSetup; onChange: (setup: PlaygroundSetup) => void }) {
+export const EnemyAdder = ({ setup, onChange }: { setup: PlaygroundSetup; onChange: (setup: PlaygroundSetup) => void }) => {
   const choices = enemyChoices()
   // Which kind the Add button adds: whatever is picked in the drop-down.
   const [adding, setAdding] = useState(choices[0]?.id ?? '')
@@ -32,7 +32,7 @@ export function EnemyAdder({ setup, onChange }: { setup: PlaygroundSetup; onChan
 }
 
 /** The enemies picked so far, in order. Clicking one (×) takes it out. */
-export function PickedEnemies({ setup, onChange }: { setup: PlaygroundSetup; onChange: (setup: PlaygroundSetup) => void }) {
+export const PickedEnemies = ({ setup, onChange }: { setup: PlaygroundSetup; onChange: (setup: PlaygroundSetup) => void }) => {
   return (
     <div className="button-row">
       {setup.enemies.length === 0 && <span className="shop-detail">No enemies yet.</span>}

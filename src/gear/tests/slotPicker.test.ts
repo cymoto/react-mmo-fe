@@ -10,7 +10,7 @@ const strong = makeTestAdventurer({ stats: { ...makeTestAdventurer().stats, stre
 const weak = makeTestAdventurer({ id: 'a2', name: 'Pip' })
 
 /** A game with this adventurer, the given stash and plenty of copper unless a test says otherwise. */
-function gameWith(adventurer: Adventurer, stash: GearId[] = [], copper: MoneyLike = 1_000_000): GameState {
+const gameWith = (adventurer: Adventurer, stash: GearId[] = [], copper: MoneyLike = 1_000_000): GameState => {
   return { ...createNewGame(0), adventurers: [adventurer], stash, copper: toMoney(copper) }
 }
 

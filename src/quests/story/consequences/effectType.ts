@@ -30,27 +30,27 @@ export interface EffectType {
 }
 
 /** The step's "to" field, or undefined (which means the whole party). */
-export function targetOf(step: EffectStep): string | undefined {
+export const targetOf = (step: EffectStep): string | undefined => {
   return typeof step.to === 'string' ? step.to : undefined
 }
 
 /** The party members a step's "to" names, in pick order, picked once (a "random" target rolls the dice). */
-export function targetedMembers(step: EffectStep, ctx: StoryContext): PartyMember[] {
+export const targetedMembers = (step: EffectStep, ctx: StoryContext): PartyMember[] => {
   return membersNamed(targetOf(step), ctx)
 }
 
 /** A number field, or the fallback when it's missing. */
-export function numberField(step: EffectStep, field: string, fallback = 0): number {
+export const numberField = (step: EffectStep, field: string, fallback = 0): number => {
   return typeof step[field] === 'number' ? (step[field] as number) : fallback
 }
 
 /** A problem list with one problem when the field isn't a number. */
-export function needsNumber(step: EffectStep, field: string): string[] {
+export const needsNumber = (step: EffectStep, field: string): string[] => {
   return typeof step[field] === 'number' ? [] : ['needs a number']
 }
 
 /** "+2" or "-1": a change with its sign. */
-export function signed(amount: number): string {
+export const signed = (amount: number): string => {
   return amount > 0 ? `+${amount}` : `${amount}`
 }
 
@@ -58,6 +58,6 @@ export function signed(amount: number): string {
 export { nameList } from '../nameList'
 
 /** The text with its first letter in capitals, like "The Bone Abbot" from "the Bone Abbot". */
-export function capitalizeFirst(text: string): string {
+export const capitalizeFirst = (text: string): string => {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }

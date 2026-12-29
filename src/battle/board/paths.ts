@@ -16,13 +16,13 @@ export type Reachable = Map<string, Tile[]>
  * be walked through. The start tile is always included (a move of 0).
  * With `flies` (a drake, see flying.ts), mountains and lakes don't block it.
  */
-export function findReachable(
+export const findReachable = (
   map: BattleMap,
   start: Tile,
   moveRange: number,
   isBlocked: (tile: Tile) => boolean,
   flies = false,
-): Reachable {
+): Reachable => {
   const paths: Reachable = new Map([[tileKey(start), [start]]])
   const isTerrainBlocked = terrainBlocker(map, flies)
   let frontier = [start]
@@ -45,7 +45,7 @@ export function findReachable(
  * going around walls (units don't block). Enemies use it to find the way
  * toward an adventurer.
  */
-export function stepsToEverywhere(map: BattleMap, from: Tile): Map<string, number> {
+export const stepsToEverywhere = (map: BattleMap, from: Tile): Map<string, number> => {
   const steps = new Map([[tileKey(from), 0]])
   const isTerrainBlocked = terrainBlocker(map)
   let frontier = [from]
@@ -64,7 +64,7 @@ export function stepsToEverywhere(map: BattleMap, from: Tile): Map<string, numbe
 }
 
 /** The neighbors of a tile that `isBlocked` doesn't rule out. */
-function openNeighbors(map: BattleMap, tile: Tile, isBlocked: (tile: Tile) => boolean): Tile[] {
+const openNeighbors = (map: BattleMap, tile: Tile, isBlocked: (tile: Tile) => boolean): Tile[] => {
   return neighbors(map, tile).filter((next) => !isBlocked(next))
 }
 
@@ -75,13 +75,13 @@ function openNeighbors(map: BattleMap, tile: Tile, isBlocked: (tile: Tile) => bo
  * So the blocked tiles are put in a Set once, and each question is then one lookup.
  * For a flyer (`flies`, see flying.ts) only the village wall counts: it flies over mountains and lakes.
  */
-export function terrainBlocker(map: BattleMap, flies = false): (tile: Tile) => boolean {
+export const terrainBlocker = (map: BattleMap, flies = false): (tile: Tile) => boolean => {
   const blocked = new Set(blockingTerrain(map, flies).map(tileKey))
   return (tile) => blocked.has(tileKey(tile))
 }
 
 /** The tiles nobody can walk onto: mountains, lakes and a village's wall. Flyers only mind the wall. */
-function blockingTerrain(map: BattleMap, flies: boolean): Tile[] {
+const blockingTerrain = (map: BattleMap, flies: boolean): Tile[] => {
   const ramparts = map.ramparts ?? []
   return flies ? ramparts : [...map.walls, ...map.lakes, ...ramparts]
 }
@@ -97,13 +97,13 @@ function blockingTerrain(map: BattleMap, flies: boolean): Tile[] {
  * their own (a ship can't sail straight back the way it came, see naval/movement.ts).
  * It's asked about the arrow so far and the tile the mouse is on. Left out, any next tile is fine.
  */
-export function nextArrowPath(
+export const nextArrowPath = (
   current: Tile[],
   target: Tile,
   reachable: Reachable,
   moveRange: number,
   canStep: (path: Tile[], next: Tile) => boolean = () => true,
-): Tile[] {
+): Tile[] => {
   const shortest = reachable.get(tileKey(target))
   if (!shortest) return current
 

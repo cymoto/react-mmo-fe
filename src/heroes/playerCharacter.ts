@@ -28,12 +28,12 @@ export { PLAYER_NAME_MAX_LENGTH, PLAYER_STAT_POINTS, PLAYER_STAT_START }
 // ---------------------------------------------------------------------------
 
 /** Your own character on the roster, or undefined before you've made one. */
-export function playerHero(state: GameState): Adventurer | undefined {
+export const playerHero = (state: GameState): Adventurer | undefined => {
   return state.playerHeroId ? findAdventurer(state.adventurers, state.playerHeroId) : undefined
 }
 
 /** True when this adventurer is your own character. */
-export function isPlayerHero(state: GameState, adventurerId: string): boolean {
+export const isPlayerHero = (state: GameState, adventurerId: string): boolean => {
   return state.playerHeroId !== null && state.playerHeroId === adventurerId
 }
 
@@ -42,14 +42,14 @@ export function isPlayerHero(state: GameState, adventurerId: string): boolean {
 // ---------------------------------------------------------------------------
 
 /** Every stat at the start (2), before any points are spent. The character maker starts from this. */
-export function startingCharacterStats(): Stats {
+export const startingCharacterStats = (): Stats => {
   const stats = {} as Stats
   for (const name of STAT_NAMES) stats[name] = PLAYER_STAT_START
   return stats
 }
 
 /** How many of the points are still to spend: all of them at the start, 0 once they're all spent. */
-export function pointsLeft(stats: Stats): number {
+export const pointsLeft = (stats: Stats): number => {
   return statTotal(startingCharacterStats()) + PLAYER_STAT_POINTS - statTotal(stats)
 }
 
@@ -62,7 +62,7 @@ export function pointsLeft(stats: Stats): number {
  * with no gear, added to the roster and marked as yours.
  * Nothing changes if you already have a character, or the name, look or stats aren't allowed.
  */
-export function createCharacter(state: GameState, action: CreateCharacterAction): GameState {
+export const createCharacter = (state: GameState, action: CreateCharacterAction): GameState => {
   const name = cleanName(action.name)
   const stats = spentStats(action.stats)
   if (state.playerHeroId !== null || !name || !stats || !isHeroLook(action.look)) return state
@@ -78,7 +78,7 @@ export function createCharacter(state: GameState, action: CreateCharacterAction)
 }
 
 /** The name without spaces at either end, or null when it's empty, too long or not text at all. */
-function cleanName(name: unknown): string | null {
+const cleanName = (name: unknown): string | null => {
   if (typeof name !== 'string') return null
   const trimmed = name.trim()
   return trimmed.length > 0 && trimmed.length <= PLAYER_NAME_MAX_LENGTH ? trimmed : null
@@ -89,7 +89,7 @@ function cleanName(name: unknown): string | null {
  * of at least the start and every point is spent (no more, no fewer).
  * Only the six stats are kept, so anything else the action sends is dropped.
  */
-function spentStats(sent: Record<string, unknown>): Stats | null {
+const spentStats = (sent: Record<string, unknown>): Stats | null => {
   const stats = {} as Stats
   for (const name of STAT_NAMES) {
     const value = sent?.[name]

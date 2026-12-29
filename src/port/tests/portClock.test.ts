@@ -10,12 +10,12 @@ import { newTradeTrip } from '../tradeTrips'
 import { gameWithPort, player, portShip } from './testPort'
 
 /** Copper worth exactly this challenge rating. */
-function cargoRated(rating: number): Resources {
+const cargoRated = (rating: number): Resources => {
   return { ...emptyResources(), copper: Math.ceil(rating / CARGO_CR_PER_COPPER) }
 }
 
 /** A port at time 0 with these changes; its first raid is far away unless a test sets it. */
-function testPort(changes: Partial<Port> = {}): Port {
+const testPort = (changes: Partial<Port> = {}): Port => {
   return { ...newPort(0, 7), nextRaidAt: hours(1000), ...changes }
 }
 

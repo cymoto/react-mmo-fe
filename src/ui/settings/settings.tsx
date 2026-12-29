@@ -22,7 +22,7 @@ const DEFAULTS: Settings = { fightSpeed: 'normal' }
 const SETTINGS_KEY = 'idle-settings'
 
 /** The saved settings from this browser, with the defaults filling anything missing or unreadable. */
-function loadSettings(): Settings {
+const loadSettings = (): Settings => {
   return readSettings(localStorage.getItem(SETTINGS_KEY))
 }
 
@@ -31,7 +31,7 @@ function loadSettings(): Settings {
  * missing, unknown or unreadable falls back to the default, so an old or broken entry
  * can never stop the page from opening.
  */
-export function readSettings(text: string | null): Settings {
+export const readSettings = (text: string | null): Settings => {
   try {
     const saved = JSON.parse(text ?? '{}') as Partial<Settings>
     const fightSpeed = saved.fightSpeed && saved.fightSpeed in FIGHT_SPEED_TIME ? saved.fightSpeed : DEFAULTS.fightSpeed
@@ -49,7 +49,7 @@ interface SettingsHolder {
 const SettingsContext = createContext<SettingsHolder>({ settings: DEFAULTS, change: () => {} })
 
 /** Wraps the page so every screen can read and change the settings. */
-export function SettingsProvider({ children }: { children: ReactNode }) {
+export const SettingsProvider = ({ children }: { children: ReactNode }) => {
   const [settings, setSettings] = useState(loadSettings)
   const change = (changes: Partial<Settings>) => {
     const next = { ...settings, ...changes }
@@ -60,11 +60,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 }
 
 /** The settings and a way to change them. */
-export function useSettings(): SettingsHolder {
+export const useSettings = (): SettingsHolder => {
   return useContext(SettingsContext)
 }
 
 /** How long fight cards take compared with normal, from the fight speed setting. */
-export function useFightTime(): number {
+export const useFightTime = (): number => {
   return FIGHT_SPEED_TIME[useSettings().settings.fightSpeed]
 }

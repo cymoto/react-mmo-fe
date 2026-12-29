@@ -14,7 +14,7 @@ import { statForCode } from '../quests/story/statCodes'
 import type { Condition, StoryChoice } from '../quests/story/types'
 
 /** Every list line that has something in it for this stat. */
-export function listFacts(stat: StatName): string[] {
+export const listFacts = (stat: StatName): string[] => {
   const lists: [string, string][] = [
     ['Weapons that hit with it instead of Strength', gearNames((info) => info.attackStat === stat && stat !== 'strength')],
     ['Needed to wield', needsList(stat, 'weapon')],
@@ -28,7 +28,7 @@ export function listFacts(stat: StatName): string[] {
 }
 
 /** Names of the gear that fits, joined: "Dagger, Parrying knife". */
-export function gearNames(fits: (info: GearInfo) => boolean): string {
+export const gearNames = (fits: (info: GearInfo) => boolean): string => {
   return GEAR_IDS.map(gearInfo)
     .filter(fits)
     .map((info) => info.name)
@@ -36,7 +36,7 @@ export function gearNames(fits: (info: GearInfo) => boolean): string {
 }
 
 /** "Short sword 3, Great axe 6": the weapons (or armor) that need this stat, with how much. */
-function needsList(stat: StatName, slot: GearInfo['slot']): string {
+const needsList = (stat: StatName, slot: GearInfo['slot']): string => {
   return GEAR_IDS.map(gearInfo)
     .filter((info) => info.slot === slot && info.needs[stat])
     .map((info) => `${info.name} ${info.needs[stat]}`)
@@ -44,7 +44,7 @@ function needsList(stat: StatName, slot: GearInfo['slot']): string {
 }
 
 /** "Combat suit +2": gear that raises this stat while worn. */
-function raisedByList(stat: StatName): string {
+const raisedByList = (stat: StatName): string => {
   return GEAR_IDS.map(gearInfo)
     .filter((info) => (info.statBonus?.[stat] ?? 0) > 0)
     .map((info) => `${info.name} +${info.statBonus?.[stat]}`)
@@ -52,7 +52,7 @@ function raisedByList(stat: StatName): string {
 }
 
 /** "Firebolt 3, Haste 3": the spells and miracles that need this stat to learn. */
-function learnList(stat: StatName): string {
+const learnList = (stat: StatName): string => {
   return SPELL_IDS.map((id) => SPELLS[id])
     .filter((spell) => spell.learnNeeds[stat])
     .map((spell) => `${spell.name} ${spell.learnNeeds[stat]}`)
@@ -60,7 +60,7 @@ function learnList(stat: StatName): string {
 }
 
 /** "Firebolt 3, Haste 2": the spells that need Agility (after armor) to cast. */
-function castList(): string {
+const castList = (): string => {
   return SPELL_IDS.map((id) => SPELLS[id])
     .filter((spell) => spell.castAgility > 0)
     .map((spell) => `${spell.name} ${spell.castAgility}`)
@@ -68,7 +68,7 @@ function castList(): string {
 }
 
 /** "6 (Faith 5)": how many quest choices (events' and shared) only show when someone has enough of this stat. */
-function questChoicesText(stat: StatName): string {
+const questChoicesText = (stat: StatName): string => {
   const needs = allQuestChoices()
     .map((choice) => statNeedIn(choice.requires, stat))
     .filter((need): need is number => need !== undefined)
@@ -80,12 +80,12 @@ function questChoicesText(stat: StatName): string {
 }
 
 /** Every choice of every event, and the shared choices. */
-function allQuestChoices(): StoryChoice[] {
+const allQuestChoices = (): StoryChoice[] => {
   return [...STORY.events.flatMap((event) => event.choices), ...STORY.rules]
 }
 
 /** The "atLeast" of a { stat, atLeast } condition on this stat, or undefined for any other condition. */
-function statNeedIn(condition: Condition | undefined, stat: StatName): number | undefined {
+const statNeedIn = (condition: Condition | undefined, stat: StatName): number | undefined => {
   if (typeof condition !== 'object' || statForCode(condition.stat) !== stat) return undefined
   return typeof condition.atLeast === 'number' ? condition.atLeast : undefined
 }

@@ -16,14 +16,14 @@ import { deflateSync, inflateSync } from 'node:zlib'
 const SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
 
 /** The red, green, blue and alpha (0-255) of a colour like '#ff0000' or '#ff000080'. */
-export function rgba(color) {
+export const rgba = (color) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16))
   const a = color.length === 9 ? parseInt(color.slice(7, 9), 16) : 255
   return [r, g, b, a]
 }
 
 /** The pixel bytes: each row starts with a 0 ("no filter"), then 4 bytes (RGBA) per pixel. */
-function rawPixels(grid) {
+const rawPixels = (grid) => {
   const width = grid[0].length
   const stride = width * 4 + 1
   const raw = Buffer.alloc(stride * grid.length) // all zeros = see-through
@@ -36,7 +36,7 @@ function rawPixels(grid) {
 }
 
 /** The bytes of a PNG file showing the grid. */
-export function toPng(grid) {
+export const toPng = (grid) => {
   const header = Buffer.alloc(13)
   header.writeUInt32BE(grid[0].length, 0)
   header.writeUInt32BE(grid.length, 4)
@@ -46,7 +46,7 @@ export function toPng(grid) {
 }
 
 /** One chunk: its length, its 4-letter type, its data, then the CRC of type + data. */
-function chunk(type, data) {
+const chunk = (type, data) => {
   const length = Buffer.alloc(4)
   length.writeUInt32BE(data.length)
   const body = Buffer.concat([Buffer.from(type), data])
@@ -56,7 +56,7 @@ function chunk(type, data) {
 }
 
 /** The CRC-32 checksum of the bytes, the one PNG chunks end with. */
-function crc32(buffer) {
+const crc32 = (buffer) => {
   let crc = 0xffffffff
   for (const byte of buffer) {
     crc ^= byte
@@ -75,7 +75,7 @@ function crc32(buffer) {
 const hex = (byte) => byte.toString(16).padStart(2, '0')
 
 /** The IHDR data and every IDAT chunk's data joined together (the squashed pixels). */
-function readChunks(bytes) {
+const readChunks = (bytes) => {
   let header = null
   const data = []
   for (let at = 8; at < bytes.length; ) {
@@ -90,7 +90,7 @@ function readChunks(bytes) {
 }
 
 /** The Paeth guess: whichever of left, up and up-left is closest to left + up - up-left. */
-function paeth(left, up, upLeft) {
+const paeth = (left, up, upLeft) => {
   const guess = left + up - upLeft
   const [dl, du, dul] = [left, up, upLeft].map((value) => Math.abs(guess - value))
   if (dl <= du && dl <= dul) return left
@@ -102,7 +102,7 @@ function paeth(left, up, upLeft) {
  * byte was stored as the difference from a guess (the byte to the left, the
  * one above, their average, or the Paeth guess), so add the guess back.
  */
-function unfilter(raw, width, height) {
+const unfilter = (raw, width, height) => {
   const stride = width * 4
   const out = Buffer.alloc(stride * height)
   for (let y = 0; y < height; y++) {
@@ -120,7 +120,7 @@ function unfilter(raw, width, height) {
 }
 
 /** A PNG's pixels as a grid: '#rrggbbaa' for each pixel, null where it is fully see-through. */
-export function fromPng(bytes) {
+export const fromPng = (bytes) => {
   const { header, data } = readChunks(bytes)
   const width = header.readUInt32BE(0)
   const height = header.readUInt32BE(4)

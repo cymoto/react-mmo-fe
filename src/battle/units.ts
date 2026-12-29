@@ -206,16 +206,16 @@ export type StructureKind = 'cart' | 'door'
 // ---------------------------------------------------------------------------
 
 /** How many tiles a unit with this much Agility walks each turn: BASE_MOVE, plus 1 for every AGILITY_PER_EXTRA_MOVE. */
-export function moveRangeFor(agility: number): number {
+export const moveRangeFor = (agility: number): number => {
   return BASE_MOVE + Math.floor(agility / AGILITY_PER_EXTRA_MOVE)
 }
 
 /** True while the unit still has HP. A fallen unit stays in the battle with 0 HP. */
-export function isAlive(unit: BattleUnit): boolean {
+export const isAlive = (unit: BattleUnit): boolean => {
   return unit.hp > 0
 }
 
 /** How every unit starts a battle: hasn't walked or acted, and has no Barrier or Haste. */
-export function freshTurnState(): Pick<BattleUnit, 'moved' | 'acted' | 'movedFrom' | 'barrierTurns' | 'hasteTurns'> {
+export const freshTurnState = (): Pick<BattleUnit, 'moved' | 'acted' | 'movedFrom' | 'barrierTurns' | 'hasteTurns'> => {
   return { moved: false, acted: false, movedFrom: null, barrierTurns: 0, hasteTurns: 0 }
 }

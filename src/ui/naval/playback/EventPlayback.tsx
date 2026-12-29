@@ -10,7 +10,7 @@ import { CannonShots } from './CannonShots'
 import { RifleCard } from './RifleCard'
 import { ShipGlide } from './ShipGlide'
 
-export function EventPlayback({ event, battle, onDone }: { event: NavalEvent; battle: NavalBattle; onDone: () => void }) {
+export const EventPlayback = ({ event, battle, onDone }: { event: NavalEvent; battle: NavalBattle; onDone: () => void }) => {
   const { sea } = battle
   switch (event.kind) {
     case 'sail':

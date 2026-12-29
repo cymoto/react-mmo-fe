@@ -20,39 +20,39 @@ export const VILLAIN_FIT_BOOST = 3
 export const FOLLOW_UP_BOOST = 6
 
 /** FOLLOW_UP_BOOST for an event that needs a quest tag (anywhere in its "requires"), else 1. */
-export function followUpBoost(event: StoryEvent): number {
+export const followUpBoost = (event: StoryEvent): number => {
   return event.requires && needsTag(event.requires) ? FOLLOW_UP_BOOST : 1
 }
 
 /** True if the condition, or any condition inside its all / any / not, is a hasTag check. */
-function needsTag(condition: Condition): boolean {
+const needsTag = (condition: Condition): boolean => {
   if (typeof condition !== 'string' && 'hasTag' in condition) return true
   return innerConditions(condition).some(needsTag)
 }
 
 /** The event's twin group, or its own id when it has no twins. A quest meets each group once. */
-export function groupOf(event: StoryEvent): string {
+export const groupOf = (event: StoryEvent): string => {
   return event.twin ?? event.id
 }
 
 /** VILLAIN_FIT_BOOST when the event's tags (or the location tags it needs) share one with the villain, else 1. */
-export function villainFit(event: StoryEvent, villainTags: readonly string[]): number {
+export const villainFit = (event: StoryEvent, villainTags: readonly string[]): number => {
   const shares = [...event.tags, ...event.needs].some((tag) => villainTags.includes(tag))
   return shares ? VILLAIN_FIT_BOOST : 1
 }
 
 /** One event whose group hasn't been used yet, or undefined if there's none left. */
-export function pickEvent(
+export const pickEvent = (
   pool: readonly StoryEvent[],
   usedGroups: readonly string[],
   villainTags: readonly string[],
   dice: SeededDice,
-): StoryEvent | undefined {
+): StoryEvent | undefined => {
   const fresh = pool.filter((event) => !usedGroups.includes(groupOf(event)))
   return pickWeighted(fresh, (event) => pickWeightOf(event, villainTags), dice)
 }
 
 /** How big a share an event gets in the pick: its weight, times the villain boost, times the follow-up boost. */
-export function pickWeightOf(event: StoryEvent, villainTags: readonly string[]): number {
+export const pickWeightOf = (event: StoryEvent, villainTags: readonly string[]): number => {
   return event.weight * villainFit(event, villainTags) * followUpBoost(event)
 }

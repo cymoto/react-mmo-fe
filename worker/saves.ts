@@ -9,7 +9,7 @@ import { currentPlayer } from './sessions'
 const MAX_SAVE_BYTES = 1_000_000
 
 /** The signed-in player's online save (null if they have none yet). */
-export async function loadSave(request: Request, env: Env): Promise<Response> {
+export const loadSave = async (request: Request, env: Env): Promise<Response> => {
   const player = await currentPlayer(env, request)
   if (!player) return json({ error: 'signed out' }, 401)
   const row = await env.DB.prepare('SELECT data, saved_at AS savedAt FROM saves WHERE google_id = ?')
@@ -19,7 +19,7 @@ export async function loadSave(request: Request, env: Env): Promise<Response> {
 }
 
 /** Stores the signed-in player's save, replacing any older one ("upsert": insert, or update on conflict). */
-export async function storeSave(request: Request, env: Env): Promise<Response> {
+export const storeSave = async (request: Request, env: Env): Promise<Response> => {
   const player = await currentPlayer(env, request)
   if (!player) return json({ error: 'signed out' }, 401)
   const text = await request.text()

@@ -29,7 +29,7 @@ const EYE_GLOW = '#f87171'
  * - noLegs: true to leave the leg bones out (under a long robe).
  * `j` is the pose's joints (head, shoulders, hips) so the hooks can line things up.
  */
-export function drawSkeleton(canvas, pose, hooks = {}) {
+export const drawSkeleton = (canvas, pose, hooks = {}) => {
   const j = joints(pose)
   const call = (hook) => hooks[hook]?.(canvas, j)
   call('behind')
@@ -46,14 +46,14 @@ export function drawSkeleton(canvas, pose, hooks = {}) {
 }
 
 /** Spine, three ribs and the pelvis. */
-function drawRibs(canvas, bob) {
+const drawRibs = (canvas, bob) => {
   canvas.rect(23, 23 + bob, 24, 34 + bob, BONE)
   for (const y of [24, 27, 30]) canvas.rect(19, y + bob, 28, y + 1 + bob, BONE)
   canvas.rect(20, 33 + bob, 27, 35 + bob, BONE)
 }
 
 /** A skull facing right: round head, dark eye sockets with an ember in each (red unless told), and teeth. */
-export function drawSkull(canvas, [hx, hy], eyeGlow = EYE_GLOW) {
+export const drawSkull = (canvas, [hx, hy], eyeGlow = EYE_GLOW) => {
   canvas.ellipse(hx, hy, 8, 7.5, BONE)
   canvas.rect(hx + 2, hy - 1, hx + 4, hy + 1, SOCKET, { edge: false })
   canvas.rect(hx - 3, hy - 1, hx - 1, hy + 1, SOCKET, { edge: false })
@@ -62,7 +62,7 @@ export function drawSkull(canvas, [hx, hy], eyeGlow = EYE_GLOW) {
 }
 
 /** A thin bone from one joint to the next, with a knob (elbow or knee) in the middle. */
-export function boneLimb(canvas, from, to, bone = BONE) {
+export const boneLimb = (canvas, from, to, bone = BONE) => {
   const middle = bend(from, to, [0, 0])
   canvas.line(from, middle, 2.5, bone)
   canvas.line(middle, to, 2.5, bone)
@@ -70,12 +70,12 @@ export function boneLimb(canvas, from, to, bone = BONE) {
 }
 
 /** A bony hand: a small knob at the end of an arm, drawn over whatever it's holding. */
-export function boneHand(canvas, [x, y], bone = BONE) {
+export const boneHand = (canvas, [x, y], bone = BONE) => {
   canvas.ellipse(x, y, 1.8, 1.8, bone, { edge: false })
 }
 
 /** A small flame: a yellow-white spark with orange around it, flickering by frame number. */
-export function spark(canvas, [x, y], flicker = 0) {
+export const spark = (canvas, [x, y], flicker = 0) => {
   const arms = flicker % 2 === 0 ? [[1, 0], [-1, 0], [0, -1], [0, 1]] : [[1, -1], [-1, -1], [1, 1], [-1, 1]]
   canvas.dots(arms.map(([dx, dy]) => [x + dx, y + dy]), '#f59e0b')
   canvas.dots([[x, y]], '#fef3c7')

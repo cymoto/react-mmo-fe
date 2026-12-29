@@ -9,16 +9,16 @@ import type { GameState } from '../core/gameState'
 import { addMoney, isAtLeast, subtractMoney, type MoneyLike } from './money'
 
 /** True when the player has at least `price` in the wallet. */
-export function canAfford(state: GameState, price: MoneyLike): boolean {
+export const canAfford = (state: GameState, price: MoneyLike): boolean => {
   return isAtLeast(state.copper, price)
 }
 
 /** The state with `price` taken out of the wallet. Check canAfford first: this doesn't. */
-export function pay(state: GameState, price: MoneyLike): GameState {
+export const pay = (state: GameState, price: MoneyLike): GameState => {
   return { ...state, copper: subtractMoney(state.copper, price) }
 }
 
 /** The state with `amount` put into the wallet. */
-export function earn(state: GameState, amount: MoneyLike): GameState {
+export const earn = (state: GameState, amount: MoneyLike): GameState => {
   return { ...state, copper: addMoney(state.copper, amount) }
 }

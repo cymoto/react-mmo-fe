@@ -13,7 +13,7 @@
 import { eachRecord, isRecord, type SaveData } from '../saveData'
 
 /** A version 38 save with an empty bag of items on every hero, an empty item stash, and boarding potions as items. */
-export function upgradeToVersion39(data: SaveData): SaveData {
+export const upgradeToVersion39 = (data: SaveData): SaveData => {
   return {
     ...data,
     adventurers: eachRecord(data.adventurers, withItemBag),
@@ -25,18 +25,18 @@ export function upgradeToVersion39(data: SaveData): SaveData {
 }
 
 /** One saved hero with `items: {}`, unless they have items already. */
-function withItemBag(hero: SaveData): SaveData {
+const withItemBag = (hero: SaveData): SaveData => {
   return isRecord(hero.items) ? hero : { ...hero, items: {} }
 }
 
 /** The saved port with every naval fight's boarding battle's potions turned into items. Anything odd stays as it was. */
-function withBoardingPotionsAsItems(port: unknown): unknown {
+const withBoardingPotionsAsItems = (port: unknown): unknown => {
   if (!isRecord(port)) return port
   return { ...port, fights: eachRecord(port.fights, withDeckPotionsAsItems) }
 }
 
 /** One saved naval fight, with the units on its boarding battle's deck (if one is on) carrying their potions as items. */
-function withDeckPotionsAsItems(fight: SaveData): SaveData {
+const withDeckPotionsAsItems = (fight: SaveData): SaveData => {
   const battle = fight.battle
   const boarding = isRecord(battle) ? battle.boarding : null
   const deck = isRecord(boarding) ? boarding.battle : null
@@ -46,7 +46,7 @@ function withDeckPotionsAsItems(fight: SaveData): SaveData {
 }
 
 /** One saved unit: a `potions` count becomes `items: { potion: count }` (an empty bag for none). Units without it stay the same. */
-function potionsAsItems(unit: SaveData): SaveData {
+const potionsAsItems = (unit: SaveData): SaveData => {
   if (typeof unit.potions !== 'number') return unit
   const { potions, ...rest } = unit
   return { ...rest, items: potions > 0 ? { potion: potions } : {} }

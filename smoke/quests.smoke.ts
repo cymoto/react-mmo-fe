@@ -22,24 +22,12 @@ const MOST_QUESTS = 4
 /** The most clicks (choices, Continue, Start, OK) to spend getting to a battle. */
 const MOST_STEPS = 80
 
-for (const seed of QUEST_SEEDS) {
-  test(`quest from seed ${seed}: through its events to its battle`, async ({ page }) => {
-    await startPlaying(page, seed)
-    await openTab(page, 'Quests')
-    await playToTheBattle(page, seed)
-    await expect(page.locator('[data-testid="battle"][data-owner="quest"]')).toBeVisible()
-    await expectBattleDrawn(page, `seed ${seed}'s quest battle, turn 1`)
-    await endTurnAndWait(page, `seed ${seed}'s quest battle`)
-    await expectBattleDrawn(page, `seed ${seed}'s quest battle, turn 2`)
-  })
-}
-
 /**
  * Clicks through the quest board and the quest's stops until its battle shows:
  * Start a quest, pick the first choice at each event, Continue, and if the quest
  * ended early, OK and the next quest. Each event's picture is checked on the way.
  */
-async function playToTheBattle(page: Page, seed: number): Promise<void> {
+const playToTheBattle = async (page: Page, seed: number): Promise<void> => {
   let questsStarted = 0
   for (let step = 0; step < MOST_STEPS; step++) {
     const next = await nextQuestStep(page)
@@ -61,7 +49,7 @@ async function playToTheBattle(page: Page, seed: number): Promise<void> {
 }
 
 /** What the quest screen is showing now, waiting until it shows one of them. The battle comes first, then an event's choices. */
-async function nextQuestStep(page: Page): Promise<'battle' | 'choice' | 'continue' | 'result' | 'start'> {
+const nextQuestStep = async (page: Page): Promise<'battle' | 'choice' | 'continue' | 'result' | 'start'> => {
   const battle = page.getByTestId('quest-battle')
   const choice = page.getByTestId('quest-choice')
   const goOn = page.getByTestId('quest-continue')
@@ -74,4 +62,16 @@ async function nextQuestStep(page: Page): Promise<'battle' | 'choice' | 'continu
   if (await goOn.isVisible()) return 'continue'
   if (await result.isVisible()) return 'result'
   return 'start'
+}
+
+for (const seed of QUEST_SEEDS) {
+  test(`quest from seed ${seed}: through its events to its battle`, async ({ page }) => {
+    await startPlaying(page, seed)
+    await openTab(page, 'Quests')
+    await playToTheBattle(page, seed)
+    await expect(page.locator('[data-testid="battle"][data-owner="quest"]')).toBeVisible()
+    await expectBattleDrawn(page, `seed ${seed}'s quest battle, turn 1`)
+    await endTurnAndWait(page, `seed ${seed}'s quest battle`)
+    await expectBattleDrawn(page, `seed ${seed}'s quest battle, turn 2`)
+  })
 }

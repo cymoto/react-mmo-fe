@@ -33,7 +33,7 @@ export interface ClickDoers {
 }
 
 /** Makes the function that does what decideClick said a click means: sends it to the rules (or puts up its card first) and moves the mode on. */
-export function clickCarrier({ battle, cards, send, setMode, inspect }: ClickDoers): (command: ClickCommand) => void {
+export const clickCarrier = ({ battle, cards, send, setMode, inspect }: ClickDoers): (command: ClickCommand) => void => {
   /** Casts the aimed spell at the tile if it can go there (after the casting game), and otherwise stays aiming. */
   const aimAt = (unit: BattleUnit, spell: SpellId, tile: Tile) => {
     if (!canCastAt(battle, unit, spell, tile)) return
@@ -74,7 +74,7 @@ export function clickCarrier({ battle, cards, send, setMode, inspect }: ClickDoe
 }
 
 /** Makes the function that goes to the mode a step back says, first asking the rules to undo the walk when it says to. */
-export function backStepper(send: SendBattleAction, setMode: SetMode): (step: StepBack | null) => void {
+export const backStepper = (send: SendBattleAction, setMode: SetMode): (step: StepBack | null) => void => {
   return (step) => {
     if (!step) return
     if (step.cancelMoveOf) send(cancelMoveCommand(step.cancelMoveOf))
@@ -94,7 +94,7 @@ export interface MenuButtons {
 }
 
 /** Makes the popup's choices for the adventurer whose menu is open (they do nothing while no menu is open). */
-export function menuButtons(battle: Battle, mode: Mode, selected: BattleUnit | undefined, send: SendBattleAction, setMode: SetMode): MenuButtons {
+export const menuButtons = (battle: Battle, mode: Mode, selected: BattleUnit | undefined, send: SendBattleAction, setMode: SetMode): MenuButtons => {
   /** The adventurer whose menu is open, or null when no menu is open. */
   const menuUnit = menuUnitOf(mode)
   return {

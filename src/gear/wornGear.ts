@@ -20,12 +20,12 @@ import type { BonusKind, GearId, GearInfo, WeaponRules } from './gear'
 // ---------------------------------------------------------------------------
 
 /** The ids of what's in the adventurer's slots (weapon, then armor), skipping empty ones. */
-export function equippedItems(adventurer: Adventurer): GearId[] {
+export const equippedItems = (adventurer: Adventurer): GearId[] => {
   return EQUIP_SLOTS.map((slot) => adventurer.gear[slot]).filter((id): id is GearId => id !== null)
 }
 
 /** The weapon and armor in use: what counts for bonuses and stats. With one weapon each, that's everything equipped. */
-export function wornItems(adventurer: Adventurer): GearId[] {
+export const wornItems = (adventurer: Adventurer): GearId[] => {
   return equippedItems(adventurer)
 }
 
@@ -34,12 +34,12 @@ export function wornItems(adventurer: Adventurer): GearId[] {
 // ---------------------------------------------------------------------------
 
 /** One kind of bonus from everything the adventurer is wearing, added up. */
-export function gearBonus(adventurer: Adventurer, kind: BonusKind): number {
+export const gearBonus = (adventurer: Adventurer, kind: BonusKind): number => {
   return wornItems(adventurer).reduce((total, id) => total + itemBonus(id, kind), 0)
 }
 
 /** One item's bonus of one kind, or 0 if it doesn't give that kind. */
-function itemBonus(id: GearId, kind: BonusKind): number {
+const itemBonus = (id: GearId, kind: BonusKind): number => {
   return gearInfo(id).bonus[kind] ?? 0
 }
 
@@ -47,7 +47,7 @@ function itemBonus(id: GearId, kind: BonusKind): number {
  * The stats an adventurer fights with: their own stats, plus their amulet's points
  * and what robes and suits raise, minus the Agility their armor takes away (never below 0).
  */
-export function effectiveStats(adventurer: Adventurer): Stats {
+export const effectiveStats = (adventurer: Adventurer): Stats => {
   // statsWithAmulet gives back a new object, so the adventurer's own stats are never changed.
   const stats = statsWithAmulet(adventurer)
   for (const id of wornItems(adventurer)) {
@@ -58,7 +58,7 @@ export function effectiveStats(adventurer: Adventurer): Stats {
 }
 
 /** Adds the item's stat bonuses and takes off its armor's Agility cost. Changes `stats` in place. */
-function applyItemToStats(stats: Stats, info: GearInfo): void {
+const applyItemToStats = (stats: Stats, info: GearInfo): void => {
   for (const name of STAT_NAMES) stats[name] += info.statBonus?.[name] ?? 0
   if (info.weight) stats.agility -= armorAgilityCost(info.weight)
 }
@@ -67,12 +67,12 @@ function applyItemToStats(stats: Stats, info: GearInfo): void {
  * A hero's most HP: from their stats with their amulet's points (an amulet putting points
  * into Toughness or Strength raises it). Weapons and armor don't change HP.
  */
-export function heroMaxHp(adventurer: Adventurer): number {
+export const heroMaxHp = (adventurer: Adventurer): number => {
   return maxHp(statsWithAmulet(adventurer), adventurer.level)
 }
 
 /** The same stats with any negative number raised to 0. */
-function withNoStatBelowZero(stats: Stats): Stats {
+const withNoStatBelowZero = (stats: Stats): Stats => {
   const clamped = { ...stats }
   for (const name of STAT_NAMES) clamped[name] = Math.max(0, clamped[name])
   return clamped
@@ -83,18 +83,18 @@ function withNoStatBelowZero(stats: Stats): Stats {
 // ---------------------------------------------------------------------------
 
 /** Which stat the adventurer's hits use: the weapon's attack stat, or Strength. */
-export function attackStatOf(adventurer: Adventurer): StatName {
+export const attackStatOf = (adventurer: Adventurer): StatName => {
   const weapon = adventurer.gear.weapon
   return (weapon && gearInfo(weapon).attackStat) || 'strength'
 }
 
 /** Physical hit power: the attack stat (Strength, or Agility with a dagger) plus the weapon's attack. */
-export function attackPower(adventurer: Adventurer): number {
+export const attackPower = (adventurer: Adventurer): number => {
   return adventurer.stats[attackStatOf(adventurer)] + gearBonus(adventurer, 'attack')
 }
 
 /** How much physical damage gets cut: Toughness plus the armor bonus from gear. */
-export function physicalDefense(adventurer: Adventurer): number {
+export const physicalDefense = (adventurer: Adventurer): number => {
   return adventurer.stats.toughness + gearBonus(adventurer, 'armor')
 }
 
@@ -106,7 +106,7 @@ export function physicalDefense(adventurer: Adventurer): number {
  * This is where a weapon's battle rules are read from its config line, so a
  * weapon's own second kind of attack (if one is added later) would be read here too.
  */
-export function weaponRules(adventurer: Adventurer): WeaponRules {
+export const weaponRules = (adventurer: Adventurer): WeaponRules => {
   const weapon = adventurer.gear.weapon ? gearInfo(adventurer.gear.weapon) : null
   return {
     range: weapon?.range ?? 1,

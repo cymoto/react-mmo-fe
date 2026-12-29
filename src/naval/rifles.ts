@@ -25,7 +25,7 @@ interface Men {
 }
 
 /** Rolls a volley: each shot under RIFLE_KILL_CHANCE kills one rifleman, or one of the crew once the riflemen are gone. */
-export function rollVolley(shots: number, target: Men, dice: SeededDice): VolleyResult {
+export const rollVolley = (shots: number, target: Men, dice: SeededDice): VolleyResult => {
   let hits = 0
   for (let shot = 0; shot < shots; shot++) if (dice.next() < RIFLE_KILL_CHANCE) hits++
   const riflemenKilled = Math.min(hits, target.riflemen)
@@ -34,23 +34,23 @@ export function rollVolley(shots: number, target: Men, dice: SeededDice): Volley
 }
 
 /** The men left after a volley. */
-function afterVolley<T extends Men>(men: T, volley: VolleyResult): T {
+const afterVolley = <T extends Men>(men: T, volley: VolleyResult): T => {
   return { ...men, riflemen: men.riflemen - volley.riflemenKilled, crew: men.crew - volley.crewKilled }
 }
 
 /** True if the ship's riflemen can fire now: it has some, and they haven't fired this turn. */
-export function canFireRifles(battle: NavalBattle, ship: Ship): boolean {
+export const canFireRifles = (battle: NavalBattle, ship: Ship): boolean => {
   return canStillAct(battle, ship) && ship.riflemen > 0 && !ship.riflesFired
 }
 
 /** The other side's ships close enough for the riflemen to shoot (never a wall cannon). */
-export function rifleTargets(battle: NavalBattle, ship: Ship): Ship[] {
+export const rifleTargets = (battle: NavalBattle, ship: Ship): Ship[] => {
   if (!canFireRifles(battle, ship)) return []
   return shipsOf(battle, opponentOf(ship.side)).filter((target) => !isWallCannon(target) && distance(ship.tile, target.tile) <= RIFLE_RANGE)
 }
 
 /** Fires the ship's rifles at a target, and the target's survivors shoot back. Hands back the same battle if it can't. */
-export function fireRifles(battle: NavalBattle, shipId: string, targetId: string, dice: SeededDice): NavalBattle {
+export const fireRifles = (battle: NavalBattle, shipId: string, targetId: string, dice: SeededDice): NavalBattle => {
   const shooter = findShip(battle, shipId)
   const target = findShip(battle, targetId)
   if (!shooter || !target || !rifleTargets(battle, shooter).includes(target)) return battle
@@ -77,6 +77,6 @@ export function fireRifles(battle: NavalBattle, shipId: string, targetId: string
 }
 
 /** The battle log's line for a rifle volley: who fired at whom, and who fell. */
-function volleyLine(shooterName: string, targetName: string, volley: VolleyResult): string {
+const volleyLine = (shooterName: string, targetName: string, volley: VolleyResult): string => {
   return `${shooterName}'s ${riflemenCount(volley.shots)} fire at ${targetName}: ${riflemenCount(volley.riflemenKilled)} and ${volley.crewKilled} crew fall.`
 }

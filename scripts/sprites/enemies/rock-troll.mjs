@@ -44,7 +44,7 @@ const ROCK = material('#8c7f6c')
 const ROCK_LIGHT = material('#b8ad9a')
 const MOSS = material('#5aa84a')
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   const b = pose.bob
   const shoulders = { back: [15, 24 + b], front: [32, 24 + b] }
   drawArm(canvas, shoulders.back, pose.back, BACK_SKIN)
@@ -57,7 +57,7 @@ export function draw(canvas, pose) {
 }
 
 /** Two short, thick legs with big flat feet. */
-function drawLegs(canvas, b) {
+const drawLegs = (canvas, b) => {
   for (const [hip, foot] of [[[19, 36 + b], [18, 44]], [[29, 36 + b], [30, 44]]]) {
     canvas.line(hip, foot, 7, SKIN)
     canvas.rect(foot[0] - 4, 44, foot[0] + 4, 46, BUMP)
@@ -65,14 +65,14 @@ function drawLegs(canvas, b) {
 }
 
 /** The big round hunched body with stony lumps on it and a loincloth. */
-function drawBody(canvas, b) {
+const drawBody = (canvas, b) => {
   canvas.ellipse(24, 29 + b, 12, 10, SKIN)
   for (const [x, y] of [[17, 25], [27, 23], [22, 31], [31, 30], [14, 30]]) canvas.ellipse(x, y + b, 1.6, 1.3, BUMP, { edge: false })
   canvas.rect(14, 35 + b, 34, 37 + b, LOINCLOTH)
 }
 
 /** A small head sunk between the shoulders: a heavy brow, yellow eyes and two tusks. */
-function drawHead(canvas, [x, y]) {
+const drawHead = (canvas, [x, y]) => {
   canvas.ellipse(x, y, 6.5, 5.5, SKIN)
   canvas.rect(x - 4, y - 2, x + 5, y - 1, BUMP, { edge: false })
   canvas.dots([[x, y], [x + 3, y]], '#facc15')
@@ -80,7 +80,7 @@ function drawHead(canvas, [x, y]) {
 }
 
 /** A thick arm from the shoulder to a big fist, bent a little at the elbow. */
-function drawArm(canvas, shoulder, fist, skin) {
+const drawArm = (canvas, shoulder, fist, skin) => {
   const elbow = bend(shoulder, fist, [0, 1])
   canvas.line(shoulder, elbow, 6, skin)
   canvas.line(elbow, fist, 5.5, skin)
@@ -88,7 +88,7 @@ function drawArm(canvas, shoulder, fist, skin) {
 }
 
 /** The rough boulder with a pale top and a patch of moss, and speed streaks behind it while it flies. */
-function drawBoulder(canvas, pose) {
+const drawBoulder = (canvas, pose) => {
   const [x, y] = pose.rock
   const r = pose.rockSize ?? 5
   if (pose.streak) for (const dy of [-2, 0, 2]) canvas.dots([[x - r - 3, y + dy], [x - r - 5, y + dy]], '#d9d9d9')

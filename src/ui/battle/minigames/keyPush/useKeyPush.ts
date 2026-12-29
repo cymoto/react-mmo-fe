@@ -12,7 +12,7 @@
 import { useRef } from 'react'
 import { NO_PLANE_PUSH, type PlanePush } from './keyPush'
 
-export function useKeyPush(elapsedMs: number, step: (push: PlanePush, ms: number) => PlanePush): PlanePush {
+export const useKeyPush = (elapsedMs: number, step: (push: PlanePush, ms: number) => PlanePush): PlanePush => {
   // A ref holds the push and the clock time it was worked out for, between draws, without causing a redraw.
   const latest = useRef({ push: NO_PLANE_PUSH, atMs: 0 })
   const { push, atMs } = latest.current

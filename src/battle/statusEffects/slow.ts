@@ -15,26 +15,26 @@ import { SLOW_MOVE_CUT, SLOW_TURNS } from '../../config/combat'
 import type { BattleUnit } from '../units'
 
 /** How many more turns the unit stays slowed (0 when it isn't, or the field is missing). */
-export function slowTurnsLeft(unit: BattleUnit): number {
+export const slowTurnsLeft = (unit: BattleUnit): number => {
   return unit.slowTurns ?? 0
 }
 
 /** True while the unit is slowed. */
-export function isSlowed(unit: BattleUnit): boolean {
+export const isSlowed = (unit: BattleUnit): boolean => {
   return slowTurnsLeft(unit) > 0
 }
 
 /** The unit freshly slowed. (+1 because it goes down by one at the start of your next turn.) */
-export function slowed(unit: BattleUnit): BattleUnit {
+export const slowed = (unit: BattleUnit): BattleUnit => {
   return { ...unit, slowTurns: SLOW_TURNS + 1 }
 }
 
 /** How many tiles the slow takes off the unit's walk this turn: SLOW_MOVE_CUT while slowed, else 0. */
-export function slowMoveCut(unit: BattleUnit): number {
+export const slowMoveCut = (unit: BattleUnit): number => {
   return isSlowed(unit) ? SLOW_MOVE_CUT : 0
 }
 
 /** Every unit's slow one turn closer to wearing off (called at the start of each of your turns). */
-export function wearDownSlow(units: BattleUnit[]): BattleUnit[] {
+export const wearDownSlow = (units: BattleUnit[]): BattleUnit[] => {
   return units.map((unit) => (isSlowed(unit) ? { ...unit, slowTurns: slowTurnsLeft(unit) - 1 } : unit))
 }

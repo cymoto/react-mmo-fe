@@ -22,6 +22,11 @@ const BIG = 1.35
 /** Up and forward, the way the tube points while shooting. */
 const LOB = [0.72, -0.7]
 
+/** Puts the back fist under the back end of the tube and the front fist under its middle. */
+const withFistsOnMortar = (pose) => {
+  return { ...pose, back: gripOn(pose.mortar, -5), front: gripOn(pose.mortar, 1) }
+}
+
 /**
  * Its own poses (a troll isn't built like the heroes, so it doesn't use POSES):
  * - bob: how far its body sinks (breathing, bracing),
@@ -54,7 +59,7 @@ const EYE = '#facc15'
 const LOINCLOTH = material('#4a3a2a')
 const PAD = material('#7a4a2c')
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   const b = pose.bob
   const shoulders = { back: [15, 24 + b], front: [30, 23 + b] }
   drawArm(canvas, shoulders.back, pose.back, BACK_SKIN)
@@ -71,13 +76,8 @@ export function draw(canvas, pose) {
   if (pose.shot === 'smoke') drawMortarSmoke(canvas, pose.mortar)
 }
 
-/** Puts the back fist under the back end of the tube and the front fist under its middle. */
-function withFistsOnMortar(pose) {
-  return { ...pose, back: gripOn(pose.mortar, -5), front: gripOn(pose.mortar, 1) }
-}
-
 /** Two short, thick legs planted wide, with big flat feet (they never move). */
-function drawLegs(canvas, b) {
+const drawLegs = (canvas, b) => {
   for (const [hip, foot] of [[[18, 36 + b], [16, 44]], [[29, 36 + b], [31, 44]]]) {
     canvas.line(hip, foot, 7, SKIN)
     canvas.rect(foot[0] - 4, 44, foot[0] + 4, 46, BROW)
@@ -85,14 +85,14 @@ function drawLegs(canvas, b) {
 }
 
 /** The big round hunched body, a couple of warts, and a ragged loincloth. */
-function drawBody(canvas, b) {
+const drawBody = (canvas, b) => {
   canvas.ellipse(23, 29 + b, 12, 10, SKIN)
   canvas.dots([[17, 25 + b], [18, 25 + b], [26, 31 + b]], WART)
   canvas.polygon([[13, 34 + b], [33, 34 + b], [32, 39 + b], [28, 37 + b], [24, 40 + b], [20, 37 + b], [15, 39 + b]], LOINCLOTH)
 }
 
 /** A small head hunched between the shoulders: a heavy brow, yellow eyes and two tusks. */
-function drawHead(canvas, [x, y]) {
+const drawHead = (canvas, [x, y]) => {
   canvas.ellipse(x, y, 6.5, 5.5, SKIN)
   canvas.rect(x - 4, y - 2, x + 5, y - 1, BROW, { edge: false })
   canvas.dots([[x, y], [x + 3, y]], EYE)
@@ -101,18 +101,18 @@ function drawHead(canvas, [x, y]) {
 }
 
 /** A leather pad on the front shoulder, where the heavy tube rests. */
-function drawShoulderPad(canvas, [x, y]) {
+const drawShoulderPad = (canvas, [x, y]) => {
   canvas.ellipse(x, y, 4.5, 3.5, PAD)
 }
 
 /** A thick arm from the shoulder to the fist, bent a little at the elbow (the fist is drawn on its own). */
-function drawArm(canvas, shoulder, fist, skin) {
+const drawArm = (canvas, shoulder, fist, skin) => {
   const elbow = bend(shoulder, fist, [0, 2])
   canvas.line(shoulder, elbow, 6, skin)
   canvas.line(elbow, fist, 5.5, skin)
 }
 
 /** A big round fist. */
-function drawFist(canvas, [x, y], skin) {
+const drawFist = (canvas, [x, y], skin) => {
   canvas.ellipse(x, y, 3, 3, skin)
 }

@@ -14,7 +14,7 @@ export interface AdminLists {
   reload: () => void
 }
 
-export function useAdminLists(): AdminLists {
+export const useAdminLists = (): AdminLists => {
   const [accounts, setAccounts] = useState<AdminAccount[]>([])
   const [allowed, setAllowed] = useState<AllowedEmail[]>([])
   const [status, setStatus] = useState<AdminLists['status']>('loading')

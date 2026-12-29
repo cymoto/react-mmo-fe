@@ -11,7 +11,7 @@ const SPEEDS: { id: FightSpeed; label: string }[] = [
 ]
 
 /** The Settings tab: the fight card speed (kept on this device only), and resetting the save. */
-export function SettingsScreen({ game }: { game: Game }) {
+export const SettingsScreen = ({ game }: { game: Game }) => {
   return (
     <section className="panel" aria-labelledby="settings-title">
       <h2 id="settings-title">Settings</h2>
@@ -22,7 +22,7 @@ export function SettingsScreen({ game }: { game: Game }) {
 }
 
 /** One button per fight speed, working like radio buttons: the current one is marked and greyed out. */
-function FightSpeedPicker() {
+const FightSpeedPicker = () => {
   // The settings come from the SettingsProvider around the page (see settings.tsx), not from the game state.
   const { settings, change } = useSettings()
   return (
@@ -39,7 +39,7 @@ function FightSpeedPicker() {
 }
 
 /** One speed's button. role="radio" and aria-checked tell screen readers it's one choice of several. */
-function SpeedButton({ label, isCurrent, onPick }: { label: string; isCurrent: boolean; onPick: () => void }) {
+const SpeedButton = ({ label, isCurrent, onPick }: { label: string; isCurrent: boolean; onPick: () => void }) => {
   return (
     <button
       type="button"
@@ -58,7 +58,7 @@ function SpeedButton({ label, isCurrent, onPick }: { label: string; isCurrent: b
  * Reset save: starts the whole game over. It asks once more first, right here
  * on the page, since it can't be undone.
  */
-function ResetSave({ onReset }: { onReset: () => void }) {
+const ResetSave = ({ onReset }: { onReset: () => void }) => {
   // True while the "are you sure?" question is showing. Screen state only.
   const [asking, setAsking] = useState(false)
   const confirm = () => {
@@ -74,7 +74,7 @@ function ResetSave({ onReset }: { onReset: () => void }) {
 }
 
 /** The first step: what Reset save does, and its button. */
-function AskToReset({ onAsk }: { onAsk: () => void }) {
+const AskToReset = ({ onAsk }: { onAsk: () => void }) => {
   return (
     <>
       <p className="shop-detail">Start the whole game over from nothing.</p>
@@ -86,7 +86,7 @@ function AskToReset({ onAsk }: { onAsk: () => void }) {
 }
 
 /** The second step: what will be lost, then "Yes, start over" or Cancel. */
-function ConfirmReset({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: () => void }) {
+const ConfirmReset = ({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: () => void }) => {
   return (
     <>
       <p className="shop-detail">This wipes your copper, heroes, gear, map and quests, here and in your online save. It can't be undone.</p>

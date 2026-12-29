@@ -35,14 +35,14 @@ import { findTrip } from './tradeTrips'
 // --- Starting a battle ---
 
 /** Starts a naval fight's battle. Refused if there's no such fight, its battle is on, or another naval battle is on. */
-export function startNavalFight(state: GameState, action: StartNavalFightAction): GameState {
+export const startNavalFight = (state: GameState, action: StartNavalFightAction): GameState => {
   const fight = findNavalFight(state.port.fights, action.fight)
   if (!fight || fight.battle !== null || navalFightInBattle(state.port.fights)) return state
   return fight.kind === 'seaFight' ? startSeaFight(state, fight) : startPortRaid(state, fight)
 }
 
 /** A sea fight's battle: the frozen trip's ships against the pirates. Refused if the trip is gone. */
-function startSeaFight(state: GameState, fight: NavalFight): GameState {
+const startSeaFight = (state: GameState, fight: NavalFight): GameState => {
   const trip = fight.trip === null ? undefined : findTrip(state.port.trips, fight.trip)
   if (!trip) return state
   const battle = createSeaFightBattle(withCaptainUnits(state, trip.ships), fight.pirates, fight.seed)
@@ -53,7 +53,7 @@ function startSeaFight(state: GameState, fight: NavalFight): GameState {
  * A port raid's battle: every ship in port (a ship with no hero brings the default captain),
  * and the wall cannons, against the pirates. With no defense at all, the raid is lost at once.
  */
-function startPortRaid(state: GameState, fight: NavalFight): GameState {
+const startPortRaid = (state: GameState, fight: NavalFight): GameState => {
   const port = state.port
   const defenders = port.ships
   if (!hasDefense(defenders, port.wallCannons)) return finishNavalFight(state, fight, 'lost')
@@ -63,14 +63,14 @@ function startPortRaid(state: GameState, fight: NavalFight): GameState {
 }
 
 /** The state with this fight swapped for its changed copy. */
-function withFight(state: GameState, fight: NavalFight): GameState {
+const withFight = (state: GameState, fight: NavalFight): GameState => {
   return withPort(state, { ...state.port, fights: replaceNavalFight(state.port.fights, fight) })
 }
 
 // --- Orders in the battle ---
 
 /** Runs one order on a naval fight's battle. Nothing changes if its battle isn't on or the order changed nothing. */
-export function navalFightCommand(state: GameState, action: NavalFightCommandAction): GameState {
+export const navalFightCommand = (state: GameState, action: NavalFightCommandAction): GameState => {
   const fight = findNavalFight(state.port.fights, action.fight)
   if (!fight?.battle || fight.battle.result) return state
   return afterCommand(state, fight, runNavalCommand(fight.battle, action.command))
@@ -80,7 +80,7 @@ export function navalFightCommand(state: GameState, action: NavalFightCommandAct
  * Runs one grid battle command on the fight on deck of a naval fight's battle (a ship is being boarded).
  * Nothing changes without such a fight on deck, or when the command changed nothing.
  */
-export function boardingFightCommand(state: GameState, fightId: string, command: BattleCommand): GameState {
+export const boardingFightCommand = (state: GameState, fightId: string, command: BattleCommand): GameState => {
   const fight = findNavalFight(state.port.fights, fightId)
   if (!fight?.battle || fight.battle.result) return state
   const battle = runBoardingCommand(fight.battle, command)
@@ -92,7 +92,7 @@ export function boardingFightCommand(state: GameState, fightId: string, command:
  * Every captain's unit in the sea battle: those aboard the ships, then those on the deck being
  * fought on (the newest, so it counts last). Pirates and troops are in the list too; only heroes count.
  */
-function captainUnitsIn(battle: NavalBattle): BattleUnit[] {
+const captainUnitsIn = (battle: NavalBattle): BattleUnit[] => {
   const aboard = battle.ships.flatMap((ship) => (ship.captain ? [ship.captain] : []))
   return [...aboard, ...(battle.boarding?.battle.units ?? [])]
 }
@@ -102,7 +102,7 @@ function captainUnitsIn(battle: NavalBattle): BattleUnit[] {
  * won or lost, otherwise it goes on with the changed battle. A command that changed nothing
  * gives back the very same battle, and then nothing changes here either.
  */
-function afterCommand(state: GameState, fight: NavalFight, battle: NavalBattle): GameState {
+const afterCommand = (state: GameState, fight: NavalFight, battle: NavalBattle): GameState => {
   if (battle === fight.battle) return state
   const changed = { ...fight, battle }
   return battle.result ? finishNavalFight(state, changed, battle.result) : withFight(state, changed)

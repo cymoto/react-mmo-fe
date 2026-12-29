@@ -37,7 +37,7 @@ const FLASH_CORE = '#fde68a'
  * and `side` pixels to its left. Both are multiplied by `size`, so a bigger
  * mortar keeps the same shape. A negative side is the tube's underside.
  */
-export function mortarRuler({ middle, aim, size = 1 }) {
+export const mortarRuler = ({ middle, aim, size = 1 }) => {
   const [ux, uy] = unit(aim)
   return (t, side = 0) => [middle[0] + (ux * t + uy * side) * size, middle[1] + (uy * t - ux * side) * size]
 }
@@ -46,7 +46,7 @@ export function mortarRuler({ middle, aim, size = 1 }) {
  * The tube itself, from its rounded back end (t = -6) to its muzzle (t = 7).
  * It's 7 pixels across (side -3.5 to 3.5) at size 1: short and fat.
  */
-export function drawHandMortar(canvas, mortar) {
+export const drawHandMortar = (canvas, mortar) => {
   const at = mortarRuler(mortar)
   const s = mortar.size ?? 1
   // The rounded back end, then the body of the tube.
@@ -63,12 +63,12 @@ export function drawHandMortar(canvas, mortar) {
  * Where a hand holds the tube: `t` along it, and `side` across it
  * (-3.5, the default, is the edge of its underside; 0 is the middle line).
  */
-export function gripOn(mortar, t, side = -3.5) {
+export const gripOn = (mortar, t, side = -3.5) => {
   return mortarRuler(mortar)(t, side).map(Math.round)
 }
 
 /** The shot going off: a burst of orange fire just past the muzzle, bright yellow in the middle. */
-export function drawMuzzleFlash(canvas, mortar) {
+export const drawMuzzleFlash = (canvas, mortar) => {
   const at = mortarRuler(mortar)
   const s = mortar.size ?? 1
   canvas.ellipse(...at(9.5), 3.5 * s, 3 * s, FLASH, { edge: false, flat: true })
@@ -79,7 +79,7 @@ export function drawMuzzleFlash(canvas, mortar) {
 }
 
 /** Just after the shot: grey puffs of smoke rolling up out of the muzzle, the last one thinner. */
-export function drawMortarSmoke(canvas, mortar) {
+export const drawMortarSmoke = (canvas, mortar) => {
   const at = mortarRuler(mortar)
   const s = mortar.size ?? 1
   const up = (point, rise) => [point[0], point[1] - rise * s]
@@ -89,7 +89,7 @@ export function drawMortarSmoke(canvas, mortar) {
 }
 
 /** The mortar kicked back along its own line by `pixels` (the recoil when it fires). */
-export function kickedBack(mortar, pixels = 1) {
+export const kickedBack = (mortar, pixels = 1) => {
   const [ux, uy] = unit(mortar.aim)
   return { ...mortar, middle: [mortar.middle[0] - ux * pixels, mortar.middle[1] - uy * pixels] }
 }

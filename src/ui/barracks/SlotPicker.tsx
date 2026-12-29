@@ -34,7 +34,7 @@ interface SlotPickerProps {
   onClose: () => void
 }
 
-export function SlotPicker({ adventurer, slot, game, onClose }: SlotPickerProps) {
+export const SlotPicker = ({ adventurer, slot, game, onClose }: SlotPickerProps) => {
   // The kind starts on whatever they wear in this slot, so their own item is in view.
   const [kind, setKind] = useState<GearKind>(() => startingKind(adventurer, slot))
   // The tier starts on the tier of what they wear (Copper if nothing).
@@ -57,12 +57,12 @@ export function SlotPicker({ adventurer, slot, game, onClose }: SlotPickerProps)
 }
 
 /** "Weapon" or "Armor". */
-function slotName(slot: EquipSlot): string {
+const slotName = (slot: EquipSlot): string => {
   return slot === 'weapon' ? 'Weapon' : 'Armor'
 }
 
 /** One button per kind of item for this slot. The picked one is lit up teal. */
-function KindButtons({ slot, picked, onPick }: { slot: EquipSlot; picked: GearKind; onPick: (kind: GearKind) => void }) {
+const KindButtons = ({ slot, picked, onPick }: { slot: EquipSlot; picked: GearKind; onPick: (kind: GearKind) => void }) => {
   return (
     <div className="slot-picker-kinds">
       {kindsForSlot(slot).map((kind) => (
@@ -81,7 +81,7 @@ function KindButtons({ slot, picked, onPick }: { slot: EquipSlot; picked: GearKi
 }
 
 /** One item of the picked kind: its details, how many are free, and its button. Greyed out when their stats are too low. */
-function OfferRow({ offer, adventurer, game, onDone }: { offer: SlotOffer; adventurer: Adventurer; game: Game; onDone: () => void }) {
+const OfferRow = ({ offer, adventurer, game, onDone }: { offer: SlotOffer; adventurer: Adventurer; game: Game; onDone: () => void }) => {
   return (
     <li className={classNames('shop-card', offer.reason === 'Stats too low' && 'item-unusable')}>
       <GearItemDetails id={offer.item}>
@@ -106,7 +106,7 @@ function OfferRow({ offer, adventurer, game, onDone }: { offer: SlotOffer; adven
  * then equipGear, one after the other, so the same rules check both steps.
  * After putting an item on, the picker closes and the slot shows the new item.
  */
-function OfferButton({ offer, adventurer, game, onDone }: { offer: SlotOffer; adventurer: Adventurer; game: Game; onDone: () => void }) {
+const OfferButton = ({ offer, adventurer, game, onDone }: { offer: SlotOffer; adventurer: Adventurer; game: Game; onDone: () => void }) => {
   if (offer.choice === 'wearing') return <span className="shop-detail">Wearing it</span>
   const putOn = () => {
     if (offer.choice === 'buyAndEquip') buyOne(game, offer.item)
@@ -122,17 +122,17 @@ function OfferButton({ offer, adventurer, game, onDone }: { offer: SlotOffer; ad
 }
 
 /** Buys one copy into the stash, the same way the armory's Buy button does. */
-function buyOne(game: Game, item: GearId): void {
+const buyOne = (game: Game, item: GearId): void => {
   game.send({ type: 'buyGear', item, player: LOCAL_PLAYER })
 }
 
 /** Moves one copy from the stash onto the adventurer, in the item's own slot. */
-function equipOn(game: Game, adventurer: Adventurer, item: GearId): void {
+const equipOn = (game: Game, adventurer: Adventurer, item: GearId): void => {
   game.send({ type: 'equipGear', adventurer: adventurer.id, item, slot: gearInfo(item).slot, player: LOCAL_PLAYER })
 }
 
 /** Take off what they wear in this slot (if anything), and Close. */
-function PickerFooter({ adventurer, slot, game, onClose }: SlotPickerProps) {
+const PickerFooter = ({ adventurer, slot, game, onClose }: SlotPickerProps) => {
   const worn = adventurer.gear[slot]
   const takeOff = () => game.send({ type: 'unequipGear', adventurer: adventurer.id, slot, player: LOCAL_PLAYER })
   return (

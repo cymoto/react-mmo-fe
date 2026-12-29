@@ -16,12 +16,12 @@ import { enemyBehaviourFact, enemyMovementFact, enemySpecialFacts } from './enem
 import { capitalize, type InfoEntry } from './infoEntry'
 
 /** Every boss, in the order BOSSES lists them. */
-export function bossEntries(): InfoEntry[] {
+export const bossEntries = (): InfoEntry[] => {
   return Object.keys(BOSSES).map(bossEntry)
 }
 
 /** One boss by its villain name (like "the Bone Abbot"): its numbers, ability, AI, and what its quests bring. */
-export function bossEntry(villain: string): InfoEntry {
+export const bossEntry = (villain: string): InfoEntry => {
   const stats = bossStats(villain)
   return {
     // The id is the villain's name, so the screen can draw the boss as the battle does.
@@ -47,24 +47,24 @@ const COUNTER_FACT = 'Counter attacks: hits back after a hero’s melee hit'
  * The boss's stats at CR 1, the way the battle builds them (bossUnit in
  * src/battle/units.ts): a plain skeleton's, with the villain's own line on top.
  */
-function bossStats(villain: string): EnemyStats {
+const bossStats = (villain: string): EnemyStats => {
   return { ...ENEMIES.skeleton, ...BOSSES[villain], name: capitalize(villain) }
 }
 
 /** "At CR 1: HP 14 + 8 per adventurer · Attack 4 · Defense 2 · Resistance 2" (or "Magic attack 4"). */
-function bossFightingFact(stats: EnemyStats): string {
+const bossFightingFact = (stats: EnemyStats): string => {
   const hit = stats.attackKind === 'magic' ? `Magic attack ${stats.spellPower}` : `Attack ${stats.attack}`
   const hp = `HP ${BOSS_BASE_HP} + ${BOSS_HP_PER_ADVENTURER} per adventurer`
   return `At CR ${DEFAULT_CHALLENGE_RATING}: ${hp} · ${hit} · Defense ${stats.defense} · Resistance ${stats.resistance}`
 }
 
 /** "AI: Steady, Attacks Nearest, Single Target. A plain fighter: ..." */
-function archetypeFact(stats: EnemyStats): string {
+const archetypeFact = (stats: EnemyStats): string => {
   return `AI: ${archetypeName(stats.archetype)}. ${AI_ARCHETYPES[stats.archetype].description}`
 }
 
 /** "Brings: Skeleton, Skeleton archer, ..." — every minion kind that fights beside the boss, by name. */
-function minionsFact(villain: string): string {
+const minionsFact = (villain: string): string => {
   return `Brings: ${minionKinds(villain).map((kind) => ENEMIES[kind].name).join(', ')}`
 }
 
@@ -76,19 +76,19 @@ function minionsFact(villain: string): string {
 const LONG_LINEUP_PARTY = 50
 
 /** The minion kinds the battle brings for this villain, each once, in the battle's order. */
-function minionKinds(villain: string): string[] {
+const minionKinds = (villain: string): string[] => {
   const lineup = enemyLineup(villainTags(villain), LONG_LINEUP_PARTY, {})
   // A Set keeps only the first of each kind, in order.
   return [...new Set(lineup)]
 }
 
 /** The villain's tags from pieces.json, like ["undead", "sea"]. */
-function villainTags(villain: string): readonly string[] {
+const villainTags = (villain: string): readonly string[] => {
   return villainOf(villain, STORY).tags
 }
 
 /** Which event families its quests use and its tags (events with the same tags come up more often). */
-function questFacts(villain: string): string[] {
+const questFacts = (villain: string): string[] => {
   const villainInfo = villainOf(villain, STORY)
   const facts = [`Quest events with: ${villainInfo.families.join(', ')}`]
   if (villainInfo.tags.length > 0) facts.push(`Quest tags: ${villainInfo.tags.join(', ')}`)

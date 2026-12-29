@@ -14,7 +14,7 @@ import { isHurtButStanding, shareOfMostHp, withHealing } from '../hitPoints'
 import type { BattleUnit } from '../units'
 
 /** How much HP a resting coward with `maxHp` gets back: 10% (see config), rounded, but at least 1. */
-export function restHealAmount(maxHp: number): number {
+export const restHealAmount = (maxHp: number): number => {
   return shareOfMostHp(maxHp, COWARD_REST_HEAL)
 }
 
@@ -22,7 +22,7 @@ export function restHealAmount(maxHp: number): number {
  * The end of the unit's turn: if it can rest (see canRest), it heals and the
  * log says so. Otherwise the battle comes back unchanged.
  */
-export function catchBreath(battle: Battle, unitId: string): Battle {
+export const catchBreath = (battle: Battle, unitId: string): Battle => {
   const unit = findUnit(battle, unitId)
   if (!unit || !canRest(battle, unit)) return battle
   const rested = withHealing(unit, restHealAmount(unit.maxHp))
@@ -30,16 +30,16 @@ export function catchBreath(battle: Battle, unitId: string): Battle {
 }
 
 /** True for a hurt, still-standing unit that ran away this turn and has nobody from the party close by. */
-function canRest(battle: Battle, unit: BattleUnit): boolean {
+const canRest = (battle: Battle, unit: BattleUnit): boolean => {
   return isHurtButStanding(unit) && isFleeing(unit) && !partyIsClose(battle, unit)
 }
 
 /** True if the unit's AI ran away this turn. */
-function isFleeing(unit: BattleUnit): boolean {
+const isFleeing = (unit: BattleUnit): boolean => {
   return unit.ai?.mode === 'fleeing'
 }
 
 /** True if any standing adventurer or troop (not a cart or door) is within the "close by" steps. */
-function partyIsClose(battle: Battle, unit: BattleUnit): boolean {
+const partyIsClose = (battle: Battle, unit: BattleUnit): boolean => {
   return livingFighters(battle).some((fighter) => distance(fighter.tile, unit.tile) <= COWARD_REST_SAFE_STEPS)
 }

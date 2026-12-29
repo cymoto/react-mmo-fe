@@ -29,7 +29,7 @@ const GEM = '#4a78c8'
 /** How far the middle of the mace's head is from the hand. */
 const HEAD_AT = 11
 
-export function draw(canvas, pose, row, options) {
+export const draw = (canvas, pose, row, options) => {
   const tier = tierOf(options)
   const hand = pose.front
   const dir = unit(pose.aim)
@@ -42,24 +42,24 @@ export function draw(canvas, pose, row, options) {
 }
 
 /** A point `t` pixels from the hand along the mace, and `side` pixels across it. */
-function along(hand, [dx, dy], t, side = 0) {
+const along = (hand, [dx, dy], t, side = 0) => {
   return [hand[0] + dx * t - dy * side, hand[1] + dy * t + dx * side]
 }
 
 /** The soft holy glow behind the head (flat, no shading, so it reads as light). */
-function drawHalo(canvas, [x, y]) {
+const drawHalo = (canvas, [x, y]) => {
   canvas.ellipse(x, y, 5, 5, HALO, { edge: false, flat: true })
 }
 
 /** The wrapped grip behind the hand, a small gold pommel, then the steel shaft up to the head. */
-function drawHandle(canvas, hand, dir, headAt) {
+const drawHandle = (canvas, hand, dir, headAt) => {
   canvas.line(along(hand, dir, -3), along(hand, dir, 2), 2.5, WRAP)
   canvas.ellipse(...along(hand, dir, -3.5), 1.3, 1.3, GOLD, { edge: false })
   canvas.line(along(hand, dir, 2), along(hand, dir, headAt - 2), 2, SHAFT)
 }
 
 /** The gold head: four short flanges sticking out, their tips in the tier's colour, a round middle and a blue gem. */
-function drawHead(canvas, head, dir, tier) {
+const drawHead = (canvas, head, dir, tier) => {
   for (const [t, side] of FLANGES) {
     canvas.line(head, along(head, dir, t, side), 2, GOLD)
     canvas.line(along(head, dir, t * 0.7, side * 0.7), along(head, dir, t, side), 2, edgeMaterial(tier), { edge: false })
@@ -77,7 +77,7 @@ const FLANGES = [[0, 4.8], [0, -4.8], [4.8, 0], [-3, 0]]
  * the hand is near the top, so a full-length weapon would poke out of the
  * frame and be cut off; this shortens it just enough for those frames.
  */
-function reachInFrame(start, dir, wanted, margin) {
+const reachInFrame = (start, dir, wanted, margin) => {
   const inside = ([x, y]) => x >= margin && y >= margin && x <= FRAME - 1 - margin && y <= FRAME - 1 - margin
   let t = wanted
   while (t > 4 && !inside(along(start, dir, t))) t -= 0.5

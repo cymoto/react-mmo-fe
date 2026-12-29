@@ -11,13 +11,13 @@ import { createNewGame, PORT_SEED_MIX, SAVE_VERSION } from '../../gameState'
 import { newPort } from '../../../port/port'
 import { makeTestAdventurer } from '../../../heroes/tests/testAdventurer'
 /** A saved hero as saves before version 39 wrote them: with no items. */
-function withoutItems<Hero extends { items?: unknown }>(hero: Hero) {
+const withoutItems = <Hero extends { items?: unknown }>(hero: Hero) => {
   const { items: _none, ...rest } = hero
   return rest
 }
 
 /** A game written the way saves before version 37 were: money as a plain number of copper. */
-function asOldSave<Game extends { copper: bigint }>(game: Game, version: number) {
+const asOldSave = <Game extends { copper: bigint }>(game: Game, version: number) => {
   return { ...game, copper: Number(game.copper), version }
 }
 

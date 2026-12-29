@@ -35,7 +35,7 @@ const PATH_LENGTH_MS = 60_000
 const START_SPREAD = 0.5
 
 /** A new momentum path, from a source of random numbers from 0 to 1 (the card uses Math.random). */
-export function randomMomentumPath(random: () => number): MomentumPath {
+export const randomMomentumPath = (random: () => number): MomentumPath => {
   const start = (random() * 2 - 1) * START_SPREAD
   const pushes: Push[] = []
   for (let atMs = 0; atMs < PATH_LENGTH_MS; atMs += pushGap(random)) pushes.push({ atMs, accel: randomPush(random) })
@@ -43,13 +43,13 @@ export function randomMomentumPath(random: () => number): MomentumPath {
 }
 
 /** How long until the next push: a random time between the config's shortest and longest. */
-function pushGap(random: () => number): number {
+const pushGap = (random: () => number): number => {
   const { pushEveryMinMs, pushEveryMaxMs } = HAMMER_MOMENTUM
   return pushEveryMinMs + random() * (pushEveryMaxMs - pushEveryMinMs)
 }
 
 /** A push of random strength (between the config's weakest and strongest) in a random direction. */
-function randomPush(random: () => number): number {
+const randomPush = (random: () => number): number => {
   const { accelMin, accelMax } = HAMMER_MOMENTUM
   const strength = accelMin + random() * (accelMax - accelMin)
   return random() < 0.5 ? -strength : strength
@@ -66,7 +66,7 @@ interface Motion {
  * The movement is worked out on a fixed grid of small steps from the start, and a moment between two steps
  * is taken partway along the line between them, so every moment agrees with every other.
  */
-export function momentumAt(path: MomentumPath, pathMs: number): number {
+export const momentumAt = (path: MomentumPath, pathMs: number): number => {
   const step = HAMMER_MOMENTUM.stepMs
   // A time under 0 (or not a number) is the start (see clockTime.ts): Math.floor(NaN) would be NaN steps.
   const ms = startedMs(pathMs)
@@ -77,7 +77,7 @@ export function momentumAt(path: MomentumPath, pathMs: number): number {
 }
 
 /** The marker's place after `count - 1` and after `count` steps, worked out step by step from the start. */
-function placesAfter(path: MomentumPath, count: number): [number, number] {
+const placesAfter = (path: MomentumPath, count: number): [number, number] => {
   let motion: Motion = { place: path.start, speed: 0 }
   let previous = motion.place
   let pushIndex = 0
@@ -92,17 +92,17 @@ function placesAfter(path: MomentumPath, count: number): [number, number] {
 }
 
 /** One small step of `seconds`: the push changes the speed (never past the top speed), then the speed moves the place. */
-function stepped(motion: Motion, accel: number, seconds: number): Motion {
+const stepped = (motion: Motion, accel: number, seconds: number): Motion => {
   const speed = clamp(motion.speed + accel * seconds, -HAMMER_MOMENTUM.maxSpeed, HAMMER_MOMENTUM.maxSpeed)
   return bounced({ place: motion.place + speed * seconds, speed })
 }
 
 /** At an end of the bar, the marker stays on the bar and bounces back with some of its speed. */
-function bounced(motion: Motion): Motion {
+const bounced = (motion: Motion): Motion => {
   if (Math.abs(motion.place) <= 1) return motion
   return { place: Math.sign(motion.place), speed: -motion.speed * HAMMER_MOMENTUM.edgeBounce }
 }
 
-function clamp(value: number, low: number, high: number): number {
+const clamp = (value: number, low: number, high: number): number => {
   return Math.min(high, Math.max(low, value))
 }

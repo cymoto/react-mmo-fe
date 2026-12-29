@@ -9,12 +9,12 @@ import { SKILL_POINTS_PER_LEVEL, ATTRIBUTE_POINT_EVERY, EXPERIENCE_PER_LEVEL } f
 export { SKILL_POINTS_PER_LEVEL, ATTRIBUTE_POINT_EVERY }
 
 /** Experience needed to go from this level to the next: 100 times the level. */
-export function experienceForNextLevel(level: number): number {
+export const experienceForNextLevel = (level: number): number => {
   return EXPERIENCE_PER_LEVEL * level
 }
 
 /** The adventurer after gaining this much experience, levelling up as many times as it pays for. */
-export function addExperience(adventurer: Adventurer, amount: number): Adventurer {
+export const addExperience = (adventurer: Adventurer, amount: number): Adventurer => {
   let result = { ...adventurer, experience: adventurer.experience + amount }
   // A big reward can pay for several levels at once, so keep levelling while there's enough.
   while (result.experience >= experienceForNextLevel(result.level)) {
@@ -24,7 +24,7 @@ export function addExperience(adventurer: Adventurer, amount: number): Adventure
 }
 
 /** Spends one level's worth of experience and hands out that level's points. */
-function levelUp(adventurer: Adventurer): Adventurer {
+const levelUp = (adventurer: Adventurer): Adventurer => {
   const newLevel = adventurer.level + 1
   return {
     ...adventurer,
@@ -36,6 +36,6 @@ function levelUp(adventurer: Adventurer): Adventurer {
 }
 
 /** Attribute points for reaching this level: 1 on every 4th level (4, 8, 12...), otherwise 0. */
-function attributePointsForReaching(level: number): number {
+const attributePointsForReaching = (level: number): number => {
   return level % ATTRIBUTE_POINT_EVERY === 0 ? 1 : 0
 }

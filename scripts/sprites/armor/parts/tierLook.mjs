@@ -17,7 +17,7 @@ import { edgeMaterial, gemColor, gemMaterial, PLAIN_TIER } from '../../tierParts
 const GEM_SETTING = material('#c4cad8')
 
 /** True for Copper: a cloth item's own colours, unchanged. */
-export function isPlainCloth(tier) {
+export const isPlainCloth = (tier) => {
   return tier === PLAIN_TIER
 }
 
@@ -27,7 +27,7 @@ export function isPlainCloth(tier) {
  * in the tier's gem colour on gem tiers. `hemGem` is the colour of the small gems
  * set in a row just above the hem, or null when there are none (Copper to Gold).
  */
-export function robeLookIn(look, tier) {
+export const robeLookIn = (look, tier) => {
   if (isPlainCloth(tier)) return { ...look, hemGem: null }
   return { ...look, trim: edgeMaterial(tier), gem: gemMaterial(tier, look.gem), hemGem: gemColor(tier) }
 }
@@ -37,7 +37,7 @@ export function robeLookIn(look, tier) {
  * plain steel on a gem tier (where a gem is set into it, so the gem shows against the metal).
  * A cloth item in Copper keeps its own buckle, `plain`.
  */
-export function buckleIn(tier, plain, { cloth = false } = {}) {
+export const buckleIn = (tier, plain, { cloth = false } = {}) => {
   if (cloth && isPlainCloth(tier)) return plain
   return gemColor(tier) ? GEM_SETTING : edgeMaterial(tier)
 }

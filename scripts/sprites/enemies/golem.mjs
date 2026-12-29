@@ -45,7 +45,7 @@ export const rows = { idle: IDLE, attack: SWING }
 const LEATHER = material('#7a4a2c')
 const GLOW = '#fbbf24'
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   drawGolem(canvas, pose, {
     behind: (c) => pose.raised && drawStoneClub(c, pose),
     inFront: (c) => !pose.raised && drawStoneClub(c, pose),
@@ -54,7 +54,7 @@ export function draw(canvas, pose) {
 }
 
 /** The stone club in the front fist: a leather-bound handle, then a lumpy boulder head with moss and a glowing crack. */
-function drawStoneClub(canvas, pose) {
+const drawStoneClub = (canvas, pose) => {
   const { at } = weaponAxis(pose.front, pose.aim)
   canvas.line(at(-3), at(5), 3.5, LEATHER)
   canvas.polygon([at(4, -2.5), at(9, -4.5), at(14, -6), at(17, -2), at(17, 2), at(14, 6), at(9, 4.5), at(4, 2.5)], ROCK)
@@ -64,6 +64,6 @@ function drawStoneClub(canvas, pose) {
 }
 
 /** Where the club's head is, for the dust on the hit frame. */
-function clubHead(pose) {
+const clubHead = (pose) => {
   return weaponAxis(pose.front, pose.aim).at(16)
 }

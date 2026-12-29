@@ -14,7 +14,7 @@
 import { useEffect, useRef } from 'react'
 
 /** The job is told whether the player is leaving, for a job that has less to do then (see syncOnline.ts). */
-export function useEveryAndOnLeave(job: (leaving: boolean) => void, everyMs: number, on = true): void {
+export const useEveryAndOnLeave = (job: (leaving: boolean) => void, everyMs: number, on = true): void => {
   // The newest job, kept in a ref so the timer always runs it without the effect restarting
   // each time the component redraws with a new function.
   const latestJob = useRef(job)

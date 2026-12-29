@@ -17,7 +17,7 @@ export interface GoogleUser {
  * The token comes straight from Google over HTTPS in exchange for the code and our secret,
  * so its signature needn't be checked again (OpenID Connect allows this).
  */
-export async function signInClaims(env: Env, code: string): Promise<GoogleUser | null> {
+export const signInClaims = async (env: Env, code: string): Promise<GoogleUser | null> => {
   const response = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -39,7 +39,7 @@ export async function signInClaims(env: Env, code: string): Promise<GoogleUser |
  * Who signed in, if the token's claims check out, or null: it must come from Google (iss), be
  * meant for this app (aud), not have expired (exp, in seconds), and carry a verified email.
  */
-export function trustedUser(claims: Record<string, unknown>, clientId: string | undefined, nowMs: number): GoogleUser | null {
+export const trustedUser = (claims: Record<string, unknown>, clientId: string | undefined, nowMs: number): GoogleUser | null => {
   const fromGoogle = claims.iss === 'https://accounts.google.com' || claims.iss === 'accounts.google.com'
   const forThisApp = claims.aud === clientId
   const fresh = typeof claims.exp === 'number' && claims.exp * 1000 > nowMs
@@ -52,7 +52,7 @@ export function trustedUser(claims: Record<string, unknown>, clientId: string | 
  * A JWT is three base64url parts joined by dots: header.claims.signature. base64url uses - and _
  * where plain base64 uses + and /, and drops the = padding, so both are put back before atob.
  */
-export function readJwtPayload(jwt: string): Record<string, unknown> | null {
+export const readJwtPayload = (jwt: string): Record<string, unknown> | null => {
   try {
     const part = jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
     return JSON.parse(atob(part.padEnd(part.length + ((4 - (part.length % 4)) % 4), '=')))

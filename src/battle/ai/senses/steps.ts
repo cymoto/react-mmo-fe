@@ -19,13 +19,13 @@ import { livingPlayers } from './sides'
  * front (one breadth-first search, see paths.ts), so asking about many
  * tiles afterwards is cheap.
  */
-export function stepCounter(battle: Battle, from: Tile): (to: Tile) => number {
+export const stepCounter = (battle: Battle, from: Tile): (to: Tile) => number => {
   const steps = stepsToEverywhere(battle.map, from)
   return (to) => steps.get(tileKey(to)) ?? Infinity
 }
 
 /** The fewest steps from a tile to any living adventurer (Infinity if none is left, or none can be reached). */
-export function stepsToNearestPlayer(battle: Battle, tile: Tile): number {
+export const stepsToNearestPlayer = (battle: Battle, tile: Tile): number => {
   return nearestPlayerCounter(battle)(tile)
 }
 
@@ -36,13 +36,13 @@ export function stepsToNearestPlayer(battle: Battle, tile: Tile): number {
  * after that is just a few lookups. On a big map that's far quicker than a
  * new search for every tile.
  */
-export function nearestPlayerCounter(battle: Battle): (tile: Tile) => number {
+export const nearestPlayerCounter = (battle: Battle): (tile: Tile) => number => {
   const fromEachPlayer = livingPlayers(battle).map((player) => stepCounter(battle, player.tile))
   return (tile) => Math.min(...fromEachPlayer.map((stepsFrom) => stepsFrom(tile)))
 }
 
 /** Every tile on the map, row by row from the top, left to right in each row. */
-export function everyTile(map: BattleMap): Tile[] {
+export const everyTile = (map: BattleMap): Tile[] => {
   const tiles: Tile[] = []
   for (let y = 0; y < map.rows; y++) {
     for (let x = 0; x < map.cols; x++) tiles.push({ x, y })

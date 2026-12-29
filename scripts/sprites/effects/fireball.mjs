@@ -9,7 +9,7 @@ export const id = 'fireball'
 export const frames = 4
 export const size = 24
 
-export function draw(canvas, frame) {
+export const draw = (canvas, frame) => {
   trail(canvas, frame)
   disc(canvas, 15, 12, 7, '#b91c1c')
   disc(canvas, 15.5, 12, 5.5, '#f97316')
@@ -18,7 +18,7 @@ export function draw(canvas, frame) {
 }
 
 /** Three flame tongues streaming back, each a slightly different length per frame. */
-function trail(canvas, frame) {
+const trail = (canvas, frame) => {
   ;[8, 12, 16].forEach((y, i) => {
     const back = 1 + Math.round(noise(frame * 3 + i) * 4)
     flatPolygon(canvas, [[back, y], [12, y - 3], [12, y + 3]], i === 1 ? '#f97316' : '#b91c1c')

@@ -1,7 +1,7 @@
 import type { TradeOffer } from '../tradeOffers'
 
 /** A trade offer letter for tests: 100 arrows for 1000 copper. */
-export function makeTestOffer(overrides: Partial<TradeOffer> = {}): TradeOffer {
+export const makeTestOffer = (overrides: Partial<TradeOffer> = {}): TradeOffer => {
   return {
     kind: 'trade',
     id: 'm1',

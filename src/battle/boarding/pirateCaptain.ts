@@ -28,7 +28,7 @@ import { distance } from '../grid'
 import type { BattleUnit } from '../units'
 
 /** True for a unit with the pistol-and-sword ability (the Pirate Captain). */
-export function isPistolAndSword(unit: BattleUnit): boolean {
+export const isPistolAndSword = (unit: BattleUnit): boolean => {
   return unit.ability?.kind === 'pistolAndSword'
 }
 
@@ -36,7 +36,7 @@ export function isPistolAndSword(unit: BattleUnit): boolean {
  * The captain's two attacks this turn: the pistol, then the sword (see the top of this file).
  * `plannedTargetId` is the hero the AI picked, or null. Stops once the battle is over.
  */
-export function pistolAndSwordTurn(battle: Battle, unitId: string, plannedTargetId: string | null, dice: SeededDice, halved: boolean): Battle {
+export const pistolAndSwordTurn = (battle: Battle, unitId: string, plannedTargetId: string | null, dice: SeededDice, halved: boolean): Battle => {
   const shot = firePistol(battle, unitId, plannedTargetId, dice, halved)
   if (shot.result !== 'fighting') return shot
   return swingSword(shot, unitId, plannedTargetId, dice, halved)
@@ -48,21 +48,21 @@ export function pistolAndSwordTurn(battle: Battle, unitId: string, plannedTarget
  * the strike game went (see strikeAttempt.ts) and only changes the sword. Hands back the same
  * battle when the enemy is out of the pistol's reach too.
  */
-export function pistolAndSwordAttack(battle: Battle, unitId: string, targetId: string, dice: SeededDice, power = 1): Battle {
+export const pistolAndSwordAttack = (battle: Battle, unitId: string, targetId: string, dice: SeededDice, power = 1): Battle => {
   const shot = shootIfInReach(battle, unitId, targetId, dice)
   if (shot.result !== 'fighting') return shot
   return swingIfInReach(shot, unitId, targetId, dice, { power })
 }
 
 /** The pistol at this one enemy, if it's in the pistol's reach. */
-function shootIfInReach(battle: Battle, unitId: string, targetId: string, dice: SeededDice): Battle {
+const shootIfInReach = (battle: Battle, unitId: string, targetId: string, dice: SeededDice): Battle => {
   const target = findUnit(battle, targetId)
   const pistol = withPistolInHand(findUnit(battle, unitId)!)
   return target && canStrike(battle, pistol, target) ? shootPistol(battle, unitId, target.id, dice, {}) : battle
 }
 
 /** The sword at this one enemy, if it still stands next to him. */
-function swingIfInReach(battle: Battle, unitId: string, targetId: string, dice: SeededDice, options: StrikeOptions): Battle {
+const swingIfInReach = (battle: Battle, unitId: string, targetId: string, dice: SeededDice, options: StrikeOptions): Battle => {
   const target = findUnit(battle, targetId)
   return target && canStrike(battle, findUnit(battle, unitId)!, target) ? strike(battle, unitId, target.id, dice, options) : battle
 }
@@ -72,7 +72,7 @@ function swingIfInReach(battle: Battle, unitId: string, targetId: string, dice: 
 // ---------------------------------------------------------------------------
 
 /** The captain as its pistol: its attack and reach swapped for the pistol's. */
-function withPistolInHand(captain: BattleUnit): BattleUnit {
+const withPistolInHand = (captain: BattleUnit): BattleUnit => {
   if (captain.ability?.kind !== 'pistolAndSword') return captain
   return { ...captain, attack: captain.ability.pistolAttack, attackRange: captain.ability.pistolRange, minAttackRange: 1 }
 }
@@ -81,13 +81,13 @@ function withPistolInHand(captain: BattleUnit): BattleUnit {
  * Fires the pistol at the planned hero, or the nearest one it can hit. The captain holds
  * the pistol only for the shot: afterwards it's back to its own (sword) numbers.
  */
-function firePistol(battle: Battle, unitId: string, plannedTargetId: string | null, dice: SeededDice, halved: boolean): Battle {
+const firePistol = (battle: Battle, unitId: string, plannedTargetId: string | null, dice: SeededDice, halved: boolean): Battle => {
   const target = pickTarget(battle, withPistolInHand(findUnit(battle, unitId)!), plannedTargetId)
   return target ? shootPistol(battle, unitId, target.id, dice, { halved }) : battle
 }
 
 /** One pistol shot at the target: the captain holds the pistol for the shot, then is back to its own (sword) numbers. */
-function shootPistol(battle: Battle, unitId: string, targetId: string, dice: SeededDice, options: StrikeOptions): Battle {
+const shootPistol = (battle: Battle, unitId: string, targetId: string, dice: SeededDice, options: StrikeOptions): Battle => {
   const captain = findUnit(battle, unitId)!
   const shot = strike(replaceUnit(battle, withPistolInHand(captain)), unitId, targetId, dice, options)
   const after = findUnit(shot, unitId)!
@@ -99,7 +99,7 @@ function shootPistol(battle: Battle, unitId: string, targetId: string, dice: See
 // ---------------------------------------------------------------------------
 
 /** Strikes the planned hero with the sword if they stand next to it, or else anyone next to it. */
-function swingSword(battle: Battle, unitId: string, plannedTargetId: string | null, dice: SeededDice, halved: boolean): Battle {
+const swingSword = (battle: Battle, unitId: string, plannedTargetId: string | null, dice: SeededDice, halved: boolean): Battle => {
   const captain = findUnit(battle, unitId)!
   const target = pickTarget(battle, captain, plannedTargetId)
   return target ? strike(battle, unitId, target.id, dice, { halved }) : battle
@@ -110,7 +110,7 @@ function swingSword(battle: Battle, unitId: string, plannedTargetId: string | nu
 // ---------------------------------------------------------------------------
 
 /** The planned hero if `attacker` can still hit them from where it stands, else the nearest one it can hit, else nobody. */
-function pickTarget(battle: Battle, attacker: BattleUnit, plannedTargetId: string | null): BattleUnit | undefined {
+const pickTarget = (battle: Battle, attacker: BattleUnit, plannedTargetId: string | null): BattleUnit | undefined => {
   const planned = plannedTargetId ? findUnit(battle, plannedTargetId) : undefined
   if (planned && canStrike(battle, attacker, planned)) return planned
   const inReach = livingCartsAndPlayers(battle).filter((unit) => canStrike(battle, attacker, unit))
@@ -119,6 +119,6 @@ function pickTarget(battle: Battle, attacker: BattleUnit, plannedTargetId: strin
 }
 
 /** True if the target still stands and the attacker can hit them from where it is. */
-function canStrike(battle: Battle, attacker: BattleUnit, target: BattleUnit): boolean {
+const canStrike = (battle: Battle, attacker: BattleUnit, target: BattleUnit): boolean => {
   return target.hp > 0 && canHitFrom(battle.map, attacker.tile, attacker, target)
 }

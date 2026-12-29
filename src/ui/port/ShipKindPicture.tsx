@@ -7,6 +7,6 @@ import type { ShipKind } from '../../config/port'
 import { NavalArt } from '../naval/board/NavalArt'
 import { shipKindArt } from '../naval/board/navalArt'
 
-export function ShipKindPicture({ kind }: { kind: ShipKind }) {
+export const ShipKindPicture = ({ kind }: { kind: ShipKind }) => {
   return <NavalArt src={shipKindArt(kind)} className="port-ship-art" fallback="naval-ship-box" />
 }

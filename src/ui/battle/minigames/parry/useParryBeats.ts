@@ -22,7 +22,7 @@ export interface ParryBeats {
   windowMs: number
 }
 
-export function useParryBeats(arrows: ParryArrow[], onAnswer: (keys: ParryArrow[]) => void, windupMs: number): ParryBeats {
+export const useParryBeats = (arrows: ParryArrow[], onAnswer: (keys: ParryArrow[]) => void, windupMs: number): ParryBeats => {
   const windowMs = arrowWindowMs(useFightTime())
   const [beat, setBeat] = useState(firstBeat)
   // Refs hold values between renders without causing a re-render. They let the

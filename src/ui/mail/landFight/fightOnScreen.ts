@@ -13,7 +13,7 @@ import { findVillage } from '../../../map/worldMap'
 export type FightOnScreen = { fight: Fight; villageName: string } | { result: FightResult }
 
 /** The fight to draw, or null when there's no battle on and no result to show. */
-export function fightOnScreen(state: GameState): FightOnScreen | null {
+export const fightOnScreen = (state: GameState): FightOnScreen | null => {
   const fight = fightInBattle(state.fights)
   if (fight) return { fight, villageName: findVillage(state.map, fight.village)?.name ?? 'the village' }
   // `?? null`: a save made before results were kept has none at all.
@@ -37,7 +37,7 @@ export interface ShownFightDetails {
 }
 
 /** Pulls the details out of a fight under way or a finished one, so the screen needn't ask which it has each time. */
-export function shownFightDetails(shown: FightOnScreen): ShownFightDetails {
+export const shownFightDetails = (shown: FightOnScreen): ShownFightDetails => {
   if ('result' in shown) {
     const { result } = shown
     return { fightId: result.fight, kind: result.kind, villageName: result.villageName, battle: result.battle, result }

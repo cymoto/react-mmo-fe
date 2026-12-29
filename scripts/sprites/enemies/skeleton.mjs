@@ -14,7 +14,7 @@ export const id = 'skeleton'
 
 export const rows = { idle: POSES.idle, attack: POSES.swing }
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   const bone = material('#e8e2d0')
   const dark = material('#a89f88')
   const j = joints(pose)
@@ -37,14 +37,14 @@ export function draw(canvas, pose) {
 }
 
 /** The hero's short sword, a shade darker (rust), drawn on its own canvas and copied in. */
-function drawRustySword(canvas, pose) {
+const drawRustySword = (canvas, pose) => {
   const sword = new canvas.constructor(canvas.width, canvas.height)
   drawSword(sword, pose)
   sword.pixels.forEach((line, y) => line.forEach((color, x) => color && canvas.set(x, y, tint(color, -0.2))))
 }
 
 /** A thin bone from one joint to the next, with a knob in the middle. */
-function boneLimb(canvas, from, to, bone) {
+const boneLimb = (canvas, from, to, bone) => {
   const middle = bend(from, to, [0, 0])
   canvas.line(from, middle, 2.5, bone)
   canvas.line(middle, to, 2.5, bone)

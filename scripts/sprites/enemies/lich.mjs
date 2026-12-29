@@ -45,7 +45,7 @@ const PALE_GLOW = material('#bbf7d0')
 const EYE_FIRE = '#86efac'
 const SPARK = '#bbf7d0'
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   const j = lichJoints(pose)
   drawSleeve(canvas, j.backShoulder, pose.back, BACK_SLEEVE, DARK_BONE)
   drawRobe(canvas, pose.bob)
@@ -58,13 +58,13 @@ export function draw(canvas, pose) {
 }
 
 /** Its head and shoulders: a little higher than a plain skeleton's, so it stands tall. */
-function lichJoints(pose) {
+const lichJoints = (pose) => {
   const b = pose.bob
   return { head: [24, 12 + b], frontShoulder: [28, 23 + b], backShoulder: [19, 23 + b] }
 }
 
 /** The long robe: wide and tattered at the hem, with a gold stripe down the front and dark folds. */
-function drawRobe(canvas, bob) {
+const drawRobe = (canvas, bob) => {
   const hem = [[34, 44], [32, 47], [29, 45], [26, 47], [23, 45], [20, 47], [17, 45], [14, 47]]
   canvas.polygon([[18, 20 + bob], [30, 20 + bob], [34, 44], ...hem, [14, 44]], ROBE)
   canvas.line([21, 30 + bob], [18, 44], 1, ROBE_DARK, { edge: false })
@@ -73,12 +73,12 @@ function drawRobe(canvas, bob) {
 }
 
 /** A high stiff collar standing up behind the skull. */
-function drawCollar(canvas, [hx, hy]) {
+const drawCollar = (canvas, [hx, hy]) => {
   canvas.polygon([[hx - 10, hy + 10], [hx - 10, hy - 2], [hx - 6, hy + 6], [hx + 6, hy + 6], [hx + 10, hy - 2], [hx + 10, hy + 10]], ROBE_DARK)
 }
 
 /** A spiked iron crown, dull with age, with a green gem in front. */
-function drawCrown(canvas, [x, y]) {
+const drawCrown = (canvas, [x, y]) => {
   const top = y - 7
   canvas.polygon([[x - 8, top + 3], [x - 8, top - 3], [x - 5, top], [x - 3, top - 6], [x, top - 1], [x + 3, top - 6], [x + 5, top], [x + 8, top - 3], [x + 8, top + 3]], CROWN)
   canvas.rect(x - 8, top + 2, x + 8, top + 3, TRIM, { edge: false })
@@ -86,7 +86,7 @@ function drawCrown(canvas, [x, y]) {
 }
 
 /** The phylactery on its chest: a green gem in a gold setting, with a glow round it that pulses. */
-function drawPhylactery(canvas, bob, glow) {
+const drawPhylactery = (canvas, bob, glow) => {
   const [x, y] = [25, 27 + bob]
   if (glow) canvas.ellipse(x, y, 4.5, 4.5, GLOW, { edge: false, flat: true })
   canvas.ellipse(x, y, 2.6, 3, TRIM)
@@ -95,13 +95,13 @@ function drawPhylactery(canvas, bob, glow) {
 }
 
 /** A wide sleeve from the shoulder to the wrist, with a bony hand poking out. */
-function drawSleeve(canvas, shoulder, hand, cloth, bone) {
+const drawSleeve = (canvas, shoulder, hand, cloth, bone) => {
   canvas.line(shoulder, hand, 4.5, cloth)
   boneHand(canvas, hand, bone)
 }
 
 /** The spell: a dark green orb gathering in the casting hand, growing, then flying off with a trail of sparks. */
-function drawOrb(canvas, [hx, hy], orb) {
+const drawOrb = (canvas, [hx, hy], orb) => {
   const x = Math.round(hx) + 2
   const y = Math.round(hy) - 3
   if (orb === 1) {

@@ -26,7 +26,7 @@ export interface ShipOptions {
 }
 
 /** Everything this ship could do right now: whether it can sail, and who it could fire at, shoot at or board. */
-export function shipOptions(battle: NavalBattle, ship: Ship): ShipOptions {
+export const shipOptions = (battle: NavalBattle, ship: Ship): ShipOptions => {
   return {
     canMove: canSail(battle, ship),
     port: broadsideTargets(battle, ship, 'port'),
@@ -37,7 +37,7 @@ export function shipOptions(battle: NavalBattle, ship: Ship): ShipOptions {
 }
 
 /** True if the ship has anything left to do this turn. */
-export function hasAnythingLeft(options: ShipOptions): boolean {
+export const hasAnythingLeft = (options: ShipOptions): boolean => {
   return options.canMove || options.port.length + options.starboard.length + options.rifles.length + options.board.length > 0
 }
 

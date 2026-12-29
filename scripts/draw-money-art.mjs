@@ -33,7 +33,7 @@ const SHINE = '#ffffff'
 // ---------------------------------------------------------------------------
 
 /** A one-pixel straight line from one point to another (a facet edge), with no shading. */
-function facetLine(canvas, [x0, y0], [x1, y1], color) {
+const facetLine = (canvas, [x0, y0], [x1, y1], color) => {
   const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1)
   for (let i = 0; i <= steps; i++) {
     canvas.set(Math.round(x0 + ((x1 - x0) * i) / steps), Math.round(y0 + ((y1 - y0) * i) / steps), color)
@@ -41,12 +41,12 @@ function facetLine(canvas, [x0, y0], [x1, y1], color) {
 }
 
 /** A little four-pointed twinkle (a + shape) for the sparkly gems. Drawn after the outline, so it isn't outlined. */
-function twinkle(canvas, x, y, color = SHINE) {
+const twinkle = (canvas, x, y, color = SHINE) => {
   canvas.dots([[x, y], [x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]], color)
 }
 
 /** The flat top face (the "table") of a cut gem: a lighter shape inside the gem. */
-function table(canvas, points, base) {
+const table = (canvas, points, base) => {
   canvas.polygon(points, material(tint(base, 0.3)))
 }
 
@@ -55,7 +55,7 @@ function table(canvas, points, base) {
 // ---------------------------------------------------------------------------
 
 /** Onyx: a black oval dome (a "cabochon": polished round, no facets), with a grey shine. */
-function onyx(canvas) {
+const onyx = (canvas) => {
   canvas.ellipse(8, 8.5, 6.5, 5.5, material('#3a3546'))
   // A grey rim on the lit side, so the black stone still shows against the dark page.
   canvas.dots([[4, 5], [3, 6], [3, 7], [5, 4], [6, 4]], '#7d778c')
@@ -63,7 +63,7 @@ function onyx(canvas) {
 }
 
 /** Amethyst: a purple crystal point, lit on its left face. */
-function amethyst(canvas) {
+const amethyst = (canvas) => {
   const base = '#8b3fd1'
   canvas.polygon([[8, 0.5], [12.5, 5], [12.5, 15], [3.5, 15], [3.5, 5]], material(base))
   canvas.polygon([[8, 0.5], [8, 15], [3.5, 15], [3.5, 5]], material(tint(base, 0.25)))
@@ -71,7 +71,7 @@ function amethyst(canvas) {
 }
 
 /** Citrine: a yellow-orange cushion (a square with rounded corners) with a big table. */
-function citrine(canvas) {
+const citrine = (canvas) => {
   const base = '#eea12a'
   canvas.polygon([[4, 1.5], [12, 1.5], [14.5, 4], [14.5, 12], [12, 14.5], [4, 14.5], [1.5, 12], [1.5, 4]], material(base))
   table(canvas, [[5.5, 5], [10.5, 5], [11, 5.5], [11, 10.5], [10.5, 11], [5.5, 11], [5, 10.5], [5, 5.5]], base)
@@ -79,7 +79,7 @@ function citrine(canvas) {
 }
 
 /** Garnet: a deep red round stone seen from the top, with an eight-sided table and facet lines. */
-function garnet(canvas) {
+const garnet = (canvas) => {
   const base = '#8e1a2c'
   canvas.ellipse(8, 8, 6.6, 6.6, material(base))
   table(canvas, [[6.5, 4.5], [9.5, 4.5], [11.5, 6.5], [11.5, 9.5], [9.5, 11.5], [6.5, 11.5], [4.5, 9.5], [4.5, 6.5]], base)
@@ -88,7 +88,7 @@ function garnet(canvas) {
 }
 
 /** Peridot: an olive green oval, faceted, with an oval table. */
-function peridot(canvas) {
+const peridot = (canvas) => {
   const base = '#8aa32c'
   canvas.ellipse(8, 8, 5.2, 7, material(base))
   canvas.ellipse(8, 8, 2.6, 4, material(tint(base, 0.3)))
@@ -96,7 +96,7 @@ function peridot(canvas) {
 }
 
 /** Topaz: a golden orange-brown pear (a teardrop, point up). */
-function topaz(canvas) {
+const topaz = (canvas) => {
   const base = '#c9832a'
   const inPear = (x, y) => ((x - 8) / 6) ** 2 + ((y - 9.5) / 5.5) ** 2 <= 1 || insidePolygon([[8, 0.5], [13.8, 7.5], [2.2, 7.5]], x, y)
   canvas.paint(inPear, { x0: 1, y0: 0, x1: 15, y1: 15 }, material(base))
@@ -105,7 +105,7 @@ function topaz(canvas) {
 }
 
 /** Aquamarine: a pale sea-blue tall step cut (a long rectangle with cut corners), with stepped bands. */
-function aquamarine(canvas) {
+const aquamarine = (canvas) => {
   const base = '#7cc8dc'
   canvas.polygon([[5.5, 0.5], [10.5, 0.5], [12.5, 2.5], [12.5, 13.5], [10.5, 15.5], [5.5, 15.5], [3.5, 13.5], [3.5, 2.5]], material(base))
   table(canvas, [[6.5, 3.5], [9.5, 3.5], [9.5, 12.5], [6.5, 12.5]], base)
@@ -113,7 +113,7 @@ function aquamarine(canvas) {
 }
 
 /** Opal: a milky white dome with rainbow flecks (the "play of colour" opals are known for). */
-function opal(canvas) {
+const opal = (canvas) => {
   canvas.ellipse(8, 8.5, 6.5, 5.5, material('#e4e0da'))
   canvas.dots([[6, 7], [10, 6], [9, 10], [5, 10], [11, 9], [8, 8], [7, 11]], '#ff6b8a')
   canvas.dots([[7, 7], [11, 8], [6, 9], [9, 11]], '#4ad6a0')
@@ -123,7 +123,7 @@ function opal(canvas) {
 }
 
 /** Tanzanite: a blue-violet trillion (a three-sided cut), with a triangle table. */
-function tanzanite(canvas) {
+const tanzanite = (canvas) => {
   const base = '#5546c8'
   canvas.polygon([[8, 1], [15.5, 14.5], [0.5, 14.5]], material(base))
   table(canvas, [[8, 6], [11.5, 12], [4.5, 12]], base)
@@ -131,7 +131,7 @@ function tanzanite(canvas) {
 }
 
 /** Sapphire: a deep blue marquise (a long lens shape, pointed at both ends), with a long table. */
-function sapphire(canvas) {
+const sapphire = (canvas) => {
   const base = '#1d48b8'
   canvas.polygon([[0.5, 8], [3.5, 4.5], [8, 3], [12.5, 4.5], [15.5, 8], [12.5, 11.5], [8, 13], [3.5, 11.5]], material(base))
   table(canvas, [[4.5, 8], [6.5, 6.5], [9.5, 6.5], [11.5, 8], [9.5, 9.5], [6.5, 9.5]], base)
@@ -139,7 +139,7 @@ function sapphire(canvas) {
 }
 
 /** Emerald: a green emerald cut (a wide rectangle with cut corners), with a stepped table. */
-function emerald(canvas) {
+const emerald = (canvas) => {
   const base = '#1c9a50'
   canvas.polygon([[3, 2.5], [13, 2.5], [15.5, 5], [15.5, 11], [13, 13.5], [3, 13.5], [0.5, 11], [0.5, 5]], material(base))
   table(canvas, [[4.5, 5.5], [11.5, 5.5], [11.5, 10.5], [4.5, 10.5]], base)
@@ -147,7 +147,7 @@ function emerald(canvas) {
 }
 
 /** Ruby: a bright red heart. */
-function ruby(canvas) {
+const ruby = (canvas) => {
   const base = '#d6213a'
   const inHeart = (x, y) => (x - 5) ** 2 + (y - 5.5) ** 2 <= 12.5 || (x - 11) ** 2 + (y - 5.5) ** 2 <= 12.5 || insidePolygon([[1.4, 7], [14.6, 7], [8, 15]], x, y)
   canvas.paint(inHeart, { x0: 1, y0: 1, x1: 15, y1: 15 }, material(base))
@@ -155,7 +155,7 @@ function ruby(canvas) {
 }
 
 /** Diamond: a clear white-blue brilliant seen from the side (a flat-topped crown over a pointed base), sparkling. */
-function diamond(canvas) {
+const diamond = (canvas) => {
   const base = '#cdeefc'
   const crown = [[4.5, 2.5], [11.5, 2.5], [15.5, 6.5], [0.5, 6.5]]
   const pavilion = [[0.5, 6.5], [15.5, 6.5], [8, 15.5]]
@@ -163,7 +163,7 @@ function diamond(canvas) {
 }
 
 /** Alexandrite: a hexagon that changes colour, teal on the left and purple on the right. */
-function alexandrite(canvas) {
+const alexandrite = (canvas) => {
   const hexagon = [[4.5, 1.5], [11.5, 1.5], [15.5, 8], [11.5, 14.5], [4.5, 14.5], [0.5, 8]]
   canvas.polygon(hexagon, material('#1aa69c'))
   canvas.paint((x, y) => x > 8 && insidePolygon(hexagon, x, y), { x0: 8, y0: 1, x1: 16, y1: 15 }, material('#8d3cb4'))
@@ -171,7 +171,7 @@ function alexandrite(canvas) {
 }
 
 /** Red diamond: a bright red princess cut (a square seen from the top) with facet lines to its corners, sparkling. */
-function redDiamond(canvas) {
+const redDiamond = (canvas) => {
   const base = '#f2283c'
   canvas.polygon([[1.5, 1.5], [14.5, 1.5], [14.5, 14.5], [1.5, 14.5]], material(base))
   table(canvas, [[5.5, 5.5], [10.5, 5.5], [10.5, 10.5], [5.5, 10.5]], base)
@@ -181,7 +181,7 @@ function redDiamond(canvas) {
 }
 
 /** A side-view brilliant cut: the crown and pavilion as one shape, then the facet lines a diamond shows. */
-function drawBrilliant(canvas, crown, pavilion, base) {
+const drawBrilliant = (canvas, crown, pavilion, base) => {
   const inside = (x, y) => insidePolygon(crown, x, y) || insidePolygon(pavilion, x, y)
   canvas.paint(inside, { x0: 0, y0: 2, x1: 16, y1: 16 }, material(base))
   const line = tint(base, -0.3)
@@ -197,7 +197,7 @@ function drawBrilliant(canvas, crown, pavilion, base) {
 // ---------------------------------------------------------------------------
 
 /** The even-odd rule: a point is inside if a line from it crosses the edges an odd number of times. */
-function insidePolygon(points, x, y) {
+const insidePolygon = (points, x, y) => {
   let inside = false
   for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
     const [xi, yi] = points[i]
@@ -231,7 +231,7 @@ const GEMS = [
 ]
 
 /** One gem as an SVG: drawn, outlined, then twinkles on top. */
-function gemSvg({ draw, twinkles = [] }) {
+const gemSvg = ({ draw, twinkles = [] }) => {
   const canvas = new Canvas(SIZE, SIZE)
   draw(canvas)
   canvas.outline()

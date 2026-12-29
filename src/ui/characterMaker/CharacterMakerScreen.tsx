@@ -22,7 +22,7 @@ import { canLower, canRaise, isReadyToStart, lowered, newDraft, raised, withGend
 /** What the gender buttons say. */
 const GENDER_NAMES: Record<HeroGender, string> = { male: 'Man', female: 'Woman' }
 
-export function CharacterMakerScreen({ game }: { game: Game }) {
+export const CharacterMakerScreen = ({ game }: { game: Game }) => {
   // The answers so far. useState keeps them between redraws; nothing is saved until Start.
   const [draft, setDraft] = useState<CharacterDraft>(newDraft)
   const setLook = (look: HeroLook) => setDraft({ ...draft, look })
@@ -57,7 +57,7 @@ export function CharacterMakerScreen({ game }: { game: Game }) {
 }
 
 /** The name box. It takes as many letters as the rules keep (they trim it too). */
-function NameBox({ name, onChange }: { name: string; onChange: (name: string) => void }) {
+const NameBox = ({ name, onChange }: { name: string; onChange: (name: string) => void }) => {
   return (
     <label className="name-kingdom">
       Name: <input data-testid="character-name" value={name} maxLength={PLAYER_NAME_MAX_LENGTH} onChange={(event) => onChange(event.target.value)} />
@@ -66,7 +66,7 @@ function NameBox({ name, onChange }: { name: string; onChange: (name: string) =>
 }
 
 /** Gender, skin tone, hair style (only that gender's) and hair color, each a row of buttons. */
-function LookChoices({ look, onChange }: { look: HeroLook; onChange: (look: HeroLook) => void }) {
+const LookChoices = ({ look, onChange }: { look: HeroLook; onChange: (look: HeroLook) => void }) => {
   return (
     <>
       <Choices label="Gender" options={HERO_GENDERS} current={look.gender} nameOf={(id) => GENDER_NAMES[id]} onPick={(gender) => onChange(withGender(look, gender))} />
@@ -78,7 +78,7 @@ function LookChoices({ look, onChange }: { look: HeroLook; onChange: (look: Hero
 }
 
 /** A labelled row of buttons to pick one option; the picked one is lit teal. */
-function Choices<T extends string>({ label, options, current, nameOf, onPick }: { label: string; options: readonly T[]; current: T; nameOf: (id: T) => string; onPick: (id: T) => void }) {
+const Choices = <T extends string>({ label, options, current, nameOf, onPick }: { label: string; options: readonly T[]; current: T; nameOf: (id: T) => string; onPick: (id: T) => void }) => {
   return (
     <div className="character-maker-row">
       <span className="character-maker-label">{label}</span>
@@ -102,7 +102,7 @@ function Choices<T extends string>({ label, options, current, nameOf, onPick }: 
 }
 
 /** The six stats, each with − and + buttons, and how many points are left to spend. */
-function StatSpender({ stats, onChange }: { stats: Stats; onChange: (stats: Stats) => void }) {
+const StatSpender = ({ stats, onChange }: { stats: Stats; onChange: (stats: Stats) => void }) => {
   return (
     <div className="character-maker-stats">
       <p className="adventurer-points">
@@ -116,7 +116,7 @@ function StatSpender({ stats, onChange }: { stats: Stats; onChange: (stats: Stat
 }
 
 /** One stat: its name, what it does, − its value +. */
-function StatLine({ stat, stats, onChange }: { stat: StatName; stats: Stats; onChange: (stats: Stats) => void }) {
+const StatLine = ({ stat, stats, onChange }: { stat: StatName; stats: Stats; onChange: (stats: Stats) => void }) => {
   const info = STAT_INFO[stat]
   return (
     <div className="character-maker-stat">

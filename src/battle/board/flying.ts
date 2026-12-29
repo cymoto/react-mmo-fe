@@ -11,6 +11,6 @@
 import type { BattleUnit } from '../units'
 
 /** True for a unit that flies over mountains and lakes. */
-export function canFly(unit: BattleUnit): boolean {
+export const canFly = (unit: BattleUnit): boolean => {
   return unit.flies ?? false
 }

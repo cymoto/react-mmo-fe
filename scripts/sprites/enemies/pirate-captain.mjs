@@ -51,7 +51,7 @@ const ATTACK = [
 
 export const rows = { idle: IDLE, attack: ATTACK }
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   body(canvas, pose)
   drawSuit(canvas, pose, COAT, {
     // The coat leaves the face bare: the hat and beard go on instead of a hood.
@@ -67,7 +67,7 @@ export function draw(canvas, pose) {
 }
 
 /** A black beard round the jaw, and a black tricorn hat with a gold band, its brim turned up. */
-function hatAndBeard(canvas, [hx, hy]) {
+const hatAndBeard = (canvas, [hx, hy]) => {
   canvas.polygon([[hx + 1, hy + 4], [hx + 8, hy + 4], [hx + 7, hy + 8], [hx + 2, hy + 8]], BEARD, { edge: false })
   canvas.dots([[hx + 5, hy + 3], [hx + 6, hy + 3], [hx + 7, hy + 3]], BEARD.base)
   canvas.polygon([[hx - 13, hy - 9], [hx - 9, hy - 4], [hx + 9, hy - 4], [hx + 13, hy - 9], [hx + 6, hy - 7], [hx + 3, hy - 14], [hx - 3, hy - 14], [hx - 6, hy - 7]], HAT)
@@ -77,14 +77,14 @@ function hatAndBeard(canvas, [hx, hy]) {
 }
 
 /** Gold buttons down the coat front, and a red sash for a belt. */
-function buttonsAndSash(canvas, pose) {
+const buttonsAndSash = (canvas, pose) => {
   const b = pose.bob
   canvas.dots([[23, 24 + b], [23, 27 + b], [23, 30 + b]], GOLD.light)
   belt(canvas, b, SASH, GOLD)
 }
 
 /** The flintlock pistol in the back hand: a curved wooden grip and a short steel barrel, with a flash when it fires. */
-function drawPistol(canvas, pose) {
+const drawPistol = (canvas, pose) => {
   const hand = pose.back
   const [dx, dy] = unit(pose.pistolAim)
   const muzzle = [hand[0] + dx * 7, hand[1] + dy * 7]
@@ -94,7 +94,7 @@ function drawPistol(canvas, pose) {
 }
 
 /** The cutlass in the front hand: a brass basket guard and a curved steel blade, pointing the way the pose aims. */
-function drawCutlass(canvas, pose) {
+const drawCutlass = (canvas, pose) => {
   const hand = pose.front
   const [dx, dy] = unit(pose.aim)
   const guard = [hand[0] + dx * 2, hand[1] + dy * 2]

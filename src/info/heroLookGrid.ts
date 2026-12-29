@@ -23,7 +23,7 @@ export interface HeroLookRow {
 }
 
 /** Every hair style for this gender, each in every color, all with this skin tone. */
-export function heroLookGrid(gender: HeroGender, skin: SkinTone): HeroLookRow[] {
+export const heroLookGrid = (gender: HeroGender, skin: SkinTone): HeroLookRow[] => {
   return hairStylesFor(gender).map((style) => ({
     style,
     name: HAIR_STYLES[style].name,
@@ -32,6 +32,6 @@ export function heroLookGrid(gender: HeroGender, skin: SkinTone): HeroLookRow[] 
 }
 
 /** One square: the look made of these four picks. */
-function lookCell(gender: HeroGender, skin: SkinTone, style: HairStyle, color: HairColor): HeroLookCell {
+const lookCell = (gender: HeroGender, skin: SkinTone, style: HairStyle, color: HairColor): HeroLookCell => {
   return { color, name: HAIR_COLORS[color].name, look: { gender, skin, hair: style, hairColor: color } }
 }

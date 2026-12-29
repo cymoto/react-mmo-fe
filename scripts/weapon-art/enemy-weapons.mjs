@@ -5,7 +5,7 @@ import { STEEL, DARK_STEEL, IRON, WOOD, DARK_WOOD, LEATHER, RED_WRAP, LEAF, SHIN
 const RUST = material('#9a7a64')
 
 /** A notched, rusty old sword with a bone grip. */
-function rustySword(canvas) {
+const rustySword = (canvas) => {
   const f = frame([14, 78], [58, 10])
   canvas.ellipse(...f.at(2), 3.5, 3.5, material('#ece6d2'))
   grip(canvas, f, 4, 17, 5, material('#5a3e22'))
@@ -16,7 +16,7 @@ function rustySword(canvas) {
 }
 
 /** A long spear: a wooden shaft with iron bands and a leaf-shaped steel head. */
-function spear(canvas) {
+const spear = (canvas) => {
   const f = frame([10, 82], [62, 4])
   canvas.line(f.at(0), f.at(f.length - 14), 4, WOOD)
   pen(canvas, f.at(2, 1), f.at(f.length - 16, 1), WOOD.light)
@@ -27,7 +27,7 @@ function spear(canvas) {
 }
 
 /** A big rough boulder for throwing, with cracks and moss. */
-function rock(canvas) {
+const rock = (canvas) => {
   canvas.polygon([[14, 56], [10, 40], [20, 26], [38, 22], [56, 30], [62, 48], [52, 64], [28, 68]], material('#8a8f99'))
   canvas.polygon([[22, 34], [34, 28], [44, 32], [34, 38]], material('#a8afbd'), { edge: false })
   pen(canvas, [30, 44], [40, 52], material('#8a8f99').edge)
@@ -37,7 +37,7 @@ function rock(canvas) {
 }
 
 /** An ice staff: a pale wooden shaft topped with a jagged ice crystal and snowflakes. */
-function iceStaff(canvas) {
+const iceStaff = (canvas) => {
   const f = frame([16, 82], [48, 22])
   canvas.line(f.at(0), f.at(f.length), 5, material('#c8b89a'))
   const ice = material('#7dd3fc')
@@ -47,7 +47,7 @@ function iceStaff(canvas) {
 }
 
 /** A necromancer's staff: a dark crooked shaft with a skull on top and green ghost-fire. */
-function skullStaff(canvas) {
+const skullStaff = (canvas) => {
   const f = frame([16, 82], [46, 26])
   canvas.line(f.at(0), f.at(f.length), 5, material('#3a2a3a'))
   canvas.ellipse(48, 16, 12, 12, material('#14532d'), { edge: false, flat: true })
@@ -61,7 +61,7 @@ function skullStaff(canvas) {
 }
 
 /** The boss's dark blade: a black greatsword with a purple edge glow and a red gem. */
-function darkBlade(canvas) {
+const darkBlade = (canvas) => {
   const f = frame([14, 80], [60, 6])
   canvas.ellipse(...f.at(2), 4, 4, material('#7c3aed'))
   grip(canvas, f, 4, 18, 5, material('#2a2a3a'))
@@ -80,7 +80,7 @@ const MOSS = material('#5f8a3a')
 const RUNE_GLOW = '#fbbf24'
 
 /** A few glowing orange cracks along a ruler: each is a short zigzag from one [t, side] to the next. */
-function glowingCracks(canvas, f, cracks) {
+const glowingCracks = (canvas, f, cracks) => {
   for (const crack of cracks) {
     for (let i = 0; i < crack.length - 1; i++) pen(canvas, f.at(...crack[i]), f.at(...crack[i + 1]), RUNE_GLOW)
   }
@@ -91,7 +91,7 @@ function glowingCracks(canvas, f, cracks) {
  * widening into a big lumpy boulder head with moss on top and glowing
  * orange cracks (the same glow as a golem's eyes).
  */
-function stoneClub(canvas) {
+const stoneClub = (canvas) => {
   const f = frame([16, 78], [56, 12])
   canvas.polygon(f.points([[2, 4], [26, 5], [40, 12], [52, 14], [64, 10], [68, 0], [64, -11], [50, -14], [38, -11], [26, -5], [2, -4]]), STONE)
   grip(canvas, f, 3, 20, 9, LEATHER)
@@ -108,7 +108,7 @@ function stoneClub(canvas) {
  * behind a big rough slab of stone used as a shield, with moss on its top
  * edge and a glowing rune carved in its middle.
  */
-function stoneMaulAndShield(canvas) {
+const stoneMaulAndShield = (canvas) => {
   const f = frame([40, 82], [64, 8])
   // The maul's shaft (dark wood), then its blocky stone head at the top.
   canvas.line(f.at(0), f.at(f.length - 10), 5, DARK_WOOD)

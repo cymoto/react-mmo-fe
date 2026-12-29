@@ -7,7 +7,7 @@
  * The list with the first copy of this item taken out (there can be more than one).
  * The caller checks the item is there first. `<T>` means it works for a list of any kind of item.
  */
-export function removeOne<T>(stash: readonly T[], item: T): T[] {
+export const removeOne = <T>(stash: readonly T[], item: T): T[] => {
   const index = stash.indexOf(item)
   return [...stash.slice(0, index), ...stash.slice(index + 1)]
 }

@@ -46,7 +46,7 @@ class FakeStatement implements D1PreparedStatement {
 }
 
 /** A fresh in-memory database with every table from migrations/. */
-export function fakeD1(): D1Database & { raw: DatabaseSync } {
+export const fakeD1 = (): D1Database & { raw: DatabaseSync } => {
   const database = new DatabaseSync(':memory:')
   database.exec(cloudSaves)
   database.exec(admin)
@@ -73,7 +73,7 @@ export const OWNER_EMAIL = 'owner@example.com'
 export const OWNER_HASH = 'c8cd3c6427301eaf6665bccacd65ddb614527acc843a15463e3faba57124c351'
 
 /** The Worker's bindings for a test: a fresh database, the test admin, and no Google secrets or built game. */
-export function testEnv(): Env & { DB: ReturnType<typeof fakeD1> } {
+export const testEnv = (): Env & { DB: ReturnType<typeof fakeD1> } => {
   return {
     DB: fakeD1(),
     ALLOWED_EMAIL_SHA256: OWNER_HASH,

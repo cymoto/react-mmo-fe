@@ -10,7 +10,7 @@ import type { BattleUnit } from '../../../../battle/units'
 import { KEY_PUSH_MULTIPLIER, KEY_PUSH_PER_AGILITY, KEY_PUSH_PER_WISDOM } from '../../../../config/aimerKeys'
 
 /** The multiplier for this fighter. (A unit's resistance is its Wisdom, see battle/units.ts.) Never below 0. */
-export function keyPushMultiplier(unit: BattleUnit): number {
+export const keyPushMultiplier = (unit: BattleUnit): number => {
   const fromStats = 1 + unit.resistance * KEY_PUSH_PER_WISDOM + unit.agility * KEY_PUSH_PER_AGILITY
   return Math.max(0, KEY_PUSH_MULTIPLIER * fromStats)
 }

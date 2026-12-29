@@ -7,7 +7,7 @@ import { useAdminLists } from './useAdminLists'
  * admin request). It lists every registered account, with buttons to give money or remove the
  * account, and the list of emails allowed to sign up.
  */
-export function AdminScreen({ myEmail }: { myEmail: string }) {
+export const AdminScreen = ({ myEmail }: { myEmail: string }) => {
   const lists = useAdminLists()
   return (
     <section className="panel admin" aria-labelledby="admin-title" data-testid="admin-screen">

@@ -27,12 +27,12 @@ export interface IceTile {
 }
 
 /** True if ice could rise on the tile: on the map, not a mountain or lake, and nobody standing there. */
-export function canFreeze(battle: Battle, tile: Tile): boolean {
+export const canFreeze = (battle: Battle, tile: Tile): boolean => {
   return isInside(battle.map, tile) && !isBlocked(battle.map, tile) && !unitAt(battle, tile)
 }
 
 /** The tiles that would turn to ice if the caster aimed at `at` (none if `at` itself can't freeze). */
-export function iceTilesFor(battle: Battle, caster: BattleUnit, at: Tile): Tile[] {
+export const iceTilesFor = (battle: Battle, caster: BattleUnit, at: Tile): Tile[] => {
   if (!canFreeze(battle, at)) return []
   // The wall is centred on `at` and runs across the caster's line of aim, half its length each way.
   const across = wallDirection(caster.tile, at)
@@ -43,14 +43,14 @@ export function iceTilesFor(battle: Battle, caster: BattleUnit, at: Tile): Tile[
 }
 
 /** The ice rises: the tiles become walls until they melt. */
-export function raiseIce(battle: Battle, tiles: Tile[]): Battle {
+export const raiseIce = (battle: Battle, tiles: Tile[]): Battle => {
   const meltsOnTurn = battle.turn + ICE_WALL_TURNS
   const ice = [...battle.ice, ...tiles.map((tile) => ({ tile, meltsOnTurn }))]
   return { ...battle, ice, map: { ...battle.map, walls: [...battle.map.walls, ...tiles] } }
 }
 
 /** Ice whose time is up melts (called at the start of each of your turns). Real mountains stay. */
-export function meltIce(battle: Battle): Battle {
+export const meltIce = (battle: Battle): Battle => {
   const melting = battle.ice.filter((piece) => piece.meltsOnTurn <= battle.turn)
   if (melting.length === 0) return battle
   const ice = battle.ice.filter((piece) => piece.meltsOnTurn > battle.turn)
@@ -59,11 +59,11 @@ export function meltIce(battle: Battle): Battle {
 }
 
 /** True if the tile is ice (not a real mountain). The board draws it differently. */
-export function isIce(battle: Battle, tile: Tile): boolean {
+export const isIce = (battle: Battle, tile: Tile): boolean => {
   return battle.ice.some((piece) => sameTile(piece.tile, tile))
 }
 
 /** Which way the wall runs: up and down when aimed mostly left or right of the caster, left to right otherwise. */
-function wallDirection(from: Tile, at: Tile): Tile {
+const wallDirection = (from: Tile, at: Tile): Tile => {
   return Math.abs(at.x - from.x) >= Math.abs(at.y - from.y) ? { x: 0, y: 1 } : { x: 1, y: 0 }
 }

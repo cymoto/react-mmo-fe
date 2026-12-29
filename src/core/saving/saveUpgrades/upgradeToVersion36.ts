@@ -13,13 +13,13 @@
 import { eachRecord, isRecord, type SaveData } from '../saveData'
 
 /** A version 35 save with a captain (none) on every port ship. */
-export function upgradeToVersion36(data: SaveData): SaveData {
+export const upgradeToVersion36 = (data: SaveData): SaveData => {
   const port = isRecord(data.port) ? withCaptainsOnShips(data.port) : data.port
   return { ...data, port, version: 36 }
 }
 
 /** The port with every ship in port, on a trip, and in a naval fight given a captain field. */
-function withCaptainsOnShips(port: SaveData): SaveData {
+const withCaptainsOnShips = (port: SaveData): SaveData => {
   return {
     ...port,
     ships: withNoCaptain(port.ships),
@@ -29,6 +29,6 @@ function withCaptainsOnShips(port: SaveData): SaveData {
 }
 
 /** Each ship in the list with `captain: null`, unless it has a captain field already. */
-function withNoCaptain(ships: unknown): unknown {
+const withNoCaptain = (ships: unknown): unknown => {
   return eachRecord(ships, (ship) => ('captain' in ship ? ship : { ...ship, captain: null }))
 }

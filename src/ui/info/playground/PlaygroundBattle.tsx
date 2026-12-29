@@ -28,7 +28,7 @@ interface PlaygroundBattleProps {
  * and whose adventurer list has the playground's heroes in front, so the screen draws their
  * armor and shows their info popup. The copy is only for this screen: the save never sees it.
  */
-export function PlaygroundBattle({ game, heroes, playground, onChange, onPlayAgain, onBack }: PlaygroundBattleProps) {
+export const PlaygroundBattle = ({ game, heroes, playground, onChange, onPlayAgain, onBack }: PlaygroundBattleProps) => {
   const send = (action: Action) => {
     const command = battleCommandOf(action)
     // The update form (current => next) always works on the newest battle, even if two commands come quickly.

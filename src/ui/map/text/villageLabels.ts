@@ -8,17 +8,17 @@ import { formatMoney } from '../../../economy/money'
 import { RESOURCE_LABELS, type ResourceKind } from '../../../map/resources'
 
 /** What hovering a per-second number says, like "Copper this village makes per second". */
-export function rateTitle(kind: ResourceKind): string {
+export const rateTitle = (kind: ResourceKind): string => {
   return `${RESOURCE_LABELS[kind]} this village makes per second`
 }
 
 /** What hovering the convoy timer says. */
-export function convoyTimerTitle(): string {
+export const convoyTimerTitle = (): string => {
   return "When this village's next convoy leaves"
 }
 
 /** The garrison's upkeep above the village, like "Upkeep 5 copper/day". */
-export function upkeepLabel(perDay: number): string {
+export const upkeepLabel = (perDay: number): string => {
   return `Upkeep ${formatMoney(perDay)}/day`
 }
 
@@ -26,6 +26,6 @@ export function upkeepLabel(perDay: number): string {
 export const UPKEEP_TITLE = "What this village's garrison troops cost a day (at home or out with convoys)"
 
 /** The garrison card's upkeep line: "Upkeep now: 7 copper a day.", or nothing while it has no troops. */
-export function garrisonCardUpkeep(perDay: number): string {
+export const garrisonCardUpkeep = (perDay: number): string => {
   return perDay > 0 ? `Upkeep now: ${formatMoney(perDay)} a day.` : 'Upkeep now: nothing (no troops yet).'
 }

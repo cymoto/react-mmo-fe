@@ -3,7 +3,7 @@ import { OWNER_EMAIL, testEnv } from './fakeD1'
 import { call, signIn } from './requests'
 
 /** A test world with the admin and one other player (let in by the allow list) signed in. */
-async function adminAndFriend() {
+const adminAndFriend = async () => {
   const env = testEnv()
   env.DB.raw.prepare('INSERT INTO allowed_emails (email, added_at) VALUES (?, ?)').run('friend@example.com', 1)
   const admin = await signIn(env, 'g-owner', OWNER_EMAIL)

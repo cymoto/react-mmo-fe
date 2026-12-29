@@ -23,7 +23,7 @@ interface ParryPromptProps {
   onPress: (arrow: ParryArrow) => void
 }
 
-export function ParryPrompt({ arrows, beat, windowMs, onPress }: ParryPromptProps) {
+export const ParryPrompt = ({ arrows, beat, windowMs, onPress }: ParryPromptProps) => {
   useArrowKeys(onPress)
   return (
     <div className="parry" role="group" aria-label="Parry">
@@ -37,7 +37,7 @@ export function ParryPrompt({ arrows, beat, windowMs, onPress }: ParryPromptProp
 }
 
 /** The row of arrows to press. Only the pressed arrows and the current one are shown; the rest are a dot until their beat. */
-function ArrowSlots({ arrows, beat }: { arrows: ParryArrow[]; beat: ParryBeat }) {
+const ArrowSlots = ({ arrows, beat }: { arrows: ParryArrow[]; beat: ParryBeat }) => {
   const looks = slotLooks(arrows, beat)
   return (
     <div className="parry-arrows">
@@ -51,7 +51,7 @@ function ArrowSlots({ arrows, beat }: { arrows: ParryArrow[]; beat: ParryBeat })
 }
 
 /** One button per arrow, for tapping instead of using the keyboard. */
-function ArrowButtons({ onPress }: { onPress: (arrow: ParryArrow) => void }) {
+const ArrowButtons = ({ onPress }: { onPress: (arrow: ParryArrow) => void }) => {
   return (
     <div className="parry-buttons">
       {PARRY_ARROWS.map((arrow) => (
@@ -64,7 +64,7 @@ function ArrowButtons({ onPress }: { onPress: (arrow: ParryArrow) => void }) {
 }
 
 /** Arrow keys and WASD press arrows. preventDefault stops the arrow keys scrolling the page. */
-function useArrowKeys(press: (arrow: ParryArrow) => void): void {
+const useArrowKeys = (press: (arrow: ParryArrow) => void): void => {
   useWindowKeyDown((event) => {
     const arrow = arrowForKey(event.key)
     // event.repeat is true for the extra presses a held-down key makes; only the first one counts.

@@ -32,7 +32,7 @@ export type { AiPlan }
  * What this enemy does this turn. `moveRange` is how far it may walk; it's
  * usually its own move range, but a "slow" start takes 1 off.
  */
-export function decideTurn(battle: Battle, unitId: string, moveRange?: number): AiPlan {
+export const decideTurn = (battle: Battle, unitId: string, moveRange?: number): AiPlan => {
   const unit = findUnit(battle, unitId)!
   if (livingPlayers(battle).length === 0) return stayPut(unit, brainOf(unit).mode)
   const mode = nextMode(battle, unit)
@@ -41,6 +41,6 @@ export function decideTurn(battle: Battle, unitId: string, moveRange?: number): 
 }
 
 /** The mode planner's plan, with the move-or-shoot rule on top. */
-function modePlan(battle: Battle, unit: BattleUnit, mode: AiMode, moveRange: number): AiPlan {
+const modePlan = (battle: Battle, unit: BattleUnit, mode: AiMode, moveRange: number): AiPlan => {
   return withMoveOrShootRule(battle, unit, PLANNERS[mode](battle, unit, moveRange))
 }

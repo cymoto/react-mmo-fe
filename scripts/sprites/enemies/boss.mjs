@@ -40,7 +40,7 @@ const SWING = [
 
 export const rows = { idle: IDLE, attack: SWING }
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   const j = bossJoints(pose)
   cape(canvas, pose.bob)
   boneLimb(canvas, j.backShoulder, pose.back, DARK_BONE, 3)
@@ -56,18 +56,18 @@ export function draw(canvas, pose) {
 }
 
 /** The boss's head, shoulders and hips: higher than a hero's, so it stands taller. */
-function bossJoints(pose) {
+const bossJoints = (pose) => {
   const b = pose.bob
   return { head: [24, 11 + b], frontShoulder: [28, 23 + b], backShoulder: [19, 23 + b] }
 }
 
 /** A dark red cape hanging behind, wider at the bottom. */
-function cape(canvas, bob) {
+const cape = (canvas, bob) => {
   canvas.polygon([[17, 21 + bob], [31, 21 + bob], [36, 46], [12, 46]], CAPE)
 }
 
 /** A long purple robe over the ribs, with a gold stripe and a gold belt. */
-function robe(canvas, bob) {
+const robe = (canvas, bob) => {
   canvas.polygon([[18, 22 + bob], [30, 22 + bob], [32, 44], [16, 44]], ROBE)
   canvas.rect(23, 22 + bob, 24, 44, GOLD, { edge: false })
   canvas.rect(18, 32 + bob, 30, 33 + bob, GOLD)
@@ -75,20 +75,20 @@ function robe(canvas, bob) {
 }
 
 /** A gold crown with three points, each with a red gem. */
-function crown(canvas, [x, y]) {
+const crown = (canvas, [x, y]) => {
   const top = y - 8
   canvas.polygon([[x - 8, top + 3], [x - 7, top - 4], [x - 4, top], [x, top - 6], [x + 4, top], [x + 7, top - 4], [x + 8, top + 3]], GOLD)
   canvas.dots([[x, top - 2], [x - 6, top - 1], [x + 6, top - 1]], RUBY)
 }
 
 /** The sword arm and the dark blade in its hand. */
-function swordArm(canvas, j, pose) {
+const swordArm = (canvas, j, pose) => {
   boneLimb(canvas, j.frontShoulder, pose.front, BONE, 3)
   darkBlade(canvas, pose)
 }
 
 /** The dark blade: purple pommel, dark grip, purple guard with a ruby, and a long black blade with a glowing edge. */
-function darkBlade(canvas, pose) {
+const darkBlade = (canvas, pose) => {
   const { at } = weaponAxis(pose.front, pose.aim)
   canvas.ellipse(...at(-4), 1.6, 1.6, POMMEL)
   canvas.line(at(-3), at(1), 2.5, GRIP)
@@ -99,7 +99,7 @@ function darkBlade(canvas, pose) {
 }
 
 /** A purple crescent of light showing where the blade just swept. */
-function slashArc(canvas, [sx, sy]) {
+const slashArc = (canvas, [sx, sy]) => {
   for (let i = 0; i <= 14; i++) {
     const angle = -1.3 + (i / 14) * 1.7
     const [cx, cy] = [sx + Math.cos(angle) * 17, sy + Math.sin(angle) * 17]

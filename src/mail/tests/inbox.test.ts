@@ -4,7 +4,7 @@ import { findLetter, markAllRead, newInbox, unreadCount, withoutExpired, without
 import { makeTestOffer } from './testOffer'
 
 /** An inbox at time 0 holding letters with these ids. */
-function inboxWith(...ids: string[]): Inbox {
+const inboxWith = (...ids: string[]): Inbox => {
   return { ...newInbox(0, 1), letters: ids.map((id) => makeTestOffer({ id })) }
 }
 

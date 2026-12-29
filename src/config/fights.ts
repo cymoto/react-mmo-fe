@@ -89,6 +89,6 @@ export const RAID_SPAWN_COLUMNS = 3
 export const FIGHT_SUPPLY_AMOUNT = 999
 
 /** A fresh copy of the supplies every fight starts with. */
-export function fightSupplies(): Supplies {
+export const fightSupplies = (): Supplies => {
   return { gunpowder: FIGHT_SUPPLY_AMOUNT, arrows: FIGHT_SUPPLY_AMOUNT, reverence: FIGHT_SUPPLY_AMOUNT, crystals: FIGHT_SUPPLY_AMOUNT }
 }

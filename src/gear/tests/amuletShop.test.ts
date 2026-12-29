@@ -21,7 +21,7 @@ const repick = (points: object) => testAction('setAmuletPoints', { points })
 const takeOff = () => testAction('unequipAmulet')
 
 /** A game with adventurer a1 (all stats 1) wearing `amulet`, some money and these amulets in the amulet stash. */
-function gameWith(amuletStash: AmuletTier[] = [], copper: MoneyLike = 0, amulet: WornAmulet | null = null, hero: Partial<Adventurer> = {}): GameState {
+const gameWith = (amuletStash: AmuletTier[] = [], copper: MoneyLike = 0, amulet: WornAmulet | null = null, hero: Partial<Adventurer> = {}): GameState => {
   return gameWithAdventurer({ ...hero, gear: { weapon: null, armor: null, ...hero.gear, amulet } }, { copper: toMoney(copper), amuletStash })
 }
 

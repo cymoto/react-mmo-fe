@@ -61,32 +61,32 @@ export interface BuildingInfo {
 }
 
 /** None of any resource: 0 copper, gunpowder, arrows, reverence and crystals. */
-export function emptyResources(): Resources {
+export const emptyResources = (): Resources => {
   return { copper: 0, gunpowder: 0, arrows: 0, reverence: 0, crystals: 0 }
 }
 
 /** None of any supply (everything but copper). */
-export function emptySupplies(): Supplies {
+export const emptySupplies = (): Supplies => {
   return { gunpowder: 0, arrows: 0, reverence: 0, crystals: 0 }
 }
 
 /** Two piles added together. */
-export function addResources(a: Resources, b: Resources): Resources {
+export const addResources = (a: Resources, b: Resources): Resources => {
   return mapKinds((kind) => a[kind] + b[kind])
 }
 
 /** Two piles of supplies added together. */
-export function addSupplies(a: Supplies, b: Supplies): Supplies {
+export const addSupplies = (a: Supplies, b: Supplies): Supplies => {
   return mapSupplyKinds((kind) => a[kind] + b[kind])
 }
 
 /** How many more of each supply `after` has than `before` (never below 0), like the supplies that came in between two moments. */
-export function suppliesGained(before: Supplies, after: Supplies): Supplies {
+export const suppliesGained = (before: Supplies, after: Supplies): Supplies => {
   return mapSupplyKinds((kind) => Math.max(0, after[kind] - before[kind]))
 }
 
 /** True when there's at least one supply in the pile. */
-export function hasAnySupplies(pile: Supplies): boolean {
+export const hasAnySupplies = (pile: Supplies): boolean => {
   return SUPPLY_KINDS.some((kind) => pile[kind] > 0)
 }
 
@@ -94,7 +94,7 @@ export function hasAnySupplies(pile: Supplies): boolean {
  * Splits a village's store into what a convoy takes (the whole items above
  * the stockpile) and what stays (the stockpile, plus any part-made item).
  */
-export function excessOver(stored: Resources, stockpile: Resources): { load: Resources; left: Resources } {
+export const excessOver = (stored: Resources, stockpile: Resources): { load: Resources; left: Resources } => {
   // Rounded down, because only whole items travel; never below 0 when there's less than the stockpile.
   const load = mapKinds((kind) => Math.max(0, Math.floor(stored[kind] - stockpile[kind])))
   const left = mapKinds((kind) => stored[kind] - load[kind])
@@ -102,25 +102,25 @@ export function excessOver(stored: Resources, stockpile: Resources): { load: Res
 }
 
 /** True when the pile has nothing in it. */
-export function isEmpty(pile: Resources): boolean {
+export const isEmpty = (pile: Resources): boolean => {
   return RESOURCE_KINDS.every((kind) => pile[kind] === 0)
 }
 
 /** Splits a pile into its supplies and its copper (what's `left` is the copper alone). */
-export function takeSupplies(pile: Resources): { taken: Supplies; left: Resources } {
+export const takeSupplies = (pile: Resources): { taken: Supplies; left: Resources } => {
   const taken = mapSupplyKinds((kind) => pile[kind])
   return { taken, left: { ...emptyResources(), copper: pile.copper } }
 }
 
 /** A pile made by working out each kind's amount, like mapping over an array but for the five resources. */
-function mapKinds(amountOf: (kind: ResourceKind) => number): Resources {
+const mapKinds = (amountOf: (kind: ResourceKind) => number): Resources => {
   const pile = emptyResources()
   for (const kind of RESOURCE_KINDS) pile[kind] = amountOf(kind)
   return pile
 }
 
 /** The same as mapKinds, for the four supplies only. */
-function mapSupplyKinds(amountOf: (kind: SupplyKind) => number): Supplies {
+const mapSupplyKinds = (amountOf: (kind: SupplyKind) => number): Supplies => {
   const pile = emptySupplies()
   for (const kind of SUPPLY_KINDS) pile[kind] = amountOf(kind)
   return pile

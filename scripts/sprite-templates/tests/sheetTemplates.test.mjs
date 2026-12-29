@@ -25,7 +25,7 @@ const LAYOUT = JSON.parse(readFileSync(join(SPRITES_DIR, 'layout.json'), 'utf8')
 const sizeOf = (grid) => ({ width: grid[0].length, height: grid.length })
 
 /** The width and height of a template PNG on disk, or null when the file isn't there. */
-function sizeOnDisk(path) {
+const sizeOnDisk = (path) => {
   const file = join(SPRITES_DIR, 'templates', path)
   return existsSync(file) ? pngSize(readFileSync(file)) : null
 }

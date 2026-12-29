@@ -25,7 +25,7 @@ import { fittedArm, fittedLeg, robeSleeve, shoulderPad } from './limbs.mjs'
  *   front and back limbs are, so the front arm shows up against the chest.
  * - slim: true for a tight-fitting suit: thinner limbs and a chest no wider than the body's.
  */
-export function drawSuit(canvas, pose, look, options) {
+export const drawSuit = (canvas, pose, look, options) => {
   const { head, headCover = true, openHead, chestDetails, boots = look.main, gloves = look.main, sleeves = look.main, legs = look.main, pads, frontShade = -0.15, backShade = -0.25, slim = false } = options
   const j = joints(pose)
   const fit = { slim }
@@ -46,13 +46,13 @@ export function drawSuit(canvas, pose, look, options) {
 }
 
 /** The chest piece: a little wider than the body's shirt so it covers it (exactly as wide when slim). */
-function chestPiece(canvas, bob, mat, slim = false) {
+const chestPiece = (canvas, bob, mat, slim = false) => {
   if (slim) canvas.rect(19, 22 + bob, 28, 34 + bob, mat)
   else canvas.rect(18, 22 + bob, 29, 34 + bob, mat)
 }
 
 /** A belt across the waist with a buckle. */
-export function belt(canvas, bob, trim, buckle) {
+export const belt = (canvas, bob, trim, buckle) => {
   canvas.rect(18, 32 + bob, 29, 34 + bob, trim)
   canvas.rect(25, 32 + bob, 27, 34 + bob, buckle)
 }
@@ -63,7 +63,7 @@ export function belt(canvas, bob, trim, buckle) {
  * when `look.hemGem` is a colour: a robe in a gem tier, see parts/tierLook.mjs).
  * `headCover: false` leaves the hood off and draws `openHead` (a collar) instead, like drawSuit.
  */
-export function drawRobe(canvas, pose, look, { head, headCover = true, openHead }) {
+export const drawRobe = (canvas, pose, look, { head, headCover = true, openHead }) => {
   const j = joints(pose)
   drawInBodyOrder(pose, {
     // The back sleeve is plain and darker; the front one is a shade darker than the robe, so it shows up against it.
@@ -81,13 +81,13 @@ const HEM_Y = 42
  * Where the hem's left and right ends are: just past the feet, so the skirt
  * swings out over the stepping legs, but never narrower than a plain A shape.
  */
-function hemEnds(feet) {
+const hemEnds = (feet) => {
   const xs = feet.map((foot) => foot[0])
   return [Math.min(16, Math.min(...xs) - 3), Math.max(31, Math.max(...xs) + 4)]
 }
 
 /** The robe from the shoulders down: body and skirt, folds, front stripe, sash and hem. */
-function robeSkirt(canvas, pose, look) {
+const robeSkirt = (canvas, pose, look) => {
   const b = pose.bob
   const [left, right] = hemEnds(pose.feet)
   canvas.polygon([[18, 22 + b], [30, 22 + b], [30, 31 + b], [right, HEM_Y + 1], [left, HEM_Y + 1], [17, 31 + b]], look.main)
@@ -108,7 +108,7 @@ function robeSkirt(canvas, pose, look) {
  * rest, see robeLookIn in tierLook.mjs). They sit on the robe's cloth, not on the trim, because on a
  * gem tier the trim is the gem's colour too.
  */
-function hemGems(canvas, left, right, color) {
+const hemGems = (canvas, left, right, color) => {
   if (!color) return
   for (let x = left + 2; x < right - 1; x += 4) canvas.set(x, HEM_Y - 2, color)
 }

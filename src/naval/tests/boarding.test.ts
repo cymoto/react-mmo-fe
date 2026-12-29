@@ -21,17 +21,17 @@ const prize = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 6, y: 5 }, rifl
 const backup = makeTestShip({ id: 'e2', side: 'enemy', tile: { x: 12, y: 1 } })
 
 /** A command that knocks out one side's captain on deck, so the deck battle ends at once. */
-function captainFalls(side: 'party' | 'enemy'): BattleCommand {
+const captainFalls = (side: 'party' | 'enemy'): BattleCommand => {
   return (deck: Battle) => withResult({ ...deck, units: deck.units.map((unit) => (unit.side === side && unit.captain ? { ...unit, hp: 0 } : unit)) })
 }
 
 /** A command that knocks out these units on deck by id (to make casualties). */
-function knockOut(...ids: string[]): BattleCommand {
+const knockOut = (...ids: string[]): BattleCommand => {
   return (deck: Battle) => ({ ...deck, units: deck.units.map((unit) => (ids.includes(unit.id) ? { ...unit, hp: 0 } : unit)) })
 }
 
 /** The battle after p1 boards e1. */
-function boarded(ships = [boarder, prize, backup]): NavalBattle {
+const boarded = (ships = [boarder, prize, backup]): NavalBattle => {
   return boardShip(makeTestBattle(ships), 'p1', 'e1')
 }
 

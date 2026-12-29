@@ -25,7 +25,7 @@ import { confirmsByClick } from './boardCursor'
 import { hoverAfterDirection, switchedUnit } from './keyboardTargeting'
 import type { BattleControls } from './useBattleControls'
 
-export function useBattleKeys(battle: Battle, controls: BattleControls, blocked: boolean): void {
+export const useBattleKeys = (battle: Battle, controls: BattleControls, blocked: boolean): void => {
   useWindowKeyDown((event) => {
     if (isTypingInABox(event.target)) return
     // Even while a card is up, Space and the arrows mustn't scroll the page (or press the
@@ -44,17 +44,17 @@ export function useBattleKeys(battle: Battle, controls: BattleControls, blocked:
 }
 
 /** True for the arrow keys and WASD. */
-function isDirection(key: BattleKey): key is Extract<BattleKey, 'up' | 'down' | 'left' | 'right'> {
+const isDirection = (key: BattleKey): key is Extract<BattleKey, 'up' | 'down' | 'left' | 'right'> => {
   return key === 'up' || key === 'down' || key === 'left' || key === 'right'
 }
 
 /** True when the key went to a text box (like the casting card's typing box), where letters are just letters. */
-function isTypingInABox(target: EventTarget | null): boolean {
+const isTypingInABox = (target: EventTarget | null): boolean => {
   return target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement
 }
 
 /** Does what the key means right now. True when it did something (so the browser shouldn't). */
-function pressBattleKey(battle: Battle, controls: BattleControls, key: BattleKey): boolean {
+const pressBattleKey = (battle: Battle, controls: BattleControls, key: BattleKey): boolean => {
   const { mode } = controls
   if (key === 'back') {
     controls.escape()
@@ -73,7 +73,7 @@ function pressBattleKey(battle: Battle, controls: BattleControls, key: BattleKey
 }
 
 /** While the popup is up, the arrows move its cursor and Enter picks the highlighted line. */
-function pressInPopup(controls: BattleControls, key: BattleKey): boolean {
+const pressInPopup = (controls: BattleControls, key: BattleKey): boolean => {
   if (key === 'confirm') controls.popup.confirm()
   else if (isDirection(key)) controls.popup.moveCursor(key)
   return true
@@ -83,7 +83,7 @@ function pressInPopup(controls: BattleControls, key: BattleKey): boolean {
  * Enter (or Space) on the board: with nobody picked, it works on the cursor's tile (confirmOnCursor);
  * while picking where to walk, walk to the end of the arrow; while picking a target, use the move on it.
  */
-function confirmOnBoard(battle: Battle, controls: BattleControls): boolean {
+const confirmOnBoard = (battle: Battle, controls: BattleControls): boolean => {
   const { mode } = controls
   if (mode.kind === 'idle') return confirmOnCursor(battle, controls)
   if (mode.kind === 'moving') controls.clickTile(mode.path[mode.path.length - 1])
@@ -96,7 +96,7 @@ function confirmOnBoard(battle: Battle, controls: BattleControls): boolean {
  * or door), it's just like clicking that tile (it picks them, or shows the info). Anywhere else
  * it picks the first adventurer who can still move.
  */
-function confirmOnCursor(battle: Battle, controls: BattleControls): boolean {
+const confirmOnCursor = (battle: Battle, controls: BattleControls): boolean => {
   const tile = controls.cursor.tile
   if (!confirmsByClick(battle, tile)) return switchUnit(battle, controls, 1)
   controls.clickTile(tile)
@@ -107,7 +107,7 @@ function confirmOnCursor(battle: Battle, controls: BattleControls): boolean {
  * Tab (+1) or Shift+Tab (-1): picks the next (or previous) adventurer who can still move. It works
  * while nobody is picked or while picking where to walk; once someone has walked, they finish first.
  */
-function switchUnit(battle: Battle, controls: BattleControls, step: 1 | -1): boolean {
+const switchUnit = (battle: Battle, controls: BattleControls, step: 1 | -1): boolean => {
   const { mode } = controls
   if (mode.kind !== 'idle' && mode.kind !== 'moving') return true
   const next = switchedUnit(battle, mode.kind === 'moving' ? mode.unit : null, step)

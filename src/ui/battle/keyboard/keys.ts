@@ -38,27 +38,27 @@ const KEY_TO_DIRECTION: Record<string, Direction> = {
 const SPACE = ' '
 
 /** The direction a key stands for (WASD in either case, so Caps Lock doesn't matter), or undefined for any other key. */
-export function directionOfKey(key: string): Direction | undefined {
+export const directionOfKey = (key: string): Direction | undefined => {
   return KEY_TO_DIRECTION[key] ?? KEY_TO_DIRECTION[key.toLowerCase()]
 }
 
 /** True for W, A, S or D, in either case. */
-export function isWasdKey(key: string): boolean {
+export const isWasdKey = (key: string): boolean => {
   return key.length === 1 && 'wasd'.includes(key.toLowerCase())
 }
 
 /** True for the space bar only. */
-export function isSpaceKey(key: string): boolean {
+export const isSpaceKey = (key: string): boolean => {
   return key === SPACE
 }
 
 /** True for a key that fires the shot or stops the marker on the aimers: Space or Enter. */
-export function isAimerFireKey(key: string): boolean {
+export const isAimerFireKey = (key: string): boolean => {
   return key === SPACE || key === 'Enter'
 }
 
 /** True for a key that works like Space on the casting circle: Space itself, or any WASD key. */
-export function isSpaceLikeKey(key: string): boolean {
+export const isSpaceLikeKey = (key: string): boolean => {
   return key === SPACE || isWasdKey(key)
 }
 
@@ -66,14 +66,14 @@ export function isSpaceLikeKey(key: string): boolean {
 export type SteerAxes = 'all' | 'sideways'
 
 /** The way a key steers an aimer (arrows or WASD), or undefined for a key that doesn't steer it. */
-export function steeringDirectionOfKey(key: string, axes: SteerAxes): Direction | undefined {
+export const steeringDirectionOfKey = (key: string, axes: SteerAxes): Direction | undefined => {
   const direction = directionOfKey(key)
   if (axes === 'sideways' && (direction === 'up' || direction === 'down')) return undefined
   return direction
 }
 
 /** What a key does on the battle grid, or null for a key the grid doesn't use. `shift` is whether Shift is held. */
-export function battleKeyOf(key: string, shift: boolean): BattleKey | null {
+export const battleKeyOf = (key: string, shift: boolean): BattleKey | null => {
   // Space works the same as Enter on the grid.
   if (key === 'Enter' || key === SPACE) return 'confirm'
   if (key === 'Escape') return 'back'
@@ -85,7 +85,7 @@ export function battleKeyOf(key: string, shift: boolean): BattleKey | null {
 const PAGE_SCROLL_KEYS = new Set([SPACE, 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
 
 /** True for a key the browser would scroll the page with (the battle screen stops that, see useBattleKeys.ts). */
-export function isPageScrollKey(key: string): boolean {
+export const isPageScrollKey = (key: string): boolean => {
   return PAGE_SCROLL_KEYS.has(key)
 }
 
@@ -98,7 +98,7 @@ const STEPS: Record<Direction, Tile> = {
 }
 
 /** The tile one step from `tile` in that direction (it may be off the map: the caller checks). */
-export function stepToward(tile: Tile, direction: Direction): Tile {
+export const stepToward = (tile: Tile, direction: Direction): Tile => {
   const step = STEPS[direction]
   return { x: tile.x + step.x, y: tile.y + step.y }
 }

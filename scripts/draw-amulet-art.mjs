@@ -47,7 +47,7 @@ const GEM_RADIUS = 5.3
  * The chain: two strands from the top corners down to the pendant's loop, every other
  * pixel lit so it reads as links. Drawn after the outline, so it stays one pixel thin.
  */
-function chain(canvas) {
+const chain = (canvas) => {
   const strands = [
     [[3, 0], [11, 8]],
     [[20, 0], [12, 8]],
@@ -56,7 +56,7 @@ function chain(canvas) {
 }
 
 /** One strand of links from one point to another: light and dark pixels in turn. */
-function chainStrand(canvas, [x0, y0], [x1, y1]) {
+const chainStrand = (canvas, [x0, y0], [x1, y1]) => {
   const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))
   for (let i = 0; i <= steps; i++) {
     const x = Math.round(x0 + ((x1 - x0) * i) / steps)
@@ -66,7 +66,7 @@ function chainStrand(canvas, [x0, y0], [x1, y1]) {
 }
 
 /** The little loop (the "bail") that holds the pendant on the chain, in the chain's steel. */
-function bail(canvas) {
+const bail = (canvas) => {
   canvas.rect(11, 7, 12, 9, material(CHAIN_STEEL))
 }
 
@@ -75,14 +75,14 @@ function bail(canvas) {
 // ---------------------------------------------------------------------------
 
 /** A metal medallion: a disc of the tier's metal with a raised middle and a shine. */
-function medallion(canvas, metal) {
+const medallion = (canvas, metal) => {
   canvas.ellipse(PENDANT.x, PENDANT.y, PENDANT.radius, PENDANT.radius, material(metal))
   canvas.ellipse(PENDANT.x, PENDANT.y, 3, 3, material(tint(metal, 0.2)))
   canvas.dots([[9, 12], [10, 12], [9, 13]], SHINE)
 }
 
 /** A gem in a thin steel rim: the rim first, then the stone inside it, then a shine. */
-function setGem(canvas, tier, color) {
+const setGem = (canvas, tier, color) => {
   canvas.ellipse(PENDANT.x, PENDANT.y, PENDANT.radius, PENDANT.radius, material(CHAIN_STEEL))
   canvas.ellipse(PENDANT.x, PENDANT.y, GEM_RADIUS, GEM_RADIUS, material(color))
   gemExtras(canvas, tier)
@@ -90,20 +90,20 @@ function setGem(canvas, tier, color) {
 }
 
 /** What makes a few gems stand out, like on their money icons: opal's colour flecks, alexandrite's two colours. */
-function gemExtras(canvas, tier) {
+const gemExtras = (canvas, tier) => {
   if (tier === 'opal') opalFlecks(canvas)
   if (tier === 'alexandrite') alexandriteRightHalf(canvas)
 }
 
 /** Opal's little flecks of pink, green and blue fire. */
-function opalFlecks(canvas) {
+const opalFlecks = (canvas) => {
   canvas.dots([[11, 16], [14, 14]], '#ff6b8a')
   canvas.dots([[13, 17], [10, 17]], '#4ad6a0')
   canvas.dots([[12, 15], [14, 17]], '#5aa8ff')
 }
 
 /** Alexandrite changes colour, so the right part of the stone is purple instead of teal. */
-function alexandriteRightHalf(canvas) {
+const alexandriteRightHalf = (canvas) => {
   const insideStone = (x, y) => ((x + 0.5 - PENDANT.x) / GEM_RADIUS) ** 2 + ((y + 0.5 - PENDANT.y) / GEM_RADIUS) ** 2 <= 0.8
   for (let y = 11; y <= 20; y++) {
     for (let x = 13; x <= 17; x++) if (insideStone(x, y)) canvas.set(x, y, '#8d3cb4')
@@ -111,7 +111,7 @@ function alexandriteRightHalf(canvas) {
 }
 
 /** A little four-pointed twinkle for the sparkly stones (diamond and red diamond). */
-function twinkle(canvas, x, y) {
+const twinkle = (canvas, x, y) => {
   canvas.dots([[x, y], [x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]], SHINE)
 }
 
@@ -120,7 +120,7 @@ function twinkle(canvas, x, y) {
 // ---------------------------------------------------------------------------
 
 /** One amulet as an SVG: the loop and pendant, the outline around them, then the chain on top. */
-function amuletSvg(tier) {
+const amuletSvg = (tier) => {
   const canvas = new Canvas(SIZE, SIZE)
   bail(canvas)
   if (isGemTier(tier)) setGem(canvas, tier, TIER_COLORS[tier])

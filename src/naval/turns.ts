@@ -16,7 +16,7 @@ import { findShip, shipsOf, withLog, withShip, type NavalBattle } from './navalB
 import { readyForTurn, type NavalSide } from './ships'
 
 /** Ends the player's turn: the enemy sails and fires, then the player's next turn starts. Not while a fight on deck is on. */
-export function endPlayerTurn(battle: NavalBattle, dice: SeededDice): NavalBattle {
+export const endPlayerTurn = (battle: NavalBattle, dice: SeededDice): NavalBattle => {
   if (battle.result || battle.boarding) return battle
   const enemyTurn = startSideTurn(withLog(battle, 'The enemy fleet moves.'), 'enemy')
   return continueEnemyTurn(enemyTurn, shipsOf(enemyTurn, 'enemy').map((ship) => ship.id), dice)
@@ -26,7 +26,7 @@ export function endPlayerTurn(battle: NavalBattle, dice: SeededDice): NavalBattl
  * The enemy ships in `queue` take their turns, then the player's next turn starts, unless
  * the battle ends or a pirate boards (then it waits there for the fight on deck).
  */
-export function continueEnemyTurn(battle: NavalBattle, queue: readonly string[], dice: SeededDice): NavalBattle {
+export const continueEnemyTurn = (battle: NavalBattle, queue: readonly string[], dice: SeededDice): NavalBattle => {
   const afterEnemy = runEnemyTurn(battle, dice, queue)
   if (afterEnemy.result || afterEnemy.boarding) return afterEnemy
   const turn = afterEnemy.turn + 1
@@ -34,14 +34,14 @@ export function continueEnemyTurn(battle: NavalBattle, queue: readonly string[],
 }
 
 /** Marks one ship as done for this turn (the player's Done button). Hands back the same battle if it already is. */
-export function finishShip(battle: NavalBattle, shipId: string): NavalBattle {
+export const finishShip = (battle: NavalBattle, shipId: string): NavalBattle => {
   const ship = findShip(battle, shipId)
   if (!ship || ship.done || battle.result) return battle
   return withShip(battle, { ...ship, done: true })
 }
 
 /** That side's ships get all their moves and shots back, and every ship's riflemen may fire again. */
-function startSideTurn(battle: NavalBattle, side: NavalSide): NavalBattle {
+const startSideTurn = (battle: NavalBattle, side: NavalSide): NavalBattle => {
   const ships = battle.ships.map((ship) => (ship.side === side ? readyForTurn(ship) : { ...ship, riflesFired: false }))
   return { ...battle, ships }
 }

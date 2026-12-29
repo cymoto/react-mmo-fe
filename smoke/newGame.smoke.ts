@@ -43,6 +43,27 @@ test('map: build a copper mine in the first village', async ({ page }) => {
   await expect(mines).toHaveAttribute('data-count', '1')
 })
 
+/** Tries each direction (WASD first, then the arrow keys) until the gold arrow shows, since a wall or a unit may be in the way. */
+const moveTheArrow = async (page: Page): Promise<void> => {
+  const arrow = page.getByTestId('path-arrow')
+  for (const key of ['d', 's', 'a', 'w', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']) {
+    await page.keyboard.press(key)
+    if (await arrow.isVisible()) return
+  }
+  await expect(arrow, 'the gold arrow after pressing every direction').toBeVisible()
+}
+
+/** Moves the popup's cursor down until the Wait line is lit, then presses Enter. */
+const pickWaitInThePopup = async (page: Page): Promise<void> => {
+  const wait = page.getByTestId('action-wait')
+  for (let press = 0; press < 8 && (await wait.getAttribute('data-highlighted')) !== 'true'; press++) {
+    // Alternate the two "down" keys, so both get tried.
+    await page.keyboard.press(press % 2 === 0 ? 's' : 'ArrowDown')
+  }
+  await expect(wait).toHaveAttribute('data-highlighted', 'true')
+  await page.keyboard.press('Enter')
+}
+
 test('keyboard: Tab picks, arrows / WASD move, Enter walks, the popup picks Wait', async ({ page }) => {
   await openPlayground(page)
   await pickPlaygroundMap(page, 'quest')
@@ -71,24 +92,3 @@ test('keyboard: Tab picks, arrows / WASD move, Enter walks, the popup picks Wait
   await endTurnAndWait(page, 'the keyboard battle')
   await expectBattleDrawn(page, 'the keyboard battle, turn 2')
 })
-
-/** Tries each direction (WASD first, then the arrow keys) until the gold arrow shows, since a wall or a unit may be in the way. */
-async function moveTheArrow(page: Page): Promise<void> {
-  const arrow = page.getByTestId('path-arrow')
-  for (const key of ['d', 's', 'a', 'w', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']) {
-    await page.keyboard.press(key)
-    if (await arrow.isVisible()) return
-  }
-  await expect(arrow, 'the gold arrow after pressing every direction').toBeVisible()
-}
-
-/** Moves the popup's cursor down until the Wait line is lit, then presses Enter. */
-async function pickWaitInThePopup(page: Page): Promise<void> {
-  const wait = page.getByTestId('action-wait')
-  for (let press = 0; press < 8 && (await wait.getAttribute('data-highlighted')) !== 'true'; press++) {
-    // Alternate the two "down" keys, so both get tried.
-    await page.keyboard.press(press % 2 === 0 ? 's' : 'ArrowDown')
-  }
-  await expect(wait).toHaveAttribute('data-highlighted', 'true')
-  await page.keyboard.press('Enter')
-}

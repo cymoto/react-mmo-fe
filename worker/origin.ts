@@ -8,6 +8,6 @@
 export const SITE = 'https://idle.cycat.dev'
 
 /** GET requests may come from anywhere (they change nothing); anything else must come from the game's own page. */
-export function isAllowedOrigin(method: string, origin: string | null): boolean {
+export const isAllowedOrigin = (method: string, origin: string | null): boolean => {
   return method === 'GET' || origin === SITE
 }

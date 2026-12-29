@@ -29,18 +29,18 @@ export const AMULET_KINDS: readonly AmuletKindChoice[] = [
 ]
 
 /** Every tier of one kind, cheapest first. */
-export function tiersOfKind(kind: MoneyKind): AmuletTier[] {
+export const tiersOfKind = (kind: MoneyKind): AmuletTier[] => {
   return MONEY_TIERS.filter((tier) => tier.kind === kind).map((tier) => tier.id)
 }
 
 /** The kind the picker opens on: the kind of the amulet they wear, or metal with none. */
-export function startingAmuletKind(adventurer: Adventurer): MoneyKind {
+export const startingAmuletKind = (adventurer: Adventurer): MoneyKind => {
   const amulet = wornAmulet(adventurer)
   return amulet ? kindOf(amulet.tier) : AMULET_KINDS[0].id
 }
 
 /** Whether a tier is a metal or a gem. */
-function kindOf(tier: AmuletTier): MoneyKind {
+const kindOf = (tier: AmuletTier): MoneyKind => {
   return MONEY_TIERS.find((each) => each.id === tier)?.kind ?? 'coin'
 }
 
@@ -64,7 +64,7 @@ export interface AmuletOffer {
 }
 
 /** The picker's offer for one tier (see AmuletOffer). */
-export function amuletOffer(state: GameState, adventurer: Adventurer, tier: AmuletTier): AmuletOffer {
+export const amuletOffer = (state: GameState, adventurer: Adventurer, tier: AmuletTier): AmuletOffer => {
   const spare = state.amuletStash.filter((each) => each === tier).length
   const choice = choiceFor(adventurer, tier, spare)
   const price = amuletPrice(tier)
@@ -73,7 +73,7 @@ export function amuletOffer(state: GameState, adventurer: Adventurer, tier: Amul
 }
 
 /** Wearing that tier already, a spare one to put on, or nothing spare so it has to be bought. */
-function choiceFor(adventurer: Adventurer, tier: AmuletTier, spare: number): AmuletChoice {
+const choiceFor = (adventurer: Adventurer, tier: AmuletTier, spare: number): AmuletChoice => {
   if (wornAmulet(adventurer)?.tier === tier) return 'wearing'
   return spare > 0 ? 'equip' : 'buyAndEquip'
 }
@@ -83,18 +83,18 @@ function choiceFor(adventurer: Adventurer, tier: AmuletTier, spare: number): Amu
 // ---------------------------------------------------------------------------
 
 /** The points still to place: the tier's points minus those placed so far. */
-export function pointsLeft(tier: AmuletTier, spread: AmuletPoints): number {
+export const pointsLeft = (tier: AmuletTier, spread: AmuletPoints): number => {
   return amuletPoints(tier) - pointsSpent(spread)
 }
 
 /** The spread with one more point in `stat`, or the same spread if every point is placed already. */
-export function addPoint(tier: AmuletTier, spread: AmuletPoints, stat: StatName): AmuletPoints {
+export const addPoint = (tier: AmuletTier, spread: AmuletPoints, stat: StatName): AmuletPoints => {
   if (pointsLeft(tier, spread) <= 0) return spread
   return { ...spread, [stat]: (spread[stat] ?? 0) + 1 }
 }
 
 /** The spread with one point taken out of `stat` (a stat left at 0 is dropped), or the same spread if it has none. */
-export function removePoint(spread: AmuletPoints, stat: StatName): AmuletPoints {
+export const removePoint = (spread: AmuletPoints, stat: StatName): AmuletPoints => {
   if ((spread[stat] ?? 0) <= 0) return spread
   return withoutEmptyStats({ ...spread, [stat]: (spread[stat] ?? 0) - 1 })
 }

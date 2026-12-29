@@ -16,7 +16,7 @@ export const id = 'bandit-shadow-suit'
 // The same colours as its still picture (scripts/draw-armor-art.mjs).
 const LOOK = look('#363d4a', '#5eead4')
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   drawSuit(canvas, pose, LOOK, {
     head: (c, at) => hood(c, at, LOOK, { visor: true }),
     chestDetails: tealSeams,
@@ -27,7 +27,7 @@ export function draw(canvas, pose) {
 }
 
 /** Teal seams: one down the chest, a belt, and a pad on each knee. */
-function tealSeams(canvas, pose) {
+const tealSeams = (canvas, pose) => {
   const b = pose.bob
   canvas.rect(26, 23 + b, 26, 31 + b, LOOK.trim, { edge: false })
   belt(canvas, b, LOOK.trim, LOOK.trim)
@@ -35,7 +35,7 @@ function tealSeams(canvas, pose) {
 }
 
 /** A small teal dot halfway down each leg (between hip and foot). */
-function kneePads(canvas, pose) {
+const kneePads = (canvas, pose) => {
   const j = joints(pose)
   for (const [hip, foot] of [[j.backHip, pose.feet[1]], [j.frontHip, pose.feet[0]]]) {
     const knee = [Math.round((hip[0] + foot[0]) / 2 + 1), Math.round((hip[1] + foot[1]) / 2)]

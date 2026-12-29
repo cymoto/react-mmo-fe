@@ -6,7 +6,7 @@ import { describeStatNeeds } from '../heroes/stats'
 import { capitalize, priceFact, type InfoEntry } from './infoEntry'
 
 /** A weapon or armor: what it does, what it needs, and its price. */
-export function gearEntry(id: GearId): InfoEntry {
+export const gearEntry = (id: GearId): InfoEntry => {
   const info = gearInfo(id)
   return {
     id,

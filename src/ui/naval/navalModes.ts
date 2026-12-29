@@ -31,27 +31,27 @@ export type NavalMode =
   | { kind: 'targeting'; shipId: string; order: Order; line: number; target: number }
 
 /** Nobody picked, nothing shown. */
-export function idleMode(): NavalMode {
+export const idleMode = (): NavalMode => {
   return { kind: 'idle', viewing: null }
 }
 
 /** The picked ship's id (yours), or null with nobody picked. */
-export function shipIdOf(mode: NavalMode): string | null {
+export const shipIdOf = (mode: NavalMode): string | null => {
   return mode.kind === 'idle' ? null : mode.shipId
 }
 
 /** The popup open for a ship, its cursor on the first line it can use. */
-export function actingMode(battle: NavalBattle, ship: Ship): NavalMode {
+export const actingMode = (battle: NavalBattle, ship: Ship): NavalMode => {
   return { kind: 'acting', shipId: ship.id, line: firstUsableLine(shipMenuLines(battle, ship)) }
 }
 
 /** Picking one of your ships: steer it when it can sail, or open its menu straight away when it can't (a wall cannon, or out of moves). */
-export function modeForPicked(battle: NavalBattle, ship: Ship): NavalMode {
+export const modeForPicked = (battle: NavalBattle, ship: Ship): NavalMode => {
   return canSail(battle, ship) ? { kind: 'steering', shipId: ship.id } : actingMode(battle, ship)
 }
 
 /** After an order (in the battle it led to): the same ship again while it has anything left, otherwise nobody. */
-export function modeAfterOrder(battle: NavalBattle, shipId: string): NavalMode {
+export const modeAfterOrder = (battle: NavalBattle, shipId: string): NavalMode => {
   const ship = findShip(battle, shipId)
   if (!ship || battle.result || battle.boarding || !hasAnythingLeft(shipOptions(battle, ship))) return idleMode()
   return modeForPicked(battle, ship)
@@ -68,7 +68,7 @@ export interface EscapeStep {
  * the sail just made is taken back, so another tile can be picked); from steering to nobody
  * picked. Null with nobody picked (nothing to undo). `ship` is the picked ship.
  */
-export function escapeStep(mode: NavalMode, ship: Ship | undefined): EscapeStep | null {
+export const escapeStep = (mode: NavalMode, ship: Ship | undefined): EscapeStep | null => {
   if (mode.kind === 'targeting') return { next: { kind: 'acting', shipId: mode.shipId, line: mode.line }, undoSail: false }
   if (mode.kind === 'acting') return { next: { kind: 'steering', shipId: mode.shipId }, undoSail: Boolean(ship && canUndoSail(ship)) }
   if (mode.kind === 'steering') return { next: idleMode(), undoSail: false }
@@ -79,7 +79,7 @@ export function escapeStep(mode: NavalMode, ship: Ship | undefined): EscapeStep 
  * Tab (+1) or Shift+Tab (-1): your next (or previous) ship that still has something to do,
  * after `currentId` (or the first one, with nobody picked), wrapping round. Undefined when none has.
  */
-export function nextShipToOrder(battle: NavalBattle, currentId: string | null, step: 1 | -1): Ship | undefined {
+export const nextShipToOrder = (battle: NavalBattle, currentId: string | null, step: 1 | -1): Ship | undefined => {
   const ready = shipsOf(battle, 'player').filter((ship) => hasAnythingLeft(shipOptions(battle, ship)))
   if (ready.length === 0) return undefined
   const at = ready.findIndex((ship) => ship.id === currentId)

@@ -21,7 +21,7 @@ const FLASH_MS = 300
 
 type SailorPose = 'standing' | 'firing' | 'down'
 
-export function RifleCard({ event, onDone }: { event: RifleEvent; onDone: () => void }) {
+export const RifleCard = ({ event, onDone }: { event: RifleEvent; onDone: () => void }) => {
   const time = useNavalTime()
   const elapsed = useElapsed()
   useDoneAfter((event.reply ? RIFLE_BEATS_MS.close : RIFLE_NO_REPLY_CLOSE_MS) * time, onDone)
@@ -77,7 +77,7 @@ interface DeckProps {
   mirrored?: boolean
 }
 
-function Deck({ side, name, count, fallen, firing, losses, mirrored }: DeckProps) {
+const Deck = ({ side, name, count, fallen, firing, losses, mirrored }: DeckProps) => {
   const poses = Array.from({ length: count }, (_, index): SailorPose => (index >= count - fallen ? 'down' : firing ? 'firing' : 'standing'))
   return (
     <div className={classNames('naval-deck', `naval-deck-${side}`)}>
@@ -95,7 +95,7 @@ function Deck({ side, name, count, fallen, firing, losses, mirrored }: DeckProps
 }
 
 /** One sailor-rifleman: standing, firing (with a musket flash at the barrel) or dropped. */
-function Sailor({ pose }: { pose: SailorPose }) {
+const Sailor = ({ pose }: { pose: SailorPose }) => {
   const art = pose === 'down' ? NAVAL_ART.riflemanDown : pose === 'firing' ? NAVAL_ART.riflemanFiring : NAVAL_ART.rifleman
   return (
     <span className={classNames('naval-sailor', `naval-sailor-${pose}`)}>
@@ -105,7 +105,7 @@ function Sailor({ pose }: { pose: SailorPose }) {
   )
 }
 
-function lossText(losses: VolleyResult): string {
+const lossText = (losses: VolleyResult): string => {
   if (losses.riflemenKilled + losses.crewKilled === 0) return 'No one hit'
   const parts = [losses.riflemenKilled > 0 && `−${riflemenCount(losses.riflemenKilled)}`, losses.crewKilled > 0 && `−${losses.crewKilled} crew`]
   return parts.filter(Boolean).join(', ')

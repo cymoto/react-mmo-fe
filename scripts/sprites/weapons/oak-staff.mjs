@@ -40,7 +40,7 @@ const FOOT = -13
 /** How bright the orb is in each cast frame: 0 = not lit, 3 = brightest. */
 const CAST_GLOW = [0, 1, 3, 2]
 
-export function draw(canvas, pose, row, options) {
+export const draw = (canvas, pose, row, options) => {
   const tier = tierOf(options)
   if (row === 'cast') {
     const frame = POSES[row].indexOf(pose)
@@ -57,7 +57,7 @@ export function draw(canvas, pose, row, options) {
 }
 
 /** The whole staff along a ruler (t = 0 at the hand, up toward the orb), with the orb lit to `glow`. */
-function drawStaff(canvas, at, glow, tier) {
+const drawStaff = (canvas, at, glow, tier) => {
   canvas.line(at(FOOT), at(TOP - 2), 2.5, OAK)
   // Two dark knots on the shaft, like the still picture's.
   for (const t of [-7, 6]) canvas.dots([at(t, 0).map(Math.round)], DARK_WOOD.base)
@@ -69,7 +69,7 @@ function drawStaff(canvas, at, glow, tier) {
 }
 
 /** The metal cap on the staff's foot and the band below the curl, in the tier's colour (a gem in the band on gem tiers). */
-function drawMetalFittings(canvas, at, tier) {
+const drawMetalFittings = (canvas, at, tier) => {
   const metal = edgeMaterial(tier)
   canvas.line(at(FOOT), at(FOOT + 2), 3, metal, { edge: false })
   canvas.line(at(TOP - 4), at(TOP - 2.5), 3.2, metal, { edge: false })
@@ -77,7 +77,7 @@ function drawMetalFittings(canvas, at, tier) {
 }
 
 /** The light around the orb: nothing when unlit, a small halo, then a bigger one with a dim outer ring (brightest at 3). */
-function drawGlow(canvas, [x, y], glow) {
+const drawGlow = (canvas, [x, y], glow) => {
   if (glow === 0) return
   if (glow >= 2) canvas.ellipse(x, y, glow + 3, glow + 3, GLOW_DIM, { edge: false, flat: true })
   const inner = glow === 3 ? GLOW_BRIGHT : GLOW_MID
@@ -85,13 +85,13 @@ function drawGlow(canvas, [x, y], glow) {
 }
 
 /** The teal orb with its pale shine in the top-left. */
-function drawOrb(canvas, [x, y]) {
+const drawOrb = (canvas, [x, y]) => {
   canvas.ellipse(x, y, 2.5, 2.5, TEAL, { edge: false })
   canvas.dots([[Math.round(x - 1), Math.round(y - 1)]], ORB_CORE)
 }
 
 /** Two thin branches curling up around the orb from the top of the shaft, and a leaf on one of them. */
-function drawCurl(canvas, at) {
+const drawCurl = (canvas, at) => {
   canvas.line(at(TOP - 2), at(TOP, 3), 1.5, OAK, { edge: false })
   canvas.line(at(TOP, 3), at(TOP + 3.5, 2), 1.2, OAK, { edge: false })
   canvas.line(at(TOP - 2), at(TOP, -3), 1.5, OAK, { edge: false })
@@ -100,7 +100,7 @@ function drawCurl(canvas, at) {
 }
 
 /** At the brightest moment: small four-pointed sparkles around the orb. */
-function drawSparkles(canvas, [x, y]) {
+const drawSparkles = (canvas, [x, y]) => {
   for (const [dx, dy] of [[-6, -3], [5, -5], [6, 3]]) {
     const cx = Math.round(x + dx)
     const cy = Math.round(y + dy)
@@ -117,7 +117,7 @@ function drawSparkles(canvas, [x, y]) {
  * pixels along it and `side` pixels to its left. `held` is which t sits at
  * `origin` (0 by default). Drawing along a ruler means the same staff works at any angle.
  */
-function ruler(origin, direction, held = 0) {
+const ruler = (origin, direction, held = 0) => {
   const [ux, uy] = unit(direction)
   return (t, side = 0) => [origin[0] + ux * (t - held) + uy * side, origin[1] + uy * (t - held) - ux * side]
 }

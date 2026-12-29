@@ -7,12 +7,12 @@ import type { SeededDice } from '../../core/random'
 import { distance, everyTile, type BattleMap, type Tile } from '../grid'
 
 /** An empty map of this size: plains everywhere. */
-export function openMap(cols: number, rows: number): BattleMap {
+export const openMap = (cols: number, rows: number): BattleMap => {
   return { cols, rows, walls: [], lakes: [], forests: [] }
 }
 
 /** Every tile not on the map's edge, row by row. */
-export function innerTiles(map: BattleMap): Tile[] {
+export const innerTiles = (map: BattleMap): Tile[] => {
   return everyTile(map).filter((tile) => !isOnEdge(map, tile))
 }
 
@@ -21,7 +21,7 @@ export function innerTiles(map: BattleMap): Tile[] {
  * corner: along the top, down the right side, back along the bottom, up the left.
  * Enemies of an ambush spread out along this ring.
  */
-export function edgeRing(map: BattleMap): Tile[] {
+export const edgeRing = (map: BattleMap): Tile[] => {
   const right = map.cols - 1
   const bottom = map.rows - 1
   const ring: Tile[] = []
@@ -33,7 +33,7 @@ export function edgeRing(map: BattleMap): Tile[] {
 }
 
 /** The tiles in order of steps from `centre`, nearest first (row by row on a tie), without `centre` itself. */
-export function tilesNearestTo(tiles: readonly Tile[], centre: Tile): Tile[] {
+export const tilesNearestTo = (tiles: readonly Tile[], centre: Tile): Tile[] => {
   // sort keeps tiles the same distance away in the order they came in (row by row).
   return tiles.filter((tile) => distance(tile, centre) > 0).sort((a, b) => distance(a, centre) - distance(b, centre))
 }
@@ -42,7 +42,7 @@ export function tilesNearestTo(tiles: readonly Tile[], centre: Tile): Tile[] {
  * `count` tiles spread evenly round a ring of tiles (like the map's edge), so the
  * enemies come from every side. Where the spreading starts is rolled with the dice.
  */
-export function spreadAlong(ring: readonly Tile[], count: number, dice: SeededDice): Tile[] {
+export const spreadAlong = (ring: readonly Tile[], count: number, dice: SeededDice): Tile[] => {
   const taken = Math.min(count, ring.length)
   if (taken === 0) return []
   // `gap` is how many places round the ring each tile is from the one before (it can be a fraction).
@@ -52,7 +52,7 @@ export function spreadAlong(ring: readonly Tile[], count: number, dice: SeededDi
 }
 
 /** True for a tile in the first or last row or column. */
-function isOnEdge(map: BattleMap, tile: Tile): boolean {
+const isOnEdge = (map: BattleMap, tile: Tile): boolean => {
   return tile.x === 0 || tile.y === 0 || tile.x === map.cols - 1 || tile.y === map.rows - 1
 }
 
@@ -60,7 +60,7 @@ function isOnEdge(map: BattleMap, tile: Tile): boolean {
  * A shuffled copy of the list, using the seeded dice (the Fisher-Yates shuffle:
  * go from the back, swapping each item with a random one at or before it).
  */
-export function shuffled<T>(items: readonly T[], dice: SeededDice): T[] {
+export const shuffled = <T>(items: readonly T[], dice: SeededDice): T[] => {
   const copy = [...items]
   for (let index = copy.length - 1; index > 0; index--) {
     const other = dice.rollBetween(0, index)

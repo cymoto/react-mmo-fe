@@ -9,7 +9,7 @@ import type { Tile } from '../../../battle/grid'
 import type { NavalBattle } from '../../../naval/navalBattle'
 import { knockedOutWallTiles, withWallTilesSeen } from './wallCannonTiles'
 
-export function useKnockedOutWalls(battle: NavalBattle): Tile[] {
+export const useKnockedOutWalls = (battle: NavalBattle): Tile[] => {
   const seen = useRef<Tile[]>([])
   seen.current = withWallTilesSeen(seen.current, battle)
   return knockedOutWallTiles(seen.current, battle)

@@ -19,7 +19,7 @@ import { TIER_COLORS, isGemTier, tierMaterial } from '../tier-art/tierPalette.mj
 import { pen } from './tools.mjs'
 
 /** The tier-dependent colours a weapon drawing needs (see the comment at the top). */
-export function tierLook(tier) {
+export const tierLook = (tier) => {
   return { tier, tip: tierMaterial(tier), gem: isGemTier(tier) ? TIER_COLORS[tier] : null }
 }
 
@@ -30,7 +30,7 @@ export function tierLook(tier) {
  * starts to narrow) to the tip. On blades wide enough, a thin strip runs down
  * each side from the guard to the shoulder too, with a lighter line on the lit side.
  */
-export function tierBladeEdges(canvas, f, from, to, width, look) {
+export const tierBladeEdges = (canvas, f, from, to, width, look) => {
   const half = width / 2
   const shoulder = to - width * 1.4
   canvas.polygon(f.points([[shoulder - 1, half], [to, 0], [shoulder - 1, -half]]), look.tip)
@@ -44,7 +44,7 @@ export function tierBladeEdges(canvas, f, from, to, width, look) {
 }
 
 /** A shape (a list of [x, y] points) filled with the tier's tip colour: an arrowhead, a spear point, a hammer face. */
-export function tierTip(canvas, points, look, options) {
+export const tierTip = (canvas, points, look, options) => {
   canvas.polygon(points, look.tip, options)
 }
 
@@ -53,13 +53,13 @@ export function tierTip(canvas, points, look, options) {
  * metal tiers this draws nothing). Each gem is a tiny diamond: a white shine
  * at the top, its light side up and left, its dark side down and right.
  */
-export function setGems(canvas, look, points) {
+export const setGems = (canvas, look, points) => {
   if (!look.gem) return
   for (const [x, y] of points) smallGem(canvas, Math.round(x - 0.5), Math.round(y - 0.5), look.gem)
 }
 
 /** One tiny 3 x 3 diamond gem centred on pixel (x, y), with a dark setting around its corners. */
-function smallGem(canvas, x, y, color) {
+const smallGem = (canvas, x, y, color) => {
   const setting = tint(color, -0.6)
   canvas.dots([[x - 1, y - 1], [x + 1, y - 1], [x - 1, y + 1], [x + 1, y + 1]], setting)
   canvas.dots([[x, y]], color)

@@ -25,7 +25,7 @@ import { canAfford, earn, pay } from '../economy/wallet'
  * a resource than the kingdom has, with no ships, or with a ship that isn't in port,
  * has fewer than SAILORS_TO_SAIL sailors aboard, or has no captain ready to sail.
  */
-export function startTradeTrip(state: GameState, action: StartTradeTripAction): GameState {
+export const startTradeTrip = (state: GameState, action: StartTradeTripAction): GameState => {
   const cargo = cargoFrom(action.cargo)
   const ships = shipsForTrip(state, action.ships)
   if (!state.port.buildings.merchantCorps || !ships || !canSendCargo(state, cargo)) return state
@@ -39,20 +39,20 @@ export function startTradeTrip(state: GameState, action: StartTradeTripAction): 
 }
 
 /** The ships in port with these ids, or null if the list is empty, names a ship twice, or names one that isn't in port or can't sail. */
-function shipsForTrip(state: GameState, ids: readonly string[]): PortShip[] | null {
+const shipsForTrip = (state: GameState, ids: readonly string[]): PortShip[] | null => {
   if (ids.length === 0 || new Set(ids).size !== ids.length) return null
   const ships = ids.map((id) => findPortShip(state.port, id))
   return ships.every((ship): ship is PortShip => ship !== undefined && ship.crew >= SAILORS_TO_SAIL && captainCanSail(state, ship)) ? ships : null
 }
 
 /** True when the cargo is whole, worth something, and the kingdom has that much of every resource. */
-function canSendCargo(state: GameState, cargo: Resources): boolean {
+const canSendCargo = (state: GameState, cargo: Resources): boolean => {
   if (!isWholePile(cargo) || cargoValue(cargo) === 0) return false
   return canAfford(state, cargo.copper) && SUPPLY_KINDS.every((kind) => cargo[kind] <= state.map.supplies[kind])
 }
 
 /** The state with the cargo taken out of the kingdom (copper from the player's copper, the rest from the kingdom's supplies). */
-function takeFromKingdom(state: GameState, cargo: Resources): GameState {
+const takeFromKingdom = (state: GameState, cargo: Resources): GameState => {
   const supplies = SUPPLY_KINDS.reduce((left, kind) => ({ ...left, [kind]: left[kind] - cargo[kind] }), state.map.supplies) as Supplies
   return { ...pay(state, cargo.copper), map: { ...state.map, supplies } }
 }
@@ -64,7 +64,7 @@ function takeFromKingdom(state: GameState, cargo: Resources): GameState {
  * kingdom's supplies. Refused when it's empty, or while pirates raid the port (guess,
  * like a village under attack sends no convoys).
  */
-export function shipStockpileHome(state: GameState): GameState {
+export const shipStockpileHome = (state: GameState): GameState => {
   const port = state.port
   if (isEmpty(port.stockpile) || raidWaiting(port.fights)) return state
   const { taken } = takeSupplies(port.stockpile)

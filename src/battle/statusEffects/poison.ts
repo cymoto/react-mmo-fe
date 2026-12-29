@@ -18,27 +18,27 @@ import { shareOfMostHp, withDamageTaken } from '../hitPoints'
 import type { BattleUnit, Side } from '../units'
 
 /** How many more turns the unit's poison lasts (0 when it isn't poisoned, or the field is missing). */
-export function poisonTurnsLeft(unit: BattleUnit): number {
+export const poisonTurnsLeft = (unit: BattleUnit): number => {
   return unit.poisonTurns ?? 0
 }
 
 /** True while the unit is poisoned. */
-export function isPoisoned(unit: BattleUnit): boolean {
+export const isPoisoned = (unit: BattleUnit): boolean => {
   return poisonTurnsLeft(unit) > 0
 }
 
 /** The unit freshly poisoned: always POISON_TURNS turns, however much poison was left (it doesn't stack). */
-export function poisoned(unit: BattleUnit): BattleUnit {
+export const poisoned = (unit: BattleUnit): BattleUnit => {
   return { ...unit, poisonTurns: POISON_TURNS }
 }
 
 /** How much HP the poison takes each turn: a share of the unit's most HP, rounded, never less than 1. */
-export function poisonDamage(unit: BattleUnit): number {
+export const poisonDamage = (unit: BattleUnit): number => {
   return shareOfMostHp(unit.maxHp, POISON_HP_SHARE)
 }
 
 /** The start of a side's turn: every poisoned unit standing on that side takes its poison damage. */
-export function poisonTick(battle: Battle, side: Side): Battle {
+export const poisonTick = (battle: Battle, side: Side): Battle => {
   let result = battle
   for (const unit of livingUnits(battle, side).filter(isPoisoned)) {
     if (result.result !== 'fighting') break
@@ -48,7 +48,7 @@ export function poisonTick(battle: Battle, side: Side): Battle {
 }
 
 /** One unit loses its poison damage, the poison wears down a turn, and the log says so (and if it fell). */
-function hurtByPoison(battle: Battle, unit: BattleUnit): Battle {
+const hurtByPoison = (battle: Battle, unit: BattleUnit): Battle => {
   const damage = Math.min(poisonDamage(unit), unit.hp)
   const hurt = { ...withDamageTaken(unit, damage), poisonTurns: poisonTurnsLeft(unit) - 1 }
   const logged = addLog(replaceUnit(battle, hurt), `${unit.name} takes ${damage} poison damage.`)

@@ -8,7 +8,7 @@ import { maxHp } from '../../../heroes/stats'
 import { emptySupplies } from '../../../map/resources'
 import { emptyNextFight, type StoryContext } from '../context'
 
-export function makeTestContext(party: Adventurer[], seed = 1): StoryContext {
+export const makeTestContext = (party: Adventurer[], seed = 1): StoryContext => {
   const hp: Record<string, number> = {}
   for (const adventurer of party) hp[adventurer.id] = maxHp(adventurer.stats, adventurer.level)
   return {

@@ -29,7 +29,7 @@ const SAVE_EVERY_MS = 10_000
  * Loads the saved game (or starts a new one) and tells the rules the game was opened.
  * A new game's dice use the smoke tests' fixed seed when the address has one (dev server only, see smokeSeed.ts).
  */
-function startGame(): GameState {
+const startGame = (): GameState => {
   const now = Date.now()
   const saved = loadFromBrowser() ?? createNewGame(now, smokeSeed() ?? now)
   return applyAction(saved, { type: 'resume', now, player: LOCAL_PLAYER })
@@ -50,11 +50,11 @@ export interface Game {
  */
 export type GameMessage = Action | { type: 'loadGame'; state: GameState }
 
-function gameReducer(state: GameState, message: GameMessage): GameState {
+const gameReducer = (state: GameState, message: GameMessage): GameState => {
   return message.type === 'loadGame' ? message.state : applyAction(state, message)
 }
 
-export function useGame(): Game {
+export const useGame = (): Game => {
   // useReducer keeps the state and runs gameReducer for every message we "dispatch".
   // startGame runs once, the first time, to build the starting state.
   const [state, dispatch] = useReducer(gameReducer, undefined, startGame)
@@ -79,7 +79,7 @@ export function useGame(): Game {
 }
 
 /** Sends a tick action with the current time, over and over, while the page is open. */
-function useTickTimer(dispatch: (action: Action) => void): void {
+const useTickTimer = (dispatch: (action: Action) => void): void => {
   useEffect(() => {
     const timer = setInterval(() => {
       dispatch({ type: 'tick', now: Date.now(), player: LOCAL_PLAYER })

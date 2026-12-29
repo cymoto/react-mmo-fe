@@ -13,7 +13,7 @@ import { LOCAL_PLAYER, type BattleTarget } from '../../core/actions'
 export type BattleOwner = { kind: 'quest'; id: string } | { kind: 'fight'; id: string } | { kind: 'boarding'; id: string }
 
 /** The field a battle action needs to name this battle: { quest: id }, { fight: id } or { boarding: id }. */
-export function battleTargetOf(owner: BattleOwner): BattleTarget {
+export const battleTargetOf = (owner: BattleOwner): BattleTarget => {
   return { [owner.kind]: owner.id }
 }
 
@@ -21,6 +21,6 @@ export function battleTargetOf(owner: BattleOwner): BattleTarget {
  * A battle command made ready to send to the rules: the battle it's for (from `owner`) and the
  * player sending it (the one at this screen) are added to it.
  */
-export function ownedAction(owner: BattleOwner, command: Record<string, unknown>): Record<string, unknown> {
+export const ownedAction = (owner: BattleOwner, command: Record<string, unknown>): Record<string, unknown> => {
   return { ...command, ...battleTargetOf(owner), player: LOCAL_PLAYER }
 }

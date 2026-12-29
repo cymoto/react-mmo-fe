@@ -14,7 +14,7 @@ import { addMoney } from '../../economy/money'
 
 const START = 1_766_282_400_000
 
-function hiredGame(seed: number): GameState {
+const hiredGame = (seed: number): GameState => {
   // Strong enough to win the battle at the end of a quest.
   const stats = { strength: 9, intelligence: 1, agility: 4, wisdom: 2, faith: 1, toughness: 9 }
   const party = ['a1', 'a2', 'a3'].map((id, i) => makeTestAdventurer({ id, name: ['Mira', 'Bram', 'Tess'][i], stats }))
@@ -35,7 +35,7 @@ describe('the quest board on tick', () => {
 
 describe('a whole quest with the real events', () => {
   /** Starts the first quest on the board, always takes the last choice, and plays the battle at the end. */
-  function play(seed: number): { start: GameState; end: GameState; stopsSeen: number } {
+  const play = (seed: number): { start: GameState; end: GameState; stopsSeen: number } => {
     const start = applyAction(hiredGame(seed), { type: 'startQuest', offer: 'q1', party: ['a1', 'a2', 'a3'], player: LOCAL_PLAYER })
     let state = start
     let stopsSeen = 0

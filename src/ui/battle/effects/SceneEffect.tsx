@@ -28,7 +28,7 @@ import { distance, spotsFromBoxes, type Box, type Spots } from './effectSpots'
 import { hitAtMsFor } from '../fightCard/hammerSmash'
 
 /** The effect for one scene, laid over the fight card. Nothing shows for a scene without one. */
-export function SceneEffect({ scene, battle }: { scene: FightScene; battle: Battle }) {
+export const SceneEffect = ({ scene, battle }: { scene: FightScene; battle: Battle }) => {
   const time = useFightTime()
   // A ref is a box React fills with the real page element once it's drawn, so it can be measured.
   const layer = useRef<HTMLDivElement>(null)
@@ -47,7 +47,7 @@ export function SceneEffect({ scene, battle }: { scene: FightScene; battle: Batt
 }
 
 /** The scene's effect plan, or null when there's nothing to play (or the device asks for less motion). */
-function planFor(scene: FightScene, battle: Battle): EffectPlan | null {
+const planFor = (scene: FightScene, battle: Battle): EffectPlan | null => {
   const actor = findUnit(battle, scene.actorId)
   if (!actor || prefersReducedMotion()) return null
   // Only units still in the battle get a fighter on the card, so the effect skips the rest too.
@@ -57,7 +57,7 @@ function planFor(scene: FightScene, battle: Battle): EffectPlan | null {
 }
 
 /** Measures the fighters once the layer is on the page (again for each new scene). Null until then. */
-function useFighterSpots(layer: RefObject<HTMLDivElement | null>, sceneId: number): Spots | null {
+const useFighterSpots = (layer: RefObject<HTMLDivElement | null>, sceneId: number): Spots | null => {
   const [spots, setSpots] = useState<Spots | null>(null)
   // useLayoutEffect runs after React puts the layer on the page but before the browser paints it,
   // so the effect can be placed before anything shows.
@@ -68,7 +68,7 @@ function useFighterSpots(layer: RefObject<HTMLDivElement | null>, sceneId: numbe
 }
 
 /** Finds the fighters in the card around the layer (by their classes, set in FightStage.tsx), and where they are on the layer. */
-function measure(layer: HTMLElement): Spots | null {
+const measure = (layer: HTMLElement): Spots | null => {
   const card = layer.closest('.fight-card') ?? layer.parentElement
   const attacker = card?.querySelector('.fighter-attacker')
   if (!card || !attacker) return null
@@ -81,7 +81,7 @@ function measure(layer: HTMLElement): Spots | null {
 }
 
 /** One effect sprite: a box showing one frame of its sheet, animated as soon as it's on the page. */
-function EffectSprite({ play, scale }: { play: SpritePlay; scale: number }) {
+const EffectSprite = ({ play, scale }: { play: SpritePlay; scale: number }) => {
   const element = useRef<HTMLDivElement>(null)
   const sheet = effectSheet(play.effect)
   const height = sheet.size * scale
@@ -106,6 +106,6 @@ function EffectSprite({ play, scale }: { play: SpritePlay; scale: number }) {
 }
 
 /** True when the player's device asks for less motion; then no effects play (the jump is off too, see fightCard/fightCard.css). */
-function prefersReducedMotion(): boolean {
+const prefersReducedMotion = (): boolean => {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 }

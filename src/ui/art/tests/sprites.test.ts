@@ -16,12 +16,12 @@ const SHEETS = new Set(Object.keys(import.meta.glob('../../../../public/art/spri
 const idsOf = (list: (string | { id: string })[]) => list.map((entry) => (typeof entry === 'string' ? entry : entry.id))
 
 /** The sheet urls (whichever wins, custom or placeholder) that aren't a real file under public/art/sprites. */
-function missingSheets(kind: Parameters<typeof spriteSheetUrl>[0], ids: readonly (string | undefined)[]): string[] {
+const missingSheets = (kind: Parameters<typeof spriteSheetUrl>[0], ids: readonly (string | undefined)[]): string[] => {
   return ids.map((id) => spriteSheetUrl(kind, id)).filter((url) => !SHEETS.has(url))
 }
 
 /** Every sprite sheet layer a tiered weapon or armor uses, on a hero and on a troop (a guard in plate with a musket). */
-function tieredGearLayers(item: GearId) {
+const tieredGearLayers = (item: GearId) => {
   const slot = gearInfo(item).slot
   const onHero = heroLayers(DEFAULT_HERO_LOOK, slot === 'armor' ? item : null, slot === 'weapon' ? item : null)
   const troop = makeTestUnit({ kind: 'guard', outfit: { armor: 'plate-armor', weapon: 'musket' }, weapon: slot === 'weapon' ? item : 'musket' })

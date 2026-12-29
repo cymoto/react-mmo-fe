@@ -11,7 +11,7 @@ import { PlayerHeroTag } from '../shared/PlayerHeroTag'
 import { togglePick } from './partyPicks'
 
 /** Your own character, who goes on every quest: shown pressed in, and it can't be taken out. */
-export function AlwaysGoing({ you }: { you: Adventurer }) {
+export const AlwaysGoing = ({ you }: { you: Adventurer }) => {
   return (
     <>
       <h3 className="section-title">Going on every quest</h3>
@@ -31,7 +31,7 @@ export function AlwaysGoing({ you }: { you: Adventurer }) {
  * whyNot says why an adventurer can't go (like "Captain of the Gull"), or null if they can:
  * those are shown greyed out with the reason and can't be picked.
  */
-export function PartyPicker({
+export const PartyPicker = ({
   adventurers,
   party,
   whyNot,
@@ -41,7 +41,7 @@ export function PartyPicker({
   party: string[]
   whyNot: (id: string) => string | null
   onChange: (party: string[]) => void
-}) {
+}) => {
   const isFull = party.length >= MAX_PARTY
   return (
     <>
@@ -69,7 +69,7 @@ export function PartyPicker({
  * One adventurer's button in the party picker: pressed in (highlighted) while they're picked.
  * With a blockedReason (they can't go, like a ship's captain) it's greyed out and says why.
  */
-function PickButton(props: { adventurer: Adventurer; isPicked: boolean; partyFull: boolean; blockedReason: string | null; onToggle: () => void }) {
+const PickButton = (props: { adventurer: Adventurer; isPicked: boolean; partyFull: boolean; blockedReason: string | null; onToggle: () => void }) => {
   const { adventurer, isPicked, partyFull, blockedReason, onToggle } = props
   return (
     <button

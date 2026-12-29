@@ -25,7 +25,7 @@ import type { StoryLibrary } from './story/types'
  * Nothing changes if a quest is already under way, the quest isn't on the board,
  * or the party is empty, too big, has someone twice or someone not hired.
  */
-export function startQuest(state: GameState, action: StartQuestAction, library: StoryLibrary = STORY): GameState {
+export const startQuest = (state: GameState, action: StartQuestAction, library: StoryLibrary = STORY): GameState => {
   const offer = state.questOffers.find((quest) => quest.id === action.offer)
   if (state.activeQuest || !offer || !isValidParty(state, action.party)) return state
 
@@ -46,7 +46,7 @@ export function startQuest(state: GameState, action: StartQuestAction, library: 
  * of them besides your own character, and at least one going in all (you count).
  * A ship's captain can't go, wherever the ship is (see port/captains.ts): take them off it first.
  */
-export function isValidParty(state: GameState, picked: readonly string[]): boolean {
+export const isValidParty = (state: GameState, picked: readonly string[]): boolean => {
   // A Set keeps one of each id, so it's smaller than the list when someone is in it twice.
   const allDifferent = new Set(picked).size === picked.length
   const allHired = picked.every((id) => findAdventurer(state.adventurers, id))
@@ -59,14 +59,14 @@ export function isValidParty(state: GameState, picked: readonly string[]): boole
  * Who really goes: your own character first (they go on every quest), then the picked
  * heroes. You're never in it twice, even if picked too. With no character yet, just the picks.
  */
-export function partyWithYou(state: GameState, picked: readonly string[]): string[] {
+export const partyWithYou = (state: GameState, picked: readonly string[]): string[] => {
   const you = state.playerHeroId
   if (you === null || !findAdventurer(state.adventurers, you)) return [...picked]
   return [you, ...picked.filter((id) => id !== you)]
 }
 
 /** The quest before its first stop: the party at full HP, nothing met yet, carrying these supplies. */
-export function questAtTheGate(state: GameState, offer: QuestOffer, party: readonly string[], supplies: Supplies): QuestBetweenStops {
+export const questAtTheGate = (state: GameState, offer: QuestOffer, party: readonly string[], supplies: Supplies): QuestBetweenStops => {
   return {
     id: offer.id,
     name: offer.name,
@@ -92,7 +92,7 @@ export function questAtTheGate(state: GameState, offer: QuestOffer, party: reado
 }
 
 /** Each party member's most HP, by adventurer id, like { a1: 30, a2: 24 }. */
-function fullHpOf(roster: readonly Adventurer[], party: readonly string[]): Record<string, number> {
+const fullHpOf = (roster: readonly Adventurer[], party: readonly string[]): Record<string, number> => {
   const hp: Record<string, number> = {}
   for (const id of party) {
     // isValidParty already checked everyone is hired, so "!" is safe here.

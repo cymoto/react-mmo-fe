@@ -41,7 +41,7 @@ const HAND = { x: 0.8, y: 0.45 }
 export const FIGHTER_FRAME = 48
 
 /** The spots, from the attacker's box and each defender's box (all measured on the layer). */
-export function spotsFromBoxes(attacker: Box, defenders: Box[]): Spots {
+export const spotsFromBoxes = (attacker: Box, defenders: Box[]): Spots => {
   return {
     launch: { x: attacker.x + attacker.width * (HAND.x + JUMP_TOP.x), y: attacker.y + attacker.height * (HAND.y + JUMP_TOP.y) },
     actor: middleOf(attacker),
@@ -52,23 +52,23 @@ export function spotsFromBoxes(attacker: Box, defenders: Box[]): Spots {
 }
 
 /** The middle of a box. */
-export function middleOf(box: Box): Point {
+export const middleOf = (box: Box): Point => {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
 }
 
 /** A point further along the line from `from` through `to`, for a shot that misses. */
-export function past(from: Point, to: Point): Point {
+export const past = (from: Point, to: Point): Point => {
   const k = 1 + DODGE_OVERSHOOT
   return { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k }
 }
 
 
 /** How far apart two points are, in CSS pixels. */
-export function distance(a: Point, b: Point): number {
+export const distance = (a: Point, b: Point): number => {
   return Math.hypot(b.x - a.x, b.y - a.y)
 }
 
 /** The angle from a to b, in degrees (0 is straight right, positive turns down, like the screen's y). */
-export function angleOf(a: Point, b: Point): number {
+export const angleOf = (a: Point, b: Point): number => {
   return (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI
 }

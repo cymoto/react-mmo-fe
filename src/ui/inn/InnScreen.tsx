@@ -12,7 +12,7 @@ import type { Game } from '../useGame'
 import { WalletLine } from '../shared/WalletLine'
 
 /** The inn: hire recruits from a list that changes every few minutes, and see your roster. */
-export function InnScreen({ game }: { game: Game }) {
+export const InnScreen = ({ game }: { game: Game }) => {
   return (
     <section className="panel" aria-labelledby="inn-title">
       <h2 id="inn-title">Inn</h2>
@@ -24,7 +24,7 @@ export function InnScreen({ game }: { game: Game }) {
 }
 
 /** The recruits for hire right now, and when new ones arrive. */
-function RecruitList({ game }: { game: Game }) {
+const RecruitList = ({ game }: { game: Game }) => {
   const { state } = game
   // lastTickAt moves forward every second, so it works as "now" for the countdown.
   const secondsLeft = secondsUntil(state.recruitsRefreshAt, state.lastTickAt)
@@ -47,7 +47,7 @@ function RecruitList({ game }: { game: Game }) {
 }
 
 /** One recruit with their price and a Hire button. */
-function RecruitCard({ recruit, game }: { recruit: Adventurer; game: Game }) {
+const RecruitCard = ({ recruit, game }: { recruit: Adventurer; game: Game }) => {
   const { state, send } = game
   const price = recruitPrice(recruit)
   const rosterFull = isRosterFull(state)
@@ -71,7 +71,7 @@ function RecruitCard({ recruit, game }: { recruit: Adventurer; game: Game }) {
  * The adventurers you've hired, each with a Dismiss button to free their slot.
  * Your own character is listed too, but takes no slot and can't be dismissed.
  */
-function Roster({ game }: { game: Game }) {
+const Roster = ({ game }: { game: Game }) => {
   const { state } = game
 
   return (
@@ -98,7 +98,7 @@ function Roster({ game }: { game: Game }) {
  * Dismiss, to let an adventurer go. Nobody can be let go while they're away on a quest
  * or at sea captaining a ship, and your own character never can (the rules refuse them all too).
  */
-function DismissButton({ adventurer, game }: { adventurer: Adventurer; game: Game }) {
+const DismissButton = ({ adventurer, game }: { adventurer: Adventurer; game: Game }) => {
   if (isOnQuest(game.state, adventurer.id)) return <span className="shop-detail">Away on a quest</span>
   if (isAtSea(game.state, adventurer.id)) return <span className="shop-detail">At sea, captaining a ship</span>
   if (isPlayerHero(game.state, adventurer.id)) return <span className="shop-detail">Goes on every quest</span>

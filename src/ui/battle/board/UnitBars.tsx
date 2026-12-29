@@ -7,7 +7,7 @@ import { poolBars } from './poolBars'
  * board.css) pins that box over the bottom of the sprite with `position: absolute`, which takes
  * it out of the normal layout: the sprite no longer has to share the tile's height with it.
  */
-export function UnitBars({ unit }: { unit: BattleUnit }) {
+export const UnitBars = ({ unit }: { unit: BattleUnit }) => {
   return (
     <div className="unit-bars">
       <HpBar unit={unit} />
@@ -17,7 +17,7 @@ export function UnitBars({ unit }: { unit: BattleUnit }) {
 }
 
 /** The small HP bar: its width is the share of HP left. */
-function HpBar({ unit }: { unit: BattleUnit }) {
+const HpBar = ({ unit }: { unit: BattleUnit }) => {
   return (
     <div className="unit-hp">
       <div style={{ width: `${(unit.hp * 100) / unit.maxHp}%` }} />
@@ -30,7 +30,7 @@ function HpBar({ unit }: { unit: BattleUnit }) {
  * only for pools the unit uses (it knows a spell / a miracle), and only while not full.
  * React draws one bar per item in the list; `key` lets React tell the bars apart between redraws.
  */
-function PoolBars({ unit }: { unit: BattleUnit }) {
+const PoolBars = ({ unit }: { unit: BattleUnit }) => {
   return (
     <>
       {poolBars(unit).map((bar) => (

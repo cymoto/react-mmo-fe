@@ -23,11 +23,11 @@ import { SetupForm } from './SetupForm'
  * A fresh seed for the dice, so each Play is a different battle. (Screens may use Math.random; the rules never do.)
  * The smoke tests' fixed seed wins when the address has one (dev server only, see shared/smokeSeed.ts).
  */
-function newSeed(): number {
+const newSeed = (): number => {
   return smokeSeed() ?? Math.floor(Math.random() * 2 ** 31)
 }
 
-export function BattlePlayground({ game }: { game: Game }) {
+export const BattlePlayground = ({ game }: { game: Game }) => {
   // What's picked in the form, and the battle once Play is pressed (null while setting up).
   const [setup, setSetup] = useState<PlaygroundSetup>(defaultPlaygroundSetup)
   const [playground, setPlayground] = useState<Playground | null>(null)

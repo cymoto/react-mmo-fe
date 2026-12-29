@@ -17,6 +17,17 @@ import { drawGolem } from './parts/rock-golem.mjs'
 
 export const id = 'golem_gunner'
 
+/** Puts the back fist on the stock (the trigger) and the front fist under the barrel. */
+const withFistsOnGun = (pose) => {
+  return { ...pose, back: pointAlong(pose.gun, 4), front: pointAlong(pose.gun, 12) }
+}
+
+/** The pixel `distance` along the musket from its butt. */
+const pointAlong = ({ butt, aim }, distance) => {
+  const length = Math.hypot(aim[0], aim[1]) || 1
+  return [butt[0] + (aim[0] / length) * distance, butt[1] + (aim[1] / length) * distance]
+}
+
 /**
  * Its poses (see parts/rock-golem.mjs), plus
  * - gun: where the musket's butt is and which way it points,
@@ -56,7 +67,7 @@ const BAYONET = material('#d9dde6')
 const STRAP = material('#4a3a2a')
 const POUCH = material('#7a4a2c')
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   drawGolem(canvas, pose, {
     onBody: (c, j) => drawBandolier(c, j.chest),
     inFront: (c) => {
@@ -67,19 +78,8 @@ export function draw(canvas, pose) {
   })
 }
 
-/** Puts the back fist on the stock (the trigger) and the front fist under the barrel. */
-function withFistsOnGun(pose) {
-  return { ...pose, back: pointAlong(pose.gun, 4), front: pointAlong(pose.gun, 12) }
-}
-
-/** The pixel `distance` along the musket from its butt. */
-function pointAlong({ butt, aim }, distance) {
-  const length = Math.hypot(aim[0], aim[1]) || 1
-  return [butt[0] + (aim[0] / length) * distance, butt[1] + (aim[1] / length) * distance]
-}
-
 /** A thin leather strap across the chest with three little powder pouches hanging off it. */
-function drawBandolier(canvas, [cx, cy]) {
+const drawBandolier = (canvas, [cx, cy]) => {
   canvas.line([cx + 9, cy - 7], [cx - 9, cy + 8], 1.2, STRAP, { edge: false })
   for (const t of [0.3, 0.55, 0.8]) {
     const [x, y] = [Math.round(cx + 9 - 18 * t), Math.round(cy - 7 + 15 * t)]
@@ -89,7 +89,7 @@ function drawBandolier(canvas, [cx, cy]) {
 }
 
 /** Wooden stock, steel barrel with two gold bands, the flintlock, and the bayonet past the muzzle. */
-function drawMusket(canvas, gun) {
+const drawMusket = (canvas, gun) => {
   const at = (d) => pointAlong(gun, d)
   canvas.line(at(0), at(STOCK_END), 4, STOCK)
   canvas.line(at(STOCK_END - 3), at(MUZZLE_AT), 2.5, BARREL)
@@ -99,14 +99,14 @@ function drawMusket(canvas, gun) {
 }
 
 /** The shot: a bright burst at the muzzle, white in the middle, with spikes of fire. */
-function drawMuzzleFlash(canvas, [x, y]) {
+const drawMuzzleFlash = (canvas, [x, y]) => {
   canvas.ellipse(x + 1, y, 3.5, 2.5, material('#f59e0b'), { edge: false, flat: true })
   canvas.ellipse(x + 1, y, 2, 1.3, material('#fde68a'), { edge: false, flat: true })
   canvas.dots([[x + 4, y - 3], [x + 4, y + 3], [x + 2, y]], '#fef3c7')
 }
 
 /** Gun smoke: three grey puffs drifting up and away from the muzzle. */
-function drawSmoke(canvas, [x, y]) {
+const drawSmoke = (canvas, [x, y]) => {
   const smoke = material('#9ca3af')
   canvas.ellipse(x + 1, y - 2, 2.5, 2, smoke, { edge: false })
   canvas.ellipse(x + 3, y - 5, 2, 1.8, smoke, { edge: false })

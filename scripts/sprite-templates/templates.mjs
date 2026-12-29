@@ -38,7 +38,7 @@ export const SHEET_COLORS = {
 // ---------------------------------------------------------------------------
 
 /** An empty (all see-through) grid. */
-export function blankGrid(width, height, color = null) {
+export const blankGrid = (width, height, color = null) => {
   return Array.from({ length: height }, () => Array(width).fill(color))
 }
 
@@ -47,7 +47,7 @@ export function blankGrid(width, height, color = null) {
  * the frame (0-47). It works out where that is on the whole sheet, and can
  * flip the frame left-to-right (enemies face left).
  */
-function framePen(grid, row, column, mirror = false) {
+const framePen = (grid, row, column, mirror = false) => {
   return (x, y, color) => {
     const fx = Math.round(mirror ? FRAME - 1 - x : x)
     const fy = Math.round(y)
@@ -57,13 +57,13 @@ function framePen(grid, row, column, mirror = false) {
 }
 
 /** A one-pixel straight line from a to b (Bresenham's line: step along the longer side). */
-function line(plot, [x0, y0], [x1, y1], color) {
+const line = (plot, [x0, y0], [x1, y1], color) => {
   const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1)
   for (let i = 0; i <= steps; i++) plot(x0 + ((x1 - x0) * i) / steps, y0 + ((y1 - y0) * i) / steps, color)
 }
 
 /** The outline of an ellipse: pixels inside it that touch a pixel outside it. */
-function ellipseOutline(plot, [cx, cy], rx, ry, color) {
+const ellipseOutline = (plot, [cx, cy], rx, ry, color) => {
   const inside = (x, y) => ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1
   for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
     for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
@@ -74,7 +74,7 @@ function ellipseOutline(plot, [cx, cy], rx, ry, color) {
 }
 
 /** The outline of a box from (x0, y0) to (x1, y1), both corners included. */
-export function boxOutline(plot, x0, y0, x1, y1, color) {
+export const boxOutline = (plot, x0, y0, x1, y1, color) => {
   line(plot, [x0, y0], [x1, y0], color)
   line(plot, [x0, y1], [x1, y1], color)
   line(plot, [x0, y0], [x0, y1], color)
@@ -85,7 +85,7 @@ export function boxOutline(plot, x0, y0, x1, y1, color) {
 // The marks in one frame
 // ---------------------------------------------------------------------------
 
-function groundLine(plot, colors) {
+const groundLine = (plot, colors) => {
   line(plot, [0, GROUND_Y], [FRAME - 1, GROUND_Y], colors.ground)
 }
 
@@ -93,7 +93,7 @@ function groundLine(plot, colors) {
  * A stick-figure outline of the body in a pose: head, chest, arms and legs,
  * bent at the elbows and knees the same way scripts/sprites/body.mjs bends them.
  */
-function bodyOutline(plot, pose, colors) {
+const bodyOutline = (plot, pose, colors) => {
   const j = joints(pose)
   for (const [shoulder, hand] of [[j.frontShoulder, pose.front], [j.backShoulder, pose.back]]) {
     const elbow = bend(shoulder, hand, [-1, 1])
@@ -110,7 +110,7 @@ function bodyOutline(plot, pose, colors) {
 }
 
 /** One-pixel dots on the hands and feet, drawn last so nothing covers them. */
-function handAndFootDots(plot, pose, colors) {
+const handAndFootDots = (plot, pose, colors) => {
   pose.feet.forEach(([x, y]) => plot(x, y, colors.feet))
   plot(pose.back[0], pose.back[1], colors.backHand)
   plot(pose.front[0], pose.front[1], colors.frontHand)
@@ -121,7 +121,7 @@ function handAndFootDots(plot, pose, colors) {
  * a dot in its middle (the head joint, which every hair sheet follows), and the eye,
  * which hair must never cover (the face is on the right, 5 pixels from the middle).
  */
-function headMarks(plot, pose, colors) {
+const headMarks = (plot, pose, colors) => {
   const [x, y] = joints(pose).head
   ellipseOutline(plot, [x, y], 9, 8.5, colors.head)
   plot(x, y, colors.headMiddle)
@@ -129,12 +129,12 @@ function headMarks(plot, pose, colors) {
 }
 
 /** A dotted line down the middle of the frame (every other pixel). */
-function middleLine(plot, colors) {
+const middleLine = (plot, colors) => {
   for (let y = 1; y < GROUND_Y; y += 2) plot(MIDDLE_X, y, colors.middle)
 }
 
 /** A faint box round the edge of the frame. */
-function frameEdge(plot, colors) {
+const frameEdge = (plot, colors) => {
   boxOutline(plot, 0, 0, FRAME - 1, FRAME - 1, colors.edge)
 }
 
@@ -143,7 +143,7 @@ function frameEdge(plot, colors) {
 // ---------------------------------------------------------------------------
 
 /** Every hero frame: ground, body outline from its pose, then the hand and foot dots (and the head marks, `withHead`). */
-export function heroMarks(colors, withEdges, withHead = false) {
+export const heroMarks = (colors, withEdges, withHead = false) => {
   const grid = blankGrid(FRAME * FRAMES_PER_ROW, FRAME * ROWS.length)
   ROWS.forEach((row, r) =>
     POSES[row].forEach((pose, c) => {
@@ -162,7 +162,7 @@ export function heroMarks(colors, withEdges, withHead = false) {
  * Every enemy frame: ground, the middle line, and a person-sized body
  * outline (flipped to face left) to show how big a normal enemy is.
  */
-export function enemyMarks(colors, withEdges) {
+export const enemyMarks = (colors, withEdges) => {
   const grid = blankGrid(FRAME * FRAMES_PER_ROW, FRAME * ENEMY_ROWS.length)
   ENEMY_ROWS.forEach((_, r) =>
     POSES.idle.forEach((pose, c) => {
@@ -177,16 +177,16 @@ export function enemyMarks(colors, withEdges) {
 }
 
 /** The real-size hero template: 192 x 288, see-through, faint guides. */
-export function heroTemplate() {
+export const heroTemplate = () => {
   return heroMarks(SHEET_COLORS, true)
 }
 
 /** The real-size hair template: the hero template plus the head's outline, middle and eye in every frame. */
-export function hairTemplate() {
+export const hairTemplate = () => {
   return heroMarks(SHEET_COLORS, true, true)
 }
 
 /** The real-size enemy template: 192 x 96, see-through, faint guides. */
-export function enemyTemplate() {
+export const enemyTemplate = () => {
   return enemyMarks(SHEET_COLORS, true)
 }

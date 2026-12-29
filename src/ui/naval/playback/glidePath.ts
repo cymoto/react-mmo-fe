@@ -19,22 +19,22 @@ export interface GlidePose {
 }
 
 /** The side the picture showed before the ship set off (right for a sail recorded before ships were drawn side-on; ShipGlide fills that in from the ship). */
-function startSideOf(sail: SailEvent): ShownSide {
+const startSideOf = (sail: SailEvent): ShownSide => {
   return sail.startSide ?? 'right'
 }
 
 /** The ship before it moves: on the course's first tile, facing and showing the side it had when it set off. */
-function startPose(sail: SailEvent): GlidePose {
+const startPose = (sail: SailEvent): GlidePose => {
   return { ...sail.path[0], facing: sail.startFacing, shownSide: startSideOf(sail) }
 }
 
 /** How many steps the course has (a path has one more tile than steps: its first tile is where the ship starts). */
-function stepCount(sail: SailEvent): number {
+const stepCount = (sail: SailEvent): number => {
   return Math.max(0, sail.path.length - 1)
 }
 
 /** How long the whole glide takes, in milliseconds: the time per tile for every step. */
-export function glideMs(sail: SailEvent, msPerTile: number): number {
+export const glideMs = (sail: SailEvent, msPerTile: number): number => {
   return stepCount(sail) * msPerTile
 }
 
@@ -43,7 +43,7 @@ export function glideMs(sail: SailEvent, msPerTile: number): number {
  * through a step it's part way between the two tiles, facing that step's way (so it
  * turns at the start of each step; its picture flips then too if the step is left or right). Once the time is up it's on the last tile.
  */
-export function glidePose(sail: SailEvent, elapsedMs: number, msPerTile: number): GlidePose {
+export const glidePose = (sail: SailEvent, elapsedMs: number, msPerTile: number): GlidePose => {
   const steps = stepCount(sail)
   // Not started yet (or no steps at all): still on its first tile, facing the way it set off.
   // The browser's animation clock can report a first frame a touch before the glide began, so the

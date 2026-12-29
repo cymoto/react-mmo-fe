@@ -26,7 +26,7 @@ export interface AiPlan {
 }
 
 /** A plan to stand still and hit nobody. */
-export function stayPut(unit: BattleUnit, mode: AiMode): AiPlan {
+export const stayPut = (unit: BattleUnit, mode: AiMode): AiPlan => {
   return { mode, moveTo: unit.tile, targetId: null }
 }
 
@@ -35,12 +35,12 @@ export function stayPut(unit: BattleUnit, mode: AiMode): AiPlan {
  * in reach, otherwise the weakest adventurer in reach, otherwise nobody
  * (see whoToHit.ts).
  */
-export function walkThenHit(battle: Battle, unit: BattleUnit, mode: AiMode, tile: Tile, favorite: BattleUnit | undefined): AiPlan {
+export const walkThenHit = (battle: Battle, unit: BattleUnit, mode: AiMode, tile: Tile, favorite: BattleUnit | undefined): AiPlan => {
   const victim = whoToHitFrom(battle, unit, tile, favorite)
   return { mode, moveTo: tile, targetId: victim?.id ?? null }
 }
 
 /** The same plan without the hit at the end. */
-export function holdFire(plan: AiPlan): AiPlan {
+export const holdFire = (plan: AiPlan): AiPlan => {
   return { ...plan, targetId: null }
 }

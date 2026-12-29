@@ -17,7 +17,7 @@ import { MAP_ART, amuletArt, itemArt, gemArt, banditArmorArt, troopOutfitArt, en
 const PICTURES = new Set(Object.keys(import.meta.glob('../../../../public/art/**/*.{svg,png}')).map((path) => path.replace('../../../../public', '')))
 
 /** The paths in the list that have no file in public/art (empty when every picture is there). */
-function missing(paths: readonly string[]): string[] {
+const missing = (paths: readonly string[]): string[] => {
   return paths.filter((path) => !PICTURES.has(path))
 }
 

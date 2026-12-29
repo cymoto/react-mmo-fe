@@ -10,7 +10,7 @@ export const size = 16
 
 const IRON = material('#3a3f4b')
 
-export function draw(canvas, frame) {
+export const draw = (canvas, frame) => {
   canvas.ellipse(8, 10, 5, 5, IRON)
   canvas.dots([[6, 7], [7, 7], [6, 8]], '#9aa3b5')
   // The fuse: two pixels of cord, then the spark.

@@ -18,7 +18,7 @@ export const NAVAL_ART_DIR = join(dirname(fileURLToPath(import.meta.url)), '..',
  * Makes a Canvas from rows of letters. Each letter is looked up in `colours`;
  * a letter that isn't there (like '.') stays see-through.
  */
-export function gridCanvas(rows, colours) {
+export const gridCanvas = (rows, colours) => {
   const canvas = new Canvas(rows[0].length, rows.length)
   rows.forEach((row, y) => {
     ;[...row].forEach((letter, x) => {
@@ -29,7 +29,7 @@ export function gridCanvas(rows, colours) {
 }
 
 /** Writes the canvas as public/art/naval/<name>.svg and says so (a name like "ships/escort-up" goes in a subfolder). */
-export function savePicture(name, canvas) {
+export const savePicture = (name, canvas) => {
   const file = join(NAVAL_ART_DIR, `${name}.svg`)
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, canvas.toSvg())

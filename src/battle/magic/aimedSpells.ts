@@ -36,7 +36,7 @@ const DIRECTIONS: Tile[] = [
 ]
 
 /** The 3 x 3 square around a tile, without the parts off the map. */
-export function areaTiles(map: BattleMap, center: Tile): Tile[] {
+export const areaTiles = (map: BattleMap, center: Tile): Tile[] => {
   const tiles: Tile[] = []
   for (let dy = -1; dy <= 1; dy++) {
     for (let dx = -1; dx <= 1; dx++) tiles.push({ x: center.x + dx, y: center.y + dy })
@@ -45,7 +45,7 @@ export function areaTiles(map: BattleMap, center: Tile): Tile[] {
 }
 
 /** The tiles a line spell passes over, one step at a time, stopping at the map's edge or a mountain. */
-export function lineTiles(map: BattleMap, from: Tile, direction: Tile, length = 8): Tile[] {
+export const lineTiles = (map: BattleMap, from: Tile, direction: Tile, length = 8): Tile[] => {
   const tiles: Tile[] = []
   for (let step = 1; step <= length; step++) {
     const tile = { x: from.x + direction.x * step, y: from.y + direction.y * step }
@@ -56,7 +56,7 @@ export function lineTiles(map: BattleMap, from: Tile, direction: Tile, length = 
 }
 
 /** Every tile the player can click to aim this spell. */
-export function aimTiles(battle: Battle, caster: BattleUnit, spell: SpellId): Tile[] {
+export const aimTiles = (battle: Battle, caster: BattleUnit, spell: SpellId): Tile[] => {
   const info = SPELLS[spell]
   if (info.targets === 'line') return DIRECTIONS.flatMap((direction) => lineTiles(battle.map, caster.tile, direction, info.range))
   if (info.targets === 'area') {
@@ -70,7 +70,7 @@ export function aimTiles(battle: Battle, caster: BattleUnit, spell: SpellId): Ti
 }
 
 /** The tiles the spell would light up if aimed at `at`: the 3 x 3 square, or the bolt's path up to what it hits. */
-export function hitTiles(battle: Battle, caster: BattleUnit, spell: SpellId, at: Tile): Tile[] {
+export const hitTiles = (battle: Battle, caster: BattleUnit, spell: SpellId, at: Tile): Tile[] => {
   const info = SPELLS[spell]
   if (info.targets === 'area') return areaTiles(battle.map, at)
   if (info.targets === 'wall') return iceTilesFor(battle, caster, at)
@@ -83,13 +83,13 @@ export function hitTiles(battle: Battle, caster: BattleUnit, spell: SpellId, at:
 }
 
 /** True if a bolt stops on this tile: someone stands there who isn't a convoy cart (bolts fly over carts, like shots do). */
-function boltStopsAt(battle: Battle, tile: Tile): boolean {
+const boltStopsAt = (battle: Battle, tile: Tile): boolean => {
   const standing = unitAt(battle, tile)
   return standing !== undefined && !isCart(standing)
 }
 
 /** True if the caster knows the spell, can pay for it, the tile is one they can aim at, and something would be hit (or frozen). */
-export function canCastAt(battle: Battle, caster: BattleUnit, spell: SpellId, at: Tile): boolean {
+export const canCastAt = (battle: Battle, caster: BattleUnit, spell: SpellId, at: Tile): boolean => {
   const info = SPELLS[spell]
   const aimable = aimTiles(battle, caster, spell).some((tile) => sameTile(tile, at))
   const doesSomething = info.targets === 'wall' ? iceTilesFor(battle, caster, at).length > 0 : victims(battle, caster, spell, at).length > 0
@@ -100,7 +100,7 @@ export function canCastAt(battle: Battle, caster: BattleUnit, spell: SpellId, at
  * Casts the spell at the tile (check canCastAt first): pays once, then hurts everyone it hits (or raises ice), and logs it.
  * `power` multiplies each hit's damage (how well the casting game went, see castAttempt.ts).
  */
-export function castAt(battle: Battle, casterId: string, spell: SpellId, at: Tile, dice: SeededDice, power = 1): Battle {
+export const castAt = (battle: Battle, casterId: string, spell: SpellId, at: Tile, dice: SeededDice, power = 1): Battle => {
   const caster = findUnit(battle, casterId)!
   const paid = replaceUnit(battle, paidFor(caster, spell))
   if (SPELLS[spell].targets === 'wall') return castIceWall(paid, battle, caster, spell, at)
@@ -108,7 +108,7 @@ export function castAt(battle: Battle, casterId: string, spell: SpellId, at: Til
 }
 
 /** Ice rises on the wall's tiles (worked out on the battle before casting), and the log says so. */
-function castIceWall(paid: Battle, before: Battle, caster: BattleUnit, spell: SpellId, at: Tile): Battle {
+const castIceWall = (paid: Battle, before: Battle, caster: BattleUnit, spell: SpellId, at: Tile): Battle => {
   return addLog(raiseIce(paid, iceTilesFor(before, caster, at)), `${caster.name} casts ${SPELLS[spell].name}, raising a wall of ice.`)
 }
 
@@ -116,7 +116,7 @@ function castIceWall(paid: Battle, before: Battle, caster: BattleUnit, spell: Sp
  * Every unit the spell hit takes its own damage roll (see combat.ts), less any Barrier
  * (see barrier.ts). One log line names them all, then each one is checked for falling.
  */
-function hitVictims(battle: Battle, hit: BattleUnit[], caster: BattleUnit, spell: SpellId, dice: SeededDice, power: number): Battle {
+const hitVictims = (battle: Battle, hit: BattleUnit[], caster: BattleUnit, spell: SpellId, dice: SeededDice, power: number): Battle => {
   let next = battle
   const parts: string[] = []
   for (const target of hit) {
@@ -130,7 +130,7 @@ function hitVictims(battle: Battle, hit: BattleUnit[], caster: BattleUnit, spell
 }
 
 /** Who the spell would hurt: enemies in a fireball's square, or the first unit a bolt reaches. (The casting card shows them too.) */
-export function victims(battle: Battle, caster: BattleUnit, spell: SpellId, at: Tile): BattleUnit[] {
+export const victims = (battle: Battle, caster: BattleUnit, spell: SpellId, at: Tile): BattleUnit[] => {
   const tiles = hitTiles(battle, caster, spell, at)
   const standing = tiles.map((tile) => unitAt(battle, tile)).filter((unit): unit is BattleUnit => unit !== undefined)
   if (SPELLS[spell].targets === 'area') return standing.filter((unit) => unit.side !== caster.side)
@@ -139,12 +139,12 @@ export function victims(battle: Battle, caster: BattleUnit, spell: SpellId, at: 
 }
 
 /** One step toward `at` if it's straight up, down, left or right of `from`, otherwise null. */
-function directionToward(from: Tile, at: Tile): Tile | null {
+const directionToward = (from: Tile, at: Tile): Tile | null => {
   if (sameTile(from, at) || (from.x !== at.x && from.y !== at.y)) return null
   return { x: Math.sign(at.x - from.x), y: Math.sign(at.y - from.y) }
 }
 
 /** Every tile on the map within `range` steps of a tile. */
-function tilesWithin(map: BattleMap, from: Tile, range: number): Tile[] {
+const tilesWithin = (map: BattleMap, from: Tile, range: number): Tile[] => {
   return everyTile(map).filter((tile) => distance(from, tile) <= range)
 }

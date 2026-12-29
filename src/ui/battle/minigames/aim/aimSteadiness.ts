@@ -30,7 +30,7 @@ export interface Steadying {
 }
 
 /** The shooter's steadying for a new path: how smooth and how focused (both from Wisdom). */
-export function steadyingOf(shooter: BattleUnit): Steadying {
+export const steadyingOf = (shooter: BattleUnit): Steadying => {
   return { smooth: aimSmoothing(shooter), focus: aimFocus(shooter) }
 }
 
@@ -42,24 +42,24 @@ export function steadyingOf(shooter: BattleUnit): Steadying {
  * - a target right next to the shooter is harder to aim at (point blank);
  * - the Determination miracle steadies it (DETERMINATION_AIM_SHAKE in src/config/miracles.ts).
  */
-export function aimShake(shooter: BattleUnit, target: BattleUnit): number {
+export const aimShake = (shooter: BattleUnit, target: BattleUnit): number => {
   return (1 - aimSteadiness(shooter)) * bracedShake(shooter) * pointBlankShake(shooter, target) * determinationShake(shooter)
 }
 
 /** DETERMINATION_AIM_SHAKE while the shooter has the Determination miracle, otherwise 1. */
-function determinationShake(shooter: BattleUnit): number {
+const determinationShake = (shooter: BattleUnit): number => {
   return hasDetermination(shooter) ? DETERMINATION_AIM_SHAKE : 1
 }
 
 /** A braced weapon's multiplier: steadier standing still, shakier after walking. 1 for every other weapon. */
-function bracedShake(shooter: BattleUnit): number {
+const bracedShake = (shooter: BattleUnit): number => {
   const weapon = shooter.weapon
   if (!weapon || !isGearId(weapon) || !gearInfo(weapon).bracedAim) return 1
   return shooter.moved ? BRACED_MOVED_SHAKE : BRACED_STILL_SHAKE
 }
 
 /** POINT_BLANK_SHAKE for a target on the very next tile, otherwise 1. */
-function pointBlankShake(shooter: BattleUnit, target: BattleUnit): number {
+const pointBlankShake = (shooter: BattleUnit, target: BattleUnit): number => {
   return distance(shooter.tile, target.tile) <= 1 ? POINT_BLANK_SHAKE : 1
 }
 
@@ -68,35 +68,35 @@ function pointBlankShake(shooter: BattleUnit, target: BattleUnit): number {
 // (A unit's resistance is its Wisdom, see battle/units.ts.)
 
 /** The points of the stat that steadies this shooter's aim: Agility for weapons that fire arrows, else Wisdom. */
-function steadyPoints(shooter: BattleUnit): number {
+const steadyPoints = (shooter: BattleUnit): number => {
   const ammo = ammoKindOf(shooter)
   const stat = (ammo ? STEADY_STAT_BY_AMMO[ammo] : undefined) ?? DEFAULT_STEADY_STAT
   return stat === 'agility' ? shooter.agility : shooter.resistance
 }
 
 /** What the shooter's weapon fires: its own ammo if it carries some, otherwise the weapon's (garrison troops carry none). */
-function ammoKindOf(shooter: BattleUnit): string | null {
+const ammoKindOf = (shooter: BattleUnit): string | null => {
   if (shooter.ammo) return shooter.ammo.kind
   const weapon = shooter.weapon
   return weapon && isGearId(weapon) ? (gearInfo(weapon).ammo?.kind ?? null) : null
 }
 
 /** A share that grows by `perPoint` for each point of the shooter's steadying stat, from 0 up to `max`. */
-function perWisdom(shooter: BattleUnit, perPoint: number, max: number): number {
+const perWisdom = (shooter: BattleUnit, perPoint: number, max: number): number => {
   return Math.min(max, Math.max(0, steadyPoints(shooter)) * perPoint)
 }
 
 /** How much less far the crosshair drifts, from 0 up to STEADY_MAX (Agility for bows, Wisdom for the rest). */
-export function aimSteadiness(shooter: BattleUnit): number {
+export const aimSteadiness = (shooter: BattleUnit): number => {
   return perWisdom(shooter, STEADY_PER_POINT, STEADY_MAX)
 }
 
 /** How much less random the crosshair's wander is, from 0 up to SMOOTH_MAX. */
-export function aimSmoothing(shooter: BattleUnit): number {
+export const aimSmoothing = (shooter: BattleUnit): number => {
   return perWisdom(shooter, SMOOTH_PER_WISDOM, SMOOTH_MAX)
 }
 
 /** How far toward the target the crosshair is pulled while it lingers there, from 0 up to FOCUS_MAX. */
-export function aimFocus(shooter: BattleUnit): number {
+export const aimFocus = (shooter: BattleUnit): number => {
   return perWisdom(shooter, FOCUS_PER_WISDOM, FOCUS_MAX)
 }

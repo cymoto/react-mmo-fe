@@ -90,21 +90,21 @@ const FALLEN = [
 ]
 
 /** Copies the rows and writes the flash letters over them. */
-function withFlash(rows) {
+const withFlash = (rows) => {
   const grid = rows.map((row) => [...row])
   for (const [x, y, letter] of FLASH) grid[y][x] = letter
   return grid.map((row) => row.join(''))
 }
 
 /** Makes the picture and adds the dark outline around the sailor (not around the flash). */
-function sailorPicture(rows, flash = []) {
+const sailorPicture = (rows, flash = []) => {
   const canvas = gridCanvas(rows, COLOURS)
   canvas.outline()
   for (const [x, y, letter] of flash) canvas.set(x, y, COLOURS[letter])
   return canvas
 }
 
-export function drawSailors() {
+export const drawSailors = () => {
   savePicture('sailor-rifleman', sailorPicture(STANDING))
   savePicture('sailor-rifleman-fire', sailorPicture(withFlash(STANDING), FLASH))
   savePicture('sailor-rifleman-down', sailorPicture(FALLEN))

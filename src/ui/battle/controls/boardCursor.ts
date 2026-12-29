@@ -26,22 +26,22 @@ export interface BoardCursor {
 }
 
 /** The middle tile of the board (rounded down to the left and up on an even size). */
-function middleTile(map: BattleMap): Tile {
+const middleTile = (map: BattleMap): Tile => {
   return { x: Math.floor(map.cols / 2), y: Math.floor(map.rows / 2) }
 }
 
 /** The cursor at the start of a battle: on the middle tile, hidden until a key is pressed. */
-export function firstCursor(map: BattleMap): BoardCursor {
+export const firstCursor = (map: BattleMap): BoardCursor => {
   return { tile: middleTile(map), shown: false }
 }
 
 /** The cursor's tile, or the middle tile when it's off the board (left over from a bigger board). */
-export function cursorTileOn(map: BattleMap, tile: Tile): Tile {
+export const cursorTileOn = (map: BattleMap, tile: Tile): Tile => {
   return isInside(map, tile) ? tile : middleTile(map)
 }
 
 /** The cursor's tile one step that way, or the same tile when that step would leave the board. */
-export function cursorStep(tile: Tile, direction: Direction, map: BattleMap): Tile {
+export const cursorStep = (tile: Tile, direction: Direction, map: BattleMap): Tile => {
   const next = stepToward(tile, direction)
   return isInside(map, next) ? next : tile
 }
@@ -52,7 +52,7 @@ export function cursorStep(tile: Tile, direction: Direction, map: BattleMap): Ti
  * False on an empty tile or an adventurer who's done: there Enter picks the first adventurer who
  * can still move instead, as it always has.
  */
-export function confirmsByClick(battle: Battle, tile: Tile): boolean {
+export const confirmsByClick = (battle: Battle, tile: Tile): boolean => {
   const here = unitOnTile(battle, tile)
   if (!here) return false
   if (here.side === 'enemy' || isStructure(here)) return true
@@ -64,7 +64,7 @@ export function confirmsByClick(battle: Battle, tile: Tile): boolean {
  * nobody is picked, the target while picking who a move is for, and nothing at any other step
  * or while the cursor is hidden. A tile left off a smaller board goes back to the middle.
  */
-export function shownCursorTile(mode: Mode, cursor: BoardCursor, map: BattleMap): Tile | null {
+export const shownCursorTile = (mode: Mode, cursor: BoardCursor, map: BattleMap): Tile | null => {
   if (!cursor.shown) return null
   if (mode.kind === 'targeting') return mode.hover ?? null
   if (mode.kind !== 'idle') return null

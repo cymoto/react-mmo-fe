@@ -23,7 +23,7 @@ import type { BattleUnit } from '../units'
  * After `attackerId` hit `defenderId`: the defender hits back if it has a counter attack
  * and may use it now (see canCounter). Otherwise the battle comes back as it was.
  */
-export function counterAttack(battle: Battle, attackerId: string, defenderId: string, dice: SeededDice): Battle {
+export const counterAttack = (battle: Battle, attackerId: string, defenderId: string, dice: SeededDice): Battle => {
   const attacker = findUnit(battle, attackerId)
   const defender = findUnit(battle, defenderId)
   if (!attacker || !defender || !canCounter(battle, defender, attacker)) return battle
@@ -31,7 +31,7 @@ export function counterAttack(battle: Battle, attackerId: string, defenderId: st
 }
 
 /** True if the defender may hit back now: it has a counter attack, both still stand, they're side by side, and it can hit the next tile. */
-export function canCounter(battle: Battle, defender: BattleUnit, attacker: BattleUnit): boolean {
+export const canCounter = (battle: Battle, defender: BattleUnit, attacker: BattleUnit): boolean => {
   return (
     battle.result === 'fighting' &&
     defender.counterAttack === true &&

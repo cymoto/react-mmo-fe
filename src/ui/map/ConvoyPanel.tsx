@@ -13,7 +13,7 @@ import { TroopCountIcons } from '../shared/TroopPicture'
 import { convoyOrigin } from './text/convoyText'
 import { CarriedAmounts } from './HeldAmounts'
 
-export function ConvoyPanel({ convoy, map, onClose }: { convoy: Convoy; map: WorldMap; onClose: () => void }) {
+export const ConvoyPanel = ({ convoy, map, onClose }: { convoy: Convoy; map: WorldMap; onClose: () => void }) => {
   return (
     <div className="away-notice convoy-panel" role="status">
       <div>
@@ -40,7 +40,7 @@ export function ConvoyPanel({ convoy, map, onClose }: { convoy: Convoy; map: Wor
 }
 
 /** When a convoy on the move left, and when it gets to the kingdom (and how long that is from now). */
-function TripTimes({ convoy, clock }: { convoy: Convoy; clock: number }) {
+const TripTimes = ({ convoy, clock }: { convoy: Convoy; clock: number }) => {
   return (
     <p className="shop-detail">
       Left at {clockTime(convoy.leftAt)}. Arrives at {clockTime(convoy.arrivesAt)} (in {formatDuration(secondsUntil(convoy.arrivesAt, clock))}).
@@ -49,12 +49,12 @@ function TripTimes({ convoy, clock }: { convoy: Convoy; clock: number }) {
 }
 
 /** When no convoy is on the road: when the next ones leave. */
-export function NextConvoys({ map }: { map: WorldMap }) {
+export const NextConvoys = ({ map }: { map: WorldMap }) => {
   if (map.convoys.length > 0) return <p className="shop-detail">Click a convoy to see what it carries and who rides with it.</p>
   return <p className="shop-detail">No convoys on the roads. The next ones leave in {formatDuration(secondsUntilNextConvoy(map.clock))}.</p>
 }
 
 /** A moment as the player's own clock time, like "3:00:00 PM". */
-function clockTime(moment: number): string {
+const clockTime = (moment: number): string => {
   return new Date(moment).toLocaleTimeString()
 }

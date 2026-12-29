@@ -10,22 +10,22 @@
 import { CONVOY_EVERY_MS } from '../../../config/map'
 
 /** Whole seconds from `now` until `moment`, rounded up, and never below 0 (a moment already past is 0). */
-export function secondsUntil(moment: number, now: number): number {
+export const secondsUntil = (moment: number, now: number): number => {
   return Math.max(0, Math.ceil((moment - now) / 1000))
 }
 
 /** Milliseconds until the next convoys leave their villages. They all leave together, every CONVOY_EVERY_MS. */
-export function msUntilNextConvoy(clock: number): number {
+export const msUntilNextConvoy = (clock: number): number => {
   return CONVOY_EVERY_MS - (clock % CONVOY_EVERY_MS)
 }
 
 /** The same as msUntilNextConvoy, in whole seconds (rounded up). */
-export function secondsUntilNextConvoy(clock: number): number {
+export const secondsUntilNextConvoy = (clock: number): number => {
   return Math.ceil(msUntilNextConvoy(clock) / 1000)
 }
 
 /** Milliseconds as a short clock-style countdown, like "42:07" (minutes, then two-digit seconds). */
-export function clockCountdown(ms: number): string {
+export const clockCountdown = (ms: number): string => {
   // A time already past (or not a number) is 0:00, never "-1:-1".
   const totalSeconds = ms > 0 ? Math.ceil(ms / 1000) : 0
   const minutes = Math.floor(totalSeconds / 60)

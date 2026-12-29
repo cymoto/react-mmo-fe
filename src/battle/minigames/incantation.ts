@@ -14,18 +14,18 @@ import type { Battle } from '../battleState'
 import type { SpellId } from '../magic/spells'
 
 /** The words this caster types to cast this spell right now. */
-export function incantationFor(battle: Battle, casterId: string, spell: SpellId): string[] {
+export const incantationFor = (battle: Battle, casterId: string, spell: SpellId): string[] => {
   const dice = new SeededDice(hashText(`${battle.turn}:${battle.nextSceneId}:${casterId}:${spell}`))
   return pickDifferent(INCANTATION_WORDS, WORDS_PER_CAST, dice)
 }
 
 /** How many letters an incantation has to type. The gaps between words don't count. */
-export function incantationLetters(words: readonly string[]): number {
+export const incantationLetters = (words: readonly string[]): number => {
   return words.join('').length
 }
 
 /** `count` different items from the list, in a random order (a partial shuffle). */
-function pickDifferent<T>(items: readonly T[], count: number, dice: SeededDice): T[] {
+const pickDifferent = <T>(items: readonly T[], count: number, dice: SeededDice): T[] => {
   const left = [...items]
   const picked: T[] = []
   while (picked.length < count && left.length > 0) {
@@ -39,7 +39,7 @@ function pickDifferent<T>(items: readonly T[], count: number, dice: SeededDice):
  * Turns text into a whole number, the same one every time for the same text
  * (the well-known "FNV-1a" hash). It's used as a seed for the dice above.
  */
-function hashText(text: string): number {
+const hashText = (text: string): number => {
   let hash = 0x811c9dc5
   for (let index = 0; index < text.length; index++) {
     hash = Math.imul(hash ^ text.charCodeAt(index), 0x01000193)

@@ -4,7 +4,7 @@
  */
 import type { Location, SharedRule, StoryEvent, StoryLibrary } from '../types'
 
-export function makeTestEvent(overrides: Partial<StoryEvent> = {}): StoryEvent {
+export const makeTestEvent = (overrides: Partial<StoryEvent> = {}): StoryEvent => {
   return {
     id: 'test_event',
     title: 'A test',
@@ -22,7 +22,7 @@ export function makeTestEvent(overrides: Partial<StoryEvent> = {}): StoryEvent {
   }
 }
 
-export function makeTestLocation(overrides: Partial<Location> = {}): Location {
+export const makeTestLocation = (overrides: Partial<Location> = {}): Location => {
   return {
     id: 'road',
     weight: 1,
@@ -32,7 +32,7 @@ export function makeTestLocation(overrides: Partial<Location> = {}): Location {
   }
 }
 
-export function makeTestLibrary(overrides: Partial<StoryLibrary> = {}): StoryLibrary {
+export const makeTestLibrary = (overrides: Partial<StoryLibrary> = {}): StoryLibrary => {
   const rules: SharedRule[] = []
   return {
     events: [makeTestEvent()],

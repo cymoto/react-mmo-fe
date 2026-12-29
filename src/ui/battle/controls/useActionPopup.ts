@@ -58,7 +58,7 @@ export interface PopupActions {
   previewMove: (move: Move | null) => void
 }
 
-export function useActionPopup(battle: Battle, unit: BattleUnit | undefined, actions: PopupActions): ActionPopupControls {
+export const useActionPopup = (battle: Battle, unit: BattleUnit | undefined, actions: PopupActions): ActionPopupControls => {
   // The cursor, kept with the unit it belongs to and the turn: a different unit, or a new turn, starts afresh.
   const [held, setHeld] = useState<{ unit: string; turn: number; cursor: MenuCursor } | null>(null)
   const items = unit ? mainItems(battle, unit) : []

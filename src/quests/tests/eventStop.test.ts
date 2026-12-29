@@ -20,7 +20,7 @@ const wolves = makeTestEvent({ id: 'wolves', title: 'Wolves' })
 const library = makeTestLibrary({ events: [fork, wolves] })
 
 /** A quest about to set up its first stop, for a game with Mira and Bram. */
-function questBeforeFirstStop(lib: StoryLibrary = library) {
+const questBeforeFirstStop = (lib: StoryLibrary = library) => {
   const state = gameWith([mira, bram], lib)
   return { state, quest: questAtTheGate(state, state.questOffers[0], ['a1', 'a2'], emptySupplies()) }
 }

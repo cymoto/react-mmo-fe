@@ -20,7 +20,7 @@ export interface ScreenBox {
 }
 
 /** The pointer at `pointer` (screen pixels), in target sizes from the spot of a target drawn in `box`, slid by `targetOffset`. */
-export function pointerAimPoint(pointer: { x: number; y: number }, box: ScreenBox, targetOffset: AimPoint): AimPoint {
+export const pointerAimPoint = (pointer: { x: number; y: number }, box: ScreenBox, targetOffset: AimPoint): AimPoint => {
   const size = box.width
   // The spot's middle: the box's middle, moved back by how far the target slid (in pixels).
   const spotX = box.left + box.width / 2 - targetOffset.x * size

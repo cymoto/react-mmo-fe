@@ -19,7 +19,7 @@ interface NavalSetupFormProps {
   onBack: () => void
 }
 
-export function NavalSetupForm({ setup, onChange, onPlay, onBack }: NavalSetupFormProps) {
+export const NavalSetupForm = ({ setup, onChange, onPlay, onBack }: NavalSetupFormProps) => {
   return (
     <article className="story-card playground">
       <h3>Naval battle</h3>
@@ -43,7 +43,7 @@ export function NavalSetupForm({ setup, onChange, onPlay, onBack }: NavalSetupFo
 }
 
 /** One side: how many ships, then a row per ship with its kind, riflemen and crew. */
-function FleetForm({ side, title, setup, onChange }: { side: NavalSide; title: string; setup: NavalSetup; onChange: (setup: NavalSetup) => void }) {
+const FleetForm = ({ side, title, setup, onChange }: { side: NavalSide; title: string; setup: NavalSetup; onChange: (setup: NavalSetup) => void }) => {
   const names = side === 'player' ? PLAYER_SHIP_NAMES : ENEMY_SHIP_NAMES
   return (
     <>
@@ -69,7 +69,7 @@ interface ShipRowProps {
 }
 
 /** One ship's name, kind, riflemen and crew. The steppers stop at what its kind holds. */
-function ShipRow({ side, name, plan, onSet }: ShipRowProps) {
+const ShipRow = ({ side, name, plan, onSet }: ShipRowProps) => {
   const limits = planLimits(plan, side)
   return (
     <li className="playground-row naval-setup-ship">
@@ -87,7 +87,7 @@ function ShipRow({ side, name, plan, onSet }: ShipRowProps) {
 }
 
 /** A drop-down of the kinds of ship that side sails. A <select> only holds text, so the picked text is turned back into a kind id. */
-function ShipKindPicker({ side, label, value, onPick }: { side: NavalSide; label: string; value: ShipKind; onPick: (kind: ShipKind) => void }) {
+const ShipKindPicker = ({ side, label, value, onPick }: { side: NavalSide; label: string; value: ShipKind; onPick: (kind: ShipKind) => void }) => {
   return (
     <select value={value} aria-label={label} onChange={(event) => onPick(event.target.value as ShipKind)}>
       {shipKindsFor(side).map((kind) => (

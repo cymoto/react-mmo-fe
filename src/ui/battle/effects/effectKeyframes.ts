@@ -12,7 +12,7 @@ import { angleOf, distance, type Point } from './effectSpots'
 
 
 /** The moving: through each point of the path, seen the whole time (fading at the end for a miss). */
-export function moveFrames(play: SpritePlay): Keyframe[] {
+export const moveFrames = (play: SpritePlay): Keyframe[] => {
   const path = play.path.length === 1 ? [play.path[0], play.path[0]] : play.path
   const [start, end] = [path[0], path[path.length - 1]]
   // A flipped sprite faces left, so it's turned by the angle of the same line pointing right.
@@ -36,7 +36,7 @@ export function moveFrames(play: SpritePlay): Keyframe[] {
 }
 
 /** Where a sprite sits and how it's turned: its middle (a beam: its left end) on the point. */
-export function transformAt(point: Point, degrees: number, play: Pick<SpritePlay, 'beam' | 'mirrored'>): string {
+export const transformAt = (point: Point, degrees: number, play: Pick<SpritePlay, 'beam' | 'mirrored'>): string => {
   // CSS applies these right to left: flip, turn, centre on the box's own middle (or left end), then move.
   // The box starts at the layer's top left, so moving it by the point's x and y puts it there.
   const centring = play.beam ? 'translate(0, -50%)' : 'translate(-50%, -50%)'
@@ -45,18 +45,18 @@ export function transformAt(point: Point, degrees: number, play: Pick<SpritePlay
 }
 
 /** When and how fast the sprite moves. */
-export function moveTiming(play: SpritePlay): KeyframeAnimationOptions {
+export const moveTiming = (play: SpritePlay): KeyframeAnimationOptions => {
   // fill 'none': before its delay and after its time the sprite goes back to its own style, which is hidden.
   return { delay: play.delayMs, duration: Math.max(1, play.durationMs), fill: 'none', easing: play.arc ? 'linear' : 'ease-in' }
 }
 
 /** The flip book: the sheet slides one frame to the left per step, from the first frame to past the last. */
-export function flipFrames(width: number, frames: number): Keyframe[] {
+export const flipFrames = (width: number, frames: number): Keyframe[] => {
   return [{ backgroundPosition: '0px 0px' }, { backgroundPosition: `${-width * frames}px 0px` }]
 }
 
 /** steps(n) jumps instead of sliding: frame 1, 2, 3, 4. Looping effects go round while they're seen; the rest play once. */
-export function flipTiming(play: SpritePlay, frames: number): KeyframeAnimationOptions {
+export const flipTiming = (play: SpritePlay, frames: number): KeyframeAnimationOptions => {
   const easing = `steps(${frames}, end)`
   if (play.loop) {
     const loopMs = FLYING_FRAME_MS * frames

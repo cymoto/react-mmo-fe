@@ -30,7 +30,7 @@ export interface CloudSave {
   signOut: () => void
 }
 
-export function useCloudSave(latestState: { current: GameState }, dispatch: (message: GameMessage) => void): CloudSave {
+export const useCloudSave = (latestState: { current: GameState }, dispatch: (message: GameMessage) => void): CloudSave => {
   const [account, setAccount] = useState<Account>(SIGNED_OUT)
   const [status, setStatus] = useState<CloudSave['status']>('checking')
   const [signInNote] = useState(readSignInNote)
@@ -54,12 +54,12 @@ export function useCloudSave(latestState: { current: GameState }, dispatch: (mes
  * Once, when the page opens: asks the Worker who's signed in, and if someone is, loads the
  * newer save. `cancelled` stops a slow answer from changing anything after the page has gone.
  */
-function useAccountCheck(
+const useAccountCheck = (
   latestState: { current: GameState },
   dispatch: (message: GameMessage) => void,
   setAccount: (account: Account) => void,
   setStatus: (status: CloudSave['status']) => void,
-): void {
+): void => {
   useEffect(() => {
     let cancelled = false
     fetchAccount()
@@ -77,7 +77,7 @@ function useAccountCheck(
 }
 
 /** Runs one sync as soon as syncing switches on (right after the page's sign-in check), so waiting gifts show up at once. */
-function useSyncOnceWhenOn(sync: (leaving: boolean) => void, on: boolean): void {
+const useSyncOnceWhenOn = (sync: (leaving: boolean) => void, on: boolean): void => {
   // A ref holds the newest sync function without making the effect run again on every redraw.
   const latestSync = useRef(sync)
   latestSync.current = sync
@@ -87,7 +87,7 @@ function useSyncOnceWhenOn(sync: (leaving: boolean) => void, on: boolean): void 
 }
 
 /** Plays the online save instead of this browser's when it was played later. */
-async function loadNewerSave(browser: GameState, dispatch: (message: GameMessage) => void): Promise<void> {
+const loadNewerSave = async (browser: GameState, dispatch: (message: GameMessage) => void): Promise<void> => {
   const online = await fetchOnlineSave()
   const newer = pickNewerSave(browser, online)
   if (newer && newer !== browser) {
@@ -97,7 +97,7 @@ async function loadNewerSave(browser: GameState, dispatch: (message: GameMessage
 }
 
 /** After Google sends the browser back, the address ends in ?signin=done or ?signin=error. Read it once and tidy the address. */
-function readSignInNote(): string | null {
+const readSignInNote = (): string | null => {
   const note = new URLSearchParams(window.location.search).get('signin')
   if (note) window.history.replaceState(null, '', window.location.pathname)
   return note

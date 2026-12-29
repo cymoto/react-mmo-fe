@@ -15,7 +15,7 @@ import type { BattleUnit } from '../units'
 const ROW_SHIFT = Math.floor((MAP_ROWS - 6) / 2)
 
 /** A starting spot: `y` is its row on the old 6-row layout, moved down to the middle of the grid. */
-function spot(x: number, y: number): Tile {
+const spot = (x: number, y: number): Tile => {
   return { x, y: y + ROW_SHIFT }
 }
 
@@ -72,6 +72,6 @@ const MINION_TILES: Tile[] = [
  * These enemy kinds as minions on the minions' starting tiles ("e1", "e2"...), at this
  * challenge rating. Extra ones past the last tile stay home. (The battle playground uses it too.)
  */
-export function minionsOnTiles(kinds: readonly string[], challengeRating?: number): BattleUnit[] {
+export const minionsOnTiles = (kinds: readonly string[], challengeRating?: number): BattleUnit[] => {
   return kinds.slice(0, MINION_TILES.length).map((kind, index) => enemyUnit(kind, `e${index + 1}`, MINION_TILES[index], challengeRating))
 }

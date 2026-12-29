@@ -28,7 +28,7 @@ export interface Highlights {
 }
 
 /** Every tile, row by row (left to right, then top to bottom), the order a CSS grid fills them in. */
-export function allTiles(cols: number, rows: number): Tile[] {
+export const allTiles = (cols: number, rows: number): Tile[] => {
   const tiles: Tile[] = []
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) tiles.push({ x, y })
   return tiles
@@ -39,7 +39,7 @@ export function allTiles(cols: number, rows: number): Tile[] {
  * is a wall too, but drawn as ice. Walls (ice and mountains) never get a highlight, since nothing
  * can stand or be aimed there.
  */
-export function tileClass(battle: Battle, highlights: Highlights, tile: Tile): string {
+export const tileClass = (battle: Battle, highlights: Highlights, tile: Tile): string => {
   if (isIce(battle, tile)) return 'tile tile-ice'
   // On a ship's deck (a boarding battle) the walls are masts.
   if (isWall(battle.map, tile)) return battle.map.deck ? 'tile tile-mast' : 'tile tile-mountain'
@@ -52,7 +52,7 @@ export function tileClass(battle: Battle, highlights: Highlights, tile: Tile): s
  * The extra class for a tile's ground: a ship's deck planks, a lake, a forest, a village wall or the
  * gateway under a gate door (" tile-lake"), or "" for plains.
  */
-function terrainClass(battle: Battle, tile: Tile): string {
+const terrainClass = (battle: Battle, tile: Tile): string => {
   if (battle.map.deck) return ' tile-deck'
   if (isLake(battle.map, tile)) return ' tile-lake'
   if (isForest(battle.map, tile)) return ' tile-forest'
@@ -62,7 +62,7 @@ function terrainClass(battle: Battle, tile: Tile): string {
 }
 
 /** True where a gate door stands, or stood before it was broken down (it's an open gateway then). */
-function isGateway(battle: Battle, tile: Tile): boolean {
+const isGateway = (battle: Battle, tile: Tile): boolean => {
   return battle.units.some((unit) => isDoor(unit) && sameTile(unit.tile, tile))
 }
 
@@ -71,7 +71,7 @@ function isGateway(battle: Battle, tile: Tile): boolean {
  * blue to walk to (with red over it, or red alone, where a ranged adventurer could shoot from the
  * tile they'd walk to), and a light red or green tint for the rest of a move's range.
  */
-export function highlightClass(battle: Battle, highlights: Highlights, tile: Tile): string | null {
+export const highlightClass = (battle: Battle, highlights: Highlights, tile: Tile): string | null => {
   const key = tileKey(tile)
   if (highlights.aimHits.has(key)) return 'tile-target'
   if (highlights.aimable.has(key)) return 'tile-aim'
@@ -85,6 +85,6 @@ export function highlightClass(battle: Battle, highlights: Highlights, tile: Til
 }
 
 /** The SVG points of the gold arrow: the middle of each tile on the path, like "1.5,2.5 2.5,2.5". */
-export function arrowPoints(path: Tile[]): string {
+export const arrowPoints = (path: Tile[]): string => {
   return path.map((tile) => `${tile.x + 0.5},${tile.y + 0.5}`).join(' ')
 }

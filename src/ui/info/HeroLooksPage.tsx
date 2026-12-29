@@ -15,7 +15,7 @@ import { classNames } from '../shared/classNames'
 /** What the gender buttons say. */
 const GENDER_NAMES: Record<HeroGender, string> = { male: 'Men', female: 'Women' }
 
-export function HeroLooksPage() {
+export const HeroLooksPage = () => {
   // The picked gender and skin tone. useState keeps them while the page is open.
   const [gender, setGender] = useState<HeroGender>('male')
   const [skin, setSkin] = useState<SkinTone>('pale')
@@ -29,7 +29,7 @@ export function HeroLooksPage() {
 }
 
 /** A row of buttons to pick one option; the picked one is lit teal. */
-function Choices<T extends string>({ label, options, current, nameOf, onPick }: { label: string; options: readonly T[]; current: T; nameOf: (id: T) => string; onPick: (id: T) => void }) {
+const Choices = <T extends string>({ label, options, current, nameOf, onPick }: { label: string; options: readonly T[]; current: T; nameOf: (id: T) => string; onPick: (id: T) => void }) => {
   return (
     <div className="button-row" role="group" aria-label={label}>
       {options.map((id) => (
@@ -42,7 +42,7 @@ function Choices<T extends string>({ label, options, current, nameOf, onPick }: 
 }
 
 /** The grid: a heading row of hair colors, then one row per hair style. */
-function LookGrid({ rows }: { rows: HeroLookRow[] }) {
+const LookGrid = ({ rows }: { rows: HeroLookRow[] }) => {
   return (
     <table className="hero-looks-grid">
       <thead>

@@ -14,7 +14,7 @@ interface Props {
   game: Game
 }
 
-export function LevelUpControls({ adventurer, game }: Props) {
+export const LevelUpControls = ({ adventurer, game }: Props) => {
   return (
     <div className="card-controls">
       <BuyPoint adventurer={adventurer} game={game} />
@@ -25,7 +25,7 @@ export function LevelUpControls({ adventurer, game }: Props) {
 }
 
 /** Pay for one more attribute point. The price goes up each time. */
-function BuyPoint({ adventurer, game }: Props) {
+const BuyPoint = ({ adventurer, game }: Props) => {
   const price = attributePointPrice(adventurer)
   const buy = () => game.send({ type: 'buyAttributePoint', adventurer: adventurer.id, player: LOCAL_PLAYER })
   return (
@@ -41,7 +41,7 @@ function BuyPoint({ adventurer, game }: Props) {
 }
 
 /** One "+" button per stat, shown only while there are attribute points to spend. */
-function SpendPoints({ adventurer, game }: Props) {
+const SpendPoints = ({ adventurer, game }: Props) => {
   if (adventurer.attributePoints === 0) return null
   const spend = (stat: string) =>
     game.send({ type: 'spendAttributePoint', adventurer: adventurer.id, stat, player: LOCAL_PLAYER })
@@ -63,7 +63,7 @@ function SpendPoints({ adventurer, game }: Props) {
 }
 
 /** Put stats back to how they started and get the added points back to spend again. */
-function Respec({ adventurer, game }: Props) {
+const Respec = ({ adventurer, game }: Props) => {
   const price = respecPrice(adventurer)
   const added = pointsAdded(adventurer)
   const respec = () => game.send({ type: 'respec', adventurer: adventurer.id, player: LOCAL_PLAYER })

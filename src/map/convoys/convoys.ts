@@ -43,29 +43,29 @@ export interface Convoy {
  * A convoy with this id leaving `village` at `leftAt` with `load` (and these
  * troops, none if left out), timed to arrive after the village's trip time.
  */
-export function newConvoy(id: string, village: Village, load: Resources, leftAt: number, troops: TroopCounts = noTroops()): Convoy {
+export const newConvoy = (id: string, village: Village, load: Resources, leftAt: number, troops: TroopCounts = noTroops()): Convoy => {
   const arrivesAt = leftAt + tripSeconds(village) * 1000
   const roadCheckAt = hasAnyTroops(troops) ? halfway(leftAt, arrivesAt) : null
   return { id, village: village.id, load, leftAt, arrivesAt, troops, roadCheckAt, frozenAt: null }
 }
 
 /** The moment halfway between two moments, in whole milliseconds. */
-function halfway(from: number, to: number): number {
+const halfway = (from: number, to: number): number => {
   return from + Math.floor((to - from) / 2)
 }
 
 /** True while an ambush holds the convoy where it is. */
-export function isFrozen(convoy: Convoy): boolean {
+export const isFrozen = (convoy: Convoy): boolean => {
   return convoy.frozenAt !== null
 }
 
 /** The convoy after raiders let it pass halfway along: it's safe for the rest of its trip. */
-export function passedRoadCheck(convoy: Convoy): Convoy {
+export const passedRoadCheck = (convoy: Convoy): Convoy => {
   return { ...convoy, roadCheckAt: null }
 }
 
 /** The convoy stopped on the road at `time` by an ambush. It's checked, so raiders won't try for it again. */
-export function frozen(convoy: Convoy, time: number): Convoy {
+export const frozen = (convoy: Convoy, time: number): Convoy => {
   return { ...convoy, frozenAt: time, roadCheckAt: null }
 }
 
@@ -74,7 +74,7 @@ export function frozen(convoy: Convoy, time: number): Convoy {
  * lost the time it stood still, so when it left and when it arrives both move
  * on by that much (and the cart carries on from where it stopped).
  */
-export function unfrozen(convoy: Convoy, time: number): Convoy {
+export const unfrozen = (convoy: Convoy, time: number): Convoy => {
   if (convoy.frozenAt === null) return convoy
   const heldFor = Math.max(0, time - convoy.frozenAt)
   return { ...convoy, leftAt: convoy.leftAt + heldFor, arrivesAt: convoy.arrivesAt + heldFor, frozenAt: null }
@@ -84,14 +84,14 @@ export function unfrozen(convoy: Convoy, time: number): Convoy {
  * How many seconds a convoy from this village takes to reach the kingdom.
  * Each stable there cuts the trip by a share (STABLE_TRIP_KEEP), down to CONVOY_MIN_TRIP_SECONDS.
  */
-export function tripSeconds(village: Village): number {
+export const tripSeconds = (village: Village): number => {
   // Each stable keeps only a share of the time, so two stables at 0.9 give 0.9 * 0.9 = 0.81 of the trip.
   const withStables = CONVOY_TRIP_SECONDS * STABLE_TRIP_KEEP ** village.buildings.stable
   return Math.max(CONVOY_MIN_TRIP_SECONDS, Math.round(withStables))
 }
 
 /** How far along its road a convoy is at this moment: 0 just leaving, 1 arrived. Screens use it to draw the cart. A frozen convoy stays where it stopped. */
-export function convoyProgress(convoy: Convoy, now: number): number {
+export const convoyProgress = (convoy: Convoy, now: number): number => {
   const timeOnRoad = (convoy.frozenAt ?? now) - convoy.leftAt
   const wholeTrip = convoy.arrivesAt - convoy.leftAt
   // A trip that takes no time is already there (and dividing by 0 would give NaN).

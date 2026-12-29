@@ -23,7 +23,7 @@ import { SPRITE_LAYOUT, spriteSheetUrl } from '../../art/sprites'
 /** How long one loop of an idle or walk row takes, in milliseconds (4 frames). */
 const LOOP_MS = 800
 
-export function SpriteFigure({ layers, row, once = false, durationMs = LOOP_MS }: { layers: SpriteLayer[]; row: string; once?: boolean; durationMs?: number }) {
+export const SpriteFigure = ({ layers, row, once = false, durationMs = LOOP_MS }: { layers: SpriteLayer[]; row: string; once?: boolean; durationMs?: number }) => {
   return (
     // The key names every layer, so when any layer changes (a new skin tone, other armor) the whole
     // figure is built again and every layer's animation starts together. Without it React would
@@ -38,17 +38,17 @@ export function SpriteFigure({ layers, row, once = false, durationMs = LOOP_MS }
 }
 
 /** One name for a whole stack of layers, like "body-male-tan|hair-bob-teal": it changes when any layer does. */
-export function figureKey(layers: readonly SpriteLayer[]): string {
+export const figureKey = (layers: readonly SpriteLayer[]): string => {
   return layers.map(layerKey).join('|')
 }
 
 /** One layer's name, like "heroArmor-plate-armor" or "heroArmor-plate-armor@sapphire". */
-function layerKey(layer: SpriteLayer): string {
+const layerKey = (layer: SpriteLayer): string => {
   return `${layer.kind}-${layer.id ?? ''}`
 }
 
 /** The sheet, cut to the row, and the animation's length and repeats. */
-function layerStyle(layer: SpriteLayer, row: string, once: boolean, durationMs: number): CSSProperties {
+const layerStyle = (layer: SpriteLayer, row: string, once: boolean, durationMs: number): CSSProperties => {
   const { size, positionY } = sheetCut(layer, row)
   return {
     backgroundImage: `url('${spriteSheetUrl(layer.kind, layer.id)}')`,
@@ -59,7 +59,7 @@ function layerStyle(layer: SpriteLayer, row: string, once: boolean, durationMs: 
 }
 
 /** How big the sheet is drawn (4 frames wide, one row tall per row) and how far down the row is. */
-function sheetCut(layer: SpriteLayer, row: string): { size: string; positionY: string } {
+const sheetCut = (layer: SpriteLayer, row: string): { size: string; positionY: string } => {
   // An enemy's rows can include extras for its special move (the dragon's "breathe", see rowsOf).
   const rows = rowsOf(SPRITE_LAYOUT, layer.kind, layer.id)
   // A row the sheet doesn't have (like an enemy asked to "walk") falls back to its first row (idle).
@@ -68,7 +68,7 @@ function sheetCut(layer: SpriteLayer, row: string): { size: string; positionY: s
 }
 
 /** How long one play of the row takes, and whether it plays once or loops. */
-function animationStyle(once: boolean, durationMs: number): CSSProperties {
+const animationStyle = (once: boolean, durationMs: number): CSSProperties => {
   return { animationDuration: `${durationMs}ms`, animationIterationCount: once ? 1 : 'infinite' }
 }
 
@@ -77,11 +77,11 @@ function animationStyle(once: boolean, durationMs: number): CSSProperties {
  * percentage, 0% lines up the top row and 100% the bottom one, so the rows in between are
  * spread evenly. A sheet with one row is always at 0%.
  */
-export function rowPositionY(rowIndex: number, rowCount: number): string {
+export const rowPositionY = (rowIndex: number, rowCount: number): string => {
   return rowCount > 1 ? `${(rowIndex / (rowCount - 1)) * 100}%` : '0%'
 }
 
 /** True when a sheet exists for this enemy kind (every kind has one; this guards against a new kind with no sheet yet). */
-export function hasEnemySheet(kind: string): boolean {
+export const hasEnemySheet = (kind: string): boolean => {
   return (SPRITE_LAYOUT.enemies as string[]).includes(kind)
 }

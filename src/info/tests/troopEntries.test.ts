@@ -3,7 +3,7 @@ import { TROOP_LEVEL_BONUS } from '../../config/troopStats'
 import { troopEntry, troopEntryId, troopNumbersText } from '../troopEntries'
 
 /** Reads one number out of a troop's numbers line, like the 30 in "HP 30 · Attack 8". */
-function numberIn(text: string, label: string): number {
+const numberIn = (text: string, label: string): number => {
   const match = text.match(new RegExp(`${label} (\\d+)`))
   if (!match) throw new Error(`no ${label} in "${text}"`)
   return Number(match[1])

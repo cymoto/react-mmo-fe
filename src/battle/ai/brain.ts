@@ -40,23 +40,23 @@ export interface AiBrain {
 }
 
 /** A new brain at the start of a battle. Sentries start out waiting; everyone else is ready to attack. */
-export function startingBrain(tags: AiTag[], archetype?: AiArchetypeId): AiBrain {
+export const startingBrain = (tags: AiTag[], archetype?: AiArchetypeId): AiBrain => {
   const mode = tags.includes('sentry') ? 'waiting' : 'attacking'
   return archetype ? { archetype, tags: [...tags], mode } : { tags: [...tags], mode }
 }
 
 /** The unit's brain, or a plain no-tag brain (which behaves like a brute) if it has none. */
-export function brainOf(unit: BattleUnit): AiBrain {
+export const brainOf = (unit: BattleUnit): AiBrain => {
   return unit.ai ?? { tags: [], mode: 'attacking' }
 }
 
 /** True if the unit's AI has this tag, like 'guardian'. A unit with no brain has no tags. */
-export function hasTag(unit: BattleUnit, tag: AiTag): boolean {
+export const hasTag = (unit: BattleUnit, tag: AiTag): boolean => {
   return brainOf(unit).tags.includes(tag)
 }
 
 /** For the unit popup: a "Behaves" line naming its archetype, or nothing for a unit with none. */
-export function behaviourLines(unit: BattleUnit): { label: string; value: string }[] {
+export const behaviourLines = (unit: BattleUnit): { label: string; value: string }[] => {
   const archetype = unit.ai?.archetype
   return archetype && isArchetypeId(archetype) ? [{ label: 'Behaves', value: archetypeName(archetype) }] : []
 }

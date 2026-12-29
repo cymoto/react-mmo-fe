@@ -28,7 +28,7 @@ import { withNothingStored, type Village } from '../villages'
 import { addMapLog, counted, findVillage, replaceVillage, type WorldMap } from '../worldMap'
 
 /** Everything that happens in one village when convoys are due to leave (see the top of this file). */
-export function convoyTimeIn(world: World, villageId: string, time: number, dice: SeededDice): World {
+export const convoyTimeIn = (world: World, villageId: string, time: number, dice: SeededDice): World => {
   // The order here is the order the dice are rolled in, so it must not change.
   const afterMood = maybeStartMood(world.map, villageId, time, dice)
   const afterCamp = maybeBanditsCamp(afterMood, villageId, dice)
@@ -37,14 +37,14 @@ export function convoyTimeIn(world: World, villageId: string, time: number, dice
 }
 
 /** The village with this id. Only called with ids taken from the map itself, so it's always there. */
-function villageOn(map: WorldMap, villageId: string): Village {
+const villageOn = (map: WorldMap, villageId: string): Village => {
   return findVillage(map, villageId)!
 }
 
 // --- 1. Festivals and sicknesses ---
 
 /** A village in no mood may get a festival or a sickness, with a line of news. */
-function maybeStartMood(map: WorldMap, villageId: string, time: number, dice: SeededDice): WorldMap {
+const maybeStartMood = (map: WorldMap, villageId: string, time: number, dice: SeededDice): WorldMap => {
   const village = villageOn(map, villageId)
   const kind = rollVillageEvent(village, dice)
   if (!kind) return map
@@ -54,7 +54,7 @@ function maybeStartMood(map: WorldMap, villageId: string, time: number, dice: Se
 // --- 2. Bandit camps ---
 
 /** Bandits may set up camp on the village's road, with a line of news. */
-function maybeBanditsCamp(map: WorldMap, villageId: string, dice: SeededDice): WorldMap {
+const maybeBanditsCamp = (map: WorldMap, villageId: string, dice: SeededDice): WorldMap => {
   const village = villageOn(map, villageId)
   if (!rollBanditCamp(village, dice)) return map
   return addMapLog(replaceVillage(map, { ...village, banditCamp: true }), `Bandits set up camp on the road to ${village.name}.`)
@@ -69,7 +69,7 @@ function maybeBanditsCamp(map: WorldMap, villageId: string, dice: SeededDice): W
  * - Not beaten off, with troops at home: a defense fight waits for the player.
  * - Not beaten off, with no troops: the raiders take everything it had stored.
  */
-function maybeRaidVillage(world: World, villageId: string, time: number, dice: SeededDice): World {
+const maybeRaidVillage = (world: World, villageId: string, time: number, dice: SeededDice): World => {
   const village = villageOn(world.map, villageId)
   if (isUnderAttack(world.fights, villageId)) return world
   if (!raidersCome(village, dice)) return world
@@ -82,29 +82,29 @@ function maybeRaidVillage(world: World, villageId: string, time: number, dice: S
  * True if raiders hit the village now. They only bother with a village that
  * has something to take, so an empty one rolls no dice; otherwise the dice are rolled once.
  */
-function raidersCome(village: Village, dice: SeededDice): boolean {
+const raidersCome = (village: Village, dice: SeededDice): boolean => {
   return !isEmpty(village.stored) && dice.next() < villageRaidChance(village)
 }
 
 /** True if the village's troops at home beat off the raid by themselves. Rolls the dice once (a village with no troops always loses that roll). */
-function troopsBeatThemOff(village: Village, dice: SeededDice): boolean {
+const troopsBeatThemOff = (village: Village, dice: SeededDice): boolean => {
   return dice.next() < defenseChance(village)
 }
 
 /** The village beat off a raid, with a line of news (troops at home did it, if there were any). */
-function raidBeaten(map: WorldMap, village: Village): WorldMap {
+const raidBeaten = (map: WorldMap, village: Village): WorldMap => {
   const who = hasAnyTroops(village.troops) ? `${village.name}'s troops` : village.name
   return counted(addMapLog(map, `${who} beat off a raid.`), 'raidsBeaten')
 }
 
 /** Raiders took everything the village had stored, with a line of news. */
-function storesTaken(map: WorldMap, village: Village): WorldMap {
+const storesTaken = (map: WorldMap, village: Village): WorldMap => {
   const emptied = replaceVillage(map, withNothingStored(village))
   return counted(addMapLog(emptied, `Raiders took everything ${village.name} had stored.`), 'raidsLost')
 }
 
 /** Raiders attack the village: its troops at home go to the walls, and a defense fight waits for the player. */
-function underAttack(world: World, village: Village, time: number, dice: SeededDice): World {
+const underAttack = (world: World, village: Village, time: number, dice: SeededDice): World => {
   const manned = replaceVillage(world.map, { ...village, troops: noTroops() })
   const map = addMapLog(manned, `Raiders attack ${village.name}! Its troops hold the walls and wait for your orders.`)
   const start: FightStart = { kind: 'defense', village: village.id, convoy: null, strength: defenseStrength(village), troops: village.troops }
@@ -119,7 +119,7 @@ function underAttack(world: World, village: Village, time: number, dice: SeededD
  * rides with it: as many of each troop as the escort asks for, or as many
  * as are at home if that's fewer. Rolls no dice.
  */
-function sendConvoy(world: World, villageId: string, time: number): World {
+const sendConvoy = (world: World, villageId: string, time: number): World => {
   const map = world.map
   const village = villageOn(map, villageId)
   if (isUnderAttack(world.fights, villageId)) return world

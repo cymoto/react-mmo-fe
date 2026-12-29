@@ -23,7 +23,7 @@ export const forHeroes = true
 // The same colours as its still picture (scripts/draw-armor-art.mjs).
 const LOOK = look('#a86a3c', '#5a3620', { gem: '#e2b848' })
 
-export function draw(canvas, pose, row, options = {}) {
+export const draw = (canvas, pose, row, options = {}) => {
   const { headCover = true } = options
   const tier = tierOf(options)
   drawSuit(canvas, pose, LOOK, {
@@ -37,7 +37,7 @@ export function draw(canvas, pose, row, options = {}) {
 }
 
 /** A strap from the front shoulder down to the back hip with metal studs, then the belt with its metal buckle (both in the tier's colour). */
-function strapAndBelt(canvas, pose, tier) {
+const strapAndBelt = (canvas, pose, tier) => {
   const b = pose.bob
   const metal = buckleIn(tier, LOOK.gem)
   canvas.line([28, 23 + b], [19, 32 + b], 2, LOOK.trim, { edge: false })

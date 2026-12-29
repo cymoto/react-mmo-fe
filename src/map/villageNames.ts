@@ -7,7 +7,7 @@ import { VILLAGE_NAME_ENDS, VILLAGE_NAME_STARTS } from '../config/map'
 import type { SeededDice } from '../core/random'
 
 /** `count` different names. A name that came up already is rolled again, so the dice may be rolled more than twice per name. */
-export function rollVillageNames(dice: SeededDice, count: number): string[] {
+export const rollVillageNames = (dice: SeededDice, count: number): string[] => {
   const names: string[] = []
   while (names.length < count) {
     // Two rolls per try: one for the start, one for the end.

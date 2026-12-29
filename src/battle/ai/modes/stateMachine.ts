@@ -36,6 +36,73 @@ export interface ModeRule {
   applies: (battle: Battle, unit: BattleUnit) => boolean
 }
 
+// ---------------------------------------------------------------------------
+// When each rule applies
+// ---------------------------------------------------------------------------
+
+/** A coward runs once it's badly hurt. */
+const wantsToFlee = (unit: BattleUnit): boolean => {
+  return hasTag(unit, 'coward') && isHurtEnoughToFlee(unit)
+}
+
+/**
+ * A coward that heals by resting (the chaos siren) stops running once it's far enough away:
+ * badly hurt, but no adventurer within REST_SAFE_STEPS steps. It then stands still to heal.
+ */
+const wantsToRest = (battle: Battle, unit: BattleUnit): boolean => {
+  return unit.restHeals === true && wantsToFlee(unit) && stepsToNearestPlayer(battle, unit.tile) > REST_SAFE_STEPS
+}
+
+/** A guardian holds a narrow gap when there's one worth holding (see chokepoints.ts). */
+const hasGapToHold = (battle: Battle, unit: BattleUnit): boolean => {
+  return hasTag(unit, 'guardian') && chokepointToHold(battle, unit) !== null
+}
+
+/** A guardian guards in the open when it has frail or ranged allies to look after. */
+const hasAlliesToGuard = (battle: Battle, unit: BattleUnit): boolean => {
+  return hasTag(unit, 'guardian') && protectedAllies(battle, unit).length > 0
+}
+
+/** A ranged skirmisher backs off when an adventurer gets too close. */
+const wantsToBackOff = (battle: Battle, unit: BattleUnit): boolean => {
+  return hasTag(unit, 'skirmisher') && isRanged(unit) && isCrowded(battle, unit)
+}
+
+/** True when an adventurer is within KITE_WHEN_HERO_WITHIN tiles (right next to it, by default). */
+const isCrowded = (battle: Battle, unit: BattleUnit): boolean => {
+  return livingPlayers(battle).some((player) => distance(player.tile, unit.tile) <= KITE_WHEN_HERO_WITHIN)
+}
+
+/** True once the unit is down to FLEE_AT_HP_SHARE of its max HP (a third, by default) or less. */
+const isHurtEnoughToFlee = (unit: BattleUnit): boolean => {
+  return unit.hp <= unit.maxHp * FLEE_AT_HP_SHARE
+}
+
+// ---------------------------------------------------------------------------
+// Sentries
+// ---------------------------------------------------------------------------
+
+/** True for a sentry that was waiting last turn and has nothing to wake it up yet. */
+const isStillAsleep = (battle: Battle, unit: BattleUnit): boolean => {
+  return brainOf(unit).mode === 'waiting' && !shouldWakeUp(battle, unit)
+}
+
+/** A sentry wakes up when it's been hurt or an adventurer walks within SENTRY_WAKE_STEPS steps. */
+const shouldWakeUp = (battle: Battle, unit: BattleUnit): boolean => {
+  return isHurt(unit) || isPlayerWithinWakeSteps(battle, unit)
+}
+
+/** True if the unit has lost any HP. */
+const isHurt = (unit: BattleUnit): boolean => {
+  return unit.hp < unit.maxHp
+}
+
+/** True if some adventurer is within SENTRY_WAKE_STEPS steps of the unit, walking around walls. */
+const isPlayerWithinWakeSteps = (battle: Battle, unit: BattleUnit): boolean => {
+  const stepsFromSentry = stepCounter(battle, unit.tile)
+  return livingPlayers(battle).some((player) => stepsFromSentry(player.tile) <= SENTRY_WAKE_STEPS)
+}
+
 export const MODE_RULES: ModeRule[] = [
   // A sentry that was waiting last turn keeps waiting until someone comes near or it gets hurt.
   { mode: 'waiting', priority: 120, applies: (battle, unit) => isStillAsleep(battle, unit) },
@@ -52,78 +119,11 @@ export const MODE_RULES: ModeRule[] = [
 ]
 
 /** The mode this enemy acts in this turn. */
-export function nextMode(battle: Battle, unit: BattleUnit): AiMode {
+export const nextMode = (battle: Battle, unit: BattleUnit): AiMode => {
   return rulesHighestPriorityFirst().find((rule) => rule.applies(battle, unit))!.mode
 }
 
 /** A copy of MODE_RULES sorted from the highest priority down. (Sorting is stable, so equal priorities keep their list order.) */
-function rulesHighestPriorityFirst(): ModeRule[] {
+const rulesHighestPriorityFirst = (): ModeRule[] => {
   return [...MODE_RULES].sort((a, b) => b.priority - a.priority)
-}
-
-// ---------------------------------------------------------------------------
-// When each rule applies
-// ---------------------------------------------------------------------------
-
-/** A coward runs once it's badly hurt. */
-function wantsToFlee(unit: BattleUnit): boolean {
-  return hasTag(unit, 'coward') && isHurtEnoughToFlee(unit)
-}
-
-/**
- * A coward that heals by resting (the chaos siren) stops running once it's far enough away:
- * badly hurt, but no adventurer within REST_SAFE_STEPS steps. It then stands still to heal.
- */
-function wantsToRest(battle: Battle, unit: BattleUnit): boolean {
-  return unit.restHeals === true && wantsToFlee(unit) && stepsToNearestPlayer(battle, unit.tile) > REST_SAFE_STEPS
-}
-
-/** A guardian holds a narrow gap when there's one worth holding (see chokepoints.ts). */
-function hasGapToHold(battle: Battle, unit: BattleUnit): boolean {
-  return hasTag(unit, 'guardian') && chokepointToHold(battle, unit) !== null
-}
-
-/** A guardian guards in the open when it has frail or ranged allies to look after. */
-function hasAlliesToGuard(battle: Battle, unit: BattleUnit): boolean {
-  return hasTag(unit, 'guardian') && protectedAllies(battle, unit).length > 0
-}
-
-/** A ranged skirmisher backs off when an adventurer gets too close. */
-function wantsToBackOff(battle: Battle, unit: BattleUnit): boolean {
-  return hasTag(unit, 'skirmisher') && isRanged(unit) && isCrowded(battle, unit)
-}
-
-/** True when an adventurer is within KITE_WHEN_HERO_WITHIN tiles (right next to it, by default). */
-function isCrowded(battle: Battle, unit: BattleUnit): boolean {
-  return livingPlayers(battle).some((player) => distance(player.tile, unit.tile) <= KITE_WHEN_HERO_WITHIN)
-}
-
-/** True once the unit is down to FLEE_AT_HP_SHARE of its max HP (a third, by default) or less. */
-function isHurtEnoughToFlee(unit: BattleUnit): boolean {
-  return unit.hp <= unit.maxHp * FLEE_AT_HP_SHARE
-}
-
-// ---------------------------------------------------------------------------
-// Sentries
-// ---------------------------------------------------------------------------
-
-/** True for a sentry that was waiting last turn and has nothing to wake it up yet. */
-function isStillAsleep(battle: Battle, unit: BattleUnit): boolean {
-  return brainOf(unit).mode === 'waiting' && !shouldWakeUp(battle, unit)
-}
-
-/** A sentry wakes up when it's been hurt or an adventurer walks within SENTRY_WAKE_STEPS steps. */
-function shouldWakeUp(battle: Battle, unit: BattleUnit): boolean {
-  return isHurt(unit) || isPlayerWithinWakeSteps(battle, unit)
-}
-
-/** True if the unit has lost any HP. */
-function isHurt(unit: BattleUnit): boolean {
-  return unit.hp < unit.maxHp
-}
-
-/** True if some adventurer is within SENTRY_WAKE_STEPS steps of the unit, walking around walls. */
-function isPlayerWithinWakeSteps(battle: Battle, unit: BattleUnit): boolean {
-  const stepsFromSentry = stepCounter(battle, unit.tile)
-  return livingPlayers(battle).some((player) => stepsFromSentry(player.tile) <= SENTRY_WAKE_STEPS)
 }

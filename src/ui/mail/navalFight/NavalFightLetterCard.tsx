@@ -13,7 +13,7 @@ import { CarriedAmounts } from '../../map/HeldAmounts'
 import type { Game } from '../../useGame'
 import { pirateFleetText } from './navalFightText'
 
-export function NavalFightLetterCard({ letter, game }: { letter: NavalFightLetter; game: Game }) {
+export const NavalFightLetterCard = ({ letter, game }: { letter: NavalFightLetter; game: Game }) => {
   const { state, send } = game
   const fight = findNavalFight(state.port.fights, letter.fight)
   // A letter whose fight is gone would be cleared by the rules; draw nothing just in case.
@@ -36,7 +36,7 @@ export function NavalFightLetterCard({ letter, game }: { letter: NavalFightLette
 }
 
 /** A trip stopped at sea: its ships fight, and losing gives its cargo to the pirates. */
-function SeaFightStakes({ fight, game }: { fight: NavalFight; game: Game }) {
+const SeaFightStakes = ({ fight, game }: { fight: NavalFight; game: Game }) => {
   const trip = fight.trip === null ? undefined : findTrip(game.state.port.trips, fight.trip)
   if (!trip) return null
   return (
@@ -50,7 +50,7 @@ function SeaFightStakes({ fight, game }: { fight: NavalFight; game: Game }) {
 }
 
 /** A raid on the port: every ship in port and the wall cannons defend, and losing gives the stockpile to the pirates. */
-function RaidStakes({ game }: { game: Game }) {
+const RaidStakes = ({ game }: { game: Game }) => {
   const { ships, wallCannons, stockpile } = game.state.port
   // Every ship in port goes out to fight a raid (one with no hero has the default captain, see port/captains.ts).
   const defenders = ships.length

@@ -43,11 +43,11 @@ export interface QuickTimeCards {
 }
 
 /** A pending move only counts while the battle is on and the one doing it is still there, so a card can never get stuck. */
-function stillOn<Pending extends { unit: string }>(pending: Pending | null, battle: Battle): Pending | null {
+const stillOn = <Pending extends { unit: string }>(pending: Pending | null, battle: Battle): Pending | null => {
   return pending && battle.result === 'fighting' && findUnit(battle, pending.unit) ? pending : null
 }
 
-export function useQuickTimeCards(battle: Battle, send: SendBattleAction): QuickTimeCards {
+export const useQuickTimeCards = (battle: Battle, send: SendBattleAction): QuickTimeCards => {
   const [castChosen, setCasting] = useState<PendingCast | null>(null)
   const [shotChosen, setShot] = useState<PendingShot | null>(null)
   const [strikeChosen, setStrike] = useState<PendingStrike | null>(null)

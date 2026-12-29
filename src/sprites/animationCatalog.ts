@@ -72,7 +72,7 @@ export interface AnimationGroup {
 }
 
 /** Every animation, in the order the page shows them. */
-export function animationGroups(layout: CatalogLayout, names: NameLookup): AnimationGroup[] {
+export const animationGroups = (layout: CatalogLayout, names: NameLookup): AnimationGroup[] => {
   return [
     bodyGroup(layout),
     heroBodyGroup(layout),
@@ -90,45 +90,45 @@ export function animationGroups(layout: CatalogLayout, names: NameLookup): Anima
 // ---------------------------------------------------------------------------
 
 /** The Body heading: the plain body sheet. */
-function bodyGroup(layout: CatalogLayout): AnimationGroup {
+const bodyGroup = (layout: CatalogLayout): AnimationGroup => {
   return { id: 'body', title: 'Body', entries: [bodyEntry(layout)] }
 }
 
 /** The Hero bodies heading: one bald body per gender and skin tone (from src/config/heroLooks.ts). */
-function heroBodyGroup(layout: CatalogLayout): AnimationGroup {
+const heroBodyGroup = (layout: CatalogLayout): AnimationGroup => {
   const entries = HERO_GENDERS.flatMap((gender) => SKIN_TONE_IDS.map((skin) => heroBodyEntry(layout, gender, skin)))
   return { id: 'heroBodies', title: 'Hero bodies', entries }
 }
 
 /** The Hair heading: each style once, the nth style in the nth color (going round the colors). */
-function hairGroup(layout: CatalogLayout): AnimationGroup {
+const hairGroup = (layout: CatalogLayout): AnimationGroup => {
   const entries = HAIR_STYLE_IDS.map((style, index) => hairEntry(layout, style, HAIR_COLOR_IDS[index % HAIR_COLOR_IDS.length]))
   return { id: 'hair', title: 'Hair', entries }
 }
 
 /** The Hero armor heading: each armor drawn with no head cover (layout.json's "heroArmor"; none in older layouts). */
-function heroArmorGroup(layout: CatalogLayout, names: NameLookup): AnimationGroup {
+const heroArmorGroup = (layout: CatalogLayout, names: NameLookup): AnimationGroup => {
   return { id: 'heroArmor', title: 'Hero armor', entries: (layout.heroArmor ?? []).map((id) => heroArmorEntry(layout, id, names.gear(id))) }
 }
 
 /** The Armor heading: one entry per armor sheet. */
-function armorGroup(layout: CatalogLayout, names: NameLookup): AnimationGroup {
+const armorGroup = (layout: CatalogLayout, names: NameLookup): AnimationGroup => {
   return { id: 'armor', title: 'Armor', entries: layout.armor.map((id) => heroLayerEntry(layout, 'armor', id, names.gear(id))) }
 }
 
 /** The Weapons heading: one entry per weapon sheet. */
-function weaponGroup(layout: CatalogLayout, names: NameLookup): AnimationGroup {
+const weaponGroup = (layout: CatalogLayout, names: NameLookup): AnimationGroup => {
   const entries = layout.weapons.map(({ id, rows }) => withSmash(heroLayerEntry(layout, 'weapons', id, names.gear(id), rows), id))
   return { id: 'weapons', title: 'Weapons', entries }
 }
 
 /** The Enemies heading: one entry per enemy sheet. */
-function enemyGroup(layout: CatalogLayout, names: NameLookup): AnimationGroup {
+const enemyGroup = (layout: CatalogLayout, names: NameLookup): AnimationGroup => {
   return { id: 'enemies', title: 'Enemies', entries: layout.enemies.map((id) => enemyEntry(layout, id, names.enemy(id))) }
 }
 
 /** The Effects heading: one entry per effect sheet. */
-function effectGroup(layout: CatalogLayout, names: NameLookup): AnimationGroup {
+const effectGroup = (layout: CatalogLayout, names: NameLookup): AnimationGroup => {
   return { id: 'effects', title: 'Effects', entries: layout.effects.map((effect) => effectEntry(effect, names.effect(effect.id))) }
 }
 
@@ -137,7 +137,7 @@ function effectGroup(layout: CatalogLayout, names: NameLookup): AnimationGroup {
 // ---------------------------------------------------------------------------
 
 /** The bare troops' body, so the base animations can be seen with nothing on top. */
-function bodyEntry(layout: CatalogLayout): FigureAnimation {
+const bodyEntry = (layout: CatalogLayout): FigureAnimation => {
   return { type: 'figure', key: 'body', label: 'Body (troops and bandits)', layers: [{ kind: 'body' }], rows: layout.heroRows }
 }
 
@@ -145,14 +145,14 @@ function bodyEntry(layout: CatalogLayout): FigureAnimation {
 const GENDER_WORDS: Record<HeroGender, string> = { male: 'Man', female: 'Woman' }
 
 /** One bald hero body, like "Woman, tan skin". */
-function heroBodyEntry(layout: CatalogLayout, gender: HeroGender, skin: SkinTone): FigureAnimation {
+const heroBodyEntry = (layout: CatalogLayout, gender: HeroGender, skin: SkinTone): FigureAnimation => {
   const id = heroBodySheetId(gender, skin)
   const label = `${GENDER_WORDS[gender]}, ${SKIN_TONES[skin].name.toLowerCase()} skin`
   return { type: 'figure', key: `heroBodies-${id}`, label, layers: [{ kind: 'body', id }], rows: layout.heroRows }
 }
 
 /** One hair style in one color, on a body of the style's gender (default skin), like "Bob hair (teal)". */
-function hairEntry(layout: CatalogLayout, style: HairStyle, color: HairColor): FigureAnimation {
+const hairEntry = (layout: CatalogLayout, style: HairStyle, color: HairColor): FigureAnimation => {
   const body = heroBodySheetId(HAIR_STYLES[style].gender, DEFAULT_HERO_LOOK.skin)
   const label = `${HAIR_STYLES[style].name} hair (${HAIR_COLORS[color].name.toLowerCase()})`
   const layers: SpriteLayer[] = [{ kind: 'body', id: body }, { kind: 'hair', id: hairSheetId(style, color) }]
@@ -160,26 +160,26 @@ function hairEntry(layout: CatalogLayout, style: HairStyle, color: HairColor): F
 }
 
 /** One hero armor, worn by a hero in the default look (body, armor, hair), the way it looks in a battle. */
-function heroArmorEntry(layout: CatalogLayout, id: string, label: string): FigureAnimation {
+const heroArmorEntry = (layout: CatalogLayout, id: string, label: string): FigureAnimation => {
   return { type: 'figure', key: `heroArmor-${id}`, label, layers: heroLayers(DEFAULT_HERO_LOOK, id, null), rows: layout.heroRows }
 }
 
 /** One armor or weapon sheet, drawn over the body so it's seen the way it looks in a battle. `rows` defaults to every hero row. */
-function heroLayerEntry(layout: CatalogLayout, kind: 'armor' | 'weapons', id: string, label: string, rows = layout.heroRows): FigureAnimation {
+const heroLayerEntry = (layout: CatalogLayout, kind: 'armor' | 'weapons', id: string, label: string, rows = layout.heroRows): FigureAnimation => {
   return { type: 'figure', key: `${kind}-${id}`, label, layers: [{ kind: 'body' }, { kind, id }], rows }
 }
 
 /** Marks the entry of a weapon that smashes (see SMASH_WEAPONS in src/config/hammerSmash.ts); others are left as they are. */
-function withSmash(entry: FigureAnimation, weaponId: string): FigureAnimation {
+const withSmash = (entry: FigureAnimation, weaponId: string): FigureAnimation => {
   return SMASH_WEAPONS.includes(weaponId) ? { ...entry, smash: true } : entry
 }
 
 /** One enemy: its sheet is the whole figure, so it's a single layer. It plays every row its sheet has (the dragon's "breathe" too). */
-function enemyEntry(layout: CatalogLayout, id: string, label: string): FigureAnimation {
+const enemyEntry = (layout: CatalogLayout, id: string, label: string): FigureAnimation => {
   return { type: 'figure', key: `enemies-${id}`, label, layers: [{ kind: 'enemies', id }], rows: rowsOf(layout, 'enemies', id) }
 }
 
 /** One effect sheet. */
-function effectEntry(effect: EffectSheet, label: string): EffectAnimation {
+const effectEntry = (effect: EffectSheet, label: string): EffectAnimation => {
   return { type: 'effect', key: `effects-${effect.id}`, label, effect }
 }

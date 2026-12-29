@@ -59,26 +59,26 @@ export interface NavalFightResult {
 export type NavalFightStart = Pick<NavalFight, 'kind' | 'trip' | 'pirates'>
 
 /** The fight with this id, or undefined. */
-export function findNavalFight(fights: readonly NavalFight[], id: string): NavalFight | undefined {
+export const findNavalFight = (fights: readonly NavalFight[], id: string): NavalFight | undefined => {
   return fights.find((fight) => fight.id === id)
 }
 
 /** The fight whose battle is going on right now, or undefined. Only one naval battle runs at a time. */
-export function navalFightInBattle(fights: readonly NavalFight[]): NavalFight | undefined {
+export const navalFightInBattle = (fights: readonly NavalFight[]): NavalFight | undefined => {
   return fights.find((fight) => fight.battle !== null)
 }
 
 /** True while a raid on the port waits for the player (or its battle is on): no new raid comes, and the stockpile stays put. */
-export function raidWaiting(fights: readonly NavalFight[]): boolean {
+export const raidWaiting = (fights: readonly NavalFight[]): boolean => {
   return fights.some((fight) => fight.kind === 'portRaid')
 }
 
 /** The list with this fight swapped for a changed copy (matched by id). */
-export function replaceNavalFight(fights: readonly NavalFight[], changed: NavalFight): NavalFight[] {
+export const replaceNavalFight = (fights: readonly NavalFight[], changed: NavalFight): NavalFight[] => {
   return fights.map((fight) => (fight.id === changed.id ? changed : fight))
 }
 
 /** The list without the fight with this id. */
-export function withoutNavalFight(fights: readonly NavalFight[], id: string): NavalFight[] {
+export const withoutNavalFight = (fights: readonly NavalFight[], id: string): NavalFight[] => {
   return fights.filter((fight) => fight.id !== id)
 }

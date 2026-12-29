@@ -14,7 +14,7 @@
 export type SaveData = Record<string, unknown>
 
 /** True for a plain object like { version: 1 } (not null, not a number or text). */
-export function isRecord(data: unknown): data is SaveData {
+export const isRecord = (data: unknown): data is SaveData => {
   return typeof data === 'object' && data !== null
 }
 
@@ -23,7 +23,7 @@ export function isRecord(data: unknown): data is SaveData {
  * on the roster. Other items in the list stay as they are, and anything
  * that isn't a list at all passes through untouched.
  */
-export function eachRecord(list: unknown, change: (item: SaveData) => unknown): unknown {
+export const eachRecord = (list: unknown, change: (item: SaveData) => unknown): unknown => {
   if (!Array.isArray(list)) return list
   return list.map((item) => (isRecord(item) ? change(item) : item))
 }

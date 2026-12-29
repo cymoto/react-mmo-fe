@@ -32,17 +32,17 @@ import { isOnQuest } from '../quests/activeQuest'
 import { findPortShip, replacePortShip, withPortLog, type Port, type PortShip } from './port'
 
 /** True if a hero captains the ship (a ship with none sails with the default captain). */
-export function hasCaptain(ship: PortShip): boolean {
+export const hasCaptain = (ship: PortShip): boolean => {
   return ship.captain !== null && ship.captain !== undefined
 }
 
 /** Every ship the port has, wherever it is: in port, on a trade trip, or out fighting a raid. */
-function everyPortShip(port: Port): PortShip[] {
+const everyPortShip = (port: Port): PortShip[] => {
   return [...port.ships, ...port.trips.flatMap((trip) => trip.ships), ...port.fights.flatMap((fight) => fight.ships)]
 }
 
 /** The ship this hero captains, wherever it is, or undefined. */
-export function captainOf(port: Port, heroId: string): PortShip | undefined {
+export const captainOf = (port: Port, heroId: string): PortShip | undefined => {
   return everyPortShip(port).find((ship) => ship.captain === heroId)
 }
 
@@ -51,7 +51,7 @@ export function captainOf(port: Port, heroId: string): PortShip | undefined {
  * a pirate raid's battle. They can't go on a quest or be let go until it's back (otherwise the
  * ship would come back with a captain who isn't there).
  */
-export function isAtSea(state: GameState, heroId: string): boolean {
+export const isAtSea = (state: GameState, heroId: string): boolean => {
   const awayShips = [...state.port.trips.flatMap((trip) => trip.ships), ...state.port.fights.flatMap((fight) => fight.ships)]
   return awayShips.some((ship) => ship.captain === heroId)
 }
@@ -60,13 +60,13 @@ export function isAtSea(state: GameState, heroId: string): boolean {
  * Why this hero can't go on a quest because they captain a ship, like "Captain of the Gull",
  * or null when they captain no ship. The ship can be in port, on a trip or fighting a raid.
  */
-export function captainQuestBlock(state: GameState, heroId: string): string | null {
+export const captainQuestBlock = (state: GameState, heroId: string): string | null => {
   const ship = captainOf(state.port, heroId)
   return ship ? `Captain of the ${ship.name}` : null
 }
 
 /** True if the hero could be made a captain now: on the roster, not your own character, not on a quest, and not captaining a ship already. */
-export function canCaptain(state: GameState, heroId: string): boolean {
+export const canCaptain = (state: GameState, heroId: string): boolean => {
   if (!findAdventurer(state.adventurers, heroId) || isPlayerHero(state, heroId)) return false
   return !isOnQuest(state, heroId) && captainOf(state.port, heroId) === undefined
 }
@@ -75,7 +75,7 @@ export function canCaptain(state: GameState, heroId: string): boolean {
  * Makes a hero the captain of a ship in port, or (hero null) leaves it with none.
  * Refused without a Shipyard, for a ship not in port, or a hero who can't captain (see canCaptain).
  */
-export function assignCaptain(state: GameState, action: AssignCaptainAction): GameState {
+export const assignCaptain = (state: GameState, action: AssignCaptainAction): GameState => {
   const port = state.port
   const ship = findPortShip(port, action.ship)
   if (!port.buildings.shipyard || !ship) return state
@@ -90,13 +90,13 @@ export function assignCaptain(state: GameState, action: AssignCaptainAction): Ga
  * True if the ship can sail on a trade trip as far as its captain goes: with no hero it sails
  * with the default captain; a hero captain must be on the roster and not away on a quest.
  */
-export function captainCanSail(state: GameState, ship: PortShip): boolean {
+export const captainCanSail = (state: GameState, ship: PortShip): boolean => {
   if (!hasCaptain(ship)) return true
   return findAdventurer(state.adventurers, ship.captain!) !== undefined && !isOnQuest(state, ship.captain!)
 }
 
 /** The port with this hero taken off any ship in port (they're leaving the roster). */
-export function withoutCaptain(port: Port, heroId: string): Port {
+export const withoutCaptain = (port: Port, heroId: string): Port => {
   return { ...port, ships: port.ships.map((ship) => (ship.captain === heroId ? { ...ship, captain: null } : ship)) }
 }
 
@@ -104,12 +104,12 @@ export function withoutCaptain(port: Port, heroId: string): Port {
  * The ships ready for a sea battle: each with its captain's battle unit (the hero at full HP),
  * or the default captain when it has no hero or the hero is no longer on the roster.
  */
-export function withCaptainUnits(state: GameState, ships: readonly PortShip[]): FleetShip[] {
+export const withCaptainUnits = (state: GameState, ships: readonly PortShip[]): FleetShip[] => {
   return ships.map((ship) => ({ ...ship, captainUnit: captainUnitOf(state, ship) }))
 }
 
 /** The ship's captain as a battle unit: its hero's, or else the default captain's. */
-function captainUnitOf(state: GameState, ship: PortShip) {
+const captainUnitOf = (state: GameState, ship: PortShip) => {
   const hero = ship.captain ? findAdventurer(state.adventurers, ship.captain) : undefined
   return hero ? heroCaptainUnit(hero) : defaultCaptainUnit(ship.id)
 }

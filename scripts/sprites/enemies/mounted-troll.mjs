@@ -56,7 +56,7 @@ const SMASH = [
 
 export const rows = { idle: IDLE, attack: SMASH }
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   const b = pose.bob
   // Far side first: the beast's far legs, a shade darker.
   pillarLeg(canvas, [9, 33 + b], 45, FAR_HIDE)
@@ -75,14 +75,14 @@ export function draw(canvas, pose) {
 // ---------------------------------------------------------------------------
 
 /** A thick, straight leg like a pillar, from the body down to a round foot with pale toenails. */
-function pillarLeg(canvas, [x, top], footY, hide) {
+const pillarLeg = (canvas, [x, top], footY, hide) => {
   canvas.rect(x - 3, top, x + 3, footY - 1, hide)
   canvas.rect(x - 3, footY - 1, x + 3, footY, material(tint(hide.base, -0.15)))
   canvas.dots([[x - 2, footY], [x, footY], [x + 2, footY]], NAIL)
 }
 
 /** The big round body with a few wrinkles. */
-function beastBody(canvas, b) {
+const beastBody = (canvas, b) => {
   canvas.ellipse(21, 29 + b, 16, 9, HIDE)
   for (const [x, y] of [[9, 31], [11, 33], [30, 34]]) canvas.dots([[x, y + b], [x + 1, y + b]], HIDE.shade)
 }
@@ -91,7 +91,7 @@ function beastBody(canvas, b) {
  * The head: a big round head with a small dark eye, a floppy ear, two tusks
  * curving forward and a long trunk that hangs down and curls (or lifts up).
  */
-function beastHead(canvas, [x, y], trunkUp) {
+const beastHead = (canvas, [x, y], trunkUp) => {
   canvas.ellipse(x, y, 7, 7, HIDE)
   trunk(canvas, [x + 5, y + 3], trunkUp)
   for (const [dx, tusk] of [[-1, material(tint(TUSK.base, -0.2))], [0, TUSK]]) {
@@ -105,7 +105,7 @@ function beastHead(canvas, [x, y], trunkUp) {
 }
 
 /** The trunk: hanging down and curling at the tip, or lifted up and forward with its tip open. */
-function trunk(canvas, base, up) {
+const trunk = (canvas, base, up) => {
   const points = up
     ? [base, [base[0] + 3, base[1] - 4], [base[0] + 3, base[1] - 10], [base[0] + 1, base[1] - 12]]
     : [base, [base[0] + 3, base[1] + 6], [base[0] + 3, base[1] + 12], [base[0] + 1, base[1] + 14]]
@@ -115,7 +115,7 @@ function trunk(canvas, base, up) {
 }
 
 /** A red blanket over the beast's back and a wooden box on top, with gold corners and a little roof frame. */
-function howdah(canvas, b) {
+const howdah = (canvas, b) => {
   canvas.polygon([[9, 21 + b], [32, 21 + b], [31, 29 + b], [27, 27 + b], [21, 29 + b], [15, 27 + b], [10, 29 + b]], BLANKET)
   canvas.rect(9, 21 + b, 32, 21 + b, GOLD, { edge: false })
   canvas.rect(11, 15 + b, 30, 20 + b, WOOD)
@@ -129,7 +129,7 @@ function howdah(canvas, b) {
 // ---------------------------------------------------------------------------
 
 /** The troll from the belly up: the far arm on the box's rim, its body, the head and the club arm. */
-function troll(canvas, b, pose) {
+const troll = (canvas, b, pose) => {
   canvas.line([16, 11 + b], [13, 15 + b], 3.5, material(tint(TROLL.base, -0.18)))
   canvas.ellipse(21, 12 + b, 6.5, 5, TROLL)
   canvas.rect(14, 15 + b, 28, 16 + b, WOOD)
@@ -141,7 +141,7 @@ function troll(canvas, b, pose) {
 }
 
 /** A small troll head: a heavy dark brow, yellow eyes and two little tusks. */
-function trollHead(canvas, [x, y]) {
+const trollHead = (canvas, [x, y]) => {
   canvas.ellipse(x, y, 4.5, 4, TROLL)
   canvas.rect(x - 2, y - 1, x + 4, y - 1, BROW, { edge: false })
   canvas.dots([[x, y], [x + 3, y]], TROLL_EYE)
@@ -149,7 +149,7 @@ function trollHead(canvas, [x, y]) {
 }
 
 /** The thick club arm, its fist, and the club in it (behind the arm when raised, in front when not). */
-function clubArm(canvas, shoulder, hand, aim, raised) {
+const clubArm = (canvas, shoulder, hand, aim, raised) => {
   if (raised) club(canvas, hand, aim)
   canvas.line(shoulder, hand, 3.5, TROLL)
   canvas.ellipse(hand[0], hand[1], 2, 2, TROLL)
@@ -157,7 +157,7 @@ function clubArm(canvas, shoulder, hand, aim, raised) {
 }
 
 /** A wooden club, smaller than the club troll's: a leather grip and wood that gets fatter, with iron studs. */
-function club(canvas, hand, aim) {
+const club = (canvas, hand, aim) => {
   const { at } = weaponAxis(hand, aim)
   canvas.line(at(-2), at(1.5), 2, LEATHER)
   canvas.polygon([at(1.5, -1.5), at(7, -2.5), at(10, -3.5), at(11, 0), at(10, 3.5), at(7, 2.5), at(1.5, 1.5)], WOOD)
@@ -165,7 +165,7 @@ function club(canvas, hand, aim) {
 }
 
 /** Dust puffing out on both sides of the foot as it stamps down. */
-function stompDust(canvas, x) {
+const stompDust = (canvas, x) => {
   canvas.ellipse(x - 6, 45, 3, 2, DUST, { edge: false })
   canvas.ellipse(x + 6, 45, 3, 2, DUST, { edge: false })
   canvas.dots([[x - 9, 41], [x + 8, 40], [x - 5, 39], [x + 10, 43]], '#d6c8a8')

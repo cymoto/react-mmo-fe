@@ -74,7 +74,7 @@ const SMASH_HOLDS = [
   { dir: [0.8, 0.55], back: 10, behindHead: false, dust: true },
 ]
 
-export function draw(canvas, pose, row, options) {
+export const draw = (canvas, pose, row, options) => {
   const tier = tierOf(options)
   if (row === attackRow) return drawSmashBeat(canvas, pose, SMASH_HOLDS[POSES.swing.indexOf(pose)], tier)
   const { butt, hand, dir } = carriedGrip(pose)
@@ -87,7 +87,7 @@ export function draw(canvas, pose, row, options) {
  * One frame of the smash: the haft (wiped off the head when it's behind it),
  * then the head as far out as fits in the frame, then the swoosh or the dust.
  */
-function drawSmashBeat(canvas, pose, hold, tier) {
+const drawSmashBeat = (canvas, pose, hold, tier) => {
   const hand = pose.front
   const dir = unit(hold.dir)
   const head = along(hand, dir, headReachInFrame(hand, dir, HEAD_PAST_HAND))
@@ -101,18 +101,18 @@ function drawSmashBeat(canvas, pose, hold, tier) {
 }
 
 /** A point `t` pixels from `start` along the hammer, and `side` pixels across it. */
-function along(start, [dx, dy], t, side = 0) {
+const along = (start, [dx, dy], t, side = 0) => {
   return [start[0] + dx * t - dy * side, start[1] + dy * t + dx * side]
 }
 
 /** Carrying: one hand on the haft, which points the way the pose aims (down and forward). */
-function carriedGrip(pose) {
+const carriedGrip = (pose) => {
   const dir = unit(pose.aim)
   return { butt: along(pose.front, dir, -8), hand: pose.front, dir }
 }
 
 /** The thick haft from the butt to the head, with a leather grip round the hand. */
-function drawHaft(canvas, butt, hand, top, dir) {
+const drawHaft = (canvas, butt, hand, top, dir) => {
   canvas.line(butt, top, 3, WOOD)
   canvas.line(along(hand, dir, -3), along(hand, dir, 2), 3.4, LEATHER, { edge: false })
 }
@@ -122,7 +122,7 @@ function drawHaft(canvas, butt, hand, top, dir) {
  * (a little wider than the block) in the tier's colour, a gold band in the
  * middle, a shine, and on gem tiers a gem either side of the band.
  */
-function drawHead(canvas, head, dir, tier) {
+const drawHead = (canvas, head, dir, tier) => {
   const corner = (t, side) => along(head, dir, t, side)
   const a = HEAD_HALF_ALONG
   const w = HEAD_HALF_ACROSS
@@ -141,7 +141,7 @@ function drawHead(canvas, head, dir, tier) {
  * the hand is near the top, so a full-length weapon would poke out of the
  * frame and be cut off; this shortens it just enough for those frames.
  */
-function reachInFrame(start, dir, wanted, margin) {
+const reachInFrame = (start, dir, wanted, margin) => {
   const inside = ([x, y]) => x >= margin && y >= margin && x <= FRAME - 1 - margin && y <= FRAME - 1 - margin
   let t = wanted
   while (t > 4 && !inside(along(start, dir, t))) t -= 0.5
@@ -154,7 +154,7 @@ function reachInFrame(start, dir, wanted, margin) {
  * striking faces) still inside the frame. The smash frames hold the hammer
  * high or far forward, where a full-length haft would push the head out.
  */
-function headReachInFrame(hand, dir, wanted) {
+const headReachInFrame = (hand, dir, wanted) => {
   const inside = ([x, y]) => x >= 1 && y >= 1 && x <= FRAME - 2 && y <= FRAME - 3
   const fits = (head) => headCorners(head, dir).every(inside)
   let t = wanted
@@ -163,7 +163,7 @@ function headReachInFrame(hand, dir, wanted) {
 }
 
 /** The four outer corners of the head block, striking faces included. */
-function headCorners(head, dir) {
+const headCorners = (head, dir) => {
   const a = HEAD_HALF_ALONG + 1
   const w = HEAD_HALF_ACROSS + 0.5
   return [along(head, dir, -a, w), along(head, dir, a, w), along(head, dir, a, -w), along(head, dir, -a, -w)]
@@ -174,7 +174,7 @@ function headCorners(head, dir) {
  * behind the head: the hammer should look like it's behind the head too.
  * (The head's size matches scripts/sprites/body.mjs, like the lance's.)
  */
-function eraseOverHead(canvas, pose) {
+const eraseOverHead = (canvas, pose) => {
   const [hx, hy] = joints(pose).head
   for (let y = 0; y < FRAME; y++) {
     for (let x = 0; x < FRAME; x++) {
@@ -188,7 +188,7 @@ function eraseOverHead(canvas, pose) {
  * the hammer's head: the path it just came down, fast. They're left off the
  * hero's head, and off the frame's edge.
  */
-function drawSwoosh(canvas, pose) {
+const drawSwoosh = (canvas, pose) => {
   const [sx, sy] = joints(pose).frontShoulder
   const [hx, hy] = joints(pose).head
   const offHead = ([x, y]) => ((x - hx) / 9) ** 2 + ((y - hy) / 8.5) ** 2 > 1
@@ -203,12 +203,12 @@ function drawSwoosh(canvas, pose) {
 }
 
 /** The lowest corner of the head block: where it hits the ground. */
-function lowestCorner(head, dir) {
+const lowestCorner = (head, dir) => {
   return headCorners(head, dir).reduce((low, corner) => (corner[1] > low[1] ? corner : low))
 }
 
 /** A low puff of dust on the ground either side of where the head hits, and two chips flying up. */
-function drawDust(canvas, [cx, cy]) {
+const drawDust = (canvas, [cx, cy]) => {
   const x = Math.round(cx)
   const ground = Math.min(Math.round(cy), FRAME - 3)
   const puff = [-5, -4, -3, -2, 2, 3, 4].map((dx) => [x + dx, ground])

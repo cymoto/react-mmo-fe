@@ -49,7 +49,7 @@ const DARK_IRON = material('#5a6070')
 const SHIELD_WOOD = material('#8a5a34')
 const GOLD = material('#e2b848')
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   drawSkeleton(canvas, pose, {
     behind: (c) => pose.spearBehind && drawSpear(c, pose),
     onHead: (c, j) => drawHelmet(c, j.head),
@@ -62,7 +62,7 @@ export function draw(canvas, pose) {
 }
 
 /** A wooden shaft with an iron band, a red wrap and a leaf-shaped steel head. */
-function drawSpear(canvas, pose) {
+const drawSpear = (canvas, pose) => {
   const [dx, dy] = unit(pose.spearAim)
   const [hx, hy] = pose.back
   const at = (d) => [hx + dx * d, hy + dy * d]
@@ -76,21 +76,21 @@ function drawSpear(canvas, pose) {
 }
 
 /** A little white star where the spear point lands. */
-function drawGlint(canvas, [x, y]) {
+const drawGlint = (canvas, [x, y]) => {
   const cx = Math.min(Math.round(x), 46)
   const cy = Math.round(y)
   canvas.dots([[cx, cy - 2], [cx, cy - 3], [cx, cy + 2], [cx, cy + 3], [cx - 2, cy - 2], [cx - 2, cy + 2]], '#ffffff')
 }
 
 /** An iron helmet: a dome over the top of the skull with a darker rim and a shine. */
-function drawHelmet(canvas, [hx, hy]) {
+const drawHelmet = (canvas, [hx, hy]) => {
   canvas.polygon([[hx - 9, hy - 2], [hx - 7, hy - 7], [hx - 2, hy - 10], [hx + 3, hy - 10], [hx + 8, hy - 7], [hx + 9, hy - 2]], IRON)
   canvas.rect(hx - 9, hy - 3, hx + 9, hy - 2, DARK_IRON)
   canvas.dots([[hx - 3, hy - 8], [hx - 2, hy - 8]], '#ffffff')
 }
 
 /** A big round wooden shield seen a little from the side, with a gold band and an iron boss. */
-function drawShield(canvas, [x, y]) {
+const drawShield = (canvas, [x, y]) => {
   canvas.ellipse(x, y, 6, 8.5, SHIELD_WOOD)
   canvas.rect(x - 5, y - 1, x + 5, y, GOLD, { edge: false })
   canvas.ellipse(x + 1, y, 2, 2, IRON)

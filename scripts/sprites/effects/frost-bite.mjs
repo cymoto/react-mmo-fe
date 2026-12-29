@@ -9,7 +9,7 @@ export const id = 'frost-bite'
 export const frames = 4
 export const size = 32
 
-export function draw(canvas, frame) {
+export const draw = (canvas, frame) => {
   if (frame === 0) return fangs(canvas, 9, '#e0f2fe')
   if (frame === 1) {
     disc(canvas, C, C, 4, '#67e8f9')
@@ -24,7 +24,7 @@ export function draw(canvas, frame) {
 }
 
 /** Eight spikes of ice flying out from the bite, pale at the root and white at the tip. */
-function shards(canvas, reach) {
+const shards = (canvas, reach) => {
   for (let i = 0; i < 8; i++) {
     const angle = (i / 8) * Math.PI * 2 + Math.PI / 8
     const tip = [Math.round(C + Math.cos(angle) * reach), Math.round(C + Math.sin(angle) * reach)]

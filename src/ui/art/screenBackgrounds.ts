@@ -12,12 +12,12 @@
 import { artId, type ScreenName } from '../tabs/tabLayout'
 
 /** Where a hand-drawn background for this screen would be, like "/art/backgrounds/custom/inn.png". */
-export function customBackgroundUrl(screen: ScreenName): string {
+export const customBackgroundUrl = (screen: ScreenName): string => {
   return `/art/backgrounds/custom/${artId(screen)}.png`
 }
 
 /** The background to show behind this screen: the custom one if it's among `customFiles`, otherwise the drawn scene. */
-export function screenBackgroundUrl(screen: ScreenName, customFiles: ReadonlySet<string>): string {
+export const screenBackgroundUrl = (screen: ScreenName, customFiles: ReadonlySet<string>): string => {
   const custom = customBackgroundUrl(screen)
   return customFiles.has(custom) ? custom : `/art/backgrounds/${artId(screen)}.svg`
 }

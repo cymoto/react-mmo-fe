@@ -28,12 +28,12 @@ const BACKGROUNDS: Record<Terrain, string> = {
 const WEAPON_ROWS: Record<string, string> = Object.fromEntries(SPRITE_LAYOUT.weapons.map((weapon) => [weapon.id, weapon.row]))
 
 /** The card's background picture for the ground the fight happens on. */
-export function backgroundFor(terrain: Terrain): string {
+export const backgroundFor = (terrain: Terrain): string => {
   return BACKGROUNDS[terrain]
 }
 
 /** The animation row the one acting plays (like "swing", "shoot-bow" or "cast"), from what it did ("attacks", "casts Heal"). */
-export function actingRow(actor: BattleUnit, action: string): string {
+export const actingRow = (actor: BattleUnit, action: string): string => {
   return attackRowFor(actor, action, WEAPON_ROWS)
 }
 
@@ -43,7 +43,7 @@ export function actingRow(actor: BattleUnit, action: string): string {
  * isDrawnFacingRight), so one facing left on the left (attacking) or facing right on the right
  * (defending) gets turned round. A cart or door faces nobody, so it's never turned.
  */
-export function facesWrongWay(role: FighterRole, unit: BattleUnit): boolean {
+export const facesWrongWay = (role: FighterRole, unit: BattleUnit): boolean => {
   if (unit.structure) return false
   return role === 'attacker' ? !isDrawnFacingRight(unit) : isDrawnFacingRight(unit)
 }
@@ -52,12 +52,12 @@ export function facesWrongWay(role: FighterRole, unit: BattleUnit): boolean {
  * A fighter's classes: its side of the card, "fighter-in-place" when it stays put instead of
  * jumping, and "fighter-smash" when it smashes with a great hammer (its own motion, see hammerSmash.ts).
  */
-export function fighterClass(role: FighterRole, stayPut: boolean, smash = false): string {
+export const fighterClass = (role: FighterRole, stayPut: boolean, smash = false): string => {
   return `fighter fighter-${role}${stayPut ? ' fighter-in-place' : ''}${smash ? ' fighter-smash' : ''}`
 }
 
 /** The classes of a fighter's picture: "fighter-mirrored" is added when it has to be turned round (see facesWrongWay). */
-export function fighterBodyClass(role: FighterRole, unit: BattleUnit): string {
+export const fighterBodyClass = (role: FighterRole, unit: BattleUnit): string => {
   return facesWrongWay(role, unit) ? 'fighter-body fighter-mirrored' : 'fighter-body'
 }
 
@@ -66,7 +66,7 @@ export function fighterBodyClass(role: FighterRole, unit: BattleUnit): string {
  * longer in the battle is left out. Cast on yourself, nobody stands there: the caster's
  * own result shows under them on the left instead (see selfResult).
  */
-export function affectedUnits(battle: Battle, scene: FightScene): { unit: BattleUnit; result: SceneResult }[] {
+export const affectedUnits = (battle: Battle, scene: FightScene): { unit: BattleUnit; result: SceneResult }[] => {
   if (isSelfOnly(scene)) return []
   return scene.results.flatMap((result) => {
     const unit = findUnit(battle, result.unitId)
@@ -75,7 +75,7 @@ export function affectedUnits(battle: Battle, scene: FightScene): { unit: Battle
 }
 
 /** What happened to the one acting when they cast on themselves (shown under them), or null for any other scene. */
-export function selfResult(scene: FightScene): SceneResult | null {
+export const selfResult = (scene: FightScene): SceneResult | null => {
   return isSelfOnly(scene) ? scene.results[0] : null
 }
 
@@ -84,7 +84,7 @@ export function selfResult(scene: FightScene): SceneResult | null {
  * goes once, and the enemies still to act get fewer each time. (The log can't be used: it stops
  * growing once it holds LOG_LINES_KEPT lines.) Only called while a parry is waiting.
  */
-export function parryKey(battle: Battle): string {
+export const parryKey = (battle: Battle): string => {
   const { attackerId, targetId, enemiesLeft } = battle.parry!
   return `${battle.turn}-${attackerId}-${targetId}-${enemiesLeft.length}`
 }

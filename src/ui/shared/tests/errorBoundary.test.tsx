@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { ErrorBoundary, errorText } from '../ErrorBoundary'
 
 /** A boundary as React would leave it after a child threw `error`. */
-function caught(error: unknown, props: Partial<ConstructorParameters<typeof ErrorBoundary>[0]> = {}) {
+const caught = (error: unknown, props: Partial<ConstructorParameters<typeof ErrorBoundary>[0]> = {}) => {
   const boundary = new ErrorBoundary({ children: <p>fine</p>, ...props })
   boundary.state = ErrorBoundary.getDerivedStateFromError(error)
   return boundary

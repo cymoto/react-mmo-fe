@@ -42,7 +42,7 @@ const SPARK = '#d8b4fe'
 const STAFF_BELOW_HAND = 10
 const STAFF_ABOVE_HAND = 9
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   const j = joints(pose)
   drawSleeve(canvas, j.backShoulder, pose.back, ROBE_DARK)
   drawRobe(canvas, pose.bob)
@@ -57,36 +57,36 @@ export function draw(canvas, pose) {
 }
 
 /** The robe: wide at the hem, which drags on the ground, with two dark folds. */
-function drawRobe(canvas, bob) {
+const drawRobe = (canvas, bob) => {
   canvas.polygon([[19, 21 + bob], [29, 21 + bob], [33, 46], [15, 46]], ROBE)
   canvas.line([21, 30 + bob], [19, 45], 1, ROBE_DARK, { edge: false })
   canvas.line([27, 30 + bob], [29, 45], 1, ROBE_DARK, { edge: false })
 }
 
 /** A wide sleeve from the shoulder to the wrist, with a bony hand poking out. */
-function drawSleeve(canvas, shoulder, hand, cloth) {
+const drawSleeve = (canvas, shoulder, hand, cloth) => {
   canvas.line(shoulder, hand, 4.5, cloth)
   boneHand(canvas, hand, cloth === ROBE ? BONE : DARK_BONE)
 }
 
 /** The back of the hood, a bit bigger than the skull, so the skull sits inside it. */
-function drawHood(canvas, [hx, hy]) {
+const drawHood = (canvas, [hx, hy]) => {
   canvas.ellipse(hx - 1, hy - 1, 10, 9.5, ROBE)
 }
 
 /** The hood's front edge, drawn over the top and back of the skull so only the face shows. */
-function drawHoodRim(canvas, [hx, hy]) {
+const drawHoodRim = (canvas, [hx, hy]) => {
   canvas.polygon([[hx - 10, hy + 6], [hx - 10, hy - 3], [hx - 5, hy - 10], [hx + 3, hy - 10], [hx + 9, hy - 5], [hx + 5, hy - 5], [hx - 2, hy - 5], [hx - 4, hy + 1], [hx - 3, hy + 7]], ROBE)
 }
 
 /** A small bone skull hanging on its chest. */
-function drawPendant(canvas, bob) {
+const drawPendant = (canvas, bob) => {
   canvas.ellipse(25, 27 + bob, 2.5, 2.2, BONE, { edge: false })
   canvas.dots([[24, 27 + bob], [26, 27 + bob]], '#1b1f2a')
 }
 
 /** The dark staff with a little skull on top. Gives back where the top skull is, for the glow. */
-function drawStaff(canvas, pose) {
+const drawStaff = (canvas, pose) => {
   const [dx, dy] = unit(pose.staffAim)
   const [hx, hy] = pose.front
   const butt = [hx - dx * STAFF_BELOW_HAND, hy - dy * STAFF_BELOW_HAND]
@@ -100,12 +100,12 @@ function drawStaff(canvas, pose) {
 }
 
 /** A soft round glow behind the staff's skull. */
-function drawHalo(canvas, [x, y], radius, mat) {
+const drawHalo = (canvas, [x, y], radius, mat) => {
   canvas.ellipse(x, y - 1, radius, radius, mat, { edge: false, flat: true })
 }
 
 /** Sparks around the staff while the spell gathers, the bolt itself, or the last sparks fading. */
-function drawGlow(canvas, [x, y], glow) {
+const drawGlow = (canvas, [x, y], glow) => {
   const tx = Math.round(x)
   const ty = Math.round(y)
   if (glow === 1) canvas.dots([[tx - 4, ty - 4], [tx + 4, ty - 2]], SPARK)
@@ -115,7 +115,7 @@ function drawGlow(canvas, [x, y], glow) {
 }
 
 /** The spell let loose: a bright purple orb near the edge of the frame, with a trail back to the staff. */
-function drawBolt(canvas, [x, y]) {
+const drawBolt = (canvas, [x, y]) => {
   const orb = [44, y + 1]
   for (let tx = x + 3; tx < orb[0] - 2; tx += 2) canvas.dots([[tx, y + ((tx >> 1) % 2)]], SPARK)
   canvas.ellipse(orb[0], orb[1], 3, 3, PURPLE, { edge: false, flat: true })

@@ -23,7 +23,7 @@ export interface StatusInput {
 }
 
 /** One line telling the player what they can do right now. */
-export function statusLine(battle: Battle, controls: StatusInput): string {
+export const statusLine = (battle: Battle, controls: StatusInput): string => {
   if (battle.result === 'won') return 'Victory!'
   if (battle.result === 'lost') return 'Defeat.'
   if (battle.parry) return 'Parry! Press the arrows in order (arrow keys or WASD) before the bar runs out.'
@@ -45,7 +45,7 @@ export function statusLine(battle: Battle, controls: StatusInput): string {
 }
 
 /** What happened to one unit on a fight card, short enough to sit under its picture: "-5", "+8", "Dodged". */
-export function resultText(result: SceneResult): string {
+export const resultText = (result: SceneResult): string => {
   switch (result.change) {
     case 'hit':
       return `-${result.amount}`
@@ -65,27 +65,27 @@ export function resultText(result: SceneResult): string {
 }
 
 /** "1. Skeleton, 2. Skeleton archer, 3. The Bone Abbot": the living enemies in the order they act, matching the numbers on the board. */
-export function enemyTurnOrderText(battle: Battle): string {
+export const enemyTurnOrderText = (battle: Battle): string => {
   return enemyTurnOrder(battle)
     .map((id, index) => `${index + 1}. ${findUnit(battle, id)!.name}`)
     .join(', ')
 }
 
 /** The hover text over a unit on the board: "Bo: 12 / 20 HP", plus how long a Barrier lasts if one is up. */
-export function unitTitle(unit: BattleUnit): string {
+export const unitTitle = (unit: BattleUnit): string => {
   const barrier = hasBarrier(unit) ? `, Barrier for ${unit.barrierTurns} more turns` : ''
   return `${unit.name}: ${unit.hp} / ${unit.maxHp} HP${barrier}`
 }
 
 /** "Needs 1 arrows" when the party's supplies don't cover the move (shown when hovering its greyed-out button), else undefined. */
-export function supplyShortNote(battle: Battle, unit: BattleUnit, move: Move): string | undefined {
+export const supplyShortNote = (battle: Battle, unit: BattleUnit, move: Move): string | undefined => {
   const cost = supplyCost(unit, move)
   if (!cost || battle.supplies[cost.kind] >= cost.amount) return undefined
   return `Needs ${cost.amount} ${RESOURCE_LABELS[cost.kind].toLowerCase()}`
 }
 
 /** A spell's menu button: "Fireball (3 MP)" or "Heal (2 Divinity)". */
-export function spellButtonLabel(spell: SpellId): string {
+export const spellButtonLabel = (spell: SpellId): string => {
   const info = SPELLS[spell]
   return `${info.name} (${info.cost} ${info.pays === 'mp' ? 'MP' : 'Divinity'})`
 }

@@ -12,12 +12,12 @@ import { withOneMore, type Village } from '../../../map/villages'
 import { formatDuration } from '../../shared/text/formatDuration'
 
 /** The line for this building's card: only a stable has one. */
-export function buildingPreview(village: Village, kind: BuildingKind): string | null {
+export const buildingPreview = (village: Village, kind: BuildingKind): string | null => {
   return kind === 'stable' ? stablePreview(village) : null
 }
 
 /** Like "Convoy trip now: 1 hour 30 minutes. With one more: 1 hour 21 minutes." (or that it's already as fast as it gets). */
-function stablePreview(village: Village): string {
+const stablePreview = (village: Village): string => {
   const now = tripSeconds(village)
   const next = tripSeconds(withOneMore(village, 'stable'))
   const after = next < now ? `With one more: ${formatDuration(next)}.` : 'That’s as fast as convoys go.'

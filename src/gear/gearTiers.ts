@@ -35,23 +35,23 @@ const TIER_MARK = '@'
 // ---------------------------------------------------------------------------
 
 /** How many tiers above Copper this is: Copper 0, Bronze 1 ... Red diamond 18. */
-export function tierRank(tier: GearTierId): number {
+export const tierRank = (tier: GearTierId): number => {
   return GEAR_TIER_IDS.indexOf(tier)
 }
 
 /** The tier's name as it starts a line, like "Sapphire" or "Red diamond". */
-export function tierLabel(tier: GearTierId): string {
+export const tierLabel = (tier: GearTierId): string => {
   const name = MONEY_TIERS[tierRank(tier)].name
   return name.charAt(0).toUpperCase() + name.slice(1)
 }
 
 /** The tier's color (see GEAR_TIER_COLORS). */
-export function tierColorOf(tier: GearTierId): string {
+export const tierColorOf = (tier: GearTierId): string => {
   return GEAR_TIER_COLORS[tier]
 }
 
 /** True if the text is the id of a tier. Ids come in as plain text, so the rules check. */
-function isTierId(text: string): text is GearTierId {
+const isTierId = (text: string): text is GearTierId => {
   return (GEAR_TIER_IDS as readonly string[]).includes(text)
 }
 
@@ -60,7 +60,7 @@ function isTierId(text: string): text is GearTierId {
 // ---------------------------------------------------------------------------
 
 /** The id of an item in a tier: the plain id for Copper, else "id@tier". */
-export function tieredGearId(base: string, tier: GearTierId): string {
+export const tieredGearId = (base: string, tier: GearTierId): string => {
   return tier === 'copper' ? base : `${base}${TIER_MARK}${tier}`
 }
 
@@ -69,7 +69,7 @@ export function tieredGearId(base: string, tier: GearTierId): string {
  * plate armor in Sapphire, "plate-armor" is plate armor in Copper.
  * Null when the part after the @ isn't a tier.
  */
-export function splitTier(id: string): { base: string; tier: GearTierId } | null {
+export const splitTier = (id: string): { base: string; tier: GearTierId } | null => {
   const mark = id.indexOf(TIER_MARK)
   if (mark === -1) return { base: id, tier: 'copper' }
   const tier = id.slice(mark + 1)
@@ -81,12 +81,12 @@ export function splitTier(id: string): { base: string; tier: GearTierId } | null
  * by ("plate-armor@sapphire" is drawn with plate-armor's sheet). Text that isn't
  * a tiered id (a bandit's armor, a troop's outfit) comes back as it is.
  */
-export function baseIdOf(id: string): string {
+export const baseIdOf = (id: string): string => {
   return splitTier(id)?.base ?? id
 }
 
 /** The tiers an item comes in: all 19, except clubs, which only come in Copper. */
-export function tiersOf(base: string): readonly GearTierId[] {
+export const tiersOf = (base: string): readonly GearTierId[] => {
   return base.includes(COPPER_ONLY_WORD) ? ['copper'] : GEAR_TIER_IDS
 }
 
@@ -100,7 +100,7 @@ export function tiersOf(base: string): readonly GearTierId[] {
  * Copper price counted in the tier's own money. Copper gives back the very same
  * details, so Copper gear is exactly what it always was.
  */
-export function withTier(info: GearInfo, tier: GearTierId): GearInfo {
+export const withTier = (info: GearInfo, tier: GearTierId): GearInfo => {
   const steps = tierRank(tier)
   if (steps === 0) return info
   return {
@@ -113,20 +113,20 @@ export function withTier(info: GearInfo, tier: GearTierId): GearInfo {
 }
 
 /** Every bonus the item gives, each raised by `amount`. Kinds it doesn't give stay off. */
-function raisedBonus(bonus: GearInfo['bonus'], amount: number): GearInfo['bonus'] {
+const raisedBonus = (bonus: GearInfo['bonus'], amount: number): GearInfo['bonus'] => {
   const raised: GearInfo['bonus'] = {}
   for (const [kind, value] of Object.entries(bonus) as [BonusKind, number][]) raised[kind] = value + amount
   return raised
 }
 
 /** Every stat the item needs, each raised by `amount`. Stats it doesn't need stay unneeded. */
-function raisedNeeds(needs: StatNeeds, amount: number): StatNeeds {
+const raisedNeeds = (needs: StatNeeds, amount: number): StatNeeds => {
   const raised: StatNeeds = {}
   for (const [stat, value] of Object.entries(needs) as [keyof StatNeeds, number][]) raised[stat] = value + amount
   return raised
 }
 
 /** "Short sword" becomes "short sword", so it reads well after the tier's name. */
-function lowerFirst(text: string): string {
+const lowerFirst = (text: string): string => {
   return text.charAt(0).toLowerCase() + text.slice(1)
 }

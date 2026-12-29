@@ -41,35 +41,35 @@ export interface ShipLimits {
 }
 
 /** The kinds a side picks from: your port's ships for your fleet, the pirate ships for the enemy's. */
-export function shipKindsFor(side: NavalSide): ShipKind[] {
+export const shipKindsFor = (side: NavalSide): ShipKind[] => {
   return side === 'player' ? PLAYER_SHIP_KINDS : PIRATE_SHIP_KINDS
 }
 
 /** The plan's kind, or the side's default kind if it has none (or one that side doesn't sail). */
-export function planKind(plan: ShipPlan, side: NavalSide): ShipKind {
+export const planKind = (plan: ShipPlan, side: NavalSide): ShipKind => {
   return plan.kind && shipKindsFor(side).includes(plan.kind) ? plan.kind : DEFAULT_SHIP_KIND[side]
 }
 
 /** How many riflemen and crew the plan's kind of ship holds (the form's steppers stop there). */
-export function planLimits(plan: ShipPlan, side: NavalSide): ShipLimits {
+export const planLimits = (plan: ShipPlan, side: NavalSide): ShipLimits => {
   const info = SHIP_KINDS[planKind(plan, side)]
   return { riflemen: info.maxRiflemen, crew: info.maxCrew }
 }
 
 /** A whole number kept from min to max. */
-function clampWhole(value: number, min: number, max: number): number {
+const clampWhole = (value: number, min: number, max: number): number => {
   return Math.min(max, Math.max(min, Math.round(value) || 0))
 }
 
 /** The plan with a kind that side sails, and its men cut down to what that kind holds. */
-function keptInLimits(plan: ShipPlan, side: NavalSide): ShipPlan {
+const keptInLimits = (plan: ShipPlan, side: NavalSide): ShipPlan => {
   const kind = planKind(plan, side)
   const limits = planLimits({ ...plan, kind }, side)
   return { kind, riflemen: clampWhole(plan.riflemen, 0, limits.riflemen), crew: clampWhole(plan.crew, 0, limits.crew) }
 }
 
 /** A new ship for that side: its default kind, with the usual riflemen and crew (as many as the kind holds). */
-function defaultPlan(side: NavalSide): ShipPlan {
+const defaultPlan = (side: NavalSide): ShipPlan => {
   return keptInLimits({ riflemen: DEFAULT_RIFLEMEN, crew: DEFAULT_CREW }, side)
 }
 
@@ -79,7 +79,7 @@ export const defaultNavalSetup: NavalSetup = {
 }
 
 /** The setup with that side's fleet grown or shrunk to `count` ships (1 to MAX_SHIPS_PER_SIDE). Ships already set keep their men. */
-export function withShipCount(setup: NavalSetup, side: NavalSide, count: number): NavalSetup {
+export const withShipCount = (setup: NavalSetup, side: NavalSide, count: number): NavalSetup => {
   const wanted = clampWhole(count, 1, MAX_SHIPS_PER_SIDE)
   const fleet = setup[side].slice(0, wanted)
   while (fleet.length < wanted) fleet.push(defaultPlan(side))
@@ -90,13 +90,13 @@ export function withShipCount(setup: NavalSetup, side: NavalSide, count: number)
  * The setup with one ship's kind, riflemen or crew changed. The men are kept inside what its kind
  * holds, so a ship changed to a smaller kind loses the men that no longer fit.
  */
-export function withShipPlan(setup: NavalSetup, side: NavalSide, index: number, plan: ShipPlan): NavalSetup {
+export const withShipPlan = (setup: NavalSetup, side: NavalSide, index: number, plan: ShipPlan): NavalSetup => {
   const kept = keptInLimits(plan, side)
   return { ...setup, [side]: setup[side].map((old, at) => (at === index ? kept : old)) }
 }
 
 /** A new battle from the setup. The same seed always gives the same sea. */
-export function createNavalBattle(setup: NavalSetup, seed: number): NavalBattle {
+export const createNavalBattle = (setup: NavalSetup, seed: number): NavalBattle => {
   const dice = new SeededDice(seed)
   const sea = makeSea(dice)
   const ships = [...placeFleet(setup.player, 'player', 1, sea.rows), ...placeFleet(setup.enemy, 'enemy', sea.cols - 2, sea.rows)]
@@ -104,7 +104,7 @@ export function createNavalBattle(setup: NavalSetup, seed: number): NavalBattle 
 }
 
 /** One side's ships in a column, spread evenly down the sea, facing the other side. */
-function placeFleet(plans: ShipPlan[], side: NavalSide, column: number, rows: number): Ship[] {
+const placeFleet = (plans: ShipPlan[], side: NavalSide, column: number, rows: number): Ship[] => {
   const names = side === 'player' ? PLAYER_SHIP_NAMES : ENEMY_SHIP_NAMES
   return plans.map((plan, index) => {
     const id = `${side === 'player' ? 'p' : 'e'}${index + 1}`

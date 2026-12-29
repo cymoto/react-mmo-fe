@@ -5,7 +5,7 @@
 import type { Battle } from '../battleState'
 import type { BattleUnit } from '../units'
 
-export function makeTestBattle(units: BattleUnit[], overrides: Partial<Battle> = {}): Battle {
+export const makeTestBattle = (units: BattleUnit[], overrides: Partial<Battle> = {}): Battle => {
   return {
     map: { cols: 8, rows: 6, walls: [], lakes: [], forests: [] },
     units,

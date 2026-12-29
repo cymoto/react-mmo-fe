@@ -15,7 +15,7 @@ export type Ranking<T> = (a: T, b: T) => number
  * Compares two numbers for sorting, smaller first. Unlike `a - b`, it also
  * works when both are Infinity (Infinity - Infinity is NaN, which breaks sorting).
  */
-export function compareNumbers(a: number, b: number): number {
+export const compareNumbers = (a: number, b: number): number => {
   if (a === b) return 0
   return a < b ? -1 : 1
 }
@@ -26,7 +26,7 @@ export function compareNumbers(a: number, b: number): number {
  * comes before [1, 0]: the first number matters most, the next one only
  * breaks a tie.
  */
-export function compareScoreLists(a: number[], b: number[]): number {
+export const compareScoreLists = (a: number[], b: number[]): number => {
   for (let i = 0; i < a.length; i++) {
     if (a[i] !== b[i]) return a[i] - b[i]
   }
@@ -37,7 +37,7 @@ export function compareScoreLists(a: number[], b: number[]): number {
  * Chains rankings into one: use the first, and only on a tie the next one,
  * and so on. Like Java's `comparator.thenComparing(...)`.
  */
-export function inOrder<T>(rankings: Ranking<T>[]): Ranking<T> {
+export const inOrder = <T>(rankings: Ranking<T>[]): Ranking<T> => {
   return (a, b) => {
     for (const ranking of rankings) {
       const result = ranking(a, b)

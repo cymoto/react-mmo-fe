@@ -38,13 +38,13 @@ export interface SmashTimes {
 type Wielder = Pick<BattleUnit, 'weapon' | 'outfit'>
 
 /** True when this attack is a smash: a normal attack with a weapon that smashes (the great hammer). */
-export function playsSmash(actor: Wielder | undefined, action: string): boolean {
+export const playsSmash = (actor: Wielder | undefined, action: string): boolean => {
   const weapon = actor?.weapon ?? actor?.outfit?.weapon
   return action === 'attacks' && !!weapon && SMASH_WEAPONS.includes(baseIdOf(weapon))
 }
 
 /** The smash's beats added up, one after another. */
-export function smashTimes(timing = SMASH_TIMING): SmashTimes {
+export const smashTimes = (timing = SMASH_TIMING): SmashTimes => {
   const topMs = timing.windupMs
   const dropMs = topMs + timing.holdMs
   const impactMs = dropMs + timing.smashMs
@@ -56,12 +56,12 @@ export function smashTimes(timing = SMASH_TIMING): SmashTimes {
 }
 
 /** When the hit lands (the damage number shows, the effect plays): the impact for a smash, the hop's top for the rest. */
-export function hitAtMsFor(actor: Wielder | undefined, action: string): number {
+export const hitAtMsFor = (actor: Wielder | undefined, action: string): number => {
   return playsSmash(actor, action) ? smashTimes().impactMs : JUMP_AT_MS
 }
 
 /** How long a fight card stays up for this attack (normal fight speed): longer for a smash. */
-export function cardMsFor(actor: Wielder | undefined, action: string): number {
+export const cardMsFor = (actor: Wielder | undefined, action: string): number => {
   return playsSmash(actor, action) ? smashTimes().cardMs : SCENE_MS
 }
 
@@ -69,12 +69,12 @@ export function cardMsFor(actor: Wielder | undefined, action: string): number {
  * How far through the whole smash `ms` is, from 0 to 1 (a keyframe's offset). With every beat
  * dialled to 0 there's no time to share out, and 0 / 0 isn't a number (element.animate throws on that), so it's 0.
  */
-function shareOf(ms: number, totalMs: number): number {
+const shareOf = (ms: number, totalMs: number): number => {
   return totalMs > 0 ? ms / totalMs : 0
 }
 
 /** A CSS transform: shifted (in % of the fighter's own size) and turned (degrees) round its feet. */
-function pose(shiftX: number, shiftY: number, degrees: number): string {
+const pose = (shiftX: number, shiftY: number, degrees: number): string => {
   return `translate(${shiftX}%, ${shiftY}%) rotate(${degrees}deg)`
 }
 
@@ -83,7 +83,7 @@ function pose(shiftX: number, shiftY: number, degrees: number): string {
  * strains a touch further during the hold, lunges in and tips forward for the
  * drop, stays down, then steps back.
  */
-export function smashBodyKeyframes(times = smashTimes(), look = SMASH_POSE): Keyframe[] {
+export const smashBodyKeyframes = (times = smashTimes(), look = SMASH_POSE): Keyframe[] => {
   const at = (ms: number) => shareOf(ms, times.totalMs)
   const start = pose(0, 0, 0)
   const planted = pose(look.lungeShift, 0, look.smashDegrees)
@@ -105,7 +105,7 @@ export function smashBodyKeyframes(times = smashTimes(), look = SMASH_POSE): Key
  * for the drop, frame 4 from the impact on. "step-end" holds each frame until
  * the next keyframe instead of sliding between them.
  */
-export function smashFrameKeyframes(times = smashTimes()): Keyframe[] {
+export const smashFrameKeyframes = (times = smashTimes()): Keyframe[] => {
   const at = (ms: number) => shareOf(ms, times.totalMs)
   const column = (n: number) => `${Number(((n / 3) * 100).toFixed(3))}%`
   return [
@@ -121,7 +121,7 @@ export function smashFrameKeyframes(times = smashTimes()): Keyframe[] {
  * The card's shake when the hammer lands: jolts back and forth (and a little
  * up and down), each smaller than the last, then still. Played over SMASH_SHAKE.ms.
  */
-export function shakeKeyframes(shake = SMASH_SHAKE): Keyframe[] {
+export const shakeKeyframes = (shake = SMASH_SHAKE): Keyframe[] => {
   const still = { transform: 'translate(0px, 0px)' }
   const jolts = Array.from({ length: shake.jolts }, (_, i) => {
     const size = shake.px * (1 - i / shake.jolts)
@@ -132,6 +132,6 @@ export function shakeKeyframes(shake = SMASH_SHAKE): Keyframe[] {
 }
 
 /** Rounded to one decimal place, so the CSS stays short. */
-function round(value: number): number {
+const round = (value: number): number => {
   return Math.round(value * 10) / 10
 }

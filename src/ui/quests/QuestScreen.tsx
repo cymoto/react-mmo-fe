@@ -18,7 +18,7 @@ import type { Game } from '../useGame'
  * Otherwise it shows how the last quest went (once), the quests to pick from,
  * and the adventurers you can take along.
  */
-export function QuestScreen({ game }: { game: Game }) {
+export const QuestScreen = ({ game }: { game: Game }) => {
   const quest = game.state.activeQuest
   return (
     <section className="panel" aria-labelledby="quest-title">
@@ -32,7 +32,7 @@ export function QuestScreen({ game }: { game: Game }) {
  * The board between quests: how the last one went, who's going, the supplies they'll take, and the quests on offer.
  * Your own character always goes, so they're shown on their own and only the others can be picked.
  */
-function QuestBoard({ game }: { game: Game }) {
+const QuestBoard = ({ game }: { game: Game }) => {
   const { state } = game
   const you = playerHero(state)
   // Everyone but your own character is shown (you always go, on top of them).
@@ -70,7 +70,7 @@ function QuestBoard({ game }: { game: Game }) {
 }
 
 /** The kingdom's supplies, which the party takes with them (what's left comes back after). */
-function SuppliesToTake({ game }: { game: Game }) {
+const SuppliesToTake = ({ game }: { game: Game }) => {
   const { supplies } = game.state.map
   return (
     <p className="shop-detail kingdom-supplies">
@@ -81,7 +81,7 @@ function SuppliesToTake({ game }: { game: Game }) {
 }
 
 /** One quest on the board: its name, villain, stops and reward, and a Start button (greyed out until anyone is going). */
-function OfferCard({ offer, party, canStart, game }: { offer: QuestOffer; party: string[]; canStart: boolean; game: Game }) {
+const OfferCard = ({ offer, party, canStart, game }: { offer: QuestOffer; party: string[]; canStart: boolean; game: Game }) => {
   const start = () => game.send({ type: 'startQuest', offer: offer.id, party, player: LOCAL_PLAYER })
   return (
     // data-testid is a name for the smoke tests (see smoke/README.md).

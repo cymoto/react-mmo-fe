@@ -23,14 +23,14 @@ interface SeaSpot {
 }
 
 /** From the land playground: Naval battle, then Play, and waits for the sea. */
-export async function openNavalBattle(page: Page): Promise<void> {
+export const openNavalBattle = async (page: Page): Promise<void> => {
   await page.getByTestId('playground-naval').click()
   await page.getByTestId('naval-play').click()
   await expect(page.getByTestId('naval-turn')).toBeVisible()
 }
 
 /** Checks the sea: every picture loaded, and no ship drawn as its plain stand-in box (its picture failed). */
-export async function expectSeaDrawn(page: Page, where: string): Promise<void> {
+export const expectSeaDrawn = async (page: Page, where: string): Promise<void> => {
   await expect(page.getByTestId('sea-ship').first()).toBeVisible()
   await expectAllPicturesLoaded(page, where)
   // NavalArt.tsx swaps a picture that fails to load for a box with this class, so any here means missing art.
@@ -38,12 +38,12 @@ export async function expectSeaDrawn(page: Page, where: string): Promise<void> {
 }
 
 /** Waits until nothing is playing on the sea (data-busy="false"), so clicks work again. */
-export async function waitForSeaCalm(page: Page): Promise<void> {
+export const waitForSeaCalm = async (page: Page): Promise<void> => {
   await expect(page.getByTestId('naval-field')).toHaveAttribute('data-busy', 'false', { timeout: PLAYBACK_MS })
 }
 
 /** Presses End turn and waits for the enemy fleet's turn to play out. */
-export async function endSeaTurn(page: Page): Promise<void> {
+export const endSeaTurn = async (page: Page): Promise<void> => {
   const turn = Number(await page.getByTestId('naval-turn').getAttribute('data-turn'))
   await page.getByTestId('naval-end-turn').click()
   await expect(page.getByTestId('naval-turn')).toHaveAttribute('data-turn', String(turn + 1), { timeout: PLAYBACK_MS })
@@ -51,7 +51,7 @@ export async function endSeaTurn(page: Page): Promise<void> {
 }
 
 /** True once the fight on a ship's deck (a boarding battle) is showing. */
-async function onDeck(page: Page): Promise<boolean> {
+const onDeck = async (page: Page): Promise<boolean> => {
   return page.getByTestId('naval-deck-fight').isVisible()
 }
 
@@ -60,7 +60,7 @@ async function onDeck(page: Page): Promise<boolean> {
  * it once it's alongside. Stops as soon as a fight on deck shows (yours, or the pirates
  * boarding you, which is a boarding battle too). Fails if no boarding happens in time.
  */
-export async function sailUpAndBoard(page: Page): Promise<void> {
+export const sailUpAndBoard = async (page: Page): Promise<void> => {
   for (let turn = 0; turn < TURNS_TO_BOARD; turn++) {
     if (await onDeck(page)) return
     await sailFirstShipTowardEnemy(page)
@@ -72,7 +72,7 @@ export async function sailUpAndBoard(page: Page): Promise<void> {
 }
 
 /** Picks your first ship and sails it to the tile it can reach that's nearest an enemy ship. */
-async function sailFirstShipTowardEnemy(page: Page): Promise<void> {
+const sailFirstShipTowardEnemy = async (page: Page): Promise<void> => {
   const myShip = shipTiles(page, 'player').first()
   if ((await myShip.count()) === 0) return
   await myShip.click()
@@ -87,7 +87,7 @@ async function sailFirstShipTowardEnemy(page: Page): Promise<void> {
 }
 
 /** Presses Board in the action popup if it's open and can be pressed (and picks the first target if it asks). True once the fight on deck shows. */
-async function tryToBoard(page: Page): Promise<boolean> {
+const tryToBoard = async (page: Page): Promise<boolean> => {
   const board = page.getByTestId('ship-order-board')
   if (!(await board.isVisible()) || !(await board.isEnabled())) return false
   await board.click()
@@ -99,22 +99,22 @@ async function tryToBoard(page: Page): Promise<boolean> {
 }
 
 /** The sea tiles holding a ship of that side. */
-function shipTiles(page: Page, side: 'player' | 'enemy') {
+const shipTiles = (page: Page, side: 'player' | 'enemy') => {
   return page.locator(`[data-testid="sea-tile"]:has([data-testid="sea-ship"][data-side="${side}"])`)
 }
 
 /** The sea tile at that spot. */
-function seaTile(page: Page, spot: SeaSpot) {
+const seaTile = (page: Page, spot: SeaSpot) => {
   return page.locator(`[data-testid="sea-tile"][data-x="${spot.x}"][data-y="${spot.y}"]`)
 }
 
 /** Where every tile matching the CSS selector is. */
-async function spotsOf(page: Page, selector: string): Promise<SeaSpot[]> {
+const spotsOf = async (page: Page, selector: string): Promise<SeaSpot[]> => {
   return page.locator(selector).evaluateAll((tiles) => tiles.map((tile) => ({ x: Number(tile.getAttribute('data-x')), y: Number(tile.getAttribute('data-y')) })))
 }
 
 /** The spot among `from` with the shortest walk (steps along the grid) to any of `to`, or undefined if either list is empty. */
-export function nearestTo(from: SeaSpot[], to: SeaSpot[]): SeaSpot | undefined {
+export const nearestTo = (from: SeaSpot[], to: SeaSpot[]): SeaSpot | undefined => {
   const distance = (spot: SeaSpot) => Math.min(...to.map((other) => Math.abs(spot.x - other.x) + Math.abs(spot.y - other.y)))
   if (to.length === 0) return undefined
   return [...from].sort((a, b) => distance(a) - distance(b))[0]

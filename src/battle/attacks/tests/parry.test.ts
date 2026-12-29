@@ -15,7 +15,7 @@ const second = makeTestUnit({ id: 'e2', side: 'enemy', name: 'Hound', tile: { x:
 const dice = () => new SeededDice(9)
 
 /** A battle paused on Mira's parry. */
-function pausedBattle() {
+const pausedBattle = () => {
   return runEnemyPhase(makeTestBattle([guard, bram, skeleton, second]), dice())
 }
 

@@ -19,21 +19,21 @@ import { DETERMINATION_TURNS } from '../../config/miracles'
 import type { BattleUnit } from '../units'
 
 /** How many more of your turns the unit's Determination lasts (0 when it has none, or the field is missing). */
-export function determinationTurnsOf(unit: BattleUnit): number {
+export const determinationTurnsOf = (unit: BattleUnit): number => {
   return unit.determinationTurns ?? 0
 }
 
 /** True while the unit has Determination. */
-export function hasDetermination(unit: BattleUnit): boolean {
+export const hasDetermination = (unit: BattleUnit): boolean => {
   return determinationTurnsOf(unit) > 0
 }
 
 /** The unit with a fresh Determination. (+1 because it goes down by one at the start of your next turn.) */
-export function steady(unit: BattleUnit): BattleUnit {
+export const steady = (unit: BattleUnit): BattleUnit => {
   return { ...unit, determinationTurns: DETERMINATION_TURNS + 1 }
 }
 
 /** Every unit's Determination one turn closer to ending (called at the start of each of your turns). */
-export function wearDownDetermination(units: BattleUnit[]): BattleUnit[] {
+export const wearDownDetermination = (units: BattleUnit[]): BattleUnit[] => {
   return units.map((unit) => (hasDetermination(unit) ? { ...unit, determinationTurns: determinationTurnsOf(unit) - 1 } : unit))
 }

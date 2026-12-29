@@ -50,18 +50,18 @@ const SMOKE = '#8a8f98'
 // ---------------------------------------------------------------------------
 
 /** A small fixed "random" number from 0 to 1 for a pixel, so the sand grain is the same every run. */
-function grain(x, y) {
+const grain = (x, y) => {
   const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453
   return n - Math.floor(n)
 }
 
 /** True for the rows of the gap between two battlement blocks. */
-function isCrenelRow(y) {
+const isCrenelRow = (y) => {
   return y % WALL_PERIOD >= WALL_PERIOD - CRENEL_ROWS
 }
 
 /** The flagstones on top of the wall, laid like bricks: a mortar line every 6 rows, joints staggered. */
-function walkwayColour(x, y) {
+const walkwayColour = (x, y) => {
   const course = Math.floor(y / 6)
   const jointX = course % 2 === 0 ? 5 : 10
   if (y % 6 === 5 || x === jointX) return MORTAR
@@ -69,18 +69,18 @@ function walkwayColour(x, y) {
 }
 
 /** The battlements: solid blocks (lighter on top) with a gap every WALL_PERIOD rows. */
-function parapetColour(x, y) {
+const parapetColour = (x, y) => {
   if (isCrenelRow(y)) return CRENEL
   return x === WALKWAY_END ? PARAPET_TOP : PARAPET
 }
 
 /** Where the foam line is on a row: it wanders a little, repeating every 24 rows so tiles join up. */
-function foamColumn(y) {
+const foamColumn = (y) => {
   return WET_END + Math.round(1.5 * Math.sin((2 * Math.PI * y) / 24))
 }
 
 /** The colour of the sand, wet sand, foam and water at a pixel right of the wall (null is see-through). */
-function beachColour(x, y) {
+const beachColour = (x, y) => {
   if (x < FACE_END + 1) return SAND_SHADOW
   const foam = foamColumn(y)
   if (x < SAND_END) return grain(x, y) > 0.8 ? SAND_GRAIN : SAND
@@ -92,14 +92,14 @@ function beachColour(x, y) {
 }
 
 /** The colour of one pixel of the beach wall tile. */
-function beachWallColour(x, y) {
+const beachWallColour = (x, y) => {
   if (x < WALKWAY_END) return walkwayColour(x, y)
   if (x < PARAPET_END) return parapetColour(x, y)
   if (x < FACE_END) return FACE
   return beachColour(x, y)
 }
 
-function beachWall() {
+const beachWall = () => {
   const canvas = new Canvas(SIZE, SIZE)
   for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) canvas.set(x, y, beachWallColour(x, y))
   return canvas
@@ -113,12 +113,12 @@ function beachWall() {
 const BARREL_ROW = 22
 
 /** Three cannonballs piled beside the gun. */
-function cannonballs(canvas) {
+const cannonballs = (canvas) => {
   for (const [x, y] of [[3, 41], [8, 41], [5.5, 37]]) canvas.ellipse(x, y, 2.2, 2.2, IRON)
 }
 
 /** The wooden gun carriage with a wheel at each corner. */
-function carriage(canvas) {
+const carriage = (canvas) => {
   canvas.rect(3, BARREL_ROW - 5, 11, BARREL_ROW + 5, WOOD)
   for (const x of [3, 8]) {
     canvas.rect(x, BARREL_ROW - 7, x + 2, BARREL_ROW - 6, DARK_WOOD, { edge: false })
@@ -127,7 +127,7 @@ function carriage(canvas) {
 }
 
 /** The iron barrel: a thick breech with a knob at the back, a long tube and a ring at the muzzle. */
-function barrel(canvas) {
+const barrel = (canvas) => {
   canvas.ellipse(2.5, BARREL_ROW + 0.5, 1.5, 1.5, IRON)
   canvas.rect(3, BARREL_ROW - 2, 9, BARREL_ROW + 2, IRON)
   canvas.rect(9, BARREL_ROW - 1, 20, BARREL_ROW + 1, IRON)
@@ -135,7 +135,7 @@ function barrel(canvas) {
   canvas.dots([[5, BARREL_ROW - 1], [6, BARREL_ROW - 1], [11, BARREL_ROW - 1], [14, BARREL_ROW - 1]], IRON.light)
 }
 
-function wallCannon() {
+const wallCannon = () => {
   const canvas = new Canvas(SIZE, SIZE)
   cannonballs(canvas)
   carriage(canvas)
@@ -145,7 +145,7 @@ function wallCannon() {
 }
 
 /** The cannon after it's hit: a scorch mark, splintered planks, the barrel thrown askew and a wisp of smoke. */
-function wallCannonDown() {
+const wallCannonDown = () => {
   const canvas = new Canvas(SIZE, SIZE)
   canvas.ellipse(8, BARREL_ROW, 7, 6, { base: SCORCH, light: SCORCH, shade: SCORCH, edge: SCORCH }, { edge: false, flat: true })
   canvas.line([2, BARREL_ROW - 5], [7, BARREL_ROW - 2], 1.6, WOOD, { edge: false })
@@ -160,7 +160,7 @@ function wallCannonDown() {
 }
 
 /** Draws the beach wall and both wall cannons. */
-export function drawPortPieces() {
+export const drawPortPieces = () => {
   savePicture('beach-wall', beachWall())
   savePicture('wall-cannon', wallCannon())
   savePicture('wall-cannon-down', wallCannonDown())

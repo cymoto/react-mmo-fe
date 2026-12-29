@@ -9,7 +9,7 @@ import { bend, unit } from '../../frame.mjs'
  * A covered arm from the shoulder to the hand, ending in a glove or gauntlet.
  * `slim` draws it half a pixel thinner (a tight-fitting suit), still just covering the body's arm.
  */
-export function fittedArm(canvas, shoulder, hand, mat, glove = mat, { slim = false } = {}) {
+export const fittedArm = (canvas, shoulder, hand, mat, glove = mat, { slim = false } = {}) => {
   const thinner = slim ? 0.5 : 0
   const elbow = bend(shoulder, hand, [-1, 1])
   canvas.line(shoulder, elbow, 5 - thinner, mat)
@@ -18,7 +18,7 @@ export function fittedArm(canvas, shoulder, hand, mat, glove = mat, { slim = fal
 }
 
 /** A covered leg from the hip to the foot, ending in a boot. `slim` draws it half a pixel thinner, like fittedArm. */
-export function fittedLeg(canvas, hip, foot, mat, boot = mat, { slim = false } = {}) {
+export const fittedLeg = (canvas, hip, foot, mat, boot = mat, { slim = false } = {}) => {
   const thinner = slim ? 0.5 : 0
   const knee = bend(hip, foot, [1, 0])
   canvas.line(hip, knee, 5.5 - thinner, mat)
@@ -27,7 +27,7 @@ export function fittedLeg(canvas, hip, foot, mat, boot = mat, { slim = false } =
 }
 
 /** A round pad on top of a shoulder (leather or padding). */
-export function shoulderPad(canvas, shoulder, mat) {
+export const shoulderPad = (canvas, shoulder, mat) => {
   canvas.ellipse(shoulder[0], shoulder[1] + 1, 3.5, 3, mat)
 }
 
@@ -35,7 +35,7 @@ export function shoulderPad(canvas, shoulder, mat) {
  * A wide robe sleeve: snug at the shoulder, flaring out toward a trimmed cuff
  * just short of the hand, so the hand (and whatever it holds) still shows.
  */
-export function robeSleeve(canvas, shoulder, hand, mat, trim) {
+export const robeSleeve = (canvas, shoulder, hand, mat, trim) => {
   const elbow = bend(shoulder, hand, [-1, 1])
   const along = unit([hand[0] - elbow[0], hand[1] - elbow[1]])
   const wrist = [hand[0] - along[0] * 1.5, hand[1] - along[1] * 1.5]
@@ -47,7 +47,7 @@ export function robeSleeve(canvas, shoulder, hand, mat, trim) {
 }
 
 /** The four corners of a strip from a to b that is `startHalf` wide at a and `endHalf` wide at b (half-widths). */
-function flare(a, b, startHalf, endHalf) {
+const flare = (a, b, startHalf, endHalf) => {
   const [dx, dy] = unit([b[0] - a[0], b[1] - a[1]])
   const [nx, ny] = [-dy, dx]
   return [

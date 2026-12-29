@@ -13,7 +13,7 @@ const CENTRE = [8, 8]
 /** The lumpy outline of the rock, before it's turned. */
 const LUMPS = [[3, 6], [6, 3], [10, 3], [13, 6], [13, 10], [10, 13], [5, 13], [3, 10]]
 
-export function draw(canvas, frame) {
+export const draw = (canvas, frame) => {
   const angle = (frame * Math.PI) / 2
   const at = ([x, y]) => turn([x, y], CENTRE, angle)
   canvas.polygon(LUMPS.map(at), STONE)

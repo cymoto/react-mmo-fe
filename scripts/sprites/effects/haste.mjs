@@ -11,7 +11,7 @@ export const size = 32
 /** The speed lines: [height, length, where it starts]. */
 const LINES = [[6, 10, 0], [11, 14, 9], [17, 8, 20], [22, 12, 4], [27, 9, 14]]
 
-export function draw(canvas, frame) {
+export const draw = (canvas, frame) => {
   for (const [y, length, start] of LINES) {
     // Each line slides 8 pixels left every frame, wrapping round.
     const x = 31 - ((start + frame * 8) % 32)
@@ -22,7 +22,7 @@ export function draw(canvas, frame) {
 }
 
 /** A small ">" pointing right, the way the hero will run. */
-function chevron(canvas, x, y) {
+const chevron = (canvas, x, y) => {
   thinLine(canvas, [x, y - 3], [x + 3, y], '#facc15')
   thinLine(canvas, [x + 3, y], [x, y + 3], '#facc15')
 }

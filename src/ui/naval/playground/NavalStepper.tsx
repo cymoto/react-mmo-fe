@@ -1,5 +1,5 @@
 /** − / number box / + for a whole number kept from `min` to `max` (like the land playground's). */
-export function NavalStepper({ value, min, max, label, onSet }: { value: number; min: number; max: number; label: string; onSet: (value: number) => void }) {
+export const NavalStepper = ({ value, min, max, label, onSet }: { value: number; min: number; max: number; label: string; onSet: (value: number) => void }) => {
   const set = (next: number) => onSet(Math.min(max, Math.max(min, Math.round(next) || 0)))
   return (
     <span className="escort-setting">

@@ -30,7 +30,7 @@ const DARK_STEEL = material('#8a93a8')
 // Lighter than the stock, so the bolt lying on it can be told apart (the same colour as the hunting bow's arrow).
 const BOLT_SHAFT = material('#c8a46a')
 
-export function draw(canvas, pose, row, options) {
+export const draw = (canvas, pose, row, options) => {
   const tier = tierOf(options)
   if (row !== 'shoot-gun') {
     drawCrossbow(canvas, ruler(pose.front, pose.aim), { loaded: true, tier })
@@ -48,7 +48,7 @@ export function draw(canvas, pose, row, options) {
  * The crossbow along a ruler (see ruler() below): the stock runs from a little
  * behind the hand (t = -5) to the front (t = 7), with the bow across its front end.
  */
-function drawCrossbow(canvas, at, { loaded, tier }) {
+const drawCrossbow = (canvas, at, { loaded, tier }) => {
   // The grip hangs below the back of the stock, then the stock itself.
   canvas.polygon([at(-4, 0), at(-1, 0), at(-2, -4), at(-4, -4)], DARK_WOOD)
   canvas.line(at(-5, 0), at(7, 0), 3, WOOD)
@@ -68,13 +68,13 @@ function drawCrossbow(canvas, at, { loaded, tier }) {
 }
 
 /** A bolt from `start` to `start + 8` along the ruler, `side` up from the middle: a wooden shaft and a head in the tier's colour. */
-function drawBolt(canvas, at, start, side, tier) {
+const drawBolt = (canvas, at, start, side, tier) => {
   canvas.line(at(start, side), at(start + 6, side), 1.5, BOLT_SHAFT, { edge: false })
   canvas.polygon([at(start + 6, side + 1.5), at(start + 8.5, side), at(start + 6, side - 1.5)], edgeMaterial(tier), { edge: false })
 }
 
 /** The bolt that was just shot, further ahead, with a few streaks behind it to show it's moving fast. */
-function drawFlyingBolt(canvas, at, tier) {
+const drawFlyingBolt = (canvas, at, tier) => {
   drawBolt(canvas, at, 4, 1.5, tier)
   for (const t of [1, 2]) canvas.set(...round(at(t, 1.5)), '#e8e2d0')
 }
@@ -88,16 +88,16 @@ function drawFlyingBolt(canvas, at, tier) {
  * pixels along it and `side` pixels to its left (for a ruler pointing right,
  * that's up). Drawing along a ruler means the same parts work at any angle.
  */
-function ruler(origin, direction) {
+const ruler = (origin, direction) => {
   const [ux, uy] = unit(direction)
   return (t, side = 0) => [origin[0] + ux * t + uy * side, origin[1] + uy * t - ux * side]
 }
 
 /** True for the last frame of a row (the poses are shared objects, so we can find this one's place). */
-function isLastFrame(pose, row) {
+const isLastFrame = (pose, row) => {
   return POSES[row].indexOf(pose) === POSES[row].length - 1
 }
 
-function round([x, y]) {
+const round = ([x, y]) => {
   return [Math.round(x), Math.round(y)]
 }

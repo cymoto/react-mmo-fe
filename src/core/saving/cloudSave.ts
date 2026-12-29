@@ -13,7 +13,7 @@
 import type { GameState } from '../gameState'
 
 /** The save to play: whichever of the two was played last, or the one that exists. Null when there's neither. */
-export function pickNewerSave(browser: GameState | null, online: GameState | null): GameState | null {
+export const pickNewerSave = (browser: GameState | null, online: GameState | null): GameState | null => {
   if (!browser) return online
   if (!online) return browser
   if (hasStarted(browser) !== hasStarted(online)) return hasStarted(online) ? online : browser
@@ -21,6 +21,6 @@ export function pickNewerSave(browser: GameState | null, online: GameState | nul
 }
 
 /** True once the player has made their own character (see heroes/playerCharacter.ts). */
-function hasStarted(game: GameState): boolean {
+const hasStarted = (game: GameState): boolean => {
   return game.playerHeroId !== null
 }

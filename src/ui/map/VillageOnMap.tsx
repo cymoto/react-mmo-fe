@@ -31,7 +31,7 @@ interface VillageOnMapProps {
  * One village: when its next convoy leaves, its garrison's upkeep (once it has a garrison),
  * what it makes per second, its picture (a button) and its name. Hovering any label says what it is.
  */
-export function VillageOnMap({ village, index, picked, onPick, clock, upkeep }: VillageOnMapProps) {
+export const VillageOnMap = ({ village, index, picked, onPick, clock, upkeep }: VillageOnMapProps) => {
   return (
     <div className="map-village" style={placeAt(VILLAGE_SPOTS[index])}>
       <span className="convoy-timer" title={convoyTimerTitle()}>
@@ -53,7 +53,7 @@ export function VillageOnMap({ village, index, picked, onPick, clock, upkeep }: 
 }
 
 /** What the village makes per second, one small icon and number for each resource. */
-function VillageCounter({ village }: { village: Village }) {
+const VillageCounter = ({ village }: { village: Village }) => {
   const rates = villageRates(village)
   return (
     <ul className="village-counter" aria-label={`What ${village.name} makes per second`}>

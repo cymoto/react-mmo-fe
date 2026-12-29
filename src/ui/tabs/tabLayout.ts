@@ -33,7 +33,7 @@ export const CORNER_TABS: readonly ScreenName[] = ['Info', 'Settings']
 export const ADMIN_TAB: ScreenName = 'Admin'
 
 /** The corner tabs this player sees: Info and Settings, and Admin for the admin. */
-export function cornerTabsFor(isAdmin: boolean): readonly ScreenName[] {
+export const cornerTabsFor = (isAdmin: boolean): readonly ScreenName[] => {
   return isAdmin ? [...CORNER_TABS, ADMIN_TAB] : CORNER_TABS
 }
 
@@ -41,11 +41,11 @@ export function cornerTabsFor(isAdmin: boolean): readonly ScreenName[] {
 export const SCREENS: readonly ScreenName[] = [...TAB_LAYOUT.flatMap((item) => (typeof item === 'string' ? [item] : item.screens)), ...cornerTabsFor(true)]
 
 /** The icon for a tab or a group, like "/art/tabs/magic-academy.svg" for "Magic Academy". */
-export function tabIconUrl(name: string): string {
+export const tabIconUrl = (name: string): string => {
   return `/art/tabs/${artId(name)}.svg`
 }
 
 /** A tab's name as a file name: lower case with dashes, like "magic-academy" for "Magic Academy". */
-export function artId(name: string): string {
+export const artId = (name: string): string => {
   return name.toLowerCase().replace(/ /g, '-')
 }

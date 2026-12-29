@@ -19,7 +19,7 @@ export const STAT_CODES: Record<string, StatName> = {
 }
 
 /** The stat a code stands for, like "faith" for "FAI", or undefined for an unknown code. */
-export function statForCode(code: unknown): StatName | undefined {
+export const statForCode = (code: unknown): StatName | undefined => {
   return typeof code === 'string' ? STAT_CODES[code] : undefined
 }
 
@@ -27,11 +27,11 @@ export function statForCode(code: unknown): StatName | undefined {
 const BEST_PREFIX = 'best_'
 
 /** The "best at this stat" name for a code: "best_STR" for "STR". */
-export function bestNameFor(code: string): string {
+export const bestNameFor = (code: string): string => {
   return `${BEST_PREFIX}${code}`
 }
 
 /** The code in a best_ name, like "FAI" for "best_FAI", or undefined for any other name. */
-export function codeInBestName(name: string): string | undefined {
+export const codeInBestName = (name: string): string | undefined => {
   return name.startsWith(BEST_PREFIX) ? name.slice(BEST_PREFIX.length) : undefined
 }

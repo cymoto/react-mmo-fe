@@ -10,12 +10,12 @@ import type { FleetShip } from './fleetBattles'
 import { PIRATE_SHIP_NAMES, shipName } from './shipNames'
 
 /** A kind's numbers, typed so the optional ones (fleetPoints, pirateCrew...) can be read on any kind. */
-function infoOf(kind: ShipKind): ShipKindInfo {
+const infoOf = (kind: ShipKind): ShipKindInfo => {
   return SHIP_KINDS[kind]
 }
 
 /** How much of a challenge rating one pirate ship of this kind uses up. */
-function fleetPointsOf(kind: ShipKind): number {
+const fleetPointsOf = (kind: ShipKind): number => {
   return infoOf(kind).fleetPoints ?? 1
 }
 
@@ -24,7 +24,7 @@ function fleetPointsOf(kind: ShipKind): number {
  * ships, each picked at random among the kinds that still fit in what's left, until
  * nothing fits or the fleet has PIRATE_FLEET_MAX_SHIPS ships. Rating 0 brings no one.
  */
-export function pirateFleetFor(challengeRating: number, dice: SeededDice): FleetShip[] {
+export const pirateFleetFor = (challengeRating: number, dice: SeededDice): FleetShip[] => {
   const fleet: FleetShip[] = []
   let pointsLeft = Math.max(0, Math.floor(challengeRating))
   while (fleet.length < PIRATE_FLEET_MAX_SHIPS) {
@@ -38,7 +38,7 @@ export function pirateFleetFor(challengeRating: number, dice: SeededDice): Fleet
 }
 
 /** The fleet's nth pirate ship (counting from 0), with its kind's pirate crew and riflemen. */
-function pirateShip(kind: ShipKind, index: number): FleetShip {
+const pirateShip = (kind: ShipKind, index: number): FleetShip => {
   const info = infoOf(kind)
   return { id: `pirate-${index + 1}`, kind, crew: info.pirateCrew ?? info.maxCrew, riflemen: info.pirateRiflemen ?? info.maxRiflemen, name: shipName(PIRATE_SHIP_NAMES, index) }
 }

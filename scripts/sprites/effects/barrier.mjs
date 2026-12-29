@@ -9,7 +9,7 @@ export const id = 'barrier'
 export const frames = 4
 export const size = 32
 
-export function draw(canvas, frame) {
+export const draw = (canvas, frame) => {
   oval(canvas, 16, 16, 14, 15, '#38bdf8')
   oval(canvas, 16, 16, 12.5, 13.5, '#7dd3fc')
   // Hollow it out again, leaving a speckle (a pixel in every 4 x 4 block, shifting each frame) so it shimmers.
@@ -26,7 +26,7 @@ export function draw(canvas, frame) {
 }
 
 /** Keeps the shine inside the shield: anything outside the oval is cleared. */
-function clearOutside(canvas) {
+const clearOutside = (canvas) => {
   for (let y = 0; y < 32; y++) {
     for (let x = 0; x < 32; x++) {
       if (((x + 0.5 - 16) / 14) ** 2 + ((y + 0.5 - 16) / 15) ** 2 > 1) canvas.set(x, y, null)

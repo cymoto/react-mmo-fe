@@ -15,12 +15,12 @@ import { smallGems } from './details.mjs'
  */
 
 /** The belt buckle's material: the tier's buckle if it has one, else the trim made lighter by `amount`. */
-function buckleOf(look, amount) {
+const buckleOf = (look, amount) => {
   return look.buckle ?? material(tint(look.trim.base, amount))
 }
 
 /** Two metal studs on each shoulder pad, for leather armor (only when the look has studs). */
-function shoulderStuds(canvas, studs) {
+const shoulderStuds = (canvas, studs) => {
   if (!studs) return
   for (const side of [-1, 1]) {
     const x = 36 + side * 14
@@ -33,7 +33,7 @@ function shoulderStuds(canvas, studs) {
  * A suit: round shoulder plates, arms with gauntlets, a chest plate with a
  * trim stripe and a gem, a belt with a buckle, short legs with knee plates, and boots.
  */
-export function drawSuitBody(canvas, look) {
+export const drawSuitBody = (canvas, look) => {
   const { main, trim, boots = look.main } = look
   const rim = look.rim ?? trim
   // Back to front: legs and boots, arms behind the shoulders, the chest, then the shoulder plates on top.
@@ -51,7 +51,7 @@ export function drawSuitBody(canvas, look) {
 }
 
 /** A suit's short legs with knee plates, and its boots. */
-function drawSuitLegs(canvas, main, trim, boots) {
+const drawSuitLegs = (canvas, main, trim, boots) => {
   for (const side of [-1, 1]) {
     const x = 36 + side * 6
     canvas.rect(x - 4, 64, x + 3, 75, main)
@@ -61,7 +61,7 @@ function drawSuitLegs(canvas, main, trim, boots) {
 }
 
 /** A suit's arms (drawn before the shoulders, so they sit behind them), then gauntlets. */
-function drawSuitArms(canvas, main, trim) {
+const drawSuitArms = (canvas, main, trim) => {
   for (const side of [-1, 1]) {
     canvas.line([36 + side * 15, 50], [36 + side * 18, 64], 8, main)
     canvas.ellipse(36 + side * 18.5, 66, 5, 4.5, trim)
@@ -69,7 +69,7 @@ function drawSuitArms(canvas, main, trim) {
 }
 
 /** A suit's chest plate, its trim stripe and gem, and the belt with its buckle. */
-function drawSuitChest(canvas, look, main, rim) {
+const drawSuitChest = (canvas, look, main, rim) => {
   canvas.polygon([[24, 46], [48, 46], [46, 64], [26, 64]], main)
   canvas.rect(34, 47, 37, 60, rim)
   canvas.ellipse(35.5, 52, 2.5, 2.5, material(look.gem), { edge: false })
@@ -85,7 +85,7 @@ function drawSuitChest(canvas, look, main, rim) {
  * hip plates, thick arms with elbow plates and big gauntlets, thick legs with
  * knee plates, and broad steel boots.
  */
-export function drawPlateBody(canvas, look) {
+export const drawPlateBody = (canvas, look) => {
   // Two more shades of the armor's colour, for the plates that sit behind and in front.
   const plate = { ...look, darker: material(tint(look.main.base, -0.12)), lighter: material(tint(look.main.base, 0.1)) }
   // Drawn back to front, so each part covers the one before it.
@@ -100,7 +100,7 @@ export function drawPlateBody(canvas, look) {
 }
 
 /** Thick legs (greaves), knee plates with a gold rim, and broad boots (sabatons). */
-function plateLegs(canvas, { main, trim, darker, lighter }) {
+const plateLegs = (canvas, { main, trim, darker, lighter }) => {
   for (const side of [-1, 1]) {
     const x = 36 + side * 7
     canvas.rect(x - 5, 62, x + 4, 76, main)
@@ -111,7 +111,7 @@ function plateLegs(canvas, { main, trim, darker, lighter }) {
 }
 
 /** Thick arms behind the shoulders, elbow plates, then big gauntlets with gold cuffs. */
-function plateArms(canvas, { main, trim, darker, lighter }) {
+const plateArms = (canvas, { main, trim, darker, lighter }) => {
   for (const side of [-1, 1]) {
     canvas.line([36 + side * 17, 50], [36 + side * 20, 63], 10, main)
     canvas.ellipse(36 + side * 18.5, 57, 5, 3.5, lighter)
@@ -122,13 +122,13 @@ function plateArms(canvas, { main, trim, darker, lighter }) {
 }
 
 /** The skirt of hip plates (the fauld): two overlapping bands under the belt. */
-function plateSkirt(canvas, { main, darker }) {
+const plateSkirt = (canvas, { main, darker }) => {
   canvas.polygon([[21, 62], [51, 62], [52, 67], [20, 67]], darker)
   canvas.polygon([[22, 58], [50, 58], [51, 64], [21, 64]], main)
 }
 
 /** The broad breastplate: wider than the shoulders' gap, with a raised ridge down the middle and a gem. */
-function breastplate(canvas, { main, gem }) {
+const breastplate = (canvas, { main, gem }) => {
   canvas.polygon([[21, 45], [51, 45], [54, 50], [51, 60], [21, 60], [18, 50]], main)
   canvas.line([35, 47], [35, 58], 1, { ...main, light: main.light, base: main.light, edge: main.light }, { edge: false })
   canvas.line([37, 47], [37, 58], 1, { ...main, light: main.shade, base: main.shade, edge: main.shade }, { edge: false })
@@ -138,13 +138,13 @@ function breastplate(canvas, { main, gem }) {
 }
 
 /** The gold belt and buckle. */
-function plateBelt(canvas, { trim }) {
+const plateBelt = (canvas, { trim }) => {
   canvas.rect(21, 58, 51, 61, trim)
   canvas.rect(33, 58, 38, 61, material(tint(trim.base, 0.3)))
 }
 
 /** Big round shoulder plates (pauldrons) on top: a lower plate peeking out, the main dome, a gold rim and a shine. */
-function pauldrons(canvas, { main, trim, darker }) {
+const pauldrons = (canvas, { main, trim, darker }) => {
   for (const side of [-1, 1]) {
     const x = 36 + side * 17
     canvas.ellipse(x + side, 54, 9, 4, darker)
@@ -158,7 +158,7 @@ function pauldrons(canvas, { main, trim, darker }) {
  * A robe: wide sleeves with dark openings (no hands show), a long skirt that
  * widens to the floor with fold lines, a stripe down the front, a trimmed hem and small shoes.
  */
-export function drawRobeBody(canvas, look) {
+export const drawRobeBody = (canvas, look) => {
   const { main, trim } = look
   canvas.polygon([[22, 46], [50, 46], [57, 80], [15, 80]], main)
   // Folds: darker lines running down the skirt.
@@ -185,7 +185,7 @@ export function drawRobeBody(canvas, look) {
  * A tight-fitting suit (the combat suit): slim arms and legs with no shoulder plates,
  * seams down the chest and along the limbs, a thin belt, and snug gloves and boots.
  */
-export function drawTightSuitBody(canvas, look) {
+export const drawTightSuitBody = (canvas, look) => {
   const { main, trim } = look
   const seam = { ...main, light: main.shade, base: main.shade, edge: main.shade }
   // Slim legs with a seam down each, and snug boots.
@@ -214,7 +214,7 @@ export function drawTightSuitBody(canvas, look) {
  * A bandit's patched leather jerkin over mismatched clothes: grey sleeves, dark
  * trousers, odd patches stitched on, a rope belt and scuffed boots.
  */
-export function drawJerkinBody(canvas, look) {
+export const drawJerkinBody = (canvas, look) => {
   const { main, trim } = look
   const sleeves = material('#7a8088')
   const trousers = material('#3e3a44')
@@ -244,7 +244,7 @@ export function drawJerkinBody(canvas, look) {
  * A bandit scout's ragged wrap: a loose tunic with a torn, jagged hem, brown leg
  * wraps, a quiver strap across the chest and cloth-wrapped hands.
  */
-export function drawWrapBody(canvas, look) {
+export const drawWrapBody = (canvas, look) => {
   const { main, trim } = look
   const wraps = material('#8a6a48')
   // Legs in criss-crossed brown wraps, and soft boots.
@@ -272,7 +272,7 @@ export function drawWrapBody(canvas, look) {
  * wrist wraps and fists, a crimson sash with its end hanging, baggy striped trousers and
  * tall black boots with folded cuffs. `look.main` is the skin, `look.trim` the sash.
  */
-export function drawPirateBody(canvas, look) {
+export const drawPirateBody = (canvas, look) => {
   const { main: skin, trim: sash } = look
   // Back to front: the legs, the arms behind the shoulders, the chest, the shoulders, then the sash.
   drawPirateLegs(canvas)
@@ -287,7 +287,7 @@ export function drawPirateBody(canvas, look) {
 }
 
 /** Baggy trouser legs, wider at the knee, with navy stripes down them, then tall black boots with folded cuffs. */
-function drawPirateLegs(canvas) {
+const drawPirateLegs = (canvas) => {
   const trousers = material('#e4d8bc')
   const stripe = material('#34467a')
   const boots = material('#2b2320')
@@ -301,7 +301,7 @@ function drawPirateLegs(canvas) {
 }
 
 /** Thick bare arms (behind the shoulders), with leather wraps at the wrists and big fists. */
-function drawPirateArms(canvas, skin) {
+const drawPirateArms = (canvas, skin) => {
   const wraps = material('#7a5636')
   for (const side of [-1, 1]) {
     canvas.line([36 + side * 15, 49], [36 + side * 19, 63], 10, skin)
@@ -312,7 +312,7 @@ function drawPirateArms(canvas, skin) {
 }
 
 /** The broad bare chest: pecs, a split down the middle and two rows of abs. */
-function drawPirateChest(canvas, skin) {
+const drawPirateChest = (canvas, skin) => {
   const crease = { ...skin, light: skin.shade, base: skin.shade, edge: skin.shade }
   canvas.polygon([[20, 44], [52, 44], [50, 52], [47, 62], [25, 62], [22, 52]], skin)
   canvas.line([25, 52], [35, 53], 1, crease, { edge: false })

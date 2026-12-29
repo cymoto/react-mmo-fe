@@ -36,14 +36,14 @@ import { defenseSettlesItself, hasDefense, nextRaidTimeAfter, raidChallengeRatin
 import { frozenTrip, isSailing, nextTripEventAt, replaceTrip, withNextFightLater, withoutTrip, type TradeTrip } from './tradeTrips'
 
 /** The game with the port worked out up to `now`, and a letter in the Mail for each naval fight that started. */
-export function advancePortInGame(state: GameState, now: number): GameState {
+export const advancePortInGame = (state: GameState, now: number): GameState => {
   const port = advancePort(state.port, now)
   if (port === state.port) return state
   return { ...state, port, mail: withLettersForNewFights(state.mail, state.port, port) }
 }
 
 /** The port worked out up to `now`. Nothing changes if `now` isn't after the port's clock. */
-export function advancePort(port: Port, now: number): Port {
+export const advancePort = (port: Port, now: number): Port => {
   if (now <= port.clock) return port
   // The dice start from the port's seed, and the seed they end on is saved, so the next run carries on the same rolls.
   const dice = new SeededDice(port.seed)
@@ -55,7 +55,7 @@ export function advancePort(port: Port, now: number): Port {
 }
 
 /** The inbox with a letter for each naval fight in `after` that wasn't in `before` (sent when it happened). */
-function withLettersForNewFights(inbox: Inbox, before: Port, after: Port): Inbox {
+const withLettersForNewFights = (inbox: Inbox, before: Port, after: Port): Inbox => {
   const isNew = (fight: NavalFight) => !before.fights.some((old) => old.id === fight.id)
   return after.fights.filter(isNew).reduce((letters, fight) => withNavalFightLetter(letters, { fight: fight.id, fightKind: fight.kind, sentAt: fight.startedAt }), inbox)
 }
@@ -63,14 +63,14 @@ function withLettersForNewFights(inbox: Inbox, before: Port, after: Port): Inbox
 // --- Finding the next event ---
 
 /** The soonest of: the next raid, a ship being finished, and each sailing trip's next event. Frozen trips wait. */
-function nextPortEventAt(port: Port): number {
+const nextPortEventAt = (port: Port): number => {
   const builds = port.shipOrders.map((order) => order.doneAt)
   const trips = port.trips.filter(isSailing).map(nextTripEventAt)
   return Math.min(port.nextRaidAt, ...builds, ...trips)
 }
 
 /** Everything due at this moment, in the order at the top of this file. */
-function runPortEventsAt(port: Port, time: number, dice: SeededDice): Port {
+const runPortEventsAt = (port: Port, time: number, dice: SeededDice): Port => {
   let result = finishShipsDueBy(port, time)
   for (const trip of result.trips.filter((trip) => isSailing(trip) && nextTripEventAt(trip) <= time)) {
     result = tripEventAt(result, trip, time, dice)
@@ -81,7 +81,7 @@ function runPortEventsAt(port: Port, time: number, dice: SeededDice): Port {
 // --- 1. The Shipyard ---
 
 /** Every ship due by `time` leaves the Shipyard and joins the ships in port, with nobody aboard yet. */
-function finishShipsDueBy(port: Port, time: number): Port {
+const finishShipsDueBy = (port: Port, time: number): Port => {
   let result = port
   for (const order of port.shipOrders.filter((order) => order.doneAt <= time)) {
     const ship = newPortShip(order.kind, result.nextShipNumber)
@@ -93,12 +93,12 @@ function finishShipsDueBy(port: Port, time: number): Port {
 // --- 2. Trade trips ---
 
 /** A sailing trip gets home if it's time, otherwise pirates may come at it. */
-function tripEventAt(port: Port, trip: TradeTrip, time: number, dice: SeededDice): Port {
+const tripEventAt = (port: Port, trip: TradeTrip, time: number, dice: SeededDice): Port => {
   return trip.arrivesAt <= time ? tripGetsHome(port, trip) : piratesAtSea(port, trip, time, dice)
 }
 
 /** The trip is home: its cargo comes back more than it was into the stockpile, and its ships are back in port. */
-function tripGetsHome(port: Port, trip: TradeTrip): Port {
+const tripGetsHome = (port: Port, trip: TradeTrip): Port => {
   const back = returnedCargo(trip.cargo)
   const home = { ...port, trips: withoutTrip(port.trips, trip.id), ships: [...port.ships, ...trip.ships], stockpile: addResources(port.stockpile, back) }
   return withPortLog(home, `A trade trip came home (${shipNames(trip.ships)}) with its cargo grown.`)
@@ -108,7 +108,7 @@ function tripGetsHome(port: Port, trip: TradeTrip): Port {
  * Pirates may come at the trip (see the top of this file). Rolls the dice for
  * the pirate fleet only when the cargo is worth pirating.
  */
-function piratesAtSea(port: Port, trip: TradeTrip, time: number, dice: SeededDice): Port {
+const piratesAtSea = (port: Port, trip: TradeTrip, time: number, dice: SeededDice): Port => {
   const later = withNextFightLater(trip)
   const rating = challengeRating(trip.cargo)
   if (rating === 0) return withTrip(port, later)
@@ -120,7 +120,7 @@ function piratesAtSea(port: Port, trip: TradeTrip, time: number, dice: SeededDic
 }
 
 /** The port with this trip swapped for its changed copy. */
-function withTrip(port: Port, trip: TradeTrip): Port {
+const withTrip = (port: Port, trip: TradeTrip): Port => {
   return { ...port, trips: replaceTrip(port.trips, trip) }
 }
 
@@ -130,7 +130,7 @@ function withTrip(port: Port, trip: TradeTrip): Port {
  * A raid is due: the next one is rolled first, then (see the top of this file)
  * nothing happens, the stockpile is taken, the raid is beaten off, or a port raid waits.
  */
-function raidAt(port: Port, time: number, dice: SeededDice): Port {
+const raidAt = (port: Port, time: number, dice: SeededDice): Port => {
   const scheduled = { ...port, nextRaidAt: nextRaidTimeAfter(time, dice) }
   if (raidWaiting(port.fights) || isEmpty(port.stockpile)) return scheduled
   // Every ship in port defends it (a ship with no hero has the default captain, see captains.ts).
@@ -145,7 +145,7 @@ function raidAt(port: Port, time: number, dice: SeededDice): Port {
 // --- New fights ---
 
 /** The port with a new naval fight waiting, numbered "n1", "n2"... Its seed is mixed from the dice's seed, so no dice are rolled. */
-export function withNewNavalFight(port: Port, start: NavalFightStart, time: number, dice: SeededDice): Port {
+export const withNewNavalFight = (port: Port, start: NavalFightStart, time: number, dice: SeededDice): Port => {
   const number = port.nextFightNumber
   const fight: NavalFight = { ...start, id: `n${number}`, seed: fightSeed(dice.seed, number), startedAt: time, battle: null, ships: [], wallCannons: 0 }
   return { ...port, fights: [...port.fights, fight], nextFightNumber: number + 1 }

@@ -32,7 +32,7 @@ const BRIGHT_GLOW = '#fef08a'
  * - inFront(canvas, j): last, over the front arm (a weapon in the front fist).
  * `j` holds the joints worked out from the pose (shoulders, head), so extras line up.
  */
-export function drawGolem(canvas, pose, extras = {}) {
+export const drawGolem = (canvas, pose, extras = {}) => {
   const j = golemJoints(pose)
   extras.behind?.(canvas, j)
   drawArm(canvas, j.backShoulder, pose.back, FAR_ROCK)
@@ -46,7 +46,7 @@ export function drawGolem(canvas, pose, extras = {}) {
 }
 
 /** Where the shoulders, the middle of the chest and the head are for this pose. */
-export function golemJoints({ bob = 0, lean = 0 }) {
+export const golemJoints = ({ bob = 0, lean = 0 }) => {
   return {
     backShoulder: [14 + lean, 21 + bob],
     frontShoulder: [33 + lean, 21 + bob],
@@ -56,7 +56,7 @@ export function golemJoints({ bob = 0, lean = 0 }) {
 }
 
 /** Two short, thick stone legs planted wide, with flat slab feet. They never move. */
-function drawLegs(canvas, { bob = 0, lean = 0 }) {
+const drawLegs = (canvas, { bob = 0, lean = 0 }) => {
   for (const [hipX, footX, mat] of [[18, 16, FAR_ROCK], [29, 31, ROCK]]) {
     canvas.line([hipX + lean / 2, 35 + bob], [footX, 42], 7, mat)
     canvas.rect(footX - 4, 42, footX + 4, 46, DARK_ROCK)
@@ -64,7 +64,7 @@ function drawLegs(canvas, { bob = 0, lean = 0 }) {
 }
 
 /** The big boulder chest, its shaded lower half, a shoulder boulder each side, moss and glowing cracks. */
-function drawChest(canvas, j, pose) {
+const drawChest = (canvas, j, pose) => {
   const [cx, cy] = j.chest
   canvas.polygon([[cx - 12, cy - 8], [cx + 11, cy - 8], [cx + 14, cy + 1], [cx + 9, cy + 10], [cx - 9, cy + 10], [cx - 14, cy + 1]], ROCK)
   canvas.polygon([[cx + 1, cy + 2], [cx + 14, cy + 1], [cx + 9, cy + 10], [cx + 1, cy + 10]], DARK_ROCK, { edge: false })
@@ -78,7 +78,7 @@ function drawChest(canvas, j, pose) {
 }
 
 /** A small square head with a heavy brow, two glowing eyes, a dark mouth slit and a tuft of moss. */
-function drawHead(canvas, [hx, hy], pose) {
+const drawHead = (canvas, [hx, hy], pose) => {
   canvas.rect(hx - 5, hy - 5, hx + 5, hy + 4, ROCK)
   canvas.rect(hx - 5, hy - 5, hx + 5, hy - 3, DARK_ROCK, { edge: false })
   const glow = glowColor(pose)
@@ -88,7 +88,7 @@ function drawHead(canvas, [hx, hy], pose) {
 }
 
 /** A thick stone arm from the shoulder to a big round fist, bent a little at the elbow. */
-function drawArm(canvas, shoulder, fist, mat) {
+const drawArm = (canvas, shoulder, fist, mat) => {
   const elbow = bend(shoulder, fist, [0, 2])
   canvas.line(shoulder, elbow, 6, mat)
   canvas.line(elbow, fist, 5.5, mat)
@@ -96,19 +96,19 @@ function drawArm(canvas, shoulder, fist, mat) {
 }
 
 /** A big blocky fist with knuckle lines. */
-export function drawFist(canvas, fist, mat = ROCK) {
+export const drawFist = (canvas, fist, mat = ROCK) => {
   const [x, y] = fist.map(Math.round)
   canvas.ellipse(x, y, 4, 3.5, mat)
   canvas.dots([[x - 1, y - 1], [x + 1, y - 1]], mat.shade)
 }
 
 /** The colour of the cracks and eyes in this pose: they flare bright when breathing in or striking. */
-function glowColor(pose) {
+const glowColor = (pose) => {
   return pose.glow === 'bright' ? BRIGHT_GLOW : GLOW
 }
 
 /** Dust and chips of stone flying up where a heavy blow lands at [x, y]. */
-export function drawDust(canvas, [x, y]) {
+export const drawDust = (canvas, [x, y]) => {
   const dust = material('#a8977a')
   canvas.ellipse(x - 4, y, 3.5, 2, dust, { edge: false })
   canvas.ellipse(x + 4, y + 1, 3, 2, dust, { edge: false })

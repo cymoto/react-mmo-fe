@@ -24,12 +24,12 @@ export interface LetterView {
 }
 
 /** The letters to type, run together in small letters: ["Ignis", "nox"] becomes "ignisnox". */
-export function lettersToType(words: readonly string[]): string {
+export const lettersToType = (words: readonly string[]): string => {
   return words.join('').toLowerCase()
 }
 
 /** True once every letter has been typed. */
-export function isTypingDone(target: string, progress: TypingProgress): boolean {
+export const isTypingDone = (target: string, progress: TypingProgress): boolean => {
   return progress.typed >= target.length
 }
 
@@ -37,7 +37,7 @@ export function isTypingDone(target: string, progress: TypingProgress): boolean 
  * The progress after the player types `text` (one or more new characters).
  * Once it's done or a letter was wrong, nothing more changes it.
  */
-export function typeText(target: string, progress: TypingProgress, text: string): TypingProgress {
+export const typeText = (target: string, progress: TypingProgress, text: string): TypingProgress => {
   let next = progress
   for (const character of text.toLowerCase()) {
     if (next.mistyped || isTypingDone(target, next)) return next
@@ -49,7 +49,7 @@ export function typeText(target: string, progress: TypingProgress, text: string)
 }
 
 /** Each word's letters, marked typed, next or waiting, for drawing the words on the card. */
-export function wordLetters(words: readonly string[], typed: number): LetterView[][] {
+export const wordLetters = (words: readonly string[], typed: number): LetterView[][] => {
   let index = 0
   return words.map((word) =>
     [...word].map((letter) => {

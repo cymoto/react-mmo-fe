@@ -35,7 +35,7 @@ export interface ShipMenuLine {
 }
 
 /** Every line of the menu for one of the player's ships, each greyed out with its reason when it can't be used now. */
-export function shipMenuLines(battle: NavalBattle, ship: Ship): ShipMenuLine[] {
+export const shipMenuLines = (battle: NavalBattle, ship: Ship): ShipMenuLine[] => {
   return [
     lineFor('port', 'Port cannons', broadsideReason(battle, ship, 'port')),
     lineFor('starboard', 'Starboard cannons', broadsideReason(battle, ship, 'starboard')),
@@ -46,12 +46,12 @@ export function shipMenuLines(battle: NavalBattle, ship: Ship): ShipMenuLine[] {
 }
 
 /** A line, usable when there's no reason against it. */
-function lineFor(id: ShipMenuId, label: string, reason: string | undefined): ShipMenuLine {
+const lineFor = (id: ShipMenuId, label: string, reason: string | undefined): ShipMenuLine => {
   return reason ? { id, label, enabled: false, reason } : { id, label, enabled: true }
 }
 
 /** Why that side's cannons can't fire now, or undefined when they can (the first reason that applies). */
-function broadsideReason(battle: NavalBattle, ship: Ship, side: Broadside): string | undefined {
+const broadsideReason = (battle: NavalBattle, ship: Ship, side: Broadside): string | undefined => {
   if (cannonsOnSide(ship, 'port') + cannonsOnSide(ship, 'starboard') === 0) return 'No cannons on this ship'
   if (cannonsOnSide(ship, side) === 0) return 'No cannons on this side'
   if (hasFiredSide(ship, side)) return 'Fired this turn'
@@ -61,7 +61,7 @@ function broadsideReason(battle: NavalBattle, ship: Ship, side: Broadside): stri
 }
 
 /** Why the riflemen can't fire now, or undefined when they can. */
-function riflesReason(battle: NavalBattle, ship: Ship): string | undefined {
+const riflesReason = (battle: NavalBattle, ship: Ship): string | undefined => {
   const notReady = riflemenNotReady(ship)
   if (notReady) return notReady
   if (rifleTargets(battle, ship).length === 0) return `No enemy ship within ${countOf(RIFLE_RANGE, 'tile', 'tiles')}`
@@ -69,7 +69,7 @@ function riflesReason(battle: NavalBattle, ship: Ship): string | undefined {
 }
 
 /** Why the ship can't board now, or undefined when it can (boarding sends the riflemen over, so it needs them ready). */
-function boardReason(battle: NavalBattle, ship: Ship): string | undefined {
+const boardReason = (battle: NavalBattle, ship: Ship): string | undefined => {
   const notReady = riflemenNotReady(ship)
   if (notReady) return notReady
   if (boardingTargets(battle, ship).length === 0) return BOARDING_RANGE === 1 ? 'Not alongside an enemy ship' : `No enemy ship within ${countOf(BOARDING_RANGE, 'tile', 'tiles')}`
@@ -77,14 +77,14 @@ function boardReason(battle: NavalBattle, ship: Ship): string | undefined {
 }
 
 /** Why the riflemen aren't ready (none aboard, or they fired this turn), or undefined when they are. */
-function riflemenNotReady(ship: Ship): string | undefined {
+const riflemenNotReady = (ship: Ship): string | undefined => {
   if (ship.riflemen <= 0) return 'No riflemen aboard'
   if (ship.riflesFired) return 'Riflemen fired this turn'
   return undefined
 }
 
 /** Where the cursor starts: the first line that can be used (Wait, at worst). */
-export function firstUsableLine(lines: ShipMenuLine[]): number {
+export const firstUsableLine = (lines: ShipMenuLine[]): number => {
   return Math.max(0, lines.findIndex((line) => line.enabled))
 }
 
@@ -92,7 +92,7 @@ export function firstUsableLine(lines: ShipMenuLine[]): number {
  * The next usable line going one way (`step` is +1 for down, -1 for up), wrapping round the
  * ends. Stays put when no other line can be used.
  */
-export function lineAfterStep(lines: ShipMenuLine[], from: number, step: 1 | -1): number {
+export const lineAfterStep = (lines: ShipMenuLine[], from: number, step: 1 | -1): number => {
   for (let tries = 1; tries <= lines.length; tries++) {
     // The extra "+ lines.length * tries" keeps the remainder positive when going up past the top.
     const index = (from + step * tries + lines.length * tries) % lines.length

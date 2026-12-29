@@ -16,18 +16,18 @@ import { BUILDING_KINDS } from '../../map/resources'
 import { eachRecord, isRecord } from './saveData'
 
 /** The save with every village given a count for every kind of building (missing kinds as 0). Anything else passes through. */
-export function withEveryBuildingKind(data: unknown): unknown {
+export const withEveryBuildingKind = (data: unknown): unknown => {
   if (!isRecord(data) || !isRecord(data.map)) return data
   const villages = eachRecord(data.map.villages, (village) => ({ ...village, buildings: fullCount(village.buildings) }))
   return { ...data, map: { ...data.map, villages } }
 }
 
 /** One village's building counts with 0 for each kind it's missing, or what was there if it isn't a count at all. */
-function fullCount(count: unknown): unknown {
+const fullCount = (count: unknown): unknown => {
   return isRecord(count) ? { ...noBuildings(), ...count } : count
 }
 
 /** A count of 0 for every kind of building. */
-function noBuildings(): Record<string, number> {
+const noBuildings = (): Record<string, number> => {
   return Object.fromEntries(BUILDING_KINDS.map((kind) => [kind, 0]))
 }

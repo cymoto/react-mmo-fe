@@ -69,14 +69,14 @@ export interface SummonAbility {
 }
 
 /** The heroes (or troops) the unit's life drain would reach, if it has one. Empty when none are close enough. A cart or door has no life to drain. */
-export function drainTargets(battle: Battle, unit: BattleUnit): BattleUnit[] {
+export const drainTargets = (battle: Battle, unit: BattleUnit): BattleUnit[] => {
   if (unit.ability?.kind !== 'lifeDrain') return []
   const range = unit.ability.range
   return livingFighters(battle).filter((hero) => distance(unit.tile, hero.tile) <= range)
 }
 
 /** Life drain: every hero in reach loses HP, and the drainer heals by the total, up to its most HP. */
-export function drainLife(battle: Battle, unitId: string): Battle {
+export const drainLife = (battle: Battle, unitId: string): Battle => {
   const drainer = findUnit(battle, unitId)!
   if (drainer.ability?.kind !== 'lifeDrain') return battle
   const amount = drainer.ability.amount
@@ -94,7 +94,7 @@ export function drainLife(battle: Battle, unitId: string): Battle {
 }
 
 /** Blast: every other unit within reach takes the blaster's hit (rolled, halved while shielded), then the blaster falls. */
-export function blast(battle: Battle, unitId: string, dice: SeededDice, halved: boolean): Battle {
+export const blast = (battle: Battle, unitId: string, dice: SeededDice, halved: boolean): Battle => {
   const blaster = findUnit(battle, unitId)!
   if (blaster.ability?.kind !== 'blast') return battle
   const radius = blaster.ability.radius
@@ -109,13 +109,13 @@ export function blast(battle: Battle, unitId: string, dice: SeededDice, halved: 
 }
 
 /** One unit's share of a blast: the blaster's hit, rolled, halved for the party while shielded, then less any Barrier. */
-function blastDamage(blaster: BattleUnit, unit: BattleUnit, dice: SeededDice, halved: boolean): number {
+const blastDamage = (blaster: BattleUnit, unit: BattleUnit, dice: SeededDice, halved: boolean): number => {
   const rolled = rollDamage(attackDamage(blaster, unit), blaster, dice)
   return blockDamage(unit, halved && unit.side === 'party' ? Math.ceil(rolled / 2) : rolled)
 }
 
 /** Regenerate: at the start of its turn the unit heals a little, up to its most HP. */
-export function regenerate(battle: Battle, unitId: string): Battle {
+export const regenerate = (battle: Battle, unitId: string): Battle => {
   const unit = findUnit(battle, unitId)!
   if (unit.ability?.kind !== 'regenerate' || unit.hp >= unit.maxHp || unit.hp <= 0) return battle
   const healed = withHealing(unit, unit.ability.amount)
@@ -123,7 +123,7 @@ export function regenerate(battle: Battle, unitId: string): Battle {
 }
 
 /** After an ability hurt several units: say who fell (was standing before, isn't now), then check whether a side has won. */
-export function withFallen(before: Battle, after: Battle): Battle {
+export const withFallen = (before: Battle, after: Battle): Battle => {
   let result = after
   for (const unit of after.units) {
     const wasStanding = (findUnit(before, unit.id)?.hp ?? 0) > 0

@@ -157,22 +157,22 @@ const PLANS = {
 // ---------------------------------------------------------------------------
 
 /** The column where the raised deck at the back ends. */
-function castleEnd(plan) {
+const castleEnd = (plan) => {
   return plan.stern + plan.castle.length
 }
 
 /** The row of the raised back deck's top edge. */
-function castleTop(plan) {
+const castleTop = (plan) => {
   return plan.rail - plan.castle.rise
 }
 
 /** The row of the deck's far edge (the top of the strip of deck we see over the near rail). */
-function deckTop(plan) {
+const deckTop = (plan) => {
   return plan.rail - plan.deck
 }
 
 /** The row a mast stands on: the middle of the strip of deck. */
-function mastFoot(plan) {
+const mastFoot = (plan) => {
   return plan.rail - Math.floor(plan.deck / 2)
 }
 
@@ -181,7 +181,7 @@ function mastFoot(plan) {
  * along the raised back deck, down to the main rail, up to the bow's tip, down the bow
  * (the stem) to the waterline, back along the waterline, and up the stern.
  */
-function hullSidePoints(plan) {
+const hullSidePoints = (plan) => {
   const { stern, bow, rail, water } = plan
   const back = castleEnd(plan)
   const top = castleTop(plan)
@@ -192,7 +192,7 @@ function hullSidePoints(plan) {
 }
 
 /** The columns of a row of cannon ports, spread evenly between the back deck and the bow. */
-function portColumns(plan, ports) {
+const portColumns = (plan, ports) => {
   const first = castleEnd(plan) + 1
   const last = plan.bow - 13
   if (ports === 1) return [Math.round((first + last) / 2)]
@@ -204,7 +204,7 @@ function portColumns(plan, ports) {
 // ---------------------------------------------------------------------------
 
 /** The strip of planked deck we see over the near rail, the far rail behind it, and the raised back deck. */
-function paintDecks(p, plan) {
+const paintDecks = (p, plan) => {
   const { rail, bow, look } = plan
   const back = castleEnd(plan)
   const top = deckTop(plan)
@@ -217,13 +217,13 @@ function paintDecks(p, plan) {
 }
 
 /** The bowsprit: a pole leaning up and forward out of the bow. */
-function paintBowsprit(p, plan) {
+const paintBowsprit = (p, plan) => {
   const tip = plan.rail - plan.bowRise
   p.line([plan.bow - 4, tip + 1], [SIDE_WIDTH - 1, tip - 5], 2, MAST, { edge: false })
 }
 
 /** The hull's near side: shaded wood with plank seams, the rail along its top and a painted stripe if the plan has one. */
-function paintHullSide(p, plan) {
+const paintHullSide = (p, plan) => {
   const { hull } = plan.look
   p.shape(hullSidePoints(plan), hull)
   const seam = { base: hull.shade, light: hull.base, shade: hull.shade, edge: hull.edge }
@@ -237,7 +237,7 @@ function paintHullSide(p, plan) {
 }
 
 /** One cannon port: a dark square opening with the round muzzle of a cannon poking out at us. */
-function paintPort(p, plan, x, y) {
+const paintPort = (p, plan, x, y) => {
   p.flat(x - 1, y - 1, x + 3, y, plan.look.hull.shade) // the port's lid, swung up
   p.flat(x - 1, y, x + 3, y + 3, PORT)
   p.flat(x, y + 1, x + 2, y + 3, CANNON.base)
@@ -245,14 +245,14 @@ function paintPort(p, plan, x, y) {
 }
 
 /** Every row of cannon ports along the hull's side. */
-function paintPorts(p, plan) {
+const paintPorts = (p, plan) => {
   for (const { below, ports } of plan.gunDecks) {
     for (const x of portColumns(plan, ports)) paintPort(p, plan, x, plan.rail + below)
   }
 }
 
 /** A mast: a pole from the deck up to its top. */
-function paintMast(p, plan, mast) {
+const paintMast = (p, plan, mast) => {
   p.box(mast.x - 1, mast.top, mast.x + 1, mastFoot(plan), MAST, { edge: false })
 }
 
@@ -261,7 +261,7 @@ function paintMast(p, plan, mast) {
  * behind, so the sail bellies out toward the bow: its front edge bulges forward.
  * A pirate sail can carry a skull.
  */
-function paintSquareSail(p, plan, x, { top, bottom, half, skull }) {
+const paintSquareSail = (p, plan, x, { top, bottom, half, skull }) => {
   const height = bottom - top
   const left = x - half
   const right = x + half
@@ -274,7 +274,7 @@ function paintSquareSail(p, plan, x, { top, bottom, half, skull }) {
 }
 
 /** A white skull five pixels across: round head, dark eyes, teeth. */
-function paintSkull(p, x, y) {
+const paintSkull = (p, x, y) => {
   const SKULL = ['.###.', '#####', '#.#.#', '#####', '.#.#.']
   SKULL.forEach((row, dy) => {
     ;[...row].forEach((pixel, dx) => {
@@ -285,12 +285,12 @@ function paintSkull(p, x, y) {
 }
 
 /** A small pennant flying forward from the top of the tallest mast. */
-function paintPennant(p, plan, mast) {
+const paintPennant = (p, plan, mast) => {
   p.shape([[mast.x + 1, mast.top], [mast.x + 7, mast.top + 1], [mast.x + 1, mast.top + 3]], plan.look.sail)
 }
 
 /** The jib: a triangular sail stretched from the bowsprit's tip back to the front mast. */
-function paintJib(p, plan) {
+const paintJib = (p, plan) => {
   const fore = plan.masts[plan.masts.length - 1]
   const tip = plan.rail - plan.bowRise - 5
   p.shape([[SIDE_WIDTH - 2, tip], [fore.x + 2, fore.top + 3], [fore.x + 3, deckTop(plan) - 2]], plan.look.sail)
@@ -300,7 +300,7 @@ function paintJib(p, plan) {
  * The skiff's lateen sail: a long slanted yard, high at the back and low at the front,
  * with the black triangular sail hanging under it, held up by a short mast, and a skull.
  */
-function paintLateenSail(p, plan) {
+const paintLateenSail = (p, plan) => {
   const { mastX, aft, fore, clew } = plan.lateen
   // Where the mast meets the yard: the yard's height at the mast's column.
   const meet = Math.round(aft[1] + ((fore[1] - aft[1]) * (mastX - aft[0])) / (fore[0] - aft[0]))
@@ -311,7 +311,7 @@ function paintLateenSail(p, plan) {
 }
 
 /** The transport's open deck: crates stacked at the back, barrels in the middle and a cargo hatch up front. */
-function paintCargo(p, plan) {
+const paintCargo = (p, plan) => {
   const floor = plan.rail + 1 // they stand on the deck, their bottoms hidden behind the near rail
   const back = castleEnd(plan)
   paintCrate(p, back + 2, floor - 8, 7)
@@ -321,20 +321,20 @@ function paintCargo(p, plan) {
 }
 
 /** A wooden crate `size` pixels across, its top-left corner at (x, y), with a plank across it. */
-function paintCrate(p, x, y, size) {
+const paintCrate = (p, x, y, size) => {
   p.box(x, y, x + size, y + size, CRATE)
   p.flat(x + 1, y + Math.floor(size / 2), x + size - 1, y + Math.floor(size / 2) + 1, CRATE.shade)
 }
 
 /** A barrel standing up, its top-left corner at (x, y): a rounded body with two iron hoops. */
-function paintBarrel(p, x, y) {
+const paintBarrel = (p, x, y) => {
   p.shape([[x + 1, y], [x + 4, y], [x + 5, y + 2], [x + 5, y + 6], [x + 4, y + 8], [x + 1, y + 8], [x, y + 6], [x, y + 2]], BARREL)
   p.flat(x + 1, y, x + 4, y + 1, BARREL.light) // the lid catching the light
   for (const hoop of [y + 2, y + 5]) p.flat(x, hoop, x + 5, hoop + 1, HOOP)
 }
 
 /** Lit stern windows along the raised back deck and a lantern on a post at the very back. */
-function paintLanterns(p, plan) {
+const paintLanterns = (p, plan) => {
   const top = castleTop(plan)
   p.box(plan.stern + 1, top - 4, plan.stern + 2, top, MAST, { edge: false })
   p.flat(plan.stern, top - 6, plan.stern + 3, top - 3, LANTERN)
@@ -342,7 +342,7 @@ function paintLanterns(p, plan) {
 }
 
 /** The white water along the waterline and the bow wave, drawn over the dark outline there. */
-function paintFoam(p, plan) {
+const paintFoam = (p, plan) => {
   const { canvas } = p
   const tipAtWater = plan.bow - (plan.blunt ? 5 : 8)
   for (let x = plan.stern + 3; x <= tipAtWater; x++) canvas.set(x, plan.water, x % 3 === 0 ? FOAM_SHADE : FOAM)
@@ -351,7 +351,7 @@ function paintFoam(p, plan) {
 }
 
 /** One kind of ship facing right, outlined, with its foam. Drawn back to front: far things first. */
-function paintShip(plan) {
+const paintShip = (plan) => {
   const p = new SidePainter()
   paintDecks(p, plan)
   if (plan.cargo) paintCargo(p, plan)

@@ -38,20 +38,20 @@ const FUSE = material('#e8e0c8')
 /** The fuse's path, from the top of the keg up and back, as offsets from the keg's centre. */
 const FUSE_PATH = [[-2, -7], [-3, -10], [-2, -13], [-4, -16]]
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   if (pose.blast) return drawBlast(canvas)
   drawSkeleton(canvas, pose, { behind: (c) => drawKeg(c, [15, 27 + pose.bob], pose) })
 }
 
 /** The keg on its back: a round wooden barrel with two iron bands, and the fuse on top. */
-function drawKeg(canvas, [x, y], pose) {
+const drawKeg = (canvas, [x, y], pose) => {
   canvas.ellipse(x, y, 6, 7.5, pose.hot ? HOT_WOOD : KEG_WOOD)
   for (const dy of [-4, 4]) canvas.rect(x - 5, y + dy, x + 5, y + dy, BAND, { edge: false })
   drawFuse(canvas, [x, y], pose.fuse, pose.flicker)
 }
 
 /** As much of the fuse as is left, and the spark burning at its end. */
-function drawFuse(canvas, [x, y], left, flicker) {
+const drawFuse = (canvas, [x, y], left, flicker) => {
   const points = FUSE_PATH.map(([dx, dy]) => [x + dx, y + dy])
   const end = pointPartway(points, left)
   const burnt = points.slice(0, Math.max(1, Math.ceil(left * (points.length - 1))))
@@ -63,7 +63,7 @@ function drawFuse(canvas, [x, y], left, flicker) {
 }
 
 /** The point a fraction of the way along a path of points (0 is the start, 1 the end). */
-function pointPartway(points, fraction) {
+const pointPartway = (points, fraction) => {
   const scaled = fraction * (points.length - 1)
   const i = Math.min(points.length - 2, Math.floor(scaled))
   const t = scaled - i
@@ -72,7 +72,7 @@ function pointPartway(points, fraction) {
 }
 
 /** The blast: a big jagged ball of fire, hottest in the middle, with smoke round it and bones flying out. */
-function drawBlast(canvas) {
+const drawBlast = (canvas) => {
   const centre = [24, 26]
   burst(canvas, centre, 21, 16, material('#6b7280'))
   burst(canvas, centre, 17, 12, material('#ea580c'))
@@ -85,7 +85,7 @@ function drawBlast(canvas) {
 }
 
 /** A spiky star shape: `points` tips at radius `outer`, dips at `inner` between them, turned a little. */
-function burst(canvas, [cx, cy], outer, inner, mat, points = 11) {
+const burst = (canvas, [cx, cy], outer, inner, mat, points = 11) => {
   const corners = []
   for (let i = 0; i < points * 2; i++) {
     const angle = (Math.PI * i) / points + 0.3

@@ -129,12 +129,12 @@ export type AiArchetypeId = keyof typeof AI_ARCHETYPES
 export const AI_ARCHETYPE_IDS = Object.keys(AI_ARCHETYPES) as AiArchetypeId[]
 
 /** True if the text is a real archetype id. A saved battle is plain data, so the popup checks before naming one. */
-export function isArchetypeId(id: string): id is AiArchetypeId {
+export const isArchetypeId = (id: string): id is AiArchetypeId => {
   return id in AI_ARCHETYPES
 }
 
 /** The archetype's parts in a row: "Mobile, Attacks Weak, Single Target". */
-export function archetypeName(id: AiArchetypeId): string {
+export const archetypeName = (id: AiArchetypeId): string => {
   return partsOf(id)
     .map((part) => part.label)
     .join(', ')
@@ -145,7 +145,7 @@ export function archetypeName(id: AiArchetypeId): string {
  * extras (like 'coward'), each once. With none at all it's ['brute'], the
  * plain charge at the nearest hero.
  */
-export function archetypeTags(id: AiArchetypeId, extraTags: AiTag[] = []): AiTag[] {
+export const archetypeTags = (id: AiArchetypeId, extraTags: AiTag[] = []): AiTag[] => {
   const tags = [...new Set([...partsOf(id).flatMap((part) => part.tags), ...extraTags])]
   return tags.length > 0 ? tags : ['brute']
 }
@@ -154,12 +154,12 @@ export function archetypeTags(id: AiArchetypeId, extraTags: AiTag[] = []): AiTag
  * For an enemy's stat block: its archetype and the AI tags that go with it,
  * like `...behaves('raider', ['coward'])` for the chaos siren.
  */
-export function behaves(archetype: AiArchetypeId, extraTags: AiTag[] = []): { archetype: AiArchetypeId; tags: AiTag[] } {
+export const behaves = (archetype: AiArchetypeId, extraTags: AiTag[] = []): { archetype: AiArchetypeId; tags: AiTag[] } => {
   return { archetype, tags: archetypeTags(archetype, extraTags) }
 }
 
 /** The archetype's three parts: how it moves, who it goes after, how many it hits. */
-function partsOf(id: AiArchetypeId): ArchetypePart[] {
+const partsOf = (id: AiArchetypeId): ArchetypePart[] => {
   const archetype: AiArchetype = AI_ARCHETYPES[id]
   return [MOVEMENT_STYLES[archetype.movement], TARGET_STYLES[archetype.target], HIT_STYLES[archetype.hits]]
 }

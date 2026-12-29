@@ -37,58 +37,58 @@ const oren = makeTestAdventurer({ id: 'a3', name: 'Oren' })
 const RICH_CARGO = { copper: 5_000_000 }
 
 /** A fresh game (time 0) with lots of copper, your own character and two heroes. */
-function freshGame(): GameState {
+const freshGame = (): GameState => {
   return { ...gameWithPort(), adventurers: [you, vela, oren], playerHeroId: 'a1' }
 }
 
 /** Every action in turn, from the local player. */
-function play(state: GameState, ...actions: Record<string, unknown>[]): GameState {
+const play = (state: GameState, ...actions: Record<string, unknown>[]): GameState => {
   return actions.reduce<GameState>((game, action) => applyAction(game, { player, ...action } as unknown as Action), state)
 }
 
 /** Time passes to `now` (a tick, like the open game's clock). */
-function tickTo(state: GameState, now: number): GameState {
+const tickTo = (state: GameState, now: number): GameState => {
   return play(state, { type: 'tick', now })
 }
 
 /** A game with both port buildings, an escort ("Escort 1") built and crewed (6 sailors, 4 riflemen), at hour 4. */
-function gameWithCrewedEscort(): GameState {
+const gameWithCrewedEscort = (): GameState => {
   const built = play(freshGame(), { type: 'buildPortBuilding', building: 'shipyard' }, { type: 'buildPortBuilding', building: 'merchantCorps' }, { type: 'orderShip', kind: 'escort', now: 0 })
   const done = tickTo(built, hours(4))
   return play(done, { type: 'hirePortCrew', role: 'sailor', count: 6 }, { type: 'hirePortCrew', role: 'rifleman', count: 4 }, { type: 'crewShip', ship: 's1', crew: 6, riflemen: 4 })
 }
 
 /** The escort captained by Vela, sent on a trade trip with rich cargo at hour 4. */
-function gameWithTripAtSea(): GameState {
+const gameWithTripAtSea = (): GameState => {
   const captained = play(gameWithCrewedEscort(), { type: 'assignCaptain', ship: 's1', hero: 'a2' })
   return play(captained, { type: 'startTradeTrip', cargo: RICH_CARGO, ships: ['s1'], now: hours(4) })
 }
 
 /** The trip stopped by pirates (the clock run on until a sea fight waits). */
-function gameWithSeaFight(): GameState {
+const gameWithSeaFight = (): GameState => {
   let game = gameWithTripAtSea()
   for (let hour = 5; hour <= 28 && game.port.fights.length === 0; hour++) game = tickTo(game, hours(hour))
   return game
 }
 
 /** The game with one hero on the roster changed. */
-function withHero(game: GameState, id: string, change: Partial<Adventurer>): GameState {
+const withHero = (game: GameState, id: string, change: Partial<Adventurer>): GameState => {
   return { ...game, adventurers: game.adventurers.map((hero) => (hero.id === id ? { ...hero, ...change } : hero)) }
 }
 
 /** The battle of the first naval fight. */
-function battleOf(game: GameState): NavalBattle {
+const battleOf = (game: GameState): NavalBattle => {
   return game.port.fights[0].battle!
 }
 
 /** The game with the first naval fight's battle changed. */
-function withBattle(game: GameState, change: (battle: NavalBattle) => NavalBattle): GameState {
+const withBattle = (game: GameState, change: (battle: NavalBattle) => NavalBattle): GameState => {
   const [fight, ...rest] = game.port.fights
   return { ...game, port: { ...game.port, fights: [{ ...fight, battle: change(fight.battle!) }, ...rest] } }
 }
 
 /** The sea fight started, with only one pirate ship left, right beside the escort. */
-function besideOnePirate(game: GameState): GameState {
+const besideOnePirate = (game: GameState): GameState => {
   const started = play(game, { type: 'startNavalFight', fight: game.port.fights[0].id })
   return withBattle(started, (battle) => {
     const [first, ...others] = shipsOf(battle, 'enemy')
@@ -99,23 +99,23 @@ function besideOnePirate(game: GameState): GameState {
 }
 
 /** The fight on deck of the first naval fight. */
-function deckOf(game: GameState): Battle {
+const deckOf = (game: GameState): Battle => {
   return battleOf(game).boarding!.battle
 }
 
 /** The game with the fight on deck's units changed. */
-function withDeckUnits(game: GameState, change: (units: BattleUnit[]) => BattleUnit[]): GameState {
+const withDeckUnits = (game: GameState, change: (units: BattleUnit[]) => BattleUnit[]): GameState => {
   return withBattle(game, (battle) => ({ ...battle, boarding: { ...battle.boarding!, battle: { ...battle.boarding!.battle, units: change(battle.boarding!.battle.units) } } }))
 }
 
 /** A free deck tile from which the unit could shoot the target (the target moved there), or undefined. */
-function tileInReachOf(deck: Battle, shooter: BattleUnit, target: BattleUnit): Tile | undefined {
+const tileInReachOf = (deck: Battle, shooter: BattleUnit, target: BattleUnit): Tile | undefined => {
   const taken = (tile: Tile) => deck.units.some((unit) => unit.id !== target.id && unit.tile.x === tile.x && unit.tile.y === tile.y)
   return everyTile(deck.map).find((tile) => !isBlocked(deck.map, tile) && !taken(tile) && canAttack(shooter, { ...target, tile }, deck.map))
 }
 
 /** The game saved and loaded again. */
-function reloaded(game: GameState): GameState {
+const reloaded = (game: GameState): GameState => {
   return readSave(writeSave(game))!
 }
 
@@ -319,7 +319,7 @@ describe('the sea battle and the fight on deck', () => {
 
 describe('a pirate raid on the port', () => {
   /** A game with Vela captaining the escort in port, a stockpile, and a raid waiting (stockpile rich enough to bring one). */
-  function gameWithRaid(): GameState {
+  const gameWithRaid = (): GameState => {
     const captained = play(gameWithCrewedEscort(), { type: 'assignCaptain', ship: 's1', hero: 'a2' })
     let game: GameState = { ...captained, port: { ...captained.port, stockpile: { ...emptyResources(), copper: 5_000_000 }, nextRaidAt: hours(5) } }
     for (let hour = 5; hour <= 48 && game.port.fights.length === 0; hour++) game = tickTo(game, hours(hour))

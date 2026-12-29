@@ -17,18 +17,18 @@ import { bagLines, itemName, type BagLine } from '../../../items/items'
 import type { MenuItem } from './actionPopup'
 
 /** The Item line of the main menu: it opens the items submenu, and is greyed out when the unit carries nothing. */
-export function itemMenuLine(unit: BattleUnit): MenuItem {
+export const itemMenuLine = (unit: BattleUnit): MenuItem => {
   const carriesAny = bagLines(unit.items).length > 0
   return { id: 'item', label: 'Item ▸', enabled: carriesAny, note: carriesAny ? undefined : 'Carries no items', choice: { kind: 'open', submenu: 'item' } }
 }
 
 /** The items submenu: for each item carried, one line per person it can go on now (or one greyed-out line for nobody). */
-export function itemSubItems(battle: Battle, unit: BattleUnit): MenuItem[] {
+export const itemSubItems = (battle: Battle, unit: BattleUnit): MenuItem[] => {
   return bagLines(unit.items).flatMap((line) => linesForItem(battle, unit, line))
 }
 
 /** One item's lines: "Potion ×2 → Bran" for everyone in reach, or a greyed-out "Potion ×2" when nobody hurt is in reach. */
-function linesForItem(battle: Battle, unit: BattleUnit, line: BagLine): MenuItem[] {
+const linesForItem = (battle: Battle, unit: BattleUnit, line: BagLine): MenuItem[] => {
   const name = `${itemName(line.item)} ×${line.count}`
   const targets = itemTargets(battle, unit, line.item)
   // A greyed-out line is never picked, so its choice is only a stand-in.

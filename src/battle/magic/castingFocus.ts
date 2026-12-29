@@ -21,7 +21,7 @@ import type { SpellSchool } from './spells'
 const SCHOOLS: SpellSchool[] = ['spell', 'miracle']
 
 /** How much of its full strength the unit's spells (or miracles) have: 1, or the unfocused share. */
-export function focusShare(caster: BattleUnit, school: SpellSchool): number {
+export const focusShare = (caster: BattleUnit, school: SpellSchool): number => {
   return caster.weakSchools?.includes(school) ? UNFOCUSED_POWER_SHARE : 1
 }
 
@@ -29,24 +29,24 @@ export function focusShare(caster: BattleUnit, school: SpellSchool): number {
  * A spell's hurt or heal amount after the caster's focus: unchanged with the right weapon,
  * otherwise the share of it, rounded, and at least 1 (0 stays 0: there was nothing to heal).
  */
-export function focusedAmount(caster: BattleUnit, school: SpellSchool, amount: number): number {
+export const focusedAmount = (caster: BattleUnit, school: SpellSchool, amount: number): number => {
   const share = focusShare(caster, school)
   if (share === 1 || amount <= 0) return amount
   return Math.max(1, Math.round(amount * share))
 }
 
 /** The kinds of magic a hero casts weakly when their weapon powers `focus` (or nothing, for null). */
-export function weakSchoolsFor(focus: SpellSchool | null): SpellSchool[] {
+export const weakSchoolsFor = (focus: SpellSchool | null): SpellSchool[] => {
   return SCHOOLS.filter((school) => school !== focus)
 }
 
 /** The share as a percent for screens, like "25%". */
-export function unfocusedPercent(): string {
+export const unfocusedPercent = (): string => {
   return `${Math.round(UNFOCUSED_POWER_SHARE * 100)}%`
 }
 
 /** The name of the weapon that powers this kind of magic, with "a" or "an": "an Oak staff", "a Holy mace". */
-export function focusWeaponName(school: SpellSchool): string {
+export const focusWeaponName = (school: SpellSchool): string => {
   // Object.values gives every weapon's info; find the one whose focus is this school.
   const weapon = Object.values(WEAPONS).find((info) => 'focus' in info && info.focus === school)
   const name = weapon?.name ?? 'the right weapon'

@@ -30,7 +30,7 @@ const BALL = { x: 24, y: 41, r: 6 }
  * that frame (one step is an eighth of a turn). Pass rolling = false for a
  * shooter's attack row, where the ball stays still (it can't move and shoot).
  */
-export function withRoll(poses, rolling = true) {
+export const withRoll = (poses, rolling = true) => {
   return poses.map((pose, index) => ({ ...pose, roll: rolling ? index : 0 }))
 }
 
@@ -42,7 +42,7 @@ export function withRoll(poses, rolling = true) {
  * - onHead: over the head (a crest, an antenna).
  * - inFront: last of all (the weapon in its hands).
  */
-export function drawAutomaton(canvas, pose, hooks = {}) {
+export const drawAutomaton = (canvas, pose, hooks = {}) => {
   const j = joints(pose)
   const call = (hook) => hooks[hook]?.(canvas, j)
   call('behind')
@@ -63,7 +63,7 @@ export function drawAutomaton(canvas, pose, hooks = {}) {
  * rivet at each end; turning the band each frame is what makes it look like
  * it's rolling. The shine stays at the top left, where the light is.
  */
-function drawBall(canvas, roll) {
+const drawBall = (canvas, roll) => {
   const { x, y, r } = BALL
   canvas.ellipse(x, y, r, r, IRON)
   const angle = (roll * Math.PI) / 4
@@ -77,7 +77,7 @@ function drawBall(canvas, roll) {
  * The faint glow in the gap between the floating body and the ball (y 33 and 34): bright in the
  * middle, dimmer at the sides. When the body bobs down (bob 1) the gap is one pixel, so only one row shows.
  */
-function drawGlow(canvas, bob) {
+const drawGlow = (canvas, bob) => {
   const y = 34
   canvas.dots([[20, y], [21, y], [27, y], [28, y]], FAINT_GLOW)
   canvas.dots([[22, y], [23, y], [24, y], [25, y], [26, y]], GLOW)
@@ -85,7 +85,7 @@ function drawGlow(canvas, bob) {
 }
 
 /** A barrel-shaped brass body with a steel collar, rivets down its sides and a steel gear on the chest. */
-function drawBody(canvas, bob) {
+const drawBody = (canvas, bob) => {
   canvas.ellipse(24, 28 + bob, 7, 4, BRASS)
   canvas.rect(17, 21 + bob, 31, 28 + bob, BRASS)
   canvas.rect(18, 20 + bob, 30, 21 + bob, STEEL)
@@ -94,14 +94,14 @@ function drawBody(canvas, bob) {
 }
 
 /** A small steel gear: a round plate with four teeth and a dark hub. */
-function drawGear(canvas, [x, y]) {
+const drawGear = (canvas, [x, y]) => {
   canvas.ellipse(x, y, 2.6, 2.6, STEEL)
   canvas.dots([[x, y - 3], [x, y + 3], [x - 3, y], [x + 3, y]], STEEL.shade)
   canvas.dots([[x, y]], IRON.base)
 }
 
 /** A domed steel head on a brass neck, facing right, with a glowing slit for an eye. */
-function drawHead(canvas, [hx, hy]) {
+const drawHead = (canvas, [hx, hy]) => {
   canvas.rect(hx - 3, hy + 6, hx + 3, hy + 7, BRASS)
   canvas.ellipse(hx, hy, 7, 6.5, STEEL)
   canvas.rect(hx - 7, hy, hx + 7, hy + 3, STEEL)
@@ -112,7 +112,7 @@ function drawHead(canvas, [hx, hy]) {
 }
 
 /** A jointed steel arm: a brass ball at the shoulder, two pieces with an elbow between, and a clamp hand. */
-function metalArm(canvas, shoulder, hand, mat) {
+const metalArm = (canvas, shoulder, hand, mat) => {
   const elbow = [(shoulder[0] + hand[0]) / 2, (shoulder[1] + hand[1]) / 2 + 1]
   canvas.line(shoulder, elbow, 2.5, mat)
   canvas.line(elbow, hand, 2.5, mat)
@@ -122,6 +122,6 @@ function metalArm(canvas, shoulder, hand, mat) {
 }
 
 /** A brass clamp for a hand, drawn over whatever it holds. */
-export function clampHand(canvas, [x, y]) {
+export const clampHand = (canvas, [x, y]) => {
   canvas.ellipse(x, y, 1.8, 1.8, BRASS, { edge: false })
 }

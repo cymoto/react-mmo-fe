@@ -8,7 +8,7 @@ import type { StrikeZones } from '../../../../battle/minigames/strikeAttempt'
 import { GREEN_HALF_WIDTH, YELLOW_HALF_WIDTH } from '../../../../config/strikeGame'
 
 /** Where to draw the marker along the bar, as a CSS left percent: -1 is "0%", 0 is "50%", 1 is "100%". */
-export function markerPlacement(position: number): string {
+export const markerPlacement = (position: number): string => {
   return `${Math.round((50 + position * 50) * 100) / 100}%`
 }
 
@@ -20,7 +20,7 @@ const NORMAL_ZONES: StrikeZones = { greenHalfWidth: GREEN_HALF_WIDTH, yellowHalf
  * strikeZonesFor in battle/strikeAttempt.ts; the config's normal ones if left out):
  * red, yellow, green, yellow, red, with hard edges between them (two colour stops at the same place).
  */
-export function barGradient(zones: StrikeZones = NORMAL_ZONES): string {
+export const barGradient = (zones: StrikeZones = NORMAL_ZONES): string => {
   const red = 'var(--strike-red)'
   const yellow = 'var(--strike-yellow)'
   const green = 'var(--strike-green)'
@@ -39,6 +39,6 @@ export function barGradient(zones: StrikeZones = NORMAL_ZONES): string {
 }
 
 /** A place on the bar (-1 to 1) as a percent across it (0 to 100). */
-function percentFromMiddle(position: number): number {
+const percentFromMiddle = (position: number): number => {
   return 50 + position * 50
 }

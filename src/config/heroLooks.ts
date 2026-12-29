@@ -57,7 +57,7 @@ export type HairStyle = keyof typeof HAIR_STYLES
 export const HAIR_STYLE_IDS = Object.keys(HAIR_STYLES) as HairStyle[]
 
 /** The hair styles for men or for women, in the order above. */
-export function hairStylesFor(gender: HeroGender): HairStyle[] {
+export const hairStylesFor = (gender: HeroGender): HairStyle[] => {
   return HAIR_STYLE_IDS.filter((style) => HAIR_STYLES[style].gender === gender)
 }
 

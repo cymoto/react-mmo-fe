@@ -14,7 +14,7 @@ interface NavalArtProps {
   alt?: string
 }
 
-export function NavalArt({ src, className, fallback, alt = '' }: NavalArtProps) {
+export const NavalArt = ({ src, className, fallback, alt = '' }: NavalArtProps) => {
   // Remembers which picture failed, so a new `src` (like a ship turning) gets a fresh try.
   const [failed, setFailed] = useState<string | null>(null)
   if (failed === src) return <span className={classNames(className, 'naval-fallback', fallback)} aria-hidden={alt === ''} />

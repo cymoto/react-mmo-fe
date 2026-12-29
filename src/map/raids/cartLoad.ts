@@ -21,20 +21,20 @@ import type { Resources } from '../resources'
 const ROUNDING_SLACK = 1e-9
 
 /** What part (0 to 1) of its own share one cart kept: none if destroyed, otherwise 95% for each hit it took. */
-export function cartKeptPart(cart: BattleUnit): number {
+export const cartKeptPart = (cart: BattleUnit): number => {
   if (!isAlive(cart)) return 0
   return (1 - CART_LOAD_LOSS_PER_HIT) ** (cart.hitsTaken ?? 0)
 }
 
 /** What part (0 to 1) of the whole load the carts kept between them: the average of what each one kept. */
-export function keptPartOfLoad(carts: readonly BattleUnit[]): number {
+export const keptPartOfLoad = (carts: readonly BattleUnit[]): number => {
   if (carts.length === 0) return 1
   const total = carts.reduce((sum, cart) => sum + cartKeptPart(cart), 0)
   return total / carts.length
 }
 
 /** The load after the carts' losses: each resource times the part kept, rounded down. */
-export function loadAfterCartLosses(load: Resources, carts: readonly BattleUnit[]): Resources {
+export const loadAfterCartLosses = (load: Resources, carts: readonly BattleUnit[]): Resources => {
   const kept = keptPartOfLoad(carts)
   if (kept === 1) return load
   // Object.entries turns { copper: 100, ... } into [['copper', 100], ...], and Object.fromEntries turns it back.
@@ -42,11 +42,11 @@ export function loadAfterCartLosses(load: Resources, carts: readonly BattleUnit[
 }
 
 /** How many hits the carts took between them. */
-export function totalCartHits(carts: readonly BattleUnit[]): number {
+export const totalCartHits = (carts: readonly BattleUnit[]): number => {
   return carts.reduce((sum, cart) => sum + (cart.hitsTaken ?? 0), 0)
 }
 
 /** How many of the carts were destroyed. */
-export function cartsDestroyed(carts: readonly BattleUnit[]): number {
+export const cartsDestroyed = (carts: readonly BattleUnit[]): number => {
   return carts.filter((cart) => !isAlive(cart)).length
 }

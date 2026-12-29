@@ -38,7 +38,7 @@ const VISOR = material('#1b1f2a')
 const EYE_GLINT = '#7dd3fc'
 const SHINE = '#ffffff'
 
-export function draw(canvas, pose, row, options = {}) {
+export const draw = (canvas, pose, row, options = {}) => {
   const { headCover = true } = options
   const tier = tierOf(options)
   const trim = edgeMaterial(tier)
@@ -61,7 +61,7 @@ export function draw(canvas, pose, row, options = {}) {
 }
 
 /** A flat colour (no light or shade side), for thin lines like the chest ridge. */
-function flat(color) {
+const flat = (color) => {
   return { base: color, light: color, shade: color, edge: color }
 }
 
@@ -70,7 +70,7 @@ function flat(color) {
  * heavy, with a raised ridge down the middle catching the light, a rim at the
  * neck, a belt (both in `trim`, the tier's colour), and two overlapping hip plates under it.
  */
-function breastplate(canvas, bob, trim, tier) {
+const breastplate = (canvas, bob, trim, tier) => {
   const y = (dy) => dy + bob
   // Hip plates first, so the breastplate's bottom edge overlaps them.
   canvas.polygon([[16, y(34)], [31, y(34)], [31, y(37)], [16, y(37)]], tintMat(STEEL, -0.1))
@@ -90,7 +90,7 @@ function breastplate(canvas, bob, trim, tier) {
 }
 
 /** A big rounded shoulder plate with a second plate (a lame) peeking out under it, a rim in `trim`, and a gem on gem tiers. */
-function pauldron(canvas, [x, y], mat, trim, tier) {
+const pauldron = (canvas, [x, y], mat, trim, tier) => {
   canvas.ellipse(x, y + 4, 5, 2.5, tintMat(mat, -0.15))
   canvas.ellipse(x, y + 0.5, 6.5, 4.5, mat)
   canvas.rect(x - 4, y + 3, x + 3, y + 3, trim, { edge: false })
@@ -99,7 +99,7 @@ function pauldron(canvas, [x, y], mat, trim, tier) {
 }
 
 /** A thick armored arm: a plate on the upper arm, an elbow plate, a forearm plate and a big gauntlet. */
-function plateArm(canvas, shoulder, hand, mat) {
+const plateArm = (canvas, shoulder, hand, mat) => {
   const elbow = bend(shoulder, hand, [-1, 1])
   canvas.line(shoulder, elbow, 6, mat)
   canvas.line(elbow, hand, 5.5, mat)
@@ -108,13 +108,13 @@ function plateArm(canvas, shoulder, hand, mat) {
 }
 
 /** A big steel glove, so the hand looks heavy, with a glint on its knuckles. */
-function gauntlet(canvas, [x, y], mat) {
+const gauntlet = (canvas, [x, y], mat) => {
   canvas.ellipse(x, y, 3.5, 3.5, tintMat(mat, -0.08))
   canvas.dots([[Math.round(x) - 1, Math.round(y) - 2]], mat.light)
 }
 
 /** A thick armored leg: a thigh plate, a knee plate, a shin plate (greave) and a broad steel boot. */
-function plateLeg(canvas, hip, foot, mat) {
+const plateLeg = (canvas, hip, foot, mat) => {
   const knee = bend(hip, foot, [1, 0])
   canvas.line(hip, knee, 6.5, mat)
   canvas.line(knee, [foot[0], foot[1] - 2], 6, mat)
@@ -123,7 +123,7 @@ function plateLeg(canvas, hip, foot, mat) {
 }
 
 /** A broad steel boot, longer at the toe, with a darker sole. */
-function sabaton(canvas, [x, y], mat) {
+const sabaton = (canvas, [x, y], mat) => {
   canvas.polygon([[x - 3, y - 4], [x + 3, y - 4], [x + 5.5, y - 1], [x + 5.5, y + 1], [x - 3, y + 1]], mat)
   canvas.rect(x - 3, y, x + 5, y, tintMat(mat, -0.35), { edge: false })
 }
@@ -133,7 +133,7 @@ function sabaton(canvas, [x, y], mat) {
  * (in `trim`), a dark visor slit with a glint of eyes, and a steel
  * neck guard (gorget) that sits on the shoulders.
  */
-function greatHelm(canvas, [hx, hy], trim) {
+const greatHelm = (canvas, [hx, hy], trim) => {
   // The neck guard, under the dome.
   canvas.polygon([[hx - 8, hy + 7], [hx + 8, hy + 7], [hx + 9, hy + 11], [hx - 9, hy + 11]], tintMat(STEEL, -0.1))
   canvas.ellipse(hx, hy, 10.5, 10, STEEL)
@@ -152,7 +152,7 @@ function greatHelm(canvas, [hx, hy], trim) {
  * The neck guard (gorget) alone, for the heroes' plate (no helm): sat a little lower
  * than under the helm so it stops under the chin, with a rim (in `trim`) along its top.
  */
-function openGorget(canvas, [hx, hy], trim) {
+const openGorget = (canvas, [hx, hy], trim) => {
   canvas.polygon([[hx - 8, hy + 8.5], [hx + 8, hy + 8.5], [hx + 9.5, hy + 11], [hx - 9.5, hy + 11]], tintMat(STEEL, -0.1))
   canvas.rect(hx - 7, hy + 9, hx + 7, hy + 9, trim, { edge: false })
 }

@@ -21,7 +21,7 @@ export const MAX_PLAYGROUND_LEVEL = GARRISON_MAX_LEVEL
 export const MAX_PLAYGROUND_CR = 10
 
 /** What the form shows when the Info tab opens: an ambush, a small mixed squad and three bandits. */
-export function defaultPlaygroundSetup(): PlaygroundSetup {
+export const defaultPlaygroundSetup = (): PlaygroundSetup => {
   return {
     map: 'ambush',
     troops: { ...noTroops(), rifleman: 2, guard: 2, priest: 1 },
@@ -34,29 +34,29 @@ export function defaultPlaygroundSetup(): PlaygroundSetup {
 }
 
 /** A whole number from `low` to `high`; anything that isn't a number counts as `low`. */
-export function clampWhole(value: number, low: number, high: number): number {
+export const clampWhole = (value: number, low: number, high: number): number => {
   if (!Number.isFinite(value)) return low
   return Math.min(high, Math.max(low, Math.floor(value)))
 }
 
 /** The setup with that many of one troop kind (kept from 0 to the most allowed). */
-export function withTroopCount(setup: PlaygroundSetup, kind: TroopKind, count: number): PlaygroundSetup {
+export const withTroopCount = (setup: PlaygroundSetup, kind: TroopKind, count: number): PlaygroundSetup => {
   return { ...setup, troops: { ...setup.troops, [kind]: clampWhole(count, 0, MAX_PLAYGROUND_TROOPS) } }
 }
 
 /** The setup with one more enemy of this kind at the end (unless the list is full). */
-export function withEnemyAdded(setup: PlaygroundSetup, kind: string): PlaygroundSetup {
+export const withEnemyAdded = (setup: PlaygroundSetup, kind: string): PlaygroundSetup => {
   if (setup.enemies.length >= MAX_PLAYGROUND_ENEMIES) return setup
   return { ...setup, enemies: [...setup.enemies, kind] }
 }
 
 /** The setup without the enemy at this place in the list (0 is the first). */
-export function withEnemyRemoved(setup: PlaygroundSetup, index: number): PlaygroundSetup {
+export const withEnemyRemoved = (setup: PlaygroundSetup, index: number): PlaygroundSetup => {
   return { ...setup, enemies: setup.enemies.filter((_, at) => at !== index) }
 }
 
 /** Why Play can't be pressed yet, or null when it can. */
-export function whyCantPlay(setup: PlaygroundSetup): string | null {
+export const whyCantPlay = (setup: PlaygroundSetup): string | null => {
   const noTroopsPicked = TROOP_KINDS.every((kind) => setup.troops[kind] === 0)
   if (noTroopsPicked && heroesOf(setup).length === 0) return 'Add at least one troop or hero.'
   if (setup.enemies.length === 0) return 'Add at least one enemy.'
@@ -64,25 +64,25 @@ export function whyCantPlay(setup: PlaygroundSetup): string | null {
 }
 
 /** Every enemy kind the playground can add, by its id and name, sorted A to Z by name. */
-export function enemyChoices(): { id: string; name: string }[] {
+export const enemyChoices = (): { id: string; name: string }[] => {
   return Object.entries(ENEMIES)
     .map(([id, stats]) => ({ id, name: stats.name }))
     .sort((a, b) => a.name.localeCompare(b.name))
 }
 
 /** An enemy kind's name, like "Bandit brute". */
-export function enemyName(kind: string): string {
+export const enemyName = (kind: string): string => {
   return ENEMIES[kind]?.name ?? kind
 }
 
 /** The line shown once the playground battle is over, or null while it's on. */
-export function playgroundResultLine(result: BattleResult): string | null {
+export const playgroundResultLine = (result: BattleResult): string | null => {
   if (result === 'won') return 'You won!'
   if (result === 'lost') return 'You lost.'
   return null
 }
 
 /** Every quest villain that can be fought as a boss. */
-export function bossChoices(): string[] {
+export const bossChoices = (): string[] => {
   return Object.keys(BOSSES)
 }

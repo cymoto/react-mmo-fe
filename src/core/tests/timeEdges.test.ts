@@ -22,12 +22,12 @@ const tickAt = (now: number) => ({ type: 'tick', now, player: LOCAL_PLAYER }) as
 const resumeAt = (now: number) => ({ type: 'resume', now, player: LOCAL_PLAYER }) as const
 
 /** Every clock the game keeps, so a test can check they are all real numbers. */
-function clocksOf(state: GameState): number[] {
+const clocksOf = (state: GameState): number[] => {
   return [state.lastTickAt, state.map.clock, state.port.clock, state.mail.clock, state.recruitsRefreshAt]
 }
 
 /** A game that has run for an hour, so every clock has moved at least once. */
-function gameAfterAnHour(): GameState {
+const gameAfterAnHour = (): GameState => {
   return applyAction(createNewGame(START), tickAt(START + HOUR))
 }
 

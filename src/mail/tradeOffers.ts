@@ -51,7 +51,7 @@ export interface TradeOffer {
 }
 
 /** What some goods are worth, in copper. */
-export function offerValue(goods: Goods): number {
+export const offerValue = (goods: Goods): number => {
   return goods.amount * RESOURCE_VALUES[goods.resource]
 }
 
@@ -60,7 +60,7 @@ export function offerValue(goods: Goods): number {
  * The dice are rolled in this order: the kingdom's name, the two resources,
  * how much they want, then how fair the offer is.
  */
-export function rollTradeOffer(dice: SeededDice, id: string, sentAt: number): TradeOffer {
+export const rollTradeOffer = (dice: SeededDice, id: string, sentAt: number): TradeOffer => {
   const from = rollKingdomName(dice)
   const { wantKind, giveKind } = pickTwoKinds(dice)
   const wants = rollWants(dice, wantKind)
@@ -69,14 +69,14 @@ export function rollTradeOffer(dice: SeededDice, id: string, sentAt: number): Tr
 }
 
 /** Two different resources: one they want, one they give. (Never copper for copper.) */
-function pickTwoKinds(dice: SeededDice): { wantKind: ResourceKind; giveKind: ResourceKind } {
+const pickTwoKinds = (dice: SeededDice): { wantKind: ResourceKind; giveKind: ResourceKind } => {
   const wantKind = dice.pickFrom(RESOURCE_KINDS)
   const giveKind = dice.pickFrom(RESOURCE_KINDS.filter((kind) => kind !== wantKind))
   return { wantKind, giveKind }
 }
 
 /** How much they want: worth a random amount between the smallest and biggest trade. */
-function rollWants(dice: SeededDice, kind: ResourceKind): Goods {
+const rollWants = (dice: SeededDice, kind: ResourceKind): Goods => {
   const unitValue = RESOURCE_VALUES[kind]
   const targetValue = dice.rollBetween(TRADE_VALUE_MIN, TRADE_VALUE_MAX)
   // Whole items only, and still inside the limits after rounding.
@@ -86,7 +86,7 @@ function rollWants(dice: SeededDice, kind: ResourceKind): Goods {
 }
 
 /** How much they give: worth a random share (0.8 to 1.3) of what they want, in whole items. */
-function sizeGives(dice: SeededDice, kind: ResourceKind, wantedValue: number): Goods {
+const sizeGives = (dice: SeededDice, kind: ResourceKind, wantedValue: number): Goods => {
   const unitValue = RESOURCE_VALUES[kind]
   // A random number between the fairness limits, like 1.07 (they give 7% more than they take).
   const fairness = TRADE_FAIRNESS_MIN + dice.next() * (TRADE_FAIRNESS_MAX - TRADE_FAIRNESS_MIN)
@@ -97,6 +97,6 @@ function sizeGives(dice: SeededDice, kind: ResourceKind, wantedValue: number): G
 }
 
 /** The number, kept between low and high. */
-function clamp(value: number, low: number, high: number): number {
+const clamp = (value: number, low: number, high: number): number => {
   return Math.min(Math.max(value, low), high)
 }

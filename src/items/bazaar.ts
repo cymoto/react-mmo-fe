@@ -11,7 +11,7 @@ import { canAfford, pay } from '../economy/wallet'
 import { isItemId, itemPrice, withMore } from './items'
 
 /** Buys one item into the item stash. Nothing changes for a made-up item or when the player can't pay. */
-export function buyItem(state: GameState, action: BuyItemAction): GameState {
+export const buyItem = (state: GameState, action: BuyItemAction): GameState => {
   if (!isItemId(action.item)) return state
   const price = itemPrice(action.item)
   if (!canAfford(state, price)) return state

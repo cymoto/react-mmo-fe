@@ -9,7 +9,7 @@ export const id = 'venom-bite'
 export const frames = 4
 export const size = 32
 
-export function draw(canvas, frame) {
+export const draw = (canvas, frame) => {
   if (frame === 0) return fangs(canvas, 9)
   if (frame === 1) {
     disc(canvas, C, C, 4, '#84cc16')
@@ -24,7 +24,7 @@ export function draw(canvas, frame) {
 }
 
 /** Blobs of venom thrown out around the bite. */
-function splash(canvas) {
+const splash = (canvas) => {
   for (let i = 0; i < 9; i++) {
     const angle = noise(i + 3) * Math.PI * 2
     const d = 8 + noise(i + 30) * 6
@@ -33,7 +33,7 @@ function splash(canvas) {
 }
 
 /** One drop running down: a short streak with a round drop at the bottom. */
-function drip(canvas, x, y) {
+const drip = (canvas, x, y) => {
   for (let dy = 0; dy < 3; dy++) canvas.set(x, y + dy, '#65a30d')
   oval(canvas, x + 0.5, y + 4, 1.2, 1.5, '#a3e635')
 }

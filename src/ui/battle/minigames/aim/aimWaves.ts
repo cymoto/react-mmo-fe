@@ -30,14 +30,14 @@ export interface Wave {
  * A wave starting at a random place in its swing, its speed nudged up or down by up to `jitter`
  * (0.2 = 20%) at random. `random` gives numbers from 0 to 1.
  */
-export function jitteredWave(random: () => number, share: number, perSecond: number, jitter: number): Wave {
+export const jitteredWave = (random: () => number, share: number, perSecond: number, jitter: number): Wave => {
   // random() * 2 - 1 is -1 to 1, so the speed is nudged anywhere from -jitter to +jitter.
   const nudge = 1 + (random() * 2 - 1) * jitter
   return { share, perSecond: perSecond * nudge, phase: random() }
 }
 
 /** The waves added up `seconds` in, from -1 to 1 (each sine is -1 to 1, and the shares add up to 1). Times the reach, it's the place. */
-export function waveSum(waves: readonly Wave[], seconds: number): number {
+export const waveSum = (waves: readonly Wave[], seconds: number): number => {
   // A whole swing is 2 x pi in radians, so a wave at `perSecond` goes perSecond x 2 x pi radians a second.
   return waves.reduce((sum, wave) => sum + wave.share * Math.sin(2 * Math.PI * (wave.perSecond * seconds + wave.phase)), 0)
 }

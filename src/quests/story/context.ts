@@ -66,12 +66,12 @@ export interface StoryContext {
 }
 
 /** A next fight that nothing has changed yet: no extra enemies, buffs or head starts. */
-export function emptyNextFight(): NextFight {
+export const emptyNextFight = (): NextFight => {
   return { start: [], enemies: {}, bossPercent: 0, ready: [], enemyHp: 0, enemyAttack: 0, buffs: {} }
 }
 
 /** A deep copy of a run, so effects can change it without touching the saved state. */
-export function copyRun(run: StoryRun): StoryRun {
+export const copyRun = (run: StoryRun): StoryRun => {
   // structuredClone copies plain data all the way down.
   return structuredClone(run)
 }

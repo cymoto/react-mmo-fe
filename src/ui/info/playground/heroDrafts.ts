@@ -32,7 +32,7 @@ export interface HeroDraft {
 }
 
 /** What "make a hero" starts with: a short sword, leather armor and 4 in every stat (a guess at a fair middle). */
-export function defaultHeroDraft(): HeroDraft {
+export const defaultHeroDraft = (): HeroDraft => {
   return { weapon: 'short-sword', armor: 'leather-armor', statLevel: 4, spells: [] }
 }
 
@@ -42,7 +42,7 @@ export function defaultHeroDraft(): HeroDraft {
  * the real rules (unitFromAdventurer). The gear's stat needs aren't checked: it's a playground.
  * Its look is rolled from dice seeded with its number, so Hero 1 always looks the same.
  */
-export function madeUpHero(draft: HeroDraft, picked: readonly Adventurer[]): Adventurer {
+export const madeUpHero = (draft: HeroDraft, picked: readonly Adventurer[]): Adventurer => {
   const number = nextHeroNumber(picked)
   const look = rollHeroLook(new SeededDice(number))
   const hero = newAdventurer(`hero-${number}`, `Hero ${number}`, statsAll(clampWhole(draft.statLevel, 1, MAX_HERO_STAT)), look)
@@ -50,26 +50,26 @@ export function madeUpHero(draft: HeroDraft, picked: readonly Adventurer[]): Adv
 }
 
 /** One more than the highest "hero-N" picked so far, so no two made-up heroes ever share an id. */
-function nextHeroNumber(picked: readonly Adventurer[]): number {
+const nextHeroNumber = (picked: readonly Adventurer[]): number => {
   const numbers = picked.map((hero) => /^hero-(\d+)$/.exec(hero.id)).map((match) => (match ? Number(match[1]) : 0))
   return Math.max(0, ...numbers) + 1
 }
 
 /** Six stats, every one at `level`. */
-function statsAll(level: number): Stats {
+const statsAll = (level: number): Stats => {
   const stats = {} as Stats
   for (const name of STAT_NAMES) stats[name] = level
   return stats
 }
 
 /** The draft with this spell taken out if it was in, or put in if it wasn't. */
-export function withSpellToggled(draft: HeroDraft, spell: SpellId): HeroDraft {
+export const withSpellToggled = (draft: HeroDraft, spell: SpellId): HeroDraft => {
   const spells = draft.spells.includes(spell) ? draft.spells.filter((one) => one !== spell) : [...draft.spells, spell]
   return { ...draft, spells }
 }
 
 /** The setup with this hero added at the end (unless the list is full or that hero is already in it). */
-export function withHeroAdded(setup: PlaygroundSetup, hero: Adventurer): PlaygroundSetup {
+export const withHeroAdded = (setup: PlaygroundSetup, hero: Adventurer): PlaygroundSetup => {
   const heroes = heroesOf(setup)
   if (heroes.length >= MAX_PLAYGROUND_HEROES) return setup
   if (heroes.some((picked) => picked.id === hero.id)) return setup
@@ -77,12 +77,12 @@ export function withHeroAdded(setup: PlaygroundSetup, hero: Adventurer): Playgro
 }
 
 /** The setup without the hero at this place in the list (0 is the first). */
-export function withHeroRemoved(setup: PlaygroundSetup, index: number): PlaygroundSetup {
+export const withHeroRemoved = (setup: PlaygroundSetup, index: number): PlaygroundSetup => {
   return { ...setup, heroes: heroesOf(setup).filter((_, at) => at !== index) }
 }
 
 /** A picked hero for the list: their name and weapon, like "Hero 1 (Musket)", or just the name with no weapon. */
-export function heroLabel(hero: Adventurer): string {
+export const heroLabel = (hero: Adventurer): string => {
   return hero.gear.weapon ? `${hero.name} (${gearInfo(hero.gear.weapon).name})` : hero.name
 }
 
@@ -93,16 +93,16 @@ export interface Choice<Id extends string = string> {
 }
 
 /** Every weapon, by id and name, in the armory's order. */
-export function weaponChoices(): Choice<GearId>[] {
+export const weaponChoices = (): Choice<GearId>[] => {
   return (Object.keys(WEAPONS) as GearId[]).map((id) => ({ id, name: gearInfo(id).name }))
 }
 
 /** Every armor and robe, by id and name, in the armory's order. */
-export function armorChoices(): Choice<GearId>[] {
+export const armorChoices = (): Choice<GearId>[] => {
   return (Object.keys(ARMOR) as GearId[]).map((id) => ({ id, name: gearInfo(id).name }))
 }
 
 /** Every spell and miracle, by id and name, in the shops' order. */
-export function spellChoices(): Choice<SpellId>[] {
+export const spellChoices = (): Choice<SpellId>[] => {
   return SPELL_IDS.map((id) => ({ id, name: SPELLS[id].name }))
 }

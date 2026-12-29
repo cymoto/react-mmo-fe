@@ -63,7 +63,7 @@ export interface MenuCursor {
 export type SubItemsFor = (submenu: Submenu) => MenuItem[]
 
 /** The main menu for this unit: Attack (Shoot with a ranged weapon), Spell, Miracle, Item, Wait. */
-export function mainItems(battle: Battle, unit: BattleUnit): MenuItem[] {
+export const mainItems = (battle: Battle, unit: BattleUnit): MenuItem[] => {
   return [
     {
       id: 'attack',
@@ -83,17 +83,17 @@ export function mainItems(battle: Battle, unit: BattleUnit): MenuItem[] {
  * "Shoot" for a weapon that fires from range (a bow, musket, hand crossbow, mortar or
  * throwing knives: every attack that goes through the aiming game), "Attack" otherwise.
  */
-export function attackLabel(unit: BattleUnit): string {
+export const attackLabel = (unit: BattleUnit): string => {
   return needsAim(unit) ? 'Shoot' : 'Attack'
 }
 
 /** The Spell or Miracle line: it opens the submenu, and is greyed out when the unit knows none of that school. */
-function schoolItem(unit: BattleUnit, school: SpellSchool, label: string): MenuItem {
+const schoolItem = (unit: BattleUnit, school: SpellSchool, label: string): MenuItem => {
   return { id: school, label: `${label} ▸`, enabled: spellsOf(unit, school).length > 0, choice: { kind: 'open', submenu: school } }
 }
 
 /** The unit's spells of one school (spells or miracles), in the order they learned them. */
-function spellsOf(unit: BattleUnit, school: SpellSchool) {
+const spellsOf = (unit: BattleUnit, school: SpellSchool) => {
   return unit.spells.filter((spell) => SPELLS[spell].school === school)
 }
 
@@ -101,7 +101,7 @@ function spellsOf(unit: BattleUnit, school: SpellSchool) {
  * A submenu: for spells or miracles, one line per spell of that school, greyed out when nobody is in
  * range or the supplies ran out; for items, the items the unit carries (see itemMenu.ts).
  */
-export function subItems(battle: Battle, unit: BattleUnit, submenu: Submenu): MenuItem[] {
+export const subItems = (battle: Battle, unit: BattleUnit, submenu: Submenu): MenuItem[] => {
   if (submenu === 'item') return itemSubItems(battle, unit)
   return spellsOf(unit, submenu).map((spell) => ({
     id: spell,
@@ -113,12 +113,12 @@ export function subItems(battle: Battle, unit: BattleUnit, submenu: Submenu): Me
 }
 
 /** Where the cursor starts: the first item that can be used (Wait, at worst), with no submenu open. */
-export function startCursor(items: MenuItem[]): MenuCursor {
+export const startCursor = (items: MenuItem[]): MenuCursor => {
   return { main: firstEnabled(items), open: null, sub: 0 }
 }
 
 /** The index of the first usable item, or 0 when none can be used. */
-function firstEnabled(items: MenuItem[]): number {
+const firstEnabled = (items: MenuItem[]): number => {
   return Math.max(0, items.findIndex((item) => item.enabled))
 }
 
@@ -126,7 +126,7 @@ function firstEnabled(items: MenuItem[]): number {
  * The next usable item going one way (`step` is +1 for down, -1 for up), wrapping round
  * the ends. Stays put when no other item can be used.
  */
-function nextEnabled(items: MenuItem[], from: number, step: number): number {
+const nextEnabled = (items: MenuItem[], from: number, step: number): number => {
   for (let tries = 1; tries <= items.length; tries++) {
     // The extra "+ items.length" keeps the remainder positive when going up past the top.
     const index = (from + step * tries + items.length * tries) % items.length
@@ -136,7 +136,7 @@ function nextEnabled(items: MenuItem[], from: number, step: number): number {
 }
 
 /** Where the cursor goes after an arrow key (or WASD). */
-export function cursorAfterDirection(cursor: MenuCursor, main: MenuItem[], subFor: SubItemsFor, direction: Direction): MenuCursor {
+export const cursorAfterDirection = (cursor: MenuCursor, main: MenuItem[], subFor: SubItemsFor, direction: Direction): MenuCursor => {
   const step = direction === 'down' ? 1 : direction === 'up' ? -1 : 0
   if (cursor.open) {
     if (direction === 'left') return { ...cursor, open: null }
@@ -149,18 +149,18 @@ export function cursorAfterDirection(cursor: MenuCursor, main: MenuItem[], subFo
 }
 
 /** The cursor with a submenu opened, on its first usable line. */
-export function openedOn(cursor: MenuCursor, submenu: Submenu, subFor: SubItemsFor): MenuCursor {
+export const openedOn = (cursor: MenuCursor, submenu: Submenu, subFor: SubItemsFor): MenuCursor => {
   return { ...cursor, open: submenu, sub: firstEnabled(subFor(submenu)) }
 }
 
 /** What Enter does on the line the cursor is on (nothing on a greyed-out one). */
-export function choiceAt(cursor: MenuCursor, main: MenuItem[], subFor: SubItemsFor): PopupChoice {
+export const choiceAt = (cursor: MenuCursor, main: MenuItem[], subFor: SubItemsFor): PopupChoice => {
   const item = cursor.open ? subFor(cursor.open)[cursor.sub] : main[cursor.main]
   return item?.enabled ? item.choice : { kind: 'none' }
 }
 
 /** The move the cursor is on (its range is tinted on the board), or null on Wait, an item or a line that opens a submenu. */
-export function highlightedMove(cursor: MenuCursor, main: MenuItem[], subFor: SubItemsFor): Move | null {
+export const highlightedMove = (cursor: MenuCursor, main: MenuItem[], subFor: SubItemsFor): Move | null => {
   const item = cursor.open ? subFor(cursor.open)[cursor.sub] : main[cursor.main]
   return item?.choice.kind === 'move' ? item.choice.move : null
 }

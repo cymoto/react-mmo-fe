@@ -32,7 +32,7 @@ interface PanelPartProps {
   village: Village
 }
 
-export function VillagePanel({ game, village }: PanelPartProps) {
+export const VillagePanel = ({ game, village }: PanelPartProps) => {
   // Whether the garrison's own panel is open. Screen state only (not saved).
   const [garrisonOpen, setGarrisonOpen] = useState(false)
   // It can only be open once the garrison is built.
@@ -51,7 +51,7 @@ export function VillagePanel({ game, village }: PanelPartProps) {
 }
 
 /** What's going on in the village: an attack, its mood, what it has stored, the next convoy, and any bandit camp. */
-function VillageNews({ game, village }: PanelPartProps) {
+const VillageNews = ({ game, village }: PanelPartProps) => {
   const { clock } = game.state.map
   return (
     <>
@@ -69,7 +69,7 @@ function VillageNews({ game, village }: PanelPartProps) {
 }
 
 /** A red note while bandits camp on the village's road. */
-function BanditCampWarning() {
+const BanditCampWarning = () => {
   return (
     <p className="village-mood village-mood-sickness">Bandits camp on this road, so its convoys are robbed much more often. A quest on the Quest board can clear them.</p>
   )
@@ -79,12 +79,12 @@ function BanditCampWarning() {
  * A card per kind of building. A garrison that's already built gets a card
  * that opens its own panel instead of a Build button (a village has only one).
  */
-function BuildingList({
+const BuildingList = ({
   game,
   village,
   garrisonOpen,
   onToggleGarrison,
-}: PanelPartProps & { garrisonOpen: boolean; onToggleGarrison: () => void }) {
+}: PanelPartProps & { garrisonOpen: boolean; onToggleGarrison: () => void }) => {
   return (
     <ul className="shop-list">
       {BUILDING_KINDS.map((kind) =>
@@ -102,7 +102,7 @@ function BuildingList({
  * The Garrison's card once it's built: its level and a button to open (or
  * close) the garrison's own panel, where troops are hired and set as escorts.
  */
-function GarrisonCard({ village, upkeep, open, onToggle }: { village: Village; upkeep: number; open: boolean; onToggle: () => void }) {
+const GarrisonCard = ({ village, upkeep, open, onToggle }: { village: Village; upkeep: number; open: boolean; onToggle: () => void }) => {
   return (
     <li className="shop-card">
       <div>
@@ -118,7 +118,7 @@ function GarrisonCard({ village, upkeep, open, onToggle }: { village: Village; u
 }
 
 /** One building: how many there are, what each makes (or, for a garrison or stable, what it does), its price and a Build button. */
-function BuildingCard({ game, village, kind }: PanelPartProps & { kind: BuildingKind }) {
+const BuildingCard = ({ game, village, kind }: PanelPartProps & { kind: BuildingKind }) => {
   const cost = buildingCost(village, kind)
   const preview = buildingPreview(village, kind)
   const build = () => game.send({ type: 'buyBuilding', village: village.id, building: kind, player: LOCAL_PLAYER })
@@ -151,7 +151,7 @@ function BuildingCard({ game, village, kind }: PanelPartProps & { kind: Building
  * (the hospital and community center so far). `children` is whatever is written between
  * <BuildingPicture> and </BuildingPicture>: here, the card's words.
  */
-function BuildingPicture({ kind, children }: { kind: BuildingKind; children: ReactNode }) {
+const BuildingPicture = ({ kind, children }: { kind: BuildingKind; children: ReactNode }) => {
   const art = buildingArt(kind)
   if (!art) return <div>{children}</div>
   return (
@@ -163,7 +163,7 @@ function BuildingPicture({ kind, children }: { kind: BuildingKind; children: Rea
 }
 
 /** "Each makes [copper] 1 copper per second", or, for a building that makes nothing, what it does instead. */
-function WhatItDoes({ kind }: { kind: BuildingKind }) {
+const WhatItDoes = ({ kind }: { kind: BuildingKind }) => {
   const { makes, perSecond } = BUILDINGS[kind]
   if (!makes) return <>{buildingHelpText(kind)}</>
   return (
@@ -174,7 +174,7 @@ function WhatItDoes({ kind }: { kind: BuildingKind }) {
 }
 
 /** How much of each resource the village keeps when its convoy leaves (a raid that gets past its troops takes what's stored). */
-function Stockpile({ game, village }: PanelPartProps) {
+const Stockpile = ({ game, village }: PanelPartProps) => {
   const set = (resource: ResourceKind, amount: number) =>
     game.send({ type: 'setStockpile', village: village.id, resource, amount, player: LOCAL_PLAYER })
   return (

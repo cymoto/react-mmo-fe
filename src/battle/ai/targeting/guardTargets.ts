@@ -11,17 +11,17 @@ import { livingPlayers, protectedAllies } from '../senses/sides'
 import { stepCounter, stepsToNearestPlayer } from '../senses/steps'
 
 /** Of the allies this guardian protects, the one with an adventurer fewest steps away. */
-export function allyInMostDanger(battle: Battle, guardian: BattleUnit): BattleUnit {
+export const allyInMostDanger = (battle: Battle, guardian: BattleUnit): BattleUnit => {
   return closestTo(protectedAllies(battle, guardian), (ally) => stepsToNearestPlayer(battle, ally.tile))
 }
 
 /** The living adventurer fewest steps (around walls) from this unit. */
-export function nearestPlayerTo(battle: Battle, unit: BattleUnit): BattleUnit {
+export const nearestPlayerTo = (battle: Battle, unit: BattleUnit): BattleUnit => {
   const stepsFromUnit = stepCounter(battle, unit.tile)
   return closestTo(livingPlayers(battle), (player) => stepsFromUnit(player.tile))
 }
 
 /** The unit with the lowest `steps` (the first one on a tie). */
-function closestTo(units: BattleUnit[], steps: (unit: BattleUnit) => number): BattleUnit {
+const closestTo = (units: BattleUnit[], steps: (unit: BattleUnit) => number): BattleUnit => {
   return units.reduce((best, unit) => (steps(unit) < steps(best) ? unit : best))
 }

@@ -6,7 +6,7 @@ import { MoneyIcon } from './MoneyIcon'
  * gold, silver, bronze and copper while you have less than 1 onyx, then the
  * biggest tier you have and the three below it (see shownTiers in economy/money.ts).
  */
-export function CoinDisplay({ copper }: { copper: MoneyLike }) {
+export const CoinDisplay = ({ copper }: { copper: MoneyLike }) => {
   return (
     <ul className="coins" aria-label="Your coins">
       {shownTiers(copper).map((tier) => (

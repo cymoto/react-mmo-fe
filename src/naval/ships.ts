@@ -107,7 +107,7 @@ export interface NewShip {
 }
 
 /** A ship at the start of a battle: its kind's full hull, nothing done yet. Any other field can be given too (tests use that). */
-export function makeShip(fields: NewShip & Partial<Ship>): Ship {
+export const makeShip = (fields: NewShip & Partial<Ship>): Ship => {
   const kind = kindOf(fields)
   const { hull } = statsOf({ kind, side: fields.side })
   return {
@@ -121,7 +121,7 @@ export function makeShip(fields: NewShip & Partial<Ship>): Ship {
 }
 
 /** How many cannons the ship has on that side (its kind's cannons, half a side). */
-export function cannonsOnSide(ship: Ship, side: Broadside): number {
+export const cannonsOnSide = (ship: Ship, side: Broadside): number => {
   const stats = statsOf(ship)
   return side === 'port' ? stats.portCannons : stats.starboardCannons
 }
@@ -131,14 +131,14 @@ export function cannonsOnSide(ship: Ship, side: Broadside): number {
  * beyond the SAILORS_TO_SAIL who sail it, less the cannons already fired.
  * A wall cannon needs no crew, so it's just its cannons not yet fired.
  */
-function gunnersFree(ship: Ship): number {
+const gunnersFree = (ship: Ship): number => {
   const stats = statsOf(ship)
   const gunners = stats.needsCrew ? ship.crew - SAILORS_TO_SAIL : stats.portCannons + stats.starboardCannons
   return Math.max(0, gunners - (ship.cannonsFired ?? 0))
 }
 
 /** True if that side's cannons already fired this turn. */
-export function hasFiredSide(ship: Ship, side: Broadside): boolean {
+export const hasFiredSide = (ship: Ship, side: Broadside): boolean => {
   return side === 'port' ? ship.firedPort : ship.firedStarboard
 }
 
@@ -146,38 +146,38 @@ export function hasFiredSide(ship: Ship, side: Broadside): boolean {
  * How many cannons could fire from these sides this turn, all together: the
  * cannons on each side that hasn't fired yet, but no more than the crew can work.
  */
-export function cannonsReadyOn(ship: Ship, sides: Broadside[]): number {
+export const cannonsReadyOn = (ship: Ship, sides: Broadside[]): number => {
   const cannons = sides.filter((side) => !hasFiredSide(ship, side)).reduce((sum, side) => sum + cannonsOnSide(ship, side), 0)
   return Math.min(cannons, gunnersFree(ship))
 }
 
 /** How many cannons on that side would fire if it fired now (0 if it fired already, or nobody's free to work them). */
-export function cannonsReady(ship: Ship, side: Broadside): number {
+export const cannonsReady = (ship: Ship, side: Broadside): number => {
   return cannonsReadyOn(ship, [side])
 }
 
 /** How many tiles a turn the ship's kind sails (0 for a wall cannon). */
-export function shipMove(ship: Ship): number {
+export const shipMove = (ship: Ship): number => {
   return statsOf(ship).move
 }
 
 /** True if it has the sailors to sail at all (SAILORS_TO_SAIL), or needs none. */
-function hasSailors(ship: Ship): boolean {
+const hasSailors = (ship: Ship): boolean => {
   return !statsOf(ship).needsCrew || ship.crew >= SAILORS_TO_SAIL
 }
 
 /** How many moves the ship has left to sail this turn (none without the sailors to sail it). */
-export function movesLeft(ship: Ship): number {
+export const movesLeft = (ship: Ship): number => {
   if (!hasSailors(ship)) return 0
   return Math.max(0, shipMove(ship) - (ship.movesUsed ?? 0))
 }
 
 /** The ship with all its moves and shots back, for the start of a turn. */
-export function readyForTurn(ship: Ship): Ship {
+export const readyForTurn = (ship: Ship): Ship => {
   return { ...ship, ...freshTurnFlags() }
 }
 
 /** The turn flags of a ship that hasn't done anything yet this turn. */
-function freshTurnFlags() {
+const freshTurnFlags = () => {
   return { movesUsed: 0, cannonsFired: 0, firedPort: false, firedStarboard: false, riflesFired: false, done: false }
 }

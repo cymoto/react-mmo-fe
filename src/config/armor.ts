@@ -21,12 +21,12 @@ export const ARMOR_WEIGHTS: Record<ArmorWeight, { needs: Partial<Record<StatName
 }
 
 /** A suit of light, medium or heavy armor: its needs come from its weight. */
-function armorOfWeight(name: string, weight: ArmorWeight, basePrice: number, armor: number): GearInfo {
+const armorOfWeight = (name: string, weight: ArmorWeight, basePrice: number, armor: number): GearInfo => {
   return { name, slot: 'armor', price: priced(basePrice), needs: ARMOR_WEIGHTS[weight].needs, bonus: { armor }, weight }
 }
 
 /** Robes and suits: cloth that raises one stat by 2 and needs a little of it. */
-function clothThatRaises(name: string, stat: StatName, basePrice: number): GearInfo {
+const clothThatRaises = (name: string, stat: StatName, basePrice: number): GearInfo => {
   return { name, slot: 'armor', price: priced(basePrice), needs: { [stat]: 2 }, bonus: { armor: 1 }, statBonus: { [stat]: 2 } }
 }
 

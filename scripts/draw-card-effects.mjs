@@ -98,7 +98,7 @@ const TREE = [
 ]
 
 /** One 1 x 1 square per coloured pixel of the picture. */
-function pixels(rows) {
+const pixels = (rows) => {
   const rects = []
   rows.forEach((row, y) => {
     ;[...row].forEach((letter, x) => {
@@ -109,7 +109,7 @@ function pixels(rows) {
 }
 
 /** Writes one picture as public/art/effects/<name>.svg. */
-function write(name, rows) {
+const write = (name, rows) => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" preserveAspectRatio="none">${pixels(rows)}</svg>\n`
   const file = join(OUT_DIR, `${name}.svg`)
   writeFileSync(file, svg)

@@ -28,7 +28,7 @@ import { useSceneQueue } from './useSceneQueue'
 import type { BattleControls } from '../controls/useBattleControls'
 import { BoardUnits } from './UnitOnBoard'
 
-export function BattleBoard({ battle, controls }: { battle: Battle; controls: BattleControls }) {
+export const BattleBoard = ({ battle, controls }: { battle: Battle; controls: BattleControls }) => {
   const { cols, rows } = battle.map
   // The fight scene playing now, if any (it covers the board, so the keys wait for it too).
   const scene = useSceneQueue(battle)
@@ -81,7 +81,7 @@ export function BattleBoard({ battle, controls }: { battle: Battle; controls: Ba
 }
 
 /** True while a quick-time card or the parry is up, or the battle is over: then the grid's keys do nothing. */
-function isCardUp(battle: Battle, controls: BattleControls): boolean {
+const isCardUp = (battle: Battle, controls: BattleControls): boolean => {
   return battle.result !== 'fighting' || battle.parry !== null || controls.casting !== null || controls.shot !== null || controls.strike !== null
 }
 
@@ -89,17 +89,17 @@ function isCardUp(battle: Battle, controls: BattleControls): boolean {
  * The action popup is on the board from the moment the picked adventurer has walked until they've
  * acted: while they choose what to do, and (just to show what was picked) while they pick a target.
  */
-function showsMenu(battle: Battle, controls: BattleControls): boolean {
+const showsMenu = (battle: Battle, controls: BattleControls): boolean => {
   return battle.result === 'fighting' && isMenuOpen(controls.mode) && controls.selected !== undefined
 }
 
 /** The tile being targeted while a target is picked, or undefined at any other time. */
-function targetedTile(mode: BattleControls['mode']): Tile | undefined {
+const targetedTile = (mode: BattleControls['mode']): Tile | undefined => {
   return mode.kind === 'targeting' ? mode.hover : undefined
 }
 
 /** One square of the grid. It tells the controls when the mouse comes onto it and when it's clicked. */
-function BoardTile({ tile, battle, controls }: { tile: Tile; battle: Battle; controls: BattleControls }) {
+const BoardTile = ({ tile, battle, controls }: { tile: Tile; battle: Battle; controls: BattleControls }) => {
   return <div className={tileClass(battle, controls, tile)} data-testid="battle-tile" onPointerEnter={() => controls.pointAt(tile)} onClick={() => controls.clickTile(tile)} />
 }
 
@@ -107,7 +107,7 @@ function BoardTile({ tile, battle, controls }: { tile: Tile; battle: Battle; con
  * The keyboard's cursor: a teal square outline on one tile (see boardCursor.ts), drawn over the
  * units so it shows on whoever it's on. Clicks go straight through it to the tile underneath.
  */
-function BoardCursorOutline({ tile, cols, rows }: { tile: Tile | null; cols: number; rows: number }) {
+const BoardCursorOutline = ({ tile, cols, rows }: { tile: Tile | null; cols: number; rows: number }) => {
   if (!tile) return null
   const { left, top, width, height } = unitBox(tile, cols, rows)
   return <div className="board-cursor" data-testid="battle-cursor" style={{ left, top, width, height }} />

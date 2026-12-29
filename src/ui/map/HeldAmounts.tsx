@@ -10,7 +10,7 @@ import { kindsWithSome } from '../shared/text/kindsWithSome'
 import { ResourceAmounts } from './ResourceIcon'
 
 /** A convoy's load: only the kinds it actually carries. */
-export function CarriedAmounts({ load }: { load: Resources }) {
+export const CarriedAmounts = ({ load }: { load: Resources }) => {
   return <ResourceAmounts kinds={kindsWithSome(RESOURCE_KINDS, (kind) => load[kind])} amounts={(kind) => load[kind]} />
 }
 
@@ -18,12 +18,12 @@ export function CarriedAmounts({ load }: { load: Resources }) {
  * A village's stores: every kind, even at 0. Stores fill a little each tick,
  * so they hold fractions; only whole amounts are shown.
  */
-export function StoredAmounts({ stored }: { stored: Resources }) {
+export const StoredAmounts = ({ stored }: { stored: Resources }) => {
   return <ResourceAmounts kinds={RESOURCE_KINDS} amounts={(kind) => Math.floor(stored[kind])} />
 }
 
 /** Supplies (arrows, gunpowder, reverence, crystals): every kind, even at 0. `onlySome` skips the kinds there are none of. */
-export function SupplyAmounts({ supplies, onlySome = false }: { supplies: Supplies; onlySome?: boolean }) {
+export const SupplyAmounts = ({ supplies, onlySome = false }: { supplies: Supplies; onlySome?: boolean }) => {
   const kinds = onlySome ? kindsWithSome(SUPPLY_KINDS, (kind) => supplies[kind]) : SUPPLY_KINDS
   return <ResourceAmounts kinds={kinds} amounts={(kind) => supplies[kind]} />
 }

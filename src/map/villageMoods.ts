@@ -26,22 +26,22 @@ export interface VillageMood {
 }
 
 /** The village in a new mood, starting at `now`. */
-export function withMood(village: Village, kind: MoodKind, now: number): Village {
+export const withMood = (village: Village, kind: MoodKind, now: number): Village => {
   return { ...village, mood: { kind, endsAt: now + VILLAGE_MOODS[kind].lastsMs } }
 }
 
 /** How much the mood multiplies what the village makes (1 with no mood, so it changes nothing). */
-export function moodOutput(village: Village): number {
+export const moodOutput = (village: Village): number => {
   return village.mood ? VILLAGE_MOODS[village.mood.kind].output : 1
 }
 
 /** How much the mood multiplies the chance of raids (1 with no mood). */
-export function moodRaids(village: Village): number {
+export const moodRaids = (village: Village): number => {
   return village.mood ? VILLAGE_MOODS[village.mood.kind].raids : 1
 }
 
 /** True when the village's mood is over at this time. */
-export function moodIsOver(village: Village, time: number): boolean {
+export const moodIsOver = (village: Village, time: number): boolean => {
   return village.mood !== null && village.mood.endsAt <= time
 }
 
@@ -59,7 +59,7 @@ export interface MoodChances {
  * MOOD_BUILDINGS_COUNTED (10) of each.
  * For example, 4 community centers: festival = 0.025 x (1 + 0.05 x 4) = 0.03.
  */
-export function moodChances(village: Village): MoodChances {
+export const moodChances = (village: Village): MoodChances => {
   const half = VILLAGE_EVENT_CHANCE / 2
   return {
     festival: half * (1 + COMMUNITY_CENTER_FESTIVAL_BOOST * countedBuildings(village, 'communityCenter')),
@@ -68,7 +68,7 @@ export function moodChances(village: Village): MoodChances {
 }
 
 /** How many of this building count toward the mood chances: what the village has, at most MOOD_BUILDINGS_COUNTED (a missing count is 0). */
-function countedBuildings(village: Village, kind: BuildingKind): number {
+const countedBuildings = (village: Village, kind: BuildingKind): number => {
   return Math.min(village.buildings[kind] ?? 0, MOOD_BUILDINGS_COUNTED)
 }
 
@@ -79,7 +79,7 @@ function countedBuildings(village: Village, kind: BuildingKind): number {
  * community center that's exactly the old roll: VILLAGE_EVENT_CHANCE, then half and half.
  * A village already in a mood rolls nothing.
  */
-export function rollVillageEvent(village: Village, dice: SeededDice): MoodKind | null {
+export const rollVillageEvent = (village: Village, dice: SeededDice): MoodKind | null => {
   if (village.mood !== null) return null
   const chances = moodChances(village)
   const anyMood = chances.festival + chances.sickness
@@ -95,13 +95,13 @@ interface MoodNumbers {
 }
 
 /** What the mood does, in words for the village panel, like "Festival: makes 50% more for 1h 30m more". */
-export function describeMood(mood: VillageMood, now: number): string {
+export const describeMood = (mood: VillageMood, now: number): string => {
   const numbers: MoodNumbers = VILLAGE_MOODS[mood.kind]
   return `${numbers.name}: ${moodEffects(numbers).join(', ')} for ${timeLeft(mood, now)} more`
 }
 
 /** The mood's effects in words, like ["makes 25% more", "raided 50% less often"]. Effects that change nothing are left out. */
-function moodEffects(numbers: MoodNumbers): string[] {
+const moodEffects = (numbers: MoodNumbers): string[] => {
   const effects: string[] = []
   if (numbers.output > 1) effects.push(`makes ${percent(numbers.output - 1)} more`)
   if (numbers.output < 1) effects.push(`makes ${percent(1 - numbers.output)} less`)
@@ -110,26 +110,26 @@ function moodEffects(numbers: MoodNumbers): string[] {
 }
 
 /** The news line when a mood starts, like "Ashford holds a festival." */
-export function moodStartLine(village: Village, kind: MoodKind): string {
+export const moodStartLine = (village: Village, kind: MoodKind): string => {
   if (kind === 'festival') return `${village.name} holds a festival. It makes more for a while.`
   if (kind === 'sickness') return `A sickness spreads in ${village.name}. It makes less for a while.`
   return `Word of your party's kindness reaches ${village.name}. It's grateful for a while.`
 }
 
 /** The news line when a mood ends. */
-export function moodEndLine(village: Village, kind: MoodKind): string {
+export const moodEndLine = (village: Village, kind: MoodKind): string => {
   if (kind === 'festival') return `The festival is over in ${village.name}.`
   if (kind === 'sickness') return `The sickness has passed in ${village.name}.`
   return `${village.name} is back to normal.`
 }
 
 /** A share as a whole percent, like 0.25 -> "25%". */
-function percent(share: number): string {
+const percent = (share: number): string => {
   return `${Math.round(share * 100)}%`
 }
 
 /** How long until the mood ends, like "1h 30m" or "45m", rounded up to the minute. */
-function timeLeft(mood: VillageMood, now: number): string {
+const timeLeft = (mood: VillageMood, now: number): string => {
   // "|| 0" turns NaN (a time that isn't a number) into 0, as Math.max(0, NaN) would still be NaN.
   const minutes = Math.max(0, Math.ceil((mood.endsAt - now) / 60_000) || 0)
   const hours = Math.floor(minutes / 60)

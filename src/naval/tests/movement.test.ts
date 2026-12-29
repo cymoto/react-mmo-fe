@@ -10,7 +10,7 @@ const ship = makeTestShip({ id: 'p1', tile: { x: 5, y: 5 }, facing: 'right', kin
 const escortMove = SHIP_KINDS.escort.move
 
 /** A path from a list of [x, y] pairs, to keep the tests short. */
-function pathOf(...points: [number, number][]): Tile[] {
+const pathOf = (...points: [number, number][]): Tile[] => {
   return points.map(([x, y]) => ({ x, y }))
 }
 

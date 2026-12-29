@@ -30,13 +30,13 @@ export const BATTLE_ACTION_TYPES = ['moveUnit', 'cancelMove', 'attackUnit', 'cas
 export type BattleAction = Extract<Action, { type: (typeof BATTLE_ACTION_TYPES)[number] }>
 
 /** True when the action is a command in a grid battle (one of BATTLE_ACTION_TYPES). */
-export function isBattleAction(action: Action): action is BattleAction {
+export const isBattleAction = (action: Action): action is BattleAction => {
   // The list holds exact type names; widening it to plain strings lets any action's type be looked up in it.
   return (BATTLE_ACTION_TYPES as readonly string[]).includes(action.type)
 }
 
 /** The battle command an action stands for, or null if the action isn't a battle command. */
-export function battleCommandOf(action: Action): BattleCommand | null {
+export const battleCommandOf = (action: Action): BattleCommand | null => {
   switch (action.type) {
     case 'moveUnit':
       return (battle) => moveUnit(battle, action.unit, action.to)

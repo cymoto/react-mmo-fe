@@ -18,7 +18,7 @@ export const rows = { idle: withRoll(POSES.idle), attack: withRoll(POSES['shoot-
 const QUIVER = material('#8a5a34')
 const FLETCH = '#e8e0c8'
 
-export function draw(canvas, pose, row) {
+export const draw = (canvas, pose, row) => {
   drawAutomaton(canvas, pose, {
     behind: (c, j) => drawQuiver(c, j.backShoulder),
     inFront: (c) => {
@@ -30,7 +30,7 @@ export function draw(canvas, pose, row) {
 }
 
 /** A leather quiver slung across its back, the feathers of three arrows poking out over the shoulder. */
-function drawQuiver(canvas, [sx, sy]) {
+const drawQuiver = (canvas, [sx, sy]) => {
   canvas.line([sx - 4, sy - 9], [sx + 1, sy + 6], 4, QUIVER)
   canvas.line([sx - 5, sy - 8], [sx - 2, sy - 9], 1.5, BRASS, { edge: false })
   for (const [x, y] of [[sx - 6, sy - 12], [sx - 4, sy - 13], [sx - 2, sy - 12]]) canvas.dots([[x, y], [x, y + 1], [x, y + 2]], FLETCH)

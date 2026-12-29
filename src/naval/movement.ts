@@ -45,12 +45,12 @@ export interface Course {
 }
 
 /** True if the ship can still sail this turn: it has moves left and isn't done. Firing doesn't stop it (n). */
-export function canSail(battle: NavalBattle, ship: Ship): boolean {
+export const canSail = (battle: NavalBattle, ship: Ship): boolean => {
   return canStillAct(battle, ship) && movesLeft(ship) > 0
 }
 
 /** Every (tile, facing) the ship can end on with the moves it has left. Its own tile isn't one (that's not moving). */
-export function courses(battle: NavalBattle, ship: Ship): Course[] {
+export const courses = (battle: NavalBattle, ship: Ship): Course[] => {
   return coursesOnFrom(battle, ship, [ship.tile])
 }
 
@@ -60,7 +60,7 @@ export function courses(battle: NavalBattle, ship: Ship): Course[] {
  * path is the whole path, `path` included. It never goes back over a tile
  * already on `path`, so an arrow never crosses itself.
  */
-function coursesOnFrom(battle: NavalBattle, ship: Ship, path: Tile[]): Course[] {
+const coursesOnFrom = (battle: NavalBattle, ship: Ship, path: Tile[]): Course[] => {
   if (!canSail(battle, ship) || path.length === 0) return []
   const tip = path[path.length - 1]
   const start: Course = { tile: tip, facing: facingOfPath(ship, path), steps: 0, path }
@@ -84,7 +84,7 @@ function coursesOnFrom(battle: NavalBattle, ship: Ship, path: Tile[]): Course[] 
 }
 
 /** The courses one step longer than this one: each legal next step (see canExtendPath). */
-function nextSteps(battle: NavalBattle, ship: Ship, course: Course): Course[] {
+const nextSteps = (battle: NavalBattle, ship: Ship, course: Course): Course[] => {
   return FACINGS.map((way) => stepToward(course.tile, way))
     .filter((tile) => canExtendPath(battle, ship, course.path, tile))
     .map((tile) => ({
@@ -96,18 +96,18 @@ function nextSteps(battle: NavalBattle, ship: Ship, course: Course): Course[] {
 }
 
 /** True if another ship is on the tile (the moving ship's own starting tile is free once it leaves). */
-function blockedByShip(battle: NavalBattle, ship: Ship, tile: Tile): boolean {
+const blockedByShip = (battle: NavalBattle, ship: Ship, tile: Tile): boolean => {
   const there = shipAt(battle, tile)
   return there !== undefined && there.id !== ship.id
 }
 
 /** A course as text, like "3,4:up", so two courses to the same tile and facing count as one. */
-function courseKey(course: Course): string {
+const courseKey = (course: Course): string => {
   return `${tileKey(course.tile)}:${course.facing}`
 }
 
 /** Every tile the ship can sail to this turn (each once, whatever the facing). */
-export function reachableTiles(battle: NavalBattle, ship: Ship): Tile[] {
+export const reachableTiles = (battle: NavalBattle, ship: Ship): Tile[] => {
   const tiles = new Map<string, Tile>()
   for (const course of courses(battle, ship)) tiles.set(tileKey(course.tile), course.tile)
   return [...tiles.values()]
@@ -118,7 +118,7 @@ export function reachableTiles(battle: NavalBattle, ship: Ship): Tile[] {
  * path of no steps), each with a shortest legal path there. Empty if it can't sail.
  * The screen uses it when a tile is clicked without the arrow ending there.
  */
-export function shipReachable(battle: NavalBattle, ship: Ship): Reachable {
+export const shipReachable = (battle: NavalBattle, ship: Ship): Reachable => {
   if (!canSail(battle, ship)) return new Map()
   const reach: Reachable = new Map([[tileKey(ship.tile), [ship.tile]]])
   // Courses come shortest first, so the first one found for a tile is a shortest path to it.
@@ -129,7 +129,7 @@ export function shipReachable(battle: NavalBattle, ship: Ship): Reachable {
 }
 
 /** The way the ship faces at the end of the path: the way of its last step (its own facing if there are no steps). */
-export function facingOfPath(ship: Ship, path: Tile[]): Facing {
+export const facingOfPath = (ship: Ship, path: Tile[]): Facing => {
   if (path.length < 2) return ship.facing
   return directionBetween(path[path.length - 2], path[path.length - 1])
 }
@@ -139,7 +139,7 @@ export function facingOfPath(ship: Ship, path: Tile[]): Facing {
  * it touches the path's tip, isn't straight back the way the path is going,
  * is open sea with no other ship on it, and keeps the path within the ship's moves left.
  */
-export function canExtendPath(battle: NavalBattle, ship: Ship, path: Tile[], next: Tile): boolean {
+export const canExtendPath = (battle: NavalBattle, ship: Ship, path: Tile[], next: Tile): boolean => {
   const tip = path[path.length - 1]
   if (!tip || distance(tip, next) !== 1) return false
   // A path has one more tile than steps (its first tile is where the ship starts).
@@ -158,7 +158,7 @@ export function canExtendPath(battle: NavalBattle, ship: Ship, path: Tile[], nex
  * - anything else: the arrow stays as it is (it never jumps back to a straight line from the ship).
  * `current` is the arrow so far, starting on the ship's tile.
  */
-export function nextShipArrow(battle: NavalBattle, ship: Ship, current: Tile[], target: Tile): Tile[] {
+export const nextShipArrow = (battle: NavalBattle, ship: Ship, current: Tile[], target: Tile): Tile[] => {
   const onArrowAt = current.findIndex((tile) => sameTile(tile, target))
   if (onArrowAt >= 0) return current.slice(0, onArrowAt + 1)
   // Courses come shortest first, and a legal next step is the shortest of all (1 step).
@@ -171,7 +171,7 @@ export function nextShipArrow(battle: NavalBattle, ship: Ship, current: Tile[], 
  * its tile, has 1 step up to its moves left, every step is legal, and it doesn't
  * end back where it started (sailing round in a square isn't a move).
  */
-export function isLegalPath(battle: NavalBattle, ship: Ship, path: Tile[]): boolean {
+export const isLegalPath = (battle: NavalBattle, ship: Ship, path: Tile[]): boolean => {
   if (!canSail(battle, ship) || path.length < 2 || !sameTile(path[0], ship.tile)) return false
   if (sameTile(path[path.length - 1], ship.tile)) return false
   return path.slice(1).every((next, index) => canExtendPath(battle, ship, path.slice(0, index + 1), next))
@@ -182,7 +182,7 @@ export function isLegalPath(battle: NavalBattle, ship: Ship, path: Tile[]): bool
  * uses up one move per step. It also adds a sail event, so the screen can glide
  * the ship along the path instead of jumping it to the end. Hands back the same battle if it can't.
  */
-export function moveShip(battle: NavalBattle, shipId: string, path: Tile[]): NavalBattle {
+export const moveShip = (battle: NavalBattle, shipId: string, path: Tile[]): NavalBattle => {
   const ship = findShip(battle, shipId)
   if (!ship || !isLegalPath(battle, ship, path)) return battle
   const tile = path[path.length - 1]

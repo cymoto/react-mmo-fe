@@ -14,7 +14,7 @@ import { SIZE } from './shared.mjs'
  * A still picture made from a sprite sheet's first idle frame: drawn 3/4 size
  * to fit 36 x 36, then turned round to face left like the other enemies.
  */
-function fromSpriteSheet(sprite) {
+const fromSpriteSheet = (sprite) => {
   return (canvas) => {
     sprite.draw(shrunk(canvas, SIZE / FRAME), sprite.rows.idle[0])
     for (const row of canvas.pixels) row.reverse()
@@ -22,7 +22,7 @@ function fromSpriteSheet(sprite) {
 }
 
 /** A stand-in canvas that draws every shape `scale` times smaller onto the real one. */
-function shrunk(canvas, scale) {
+const shrunk = (canvas, scale) => {
   const at = ([x, y]) => [x * scale, y * scale]
   return {
     ellipse: (cx, cy, rx, ry, mat, options) => canvas.ellipse(cx * scale, cy * scale, rx * scale, ry * scale, mat, options),

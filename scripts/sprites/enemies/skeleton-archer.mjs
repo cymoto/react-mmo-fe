@@ -19,7 +19,7 @@ const BOW_WOOD = material('#9a6034')
 const ARROW = material('#c8a46a')
 const FLETCH = '#e8e0c8'
 
-export function draw(canvas, pose, row) {
+export const draw = (canvas, pose, row) => {
   drawSkeleton(canvas, pose, {
     onBody: (c, j) => drawMantle(c, j),
     onHead: (c, j) => drawHood(c, j),
@@ -28,13 +28,13 @@ export function draw(canvas, pose, row) {
 }
 
 /** A short green cape over the shoulders, the bottom of the hood. */
-function drawMantle(canvas, j) {
+const drawMantle = (canvas, j) => {
   const y = j.frontShoulder[1]
   canvas.polygon([[18, y - 2], [29, y - 2], [30, y + 3], [24, y + 5], [17, y + 3]], HOOD)
 }
 
 /** A hood over the top and back of the skull, open on the face side. */
-function drawHood(canvas, j) {
+const drawHood = (canvas, j) => {
   const [hx, hy] = j.head
   canvas.polygon(
     [[hx - 9, hy + 8], [hx - 9, hy - 3], [hx - 5, hy - 8], [hx + 2, hy - 9], [hx + 8, hy - 6], [hx + 9, hy - 2], [hx + 5, hy - 4], [hx - 2, hy - 4], [hx - 4, hy + 2], [hx - 3, hy + 8]],
@@ -44,7 +44,7 @@ function drawHood(canvas, j) {
 }
 
 /** Out of a fight the bow hangs from the front hand, unstrung side down. */
-export function drawBowCarried(canvas, pose) {
+export const drawBowCarried = (canvas, pose) => {
   const [hx, hy] = pose.front
   canvas.line([hx - 1, hy - 7], [hx + 2, hy + 8], 2.5, BOW_WOOD)
   stringLine(canvas, [hx - 2, hy - 7], [hx, hy + 8])
@@ -56,7 +56,7 @@ export function drawBowCarried(canvas, pose) {
  * string until the last frame, when the back hand flicks back (x 21 or less)
  * and the arrow is shown flying away.
  */
-export function drawBowDrawn(canvas, pose) {
+export const drawBowDrawn = (canvas, pose) => {
   const [hx, hy] = pose.front
   const top = [hx + 1, hy - 11]
   const bottom = [hx + 1, hy + 11]
@@ -70,14 +70,14 @@ export function drawBowDrawn(canvas, pose) {
 }
 
 /** An arrow from its feathers (tail) to its point (head). */
-function drawArrow(canvas, tail, head) {
+const drawArrow = (canvas, tail, head) => {
   canvas.line(tail, head, 1.5, ARROW, { edge: false })
   canvas.dots([[head[0] + 1, head[1]]], '#d9dde6')
   canvas.dots([[tail[0], tail[1] - 1], [tail[0], tail[1] + 1]], FLETCH)
 }
 
 /** The arrow just after it's let go: out past the bow, with a speed streak behind it. */
-function drawFlyingArrow(canvas, y) {
+const drawFlyingArrow = (canvas, y) => {
   drawArrow(canvas, [42, y], [46, y])
   canvas.dots([[39, y - 1], [40, y - 1], [39, y + 1], [40, y + 1]], '#e8e2d0')
 }

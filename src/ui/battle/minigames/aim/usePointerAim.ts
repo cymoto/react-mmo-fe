@@ -30,7 +30,7 @@ export interface PointerAim {
 const PICTURE = '.fight-stage'
 const TARGET_BOX = '.fighter-defender'
 
-export function usePointerAim(targetOffset: AimPoint): PointerAim {
+export const usePointerAim = (targetOffset: AimPoint): PointerAim => {
   const mouse = useRef<AimPoint | null>(null)
   // The latest target offset, kept in a ref so the handlers (made on one draw) always read this draw's.
   const offset = useRef(targetOffset)
@@ -47,7 +47,7 @@ export function usePointerAim(targetOffset: AimPoint): PointerAim {
 }
 
 /** Where the mouse is from the target's spot, or null when it isn't over the picture (or the target can't be found). */
-function mousePointIn(event: PointerEvent, targetOffset: AimPoint): AimPoint | null {
+const mousePointIn = (event: PointerEvent, targetOffset: AimPoint): AimPoint | null => {
   // `closest` walks up from the element under the mouse to the nearest one matching the selector.
   const picture = (event.target as Element).closest(PICTURE)
   const box = picture?.querySelector(TARGET_BOX)

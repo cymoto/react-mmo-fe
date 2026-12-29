@@ -13,21 +13,21 @@ import { BARRIER_BLOCK, BARRIER_TURNS } from '../../config/miracles'
 import type { BattleUnit } from '../units'
 
 /** True while the unit's Barrier is up. */
-export function hasBarrier(unit: BattleUnit): boolean {
+export const hasBarrier = (unit: BattleUnit): boolean => {
   return unit.barrierTurns > 0
 }
 
 /** The damage the unit really takes from a hit of `damage`, after its Barrier (if any). */
-export function blockDamage(unit: BattleUnit, damage: number): number {
+export const blockDamage = (unit: BattleUnit, damage: number): number => {
   return hasBarrier(unit) ? Math.max(0, damage - BARRIER_BLOCK) : damage
 }
 
 /** The unit with a fresh Barrier, good for BARRIER_TURNS turns. */
-export function raiseBarrier(unit: BattleUnit): BattleUnit {
+export const raiseBarrier = (unit: BattleUnit): BattleUnit => {
   return { ...unit, barrierTurns: BARRIER_TURNS }
 }
 
 /** Every unit's Barrier one turn closer to ending (called at the start of each of your turns). */
-export function wearDownBarriers(units: BattleUnit[]): BattleUnit[] {
+export const wearDownBarriers = (units: BattleUnit[]): BattleUnit[] => {
   return units.map((unit) => (hasBarrier(unit) ? { ...unit, barrierTurns: unit.barrierTurns - 1 } : unit))
 }

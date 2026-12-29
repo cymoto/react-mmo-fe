@@ -4,7 +4,7 @@ import { isBlocked, neighbors, tileKey, type BattleMap, type Tile } from '../../
 import { generateTerrain, sidesConnect as terrainSidesConnect } from '../terrain'
 
 /** True if someone could walk from the left column to the right column. Written out again here, so the test doesn't just trust terrain.ts. */
-function sidesConnect(map: BattleMap): boolean {
+const sidesConnect = (map: BattleMap): boolean => {
   const start: Tile[] = []
   for (let y = 0; y < map.rows; y++) start.push({ x: 0, y })
   const seen = new Set(start.map(tileKey))

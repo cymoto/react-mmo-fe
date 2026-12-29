@@ -22,7 +22,7 @@ export type ShownSide = 'left' | 'right'
 const STARTING_SIDE: Record<NavalSide, ShownSide> = { player: 'right', enemy: 'left' }
 
 /** The facing as a shown side when it is left or right, or `otherwise` when it is up or down. */
-function sideOfFacing(facing: Facing, otherwise: ShownSide): ShownSide {
+const sideOfFacing = (facing: Facing, otherwise: ShownSide): ShownSide => {
   return facing === 'left' || facing === 'right' ? facing : otherwise
 }
 
@@ -30,12 +30,12 @@ function sideOfFacing(facing: Facing, otherwise: ShownSide): ShownSide {
  * The side the ship shows now. A ship from a battle saved before ships had a shown side
  * goes by its facing if that's left or right, or else its side's starting side.
  */
-export function shownSideOf(ship: Ship): ShownSide {
+export const shownSideOf = (ship: Ship): ShownSide => {
   return ship.shownSide ?? sideOfFacing(ship.facing, STARTING_SIDE[ship.side])
 }
 
 /** The side shown after sailing the path from `start`: the way of its last left or right step (still `start` if it only went up and down). */
-export function shownSideAfter(start: ShownSide, path: Tile[]): ShownSide {
+export const shownSideAfter = (start: ShownSide, path: Tile[]): ShownSide => {
   let side = start
   for (let step = 1; step < path.length; step++) side = sideOfFacing(directionBetween(path[step - 1], path[step]), side)
   return side

@@ -28,7 +28,7 @@ import { useSpaceKey } from '../useSpaceKey'
 import { useStrikeGame, type StrikeGame } from './useStrikeGame'
 import './strikeCard.css'
 
-export function StrikeCard({ battle, pending, controls }: { battle: Battle; pending: PendingStrike; controls: BattleControls }) {
+export const StrikeCard = ({ battle, pending, controls }: { battle: Battle; pending: PendingStrike; controls: BattleControls }) => {
   const attacker = findUnit(battle, pending.unit)
   const target = findUnit(battle, pending.target)
   if (!attacker || !target) return null
@@ -36,7 +36,7 @@ export function StrikeCard({ battle, pending, controls }: { battle: Battle; pend
 }
 
 /** The card once both fighters are known. (Hooks must run on every draw, so they live here, after the check above.) */
-function StrikeStage({ battle, attacker, target, controls }: { battle: Battle; attacker: BattleUnit; target: BattleUnit; controls: BattleControls }) {
+const StrikeStage = ({ battle, attacker, target, controls }: { battle: Battle; attacker: BattleUnit; target: BattleUnit; controls: BattleControls }) => {
   const game = useStrikeGame(attacker, controls.finishStrike)
   // A / D steer the marker here, so only Space or Enter (or a click or tap) stops it.
   useSpaceKey(game.stop, { wasdFires: false })
@@ -60,7 +60,7 @@ function StrikeStage({ battle, attacker, target, controls }: { battle: Battle; a
 }
 
 /** Under the fighters: what to do, the coloured bar with its marker, and a bar for the time left. */
-function StrikeBar({ game }: { game: StrikeGame }) {
+const StrikeBar = ({ game }: { game: StrikeGame }) => {
   const swinging = game.phase.kind === 'swinging'
   // The zones come from the attacker's weapon: a great hammer's green and yellow are narrower.
   const barStyle: CSSProperties = { backgroundImage: barGradient(game.zones) }

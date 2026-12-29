@@ -12,7 +12,7 @@ import { SLOW_MOVE_CUT } from '../../../config/combat'
 import type { BattleUnit } from '../../../battle/units'
 import './slowMark.css'
 
-export function SlowMark({ unit }: { unit: BattleUnit }) {
+export const SlowMark = ({ unit }: { unit: BattleUnit }) => {
   if (!isSlowed(unit) || unit.hp <= 0) return null
   return (
     <span className="slow-mark" aria-label={`Slowed: walks ${SLOW_MOVE_CUT} fewer tiles`}>

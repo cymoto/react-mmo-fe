@@ -24,39 +24,26 @@ import { BATTLE_EFFECTS } from './consequences/battleConsequences'
 import { PARTY_EFFECTS } from './consequences/partyConsequences'
 import { REWARD_EFFECTS } from './consequences/rewardConsequences'
 
-/** The effects that steer the story itself: narration, branches and tags. */
-const STORY_EFFECTS: Record<string, EffectType> = {
-  /** Narration, the same as a plain string step. */
-  say: { fields: [], run: (step, ctx) => narration(String(step.say), ctx) },
-  /** Runs "then" if the condition holds, else "else". A stat check here is a roll (see conditions.ts). */
-  if: { fields: ['then', 'else'], run: (step, ctx) => runBranch(step, ctx) },
-  /** Gives the quest a tag that later choices and events can check with hasTag. */
-  addTag: { fields: [], run: (step, ctx) => addRunTag(String(step.addTag), ctx) },
-}
-
 /** Runs the "then" steps when the "if" condition holds (rolled), else the "else" steps. Their lines go onto ctx.lines. */
-function runBranch(step: Record<string, unknown>, ctx: StoryContext): undefined {
+const runBranch = (step: Record<string, unknown>, ctx: StoryContext): undefined => {
   const holds = checkCondition(step.if as Condition, ctx, 'rolled')
   runSteps(stepList(holds ? step.then : step.else), ctx)
   return undefined
 }
 
 /** Gives the run the tag, once. Nothing is said: tags are hidden notes for later events. */
-function addRunTag(tag: string, ctx: StoryContext): undefined {
+const addRunTag = (tag: string, ctx: StoryContext): undefined => {
   if (!ctx.run.tags.includes(tag)) ctx.run.tags.push(tag)
   return undefined
 }
 
-/** Every kind of effect, by name. */
-export const EFFECTS: Record<string, EffectType> = { ...STORY_EFFECTS, ...PARTY_EFFECTS, ...BATTLE_EFFECTS, ...REWARD_EFFECTS }
-
 /** Runs every step in order. Each step's line for the player (if any) goes onto ctx.lines. */
-export function runSteps(steps: readonly Step[], ctx: StoryContext): void {
+export const runSteps = (steps: readonly Step[], ctx: StoryContext): void => {
   for (const step of steps) runStep(step, ctx)
 }
 
 /** Runs one step: narration goes straight onto ctx.lines, an effect runs from the EFFECTS table. */
-function runStep(step: Step, ctx: StoryContext): void {
+const runStep = (step: Step, ctx: StoryContext): void => {
   if (typeof step === 'string') {
     ctx.lines.push(narration(step, ctx))
     return
@@ -68,16 +55,39 @@ function runStep(step: Step, ctx: StoryContext): void {
 }
 
 /** Which effect a step is ("say" for plain text), or undefined if it isn't one the table knows. */
-export function effectName(step: Step): string | undefined {
+export const effectName = (step: Step): string | undefined => {
   if (typeof step === 'string') return 'say'
   return Object.keys(step).find((key) => key in EFFECTS)
 }
+
+/** A line of narration with the quest's and the party's blanks filled. */
+const narration = (text: string, ctx: StoryContext): string => {
+  return fillBlanks(text, { ...ctx.words, ...partyWords(ctx) })
+}
+
+/** The value as a list of steps, or [] (an "if" with no "else" has nothing to run). */
+const stepList = (value: unknown): Step[] => {
+  return Array.isArray(value) ? (value as Step[]) : []
+}
+
+/** The effects that steer the story itself: narration, branches and tags. */
+const STORY_EFFECTS: Record<string, EffectType> = {
+  /** Narration, the same as a plain string step. */
+  say: { fields: [], run: (step, ctx) => narration(String(step.say), ctx) },
+  /** Runs "then" if the condition holds, else "else". A stat check here is a roll (see conditions.ts). */
+  if: { fields: ['then', 'else'], run: (step, ctx) => runBranch(step, ctx) },
+  /** Gives the quest a tag that later choices and events can check with hasTag. */
+  addTag: { fields: [], run: (step, ctx) => addRunTag(String(step.addTag), ctx) },
+}
+
+/** Every kind of effect, by name. */
+export const EFFECTS: Record<string, EffectType> = { ...STORY_EFFECTS, ...PARTY_EFFECTS, ...BATTLE_EFFECTS, ...REWARD_EFFECTS }
 
 /**
  * Problems with one effect step, for the loader: fields the effect doesn't use
  * (often a typo) and values it doesn't know. Empty when the step is fine.
  */
-export function effectProblems(step: Record<string, unknown>): string[] {
+export const effectProblems = (step: Record<string, unknown>): string[] => {
   const name = effectName(step)
   if (!name) return []
   const type = EFFECTS[name]
@@ -86,14 +96,4 @@ export function effectProblems(step: Record<string, unknown>): string[] {
     ...unknownFields.map((field) => `effect "${name}" has an unknown field "${field}"`),
     ...(type.check?.(step) ?? []).map((problem) => `effect "${name}" ${problem}`),
   ]
-}
-
-/** A line of narration with the quest's and the party's blanks filled. */
-function narration(text: string, ctx: StoryContext): string {
-  return fillBlanks(text, { ...ctx.words, ...partyWords(ctx) })
-}
-
-/** The value as a list of steps, or [] (an "if" with no "else" has nothing to run). */
-function stepList(value: unknown): Step[] {
-  return Array.isArray(value) ? (value as Step[]) : []
 }

@@ -16,7 +16,7 @@ const SPRITES_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public'
 const CUSTOM_DIR = join(SPRITES_DIR, 'custom')
 
 /** Every .png under a folder (and its folders), as paths inside it like "armor/plate-armor.png". */
-function pngsUnder(dir) {
+const pngsUnder = (dir) => {
   if (!existsSync(dir)) return []
   return readdirSync(dir, { recursive: true })
     .filter((name) => name.toLowerCase().endsWith('.png'))
@@ -25,12 +25,12 @@ function pngsUnder(dir) {
 }
 
 /** One line per file: OK and what it replaces, or WRONG and what the problem is. */
-function report(result) {
+const report = (result) => {
   if (result.problems.length === 0) return `  OK     custom/${result.file} (replaces ${result.file})`
   return result.problems.map((problem) => `  WRONG  custom/${result.file} ${problem}`).join('\n')
 }
 
-function main() {
+const main = () => {
   const layout = JSON.parse(readFileSync(join(SPRITES_DIR, 'layout.json'), 'utf8'))
   const files = pngsUnder(CUSTOM_DIR)
   if (files.length === 0) {

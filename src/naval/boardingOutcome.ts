@@ -19,7 +19,7 @@ import { countOf, riflemenCount } from './words'
  * (see the top of this file), the boarding is over, and the sea battle may be won or lost.
  * Hands back the same battle while there's no boarding or the deck fight is still on.
  */
-export function finishBoarding(battle: NavalBattle): NavalBattle {
+export const finishBoarding = (battle: NavalBattle): NavalBattle => {
   const boarding = battle.boarding
   const boarder = boarding && findShip(battle, boarding.boarderId)
   const target = boarding && findShip(battle, boarding.targetId)
@@ -28,7 +28,7 @@ export function finishBoarding(battle: NavalBattle): NavalBattle {
 }
 
 /** The boarding's end (the deck fight is won or lost): the ship is taken or the boarders lost, and the boarding is over. */
-function endBoarding(battle: NavalBattle, deck: Battle): NavalBattle {
+const endBoarding = (battle: NavalBattle, deck: Battle): NavalBattle => {
   const boarding = battle.boarding!
   const boarder = findShip(battle, boarding.boarderId)!
   const target = findShip(battle, boarding.targetId)!
@@ -43,7 +43,7 @@ function endBoarding(battle: NavalBattle, deck: Battle): NavalBattle {
  * Every ship's captain who fought on deck takes back aboard what's left of their items (a potion
  * drunk on deck is gone for good), so a second boarding in the same sea battle doesn't give it back.
  */
-function withCaptainsItemsFromDeck(battle: NavalBattle, deck: Battle): NavalBattle {
+const withCaptainsItemsFromDeck = (battle: NavalBattle, deck: Battle): NavalBattle => {
   const ships = battle.ships.map((ship) => {
     const onDeck = ship.captain ? deck.units.find((unit) => unit.id === ship.captain!.id) : undefined
     return onDeck && ship.captain ? { ...ship, captain: { ...ship.captain, items: onDeck.items } } : ship
@@ -52,12 +52,12 @@ function withCaptainsItemsFromDeck(battle: NavalBattle, deck: Battle): NavalBatt
 }
 
 /** Which side of the deck fight a ship's people are on: the player's are the party. */
-function deckSideOf(ship: Ship): Side {
+const deckSideOf = (ship: Ship): Side => {
   return ship.side === 'player' ? 'party' : 'enemy'
 }
 
 /** The boarders won: the target changes sides, battered, with a few of the boarders as its new riflemen. */
-function taken(battle: NavalBattle, boarder: Ship, target: Ship, deck: Battle): NavalBattle {
+const taken = (battle: NavalBattle, boarder: Ship, target: Ship, deck: Battle): NavalBattle => {
   const boardersStanding = boarder.riflemen - fallenOnDeck(deck, deckSideOf(boarder)).riflemen
   const prizeCrew = riflemenLeftAboard(boardersStanding, target)
   const crew = crewLeftAboard(target.crew - fallenOnDeck(deck, deckSideOf(target)).crew)
@@ -75,7 +75,7 @@ function taken(battle: NavalBattle, boarder: Ship, target: Ship, deck: Battle): 
  * with the default captain (see deckCrew.ts); the pirates always have their Pirate Captain, so
  * a ship they take keeps none of its own (and its hero, if it had one, is freed).
  */
-function prizeCaptain(newSide: Ship['side'], target: Ship): Ship['captain'] {
+const prizeCaptain = (newSide: Ship['side'], target: Ship): Ship['captain'] => {
   return newSide === 'player' ? defaultCaptainUnit(target.id) : null
 }
 
@@ -83,22 +83,22 @@ function prizeCaptain(newSide: Ship['side'], target: Ship): Ship['captain'] {
  * How many boarders stay on the captured ship as its riflemen: at most CAPTURED_MAX_RIFLEMEN,
  * none if it had no rifleman before (n), and never more than the boarders still standing.
  */
-export function riflemenLeftAboard(boardersStanding: number, target: Ship): number {
+export const riflemenLeftAboard = (boardersStanding: number, target: Ship): number => {
   return Math.max(0, Math.min(CAPTURED_MAX_RIFLEMEN, target.riflemen, boardersStanding))
 }
 
 /** How many sailors the captured ship keeps: at most CAPTURED_MAX_CREW of those still standing (n). */
-export function crewLeftAboard(crewStanding: number): number {
+export const crewLeftAboard = (crewStanding: number): number => {
   return Math.max(0, Math.min(CAPTURED_MAX_CREW, crewStanding))
 }
 
 /** The captured ship's hull: CAPTURED_HULL_SHARE of what it had, rounded up, and at least 1 so taking it doesn't sink it. */
-export function hullLeftAfterBoarding(target: Ship): number {
+export const hullLeftAfterBoarding = (target: Ship): number => {
   return Math.max(1, Math.ceil(target.hull * CAPTURED_HULL_SHARE))
 }
 
 /** The defenders held: every boarder who went over is lost, and the defenders lose whoever fell. */
-function repelled(battle: NavalBattle, boarder: Ship, target: Ship, deck: Battle): NavalBattle {
+const repelled = (battle: NavalBattle, boarder: Ship, target: Ship, deck: Battle): NavalBattle => {
   const lost = placedOnDeck(deck, deckSideOf(boarder)).riflemen
   const fallen = fallenOnDeck(deck, deckSideOf(target))
   const boarderAfter = { ...boarder, riflemen: Math.max(0, boarder.riflemen - lost) }

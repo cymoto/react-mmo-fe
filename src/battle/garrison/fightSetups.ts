@@ -78,7 +78,7 @@ const DEFENSE_COLUMN: Record<TroopKind, number> = {
 }
 
 /** The id of the convoy's cart number `number` (1 to 7): "cart-1". */
-export function cartId(number: number): string {
+export const cartId = (number: number): string => {
   return `cart-${number}`
 }
 
@@ -87,7 +87,7 @@ export function cartId(number: number): string {
 // ---------------------------------------------------------------------------
 
 /** A convoy ambushed on the road: its carts in a ring in the middle, its troops just outside, and enemies coming from every edge. */
-export function createAmbushBattle(setup: FightSetup): Battle {
+export const createAmbushBattle = (setup: FightSetup): Battle => {
   // The map is rolled first, then the enemies' spots: always in that order, so the same dice give the same fight.
   const map = ambushMap(setup.dice)
   // Nearest the ring first, and every kind is happy anywhere: so the guards (placed first) stand right beside a cart.
@@ -97,12 +97,12 @@ export function createAmbushBattle(setup: FightSetup): Battle {
 }
 
 /** The convoy's carts, "Convoy cart 1" to 7, one on each tile of the ring, at full HP. */
-function convoyCarts(): BattleUnit[] {
+const convoyCarts = (): BattleUnit[] => {
   return cartRingTiles().map((tile, index) => structureUnit('cart', cartId(index + 1), tile, index + 1))
 }
 
 /** Where an ambush's enemies start: one spot for each, spread evenly round the map's edge. */
-function ambushSpawnTiles(map: BattleMap, setup: FightSetup): Tile[] {
+const ambushSpawnTiles = (map: BattleMap, setup: FightSetup): Tile[] => {
   return spreadAlong(edgeRing(map), enemyKinds(setup).length, setup.dice)
 }
 
@@ -111,7 +111,7 @@ function ambushSpawnTiles(map: BattleMap, setup: FightSetup): Tile[] {
 // ---------------------------------------------------------------------------
 
 /** A village attacked: its troops behind the wall on the left, the raiders on the right, and two doors in the gate. */
-export function createDefenseBattle(setup: FightSetup): Battle {
+export const createDefenseBattle = (setup: FightSetup): Battle => {
   const map = villageMap()
   const doors = gateTiles().map((tile, index) => structureUnit('door', `door-${index + 1}`, tile, index + 1))
   const placed = placeTroops(setup.troops, setup.garrisonLevel, insideTiles(map), defenseSpotScore)
@@ -127,7 +127,7 @@ const GATE_MIDDLE_ROW = (GATE_ROWS[0] + GATE_ROWS[GATE_ROWS.length - 1]) / 2
  * How good a tile inside the wall is for a kind of troop (lower is better): its own
  * column first (each column off costs 10, more than any row can), then near the gate's middle.
  */
-function defenseSpotScore(kind: TroopKind, tile: Tile): number {
+const defenseSpotScore = (kind: TroopKind, tile: Tile): number => {
   return Math.abs(tile.x - DEFENSE_COLUMN[kind]) * 10 + Math.abs(tile.y - GATE_MIDDLE_ROW)
 }
 
@@ -139,7 +139,7 @@ function defenseSpotScore(kind: TroopKind, tile: Tile): number {
  * The fight's enemies ("e1", "e2"...), at the fight's challenge rating, one on each of these tiles (extras stay away).
  * `scale` brings that many times the usual number (see fightLineup).
  */
-function enemiesOn(tiles: Tile[], pool: readonly string[], setup: FightSetup, scale = 1): BattleUnit[] {
+const enemiesOn = (tiles: Tile[], pool: readonly string[], setup: FightSetup, scale = 1): BattleUnit[] => {
   const challengeRating = setup.challengeRating ?? fightChallengeRating(setup.strength)
   return enemyKinds(setup, pool, scale)
     .slice(0, tiles.length)
@@ -151,19 +151,19 @@ function enemiesOn(tiles: Tile[], pool: readonly string[], setup: FightSetup, sc
  * (anything that isn't a real enemy kind left out), otherwise the strength's
  * lineup from the pool (see fightLineup.ts).
  */
-function enemyKinds(setup: FightSetup, pool: readonly string[] = AMBUSH_ENEMIES, scale = 1): string[] {
+const enemyKinds = (setup: FightSetup, pool: readonly string[] = AMBUSH_ENEMIES, scale = 1): string[] => {
   if (setup.enemies) return setup.enemies.filter(isEnemyKind)
   return fightLineup(pool, setup.strength, scale)
 }
 
 /** The battle's starting data, on your turn 1. It's lost at once if no troop came (nobody to fight). */
-function startFight(map: BattleMap, units: BattleUnit[], reserves: TroopCounts, opening: string): Battle {
+const startFight = (map: BattleMap, units: BattleUnit[], reserves: TroopCounts, opening: string): Battle => {
   const battle = startingBattle({ map, units: withoutClashes(units), start: [], supplies: fightSupplies(), reserveTroops: reserves })
   return withResult(addLog(battle, opening, 'Turn 1.'))
 }
 
 /** The units with any that would stand on an already taken tile left out (a safety net: the tile lists never overlap). */
-function withoutClashes(units: BattleUnit[]): BattleUnit[] {
+const withoutClashes = (units: BattleUnit[]): BattleUnit[] => {
   const taken = new Set<string>()
   return units.filter((unit) => {
     const key = tileKey(unit.tile)
@@ -178,7 +178,7 @@ function withoutClashes(units: BattleUnit[]): BattleUnit[] {
 // ---------------------------------------------------------------------------
 
 /** How many troops of each kind are still standing (HP above 0), read from their "troop-<kind>-<n>" ids, plus any that stayed back. */
-export function survivingTroops(battle: Battle): TroopCounts {
+export const survivingTroops = (battle: Battle): TroopCounts => {
   const counts: TroopCounts = { ...noTroops(), ...battle.reserveTroops }
   for (const unit of battle.units) {
     const kind = troopKindOf(unit.id)

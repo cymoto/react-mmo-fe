@@ -23,7 +23,7 @@ import type { Game } from '../../useGame'
 import type { NavalFightOnScreen } from './navalFightOnScreen'
 import { navalFightTitle, navalResultLines } from './navalFightText'
 
-export function NavalFightBattle({ game, shown, onOpenMap }: { game: Game; shown: NavalFightOnScreen; onOpenMap: () => void }) {
+export const NavalFightBattle = ({ game, shown, onOpenMap }: { game: Game; shown: NavalFightOnScreen; onOpenMap: () => void }) => {
   const { fightId, kind, battle, result } = shown
   /**
    * Runs one order. The battle view wants the new battle straight away (to play back what
@@ -54,7 +54,7 @@ export function NavalFightBattle({ game, shown, onOpenMap }: { game: Game; shown
 }
 
 /** How the fight ended, what was lost, and Done (back to the Mail) or the way to the Map's port. */
-function NavalFightOver({ game, result, onOpenMap }: { game: Game; result: NavalFightResult; onOpenMap: () => void }) {
+const NavalFightOver = ({ game, result, onOpenMap }: { game: Game; result: NavalFightResult; onOpenMap: () => void }) => {
   // Dismissing the result is what ends the battle screen: the Mail tab then shows the letters again.
   const dismiss = () => game.send({ type: 'dismissNavalFightResult', player: LOCAL_PLAYER })
   const dismissAndOpenMap = () => {

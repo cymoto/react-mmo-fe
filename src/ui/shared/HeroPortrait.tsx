@@ -22,12 +22,12 @@ import { SPRITE_LAYOUT } from '../art/sprites'
 import { SpriteFigure } from '../battle/units/SpriteFigure'
 
 /** An adventurer's portrait: their look and the armor they wear now. */
-export function HeroPortrait({ adventurer }: { adventurer: Pick<Adventurer, 'look' | 'gear' | 'name'> }) {
+export const HeroPortrait = ({ adventurer }: { adventurer: Pick<Adventurer, 'look' | 'gear' | 'name'> }) => {
   return <SpritePortrait layers={portraitLayers(adventurer.look, adventurer.gear.armor)} name={adventurer.name} />
 }
 
 /** A round portrait cut from these sprite layers (bottom first), standing still on the first idle frame. */
-export function SpritePortrait({ layers, name }: { layers: SpriteLayer[]; name: string }) {
+export const SpritePortrait = ({ layers, name }: { layers: SpriteLayer[]; name: string }) => {
   return (
     <span className="hero-portrait" role="img" aria-label={`${name}'s portrait`}>
       <span className="hero-portrait-sprite" style={CROP_STYLE}>
@@ -37,11 +37,11 @@ export function SpritePortrait({ layers, name }: { layers: SpriteLayer[]; name: 
   )
 }
 
-/** Where the sprite sits inside the circle. It's the same for every hero, so it's worked out once. */
-const CROP_STYLE: CSSProperties = cropStyle()
-
 /** The size and slide from portraitCrop, as CSS percentages of the circle. */
-function cropStyle(): CSSProperties {
+const cropStyle = (): CSSProperties => {
   const crop = portraitCrop(SPRITE_LAYOUT)
   return { width: `${crop.sizePercent}%`, left: `${crop.leftPercent}%`, top: `${crop.topPercent}%` }
 }
+
+/** Where the sprite sits inside the circle. It's the same for every hero, so it's worked out once. */
+const CROP_STYLE: CSSProperties = cropStyle()

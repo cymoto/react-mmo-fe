@@ -37,7 +37,7 @@ interface WeaponStance {
  * They fight with their stats after gear (robes raise a stat, armor takes
  * Agility away), plus the quest's changes.
  */
-export function unitFromAdventurer(adventurer: Adventurer, hp: number, bonus: Partial<Stats>, tile: Tile): BattleUnit {
+export const unitFromAdventurer = (adventurer: Adventurer, hp: number, bonus: Partial<Stats>, tile: Tile): BattleUnit => {
   const stats = withBonus(effectiveStats(adventurer), bonus)
   const mp = maxMp(stats)
   const divinity = maxDivinity(stats)
@@ -74,14 +74,14 @@ export function unitFromAdventurer(adventurer: Adventurer, hp: number, bonus: Pa
  * The items the hero carries, copied onto their unit (see src/items/): { items: { potion: 2 } },
  * or nothing at all when they carry none, so a unit with no bag stays as it always was.
  */
-function carriedItems(adventurer: Adventurer): Pick<BattleUnit, 'items'> {
+const carriedItems = (adventurer: Adventurer): Pick<BattleUnit, 'items'> => {
   // "?? {}" in case an adventurer comes from somewhere older than items (a playground setup kept on the screen).
   const items = adventurer.items ?? {}
   return Object.keys(items).length > 0 ? { items: { ...items } } : {}
 }
 
 /** The weapon-made numbers for an adventurer holding their weapon, with these fighting stats. */
-function weaponStance(adventurer: Adventurer, stats: Stats): WeaponStance {
+const weaponStance = (adventurer: Adventurer, stats: Stats): WeaponStance => {
   const geared = { ...adventurer, stats }
   const rules = weaponRules(adventurer)
   return {
@@ -104,7 +104,7 @@ function weaponStance(adventurer: Adventurer, stats: Stats): WeaponStance {
 }
 
 /** The stats with the quest's changes added, never below 0. */
-function withBonus(stats: Stats, bonus: Partial<Stats>): Stats {
+const withBonus = (stats: Stats, bonus: Partial<Stats>): Stats => {
   const result = { ...stats }
   for (const name of STAT_NAMES) result[name] = Math.max(0, stats[name] + (bonus[name] ?? 0))
   return result

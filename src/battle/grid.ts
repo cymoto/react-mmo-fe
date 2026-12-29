@@ -46,22 +46,22 @@ export interface BattleMap {
 }
 
 /** A short text name for a tile, like "2,5". Handy as a key in a Map or a Set. */
-export function tileKey(tile: Tile): string {
+export const tileKey = (tile: Tile): string => {
   return `${tile.x},${tile.y}`
 }
 
 /** True if the two tiles are the same place. */
-export function sameTile(a: Tile, b: Tile): boolean {
+export const sameTile = (a: Tile, b: Tile): boolean => {
   return a.x === b.x && a.y === b.y
 }
 
 /** Steps from one tile to another if nothing were in the way ("Manhattan distance"). */
-export function distance(a: Tile, b: Tile): number {
+export const distance = (a: Tile, b: Tile): number => {
   return Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
 }
 
 /** Every tile on the map, row by row from the top, left to right in each row. */
-export function everyTile(map: BattleMap): Tile[] {
+export const everyTile = (map: BattleMap): Tile[] => {
   const tiles: Tile[] = []
   for (let y = 0; y < map.rows; y++) {
     for (let x = 0; x < map.cols; x++) tiles.push({ x, y })
@@ -70,32 +70,32 @@ export function everyTile(map: BattleMap): Tile[] {
 }
 
 /** True if the tile is on the map (not off an edge). */
-export function isInside(map: BattleMap, tile: Tile): boolean {
+export const isInside = (map: BattleMap, tile: Tile): boolean => {
   return tile.x >= 0 && tile.y >= 0 && tile.x < map.cols && tile.y < map.rows
 }
 
 /** True for a mountain. */
-export function isWall(map: BattleMap, tile: Tile): boolean {
+export const isWall = (map: BattleMap, tile: Tile): boolean => {
   return map.walls.some((wall) => sameTile(wall, tile))
 }
 
 /** True for a lake. */
-export function isLake(map: BattleMap, tile: Tile): boolean {
+export const isLake = (map: BattleMap, tile: Tile): boolean => {
   return map.lakes.some((lake) => sameTile(lake, tile))
 }
 
 /** True for a forest. */
-export function isForest(map: BattleMap, tile: Tile): boolean {
+export const isForest = (map: BattleMap, tile: Tile): boolean => {
   return map.forests.some((forest) => sameTile(forest, tile))
 }
 
 /** True for a tile of a village's wall. */
-export function isRampart(map: BattleMap, tile: Tile): boolean {
+export const isRampart = (map: BattleMap, tile: Tile): boolean => {
   return (map.ramparts ?? []).some((rampart) => sameTile(rampart, tile))
 }
 
 /** True if nobody can walk onto the tile: a mountain, a lake or a village wall. */
-export function isBlocked(map: BattleMap, tile: Tile): boolean {
+export const isBlocked = (map: BattleMap, tile: Tile): boolean => {
   return isWall(map, tile) || isLake(map, tile) || isRampart(map, tile)
 }
 
@@ -108,7 +108,7 @@ const SIGHT_SAMPLES_PER_STEP = 4
  * and lakes never block. It checks points along the line and asks which
  * tile each point falls in.
  */
-export function hasLineOfSight(map: BattleMap, from: Tile, to: Tile): boolean {
+export const hasLineOfSight = (map: BattleMap, from: Tile, to: Tile): boolean => {
   const samples = Math.max(1, distance(from, to) * SIGHT_SAMPLES_PER_STEP)
   for (let sample = 1; sample < samples; sample++) {
     const tile = tileAlong(from, to, sample / samples)
@@ -121,7 +121,7 @@ export function hasLineOfSight(map: BattleMap, from: Tile, to: Tile): boolean {
  * The tile under a point on the straight line between two tiles' centres. `along` says how
  * far along the line the point is, from 0 (at `from`) to 1 (at `to`); 0.5 is halfway.
  */
-function tileAlong(from: Tile, to: Tile, along: number): Tile {
+const tileAlong = (from: Tile, to: Tile, along: number): Tile => {
   return { x: Math.round(from.x + (to.x - from.x) * along), y: Math.round(from.y + (to.y - from.y) * along) }
 }
 
@@ -134,6 +134,6 @@ const NEIGHBOR_STEPS: readonly Tile[] = [
 ]
 
 /** The tiles right, down, left and up from this one (in that order), skipping any off the map. */
-export function neighbors(map: BattleMap, tile: Tile): Tile[] {
+export const neighbors = (map: BattleMap, tile: Tile): Tile[] => {
   return NEIGHBOR_STEPS.map((step) => ({ x: tile.x + step.x, y: tile.y + step.y })).filter((next) => isInside(map, next))
 }

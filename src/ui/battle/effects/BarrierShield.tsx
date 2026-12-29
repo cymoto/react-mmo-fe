@@ -14,7 +14,7 @@ import { effectSheetUrl } from '../../art/sprites'
 import { showsBarrierShield } from './barrierShield'
 
 /** The shield over a unit, or nothing when its Barrier isn't up. */
-export function BarrierShield({ unit }: { unit: BattleUnit }) {
+export const BarrierShield = ({ unit }: { unit: BattleUnit }) => {
   if (!showsBarrierShield(unit)) return null
   // The sheet's address comes from code (a hand-drawn sheet wins over the made one), so it's set here, not in the CSS.
   const style: CSSProperties = { backgroundImage: `url('${effectSheetUrl('barrier')}')` }

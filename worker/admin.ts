@@ -23,12 +23,12 @@ type Player = { googleId: string; email: string }
 type AdminHandler = (request: Request, env: Env, admin: Player) => Promise<Response>
 
 /** True when this signed-in player is the admin. */
-export async function isAdmin(env: Env, player: Player | null): Promise<boolean> {
+export const isAdmin = async (env: Env, player: Player | null): Promise<boolean> => {
   return player !== null && (await isAdminEmail(player.email, env.ALLOWED_EMAIL_SHA256))
 }
 
 /** Wraps an admin route so it only runs for the admin: 401 when signed out, 403 for anyone else. */
-export function adminOnly(handler: AdminHandler): (request: Request, env: Env) => Promise<Response> {
+export const adminOnly = (handler: AdminHandler): (request: Request, env: Env) => Promise<Response> => {
   return async (request, env) => {
     const player = await currentPlayer(env, request)
     if (!player) return json({ error: 'signed out' }, 401)
@@ -73,7 +73,7 @@ export const removeAccount: AdminHandler = async (request, env, admin) => {
 }
 
 /** The email of the account with this Google id, or null when there's no such account. */
-async function emailOf(env: Env, googleId: string): Promise<string | null> {
+const emailOf = async (env: Env, googleId: string): Promise<string | null> => {
   const row = await env.DB.prepare('SELECT email FROM players WHERE google_id = ?').bind(googleId).first<{ email: string }>()
   return row?.email ?? null
 }
@@ -105,7 +105,7 @@ export const removeAllowed: AdminHandler = async (request, env) => {
 }
 
 /** The body's email, cleaned up (see cleanEmail), or null when it's missing or not shaped like an email. */
-async function emailFromBody(request: Request): Promise<string | null> {
+const emailFromBody = async (request: Request): Promise<string | null> => {
   const { email } = await readJsonObject(request)
   if (typeof email !== 'string') return null
   const cleaned = cleanEmail(email)

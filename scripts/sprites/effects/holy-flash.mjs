@@ -11,7 +11,7 @@ export const size = 32
 
 const C = 16
 
-export function draw(canvas, frame) {
+export const draw = (canvas, frame) => {
   if (frame === 0) return disc(canvas, C, C, 3, '#fef3c7')
   if (frame === 1) return cross(canvas, 13)
   if (frame === 2) return rays(canvas)
@@ -19,14 +19,14 @@ export function draw(canvas, frame) {
 }
 
 /** A cross of light, `reach` pixels each way from the middle, with a glowing heart. */
-function cross(canvas, reach) {
+const cross = (canvas, reach) => {
   flatPolygon(canvas, [[C - 1.5, C - reach], [C + 1.5, C - reach], [C + 1.5, C + reach], [C - 1.5, C + reach]], '#facc15')
   flatPolygon(canvas, [[C - reach, C - 1.5], [C + reach, C - 1.5], [C + reach, C + 1.5], [C - reach, C + 1.5]], '#facc15')
   disc(canvas, C, C, 4, '#fef3c7')
 }
 
 /** Eight thin rays reaching out from the middle. */
-function rays(canvas) {
+const rays = (canvas) => {
   for (let i = 0; i < 8; i++) {
     const angle = (i * Math.PI) / 4
     for (let d = 5; d <= 14; d++) canvas.set(Math.round(C + Math.cos(angle) * d), Math.round(C + Math.sin(angle) * d), d < 10 ? '#fde68a' : '#facc15')

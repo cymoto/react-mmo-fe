@@ -13,7 +13,7 @@
 import { useLayoutEffect, useState, type RefObject } from 'react'
 import { menuSpanOf, type MenuSpan } from './menuPlacement'
 
-export function useMenuSpan(menuRef: RefObject<HTMLElement | null>, cols: number, rows: number): MenuSpan | undefined {
+export const useMenuSpan = (menuRef: RefObject<HTMLElement | null>, cols: number, rows: number): MenuSpan | undefined => {
   const [span, setSpan] = useState<MenuSpan | undefined>(undefined)
   useLayoutEffect(() => {
     const measured = measureSpan(menuRef.current, cols, rows)
@@ -23,7 +23,7 @@ export function useMenuSpan(menuRef: RefObject<HTMLElement | null>, cols: number
 }
 
 /** The popup's span in tiles, or undefined while it isn't on the page yet. */
-function measureSpan(menu: HTMLElement | null, cols: number, rows: number): MenuSpan | undefined {
+const measureSpan = (menu: HTMLElement | null, cols: number, rows: number): MenuSpan | undefined => {
   const board = menu?.offsetParent
   if (!menu || !(board instanceof HTMLElement)) return undefined
   const tile = { width: board.clientWidth / cols, height: board.clientHeight / rows }
@@ -31,11 +31,11 @@ function measureSpan(menu: HTMLElement | null, cols: number, rows: number): Menu
 }
 
 /** The little gap between the unit and the popup (its CSS margin), which pushes it that much further over. */
-function gapBeside(menu: HTMLElement): number {
+const gapBeside = (menu: HTMLElement): number => {
   return parseFloat(getComputedStyle(menu).marginLeft) || 0
 }
 
 /** True when two spans are the same size (or both missing). */
-function sameSpan(a: MenuSpan | undefined, b: MenuSpan | undefined): boolean {
+const sameSpan = (a: MenuSpan | undefined, b: MenuSpan | undefined): boolean => {
   return a?.cols === b?.cols && a?.rows === b?.rows
 }

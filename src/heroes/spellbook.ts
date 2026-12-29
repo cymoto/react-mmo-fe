@@ -14,22 +14,22 @@ import { meetsStatNeeds } from './stats'
 import { canAfford, pay } from '../economy/wallet'
 
 /** What learning the spell costs, in copper. */
-export function spellPrice(spell: SpellId): number {
+export const spellPrice = (spell: SpellId): number => {
   return SPELLS[spell].price
 }
 
 /** True if the adventurer has the stats to learn the spell and doesn't know it yet. */
-export function canLearn(adventurer: Adventurer, spell: SpellId): boolean {
+export const canLearn = (adventurer: Adventurer, spell: SpellId): boolean => {
   return !knowsSpell(adventurer, spell) && meetsLearnNeeds(adventurer, spell)
 }
 
 /** True if every stat the spell needs to learn is high enough. */
-export function meetsLearnNeeds(adventurer: Adventurer, spell: SpellId): boolean {
+export const meetsLearnNeeds = (adventurer: Adventurer, spell: SpellId): boolean => {
   return meetsStatNeeds(adventurer.stats, SPELLS[spell].learnNeeds)
 }
 
 /** True if the adventurer has already learned the spell. */
-function knowsSpell(adventurer: Adventurer, spell: SpellId): boolean {
+const knowsSpell = (adventurer: Adventurer, spell: SpellId): boolean => {
   return adventurer.spells.includes(spell)
 }
 
@@ -37,7 +37,7 @@ function knowsSpell(adventurer: Adventurer, spell: SpellId): boolean {
  * Pays for a spell and adds it to what the adventurer knows.
  * Nothing changes if the adventurer or spell doesn't exist, they can't learn it, or the player can't pay.
  */
-export function learnSpell(state: GameState, action: LearnSpellAction): GameState {
+export const learnSpell = (state: GameState, action: LearnSpellAction): GameState => {
   const adventurer = findAdventurer(state.adventurers, action.adventurer)
   if (!adventurer || !isSpellId(action.spell) || !canLearn(adventurer, action.spell)) return state
   const price = spellPrice(action.spell)
@@ -46,6 +46,6 @@ export function learnSpell(state: GameState, action: LearnSpellAction): GameStat
 }
 
 /** A copy of the adventurer with the spell added to the end of their list. */
-function withSpellLearned(adventurer: Adventurer, spell: SpellId): Adventurer {
+const withSpellLearned = (adventurer: Adventurer, spell: SpellId): Adventurer => {
   return { ...adventurer, spells: [...adventurer.spells, spell] }
 }

@@ -18,7 +18,7 @@ import { ReasonNote } from '../shared/ReasonNote'
 import { WalletLine } from '../shared/WalletLine'
 import type { Game } from '../useGame'
 
-export function BazaarScreen({ game }: { game: Game }) {
+export const BazaarScreen = ({ game }: { game: Game }) => {
   return (
     <section className="panel" aria-labelledby="bazaar-title">
       <h2 id="bazaar-title">Bazaar</h2>
@@ -34,7 +34,7 @@ export function BazaarScreen({ game }: { game: Game }) {
 }
 
 /** One item for sale: its picture, name, what it does, price, how many you have, and a Buy button. */
-function ItemForSale({ item, game }: { item: ItemId; game: Game }) {
+const ItemForSale = ({ item, game }: { item: ItemId; game: Game }) => {
   const price = itemPrice(item)
   const affordable = canAfford(game.state, price)
   const { spare, carried } = itemCounts(game.state, item)

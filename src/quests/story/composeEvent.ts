@@ -24,13 +24,13 @@ export const LOCATION_BLANKS = ['spot', 'path', 'cover'] as const
  * One quest stop, ready to show: the event piece with its location's words
  * filled in, plus the shared choices that fit it (see the list at the top of this file).
  */
-export function composeEvent(
+export const composeEvent = (
   piece: StoryEvent,
   location: Location,
   rules: readonly SharedRule[],
   words: Words,
   dice: SeededDice,
-): ComposedEvent {
+): ComposedEvent => {
   const sceneTags = sceneTagsOf(piece, location)
   const allWords = { ...words, ...pickLocationWords(location, dice) }
   const choices = addSharedChoices(piece.choices, sceneTags, rules)
@@ -50,13 +50,13 @@ export function composeEvent(
 }
 
 /** The location's tags, the event's kind and the event's tags, each once. */
-function sceneTagsOf(piece: StoryEvent, location: Location): string[] {
+const sceneTagsOf = (piece: StoryEvent, location: Location): string[] => {
   // A Set keeps only one of each tag.
   return [...new Set([...location.tags, piece.kind, ...piece.tags])]
 }
 
 /** One word for each blank, picked from the location's lists. */
-function pickLocationWords(location: Location, dice: SeededDice): Words {
+const pickLocationWords = (location: Location, dice: SeededDice): Words => {
   const words: Words = {}
   for (const blank of LOCATION_BLANKS) {
     words[blank] = dice.pickFrom(location.words[blank])
@@ -69,11 +69,11 @@ function pickLocationWords(location: Location, dice: SeededDice): Words {
  * while there's room for more. A shared choice is skipped when the event already has
  * its label, or already has a choice with its main approach (its first tag).
  */
-export function addSharedChoices(
+export const addSharedChoices = (
   own: readonly StoryChoice[],
   sceneTags: readonly string[],
   rules: readonly SharedRule[],
-): StoryChoice[] {
+): StoryChoice[] => {
   const choices = [...own]
   for (const rule of rules) {
     if (choices.length >= MAX_CHOICES) break
@@ -85,13 +85,13 @@ export function addSharedChoices(
 }
 
 /** True when the stop already has this shared choice: the same label, or a choice with the same approach tag. */
-function alreadyOffers(choices: readonly StoryChoice[], rule: SharedRule): boolean {
+const alreadyOffers = (choices: readonly StoryChoice[], rule: SharedRule): boolean => {
   const approach = rule.tags?.[0]
   return choices.some((choice) => choice.label === rule.label || (approach !== undefined && !!choice.tags?.includes(approach)))
 }
 
 /** The rule as a plain choice: everything but its id, needs and forbids. */
-function choiceOf(rule: SharedRule): StoryChoice {
+const choiceOf = (rule: SharedRule): StoryChoice => {
   const { id: _id, needs: _needs, forbids: _forbids, ...choice } = rule
   return choice
 }

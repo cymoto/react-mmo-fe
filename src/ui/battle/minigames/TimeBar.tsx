@@ -19,6 +19,6 @@ interface TimeBarProps {
   restartKey?: number
 }
 
-export function TimeBar({ className, duration, running = true, restartKey }: TimeBarProps) {
+export const TimeBar = ({ className, duration, running = true, restartKey }: TimeBarProps) => {
   return <div className={className}>{running && <div key={restartKey} style={{ animationDuration: duration }} />}</div>
 }

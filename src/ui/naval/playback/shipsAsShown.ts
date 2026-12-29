@@ -13,7 +13,7 @@ import type { NavalBattle } from '../../../naval/navalBattle'
 import type { Ship } from '../../../naval/ships'
 
 /** The battle with its ships put where the board should draw them, given the events still to play (the first one showing). */
-export function battleAsShown(battle: NavalBattle, playing: NavalEvent[]): NavalBattle {
+export const battleAsShown = (battle: NavalBattle, playing: NavalEvent[]): NavalBattle => {
   if (!playing.some(isSail)) return battle
   const gliding = isSail(playing[0]) ? playing[0].shipId : null
   const ships = battle.ships.filter((ship) => ship.id !== gliding).map((ship) => beforeNextSail(ship, playing))
@@ -21,13 +21,13 @@ export function battleAsShown(battle: NavalBattle, playing: NavalEvent[]): Naval
 }
 
 /** The ship where its next leg still to play starts (and facing the way it faced then), or as it is if it has none. */
-function beforeNextSail(ship: Ship, playing: NavalEvent[]): Ship {
+const beforeNextSail = (ship: Ship, playing: NavalEvent[]): Ship => {
   const next = playing.find((event): event is SailEvent => isSail(event) && event.shipId === ship.id)
   if (!next) return ship
   // An older sail with no starting side keeps the ship's own side; a leg with no tiles keeps the ship's own tile.
   return { ...ship, tile: next.path[0] ?? ship.tile, facing: next.startFacing, shownSide: next.startSide ?? ship.shownSide }
 }
 
-function isSail(event: NavalEvent | undefined): event is SailEvent {
+const isSail = (event: NavalEvent | undefined): event is SailEvent => {
   return event?.kind === 'sail'
 }

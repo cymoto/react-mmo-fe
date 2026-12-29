@@ -21,18 +21,18 @@ export interface Sea {
 export const BEACH_COLUMN = 0
 
 /** True if the tile is on the sea and not a rock or the beach wall. */
-export function isOpenWater(sea: Sea, tile: Tile): boolean {
+export const isOpenWater = (sea: Sea, tile: Tile): boolean => {
   const inside = tile.x >= 0 && tile.y >= 0 && tile.x < sea.cols && tile.y < sea.rows
   return inside && !isBeach(sea, tile) && !sea.rocks.some((rock) => sameTile(rock, tile))
 }
 
 /** True if the tile is on the port's beach wall (only a port raid's sea has one). */
-export function isBeach(sea: Sea, tile: Tile): boolean {
+export const isBeach = (sea: Sea, tile: Tile): boolean => {
   return sea.beach === true && tile.x === BEACH_COLUMN
 }
 
 /** A new sea with a few rocks at random, none in the starting columns on either side. */
-export function makeSea(dice: SeededDice): Sea {
+export const makeSea = (dice: SeededDice): Sea => {
   const rocks: Tile[] = []
   const wanted = dice.rollBetween(SEA_ROCKS.min, SEA_ROCKS.max)
   while (rocks.length < wanted) {

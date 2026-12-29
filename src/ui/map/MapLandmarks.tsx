@@ -11,7 +11,7 @@ import { campSpot, kingdomLabelSpot, mapRoads, placeAt, sideOfRoad, type MapRoad
 import { campLabel } from './text/convoyText'
 
 /** The castle in the middle, with the kingdom's name under it once the player has named it. */
-export function KingdomOnMap({ name }: { name: string | null }) {
+export const KingdomOnMap = ({ name }: { name: string | null }) => {
   return (
     <>
       <img className="map-castle" src="/art/map/castle.svg" alt={name ?? 'The kingdom'} style={placeAt(KINGDOM_SPOT)} />
@@ -25,12 +25,12 @@ export function KingdomOnMap({ name }: { name: string | null }) {
 }
 
 /** The shore strip down the map's left edge: sea, foam and sand, its picture repeated from top to bottom (see .map-shore in map.css). */
-export function Shore() {
+export const Shore = () => {
   return <div className="map-shore" style={{ width: `${(SHORE_WIDTH * 100) / MAP_WIDTH}%`, backgroundImage: `url('${MAP_ART.shore}')` }} aria-hidden="true" />
 }
 
 /** The port town on the shore: a button like a village's, with "Port" under it and a red "!" while pirates wait to be fought. */
-export function PortOnMap({ picked, alert, onPick }: { picked: boolean; alert: boolean; onPick: () => void }) {
+export const PortOnMap = ({ picked, alert, onPick }: { picked: boolean; alert: boolean; onPick: () => void }) => {
   return (
     <div className="map-village map-port" style={placeAt(PORT_SPOT)}>
       <button type="button" className={classNames('village-button', picked && 'village-picked')} onClick={onPick} title="The port town">
@@ -47,7 +47,7 @@ export function PortOnMap({ picked, alert, onPick }: { picked: boolean; alert: b
 }
 
 /** A bandit camp: two tents, a campfire, stakes and a black flag, partway along the village's road. */
-export function CampOnMap({ village, index }: { village: Village; index: number }) {
+export const CampOnMap = ({ village, index }: { village: Village; index: number }) => {
   const label = campLabel(village.name)
   return <img className="map-camp" src={MAP_ART.banditCamp} style={placeAt(campSpot(VILLAGE_SPOTS[index]))} alt={label} title={label} />
 }
@@ -67,7 +67,7 @@ const DIRT_PATTERN_ID = 'map-road-dirt'
  * a dark brown edge, the dirt (a small repeating picture, see roadDirt in
  * scripts/draw-map-art.mjs), and two thin worn wheel ruts along it.
  */
-export function Roads() {
+export const Roads = () => {
   return (
     <svg className="map-roads" viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
       <defs>
@@ -84,7 +84,7 @@ export function Roads() {
 }
 
 /** One road's layers: edge, dirt, then the two wheel ruts. */
-function RoadOnMap({ road }: { road: MapRoad }) {
+const RoadOnMap = ({ road }: { road: MapRoad }) => {
   return (
     <g>
       <RoadLine road={road} stroke="#5a3e22" width={ROAD_EDGE_WIDTH} />
@@ -97,6 +97,6 @@ function RoadOnMap({ road }: { road: MapRoad }) {
 }
 
 /** A straight line along a road, in a colour (or pattern) and width, optionally dashed. */
-function RoadLine({ road, stroke, width, dashes }: { road: MapRoad; stroke: string; width: number; dashes?: string }) {
+const RoadLine = ({ road, stroke, width, dashes }: { road: MapRoad; stroke: string; width: number; dashes?: string }) => {
   return <line x1={road.from.x} y1={road.from.y} x2={road.to.x} y2={road.to.y} stroke={stroke} strokeWidth={width} strokeDasharray={dashes} />
 }

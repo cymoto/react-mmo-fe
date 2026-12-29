@@ -28,7 +28,7 @@ interface SetupFormProps {
  * rating and Play, then the heroes and enemies picked so far. The picked lists are last,
  * so however long they get, every button above them stays in the same place.
  */
-export function SetupForm({ setup, hired, onChange, onPlay }: SetupFormProps) {
+export const SetupForm = ({ setup, hired, onChange, onPlay }: SetupFormProps) => {
   const reason = whyCantPlay(setup)
   return (
     <article className="story-card playground">
@@ -74,7 +74,7 @@ export function SetupForm({ setup, hired, onChange, onPlay }: SetupFormProps) {
 }
 
 /** The three maps to pick from. The picked one is highlighted. */
-function MapPicker({ map, onPick }: { map: PlaygroundMap; onPick: (map: PlaygroundMap) => void }) {
+const MapPicker = ({ map, onPick }: { map: PlaygroundMap; onPick: (map: PlaygroundMap) => void }) => {
   const maps: { id: PlaygroundMap; label: string }[] = [
     { id: 'ambush', label: 'Convoy ambush' },
     { id: 'defense', label: 'Village gate' },
@@ -92,7 +92,7 @@ function MapPicker({ map, onPick }: { map: PlaygroundMap; onPick: (map: Playgrou
 }
 
 /** One troop kind: its picture and name, and − / count / + to set how many fight. */
-function TroopRow({ kind, count, onSet }: { kind: TroopKind; count: number; onSet: (count: number) => void }) {
+const TroopRow = ({ kind, count, onSet }: { kind: TroopKind; count: number; onSet: (count: number) => void }) => {
   return (
     <li className="playground-row">
       <TroopPicture kind={kind} />

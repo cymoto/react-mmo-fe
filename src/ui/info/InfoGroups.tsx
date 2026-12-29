@@ -10,7 +10,7 @@ import type { InfoGroup, InfoSection } from '../../info/encyclopedia'
 import { InfoCard } from './InfoCard'
 
 /** The search box and the groups that match it. While searching, every group with a match is open. */
-export function InfoGroups({ groups, art, label }: { groups: InfoGroup[]; art: InfoSection['art']; label: string }) {
+export const InfoGroups = ({ groups, art, label }: { groups: InfoGroup[]; art: InfoSection['art']; label: string }) => {
   // What's typed in the search box. useState keeps it between redraws.
   const [search, setSearch] = useState('')
   const shown = groupsMatching(groups, search)

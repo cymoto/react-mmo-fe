@@ -13,7 +13,7 @@
 import { isAimerFireKey, isSpaceLikeKey } from '../keyboard/keys'
 import { useWindowKeyDown } from './useWindowKeyDown'
 
-export function useSpaceKey(onSpace: () => void, options: { wasdFires?: boolean } = {}): void {
+export const useSpaceKey = (onSpace: () => void, options: { wasdFires?: boolean } = {}): void => {
   const wasdFires = options.wasdFires ?? true
   useWindowKeyDown((event) => {
     // The casting circle: Space or WASD. The aimers: Space or Enter.

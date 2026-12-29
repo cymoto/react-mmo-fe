@@ -3,7 +3,7 @@ import type { AwayEarnings } from '../../../core/gameState'
 import { awayEventLines, hasAwayNews } from '../awayReport'
 
 /** Nothing happened while away, unless a test says otherwise. */
-function earnings(overrides: Partial<AwayEarnings> = {}): AwayEarnings {
+const earnings = (overrides: Partial<AwayEarnings> = {}): AwayEarnings => {
   return {
     copper: 0n,
     seconds: 60,

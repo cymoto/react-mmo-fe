@@ -57,7 +57,7 @@ export interface KeyParts {
   send: (command: NavalCommand) => NavalBattle | null
 }
 
-export function keyControlsFor(parts: KeyParts): NavalKeyControls {
+export const keyControlsFor = (parts: KeyParts): NavalKeyControls => {
   const { battle, mode, setMode, mine, steering, cursor, busy } = parts
 
   const move = (direction: Direction) => {

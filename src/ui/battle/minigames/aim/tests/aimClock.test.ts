@@ -10,7 +10,7 @@ import { randomTargetPath, targetAt } from '../targetPath'
 import { testUnit } from '../../../tests/fixtures'
 
 /** Random numbers that go round a fixed list, so a test path is always the same. */
-function listRandom(values: number[]): () => number {
+const listRandom = (values: number[]): () => number => {
   let next = 0
   return () => values[next++ % values.length]
 }

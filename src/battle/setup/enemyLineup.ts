@@ -13,7 +13,7 @@ import { DEFAULT_MINIONS, isEnemyKind, MINIONS_BY_TAG } from '../enemies/enemies
  * (from the front), and if there aren't enough of that kind, other minions
  * from the back. So "2 fewer enemies" always means 2 fewer, whatever the villain brings.
  */
-export function enemyLineup(villainTags: readonly string[], partySize: number, changes: Record<string, number>): string[] {
+export const enemyLineup = (villainTags: readonly string[], partySize: number, changes: Record<string, number>): string[] => {
   // Counts come from saved quest data, so only whole numbers are used: 1.5 is 1, and NaN or endless counts are skipped.
   const known = Object.entries(changes)
     .filter(([kind, count]) => isEnemyKind(kind) && Number.isFinite(count))
@@ -25,18 +25,18 @@ export function enemyLineup(villainTags: readonly string[], partySize: number, c
 }
 
 /** The minion kinds a villain brings: the list for their last (most specific) tag that has one, or the default undead. */
-function minionPool(villainTags: readonly string[]): string[] {
+const minionPool = (villainTags: readonly string[]): string[] => {
   // Tags go from general ("undead") to specific ("sea"), so look from the end.
   return [...villainTags].reverse().map((tag) => MINIONS_BY_TAG[tag]).find((list) => list) ?? DEFAULT_MINIONS
 }
 
 /** `count` minions taken from the pool in order, going round again from the start if the pool runs out. */
-function startingLineup(pool: readonly string[], count: number): string[] {
+const startingLineup = (pool: readonly string[], count: number): string[] => {
   return Array.from({ length: count }, (_, index) => pool[index % pool.length])
 }
 
 /** The list with `count` minions taken out: `kind` first, from the front, then any others from the back. */
-function removeMinions(lineup: string[], kind: string, count: number): string[] {
+const removeMinions = (lineup: string[], kind: string, count: number): string[] => {
   let stillToRemove = count
   const withoutKind = lineup.filter((item) => {
     if (item === kind && stillToRemove > 0) {

@@ -20,18 +20,18 @@ export interface TurnDeeds {
 }
 
 /** How much HP a resting unit with `maxHp` gets back: 25% (see config), rounded, but at least 1. */
-export function restHealAmount(maxHp: number): number {
+export const restHealAmount = (maxHp: number): number => {
   return shareOfMostHp(maxHp, REST_HEAL_SHARE)
 }
 
 /** True if the unit gets its rest heal at the end of a turn on which it did `deeds`. */
-export function canRestInPlace(unit: BattleUnit, deeds: TurnDeeds): boolean {
+export const canRestInPlace = (unit: BattleUnit, deeds: TurnDeeds): boolean => {
   const stayedStill = !deeds.walked && !deeds.attacked
   return unit.restHeals === true && isHurtButStanding(unit) && stayedStill
 }
 
 /** The end of the unit's turn: if it rested (see canRestInPlace), it heals and the log says so. Otherwise the battle comes back unchanged. */
-export function restInPlace(battle: Battle, unitId: string, deeds: TurnDeeds): Battle {
+export const restInPlace = (battle: Battle, unitId: string, deeds: TurnDeeds): Battle => {
   const unit = findUnit(battle, unitId)
   if (!unit || !canRestInPlace(unit, deeds)) return battle
   const rested = withHealing(unit, restHealAmount(unit.maxHp))

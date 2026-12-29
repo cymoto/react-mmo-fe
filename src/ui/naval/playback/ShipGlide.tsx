@@ -20,7 +20,7 @@ import { ShipOnBoard } from '../board/SeaBoard'
 import { glideMs, glidePose, type GlidePose } from './glidePath'
 import { useDoneAfter, useElapsed, useNavalTime } from './useNavalClock'
 
-export function ShipGlide({ event, battle, onDone }: { event: SailEvent; battle: NavalBattle; onDone: () => void }) {
+export const ShipGlide = ({ event, battle, onDone }: { event: SailEvent; battle: NavalBattle; onDone: () => void }) => {
   const ship = findShip(battle, event.shipId)
   // Hooks (use...) must run on every draw, in the same order, so they come before any `if`.
   const time = useNavalTime()
@@ -43,12 +43,12 @@ export function ShipGlide({ event, battle, onDone }: { event: SailEvent; battle:
 }
 
 /** One tile's box at the pose's place, as percentages of the board (so it fits whatever size the board is). */
-function placeOnBoard(battle: NavalBattle, pose: GlidePose): CSSProperties {
+const placeOnBoard = (battle: NavalBattle, pose: GlidePose): CSSProperties => {
   const { cols, rows } = battle.sea
   return { left: `${(pose.x / cols) * 100}%`, top: `${(pose.y / rows) * 100}%`, width: `${100 / cols}%`, height: `${100 / rows}%` }
 }
 
 /** True when the computer asks for less motion (the "reduce motion" setting), like the land board checks. */
-function prefersReducedMotion(): boolean {
+const prefersReducedMotion = (): boolean => {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 }

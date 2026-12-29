@@ -13,13 +13,13 @@ export const STATE_MS = 10 * 60 * 1000
 const MAX_OPEN_SIGN_INS = 200
 
 /** True when MAX_OPEN_SIGN_INS sign-ins are already started and not yet finished or expired. */
-export async function tooManyOpenSignIns(env: Env): Promise<boolean> {
+export const tooManyOpenSignIns = async (env: Env): Promise<boolean> => {
   const open = await env.DB.prepare('SELECT COUNT(*) AS n FROM oauth_states WHERE expires_at > ?').bind(Date.now()).first<{ n: number }>()
   return (open?.n ?? 0) >= MAX_OPEN_SIGN_INS
 }
 
 /** Clears out expired states and stores the hash of this new one, good for STATE_MS. */
-export async function rememberState(env: Env, state: string): Promise<void> {
+export const rememberState = async (env: Env, state: string): Promise<void> => {
   const now = Date.now()
   await env.DB.batch([
     env.DB.prepare('DELETE FROM oauth_states WHERE expires_at < ?').bind(now),
@@ -28,7 +28,7 @@ export async function rememberState(env: Env, state: string): Promise<void> {
 }
 
 /** True once, for a state we made in the last 10 minutes. Each works only once. */
-export async function useState(env: Env, state: string): Promise<boolean> {
+export const useState = async (env: Env, state: string): Promise<boolean> => {
   const { meta } = await env.DB.prepare('DELETE FROM oauth_states WHERE state_hash = ? AND expires_at > ?')
     .bind(await sha256(state), Date.now())
     .run()
@@ -36,11 +36,11 @@ export async function useState(env: Env, state: string): Promise<boolean> {
 }
 
 /** The cookie that holds the sign-in's state, only sent back to /api/google (SameSite=Lax so it comes back from Google). */
-export function stateCookie(state: string, maxAgeSeconds: number): string {
+export const stateCookie = (state: string, maxAgeSeconds: number): string => {
   return workerCookie(STATE_COOKIE, state, '/api/google', maxAgeSeconds)
 }
 
 /** The state this browser's cookie holds (empty or missing if it has none). */
-export function readStateCookie(request: Request): string | null {
+export const readStateCookie = (request: Request): string | null => {
   return readCookie(request, STATE_COOKIE)
 }

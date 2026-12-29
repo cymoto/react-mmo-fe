@@ -25,14 +25,14 @@ const TIERED_LISTS = [
  * path: 'weapons/tiers/dagger@sapphire.png' } (path is inside public/art/sprites/).
  * An older layout with no tiers has none.
  */
-export function tierSheets(layout) {
+export const tierSheets = (layout) => {
   return TIERED_LISTS.flatMap(({ list, folder }) =>
     (layout[list] ?? []).flatMap((base) => (layout.tiers ?? []).map((tier) => tierSheet(folder, base, tier))),
   )
 }
 
 /** One item's sheet in one tier. */
-function tierSheet(folder, base, tier) {
+const tierSheet = (folder, base, tier) => {
   const id = tieredName(base, tier)
   return { folder, base, tier, id, path: `${folder}/${tierFolder(tier)}/${id}.png` }
 }

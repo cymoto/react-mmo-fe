@@ -7,7 +7,7 @@
  * moment, then lowers and fades. The card gives it a new key on each block,
  * and a new key makes React draw it afresh, so the animation plays again.
  */
-export function ShieldBlock() {
+export const ShieldBlock = () => {
   return (
     <span className="shield-block" aria-hidden="true">
       <img src="/art/effects/shield-block.svg" alt="" />

@@ -15,7 +15,7 @@ export interface LoadResult {
 }
 
 /** Reads events.json and pieces.json (as loaded JSON) into a checked library. */
-export function loadStory(eventsFile: unknown, piecesFile: unknown): LoadResult {
+export const loadStory = (eventsFile: unknown, piecesFile: unknown): LoadResult => {
   const events = record(eventsFile)
   const pieces = record(piecesFile)
   const villains = strings(events.villains)
@@ -34,7 +34,7 @@ export function loadStory(eventsFile: unknown, piecesFile: unknown): LoadResult 
 }
 
 /** The villains' tags and minion families from pieces.json, checked, and told to the checker so it knows the bosses. */
-function readVillainParts(pieces: Record<string, unknown>, villains: string[], checker: ContentChecker): Pick<StoryLibrary, 'villainTags' | 'villainFamilies'> {
+const readVillainParts = (pieces: Record<string, unknown>, villains: string[], checker: ContentChecker): Pick<StoryLibrary, 'villainTags' | 'villainFamilies'> => {
   const villainTags = readVillainTags(pieces.villainTags, checker)
   const villainFamilies = readVillainFamilies(pieces.villainFamilies, checker)
   checker.knowBosses(villains, villainTags)
@@ -42,7 +42,7 @@ function readVillainParts(pieces: Record<string, unknown>, villains: string[], c
 }
 
 /** An event as written, with the defaults filled in (kind obstacle, weight 1, no tags, no picture, any boss). */
-function readEvent(raw: unknown): StoryEvent {
+const readEvent = (raw: unknown): StoryEvent => {
   const e = record(raw)
   return {
     ...(e as unknown as StoryEvent),
@@ -62,7 +62,7 @@ function readEvent(raw: unknown): StoryEvent {
 }
 
 /** A location as written, with weight 1 if it gives none, and empty word lists for missing ones. */
-function readLocation(raw: unknown): Location {
+const readLocation = (raw: unknown): Location => {
   const l = record(raw)
   const words = record(l.words)
   return {
@@ -74,14 +74,14 @@ function readLocation(raw: unknown): Location {
 }
 
 /** pieces.json "tags" is { group: { tag: "what it means" } }. This keeps just the tag names per group. */
-function readTagGroups(raw: unknown): Record<string, string[]> {
+const readTagGroups = (raw: unknown): Record<string, string[]> => {
   const groups: Record<string, string[]> = {}
   for (const [group, tags] of Object.entries(record(raw))) groups[group] = Object.keys(record(tags))
   return groups
 }
 
 /** Each villain's tags, keeping only tags on the tag list (unknown ones are reported). */
-function readVillainTags(raw: unknown, checker: ContentChecker): Record<string, string[]> {
+const readVillainTags = (raw: unknown, checker: ContentChecker): Record<string, string[]> => {
   const result: Record<string, string[]> = {}
   for (const [villain, tags] of Object.entries(record(raw))) {
     const unknown = strings(tags).filter((tag) => !checker.isKnownTag(tag))
@@ -92,7 +92,7 @@ function readVillainTags(raw: unknown, checker: ContentChecker): Record<string, 
 }
 
 /** Each villain's minion families, keeping only families on the list (unknown ones are reported). */
-function readVillainFamilies(raw: unknown, checker: ContentChecker): Record<string, string[]> {
+const readVillainFamilies = (raw: unknown, checker: ContentChecker): Record<string, string[]> => {
   const result: Record<string, string[]> = {}
   for (const [villain, families] of Object.entries(record(raw))) {
     const unknown = strings(families).filter((family) => !checker.isKnownFamily(family))
@@ -106,14 +106,14 @@ function readVillainFamilies(raw: unknown, checker: ContentChecker): Record<stri
 // Each gives back an empty value (no fields, an empty list) instead of failing on a wrong shape.
 
 /** The value as an object of fields, or {} when it isn't a plain object. */
-function record(value: unknown): Record<string, unknown> {
+const record = (value: unknown): Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {}
 }
 /** The value as a list, or [] when it isn't one. */
-function list(value: unknown): unknown[] {
+const list = (value: unknown): unknown[] => {
   return Array.isArray(value) ? value : []
 }
 /** Only the strings in the value's list. */
-function strings(value: unknown): string[] {
+const strings = (value: unknown): string[] => {
   return list(value).filter((item): item is string => typeof item === 'string')
 }

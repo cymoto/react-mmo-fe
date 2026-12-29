@@ -42,7 +42,7 @@ export const DEFAULT_HERO_LOOK: HeroLook = { gender: 'male', skin: 'tan', hair: 
  * numbers in the same order: swapping two rolls would change every hero.
  * The hair style is picked from the styles for the gender just rolled.
  */
-export function rollHeroLook(dice: SeededDice): HeroLook {
+export const rollHeroLook = (dice: SeededDice): HeroLook => {
   const gender = dice.pickFrom(HERO_GENDERS)
   const skin = dice.pickFrom(SKIN_TONE_IDS)
   const hair = dice.pickFrom(hairStylesFor(gender))
@@ -55,7 +55,7 @@ export function rollHeroLook(dice: SeededDice): HeroLook {
  * for every part, and a hair style that belongs to the gender.
  * ("value is HeroLook" tells TypeScript it can treat the value as a look after this says true.)
  */
-export function isHeroLook(value: unknown): value is HeroLook {
+export const isHeroLook = (value: unknown): value is HeroLook => {
   if (typeof value !== 'object' || value === null) return false
   const look = value as Record<string, unknown>
   return (
@@ -68,6 +68,6 @@ export function isHeroLook(value: unknown): value is HeroLook {
 }
 
 /** True when the value is one of the ids in the list. */
-function isOneOf<T extends string>(value: unknown, ids: readonly T[]): value is T {
+const isOneOf = <T extends string>(value: unknown, ids: readonly T[]): value is T => {
   return typeof value === 'string' && (ids as readonly string[]).includes(value)
 }

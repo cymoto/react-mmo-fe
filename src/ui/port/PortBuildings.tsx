@@ -22,7 +22,7 @@ const BUILDING_BLURBS: Record<PortBuildingKind, string> = {
 /** The kinds of port building, in the order the panel lists them. */
 const PORT_BUILDING_KINDS = Object.keys(PORT_BUILDINGS) as PortBuildingKind[]
 
-export function PortBuildings({ game }: { game: Game }) {
+export const PortBuildings = ({ game }: { game: Game }) => {
   return (
     <ul className="shop-list">
       {PORT_BUILDING_KINDS.map((kind) => (
@@ -34,7 +34,7 @@ export function PortBuildings({ game }: { game: Game }) {
 }
 
 /** One port building: what it does, and its price and Build button (or "Built"). */
-function PortBuildingCard({ game, kind }: { game: Game; kind: PortBuildingKind }) {
+const PortBuildingCard = ({ game, kind }: { game: Game; kind: PortBuildingKind }) => {
   const built = game.state.port.buildings[kind]
   const reason = buildingBlockedReason(game.state, kind)
   const build = () => game.send({ type: 'buildPortBuilding', building: kind, player: LOCAL_PLAYER })
@@ -58,7 +58,7 @@ function PortBuildingCard({ game, kind }: { game: Game; kind: PortBuildingKind }
 }
 
 /** The wall cannons: how many of the most, their price, and Build. */
-function WallCannonCard({ game }: { game: Game }) {
+const WallCannonCard = ({ game }: { game: Game }) => {
   const reason = wallCannonBlockedReason(game.state)
   const build = () => game.send({ type: 'buildWallCannon', player: LOCAL_PLAYER })
   return (

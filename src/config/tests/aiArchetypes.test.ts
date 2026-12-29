@@ -27,7 +27,7 @@ const EVERY_ENEMY: [string, EnemyStats][] = [
 ]
 
 /** The enemies whose archetype has this kind of part, like every 'area' hitter. */
-function enemiesWhere(test: (archetype: (typeof AI_ARCHETYPES)[AiArchetypeId]) => boolean): [string, EnemyStats][] {
+const enemiesWhere = (test: (archetype: (typeof AI_ARCHETYPES)[AiArchetypeId]) => boolean): [string, EnemyStats][] => {
   return EVERY_ENEMY.filter(([, stats]) => test(AI_ARCHETYPES[stats.archetype]))
 }
 

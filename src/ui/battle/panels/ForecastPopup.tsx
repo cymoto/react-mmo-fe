@@ -16,7 +16,7 @@ import type { Forecast } from '../controls/battleTargets'
 import type { BattleControls } from '../controls/useBattleControls'
 import { UnitSprite } from '../units/UnitSprite'
 
-export function ForecastPopup({ forecast, battle, controls }: { forecast: Forecast; battle: Battle; controls: BattleControls }) {
+export const ForecastPopup = ({ forecast, battle, controls }: { forecast: Forecast; battle: Battle; controls: BattleControls }) => {
   const { attacker, target, hit } = forecast
   // In the top half of the board, the popup moves to the bottom so it doesn't cover the enemy.
   const enemyNearTop = target.tile.y < battle.map.rows / 2
@@ -39,7 +39,7 @@ export function ForecastPopup({ forecast, battle, controls }: { forecast: Foreca
 }
 
 /** One side of the forecast: the unit's picture, name and HP. */
-function ForecastSide({ unit, battle, controls }: { unit: BattleUnit; battle: Battle; controls: BattleControls }) {
+const ForecastSide = ({ unit, battle, controls }: { unit: BattleUnit; battle: Battle; controls: BattleControls }) => {
   return (
     <div className="forecast-side">
       <div className={unit.side === 'enemy' ? 'forecast-sprite unit-enemy' : 'forecast-sprite'}>

@@ -40,6 +40,20 @@ const FIRE_CORE = '#fef3c7'
 const HEAD = [38, 12]
 const FOOT = [31, 45]
 
+/** The head: a long snout, two swept-back horns, a yellow eye, and jaws that open by `jaw` pixels. */
+const head = (canvas, [x, y], jaw) => {
+  canvas.line([x - 2, y - 2], [x - 7, y - 6], 2.2, HORN)
+  canvas.line([x - 7, y - 6], [x - 10, y - 7], 1.2, HORN)
+  canvas.ellipse(x, y, 4.5, 3.5, SCALE)
+  canvas.polygon([[x + 2, y - 2], [x + 9, y], [x + 9, y + 2], [x + 2, y + 2]], SCALE)
+  if (jaw > 0) {
+    canvas.polygon([[x + 1, y + 2], [x + 9, y + 2 + jaw], [x + 8, y + 3 + jaw], [x + 1, y + 4]], DARK_SCALE)
+    canvas.rect(x + 2, y + 2, x + 8, y + 1 + jaw, material('#3b0a0a'), { edge: false })
+  }
+  canvas.dots([[x, y - 1]], EYE)
+  canvas.dots([[x + 8, y]], DARK_SCALE.edge)
+}
+
 const IDLE = [0, 0, 1, 1].map((bob, i) => ({ bob, wing: [2, 3, 2, 1][i], head: [HEAD[0], HEAD[1] + bob], jaw: 0, claw: FOOT, fire: 0 }))
 
 /** The claws: the foot goes up, swings high and forward, rakes down (with the streaks), then lands. */
@@ -60,7 +74,7 @@ const BREATH = [
 
 export const rows = { idle: IDLE, attack: CLAWS, breathe: BREATH }
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   const b = pose.bob
   farWing(canvas, b, pose.wing)
   tail(canvas, b)
@@ -79,7 +93,7 @@ export function draw(canvas, pose) {
 // ---------------------------------------------------------------------------
 
 /** A long tail curling away behind it, with a spade-shaped tip. */
-function tail(canvas, b) {
+const tail = (canvas, b) => {
   canvas.line([14, 34 + b], [7, 38], 5, SCALE)
   canvas.line([7, 38], [3, 44], 3.5, SCALE)
   canvas.line([3, 44], [8, 46], 2.5, SCALE)
@@ -87,7 +101,7 @@ function tail(canvas, b) {
 }
 
 /** The big round body, its gold belly plates and a row of spikes along the back. */
-function body(canvas, b) {
+const body = (canvas, b) => {
   canvas.ellipse(22, 33 + b, 11, 8, SCALE)
   canvas.ellipse(25, 37 + b, 7, 4, BELLY, { edge: false })
   for (const x of [20, 23, 26, 29]) canvas.dots([[x, 36 + b], [x, 38 + b]], BELLY.shade)
@@ -95,40 +109,26 @@ function body(canvas, b) {
 }
 
 /** The leg at the back, thick, with black claws. */
-function backLeg(canvas, b) {
+const backLeg = (canvas, b) => {
   canvas.line([16, 36 + b], [14, 45], 5, DARK_SCALE)
   claws(canvas, [14, 46])
 }
 
 /** The front leg, which reaches out when it strikes. */
-function frontLeg(canvas, b, foot) {
+const frontLeg = (canvas, b, foot) => {
   canvas.line([28, 35 + b], foot, 4.5, SCALE)
   claws(canvas, [foot[0], foot[1] + 1])
 }
 
 /** Three black claws at a foot. */
-function claws(canvas, [x, y]) {
+const claws = (canvas, [x, y]) => {
   canvas.polygon([[x - 3, y - 1], [x + 3, y - 1], [x + 4, y + 1], [x - 3, y + 1]], CLAW)
 }
 
 /** A long neck from the shoulders up to the head. */
-function neck(canvas, b, [hx, hy]) {
+const neck = (canvas, b, [hx, hy]) => {
   canvas.line([28, 30 + b], [hx - 3, hy + 3], 5, SCALE)
   canvas.line([29, 31 + b], [hx - 2, hy + 5], 2, BELLY, { edge: false })
-}
-
-/** The head: a long snout, two swept-back horns, a yellow eye, and jaws that open by `jaw` pixels. */
-function head(canvas, [x, y], jaw) {
-  canvas.line([x - 2, y - 2], [x - 7, y - 6], 2.2, HORN)
-  canvas.line([x - 7, y - 6], [x - 10, y - 7], 1.2, HORN)
-  canvas.ellipse(x, y, 4.5, 3.5, SCALE)
-  canvas.polygon([[x + 2, y - 2], [x + 9, y], [x + 9, y + 2], [x + 2, y + 2]], SCALE)
-  if (jaw > 0) {
-    canvas.polygon([[x + 1, y + 2], [x + 9, y + 2 + jaw], [x + 8, y + 3 + jaw], [x + 1, y + 4]], DARK_SCALE)
-    canvas.rect(x + 2, y + 2, x + 8, y + 1 + jaw, material('#3b0a0a'), { edge: false })
-  }
-  canvas.dots([[x, y - 1]], EYE)
-  canvas.dots([[x + 8, y]], DARK_SCALE.edge)
 }
 
 // ---------------------------------------------------------------------------
@@ -136,12 +136,12 @@ function head(canvas, [x, y], jaw) {
 // ---------------------------------------------------------------------------
 
 /** The wing on the far side: darker, peeking out behind the near one. */
-function farWing(canvas, b, lift) {
+const farWing = (canvas, b, lift) => {
   canvas.polygon([[22, 28 + b], [27, 4 - lift], [35, 10 - lift], [31, 26 + b]], DARK_SCALE)
 }
 
 /** The near wing: a bony arm up to a hooked tip, with the skin stretched in scallops below it. */
-function nearWing(canvas, b, lift) {
+const nearWing = (canvas, b, lift) => {
   const tip = [5, 3 - lift]
   canvas.polygon([[22, 28 + b], [19, 7 - lift], tip, [6, 16 - lift], [11, 22], [16, 27 + b]], MEMBRANE)
   canvas.line([22, 28 + b], [19, 7 - lift], 2, WING)
@@ -155,12 +155,12 @@ function nearWing(canvas, b, lift) {
 // ---------------------------------------------------------------------------
 
 /** Three pale red streaks where the claws just raked. */
-function clawStreaks(canvas, [x, y]) {
+const clawStreaks = (canvas, [x, y]) => {
   for (let i = -1; i <= 1; i++) canvas.line([x - 5 + i * 3, y - 14], [x + 2 + i * 3, y - 2], 1, STREAK, { edge: false })
 }
 
 /** The fire: a cone from the open jaws, `reach` pixels long, white-hot inside, with ragged tongues of flame at its edges. */
-function flames(canvas, [x, y], reach, flicker) {
+const flames = (canvas, [x, y], reach, flicker) => {
   const mouth = [x + 9, y + 3]
   const end = Math.min(47, mouth[0] + reach)
   const spread = reach > 5 ? 8 : 3
@@ -172,7 +172,7 @@ function flames(canvas, [x, y], reach, flicker) {
 }
 
 /** Little licks of flame sticking out of the cone's edges and sparks beyond it; they swap places when it flickers. */
-function flameTongues(canvas, mouth, end, spread, flicker) {
+const flameTongues = (canvas, mouth, end, spread, flicker) => {
   const shift = flicker ? 2 : 0
   for (const along of [0.45, 0.75]) {
     const tx = Math.round(mouth[0] + (end - mouth[0]) * along)

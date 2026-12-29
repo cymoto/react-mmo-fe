@@ -4,7 +4,7 @@ import { OWNER_EMAIL, testEnv } from './fakeD1'
 import { call, signIn } from './requests'
 
 /** A test world where the admin has given the friend two gifts. */
-async function friendWithTwoGifts() {
+const friendWithTwoGifts = async () => {
   const env = testEnv()
   env.DB.raw.prepare('INSERT INTO allowed_emails (email, added_at) VALUES (?, ?)').run('friend@example.com', 1)
   const admin = await signIn(env, 'g-owner', OWNER_EMAIL)

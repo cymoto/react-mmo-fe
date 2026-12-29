@@ -19,14 +19,14 @@ import { canAfford, pay } from '../economy/wallet'
 export const KINGDOM_NAME_MAX = 30
 
 /** Names the kingdom. An empty name (or only spaces) is ignored. */
-export function nameKingdom(state: GameState, action: NameKingdomAction): GameState {
+export const nameKingdom = (state: GameState, action: NameKingdomAction): GameState => {
   const name = cleanKingdomName(action.name)
   if (!name) return state
   return { ...state, map: { ...state.map, kingdomName: name } }
 }
 
 /** The name without spaces at the ends, cut to KINGDOM_NAME_MAX letters. Anything that isn't text is turned into text first. */
-function cleanKingdomName(name: unknown): string {
+const cleanKingdomName = (name: unknown): string => {
   return String(name ?? '').trim().slice(0, KINGDOM_NAME_MAX)
 }
 
@@ -35,7 +35,7 @@ function cleanKingdomName(name: unknown): string {
  * A village has one garrison at most (it's upgraded instead, see
  * map/garrison/garrisonActions.ts), so a second one is refused. A new garrison starts at level 1.
  */
-export function buyBuilding(state: GameState, action: BuyBuildingAction): GameState {
+export const buyBuilding = (state: GameState, action: BuyBuildingAction): GameState => {
   const village = findVillage(state.map, action.village)
   if (!village || !isBuildingKind(action.building)) return state
   if (action.building === 'garrison' && hasGarrison(village)) return state
@@ -45,13 +45,13 @@ export function buyBuilding(state: GameState, action: BuyBuildingAction): GameSt
 }
 
 /** The village with one more building of this kind, built (a new garrison starts at its first level). */
-function withOneBuilt(village: Village, kind: BuildingKind): Village {
+const withOneBuilt = (village: Village, kind: BuildingKind): Village => {
   const grown = withOneMore(village, kind)
   return kind === 'garrison' ? { ...grown, garrisonLevel: GARRISON_START_LEVEL } : grown
 }
 
 /** Sets how much of a resource the village keeps, as a whole number from 0 up. */
-export function setStockpile(state: GameState, action: SetStockpileAction): GameState {
+export const setStockpile = (state: GameState, action: SetStockpileAction): GameState => {
   const village = findVillage(state.map, action.village)
   if (!village || !isResourceKind(action.resource)) return state
   const stockpile = { ...village.stockpile, [action.resource]: wholeAmountFromZero(action.amount) }
@@ -63,7 +63,7 @@ export function setStockpile(state: GameState, action: SetStockpileAction): Game
  * wholeFromZero in map/garrison/troopCounts.ts, text holding a number (like "12") counts
  * as that number; anything else that isn't a number counts as 0.
  */
-function wholeAmountFromZero(amount: unknown): number {
+const wholeAmountFromZero = (amount: unknown): number => {
   return Math.max(0, Math.floor(Number(amount) || 0))
 }
 
@@ -71,11 +71,11 @@ function wholeAmountFromZero(amount: unknown): number {
  * True if this is one of the building kinds in the config (an action could name anything).
  * (`in` also finds names every object has, like "toString"; kept as it is so the rules don't change.)
  */
-function isBuildingKind(kind: string): kind is BuildingKind {
+const isBuildingKind = (kind: string): kind is BuildingKind => {
   return kind in BUILDINGS
 }
 
 /** True if this is one of the five resources (an action could name anything). */
-function isResourceKind(kind: string): kind is ResourceKind {
+const isResourceKind = (kind: string): kind is ResourceKind => {
   return (RESOURCE_KINDS as readonly string[]).includes(kind)
 }

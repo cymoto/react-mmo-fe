@@ -9,7 +9,7 @@ export const id = 'heal'
 export const frames = 4
 export const size = 32
 
-export function draw(canvas, frame) {
+export const draw = (canvas, frame) => {
   oval(canvas, 16, 22, 11 - frame, 5, frame < 3 ? '#14532d' : '#0f3d22')
   for (let i = 0; i < 6; i++) {
     const x = 5 + Math.round(noise(i) * 22)
@@ -21,6 +21,6 @@ export function draw(canvas, frame) {
 }
 
 /** A small green plus sign: the sign for healing. */
-function plus(canvas, x, y) {
+const plus = (canvas, x, y) => {
   twinkle(canvas, x, y, 2, '#22c55e', '#bbf7d0')
 }

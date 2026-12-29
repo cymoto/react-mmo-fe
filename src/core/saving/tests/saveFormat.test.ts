@@ -47,7 +47,7 @@ describe('troop counts saved before a kind of troop was added', () => {
   const oldCount = () => ({ rifleman: 1, guard: 2, mortarman: 0, priest: 1 })
 
   /** A save whose every troop count was written before the pirate existed. */
-  function saveFromBeforeThePirate(): string {
+  const saveFromBeforeThePirate = (): string => {
     const game = createNewGame(1000)
     const data = JSON.parse(writeSave(game))
     data.map.villages = data.map.villages.map((village: object) => ({ ...village, troops: oldCount(), escort: oldCount() }))
@@ -81,7 +81,7 @@ describe('building counts saved before a kind of building was added', () => {
   const oldBuildings = () => ({ copperMine: 3, alchemist: 0, fletcher: 1, mageOutpost: 0, temple: 2, garrison: 1, stable: 0 })
 
   /** A save whose every village was written before the two new buildings existed. */
-  function saveFromBeforeHospitals(): string {
+  const saveFromBeforeHospitals = (): string => {
     const data = JSON.parse(writeSave(createNewGame(1000)))
     data.map.villages = data.map.villages.map((village: object) => ({ ...village, buildings: oldBuildings() }))
     return stringifyWithBigInts(data)

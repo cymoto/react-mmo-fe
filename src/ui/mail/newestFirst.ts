@@ -9,6 +9,6 @@
  * list, so reverse() turns that copy around and never the list in the game state.
  * `letter is Kind` tells TypeScript that the letters kept are of that kind.
  */
-export function newestFirst<Letter, Kind extends Letter>(letters: readonly Letter[], isKind: (letter: Letter) => letter is Kind): Kind[] {
+export const newestFirst = <Letter, Kind extends Letter>(letters: readonly Letter[], isKind: (letter: Letter) => letter is Kind): Kind[] => {
   return letters.filter(isKind).reverse()
 }

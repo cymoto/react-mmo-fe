@@ -24,6 +24,6 @@ export const DEITIES: Record<DeityId, DeityInfo> = {
 export const DEITY_IDS = Object.keys(DEITIES) as DeityId[]
 
 /** True if the text is the id of a real deity. Actions come in as plain data, so the rules check. */
-export function isDeityId(id: string): id is DeityId {
+export const isDeityId = (id: string): id is DeityId => {
   return id in DEITIES
 }

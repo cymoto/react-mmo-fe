@@ -55,7 +55,7 @@ export interface BattleSetup {
  * and (after an ambush) the enemies' first turn already played.
  * The terrain is rolled first, so the same quest dice always give the same map.
  */
-export function createBattle(setup: BattleSetup): Battle {
+export const createBattle = (setup: BattleSetup): Battle => {
   const map = generateTerrain(setup.dice)
   const standing = standingAdventurers(setup)
   const units = [...partyUnits(setup, standing), bossFor(setup, standing.length), ...minionUnits(setup, standing.length)]
@@ -64,12 +64,12 @@ export function createBattle(setup: BattleSetup): Battle {
 }
 
 /** An ambush: the enemies take the first turn before the party can do anything. */
-function openWithAmbush(battle: Battle, dice: SeededDice): Battle {
+const openWithAmbush = (battle: Battle, dice: SeededDice): Battle => {
   return runEnemyPhase(addLog(battle, 'Ambush! The enemies move first.'), dice)
 }
 
 /** The adventurers who still have HP on the quest, in party order. */
-function standingAdventurers(setup: BattleSetup): Adventurer[] {
+const standingAdventurers = (setup: BattleSetup): Adventurer[] => {
   return setup.party.filter((adventurer) => (setup.hp[adventurer.id] ?? 0) > 0)
 }
 
@@ -77,7 +77,7 @@ function standingAdventurers(setup: BattleSetup): Adventurer[] {
  * The standing adventurers as units on their starting tiles, with their quest HP and this
  * fight's stat changes. The one who must survive (if any) is marked, so their fall loses the battle.
  */
-function partyUnits(setup: BattleSetup, standing: Adventurer[]): BattleUnit[] {
+const partyUnits = (setup: BattleSetup, standing: Adventurer[]): BattleUnit[] => {
   return standing.map((adventurer, index) => {
     const unit = unitFromAdventurer(adventurer, setup.hp[adventurer.id], fightBonus(setup, adventurer.id), PARTY_TILES[index])
     return adventurer.id === setup.mustSurvive ? { ...unit, mustSurvive: true } : unit
@@ -85,7 +85,7 @@ function partyUnits(setup: BattleSetup, standing: Adventurer[]): BattleUnit[] {
 }
 
 /** The villain as a boss, sized to the party. */
-function bossFor(setup: BattleSetup, partySize: number): BattleUnit {
+const bossFor = (setup: BattleSetup, partySize: number): BattleUnit => {
   return bossUnit(setup.villain, partySize, setup.nextFight.bossPercent, BOSS_TILE, setup.challengeRating)
 }
 
@@ -93,14 +93,14 @@ function bossFor(setup: BattleSetup, partySize: number): BattleUnit {
  * The minions on their starting tiles ("e1", "e2"...), at the quest's challenge rating,
  * then made tougher or weaker by quest events. Extra ones past the last tile stay home.
  */
-function minionUnits(setup: BattleSetup, partySize: number): BattleUnit[] {
+const minionUnits = (setup: BattleSetup, partySize: number): BattleUnit[] => {
   const { nextFight } = setup
   const lineup = enemyLineup(setup.villainTags[setup.villain] ?? [], partySize, nextFight.enemies)
   return minionsOnTiles(lineup, setup.challengeRating).map((minion) => withPercents(minion, nextFight.enemyHp, nextFight.enemyAttack))
 }
 
 /** A hero's stat changes for this fight: the quest's changes plus the next-battle buffs. */
-function fightBonus(setup: BattleSetup, id: string): Partial<Stats> {
+const fightBonus = (setup: BattleSetup, id: string): Partial<Stats> => {
   const quest = setup.statBonus[id] ?? {}
   const buff = setup.nextFight.buffs[id] ?? {}
   const total: Partial<Stats> = { ...quest }

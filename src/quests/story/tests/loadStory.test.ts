@@ -19,7 +19,7 @@ const pieces = {
 }
 
 /** One event that loads fine. Each test breaks one thing about it. */
-function goodEvent(): Record<string, unknown> {
+const goodEvent = (): Record<string, unknown> => {
   return {
     id: 'good',
     title: 'A good event',
@@ -29,7 +29,7 @@ function goodEvent(): Record<string, unknown> {
   }
 }
 
-function load(event: Record<string, unknown>) {
+const load = (event: Record<string, unknown>) => {
   return loadStory({ events: [event], places: ['Ashmoor'], villains: ['the Bone Abbot'], quests: ['q of {place}'] }, pieces)
 }
 

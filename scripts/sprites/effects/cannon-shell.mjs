@@ -10,7 +10,7 @@ export const id = 'cannon-shell'
 export const frames = 4
 export const size = 24
 
-export function draw(canvas, frame) {
+export const draw = (canvas, frame) => {
   const trail = [12, 15, 11, 14][frame]
   // The smoky trail behind it: a grey streak, thinner at the far end.
   for (const [dy, color] of [[-2, '#6b7280'], [0, '#9ca3af'], [2, '#6b7280']]) thinLine(canvas, [16 - trail + Math.abs(dy), 12 + dy], [14, 12 + dy], color)

@@ -42,7 +42,7 @@ export interface FightScene {
  * True when the scene only affected the one acting, like a Heal or Barrier cast on
  * yourself: the card then shows just them, with the effect played over them.
  */
-export function isSelfOnly(scene: Pick<FightScene, 'actorId' | 'results'>): boolean {
+export const isSelfOnly = (scene: Pick<FightScene, 'actorId' | 'results'>): boolean => {
   return scene.results.length > 0 && scene.results.every((result) => result.unitId === scene.actorId)
 }
 
@@ -50,7 +50,7 @@ export function isSelfOnly(scene: Pick<FightScene, 'actorId' | 'results'>): bool
 export const CAST_ACTION_PREFIX = 'casts '
 
 /** The scene action for casting a spell, like "casts Fireball" (sceneEffects.ts reads the name back out to pick the effect). */
-export function castAction(spellName: string): string {
+export const castAction = (spellName: string): string => {
   return CAST_ACTION_PREFIX + spellName
 }
 
@@ -66,7 +66,7 @@ export interface SceneRecord {
 }
 
 /** The kind of ground on a tile. */
-export function terrainAt(map: BattleMap, tile: Tile): Terrain {
+export const terrainAt = (map: BattleMap, tile: Tile): Terrain => {
   // On a ship's deck every fight happens on the planks (nobody can stand on a mast).
   if (map.deck) return 'deck'
   if (isWall(map, tile)) return 'mountain'
@@ -83,7 +83,7 @@ export function terrainAt(map: BattleMap, tile: Tile): Terrain {
  *   unless `actorIsTarget` (healing yourself, a bog slime regenerating).
  * Nothing is added when nobody was affected.
  */
-export function withChangesScene<T extends SceneRecord>(before: T, after: T, actorId: string, action: string, named: SceneResult[] = [], actorIsTarget = false): T {
+export const withChangesScene = <T extends SceneRecord>(before: T, after: T, actorId: string, action: string, named: SceneResult[] = [], actorIsTarget = false): T => {
   const notCompared = new Set(named.map((result) => result.unitId))
   if (!actorIsTarget) notCompared.add(actorId)
   const results = [...named, ...changedUnits(before, after, notCompared)]
@@ -95,7 +95,7 @@ export function withChangesScene<T extends SceneRecord>(before: T, after: T, act
 }
 
 /** A result for every unit (apart from those in `notCompared`) whose HP, MP, Barrier, Haste or Determination changed between the two. */
-function changedUnits(before: SceneRecord, after: SceneRecord, notCompared: Set<string>): SceneResult[] {
+const changedUnits = (before: SceneRecord, after: SceneRecord, notCompared: Set<string>): SceneResult[] => {
   return after.units.flatMap((unit) => {
     const earlier = before.units.find((other) => other.id === unit.id)
     if (!earlier || notCompared.has(unit.id)) return []
@@ -105,7 +105,7 @@ function changedUnits(before: SceneRecord, after: SceneRecord, notCompared: Set<
 }
 
 /** What changed for one unit, or null if nothing the scene shows. */
-function changeOf(before: BattleUnit, after: BattleUnit): SceneResult | null {
+const changeOf = (before: BattleUnit, after: BattleUnit): SceneResult | null => {
   const id = after.id
   if (after.hp < before.hp) return { unitId: id, change: 'hit', amount: before.hp - after.hp }
   if (after.hp > before.hp) return { unitId: id, change: 'heal', amount: after.hp - before.hp }
@@ -117,7 +117,7 @@ function changeOf(before: BattleUnit, after: BattleUnit): SceneResult | null {
 }
 
 /** The record with one more scene added (and the oldest dropped once there are too many). */
-function withScene<T extends SceneRecord>(record: T, scene: Omit<FightScene, 'id'>): T {
+const withScene = <T extends SceneRecord>(record: T, scene: Omit<FightScene, 'id'>): T => {
   const added = { ...scene, id: record.nextSceneId }
   return { ...record, scenes: [...record.scenes, added].slice(-SCENES_KEPT), nextSceneId: record.nextSceneId + 1 }
 }

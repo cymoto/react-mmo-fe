@@ -10,7 +10,7 @@ import { setGems, tierBladeEdges, tierTip } from './tier-parts.mjs'
  * A hunting bow: two curved wooden limbs with gold tips, a wrapped grip, the string, and an arrow across it.
  * Tier: the arrowhead; gems in the gold limb tips.
  */
-function huntingBow(canvas, look) {
+const huntingBow = (canvas, look) => {
   const cx = 26
   const points = []
   for (let i = 0; i <= 24; i++) {
@@ -43,7 +43,7 @@ function huntingBow(canvas, look) {
  * The staff is all wood, so it has a small metal foot (a ferrule) for its tier:
  * the foot's tip takes the tier's colour, and a gold collar above it holds a gem on gem tiers.
  */
-function oakStaff(canvas, look) {
+const oakStaff = (canvas, look) => {
   const f = frame([14, 80], [50, 18])
   canvas.line(f.at(0), f.at(f.length - 4), 6, OAK)
   for (const [t, side] of [[18, 2], [34, -2]]) canvas.ellipse(...f.at(t, side), 2.5, 2, DARK_WOOD)
@@ -64,7 +64,7 @@ function oakStaff(canvas, look) {
 }
 
 /** The staff's metal foot: a gold collar (with a gem on gem tiers) and a pointed tip in the tier's colour. */
-function drawStaffFoot(canvas, f, look) {
+const drawStaffFoot = (canvas, f, look) => {
   canvas.polygon(f.points([[5, 3.5], [8, 3.5], [8, -3.5], [5, -3.5]]), GOLD)
   tierTip(canvas, f.points([[-3, 0], [-1, 3], [5, 3.2], [5, -3.2], [-1, -3]]), look)
   setGems(canvas, look, [f.at(6.5, 0)])
@@ -74,7 +74,7 @@ function drawStaffFoot(canvas, f, look) {
  * A musket: wooden stock, long steel barrel with gold bands, flintlock, trigger guard and a bayonet.
  * Tier: the bayonet's blade; gems in the two gold barrel bands.
  */
-function musket(canvas, look) {
+const musket = (canvas, look) => {
   const f = frame([8, 80], [66, 4])
   // Stock: the wide butt at the bottom, narrowing to the fore-end under the barrel.
   canvas.polygon(f.points([[0, 7], [16, 5], [28, 3], [60, 3], [60, -2], [22, -2], [12, -9], [0, -9]]), WOOD)
@@ -101,7 +101,7 @@ function musket(canvas, look) {
  * A mortar: a squat iron barrel tilted up on a wooden bed, with gold bands, a lit fuse and cannonballs.
  * Tier: the flared muzzle ring; gems in the two gold bands and the pin.
  */
-function mortar(canvas, look) {
+const mortar = (canvas, look) => {
   // The wooden bed and its bolts.
   canvas.polygon([[6, 62], [60, 62], [64, 74], [2, 74]], DARK_WOOD)
   canvas.rect(4, 74, 62, 78, WOOD)

@@ -27,7 +27,7 @@ interface ItemPickerProps {
   onClose: () => void
 }
 
-export function ItemPicker({ adventurer, game, onClose }: ItemPickerProps) {
+export const ItemPicker = ({ adventurer, game, onClose }: ItemPickerProps) => {
   return (
     <div className="slot-picker" aria-label="Choose items">
       <h3 className="section-title">Items for {adventurer.name}</h3>
@@ -46,7 +46,7 @@ export function ItemPicker({ adventurer, game, onClose }: ItemPickerProps) {
 }
 
 /** One item: its picture, what it does, how many they carry and how many are spare, and its two buttons. */
-function OfferRow({ offer, adventurer, game }: { offer: ItemOffer; adventurer: Adventurer; game: Game }) {
+const OfferRow = ({ offer, adventurer, game }: { offer: ItemOffer; adventurer: Adventurer; game: Game }) => {
   const { item } = offer
   const give = () => {
     // Buy and give buys one into the stash first, so the same rules check both steps.

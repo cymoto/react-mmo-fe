@@ -17,7 +17,7 @@ import type { Game } from '../useGame'
  * Like every screen, it gets `game` from useGame (see useGame.ts): `game.state` to read and
  * `game.send` to ask the rules to do something. It keeps no state of its own.
  */
-export function HomeScreen({ game }: { game: Game }) {
+export const HomeScreen = ({ game }: { game: Game }) => {
   const { state, send } = game
   const dismiss = () => send({ type: 'dismissAwayEarnings', player: LOCAL_PLAYER })
 
@@ -38,7 +38,7 @@ export function HomeScreen({ game }: { game: Game }) {
 }
 
 /** Temporary, for testing: 100 gold and 100 of every supply (see src/core/testResources.ts). */
-function TestResourcesButton({ game }: { game: Game }) {
+const TestResourcesButton = ({ game }: { game: Game }) => {
   return (
     <button type="button" className="small-button" onClick={() => game.send({ type: 'addTestResources', player: LOCAL_PLAYER })}>
       +100 all resources (test)
@@ -47,7 +47,7 @@ function TestResourcesButton({ game }: { game: Game }) {
 }
 
 /** A red line while convoys are ambushed, villages attacked, trade trips stopped by pirates or the port raided, like "1 convoy ambushed. Open your Mail to fight." */
-function FightsWaiting({ state }: { state: GameState }) {
+const FightsWaiting = ({ state }: { state: GameState }) => {
   const line = fightsWaitingLine(state.fights, state.port.fights)
   if (!line) return null
   return (
@@ -58,7 +58,7 @@ function FightsWaiting({ state }: { state: GameState }) {
 }
 
 /** The kingdom's arrows, gunpowder, reverence and magic crystals (what a quest takes with it). */
-function KingdomSupplies({ state }: { state: GameState }) {
+const KingdomSupplies = ({ state }: { state: GameState }) => {
   return (
     <p className="shop-detail kingdom-supplies" aria-label="Your supplies">
       <SupplyAmounts supplies={state.map.supplies} />
@@ -70,7 +70,7 @@ function KingdomSupplies({ state }: { state: GameState }) {
  * "While you were away" report: convoys and their supplies, and raids. Shown until the player
  * presses OK. The copper earned isn't mentioned; it's simply added to your money.
  */
-function AwayNotice({ earnings, onDismiss }: { earnings: AwayEarnings; onDismiss: () => void }) {
+const AwayNotice = ({ earnings, onDismiss }: { earnings: AwayEarnings; onDismiss: () => void }) => {
   return (
     <div className="away-notice" role="status">
       <p>While you were away:</p>
@@ -84,7 +84,7 @@ function AwayNotice({ earnings, onDismiss }: { earnings: AwayEarnings; onDismiss
 }
 
 /** The supplies the convoys brought, as icons with amounts (only the kinds that came in). */
-function AwaySupplies({ earnings }: { earnings: AwayEarnings }) {
+const AwaySupplies = ({ earnings }: { earnings: AwayEarnings }) => {
   const brought = kindsWithSome(SUPPLY_KINDS, (kind) => earnings.supplies[kind])
   if (brought.length === 0) return null
   return (
@@ -95,7 +95,7 @@ function AwaySupplies({ earnings }: { earnings: AwayEarnings }) {
 }
 
 /** The list of what happened on the map, or nothing when nothing did. */
-function AwayEvents({ lines }: { lines: string[] }) {
+const AwayEvents = ({ lines }: { lines: string[] }) => {
   if (lines.length === 0) return null
   return (
     <ul className="away-events">
@@ -107,7 +107,7 @@ function AwayEvents({ lines }: { lines: string[] }) {
 }
 
 /** Where the income comes from: the kingdom itself, and its villages (whose copper comes by convoy). */
-function IncomeBreakdown({ state }: { state: GameState }) {
+const IncomeBreakdown = ({ state }: { state: GameState }) => {
   const fromVillages = villagesPerSecond(state).copper
   return (
     <ul className="income-list" aria-label="Income by source">

@@ -6,7 +6,7 @@ import { material } from '../pixel-canvas.mjs'
 import { WIDTH, HEIGHT, FLOOR_Y, flat, plain, stoneWall, plankWall, woodFloor, stoneFloor, banner, torch, bookshelf, barrel } from './pieces.mjs'
 
 /** Home: the castle's great hall, with banners, torches and a fireplace. */
-function home(c) {
+const home = (c) => {
   stoneWall(c)
   stoneFloor(c)
   banner(c, 12, '#14b8a6')
@@ -21,7 +21,7 @@ function home(c) {
 }
 
 /** Map: a big parchment map with mountains, a river, woods and a dotted road. */
-function map(c) {
+const map = (c) => {
   c.rect(0, 0, WIDTH - 1, HEIGHT - 1, material('#d8c8a0'), flat)
   c.rect(0, 0, WIDTH - 1, HEIGHT - 1, material('#d8c8a0'))
   for (const [x, y] of [[14, 14], [22, 12], [30, 15]]) c.polygon([[x - 6, y + 6], [x, y - 4], [x + 6, y + 6]], material('#8a7a5a'))
@@ -33,7 +33,7 @@ function map(c) {
 }
 
 /** Inn: a warm wooden taproom with a bar, barrels and a hanging lantern. */
-function inn(c) {
+const inn = (c) => {
   plankWall(c)
   woodFloor(c)
   // Shelves of bottles behind the bar.
@@ -52,7 +52,7 @@ function inn(c) {
 }
 
 /** Quests: a road through the woods at dusk, with a signpost. */
-function quests(c) {
+const quests = (c) => {
   c.rect(0, 0, WIDTH - 1, 30, material('#3a3a6a'), flat)
   c.rect(0, 0, WIDTH - 1, 10, material('#2a2a5a'), flat)
   c.ellipse(70, 22, 9, 9, material('#f5a742'), flat)
@@ -65,7 +65,7 @@ function quests(c) {
 }
 
 /** Mail: a writing desk with letters, a quill and a candle by a window. */
-function mail(c) {
+const mail = (c) => {
   plankWall(c, '#5a3a24')
   // The window with night outside.
   c.rect(60, 6, 84, 26, material('#6a4024'))
@@ -84,7 +84,7 @@ function mail(c) {
 }
 
 /** Barracks: a plank wall with bunks and a rack of spears. */
-function barracks(c) {
+const barracks = (c) => {
   plankWall(c, '#5a4030')
   woodFloor(c, '#3a2a1a')
   for (const y of [14, 30]) {
@@ -103,7 +103,7 @@ function barracks(c) {
 }
 
 /** Armory: a stone wall hung with shields and crossed swords, and an anvil. */
-function armory(c) {
+const armory = (c) => {
   stoneWall(c, '#525866')
   stoneFloor(c)
   for (const [x, color] of [[14, '#3a6fd0'], [48, '#b8483a'], [82, '#4f9a3e']]) {
@@ -121,7 +121,7 @@ function armory(c) {
 }
 
 /** Bazaar: market stalls under striped awnings, with shelves of red potions and barrels. */
-function bazaar(c) {
+const bazaar = (c) => {
   plankWall(c, '#5a3a24')
   woodFloor(c)
   for (const [x0, x1, color] of [[4, 42, '#b8483a'], [54, 92, '#14b8a6']]) {
@@ -139,7 +139,7 @@ function bazaar(c) {
 }
 
 /** Magic Academy: a tower room at night with bookshelves, a star window and a glowing crystal. */
-function magicAcademy(c) {
+const magicAcademy = (c) => {
   stoneWall(c, '#3a3458')
   stoneFloor(c, '#2a2640')
   bookshelf(c, 2, 4, 24, 39)
@@ -155,7 +155,7 @@ function magicAcademy(c) {
 }
 
 /** Temple: white columns, a golden altar and light falling from a high window. */
-function temple(c) {
+const temple = (c) => {
   stoneWall(c, '#8a8474')
   stoneFloor(c, '#6a6458')
   c.polygon([[40, 0], [56, 0], [66, FLOOR_Y], [30, FLOOR_Y]], material('#b8a870'), flat)
@@ -170,7 +170,7 @@ function temple(c) {
 }
 
 /** Info: a quiet library, all bookshelves, with a reading table. */
-function info(c) {
+const info = (c) => {
   plankWall(c, '#4a3020')
   woodFloor(c)
   bookshelf(c, 2, 4, 30, 39)
@@ -181,7 +181,7 @@ function info(c) {
 }
 
 /** Settings: a tinkerer's workshop wall with big gears and a pegboard of tools. */
-function settings(c) {
+const settings = (c) => {
   plankWall(c, '#4a4a4a')
   woodFloor(c, '#333333')
   for (const [x, y, r] of [[22, 18, 11], [42, 26, 7], [72, 16, 9]]) {

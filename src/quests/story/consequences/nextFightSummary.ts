@@ -12,7 +12,7 @@ import type { NextFight } from '../context'
 import { signed } from './effectType'
 
 /** Every pending change to the next battle, one short line each. Empty when there are none. */
-export function nextFightSummary(nextFight: NextFight, roster: readonly Adventurer[]): string[] {
+export const nextFightSummary = (nextFight: NextFight, roster: readonly Adventurer[]): string[] => {
   return [
     ...startLines(nextFight.start),
     ...extraEnemyLines(nextFight.enemies),
@@ -25,7 +25,7 @@ export function nextFightSummary(nextFight: NextFight, roster: readonly Adventur
 }
 
 /** How the fight starts. An ambush and a head start cancel out (see battle/enemyPhase.ts). */
-function startLines(start: readonly string[]): string[] {
+const startLines = (start: readonly string[]): string[] => {
   const ambush = start.includes('ambush')
   const headstart = start.includes('headstart')
   const lines: string[] = []
@@ -38,26 +38,26 @@ function startLines(start: readonly string[]): string[] {
 }
 
 /** "+2 Bone hound" for each kind with extra enemies. */
-function extraEnemyLines(enemies: Record<string, number>): string[] {
+const extraEnemyLines = (enemies: Record<string, number>): string[] => {
   return Object.entries(enemies)
     .filter(([, count]) => count > 0)
     .map(([kind, count]) => `+${count} ${ENEMIES[kind]?.name ?? kind}`)
 }
 
 /** One line for all the fewer enemies together, because a remove can take any minion (see battle/setup.ts). */
-function fewerEnemyLines(enemies: Record<string, number>): string[] {
+const fewerEnemyLines = (enemies: Record<string, number>): string[] => {
   const fewer = Object.values(enemies).reduce((total, count) => total + Math.max(0, -count), 0)
   if (fewer === 0) return []
   return [`${fewer} fewer ${fewer === 1 ? 'enemy' : 'enemies'}`]
 }
 
 /** "Enemies +20% HP", or nothing for 0. */
-function percentLine(who: string, percent: number, what: string): string[] {
+const percentLine = (who: string, percent: number, what: string): string[] => {
   return percent === 0 ? [] : [`${who} ${signed(percent)}% ${what}`]
 }
 
 /** "Mira +1 STR, -1 AGI" for each hero with next-battle stat changes. */
-function buffLines(buffs: Record<string, Partial<Stats>>, roster: readonly Adventurer[]): string[] {
+const buffLines = (buffs: Record<string, Partial<Stats>>, roster: readonly Adventurer[]): string[] => {
   return Object.entries(buffs).flatMap(([id, buff]) => {
     const changes = statChanges(buff)
     const name = findAdventurer(roster, id)?.name
@@ -66,6 +66,6 @@ function buffLines(buffs: Record<string, Partial<Stats>>, roster: readonly Adven
 }
 
 /** ["+1 STR", "-1 AGI"]: each stat the buff changes (zeros left out), in the usual stat order. */
-function statChanges(buff: Partial<Stats>): string[] {
+const statChanges = (buff: Partial<Stats>): string[] => {
   return STAT_NAMES.filter((stat) => buff[stat]).map((stat) => `${signed(buff[stat]!)} ${STAT_INFO[stat].short}`)
 }

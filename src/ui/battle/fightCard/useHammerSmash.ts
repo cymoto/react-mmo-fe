@@ -28,7 +28,7 @@ interface SmashOptions {
   repeatAfterMs?: number
 }
 
-export function useHammerSmash(stage: RefObject<HTMLElement | null>, { active, time, fighterSelector = '.fighter-attacker', repeatAfterMs }: SmashOptions): void {
+export const useHammerSmash = (stage: RefObject<HTMLElement | null>, { active, time, fighterSelector = '.fighter-attacker', repeatAfterMs }: SmashOptions): void => {
   // useLayoutEffect runs once the stage is on the page but before the browser paints it,
   // so the first frame already shows the windup instead of a flash of the standing pose.
   useLayoutEffect(() => {
@@ -46,7 +46,7 @@ export function useHammerSmash(stage: RefObject<HTMLElement | null>, { active, t
 }
 
 /** Starts the body, the frames and the shake together, and gives them back. */
-function startSmash(stage: HTMLElement, fighter: HTMLElement, time: number): Animation[] {
+const startSmash = (stage: HTMLElement, fighter: HTMLElement, time: number): Animation[] => {
   const times = smashTimes()
   // fill "forwards" keeps the last keyframe once it ends (the hammer stays on its last frame, like the hop's).
   const whole = { duration: times.totalMs * time, fill: 'forwards' as const }
@@ -63,7 +63,7 @@ function startSmash(stage: HTMLElement, fighter: HTMLElement, time: number): Ani
  * Plays the animations again each time the body's one finishes, after a pause.
  * (They all start together, and the body's lasts longest.) Gives back a way to stop.
  */
-function repeat(animations: Animation[], pauseMs: number): () => void {
+const repeat = (animations: Animation[], pauseMs: number): () => void => {
   let timer: ReturnType<typeof setTimeout> | undefined
   const again = () => {
     timer = setTimeout(() => animations.forEach((animation) => animation.play()), pauseMs)
@@ -76,6 +76,6 @@ function repeat(animations: Animation[], pauseMs: number): () => void {
   }
 }
 
-function prefersReducedMotion(): boolean {
+const prefersReducedMotion = (): boolean => {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 }

@@ -26,7 +26,7 @@ export interface BoardCursorControls {
   followMouse: (tile: Tile) => void
 }
 
-export function useBoardCursor(battle: Battle, mode: Mode): BoardCursorControls {
+export const useBoardCursor = (battle: Battle, mode: Mode): BoardCursorControls => {
   // useState with a function: the function only runs on the first draw, to make the starting value.
   const [cursor, setCursor] = useState<BoardCursor>(() => firstCursor(battle.map))
   return {

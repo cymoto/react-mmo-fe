@@ -28,6 +28,6 @@ export type TroopOutfitId = keyof typeof TROOP_OUTFITS
 export const TROOP_OUTFIT_IDS = Object.keys(TROOP_OUTFITS) as TroopOutfitId[]
 
 /** True if the id is a troop outfit (and so never a player's armor). */
-export function isTroopOutfit(id: string): id is TroopOutfitId {
+export const isTroopOutfit = (id: string): id is TroopOutfitId => {
   return Object.hasOwn(TROOP_OUTFITS, id)
 }

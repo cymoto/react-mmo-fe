@@ -23,7 +23,7 @@ const INFO_PAGES = ['Encyclopedia', 'Animations', 'Hero looks', 'Battle playgrou
 type InfoPage = (typeof INFO_PAGES)[number]
 
 /** `game` is only for the battle playground, whose practice battle uses the battle screen. */
-export function InfoScreen({ game }: { game: Game }) {
+export const InfoScreen = ({ game }: { game: Game }) => {
   // Which page is open. useState keeps it while the tab is open; leaving the tab resets it.
   const [page, setPage] = useState<InfoPage>('Encyclopedia')
   return (
@@ -39,7 +39,7 @@ export function InfoScreen({ game }: { game: Game }) {
 }
 
 /** The buttons that switch between the Info tab's pages. The open one is highlighted. */
-function InfoPagePicker({ current, onPick }: { current: InfoPage; onPick: (page: InfoPage) => void }) {
+const InfoPagePicker = ({ current, onPick }: { current: InfoPage; onPick: (page: InfoPage) => void }) => {
   return (
     <nav className="tabs info-pages" aria-label="Info pages">
       {INFO_PAGES.map((name) => (
@@ -52,7 +52,7 @@ function InfoPagePicker({ current, onPick }: { current: InfoPage; onPick: (page:
 }
 
 /** Every section of the encyclopedia, with jump links to each one. */
-function EncyclopediaPage() {
+const EncyclopediaPage = () => {
   const sections = infoSections()
   return (
     <>
@@ -72,7 +72,7 @@ function EncyclopediaPage() {
 }
 
 /** One section (like Weapons): its heading, which the jump links point at, and a card per entry (or its groups). */
-function InfoSectionList({ section }: { section: InfoSection }) {
+const InfoSectionList = ({ section }: { section: InfoSection }) => {
   return (
     <>
       <h3 className="section-title" id={`info-${section.id}`}>

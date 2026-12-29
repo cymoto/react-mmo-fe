@@ -11,7 +11,7 @@ import { decideTurn } from '../decideTurn'
 import type { AiTag } from '../tags'
 
 /** An 8 by 6 map (the size makeTestBattle uses) with the given mountains and lakes. */
-export function testMap(walls: Tile[] = [], lakes: Tile[] = []): BattleMap {
+export const testMap = (walls: Tile[] = [], lakes: Tile[] = []): BattleMap => {
   return { cols: 8, rows: 6, walls, lakes, forests: [] }
 }
 
@@ -20,22 +20,22 @@ export function testMap(walls: Tile[] = [], lakes: Tile[] = []): BattleMap {
  * right halves of the map then meet only through those gaps: the usual
  * test for chokepoints.
  */
-export function mountainLine(gaps: number[]): Tile[] {
+export const mountainLine = (gaps: number[]): Tile[] => {
   return [0, 1, 2, 3, 4, 5].filter((y) => !gaps.includes(y)).map((y) => ({ x: 3, y }))
 }
 
 /** A test map split by a line of mountains down column 3 (see mountainLine). */
-export function mapWithGaps(gaps: number[]): BattleMap {
+export const mapWithGaps = (gaps: number[]): BattleMap => {
   return testMap(mountainLine(gaps))
 }
 
 /** A party unit (a human player's adventurer) standing on a tile. */
-export function makePlayer(id: string, x: number, y: number, overrides: Partial<BattleUnit> = {}): BattleUnit {
+export const makePlayer = (id: string, x: number, y: number, overrides: Partial<BattleUnit> = {}): BattleUnit => {
   return makeTestUnit({ id, name: id, side: 'party', tile: { x, y }, ...overrides })
 }
 
 /** An enemy with the given AI tags, standing on a tile. */
-export function makeEnemy(id: string, x: number, y: number, tags: AiTag[], overrides: Partial<BattleUnit> = {}): BattleUnit {
+export const makeEnemy = (id: string, x: number, y: number, tags: AiTag[], overrides: Partial<BattleUnit> = {}): BattleUnit => {
   return makeTestUnit({ id, name: id, side: 'enemy', kind: 'skeleton', tile: { x, y }, ai: startingBrain(tags), ...overrides })
 }
 
@@ -44,13 +44,13 @@ export function makeEnemy(id: string, x: number, y: number, tags: AiTag[], overr
  * turns in a row: the enemy walks where its AI says and remembers its mode.
  * (No hits land; the real enemy turn is in enemyPhase.ts.)
  */
-export function playEnemyTurn(battle: Battle, enemyId: string): Battle {
+export const playEnemyTurn = (battle: Battle, enemyId: string): Battle => {
   const plan = decideTurn(battle, enemyId)
   const units = battle.units.map((unit) => (unit.id === enemyId ? { ...unit, tile: plan.moveTo, ai: unit.ai && { ...unit.ai, mode: plan.mode } } : unit))
   return { ...battle, units }
 }
 
 /** Moves a unit to a tile, as if it walked there on its own turn. */
-export function moveUnit(battle: Battle, unitId: string, x: number, y: number): Battle {
+export const moveUnit = (battle: Battle, unitId: string, x: number, y: number): Battle => {
   return { ...battle, units: battle.units.map((unit) => (unit.id === unitId ? { ...unit, tile: { x, y } } : unit)) }
 }

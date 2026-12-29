@@ -29,48 +29,48 @@ export interface Inbox {
 }
 
 /** An empty inbox whose clock starts at `now`. (`>>> 0` turns the seed into a whole number from 0 up, the kind the dice use.) */
-export function newInbox(now: number, seed: number): Inbox {
+export const newInbox = (now: number, seed: number): Inbox => {
   return { letters: [], nextLetterNumber: 1, clock: now, seed: seed >>> 0 }
 }
 
 /** How many letters haven't been read yet (shown on the Mail tab, like "Mail (2)"). */
-export function unreadCount(inbox: Inbox): number {
+export const unreadCount = (inbox: Inbox): number => {
   return inbox.letters.filter((letter) => !letter.read).length
 }
 
 /** The inbox with every letter marked as read. */
-export function markAllRead(inbox: Inbox): Inbox {
+export const markAllRead = (inbox: Inbox): Inbox => {
   return { ...inbox, letters: inbox.letters.map((letter) => ({ ...letter, read: true })) }
 }
 
 /** The letter with this id, or undefined if it isn't in the inbox. */
-export function findLetter(inbox: Inbox, id: string): Letter | undefined {
+export const findLetter = (inbox: Inbox, id: string): Letter | undefined => {
   return inbox.letters.find((letter) => letter.id === id)
 }
 
 /** The inbox without the letter with this id. */
-export function withoutLetter(inbox: Inbox, id: string): Inbox {
+export const withoutLetter = (inbox: Inbox, id: string): Inbox => {
   return { ...inbox, letters: inbox.letters.filter((letter) => letter.id !== id) }
 }
 
 /** The inbox without the offers that have run out by `time` (an offer that runs out exactly at `time` is gone). Fight letters never run out. */
-export function withoutExpired(inbox: Inbox, time: number): Inbox {
+export const withoutExpired = (inbox: Inbox, time: number): Inbox => {
   return { ...inbox, letters: inbox.letters.filter((letter) => !isTradeOffer(letter) || letter.expiresAt > time) }
 }
 
 /** True for a trade offer from another kingdom. */
-export function isTradeOffer(letter: Letter): letter is TradeOffer {
+export const isTradeOffer = (letter: Letter): letter is TradeOffer => {
   return letter.kind === 'trade'
 }
 
 /** The trade offer with this id, or undefined if there's no such letter or it isn't a trade offer. */
-export function findTradeOffer(inbox: Inbox, id: string): TradeOffer | undefined {
+export const findTradeOffer = (inbox: Inbox, id: string): TradeOffer | undefined => {
   const letter = findLetter(inbox, id)
   return letter && isTradeOffer(letter) ? letter : undefined
 }
 
 /** The inbox with a new letter at the end (newest last). `makeLetter` is given the new letter's id, like "m4". */
-export function withNewLetter(inbox: Inbox, makeLetter: (id: string) => Letter): Inbox {
+export const withNewLetter = (inbox: Inbox, makeLetter: (id: string) => Letter): Inbox => {
   const letter = makeLetter(`m${inbox.nextLetterNumber}`)
   return { ...inbox, letters: [...inbox.letters, letter], nextLetterNumber: inbox.nextLetterNumber + 1 }
 }

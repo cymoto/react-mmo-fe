@@ -10,7 +10,7 @@ import { noTroops } from '../../../config/troops'
 import { addMoney } from '../../../economy/money'
 
 /** The game with these changes made to its first village. */
-function withFirstVillage(game: GameState, changes: Partial<Village>): GameState {
+const withFirstVillage = (game: GameState, changes: Partial<Village>): GameState => {
   const [first, ...others] = game.map.villages
   return { ...game, map: { ...game.map, villages: [{ ...first, ...changes }, ...others] } }
 }
@@ -22,7 +22,7 @@ const GAP = CONVOY_EVERY_MS
  * A new game at time 0 whose first village has these buildings, and a
  * garrison at this level (so high by default that it's never raided; 0 for no garrison).
  */
-function gameWith(buildings: Partial<Village['buildings']>, stockpile: Partial<Village['stockpile']> = {}, garrisonLevel = 200): GameState {
+const gameWith = (buildings: Partial<Village['buildings']>, stockpile: Partial<Village['stockpile']> = {}, garrisonLevel = 200): GameState => {
   const first = firstVillageOfNewGame()
   const village: Village = {
     ...first,
@@ -34,7 +34,7 @@ function gameWith(buildings: Partial<Village['buildings']>, stockpile: Partial<V
 }
 
 /** The game advanced to the first convoy time, for each seed until `happened` is true of it. Finds rare dice rolls, like raids. */
-function firstConvoyTimeWhere(game: GameState, happened: (after: GameState) => boolean): GameState {
+const firstConvoyTimeWhere = (game: GameState, happened: (after: GameState) => boolean): GameState => {
   return seedsUntil((seed) => {
     const after = advanceWorld({ ...game, seed }, GAP)
     return happened(after) ? after : null

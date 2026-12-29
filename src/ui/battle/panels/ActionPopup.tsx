@@ -35,7 +35,7 @@ interface ActionPopupProps {
   passive: boolean
 }
 
-export function ActionPopup({ unit, battle, popup, keepClear, passive }: ActionPopupProps) {
+export const ActionPopup = ({ unit, battle, popup, keepClear, passive }: ActionPopupProps) => {
   const { cols, rows } = battle.map
   // A ref is a box React fills with the drawn element, so useMenuSpan can measure it.
   const menuRef = useRef<HTMLDivElement>(null)
@@ -58,13 +58,13 @@ export function ActionPopup({ unit, battle, popup, keepClear, passive }: ActionP
 }
 
 /** The popup's classes: which side of the unit it's on, and whether clicks go through it. */
-function popupClass(side: 'left' | 'right', passive: boolean): string {
+const popupClass = (side: 'left' | 'right', passive: boolean): string => {
   const classes = `action-popup action-popup-${side}`
   return passive ? `${classes} action-popup-passive` : classes
 }
 
 /** The main menu line whose submenu is open (it stays lit while the cursor is in the submenu), or null. */
-function openedIndex(popup: ActionPopupControls): number | null {
+const openedIndex = (popup: ActionPopupControls): number | null => {
   return popup.cursor.open ? popup.cursor.main : null
 }
 
@@ -78,7 +78,7 @@ interface MenuColumnProps {
 }
 
 /** One column of lines: the main menu, or the open submenu. */
-function MenuColumn({ items, highlighted, opened, onHover, onClick }: MenuColumnProps) {
+const MenuColumn = ({ items, highlighted, opened, onHover, onClick }: MenuColumnProps) => {
   return (
     <div className="action-popup-column">
       {items.map((item, index) => (
@@ -105,7 +105,7 @@ function MenuColumn({ items, highlighted, opened, onHover, onClick }: MenuColumn
 }
 
 /** A line's classes: lit up while the cursor is on it, or while its submenu is open. */
-function lineClass(isHighlighted: boolean, isOpened: boolean): string {
+const lineClass = (isHighlighted: boolean, isOpened: boolean): string => {
   if (isHighlighted) return 'action-popup-line action-popup-line-on'
   return isOpened ? 'action-popup-line action-popup-line-open' : 'action-popup-line'
 }

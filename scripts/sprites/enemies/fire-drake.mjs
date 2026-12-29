@@ -10,14 +10,14 @@ export const id = 'fire_drake'
 export const rows = { idle: DRAKE_IDLE, attack: DRAKE_ATTACK }
 
 /** A couple of embers floating up from its jaws, in a different place each wing beat. */
-function aura(canvas, at, pose, [mx, my]) {
+const aura = (canvas, at, pose, [mx, my]) => {
   const rise = Math.round(pose.wing * 2)
   canvas.dots([[mx + 1, my - 3 - rise], [mx - 2, my - 5 + rise]], '#fb923c')
   canvas.dots([[mx, my - 6]], '#fde047')
 }
 
 /** A cone of fire out of the open jaws: yellow at the mouth, orange and red at the edges. */
-function burst(canvas, [mx, my]) {
+const burst = (canvas, [mx, my]) => {
   for (let step = 0; step <= 5; step++) {
     const half = Math.floor((step + 1) / 2)
     for (let dy = -half; dy <= half; dy++) {

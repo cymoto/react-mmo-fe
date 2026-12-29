@@ -21,7 +21,7 @@ import { moodRaids } from '../villageMoods'
 import type { Village } from '../villages'
 
 /** The chance (0 to 1) raiders hit this village each time its convoy is due to leave (every 30 minutes). */
-export function villageRaidChance(village: Village): number {
+export const villageRaidChance = (village: Village): number => {
   return VILLAGE_RAID_CHANCE * garrisonRaidShare(village) * moodRaids(village)
 }
 
@@ -30,7 +30,7 @@ export function villageRaidChance(village: Village): number {
  * The village's mood changes the usual road chance, a bandit camp adds to it,
  * and then the garrison cuts the total. It never goes above 1 (certain).
  */
-export function roadRaidChance(village: Village): number {
+export const roadRaidChance = (village: Village): number => {
   const usualChance = ROAD_RAID_CHANCE * moodRaids(village)
   return Math.min(1, (usualChance + banditCampExtra(village)) * garrisonRaidShare(village))
 }
@@ -40,18 +40,18 @@ export function roadRaidChance(village: Village): number {
  * themselves, with no battle. Each troop adds its kind's share, then each
  * garrison level above 1 makes that bigger, up to a limit. No troops, no chance.
  */
-export function defenseChance(village: Village): number {
+export const defenseChance = (village: Village): number => {
   const troopShare = TROOP_KINDS.reduce((total, kind) => total + village.troops[kind] * AUTO_DEFENSE_PER_TROOP[kind], 0)
   const levelsAboveFirst = Math.max(0, garrisonLevel(village) - 1)
   return Math.min(AUTO_DEFENSE_MAX, troopShare * (1 + AUTO_DEFENSE_PER_LEVEL * levelsAboveFirst))
 }
 
 /** How much of the raid chance is left after the garrison (each level keeps GARRISON_LEVEL_RAID_KEEP of it, so level 2 at 0.8 leaves 0.64). */
-function garrisonRaidShare(village: Village): number {
+const garrisonRaidShare = (village: Village): number => {
   return GARRISON_LEVEL_RAID_KEEP ** garrisonLevel(village)
 }
 
 /** What a bandit camp on the village's road adds to the road raid chance (0 with no camp). */
-function banditCampExtra(village: Village): number {
+const banditCampExtra = (village: Village): number => {
   return village.banditCamp ? BANDIT_CAMP_ROAD_RAID : 0
 }

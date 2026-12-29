@@ -18,7 +18,7 @@ const skeleton = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Skeleton', tile:
 const dice = () => new SeededDice(5)
 
 /** Which way a unit faces in a battle. */
-function facingIn(battle: Battle, id: string) {
+const facingIn = (battle: Battle, id: string) => {
   return facingOf(findUnit(battle, id)!)
 }
 

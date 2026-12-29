@@ -42,39 +42,39 @@ interface HasKind {
 }
 
 /** A ship's cannons, half on each side: the port side gets the smaller half (rounded down), starboard the rest. */
-export function splitCannons(cannons: number): { port: number; starboard: number } {
+export const splitCannons = (cannons: number): { port: number; starboard: number } => {
   const port = Math.floor(cannons / 2)
   return { port, starboard: cannons - port }
 }
 
 /** The numbers for a kind of unit. */
-export function unitStats(kind: NavalUnitKind): UnitStats {
+export const unitStats = (kind: NavalUnitKind): UnitStats => {
   return kind === 'wall-cannon' ? wallCannonStats() : shipStats(kind)
 }
 
 /** A ship kind's numbers, from config/port.ts. */
-function shipStats(kind: ShipKind): UnitStats {
+const shipStats = (kind: ShipKind): UnitStats => {
   const info = SHIP_KINDS[kind]
   const { port, starboard } = splitCannons(info.cannons)
   return { hull: info.hull, move: info.move, portCannons: port, starboardCannons: starboard, cannonRange: CANNON_RANGE, cannonSpread: CANNON_SPREAD, needsCrew: true }
 }
 
 /** A wall cannon's numbers: one gun firing straight out along its row, never moving, no crew. */
-function wallCannonStats(): UnitStats {
+const wallCannonStats = (): UnitStats => {
   return { hull: WALL_CANNON_HP, move: 0, portCannons: 0, starboardCannons: 1, cannonRange: WALL_CANNON_RANGE, cannonSpread: 0, needsCrew: false }
 }
 
 /** The unit's kind. A ship saved before ships had kinds is its side's default kind. */
-export function kindOf(unit: HasKind): NavalUnitKind {
+export const kindOf = (unit: HasKind): NavalUnitKind => {
   return unit.kind ?? DEFAULT_SHIP_KIND[unit.side]
 }
 
 /** The numbers for this unit's kind. */
-export function statsOf(unit: HasKind): UnitStats {
+export const statsOf = (unit: HasKind): UnitStats => {
   return unitStats(kindOf(unit))
 }
 
 /** True if the unit is a wall cannon on the beach wall, not a ship. */
-export function isWallCannon(unit: HasKind): boolean {
+export const isWallCannon = (unit: HasKind): boolean => {
   return kindOf(unit) === 'wall-cannon'
 }

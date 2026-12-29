@@ -23,21 +23,21 @@ const CUSTOM_SHEETS: ReadonlySet<string> = new Set(
 export const SPRITE_LAYOUT: SpriteLayout & typeof layoutFile = layoutFile
 
 /** The sheet to show for a body, armor, weapon or enemy: the custom one if there is one, else the placeholder. Leave `id` out for the body. */
-export function spriteSheetUrl(kind: SheetKind, id?: string): string {
+export const spriteSheetUrl = (kind: SheetKind, id?: string): string => {
   return pickSheet(kind, id, CUSTOM_SHEETS)
 }
 
 /** The style that shows one frame of a sheet (see frameStyle in src/sprites/spriteSheets.ts). `id` is the enemy, for sheets with extra rows. */
-export function spriteFrameStyle(kind: SheetKind, row: string, frameNumber: number, scale = 1, id?: string): FrameStyle {
+export const spriteFrameStyle = (kind: SheetKind, row: string, frameNumber: number, scale = 1, id?: string): FrameStyle => {
   return frameStyle(SPRITE_LAYOUT, kind, row, frameNumber, scale, id)
 }
 
 /** The sheet to show for an effect (an arrow, a Heal glow): the custom one if there is one, else the drawn one. */
-export function effectSheetUrl(id: string): string {
+export const effectSheetUrl = (id: string): string => {
   return pickEffectSheet(id, CUSTOM_SHEETS)
 }
 
 /** An effect sheet's frame size and frame count, from layout.json (a single 16 x 16 frame if it isn't listed). */
-export function effectSheet(id: string): EffectSheet {
+export const effectSheet = (id: string): EffectSheet => {
   return SPRITE_LAYOUT.effects.find((effect) => effect.id === id) ?? { id, size: 16, frames: 1 }
 }

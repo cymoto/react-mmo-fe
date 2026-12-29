@@ -25,7 +25,7 @@ const controls = { gearOf: () => null } as unknown as BattleControls
 
 const attack: FightScene = { id: 1, actorId: 'a1', action: 'attacks', terrain: 'plains', results: [{ unitId: 'e1', change: 'hit', amount: 5 }] }
 
-function drawn(scene: FightScene, inBattle = battle): string {
+const drawn = (scene: FightScene, inBattle = battle): string => {
   return renderToStaticMarkup(<SceneCard battle={inBattle} scene={scene} controls={controls} />)
 }
 

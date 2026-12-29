@@ -24,7 +24,7 @@ import { hasEnemySheet, SpriteFigure } from './SpriteFigure'
 /** One colour per party slot, so each adventurer is easy to tell apart. */
 const PARTY_COLORS = ['#14b8a6', '#f5c542', '#c084fc', '#60a5fa']
 
-export function UnitSprite(props: { unit: BattleUnit; partyIndex: number; gear?: EquippedGear | null; row?: string; once?: boolean; durationMs?: number }) {
+export const UnitSprite = (props: { unit: BattleUnit; partyIndex: number; gear?: EquippedGear | null; row?: string; once?: boolean; durationMs?: number }) => {
   const { unit, partyIndex, gear = null, row = 'idle', once = false, durationMs } = props
   if (unit.structure) return <StructureFigure kind={unit.structure} />
   // Heroes (their own look), troops and bandits (anyone with an outfit) and enemies with a sheet are drawn from sprite layers.
@@ -35,7 +35,7 @@ export function UnitSprite(props: { unit: BattleUnit; partyIndex: number; gear?:
 }
 
 /** The convoy's cart or a gate door: one still picture (it never moves). */
-function StructureFigure({ kind }: { kind: StructureKind }) {
+const StructureFigure = ({ kind }: { kind: StructureKind }) => {
   return (
     <div className="gear-figure structure-figure">
       <img className="gear-figure-armor" src={structureArt(kind)} alt="" />
@@ -44,14 +44,14 @@ function StructureFigure({ kind }: { kind: StructureKind }) {
 }
 
 /** The old still pictures, kept as a fallback. */
-function StillSprite({ unit, partyIndex, gear }: { unit: BattleUnit; partyIndex: number; gear: EquippedGear | null }) {
+const StillSprite = ({ unit, partyIndex, gear }: { unit: BattleUnit; partyIndex: number; gear: EquippedGear | null }) => {
   if (unit.side === 'party' && gear?.armor) return <GearFigure gear={gear} />
   if (unit.side === 'party') return <Hero color={PARTY_COLORS[partyIndex % PARTY_COLORS.length]} />
   return <EnemyFigure kind={unit.kind} />
 }
 
 /** A small hero: face, hair, a coloured tunic and legs. */
-function Hero({ color }: { color: string }) {
+const Hero = ({ color }: { color: string }) => {
   return (
     <svg viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
       <rect x={4} y={1} width={4} height={4} fill="#f1c9a5" />
@@ -67,7 +67,7 @@ function Hero({ color }: { color: string }) {
  * An enemy's 36 x 36 picture, with its weapon beside it on the left (the side
  * facing the party), turned round to point that way. Monsters have no weapon.
  */
-function EnemyFigure({ kind }: { kind: string }) {
+const EnemyFigure = ({ kind }: { kind: string }) => {
   const weapon = enemyWeaponArt(kind)
   return (
     <div className="gear-figure enemy-figure">
@@ -78,7 +78,7 @@ function EnemyFigure({ kind }: { kind: string }) {
 }
 
 /** The armor's picture as the adventurer, with the weapon's picture in front of them at the bottom right. */
-function GearFigure({ gear }: { gear: EquippedGear }) {
+const GearFigure = ({ gear }: { gear: EquippedGear }) => {
   return (
     <div className="gear-figure">
       <img className="gear-figure-armor" src={gearArt(gear.armor!)} alt="" />

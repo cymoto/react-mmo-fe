@@ -16,7 +16,7 @@ export interface StepBack {
  * Going back one step (Back, Esc or right-click): from picking a target to the menu; from the menu
  * to before the walk (the rules undo it); from moving to nobody picked. Null when there's nothing to undo.
  */
-export function stepBack(mode: Mode): StepBack | null {
+export const stepBack = (mode: Mode): StepBack | null => {
   if (mode.kind === 'targeting') return { next: { kind: 'acting', unit: mode.unit } }
   if (mode.kind === 'acting') return { next: idle(), cancelMoveOf: mode.unit }
   if (mode.kind === 'moving') return { next: idle() }
@@ -28,7 +28,7 @@ export function stepBack(mode: Mode): StepBack | null {
  * picked so another square can be chosen (the rules undo the walk). While moving it lets go.
  * Null when there's nothing to undo.
  */
-export function backToStart(mode: Mode, unit: BattleUnit | undefined): StepBack | null {
+export const backToStart = (mode: Mode, unit: BattleUnit | undefined): StepBack | null => {
   if (isMenuOpen(mode) && unit) {
     const start = unit.movedFrom ?? unit.tile
     return { next: { kind: 'moving', unit: unit.id, path: [start] }, cancelMoveOf: unit.id }
@@ -43,7 +43,7 @@ export function backToStart(mode: Mode, unit: BattleUnit | undefined): StepBack 
  * where to walk it lets go. Null when there's nothing to undo. (Closing an open submenu comes first,
  * in useActionPopup.ts.)
  */
-export function escapeStep(mode: Mode, unit: BattleUnit | undefined): StepBack | null {
+export const escapeStep = (mode: Mode, unit: BattleUnit | undefined): StepBack | null => {
   if (mode.kind === 'targeting') return { next: { kind: 'acting', unit: mode.unit } }
   return backToStart(mode, unit)
 }

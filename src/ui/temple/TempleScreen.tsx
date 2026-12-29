@@ -14,7 +14,7 @@ import { classNames } from '../shared/classNames'
  * - Faith: switch which deity each adventurer follows.
  * (Attribute points and respecs are in the Barracks.)
  */
-export function TempleScreen({ game }: { game: Game }) {
+export const TempleScreen = ({ game }: { game: Game }) => {
   return (
     <section className="panel" aria-labelledby="temple-title">
       <h2 id="temple-title">Temple</h2>
@@ -26,7 +26,7 @@ export function TempleScreen({ game }: { game: Game }) {
 }
 
 /** Every miracle for sale, each with a Teach button per adventurer. */
-function MiracleStore({ game }: { game: Game }) {
+const MiracleStore = ({ game }: { game: Game }) => {
   return (
     <>
       <h3 className="section-title">Miracles</h3>
@@ -41,7 +41,7 @@ function MiracleStore({ game }: { game: Game }) {
 }
 
 /** Each adventurer with a button per deity, to pick or switch who they follow. */
-function FaithSection({ game }: { game: Game }) {
+const FaithSection = ({ game }: { game: Game }) => {
   const { adventurers } = game.state
   return (
     <>
@@ -67,7 +67,7 @@ interface CardPartProps {
 }
 
 /** One adventurer's faith: their Faith stat, who they follow, and a button per deity. */
-function FaithCard({ adventurer, game }: CardPartProps) {
+const FaithCard = ({ adventurer, game }: CardPartProps) => {
   return (
     <li className="shop-card">
       <span>
@@ -82,7 +82,7 @@ function FaithCard({ adventurer, game }: CardPartProps) {
 }
 
 /** A button per deity. The current one is marked and can't be picked again. */
-function DeityPicker({ adventurer, game }: CardPartProps) {
+const DeityPicker = ({ adventurer, game }: CardPartProps) => {
   const choose = (deity: DeityId) => game.send({ type: 'chooseDeity', adventurer: adventurer.id, deity, player: LOCAL_PLAYER })
   return (
     <div className="button-row">
@@ -94,7 +94,7 @@ function DeityPicker({ adventurer, game }: CardPartProps) {
 }
 
 /** "Follow Solara", or "Follows Solara" (greyed out) for the deity they already follow. Hovering says what the deity is about. */
-function DeityButton({ deity, isCurrent, onChoose }: { deity: DeityId; isCurrent: boolean; onChoose: () => void }) {
+const DeityButton = ({ deity, isCurrent, onChoose }: { deity: DeityId; isCurrent: boolean; onChoose: () => void }) => {
   const { name, about } = DEITIES[deity]
   return (
     <button

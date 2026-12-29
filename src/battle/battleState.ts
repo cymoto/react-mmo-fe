@@ -75,7 +75,7 @@ export interface BattleStart {
  * scenes, ice or parry yet. Quest battles (setup.ts) and garrison fights
  * (fightSetups.ts) both start from this, then add their opening log lines.
  */
-export function startingBattle({ map, units, start, supplies, reserveTroops }: BattleStart): Battle {
+export const startingBattle = ({ map, units, start, supplies, reserveTroops }: BattleStart): Battle => {
   const battle: Battle = {
     map,
     units,
@@ -95,7 +95,7 @@ export function startingBattle({ map, units, start, supplies, reserveTroops }: B
 }
 
 /** True when nobody may act: the battle is won or lost, or the enemy turn is paused on the parry arrow game. */
-export function isPausedOrOver(battle: Battle): boolean {
+export const isPausedOrOver = (battle: Battle): boolean => {
   return battle.result !== 'fighting' || Boolean(battle.parry)
 }
 
@@ -104,22 +104,22 @@ export function isPausedOrOver(battle: Battle): boolean {
 // ---------------------------------------------------------------------------
 
 /** The unit with this id, standing or fallen, or undefined if there's none. */
-export function findUnit(battle: Battle, id: string): BattleUnit | undefined {
+export const findUnit = (battle: Battle, id: string): BattleUnit | undefined => {
   return battle.units.find((unit) => unit.id === id)
 }
 
 /** The battle with one unit swapped for a changed copy (matched by id). */
-export function replaceUnit(battle: Battle, changed: BattleUnit): Battle {
+export const replaceUnit = (battle: Battle, changed: BattleUnit): Battle => {
   return { ...battle, units: battle.units.map((unit) => (unit.id === changed.id ? changed : unit)) }
 }
 
 /** Everyone on one side who is still standing, in the order they were added to the battle. */
-export function livingUnits(battle: Battle, side: Side): BattleUnit[] {
+export const livingUnits = (battle: Battle, side: Side): BattleUnit[] => {
   return battle.units.filter((unit) => unit.side === side && isAlive(unit))
 }
 
 /** The living unit standing on a tile, if any. (Fallen units lie where they fell but don't take up the tile.) */
-export function unitAt(battle: Battle, tile: Tile): BattleUnit | undefined {
+export const unitAt = (battle: Battle, tile: Tile): BattleUnit | undefined => {
   return battle.units.find((unit) => isAlive(unit) && tileKey(unit.tile) === tileKey(tile))
 }
 
@@ -128,7 +128,7 @@ export function unitAt(battle: Battle, tile: Tile): BattleUnit | undefined {
 // ---------------------------------------------------------------------------
 
 /** The battle with these lines added to the end of its log, keeping only the newest LOG_LINES_KEPT. */
-export function addLog(battle: Battle, ...lines: string[]): Battle {
+export const addLog = (battle: Battle, ...lines: string[]): Battle => {
   return { ...battle, log: [...battle.log, ...lines].slice(-LOG_LINES_KEPT) }
 }
 
@@ -141,13 +141,13 @@ export function addLog(battle: Battle, ...lines: string[]): Battle {
  * It can walk through its own side but not the other side (nor through a
  * cart or door, see structures.ts), and it can't stop on a tile where someone else is standing.
  */
-export function moveTargets(battle: Battle, unit: BattleUnit, moveRange: number = currentMoveRange(unit)): Reachable {
+export const moveTargets = (battle: Battle, unit: BattleUnit, moveRange: number = currentMoveRange(unit)): Reachable => {
   const reachable = findReachable(battle.map, unit.tile, moveRange, (tile) => isBlockedFor(battle, tile, unit), canFly(unit))
   return withoutTakenEnds(battle, reachable, unit)
 }
 
 /** True if what stands on the tile stops `unit` walking through it: someone from the other side, or a structure. */
-function isBlockedFor(battle: Battle, tile: Tile, unit: BattleUnit): boolean {
+const isBlockedFor = (battle: Battle, tile: Tile, unit: BattleUnit): boolean => {
   const standing = unitAt(battle, tile)
   return standing !== undefined && blocksWalkingFor(standing, unit)
 }
@@ -157,7 +157,7 @@ function isBlockedFor(battle: Battle, tile: Tile, unit: BattleUnit): boolean {
  * Standing still (the unit's own tile) is always kept, even if someone else is wrongly on that tile too,
  * so there's always at least one walk (the enemy AI picks from these and needs one).
  */
-function withoutTakenEnds(battle: Battle, reachable: Reachable, unit: BattleUnit): Reachable {
+const withoutTakenEnds = (battle: Battle, reachable: Reachable, unit: BattleUnit): Reachable => {
   const ownTile = tileKey(unit.tile)
   for (const [key, path] of reachable) {
     if (key === ownTile) continue
@@ -172,18 +172,18 @@ function withoutTakenEnds(battle: Battle, reachable: Reachable, unit: BattleUnit
 // ---------------------------------------------------------------------------
 
 /** After someone loses HP: say if they fell (or, for a cart or door, broke), then check whether a side has won. */
-export function afterHurt(battle: Battle, hurt: BattleUnit): Battle {
+export const afterHurt = (battle: Battle, hurt: BattleUnit): Battle => {
   const logged = isAlive(hurt) ? battle : addLog(battle, ...fallenLines(hurt))
   return withResult(logged)
 }
 
 /** What the log says when a unit falls: its fall, and for a unit that must survive, that the battle is lost. */
-function fallenLines(unit: BattleUnit): string[] {
+const fallenLines = (unit: BattleUnit): string[] => {
   return unit.mustSurvive ? [fallenLine(unit), `${unit.name} has fallen. The battle is lost.`] : [fallenLine(unit)]
 }
 
 /** "Guard 1 falls.", or for a structure "Gate door 1 is broken down." */
-function fallenLine(unit: BattleUnit): string {
+const fallenLine = (unit: BattleUnit): string => {
   return isStructure(unit) ? destroyedLine(unit) : `${unit.name} falls.`
 }
 
@@ -196,7 +196,7 @@ function fallenLine(unit: BattleUnit): string {
  * some of them only costs their share of the load, see map/raids/fightBattles.ts).
  * Otherwise still fighting.
  */
-export function withResult(battle: Battle): Battle {
+export const withResult = (battle: Battle): Battle => {
   if (mustSurviveFell(battle) || captainFell(battle, 'party')) return { ...battle, result: 'lost' }
   if (captainFell(battle, 'enemy')) return { ...battle, result: 'won' }
   if (livingUnits(battle, 'enemy').length === 0) return { ...battle, result: 'won' }
@@ -205,22 +205,22 @@ export function withResult(battle: Battle): Battle {
 }
 
 /** The party's adventurers or troops still standing: everyone on your side but the carts and doors. */
-export function livingFighters(battle: Battle): BattleUnit[] {
+export const livingFighters = (battle: Battle): BattleUnit[] => {
   return livingUnits(battle, 'party').filter((unit) => !isStructure(unit))
 }
 
 /** True if a unit that must survive (see BattleUnit.mustSurvive) has no HP left. */
-function mustSurviveFell(battle: Battle): boolean {
+const mustSurviveFell = (battle: Battle): boolean => {
   return battle.units.some((unit) => unit.mustSurvive === true && !isAlive(unit))
 }
 
 /** True if that side has a captain (a boarding battle) and the captain has no HP left. */
-function captainFell(battle: Battle, side: Side): boolean {
+const captainFell = (battle: Battle, side: Side): boolean => {
   return battle.units.some((unit) => unit.side === side && unit.captain === true && !isAlive(unit))
 }
 
 /** True if the battle has convoy carts and none of them has any HP left. (A battle with no carts, like a defense, never loses this way.) */
-function everyCartDestroyed(battle: Battle): boolean {
+const everyCartDestroyed = (battle: Battle): boolean => {
   const carts = battle.units.filter(isCart)
   return carts.length > 0 && !carts.some(isAlive)
 }

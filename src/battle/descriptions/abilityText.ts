@@ -7,7 +7,7 @@ import { POISON_HP_SHARE, POISON_TURNS, SLOW_MOVE_CUT } from '../../config/comba
 import { FLAME_BREATH_MIN_TARGETS } from '../../config/dragon'
 
 /** A line for the Info tab, like "Life drain: instead of attacking, takes 2 HP from...". */
-export function describeAbility(ability: EnemyAbility): string {
+export const describeAbility = (ability: EnemyAbility): string => {
   switch (ability.kind) {
     case 'lifeDrain':
       return `Life drain: instead of attacking, takes ${ability.amount} HP from every hero within ${ability.range} squares and heals itself by the total`
@@ -37,11 +37,11 @@ export function describeAbility(ability: EnemyAbility): string {
 }
 
 /** "thrall" for 1, "thralls" for any other count. */
-function plural(word: string, count: number): string {
+const plural = (word: string, count: number): string => {
   return count === 1 ? word : `${word}s`
 }
 
 /** 0.5 -> "50%". */
-function percent(share: number): string {
+const percent = (share: number): string => {
   return `${Math.round(share * 100)}%`
 }

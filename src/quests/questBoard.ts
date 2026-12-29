@@ -47,7 +47,7 @@ export interface QuestOffer {
 }
 
 /** The reward for a quest with this many stops. */
-export function questReward(stops: number): QuestReward {
+export const questReward = (stops: number): QuestReward => {
   return { copper: stops * COPPER_PER_STOP, experience: stops * EXPERIENCE_PER_STOP }
 }
 
@@ -56,7 +56,7 @@ export function questReward(stops: number): QuestReward {
  * bandit camp that doesn't have one yet. A full board gives back the same state.
  * New quests are rolled with the game's dice: the usual ones first, then the camp ones.
  */
-export function fillQuestBoard(state: GameState, library: StoryLibrary = STORY): GameState {
+export const fillQuestBoard = (state: GameState, library: StoryLibrary = STORY): GameState => {
   const missing = missingUsualQuests(state)
   const camps = campsWithoutAQuest(state)
   if (missing === 0 && camps.length === 0) return state
@@ -76,28 +76,28 @@ export function fillQuestBoard(state: GameState, library: StoryLibrary = STORY):
 }
 
 /** How many usual quests (not camp quests) the board is short of QUEST_BOARD_SIZE. */
-function missingUsualQuests(state: GameState): number {
+const missingUsualQuests = (state: GameState): number => {
   const usual = state.questOffers.filter((offer) => offer.clearsCamp === null).length
   return Math.max(0, QUEST_BOARD_SIZE - usual)
 }
 
 /** The villages with a bandit camp on their road that no quest clears yet. */
-function campsWithoutAQuest(state: GameState): Village[] {
+const campsWithoutAQuest = (state: GameState): Village[] => {
   return state.map.villages.filter((village) => village.banditCamp && !hasCampQuest(state, village.id))
 }
 
 /** True when a quest on the board, or the quest under way, clears this village's camp. */
-function hasCampQuest(state: GameState, villageId: string): boolean {
+const hasCampQuest = (state: GameState, villageId: string): boolean => {
   return state.questOffers.some((offer) => offer.clearsCamp === villageId) || state.activeQuest?.clearsCamp === villageId
 }
 
 /** A rolled quest turned into one that clears the bandit camp on this village's road, with a bigger reward. */
-export function campQuest(offer: QuestOffer, village: Village): QuestOffer {
+export const campQuest = (offer: QuestOffer, village: Village): QuestOffer => {
   return { ...offer, name: campQuestName(village), reward: scaledReward(offer.reward, CAMP_QUEST_REWARD_BONUS), clearsCamp: village.id }
 }
 
 /** The reward times a factor, rounded to whole copper and whole experience. */
-function scaledReward(reward: QuestReward, factor: number): QuestReward {
+const scaledReward = (reward: QuestReward, factor: number): QuestReward => {
   return { copper: Math.round(reward.copper * factor), experience: Math.round(reward.experience * factor) }
 }
 
@@ -105,7 +105,7 @@ function scaledReward(reward: QuestReward, factor: number): QuestReward {
  * Rolls one new quest: villain, place, name, number of stops, and a seed of its own,
  * rolled in that order.
  */
-export function rollQuestOffer(dice: SeededDice, id: string, library: StoryLibrary): QuestOffer {
+export const rollQuestOffer = (dice: SeededDice, id: string, library: StoryLibrary): QuestOffer => {
   const villain = dice.pickFrom(library.villains)
   const place = dice.pickFrom(library.places)
   const name = fillBlanks(dice.pickFrom(library.questNames), { place })
@@ -115,6 +115,6 @@ export function rollQuestOffer(dice: SeededDice, id: string, library: StoryLibra
 }
 
 /** A new seed for a quest's own dice: a whole number from 0 to 4,294,967,295, like every seed. */
-function rollSeed(dice: SeededDice): number {
+const rollSeed = (dice: SeededDice): number => {
   return Math.floor(dice.next() * 4_294_967_296)
 }

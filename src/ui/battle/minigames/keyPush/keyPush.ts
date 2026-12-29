@@ -72,7 +72,7 @@ const MOST_MS_AT_ONCE = 10_000
  * the keys push (see keyPushMultiplier.ts). `room` keeps the offset inside some limits (it stops
  * there); left out, it's maxOffset either way.
  */
-export function pushedAxis(push: AxisPush, pull: Pull, ms: number, tuning: KeyPushTuning, multiplier = 1, room?: Room): AxisPush {
+export const pushedAxis = (push: AxisPush, pull: Pull, ms: number, tuning: KeyPushTuning, multiplier = 1, room?: Room): AxisPush => {
   const limits = room ?? { low: -tuning.maxOffset, high: tuning.maxOffset }
   let next = push
   // Whole small steps first, then whatever bit is left over.
@@ -86,7 +86,7 @@ export function pushedAxis(push: AxisPush, pull: Pull, ms: number, tuning: KeyPu
  * slides back toward 0, more the further the keys have faded (fully once they're off, not at all
  * while fully on), so the aimer drifts back onto its own path as the keys let go.
  */
-function stepped(push: AxisPush, pull: Pull, seconds: number, tuning: KeyPushTuning, multiplier: number, limits: Room): AxisPush {
+const stepped = (push: AxisPush, pull: Pull, seconds: number, tuning: KeyPushTuning, multiplier: number, limits: Room): AxisPush => {
   const input = easedInput(push.input, pull, seconds, tuning)
   const accel = input * tuning.accel * multiplier - tuning.drag * push.velocity
   const velocity = push.velocity + accel * seconds
@@ -99,20 +99,20 @@ function stepped(push: AxisPush, pull: Pull, seconds: number, tuning: KeyPushTun
  * The keys' input after `seconds` more, moved toward the pull at a steady rate: the whole way
  * (0 to 1) takes easeInSeconds while a key is held, or easeOutSeconds once none is.
  */
-function easedInput(input: number, pull: Pull, seconds: number, tuning: KeyPushTuning): number {
+const easedInput = (input: number, pull: Pull, seconds: number, tuning: KeyPushTuning): number => {
   const easeSeconds = pull === 0 ? tuning.easeOutSeconds : tuning.easeInSeconds
   if (!easeSeconds) return pull
   return movedToward(input, pull, seconds / easeSeconds)
 }
 
 /** `value` moved toward `target` by at most `most`, never past it. */
-function movedToward(value: number, target: number, most: number): number {
+const movedToward = (value: number, target: number, most: number): number => {
   if (value < target) return Math.min(target, value + most)
   return Math.max(target, value - most)
 }
 
 /** An offset past its limits is put back on the limit, and its speed stops (it hit the end). The keys' input carries on. */
-function keptInside(push: AxisPush, limits: Room): AxisPush {
+const keptInside = (push: AxisPush, limits: Room): AxisPush => {
   if (push.offset > limits.high) return { ...push, offset: limits.high, velocity: 0 }
   if (push.offset < limits.low) return { ...push, offset: limits.low, velocity: 0 }
   return push
@@ -132,27 +132,27 @@ export interface PlanePush {
 export const NO_PLANE_PUSH: PlanePush = { x: NO_PUSH, y: NO_PUSH }
 
 /** Which way the held keys pull on each axis. y counts down the screen, so "up" is -1. Opposite keys cancel out. */
-export function pullsOf(held: ReadonlySet<Direction>): { x: Pull; y: Pull } {
+export const pullsOf = (held: ReadonlySet<Direction>): { x: Pull; y: Pull } => {
   return { x: pullBetween(held.has('left'), held.has('right')), y: pullBetween(held.has('up'), held.has('down')) }
 }
 
 /** -1 for only the first way, 1 for only the second, 0 for neither or both. */
-function pullBetween(minus: boolean, plus: boolean): Pull {
+const pullBetween = (minus: boolean, plus: boolean): Pull => {
   if (minus === plus) return 0
   return minus ? -1 : 1
 }
 
 /** The push on both axes after `ms` more milliseconds, each axis pulled its own way. */
-export function pushedPlane(push: PlanePush, pulls: { x: Pull; y: Pull }, ms: number, tuning: KeyPushTuning, multiplier = 1): PlanePush {
+export const pushedPlane = (push: PlanePush, pulls: { x: Pull; y: Pull }, ms: number, tuning: KeyPushTuning, multiplier = 1): PlanePush => {
   return { x: pushedAxis(push.x, pulls.x, ms, tuning, multiplier), y: pushedAxis(push.y, pulls.y, ms, tuning, multiplier) }
 }
 
 /** The same, straight from the keys being held. */
-export function pulledPlane(push: PlanePush, held: ReadonlySet<Direction>, ms: number, tuning: KeyPushTuning, multiplier = 1): PlanePush {
+export const pulledPlane = (push: PlanePush, held: ReadonlySet<Direction>, ms: number, tuning: KeyPushTuning, multiplier = 1): PlanePush => {
   return pushedPlane(push, pullsOf(held), ms, tuning, multiplier)
 }
 
 /** A place with the push added on top: where the aimer is drawn, and where a shot is judged from. */
-export function withPush(point: AimPoint, push: PlanePush): AimPoint {
+export const withPush = (point: AimPoint, push: PlanePush): AimPoint => {
   return { x: point.x + push.x.offset, y: point.y + push.y.offset }
 }

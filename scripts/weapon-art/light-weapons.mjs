@@ -12,7 +12,7 @@ import { setGems, tierBladeEdges, tierTip } from './tier-parts.mjs'
  * A parrying knife: a short blade with a wide, hooked guard for catching blows.
  * Tier: the blade's edges and point; gems in the gold pommel and the guard's middle.
  */
-function parryingKnife(canvas, look) {
+const parryingKnife = (canvas, look) => {
   const f = frame([24, 66], [50, 24])
   canvas.ellipse(...f.at(2), 3, 3, GOLD)
   setGems(canvas, look, [f.at(2)])
@@ -29,7 +29,7 @@ function parryingKnife(canvas, look) {
  * Throwing knives: three small leaf-shaped blades fanned out, with red-wrapped handles.
  * Tier: each blade's edges and point; a gem in each steel pommel ring.
  */
-function throwingKnives(canvas, look) {
+const throwingKnives = (canvas, look) => {
   const knives = [
     [[22, 66], [40, 26]],
     [[30, 68], [48, 28]],
@@ -50,7 +50,7 @@ function throwingKnives(canvas, look) {
  * A hand crossbow: a short wooden stock, a small steel bow across the front and a bolt ready.
  * Tier: the bolt's head and the bow's two tips; a gem where the steel bow meets the stock.
  */
-function handCrossbow(canvas, look) {
+const handCrossbow = (canvas, look) => {
   const f = frame([20, 64], [54, 30])
   // The stock, with a curved grip at the back.
   canvas.polygon(f.points([[0, 4], [36, 3], [38, 0], [36, -3], [0, -4], [-2, 0]]), WOOD)

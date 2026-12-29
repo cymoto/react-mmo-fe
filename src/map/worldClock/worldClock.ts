@@ -55,12 +55,12 @@ import { advancePortInGame } from '../../port/portClock'
  * The game after the map, and then the port town (see port/portClock.ts), have been
  * worked out up to `now`. The port keeps its own clock and dice, so it never changes the map's rolls.
  */
-export function advanceWorld(state: GameState, now: number): GameState {
+export const advanceWorld = (state: GameState, now: number): GameState => {
   return advancePortInGame(advanceMap(state, now), now)
 }
 
 /** The game after the map has been worked out up to `now`. Nothing changes if `now` is before the map's clock. */
-function advanceMap(state: GameState, now: number): GameState {
+const advanceMap = (state: GameState, now: number): GameState => {
   if (now <= state.map.clock) return state
   // The dice start from the game's seed, and the seed they end on is saved,
   // so the next run carries on the same sequence of rolls.
@@ -71,7 +71,7 @@ function advanceMap(state: GameState, now: number): GameState {
 }
 
 /** Walks from event to event, up to and including `now`: time passes up to each event, then the event happens. */
-function runEventsUpTo(start: World, now: number, dice: SeededDice): World {
+const runEventsUpTo = (start: World, now: number, dice: SeededDice): World => {
   let world = start
   for (let next = nextEventTime(world.map); next <= now; next = nextEventTime(world.map)) {
     world = runEventsAt(passTime(world, next), next, dice)
@@ -80,7 +80,7 @@ function runEventsUpTo(start: World, now: number, dice: SeededDice): World {
 }
 
 /** The inbox with a letter for each fight that started while the clock ran (sent when it happened). */
-function withLettersForNewFights(before: GameState, world: World): Inbox {
+const withLettersForNewFights = (before: GameState, world: World): Inbox => {
   const isNew = (fight: Fight) => !before.fights.some((old) => old.id === fight.id)
   return world.fights.filter(isNew).reduce(
     (inbox, fight) =>
@@ -92,12 +92,12 @@ function withLettersForNewFights(before: GameState, world: World): Inbox {
 // --- Finding the next event and passing time ---
 
 /** The next time convoys leave, or the next convoy arrival, road check or end of a village mood if that's sooner. Frozen convoys wait. */
-function nextEventTime(map: WorldMap): number {
+const nextEventTime = (map: WorldMap): number => {
   return Math.min(nextDepartureAfter(map.clock), ...convoyEventTimes(map), ...moodEndTimes(map))
 }
 
 /** When each moving convoy arrives, and when each one still to be checked reaches its halfway point. Frozen convoys are left out. */
-function convoyEventTimes(map: WorldMap): number[] {
+const convoyEventTimes = (map: WorldMap): number[] => {
   const moving = map.convoys.filter((convoy) => !isFrozen(convoy))
   const arrivals = moving.map((convoy) => convoy.arrivesAt)
   const roadChecks = moving.flatMap((convoy) => (convoy.roadCheckAt !== null ? [convoy.roadCheckAt] : []))
@@ -105,22 +105,22 @@ function convoyEventTimes(map: WorldMap): number[] {
 }
 
 /** The first convoy departure (a whole multiple of CONVOY_EVERY_MS) strictly after `time`. */
-function nextDepartureAfter(time: number): number {
+const nextDepartureAfter = (time: number): number => {
   return (Math.floor(time / CONVOY_EVERY_MS) + 1) * CONVOY_EVERY_MS
 }
 
 /** When each village's current mood ends (villages in no mood are left out). */
-function moodEndTimes(map: WorldMap): number[] {
+const moodEndTimes = (map: WorldMap): number[] => {
   return map.villages.flatMap((village) => (village.mood ? [village.mood.endsAt] : []))
 }
 
 /** True when `time` is one of the moments convoys leave (every 30 minutes). */
-function isDepartureTime(time: number): boolean {
+const isDepartureTime = (time: number): boolean => {
   return time % CONVOY_EVERY_MS === 0
 }
 
 /** Every village makes things from the map's clock up to `until`, and the clock moves to `until`. */
-function passTime(world: World, until: number): World {
+const passTime = (world: World, until: number): World => {
   const seconds = (until - world.map.clock) / 1000
   const villages = world.map.villages.map((village) => produce(village, seconds))
   return { ...world, map: { ...world.map, villages, clock: until } }
@@ -133,7 +133,7 @@ function passTime(world: World, until: number): World {
  * moods running out, escorted convoys' halfway checks, convoys arriving, then
  * (if it's time for convoys to leave) each village's convoy time.
  */
-function runEventsAt(world: World, time: number, dice: SeededDice): World {
+const runEventsAt = (world: World, time: number, dice: SeededDice): World => {
   let result: World = { ...world, map: endMoods(world.map, time) }
   for (const convoy of roadChecksDueBy(result.map, time)) result = checkHalfway(result, convoy, time, dice)
   for (const convoy of convoysArrivedBy(result.map, time)) result = convoyArrives(result, convoy, dice)
@@ -144,7 +144,7 @@ function runEventsAt(world: World, time: number, dice: SeededDice): World {
 }
 
 /** Every village mood whose time is up ends, with a line of news. */
-function endMoods(map: WorldMap, time: number): WorldMap {
+const endMoods = (map: WorldMap, time: number): WorldMap => {
   let result = map
   for (const village of map.villages.filter((v) => moodIsOver(v, time))) {
     result = addMapLog(replaceVillage(result, { ...village, mood: null }), moodEndLine(village, village.mood!.kind))

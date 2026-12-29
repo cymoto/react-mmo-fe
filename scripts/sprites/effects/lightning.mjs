@@ -14,7 +14,7 @@ const MIDDLE = 16
 /** How many corners the zigzag has across the frame. */
 const CORNERS = 7
 
-export function draw(canvas, frame) {
+export const draw = (canvas, frame) => {
   const points = zigzag(frame)
   // The glow first (a pixel above and below the line), then the core on top.
   for (let i = 1; i < points.length; i++) {
@@ -27,7 +27,7 @@ export function draw(canvas, frame) {
 }
 
 /** The corners of the bolt: evenly across, each a fixed "random" height above or below the middle. */
-function zigzag(frame) {
+const zigzag = (frame) => {
   return Array.from({ length: CORNERS + 1 }, (_, i) => {
     const x = Math.round((i * (32 - 1)) / CORNERS)
     const edge = i === 0 || i === CORNERS
@@ -37,7 +37,7 @@ function zigzag(frame) {
 }
 
 /** A short fork off one corner. */
-function branch(canvas, points, frame) {
+const branch = (canvas, points, frame) => {
   const [x, y] = points[2 + (frame % 4)]
   const down = noise(frame + 99) > 0.5 ? 1 : -1
   thinLine(canvas, [x, y], [x + 4, y + down * 5], '#bae6fd')

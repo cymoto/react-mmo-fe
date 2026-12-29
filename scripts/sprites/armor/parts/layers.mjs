@@ -17,7 +17,7 @@ import { SHADOW } from '../../../pixel-canvas.mjs'
  * Draws an armor's parts in the body's order. `parts` holds one function per part;
  * any part can be left out (robes have no separate legs, for example).
  */
-export function drawInBodyOrder(pose, parts) {
+export const drawInBodyOrder = (pose, parts) => {
   parts.backLeg?.()
   parts.backArm?.()
   parts.chest?.()
@@ -28,12 +28,12 @@ export function drawInBodyOrder(pose, parts) {
 }
 
 /** The colours one armor uses (the same ones as its still picture in scripts/draw-armor-art.mjs). */
-export function look(main, trim, { eyes = '#e8f4ff', gem = '#5eead4', steel = main } = {}) {
+export const look = (main, trim, { eyes = '#e8f4ff', gem = '#5eead4', steel = main } = {}) => {
   return { main: material(main), trim: material(trim), steel: material(steel), eyes, gem: material(gem) }
 }
 
 /** A flat near-black "material" for the dark inside of hoods and visors. */
-export function darkInside(edge = SHADOW) {
+export const darkInside = (edge = SHADOW) => {
   return { base: SHADOW, light: SHADOW, shade: SHADOW, edge }
 }
 
@@ -41,7 +41,7 @@ export function darkInside(edge = SHADOW) {
  * Darkens every other 2 x 2 block of the pixels painted in one of `mats`'
  * colours, so chain mail looks like rings. Other parts (a steel helmet, a belt) are left alone.
  */
-export function ringPattern(canvas, mats) {
+export const ringPattern = (canvas, mats) => {
   const mail = new Set(mats.flatMap((mat) => [mat.light, mat.base, mat.shade]))
   for (let y = 0; y < canvas.height; y++) {
     for (let x = 0; x < canvas.width; x++) {

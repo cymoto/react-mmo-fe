@@ -20,7 +20,7 @@ import type { BattleUnit } from '../units'
  * scene shows it. Casting on yourself makes you the scene's target too.
  * `power` multiplies a damage spell's damage (how well the casting game went, see castAttempt.ts); enemies leave it at 1.
  */
-export function castOnTarget(battle: Battle, caster: BattleUnit, spell: SpellId, target: BattleUnit, dice: SeededDice, power = 1): Battle {
+export const castOnTarget = (battle: Battle, caster: BattleUnit, spell: SpellId, target: BattleUnit, dice: SeededDice, power = 1): Battle => {
   const result = castOn(caster, spell, target, dice, power)
   // The caster first, then the target: when they're the same unit, the target's copy is the one kept.
   const cast = addLog(replaceUnit(replaceUnit(battle, result.caster), result.target), result.line)

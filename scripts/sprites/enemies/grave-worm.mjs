@@ -31,7 +31,7 @@ const SEGMENTS = 7
  * - mouth: 0 for shut up to 1 for wide open.
  * - bite: true on the frame the mouth snaps shut.
  */
-function worm(head, bow, mouth = 0.2, bite = false) {
+const worm = (head, bow, mouth = 0.2, bite = false) => {
   return { head, bow, mouth, bite }
 }
 
@@ -55,7 +55,7 @@ const STRIKE = [
 
 export const rows = { idle: IDLE, attack: STRIKE }
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   canvas.ellipse(BASE[0], 44, 14, 4, DIRT)
   body(canvas, pose)
   wormHead(canvas, pose)
@@ -69,7 +69,7 @@ export function draw(canvas, pose) {
  * The body: round segments along a curve from the ground to the head, each a
  * little thinner than the last. Each one's dark rim shows where the segments meet.
  */
-function body(canvas, pose) {
+const body = (canvas, pose) => {
   for (let i = 0; i < SEGMENTS; i++) {
     const [x, y] = curvePoint(BASE, pose.bow, pose.head, i / SEGMENTS)
     const size = 5.5 - i * 0.25
@@ -82,13 +82,13 @@ function body(canvas, pose) {
  * A point partway (t from 0 to 1) along a smooth curve from `start` to `end`
  * that bends toward `bow` (a quadratic Bézier curve, the kind drawing apps use).
  */
-function curvePoint(start, bow, end, t) {
+const curvePoint = (start, bow, end, t) => {
   const mix = (a, b, c) => (1 - t) ** 2 * a + 2 * (1 - t) * t * b + t ** 2 * c
   return [mix(start[0], bow[0], end[0]), mix(start[1], bow[1], end[1])]
 }
 
 /** The head: a round end with a ring-shaped mouth on its front, open as wide as the pose says. */
-function wormHead(canvas, { head: [x, y], mouth }) {
+const wormHead = (canvas, { head: [x, y], mouth }) => {
   canvas.ellipse(x, y, 4.5, 4.5, SKIN)
   const [mx, my] = [x + 3, y]
   const open = 1.2 + mouth * 2
@@ -102,7 +102,7 @@ function wormHead(canvas, { head: [x, y], mouth }) {
 }
 
 /** Clods of dirt and a white snap flash where the mouth shuts. */
-function dirtSpray(canvas, [x, y]) {
+const dirtSpray = (canvas, [x, y]) => {
   canvas.dots([[x + 9, y - 3], [x + 8, y - 4], [x + 9, y + 3], [x + 8, y + 4]], '#ffffff')
   for (const [dx, dy] of [[-14, 12], [-10, 9], [-4, 14], [6, 15], [2, 11]]) canvas.ellipse(x + dx, y + dy, 1, 1, DIRT, { edge: false })
 }

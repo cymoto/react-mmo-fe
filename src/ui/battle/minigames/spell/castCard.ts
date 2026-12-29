@@ -31,19 +31,19 @@ export interface CastStage {
 const CORNER: Tile = { x: 0, y: 0 }
 
 /** The card's line-up for a pending cast: the spell's target, or everyone an aimed spell would hit. */
-export function castStage(battle: Battle, cast: PendingCast): CastStage {
+export const castStage = (battle: Battle, cast: PendingCast): CastStage => {
   const caster = findUnit(battle, cast.unit)
   return cast.at ? aimedCastStage(battle, cast, caster, cast.at) : unitCastStage(battle, cast, caster)
 }
 
 /** A spell aimed at a tile (Fireball, Lightning Bolt): everyone it would hit, over the first one's ground (or the tile's). */
-function aimedCastStage(battle: Battle, cast: PendingCast, caster: BattleUnit | undefined, at: Tile): CastStage {
+const aimedCastStage = (battle: Battle, cast: PendingCast, caster: BattleUnit | undefined, at: Tile): CastStage => {
   const hit = caster ? victims(battle, caster, cast.spell, at) : []
   return { caster, targets: hit, terrain: terrainAt(battle.map, hit[0]?.tile ?? at) }
 }
 
 /** A spell cast on one unit: that unit on the right (nobody, cast on yourself), over its ground (or the caster's). */
-function unitCastStage(battle: Battle, cast: PendingCast, caster: BattleUnit | undefined): CastStage {
+const unitCastStage = (battle: Battle, cast: PendingCast, caster: BattleUnit | undefined): CastStage => {
   const target = cast.target ? findUnit(battle, cast.target) : undefined
   const onSelf = !target || target.id === cast.unit
   const groundUnit = target ?? caster
@@ -51,7 +51,7 @@ function unitCastStage(battle: Battle, cast: PendingCast, caster: BattleUnit | u
 }
 
 /** The card's title, like "Mira casts Fireball". */
-export function castTitle(caster: BattleUnit, spell: SpellId): string {
+export const castTitle = (caster: BattleUnit, spell: SpellId): string => {
   return `${caster.name} casts ${SPELLS[spell].name}`
 }
 
@@ -66,17 +66,17 @@ export type CastPhase =
   | { kind: 'result'; attempt: CastAttempt; judgement: CastJudgement }
 
 /** How the cast went, once the game is over (null while it's still being played). */
-export function castJudgementOf(phase: CastPhase): CastJudgement | null {
+export const castJudgementOf = (phase: CastPhase): CastJudgement | null => {
   return phase.kind === 'result' ? phase.judgement : null
 }
 
 /** The attempt to send, once the game is over (null while it's still being played). */
-export function castAttemptOf(phase: CastPhase): CastAttempt | null {
+export const castAttemptOf = (phase: CastPhase): CastAttempt | null => {
   return phase.kind === 'result' ? phase.attempt : null
 }
 
 /** The attempt when the typing went wrong (a wrong letter) or took too long: the hand never got stopped. */
-export function typingFailed(typingSeconds: number, mistyped: boolean): CastAttempt {
+export const typingFailed = (typingSeconds: number, mistyped: boolean): CastAttempt => {
   return { typingSeconds, timerMiss: RAN_OUT_MISS, mistyped }
 }
 
@@ -84,22 +84,22 @@ export function typingFailed(typingSeconds: number, mistyped: boolean): CastAtte
 export const RAN_OUT_MISS = 0.5
 
 /** The attempt once the hand is stopped (or ran out, with a miss of RAN_OUT_MISS). */
-export function stoppedTimer(typingSeconds: number, timerMiss: number): CastAttempt {
+export const stoppedTimer = (typingSeconds: number, timerMiss: number): CastAttempt => {
   return { typingSeconds, timerMiss, mistyped: false }
 }
 
 /** What the card says when the cast is done: "Power ×1.18", or "Fizzled!". */
-export function castResultText(judgement: CastJudgement): string {
+export const castResultText = (judgement: CastJudgement): string => {
   return judgement.fizzled ? 'Fizzled!' : `Power ×${judgement.power.toFixed(2)}`
 }
 
 /** True for a move that goes through the casting game first: any spell. A normal attack and miracles don't. */
-export function needsCastingGame(move: 'attack' | SpellId): move is SpellId {
+export const needsCastingGame = (move: 'attack' | SpellId): move is SpellId => {
   return move !== 'attack' && SPELLS[move].school === 'spell'
 }
 
 /** The command that casts the pending spell, with how the casting game went (the quest and player are filled in when it's sent). */
-export function castActionFor(cast: PendingCast, attempt: CastAttempt): Record<string, unknown> {
+export const castActionFor = (cast: PendingCast, attempt: CastAttempt): Record<string, unknown> => {
   const { unit, spell, target, at } = cast
   return at ? { type: 'castSpellAt', unit, spell, at, attempt } : { type: 'castSpell', unit, spell, target, attempt }
 }

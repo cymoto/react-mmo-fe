@@ -23,7 +23,7 @@ import type { BattleControls } from '../../controls/useBattleControls'
 import { useCastingGame } from './useCastingGame'
 import './castCard.css'
 
-export function CastCard({ battle, cast, controls }: { battle: Battle; cast: PendingCast; controls: BattleControls }) {
+export const CastCard = ({ battle, cast, controls }: { battle: Battle; cast: PendingCast; controls: BattleControls }) => {
   // The words are worked out once, when the card appears (the rules work out the same ones from the same battle).
   const [words] = useState(() => incantationFor(battle, cast.unit, cast.spell))
   const game = useCastingGame(words, controls.finishCast)

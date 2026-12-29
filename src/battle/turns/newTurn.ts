@@ -18,28 +18,28 @@ import { isStructure } from '../board/structures'
 import type { BattleUnit } from '../units'
 
 /** MP comes back each turn: half the adventurer's resistance (Wisdom), rounded down. */
-export function mpRegen(unit: BattleUnit): number {
+export const mpRegen = (unit: BattleUnit): number => {
   return Math.floor(unit.resistance / 2)
 }
 
 /** A new turn: everyone can move and act again, gets some MP back, Barriers, Haste, Determination and slow wear down by a turn, old ice melts, and poison bites. */
-export function startPlayerTurn(battle: Battle): Battle {
+export const startPlayerTurn = (battle: Battle): Battle => {
   const turn = battle.turn + 1
   const units = wearDownEffects(battle.units).map((unit) => (isReadiedEachTurn(unit) ? readyForNewTurn(unit) : unit))
   return poisonTick(addLog(meltIce({ ...battle, units, turn }), `Turn ${turn}.`), 'party')
 }
 
 /** Every unit's turn-counted effects one turn closer to wearing off: Barrier, Haste, Determination and slow. */
-function wearDownEffects(units: BattleUnit[]): BattleUnit[] {
+const wearDownEffects = (units: BattleUnit[]): BattleUnit[] => {
   return wearDownSlow(wearDownDetermination(wearDownHaste(wearDownBarriers(units))))
 }
 
 /** True for the units the player moves: adventurers and troops, not the enemies, and not a cart or door (they never act). */
-function isReadiedEachTurn(unit: BattleUnit): boolean {
+const isReadiedEachTurn = (unit: BattleUnit): boolean => {
   return unit.side === 'party' && !isStructure(unit)
 }
 
 /** An adventurer at the start of your turn: can walk and act again, with some MP back (never above their most). */
-function readyForNewTurn(unit: BattleUnit): BattleUnit {
+const readyForNewTurn = (unit: BattleUnit): BattleUnit => {
   return { ...unit, moved: false, acted: false, movedFrom: null, mp: Math.min(unit.maxMp, unit.mp + mpRegen(unit)) }
 }

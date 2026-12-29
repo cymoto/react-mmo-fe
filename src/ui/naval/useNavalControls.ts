@@ -80,7 +80,7 @@ export interface NavalControls {
   keys: NavalKeyControls
 }
 
-export function useNavalControls(battle: NavalBattle, send: (command: NavalCommand) => NavalBattle | null): NavalControls {
+export const useNavalControls = (battle: NavalBattle, send: (command: NavalCommand) => NavalBattle | null): NavalControls => {
   const [mode, setMode] = useState<NavalMode>(idleMode)
   // The gold arrow: the course the picked ship would sail, starting on its tile.
   const [arrow, setArrow] = useState<Tile[]>([])
@@ -213,20 +213,20 @@ export function useNavalControls(battle: NavalBattle, send: (command: NavalComma
 }
 
 /** After a sail: the popup beside the ship, or nobody picked if it's gone (or the battle ended). */
-function menuOrIdle(battle: NavalBattle, shipId: string): NavalMode {
+const menuOrIdle = (battle: NavalBattle, shipId: string): NavalMode => {
   const ship = findShip(battle, shipId)
   return ship && !battle.result ? actingMode(battle, ship) : idleMode()
 }
 
 /** The broadside band to shade: the side being aimed, or the side of the popup line the cursor is on. */
-function bandFor(mode: NavalMode, mine: Ship | undefined, lines: ShipMenuLine[]): NavalControls['band'] {
+const bandFor = (mode: NavalMode, mine: Ship | undefined, lines: ShipMenuLine[]): NavalControls['band'] => {
   if (!mine) return null
   const id = mode.kind === 'targeting' ? mode.order : mode.kind === 'acting' ? lines[mode.line]?.id : undefined
   return id === 'port' || id === 'starboard' ? { ship: mine, side: id } : null
 }
 
 /** Where the teal outline goes: the cursor's tile with nobody picked, the target being picked, and nowhere else (or while it's hidden). */
-function outlineTile(mode: NavalMode, cursor: SeaCursor, aimedAt: Ship | undefined): Tile | null {
+const outlineTile = (mode: NavalMode, cursor: SeaCursor, aimedAt: Ship | undefined): Tile | null => {
   if (!cursor.shown) return null
   if (mode.kind === 'targeting') return aimedAt?.tile ?? null
   return mode.kind === 'idle' ? cursor.tile : null
@@ -237,7 +237,7 @@ function outlineTile(mode: NavalMode, cursor: SeaCursor, aimedAt: Ship | undefin
  * happened: the boarding's end, and the rest of the enemy turn if it was theirs. Those events
  * come from the deck's commands, not from an order sent here, so they're picked up this way.
  */
-function usePlaybackWhenBoardingEnds(battle: NavalBattle, setPlaying: (events: NavalEvent[]) => void): void {
+const usePlaybackWhenBoardingEnds = (battle: NavalBattle, setPlaying: (events: NavalEvent[]) => void): void => {
   // useRef keeps a value between draws without causing a new draw: here, whether a boarding was on last time.
   const wasBoarding = useRef(Boolean(battle.boarding))
   // useEffect runs after React has drawn, each time the battle changes.

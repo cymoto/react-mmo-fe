@@ -51,34 +51,34 @@ export const STAT_INFO: Record<StatName, StatInfo> = {
 }
 
 /** True if the text is one of the six stats. Actions come in as plain data, so the rules check. */
-export function isStatName(name: string): name is StatName {
+export const isStatName = (name: string): name is StatName => {
   return (STAT_NAMES as readonly string[]).includes(name)
 }
 
 /** All six stats added together. Used to tell how good a recruit is. */
-export function statTotal(stats: Stats): number {
+export const statTotal = (stats: Stats): number => {
   return STAT_NAMES.reduce((total, name) => total + stats[name], 0)
 }
 
 /** The stats with a bonus (like a quest's changes) added to each, never below 0. A stat the bonus leaves out stays as it is. */
-export function withStatBonus(stats: Stats, bonus: Partial<Stats>): Stats {
+export const withStatBonus = (stats: Stats, bonus: Partial<Stats>): Stats => {
   const result = { ...stats }
   for (const name of STAT_NAMES) result[name] = Math.max(0, stats[name] + (bonus[name] ?? 0))
   return result
 }
 
 /** Most damage an adventurer can take: 10, plus 3 per Toughness, 1 per Strength and 5 per level. */
-export function maxHp(stats: Stats, level: number): number {
+export const maxHp = (stats: Stats, level: number): number => {
   return HP_BASE + HP_PER_TOUGHNESS * stats.toughness + HP_PER_STRENGTH * stats.strength + HP_PER_LEVEL * level
 }
 
 /** MP pays for spells: 2 per Intelligence plus 1 per Wisdom. */
-export function maxMp(stats: Stats): number {
+export const maxMp = (stats: Stats): number => {
   return MP_PER_INTELLIGENCE * stats.intelligence + MP_PER_WISDOM * stats.wisdom
 }
 
 /** Divinity pays for miracles: 2 per Faith. */
-export function maxDivinity(stats: Stats): number {
+export const maxDivinity = (stats: Stats): number => {
   return DIVINITY_PER_FAITH * stats.faith
 }
 
@@ -86,12 +86,12 @@ export function maxDivinity(stats: Stats): number {
  * True if every stat in the needs is at least as high as it asks.
  * Used by both the armory (can they equip it?) and the spellbook (can they learn it?).
  */
-export function meetsStatNeeds(stats: Stats, needs: StatNeeds): boolean {
+export const meetsStatNeeds = (stats: Stats, needs: StatNeeds): boolean => {
   return neededStats(needs).every(([stat, lowest]) => stats[stat] >= lowest)
 }
 
 /** Lowest stats in words, like "Intelligence 3, Agility 2" (the stores and the Info tab use it). */
-export function describeStatNeeds(needs: StatNeeds): string {
+export const describeStatNeeds = (needs: StatNeeds): string => {
   return neededStats(needs)
     .map(([stat, lowest]) => `${STAT_INFO[stat].label} ${lowest}`)
     .join(', ')
@@ -101,6 +101,6 @@ export function describeStatNeeds(needs: StatNeeds): string {
  * The needs as a list of [stat, lowest value] pairs, in the order they were written.
  * (Object.entries loses the key types, so this one cast lives here instead of in every caller.)
  */
-function neededStats(needs: StatNeeds): [StatName, number][] {
+const neededStats = (needs: StatNeeds): [StatName, number][] => {
   return Object.entries(needs) as [StatName, number][]
 }

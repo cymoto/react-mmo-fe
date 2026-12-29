@@ -24,7 +24,7 @@ import { enemyUnit } from '../enemies/enemyUnits'
 import { isAlive, type BattleUnit } from '../units'
 
 /** The summoner's ability if it has the summon one and raises a real enemy kind, else null (saves are plain data, so it checks). */
-function summonAbilityOf(unit: BattleUnit): SummonAbility | null {
+const summonAbilityOf = (unit: BattleUnit): SummonAbility | null => {
   const ability = unit.ability
   return ability?.kind === 'summon' && isEnemyKind(ability.summons) ? ability : null
 }
@@ -33,7 +33,7 @@ function summonAbilityOf(unit: BattleUnit): SummonAbility | null {
  * The tiles a thrall could rise on around the summoner: every open tile within its
  * reach, nearest first (on a tie, top row first, then left to right). Empty for anyone without the summon.
  */
-export function summonTiles(battle: Battle, summoner: BattleUnit): Tile[] {
+export const summonTiles = (battle: Battle, summoner: BattleUnit): Tile[] => {
   const ability = summonAbilityOf(summoner)
   if (!ability) return []
   const inReach = everyTile(battle.map).filter((tile) => isWithinReach(summoner.tile, tile, ability.reach))
@@ -43,13 +43,13 @@ export function summonTiles(battle: Battle, summoner: BattleUnit): Tile[] {
 }
 
 /** True for a tile 1 to `reach` steps from the summoner (never its own tile). */
-function isWithinReach(from: Tile, tile: Tile, reach: number): boolean {
+const isWithinReach = (from: Tile, tile: Tile, reach: number): boolean => {
   const steps = distance(from, tile)
   return steps >= 1 && steps <= reach
 }
 
 /** True if a thrall could stand here: no mountain, lake, ice or wall, and nobody (or nothing) standing on it. */
-function isOpen(battle: Battle, tile: Tile): boolean {
+const isOpen = (battle: Battle, tile: Tile): boolean => {
   return !isBlocked(battle.map, tile) && !unitAt(battle, tile)
 }
 
@@ -58,7 +58,7 @@ function isOpen(battle: Battle, tile: Tile): boolean {
  * no more than the cap leaves room for and the open tiles around it allow.
  * Gives the battle back unchanged when none rise (or it can't summon, or it has fallen).
  */
-export function raiseThralls(battle: Battle, summonerId: string): Battle {
+export const raiseThralls = (battle: Battle, summonerId: string): Battle => {
   const summoner = findUnit(battle, summonerId)!
   const ability = summonAbilityOf(summoner)
   if (!ability || !isAlive(summoner)) return battle
@@ -69,13 +69,13 @@ export function raiseThralls(battle: Battle, summonerId: string): Battle {
 }
 
 /** How many it may raise this turn: its number per turn, or fewer if the cap on standing thralls is near. */
-function howManyToRaise(battle: Battle, summoner: BattleUnit, ability: SummonAbility): number {
+const howManyToRaise = (battle: Battle, summoner: BattleUnit, ability: SummonAbility): number => {
   const standing = livingUnits(battle, summoner.side).filter((unit) => unit.kind === ability.summons).length
   return Math.max(0, Math.min(ability.perTurn, ability.maxLiving - standing))
 }
 
 /** One new thrall on its tile, at the ability's challenge rating, with an id no other unit has. */
-function risenUnit(battle: Battle, ability: SummonAbility, tile: Tile, index: number): BattleUnit {
+const risenUnit = (battle: Battle, ability: SummonAbility, tile: Tile, index: number): BattleUnit => {
   return enemyUnit(ability.summons, risenId(battle, ability.summons, index), tile, ability.challengeRating)
 }
 
@@ -83,14 +83,14 @@ function risenUnit(battle: Battle, ability: SummonAbility, tile: Tile, index: nu
  * An id for the next risen unit, like "thrall-risen-3": one more than the number raised so far
  * (fallen ones stay in the battle, so the count only grows and ids never repeat).
  */
-function risenId(battle: Battle, kind: string, index: number): string {
+const risenId = (battle: Battle, kind: string, index: number): string => {
   const prefix = `${kind}-risen-`
   const raisedSoFar = battle.units.filter((unit) => unit.id.startsWith(prefix)).length
   return `${prefix}${raisedSoFar + index + 1}`
 }
 
 /** "Lich of Ehramast raises 2 thralls from the ground!" (or "a thrall" for one). */
-function raiseLine(summoner: BattleUnit, ability: SummonAbility, count: number): string {
+const raiseLine = (summoner: BattleUnit, ability: SummonAbility, count: number): string => {
   const what = count === 1 ? `a ${ability.summons}` : `${count} ${ability.summons}s`
   return `${summoner.name} raises ${what} from the ground!`
 }

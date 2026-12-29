@@ -24,7 +24,7 @@ export const forHeroes = true
 // The same colours as its still picture (scripts/draw-armor-art.mjs).
 const LOOK = look('#5a48b0', '#e2b848', { eyes: '#f8d848', gem: '#c084fc' })
 
-export function draw(canvas, pose, row, options = {}) {
+export const draw = (canvas, pose, row, options = {}) => {
   const { headCover = true } = options
   const look = robeLookIn(LOOK, tierOf(options))
   drawRobe(canvas, pose, look, { head: (c, at) => hood(c, at, look), headCover, openHead: (c, at) => collar(c, at, look) })

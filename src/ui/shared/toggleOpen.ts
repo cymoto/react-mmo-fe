@@ -5,6 +5,6 @@
  */
 
 /** Clicking what's already open closes it (null); clicking anything else opens that instead. */
-export function toggleOpen(openId: string | null, clicked: string): string | null {
+export const toggleOpen = (openId: string | null, clicked: string): string | null => {
   return clicked === openId ? null : clicked
 }

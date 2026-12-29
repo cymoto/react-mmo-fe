@@ -72,7 +72,7 @@ describe('finding and replacing villages', () => {
 // The small map helpers the world clock and fights use: naming a village in news,
 // sending troops home, and finding, changing and removing convoys on the road.
 /** A new map with two convoys on the road, "c1" from v1 and "c2" from v2. */
-function mapWithTwoConvoys(): WorldMap {
+const mapWithTwoConvoys = (): WorldMap => {
   const map = newWorldMap(new SeededDice(1), 0)
   const [first, second] = map.villages
   return { ...map, convoys: [newConvoy('c1', first, emptyResources(), 0), newConvoy('c2', second, emptyResources(), 0)] }

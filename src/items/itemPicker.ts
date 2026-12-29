@@ -34,7 +34,7 @@ export interface ItemOffer {
 }
 
 /** The picker's row for one item (see ItemOffer). */
-export function itemOffer(state: GameState, hero: Adventurer, item: ItemId): ItemOffer {
+export const itemOffer = (state: GameState, hero: Adventurer, item: ItemId): ItemOffer => {
   const away = whyCantChangeItems(state, hero)
   const spare = countOf(state.itemStash, item)
   const carrying = carryingCount(hero, item)

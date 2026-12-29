@@ -54,7 +54,7 @@ export const GLYPH_HEIGHT = 5
 const GAP = 1
 
 /** How wide a line of text is, in pixels, at a scale. */
-export function textWidth(text, scale) {
+export const textWidth = (text, scale) => {
   return text.length * (GLYPH_WIDTH + GAP) * scale - GAP * scale
 }
 
@@ -62,7 +62,7 @@ export function textWidth(text, scale) {
  * Writes text onto a grid of colours with its top-left at (x, y).
  * Each font pixel becomes a scale x scale square. Unknown letters are left blank.
  */
-export function drawText(grid, text, x, y, scale, color) {
+export const drawText = (grid, text, x, y, scale, color) => {
   ;[...text.toUpperCase()].forEach((letter, i) => {
     const glyph = GLYPHS[letter] ?? GLYPHS[' ']
     const left = x + i * (GLYPH_WIDTH + GAP) * scale
@@ -71,11 +71,11 @@ export function drawText(grid, text, x, y, scale, color) {
 }
 
 /** Fills a width x height box of the grid with its top-left at (x, y). Anything off the grid is skipped. */
-export function fillBox(grid, x, y, width, height, color) {
+export const fillBox = (grid, x, y, width, height, color) => {
   for (let dy = 0; dy < height; dy++) for (let dx = 0; dx < width; dx++) if (grid[y + dy]?.[x + dx] !== undefined) grid[y + dy][x + dx] = color
 }
 
 /** Fills a size x size square of the grid. */
-export function fillSquare(grid, x, y, size, color) {
+export const fillSquare = (grid, x, y, size, color) => {
   fillBox(grid, x, y, size, size, color)
 }

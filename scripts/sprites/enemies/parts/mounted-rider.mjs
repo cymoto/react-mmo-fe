@@ -10,7 +10,7 @@ const SOCKET = material('#1b1f2a')
 const EYE_GLOW = '#f87171'
 
 /** A small skull facing right: a round head, two dark eye holes with a red glow, and teeth. */
-export function drawSmallSkull(canvas, [hx, hy], bone) {
+export const drawSmallSkull = (canvas, [hx, hy], bone) => {
   canvas.ellipse(hx, hy, 5, 4.6, bone)
   canvas.rect(hx + 1, hy - 1, hx + 2, hy, SOCKET, { edge: false })
   canvas.rect(hx - 2, hy - 1, hx - 1, hy, SOCKET, { edge: false })

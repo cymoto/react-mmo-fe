@@ -47,7 +47,7 @@ const CHARGE = [
 
 export const rows = { idle: IDLE, attack: CHARGE }
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   const seat = saddle(pose.horse)
   const hand = [seat[0] + pose.hand[0], seat[1] + pose.hand[1]]
   tatteredCape(canvas, [[seat[0] - 3, seat[1] - 12], [seat[0] + 2, seat[1] - 12]], seat[1] + 2, 8)
@@ -58,7 +58,7 @@ export function draw(canvas, pose) {
 }
 
 /** The knight in the saddle: a plated leg down the horse's side, the breastplate, the far-arm shield, the helm and a shoulder plate. */
-function ridingKnight(canvas, [sx, sy]) {
+const ridingKnight = (canvas, [sx, sy]) => {
   canvas.line([sx + 1, sy], [sx + 6, sy + 3], 3.5, PLATE)
   canvas.line([sx + 6, sy + 3], [sx + 5, sy + 10], 3, DARK_PLATE)
   canvas.rect(sx + 4, sy + 9, sx + 8, sy + 10, DARK_PLATE)
@@ -69,7 +69,7 @@ function ridingKnight(canvas, [sx, sy]) {
 }
 
 /** The near arm from the shoulder to the lance: a plated upper arm and a bony forearm. */
-function ridingHand(canvas, hand) {
+const ridingHand = (canvas, hand) => {
   canvas.ellipse(hand[0], hand[1], 1.6, 1.6, DARK_PLATE, { edge: false })
 }
 
@@ -78,7 +78,7 @@ function ridingHand(canvas, hand) {
  * hand, and a steel point at the front end. It's cut short so it never
  * leaves the frame, and the point is always drawn at the end it reaches.
  */
-function lance(canvas, hand, pose) {
+const lance = (canvas, hand, pose) => {
   const dir = unit(pose.dir)
   const front = Math.min(LANCE_FRONT, reachInFrame(hand, dir))
   const along = (t) => [hand[0] + dir[0] * t, hand[1] + dir[1] * t]
@@ -95,7 +95,7 @@ function lance(canvas, hand, pose) {
 }
 
 /** How far from the hand a line in direction `dir` can go before it leaves the frame (keeping a pixel for the outline). */
-function reachInFrame([x, y], [dx, dy]) {
+const reachInFrame = ([x, y], [dx, dy]) => {
   const limits = []
   if (dx > 0) limits.push((FRAME - 2 - x) / dx)
   if (dx < 0) limits.push((1 - x) / dx)
@@ -105,6 +105,6 @@ function reachInFrame([x, y], [dx, dy]) {
 }
 
 /** A little white star where the lance point strikes. */
-function strikeSpark(canvas, [x, y]) {
+const strikeSpark = (canvas, [x, y]) => {
   canvas.dots([[x - 1, y - 3], [x - 2, y + 3], [x - 3, y - 1], [x - 3, y + 1], [x, y - 2], [x, y + 2]], '#ffffff')
 }

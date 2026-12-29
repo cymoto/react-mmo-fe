@@ -3,7 +3,7 @@ import { makeTestBattle, makeTestShip } from '../../../naval/tests/testNaval'
 import { firstUsableLine, lineAfterStep, shipMenuLines, type ShipMenuLine } from '../shipMenu'
 
 /** The line with this id. */
-function line(lines: ShipMenuLine[], id: string): ShipMenuLine {
+const line = (lines: ShipMenuLine[], id: string): ShipMenuLine => {
   return lines.find((each) => each.id === id)!
 }
 

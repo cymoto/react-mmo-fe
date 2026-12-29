@@ -44,7 +44,7 @@ export interface Adventurer {
  * A fresh level 1 adventurer with these stats and this look: no experience,
  * no points, no gear, no deity, no spells and no items yet. The inn uses it for new recruits.
  */
-export function newAdventurer(id: string, name: string, stats: Stats, look: HeroLook): Adventurer {
+export const newAdventurer = (id: string, name: string, stats: Stats, look: HeroLook): Adventurer => {
   return {
     id,
     name,
@@ -65,17 +65,17 @@ export function newAdventurer(id: string, name: string, stats: Stats, look: Hero
 }
 
 /** Finds an adventurer by id in a list, or undefined if it isn't there. */
-export function findAdventurer(list: readonly Adventurer[], id: string): Adventurer | undefined {
+export const findAdventurer = (list: readonly Adventurer[], id: string): Adventurer | undefined => {
   return list.find((adventurer) => adventurer.id === id)
 }
 
 /** The list without the adventurer that has this id. */
-export function withoutAdventurer(list: readonly Adventurer[], id: string): Adventurer[] {
+export const withoutAdventurer = (list: readonly Adventurer[], id: string): Adventurer[] => {
   return list.filter((adventurer) => adventurer.id !== id)
 }
 
 /** The list with one adventurer swapped for a changed copy (matched by id). */
-export function replaceAdventurer(list: readonly Adventurer[], changed: Adventurer): Adventurer[] {
+export const replaceAdventurer = (list: readonly Adventurer[], changed: Adventurer): Adventurer[] => {
   return list.map((adventurer) => (adventurer.id === changed.id ? changed : adventurer))
 }
 
@@ -83,6 +83,6 @@ export function replaceAdventurer(list: readonly Adventurer[], changed: Adventur
  * The game with one adventurer on the roster swapped for a changed copy (matched by id).
  * Most rules end with this: work out the changed adventurer, then save them back.
  */
-export function saveAdventurer(state: GameState, changed: Adventurer): GameState {
+export const saveAdventurer = (state: GameState, changed: Adventurer): GameState => {
   return { ...state, adventurers: replaceAdventurer(state.adventurers, changed) }
 }

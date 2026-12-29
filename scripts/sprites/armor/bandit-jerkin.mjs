@@ -21,7 +21,7 @@ const SLEEVES = material('#7a8088')
 const TROUSERS = material('#3e3a44')
 const ROPE = material('#c8a86a')
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   drawSuit(canvas, pose, LOOK, {
     head: (c, at) => bandanaHead(c, at, BANDANA),
     chestDetails: patchesAndRope,
@@ -33,7 +33,7 @@ export function draw(canvas, pose) {
 }
 
 /** Two patches of other cloth stitched onto the leather, then a rope belt. */
-function patchesAndRope(canvas, pose) {
+const patchesAndRope = (canvas, pose) => {
   const b = pose.bob
   canvas.rect(19, 24 + b, 21, 26 + b, material('#6a7a4a'), { edge: false })
   canvas.rect(25, 28 + b, 27, 30 + b, material('#8a4a3a'), { edge: false })

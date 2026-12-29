@@ -42,7 +42,7 @@ const UPGRADES: Record<number, UpgradeStep> = {
 }
 
 /** If the data is an older save, fills in what newer versions added, one version at a time. Anything else passes through. */
-export function upgradeOldSave(data: unknown): unknown {
+export const upgradeOldSave = (data: unknown): unknown => {
   let upgraded = data
   while (hasUpgradeFrom(upgraded)) {
     upgraded = UPGRADES[upgraded.version](upgraded)
@@ -51,6 +51,6 @@ export function upgradeOldSave(data: unknown): unknown {
 }
 
 /** True when the data is a save whose version has an upgrade to the next one. */
-function hasUpgradeFrom(data: unknown): data is SaveData & { version: number } {
+const hasUpgradeFrom = (data: unknown): data is SaveData & { version: number } => {
   return isRecord(data) && typeof data.version === 'number' && UPGRADES[data.version] !== undefined
 }

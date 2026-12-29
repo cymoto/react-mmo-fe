@@ -16,7 +16,7 @@ const STREAKS = [
   [[21, 6], [11, 22]],
 ]
 
-export function draw(canvas, frame) {
+export const draw = (canvas, frame) => {
   if (frame === 3) return drops(canvas)
   const reach = frame === 0 ? 0.5 : 1
   const color = frame === 2 ? '#dc2626' : '#ffffff'
@@ -28,6 +28,6 @@ export function draw(canvas, frame) {
 }
 
 /** A few red drops where the streaks were. */
-function drops(canvas) {
+const drops = (canvas) => {
   for (let i = 0; i < 7; i++) canvas.set(4 + Math.round(noise(i + 3) * 15), 6 + Math.round(noise(i + 21) * 14), i % 2 ? '#dc2626' : '#f87171')
 }

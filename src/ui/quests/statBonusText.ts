@@ -5,13 +5,13 @@
 import { STAT_INFO, STAT_NAMES, type Stats } from '../../heroes/stats'
 
 /** Like "+2 STR, -1 FAI" (in the usual stat order), or "" when there are no changes. */
-export function statBonusText(bonus: Partial<Stats>): string {
+export const statBonusText = (bonus: Partial<Stats>): string => {
   return STAT_NAMES.filter((name) => bonus[name])
     .map((name) => `${signed(bonus[name]!)} ${STAT_INFO[name].short}`)
     .join(', ')
 }
 
 /** "+2" for a rise, "-1" for a drop (a minus sign comes with the number by itself). */
-function signed(change: number): string {
+const signed = (change: number): string => {
   return `${change > 0 ? '+' : ''}${change}`
 }

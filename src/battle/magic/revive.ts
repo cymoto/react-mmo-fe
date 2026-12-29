@@ -15,7 +15,7 @@ import { isStructure } from '../board/structures'
 import type { BattleUnit } from '../units'
 
 /** True if the caster knows the spell, can pay for it, and the target is a fallen ally (not a broken cart or door) in range with room to stand up. */
-export function canRevive(battle: Battle, caster: BattleUnit, spell: SpellId, target: BattleUnit): boolean {
+export const canRevive = (battle: Battle, caster: BattleUnit, spell: SpellId, target: BattleUnit): boolean => {
   const info = SPELLS[spell]
   // Someone else standing where the target fell leaves no room for them to get up.
   const roomToStand = !unitAt(battle, target.tile)
@@ -31,11 +31,11 @@ export function canRevive(battle: Battle, caster: BattleUnit, spell: SpellId, ta
 }
 
 /** The HP a fallen unit gets back up with. */
-export function revivedHp(unit: BattleUnit): number {
+export const revivedHp = (unit: BattleUnit): number => {
   return Math.max(1, Math.floor(unit.maxHp * REVIVE_HP_SHARE))
 }
 
 /** The fallen unit back on its feet: some HP, no Barrier, Haste or Determination left, and done for this turn. */
-export function revived(unit: BattleUnit): BattleUnit {
+export const revived = (unit: BattleUnit): BattleUnit => {
   return { ...unit, hp: revivedHp(unit), barrierTurns: 0, hasteTurns: 0, determinationTurns: 0, moved: true, acted: true, movedFrom: null }
 }

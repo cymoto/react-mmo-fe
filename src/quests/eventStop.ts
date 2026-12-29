@@ -24,7 +24,7 @@ import { locationsFor, pickLocation } from './story/pickLocation'
 import type { ComposedEvent, StoryEvent, StoryLibrary } from './story/types'
 
 /** Picks and sets up the event at the quest's next stop, and moves the quest's dice on. */
-export function setUpEventStop(quest: QuestBetweenStops, state: GameState, library: StoryLibrary): ActiveQuest {
+export const setUpEventStop = (quest: QuestBetweenStops, state: GameState, library: StoryLibrary): ActiveQuest => {
   const ctx = storyContextFor(quest, state)
   const pool = meetableEvents(library, ctx, villainOf(quest.villain, library))
   // Once every scene in the pool has been met, start over, so a short library still fills a quest.
@@ -45,12 +45,12 @@ export function setUpEventStop(quest: QuestBetweenStops, state: GameState, libra
 }
 
 /** The library's events this party could meet right now on this villain's quest (see canMeet), in file order. */
-function meetableEvents(library: StoryLibrary, ctx: StoryContext, villain: QuestVillain): StoryEvent[] {
+const meetableEvents = (library: StoryLibrary, ctx: StoryContext, villain: QuestVillain): StoryEvent[] => {
   return library.events.filter((event) => canMeet(event, ctx, library, villain))
 }
 
 /** The event is on, it's meant for this villain, its "requires" (if any) holds for this party, and it fits some location. */
-function canMeet(event: StoryEvent, ctx: StoryContext, library: StoryLibrary, villain: QuestVillain): boolean {
+const canMeet = (event: StoryEvent, ctx: StoryContext, library: StoryLibrary, villain: QuestVillain): boolean => {
   if (event.weight <= 0) return false
   if (!isForVillain(event, villain)) return false
   if (event.requires && !checkCondition(event.requires, ctx)) return false
@@ -58,17 +58,17 @@ function canMeet(event: StoryEvent, ctx: StoryContext, library: StoryLibrary, vi
 }
 
 /** True while some event's scene hasn't been met yet. Once every one has, scenes start repeating. */
-function freshGroupsLeft(pool: readonly StoryEvent[], usedGroups: readonly string[]): boolean {
+const freshGroupsLeft = (pool: readonly StoryEvent[], usedGroups: readonly string[]): boolean => {
   return pool.some((event) => !usedGroups.includes(groupOf(event)))
 }
 
 /** The villain's tags. Events that share one come up more often (see story/pickEvent.ts). */
-function villainTagsOf(quest: QuestBetweenStops, library: StoryLibrary): string[] {
+const villainTagsOf = (quest: QuestBetweenStops, library: StoryLibrary): string[] => {
   return library.villainTags[quest.villain] ?? []
 }
 
 /** The event with only the choices whose "requires" (if any) holds for this party, like needing Faith 5. */
-function withChoicesThePartyCanTake(event: ComposedEvent, ctx: StoryContext): ComposedEvent {
+const withChoicesThePartyCanTake = (event: ComposedEvent, ctx: StoryContext): ComposedEvent => {
   const choices = event.choices.filter((choice) => !choice.requires || checkCondition(choice.requires, ctx))
   return { ...event, choices }
 }

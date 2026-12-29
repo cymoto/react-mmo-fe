@@ -48,12 +48,12 @@ const BLOCKED_BY_TREE: AimJudgement = { missed: true, power: 0, tree: true }
 const SECOND_SHOT_HIT: AimJudgement = { missed: false, power: SECOND_SHOT_POWER }
 
 /** True if the unit's normal attack goes through the aiming game: an adventurer whose attack reaches further than 1 step. */
-export function needsAim(unit: BattleUnit): boolean {
+export const needsAim = (unit: BattleUnit): boolean => {
   return unit.side === 'party' && unit.attackRange > 1
 }
 
 /** How the unit's shot went, from what the screen sent (`aim`, checked here). A melee attack is always a plain hit. */
-export function judgeAim(unit: BattleUnit, aim: unknown): AimJudgement {
+export const judgeAim = (unit: BattleUnit, aim: unknown): AimJudgement => {
   if (!needsAim(unit) || !aim || typeof aim !== 'object') return PLAIN_SHOT
   const attempt = aim as Partial<AimAttempt>
   const offCentre = readOffCentre(attempt)
@@ -64,12 +64,12 @@ export function judgeAim(unit: BattleUnit, aim: unknown): AimJudgement {
 }
 
 /** The second shot: a wider ring counts as a hit, but it's weaker and has no bullseye. */
-function judgeSecondShot(offCentre: number): AimJudgement {
+const judgeSecondShot = (offCentre: number): AimJudgement => {
   return offCentre <= HIT_RADIUS * SECOND_SHOT_HIT_SCALE ? SECOND_SHOT_HIT : MISSED
 }
 
 /** The aim's distance, made safe: anything that isn't a real distance (missing, not a number, below 0) counts as forever off. */
-function readOffCentre(aim: Partial<AimAttempt>): number {
+const readOffCentre = (aim: Partial<AimAttempt>): number => {
   const value = aim.offCentre
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : Infinity
 }

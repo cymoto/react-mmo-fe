@@ -7,13 +7,13 @@ import { isOverTarget, relativeTo } from '../shotChecks'
 import { randomTargetPath, targetAt, type TargetPath } from '../targetPath'
 
 /** Random numbers that go round a fixed list, so a test path is always the same. */
-function listRandom(values: number[]): () => number {
+const listRandom = (values: number[]): () => number => {
   let next = 0
   return () => values[next++ % values.length]
 }
 
 /** Every 10 ms of the first `seconds` of a path, at normal speed. */
-function pointsOver(path: CrosshairPath, seconds: number) {
+const pointsOver = (path: CrosshairPath, seconds: number) => {
   return Array.from({ length: seconds * 100 }, (_, step) => crosshairAt(path, step * 10, 1))
 }
 
@@ -124,7 +124,7 @@ describe('time on target: a nimble target is harder, a wise shooter easier', () 
   const unit = (agility: number, wisdom: number) => ({ weapon: 'throwing-knives', agility, resistance: wisdom, tile: { x: 0, y: 0 } }) as unknown as BattleUnit
 
   /** The share of 20 seconds the crosshair is over the moving target, over a few paths. */
-  function timeOnTarget(agility: number, wisdom: number): number {
+  const timeOnTarget = (agility: number, wisdom: number): number => {
     const shooter = unit(0, wisdom)
     let over = 0
     for (const seed of seeds) {

@@ -57,7 +57,7 @@ export interface AimingGame {
   pointer: PointerAim['handlers']
 }
 
-export function useAimingGame(battle: Battle, shooter: BattleUnit, target: BattleUnit, onDone: (aim: AimAttempt) => void): AimingGame {
+export const useAimingGame = (battle: Battle, shooter: BattleUnit, target: BattleUnit, onDone: (aim: AimAttempt) => void): AimingGame => {
   const fightTime = useFightTime()
   const limitMs = AIM_TIME_MS * fightTime
   // Slow fights (a fightTime above 1) make the crosshair drift slower by the same amount.
@@ -107,12 +107,12 @@ export function useAimingGame(battle: Battle, shooter: BattleUnit, target: Battl
 }
 
 /** A fresh crosshair path for this shooter and target: its shake (Wisdom, a braced musket, point blank...) and its Wisdom's smoothing and focus. */
-function newCrosshairPath(shooter: BattleUnit, target: BattleUnit): CrosshairPath {
+const newCrosshairPath = (shooter: BattleUnit, target: BattleUnit): CrosshairPath => {
   return randomCrosshairPath(Math.random, aimShake(shooter, target), steadyingOf(shooter))
 }
 
 /** A tree on a random side for a target standing in a forest; none anywhere else. */
-function treeFor(battle: Battle, target: BattleUnit): TreeSide {
+const treeFor = (battle: Battle, target: BattleUnit): TreeSide => {
   if (terrainAt(battle.map, target.tile) !== 'forest') return null
   return Math.random() < 0.5 ? 'left' : 'right'
 }

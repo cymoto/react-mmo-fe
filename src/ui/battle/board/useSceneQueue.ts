@@ -13,7 +13,7 @@ import { useFightTime } from '../../settings/settings'
 import { SCENE_MS } from '../fightCard/fightTimings'
 import { cardMsFor } from '../fightCard/hammerSmash'
 
-export function useSceneQueue(battle: Battle): FightScene | null {
+export const useSceneQueue = (battle: Battle): FightScene | null => {
   const [lastShown, setLastShown] = useState(() => battle.nextSceneId - 1)
   const next = battle.scenes.find((scene) => scene.id > lastShown) ?? null
   // Each card stays up for SCENE_MS (a great hammer's smash longer, see hammerSmash.ts),

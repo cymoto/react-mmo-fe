@@ -12,6 +12,30 @@ import { RESOURCE_LABELS, SUPPLY_KINDS, type SupplyKind } from '../../../map/res
 import type { StoryContext } from '../context'
 import { needsNumber, numberField, type EffectStep, type EffectType } from './effectType'
 
+/** A supply effect needs a known supply kind and a number. */
+const checkSupply = (step: EffectStep, name: string): string[] => {
+  const known = (SUPPLY_KINDS as readonly string[]).includes(String(step[name]))
+  return [...(known ? [] : [`has an unknown supply "${String(step[name])}"`]), ...needsNumber(step, 'amount')]
+}
+
+/** "arrows", "magic crystals". */
+const supplyWord = (kind: SupplyKind): string => {
+  return RESOURCE_LABELS[kind].toLowerCase()
+}
+
+/** Changes the reward's copper, never below 0, and says by how much it really changed. */
+const changeCopper = (ctx: StoryContext, amount: number): string => {
+  const before = ctx.run.reward.copper
+  const after = Math.max(0, before + amount)
+  ctx.run.reward = { ...ctx.run.reward, copper: after }
+  return copperLine(after - before)
+}
+
+/** "The quest’s reward goes up by 300 copper." (also for 0), or "... goes down by 50 copper." */
+export const copperLine = (change: number): string => {
+  return change >= 0 ? `The quest’s reward goes up by ${change} copper.` : `The quest’s reward goes down by ${-change} copper.`
+}
+
 export const REWARD_EFFECTS: Record<string, EffectType> = {
   /** The party finds or is given supplies. */
   gainSupplies: {
@@ -41,28 +65,4 @@ export const REWARD_EFFECTS: Record<string, EffectType> = {
     check: (step) => needsNumber(step, 'copper'),
     run: (step, ctx) => changeCopper(ctx, numberField(step, 'copper')),
   },
-}
-
-/** A supply effect needs a known supply kind and a number. */
-function checkSupply(step: EffectStep, name: string): string[] {
-  const known = (SUPPLY_KINDS as readonly string[]).includes(String(step[name]))
-  return [...(known ? [] : [`has an unknown supply "${String(step[name])}"`]), ...needsNumber(step, 'amount')]
-}
-
-/** "arrows", "magic crystals". */
-function supplyWord(kind: SupplyKind): string {
-  return RESOURCE_LABELS[kind].toLowerCase()
-}
-
-/** Changes the reward's copper, never below 0, and says by how much it really changed. */
-function changeCopper(ctx: StoryContext, amount: number): string {
-  const before = ctx.run.reward.copper
-  const after = Math.max(0, before + amount)
-  ctx.run.reward = { ...ctx.run.reward, copper: after }
-  return copperLine(after - before)
-}
-
-/** "The quest’s reward goes up by 300 copper." (also for 0), or "... goes down by 50 copper." */
-export function copperLine(change: number): string {
-  return change >= 0 ? `The quest’s reward goes up by ${change} copper.` : `The quest’s reward goes down by ${-change} copper.`
 }

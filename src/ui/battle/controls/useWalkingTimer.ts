@@ -7,7 +7,7 @@ import { afterWalkStep, walkStepDelay } from './walkSteps'
  * useEffect runs after each draw where `mode` changed; it sets one timer for the next step,
  * and that step's new mode makes it run again, until the walk is over.
  */
-export function useWalkingTimer(mode: Mode, setMode: (mode: Mode) => void): void {
+export const useWalkingTimer = (mode: Mode, setMode: (mode: Mode) => void): void => {
   useEffect(() => {
     if (mode.kind !== 'walking') return
     const timer = setTimeout(() => setMode(afterWalkStep(mode)), walkStepDelay(mode))

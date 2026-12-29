@@ -50,7 +50,7 @@ interface SeaBoardProps {
   children?: ReactNode
 }
 
-export function SeaBoard({ battle, selectedId, reachable, targets, band, arrow, onTile, onHover, knockedOut = [], children }: SeaBoardProps) {
+export const SeaBoard = ({ battle, selectedId, reachable, targets, band, arrow, onTile, onHover, knockedOut = [], children }: SeaBoardProps) => {
   const { sea } = battle
   // everyTile wants a land map's shape; the sea has the same cols and rows, and no terrain lists.
   const tiles = everyTile({ cols: sea.cols, rows: sea.rows, walls: [], lakes: [], forests: [] })
@@ -109,7 +109,7 @@ export function SeaBoard({ battle, selectedId, reachable, targets, band, arrow, 
  * with nothing left to do are dimmed. A wall cannon gets no flag: it's always yours, on the wall.
  * The sailing playback (playback/ShipGlide.tsx) draws a gliding ship with this too.
  */
-export function ShipOnBoard({ battle, ship }: { battle: NavalBattle; ship: Ship }) {
+export const ShipOnBoard = ({ battle, ship }: { battle: NavalBattle; ship: Ship }) => {
   const spent = ship.side === 'player' && !hasAnythingLeft(shipOptions(battle, ship))
   const picture = shipPicture(ship)
   return (
@@ -124,11 +124,11 @@ export function ShipOnBoard({ battle, ship }: { battle: NavalBattle; ship: Ship 
 }
 
 /** The picture's CSS classes: a ship is drawn tall (masts over the tile above) and mirrored when it faces left; a wall cannon fits its tile. */
-function shipArtClass(ship: Ship, mirrored: boolean): string {
+const shipArtClass = (ship: Ship, mirrored: boolean): string => {
   return classNames('naval-ship-art', !isWallCannon(ship) && 'naval-ship-tall', mirrored && 'naval-ship-mirrored')
 }
 
-function tileLabel(tile: Tile, ship: Ship | undefined, rock: boolean, beach: boolean): string {
+const tileLabel = (tile: Tile, ship: Ship | undefined, rock: boolean, beach: boolean): string => {
   const where = `${tile.x + 1},${tile.y + 1}`
   if (ship && isWallCannon(ship)) return `${ship.name} on the beach wall at ${where}`
   if (ship) return `${ship.name} (${ship.side === 'player' ? 'yours' : 'enemy'}) at ${where}, facing ${ship.facing}`

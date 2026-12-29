@@ -22,7 +22,7 @@ import { cannonsReadyOn, type Broadside, type Ship } from './ships'
 import { shipOptions } from './shipOptions'
 
 /** Sails to the best place found (or stays, if staying is best). */
-export function sailBestCourse(battle: NavalBattle, ship: Ship): NavalBattle {
+export const sailBestCourse = (battle: NavalBattle, ship: Ship): NavalBattle => {
   const stay: Course = { tile: ship.tile, facing: ship.facing, steps: 0, path: [ship.tile] }
   let best = stay
   let bestRank = rankCourse(battle, ship, stay)
@@ -48,7 +48,7 @@ interface Rank {
  * harm: if it can shoot, fewer steps (moves kept for after firing), then closer;
  * if it can't, closer, then fewer steps.
  */
-function isBetter(rank: Rank, best: Rank): boolean {
+const isBetter = (rank: Rank, best: Rank): boolean => {
   if (rank.score !== best.score) return rank.score > best.score
   const [first, second] = rank.score > 0 ? (['steps', 'gap'] as const) : (['gap', 'steps'] as const)
   if (rank[first] !== best[first]) return rank[first] < best[first]
@@ -56,13 +56,13 @@ function isBetter(rank: Rank, best: Rank): boolean {
 }
 
 /** How good a course is: the harm the ship could do from its end, how far that is from the nearest player ship, and its steps. */
-function rankCourse(battle: NavalBattle, ship: Ship, course: Course): Rank {
+const rankCourse = (battle: NavalBattle, ship: Ship, course: Course): Rank => {
   const there = { ...ship, tile: course.tile, facing: course.facing, movesUsed: (ship.movesUsed ?? 0) + course.steps }
   return { score: attackScore(withShip(battle, there), there), gap: gapToNearestPlayer(battle, course), steps: course.steps }
 }
 
 /** Roughly how much harm the ship could do from where it is now, with the guns it hasn't fired yet this turn. */
-function attackScore(battle: NavalBattle, ship: Ship): number {
+const attackScore = (battle: NavalBattle, ship: Ship): number => {
   const options = shipOptions(battle, ship)
   const sidesWithTargets = (['port', 'starboard'] as Broadside[]).filter((side) => options[side].length > 0)
   const cannons = cannonsReadyOn(ship, sidesWithTargets) * CANNON_HIT_CHANCE * CANNON_DAMAGE
@@ -72,6 +72,6 @@ function attackScore(battle: NavalBattle, ship: Ship): number {
 }
 
 /** How many tiles from the course's end to the nearest player ship. */
-function gapToNearestPlayer(battle: NavalBattle, course: Course): number {
+const gapToNearestPlayer = (battle: NavalBattle, course: Course): number => {
   return Math.min(...shipsOf(battle, 'player').map((player) => distance(player.tile, course.tile)))
 }

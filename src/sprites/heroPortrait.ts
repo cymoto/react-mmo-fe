@@ -26,7 +26,7 @@ export interface PortraitCrop {
 }
 
 /** The size and slide that show the square around the head of the first idle frame. */
-export function portraitCrop(layout: SpriteLayout): PortraitCrop {
+export const portraitCrop = (layout: SpriteLayout): PortraitCrop => {
   const [headX, headY] = idleHead(layout)
   const squareLeft = headX - PORTRAIT_SIDE / 2
   const squareTop = headY - HEAD_FROM_TOP
@@ -39,11 +39,11 @@ export function portraitCrop(layout: SpriteLayout): PortraitCrop {
 }
 
 /** The head's centre in the first idle frame. */
-function idleHead(layout: SpriteLayout): readonly number[] {
+const idleHead = (layout: SpriteLayout): readonly number[] => {
   return layout.heads?.idle?.[0] ?? USUAL_HEAD
 }
 
 /** A length in frame pixels as a percentage of the square's side. */
-function asPercent(pixels: number): number {
+const asPercent = (pixels: number): number => {
   return (pixels / PORTRAIT_SIDE) * 100
 }

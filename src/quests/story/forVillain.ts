@@ -33,7 +33,7 @@ export interface QuestVillain {
 }
 
 /** The named villain's tags and families, looked up in the library. */
-export function villainOf(name: string, library: StoryLibrary): QuestVillain {
+export const villainOf = (name: string, library: StoryLibrary): QuestVillain => {
   return {
     name,
     tags: library.villainTags[name] ?? [],
@@ -42,17 +42,17 @@ export function villainOf(name: string, library: StoryLibrary): QuestVillain {
 }
 
 /** True when the event's bosses list and its family both fit the villain. */
-export function isForVillain(event: StoryEvent, villain: QuestVillain): boolean {
+export const isForVillain = (event: StoryEvent, villain: QuestVillain): boolean => {
   return fitsBosses(event.bosses, villain) && fitsFamily(event.family, villain)
 }
 
 /** True when there's no list, it says "any", or it names the villain or one of the villain's tags. */
-export function fitsBosses(bosses: readonly string[] | undefined, villain: QuestVillain): boolean {
+export const fitsBosses = (bosses: readonly string[] | undefined, villain: QuestVillain): boolean => {
   if (!bosses || bosses.length === 0) return true
   return bosses.some((boss) => boss === ANY_BOSS || boss === villain.name || villain.tags.includes(boss))
 }
 
 /** True when the event has no family, or the villain's quests use it. */
-export function fitsFamily(family: string | undefined, villain: QuestVillain): boolean {
+export const fitsFamily = (family: string | undefined, villain: QuestVillain): boolean => {
   return family === undefined || villain.families.includes(family)
 }

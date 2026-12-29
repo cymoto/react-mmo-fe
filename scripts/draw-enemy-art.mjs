@@ -55,7 +55,7 @@ const ENEMY_PICTURES = {
 }
 
 /** Draws one enemy, then the dark outline around it. */
-function drawEnemy(draw) {
+const drawEnemy = (draw) => {
   const canvas = new Canvas(SIZE, SIZE)
   draw(canvas)
   canvas.outline()

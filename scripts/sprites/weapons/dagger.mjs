@@ -28,7 +28,7 @@ const SHINE = '#ffffff'
 
 const BLADE_LENGTH = 7
 
-export function draw(canvas, pose, row, options) {
+export const draw = (canvas, pose, row, options) => {
   const tier = tierOf(options)
   const hand = pose.front
   const dir = unit(pose.aim)
@@ -41,19 +41,19 @@ export function draw(canvas, pose, row, options) {
  * A point `t` pixels from the hand along the dagger, and `side` pixels across it.
  * Every part below is placed with this, so the dagger turns with the pose's aim.
  */
-function along(hand, [dx, dy], t, side = 0) {
+const along = (hand, [dx, dy], t, side = 0) => {
   return [hand[0] + dx * t - dy * side, hand[1] + dy * t + dx * side]
 }
 
 /** The wrapped grip behind the hand, with the gem pommel at its end. */
-function drawGrip(canvas, hand, dir) {
+const drawGrip = (canvas, hand, dir) => {
   canvas.line(along(hand, dir, -3), along(hand, dir, 1.5), 2.5, WRAP)
   const [px, py] = along(hand, dir, -3.5).map(Math.round)
   canvas.dots([[px, py]], GEM)
 }
 
 /** A short pointed blade with a one-pixel shine along its middle, and its cutting edge and point in the tier's colour. */
-function drawBlade(canvas, hand, dir, tier) {
+const drawBlade = (canvas, hand, dir, tier) => {
   const base = 2
   const tip = base + BLADE_LENGTH
   canvas.polygon([along(hand, dir, base, 1.3), along(hand, dir, tip - 2, 1.2), along(hand, dir, tip, 0), along(hand, dir, tip - 2, -1.2), along(hand, dir, base, -1.3)], STEEL)
@@ -65,7 +65,7 @@ function drawBlade(canvas, hand, dir, tier) {
 }
 
 /** The small gold guard crossing the blade at a right angle, with a gem in its middle on gem tiers. */
-function drawGuard(canvas, hand, dir, tier) {
+const drawGuard = (canvas, hand, dir, tier) => {
   canvas.line(along(hand, dir, 1.8, -2.5), along(hand, dir, 1.8, 2.5), 1.8, GOLD)
   setGems(canvas, [along(hand, dir, 1.8)], tier)
 }

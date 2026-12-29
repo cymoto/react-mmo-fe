@@ -30,11 +30,11 @@ import '../naval.css'
  * A fresh seed for the dice, so each Play is a different sea. (Screens may use Math.random; the rules never do.)
  * The smoke tests' fixed seed wins when the address has one (dev server only, see shared/smokeSeed.ts).
  */
-function newSeed(): number {
+const newSeed = (): number => {
   return smokeSeed() ?? Math.floor(Math.random() * 2 ** 31)
 }
 
-export function NavalPlayground({ game, onBack }: { game: Game; onBack: () => void }) {
+export const NavalPlayground = ({ game, onBack }: { game: Game; onBack: () => void }) => {
   const [setup, setSetup] = useState<NavalSetup>(defaultNavalSetup)
   const [battle, setBattle] = useState<NavalBattle | null>(null)
   // Bumped on every Play, so the battle screen starts fresh (React remakes a component whose key changes).

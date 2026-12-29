@@ -25,7 +25,7 @@ export const SIGNED_OUT: Account = { signInOn: false, email: null, isAdmin: fals
 export const SIGN_IN_ADDRESS = '/api/google/start'
 
 /** Who's signed in, or signed out with sign-in off if the Worker can't be reached (like when running locally). */
-export async function fetchAccount(): Promise<Account> {
+export const fetchAccount = async (): Promise<Account> => {
   try {
     const response = await fetch('/api/me')
     if (!response.ok) return SIGNED_OUT
@@ -38,7 +38,7 @@ export async function fetchAccount(): Promise<Account> {
 }
 
 /** The signed-in player's online save, or null if they have none yet (or it can't be read). */
-export async function fetchOnlineSave(): Promise<GameState | null> {
+export const fetchOnlineSave = async (): Promise<GameState | null> => {
   const response = await fetch('/api/save')
   if (!response.ok) throw new Error(`The save server answered ${response.status}`)
   const { save } = (await response.json()) as { save: string | null }
@@ -49,7 +49,7 @@ export async function fetchOnlineSave(): Promise<GameState | null> {
  * Stores the game online. keepalive lets the upload finish even when the tab is closing
  * (browsers only allow that for small bodies, so big saves go without it).
  */
-export async function uploadSave(state: GameState): Promise<boolean> {
+export const uploadSave = async (state: GameState): Promise<boolean> => {
   const body = writeSave(state)
   try {
     const response = await fetch('/api/save', { method: 'PUT', body, keepalive: body.length < 60_000 })
@@ -60,12 +60,12 @@ export async function uploadSave(state: GameState): Promise<boolean> {
 }
 
 /** Signs this browser out of Google sign-in (the game stays saved in this browser). */
-export async function signOut(): Promise<void> {
+export const signOut = async (): Promise<void> => {
   await fetch('/api/signout', { method: 'POST' })
 }
 
 /** Money the admin gave this player, waiting on the server to be picked up (none when it can't be reached). */
-export async function fetchGifts(): Promise<ReceivedGift[]> {
+export const fetchGifts = async (): Promise<ReceivedGift[]> => {
   try {
     const response = await fetch('/api/gifts')
     if (!response.ok) return []
@@ -77,7 +77,7 @@ export async function fetchGifts(): Promise<ReceivedGift[]> {
 }
 
 /** Tells the server the game has added these gifts, so it stops handing them out. True when it heard. */
-export async function claimGifts(ids: number[]): Promise<boolean> {
+export const claimGifts = async (ids: number[]): Promise<boolean> => {
   try {
     const response = await fetch('/api/gifts/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) })
     return response.ok

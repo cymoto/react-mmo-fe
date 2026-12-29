@@ -18,7 +18,7 @@ import { noTroops } from '../../config/troops'
 import { eachRecord, isRecord, type SaveData } from './saveData'
 
 /** The save with every troop count it holds given every kind of troop (missing kinds as 0). Anything else passes through. */
-export function withEveryTroopKind(data: unknown): unknown {
+export const withEveryTroopKind = (data: unknown): unknown => {
   if (!isRecord(data)) return data
   return {
     ...data,
@@ -29,12 +29,12 @@ export function withEveryTroopKind(data: unknown): unknown {
 }
 
 /** One troop count with 0 for each kind it's missing, or what was there if it isn't a count at all. */
-function fullCount(count: unknown): unknown {
+const fullCount = (count: unknown): unknown => {
   return isRecord(count) ? { ...noTroops(), ...count } : count
 }
 
 /** The world map's villages (troops at home, escort) and convoys (troops riding with them). */
-function withMapCounts(map: unknown): unknown {
+const withMapCounts = (map: unknown): unknown => {
   if (!isRecord(map)) return map
   return {
     ...map,
@@ -44,17 +44,17 @@ function withMapCounts(map: unknown): unknown {
 }
 
 /** A fight waiting in the Mail: its troops, and its battle's reserves if it has started. */
-function withFightCounts(fight: SaveData): SaveData {
+const withFightCounts = (fight: SaveData): SaveData => {
   return { ...fight, troops: fullCount(fight.troops), battle: withBattleReserves(fight.battle) }
 }
 
 /** The last fight's result: the troops lost for good, and the battle's reserves. */
-function withResultCounts(result: SaveData): SaveData {
+const withResultCounts = (result: SaveData): SaveData => {
   return { ...result, troopsLost: fullCount(result.troopsLost), battle: withBattleReserves(result.battle) }
 }
 
 /** A battle's troops held back in reserve (only fights have them; other battles leave the field out, and so does this). */
-function withBattleReserves(battle: unknown): unknown {
+const withBattleReserves = (battle: unknown): unknown => {
   if (!isRecord(battle) || battle.reserveTroops === undefined) return battle
   return { ...battle, reserveTroops: fullCount(battle.reserveTroops) }
 }

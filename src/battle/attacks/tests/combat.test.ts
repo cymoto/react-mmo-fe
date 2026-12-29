@@ -63,7 +63,7 @@ describe('resolveAttack', () => {
 })
 
 /** Dice that always roll the same number, so a test knows exactly where in the spread a hit lands. */
-function diceRolling(value: number): SeededDice {
+const diceRolling = (value: number): SeededDice => {
   const dice = new SeededDice(1)
   dice.next = () => value
   return dice

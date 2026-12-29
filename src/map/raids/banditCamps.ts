@@ -16,16 +16,16 @@ import type { Village } from '../villages'
  * A road that already has a camp rolls no dice at all, which keeps the
  * order of rolls (and so saved games) the same.
  */
-export function rollBanditCamp(village: Village, dice: SeededDice): boolean {
+export const rollBanditCamp = (village: Village, dice: SeededDice): boolean => {
   return !village.banditCamp && dice.next() < BANDIT_CAMP_CHANCE
 }
 
 /** The village with its road's camp cleared. */
-export function clearedCamp(village: Village): Village {
+export const clearedCamp = (village: Village): Village => {
   return { ...village, banditCamp: false }
 }
 
 /** What a quest to clear the camp is called. */
-export function campQuestName(village: Village): string {
+export const campQuestName = (village: Village): string => {
   return `the bandit camp on the road to ${village.name}`
 }

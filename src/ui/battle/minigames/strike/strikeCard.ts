@@ -23,42 +23,42 @@ export type StrikePhase = { kind: 'swinging' } | { kind: 'result'; strike: Strik
 const NOT_STOPPED_POSITION = 1
 
 /** True for a move that goes through the strike game first: a normal attack with a weapon that reaches only the next tile. */
-export function needsStrikeGame(unit: BattleUnit, move: 'attack' | SpellId): boolean {
+export const needsStrikeGame = (unit: BattleUnit, move: 'attack' | SpellId): boolean => {
   return move === 'attack' && needsStrike(unit)
 }
 
 /** The strike when the player stopped the marker at `position` (-1 to 1). */
-export function stoppedAt(position: number): StrikeAttempt {
+export const stoppedAt = (position: number): StrikeAttempt => {
   return { position }
 }
 
 /** The strike when time ran out before the player stopped the marker: a weak hit. */
-export function notStopped(): StrikeAttempt {
+export const notStopped = (): StrikeAttempt => {
   return { position: NOT_STOPPED_POSITION }
 }
 
 /** The strike to send, once the marker is stopped or the time ran out (null while it's still moving). */
-export function strikeAttemptOf(phase: StrikePhase): StrikeAttempt | null {
+export const strikeAttemptOf = (phase: StrikePhase): StrikeAttempt | null => {
   return phase.kind === 'result' ? phase.strike : null
 }
 
 /** How the strike went, once it's over (null while the marker is still moving). */
-export function strikeJudgementOf(phase: StrikePhase): StrikeJudgement | null {
+export const strikeJudgementOf = (phase: StrikePhase): StrikeJudgement | null => {
   return phase.kind === 'result' ? phase.judgement : null
 }
 
 /** The command that makes the pending attack, with how the strike game went (the quest and player are filled in when it's sent). */
-export function strikeActionFor(pending: PendingStrike, strike: StrikeAttempt): Record<string, unknown> {
+export const strikeActionFor = (pending: PendingStrike, strike: StrikeAttempt): Record<string, unknown> => {
   return { type: 'attackUnit', unit: pending.unit, target: pending.target, strike }
 }
 
 /** The card's title, like "Bram swings at Skeleton". */
-export function strikeTitle(attacker: BattleUnit, target: BattleUnit): string {
+export const strikeTitle = (attacker: BattleUnit, target: BattleUnit): string => {
   return `${attacker.name} swings at ${target.name}`
 }
 
 /** What the card says over the target once the marker stops: one line per zone. */
-export function strikeResultText(judgement: StrikeJudgement): string {
+export const strikeResultText = (judgement: StrikeJudgement): string => {
   if (judgement.zone === 'green') return 'Great hit!'
   if (judgement.zone === 'yellow') return 'Solid hit'
   return 'Weak hit...'

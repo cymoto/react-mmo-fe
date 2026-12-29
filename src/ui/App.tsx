@@ -27,7 +27,7 @@ import { ErrorBoundary } from './shared/ErrorBoundary'
  * useGame (see useGame.ts) holds the game for the whole page; every screen gets it as `game`.
  * A new game has no character yet, so it shows the character maker (with no tabs) until you've made one.
  */
-export function App() {
+export const App = () => {
   const game = useGame()
   // useState remembers which tab is open. Changing it redraws the page with the new screen.
   const [picked, setScreen] = useState<ScreenName>('Home')
@@ -59,7 +59,7 @@ export function App() {
 }
 
 /** The page for a new game: the title and save bar as usual, then the character maker in place of the tabs. */
-function NewGamePage({ game }: { game: Game }) {
+const NewGamePage = ({ game }: { game: Game }) => {
   return (
     <main className="page">
       <header className="header">
@@ -77,13 +77,13 @@ function NewGamePage({ game }: { game: Game }) {
  * Hands the screen's background picture to the CSS as a custom property (a CSS
  * variable), which page.css then layers under a dark tint behind the panel.
  */
-function screenArtStyle(screen: ScreenName): CSSProperties {
+const screenArtStyle = (screen: ScreenName): CSSProperties => {
   // TypeScript doesn't know about made-up CSS properties like --screen-art, hence the cast.
   return { '--screen-art': `url('${backgroundFor(screen)}')` } as CSSProperties
 }
 
 /** The screen for the open tab. Only that one is drawn; the others aren't on the page at all. `onPick` lets a screen open another tab. */
-function CurrentScreen({ screen, game, onPick }: { screen: ScreenName; game: Game; onPick: (screen: ScreenName) => void }) {
+const CurrentScreen = ({ screen, game, onPick }: { screen: ScreenName; game: Game; onPick: (screen: ScreenName) => void }) => {
   switch (screen) {
     case 'Home':
       return <HomeScreen game={game} />

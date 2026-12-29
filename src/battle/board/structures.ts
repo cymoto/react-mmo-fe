@@ -24,17 +24,17 @@ const STRUCTURES: Record<StructureKind, { name: string; hp: number; defense: num
 }
 
 /** True for a cart or a door. */
-export function isStructure(unit: BattleUnit): boolean {
+export const isStructure = (unit: BattleUnit): boolean => {
   return Boolean(unit.structure)
 }
 
 /** True for one of the convoy's carts. */
-export function isCart(unit: BattleUnit): boolean {
+export const isCart = (unit: BattleUnit): boolean => {
   return unit.structure === 'cart'
 }
 
 /** True for a gate door. */
-export function isDoor(unit: BattleUnit): boolean {
+export const isDoor = (unit: BattleUnit): boolean => {
   return unit.structure === 'door'
 }
 
@@ -43,7 +43,7 @@ export function isDoor(unit: BattleUnit): boolean {
  * other side, and any structure (even your own door). Allies can be walked past,
  * and a walker that slips past people (see slipsPastPeople) walks past everyone but a structure.
  */
-export function blocksWalkingFor(standing: BattleUnit, walker: BattleUnit): boolean {
+export const blocksWalkingFor = (standing: BattleUnit, walker: BattleUnit): boolean => {
   if (isStructure(standing)) return true
   return standing.side !== walker.side && !slipsPastPeople(walker)
 }
@@ -52,7 +52,7 @@ export function blocksWalkingFor(standing: BattleUnit, walker: BattleUnit): bool
  * True for a unit that can walk through tiles where other people stand (the chaos siren flies over them).
  * It still can't stop on one: the walking rules drop paths that end on someone (see moveTargets in battleState.ts).
  */
-function slipsPastPeople(walker: BattleUnit): boolean {
+const slipsPastPeople = (walker: BattleUnit): boolean => {
   return walker.passesThroughUnits === true
 }
 
@@ -60,7 +60,7 @@ function slipsPastPeople(walker: BattleUnit): boolean {
  * A cart or door on a tile, at full HP. `number` is added to its name
  * ("Gate door 1", "Convoy cart 3") so the log can tell them apart.
  */
-export function structureUnit(kind: StructureKind, id: string, tile: Tile, number?: number): BattleUnit {
+export const structureUnit = (kind: StructureKind, id: string, tile: Tile, number?: number): BattleUnit => {
   const { name, hp, defense } = STRUCTURES[kind]
   return {
     ...neverFights(),
@@ -80,7 +80,7 @@ export function structureUnit(kind: StructureKind, id: string, tile: Tile, numbe
  * Everything about a structure that isn't its name, HP or defense: no MP, Divinity,
  * attack, spells or walking, it never dodges, and it's always done for the turn.
  */
-function neverFights(): Omit<BattleUnit, 'id' | 'side' | 'name' | 'kind' | 'structure' | 'tile' | 'hp' | 'maxHp' | 'defense'> {
+const neverFights = (): Omit<BattleUnit, 'id' | 'side' | 'name' | 'kind' | 'structure' | 'tile' | 'hp' | 'maxHp' | 'defense'> => {
   return {
     mp: 0,
     maxMp: 0,
@@ -116,6 +116,6 @@ function neverFights(): Omit<BattleUnit, 'id' | 'side' | 'name' | 'kind' | 'stru
 }
 
 /** What the log says when a structure loses its last HP: "Gate door 1 is broken down." */
-export function destroyedLine(unit: BattleUnit): string {
+export const destroyedLine = (unit: BattleUnit): string => {
   return unit.structure === 'door' ? `${unit.name} is broken down.` : `The ${unit.name.toLowerCase()} is destroyed!`
 }

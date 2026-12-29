@@ -34,14 +34,14 @@ const SHINE = '#ffffff'
 const DARK = { base: SHADOW, light: SHADOW, shade: SHADOW, edge: SHADOW }
 
 /** A lit window, 5 wide and 4 tall: a wooden frame round warm light, split down the middle. */
-function window(canvas, x, y) {
+const window = (canvas, x, y) => {
   canvas.rect(x, y, x + 4, y + 3, DARK_WOOD, { edge: false, flat: true })
   canvas.rect(x + 1, y + 1, x + 3, y + 2, WINDOW_LIGHT, { edge: false, flat: true })
   canvas.dots([[x + 2, y + 1], [x + 2, y + 2]], DARK_WOOD.base)
 }
 
 /** A round bush beside a building. */
-function bush(canvas, cx, cy) {
+const bush = (canvas, cx, cy) => {
   canvas.ellipse(cx, cy, 4, 3, LEAF)
 }
 
@@ -49,7 +49,7 @@ function bush(canvas, cx, cy) {
  * The hospital: a long white two-storey house with a teal roof, rows of lit
  * windows, a big red cross over the door and a little cross on the roof.
  */
-function hospital() {
+const hospital = () => {
   const canvas = new Canvas(40, 36)
   // The roof and its chimney.
   canvas.rect(29, 4, 31, 10, STONE)
@@ -78,7 +78,7 @@ function hospital() {
 }
 
 /** A string of little coloured flags hung between two points (the bunting for a festival). */
-function bunting(canvas, x0, x1, y) {
+const bunting = (canvas, x0, x1, y) => {
   const colors = ['#e2b848', '#14b8a6', '#d0453a', '#5eead4']
   canvas.rect(x0, y, x1, y, DARK_WOOD, { edge: false })
   for (let x = x0 + 1, i = 0; x + 2 <= x1; x += 4, i++) {
@@ -90,7 +90,7 @@ function bunting(canvas, x0, x1, y) {
  * The community center: a wide wooden hall with a brown roof, a bell tower
  * on top, big open double doors, lit windows and festival bunting along the front.
  */
-function communityCenter() {
+const communityCenter = () => {
   const canvas = new Canvas(40, 36)
   // The bell tower: a little roofed box with a gold bell inside.
   canvas.rect(16, 3, 23, 10, PLASTER)

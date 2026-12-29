@@ -33,7 +33,7 @@ const NO_OUTLINE = new Set(['*'])
 // ---------------------------------------------------------------------------
 
 /** The grid as colours (null = see-through), with one empty pixel of space on every side for the outline. */
-function toPixels({ rows, colors }) {
+const toPixels = ({ rows, colors }) => {
   checkGridSize(rows)
   const pixels = Array.from({ length: rows.length + 2 }, () => Array(rows[0].length + 2).fill(null))
   rows.forEach((row, y) => {
@@ -47,13 +47,13 @@ function toPixels({ rows, colors }) {
 }
 
 /** Every picture is 16 x 16, so a typo can't skew it. */
-function checkGridSize(rows) {
+const checkGridSize = (rows) => {
   const bad = rows.findIndex((row) => row.length !== 16)
   if (rows.length !== 16 || bad !== -1) throw new Error(`Picture must be 16 x 16 (row ${bad} is ${rows[bad]?.length} wide, ${rows.length} rows)`)
 }
 
 /** Fills every empty pixel next to (above, below, left or right of) a drawn pixel with the outline colour. */
-function addOutline(pixels) {
+const addOutline = (pixels) => {
   const near = (x, y) => pixels[y]?.[x]?.outlined
   return pixels.map((row, y) =>
     row.map((pixel, x) => pixel ?? (near(x - 1, y) || near(x + 1, y) || near(x, y - 1) || near(x, y + 1) ? { color: OUTLINE } : null)),
@@ -61,7 +61,7 @@ function addOutline(pixels) {
 }
 
 /** One <rect> for each run of same-coloured pixels in a row, to keep the file small. */
-function toSvg(pixels) {
+const toSvg = (pixels) => {
   const rects = []
   pixels.forEach((row, y) => {
     let x = 0
@@ -79,7 +79,7 @@ function toSvg(pixels) {
 }
 
 /** Draws the grid tiles into public/art/tiles/<id>.svg, edge to edge with no outline. */
-function drawTiles(tiles) {
+const drawTiles = (tiles) => {
   mkdirSync(join(OUT_DIR, 'tiles'), { recursive: true })
   for (const [id, { rows, colors }] of Object.entries(tiles)) {
     checkGridSize(rows)
@@ -89,7 +89,7 @@ function drawTiles(tiles) {
 }
 
 /** Draws every picture in a group into public/art/<folder>/<id>.svg. */
-function drawAll(folder, pictures) {
+const drawAll = (folder, pictures) => {
   mkdirSync(join(OUT_DIR, folder), { recursive: true })
   for (const [id, picture] of Object.entries(pictures)) {
     writeFileSync(join(OUT_DIR, folder, `${id}.svg`), toSvg(addOutline(toPixels(picture))))

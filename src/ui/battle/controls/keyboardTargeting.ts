@@ -23,13 +23,13 @@ import type { Mode, Move } from './battleModes'
 import { targetIds } from './battleTargets'
 
 /** The units these ids belong to, nearest to `unit` first (ties go top row first, then left to right). */
-export function targetOrder(battle: Battle, unit: BattleUnit, ids: Set<string>): BattleUnit[] {
+export const targetOrder = (battle: Battle, unit: BattleUnit, ids: Set<string>): BattleUnit[] => {
   const targets = [...ids].map((id) => findUnit(battle, id)).filter((target): target is BattleUnit => target !== undefined)
   return targets.sort((a, b) => distance(unit.tile, a.tile) - distance(unit.tile, b.tile) || a.tile.y - b.tile.y || a.tile.x - b.tile.x)
 }
 
 /** +1 (the next one) for right and down, -1 (the one before) for left and up. */
-function cycleStep(direction: Direction): number {
+const cycleStep = (direction: Direction): number => {
   return direction === 'right' || direction === 'down' ? 1 : -1
 }
 
@@ -37,7 +37,7 @@ function cycleStep(direction: Direction): number {
  * The tile of the next target in `order` after the one on `hover` (or the one before it),
  * wrapping round the ends. With none picked yet it's the nearest. Undefined when there are no targets.
  */
-export function cycledTargetTile(order: BattleUnit[], hover: Tile | undefined, direction: Direction): Tile | undefined {
+export const cycledTargetTile = (order: BattleUnit[], hover: Tile | undefined, direction: Direction): Tile | undefined => {
   if (order.length === 0) return undefined
   const current = hover ? order.findIndex((target) => sameTile(target.tile, hover)) : -1
   if (current === -1) return order[0].tile
@@ -46,13 +46,13 @@ export function cycledTargetTile(order: BattleUnit[], hover: Tile | undefined, d
 }
 
 /** The ground cursor one tile that way, unless that would leave the map or go past `range` steps from `origin`. */
-export function groundCursorStep(cursor: Tile, direction: Direction, origin: Tile, range: number, map: BattleMap): Tile {
+export const groundCursorStep = (cursor: Tile, direction: Direction, origin: Tile, range: number, map: BattleMap): Tile => {
   const next = stepToward(cursor, direction)
   return isInside(map, next) && distance(origin, next) <= range ? next : cursor
 }
 
 /** For a line spell: the tile beside the caster that way. It only says which way to shoot (see aimedSpells.ts). */
-export function lineAimTile(origin: Tile, direction: Direction): Tile {
+export const lineAimTile = (origin: Tile, direction: Direction): Tile => {
   return stepToward(origin, direction)
 }
 
@@ -60,7 +60,7 @@ export function lineAimTile(origin: Tile, direction: Direction): Tile {
  * The end of the gold arrow moved that way: to the nearest blue (reachable) tile in a straight
  * line, at most `maxSteps` away, so it hops over an ally standing in the way. Stays put when there's none.
  */
-export function walkCursorStep(tip: Tile, direction: Direction, reachable: Reachable, maxSteps: number): Tile {
+export const walkCursorStep = (tip: Tile, direction: Direction, reachable: Reachable, maxSteps: number): Tile => {
   let tile = tip
   for (let step = 0; step < maxSteps; step++) {
     tile = stepToward(tile, direction)
@@ -70,7 +70,7 @@ export function walkCursorStep(tip: Tile, direction: Direction, reachable: Reach
 }
 
 /** How a move is aimed with the keyboard: at a unit, with a ground cursor, or by picking a way. */
-function aimStyle(move: Move): 'unit' | 'ground' | 'line' {
+const aimStyle = (move: Move): 'unit' | 'ground' | 'line' => {
   if (move === 'attack' || !isAimed(move)) return 'unit'
   return SPELLS[move].targets === 'line' ? 'line' : 'ground'
 }
@@ -80,7 +80,7 @@ function aimStyle(move: Move): 'unit' | 'ground' | 'line' {
  * on the nearest target (so its forecast shows at once). Fireball's cursor starts on the caster;
  * Lightning Bolt waits for an arrow to say which way.
  */
-export function startTargeting(battle: Battle, unit: BattleUnit, move: Move): Extract<Mode, { kind: 'targeting' }> {
+export const startTargeting = (battle: Battle, unit: BattleUnit, move: Move): Extract<Mode, { kind: 'targeting' }> => {
   const mode: Extract<Mode, { kind: 'targeting' }> = { kind: 'targeting', unit: unit.id, move }
   const style = aimStyle(move)
   if (style === 'ground') return { ...mode, hover: unit.tile }
@@ -92,7 +92,7 @@ export function startTargeting(battle: Battle, unit: BattleUnit, move: Move): Ex
  * The tile an arrow key (or WASD) moves the hover to, or null when it does nothing here
  * (nobody picked, mid-walk, or the menu is up: the popup's own cursor handles that).
  */
-export function hoverAfterDirection(battle: Battle, mode: Mode, unit: BattleUnit | undefined, reachable: Reachable, direction: Direction): Tile | null {
+export const hoverAfterDirection = (battle: Battle, mode: Mode, unit: BattleUnit | undefined, reachable: Reachable, direction: Direction): Tile | null => {
   if (!unit) return null
   if (mode.kind === 'moving') return walkCursorStep(mode.path[mode.path.length - 1], direction, reachable, currentMoveRange(unit) + 1)
   if (mode.kind !== 'targeting') return null
@@ -103,7 +103,7 @@ export function hoverAfterDirection(battle: Battle, mode: Mode, unit: BattleUnit
 }
 
 /** The standing adventurers (and troops) who haven't moved or acted this turn, in the battle's order. */
-export function readyToMove(battle: Battle): BattleUnit[] {
+export const readyToMove = (battle: Battle): BattleUnit[] => {
   return livingUnits(battle, 'party').filter((unit) => !unit.moved && !unit.acted && !isStructure(unit))
 }
 
@@ -112,7 +112,7 @@ export function readyToMove(battle: Battle): BattleUnit[] {
  * after the one with id `currentId`, wrapping round. With nobody picked, the first (or last) one.
  * Undefined when nobody can move.
  */
-export function switchedUnit(battle: Battle, currentId: string | null, step: 1 | -1): BattleUnit | undefined {
+export const switchedUnit = (battle: Battle, currentId: string | null, step: 1 | -1): BattleUnit | undefined => {
   const ready = readyToMove(battle)
   if (ready.length === 0) return undefined
   const current = ready.findIndex((unit) => unit.id === currentId)

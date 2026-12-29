@@ -27,25 +27,25 @@ export interface TripDanger {
 }
 
 /** The danger of sending this cargo on these ships. */
-export function tripDanger(cargo: Resources, ships: FleetShip[]): TripDanger {
+export const tripDanger = (cargo: Resources, ships: FleetShip[]): TripDanger => {
   const rating = challengeRating(cargo)
   return { rating, ours: roundToTenth(fleetStrength(ships)), theirs: typicalPirateStrength(rating) }
 }
 
 /** The average strength of TYPICAL_FLEET_ROLLS pirate fleets for this rating, to one decimal. */
-export function typicalPirateStrength(rating: number): number {
+export const typicalPirateStrength = (rating: number): number => {
   let total = 0
   for (let seed = 1; seed <= TYPICAL_FLEET_ROLLS; seed++) total += fleetStrength(pirateFleetFor(rating, new SeededDice(seed)))
   return roundToTenth(total / TYPICAL_FLEET_ROLLS)
 }
 
 /** The danger in one line, like "Pirate danger: rating 3. Your fleet 20 vs pirates about 9.4: likely to beat them off". */
-export function dangerText(danger: TripDanger): string {
+export const dangerText = (danger: TripDanger): string => {
   if (danger.rating === 0) return 'No pirate danger'
   const verdict = danger.ours > danger.theirs ? 'likely to beat them off' : 'likely stopped, and you fight it out'
   return `Pirate danger: rating ${danger.rating}. Your fleet ${danger.ours} vs pirates about ${danger.theirs}: ${verdict}`
 }
 
-function roundToTenth(value: number): number {
+const roundToTenth = (value: number): number => {
   return Math.round(value * 10) / 10
 }

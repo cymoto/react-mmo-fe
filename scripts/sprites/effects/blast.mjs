@@ -11,7 +11,7 @@ export const size = 48
 
 const C = 24
 
-export function draw(canvas, frame) {
+export const draw = (canvas, frame) => {
   if (frame === 0) {
     disc(canvas, C, 30, 10, '#f59e0b')
     disc(canvas, C, 30, 6, '#ffffff')
@@ -34,7 +34,7 @@ export function draw(canvas, frame) {
 }
 
 /** Bits of wood flying out of the fire. */
-function splinters(canvas, reach) {
+const splinters = (canvas, reach) => {
   for (let i = 0; i < 12; i++) {
     const angle = noise(i + 3) * Math.PI * 2
     const d = reach * (0.8 + noise(i + 40) * 0.2)

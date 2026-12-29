@@ -29,6 +29,22 @@ interface ErrorBoundaryState {
   error: unknown
 }
 
+/** The message shown in place of a screen that failed to draw. The game itself is fine and keeps saving. */
+export const DrawingFailed = ({ error }: { error: unknown }) => {
+  return (
+    <section className="panel" role="alert">
+      <h2>Something went wrong drawing this screen</h2>
+      <p className="shop-detail">Your game is safe and still saving. Open another tab, then come back to try again.</p>
+      <p className="shop-detail">{errorText(error)}</p>
+    </section>
+  )
+}
+
+/** The error's message (or the thing thrown, as text), for the player to pass on. */
+export const errorText = (error: unknown): string => {
+  return error instanceof Error ? error.message : String(error)
+}
+
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   state: ErrorBoundaryState = { failed: false, error: null }
 
@@ -47,20 +63,4 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     if (!this.state.failed) return this.props.children
     return this.props.fallback === undefined ? <DrawingFailed error={this.state.error} /> : this.props.fallback
   }
-}
-
-/** The message shown in place of a screen that failed to draw. The game itself is fine and keeps saving. */
-export function DrawingFailed({ error }: { error: unknown }) {
-  return (
-    <section className="panel" role="alert">
-      <h2>Something went wrong drawing this screen</h2>
-      <p className="shop-detail">Your game is safe and still saving. Open another tab, then come back to try again.</p>
-      <p className="shop-detail">{errorText(error)}</p>
-    </section>
-  )
-}
-
-/** The error's message (or the thing thrown, as text), for the player to pass on. */
-export function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }

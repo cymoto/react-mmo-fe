@@ -19,42 +19,42 @@ const pirates: FleetShip[] = [{ id: 'pirate-1', kind: 'skiff', crew: 3, riflemen
 const cargo = { ...emptyResources(), copper: 900 }
 
 /** A fight waiting in the port, with its letter in the Mail. */
-function withWaitingFight(game: GameState, fight: NavalFight): GameState {
+const withWaitingFight = (game: GameState, fight: NavalFight): GameState => {
   const mail = withNavalFightLetter(game.mail, { fight: fight.id, fightKind: fight.kind, sentAt: fight.startedAt })
   return { ...game, mail, port: { ...game.port, fights: [...game.port.fights, fight] } }
 }
 
 /** A waiting fight of this kind with these pirates. */
-function waitingFight(kind: NavalFight['kind'], trip: string | null = null): NavalFight {
+const waitingFight = (kind: NavalFight['kind'], trip: string | null = null): NavalFight => {
   return { id: 'n1', kind, trip, pirates, seed: 42, startedAt: hours(1), battle: null, ships: [], wallCannons: 0 }
 }
 
 /** A game whose trade trip t1 (two ships) was stopped at sea an hour in, with its sea fight waiting. */
-function gameWithStoppedTrip(): GameState {
+const gameWithStoppedTrip = (): GameState => {
   const trip = frozenTrip(newTradeTrip('t1', cargo, [portShip('s1'), portShip('s2', 'transport', 2, 6)], 0), hours(1))
   const game = gameWithPort({ trips: [trip], clock: hours(3), nextRaidAt: hours(1000) })
   return withWaitingFight(game, waitingFight('seaFight', 't1'))
 }
 
 /** A game with two ships in port, three wall cannons and a stockpile, with a raid waiting. */
-function gameWithRaid(): GameState {
+const gameWithRaid = (): GameState => {
   // Both have a hero captain (a ship with none would defend with the default captain).
   const game = gameWithPort({ ships: [portShip('s1', 'escort', 6, 4, 'a2'), portShip('s2', 'escort', 6, 4, 'a3')], wallCannons: 3, stockpile: cargo, clock: hours(3), nextRaidAt: hours(1000) })
   return withWaitingFight(game, waitingFight('portRaid'))
 }
 
 /** Starts fight n1. */
-function started(game: GameState): GameState {
+const started = (game: GameState): GameState => {
   return applyAction(game, { type: 'startNavalFight', fight: 'n1', player })
 }
 
 /** The battle of fight n1. */
-function battleOf(game: GameState): NavalBattle {
+const battleOf = (game: GameState): NavalBattle => {
   return game.port.fights[0].battle!
 }
 
 /** The fight n1 with its battle changed by `change` and checked for a winner. */
-function fightAfter(game: GameState, change: (battle: NavalBattle) => NavalBattle): NavalFight {
+const fightAfter = (game: GameState, change: (battle: NavalBattle) => NavalBattle): NavalFight => {
   return { ...game.port.fights[0], battle: withResultChecked(change(battleOf(game))) }
 }
 
@@ -216,7 +216,7 @@ describe('the end of a port raid', () => {
 
 describe('boarding in a naval fight', () => {
   /** The stopped trip's fight, started, with s1 right beside the pirate ship. */
-  function besideThePirates(): GameState {
+  const besideThePirates = (): GameState => {
     const game = started(gameWithStoppedTrip())
     const battle = battleOf(game)
     const pirate = findShip(battle, 'pirate-1')!

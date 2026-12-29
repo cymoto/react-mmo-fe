@@ -29,32 +29,32 @@ import { hours } from './port'
 export const RAID_WINDOW_MS = hours(24) / PORT_RAIDS_PER_DAY
 
 /** The next raid: at a random moment inside the window after the one `time` is in. Rolls the dice once. */
-export function nextRaidTimeAfter(time: number, dice: SeededDice): number {
+export const nextRaidTimeAfter = (time: number, dice: SeededDice): number => {
   const nextWindowStarts = (Math.floor(time / RAID_WINDOW_MS) + 1) * RAID_WINDOW_MS
   return nextWindowStarts + Math.floor(dice.next() * RAID_WINDOW_MS)
 }
 
 /** How strong a raid on this stockpile is: its challenge rating, but never below PORT_RAID_MIN_CR. */
-export function raidChallengeRating(stockpile: Resources): number {
+export const raidChallengeRating = (stockpile: Resources): number => {
   return Math.max(PORT_RAID_MIN_CR, challengeRating(stockpile))
 }
 
 /** One wall cannon's strength: a one-cannon ship with WALL_CANNON_HP hull and nobody aboard. */
-export function wallCannonStrength(): number {
+export const wallCannonStrength = (): number => {
   return SHIP_STRENGTH_PER_CANNON + WALL_CANNON_HP * SHIP_STRENGTH_PER_HULL
 }
 
 /** The port's strength in a raid: its ships in port and its wall cannons. */
-export function portDefenseStrength(ships: readonly FleetShip[], wallCannons: number): number {
+export const portDefenseStrength = (ships: readonly FleetShip[], wallCannons: number): number => {
   return fleetStrength([...ships]) + wallCannons * wallCannonStrength()
 }
 
 /** True when the port's ships and wall cannons are stronger than the pirates, so the raid is beaten off by itself. */
-export function defenseSettlesItself(ships: readonly FleetShip[], wallCannons: number, pirates: FleetShip[]): boolean {
+export const defenseSettlesItself = (ships: readonly FleetShip[], wallCannons: number, pirates: FleetShip[]): boolean => {
   return portDefenseStrength(ships, wallCannons) > fleetStrength(pirates)
 }
 
 /** True when the port has anything to fight with: a ship in port or a wall cannon. */
-export function hasDefense(ships: readonly FleetShip[], wallCannons: number): boolean {
+export const hasDefense = (ships: readonly FleetShip[], wallCannons: number): boolean => {
   return ships.length > 0 || wallCannons > 0
 }

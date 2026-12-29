@@ -8,7 +8,7 @@ import { momentumAt, randomMomentumPath } from '../momentumSlider'
 import { randomSliderPath, sliderAt, sliderTimeUp } from '../strikeSlider'
 
 /** Random numbers that go round a fixed list, so a test path is always the same. */
-function listRandom(values: number[]): () => number {
+const listRandom = (values: number[]): () => number => {
   let next = 0
   return () => values[next++ % values.length]
 }

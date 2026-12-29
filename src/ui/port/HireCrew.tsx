@@ -17,7 +17,7 @@ import { hireBlockedReason, hirePrice, type CrewRole } from './portButtons'
 const MOST_HIRED_AT_ONCE = 99
 
 /** Hiring sailors and riflemen: how many wait in port, the price each, and a Hire row for each. */
-export function HireCrew({ game }: { game: Game }) {
+export const HireCrew = ({ game }: { game: Game }) => {
   const { sailors, riflemen } = game.state.port
   return (
     <>
@@ -32,7 +32,7 @@ export function HireCrew({ game }: { game: Game }) {
 }
 
 /** One role to hire: its price each, a stepper for how many, and Hire (greyed out with the reason when the player can't). */
-function HireRow({ game, role, label, price }: { game: Game; role: CrewRole; label: string; price: number }) {
+const HireRow = ({ game, role, label, price }: { game: Game; role: CrewRole; label: string; price: number }) => {
   // How many to hire next: screen state only (useState), not saved.
   const [count, setCount] = useState(1)
   const reason = hireBlockedReason(game.state, role, count)

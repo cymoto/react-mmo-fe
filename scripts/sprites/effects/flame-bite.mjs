@@ -9,7 +9,7 @@ export const id = 'flame-bite'
 export const frames = 4
 export const size = 32
 
-export function draw(canvas, frame) {
+export const draw = (canvas, frame) => {
   if (frame === 0) return fangs(canvas, 9)
   if (frame === 1) {
     disc(canvas, C, C, 4, '#f97316')
@@ -26,7 +26,7 @@ export function draw(canvas, frame) {
 }
 
 /** Tongues of flame licking out around the burst. */
-function flames(canvas, reach) {
+const flames = (canvas, reach) => {
   for (let i = 0; i < 8; i++) {
     const angle = (i / 8) * Math.PI * 2 + noise(i) * 0.4
     for (let d = 6; d <= reach; d++) canvas.set(Math.round(C + Math.cos(angle) * d), Math.round(C + Math.sin(angle) * d), d > reach - 3 ? '#dc2626' : '#f97316')
@@ -34,6 +34,6 @@ function flames(canvas, reach) {
 }
 
 /** A few sparks rising from where the bite landed. */
-function embers(canvas) {
+const embers = (canvas) => {
   for (let i = 0; i < 7; i++) canvas.set(C - 8 + Math.round(noise(i + 20) * 16), 4 + Math.round(noise(i + 40) * 14), i % 2 ? '#fde68a' : '#fb923c')
 }

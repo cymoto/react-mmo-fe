@@ -13,14 +13,14 @@
  */
 
 /** The seed in an address's query part (like "?seed=42"), or null when there is none or it isn't a whole number from 0 up. */
-export function seedFromSearch(search: string): number | null {
+export const seedFromSearch = (search: string): number | null => {
   const text = new URLSearchParams(search).get('seed')
   if (text === null || !/^\d+$/.test(text)) return null
   return Number(text)
 }
 
 /** The smoke tests' seed from the page's address, or null (always null outside the dev server). */
-export function smokeSeed(): number | null {
+export const smokeSeed = (): number | null => {
   // Vite swaps import.meta.env.DEV for true or false when it builds the page.
   if (!import.meta.env.DEV || typeof window === 'undefined') return null
   return seedFromSearch(window.location.search)

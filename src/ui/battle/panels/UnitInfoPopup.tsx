@@ -14,7 +14,7 @@ import { SpritePortrait } from '../../shared/HeroPortrait'
  * `portrait` is the sprite layers to cut the round portrait from (a hero's face and hair, or a
  * troop's helmet; see unitPortraitLayers). Left out for enemies, which get no portrait.
  */
-export function UnitInfoPopup({ info, portrait, enemy = false, onClose }: { info: UnitInfo; portrait?: SpriteLayer[]; enemy?: boolean; onClose: () => void }) {
+export const UnitInfoPopup = ({ info, portrait, enemy = false, onClose }: { info: UnitInfo; portrait?: SpriteLayer[]; enemy?: boolean; onClose: () => void }) => {
   return (
     <aside className={enemy ? 'unit-info unit-info-enemy' : 'unit-info'} aria-label={`${info.name}'s info`}>
       <div className="unit-info-head">
@@ -36,7 +36,7 @@ export function UnitInfoPopup({ info, portrait, enemy = false, onClose }: { info
 }
 
 /** One slot: the item's picture, name and what it does, or "None". */
-function GearRow({ label, item }: { label: string; item: GearLine | null }) {
+const GearRow = ({ label, item }: { label: string; item: GearLine | null }) => {
   return (
     <div className="unit-info-row">
       {item ? <GearPicture id={item.id} /> : <span className="gear-art gear-art-empty" />}
@@ -50,7 +50,7 @@ function GearRow({ label, item }: { label: string; item: GearLine | null }) {
 }
 
 /** Labels and values in a small grid, like "Strength 4". */
-function LineGrid({ lines }: { lines: InfoLine[] }) {
+const LineGrid = ({ lines }: { lines: InfoLine[] }) => {
   return (
     <dl className="unit-info-grid">
       {lines.map((line) => (
@@ -64,7 +64,7 @@ function LineGrid({ lines }: { lines: InfoLine[] }) {
 }
 
 /** Learned spells and miracles. One they can't cast right now is dimmed, with the reason. */
-function SpellList({ spells }: { spells: SpellLine[] }) {
+const SpellList = ({ spells }: { spells: SpellLine[] }) => {
   return (
     <div>
       <p className="unit-info-label">Spells and miracles</p>

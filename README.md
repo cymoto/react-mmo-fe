@@ -7,9 +7,12 @@ npm install
 npm run dev      # local game
 npm test         # game rule tests (Vitest)
 npm run smoke    # smoke tests in Chrome and Firefox (Playwright), only when asked; see smoke/README.md
+npm run lint     # style check (ESLint): every function is an arrow, const name = () => ...
 npm run build    # builds into dist/
 npm run check-sprites   # checks hand-drawn sprite sheets in public/art/sprites/custom/
 ```
+
+Every function in the code is written as an arrow, `const name = (...) => ...`, not `function name() {}` (class methods stay methods). `npm run lint` checks it (`eslint.config.js`; ESLint reads the TypeScript with Babel, because TypeScript 7 has no JavaScript API for ESLint's usual reader). Arrows aren't hoisted like `function`s were, so a function is defined above any top-level code that calls it while the file loads.
 
 ## Folders
 

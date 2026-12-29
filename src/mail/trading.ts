@@ -14,12 +14,12 @@ import type { Goods, TradeOffer } from './tradeOffers'
 import { canAfford, earn } from '../economy/wallet'
 
 /** Why the player can't accept this offer right now (like "Not enough copper"), or null if they can. */
-export function cantAcceptReason(state: GameState, offer: TradeOffer): string | null {
+export const cantAcceptReason = (state: GameState, offer: TradeOffer): string | null => {
   return hasEnough(state, offer.wants) ? null : `Not enough ${RESOURCE_LABELS[offer.wants.resource].toLowerCase()}`
 }
 
 /** Accept a trade: pay what they want, get what they give, and the letter leaves the inbox. Refused if you're short. */
-export function acceptTrade(state: GameState, action: AcceptTradeAction): GameState {
+export const acceptTrade = (state: GameState, action: AcceptTradeAction): GameState => {
   const offer = findTradeOffer(state.mail, action.letter)
   if (!offer || cantAcceptReason(state, offer) !== null) return state
   const paid = changeHeld(state, offer.wants.resource, -offer.wants.amount)
@@ -28,19 +28,19 @@ export function acceptTrade(state: GameState, action: AcceptTradeAction): GameSt
 }
 
 /** Deny a trade: the letter leaves the inbox and nothing else changes. (Only a trade offer can be denied; a fight letter stays until its fight is over.) */
-export function denyTrade(state: GameState, action: DenyTradeAction): GameState {
+export const denyTrade = (state: GameState, action: DenyTradeAction): GameState => {
   if (!findTradeOffer(state.mail, action.letter)) return state
   return { ...state, mail: withoutLetter(state.mail, action.letter) }
 }
 
 /** True when the player holds at least this many of these goods (copper is the player's wallet, the rest the kingdom's supplies). */
-function hasEnough(state: GameState, goods: Goods): boolean {
+const hasEnough = (state: GameState, goods: Goods): boolean => {
   if (goods.resource === 'copper') return canAfford(state, goods.amount)
   return state.map.supplies[goods.resource] >= goods.amount
 }
 
 /** The state with `change` added to one resource (a negative change takes some away). */
-function changeHeld(state: GameState, kind: ResourceKind, change: number): GameState {
+const changeHeld = (state: GameState, kind: ResourceKind, change: number): GameState => {
   if (kind === 'copper') return earn(state, change)
   const supplies = { ...state.map.supplies, [kind]: state.map.supplies[kind] + change }
   return { ...state, map: { ...state.map, supplies } }

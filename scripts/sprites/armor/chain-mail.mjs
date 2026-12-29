@@ -26,7 +26,7 @@ export const forHeroes = true
 // The same colours as its still picture (scripts/draw-armor-art.mjs).
 const LOOK = look('#aab2c4', '#6a7080', { steel: '#cfd5e2', gem: '#60a5fa' })
 
-export function draw(canvas, pose, row, options = {}) {
+export const draw = (canvas, pose, row, options = {}) => {
   const { headCover = true } = options
   const tier = tierOf(options)
   const metal = buckleIn(tier, LOOK.gem)
@@ -54,7 +54,7 @@ export function draw(canvas, pose, row, options = {}) {
  * gem tiers), with two small gems set into the mail just above it on gem tiers. The rings
  * (ringPattern) only darken mail-coloured pixels, so the rim and gems stay solid.
  */
-function collarRim(canvas, [hx, hy], tier) {
+const collarRim = (canvas, [hx, hy], tier) => {
   canvas.rect(hx - 9, hy + 10, hx + 9, hy + 10, edgeMaterial(tier), { edge: false })
   setGems(canvas, [[hx - 4, hy + 9], [hx + 4, hy + 9]], tier)
 }

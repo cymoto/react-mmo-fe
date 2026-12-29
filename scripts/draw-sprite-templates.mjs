@@ -33,7 +33,7 @@ const SPRITES_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public'
 const OUT_DIR = join(SPRITES_DIR, 'templates')
 
 /** A placeholder sheet as a grid of colours, or null when there isn't one. */
-function readPlaceholder(path) {
+const readPlaceholder = (path) => {
   if (!path || !existsSync(join(SPRITES_DIR, path))) return null
   return fromPng(readFileSync(join(SPRITES_DIR, path)))
 }

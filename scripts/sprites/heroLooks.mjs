@@ -45,11 +45,11 @@ export const HAIR_COLORS = {
 export const EYE_COLOR = '#1b1f2a'
 
 /** A hero body sheet's id, like "female-tan" (the same as heroBodySheetId in src/sprites/heroLookSheets.ts). */
-export function heroBodyId(gender, skin) {
+export const heroBodyId = (gender, skin) => {
   return `${gender}-${skin}`
 }
 
 /** A hair sheet's id, like "bob-teal" (the same as hairSheetId in src/sprites/heroLookSheets.ts). */
-export function hairId(style, color) {
+export const hairId = (style, color) => {
   return `${style}-${color}`
 }

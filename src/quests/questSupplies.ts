@@ -7,11 +7,11 @@ import type { GameState } from '../core/gameState'
 import { addSupplies, emptySupplies, type Supplies } from '../map/resources'
 
 /** Empties the kingdom's supplies and hands them to the quest. */
-export function takeSuppliesForQuest(state: GameState): { state: GameState; supplies: Supplies } {
+export const takeSuppliesForQuest = (state: GameState): { state: GameState; supplies: Supplies } => {
   return { state: { ...state, map: { ...state.map, supplies: emptySupplies() } }, supplies: { ...state.map.supplies } }
 }
 
 /** Puts what's left of a quest's supplies back in the kingdom. */
-export function returnSupplies(state: GameState, supplies: Supplies): GameState {
+export const returnSupplies = (state: GameState, supplies: Supplies): GameState => {
   return { ...state, map: { ...state.map, supplies: addSupplies(state.map.supplies, supplies) } }
 }

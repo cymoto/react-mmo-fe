@@ -15,7 +15,7 @@ const give = (item: string) => testAction('giveItem', { item })
 const takeBack = (item: string) => testAction('takeItem', { item })
 
 /** A game with hero a1 carrying `items`, these items spare in the stash, and some money. */
-function gameWith(itemStash: ItemBag = {}, items: ItemBag = {}, copper = 0n, hero: Partial<Adventurer> = {}): GameState {
+const gameWith = (itemStash: ItemBag = {}, items: ItemBag = {}, copper = 0n, hero: Partial<Adventurer> = {}): GameState => {
   return gameWithAdventurer({ ...hero, items }, { itemStash, copper })
 }
 

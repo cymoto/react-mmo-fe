@@ -16,7 +16,7 @@ import type { Broadside, Ship } from '../../naval/ships'
 export type Order = Broadside | 'rifles' | 'board'
 
 /** The arrow if it starts on the ship's tile; otherwise (a new ship, or it has just sailed a leg) a fresh arrow at its bow. */
-export function arrowStartingOn(arrow: Tile[], ship: Ship): Tile[] {
+export const arrowStartingOn = (arrow: Tile[], ship: Ship): Tile[] => {
   return arrow.length > 0 && sameTile(arrow[0], ship.tile) ? arrow : [ship.tile]
 }
 
@@ -25,7 +25,7 @@ export function arrowStartingOn(arrow: Tile[], ship: Ship): Tile[] {
  * mouse moving first) it tries growing the arrow to the tile, and failing that takes
  * the shortest course there from the ship. Null when the ship can't get there.
  */
-export function sailCommand(battle: NavalBattle, ship: Ship, arrow: Tile[], tile: Tile): NavalCommand | null {
+export const sailCommand = (battle: NavalBattle, ship: Ship, arrow: Tile[], tile: Tile): NavalCommand | null => {
   const grown = nextShipArrow(battle, ship, arrowStartingOn(arrow, ship), tile)
   const endsThere = sameTile(grown[grown.length - 1], tile)
   const path = endsThere ? grown : shipReachable(battle, ship).get(tileKey(tile))
@@ -33,19 +33,19 @@ export function sailCommand(battle: NavalBattle, ship: Ship, arrow: Tile[], tile
 }
 
 /** The command for an order button used on a target: rifles, boarding, or a broadside from one side. */
-export function orderCommand(ship: Ship, order: Order, target: Ship): NavalCommand {
+export const orderCommand = (ship: Ship, order: Order, target: Ship): NavalCommand => {
   if (order === 'rifles') return { kind: 'rifles', shipId: ship.id, targetId: target.id }
   if (order === 'board') return { kind: 'board', shipId: ship.id, targetId: target.id }
   return { kind: 'broadside', shipId: ship.id, side: order, targetId: target.id }
 }
 
 /** The targets for an order, from the ship's options. */
-export function targetsFor(options: ShipOptions, order: Order): Ship[] {
+export const targetsFor = (options: ShipOptions, order: Order): Ship[] => {
   return order === 'board' ? options.board.map((option) => option.ship) : options[order]
 }
 
 /** The tile one step that way from `tile`, or the same tile when that would leave the sea (the keyboard's cursor stops at the edges). */
-export function seaCursorStep(sea: Sea, tile: Tile, direction: Direction): Tile {
+export const seaCursorStep = (sea: Sea, tile: Tile, direction: Direction): Tile => {
   const next = stepToward(tile, direction)
   const onSea = next.x >= 0 && next.y >= 0 && next.x < sea.cols && next.y < sea.rows
   return onSea ? next : tile
@@ -55,7 +55,7 @@ export function seaCursorStep(sea: Sea, tile: Tile, direction: Direction): Tile 
  * The gold arrow after an arrow key (or WASD) while steering: its tip moves one tile that way,
  * so it grows by a legal step, or shrinks back when the step goes back over it (nextShipArrow).
  */
-export function arrowAfterKey(battle: NavalBattle, ship: Ship, arrow: Tile[], direction: Direction): Tile[] {
+export const arrowAfterKey = (battle: NavalBattle, ship: Ship, arrow: Tile[], direction: Direction): Tile[] => {
   const current = arrowStartingOn(arrow, ship)
   const tip = current[current.length - 1]
   return nextShipArrow(battle, ship, current, stepToward(tip, direction))

@@ -24,7 +24,7 @@ import { TurnBar } from './panels/TurnBar'
 import { useBattleControls } from './controls/useBattleControls'
 
 /** `owner` says whose battle it is (the quest's or a fight's), so each command goes to the right one. */
-export function BattleView({ game, owner, battle }: { game: Game; owner: BattleOwner; battle: Battle }) {
+export const BattleView = ({ game, owner, battle }: { game: Game; owner: BattleOwner; battle: Battle }) => {
   const controls = useBattleControls(game, owner, battle)
   const fighting = battle.result === 'fighting'
 
@@ -52,7 +52,7 @@ export function BattleView({ game, owner, battle }: { game: Game; owner: BattleO
 }
 
 /** What's left of the supplies the party brought: bows use arrows, muskets and mortars gunpowder, spells crystals, miracles reverence. */
-function SuppliesLine({ battle }: { battle: Battle }) {
+const SuppliesLine = ({ battle }: { battle: Battle }) => {
   return (
     <p className="shop-detail kingdom-supplies">
       Supplies: <ResourceAmounts kinds={SUPPLY_KINDS} amounts={(kind) => battle.supplies[kind]} />

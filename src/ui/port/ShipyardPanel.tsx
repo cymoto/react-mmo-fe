@@ -23,7 +23,7 @@ import { orderStatusText } from './portTimes'
 import { ShipKindPicture } from './ShipKindPicture'
 import { ShipsInPort } from './ShipsInPort'
 
-export function ShipyardPanel({ game }: { game: Game }) {
+export const ShipyardPanel = ({ game }: { game: Game }) => {
   return (
     <section className="garrison-panel" aria-label="Shipyard">
       <h3>Shipyard</h3>
@@ -40,7 +40,7 @@ export function ShipyardPanel({ game }: { game: Game }) {
 }
 
 /** One kind of ship the Shipyard builds: picture, numbers, room aboard, price, build time and Order. */
-function ShipKindCard({ game, kind }: { game: Game; kind: ShipKind }) {
+const ShipKindCard = ({ game, kind }: { game: Game; kind: ShipKind }) => {
   // Typed as ShipKindInfo so its optional numbers (like buildHours) can be read on any kind.
   const info: ShipKindInfo = SHIP_KINDS[kind]
   const reason = orderBlockedReason(game.state, kind)
@@ -70,7 +70,7 @@ function ShipKindCard({ game, kind }: { game: Game; kind: ShipKind }) {
 }
 
 /** The ships being built, first one first, with the time left on each. Nothing while none is ordered. */
-function BuildQueue({ game }: { game: Game }) {
+const BuildQueue = ({ game }: { game: Game }) => {
   const { shipOrders, clock } = game.state.port
   if (shipOrders.length === 0) return null
   return (

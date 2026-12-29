@@ -14,6 +14,6 @@ export const STAT_FEELINGS: Record<StatName, { up: string; down: string }> = {
 }
 
 /** "stronger" for a rise, "weaker" for a drop. */
-export function feelingFor(stat: StatName, amount: number): string {
+export const feelingFor = (stat: StatName, amount: number): string => {
   return amount >= 0 ? STAT_FEELINGS[stat].up : STAT_FEELINGS[stat].down
 }

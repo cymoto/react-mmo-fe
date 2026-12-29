@@ -10,7 +10,7 @@ const HOUR = 60 * 60 * 1000
 const game = () => createNewGame(0, 1)
 
 /** A new game whose first village has these buildings. */
-function gameWithFirstVillageBuildings(buildings: Parameters<typeof withBuildings>[1]): GameState {
+const gameWithFirstVillageBuildings = (buildings: Parameters<typeof withBuildings>[1]): GameState => {
   return gameWithFirstVillage(withBuildings(firstVillageOfNewGame(), buildings))
 }
 

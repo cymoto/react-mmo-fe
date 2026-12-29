@@ -15,7 +15,7 @@ export const id = 'automaton'
 
 export const rows = { idle: withRoll(POSES.idle), attack: withRoll(POSES.swing) }
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   drawAutomaton(canvas, pose, {
     onHead: (c, j) => drawCrest(c, j.head),
     inFront: (c) => drawSword(c, pose),
@@ -23,6 +23,6 @@ export function draw(canvas, pose) {
 }
 
 /** A brass fin along the top of the dome. */
-function drawCrest(canvas, [hx, hy]) {
+const drawCrest = (canvas, [hx, hy]) => {
   canvas.polygon([[hx - 4, hy - 6], [hx - 2, hy - 10], [hx + 3, hy - 10], [hx + 2, hy - 6]], BRASS)
 }

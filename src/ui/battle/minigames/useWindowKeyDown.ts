@@ -13,7 +13,7 @@
 import { useEffect } from 'react'
 import { useLatest } from './useCardClocks'
 
-export function useWindowKeyDown(onKeyDown: (event: KeyboardEvent) => void): void {
+export const useWindowKeyDown = (onKeyDown: (event: KeyboardEvent) => void): void => {
   const latest = useLatest(onKeyDown)
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => latest.current(event)
@@ -24,6 +24,6 @@ export function useWindowKeyDown(onKeyDown: (event: KeyboardEvent) => void): voi
 }
 
 /** True for the first press of `key` (not the extra presses a held-down key sends: those have event.repeat set). */
-export function isFirstPressOf(key: string, event: Pick<KeyboardEvent, 'key' | 'repeat'>): boolean {
+export const isFirstPressOf = (key: string, event: Pick<KeyboardEvent, 'key' | 'repeat'>): boolean => {
   return event.key === key && !event.repeat
 }

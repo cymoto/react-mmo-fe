@@ -17,18 +17,18 @@ import { findAdventurer, saveAdventurer } from '../heroes/adventurers'
 import { bagLines, type ItemBag } from './items'
 
 /** The game with every hero's bag set to what their unit (on the party's side) has left. Units without a bag change nothing. */
-export function withItemsFromUnits(state: GameState, units: readonly BattleUnit[]): GameState {
+export const withItemsFromUnits = (state: GameState, units: readonly BattleUnit[]): GameState => {
   return units.reduce((game, unit) => withHeroBag(game, unit), state)
 }
 
 /** One unit's bag given back to its hero, if it is a hero on the roster and the bag changed. */
-function withHeroBag(state: GameState, unit: BattleUnit): GameState {
+const withHeroBag = (state: GameState, unit: BattleUnit): GameState => {
   const hero = findAdventurer(state.adventurers, unit.id)
   if (!hero || unit.side !== 'party' || !unit.items || sameBag(hero.items, unit.items)) return state
   return saveAdventurer(state, { ...hero, items: { ...unit.items } })
 }
 
 /** True when the two bags hold the same items. */
-function sameBag(a: ItemBag, b: ItemBag): boolean {
+const sameBag = (a: ItemBag, b: ItemBag): boolean => {
   return JSON.stringify(bagLines(a)) === JSON.stringify(bagLines(b))
 }

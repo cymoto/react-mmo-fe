@@ -36,13 +36,13 @@ export interface ChoiceOdds {
 }
 
 /** The odds of the choice, or null when it always goes the same way and names nobody. */
-export function choiceOdds(choice: StoryChoice, ctx: StoryContext): ChoiceOdds | null {
+export const choiceOdds = (choice: StoryChoice, ctx: StoryContext): ChoiceOdds | null => {
   const steps = choice.chosen ?? []
   return firstCheckOdds(steps, ctx) ?? sentForStat(steps, ctx)
 }
 
 /** "Bill, 5 STR, 50% success chance", "25% success chance" or "Bill, 5 STR" (when nothing is left to chance). */
-export function describeOdds(odds: ChoiceOdds): string {
+export const describeOdds = (odds: ChoiceOdds): string => {
   const parts: string[] = []
   if (odds.who && odds.stat) parts.push(odds.who, `${odds.value} ${odds.stat}`)
   if (!odds.noCheck) parts.push(`${Math.round(odds.chance * 100)}% success chance`)
@@ -50,7 +50,7 @@ export function describeOdds(odds: ChoiceOdds): string {
 }
 
 /** The odds of the first "if" step whose condition is a gamble, or null when no step's is. */
-function firstCheckOdds(steps: readonly Step[], ctx: StoryContext): ChoiceOdds | null {
+const firstCheckOdds = (steps: readonly Step[], ctx: StoryContext): ChoiceOdds | null => {
   for (const step of steps) {
     const check = conditionOfIf(step)
     const odds = check ? conditionOdds(check, ctx) : null
@@ -60,12 +60,12 @@ function firstCheckOdds(steps: readonly Step[], ctx: StoryContext): ChoiceOdds |
 }
 
 /** The condition of an { "if": ... } step, or undefined for any other step. */
-function conditionOfIf(step: Step): Condition | undefined {
+const conditionOfIf = (step: Step): Condition | undefined => {
   return typeof step === 'object' && step !== null && 'if' in step ? (step.if as Condition) : undefined
 }
 
 /** The odds a condition is true, or null when it's no gamble (a vote check, a tag). */
-function conditionOdds(condition: Condition, ctx: StoryContext): ChoiceOdds | null {
+const conditionOdds = (condition: Condition, ctx: StoryContext): ChoiceOdds | null => {
   // A plain-string condition (one of Quest's old class names) isn't one this game knows, so it's no gamble.
   if (typeof condition === 'string') return null
   const c = condition as ConditionFields
@@ -89,13 +89,13 @@ function conditionOdds(condition: Condition, ctx: StoryContext): ChoiceOdds | nu
 }
 
 /** A stat check's chance: a roll's chance, or 1 or 0 for an "at most" check (which reads the party, never the dice). */
-function statCheckChance(c: ConditionFields, ctx: StoryContext): number {
+const statCheckChance = (c: ConditionFields, ctx: StoryContext): number => {
   if (isStatRoll(c)) return statRollChanceOf(c, ctx)
   return checkCondition(c, ctx) ? 1 : 0
 }
 
 /** The odds of "not" the condition: the same member named, with the opposite chance. Null stays null. */
-function oddsAgainst(odds: ChoiceOdds | null): ChoiceOdds | null {
+const oddsAgainst = (odds: ChoiceOdds | null): ChoiceOdds | null => {
   return odds && { ...odds, chance: 1 - odds.chance }
 }
 
@@ -104,7 +104,7 @@ function oddsAgainst(odds: ChoiceOdds | null): ChoiceOdds | null {
  * `chanceOfAll`. Parts that are no gamble are left out; null when none is a gamble.
  * The first part that names a member names them for the whole.
  */
-function combinedOdds(parts: Condition[], ctx: StoryContext, chanceOfAll: (odds: ChoiceOdds[]) => number): ChoiceOdds | null {
+const combinedOdds = (parts: Condition[], ctx: StoryContext, chanceOfAll: (odds: ChoiceOdds[]) => number): ChoiceOdds | null => {
   const odds = parts.map((part) => conditionOdds(part, ctx)).filter((part): part is ChoiceOdds => part !== null)
   if (odds.length === 0) return null
   const named = odds.find((part) => part.who)
@@ -112,17 +112,17 @@ function combinedOdds(parts: Condition[], ctx: StoryContext, chanceOfAll: (odds:
 }
 
 /** "all": every part must pass, so the chances multiply. */
-function chanceAllPass(odds: ChoiceOdds[]): number {
+const chanceAllPass = (odds: ChoiceOdds[]): number => {
   return odds.reduce((product, part) => product * part.chance, 1)
 }
 
 /** "any": one passing is enough, so it fails only when every part fails. */
-function chanceAnyPasses(odds: ChoiceOdds[]): number {
+const chanceAnyPasses = (odds: ChoiceOdds[]): number => {
   return 1 - odds.reduce((product, part) => product * (1 - part.chance), 1)
 }
 
 /** The odds with the best member at that stat (by its code) among those "who" names, and their value. */
-function withBest(odds: ChoiceOdds, code: unknown, who: unknown, ctx: StoryContext): ChoiceOdds {
+const withBest = (odds: ChoiceOdds, code: unknown, who: unknown, ctx: StoryContext): ChoiceOdds => {
   const stat = statForCode(code)
   // Only look for members when the stat is known: a "random" who would roll the dice.
   if (!stat) return odds
@@ -131,7 +131,7 @@ function withBest(odds: ChoiceOdds, code: unknown, who: unknown, ctx: StoryConte
 }
 
 /** For a choice with no check: the member a "best_STR"-style target sends, with their stat. */
-function sentForStat(steps: readonly Step[], ctx: StoryContext): ChoiceOdds | null {
+const sentForStat = (steps: readonly Step[], ctx: StoryContext): ChoiceOdds | null => {
   for (const step of steps) {
     const code = bestStatCodeIn(step)
     const stat = statForCode(code)
@@ -142,17 +142,17 @@ function sentForStat(steps: readonly Step[], ctx: StoryContext): ChoiceOdds | nu
 }
 
 /** The odds fields that name a member and their stat, like { who: 'Bill', stat: 'STR', value: 5 }. */
-function naming(member: PartyMember, stat: StatName, code: string): Pick<ChoiceOdds, 'who' | 'stat' | 'value'> {
+const naming = (member: PartyMember, stat: StatName, code: string): Pick<ChoiceOdds, 'who' | 'stat' | 'value'> => {
   return { who: member.name, stat: code, value: member.stats[stat] }
 }
 
 /** The stat code in a step's "best_" target, like "STR" for { "hurt": 3, "to": "best_STR" }, or undefined. */
-function bestStatCodeIn(step: Step): string | undefined {
+const bestStatCodeIn = (step: Step): string | undefined => {
   const target = typeof step === 'object' && step !== null ? step.to : undefined
   return typeof target === 'string' ? codeInBestName(target) : undefined
 }
 
 /** The number as a chance: kept between 0 and 1, and 0 when it isn't a real number (like a typo in the content). */
-function asChance(chance: number): number {
+const asChance = (chance: number): number => {
   return Math.min(1, Math.max(0, Number.isFinite(chance) ? chance : 0))
 }

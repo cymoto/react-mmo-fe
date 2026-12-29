@@ -14,7 +14,7 @@ const LAYOUT = {
 }
 
 /** Just enough of a PNG for its header: the 8-byte signature, then the IHDR chunk with width and height. */
-function fakePng(width, height) {
+const fakePng = (width, height) => {
   const bytes = Buffer.alloc(33)
   Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(bytes, 0)
   bytes.writeUInt32BE(13, 8) // the IHDR chunk's length

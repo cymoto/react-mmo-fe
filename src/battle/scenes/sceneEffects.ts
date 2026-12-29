@@ -72,7 +72,7 @@ export interface EffectPlan {
 }
 
 /** The effect for a scene, or null when it's an action this file doesn't know (nothing is shown). */
-export function planSceneEffect(scene: Pick<FightScene, 'action' | 'actorId' | 'results'>, actor: EffectActor, jumpAtMs: number): EffectPlan | null {
+export const planSceneEffect = (scene: Pick<FightScene, 'action' | 'actorId' | 'results'>, actor: EffectActor, jumpAtMs: number): EffectPlan | null => {
   const choice = chooseEffect(scene.action, actor)
   if (!choice) return null
   const targets = scene.results.map((result) => ({ unitId: result.unitId, dodged: result.change === 'dodge' }))
@@ -91,26 +91,26 @@ interface EffectChoice {
 }
 
 /** Picks the effect from the action words: a normal attack, a spell, or an enemy ability. */
-function chooseEffect(action: string, actor: EffectActor): EffectChoice | null {
+const chooseEffect = (action: string, actor: EffectActor): EffectChoice | null => {
   if (action === 'attacks') return choiceOf({ effect: attackEffect(actor) })
   const use = spellUse(action) ?? ABILITY_EFFECTS[action]
   return use ? choiceOf(use) : null
 }
 
 /** An effect moving the way this use says, or else the way it usually does (see EFFECTS in the config). */
-function choiceOf(use: EffectUse): EffectChoice {
+const choiceOf = (use: EffectUse): EffectChoice => {
   return { effect: use.effect, motion: use.motion ?? EFFECTS[use.effect].motion }
 }
 
 /** A normal attack: the hero's weapon's shot, or the enemy kind's attack, or a slash. */
-function attackEffect(actor: EffectActor): EffectId {
+const attackEffect = (actor: EffectActor): EffectId => {
   // A tiered weapon ("hunting-bow@gold") fires the same shot as its plain one.
   const byWeapon = actor.weapon ? WEAPON_EFFECTS[baseIdOf(actor.weapon)] : undefined
   return byWeapon ?? ENEMY_ATTACK_EFFECTS[actor.kind] ?? DEFAULT_ATTACK_EFFECT
 }
 
 /** "casts Fireball" -> the Fireball effect, found by the spell's name. Undefined for anything else. */
-function spellUse(action: string): EffectUse | undefined {
+const spellUse = (action: string): EffectUse | undefined => {
   if (!action.startsWith(CAST_ACTION_PREFIX)) return undefined
   const name = action.slice(CAST_ACTION_PREFIX.length)
   const id = SPELL_IDS.find((spell) => SPELLS[spell].name === name)
@@ -125,7 +125,7 @@ function spellUse(action: string): EffectUse | undefined {
 const MOVING: EffectMotion[] = ['travel', 'return', 'beam']
 
 /** The plan with its times: it starts at the jump top, flies (or plays), then bursts. */
-function timed(effect: EffectId, motion: EffectMotion, targets: EffectTarget[], startMs: number): EffectPlan {
+const timed = (effect: EffectId, motion: EffectMotion, targets: EffectTarget[], startMs: number): EffectPlan => {
   const style = EFFECTS[effect]
   const moving = MOVING.includes(motion)
   const travelMs = moving ? style.ms : 0

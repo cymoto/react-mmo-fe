@@ -31,19 +31,19 @@ import type { BattleUnit } from '../units'
 const TROOP_ID_PREFIX = 'troop-'
 
 /** The id of the `number`th troop of a kind in a battle, like "troop-guard-2". */
-export function troopId(kind: TroopKind, number: number): string {
+export const troopId = (kind: TroopKind, number: number): string => {
   return `${TROOP_ID_PREFIX}${kind}-${number}`
 }
 
 /** The kind of troop an id belongs to ("troop-guard-2" -> "guard"), or null if it isn't a troop's id. */
-export function troopKindOf(id: string): TroopKind | null {
+export const troopKindOf = (id: string): TroopKind | null => {
   // The pattern: "troop-", then letters (the kind), then "-", then digits (the number).
   const match = /^troop-([a-z]+)-\d+$/.exec(id)
   return match && isTroopKind(match[1]) ? match[1] : null
 }
 
 /** True for a garrison troop's unit. */
-export function isTroop(unit: BattleUnit): boolean {
+export const isTroop = (unit: BattleUnit): boolean => {
   return troopKindOf(unit.id) !== null
 }
 
@@ -51,7 +51,7 @@ export function isTroop(unit: BattleUnit): boolean {
  * A troop stepping onto the grid at full HP, MP and Divinity, on the player's side.
  * `level` is its village's garrison level; anything below 1 counts as 1, and it's rounded down.
  */
-export function troopUnit(kind: TroopKind, level: number, id: string, tile: Tile): BattleUnit {
+export const troopUnit = (kind: TroopKind, level: number, id: string, tile: Tile): BattleUnit => {
   const soldier = troopAsAdventurer(kind, id)
   // A troop keeps its own picture, so the hero look its stand-in adventurer had is dropped
   // ("look: _noLook" takes that field out; the rest of the unit is kept as `geared`).
@@ -66,7 +66,7 @@ export function troopUnit(kind: TroopKind, level: number, id: string, tile: Tile
  * The troop dressed up as an adventurer, so the adventurers' gear rules (and the info popup)
  * can be reused as they are. It never joins the roster: only its name, stats, gear and spells matter.
  */
-export function troopAsAdventurer(kind: TroopKind, id: string): Adventurer {
+export const troopAsAdventurer = (kind: TroopKind, id: string): Adventurer => {
   const loadout = TROOP_LOADOUTS[kind]
   return {
     id,
@@ -92,23 +92,23 @@ export function troopAsAdventurer(kind: TroopKind, id: string): Adventurer {
  * The armor a troop wears as far as the battle rules go: its armor from the armory,
  * or null for a troop in an outfit that's only a picture (the shirtless pirate mercenary).
  */
-export function troopGearArmor(kind: TroopKind): GearId | null {
+export const troopGearArmor = (kind: TroopKind): GearId | null => {
   const { armor } = TROOP_LOADOUTS[kind]
   return isTroopOutfit(armor) ? null : armor
 }
 
 /** The number at the end of a troop id ("troop-guard-2" -> "2"), or "" for any other id. */
-function troopNumberOf(id: string): string {
+const troopNumberOf = (id: string): string => {
   return /-(\d+)$/.exec(id)?.[1] ?? ''
 }
 
 /** How many garrison levels above 1 count: level 3 gives 2, anything at or below 1 gives 0. */
-function levelsAbove1(level: number): number {
+const levelsAbove1 = (level: number): number => {
   return Number.isFinite(level) ? Math.max(0, Math.floor(level) - 1) : 0
 }
 
 /** The troop with TROOP_LEVEL_BONUS added this many times: more HP (and full), attack and defense. */
-function withLevelBonus(unit: BattleUnit, levels: number): BattleUnit {
+const withLevelBonus = (unit: BattleUnit, levels: number): BattleUnit => {
   if (levels === 0) return unit
   const hp = unit.maxHp + TROOP_LEVEL_BONUS.hp * levels
   return {

@@ -11,17 +11,17 @@ import type { HeroLook } from '../heroLook'
 const LOOK: HeroLook = { gender: 'female', skin: 'brown', hair: 'ponytail', hairColor: 'teal' }
 
 /** Every stat at the start (2), with all 8 points put into Strength and Agility. */
-function spentStats(): Record<string, number> {
+const spentStats = (): Record<string, number> => {
   return { ...startingCharacterStats(), strength: 6, agility: 6 }
 }
 
 /** A createCharacter action; `extra` changes any part of it. */
-function makeAction(extra: Partial<CreateCharacterAction> = {}): CreateCharacterAction {
+const makeAction = (extra: Partial<CreateCharacterAction> = {}): CreateCharacterAction => {
   return { type: 'createCharacter', name: 'Rook', look: LOOK, stats: spentStats(), player: LOCAL_PLAYER, ...extra }
 }
 
 /** A brand-new game with no character yet. */
-function newGame(): GameState {
+const newGame = (): GameState => {
   return createNewGame(1000)
 }
 

@@ -24,7 +24,7 @@ import { material, tint } from '../../frame.mjs'
  * - jaw: 0 for a shut mouth up to 1 for wide open,
  * - burst: true on the frame its element bursts out of its jaws.
  */
-export function drakePose({ x = 0, bob = 0, wing = 0.5, neck = 0, jaw = 0, burst = false }) {
+export const drakePose = ({ x = 0, bob = 0, wing = 0.5, neck = 0, jaw = 0, burst = false }) => {
   return { x, bob, wing, neck, jaw, burst }
 }
 
@@ -62,7 +62,7 @@ const SHOULDER = [25, 23]
  * - element: { aura(canvas, at, pose), burst(canvas, mouth) }: the little extra it shows
  *   all the time (embers, frost, a drip) and the burst out of its jaws when it bites.
  */
-export function drakeDrawer(colors, element) {
+export const drakeDrawer = (colors, element) => {
   const scales = material(colors.scales)
   const wing = material(colors.wing)
   const farWing = material(tint(colors.wing, -0.3))
@@ -70,7 +70,7 @@ export function drakeDrawer(colors, element) {
   const belly = material(colors.belly)
   const horn = material(colors.horn)
 
-  return function draw(canvas, pose) {
+  return (canvas, pose) => {
     const at = ([px, py]) => [px + pose.x - SHIFT_LEFT, py + pose.bob]
     const tips = wingTips(pose.wing)
     // Back to front: the far wing, the tail, the body and legs, the near wing, the neck and head.
@@ -95,13 +95,13 @@ export function drakeDrawer(colors, element) {
 }
 
 /** The finger tips for a wing position from 0 (up) to 1 (down), going through level halfway. */
-function wingTips(wing) {
+const wingTips = (wing) => {
   const [from, to, t] = wing <= 0.5 ? [WING_UP, WING_LEVEL, wing * 2] : [WING_LEVEL, WING_DOWN, (wing - 0.5) * 2]
   return from.map(([fx, fy], i) => [Math.round(fx + (to[i][0] - fx) * t), Math.round(fy + (to[i][1] - fy) * t)])
 }
 
 /** One wing: skin stretched from the shoulder over three bony fingers, its edge dipping in between them. */
-function drawWing(canvas, at, tips, shoulder, skin, bone, tipColor) {
+const drawWing = (canvas, at, tips, shoulder, skin, bone, tipColor) => {
   const dip = (a, b) => [Math.round((a[0] + b[0]) / 2 + (shoulder[0] - (a[0] + b[0]) / 2) * 0.3), Math.round((a[1] + b[1]) / 2 + (shoulder[1] - (a[1] + b[1]) / 2) * 0.3)]
   const back = [shoulder[0] - 6, shoulder[1] + 2]
   const outline = [shoulder, tips[0], dip(tips[0], tips[1]), tips[1], dip(tips[1], tips[2]), tips[2], back]
@@ -112,14 +112,14 @@ function drawWing(canvas, at, tips, shoulder, skin, bone, tipColor) {
 }
 
 /** The tail: thick at the body, thinning as it curls down and back to an arrow-shaped barb. */
-function tail(canvas, at, scales, horn) {
+const tail = (canvas, at, scales, horn) => {
   canvas.line(at([16, 31]), at([14, 36]), 3, scales)
   canvas.line(at([14, 36]), at([13, 41]), 1.8, scales)
   canvas.polygon([at([11, 40]), at([15, 40]), at([13, 45])], horn)
 }
 
 /** The head: a snout pointing right, a lower jaw that drops open, two swept-back horns and a glowing eye. */
-function drawHead(canvas, [x, y], jaw, scales, horn, eye) {
+const drawHead = (canvas, [x, y], jaw, scales, horn, eye) => {
   const drop = Math.round(jaw * 4)
   // The lower jaw first, so the upper snout sits over its back end.
   canvas.polygon([[x - 1, y + 2], [x + 7, y + 2 + drop], [x + 6, y + 4 + drop], [x, y + 4]], scales)

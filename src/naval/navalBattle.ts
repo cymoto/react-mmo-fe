@@ -31,47 +31,47 @@ export interface NavalBattle {
 }
 
 /** The ship with this id, or undefined if there's none. */
-export function findShip(battle: NavalBattle, id: string): Ship | undefined {
+export const findShip = (battle: NavalBattle, id: string): Ship | undefined => {
   return battle.ships.find((ship) => ship.id === id)
 }
 
 /** The ship on a tile, if any. */
-export function shipAt(battle: NavalBattle, tile: Tile): Ship | undefined {
+export const shipAt = (battle: NavalBattle, tile: Tile): Ship | undefined => {
   return battle.ships.find((ship) => sameTile(ship.tile, tile))
 }
 
 /** Every ship of one side. */
-export function shipsOf(battle: NavalBattle, side: NavalSide): Ship[] {
+export const shipsOf = (battle: NavalBattle, side: NavalSide): Ship[] => {
   return battle.ships.filter((ship) => ship.side === side)
 }
 
 /** The other side. */
-export function opponentOf(side: NavalSide): NavalSide {
+export const opponentOf = (side: NavalSide): NavalSide => {
   return side === 'player' ? 'enemy' : 'player'
 }
 
 /** The battle with this ship put back in its place (matched by id). */
-export function withShip(battle: NavalBattle, ship: Ship): NavalBattle {
+export const withShip = (battle: NavalBattle, ship: Ship): NavalBattle => {
   return { ...battle, ships: battle.ships.map((other) => (other.id === ship.id ? ship : other)) }
 }
 
 /** The battle without this ship (it sank). */
-export function withoutShip(battle: NavalBattle, id: string): NavalBattle {
+export const withoutShip = (battle: NavalBattle, id: string): NavalBattle => {
   return { ...battle, ships: battle.ships.filter((ship) => ship.id !== id) }
 }
 
 /** The battle with lines added to its log. */
-export function withLog(battle: NavalBattle, ...lines: string[]): NavalBattle {
+export const withLog = (battle: NavalBattle, ...lines: string[]): NavalBattle => {
   return { ...battle, log: [...battle.log, ...lines] }
 }
 
 /** The battle with an event added for the screen. */
-export function withEvent(battle: NavalBattle, event: NavalEvent): NavalBattle {
+export const withEvent = (battle: NavalBattle, event: NavalEvent): NavalBattle => {
   return { ...battle, events: [...battle.events, event] }
 }
 
 /** Sets the result once a side has no ships left. */
-export function withResultChecked(battle: NavalBattle): NavalBattle {
+export const withResultChecked = (battle: NavalBattle): NavalBattle => {
   if (battle.result) return battle
   if (shipsOf(battle, 'enemy').length === 0) return withLog({ ...battle, result: 'won' }, 'Every enemy ship is gone. You win!')
   if (shipsOf(battle, 'player').length === 0) return withLog({ ...battle, result: 'lost' }, 'Your fleet is gone. You lose.')
@@ -79,6 +79,6 @@ export function withResultChecked(battle: NavalBattle): NavalBattle {
 }
 
 /** True if the ship can still give orders this turn: on its side's turn, battle going on, not done. */
-export function canStillAct(battle: NavalBattle, ship: Ship): boolean {
+export const canStillAct = (battle: NavalBattle, ship: Ship): boolean => {
   return battle.result === null && !ship.done
 }

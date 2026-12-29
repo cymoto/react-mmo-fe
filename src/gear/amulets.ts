@@ -43,22 +43,22 @@ export const AMULET_TIERS: readonly AmuletTier[] = MONEY_TIERS.map((tier) => tie
 // ---------------------------------------------------------------------------
 
 /** True if the text is a real tier. Actions come in as plain data, so the rules check. */
-export function isAmuletTier(text: unknown): text is AmuletTier {
+export const isAmuletTier = (text: unknown): text is AmuletTier => {
   return typeof text === 'string' && (AMULET_TIERS as readonly string[]).includes(text)
 }
 
 /** How many stat points an amulet of this tier gives: 1 for copper, up to 19 for red diamond. */
-export function amuletPoints(tier: AmuletTier): number {
+export const amuletPoints = (tier: AmuletTier): number => {
   return AMULET_FIRST_TIER_POINTS + AMULET_POINTS_PER_TIER * AMULET_TIERS.indexOf(tier)
 }
 
 /** What an amulet costs: the same count of its own tier's unit for every tier (a gold amulet costs gold). */
-export function amuletPrice(tier: AmuletTier): Money {
+export const amuletPrice = (tier: AmuletTier): Money => {
   return moneyOf(AMULET_COPPER_PRICE, tier)
 }
 
 /** The name players read, like "Gold amulet" or "Red diamond amulet". */
-export function amuletName(tier: AmuletTier): string {
+export const amuletName = (tier: AmuletTier): string => {
   const tierName = MONEY_TIERS[AMULET_TIERS.indexOf(tier)].name
   return `${tierName[0].toUpperCase()}${tierName.slice(1)} amulet`
 }
@@ -71,7 +71,7 @@ export function amuletName(tier: AmuletTier): string {
  * True when `points` is a fair spread for this tier: only real stats, whole numbers
  * of 0 or more, adding up to exactly the tier's points. Any split is fine.
  */
-export function isValidSpread(tier: AmuletTier, points: unknown): points is AmuletPoints {
+export const isValidSpread = (tier: AmuletTier, points: unknown): points is AmuletPoints => {
   if (!isPlainObject(points)) return false
   const entries = Object.entries(points)
   const allFair = entries.every(([stat, count]) => isStatName(stat) && isWholeAndNotNegative(count))
@@ -79,32 +79,32 @@ export function isValidSpread(tier: AmuletTier, points: unknown): points is Amul
 }
 
 /** The spread with stats that got 0 points left out, so saves stay small and tidy. */
-export function withoutEmptyStats(points: AmuletPoints): AmuletPoints {
+export const withoutEmptyStats = (points: AmuletPoints): AmuletPoints => {
   return Object.fromEntries(Object.entries(points).filter(([, count]) => (count ?? 0) > 0))
 }
 
 /** A spread's points added up. */
-export function pointsSpent(points: AmuletPoints): number {
+export const pointsSpent = (points: AmuletPoints): number => {
   return sumOf(STAT_NAMES.map((stat) => points[stat] ?? 0))
 }
 
 /** Where the points went, in words, like "+2 STR, +1 FAI" (in the stats' usual order). */
-export function describeAmuletPoints(points: AmuletPoints): string {
+export const describeAmuletPoints = (points: AmuletPoints): string => {
   const parts = STAT_NAMES.filter((stat) => (points[stat] ?? 0) > 0).map((stat) => `+${points[stat]} ${STAT_INFO[stat].short}`)
   return parts.length > 0 ? parts.join(', ') : 'no points yet'
 }
 
 /** True for a plain object like { strength: 1 } (not null, not a list, not a number). */
-function isPlainObject(value: unknown): value is Record<string, unknown> {
+const isPlainObject = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 /** True for 0, 1, 2... (not 1.5, not -1, not text). */
-function isWholeAndNotNegative(value: unknown): boolean {
+const isWholeAndNotNegative = (value: unknown): boolean => {
   return Number.isInteger(value) && (value as number) >= 0
 }
 
-function sumOf(numbers: number[]): number {
+const sumOf = (numbers: number[]): number => {
   return numbers.reduce((total, each) => total + each, 0)
 }
 
@@ -113,12 +113,12 @@ function sumOf(numbers: number[]): number {
 // ---------------------------------------------------------------------------
 
 /** The amulet the hero wears, or null. (Troops and old data may have no amulet slot at all.) */
-export function wornAmulet(adventurer: Adventurer): WornAmulet | null {
+export const wornAmulet = (adventurer: Adventurer): WornAmulet | null => {
   return adventurer.gear.amulet ?? null
 }
 
 /** The points the hero's amulet adds, like { strength: 2 }, or {} with no amulet. */
-export function amuletStatBonus(adventurer: Adventurer): AmuletPoints {
+export const amuletStatBonus = (adventurer: Adventurer): AmuletPoints => {
   return wornAmulet(adventurer)?.points ?? {}
 }
 
@@ -126,7 +126,7 @@ export function amuletStatBonus(adventurer: Adventurer): AmuletPoints {
  * The hero's own stats plus their amulet's points (before weapons and armor).
  * This is what gear needs are checked against and what HP comes from.
  */
-export function statsWithAmulet(adventurer: Adventurer): Stats {
+export const statsWithAmulet = (adventurer: Adventurer): Stats => {
   const bonus = amuletStatBonus(adventurer)
   const stats = { ...adventurer.stats }
   for (const stat of STAT_NAMES) stats[stat] += bonus[stat] ?? 0

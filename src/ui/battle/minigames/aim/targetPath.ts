@@ -39,27 +39,27 @@ export interface TargetPath {
 }
 
 /** The target's Agility, never below 0. */
-function agilityOf(target: BattleUnit): number {
+const agilityOf = (target: BattleUnit): number => {
   return Math.max(0, target.agility)
 }
 
 /** How far the target moves from its spot: a little breath at 0 Agility, more per point, up to TARGET_REACH_MAX. */
-export function targetReach(target: BattleUnit): number {
+export const targetReach = (target: BattleUnit): number => {
   return Math.min(TARGET_REACH_MAX, TARGET_REACH_BASE + agilityOf(target) * TARGET_REACH_PER_AGILITY)
 }
 
 /** How many times faster than a calm target its slow waves swing: 1 at 0 Agility, up to TARGET_SPEED_MAX. */
-export function targetSpeed(target: BattleUnit): number {
+export const targetSpeed = (target: BattleUnit): number => {
   return Math.min(TARGET_SPEED_MAX, 1 + agilityOf(target) * TARGET_SPEED_PER_AGILITY)
 }
 
 /** How much of the target's path is the quick darting wave: none at 0 Agility, up to TARGET_DART_MAX. */
-export function targetDartShare(target: BattleUnit): number {
+export const targetDartShare = (target: BattleUnit): number => {
   return Math.min(TARGET_DART_MAX, agilityOf(target) * TARGET_DART_PER_AGILITY)
 }
 
 /** How much each wave's speed is nudged at random: none at 0 Agility, up to TARGET_JITTER_MAX. */
-export function targetJitter(target: BattleUnit): number {
+export const targetJitter = (target: BattleUnit): number => {
   return Math.min(TARGET_JITTER_MAX, agilityOf(target) * TARGET_JITTER_PER_AGILITY)
 }
 
@@ -68,7 +68,7 @@ export function targetJitter(target: BattleUnit): number {
  * (the card uses Math.random, which is fine here: the path is only for show, and the rules
  * judge where the shot went).
  */
-export function randomTargetPath(random: () => number, target: BattleUnit): TargetPath {
+export const randomTargetPath = (random: () => number, target: BattleUnit): TargetPath => {
   return { x: targetWaves(random, target), y: targetWaves(random, target), reach: targetReach(target) }
 }
 
@@ -77,7 +77,7 @@ export function randomTargetPath(random: () => number, target: BattleUnit): Targ
  * any Agility. The dart's share comes out of the slow waves, so the shares still add up to 1.
  * (The dart keeps its own speed, so a very nimble target darts rather than buzzes.)
  */
-function targetWaves(random: () => number, target: BattleUnit): Wave[] {
+const targetWaves = (random: () => number, target: BattleUnit): Wave[] => {
   const dart = targetDartShare(target)
   const speed = targetSpeed(target)
   const jitter = targetJitter(target)
@@ -89,7 +89,7 @@ function targetWaves(random: () => number, target: BattleUnit): Wave[] {
  * Where the target is `elapsedMs` after the card opened, as an offset from its spot.
  * `speed` makes it move faster (above 1) or slower (below 1), like the crosshair's.
  */
-export function targetAt(path: TargetPath, elapsedMs: number, speed: number): AimPoint {
+export const targetAt = (path: TargetPath, elapsedMs: number, speed: number): AimPoint => {
   // A time under 0 (or not a number) from the browser's clock counts as the start (see clockTime.ts).
   const seconds = (startedMs(elapsedMs) / 1000) * speed
   return { x: path.reach * waveSum(path.x, seconds), y: path.reach * TARGET_UP_DOWN * waveSum(path.y, seconds) }

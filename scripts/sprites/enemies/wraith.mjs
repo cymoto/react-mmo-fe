@@ -40,7 +40,7 @@ const LIFE = '#f87171'
 /** How many pixels above the ground it floats, so there's a gap under its hem. */
 const FLOAT = 3
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   const b = pose.bob - FLOAT
   const mist = pose.drain === 2 ? material(tint(MIST.base, 0.2)) : MIST
   drawArm(canvas, [19, 22 + b], pose.back, material(tint(PALE.base, -0.15)))
@@ -51,7 +51,7 @@ export function draw(canvas, pose) {
 }
 
 /** The body: a robe that widens downward and ends in a ragged hem instead of legs. */
-function drawBody(canvas, b, hem, mist) {
+const drawBody = (canvas, b, hem, mist) => {
   canvas.polygon([[18, 20 + b], [31, 20 + b], [34, 37 + b], ...raggedHem(b, hem), [14, 37 + b]], mist)
   canvas.line([21, 26 + b], [19, 36 + b], 1, material(mist.shade), { edge: false })
   // A few wisps trailing off below the hem.
@@ -60,7 +60,7 @@ function drawBody(canvas, b, hem, mist) {
 }
 
 /** The hem's points from right to left: long and short tatters, shifted each frame so they ripple. */
-function raggedHem(b, hem) {
+const raggedHem = (b, hem) => {
   const points = []
   for (let i = 0; i <= 8; i++) {
     const long = (i + hem) % 2 === 0
@@ -70,7 +70,7 @@ function raggedHem(b, hem) {
 }
 
 /** The hood with a pale face inside it: hollow eyes and an open mouth, and a glint of light on top. */
-function drawHood(canvas, [x, y], mist) {
+const drawHood = (canvas, [x, y], mist) => {
   canvas.ellipse(x, y, 8.5, 8, mist)
   canvas.ellipse(x + 2, y + 1, 4.5, 5, PALE)
   canvas.ellipse(x + 1, y, 1.2, 1.6, HOLLOW, { edge: false })
@@ -80,7 +80,7 @@ function drawHood(canvas, [x, y], mist) {
 }
 
 /** A wispy arm from the shoulder to a bony, clawed hand. */
-function drawArm(canvas, shoulder, hand, mat) {
+const drawArm = (canvas, shoulder, hand, mat) => {
   const elbow = bend(shoulder, hand, [0, 1])
   canvas.line(shoulder, elbow, 3.5, mat)
   canvas.line(elbow, hand, 3, mat)
@@ -93,7 +93,7 @@ function drawArm(canvas, shoulder, hand, mat) {
  * where its target stands, with red motes of life riding it back to the hand.
  * At strength 2 the stream is thicker and the motes are nearer the hand.
  */
-function drawDrainStream(canvas, [hx, hy], strength) {
+const drawDrainStream = (canvas, [hx, hy], strength) => {
   const start = hx + 3
   const waveAt = (x) => hy + Math.round(Math.sin((x - start) * 0.7 + strength) * 1.5)
   for (let x = start; x < 48; x++) {

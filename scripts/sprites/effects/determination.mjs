@@ -14,7 +14,7 @@ const EDGE = '#1b1f2a'
 const BUBBLE = '#f5f7f8'
 const SHADE = '#c8d0d4'
 
-export function draw(canvas, frame) {
+export const draw = (canvas, frame) => {
   bubble(canvas, EDGE, 1)
   bubble(canvas, BUBBLE, 0)
   // A grey band along its bottom edge gives it a little roundness.
@@ -24,7 +24,7 @@ export function draw(canvas, frame) {
 }
 
 /** The bubble (an oval with a tail at its lower left), drawn `grow` pixels bigger for the outline. */
-function bubble(canvas, color, grow) {
+const bubble = (canvas, color, grow) => {
   oval(canvas, 16, 12, 11 + grow, 7 + grow, color)
   // The tail: a wedge from under the bubble down to a point. The outline's wedge is a pixel wider all round.
   const tail = grow ? [[6, 14], [15.5, 14], [6, 25.5]] : [[7, 15], [13.5, 15], [7, 23]]
@@ -32,6 +32,6 @@ function bubble(canvas, color, grow) {
 }
 
 /** One dot of the "...": a 3 x 3 dark square. */
-function square(canvas, x, y) {
+const square = (canvas, x, y) => {
   for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 3; dx++) canvas.set(x + dx, y + dy, EDGE)
 }

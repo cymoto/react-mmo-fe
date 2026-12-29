@@ -24,7 +24,7 @@ interface AmuletSpreaderProps {
   onBack: () => void
 }
 
-export function AmuletSpreader({ tier, start, confirmLabel, onConfirm, onBack }: AmuletSpreaderProps) {
+export const AmuletSpreader = ({ tier, start, confirmLabel, onConfirm, onBack }: AmuletSpreaderProps) => {
   const [spread, setSpread] = useState<AmuletPoints>(start)
   const left = pointsLeft(tier, spread)
   return (
@@ -53,7 +53,7 @@ export function AmuletSpreader({ tier, start, confirmLabel, onConfirm, onBack }:
 }
 
 /** One stat: its name, a − button (greyed out at 0), the points placed, and a + button (greyed out with none left). */
-function StatRow({ stat, count, canAdd, onAdd, onRemove }: { stat: StatName; count: number; canAdd: boolean; onAdd: () => void; onRemove: () => void }) {
+const StatRow = ({ stat, count, canAdd, onAdd, onRemove }: { stat: StatName; count: number; canAdd: boolean; onAdd: () => void; onRemove: () => void }) => {
   const { label } = STAT_INFO[stat]
   return (
     <li className="amulet-spread-row">

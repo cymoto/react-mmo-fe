@@ -26,7 +26,7 @@ import { villageUpkeep } from './text/garrisonText'
 import { ConvoyPanel, NextConvoys } from './ConvoyPanel'
 import { VillagePanel } from './VillagePanel'
 
-export function MapScreen({ game }: { game: Game }) {
+export const MapScreen = ({ game }: { game: Game }) => {
   // Which village's panel and which convoy's panel are open. Screen state only (useState), not
   // saved; clicking the same village or convoy again closes it.
   const [pickedId, setPickedId] = useState<string | null>(null)
@@ -58,14 +58,14 @@ export function MapScreen({ game }: { game: Game }) {
 }
 
 /** The open panel under the map: the port's, a village's, or a hint to click one. */
-function PickedPanel({ game, pickedId }: { game: Game; pickedId: string | null }) {
+const PickedPanel = ({ game, pickedId }: { game: Game; pickedId: string | null }) => {
   if (pickedId === PORT_PICK_ID) return <PortPanel game={game} />
   const village = pickedId ? findVillage(game.state.map, pickedId) : undefined
   return village ? <VillagePanel game={game} village={village} /> : <p className="shop-detail">Click a village to build there or set its stockpile, or the port to build ships and trade.</p>
 }
 
 /** Asks for the kingdom's name. The box takes as many letters as the rules keep (they trim it too). */
-function NameKingdom({ game }: { game: Game }) {
+const NameKingdom = ({ game }: { game: Game }) => {
   const [name, setName] = useState('')
   const save = (event: FormEvent) => {
     // Stop the browser reloading the page, which is what a form does by default.
@@ -85,7 +85,7 @@ function NameKingdom({ game }: { game: Game }) {
 }
 
 /** The latest convoys and raids, newest last. */
-function MapNews({ lines }: { lines: string[] }) {
+const MapNews = ({ lines }: { lines: string[] }) => {
   if (lines.length === 0) return null
   return (
     <div className="story-outcome map-news" aria-live="polite">

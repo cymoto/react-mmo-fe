@@ -16,7 +16,7 @@ import type { BattleUnit } from '../../../../../battle/units'
 import { randomTargetPath, targetAt, targetDartShare, targetJitter, targetReach, targetSpeed, type TargetPath } from '../targetPath'
 
 /** Random numbers that go round a fixed list, so a test path is always the same. */
-function listRandom(values: number[]): () => number {
+const listRandom = (values: number[]): () => number => {
   let next = 0
   return () => values[next++ % values.length]
 }
@@ -25,12 +25,12 @@ const withAgility = (agility: number) => ({ agility }) as BattleUnit
 const RANDOM = [0.13, 0.42, 0.77, 0.05, 0.91, 0.64, 0.28, 0.5]
 
 /** Every 10 ms of the first `seconds` of a target's path, at normal speed. */
-function pointsOver(path: TargetPath, seconds: number) {
+const pointsOver = (path: TargetPath, seconds: number) => {
   return Array.from({ length: seconds * 100 }, (_, step) => targetAt(path, step * 10, 1))
 }
 
 /** How far the target travels in `seconds`, added up step by step: a quicker target goes further. */
-function travelled(path: TargetPath, seconds: number): number {
+const travelled = (path: TargetPath, seconds: number): number => {
   const points = pointsOver(path, seconds)
   return points.slice(1).reduce((sum, point, i) => sum + Math.hypot(point.x - points[i].x, point.y - points[i].y), 0)
 }

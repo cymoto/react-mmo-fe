@@ -4,7 +4,7 @@
  */
 import type { BattleUnit } from '../units'
 
-export function makeTestUnit(overrides: Partial<BattleUnit> = {}): BattleUnit {
+export const makeTestUnit = (overrides: Partial<BattleUnit> = {}): BattleUnit => {
   return {
     id: 'a1',
     side: 'party',

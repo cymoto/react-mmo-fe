@@ -16,7 +16,7 @@ import type { BattleUnit } from '../units'
  * The enemy walks to the tile the AI picked and remembers its new mode (and the log notes a change of heart).
  * It turns the way it walked, then toward whoever (or whichever way) it's about to hit (see board/facing.ts).
  */
-export function walkAndRemember(battle: Battle, enemy: BattleUnit, plan: AiPlan): { battle: Battle; enemy: BattleUnit } {
+export const walkAndRemember = (battle: Battle, enemy: BattleUnit, plan: AiPlan): { battle: Battle; enemy: BattleUnit } => {
   const stepped = { ...withFacingToward(enemy, plan.moveTo), tile: plan.moveTo, ai: enemy.ai && { ...enemy.ai, mode: plan.mode } }
   const aimedAt = aimedTile(battle, stepped, plan)
   const walked = aimedAt ? withFacingToward(stepped, aimedAt) : stepped
@@ -27,7 +27,7 @@ export function walkAndRemember(battle: Battle, enemy: BattleUnit, plan: AiPlan)
  * The tile the enemy aims at after walking, to turn toward: its target's, or for the dragon's
  * flame breath one step the way it breathes. Null when it aims at nobody.
  */
-function aimedTile(battle: Battle, enemy: BattleUnit, plan: AiPlan): Tile | null {
+const aimedTile = (battle: Battle, enemy: BattleUnit, plan: AiPlan): Tile | null => {
   if (plan.breath) return { x: enemy.tile.x + BREATH_SIDEWAYS_STEP[plan.breath], y: enemy.tile.y }
   const target = plan.targetId ? findUnit(battle, plan.targetId) : undefined
   return target ? target.tile : null
@@ -37,7 +37,7 @@ function aimedTile(battle: Battle, enemy: BattleUnit, plan: AiPlan): Tile | null
 const BREATH_SIDEWAYS_STEP: Record<BreathDirection, number> = { up: 0, down: 0, left: -1, right: 1 }
 
 /** Adds a log line when an enemy wakes up or starts to run, so players can see the AI change its mind. */
-function announceModeChange(battle: Battle, before: BattleUnit, mode: AiMode): Battle {
+const announceModeChange = (battle: Battle, before: BattleUnit, mode: AiMode): Battle => {
   const wasMode = before.ai?.mode
   if (wasMode === mode) return battle
   if (wasMode === 'waiting') return addLog(battle, `${before.name} notices you!`)

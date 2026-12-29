@@ -7,18 +7,18 @@ import { isStructure } from '../board/structures'
 import type { BattleUnit } from '../units'
 
 /** The adventurer (or troop), if the battle is still on (not paused on a parry) and they're standing and haven't acted this turn. A cart or door never acts. */
-export function readyAdventurer(battle: Battle, unitId: string): BattleUnit | undefined {
+export const readyAdventurer = (battle: Battle, unitId: string): BattleUnit | undefined => {
   const unit = findUnit(battle, unitId)
   if (isPausedOrOver(battle) || !unit || !isPlayerControlled(unit) || unit.hp <= 0 || unit.acted) return undefined
   return unit
 }
 
 /** True for the units the player moves: adventurers and troops on your side, never a cart or door. */
-function isPlayerControlled(unit: BattleUnit): boolean {
+const isPlayerControlled = (unit: BattleUnit): boolean => {
   return unit.side === 'party' && !isStructure(unit)
 }
 
 /** The adventurer after acting: greyed out, and the move can't be taken back any more. */
-export function done(unit: BattleUnit): BattleUnit {
+export const done = (unit: BattleUnit): BattleUnit => {
   return { ...unit, moved: true, acted: true, movedFrom: null }
 }

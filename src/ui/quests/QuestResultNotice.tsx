@@ -9,7 +9,7 @@ import type { QuestResult } from '../../quests/questRun'
 import type { Game } from '../useGame'
 
 /** "Welcome back" (or "everyone fell") with what the last quest brought home. */
-export function ResultNotice({ result, game }: { result: QuestResult; game: Game }) {
+export const ResultNotice = ({ result, game }: { result: QuestResult; game: Game }) => {
   const dismiss = () => game.send({ type: 'dismissQuestResult', player: LOCAL_PLAYER })
   return (
     <div className="away-notice">
@@ -24,14 +24,14 @@ export function ResultNotice({ result, game }: { result: QuestResult; game: Game
 }
 
 /** How the last quest ended: what it brought home, or how it failed. */
-function ResultText({ result }: { result: QuestResult }) {
+const ResultText = ({ result }: { result: QuestResult }) => {
   if (result.cameHome) return <HomecomingText result={result} />
   if (result.fallenHero) return <>{result.fallenHero} fell on {result.name}, so the quest failed. The party came home with nothing.</>
   return <>Everyone fell on {result.name}. The party came home with nothing.</>
 }
 
 /** What a party that came home brought back (coins, experience, maybe an item), and what it changed on the map. */
-function HomecomingText({ result }: { result: QuestResult }) {
+const HomecomingText = ({ result }: { result: QuestResult }) => {
   return (
     <>
       Back from {result.name} with <strong>{formatMoney(result.copper)}</strong> and{' '}

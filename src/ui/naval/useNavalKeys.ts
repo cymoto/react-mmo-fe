@@ -12,7 +12,7 @@ import { battleKeyOf, isPageScrollKey, type BattleKey } from '../battle/keyboard
 import { useWindowKeyDown } from '../battle/minigames/useWindowKeyDown'
 import type { NavalKeyControls } from './navalKeyControls'
 
-export function useNavalKeys(keys: NavalKeyControls, blocked: boolean): void {
+export const useNavalKeys = (keys: NavalKeyControls, blocked: boolean): void => {
   useWindowKeyDown((event) => {
     if (blocked || isTypingInABox(event.target)) return
     if (isPageScrollKey(event.key)) event.preventDefault()
@@ -26,7 +26,7 @@ export function useNavalKeys(keys: NavalKeyControls, blocked: boolean): void {
 }
 
 /** Does what the key means right now. */
-function pressKey(keys: NavalKeyControls, key: BattleKey): void {
+const pressKey = (keys: NavalKeyControls, key: BattleKey): void => {
   if (key === 'back') keys.back()
   else if (key === 'confirm') keys.confirm()
   else if (key === 'nextUnit' || key === 'previousUnit') keys.switchShip(key === 'nextUnit' ? 1 : -1)
@@ -34,11 +34,11 @@ function pressKey(keys: NavalKeyControls, key: BattleKey): void {
 }
 
 /** True for the arrow keys and WASD. */
-function isDirection(key: BattleKey): boolean {
+const isDirection = (key: BattleKey): boolean => {
   return key === 'up' || key === 'down' || key === 'left' || key === 'right'
 }
 
 /** True when the key went to a text box, where letters are just letters. */
-function isTypingInABox(target: EventTarget | null): boolean {
+const isTypingInABox = (target: EventTarget | null): boolean => {
   return target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement
 }

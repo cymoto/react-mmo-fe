@@ -33,7 +33,7 @@ export const SHINE = '#ffffff'
  * A ruler laid from one pixel position to another. at(t, side) is the pixel
  * `t` along the ruler and `side` to its left (negative = right).
  */
-export function frame([x0, y0], [x1, y1]) {
+export const frame = ([x0, y0], [x1, y1]) => {
   const length = Math.hypot(x1 - x0, y1 - y0)
   const ux = (x1 - x0) / length
   const uy = (y1 - y0) / length
@@ -42,13 +42,13 @@ export function frame([x0, y0], [x1, y1]) {
 }
 
 /** A one-pixel line in a single colour (strings, shine streaks, fuller grooves). */
-export function pen(canvas, [x0, y0], [x1, y1], color) {
+export const pen = (canvas, [x0, y0], [x1, y1], color) => {
   const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2) || 1
   for (let i = 0; i <= steps; i++) canvas.set(Math.round(x0 + ((x1 - x0) * i) / steps - 0.5), Math.round(y0 + ((y1 - y0) * i) / steps - 0.5), color)
 }
 
 /** A four-pointed anime sparkle: a bright centre with short rays. */
-export function sparkle(canvas, x, y, size = 3, color = SHINE) {
+export const sparkle = (canvas, x, y, size = 3, color = SHINE) => {
   canvas.set(x, y, color)
   for (let i = 1; i <= size; i++) {
     const ray = i === size ? tint(color, -0.15) : color
@@ -57,13 +57,13 @@ export function sparkle(canvas, x, y, size = 3, color = SHINE) {
 }
 
 /** A round gem with a white shine in its top-left corner. */
-export function gem(canvas, x, y, radius, color) {
+export const gem = (canvas, x, y, radius, color) => {
   canvas.ellipse(x, y, radius, radius, material(color))
   canvas.dots([[Math.round(x - radius / 2), Math.round(y - radius / 2)]], SHINE)
 }
 
 /** An ellipse turned to lie across the frame at `t` (a muzzle seen from the side). */
-export function tiltedEllipse(canvas, f, t, along, across, mat, options) {
+export const tiltedEllipse = (canvas, f, t, along, across, mat, options) => {
   const points = []
   for (let i = 0; i < 24; i++) {
     const a = (Math.PI * 2 * i) / 24
@@ -73,7 +73,7 @@ export function tiltedEllipse(canvas, f, t, along, across, mat, options) {
 }
 
 /** A grip: a rod along the frame with darker wrap bands across it every few pixels. */
-export function grip(canvas, f, from, to, width, wrap) {
+export const grip = (canvas, f, from, to, width, wrap) => {
   canvas.polygon(f.points([[from, width / 2], [to, width / 2], [to, -width / 2], [from, -width / 2]]), wrap)
   for (let t = from + 2; t < to - 1; t += 3) pen(canvas, f.at(t, width / 2 - 0.5), f.at(t + 1.5, -width / 2 + 0.5), wrap.edge)
 }
@@ -83,7 +83,7 @@ export function grip(canvas, f, from, to, width, wrap) {
  * until near the tip, then coming to a point. A groove (the fuller) runs down
  * the middle, and a bright line runs along the lit edge.
  */
-export function blade(canvas, f, from, to, width, mat = STEEL) {
+export const blade = (canvas, f, from, to, width, mat = STEEL) => {
   const half = width / 2
   const shoulder = to - width * 1.4
   canvas.polygon(f.points([[from, half], [shoulder, half], [to, 0], [shoulder, -half], [from, -half]]), mat)

@@ -10,6 +10,6 @@
  */
 
 /** The classes that are switched on, joined with spaces. `false`, `null`, `undefined` and '' are left out. */
-export function classNames(...classes: (string | false | null | undefined)[]): string {
+export const classNames = (...classes: (string | false | null | undefined)[]): string => {
   return classes.filter(Boolean).join(' ')
 }

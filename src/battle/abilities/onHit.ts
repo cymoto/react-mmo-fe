@@ -18,7 +18,7 @@ import { withFallen } from './abilities'
  * What the attacker's ability adds after its hit landed for `damage` (strike in strike.ts calls this).
  * Only splash, siphon, chill, poison and slow add to a hit; the other abilities act instead of hitting.
  */
-export function onHit(battle: Battle, attacker: BattleUnit, target: BattleUnit, damage: number): Battle {
+export const onHit = (battle: Battle, attacker: BattleUnit, target: BattleUnit, damage: number): Battle => {
   const ability = attacker.ability
   if (!ability) return battle
   if (ability.kind === 'splash') return splash(battle, attacker, target, damage, ability.share)
@@ -30,7 +30,7 @@ export function onHit(battle: Battle, attacker: BattleUnit, target: BattleUnit, 
 }
 
 /** The target's allies next to it take part of the damage too. */
-function splash(battle: Battle, attacker: BattleUnit, target: BattleUnit, damage: number, share: number): Battle {
+const splash = (battle: Battle, attacker: BattleUnit, target: BattleUnit, damage: number, share: number): Battle => {
   const splashDamage = Math.ceil(damage * share)
   const nextToTarget = livingUnits(battle, target.side).filter((unit) => unit.id !== target.id && distance(unit.tile, target.tile) === 1)
   let result = battle
@@ -42,7 +42,7 @@ function splash(battle: Battle, attacker: BattleUnit, target: BattleUnit, damage
 }
 
 /** The attacker heals for part of the damage, up to its most HP. */
-function siphon(battle: Battle, attacker: BattleUnit, damage: number, share: number): Battle {
+const siphon = (battle: Battle, attacker: BattleUnit, damage: number, share: number): Battle => {
   // The attacker as it is now in the battle (an earlier part of the hit may have changed it).
   const current = findUnit(battle, attacker.id)!
   const healed = withHealing(current, Math.ceil(damage * share))
@@ -51,7 +51,7 @@ function siphon(battle: Battle, attacker: BattleUnit, damage: number, share: num
 }
 
 /** The target loses some MP, not below 0. */
-function chill(battle: Battle, attacker: BattleUnit, target: BattleUnit, mp: number): Battle {
+const chill = (battle: Battle, attacker: BattleUnit, target: BattleUnit, mp: number): Battle => {
   const current = findUnit(battle, target.id)!
   if (current.mp <= 0) return battle
   const chilled = { ...current, mp: Math.max(0, current.mp - mp) }
@@ -59,14 +59,14 @@ function chill(battle: Battle, attacker: BattleUnit, target: BattleUnit, mp: num
 }
 
 /** A bite that did damage poisons the target (or starts its poison over). */
-function poisonBite(battle: Battle, target: BattleUnit, damage: number): Battle {
+const poisonBite = (battle: Battle, target: BattleUnit, damage: number): Battle => {
   const current = findUnit(battle, target.id)!
   if (!canBeAfflicted(current, damage)) return battle
   return addLog(replaceUnit(battle, poisoned(current)), `${target.name} is poisoned!`)
 }
 
 /** A frost bite that did damage slows the target (or starts its slow over). */
-function frostBite(battle: Battle, target: BattleUnit, damage: number): Battle {
+const frostBite = (battle: Battle, target: BattleUnit, damage: number): Battle => {
   const current = findUnit(battle, target.id)!
   if (!canBeAfflicted(current, damage)) return battle
   return addLog(replaceUnit(battle, slowed(current)), `${target.name} is slowed by the frost!`)
@@ -76,6 +76,6 @@ function frostBite(battle: Battle, target: BattleUnit, damage: number): Battle {
  * True if a bite's poison or frost takes hold: the bite did some damage (a Barrier
  * didn't take it all), and the target is still standing and alive (not a cart or a door).
  */
-function canBeAfflicted(target: BattleUnit, damage: number): boolean {
+const canBeAfflicted = (target: BattleUnit, damage: number): boolean => {
   return damage > 0 && target.hp > 0 && !isStructure(target)
 }

@@ -6,7 +6,7 @@ import type { CloudSave } from './useCloudSave'
  * or who's signed in with a Sign out button. Signed out, the game still saves
  * in this browser.
  */
-export function SaveBar({ cloud }: { cloud: CloudSave }) {
+export const SaveBar = ({ cloud }: { cloud: CloudSave }) => {
   const { account, status, signInNote } = cloud
   // Hidden until the Google secrets are set in Cloudflare (or while running locally).
   if (!account.signInOn && !account.email) return null

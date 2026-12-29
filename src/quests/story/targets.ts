@@ -18,6 +18,30 @@ type TargetFinder = (ctx: StoryContext, members: PartyMember[]) => PartyMember[]
 /** The name used when a step or condition gives no target: the whole party. */
 const WHOLE_PARTY = 'party'
 
+/** A list of one member picked with the quest's dice, or [] for an empty party. */
+const oneRandom = (members: PartyMember[], ctx: StoryContext): PartyMember[] => {
+  return members.length === 0 ? [] : [ctx.dice.pickFrom(members)]
+}
+
+/** [member], or [] when there's no member. */
+const oneOrNone = (member: PartyMember | undefined): PartyMember[] => {
+  return member ? [member] : []
+}
+
+/** The member with the smallest share of their HP left (the first one picked wins a tie), or undefined for an empty party. */
+const lowestHpShare = (members: readonly PartyMember[]): PartyMember | undefined => {
+  let weakest: PartyMember | undefined
+  for (const member of members) {
+    if (!weakest || hpShare(member) < hpShare(weakest)) weakest = member
+  }
+  return weakest
+}
+
+/** How much of their HP a member has left, from 0 (fallen) to 1 (full). */
+const hpShare = (member: PartyMember): number => {
+  return member.hp / member.maxHp
+}
+
 const TARGETS: Record<string, TargetFinder> = {
   party: (_ctx, members) => members,
   /** Everyone who voted for the choice. In single player that's the whole party. */
@@ -34,7 +58,7 @@ const TARGETS: Record<string, TargetFinder> = {
 }
 
 /** The ids of the adventurers a target names. No target means the whole party. */
-export function findTargets(target: string | undefined, ctx: StoryContext): string[] {
+export const findTargets = (target: string | undefined, ctx: StoryContext): string[] => {
   const members = partyMembers(ctx)
   const name = target ?? WHOLE_PARTY
   const stat = bestStatIn(name)
@@ -48,42 +72,18 @@ export function findTargets(target: string | undefined, ctx: StoryContext): stri
  * isn't a string, from loaded JSON) means the whole party. A "random" target
  * rolls the dice once.
  */
-export function membersNamed(target: unknown, ctx: StoryContext): PartyMember[] {
+export const membersNamed = (target: unknown, ctx: StoryContext): PartyMember[] => {
   const ids = findTargets(typeof target === 'string' ? target : undefined, ctx)
   return partyMembers(ctx).filter((member) => ids.includes(member.id))
 }
 
 /** True for a target in the table, or best_ followed by a stat code like best_WIS. */
-export function isKnownTarget(target: string): boolean {
+export const isKnownTarget = (target: string): boolean => {
   return target in TARGETS || bestStatIn(target) !== undefined
 }
 
 /** The stat in a "best_FAI" style name, or undefined for any other name. */
-function bestStatIn(name: string): StatName | undefined {
+const bestStatIn = (name: string): StatName | undefined => {
   const code = codeInBestName(name)
   return code === undefined ? undefined : statForCode(code)
-}
-
-/** A list of one member picked with the quest's dice, or [] for an empty party. */
-function oneRandom(members: PartyMember[], ctx: StoryContext): PartyMember[] {
-  return members.length === 0 ? [] : [ctx.dice.pickFrom(members)]
-}
-
-/** [member], or [] when there's no member. */
-function oneOrNone(member: PartyMember | undefined): PartyMember[] {
-  return member ? [member] : []
-}
-
-/** The member with the smallest share of their HP left (the first one picked wins a tie), or undefined for an empty party. */
-function lowestHpShare(members: readonly PartyMember[]): PartyMember | undefined {
-  let weakest: PartyMember | undefined
-  for (const member of members) {
-    if (!weakest || hpShare(member) < hpShare(weakest)) weakest = member
-  }
-  return weakest
-}
-
-/** How much of their HP a member has left, from 0 (fallen) to 1 (full). */
-function hpShare(member: PartyMember): number {
-  return member.hp / member.maxHp
 }

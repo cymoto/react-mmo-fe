@@ -60,7 +60,7 @@ const WALK = POSES.walk.map((pose) => ({ ...pose, ...PISTOL_AT_HIP }))
 
 export const rows = { idle: IDLE, attack: ATTACK, walk: WALK }
 
-export function draw(canvas, pose) {
+export const draw = (canvas, pose) => {
   body(canvas, pose)
   drawSuit(canvas, pose, COAT, {
     // The coat leaves the face bare: the bicorne goes on instead of a hood.
@@ -78,7 +78,7 @@ export function draw(canvas, pose) {
 }
 
 /** A black bicorne hat worn side to side: a wide half-moon, with a gold edge and a white cockade at the front. */
-function bicorne(canvas, [hx, hy]) {
+const bicorne = (canvas, [hx, hy]) => {
   canvas.polygon([[hx - 12, hy - 5], [hx - 7, hy - 9], [hx - 2, hy - 13], [hx + 2, hy - 13], [hx + 7, hy - 9], [hx + 12, hy - 5], [hx + 6, hy - 6], [hx - 6, hy - 6]], HAT)
   canvas.rect(hx - 8, hy - 6, hx + 8, hy - 5, GOLD, { edge: false })
   // The cockade: a white rosette with a gold centre.
@@ -87,7 +87,7 @@ function bicorne(canvas, [hx, hy]) {
 }
 
 /** Gold buttons down the coat front, a white cross-belt from shoulder to hip, and a white waist belt with a gold buckle. */
-function buttonsAndCrossBelt(canvas, pose) {
+const buttonsAndCrossBelt = (canvas, pose) => {
   const b = pose.bob
   canvas.line([19, 22 + b], [28, 32 + b], 2, WHITE)
   canvas.dots([[22, 24 + b], [22, 27 + b], [25, 24 + b], [25, 27 + b]], GOLD.light)
@@ -96,7 +96,7 @@ function buttonsAndCrossBelt(canvas, pose) {
 }
 
 /** The flintlock pistol in the back hand: a curved wooden grip and a short steel barrel, with a flash when it fires. */
-function drawPistol(canvas, pose) {
+const drawPistol = (canvas, pose) => {
   const hand = pose.back
   const [dx, dy] = unit(pose.pistolAim)
   const muzzle = [hand[0] + dx * 7, hand[1] + dy * 7]
@@ -106,7 +106,7 @@ function drawPistol(canvas, pose) {
 }
 
 /** The officer's sword in the front hand: a gold guard and a long straight steel blade, pointing the way the pose aims. */
-function drawSword(canvas, pose) {
+const drawSword = (canvas, pose) => {
   const hand = pose.front
   const [dx, dy] = unit(pose.aim)
   const guard = [hand[0] + dx * 2, hand[1] + dy * 2]

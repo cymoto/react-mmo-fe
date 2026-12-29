@@ -13,8 +13,18 @@ import {
 import type { BuildingKind } from '../../../map/resources'
 
 /** How much a share (like STABLE_TRIP_KEEP = 0.9, "keeps 90%") takes away, as a whole percent: 0.9 -> 10. */
-export function percentCut(keep: number): number {
+export const percentCut = (keep: number): number => {
   return Math.round((1 - keep) * 100)
+}
+
+/** A share as a whole percent: 0.05 -> 5. */
+const wholePercent = (share: number): number => {
+  return Math.round(share * 100)
+}
+
+/** What this building does, for one that makes nothing, or undefined for one that makes something. */
+export const buildingHelpText = (kind: BuildingKind): string | undefined => {
+  return HELP_TEXT[kind]
 }
 
 /** The line for each building that makes nothing. Buildings that make something say what they make instead. */
@@ -23,14 +33,4 @@ const HELP_TEXT: Partial<Record<BuildingKind, string>> = {
   stable: `Each one makes this village's convoys ${percentCut(STABLE_TRIP_KEEP)}% faster (never under ${CONVOY_MIN_TRIP_SECONDS / 60} minutes)`,
   hospital: `Each one makes a sickness here ${wholePercent(HOSPITAL_SICKNESS_CUT)}% less likely (counts up to ${MOOD_BUILDINGS_COUNTED})`,
   communityCenter: `Each one makes a festival here ${wholePercent(COMMUNITY_CENTER_FESTIVAL_BOOST)}% more likely (counts up to ${MOOD_BUILDINGS_COUNTED})`,
-}
-
-/** A share as a whole percent: 0.05 -> 5. */
-function wholePercent(share: number): number {
-  return Math.round(share * 100)
-}
-
-/** What this building does, for one that makes nothing, or undefined for one that makes something. */
-export function buildingHelpText(kind: BuildingKind): string | undefined {
-  return HELP_TEXT[kind]
 }

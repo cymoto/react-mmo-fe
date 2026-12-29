@@ -11,12 +11,12 @@ import { makeTestAdventurer } from './testAdventurer'
  * A new game with one adventurer (id "a1", see makeTestAdventurer) on the roster.
  * `adventurer` changes that adventurer; `extra` changes the game (copper, stash and so on).
  */
-export function gameWithAdventurer(adventurer: Partial<Adventurer> = {}, extra: Partial<GameState> = {}): GameState {
+export const gameWithAdventurer = (adventurer: Partial<Adventurer> = {}, extra: Partial<GameState> = {}): GameState => {
   return { ...createNewGame(0), adventurers: [makeTestAdventurer(adventurer)], ...extra }
 }
 
 /** The first adventurer on the roster (the only one, in most of these tests). */
-export function firstAdventurer(game: GameState): Adventurer {
+export const firstAdventurer = (game: GameState): Adventurer => {
   return game.adventurers[0]
 }
 
@@ -25,6 +25,6 @@ export function firstAdventurer(game: GameState): Adventurer {
  * Tests also send made-up values (a stat called "luck") to check the rules turn them away,
  * so the result is cast to Action rather than type-checked.
  */
-export function testAction(type: string, extra: object = {}): Action {
+export const testAction = (type: string, extra: object = {}): Action => {
   return { type, adventurer: 'a1', player: LOCAL_PLAYER, ...extra } as unknown as Action
 }

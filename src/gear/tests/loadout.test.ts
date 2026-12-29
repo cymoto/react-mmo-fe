@@ -8,7 +8,7 @@ const strong = makeTestAdventurer({ id: 'a1', name: 'Bo', stats: { ...makeTestAd
 const weak = makeTestAdventurer({ id: 'a2', name: 'Pip' })
 
 /** A game with the given roster and stash. */
-function gameWith(adventurers = [strong, weak], stash: GearId[] = []): GameState {
+const gameWith = (adventurers = [strong, weak], stash: GearId[] = []): GameState => {
   return { ...createNewGame(0), adventurers, stash }
 }
 

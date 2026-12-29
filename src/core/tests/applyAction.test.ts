@@ -17,7 +17,7 @@ const tickAt = (now: number) => ({ type: 'tick', now, player: LOCAL_PLAYER }) as
 const resumeAt = (now: number) => ({ type: 'resume', now, player: LOCAL_PLAYER }) as const
 
 /** A new game with no money, so a test can count exactly what comes in. */
-function newGame(now: number): GameState {
+const newGame = (now: number): GameState => {
   return { ...createNewGame(now), copper: 0n }
 }
 
@@ -118,7 +118,7 @@ describe('the inn on tick and resume', () => {
 
 describe('hireRecruit', () => {
   /** A game with copper to spend and its first recruits rolled. */
-  function gameAtInn(copper: bigint) {
+  const gameAtInn = (copper: bigint) => {
     const game = { ...newGame(START), copper }
     return applyAction(game, tickAt(START))
   }

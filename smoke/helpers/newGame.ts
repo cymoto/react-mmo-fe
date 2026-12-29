@@ -16,7 +16,7 @@ import { expect } from './fixtures'
 export const DEFAULT_SEED = 12345
 
 /** Opens the game as a brand-new game rolled from `seed`. */
-export async function openNewGame(page: Page, seed: number = DEFAULT_SEED): Promise<void> {
+export const openNewGame = async (page: Page, seed: number = DEFAULT_SEED): Promise<void> => {
   await page.goto(`/?seed=${seed}`)
   await expect(page.getByTestId('character-maker')).toBeVisible()
 }
@@ -28,7 +28,7 @@ const STATS = ['strength', 'intelligence', 'agility', 'wisdom', 'faith', 'toughn
  * Fills in the character maker the quick way: a name, the default look, and every point
  * spent (one at a time round the stats), then Start. The tabs show once it's done.
  */
-export async function makeCharacter(page: Page, name = 'Smoke'): Promise<void> {
+export const makeCharacter = async (page: Page, name = 'Smoke'): Promise<void> => {
   await page.getByTestId('character-name').fill(name)
   await spendAllPoints(page)
   await page.getByTestId('character-start').click()
@@ -37,7 +37,7 @@ export async function makeCharacter(page: Page, name = 'Smoke'): Promise<void> {
 }
 
 /** Presses the stats' + buttons, round and round, until no points are left. */
-export async function spendAllPoints(page: Page): Promise<void> {
+export const spendAllPoints = async (page: Page): Promise<void> => {
   // A safety limit, so a bug can't make this loop forever.
   for (let press = 0; press < 50 && (await pointsLeft(page)) > 0; press++) {
     await page.getByTestId(`raise-${STATS[press % STATS.length]}`).click()
@@ -46,17 +46,17 @@ export async function spendAllPoints(page: Page): Promise<void> {
 }
 
 /** The character maker's "Points left" number. */
-export async function pointsLeft(page: Page): Promise<number> {
+export const pointsLeft = async (page: Page): Promise<number> => {
   return Number(await page.getByTestId('points-left').textContent())
 }
 
 /** Clicks a tab along the top, like "Map", "Quests" or "Info". */
-export async function openTab(page: Page, name: string): Promise<void> {
+export const openTab = async (page: Page, name: string): Promise<void> => {
   await page.getByTestId(`tab-${name}`).click()
 }
 
 /** A new game rolled from `seed`, with a character made, ready to play. */
-export async function startPlaying(page: Page, seed: number = DEFAULT_SEED): Promise<void> {
+export const startPlaying = async (page: Page, seed: number = DEFAULT_SEED): Promise<void> => {
   await openNewGame(page, seed)
   await makeCharacter(page)
 }

@@ -42,7 +42,7 @@ export interface SpriteLayer {
 }
 
 /** True for a unit drawn from a sheet of its own (a monster or skeleton, or the default captain), rather than from hero layers. */
-export function hasOwnSheet(unit: BattleUnit): boolean {
+export const hasOwnSheet = (unit: BattleUnit): boolean => {
   return (unit.side === 'enemy' && !unit.outfit) || isDefaultCaptain(unit)
 }
 
@@ -50,12 +50,12 @@ export function hasOwnSheet(unit: BattleUnit): boolean {
  * True if the unit's picture faces right: everyone drawn with the hero layers (heroes, troops,
  * bandits). Units with a sheet of their own are drawn facing left (enemies toward the party).
  */
-export function isDrawnFacingRight(unit: BattleUnit): boolean {
+export const isDrawnFacingRight = (unit: BattleUnit): boolean => {
   return !hasOwnSheet(unit)
 }
 
 /** The layers that draw this unit, bottom first. `armor` is a hero's armor; a troop or bandit has its own in its outfit. */
-export function spriteLayersFor(unit: BattleUnit, armor: string | null): SpriteLayer[] {
+export const spriteLayersFor = (unit: BattleUnit, armor: string | null): SpriteLayer[] => {
   if (hasOwnSheet(unit)) return [{ kind: 'enemies', id: unit.kind }]
   if (isHero(unit)) return heroLayers(unit.look ?? DEFAULT_HERO_LOOK, armor, heldWeapon(unit))
   return outfitLayers(wornArmor(unit, armor), heldWeapon(unit))
@@ -65,7 +65,7 @@ export function spriteLayersFor(unit: BattleUnit, armor: string | null): SpriteL
  * True for a hero's unit: one with a look, or (from a battle saved before looks) one on the
  * party's side with no outfit. Troops carry an outfit, so they are never heroes here.
  */
-function isHero(unit: BattleUnit): boolean {
+const isHero = (unit: BattleUnit): boolean => {
   return Boolean(unit.look) || (unit.side === 'party' && !unit.outfit)
 }
 
@@ -74,7 +74,7 @@ function isHero(unit: BattleUnit): boolean {
  * (if they wear any), their hair, and the weapon (if they hold one). Hair goes over the armor so
  * long hair and braids hang down over the back.
  */
-export function heroLayers(look: HeroLook, armor: string | null | undefined, weapon: string | null | undefined): SpriteLayer[] {
+export const heroLayers = (look: HeroLook, armor: string | null | undefined, weapon: string | null | undefined): SpriteLayer[] => {
   const layers: SpriteLayer[] = [{ kind: 'body', id: heroBodySheetId(look.gender, look.skin) }]
   if (armor) layers.push(gearLayer('heroArmor', armor))
   layers.push({ kind: 'hair', id: hairSheetId(look.hair, look.hairColor) })
@@ -88,22 +88,22 @@ export function heroLayers(look: HeroLook, armor: string | null | undefined, wea
  * (scripts/draw-sprite-sheets.mjs draws one per tier). Helmeted armor (kind 'armor', worn by
  * troops and bandits) has no tier sheets, so a tiered one there falls back to its plain sheet.
  */
-function gearLayer(kind: SheetKind, item: string): SpriteLayer {
+const gearLayer = (kind: SheetKind, item: string): SpriteLayer => {
   return { kind, id: hasTierSheets(kind) ? item : baseIdOf(item) }
 }
 
 /** True for the kinds of sheet drawn once per tier: weapons and the heroes' open-faced armor. */
-function hasTierSheets(kind: SheetKind): boolean {
+const hasTierSheets = (kind: SheetKind): boolean => {
   return kind === 'weapons' || kind === 'heroArmor'
 }
 
 /** An adventurer standing in their gear, for screens outside battle (the same layers as their battle unit). */
-export function adventurerLayers(adventurer: Pick<Adventurer, 'look' | 'gear'>): SpriteLayer[] {
+export const adventurerLayers = (adventurer: Pick<Adventurer, 'look' | 'gear'>): SpriteLayer[] => {
   return heroLayers(adventurer.look, adventurer.gear.armor, adventurer.gear.weapon)
 }
 
 /** A hero's layers for their round portrait: body, armor and hair, with no weapon in the way. */
-export function portraitLayers(look: HeroLook, armor: string | null | undefined): SpriteLayer[] {
+export const portraitLayers = (look: HeroLook, armor: string | null | undefined): SpriteLayer[] => {
   return heroLayers(look, armor, null)
 }
 
@@ -111,12 +111,12 @@ export function portraitLayers(look: HeroLook, armor: string | null | undefined)
  * The layers for a battle unit's round portrait (the popup when it's picked): the same as on the
  * board, with the weapon left out. A hero shows their face and hair; a troop its helmet or hood.
  */
-export function unitPortraitLayers(unit: BattleUnit, armor: string | null): SpriteLayer[] {
+export const unitPortraitLayers = (unit: BattleUnit, armor: string | null): SpriteLayer[] => {
   return spriteLayersFor(unit, armor).filter((layer) => layer.kind !== 'weapons')
 }
 
 /** A troop's or bandit's layers, bottom first: the plain body, then the armor and the weapon if there are any. */
-function outfitLayers(armor: string | null | undefined, weapon: string | null | undefined): SpriteLayer[] {
+const outfitLayers = (armor: string | null | undefined, weapon: string | null | undefined): SpriteLayer[] => {
   const layers: SpriteLayer[] = [{ kind: 'body' }]
   if (armor) layers.push(gearLayer('armor', armor))
   if (weapon) layers.push(gearLayer('weapons', weapon))
@@ -127,7 +127,7 @@ function outfitLayers(armor: string | null | undefined, weapon: string | null | 
  * The armor drawn on a troop or bandit: a bandit's is its outfit's (see banditArmorOf); a troop
  * wears the armor passed in if there is one, else its outfit's (the board passes none for troops).
  */
-function wornArmor(unit: BattleUnit, armor: string | null): string | null | undefined {
+const wornArmor = (unit: BattleUnit, armor: string | null): string | null | undefined => {
   if (unit.side === 'enemy') return banditArmorOf(unit)
   return armor ?? unit.outfit?.armor
 }
@@ -137,11 +137,11 @@ function wornArmor(unit: BattleUnit, armor: string | null): string | null | unde
  * old battle, when bandits still wore player armor, is drawn in bandit armor too. Falls back to
  * the outfit saved on the unit for a kind with no outfit in the config.
  */
-function banditArmorOf(unit: BattleUnit): string | null | undefined {
+const banditArmorOf = (unit: BattleUnit): string | null | undefined => {
   return ENEMIES[unit.kind]?.outfit?.armor ?? unit.outfit?.armor
 }
 
 /** The weapon in the unit's hand: its own, else its outfit's (a troop or bandit). */
-export function heldWeapon(unit: BattleUnit): string | null | undefined {
+export const heldWeapon = (unit: BattleUnit): string | null | undefined => {
   return unit.weapon ?? unit.outfit?.weapon
 }

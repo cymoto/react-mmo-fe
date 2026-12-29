@@ -38,7 +38,7 @@ interface Spreading {
   choice: AmuletChoice
 }
 
-export function AmuletPicker({ adventurer, game, onClose }: AmuletPickerProps) {
+export const AmuletPicker = ({ adventurer, game, onClose }: AmuletPickerProps) => {
   // The kind starts on the kind of amulet they wear, so their own amulet is in view.
   const [kind, setKind] = useState<MoneyKind>(() => startingAmuletKind(adventurer))
   const [spreading, setSpreading] = useState<Spreading | null>(null)
@@ -65,7 +65,7 @@ export function AmuletPicker({ adventurer, game, onClose }: AmuletPickerProps) {
 }
 
 /** One button per kind (metal or gem). The picked one is lit up teal. */
-function KindButtons({ picked, onPick }: { picked: MoneyKind; onPick: (kind: MoneyKind) => void }) {
+const KindButtons = ({ picked, onPick }: { picked: MoneyKind; onPick: (kind: MoneyKind) => void }) => {
   return (
     <div className="slot-picker-kinds">
       {AMULET_KINDS.map((kind) => (
@@ -78,7 +78,7 @@ function KindButtons({ picked, onPick }: { picked: MoneyKind; onPick: (kind: Mon
 }
 
 /** One tier: its picture, name, points, price and how many are spare, and its button. */
-function OfferRow({ offer, onPick }: { offer: AmuletOffer; onPick: () => void }) {
+const OfferRow = ({ offer, onPick }: { offer: AmuletOffer; onPick: () => void }) => {
   return (
     <li className="shop-card">
       <div className="item-details">
@@ -102,7 +102,7 @@ function OfferRow({ offer, onPick }: { offer: AmuletOffer; onPick: () => void })
 }
 
 /** The words on a tier's button. */
-function buttonLabel(choice: AmuletChoice): string {
+const buttonLabel = (choice: AmuletChoice): string => {
   if (choice === 'wearing') return 'Change stats'
   return choice === 'equip' ? 'Equip' : 'Buy and equip'
 }
@@ -112,7 +112,7 @@ function buttonLabel(choice: AmuletChoice): string {
  * sends buyAmulet then equipAmulet (so the same rules check both steps), Equip sends
  * equipAmulet, and Change stats sends setAmuletPoints. Then the picker closes.
  */
-function SpreaderFor({ spreading, adventurer, game, onDone, onBack }: { spreading: Spreading; adventurer: Adventurer; game: Game; onDone: () => void; onBack: () => void }) {
+const SpreaderFor = ({ spreading, adventurer, game, onDone, onBack }: { spreading: Spreading; adventurer: Adventurer; game: Game; onDone: () => void; onBack: () => void }) => {
   const { tier, choice } = spreading
   const isChange = choice === 'wearing'
   const confirm = (points: AmuletPoints) => {
@@ -126,13 +126,13 @@ function SpreaderFor({ spreading, adventurer, game, onDone, onBack }: { spreadin
 }
 
 /** Puts an amulet of this tier on the hero with these points, buying one first if none is spare. */
-function putOn(game: Game, adventurer: Adventurer, tier: AmuletTier, points: AmuletPoints, buyFirst: boolean): void {
+const putOn = (game: Game, adventurer: Adventurer, tier: AmuletTier, points: AmuletPoints, buyFirst: boolean): void => {
   if (buyFirst) game.send({ type: 'buyAmulet', tier, player: LOCAL_PLAYER })
   game.send({ type: 'equipAmulet', adventurer: adventurer.id, tier, points, player: LOCAL_PLAYER })
 }
 
 /** What the hero wears now and where its points go, a button to take it off, and Close. */
-function PickerFooter({ adventurer, game, onClose }: AmuletPickerProps) {
+const PickerFooter = ({ adventurer, game, onClose }: AmuletPickerProps) => {
   const amulet = wornAmulet(adventurer)
   const takeOff = () => game.send({ type: 'unequipAmulet', adventurer: adventurer.id, player: LOCAL_PLAYER })
   return (
