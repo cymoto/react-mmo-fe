@@ -82,6 +82,11 @@
 .naval-overlay { position: absolute; inset: 0; pointer-events: none; }
 .naval-overlay > * { pointer-events: auto; }
 
+/* A ship gliding along its course (playback/ShipGlide.tsx): a layer over the whole board (a click on it
+   skips the glide), and one tile's box inside it that ShipGlide moves with left/top every frame. */
+.naval-glide-layer { position: absolute; inset: 0; }
+.naval-glide { position: absolute; pointer-events: none; }
+
 /* Cannon shots: each ball flies from --x0,--y0 to --x1,--y1 (percent of the board), then its splash or burst pops. */
 .naval-shots { position: absolute; inset: 0; }
 .naval-ball {

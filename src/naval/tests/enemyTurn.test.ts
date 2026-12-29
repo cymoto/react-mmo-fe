@@ -69,7 +69,8 @@ describe('enemy turn edge cases', () => {
     const pilotOnly = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 14, y: 8 }, facing: 'left', crew: SAILORS_TO_SAIL, riflemen: 0 })
     const battle = runEnemyTurn(makeTestBattle([player, pilotOnly]), fixedDice(0))
     expect(distance(findShip(battle, 'e1')!.tile, player.tile)).toBeLessThan(distance(pilotOnly.tile, player.tile))
-    expect(battle.events).toEqual([])
+    // Its sailing is played back (a sail event); nothing else happened.
+    expect(battle.events.every((event) => event.kind === 'sail')).toBe(true)
   })
 
   it('a ship with no crew at all stays where it is', () => {

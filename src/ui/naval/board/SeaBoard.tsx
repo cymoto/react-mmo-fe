@@ -99,8 +99,9 @@ export function SeaBoard({ battle, selectedId, reachable, targets, band, arrow, 
 /**
  * A ship's picture (its kind's, for its facing), its side's flag, and a thin hull bar. Your ships
  * with nothing left to do are dimmed. A wall cannon gets no flag: it's always yours, on the wall.
+ * The sailing playback (playback/ShipGlide.tsx) draws a gliding ship with this too.
  */
-function ShipOnBoard({ battle, ship }: { battle: NavalBattle; ship: Ship }) {
+export function ShipOnBoard({ battle, ship }: { battle: NavalBattle; ship: Ship }) {
   const spent = ship.side === 'player' && !hasAnythingLeft(shipOptions(battle, ship))
   return (
     <span className={classNames('naval-ship', `naval-ship-${ship.side}`, spent && 'naval-ship-spent')} data-testid="sea-ship" data-side={ship.side}>

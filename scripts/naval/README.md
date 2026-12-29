@@ -45,7 +45,9 @@ The shading and outline come from the shared `scripts/pixel-canvas.mjs`.
 and `src/ui/naval/board/tests/navalArt.test.ts` fails if one is missing). A ship is shown with the picture for
 the way it last sailed (it can't turn without moving, so after a curved course it faces the
 last step it took; see `src/naval/facing.ts`). `src/ui/naval/naval.css` gives your ships a
-teal glow and the enemy's a red one. The rules are in `src/naval/` and their numbers in
+teal glow and the enemy's a red one. When a ship sails, the screen glides its picture along the
+course one tile at a time (`src/ui/naval/playback/ShipGlide.tsx`), swapping to the picture for
+each step's way as it turns, so all four facings of a kind show up in motion. The rules are in `src/naval/` and their numbers in
 `src/config/naval.ts` and `src/config/port.ts`; this folder is only the art.
 
 Every ship has a kind (`src/naval/shipKinds.ts`), and the sea board (`src/ui/naval/board/SeaBoard.tsx`)

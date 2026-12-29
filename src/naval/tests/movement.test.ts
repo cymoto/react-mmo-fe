@@ -32,6 +32,12 @@ describe('sailing', () => {
     expect(battle.log.at(-1)).toBe(`${ship.name} sails to 8,6, facing right.`)
   })
 
+  it('records the sail for the screen to play back: the path and the way the ship faced before it set off', () => {
+    const path = pathOf([5, 5], [6, 5], [7, 5], [7, 4])
+    const battle = moveShip(makeTestBattle([ship]), 'p1', path)
+    expect(battle.events).toEqual([{ kind: 'sail', shipId: 'p1', path, startFacing: 'right' }])
+  })
+
   it('ends facing a new way when the path turns at the end', () => {
     // Right, right, then up: it ends one row up, facing up.
     const battle = moveShip(makeTestBattle([ship]), 'p1', pathOf([5, 5], [6, 5], [7, 5], [7, 4]))

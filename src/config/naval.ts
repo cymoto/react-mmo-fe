@@ -34,6 +34,14 @@ export const DEFAULT_SHIP_KIND: Record<'player' | 'enemy', ShipKind> = { player:
  */
 export const SHIP_CAN_REVERSE = false
 
+/**
+ * How long a ship takes to glide from one tile to the next when the screen plays its sailing back,
+ * in milliseconds at normal fight speed (guess). The Settings fight speed stretches or squeezes it,
+ * like the other battle animations, and with "reduce motion" turned on the ship just appears at the end.
+ * A Skiff sailing its whole move takes its moves times this.
+ */
+export const SAIL_MS_PER_TILE = 180
+
 /** How many tiles out to the side a broadside reaches (n: 5). */
 export const CANNON_RANGE = 5
 /**
