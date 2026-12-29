@@ -17,9 +17,10 @@
  * arrows and Enter). End turn lets the enemy fleet sail and fire. Clicking an enemy ship (red
  * flag) shows it in the panel.
  *
- * After each order the screen plays back what happened (battle.events): the
- * cannonballs, the rifle card or the boarding, one after another. Clicks wait
- * until the playback is over.
+ * After each order the screen plays back what happened (battle.events): a ship
+ * gliding along its course tile by tile (yours, and every pirate ship in the enemy
+ * turn), the cannonballs, the rifle card or the boarding, one after another. Clicks
+ * wait until the playback is over.
  *
  * Boarding starts a fight on the boarded ship's deck (see src/naval/boarding.ts).
  * Once the playback is over, the deck's grid battle (`deckView`, the battle screen
@@ -32,6 +33,7 @@ import type { NavalCommand } from '../../naval/commands'
 import type { NavalBattle } from '../../naval/navalBattle'
 import { EventPlayback } from './playback/EventPlayback'
 import { NavalActionPopup } from './board/NavalActionPopup'
+import { battleAsShown } from './playback/shipsAsShown'
 import { SeaBoard } from './board/SeaBoard'
 import { SeaCursorOutline } from './board/SeaCursorOutline'
 import { ShipPanel } from './ShipPanel'
@@ -67,7 +69,8 @@ export function NavalBattleView({ battle, send, deckView }: NavalBattleViewProps
       </p>
       <div className="naval-field" data-testid="naval-field" data-busy={controls.busy}>
         <SeaBoard
-          battle={battle}
+          // While sailing plays back, ships are drawn where the playback has got to (see shipsAsShown.ts).
+          battle={battleAsShown(battle, playing)}
           selectedId={controls.selectedId}
           reachable={controls.reachable}
           targets={controls.targets}
@@ -77,7 +80,7 @@ export function NavalBattleView({ battle, send, deckView }: NavalBattleViewProps
           onHover={controls.hoverTile}
           knockedOut={knockedOut}
         >
-          {playing.length > 0 && <EventPlayback key={playing.length} event={playing[0]} sea={battle.sea} onDone={controls.nextEvent} />}
+          {playing.length > 0 && <EventPlayback key={playing.length} event={playing[0]} battle={battle} onDone={controls.nextEvent} />}
           <SeaCursorOutline tile={controls.outline} cols={battle.sea.cols} rows={battle.sea.rows} />
           {controls.menu && <NavalActionPopup menu={controls.menu} cols={battle.sea.cols} rows={battle.sea.rows} onHover={controls.hoverLine} onPick={controls.pickLine} />}
         </SeaBoard>

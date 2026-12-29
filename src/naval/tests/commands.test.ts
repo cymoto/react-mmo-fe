@@ -23,7 +23,8 @@ describe('naval commands', () => {
       shipId: 'p1',
       path: [{ x: 5, y: 5 }, { x: 5, y: 4 }, { x: 5, y: 3 }],
     })
-    expect(moved.events).toEqual([])
+    // Only the sail is left to play back: the broadside's event went with the last command.
+    expect(moved.events.map((event) => event.kind)).toEqual(['sail'])
     expect(findShip(moved, 'p1')?.tile).toEqual({ x: 5, y: 3 })
   })
 })

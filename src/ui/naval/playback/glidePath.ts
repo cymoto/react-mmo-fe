@@ -1,0 +1,44 @@
+/**
+ * glidePath: plain functions for a ship gliding along its course (a sail event),
+ * one tile at a time. Given how long the glide has been going, they say where the
+ * ship is (a tile position with fractions, like x 6.5 = half way between tiles 6 and 7)
+ * and which way it faces. The drawing is in ShipGlide.tsx; being plain functions,
+ * these are tested without drawing anything.
+ */
+import { directionBetween, type Facing } from '../../../naval/facing'
+import type { SailEvent } from '../../../naval/events'
+
+/** Where the gliding ship is: x and y in tiles (with fractions between tiles), and the way it faces. */
+export interface GlidePose {
+  x: number
+  y: number
+  facing: Facing
+}
+
+/** How many steps the course has (a path has one more tile than steps: its first tile is where the ship starts). */
+function stepCount(sail: SailEvent): number {
+  return Math.max(0, sail.path.length - 1)
+}
+
+/** How long the whole glide takes, in milliseconds: the time per tile for every step. */
+export function glideMs(sail: SailEvent, msPerTile: number): number {
+  return stepCount(sail) * msPerTile
+}
+
+/**
+ * Where the ship is `elapsedMs` into its glide. Each step takes `msPerTile`; part way
+ * through a step it's part way between the two tiles, facing that step's way (so it
+ * turns at the start of each step). Once the time is up it's on the last tile.
+ */
+export function glidePose(sail: SailEvent, elapsedMs: number, msPerTile: number): GlidePose {
+  const steps = stepCount(sail)
+  if (steps === 0) return { ...sail.path[0], facing: sail.startFacing }
+  // How many steps it has sailed so far, with a fraction (2.5 = two steps and half the third), never past the end.
+  const progress = msPerTile > 0 ? Math.min(steps, elapsedMs / msPerTile) : steps
+  // The step it's on now (the last one once it has arrived), and how far along that step it is (0 to 1).
+  const step = Math.min(steps - 1, Math.floor(progress))
+  const along = progress - step
+  const from = sail.path[step]
+  const to = sail.path[step + 1]
+  return { x: from.x + (to.x - from.x) * along, y: from.y + (to.y - from.y) * along, facing: directionBetween(from, to) }
+}

@@ -1,12 +1,26 @@
 /**
- * What happened in the last command, for the screen to play back: a broadside's
- * cannonballs, a rifle volley's card, a boarding starting or ending. The rules write these into
+ * What happened in the last command, for the screen to play back: a ship sailing
+ * along its course, a broadside's cannonballs, a rifle volley's card, a boarding starting or ending. The rules write these into
  * battle.events; each new command starts the list afresh (see commands.ts).
  * The tiles are where the ships were at that moment, so the screen can draw the
  * shot even if the ship has since sailed on or sunk.
  */
 import type { Tile } from '../battle/grid'
+import type { Facing } from './facing'
 import type { Broadside, NavalSide } from './ships'
+
+/**
+ * A ship sailed: the screen glides it along the path one tile at a time, turning to face
+ * each step's way as it goes (the rules have already put it on the last tile, facing its last step).
+ */
+export interface SailEvent {
+  kind: 'sail'
+  shipId: string
+  /** The ship's tile first, then each tile it sailed through (the same path moveShip was given). */
+  path: Tile[]
+  /** The way the ship faced before it set off, so the screen can draw it there until its glide starts. */
+  startFacing: Facing
+}
 
 /** How a volley of musket shots went (see rifles.ts). */
 export interface VolleyResult {
@@ -59,4 +73,4 @@ export interface BoardingEvent {
   outcome: 'starts' | 'taken' | 'repelled'
 }
 
-export type NavalEvent = BroadsideEvent | RifleEvent | BoardingEvent
+export type NavalEvent = SailEvent | BroadsideEvent | RifleEvent | BoardingEvent

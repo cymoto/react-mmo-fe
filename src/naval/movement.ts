@@ -28,7 +28,7 @@ import { distance, sameTile, tileKey } from '../battle/grid'
 import type { Reachable } from '../battle/board/paths'
 import { SHIP_CAN_REVERSE } from '../config/naval'
 import { directionBetween, FACINGS, oppositeOf, stepToward, type Facing } from './facing'
-import { canStillAct, findShip, shipAt, withLog, withShip, type NavalBattle } from './navalBattle'
+import { canStillAct, findShip, shipAt, withEvent, withLog, withShip, type NavalBattle } from './navalBattle'
 import { isOpenWater } from './sea'
 import { movesLeft, type Ship } from './ships'
 
@@ -178,7 +178,8 @@ export function isLegalPath(battle: NavalBattle, ship: Ship, path: Tile[]): bool
 
 /**
  * Sails the ship along the path, ending facing the way of its last step, and
- * uses up one move per step. Hands back the same battle if it can't.
+ * uses up one move per step. It also adds a sail event, so the screen can glide
+ * the ship along the path instead of jumping it to the end. Hands back the same battle if it can't.
  */
 export function moveShip(battle: NavalBattle, shipId: string, path: Tile[]): NavalBattle {
   const ship = findShip(battle, shipId)
@@ -187,5 +188,6 @@ export function moveShip(battle: NavalBattle, shipId: string, path: Tile[]): Nav
   const facing = facingOfPath(ship, path)
   const movesUsed = (ship.movesUsed ?? 0) + path.length - 1
   const moved = withShip(battle, { ...ship, tile, facing, movesUsed })
-  return withLog(moved, `${ship.name} sails to ${tile.x + 1},${tile.y + 1}, facing ${facing}.`)
+  const sailed = withEvent(moved, { kind: 'sail', shipId, path, startFacing: ship.facing })
+  return withLog(sailed, `${ship.name} sails to ${tile.x + 1},${tile.y + 1}, facing ${facing}.`)
 }
