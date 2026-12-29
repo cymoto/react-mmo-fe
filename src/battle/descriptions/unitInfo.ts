@@ -7,25 +7,20 @@
  * - their battle numbers (HP, MP, Divinity, attack and so on), from the unit,
  * - the spells and miracles they've learned, and whether they can cast each one now.
  *
+ * The lines for lasting effects come from statusLines.ts, and each spell's line from spellLines.ts.
+ *
  * The screen only draws this. Keeping it here means the rules for what
  * shows up can be tested without a browser.
  */
 import type { Adventurer } from '../../heroes/adventurers'
 import { describeBonus, effectiveStats, gearInfo, type GearId } from '../../gear/gear'
 import { STAT_INFO, STAT_NAMES } from '../../heroes/stats'
-import { BARRIER_BLOCK } from '../../config/miracles'
 import { describeAbility } from './abilityText'
+import { spellLine } from './spellLines'
+import { statusEffectLines } from './statusLines'
+import { currentMoveRange } from '../statusEffects/haste'
+import type { SpellId } from '../magic/spells'
 import { behaviourLines } from '../ai/brain'
-import { hasBarrier } from '../statusEffects/barrier'
-import { determinationTurnsOf, hasDetermination } from '../statusEffects/determination'
-import { scalesWithPower, SPELLS, type SpellId } from '../magic/spells'
-import { focusShare, focusWeaponName, unfocusedPercent } from '../magic/castingFocus'
-import { describeCost } from './spellText'
-import { HASTE_MOVE } from '../../config/spells'
-import { currentMoveRange, isHasted } from '../statusEffects/haste'
-import { isPoisoned, poisonDamage, poisonTurnsLeft } from '../statusEffects/poison'
-import { isSlowed, slowTurnsLeft } from '../statusEffects/slow'
-import { SLOW_MOVE_CUT } from '../../config/combat'
 import { troopAsAdventurer, troopKindOf } from '../garrison/troops'
 import type { BattleUnit, StructureKind } from '../units'
 
@@ -167,48 +162,7 @@ function numberLines(unit: BattleUnit): InfoLine[] {
   return lines
 }
 
-/** One line for each effect on the unit right now, saying what it does and how many turns it has left. */
-function statusEffectLines(unit: BattleUnit): InfoLine[] {
-  const lines: InfoLine[] = []
-  if (hasBarrier(unit)) lines.push({ label: 'Barrier', value: `-${BARRIER_BLOCK} damage per hit, ${turnsLeft(unit.barrierTurns)} left` })
-  if (isHasted(unit)) lines.push({ label: 'Haste', value: `+${HASTE_MOVE} move, ${turnsLeft(unit.hasteTurns)} left` })
-  if (isPoisoned(unit)) lines.push({ label: 'Poisoned', value: `-${poisonDamage(unit)} HP each turn, ${turnsLeft(poisonTurnsLeft(unit))} left` })
-  if (isSlowed(unit)) lines.push({ label: 'Slowed', value: `-${SLOW_MOVE_CUT} move, ${turnsLeft(slowTurnsLeft(unit))} left` })
-  if (hasDetermination(unit)) lines.push({ label: 'Determination', value: `steadier strike and aim, ${turnsLeft(determinationTurnsOf(unit))} left` })
-  return lines
-}
-
 /** How far the unit's attack reaches: "3", or "5-10" for a mortar, which can't hit anyone close. */
 function rangeText(unit: BattleUnit): string {
   return unit.minAttackRange > 1 ? `${unit.minAttackRange}-${unit.attackRange}` : String(unit.attackRange)
-}
-
-/** "1 turn" or "3 turns". */
-function turnsLeft(turns: number): string {
-  return turns === 1 ? '1 turn' : `${turns} turns`
-}
-
-/**
- * One learned spell. The unit only carries the spells it can cast (see
- * usableSpells in spells.ts), so a learned spell missing from it is one
- * their Agility after armor is too low for.
- */
-function spellLine(spell: SpellId, unit: BattleUnit): SpellLine {
-  const info = SPELLS[spell]
-  const canCast = unit.spells.includes(spell)
-  return {
-    id: spell,
-    name: info.name,
-    school: info.school,
-    cost: describeCost(spell),
-    canCast,
-    note: canCast ? weakNote(spell, unit) : `Needs ${info.castAgility} Agility to cast`,
-  }
-}
-
-/** "25% strength: no Oak staff in hand" when the unit casts this spell weakly (see castingFocus.ts), or "". */
-function weakNote(spell: SpellId, unit: BattleUnit): string {
-  const { school } = SPELLS[spell]
-  if (!scalesWithPower(spell) || focusShare(unit, school) === 1) return ''
-  return `${unfocusedPercent()} strength: no ${focusWeaponName(school).replace(/^an? /, '')} in hand`
 }
