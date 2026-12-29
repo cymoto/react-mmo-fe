@@ -42,6 +42,15 @@ export const SHIP_CAN_REVERSE = false
  */
 export const SAIL_MS_PER_TILE = 180
 
+/**
+ * The course arrow's colours (see courseLook.ts): each step of the arrow is coloured by how much of
+ * the ship's moves for the turn it has used by then (moves sailed earlier this turn count too).
+ * Green while it has used up to this share of them (n: half), yellow after that...
+ */
+export const COURSE_GREEN_SHARE = 0.5
+/** ...and red on this many of the last moves (n: the last one). */
+export const COURSE_RED_LAST_MOVES = 1
+
 /** How many tiles out to the side a broadside reaches (n: 5). */
 export const CANNON_RANGE = 5
 /**
