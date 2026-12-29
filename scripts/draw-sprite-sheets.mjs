@@ -223,12 +223,21 @@ function layout(armor, weapons, enemies, effects, looks) {
 /** The folder each kind of hero look sheet goes in. */
 const HERO_LOOK_FOLDERS = { bodies: 'body', hair: 'hair', heroArmor: 'hero-armor' }
 
+/** Reads every layer module, draws every sheet, writes them all with layout.json, and hands back what it drew. */
 async function drawEverything() {
   const [armor, weapons, enemies, effects] = await Promise.all([layersIn('armor'), layersIn('weapons'), layersIn('enemies'), layersIn('effects')])
-  const heroPoses = (row) => POSES[row]
   const looks = { bodies: heroBodies(), hair: hairSheets(), heroArmor: heroArmorOf(armor) }
+  const sheets = drawSheets(armor, weapons, enemies, effects, looks)
+  writeSheets(sheets)
+  writeFileSync(join(OUT_DIR, 'layout.json'), JSON.stringify(layout(armor, weapons, enemies, effects, looks), null, 2) + '\n')
+  return { sheets, weapons }
+}
+
+/** Every sheet as a canvas, by kind: { body, armor: { id: canvas }, ..., tieredWeapons: [{ id, tier, canvas }] }. */
+function drawSheets(armor, weapons, enemies, effects, looks) {
+  const heroPoses = (row) => POSES[row]
   const heroSheets = (list) => Object.fromEntries(list.map(({ id, draw }) => [id, sheet(ROWS, heroPoses, draw)]))
-  const sheets = {
+  return {
     body: sheet(ROWS, heroPoses, drawBody),
     armor: Object.fromEntries(armor.map((layer) => [layer.id, sheet(ROWS, heroPoses, layer.draw)])),
     weapons: Object.fromEntries(weapons.map((layer) => [layer.id, sheet(ROWS, heroPoses, layer.draw, false, weaponRows(layer.attackRow))])),
@@ -240,23 +249,27 @@ async function drawEverything() {
     tieredWeapons: tieredWeaponSheets(weapons, heroPoses),
     tieredHeroArmor: tieredHeroArmorSheets(armor, heroPoses),
   }
-  const write = (folder, id, canvas) => {
-    mkdirSync(join(OUT_DIR, folder), { recursive: true })
-    writeFileSync(join(OUT_DIR, folder, `${id}.png`), toPng(canvas.pixels))
-  }
-  write('.', 'body', sheets.body)
-  for (const kind of ['armor', 'weapons', 'enemies', 'effects']) for (const [id, canvas] of Object.entries(sheets[kind])) write(kind, id, canvas)
+}
+
+/** Writes one sheet as public/art/sprites/<folder>/<id>.png. */
+function writeSheet(folder, id, canvas) {
+  mkdirSync(join(OUT_DIR, folder), { recursive: true })
+  writeFileSync(join(OUT_DIR, folder, `${id}.png`), toPng(canvas.pixels))
+}
+
+/** Writes every sheet drawSheets made into its folder. */
+function writeSheets(sheets) {
+  writeSheet('.', 'body', sheets.body)
+  for (const kind of ['armor', 'weapons', 'enemies', 'effects']) for (const [id, canvas] of Object.entries(sheets[kind])) writeSheet(kind, id, canvas)
   // The hero look folders are wiped first, so a removed style or color leaves no old sheet behind.
   for (const [kind, folder] of Object.entries(HERO_LOOK_FOLDERS)) {
     rmSync(join(OUT_DIR, folder), { recursive: true, force: true })
-    for (const [id, canvas] of Object.entries(sheets[kind])) write(folder, id, canvas)
+    for (const [id, canvas] of Object.entries(sheets[kind])) writeSheet(folder, id, canvas)
   }
   // The tier sheets, in a tiers/ folder beside each Copper sheet (wiped first too, for the same reason).
   rmSync(join(OUT_DIR, 'weapons', 'tiers'), { recursive: true, force: true })
-  for (const { id, tier, canvas } of sheets.tieredWeapons) write(join('weapons', tierFolder(tier)), id, canvas)
-  for (const { id, tier, canvas } of sheets.tieredHeroArmor) write(join('hero-armor', tierFolder(tier)), id, canvas)
-  writeFileSync(join(OUT_DIR, 'layout.json'), JSON.stringify(layout(armor, weapons, enemies, effects, looks), null, 2) + '\n')
-  return { sheets, weapons }
+  for (const { id, tier, canvas } of sheets.tieredWeapons) writeSheet(join('weapons', tierFolder(tier)), id, canvas)
+  for (const { id, tier, canvas } of sheets.tieredHeroArmor) writeSheet(join('hero-armor', tierFolder(tier)), id, canvas)
 }
 
 const drawn = await drawEverything()

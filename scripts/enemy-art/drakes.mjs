@@ -9,44 +9,57 @@ import { material, SHADOW, tint } from '../pixel-canvas.mjs'
  */
 function drake(colors, element) {
   return (canvas) => {
-    const scales = material(colors.scales)
-    const wing = material(colors.wing)
-    const farWing = material(tint(colors.wing, -0.3))
-    const belly = material(colors.belly)
-    const horn = material(colors.horn)
-    // The far wing, peeking out above and behind the near one.
-    canvas.polygon([[20, 15], [25, 1], [28, 6], [34, 6], [31, 12], [33, 15], [28, 17]], farWing)
-    // The tail, curling down and back to a barb.
-    canvas.line([26, 23], [31, 27], 2.5, scales)
-    canvas.line([31, 27], [34, 31], 1.6, scales)
-    canvas.polygon([[33, 30], [35, 34], [31, 33]], horn)
-    // The body, with its pale belly.
-    canvas.ellipse(20, 22, 8, 5, scales)
-    canvas.ellipse(18, 24.5, 5.5, 2.2, belly, { edge: false })
-    // Short legs tucked under, with little claws.
-    for (const [x0, x1] of [[15, 13], [23, 23]]) {
-      canvas.line([x0, 26], [x1, 30], 2, scales)
-      canvas.dots([[x1 - 1, 31], [x1 + 1, 31]], colors.horn)
-    }
-    // The near wing: a skin stretched between three bony fingers, spread up from the shoulder.
-    const shoulder = [19, 17]
-    // The skin's edge dips in between the fingers (a bat's scalloped wing).
-    canvas.polygon([shoulder, [11, 2], [16, 6], [21, 1], [23, 8], [30, 9], [25, 13], [24, 17]], wing)
-    const bone = material(tint(colors.wing, -0.4))
-    for (const tip of [[11, 2], [21, 1], [30, 9]]) canvas.line(shoulder, tip, 1.2, bone, { edge: false })
-    canvas.dots([[11, 2], [21, 1], [30, 9]], colors.horn)
-    // The neck, reaching forward and up to the head.
-    canvas.line([14, 20], [9, 14], 3.5, scales)
-    canvas.dots([[12, 19], [10, 17]], colors.belly)
-    // The head: a wedge of a snout pointing left, two swept-back horns, a glowing eye.
-    canvas.ellipse(8, 11, 4, 3, scales)
-    canvas.polygon([[5, 9], [1, 11], [1, 13], [6, 14]], scales)
-    canvas.line([10, 9], [14, 5], 1.4, horn)
-    canvas.line([8, 8], [11, 4], 1.2, horn)
-    canvas.dots([[7, 10]], colors.eye)
-    canvas.dots([[2, 11]], SHADOW)
+    // Back to front: each part is drawn over the ones before it.
+    drawDrakeBack(canvas, colors)
+    drawDrakeBody(canvas, colors)
+    drawDrakeNearWing(canvas, colors)
+    drawDrakeHead(canvas, colors)
     element(canvas)
   }
+}
+
+/** The far wing, peeking out above and behind the near one, and the tail curling down and back to a barb. */
+function drawDrakeBack(canvas, colors) {
+  const scales = material(colors.scales)
+  canvas.polygon([[20, 15], [25, 1], [28, 6], [34, 6], [31, 12], [33, 15], [28, 17]], material(tint(colors.wing, -0.3)))
+  canvas.line([26, 23], [31, 27], 2.5, scales)
+  canvas.line([31, 27], [34, 31], 1.6, scales)
+  canvas.polygon([[33, 30], [35, 34], [31, 33]], material(colors.horn))
+}
+
+/** The body with its pale belly, and short legs tucked under, with little claws. */
+function drawDrakeBody(canvas, colors) {
+  const scales = material(colors.scales)
+  canvas.ellipse(20, 22, 8, 5, scales)
+  canvas.ellipse(18, 24.5, 5.5, 2.2, material(colors.belly), { edge: false })
+  for (const [x0, x1] of [[15, 13], [23, 23]]) {
+    canvas.line([x0, 26], [x1, 30], 2, scales)
+    canvas.dots([[x1 - 1, 31], [x1 + 1, 31]], colors.horn)
+  }
+}
+
+/** The near wing: a skin stretched between three bony fingers, spread up from the shoulder. */
+function drawDrakeNearWing(canvas, colors) {
+  const shoulder = [19, 17]
+  // The skin's edge dips in between the fingers (a bat's scalloped wing).
+  canvas.polygon([shoulder, [11, 2], [16, 6], [21, 1], [23, 8], [30, 9], [25, 13], [24, 17]], material(colors.wing))
+  const bone = material(tint(colors.wing, -0.4))
+  for (const tip of [[11, 2], [21, 1], [30, 9]]) canvas.line(shoulder, tip, 1.2, bone, { edge: false })
+  canvas.dots([[11, 2], [21, 1], [30, 9]], colors.horn)
+}
+
+/** The neck reaching forward and up, and the head: a wedge of a snout pointing left, two swept-back horns, a glowing eye. */
+function drawDrakeHead(canvas, colors) {
+  const scales = material(colors.scales)
+  const horn = material(colors.horn)
+  canvas.line([14, 20], [9, 14], 3.5, scales)
+  canvas.dots([[12, 19], [10, 17]], colors.belly)
+  canvas.ellipse(8, 11, 4, 3, scales)
+  canvas.polygon([[5, 9], [1, 11], [1, 13], [6, 14]], scales)
+  canvas.line([10, 9], [14, 5], 1.4, horn)
+  canvas.line([8, 8], [11, 4], 1.2, horn)
+  canvas.dots([[7, 10]], colors.eye)
+  canvas.dots([[2, 11]], SHADOW)
 }
 
 /** Embers puffing out of a fire drake's jaws. */

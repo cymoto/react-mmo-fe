@@ -36,25 +36,10 @@ function shoulderStuds(canvas, studs) {
 export function drawSuitBody(canvas, look) {
   const { main, trim, boots = look.main } = look
   const rim = look.rim ?? trim
-  // Legs and boots.
-  for (const side of [-1, 1]) {
-    const x = 36 + side * 6
-    canvas.rect(x - 4, 64, x + 3, 75, main)
-    canvas.ellipse(x - 0.5, 69, 4.5, 3, trim)
-    canvas.polygon([[x - 6, 74], [x + 5, 74], [x + 6 + side * 1.5, 82], [x - 7 + side * 1.5, 82]], boots)
-  }
-  // Arms behind the shoulders, then gauntlets.
-  for (const side of [-1, 1]) {
-    canvas.line([36 + side * 15, 50], [36 + side * 18, 64], 8, main)
-    canvas.ellipse(36 + side * 18.5, 66, 5, 4.5, trim)
-  }
-  // Chest plate, its trim stripe and gem, and the belt.
-  canvas.polygon([[24, 46], [48, 46], [46, 64], [26, 64]], main)
-  canvas.rect(34, 47, 37, 60, rim)
-  canvas.ellipse(35.5, 52, 2.5, 2.5, material(look.gem), { edge: false })
-  canvas.dots([[34, 51]], '#ffffff')
-  canvas.rect(25, 60, 46, 64, rim)
-  canvas.rect(33, 60, 38, 64, buckleOf(look, 0.3))
+  // Back to front: legs and boots, arms behind the shoulders, the chest, then the shoulder plates on top.
+  drawSuitLegs(canvas, main, trim, boots)
+  drawSuitArms(canvas, main, trim)
+  drawSuitChest(canvas, look, main, rim)
   // Round shoulder plates on top (with a rim stripe, and studs on leather).
   for (const side of [-1, 1]) {
     canvas.ellipse(36 + side * 14, 49, 8, 6.5, main)
@@ -63,6 +48,34 @@ export function drawSuitBody(canvas, look) {
   shoulderStuds(canvas, look.studs)
   // Gem tiers: a small gem on each shoulder plate, one each side of the buckle, and one in the buckle.
   smallGems(canvas, look.gems, [[21, 47], [50, 47], [28, 61], [42, 61], [35, 61]])
+}
+
+/** A suit's short legs with knee plates, and its boots. */
+function drawSuitLegs(canvas, main, trim, boots) {
+  for (const side of [-1, 1]) {
+    const x = 36 + side * 6
+    canvas.rect(x - 4, 64, x + 3, 75, main)
+    canvas.ellipse(x - 0.5, 69, 4.5, 3, trim)
+    canvas.polygon([[x - 6, 74], [x + 5, 74], [x + 6 + side * 1.5, 82], [x - 7 + side * 1.5, 82]], boots)
+  }
+}
+
+/** A suit's arms (drawn before the shoulders, so they sit behind them), then gauntlets. */
+function drawSuitArms(canvas, main, trim) {
+  for (const side of [-1, 1]) {
+    canvas.line([36 + side * 15, 50], [36 + side * 18, 64], 8, main)
+    canvas.ellipse(36 + side * 18.5, 66, 5, 4.5, trim)
+  }
+}
+
+/** A suit's chest plate, its trim stripe and gem, and the belt with its buckle. */
+function drawSuitChest(canvas, look, main, rim) {
+  canvas.polygon([[24, 46], [48, 46], [46, 64], [26, 64]], main)
+  canvas.rect(34, 47, 37, 60, rim)
+  canvas.ellipse(35.5, 52, 2.5, 2.5, material(look.gem), { edge: false })
+  canvas.dots([[34, 51]], '#ffffff')
+  canvas.rect(25, 60, 46, 64, rim)
+  canvas.rect(33, 60, 38, 64, buckleOf(look, 0.3))
 }
 
 /**
@@ -261,11 +274,23 @@ export function drawWrapBody(canvas, look) {
  */
 export function drawPirateBody(canvas, look) {
   const { main: skin, trim: sash } = look
+  // Back to front: the legs, the arms behind the shoulders, the chest, the shoulders, then the sash.
+  drawPirateLegs(canvas)
+  drawPirateArms(canvas, skin)
+  drawPirateChest(canvas, skin)
+  // Big round shoulders on top.
+  for (const side of [-1, 1]) canvas.ellipse(36 + side * 15, 48, 7, 5.5, skin)
+  // The crimson sash, knotted at the side, its end hanging down over the trousers.
+  canvas.rect(23, 59, 49, 63, sash)
+  canvas.ellipse(44, 61, 3, 2.5, material(tint(sash.base, 0.15)))
+  canvas.polygon([[42, 63], [46, 63], [48, 71], [44, 72]], material(tint(sash.base, -0.1)))
+}
+
+/** Baggy trouser legs, wider at the knee, with navy stripes down them, then tall black boots with folded cuffs. */
+function drawPirateLegs(canvas) {
   const trousers = material('#e4d8bc')
   const stripe = material('#34467a')
   const boots = material('#2b2320')
-  const wraps = material('#7a5636')
-  // Baggy trouser legs, wider at the knee, with navy stripes down them, then the boots.
   for (const side of [-1, 1]) {
     const x = 36 + side * 7
     canvas.polygon([[x - 5, 62], [x + 4, 62], [x + 5.5, 70], [x + 4, 75], [x - 5, 75], [x - 6.5, 70]], trousers)
@@ -273,24 +298,26 @@ export function drawPirateBody(canvas, look) {
     canvas.polygon([[x - 6, 73], [x + 5, 73], [x + 6 + side * 1.5, 82], [x - 7 + side * 1.5, 82]], boots)
     canvas.rect(x - 6, 73, x + 5, 74, material(tint(boots.base, 0.25)), { edge: false })
   }
-  // Thick bare arms behind the shoulders, with leather wraps at the wrists and big fists.
+}
+
+/** Thick bare arms (behind the shoulders), with leather wraps at the wrists and big fists. */
+function drawPirateArms(canvas, skin) {
+  const wraps = material('#7a5636')
   for (const side of [-1, 1]) {
     canvas.line([36 + side * 15, 49], [36 + side * 19, 63], 10, skin)
     canvas.ellipse(36 + side * 17, 55, 3.5, 3, skin, { edge: false })
     canvas.rect(36 + side * 19 - 5, 62, 36 + side * 19 + 4, 64, wraps)
     canvas.ellipse(36 + side * 19.5, 67, 5, 4.5, skin)
   }
-  // The broad bare chest: pecs, a split down the middle and two rows of abs.
+}
+
+/** The broad bare chest: pecs, a split down the middle and two rows of abs. */
+function drawPirateChest(canvas, skin) {
+  const crease = { ...skin, light: skin.shade, base: skin.shade, edge: skin.shade }
   canvas.polygon([[20, 44], [52, 44], [50, 52], [47, 62], [25, 62], [22, 52]], skin)
-  canvas.line([25, 52], [35, 53], 1, { ...skin, light: skin.shade, base: skin.shade, edge: skin.shade }, { edge: false })
-  canvas.line([37, 53], [47, 52], 1, { ...skin, light: skin.shade, base: skin.shade, edge: skin.shade }, { edge: false })
+  canvas.line([25, 52], [35, 53], 1, crease, { edge: false })
+  canvas.line([37, 53], [47, 52], 1, crease, { edge: false })
   canvas.dots([[36, 46], [36, 47], [36, 48], [36, 49], [36, 50], [36, 51]], skin.shade)
   canvas.dots([[32, 55], [33, 55], [39, 55], [40, 55], [32, 58], [33, 58], [39, 58], [40, 58]], skin.shade)
   canvas.dots([[27, 47], [28, 47], [27, 48]], skin.light)
-  // Big round shoulders on top.
-  for (const side of [-1, 1]) canvas.ellipse(36 + side * 15, 48, 7, 5.5, skin)
-  // The crimson sash, knotted at the side, its end hanging down over the trousers.
-  canvas.rect(23, 59, 49, 63, sash)
-  canvas.ellipse(44, 61, 3, 2.5, material(tint(sash.base, 0.15)))
-  canvas.polygon([[42, 63], [46, 63], [48, 71], [44, 72]], material(tint(sash.base, -0.1)))
 }
