@@ -13,13 +13,17 @@
  * (The captain's sword doesn't bring up the parry arrow game: the turn would have to pause
  * between its two attacks.)
  *
+ * The player's default captain (a ship with no hero, see deckCrew.ts) has the same ability, on
+ * the player's side. The player picks who he attacks, and pistolAndSwordAttack fires the pistol
+ * at that enemy if it's within PISTOL_RANGE, then swings the sword at it if it's right next to him.
+ *
  * Pure: no React, no timers; every roll uses the seeded dice.
  */
 import type { SeededDice } from '../../core/random'
 import { findUnit, replaceUnit, type Battle } from '../battleState'
 import { livingCartsAndPlayers } from '../ai/senses/sides'
 import { canHitFrom } from '../ai/senses/reach'
-import { strike } from '../attacks/strike'
+import { strike, type StrikeOptions } from '../attacks/strike'
 import { distance } from '../grid'
 import type { BattleUnit } from '../units'
 
@@ -38,6 +42,31 @@ export function pistolAndSwordTurn(battle: Battle, unitId: string, plannedTarget
   return swingSword(shot, unitId, plannedTargetId, dice, halved)
 }
 
+/**
+ * The player's default captain attacks the enemy the player picked: the pistol first, if the enemy
+ * is within its reach, then the sword, if the enemy still stands right next to him. `power` is how
+ * the strike game went (see strikeAttempt.ts) and only changes the sword. Hands back the same
+ * battle when the enemy is out of the pistol's reach too.
+ */
+export function pistolAndSwordAttack(battle: Battle, unitId: string, targetId: string, dice: SeededDice, power = 1): Battle {
+  const shot = shootIfInReach(battle, unitId, targetId, dice)
+  if (shot.result !== 'fighting') return shot
+  return swingIfInReach(shot, unitId, targetId, dice, { power })
+}
+
+/** The pistol at this one enemy, if it's in the pistol's reach. */
+function shootIfInReach(battle: Battle, unitId: string, targetId: string, dice: SeededDice): Battle {
+  const target = findUnit(battle, targetId)
+  const pistol = withPistolInHand(findUnit(battle, unitId)!)
+  return target && canStrike(battle, pistol, target) ? shootPistol(battle, unitId, target.id, dice, {}) : battle
+}
+
+/** The sword at this one enemy, if it still stands next to him. */
+function swingIfInReach(battle: Battle, unitId: string, targetId: string, dice: SeededDice, options: StrikeOptions): Battle {
+  const target = findUnit(battle, targetId)
+  return target && canStrike(battle, findUnit(battle, unitId)!, target) ? strike(battle, unitId, target.id, dice, options) : battle
+}
+
 // ---------------------------------------------------------------------------
 // The pistol
 // ---------------------------------------------------------------------------
@@ -53,11 +82,14 @@ function withPistolInHand(captain: BattleUnit): BattleUnit {
  * the pistol only for the shot: afterwards it's back to its own (sword) numbers.
  */
 function firePistol(battle: Battle, unitId: string, plannedTargetId: string | null, dice: SeededDice, halved: boolean): Battle {
+  const target = pickTarget(battle, withPistolInHand(findUnit(battle, unitId)!), plannedTargetId)
+  return target ? shootPistol(battle, unitId, target.id, dice, { halved }) : battle
+}
+
+/** One pistol shot at the target: the captain holds the pistol for the shot, then is back to its own (sword) numbers. */
+function shootPistol(battle: Battle, unitId: string, targetId: string, dice: SeededDice, options: StrikeOptions): Battle {
   const captain = findUnit(battle, unitId)!
-  const pistol = withPistolInHand(captain)
-  const target = pickTarget(battle, pistol, plannedTargetId)
-  if (!target) return battle
-  const shot = strike(replaceUnit(battle, pistol), unitId, target.id, dice, { halved })
+  const shot = strike(replaceUnit(battle, withPistolInHand(captain)), unitId, targetId, dice, options)
   const after = findUnit(shot, unitId)!
   return replaceUnit(shot, { ...after, attack: captain.attack, attackRange: captain.attackRange, minAttackRange: captain.minAttackRange })
 }

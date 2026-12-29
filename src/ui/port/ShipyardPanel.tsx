@@ -6,8 +6,8 @@
  * - hiring sailors and riflemen (a price each, pick how many; HireCrew.tsx),
  * - the ships in port, each with steppers for its sailors and riflemen (taken
  *   from, or sent back to, the men waiting in port), how many cannons that
- *   crew can fire a turn, and its captain: a hero picked from the roster (n: every
- *   ship needs a captain to sail on a trade trip or defend the port; see port/captains.ts). They're in ShipsInPort.tsx.
+ *   crew can fire a turn, and its captain: a hero picked from the roster, or with none the
+ *   default captain, a naval officer weaker than a hero (see port/captains.ts). They're in ShipsInPort.tsx.
  * The rules are in src/port/portActions.ts; this only draws them and sends the choices.
  */
 import { PLAYER_SHIP_KINDS, SHIP_KINDS, type ShipKind, type ShipKindInfo } from '../../config/port'

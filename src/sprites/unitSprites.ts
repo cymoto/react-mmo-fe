@@ -7,7 +7,9 @@
  *   their hair, then the weapon in their hand. A missing armor or weapon is left out.
  *   A hero from a battle saved before looks existed has none on the unit, and is drawn in
  *   DEFAULT_HERO_LOOK (still with no helmet).
- * - An enemy is one whole sheet, named by its kind (like "skeleton_archer").
+ * - An enemy is one whole sheet, named by its kind (like "skeleton_archer"). So is the player's
+ *   default captain on a ship's deck (kind "navy_captain"): his sheet sits with the enemies' and,
+ *   like theirs, is drawn facing left (the board flips it to face the way he's going).
  * - A garrison troop or a bandit carries its outfit (armor and weapon) on the
  *   unit, and is drawn with three layers: the plain body (body.png), the normal
  *   armor (helmets and hoods and all), then the weapon. A bandit is always
@@ -27,6 +29,7 @@ import { DEFAULT_HERO_LOOK, type HeroLook } from '../heroes/heroLook'
 import { hairSheetId, heroBodySheetId } from './heroLookSheets'
 import { ENEMIES } from '../config/enemies'
 import { baseIdOf } from '../gear/gearTiers'
+import { isDefaultCaptain } from '../battle/boarding/deckCrew'
 
 /**
  * One layer to draw: a kind of sheet, and which one (the body needs no id).
@@ -38,14 +41,14 @@ export interface SpriteLayer {
   id?: string
 }
 
-/** True for an enemy drawn from a sheet of its own (a monster or skeleton), rather than from hero layers. */
+/** True for a unit drawn from a sheet of its own (a monster or skeleton, or the default captain), rather than from hero layers. */
 export function hasOwnSheet(unit: BattleUnit): boolean {
-  return unit.side === 'enemy' && !unit.outfit
+  return (unit.side === 'enemy' && !unit.outfit) || isDefaultCaptain(unit)
 }
 
 /**
  * True if the unit's picture faces right: everyone drawn with the hero layers (heroes, troops,
- * bandits). Enemies with a sheet of their own are drawn facing left, toward the party.
+ * bandits). Units with a sheet of their own are drawn facing left (enemies toward the party).
  */
 export function isDrawnFacingRight(unit: BattleUnit): boolean {
   return !hasOwnSheet(unit)

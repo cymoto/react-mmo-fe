@@ -9,7 +9,7 @@
  * A boarding's fight on deck uses the real battle screen too. It's handed a copy of
  * the game whose `send` runs grid battle commands on this screen's battle instead of
  * the saved game (like the land playground, see info/playground/PlaygroundBattle.tsx).
- * The playground's ships have stand-in captains (see naval/setup.ts).
+ * The playground's ships sail with the default captain (see naval/setup.ts).
  */
 import { useState } from 'react'
 import type { Battle } from '../../../battle/battleState'

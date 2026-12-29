@@ -38,8 +38,9 @@ export interface FleetShip {
   riflemen: number
   name?: string
   /**
-   * The player's ship's captain as a battle unit (a hero at full HP, see port/captains.ts), for
-   * when it's boarded or boards. Null or missing: no captain. Pirate ships always have the Pirate Captain.
+   * The player's ship's captain as a battle unit (a hero at full HP, or the default captain on a
+   * ship with no hero; see port/captains.ts), for when it's boarded or boards. Null or missing: no
+   * captain. Pirate ships always have the Pirate Captain.
    */
   captainUnit?: BattleUnit | null
 }

@@ -61,9 +61,11 @@ export interface Ship {
   done: boolean
   /**
    * The player's ship's captain, as the battle unit they fight as if the ship is boarded (a hero
-   * from the Shipyard, or the naval playground's stand-in; see src/battle/boarding/deckCrew.ts).
-   * Pirate ships always have the Pirate Captain, so theirs is left out. Null or missing: no captain
-   * (a ship taken in the fight, or a battle saved before captains).
+   * from the Shipyard, or the default captain; see src/battle/boarding/deckCrew.ts).
+   * Pirate ships always have the Pirate Captain, so theirs is left out. A ship with no hero has
+   * the default captain (see defaultCaptainUnit in src/battle/boarding/deckCrew.ts), and so does a
+   * ship the player takes in the fight. Null or missing: no captain (a ship in a battle saved
+   * before default captains or before captains at all).
    */
   captain?: BattleUnit | null
 }

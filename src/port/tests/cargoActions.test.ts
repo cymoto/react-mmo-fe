@@ -44,8 +44,11 @@ describe('trade trips', () => {
     expect(applyAction(game, trip({ ships: ['s2'] }))).toBe(game)
   })
 
-  it('refuse a ship with no captain, or whose captain is away on a quest (n: every ship needs a captain)', () => {
-    expect(applyAction(game, trip({ ships: ['s3'] }))).toBe(game)
+  it('let a ship with no hero sail with the default captain', () => {
+    expect(applyAction(game, trip({ ships: ['s3'] })).port.trips[0].ships.map((ship) => ship.id)).toEqual(['s3'])
+  })
+
+  it('refuse a ship whose hero captain is away on a quest', () => {
     const questing = { ...game, activeQuest: { party: ['a2'] } } as unknown as typeof game
     expect(applyAction(questing, trip())).toBe(questing)
   })

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { makeTestUnit } from '../../battle/tests/testUnit'
 import { DEFAULT_HERO_LOOK, type HeroLook } from '../../heroes/heroLook'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
+import { defaultCaptainUnit } from '../../battle/boarding/deckCrew'
 import { attackRowFor } from '../attackRows'
 import { adventurerLayers, heroLayers, isDrawnFacingRight, portraitLayers, spriteLayersFor, unitPortraitLayers } from '../unitSprites'
 
@@ -131,5 +132,12 @@ describe('troops and bandits (units that carry their outfit)', () => {
     expect(isDrawnFacingRight(makeTestUnit())).toBe(true)
     expect(isDrawnFacingRight(makeTestUnit({ side: 'enemy', outfit: { armor: null, weapon: 'short-sword' } }))).toBe(true)
     expect(isDrawnFacingRight(makeTestUnit({ side: 'enemy', kind: 'skeleton' }))).toBe(false)
+  })
+
+  it('the default captain is on your side but has a whole sheet of his own (facing left, like the Pirate Captain)', () => {
+    const captain = defaultCaptainUnit('s1')
+    expect(spriteLayersFor(captain, null)).toEqual([{ kind: 'enemies', id: 'navy_captain' }])
+    expect(isDrawnFacingRight(captain)).toBe(false)
+    expect(attackRowFor(captain, 'attacks', weaponRows)).toBe('attack')
   })
 })

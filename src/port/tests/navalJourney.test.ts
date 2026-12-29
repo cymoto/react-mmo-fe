@@ -24,6 +24,7 @@ import { isNavalFightLetter } from '../../mail/navalFightLetters'
 import { emptyResources } from '../../map/resources'
 import { boardShip } from '../../naval/boarding'
 import { findShip, shipsOf, withShip, withoutShip, type NavalBattle } from '../../naval/navalBattle'
+import { DEFAULT_CAPTAIN_KIND } from '../../battle/boarding/deckCrew'
 import { canCaptain, captainOf, isAtSea } from '../captains'
 import { hours } from '../port'
 import { gameWithPort, player } from './testPort'
@@ -171,9 +172,9 @@ describe('captains', () => {
     expect(play(offShip, { type: 'startQuest', offer: offShip.questOffers[0].id, party: ['a2'] }).activeQuest).toBeTruthy()
   })
 
-  it('a ship can’t sail with no captain, or while its captain is away on a quest', () => {
+  it('a ship with no hero sails with the default captain, but not while its hero captain is away on a quest', () => {
     const game = gameWithCrewedEscort()
-    expect(play(game, { type: 'startTradeTrip', cargo: RICH_CARGO, ships: ['s1'], now: hours(4) })).toBe(game)
+    expect(play(game, { type: 'startTradeTrip', cargo: RICH_CARGO, ships: ['s1'], now: hours(4) }).port.trips).toHaveLength(1)
     // A captain already on a quest from before captains were kept home (n: they keep going).
     const onQuest = play(game, { type: 'startQuest', offer: game.questOffers[0].id, party: ['a2'] })
     expect(onQuest.activeQuest).toBeTruthy()
@@ -325,14 +326,15 @@ describe('a pirate raid on the port', () => {
     return game
   }
 
-  it('sends a letter, and only captained ships go out to fight it, each with their hero', () => {
+  it('sends a letter, and every ship goes out to fight it, each with their hero or the default captain', () => {
     const raid = gameWithRaid()
     expect(raid.port.fights[0]).toMatchObject({ kind: 'portRaid' })
     expect(raid.mail.letters.filter(isNavalFightLetter)).toHaveLength(1)
     const withSpare = tickTo(play(raid, { type: 'orderShip', kind: 'transport', now: raid.port.clock }), raid.port.clock + hours(2))
     const fighting = play(withSpare, { type: 'startNavalFight', fight: raid.port.fights[0].id })
     expect(findShip(battleOf(fighting), 's1')?.captain).toMatchObject({ id: 'a2' })
-    expect(fighting.port.ships.map((ship) => ship.id)).toEqual(['s2'])
+    expect(findShip(battleOf(fighting), 's2')?.captain).toMatchObject({ kind: DEFAULT_CAPTAIN_KIND })
+    expect(fighting.port.ships).toEqual([])
   })
 
   it('keeps a captain out fighting the raid from being let go or going on a quest', () => {

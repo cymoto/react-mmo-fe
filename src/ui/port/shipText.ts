@@ -23,8 +23,8 @@ export function crewLimits(ship: PortShip, port: Port): { crew: number; riflemen
   return { crew: Math.min(info.maxCrew, ship.crew + port.sailors), riflemen: Math.min(info.maxRiflemen, ship.riflemen + port.riflemen) }
 }
 
-/** Who captains the ship, like "Captain Vela", or "no captain". */
+/** Who captains the ship, like "Captain Vela", or "default captain" for a ship with no hero (see port/captains.ts). */
 export function captainText(state: GameState, ship: PortShip): string {
   const hero = ship.captain ? findAdventurer(state.adventurers, ship.captain) : undefined
-  return hero ? `Captain ${hero.name}` : 'no captain'
+  return hero ? `Captain ${hero.name}` : 'default captain'
 }

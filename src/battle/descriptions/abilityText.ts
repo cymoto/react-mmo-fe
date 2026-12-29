@@ -30,7 +30,7 @@ export function describeAbility(ability: EnemyAbility): string {
     case 'summon':
       return `Raise the dead: on each of its turns, raises ${ability.perTurn} ${plural(ability.summons, ability.perTurn)} on open tiles next to it (or up to ${ability.reach} tiles away), until ${ability.maxLiving} of its ${plural(ability.summons, 2)} are standing. A new ${ability.summons} acts from the next enemy turn`
     case 'pistolAndSword':
-      return `Pistol and sword: each turn fires its pistol (up to ${ability.pistolRange} squares, hits as hard as a musket) and strikes with its sword at someone next to it, both in the same turn`
+      return `Pistol and sword: each turn fires its pistol (up to ${ability.pistolRange} squares, ${ability.pistolAttack} attack) and strikes with its sword at someone next to it, both in the same turn`
     case 'flameBreath':
       return `Flame breath: when it can catch ${FLAME_BREATH_MIN_TARGETS} or more heroes, breathes fire over the ${ability.size} x ${ability.size} square next to it instead of clawing, burning every hero there (magic, can't be dodged)`
   }

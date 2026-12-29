@@ -52,7 +52,7 @@ export interface CrewShipAction {
 
 /**
  * Make a hero the captain of a ship in port, or (hero null) leave it with none.
- * Every ship needs a captain to sail on a trade trip or to defend the port.
+ * A ship with no hero sails with the default captain (see port/captains.ts).
  */
 export interface AssignCaptainAction {
   type: 'assignCaptain'

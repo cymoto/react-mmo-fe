@@ -1,11 +1,15 @@
 /**
- * Ship captains (n): every ship needs a captain. The player's captains are heroes from
+ * Ship captains (n): every ship has a captain. The player's captains are heroes from
  * the roster, assigned at the Shipyard; the pirates always have their Pirate Captain.
  * A captain fights on deck when their ship is boarded or boards (see src/naval/boarding.ts).
  *
  * The rules here (decided for n's plan):
- * - A ship without a captain can't sail on a trade trip, and stays in port, out of the
- *   fight, when pirates raid (only captained ships defend the port).
+ * - A ship with no hero assigned sails with the default captain (n: "make it so ships don't
+ *   need a hero assigned"): a naval officer, weaker than a hero, with a sword and a pistol
+ *   (see defaultCaptainUnit in src/battle/boarding/deckCrew.ts). So every ship can go on a
+ *   trade trip and defends the port in a raid. The ship's `captain` stays null: the default
+ *   captain is only made for each battle, so if he falls on deck he's only knocked out and is
+ *   back for the next fight, at no cost.
  * - A hero captains one ship at most.
  * - Your own character can't be a captain: they go on every quest.
  * - A hero away on a quest can't be made a captain (they aren't at the port), and can't
@@ -20,14 +24,14 @@
  */
 import type { AssignCaptainAction } from '../core/actions'
 import type { GameState } from '../core/gameState'
-import { heroCaptainUnit } from '../battle/boarding/deckCrew'
+import { defaultCaptainUnit, heroCaptainUnit } from '../battle/boarding/deckCrew'
 import { findAdventurer } from '../heroes/adventurers'
 import { isPlayerHero } from '../heroes/playerCharacter'
 import type { FleetShip } from '../naval/fleetBattles'
 import { isOnQuest } from '../quests/activeQuest'
 import { findPortShip, replacePortShip, withPortLog, type Port, type PortShip } from './port'
 
-/** True if the ship has a captain. */
+/** True if a hero captains the ship (a ship with none sails with the default captain). */
 export function hasCaptain(ship: PortShip): boolean {
   return ship.captain !== null && ship.captain !== undefined
 }
@@ -82,9 +86,13 @@ export function assignCaptain(state: GameState, action: AssignCaptainAction): Ga
   return { ...state, port: captained }
 }
 
-/** True if the ship can sail on a trade trip as far as its captain goes: it has one, on the roster and not away on a quest. */
+/**
+ * True if the ship can sail on a trade trip as far as its captain goes: with no hero it sails
+ * with the default captain; a hero captain must be on the roster and not away on a quest.
+ */
 export function captainCanSail(state: GameState, ship: PortShip): boolean {
-  return hasCaptain(ship) && findAdventurer(state.adventurers, ship.captain!) !== undefined && !isOnQuest(state, ship.captain!)
+  if (!hasCaptain(ship)) return true
+  return findAdventurer(state.adventurers, ship.captain!) !== undefined && !isOnQuest(state, ship.captain!)
 }
 
 /** The port with this hero taken off any ship in port (they're leaving the roster). */
@@ -94,14 +102,14 @@ export function withoutCaptain(port: Port, heroId: string): Port {
 
 /**
  * The ships ready for a sea battle: each with its captain's battle unit (the hero at full HP),
- * or null when it has no captain or the hero is no longer on the roster.
+ * or the default captain when it has no hero or the hero is no longer on the roster.
  */
 export function withCaptainUnits(state: GameState, ships: readonly PortShip[]): FleetShip[] {
   return ships.map((ship) => ({ ...ship, captainUnit: captainUnitOf(state, ship) }))
 }
 
-/** The ship's captain as a battle unit, or null. */
+/** The ship's captain as a battle unit: its hero's, or else the default captain's. */
 function captainUnitOf(state: GameState, ship: PortShip) {
   const hero = ship.captain ? findAdventurer(state.adventurers, ship.captain) : undefined
-  return hero ? heroCaptainUnit(hero) : null
+  return hero ? heroCaptainUnit(hero) : defaultCaptainUnit(ship.id)
 }

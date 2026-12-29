@@ -1,7 +1,8 @@
 /**
  * The Shipyard's ships in port (see ShipyardPanel.tsx): each with steppers for its
  * sailors and riflemen (taken from, or sent back to, the men waiting in port), how many
- * cannons that crew can fire a turn, and its captain, a hero picked from the roster.
+ * cannons that crew can fire a turn, and its captain, a hero picked from the roster (or, with
+ * no hero, the default captain).
  * The rules are in src/port/portActions.ts and src/port/captains.ts; this only draws them and sends the choices.
  */
 import { LOCAL_PLAYER } from '../../core/actions'
@@ -33,19 +34,19 @@ export function ShipsInPort({ game }: { game: Game }) {
 }
 
 /**
- * Who captains the ship: "No captain", or one of the heroes who could (on the roster, not your
+ * Who captains the ship: the default captain (no hero), or one of the heroes who could (on the roster, not your
  * own character, not on a quest, not captaining another ship), and the one captaining it now.
  */
 function CaptainPicker({ game, ship }: { game: Game; ship: PortShip }) {
   const { state } = game
   const heroes = state.adventurers.filter((hero) => hero.id === ship.captain || canCaptain(state, hero.id))
-  // An empty value stands for no captain (a <select> only holds text).
+  // An empty value stands for no hero, so the default captain (a <select> only holds text).
   const assign = (hero: string) => game.send({ type: 'assignCaptain', ship: ship.id, hero: hero === '' ? null : hero, player: LOCAL_PLAYER })
   return (
     <label className="escort-setting">
       Captain:{' '}
       <select value={ship.captain ?? ''} onChange={(event) => assign(event.target.value)} aria-label={`Captain of ${ship.name}`}>
-        <option value="">No captain</option>
+        <option value="">Default captain (no hero)</option>
         {heroes.map((hero) => (
           <option key={hero.id} value={hero.id}>
             {hero.name}
@@ -67,7 +68,7 @@ function ShipInPortCard({ game, ship }: { game: Game; ship: PortShip }) {
         <h3>{ship.name}</h3>
         <p className="shop-detail">{shipNumbersText(ship.kind)}</p>
         <p className="shop-detail">{cannonsPerTurnText(ship.kind, ship.crew)}</p>
-        {!ship.captain && <p className="shop-detail">Needs a captain to sail on a trip or defend the port.</p>}
+        {!ship.captain && <p className="shop-detail">No hero aboard: sails with the default captain, who is weaker than a hero.</p>}
       </div>
       <div className="troop-row-buttons">
         <CaptainPicker game={game} ship={ship} />

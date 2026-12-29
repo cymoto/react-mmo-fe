@@ -4,7 +4,8 @@ import type { GameState } from '../../core/gameState'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 import { emptyResources } from '../../map/resources'
 import { isValidParty } from '../../quests/questStart'
-import { canCaptain, captainOf, captainQuestBlock, isAtSea, withCaptainUnits } from '../captains'
+import { DEFAULT_CAPTAIN_KIND, defaultCaptainId } from '../../battle/boarding/deckCrew'
+import { canCaptain, captainCanSail, captainOf, captainQuestBlock, isAtSea, withCaptainUnits } from '../captains'
 import { newTradeTrip } from '../tradeTrips'
 import { gameWithPort, player, portShip, withBothBuildings } from './testPort'
 
@@ -89,11 +90,21 @@ describe('captains and quests', () => {
 })
 
 describe('captains in battle', () => {
-  it('each ship’s captain comes along as their hero’s battle unit (none when the ship has no captain, or the hero is gone)', () => {
+  it('each ship’s captain comes along as their hero’s battle unit, or the default captain when it has no hero (or the hero is gone)', () => {
     const state = game()
     const ships = withCaptainUnits(state, [{ ...portShip('s1'), captain: 'a2' }, portShip('s2'), { ...portShip('s3'), captain: 'gone' }])
     expect(ships[0].captainUnit).toMatchObject({ id: 'a2', name: 'Vela', side: 'party' })
-    expect(ships[1].captainUnit).toBeNull()
-    expect(ships[2].captainUnit).toBeNull()
+    expect(ships[1].captainUnit).toMatchObject({ id: defaultCaptainId('s2'), kind: DEFAULT_CAPTAIN_KIND, side: 'party' })
+    expect(ships[2].captainUnit).toMatchObject({ id: defaultCaptainId('s3'), kind: DEFAULT_CAPTAIN_KIND })
+  })
+})
+
+describe('ships with no hero', () => {
+  it('can sail with the default captain; a ship whose hero is away on a quest can’t', () => {
+    const state = game()
+    expect(captainCanSail(state, portShip('s1'))).toBe(true)
+    expect(captainCanSail(state, { ...portShip('s1'), captain: 'a2' })).toBe(true)
+    const questing = { ...state, activeQuest: { party: ['a1', 'a3'] } } as unknown as GameState
+    expect(captainCanSail(questing, { ...portShip('s1'), captain: 'a3' })).toBe(false)
   })
 })

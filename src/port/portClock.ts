@@ -12,9 +12,9 @@
  *      rolled; a trip stronger than them beats them off by itself (no losses), and
  *      a weaker one is frozen at sea while a sea fight waits in the Mail.
  * 3. A pirate raid, if one is due (see portRaids.ts). Pirates only bother with a port
- *    that has something in its stockpile, and none come while a raid waits. Only ships
- *    with a captain defend (see captains.ts). A port with no such ships and no wall
- *    cannons loses its stockpile at once; a strong one beats them off by itself;
+ *    that has something in its stockpile, and none come while a raid waits. Every ship in
+ *    port defends (one with no hero has the default captain, see captains.ts). A port with no
+ *    ships and no wall cannons loses its stockpile at once; a strong one beats them off by itself;
  *    otherwise a port raid waits in the Mail.
  *
  * The port has its own dice (port.seed), so its rolls never change the map's.
@@ -32,7 +32,6 @@ import { challengeRating, returnedCargo } from './cargo'
 import type { NavalFight, NavalFightStart } from './navalFights'
 import { raidWaiting } from './navalFights'
 import { newPortShip, shipNames, withPortLog, type Port } from './port'
-import { hasCaptain } from './captains'
 import { defenseSettlesItself, hasDefense, nextRaidTimeAfter, raidChallengeRating } from './portRaids'
 import { frozenTrip, isSailing, nextTripEventAt, replaceTrip, withNextFightLater, withoutTrip, type TradeTrip } from './tradeTrips'
 
@@ -134,8 +133,8 @@ function withTrip(port: Port, trip: TradeTrip): Port {
 function raidAt(port: Port, time: number, dice: SeededDice): Port {
   const scheduled = { ...port, nextRaidAt: nextRaidTimeAfter(time, dice) }
   if (raidWaiting(port.fights) || isEmpty(port.stockpile)) return scheduled
-  // Only ships with a captain defend the port (see captains.ts).
-  const defenders = port.ships.filter(hasCaptain)
+  // Every ship in port defends it (a ship with no hero has the default captain, see captains.ts).
+  const defenders = port.ships
   if (!hasDefense(defenders, port.wallCannons)) return withPortLog({ ...scheduled, stockpile: emptyResources() }, 'Pirates raided the port and took its whole stockpile.')
   const pirates = pirateFleetFor(raidChallengeRating(port.stockpile), dice)
   if (defenseSettlesItself(defenders, port.wallCannons, pirates)) return withPortLog(scheduled, 'The port beat off a pirate raid.')

@@ -29,10 +29,10 @@ describe('ship words on the Port panel', () => {
 })
 
 describe('captainText', () => {
-  it('names the ship’s captain, or says it has none', () => {
+  it('names the ship’s hero captain, or says it sails with the default captain', () => {
     const game = { ...gameWithPort(), adventurers: [makeTestAdventurer({ id: 'a2', name: 'Vela' })] }
     expect(captainText(game, portShip('s1', 'escort', 1, 0, 'a2'))).toBe('Captain Vela')
-    expect(captainText(game, portShip('s1'))).toBe('no captain')
+    expect(captainText(game, portShip('s1'))).toBe('default captain')
   })
 })
 

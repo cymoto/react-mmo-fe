@@ -19,7 +19,7 @@ function testPort(changes: Partial<Port> = {}): Port {
   return { ...newPort(0, 7), nextRaidAt: hours(1000), ...changes }
 }
 
-// Both have a captain, so they defend the port in a raid (a ship with none stays out of it).
+// Both have a hero captain. (A ship with no hero defends the port too, with the default captain.)
 const strongShip = portShip('s1', 'ship-of-the-line', SHIP_KINDS['ship-of-the-line'].maxCrew, SHIP_KINDS['ship-of-the-line'].maxRiflemen, 'a2')
 const weakShip = portShip('s2', 'transport', 1, 0, 'a3')
 
@@ -96,6 +96,13 @@ describe('pirate raids, as time passes', () => {
 
   it('are beaten off by a strong enough port', () => {
     const after = advancePort(testPort({ nextRaidAt: hours(1), stockpile, ships: [strongShip, { ...strongShip, id: 's3' }], wallCannons: 4 }), hours(2))
+    expect(after.stockpile).toEqual(stockpile)
+    expect(after.fights).toEqual([])
+  })
+
+  it('are beaten off by ships with no hero too: the default captains defend the port', () => {
+    const noHeroes = [{ ...strongShip, captain: null }, { ...strongShip, id: 's3', captain: null }]
+    const after = advancePort(testPort({ nextRaidAt: hours(1), stockpile, ships: noHeroes, wallCannons: 4 }), hours(2))
     expect(after.stockpile).toEqual(stockpile)
     expect(after.fights).toEqual([])
   })

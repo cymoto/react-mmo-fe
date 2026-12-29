@@ -12,6 +12,8 @@ import { hours } from '../port'
 import { frozenTrip, newTradeTrip } from '../tradeTrips'
 import { gameWithPort, player, portShip } from './testPort'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
+import { DEFAULT_CAPTAIN_KIND, defaultCaptainId } from '../../battle/boarding/deckCrew'
+import { distance } from '../../battle/grid'
 
 const pirates: FleetShip[] = [{ id: 'pirate-1', kind: 'skiff', crew: 3, riflemen: 6, name: 'Black Gull' }]
 const cargo = { ...emptyResources(), copper: 900 }
@@ -36,7 +38,7 @@ function gameWithStoppedTrip(): GameState {
 
 /** A game with two ships in port, three wall cannons and a stockpile, with a raid waiting. */
 function gameWithRaid(): GameState {
-  // Both have a captain, so both defend the port (a ship with none stays out of a raid).
+  // Both have a hero captain (a ship with none would defend with the default captain).
   const game = gameWithPort({ ships: [portShip('s1', 'escort', 6, 4, 'a2'), portShip('s2', 'escort', 6, 4, 'a3')], wallCannons: 3, stockpile: cargo, clock: hours(3), nextRaidAt: hours(1000) })
   return withWaitingFight(game, waitingFight('portRaid'))
 }
@@ -77,11 +79,18 @@ describe('starting a naval fight', () => {
     expect(game.port.fights[0].wallCannons).toBe(3)
   })
 
-  it('leaves a ship with no captain in port, out of the raid (n: every ship needs a captain)', () => {
+  it('sends a ship with no hero out to defend the port too, with the default captain', () => {
     const base = gameWithRaid()
     const game = started({ ...base, port: { ...base.port, ships: [...base.port.ships, portShip('s3')] } })
-    expect(findShip(battleOf(game), 's3')).toBeUndefined()
-    expect(game.port.ships.map((ship) => ship.id)).toEqual(['s3'])
+    expect(findShip(battleOf(game), 's3')?.captain).toMatchObject({ id: defaultCaptainId('s3'), kind: DEFAULT_CAPTAIN_KIND })
+    expect(game.port.ships).toEqual([])
+  })
+
+  it('the default captain is only knocked out: the ship comes home with no hero, ready for the next fight', () => {
+    const base = gameWithRaid()
+    const game = started({ ...base, port: { ...base.port, ships: [portShip('s3')] } })
+    const after = finishNavalFight(game, fightAfter(game, piratesSunk), 'won')
+    expect(after.port.ships.map((ship) => [ship.id, ship.captain])).toEqual([['s3', null]])
   })
 
   it('brings each ship’s hero captain along as their battle unit, and they’re still its captain after', () => {
@@ -90,7 +99,7 @@ describe('starting a naval fight', () => {
     const captained = { ...trip, ships: [{ ...trip.ships[0], captain: 'a2' }, trip.ships[1]] }
     const game = started({ ...base, adventurers: [makeTestAdventurer({ id: 'a2', name: 'Vela' })], port: { ...base.port, trips: [captained] } })
     expect(findShip(battleOf(game), 's1')?.captain).toMatchObject({ id: 'a2', name: 'Vela' })
-    expect(findShip(battleOf(game), 's2')?.captain).toBeNull()
+    expect(findShip(battleOf(game), 's2')?.captain).toMatchObject({ kind: DEFAULT_CAPTAIN_KIND })
     const fight = fightAfter(game, piratesSunk)
     const after = finishNavalFight(game, fight, 'won')
     expect(after.port.trips[0].ships.map((ship) => ship.captain)).toEqual(['a2', null])
@@ -224,14 +233,16 @@ describe('boarding in a naval fight', () => {
 
   it('a unit on deck can use a potion on the hurt ally beside them (useItem reaches the deck battle)', () => {
     const boarded = applyAction(besideThePirates(), { type: 'navalFightCommand', fight: 'n1', command: { kind: 'board', shipId: 's1', targetId: 'pirate-1' }, player })
-    // Riflemen 1 and 2 stand side by side on deck; hurt rifleman 2.
+    // Rifleman 1 gets a potion; hurt whoever of the player's people stands right beside them.
     const naval = battleOf(boarded)
     const deck = naval.boarding!.battle
-    const units = deck.units.map((unit) => (unit.id === 'troop-rifleman-2' ? { ...unit, hp: 1 } : unit.id === 'troop-rifleman-1' ? { ...unit, items: { potion: 1 } } : unit))
+    const giver = deck.units.find((unit) => unit.id === 'troop-rifleman-1')!
+    const beside = deck.units.find((unit) => unit.side === 'party' && unit.id !== giver.id && distance(unit.tile, giver.tile) === 1)!
+    const units = deck.units.map((unit) => (unit.id === beside.id ? { ...unit, hp: 1 } : unit.id === giver.id ? { ...unit, items: { potion: 1 } } : unit))
     const hurt = { ...naval, boarding: { ...naval.boarding!, battle: { ...deck, units } } }
     const game = { ...boarded, port: { ...boarded.port, fights: [{ ...boarded.port.fights[0], battle: hurt }] } }
-    const after = applyAction(game, { type: 'useItem', boarding: 'n1', unit: 'troop-rifleman-1', item: 'potion', target: 'troop-rifleman-2', player })
-    expect(battleOf(after).boarding!.battle.units.find((unit) => unit.id === 'troop-rifleman-2')!.hp).toBeGreaterThan(1)
+    const after = applyAction(game, { type: 'useItem', boarding: 'n1', unit: giver.id, item: 'potion', target: beside.id, player })
+    expect(battleOf(after).boarding!.battle.units.find((unit) => unit.id === beside.id)!.hp).toBeGreaterThan(1)
   })
 
   it('a deck command changes nothing when there’s no fight on deck', () => {

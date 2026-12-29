@@ -45,7 +45,8 @@ function shipsLeft(battle: NavalBattle, sent: readonly PortShip[]): PortShip[] {
 function asPortShip(ship: FleetShip, sent: readonly PortShip[]): PortShip {
   const { captainUnit, ...rest } = ship
   const before = sent.find((other) => other.id === ship.id)
-  // A hero's captain unit has the hero's own id; a ship that set out with no captain still has none.
+  // A hero's captain unit has the hero's own id. A ship that set out with no hero still has none:
+  // its default captain (who may have been knocked out on deck) is made afresh for the next battle.
   const captain = captainUnit && before?.captain === captainUnit.id ? captainUnit.id : null
   return { ...rest, name: ship.name ?? before?.name ?? 'a ship', captain }
 }
