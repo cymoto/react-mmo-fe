@@ -5,7 +5,7 @@ import { broadsideTargets, canFireSide, fireBroadside, inBroadside } from '../ca
 import { canSail } from '../movement'
 import { findShip } from '../navalBattle'
 import { cannonsOnSide } from '../ships'
-import { fixedDice, makeTestBattle, makeTestShip } from './testNaval'
+import { diceRolling, fixedDice, makeTestBattle, makeTestShip } from './testNaval'
 
 // Facing up, so port (left) is to the west and starboard (right) to the east.
 const gunship = makeTestShip({ id: 'p1', tile: { x: 7, y: 5 }, facing: 'up' })
@@ -40,6 +40,14 @@ describe('broadsides', () => {
     expect(findShip(battle, 'e1')?.hull).toBe(enemyHull - cannonsASide * CANNON_DAMAGE)
     expect(findShip(battle, 'p1')).toMatchObject({ firedPort: true, firedStarboard: false })
     expect(battle.events[0]).toMatchObject({ kind: 'broadside', shipId: 'p1', targetId: 'e1', cannons: cannonsASide, hits: cannonsASide })
+  })
+
+  it('note which ball hit and which missed, in the order they were fired, so the screen can drop the hull ball by ball', () => {
+    // Hit, miss, hit, miss... (a roll under the hit chance hits).
+    const rolls = Array.from({ length: cannonsASide }, (_, index) => (index % 2 === 0 ? 0 : 0.99))
+    const battle = fireBroadside(makeTestBattle([gunship, westEnemy]), 'p1', 'port', 'e1', diceRolling(rolls))
+    const expected = rolls.map((roll) => roll === 0)
+    expect(battle.events[0]).toMatchObject({ balls: expected, hits: expected.filter(Boolean).length })
   })
 
   it('can miss', () => {

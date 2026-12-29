@@ -43,6 +43,16 @@ export const SHIP_CAN_REVERSE = false
 export const SAIL_MS_PER_TILE = 180
 
 /**
+ * When each cannonball of a broadside lands, as the screen plays it back (milliseconds at normal
+ * fight speed; the Settings fight speed stretches or squeezes them). Each ball flies for
+ * BALL_FLIGHT_MS, and each cannon fires BALL_GAP_MS after the one before, so ball 1 lands at
+ * BALL_FLIGHT_MS, ball 2 at BALL_FLIGHT_MS + BALL_GAP_MS, and so on. The target's hull bar drops
+ * a step as each ball that hits lands (n), not when the broadside is fired (guesses).
+ */
+export const BALL_FLIGHT_MS = 450
+export const BALL_GAP_MS = 120
+
+/**
  * The course arrow's colours (see courseLook.ts): each step of the arrow is coloured by how much of
  * the ship's moves for the turn it has used by then (moves sailed earlier this turn count too).
  * Green while it has used up to this share of them (n: half), yellow after that...

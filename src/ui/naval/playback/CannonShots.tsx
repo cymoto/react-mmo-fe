@@ -13,18 +13,21 @@ import type { BroadsideEvent } from '../../../naval/events'
 import type { Sea } from '../../../naval/sea'
 import { NavalArt } from '../board/NavalArt'
 import { NAVAL_ART } from '../board/navalArt'
-import { BALL_FLIGHT_MS, BALL_GAP_MS, IMPACT_MS, SHOT_LINGER_MS } from './timing'
+import { ballHits } from './lossesAsShown'
+import { BALL_FLIGHT_MS, BALL_GAP_MS, ballLandsAtMs, IMPACT_MS, SHOT_LINGER_MS } from './timing'
 import { useDoneAfter, useNavalTime } from './useNavalClock'
 
 export const CannonShots = ({ event, sea, onDone }: { event: BroadsideEvent; sea: Sea; onDone: () => void }) => {
   const time = useNavalTime()
-  const lastLanding = (BALL_FLIGHT_MS + BALL_GAP_MS * (event.cannons - 1)) * time
+  const lastLanding = ballLandsAtMs(event.cannons - 1) * time
   useDoneAfter(lastLanding + (IMPACT_MS + SHOT_LINGER_MS) * time, onDone)
   const balls = Array.from({ length: event.cannons }, (_, index) => index)
+  // Which balls hit, in the order fired (the target's hull bar on the board drops as each of these lands).
+  const hits = ballHits(event)
   return (
     <div className="naval-shots" onPointerDown={onDone} aria-label={`${event.side} broadside`}>
       {balls.map((index) => (
-        <CannonBall key={index} event={event} sea={sea} index={index} time={time} />
+        <CannonBall key={index} event={event} sea={sea} index={index} hit={hits[index]} time={time} />
       ))}
       <span className="naval-shot-label" style={{ ...pointOn(sea, event.to), animationDelay: `${lastLanding}ms` }}>
         {shotText(event)}
@@ -33,8 +36,8 @@ export const CannonShots = ({ event, sea, onDone }: { event: BroadsideEvent; sea
   )
 }
 
-/** One cannonball and where it lands. The first `hits` balls hit; the rest splash into the sea. */
-const CannonBall = ({ event, sea, index, time }: { event: BroadsideEvent; sea: Sea; index: number; time: number }) => {
+/** One cannonball and where it lands: a burst for a hit, a splash into the sea for a miss. */
+const CannonBall = ({ event, sea, index, hit, time }: { event: BroadsideEvent; sea: Sea; index: number; hit: boolean; time: number }) => {
   const delay = BALL_GAP_MS * index * time
   const flight = BALL_FLIGHT_MS * time
   const landing = scatter(event.to, index)
@@ -42,7 +45,6 @@ const CannonBall = ({ event, sea, index, time }: { event: BroadsideEvent; sea: S
   const end = pointOn(sea, landing)
   const flying = { '--x0': start.left, '--y0': start.top, '--x1': end.left, '--y1': end.top, animationDuration: `${flight}ms`, animationDelay: `${delay}ms` } as CSSProperties
   const impact = { ...end, animationDuration: `${IMPACT_MS * time}ms`, animationDelay: `${delay + flight}ms` }
-  const hit = index < event.hits
   return (
     <>
       <span className="naval-ball" style={flying}>

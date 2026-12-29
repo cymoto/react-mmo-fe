@@ -43,6 +43,12 @@ export interface BroadsideEvent {
   /** How many cannons fired, and how many of them hit. */
   cannons: number
   hits: number
+  /**
+   * Each cannonball in the order it was fired: true for a hit, false for a miss, so the screen
+   * can knock the hull down ball by ball as each one lands. Missing (a battle saved before this):
+   * the screen counts the first `hits` balls as the hits.
+   */
+  balls?: boolean[]
   damage: number
   sunk: boolean
 }

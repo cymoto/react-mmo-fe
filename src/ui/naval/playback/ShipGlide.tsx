@@ -18,7 +18,7 @@ import { findShip, type NavalBattle } from '../../../naval/navalBattle'
 import { shownSideOf } from '../../../naval/shownSide'
 import { ShipOnBoard } from '../board/SeaBoard'
 import { glideMs, glidePose, type GlidePose } from './glidePath'
-import { useDoneAfter, useElapsed, useNavalTime } from './useNavalClock'
+import { prefersReducedMotion, useDoneAfter, useElapsed, useNavalTime } from './useNavalClock'
 
 export const ShipGlide = ({ event, battle, onDone }: { event: SailEvent; battle: NavalBattle; onDone: () => void }) => {
   const ship = findShip(battle, event.shipId)
@@ -46,9 +46,4 @@ export const ShipGlide = ({ event, battle, onDone }: { event: SailEvent; battle:
 const placeOnBoard = (battle: NavalBattle, pose: GlidePose): CSSProperties => {
   const { cols, rows } = battle.sea
   return { left: `${(pose.x / cols) * 100}%`, top: `${(pose.y / rows) * 100}%`, width: `${100 / cols}%`, height: `${100 / rows}%` }
-}
-
-/** True when the computer asks for less motion (the "reduce motion" setting), like the land board checks. */
-const prefersReducedMotion = (): boolean => {
-  return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 }

@@ -20,7 +20,11 @@
  * After each order the screen plays back what happened (battle.events): a ship
  * gliding along its course tile by tile (yours, and every pirate ship in the enemy
  * turn), the cannonballs, the rifle card or the boarding, one after another. Clicks
- * wait until the playback is over.
+ * wait until the playback is over. The rules have already worked out every loss, but the board
+ * and the ship panel only show a loss once the playback does: a ship's hull bar drops a step as
+ * each cannonball that hits lands, its crew and riflemen as they fall on the rifle card, a
+ * boarding's result once its banner says so, and a sunk ship stays until its broadside is over
+ * (see playback/lossesAsShown.ts).
  *
  * Boarding starts a fight on the boarded ship's deck (see src/naval/boarding.ts).
  * Once the playback is over, the deck's grid battle (`deckView`, the battle screen
@@ -30,11 +34,13 @@
 import type { ReactNode } from 'react'
 import type { Battle } from '../../battle/battleState'
 import type { NavalCommand } from '../../naval/commands'
-import type { NavalBattle } from '../../naval/navalBattle'
+import { findShip, type NavalBattle } from '../../naval/navalBattle'
 import { EventPlayback } from './playback/EventPlayback'
 import { ErrorBoundary } from '../shared/ErrorBoundary'
 import { NavalActionPopup } from './board/NavalActionPopup'
+import { battleWithLossesAsShown } from './playback/lossesAsShown'
 import { battleAsShown } from './playback/shipsAsShown'
+import { usePlaybackBeats } from './playback/useNavalClock'
 import { SeaBoard } from './board/SeaBoard'
 import { SeaCursorOutline } from './board/SeaCursorOutline'
 import { ShipPanel } from './ShipPanel'
@@ -58,6 +64,10 @@ export const NavalBattleView = ({ battle, send, deckView }: NavalBattleViewProps
   useNavalKeys(controls.keys, Boolean(battle.boarding) || battle.result !== null)
   // At a port raid: the wall cannons knocked out so far, drawn broken on the beach wall.
   const knockedOut = useKnockedOutWalls(battle)
+  // How many beats (balls landed, men fallen...) of the event showing have played, and so
+  // each ship's hull, crew and riflemen as the playback has shown them so far.
+  const beats = usePlaybackBeats(playing[0])
+  const shown = battleWithLossesAsShown(battle, controls.playedFrom && { ...controls.playedFrom, playing, beats })
   // The fight on deck shows once what led up to it has played.
   if (battle.boarding && playing.length === 0) return <DeckFight battle={battle} deck={deckView(battle.boarding.battle)} />
   return (
@@ -71,7 +81,7 @@ export const NavalBattleView = ({ battle, send, deckView }: NavalBattleViewProps
       <div className="naval-field" data-testid="naval-field" data-busy={controls.busy}>
         <SeaBoard
           // While sailing plays back, ships are drawn where the playback has got to (see shipsAsShown.ts).
-          battle={battleAsShown(battle, playing)}
+          battle={battleAsShown(shown, playing)}
           selectedId={controls.selectedId}
           reachable={controls.reachable}
           targets={controls.targets}
@@ -84,24 +94,25 @@ export const NavalBattleView = ({ battle, send, deckView }: NavalBattleViewProps
           {/* A playback piece that fails to draw is skipped (the board already shows where things ended up), never the whole page. */}
           {playing.length > 0 && (
             <ErrorBoundary key={playing.length} fallback={null} onError={controls.nextEvent}>
-              <EventPlayback event={playing[0]} battle={battle} onDone={controls.nextEvent} />
+              <EventPlayback event={playing[0]} battle={shown} onDone={controls.nextEvent} />
             </ErrorBoundary>
           )}
           <SeaCursorOutline tile={controls.outline} cols={battle.sea.cols} rows={battle.sea.rows} />
           {controls.menu && <NavalActionPopup menu={controls.menu} cols={battle.sea.cols} rows={battle.sea.rows} onHover={controls.hoverLine} onPick={controls.pickLine} />}
         </SeaBoard>
-        <BottomBar controls={controls} />
+        <BottomBar controls={controls} shown={shown} />
       </div>
       <NavalLog lines={battle.log} />
     </div>
   )
 }
 
-/** Under the sea: the picked (or clicked) ship's panel, and End turn at the right. */
-const BottomBar = ({ controls }: { controls: NavalControls }) => {
+/** Under the sea: the picked (or clicked) ship's panel (its bars as the playback has shown them), and End turn at the right. */
+const BottomBar = ({ controls, shown }: { controls: NavalControls; shown: NavalBattle }) => {
+  const selected = controls.selected && (findShip(shown, controls.selected.id) ?? controls.selected)
   return (
     <div className="naval-bottom">
-      {controls.selected ? <ShipPanel ship={controls.selected} options={controls.options} /> : <span />}
+      {selected ? <ShipPanel ship={selected} options={controls.options} /> : <span />}
       <button type="button" className="buy-button" data-testid="naval-end-turn" disabled={controls.busy} onClick={controls.endTurn}>
         End turn
       </button>

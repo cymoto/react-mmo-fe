@@ -74,22 +74,21 @@ export const fireBroadside = (battle: NavalBattle, shipId: string, side: Broadsi
   const target = findShip(battle, targetId)
   if (!ship || !target || !broadsideTargets(battle, ship, side).includes(target)) return battle
   const cannons = cannonsReady(ship, side)
-  const hits = countHits(cannons, dice)
+  const balls = rollBalls(cannons, dice)
+  const hits = balls.filter(Boolean).length
   const damage = hits * CANNON_DAMAGE
   const hull = Math.max(0, target.hull - damage)
   const sunk = hull === 0
   let next = withShip(battle, { ...ship, ...markFired(ship, side, cannons) })
   next = sunk ? withoutShip(next, target.id) : withShip(next, { ...target, hull })
   next = withLog(next, broadsideLine(ship, target, side, cannons, hits, damage, sunk))
-  next = withEvent(next, { kind: 'broadside', shipId, targetId, side, from: ship.tile, to: target.tile, cannons, hits, damage, sunk })
+  next = withEvent(next, { kind: 'broadside', shipId, targetId, side, from: ship.tile, to: target.tile, cannons, hits, balls, damage, sunk })
   return withResultChecked(next)
 }
 
-/** Rolls each cannon: how many hit. */
-const countHits = (cannons: number, dice: SeededDice): number => {
-  let hits = 0
-  for (let cannon = 0; cannon < cannons; cannon++) if (dice.next() < CANNON_HIT_CHANCE) hits++
-  return hits
+/** Rolls each cannon, in the order they fire: true for a ball that hits, false for one that misses. */
+const rollBalls = (cannons: number, dice: SeededDice): boolean[] => {
+  return Array.from({ length: cannons }, () => dice.next() < CANNON_HIT_CHANCE)
 }
 
 /** The battle log's line for a broadside, like "Corsair fires its port broadside at Red Maw: 2 of 4 cannons hit for 6 hull damage." */

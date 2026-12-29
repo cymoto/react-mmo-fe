@@ -67,6 +67,12 @@ export interface NavalControls {
   outline: Tile | null
   /** The events still to play back, the first one showing. */
   playing: NavalEvent[]
+  /**
+   * The battle just before the events being played back happened, and all of those events
+   * (null before the first order), so the board can draw each ship's losses only as the
+   * playback shows them (see playback/lossesAsShown.ts).
+   */
+  playedFrom: PlayedFrom | null
   hoverTile: (tile: Tile) => void
   clickTile: (tile: Tile) => void
   /** The mouse came onto a line of the popup. */
@@ -80,18 +86,32 @@ export interface NavalControls {
   keys: NavalKeyControls
 }
 
+/** The battle just before a playback's events happened, and every one of those events. */
+export interface PlayedFrom {
+  before: NavalBattle
+  events: NavalEvent[]
+}
+
 export const useNavalControls = (battle: NavalBattle, send: (command: NavalCommand) => NavalBattle | null): NavalControls => {
   const [mode, setMode] = useState<NavalMode>(idleMode)
   // The gold arrow: the course the picked ship would sail, starting on its tile.
   const [arrow, setArrow] = useState<Tile[]>([])
   // What's being played back now: the last order's events, first one showing.
   const [playing, setPlaying] = useState<NavalEvent[]>([])
+  // Where that playback started from: the battle before the order, and all its events.
+  const [playedFrom, setPlayedFrom] = useState<PlayedFrom | null>(null)
   const cursor = useSeaCursor(battle.sea)
   // Whether the player has given an order since their turn started (see autoEndTurn.ts).
   // useRef keeps it between draws without causing a new draw.
   const orderedThisTurn = useRef(false)
 
-  usePlaybackWhenBoardingEnds(battle, setPlaying)
+  /** Starts playing back the events that took the battle on from `before`. */
+  const playBack = (before: NavalBattle, events: NavalEvent[]) => {
+    setPlayedFrom({ before, events })
+    setPlaying(events)
+  }
+
+  usePlaybackWhenBoardingEnds(battle, playBack)
 
   const pickedId = shipIdOf(mode)
   // Your picked ship (if it sank since, nobody is picked).
@@ -109,7 +129,7 @@ export const useNavalControls = (battle: NavalBattle, send: (command: NavalComma
     const next = send(command)
     if (!next || next === battle) return false
     orderedThisTurn.current = command.kind !== 'endTurn'
-    setPlaying(next.events)
+    playBack(battle, next.events)
     setArrow([])
     setMode(after(next))
     return true
@@ -200,6 +220,7 @@ export const useNavalControls = (battle: NavalBattle, send: (command: NavalComma
     menu: mine && !busy && (mode.kind === 'acting' || mode.kind === 'targeting') ? { ship: mine, lines, line: mode.line, passive: mode.kind === 'targeting', keepClear: aimedAt?.tile } : null,
     outline: outlineTile(mode, cursor, aimedAt),
     playing,
+    playedFrom,
     hoverTile,
     clickTile,
     hoverLine: (index) => {
@@ -237,13 +258,16 @@ const outlineTile = (mode: NavalMode, cursor: SeaCursor, aimedAt: Ship | undefin
  * happened: the boarding's end, and the rest of the enemy turn if it was theirs. Those events
  * come from the deck's commands, not from an order sent here, so they're picked up this way.
  */
-const usePlaybackWhenBoardingEnds = (battle: NavalBattle, setPlaying: (events: NavalEvent[]) => void): void => {
-  // useRef keeps a value between draws without causing a new draw: here, whether a boarding was on last time.
-  const wasBoarding = useRef(Boolean(battle.boarding))
+const usePlaybackWhenBoardingEnds = (battle: NavalBattle, playBack: (before: NavalBattle, events: NavalEvent[]) => void): void => {
+  // useRef keeps a value between draws without causing a new draw: here, the battle last time
+  // (so whether a boarding was on, and the ships as they were before the boarding's end).
+  const last = useRef(battle)
+  // A ref for playBack too, so the effect below only runs when the battle changes.
+  const latestPlayBack = useRef(playBack)
+  latestPlayBack.current = playBack
   // useEffect runs after React has drawn, each time the battle changes.
   useEffect(() => {
-    const boardingNow = Boolean(battle.boarding)
-    if (wasBoarding.current && !boardingNow) setPlaying(battle.events)
-    wasBoarding.current = boardingNow
-  }, [battle, setPlaying])
+    if (last.current.boarding && !battle.boarding) latestPlayBack.current(last.current, battle.events)
+    last.current = battle
+  }, [battle])
 }

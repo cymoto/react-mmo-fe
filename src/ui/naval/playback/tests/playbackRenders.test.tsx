@@ -57,6 +57,12 @@ describe('a broadside played back', () => {
   ])('draws %s without throwing', (_, event) => {
     expect(() => drawn(event)).not.toThrow()
   })
+
+  it('draws a burst for each ball that hit and a splash for each miss, in the order they were fired', () => {
+    const html = drawn({ ...broadside, cannons: 3, hits: 1, balls: [false, true, false] })
+    expect(html.match(/naval-burst/g)).toHaveLength(1)
+    expect(html.indexOf('naval-impact-hit')).toBeGreaterThan(html.indexOf('naval-impact'))
+  })
 })
 
 describe('a rifle card played back', () => {

@@ -4,14 +4,14 @@
  * boarders driven back.
  */
 import type { BoardingEvent } from '../../../naval/events'
-import { BOARDING_MS } from './timing'
+import { BOARDING_MS, BOARDING_REVEAL_MS } from './timing'
 import { useDoneAfter, useElapsed, useNavalTime } from './useNavalClock'
 
 export const BoardingBanner = ({ event, onDone }: { event: BoardingEvent; onDone: () => void }) => {
   const time = useNavalTime()
   const elapsed = useElapsed()
   useDoneAfter(BOARDING_MS * time, onDone)
-  const revealed = elapsed >= (BOARDING_MS / 2) * time
+  const revealed = elapsed >= BOARDING_REVEAL_MS * time
   const over = event.outcome !== 'starts'
   return (
     <div className="naval-boarding" role="status" onPointerDown={onDone}>
