@@ -13,6 +13,9 @@
  * It keeps the mode, the gold arrow, the keyboard's cursor and the events being played back,
  * and hands the view what to draw and what to call. What each key does is in
  * navalKeyControls.ts, and useNavalKeys.ts listens for the keys.
+ *
+ * Once every one of your ships has finished its turn, the turn ends by itself after the last
+ * playback, as if End turn were pressed (autoEndTurn.ts). End turn still ends it early.
  */
 import { useEffect, useRef, useState } from 'react'
 import type { Tile } from '../../battle/grid'
@@ -24,6 +27,7 @@ import { hasAnythingLeft, shipOptions, type ShipOptions } from '../../naval/ship
 import type { Broadside, Ship } from '../../naval/ships'
 import { keyControlsFor, type NavalKeyControls } from './navalKeyControls'
 import { actingMode, idleMode, modeAfterOrder, modeForPicked, shipIdOf, type NavalMode } from './navalModes'
+import { shouldAutoEndTurn } from './autoEndTurn'
 import { arrowStartingOn, orderCommand, sailCommand, targetsFor, type Order } from './navalOrders'
 import { shipMenuLines, type ShipMenuLine } from './shipMenu'
 import { useSeaCursor, type SeaCursor } from './useSeaCursor'
@@ -83,6 +87,9 @@ export function useNavalControls(battle: NavalBattle, send: (command: NavalComma
   // What's being played back now: the last order's events, first one showing.
   const [playing, setPlaying] = useState<NavalEvent[]>([])
   const cursor = useSeaCursor(battle.sea)
+  // Whether the player has given an order since their turn started (see autoEndTurn.ts).
+  // useRef keeps it between draws without causing a new draw.
+  const orderedThisTurn = useRef(false)
 
   usePlaybackWhenBoardingEnds(battle, setPlaying)
 
@@ -101,6 +108,7 @@ export function useNavalControls(battle: NavalBattle, send: (command: NavalComma
   const run = (command: NavalCommand, after: (next: NavalBattle) => NavalMode): boolean => {
     const next = send(command)
     if (!next || next === battle) return false
+    orderedThisTurn.current = command.kind !== 'endTurn'
     setPlaying(next.events)
     setArrow([])
     setMode(after(next))
@@ -166,9 +174,16 @@ export function useNavalControls(battle: NavalBattle, send: (command: NavalComma
   }
 
   const endTurn = () => {
+    orderedThisTurn.current = false
     setMode(idleMode())
     run({ kind: 'endTurn' }, idleMode)
   }
+
+  // After each draw: once the last playback is over and every ship of yours is done, end the turn.
+  // (No list of things to watch, so it checks after every draw; the check is cheap until then.)
+  useEffect(() => {
+    if (shouldAutoEndTurn({ battle, playing, orderedThisTurn: orderedThisTurn.current })) endTurn()
+  })
 
   const keys = keyControlsFor({ battle, mode, setMode, mine, steering, lines, targets, arrow, setArrow, cursor, busy, pickShip, pickLine, sailTo, giveOrder, send })
 
