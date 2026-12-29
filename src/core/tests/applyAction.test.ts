@@ -191,6 +191,8 @@ describe('the +100 test button', () => {
       arrows: game.map.supplies.arrows + 100,
       reverence: game.map.supplies.reverence + 100,
       crystals: game.map.supplies.crystals + 100,
+      food: game.map.supplies.food + 100,
+      medicine: game.map.supplies.medicine + 100,
     })
   })
 })

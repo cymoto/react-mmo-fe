@@ -87,7 +87,7 @@ describe('fights config', () => {
 
   it('gives each fight a fresh pile of every supply', () => {
     const supplies = fightSupplies()
-    expect(Object.keys(supplies).sort()).toEqual(['arrows', 'crystals', 'gunpowder', 'reverence'])
+    expect(Object.keys(supplies).sort()).toEqual(['arrows', 'crystals', 'food', 'gunpowder', 'medicine', 'reverence'])
     supplies.arrows = 0
     expect(fightSupplies().arrows).toBeGreaterThan(0)
   })

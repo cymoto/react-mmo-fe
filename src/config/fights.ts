@@ -90,5 +90,12 @@ export const FIGHT_SUPPLY_AMOUNT = 999
 
 /** A fresh copy of the supplies every fight starts with. */
 export const fightSupplies = (): Supplies => {
-  return { gunpowder: FIGHT_SUPPLY_AMOUNT, arrows: FIGHT_SUPPLY_AMOUNT, reverence: FIGHT_SUPPLY_AMOUNT, crystals: FIGHT_SUPPLY_AMOUNT }
+  return {
+    gunpowder: FIGHT_SUPPLY_AMOUNT,
+    arrows: FIGHT_SUPPLY_AMOUNT,
+    reverence: FIGHT_SUPPLY_AMOUNT,
+    crystals: FIGHT_SUPPLY_AMOUNT,
+    food: FIGHT_SUPPLY_AMOUNT,
+    medicine: FIGHT_SUPPLY_AMOUNT,
+  }
 }

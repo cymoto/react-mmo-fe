@@ -10,7 +10,7 @@ const archer = makeTestUnit({ id: 'a1', ammo: { kind: 'arrows', perAttack: 1 }, 
 const mortarHolder = makeTestUnit({ id: 'a2', ammo: { kind: 'gunpowder', perAttack: 5 } })
 const mage = makeTestUnit({ id: 'a3', spells: ['firebolt', 'heal'], mp: 9, maxMp: 9, divinity: 9, maxDivinity: 9, spellPower: 3, resistance: 10 })
 const skeleton = makeTestUnit({ id: 'e1', side: 'enemy', tile: { x: 1, y: 0 }, hp: 20, maxHp: 20, ammo: { kind: 'arrows', perAttack: 1 } })
-const supplies = (s: Partial<Record<'gunpowder' | 'arrows' | 'reverence' | 'crystals', number>>) => ({ gunpowder: 0, arrows: 0, reverence: 0, crystals: 0, ...s })
+const supplies = (s: Partial<Record<'gunpowder' | 'arrows' | 'reverence' | 'crystals', number>>) => ({ gunpowder: 0, arrows: 0, reverence: 0, crystals: 0, ...s, food: 0, medicine: 0 })
 
 describe('supplyCost', () => {
   // A bow uses 1 arrow, a mortar 5 gunpowder; a spell its MP cost in crystals, a miracle its

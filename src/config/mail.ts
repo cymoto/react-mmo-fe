@@ -29,6 +29,10 @@ export const RESOURCE_VALUES: Record<ResourceKind, number> = {
   reverence: 15,
   crystals: 20,
   gunpowder: 30,
+  // A farm costs what a fletcher costs and makes as much, so food is worth what an arrow is.
+  food: 10,
+  // An apothecary costs what an alchemist costs and makes as much, so medicine is worth what gunpowder is.
+  medicine: 30,
 }
 
 // --- How big and how fair offers are ---

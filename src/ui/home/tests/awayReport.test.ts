@@ -7,7 +7,7 @@ const earnings = (overrides: Partial<AwayEarnings> = {}): AwayEarnings => {
   return {
     copper: 0n,
     seconds: 60,
-    supplies: { gunpowder: 0, arrows: 0, reverence: 0, crystals: 0 },
+    supplies: { gunpowder: 0, arrows: 0, reverence: 0, crystals: 0, food: 0, medicine: 0 },
     convoys: 0,
     robbed: 0,
     raidsBeaten: 0,

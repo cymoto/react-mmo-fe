@@ -172,7 +172,7 @@ describe('a ranged attack through applyAction', () => {
     const state = toTheBattle()
     const archer = makeTestUnit({ id: 'a1', name: 'Mira', attackRange: 2, ammo: { kind: 'arrows', perAttack: 1 } })
     const skeleton = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Skeleton', tile: { x: 2, y: 0 }, hp: 30, maxHp: 30 })
-    const supplies = { gunpowder: 0, arrows: 5, reverence: 0, crystals: 0 }
+    const supplies = { gunpowder: 0, arrows: 5, reverence: 0, crystals: 0, food: 0, medicine: 0 }
     const battle = makeTestBattle([archer, makeTestUnit({ id: 'a2', name: 'Bram', tile: { x: 0, y: 3 } }), skeleton], { supplies })
     return { ...state, activeQuest: { ...state.activeQuest!, battle } }
   }

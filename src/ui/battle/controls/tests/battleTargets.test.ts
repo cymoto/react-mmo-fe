@@ -19,7 +19,7 @@ describe('targetIds', () => {
 
   it('is empty when the party is out of the supply the attack uses', () => {
     const archer = testUnit({ ammo: { kind: 'arrows', perAttack: 1 } })
-    const noArrows = testBattle([archer, nextTo], { supplies: { gunpowder: 0, arrows: 0, reverence: 0, crystals: 0 } })
+    const noArrows = testBattle([archer, nextTo], { supplies: { gunpowder: 0, arrows: 0, reverence: 0, crystals: 0, food: 0, medicine: 0 } })
     expect(targetIds(noArrows, { kind: 'acting', unit: 'a1' }, archer)).toEqual(new Set())
     expect(hasAnyUse(noArrows, archer, 'attack')).toBe(false)
   })
