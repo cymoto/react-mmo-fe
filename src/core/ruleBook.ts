@@ -1,0 +1,131 @@
+/**
+ * The rule book: which rule each action goes to (every action but the grid battle
+ * commands, which applyAction.ts sends to the battle they name).
+ *
+ * The rules themselves live in their feature folders (economy, heroes, gear, map,
+ * port, quests, mail); this file only lists them, one small list per feature.
+ */
+import type { Action } from './actions'
+import type { GameState } from './gameState'
+import type { BattleAction } from './battleCommands'
+import { addTestResources } from './testResources'
+import { afterResume, afterTick } from './timeSteps'
+import { dismissGiftNote, receiveGifts } from '../economy/gifts'
+import { buyGear, equipGear, unequipGear } from '../gear/armory'
+import { buyAmulet, equipAmulet, setAmuletPoints, unequipAmulet } from '../gear/amuletShop'
+import { dismissAdventurer, hireRecruit } from '../heroes/inn'
+import { learnSpell } from '../heroes/spellbook'
+import { createCharacter } from '../heroes/playerCharacter'
+import { buyAttributePoint, chooseDeity, respec, spendAttributePoint } from '../heroes/temple'
+import { buyBuilding, nameKingdom, setStockpile } from '../map/mapActions'
+import { buyTroop, setEscort, upgradeGarrison } from '../map/garrison/garrisonActions'
+import { startFight } from '../map/raids/fightBattles'
+import { continueQuest, pickChoice, startQuest } from '../quests/questRun'
+import { markAllRead } from '../mail/inbox'
+import { acceptTrade, denyTrade } from '../mail/tradeOffers'
+import { buildPortBuilding, buildWallCannon, crewShip, hirePortCrew, orderShip, shipStockpileHome, startTradeTrip } from '../port/portActions'
+import { navalFightCommand, startNavalFight } from '../port/navalFightBattles'
+import { assignCaptain } from '../port/captains'
+
+/** A rule: takes the state and one kind of action, gives back the state after it. */
+export type Rule<A extends Action> = (state: GameState, action: A) => GameState
+
+/** Every action that isn't a grid battle command (those go to applyBattleAction in applyAction.ts). */
+export type OtherAction = Exclude<Action, BattleAction>
+
+/**
+ * One rule for every other action type. TypeScript checks the list is whole:
+ * a new action with no rule here won't build (so it can't quietly change nothing).
+ */
+type RuleBook = { [T in OtherAction['type']]: Rule<Extract<OtherAction, { type: T }>> }
+
+/** Time passing (the steps in timeSteps.ts). */
+const TIME_RULES = {
+  tick: afterTick,
+  resume: afterResume,
+  dismissAwayEarnings: (state) => ({ ...state, awayEarnings: null }),
+  // The temporary test button (testResources.ts).
+  addTestResources: (state) => addTestResources(state),
+} satisfies Partial<RuleBook>
+
+/** The world map (map/mapActions.ts), garrisons and their troops (map/garrison/garrisonActions.ts), and their fights (map/raids/fightBattles.ts). */
+const MAP_RULES = {
+  buyBuilding,
+  nameKingdom,
+  setStockpile,
+  buyTroop,
+  upgradeGarrison,
+  setEscort,
+  startFight,
+  dismissFightResult: (state) => ({ ...state, fightResult: null }),
+} satisfies Partial<RuleBook>
+
+/** Your own character (heroes/playerCharacter.ts), the inn (heroes/inn.ts), the temple and barracks (heroes/temple.ts), and spells (heroes/spellbook.ts). */
+const HERO_RULES = {
+  createCharacter,
+  hireRecruit,
+  dismissAdventurer,
+  buyAttributePoint,
+  spendAttributePoint,
+  chooseDeity,
+  respec,
+  learnSpell,
+} satisfies Partial<RuleBook>
+
+/** The armory (gear/armory.ts) and amulets (gear/amuletShop.ts). */
+const GEAR_RULES = {
+  buyGear,
+  equipGear,
+  unequipGear,
+  buyAmulet,
+  equipAmulet,
+  setAmuletPoints,
+  unequipAmulet,
+} satisfies Partial<RuleBook>
+
+/** Quests (quests/questRun.ts). */
+const QUEST_RULES = {
+  startQuest,
+  pickChoice,
+  continueQuest,
+  dismissQuestResult: (state) => ({ ...state, questResult: null }),
+} satisfies Partial<RuleBook>
+
+/** Mail (mail/tradeOffers.ts and mail/inbox.ts). */
+const MAIL_RULES = {
+  acceptTrade,
+  denyTrade,
+  markMailRead: (state) => ({ ...state, mail: markAllRead(state.mail) }),
+} satisfies Partial<RuleBook>
+
+/** The port town (port/portActions.ts, port/captains.ts) and its naval fights (port/navalFightBattles.ts). */
+const PORT_RULES = {
+  buildPortBuilding,
+  buildWallCannon: (state) => buildWallCannon(state),
+  orderShip,
+  hirePortCrew,
+  crewShip,
+  assignCaptain,
+  startTradeTrip,
+  shipStockpileHome: (state) => shipStockpileHome(state),
+  startNavalFight,
+  navalFightCommand,
+  dismissNavalFightResult: (state) => ({ ...state, port: { ...state.port, fightResult: null } }),
+} satisfies Partial<RuleBook>
+
+/** Money the admin gave the player, picked up by the online sync (economy/gifts.ts). */
+const GIFT_RULES = {
+  receiveGifts,
+  dismissGiftNote,
+} satisfies Partial<RuleBook>
+
+/** The whole rule book, every feature's rules together. */
+const RULES: RuleBook = { ...TIME_RULES, ...MAP_RULES, ...HERO_RULES, ...GEAR_RULES, ...QUEST_RULES, ...MAIL_RULES, ...PORT_RULES, ...GIFT_RULES }
+
+/** The rule for this action, or undefined for an action type this version doesn't know. */
+export function ruleFor(action: OtherAction): Rule<OtherAction> | undefined {
+  // Object.hasOwn so a saved or sent type like "toString" doesn't find a built-in object function.
+  if (!Object.hasOwn(RULES, action.type)) return undefined
+  // TypeScript can't see that the rule found by action.type takes that very action, so it's told here.
+  return RULES[action.type] as Rule<OtherAction>
+}
