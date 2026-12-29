@@ -4,7 +4,7 @@
  * the quick-time games for parrying, casting and aiming.
  *
  * - An ambush (a convoy attacked on the road): the convoy's 7 carts in a ring
- *   in the middle of the map (open at the top, see fightMaps.ts), the troops
+ *   in the middle of the map (open at the top, see ambushMap.ts), the troops
  *   that rode with it just outside the ring (guards right beside a cart), and
  *   enemies spread all round the edges of the map. The enemies go for the
  *   carts. Carts block walking but not shots or spells. Lose every cart, or
@@ -35,7 +35,9 @@ import { AMBUSH_ENEMIES, fightSupplies, GATE_ROWS, RAID_ENEMIES, RAID_ENEMY_SCAL
 import { noTroops, type TroopCounts, type TroopKind } from '../../config/troops'
 import type { SeededDice } from '../../core/random'
 import { addLog, startingBattle, withResult, type Battle } from '../battleState'
-import { ambushMap, ambushStartTiles, cartRingTiles, edgeRing, gateTiles, insideTiles, raidSpawnTiles, spreadAlong, villageMap } from './fightMaps'
+import { ambushMap, ambushStartTiles, cartRingTiles } from './ambushMap'
+import { edgeRing, spreadAlong } from './mapTiles'
+import { gateTiles, insideTiles, raidSpawnTiles, villageMap } from './villageMap'
 import { fightChallengeRating, fightLineup } from './fightLineup'
 import { tileKey, type BattleMap, type Tile } from '../grid'
 import { structureUnit } from '../board/structures'

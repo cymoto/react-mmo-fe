@@ -19,9 +19,9 @@
  * Special enemies use their abilities (see abilities.ts): a bog slime heals
  * at the start of its turn, and the Lich of Ehramast raises thralls around it
  * after it walks, then attacks as usual (see summon.ts). The new thralls first
- * act on the next enemy turn. What an enemy does once it has walked (cast, breathe
- * fire, drain life, blow up, fire a volley, hit, or wait for a parry) is in
- * enemyAction.ts.
+ * act on the next enemy turn. How an enemy walks and turns to face its aim is
+ * in enemyWalk.ts. What it does once it has walked (cast, breathe fire, drain
+ * life, blow up, fire a volley, hit, or wait for a parry) is in enemyAction.ts.
  *
  * In a boarding battle a pirate rifleman with a potion uses it on a badly hurt ally
  * next to it instead of walking and shooting (see boarding/potions.ts).
@@ -32,22 +32,20 @@
  * (see restHeal.ts). An enemy gets at most one of the two in a turn.
  */
 import { decideTurn, type AiPlan } from '../ai/decideTurn'
-import type { AiMode } from '../ai/brain'
 import type { SeededDice } from '../../core/random'
-import { addLog, findUnit, livingUnits, replaceUnit, type Battle } from '../battleState'
+import { addLog, findUnit, livingUnits, type Battle } from '../battleState'
 import { regenerate } from '../abilities/abilities'
 import { poisonTick } from '../statusEffects/poison'
 import { catchBreath } from './cowardRest'
 import { canRestInPlace, restInPlace, type TurnDeeds } from '../abilities/restHeal'
-import { sameTile, type Tile } from '../grid'
-import { withFacingToward } from '../board/facing'
-import type { BreathDirection } from '../abilities/flameBreath'
+import { sameTile } from '../grid'
 import { hasHeadStart, turnNotesFor, type TurnNotes } from '../setup/fightStart'
 import { withChangesScene } from '../scenes/scenes'
 import { raiseThralls } from '../abilities/summon'
 import type { BattleUnit } from '../units'
 import { carryOutPlan } from './enemyAction'
 import { enemyUsesPotion } from '../boarding/potions'
+import { walkAndRemember } from './enemyWalk'
 
 // Other files import these from here, so they stay available from enemyPhase.ts.
 export { hasHeadStart, type TurnNotes }
@@ -140,37 +138,4 @@ function regenerateFirst(battle: Battle, enemyId: string): Battle {
 function slowedMoveRange(enemy: BattleUnit, notes: TurnNotes): number {
   const cut = notes.slow && enemy.moveRange > 1 ? 1 : 0
   return enemy.moveRange - cut
-}
-
-/**
- * The enemy walks to the tile the AI picked and remembers its new mode (and the log notes a change of heart).
- * It turns the way it walked, then toward whoever (or whichever way) it's about to hit (see board/facing.ts).
- */
-function walkAndRemember(battle: Battle, enemy: BattleUnit, plan: AiPlan): { battle: Battle; enemy: BattleUnit } {
-  const stepped = { ...withFacingToward(enemy, plan.moveTo), tile: plan.moveTo, ai: enemy.ai && { ...enemy.ai, mode: plan.mode } }
-  const aimedAt = aimedTile(battle, stepped, plan)
-  const walked = aimedAt ? withFacingToward(stepped, aimedAt) : stepped
-  return { battle: announceModeChange(replaceUnit(battle, walked), enemy, plan.mode), enemy: walked }
-}
-
-/**
- * The tile the enemy aims at after walking, to turn toward: its target's, or for the dragon's
- * flame breath one step the way it breathes. Null when it aims at nobody.
- */
-function aimedTile(battle: Battle, enemy: BattleUnit, plan: AiPlan): Tile | null {
-  if (plan.breath) return { x: enemy.tile.x + BREATH_SIDEWAYS_STEP[plan.breath], y: enemy.tile.y }
-  const target = plan.targetId ? findUnit(battle, plan.targetId) : undefined
-  return target ? target.tile : null
-}
-
-/** How far left (-1) or right (+1) each way of breathing fire goes. Up and down go neither way, so the dragon keeps its facing. */
-const BREATH_SIDEWAYS_STEP: Record<BreathDirection, number> = { up: 0, down: 0, left: -1, right: 1 }
-
-/** Adds a log line when an enemy wakes up or starts to run, so players can see the AI change its mind. */
-function announceModeChange(battle: Battle, before: BattleUnit, mode: AiMode): Battle {
-  const wasMode = before.ai?.mode
-  if (wasMode === mode) return battle
-  if (wasMode === 'waiting') return addLog(battle, `${before.name} notices you!`)
-  if (mode === 'fleeing') return addLog(battle, `${before.name} tries to get away!`)
-  return battle
 }

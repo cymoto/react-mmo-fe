@@ -13,7 +13,7 @@
  * - forests: anyone can walk there, and shots fly through, but whoever stands
  *   in the trees is harder to hit (see dodgeChance in combat.ts).
  * - ramparts: a village's wall, only on the map of a village defense (see
- *   fightMaps.ts). Like a lake, nobody can walk onto it but shots and spells fly over.
+ *   garrison/villageMap.ts). Like a lake, nobody can walk onto it but shots and spells fly over.
  * - a ship's deck (boarding battles only, see src/battle/boarding/deckMap.ts): planks
  *   everywhere, with masts that work just like mountains.
  */
