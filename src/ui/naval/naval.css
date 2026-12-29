@@ -22,8 +22,9 @@
 .naval-board {
   /* The smallest a sea tile may get, in pixels. Tiles grow past this to fill a wide screen;
      on a narrow one they keep this size and the board scrolls sideways instead.
-     (It was about 32px before; 64px is roughly double.) */
-  --naval-min-tile: 64px;
+     (It was 64px on the old 16-wide sea; the sea is 23 wide now, so 48px keeps the whole
+     board, about 1100px, beside the ship panel on a 1500px page without scrolling.) */
+  --naval-min-tile: 48px;
   min-width: calc(var(--sea-cols) * var(--naval-min-tile));
   position: relative;
   display: grid;
@@ -85,7 +86,8 @@
 .naval-shots { position: absolute; inset: 0; }
 .naval-ball {
   position: absolute;
-  width: 2.2%;
+  /* About a third of one tile, however many tiles wide the sea is (--sea-cols comes from SeaBoard.tsx). */
+  width: calc(35% / var(--sea-cols));
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   animation-name: naval-ball-fly;
@@ -100,7 +102,8 @@
 }
 .naval-impact {
   position: absolute;
-  width: 5%;
+  /* Most of one tile, however many tiles wide the sea is. */
+  width: calc(80% / var(--sea-cols));
   aspect-ratio: 1;
   animation-name: naval-impact-pop;
   animation-timing-function: ease-out;

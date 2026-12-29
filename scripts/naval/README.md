@@ -59,6 +59,12 @@ cannon, see `src/ui/naval/board/wallCannonTiles.ts`). The Info tab's Ships secti
 Shipyard show each kind's `-right` picture. The plain `ship-<facing>.svg` pictures are no longer drawn
 in battle.
 
+The sea is 23 x 14 tiles (`SEA_COLS` / `SEA_ROWS` in `src/config/naval.ts`). Its tiles are at least
+48px (`--naval-min-tile` in `naval.css`) and grow to fill the page, so on a 1500px-wide page they come
+out about 50px: the 48 x 48 ship, beach-wall and wall-cannon pictures show at about 1:1. Cannonballs
+and splashes are sized as a share of one tile, so they stay the same size next to the ships whatever
+the sea's size.
+
 When a ship boards another, the fight on deck is a grid battle, not drawn from this folder: its
 deck and mast tiles are `public/art/tiles/deck.svg` and `mast.svg` (letter grids in
 `scripts/gear-art/tiles.mjs`, drawn by `scripts/draw-gear-art.mjs`), and its people are sprite

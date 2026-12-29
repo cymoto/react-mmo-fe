@@ -13,7 +13,7 @@ import { expectAllPicturesLoaded } from './pictures'
 /** How long the playback of one order or one enemy turn may take (cannonballs fly one after another). */
 const PLAYBACK_MS = 60_000
 
-/** How many turns to try sailing in before giving up on boarding. Both fleets start 13 tiles apart. */
+/** How many turns to try sailing in before giving up on boarding. Both fleets start 20 tiles apart (columns 1 and 21 of the 23-wide sea). */
 const TURNS_TO_BOARD = 12
 
 /** A tile's place on the sea. */

@@ -24,8 +24,11 @@ import {
   MAX_RIFLEMEN,
   RIFLE_RANGE,
   SEA_COLS,
+  SEA_ROCKS,
+  SEA_ROWS,
   SEA_START_COLUMNS,
 } from '../naval'
+import { SHIP_KINDS } from '../port'
 import { SPELL_CONFIG } from '../spells'
 import { WEAPONS } from '../weapons'
 
@@ -120,5 +123,23 @@ describe('naval config', () => {
     expect(SEA_START_COLUMNS * 2).toBeLessThan(SEA_COLS)
     expect(DEFAULT_RIFLEMEN).toBeLessThanOrEqual(MAX_RIFLEMEN)
     expect(DEFAULT_CREW).toBeLessThanOrEqual(MAX_CREW)
+  })
+
+  it('makes the sea about twice the old 16 by 10 in area (n: "2x as many squares")', () => {
+    const oldArea = 16 * 10
+    expect(SEA_COLS * SEA_ROWS).toBeGreaterThanOrEqual(oldArea * 2 * 0.95)
+    expect(SEA_COLS * SEA_ROWS).toBeLessThanOrEqual(oldArea * 2 * 1.05)
+  })
+
+  it('scatters more rocks on the bigger sea, but never more than the open middle can hold', () => {
+    expect(SEA_ROCKS.min).toBeGreaterThan(3)
+    expect(SEA_ROCKS.min).toBeLessThanOrEqual(SEA_ROCKS.max)
+    const middleTiles = (SEA_COLS - SEA_START_COLUMNS * 2) * SEA_ROWS
+    expect(SEA_ROCKS.max).toBeLessThan(middleTiles / 4)
+  })
+
+  it('lets a Ship of the Line carry 12 riflemen (n), and the ship panel’s Riflemen bar is long enough for every kind', () => {
+    expect(SHIP_KINDS['ship-of-the-line'].maxRiflemen).toBe(12)
+    for (const kind of Object.values(SHIP_KINDS)) expect(kind.maxRiflemen).toBeLessThanOrEqual(MAX_RIFLEMEN)
   })
 })

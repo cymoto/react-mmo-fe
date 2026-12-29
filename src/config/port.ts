@@ -54,8 +54,8 @@ export const SHIP_KINDS = {
   transport: { name: 'Transport', owner: 'player', cannons: 0, hull: 16, move: 5, maxCrew: 3, maxRiflemen: 10, price: priced(20_000), buildHours: 2 },
   // 4 cannons and riflemen (n).
   escort: { name: 'Escort', owner: 'player', cannons: 4, hull: 22, move: 4, maxCrew: 6, maxRiflemen: 4, price: priced(40_000), buildHours: 4 },
-  // Slow and tanky, 8 cannons and riflemen (n).
-  'ship-of-the-line': { name: 'Ship of the Line', owner: 'player', cannons: 8, hull: 45, move: 2, maxCrew: 10, maxRiflemen: 6, price: priced(100_000), buildHours: 8 },
+  // Slow and tanky, 8 cannons and 12 riflemen (n; it was 6).
+  'ship-of-the-line': { name: 'Ship of the Line', owner: 'player', cannons: 8, hull: 45, move: 2, maxCrew: 10, maxRiflemen: 12, price: priced(100_000), buildHours: 8 },
   // Pirates (n): a small, very fast ship with only 2 cannons and lots of riflemen.
   skiff: { name: 'Skiff', owner: 'pirate', cannons: 2, hull: 10, move: 6, maxCrew: 3, maxRiflemen: 8, pirateCrew: 3, pirateRiflemen: 6, fleetPoints: 1 },
   // Pirates (n): 4 cannons.

@@ -9,11 +9,15 @@
  */
 import type { ShipKind } from './port'
 
-/** How big the sea is, in tiles (guess). */
-export const SEA_COLS = 16
-export const SEA_ROWS = 10
-/** How many rocks each sea gets, a number from min to max (guess). Rocks block ships. */
-export const SEA_ROCKS = { min: 3, max: 7 }
+/**
+ * How big the sea is, in tiles. n asked for twice as many squares as the old 16 x 10 (160 tiles);
+ * 23 x 14 is 322 tiles, the nearest whole-tile size that keeps the old shape (about 8 wide to 5 tall).
+ * The most wall cannons the port can build is SEA_ROWS (one a row of the beach wall in a raid).
+ */
+export const SEA_COLS = 23
+export const SEA_ROWS = 14
+/** How many rocks each sea gets, a number from min to max (guess: doubled with the sea, from 3 to 7). Rocks block ships. */
+export const SEA_ROCKS = { min: 6, max: 14 }
 /** How many columns on each side stay open water, for the starting spots (guess). */
 export const SEA_START_COLUMNS = 3
 
