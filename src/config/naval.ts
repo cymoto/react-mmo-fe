@@ -70,7 +70,12 @@ export const CAPTURED_HULL_SHARE = 0.5
 /** The enemy only tries boarding when its chance is at least this (guess). */
 export const AI_BOARDING_MIN_CHANCE = 0.6
 
-/** The playground's limits and starting numbers for the setup form (guesses). */
+/**
+ * The playground's setup form (guesses). Each ship's riflemen and crew go only as high as its
+ * kind holds (maxRiflemen / maxCrew in port.ts SHIP_KINDS). A new ship starts with
+ * DEFAULT_RIFLEMEN and DEFAULT_CREW, cut down to what its kind holds.
+ * MAX_RIFLEMEN and MAX_CREW only set how long the ship panel's Crew and Riflemen bars are.
+ */
 export const MAX_SHIPS_PER_SIDE = 4
 export const MAX_RIFLEMEN = 12
 export const MAX_CREW = 16

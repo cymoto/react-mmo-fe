@@ -1,11 +1,13 @@
 /**
- * The naval playground's setup form: for each side, how many ships, and the
- * riflemen and crew on each ship. Crew work the cannons (fewer crew, fewer
- * cannons fire); riflemen shoot up close and board.
+ * The naval playground's setup form: for each side, how many ships, and for each
+ * ship its kind and the riflemen and crew on it. Your fleet picks from your port's
+ * ships, the enemy's from the pirate ships. Each ship's steppers go only as high as
+ * its kind holds (the rule is in naval/setup.ts). Crew work the cannons (fewer crew,
+ * fewer cannons fire); riflemen shoot up close and board.
  */
-import { DEFAULT_SHIP_KIND, MAX_CREW, MAX_RIFLEMEN, MAX_SHIPS_PER_SIDE } from '../../../config/naval'
-import { SAILORS_TO_SAIL, SHIP_KINDS } from '../../../config/port'
-import { withShipCount, withShipPlan, type NavalSetup, type ShipPlan } from '../../../naval/setup'
+import { MAX_SHIPS_PER_SIDE } from '../../../config/naval'
+import { SAILORS_TO_SAIL, SHIP_KINDS, type ShipKind } from '../../../config/port'
+import { planKind, planLimits, shipKindsFor, withShipCount, withShipPlan, type NavalSetup, type ShipPlan } from '../../../naval/setup'
 import { ENEMY_SHIP_NAMES, PLAYER_SHIP_NAMES, shipName } from '../../../naval/shipNames'
 import type { NavalSide } from '../../../naval/ships'
 import { NavalStepper } from './NavalStepper'
@@ -22,7 +24,7 @@ export function NavalSetupForm({ setup, onChange, onPlay, onBack }: NavalSetupFo
     <article className="story-card playground">
       <h3>Naval battle</h3>
       <p>
-        A practice sea battle: your {SHIP_KINDS[DEFAULT_SHIP_KIND.player].name}s against their {SHIP_KINDS[DEFAULT_SHIP_KIND.enemy].name}s. Ships sail
+        A practice sea battle: your port’s ships against pirate ships. Pick each ship’s type; it decides how many riflemen and crew fit aboard. Ships sail
         a few tiles and face the way they last sailed. Cannons fire from the sides ({SAILORS_TO_SAIL} sailor steers, each cannon fired takes one more),
         riflemen shoot up close, and a ship alongside can be boarded.
       </p>
@@ -40,7 +42,7 @@ export function NavalSetupForm({ setup, onChange, onPlay, onBack }: NavalSetupFo
   )
 }
 
-/** One side: how many ships, then a row per ship with its riflemen and crew. */
+/** One side: how many ships, then a row per ship with its kind, riflemen and crew. */
 function FleetForm({ side, title, setup, onChange }: { side: NavalSide; title: string; setup: NavalSetup; onChange: (setup: NavalSetup) => void }) {
   const names = side === 'player' ? PLAYER_SHIP_NAMES : ENEMY_SHIP_NAMES
   return (
@@ -52,22 +54,44 @@ function FleetForm({ side, title, setup, onChange }: { side: NavalSide; title: s
       </p>
       <ul className="playground-list">
         {setup[side].map((plan, index) => (
-          <ShipRow key={index} name={shipName(names, index)} plan={plan} onSet={(next) => onChange(withShipPlan(setup, side, index, next))} />
+          <ShipRow key={index} side={side} name={shipName(names, index)} plan={plan} onSet={(next) => onChange(withShipPlan(setup, side, index, next))} />
         ))}
       </ul>
     </>
   )
 }
 
-/** One ship's name, riflemen and crew. */
-function ShipRow({ name, plan, onSet }: { name: string; plan: ShipPlan; onSet: (plan: ShipPlan) => void }) {
+interface ShipRowProps {
+  side: NavalSide
+  name: string
+  plan: ShipPlan
+  onSet: (plan: ShipPlan) => void
+}
+
+/** One ship's name, kind, riflemen and crew. The steppers stop at what its kind holds. */
+function ShipRow({ side, name, plan, onSet }: ShipRowProps) {
+  const limits = planLimits(plan, side)
   return (
     <li className="playground-row naval-setup-ship">
       <span className="playground-name">{name}</span>
+      <ShipKindPicker side={side} label={`${name}: type`} value={planKind(plan, side)} onPick={(kind) => onSet({ ...plan, kind })} />
       <span className="shop-detail">Riflemen</span>
-      <NavalStepper value={plan.riflemen} min={0} max={MAX_RIFLEMEN} label={`${name}: riflemen`} onSet={(riflemen) => onSet({ ...plan, riflemen })} />
+      <NavalStepper value={plan.riflemen} min={0} max={limits.riflemen} label={`${name}: riflemen`} onSet={(riflemen) => onSet({ ...plan, riflemen })} />
       <span className="shop-detail">Crew</span>
-      <NavalStepper value={plan.crew} min={0} max={MAX_CREW} label={`${name}: crew`} onSet={(crew) => onSet({ ...plan, crew })} />
+      <NavalStepper value={plan.crew} min={0} max={limits.crew} label={`${name}: crew`} onSet={(crew) => onSet({ ...plan, crew })} />
     </li>
+  )
+}
+
+/** A drop-down of the kinds of ship that side sails. A <select> only holds text, so the picked text is turned back into a kind id. */
+function ShipKindPicker({ side, label, value, onPick }: { side: NavalSide; label: string; value: ShipKind; onPick: (kind: ShipKind) => void }) {
+  return (
+    <select value={value} aria-label={label} onChange={(event) => onPick(event.target.value as ShipKind)}>
+      {shipKindsFor(side).map((kind) => (
+        <option key={kind} value={kind}>
+          {SHIP_KINDS[kind].name}
+        </option>
+      ))}
+    </select>
   )
 }
