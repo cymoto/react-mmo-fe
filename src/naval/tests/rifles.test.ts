@@ -59,6 +59,21 @@ describe('firing rifles', () => {
   })
 })
 
+describe('how close the riflemen must be', () => {
+  it('fire only at a ship right next to them, sharing a side: up, down, left or right', () => {
+    for (const tile of [{ x: 6, y: 5 }, { x: 4, y: 5 }, { x: 5, y: 4 }, { x: 5, y: 6 }]) {
+      const beside = { ...target, tile }
+      expect(rifleTargets(makeTestBattle([shooter, beside]), shooter)).toEqual([beside])
+    }
+  })
+
+  it('never fire diagonally, or at a ship two tiles away', () => {
+    for (const tile of [{ x: 6, y: 6 }, { x: 4, y: 4 }, { x: 6, y: 4 }, { x: 4, y: 6 }, { x: 7, y: 5 }, { x: 5, y: 3 }]) {
+      expect(rifleTargets(makeTestBattle([shooter, { ...target, tile }]), shooter)).toEqual([])
+    }
+  })
+})
+
 describe('rifles and the wall', () => {
   it('never aim at a wall cannon: there is nobody aboard to shoot', () => {
     const pirate = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 1, y: 4 }, riflemen: 4 })

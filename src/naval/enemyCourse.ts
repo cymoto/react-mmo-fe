@@ -4,7 +4,7 @@
  * It looks at every place it could end up with its moves left (and
  * staying put), and picks the one where its guns not yet fired could do the
  * most: working cannons for each broadside that would have a target,
- * riflemen if a ship is in rifle range, and a big bonus if it could board
+ * riflemen if a ship is in rifle range (right alongside, sharing a side), and a big bonus if it could board
  * with good odds. Of the places that are equally good for shooting, it takes
  * the one with the fewest steps, to keep moves for later. If nothing is in
  * reach anywhere (or it has fired everything), it sails as close as it can

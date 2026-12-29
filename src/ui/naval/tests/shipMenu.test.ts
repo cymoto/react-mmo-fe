@@ -30,8 +30,13 @@ describe('the ship’s popup menu', () => {
     const far = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 2, y: 5 } })
     const lines = shipMenuLines(makeTestBattle([ship, far]), ship)
     expect(line(lines, 'port').enabled).toBe(true)
-    expect(line(lines, 'rifles')).toMatchObject({ enabled: false, reason: 'No enemy ship within 2 tiles' })
+    expect(line(lines, 'rifles')).toMatchObject({ enabled: false, reason: 'Not alongside an enemy ship' })
     expect(line(lines, 'board')).toMatchObject({ enabled: false, reason: 'Not alongside an enemy ship' })
+  })
+
+  it('says a diagonal enemy is not alongside for rifles', () => {
+    const diagonal = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 4, y: 4 } })
+    expect(line(shipMenuLines(makeTestBattle([ship, diagonal]), ship), 'rifles')).toMatchObject({ enabled: false, reason: 'Not alongside an enemy ship' })
   })
 
   it('says when a side has fired, or there’s no crew free to work the guns', () => {

@@ -4,7 +4,7 @@
  *
  *   Port cannons        the broadside from the ship's left side
  *   Starboard cannons   the broadside from its right side
- *   Rifles              the riflemen fire at a ship close by
+ *   Rifles              the riflemen fire at a ship right alongside (sharing a side, not diagonal)
  *   Board               the riflemen and captain go over onto a ship alongside
  *   Wait                this ship is done for the turn
  *
@@ -64,7 +64,7 @@ const broadsideReason = (battle: NavalBattle, ship: Ship, side: Broadside): stri
 const riflesReason = (battle: NavalBattle, ship: Ship): string | undefined => {
   const notReady = riflemenNotReady(ship)
   if (notReady) return notReady
-  if (rifleTargets(battle, ship).length === 0) return `No enemy ship within ${countOf(RIFLE_RANGE, 'tile', 'tiles')}`
+  if (rifleTargets(battle, ship).length === 0) return tooFarReason(RIFLE_RANGE)
   return undefined
 }
 
@@ -72,8 +72,13 @@ const riflesReason = (battle: NavalBattle, ship: Ship): string | undefined => {
 const boardReason = (battle: NavalBattle, ship: Ship): string | undefined => {
   const notReady = riflemenNotReady(ship)
   if (notReady) return notReady
-  if (boardingTargets(battle, ship).length === 0) return BOARDING_RANGE === 1 ? 'Not alongside an enemy ship' : `No enemy ship within ${countOf(BOARDING_RANGE, 'tile', 'tiles')}`
+  if (boardingTargets(battle, ship).length === 0) return tooFarReason(BOARDING_RANGE)
   return undefined
+}
+
+/** Why no enemy ship is close enough: a range of 1 means right alongside, more counts the tiles. */
+const tooFarReason = (range: number): string => {
+  return range === 1 ? 'Not alongside an enemy ship' : `No enemy ship within ${countOf(range, 'tile', 'tiles')}`
 }
 
 /** Why the riflemen aren't ready (none aboard, or they fired this turn), or undefined when they are. */

@@ -1,9 +1,11 @@
 /**
  * Riflemen: musket fire between ships up close.
  *
- * A ship within RIFLE_RANGE of an enemy can fire its rifles: each rifleman
- * has a RIFLE_KILL_CHANCE to kill one man on the other ship. Riflemen are
- * shot first; once the other ship has none left, the rest of the hits kill
+ * A ship within RIFLE_RANGE of an enemy can fire its rifles. The range counts
+ * straight steps only (up, down, left, right), so with RIFLE_RANGE 1 the two
+ * ships must sit side by side, sharing a side, never corner to corner (n).
+ * Each rifleman has a RIFLE_KILL_CHANCE to kill one man on the other ship.
+ * Riflemen are shot first; once the other ship has none left, the rest of the hits kill
  * crew (n). Then the other ship's surviving riflemen shoot back once, the
  * same way, unless they already fired this turn: riflemen fire once a turn,
  * and shooting back counts (n). Wall cannons have nobody aboard, so riflemen
@@ -43,7 +45,7 @@ export const canFireRifles = (battle: NavalBattle, ship: Ship): boolean => {
   return canStillAct(battle, ship) && ship.riflemen > 0 && !ship.riflesFired
 }
 
-/** The other side's ships close enough for the riflemen to shoot (never a wall cannon). */
+/** The other side's ships close enough for the riflemen to shoot (never a wall cannon). `distance` counts straight steps, so a diagonal tile is 2 away. */
 export const rifleTargets = (battle: NavalBattle, ship: Ship): Ship[] => {
   if (!canFireRifles(battle, ship)) return []
   return shipsOf(battle, opponentOf(ship.side)).filter((target) => !isWallCannon(target) && distance(ship.tile, target.tile) <= RIFLE_RANGE)

@@ -54,8 +54,12 @@ export const CANNON_HIT_CHANCE = 0.6
 /** Hull points each cannonball that hits knocks off (guess). */
 export const CANNON_DAMAGE = 2
 
-/** How close (tiles, counting steps) two ships must be for riflemen to shoot (guess). */
-export const RIFLE_RANGE = 2
+/**
+ * How close two ships must be for riflemen to shoot, counted in straight steps
+ * (up, down, left, right; a diagonal tile is 2 steps away). n: 1 = only right
+ * next to each other, sharing a side, never diagonally.
+ */
+export const RIFLE_RANGE = 1
 /** The chance each rifleman's shot kills one man on the other ship (n: 50%, configurable). */
 export const RIFLE_KILL_CHANCE = 0.5
 
