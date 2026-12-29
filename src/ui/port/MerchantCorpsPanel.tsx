@@ -100,8 +100,9 @@ function CargoInput({ kind, amount, most, onSet }: { kind: ResourceKind; amount:
 }
 
 /**
- * A tick box per ship in port, with its captain. A ship with no sailor aboard, or no captain
- * ready to sail (none, or away on a quest), can't sail, so its box is greyed out with why.
+ * A tick box per ship in port, with its captain. A ship with no sailor aboard, or whose hero
+ * captain is away on a quest, can't sail, so its box is greyed out with why. (A ship with no hero
+ * sails with the default captain.)
  */
 function ShipPicker({ state, picked, onToggle }: { state: GameState; picked: string[]; onToggle: (id: string) => void }) {
   const ships = state.port.ships
@@ -125,7 +126,8 @@ function ShipPicker({ state, picked, onToggle }: { state: GameState; picked: str
 /** Why a ship can't go on a trade trip, or null when it can. */
 function cantSailReason(state: GameState, ship: PortShip): string | null {
   if (ship.crew < SAILORS_TO_SAIL) return 'needs a sailor'
-  if (!captainCanSail(state, ship)) return ship.captain ? 'its captain is away on a quest' : 'needs a captain (Shipyard)'
+  // A ship with no hero sails with the default captain, so only a hero captain away can stop it.
+  if (!captainCanSail(state, ship)) return 'its captain is away on a quest'
   return null
 }
 

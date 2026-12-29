@@ -6,7 +6,6 @@
  */
 import { LOCAL_PLAYER } from '../../../core/actions'
 import type { NavalFightLetter } from '../../../mail/navalFightLetters'
-import { hasCaptain } from '../../../port/captains'
 import { findNavalFight, navalFightInBattle, type NavalFight } from '../../../port/navalFights'
 import { shipNames } from '../../../port/port'
 import { findTrip } from '../../../port/tradeTrips'
@@ -50,15 +49,15 @@ function SeaFightStakes({ fight, game }: { fight: NavalFight; game: Game }) {
   )
 }
 
-/** A raid on the port: the ships in port with a captain and the wall cannons defend, and losing gives the stockpile to the pirates. */
+/** A raid on the port: every ship in port and the wall cannons defend, and losing gives the stockpile to the pirates. */
 function RaidStakes({ game }: { game: Game }) {
   const { ships, wallCannons, stockpile } = game.state.port
-  // Only ships with a captain go out to fight a raid (see port/captains.ts); the rest stay in port.
-  const defenders = ships.filter(hasCaptain).length
+  // Every ship in port goes out to fight a raid (one with no hero has the default captain, see port/captains.ts).
+  const defenders = ships.length
   return (
     <>
       <p className="shop-detail">
-        Defending: {defenders} captained ships in port and {wallCannons} wall cannons.
+        Defending: {defenders} ships in port and {wallCannons} wall cannons.
       </p>
       <p className="shop-detail">
         Lose, and pirates take the port’s stockpile: <CarriedAmounts load={stockpile} />

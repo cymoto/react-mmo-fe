@@ -89,6 +89,25 @@ describe('attackUnit', () => {
   })
 })
 
+describe('attackUnit with a pistol and a sword (the default captain on deck)', () => {
+  const officer = { ...mira, kind: 'navy_captain', ability: { kind: 'pistolAndSword' as const, pistolRange: 2, pistolAttack: 5 } }
+
+  it('fires the pistol and swings the sword at an enemy next to him, then he has acted', () => {
+    const battle = makeTestBattle([officer, bram, { ...skeleton, tile: { x: 1, y: 0 }, hp: 40, maxHp: 40 }])
+    const after = attackUnit(battle, 'a1', 'e1', dice())
+    expect(after.scenes).toHaveLength(2)
+    expect(findUnit(after, 'a1')).toMatchObject({ acted: true })
+  })
+
+  it('reaches an enemy 2 tiles away with the pistol alone', () => {
+    const battle = makeTestBattle([officer, bram, { ...skeleton, tile: { x: 2, y: 0 } }])
+    expect(canAttack(officer, findUnit(battle, 'e1')!, battle.map)).toBe(true)
+    const after = attackUnit(battle, 'a1', 'e1', dice())
+    expect(after.scenes).toHaveLength(1)
+    expect(findUnit(after, 'e1')!.hp).toBeLessThan(12)
+  })
+})
+
 describe('attackUnit with the aiming game (ranged attacks)', () => {
   // Mira with a bow: reach 2, 1 arrow a shot. The skeleton 2 steps away; it never dodges (agility 0).
   const archer = { ...mira, attackRange: 2, ammo: { kind: 'arrows' as const, perAttack: 1 } }

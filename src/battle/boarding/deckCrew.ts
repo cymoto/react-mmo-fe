@@ -4,13 +4,15 @@
  *   its own small loadout (SAILOR_LOADOUT in src/config/boarding.ts),
  * - a hero captain: the hero's own battle unit, at full HP, built the same way as
  *   on a quest (see party/adventurerUnit.ts),
- * - the naval playground's stand-in captain (the playground has no heroes to assign).
+ * - the default captain: a naval officer who captains a ship with no hero assigned (and every
+ *   ship in the naval playground, which has no heroes). He's weaker than a hero and fights
+ *   with a sword and a pistol, both each turn, like the Pirate Captain (see pirateCaptain.ts).
  * The riflemen are garrison riflemen (see garrison/troops.ts).
  *
- * Like troops, the sailor and the stand-in captain are made by dressing them up as
+ * Like troops, the sailor and the default captain are made by dressing them up as
  * adventurers, so the armory's gear rules turn their gear into battle numbers.
  */
-import { PLAYGROUND_CAPTAIN_LOADOUT, SAILOR_LOADOUT } from '../../config/boarding'
+import { DEFAULT_CAPTAIN, PISTOL_RANGE, SAILOR_LOADOUT } from '../../config/boarding'
 import { heroMaxHp, type GearId } from '../../gear/gear'
 import type { Adventurer } from '../../heroes/adventurers'
 import { DEFAULT_HERO_LOOK } from '../../heroes/heroLook'
@@ -22,7 +24,7 @@ import type { BattleUnit, Outfit } from '../units'
 /** Where a unit stands until the boarding battle puts it on the deck. */
 const OFF_DECK: Tile = { x: 0, y: 0 }
 
-/** The level the sailor and the stand-in captain count as for their HP (they have no levels of their own). */
+/** The level the sailor and the default captain count as for their HP (they have no levels of their own). */
 const STAND_IN_LEVEL = 1
 
 /** A sailor of the player's crew ("sailor-2" is "Sailor 2"), with a wooden club, at full HP. */
@@ -38,10 +40,42 @@ export function heroCaptainUnit(hero: Adventurer): BattleUnit {
   return unitFromAdventurer(hero, heroMaxHp(hero), {}, OFF_DECK)
 }
 
-/** The naval playground's stand-in captain (chain mail and a short sword), with this id. */
+/**
+ * The default captain's unit kind. He has a whole sprite sheet of his own, like the Pirate Captain
+ * (public/art/sprites/enemies/navy_captain.png, drawn by scripts/sprites/enemies/navy-captain.mjs).
+ */
+export const DEFAULT_CAPTAIN_KIND = 'navy_captain'
+
+/** The id of the default captain of this ship ("s1" -> "default-captain-s1"), so each ship's is different. */
+export function defaultCaptainId(shipId: string): string {
+  return `default-captain-${shipId}`
+}
+
+/**
+ * The default captain of the ship with this id: a ship with no hero assigned sails with him
+ * (see DEFAULT_CAPTAIN in src/config/boarding.ts). A sword in hand, and the pistol-and-sword
+ * ability, so each turn he can fire his pistol and swing his sword (see pirateCaptain.ts).
+ * He stands off the deck until the battle places him.
+ */
+export function defaultCaptainUnit(shipId: string): BattleUnit {
+  return officerUnit(defaultCaptainId(shipId))
+}
+
+/** True for the default captain (not a hero): if he falls, nothing is lost. */
+export function isDefaultCaptain(unit: BattleUnit): boolean {
+  return unit.kind === DEFAULT_CAPTAIN_KIND
+}
+
+/** The naval playground's captain, with this id: every playground ship sails with the default captain. */
 export function playgroundCaptainUnit(id: string): BattleUnit {
-  const { name, stats, weapon, armor } = PLAYGROUND_CAPTAIN_LOADOUT
-  return standInUnit(standIn(id, name, stats, { weapon, armor }), OFF_DECK, 'captain', { armor, weapon })
+  return officerUnit(id)
+}
+
+/** The default captain's battle unit with this id. */
+function officerUnit(id: string): BattleUnit {
+  const { name, stats, weapon, pistolAttack } = DEFAULT_CAPTAIN
+  const unit = standInUnit(standIn(id, name, stats, { weapon, armor: null }), OFF_DECK, DEFAULT_CAPTAIN_KIND, { armor: null, weapon })
+  return { ...unit, ability: { kind: 'pistolAndSword', pistolRange: PISTOL_RANGE, pistolAttack } }
 }
 
 /** The number at the end of an id ("sailor-2" -> "2"), or "" when it has none. */
@@ -69,7 +103,7 @@ function standIn(id: string, name: string, stats: Stats, gear: { weapon: GearId 
     spells: [],
     // Only heroes are drawn with a look; standInUnit drops it again.
     look: DEFAULT_HERO_LOOK,
-    // They carry no items (the playground's stand-in captain included: the playground gets no potions).
+    // They carry no items (the default captain included: he brings no potions).
     items: {},
   }
 }

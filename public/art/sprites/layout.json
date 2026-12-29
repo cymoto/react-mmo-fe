@@ -16,6 +16,9 @@
   "enemyExtraRows": {
     "dragon": [
       "breathe"
+    ],
+    "navy_captain": [
+      "walk"
     ]
   },
   "hands": {
@@ -650,6 +653,7 @@
     "mounted_skeleton",
     "mounted_troll",
     "mounted_undead_knight",
+    "navy_captain",
     "necromancer",
     "pirate_captain",
     "poison_drake",

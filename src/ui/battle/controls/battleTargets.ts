@@ -8,7 +8,7 @@ import { aimTiles, canCastAt, hitTiles } from '../../../battle/magic/aimedSpells
 import { distance } from '../../../battle/grid'
 import { findUnit, livingUnits, type Battle } from '../../../battle/battleState'
 import { hitForecast, type HitForecast } from '../../../battle/attacks/forecast'
-import { shotTilesFrom } from '../../../battle/attacks/reach'
+import { furthestReach, shotTilesFrom } from '../../../battle/attacks/reach'
 import { needsAim } from '../../../battle/minigames/aimAttempt'
 import { sameTile, tileKey, type Tile } from '../../../battle/grid'
 import { canAttack, canCastOnUnit } from '../../../battle/turns/playerTurn'
@@ -56,7 +56,7 @@ export function targetIds(battle: Battle, mode: Mode, unit: BattleUnit | undefin
  */
 export function rangeTiles(battle: Battle, unit: BattleUnit, move: Move): Set<string> {
   if (move !== 'attack' && isAimed(move)) return keysOf(aimTiles(battle, unit, move))
-  const [closest, furthest] = move === 'attack' ? [unit.minAttackRange, unit.attackRange] : [isFriendlyMove(move) ? 0 : 1, SPELLS[move].range]
+  const [closest, furthest] = move === 'attack' ? [unit.minAttackRange, furthestReach(unit)] : [isFriendlyMove(move) ? 0 : 1, SPELLS[move].range]
   return keysOf(tilesBetween(battle, unit.tile, closest, furthest))
 }
 

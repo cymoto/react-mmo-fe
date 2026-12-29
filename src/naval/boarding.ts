@@ -13,11 +13,13 @@
  *   sides (n), battered: at most CAPTURED_MAX_RIFLEMEN of the boarders still standing stay
  *   aboard (only if it had a rifleman before), it keeps at most CAPTURED_MAX_CREW of its
  *   sailors still standing, and CAPTURED_HULL_SHARE of its hull (rounded up, at least 1).
- *   It has no captain now, and can't act this turn.
+ *   It can't act this turn. A ship the player takes sails on with the default captain (it has
+ *   no hero aboard); one the pirates take has their Pirate Captain.
  * - The defenders win (the boarders' captain falls): the boarders are lost, every
  *   rifleman who went over. The defenders keep everyone still standing.
  * Either way the men who fell on deck are gone. A hero captain who falls is only knocked
- * out: they stay their ship's captain (the deck battle's HP never touch the hero).
+ * out: they stay their ship's captain (the deck battle's HP never touch the hero). The default
+ * captain of a ship with no hero is only knocked out too: he's back for the next fight, at no cost.
  *
  * Boarding uses the riflemen, so it needs riflemen who haven't fired this turn, and it
  * ends the boarding ship's turn, even with moves left: its riflemen are over the side and

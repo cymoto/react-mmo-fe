@@ -2,6 +2,7 @@
  * Your turn in a battle. For each adventurer you can:
  * - walk to a tile in range (and take it back before acting),
  * - then attack an enemy in reach, cast a spell or miracle (or aim one at a tile), or wait.
+ *   (The default captain on a ship's deck fires his pistol and swings his sword in one attack.)
  *   Attacks with a bow, musket or mortar, and every spell and miracle, use
  *   up the party's supplies (see supplies.ts); without enough, they can't be used.
  * Acting greys the adventurer out until your next turn. Once everyone has
@@ -30,6 +31,7 @@ import { canAttack } from '../attacks/reach'
 import { judgeAim } from '../minigames/aimAttempt'
 import { judgeStrike } from '../minigames/strikeAttempt'
 import { strike } from '../attacks/strike'
+import { isPistolAndSword, pistolAndSwordAttack } from '../boarding/pirateCaptain'
 import { canAfford, paySupplies } from '../party/supplies'
 import type { BattleUnit } from '../units'
 import { counterAttack } from '../attacks/counterAttack'
@@ -89,10 +91,19 @@ export function attackUnit(battle: Battle, unitId: string, targetId: string, dic
   // The adventurer turns toward the enemy first, so they face it even if the shot misses.
   const turned = withFacingToward(unit, target.tile)
   const fired = replaceUnit(paySupplies(battle, turned, 'attack'), done(turned))
-  const after = shot.missed ? missedShot(fired, unit, target, shot.tree === true) : strike(fired, unit.id, target.id, dice, { power })
+  const after = shot.missed ? missedShot(fired, unit, target, shot.tree === true) : hit(fired, unit, target, dice, power)
   // An enemy with a counter attack hits back at a melee hit, if it's still standing (see counterAttack.ts).
   const countered = shot.missed ? after : counterAttack(after, unit.id, target.id, dice)
   return endTurnIfEveryoneActed(countered, dice)
+}
+
+/**
+ * The attack lands: a plain strike, or for the default captain (a pistol and a sword, see
+ * boarding/pirateCaptain.ts) a pistol shot and then a sword swing at the same enemy.
+ */
+function hit(battle: Battle, unit: BattleUnit, target: BattleUnit, dice: SeededDice, power: number): Battle {
+  if (isPistolAndSword(unit)) return pistolAndSwordAttack(battle, unit.id, target.id, dice, power)
+  return strike(battle, unit.id, target.id, dice, { power })
 }
 
 /** The shot went wide: nothing happens to the target, it's only logged. (The aiming card already showed the miss, so there's no fight scene.) */

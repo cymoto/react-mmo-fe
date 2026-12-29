@@ -7,7 +7,8 @@
  * - the boarders (the invaders) bring their riflemen and their captain,
  * - the defenders bring their riflemen, their crew (who fight only with wooden
  *   clubs) and their captain.
- * Every ship needs a captain: the player's are heroes (assigned at the Shipyard),
+ * Every ship has a captain: the player's are heroes (assigned at the Shipyard), or the
+ * default captain on a ship with no hero (DEFAULT_CAPTAIN below);
  * the pirates' is a Pirate Captain with a pistol and a sword who uses both each turn.
  * A side wins by beating the other side's captain, and the winner takes the ship.
  * Every pirate rifleman carries potions to heal the pirates next to them (and the player's
@@ -98,13 +99,18 @@ export const SAILOR_LOADOUT = {
 } as const
 
 /**
- * The stand-in captain the naval playground's ships get, since the playground has no
- * heroes to assign (guess: a sturdy swordsman in chain mail). The port's ships are
- * always captained by real heroes.
+ * The default captain (n: "make it so ships don't need a hero assigned"): a ship with no hero
+ * assigned at the Shipyard sails with this naval officer instead. He's weaker than a hero
+ * (guess: each stat a little below a fresh hero's, who rolls 1 to 6 for each, so about 3.5),
+ * and fights on deck like the Pirate Captain: a sword, and a pistol he fires in the same turn
+ * (see src/battle/boarding/pirateCaptain.ts). He wears no armor (his white and blue uniform is
+ * only a picture). If he falls on deck he's only knocked out: he's back for the next fight, at no cost.
+ * The naval playground's ships sail with him too (the playground has no heroes to assign).
  */
-export const PLAYGROUND_CAPTAIN_LOADOUT = {
+export const DEFAULT_CAPTAIN = {
   name: 'Captain',
   weapon: 'short-sword',
-  armor: 'chain-mail',
-  stats: { strength: 6, intelligence: 2, agility: 4, wisdom: 3, faith: 2, toughness: 6 },
+  stats: { strength: 4, intelligence: 2, agility: 3, wisdom: 3, faith: 2, toughness: 4 },
+  /** How hard his pistol hits (guess: a little below the Pirate Captain's PISTOL_ATTACK of 6). It reaches PISTOL_RANGE, like the pirate's. */
+  pistolAttack: 5,
 } as const

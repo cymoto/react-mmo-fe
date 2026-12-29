@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { withResult, type Battle } from '../../battle/battleState'
-import { playgroundCaptainUnit } from '../../battle/boarding/deckCrew'
+import { DEFAULT_CAPTAIN_KIND, defaultCaptainId, playgroundCaptainUnit } from '../../battle/boarding/deckCrew'
 import { DECK_SIZE } from '../../config/boarding'
 import { BOARDING_MAX_CHANCE, BOARDING_MIN_CHANCE, DEFAULT_SHIP_KIND } from '../../config/naval'
 import type { BattleCommand } from '../../core/battleCommands'
@@ -51,7 +51,7 @@ describe('boarding starts a fight on deck', () => {
     const deck = battle.boarding!.battle
     expect(deck.map.cols).toBe(DECK_SIZE[DEFAULT_SHIP_KIND.enemy])
     const party = deck.units.filter((unit) => unit.side === 'party')
-    expect(party.map((unit) => unit.kind)).toEqual(['captain', ...Array(6).fill('rifleman')])
+    expect(party.map((unit) => unit.kind)).toEqual([DEFAULT_CAPTAIN_KIND, ...Array(6).fill('rifleman')])
     const pirates = deck.units.filter((unit) => unit.side === 'enemy')
     expect(pirates.filter((unit) => unit.kind === 'pirate_rifleman')).toHaveLength(4)
     expect(pirates.filter((unit) => unit.kind === 'pirate_deckhand')).toHaveLength(5)
@@ -91,10 +91,11 @@ describe('boarding starts a fight on deck', () => {
 })
 
 describe('the boarders win (the enemy captain falls)', () => {
-  it('take the ship: it changes sides with 1 rifleman, at most 2 crew and half its hull, and no captain (n)', () => {
+  it('take the ship: it changes sides with 1 rifleman, at most 2 crew and half its hull, and the default captain (no hero)', () => {
     const battle = runBoardingCommand(boarded(), captainFalls('enemy'))
     expect(battle.boarding).toBeNull()
-    expect(findShip(battle, 'e1')).toMatchObject({ side: 'player', hull: 6, crew: 2, riflemen: 1, captain: null, done: true })
+    expect(findShip(battle, 'e1')).toMatchObject({ side: 'player', hull: 6, crew: 2, riflemen: 1, done: true })
+    expect(findShip(battle, 'e1')!.captain).toMatchObject({ id: defaultCaptainId('e1'), kind: DEFAULT_CAPTAIN_KIND })
     expect(findShip(battle, 'p1')).toMatchObject({ riflemen: 5, captain })
     expect(battle.events.at(0)).toMatchObject({ kind: 'boarding', outcome: 'taken' })
   })

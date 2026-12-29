@@ -59,7 +59,7 @@ export function tradeBlockedReason(state: GameState, cargo: Resources, shipIds: 
   if (cargoValue(cargo) === 0) return 'Pick some cargo'
   const ships = shipIds.map((id) => findPortShip(state.port, id))
   if (ships.some((ship) => !ship || ship.crew < SAILORS_TO_SAIL)) return 'Each ship needs a sailor aboard'
-  if (ships.some((ship) => ship && !captainCanSail(state, ship))) return 'Each ship needs a captain (not away on a quest)'
+  if (ships.some((ship) => ship && !captainCanSail(state, ship))) return 'A ship’s captain is away on a quest'
   return kingdomHas(state, cargo) ? null : 'The kingdom hasn’t that much'
 }
 

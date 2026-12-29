@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { makeTestAdventurer } from '../../../heroes/tests/testAdventurer'
 import { makeTestUnit } from '../../tests/testUnit'
 import { enemyInfo, structureInfo, troopInfo, unitInfo } from '../unitInfo'
+import { defaultCaptainUnit } from '../../boarding/deckCrew'
 import { structureUnit } from '../../board/structures'
 import { troopUnit } from '../../garrison/troops'
 
@@ -121,6 +122,13 @@ describe('troopInfo', () => {
     expect(info.stats.find((line) => line.label === 'Faith')?.value).toBe('6')
     expect(info.battle.find((line) => line.label === 'HP')?.value).toBe(`${priest.hp} / ${priest.maxHp}`)
     expect(info.spells.map((spell) => spell.id)).toEqual(['heal', 'barrier'])
+  })
+
+  it('shows the default captain too: his sword, battle numbers and his pistol and sword', () => {
+    const info = troopInfo(defaultCaptainUnit('s1'))!
+    expect(info).toMatchObject({ name: 'Captain', level: null, armor: null })
+    expect(info.weapon?.id).toBe('short-sword')
+    expect(info.ability).toMatch(/^Pistol and sword/)
   })
 
   it('is null for anyone who is not a troop', () => {

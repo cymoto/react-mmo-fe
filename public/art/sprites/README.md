@@ -131,6 +131,7 @@ row (48 pixels) taller for each, and `layout.json` lists them under `enemyExtraR
 | Enemy | Sheet size | Extra row | What it shows |
 | --- | --- | --- | --- |
 | `dragon` (Naeruhn, the dragon boss) | 192 x 144 | 3: `breathe` (96 to 143) | Rearing back, then fire pouring from its jaws. Its `attack` row is its claws. |
+| `navy_captain` (your default captain, not an enemy) | 192 x 144 | 3: `walk` (96 to 143) | Walking with the pistol at the hip. He's on your side, so the board plays a walk row while you move him. |
 
 ### Which way they face
 
@@ -402,6 +403,7 @@ The same list is in [`layout.json`](layout.json) under `"weapons"` (`row` and `r
 | `mounted_troll.png` |
 | `mounted_undead_knight.png` |
 | `necromancer.png` |
+| `navy_captain.png` (not an enemy: your default captain, who captains a ship with no hero in boarding battles: a blue officer's coat with gold epaulettes, a white cross-belt and white breeches, a black bicorne with a white cockade, a straight sword in the front hand and a pistol in the back hand; its attack row fires the pistol, then swings the sword, and it has a 3rd `walk` row. Drawn facing left like the enemies; the board flips it) |
 | `pirate_captain.png` (the pirates' captain in boarding battles: a navy coat and tricorn, a cutlass in the front hand and a pistol in the back hand; its attack row fires the pistol, then swings the cutlass) |
 | `poison_drake.png` |
 | `powder_keg.png` |

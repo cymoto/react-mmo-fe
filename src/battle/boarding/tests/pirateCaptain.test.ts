@@ -9,7 +9,7 @@ import { SeededDice } from '../../../core/random'
 import { findUnit } from '../../battleState'
 import { makeTestBattle } from '../../tests/testBattle'
 import { makeTestUnit } from '../../tests/testUnit'
-import { isPistolAndSword, pistolAndSwordTurn } from '../pirateCaptain'
+import { isPistolAndSword, pistolAndSwordAttack, pistolAndSwordTurn } from '../pirateCaptain'
 
 /** Dice that never dodge (every roll is high enough to hit, see combat.ts) but always roll the same. */
 const dice = () => new SeededDice(7)
@@ -56,5 +56,53 @@ describe('the Pirate Captain', () => {
     expect(shot.scenes).toHaveLength(1)
     const nobody = makeTestBattle([captainAt(0, 0), hero('far', 7, 5)])
     expect(pistolAndSwordTurn(nobody, 'pirate-captain', null, dice(), false)).toBe(nobody)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// The player's default captain: the same two weapons, but the player picks who he attacks.
+// ---------------------------------------------------------------------------
+
+const officerAt = (x: number, y: number) =>
+  makeTestUnit({
+    id: 'officer',
+    name: 'Captain',
+    side: 'party',
+    kind: 'navy_captain',
+    tile: { x, y },
+    attack: 4,
+    agility: 0,
+    ability: { kind: 'pistolAndSword', pistolRange: PISTOL_RANGE, pistolAttack: 5 },
+  })
+const pirate = (id: string, x: number, y: number) => makeTestUnit({ id, name: id, side: 'enemy', tile: { x, y }, hp: 40, maxHp: 40, agility: 0, noDodge: true })
+
+describe('the default captain’s attack (pistol and sword, at the enemy the player picked)', () => {
+  it('shoots and then strikes an enemy next to him: two scenes, both at that enemy', () => {
+    const battle = makeTestBattle([officerAt(3, 3), pirate('p1', 4, 3), pirate('p2', 3, 4)])
+    const after = pistolAndSwordAttack(battle, 'officer', 'p1', dice())
+    expect(after.scenes).toHaveLength(2)
+    expect(after.scenes.every((scene) => scene.actorId === 'officer' && scene.results[0].unitId === 'p1')).toBe(true)
+    expect(findUnit(after, 'p2')!.hp).toBe(40)
+    expect(findUnit(after, 'officer')).toMatchObject({ attack: 4, attackRange: 1 })
+  })
+
+  it('only fires the pistol at an enemy 2 tiles away (the sword can’t reach)', () => {
+    const battle = makeTestBattle([officerAt(3, 3), pirate('far', 5, 3), pirate('near', 3, 4)])
+    const after = pistolAndSwordAttack(battle, 'officer', 'far', dice())
+    expect(after.scenes).toHaveLength(1)
+    expect(findUnit(after, 'far')!.hp).toBeLessThan(40)
+    expect(findUnit(after, 'near')!.hp).toBe(40)
+  })
+
+  it('the strike game’s power only changes the sword', () => {
+    const battle = makeTestBattle([officerAt(3, 3), pirate('p1', 4, 3)])
+    const plain = findUnit(pistolAndSwordAttack(battle, 'officer', 'p1', dice(), 1), 'p1')!.hp
+    const strong = findUnit(pistolAndSwordAttack(battle, 'officer', 'p1', dice(), 2), 'p1')!.hp
+    expect(strong).toBeLessThan(plain)
+  })
+
+  it('does nothing to an enemy out of the pistol’s reach', () => {
+    const battle = makeTestBattle([officerAt(0, 0), pirate('far', 6, 0)])
+    expect(pistolAndSwordAttack(battle, 'officer', 'far', dice())).toBe(battle)
   })
 })

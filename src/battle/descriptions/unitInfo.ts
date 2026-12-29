@@ -23,6 +23,7 @@ import { currentMoveRange } from '../statusEffects/haste'
 import type { SpellId } from '../magic/spells'
 import { behaviourLines } from '../ai/brain'
 import { troopAsAdventurer, troopKindOf } from '../garrison/troops'
+import { isDefaultCaptain } from '../boarding/deckCrew'
 import type { BattleUnit, StructureKind } from '../units'
 
 /** One worn item: its id (the screen uses it to find the picture), name and what it does. */
@@ -100,12 +101,28 @@ export function enemyInfo(unit: BattleUnit): UnitInfo {
 /**
  * Everything the popup shows for a garrison troop: like an adventurer's, from
  * its gear and stats (see troops.ts), but with no level (troops have none of
- * their own; their garrison's level is already in their numbers). Null for anyone who isn't a troop.
+ * their own; their garrison's level is already in their numbers). The default captain of a ship
+ * with no hero gets one too (see defaultCaptainInfo). Null for anyone else who isn't a troop.
  */
 export function troopInfo(unit: BattleUnit): UnitInfo | null {
+  if (isDefaultCaptain(unit)) return defaultCaptainInfo(unit)
   const kind = troopKindOf(unit.id)
   if (!kind) return null
   return { ...unitInfo(troopAsAdventurer(kind, unit.id), unit), level: null }
+}
+
+/** What the popup shows for the default captain on a ship's deck: his sword, his battle numbers and his pistol and sword. */
+function defaultCaptainInfo(unit: BattleUnit): UnitInfo {
+  return {
+    name: unit.name,
+    level: null,
+    weapon: gearLine(unit.weapon),
+    armor: null,
+    stats: [],
+    battle: battleLines(unit),
+    spells: [],
+    ability: unit.ability ? describeAbility(unit.ability) : null,
+  }
 }
 
 /** What each structure is for, in a sentence for the popup. */

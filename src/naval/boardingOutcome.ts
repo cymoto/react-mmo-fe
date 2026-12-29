@@ -6,6 +6,7 @@
  */
 import type { Battle } from '../battle/battleState'
 import { fallenOnDeck, placedOnDeck } from '../battle/boarding/boardingSetup'
+import { defaultCaptainUnit } from '../battle/boarding/deckCrew'
 import type { Side } from '../battle/units'
 import { CAPTURED_HULL_SHARE, CAPTURED_MAX_CREW, CAPTURED_MAX_RIFLEMEN } from '../config/naval'
 import { findShip, withEvent, withLog, withResultChecked, withShip, type NavalBattle } from './navalBattle'
@@ -63,9 +64,19 @@ function taken(battle: NavalBattle, boarder: Ship, target: Ship, deck: Battle): 
   const hull = hullLeftAfterBoarding(target)
   let next = withShip(battle, { ...boarder, riflemen: boardersStanding - prizeCrew })
   // It keeps its kind (written down, so an old ship without one doesn't take its new side's default).
-  next = withShip(next, { ...target, kind: kindOf(target), side: boarder.side, riflemen: prizeCrew, crew, hull, captain: null, done: true })
+  const captain = prizeCaptain(boarder.side, target)
+  next = withShip(next, { ...target, kind: kindOf(target), side: boarder.side, riflemen: prizeCrew, crew, hull, captain, done: true })
   const aboard = `${riflemenCount(prizeCrew)} and ${countOf(crew, 'sailor', 'sailors')} are left aboard, hull down to ${hull}.`
   return withLog(next, `${boarder.name} takes ${target.name}! ${aboard}`)
+}
+
+/**
+ * Who captains a ship once it's taken: a ship the player takes has no hero aboard, so it sails
+ * with the default captain (see deckCrew.ts); the pirates always have their Pirate Captain, so
+ * a ship they take keeps none of its own (and its hero, if it had one, is freed).
+ */
+function prizeCaptain(newSide: Ship['side'], target: Ship): Ship['captain'] {
+  return newSide === 'player' ? defaultCaptainUnit(target.id) : null
 }
 
 /**

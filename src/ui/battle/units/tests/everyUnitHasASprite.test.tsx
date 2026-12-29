@@ -173,7 +173,7 @@ function garrisonBattles(): BattleCase[] {
 /**
  * Boarding battles (a fight on a ship's deck): on every kind of ship's deck, the player's side with
  * a hero captain, riflemen and sailors, and the pirates with their captain, riflemen and deckhands.
- * Also one with the naval playground's stand-in captain.
+ * Also one with the default captain (a ship with no hero, and every ship in the naval playground).
  */
 function boardingBattles(): BattleCase[] {
   const [hero] = partyOf(1)
@@ -184,7 +184,7 @@ function boardingBattles(): BattleCase[] {
     adventurers: [hero],
   }))
   const playground = createBoardingBattle({ deck: 'escort', playerBoards: true, player: { ...crews, captain: playgroundCaptainUnit('captain-p1') }, pirates: crews })
-  return [...onEveryDeck, { name: 'boarding battle with the playground captain', battle: playground, adventurers: [] }]
+  return [...onEveryDeck, { name: 'boarding battle with the default captain', battle: playground, adventurers: [] }]
 }
 
 /** The playground's maps. */

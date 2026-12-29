@@ -63,6 +63,7 @@ When a ship boards another, the fight on deck is a grid battle, not drawn from t
 deck and mast tiles are `public/art/tiles/deck.svg` and `mast.svg` (letter grids in
 `scripts/gear-art/tiles.mjs`, drawn by `scripts/draw-gear-art.mjs`), and its people are sprite
 sheets in `public/art/sprites/` (the Pirate Captain's own sheet, `scripts/sprites/enemies/pirate-captain.mjs`;
+your default captain's own sheet, a naval officer in white and blue, `scripts/sprites/enemies/navy-captain.mjs`;
 the pirate riflemen and deckhands in their own armor layers, `scripts/sprites/armor/pirate-*.mjs`).
 The boarding banner over the sea (`src/ui/naval/playback/BoardingBanner.tsx`) says when a boarding starts
 and how it ended.

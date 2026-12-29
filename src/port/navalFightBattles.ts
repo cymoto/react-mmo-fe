@@ -11,8 +11,8 @@
  * - navalFightCommand runs one of the player's orders on the battle (naval/commands.ts).
  * - boardingFightCommand runs a grid battle command on the fight on deck while a ship
  *   is boarded (naval/boardingBattle.ts); when the deck fight is over the sea battle goes on.
- * - Only the port's ships with a captain go out to fight a raid (the rest stay in port),
- *   and each ship's captain hero comes along as their battle unit (see captains.ts).
+ * - Every ship in port goes out to fight a raid, and each ship's captain comes along as their
+ *   battle unit: its hero, or the default captain on a ship with no hero (see captains.ts).
  * - When the battle is won or lost, finishNavalFight (navalFightOutcome.ts) works out
  *   what happens to the ships, the trip or the port.
  */
@@ -25,7 +25,7 @@ import { runBoardingCommand } from '../naval/boardingBattle'
 import { runNavalCommand } from '../naval/commands'
 import { createPortRaidBattle, createSeaFightBattle } from '../naval/fleetBattles'
 import type { NavalBattle } from '../naval/navalBattle'
-import { hasCaptain, withCaptainUnits } from './captains'
+import { withCaptainUnits } from './captains'
 import { finishNavalFight } from './navalFightOutcome'
 import { findNavalFight, navalFightInBattle, replaceNavalFight, type NavalFight } from './navalFights'
 import { withPort } from './port'
@@ -50,16 +50,16 @@ function startSeaFight(state: GameState, fight: NavalFight): GameState {
 }
 
 /**
- * A port raid's battle: every ship in port with a captain, and the wall cannons, against the pirates.
- * Ships with no captain stay in port, out of it. With no defense at all, the raid is lost at once.
+ * A port raid's battle: every ship in port (a ship with no hero brings the default captain),
+ * and the wall cannons, against the pirates. With no defense at all, the raid is lost at once.
  */
 function startPortRaid(state: GameState, fight: NavalFight): GameState {
   const port = state.port
-  const defenders = port.ships.filter(hasCaptain)
+  const defenders = port.ships
   if (!hasDefense(defenders, port.wallCannons)) return finishNavalFight(state, fight, 'lost')
   const battle = createPortRaidBattle(withCaptainUnits(state, defenders), port.wallCannons, fight.pirates, fight.seed)
   const fighting = { ...fight, ships: defenders, wallCannons: port.wallCannons, battle }
-  return withFight(withPort(state, { ...port, ships: port.ships.filter((ship) => !hasCaptain(ship)) }), fighting)
+  return withFight(withPort(state, { ...port, ships: [] }), fighting)
 }
 
 /** The state with this fight swapped for its changed copy. */
