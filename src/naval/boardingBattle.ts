@@ -13,7 +13,7 @@
  */
 import type { BattleCommand } from '../core/battleCommands'
 import { SeededDice } from '../core/random'
-import { finishBoarding } from './boarding'
+import { finishBoarding } from './boardingOutcome'
 import type { NavalBattle } from './navalBattle'
 import { continueEnemyTurn } from './turns'
 
