@@ -9,9 +9,9 @@ import type { Adventurer } from '../../../heroes/adventurers'
 import { classNames } from '../../shared/classNames'
 import { HeroPortrait } from '../../shared/HeroPortrait'
 import { NumberRow } from './NumberSteppers'
+import { bossChoices } from './playgroundSetup'
 import {
   armorChoices,
-  bossChoices,
   defaultHeroDraft,
   heroLabel,
   madeUpHero,
@@ -24,7 +24,7 @@ import {
   withSpellToggled,
   type Choice,
   type HeroDraft,
-} from './playgroundSetup'
+} from './heroDrafts'
 
 /**
  * "Make a hero": pick a weapon, armor, one stat level for all six stats and any spells
