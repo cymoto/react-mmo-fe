@@ -13,6 +13,7 @@ import { raiseThralls, summonTiles } from '../summon'
 import { enemyUnit } from '../../enemies/enemyUnits'
 import { makeTestBattle } from '../../tests/testBattle'
 import { makeTestUnit } from '../../tests/testUnit'
+import { recordWalk } from '../../scenes/enemyWalks'
 
 const RAISE: EnemyAbility = { kind: 'summon', summons: 'thrall', perTurn: 2, maxLiving: 6, reach: 2 }
 
@@ -58,6 +59,11 @@ describe('raiseThralls', () => {
     }
     expect(new Set(raised.map((thrall) => tileKey(thrall.tile))).size).toBe(2)
     expect(after.log).toContain('Lich of Ehramast raises 2 thralls from the ground!')
+  })
+
+  it("marks each thrall to show only once the lich's walk and the scenes before the raise have played", () => {
+    const walked = recordWalk(makeTestBattle([lichAt(4, 3), hero('a1', 0, 0)], { nextSceneId: 3 }), 'boss', [{ x: 5, y: 3 }, { x: 4, y: 3 }], 'left')
+    for (const thrall of thralls(raiseThralls(walked, 'boss'))) expect(thrall.appearsAfter).toEqual({ walk: 1, scene: 2 })
   })
 
   it('gives every thrall its own id, even after earlier ones fell', () => {

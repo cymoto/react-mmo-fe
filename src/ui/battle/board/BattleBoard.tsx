@@ -11,7 +11,8 @@
  * unitLook.ts; the units themselves are drawn by UnitOnBoard.tsx and the fight
  * cards over the board by FightCards.tsx.
  *
- * After you end your turn, the enemy turn plays back on the board (usePlayback.ts): each enemy
+ * After you end your turn, the enemy turn plays back on the board (usePlayback.ts, run by
+ * BattleView.tsx and handed in as `playback`, since the turn bar needs it too): each enemy
  * walks tile by tile, then its attack's card shows, one enemy after another. While an enemy
  * walks, an invisible cover over the board keeps clicks off it (like a card would).
  *
@@ -28,14 +29,13 @@ import { allTiles, tileClass } from './boardLook'
 import { unitBox } from './unitLook'
 import { PathArrow } from './PathArrow'
 import { FightCards } from '../fightCard/FightCards'
-import { usePlayback } from './usePlayback'
+import type { Playback } from './usePlayback'
 import type { BattleControls } from '../controls/useBattleControls'
 import { BoardUnits } from './UnitOnBoard'
 
-export const BattleBoard = ({ battle, controls }: { battle: Battle; controls: BattleControls }) => {
+export const BattleBoard = ({ battle, controls, playback }: { battle: Battle; controls: BattleControls; playback: Playback }) => {
   const { cols, rows } = battle.map
   // The fight scene or enemy walk playing now, if any (the keys wait for them too).
-  const playback = usePlayback(battle)
   const { scene } = playback
   const enemyWalking = playback.walk !== null
   const keysBlocked = scene !== null || enemyWalking || isCardUp(battle, controls)

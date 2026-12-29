@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { makeTestBattle } from '../../tests/testBattle'
-import { recordWalk, walksOf, WALKS_KEPT } from '../enemyWalks'
+import { playMarkNow, recordWalk, walksOf, WALKS_KEPT } from '../enemyWalks'
 
 const path = [{ x: 3, y: 0 }, { x: 2, y: 0 }, { x: 1, y: 0 }]
 
@@ -32,5 +32,16 @@ describe('recordWalk', () => {
 
   it('reads a battle saved before walks were written down as having none', () => {
     expect(walksOf(makeTestBattle([]))).toEqual([])
+  })
+})
+
+describe('playMarkNow', () => {
+  it('notes the newest walk and the newest scene written down so far', () => {
+    const walked = recordWalk(makeTestBattle([], { nextSceneId: 4 }), 'e1', path, 'left')
+    expect(playMarkNow(walked)).toEqual({ walk: 1, scene: 3 })
+  })
+
+  it('is 0 and 0 before anything was written down', () => {
+    expect(playMarkNow(makeTestBattle([], { nextSceneId: 1 }))).toEqual({ walk: 0, scene: 0 })
   })
 })

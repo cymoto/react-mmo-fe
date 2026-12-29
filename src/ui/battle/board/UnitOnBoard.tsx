@@ -4,6 +4,7 @@
  * HP / MP / Divinity bars on top. Which classes each gets is worked out in unitLook.ts.
  * While the enemy turn plays back, each enemy is drawn where the playback has got to
  * (see playback.ts): where it started until its walk plays, then tile by tile along it.
+ * A thrall the lich raised isn't drawn until the lich's walk has played (see hasAppeared).
  */
 import type { Battle } from '../../../battle/battleState'
 import type { BattleUnit } from '../../../battle/units'
@@ -17,15 +18,16 @@ import { PoisonMark } from './PoisonMark'
 import { SlowMark } from './SlowMark'
 import { UnitBars } from './UnitBars'
 import { partyIndexOf, unitBox, unitClasses, unitsOnBoard } from './unitLook'
-import { unitAsPlayedBack } from './playback'
+import { hasAppeared, unitAsPlayedBack } from './playback'
 import type { Playback } from './usePlayback'
 
-/** Everyone standing on the board, plus fallen allies lying where they fell. */
+/** Everyone standing on the board, plus fallen allies lying where they fell (but not a thrall still to rise in the playback). */
 export const BoardUnits = ({ battle, controls, playback }: { battle: Battle; controls: BattleControls; playback: Playback }) => {
   const walkerId = playback.walk?.walk.unitId
+  const shownNow = unitsOnBoard(battle).filter((unit) => hasAppeared(playback.shown, unit))
   return (
     <>
-      {unitsOnBoard(battle).map((unit) => (
+      {shownNow.map((unit) => (
         <UnitOnBoard key={unit.id} unit={unitAsPlayedBack(battle, playback.shown, playback.walk, unit)} battle={battle} controls={controls} walking={unit.id === walkerId} />
       ))}
     </>

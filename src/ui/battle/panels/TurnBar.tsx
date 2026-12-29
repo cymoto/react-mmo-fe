@@ -4,9 +4,10 @@ import type { BattleControls } from '../controls/useBattleControls'
 
 /**
  * The turn number and the keys, the enemies' turn order, Back (for a touch screen, which has no
- * Escape or right-click) and End turn (greyed out mid-walk, while a parry waits, or while a spell is being cast).
+ * Escape or right-click) and End turn (greyed out mid-walk, while a parry waits, while a spell is
+ * being cast, or while the enemy turn is still playing back: `playingBack`, see usePlayback.ts).
  */
-export const TurnBar = ({ battle, controls }: { battle: Battle; controls: BattleControls }) => {
+export const TurnBar = ({ battle, controls, playingBack }: { battle: Battle; controls: BattleControls; playingBack: boolean }) => {
   return (
     <div className="button-row">
       <span className="shop-detail" data-testid="battle-turn" data-turn={battle.turn}>
@@ -21,7 +22,7 @@ export const TurnBar = ({ battle, controls }: { battle: Battle; controls: Battle
         className="buy-button"
         data-testid="end-turn"
         onClick={controls.endTurn}
-        disabled={controls.mode.kind === 'walking' || battle.parry !== null || controls.casting !== null || controls.shot !== null || controls.strike !== null}
+        disabled={playingBack || controls.mode.kind === 'walking' || battle.parry !== null || controls.casting !== null || controls.shot !== null || controls.strike !== null}
       >
         End turn
       </button>
