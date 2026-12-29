@@ -25,7 +25,7 @@
  * can't be boarded.
  *
  * boardingChance is only the pirates' AI's rough guess at its odds (more riflemen than the
- * defenders: better odds), to decide whether to board at all (see enemyTurn.ts).
+ * defenders: better odds), to decide whether to board at all (see enemyTargets.ts).
  */
 import { distance } from '../battle/grid'
 import type { Battle } from '../battle/battleState'
