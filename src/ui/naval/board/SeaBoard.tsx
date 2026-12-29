@@ -14,8 +14,11 @@
  * pirate Raider...). At a port raid the far-left column is the port's beach
  * wall: stone wall tiles, with the wall cannons standing on some of them, and a
  * broken cannon where one was knocked out.
- * The gold arrow (the same one as on the battle grid) shows the course the
- * picked ship will sail; it follows the mouse through onHover.
+ * The course arrow shows the course the picked ship will sail; it follows the mouse
+ * through onHover. Each step is green, yellow or red by how much of the ship's moves it
+ * uses (CourseArrow.tsx), and the tiles its broadsides would reach from the arrow's end
+ * turn red (laid over the teal where the ship could also sail), the way the land battles
+ * show a bow's range while an archer picks where to walk (see naval/courseLook.ts).
  *
  * `children` are drawn over the whole board (the cannon shots and the rifle
  * card), in a layer the same size as the board.
@@ -23,13 +26,14 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { everyTile, sameTile, tileKey, type Tile } from '../../../battle/grid'
 import { inBroadside } from '../../../naval/cannons'
-import { shipAt, type NavalBattle } from '../../../naval/navalBattle'
+import { courseCannonReach, courseStepColours } from '../../../naval/courseLook'
+import { findShip, shipAt, type NavalBattle } from '../../../naval/navalBattle'
 import { isBeach } from '../../../naval/sea'
 import { isWallCannon } from '../../../naval/shipKinds'
 import { hasAnythingLeft, shipOptions } from '../../../naval/shipOptions'
 import type { Broadside, Ship } from '../../../naval/ships'
-import { PathArrow } from '../../battle/board/PathArrow'
 import { classNames } from '../../shared/classNames'
+import { CourseArrow } from './CourseArrow'
 import { NavalArt } from './NavalArt'
 import { NAVAL_ART, shipPicture } from './navalArt'
 
@@ -40,7 +44,7 @@ interface SeaBoardProps {
   targets: Ship[]
   /** The broadside being aimed, to shade the tiles it reaches. */
   band: { ship: Ship; side: Broadside } | null
-  /** The gold arrow's tiles, starting on the picked ship's tile (fewer than 2 tiles: nothing drawn). */
+  /** The course arrow's tiles, starting on the picked ship's tile (fewer than 2 tiles: nothing drawn). */
   arrow: Tile[]
   onTile: (tile: Tile) => void
   /** The mouse moved onto a tile (or the keyboard focused it), so the arrow can follow. */
@@ -55,6 +59,8 @@ export const SeaBoard = ({ battle, selectedId, reachable, targets, band, arrow, 
   // everyTile wants a land map's shape; the sea has the same cols and rows, and no terrain lists.
   const tiles = everyTile({ cols: sea.cols, rows: sea.rows, walls: [], lakes: [], forests: [] })
   const reachableKeys = new Set(reachable.map(tileKey))
+  const steering = selectedId ? findShip(battle, selectedId) : undefined
+  const cannonKeys = new Set(steering ? courseCannonReach(battle, steering, arrow).map(tileKey) : [])
   return (
     // The outer box scrolls sideways when the board is wider than the screen (see naval.css).
     // --sea-cols is set on the outer box too, so it can leave room over the top row for its ships' masts (see naval.css).
@@ -73,7 +79,7 @@ export const SeaBoard = ({ battle, selectedId, reachable, targets, band, arrow, 
                 'naval-tile',
                 rock && 'naval-rock',
                 beach && 'naval-beach',
-                reachableKeys.has(tileKey(tile)) && 'naval-tile-reachable',
+                reachTileClass(reachableKeys.has(tileKey(tile)), cannonKeys.has(tileKey(tile))),
                 band && inBroadside(band.ship, band.side, tile) && 'naval-tile-band',
                 ship && targets.includes(ship) && 'naval-tile-target',
                 ship && ship.id === selectedId && 'naval-tile-selected',
@@ -94,11 +100,20 @@ export const SeaBoard = ({ battle, selectedId, reachable, targets, band, arrow, 
             </button>
           )
         })}
-        <PathArrow path={arrow} cols={sea.cols} rows={sea.rows} />
+        <CourseArrow path={arrow} colours={steering ? courseStepColours(steering, arrow) : []} cols={sea.cols} rows={sea.rows} />
         <div className="naval-overlay">{children}</div>
       </div>
     </div>
   )
+}
+
+/**
+ * The class for a tile the picked ship could sail to (teal), that its broadsides would reach
+ * from the arrow's end (red), or both (red laid over teal). Null for neither.
+ */
+const reachTileClass = (canSailThere: boolean, inCannonReach: boolean): string | null => {
+  if (inCannonReach) return canSailThere ? 'naval-tile-reach-cannon' : 'naval-tile-cannon'
+  return canSailThere ? 'naval-tile-reachable' : null
 }
 
 /**
