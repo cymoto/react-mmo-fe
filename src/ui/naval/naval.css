@@ -195,6 +195,10 @@
 .naval-orders { display: flex; flex-direction: column; gap: 6px; }
 .naval-orders .small-button { text-align: left; }
 .naval-setup-ship { flex-wrap: wrap; gap: 8px; }
+/* A ship row's name column is narrower than the other playground rows, so the riflemen and crew pickers fit beside the type. */
+.naval-setup-ship .playground-name { min-width: 6em; }
+/* Riflemen and crew stay together on one line (the row may still wrap before them on a narrow screen). */
+.naval-setup-counts { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 
 .naval-log { margin: 0; padding: 8px 8px 8px 28px; max-height: 180px; overflow-y: auto; border: 1px solid var(--edge); border-radius: 6px; font-size: 14px; color: var(--soft); }
 .naval-log li:first-child { color: var(--ink); }

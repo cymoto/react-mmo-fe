@@ -75,10 +75,13 @@ function ShipRow({ side, name, plan, onSet }: ShipRowProps) {
     <li className="playground-row naval-setup-ship">
       <span className="playground-name">{name}</span>
       <ShipKindPicker side={side} label={`${name}: type`} value={planKind(plan, side)} onPick={(kind) => onSet({ ...plan, kind })} />
-      <span className="shop-detail">Riflemen</span>
-      <NavalStepper value={plan.riflemen} min={0} max={limits.riflemen} label={`${name}: riflemen`} onSet={(riflemen) => onSet({ ...plan, riflemen })} />
-      <span className="shop-detail">Crew</span>
-      <NavalStepper value={plan.crew} min={0} max={limits.crew} label={`${name}: crew`} onSet={(crew) => onSet({ ...plan, crew })} />
+      {/* The two steppers sit in one group that never wraps, so riflemen and crew stay side by side on one line. */}
+      <span className="naval-setup-counts">
+        <span className="shop-detail">Riflemen</span>
+        <NavalStepper value={plan.riflemen} min={0} max={limits.riflemen} label={`${name}: riflemen`} onSet={(riflemen) => onSet({ ...plan, riflemen })} />
+        <span className="shop-detail">Crew</span>
+        <NavalStepper value={plan.crew} min={0} max={limits.crew} label={`${name}: crew`} onSet={(crew) => onSet({ ...plan, crew })} />
+      </span>
     </li>
   )
 }

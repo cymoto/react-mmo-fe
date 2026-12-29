@@ -8,7 +8,7 @@
  * a sea with a few rocks, the player's ships down the left edge facing right,
  * the enemy's down the right edge facing left.
  *
- * The playground has no heroes, so each of the player's ships gets a stand-in captain
+ * The playground has no heroes, so each of the player's ships gets a default captain
  * (see playgroundCaptainUnit in src/battle/boarding/deckCrew.ts), who fights on deck when
  * it boards or is boarded. The enemy's ships have the Pirate Captain, like every pirate ship.
  */
