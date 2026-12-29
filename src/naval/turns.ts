@@ -1,7 +1,7 @@
 /**
  * Turns: the player gives each of their ships its orders (sailing, firing and
  * sailing again, in any order, until it runs out or the player says it's
- * done), then presses End turn. The enemy ships then take their turn (enemyTurn.ts), and a new player
+ * done), then presses End turn (the sea battle screen presses it by itself once every ship is done, allShipsDone in shipOptions.ts). The enemy ships then take their turn (enemyTurn.ts), and a new player
  * turn starts. At the start of each side's turn that side's ships get their
  * moves and shots back, and every ship's riflemen can fire again (they fire
  * once a turn, and shooting back counts, n).

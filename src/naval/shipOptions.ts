@@ -7,7 +7,7 @@
 import { boardingChance, boardingTargets } from './boarding'
 import { broadsideTargets } from './cannons'
 import { canSail } from './movement'
-import type { NavalBattle } from './navalBattle'
+import { shipsOf, type NavalBattle } from './navalBattle'
 import { rifleTargets } from './rifles'
 import type { Ship } from './ships'
 
@@ -39,4 +39,16 @@ export function shipOptions(battle: NavalBattle, ship: Ship): ShipOptions {
 /** True if the ship has anything left to do this turn. */
 export function hasAnythingLeft(options: ShipOptions): boolean {
   return options.canMove || options.port.length + options.starboard.length + options.rifles.length + options.board.length > 0
+}
+
+/**
+ * True when every one of the player's ships has finished its turn: it's done (it waited,
+ * boarded or was just taken) or has nothing left it can do. The sea battle screen then ends
+ * the turn by itself, as if End turn were pressed (n). False once the battle is over, while a
+ * fight on deck is on, or with no player ships left, since there's no turn to end then.
+ */
+export const allShipsDone = (battle: NavalBattle): boolean => {
+  if (battle.result || battle.boarding) return false
+  const mine = shipsOf(battle, 'player')
+  return mine.length > 0 && mine.every((ship) => !hasAnythingLeft(shipOptions(battle, ship)))
 }

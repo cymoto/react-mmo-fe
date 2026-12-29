@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { hasAnythingLeft, shipOptions } from '../shipOptions'
+import type { Boarding } from '../boarding'
+import { allShipsDone, hasAnythingLeft, shipOptions } from '../shipOptions'
 import { makeTestBattle, makeTestShip } from './testNaval'
 
 describe('what a ship can do now', () => {
@@ -30,5 +31,38 @@ describe('hasAnythingLeft', () => {
     expect(hasAnythingLeft(shipOptions(makeTestBattle([lonely, far]), lonely))).toBe(true)
     const sailed = { ...lonely, movesUsed: 99 }
     expect(hasAnythingLeft(shipOptions(makeTestBattle([sailed, far]), sailed))).toBe(false)
+  })
+})
+
+describe('allShipsDone (the sea battle ends your turn by itself)', () => {
+  const far = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 15, y: 0 } })
+  const fresh = makeTestShip({ id: 'p1', tile: { x: 5, y: 5 } })
+  const waited = makeTestShip({ id: 'p2', tile: { x: 1, y: 1 }, done: true })
+  // Out of moves and with nobody in reach: nothing left it can do.
+  const stuck = makeTestShip({ id: 'p3', tile: { x: 2, y: 8 }, movesUsed: 99 })
+
+  it('is true once every one of your ships is done or has nothing left', () => {
+    expect(allShipsDone(makeTestBattle([waited, stuck, far]))).toBe(true)
+  })
+
+  it('is false while any of your ships can still do something', () => {
+    expect(allShipsDone(makeTestBattle([waited, fresh, far]))).toBe(false)
+  })
+
+  it("doesn't count the enemy's ships", () => {
+    expect(allShipsDone(makeTestBattle([waited, { ...far, done: false }]))).toBe(true)
+  })
+
+  it('is false once the battle is over (nothing to end)', () => {
+    expect(allShipsDone({ ...makeTestBattle([waited, far]), result: 'won' })).toBe(false)
+  })
+
+  it('is false while a fight on deck is on', () => {
+    const boarding = {} as Boarding
+    expect(allShipsDone({ ...makeTestBattle([waited, far]), boarding })).toBe(false)
+  })
+
+  it('is false with no ships of yours left', () => {
+    expect(allShipsDone(makeTestBattle([far]))).toBe(false)
   })
 })
