@@ -6,6 +6,8 @@
 import { describe, expect, it } from 'vitest'
 import { HUNTER_DEFENSE_WEIGHT } from '../../../config/ai'
 import { structureUnit } from '../../board/structures'
+import type { BattleMap } from '../../grid'
+import type { BattleUnit } from '../../units'
 import { makeTestBattle } from '../../tests/testBattle'
 import { decideTurn } from '../decideTurn'
 import { chooseTarget, huntScore } from '../targeting/targeting'
@@ -25,18 +27,45 @@ describe('huntScore', () => {
 })
 
 describe('a hunter picking a target', () => {
-  it('goes for the adventurer with less defense, even if a tougher one with the same HP is closer', () => {
-    const armored = makePlayer('tank', 6, 0, { hp: 12, defense: 6 })
-    const frail = makePlayer('mage', 0, 5, { hp: 12, defense: 0 })
-    const knight = hunterAt(7, 0)
-    expect(chooseTarget(makeTestBattle([armored, frail, knight]), knight)?.id).toBe('mage')
-  })
+  // Simple picks, each with the knight at (7,0): the heroes in the battle, the map
+  // (open if left out) and who it goes for.
+  const knightCases: { name: string; heroes: BattleUnit[]; map?: BattleMap; target: string }[] = [
+    {
+      name: 'goes for less defense, even past a tougher hero with the same HP who is closer',
+      heroes: [makePlayer('tank', 6, 0, { hp: 12, defense: 6 }), makePlayer('mage', 0, 5, { hp: 12, defense: 0 })],
+      target: 'mage',
+    },
+    {
+      name: 'goes for less HP left, even past a healthier hero with the same defense who is closer',
+      heroes: [makePlayer('mira', 6, 0, { hp: 20, defense: 1 }), makePlayer('bram', 0, 5, { hp: 5, defense: 1 })],
+      target: 'bram',
+    },
+    {
+      name: 'uses the defense weight from the config: one point of score less is enough',
+      heroes: [makePlayer('tank', 6, 0, { hp: 5, defense: 2 }), makePlayer('mage', 0, 5, { hp: 5 + 2 * HUNTER_DEFENSE_WEIGHT - 1, defense: 0 })],
+      target: 'mage',
+    },
+    {
+      name: 'breaks a tie in score by going for the nearest',
+      heroes: [makePlayer('far', 0, 5, { hp: 8, defense: 1 }), makePlayer('near', 4, 0, { hp: 8, defense: 1 })],
+      target: 'near',
+    },
+    {
+      name: 'skips the easiest kill when it has no path to them',
+      heroes: [makePlayer('bram', 0, 0, { hp: 1, defense: 0 }), makePlayer('mira', 0, 5, { hp: 20, defense: 5 })],
+      map: testMap([{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 1 }]),
+      target: 'mira',
+    },
+    {
+      name: 'ignores fallen adventurers',
+      heroes: [makePlayer('fallen', 6, 0, { hp: 0, defense: 0 }), makePlayer('mira', 0, 5, { hp: 20, defense: 5 })],
+      target: 'mira',
+    },
+  ]
 
-  it('goes for the adventurer with less HP left, even if a healthier one with the same defense is closer', () => {
-    const healthy = makePlayer('mira', 6, 0, { hp: 20, defense: 1 })
-    const hurt = makePlayer('bram', 0, 5, { hp: 5, defense: 1 })
+  it.each(knightCases)('$name', ({ heroes, map, target }) => {
     const knight = hunterAt(7, 0)
-    expect(chooseTarget(makeTestBattle([healthy, hurt, knight]), knight)?.id).toBe('bram')
+    expect(chooseTarget(makeTestBattle([...heroes, knight], map ? { map } : {}), knight)?.id).toBe(target)
   })
 
   it('weighs HP and defense together: a hurt hero in heavy armor can still be the harder kill', () => {
@@ -48,35 +77,6 @@ describe('a hunter picking a target', () => {
     expect(chooseTarget(makeTestBattle([plated, robed, knight]), knight)?.id).toBe('robe')
     const hound = makeEnemy('e1', 7, 0, ['assassin'])
     expect(chooseTarget(makeTestBattle([plated, robed, hound]), hound)?.id).toBe('plate')
-  })
-
-  it('uses the defense weight from the config: one point of score less is enough', () => {
-    const armored = makePlayer('tank', 6, 0, { hp: 5, defense: 2 })
-    const bare = makePlayer('mage', 0, 5, { hp: 5 + 2 * HUNTER_DEFENSE_WEIGHT - 1, defense: 0 })
-    const knight = hunterAt(7, 0)
-    expect(chooseTarget(makeTestBattle([armored, bare, knight]), knight)?.id).toBe('mage')
-  })
-
-  it('breaks a tie in score by going for the nearest', () => {
-    const near = makePlayer('near', 4, 0, { hp: 8, defense: 1 })
-    const far = makePlayer('far', 0, 5, { hp: 8, defense: 1 })
-    const knight = hunterAt(7, 0)
-    expect(chooseTarget(makeTestBattle([far, near, knight]), knight)?.id).toBe('near')
-  })
-
-  it('skips the easiest kill when it has no path to them', () => {
-    const walls = [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 1 }]
-    const shutIn = makePlayer('bram', 0, 0, { hp: 1, defense: 0 })
-    const open = makePlayer('mira', 0, 5, { hp: 20, defense: 5 })
-    const knight = hunterAt(7, 0)
-    expect(chooseTarget(makeTestBattle([shutIn, open, knight], { map: testMap(walls) }), knight)?.id).toBe('mira')
-  })
-
-  it('ignores fallen adventurers', () => {
-    const fallen = makePlayer('fallen', 6, 0, { hp: 0, defense: 0 })
-    const alive = makePlayer('mira', 0, 5, { hp: 20, defense: 5 })
-    const knight = hunterAt(7, 0)
-    expect(chooseTarget(makeTestBattle([fallen, alive, knight]), knight)?.id).toBe('mira')
   })
 
   it('still goes for the convoy’s cart first in an ambush', () => {

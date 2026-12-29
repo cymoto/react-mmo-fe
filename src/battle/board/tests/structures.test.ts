@@ -57,38 +57,26 @@ describe('winning and losing with structures', () => {
   const troop = makeTestUnit({ id: 'troop-guard-1' })
   const enemy = makeTestUnit({ id: 'e1', side: 'enemy' })
   const cart = structureUnit('cart', 'cart', { x: 4, y: 2 })
+  const second = structureUnit('cart', 'cart-2', { x: 5, y: 2 }, 2)
   const door = structureUnit('door', 'door-1', { x: 3, y: 2 }, 1)
+  const down = <T extends { hp: number }>(unit: T): T => ({ ...unit, hp: 0 })
 
-  it('is lost when every troop has fallen, even with a door still standing', () => {
-    expect(withResult(makeTestBattle([{ ...troop, hp: 0 }, door, enemy])).result).toBe('lost')
-  })
-
-  it('is lost when every cart is destroyed, even with troops standing', () => {
-    expect(withResult(makeTestBattle([troop, { ...cart, hp: 0 }, enemy])).result).toBe('lost')
-    const second = structureUnit('cart', 'cart-2', { x: 5, y: 2 }, 2)
-    expect(withResult(makeTestBattle([troop, { ...cart, hp: 0 }, { ...second, hp: 0 }, enemy])).result).toBe('lost')
-  })
-
-  it('goes on while at least one cart is still in one piece', () => {
-    const second = structureUnit('cart', 'cart-2', { x: 5, y: 2 }, 2)
-    expect(withResult(makeTestBattle([troop, { ...cart, hp: 0 }, second, enemy])).result).toBe('fighting')
-  })
-
-  it('is still lost when every troop has fallen, carts or no carts', () => {
-    expect(withResult(makeTestBattle([{ ...troop, hp: 0 }, cart, enemy])).result).toBe('lost')
-  })
-
-  it('a broken door does not lose the battle', () => {
-    expect(withResult(makeTestBattle([troop, { ...door, hp: 0 }, enemy])).result).toBe('fighting')
-  })
-
-  it('is won when every enemy is gone', () => {
-    expect(withResult(makeTestBattle([troop, cart, { ...enemy, hp: 0 }])).result).toBe('won')
+  // Each row: who is in the battle (fallen or broken units have 0 HP) and how it stands.
+  it.each([
+    { name: 'lost when every troop has fallen, even with a door still standing (doors don’t fight)', units: [down(troop), door, enemy], result: 'lost' },
+    { name: 'lost when the only cart is destroyed, even with troops standing', units: [troop, down(cart), enemy], result: 'lost' },
+    { name: 'lost when every cart is destroyed', units: [troop, down(cart), down(second), enemy], result: 'lost' },
+    { name: 'fighting while at least one cart is still in one piece', units: [troop, down(cart), second, enemy], result: 'fighting' },
+    { name: 'still lost when every troop has fallen, carts or no carts', units: [down(troop), cart, enemy], result: 'lost' },
+    { name: 'fighting when a door is broken (that loses nothing)', units: [troop, down(door), enemy], result: 'fighting' },
+    { name: 'won when every enemy is gone', units: [troop, cart, down(enemy)], result: 'won' },
+  ])('is $name', ({ units, result }) => {
+    expect(withResult(makeTestBattle(units)).result).toBe(result)
   })
 
   it('says a door is broken down, not that it falls', () => {
-    const broken = { ...door, hp: 0 }
-    expect(afterHurt(makeTestBattle([troop, broken, enemy]), broken).log).toContain('Gate door 1 is broken down.')
+    const broken = down(door)
+    expect(afterHurt(makeTestBattle([troop, broken, enemy]), broken).log).toEqual(['Gate door 1 is broken down.'])
   })
 })
 

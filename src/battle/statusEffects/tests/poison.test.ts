@@ -30,22 +30,20 @@ describe('isPoisoned', () => {
 })
 
 describe('poisoned', () => {
-  it('poisons the unit for 3 turns', () => {
-    expect(poisoned(mira()).poisonTurns).toBe(POISON_TURNS)
-  })
-
-  it("doesn't stack: poisoning again only resets the turns to 3", () => {
-    expect(poisoned(mira({ poisonTurns: 1 })).poisonTurns).toBe(POISON_TURNS)
-    expect(poisoned(mira({ poisonTurns: 3 })).poisonTurns).toBe(POISON_TURNS)
+  it("poisons the unit for 3 turns, and doesn't stack: poisoning again only resets the turns", () => {
+    for (const turnsLeft of [undefined, 1, 3]) expect(poisoned(mira({ poisonTurns: turnsLeft })).poisonTurns).toBe(POISON_TURNS)
   })
 })
 
 describe('poisonDamage', () => {
-  it('is 10% of the most HP, rounded, and at least 1', () => {
-    expect(poisonDamage(mira({ maxHp: 20 }))).toBe(2)
-    expect(poisonDamage(mira({ maxHp: 25 }))).toBe(3)
-    expect(poisonDamage(mira({ maxHp: 24 }))).toBe(2)
-    expect(poisonDamage(mira({ maxHp: 4 }))).toBe(1)
+  // 10% of the most HP, rounded, and at least 1.
+  it.each([
+    [20, 2],
+    [25, 3],
+    [24, 2],
+    [4, 1],
+  ])('is %i max HP -> %i a turn', (maxHp, damage) => {
+    expect(poisonDamage(mira({ maxHp }))).toBe(damage)
   })
 })
 
@@ -137,14 +135,10 @@ describe('the giant spider', () => {
 })
 
 describe('poison edge cases', () => {
-  it('never takes more HP than the unit has left, and the log says what it really took', () => {
-    const after = poisonTick(makeTestBattle([mira({ hp: 1, poisonTurns: 2 }), mira({ id: 'a2', name: 'Bram', tile: { x: 0, y: 5 } }), spider()]), 'party')
-    expect(findUnit(after, 'a1')!.hp).toBe(0)
-    expect(after.log[0]).toBe('Mira takes 1 poison damage.')
-  })
-
-  it('a unit that falls to poison gets no "wears off" line, even on its last poisoned turn', () => {
+  it('never takes more HP than the unit has left, and a unit that falls to it gets no "wears off" line', () => {
+    // Mira has 1 HP on her last poisoned turn: the log says the 1 HP it really took, then that she falls.
     const after = poisonTick(makeTestBattle([mira({ hp: 1, poisonTurns: 1 }), mira({ id: 'a2', name: 'Bram', tile: { x: 0, y: 5 } }), spider()]), 'party')
+    expect(findUnit(after, 'a1')!.hp).toBe(0)
     expect(after.log).toEqual(['Mira takes 1 poison damage.', 'Mira falls.'])
   })
 

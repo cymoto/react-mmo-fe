@@ -13,22 +13,17 @@ const skeleton = makeTestUnit({ id: 'e1', side: 'enemy', tile: { x: 1, y: 0 }, h
 const supplies = (s: Partial<Record<'gunpowder' | 'arrows' | 'reverence' | 'crystals', number>>) => ({ gunpowder: 0, arrows: 0, reverence: 0, crystals: 0, ...s })
 
 describe('supplyCost', () => {
-  it('a bow uses 1 arrow and a mortar 5 gunpowder per attack', () => {
-    expect(supplyCost(archer, 'attack')).toEqual({ kind: 'arrows', amount: 1 })
-    expect(supplyCost(mortarHolder, 'attack')).toEqual({ kind: 'gunpowder', amount: 5 })
-  })
-
-  it('a weapon with no ammo uses nothing', () => {
-    expect(supplyCost(makeTestUnit(), 'attack')).toBeNull()
-  })
-
-  it('a spell uses magic crystals equal to its MP cost, a miracle reverence equal to its Divinity cost', () => {
-    expect(supplyCost(mage, 'firebolt')).toEqual({ kind: 'crystals', amount: 3 })
-    expect(supplyCost(mage, 'heal')).toEqual({ kind: 'reverence', amount: 3 })
-  })
-
-  it('enemies never use supplies', () => {
-    expect(supplyCost(skeleton, 'attack')).toBeNull()
+  // A bow uses 1 arrow, a mortar 5 gunpowder; a spell its MP cost in crystals, a miracle its
+  // Divinity cost in reverence. No ammo, or an enemy, uses nothing.
+  it.each([
+    { name: 'a bow attack', unit: archer, action: 'attack', cost: { kind: 'arrows', amount: 1 } },
+    { name: 'a mortar attack', unit: mortarHolder, action: 'attack', cost: { kind: 'gunpowder', amount: 5 } },
+    { name: 'a weapon with no ammo', unit: makeTestUnit(), action: 'attack', cost: null },
+    { name: 'a spell (Firebolt)', unit: mage, action: 'firebolt', cost: { kind: 'crystals', amount: 3 } },
+    { name: 'a miracle (Heal)', unit: mage, action: 'heal', cost: { kind: 'reverence', amount: 3 } },
+    { name: 'an enemy', unit: skeleton, action: 'attack', cost: null },
+  ] as const)('the supply cost of $name', ({ unit, action, cost }) => {
+    expect(supplyCost(unit, action)).toEqual(cost)
   })
 })
 

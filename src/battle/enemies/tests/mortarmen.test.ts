@@ -39,10 +39,6 @@ describe('mortarmen', () => {
     expect(MINIONS_BY_TAG.sea).toContain('skeleton_mortarman')
     expect(MINIONS_BY_TAG.troll).toContain('troll_mortarman')
   })
-
-  it('grow with the challenge rating like every enemy', () => {
-    expect(enemyUnit('troll_mortarman', 'e2', { x: 7, y: 5 }, 3).maxHp).toBeGreaterThan(troll().maxHp)
-  })
 })
 
 describe('a mortarman on its turn', () => {

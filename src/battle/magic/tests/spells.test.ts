@@ -26,6 +26,14 @@ describe('canCast', () => {
     expect(canCast(priest, 'heal', { ...skeleton, tile: { x: 1, y: 0 } }, OPEN)).toBe(false)
     expect(canCast({ ...priest, divinity: 2 }, 'heal', hurt, OPEN)).toBe(false)
   })
+
+  // The spells and miracles that help go on an ally next to the caster, or on the caster, never on an enemy.
+  it.each(['haste', 'barrier', 'determination'] as const)('%s goes on an ally (or yourself), not an enemy', (spell) => {
+    const helper = makeTestUnit({ id: 'a1', mp: 10, maxMp: 10, divinity: 10, maxDivinity: 10, spells: [spell], tile: { x: 0, y: 0 } })
+    expect(canCast(helper, spell, makeTestUnit({ id: 'a2', tile: { x: 1, y: 0 } }), OPEN)).toBe(true)
+    expect(canCast(helper, spell, helper, OPEN)).toBe(true)
+    expect(canCast(helper, spell, { ...skeleton, tile: { x: 1, y: 0 } }, OPEN)).toBe(false)
+  })
 })
 
 describe('usableSpells', () => {

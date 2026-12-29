@@ -27,54 +27,32 @@ describe('restHealAmount', () => {
 })
 
 describe('restInPlace', () => {
-  it('heals a unit that rests and stayed still all turn, and the log says so', () => {
-    const after = restInPlace(makeTestBattle([hero, siren()]), 'e1', still)
-    expect(findUnit(after, 'e1')!.hp).toBe(9)
-    expect(after.log).toContain('Chaos siren rests (+5 HP).')
+  // Rows: the siren's HP before a still turn, and what she heals to (never past 20, her most).
+  it.each([
+    { hp: 4, after: 9, gained: 5 },
+    { hp: 18, after: 20, gained: 2 },
+    { hp: 19, after: 20, gained: 1 },
+  ])('heals a resting unit that stayed still all turn from $hp to $after HP, and the log says so', ({ hp, after, gained }) => {
+    const rested = restInPlace(makeTestBattle([hero, siren({ hp })]), 'e1', still)
+    expect(findUnit(rested, 'e1')!.hp).toBe(after)
+    expect(rested.log).toContain(`Chaos siren rests (+${gained} HP).`)
   })
 
-  it('does nothing on a turn it walked', () => {
-    const battle = makeTestBattle([hero, siren()])
-    expect(restInPlace(battle, 'e1', { walked: true, attacked: false })).toBe(battle)
+  // Rows: why nothing happens. restInPlace hands back the same battle, and canRestInPlace says no.
+  it.each([
+    { name: 'on a turn it walked', siren: {}, turn: { walked: true, attacked: false } },
+    { name: 'on a turn it attacked', siren: {}, turn: { walked: false, attacked: true } },
+    { name: 'for a unit without restHeals', siren: { restHeals: undefined }, turn: still },
+    { name: 'at full HP', siren: { hp: 20 }, turn: still },
+    { name: 'once fallen', siren: { hp: 0 }, turn: still },
+  ])('does nothing $name', ({ siren: more, turn }) => {
+    const battle = makeTestBattle([hero, siren(more)])
+    expect(restInPlace(battle, 'e1', turn)).toBe(battle)
+    expect(canRestInPlace(siren(more), turn)).toBe(false)
   })
 
-  it('does nothing on a turn it attacked', () => {
-    const battle = makeTestBattle([hero, siren()])
-    expect(restInPlace(battle, 'e1', { walked: false, attacked: true })).toBe(battle)
-  })
-
-  it('does nothing for a unit without restHeals', () => {
-    const battle = makeTestBattle([hero, siren({ restHeals: undefined })])
-    expect(restInPlace(battle, 'e1', still)).toBe(battle)
-  })
-
-  it('does nothing at full HP or once fallen', () => {
-    const full = makeTestBattle([hero, siren({ hp: 20 })])
-    expect(restInPlace(full, 'e1', still)).toBe(full)
-    const fallen = makeTestBattle([hero, siren({ hp: 0 })])
-    expect(restInPlace(fallen, 'e1', still)).toBe(fallen)
-  })
-
-  it('never goes above the most HP', () => {
-    const after = restInPlace(makeTestBattle([hero, siren({ hp: 18 })]), 'e1', still)
-    expect(findUnit(after, 'e1')!.hp).toBe(20)
-    expect(after.log).toContain('Chaos siren rests (+2 HP).')
-  })
-})
-
-describe('restHeal edge cases', () => {
-  it('canRestInPlace needs restHeals, a hurt standing unit, and a still turn', () => {
+  it('can rest after a still turn, hurt and standing', () => {
     expect(canRestInPlace(siren(), still)).toBe(true)
-    expect(canRestInPlace(siren(), { walked: true, attacked: true })).toBe(false)
-    expect(canRestInPlace(siren({ hp: 20 }), still)).toBe(false)
-    expect(canRestInPlace(siren({ hp: 0 }), still)).toBe(false)
-    expect(canRestInPlace(siren({ restHeals: false }), still)).toBe(false)
-  })
-
-  it('heals just the 1 HP missing at 1 below the most', () => {
-    const after = restInPlace(makeTestBattle([hero, siren({ hp: 19 })]), 'e1', still)
-    expect(findUnit(after, 'e1')!.hp).toBe(20)
-    expect(after.log).toContain('Chaos siren rests (+1 HP).')
   })
 
   it('does nothing for a unit that is not in the battle', () => {

@@ -15,13 +15,9 @@ describe('PLANNERS', () => {
     const battle = makeTestBattle([makePlayer('a1', 0, 0), makeEnemy('e1', 6, 3, ['brute'], { attackRange: 3 })])
     const unit = battle.units[1]
     // Holding and guarding need a guardian with allies, so they're tested in holding.test.ts and decideTurn.test.ts.
+    // (What a waiting enemy does is stayPut, in plan.test.ts.)
     for (const mode of ['waiting', 'attacking', 'shooting', 'kiting', 'fleeing'] as const) {
       expect(PLANNERS[mode](battle, unit, unit.moveRange).mode).toBe(mode)
     }
-  })
-
-  it('a waiting enemy stays where it is', () => {
-    const battle = makeTestBattle([makePlayer('a1', 0, 0), makeEnemy('e1', 6, 3, ['sentry'])])
-    expect(PLANNERS.waiting(battle, battle.units[1], 3)).toEqual({ mode: 'waiting', moveTo: { x: 6, y: 3 }, targetId: null })
   })
 })

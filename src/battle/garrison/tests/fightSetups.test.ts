@@ -9,6 +9,7 @@ import { cartId, createAmbushBattle, createDefenseBattle, survivingTroops, type 
 import { distance, isBlocked, isRampart, sameTile, tileKey } from '../../grid'
 import { isCart, isDoor, isStructure } from '../../board/structures'
 import { troopKindOf } from '../troops'
+import { cartRingTiles } from '../ambushMap'
 import { answerParry, endTurn, waitUnit } from '../../turns/playerTurn'
 import type { BattleUnit } from '../../units'
 
@@ -55,21 +56,17 @@ describe('how strength turns into enemies', () => {
 describe('createAmbushBattle', () => {
   const battle = createAmbushBattle(setup())
 
-  it('is a 15 x 8 battle on your turn, with plenty of supplies', () => {
+  it('is a battle on the ambush map, on your turn, with plenty of supplies', () => {
     expect(battle).toMatchObject({ result: 'fighting', turn: 1, parry: null })
     expect(battle.map).toMatchObject({ cols: AMBUSH_MAP_COLS, rows: AMBUSH_MAP_ROWS })
     expect(battle.supplies.gunpowder).toBeGreaterThan(100)
   })
 
-  it('has 7 carts of CART_HP in a ring round the middle square, open at the top', () => {
+  it('has 7 carts of CART_HP on the ring tiles round the middle square (the ring itself is in ambushMap.test.ts)', () => {
     const carts = battle.units.filter(isCart)
     expect(carts.map((cart) => cart.id)).toEqual([1, 2, 3, 4, 5, 6, 7].map(cartId))
-    for (const cart of carts) {
-      expect(cart.hp).toBe(CART_HP)
-      expect(Math.max(Math.abs(cart.tile.x - CART_RING_CENTRE.x), Math.abs(cart.tile.y - CART_RING_CENTRE.y))).toBe(1)
-    }
-    const gap = { x: CART_RING_CENTRE.x, y: CART_RING_CENTRE.y - 1 }
-    expect(carts.some((cart) => sameTile(cart.tile, gap))).toBe(false)
+    expect(carts.map((cart) => tileKey(cart.tile))).toEqual(cartRingTiles().map(tileKey))
+    for (const cart of carts) expect(cart.hp).toBe(CART_HP)
     // Their names tell them apart in the log.
     expect(carts[0].name).toBe('Convoy cart 1')
   })

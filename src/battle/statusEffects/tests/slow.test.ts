@@ -35,6 +35,9 @@ describe('currentMoveRange while slowed', () => {
   it('is the usual move less the cut, never below 0', () => {
     expect(currentMoveRange(slowed(mira()))).toBe(4 - SLOW_MOVE_CUT)
     expect(currentMoveRange(slowed(mira({ moveRange: 1 })))).toBe(0)
+    // slowMoveCut is the cut on its own: nothing when not slowed.
+    expect(slowMoveCut(mira())).toBe(0)
+    expect(slowMoveCut(slowed(mira()))).toBe(SLOW_MOVE_CUT)
   })
 
   it('makes fewer tiles reachable', () => {
@@ -72,11 +75,6 @@ describe('how long it lasts', () => {
     battle = startPlayerTurn(battle)
     expect(currentMoveRange(findUnit(battle, 'a1')!)).toBe(4)
   })
-
-  it("wearDownSlow leaves units that aren't slowed alone", () => {
-    const plain = mira()
-    expect(wearDownSlow([plain])[0]).toBe(plain)
-  })
 })
 
 describe('the unit popup while slowed', () => {
@@ -93,12 +91,7 @@ describe('slow edge cases', () => {
     expect(slowed(mira({ slowTurns: 1 })).slowTurns).toBe(SLOW_TURNS + 1)
   })
 
-  it('cuts nothing when not slowed', () => {
-    expect(slowMoveCut(mira())).toBe(0)
-    expect(slowMoveCut(slowed(mira()))).toBe(SLOW_MOVE_CUT)
-  })
-
-  it('counts down by one each time, and stops at 0', () => {
+  it('counts down by one each time, and stops at 0 (wearDownSlow leaves units that aren’t slowed alone)', () => {
     const [once] = wearDownSlow([slowed(mira())])
     expect(once.slowTurns).toBe(SLOW_TURNS)
     const [twice] = wearDownSlow([once])

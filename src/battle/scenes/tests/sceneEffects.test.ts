@@ -51,17 +51,6 @@ describe('planSceneEffect: normal attacks', () => {
     expect(plan.travelMs).toBe(EFFECTS.arrow.ms)
   })
 
-  it('a tiered bow shoots the same arrow as a copper one', () => {
-    expect(planSceneEffect(scene('attacks', [hit('e1')]), hero('hunting-bow@sapphire', 2), JUMP)!.effect).toBe('arrow')
-  })
-
-  it('each ranged weapon has its own shot', () => {
-    const shotOf = (weapon: string) => planSceneEffect(scene('attacks', [hit('e1')]), hero(weapon, 3), JUMP)!.effect
-    expect(shotOf('hand-crossbow')).toBe('crossbow-bolt')
-    expect(shotOf('throwing-knives')).toBe('throwing-knife')
-    expect(shotOf('mortar')).toBe('mortar-shell')
-  })
-
   it('a musket fires a fast bullet with a muzzle flash at the attacker', () => {
     const plan = planSceneEffect(scene('attacks', [hit('e1')]), hero('musket', 4), JUMP)!
     expect(plan).toMatchObject({ effect: 'bullet', motion: 'travel', launch: 'muzzle-flash' })
@@ -73,9 +62,8 @@ describe('planSceneEffect: normal attacks', () => {
     expect(plan).toMatchObject({ arc: true, burst: 'blast' })
   })
 
-  it('ranged enemies shoot by their kind', () => {
+  it('ranged enemies shoot by their kind: a bullet, a rock, ice or a dark orb', () => {
     const shotOf = (kind: string) => planSceneEffect(scene('attacks', [hit('a1')], 'e1'), enemy(kind, 3), JUMP)!
-    expect(shotOf('skeleton_archer').effect).toBe('arrow')
     expect(shotOf('skeleton_rifleman')).toMatchObject({ effect: 'bullet', launch: 'muzzle-flash' })
     expect(shotOf('rock_troll')).toMatchObject({ effect: 'rock', motion: 'travel', arc: true })
     expect(shotOf('ice_wizard')).toMatchObject({ effect: 'ice', motion: 'travel' })
@@ -87,15 +75,21 @@ describe('planSceneEffect: normal attacks', () => {
     expect(plan).toMatchObject({ effect: 'holy-flash', motion: 'land' })
   })
 
-  it('any other enemy (and the boss) slashes', () => {
-    expect(planSceneEffect(scene('attacks', [hit('a1')], 'e1'), enemy('skeleton'), JUMP)!.effect).toBe('slash')
-    expect(planSceneEffect(scene('attacks', [hit('a1')], 'boss'), enemy('boss'), JUMP)!.effect).toBe('slash')
+  // Which effect a plain attack shows, by who attacks (the actor) and from what id.
+  it.each([
+    { name: 'a tiered bow shoots the same arrow as a copper one', actor: hero('hunting-bow@sapphire', 2), actorId: 'a1', effect: 'arrow' },
+    { name: 'a hand crossbow shoots a bolt', actor: hero('hand-crossbow', 3), actorId: 'a1', effect: 'crossbow-bolt' },
+    { name: 'throwing knives throw a knife', actor: hero('throwing-knives', 3), actorId: 'a1', effect: 'throwing-knife' },
+    { name: 'a mortar fires a shell', actor: hero('mortar', 3), actorId: 'a1', effect: 'mortar-shell' },
+    { name: 'a hero with no weapon punches (a slash)', actor: hero(null), actorId: 'a1', effect: 'slash' },
+    { name: 'a skeleton archer shoots an arrow', actor: enemy('skeleton_archer', 3), actorId: 'e1', effect: 'arrow' },
+    { name: 'any other enemy slashes', actor: enemy('skeleton'), actorId: 'e1', effect: 'slash' },
+    { name: 'the boss slashes', actor: enemy('boss'), actorId: 'boss', effect: 'slash' },
     // A spearman reaches 2 squares with its spear, but it's still a melee poke.
-    expect(planSceneEffect(scene('attacks', [hit('a1')], 'e1'), enemy('spearman', 2), JUMP)!.effect).toBe('slash')
-  })
-
-  it('a hero with no weapon punches (a slash)', () => {
-    expect(planSceneEffect(scene('attacks', [hit('e1')]), hero(null), JUMP)!.effect).toBe('slash')
+    { name: 'a spearman pokes (a slash)', actor: enemy('spearman', 2), actorId: 'e1', effect: 'slash' },
+  ])('$name', ({ actor, actorId, effect }) => {
+    const target = actorId === 'a1' ? 'e1' : 'a1'
+    expect(planSceneEffect(scene('attacks', [hit(target)], actorId), actor, JUMP)!.effect).toBe(effect)
   })
 })
 

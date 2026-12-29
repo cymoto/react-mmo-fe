@@ -10,16 +10,17 @@ describe('the ambush map', () => {
   it('is 20 x 12: 240 tiles, twice the old 15 x 8 (n asked for 2x), with the ring of carts in the middle', () => {
     const map = ambushMap(new SeededDice(1))
     expect(map).toMatchObject({ cols: 20, rows: 12 })
+    expect([AMBUSH_MAP_COLS, AMBUSH_MAP_ROWS]).toEqual([20, 12])
     expect(map.cols * map.rows).toBe(240)
     // The middle of a 20-wide map sits between columns 9 and 10; of a 12-tall map, between rows 5 and 6.
     expect([9, 10]).toContain(CART_RING_CENTRE.x)
     expect([5, 6]).toContain(CART_RING_CENTRE.y)
   })
 
-  it('is the usual size, with only a few forests and never one in the ring of carts or its middle', () => {
+  it('has no mountains or lakes, only a few forests, and never one in the ring of carts or its middle', () => {
     for (let seed = 0; seed < 30; seed++) {
       const map = ambushMap(new SeededDice(seed))
-      expect(map).toMatchObject({ cols: AMBUSH_MAP_COLS, rows: AMBUSH_MAP_ROWS, walls: [], lakes: [] })
+      expect(map).toMatchObject({ walls: [], lakes: [] })
       expect(map.forests.length).toBeGreaterThanOrEqual(AMBUSH_FORESTS.min)
       expect(map.forests.length).toBeLessThanOrEqual(AMBUSH_FORESTS.max)
       const ringBlock = [CART_RING_CENTRE, ...cartRingTiles(), gapTile]

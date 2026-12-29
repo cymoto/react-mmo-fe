@@ -54,79 +54,46 @@ describe('addLog', () => {
   })
 })
 
-describe('withResult and afterHurt', () => {
-  it('is won once every enemy has fallen, lost once every adventurer has, and still fighting otherwise', () => {
-    expect(withResult(makeTestBattle([mira, { ...skeleton, hp: 0 }])).result).toBe('won')
-    expect(withResult(makeTestBattle([{ ...mira, hp: 0 }, skeleton])).result).toBe('lost')
-    expect(withResult(makeTestBattle([mira, skeleton])).result).toBe('fighting')
-  })
-
-  it('logs a fall only for a unit with no HP left', () => {
-    const fallen = { ...skeleton, hp: 0 }
-    const battle = makeTestBattle([mira, fallen])
-    expect(afterHurt(battle, fallen)).toMatchObject({ result: 'won', log: ['Skeleton falls.'] })
-    const standing = makeTestBattle([mira, skeleton])
-    expect(afterHurt(standing, skeleton).log).toEqual([])
-  })
-})
-
-describe('withResult with a unit that must survive', () => {
+describe('withResult', () => {
   const leader = { ...mira, mustSurvive: true }
-
-  it('is lost as soon as a unit that must survive falls, even with others still standing', () => {
-    expect(withResult(makeTestBattle([{ ...leader, hp: 0 }, bram, skeleton])).result).toBe('lost')
-  })
-
-  it('is lost, not won, when they fall in the same blow as the last enemy', () => {
-    expect(withResult(makeTestBattle([{ ...leader, hp: 0 }, bram, { ...skeleton, hp: 0 }])).result).toBe('lost')
-  })
-
-  it('goes on while they stand, whoever else falls', () => {
-    expect(withResult(makeTestBattle([leader, { ...bram, hp: 0 }, skeleton])).result).toBe('fighting')
-  })
-
-  it('says the battle is lost when they fall', () => {
-    const fallen = { ...leader, hp: 0 }
-    expect(afterHurt(makeTestBattle([fallen, bram, skeleton]), fallen).log).toEqual(['Mira falls.', 'Mira has fallen. The battle is lost.'])
-  })
-})
-
-describe('withResult with captains (boarding battles)', () => {
   const ourCaptain = { ...mira, captain: true }
   const theirCaptain = { ...skeleton, id: 'e2', captain: true }
+  const down = <T extends { hp: number }>(unit: T): T => ({ ...unit, hp: 0 })
 
-  it('is won the moment the enemy captain falls, even with other enemies standing', () => {
-    expect(withResult(makeTestBattle([ourCaptain, skeleton, { ...theirCaptain, hp: 0 }])).result).toBe('won')
-  })
-
-  it('is lost the moment your captain falls, even with others standing', () => {
-    expect(withResult(makeTestBattle([{ ...ourCaptain, hp: 0 }, bram, skeleton, theirCaptain])).result).toBe('lost')
-  })
-
-  it('goes on while both captains stand', () => {
-    expect(withResult(makeTestBattle([ourCaptain, { ...bram, hp: 0 }, { ...skeleton, hp: 0 }, theirCaptain])).result).toBe('fighting')
-  })
-})
-
-describe('withResult with a cart or doors', () => {
-  const cart = structureUnit('cart', 'cart', { x: 3, y: 3 })
-  const door = structureUnit('door', 'door-1', { x: 4, y: 3 }, 1)
-
-  it('is lost when only a door is left standing on your side (doors don’t fight)', () => {
-    expect(withResult(makeTestBattle([{ ...mira, hp: 0 }, door, skeleton])).result).toBe('lost')
-  })
-
-  it('is lost once the convoy’s cart is destroyed, even with troops still standing', () => {
-    expect(withResult(makeTestBattle([mira, { ...cart, hp: 0 }, skeleton])).result).toBe('lost')
+  // Each row: who is in the battle (fallen units have 0 HP) and how it stands.
+  // Carts and doors are in board/tests/structures.test.ts.
+  it.each([
+    { name: 'won once every enemy has fallen', units: [mira, down(skeleton)], result: 'won' },
+    { name: 'lost once every adventurer has fallen', units: [down(mira), skeleton], result: 'lost' },
+    { name: 'still fighting while both sides stand', units: [mira, skeleton], result: 'fighting' },
+    // A unit that must survive (like a quest's leader).
+    { name: 'lost as soon as a unit that must survive falls, others still standing', units: [down(leader), bram, skeleton], result: 'lost' },
+    { name: 'lost, not won, when they fall in the same blow as the last enemy', units: [down(leader), bram, down(skeleton)], result: 'lost' },
+    { name: 'fighting while they stand, whoever else falls', units: [leader, down(bram), skeleton], result: 'fighting' },
+    // Captains (boarding battles).
+    { name: 'won the moment the enemy captain falls, other enemies standing', units: [ourCaptain, skeleton, down(theirCaptain)], result: 'won' },
+    { name: 'lost the moment your captain falls, others standing', units: [down(ourCaptain), bram, skeleton, theirCaptain], result: 'lost' },
+    { name: 'fighting while both captains stand', units: [ourCaptain, down(bram), down(skeleton), theirCaptain], result: 'fighting' },
+  ])('is $name', ({ units, result }) => {
+    expect(withResult(makeTestBattle(units)).result).toBe(result)
   })
 
   it('counts only adventurers and troops as fighters, not the cart', () => {
+    const cart = structureUnit('cart', 'cart', { x: 3, y: 3 })
     expect(livingFighters(makeTestBattle([mira, cart, skeleton])).map((unit) => unit.id)).toEqual(['a1'])
   })
+})
 
-  it('logs a broken door the way doors break', () => {
-    const broken = { ...door, hp: 0 }
-    expect(afterHurt(makeTestBattle([mira, broken, skeleton]), broken).log).toEqual(['Gate door 1 is broken down.'])
+describe('afterHurt', () => {
+  it('logs a fall only for a unit with no HP left, and sets the result', () => {
+    const fallen = { ...skeleton, hp: 0 }
+    expect(afterHurt(makeTestBattle([mira, fallen]), fallen)).toMatchObject({ result: 'won', log: ['Skeleton falls.'] })
+    expect(afterHurt(makeTestBattle([mira, skeleton]), skeleton).log).toEqual([])
+  })
+
+  it('says the battle is lost when a unit that must survive falls', () => {
+    const fallen = { ...mira, mustSurvive: true, hp: 0 }
+    expect(afterHurt(makeTestBattle([fallen, bram, skeleton]), fallen).log).toEqual(['Mira falls.', 'Mira has fallen. The battle is lost.'])
   })
 })
 

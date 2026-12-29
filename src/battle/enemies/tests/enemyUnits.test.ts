@@ -27,6 +27,8 @@ describe('bossUnit', () => {
     const weaker = bossUnit('Lady Marrow', 2, -20, { x: 7, y: 2 })
     expect(weaker.maxHp).toBe(Math.round(plain.maxHp * 0.8))
     expect(weaker.hp).toBe(weaker.maxHp)
+    // However much they weaken it, it keeps at least 1 HP.
+    expect(bossUnit('the Bone Abbot', 1, -100, { x: 7, y: 2 }).hp).toBe(1)
   })
 
   it('gives the boss the villain’s AI tags, so guardians protect a frail caster boss', () => {
@@ -46,12 +48,6 @@ describe('withPercents', () => {
   it('keeps HP at least 1 and attack at least 0', () => {
     const weakest = withPercents(skeleton, -100, -200)
     expect(weakest).toMatchObject({ hp: 1, maxHp: 1, attack: 0, spellPower: 0 })
-  })
-})
-
-describe('bossUnit HP', () => {
-  it('is never below 1, however much quest events weaken the boss', () => {
-    expect(bossUnit('the Bone Abbot', 1, -100, { x: 7, y: 2 }).hp).toBe(1)
   })
 })
 

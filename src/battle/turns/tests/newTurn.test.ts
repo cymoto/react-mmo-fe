@@ -6,10 +6,13 @@ import { makeTestBattle } from '../../tests/testBattle'
 import { makeTestUnit } from '../../tests/testUnit'
 
 describe('mpRegen', () => {
-  it('is half the resistance (Wisdom), rounded down', () => {
-    expect(mpRegen(makeTestUnit({ resistance: 5 }))).toBe(2)
-    expect(mpRegen(makeTestUnit({ resistance: 6 }))).toBe(3)
-    expect(mpRegen(makeTestUnit({ resistance: 1 }))).toBe(0)
+  // Half the resistance (Wisdom), rounded down.
+  it.each([
+    [5, 2],
+    [6, 3],
+    [1, 0],
+  ])('is %i Wisdom -> %i MP a turn', (resistance, mp) => {
+    expect(mpRegen(makeTestUnit({ resistance }))).toBe(mp)
   })
 })
 

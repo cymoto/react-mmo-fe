@@ -4,7 +4,6 @@ import { SeededDice } from '../../../core/random'
 import { findUnit, moveTargets } from '../../battleState'
 import { currentMoveRange } from '../haste'
 import { castSpell, endTurn } from '../../turns/playerTurn'
-import { canCast } from '../../magic/spells'
 import { castOn } from '../../magic/spellEffects'
 import { makeTestBattle } from '../../tests/testBattle'
 import { makeTestUnit } from '../../tests/testUnit'
@@ -12,15 +11,8 @@ import { makeTestUnit } from '../../tests/testUnit'
 const mage = makeTestUnit({ id: 'a1', name: 'Ada', mp: 10, maxMp: 10, spells: ['haste'] })
 const knight = makeTestUnit({ id: 'a2', name: 'Bram', tile: { x: 1, y: 0 }, moveRange: 3 })
 const skeleton = makeTestUnit({ id: 'e1', side: 'enemy', tile: { x: 7, y: 5 } })
-const OPEN = makeTestBattle([]).map
 
 describe('Haste', () => {
-  it('goes on an ally (or yourself), not an enemy', () => {
-    expect(canCast(mage, 'haste', knight, OPEN)).toBe(true)
-    expect(canCast(mage, 'haste', mage, OPEN)).toBe(true)
-    expect(canCast(mage, 'haste', { ...skeleton, tile: { x: 1, y: 0 } }, OPEN)).toBe(false)
-  })
-
   it('costs MP and lets the target walk farther', () => {
     const result = castOn(mage, 'haste', knight, new SeededDice(1))
     expect(result.caster.mp).toBeLessThan(10)

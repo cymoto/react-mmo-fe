@@ -9,33 +9,25 @@ import { makeTestBattle } from '../../tests/testBattle'
 import { makeTestUnit } from '../../tests/testUnit'
 
 describe('damage', () => {
-  it('physical damage is 3 plus attack, minus the target’s defense', () => {
-    expect(physicalDamage(makeTestUnit({ attack: 5 }), makeTestUnit({ defense: 2 }))).toBe(6)
-  })
-
-  it('magic damage is 3 plus spell power, minus the target’s resistance', () => {
-    expect(magicDamage(makeTestUnit({ spellPower: 4 }), makeTestUnit({ resistance: 3 }))).toBe(4)
-  })
-
-  it('always does at least 1', () => {
-    expect(physicalDamage(makeTestUnit({ attack: 0 }), makeTestUnit({ defense: 20 }))).toBe(1)
+  // Physical: 3 + attack - defense. Magic: 3 + spell power - resistance. Never under 1.
+  it.each([
+    { name: 'physical: 3 plus attack, minus defense', hit: physicalDamage, attacker: { attack: 5 }, target: { defense: 2 }, damage: 6 },
+    { name: 'magic: 3 plus spell power, minus resistance', hit: magicDamage, attacker: { spellPower: 4 }, target: { resistance: 3 }, damage: 4 },
+    { name: 'always at least 1', hit: physicalDamage, attacker: { attack: 0 }, target: { defense: 20 }, damage: 1 },
+  ])('$name', ({ hit, attacker, target, damage }) => {
+    expect(hit(makeTestUnit(attacker), makeTestUnit(target))).toBe(damage)
   })
 })
 
 describe('dodgeChance', () => {
-  const attacker = makeTestUnit({ agility: 3 })
-
-  it('is 5% for each point of Agility the target has over the attacker', () => {
-    expect(dodgeChance(attacker, makeTestUnit({ agility: 7 }))).toBeCloseTo(0.2)
-  })
-
-  it('is 0 when the attacker is as quick or quicker', () => {
-    expect(dodgeChance(attacker, makeTestUnit({ agility: 3 }))).toBe(0)
-    expect(dodgeChance(attacker, makeTestUnit({ agility: 1 }))).toBe(0)
-  })
-
-  it('never goes above 50%', () => {
-    expect(dodgeChance(attacker, makeTestUnit({ agility: 30 }))).toBeCloseTo(0.5)
+  // 5% for each point of Agility the target has over an attacker with 3, capped at 50%.
+  it.each([
+    { targetAgility: 7, chance: 0.2 },
+    { targetAgility: 3, chance: 0 },
+    { targetAgility: 1, chance: 0 },
+    { targetAgility: 30, chance: 0.5 },
+  ])('is $chance against a target with $targetAgility Agility', ({ targetAgility, chance }) => {
+    expect(dodgeChance(makeTestUnit({ agility: 3 }), makeTestUnit({ agility: targetAgility }))).toBeCloseTo(chance)
   })
 })
 
@@ -78,14 +70,14 @@ function diceRolling(value: number): SeededDice {
 }
 
 describe('damage randomness', () => {
-  it('spreads damage up to 30% either way with no Wisdom', () => {
-    expect(damageSpread(makeTestUnit({ resistance: 0 }))).toBeCloseTo(0.3)
-  })
-
-  it('narrows the spread by 3% per point of Wisdom, down to none at 10', () => {
-    expect(damageSpread(makeTestUnit({ resistance: 4 }))).toBeCloseTo(0.18)
-    expect(damageSpread(makeTestUnit({ resistance: 10 }))).toBe(0)
-    expect(damageSpread(makeTestUnit({ resistance: 15 }))).toBe(0)
+  // 30% either way with no Wisdom, 3% narrower per point, none from 10 up.
+  it.each([
+    { wisdom: 0, spread: 0.3 },
+    { wisdom: 4, spread: 0.18 },
+    { wisdom: 10, spread: 0 },
+    { wisdom: 15, spread: 0 },
+  ])('spreads damage by $spread with $wisdom Wisdom', ({ wisdom, spread }) => {
+    expect(damageSpread(makeTestUnit({ resistance: wisdom }))).toBeCloseTo(spread)
   })
 
   it('gives the lowest and highest damage a hit can roll', () => {
@@ -93,9 +85,7 @@ describe('damage randomness', () => {
     expect(damageRange(10, makeTestUnit({ resistance: 0 }))).toEqual({ min: 7, max: 13 })
     // At 10 Wisdom it's always the same.
     expect(damageRange(10, makeTestUnit({ resistance: 10 }))).toEqual({ min: 10, max: 10 })
-  })
-
-  it('never lets the low end drop under 1', () => {
+    // The low end never drops under 1.
     expect(damageRange(1, makeTestUnit({ resistance: 0 })).min).toBe(1)
   })
 
@@ -167,10 +157,13 @@ describe('forests', () => {
 })
 
 describe('poweredAmount', () => {
-  it('multiplies a spell’s damage by the cast’s power (see castAttempt.ts) and rounds, but never goes below 1', () => {
-    expect(poweredAmount(5, 1.25)).toBe(6)
-    expect(poweredAmount(5, 0.75)).toBe(4)
-    expect(poweredAmount(1, 0.75)).toBe(1)
-    expect(poweredAmount(8, 1)).toBe(8)
+  // A spell's damage times the cast's power (see castAttempt.ts), rounded, never below 1.
+  it.each([
+    [5, 1.25, 6],
+    [5, 0.75, 4],
+    [1, 0.75, 1],
+    [8, 1, 8],
+  ])('%i damage at %f power is %i', (amount, power, result) => {
+    expect(poweredAmount(amount, power)).toBe(result)
   })
 })

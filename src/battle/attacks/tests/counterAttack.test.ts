@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { ENEMIES } from '../../../config/enemies'
 import { WEAPONS } from '../../../config/weapons'
 import { SeededDice } from '../../../core/random'
 import { findUnit } from '../../battleState'
@@ -78,52 +77,39 @@ describe('who has a counter attack', () => {
   })
 
   it('light weapons and the lance and shield, not the rest', () => {
-    expect(WEAPONS.dagger.counters).toBe(true)
-    expect(WEAPONS['wooden-club'].counters).toBe(true)
-    expect(WEAPONS['short-sword'].counters).toBe(true)
-    expect(WEAPONS['lance-and-shield'].counters).toBe(true)
-    expect(WEAPONS['parrying-knife'].counters).toBe(true)
-    expect('counters' in WEAPONS.musket).toBe(false)
-    expect('counters' in WEAPONS['great-axe']).toBe(false)
+    const counters = ['dagger', 'wooden-club', 'short-sword', 'lance-and-shield', 'parrying-knife'] as const
+    for (const weapon of counters) expect(WEAPONS[weapon].counters, weapon).toBe(true)
+    for (const weapon of ['musket', 'great-axe'] as const) expect('counters' in WEAPONS[weapon], weapon).toBe(false)
   })
 
   it('enemies with light weapons, not archers or monsters', () => {
-    expect(enemyUnit('bandit', 'e1', { x: 0, y: 0 }).counterAttack).toBe(true)
-    expect(enemyUnit('club_troll', 'e1', { x: 0, y: 0 }).counterAttack).toBe(true)
-    expect(enemyUnit('skeleton', 'e1', { x: 0, y: 0 }).counterAttack).toBe(true)
-    expect(enemyUnit('bandit_archer', 'e1', { x: 0, y: 0 }).counterAttack).toBe(false)
-    expect(enemyUnit('bog_slime', 'e1', { x: 0, y: 0 }).counterAttack).toBe(false)
-    expect(Object.values(ENEMIES).filter((stats) => stats.counterAttack).length).toBeGreaterThan(0)
+    const counters = (kind: string) => enemyUnit(kind, 'e1', { x: 0, y: 0 }).counterAttack
+    for (const kind of ['bandit', 'club_troll', 'skeleton']) expect(counters(kind), kind).toBe(true)
+    for (const kind of ['bandit_archer', 'bog_slime']) expect(counters(kind), kind).toBe(false)
   })
 })
 
-describe('canCounter edge cases', () => {
+describe('canCounter', () => {
   const fighting = makeTestBattle([hero, spare, brute])
 
   it('is true for a standing melee unit with a counter attack, side by side with its attacker', () => {
     expect(canCounter(fighting, brute, hero)).toBe(true)
   })
 
-  it('is false for a ranged-only unit (it cannot hit the next tile), even right beside the attacker', () => {
-    expect(canCounter(fighting, { ...brute, attackRange: 3, minAttackRange: 2 }, hero)).toBe(false)
-  })
-
-  it('is false for a unit whose attack is magic', () => {
-    expect(canCounter(fighting, { ...brute, attackKind: 'magic' }, hero)).toBe(false)
-  })
-
-  it('is false when either one has fallen', () => {
-    expect(canCounter(fighting, { ...brute, hp: 0 }, hero)).toBe(false)
-    expect(canCounter(fighting, brute, { ...hero, hp: 0 })).toBe(false)
+  // Each row changes one thing about the brute (the one countering) or the hero (who hit it).
+  it.each([
+    { name: 'ranged-only (it cannot hit the next tile), even right beside the attacker', counterer: { ...brute, attackRange: 3, minAttackRange: 2 }, attacker: hero },
+    { name: 'its attack is magic', counterer: { ...brute, attackKind: 'magic' as const }, attacker: hero },
+    { name: 'it has fallen', counterer: { ...brute, hp: 0 }, attacker: hero },
+    { name: 'the attacker has fallen', counterer: brute, attacker: { ...hero, hp: 0 } },
+    { name: 'two tiles apart', counterer: { ...brute, tile: { x: 2, y: 0 } }, attacker: hero },
+    { name: 'diagonal', counterer: { ...brute, tile: { x: 1, y: 1 } }, attacker: hero },
+  ])('is false when $name', ({ counterer, attacker }) => {
+    expect(canCounter(fighting, counterer, attacker)).toBe(false)
   })
 
   it('is false once the battle is over', () => {
     expect(canCounter({ ...fighting, result: 'won' }, brute, hero)).toBe(false)
-  })
-
-  it('is false two tiles apart, or diagonally', () => {
-    expect(canCounter(fighting, { ...brute, tile: { x: 2, y: 0 } }, hero)).toBe(false)
-    expect(canCounter(fighting, { ...brute, tile: { x: 1, y: 1 } }, hero)).toBe(false)
   })
 })
 

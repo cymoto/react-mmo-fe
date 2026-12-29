@@ -11,21 +11,17 @@ describe('stayPut', () => {
 })
 
 describe('walkThenHit', () => {
+  // Who gets hit is whoToHitFrom's choice (see targeting/tests/whoToHit.test.ts);
+  // here we only check the plan keeps the mode and tile it was given.
   const skeleton = makeEnemy('e1', 7, 0, ['brute'])
   const strong = makePlayer('strong', 2, 1, { hp: 20 })
   const weak = makePlayer('weak', 3, 2, { hp: 5 })
-  const far = makePlayer('far', 0, 5, { hp: 1 })
-  const battle = makeTestBattle([strong, weak, far, skeleton])
-  // From (3,1) the skeleton can hit both `strong` (left of it) and `weak` (below it).
-  const tile = { x: 3, y: 1 }
+  const battle = makeTestBattle([strong, weak, skeleton])
 
-  it('hits the favorite target when it is in reach from the tile', () => {
-    expect(walkThenHit(battle, skeleton, 'attacking', tile, strong).targetId).toBe('strong')
-  })
-
-  it('otherwise hits the weakest adventurer in reach', () => {
-    expect(walkThenHit(battle, skeleton, 'attacking', tile, far).targetId).toBe('weak')
-    expect(walkThenHit(battle, skeleton, 'fleeing', tile, undefined).targetId).toBe('weak')
+  it('walks to the tile and hits whoever whoToHitFrom picks from there (the weakest in reach), keeping the mode', () => {
+    // From (3,1) both heroes are in reach; with no favorite, the weaker one is hit.
+    const tile = { x: 3, y: 1 }
+    expect(walkThenHit(battle, skeleton, 'fleeing', tile, undefined)).toEqual({ mode: 'fleeing', moveTo: tile, targetId: 'weak' })
   })
 
   it('hits nobody when no one is in reach, and keeps the mode and tile it was given', () => {

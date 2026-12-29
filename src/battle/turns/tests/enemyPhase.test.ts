@@ -121,9 +121,10 @@ describe('runEnemyPhase edge cases', () => {
     expect(runEnemyPhase(battle, dice())).toBe(battle)
   })
 
-  it('lists only the standing enemies in the turn order', () => {
+  it('lists the standing enemies in the order they act, leaving out the fallen and the party', () => {
     const fallen = { ...skeleton, id: 'e2', hp: 0, tile: { x: 7, y: 5 } }
-    expect(enemyTurnOrder(makeTestBattle([mira, skeleton, fallen]))).toEqual(['e1'])
+    const boss = { ...skeleton, id: 'boss', tile: { x: 7, y: 0 } }
+    expect(enemyTurnOrder(makeTestBattle([mira, skeleton, fallen, boss]))).toEqual(['e1', 'boss'])
   })
 
   it('stops the turn once the last adventurer falls: the enemies after that do nothing', () => {

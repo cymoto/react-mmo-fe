@@ -8,19 +8,13 @@ import { describe, expect, it } from 'vitest'
 import { makeTestBattle } from '../../tests/testBattle'
 import { distance } from '../../grid'
 import { decideTurn } from '../decideTurn'
-import { nextMode } from '../modes/stateMachine'
 import { makeEnemy, makePlayer } from './testAi'
 
 /** A charger with a long gun (range 6) that walks 3 tiles a turn. */
 const chargerAt = (x: number, y: number) => makeEnemy('boss', x, y, ['charger'], { attackRange: 6, moveRange: 3 })
 
 describe('a charger', () => {
-  it('is in the charging mode, not the shooting mode, though its gun reaches far', () => {
-    const battle = makeTestBattle([makePlayer('a1', 0, 2), chargerAt(6, 2)])
-    expect(nextMode(battle, chargerAt(6, 2))).toBe('charging')
-  })
-
-  it('walks its whole move toward the nearest adventurer instead of shooting from where it stands', () => {
+  it('charges (not shoots): walks its whole move toward the nearest adventurer though its gun reaches far', () => {
     const battle = makeTestBattle([makePlayer('a1', 0, 2), chargerAt(7, 2)])
     const plan = decideTurn(battle, 'boss')
     expect(plan.mode).toBe('charging')

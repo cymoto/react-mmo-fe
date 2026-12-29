@@ -14,57 +14,49 @@ const runner = (x: number, y: number, more = {}) =>
   makeTestUnit({ id: 'e1', side: 'enemy', name: 'Bone hound', tile: { x, y }, hp: 2, maxHp: 20, ai: { ...startingBrain(['coward']), mode: 'fleeing' }, ...more })
 
 describe('restHealAmount', () => {
-  it('is 10% of the most HP, rounded', () => {
-    expect(restHealAmount(20)).toBe(2)
-    expect(restHealAmount(25)).toBe(3)
-  })
-
-  it('is always at least 1', () => {
-    expect(restHealAmount(4)).toBe(1)
+  // 10% of the most HP, rounded, and always at least 1.
+  it.each([
+    [20, 2],
+    [25, 3],
+    [4, 1],
+  ])('is %i max HP -> %i', (maxHp, heal) => {
+    expect(restHealAmount(maxHp)).toBe(heal)
   })
 })
 
 describe('catchBreath (a fleeing coward resting)', () => {
-  it('gets back 10% of its most HP when no hero is within 3 steps', () => {
-    const after = catchBreath(makeTestBattle([runner(7, 5), hero('a1', 0, 0)]), 'e1')
-    expect(findUnit(after, 'e1')!.hp).toBe(4)
-    expect(after.log).toContain('Bone hound catches its breath (+2 HP).')
+  const farHero = hero('a1', 0, 0)
+
+  // Rows: who is about, and the HP the runner (at (7,5)) heals to and gains.
+  it.each([
+    { name: 'gets back 10% of its most HP when no hero is close by', units: [runner(7, 5), farHero], hp: 4, gained: 2 },
+    { name: 'never goes above its most HP', units: [runner(7, 5, { hp: 19 }), farHero], hp: 20, gained: 1 },
+    { name: 'a cart close by does not count', units: [runner(7, 5), hero('c1', 6, 5, { structure: 'cart' }), farHero], hp: 4, gained: 2 },
+    { name: 'a fallen hero close by does not count', units: [runner(7, 5), hero('a1', 6, 5, { hp: 0 }), hero('a2', 0, 0)], hp: 4, gained: 2 },
+    { name: `rests with a hero ${COWARD_REST_SAFE_STEPS + 1} steps away`, units: [runner(7, 5), hero('a1', 7 - COWARD_REST_SAFE_STEPS - 1, 5)], hp: 4, gained: 2 },
+  ])('$name', ({ units, hp, gained }) => {
+    const after = catchBreath(makeTestBattle(units), 'e1')
+    expect(findUnit(after, 'e1')!.hp).toBe(hp)
+    expect(after.log).toContain(`Bone hound catches its breath (+${gained} HP).`)
   })
 
-  it('does not rest with a hero within 3 steps', () => {
-    const battle = makeTestBattle([runner(7, 5), hero('a1', 5, 4)])
+  // Rows: why it doesn't rest. catchBreath hands back the same battle.
+  it.each([
+    { name: 'a hero within 3 steps', units: [runner(7, 5), hero('a1', 5, 4)] },
+    { name: `a hero exactly ${COWARD_REST_SAFE_STEPS} steps away (still close by)`, units: [runner(7, 5), hero('a1', 7 - COWARD_REST_SAFE_STEPS, 5)] },
+    { name: 'a troop close by (troops count too)', units: [runner(7, 5), hero('t1', 6, 5, { kind: 'troop' })] },
+    { name: 'it is not fleeing', units: [runner(7, 5, { ai: { ...startingBrain(['coward']), mode: 'attacking' } }), farHero] },
+    { name: 'it has no AI (never fleeing)', units: [runner(7, 5, { ai: null }), farHero] },
+    { name: 'it is at full HP', units: [runner(7, 5, { hp: 20 }), farHero] },
+    { name: 'it has fallen', units: [runner(7, 5, { hp: 0 }), farHero] },
+  ])('does not rest when $name', ({ units }) => {
+    const battle = makeTestBattle(units)
     expect(catchBreath(battle, 'e1')).toBe(battle)
   })
 
-  it('a troop close by counts too, but a cart does not', () => {
-    const troop = hero('t1', 6, 5, { kind: 'troop' })
-    expect(findUnit(catchBreath(makeTestBattle([runner(7, 5), troop]), 'e1'), 'e1')!.hp).toBe(2)
-    const cart = hero('c1', 6, 5, { structure: 'cart' })
-    expect(findUnit(catchBreath(makeTestBattle([runner(7, 5), cart, hero('a1', 0, 0)]), 'e1'), 'e1')!.hp).toBe(4)
-  })
-
-  it('a fallen hero close by does not count', () => {
-    const after = catchBreath(makeTestBattle([runner(7, 5), hero('a1', 6, 5, { hp: 0 }), hero('a2', 0, 0)]), 'e1')
-    expect(findUnit(after, 'e1')!.hp).toBe(4)
-  })
-
-  it('only rests while fleeing', () => {
-    const attacking = runner(7, 5, { ai: { ...startingBrain(['coward']), mode: 'attacking' } })
-    const battle = makeTestBattle([attacking, hero('a1', 0, 0)])
-    expect(catchBreath(battle, 'e1')).toBe(battle)
-  })
-
-  it('never goes above its most HP', () => {
-    const after = catchBreath(makeTestBattle([runner(7, 5, { hp: 19 }), hero('a1', 0, 0)]), 'e1')
-    expect(findUnit(after, 'e1')!.hp).toBe(20)
-    expect(after.log).toContain('Bone hound catches its breath (+1 HP).')
-  })
-
-  it('does nothing at full HP or once fallen', () => {
-    const full = makeTestBattle([runner(7, 5, { hp: 20 }), hero('a1', 0, 0)])
-    expect(catchBreath(full, 'e1')).toBe(full)
-    const fallen = makeTestBattle([runner(7, 5, { hp: 0 }), hero('a1', 0, 0)])
-    expect(catchBreath(fallen, 'e1')).toBe(fallen)
+  it('does nothing for a unit that is not in the battle', () => {
+    const battle = makeTestBattle([runner(7, 5), farHero])
+    expect(catchBreath(battle, 'nobody')).toBe(battle)
   })
 })
 
@@ -85,24 +77,5 @@ describe('on the enemy turn', () => {
     const coward = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Bone hound', tile: { x: 1, y: 0 }, hp: 2, maxHp: 20, ai: startingBrain(['coward']) })
     const after = runEnemyPhase(makeTestBattle([hero('a1', 0, 0, { hp: 20 }), coward], { map }), new SeededDice(9))
     expect(after.log.some((line) => line.includes('catches its breath'))).toBe(false)
-  })
-})
-
-describe('catchBreath edge cases', () => {
-  it(`a hero exactly ${COWARD_REST_SAFE_STEPS} steps away is still close by; one more step and it rests`, () => {
-    const close = makeTestBattle([runner(7, 5), hero('a1', 7 - COWARD_REST_SAFE_STEPS, 5)])
-    expect(catchBreath(close, 'e1')).toBe(close)
-    const clear = catchBreath(makeTestBattle([runner(7, 5), hero('a1', 7 - COWARD_REST_SAFE_STEPS - 1, 5)]), 'e1')
-    expect(findUnit(clear, 'e1')!.hp).toBe(4)
-  })
-
-  it('a unit with no AI (never fleeing) never rests', () => {
-    const battle = makeTestBattle([runner(7, 5, { ai: null }), hero('a1', 0, 0)])
-    expect(catchBreath(battle, 'e1')).toBe(battle)
-  })
-
-  it('does nothing for a unit that is not in the battle', () => {
-    const battle = makeTestBattle([runner(7, 5), hero('a1', 0, 0)])
-    expect(catchBreath(battle, 'nobody')).toBe(battle)
   })
 })

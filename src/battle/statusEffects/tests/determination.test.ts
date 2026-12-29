@@ -4,7 +4,6 @@ import { SeededDice } from '../../../core/random'
 import { findUnit } from '../../battleState'
 import { determinationTurnsOf, hasDetermination, steady, wearDownDetermination } from '../determination'
 import { castSpell, endTurn } from '../../turns/playerTurn'
-import { canCast } from '../../magic/spells'
 import { castOn, spellAmount } from '../../magic/spellEffects'
 import { describeReach } from '../../descriptions/spellText'
 import { unitInfo } from '../../descriptions/unitInfo'
@@ -15,15 +14,8 @@ import { makeTestUnit } from '../../tests/testUnit'
 const cleric = makeTestUnit({ id: 'a1', name: 'Ada', divinity: 10, maxDivinity: 10, spells: ['determination'] })
 const knight = makeTestUnit({ id: 'a2', name: 'Bram', tile: { x: 1, y: 0 } })
 const skeleton = makeTestUnit({ id: 'e1', side: 'enemy', tile: { x: 7, y: 5 } })
-const OPEN = makeTestBattle([]).map
 
 describe('Determination', () => {
-  it('goes on an ally (or yourself), not an enemy', () => {
-    expect(canCast(cleric, 'determination', knight, OPEN)).toBe(true)
-    expect(canCast(cleric, 'determination', cleric, OPEN)).toBe(true)
-    expect(canCast(cleric, 'determination', { ...skeleton, tile: { x: 1, y: 0 } }, OPEN)).toBe(false)
-  })
-
   it('costs Divinity, heals and hurts nobody, and steadies the target', () => {
     expect(spellAmount(cleric, 'determination', knight)).toBe(0)
     const result = castOn(cleric, 'determination', knight, new SeededDice(1))
@@ -36,12 +28,6 @@ describe('Determination', () => {
   it('counts a unit with no Determination field (an older saved battle) as without it', () => {
     expect(hasDetermination(knight)).toBe(false)
     expect(determinationTurnsOf(knight)).toBe(0)
-  })
-
-  it('casting it again starts it over (it doesn’t stack)', () => {
-    const once = castOn(cleric, 'determination', knight, new SeededDice(1)).target
-    const twice = castOn(cleric, 'determination', once, new SeededDice(1)).target
-    expect(determinationTurnsOf(twice)).toBe(determinationTurnsOf(once))
   })
 
   it(`lasts the rest of this turn and the next ${DETERMINATION_TURNS} of your turns, then wears off`, () => {
@@ -65,7 +51,7 @@ describe('Determination', () => {
 })
 
 describe('Determination edge cases', () => {
-  it('a fresh cast always sets it to one more than DETERMINATION_TURNS, whatever was left', () => {
+  it('a fresh cast always sets it to one more than DETERMINATION_TURNS, whatever was left (it doesn’t stack)', () => {
     expect(determinationTurnsOf(steady(knight))).toBe(DETERMINATION_TURNS + 1)
     expect(determinationTurnsOf(steady({ ...knight, determinationTurns: 1 }))).toBe(DETERMINATION_TURNS + 1)
   })

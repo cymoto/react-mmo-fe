@@ -16,9 +16,9 @@ import { makeTestUnit } from '../../tests/testUnit'
 const siren = ENEMIES.chaos_siren
 
 describe('the chaos siren', () => {
-  it('is a real enemy kind', () => {
-    expect(siren).toBeDefined()
+  it('is a real enemy kind that hunts the easiest kill and runs when badly hurt', () => {
     expect(siren.name).toBe('Chaos siren')
+    expect(siren.tags).toEqual(['hunter', 'coward'])
   })
 
   it('rides a pegasus: MOUNTED_EXTRA_MOVE more than on foot, for a very big move', () => {
@@ -26,16 +26,7 @@ describe('the chaos siren', () => {
     expect(siren.move).toBeGreaterThanOrEqual(8)
   })
 
-  it('hunts the easiest kill and runs when badly hurt', () => {
-    expect(siren.tags).toEqual(['hunter', 'coward'])
-  })
-
-  it('passes through other units and heals when she stays still', () => {
-    expect(siren.passesThroughUnits).toBe(true)
-    expect(siren.restHeals).toBe(true)
-  })
-
-  it('brings both flags into battle', () => {
+  it('passes through other units and heals when she stays still, and brings both flags into battle', () => {
     const unit = enemyUnit('chaos_siren', 'e1', { x: 6, y: 0 })
     expect(unit.passesThroughUnits).toBe(true)
     expect(unit.restHeals).toBe(true)

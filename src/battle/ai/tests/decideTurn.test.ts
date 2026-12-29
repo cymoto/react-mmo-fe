@@ -60,3 +60,24 @@ describe('decideTurn', () => {
     expect(decideTurn(makeTestBattle([hero, skeleton]), 'e1', 2).moveTo).toEqual({ x: 2, y: 0 })
   })
 })
+
+describe('decideTurn for an enemy priest', () => {
+  // Where the priest stands and whom it can reach is tested in healing/tests/healing.test.ts;
+  // here we check the turn picks Heal over a hit only when it should.
+  const priestStats = { spells: ['heal' as const], divinity: 9, maxDivinity: 9, miraclePower: 2 }
+  const hero = makePlayer('a1', 0, 0)
+  const priest = makeEnemy('e2', 7, 2, ['vulnerable'], priestStats)
+
+  it('heals the most hurt ally first, instead of attacking', () => {
+    const scratched = makeEnemy('e1', 6, 1, ['brute'], { hp: 12, maxHp: 20 })
+    const dying = makeEnemy('e3', 6, 3, ['brute'], { hp: 2, maxHp: 20 })
+    expect(decideTurn(makeTestBattle([hero, scratched, dying, priest]), 'e2')).toMatchObject({ spell: 'heal', targetId: 'e3' })
+  })
+
+  it('fights as usual when nobody needs healing or it can’t pay', () => {
+    const hurt = makeEnemy('e1', 4, 2, ['brute'], { hp: 4, maxHp: 20 })
+    const fine = makeEnemy('e1', 4, 2, ['brute'])
+    expect(decideTurn(makeTestBattle([hero, fine, priest]), 'e2').spell).toBeUndefined()
+    expect(decideTurn(makeTestBattle([hero, hurt, { ...priest, divinity: 0 }]), 'e2').spell).toBeUndefined()
+  })
+})

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../../../core/random'
 import { findUnit, moveTargets } from '../../battleState'
-import { attackUnit, canAttack, cancelMove, castSpell, castSpellAt, endTurn, moveUnit, waitUnit } from '../playerTurn'
+import { attackUnit, canAttack, cancelMove, castSpell, castSpellAt, moveUnit, waitUnit } from '../playerTurn'
 import { HIT_RADIUS } from '../../../config/aimingGame'
 import { FAST_LETTERS_PER_SECOND, SLOW_LETTERS_PER_SECOND } from '../../../config/castingGame'
 import { incantationFor, incantationLetters } from '../../minigames/incantation'
@@ -209,12 +209,6 @@ describe('turns', () => {
     expect(findUnit(after, 'a1')).toMatchObject({ acted: false, moved: false })
     // The skeleton walked toward the party.
     expect(findUnit(after, 'e1')!.tile).not.toEqual({ x: 7, y: 5 })
-  })
-
-  it('a new turn gives back MP: half the adventurer’s resistance, up to their max', () => {
-    const tired = { ...mira, mp: 1, maxMp: 10, resistance: 4 }
-    const after = endTurn(makeTestBattle([tired, bram, skeleton]), dice())
-    expect(findUnit(after, 'a1')!.mp).toBe(3)
   })
 })
 

@@ -7,23 +7,14 @@ import { blockDamage, wearDownBarriers } from '../barrier'
 import { attackDamage } from '../../attacks/combat'
 import { hitForecast } from '../../attacks/forecast'
 import { endTurn } from '../../turns/playerTurn'
-import { canCast } from '../../magic/spells'
 import { castOn } from '../../magic/spellEffects'
 import { makeTestBattle } from '../../tests/testBattle'
 import { makeTestUnit } from '../../tests/testUnit'
 
 const priest = makeTestUnit({ id: 'a1', name: 'Ada', divinity: 6, maxDivinity: 6, spells: ['barrier'] })
 const knight = makeTestUnit({ id: 'a2', name: 'Bram', tile: { x: 1, y: 0 } })
-const OPEN = makeTestBattle([]).map
 
 describe('Barrier', () => {
-  it('goes on an ally (or yourself), not an enemy', () => {
-    const skeleton = makeTestUnit({ id: 'e1', side: 'enemy', tile: { x: 1, y: 0 } })
-    expect(canCast(priest, 'barrier', knight, OPEN)).toBe(true)
-    expect(canCast(priest, 'barrier', priest, OPEN)).toBe(true)
-    expect(canCast(priest, 'barrier', skeleton, OPEN)).toBe(false)
-  })
-
   it('costs Divinity and shields the target for a few turns', () => {
     const result = castOn(priest, 'barrier', knight, new SeededDice(1))
     expect(result.caster.divinity).toBeLessThan(6)

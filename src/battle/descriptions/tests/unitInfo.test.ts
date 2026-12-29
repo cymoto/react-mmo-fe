@@ -40,33 +40,21 @@ describe('unitInfo', () => {
     ])
   })
 
-  it('shows the items the unit carries, when it carries any', () => {
-    const carrying = unitInfo(makeTestAdventurer(), makeTestUnit({ items: { potion: 2 } }))
-    expect(carrying.battle).toContainEqual({ label: 'Items', value: 'Potion ×2' })
-    const empty = unitInfo(makeTestAdventurer(), makeTestUnit({ items: {} }))
-    expect(empty.battle.map((line) => line.label)).not.toContain('Items')
+  // Extra lines that show only while the unit has the thing: each row gives
+  // the unit fields that turn the line on, and the line it should show.
+  it.each([
+    { label: 'Items', unit: { items: { potion: 2 } }, value: 'Potion ×2' },
+    { label: 'Barrier', unit: { barrierTurns: 2 }, value: '-1 damage per hit, 2 turns left' },
+    { label: 'Haste', unit: { hasteTurns: 2 }, value: '+2 move, 2 turns left' },
+    { label: 'Haste', unit: { hasteTurns: 1 }, value: '+2 move, 1 turn left' },
+    { label: 'Poisoned', unit: { maxHp: 20, poisonTurns: 3 }, value: '-2 HP each turn, 3 turns left' },
+  ])('shows a $label line ($value) only while it applies', ({ label, unit, value }) => {
+    expect(unitInfo(makeTestAdventurer(), makeTestUnit(unit)).battle).toContainEqual({ label, value })
+    expect(unitInfo(makeTestAdventurer(), makeTestUnit({ items: {} })).battle.map((line) => line.label)).not.toContain(label)
   })
 
-  it('shows a Barrier while one is up, with the turns left', () => {
-    const shielded = unitInfo(makeTestAdventurer(), makeTestUnit({ barrierTurns: 2 }))
-    expect(shielded.battle).toContainEqual({ label: 'Barrier', value: '-1 damage per hit, 2 turns left' })
-    const bare = unitInfo(makeTestAdventurer(), makeTestUnit())
-    expect(bare.battle.map((line) => line.label)).not.toContain('Barrier')
-  })
-
-  it('shows Haste while it is up: the longer move, and the turns left', () => {
-    const hasted = unitInfo(makeTestAdventurer(), makeTestUnit({ moveRange: 3, hasteTurns: 2 }))
-    expect(hasted.battle).toContainEqual({ label: 'Move', value: '5' })
-    expect(hasted.battle).toContainEqual({ label: 'Haste', value: '+2 move, 2 turns left' })
-    const bare = unitInfo(makeTestAdventurer(), makeTestUnit())
-    expect(bare.battle.map((line) => line.label)).not.toContain('Haste')
-  })
-
-  it('shows poison while it lasts: the HP it takes each turn, and the turns left', () => {
-    const poisoned = enemyInfo(makeTestUnit({ side: 'enemy', maxHp: 20, poisonTurns: 3 }))
-    expect(poisoned.battle).toContainEqual({ label: 'Poisoned', value: '-2 HP each turn, 3 turns left' })
-    const bare = enemyInfo(makeTestUnit({ side: 'enemy' }))
-    expect(bare.battle.map((line) => line.label)).not.toContain('Poisoned')
+  it('counts Haste in the Move it shows', () => {
+    expect(unitInfo(makeTestAdventurer(), makeTestUnit({ moveRange: 3, hasteTurns: 2 })).battle).toContainEqual({ label: 'Move', value: '5' })
   })
 
   it('leaves out MP and Divinity when the unit has none', () => {
@@ -111,6 +99,8 @@ describe('enemyInfo', () => {
   it('says what a special enemy’s ability does', () => {
     const wraith = { ...skeleton, ability: { kind: 'regenerate' as const, amount: 2 } }
     expect(enemyInfo(wraith).ability).toBe('Regenerates: heals 2 HP at the start of each of its turns')
+    const lich = { ...skeleton, ability: { kind: 'lifeDrain' as const, range: 3, amount: 2 } }
+    expect(enemyInfo(lich).ability).toBe('Life drain: instead of attacking, takes 2 HP from every hero within 3 squares and heals itself by the total')
     expect(enemyInfo(skeleton).ability).toBeNull()
   })
 

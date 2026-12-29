@@ -16,18 +16,25 @@ describe('needsStrike', () => {
   it('is false for a ranged attack (that is the aiming game) and for enemies', () => {
     expect(needsStrike(archer)).toBe(false)
     expect(needsStrike(enemySwordsman)).toBe(false)
+    // Anything that reaches further than the next tile goes to the aiming game, even if it can hit up close too.
+    expect(needsStrike(makeTestUnit({ attackRange: 2, minAttackRange: 1 }))).toBe(false)
   })
 })
 
 describe('strikeZoneAt', () => {
-  it('is green in the middle, yellow either side, red at the ends', () => {
-    expect(strikeZoneAt(0)).toBe('green')
-    expect(strikeZoneAt(GREEN_HALF_WIDTH)).toBe('green')
-    expect(strikeZoneAt(-GREEN_HALF_WIDTH)).toBe('green')
-    expect(strikeZoneAt(GREEN_HALF_WIDTH + 0.01)).toBe('yellow')
-    expect(strikeZoneAt(-YELLOW_HALF_WIDTH)).toBe('yellow')
-    expect(strikeZoneAt(YELLOW_HALF_WIDTH + 0.01)).toBe('red')
-    expect(strikeZoneAt(-1)).toBe('red')
+  // Green in the middle, yellow either side, red at the ends. The very edge of a zone counts as that zone.
+  it.each([
+    [0, 'green'],
+    [GREEN_HALF_WIDTH, 'green'],
+    [-GREEN_HALF_WIDTH, 'green'],
+    [GREEN_HALF_WIDTH + 0.01, 'yellow'],
+    [YELLOW_HALF_WIDTH, 'yellow'],
+    [-YELLOW_HALF_WIDTH, 'yellow'],
+    [YELLOW_HALF_WIDTH + 0.01, 'red'],
+    [1, 'red'],
+    [-1, 'red'],
+  ])('is %s at %f', (position, zone) => {
+    expect(strikeZoneAt(position)).toBe(zone)
   })
 })
 
@@ -46,33 +53,18 @@ describe('judgeStrike', () => {
     expect(YELLOW_POWER).toBeGreaterThan(RED_POWER)
   })
 
-  it('counts a position that makes no sense (not a number, off the bar) as red, since a command can come from anywhere', () => {
+  it('counts a position that makes no sense (not a number, off the bar, endless) as red, since a command can come from anywhere', () => {
     expect(judgeStrike(swordsman, { position: 'middle' })).toEqual({ zone: 'red', power: RED_POWER })
     expect(judgeStrike(swordsman, { position: Number.NaN })).toEqual({ zone: 'red', power: RED_POWER })
     expect(judgeStrike(swordsman, { position: 5 })).toEqual({ zone: 'red', power: RED_POWER })
     expect(judgeStrike(swordsman, {})).toEqual({ zone: 'red', power: RED_POWER })
+    expect(judgeStrike(swordsman, { position: Infinity })).toEqual({ zone: 'red', power: RED_POWER })
+    expect(judgeStrike(swordsman, { position: -Infinity })).toEqual({ zone: 'red', power: RED_POWER })
   })
 
   it('ignores a strike sent with a ranged attack or for an enemy: they hit as before', () => {
     expect(judgeStrike(archer, { position: 0.9 })).toEqual({ zone: null, power: 1 })
     expect(judgeStrike(enemySwordsman, { position: 0.9 })).toEqual({ zone: null, power: 1 })
-  })
-})
-
-describe('strike edge cases', () => {
-  it('counts the very edge of each zone as that zone', () => {
-    expect(strikeZoneAt(YELLOW_HALF_WIDTH)).toBe('yellow')
-    expect(strikeZoneAt(1)).toBe('red')
-  })
-
-  it('counts an endless place, either way, as red', () => {
-    expect(judgeStrike(swordsman, { position: Infinity })).toEqual({ zone: 'red', power: RED_POWER })
-    expect(judgeStrike(swordsman, { position: -Infinity })).toEqual({ zone: 'red', power: RED_POWER })
-  })
-
-  it('sends any attack that reaches further than the next tile to the aiming game, not the strike game', () => {
-    const reachy = makeTestUnit({ attackRange: 2, minAttackRange: 1 })
-    expect(needsStrike(reachy)).toBe(false)
   })
 })
 

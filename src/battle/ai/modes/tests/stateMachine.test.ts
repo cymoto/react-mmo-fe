@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { makeTestBattle } from '../../../tests/testBattle'
 import { findUnit, type Battle } from '../../../battleState'
+import type { BattleMap } from '../../../grid'
+import type { BattleUnit } from '../../../units'
+import { startingBrain, type AiMode } from '../../brain'
 import { MODE_RULES, nextMode } from '../stateMachine'
 import { makeEnemy, makePlayer, mapWithGaps, moveUnit, playEnemyTurn } from '../../tests/testAi'
 
@@ -31,115 +34,53 @@ describe('MODE_RULES', () => {
 })
 
 describe('nextMode', () => {
-  it('a plain enemy attacks', () => {
-    const skeleton = makeEnemy('e1', 5, 0, ['brute'])
-    expect(nextMode(makeTestBattle([hero, skeleton]), skeleton)).toBe('attacking')
-  })
+  // Shared enemies for the cases below. Each case builds a small battle and
+  // says which mode the unit with id 'e1' should pick on its next turn.
+  const guard = makeEnemy('e1', 5, 0, ['guardian'])
+  const wizard = makeEnemy('e2', 6, 0, ['vulnerable'])
+  const gapGuard = makeEnemy('e1', 5, 3, ['guardian'])
+  const gapArcher = makeEnemy('e2', 6, 2, ['vulnerable'], { attackRange: 3 })
+  const archer = makeEnemy('e1', 5, 0, ['brute'], { attackRange: 3 })
+  const skirmisher = makeEnemy('e1', 5, 0, ['skirmisher'], { attackRange: 3 })
+  const worm = makeEnemy('e1', 7, 5, ['sentry'])
+  const coward = makeEnemy('e1', 5, 0, ['coward'], { hp: 9, maxHp: 12 })
+  const cowardGuard = { hp: 2, maxHp: 12, ai: startingBrain(['guardian', 'coward']) }
 
-  it('a coward flees once down to a third of its HP', () => {
-    const healthy = makeEnemy('e1', 5, 0, ['coward'], { hp: 9, maxHp: 12 })
-    const hurt = { ...healthy, hp: 4 }
-    expect(nextMode(makeTestBattle([hero, healthy]), healthy)).toBe('attacking')
-    expect(nextMode(makeTestBattle([hero, hurt]), hurt)).toBe('fleeing')
-  })
+  /** One row: what the case is about, the units in the battle, the map (open if left out) and the mode e1 picks. */
+  type Case = { name: string; units: BattleUnit[]; map?: BattleMap; mode: AiMode }
+  const cases: Case[] = [
+    { name: 'a plain enemy attacks', units: [hero, makeEnemy('e1', 5, 0, ['brute'])], mode: 'attacking' },
+    // Cowards: they flee once down to a third of their HP.
+    { name: 'a healthy coward attacks', units: [hero, coward], mode: 'attacking' },
+    { name: 'a coward flees once down to a third of its HP', units: [hero, { ...coward, hp: 4 }], mode: 'fleeing' },
+    // Guardians.
+    { name: 'a guardian guards while a vulnerable ally is alive', units: [hero, guard, wizard], mode: 'guarding' },
+    { name: 'a guardian attacks once its vulnerable ally has fallen', units: [hero, guard, { ...wizard, hp: 0 }], mode: 'attacking' },
+    { name: 'a guardian does not count itself as the one to protect', units: [hero, makeEnemy('e1', 5, 0, ['guardian', 'vulnerable'])], mode: 'attacking' },
+    { name: 'a guardian guards a ranged ally without the vulnerable tag', units: [hero, guard, makeEnemy('e2', 6, 0, ['skirmisher'], { attackRange: 3 })], mode: 'guarding' },
+    { name: 'a guardian does not guard a melee ally', units: [hero, guard, makeEnemy('e2', 6, 0, ['brute'])], mode: 'attacking' },
+    { name: 'a guardian holds the gap between the adventurers and its ally', units: [makePlayer('a1', 0, 2), gapGuard, gapArcher], map: gapMap, mode: 'holding' },
+    { name: 'a guardian guards the usual way on an open map with no gap', units: [makePlayer('a1', 0, 2), gapGuard, gapArcher], mode: 'guarding' },
+    { name: 'a badly hurt cowardly guardian flees instead of holding (higher priority)', units: [makePlayer('a1', 0, 2), { ...gapGuard, ...cowardGuard }, gapArcher], map: gapMap, mode: 'fleeing' },
+    { name: 'a badly hurt cowardly guardian flees instead of guarding', units: [hero, { ...guard, ...cowardGuard }, wizard], mode: 'fleeing' },
+    // Ranged enemies.
+    { name: 'a ranged enemy shoots', units: [hero, archer], mode: 'shooting' },
+    { name: 'a melee enemy with the same tags attacks', units: [hero, { ...archer, attackRange: 1 }], mode: 'attacking' },
+    { name: 'a skirmisher shoots while nobody is close', units: [hero, skirmisher], mode: 'shooting' },
+    { name: 'a skirmisher kites once an adventurer is next to it', units: [makePlayer('a1', 4, 0), skirmisher], mode: 'kiting' },
+    { name: 'a ranged enemy never kites without the skirmisher tag', units: [makePlayer('a1', 4, 0), archer], mode: 'shooting' },
+    { name: 'a melee skirmisher just attacks', units: [makePlayer('a1', 4, 0), makeEnemy('e1', 5, 0, ['skirmisher'])], mode: 'attacking' },
+    // Sentries: they wait until someone comes within 3 steps or hurts them.
+    { name: 'a sentry keeps waiting while nobody is near', units: [hero, worm], mode: 'waiting' },
+    { name: 'a sentry wakes up when an adventurer comes within 3 steps', units: [makePlayer('a1', 5, 4), worm], mode: 'attacking' },
+    { name: 'a sentry wakes up when it gets hurt', units: [hero, { ...worm, hp: worm.maxHp - 1 }], mode: 'attacking' },
+    { name: 'a sentry stays awake once woken, even if everyone walks away', units: [hero, { ...worm, ai: { ...worm.ai!, mode: 'attacking' } }], mode: 'attacking' },
+    { name: 'a ranged sentry wakes up into shooting', units: [makePlayer('a1', 5, 4), makeEnemy('e1', 7, 5, ['sentry'], { attackRange: 3 })], mode: 'shooting' },
+  ]
 
-  describe('a guardian', () => {
-    it('guards while a vulnerable ally is alive, then attacks', () => {
-      const guard = makeEnemy('e1', 5, 0, ['guardian'])
-      const wizard = makeEnemy('e2', 6, 0, ['vulnerable'])
-      expect(nextMode(makeTestBattle([hero, guard, wizard]), guard)).toBe('guarding')
-      expect(nextMode(makeTestBattle([hero, guard, { ...wizard, hp: 0 }]), guard)).toBe('attacking')
-    })
-
-    it('does not count itself as the one to protect', () => {
-      const both = makeEnemy('e1', 5, 0, ['guardian', 'vulnerable'])
-      expect(nextMode(makeTestBattle([hero, both]), both)).toBe('attacking')
-    })
-
-    it('guards a ranged ally too, even one without the vulnerable tag, but not a melee one', () => {
-      const guard = makeEnemy('e1', 5, 0, ['guardian'])
-      const troll = makeEnemy('e2', 6, 0, ['skirmisher'], { attackRange: 3 })
-      const brute = makeEnemy('e2', 6, 0, ['brute'])
-      expect(nextMode(makeTestBattle([hero, guard, troll]), guard)).toBe('guarding')
-      expect(nextMode(makeTestBattle([hero, guard, brute]), guard)).toBe('attacking')
-    })
-
-    it('holds the gap when one lies between the adventurers and its ally', () => {
-      const guard = makeEnemy('e1', 5, 3, ['guardian'])
-      const archer = makeEnemy('e2', 6, 2, ['vulnerable'], { attackRange: 3 })
-      expect(nextMode(makeTestBattle([makePlayer('a1', 0, 2), guard, archer], { map: gapMap }), guard)).toBe('holding')
-    })
-
-    it('guards the usual way on an open map with no gap to hold', () => {
-      const guard = makeEnemy('e1', 5, 3, ['guardian'])
-      const archer = makeEnemy('e2', 6, 2, ['vulnerable'], { attackRange: 3 })
-      expect(nextMode(makeTestBattle([makePlayer('a1', 0, 2), guard, archer]), guard)).toBe('guarding')
-    })
-
-    it('flees instead of holding once a cowardly guardian is badly hurt (the higher priority wins)', () => {
-      const guard = makeEnemy('e1', 5, 3, ['guardian', 'coward'], { hp: 2, maxHp: 12 })
-      const archer = makeEnemy('e2', 6, 2, ['vulnerable'], { attackRange: 3 })
-      expect(nextMode(makeTestBattle([makePlayer('a1', 0, 2), guard, archer], { map: gapMap }), guard)).toBe('fleeing')
-    })
-
-    it('flees instead of guarding once a cowardly guardian is badly hurt', () => {
-      const guard = makeEnemy('e1', 5, 0, ['guardian', 'coward'], { hp: 2, maxHp: 12 })
-      const wizard = makeEnemy('e2', 6, 0, ['vulnerable'])
-      expect(nextMode(makeTestBattle([hero, guard, wizard]), guard)).toBe('fleeing')
-    })
-  })
-
-  describe('a ranged enemy', () => {
-    it('shoots, while a melee enemy with the same tags attacks', () => {
-      const archer = makeEnemy('e1', 5, 0, ['brute'], { attackRange: 3 })
-      const swordsman = { ...archer, attackRange: 1 }
-      expect(nextMode(makeTestBattle([hero, archer]), archer)).toBe('shooting')
-      expect(nextMode(makeTestBattle([hero, swordsman]), swordsman)).toBe('attacking')
-    })
-
-    it('a skirmisher shoots while nobody is close, and kites once an adventurer is next to it', () => {
-      const archer = makeEnemy('e1', 5, 0, ['skirmisher'], { attackRange: 3 })
-      expect(nextMode(makeTestBattle([hero, archer]), archer)).toBe('shooting')
-      expect(nextMode(makeTestBattle([makePlayer('a1', 4, 0), archer]), archer)).toBe('kiting')
-    })
-
-    it('never kites without the skirmisher tag', () => {
-      const archer = makeEnemy('e1', 5, 0, ['brute'], { attackRange: 3 })
-      expect(nextMode(makeTestBattle([makePlayer('a1', 4, 0), archer]), archer)).toBe('shooting')
-    })
-
-    it('a melee skirmisher just attacks', () => {
-      const fencer = makeEnemy('e1', 5, 0, ['skirmisher'])
-      expect(nextMode(makeTestBattle([makePlayer('a1', 4, 0), fencer]), fencer)).toBe('attacking')
-    })
-  })
-
-  describe('a sentry', () => {
-    const worm = makeEnemy('e1', 7, 5, ['sentry'])
-
-    it('keeps waiting while nobody is near', () => {
-      expect(nextMode(makeTestBattle([hero, worm]), worm)).toBe('waiting')
-    })
-
-    it('wakes up when an adventurer comes within 3 steps', () => {
-      const near = makePlayer('a1', 5, 4)
-      expect(nextMode(makeTestBattle([near, worm]), worm)).toBe('attacking')
-    })
-
-    it('wakes up when it gets hurt', () => {
-      const hurt = { ...worm, hp: worm.maxHp - 1 }
-      expect(nextMode(makeTestBattle([hero, hurt]), hurt)).toBe('attacking')
-    })
-
-    it('stays awake once woken, even if everyone walks away', () => {
-      const awake = { ...worm, ai: { ...worm.ai!, mode: 'attacking' as const } }
-      expect(nextMode(makeTestBattle([hero, awake]), awake)).toBe('attacking')
-    })
-
-    it('a ranged sentry wakes up into shooting', () => {
-      const turret = makeEnemy('e1', 7, 5, ['sentry'], { attackRange: 3 })
-      expect(nextMode(makeTestBattle([makePlayer('a1', 5, 4), turret]), turret)).toBe('shooting')
-    })
+  it.each(cases)('$name', ({ units, map, mode }) => {
+    const battle = makeTestBattle(units, map ? { map } : {})
+    expect(nextMode(battle, findUnit(battle, 'e1')!)).toBe(mode)
   })
 })
 
@@ -182,14 +123,6 @@ describe('mode changes over several turns', () => {
     // It backed off, so next turn nobody is next to it and it just shoots.
     battle = playEnemyTurn(battle, 'e1')
     expect(modeOf(battle, 'e1')).toBe('shooting')
-  })
-
-  it('a coward goes from attacking to fleeing once badly hurt', () => {
-    let battle = makeTestBattle([hero, makeEnemy('e1', 5, 0, ['coward'], { hp: 12, maxHp: 12 })])
-    battle = playEnemyTurn(battle, 'e1')
-    expect(modeOf(battle, 'e1')).toBe('attacking')
-    battle = playEnemyTurn(withHp(battle, 'e1', 3), 'e1')
-    expect(modeOf(battle, 'e1')).toBe('fleeing')
   })
 
   it('a coward keeps fleeing while badly hurt, and stops to fight again once healed above the flee line', () => {
