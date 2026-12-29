@@ -8,31 +8,20 @@ import { acceptTrade, cantAcceptReason, denyTrade, offerValue, rollTradeOffer } 
 const MANY_OFFERS = Array.from({ length: 300 }, (_, i) => rollTradeOffer(new SeededDice(i), `m${i}`, 0))
 
 describe('rolling a trade offer', () => {
-  it('never trades a resource for the same resource', () => {
-    for (const offer of MANY_OFFERS) expect(offer.gives.resource).not.toBe(offer.wants.resource)
-  })
-
-  it('asks for something worth between the smallest and biggest trade', () => {
+  it('keeps the rules on every offer: no resource for the same resource, whole amounts of at least 1, a size inside the trade limits and a fair swap', () => {
     for (const offer of MANY_OFFERS) {
-      expect(offerValue(offer.wants)).toBeGreaterThanOrEqual(TRADE_VALUE_MIN)
-      expect(offerValue(offer.wants)).toBeLessThanOrEqual(TRADE_VALUE_MAX)
-    }
-  })
-
-  it('gives something worth about the same as it asks for (inside the fair range)', () => {
-    for (const offer of MANY_OFFERS) {
-      const fairness = offerValue(offer.gives) / offerValue(offer.wants)
-      expect(fairness).toBeGreaterThanOrEqual(TRADE_FAIRNESS_MIN)
-      expect(fairness).toBeLessThanOrEqual(TRADE_FAIRNESS_MAX)
-    }
-  })
-
-  it('trades whole amounts of at least 1', () => {
-    for (const offer of MANY_OFFERS) {
+      expect(offer.gives.resource).not.toBe(offer.wants.resource)
       for (const side of [offer.gives, offer.wants]) {
         expect(Number.isInteger(side.amount)).toBe(true)
         expect(side.amount).toBeGreaterThanOrEqual(1)
       }
+      // It asks for something worth between the smallest and biggest trade...
+      expect(offerValue(offer.wants)).toBeGreaterThanOrEqual(TRADE_VALUE_MIN)
+      expect(offerValue(offer.wants)).toBeLessThanOrEqual(TRADE_VALUE_MAX)
+      // ...and gives something worth about the same (inside the fair range).
+      const fairness = offerValue(offer.gives) / offerValue(offer.wants)
+      expect(fairness).toBeGreaterThanOrEqual(TRADE_FAIRNESS_MIN)
+      expect(fairness).toBeLessThanOrEqual(TRADE_FAIRNESS_MAX)
     }
   })
 

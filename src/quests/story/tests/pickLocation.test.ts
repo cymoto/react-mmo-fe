@@ -33,12 +33,9 @@ describe('pickLocation', () => {
     expect(repeats).toBeLessThan(300)
   })
 
-  it('still uses the last location when it is the only one that fits', () => {
+  it('still uses the last location when it is the only one that fits, and gives undefined when none does', () => {
     const event = makeTestEvent({ needs: ['road'] })
     expect(pickLocation(event, [road, river], 'road', new SeededDice(1))?.id).toBe('road')
-  })
-
-  it('gives undefined when no location fits', () => {
     expect(pickLocation(makeTestEvent({ needs: ['sea'] }), [road], null, new SeededDice(1))).toBeUndefined()
   })
 })

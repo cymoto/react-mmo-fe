@@ -2,15 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { HAIR_COLOR_IDS, HAIR_STYLE_IDS, SKIN_TONE_IDS } from '../../config/heroLooks'
 import { allHairSheetIds, allHeroBodySheetIds, hairSheetId, heroBodySheetId } from '../heroLookSheets'
 
-describe('heroBodySheetId', () => {
-  it('is the gender and the skin tone', () => {
+describe('heroBodySheetId and hairSheetId', () => {
+  it('are the gender and the skin tone, or the style and the color', () => {
     expect(heroBodySheetId('male', 'pale')).toBe('male-pale')
     expect(heroBodySheetId('female', 'brown')).toBe('female-brown')
-  })
-})
-
-describe('hairSheetId', () => {
-  it('is the style and the color', () => {
     expect(hairSheetId('bob', 'teal')).toBe('bob-teal')
     expect(hairSheetId('middle-part', 'blonde')).toBe('middle-part-blonde')
   })

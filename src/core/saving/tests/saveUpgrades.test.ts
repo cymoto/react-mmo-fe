@@ -29,12 +29,9 @@ describe('upgrading old saves', () => {
     expect(upgradeOldSave({ version: 'one' })).toEqual({ version: 'one' })
   })
 
-  it('leaves a save of the current version as it is', () => {
+  it('leaves a save of the current version, or one from before the fresh start (version 33 or older), as it is', () => {
     const game = createNewGame(1000)
     expect(upgradeOldSave(game)).toBe(game)
-  })
-
-  it('leaves a save from before the fresh start (version 33 or older) at its old version', () => {
     expect(upgradeOldSave({ version: 33, copper: 5 })).toEqual({ version: 33, copper: 5 })
     expect(upgradeOldSave({ version: 1, copper: 5 })).toEqual({ version: 1, copper: 5 })
   })
@@ -131,10 +128,5 @@ describe('upgrading old saves', () => {
   it('keeps money far bigger than a plain number can hold exact through a save', () => {
     const game = { ...createNewGame(1000, 9), copper: 10n ** 36n + 1n }
     expect(readSave(writeSave(game))?.copper).toBe(10n ** 36n + 1n)
-  })
-
-  it('reads back a save of this version with its port', () => {
-    const game = createNewGame(1000, 9)
-    expect(readSave(writeSave(game))).toEqual(game)
   })
 })

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CONVOY_EVERY_MS, MOOD_BUILDINGS_COUNTED, VILLAGE_EVENT_CHANCE, VILLAGE_MOODS } from '../../config/map'
 import { SeededDice } from '../../core/random'
-import { roadRaidChance, villageRaidChance } from '../raids/raids'
 import { describeMood, moodEndLine, moodIsOver, moodOutput, moodRaids, moodStartLine, moodChances, rollVillageEvent, withMood } from '../villageMoods'
 import { villageRates, type Village } from '../villages'
 import { advanceWorld } from '../worldClock/worldClock'
@@ -15,7 +14,6 @@ function mineVillage(): Village {
   return testVillage({ copperMine: 1 })
 }
 
-
 describe('what a mood does', () => {
   it('a festival makes the village make more, a sickness less', () => {
     expect(villageRates(withMood(mineVillage(), 'festival', 0)).copper).toBe(VILLAGE_MOODS.festival.output)
@@ -24,11 +22,9 @@ describe('what a mood does', () => {
     expect(VILLAGE_MOODS.sickness.output).toBeLessThan(1)
   })
 
-  it('a grateful village makes more and is raided less, on the road too', () => {
-    const grateful = withMood(mineVillage(), 'grateful', 0)
-    expect(villageRates(grateful).copper).toBe(VILLAGE_MOODS.grateful.output)
-    expect(villageRaidChance(grateful)).toBeLessThan(villageRaidChance(mineVillage()))
-    expect(roadRaidChance(grateful)).toBeLessThan(roadRaidChance(mineVillage()))
+  // (How much less a grateful village is raided is checked in raids/tests/raids.test.ts.)
+  it('a grateful village makes more', () => {
+    expect(villageRates(withMood(mineVillage(), 'grateful', 0)).copper).toBe(VILLAGE_MOODS.grateful.output)
   })
 
   it('a village in no mood makes and is raided as normal', () => {

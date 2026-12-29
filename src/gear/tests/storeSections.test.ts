@@ -1,25 +1,25 @@
 import { describe, expect, it } from 'vitest'
-import { GEAR_IDS } from '../gear'
+import { GEAR_IDS, type GearId } from '../gear'
 import { gearInSection, gearSection, spellsOfSchool } from '../storeSections'
 
 describe('gearSection', () => {
-  it('puts weapons that hit from further than next to you under ranged', () => {
-    expect(gearSection('hunting-bow')).toBe('ranged')
-    expect(gearSection('musket')).toBe('ranged')
-    // The old secondary weapons are sorted like any other weapon now.
-    expect(gearSection('hand-crossbow')).toBe('ranged')
-  })
-
-  it('puts every other weapon under melee, staffs and maces included', () => {
-    expect(gearSection('dagger')).toBe('melee')
-    expect(gearSection('great-axe')).toBe('melee')
-    expect(gearSection('oak-staff')).toBe('melee')
-  })
-
-  it('puts armor, robes and the combat suit under armor', () => {
-    expect(gearSection('plate-armor')).toBe('armor')
-    expect(gearSection('cleric-robes')).toBe('armor')
-    expect(gearSection('combat-suit')).toBe('armor')
+  // Weapons that hit from further than next to you go under ranged; every other weapon
+  // (staffs, maces and the old secondary weapons included) under melee; armor, robes and the
+  // combat suit under armor.
+  it.each<[GearId, string]>([
+    ['hunting-bow', 'ranged'],
+    ['musket', 'ranged'],
+    ['hand-crossbow', 'ranged'],
+    ['throwing-knives', 'ranged'],
+    ['dagger', 'melee'],
+    ['great-axe', 'melee'],
+    ['oak-staff', 'melee'],
+    ['parrying-knife', 'melee'],
+    ['plate-armor', 'armor'],
+    ['cleric-robes', 'armor'],
+    ['combat-suit', 'armor'],
+  ])('puts %s under %s', (id, section) => {
+    expect(gearSection(id)).toBe(section)
   })
 })
 

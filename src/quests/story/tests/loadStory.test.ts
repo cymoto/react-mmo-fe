@@ -46,15 +46,11 @@ describe('loadStory with the real content', () => {
 })
 
 describe('loadStory problems', () => {
-  it('loads a good event with no problems and fills in the defaults', () => {
+  it('loads a good event with no problems and fills in the defaults, keeping the name of its picture if it has one', () => {
     const { library, problems } = load(goodEvent())
     expect(problems).toEqual([])
     expect(library.events[0]).toMatchObject({ kind: 'obstacle', weight: 1, needs: [], forbids: [], image: '' })
-  })
-
-  it('keeps the name of the event’s picture', () => {
-    const { library } = load({ ...goodEvent(), image: 'wolves' })
-    expect(library.events[0].image).toBe('wolves')
+    expect(load({ ...goodEvent(), image: 'wolves' }).library.events[0].image).toBe('wolves')
   })
 
   it('skips and reports an event with a tag that is not on the list', () => {
@@ -80,18 +76,13 @@ describe('loadStory problems', () => {
     ])
   })
 
-  it('reports an unknown blank in the text', () => {
-    expect(load({ ...goodEvent(), text: 'The {dragon} wakes.' }).problems).toEqual(['Event "good": unknown blank {dragon}'])
-  })
-
-  it('reports a run tag that is not in the "run" group', () => {
-    const event = { ...goodEvent(), choices: [{ label: 'Go', tags: ['bold'], chosen: [{ addTag: 'undead' }] }] }
-    expect(load(event).problems).toEqual(['Event "good": "undead" is not a run tag'])
-  })
-
-  it('reports a field an effect doesn’t use, like a typo', () => {
-    const event = { ...goodEvent(), choices: [{ label: 'Go', tags: ['bold'], chosen: [{ heal: 5, too: 'party' }] }] }
-    expect(load(event).problems).toEqual(['Event "good": effect "heal" has an unknown field "too"'])
+  // One broken thing in the good event, and the one problem it reports.
+  it.each([
+    ['an unknown blank in the text', { text: 'The {dragon} wakes.' }, 'Event "good": unknown blank {dragon}'],
+    ['a run tag that is not in the "run" group', { choices: [{ label: 'Go', tags: ['bold'], chosen: [{ addTag: 'undead' }] }] }, 'Event "good": "undead" is not a run tag'],
+    ['a field an effect doesn’t use, like a typo', { choices: [{ label: 'Go', tags: ['bold'], chosen: [{ heal: 5, too: 'party' }] }] }, 'Event "good": effect "heal" has an unknown field "too"'],
+  ])('reports %s', (_what, change, problem) => {
+    expect(load({ ...goodEvent(), ...change }).problems).toEqual([problem])
   })
 
   it('reports effect values the game doesn’t know', () => {

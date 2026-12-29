@@ -23,11 +23,8 @@ describe('cargo', () => {
     expect(back.crystals).toBe(0)
   })
 
-  it('fills in resources left out as 0', () => {
+  it('fills in resources left out as 0, and only trusts piles of whole numbers of 0 or more', () => {
     expect(cargoFrom({ arrows: 3 })).toEqual({ ...emptyResources(), arrows: 3 })
-  })
-
-  it('only trusts piles of whole numbers of 0 or more', () => {
     expect(isWholePile(cargoFrom({ copper: 5 }))).toBe(true)
     expect(isWholePile(cargoFrom({ copper: -1 }))).toBe(false)
     expect(isWholePile(cargoFrom({ copper: 1.5 }))).toBe(false)

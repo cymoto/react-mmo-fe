@@ -11,30 +11,21 @@ import { makeTestAdventurer } from '../../../heroes/tests/testAdventurer'
 import { gameOnQuest } from '../../tests/gameOnQuest'
 
 describe('save format', () => {
-  it('reads back exactly what it wrote', () => {
-    const game = { ...createNewGame(1000), copper: 123n }
+  // Every kind of game reads back exactly as it was written.
+  it.each([
+    ['a plain game', () => ({ ...createNewGame(1000), copper: 123n })],
+    ['a quest under way', () => gameOnQuest()],
+    ['a roster', () => ({ ...createNewGame(1000), adventurers: [makeTestAdventurer()] })],
+    ['your own character', () => ({ ...createNewGame(1000), adventurers: [makeTestAdventurer()], playerHeroId: 'a1' })],
+  ])('reads back exactly what it wrote: %s', (_name, makeGame) => {
+    const game = makeGame()
     expect(readSave(writeSave(game))).toEqual(game)
   })
 
-  it('gives null for text that is not a save', () => {
+  it('gives null for text that is not a save, or a save from an unknown version', () => {
     expect(readSave('not json')).toBeNull()
     expect(readSave('{"hello": 1}')).toBeNull()
-  })
-
-  it('gives null for a save from an unknown version', () => {
-    const text = stringifyWithBigInts({ ...createNewGame(1000), version: 999 })
-    expect(readSave(text)).toBeNull()
-  })
-
-  it('keeps a quest under way when reading back a save', () => {
-    const onQuest = gameOnQuest()
-    expect(onQuest.activeQuest).not.toBeNull()
-    expect(readSave(writeSave(onQuest))).toEqual(onQuest)
-  })
-
-  it('keeps the roster when reading back a save', () => {
-    const game = { ...createNewGame(1000), adventurers: [makeTestAdventurer()] }
-    expect(readSave(writeSave(game))).toEqual(game)
+    expect(readSave(stringifyWithBigInts({ ...createNewGame(1000), version: 999 }))).toBeNull()
   })
 
   it('reads an older save as no save at all, so the game starts fresh (n: every old save is cleared)', () => {
@@ -42,28 +33,9 @@ describe('save format', () => {
     expect(readSave(stringifyWithBigInts({ version: 1, copper: 500, lastTickAt: 1000 }))).toBeNull()
   })
 
-  it('keeps your own character when reading back a save', () => {
-    const game = { ...createNewGame(1000), adventurers: [makeTestAdventurer()], playerHeroId: 'a1' }
-    expect(readSave(writeSave(game))).toEqual(game)
-  })
-
-  it('gives null for a save with no word on your own character', () => {
-    const { playerHeroId: _you, ...game } = createNewGame(1000)
-    expect(readSave(stringifyWithBigInts(game))).toBeNull()
-  })
-
-  it('gives null for a save with no fight result field', () => {
-    const { fightResult: _r, ...game } = createNewGame(1000)
-    expect(readSave(stringifyWithBigInts(game))).toBeNull()
-  })
-
-  it('gives null for a save with no list of fights', () => {
-    const { fights: _fights, ...game } = createNewGame(1000)
-    expect(readSave(stringifyWithBigInts(game))).toBeNull()
-  })
-
-  it('gives null for a save with no inbox', () => {
-    const { mail: _mail, ...game } = createNewGame(1000)
+  // A save missing any of these fields is refused.
+  it.each(['playerHeroId', 'fightResult', 'fights', 'mail'] as const)('gives null for a save with no %s field', (field) => {
+    const { [field]: _missing, ...game } = createNewGame(1000)
     expect(readSave(stringifyWithBigInts(game))).toBeNull()
   })
 })
@@ -85,8 +57,9 @@ describe('troop counts saved before a kind of troop was added', () => {
     return stringifyWithBigInts(data)
   }
 
-  it('reads every missing kind as 0 and keeps the counts that were there', () => {
+  it('reads every missing kind as 0, keeps the counts that were there and keeps the save version', () => {
     const read = readSave(saveFromBeforeThePirate())!
+    expect(read.version).toBe(createNewGame(1000).version)
     const expected = { ...oldCount(), pirate: 0 }
     for (const village of read.map.villages) {
       expect(village.troops).toEqual(expected)
@@ -98,8 +71,27 @@ describe('troop counts saved before a kind of troop was added', () => {
     expect(read.fightResult?.troopsLost).toEqual(expected)
     expect(read.fightResult?.battle.reserveTroops).toEqual(expected)
   })
+})
 
-  it('keeps the same save version', () => {
-    expect(readSave(saveFromBeforeThePirate())?.version).toBe(createNewGame(1000).version)
+// The hospital and the community center were added without a new save version:
+// a save from before them has no count for them in its villages, which must read
+// as 0 of each (not as a missing number that breaks the sums).
+describe('building counts saved before a kind of building was added', () => {
+  /** The building counts from before the hospital and community center. */
+  const oldBuildings = () => ({ copperMine: 3, alchemist: 0, fletcher: 1, mageOutpost: 0, temple: 2, garrison: 1, stable: 0 })
+
+  /** A save whose every village was written before the two new buildings existed. */
+  function saveFromBeforeHospitals(): string {
+    const data = JSON.parse(writeSave(createNewGame(1000)))
+    data.map.villages = data.map.villages.map((village: object) => ({ ...village, buildings: oldBuildings() }))
+    return stringifyWithBigInts(data)
+  }
+
+  it('reads every missing kind as 0, keeps the counts that were there and keeps the save version', () => {
+    const read = readSave(saveFromBeforeHospitals())!
+    for (const village of read.map.villages) {
+      expect(village.buildings).toEqual({ ...oldBuildings(), hospital: 0, communityCenter: 0 })
+    }
+    expect(read.version).toBe(createNewGame(1000).version)
   })
 })

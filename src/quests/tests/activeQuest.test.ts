@@ -11,9 +11,7 @@ describe('isOnQuest', () => {
     const state = startWith(gameWith([mira, bram], library), ['a1'], library)
     expect(isOnQuest(state, 'a1')).toBe(true)
     expect(isOnQuest(state, 'a2')).toBe(false)
-  })
-
-  it('is false for everyone when no quest is under way', () => {
+    // And false for everyone when no quest is under way.
     expect(isOnQuest(gameWith([mira], library), 'a1')).toBe(false)
   })
 })
@@ -24,9 +22,7 @@ describe('everyoneFell', () => {
     expect(everyoneFell(run)).toBe(false)
     expect(everyoneFell({ ...run, hp: { a1: 0, a2: 5 } })).toBe(false)
     expect(everyoneFell({ ...run, hp: { a1: 0, a2: 0 } })).toBe(true)
-  })
-
-  it('counts a party member with no HP written down as fallen', () => {
+    // A party member with no HP written down counts as fallen.
     expect(everyoneFell({ ...makeTestContext([mira]).run, hp: {} })).toBe(true)
   })
 })

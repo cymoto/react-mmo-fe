@@ -25,11 +25,8 @@ function fakePng(width, height) {
 }
 
 describe('pngSize', () => {
-  it('reads the width and height from the header', () => {
+  it('reads the width and height from the header, or gives null for a file that is not a PNG', () => {
     expect(pngSize(fakePng(192, 240))).toEqual({ width: 192, height: 240 })
-  })
-
-  it('gives null for a file that is not a PNG', () => {
     expect(pngSize(Buffer.from('GIF89a and some more bytes to be long enough'))).toBeNull()
   })
 })
@@ -68,12 +65,9 @@ describe('the heroes’ own sheets', () => {
 })
 
 describe('expectedSize', () => {
-  it('is 6 rows tall for the body, armor and weapons', () => {
+  it('is 6 rows tall for the body, armor and weapons, and 2 rows tall for enemies', () => {
     expect(expectedSize(LAYOUT, 'body.png')).toEqual({ width: 192, height: 288 })
     expect(expectedSize(LAYOUT, 'weapons/short-sword.png')).toEqual({ width: 192, height: 288 })
-  })
-
-  it('is 2 rows tall for enemies', () => {
     expect(expectedSize(LAYOUT, 'enemies/skeleton.png')).toEqual({ width: 192, height: 96 })
   })
 

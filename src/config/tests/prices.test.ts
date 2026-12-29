@@ -27,39 +27,24 @@ describe('PRICE_SCALE', () => {
 })
 
 describe('every price is 5x its base number', () => {
-  it('buildings: the first fletcher is 5 x 10,000 (copper mines are the one exception, see below)', () => {
-    expect(buildingCost(testVillage(), 'fletcher')).toBe(5 * 10_000)
+  // Each row: what is priced, the price the game charges, and the base number times 5.
+  it.each<[string, () => unknown, unknown]>([
+    ['buildings: the first fletcher is 5 x 10,000 (copper mines are the one exception, below)', () => buildingCost(testVillage(), 'fletcher'), 5 * 10_000],
+    ['gear: the wooden club is 5 x 500', () => gearPrice('wooden-club'), BigInt(5 * 500)],
+    ['spells: Firebolt is 5 x 3,000', () => spellPrice('firebolt'), 5 * 3_000],
+    ['miracles: Heal is 5 x 3,000', () => spellPrice('heal'), 5 * 3_000],
+    ['recruits: 5 x 50 copper per stat point (6 points here)', () => recruitPrice(makeTestAdventurer()), 5 * 50 * 6],
+    ['the temple: a first attribute point is 5 x 2,000', () => attributePointPrice(makeTestAdventurer()), 5 * 2_000],
+    ['the temple: a respec is 5 x 1,000 per level', () => respecPrice(makeTestAdventurer({ level: 3 })), 5 * 1_000 * 3],
+    ['troops: a rifleman is 5 x 3,000', () => troopPrice('rifleman'), 5 * 3_000],
+    ['troops: upkeep is 5 x 1 copper a day', () => TROOP_UPKEEP_PER_DAY, 5 * 1],
+    ['garrison levels: level 1 to 2 is 5 x 20,000', () => levelPrice(testVillage({ garrison: 1 }, { garrisonLevel: 1 })), 5 * 20_000],
+  ])('%s', (_what, price, expected) => {
+    expect(price()).toBe(expected)
   })
 
   it('the first copper mine in a village costs 1 silver, not 5x (n asked for cheaper mines)', () => {
     expect(buildingCost(testVillage(), 'copperMine')).toBe(10_000)
-  })
-
-  it('gear: the wooden club is 5 x 500', () => {
-    expect(gearPrice('wooden-club')).toBe(BigInt(5 * 500))
-  })
-
-  it('spells and miracles: Firebolt is 5 x 3,000, Heal is 5 x 3,000', () => {
-    expect(spellPrice('firebolt')).toBe(5 * 3_000)
-    expect(spellPrice('heal')).toBe(5 * 3_000)
-  })
-
-  it('recruits: 5 x 50 copper per stat point (6 points here)', () => {
-    expect(recruitPrice(makeTestAdventurer())).toBe(5 * 50 * 6)
-  })
-
-  it('the temple: a first attribute point is 5 x 2,000, a respec 5 x 1,000 per level', () => {
-    expect(attributePointPrice(makeTestAdventurer())).toBe(5 * 2_000)
-    expect(respecPrice(makeTestAdventurer({ level: 3 }))).toBe(5 * 1_000 * 3)
-  })
-
-  it('troops: a rifleman is 5 x 3,000, and upkeep is 5 x 1 copper a day', () => {
-    expect(troopPrice('rifleman')).toBe(5 * 3_000)
-    expect(TROOP_UPKEEP_PER_DAY).toBe(5 * 1)
-  })
-
-  it('garrison levels: level 1 to 2 is 5 x 20,000', () => {
-    expect(levelPrice(testVillage({ garrison: 1 }, { garrisonLevel: 1 }))).toBe(5 * 20_000)
   })
 })
 

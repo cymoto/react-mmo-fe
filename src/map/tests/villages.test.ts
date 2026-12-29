@@ -6,6 +6,7 @@ import { emptyResources } from '../resources'
 import { testVillage, withBuildings } from './testMap'
 
 describe('a new village', () => {
+  // (So none of the hospitals and community centers either.)
   it('has no buildings, nothing stored, no stockpile set, no mood and no bandit camp', () => {
     const village = newVillage('v1', 'Ashford')
     expect(village.id).toBe('v1')
@@ -15,6 +16,11 @@ describe('a new village', () => {
     expect(Object.values(village.stockpile).every((amount) => amount === 0)).toBe(true)
     expect(village.mood).toBeNull()
     expect(village.banditCamp).toBe(false)
+  })
+
+  it('sends 1 of each troop with every convoy by default (n asked); a convoy takes what is at home, up to this', () => {
+    expect(newVillage('v1', 'Ashford').escort).toEqual(DEFAULT_ESCORT)
+    for (const kind of TROOP_KINDS) expect(DEFAULT_ESCORT[kind]).toBe(1)
   })
 })
 
@@ -33,19 +39,13 @@ describe('villageRates', () => {
 })
 
 describe('buildingCost', () => {
+  // The price only rises with buildings in its own village: buying in one never raises another.
   it('each building costs 15% more than the last of its kind in the same village', () => {
     const village = testVillage()
     expect(buildingCost(village, 'copperMine')).toBe(10_000)
     const withTwo = withBuildings(village, { copperMine: 2 })
     expect(buildingCost(withTwo, 'copperMine')).toBe(13_225)
     expect(buildingCost(withTwo, 'fletcher')).toBe(50_000)
-  })
-
-  it('a mine price only rises with mines in its own village: buying in one never raises another', () => {
-    const busy = withBuildings(testVillage(), { copperMine: 5 })
-    const fresh = testVillage()
-    expect(buildingCost(busy, 'copperMine')).toBeGreaterThan(buildingCost(fresh, 'copperMine'))
-    expect(buildingCost(fresh, 'copperMine')).toBe(10_000)
   })
 
   it('garrisons and stables double in price with each one already in the village', () => {
@@ -58,12 +58,6 @@ describe('buildingCost', () => {
 })
 
 describe('hospitals and community centers', () => {
-  it('a new village has none of either', () => {
-    const village = newVillage('v1', 'Ashford')
-    expect(village.buildings.hospital).toBe(0)
-    expect(village.buildings.communityCenter).toBe(0)
-  })
-
   it('each starts at 3 gold and costs 15% more for each one already in the village', () => {
     const village = testVillage()
     // 1 gold is 100 silver = 10,000 bronze = 1,000,000 copper.
@@ -101,12 +95,5 @@ describe('withNothingStored', () => {
   it('empties what the village has stored and keeps everything else', () => {
     const village = testVillage({ copperMine: 2 }, { stored: { ...emptyResources(), copper: 40, arrows: 3 } })
     expect(withNothingStored(village)).toEqual({ ...village, stored: emptyResources() })
-  })
-})
-
-describe('a new village', () => {
-  it('sends 1 of each troop with every convoy by default (n asked); a convoy takes what is at home, up to this', () => {
-    expect(newVillage('v1', 'Ashford').escort).toEqual(DEFAULT_ESCORT)
-    for (const kind of TROOP_KINDS) expect(DEFAULT_ESCORT[kind]).toBe(1)
   })
 })

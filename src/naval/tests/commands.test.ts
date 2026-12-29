@@ -26,11 +26,6 @@ describe('naval commands', () => {
     expect(moved.events).toEqual([])
     expect(findShip(moved, 'p1')?.tile).toEqual({ x: 5, y: 3 })
   })
-
-  it("won't command an enemy ship", () => {
-    const battle = makeTestBattle([player, enemy])
-    expect(runNavalCommand(battle, { kind: 'broadside', shipId: 'e1', side: 'port', targetId: 'p1' })).toBe(battle)
-  })
 })
 
 describe('the done order', () => {
@@ -45,8 +40,9 @@ describe('the done order', () => {
 })
 
 describe('naval command edge cases', () => {
-  it('hand back the very same battle (seed and all) for an order that does nothing', () => {
+  it('hand back the very same battle (seed and all) for an order that does nothing, or one for an enemy ship', () => {
     const battle = makeTestBattle([player, enemy])
+    expect(runNavalCommand(battle, { kind: 'broadside', shipId: 'e1', side: 'port', targetId: 'p1' })).toBe(battle)
     expect(runNavalCommand(battle, { kind: 'move', shipId: 'p1', path: [{ x: 5, y: 5 }, { x: 5, y: 6 }] })).toBe(battle)
     expect(runNavalCommand(battle, { kind: 'rifles', shipId: 'nobody', targetId: 'e1' })).toBe(battle)
   })

@@ -2,19 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { fitsTags } from '../tagMatch'
 
 describe('fitsTags', () => {
-  it('fits when every needed tag is there and no forbidden one is', () => {
-    expect(fitsTags(['road', 'open'], ['road'], ['dark'])).toBe(true)
-  })
-
-  it('does not fit when a needed tag is missing', () => {
-    expect(fitsTags(['road'], ['water'], [])).toBe(false)
-  })
-
-  it('does not fit when a forbidden tag is there', () => {
-    expect(fitsTags(['road', 'dark'], [], ['dark'])).toBe(false)
-  })
-
-  it('fits anything when nothing is needed or forbidden', () => {
-    expect(fitsTags([], [], [])).toBe(true)
+  // A place fits when every needed tag is there and no forbidden one is.
+  it.each([
+    ['every needed tag is there and no forbidden one is', ['road', 'open'], ['road'], ['dark'], true],
+    ['a needed tag is missing', ['road'], ['water'], [], false],
+    ['a forbidden tag is there', ['road', 'dark'], [], ['dark'], false],
+    ['nothing is needed or forbidden', [], [], [], true],
+  ])('when %s: %s', (_when, tags, needs, forbids, fits) => {
+    expect(fitsTags(tags, needs, forbids)).toBe(fits)
   })
 })

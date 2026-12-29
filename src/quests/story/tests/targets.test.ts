@@ -8,16 +8,21 @@ const mira = makeTestAdventurer({ id: 'a1', name: 'Mira', stats: { ...stats, fai
 const bram = makeTestAdventurer({ id: 'a2', name: 'Bram', stats: { ...stats, strength: 5 } })
 
 describe('findTargets', () => {
-  it('gives the whole party for party, voters and you, and nobody for nonvoters', () => {
-    const ctx = makeTestContext([mira, bram])
-    expect(findTargets('party', ctx)).toEqual(['a1', 'a2'])
-    expect(findTargets('voters', ctx)).toEqual(['a1', 'a2'])
-    expect(findTargets('you', ctx)).toEqual(['a1', 'a2'])
-    expect(findTargets('nonvoters', ctx)).toEqual([])
-  })
-
-  it('has no party leader: host is not a target', () => {
-    expect(findTargets('host', makeTestContext([bram, mira]))).toEqual([])
+  // The whole party for party, voters and you (and when no target is given); nobody for
+  // nonvoters, and no party leader, so nobody for host either; the highest Strength for
+  // strongest; and the member best at a stat for best_FAI and friends (these replaced Quest's classes).
+  it.each([
+    ['party', ['a1', 'a2']],
+    ['voters', ['a1', 'a2']],
+    ['you', ['a1', 'a2']],
+    [undefined, ['a1', 'a2']],
+    ['nonvoters', []],
+    ['host', []],
+    ['strongest', ['a2']],
+    ['best_FAI', ['a1']],
+    ['best_STR', ['a2']],
+  ])('gives %s as %j', (target, ids) => {
+    expect(findTargets(target, makeTestContext([mira, bram]))).toEqual(ids)
   })
 
   it('gives one member for random and random_voter', () => {
@@ -26,21 +31,10 @@ describe('findTargets', () => {
     expect(findTargets('random_voter', ctx)).toHaveLength(1)
   })
 
-  it('gives the highest Strength for strongest and the lowest HP share for weakest', () => {
+  it('gives the lowest HP share for weakest', () => {
     const ctx = makeTestContext([mira, bram])
     ctx.run.hp.a1 = 1
-    expect(findTargets('strongest', ctx)).toEqual(['a2'])
     expect(findTargets('weakest', ctx)).toEqual(['a1'])
-  })
-
-  it('gives the member best at a stat for best_FAI and friends (these replaced Quest\'s classes)', () => {
-    const ctx = makeTestContext([mira, bram])
-    expect(findTargets('best_FAI', ctx)).toEqual(['a1'])
-    expect(findTargets('best_STR', ctx)).toEqual(['a2'])
-  })
-
-  it('defaults to the party when no target is given', () => {
-    expect(findTargets(undefined, makeTestContext([mira, bram]))).toEqual(['a1', 'a2'])
   })
 })
 
@@ -60,11 +54,8 @@ describe('membersNamed', () => {
     expect(membersNamed('strongest', ctx)[0].stats.strength).toBe(5)
   })
 
-  it('gives the whole party, in pick order, when no target is given', () => {
+  it('gives the whole party, in pick order, when no target is given, and nobody for an unknown target', () => {
     expect(membersNamed(undefined, makeTestContext([bram, mira])).map((member) => member.id)).toEqual(['a2', 'a1'])
-  })
-
-  it('gives nobody for an unknown target', () => {
     expect(membersNamed('pirate', makeTestContext([mira, bram]))).toEqual([])
   })
 })

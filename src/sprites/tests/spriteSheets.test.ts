@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { customSheetUrl, placeholderSheetUrl, spriteSheetUrl } from '../sheetUrls'
 import { frameStyle, rowsOf, sheetSize, type SpriteLayout } from '../spriteSheets'
 
 // A small layout like public/art/sprites/layout.json: 48 x 48 frames, 4 to a row.
@@ -10,34 +9,8 @@ const LAYOUT: SpriteLayout = {
   enemyRows: ['idle', 'attack'],
 }
 
-describe('hero look sheet urls', () => {
-  it('puts a hero body in the body folder, by its id, and keeps body.png for no id', () => {
-    expect(placeholderSheetUrl('body', 'female-tan')).toBe('/art/sprites/body/female-tan.png')
-    expect(customSheetUrl('body', 'female-tan')).toBe('/art/sprites/custom/body/female-tan.png')
-    expect(placeholderSheetUrl('body')).toBe('/art/sprites/body.png')
-  })
-
-  it('puts hair in hair/ and hero armor in hero-armor/', () => {
-    expect(placeholderSheetUrl('hair', 'bob-teal')).toBe('/art/sprites/hair/bob-teal.png')
-    expect(placeholderSheetUrl('heroArmor', 'plate-armor')).toBe('/art/sprites/hero-armor/plate-armor.png')
-    expect(customSheetUrl('heroArmor', 'plate-armor')).toBe('/art/sprites/custom/hero-armor/plate-armor.png')
-  })
-
-  it('uses a custom hero body, hair or hero armor sheet when one was dropped in', () => {
-    const custom = new Set(['/art/sprites/custom/body/male-pale.png', '/art/sprites/custom/hair/long-pink.png', '/art/sprites/custom/hero-armor/chain-mail.png'])
-    expect(spriteSheetUrl('body', 'male-pale', custom)).toBe('/art/sprites/custom/body/male-pale.png')
-    expect(spriteSheetUrl('body', 'male-tan', custom)).toBe('/art/sprites/body/male-tan.png')
-    expect(spriteSheetUrl('hair', 'long-pink', custom)).toBe('/art/sprites/custom/hair/long-pink.png')
-    expect(spriteSheetUrl('heroArmor', 'chain-mail', custom)).toBe('/art/sprites/custom/hero-armor/chain-mail.png')
-    // A troops' armor sheet with the same id is a different sheet.
-    expect(spriteSheetUrl('armor', 'chain-mail', custom)).toBe('/art/sprites/armor/chain-mail.png')
-  })
-
-  it('needs an id for hair and hero armor', () => {
-    expect(() => placeholderSheetUrl('hair')).toThrow(/needs an id/)
-    expect(() => placeholderSheetUrl('heroArmor')).toThrow(/needs an id/)
-  })
-
+// (Where each sheet's url points is checked in sheetUrls.test.ts.)
+describe('hero look sheets', () => {
   it('cuts hair and hero armor like any hero layer', () => {
     expect(rowsOf(LAYOUT, 'hair')).toEqual(LAYOUT.heroRows)
     expect(sheetSize(LAYOUT, 'heroArmor')).toEqual({ width: 192, height: 288 })
@@ -54,13 +27,10 @@ describe('rowsOf', () => {
 })
 
 describe('sheetSize', () => {
-  it('is 4 frames wide and 6 rows tall for hero layers', () => {
+  it('is 4 frames wide, and 6 rows tall for hero layers or 2 for enemies', () => {
     expect(sheetSize(LAYOUT, 'body')).toEqual({ width: 192, height: 288 })
     expect(sheetSize(LAYOUT, 'armor')).toEqual({ width: 192, height: 288 })
     expect(sheetSize(LAYOUT, 'weapons')).toEqual({ width: 192, height: 288 })
-  })
-
-  it('is 4 frames wide and 2 rows tall for enemies', () => {
     expect(sheetSize(LAYOUT, 'enemies')).toEqual({ width: 192, height: 96 })
   })
 })

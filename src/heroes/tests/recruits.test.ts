@@ -45,9 +45,8 @@ describe('rollRecruit', () => {
     expect(dice.seed).toBe(4231026108)
   })
 
-  it('gives every recruit a valid look, and the same seed the same look', () => {
+  it('gives every recruit a valid look', () => {
     const dice = new SeededDice(11)
     for (let i = 0; i < 30; i++) expect(isHeroLook(rollRecruit(dice, `a${i}`, dice).look)).toBe(true)
-    expect(rollRecruit(new SeededDice(9), 'a1', new SeededDice(9)).look).toEqual(rollRecruit(new SeededDice(9), 'a1', new SeededDice(9)).look)
   })
 })

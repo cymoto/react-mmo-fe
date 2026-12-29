@@ -51,12 +51,9 @@ describe('sailing needs a crew', () => {
 describe('firing needs a sailor per cannon, beyond the one steering', () => {
   const escort = makeTestShip({ id: 'a', kind: 'escort', crew: 99 })
 
-  it('splits the kind’s cannons between the sides', () => {
+  it('splits the kind’s cannons between the sides, and fires every one on a side with crew to spare', () => {
     expect(cannonsOnSide(escort, 'port')).toBe(2)
     expect(cannonsOnSide(escort, 'starboard')).toBe(2)
-  })
-
-  it('fires every cannon on a side with crew to spare', () => {
     expect(cannonsReady(escort, 'port')).toBe(2)
     expect(cannonsReadyOn(escort, ['port', 'starboard'])).toBe(4)
   })
@@ -69,18 +66,15 @@ describe('firing needs a sailor per cannon, beyond the one steering', () => {
     expect(cannonsReady({ ...twoCrew, cannonsFired: 1, firedPort: true }, 'starboard')).toBe(0)
   })
 
-  it('fires nothing with only the one who steers, or nobody', () => {
+  it('fires nothing with only the one who steers, or nobody, or from a Transport', () => {
     expect(cannonsReady({ ...escort, crew: SAILORS_TO_SAIL }, 'port')).toBe(0)
     expect(cannonsReady({ ...escort, crew: 0 }, 'port')).toBe(0)
+    expect(cannonsReadyOn(makeTestShip({ id: 't', kind: 'transport', crew: 9 }), ['port', 'starboard'])).toBe(0)
   })
 
   it('fires nothing from a side that already fired this turn', () => {
     expect(cannonsReady({ ...escort, firedPort: true, cannonsFired: 2 }, 'port')).toBe(0)
     expect(cannonsReady({ ...escort, firedPort: true, cannonsFired: 2 }, 'starboard')).toBe(2)
-  })
-
-  it('fires nothing from a Transport', () => {
-    expect(cannonsReadyOn(makeTestShip({ id: 't', kind: 'transport', crew: 9 }), ['port', 'starboard'])).toBe(0)
   })
 
   it('lets a wall cannon fire its one cannon with no crew', () => {

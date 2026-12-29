@@ -118,13 +118,10 @@ describe('rollLoot', () => {
 })
 
 describe('giveExperience', () => {
-  it('gives the experience to party members only', () => {
+  it('gives the experience to party members only, skipping an id that isn’t on the roster', () => {
     const roster = giveExperience([mira, bram], ['a2'], 30)
     expect(roster[0]).toEqual(mira)
     expect(roster[1].experience).toBe(30)
-  })
-
-  it('skips an id that isn’t on the roster', () => {
     expect(giveExperience([mira], ['a9'], 30)).toEqual([mira])
   })
 })

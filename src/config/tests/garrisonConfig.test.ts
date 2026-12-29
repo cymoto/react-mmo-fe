@@ -23,11 +23,8 @@ import { isTroopKind, noTroops, TROOP_KINDS } from '../troops'
 import { TROOP_LOADOUTS } from '../troopStats'
 
 describe('troop kinds', () => {
-  it('gives no troops of every kind', () => {
+  it('gives no troops of every kind, in a fresh object each time, so changing one never changes another', () => {
     expect(noTroops()).toEqual({ rifleman: 0, guard: 0, mortarman: 0, priest: 0, pirate: 0 })
-  })
-
-  it('makes a fresh object each time, so changing one never changes another', () => {
     const first = noTroops()
     first.guard = 5
     expect(noTroops().guard).toBe(0)
@@ -50,41 +47,28 @@ describe('troop kinds', () => {
 })
 
 describe('garrison config', () => {
-  it('starts a garrison at a level it can still be upgraded from', () => {
+  it('keeps its numbers in a sensible order', () => {
+    // A garrison starts at a level it can still be upgraded from.
     expect(GARRISON_START_LEVEL).toBeGreaterThanOrEqual(1)
     expect(GARRISON_START_LEVEL).toBeLessThan(GARRISON_MAX_LEVEL)
-  })
-
-  it('makes each garrison level cost something, and more than the last', () => {
+    // Each garrison level costs something, and more than the last.
     expect(GARRISON_LEVEL_FIRST_PRICE).toBeGreaterThan(0)
     expect(GARRISON_LEVEL_PRICE_GROWTH).toBeGreaterThan(1)
-  })
-
-  it('has room for troops, and cuts the raid chance without ending it', () => {
+    // There's room for troops, and levels cut the raid chance without ending it.
     expect(TROOP_CAP_BASE).toBeGreaterThan(0)
     expect(GARRISON_LEVEL_RAID_KEEP).toBeGreaterThan(0)
     expect(GARRISON_LEVEL_RAID_KEEP).toBeLessThan(1)
-  })
-
-  it('always leaves some risk of a battle when troops beat off raids by themselves', () => {
+    // Troops beating off raids by themselves always leave some risk of a battle.
     expect(AUTO_DEFENSE_MAX).toBeLessThan(1)
-  })
-
-  it('counts a day as 24 hours of seconds', () => {
+    // A day is 24 hours of seconds, and no fight is weaker than strength 1.
     expect(SECONDS_PER_DAY).toBe(86_400)
-  })
-
-  it('never makes a fight weaker than strength 1', () => {
     expect(FIGHT_STRENGTH_MAX).toBeGreaterThanOrEqual(1)
   })
 })
 
 describe('fights config', () => {
-  it('only sends real enemy kinds', () => {
+  it('only sends real enemy kinds: at least one, and no more than the most', () => {
     for (const kind of [...AMBUSH_ENEMIES, ...RAID_ENEMIES]) expect(isEnemyKind(kind)).toBe(true)
-  })
-
-  it('brings at least one enemy, and no more than the most', () => {
     expect(BASE_ENEMIES).toBeGreaterThanOrEqual(1)
     expect(BASE_ENEMIES).toBeLessThanOrEqual(MAX_ENEMIES)
   })

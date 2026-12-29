@@ -7,36 +7,32 @@ import { gameWithPort, LOTS_OF_COPPER, player, portShip, withBothBuildings } fro
 import { toMoney } from '../../economy/money'
 
 describe('port buildings', () => {
-  it('are built once each, for their price', () => {
+  it('are built once each, for their price, and refused when the player can’t afford them', () => {
     const built = applyAction(gameWithPort(), { type: 'buildPortBuilding', building: 'shipyard', player })
     expect(built.port.buildings.shipyard).toBe(true)
     expect(built.copper).toBe(toMoney(LOTS_OF_COPPER - PORT_BUILDINGS.shipyard.price))
     expect(applyAction(built, { type: 'buildPortBuilding', building: 'shipyard', player })).toBe(built)
-  })
-
-  it('are refused when the player can’t afford them', () => {
     const poor = { ...gameWithPort(), copper: 0n }
     expect(applyAction(poor, { type: 'buildPortBuilding', building: 'merchantCorps', player })).toBe(poor)
   })
 })
 
 describe('wall cannons', () => {
-  it('are built one at a time, for their price', () => {
+  it('are built one at a time, for their price, stopping at one a row of the naval map', () => {
     const built = applyAction(gameWithPort(), { type: 'buildWallCannon', player })
     expect(built.port.wallCannons).toBe(1)
     expect(built.copper).toBe(toMoney(LOTS_OF_COPPER - WALL_CANNON_PRICE))
-  })
-
-  it('stop at one a row of the naval map', () => {
     const full = gameWithPort({ wallCannons: SEA_ROWS })
     expect(applyAction(full, { type: 'buildWallCannon', player })).toBe(full)
   })
 })
 
 describe('ordering ships', () => {
-  it('needs a Shipyard', () => {
+  it('needs a Shipyard, and refuses pirate kinds', () => {
     const game = gameWithPort()
     expect(applyAction(game, { type: 'orderShip', kind: 'escort', now: 0, player })).toBe(game)
+    const built = withBothBuildings(gameWithPort())
+    expect(applyAction(built, { type: 'orderShip', kind: 'raider', now: 0, player })).toBe(built)
   })
 
   it('is paid now and done after the kind’s build hours, one ship after another', () => {
@@ -48,11 +44,6 @@ describe('ordering ships', () => {
     expect(first).toEqual({ kind: 'escort', startsAt: 1000, doneAt: 1000 + hours(SHIP_KINDS.escort.buildHours) })
     expect(second.startsAt).toBe(first.doneAt)
     expect(second.doneAt).toBe(first.doneAt + hours(SHIP_KINDS.transport.buildHours))
-  })
-
-  it('refuses pirate kinds', () => {
-    const game = withBothBuildings(gameWithPort())
-    expect(applyAction(game, { type: 'orderShip', kind: 'raider', now: 0, player })).toBe(game)
   })
 })
 

@@ -44,14 +44,11 @@ describe('accepting a trade', () => {
     expect(after.map.supplies.arrows).toBe(0)
   })
 
-  it('is refused when you have too little of what they want', () => {
-    const game = gameWithLetters([makeTestOffer()], { copper: 999n })
-    expect(acceptTrade(game, accept('m1'))).toBe(game)
-  })
-
-  it('does nothing for a letter that is not in the inbox', () => {
-    const game = gameWithLetters([makeTestOffer()], { copper: 5000n })
-    expect(acceptTrade(game, accept('m7'))).toBe(game)
+  it('is refused when you have too little of what they want, or the letter is not in the inbox', () => {
+    const poor = gameWithLetters([makeTestOffer()], { copper: 999n })
+    expect(acceptTrade(poor, accept('m1'))).toBe(poor)
+    const rich = gameWithLetters([makeTestOffer()], { copper: 5000n })
+    expect(acceptTrade(rich, accept('m7'))).toBe(rich)
   })
 })
 

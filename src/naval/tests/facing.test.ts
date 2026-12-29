@@ -18,12 +18,9 @@ describe('facing', () => {
     expect(portOf('left')).toBe('down')
   })
 
-  it('knows the opposite way', () => {
+  it('knows the opposite way, and names the way from one tile to the next', () => {
     expect(oppositeOf('up')).toBe('down')
     expect(oppositeOf('left')).toBe('right')
-  })
-
-  it('names the way from one tile to the next', () => {
     expect(directionBetween({ x: 1, y: 1 }, { x: 1, y: 0 })).toBe('up')
     expect(directionBetween({ x: 1, y: 1 }, { x: 2, y: 1 })).toBe('right')
   })

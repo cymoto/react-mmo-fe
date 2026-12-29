@@ -15,9 +15,7 @@ describe('ship kinds in battle', () => {
     expect(unitStats('escort')).toMatchObject({ hull: SHIP_KINDS.escort.hull, move: SHIP_KINDS.escort.move, portCannons: 2, starboardCannons: 2 })
     expect(unitStats('ship-of-the-line')).toMatchObject({ portCannons: 4, starboardCannons: 4, move: SHIP_KINDS['ship-of-the-line'].move })
     expect(unitStats('raider')).toMatchObject({ portCannons: 3, starboardCannons: 3, cannonRange: CANNON_RANGE, cannonSpread: CANNON_SPREAD, needsCrew: true })
-  })
-
-  it('give a Transport no broadsides at all', () => {
+    // A Transport has no broadsides at all.
     expect(unitStats('transport')).toMatchObject({ portCannons: 0, starboardCannons: 0 })
   })
 
@@ -33,14 +31,11 @@ describe('ship kinds in battle', () => {
     })
   })
 
-  it('treat a ship saved without a kind as the default kind for its side', () => {
+  it('treat a ship saved without a kind as the default kind for its side, and tell a wall cannon from a ship', () => {
     const old = { ...makeTestShip({ id: 'a' }), kind: undefined }
     expect(kindOf(old)).toBe(DEFAULT_SHIP_KIND.player)
     expect(kindOf({ ...old, side: 'enemy' })).toBe(DEFAULT_SHIP_KIND.enemy)
     expect(kindOf(makeTestShip({ id: 'b', kind: 'raider' }))).toBe('raider')
-  })
-
-  it('tell a wall cannon from a ship', () => {
     expect(isWallCannon(makeTestShip({ id: 'w', kind: 'wall-cannon' }))).toBe(true)
     expect(isWallCannon(makeTestShip({ id: 's' }))).toBe(false)
   })

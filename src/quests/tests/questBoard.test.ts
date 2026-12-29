@@ -40,12 +40,9 @@ describe('fillQuestBoard', () => {
     expect(fillQuestBoard(before, library).seed).not.toBe(before.seed)
   })
 
-  it('gives back the very same state when the board is already full', () => {
+  it('gives back the very same state when the board is already full, and makes the same board from the same seed', () => {
     const full = fillQuestBoard(createNewGame(0, 5), library)
     expect(fillQuestBoard(full, library)).toBe(full)
-  })
-
-  it('makes the same board from the same seed', () => {
     expect(fillQuestBoard(createNewGame(0, 9), library)).toEqual(fillQuestBoard(createNewGame(0, 9), library))
   })
 })

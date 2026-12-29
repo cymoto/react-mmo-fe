@@ -13,19 +13,29 @@ import { ENEMY_CLASSES } from '../enemyClasses'
 import { KINGDOM_SPOT, MAP_HEIGHT, MAP_WIDTH, VILLAGE_SPOTS } from '../map'
 import { TRADE_FAIRNESS_MAX, TRADE_FAIRNESS_MIN, TRADE_VALUE_MAX, TRADE_VALUE_MIN } from '../mail'
 import { MIRACLE_CONFIG } from '../miracles'
+import {
+  BOARDING_BASE_CHANCE,
+  BOARDING_MAX_CHANCE,
+  BOARDING_MIN_CHANCE,
+  BOARDING_RANGE,
+  DEFAULT_CREW,
+  DEFAULT_RIFLEMEN,
+  MAX_CREW,
+  MAX_RIFLEMEN,
+  RIFLE_RANGE,
+  SEA_COLS,
+  SEA_START_COLUMNS,
+} from '../naval'
 import { SPELL_CONFIG } from '../spells'
 import { WEAPONS } from '../weapons'
 
 describe('enemies config', () => {
-  it('only lists real enemy kinds as minions', () => {
+  it('knows a real enemy kind from a made-up one, and only lists real enemy kinds as minions', () => {
+    expect(isEnemyKind('skeleton')).toBe(true)
+    expect(isEnemyKind('dragon')).toBe(false)
     for (const kinds of [...Object.values(MINIONS_BY_TAG), DEFAULT_MINIONS]) {
       for (const kind of kinds) expect(isEnemyKind(kind)).toBe(true)
     }
-  })
-
-  it('knows a real enemy kind from a made-up one', () => {
-    expect(isEnemyKind('skeleton')).toBe(true)
-    expect(isEnemyKind('dragon')).toBe(false)
   })
 
   it('gives an enemy of a class its class’s numbers, unless the kind changes them', () => {
@@ -99,5 +109,16 @@ describe('map and mail config', () => {
   it('keeps trade sizes and fairness in order (lowest below highest)', () => {
     expect(TRADE_VALUE_MIN).toBeLessThan(TRADE_VALUE_MAX)
     expect(TRADE_FAIRNESS_MIN).toBeLessThan(TRADE_FAIRNESS_MAX)
+  })
+})
+
+describe('naval config', () => {
+  it('keeps its numbers fitting together: boarding chances in order, boarding no farther than rifle range, open water between the starting areas, and ships starting inside the setup limits', () => {
+    expect(BOARDING_MIN_CHANCE).toBeLessThanOrEqual(BOARDING_BASE_CHANCE)
+    expect(BOARDING_BASE_CHANCE).toBeLessThanOrEqual(BOARDING_MAX_CHANCE)
+    expect(BOARDING_RANGE).toBeLessThanOrEqual(RIFLE_RANGE)
+    expect(SEA_START_COLUMNS * 2).toBeLessThan(SEA_COLS)
+    expect(DEFAULT_RIFLEMEN).toBeLessThanOrEqual(MAX_RIFLEMEN)
+    expect(DEFAULT_CREW).toBeLessThanOrEqual(MAX_CREW)
   })
 })

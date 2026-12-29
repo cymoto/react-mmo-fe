@@ -24,12 +24,7 @@ describe('raid chances', () => {
     expect(villageRaidChance(grateful)).toBeCloseTo(0.05)
     expect(roadRaidChance(grateful)).toBeCloseTo(0.05)
   })
-
-  it('a bandit camp makes the road riskier but not the village itself', () => {
-    const camped = testVillage({}, { banditCamp: true })
-    expect(villageRaidChance(camped)).toBeCloseTo(villageRaidChance(testVillage()))
-    expect(roadRaidChance(camped)).toBeGreaterThan(roadRaidChance(testVillage()))
-  })
+  // (What a bandit camp does to these chances is checked in banditCamps.test.ts.)
 })
 
 describe('beating off a raid without a battle', () => {

@@ -13,16 +13,12 @@ function gameWithTwoOffers(): GameState {
   return { ...game, mail: { ...game.mail, letters: [makeTestOffer({ id: 'm1' }), makeTestOffer({ id: 'm2' })] } }
 }
 
+// (Opening the game again and markMailRead are checked in src/core/tests/applyAction.test.ts.)
 describe('mail through applyAction', () => {
   it('ticks bring trade offers into the inbox over time', () => {
     const after = applyAction(createNewGame(0, 1), { type: 'tick', now: 3 * HOUR, player: LOCAL_PLAYER })
     expect(after.mail.letters.length).toBeGreaterThan(0)
     expect(unreadCount(after.mail)).toBe(after.mail.letters.length)
-  })
-
-  it('opening the game again catches the mail up too', () => {
-    const after = applyAction(createNewGame(0, 1), { type: 'resume', now: 3 * HOUR, player: LOCAL_PLAYER })
-    expect(after.mail.clock).toBe(3 * HOUR)
   })
 
   it('accepts a trade', () => {
@@ -34,10 +30,5 @@ describe('mail through applyAction', () => {
   it('denies a trade', () => {
     const after = applyAction(gameWithTwoOffers(), { type: 'denyTrade', letter: 'm2', player: LOCAL_PLAYER })
     expect(after.mail.letters.map((letter) => letter.id)).toEqual(['m1'])
-  })
-
-  it('marks the mail read', () => {
-    const after = applyAction(gameWithTwoOffers(), { type: 'markMailRead', player: LOCAL_PLAYER })
-    expect(unreadCount(after.mail)).toBe(0)
   })
 })

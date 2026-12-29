@@ -32,14 +32,12 @@ describe('addExperience', () => {
     expect(after.skillPoints).toBe(8)
   })
 
-  it('gives 1 attribute point on every 4th level', () => {
+  it('gives 1 attribute point on every ATTRIBUTE_POINT_EVERY-th (4th) level, and none on the levels in between', () => {
+    expect(ATTRIBUTE_POINT_EVERY).toBe(4)
     const atLevel3 = { ...makeTestAdventurer(), level: 3 }
-    const after = addExperience(atLevel3, 300)
-    expect(after.level).toBe(4)
-    expect(after.attributePoints).toBe(1)
-  })
-
-  it('gives no attribute point on the levels in between', () => {
+    const reached4 = addExperience(atLevel3, 300)
+    expect(reached4.level).toBe(4)
+    expect(reached4.attributePoints).toBe(1)
     // From level 4 to level 7 crosses levels 5, 6 and 7: none of them is a 4th level.
     const atLevel4 = { ...makeTestAdventurer(), level: 4 }
     const enough = experienceForNextLevel(4) + experienceForNextLevel(5) + experienceForNextLevel(6)
@@ -47,10 +45,6 @@ describe('addExperience', () => {
     expect(after.level).toBe(7)
     expect(after.attributePoints).toBe(0)
     expect(after.skillPoints).toBe(3 * SKILL_POINTS_PER_LEVEL)
-  })
-
-  it('gives attribute points every ATTRIBUTE_POINT_EVERY levels (4 for now)', () => {
-    expect(ATTRIBUTE_POINT_EVERY).toBe(4)
   })
 
   it('does not change the adventurer it was given', () => {
