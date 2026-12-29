@@ -5,7 +5,7 @@
  */
 import type { Battle } from '../../../battle/battleState'
 import type { BattleUnit } from '../../../battle/units'
-import { playsWalk } from '../controls/battleModes'
+import { playsWalk } from '../controls/walkSteps'
 import type { BattleControls } from '../controls/useBattleControls'
 import { unitTitle } from '../battleText'
 import { BarrierShield } from '../effects/BarrierShield'

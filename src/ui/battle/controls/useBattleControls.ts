@@ -46,7 +46,8 @@
  * on the grid can be clicked; answerParry sends the arrows pressed.
  *
  * How it's split up: the deciding is done by plain functions in
- * battleModes.ts (the next mode), battleTargets.ts (who can be hit) and
+ * battleModes.ts (the next mode; the walk in walkSteps.ts, going back in
+ * stepBack.ts), battleTargets.ts (who can be hit) and
  * clickDecision.ts (what a click means), and the commands it sends are built
  * in battleActions.ts. The quick-time card waiting to be played is kept by
  * useQuickTimeCards.ts, and the walk is stepped by useWalkingTimer.ts. This
@@ -62,7 +63,9 @@ import type { EquippedGear } from '../../../gear/gear'
 import type { Game } from '../../useGame'
 import { ownedAction, type BattleOwner } from '../battleOwner'
 import { endTurnCommand, type SendBattleAction } from './battleActions'
-import { currentMode, drawnTile, escapeStep, idle, modeOffBoard, modeOnHover, previewing, startMoving, stepBack, type Mode, type Move } from './battleModes'
+import { currentMode, idle, modeOffBoard, modeOnHover, previewing, startMoving, type Mode, type Move } from './battleModes'
+import { escapeStep, stepBack } from './stepBack'
+import { drawnTile } from './walkSteps'
 import { aimingInfo, forecastAt, livingEnemy, shownRange, targetIds, walkShotTiles, type Forecast } from './battleTargets'
 import { decideClick } from './clickDecision'
 import { backStepper, clickCarrier, menuButtons, type SetMode } from './commandCarriers'
@@ -95,7 +98,7 @@ export interface BattleControls extends Omit<QuickTimeCards, 'cardUp' | 'startCa
   walkShots: Set<string>
   /** The mouse came onto a menu button (its move), or left the buttons (null). */
   previewMove: (move: Move | null) => void
-  /** Escape: close an open submenu, or go back one step (see escapeStep in battleModes.ts). */
+  /** Escape: close an open submenu, or go back one step (see escapeStep in stepBack.ts). */
   escape: () => void
   /** The action popup's menu and cursor (see useActionPopup.ts). */
   popup: ActionPopupControls

@@ -10,7 +10,8 @@ import type { Reachable } from '../../../battle/board/paths'
 import type { SpellId } from '../../../battle/magic/spells'
 import { isStructure } from '../../../battle/board/structures'
 import type { BattleUnit } from '../../../battle/units'
-import { activeMove, isMenuOpen, walkRoute, type Mode, type Move } from './battleModes'
+import { activeMove, isMenuOpen, type Mode, type Move } from './battleModes'
+import { walkRoute } from './walkSteps'
 import { unitOnTile } from './battleTargets'
 
 /** What to do about one click. */

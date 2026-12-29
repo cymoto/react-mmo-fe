@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import { afterWalkStep, walkStepDelay, type Mode } from './battleModes'
+import type { Mode } from './battleModes'
+import { afterWalkStep, walkStepDelay } from './walkSteps'
 
 /**
  * While walking, steps the drawing along the arrow, then shows the menu.
