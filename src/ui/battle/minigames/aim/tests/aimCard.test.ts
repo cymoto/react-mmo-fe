@@ -11,6 +11,10 @@ describe('needsAimingGame', () => {
     expect(needsAimingGame(archer, 'attack')).toBe(true)
   })
 
+  it('is true for the default captain’s pistol shot, though his sword is melee', () => {
+    expect(needsAimingGame(swordsman, 'pistol')).toBe(true)
+  })
+
   it('is false for a melee attack and for spells (they have the casting game)', () => {
     expect(needsAimingGame(swordsman, 'attack')).toBe(false)
     expect(needsAimingGame(archer, 'firebolt')).toBe(false)
@@ -29,6 +33,10 @@ describe('the aim sent to the rules', () => {
 
   it('makes the attack command with the aim on it', () => {
     expect(shotActionFor({ unit: 'a1', target: 'e1' }, { offCentre: 0.1 })).toEqual({ type: 'attackUnit', unit: 'a1', target: 'e1', aim: { offCentre: 0.1 } })
+  })
+
+  it('makes the pistol command for the default captain’s pistol shot', () => {
+    expect(shotActionFor({ unit: 'a1', target: 'e1', pistol: true }, { offCentre: 0.1 })).toEqual({ type: 'shootPistol', unit: 'a1', target: 'e1', aim: { offCentre: 0.1 } })
   })
 })
 

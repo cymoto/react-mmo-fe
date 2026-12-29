@@ -40,7 +40,7 @@ const PICTURE_GROUPS: [string, string[]][] = [
   ['every bandit armor', BANDIT_ARMOR_IDS.map(banditArmorArt)],
   // Troop outfits (the pirate's garb) aren't sold either, so they sit in a folder of their own too.
   ['every troop outfit', TROOP_OUTFIT_IDS.map(troopOutfitArt)],
-  // The event pictures are Quest's scene pictures (96 x 54 PNGs), copied into public/art/events/.
+  // The event pictures are 384 x 216 PNGs in public/art/events/, drawn by scripts/draw-event-art.mjs.
   ['every quest event', eventsFile.events.map((event) => eventArt(event.image))],
   // The gems (onyx and up) are drawn by scripts/draw-money-art.mjs; the four coins are CSS dots, with no picture.
   ['every gem', MONEY_TIERS.filter((tier) => tier.kind === 'gem').map((tier) => gemArt(tier.id))],

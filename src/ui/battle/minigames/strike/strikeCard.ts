@@ -23,7 +23,7 @@ export type StrikePhase = { kind: 'swinging' } | { kind: 'result'; strike: Strik
 const NOT_STOPPED_POSITION = 1
 
 /** True for a move that goes through the strike game first: a normal attack with a weapon that reaches only the next tile. */
-export const needsStrikeGame = (unit: BattleUnit, move: 'attack' | SpellId): boolean => {
+export const needsStrikeGame = (unit: BattleUnit, move: 'attack' | 'pistol' | SpellId): boolean => {
   return move === 'attack' && needsStrike(unit)
 }
 

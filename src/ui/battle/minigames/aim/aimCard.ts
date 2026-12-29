@@ -16,6 +16,8 @@ export interface PendingShot {
   unit: string
   /** The target enemy's id. */
   target: string
+  /** True for the default captain's pistol shot (his Shoot, apart from his sword; see battle/boarding/captainTurn.ts). */
+  pistol?: boolean
 }
 
 /**
@@ -55,9 +57,9 @@ export const aimTitle = (shooter: BattleUnit, target: BattleUnit): string => {
 /** How far off a shot that was never fired counts as: well off the target, and a plain number so it can be saved and sent. */
 const NOT_FIRED_OFF_CENTRE = 99
 
-/** True for a move that goes through the aiming game first: a normal attack with a weapon that reaches further than 1. */
-export const needsAimingGame = (unit: BattleUnit, move: 'attack' | SpellId): boolean => {
-  return move === 'attack' && needsAim(unit)
+/** True for a move that goes through the aiming game first: a normal attack with a weapon that reaches further than 1, or the default captain's pistol. */
+export const needsAimingGame = (unit: BattleUnit, move: 'attack' | 'pistol' | SpellId): boolean => {
+  return move === 'pistol' || (move === 'attack' && needsAim(unit))
 }
 
 /**
@@ -80,7 +82,7 @@ const withMarks = (aim: AimAttempt, second: boolean, hitTree: boolean): AimAttem
 
 /** The command that fires the pending shot, with how the aiming game went (the quest and player are filled in when it's sent). */
 export const shotActionFor = (shot: PendingShot, aim: AimAttempt): Record<string, unknown> => {
-  return { type: 'attackUnit', unit: shot.unit, target: shot.target, aim }
+  return { type: shot.pistol ? 'shootPistol' : 'attackUnit', unit: shot.unit, target: shot.target, aim }
 }
 
 /** What the card says over the target once the shot is fired. */

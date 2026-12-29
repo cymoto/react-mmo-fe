@@ -194,6 +194,23 @@ export interface BattleUnit {
    * Only looked at while `movedFrom` is set.
    */
   facingBeforeMove?: Facing
+  /**
+   * For a unit with a pistol and a sword on your side (the default captain on a ship's deck): what it has
+   * used so far this turn, since Shoot and Attack are two actions it can take with a walk between them
+   * (see boarding/captainTurn.ts). Left out at the start of each turn, for everyone else, and in battles
+   * saved before it: nothing used yet.
+   */
+  splitTurn?: SplitTurn
+}
+
+/** What the default captain has used so far this turn (see splitTurn above). */
+export interface SplitTurn {
+  /** True once he has fired his pistol (Shoot) this turn. */
+  shot: boolean
+  /** True once he has swung his sword (Attack) this turn. */
+  slashed: boolean
+  /** How many tiles of his move he walked before his last action: only the rest is left to walk. */
+  stepsUsed: number
 }
 
 /** The armor and weapon a unit is drawn in (gear ids, or null for none). */

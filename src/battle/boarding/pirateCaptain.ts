@@ -4,18 +4,19 @@
  *
  * Its 'pistolAndSword' ability (see its line in src/config/enemies.ts) gives it two
  * attacks on its turn, after it has walked where the AI picked (its normal attack is
- * the sword, so the AI walks it up next to someone):
- * 1. The pistol: a shot at the hero the AI picked if they're within PISTOL_RANGE, or else at
- *    the nearest one it can hit. It hits as hard as a musket (PISTOL_ATTACK).
- * 2. The sword: a normal strike at the hero the AI picked if they're still standing right
- *    next to it, or else at anyone next to it.
+ * the sword, so the AI walks it up next to someone). n: "shoot one target and slash another":
+ * 1. The sword's target: the hero the AI picked if they stand right next to it, or else
+ *    the nearest one next to it.
+ * 2. The pistol: a shot at the weakest hero (least HP) within PISTOL_RANGE other than the
+ *    sword's target, or at the sword's target when nobody else is in reach. It hits as hard
+ *    as a musket (PISTOL_ATTACK). It fires first, then the sword swings.
  * Each attack is its own fight scene. If nobody is in reach of one of them, that one is skipped.
  * (The captain's sword doesn't bring up the parry arrow game: the turn would have to pause
  * between its two attacks.)
  *
  * The player's default captain (a ship with no hero, see deckCrew.ts) has the same ability, on
- * the player's side. The player picks who he attacks, and pistolAndSwordAttack fires the pistol
- * at that enemy if it's within PISTOL_RANGE, then swings the sword at it if it's right next to him.
+ * the player's side, but there the pistol and the sword are two separate actions, Shoot and
+ * Attack (see captainTurn.ts). This file lends it the pistol shot (shootPistol).
  *
  * Pure: no React, no timers; every roll uses the seeded dice.
  */
@@ -37,57 +38,45 @@ export const isPistolAndSword = (unit: BattleUnit): boolean => {
  * `plannedTargetId` is the hero the AI picked, or null. Stops once the battle is over.
  */
 export const pistolAndSwordTurn = (battle: Battle, unitId: string, plannedTargetId: string | null, dice: SeededDice, halved: boolean): Battle => {
-  const shot = firePistol(battle, unitId, plannedTargetId, dice, halved)
+  const captain = findUnit(battle, unitId)!
+  const swordTarget = pickTarget(battle, captain, plannedTargetId)
+  const shot = firePistol(battle, unitId, swordTarget, dice, halved)
   if (shot.result !== 'fighting') return shot
-  return swingSword(shot, unitId, plannedTargetId, dice, halved)
-}
-
-/**
- * The player's default captain attacks the enemy the player picked: the pistol first, if the enemy
- * is within its reach, then the sword, if the enemy still stands right next to him. `power` is how
- * the strike game went (see strikeAttempt.ts) and only changes the sword. Hands back the same
- * battle when the enemy is out of the pistol's reach too.
- */
-export const pistolAndSwordAttack = (battle: Battle, unitId: string, targetId: string, dice: SeededDice, power = 1): Battle => {
-  const shot = shootIfInReach(battle, unitId, targetId, dice)
-  if (shot.result !== 'fighting') return shot
-  return swingIfInReach(shot, unitId, targetId, dice, { power })
-}
-
-/** The pistol at this one enemy, if it's in the pistol's reach. */
-const shootIfInReach = (battle: Battle, unitId: string, targetId: string, dice: SeededDice): Battle => {
-  const target = findUnit(battle, targetId)
-  const pistol = withPistolInHand(findUnit(battle, unitId)!)
-  return target && canStrike(battle, pistol, target) ? shootPistol(battle, unitId, target.id, dice, {}) : battle
-}
-
-/** The sword at this one enemy, if it still stands next to him. */
-const swingIfInReach = (battle: Battle, unitId: string, targetId: string, dice: SeededDice, options: StrikeOptions): Battle => {
-  const target = findUnit(battle, targetId)
-  return target && canStrike(battle, findUnit(battle, unitId)!, target) ? strike(battle, unitId, target.id, dice, options) : battle
+  return swingSword(shot, unitId, swordTarget?.id ?? plannedTargetId, dice, halved)
 }
 
 // ---------------------------------------------------------------------------
 // The pistol
 // ---------------------------------------------------------------------------
 
-/** The captain as its pistol: its attack and reach swapped for the pistol's. */
-const withPistolInHand = (captain: BattleUnit): BattleUnit => {
+/** The captain as its pistol: its attack and reach swapped for the pistol's (a unit with no pistol comes back as it is). */
+export const withPistolInHand = (captain: BattleUnit): BattleUnit => {
   if (captain.ability?.kind !== 'pistolAndSword') return captain
   return { ...captain, attack: captain.ability.pistolAttack, attackRange: captain.ability.pistolRange, minAttackRange: 1 }
 }
 
 /**
- * Fires the pistol at the planned hero, or the nearest one it can hit. The captain holds
- * the pistol only for the shot: afterwards it's back to its own (sword) numbers.
+ * Fires the pistol at the weakest hero in its reach other than the sword's target, or at the
+ * sword's target when nobody else is in reach (see the top of this file).
  */
-const firePistol = (battle: Battle, unitId: string, plannedTargetId: string | null, dice: SeededDice, halved: boolean): Battle => {
-  const target = pickTarget(battle, withPistolInHand(findUnit(battle, unitId)!), plannedTargetId)
+const firePistol = (battle: Battle, unitId: string, swordTarget: BattleUnit | undefined, dice: SeededDice, halved: boolean): Battle => {
+  const target = pistolTarget(battle, withPistolInHand(findUnit(battle, unitId)!), swordTarget)
   return target ? shootPistol(battle, unitId, target.id, dice, { halved }) : battle
 }
 
-/** One pistol shot at the target: the captain holds the pistol for the shot, then is back to its own (sword) numbers. */
-const shootPistol = (battle: Battle, unitId: string, targetId: string, dice: SeededDice, options: StrikeOptions): Battle => {
+/** Who the pistol shoots: the weakest hero it can hit who isn't the sword's target, or else the sword's target if it can hit them. */
+const pistolTarget = (battle: Battle, pistol: BattleUnit, swordTarget: BattleUnit | undefined): BattleUnit | undefined => {
+  const inReach = livingCartsAndPlayers(battle).filter((unit) => canStrike(battle, pistol, unit))
+  const others = inReach.filter((unit) => unit.id !== swordTarget?.id)
+  // sort keeps units with the same HP in the order they're listed.
+  return others.sort((a, b) => a.hp - b.hp)[0] ?? inReach.find((unit) => unit.id === swordTarget?.id)
+}
+
+/**
+ * One pistol shot at the target: the captain holds the pistol for the shot, then is back to its own (sword) numbers.
+ * Also the player's default captain's Shoot (see captainTurn.ts).
+ */
+export const shootPistol = (battle: Battle, unitId: string, targetId: string, dice: SeededDice, options: StrikeOptions): Battle => {
   const captain = findUnit(battle, unitId)!
   const shot = strike(replaceUnit(battle, withPistolInHand(captain)), unitId, targetId, dice, options)
   const after = findUnit(shot, unitId)!

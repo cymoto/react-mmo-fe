@@ -25,7 +25,8 @@
  *   open tiles around it, as well as attacking (see summon.ts; the numbers are in src/config/lich.ts).
  * - pistolAndSword (the Pirate Captain, boarding battles only): each turn it fires its pistol
  *   (a short-range shot) and strikes with its sword, both in the same turn
- *   (see src/battle/boarding/pirateCaptain.ts; the numbers are in src/config/boarding.ts).
+ *   (see src/battle/boarding/pirateCaptain.ts; the numbers are in src/config/boarding.ts). The player's
+ *   default captain has it too, as two actions on your turn, Shoot and Attack (see boarding/captainTurn.ts).
  *
  * The abilities that act on the enemy's own turn (life drain, blast, regenerate)
  * are in this file. What splash, siphon, chill, poison and slow add to a hit is

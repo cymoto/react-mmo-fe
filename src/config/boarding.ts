@@ -103,8 +103,9 @@ export const SAILOR_LOADOUT = {
  * The default captain (n: "make it so ships don't need a hero assigned"): a ship with no hero
  * assigned at the Shipyard sails with this naval officer instead. He's weaker than a hero
  * (guess: each stat a little below a fresh hero's, who rolls 1 to 6 for each, so about 3.5),
- * and fights on deck like the Pirate Captain: a sword, and a pistol he fires in the same turn
- * (see src/battle/boarding/pirateCaptain.ts). He wears no armor (his white and blue uniform is
+ * and fights on deck like the Pirate Captain with a sword and a pistol, both in the same turn: on your
+ * turn they're two actions, Shoot (the pistol) and Attack (the sword), with a walk between them if you
+ * like (see src/battle/boarding/captainTurn.ts). His pistol uses no gunpowder (guess). He wears no armor (his white and blue uniform is
  * only a picture). If he falls on deck he's only knocked out: he's back for the next fight, at no cost.
  * The naval playground's ships sail with him too (the playground has no heroes to assign).
  */

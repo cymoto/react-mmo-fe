@@ -6,7 +6,8 @@
  *   on a quest (see party/adventurerUnit.ts),
  * - the default captain: a naval officer who captains a ship with no hero assigned (and every
  *   ship in the naval playground, which has no heroes). He's weaker than a hero and fights
- *   with a sword and a pistol, both each turn, like the Pirate Captain (see pirateCaptain.ts).
+ *   with a sword and a pistol, both each turn, like the Pirate Captain: on your turn they're two
+ *   actions, Shoot and Attack (see captainTurn.ts).
  * - a navy rifleman: a garrison rifleman (see garrison/troops.ts), the same numbers and id,
  *   but in the navy's own kind, so he's drawn from a sheet of his own.
  *
@@ -100,7 +101,7 @@ export const defaultCaptainId = (shipId: string): string => {
 /**
  * The default captain of the ship with this id: a ship with no hero assigned sails with him
  * (see DEFAULT_CAPTAIN in src/config/boarding.ts). A sword in hand, and the pistol-and-sword
- * ability, so each turn he can fire his pistol and swing his sword (see pirateCaptain.ts).
+ * ability, so each turn he can fire his pistol (Shoot) and swing his sword (Attack), see captainTurn.ts.
  * He stands off the deck until the battle places him.
  */
 export const defaultCaptainUnit = (shipId: string): BattleUnit => {

@@ -2,7 +2,7 @@
  * The start of your turn, after the enemies are done. In order:
  * 1. The turn number goes up.
  * 2. Barriers, Haste, Determination and slow wear down by a turn (see barrier.ts, haste.ts, determination.ts and slow.ts).
- * 3. Every adventurer can walk and act again, and gets some MP back.
+ * 3. Every adventurer can walk and act again (the default captain gets his pistol and sword back), and gets some MP back.
  * 4. Ice whose time is up melts (see iceWall.ts).
  * 5. The log says "Turn N."
  * 6. Poisoned adventurers and troops lose a little HP (see poison.ts).
@@ -39,7 +39,12 @@ const isReadiedEachTurn = (unit: BattleUnit): boolean => {
   return unit.side === 'party' && !isStructure(unit)
 }
 
-/** An adventurer at the start of your turn: can walk and act again, with some MP back (never above their most). */
+/**
+ * An adventurer at the start of your turn: can walk and act again, with some MP back (never above their most).
+ * The default captain gets his pistol and sword back too (his `splitTurn` is dropped, see boarding/captainTurn.ts).
+ */
 const readyForNewTurn = (unit: BattleUnit): BattleUnit => {
-  return { ...unit, moved: false, acted: false, movedFrom: null, mp: Math.min(unit.maxMp, unit.mp + mpRegen(unit)) }
+  // "splitTurn: _used" takes last turn's record out; the rest of the unit is kept as `rest`.
+  const { splitTurn: _used, ...rest } = unit
+  return { ...rest, moved: false, acted: false, movedFrom: null, mp: Math.min(unit.maxMp, unit.mp + mpRegen(unit)) }
 }

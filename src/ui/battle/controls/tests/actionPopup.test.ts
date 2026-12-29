@@ -39,6 +39,27 @@ describe('mainItems', () => {
   })
 })
 
+describe('mainItems for the default captain (a pistol and a sword)', () => {
+  const captain = testUnit({ ability: { kind: 'pistolAndSword', pistolRange: 2, pistolAttack: 5 } })
+  const twoAway = testEnemy({ id: 'e2', tile: { x: 2, y: 0 } })
+
+  it('has a Shoot line for the pistol and an Attack line for the sword', () => {
+    const items = mainItems(testBattle([captain, nextDoor, twoAway]), captain)
+    expect(ids(items)).toEqual(['pistol', 'attack', 'spell', 'miracle', 'item', 'wait'])
+    expect(items.slice(0, 2).map((item) => item.label)).toEqual(['Shoot', 'Attack'])
+  })
+
+  it('greys out Attack with nobody next to him while Shoot still reaches, and each once he has used it', () => {
+    expect(enabled(mainItems(testBattle([captain, twoAway]), captain))).toEqual(['pistol', 'wait'])
+    const shot = { ...captain, splitTurn: { shot: true, slashed: false, stepsUsed: 0 } }
+    expect(enabled(mainItems(testBattle([shot, nextDoor]), shot))).toEqual(['attack', 'wait'])
+  })
+
+  it('has no Shoot line for anyone without a pistol', () => {
+    expect(ids(mainItems(battle, mage))).not.toContain('pistol')
+  })
+})
+
 describe('subItems', () => {
   it('lists only the spells of that school, with their cost', () => {
     expect(ids(subFor('spell'))).toEqual(['firebolt'])

@@ -92,19 +92,17 @@ describe('attackUnit', () => {
 describe('attackUnit with a pistol and a sword (the default captain on deck)', () => {
   const officer = { ...mira, kind: 'navy_captain', ability: { kind: 'pistolAndSword' as const, pistolRange: 2, pistolAttack: 5 } }
 
-  it('fires the pistol and swings the sword at an enemy next to him, then he has acted', () => {
+  it('swings only the sword (one scene), and he can still shoot this turn', () => {
     const battle = makeTestBattle([officer, bram, { ...skeleton, tile: { x: 1, y: 0 }, hp: 40, maxHp: 40 }])
     const after = attackUnit(battle, 'a1', 'e1', dice())
-    expect(after.scenes).toHaveLength(2)
-    expect(findUnit(after, 'a1')).toMatchObject({ acted: true })
+    expect(after.scenes).toHaveLength(1)
+    expect(findUnit(after, 'a1')).toMatchObject({ acted: false })
   })
 
-  it('reaches an enemy 2 tiles away with the pistol alone', () => {
+  it('can’t reach an enemy 2 tiles away with Attack (that’s the pistol’s Shoot)', () => {
     const battle = makeTestBattle([officer, bram, { ...skeleton, tile: { x: 2, y: 0 } }])
-    expect(canAttack(officer, findUnit(battle, 'e1')!, battle.map)).toBe(true)
-    const after = attackUnit(battle, 'a1', 'e1', dice())
-    expect(after.scenes).toHaveLength(1)
-    expect(findUnit(after, 'e1')!.hp).toBeLessThan(12)
+    expect(canAttack(officer, findUnit(battle, 'e1')!, battle.map)).toBe(false)
+    expect(attackUnit(battle, 'a1', 'e1', dice())).toBe(battle)
   })
 })
 

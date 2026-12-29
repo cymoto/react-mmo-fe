@@ -16,7 +16,7 @@ import { bagLines, describeBag } from '../../items/items'
 import type { Adventurer } from '../../heroes/adventurers'
 import { describeBonus, effectiveStats, gearInfo, type GearId } from '../../gear/gear'
 import { STAT_INFO, STAT_NAMES } from '../../heroes/stats'
-import { describeAbility } from './abilityText'
+import { describeAbility, describeCaptainWeapons } from './abilityText'
 import { spellLine } from './spellLines'
 import { statusEffectLines } from './statusLines'
 import { currentMoveRange } from '../statusEffects/haste'
@@ -111,7 +111,7 @@ export const troopInfo = (unit: BattleUnit): UnitInfo | null => {
   return { ...unitInfo(troopAsAdventurer(kind, unit.id), unit), level: null }
 }
 
-/** What the popup shows for the default captain on a ship's deck: his sword, his battle numbers and his pistol and sword. */
+/** What the popup shows for the default captain on a ship's deck: his sword, his battle numbers and how he uses his pistol and sword. */
 const defaultCaptainInfo = (unit: BattleUnit): UnitInfo => {
   return {
     name: unit.name,
@@ -121,7 +121,7 @@ const defaultCaptainInfo = (unit: BattleUnit): UnitInfo => {
     stats: [],
     battle: battleLines(unit),
     spells: [],
-    ability: unit.ability ? describeAbility(unit.ability) : null,
+    ability: unit.ability?.kind === 'pistolAndSword' ? describeCaptainWeapons(unit.ability.pistolRange, unit.ability.pistolAttack) : null,
   }
 }
 

@@ -8,7 +8,7 @@ import { aimTiles, canCastAt, hitTiles } from '../../../battle/magic/aimedSpells
 import { distance } from '../../../battle/grid'
 import { findUnit, livingUnits, type Battle } from '../../../battle/battleState'
 import { hitForecast, type HitForecast } from '../../../battle/attacks/forecast'
-import { furthestReach, shotTilesFrom } from '../../../battle/attacks/reach'
+import { shotTilesFrom } from '../../../battle/attacks/reach'
 import { needsAim } from '../../../battle/minigames/aimAttempt'
 import { sameTile, tileKey, type Tile } from '../../../battle/grid'
 import { canAttack, canCastOnUnit } from '../../../battle/turns/playerTurn'
@@ -16,7 +16,9 @@ import { isAimed, SPELLS, type SpellId } from '../../../battle/magic/spells'
 import { canAfford } from '../../../battle/party/supplies'
 import { isStructure } from '../../../battle/board/structures'
 import type { BattleUnit } from '../../../battle/units'
-import { aimedSpellOf, hoveredTile, isMenuOpen, shownMove, type Mode, type Move } from './battleModes'
+import { aimedSpellOf, hoveredTile, isMenuOpen, isSpellMove, shownMove, type Mode, type Move } from './battleModes'
+import { canShootPistol } from '../../../battle/boarding/captainTurn'
+import { withPistolInHand } from '../../../battle/boarding/pirateCaptain'
 
 /** The hit the mouse is on right now: who would hit whom, and what it would do. */
 export interface Forecast {
@@ -27,14 +29,16 @@ export interface Forecast {
 
 /** True if the unit can use this move on the target from where it stands (Revive goes on a fallen ally). */
 export const canUse = (battle: Battle, unit: BattleUnit, move: Move, target: BattleUnit): boolean => {
-  return move === 'attack' ? canAttack(unit, target, battle.map) : canCastOnUnit(battle, unit, move, target)
+  if (move === 'attack') return canAttack(unit, target, battle.map)
+  if (move === 'pistol') return canShootPistol(battle, unit, target)
+  return canCastOnUnit(battle, unit, move, target)
 }
 
 /** True if the move can be used at all from here: on some unit, or (for an aimed spell) at some tile. */
 export const hasAnyUse = (battle: Battle, unit: BattleUnit, move: Move): boolean => {
   // Out of arrows, gunpowder, crystals or reverence for this move.
   if (!canAfford(battle, unit, move)) return false
-  if (move !== 'attack' && isAimed(move)) return aimTiles(battle, unit, move).some((tile) => canCastAt(battle, unit, move, tile))
+  if (isSpellMove(move) && isAimed(move)) return aimTiles(battle, unit, move).some((tile) => canCastAt(battle, unit, move, tile))
   return battle.units.some((target) => canUse(battle, unit, move, target))
 }
 
@@ -55,9 +59,16 @@ export const targetIds = (battle: Battle, mode: Mode, unit: BattleUnit | undefin
  * as it goes (your own tile too, for one cast on your side), an aimed spell where it can be aimed.
  */
 export const rangeTiles = (battle: Battle, unit: BattleUnit, move: Move): Set<string> => {
-  if (move !== 'attack' && isAimed(move)) return keysOf(aimTiles(battle, unit, move))
-  const [closest, furthest] = move === 'attack' ? [unit.minAttackRange, furthestReach(unit)] : [isFriendlyMove(move) ? 0 : 1, SPELLS[move].range]
+  if (isSpellMove(move) && isAimed(move)) return keysOf(aimTiles(battle, unit, move))
+  const [closest, furthest] = reachOf(unit, move)
   return keysOf(tilesBetween(battle, unit.tile, closest, furthest))
+}
+
+/** The closest and furthest a move reaches: a normal attack's (or the pistol's) reach, or a spell's range (from 0 for one cast on your side). */
+const reachOf = (unit: BattleUnit, move: Move): [number, number] => {
+  if (move === 'attack') return [unit.minAttackRange, unit.attackRange]
+  if (move === 'pistol') return [1, withPistolInHand(unit).attackRange]
+  return [isFriendlyMove(move) ? 0 : 1, SPELLS[move].range]
 }
 
 /**
@@ -90,7 +101,7 @@ export const shownRange = (battle: Battle, mode: Mode, unit: BattleUnit | undefi
 
 /** True for a spell or miracle cast on your own side (Heal, Barrier, Haste, Revive): its range and targets show green. */
 export const isFriendlyMove = (move: Move): boolean => {
-  return move !== 'attack' && (SPELLS[move].targets === 'ally' || SPELLS[move].targets === 'fallen')
+  return isSpellMove(move) && (SPELLS[move].targets === 'ally' || SPELLS[move].targets === 'fallen')
 }
 
 /** Every tile on the map that is at least `closest` and at most `furthest` steps from `from`. */
@@ -142,7 +153,13 @@ export const forecastAt = (battle: Battle, mode: Mode, unit: BattleUnit | undefi
   if (!unit || !tile || !isMenuOpen(mode)) return null
   const target = livingUnits(battle, 'enemy').find((enemy) => sameTile(enemy.tile, tile))
   if (!target || !targets.has(target.id)) return null
-  return { attacker: unit, target, hit: hitForecast(unit, shownMove(mode), target, battle.map) }
+  return { attacker: unit, target, hit: forecastFor(battle, unit, shownMove(mode), target) }
+}
+
+/** The forecast of one move on the target: the default captain's pistol is forecast as a normal attack with the pistol in hand. */
+const forecastFor = (battle: Battle, unit: BattleUnit, move: Move, target: BattleUnit): HitForecast => {
+  if (move === 'pistol') return hitForecast(withPistolInHand(unit), 'attack', target, battle.map)
+  return hitForecast(unit, move, target, battle.map)
 }
 
 /** The enemy (or the cart, or a gate door) with this id, if it's still standing: what a click can show the info of. */

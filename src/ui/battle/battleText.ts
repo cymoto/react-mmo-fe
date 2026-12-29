@@ -6,13 +6,13 @@
 import { hasBarrier } from '../../battle/statusEffects/barrier'
 import { findUnit, type Battle } from '../../battle/battleState'
 import { enemyTurnOrder } from '../../battle/turns/enemyPhase'
-import { currentMoveRange } from '../../battle/statusEffects/haste'
+import { walkRangeLeft } from '../../battle/board/walkRange'
 import type { SceneResult } from '../../battle/scenes/scenes'
 import { isAimed, SPELLS, type SpellId } from '../../battle/magic/spells'
 import { supplyCost } from '../../battle/party/supplies'
 import type { BattleUnit } from '../../battle/units'
 import { RESOURCE_LABELS } from '../../map/resources'
-import type { Mode, Move } from './controls/battleModes'
+import { isSpellMove, type Mode, type Move } from './controls/battleModes'
 
 /** The parts of the controls the status line looks at. */
 export interface StatusInput {
@@ -30,18 +30,24 @@ export const statusLine = (battle: Battle, controls: StatusInput): string => {
   const { mode, selected } = controls
   if (mode.kind === 'moving' && selected) {
     // The arrow starts on the adventurer's own tile, so one tile of it isn't a step.
-    return `${selected.name}: ${controls.arrow.length - 1} of ${currentMoveRange(selected)} moves. Click a blue tile to walk there.`
+    return `${selected.name}: ${controls.arrow.length - 1} of ${walkRangeLeft(selected)} moves. Click a blue tile to walk there.`
   }
   if (mode.kind === 'walking') return `${selected?.name ?? 'The adventurer'} is on the way.`
   if (mode.kind === 'acting' && selected) return `${selected.name}: attack a red enemy, pick a spell, or wait.`
-  if (mode.kind === 'targeting' && selected && mode.move !== 'attack' && isAimed(mode.move)) {
+  if (mode.kind === 'targeting' && selected && isSpellMove(mode.move) && isAimed(mode.move)) {
     return `${selected.name}: click an orange tile to aim ${SPELLS[mode.move].name}. Red shows what it will hit.`
   }
   if (mode.kind === 'targeting' && selected) {
-    const what = mode.move === 'attack' ? 'attack' : `cast ${SPELLS[mode.move].name} on`
-    return `${selected.name}: click who to ${what}.`
+    return `${selected.name}: click who to ${targetingVerb(mode.move)}.`
   }
   return 'Click an adventurer to move them, then act. Grey ones have acted this turn.'
+}
+
+/** What the picked move does to whoever is clicked: "attack", "shoot" (the default captain's pistol) or "cast Heal on". */
+const targetingVerb = (move: Move): string => {
+  if (move === 'attack') return 'attack'
+  if (move === 'pistol') return 'shoot'
+  return `cast ${SPELLS[move].name} on`
 }
 
 /** What happened to one unit on a fight card, short enough to sit under its picture: "-5", "+8", "Dodged". */

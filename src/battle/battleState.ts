@@ -11,7 +11,7 @@ import type { Supplies } from '../map/resources'
 import type { TroopCounts } from '../config/troops'
 import { tileKey, type BattleMap, type Tile } from './grid'
 import { canFly } from './board/flying'
-import { currentMoveRange } from './statusEffects/haste'
+import { walkRangeLeft } from './board/walkRange'
 import type { IceTile } from './magic/iceWall'
 import type { PendingParry } from './attacks/parry'
 import type { FightScene } from './scenes/scenes'
@@ -143,11 +143,11 @@ export const addLog = (battle: Battle, ...lines: string[]): Battle => {
 // ---------------------------------------------------------------------------
 
 /**
- * Where a unit can walk this turn, with the path to each tile.
+ * Where a unit can walk this turn, with the path to each tile (as far as it may still walk, see walkRangeLeft).
  * It can walk through its own side but not the other side (nor through a
  * cart or door, see structures.ts), and it can't stop on a tile where someone else is standing.
  */
-export const moveTargets = (battle: Battle, unit: BattleUnit, moveRange: number = currentMoveRange(unit)): Reachable => {
+export const moveTargets = (battle: Battle, unit: BattleUnit, moveRange: number = walkRangeLeft(unit)): Reachable => {
   const reachable = findReachable(battle.map, unit.tile, moveRange, (tile) => isBlockedFor(battle, tile, unit), canFly(unit))
   return withoutTakenEnds(battle, reachable, unit)
 }

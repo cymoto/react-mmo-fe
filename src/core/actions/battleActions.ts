@@ -49,6 +49,17 @@ export interface AttackUnitAction extends BattleTarget {
   player: string
 }
 
+/** Battle: the default captain fires his pistol at an enemy in its reach (see battle/boarding/captainTurn.ts). */
+export interface ShootPistolAction extends BattleTarget {
+  type: 'shootPistol'
+  unit: string
+  /** The enemy's id, like "e2". */
+  target: string
+  /** How the aiming game went (see battle/aimAttempt.ts). Left out, it's a plain shot. */
+  aim?: AimAttempt
+  player: string
+}
+
 /** Battle: cast a spell or miracle on a target in range. */
 export interface CastSpellAction extends BattleTarget {
   type: 'castSpell'
