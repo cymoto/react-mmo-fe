@@ -60,6 +60,11 @@ export interface Ship {
   /** Can't do anything more this turn (it boarded, was just taken by boarding, or the player said it's done). */
   done: boolean
   /**
+   * Where it was before it sailed this turn, so the player can take the sail back (Escape, see
+   * undoSail.ts). Any other order clears it. Missing or null: there's no sail to take back.
+   */
+  sailedFrom?: SailStart | null
+  /**
    * The player's ship's captain, as the battle unit they fight as if the ship is boarded (a hero
    * from the Shipyard, or the default captain; see src/battle/boarding/deckCrew.ts).
    * Pirate ships always have the Pirate Captain, so theirs is left out. A ship with no hero has
@@ -68,6 +73,13 @@ export interface Ship {
    * before default captains or before captains at all).
    */
   captain?: BattleUnit | null
+}
+
+/** Where a ship was, which way it faced and how many moves it had used, before it sailed (see Ship.sailedFrom). */
+export interface SailStart {
+  tile: Tile
+  facing: Facing
+  movesUsed: number
 }
 
 /** What a new ship needs; everything else starts fresh (full hull, nothing done). */

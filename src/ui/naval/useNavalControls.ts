@@ -3,10 +3,16 @@
  * (NavalBattleView.tsx) right now, and what each click and mouse move means.
  * Screen state only: the rules only hear about finished orders (send).
  *
- * It keeps the picked ship, the order waiting for a target, the gold arrow
- * and the events being played back, and hands the view what to draw and
- * what to call. The orders it sends are built by the plain functions in
- * navalOrders.ts.
+ * It works like the land battle: click one of your ships (or Tab to it), click a blue tile to
+ * sail there along the gold arrow, and the action popup opens beside it (Port cannons,
+ * Starboard cannons, Rifles, Board, Wait). Clicking the picked ship again opens the popup
+ * without sailing. Escape goes back a step, and takes a sail back. A ship can sail, fire and
+ * sail on, so after an order it's still picked while it has anything left. The steps are the
+ * modes in navalModes.ts; the orders sent are built by the plain functions in navalOrders.ts.
+ *
+ * It keeps the mode, the gold arrow, the keyboard's cursor and the events being played back,
+ * and hands the view what to draw and what to call. What each key does is in
+ * navalKeyControls.ts, and useNavalKeys.ts listens for the keys.
  */
 import { useEffect, useRef, useState } from 'react'
 import type { Tile } from '../../battle/grid'
@@ -14,130 +20,201 @@ import type { NavalCommand } from '../../naval/commands'
 import type { NavalEvent } from '../../naval/events'
 import { nextShipArrow, reachableTiles } from '../../naval/movement'
 import { findShip, shipAt, type NavalBattle } from '../../naval/navalBattle'
-import { shipOptions, type ShipOptions } from '../../naval/shipOptions'
-import type { Ship } from '../../naval/ships'
+import { hasAnythingLeft, shipOptions, type ShipOptions } from '../../naval/shipOptions'
+import type { Broadside, Ship } from '../../naval/ships'
+import { keyControlsFor, type NavalKeyControls } from './navalKeyControls'
+import { actingMode, idleMode, modeAfterOrder, modeForPicked, shipIdOf, type NavalMode } from './navalModes'
 import { arrowStartingOn, orderCommand, sailCommand, targetsFor, type Order } from './navalOrders'
+import { shipMenuLines, type ShipMenuLine } from './shipMenu'
+import { useSeaCursor, type SeaCursor } from './useSeaCursor'
+
+/** The popup beside the picked ship, when it's open. */
+export interface NavalMenu {
+  ship: Ship
+  lines: ShipMenuLine[]
+  /** The line the keyboard's cursor (or the mouse) is on. */
+  line: number
+  /** True while a target is being picked: the popup only shows the picked order, and clicks go through it. */
+  passive: boolean
+  /** The tile of the target being picked, which the popup moves out of the way of. */
+  keepClear?: Tile
+}
 
 export interface NavalControls {
-  /** The id of the ship clicked last, or null. */
+  /** The id of the ship outlined on the board (your picked ship, or the enemy being looked at), or null. */
   selectedId: string | null
-  /** The ship clicked last (yours or an enemy's), if any. */
+  /** The ship shown in the panel under the board (yours or an enemy's), if any. */
   selected: Ship | undefined
-  /** Its orders, when it's one of yours. */
+  /** Its options, when it's one of yours (for the moves left in the panel). */
   options: ShipOptions | null
-  /** The order waiting for a target to be clicked (when it has more than one). */
-  aim: Order | null
   /** True while events play back or the battle is over: orders and End turn wait. */
   busy: boolean
-  /** Tiles your picked ship can sail to with its moves left (none while aiming). */
+  /** Tiles your picked ship can sail to with its moves left (only while steering). */
   reachable: Tile[]
-  /** Ships the aimed order can be used on (red). */
+  /** Ships the order being aimed can be used on (red). */
   targets: Ship[]
-  /** The side of your ship a broadside is being aimed from, to light up its band. */
-  band: { ship: Ship; side: 'port' | 'starboard' } | null
+  /** The side of your ship a broadside is being aimed (or looked at in the popup) from, to light up its band. */
+  band: { ship: Ship; side: Broadside } | null
   /** The gold arrow, tile by tile (empty when not steering). */
   arrow: Tile[]
+  /** The popup beside your picked ship, or null when it's closed. */
+  menu: NavalMenu | null
+  /** Where to draw the keyboard's teal outline, or null for nowhere. */
+  outline: Tile | null
   /** The events still to play back, the first one showing. */
   playing: NavalEvent[]
   hoverTile: (tile: Tile) => void
   clickTile: (tile: Tile) => void
-  giveOrder: (order: Order) => void
-  cancelAim: () => void
-  /** The picked ship is done for this turn (its Done button). */
-  finishShip: () => void
+  /** The mouse came onto a line of the popup. */
+  hoverLine: (index: number) => void
+  /** A line of the popup was clicked (or Enter was pressed on it). */
+  pickLine: (index: number) => void
   endTurn: () => void
   /** The event showing has finished playing: go on to the next. */
   nextEvent: () => void
+  /** What the keys do (useNavalKeys.ts calls these). */
+  keys: NavalKeyControls
 }
 
 export function useNavalControls(battle: NavalBattle, send: (command: NavalCommand) => NavalBattle | null): NavalControls {
-  const [selectedId, setSelectedId] = useState<string | null>(null)
-  // The order waiting for a target to be clicked (when it has more than one).
-  const [aim, setAim] = useState<Order | null>(null)
+  const [mode, setMode] = useState<NavalMode>(idleMode)
   // The gold arrow: the course the picked ship would sail, starting on its tile.
   const [arrow, setArrow] = useState<Tile[]>([])
   // What's being played back now: the last order's events, first one showing.
   const [playing, setPlaying] = useState<NavalEvent[]>([])
+  const cursor = useSeaCursor(battle.sea)
 
   usePlaybackWhenBoardingEnds(battle, setPlaying)
 
-  const selected = selectedId ? findShip(battle, selectedId) : undefined
-  const mine = selected?.side === 'player' ? selected : undefined
+  const pickedId = shipIdOf(mode)
+  // Your picked ship (if it sank since, nobody is picked).
+  const mine = pickedId ? findShip(battle, pickedId) : undefined
+  const viewed = mode.kind === 'idle' && mode.viewing ? findShip(battle, mode.viewing) : undefined
   const options = mine ? shipOptions(battle, mine) : null
+  const lines = mine ? shipMenuLines(battle, mine) : []
   const busy = playing.length > 0 || battle.result !== null
+  const targets = mode.kind === 'targeting' && options ? targetsFor(options, mode.order) : []
+  const aimedAt = mode.kind === 'targeting' ? targets[mode.target] : undefined
+  const steering = mine && mode.kind === 'steering' && !busy ? mine : undefined
 
-  /** Sends an order to the rules, starts playing back what it did, and clears the aim and the arrow. */
-  const run = (command: NavalCommand) => {
+  /** Sends an order to the rules; if it did something, plays back what happened and goes to the mode `after` picks. */
+  const run = (command: NavalCommand, after: (next: NavalBattle) => NavalMode): boolean => {
     const next = send(command)
-    if (next && next !== battle) setPlaying(next.events)
-    setAim(null)
+    if (!next || next === battle) return false
+    setPlaying(next.events)
     setArrow([])
+    setMode(after(next))
+    return true
   }
 
-  // The arrow only shows while one of your ships is picked and no order is being aimed.
-  const steering = mine && !aim && !busy ? mine : undefined
+  /** Picks a ship: one of yours with something left to give it orders, anyone else's (or a ship that's done) to look at it. */
+  const pickShip = (ship: Ship) => {
+    setArrow([])
+    const canOrder = ship.side === 'player' && hasAnythingLeft(shipOptions(battle, ship))
+    setMode(canOrder ? modeForPicked(battle, ship) : { kind: 'idle', viewing: ship.id })
+  }
 
-  /** The mouse moved onto a tile: the arrow grows to it, shrinks back to it, or stays (see nextShipArrow). */
+  /** Sails the ship to the tile (along the arrow), and opens its popup there. False when it can't get there. */
+  const sailTo = (ship: Ship, tile: Tile): boolean => {
+    const sail = sailCommand(battle, ship, arrow, tile)
+    return sail ? run(sail, (next) => menuOrIdle(next, ship.id)) : false
+  }
+
+  /** Uses an order on a target, then goes on with the same ship while it has anything left. */
+  const giveOrder = (ship: Ship, order: Order, target: Ship) => {
+    run(orderCommand(ship, order, target), (next) => modeAfterOrder(next, ship.id))
+  }
+
+  /** A line of the popup: Wait ends the ship's turn; an order goes straight at its only target, or lights up its targets. */
+  const pickLine = (index: number) => {
+    const line = lines[index]
+    if (busy || !mine || !options || mode.kind !== 'acting' || !line?.enabled) return
+    if (line.id === 'wait') return void run({ kind: 'finishShip', shipId: mine.id }, idleMode)
+    const choices = targetsFor(options, line.id)
+    if (choices.length === 1) giveOrder(mine, line.id, choices[0])
+    else setMode({ kind: 'targeting', shipId: mine.id, order: line.id, line: index, target: 0 })
+  }
+
+  /** The mouse moved onto a tile: the arrow follows it while steering, and a red target under it is picked. */
   const hoverTile = (tile: Tile) => {
-    if (!steering) return
-    setArrow(nextShipArrow(battle, steering, arrowStartingOn(arrow, steering), tile))
+    cursor.followMouse(tile)
+    if (steering) setArrow(nextShipArrow(battle, steering, arrowStartingOn(arrow, steering), tile))
+    const under = shipAt(battle, tile)
+    const index = under ? targets.indexOf(under) : -1
+    if (mode.kind === 'targeting' && index >= 0 && index !== mode.target) setMode({ ...mode, target: index })
   }
 
-  /** An order button: fire straight away at the only target, or light up the targets to pick from. */
-  const giveOrder = (order: Order) => {
-    if (!mine || !options) return
-    const targets = targetsFor(options, order)
-    if (targets.length === 1) run(orderCommand(mine, order, targets[0]))
-    else setAim(order)
-  }
-
-  // The ships the aimed order can be used on (red), or none when no order is aimed.
-  const targets = mine && options && aim ? targetsFor(options, aim) : []
-
-  /** A click on the sea: use the aimed order on a lit-up target, pick a ship, or sail the picked one there. */
+  /** A click on the sea: what it does depends on the step the player is at. */
   const clickTile = (tile: Tile) => {
     if (busy) return
+    cursor.followMouse(tile)
     const ship = shipAt(battle, tile)
-    if (mine && aim && ship && targets.includes(ship)) return run(orderCommand(mine, aim, ship))
-    if (ship) return pick(ship.id)
-    const sail = steering ? sailCommand(battle, steering, arrow, tile) : null
-    if (sail) run(sail)
-  }
-
-  const pick = (id: string) => {
-    setSelectedId(id)
-    setAim(null)
-    setArrow([])
-  }
-
-  const finishShip = () => {
-    if (mine && !busy) run({ kind: 'finishShip', shipId: mine.id })
+    // Picking a target: a red ship gets the order; anywhere else does nothing.
+    if (mode.kind === 'targeting') {
+      if (mine && ship && targets.includes(ship)) giveOrder(mine, mode.order, ship)
+      return
+    }
+    // The popup is open: only another of your ships can be picked (the sail stays).
+    if (mode.kind === 'acting') {
+      if (ship?.side === 'player' && ship.id !== mine?.id) pickShip(ship)
+      return
+    }
+    // Steering: the picked ship opens its popup without sailing, another ship is picked, a blue tile sails there.
+    if (steering && ship?.id === steering.id) return setMode(actingMode(battle, steering))
+    if (ship) return pickShip(ship)
+    if (!steering || !sailTo(steering, tile)) setMode(idleMode())
   }
 
   const endTurn = () => {
-    setSelectedId(null)
-    run({ kind: 'endTurn' })
+    setMode(idleMode())
+    run({ kind: 'endTurn' }, idleMode)
   }
 
+  const keys = keyControlsFor({ battle, mode, setMode, mine, steering, lines, targets, arrow, setArrow, cursor, busy, pickShip, pickLine, sailTo, giveOrder, send })
+
   return {
-    selectedId,
-    selected,
-    options,
-    aim,
+    selectedId: mine?.id ?? viewed?.id ?? null,
+    selected: mine ?? viewed,
+    // A ship of yours that's only being looked at (it's done) still shows its moves left.
+    options: options ?? (viewed?.side === 'player' ? shipOptions(battle, viewed) : null),
     busy,
-    reachable: mine && !aim ? reachableTiles(battle, mine) : [],
+    reachable: steering ? reachableTiles(battle, steering) : [],
     targets,
-    band: mine && (aim === 'port' || aim === 'starboard') ? { ship: mine, side: aim } : null,
+    band: bandFor(mode, mine, lines),
     arrow: steering ? arrow : [],
+    menu: mine && !busy && (mode.kind === 'acting' || mode.kind === 'targeting') ? { ship: mine, lines, line: mode.line, passive: mode.kind === 'targeting', keepClear: aimedAt?.tile } : null,
+    outline: outlineTile(mode, cursor, aimedAt),
     playing,
     hoverTile,
     clickTile,
-    giveOrder,
-    cancelAim: () => setAim(null),
-    finishShip,
+    hoverLine: (index) => {
+      if (mode.kind === 'acting' && lines[index]?.enabled) setMode({ ...mode, line: index })
+    },
+    pickLine,
     endTurn,
     nextEvent: () => setPlaying(playing.slice(1)),
+    keys,
   }
+}
+
+/** After a sail: the popup beside the ship, or nobody picked if it's gone (or the battle ended). */
+function menuOrIdle(battle: NavalBattle, shipId: string): NavalMode {
+  const ship = findShip(battle, shipId)
+  return ship && !battle.result ? actingMode(battle, ship) : idleMode()
+}
+
+/** The broadside band to shade: the side being aimed, or the side of the popup line the cursor is on. */
+function bandFor(mode: NavalMode, mine: Ship | undefined, lines: ShipMenuLine[]): NavalControls['band'] {
+  if (!mine) return null
+  const id = mode.kind === 'targeting' ? mode.order : mode.kind === 'acting' ? lines[mode.line]?.id : undefined
+  return id === 'port' || id === 'starboard' ? { ship: mine, side: id } : null
+}
+
+/** Where the teal outline goes: the cursor's tile with nobody picked, the target being picked, and nowhere else (or while it's hidden). */
+function outlineTile(mode: NavalMode, cursor: SeaCursor, aimedAt: Ship | undefined): Tile | null {
+  if (!cursor.shown) return null
+  if (mode.kind === 'targeting') return aimedAt?.tile ?? null
+  return mode.kind === 'idle' ? cursor.tile : null
 }
 
 /**

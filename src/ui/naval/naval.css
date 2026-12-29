@@ -8,12 +8,14 @@
 .naval-battle { display: flex; flex-direction: column; gap: 10px; }
 .naval-turn { margin: 0; color: var(--teal); font-weight: 600; }
 
-/* The sea battle gets a wider page (like the land battle), so its big tiles fit beside the ship panel. */
+/* The sea battle gets a wider page (like the land battle), so its big tiles fit. */
 .page:has(.naval-battle) { max-width: 1500px; }
 
-/* Board on the left, the picked ship's panel on the right (stacked on a narrow screen). */
-.naval-field { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 12px; align-items: start; }
-@media (max-width: 760px) { .naval-field { grid-template-columns: 1fr; } }
+/* The board takes the whole width; the picked ship's panel and End turn sit under it. */
+.naval-field { display: flex; flex-direction: column; gap: 12px; }
+/* Under the board: the ship's panel on the left, End turn on the right. */
+.naval-bottom { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.naval-bottom .naval-panel { flex: 0 1 360px; }
 
 /* Scrolls sideways when the sea is wider than the space it has (like the land battle's board). */
 .naval-board-scroll { overflow-x: auto; }
@@ -23,7 +25,7 @@
   /* The smallest a sea tile may get, in pixels. Tiles grow past this to fill a wide screen;
      on a narrow one they keep this size and the board scrolls sideways instead.
      (It was 64px on the old 16-wide sea; the sea is 23 wide now, so 48px keeps the whole
-     board, about 1100px, beside the ship panel on a 1500px page without scrolling.) */
+     board, about 1100px, on a narrower page without scrolling. The ship panel is under the board now.) */
   --naval-min-tile: 48px;
   min-width: calc(var(--sea-cols) * var(--naval-min-tile));
   position: relative;
@@ -180,8 +182,7 @@
 .naval-boarding-won { color: var(--teal); font-weight: 700; }
 .naval-boarding-lost { color: #f87171; font-weight: 700; }
 
-/* The picked ship's panel: name, bars, orders. */
-.naval-side { display: flex; flex-direction: column; gap: 10px; }
+/* The picked ship's panel: name, bars, moves left. */
 .naval-panel { padding: 10px; border: 1px solid var(--edge); border-radius: 6px; }
 .naval-panel-enemy { border-color: #f87171; }
 .naval-panel h4 { margin: 0 0 8px; }
@@ -192,8 +193,23 @@
 .naval-bar-hull > span { background: #4ade80; }
 .naval-bar-crew > span { background: var(--teal-dark); }
 .naval-bar-riflemen > span { background: #e4f3f1; }
-.naval-orders { display: flex; flex-direction: column; gap: 6px; }
-.naval-orders .small-button { text-align: left; }
+
+/* The action popup beside the picked ship (NavalActionPopup.tsx) wears the land popup's look
+   (.action-popup in actionPopup.css). A greyed-out line's reason goes in small print under it. */
+.naval-popup .action-popup-line { display: flex; flex-direction: column; }
+.naval-popup-reason { font-size: 11px; line-height: 1.2; }
+/* While a target is being picked the popup lets clicks through (the overlay's own rule turns clicks back on for its children). */
+.naval-overlay > .action-popup-passive { pointer-events: none; }
+
+/* The keyboard's cursor (SeaCursorOutline.tsx): a teal square outline on one tile, like the land board's. Clicks go through it. */
+.naval-cursor {
+  position: absolute;
+  pointer-events: none;
+  box-sizing: border-box;
+  border: 3px solid var(--teal);
+  border-radius: 3px;
+  box-shadow: 0 0 6px var(--teal), inset 0 0 4px var(--teal);
+}
 .naval-setup-ship { flex-wrap: wrap; gap: 8px; }
 /* A ship row's name column is narrower than the other playground rows, so the riflemen and crew pickers fit beside the type. */
 .naval-setup-ship .playground-name { min-width: 6em; }

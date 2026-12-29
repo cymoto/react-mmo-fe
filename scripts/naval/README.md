@@ -60,8 +60,11 @@ Shipyard show each kind's `-right` picture. The plain `ship-<facing>.svg` pictur
 in battle.
 
 The sea is 23 x 14 tiles (`SEA_COLS` / `SEA_ROWS` in `src/config/naval.ts`). Its tiles are at least
-48px (`--naval-min-tile` in `naval.css`) and grow to fill the page, so on a 1500px-wide page they come
-out about 50px: the 48 x 48 ship, beach-wall and wall-cannon pictures show at about 1:1. Cannonballs
+48px (`--naval-min-tile` in `naval.css`) and grow to fill the page. The picked ship's panel and End turn
+sit under the sea, so it has the page's whole width: on a 1500px-wide page the tiles come out about 60px,
+and the 48 x 48 ship, beach-wall and wall-cannon pictures show a little over 1:1 (they're pixel art, so
+they stay sharp). The action popup beside the picked ship (`src/ui/naval/board/NavalActionPopup.tsx`) and
+the keyboard's teal cursor (`SeaCursorOutline.tsx`) are drawn in CSS, not from this folder. Cannonballs
 and splashes are sized as a share of one tile, so they stay the same size next to the ships whatever
 the sea's size.
 

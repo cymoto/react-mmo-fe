@@ -4,6 +4,8 @@
  * useNavalControls.ts. Being plain functions, they're tested without drawing anything.
  */
 import { sameTile, tileKey, type Tile } from '../../battle/grid'
+import type { Sea } from '../../naval/sea'
+import { stepToward, type Direction } from '../battle/keyboard/keys'
 import type { NavalCommand } from '../../naval/commands'
 import { nextShipArrow, shipReachable } from '../../naval/movement'
 import type { NavalBattle } from '../../naval/navalBattle'
@@ -40,4 +42,21 @@ export function orderCommand(ship: Ship, order: Order, target: Ship): NavalComma
 /** The targets for an order, from the ship's options. */
 export function targetsFor(options: ShipOptions, order: Order): Ship[] {
   return order === 'board' ? options.board.map((option) => option.ship) : options[order]
+}
+
+/** The tile one step that way from `tile`, or the same tile when that would leave the sea (the keyboard's cursor stops at the edges). */
+export function seaCursorStep(sea: Sea, tile: Tile, direction: Direction): Tile {
+  const next = stepToward(tile, direction)
+  const onSea = next.x >= 0 && next.y >= 0 && next.x < sea.cols && next.y < sea.rows
+  return onSea ? next : tile
+}
+
+/**
+ * The gold arrow after an arrow key (or WASD) while steering: its tip moves one tile that way,
+ * so it grows by a legal step, or shrinks back when the step goes back over it (nextShipArrow).
+ */
+export function arrowAfterKey(battle: NavalBattle, ship: Ship, arrow: Tile[], direction: Direction): Tile[] {
+  const current = arrowStartingOn(arrow, ship)
+  const tip = current[current.length - 1]
+  return nextShipArrow(battle, ship, current, stepToward(tip, direction))
 }

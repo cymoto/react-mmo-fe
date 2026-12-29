@@ -80,12 +80,13 @@ async function sailFirstShipTowardEnemy(page: Page): Promise<void> {
   const enemies = await spotsOf(page, '[data-testid="sea-tile"]:has([data-testid="sea-ship"][data-side="enemy"])')
   const best = nearestTo(reachable, enemies)
   if (!best) return
-  // Moving onto the tile draws the gold arrow there; clicking its end sails.
+  // Moving onto the tile draws the gold arrow there; clicking its end sails, and the action popup
+  // (Port cannons, Starboard cannons, Rifles, Board, Wait) opens beside the ship.
   await seaTile(page, best).click()
   await waitForSeaCalm(page)
 }
 
-/** Presses Board if it can be pressed (and picks the first target if it asks). True once the fight on deck shows. */
+/** Presses Board in the action popup if it's open and can be pressed (and picks the first target if it asks). True once the fight on deck shows. */
 async function tryToBoard(page: Page): Promise<boolean> {
   const board = page.getByTestId('ship-order-board')
   if (!(await board.isVisible()) || !(await board.isEnabled())) return false

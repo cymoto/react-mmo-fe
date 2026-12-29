@@ -1,19 +1,21 @@
 /**
- * The sea battle screen: the board, the picked ship's panel (its bars and
- * orders), End turn and the log.
+ * The sea battle screen: the board (with the action popup beside the picked ship), and under
+ * it the picked ship's panel (its bars), End turn and the log.
  *
- * How to play: click one of your ships. The tiles it can sail to with its
- * moves left light up, and a gold arrow follows the mouse tile by tile to
- * show its course: moving back over the arrow shortens it, moving on
- * stretches it (so you can draw a loop and end up straight ahead but facing
- * up or down), and a tile you skipped past is filled in by the shortest way
- * on. Click the arrow's end to sail there. The ship ends facing the way of its
- * last step. A ship has its kind's moves a turn and can split them up: sail a bit, use
- * an order (Fire port, Fire starboard, Rifles, Board), sail on, fire the
- * other side, and so on, until it runs out or you press Done with this ship.
- * Each gun fires once a turn; boarding ends the ship's turn. With one target an
- * order goes straight away; with several, the targets light up red and you
- * click one. End turn lets the enemy fleet sail and fire.
+ * How to play (like the land battle): click one of your ships (teal flag), or Tab to it. The
+ * tiles it can sail to with its moves left light up, and a gold arrow follows the mouse (or the
+ * arrow keys) tile by tile to show its course: moving back over the arrow shortens it, moving on
+ * stretches it (so you can draw a loop and end up straight ahead but facing up or down), and a
+ * tile you skipped past is filled in by the shortest way on. Click a lit tile (or press Enter) to
+ * sail there; the ship ends facing the way of its last step. Then the action popup opens beside
+ * it: Port cannons, Starboard cannons, Rifles, Board and Wait, each greyed out with the reason
+ * when it can't be used. Clicking the picked ship opens the popup without sailing. Escape goes
+ * back a step, and takes the sail back. A ship has its kind's moves a turn and can split them
+ * up: sail a bit, fire, sail on, fire the other side, and so on, until it runs out or you pick
+ * Wait. Each gun fires once a turn; boarding ends the ship's turn. With one target an order goes
+ * straight away; with several, the targets light up red and you click one (or pick it with the
+ * arrows and Enter). End turn lets the enemy fleet sail and fire. Clicking an enemy ship (red
+ * flag) shows it in the panel.
  *
  * After each order the screen plays back what happened (battle.events): the
  * cannonballs, the rifle card or the boarding, one after another. Clicks wait
@@ -29,10 +31,13 @@ import type { Battle } from '../../battle/battleState'
 import type { NavalCommand } from '../../naval/commands'
 import type { NavalBattle } from '../../naval/navalBattle'
 import { EventPlayback } from './playback/EventPlayback'
+import { NavalActionPopup } from './board/NavalActionPopup'
 import { SeaBoard } from './board/SeaBoard'
+import { SeaCursorOutline } from './board/SeaCursorOutline'
 import { ShipPanel } from './ShipPanel'
 import { useKnockedOutWalls } from './board/useKnockedOutWalls'
 import { useNavalControls, type NavalControls } from './useNavalControls'
+import { useNavalKeys } from './useNavalKeys'
 
 interface NavalBattleViewProps {
   battle: NavalBattle
@@ -46,6 +51,8 @@ export function NavalBattleView({ battle, send, deckView }: NavalBattleViewProps
   // What's picked, aimed and playing, and what each click does (see useNavalControls.ts).
   const controls = useNavalControls(battle, send)
   const playing = controls.playing
+  // The keys play the sea, but not while the fight on deck (with its own keys) or the battle is over.
+  useNavalKeys(controls.keys, Boolean(battle.boarding) || battle.result !== null)
   // At a port raid: the wall cannons knocked out so far, drawn broken on the beach wall.
   const knockedOut = useKnockedOutWalls(battle)
   // The fight on deck shows once what led up to it has played.
@@ -71,36 +78,24 @@ export function NavalBattleView({ battle, send, deckView }: NavalBattleViewProps
           knockedOut={knockedOut}
         >
           {playing.length > 0 && <EventPlayback key={playing.length} event={playing[0]} sea={battle.sea} onDone={controls.nextEvent} />}
+          <SeaCursorOutline tile={controls.outline} cols={battle.sea.cols} rows={battle.sea.rows} />
+          {controls.menu && <NavalActionPopup menu={controls.menu} cols={battle.sea.cols} rows={battle.sea.rows} onHover={controls.hoverLine} onPick={controls.pickLine} />}
         </SeaBoard>
-        <SidePanel controls={controls} />
+        <BottomBar controls={controls} />
       </div>
       <NavalLog lines={battle.log} />
     </div>
   )
 }
 
-/** Beside the sea: the picked ship's panel (or how to pick one) and End turn. */
-function SidePanel({ controls }: { controls: NavalControls }) {
+/** Under the sea: the picked (or clicked) ship's panel, and End turn at the right. */
+function BottomBar({ controls }: { controls: NavalControls }) {
   return (
-    <div className="naval-side">
-      {controls.selected ? (
-        <ShipPanel
-          ship={controls.selected}
-          options={controls.options}
-          aim={controls.aim}
-          busy={controls.busy}
-          onOrder={controls.giveOrder}
-          onCancelAim={controls.cancelAim}
-          onFinish={controls.finishShip}
-        />
-      ) : (
-        <p className="shop-detail">Click one of your ships (teal flag) to give it orders, or an enemy ship (red flag) to see it.</p>
-      )}
-      <div className="button-row">
-        <button type="button" className="buy-button" data-testid="naval-end-turn" disabled={controls.busy} onClick={controls.endTurn}>
-          End turn
-        </button>
-      </div>
+    <div className="naval-bottom">
+      {controls.selected ? <ShipPanel ship={controls.selected} options={controls.options} /> : <span />}
+      <button type="button" className="buy-button" data-testid="naval-end-turn" disabled={controls.busy} onClick={controls.endTurn}>
+        End turn
+      </button>
     </div>
   )
 }
