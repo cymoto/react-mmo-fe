@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canAttack, furthestReach, hasWalked, inReach, shotTilesFrom } from '../reach'
+import { canAttack, hasWalked, inReach, shotTilesFrom } from '../reach'
 import { makeTestBattle } from '../../tests/testBattle'
 import { makeTestUnit } from '../../tests/testUnit'
 
@@ -16,13 +16,16 @@ describe('inReach', () => {
   })
 })
 
-describe('furthestReach', () => {
-  it('is the attack range, or the pistol’s reach for a unit with a pistol and a sword (the default captain)', () => {
-    expect(furthestReach(makeTestUnit({ attackRange: 1 }))).toBe(1)
+describe('the default captain’s normal attack (his sword)', () => {
+  it('reaches only next to him: his pistol is its own action, Shoot (see boarding/captainTurn.ts)', () => {
     const officer = makeTestUnit({ attackRange: 1, ability: { kind: 'pistolAndSword', pistolRange: 2, pistolAttack: 5 } })
-    expect(furthestReach(officer)).toBe(2)
-    expect(inReach(officer, { x: 0, y: 0 }, { x: 2, y: 0 })).toBe(true)
-    expect(inReach(officer, { x: 0, y: 0 }, { x: 3, y: 0 })).toBe(false)
+    expect(inReach(officer, { x: 0, y: 0 }, { x: 1, y: 0 })).toBe(true)
+    expect(inReach(officer, { x: 0, y: 0 }, { x: 2, y: 0 })).toBe(false)
+  })
+
+  it('can’t be used again once he has swung his sword this turn', () => {
+    const officer = makeTestUnit({ tile: { x: 0, y: 0 }, splitTurn: { shot: false, slashed: true, stepsUsed: 0 } })
+    expect(canAttack(officer, enemyAt(1, 0), map)).toBe(false)
   })
 })
 

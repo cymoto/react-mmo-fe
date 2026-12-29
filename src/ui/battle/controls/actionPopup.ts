@@ -3,6 +3,7 @@
  * useActionPopup.ts keeps where the cursor is). After an adventurer walks, the
  * popup next to them offers:
  *
+ *   Shoot               only for the default captain on a ship's deck: his pistol (his sword is Attack)
  *   Attack (or Shoot)   a normal attack; greyed out when nobody is in reach
  *   Spell  ▸            opens a submenu of their spells; greyed out when they know none
  *   Miracle ▸           the same for miracles
@@ -13,6 +14,7 @@
  */
 import type { Battle } from '../../../battle/battleState'
 import { needsAim } from '../../../battle/minigames/aimAttempt'
+import { isPistolAndSword } from '../../../battle/boarding/pirateCaptain'
 import { SPELLS, type SpellSchool } from '../../../battle/magic/spells'
 import type { BattleUnit } from '../../../battle/units'
 import type { Direction } from '../keyboard/keys'
@@ -62,21 +64,29 @@ export interface MenuCursor {
 /** A submenu's lines: spells, miracles or items (given by the caller, so they're worked out only when needed). */
 export type SubItemsFor = (submenu: Submenu) => MenuItem[]
 
-/** The main menu for this unit: Attack (Shoot with a ranged weapon), Spell, Miracle, Item, Wait. */
+/**
+ * The main menu for this unit: Attack (Shoot with a ranged weapon), Spell, Miracle, Item, Wait.
+ * The default captain gets a Shoot line for his pistol first (see battle/boarding/captainTurn.ts).
+ */
 export const mainItems = (battle: Battle, unit: BattleUnit): MenuItem[] => {
   return [
-    {
-      id: 'attack',
-      label: attackLabel(unit),
-      enabled: hasAnyUse(battle, unit, 'attack'),
-      note: supplyShortNote(battle, unit, 'attack'),
-      choice: { kind: 'move', move: 'attack' },
-    },
+    ...pistolItems(battle, unit),
+    moveItem(battle, unit, 'attack', attackLabel(unit)),
     schoolItem(unit, 'spell', 'Spell'),
     schoolItem(unit, 'miracle', 'Miracle'),
     itemMenuLine(unit),
     { id: 'wait', label: 'Wait', enabled: true, choice: { kind: 'wait' } },
   ]
+}
+
+/** One line that uses a move: greyed out when it can't be used on anyone from here (or the supplies ran out). */
+const moveItem = (battle: Battle, unit: BattleUnit, move: 'attack' | 'pistol', label: string): MenuItem => {
+  return { id: move, label, enabled: hasAnyUse(battle, unit, move), note: supplyShortNote(battle, unit, move), choice: { kind: 'move', move } }
+}
+
+/** The Shoot line for a unit with a pistol and a sword (the default captain), or nothing for anyone else. */
+const pistolItems = (battle: Battle, unit: BattleUnit): MenuItem[] => {
+  return isPistolAndSword(unit) ? [moveItem(battle, unit, 'pistol', 'Shoot')] : []
 }
 
 /**

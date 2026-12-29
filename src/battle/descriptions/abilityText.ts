@@ -30,10 +30,18 @@ export const describeAbility = (ability: EnemyAbility): string => {
     case 'summon':
       return `Raise the dead: on each of its turns, raises ${ability.perTurn} ${plural(ability.summons, ability.perTurn)} on open tiles next to it (or up to ${ability.reach} tiles away), until ${ability.maxLiving} of its ${plural(ability.summons, 2)} are standing. A new ${ability.summons} acts from the next enemy turn`
     case 'pistolAndSword':
-      return `Pistol and sword: each turn fires its pistol (up to ${ability.pistolRange} squares, ${ability.pistolAttack} attack) and strikes with its sword at someone next to it, both in the same turn`
+      return `Pistol and sword: each turn fires its pistol (up to ${ability.pistolRange} squares, ${ability.pistolAttack} attack) at the weakest hero in reach and strikes with its sword at another next to it, both in the same turn`
     case 'flameBreath':
       return `Flame breath: when it can catch ${FLAME_BREATH_MIN_TARGETS} or more heroes, breathes fire over the ${ability.size} x ${ability.size} square next to it instead of clawing, burning every hero there (magic, can't be dodged)`
   }
+}
+
+/**
+ * The line for your default captain's pistol and sword (see battle/boarding/captainTurn.ts): on your side
+ * they're two actions in his menu, so his line says how to use them.
+ */
+export const describeCaptainWeapons = (pistolRange: number, pistolAttack: number): string => {
+  return `Pistol and sword: Shoot fires his pistol (up to ${pistolRange} squares, ${pistolAttack} attack, through the aiming game) and Attack swings his sword at someone next to him. Each once a turn, at the same enemy or different ones, in either order, and he can walk the rest of his move between them`
 }
 
 /** "thrall" for 1, "thralls" for any other count. */

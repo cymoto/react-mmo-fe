@@ -129,6 +129,9 @@ describe('troopInfo', () => {
     expect(info).toMatchObject({ name: 'Captain', level: null, armor: null })
     expect(info.weapon?.id).toBe('short-sword')
     expect(info.ability).toMatch(/^Pistol and sword/)
+    // His two weapons are two actions in the action menu: Shoot and Attack.
+    expect(info.ability).toMatch(/Shoot/)
+    expect(info.ability).toMatch(/Attack/)
   })
 
   it('is null for anyone who is not a troop', () => {

@@ -5,8 +5,9 @@
  * (a mortar can't hit anyone right next to it) and no further than its
  * furthest, and no mountain stands between them (shots fly over lakes; a
  * mortar's shots arc over mountains too). A musket can't shoot on a turn its
- * holder has walked. A unit with a pistol and a sword (the player's default captain on a ship's
- * deck) reaches as far as its pistol (see furthestReach). shotTilesFrom lists every tile a unit could shoot from any tile (the board tints them while a ranged adventurer picks where to walk).
+ * holder has walked. The default captain's normal attack is his sword (his pistol is its own action,
+ * Shoot: see boarding/captainTurn.ts), and once he has swung it this turn he can't attack again.
+ * shotTilesFrom lists every tile a unit could shoot from any tile (the board tints them while a ranged adventurer picks where to walk).
  */
 import { distance, everyTile, hasLineOfSight, isWall, sameTile, type BattleMap, type Tile } from '../grid'
 import type { BattleUnit } from '../units'
@@ -20,23 +21,15 @@ import type { BattleUnit } from '../units'
 export const canAttack = (unit: BattleUnit, target: BattleUnit, map: BattleMap): boolean => {
   if (target.side === unit.side || target.hp <= 0) return false
   if (unit.cantMoveAndShoot && hasWalked(unit)) return false
+  // The default captain swings his sword once a turn (see boarding/captainTurn.ts).
+  if (unit.splitTurn?.slashed) return false
   return inReach(unit, unit.tile, target.tile) && canShootOver(unit, map, unit.tile, target.tile)
 }
 
 /** True if the target's tile is no nearer than the unit's closest reach and no further than its furthest. */
 export const inReach = (unit: BattleUnit, from: Tile, to: Tile): boolean => {
   const steps = distance(from, to)
-  return steps >= unit.minAttackRange && steps <= furthestReach(unit)
-}
-
-/**
- * How far the unit's normal attack reaches: its attack range, or, for a unit with a pistol and a
- * sword (the default captain), its pistol's reach when that's further. Its attack range stays the
- * sword's (1), so the screen still plays the strike game for it, not the aiming game.
- */
-export const furthestReach = (unit: BattleUnit): number => {
-  const pistol = unit.ability?.kind === 'pistolAndSword' ? unit.ability.pistolRange : 0
-  return Math.max(unit.attackRange, pistol)
+  return steps >= unit.minAttackRange && steps <= unit.attackRange
 }
 
 /**

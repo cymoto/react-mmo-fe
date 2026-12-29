@@ -19,13 +19,16 @@
  */
 import { findUnit, livingUnits, type Battle } from '../../../battle/battleState'
 import type { Tile } from '../../../battle/grid'
-import { currentMoveRange } from '../../../battle/statusEffects/haste'
+import { walkRangeLeft } from '../../../battle/board/walkRange'
 import { nextArrowPath, type Reachable } from '../../../battle/board/paths'
 import { isAimed, type SpellId } from '../../../battle/magic/spells'
 import type { BattleUnit } from '../../../battle/units'
 
-/** "attack" for a normal attack, or the id of a spell. */
-export type Move = 'attack' | SpellId
+/**
+ * "attack" for a normal attack, "pistol" for the default captain's pistol shot (his Shoot, apart from
+ * his sword's Attack; see battle/boarding/captainTurn.ts), or the id of a spell.
+ */
+export type Move = 'attack' | 'pistol' | SpellId
 
 export type Mode =
   | { kind: 'idle' }
@@ -74,7 +77,12 @@ export const hoveredTile = (mode: Mode): Tile | undefined => {
 
 /** The aimed spell (Fireball, Lightning Bolt) being aimed right now, if any. */
 export const aimedSpellOf = (mode: Mode): SpellId | null => {
-  return mode.kind === 'targeting' && mode.move !== 'attack' && isAimed(mode.move) ? mode.move : null
+  return mode.kind === 'targeting' && isSpellMove(mode.move) && isAimed(mode.move) ? mode.move : null
+}
+
+/** True for a move that is a spell or miracle (not a normal attack or the pistol). */
+export const isSpellMove = (move: Move): move is SpellId => {
+  return move !== 'attack' && move !== 'pistol'
 }
 
 /** Picking an adventurer: the arrow starts at their feet. */
@@ -108,7 +116,7 @@ export const modeOnHover = (mode: Mode, tile: Tile, selected: BattleUnit | undef
   // Back on the board, the menu button the mouse was on no longer counts.
   if (isMenuOpen(mode)) return { ...mode, hover: tile, preview: undefined }
   if (mode.kind !== 'moving' || !selected) return null
-  return { ...mode, path: nextArrowPath(mode.path, tile, reachable, currentMoveRange(selected)) }
+  return { ...mode, path: nextArrowPath(mode.path, tile, reachable, walkRangeLeft(selected)) }
 }
 
 /** The mode after the mouse leaves the board: the remembered tile is forgotten. Null when there was none. */

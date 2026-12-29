@@ -35,6 +35,7 @@ export const cancelMoveCommand = (unitId: string): BattleCommand => {
  */
 export const moveCommand = (unit: BattleUnit, move: Move, target: BattleUnit): BattleCommand => {
   if (move === 'attack') return { type: 'attackUnit', unit: unit.id, target: target.id }
+  if (move === 'pistol') return { type: 'shootPistol', unit: unit.id, target: target.id }
   return { type: 'castSpell', unit: unit.id, spell: move, target: target.id }
 }
 

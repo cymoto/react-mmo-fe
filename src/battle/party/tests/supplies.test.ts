@@ -61,3 +61,10 @@ describe('using supplies in battle', () => {
     expect(castSpell(battle, 'a3', 'heal', 'a3', new SeededDice(1)).supplies.reverence).toBe(0)
   })
 })
+
+describe('the default captain’s pistol', () => {
+  it('uses no supplies, even with a gunpowder weapon’s ammo on the unit', () => {
+    const unit = makeTestUnit({ ammo: { kind: 'gunpowder', perAttack: 1 } })
+    expect(supplyCost(unit, 'pistol')).toBeNull()
+  })
+})

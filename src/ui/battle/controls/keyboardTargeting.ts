@@ -16,10 +16,10 @@ import { distance, isInside, sameTile, tileKey, type BattleMap, type Tile } from
 import type { Reachable } from '../../../battle/board/paths'
 import { isStructure } from '../../../battle/board/structures'
 import { isAimed, SPELLS } from '../../../battle/magic/spells'
-import { currentMoveRange } from '../../../battle/statusEffects/haste'
+import { walkRangeLeft } from '../../../battle/board/walkRange'
 import type { BattleUnit } from '../../../battle/units'
 import { stepToward, type Direction } from '../keyboard/keys'
-import type { Mode, Move } from './battleModes'
+import { isSpellMove, type Mode, type Move } from './battleModes'
 import { targetIds } from './battleTargets'
 
 /** The units these ids belong to, nearest to `unit` first (ties go top row first, then left to right). */
@@ -71,7 +71,7 @@ export const walkCursorStep = (tip: Tile, direction: Direction, reachable: Reach
 
 /** How a move is aimed with the keyboard: at a unit, with a ground cursor, or by picking a way. */
 const aimStyle = (move: Move): 'unit' | 'ground' | 'line' => {
-  if (move === 'attack' || !isAimed(move)) return 'unit'
+  if (!isSpellMove(move) || !isAimed(move)) return 'unit'
   return SPELLS[move].targets === 'line' ? 'line' : 'ground'
 }
 
@@ -94,11 +94,11 @@ export const startTargeting = (battle: Battle, unit: BattleUnit, move: Move): Ex
  */
 export const hoverAfterDirection = (battle: Battle, mode: Mode, unit: BattleUnit | undefined, reachable: Reachable, direction: Direction): Tile | null => {
   if (!unit) return null
-  if (mode.kind === 'moving') return walkCursorStep(mode.path[mode.path.length - 1], direction, reachable, currentMoveRange(unit) + 1)
+  if (mode.kind === 'moving') return walkCursorStep(mode.path[mode.path.length - 1], direction, reachable, walkRangeLeft(unit) + 1)
   if (mode.kind !== 'targeting') return null
   const style = aimStyle(mode.move)
   if (style === 'line') return lineAimTile(unit.tile, direction)
-  if (style === 'ground' && mode.move !== 'attack') return groundCursorStep(mode.hover ?? unit.tile, direction, unit.tile, SPELLS[mode.move].range, battle.map)
+  if (style === 'ground' && isSpellMove(mode.move)) return groundCursorStep(mode.hover ?? unit.tile, direction, unit.tile, SPELLS[mode.move].range, battle.map)
   return cycledTargetTile(targetOrder(battle, unit, targetIds(battle, mode, unit)), mode.hover, direction) ?? null
 }
 

@@ -7,15 +7,16 @@
  *   the weapon's "ammo" in src/config/weapons.ts),
  * - a spell uses magic crystals equal to its MP cost,
  * - a miracle uses reverence equal to its Divinity cost.
- * Without enough, that attack or spell can't be used. Enemies use no supplies.
+ * Without enough, that attack or spell can't be used. Enemies use no supplies, and neither does
+ * the default captain's pistol on a ship's deck (guess, as before it was its own action; see boarding/captainTurn.ts).
  */
 import type { SupplyKind } from '../../map/resources'
 import type { Battle } from '../battleState'
 import { SPELLS, type SpellId } from '../magic/spells'
 import type { BattleUnit } from '../units'
 
-/** Something an adventurer can do that may cost supplies: a normal attack, or casting a spell or miracle. */
-export type SupplyMove = 'attack' | SpellId
+/** Something an adventurer can do that may cost supplies: a normal attack, the default captain's pistol shot, or casting a spell or miracle. */
+export type SupplyMove = 'attack' | 'pistol' | SpellId
 
 /** One move's cost: how much of which supply. */
 export interface SupplyCost {
@@ -29,6 +30,8 @@ export const supplyCost = (unit: BattleUnit, move: SupplyMove): SupplyCost | nul
   if (unit.side !== 'party') return null
   // A bow, musket or mortar uses its ammo; any other weapon (unit.ammo is null) uses nothing.
   if (move === 'attack') return unit.ammo && { kind: unit.ammo.kind, amount: unit.ammo.perAttack }
+  // The default captain's pistol uses nothing.
+  if (move === 'pistol') return null
   const info = SPELLS[move]
   return { kind: info.pays === 'mp' ? 'crystals' : 'reverence', amount: info.cost }
 }

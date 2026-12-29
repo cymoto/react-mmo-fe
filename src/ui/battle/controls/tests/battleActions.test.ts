@@ -10,6 +10,10 @@ describe('moveCommand', () => {
     expect(moveCommand(hero, 'attack', skeleton)).toEqual({ type: 'attackUnit', unit: 'a1', target: 'e1' })
   })
 
+  it('sends the default captain’s pistol as shootPistol', () => {
+    expect(moveCommand(hero, 'pistol', skeleton)).toEqual({ type: 'shootPistol', unit: 'a1', target: 'e1' })
+  })
+
   it('sends a spell or miracle on one unit as castSpell', () => {
     expect(moveCommand(hero, 'heal', hero)).toEqual({ type: 'castSpell', unit: 'a1', spell: 'heal', target: 'a1' })
   })

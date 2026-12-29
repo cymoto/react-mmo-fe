@@ -198,3 +198,24 @@ describe('shownRange', () => {
     expect(shownRange(battle, { kind: 'idle' }, hero)).toEqual({ tiles: new Set(), friendly: false })
   })
 })
+
+describe('the default captain’s pistol (the Shoot move)', () => {
+  const captain = testUnit({ tile: { x: 0, y: 0 }, ability: { kind: 'pistolAndSword', pistolRange: 2, pistolAttack: 5 } })
+  const twoAway = testEnemy({ id: 'e3', tile: { x: 2, y: 0 } })
+  const deck = testBattle([captain, nextTo, twoAway, farAway])
+
+  it('reaches enemies up to the pistol’s range, while his sword (Attack) only reaches next to him', () => {
+    expect(targetIds(deck, { kind: 'targeting', unit: 'a1', move: 'pistol' }, captain)).toEqual(new Set(['e1', 'e3']))
+    expect(targetIds(deck, { kind: 'targeting', unit: 'a1', move: 'attack' }, captain)).toEqual(new Set(['e1']))
+    expect(rangeTiles(deck, captain, 'pistol').has('2,0')).toBe(true)
+    expect(rangeTiles(deck, captain, 'pistol').has('3,0')).toBe(false)
+  })
+
+  it('forecasts the shot with the pistol’s attack', () => {
+    const mode = { kind: 'targeting' as const, unit: 'a1', move: 'pistol' as const }
+    const forecast = forecastAt(deck, mode, captain, targetIds(deck, mode, captain), { x: 2, y: 0 })
+    expect(forecast?.target.id).toBe('e3')
+    expect(isFriendlyMove('pistol')).toBe(false)
+    expect(hasAnyUse(deck, captain, 'pistol')).toBe(true)
+  })
+})

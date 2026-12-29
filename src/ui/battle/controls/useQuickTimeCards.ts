@@ -3,7 +3,7 @@
  * of useBattleControls.ts). Some moves don't go to the rules straight away:
  *
  * - a spell (not a miracle) pops up the casting card first (CastCard.tsx),
- * - a normal attack with a ranged weapon pops up the aiming card (AimCard.tsx),
+ * - a normal attack with a ranged weapon, or the default captain's pistol, pops up the aiming card (AimCard.tsx),
  * - a normal attack with a melee weapon pops up the strike card (StrikeCard.tsx).
  *
  * The move waits here until its card's game is done; then the finish function
@@ -47,6 +47,11 @@ const stillOn = <Pending extends { unit: string }>(pending: Pending | null, batt
   return pending && battle.result === 'fighting' && findUnit(battle, pending.unit) ? pending : null
 }
 
+/** The shot waiting on the aiming card: marked as the pistol's for the default captain's Shoot. */
+const pendingShot = (unit: BattleUnit, move: Move, target: BattleUnit): PendingShot => {
+  return move === 'pistol' ? { unit: unit.id, target: target.id, pistol: true } : { unit: unit.id, target: target.id }
+}
+
 export const useQuickTimeCards = (battle: Battle, send: SendBattleAction): QuickTimeCards => {
   const [castChosen, setCasting] = useState<PendingCast | null>(null)
   const [shotChosen, setShot] = useState<PendingShot | null>(null)
@@ -58,7 +63,7 @@ export const useQuickTimeCards = (battle: Battle, send: SendBattleAction): Quick
   /** A spell starts the casting game, a ranged attack the aiming game, a melee attack the strike game. */
   const startCardFor = (unit: BattleUnit, move: Move, target: BattleUnit) => {
     if (needsCastingGame(move)) setCasting({ unit: unit.id, spell: move, target: target.id })
-    else if (needsAimingGame(unit, move)) setShot({ unit: unit.id, target: target.id })
+    else if (needsAimingGame(unit, move)) setShot(pendingShot(unit, move, target))
     else if (needsStrikeGame(unit, move)) setStrike({ unit: unit.id, target: target.id })
     else return false
     return true
