@@ -23,6 +23,11 @@ function startSideOf(sail: SailEvent): ShownSide {
   return sail.startSide ?? 'right'
 }
 
+/** The ship before it moves: on the course's first tile, facing and showing the side it had when it set off. */
+function startPose(sail: SailEvent): GlidePose {
+  return { ...sail.path[0], facing: sail.startFacing, shownSide: startSideOf(sail) }
+}
+
 /** How many steps the course has (a path has one more tile than steps: its first tile is where the ship starts). */
 function stepCount(sail: SailEvent): number {
   return Math.max(0, sail.path.length - 1)
@@ -40,7 +45,11 @@ export function glideMs(sail: SailEvent, msPerTile: number): number {
  */
 export function glidePose(sail: SailEvent, elapsedMs: number, msPerTile: number): GlidePose {
   const steps = stepCount(sail)
-  if (steps === 0) return { ...sail.path[0], facing: sail.startFacing, shownSide: startSideOf(sail) }
+  // Not started yet (or no steps at all): still on its first tile, facing the way it set off.
+  // The browser's animation clock can report a first frame a touch before the glide began, so the
+  // time can be just under 0 (or not a number): treat that as "not started", never as a step before the first.
+  // (With no time per tile at all, reduced motion, it jumps straight to the end below.)
+  if (steps === 0 || (msPerTile > 0 && !(elapsedMs >= 0))) return startPose(sail)
   // How many steps it has sailed so far, with a fraction (2.5 = two steps and half the third), never past the end.
   const progress = msPerTile > 0 ? Math.min(steps, elapsedMs / msPerTile) : steps
   // The step it's on now (the last one once it has arrived), and how far along that step it is (0 to 1).

@@ -68,3 +68,16 @@ describe('a ship gliding along its course', () => {
     expect(glidePose(upOnly, 50, msPerTile)).toMatchObject({ facing: 'up', shownSide: 'left' })
   })
 })
+
+// The browser's animation clock can give a first frame time a little before the glide's
+// start time, so the time passed can be just under 0. That once crashed the whole screen
+// (the step before the first one doesn't exist), so a glide must cope with it.
+describe('glidePose before the glide has started', () => {
+  it.each([-1, -16.7, -1000])('is at the start, facing the way it faced, when %d ms have passed', (elapsed) => {
+    expect(glidePose(sail, elapsed, msPerTile)).toEqual({ x: 5, y: 5, facing: 'right', shownSide: 'left' })
+  })
+
+  it('stays at the start when the time is not a number', () => {
+    expect(glidePose(sail, Number.NaN, msPerTile)).toEqual({ x: 5, y: 5, facing: 'right', shownSide: 'left' })
+  })
+})

@@ -17,7 +17,9 @@ export function useElapsed(): number {
   useEffect(() => {
     const start = performance.now()
     let frame = requestAnimationFrame(function tick(now) {
-      setElapsed(now - start)
+      // A frame's time can be a touch before `start` (the browser stamps a frame when it began),
+      // so never let the time passed go below 0: everything that reads it can count on that.
+      setElapsed(Math.max(0, now - start))
       frame = requestAnimationFrame(tick)
     })
     return () => cancelAnimationFrame(frame)
