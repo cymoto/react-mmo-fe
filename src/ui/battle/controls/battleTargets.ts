@@ -72,6 +72,22 @@ export function walkShotTiles(battle: Battle, mode: Mode, unit: BattleUnit | und
   return keysOf(shotTilesFrom(battle.map, unit, walkTile))
 }
 
+/** The range tint on the board: which tiles it covers, and whether it's green (a move cast on your own side). */
+export interface ShownRange {
+  tiles: Set<string>
+  friendly: boolean
+}
+
+/**
+ * The range tint on the board: the tiles the move under the mouse (or the one picked) reaches,
+ * and whether it's cast on allies. Nothing while acting with no button hovered.
+ */
+export function shownRange(battle: Battle, mode: Mode, unit: BattleUnit | undefined): ShownRange {
+  if (!unit || !isMenuOpen(mode) || (mode.kind === 'acting' && !mode.preview)) return { tiles: new Set(), friendly: false }
+  const move = shownMove(mode)
+  return { tiles: rangeTiles(battle, unit, move), friendly: isFriendlyMove(move) }
+}
+
 /** True for a spell or miracle cast on your own side (Heal, Barrier, Haste, Revive): its range and targets show green. */
 export function isFriendlyMove(move: Move): boolean {
   return move !== 'attack' && (SPELLS[move].targets === 'ally' || SPELLS[move].targets === 'fallen')

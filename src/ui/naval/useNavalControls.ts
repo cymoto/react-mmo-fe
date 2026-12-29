@@ -5,17 +5,18 @@
  *
  * It keeps the picked ship, the order waiting for a target, the gold arrow
  * and the events being played back, and hands the view what to draw and
- * what to call.
+ * what to call. The orders it sends are built by the plain functions in
+ * navalOrders.ts.
  */
 import { useEffect, useRef, useState } from 'react'
-import { sameTile, tileKey, type Tile } from '../../battle/grid'
+import type { Tile } from '../../battle/grid'
 import type { NavalCommand } from '../../naval/commands'
 import type { NavalEvent } from '../../naval/events'
-import { nextShipArrow, reachableTiles, shipReachable } from '../../naval/movement'
+import { nextShipArrow, reachableTiles } from '../../naval/movement'
 import { findShip, shipAt, type NavalBattle } from '../../naval/navalBattle'
 import { shipOptions, type ShipOptions } from '../../naval/shipOptions'
 import type { Ship } from '../../naval/ships'
-import type { Order } from './ShipPanel'
+import { arrowStartingOn, orderCommand, sailCommand, targetsFor, type Order } from './navalOrders'
 
 export interface NavalControls {
   /** The id of the ship clicked last, or null. */
@@ -153,33 +154,4 @@ function usePlaybackWhenBoardingEnds(battle: NavalBattle, setPlaying: (events: N
     if (wasBoarding.current && !boardingNow) setPlaying(battle.events)
     wasBoarding.current = boardingNow
   }, [battle, setPlaying])
-}
-
-/** The arrow if it starts on the ship's tile; otherwise (a new ship, or it has just sailed a leg) a fresh arrow at its bow. */
-function arrowStartingOn(arrow: Tile[], ship: Ship): Tile[] {
-  return arrow.length > 0 && sameTile(arrow[0], ship.tile) ? arrow : [ship.tile]
-}
-
-/**
- * The order to sail along the arrow, if it ends on the tile. Otherwise (a tap with no
- * mouse moving first) it tries growing the arrow to the tile, and failing that takes
- * the shortest course there from the ship. Null when the ship can't get there.
- */
-function sailCommand(battle: NavalBattle, ship: Ship, arrow: Tile[], tile: Tile): NavalCommand | null {
-  const grown = nextShipArrow(battle, ship, arrowStartingOn(arrow, ship), tile)
-  const endsThere = sameTile(grown[grown.length - 1], tile)
-  const path = endsThere ? grown : shipReachable(battle, ship).get(tileKey(tile))
-  return path && path.length > 1 ? { kind: 'move', shipId: ship.id, path } : null
-}
-
-/** The command for an order button used on a target: rifles, boarding, or a broadside from one side. */
-function orderCommand(ship: Ship, order: Order, target: Ship): NavalCommand {
-  if (order === 'rifles') return { kind: 'rifles', shipId: ship.id, targetId: target.id }
-  if (order === 'board') return { kind: 'board', shipId: ship.id, targetId: target.id }
-  return { kind: 'broadside', shipId: ship.id, side: order, targetId: target.id }
-}
-
-/** The targets for an order, from the ship's options. */
-function targetsFor(options: ShipOptions, order: Order): Ship[] {
-  return order === 'board' ? options.board.map((option) => option.ship) : options[order]
 }

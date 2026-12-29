@@ -50,48 +50,23 @@
  * clickDecision.ts (what a click means), and the commands it sends are built
  * in battleActions.ts. The quick-time card waiting to be played is kept by
  * useQuickTimeCards.ts, and the walk is stepped by useWalkingTimer.ts. This
- * hook only holds the mode and sends actions to the rules.
+ * hook only holds the mode and wires the parts together; the functions it hands
+ * out for clicks, steps back and menu choices are made in commandCarriers.ts.
  */
 import { useState } from 'react'
-import { canCastAt } from '../../../battle/magic/aimedSpells'
 import { findUnit, moveTargets, type Battle } from '../../../battle/battleState'
 import type { Tile } from '../../../battle/grid'
 import type { Reachable } from '../../../battle/board/paths'
-import type { SpellId } from '../../../battle/magic/spells'
 import type { BattleUnit } from '../../../battle/units'
 import type { EquippedGear } from '../../../gear/gear'
 import type { Game } from '../../useGame'
 import { ownedAction, type BattleOwner } from '../battleOwner'
-import {
-  answerParryCommand,
-  cancelMoveCommand,
-  castAtCommand,
-  endTurnCommand,
-  moveCommand,
-  waitCommand,
-  walkCommand,
-  type SendBattleAction,
-} from './battleActions'
-import {
-  currentMode,
-  escapeStep,
-  isMenuOpen,
-  previewing,
-  shownMove,
-  drawnTile,
-  idle,
-  menuUnitOf,
-  modeOffBoard,
-  modeOnHover,
-  startMoving,
-  stepBack,
-  type Mode,
-  type Move,
-} from './battleModes'
-import { aimingInfo, forecastAt, isFriendlyMove, livingEnemy, rangeTiles, targetIds, walkShotTiles, type Forecast } from './battleTargets'
-import { decideClick, type ClickCommand } from './clickDecision'
+import { endTurnCommand, type SendBattleAction } from './battleActions'
+import { currentMode, drawnTile, escapeStep, idle, modeOffBoard, modeOnHover, previewing, startMoving, stepBack, type Mode, type Move } from './battleModes'
+import { aimingInfo, forecastAt, livingEnemy, shownRange, targetIds, walkShotTiles, type Forecast } from './battleTargets'
+import { decideClick } from './clickDecision'
+import { backStepper, clickCarrier, menuButtons, type SetMode } from './commandCarriers'
 import { gearInHand } from './gearInHand'
-import { startTargeting } from './keyboardTargeting'
 import { useActionPopup, type ActionPopupControls } from './useActionPopup'
 import { useBoardCursor, type BoardCursorControls } from './useBoardCursor'
 import { useQuickTimeCards, type QuickTimeCards } from './useQuickTimeCards'
@@ -178,19 +153,15 @@ export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle
   const targets = targetIds(battle, mode, selected)
   const { aiming, aimable, aimHits, hovered } = aimingInfo(battle, mode, selected)
 
-  // What each click and step back sends to the rules, and the mode it moves on to.
+  // What each click and step back sends to the rules, and the mode it moves on to (see commandCarriers.ts).
   const carryOut = clickCarrier({ battle, cards, send, setMode, inspect: setInspectedId })
   const goBack = backStepper(send, setMode)
-
-  /** Changes the mode when there's a change to make (null means nothing changes). */
-  const changeMode = (next: Mode | null) => {
-    if (next) setMode(next)
-  }
 
   const range = shownRange(battle, mode, selected)
   const buttons = menuButtons(battle, mode, selected, send, setMode)
   const previewMove = (move: Move | null) => setMode(previewing(mode, move))
   const popup = useActionPopup(battle, selected, { pickMove: buttons.pickMove, wait: buttons.wait, previewMove })
+  const pointer = pointerHandlers({ mode, selected, reachable, cursor, setMode })
 
   return {
     mode,
@@ -217,22 +188,12 @@ export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle
     forecast: aiming ? null : forecastAt(battle, mode, selected, targets, hovered),
     gearOf: (unit) => gearInHand(game, unit),
     drawnTile: (unit) => drawnTile(mode, unit),
-    hoverTile: (tile) => changeMode(modeOnHover(mode, tile, selected, reachable)),
     cursor,
-    pointAt: (tile) => {
-      changeMode(modeOnHover(mode, tile, selected, reachable))
-      cursor.followMouse(tile)
-    },
-    leaveBoard: () => changeMode(modeOffBoard(mode)),
+    ...pointer,
     clickTile: (tile) => carryOut(decideClick({ battle, mode, selected, reachable, targets, aiming }, tile)),
     back: () => goBack(stepBack(mode)),
     ...buttons,
-    // End turn waits until the casting, aiming or strike card is done.
-    endTurn: () => {
-      if (cards.cardUp) return
-      send(endTurnCommand())
-      setMode(idle())
-    },
+    endTurn: turnEnder(cards, send, setMode),
     // The casting, aiming and strike cards, and what each sends once its game is done.
     casting: cards.casting,
     finishCast: cards.finishCast,
@@ -243,84 +204,37 @@ export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle
   }
 }
 
-/** What carrying out a click needs: the battle, the quick-time cards, and ways to send a command, change the mode and show an enemy's info. */
-interface ClickDoers {
-  battle: Battle
-  cards: QuickTimeCards
-  send: SendBattleAction
-  setMode: (mode: Mode) => void
-  inspect: (enemyId: string) => void
+/** What the mouse handlers need: the mode and who's picked, where they can walk, the board cursor, and a way to change the mode. */
+interface PointerState {
+  mode: Mode
+  selected: BattleUnit | undefined
+  reachable: Reachable
+  cursor: BoardCursorControls
+  setMode: SetMode
 }
 
-/** Makes the function that does what decideClick said a click means: sends it to the rules (or puts up its card first) and moves the mode on. */
-function clickCarrier({ battle, cards, send, setMode, inspect }: ClickDoers): (command: ClickCommand) => void {
-  /** Casts the aimed spell at the tile if it can go there (after the casting game), and otherwise stays aiming. */
-  const aimAt = (unit: BattleUnit, spell: SpellId, tile: Tile) => {
-    if (!canCastAt(battle, unit, spell, tile)) return
-    if (!cards.startAimedCastCard(unit, spell, tile)) send(castAtCommand(unit.id, spell, tile))
-    setMode(idle())
+/** The mouse moving over the board: hovering a tile (the arrow or target follows it) and leaving the board. */
+function pointerHandlers({ mode, selected, reachable, cursor, setMode }: PointerState): Pick<BattleControls, 'hoverTile' | 'pointAt' | 'leaveBoard'> {
+  /** Changes the mode when there's a change to make (null means nothing changes). */
+  const changeMode = (next: Mode | null) => {
+    if (next) setMode(next)
   }
-
-  /** Uses a move on a unit: a quick-time card first when the move has one, and otherwise (a miracle) straight away. */
-  const actOn = (unit: BattleUnit, move: Move, target: BattleUnit) => {
-    if (!cards.startCardFor(unit, move, target)) send(moveCommand(unit, move, target))
-    setMode(idle())
-  }
-
-  return (command) => {
-    switch (command.kind) {
-      case 'aim':
-        return aimAt(command.unit, command.spell, command.tile)
-      case 'walk':
-        // Sends the move, then shows the adventurer walking along the route.
-        send(walkCommand(command.unit.id, command.tile))
-        return setMode({ kind: 'walking', unit: command.unit.id, path: command.route, step: 0 })
-      case 'use':
-        return actOn(command.unit, command.move, command.target)
-      case 'inspect':
-        return inspect(command.enemyId)
-      case 'pick':
-        return setMode(startMoving(command.unit))
-      case 'letGo':
-        return setMode(idle())
-      case 'ignore':
-        return
-    }
-  }
-}
-
-/** Makes the function that goes to the mode a step back says, first asking the rules to undo the walk when it says to. */
-function backStepper(send: SendBattleAction, setMode: (mode: Mode) => void): (step: ReturnType<typeof stepBack>) => void {
-  return (step) => {
-    if (!step) return
-    if (step.cancelMoveOf) send(cancelMoveCommand(step.cancelMoveOf))
-    setMode(step.next)
-  }
-}
-
-/**
- * The range tint on the board: the tiles the move under the mouse (or the one picked) reaches,
- * and whether it's cast on allies. Nothing while acting with no button hovered.
- */
-function shownRange(battle: Battle, mode: Mode, unit: BattleUnit | undefined): { tiles: Set<string>; friendly: boolean } {
-  if (!unit || !isMenuOpen(mode) || (mode.kind === 'acting' && !mode.preview)) return { tiles: new Set(), friendly: false }
-  const move = shownMove(mode)
-  return { tiles: rangeTiles(battle, unit, move), friendly: isFriendlyMove(move) }
-}
-
-/** The popup's choices: pick a move, wait, and answer the parry arrow game. (End turn is in the hook.) */
-function menuButtons(battle: Battle, mode: Mode, selected: BattleUnit | undefined, send: SendBattleAction, setMode: (mode: Mode) => void) {
-  /** The adventurer whose menu is open, or null when no menu is open. */
-  const menuUnit = menuUnitOf(mode)
+  const hoverTile = (tile: Tile) => changeMode(modeOnHover(mode, tile, selected, reachable))
   return {
-    pickMove: (move: Move) => {
-      if (selected && isMenuOpen(mode)) setMode(startTargeting(battle, selected, move))
+    hoverTile,
+    pointAt: (tile) => {
+      hoverTile(tile)
+      cursor.followMouse(tile)
     },
-    wait: () => {
-      if (!menuUnit) return
-      send(waitCommand(menuUnit))
-      setMode(idle())
-    },
-    answerParry: (keys: string[]) => send(answerParryCommand(keys)),
+    leaveBoard: () => changeMode(modeOffBoard(mode)),
+  }
+}
+
+/** End turn: sends it and lets go of whoever was picked, but waits until the casting, aiming or strike card is done. */
+function turnEnder(cards: QuickTimeCards, send: SendBattleAction, setMode: SetMode): () => void {
+  return () => {
+    if (cards.cardUp) return
+    send(endTurnCommand())
+    setMode(idle())
   }
 }
