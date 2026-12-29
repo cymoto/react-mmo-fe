@@ -673,15 +673,15 @@ drawing script too (`scripts/sprites/effects/<name>.mjs`, `frames`), run
   with `tiered = false`, the club) and every hero armor once per tier above Copper into `tiers/`, and lists
   them in `layout.json`; `scripts/sprites/tierSheets.mjs` turns that list into paths for the templates and
   the custom sheet check. In the game, `src/sprites/unitSprites.ts` keeps the tier in a weapon or hero
-  armor layer's id (`dagger@sapphire`) and `src/sprites/spriteSheets.ts` finds its sheet in `tiers/`.
+  armor layer's id (`dagger@sapphire`) and `src/sprites/sheetUrls.ts` finds its sheet in `tiers/`.
 - Add `--preview` (`node scripts/draw-sprite-sheets.mjs --preview`) to also write an animated GIF of every
   sheet to `/tmp/sprite-preview/` (or `SPRITE_PREVIEW_DIR`). It needs ImageMagick's `convert`; the code is in
   `scripts/sprites/preview-gif.mjs`. The Info tab's Animations page plays every sheet in the game too.
 - The small still pictures (`public/art/enemies/`, `public/art/gear/` and so on) are not sprite sheets. They're
   drawn by `scripts/draw-enemy-art.mjs`, `draw-weapon-art.mjs`, `draw-armor-art.mjs` and `draw-gear-art.mjs`,
   with their parts in `scripts/enemy-art/`, `weapon-art/`, `armor-art/` and `gear-art/`.
-- Which sheet to show (custom or placeholder) and how to cut a frame out of it is in `src/sprites/spriteSheets.ts`;
-  `src/ui/art/sprites.ts` finds the custom files; `src/sprites/unitSprites.ts` picks a unit's layers and row;
+- Which sheet to show (custom or placeholder) is in `src/sprites/sheetUrls.ts`, and how to cut a frame out of it in `src/sprites/spriteSheets.ts`;
+  `src/ui/art/sprites.ts` finds the custom files; `src/sprites/unitSprites.ts` picks a unit's layers and `src/sprites/attackRows.ts` the row it plays when it acts;
   `src/ui/battle/units/SpriteFigure.tsx` draws them. `npm run check-sprites` is `scripts/check-custom-sprites.mjs`
   (its rules in `scripts/custom-sprites/checkSheet.mjs`).
 - The effect sheets are drawn by the same script from `scripts/sprites/effects/` (one file each:

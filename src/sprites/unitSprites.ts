@@ -1,5 +1,5 @@
 /**
- * Which sprite sheets draw a battle unit, and which row (animation) plays.
+ * Which sprite sheets draw a battle unit (which row, or animation, plays is in attackRows.ts).
  *
  * - A hero (an adventurer from the inn) is drawn from their own look (src/heroes/heroLook.ts),
  *   four layers stacked like paper cut-outs, bottom first: their bald body for their gender and
@@ -13,15 +13,10 @@
  *   armor (helmets and hoods and all), then the weapon. A bandit is always
  *   drawn in its kind's bandit armor from src/config/enemies.ts, so a battle saved
  *   back when bandits wore player armor still shows the new bandit look.
- * - On a fight card the one acting plays an attack row. A hero's normal
- *   attack plays their weapon's own row (a bow plays shoot-bow, a musket,
- *   crossbow or mortar plays shoot-gun, a staff casts, a
- *   sword swings); casting a spell or miracle plays "cast". An enemy plays
- *   its "attack" row whatever it does, unless that move has a row of its own
- *   (the dragon's flame breath plays "breathe", see ENEMY_MOVE_ROWS).
+ * - On a fight card the one acting plays an attack row: see attackRows.ts.
  *
  * Pure: the caller passes a hero's armor (it lives on the adventurer, not the
- * battle unit) and the weapons' rows (from layout.json). Screens outside battle,
+ * battle unit). Screens outside battle,
  * which have an adventurer rather than a unit, use adventurerLayers and
  * portraitLayers, so a hero looks the same everywhere.
  */
@@ -30,14 +25,13 @@ import type { SheetKind } from './spriteSheets'
 import type { Adventurer } from '../heroes/adventurers'
 import { DEFAULT_HERO_LOOK, type HeroLook } from '../heroes/heroLook'
 import { hairSheetId, heroBodySheetId } from './heroLookSheets'
-import { BREATH_ACTION } from '../battle/turns/enemyAction'
 import { ENEMIES } from '../config/enemies'
 import { baseIdOf } from '../gear/gearTiers'
 
 /**
  * One layer to draw: a kind of sheet, and which one (the body needs no id).
  * A tiered weapon or hero armor keeps its tier in the id, like "plate-armor@sapphire": that tier
- * has a sheet of its own (see sheetFile in src/sprites/spriteSheets.ts), so nothing is tinted.
+ * has a sheet of its own (see sheetFile in src/sprites/sheetUrls.ts), so nothing is tinted.
  */
 export interface SpriteLayer {
   kind: SheetKind
@@ -45,7 +39,7 @@ export interface SpriteLayer {
 }
 
 /** True for an enemy drawn from a sheet of its own (a monster or skeleton), rather than from hero layers. */
-function hasOwnSheet(unit: BattleUnit): boolean {
+export function hasOwnSheet(unit: BattleUnit): boolean {
   return unit.side === 'enemy' && !unit.outfit
 }
 
@@ -145,37 +139,6 @@ function banditArmorOf(unit: BattleUnit): string | null | undefined {
 }
 
 /** The weapon in the unit's hand: its own, else its outfit's (a troop or bandit). */
-function heldWeapon(unit: BattleUnit): string | null | undefined {
+export function heldWeapon(unit: BattleUnit): string | null | undefined {
   return unit.weapon ?? unit.outfit?.weapon
-}
-
-/** Enemy moves with a row of their own on the enemy's sheet, by the scene's action words. Everything else plays "attack". */
-const ENEMY_MOVE_ROWS: Readonly<Record<string, string>> = {
-  [BREATH_ACTION]: 'breathe',
-}
-
-/** The row a hero plays for a normal attack when their weapon names no row of its own (or they have no weapon). */
-const DEFAULT_ATTACK_ROW = 'swing'
-
-/**
- * The row the one acting plays on a fight card, from what it did (the
- * scene's action, like "attacks" or "casts Heal"). `weaponRows` maps a
- * weapon id to its attack row, like { 'hunting-bow': 'shoot-bow' }.
- */
-export function attackRowFor(unit: BattleUnit, action: string, weaponRows: Readonly<Record<string, string>>): string {
-  if (hasOwnSheet(unit)) return ENEMY_MOVE_ROWS[action] ?? 'attack'
-  if (isCasting(action)) return 'cast'
-  return weaponRowOf(unit, weaponRows) || DEFAULT_ATTACK_ROW
-}
-
-/** True for a scene action that is a spell or miracle, like "casts Heal". */
-function isCasting(action: string): boolean {
-  return action.startsWith('casts')
-}
-
-/** The attack row of the weapon in the unit's hand (or its outfit's, for a bandit), if it has one and the weapon names a row. */
-function weaponRowOf(unit: BattleUnit, weaponRows: Readonly<Record<string, string>>): string | null | undefined {
-  const held = heldWeapon(unit)
-  // A tiered weapon ("hunting-bow@gold") plays the same row as its plain one.
-  return held && weaponRows[baseIdOf(held)]
 }

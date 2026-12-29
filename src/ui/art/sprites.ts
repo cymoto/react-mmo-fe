@@ -1,6 +1,6 @@
 /**
  * The sprite sheets the game should show, with hand-drawn ones winning over
- * the drawn placeholders. The rules are in src/sprites/spriteSheets.ts; this
+ * the drawn placeholders. The rules are in src/sprites/sheetUrls.ts and spriteSheets.ts; this
  * file only finds out which custom sheets exist.
  *
  * import.meta.glob is a Vite feature: at build time it lists the files that
@@ -11,7 +11,8 @@
  * after a push, which redeploys it).
  */
 import layoutFile from '../../../public/art/sprites/layout.json'
-import { effectSheetUrl as pickEffectSheet, frameStyle, spriteSheetUrl as pickSheet, type EffectSheet, type FrameStyle, type SheetKind, type SpriteLayout } from '../../sprites/spriteSheets'
+import { effectSheetUrl as pickEffectSheet, spriteSheetUrl as pickSheet } from '../../sprites/sheetUrls'
+import { frameStyle, type EffectSheet, type FrameStyle, type SheetKind, type SpriteLayout } from '../../sprites/spriteSheets'
 
 /** Every custom sheet as a site path, like "/art/sprites/custom/armor/plate-armor.png". */
 const CUSTOM_SHEETS: ReadonlySet<string> = new Set(

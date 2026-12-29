@@ -6,7 +6,8 @@
 import { findUnit, type Battle } from '../../../battle/battleState'
 import { isSelfOnly, type FightScene, type SceneResult, type Terrain } from '../../../battle/scenes/scenes'
 import type { BattleUnit } from '../../../battle/units'
-import { attackRowFor, isDrawnFacingRight } from '../../../sprites/unitSprites'
+import { attackRowFor } from '../../../sprites/attackRows'
+import { isDrawnFacingRight } from '../../../sprites/unitSprites'
 import { SPRITE_LAYOUT } from '../../art/sprites'
 
 /** Which side of the card a fighter stands on: the one acting on the left, the ones affected on the right. */
