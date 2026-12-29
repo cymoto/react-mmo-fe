@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { keyPushMultiplier } from '../keyPushMultiplier'
+import { testUnit } from '../../../tests/fixtures'
 import { NO_PLANE_PUSH, NO_PUSH, pulledPlane, pullsOf, pushedAxis, pushedPlane, withPush, type KeyPushTuning } from '../keyPush'
 
 /** Round numbers so the tests are easy to follow: top speed accel / drag = 2. */
@@ -69,25 +71,10 @@ describe('pushedAxis: one axis of the key push', () => {
     expect(holdFor(0, 50, 16, held).offset).toBeGreaterThan(held.offset)
   })
 
-  it('gives the same answer for the same key timeline, and nearly the same however it is split into frames', () => {
-    expect(holdFor(1, 500, 16)).toEqual(holdFor(1, 500, 16))
-    expect(holdFor(1, 500, 33).offset).toBeCloseTo(holdFor(1, 500, 8).offset, 2)
-  })
-
   it('pushes harder with a bigger multiplier', () => {
     const plain = pushedAxis(NO_PUSH, 1, 200, TUNING)
     const doubled = pushedAxis(NO_PUSH, 1, 200, TUNING, 2)
     expect(doubled.velocity).toBeCloseTo(plain.velocity * 2)
-  })
-
-  it('stays inside the room it is given (the bar ends), stopping there', () => {
-    const room = { low: -0.3, high: 0.2 }
-    let push = NO_PUSH
-    for (let i = 0; i < 100; i++) push = pushedAxis(push, 1, 16, TUNING, 1, room)
-    expect(push.offset).toBe(0.2)
-    expect(push.velocity).toBe(0)
-    for (let i = 0; i < 100; i++) push = pushedAxis(push, -1, 16, TUNING, 1, room)
-    expect(push.offset).toBe(-0.3)
   })
 
   it('does nothing over no time', () => {
@@ -133,17 +120,26 @@ describe('pushedAxis with easing: the keys fade in and out instead of switching'
     expect(holdEased(-1, 200, right).input).toBeCloseTo(-1)
   })
 
-  it('gives the same answer for the same key timeline', () => {
-    expect(holdEased(1, 230)).toEqual(holdEased(1, 230))
-    expect(holdFor(1, 500, 33, NO_PUSH, EASED).offset).toBeCloseTo(holdFor(1, 500, 8, NO_PUSH, EASED).offset, 2)
+})
+
+// The same two promises hold whether the keys switch on at once or ease in and out.
+describe.each([
+  ['keys that switch on at once', TUNING],
+  ['eased keys', EASED],
+])('pushedAxis with %s', (_name, tuning) => {
+  it('gives the same answer for the same key timeline, and nearly the same however it is split into frames', () => {
+    expect(holdFor(1, 230, 10, NO_PUSH, tuning)).toEqual(holdFor(1, 230, 10, NO_PUSH, tuning))
+    expect(holdFor(1, 500, 33, NO_PUSH, tuning).offset).toBeCloseTo(holdFor(1, 500, 8, NO_PUSH, tuning).offset, 2)
   })
 
-  it('still stays inside the room it is given', () => {
+  it('stays inside the room it is given (the bar ends), stopping there', () => {
     const room = { low: -0.3, high: 0.2 }
     let push = NO_PUSH
-    for (let i = 0; i < 100; i++) push = pushedAxis(push, 1, 16, EASED, 1, room)
+    for (let i = 0; i < 100; i++) push = pushedAxis(push, 1, 16, tuning, 1, room)
     expect(push.offset).toBe(0.2)
     expect(push.velocity).toBe(0)
+    for (let i = 0; i < 100; i++) push = pushedAxis(push, -1, 16, tuning, 1, room)
+    expect(push.offset).toBe(-0.3)
   })
 })
 
@@ -178,5 +174,12 @@ describe('pushedPlane and withPush: both axes at once', () => {
     const moved = withPush({ x: 0.5, y: 0.5 }, push)
     expect(moved.x).toBeCloseTo(0.7)
     expect(moved.y).toBeCloseTo(0.4)
+  })
+})
+
+describe('keyPushMultiplier: how hard the keys push for this fighter', () => {
+  it('is 1 for everyone for now (the Wisdom and Agility numbers are 0)', () => {
+    expect(keyPushMultiplier(testUnit())).toBe(1)
+    expect(keyPushMultiplier(testUnit({ resistance: 9, agility: 9 }))).toBe(1)
   })
 })
