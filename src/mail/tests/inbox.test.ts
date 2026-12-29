@@ -12,30 +12,24 @@ function inboxWith(...ids: string[]): Inbox {
 const idsIn = (inbox: Inbox) => inbox.letters.map((letter) => letter.id)
 
 describe('the inbox', () => {
-  it('starts empty, with its clock at the start time', () => {
+  it('starts empty, with its clock at the start time (in a new game too)', () => {
     const inbox = newInbox(5000, 42)
     expect(inbox.letters).toEqual([])
     expect(inbox.clock).toBe(5000)
     expect(inbox.nextLetterNumber).toBe(1)
     expect(inbox.seed).toBe(42)
+    expect(createNewGame(1000).mail.letters).toEqual([])
   })
 
   it('keeps its seed as a whole number from 0 up, like the dice do', () => {
     expect(newInbox(0, -1).seed).toBe(4_294_967_295)
   })
-
-  it('is in a new game', () => {
-    expect(createNewGame(1000).mail.letters).toEqual([])
-  })
 })
 
 describe('read and unread letters', () => {
-  it('counts the letters not read yet', () => {
+  it('counts the letters not read yet, and can mark every letter read', () => {
     const inbox = { ...newInbox(0, 1), letters: [makeTestOffer({ id: 'm1' }), makeTestOffer({ id: 'm2', read: true }), makeTestOffer({ id: 'm3' })] }
     expect(unreadCount(inbox)).toBe(2)
-  })
-
-  it('can mark every letter read', () => {
     expect(unreadCount(markAllRead(inboxWith('m1', 'm2')))).toBe(0)
   })
 })

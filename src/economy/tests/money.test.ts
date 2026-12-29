@@ -36,14 +36,11 @@ describe('the money tiers', () => {
 })
 
 describe('tierValue', () => {
-  it('is 100 of the tier below', () => {
+  it('is 100 of the tier below, exact all the way up to red diamond (100^18 copper)', () => {
     expect(tierValue('copper')).toBe(1n)
     expect(tierValue('bronze')).toBe(100n)
     expect(tierValue('gold')).toBe(1_000_000n)
     expect(tierValue('onyx')).toBe(100n * tierValue('gold'))
-  })
-
-  it('stays exact all the way up to red diamond (100^18 copper)', () => {
     expect(tierValue('redDiamond')).toBe(10n ** 36n)
   })
 })
@@ -60,11 +57,8 @@ describe('moneyOf', () => {
 })
 
 describe('toMoney', () => {
-  it('keeps a bigint as it is', () => {
+  it('keeps a bigint as it is, and turns a number of copper into money, dropping any part of a copper', () => {
     expect(toMoney(12n)).toBe(12n)
-  })
-
-  it('turns a number of copper into money, dropping any part of a copper', () => {
     expect(toMoney(250)).toBe(250n)
     expect(toMoney(2.9)).toBe(2n)
   })
@@ -102,8 +96,9 @@ describe('adding, subtracting and comparing', () => {
 })
 
 describe('splitIntoTiers', () => {
-  it('keeps small amounts as copper', () => {
+  it('keeps small amounts as copper, and shows 0 copper for nothing', () => {
     expect(counts(splitIntoTiers(42))).toEqual(['42 copper'])
+    expect(counts(splitIntoTiers(0n))).toEqual(['0 copper'])
   })
 
   it('carries every 100 of a tier up to the next, biggest first', () => {
@@ -117,10 +112,6 @@ describe('splitIntoTiers', () => {
 
   it('lets red diamonds, the top tier, pile up past 100', () => {
     expect(splitIntoTiers(moneyOf(250, 'redDiamond'))[0]).toMatchObject({ id: 'redDiamond', count: 250 })
-  })
-
-  it('shows 0 copper for nothing', () => {
-    expect(counts(splitIntoTiers(0n))).toEqual(['0 copper'])
   })
 })
 
@@ -142,20 +133,14 @@ describe('nonZeroShownTiers', () => {
 })
 
 describe('formatMoney', () => {
-  it('shows only the tiers you have, biggest first', () => {
-    expect(formatMoney(21_540)).toBe('2 silver 15 bronze 40 copper')
-  })
-
-  it('skips tiers that are zero', () => {
-    expect(formatMoney(1_000_005n)).toBe('1 gold 5 copper')
-  })
-
-  it('shows 0 copper when you have nothing', () => {
-    expect(formatMoney(0)).toBe('0 copper')
-  })
-
-  it('names gems, up to the 4 biggest tiers', () => {
-    expect(formatMoney(moneyOf(3, 'sapphire'))).toBe('3 sapphire')
-    expect(formatMoney(moneyOf(2, 'redDiamond') + moneyOf(5, 'alexandrite') + 1n)).toBe('2 red diamond 5 alexandrite')
+  // Only the tiers you have, biggest first, zeros skipped, gems named, at most the 4 biggest tiers.
+  it.each([
+    [21_540, '2 silver 15 bronze 40 copper'],
+    [1_000_005n, '1 gold 5 copper'],
+    [0, '0 copper'],
+    [moneyOf(3, 'sapphire'), '3 sapphire'],
+    [moneyOf(2, 'redDiamond') + moneyOf(5, 'alexandrite') + 1n, '2 red diamond 5 alexandrite'],
+  ])('shows %s copper as "%s"', (amount, shown) => {
+    expect(formatMoney(amount)).toBe(shown)
   })
 })

@@ -5,12 +5,9 @@ import { addTroops, hasAnyTroops, takeUpTo, totalTroops, troopsMinus } from '../
 const some = { rifleman: 2, guard: 3, mortarman: 0, priest: 1, pirate: 0 }
 
 describe('troop counts', () => {
-  it('adds up every kind', () => {
+  it('adds up every kind, and knows when there are any troops at all', () => {
     expect(totalTroops(some)).toBe(6)
     expect(totalTroops(noTroops())).toBe(0)
-  })
-
-  it('knows when there are any troops at all', () => {
     expect(hasAnyTroops(some)).toBe(true)
     expect(hasAnyTroops(noTroops())).toBe(false)
   })

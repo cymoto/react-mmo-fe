@@ -1,7 +1,9 @@
 /**
  * Every hero, troop and enemy carries exactly one weapon (n asked for it).
  * The small weapons that used to go in the secondary slot (parrying knife,
- * throwing knives, hand crossbow) are now ordinary main weapons.
+ * throwing knives, hand crossbow) are now ordinary main weapons. Which store section
+ * each lands in is checked in storeSections.test.ts, and an old switchWeapon action in
+ * src/core/tests/applyAction.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { priced } from '../../config/economy'
@@ -11,7 +13,6 @@ import { createNewGame, type GameState } from '../../core/gameState'
 import { unitFromAdventurer } from '../../battle/party/adventurerUnit'
 import { WEAPONS } from '../../config/weapons'
 import { EQUIP_SLOTS, gearInfo, isEquipSlot, type GearId } from '../gear'
-import { gearSection } from '../storeSections'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 
 const stats = { strength: 5, intelligence: 1, agility: 4, wisdom: 4, faith: 1, toughness: 3 }
@@ -35,12 +36,6 @@ describe('one weapon each', () => {
     expect(gearInfo('hand-crossbow')).toMatchObject({ price: priced(2_000), bonus: { attack: 2 }, range: 3 })
   })
 
-  it('sorts them into the melee and ranged sections like any weapon', () => {
-    expect(gearSection('parrying-knife')).toBe('melee')
-    expect(gearSection('throwing-knives')).toBe('ranged')
-    expect(gearSection('hand-crossbow')).toBe('ranged')
-  })
-
   it('puts an old secondary weapon in the main weapon slot', () => {
     const after = applyAction(gameWith(['hand-crossbow']), { type: 'equipGear', adventurer: 'a1', item: 'hand-crossbow', player: LOCAL_PLAYER })
     expect(after.adventurers[0].gear).toEqual({ weapon: 'hand-crossbow', armor: null })
@@ -59,10 +54,5 @@ describe('one weapon each', () => {
     const unit = unitFromAdventurer(makeTestAdventurer({ stats, gear: { weapon: 'short-sword', armor: null } }), 20, {}, { x: 0, y: 0 })
     expect(unit.weapon).toBe('short-sword')
     expect('spareWeapon' in unit).toBe(false)
-  })
-
-  it('ignores a switchWeapon action (there is nothing to switch to)', () => {
-    const game = gameWith([])
-    expect(applyAction(game, { type: 'switchWeapon', quest: 'q1', unit: 'a1', player: LOCAL_PLAYER } as never)).toBe(game)
   })
 })

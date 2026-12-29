@@ -17,16 +17,13 @@ describe('resources', () => {
     expect(emptySupplies()).toEqual({ gunpowder: 0, arrows: 0, reverence: 0, crystals: 0 })
   })
 
-  it('adds two piles together', () => {
+  it('adds two piles together, of resources or of supplies', () => {
     const a = { ...emptyResources(), copper: 5, arrows: 2 }
     const b = { ...emptyResources(), copper: 1, crystals: 3 }
     expect(addResources(a, b)).toEqual({ copper: 6, gunpowder: 0, arrows: 2, reverence: 0, crystals: 3 })
-  })
-
-  it('adds two piles of supplies together', () => {
-    const a = { gunpowder: 1, arrows: 2, reverence: 3, crystals: 4 }
-    const b = { gunpowder: 10, arrows: 0, reverence: 5, crystals: 1 }
-    expect(addSupplies(a, b)).toEqual({ gunpowder: 11, arrows: 2, reverence: 8, crystals: 5 })
+    const supplyA = { gunpowder: 1, arrows: 2, reverence: 3, crystals: 4 }
+    const supplyB = { gunpowder: 10, arrows: 0, reverence: 5, crystals: 1 }
+    expect(addSupplies(supplyA, supplyB)).toEqual({ gunpowder: 11, arrows: 2, reverence: 8, crystals: 5 })
   })
 
   it('works out the supplies gained between two moments, never below 0', () => {
@@ -35,12 +32,9 @@ describe('resources', () => {
     expect(suppliesGained(before, after)).toEqual({ gunpowder: 2, arrows: 0, reverence: 4, crystals: 0 })
   })
 
-  it('says whether there are any supplies at all', () => {
+  it('says whether there are any supplies at all, and whether a pile is empty', () => {
     expect(hasAnySupplies(emptySupplies())).toBe(false)
     expect(hasAnySupplies({ ...emptySupplies(), crystals: 1 })).toBe(true)
-  })
-
-  it('says whether a pile is empty', () => {
     expect(isEmpty(emptyResources())).toBe(true)
     expect(isEmpty({ ...emptyResources(), copper: 0.5 })).toBe(false)
   })

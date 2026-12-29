@@ -18,6 +18,7 @@ import {
   type AiArchetypeId,
 } from '../aiArchetypes'
 import { BOSSES, ENEMIES, type EnemyStats } from '../enemies'
+import type { AiTag } from '../../battle/ai/tags'
 
 /** Every enemy kind, and every boss as the battle builds it (a boss starts from a plain skeleton). */
 const EVERY_ENEMY: [string, EnemyStats][] = [
@@ -63,22 +64,20 @@ describe('the archetypes', () => {
 })
 
 describe('archetypeTags', () => {
-  it('is the AI tags its parts bring, like hunter for "Attacks Weak"', () => {
-    expect(archetypeTags('raider')).toEqual(['hunter'])
-    expect(archetypeTags('guard')).toEqual(['guardian'])
-    expect(archetypeTags('shooter')).toEqual(['skirmisher'])
-    expect(archetypeTags('charger')).toEqual(['charger'])
-    expect(archetypeTags('dragon')).toEqual(['crowd_hunter'])
-  })
-
-  it('adds the extra tags after the archetype’s own, without repeats', () => {
-    expect(archetypeTags('raider', ['coward'])).toEqual(['hunter', 'coward'])
-    expect(archetypeTags('guard', ['guardian', 'coward'])).toEqual(['guardian', 'coward'])
-  })
-
-  it('is the plain brute tag when the parts and extras bring none', () => {
-    expect(archetypeTags('brawler')).toEqual(['brute'])
-    expect(archetypeTags('brawler', ['sentry'])).toEqual(['sentry'])
+  // The AI tags an archetype's parts bring (like hunter for "Attacks Weak"), then any extra
+  // tags without repeats, or the plain brute tag when the parts and extras bring none.
+  it.each<[AiArchetypeId, AiTag[], AiTag[]]>([
+    ['raider', [], ['hunter']],
+    ['guard', [], ['guardian']],
+    ['shooter', [], ['skirmisher']],
+    ['charger', [], ['charger']],
+    ['dragon', [], ['crowd_hunter']],
+    ['raider', ['coward'], ['hunter', 'coward']],
+    ['guard', ['guardian', 'coward'], ['guardian', 'coward']],
+    ['brawler', [], ['brute']],
+    ['brawler', ['sentry'], ['sentry']],
+  ])('gives %s with extras %j the tags %j', (id, extras, tags) => {
+    expect(archetypeTags(id, extras)).toEqual(tags)
   })
 })
 

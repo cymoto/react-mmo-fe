@@ -23,12 +23,11 @@ describe('bandit armor', () => {
     expect(new Set(worn).size).toBe(worn.length)
   })
 
-  it('no bandit armor is sold or can be equipped (none of it is in the gear list)', () => {
-    for (const id of BANDIT_ARMOR_IDS) expect(GEAR_IDS as string[]).not.toContain(id)
-  })
-
-  it('every bandit armor has a name', () => {
-    for (const id of BANDIT_ARMOR_IDS) expect(BANDIT_ARMOR[id].name.length).toBeGreaterThan(0)
+  it('every bandit armor has a name, and none is sold or can be equipped (none of it is in the gear list)', () => {
+    for (const id of BANDIT_ARMOR_IDS) {
+      expect(BANDIT_ARMOR[id].name.length).toBeGreaterThan(0)
+      expect(GEAR_IDS as string[]).not.toContain(id)
+    }
   })
 
   it('isBanditArmor is false for player armor and anything else', () => {

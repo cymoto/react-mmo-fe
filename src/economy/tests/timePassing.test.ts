@@ -25,12 +25,7 @@ describe('payIncome', () => {
     expect(after.lastTickAt).toBe(START + 2_000)
   })
 
-  it('pays nothing and starts counting again when the clock went backwards', () => {
-    const after = payIncome({ ...createNewGame(START), copper: 5n }, tickAt(START - 1))
-    expect(after.copper).toBe(5n)
-    expect(after.lastTickAt).toBe(START - 1)
-  })
-
+  // (A clock that went backwards is checked through the tick action in src/core/tests/applyAction.test.ts.)
   it('leaves the world map alone (the tick moves it on separately)', () => {
     const game = createNewGame(START)
     expect(payIncome(game, tickAt(START + HOUR)).map).toBe(game.map)

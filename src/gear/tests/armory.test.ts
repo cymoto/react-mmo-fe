@@ -38,11 +38,6 @@ describe('buyGear', () => {
     expect(after.stash).toEqual(['short-sword', 'short-sword'])
   })
 
-  it('does nothing if the player cannot pay', () => {
-    const game = gameWith([], 10)
-    expect(applyAction(game, buy('short-sword'))).toEqual(game)
-  })
-
   it('buys a tiered item at its tier\'s price', () => {
     const price = gearPrice('short-sword@bronze')
     const after = applyAction(gameWith([], price), buy('short-sword@bronze'))
@@ -50,14 +45,14 @@ describe('buyGear', () => {
     expect(after.stash).toEqual(['short-sword@bronze'])
   })
 
-  it('does nothing for a club above copper (clubs only come in copper)', () => {
-    const game = gameWith([], 10n ** 30n)
-    expect(applyAction(game, buy('wooden-club@gold'))).toEqual(game)
-  })
-
-  it('does nothing for an item that does not exist', () => {
-    const game = gameWith([], 50_000)
-    expect(applyAction(game, buy('laser-sword'))).toEqual(game)
+  // A purchase that can't happen changes nothing.
+  it.each([
+    ['the player cannot pay', 10, 'short-sword'],
+    ['a club is above copper (clubs only come in copper)', 10n ** 30n, 'wooden-club@gold'],
+    ['the item does not exist', 50_000, 'laser-sword'],
+  ])('does nothing when %s', (_why, copper, item) => {
+    const game = gameWith([], copper)
+    expect(applyAction(game, buy(item))).toEqual(game)
   })
 })
 
@@ -88,25 +83,15 @@ describe('equipGear', () => {
     expect(firstAdventurer(after).gear.armor).toBe('padded-vest')
   })
 
-  it('does nothing when the action names a slot the item does not go in', () => {
-    const game = gameWith(['padded-vest'])
-    const asWeapon = { ...equip('a1', 'padded-vest'), slot: 'weapon' } as const
-    expect(applyAction(game, asWeapon)).toBe(game)
-  })
-
-  it('does nothing if the item is not in the stash', () => {
-    const game = gameWith([])
-    expect(applyAction(game, equip('a1', 'short-sword'))).toEqual(game)
-  })
-
-  it('does nothing if the adventurer does not meet the item’s needs', () => {
-    const game = { ...gameWith(['short-sword']), adventurers: [makeTestAdventurer()] }
-    expect(applyAction(game, equip('a1', 'short-sword'))).toEqual(game)
-  })
-
-  it('does nothing for an adventurer who is not on the roster', () => {
-    const game = gameWith(['short-sword'])
-    expect(applyAction(game, equip('nobody', 'short-sword'))).toEqual(game)
+  // An equip that can't happen changes nothing.
+  it.each([
+    ['the action names a slot the item does not go in', () => gameWith(['padded-vest']), { ...equip('a1', 'padded-vest'), slot: 'weapon' } as const],
+    ['the item is not in the stash', () => gameWith([]), equip('a1', 'short-sword')],
+    ['the adventurer does not meet the item’s needs', () => ({ ...gameWith(['short-sword']), adventurers: [makeTestAdventurer()] }), equip('a1', 'short-sword')],
+    ['the adventurer is not on the roster', () => gameWith(['short-sword']), equip('nobody', 'short-sword')],
+  ])('does nothing when %s', (_why, makeGame, action) => {
+    const game = makeGame()
+    expect(applyAction(game, action)).toEqual(game)
   })
 
   it('takes only one copy out of the stash when there are two', () => {
@@ -123,14 +108,11 @@ describe('unequipGear', () => {
     expect(after.stash).toEqual(['short-sword'])
   })
 
-  it('does nothing if the slot is empty', () => {
-    const game = gameWith([])
-    expect(applyAction(game, unequip('a1', 'armor'))).toEqual(game)
-  })
-
-  it('does nothing for a slot that does not exist', () => {
-    const game = gameWith([], 0, { ...noGear, weapon: 'short-sword' })
-    expect(applyAction(game, unequip('a1', 'hat'))).toEqual(game)
+  it('does nothing if the slot is empty or does not exist', () => {
+    const empty = gameWith([])
+    expect(applyAction(empty, unequip('a1', 'armor'))).toEqual(empty)
+    const armed = gameWith([], 0, { ...noGear, weapon: 'short-sword' })
+    expect(applyAction(armed, unequip('a1', 'hat'))).toEqual(armed)
   })
 })
 

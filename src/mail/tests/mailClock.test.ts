@@ -12,14 +12,10 @@ describe('advanceMail', () => {
     expect(after.mail.letters).toEqual([])
   })
 
-  it('brings trade offers now and then, each sent on the half hour', () => {
+  it('brings trade offers now and then, each sent on the half hour with its own id', () => {
     const after = advanceMail(createNewGame(0, 1), 2 * HOUR)
     expect(after.mail.letters.length).toBeGreaterThan(0)
     for (const letter of after.mail.letters) expect(letter.sentAt % TRADE_OFFER_EVERY_MS).toBe(0)
-  })
-
-  it('gives every letter its own id', () => {
-    const after = advanceMail(createNewGame(0, 1), 2 * HOUR)
     const ids = after.mail.letters.map((letter) => letter.id)
     expect(new Set(ids).size).toBe(ids.length)
   })

@@ -150,19 +150,16 @@ describe('winning an ambush', () => {
 describe('losing an ambush', () => {
   const after = lose(started(gameWithAmbush()), ['troop-guard-1', 'troop-priest-1'])
 
-  it('the convoy and its load are lost, like a robbed convoy', () => {
+  it('the convoy and its load are lost, like a robbed convoy, and the fight and its letter are gone', () => {
     expect(after.map.convoys).toEqual([])
     expect(after.map.tally.convoysRobbed).toBe(1)
     expect(after.map.log.at(-1)).toBe('Raiders beat your troops and took the convoy from Ashford.')
+    expect(after.fights).toEqual([])
+    expect(letterForFight(after.mail, 'f1')).toBeUndefined()
   })
 
   it('troops that fell are gone for good, and the rest go home', () => {
     expect(after.map.villages[0].troops).toEqual({ ...noTroops(), guard: 1 })
-  })
-
-  it('the fight and its letter are gone', () => {
-    expect(after.fights).toEqual([])
-    expect(letterForFight(after.mail, 'f1')).toBeUndefined()
   })
 })
 
@@ -187,14 +184,11 @@ describe('a village defense', () => {
 })
 
 describe('the fight’s result, kept for the battle screen', () => {
-  it('there is none before a fight ends', () => {
-    expect(started(gameWithAmbush()).fightResult).toBeNull()
-  })
-
-  it('a won fight keeps what it was, where, that it was won, no troops lost, and the final board', () => {
+  it('there is none before a fight ends; a won fight keeps what it was, where, that it was won, no troops lost, and the final board', () => {
     const after = win(started(gameWithAmbush()))
     expect(after.fightResult).toMatchObject({ fight: 'f1', kind: 'ambush', villageName: 'Ashford', result: 'won', troopsLost: noTroops() })
     expect(after.fightResult?.battle.result).toBe('won')
+    expect(started(gameWithAmbush()).fightResult).toBeNull()
   })
 
   it('a lost fight counts the troops that fell for good', () => {

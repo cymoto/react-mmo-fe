@@ -17,17 +17,13 @@ function receive(state: GameState, gifts: ReceivedGift[]): GameState {
 }
 
 describe('receiveGifts', () => {
-  it('adds each gift to the wallet: 5 gold, 5 diamond', () => {
+  it('adds each gift to the wallet (5 gold, 5 diamond) and leaves a note of what came in, for the screen to show', () => {
     const after = receive(newGame(), [
       { id: 1, tier: 'gold', count: '5' },
       { id: 2, tier: 'diamond', count: '5' },
     ])
     expect(after.copper).toBe(moneyOf(5, 'gold') + moneyOf(5, 'diamond'))
-  })
-
-  it('leaves a note of what came in, for the screen to show', () => {
-    const after = receive(newGame(), [{ id: 1, tier: 'gold', count: '5' }])
-    expect(after.giftBox?.note).toBe(moneyOf(5, 'gold'))
+    expect(after.giftBox?.note).toBe(moneyOf(5, 'gold') + moneyOf(5, 'diamond'))
   })
 
   it('adds a later gift to a note not yet dismissed', () => {

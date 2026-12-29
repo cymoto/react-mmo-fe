@@ -61,8 +61,10 @@ describe('createCharacter', () => {
     expect(game.nextAdventurerNumber).toBe(before.nextAdventurerNumber + 1)
   })
 
-  it('trims spaces from the name', () => {
+  it('trims spaces from the name, and takes a name of exactly the longest length', () => {
     expect(playerHero(createCharacter(newGame(), makeAction({ name: '  Rook  ' })))?.name).toBe('Rook')
+    const longest = 'x'.repeat(PLAYER_NAME_MAX_LENGTH)
+    expect(playerHero(createCharacter(newGame(), makeAction({ name: longest })))?.name).toBe(longest)
   })
 
   it('works through applyAction', () => {
@@ -85,11 +87,6 @@ describe('createCharacter', () => {
     expect(createCharacter(game, makeAction({ name: '   ' }))).toBe(game)
     expect(createCharacter(game, makeAction({ name: 'x'.repeat(PLAYER_NAME_MAX_LENGTH + 1) }))).toBe(game)
     expect(createCharacter(game, makeAction({ name: 42 as unknown as string }))).toBe(game)
-  })
-
-  it('takes a name of exactly the longest length', () => {
-    const longest = 'x'.repeat(PLAYER_NAME_MAX_LENGTH)
-    expect(playerHero(createCharacter(newGame(), makeAction({ name: longest })))?.name).toBe(longest)
   })
 
   it('turns away a look that is not a whole, valid look', () => {
@@ -118,11 +115,8 @@ describe('createCharacter', () => {
 })
 
 describe('isPlayerHero', () => {
-  it('is false for everyone when there is no character', () => {
+  it('is false for everyone when there is no character, and for other heroes when there is', () => {
     expect(isPlayerHero(newGame(), 'a1')).toBe(false)
-  })
-
-  it('is false for other heroes', () => {
     const game = createCharacter(newGame(), makeAction())
     expect(isPlayerHero(game, 'a999')).toBe(false)
   })

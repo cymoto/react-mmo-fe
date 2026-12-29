@@ -2,13 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { fillBlanks, fillBlanksDeep, blanksIn } from '../fillBlanks'
 
 describe('fillBlanks', () => {
-  it('puts each word in its blank', () => {
+  it('puts each word in its blank, filling every copy of a blank', () => {
     expect(fillBlanks('Slip through the {cover} near {place}', { cover: 'reeds', place: 'Ashmoor' })).toBe(
       'Slip through the reeds near Ashmoor',
     )
-  })
-
-  it('fills every copy of a blank', () => {
     expect(fillBlanks('{voter} and {voter}', { voter: 'Mira' })).toBe('Mira and Mira')
   })
 

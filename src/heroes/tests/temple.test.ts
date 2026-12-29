@@ -17,11 +17,8 @@ describe('attributePointPrice', () => {
 })
 
 describe('pointsAdded', () => {
-  it('is 0 for an adventurer still on their starting stats', () => {
+  it('counts every point added on top of the starting stats (0 for none)', () => {
     expect(pointsAdded(makeTestAdventurer())).toBe(0)
-  })
-
-  it('counts every point added on top of the starting stats', () => {
     const raised = makeTestAdventurer({ stats: { ...baseStats, strength: 3, faith: 2 }, startingStats: baseStats })
     expect(pointsAdded(raised)).toBe(3)
   })
@@ -33,49 +30,34 @@ describe('pointsAdded', () => {
 })
 
 describe('buyAttributePoint', () => {
-  it('takes the price and gives one attribute point', () => {
+  it('takes the price, gives one attribute point and makes the next point cost more', () => {
     const after = applyAction(gameWithAdventurer({}, { copper: 10_000n }), testAction('buyAttributePoint'))
     expect(after.copper).toBe(subtractMoney(10_000, FIRST_ATTRIBUTE_POINT_PRICE))
     expect(firstAdventurer(after).attributePoints).toBe(1)
     expect(firstAdventurer(after).blessingsBought).toBe(1)
-  })
-
-  it('makes the next point cost more', () => {
-    const after = applyAction(gameWithAdventurer({}, { copper: 10_000n }), testAction('buyAttributePoint'))
     expect(attributePointPrice(firstAdventurer(after))).toBeGreaterThan(FIRST_ATTRIBUTE_POINT_PRICE)
   })
 
-  it('does nothing if the player cannot pay', () => {
-    const game = gameWithAdventurer({}, { copper: 10n })
-    expect(applyAction(game, testAction('buyAttributePoint'))).toEqual(game)
-  })
-
-  it('does nothing for an adventurer who is not on the roster', () => {
-    const game = gameWithAdventurer({}, { copper: 10_000n })
-    expect(applyAction(game, testAction('buyAttributePoint', { adventurer: 'nobody' }))).toEqual(game)
+  it('does nothing if the player cannot pay, or for an adventurer who is not on the roster', () => {
+    const poor = gameWithAdventurer({}, { copper: 10n })
+    expect(applyAction(poor, testAction('buyAttributePoint'))).toEqual(poor)
+    const rich = gameWithAdventurer({}, { copper: 10_000n })
+    expect(applyAction(rich, testAction('buyAttributePoint', { adventurer: 'nobody' }))).toEqual(rich)
   })
 })
 
 describe('spendAttributePoint', () => {
-  it('raises the stat by 1 and uses up the point', () => {
+  it('raises the stat by 1, uses up the point and leaves the other stats alone', () => {
     const after = applyAction(gameWithAdventurer({ attributePoints: 2 }), testAction('spendAttributePoint', { stat: 'wisdom' }))
-    expect(firstAdventurer(after).stats.wisdom).toBe(2)
+    expect(firstAdventurer(after).stats).toEqual({ ...baseStats, wisdom: 2 })
     expect(firstAdventurer(after).attributePoints).toBe(1)
   })
 
-  it('leaves the other stats alone', () => {
-    const after = applyAction(gameWithAdventurer({ attributePoints: 1 }), testAction('spendAttributePoint', { stat: 'wisdom' }))
-    expect(firstAdventurer(after).stats).toEqual({ ...baseStats, wisdom: 2 })
-  })
-
-  it('does nothing without a point to spend', () => {
-    const game = gameWithAdventurer()
-    expect(applyAction(game, testAction('spendAttributePoint', { stat: 'wisdom' }))).toEqual(game)
-  })
-
-  it('does nothing for a stat that does not exist', () => {
-    const game = gameWithAdventurer({ attributePoints: 1 })
-    expect(applyAction(game, testAction('spendAttributePoint', { stat: 'luck' }))).toEqual(game)
+  it('does nothing without a point to spend, or for a stat that does not exist', () => {
+    const none = gameWithAdventurer()
+    expect(applyAction(none, testAction('spendAttributePoint', { stat: 'wisdom' }))).toEqual(none)
+    const one = gameWithAdventurer({ attributePoints: 1 })
+    expect(applyAction(one, testAction('spendAttributePoint', { stat: 'luck' }))).toEqual(one)
   })
 })
 
@@ -97,12 +79,9 @@ describe('chooseDeity', () => {
     expect(firstAdventurer(after).startingStats.faith).toBe(0)
   })
 
-  it('does nothing when picking the deity they already have', () => {
-    const game = gameWithAdventurer({ stats: faithful, deity: 'sun' })
-    expect(applyAction(game, testAction('chooseDeity', { deity: 'sun' }))).toEqual(game)
-  })
-
-  it('does nothing for a deity that does not exist', () => {
+  it('does nothing when picking the deity they already have, or one that does not exist', () => {
+    const sunny = gameWithAdventurer({ stats: faithful, deity: 'sun' })
+    expect(applyAction(sunny, testAction('chooseDeity', { deity: 'sun' }))).toEqual(sunny)
     const game = gameWithAdventurer()
     expect(applyAction(game, testAction('chooseDeity', { deity: 'nobody' }))).toEqual(game)
   })
@@ -131,14 +110,11 @@ describe('respec', () => {
     expect(after.copper).toBe(subtractMoney(10_000, RESPEC_PRICE_PER_LEVEL))
   })
 
-  it('does nothing when no points were added yet', () => {
-    const game = gameWithAdventurer({}, { copper: 10_000n })
-    expect(applyAction(game, testAction('respec'))).toEqual(game)
-  })
-
-  it('does nothing if the player cannot pay', () => {
-    const game = gameWithAdventurer({ stats: raised, startingStats: baseStats }, { copper: 10n })
-    expect(applyAction(game, testAction('respec'))).toEqual(game)
+  it('does nothing when no points were added yet, or if the player cannot pay', () => {
+    const fresh = gameWithAdventurer({}, { copper: 10_000n })
+    expect(applyAction(fresh, testAction('respec'))).toEqual(fresh)
+    const poor = gameWithAdventurer({ stats: raised, startingStats: baseStats }, { copper: 10n })
+    expect(applyAction(poor, testAction('respec'))).toEqual(poor)
   })
 
   it('takes off gear the adventurer can no longer use', () => {

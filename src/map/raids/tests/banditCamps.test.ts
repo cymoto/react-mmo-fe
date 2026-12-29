@@ -3,7 +3,7 @@ import { BANDIT_CAMP_ROAD_RAID, CONVOY_EVERY_MS } from '../../../config/map'
 import { createNewGame, type GameState } from '../../../core/gameState'
 import { SeededDice } from '../../../core/random'
 import { campQuestName, clearedCamp, rollBanditCamp } from '../banditCamps'
-import { roadRaidChance } from '../raids'
+import { roadRaidChance, villageRaidChance } from '../raids'
 import { advanceWorld } from '../../worldClock/worldClock'
 import { testVillage } from '../../tests/testMap'
 
@@ -14,10 +14,11 @@ function gameWithCampsEverywhere(): GameState {
 }
 
 describe('bandit camps', () => {
-  it('make a convoy on that road much more likely to be robbed', () => {
+  it('make a convoy on that road much more likely to be robbed, but not the village itself', () => {
     const village = testVillage()
     const camped = { ...village, banditCamp: true }
     expect(roadRaidChance(camped)).toBeCloseTo(roadRaidChance(village) + BANDIT_CAMP_ROAD_RAID)
+    expect(villageRaidChance(camped)).toBeCloseTo(villageRaidChance(village))
   })
 
   it('a garrison cuts the camp\'s robberies too', () => {

@@ -15,28 +15,25 @@ function gameWith(adventurer: Adventurer, stash: GearId[] = [], copper: MoneyLik
 }
 
 describe('kindsForSlot', () => {
-  it('offers melee and ranged for the weapon slot, like the armory', () => {
+  it('offers melee and ranged for the weapon slot (like the armory), and light, medium, heavy and cloth for armor', () => {
     expect(kindsForSlot('weapon').map((kind) => kind.id)).toEqual(['melee', 'ranged'])
-  })
-
-  it('offers light, medium, heavy and cloth for the armor slot', () => {
     expect(kindsForSlot('armor').map((kind) => kind.id)).toEqual(['light', 'medium', 'heavy', 'cloth'])
   })
 })
 
 describe('gearKind', () => {
-  it('sorts weapons the way the armory does', () => {
-    expect(gearKind('short-sword')).toBe('melee')
-    expect(gearKind('oak-staff')).toBe('melee')
-    expect(gearKind('hunting-bow')).toBe('ranged')
-  })
-
-  it('sorts armor by its weight, and robes and suits as cloth', () => {
-    expect(gearKind('leather-armor')).toBe('light')
-    expect(gearKind('chain-mail')).toBe('medium')
-    expect(gearKind('plate-armor')).toBe('heavy')
-    expect(gearKind('cleric-robes')).toBe('cloth')
-    expect(gearKind('padded-vest')).toBe('cloth')
+  // Weapons sort the way the armory does; armor by its weight, with robes and suits as cloth.
+  it.each<[GearId, string]>([
+    ['short-sword', 'melee'],
+    ['oak-staff', 'melee'],
+    ['hunting-bow', 'ranged'],
+    ['leather-armor', 'light'],
+    ['chain-mail', 'medium'],
+    ['plate-armor', 'heavy'],
+    ['cleric-robes', 'cloth'],
+    ['padded-vest', 'cloth'],
+  ])('sorts %s as %s', (id, kind) => {
+    expect(gearKind(id)).toBe(kind)
   })
 })
 
@@ -71,13 +68,10 @@ describe('startingTier', () => {
 })
 
 describe('startingKind', () => {
-  it('opens on the kind of what they wear in that slot', () => {
+  it('opens on the kind of what they wear in that slot, or the first kind when the slot is empty', () => {
     const archer = { ...strong, gear: { weapon: 'hunting-bow' as const, armor: 'chain-mail' as const } }
     expect(startingKind(archer, 'weapon')).toBe('ranged')
     expect(startingKind(archer, 'armor')).toBe('medium')
-  })
-
-  it('opens on the first kind when the slot is empty', () => {
     expect(startingKind(strong, 'weapon')).toBe('melee')
     expect(startingKind(strong, 'armor')).toBe('light')
   })

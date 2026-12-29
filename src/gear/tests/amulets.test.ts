@@ -57,13 +57,10 @@ describe('isValidSpread', () => {
     expect(isValidSpread('gold', { strength: 4, faith: 0 })).toBe(true)
   })
 
-  it('turns away too few or too many points', () => {
+  it('turns away too few or too many points, parts of a point, points below 0, made-up stats and things that are not a spread', () => {
     expect(isValidSpread('gold', { strength: 3 })).toBe(false)
     expect(isValidSpread('gold', { strength: 5 })).toBe(false)
     expect(isValidSpread('gold', {})).toBe(false)
-  })
-
-  it('turns away parts of a point, points below 0, made-up stats and things that are not a spread', () => {
     expect(isValidSpread('bronze', { strength: 1.5, faith: 0.5 })).toBe(false)
     expect(isValidSpread('bronze', { strength: 3, faith: -1 })).toBe(false)
     expect(isValidSpread('bronze', { luck: 2 })).toBe(false)
@@ -90,11 +87,8 @@ describe('the stats an amulet adds', () => {
 })
 
 describe('describeAmuletPoints', () => {
-  it('lists where the points went, in the stats’ order', () => {
+  it('lists where the points went, in the stats’ order, or says so when none are placed', () => {
     expect(describeAmuletPoints({ faith: 1, strength: 2 })).toBe('+2 STR, +1 FAI')
-  })
-
-  it('says so when no points are placed', () => {
     expect(describeAmuletPoints({})).toBe('no points yet')
   })
 })

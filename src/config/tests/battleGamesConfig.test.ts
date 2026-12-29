@@ -23,8 +23,9 @@ describe('aiming game config', () => {
     expect(total).toBeCloseTo(1)
   })
 
-  it('has a bullseye inside the hit area', () => {
+  it('has a bullseye inside the hit area, never weaker than a plain hit', () => {
     expect(BULLSEYE_RADIUS).toBeLessThan(HIT_RADIUS)
+    expect(BULLSEYE_POWER).toBeGreaterThanOrEqual(1)
   })
 
   // n: "greatly reduce the baseline aim randomness, but increase baseline enemy movement". The player
@@ -36,27 +37,17 @@ describe('aiming game config', () => {
   it('lets a nimble target slip out from under the crosshair, so a shot can miss', () => {
     expect(TARGET_REACH_MAX).toBeGreaterThan(HIT_RADIUS)
   })
-
-  it('never makes a bullseye weaker than a plain hit', () => {
-    expect(BULLSEYE_POWER).toBeGreaterThanOrEqual(1)
-  })
 })
 
 describe('casting game config', () => {
-  it('has enough different words for every incantation', () => {
+  it('has enough different words for every incantation, all in small letters so the player can type them', () => {
     expect(new Set(INCANTATION_WORDS).size).toBe(INCANTATION_WORDS.length)
     expect(INCANTATION_WORDS.length).toBeGreaterThanOrEqual(WORDS_PER_CAST)
-  })
-
-  it('uses only small letters, so the player can type every word', () => {
     for (const word of INCANTATION_WORDS) expect(word).toMatch(/^[a-z]+$/)
   })
 
-  it('keeps slow typing below fast typing', () => {
+  it('keeps slow typing below fast typing, and a perfect stop inside the zone that fizzles', () => {
     expect(SLOW_LETTERS_PER_SECOND).toBeLessThan(FAST_LETTERS_PER_SECOND)
-  })
-
-  it('keeps a perfect stop inside the zone that fizzles', () => {
     expect(PERFECT_MISS).toBeLessThan(FIZZLE_MISS)
     // Half the circle away is as far as the hand can be.
     expect(FIZZLE_MISS).toBeLessThanOrEqual(0.5)

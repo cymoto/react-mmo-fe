@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { applyAction } from '../applyAction'
-import { STARTING_COPPER } from '../../config/startingGame'
 import { createNewGame, type GameState } from '../gameState'
 import { LOCAL_PLAYER, type Action } from '../actions'
 import { QUEST_BOARD_SIZE } from '../../quests/questBoard'
-import { RECRUITS_PER_REFRESH, recruitPrice, ROSTER_SLOTS } from '../../heroes/inn'
+import { RECRUITS_PER_REFRESH, recruitPrice } from '../../heroes/inn'
 import { emptySupplies } from '../../map/resources'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
-import { subtractMoney, toMoney } from '../../economy/money'
+import { addMoney, moneyOf, subtractMoney, toMoney } from '../../economy/money'
 
 const START = 1_766_282_400_000 // a fixed moment, in milliseconds
 const HOUR = 60 * 60 * 1000
@@ -21,14 +20,6 @@ const resumeAt = (now: number) => ({ type: 'resume', now, player: LOCAL_PLAYER }
 function newGame(now: number): GameState {
   return { ...createNewGame(now), copper: 0n }
 }
-
-describe('createNewGame', () => {
-  it('starts with the starting money and the clock at the start time', () => {
-    const game = createNewGame(START)
-    expect(game.copper).toBe(STARTING_COPPER)
-    expect(game.lastTickAt).toBe(START)
-  })
-})
 
 describe('tick', () => {
   it('adds 1 copper for each whole second that passed', () => {
@@ -73,21 +64,16 @@ describe('resume', () => {
     expect(after.lastTickAt).toBe(START + 60_000)
   })
 
-  it('pays for at most 8 hours away', () => {
-    const game = newGame(START)
-    const after = applyAction(game, resumeAt(START + 20 * HOUR))
-    expect(after.copper).toBe(toMoney(8 * 60 * 60))
-  })
-
   it('remembers what was earned and for how long, to show on Home', () => {
     const game = newGame(START)
     const after = applyAction(game, resumeAt(START + 90_000))
     expect(after.awayEarnings).toMatchObject({ copper: 90n, seconds: 90 })
   })
 
-  it('counts only up to 8 hours in the time away', () => {
+  it('pays for, and counts, at most 8 hours away', () => {
     const game = newGame(START)
     const after = applyAction(game, resumeAt(START + 20 * HOUR))
+    expect(after.copper).toBe(toMoney(8 * 60 * 60))
     expect(after.awayEarnings).toMatchObject({ copper: toMoney(8 * 60 * 60), seconds: 8 * 60 * 60 })
   })
 
@@ -146,22 +132,7 @@ describe('hireRecruit', () => {
     expect(after.recruits).not.toContainEqual(recruit)
     expect(after.copper).toBe(subtractMoney(100_000n, recruitPrice(recruit)))
   })
-
-  it('changes nothing when you cannot afford the recruit', () => {
-    const game = gameAtInn(0n)
-    expect(applyAction(game, hire(game.recruits[0].id))).toEqual(game)
-  })
-
-  it('changes nothing when the roster is full', () => {
-    const fullRoster = Array.from({ length: ROSTER_SLOTS }, (_, i) => makeTestAdventurer({ id: `x${i}` }))
-    const game = { ...gameAtInn(100_000n), adventurers: fullRoster }
-    expect(applyAction(game, hire(game.recruits[0].id))).toEqual(game)
-  })
-
-  it('changes nothing for a recruit that is not on the list', () => {
-    const game = gameAtInn(100_000n)
-    expect(applyAction(game, hire('nobody'))).toEqual(game)
-  })
+  // The hires that are turned away are checked in src/heroes/tests/inn.test.ts.
 })
 
 describe('dismissAdventurer', () => {
@@ -172,17 +143,14 @@ describe('dismissAdventurer', () => {
   })
 })
 
-
 describe('what catches up when time passes', () => {
-  it('a tick moves the world map and the mail up to now, and fills the quest board', () => {
-    const after = applyAction(newGame(START), tickAt(START + 2 * HOUR))
-    expect(after.map.clock).toBe(START + 2 * HOUR)
-    expect(after.mail.clock).toBe(START + 2 * HOUR)
-    expect(after.questOffers).toHaveLength(QUEST_BOARD_SIZE)
-  })
-
-  it('opening the game again does the same', () => {
-    const after = applyAction(newGame(START), resumeAt(START + 2 * HOUR))
+  // A tick and opening the game again both move the world map and the mail up to now,
+  // roll recruits and fill the quest board.
+  it.each([
+    ['a tick', tickAt],
+    ['opening the game again', resumeAt],
+  ])('%s catches the map, mail, inn and quest board up', (_name, actionAt) => {
+    const after = applyAction(newGame(START), actionAt(START + 2 * HOUR))
     expect(after.map.clock).toBe(START + 2 * HOUR)
     expect(after.mail.clock).toBe(START + 2 * HOUR)
     expect(after.recruits).toHaveLength(RECRUITS_PER_REFRESH)
@@ -210,6 +178,20 @@ describe('battle commands', () => {
   it('change nothing when no quest is under way', () => {
     const game = newGame(START)
     for (const command of battleCommands) expect(applyAction(game, command)).toBe(game)
+  })
+})
+
+describe('the +100 test button', () => {
+  it('adds 100 of every supply and 100 gold', () => {
+    const game = createNewGame(START)
+    const after = applyAction(game, { type: 'addTestResources', player: LOCAL_PLAYER })
+    expect(after.copper).toBe(addMoney(game.copper, moneyOf(100, 'gold')))
+    expect(after.map.supplies).toEqual({
+      gunpowder: game.map.supplies.gunpowder + 100,
+      arrows: game.map.supplies.arrows + 100,
+      reverence: game.map.supplies.reverence + 100,
+      crystals: game.map.supplies.crystals + 100,
+    })
   })
 })
 

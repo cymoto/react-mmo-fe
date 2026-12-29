@@ -6,23 +6,18 @@
 import { describe, expect, it } from 'vitest'
 import { ENEMIES } from '../enemies'
 
-const GOLEM_KINDS = ['golem', 'golem_guardian', 'golem_gunner']
-
-/** Every enemy kind that isn't a golem. */
-const otherKinds = Object.keys(ENEMIES).filter((kind) => !GOLEM_KINDS.includes(kind))
-
 describe('golems', () => {
-  it('are real enemy kinds', () => {
-    for (const kind of GOLEM_KINDS) expect(ENEMIES[kind]).toBeDefined()
-  })
+  const GOLEM_KINDS = ['golem', 'golem_guardian', 'golem_gunner']
+  /** Every enemy kind that isn't a golem. */
+  const otherKinds = Object.keys(ENEMIES).filter((kind) => !GOLEM_KINDS.includes(kind))
 
-  it('have more defense (toughness) than any other enemy', () => {
+  it('are real enemy kinds with more defense (toughness) than any other enemy, but very low agility (0 or 1)', () => {
     const toughestOther = Math.max(...otherKinds.map((kind) => ENEMIES[kind].defense))
-    for (const kind of GOLEM_KINDS) expect(ENEMIES[kind].defense).toBeGreaterThan(toughestOther)
-  })
-
-  it('have very low agility (0 or 1)', () => {
-    for (const kind of GOLEM_KINDS) expect(ENEMIES[kind].agility).toBeLessThanOrEqual(1)
+    for (const kind of GOLEM_KINDS) {
+      expect(ENEMIES[kind]).toBeDefined()
+      expect(ENEMIES[kind].defense).toBeGreaterThan(toughestOther)
+      expect(ENEMIES[kind].agility).toBeLessThanOrEqual(1)
+    }
   })
 
   it('never use a bow', () => {

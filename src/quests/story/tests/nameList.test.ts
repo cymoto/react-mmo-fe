@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { nameList } from '../nameList'
 
 describe('nameList', () => {
-  it('joins names the way a sentence does', () => {
-    expect(nameList(['Mira'])).toBe('Mira')
-    expect(nameList(['Mira', 'Bram'])).toBe('Mira and Bram')
-    expect(nameList(['Mira', 'Bram', 'Tess'])).toBe('Mira, Bram and Tess')
-  })
-
-  it('gives an empty string for no names', () => {
-    expect(nameList([])).toBe('')
+  // Names are joined the way a sentence does, and no names give an empty string.
+  it.each([
+    [[], ''],
+    [['Mira'], 'Mira'],
+    [['Mira', 'Bram'], 'Mira and Bram'],
+    [['Mira', 'Bram', 'Tess'], 'Mira, Bram and Tess'],
+  ])('joins %j as "%s"', (names, sentence) => {
+    expect(nameList(names)).toBe(sentence)
   })
 })

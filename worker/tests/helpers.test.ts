@@ -1,15 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { json, randomToken, readCookie, redirect, sha256, toHex, workerCookie } from '../helpers'
+import { stateCookie } from '../oauthState'
+import { sessionCookie } from '../sessions'
 
 /** A request carrying this Cookie header. */
 const withCookies = (cookie: string) => new Request('https://idle.cycat.dev/api/me', { headers: { Cookie: cookie } })
 
 describe('readCookie', () => {
-  it('finds one cookie among several', () => {
+  it('finds one cookie among several, keeping an "=" inside the value', () => {
     expect(readCookie(withCookies('a=1; idle_session=abc; b=2'), 'idle_session')).toBe('abc')
-  })
-
-  it('keeps an "=" inside the value', () => {
     expect(readCookie(withCookies('token=ab=cd'), 'token')).toBe('ab=cd')
   })
 
@@ -49,8 +48,20 @@ describe('answers', () => {
     expect(response.headers.get('Location')).toBe('/?signin=done')
     expect(response.headers.getSetCookie()).toEqual(['a=1', 'b=2'])
   })
+})
 
+// The Worker-only cookies: the session cookie (sessions.ts) and the sign-in state cookie (oauthState.ts).
+describe('cookies', () => {
   it('builds a Worker-only cookie', () => {
     expect(workerCookie('idle_session', 'abc', '/api', 60)).toBe('idle_session=abc; Path=/api; HttpOnly; Secure; SameSite=Lax; Max-Age=60')
+  })
+
+  it('sends the session cookie back to every /api address, and a Max-Age of 0 clears it', () => {
+    expect(sessionCookie('abc', 60)).toBe('idle_session=abc; Path=/api; HttpOnly; Secure; SameSite=Lax; Max-Age=60')
+    expect(sessionCookie('', 0)).toBe('idle_session=; Path=/api; HttpOnly; Secure; SameSite=Lax; Max-Age=0')
+  })
+
+  it('sends the sign-in state cookie back only to the Google sign-in addresses', () => {
+    expect(stateCookie('s', 600)).toBe('idle_oauth_state=s; Path=/api/google; HttpOnly; Secure; SameSite=Lax; Max-Age=600')
   })
 })

@@ -65,18 +65,13 @@ describe('stat rolls (a stat check inside an "if")', () => {
 })
 
 describe('statChance', () => {
-  it('always passes when the chance works out to 1 or more', () => {
-    // 0.2 + 0.08 x 10 Agility = 1.0
-    const condition = { statChance: 'AGI', base: 0.2, perPoint: 0.08 }
+  // 0.2 + 0.08 x 10 Agility = 1.0, so the first always passes; the second's chance is 0.
+  it.each([
+    ['always passes when the chance works out to 1 or more', { statChance: 'AGI', base: 0.2, perPoint: 0.08 }, true],
+    ['never passes when the chance is 0', { statChance: 'AGI', base: 0, perPoint: 0 }, false],
+  ])('%s', (_what, condition, passes) => {
     for (let seed = 0; seed < 20; seed++) {
-      expect(checkCondition(condition, makeTestContext([bram], seed))).toBe(true)
-    }
-  })
-
-  it('never passes when the chance is 0', () => {
-    const condition = { statChance: 'AGI', base: 0, perPoint: 0 }
-    for (let seed = 0; seed < 20; seed++) {
-      expect(checkCondition(condition, makeTestContext([bram], seed))).toBe(false)
+      expect(checkCondition(condition, makeTestContext([bram], seed))).toBe(passes)
     }
   })
 })

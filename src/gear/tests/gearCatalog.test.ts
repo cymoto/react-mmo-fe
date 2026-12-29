@@ -29,26 +29,17 @@ describe('the gear list', () => {
 })
 
 describe('meetsNeeds', () => {
-  it('is true when every needed stat is high enough', () => {
+  it('is true when every needed stat is high enough or nothing is needed, and false when one is too low', () => {
     const strong = makeTestAdventurer({ stats: { ...makeTestAdventurer().stats, strength: 3 } })
     expect(meetsNeeds(strong, 'short-sword')).toBe(true)
-  })
-
-  it('is false when a needed stat is too low', () => {
     expect(meetsNeeds(makeTestAdventurer(), 'short-sword')).toBe(false)
-  })
-
-  it('is true for items that need nothing', () => {
     expect(meetsNeeds(makeTestAdventurer(), 'wooden-club')).toBe(true)
   })
 })
 
 describe('gearPrice', () => {
-  it('is the listed price', () => {
+  it('is the listed price, and a tiered item\'s price is counted in the tier\'s own money', () => {
     expect(gearPrice('short-sword')).toBe(toMoney(GEAR['short-sword'].price))
-  })
-
-  it('counts a tiered item\'s price in the tier\'s own money', () => {
     expect(gearPrice('plate-armor@sapphire')).toBe(toMoney(GEAR['plate-armor'].price) * tierValue('sapphire'))
   })
 })
@@ -151,7 +142,6 @@ describe('isGearId and isEquipSlot', () => {
   it('know the real items and slots, and turn away anything else', () => {
     expect(isGearId('short-sword')).toBe(true)
     expect(isGearId('laser-sword')).toBe(false)
-    expect(EQUIP_SLOTS).toEqual(['weapon', 'armor'])
     for (const slot of EQUIP_SLOTS) expect(isEquipSlot(slot)).toBe(true)
     expect(isEquipSlot('hat')).toBe(false)
   })

@@ -22,15 +22,12 @@ describe('gearBonus', () => {
     )
   })
 
-  it('counts a tiered item\'s bigger bonus', () => {
+  it('counts a tiered item\'s bigger bonus, and is 0 with nothing equipped', () => {
+    expect(gearBonus(makeTestAdventurer(), 'attack')).toBe(0)
     const adventurer = makeTestAdventurer({ gear: { weapon: 'oak-staff@silver', armor: 'mage-robe@bronze' } })
     expect(gearBonus(adventurer, 'spellPower')).toBe(
       (GEAR['oak-staff'].bonus.spellPower ?? 0) + 2 + (GEAR['mage-robe'].bonus.spellPower ?? 0) + 1,
     )
-  })
-
-  it('is 0 with nothing equipped', () => {
-    expect(gearBonus(makeTestAdventurer(), 'attack')).toBe(0)
   })
 })
 
@@ -61,9 +58,18 @@ describe('effectiveStats', () => {
     expect(wearing('combat-suit').agility).toBeGreaterThan(base.agility)
   })
 
-  it('cloth like robes and the combat suit costs no Agility', () => {
+  it('cloth like robes and the combat suit costs no Agility, and the weapon and the armor both count', () => {
     const robed = makeTestAdventurer({ stats: { ...base, agility: 3 }, gear: { weapon: null, armor: 'cleric-robes' } })
     expect(effectiveStats(robed).agility).toBe(3)
+    // The combat suit raises Agility by 2 and is cloth, so it costs none.
+    const suited = makeTestAdventurer({ stats: { ...base, agility: 5 }, gear: { weapon: 'dagger', armor: 'combat-suit' } })
+    expect(effectiveStats(suited)).toEqual({ ...base, agility: 7 })
+  })
+
+  it('does not change the adventurer’s own stats', () => {
+    const knight = makeTestAdventurer({ gear: { weapon: null, armor: 'plate-armor' } })
+    effectiveStats(knight)
+    expect(knight.stats.agility).toBe(1)
   })
 })
 
@@ -83,12 +89,9 @@ describe('attackPower', () => {
 describe('equippedItems and wornItems', () => {
   const kitted = makeTestAdventurer({ gear: { weapon: 'short-sword', armor: 'padded-vest' } })
 
-  it('both list the weapon then the armor (everyone carries one weapon, so all of it counts)', () => {
+  it('both list the weapon then the armor (everyone carries one weapon, so all of it counts), skipping empty slots', () => {
     expect(equippedItems(kitted)).toEqual(['short-sword', 'padded-vest'])
     expect(wornItems(kitted)).toEqual(['short-sword', 'padded-vest'])
-  })
-
-  it('both skip empty slots', () => {
     const armorOnly = makeTestAdventurer({ gear: { weapon: null, armor: 'padded-vest' } })
     expect(equippedItems(armorOnly)).toEqual(['padded-vest'])
     expect(wornItems(armorOnly)).toEqual(['padded-vest'])
@@ -141,28 +144,10 @@ describe('weaponRules', () => {
   })
 })
 
-describe('effectiveStats with more than one item', () => {
-  it('counts the weapon and the armor', () => {
-    const base = makeTestAdventurer().stats
-    const adventurer = makeTestAdventurer({
-      stats: { ...base, agility: 5 },
-      gear: { weapon: 'dagger', armor: 'combat-suit' },
-    })
-    // The combat suit raises Agility by 2 and is cloth, so it costs none.
-    expect(effectiveStats(adventurer)).toEqual({ ...base, agility: 7 })
-  })
-
-  it('does not change the adventurer’s own stats', () => {
-    const knight = makeTestAdventurer({ gear: { weapon: null, armor: 'plate-armor' } })
-    effectiveStats(knight)
-    expect(knight.stats.agility).toBe(1)
-  })
-})
-
 describe('weaponRules focus', () => {
   const holding = (weapon: GearId | null) => weaponRules(makeTestAdventurer({ gear: { weapon, armor: null } }))
 
-  it('the oak staff powers spells and the holy mace powers miracles', () => {
+  it('the oak staff powers spells and the holy mace powers miracles (plain weapons, above, have no focus)', () => {
     expect(holding('oak-staff').focus).toBe('spell')
     expect(holding('holy-mace').focus).toBe('miracle')
     expect(holding('short-sword').focus).toBeNull()

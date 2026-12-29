@@ -19,13 +19,14 @@ describe('rollHeroLook', () => {
     }
   })
 
-  it('rolls every gender, skin tone, hair style and hair color over many seeds', () => {
+  it('rolls every gender, skin tone, hair style and hair color over many seeds (blue hair too: n asked, Dec 26)', () => {
     const looks = looksFromSeeds(500)
     const seen = (part: keyof HeroLook) => new Set(looks.map((look) => look[part]))
     expect(seen('gender')).toEqual(new Set(HERO_GENDERS))
     expect(seen('skin')).toEqual(new Set(SKIN_TONE_IDS))
     expect(seen('hair')).toEqual(new Set(HAIR_STYLE_IDS))
     expect(seen('hairColor')).toEqual(new Set(HAIR_COLOR_IDS))
+    expect(HAIR_COLOR_IDS).toContain('blue')
   })
 
   it('rolls the same look from the same seed', () => {
@@ -34,11 +35,8 @@ describe('rollHeroLook', () => {
 })
 
 describe('isHeroLook', () => {
-  it('accepts the default look', () => {
+  it('accepts the default look, and rejects a hair style for the other gender', () => {
     expect(isHeroLook(DEFAULT_HERO_LOOK)).toBe(true)
-  })
-
-  it('rejects a hair style for the other gender', () => {
     expect(isHeroLook({ gender: 'male', skin: 'tan', hair: 'ponytail', hairColor: 'red' })).toBe(false)
   })
 
@@ -50,13 +48,5 @@ describe('isHeroLook', () => {
     expect(isHeroLook({ gender: 'male', skin: 'tan', hair: 'toString', hairColor: 'red' })).toBe(false)
     expect(isHeroLook(null)).toBe(false)
     expect(isHeroLook('pretty')).toBe(false)
-  })
-})
-
-describe('blue hair (n asked, Dec 26)', () => {
-  it('is a hair color the character maker offers and the inn can roll', () => {
-    expect(HAIR_COLOR_IDS).toContain('blue')
-    const seen = new Set(Array.from({ length: 400 }, (_, seed) => rollHeroLook(new SeededDice(seed + 1)).hairColor))
-    expect(seen.has('blue')).toBe(true)
   })
 })

@@ -13,12 +13,9 @@ describe('isRosterFull', () => {
     adventurers: Array.from({ length: size }, (_, i) => makeTestAdventurer({ id: `x${i}` })),
   })
 
-  it('is false while a slot is free', () => {
+  it('is false while a slot is free, and true once every slot is taken', () => {
     expect(isRosterFull(rosterOf(0))).toBe(false)
     expect(isRosterFull(rosterOf(ROSTER_SLOTS - 1))).toBe(false)
-  })
-
-  it('is true once every slot is taken', () => {
     expect(isRosterFull(rosterOf(ROSTER_SLOTS))).toBe(true)
   })
 
@@ -118,20 +115,14 @@ describe('hireRecruit', () => {
     expect(hire(before).adventurers.map((adventurer) => adventurer.id)).toEqual(['a1', 'a5'])
   })
 
-  it('does nothing without enough copper', () => {
-    const poor = innWith({ copper: toMoney(price - 1) })
-    expect(hire(poor)).toBe(poor)
-  })
-
-  it('does nothing when the roster is full', () => {
-    const full = Array.from({ length: ROSTER_SLOTS }, (_, i) => makeTestAdventurer({ id: `h${i}` }))
-    const crowded = innWith({ adventurers: full })
-    expect(hire(crowded)).toBe(crowded)
-  })
-
-  it('does nothing for a recruit who isn’t at the inn', () => {
-    const game = innWith()
-    expect(hire(game, 'a9')).toBe(game)
+  // A hire that can't happen gives back the very same state.
+  it.each([
+    ['without enough copper', () => innWith({ copper: toMoney(price - 1) }), 'a5'],
+    ['when the roster is full', () => innWith({ adventurers: Array.from({ length: ROSTER_SLOTS }, (_, i) => makeTestAdventurer({ id: `h${i}` })) }), 'a5'],
+    ['for a recruit who isn’t at the inn', () => innWith(), 'a9'],
+  ])('does nothing %s', (_why, makeGame, id) => {
+    const game = makeGame()
+    expect(hire(game, id)).toBe(game)
   })
 })
 

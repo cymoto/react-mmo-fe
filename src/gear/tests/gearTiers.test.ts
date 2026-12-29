@@ -41,31 +41,22 @@ describe('the tiers', () => {
 })
 
 describe('tiered item ids', () => {
-  it('keep the plain id for copper, so old saves keep working', () => {
+  it('keep the plain id for copper (so old saves keep working) and add the tier after an @ for every other tier', () => {
     expect(tieredGearId('plate-armor', 'copper')).toBe('plate-armor')
-  })
-
-  it('add the tier after an @ for every other tier', () => {
     expect(tieredGearId('plate-armor', 'sapphire')).toBe('plate-armor@sapphire')
   })
 
-  it('split back into the item and its tier', () => {
+  it('split back into the item and its tier, or null for a tier that does not exist', () => {
     expect(splitTier('plate-armor@sapphire')).toEqual({ base: 'plate-armor', tier: 'sapphire' })
     expect(splitTier('plate-armor')).toEqual({ base: 'plate-armor', tier: 'copper' })
-  })
-
-  it('give null for a tier that does not exist', () => {
     expect(splitTier('plate-armor@cheese')).toBeNull()
   })
 })
 
 describe('tiersOf', () => {
-  it('gives every weapon and armor all 19 tiers', () => {
+  it('gives every weapon and armor all 19 tiers, but clubs only copper (n: "every weapon except clubs")', () => {
     expect(tiersOf('short-sword')).toEqual(GEAR_TIER_IDS)
     expect(tiersOf('plate-armor')).toEqual(GEAR_TIER_IDS)
-  })
-
-  it('gives clubs only copper (n: "every weapon except clubs")', () => {
     expect(tiersOf('wooden-club')).toEqual(['copper'])
   })
 })
@@ -87,11 +78,8 @@ describe('withTier', () => {
     expect(withTier(mace, 'silver').bonus).toEqual({ attack: 4, miraclePower: 4 })
   })
 
-  it('raises every needed stat by 1 per tier above copper', () => {
+  it('raises every needed stat by 1 per tier above copper, and keeps an item that needs nothing needing nothing', () => {
     expect(withTier(SWORD, 'gold').needs).toEqual({ strength: 6 })
-  })
-
-  it('keeps an item that needs nothing needing nothing', () => {
     expect(withTier({ ...SWORD, needs: {} }, 'ruby').needs).toEqual({})
   })
 

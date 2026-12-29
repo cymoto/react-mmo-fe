@@ -26,15 +26,12 @@ describe('naming the kingdom', () => {
     expect(nameKingdom(game(), '  Avalon ').map.kingdomName).toBe('Avalon')
   })
 
-  it('ignores an empty name and keeps names short', () => {
+  it('ignores an empty name (giving back the very same state) and keeps names short', () => {
+    const g = game()
+    expect(nameKingdom(g, '')).toBe(g)
     expect(nameKingdom(game(), '   ').map.kingdomName).toBeNull()
     expect(nameKingdom(game(), 'x'.repeat(80)).map.kingdomName).toHaveLength(KINGDOM_NAME_MAX)
     expect(KINGDOM_NAME_MAX).toBe(30)
-  })
-
-  it('gives back the very same state when the name is ignored', () => {
-    const g = game()
-    expect(nameKingdom(g, '')).toBe(g)
   })
 })
 
@@ -58,11 +55,8 @@ describe('building in a village', () => {
 })
 
 describe('setting a stockpile', () => {
-  it('sets how much of a resource the village keeps, as a whole number', () => {
+  it('sets how much of a resource the village keeps, as a whole number, never below 0 (something that isn’t a number counts as 0)', () => {
     expect(setStockpile(game(), 'arrows', 50.7).map.villages[0].stockpile.arrows).toBe(50)
-  })
-
-  it('never goes below 0, and counts something that isn’t a number as 0', () => {
     expect(setStockpile(game(), 'arrows', -5).map.villages[0].stockpile.arrows).toBe(0)
     expect(setStockpile(game(), 'arrows', NaN).map.villages[0].stockpile.arrows).toBe(0)
   })

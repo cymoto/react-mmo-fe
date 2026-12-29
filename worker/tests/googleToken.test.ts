@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { googleSignInAddress } from '../google'
 import { readJwtPayload, trustedUser } from '../googleToken'
 
 /** A JWT with these claims (the header and signature aren't read, so they're placeholders). */
@@ -13,6 +14,19 @@ const NOW = 1_700_000_000_000
 function goodClaims(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return { iss: 'https://accounts.google.com', aud: 'app', exp: NOW / 1000 + 60, email_verified: true, sub: '123', email: 'player@example.com', ...overrides }
 }
+
+// Signing in with Google: the address that sends the player to Google (google.ts), and reading
+// the token Google sends back (googleToken.ts).
+describe('googleSignInAddress', () => {
+  it("goes to Google's sign-in page, asking only for the email, and carries the state", () => {
+    const address = new URL(googleSignInAddress('app', 'state-1'))
+    expect(address.origin + address.pathname).toBe('https://accounts.google.com/o/oauth2/v2/auth')
+    expect(address.searchParams.get('client_id')).toBe('app')
+    expect(address.searchParams.get('scope')).toBe('openid email')
+    expect(address.searchParams.get('state')).toBe('state-1')
+    expect(address.searchParams.get('redirect_uri')).toBe('https://idle.cycat.dev/api/google/callback')
+  })
+})
 
 describe('readJwtPayload', () => {
   it('decodes the claims, padding and all', () => {
@@ -32,15 +46,15 @@ describe('trustedUser', () => {
     expect(trustedUser(goodClaims({ iss: 'accounts.google.com' }), 'app', NOW)).not.toBeNull()
   })
 
-  it('refuses claims from someone else, for another app, expired, or with an unverified email', () => {
-    expect(trustedUser(goodClaims({ iss: 'https://evil.example' }), 'app', NOW)).toBeNull()
-    expect(trustedUser(goodClaims({ aud: 'other-app' }), 'app', NOW)).toBeNull()
-    expect(trustedUser(goodClaims({ exp: NOW / 1000 - 1 }), 'app', NOW)).toBeNull()
-    expect(trustedUser(goodClaims({ email_verified: false }), 'app', NOW)).toBeNull()
-  })
-
-  it('refuses claims missing who signed in', () => {
-    expect(trustedUser(goodClaims({ sub: undefined }), 'app', NOW)).toBeNull()
-    expect(trustedUser(goodClaims({ email: 42 }), 'app', NOW)).toBeNull()
+  // Claims from someone else, for another app, expired, with an unverified email, or missing who signed in.
+  it.each([
+    ['from someone else', { iss: 'https://evil.example' }],
+    ['for another app', { aud: 'other-app' }],
+    ['expired', { exp: NOW / 1000 - 1 }],
+    ['with an unverified email', { email_verified: false }],
+    ['with no account id', { sub: undefined }],
+    ['with an email that is not text', { email: 42 }],
+  ])('refuses claims %s', (_why, change) => {
+    expect(trustedUser(goodClaims(change), 'app', NOW)).toBeNull()
   })
 })

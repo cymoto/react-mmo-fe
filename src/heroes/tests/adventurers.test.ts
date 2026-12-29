@@ -9,11 +9,8 @@ const pip = makeTestAdventurer({ id: 'a2', name: 'Pip' })
 const roster = [bo, pip]
 
 describe('findAdventurer', () => {
-  it('finds the adventurer with the id', () => {
+  it('finds the adventurer with the id, or undefined when nobody has it', () => {
     expect(findAdventurer(roster, 'a2')).toBe(pip)
-  })
-
-  it('is undefined when nobody has the id', () => {
     expect(findAdventurer(roster, 'a9')).toBeUndefined()
   })
 })
@@ -31,13 +28,9 @@ describe('withoutAdventurer', () => {
 })
 
 describe('replaceAdventurer', () => {
-  it('swaps in the changed copy at the same place in the list', () => {
+  it('swaps in the changed copy at the same place in the list, leaving the old list as it was', () => {
     const levelled = { ...bo, level: 2 }
     expect(replaceAdventurer(roster, levelled)).toEqual([levelled, pip])
-  })
-
-  it('leaves the old list as it was', () => {
-    replaceAdventurer(roster, { ...bo, level: 2 })
     expect(roster[0].level).toBe(1)
   })
 })
@@ -47,11 +40,8 @@ describe('newAdventurer', () => {
   const look: HeroLook = { gender: 'female', skin: 'brown', hair: 'bob', hairColor: 'pink' }
   const fresh = newAdventurer('a7', 'Wren', stats, look)
 
-  it('is level 1 with the given id, name and stats', () => {
+  it('is level 1 with the given id, name and stats, and nothing yet: no experience, points, gear, deity or spells', () => {
     expect(fresh).toMatchObject({ id: 'a7', name: 'Wren', level: 1, stats })
-  })
-
-  it('starts with nothing yet: no experience, points, gear, deity or spells', () => {
     expect(fresh).toMatchObject({ experience: 0, skillPoints: 0, attributePoints: 0, deity: null, blessingsBought: 0, spells: [] })
     expect(fresh.gear).toEqual({ weapon: null, armor: null, amulet: null })
   })

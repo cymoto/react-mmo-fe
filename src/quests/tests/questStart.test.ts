@@ -28,13 +28,9 @@ describe('startQuest', () => {
     expect(['fork', 'wolves']).toContain(quest.event.piece)
   })
 
-  it('takes the quest off the board', () => {
-    const state = readyGame()
-    const started = startWith(state, ['a1', 'a2'], library)
-    expect(started.questOffers.map((o) => o.id)).not.toContain(state.questOffers[0].id)
-  })
-
-  it('hides the last quest’s result', () => {
+  it('takes the quest off the board and hides the last quest’s result', () => {
+    const fresh = readyGame()
+    expect(startWith(fresh, ['a1', 'a2'], library).questOffers.map((o) => o.id)).not.toContain(fresh.questOffers[0].id)
     const state = { ...readyGame(), questResult: { name: 'old', cameHome: true, copper: 1, experience: 1, loot: null, helpedVillage: null, clearedCamp: null, fallenHero: null } }
     expect(startWith(state, ['a1'], library).questResult).toBeNull()
   })
@@ -65,13 +61,10 @@ describe('isValidParty', () => {
     expect(isValidParty(state, ['a2', 'a1'])).toBe(true)
   })
 
-  it('refuses an empty party, someone twice, or someone who isn’t hired', () => {
+  it('refuses an empty party, someone twice, someone who isn’t hired, or a party bigger than MAX_PARTY', () => {
     expect(isValidParty(state, [])).toBe(false)
     expect(isValidParty(state, ['a1', 'a1'])).toBe(false)
     expect(isValidParty(state, ['a1', 'a3'])).toBe(false)
-  })
-
-  it('refuses a party bigger than MAX_PARTY', () => {
     const many = Array.from({ length: MAX_PARTY + 1 }, (_, i) => makeTestAdventurer({ id: `a${i + 1}` }))
     const crowded = gameWith(many, library)
     expect(isValidParty(crowded, many.slice(0, MAX_PARTY).map((a) => a.id))).toBe(true)

@@ -60,25 +60,16 @@ describe('learnSpell', () => {
     expect(firstAdventurer(applyAction(game, learn('firebolt'))).spells).toEqual(['heal', 'firebolt'])
   })
 
-  it('does nothing without the stats', () => {
-    const weak = gameWithAdventurer({}, { copper: 50_000n })
-    expect(applyAction(weak, learn('firebolt'))).toEqual(weak)
-  })
-
-  it('does nothing without the copper', () => {
-    const poor = gameWithAdventurer({ stats: smartStats }, { copper: 10n })
-    expect(applyAction(poor, learn('firebolt'))).toEqual(poor)
-  })
-
-  it('does nothing for a spell they can’t learn yet or an adventurer who isn’t on the roster', () => {
-    const smart = gameWithAdventurer({ stats: smartStats }, { copper: 50_000n })
+  // A lesson that can't happen changes nothing.
+  it.each([
+    ['without the stats', () => gameWithAdventurer({}, { copper: 50_000n }), learn('firebolt')],
+    ['without the copper', () => gameWithAdventurer({ stats: smartStats }, { copper: 10n }), learn('firebolt')],
     // Fireball needs Intelligence 5, so 4 isn't enough.
-    expect(applyAction(smart, learn('fireball'))).toEqual(smart)
-    expect(applyAction(smart, learn('firebolt', 'nobody'))).toEqual(smart)
-  })
-
-  it('does nothing for a spell that does not exist', () => {
-    const smart = gameWithAdventurer({ stats: smartStats }, { copper: 50_000n })
-    expect(applyAction(smart, learn('summon-dragon'))).toEqual(smart)
+    ['for a spell they can’t learn yet', () => gameWithAdventurer({ stats: smartStats }, { copper: 50_000n }), learn('fireball')],
+    ['for an adventurer who isn’t on the roster', () => gameWithAdventurer({ stats: smartStats }, { copper: 50_000n }), learn('firebolt', 'nobody')],
+    ['for a spell that does not exist', () => gameWithAdventurer({ stats: smartStats }, { copper: 50_000n }), learn('summon-dragon')],
+  ])('does nothing %s', (_why, makeGame, action) => {
+    const game = makeGame()
+    expect(applyAction(game, action)).toEqual(game)
   })
 })

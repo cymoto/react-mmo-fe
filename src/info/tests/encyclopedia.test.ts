@@ -56,7 +56,8 @@ describe('infoSections', () => {
     for (const id of [...GEAR_IDS, ...SPELL_IDS, ...Object.keys(ENEMIES)]) expect(ids.filter((other) => other === id)).toHaveLength(1)
   })
 
-  it('says what a weapon does, needs, uses up and costs', () => {
+  it('says what a weapon does, needs (or that it needs nothing), uses up and costs', () => {
+    expect(entry('melee', 'wooden-club').facts).toContain('Needs nothing')
     const mortar = entry('ranged', 'mortar')
     expect(mortar.name).toBe('Mortar')
     expect(mortar.facts).toContain('Needs Wisdom 5')
@@ -74,8 +75,9 @@ describe('infoSections', () => {
     expect(entry('spells', 'haste').facts.join(' ')).not.toContain('Full strength')
   })
 
-  it('says what a miracle costs in Divinity and reverence', () => {
+  it('says what a miracle costs in Divinity and reverence, leaving out the Agility to cast for one that needs none', () => {
     expect(entry('miracles', 'heal').facts).toContain('Costs 3 Divinity and 3 reverence')
+    expect(entry('miracles', 'heal').facts).toContain('Learn with Faith 3')
   })
 
   it('gives an enemy’s numbers, class and how it behaves', () => {
@@ -93,9 +95,6 @@ describe('infoSections', () => {
     expect(facts).toContain("Can't dodge")
   })
 
-  it('gives an enemy’s numbers at challenge rating 1', () => {
-    expect(entry('enemies', 'skeleton').facts[0]).toBe('At CR 1: HP 12 · Attack 3 · Defense 1 · Resistance 0')
-  })
 
   it('explains challenge rating above the enemies, from the config numbers', () => {
     const enemies = infoSections().find((section) => section.id === 'enemies')!
@@ -134,17 +133,10 @@ describe('infoSections details', () => {
     expect(entry('ranged', 'hand-crossbow').name).toBe('Hand crossbow')
   })
 
-  it('says an item with no needs needs nothing', () => {
-    expect(entry('melee', 'wooden-club').facts).toContain('Needs nothing')
-  })
 
-  it('leaves out the Agility to cast for a miracle that needs none', () => {
-    expect(entry('miracles', 'heal').facts).toContain('Learn with Faith 3')
-  })
-
-  it('shows a magic enemy’s magic attack instead of its physical one', () => {
+  it('gives an enemy’s numbers at challenge rating 1, with a magic enemy’s magic attack instead of its physical one', () => {
+    expect(entry('enemies', 'skeleton').facts[0]).toBe('At CR 1: HP 12 · Attack 3 · Defense 1 · Resistance 0')
     expect(entry('enemies', 'ice_wizard').facts[0]).toContain('Magic attack 3')
-    expect(entry('enemies', 'skeleton').facts[0]).toContain('Attack 3')
   })
 
   it('lists the spells an enemy casts', () => {
