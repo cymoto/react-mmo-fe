@@ -61,7 +61,7 @@ To add an event, copy one of the same family in `events.json`, give it an `id` n
 }
 ```
 
-To add a new family (say `goblins`): add it under `families` in `pieces.json`, add it to the villains whose quests should use it under `villainFamilies`, and give its events `"family": "goblins"`. To add a new villain: add the name to `villains` in `events.json`, and give them `villainTags` (each on the `tags` list) and `villainFamilies` in `pieces.json`. In `src/config/enemies.ts`, give them a stat block in `BOSSES`, a minion lineup under one of their tags in `MINIONS_BY_TAG` (or they bring the undead lineup), and a picture in `BOSS_PICTURES` if they shouldn't look like the skeleton lord. The loader reports a boss, villain tag or family it doesn't know.
+To add a new family (say `goblins`): add it under `families` in `pieces.json`, add it to the villains whose quests should use it under `villainFamilies`, and give its events `"family": "goblins"`. To add a new villain: add the name to `villains` in `events.json`, and give them `villainTags` (each on the `tags` list) and `villainFamilies` in `pieces.json`. In `src/config/bosses.ts`, give them a stat block in `BOSSES`, a minion lineup under one of their tags in `MINIONS_BY_TAG` (or they bring the undead lineup), and a picture in `BOSS_PICTURES` if they shouldn't look like the skeleton lord. The loader reports a boss, villain tag or family it doesn't know.
 
 The new events for the new bosses reuse older pictures for now (the heralds use the skeleton herald's picture, for example).
 
