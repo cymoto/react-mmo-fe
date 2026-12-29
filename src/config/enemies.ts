@@ -238,9 +238,11 @@ export const ENEMIES: Record<string, EnemyStats> = {
   thrall: enemy('Thrall', { hp: 8, attack: 2, defense: 0, resistance: 0, agility: 0, move: 2, ...behaves('brawler') }),
   // --- Pirates on deck (boarding battles only, see src/battle/boarding/) ---
   // A pirate rifleman: a rifleman (it can't move and shoot) in a gunner's coat. It carries potions
-  // to heal the pirate next to it (an item, see src/items/battleItems.ts). Drawn with the hero layers, like a bandit.
+  // to heal the pirate next to it (an item, see src/items/battleItems.ts). Drawn from its own sheet (enemies/pirate_rifleman.png, see hasDeckSheet in
+  // src/battle/boarding/deckCrew.ts); its outfit is kept for its weapon and for old saves.
   pirate_rifleman: classEnemy('Pirate rifleman', 'rifleman', { weaponArt: 'gear/musket', outfit: { armor: 'pirate-gunner-coat', weapon: 'musket' } }),
   // A pirate deckhand: the crew fight only with wooden clubs (n). Weak and quick, and the club hits back. Numbers are guesses.
+  // Drawn from its own sheet (enemies/pirate_deckhand.png), like the pirate rifleman.
   pirate_deckhand: enemy('Pirate deckhand', { hp: 9, attack: 2, agility: 3, weaponArt: 'gear/wooden-club', counterAttack: true, outfit: { armor: 'pirate-deck-rags', weapon: 'wooden-club' } }),
   // The Pirate Captain (n): a pistol and a sword, and both each turn (see src/battle/boarding/pirateCaptain.ts).
   // Its normal attack is the sword (range 1), so it walks up close; its pistol reaches half a musket's

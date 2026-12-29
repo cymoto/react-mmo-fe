@@ -51,7 +51,7 @@ describe('boarding starts a fight on deck', () => {
     const deck = battle.boarding!.battle
     expect(deck.map.cols).toBe(DECK_SIZE[DEFAULT_SHIP_KIND.enemy])
     const party = deck.units.filter((unit) => unit.side === 'party')
-    expect(party.map((unit) => unit.kind)).toEqual([DEFAULT_CAPTAIN_KIND, ...Array(6).fill('rifleman')])
+    expect(party.map((unit) => unit.kind)).toEqual([DEFAULT_CAPTAIN_KIND, ...Array(6).fill('navy_rifleman')])
     const pirates = deck.units.filter((unit) => unit.side === 'enemy')
     expect(pirates.filter((unit) => unit.kind === 'pirate_rifleman')).toHaveLength(4)
     expect(pirates.filter((unit) => unit.kind === 'pirate_deckhand')).toHaveLength(5)

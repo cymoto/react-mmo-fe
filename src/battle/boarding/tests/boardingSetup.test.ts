@@ -27,6 +27,8 @@ describe('createBoardingBattle', () => {
     expect(party.map((unit) => unit.id)).toEqual(['captain-p1', 'troop-rifleman-1', 'troop-rifleman-2', 'troop-rifleman-3'])
     expect(party[0].captain).toBe(true)
     expect(party.slice(1).every((unit) => unit.items === undefined && unit.weapon === 'musket')).toBe(true)
+    // In the navy's own colours (their own sprite sheet), not as garrison riflemen.
+    expect(party.slice(1).every((unit) => unit.kind === 'navy_rifleman')).toBe(true)
     expect(party.every((unit) => unit.tile.x < mastColumn(7))).toBe(true)
   })
 
@@ -64,6 +66,12 @@ describe('createBoardingBattle', () => {
 })
 
 describe('counting the people on deck', () => {
+  it('a boarding battle saved before the navy had its own sheets (garrison riflemen, plain sailors) still counts them', () => {
+    const battle = createBoardingBattle({ ...setup, player: { ...setup.player, crew: 2 } })
+    const old = battle.units.map((unit) => (unit.kind === 'navy_rifleman' ? { ...unit, kind: 'rifleman' } : unit.kind === 'navy_sailor' ? { ...unit, kind: 'sailor' } : unit))
+    expect(placedOnDeck({ ...battle, units: old }, 'party')).toEqual({ riflemen: 3, crew: 2 })
+  })
+
   it('counts who went on deck and who fell, riflemen and crew apart, for each side', () => {
     const battle = createBoardingBattle(setup)
     const fallen = battle.units.map((unit) => (unit.id === 'troop-rifleman-2' || unit.id === 'pirate-deckhand-1' ? { ...unit, hp: 0 } : unit))

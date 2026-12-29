@@ -7,8 +7,9 @@
  * - The boarders (the invaders) bring their riflemen and their captain.
  * - The defenders bring their riflemen, their crew and their captain.
  *   (The sea battle decides who brings what; this only puts them on the deck.)
- * - The player's riflemen are garrison riflemen with muskets, their crew are sailors
- *   with wooden clubs, and their captain is the hero who captains the ship (see deckCrew.ts).
+ * - The player's riflemen are navy riflemen (garrison riflemen with muskets, in navy colours), their
+ *   crew are sailors with wooden clubs, and their captain is the hero who captains the ship (see deckCrew.ts).
+ * - Each rifleman and crewman, on both sides, is drawn from a sprite sheet of their own (see hasDeckSheet in deckCrew.ts).
  * - The pirates' riflemen, deckhands (their crew, also with clubs) and the Pirate
  *   Captain, with a pistol and a sword (see pirateCaptain.ts), are enemies.
  * - Every pirate rifleman carries PIRATE_RIFLEMAN_POTIONS potions (items, see src/items/battleItems.ts).
@@ -29,10 +30,9 @@ import { fightSupplies } from '../../config/fights'
 import type { ShipKind } from '../../config/port'
 import { addLog, startingBattle, withResult, type Battle } from '../battleState'
 import { enemyUnit } from '../enemies/enemyUnits'
-import { troopId, troopUnit } from '../garrison/troops'
 import type { Tile } from '../grid'
 import type { BattleUnit, Side } from '../units'
-import { sailorUnit } from './deckCrew'
+import { NAVY_RIFLEMAN_KIND, NAVY_SAILOR_KIND, PIRATE_KINDS, navyRiflemanUnit, sailorUnit } from './deckCrew'
 import { deckMap, deckSideTiles } from './deckMap'
 
 /** How many riflemen and crew one side brings on deck. */
@@ -55,12 +55,12 @@ export interface BoardingSetup {
 /** The id of the Pirate Captain's unit. */
 export const PIRATE_CAPTAIN_ID = 'pirate-captain'
 
-/** The enemy kinds the pirates fight as (src/config/enemies.ts). */
-const PIRATE_KINDS = { captain: 'pirate_captain', rifleman: 'pirate_rifleman', crew: 'pirate_deckhand' } as const
-
-/** The unit kinds that count as riflemen and as crew, on either side (for counting who fell). */
-const RIFLEMAN_KINDS = ['rifleman', PIRATE_KINDS.rifleman]
-const CREW_KINDS = ['sailor', PIRATE_KINDS.crew]
+/**
+ * The unit kinds that count as riflemen and as crew, on either side (for counting who fell).
+ * 'rifleman' and 'sailor' are the player's men in a boarding battle saved before they had sheets of their own.
+ */
+const RIFLEMAN_KINDS: readonly string[] = [NAVY_RIFLEMAN_KIND, 'rifleman', PIRATE_KINDS.rifleman]
+const CREW_KINDS: readonly string[] = [NAVY_SAILOR_KIND, 'sailor', PIRATE_KINDS.crew]
 
 /** The boarding battle on turn 1: both sides on the deck (see the top of this file). */
 export const createBoardingBattle = (setup: BoardingSetup): Battle => {
@@ -84,7 +84,7 @@ const openingLines = (playerBoards: boolean): string[] => {
 /** The player's people, in the order they take their tiles: the captain (if any), the riflemen, the sailors. */
 const playerPeople = (player: BoardingSetup['player']): BattleUnit[] => {
   const captain = player.captain ? [{ ...player.captain, captain: true }] : []
-  const riflemen = numbered(player.riflemen, (n) => troopUnit('rifleman', 1, troopId('rifleman', n), OFF_DECK))
+  const riflemen = numbered(player.riflemen, (n) => navyRiflemanUnit(n, OFF_DECK))
   const sailors = numbered(player.crew, (n) => sailorUnit(`sailor-${n}`, OFF_DECK))
   return [...captain, ...riflemen, ...sailors]
 }
