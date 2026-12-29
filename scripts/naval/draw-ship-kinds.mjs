@@ -1,25 +1,27 @@
 /**
- * Draws one set of pictures per kind of ship (the kinds are in src/config/port.ts):
- * ships/<kind>-up.svg, -down.svg, -left.svg and -right.svg (48 x 48 each).
+ * Draws one side-view picture per kind of ship (the kinds are in src/config/port.ts):
+ * ships/<kind>-side.svg, 48 wide x 72 tall, bow pointing RIGHT.
+ *
+ * The view is 3/4, like the characters: you see the hull's near side (with its cannon ports)
+ * and a thin strip of the deck from a little above. The bottom 48 x 48 is the ship's own tile,
+ * where the hull and its waterline sit; the masts and sails stick up into the top 24 rows,
+ * over the tile above. The battle screen mirrors the picture for a ship facing left.
  *
  * The player's port builds three kinds, drawn with white sails (the battle screen tints by side):
- * - transport: short and wide with a blunt bow, one sail up front and an open deck for riflemen, no cannons.
- * - escort: a slim, pointed warship with two sails and 2 cannons a side.
- * - ship-of-the-line: a big dark warship with a gold stripe, three sails, 4 cannons a side.
- * Pirates sail the other three, with dark wood and black sails that carry a white skull:
- * - skiff: small and sleek, one slanted triangular sail, 1 cannon a side.
- * - skirmisher: medium, two sails, 2 cannons a side.
- * - raider: big, red-striped, three sails, 3 cannons a side.
+ * - transport: short, deep and wide with a blunt bow, one mast up front and an open deck of crates and barrels, no cannons.
+ * - escort: a slim, pointed warship with two masts and a jib, 4 cannon ports.
+ * - ship-of-the-line: a big dark warship with a gold stripe, three masts, two gun decks of 4 ports (8), stern lanterns.
+ * Pirates sail the other three, with dark tarred wood and black sails that carry a white skull:
+ * - skiff: small and low, one slanted triangular (lateen) sail, 2 cannon ports.
+ * - skirmisher: medium, dark red stripe, two masts (the big sail with a skull), 4 cannon ports.
+ * - raider: big, red stripe, three masts (the middle big sail with a skull), 6 cannon ports.
  *
- * Every ship is described by a plan (an object of numbers below) sailing UP, bow at the top,
- * and the shared TurnedPainter turns it for the other three directions.
+ * Every ship is described by a plan (an object of numbers below); the paint functions turn a
+ * plan into pixels.
  */
 import { material } from '../pixel-canvas.mjs'
 import { savePicture } from './naval-canvas.mjs'
-import { TURNS, TurnedPainter } from './turned-painter.mjs'
-
-/** The middle column of the 48 x 48 picture: every ship is drawn around it. */
-const MID = 24
+import { SIDE_WIDTH, SidePainter, flatColour } from './side-painter.mjs'
 
 // ---------------------------------------------------------------------------
 // Colours
@@ -29,16 +31,20 @@ const CANNON = material('#3a3f4b')
 const PORT = '#1b1f2a' // the dark opening a cannon pokes out of
 const MAST = material('#5a3a20')
 const ROPE = '#8c7a5b'
-const CRATE = material('#a8763f')
-const BARREL = material('#8a5a30')
+const CRATE = material('#d2a05a') // pale pine, so the crates stand out from the deck
+const BARREL = material('#7a4628')
+const HOOP = '#4a4f5a' // the iron bands round a barrel
 const GRATE = '#5c3f24' // the cargo hatch's grating
 const LANTERN = '#ffd34d'
 const BONE = '#ece6d6' // the skull painted on pirate sails
 const SKULL_EYE = '#15121e'
+const FOAM = '#eef8fa' // the white water where the hull meets the sea
+const FOAM_SHADE = '#9fd0d8'
 
 /** The player's ships: warm brown wood and white sails. */
 const PLAYER_LOOK = {
   hull: material('#6b4426'),
+  rail: '#9a6c3e', // the top edge of the hull's side, catching the light
   deck: material('#b0814f'),
   quarterdeck: material('#9a6c3e'),
   seam: '#7f5a35',
@@ -48,6 +54,7 @@ const PLAYER_LOOK = {
 /** Pirate ships: near-black tarred wood, a greyer deck and black sails. */
 const PIRATE_LOOK = {
   hull: material('#3a2a22'),
+  rail: '#5e4a38',
   deck: material('#8a7058'),
   quarterdeck: material('#6e5642'),
   seam: '#5e4a38',
@@ -55,172 +62,214 @@ const PIRATE_LOOK = {
 }
 
 // ---------------------------------------------------------------------------
-// The plans, one per kind (all numbers are pixels in the "sailing up" picture)
-// - bow / stern: the rows of the hull's front tip and back end.
-// - beam: half the hull's width (the hull's sides are at MID - beam and MID + beam).
-// - bowLength: how many rows the hull takes to widen from the tip to its full width.
-// - blunt: a rounded, flat-fronted bow (the transport) instead of a pointed one.
-// - sternLength: how many rows the back of the hull takes to narrow.
-// - guns: the rows of the cannons on each side.
-// - sails: each sail's top row, half width and height; skull: true paints the pirates' skull on it.
-// - lateen: a slanted triangular sail (the skiff) in place of square sails.
-// - stripe: a painted band along the hull's sides.
+// The plans, one per kind (all numbers are pixels in the 48 x 72 picture, bow on the right)
+// - stern / bow: the columns of the hull's back end and front tip.
+// - rail: the row of the top edge of the hull's near side, in the middle of the ship.
+// - water: the row where the hull meets the sea (the foam line is drawn there).
+// - deck: how many rows of deck show above the rail (the "from a little above" part of 3/4).
+// - castle: the raised deck at the back: how long it is and how many rows it rises.
+// - bowRise: how many rows the bow's tip rises above the rail.
+// - blunt: a rounded, upright bow (the transport) instead of a raked, pointed one.
+// - bowsprit: the pole sticking forward out of the bow.
+// - stripe: a painted band along the hull's side, as rows below the rail.
+// - gunDecks: each row of cannon ports: how far below the rail and how many ports.
+// - masts: each mast's column and top row, and its square sails (top row, bottom row,
+//   half width; skull: true paints the pirates' skull on it).
+// - jib: a triangular sail from the bowsprit to the front mast.
+// - lateen: the skiff's slanted triangular sail in place of square ones.
 // - cargo: crates, barrels and a hatch on the open deck (the transport).
+// - lanterns: stern lanterns and lit stern windows (the Ship of the Line).
 // ---------------------------------------------------------------------------
 
 const PLANS = {
   transport: {
     look: PLAYER_LOOK,
-    bow: 7, stern: 43, beam: 10, bowLength: 9, blunt: true, sternLength: 6,
-    guns: [],
-    sails: [{ y: 12, half: 12, height: 5 }],
+    stern: 4, bow: 42, rail: 50, water: 63, deck: 5,
+    castle: { length: 6, rise: 2 }, bowRise: 2, blunt: true,
+    gunDecks: [],
+    masts: [{ x: 32, top: 12, sails: [{ top: 14, bottom: 26, half: 7 }, { top: 28, bottom: 43, half: 10 }] }],
     cargo: true,
   },
   escort: {
     look: PLAYER_LOOK,
-    bow: 4, stern: 44, beam: 6, bowLength: 14, sternLength: 7, bowsprit: true,
-    guns: [28, 34],
-    sails: [{ y: 9, half: 8, height: 5 }, { y: 18, half: 9, height: 5 }],
+    stern: 3, bow: 43, rail: 50, water: 63, deck: 4,
+    castle: { length: 7, rise: 3 }, bowRise: 3, bowsprit: true,
+    gunDecks: [{ below: 3, ports: 4 }],
+    masts: [
+      { x: 18, top: 4, sails: [{ top: 6, bottom: 20, half: 7 }, { top: 22, bottom: 43, half: 9 }] },
+      { x: 32, top: 10, sails: [{ top: 12, bottom: 24, half: 6 }, { top: 26, bottom: 43, half: 8 }] },
+    ],
+    jib: true,
   },
   'ship-of-the-line': {
-    look: { ...PLAYER_LOOK, hull: material('#3e2c20') },
-    bow: 3, stern: 47, beam: 10, bowLength: 14, sternLength: 6, bowsprit: true,
-    stripe: material('#d9b44a'),
-    guns: [29, 33, 37, 41],
-    sails: [{ y: 7, half: 10, height: 5 }, { y: 15, half: 13, height: 6 }, { y: 24, half: 12, height: 5 }],
+    look: { ...PLAYER_LOOK, hull: material('#3e2c20'), rail: '#6a4c34' },
+    stern: 1, bow: 43, rail: 45, water: 63, deck: 4,
+    castle: { length: 12, rise: 5 }, bowRise: 4, bowsprit: true,
+    stripe: { colour: material('#d9b44a'), rows: [7, 9] },
+    gunDecks: [{ below: 3, ports: 4 }, { below: 10, ports: 4 }],
+    masts: [
+      { x: 11, top: 10, sails: [{ top: 12, bottom: 22, half: 5 }, { top: 24, bottom: 35, half: 7 }] },
+      { x: 23, top: 0, sails: [{ top: 2, bottom: 12, half: 6 }, { top: 14, bottom: 25, half: 8 }, { top: 27, bottom: 39, half: 10 }] },
+      { x: 34, top: 4, sails: [{ top: 6, bottom: 16, half: 6 }, { top: 18, bottom: 28, half: 8 }, { top: 30, bottom: 39, half: 9 }] },
+    ],
+    jib: true,
     lanterns: true,
   },
   skiff: {
     look: PIRATE_LOOK,
-    bow: 10, stern: 39, beam: 4, bowLength: 11, sternLength: 5, bowsprit: true,
-    guns: [30],
-    lateen: true,
+    stern: 9, bow: 41, rail: 54, water: 63, deck: 3,
+    castle: { length: 5, rise: 2 }, bowRise: 2, bowsprit: true,
+    gunDecks: [{ below: 3, ports: 2 }],
+    masts: [],
+    lateen: { mastX: 25, aft: [13, 14], fore: [39, 48], clew: [15, 49] },
   },
   skirmisher: {
     look: PIRATE_LOOK,
-    bow: 5, stern: 43, beam: 6, bowLength: 14, sternLength: 7, bowsprit: true,
-    stripe: material('#7a2424'),
-    guns: [30, 36],
-    sails: [{ y: 8, half: 7, height: 5 }, { y: 17, half: 10, height: 7, skull: true }],
+    stern: 4, bow: 42, rail: 51, water: 63, deck: 4,
+    castle: { length: 7, rise: 3 }, bowRise: 3, bowsprit: true,
+    stripe: { colour: material('#7a2424'), rows: [1, 3] },
+    gunDecks: [{ below: 4, ports: 4 }],
+    masts: [
+      { x: 18, top: 4, sails: [{ top: 6, bottom: 18, half: 7 }, { top: 20, bottom: 44, half: 10, skull: true }] },
+      { x: 32, top: 10, sails: [{ top: 12, bottom: 24, half: 6 }, { top: 26, bottom: 44, half: 8 }] },
+    ],
   },
   raider: {
     look: PIRATE_LOOK,
-    bow: 2, stern: 46, beam: 8, bowLength: 16, sternLength: 7, bowsprit: true,
-    stripe: material('#9b2c2c'),
-    guns: [30, 34, 38],
-    sails: [{ y: 6, half: 8, height: 5 }, { y: 14, half: 12, height: 7, skull: true }, { y: 24, half: 10, height: 5 }],
+    stern: 2, bow: 43, rail: 48, water: 63, deck: 4,
+    castle: { length: 9, rise: 4 }, bowRise: 3, bowsprit: true,
+    stripe: { colour: material('#9b2c2c'), rows: [1, 3] },
+    gunDecks: [{ below: 4, ports: 6 }],
+    masts: [
+      { x: 11, top: 12, sails: [{ top: 14, bottom: 24, half: 5 }, { top: 26, bottom: 38, half: 7 }] },
+      { x: 23, top: 0, sails: [{ top: 2, bottom: 14, half: 7 }, { top: 16, bottom: 42, half: 10, skull: true }] },
+      { x: 35, top: 6, sails: [{ top: 8, bottom: 19, half: 6 }, { top: 21, bottom: 42, half: 8 }] },
+    ],
   },
 }
 
 // ---------------------------------------------------------------------------
-// The hull's outline
+// Where the parts of a plan are
 // ---------------------------------------------------------------------------
 
-/**
- * The corner points of a hull outline `inset` pixels inside the plan's outer edge:
- * the bow at the top widening to the full beam, straight sides, then a rounded stern.
- */
-function hullPoints(plan, inset) {
-  const half = plan.beam - inset
-  const top = plan.bow + inset * (plan.blunt ? 1 : 2)
-  const bottom = plan.stern - inset
-  const full = plan.bow + plan.bowLength
-  const sideEnd = plan.stern - plan.sternLength
-  const right = [
-    ...bowPoints(plan, half, top, full),
-    [MID + half, sideEnd],
-    [MID + half - 1, bottom - plan.sternLength / 3],
-    [MID + half - Math.min(4, half - 1), bottom],
-  ]
-  // The left side mirrors the right side, walked back from the stern to the bow.
-  const left = right.map(([x, y]) => [2 * MID - x, y]).reverse()
-  return [...right, ...left]
+/** The column where the raised deck at the back ends. */
+function castleEnd(plan) {
+  return plan.stern + plan.castle.length
 }
 
-/** The right half of the bow: a sharp point, or a blunt rounded front for the transport. */
-function bowPoints(plan, half, top, full) {
-  const length = full - top
-  if (plan.blunt) {
-    return [[MID, top], [MID + half * 0.45, top], [MID + half * 0.8, top + length * 0.35], [MID + half, full]]
-  }
-  return [[MID, top], [MID + half * 0.5, top + length * 0.25], [MID + half * 0.875, top + length * 0.625], [MID + half, full]]
+/** The row of the raised back deck's top edge. */
+function castleTop(plan) {
+  return plan.rail - plan.castle.rise
+}
+
+/** The row of the deck's far edge (the top of the strip of deck we see over the near rail). */
+function deckTop(plan) {
+  return plan.rail - plan.deck
+}
+
+/** The row a mast stands on: the middle of the strip of deck. */
+function mastFoot(plan) {
+  return plan.rail - Math.floor(plan.deck / 2)
+}
+
+/**
+ * The corner points of the hull's near side, walked clockwise from the top of the stern:
+ * along the raised back deck, down to the main rail, up to the bow's tip, down the bow
+ * (the stem) to the waterline, back along the waterline, and up the stern.
+ */
+function hullSidePoints(plan) {
+  const { stern, bow, rail, water } = plan
+  const back = castleEnd(plan)
+  const top = castleTop(plan)
+  const stem = plan.blunt
+    ? [[bow, rail + 3], [bow - 2, water - 3], [bow - 5, water]]
+    : [[bow - 2, rail + 2], [bow - 5, water - 3], [bow - 8, water]]
+  return [[stern, top], [back, top], [back, rail], [bow - 6, rail], [bow, rail - plan.bowRise], ...stem, [stern + 4, water], [stern + 1, water - 4]]
+}
+
+/** The columns of a row of cannon ports, spread evenly between the back deck and the bow. */
+function portColumns(plan, ports) {
+  const first = castleEnd(plan) + 1
+  const last = plan.bow - 13
+  if (ports === 1) return [Math.round((first + last) / 2)]
+  return Array.from({ length: ports }, (_, i) => Math.round(first + ((last - first) * i) / (ports - 1)))
 }
 
 // ---------------------------------------------------------------------------
 // The parts of a ship
 // ---------------------------------------------------------------------------
 
-/** The wooden hull, a painted stripe if the plan has one, and the bowsprit pole out the front. */
-function paintHull(p, plan) {
-  if (plan.bowsprit) p.box(MID - 1, plan.bow - 3, MID + 1, plan.bow + 3, MAST, { edge: false })
-  p.shape(hullPoints(plan, 0), plan.look.hull)
+/** The strip of planked deck we see over the near rail, the far rail behind it, and the raised back deck. */
+function paintDecks(p, plan) {
+  const { rail, bow, look } = plan
+  const back = castleEnd(plan)
+  const top = deckTop(plan)
+  p.shape([[back, top], [bow - 8, top], [bow - 1, rail - plan.bowRise], [bow - 6, rail + 1], [back, rail + 1]], look.deck, { edge: false })
+  for (let y = top + 2; y < rail; y += 2) p.flat(back + 1, y, bow - 8, y + 1, look.seam) // seams between the planks
+  p.flat(back, top, bow - 8, top + 1, look.hull.shade) // the far rail
+  const raised = castleTop(plan)
+  p.box(plan.stern + 1, raised - plan.deck + 1, back + 1, raised + 1, look.quarterdeck, { edge: false })
+  p.flat(plan.stern + 1, raised - plan.deck + 1, back + 1, raised - plan.deck + 2, look.hull.shade)
+}
+
+/** The bowsprit: a pole leaning up and forward out of the bow. */
+function paintBowsprit(p, plan) {
+  const tip = plan.rail - plan.bowRise
+  p.line([plan.bow - 4, tip + 1], [SIDE_WIDTH - 1, tip - 5], 2, MAST, { edge: false })
+}
+
+/** The hull's near side: shaded wood with plank seams, the rail along its top and a painted stripe if the plan has one. */
+function paintHullSide(p, plan) {
+  const { hull } = plan.look
+  p.shape(hullSidePoints(plan), hull)
+  const seam = { base: hull.shade, light: hull.base, shade: hull.shade, edge: hull.edge }
+  for (let y = plan.rail + 3; y < plan.water - 1; y += 3) p.recolorRows(y, y + 1, hull, seam)
+  p.flat(castleEnd(plan), plan.rail, plan.bow - 6, plan.rail + 1, plan.look.rail)
+  p.flat(plan.stern + 1, castleTop(plan), castleEnd(plan) + 1, castleTop(plan) + 1, plan.look.rail)
   if (plan.stripe) {
-    p.shape(hullPoints(plan, 1), plan.stripe, { edge: false, flat: true })
-    p.shape(hullPoints(plan, 2), plan.look.hull, { edge: false })
+    const [from, to] = plan.stripe.rows
+    p.recolorRows(plan.rail + from, plan.rail + to, hull, plan.stripe.colour)
   }
 }
 
-/** The planked deck inside the hull, with seams between the planks. */
-function paintDeck(p, plan) {
-  const inset = plan.stripe ? 3 : 2
-  p.shape(hullPoints(plan, inset), plan.look.deck, { edge: false })
-  const half = plan.beam - inset
-  for (let x = MID - half + 2; x < MID + half - 1; x += 2) p.flat(x, plan.bow + plan.bowLength, x + 1, plan.stern - plan.sternLength, plan.look.seam)
+/** One cannon port: a dark square opening with the round muzzle of a cannon poking out at us. */
+function paintPort(p, plan, x, y) {
+  p.flat(x - 1, y - 1, x + 3, y, plan.look.hull.shade) // the port's lid, swung up
+  p.flat(x - 1, y, x + 3, y + 3, PORT)
+  p.flat(x, y + 1, x + 2, y + 3, CANNON.base)
+  p.flat(x, y + 1, x + 1, y + 2, CANNON.light)
 }
 
-/** The raised deck at the back with its rail, where the captain stands. */
-function paintQuarterdeck(p, plan) {
-  const inset = plan.stripe ? 3 : 2
-  const half = plan.beam - inset
-  const top = plan.stern - plan.sternLength - 2
-  const bottom = plan.stern - inset
-  p.shape([[MID - half, top], [MID + half, top], [MID + half, bottom - 3], [MID + half - 1, bottom], [MID - half + 1, bottom], [MID - half, bottom - 3]], plan.look.quarterdeck)
-  p.flat(MID - half + 1, top + 1, MID + half - 1, top + 2, plan.look.quarterdeck.light)
-  // The big ship's stern lanterns: two gold lights at the back.
-  if (plan.lanterns) {
-    p.flat(MID - 3, bottom - 1, MID - 2, bottom, LANTERN)
-    p.flat(MID + 2, bottom - 1, MID + 3, bottom, LANTERN)
+/** Every row of cannon ports along the hull's side. */
+function paintPorts(p, plan) {
+  for (const { below, ports } of plan.gunDecks) {
+    for (const x of portColumns(plan, ports)) paintPort(p, plan, x, plan.rail + below)
   }
 }
 
-/** One cannon a side on each of the plan's gun rows, poking out of its port. */
-function paintCannons(p, plan) {
-  const left = MID - plan.beam
-  const right = MID + plan.beam
-  for (const y of plan.guns) {
-    p.flat(left, y, left + 1, y + 2, PORT)
-    p.flat(right - 1, y, right, y + 2, PORT)
-    p.box(left - 3, y, left, y + 2, CANNON, { edge: false })
-    p.box(right, y, right + 3, y + 2, CANNON, { edge: false })
-  }
-}
-
-/** The transport's open deck: a cargo hatch in the middle, crates up front and barrels at the back. */
-function paintCargo(p, plan) {
-  p.box(MID - 3, 24, MID + 3, 30, CRATE)
-  for (let y = 25; y < 29; y += 2) p.flat(MID - 2, y, MID + 2, y + 1, GRATE)
-  for (const [x, y] of [[MID - 7, 19], [MID + 4, 19]]) p.box(x, y, x + 3, y + 3, CRATE)
-  for (const x of [MID - 7, MID + 4]) p.box(x, 33, x + 3, 36, BARREL)
+/** A mast: a pole from the deck up to its top. */
+function paintMast(p, plan, mast) {
+  p.box(mast.x - 1, mast.top, mast.x + 1, mastFoot(plan), MAST, { edge: false })
 }
 
 /**
- * A square sail seen from above: a thick band across the ship. The wind fills it from
- * behind, so its front edge bulges toward the bow. A pirate sail carries a skull.
+ * A square sail hanging from its yard (the pole across the mast). The wind blows from
+ * behind, so the sail bellies out toward the bow: its front edge bulges forward.
+ * A pirate sail can carry a skull.
  */
-function paintSail(p, plan, { y, half, height, skull }) {
-  const left = MID - half
-  const right = MID + half
-  const bottom = y + height
-  p.flat(left - 1, bottom - 1, right + 1, bottom, ROPE) // the yard (pole) the sail hangs from
+function paintSquareSail(p, plan, x, { top, bottom, half, skull }) {
+  const height = bottom - top
+  const left = x - half
+  const right = x + half
   p.shape(
-    [[left, bottom - 1], [left + 1, y + 2], [left + 4, y + 1], [MID, y], [right - 4, y + 1], [right - 1, y + 2], [right, bottom - 1], [right - 1, bottom], [left + 1, bottom]],
+    [[left, top + 1], [right, top + 1], [right + 2, top + height * 0.35], [right + 2, top + height * 0.7], [right, bottom], [left + 1, bottom], [left, top + height * 0.6]],
     plan.look.sail,
   )
-  if (skull) paintSkull(p, MID - 2, y + 1)
-  else p.box(MID - 1, y + 2, MID + 1, y + 4, MAST) // the mast's top poking through the sail
+  p.flat(left - 1, top, right + 2, top + 1, ROPE) // the yard
+  if (skull) paintSkull(p, x - 2, top + Math.floor(height / 2) - 2)
 }
 
-/** A white skull five pixels across, its top toward the bow: round head, dark eyes, teeth. */
+/** A white skull five pixels across: round head, dark eyes, teeth. */
 function paintSkull(p, x, y) {
   const SKULL = ['.###.', '#####', '#.#.#', '#####', '.#.#.']
   SKULL.forEach((row, dy) => {
@@ -231,34 +280,94 @@ function paintSkull(p, x, y) {
   })
 }
 
-/**
- * The skiff's slanted triangular (lateen) sail: a long yard running from the front of the
- * port side back across to starboard, with the black sail bellied out behind it and a skull.
- */
-function paintLateenSail(p, plan) {
-  p.shape([[17, 15], [32, 24], [31, 26], [19, 31], [17, 28]], plan.look.sail)
-  p.shape([[16, 14], [18, 14], [33, 23], [32, 25]], { base: ROPE, light: ROPE, shade: ROPE, edge: ROPE }, { edge: false, flat: true })
-  p.box(MID - 1, 21, MID + 1, 23, MAST)
-  paintSkull(p, 19, 22)
+/** A small pennant flying forward from the top of the tallest mast. */
+function paintPennant(p, plan, mast) {
+  p.shape([[mast.x + 1, mast.top], [mast.x + 7, mast.top + 1], [mast.x + 1, mast.top + 3]], plan.look.sail)
 }
 
-/** One kind of ship sailing one way, outlined. */
-function paintShip(plan, direction) {
-  const p = new TurnedPainter(direction)
-  paintHull(p, plan)
-  paintDeck(p, plan)
-  paintQuarterdeck(p, plan)
+/** The jib: a triangular sail stretched from the bowsprit's tip back to the front mast. */
+function paintJib(p, plan) {
+  const fore = plan.masts[plan.masts.length - 1]
+  const tip = plan.rail - plan.bowRise - 5
+  p.shape([[SIDE_WIDTH - 2, tip], [fore.x + 2, fore.top + 3], [fore.x + 3, deckTop(plan) - 2]], plan.look.sail)
+}
+
+/**
+ * The skiff's lateen sail: a long slanted yard, high at the back and low at the front,
+ * with the black triangular sail hanging under it, held up by a short mast, and a skull.
+ */
+function paintLateenSail(p, plan) {
+  const { mastX, aft, fore, clew } = plan.lateen
+  // Where the mast meets the yard: the yard's height at the mast's column.
+  const meet = Math.round(aft[1] + ((fore[1] - aft[1]) * (mastX - aft[0])) / (fore[0] - aft[0]))
+  p.box(mastX - 1, meet - 2, mastX + 1, mastFoot(plan), MAST, { edge: false })
+  p.shape([aft, fore, clew], plan.look.sail)
+  p.line(aft, fore, 1.5, flatColour(ROPE), { edge: false, flat: true })
+  paintSkull(p, Math.round((aft[0] + fore[0] + clew[0]) / 3) - 4, Math.round((aft[1] + fore[1] + clew[1]) / 3) - 1)
+}
+
+/** The transport's open deck: crates stacked at the back, barrels in the middle and a cargo hatch up front. */
+function paintCargo(p, plan) {
+  const floor = plan.rail + 1 // they stand on the deck, their bottoms hidden behind the near rail
+  const back = castleEnd(plan)
+  paintCrate(p, back + 2, floor - 8, 7)
+  paintCrate(p, back + 3, floor - 13, 5)
+  for (const x of [back + 10, back + 15]) paintBarrel(p, x, floor - 7)
+  for (let x = plan.bow - 17; x < plan.bow - 10; x += 2) p.flat(x, deckTop(plan) + 1, x + 1, plan.rail, GRATE)
+}
+
+/** A wooden crate `size` pixels across, its top-left corner at (x, y), with a plank across it. */
+function paintCrate(p, x, y, size) {
+  p.box(x, y, x + size, y + size, CRATE)
+  p.flat(x + 1, y + Math.floor(size / 2), x + size - 1, y + Math.floor(size / 2) + 1, CRATE.shade)
+}
+
+/** A barrel standing up, its top-left corner at (x, y): a rounded body with two iron hoops. */
+function paintBarrel(p, x, y) {
+  p.shape([[x + 1, y], [x + 4, y], [x + 5, y + 2], [x + 5, y + 6], [x + 4, y + 8], [x + 1, y + 8], [x, y + 6], [x, y + 2]], BARREL)
+  p.flat(x + 1, y, x + 4, y + 1, BARREL.light) // the lid catching the light
+  for (const hoop of [y + 2, y + 5]) p.flat(x, hoop, x + 5, hoop + 1, HOOP)
+}
+
+/** Lit stern windows along the raised back deck and a lantern on a post at the very back. */
+function paintLanterns(p, plan) {
+  const top = castleTop(plan)
+  p.box(plan.stern + 1, top - 4, plan.stern + 2, top, MAST, { edge: false })
+  p.flat(plan.stern, top - 6, plan.stern + 3, top - 3, LANTERN)
+  for (let x = plan.stern + 3; x < castleEnd(plan) - 1; x += 3) p.flat(x, top + 2, x + 2, top + 4, LANTERN)
+}
+
+/** The white water along the waterline and the bow wave, drawn over the dark outline there. */
+function paintFoam(p, plan) {
+  const { canvas } = p
+  const tipAtWater = plan.bow - (plan.blunt ? 5 : 8)
+  for (let x = plan.stern + 3; x <= tipAtWater; x++) canvas.set(x, plan.water, x % 3 === 0 ? FOAM_SHADE : FOAM)
+  for (const [dx, dy] of [[1, 0], [2, 0], [3, -1], [3, 1], [4, 1], [5, 1]]) canvas.set(tipAtWater + dx, plan.water + dy, FOAM)
+  for (const dx of [0, 2, 5]) canvas.set(plan.stern + 2 + dx, plan.water + 1, FOAM_SHADE)
+}
+
+/** One kind of ship facing right, outlined, with its foam. Drawn back to front: far things first. */
+function paintShip(plan) {
+  const p = new SidePainter()
+  paintDecks(p, plan)
   if (plan.cargo) paintCargo(p, plan)
-  paintCannons(p, plan)
-  for (const sail of plan.sails ?? []) paintSail(p, plan, sail)
+  for (const mast of plan.masts) paintMast(p, plan, mast)
+  for (const mast of plan.masts) {
+    for (const sail of mast.sails) paintSquareSail(p, plan, mast.x, sail)
+  }
+  if (plan.masts.length > 0) paintPennant(p, plan, plan.masts.reduce((tallest, mast) => (mast.top < tallest.top ? mast : tallest)))
   if (plan.lateen) paintLateenSail(p, plan)
+  if (plan.bowsprit) paintBowsprit(p, plan)
+  if (plan.jib) paintJib(p, plan)
+  paintHullSide(p, plan)
+  paintPorts(p, plan)
+  if (plan.lanterns) paintLanterns(p, plan)
   p.canvas.outline()
+  paintFoam(p, plan)
   return p.canvas
 }
 
-/** Draws every kind of ship facing every way into public/art/naval/ships/. */
+/** Draws every kind of ship, facing right, into public/art/naval/ships/<kind>-side.svg. */
 export function drawShipKinds() {
-  for (const [kind, plan] of Object.entries(PLANS)) {
-    for (const direction of Object.keys(TURNS)) savePicture(`ships/${kind}-${direction}`, paintShip(plan, direction))
-  }
+  for (const [kind, plan] of Object.entries(PLANS)) savePicture(`ships/${kind}-side`, paintShip(plan))
 }
