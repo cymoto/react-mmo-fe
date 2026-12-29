@@ -1,6 +1,7 @@
 /**
  * A ship's sailing played back (a sail event): the ship glides over the board along
- * its course, one tile at a time, turning to face each step's way as it goes. While it
+ * its course, one tile at a time, turning to face each step's way as it goes (its side-on
+ * picture flips on a left or right step and keeps its side on an up or down step). While it
  * glides, the board leaves the ship off its tiles (see shipsAsShown.ts), so it's only
  * drawn here. Clicking skips to the end.
  *
@@ -13,6 +14,7 @@ import type { CSSProperties } from 'react'
 import { SAIL_MS_PER_TILE } from '../../../config/naval'
 import type { SailEvent } from '../../../naval/events'
 import { findShip, type NavalBattle } from '../../../naval/navalBattle'
+import { shownSideOf } from '../../../naval/shownSide'
 import { ShipOnBoard } from '../board/SeaBoard'
 import { glideMs, glidePose, type GlidePose } from './glidePath'
 import { useDoneAfter, useElapsed, useNavalTime } from './useNavalClock'
@@ -26,11 +28,12 @@ export function ShipGlide({ event, battle, onDone }: { event: SailEvent; battle:
   const elapsed = useElapsed()
   useDoneAfter(glideMs(event, msPerTile), onDone)
   if (!ship) return null
-  const pose = glidePose(event, elapsed, msPerTile)
+  // A sail recorded before ships were drawn side-on has no starting side: use the ship's own.
+  const pose = glidePose({ ...event, startSide: event.startSide ?? shownSideOf(ship) }, elapsed, msPerTile)
   return (
     <div className="naval-glide-layer" onPointerDown={onDone} aria-label={`${ship.name} sails`}>
       <span className="naval-glide" style={placeOnBoard(battle, pose)}>
-        <ShipOnBoard battle={battle} ship={{ ...ship, facing: pose.facing }} />
+        <ShipOnBoard battle={battle} ship={{ ...ship, facing: pose.facing, shownSide: pose.shownSide }} />
       </span>
     </div>
   )

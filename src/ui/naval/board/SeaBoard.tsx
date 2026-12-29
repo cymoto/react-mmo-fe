@@ -4,8 +4,11 @@
  * Each tile is a button (so it can be clicked or picked with the keyboard).
  * Highlights: teal tiles are where the picked ship can sail, red outlines are
  * targets for the order being aimed, and a faint orange band shows where a
- * broadside reaches. Ships are drawn with the picture for their facing and a
- * small flag in their side's colour (teal for yours, red for the enemy's).
+ * broadside reaches. Ships are drawn side-on (a 3/4 view, like the characters),
+ * mirrored when they show their left side, with a small flag in their side's
+ * colour (teal for yours, red for the enemy's). A ship's hull sits in its tile and
+ * its masts and sails stick up over the tile above. The tiles are drawn row by row,
+ * top to bottom, so a lower ship's masts cover the tile behind it.
  * Each ship is drawn with its kind's own picture (a Transport, an Escort, a
  * pirate Raider...). At a port raid the far-left column is the port's beach
  * wall: stone wall tiles, with the wall cannons standing on some of them, and a
@@ -53,7 +56,8 @@ export function SeaBoard({ battle, selectedId, reachable, targets, band, arrow, 
   const reachableKeys = new Set(reachable.map(tileKey))
   return (
     // The outer box scrolls sideways when the board is wider than the screen (see naval.css).
-    <div className="naval-board-scroll">
+    // --sea-cols is set on the outer box too, so it can leave room over the top row for its ships' masts (see naval.css).
+    <div className="naval-board-scroll" style={{ '--sea-cols': sea.cols } as CSSProperties}>
       <div className="naval-board" style={{ '--sea-cols': sea.cols } as CSSProperties}>
         {tiles.map((tile) => {
           const ship = shipAt(battle, tile)
@@ -97,21 +101,29 @@ export function SeaBoard({ battle, selectedId, reachable, targets, band, arrow, 
 }
 
 /**
- * A ship's picture (its kind's, for its facing), its side's flag, and a thin hull bar. Your ships
+ * A ship's picture (its kind's side-on picture, mirrored to show its left side, standing 1.5 tiles
+ * tall so its masts rise over the tile above), its side's flag, and a thin hull bar (those two stay
+ * on its own tile). Your ships
  * with nothing left to do are dimmed. A wall cannon gets no flag: it's always yours, on the wall.
  * The sailing playback (playback/ShipGlide.tsx) draws a gliding ship with this too.
  */
 export function ShipOnBoard({ battle, ship }: { battle: NavalBattle; ship: Ship }) {
   const spent = ship.side === 'player' && !hasAnythingLeft(shipOptions(battle, ship))
+  const picture = shipPicture(ship)
   return (
     <span className={classNames('naval-ship', `naval-ship-${ship.side}`, spent && 'naval-ship-spent')} data-testid="sea-ship" data-side={ship.side}>
-      <NavalArt src={shipPicture(ship)} className="naval-ship-art" fallback={`naval-ship-box naval-facing-${ship.facing}`} />
+      <NavalArt src={picture.src} className={shipArtClass(ship, picture.mirrored)} fallback={`naval-ship-box naval-facing-${ship.facing}`} />
       {!isWallCannon(ship) && <span className="naval-flag" />}
       <span className="naval-hull-bar">
         <span style={{ width: `${(ship.hull / ship.maxHull) * 100}%` }} />
       </span>
     </span>
   )
+}
+
+/** The picture's CSS classes: a ship is drawn tall (masts over the tile above) and mirrored when it shows its left side; a wall cannon fits its tile. */
+function shipArtClass(ship: Ship, mirrored: boolean): string {
+  return classNames('naval-ship-art', !isWallCannon(ship) && 'naval-ship-tall', mirrored && 'naval-ship-mirrored')
 }
 
 function tileLabel(tile: Tile, ship: Ship | undefined, rock: boolean, beach: boolean): string {

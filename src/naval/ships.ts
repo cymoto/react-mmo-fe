@@ -20,6 +20,7 @@ import type { BattleUnit } from '../battle/units'
 import { SAILORS_TO_SAIL } from '../config/port'
 import type { Facing } from './facing'
 import { kindOf, statsOf, type NavalUnitKind } from './shipKinds'
+import type { ShownSide } from './shownSide'
 
 /** Which side a ship fights for. A ship taken by boarding switches sides. */
 export type NavalSide = 'player' | 'enemy'
@@ -39,6 +40,12 @@ export interface Ship {
   tile: Tile
   /** The way it last sailed. It only changes when the ship moves. */
   facing: Facing
+  /**
+   * The side its picture shows (left or right): the way of its last left or right step,
+   * kept while it sails up or down (see shownSide.ts). It's only the look; the cannons go by
+   * facing. Missing (a battle saved before ships were drawn side-on): see shownSideOf.
+   */
+  shownSide?: ShownSide
   hull: number
   maxHull: number
   /** Sailors: SAILORS_TO_SAIL of them sail the ship, the rest work the cannons. */
@@ -80,6 +87,8 @@ export interface SailStart {
   tile: Tile
   facing: Facing
   movesUsed: number
+  /** The side its picture showed then. Missing (an older save): it keeps the side it shows now. */
+  shownSide?: ShownSide
 }
 
 /** What a new ship needs; everything else starts fresh (full hull, nothing done). */

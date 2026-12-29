@@ -13,8 +13,23 @@ const sail: SailEvent = {
     { x: 7, y: 4 },
   ],
   startFacing: 'right',
+  startSide: 'left',
 }
 const msPerTile = 100
+
+/** Left one tile, then down two: the picture turns left, then keeps showing that side going down. */
+const leftThenDown: SailEvent = {
+  kind: 'sail',
+  shipId: 'p1',
+  path: [
+    { x: 5, y: 5 },
+    { x: 4, y: 5 },
+    { x: 4, y: 6 },
+    { x: 4, y: 7 },
+  ],
+  startFacing: 'up',
+  startSide: 'right',
+}
 
 describe('a ship gliding along its course', () => {
   it('takes the time per tile for every step', () => {
@@ -22,23 +37,34 @@ describe('a ship gliding along its course', () => {
   })
 
   it('starts on its own tile, facing its first step', () => {
-    expect(glidePose(sail, 0, msPerTile)).toEqual({ x: 5, y: 5, facing: 'right' })
+    expect(glidePose(sail, 0, msPerTile)).toEqual({ x: 5, y: 5, facing: 'right', shownSide: 'right' })
   })
 
   it('is part way between two tiles part way through a step', () => {
-    expect(glidePose(sail, 150, msPerTile)).toEqual({ x: 6.5, y: 5, facing: 'right' })
+    expect(glidePose(sail, 150, msPerTile)).toEqual({ x: 6.5, y: 5, facing: 'right', shownSide: 'right' })
   })
 
   it('turns to face the way of the step it is on', () => {
-    expect(glidePose(sail, 250, msPerTile)).toEqual({ x: 7, y: 4.5, facing: 'up' })
+    expect(glidePose(sail, 250, msPerTile)).toEqual({ x: 7, y: 4.5, facing: 'up', shownSide: 'right' })
   })
 
   it('stops on the last tile, facing its last step, once the time is up', () => {
-    expect(glidePose(sail, 999, msPerTile)).toEqual({ x: 7, y: 4, facing: 'up' })
+    expect(glidePose(sail, 999, msPerTile)).toEqual({ x: 7, y: 4, facing: 'up', shownSide: 'right' })
   })
 
   it('jumps straight to the end when there is no time to glide (reduced motion)', () => {
     expect(glideMs(sail, 0)).toBe(0)
-    expect(glidePose(sail, 0, 0)).toEqual({ x: 7, y: 4, facing: 'up' })
+    expect(glidePose(sail, 0, 0)).toEqual({ x: 7, y: 4, facing: 'up', shownSide: 'right' })
+  })
+
+  it('turns its picture on a left or right step, and keeps the side it showed on up and down steps', () => {
+    expect(glidePose(leftThenDown, 50, msPerTile)).toMatchObject({ facing: 'left', shownSide: 'left' })
+    expect(glidePose(leftThenDown, 150, msPerTile)).toMatchObject({ facing: 'down', shownSide: 'left' })
+    expect(glidePose(leftThenDown, 999, msPerTile)).toMatchObject({ facing: 'down', shownSide: 'left' })
+  })
+
+  it('keeps the side it showed before it set off on a course of only up and down steps', () => {
+    const upOnly: SailEvent = { ...leftThenDown, path: [{ x: 5, y: 5 }, { x: 5, y: 4 }], startSide: 'left' }
+    expect(glidePose(upOnly, 50, msPerTile)).toMatchObject({ facing: 'up', shownSide: 'left' })
   })
 })

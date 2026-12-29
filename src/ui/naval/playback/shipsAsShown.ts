@@ -3,7 +3,8 @@
  * play back. The rules have already moved every ship to where it ends up, but the
  * screen plays the sailing back one leg at a time, so:
  * - the ship gliding right now is left off the board (ShipGlide.tsx draws it moving),
- * - a ship with a leg still to play is drawn where that leg starts, facing the way it faced then,
+ * - a ship with a leg still to play is drawn where that leg starts, facing the way it faced then
+ *   (and showing the side its picture showed then),
  * - every other ship is drawn where the rules put it.
  * A plain function, so it's tested without drawing anything.
  */
@@ -22,7 +23,9 @@ export function battleAsShown(battle: NavalBattle, playing: NavalEvent[]): Naval
 /** The ship where its next leg still to play starts (and facing the way it faced then), or as it is if it has none. */
 function beforeNextSail(ship: Ship, playing: NavalEvent[]): Ship {
   const next = playing.find((event): event is SailEvent => isSail(event) && event.shipId === ship.id)
-  return next ? { ...ship, tile: next.path[0], facing: next.startFacing } : ship
+  if (!next) return ship
+  // An older sail with no starting side keeps the ship's own side.
+  return { ...ship, tile: next.path[0], facing: next.startFacing, shownSide: next.startSide ?? ship.shownSide }
 }
 
 function isSail(event: NavalEvent | undefined): event is SailEvent {

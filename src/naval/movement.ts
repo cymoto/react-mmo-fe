@@ -31,6 +31,7 @@ import { directionBetween, FACINGS, oppositeOf, stepToward, type Facing } from '
 import { canStillAct, findShip, shipAt, withEvent, withLog, withShip, type NavalBattle } from './navalBattle'
 import { isOpenWater } from './sea'
 import { movesLeft, type Ship } from './ships'
+import { shownSideAfter, shownSideOf } from './shownSide'
 
 /**
  * One place a ship can end its move: the tile, the way it faces there, how many
@@ -187,7 +188,10 @@ export function moveShip(battle: NavalBattle, shipId: string, path: Tile[]): Nav
   const tile = path[path.length - 1]
   const facing = facingOfPath(ship, path)
   const movesUsed = (ship.movesUsed ?? 0) + path.length - 1
-  const moved = withShip(battle, { ...ship, tile, facing, movesUsed })
-  const sailed = withEvent(moved, { kind: 'sail', shipId, path, startFacing: ship.facing })
+  // Its picture turns to the way of its last left or right step (up and down keep the side it showed).
+  const startSide = shownSideOf(ship)
+  const shownSide = shownSideAfter(startSide, path)
+  const moved = withShip(battle, { ...ship, tile, facing, shownSide, movesUsed })
+  const sailed = withEvent(moved, { kind: 'sail', shipId, path, startFacing: ship.facing, startSide })
   return withLog(sailed, `${ship.name} sails to ${tile.x + 1},${tile.y + 1}, facing ${facing}.`)
 }

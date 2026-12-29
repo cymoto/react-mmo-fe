@@ -70,10 +70,10 @@ function FigurePicture({ unit }: { unit: BattleUnit }) {
   )
 }
 
-/** A ship kind's picture sailing right (player ships face the pirates that way), or the wall cannon's. */
+/** A ship kind's side-on picture sailing right (player ships face the pirates that way), or the wall cannon's. */
 function ShipEntryPicture({ id }: { id: string }) {
   const kind = shipKindOfEntry(id)
-  return <img className="item-art info-ship-art" src={shipKindArt(kind ?? 'wall-cannon', 'right')} alt="" />
+  return <img className="item-art info-ship-art" src={shipKindArt(kind ?? 'wall-cannon')} alt="" />
 }
 
 /** A garrison troop standing in its gear, found from its entry's id (like "troop-guard"). */

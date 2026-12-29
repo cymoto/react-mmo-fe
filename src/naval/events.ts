@@ -8,6 +8,7 @@
 import type { Tile } from '../battle/grid'
 import type { Facing } from './facing'
 import type { Broadside, NavalSide } from './ships'
+import type { ShownSide } from './shownSide'
 
 /**
  * A ship sailed: the screen glides it along the path one tile at a time, turning to face
@@ -20,6 +21,8 @@ export interface SailEvent {
   path: Tile[]
   /** The way the ship faced before it set off, so the screen can draw it there until its glide starts. */
   startFacing: Facing
+  /** The side its picture showed before it set off (see shownSide.ts). Missing (an older save): the screen works it out from the ship. */
+  startSide?: ShownSide
 }
 
 /** How a volley of musket shots went (see rifles.ts). */

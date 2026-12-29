@@ -11,6 +11,7 @@
  */
 import { findShip, shipAt, withLog, withShip, type NavalBattle } from './navalBattle'
 import type { SailStart, Ship } from './ships'
+import { shownSideOf } from './shownSide'
 
 /** True if the ship has a sail it can take back. */
 export function canUndoSail(ship: Ship): boolean {
@@ -19,7 +20,7 @@ export function canUndoSail(ship: Ship): boolean {
 
 /** Where the ship stands now, as a record to go back to. */
 function startOf(ship: Ship): SailStart {
-  return { tile: ship.tile, facing: ship.facing, movesUsed: ship.movesUsed ?? 0 }
+  return { tile: ship.tile, facing: ship.facing, movesUsed: ship.movesUsed ?? 0, shownSide: shownSideOf(ship) }
 }
 
 /**
@@ -45,7 +46,8 @@ export function undoSail(battle: NavalBattle, shipId: string): NavalBattle {
   const ship = findShip(battle, shipId)
   const from = ship?.sailedFrom
   if (!ship || !from || !tileFreeFor(battle, ship, from)) return battle
-  const back = withShip(battle, { ...ship, tile: from.tile, facing: from.facing, movesUsed: from.movesUsed, sailedFrom: null })
+  const shownSide = from.shownSide ?? shownSideOf(ship)
+  const back = withShip(battle, { ...ship, tile: from.tile, facing: from.facing, shownSide, movesUsed: from.movesUsed, sailedFrom: null })
   return withLog(back, `${ship.name} goes back to ${from.tile.x + 1},${from.tile.y + 1}.`)
 }
 

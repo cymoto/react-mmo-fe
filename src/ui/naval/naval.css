@@ -17,8 +17,11 @@
 .naval-bottom { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
 .naval-bottom .naval-panel { flex: 0 1 360px; }
 
-/* Scrolls sideways when the sea is wider than the space it has (like the land battle's board). */
-.naval-board-scroll { overflow-x: auto; }
+/* Scrolls sideways when the sea is wider than the space it has (like the land battle's board).
+   The padding on top leaves room for the masts of ships on the top row, which stick up half a tile
+   over it (a tile is the board's width / --sea-cols, but never less than --naval-min-tile, 48px).
+   A box that scrolls cuts off whatever sticks out of it, so the room has to be inside it. */
+.naval-board-scroll { overflow-x: auto; padding-top: max(24px, calc(50% / var(--sea-cols, 23))); }
 
 /* The sea: a grid of square tiles, --sea-cols wide (set by SeaBoard.tsx). */
 .naval-board {
@@ -33,7 +36,8 @@
   grid-template-columns: repeat(var(--sea-cols), minmax(0, 1fr));
   border: 2px solid var(--edge);
   border-radius: 6px;
-  overflow: hidden;
+  /* Not hidden: ships on the top row stick their masts up out of the board (see .naval-ship-tall). */
+  overflow: visible;
   background: #0a3440;
 }
 .naval-tile {
@@ -71,6 +75,14 @@
    picture fills the whole tile, bow to stern, and never sticks out of it). */
 .naval-ship { --naval-ship-gap: 0%; position: absolute; inset: var(--naval-ship-gap); display: block; pointer-events: none; }
 .naval-ship-art { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+/* A ship's side-on picture is 48 wide x 72 tall: its bottom 48 x 48 is the tile (the hull), and the top
+   24 (half a tile) is its masts and sails, sticking up over the tile above. So it stands on the tile's
+   bottom edge and is 150% of a tile tall. */
+.naval-ship-tall { position: absolute; left: 0; bottom: 0; height: 150%; }
+/* The pictures are drawn sailing right; a ship showing its left side is the same picture flipped. */
+.naval-ship-mirrored { transform: scaleX(-1); }
+/* The stand-in box (while a picture is missing) stands the same way as the picture. */
+.naval-ship-tall.naval-fallback { position: absolute; }
 .naval-ship-player .naval-ship-art { filter: drop-shadow(0 0 2px var(--teal)); }
 .naval-ship-enemy .naval-ship-art { filter: drop-shadow(0 0 2px #f87171) sepia(0.3); }
 .naval-ship-spent { opacity: 0.55; }

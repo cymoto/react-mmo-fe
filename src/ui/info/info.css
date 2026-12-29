@@ -26,6 +26,8 @@
 .info-group-count { color: var(--soft); font-weight: normal; }
 .info-event-art { width: 96px; height: 64px; object-fit: cover; border-radius: 4px; flex: none; image-rendering: pixelated; }
 .info-ship-art { image-rendering: pixelated; background: #0c3d4a; border-radius: 4px; flex: none; }
+/* Ship pictures are side-on and taller than wide (48 x 72), so they're fitted into the square without stretching. */
+img.info-ship-art { object-fit: contain; }
 
 /* The Info tab's Animations page: one card per character or effect, one looping figure per animation row. */
 .info-pages { margin-bottom: 12px; }

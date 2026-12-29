@@ -31,7 +31,6 @@ import { runEnemyPhase } from '../../../../battle/turns/enemyPhase'
 import { GEAR_IDS, GEAR_TIER_IDS, gearInfo, itemsInTier, type GearId } from '../../../../gear/gear'
 import type { Adventurer } from '../../../../heroes/adventurers'
 import { makeTestAdventurer } from '../../../../heroes/tests/testAdventurer'
-import { FACINGS } from '../../../../naval/facing'
 import { createNavalBattle } from '../../../../naval/setup'
 import { createBoardingBattle } from '../../../../battle/boarding/boardingSetup'
 import { heroCaptainUnit, playgroundCaptainUnit } from '../../../../battle/boarding/deckCrew'
@@ -39,7 +38,7 @@ import { SHIP_KIND_IDS } from '../../../../config/port'
 import { MAX_SHIPS_PER_SIDE, MAX_CREW, MAX_RIFLEMEN } from '../../../../config/naval'
 import { emptyNextFight } from '../../../../quests/story/context'
 import { STORY } from '../../../../quests/story/library'
-import { shipArt, shipPicture } from '../../../naval/board/navalArt'
+import { shipPicture } from '../../../naval/board/navalArt'
 import { battleSpriteProblems, boardGear, isPublicFile, spriteLayers, unitSpriteProblems } from './spriteChecks'
 import { HAIR_COLOR_IDS, HERO_GENDERS, SKIN_TONE_IDS, hairStylesFor } from '../../../../config/heroLooks'
 import { DEFAULT_HERO_LOOK, type HeroLook } from '../../../../heroes/heroLook'
@@ -303,19 +302,15 @@ describe('every unit kind draws a sprite', () => {
 })
 
 // ---------------------------------------------------------------------------
-// Sea battles: ships are one picture per facing
+// Sea battles: ships are one side-on picture per kind (mirrored to sail left)
 // ---------------------------------------------------------------------------
 
 describe('every ship in a sea battle has a picture', () => {
-  it.each(FACINGS)('a ship facing %s', (facing) => {
-    expect(isPublicFile(shipArt(facing))).toBe(true)
-  })
-
   it('every ship on the biggest playground sea resolves to a picture file', () => {
     const fleet = Array.from({ length: MAX_SHIPS_PER_SIDE }, () => ({ riflemen: MAX_RIFLEMEN, crew: MAX_CREW }))
     const battle = createNavalBattle({ player: fleet, enemy: fleet }, 1)
     expect(battle.ships.length).toBe(MAX_SHIPS_PER_SIDE * 2)
-    expect(battle.ships.map(shipPicture).filter((file) => !isPublicFile(file))).toEqual([])
+    expect(battle.ships.map((ship) => shipPicture(ship).src).filter((file) => !isPublicFile(file))).toEqual([])
   })
 
   // The rest of the sea battle pictures (deck, sailors, shots) are checked in src/ui/naval/board/tests/navalArt.test.ts.
