@@ -104,7 +104,7 @@ function canHire(state: GameState, recruit: Adventurer): boolean {
  * Lets an adventurer go: their gear goes back to the stash, then they leave the roster
  * (and if they captain a ship in port, it's left with no captain).
  * Nobody can be let go while they're away on a quest or at sea captaining a ship on a
- * trade trip, and your own character never can.
+ * trade trip (or out fighting a pirate raid), and your own character never can.
  */
 export function dismissAdventurer(state: GameState, action: DismissAdventurerAction): GameState {
   const adventurer = findAdventurer(state.adventurers, action.adventurer)

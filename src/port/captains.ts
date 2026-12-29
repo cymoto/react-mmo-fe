@@ -11,7 +11,8 @@
  * - A hero away on a quest can't be made a captain (they aren't at the port), and can't
  *   sail off on a trip with their ship until they're back.
  * - A hero captaining a ship on a trade trip is "at sea": they can't go on a quest until
- *   the trip is back (24 hours, or longer if pirates stopped it).
+ *   the trip is back (24 hours, or longer if pirates stopped it). The same goes while their
+ *   ship is out fighting a pirate raid on the port, until that battle is over.
  * - A hero who falls on deck is only knocked out: nothing happens to the hero.
  * - A ship lost at sea (sunk or taken) frees its captain, who is back at the inn.
  */
@@ -39,9 +40,14 @@ export function captainOf(port: Port, heroId: string): PortShip | undefined {
   return everyPortShip(port).find((ship) => ship.captain === heroId)
 }
 
-/** True while the hero captains a ship that's away on a trade trip (so they can't go on a quest). */
+/**
+ * True while the hero captains a ship that's away from port: on a trade trip, or out fighting
+ * a pirate raid's battle. They can't go on a quest or be let go until it's back (otherwise the
+ * ship would come back with a captain who isn't there).
+ */
 export function isAtSea(state: GameState, heroId: string): boolean {
-  return state.port.trips.some((trip) => trip.ships.some((ship) => ship.captain === heroId))
+  const awayShips = [...state.port.trips.flatMap((trip) => trip.ships), ...state.port.fights.flatMap((fight) => fight.ships)]
+  return awayShips.some((ship) => ship.captain === heroId)
 }
 
 /** True if the hero could be made a captain now: on the roster, not your own character, not on a quest, and not captaining a ship already. */
