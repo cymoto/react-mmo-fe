@@ -22,7 +22,9 @@ import { planSceneEffect, type EffectPlan } from '../../../battle/scenes/sceneEf
 import type { FightScene } from '../../../battle/scenes/scenes'
 import { useFightTime } from '../../settings/settings'
 import { effectSheet, effectSheetUrl } from '../../art/sprites'
-import { distance, flipFrames, flipTiming, moveFrames, moveTiming, playsFor, spotsFromBoxes, type Box, type SpritePlay, type Spots } from './effectPlays'
+import { playsFor, type SpritePlay } from './effectPlays'
+import { flipFrames, flipTiming, moveFrames, moveTiming } from './effectKeyframes'
+import { distance, spotsFromBoxes, type Box, type Spots } from './effectSpots'
 import { hitAtMsFor } from '../fightCard/hammerSmash'
 
 /** The effect for one scene, laid over the fight card. Nothing shows for a scene without one. */
