@@ -18,6 +18,7 @@ import type { FightScene } from './scenes/scenes'
 import { findReachable, type Reachable } from './board/paths'
 import { blocksWalkingFor, destroyedLine, isCart, isStructure } from './board/structures'
 import { isAlive, type BattleUnit, type Side } from './units'
+import type { EnemyWalk } from './scenes/enemyWalks'
 
 /** Still going, or how it ended. */
 export type BattleResult = 'fighting' | 'won' | 'lost'
@@ -43,6 +44,11 @@ export interface Battle {
   scenes: FightScene[]
   /** The number the next fight scene gets. */
   nextSceneId: number
+  /**
+   * The newest enemy walks, for the screen to play tile by tile (see scenes/enemyWalks.ts).
+   * Left out until an enemy first walks (and in battles saved before walks were written down).
+   */
+  walks?: EnemyWalk[]
   /** Ice Wall tiles still standing, and when each melts (see iceWall.ts). They're also in the map's walls. */
   ice: IceTile[]
   /**

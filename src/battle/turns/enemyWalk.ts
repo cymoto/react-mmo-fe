@@ -3,12 +3,15 @@
  * onto the tile its AI picked, remembers the mode it acted in for next turn,
  * and turns to face where it walked and then whoever it's about to hit. The
  * log notes when the AI changes its mind (a sentry wakes, a coward runs).
+ * The tiles it walks through are written down for the screen, which plays the
+ * walk tile by tile before the enemy's attack (see scenes/enemyWalks.ts).
  */
 import type { AiPlan } from '../ai/decideTurn'
 import type { AiMode } from '../ai/brain'
-import { addLog, findUnit, replaceUnit, type Battle } from '../battleState'
-import type { Tile } from '../grid'
-import { withFacingToward } from '../board/facing'
+import { addLog, findUnit, moveTargets, replaceUnit, type Battle } from '../battleState'
+import { tileKey, type Tile } from '../grid'
+import { facingOf, withFacingToward } from '../board/facing'
+import { recordWalk } from '../scenes/enemyWalks'
 import type { BreathDirection } from '../abilities/flameBreath'
 import type { BattleUnit } from '../units'
 
@@ -20,7 +23,19 @@ export const walkAndRemember = (battle: Battle, enemy: BattleUnit, plan: AiPlan)
   const stepped = { ...withFacingToward(enemy, plan.moveTo), tile: plan.moveTo, ai: enemy.ai && { ...enemy.ai, mode: plan.mode } }
   const aimedAt = aimedTile(battle, stepped, plan)
   const walked = aimedAt ? withFacingToward(stepped, aimedAt) : stepped
-  return { battle: announceModeChange(replaceUnit(battle, walked), enemy, plan.mode), enemy: walked }
+  const recorded = recordWalk(battle, enemy.id, walkPath(battle, enemy, plan.moveTo), facingOf(enemy))
+  return { battle: announceModeChange(replaceUnit(recorded, walked), enemy, plan.mode), enemy: walked }
+}
+
+/**
+ * The tiles the enemy walks through to `to`, starting where it stands: the shortest way that
+ * the walking rules allow (round walls, lakes and the party, see moveTargets in battleState.ts).
+ * The AI already checked the tile is in reach, so the search can go as far as the whole map
+ * without changing the answer. If there's no such way after all, it just goes from one tile to the other.
+ */
+const walkPath = (battle: Battle, enemy: BattleUnit, to: Tile): Tile[] => {
+  const wholeMap = battle.map.cols * battle.map.rows
+  return moveTargets(battle, enemy, wholeMap).get(tileKey(to)) ?? [enemy.tile, to]
 }
 
 /**

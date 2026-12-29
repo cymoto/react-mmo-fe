@@ -2,6 +2,8 @@
  * The units on the battle board (part of BattleBoard.tsx): each one's sprite in
  * its tile's box, with its marks (poison, slow, Barrier, Determination) and its
  * HP / MP / Divinity bars on top. Which classes each gets is worked out in unitLook.ts.
+ * While the enemy turn plays back, each enemy is drawn where the playback has got to
+ * (see playback.ts): where it started until its walk plays, then tile by tile along it.
  */
 import type { Battle } from '../../../battle/battleState'
 import type { BattleUnit } from '../../../battle/units'
@@ -15,13 +17,16 @@ import { PoisonMark } from './PoisonMark'
 import { SlowMark } from './SlowMark'
 import { UnitBars } from './UnitBars'
 import { partyIndexOf, unitBox, unitClasses, unitsOnBoard } from './unitLook'
+import { unitAsPlayedBack } from './playback'
+import type { Playback } from './usePlayback'
 
 /** Everyone standing on the board, plus fallen allies lying where they fell. */
-export const BoardUnits = ({ battle, controls }: { battle: Battle; controls: BattleControls }) => {
+export const BoardUnits = ({ battle, controls, playback }: { battle: Battle; controls: BattleControls; playback: Playback }) => {
+  const walkerId = playback.walk?.walk.unitId
   return (
     <>
       {unitsOnBoard(battle).map((unit) => (
-        <UnitOnBoard key={unit.id} unit={unit} battle={battle} controls={controls} />
+        <UnitOnBoard key={unit.id} unit={unitAsPlayedBack(battle, playback.shown, playback.walk, unit)} battle={battle} controls={controls} walking={unit.id === walkerId} />
       ))}
     </>
   )
@@ -32,7 +37,7 @@ export const BoardUnits = ({ battle, controls }: { battle: Battle; controls: Bat
  * they aren't full). Greyed out once it has acted. The bars float on top (see UnitBars), so the
  * sprite gets the whole tile instead of being squashed to make room for them.
  */
-const UnitOnBoard = ({ unit, battle, controls }: { unit: BattleUnit; battle: Battle; controls: BattleControls }) => {
+const UnitOnBoard = ({ unit, battle, controls, walking }: { unit: BattleUnit; battle: Battle; controls: BattleControls; walking: boolean }) => {
   const { cols, rows } = battle.map
   return (
     <div
@@ -44,8 +49,9 @@ const UnitOnBoard = ({ unit, battle, controls }: { unit: BattleUnit; battle: Bat
       data-side={unit.side}
       data-structure={unit.structure ?? undefined}
     >
-      {/* The adventurer picked to move plays the walk row (until they stop walking); everyone else stands idle. */}
-      <UnitSprite unit={unit} partyIndex={partyIndexOf(battle, unit.id)} gear={controls.gearOf(unit)} row={playsWalk(controls.mode, unit) ? 'walk' : 'idle'} />
+      {/* The adventurer picked to move plays the walk row (until they stop walking), and so does an enemy walking
+          on its turn; everyone else stands idle. */}
+      <UnitSprite unit={unit} partyIndex={partyIndexOf(battle, unit.id)} gear={controls.gearOf(unit)} row={walking || playsWalk(controls.mode, unit) ? 'walk' : 'idle'} />
       {/* A green tint and drip on a unit a giant spider has poisoned. */}
       <PoisonMark unit={unit} />
       {/* An icy tint and a snowflake on a unit an ice drake has slowed. */}
