@@ -60,8 +60,8 @@ export function flipTiming(play: SpritePlay, frames: number): KeyframeAnimationO
   const easing = `steps(${frames}, end)`
   if (play.loop) {
     const loopMs = FLYING_FRAME_MS * frames
-    // Enough loops to cover the whole flight (at least one).
-    return { delay: play.delayMs, duration: loopMs, iterations: Math.ceil(play.durationMs / loopMs) || 1, easing }
+    // Enough loops to cover the whole flight (at least one: a time of 0, under 0 or not a number still loops once).
+    return { delay: play.delayMs, duration: loopMs, iterations: Math.max(1, Math.ceil(play.durationMs / loopMs) || 1), easing }
   }
   return { delay: play.delayMs, duration: Math.max(1, play.durationMs), easing }
 }

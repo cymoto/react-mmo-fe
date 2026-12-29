@@ -26,7 +26,8 @@ export function secondsUntilNextConvoy(clock: number): number {
 
 /** Milliseconds as a short clock-style countdown, like "42:07" (minutes, then two-digit seconds). */
 export function clockCountdown(ms: number): string {
-  const totalSeconds = Math.ceil(ms / 1000)
+  // A time already past (or not a number) is 0:00, never "-1:-1".
+  const totalSeconds = ms > 0 ? Math.ceil(ms / 1000) : 0
   const minutes = Math.floor(totalSeconds / 60)
   const seconds = String(totalSeconds % 60).padStart(2, '0')
   return `${minutes}:${seconds}`

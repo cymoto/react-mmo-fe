@@ -183,3 +183,19 @@ describe('keyPushMultiplier: how hard the keys push for this fighter', () => {
     expect(keyPushMultiplier(testUnit({ resistance: 9, agility: 9 }))).toBe(1)
   })
 })
+
+// The time between two frames comes from the browser's clock, so it can be odd: nothing at all,
+// a time under 0 or not a number (no change), or a huge gap after the tab sat in the background
+// (it must still come back at once, settled, rather than working through every 5 ms of it).
+describe('pushedAxis with odd times between frames', () => {
+  it.each([0, -16, Number.NaN])('leaves the push as it was for %d ms', (ms) => {
+    const moving = holdFor(1, 200)
+    expect(pushedAxis(moving, 1, ms, TUNING)).toEqual(moving)
+  })
+
+  it('settles at once, and the same, for an hour or an endless time', () => {
+    const settled = holdFor(1, 10_000)
+    expect(pushedAxis(NO_PUSH, 1, 60 * 60 * 1000, TUNING).offset).toBeCloseTo(settled.offset)
+    expect(pushedAxis(NO_PUSH, 1, Number.POSITIVE_INFINITY, TUNING).offset).toBeCloseTo(settled.offset)
+  })
+})

@@ -40,7 +40,12 @@ export function campSpot(villageSpot: MapPoint): MapPoint {
 
 /** Where a convoy cart is drawn: `progress` of the way from its village to the castle. */
 export function convoySpot(villageSpot: MapPoint, progress: number): MapPoint {
-  return pointAlong(villageSpot, KINGDOM_SPOT, progress)
+  return pointAlong(villageSpot, KINGDOM_SPOT, onTheRoad(progress))
+}
+
+/** A share of the road kept from 0 to 1 (a share that isn't a number, like 0 / 0 for a trip of no time, is the start), so a cart is never drawn off its road. */
+function onTheRoad(progress: number): number {
+  return progress >= 0 ? Math.min(1, progress) : 0
 }
 
 /** True when a convoy from this village drives leftwards to the castle, so its cart picture (facing right) is flipped. */

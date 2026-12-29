@@ -92,3 +92,20 @@ describe('the keyframes', () => {
     expect(shake[1].transform).toBe(`translate(${SMASH_SHAKE.px}px, ${SMASH_SHAKE.px / 2}px)`)
   })
 })
+
+// The smash's timings are tunable (src/config/hammerSmash.ts), and its keyframes divide by the
+// whole time. The browser's element.animate throws on an offset that isn't a number from 0 to 1,
+// and a throw while the card draws can take the page down, so dialling every beat to 0 must still work.
+describe('the smash keyframes with every beat dialled to 0', () => {
+  const noTime = { ...SMASH_TIMING, windupMs: 0, holdMs: 0, smashMs: 0, stayDownMs: 0, recoverMs: 0 }
+  const offsetsOf = (frames: Keyframe[]) => frames.map((frame) => frame.offset as number)
+
+  it.each([
+    ['body', () => smashBodyKeyframes(smashTimes(noTime))],
+    ['sprite frame', () => smashFrameKeyframes(smashTimes(noTime))],
+  ])('keeps every %s offset a number from 0 to 1, never going back', (_, frames) => {
+    const offsets = offsetsOf(frames())
+    for (const offset of offsets) expect(offset >= 0 && offset <= 1).toBe(true)
+    offsets.forEach((offset, i) => i > 0 && expect(offset).toBeGreaterThanOrEqual(offsets[i - 1]))
+  })
+})

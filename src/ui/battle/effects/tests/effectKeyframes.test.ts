@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { FLYING_FRAME_MS } from '../../../../config/effects'
+import { EFFECT_IDS, FLYING_FRAME_MS } from '../../../../config/effects'
+import { effectSheet } from '../../../art/sprites'
 import type { SpritePlay } from '../effectPlays'
 import { flipFrames, flipTiming, moveFrames, transformAt } from '../effectKeyframes'
 
@@ -48,5 +49,24 @@ describe('the flip book', () => {
   it('plays a one-off effect once over its time', () => {
     const play: SpritePlay = { key: 'k', effect: 'arrow', path: [], delayMs: 0, durationMs: 500, loop: false }
     expect(flipTiming(play, 4)).toEqual({ delay: 0, duration: 500, easing: 'steps(4, end)' })
+  })
+})
+
+// element.animate throws on a repeat count under 0, and a throw while the card draws can take the
+// page down. A plan whose end comes before its start (a time under 0) must still loop at least once.
+describe('the flip book with odd times', () => {
+  it.each([0, -1, -500, Number.NaN])('loops a flying effect at least once when its time is %d', (durationMs) => {
+    const play: SpritePlay = { key: 'k', effect: 'arrow', path: [], delayMs: 0, durationMs, loop: true }
+    expect(flipTiming(play, 4).iterations).toBeGreaterThanOrEqual(1)
+  })
+})
+
+// Every effect's sheet is flipped through in steps(frames): element.animate throws on steps(0),
+// so every effect must have at least one frame and a size, whatever layout.json says.
+describe('every effect sheet', () => {
+  it.each([...EFFECT_IDS])('%s has at least one frame and a size', (id) => {
+    const sheet = effectSheet(id)
+    expect(sheet.frames).toBeGreaterThanOrEqual(1)
+    expect(sheet.size).toBeGreaterThan(0)
   })
 })

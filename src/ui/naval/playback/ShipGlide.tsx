@@ -29,7 +29,9 @@ export function ShipGlide({ event, battle, onDone }: { event: SailEvent; battle:
   useDoneAfter(glideMs(event, msPerTile), onDone)
   if (!ship) return null
   // A sail recorded before ships were drawn side-on has no starting side: use the ship's own.
-  const pose = glidePose({ ...event, startSide: event.startSide ?? shownSideOf(ship) }, elapsed, msPerTile)
+  // A course with no tiles at all counts as the ship staying on its own tile (it would otherwise be drawn at "NaN%").
+  const path = event.path.length > 0 ? event.path : [ship.tile]
+  const pose = glidePose({ ...event, path, startSide: event.startSide ?? shownSideOf(ship) }, elapsed, msPerTile)
   return (
     <div className="naval-glide-layer" onPointerDown={onDone} aria-label={`${ship.name} sails`}>
       <span className="naval-glide" style={placeOnBoard(battle, pose)}>

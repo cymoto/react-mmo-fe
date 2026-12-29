@@ -36,7 +36,8 @@ function isLastStep(mode: WalkingMode): boolean {
 
 /** Where to draw a unit: the walking adventurer is drawn partway along the arrow, everyone else on their tile. */
 export function drawnTile(mode: Mode, unit: BattleUnit): Tile {
-  return mode.kind === 'walking' && unit.id === mode.unit ? mode.path[mode.step] : unit.tile
+  // A step the walk doesn't have (an empty walk, or past its end) falls back to the walker's own tile.
+  return mode.kind === 'walking' && unit.id === mode.unit ? (mode.path[mode.step] ?? unit.tile) : unit.tile
 }
 
 /** True while this adventurer plays the walk animation: from the moment they're picked until they stop walking. */

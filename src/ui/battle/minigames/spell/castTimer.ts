@@ -8,11 +8,13 @@
  * going clockwise (0.25 is the right side, 0.5 the bottom).
  */
 import { TIMER_TURNS } from '../../../../config/castingGame'
+import { startedMs } from '../clockTime'
 
 /** Where the hand is after `elapsedMs`, when one trip round takes `turnMs`. */
 export function handTurn(elapsedMs: number, turnMs: number): number {
   // % 1 keeps only the part after the point, so 1.5 turns is the same place as 0.5.
-  return (elapsedMs / turnMs) % 1
+  // (A time under 0 would give a minus turn, and NaN no turn at all: both count as the start, see clockTime.ts.)
+  return (startedMs(elapsedMs) / turnMs) % 1
 }
 
 /** How far the hand is from the zone's middle, the short way round: 0 (dead on) to 0.5 (the far side). */

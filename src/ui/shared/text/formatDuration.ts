@@ -1,5 +1,7 @@
 /** Writes a number of seconds as text, like "2 hours 5 minutes" or "40 seconds". */
-export function formatDuration(totalSeconds: number): string {
+export function formatDuration(givenSeconds: number): string {
+  // Whole seconds only, and never under 0 (a time under 0, or not a number, is 0 seconds), so it never reads as "".
+  const totalSeconds = givenSeconds > 0 ? Math.floor(givenSeconds) : 0
   const hours = Math.floor(totalSeconds / 3600)
   const minutes = Math.floor((totalSeconds % 3600) / 60)
   const seconds = totalSeconds % 60

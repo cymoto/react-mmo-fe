@@ -21,6 +21,7 @@ import { hasDetermination } from '../../../../battle/statusEffects/determination
 import type { BattleUnit } from '../../../../battle/units'
 import { momentumAt, randomMomentumPath, type MomentumPath } from './momentumSlider'
 import type { Room } from '../keyPush/keyPush'
+import { startedMs } from '../clockTime'
 import { DETERMINATION_STRIKE_CALM } from '../../../../config/miracles'
 import {
   CALM_MAX,
@@ -99,9 +100,11 @@ export function randomSliderPath(random: () => number, restless = 1, difficulty:
  * (above 1) or slower (below 1): the card passes SLIDER_SPEED divided by the fight speed setting's time.
  */
 export function sliderAt(path: SliderPath, elapsedMs: number, speed: number): number {
+  // A time just under 0 (or not a number) from the browser's clock counts as the start (see clockTime.ts).
+  const ms = startedMs(elapsedMs)
   // A momentum marker (the great hammer) works out its own place from its pushes.
-  if (path.momentum) return momentumAt(path.momentum, elapsedMs * speed * path.pace)
-  const seconds = (elapsedMs / 1000) * speed * path.pace
+  if (path.momentum) return momentumAt(path.momentum, ms * speed * path.pace)
+  const seconds = (ms / 1000) * speed * path.pace
   // A whole swing is 2 x pi in radians, so a wave at `perSecond` goes perSecond x 2 x pi radians a second.
   const sum = path.waves.reduce((total, wave) => total + wave.share * Math.sin(2 * Math.PI * (wave.perSecond * seconds + wave.phase)), 0)
   // SLIDER_REACH is a little over 1 so the marker can touch the ends; clamping keeps it on the bar.
