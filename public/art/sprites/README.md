@@ -326,7 +326,7 @@ ones you want to replace; everything else keeps its placeholder.
 
 ### Every name you can use
 
-**Armor** (`custom/armor/`). The last five are never sold: bandits and the pirate troop wear them.
+**Armor** (`custom/armor/`). The last seven are never sold: bandits and pirates wear them.
 The first eight are the armory's armor as troops wear it (with helmets and hoods). Heroes wear the
 same eight from `custom/hero-armor/` (same names), drawn with no helmet, hood or face cover.
 
@@ -420,7 +420,7 @@ The same list is in [`layout.json`](layout.json) under `"weapons"` (`row` and `r
 `female-pale.png`, `female-tan.png`, `female-brown.png`. Bald: the hair is its own sheet.
 
 **Hair** (`custom/hair/`): `<style>-<color>.png`, every style in every color, like `ponytail-pink.png`
-or `middle-part-blonde.png` (56 in all, listed in `layout.json` under `hair`). Draw the hair alone,
+or `middle-part-blonde.png` (64 in all, listed in `layout.json` under `hair`). Draw the hair alone,
 around the head (see `templates/hair-template.png`), and leave the face see-through.
 
 The game's full list is in [`layout.json`](layout.json) (`armor`, `weapons`, `enemies`, `bodies`,
@@ -656,7 +656,7 @@ drawing script too (`scripts/sprites/effects/<name>.mjs`, `frames`), run
 - The placeholders are drawn by `scripts/draw-sprite-sheets.mjs` (run `node scripts/draw-sprite-sheets.mjs`),
   which also writes `layout.json` and then redraws the templates. The poses are in `scripts/sprites/frame.mjs`
   and the body in `scripts/sprites/body.mjs`. Each armor, weapon, enemy and effect is one file in
-  `scripts/sprites/armor/`, `weapons/`, `enemies/` or `effects/` (shared bits in each folder's `parts/`),
+  `scripts/sprites/armor/`, `weapons/`, `enemies/` or `effects/` (shared bits in the armor, enemy and effect folders' `parts/`),
   found by the script by itself: to add one, copy a file there and run the script again. An enemy file
   whose `rows` has more than idle and attack gets extra rows (the dragon's `breathe`).
 - The heroes' looks: `scripts/sprites/body.mjs` also draws the bald hero bodies (`heroBodyDrawer(gender, skin)`,
