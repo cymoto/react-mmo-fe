@@ -13,8 +13,10 @@
  *
  * After you end your turn, the enemy turn plays back on the board (usePlayback.ts, run by
  * BattleView.tsx and handed in as `playback`, since the turn bar needs it too): each enemy
- * walks tile by tile, then its attack's card shows, one enemy after another. While an enemy
- * walks, an invisible cover over the board keeps clicks off it (like a card would).
+ * walks tile by tile, then its attack is previewed on the board (its range tinted red, then its
+ * target's tile flashing; green for a heal, see attackPreview.ts), then its attack's card shows,
+ * one enemy after another. While an enemy walks or its preview plays, an invisible cover over
+ * the board keeps clicks off it (like a card would).
  *
  * After an adventurer walks, the action popup (ActionPopup.tsx) shows beside them, on the
  * board, and stays (only on show) while they pick a target. The board also listens to the keyboard (useBattleKeys.ts), except while a fight card is up.
@@ -32,12 +34,14 @@ import { FightCards } from '../fightCard/FightCards'
 import type { Playback } from './usePlayback'
 import type { BattleControls } from '../controls/useBattleControls'
 import { BoardUnits } from './UnitOnBoard'
+import { previewTileClass, type PreviewPlay } from './attackPreview'
 
 export const BattleBoard = ({ battle, controls, playback }: { battle: Battle; controls: BattleControls; playback: Playback }) => {
   const { cols, rows } = battle.map
   // The fight scene or enemy walk playing now, if any (the keys wait for them too).
   const { scene } = playback
-  const enemyWalking = playback.walk !== null
+  // While an enemy walks or its attack is previewed, the board is covered and no card shows yet.
+  const enemyWalking = playback.walk !== null || playback.previewing
   const keysBlocked = scene !== null || enemyWalking || isCardUp(battle, controls)
   useBattleKeys(battle, controls, keysBlocked)
   // Right-click goes back a step instead of opening the browser's menu.
@@ -61,7 +65,7 @@ export const BattleBoard = ({ battle, controls, playback }: { battle: Battle; co
           onContextMenu={backOnRightClick}
         >
           {allTiles(cols, rows).map((tile) => (
-            <BoardTile key={tileKey(tile)} tile={tile} battle={battle} controls={controls} />
+            <BoardTile key={tileKey(tile)} tile={tile} battle={battle} controls={controls} preview={playback.preview} />
           ))}
           <PathArrow path={controls.arrow} cols={cols} rows={rows} />
           <BoardUnits battle={battle} controls={controls} playback={playback} />
@@ -81,7 +85,7 @@ export const BattleBoard = ({ battle, controls, playback }: { battle: Battle; co
           )}
         </div>
       </div>
-      {/* While an enemy walks nothing on the board can be clicked, and no card shows (a parry waits until it has arrived). */}
+      {/* While an enemy walks (or its attack is previewed) nothing on the board can be clicked, and no card shows (a parry waits until it has arrived). */}
       {enemyWalking ? <div className="board-playback-cover" data-testid="enemy-walking" /> : <FightCards battle={battle} scene={scene} controls={controls} />}
     </div>
   )
@@ -105,9 +109,16 @@ const targetedTile = (mode: BattleControls['mode']): Tile | undefined => {
   return mode.kind === 'targeting' ? mode.hover : undefined
 }
 
-/** One square of the grid. It tells the controls when the mouse comes onto it and when it's clicked. */
-const BoardTile = ({ tile, battle, controls }: { tile: Tile; battle: Battle; controls: BattleControls }) => {
-  return <div className={tileClass(battle, controls, tile)} data-testid="battle-tile" onPointerEnter={() => controls.pointAt(tile)} onClick={() => controls.clickTile(tile)} />
+/**
+ * One square of the grid. It tells the controls when the mouse comes onto it and when it's clicked.
+ * While an enemy's attack is previewed, its range tint or flash is added on top (board.css lists
+ * those classes after the others, so they win).
+ */
+const BoardTile = ({ tile, battle, controls, preview }: { tile: Tile; battle: Battle; controls: BattleControls; preview: PreviewPlay | null }) => {
+  const look = tileClass(battle, controls, tile)
+  const previewLook = previewTileClass(preview, tile)
+  const className = previewLook ? `${look} ${previewLook}` : look
+  return <div className={className} data-testid="battle-tile" onPointerEnter={() => controls.pointAt(tile)} onClick={() => controls.clickTile(tile)} />
 }
 
 /**

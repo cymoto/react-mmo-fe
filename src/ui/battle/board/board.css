@@ -60,6 +60,13 @@
   --highlight: linear-gradient(rgba(248, 113, 113, 0.45), rgba(248, 113, 113, 0.45)), linear-gradient(rgba(59, 130, 246, 0.45), rgba(59, 130, 246, 0.45));
 }
 .tile-aim { --highlight: linear-gradient(rgba(251, 146, 60, 0.4), rgba(251, 146, 60, 0.4)); }
+/* The enemy turn's attack preview (attackPreview.ts): the enemy's range in red (green for a heal or other
+   help), then the target's tile flashing a strong red (or green). Listed after the highlights above so it
+   wins over any of them left on the tile. */
+.tile-preview-range { --highlight: linear-gradient(rgba(248, 113, 113, 0.35), rgba(248, 113, 113, 0.35)); }
+.tile-preview-range-friendly { --highlight: linear-gradient(rgba(74, 222, 128, 0.35), rgba(74, 222, 128, 0.35)); }
+.tile-preview-flash { --highlight: linear-gradient(rgba(248, 113, 113, 0.75), rgba(248, 113, 113, 0.75)); }
+.tile-preview-flash-friendly { --highlight: linear-gradient(rgba(74, 222, 128, 0.75), rgba(74, 222, 128, 0.75)); }
 /* Mountains and lakes: nobody can walk there. Shots fly over lakes but not mountains. */
 .tile-mountain { background-image: url('/art/tiles/mountain.svg'); cursor: default; }
 .tile-forest { background-image: var(--highlight, linear-gradient(transparent, transparent)), url('/art/tiles/forest.svg'); }

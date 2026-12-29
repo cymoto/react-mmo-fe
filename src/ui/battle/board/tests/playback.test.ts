@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { EnemyWalk } from '../../../../battle/scenes/enemyWalks'
 import type { FightScene } from '../../../../battle/scenes/scenes'
-import { testBattle, testEnemy } from '../../tests/fixtures'
-import { afterPlaying, hasAppeared, isPlayingBack, nextToPlay, shownAtStart, unitAsPlayedBack, walkStepDelay, walkerFacing, type WalkPlay } from '../playback'
+import type { Battle } from '../../../../battle/battleState'
+import { testBattle, testEnemy, testUnit } from '../../tests/fixtures'
+import { afterPlaying, hasAppeared, isPlayingBack, nextToPlay, previewKey, shownAtStart, unitAsPlayedBack, walkStepDelay, walkerFacing, type PlaybackShown, type WalkPlay } from '../playback'
 
 const scene = (id: number): FightScene => ({ id, actorId: 'e1', action: 'attacks', terrain: 'plains', results: [] })
 const walk = (id: number, beforeScene: number, unitId = 'e1'): EnemyWalk => ({
@@ -17,7 +18,7 @@ describe('what plays next', () => {
   it('counts everything already there as shown when the page opens', () => {
     const battle = testBattle([], { scenes: [scene(1), scene(2)], nextSceneId: 3, walks: [walk(1, 1)] })
     const shown = shownAtStart(battle)
-    expect(shown).toEqual({ scene: 2, walk: 1 })
+    expect(shown).toEqual({ scene: 2, walk: 1, previewed: 2, parryPreviewed: null })
     expect(nextToPlay(battle, shown)).toBeNull()
   })
 
@@ -27,7 +28,8 @@ describe('what plays next', () => {
     const order: string[] = []
     let shown = { scene: 0, walk: 0 }
     for (let item = nextToPlay(battle, shown); item; item = nextToPlay(battle, shown)) {
-      order.push(item.kind === 'walk' ? `walk ${item.walk.id}` : `scene ${item.scene.id}`)
+      if (item.kind === 'walk') order.push(`walk ${item.walk.id}`)
+      if (item.kind === 'scene') order.push(`scene ${item.scene.id}`)
       shown = afterPlaying(shown, item)
     }
     expect(order).toEqual(['walk 1', 'scene 1', 'walk 2', 'scene 2'])
@@ -40,7 +42,7 @@ describe('what plays next', () => {
 
   it('works on a battle saved before walks were written down', () => {
     const battle = testBattle([], { scenes: [scene(1)], nextSceneId: 2 })
-    expect(shownAtStart(battle)).toEqual({ scene: 1, walk: 0 })
+    expect(shownAtStart(battle)).toMatchObject({ scene: 1, walk: 0 })
   })
 })
 
@@ -106,5 +108,49 @@ describe('a raised thrall showing up', () => {
 
   it('always shows anyone who was never raised (and units saved before thralls were marked)', () => {
     expect(hasAppeared({ scene: 0, walk: 0 }, testEnemy())).toBe(true)
+  })
+})
+
+describe("an enemy attack's preview, before its card", () => {
+  const hero = testUnit({ id: 'a1', tile: { x: 3, y: 2 } })
+  // The rules already walked the enemy up next to the hero; its walk is still to play.
+  const enemy = testEnemy({ id: 'e1', tile: { x: 4, y: 2 } })
+  const attack: FightScene = { id: 1, actorId: 'e1', action: 'attacks', terrain: 'plains', results: [{ unitId: 'a1', change: 'hit', amount: 3 }] }
+  const walkUp: EnemyWalk = { id: 1, unitId: 'e1', path: [{ x: 6, y: 2 }, { x: 5, y: 2 }, { x: 4, y: 2 }], startFacing: 'left', beforeScene: 1 }
+  const battle = testBattle([hero, enemy], { scenes: [attack], nextSceneId: 2, walks: [walkUp] })
+
+  const playOrder = (from: Battle, start: PlaybackShown = { scene: 0, walk: 0 }): string[] => {
+    const order: string[] = []
+    let shown = start
+    for (let item = nextToPlay(from, shown); item; item = nextToPlay(from, shown)) {
+      order.push(item.kind === 'preview' ? `preview ${previewKey(item)}` : item.kind)
+      shown = afterPlaying(shown, item)
+    }
+    return order
+  }
+
+  it('walks, then shows the range and flashes the target, then opens the card', () => {
+    expect(playOrder(battle)).toEqual(['walk', 'preview scene-1', 'scene'])
+  })
+
+  it('shows the range from where the enemy stopped, not where it started', () => {
+    const item = nextToPlay(battle, { scene: 0, walk: 1 })
+    expect(item?.kind).toBe('preview')
+    if (item?.kind !== 'preview') return
+    expect(item.preview.range.has('3,2')).toBe(true)
+    expect(item.preview.range.has('6,1')).toBe(false)
+  })
+
+  it('previews a waiting parry once the walk has played, then the parry card can open', () => {
+    const parry = { attackerId: 'e1', targetId: 'a1', arrows: [], enemiesLeft: [], slow: false, shielded: false }
+    const parrying = testBattle([hero, enemy], { walks: [walkUp], parry })
+    expect(playOrder(parrying)).toEqual(['walk', 'preview parry-1-e1-a1-0'])
+    expect(isPlayingBack(parrying, { scene: 0, walk: 1, parryPreviewed: '1-e1-a1-0' })).toBe(false)
+  })
+
+  it("doesn't replay a preview after a reload", () => {
+    expect(nextToPlay(battle, shownAtStart(battle))).toBeNull()
+    const parrying = testBattle([hero, enemy], { parry: { attackerId: 'e1', targetId: 'a1', arrows: [], enemiesLeft: [], slow: false, shielded: false } })
+    expect(nextToPlay(parrying, shownAtStart(parrying))).toBeNull()
   })
 })
