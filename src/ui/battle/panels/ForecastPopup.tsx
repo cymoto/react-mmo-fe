@@ -8,13 +8,13 @@
  * it (CSS "pointer-events: none"), so you can still click the enemy.
  * Enemy attacks never show one: it's only drawn from the player's controls.
  */
-import type { Battle } from '../../battle/battleState'
-import type { BattleUnit } from '../../battle/units'
-import { rangeText } from '../shared/text/wording'
-import { partyIndexOf } from './board/boardLook'
-import type { Forecast } from './controls/battleTargets'
-import type { BattleControls } from './controls/useBattleControls'
-import { UnitSprite } from './units/UnitSprite'
+import type { Battle } from '../../../battle/battleState'
+import type { BattleUnit } from '../../../battle/units'
+import { rangeText } from '../../shared/text/wording'
+import { partyIndexOf } from '../board/unitLook'
+import type { Forecast } from '../controls/battleTargets'
+import type { BattleControls } from '../controls/useBattleControls'
+import { UnitSprite } from '../units/UnitSprite'
 
 export function ForecastPopup({ forecast, battle, controls }: { forecast: Forecast; battle: Battle; controls: BattleControls }) {
   const { attacker, target, hit } = forecast

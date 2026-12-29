@@ -1,6 +1,6 @@
 /** The little bars over the bottom of each unit on the board (see BattleBoard.tsx): HP, and MP / Divinity while not full. */
 import type { BattleUnit } from '../../../battle/units'
-import { poolBars } from './boardLook'
+import { poolBars } from './poolBars'
 
 /**
  * The HP bar and any MP / Divinity bars, stacked in one little box. The CSS (.unit-bars in
