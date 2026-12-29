@@ -1,7 +1,10 @@
 /**
- * The naval playground's setup: how many ships each side has, and how many
- * riflemen and crew each ship carries (and, if given, its kind; otherwise the
- * side's default kind, DEFAULT_SHIP_KIND in config/naval.ts). Then createNavalBattle makes the battle:
+ * The naval playground's setup: how many ships each side has, what kind each ship is,
+ * and how many riflemen and crew it carries. Your fleet picks from your port's ships
+ * (Transport, Escort, Ship of the Line), the enemy fleet from the pirate ships (Skiff,
+ * Skirmisher, Raider); a ship with no kind is its side's default kind (DEFAULT_SHIP_KIND
+ * in config/naval.ts). A ship never carries more riflemen or crew than its kind holds
+ * (maxRiflemen / maxCrew in config/port.ts SHIP_KINDS). Then createNavalBattle makes the battle:
  * a sea with a few rocks, the player's ships down the left edge facing right,
  * the enemy's down the right edge facing left.
  *
@@ -10,15 +13,15 @@
  * it boards or is boarded. The enemy's ships have the Pirate Captain, like every pirate ship.
  */
 import { playgroundCaptainUnit } from '../battle/boarding/deckCrew'
-import { DEFAULT_CREW, DEFAULT_RIFLEMEN, MAX_CREW, MAX_RIFLEMEN, MAX_SHIPS_PER_SIDE } from '../config/naval'
-import type { ShipKind } from '../config/port'
+import { DEFAULT_CREW, DEFAULT_RIFLEMEN, DEFAULT_SHIP_KIND, MAX_SHIPS_PER_SIDE } from '../config/naval'
+import { PIRATE_SHIP_KINDS, PLAYER_SHIP_KINDS, SHIP_KINDS, type ShipKind } from '../config/port'
 import { SeededDice } from '../core/random'
 import type { NavalBattle } from './navalBattle'
 import { makeSea } from './sea'
 import { makeShip, type NavalSide, type Ship } from './ships'
 import { ENEMY_SHIP_NAMES, PLAYER_SHIP_NAMES, shipName } from './shipNames'
 
-/** One ship's men, as picked in the form. */
+/** One ship's kind and men, as picked in the form. */
 export interface ShipPlan {
   riflemen: number
   crew: number
@@ -31,26 +34,64 @@ export interface NavalSetup {
   enemy: ShipPlan[]
 }
 
-const DEFAULT_PLAN: ShipPlan = { riflemen: DEFAULT_RIFLEMEN, crew: DEFAULT_CREW }
+/** The most riflemen and crew a ship can carry. */
+export interface ShipLimits {
+  riflemen: number
+  crew: number
+}
 
-export const defaultNavalSetup: NavalSetup = { player: [DEFAULT_PLAN, DEFAULT_PLAN], enemy: [DEFAULT_PLAN, DEFAULT_PLAN] }
+/** The kinds a side picks from: your port's ships for your fleet, the pirate ships for the enemy's. */
+export function shipKindsFor(side: NavalSide): ShipKind[] {
+  return side === 'player' ? PLAYER_SHIP_KINDS : PIRATE_SHIP_KINDS
+}
+
+/** The plan's kind, or the side's default kind if it has none (or one that side doesn't sail). */
+export function planKind(plan: ShipPlan, side: NavalSide): ShipKind {
+  return plan.kind && shipKindsFor(side).includes(plan.kind) ? plan.kind : DEFAULT_SHIP_KIND[side]
+}
+
+/** How many riflemen and crew the plan's kind of ship holds (the form's steppers stop there). */
+export function planLimits(plan: ShipPlan, side: NavalSide): ShipLimits {
+  const info = SHIP_KINDS[planKind(plan, side)]
+  return { riflemen: info.maxRiflemen, crew: info.maxCrew }
+}
 
 /** A whole number kept from min to max. */
 function clampWhole(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, Math.round(value) || 0))
 }
 
+/** The plan with a kind that side sails, and its men cut down to what that kind holds. */
+function keptInLimits(plan: ShipPlan, side: NavalSide): ShipPlan {
+  const kind = planKind(plan, side)
+  const limits = planLimits({ ...plan, kind }, side)
+  return { kind, riflemen: clampWhole(plan.riflemen, 0, limits.riflemen), crew: clampWhole(plan.crew, 0, limits.crew) }
+}
+
+/** A new ship for that side: its default kind, with the usual riflemen and crew (as many as the kind holds). */
+function defaultPlan(side: NavalSide): ShipPlan {
+  return keptInLimits({ riflemen: DEFAULT_RIFLEMEN, crew: DEFAULT_CREW }, side)
+}
+
+export const defaultNavalSetup: NavalSetup = {
+  player: [defaultPlan('player'), defaultPlan('player')],
+  enemy: [defaultPlan('enemy'), defaultPlan('enemy')],
+}
+
 /** The setup with that side's fleet grown or shrunk to `count` ships (1 to MAX_SHIPS_PER_SIDE). Ships already set keep their men. */
 export function withShipCount(setup: NavalSetup, side: NavalSide, count: number): NavalSetup {
   const wanted = clampWhole(count, 1, MAX_SHIPS_PER_SIDE)
   const fleet = setup[side].slice(0, wanted)
-  while (fleet.length < wanted) fleet.push(DEFAULT_PLAN)
+  while (fleet.length < wanted) fleet.push(defaultPlan(side))
   return { ...setup, [side]: fleet }
 }
 
-/** The setup with one ship's riflemen and crew changed, kept inside the limits. */
+/**
+ * The setup with one ship's kind, riflemen or crew changed. The men are kept inside what its kind
+ * holds, so a ship changed to a smaller kind loses the men that no longer fit.
+ */
 export function withShipPlan(setup: NavalSetup, side: NavalSide, index: number, plan: ShipPlan): NavalSetup {
-  const kept = { ...plan, riflemen: clampWhole(plan.riflemen, 0, MAX_RIFLEMEN), crew: clampWhole(plan.crew, 0, MAX_CREW) }
+  const kept = keptInLimits(plan, side)
   return { ...setup, [side]: setup[side].map((old, at) => (at === index ? kept : old)) }
 }
 
