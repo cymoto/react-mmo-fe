@@ -107,15 +107,13 @@ export const AI_BOARDING_MIN_CHANCE = 0.6
 
 /**
  * The playground's setup form (guesses). Each ship's riflemen and crew go only as high as its
- * kind holds (maxRiflemen / maxCrew in port.ts SHIP_KINDS). A new ship starts with
- * DEFAULT_RIFLEMEN and DEFAULT_CREW, cut down to what its kind holds.
+ * kind holds (maxRiflemen / maxCrew in port.ts SHIP_KINDS). A new ship, or one given a new kind,
+ * starts full: as many riflemen and crew as its kind holds (n).
  * MAX_RIFLEMEN and MAX_CREW only set how long the ship panel's Crew and Riflemen bars are.
  */
 export const MAX_SHIPS_PER_SIDE = 4
 export const MAX_RIFLEMEN = 12
 export const MAX_CREW = 16
-export const DEFAULT_RIFLEMEN = 4
-export const DEFAULT_CREW = 8
 /**
  * The most times one enemy ship goes round "sail, then fire what bears" in a turn (guess).
  * Each round that does anything sails or fires something, so 2 broadsides + rifles + a last sail fits easily.

@@ -13,7 +13,7 @@
  * it boards or is boarded. The enemy's ships have the Pirate Captain, like every pirate ship.
  */
 import { playgroundCaptainUnit } from '../battle/boarding/deckCrew'
-import { DEFAULT_CREW, DEFAULT_RIFLEMEN, DEFAULT_SHIP_KIND, MAX_SHIPS_PER_SIDE } from '../config/naval'
+import { DEFAULT_SHIP_KIND, MAX_SHIPS_PER_SIDE } from '../config/naval'
 import { PIRATE_SHIP_KINDS, PLAYER_SHIP_KINDS, SHIP_KINDS, type ShipKind } from '../config/port'
 import { SeededDice } from '../core/random'
 import type { NavalBattle } from './navalBattle'
@@ -68,10 +68,14 @@ const keptInLimits = (plan: ShipPlan, side: NavalSide): ShipPlan => {
   return { kind, riflemen: clampWhole(plan.riflemen, 0, limits.riflemen), crew: clampWhole(plan.crew, 0, limits.crew) }
 }
 
-/** A new ship for that side: its default kind, with the usual riflemen and crew (as many as the kind holds). */
-const defaultPlan = (side: NavalSide): ShipPlan => {
-  return keptInLimits({ riflemen: DEFAULT_RIFLEMEN, crew: DEFAULT_CREW }, side)
+/** A ship of that kind (or the side's default kind) with as many riflemen and crew as it holds (n: playground ships start full). */
+const fullPlan = (side: NavalSide, kind?: ShipKind): ShipPlan => {
+  const plan = { kind: planKind({ riflemen: 0, crew: 0, kind }, side), riflemen: 0, crew: 0 }
+  return { ...plan, ...planLimits(plan, side) }
 }
+
+/** A new ship for that side: its default kind, full of riflemen and crew. */
+const defaultPlan = (side: NavalSide): ShipPlan => fullPlan(side)
 
 export const defaultNavalSetup: NavalSetup = {
   player: [defaultPlan('player'), defaultPlan('player')],
@@ -87,11 +91,14 @@ export const withShipCount = (setup: NavalSetup, side: NavalSide, count: number)
 }
 
 /**
- * The setup with one ship's kind, riflemen or crew changed. The men are kept inside what its kind
- * holds, so a ship changed to a smaller kind loses the men that no longer fit.
+ * The setup with one ship's kind, riflemen or crew changed. A ship given a new kind starts full
+ * again, with as many riflemen and crew as that kind holds. Otherwise the men are kept inside
+ * what its kind holds.
  */
 export const withShipPlan = (setup: NavalSetup, side: NavalSide, index: number, plan: ShipPlan): NavalSetup => {
-  const kept = keptInLimits(plan, side)
+  const old = setup[side][index]
+  const newKind = old !== undefined && planKind(plan, side) !== planKind(old, side)
+  const kept = newKind ? fullPlan(side, plan.kind) : keptInLimits(plan, side)
   return { ...setup, [side]: setup[side].map((old, at) => (at === index ? kept : old)) }
 }
 

@@ -18,8 +18,6 @@ import {
   BOARDING_MAX_CHANCE,
   BOARDING_MIN_CHANCE,
   BOARDING_RANGE,
-  DEFAULT_CREW,
-  DEFAULT_RIFLEMEN,
   MAX_CREW,
   MAX_RIFLEMEN,
   RIFLE_RANGE,
@@ -121,8 +119,6 @@ describe('naval config', () => {
     expect(BOARDING_BASE_CHANCE).toBeLessThanOrEqual(BOARDING_MAX_CHANCE)
     expect(BOARDING_RANGE).toBeLessThanOrEqual(RIFLE_RANGE)
     expect(SEA_START_COLUMNS * 2).toBeLessThan(SEA_COLS)
-    expect(DEFAULT_RIFLEMEN).toBeLessThanOrEqual(MAX_RIFLEMEN)
-    expect(DEFAULT_CREW).toBeLessThanOrEqual(MAX_CREW)
   })
 
   it('makes the sea about twice the old 16 by 10 in area (n: "2x as many squares")', () => {
@@ -141,5 +137,6 @@ describe('naval config', () => {
   it('lets a Ship of the Line carry 12 riflemen (n), and the ship panel’s Riflemen bar is long enough for every kind', () => {
     expect(SHIP_KINDS['ship-of-the-line'].maxRiflemen).toBe(12)
     for (const kind of Object.values(SHIP_KINDS)) expect(kind.maxRiflemen).toBeLessThanOrEqual(MAX_RIFLEMEN)
+    for (const kind of Object.values(SHIP_KINDS)) expect(kind.maxCrew).toBeLessThanOrEqual(MAX_CREW)
   })
 })

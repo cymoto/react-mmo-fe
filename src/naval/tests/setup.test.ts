@@ -1,20 +1,34 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_CREW, DEFAULT_RIFLEMEN, MAX_SHIPS_PER_SIDE, SEA_START_COLUMNS, DEFAULT_SHIP_KIND } from '../../config/naval'
+import { MAX_SHIPS_PER_SIDE, SEA_START_COLUMNS, DEFAULT_SHIP_KIND } from '../../config/naval'
 import { PIRATE_SHIP_KINDS, PLAYER_SHIP_KINDS, SHIP_KINDS } from '../../config/port'
 import { sameTile } from '../../battle/grid'
 import { createNavalBattle, defaultNavalSetup, planKind, planLimits, shipKindsFor, withShipCount, withShipPlan } from '../setup'
 
 describe('the naval playground setup', () => {
-  it('starts with two ships a side of the side’s default kind, with the usual riflemen and crew cut to what that kind holds', () => {
+  it('starts with two ships a side of the side’s default kind, each with a full crew and full riflemen (n)', () => {
     for (const side of ['player', 'enemy'] as const) {
       const kind = DEFAULT_SHIP_KIND[side]
-      const plan = { kind, riflemen: Math.min(DEFAULT_RIFLEMEN, SHIP_KINDS[kind].maxRiflemen), crew: Math.min(DEFAULT_CREW, SHIP_KINDS[kind].maxCrew) }
+      const plan = { kind, riflemen: SHIP_KINDS[kind].maxRiflemen, crew: SHIP_KINDS[kind].maxCrew }
       expect(defaultNavalSetup[side]).toEqual([plan, plan])
     }
   })
 
+  it('gives a ship added to the fleet a full crew and full riflemen', () => {
+    const added = withShipCount(defaultNavalSetup, 'enemy', 3).enemy[2]
+    const kind = DEFAULT_SHIP_KIND.enemy
+    expect(added).toEqual({ kind, riflemen: SHIP_KINDS[kind].maxRiflemen, crew: SHIP_KINDS[kind].maxCrew })
+  })
+
+  it('fills a ship to its new kind’s full crew and riflemen when its kind is changed', () => {
+    const big = withShipPlan(defaultNavalSetup, 'player', 0, { ...defaultNavalSetup.player[0], kind: 'ship-of-the-line' }).player[0]
+    expect(big).toEqual({ kind: 'ship-of-the-line', riflemen: SHIP_KINDS['ship-of-the-line'].maxRiflemen, crew: SHIP_KINDS['ship-of-the-line'].maxCrew })
+    const small = withShipPlan(defaultNavalSetup, 'enemy', 0, { ...defaultNavalSetup.enemy[0], kind: 'skiff' }).enemy[0]
+    expect(small).toEqual({ kind: 'skiff', riflemen: SHIP_KINDS.skiff.maxRiflemen, crew: SHIP_KINDS.skiff.maxCrew })
+  })
+
   it(`adds and removes ships, from 1 to ${MAX_SHIPS_PER_SIDE} a side, keeping the ships already set`, () => {
-    const changed = withShipPlan(defaultNavalSetup, 'player', 0, { riflemen: 9, crew: 3, kind: 'transport' })
+    const transport = withShipPlan(defaultNavalSetup, 'player', 0, { ...defaultNavalSetup.player[0], kind: 'transport' })
+    const changed = withShipPlan(transport, 'player', 0, { riflemen: 9, crew: 3, kind: 'transport' })
     const more = withShipCount(changed, 'player', 3)
     expect(more.player).toHaveLength(3)
     expect(more.player[0]).toEqual({ riflemen: 9, crew: 3, kind: 'transport' })
@@ -24,15 +38,10 @@ describe('the naval playground setup', () => {
 
   it('keeps riflemen and crew inside what the ship’s kind holds', () => {
     const skiff = SHIP_KINDS.skiff
-    const setup = withShipPlan(defaultNavalSetup, 'enemy', 1, { kind: 'skiff', riflemen: 99, crew: -4 })
+    const skiffs = withShipPlan(defaultNavalSetup, 'enemy', 1, { ...defaultNavalSetup.enemy[1], kind: 'skiff' })
+    const setup = withShipPlan(skiffs, 'enemy', 1, { kind: 'skiff', riflemen: 99, crew: -4 })
     expect(setup.enemy[1]).toEqual({ kind: 'skiff', riflemen: skiff.maxRiflemen, crew: 0 })
-    expect(withShipPlan(defaultNavalSetup, 'enemy', 1, { kind: 'skiff', riflemen: 2, crew: 99 }).enemy[1].crew).toBe(skiff.maxCrew)
-  })
-
-  it('cuts the men down when a ship is changed to a kind that holds fewer', () => {
-    const big = withShipPlan(defaultNavalSetup, 'player', 0, { kind: 'ship-of-the-line', riflemen: 6, crew: 10 })
-    const small = withShipPlan(big, 'player', 0, { ...big.player[0], kind: 'transport' })
-    expect(small.player[0]).toEqual({ kind: 'transport', riflemen: 6, crew: SHIP_KINDS.transport.maxCrew })
+    expect(withShipPlan(skiffs, 'enemy', 1, { kind: 'skiff', riflemen: 2, crew: 99 }).enemy[1].crew).toBe(skiff.maxCrew)
   })
 })
 
