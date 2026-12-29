@@ -2,7 +2,7 @@
  * The upgrade loop itself (saveUpgrades.ts): it runs the steps one version at a
  * time and leaves alone anything it has no step for. Version 34 started everyone
  * fresh, so older saves stay old and read as no save. 34 to 35 adds the port, 35 to 36 ship captains,
- * 36 to 37 turns money into a BigInt, 37 to 38 adds amulets.
+ * 36 to 37 turns money into a BigInt, 37 to 38 adds amulets, 38 to 39 adds items.
  */
 import { describe, expect, it } from 'vitest'
 import { upgradeOldSave } from '../saveUpgrades'
@@ -10,6 +10,12 @@ import { readSave, writeSave } from '../saveFormat'
 import { createNewGame, PORT_SEED_MIX, SAVE_VERSION } from '../../gameState'
 import { newPort } from '../../../port/port'
 import { makeTestAdventurer } from '../../../heroes/tests/testAdventurer'
+/** A saved hero as saves before version 39 wrote them: with no items. */
+function withoutItems<Hero extends { items?: unknown }>(hero: Hero) {
+  const { items: _none, ...rest } = hero
+  return rest
+}
+
 /** A game written the way saves before version 37 were: money as a plain number of copper. */
 function asOldSave<Game extends { copper: bigint }>(game: Game, version: number) {
   return { ...game, copper: Number(game.copper), version }
@@ -92,6 +98,34 @@ describe('upgrading old saves', () => {
     const game = { ...createNewGame(1000, 9), adventurers: [makeTestAdventurer({ gear: { weapon: null, armor: null, amulet } })] }
     const upgraded = readSave(writeSave({ ...game, version: 37 }))
     expect(upgraded?.adventurers[0].gear.amulet).toEqual(amulet)
+  })
+
+  it('gives every hero and recruit of a version 38 save an empty inventory, and an empty item stash', () => {
+    const game = { ...createNewGame(1000, 9), adventurers: [makeTestAdventurer()], recruits: [makeTestAdventurer({ id: 'a2' })] }
+    const { itemStash: _none, ...withoutStash } = game
+    const old = { ...withoutStash, adventurers: game.adventurers.map(withoutItems), recruits: game.recruits.map(withoutItems), version: 38 }
+    const upgraded = readSave(writeSave(old as never))
+    expect(upgraded?.version).toBe(SAVE_VERSION)
+    expect(upgraded?.itemStash).toEqual({})
+    expect(upgraded?.adventurers[0].items).toEqual({})
+    expect(upgraded?.recruits[0].items).toEqual({})
+  })
+
+  it('keeps items a version 38 save’s hero somehow carries already', () => {
+    const game = { ...createNewGame(1000, 9), adventurers: [makeTestAdventurer({ items: { potion: 2 } })], itemStash: { potion: 1 } }
+    const upgraded = readSave(writeSave({ ...game, version: 38 } as never))
+    expect(upgraded?.adventurers[0].items).toEqual({ potion: 2 })
+    expect(upgraded?.itemStash).toEqual({ potion: 1 })
+  })
+
+  it('turns the potions of units in a version 38 save’s boarding battle into items', () => {
+    const game = createNewGame(1000, 9)
+    const deck = { units: [{ id: 'troop-rifleman-1', potions: 2 }, { id: 'sailor-1' }, { id: 'pirate-rifleman-1', potions: 0 }] }
+    const fight = { id: 'n1', ships: [], battle: { boarding: { battle: deck } } }
+    const old = { ...game, port: { ...game.port, fights: [fight] }, version: 38 }
+    const upgraded = readSave(writeSave(old as never))
+    const units = (upgraded?.port.fights[0].battle as unknown as { boarding: typeof fight.battle.boarding }).boarding.battle.units
+    expect(units).toEqual([{ id: 'troop-rifleman-1', items: { potion: 2 } }, { id: 'sailor-1' }, { id: 'pirate-rifleman-1', items: {} }])
   })
 
   it('keeps money far bigger than a plain number can hold exact through a save', () => {

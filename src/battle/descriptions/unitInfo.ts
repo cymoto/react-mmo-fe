@@ -12,6 +12,7 @@
  * The screen only draws this. Keeping it here means the rules for what
  * shows up can be tested without a browser.
  */
+import { bagLines, describeBag } from '../../items/items'
 import type { Adventurer } from '../../heroes/adventurers'
 import { describeBonus, effectiveStats, gearInfo, type GearId } from '../../gear/gear'
 import { STAT_INFO, STAT_NAMES } from '../../heroes/stats'
@@ -145,7 +146,12 @@ function statLines(adventurer: Adventurer): InfoLine[] {
 
 /** The battle numbers, then a line for each lasting effect on the unit (Barrier, Haste, poison...). */
 function battleLines(unit: BattleUnit): InfoLine[] {
-  return [...numberLines(unit), ...statusEffectLines(unit)]
+  return [...numberLines(unit), ...itemLines(unit), ...statusEffectLines(unit)]
+}
+
+/** The items the unit carries, like "Potion ×2" (see src/items/), or no line when it carries none. */
+function itemLines(unit: BattleUnit): InfoLine[] {
+  return bagLines(unit.items).length > 0 ? [{ label: 'Items', value: describeBag(unit.items) }] : []
 }
 
 /** HP, MP and Divinity (only if they have any), then attack, defense, how far they walk and how far they hit. */

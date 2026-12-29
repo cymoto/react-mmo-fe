@@ -10,7 +10,6 @@
  */
 import { useState } from 'react'
 import type { Battle } from '../../../battle/battleState'
-import type { SpellSchool } from '../../../battle/magic/spells'
 import type { BattleUnit } from '../../../battle/units'
 import type { Direction } from '../keyboard/keys'
 import {
@@ -24,12 +23,14 @@ import {
   type MenuCursor,
   type MenuItem,
   type PopupChoice,
+  type Submenu,
 } from './actionPopup'
+import type { ItemId } from '../../../items/items'
 import type { Move } from './battleModes'
 
 /** What the popup draws, and what the keys and the mouse call. */
 export interface ActionPopupControls {
-  /** The main menu: Attack (or Shoot), Spell, Miracle, Wait. */
+  /** The main menu: Attack (or Shoot), Spell, Miracle, Item, Wait. */
   items: MenuItem[]
   /** The lines of the open submenu (empty when none is open). */
   openItems: MenuItem[]
@@ -41,16 +42,18 @@ export interface ActionPopupControls {
   /** The mouse came onto a line of the main menu, or of the open submenu. */
   hoverMain: (index: number) => void
   hoverOpen: (index: number) => void
-  /** A click on a line of the main menu (Spell and Miracle open or close their submenu), or of the open submenu. */
+  /** A click on a line of the main menu (Spell, Miracle and Item open or close their submenu), or of the open submenu. */
   clickMain: (index: number) => void
   clickOpen: (index: number) => void
   /** Escape: closes the open submenu. False when none was open (so Escape goes back a step instead). */
   closeSubmenu: () => boolean
 }
 
-/** What the popup's choices do: they're the battle controls' own pickMove, wait and previewMove. */
+/** What the popup's choices do: they're the battle controls' own pickMove, useItem, wait and previewMove. */
 export interface PopupActions {
   pickMove: (move: Move) => void
+  /** Uses one of the unit's items on someone (the unit's own id, or an ally's). Their go isn't over. */
+  useItem: (item: ItemId, target: string) => void
   wait: () => void
   previewMove: (move: Move | null) => void
 }
@@ -59,7 +62,7 @@ export function useActionPopup(battle: Battle, unit: BattleUnit | undefined, act
   // The cursor, kept with the unit it belongs to and the turn: a different unit, or a new turn, starts afresh.
   const [held, setHeld] = useState<{ unit: string; turn: number; cursor: MenuCursor } | null>(null)
   const items = unit ? mainItems(battle, unit) : []
-  const subFor = (school: SpellSchool) => (unit ? subItems(battle, unit, school) : [])
+  const subFor = (submenu: Submenu) => (unit ? subItems(battle, unit, submenu) : [])
   const cursor = held && held.unit === unit?.id && held.turn === battle.turn ? held.cursor : startCursor(items)
 
   /** Moves the cursor, and tints the range of the move it's now on. */
@@ -69,11 +72,18 @@ export function useActionPopup(battle: Battle, unit: BattleUnit | undefined, act
     actions.previewMove(highlightedMove(next, items, subFor))
   }
 
-  /** Does what a line says: picks a move (then a target), waits, or opens a submenu. */
+  /** Does what a line says: picks a move (then a target), uses an item, waits, or opens a submenu. */
   const carryOut = (at: MenuCursor, choice: PopupChoice) => {
     if (choice.kind === 'move') actions.pickMove(choice.move)
+    else if (choice.kind === 'item') useAndStartOver(choice.item, choice.target)
     else if (choice.kind === 'wait') actions.wait()
-    else if (choice.kind === 'open') moveTo(openedOn(at, choice.school, subFor))
+    else if (choice.kind === 'open') moveTo(openedOn(at, choice.submenu, subFor))
+  }
+
+  /** Uses the item, then puts the cursor back at the start (the menu stays up: the unit can still act). */
+  const useAndStartOver = (item: ItemId, target: string) => {
+    actions.useItem(item, target)
+    setHeld(null)
   }
 
   /** The cursor on line `index` of the main menu, closing any submenu. */
@@ -96,8 +106,8 @@ export function useActionPopup(battle: Battle, unit: BattleUnit | undefined, act
     hoverOpen: (index) => subFor(cursor.open!)[index]?.enabled && moveTo(onOpen(index)),
     clickMain: (index) => {
       const choice = choiceAt(onMain(index), items, subFor)
-      // A second click on Spell (or Miracle) while its submenu is open closes it.
-      if (choice.kind === 'open' && cursor.open === choice.school) moveTo(onMain(index))
+      // A second click on Spell (or Miracle, or Item) while its submenu is open closes it.
+      if (choice.kind === 'open' && cursor.open === choice.submenu) moveTo(onMain(index))
       else carryOut(onMain(index), choice)
     },
     clickOpen: (index) => carryOut(onOpen(index), choiceAt(onOpen(index), items, subFor)),

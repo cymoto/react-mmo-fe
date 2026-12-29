@@ -19,9 +19,22 @@ import type { Direction } from '../keyboard/keys'
 import { spellButtonLabel, supplyShortNote } from '../battleText'
 import type { Move } from './battleModes'
 import { hasAnyUse } from './battleTargets'
+import type { ItemId } from '../../../items/items'
+import { itemMenuLine, itemSubItems } from './itemMenu'
 
-/** What picking an item does: use a move (then pick a target), open a submenu, wait, or nothing (greyed out). */
-export type PopupChoice = { kind: 'move'; move: Move } | { kind: 'open'; school: SpellSchool } | { kind: 'wait' } | { kind: 'none' }
+/** Which submenu a line opens: the spells, the miracles, or the items the unit carries. */
+export type Submenu = SpellSchool | 'item'
+
+/**
+ * What picking a line does: use a move (then pick a target), open a submenu, use an item on
+ * someone straight away, wait, or nothing (greyed out).
+ */
+export type PopupChoice =
+  | { kind: 'move'; move: Move }
+  | { kind: 'open'; submenu: Submenu }
+  | { kind: 'item'; item: ItemId; target: string }
+  | { kind: 'wait' }
+  | { kind: 'none' }
 
 /** One line of the menu. */
 export interface MenuItem {
@@ -42,14 +55,14 @@ export interface MenuItem {
  */
 export interface MenuCursor {
   main: number
-  open: SpellSchool | null
+  open: Submenu | null
   sub: number
 }
 
-/** The submenu's lines for spells or miracles (given by the caller, so it's worked out only when needed). */
-export type SubItemsFor = (school: SpellSchool) => MenuItem[]
+/** A submenu's lines: spells, miracles or items (given by the caller, so they're worked out only when needed). */
+export type SubItemsFor = (submenu: Submenu) => MenuItem[]
 
-/** The main menu for this unit: Attack (Shoot with a ranged weapon), Spell, Miracle, Wait. */
+/** The main menu for this unit: Attack (Shoot with a ranged weapon), Spell, Miracle, Item, Wait. */
 export function mainItems(battle: Battle, unit: BattleUnit): MenuItem[] {
   return [
     {
@@ -61,6 +74,7 @@ export function mainItems(battle: Battle, unit: BattleUnit): MenuItem[] {
     },
     schoolItem(unit, 'spell', 'Spell'),
     schoolItem(unit, 'miracle', 'Miracle'),
+    itemMenuLine(unit),
     { id: 'wait', label: 'Wait', enabled: true, choice: { kind: 'wait' } },
   ]
 }
@@ -75,7 +89,7 @@ export function attackLabel(unit: BattleUnit): string {
 
 /** The Spell or Miracle line: it opens the submenu, and is greyed out when the unit knows none of that school. */
 function schoolItem(unit: BattleUnit, school: SpellSchool, label: string): MenuItem {
-  return { id: school, label: `${label} ▸`, enabled: spellsOf(unit, school).length > 0, choice: { kind: 'open', school } }
+  return { id: school, label: `${label} ▸`, enabled: spellsOf(unit, school).length > 0, choice: { kind: 'open', submenu: school } }
 }
 
 /** The unit's spells of one school (spells or miracles), in the order they learned them. */
@@ -83,9 +97,13 @@ function spellsOf(unit: BattleUnit, school: SpellSchool) {
   return unit.spells.filter((spell) => SPELLS[spell].school === school)
 }
 
-/** The submenu: one line per spell (or miracle) of that school, greyed out when nobody is in range or the supplies ran out. */
-export function subItems(battle: Battle, unit: BattleUnit, school: SpellSchool): MenuItem[] {
-  return spellsOf(unit, school).map((spell) => ({
+/**
+ * A submenu: for spells or miracles, one line per spell of that school, greyed out when nobody is in
+ * range or the supplies ran out; for items, the items the unit carries (see itemMenu.ts).
+ */
+export function subItems(battle: Battle, unit: BattleUnit, submenu: Submenu): MenuItem[] {
+  if (submenu === 'item') return itemSubItems(battle, unit)
+  return spellsOf(unit, submenu).map((spell) => ({
     id: spell,
     label: spellButtonLabel(spell),
     enabled: hasAnyUse(battle, unit, spell),
@@ -127,12 +145,12 @@ export function cursorAfterDirection(cursor: MenuCursor, main: MenuItem[], subFo
   if (step) return { ...cursor, main: nextEnabled(main, cursor.main, step) }
   // Right opens the highlighted line's submenu, if it has one and it isn't greyed out.
   const choice = choiceAt(cursor, main, subFor)
-  return direction === 'right' && choice.kind === 'open' ? openedOn(cursor, choice.school, subFor) : cursor
+  return direction === 'right' && choice.kind === 'open' ? openedOn(cursor, choice.submenu, subFor) : cursor
 }
 
 /** The cursor with a submenu opened, on its first usable line. */
-export function openedOn(cursor: MenuCursor, school: SpellSchool, subFor: SubItemsFor): MenuCursor {
-  return { ...cursor, open: school, sub: firstEnabled(subFor(school)) }
+export function openedOn(cursor: MenuCursor, submenu: Submenu, subFor: SubItemsFor): MenuCursor {
+  return { ...cursor, open: submenu, sub: firstEnabled(subFor(submenu)) }
 }
 
 /** What Enter does on the line the cursor is on (nothing on a greyed-out one). */
@@ -141,7 +159,7 @@ export function choiceAt(cursor: MenuCursor, main: MenuItem[], subFor: SubItemsF
   return item?.enabled ? item.choice : { kind: 'none' }
 }
 
-/** The move the cursor is on (its range is tinted on the board), or null on Wait or a submenu line. */
+/** The move the cursor is on (its range is tinted on the board), or null on Wait, an item or a line that opens a submenu. */
 export function highlightedMove(cursor: MenuCursor, main: MenuItem[], subFor: SubItemsFor): Move | null {
   const item = cursor.open ? subFor(cursor.open)[cursor.sub] : main[cursor.main]
   return item?.choice.kind === 'move' ? item.choice.move : null

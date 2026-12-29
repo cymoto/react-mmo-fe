@@ -60,6 +60,12 @@ describe('heroes in the playground', () => {
     expect(Math.max(Math.abs(unit.tile.x - CART_RING_CENTRE.x), Math.abs(unit.tile.y - CART_RING_CENTRE.y))).toBe(2)
   })
 
+  it('heroes bring no items: the playground gets no potions (n)', () => {
+    const carrying = { ...hero('hero-1'), items: { potion: 3 } }
+    const { battle } = createPlaygroundBattle(setup({ troops: noTroops(), heroes: [carrying] }), 5)
+    expect(battle.units.find((unit) => unit.id === 'hero-1')!.items).toBeUndefined()
+  })
+
   it('heroes stand inside the wall at the village gate, on free tiles', () => {
     const { battle } = createPlaygroundBattle(setup({ map: 'defense', heroes: [hero('hero-1'), hero('hero-2')] }), 5)
     const heroes = battle.units.filter((unit) => unit.id.startsWith('hero-'))

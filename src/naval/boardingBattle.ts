@@ -2,7 +2,7 @@
  * The fight on deck while a sea battle waits (see boarding.ts): running its commands,
  * and going on at sea once it's over.
  *
- * A deck command is any grid battle command (walk, attack, cast, use a potion, end turn,
+ * A deck command is any grid battle command (walk, attack, cast, use an item, end turn,
  * answer the parry game; see core/battleCommands.ts). It runs on the boarding's battle with
  * the sea battle's own seeded dice (and the moved-on seed is saved back). When the deck
  * fight is won or lost:

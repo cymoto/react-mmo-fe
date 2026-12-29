@@ -13,6 +13,7 @@ import type { AmuletTier } from '../../gear/amulets'
 import type { BanditArmorId } from '../../config/banditArmor'
 import type { TroopOutfitId } from '../../config/troopOutfits'
 import type { MoneyTierId } from '../../config/money'
+import type { ItemId } from '../../items/items'
 
 /** A gem tier's picture, like /art/money/sapphire.svg (drawn by scripts/draw-money-art.mjs). Coins have no picture: they're CSS dots. */
 export function gemArt(id: MoneyTierId): string {
@@ -33,6 +34,11 @@ export function gearArt(id: GearId): string {
 /** An amulet's shop picture, like /art/gear/amulet-gold.svg (drawn by scripts/draw-amulet-art.mjs). Amulets have no battle sprite. */
 export function amuletArt(tier: AmuletTier): string {
   return `/art/gear/amulet-${tier}.svg`
+}
+
+/** A usable item's picture, like /art/items/potion.svg (drawn by scripts/draw-gear-art.mjs from scripts/gear-art/items.mjs). */
+export function itemArt(item: ItemId): string {
+  return `/art/items/${item}.svg`
 }
 
 /** A bandit armor's still picture (bandit armor is never sold, so it isn't in gear/). */

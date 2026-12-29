@@ -72,7 +72,7 @@ function hasWorldMap(map: unknown): boolean {
   return isRecord(map) && Array.isArray(map.villages) && Array.isArray(map.convoys) && isRecord(map.supplies) && typeof map.clock === 'number'
 }
 
-/** The roster (with your own character's id, or null), the inn, the armory's stash and the spare amulets. */
+/** The roster (with your own character's id, or null), the inn, the armory's stash, the spare amulets and the Bazaar's spare items. */
 function hasHeroesAndArmory(data: SaveData): boolean {
   return (
     typeof data.nextAdventurerNumber === 'number' &&
@@ -81,7 +81,8 @@ function hasHeroesAndArmory(data: SaveData): boolean {
     Array.isArray(data.recruits) &&
     typeof data.recruitsRefreshAt === 'number' &&
     Array.isArray(data.stash) &&
-    Array.isArray(data.amuletStash)
+    Array.isArray(data.amuletStash) &&
+    isRecord(data.itemStash)
   )
 }
 

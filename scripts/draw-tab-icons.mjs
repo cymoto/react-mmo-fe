@@ -75,6 +75,18 @@ function armory(c) {
   c.polygon([[7, 4], [9, 4], [9, 14], [8, 15], [7, 14]], GOLD, { edge: false })
 }
 
+/** Bazaar: a market stall with a striped red and white awning, and a red potion on its counter. */
+function bazaar(c) {
+  c.polygon([[1, 6], [3, 1], [15, 1], [17, 6]], PAPER)
+  for (const x of [3, 9, 15]) c.polygon([[x - 1, 6], [x, 1], [x + 2, 1], [x + 1, 6]], RED, { edge: false })
+  c.rect(2, 7, 3, 16, WOOD)
+  c.rect(14, 7, 15, 16, WOOD)
+  c.rect(1, 13, 16, 15, DARK_WOOD)
+  c.rect(8, 8, 9, 8, WOOD, { edge: false })
+  c.ellipse(8.5, 11, 2.5, 2, RED)
+  c.dots([[7, 10]], SHINE)
+}
+
 /** Magic Academy: a wizard's hat with stars. */
 function magicAcademy(c) {
   c.polygon([[9, 1], [14, 13], [4, 13]], PURPLE)
@@ -150,6 +162,7 @@ const ICONS = {
   inn,
   barracks,
   armory,
+  bazaar,
   'magic-academy': magicAcademy,
   temple,
   quests,

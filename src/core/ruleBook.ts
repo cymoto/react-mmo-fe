@@ -2,7 +2,7 @@
  * The rule book: which rule each action goes to (every action but the grid battle
  * commands, which applyAction.ts sends to the battle they name).
  *
- * The rules themselves live in their feature folders (economy, heroes, gear, map,
+ * The rules themselves live in their feature folders (economy, heroes, gear, items, map,
  * port, quests, mail); this file only lists them, one small list per feature.
  */
 import type { Action } from './actions'
@@ -14,6 +14,8 @@ import { dismissGiftNote, receiveGifts } from '../economy/gifts'
 import { buyGear, equipGear, unequipGear } from '../gear/armory'
 import { buyAmulet, equipAmulet, setAmuletPoints, unequipAmulet } from '../gear/amuletShop'
 import { dismissAdventurer, hireRecruit } from '../heroes/inn'
+import { buyItem } from '../items/bazaar'
+import { giveItem, takeItem } from '../items/inventory'
 import { learnSpell } from '../heroes/spellbook'
 import { createCharacter } from '../heroes/playerCharacter'
 import { buyAttributePoint, chooseDeity, respec, spendAttributePoint } from '../heroes/temple'
@@ -84,6 +86,13 @@ const GEAR_RULES = {
   unequipAmulet,
 } satisfies Partial<RuleBook>
 
+/** Items: the Bazaar (items/bazaar.ts) and what heroes carry (items/inventory.ts). */
+const ITEM_RULES = {
+  buyItem,
+  giveItem,
+  takeItem,
+} satisfies Partial<RuleBook>
+
 /** Quests (quests/questRun.ts). */
 const QUEST_RULES = {
   startQuest,
@@ -121,7 +130,7 @@ const GIFT_RULES = {
 } satisfies Partial<RuleBook>
 
 /** The whole rule book, every feature's rules together. */
-const RULES: RuleBook = { ...TIME_RULES, ...MAP_RULES, ...HERO_RULES, ...GEAR_RULES, ...QUEST_RULES, ...MAIL_RULES, ...PORT_RULES, ...GIFT_RULES }
+const RULES: RuleBook = { ...TIME_RULES, ...MAP_RULES, ...HERO_RULES, ...GEAR_RULES, ...ITEM_RULES, ...QUEST_RULES, ...MAIL_RULES, ...PORT_RULES, ...GIFT_RULES }
 
 /** The rule for this action, or undefined for an action type this version doesn't know. */
 export function ruleFor(action: OtherAction): Rule<OtherAction> | undefined {

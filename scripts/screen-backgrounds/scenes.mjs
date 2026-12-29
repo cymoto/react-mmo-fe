@@ -120,6 +120,24 @@ function armory(c) {
   c.rect(40, 48, 56, 50, material('#3a3e4a'))
 }
 
+/** Bazaar: market stalls under striped awnings, with shelves of red potions and barrels. */
+function bazaar(c) {
+  plankWall(c, '#5a3a24')
+  woodFloor(c)
+  for (const [x0, x1, color] of [[4, 42, '#b8483a'], [54, 92, '#14b8a6']]) {
+    // The awning: stripes of the stall's colour and cream.
+    for (let x = x0; x <= x1; x += 6) c.rect(x, 4, Math.min(x + 2, x1), 10, material(color))
+    for (let x = x0 + 3; x <= x1; x += 6) c.rect(x, 4, Math.min(x + 2, x1), 10, material('#e8dcc0'))
+    c.rect(x0, 11, x0 + 1, 39, material('#8a5a2b'))
+    c.rect(x1 - 1, 11, x1, 39, material('#8a5a2b'))
+    // A shelf of potions, then the counter.
+    c.rect(x0 + 2, 22, x1 - 2, 23, material('#6a4024'))
+    for (let x = x0 + 5; x < x1 - 3; x += 5) c.ellipse(x, 19, 1.5, 2, material('#d8402a'))
+    c.rect(x0 + 2, 32, x1 - 2, 39, material('#7a4a28'))
+  }
+  barrel(c, 48, 38)
+}
+
 /** Magic Academy: a tower room at night with bookshelves, a star window and a glowing crystal. */
 function magicAcademy(c) {
   stoneWall(c, '#3a3458')
@@ -185,6 +203,7 @@ export const SCENES = {
   mail,
   barracks,
   armory,
+  bazaar,
   'magic-academy': magicAcademy,
   temple,
   info,

@@ -17,10 +17,11 @@
  * line in the Action list at the bottom, and a rule in the rule book (core/ruleBook.ts) (a battle command
  * goes in BATTLE_ACTION_TYPES and battleCommandOf in battleCommands.ts instead).
  */
-import type { AnswerParryAction, AttackUnitAction, CancelMoveAction, CastSpellAction, CastSpellAtAction, EndTurnAction, MoveUnitAction, UsePotionAction, WaitUnitAction } from './battleActions'
+import type { AnswerParryAction, AttackUnitAction, CancelMoveAction, CastSpellAction, CastSpellAtAction, EndTurnAction, MoveUnitAction, UseItemAction, WaitUnitAction } from './battleActions'
 import type { BuyAmuletAction, BuyGearAction, EquipAmuletAction, EquipGearAction, SetAmuletPointsAction, UnequipAmuletAction, UnequipGearAction } from './gearActions'
 import type { BuyAttributePointAction, ChooseDeityAction, CreateCharacterAction, DismissAdventurerAction, HireRecruitAction, LearnSpellAction, RespecAction, SpendAttributePointAction } from './heroActions'
 import type { AddTestResourcesAction, DismissAwayEarningsAction } from './homeActions'
+import type { BuyItemAction, GiveItemAction, TakeItemAction } from './itemActions'
 import type { DismissGiftNoteAction, ReceiveGiftsAction } from './giftActions'
 import type { AcceptTradeAction, DenyTradeAction, MarkMailReadAction } from './mailActions'
 import type { ContinueQuestAction, DismissQuestResultAction, PickChoiceAction, StartQuestAction } from './questActions'
@@ -45,6 +46,7 @@ export type * from './gearActions'
 export type * from './giftActions'
 export type * from './heroActions'
 export type * from './homeActions'
+export type * from './itemActions'
 export type * from './mailActions'
 export type * from './portActions'
 export type * from './questActions'
@@ -78,6 +80,9 @@ export type Action =
   | EquipAmuletAction
   | SetAmuletPointsAction
   | UnequipAmuletAction
+  | BuyItemAction
+  | GiveItemAction
+  | TakeItemAction
   | BuyAttributePointAction
   | SpendAttributePointAction
   | ChooseDeityAction
@@ -95,7 +100,7 @@ export type Action =
   | WaitUnitAction
   | EndTurnAction
   | AnswerParryAction
-  | UsePotionAction
+  | UseItemAction
   | AcceptTradeAction
   | DenyTradeAction
   | MarkMailReadAction

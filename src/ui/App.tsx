@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import { ArmoryScreen } from './armory/ArmoryScreen'
 import { BarracksScreen } from './barracks/BarracksScreen'
+import { BazaarScreen } from './bazaar/BazaarScreen'
 import { CharacterMakerScreen } from './characterMaker/CharacterMakerScreen'
 import { HomeScreen } from './home/HomeScreen'
 import { InnScreen } from './inn/InnScreen'
@@ -89,6 +90,8 @@ function CurrentScreen({ screen, game, onPick }: { screen: ScreenName; game: Gam
       return <BarracksScreen game={game} />
     case 'Armory':
       return <ArmoryScreen game={game} />
+    case 'Bazaar':
+      return <BazaarScreen game={game} />
     case 'Magic Academy':
       return <MagicAcademyScreen game={game} />
     case 'Temple':

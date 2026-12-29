@@ -19,6 +19,7 @@ import { upgradeToVersion35 } from './saveUpgrades/upgradeToVersion35'
 import { upgradeToVersion36 } from './saveUpgrades/upgradeToVersion36'
 import { upgradeToVersion37 } from './saveUpgrades/upgradeToVersion37'
 import { upgradeToVersion38 } from './saveUpgrades/upgradeToVersion38'
+import { upgradeToVersion39 } from './saveUpgrades/upgradeToVersion39'
 
 /** One upgrade step: a save of one version in, the same save at the next version out. */
 type UpgradeStep = (data: SaveData) => SaveData
@@ -36,6 +37,8 @@ const UPGRADES: Record<number, UpgradeStep> = {
   36: upgradeToVersion37,
   // 38: amulets (an empty amulet slot on every hero, and an empty amulet stash).
   37: upgradeToVersion38,
+  // 39: items (an empty bag of items on every hero, an empty item stash, boarding potions as items).
+  38: upgradeToVersion39,
 }
 
 /** If the data is an older save, fills in what newer versions added, one version at a time. Anything else passes through. */

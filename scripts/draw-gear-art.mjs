@@ -1,5 +1,5 @@
 /**
- * Draws the pixel art for every spell and battle grid tile (grass,
+ * Draws the pixel art for every spell, usable item (the potion) and battle grid tile (grass,
  * mountain, lake, ice, a ship's deck and mast...), and saves each one as a small SVG in public/art/.
  * Run it with:  node scripts/draw-gear-art.mjs
  * (Armor and weapons are drawn at a higher resolution by
@@ -11,7 +11,7 @@
  * - The script adds a 1-pixel dark outline around everything, which is
  *   what makes it read as pixel art.
  *
- * The letter grids are in scripts/gear-art/ (spells.mjs and tiles.mjs).
+ * The letter grids are in scripts/gear-art/ (spells.mjs, items.mjs and tiles.mjs).
  *
  * To change a picture, edit its letters or colours there and run the script again.
  */
@@ -19,6 +19,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { SPELLS } from './gear-art/spells.mjs'
+import { ITEMS } from './gear-art/items.mjs'
 import { TILES } from './gear-art/tiles.mjs'
 
 const OUT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'art')
@@ -96,5 +97,6 @@ function drawAll(folder, pictures) {
 }
 
 drawAll('spells', SPELLS)
+drawAll('items', ITEMS)
 drawTiles(TILES)
-console.log('Drew', Object.keys(SPELLS).length, 'spells and', Object.keys(TILES).length, 'grid tiles.')
+console.log('Drew', Object.keys(SPELLS).length, 'spells,', Object.keys(ITEMS).length, 'items and', Object.keys(TILES).length, 'grid tiles.')

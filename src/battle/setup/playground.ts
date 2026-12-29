@@ -105,9 +105,9 @@ function challengeRatingOf(setup: PlaygroundSetup): number {
 // Heroes
 // ---------------------------------------------------------------------------
 
-/** A hero as a battle unit at full HP, built just like a real quest's (unitFromAdventurer). */
+/** A hero as a battle unit at full HP, built just like a real quest's (unitFromAdventurer), but with no items: the playground gets no potions (n). */
 function heroUnit(adventurer: Adventurer, tile: Tile): BattleUnit {
-  return unitFromAdventurer(adventurer, heroMaxHp(adventurer), {}, tile)
+  return unitFromAdventurer({ ...adventurer, items: {} }, heroMaxHp(adventurer), {}, tile)
 }
 
 /** The heroes on the first of these tiles, in order. Heroes past the last tile stay out. */

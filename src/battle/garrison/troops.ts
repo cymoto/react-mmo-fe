@@ -83,6 +83,8 @@ export function troopAsAdventurer(kind: TroopKind, id: string): Adventurer {
     spells: [...loadout.spells],
     // Only heroes are drawn with a look, so this is just a placeholder; troopUnit drops it.
     look: DEFAULT_HERO_LOOK,
+    // They carry no items.
+    items: {},
   }
 }
 

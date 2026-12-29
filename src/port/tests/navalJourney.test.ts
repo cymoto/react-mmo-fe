@@ -19,6 +19,7 @@ import { applyAction } from '../../core/applyAction'
 import type { GameState } from '../../core/gameState'
 import { readSave, writeSave } from '../../core/saving/saveFormat'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
+import type { Adventurer } from '../../heroes/adventurers'
 import { isNavalFightLetter } from '../../mail/navalFightLetters'
 import { emptyResources } from '../../map/resources'
 import { boardShip } from '../../naval/boarding'
@@ -67,6 +68,11 @@ function gameWithSeaFight(): GameState {
   let game = gameWithTripAtSea()
   for (let hour = 5; hour <= 28 && game.port.fights.length === 0; hour++) game = tickTo(game, hours(hour))
   return game
+}
+
+/** The game with one hero on the roster changed. */
+function withHero(game: GameState, id: string, change: Partial<Adventurer>): GameState {
+  return { ...game, adventurers: game.adventurers.map((hero) => (hero.id === id ? { ...hero, ...change } : hero)) }
 }
 
 /** The battle of the first naval fight. */
@@ -236,18 +242,19 @@ describe('the sea battle and the fight on deck', () => {
     expect(reloaded(game).port).toEqual(game.port)
   })
 
-  it('boarding puts the captain, riflemen (with potions) on deck; potions heal; deck saves mid-fight', () => {
-    const beside = besideOnePirate(gameWithSeaFight())
+  it('boarding puts the captain (with their hero’s potions) and riflemen on deck; a potion heals and leaves the hero’s bag; deck saves mid-fight', () => {
+    const velaHasPotions = withHero(gameWithSeaFight(), 'a2', { items: { potion: 2 } })
+    const beside = besideOnePirate(velaHasPotions)
     const pirateId = shipsOf(battleOf(beside), 'enemy')[0].id
     const boarded = play(beside, { type: 'navalFightCommand', fight: 'n1', command: { kind: 'board', shipId: 's1', targetId: pirateId } })
     const deck = deckOf(boarded)
-    expect(deck.units.find((unit) => unit.id === 'a2')).toMatchObject({ captain: true, side: 'party' })
-    expect(deck.units.filter((unit) => unit.kind === 'rifleman' && unit.potions === 2)).toHaveLength(4)
-    const hurt = withDeckUnits(boarded, (units) => units.map((unit) => (unit.id === 'troop-rifleman-3' ? { ...unit, hp: 1 } : unit)))
-    // Riflemen 1 and 3 stand side by side at the back of the deck.
-    const healed = play(hurt, { type: 'usePotion', boarding: 'n1', unit: 'troop-rifleman-1', target: 'troop-rifleman-3' })
-    expect(deckOf(healed).units.find((unit) => unit.id === 'troop-rifleman-3')!.hp).toBeGreaterThan(1)
-    expect(deckOf(healed).units.find((unit) => unit.id === 'troop-rifleman-1')!.potions).toBe(1)
+    expect(deck.units.find((unit) => unit.id === 'a2')).toMatchObject({ captain: true, side: 'party', items: { potion: 2 } })
+    expect(deck.units.filter((unit) => unit.kind === 'rifleman')).toHaveLength(4)
+    expect(deck.units.filter((unit) => unit.kind === 'rifleman').every((unit) => unit.items === undefined)).toBe(true)
+    const hurt = withDeckUnits(boarded, (units) => units.map((unit) => (unit.id === 'a2' ? { ...unit, hp: 1 } : unit)))
+    const healed = play(hurt, { type: 'useItem', boarding: 'n1', unit: 'a2', item: 'potion', target: 'a2' })
+    expect(deckOf(healed).units.find((unit) => unit.id === 'a2')).toMatchObject({ hp: 6, items: { potion: 1 } })
+    expect(healed.adventurers.find((hero) => hero.id === 'a2')!.items).toEqual({ potion: 1 })
     expect(reloaded(healed).port).toEqual(healed.port)
   })
 

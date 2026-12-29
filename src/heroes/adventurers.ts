@@ -10,6 +10,7 @@ import type { DeityId } from './deities'
 import type { EquippedGear } from '../gear/gear'
 import type { Stats } from './stats'
 import type { HeroLook } from './heroLook'
+import type { ItemBag } from '../items/items'
 
 export interface Adventurer {
   /** A short unique id like "a7", used by actions to say which adventurer they mean. */
@@ -35,11 +36,13 @@ export interface Adventurer {
   spells: SpellId[]
   /** How they look: face, skin, hair style and hair color (see heroLook.ts). Rolled once at the inn, never changed. */
   look: HeroLook
+  /** The items they carry, like { potion: 3 } (see items/items.ts). Given in the Barracks, used in battle; no limit on how many. */
+  items: ItemBag
 }
 
 /**
  * A fresh level 1 adventurer with these stats and this look: no experience,
- * no points, no gear, no deity and no spells yet. The inn uses it for new recruits.
+ * no points, no gear, no deity, no spells and no items yet. The inn uses it for new recruits.
  */
 export function newAdventurer(id: string, name: string, stats: Stats, look: HeroLook): Adventurer {
   return {
@@ -57,6 +60,7 @@ export function newAdventurer(id: string, name: string, stats: Stats, look: Hero
     blessingsBought: 0,
     spells: [],
     look,
+    items: {},
   }
 }
 

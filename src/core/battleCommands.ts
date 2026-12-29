@@ -4,7 +4,7 @@
  * A battle action (move, attack, cast, end turn...) is a plain message the
  * screen sends. A battle command is the rule it stands for: a function that
  * takes a battle and the seeded dice and gives back the battle after it
- * (the rules themselves are in battle/playerTurn.ts).
+ * (the rules themselves are in battle/turns/playerTurn.ts, and items/battleItems.ts for items).
  *
  * Splitting the two lets every place that holds a battle run the same
  * commands: a quest's battle, a garrison fight's, a naval fight's boarding battle
@@ -13,7 +13,7 @@
  */
 import { answerParry, attackUnit, cancelMove, castSpell, castSpellAt, endTurn, moveUnit, waitUnit } from '../battle/turns/playerTurn'
 import type { Battle } from '../battle/battleState'
-import { usePotion } from '../battle/boarding/potions'
+import { useItem } from '../items/battleItems'
 import type { Action } from './actions'
 import type { SeededDice } from './random'
 
@@ -24,7 +24,7 @@ export type BattleCommand = (battle: Battle, dice: SeededDice) => Battle
  * The types of the actions that are commands in a grid battle. applyAction sends
  * every one of them to battleCommandOf, so a new battle command needs its type here too.
  */
-export const BATTLE_ACTION_TYPES = ['moveUnit', 'cancelMove', 'attackUnit', 'castSpell', 'castSpellAt', 'waitUnit', 'endTurn', 'answerParry', 'usePotion'] as const
+export const BATTLE_ACTION_TYPES = ['moveUnit', 'cancelMove', 'attackUnit', 'castSpell', 'castSpellAt', 'waitUnit', 'endTurn', 'answerParry', 'useItem'] as const
 
 /** The actions that are commands in a grid battle. */
 export type BattleAction = Extract<Action, { type: (typeof BATTLE_ACTION_TYPES)[number] }>
@@ -55,9 +55,9 @@ export function battleCommandOf(action: Action): BattleCommand | null {
     case 'answerParry':
       // The keys come from outside the rules (the screen now, the network later), so anything but a list counts as no keys.
       return (battle, dice) => answerParry(battle, Array.isArray(action.keys) ? action.keys : [], dice)
-    case 'usePotion':
-      // A rifleman's potion on the ally next to them (boarding battles, see battle/boarding/potions.ts).
-      return (battle, dice) => usePotion(battle, action.unit, action.target, dice)
+    case 'useItem':
+      // An item (a potion) on the unit itself or an ally in reach; it doesn't end their go (see items/battleItems.ts).
+      return (battle) => useItem(battle, action.unit, action.item, action.target)
     default:
       return null
   }

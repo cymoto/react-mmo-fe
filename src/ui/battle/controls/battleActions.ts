@@ -11,6 +11,7 @@ import type { Tile } from '../../../battle/grid'
 import type { SpellId } from '../../../battle/magic/spells'
 import type { BattleUnit } from '../../../battle/units'
 import type { Move } from './battleModes'
+import type { ItemId } from '../../../items/items'
 
 /** A battle command before the battle it's for and the player are added. */
 export type BattleCommand = Record<string, unknown>
@@ -40,6 +41,11 @@ export function moveCommand(unit: BattleUnit, move: Move, target: BattleUnit): B
 /** Cast an aimed spell at a tile straight away (one that skips the casting game). */
 export function castAtCommand(unitId: string, spell: SpellId, at: Tile): BattleCommand {
   return { type: 'castSpellAt', unit: unitId, spell, at }
+}
+
+/** The unit uses one of its items on someone (its own id, or an ally's). It doesn't end their go. */
+export function useItemCommand(unitId: string, item: ItemId, targetId: string): BattleCommand {
+  return { type: 'useItem', unit: unitId, item, target: targetId }
 }
 
 /** The adventurer waits (ends their go without acting). */

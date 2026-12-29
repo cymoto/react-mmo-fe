@@ -12,7 +12,8 @@ import type { Battle } from '../../../battle/battleState'
 import type { Tile } from '../../../battle/grid'
 import type { SpellId } from '../../../battle/magic/spells'
 import type { BattleUnit } from '../../../battle/units'
-import { answerParryCommand, cancelMoveCommand, castAtCommand, moveCommand, waitCommand, walkCommand, type SendBattleAction } from './battleActions'
+import { answerParryCommand, cancelMoveCommand, castAtCommand, moveCommand, useItemCommand, waitCommand, walkCommand, type SendBattleAction } from './battleActions'
+import type { ItemId } from '../../../items/items'
 import { idle, isMenuOpen, menuUnitOf, startMoving, type Mode, type Move } from './battleModes'
 import type { StepBack } from './stepBack'
 import type { ClickCommand } from './clickDecision'
@@ -81,10 +82,12 @@ export function backStepper(send: SendBattleAction, setMode: SetMode): (step: St
   }
 }
 
-/** The popup's choices: pick a move, wait, and answer the parry arrow game. (End turn is in the hook.) */
+/** The popup's choices: pick a move, use an item, wait, and answer the parry arrow game. (End turn is in the hook.) */
 export interface MenuButtons {
   /** Pick Attack or a spell: then pick who it's for (already on the nearest target). */
   pickMove: (move: Move) => void
+  /** Use an item on someone straight away. The menu stays up: using an item doesn't end the unit's go. */
+  useItem: (item: ItemId, target: string) => void
   wait: () => void
   /** Sends the arrows pressed in the parry arrow game. */
   answerParry: (keys: string[]) => void
@@ -97,6 +100,9 @@ export function menuButtons(battle: Battle, mode: Mode, selected: BattleUnit | u
   return {
     pickMove: (move) => {
       if (selected && isMenuOpen(mode)) setMode(startTargeting(battle, selected, move))
+    },
+    useItem: (item, target) => {
+      if (menuUnit) send(useItemCommand(menuUnit, item, target))
     },
     wait: () => {
       if (!menuUnit) return

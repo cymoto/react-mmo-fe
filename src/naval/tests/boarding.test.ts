@@ -117,6 +117,19 @@ describe('the boarders win (the enemy captain falls)', () => {
   })
 })
 
+describe('the captain’s items', () => {
+  it('go on deck with them, and what they didn’t use comes back aboard with them once the fight is over', () => {
+    const carrying = { ...boarder, captain: { ...captain, items: { potion: 2 } } }
+    const battle = boarded([carrying, prize, backup])
+    expect(battle.boarding!.battle.units.find((unit) => unit.id === 'captain-p1')!.items).toEqual({ potion: 2 })
+    // On deck the captain drinks one, then the pirates' captain falls.
+    const drinks: BattleCommand = (deck) => ({ ...deck, units: deck.units.map((unit) => (unit.id === 'captain-p1' ? { ...unit, items: { potion: 1 } } : unit)) })
+    const after = runBoardingCommand(runBoardingCommand(battle, drinks), captainFalls('enemy'))
+    expect(after.boarding).toBeNull()
+    expect(findShip(after, 'p1')!.captain!.items).toEqual({ potion: 1 })
+  })
+})
+
 describe('the boarders lose (their captain falls)', () => {
   it('are lost: every rifleman who went over is gone, and the defenders keep who is still standing', () => {
     const casualties = runBoardingCommand(boarded(), knockOut('pirate-rifleman-1', 'pirate-deckhand-1'))

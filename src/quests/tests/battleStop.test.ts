@@ -125,6 +125,21 @@ describe('the battle at the end of a quest', () => {
   })
 })
 
+describe('items in the quest’s battle', () => {
+  it('each hero brings the items they carry, and one used is gone from their own bag at once; the rest stay with them', () => {
+    const carrying = { ...mira, items: { potion: 3 } }
+    const state = toTheBattle([carrying, bram])
+    expect(findUnit(state.activeQuest!.battle!, 'a1')!.items).toEqual({ potion: 3 })
+    // Mira is hurt, and drinks a potion.
+    const battle = state.activeQuest!.battle!
+    const hurt = { ...state, activeQuest: { ...state.activeQuest!, battle: { ...battle, units: battle.units.map((unit) => (unit.id === 'a1' ? { ...unit, hp: 1 } : unit)) } } }
+    const after = send(hurt, { type: 'useItem', unit: 'a1', item: 'potion', target: 'a1' })
+    expect(findUnit(after.activeQuest!.battle!, 'a1')).toMatchObject({ hp: 6, items: { potion: 2 } })
+    expect(after.adventurers.find((hero) => hero.id === 'a1')!.items).toEqual({ potion: 2 })
+    expect(after.adventurers.find((hero) => hero.id === 'a2')!.items).toEqual({})
+  })
+})
+
 describe('casting a spell through applyAction', () => {
   /** The quest's battle swapped for a small one: Mira knows Firebolt and Fireball, and a skeleton stands in range. */
   function withMageBattle(): GameState {
