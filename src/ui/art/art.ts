@@ -79,5 +79,7 @@ export const MAP_ART = {
   village: '/art/map/village.svg',
   convoy: '/art/map/convoy.svg',
   portTown: '/art/map/port-town.svg',
+  banditCamp: '/art/map/bandit-camp.svg',
+  roadDirt: '/art/map/road-dirt.svg',
   shore: '/art/map/shore.svg',
 }

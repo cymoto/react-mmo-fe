@@ -3,12 +3,18 @@
  * MAP_WIDTH by MAP_HEIGHT, see src/config/map.ts) and turned into CSS
  * percents, so the map can be drawn at any width.
  */
-import { KINGDOM_SPOT, MAP_HEIGHT, MAP_WIDTH } from '../../config/map'
+import { KINGDOM_SPOT, MAP_HEIGHT, MAP_WIDTH, PORT_SPOT, VILLAGE_SPOTS } from '../../config/map'
 
 /** A point on the map, in map units. */
 export interface MapPoint {
   x: number
   y: number
+}
+
+/** A straight road drawn on the map, from one point to another. */
+export interface MapRoad {
+  from: MapPoint
+  to: MapPoint
 }
 
 /** How far along a village's road (from the castle) its bandit camp sits: 60% of the way. */
@@ -45,4 +51,29 @@ export function convoyFacesLeft(villageSpot: MapPoint): boolean {
 /** Where the kingdom's name is written: just under the castle. */
 export function kingdomLabelSpot(): MapPoint {
   return { x: KINGDOM_SPOT.x, y: KINGDOM_SPOT.y + KINGDOM_LABEL_DROP }
+}
+
+/**
+ * Every road drawn on the map: one from the castle to each village (the convoys drive these),
+ * and one from the port to the castle. The port's road is only for looks: it changes no trip
+ * times (n: "the road from the port to the main kingdom is only for looks").
+ */
+export function mapRoads(): MapRoad[] {
+  const villageRoads = VILLAGE_SPOTS.map((spot) => ({ from: KINGDOM_SPOT, to: spot }))
+  return [...villageRoads, { from: PORT_SPOT, to: KINGDOM_SPOT }]
+}
+
+/**
+ * The same road moved sideways by `distance` map units (to one side for a positive distance,
+ * the other side for a negative one). Used to draw the wheel ruts and the edges along a road.
+ * "Sideways" is the direction at a right angle to the road: for a road going (dx, dy),
+ * that's (-dy, dx), scaled to the distance.
+ */
+export function sideOfRoad(road: MapRoad, distance: number): MapRoad {
+  const dx = road.to.x - road.from.x
+  const dy = road.to.y - road.from.y
+  const length = Math.hypot(dx, dy) || 1
+  const shift = { x: (-dy / length) * distance, y: (dx / length) * distance }
+  const move = (point: MapPoint) => ({ x: point.x + shift.x, y: point.y + shift.y })
+  return { from: move(road.from), to: move(road.to) }
 }

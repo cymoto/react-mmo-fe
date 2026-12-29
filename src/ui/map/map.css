@@ -2,7 +2,7 @@
 
 /* A village's mood line in its panel (VillagePanel.tsx): teal when it's good, red when it's bad. */
 .village-mood { margin: 0 0 8px; font-weight: 600; }
-/* A camp drawn on the map (MapBoard.tsx), centred on its spot. */
+/* A bandit camp picture on the map (CampOnMap in MapLandmarks.tsx), centred on its spot. */
 .map-camp { position: absolute; width: 5%; transform: translate(-50%, -50%); image-rendering: pixelated; }
 .village-mood-festival,
 .village-mood-grateful { color: var(--teal); }
