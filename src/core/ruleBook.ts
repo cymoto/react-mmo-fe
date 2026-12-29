@@ -23,7 +23,8 @@ import { startFight } from '../map/raids/fightBattles'
 import { continueQuest, pickChoice, startQuest } from '../quests/questRun'
 import { markAllRead } from '../mail/inbox'
 import { acceptTrade, denyTrade } from '../mail/tradeOffers'
-import { buildPortBuilding, buildWallCannon, crewShip, hirePortCrew, orderShip, shipStockpileHome, startTradeTrip } from '../port/portActions'
+import { buildPortBuilding, buildWallCannon, crewShip, hirePortCrew, orderShip } from '../port/portActions'
+import { shipStockpileHome, startTradeTrip } from '../port/cargoActions'
 import { navalFightCommand, startNavalFight } from '../port/navalFightBattles'
 import { assignCaptain } from '../port/captains'
 
@@ -98,7 +99,7 @@ const MAIL_RULES = {
   markMailRead: (state) => ({ ...state, mail: markAllRead(state.mail) }),
 } satisfies Partial<RuleBook>
 
-/** The port town (port/portActions.ts, port/captains.ts) and its naval fights (port/navalFightBattles.ts). */
+/** The port town (port/portActions.ts, port/cargoActions.ts, port/captains.ts) and its naval fights (port/navalFightBattles.ts). */
 const PORT_RULES = {
   buildPortBuilding,
   buildWallCannon: (state) => buildWallCannon(state),
