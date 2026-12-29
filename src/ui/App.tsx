@@ -20,6 +20,7 @@ import { backgroundFor } from './art/backgroundFiles'
 import { CornerTabs, TabBar } from './tabs/TabBar'
 import type { ScreenName } from './tabs/tabLayout'
 import { useGame, type Game } from './useGame'
+import { ErrorBoundary } from './shared/ErrorBoundary'
 
 /**
  * The whole page: the title, the tab bar and the current screen.
@@ -47,7 +48,11 @@ export function App() {
       <GiftNotice game={game} />
       {/* The screen's pixel-art scene sits behind its panel (see .screen-art in src/ui/page.css). */}
       <div className="screen-art" style={screenArtStyle(screen)}>
-        <CurrentScreen screen={screen} game={game} onPick={setScreen} />
+        {/* If the screen throws while drawing, only it is swapped for a message: the tabs and saving keep working.
+            The key starts the safety net fresh on each tab, so opening another tab and coming back tries again. */}
+        <ErrorBoundary key={screen}>
+          <CurrentScreen screen={screen} game={game} onPick={setScreen} />
+        </ErrorBoundary>
       </div>
     </main>
   )

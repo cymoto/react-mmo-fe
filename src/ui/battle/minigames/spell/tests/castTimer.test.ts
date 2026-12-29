@@ -54,3 +54,24 @@ describe('arcPath', () => {
     expect(arcPath(0, 0.75, 10)).toBe('M 0 -10 A 10 10 0 1 1 -10 0')
   })
 })
+
+// The hand's clock comes from the browser (see minigames/tests/clockTime.test.ts).
+describe('handTurn at the edges of its clock', () => {
+  it('is at the top (turn 0) for a time just under 0 or not a number, never at a minus turn', () => {
+    expect(handTurn(-16.7, 1000)).toBe(0)
+    expect(handTurn(Number.NaN, 1000)).toBe(0)
+  })
+
+  it('is always somewhere on the circle (0 up to 1), however long it has run', () => {
+    for (const elapsed of [999.9, 1000, 12_345, 1e9]) {
+      const hand = handTurn(elapsed, 1000)
+      expect(hand).toBeGreaterThanOrEqual(0)
+      expect(hand).toBeLessThan(1)
+    }
+  })
+
+  it('runs out exactly at the last turn, not just before', () => {
+    expect(timerRanOut(TIMER_TURNS * 1000 - 1, 1000)).toBe(false)
+    expect(timerRanOut(TIMER_TURNS * 1000, 1000)).toBe(true)
+  })
+})

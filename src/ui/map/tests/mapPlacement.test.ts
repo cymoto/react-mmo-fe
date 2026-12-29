@@ -65,3 +65,18 @@ describe('sideOfRoad', () => {
     expect(side.to.y).toBeCloseTo(7)
   })
 })
+
+// A convoy's progress comes from the map's clock (see convoyProgress in src/map/convoys). A trip
+// that takes no time gives 0 / 0, which isn't a number, so the cart must still be drawn on its road.
+describe('convoySpot with odd progress', () => {
+  const village = VILLAGE_SPOTS[0]
+
+  it('puts a cart with progress that is not a number at its village', () => {
+    expect(convoySpot(village, Number.NaN)).toEqual(village)
+  })
+
+  it('keeps a cart on its road for progress under 0 or over 1', () => {
+    expect(convoySpot(village, -0.5)).toEqual(village)
+    expect(convoySpot(village, 1.5)).toEqual(KINGDOM_SPOT)
+  })
+})

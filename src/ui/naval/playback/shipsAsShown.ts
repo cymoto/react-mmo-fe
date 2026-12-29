@@ -24,8 +24,8 @@ export function battleAsShown(battle: NavalBattle, playing: NavalEvent[]): Naval
 function beforeNextSail(ship: Ship, playing: NavalEvent[]): Ship {
   const next = playing.find((event): event is SailEvent => isSail(event) && event.shipId === ship.id)
   if (!next) return ship
-  // An older sail with no starting side keeps the ship's own side.
-  return { ...ship, tile: next.path[0], facing: next.startFacing, shownSide: next.startSide ?? ship.shownSide }
+  // An older sail with no starting side keeps the ship's own side; a leg with no tiles keeps the ship's own tile.
+  return { ...ship, tile: next.path[0] ?? ship.tile, facing: next.startFacing, shownSide: next.startSide ?? ship.shownSide }
 }
 
 function isSail(event: NavalEvent | undefined): event is SailEvent {

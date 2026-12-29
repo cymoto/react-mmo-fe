@@ -50,3 +50,13 @@ describe('playsWalk', () => {
     expect(playsWalk(startMoving(unit), testUnit({ id: 'a2' }))).toBe(false)
   })
 })
+
+// The walker's place is looked up in the walk's tiles by its step number. A step the tiles don't
+// have (an empty walk, or a step past the end) must still give a tile, or the board can't draw them.
+describe('drawnTile with a step the walk does not have', () => {
+  it('draws the walker on their own tile', () => {
+    const walker = testUnit({ tile: { x: 4, y: 4 } })
+    expect(drawnTile({ ...walking(0), path: [] }, walker)).toEqual({ x: 4, y: 4 })
+    expect(drawnTile(walking(9), walker)).toEqual({ x: 4, y: 4 })
+  })
+})

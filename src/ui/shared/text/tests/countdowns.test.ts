@@ -55,3 +55,22 @@ describe('formatDuration', () => {
     expect(formatDuration(3600)).toBe('1 hour')
   })
 })
+
+// Countdowns are worked out from clocks, so they can be handed times just past, part seconds,
+// or (after a broken sum) not a number. They must still read as a countdown, never "-1:-1" or "".
+describe('countdowns with odd times', () => {
+  it('a clock countdown for a time already past reads 0:00', () => {
+    expect(clockCountdown(0)).toBe('0:00')
+    expect(clockCountdown(-1_500)).toBe('0:00')
+    expect(clockCountdown(Number.NaN)).toBe('0:00')
+  })
+
+  it('a duration under 0 or not a number reads 0 seconds, never nothing', () => {
+    expect(formatDuration(-5)).toBe('0 seconds')
+    expect(formatDuration(Number.NaN)).toBe('0 seconds')
+  })
+
+  it('a duration with a part second drops the part', () => {
+    expect(formatDuration(40.6)).toBe('40 seconds')
+  })
+})

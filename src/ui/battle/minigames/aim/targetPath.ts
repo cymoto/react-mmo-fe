@@ -28,6 +28,7 @@ import {
   TARGET_WAVES,
 } from '../../../../config/aimingGame'
 import { jitteredWave, waveSum, type AimPoint, type Wave } from './aimWaves'
+import { startedMs } from '../clockTime'
 
 /** The target's whole path for one shot: the waves for each axis, and how far it can go from its spot. */
 export interface TargetPath {
@@ -89,6 +90,7 @@ function targetWaves(random: () => number, target: BattleUnit): Wave[] {
  * `speed` makes it move faster (above 1) or slower (below 1), like the crosshair's.
  */
 export function targetAt(path: TargetPath, elapsedMs: number, speed: number): AimPoint {
-  const seconds = (elapsedMs / 1000) * speed
+  // A time under 0 (or not a number) from the browser's clock counts as the start (see clockTime.ts).
+  const seconds = (startedMs(elapsedMs) / 1000) * speed
   return { x: path.reach * waveSum(path.x, seconds), y: path.reach * TARGET_UP_DOWN * waveSum(path.y, seconds) }
 }

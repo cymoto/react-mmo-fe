@@ -35,3 +35,17 @@ describe('the ships as the board draws them during playback', () => {
     expect(findShip(shown, 'e1')).toEqual(e1)
   })
 })
+
+// Odd events must never leave a ship without a tile (the board would then fail to draw it).
+describe('the ships as shown, with odd events', () => {
+  it('keeps a ship whose next leg has no tiles on its own tile', () => {
+    const emptyLeg: SailEvent = { kind: 'sail', shipId: 'e2', path: [], startFacing: 'down' }
+    const shown = battleAsShown(battle, [firstSail, emptyLeg])
+    expect(findShip(shown, 'e2')?.tile).toEqual(e2.tile)
+  })
+
+  it('copes with a sail for a ship that is no longer in the battle', () => {
+    const ghost: SailEvent = { ...firstSail, shipId: 'gone' }
+    expect(battleAsShown(battle, [ghost, e2Sail]).ships.map((ship) => ship.id)).toEqual(['e1', 'e2'])
+  })
+})

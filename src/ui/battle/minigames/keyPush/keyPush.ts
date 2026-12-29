@@ -61,6 +61,13 @@ export interface Room {
 const STEP_MS = 5
 
 /**
+ * The most time one call works through, in ms. Long before this the push has settled (at its top
+ * speed or back at rest), so more steps would change nothing; without a cap, a huge gap (a tab
+ * left in the background) would take hundreds of thousands of steps, and an endless one never end.
+ */
+const MOST_MS_AT_ONCE = 10_000
+
+/**
  * The push after `ms` more milliseconds with the keys pulling `pull`. `multiplier` scales how hard
  * the keys push (see keyPushMultiplier.ts). `room` keeps the offset inside some limits (it stops
  * there); left out, it's maxOffset either way.
@@ -69,7 +76,7 @@ export function pushedAxis(push: AxisPush, pull: Pull, ms: number, tuning: KeyPu
   const limits = room ?? { low: -tuning.maxOffset, high: tuning.maxOffset }
   let next = push
   // Whole small steps first, then whatever bit is left over.
-  for (let left = ms; left > 0; left -= STEP_MS) next = stepped(next, pull, Math.min(STEP_MS, left) / 1000, tuning, multiplier, limits)
+  for (let left = Math.min(ms, MOST_MS_AT_ONCE); left > 0; left -= STEP_MS) next = stepped(next, pull, Math.min(STEP_MS, left) / 1000, tuning, multiplier, limits)
   return next
 }
 

@@ -81,3 +81,22 @@ describe('glidePose before the glide has started', () => {
     expect(glidePose(sail, Number.NaN, msPerTile)).toEqual({ x: 5, y: 5, facing: 'right', shownSide: 'left' })
   })
 })
+
+// The other edges of a browser clock: exactly when the glide ends, long after it, and courses
+// too short to have any steps. None of these may look up a tile the course doesn't have.
+describe('glidePose at the edges of its time and its course', () => {
+  it('is on the last tile exactly when the time is up', () => {
+    expect(glidePose(sail, 300, msPerTile)).toEqual({ x: 7, y: 4, facing: 'up', shownSide: 'right' })
+  })
+
+  it('stays on the last tile long after the time is up', () => {
+    expect(glidePose(sail, 1e9, msPerTile)).toMatchObject({ x: 7, y: 4 })
+    expect(glidePose(sail, Number.POSITIVE_INFINITY, msPerTile)).toMatchObject({ x: 7, y: 4 })
+  })
+
+  it('stays put on a course of one tile (no steps), whatever the time', () => {
+    const stayPut: SailEvent = { ...sail, path: [{ x: 2, y: 3 }] }
+    expect(glideMs(stayPut, msPerTile)).toBe(0)
+    for (const elapsed of [-5, 0, 50, 1e9]) expect(glidePose(stayPut, elapsed, msPerTile)).toEqual({ x: 2, y: 3, facing: 'right', shownSide: 'left' })
+  })
+})

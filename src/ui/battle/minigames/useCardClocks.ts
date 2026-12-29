@@ -10,6 +10,7 @@
  * timer can never fire on a card that's gone.
  */
 import { useEffect, useRef, useState } from 'react'
+import { startedMs } from './clockTime'
 
 /** A box holding a value that stays the same between draws (what useRef gives back). */
 export type ValueBox<T> = { current: T }
@@ -74,7 +75,8 @@ export function useFrameClock(running: boolean, start: ValueBox<number>, isOver:
     let frame = 0
     // requestAnimationFrame asks the browser to call `tick` just before it next paints the screen.
     const tick = () => {
-      const now = performance.now() - start.current
+      // Never under 0 (see clockTime.ts): the games can count on the time passed starting at 0.
+      const now = startedMs(performance.now() - start.current)
       if (overCheck.current(now)) return over.current()
       setElapsed(now)
       frame = requestAnimationFrame(tick)

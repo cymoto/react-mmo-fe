@@ -32,6 +32,7 @@ import type { Battle } from '../../battle/battleState'
 import type { NavalCommand } from '../../naval/commands'
 import type { NavalBattle } from '../../naval/navalBattle'
 import { EventPlayback } from './playback/EventPlayback'
+import { ErrorBoundary } from '../shared/ErrorBoundary'
 import { NavalActionPopup } from './board/NavalActionPopup'
 import { battleAsShown } from './playback/shipsAsShown'
 import { SeaBoard } from './board/SeaBoard'
@@ -80,7 +81,12 @@ export function NavalBattleView({ battle, send, deckView }: NavalBattleViewProps
           onHover={controls.hoverTile}
           knockedOut={knockedOut}
         >
-          {playing.length > 0 && <EventPlayback key={playing.length} event={playing[0]} battle={battle} onDone={controls.nextEvent} />}
+          {/* A playback piece that fails to draw is skipped (the board already shows where things ended up), never the whole page. */}
+          {playing.length > 0 && (
+            <ErrorBoundary key={playing.length} fallback={null} onError={controls.nextEvent}>
+              <EventPlayback event={playing[0]} battle={battle} onDone={controls.nextEvent} />
+            </ErrorBoundary>
+          )}
           <SeaCursorOutline tile={controls.outline} cols={battle.sea.cols} rows={battle.sea.rows} />
           {controls.menu && <NavalActionPopup menu={controls.menu} cols={battle.sea.cols} rows={battle.sea.rows} onHover={controls.hoverLine} onPick={controls.pickLine} />}
         </SeaBoard>

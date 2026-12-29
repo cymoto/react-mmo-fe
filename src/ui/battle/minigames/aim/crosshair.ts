@@ -21,6 +21,7 @@ import { CROSSHAIR_REACH, CROSSHAIR_SPEED_JITTER, CROSSHAIR_WAVES, FOCUS_LINGER,
 import type { Steadying } from './aimSteadiness'
 import { jitteredWave, waveSum, type AimPoint, type Wave } from './aimWaves'
 import { relativeTo } from './shotChecks'
+import { startedMs } from '../clockTime'
 
 /** The crosshair's whole path for one shot: the waves for each axis, how far it drifts, and how it settles on the target. */
 export interface CrosshairPath {
@@ -67,7 +68,8 @@ function randomWaves(random: () => number, smooth: number): Wave[] {
  * or slower (below 1): the card passes CROSSHAIR_SPEED divided by the fight speed setting's time.
  */
 export function crosshairAt(path: CrosshairPath, elapsedMs: number, speed: number): AimPoint {
-  const seconds = (elapsedMs / 1000) * speed
+  // A time under 0 (or not a number) from the browser's clock counts as the start (see clockTime.ts).
+  const seconds = (startedMs(elapsedMs) / 1000) * speed
   return { x: path.reach * waveSum(path.x, seconds), y: path.reach * waveSum(path.y, seconds) }
 }
 
@@ -79,7 +81,7 @@ export function crosshairAt(path: CrosshairPath, elapsedMs: number, speed: numbe
  */
 export function focusAt(path: CrosshairPath, elapsedMs: number, speed: number): number {
   if (path.focus <= 0) return 0
-  const seconds = (elapsedMs / 1000) * speed
+  const seconds = (startedMs(elapsedMs) / 1000) * speed
   const swing = Math.sin(2 * Math.PI * (FOCUS_PER_SECOND * seconds + path.focusPhase))
   // 0.5 + LINGER x swing: above 1 (full pull) or below 0 (no pull) for most of the swing, sliding between in the middle.
   const pull = Math.min(1, Math.max(0, 0.5 + FOCUS_LINGER * swing))

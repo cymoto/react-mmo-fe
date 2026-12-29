@@ -65,6 +65,14 @@ export function cardMsFor(actor: Wielder | undefined, action: string): number {
   return playsSmash(actor, action) ? smashTimes().cardMs : SCENE_MS
 }
 
+/**
+ * How far through the whole smash `ms` is, from 0 to 1 (a keyframe's offset). With every beat
+ * dialled to 0 there's no time to share out, and 0 / 0 isn't a number (element.animate throws on that), so it's 0.
+ */
+function shareOf(ms: number, totalMs: number): number {
+  return totalMs > 0 ? ms / totalMs : 0
+}
+
 /** A CSS transform: shifted (in % of the fighter's own size) and turned (degrees) round its feet. */
 function pose(shiftX: number, shiftY: number, degrees: number): string {
   return `translate(${shiftX}%, ${shiftY}%) rotate(${degrees}deg)`
@@ -76,7 +84,7 @@ function pose(shiftX: number, shiftY: number, degrees: number): string {
  * drop, stays down, then steps back.
  */
 export function smashBodyKeyframes(times = smashTimes(), look = SMASH_POSE): Keyframe[] {
-  const at = (ms: number) => ms / times.totalMs
+  const at = (ms: number) => shareOf(ms, times.totalMs)
   const start = pose(0, 0, 0)
   const planted = pose(look.lungeShift, 0, look.smashDegrees)
   return [
@@ -98,7 +106,7 @@ export function smashBodyKeyframes(times = smashTimes(), look = SMASH_POSE): Key
  * the next keyframe instead of sliding between them.
  */
 export function smashFrameKeyframes(times = smashTimes()): Keyframe[] {
-  const at = (ms: number) => ms / times.totalMs
+  const at = (ms: number) => shareOf(ms, times.totalMs)
   const column = (n: number) => `${Number(((n / 3) * 100).toFixed(3))}%`
   return [
     { offset: 0, backgroundPositionX: column(0), easing: 'step-end' },

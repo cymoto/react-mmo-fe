@@ -14,6 +14,7 @@
  * time t?" always gives the same answer: it's worked out again from the start each time.
  */
 import { HAMMER_MOMENTUM } from '../../../../config/strikeGame'
+import { startedMs } from '../clockTime'
 
 /** One push: from `atMs` (path time) on, the marker speeds up by `accel` places a second, every second. */
 interface Push {
@@ -67,9 +68,11 @@ interface Motion {
  */
 export function momentumAt(path: MomentumPath, pathMs: number): number {
   const step = HAMMER_MOMENTUM.stepMs
-  const stepsDone = Math.max(0, Math.floor(pathMs / step))
+  // A time under 0 (or not a number) is the start (see clockTime.ts): Math.floor(NaN) would be NaN steps.
+  const ms = startedMs(pathMs)
+  const stepsDone = Math.floor(ms / step)
   const before = placesAfter(path, stepsDone + 1)
-  const share = Math.max(0, pathMs) / step - stepsDone
+  const share = ms / step - stepsDone
   return before[0] + (before[1] - before[0]) * share
 }
 
