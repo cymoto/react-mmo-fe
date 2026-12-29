@@ -7,34 +7,26 @@
  * The tiles are a CSS grid of divs. The arrow and the units sit on top with
  * "position: absolute", placed by percent so the board can be any width.
  * On a big map the board keeps a minimum tile size and scrolls sideways.
- * Which classes each tile and unit get is worked out in boardLook.ts.
+ * Which classes each tile gets is worked out in boardLook.ts, and each unit's in
+ * unitLook.ts; the units themselves are drawn by UnitOnBoard.tsx and the fight
+ * cards over the board by FightCards.tsx.
  *
  * After an adventurer walks, the action popup (ActionPopup.tsx) shows beside them, on the
  * board, and stays (only on show) while they pick a target. The board also listens to the keyboard (useBattleKeys.ts), except while a fight card is up.
  */
 import type { CSSProperties, MouseEvent } from 'react'
 import type { Battle } from '../../../battle/battleState'
-import type { FightScene } from '../../../battle/scenes/scenes'
-import { ActionPopup } from '../ActionPopup'
+import { ActionPopup } from '../panels/ActionPopup'
 import { useBattleKeys } from '../controls/useBattleKeys'
 import { tileKey, type Tile } from '../../../battle/grid'
-import type { BattleUnit } from '../../../battle/units'
-import { isMenuOpen, playsWalk } from '../controls/battleModes'
-import { unitTitle } from '../battleText'
-import { allTiles, parryKey, partyIndexOf, tileClass, unitBox, unitClasses, unitsOnBoard } from './boardLook'
-import { AimCard } from '../minigames/aim/AimCard'
+import { isMenuOpen } from '../controls/battleModes'
+import { allTiles, tileClass } from './boardLook'
+import { unitBox } from './unitLook'
 import { PathArrow } from './PathArrow'
-import { BarrierShield } from '../effects/BarrierShield'
-import { CastCard } from '../minigames/spell/CastCard'
-import { DeterminationBubble } from './DeterminationBubble'
-import { StrikeCard } from '../minigames/strike/StrikeCard'
-import { ParryCard, SceneCard } from '../fightCard/FightCard'
+import { FightCards } from '../fightCard/FightCards'
 import { useSceneQueue } from './useSceneQueue'
 import type { BattleControls } from '../controls/useBattleControls'
-import { UnitSprite } from '../units/UnitSprite'
-import { PoisonMark } from './PoisonMark'
-import { SlowMark } from './SlowMark'
-import { UnitBars } from './UnitBars'
+import { BoardUnits } from './UnitOnBoard'
 
 export function BattleBoard({ battle, controls }: { battle: Battle; controls: BattleControls }) {
   const { cols, rows } = battle.map
@@ -124,66 +116,4 @@ function BoardCursorOutline({ tile, cols, rows }: { tile: Tile | null; cols: num
   if (!tile) return null
   const { left, top, width, height } = unitBox(tile, cols, rows)
   return <div className="board-cursor" data-testid="battle-cursor" style={{ left, top, width, height }} />
-}
-
-/** Everyone standing on the board, plus fallen allies lying where they fell. */
-function BoardUnits({ battle, controls }: { battle: Battle; controls: BattleControls }) {
-  return (
-    <>
-      {unitsOnBoard(battle).map((unit) => (
-        <UnitOnBoard key={unit.id} unit={unit} battle={battle} controls={controls} />
-      ))}
-    </>
-  )
-}
-
-/**
- * The fight card over the board: first each new attack plays in turn, then a parry
- * that's waiting gets its card. While a card is up it covers the board, so nothing
- * else can be clicked.
- */
-function FightCards({ battle, scene, controls }: { battle: Battle; scene: FightScene | null; controls: BattleControls }) {
-  if (scene) return <SceneCard key={scene.id} battle={battle} scene={scene} controls={controls} />
-  // A spell waiting on the casting game (see CastCard.tsx).
-  if (controls.casting) return <CastCard battle={battle} cast={controls.casting} controls={controls} />
-  // A ranged attack waiting on the aiming game (see AimCard.tsx).
-  if (controls.shot) return <AimCard battle={battle} shot={controls.shot} controls={controls} />
-  // A melee attack waiting on the strike game (see StrikeCard.tsx).
-  if (controls.strike) return <StrikeCard battle={battle} pending={controls.strike} controls={controls} />
-  // The key gives each new parry a fresh card (a fresh jump, fresh presses and a fresh clock):
-  // when a component's key changes, React throws the old one away and starts a new one.
-  if (battle.parry) return <ParryCard key={parryKey(battle)} battle={battle} parry={battle.parry} controls={controls} />
-  return null
-}
-
-/**
- * One unit, with a small HP bar laid over the bottom of its sprite (and MP / Divinity bars while
- * they aren't full). Greyed out once it has acted. The bars float on top (see UnitBars), so the
- * sprite gets the whole tile instead of being squashed to make room for them.
- */
-function UnitOnBoard({ unit, battle, controls }: { unit: BattleUnit; battle: Battle; controls: BattleControls }) {
-  const { cols, rows } = battle.map
-  return (
-    <div
-      className={unitClasses(battle, unit, controls.selected?.id)}
-      title={unitTitle(unit)}
-      style={unitBox(controls.drawnTile(unit), cols, rows)}
-      // For the smoke tests: which side the unit is on, and its structure (a cart or a door) if it is one.
-      data-testid="battle-unit"
-      data-side={unit.side}
-      data-structure={unit.structure ?? undefined}
-    >
-      {/* The adventurer picked to move plays the walk row (until they stop walking); everyone else stands idle. */}
-      <UnitSprite unit={unit} partyIndex={partyIndexOf(battle, unit.id)} gear={controls.gearOf(unit)} row={playsWalk(controls.mode, unit) ? 'walk' : 'idle'} />
-      {/* A green tint and drip on a unit a giant spider has poisoned. */}
-      <PoisonMark unit={unit} />
-      {/* An icy tint and a snowflake on a unit an ice drake has slowed. */}
-      <SlowMark unit={unit} />
-      {/* A see-through shield over anyone whose Barrier is up, until it wears off (it goes under the HP bar). */}
-      <BarrierShield unit={unit} />
-      <UnitBars unit={unit} />
-      {/* A "..." speech bubble while the Determination miracle is up (see DeterminationBubble.tsx). */}
-      <DeterminationBubble unit={unit} />
-    </div>
-  )
 }

@@ -4,11 +4,11 @@
  * (with pictures), stats, battle numbers, and the spells and miracles they
  * know. Enemies have no gear or stats, so those parts are left out for them.
  */
-import type { UnitInfo, GearLine, InfoLine, SpellLine } from '../../battle/descriptions/unitInfo'
-import { spellArt } from '../art/art'
-import { GearPicture } from '../shared/GearPicture'
-import type { SpriteLayer } from '../../sprites/unitSprites'
-import { SpritePortrait } from '../shared/HeroPortrait'
+import type { UnitInfo, GearLine, InfoLine, SpellLine } from '../../../battle/descriptions/unitInfo'
+import { spellArt } from '../../art/art'
+import { GearPicture } from '../../shared/GearPicture'
+import type { SpriteLayer } from '../../../sprites/unitSprites'
+import { SpritePortrait } from '../../shared/HeroPortrait'
 
 /**
  * `portrait` is the sprite layers to cut the round portrait from (a hero's face and hair, or a

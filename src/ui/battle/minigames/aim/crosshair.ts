@@ -1,7 +1,8 @@
 /**
  * The crosshair of the aiming game (see AimCard.tsx): where it is at each
- * moment, whether it's over the target, and when time is up. Plain
- * functions, so they can be tested without a screen.
+ * moment, and where to draw it. Whether a shot there lands (the hit ring, the
+ * tree in a forest, the time limit) is in shotChecks.ts. Plain functions, so
+ * they can be tested without a screen.
  *
  * Places are measured in "target sizes" from the middle of the target's
  * picture: x goes right and y goes down (as on the screen), and 1 is the
@@ -16,17 +17,10 @@
  * The drift is small, and added to where the crosshair is pointed: the mouse once it has moved over
  * the card, the target's middle before that (aimAnchors and crosshairAround, near the bottom).
  */
-import {
-  CROSSHAIR_REACH,
-  CROSSHAIR_SPEED_JITTER,
-  CROSSHAIR_WAVES,
-  FOCUS_LINGER,
-  FOCUS_PER_SECOND,
-  HIT_RADIUS,
-  SECOND_SHOT_HIT_SCALE,
-} from '../../../../config/aimingGame'
+import { CROSSHAIR_REACH, CROSSHAIR_SPEED_JITTER, CROSSHAIR_WAVES, FOCUS_LINGER, FOCUS_PER_SECOND } from '../../../../config/aimingGame'
 import type { Steadying } from './aimSteadiness'
 import { jitteredWave, waveSum, type AimPoint, type Wave } from './aimWaves'
+import { relativeTo } from './shotChecks'
 
 /** The crosshair's whole path for one shot: the waves for each axis, how far it drifts, and how it settles on the target. */
 export interface CrosshairPath {
@@ -54,35 +48,6 @@ export function randomCrosshairPath(random: () => number, shake = 1, steadying: 
     focus: steadying.focus ?? 0,
     focusPhase: random(),
   }
-}
-
-/** How far a ring a shot has to land in counts as a hit: wider on the second shot (see src/config/aimingGame.ts). */
-export function hitRadius(second: boolean): number {
-  return second ? HIT_RADIUS * SECOND_SHOT_HIT_SCALE : HIT_RADIUS
-}
-
-/** The crosshair's place measured from the target where it is now (the shot is judged from the target, wherever it moved to). */
-export function relativeTo(point: AimPoint, targetOffset: AimPoint): AimPoint {
-  return { x: point.x - targetOffset.x, y: point.y - targetOffset.y }
-}
-
-// ---------------------------------------------------------------------------
-// The tree in front of a target in a forest
-// ---------------------------------------------------------------------------
-
-/** Which side of the target the tree stands on, or null when there's no tree. */
-export type TreeSide = 'left' | 'right' | null
-
-/** The quarter of the target's width the tree covers, from its edge in: -0.5 to -0.25 on the left, 0.25 to 0.5 on the right. */
-export function treeBand(side: 'left' | 'right'): { from: number; to: number } {
-  return side === 'left' ? { from: -0.5, to: -0.25 } : { from: 0.25, to: 0.5 }
-}
-
-/** True if a shot at `point` (measured from the target's spot, where the tree stands) hits the tree. */
-export function hitsTree(point: AimPoint, side: TreeSide): boolean {
-  if (!side) return false
-  const band = treeBand(side)
-  return point.x >= band.from && point.x <= band.to
 }
 
 /**
@@ -158,27 +123,6 @@ export function crosshairAround(path: CrosshairPath, anchors: AimAnchors, elapse
   const { base, focusOn } = anchors
   const drift = crosshairOver(path, relativeTo(focusOn, base), elapsedMs, speed)
   return { x: base.x + drift.x, y: base.y + drift.y }
-}
-
-/** How far the point is from the middle of the target, in target sizes (straight-line distance). */
-export function offCentre(point: AimPoint): number {
-  // Math.hypot is the length of the straight line: the square root of x squared plus y squared.
-  return Math.hypot(point.x, point.y)
-}
-
-/** True if a shot fired now would hit: the crosshair is within HIT_RADIUS of the middle. (The rules check the same, see battle/aimAttempt.ts.) */
-export function isOverTarget(point: AimPoint): boolean {
-  return offCentre(point) <= HIT_RADIUS
-}
-
-/** The same, for this shot: the first shot's ring, or the second shot's wider one. */
-export function isInHitRing(point: AimPoint, second: boolean): boolean {
-  return offCentre(point) <= hitRadius(second)
-}
-
-/** True once the time to fire has run out. */
-export function aimTimeUp(elapsedMs: number, limitMs: number): boolean {
-  return elapsedMs >= limitMs
 }
 
 /** The target's picture is 6 wide and 7 tall (the .fighter box in fightCard/fightCard.css), so one width is 6/7 of its height. */

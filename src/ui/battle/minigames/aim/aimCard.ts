@@ -8,7 +8,7 @@ import { needsAim, type AimAttempt, type AimJudgement } from '../../../../battle
 import type { SpellId } from '../../../../battle/magic/spells'
 import type { BattleUnit } from '../../../../battle/units'
 import type { AimPoint } from './aimWaves'
-import { offCentre } from './crosshair'
+import { offCentre } from './shotChecks'
 
 /** A ranged attack the player has picked but not fired yet: the aiming game decides how it goes. */
 export interface PendingShot {

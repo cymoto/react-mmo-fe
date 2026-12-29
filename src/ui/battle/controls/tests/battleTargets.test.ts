@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { aimingInfo, forecastAt, hasAnyUse, isFriendlyMove, keysOf, livingEnemy, rangeTiles, targetIds, unitOnTile, walkShotTiles } from '../battleTargets'
+import { aimingInfo, forecastAt, hasAnyUse, isFriendlyMove, keysOf, livingEnemy, rangeTiles, shownRange, targetIds, unitOnTile, walkShotTiles } from '../battleTargets'
 import { testBattle, testEnemy, testUnit } from '../../tests/fixtures'
 
 const hero = testUnit({ tile: { x: 0, y: 0 } })
@@ -173,5 +173,28 @@ describe('walkShotTiles', () => {
     expect(walkShotTiles(battle, walkingTo({ x: 1, y: 1 }), hero)).toEqual(new Set())
     expect(walkShotTiles(battle, { kind: 'acting', unit: 'a1' }, archer)).toEqual(new Set())
     expect(walkShotTiles(battle, { kind: 'idle' }, undefined)).toEqual(new Set())
+  })
+})
+
+describe('shownRange', () => {
+  it('is the hovered move\'s range while acting, and not friendly for an attack', () => {
+    const range = shownRange(battle, { kind: 'acting', unit: 'a1', preview: 'attack' }, hero)
+    expect(range.tiles).toEqual(rangeTiles(battle, hero, 'attack'))
+    expect(range.friendly).toBe(false)
+  })
+
+  it('is nothing while acting with no button hovered', () => {
+    expect(shownRange(battle, { kind: 'acting', unit: 'a1' }, hero)).toEqual({ tiles: new Set(), friendly: false })
+  })
+
+  it('is the picked move\'s range while targeting, green for a heal', () => {
+    const range = shownRange(battle, { kind: 'targeting', unit: 'a1', move: 'heal' }, hero)
+    expect(range.tiles).toEqual(rangeTiles(battle, hero, 'heal'))
+    expect(range.friendly).toBe(true)
+  })
+
+  it('is nothing with nobody picked or no menu open', () => {
+    expect(shownRange(battle, { kind: 'targeting', unit: 'a1', move: 'attack' }, undefined)).toEqual({ tiles: new Set(), friendly: false })
+    expect(shownRange(battle, { kind: 'idle' }, hero)).toEqual({ tiles: new Set(), friendly: false })
   })
 })

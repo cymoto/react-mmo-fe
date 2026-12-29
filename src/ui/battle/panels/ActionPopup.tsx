@@ -18,13 +18,13 @@
  * the tile being targeted (`keepClear`) would be under it, it moves to the unit's other side.
  */
 import { useRef, type CSSProperties } from 'react'
-import type { Battle } from '../../battle/battleState'
-import type { Tile } from '../../battle/grid'
-import type { BattleUnit } from '../../battle/units'
-import type { MenuItem } from './controls/actionPopup'
-import { popupPlacement } from './controls/menuPlacement'
-import type { ActionPopupControls } from './controls/useActionPopup'
-import { useMenuSpan } from './controls/useMenuSpan'
+import type { Battle } from '../../../battle/battleState'
+import type { Tile } from '../../../battle/grid'
+import type { BattleUnit } from '../../../battle/units'
+import type { MenuItem } from '../controls/actionPopup'
+import { popupPlacement } from '../controls/menuPlacement'
+import type { ActionPopupControls } from '../controls/useActionPopup'
+import { useMenuSpan } from '../controls/useMenuSpan'
 
 /** What the popup needs: whose it is, the battle, its cursor, the tile to keep clear, and whether it's only on show. */
 interface ActionPopupProps {

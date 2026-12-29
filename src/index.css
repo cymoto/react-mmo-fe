@@ -17,8 +17,8 @@
 @import './ui/characterMaker/characterMaker.css';
 @import './ui/quests/quests.css';
 @import './ui/battle/board/board.css';
-@import './ui/battle/battlePanels.css';
-@import './ui/battle/actionPopup.css';
+@import './ui/battle/panels/battlePanels.css';
+@import './ui/battle/panels/actionPopup.css';
 @import './ui/battle/minigames/parry/parry.css';
 @import './ui/battle/fightCard/fightCard.css';
 @import './ui/map/map.css';

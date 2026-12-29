@@ -8,12 +8,10 @@
  */
 import { countOf, riflemenCount } from '../../naval/words'
 import { MAX_CREW, MAX_RIFLEMEN } from '../../config/naval'
-import { cannonsOnSide, cannonsReady, cannonsReadyOn, movesLeft, shipMove, type Broadside, type Ship } from '../../naval/ships'
+import { cannonsOnSide, cannonsReady, cannonsReadyOn, movesLeft, shipMove, type Ship } from '../../naval/ships'
 import type { ShipOptions } from '../../naval/shipOptions'
 import { classNames } from '../shared/classNames'
-
-/** The orders that need a target. */
-export type Order = Broadside | 'rifles' | 'board'
+import type { Order } from './navalOrders'
 
 interface ShipPanelProps {
   ship: Ship

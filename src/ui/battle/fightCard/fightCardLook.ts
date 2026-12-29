@@ -1,7 +1,8 @@
 /**
  * The plain parts of a fight card (FightCard.tsx and FightStage.tsx): its
  * background picture, who stands on it, which way each fighter faces (and the
- * classes that say so), and which animation row the one acting plays.
+ * classes that say so), which animation row the one acting plays, and the key
+ * that gives each parry a fresh card.
  */
 import { findUnit, type Battle } from '../../../battle/battleState'
 import { isSelfOnly, type FightScene, type SceneResult, type Terrain } from '../../../battle/scenes/scenes'
@@ -76,4 +77,14 @@ export function affectedUnits(battle: Battle, scene: FightScene): { unit: Battle
 /** What happened to the one acting when they cast on themselves (shown under them), or null for any other scene. */
 export function selfResult(scene: FightScene): SceneResult | null {
   return isSelfOnly(scene) ? scene.results[0] : null
+}
+
+/**
+ * Different for every parry, so each gets a fresh prompt: within one enemy turn each attacker
+ * goes once, and the enemies still to act get fewer each time. (The log can't be used: it stops
+ * growing once it holds LOG_LINES_KEPT lines.) Only called while a parry is waiting.
+ */
+export function parryKey(battle: Battle): string {
+  const { attackerId, targetId, enemiesLeft } = battle.parry!
+  return `${battle.turn}-${attackerId}-${targetId}-${enemiesLeft.length}`
 }

@@ -30,7 +30,7 @@ import { heroLayers, spriteLayersFor, type SpriteLayer } from '../../../../sprit
 import { baseIdOf, splitTier } from '../../../../gear/gearTiers'
 import { DEFAULT_HERO_LOOK } from '../../../../heroes/heroLook'
 import { SPRITE_LAYOUT } from '../../../art/sprites'
-import { unitBox, unitsOnBoard } from '../../board/boardLook'
+import { unitBox, unitsOnBoard } from '../../board/unitLook'
 import { gearInHand } from '../../controls/gearInHand'
 import { actingRow } from '../../fightCard/fightCardLook'
 import type { Game } from '../../../useGame'

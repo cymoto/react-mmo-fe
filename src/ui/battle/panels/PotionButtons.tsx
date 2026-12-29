@@ -4,9 +4,9 @@
  * with how many potions are left. Using one heals that ally and ends the rifleman's go.
  * Units that carry no potions (everyone but a boarding battle's riflemen) get no buttons.
  */
-import type { Battle } from '../../battle/battleState'
-import { potionsLeft, potionTargets } from '../../battle/boarding/potions'
-import type { BattleUnit } from '../../battle/units'
+import type { Battle } from '../../../battle/battleState'
+import { potionsLeft, potionTargets } from '../../../battle/boarding/potions'
+import type { BattleUnit } from '../../../battle/units'
 
 interface PotionButtonsProps {
   unit: BattleUnit

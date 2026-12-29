@@ -13,16 +13,16 @@
  * 4. "targeting": Attack or a spell was picked (`move`); now pick who it's for.
  * "idle" means nobody is picked. `hover` is the tile under the mouse (or the keyboard's cursor) while the menu is up.
  * Escape goes back one step (escapeStep): from a target to the popup, then the walk is undone (backToStart).
+ *
+ * The walk itself (its route, its steps, where the walker is drawn) is in walkSteps.ts, and
+ * going back a step (Back, Escape, right-click) in stepBack.ts.
  */
 import { findUnit, livingUnits, type Battle } from '../../../battle/battleState'
-import { sameTile, tileKey, type Tile } from '../../../battle/grid'
+import type { Tile } from '../../../battle/grid'
 import { currentMoveRange } from '../../../battle/statusEffects/haste'
 import { nextArrowPath, type Reachable } from '../../../battle/board/paths'
 import { isAimed, type SpellId } from '../../../battle/magic/spells'
 import type { BattleUnit } from '../../../battle/units'
-
-/** How long the adventurer takes to step onto each tile while walking, in milliseconds. */
-export const STEP_MS = 130
 
 /** "attack" for a normal attack, or the id of a spell. */
 export type Move = 'attack' | SpellId
@@ -99,25 +99,6 @@ export function currentMode(chosen: Mode, battle: Battle): Mode {
   return halfway ? { kind: 'acting', unit: halfway.id } : idle()
 }
 
-/** The tiles to walk through to `tile`: the gold arrow if it ends there, or else the shortest way. */
-export function walkRoute(arrow: Tile[], tile: Tile, reachable: Reachable): Tile[] {
-  return sameTile(arrow[arrow.length - 1], tile) ? arrow : reachable.get(tileKey(tile))!
-}
-
-/** While walking: one more step along the arrow, or the menu once the last tile is reached. */
-export function afterWalkStep(mode: Extract<Mode, { kind: 'walking' }>): Mode {
-  return isLastStep(mode) ? { kind: 'acting', unit: mode.unit } : { ...mode, step: mode.step + 1 }
-}
-
-/** How long to wait before the next walking step: none at the end (the menu shows at once), else STEP_MS. */
-export function walkStepDelay(mode: Extract<Mode, { kind: 'walking' }>): number {
-  return isLastStep(mode) ? 0 : STEP_MS
-}
-
-function isLastStep(mode: Extract<Mode, { kind: 'walking' }>): boolean {
-  return mode.step >= mode.path.length - 1
-}
-
 /**
  * The mode after the mouse moves onto a tile, or null when nothing changes.
  * With the menu open it remembers the tile (for the forecast); while moving,
@@ -133,61 +114,4 @@ export function modeOnHover(mode: Mode, tile: Tile, selected: BattleUnit | undef
 /** The mode after the mouse leaves the board: the remembered tile is forgotten. Null when there was none. */
 export function modeOffBoard(mode: Mode): Mode | null {
   return isMenuOpen(mode) && mode.hover ? { ...mode, hover: undefined } : null
-}
-
-/** What going back a step does: the mode to go to, and (from the menu) whose walk to take back. */
-export interface StepBack {
-  next: Mode
-  cancelMoveOf?: string
-}
-
-/**
- * Going back one step (Back, Esc or right-click): from picking a target to the menu; from the menu
- * to before the walk (the rules undo it); from moving to nobody picked. Null when there's nothing to undo.
- */
-export function stepBack(mode: Mode): StepBack | null {
-  if (mode.kind === 'targeting') return { next: { kind: 'acting', unit: mode.unit } }
-  if (mode.kind === 'acting') return { next: idle(), cancelMoveOf: mode.unit }
-  if (mode.kind === 'moving') return { next: idle() }
-  return null
-}
-
-/**
- * Escape: takes the adventurer all the way back to where they started their walk, still
- * picked so another square can be chosen (the rules undo the walk). While moving it lets go.
- * Null when there's nothing to undo.
- */
-export function backToStart(mode: Mode, unit: BattleUnit | undefined): StepBack | null {
-  if (isMenuOpen(mode) && unit) {
-    const start = unit.movedFrom ?? unit.tile
-    return { next: { kind: 'moving', unit: unit.id, path: [start] }, cancelMoveOf: unit.id }
-  }
-  if (mode.kind === 'moving') return { next: idle() }
-  return null
-}
-
-/**
- * Escape, one step at a time: from picking a target back to the popup; from the popup the walk is
- * undone and the adventurer stays picked on the tile they started from (backToStart); while picking
- * where to walk it lets go. Null when there's nothing to undo. (Closing an open submenu comes first,
- * in useActionPopup.ts.)
- */
-export function escapeStep(mode: Mode, unit: BattleUnit | undefined): StepBack | null {
-  if (mode.kind === 'targeting') return { next: { kind: 'acting', unit: mode.unit } }
-  return backToStart(mode, unit)
-}
-
-/** Where to draw a unit: the walking adventurer is drawn partway along the arrow, everyone else on their tile. */
-export function drawnTile(mode: Mode, unit: BattleUnit): Tile {
-  return mode.kind === 'walking' && unit.id === mode.unit ? mode.path[mode.step] : unit.tile
-}
-
-/** True while this adventurer plays the walk animation: from the moment they're picked until they stop walking. */
-export function playsWalk(mode: Mode, unit: BattleUnit): boolean {
-  return (mode.kind === 'moving' || mode.kind === 'walking') && mode.unit === unit.id
-}
-
-/** True while this adventurer is stepping along the arrow. */
-export function isWalking(mode: Mode, unit: BattleUnit): boolean {
-  return mode.kind === 'walking' && mode.unit === unit.id
 }
