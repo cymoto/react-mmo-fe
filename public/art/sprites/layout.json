@@ -19,6 +19,18 @@
     ],
     "navy_captain": [
       "walk"
+    ],
+    "navy_rifleman": [
+      "walk"
+    ],
+    "navy_sailor": [
+      "walk"
+    ],
+    "pirate_deckhand": [
+      "walk"
+    ],
+    "pirate_rifleman": [
+      "walk"
     ]
   },
   "hands": {
@@ -654,8 +666,12 @@
     "mounted_troll",
     "mounted_undead_knight",
     "navy_captain",
+    "navy_rifleman",
+    "navy_sailor",
     "necromancer",
     "pirate_captain",
+    "pirate_deckhand",
+    "pirate_rifleman",
     "poison_drake",
     "powder_keg",
     "rock_troll",

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { makeTestUnit } from '../../battle/tests/testUnit'
 import { DEFAULT_HERO_LOOK, type HeroLook } from '../../heroes/heroLook'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
-import { defaultCaptainUnit } from '../../battle/boarding/deckCrew'
+import { defaultCaptainUnit, navyRiflemanUnit, sailorUnit } from '../../battle/boarding/deckCrew'
+import { enemyUnit } from '../../battle/enemies/enemyUnits'
 import { attackRowFor } from '../attackRows'
 import { adventurerLayers, heroLayers, isDrawnFacingRight, portraitLayers, spriteLayersFor, unitPortraitLayers } from '../unitSprites'
 
@@ -139,5 +140,18 @@ describe('troops and bandits (units that carry their outfit)', () => {
     expect(spriteLayersFor(captain, null)).toEqual([{ kind: 'enemies', id: 'navy_captain' }])
     expect(isDrawnFacingRight(captain)).toBe(false)
     expect(attackRowFor(captain, 'attacks', weaponRows)).toBe('attack')
+  })
+
+  it('the deck crews have sheets of their own: your navy riflemen and sailors, and the pirate riflemen and deckhands (facing left)', () => {
+    const tile = { x: 0, y: 0 }
+    const crews = [navyRiflemanUnit(1, tile), sailorUnit('sailor-1', tile), enemyUnit('pirate_rifleman', 'p1', tile, 1), enemyUnit('pirate_deckhand', 'p2', tile, 1)]
+    expect(crews.map((unit) => spriteLayersFor(unit, null))).toEqual([
+      [{ kind: 'enemies', id: 'navy_rifleman' }],
+      [{ kind: 'enemies', id: 'navy_sailor' }],
+      [{ kind: 'enemies', id: 'pirate_rifleman' }],
+      [{ kind: 'enemies', id: 'pirate_deckhand' }],
+    ])
+    expect(crews.every((unit) => !isDrawnFacingRight(unit))).toBe(true)
+    expect(crews.every((unit) => attackRowFor(unit, 'attacks', weaponRows) === 'attack')).toBe(true)
   })
 })

@@ -3,15 +3,33 @@ import { DEFAULT_CAPTAIN, PISTOL_RANGE, SAILOR_LOADOUT } from '../../../config/b
 import { STARTING_STAT_MAX, STARTING_STAT_MIN } from '../../../config/adventurers'
 import { maxHp } from '../../../heroes/stats'
 import { makeTestAdventurer } from '../../../heroes/tests/testAdventurer'
-import { DEFAULT_CAPTAIN_KIND, defaultCaptainId, defaultCaptainUnit, heroCaptainUnit, isDefaultCaptain, playgroundCaptainUnit, sailorUnit } from '../deckCrew'
+import { DEFAULT_CAPTAIN_KIND, NAVY_RIFLEMAN_KIND, NAVY_SAILOR_KIND, defaultCaptainId, defaultCaptainUnit, hasDeckSheet, heroCaptainUnit, isDefaultCaptain, navyRiflemanUnit, playgroundCaptainUnit, sailorUnit } from '../deckCrew'
+import { troopUnit } from '../../garrison/troops'
+import { makeTestUnit } from '../../tests/testUnit'
 
 describe('the player’s men on deck', () => {
-  it('a sailor fights with a wooden club, drawn in its outfit, on the party’s side', () => {
+  it('a sailor fights with a wooden club, on the party’s side, as a navy sailor (drawn from a sheet of its own)', () => {
     const sailor = sailorUnit('sailor-2', { x: 1, y: 3 })
-    expect(sailor).toMatchObject({ id: 'sailor-2', name: 'Sailor 2', kind: 'sailor', side: 'party', tile: { x: 1, y: 3 }, weapon: 'wooden-club' })
+    expect(sailor).toMatchObject({ id: 'sailor-2', name: 'Sailor 2', kind: NAVY_SAILOR_KIND, side: 'party', tile: { x: 1, y: 3 }, weapon: 'wooden-club' })
     expect(sailor.outfit).toEqual({ armor: SAILOR_LOADOUT.outfitArmor, weapon: 'wooden-club' })
     expect(sailor.look).toBeUndefined()
     expect(sailor.hp).toBe(sailor.maxHp)
+  })
+
+  it('a navy rifleman is a garrison rifleman (same numbers and id) in the navy’s own kind, so he has a sheet of his own', () => {
+    const rifleman = navyRiflemanUnit(2, { x: 2, y: 1 })
+    const garrison = troopUnit('rifleman', 1, 'troop-rifleman-2', { x: 2, y: 1 })
+    expect(rifleman).toEqual({ ...garrison, kind: NAVY_RIFLEMAN_KIND })
+  })
+
+  it('the deck crews on both sides and the default captain have sheets of their own; heroes, the garrison and bandits don’t', () => {
+    expect(hasDeckSheet(navyRiflemanUnit(1, { x: 0, y: 0 }))).toBe(true)
+    expect(hasDeckSheet(sailorUnit('sailor-1', { x: 0, y: 0 }))).toBe(true)
+    expect(hasDeckSheet(defaultCaptainUnit('s1'))).toBe(true)
+    expect(hasDeckSheet(makeTestUnit({ side: 'enemy', kind: 'pirate_rifleman', outfit: { armor: 'pirate-gunner-coat', weapon: 'musket' } }))).toBe(true)
+    expect(hasDeckSheet(makeTestUnit({ side: 'enemy', kind: 'pirate_deckhand', outfit: { armor: 'pirate-deck-rags', weapon: 'wooden-club' } }))).toBe(true)
+    expect(hasDeckSheet(troopUnit('rifleman', 1, 'troop-rifleman-1', { x: 0, y: 0 }))).toBe(false)
+    expect(hasDeckSheet(makeTestUnit({ side: 'enemy', kind: 'bandit', outfit: { armor: 'bandit-jerkin', weapon: 'short-sword' } }))).toBe(false)
   })
 
   it('a hero captain is the hero’s own battle unit at full HP (their id, look and gear)', () => {

@@ -132,6 +132,8 @@ row (48 pixels) taller for each, and `layout.json` lists them under `enemyExtraR
 | --- | --- | --- | --- |
 | `dragon` (Naeruhn, the dragon boss) | 192 x 144 | 3: `breathe` (96 to 143) | Rearing back, then fire pouring from its jaws. Its `attack` row is its claws. |
 | `navy_captain` (your default captain, not an enemy) | 192 x 144 | 3: `walk` (96 to 143) | Walking with the pistol at the hip. He's on your side, so the board plays a walk row while you move him. |
+| `navy_rifleman`, `navy_sailor` (your riflemen and sailors on deck, not enemies) | 192 x 144 | 3: `walk` (96 to 143) | Walking with the musket on the shoulder, or the club held low. They're on your side, so the board plays it while you move them. |
+| `pirate_rifleman`, `pirate_deckhand` (the pirates on deck) | 192 x 144 | 3: `walk` (96 to 143) | Walking with the musket on the shoulder, or the club held low, while they move on the pirates' turn. |
 
 ### Which way they face
 
@@ -338,14 +340,14 @@ same eight from `custom/hero-armor/` (same names), drawn with no helmet, hood or
 | `combat-suit.png` | troops (heroes: `hero-armor/combat-suit.png`) |
 | `leather-armor.png` | troops (heroes: `hero-armor/leather-armor.png`) |
 | `mage-robe.png` | troops (heroes: `hero-armor/mage-robe.png`) |
-| `padded-vest.png` | troops, and the sailors on deck in a boarding battle (heroes: `hero-armor/padded-vest.png`) |
+| `padded-vest.png` | troops (heroes: `hero-armor/padded-vest.png`); a sailor saved in an old boarding battle is drawn in it too |
 | `plate-armor.png` | troops (heroes: `hero-armor/plate-armor.png`) |
 | `scholar-robes.png` | troops (heroes: `hero-armor/scholar-robes.png`) |
 | `bandit-jerkin.png` | bandits (a ragged jerkin, a bandana over the face) |
 | `bandit-scout-wrap.png` | bandits (a hooded scout's wrap) |
 | `bandit-scrap-mail.png` | bandits (scrap mail) |
 | `bandit-shadow-suit.png` | bandits (a shadow suit) |
-| `pirate-deck-rags.png` | pirate deckhands in boarding battles (a striped shirt, a black bandana over the face) |
+| `pirate-deck-rags.png` | a pirate deckhand's armor layer (a striped shirt, a black bandana over the face); deckhands on deck are drawn from their own sheet, `enemies/pirate_deckhand.png` |
 | `pirate-gunner-coat.png` | pirate riflemen in boarding battles (a crimson coat with a bandolier, a navy bandana over the face) |
 | `pirate-garb.png` | the pirate mercenary troop. Bare-chested: this layer paints tanned skin over the body's shirt and face, so draw the skin too. |
 
@@ -405,6 +407,10 @@ The same list is in [`layout.json`](layout.json) under `"weapons"` (`row` and `r
 | `necromancer.png` |
 | `navy_captain.png` (not an enemy: your default captain, who captains a ship with no hero in boarding battles: a blue officer's coat with gold epaulettes, a white cross-belt and white breeches, a black bicorne with a white cockade, a straight sword in the front hand and a pistol in the back hand; its attack row fires the pistol, then swings the sword, and it has a 3rd `walk` row. Drawn facing left like the enemies; the board flips it) |
 | `pirate_captain.png` (the pirates' captain in boarding battles: a navy coat and tricorn, a cutlass in the front hand and a pistol in the back hand; its attack row fires the pistol, then swings the cutlass) |
+| `navy_rifleman.png` (not an enemy: your ship's rifleman in boarding battles: a navy blue coat with white cuffs, two white crossbelts with a brass plate, white breeches, a black shako with a gold badge and white plume, short brown hair, a musket with a bayonet; its attack row aims and fires the musket, and it has a 3rd `walk` row. Drawn facing left like the enemies; the board flips it) |
+| `navy_sailor.png` (not an enemy: your ship's sailor in boarding battles: a white sailor shirt with a navy square collar and neckerchief, navy trousers, a white round cap with a navy band, a moustache, a wooden club; its attack row swings the club, and it has a 3rd `walk` row. Drawn facing left like the enemies; the board flips it) |
+| `pirate_rifleman.png` (a pirate rifleman in boarding battles: a faded crimson coat, a leather bandolier with powder flasks, a red bandana under a battered tricorn, a scruffy beard, a musket; its attack row aims and fires, and it has a 3rd `walk` row) |
+| `pirate_deckhand.png` (a pirate deckhand in boarding battles: a torn red and white striped shirt with bare arms, a red bandana and sash, a beard and earring, patched trousers, a wooden club; its attack row swings the club, and it has a 3rd `walk` row) |
 | `poison_drake.png` |
 | `powder_keg.png` |
 | `rock_troll.png` |

@@ -7,9 +7,11 @@
  *   their hair, then the weapon in their hand. A missing armor or weapon is left out.
  *   A hero from a battle saved before looks existed has none on the unit, and is drawn in
  *   DEFAULT_HERO_LOOK (still with no helmet).
- * - An enemy is one whole sheet, named by its kind (like "skeleton_archer"). So is the player's
- *   default captain on a ship's deck (kind "navy_captain"): his sheet sits with the enemies' and,
- *   like theirs, is drawn facing left (the board flips it to face the way he's going).
+ * - An enemy is one whole sheet, named by its kind (like "skeleton_archer"). So is everyone on a
+ *   ship's deck but the heroes: the player's default captain ("navy_captain"), navy riflemen and
+ *   sailors, and the pirates' riflemen and deckhands (see hasDeckSheet in battle/boarding/deckCrew.ts),
+ *   though they wear outfits or fight for the player. Their sheets sit with the enemies' and, like
+ *   theirs, are drawn facing left (the board flips them to face the way they're going).
  * - A garrison troop or a bandit carries its outfit (armor and weapon) on the
  *   unit, and is drawn with three layers: the plain body (body.png), the normal
  *   armor (helmets and hoods and all), then the weapon. A bandit is always
@@ -29,7 +31,7 @@ import { DEFAULT_HERO_LOOK, type HeroLook } from '../heroes/heroLook'
 import { hairSheetId, heroBodySheetId } from './heroLookSheets'
 import { ENEMIES } from '../config/enemies'
 import { baseIdOf } from '../gear/gearTiers'
-import { isDefaultCaptain } from '../battle/boarding/deckCrew'
+import { hasDeckSheet } from '../battle/boarding/deckCrew'
 
 /**
  * One layer to draw: a kind of sheet, and which one (the body needs no id).
@@ -41,9 +43,9 @@ export interface SpriteLayer {
   id?: string
 }
 
-/** True for a unit drawn from a sheet of its own (a monster or skeleton, or the default captain), rather than from hero layers. */
+/** True for a unit drawn from a sheet of its own (a monster or skeleton, or someone on a ship's deck), rather than from hero layers. */
 export const hasOwnSheet = (unit: BattleUnit): boolean => {
-  return (unit.side === 'enemy' && !unit.outfit) || isDefaultCaptain(unit)
+  return (unit.side === 'enemy' && !unit.outfit) || hasDeckSheet(unit)
 }
 
 /**

@@ -7,13 +7,19 @@
  * - the default captain: a naval officer who captains a ship with no hero assigned (and every
  *   ship in the naval playground, which has no heroes). He's weaker than a hero and fights
  *   with a sword and a pistol, both each turn, like the Pirate Captain (see pirateCaptain.ts).
- * The riflemen are garrison riflemen (see garrison/troops.ts).
+ * - a navy rifleman: a garrison rifleman (see garrison/troops.ts), the same numbers and id,
+ *   but in the navy's own kind, so he's drawn from a sheet of his own.
+ *
+ * Every deck crewman, on both sides, has a whole sprite sheet of his own (n: "custom pixel art
+ * for navy rifleman and crew"): your riflemen and sailors in the default captain's white and blue,
+ * the pirates' riflemen and deckhands in rougher clothes like the Pirate Captain's (see hasDeckSheet).
  *
  * Like troops, the sailor and the default captain are made by dressing them up as
  * adventurers, so the armory's gear rules turn their gear into battle numbers.
  */
 import { DEFAULT_CAPTAIN, PISTOL_RANGE, SAILOR_LOADOUT } from '../../config/boarding'
 import { heroMaxHp, type GearId } from '../../gear/gear'
+import { troopId, troopUnit } from '../garrison/troops'
 import type { Adventurer } from '../../heroes/adventurers'
 import { DEFAULT_HERO_LOOK } from '../../heroes/heroLook'
 import { maxHp, type Stats } from '../../heroes/stats'
@@ -27,24 +33,64 @@ const OFF_DECK: Tile = { x: 0, y: 0 }
 /** The level the sailor and the default captain count as for their HP (they have no levels of their own). */
 const STAND_IN_LEVEL = 1
 
-/** A sailor of the player's crew ("sailor-2" is "Sailor 2"), with a wooden club, at full HP. */
-export const sailorUnit = (id: string, tile: Tile): BattleUnit => {
-  const name = `${SAILOR_LOADOUT.name} ${numberOf(id)}`.trim()
-  // The jerkin is only a picture: as far as the rules go a sailor wears no armor.
-  const gear = { weapon: SAILOR_LOADOUT.weapon, armor: null }
-  return standInUnit(standIn(id, name, SAILOR_LOADOUT.stats, gear), tile, 'sailor', { armor: SAILOR_LOADOUT.outfitArmor, weapon: SAILOR_LOADOUT.weapon })
-}
+// ---------------------------------------------------------------------------
+// Unit kinds on deck, and their sprite sheets
+// ---------------------------------------------------------------------------
 
-/** A hero as their ship's captain: their own battle unit at their full HP. It stands off the deck until the battle places it. */
-export const heroCaptainUnit = (hero: Adventurer): BattleUnit => {
-  return unitFromAdventurer(hero, heroMaxHp(hero), {}, OFF_DECK)
-}
+/** The kind of the player's riflemen on deck (sheet enemies/navy_rifleman.png, drawn by scripts/sprites/enemies/navy-rifleman.mjs). */
+export const NAVY_RIFLEMAN_KIND = 'navy_rifleman'
+
+/** The kind of the player's sailors on deck (sheet enemies/navy_sailor.png, drawn by scripts/sprites/enemies/navy-sailor.mjs). */
+export const NAVY_SAILOR_KIND = 'navy_sailor'
+
+/**
+ * The enemy kinds the pirates fight as (src/config/enemies.ts). Each has a sheet of its own too
+ * (enemies/<kind>.png, drawn by scripts/sprites/enemies/pirate-*.mjs).
+ */
+export const PIRATE_KINDS = { captain: 'pirate_captain', rifleman: 'pirate_rifleman', crew: 'pirate_deckhand' } as const
 
 /**
  * The default captain's unit kind. He has a whole sprite sheet of his own, like the Pirate Captain
  * (public/art/sprites/enemies/navy_captain.png, drawn by scripts/sprites/enemies/navy-captain.mjs).
  */
 export const DEFAULT_CAPTAIN_KIND = 'navy_captain'
+
+/**
+ * The deck people drawn from one whole sheet of their own even though they're people with an
+ * outfit (or on the player's side), which would otherwise be drawn from the hero layers.
+ * (The Pirate Captain has no outfit, so like every monster he gets his own sheet anyway.)
+ */
+const DECK_SHEET_KINDS: readonly string[] = [DEFAULT_CAPTAIN_KIND, NAVY_RIFLEMAN_KIND, NAVY_SAILOR_KIND, PIRATE_KINDS.rifleman, PIRATE_KINDS.crew]
+
+/** True for someone on deck with a sprite sheet of their own: the default captain, and the riflemen and crew of both sides. */
+export const hasDeckSheet = (unit: BattleUnit): boolean => {
+  return DECK_SHEET_KINDS.includes(unit.kind)
+}
+
+// ---------------------------------------------------------------------------
+// The player's men
+// ---------------------------------------------------------------------------
+
+/** A sailor of the player's crew ("sailor-2" is "Sailor 2"), with a wooden club, at full HP. */
+export const sailorUnit = (id: string, tile: Tile): BattleUnit => {
+  const name = `${SAILOR_LOADOUT.name} ${numberOf(id)}`.trim()
+  // The vest is only a picture: as far as the rules go a sailor wears no armor.
+  const gear = { weapon: SAILOR_LOADOUT.weapon, armor: null }
+  return standInUnit(standIn(id, name, SAILOR_LOADOUT.stats, gear), tile, NAVY_SAILOR_KIND, { armor: SAILOR_LOADOUT.outfitArmor, weapon: SAILOR_LOADOUT.weapon })
+}
+
+/**
+ * The `number`th rifleman of the player's ship: a garrison rifleman (level 1, with a musket, id
+ * "troop-rifleman-<number>", so the popup describes him as one), in the navy's own kind.
+ */
+export const navyRiflemanUnit = (number: number, tile: Tile): BattleUnit => {
+  return { ...troopUnit('rifleman', 1, troopId('rifleman', number), tile), kind: NAVY_RIFLEMAN_KIND }
+}
+
+/** A hero as their ship's captain: their own battle unit at their full HP. It stands off the deck until the battle places it. */
+export const heroCaptainUnit = (hero: Adventurer): BattleUnit => {
+  return unitFromAdventurer(hero, heroMaxHp(hero), {}, OFF_DECK)
+}
 
 /** The id of the default captain of this ship ("s1" -> "default-captain-s1"), so each ship's is different. */
 export const defaultCaptainId = (shipId: string): string => {

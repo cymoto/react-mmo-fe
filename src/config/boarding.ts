@@ -89,7 +89,8 @@ export const PISTOL_ATTACK = 6
 /**
  * A sailor of the player's crew, on deck (n: crew fight only with wooden clubs).
  * Its stats are guesses: a little stronger than a farmhand, no armor, quick on its feet.
- * It's drawn in a padded vest (a picture only: it counts as no armor in battle).
+ * It's drawn from its own sheet, a navy sailor's shirt and cap (enemies/navy_sailor.png); its padded
+ * vest outfit (a picture only: it counts as no armor in battle) is only drawn for a sailor from an old save.
  */
 export const SAILOR_LOADOUT = {
   name: 'Sailor',
