@@ -39,7 +39,7 @@ import { SHIP_KIND_IDS } from '../../../../config/port'
 import { MAX_SHIPS_PER_SIDE, MAX_CREW, MAX_RIFLEMEN } from '../../../../config/naval'
 import { emptyNextFight } from '../../../../quests/story/context'
 import { STORY } from '../../../../quests/story/library'
-import { NAVAL_ART, shipArt, shipPicture } from '../../../naval/board/navalArt'
+import { shipArt, shipPicture } from '../../../naval/board/navalArt'
 import { battleSpriteProblems, boardGear, isPublicFile, spriteLayers, unitSpriteProblems } from './spriteChecks'
 import { HAIR_COLOR_IDS, HERO_GENDERS, SKIN_TONE_IDS, hairStylesFor } from '../../../../config/heroLooks'
 import { DEFAULT_HERO_LOOK, type HeroLook } from '../../../../heroes/heroLook'
@@ -318,7 +318,5 @@ describe('every ship in a sea battle has a picture', () => {
     expect(battle.ships.map(shipPicture).filter((file) => !isPublicFile(file))).toEqual([])
   })
 
-  it('the rest of the sea battle pictures (deck, sailors, shots) are files', () => {
-    expect(Object.values(NAVAL_ART).filter((file) => !isPublicFile(file))).toEqual([])
-  })
+  // The rest of the sea battle pictures (deck, sailors, shots) are checked in src/ui/naval/board/tests/navalArt.test.ts.
 })

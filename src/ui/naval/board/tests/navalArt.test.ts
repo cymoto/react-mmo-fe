@@ -13,10 +13,9 @@ const PICTURES = Object.keys(import.meta.glob('../../../../../public/art/naval/*
 
 // A new kind of ship in src/config/port.ts needs a plan in scripts/naval/draw-ship-kinds.mjs (then run draw-naval-art.mjs).
 describe('naval art', () => {
-  const everyKindAndFacing = SHIP_KIND_IDS.flatMap((kind) => FACINGS.map((facing) => [kind, facing] as const))
-
-  it.each(everyKindAndFacing)('has a picture of a %s facing %s', (kind, facing) => {
-    expect(PICTURES).toContain(shipKindArt(kind, facing))
+  it('has a picture of every ship kind facing every way', () => {
+    const everyKindAndFacing = SHIP_KIND_IDS.flatMap((kind) => FACINGS.map((facing) => shipKindArt(kind, facing)))
+    expect(everyKindAndFacing.filter((file) => !PICTURES.includes(file))).toEqual([])
   })
 
   it('has every other naval picture it names (deck, sailors, shots, the beach wall and its cannons)', () => {

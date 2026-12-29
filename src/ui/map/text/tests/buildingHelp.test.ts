@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildingHelpText, percentCut } from '../buildingHelp'
+import { testVillage } from '../../../../map/tests/testMap'
+import { buildingPreview } from '../buildingPreview'
 
 describe('percentCut', () => {
   it('turns the share kept into the whole percent taken away', () => {
@@ -25,5 +27,24 @@ describe('buildingHelpText', () => {
 
   it('has nothing for a building that makes something (its card says what it makes)', () => {
     expect(buildingHelpText('copperMine')).toBeUndefined()
+  })
+})
+
+describe('buildingPreview', () => {
+  it('shows nothing for a garrison (a village has only one; its own panel shows the raid chances)', () => {
+    expect(buildingPreview(testVillage(), 'garrison')).toBeNull()
+  })
+
+  it('shows a stable’s convoy trip time now and with one more', () => {
+    // 90 minutes with no stable; one stable keeps 90% of it, so 81 minutes.
+    expect(buildingPreview(testVillage(), 'stable')).toBe('Convoy trip now: 1 hour 30 minutes. With one more: 1 hour 21 minutes.')
+  })
+
+  it('says when another stable can’t make convoys any faster', () => {
+    expect(buildingPreview(testVillage({ stable: 40 }), 'stable')).toBe('Convoy trip now: 10 minutes. That’s as fast as convoys go.')
+  })
+
+  it('shows nothing for a building that makes things', () => {
+    expect(buildingPreview(testVillage(), 'copperMine')).toBeNull()
   })
 })

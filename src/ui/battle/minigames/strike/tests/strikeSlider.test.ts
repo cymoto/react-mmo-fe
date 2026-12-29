@@ -38,14 +38,6 @@ describe('restlessness: how wild the marker is, as a multiplier', () => {
 describe('the marker’s path', () => {
   const path = randomSliderPath(listRandom([0.5, 0.25, 0.75]), 1)
 
-  it('stays on the bar (from -1 to 1) the whole time', () => {
-    for (let ms = 0; ms < 8000; ms += 37) {
-      const at = sliderAt(path, ms, 1)
-      expect(at).toBeGreaterThanOrEqual(-1)
-      expect(at).toBeLessThanOrEqual(1)
-    }
-  })
-
   it('moves about (it doesn’t sit still)', () => {
     const places = [0, 500, 1000, 1500].map((ms) => sliderAt(path, ms, 1))
     expect(new Set(places.map((place) => place.toFixed(3))).size).toBeGreaterThan(1)
@@ -60,15 +52,29 @@ describe('the marker’s path', () => {
     expect(calm.waves.reduce((sum, wave) => sum + wave.share, 0)).toBeCloseTo(1)
   })
 
-  it('a calmer path covers less ground in the same time', () => {
-    const wild = randomSliderPath(listRandom([0.5, 0.25, 0.75]), 1)
-    const calm = randomSliderPath(listRandom([0.5, 0.25, 0.75]), 0.5)
-    const travel = (p: typeof path) => {
-      let total = 0
-      for (let ms = 10; ms < 4000; ms += 10) total += Math.abs(sliderAt(p, ms, 1) - sliderAt(p, ms - 10, 1))
-      return total
-    }
-    expect(travel(calm)).toBeLessThan(travel(wild))
+})
+
+// Both kinds of marker (waves for most weapons, momentum for the great hammer) keep the same three promises.
+describe.each([
+  ['a wave marker (most weapons)', STRIKE_DIFFICULTIES.normal],
+  ['a momentum marker (the great hammer)', STRIKE_DIFFICULTIES.brutal],
+])('%s', (_name, difficulty) => {
+  const pathFor = (calm: number) => randomSliderPath(listRandom([0.1, 0.9, 0.4, 0.7]), calm, difficulty)
+  const placesOf = (p: ReturnType<typeof pathFor>) => Array.from({ length: 800 }, (_, i) => sliderAt(p, i * 10, 1))
+  const travel = (p: ReturnType<typeof pathFor>) => placesOf(p).reduce((sum, at, i, all) => (i ? sum + Math.abs(at - all[i - 1]) : 0), 0)
+
+  it('stays on the bar (from -1 to 1) the whole time, on any path', () => {
+    // Real randomness is fine here: the rule holds for any path, so 20 random ones are tried.
+    const anyPaths = Array.from({ length: 20 }, () => randomSliderPath(Math.random, 1, difficulty))
+    for (const p of anyPaths) for (const at of placesOf(p)) expect(Math.abs(at)).toBeLessThanOrEqual(1)
+  })
+
+  it('the same random numbers give the same path', () => {
+    expect(placesOf(pathFor(1))).toEqual(placesOf(pathFor(1)))
+  })
+
+  it('a calmer hero (more Strength and Toughness) gets a marker that covers less ground', () => {
+    expect(travel(pathFor(0.5))).toBeLessThan(travel(pathFor(1)))
   })
 })
 
@@ -93,10 +99,6 @@ describe('the great hammer’s marker: momentum (n: "make it move by applying ac
   const STEP = 10
   const placesOf = (p: (typeof paths)[number]) => Array.from({ length: 400 }, (_, i) => sliderAt(p, i * STEP, 1))
 
-  it('always stays on the bar', () => {
-    for (const p of paths) for (const at of placesOf(p)) expect(Math.abs(at)).toBeLessThanOrEqual(1)
-  })
-
   it('never goes faster than its top speed', () => {
     for (const p of paths) {
       const places = placesOf(p)
@@ -119,18 +121,6 @@ describe('the great hammer’s marker: momentum (n: "make it move by applying ac
     }
   })
 
-  it('the same random numbers give the same path', () => {
-    const a = randomSliderPath(listRandom([0.1, 0.9, 0.4, 0.7]), 1, STRIKE_DIFFICULTIES.brutal)
-    const b = randomSliderPath(listRandom([0.1, 0.9, 0.4, 0.7]), 1, STRIKE_DIFFICULTIES.brutal)
-    expect([0, 500, 1500, 3000].map((ms) => sliderAt(a, ms, 1))).toEqual([0, 500, 1500, 3000].map((ms) => sliderAt(b, ms, 1)))
-  })
-
-  it('a calmer hero (more Strength and Toughness) gets a slower marker', () => {
-    const travel = (p: (typeof paths)[number]) => placesOf(p).reduce((sum, at, i, all) => (i ? sum + Math.abs(at - all[i - 1]) : 0), 0)
-    const wild = randomSliderPath(listRandom([0.1, 0.9, 0.4, 0.7]), 1, STRIKE_DIFFICULTIES.brutal)
-    const calm = randomSliderPath(listRandom([0.1, 0.9, 0.4, 0.7]), 0.5, STRIKE_DIFFICULTIES.brutal)
-    expect(travel(calm)).toBeLessThan(travel(wild))
-  })
 })
 
 describe('barRoom and steeredMarker: the keys push the marker but never off the bar', () => {

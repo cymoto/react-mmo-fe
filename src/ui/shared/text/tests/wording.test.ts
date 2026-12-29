@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { countOf, formatPercent, rangeText } from '../wording'
+import { capitalize, lowerFirst } from '../capitalize'
+import { disabledFor } from '../disabledFor'
+import { kindsWithSome } from '../kindsWithSome'
 
 describe('countOf', () => {
   it('uses the one-word form for exactly one', () => {
@@ -33,5 +36,42 @@ describe('rangeText', () => {
 
   it('shows a range otherwise', () => {
     expect(rangeText(5, 7)).toBe('5-7')
+  })
+})
+
+describe('capitalize', () => {
+  it('raises only the first letter', () => {
+    expect(capitalize('the stolen bell of Ashmoor')).toBe('The stolen bell of Ashmoor')
+  })
+
+  it('leaves empty text alone', () => {
+    expect(capitalize('')).toBe('')
+  })
+})
+
+describe('lowerFirst', () => {
+  it('lowers only the first letter', () => {
+    expect(lowerFirst('Hits one enemy up to 3 away')).toBe('hits one enemy up to 3 away')
+  })
+})
+
+describe('disabledFor', () => {
+  it('greys the button out and shows the reason on hover', () => {
+    expect(disabledFor('Not enough copper')).toEqual({ disabled: true, title: 'Not enough copper' })
+  })
+
+  it('leaves the button working, with no hover text, when there is no reason', () => {
+    expect(disabledFor(null)).toEqual({ disabled: false, title: undefined })
+  })
+})
+
+describe('kindsWithSome', () => {
+  it('keeps only the kinds there is some of, in the order given', () => {
+    const amounts: Record<string, number> = { arrows: 3, gunpowder: 0, crystals: 1 }
+    expect(kindsWithSome(['crystals', 'gunpowder', 'arrows'], (kind) => amounts[kind])).toEqual(['crystals', 'arrows'])
+  })
+
+  it('is empty when there is none of anything', () => {
+    expect(kindsWithSome(['arrows'], () => 0)).toEqual([])
   })
 })

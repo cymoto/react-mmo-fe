@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CORNER_TABS, cornerTabsFor, SCREENS, TAB_LAYOUT, tabIconUrl } from '../tabLayout'
+import { tabLabel } from '../tabLabel'
 
 describe('TAB_LAYOUT', () => {
   it('puts Barracks, Armory, Bazaar, Magic Academy and Temple together under Unit management', () => {
@@ -34,5 +35,16 @@ describe('tabIconUrl', () => {
     expect(tabIconUrl('Home')).toBe('/art/tabs/home.svg')
     expect(tabIconUrl('Magic Academy')).toBe('/art/tabs/magic-academy.svg')
     expect(tabIconUrl('Unit management')).toBe('/art/tabs/unit-management.svg')
+  })
+})
+
+describe('tabLabel', () => {
+  it('shows the unread count on the Mail tab', () => {
+    expect(tabLabel('Mail', 2)).toBe('Mail (2)')
+  })
+
+  it('shows plain names otherwise', () => {
+    expect(tabLabel('Mail', 0)).toBe('Mail')
+    expect(tabLabel('Home', 5)).toBe('Home')
   })
 })
