@@ -1,7 +1,7 @@
 /**
  * The marker of the strike game (see StrikeCard.tsx): where it is on the bar
- * at each moment, how restless it is for this attacker, and how the bar is
- * drawn. Plain functions, so they can be tested without a screen.
+ * at each moment and how restless it is for this attacker. How the bar is
+ * drawn is in strikeBar.ts. Plain functions, so they can be tested without a screen.
  *
  * Places on the bar go from -1 (the left end) through 0 (the middle) to 1
  * (the right end), the same numbers the rules judge (battle/strikeAttempt.ts).
@@ -18,7 +18,6 @@
  * marker moves by momentum instead of waves (see momentumSlider.ts).
  */
 import { hasDetermination } from '../../../../battle/statusEffects/determination'
-import type { StrikeZones } from '../../../../battle/minigames/strikeAttempt'
 import type { BattleUnit } from '../../../../battle/units'
 import { momentumAt, randomMomentumPath, type MomentumPath } from './momentumSlider'
 import type { Room } from '../keyPush/keyPush'
@@ -27,12 +26,10 @@ import {
   CALM_MAX,
   CALM_PER_STRENGTH,
   CALM_PER_TOUGHNESS,
-  GREEN_HALF_WIDTH,
   SLIDER_REACH,
   SLIDER_SPEED_JITTER,
   SLIDER_WAVES,
   STRIKE_DIFFICULTIES,
-  YELLOW_HALF_WIDTH,
   type StrikeDifficulty,
 } from '../../../../config/strikeGame'
 
@@ -129,42 +126,7 @@ export function sliderTimeUp(elapsedMs: number, limitMs: number): boolean {
   return elapsedMs >= limitMs
 }
 
-/** Where to draw the marker along the bar, as a CSS left percent: -1 is "0%", 0 is "50%", 1 is "100%". */
-export function markerPlacement(position: number): string {
-  return `${Math.round((50 + position * 50) * 100) / 100}%`
-}
-
-/** The zones with a normal weapon, for drawing the bar when no others are given. */
-const NORMAL_ZONES: StrikeZones = { greenHalfWidth: GREEN_HALF_WIDTH, yellowHalfWidth: YELLOW_HALF_WIDTH }
-
-/**
- * The bar's colours as one CSS gradient, from the zone widths (the attacker's, from
- * strikeZonesFor in battle/strikeAttempt.ts; the config's normal ones if left out):
- * red, yellow, green, yellow, red, with hard edges between them (two colour stops at the same place).
- */
-export function barGradient(zones: StrikeZones = NORMAL_ZONES): string {
-  const red = 'var(--strike-red)'
-  const yellow = 'var(--strike-yellow)'
-  const green = 'var(--strike-green)'
-  const yellowFrom = percentFromMiddle(-zones.yellowHalfWidth)
-  const greenFrom = percentFromMiddle(-zones.greenHalfWidth)
-  const greenTo = percentFromMiddle(zones.greenHalfWidth)
-  const yellowTo = percentFromMiddle(zones.yellowHalfWidth)
-  const stops = [
-    `${red} 0%`, `${red} ${yellowFrom}%`,
-    `${yellow} ${yellowFrom}%`, `${yellow} ${greenFrom}%`,
-    `${green} ${greenFrom}%`, `${green} ${greenTo}%`,
-    `${yellow} ${greenTo}%`, `${yellow} ${yellowTo}%`,
-    `${red} ${yellowTo}%`, `${red} 100%`,
-  ]
-  return `linear-gradient(to right, ${stops.join(', ')})`
-}
-
-/** A place on the bar (-1 to 1) as a percent across it (0 to 100). */
-function percentFromMiddle(position: number): number {
-  return 50 + position * 50
-}
-
+/** The value kept from `low` to `high`. */
 function clamp(value: number, low: number, high: number): number {
   return Math.min(high, Math.max(low, value))
 }

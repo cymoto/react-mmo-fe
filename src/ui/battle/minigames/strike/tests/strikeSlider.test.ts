@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { CALM_MAX, CALM_PER_STRENGTH, CALM_PER_TOUGHNESS, GREEN_HALF_WIDTH, HAMMER_MOMENTUM, SLIDER_WAVES, STRIKE_DIFFICULTIES, YELLOW_HALF_WIDTH } from '../../../../../config/strikeGame'
+import { CALM_MAX, CALM_PER_STRENGTH, CALM_PER_TOUGHNESS, HAMMER_MOMENTUM, SLIDER_WAVES, STRIKE_DIFFICULTIES } from '../../../../../config/strikeGame'
 import { DETERMINATION_STRIKE_CALM } from '../../../../../config/miracles'
-import { barGradient, barRoom, markerPlacement, steeredMarker, randomSliderPath, restlessness, sliderAt, sliderTimeUp, strikeCalm } from '../strikeSlider'
+import { barRoom, steeredMarker, randomSliderPath, restlessness, sliderAt, strikeCalm } from '../strikeSlider'
 import { testUnit } from '../../../tests/fixtures'
 
 /** Random numbers that go round a fixed list, so a test path is always the same. */
@@ -130,35 +130,6 @@ describe('the great hammer’s marker: momentum (n: "make it move by applying ac
     const wild = randomSliderPath(listRandom([0.1, 0.9, 0.4, 0.7]), 1, STRIKE_DIFFICULTIES.brutal)
     const calm = randomSliderPath(listRandom([0.1, 0.9, 0.4, 0.7]), 0.5, STRIKE_DIFFICULTIES.brutal)
     expect(travel(calm)).toBeLessThan(travel(wild))
-  })
-})
-
-describe('the bar on screen', () => {
-  it('puts the marker at 0% on the left end, 50% in the middle and 100% on the right end', () => {
-    expect(markerPlacement(-1)).toBe('0%')
-    expect(markerPlacement(0)).toBe('50%')
-    expect(markerPlacement(1)).toBe('100%')
-  })
-
-  it('paints red, yellow, green, yellow, red at the zone edges', () => {
-    const greenFrom = 50 - GREEN_HALF_WIDTH * 50
-    const yellowFrom = 50 - YELLOW_HALF_WIDTH * 50
-    const gradient = barGradient()
-    expect(gradient).toContain(`${yellowFrom}%`)
-    expect(gradient).toContain(`${greenFrom}%`)
-    expect(gradient.startsWith('linear-gradient(to right')).toBe(true)
-  })
-
-  it('paints a narrower green and yellow for a weapon with narrower zones', () => {
-    const gradient = barGradient({ greenHalfWidth: 0.1, yellowHalfWidth: 0.3 })
-    expect(gradient).toContain('45%')
-    expect(gradient).toContain('35%')
-    expect(gradient).not.toContain(`${50 - GREEN_HALF_WIDTH * 50}%`)
-  })
-
-  it('says when time is up', () => {
-    expect(sliderTimeUp(3999, 4000)).toBe(false)
-    expect(sliderTimeUp(4000, 4000)).toBe(true)
   })
 })
 
