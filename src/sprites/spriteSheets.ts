@@ -131,9 +131,17 @@ export function frameStyle(layout: SpriteLayout, kind: SheetKind, row: string, f
   }
 }
 
-/** Which column (counted from 0 on the left) frame `frameNumber` is in, wrapping round at the end of the row. */
+/**
+ * Which column (counted from 0 on the left) frame `frameNumber` is in, wrapping round at the end of the row.
+ * The frame number often comes from a clock, so it may be between two frames (rounded down),
+ * below 0 (wrapped back from the end: -1 is the last frame) or NaN (the first frame).
+ */
 function columnOf(layout: SpriteLayout, frameNumber: number): number {
-  return frameNumber % layout.framesPerRow
+  if (!Number.isFinite(frameNumber)) return 0
+  // JavaScript's % keeps the sign (-1 % 4 is -1), so adding the row length once more
+  // and taking % again turns -1 into 3, the last column.
+  const perRow = layout.framesPerRow
+  return ((Math.floor(frameNumber) % perRow) + perRow) % perRow
 }
 
 /** Two CSS lengths in pixels, like "-96px -48px" (for background-position and background-size). */

@@ -298,3 +298,37 @@ describe('the beach and the crew', () => {
     expect(farthest(reachableTiles(makeTestBattle([slow]), slow), slow.tile)).toBe(SHIP_KINDS['ship-of-the-line'].move)
   })
 })
+
+// The screen glides a ship along its sail event's path, so a bad path must never get that far.
+// (The ship glide once crashed the page on a path read at index -1.)
+describe('sailing with odd paths', () => {
+  const battle = makeTestBattle([ship])
+
+  it('ignores an empty path, a path of just the ship tile, or a path that does not start on the ship', () => {
+    expect(moveShip(battle, 'p1', [])).toBe(battle)
+    expect(moveShip(battle, 'p1', pathOf([5, 5]))).toBe(battle)
+    expect(moveShip(battle, 'p1', pathOf([6, 5], [7, 5]))).toBe(battle)
+  })
+
+  it('ignores a ship that is gone', () => {
+    expect(moveShip(battle, 'nobody', pathOf([5, 5], [6, 5]))).toBe(battle)
+  })
+
+  it('every sail event it adds has at least two tiles, the first on the ship', () => {
+    const sailed = moveShip(battle, 'p1', pathOf([5, 5], [6, 5]))
+    const sail = sailed.events.find((event) => event.kind === 'sail')
+    expect(sail && 'path' in sail ? sail.path.length : 0).toBeGreaterThanOrEqual(2)
+    expect(sail && 'path' in sail ? sail.path[0] : null).toEqual(ship.tile)
+  })
+
+  it('keeps its own facing for a path with no steps', () => {
+    expect(facingOfPath(ship, [])).toBe(ship.facing)
+    expect(facingOfPath(ship, pathOf([5, 5]))).toBe(ship.facing)
+  })
+
+  it('gives back the arrow unchanged when the mouse is off it and out of reach, even an empty arrow', () => {
+    expect(nextShipArrow(battle, ship, [], { x: 0, y: 0 })).toEqual([])
+    expect(isLegalPath(battle, ship, [])).toBe(false)
+    expect(canExtendPath(battle, ship, [], { x: 6, y: 5 })).toBe(false)
+  })
+})

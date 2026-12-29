@@ -134,6 +134,13 @@ describe('thankedVillage', () => {
     expect(grateful.map((village) => village.name)).toEqual([news.villageName])
     expect(news.map.log.length).toBe(map.log.length + 1)
   })
+
+  // Picking from an empty list gives undefined, and making undefined grateful used to throw.
+  it('leaves a map with no villages alone, and names no village', () => {
+    const empty = { ...createNewGame(0, 3).map, villages: [] }
+    const news = thankedVillage(empty, new SeededDice(5))
+    expect(news).toEqual({ map: empty, villageName: null })
+  })
 })
 
 describe('clearCampOnRoad', () => {

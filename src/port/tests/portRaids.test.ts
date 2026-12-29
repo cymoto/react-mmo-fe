@@ -44,3 +44,14 @@ describe('port raids', () => {
     expect(hasDefense([escort], 0)).toBe(true)
   })
 })
+
+// The port's clock walks from event to event, so the next raid must always be later
+// than now, or the clock would never move on (and the page would freeze).
+describe('nextRaidTimeAfter at the edges', () => {
+  it('is always strictly later than the time given, on a window edge, a hair before one, and for many rolls', () => {
+    const dice = new SeededDice(9)
+    for (const time of [0, RAID_WINDOW_MS, RAID_WINDOW_MS - 0.5, RAID_WINDOW_MS * 7 + 1]) {
+      for (let roll = 0; roll < 100; roll++) expect(nextRaidTimeAfter(time, dice)).toBeGreaterThan(time)
+    }
+  })
+})

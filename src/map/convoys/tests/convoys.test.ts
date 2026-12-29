@@ -55,6 +55,23 @@ describe('convoyProgress', () => {
   })
 })
 
+describe('convoyProgress at odd times', () => {
+  // Screens draw the cart at this point along the road, so it must always be from 0 to 1.
+  it('is 0, not NaN, when the time is NaN', () => {
+    expect(convoyProgress(convoyFrom1000To2000(), Number.NaN)).toBe(0)
+  })
+
+  it('is 1 (arrived), not NaN, for a trip that takes no time at all', () => {
+    const instant = { ...convoyFrom1000To2000(), arrivesAt: 1000 }
+    expect(convoyProgress(instant, 1000)).toBe(1)
+    expect(convoyProgress(instant, 999)).toBe(1)
+  })
+
+  it('is 0 a hair before it leaves', () => {
+    expect(convoyProgress(convoyFrom1000To2000(), 999.9)).toBe(0)
+  })
+})
+
 describe('convoys with troops', () => {
   const village = firstVillageOfNewGame()
   const escort = { rifleman: 1, guard: 2, mortarman: 0, priest: 0, pirate: 0 }

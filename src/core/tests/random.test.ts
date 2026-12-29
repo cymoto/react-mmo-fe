@@ -40,3 +40,26 @@ describe('SeededDice', () => {
     expect(['a', 'b', 'c']).toContain(picked)
   })
 })
+
+// Lists picked from can be short: these check the ends never read outside the list.
+describe('picking from short lists', () => {
+  it('always picks the only item of a one-item list', () => {
+    const dice = new SeededDice(7)
+    for (let roll = 0; roll < 50; roll++) expect(dice.pickFrom(['only'])).toBe('only')
+  })
+
+  it('gives undefined (not a crash) for an empty list, so callers must check first', () => {
+    expect(new SeededDice(7).pickFrom([])).toBeUndefined()
+  })
+
+  it('rolls exactly that number when min and max are the same', () => {
+    const dice = new SeededDice(7)
+    for (let roll = 0; roll < 50; roll++) expect(dice.rollBetween(3, 3)).toBe(3)
+  })
+
+  it('always picks inside the list, over many rolls', () => {
+    const dice = new SeededDice(11)
+    const items = ['a', 'b', 'c']
+    for (let roll = 0; roll < 1000; roll++) expect(items).toContain(dice.pickFrom(items))
+  })
+})

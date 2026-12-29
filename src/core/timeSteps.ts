@@ -19,6 +19,7 @@ import { advanceMail } from '../mail/mailClock'
  * then let the town and the mail catch up. The order matters, since each step rolls the seeded dice.
  */
 export function afterTick(state: GameState, action: TickAction): GameState {
+  if (!isRealTime(action.now)) return state
   const paid = payIncome(state, action)
   const worldMovedOn = advanceWorldPayingUpkeep(paid, action.now)
   return catchUpTownAndMail(worldMovedOn, action.now)
@@ -29,8 +30,18 @@ export function afterTick(state: GameState, action: TickAction): GameState {
  * moves the world map on, up to 8 hours), then let the town and the mail catch up.
  */
 export function afterResume(state: GameState, action: ResumeAction): GameState {
+  if (!isRealTime(action.now)) return state
   const paid = payAwayEarnings(state, action)
   return catchUpTownAndMail(paid, action.now)
+}
+
+/**
+ * True when a time from the browser's clock is a real number. A NaN ("not a
+ * number") or Infinity time would turn every clock in the game into NaN (and
+ * paying NaN copper throws, which blanks the page), so such a tick is skipped.
+ */
+function isRealTime(now: number): boolean {
+  return Number.isFinite(now)
 }
 
 /** After time passes: the inn rolls new recruits if due, the quest board fills its empty spots, and new mail arrives. */

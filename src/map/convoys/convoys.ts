@@ -94,6 +94,10 @@ export function tripSeconds(village: Village): number {
 export function convoyProgress(convoy: Convoy, now: number): number {
   const timeOnRoad = (convoy.frozenAt ?? now) - convoy.leftAt
   const wholeTrip = convoy.arrivesAt - convoy.leftAt
+  // A trip that takes no time is already there (and dividing by 0 would give NaN).
+  if (wholeTrip <= 0) return 1
+  // A time that isn't a number (NaN) counts as just leaving.
+  if (Number.isNaN(timeOnRoad)) return 0
   // Kept between 0 and 1, so a cart is never drawn before its village or past the castle.
   return Math.min(1, Math.max(0, timeOnRoad / wholeTrip))
 }

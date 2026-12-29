@@ -34,6 +34,13 @@ describe('readJwtPayload', () => {
     expect(readJwtPayload(jwtWith({ email: 'a?b>c@example.com' }))).toEqual({ email: 'a?b>c@example.com' })
   })
 
+  it('is null for a token with no dots, an empty middle part, or claims that are not JSON', () => {
+    expect(readJwtPayload('')).toBeNull()
+    expect(readJwtPayload('nodots')).toBeNull()
+    expect(readJwtPayload('header..signature')).toBeNull()
+    expect(readJwtPayload(`header.${btoa('not json')}.signature`)).toBeNull()
+  })
+
   it('is null for something that is not a JWT', () => {
     expect(readJwtPayload('nonsense')).toBeNull()
     expect(readJwtPayload('a.!!!.c')).toBeNull()
@@ -51,6 +58,11 @@ describe('trustedUser', () => {
     ['from someone else', { iss: 'https://evil.example' }],
     ['for another app', { aud: 'other-app' }],
     ['expired', { exp: NOW / 1000 - 1 }],
+    // The edges of "expired": the very second it runs out, a time that isn't a number, or none at all.
+    ['expiring this very moment', { exp: NOW / 1000 }],
+    ['with an expiry that is not a number (NaN)', { exp: Number.NaN }],
+    ['with an expiry written as text', { exp: String(NOW / 1000 + 60) }],
+    ['with no expiry', { exp: undefined }],
     ['with an unverified email', { email_verified: false }],
     ['with no account id', { sub: undefined }],
     ['with an email that is not text', { email: 42 }],

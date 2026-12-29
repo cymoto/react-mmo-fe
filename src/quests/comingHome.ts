@@ -71,8 +71,10 @@ interface VillageNews {
   villageName: string | null
 }
 
-/** The party helped travellers, so word reaches a village (picked at random), which turns grateful. */
+/** The party helped travellers, so word reaches a village (picked at random), which turns grateful. A map with no villages stays as it is. */
 export function thankedVillage(map: WorldMap, dice: SeededDice): VillageNews {
+  // A map with no villages has no one to thank (picking from an empty list gives undefined).
+  if (map.villages.length === 0) return { map, villageName: null }
   const village = dice.pickFrom(map.villages)
   const grateful = withMood(village, 'grateful', map.clock)
   return { map: addMapLog(replaceVillage(map, grateful), moodStartLine(village, 'grateful')), villageName: village.name }

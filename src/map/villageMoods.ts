@@ -130,7 +130,8 @@ function percent(share: number): string {
 
 /** How long until the mood ends, like "1h 30m" or "45m", rounded up to the minute. */
 function timeLeft(mood: VillageMood, now: number): string {
-  const minutes = Math.max(0, Math.ceil((mood.endsAt - now) / 60_000))
+  // "|| 0" turns NaN (a time that isn't a number) into 0, as Math.max(0, NaN) would still be NaN.
+  const minutes = Math.max(0, Math.ceil((mood.endsAt - now) / 60_000) || 0)
   const hours = Math.floor(minutes / 60)
   return hours > 0 ? `${hours}h ${minutes % 60}m` : `${minutes}m`
 }
