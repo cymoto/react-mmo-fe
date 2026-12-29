@@ -53,7 +53,7 @@ export const BANDIT_CAMP_CHANCE = 0.02
 export const BANDIT_CAMP_ROAD_RAID = 0.3
 
 // --- Village moods: festivals, sicknesses and grateful villages ---
-/** Each time a village's convoy is due, a village in no mood has this chance of a festival or a sickness (half each)... */
+/** Each time a village's convoy is due, a village in no mood has this chance of a festival or a sickness (half each, before hospitals and community centers change them, see below)... */
 export const VILLAGE_EVENT_CHANCE = 0.05
 /**
  * ...and what each mood does: `output` multiplies what the village makes, `raids` multiplies
@@ -65,6 +65,16 @@ export const VILLAGE_MOODS = {
   sickness: { name: 'Sickness', output: 0.5, raids: 1, lastsMs: 2 * 60 * 60 * 1000 },
   grateful: { name: 'Grateful', output: 1.25, raids: 0.5, lastsMs: 4 * 60 * 60 * 1000 },
 } as const
+/**
+ * Hospitals and community centers (n: "each one change by 5% cap at 10").
+ * Each hospital in a village takes this share off that village's base chance of a sickness
+ * (0.05 = 5%, so 10 hospitals make it half as likely)...
+ */
+export const HOSPITAL_SICKNESS_CUT = 0.05
+/** ...each community center adds this share to its base chance of a festival (10 make it 1.5 times as likely)... */
+export const COMMUNITY_CENTER_FESTIVAL_BOOST = 0.05
+/** ...and only this many of each count: the 11th hospital or center changes nothing (so 50% at most). */
+export const MOOD_BUILDINGS_COUNTED = 10
 
 // --- The map's news ---
 /** How many lines of map news (convoys arriving, raids) to keep. */

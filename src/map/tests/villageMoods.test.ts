@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { CONVOY_EVERY_MS, VILLAGE_MOODS } from '../../config/map'
+import { CONVOY_EVERY_MS, MOOD_BUILDINGS_COUNTED, VILLAGE_EVENT_CHANCE, VILLAGE_MOODS } from '../../config/map'
 import { SeededDice } from '../../core/random'
 import { roadRaidChance, villageRaidChance } from '../raids/raids'
-import { describeMood, moodEndLine, moodIsOver, moodOutput, moodRaids, moodStartLine, rollVillageEvent, withMood } from '../villageMoods'
+import { describeMood, moodEndLine, moodIsOver, moodOutput, moodRaids, moodStartLine, moodChances, rollVillageEvent, withMood } from '../villageMoods'
 import { villageRates, type Village } from '../villages'
 import { advanceWorld } from '../worldClock/worldClock'
-import { gameWithFirstVillage, testVillage, neverRaided } from './testMap'
+import { gameWithFirstVillage, testVillage, neverRaided, withBuildings } from './testMap'
 
 const MINUTE = 60 * 1000
 const HOUR = 60 * MINUTE
@@ -82,6 +82,69 @@ describe('rollVillageEvent', () => {
     const dice = new SeededDice(3)
     expect(rollVillageEvent(withMood(mineVillage(), 'sickness', 0), dice)).toBeNull()
     expect(dice.seed).toBe(new SeededDice(3).seed)
+  })
+})
+
+// n: "each one change by 5% cap at 10". Each hospital takes 5% off the base chance of a
+// sickness (so 10 make it half as likely), and each community center adds 5% to the base
+// chance of a festival (10 make it 1.5 times as likely). Buildings past the 10th add nothing.
+describe('moodChances: hospitals and community centers', () => {
+  const half = VILLAGE_EVENT_CHANCE / 2
+
+  it('with neither, a festival and a sickness are each half the event chance', () => {
+    expect(moodChances(mineVillage())).toEqual({ festival: half, sickness: half })
+  })
+
+  it('each hospital makes a sickness 5% less likely, and leaves festivals alone', () => {
+    const chances = moodChances(withBuildings(mineVillage(), { hospital: 2 }))
+    expect(chances.sickness).toBeCloseTo(half * 0.9)
+    expect(chances.festival).toBeCloseTo(half)
+  })
+
+  it('each community center makes a festival 5% more likely, and leaves sicknesses alone', () => {
+    const chances = moodChances(withBuildings(mineVillage(), { communityCenter: 4 }))
+    expect(chances.festival).toBeCloseTo(half * 1.2)
+    expect(chances.sickness).toBeCloseTo(half)
+  })
+
+  it('counts at most 10 of each, so 50% at most', () => {
+    expect(MOOD_BUILDINGS_COUNTED).toBe(10)
+    const ten = moodChances(withBuildings(mineVillage(), { hospital: 10, communityCenter: 10 }))
+    const lots = moodChances(withBuildings(mineVillage(), { hospital: 25, communityCenter: 25 }))
+    expect(ten.sickness).toBeCloseTo(half * 0.5)
+    expect(ten.festival).toBeCloseTo(half * 1.5)
+    expect(lots).toEqual(ten)
+  })
+
+  it('a village from an old save with no count for them reads as none', () => {
+    const old = mineVillage()
+    const buildings: Partial<Village['buildings']> = { ...old.buildings }
+    delete buildings.hospital
+    delete buildings.communityCenter
+    expect(moodChances({ ...old, buildings: buildings as Village['buildings'] })).toEqual({ festival: half, sickness: half })
+  })
+})
+
+describe('rollVillageEvent with hospitals and community centers', () => {
+  /** How many of 4000 seeded rolls give this mood in this village. */
+  function count(village: Village, kind: 'festival' | 'sickness'): number {
+    return Array.from({ length: 4000 }, (_, seed) => rollVillageEvent(village, new SeededDice(seed))).filter((mood) => mood === kind).length
+  }
+
+  it('ten hospitals bring fewer sicknesses, ten community centers more festivals', () => {
+    const plain = mineVillage()
+    expect(count(withBuildings(plain, { hospital: 10 }), 'sickness')).toBeLessThan(count(plain, 'sickness'))
+    expect(count(withBuildings(plain, { communityCenter: 10 }), 'festival')).toBeGreaterThan(count(plain, 'festival'))
+  })
+
+  it('rolls just the same as before for a village with neither (the same dice give the same mood)', () => {
+    for (let seed = 0; seed < 200; seed++) {
+      const dice = new SeededDice(seed)
+      const first = dice.next()
+      const second = dice.next()
+      const before = first >= VILLAGE_EVENT_CHANCE ? null : second < 0.5 ? 'festival' : 'sickness'
+      expect(rollVillageEvent(mineVillage(), new SeededDice(seed))).toBe(before)
+    }
   })
 })
 

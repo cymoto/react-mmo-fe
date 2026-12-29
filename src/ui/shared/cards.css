@@ -165,7 +165,8 @@
 
 /* The pixel pictures. "pixelated" keeps the squares sharp when scaled up. */
 .gear-art,
-.spell-art { flex: none; image-rendering: pixelated; object-fit: contain; }
+.spell-art,
+.building-art { flex: none; image-rendering: pixelated; object-fit: contain; }
 .gear-art { width: 40px; height: 40px; }
 .spell-art { width: 28px; height: 28px; }
 .gear-art-empty { display: inline-block; border: 1px dashed var(--edge); border-radius: 4px; }

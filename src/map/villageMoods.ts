@@ -7,12 +7,14 @@
  *   around. The village makes 25% more and is raided half as often.
  *
  * Festivals and sicknesses come by themselves now and then (see the world
- * clock). A village has one mood at most; a new one takes the old one's place.
+ * clock). Hospitals make sicknesses rarer, and community centers make
+ * festivals more common (see moodChances). A village has one mood at most; a new one takes the old one's place.
  * Every mood ends at a set time, and then the village is back to normal.
  * The numbers are in src/config/map.ts.
  */
-import { VILLAGE_EVENT_CHANCE, VILLAGE_MOODS } from '../config/map'
+import { COMMUNITY_CENTER_FESTIVAL_BOOST, HOSPITAL_SICKNESS_CUT, MOOD_BUILDINGS_COUNTED, VILLAGE_EVENT_CHANCE, VILLAGE_MOODS } from '../config/map'
 import type { SeededDice } from '../core/random'
+import type { BuildingKind } from './resources'
 import type { Village } from './villages'
 
 export type MoodKind = keyof typeof VILLAGE_MOODS
@@ -43,14 +45,46 @@ export function moodIsOver(village: Village, time: number): boolean {
   return village.mood !== null && village.mood.endsAt <= time
 }
 
+/** The chance of a festival and of a sickness each time the village's convoy is due (when it's in no mood). */
+export interface MoodChances {
+  festival: number
+  sickness: number
+}
+
+/**
+ * The chance of each mood in this village. With no hospital or community center,
+ * each is half of VILLAGE_EVENT_CHANCE. Each hospital takes HOSPITAL_SICKNESS_CUT
+ * (5%) off the sickness's half, and each community center adds
+ * COMMUNITY_CENTER_FESTIVAL_BOOST (5%) to the festival's half, counting at most
+ * MOOD_BUILDINGS_COUNTED (10) of each.
+ * For example, 4 community centers: festival = 0.025 x (1 + 0.05 x 4) = 0.03.
+ */
+export function moodChances(village: Village): MoodChances {
+  const half = VILLAGE_EVENT_CHANCE / 2
+  return {
+    festival: half * (1 + COMMUNITY_CENTER_FESTIVAL_BOOST * countedBuildings(village, 'communityCenter')),
+    sickness: half * (1 - HOSPITAL_SICKNESS_CUT * countedBuildings(village, 'hospital')),
+  }
+}
+
+/** How many of this building count toward the mood chances: what the village has, at most MOOD_BUILDINGS_COUNTED (a missing count is 0). */
+function countedBuildings(village: Village, kind: BuildingKind): number {
+  return Math.min(village.buildings[kind] ?? 0, MOOD_BUILDINGS_COUNTED)
+}
+
 /**
  * Maybe a festival or a sickness starts (only in a village with no mood). Null when nothing happens.
- * Rolls the dice once to see if anything happens, and once more to pick
- * which (half festival, half sickness). A village already in a mood rolls nothing.
+ * Rolls the dice once to see if anything happens (festival chance + sickness chance),
+ * and once more to pick which, each in proportion to its chance. With no hospital or
+ * community center that's exactly the old roll: VILLAGE_EVENT_CHANCE, then half and half.
+ * A village already in a mood rolls nothing.
  */
 export function rollVillageEvent(village: Village, dice: SeededDice): MoodKind | null {
-  if (village.mood !== null || dice.next() >= VILLAGE_EVENT_CHANCE) return null
-  return dice.next() < 0.5 ? 'festival' : 'sickness'
+  if (village.mood !== null) return null
+  const chances = moodChances(village)
+  const anyMood = chances.festival + chances.sickness
+  if (dice.next() >= anyMood) return null
+  return dice.next() < chances.festival / anyMood ? 'festival' : 'sickness'
 }
 
 /** One mood's numbers from the config, read as plain numbers so any of them can be compared with 1. */

@@ -26,8 +26,8 @@ describe('villageRates', () => {
     expect(rates.gunpowder).toBe(0)
   })
 
-  it('a garrison or a stable makes nothing', () => {
-    const village = testVillage({ garrison: 4, stable: 2 })
+  it('a garrison, a stable, a hospital or a community center makes nothing', () => {
+    const village = testVillage({ garrison: 4, stable: 2, hospital: 3, communityCenter: 5 })
     expect(Object.values(villageRates(village)).every((rate) => rate === 0)).toBe(true)
   })
 })
@@ -54,6 +54,23 @@ describe('buildingCost', () => {
     expect(buildingCost(withBuildings(village, { garrison: 1 }), 'garrison')).toBe(200_000)
     expect(buildingCost(withBuildings(village, { garrison: 3 }), 'garrison')).toBe(800_000)
     expect(buildingCost(withBuildings(village, { stable: 2 }), 'stable')).toBe(300_000)
+  })
+})
+
+describe('hospitals and community centers', () => {
+  it('a new village has none of either', () => {
+    const village = newVillage('v1', 'Ashford')
+    expect(village.buildings.hospital).toBe(0)
+    expect(village.buildings.communityCenter).toBe(0)
+  })
+
+  it('each starts at 3 gold and costs 15% more for each one already in the village', () => {
+    const village = testVillage()
+    // 1 gold is 100 silver = 10,000 bronze = 1,000,000 copper.
+    expect(buildingCost(village, 'hospital')).toBe(3_000_000)
+    expect(buildingCost(village, 'communityCenter')).toBe(3_000_000)
+    expect(buildingCost(withBuildings(village, { hospital: 1 }), 'hospital')).toBe(3_450_000)
+    expect(buildingCost(withBuildings(village, { communityCenter: 2 }), 'communityCenter')).toBe(3_967_500)
   })
 })
 

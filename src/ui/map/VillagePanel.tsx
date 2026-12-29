@@ -3,7 +3,7 @@
  * buildings (with a Build button for each), its garrison (once built), its
  * stockpile, its raid chances, and any festival, sickness or grateful mood going on.
  */
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { BUILDINGS } from '../../config/buildings'
 import { LOCAL_PLAYER } from '../../core/actions'
 import { formatMoney } from '../../economy/money'
@@ -17,6 +17,7 @@ import { formatDuration } from '../shared/text/formatDuration'
 import type { Game } from '../useGame'
 import { buildingHelpText } from './text/buildingHelp'
 import { buildingPreview } from './text/buildingPreview'
+import { buildingArt } from './buildingArt'
 import { GarrisonPanel } from './GarrisonPanel'
 import { villageUpkeep } from './text/garrisonText'
 import { garrisonCardUpkeep } from './text/villageLabels'
@@ -124,7 +125,7 @@ function BuildingCard({ game, village, kind }: PanelPartProps & { kind: Building
   return (
     // data-testid and data-count are for the smoke tests (see smoke/README.md), like "building-copperMine".
     <li className="shop-card" data-testid={`building-${kind}`}>
-      <div>
+      <BuildingPicture kind={kind}>
         <h3>{BUILDINGS[kind].name}</h3>
         <p className="shop-detail" data-testid={`building-count-${kind}`} data-count={village.buildings[kind]}>
           Here: {village.buildings[kind]}
@@ -136,12 +137,28 @@ function BuildingCard({ game, village, kind }: PanelPartProps & { kind: Building
         <p className="shop-detail">
           Price: <strong>{formatMoney(cost)}</strong>
         </p>
-      </div>
+      </BuildingPicture>
       {/* Greyed out until you have enough coins. The rules also refuse a build you can't afford. */}
       <button type="button" className="buy-button" data-testid={`build-${kind}`} onClick={build} disabled={game.state.copper < cost}>
         Build
       </button>
     </li>
+  )
+}
+
+/**
+ * A building card's words, with the building's picture to their left when it has one
+ * (the hospital and community center so far). `children` is whatever is written between
+ * <BuildingPicture> and </BuildingPicture>: here, the card's words.
+ */
+function BuildingPicture({ kind, children }: { kind: BuildingKind; children: ReactNode }) {
+  const art = buildingArt(kind)
+  if (!art) return <div>{children}</div>
+  return (
+    <div className="item-details">
+      <img className="building-art item-art" src={art} alt="" />
+      <div>{children}</div>
+    </div>
   )
 }
 
