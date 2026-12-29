@@ -5,6 +5,8 @@
 
 /* The quest board and quest stops. */
 .party-picker { justify-content: flex-start; margin-top: 8px; }
+/* Why a greyed-out adventurer can't go, like "Captain of the Gull", in soft text after their name. */
+.party-pick-reason { margin-left: 6px; color: var(--soft); font-size: 0.85em; }
 
 .story-card {
   margin-top: 16px;

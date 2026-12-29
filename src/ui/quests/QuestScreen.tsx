@@ -7,7 +7,7 @@ import { capitalize } from '../shared/text/capitalize'
 import { playerHero } from '../../heroes/playerCharacter'
 import { SupplyAmounts } from '../map/HeldAmounts'
 import { startingPicks, stillHired } from './partyPicks'
-import { isAtSea } from '../../port/captains'
+import { captainQuestBlock } from '../../port/captains'
 import { AlwaysGoing, PartyPicker } from './PartyPicker'
 import { QuestStop } from './QuestStop'
 import { ResultNotice } from './QuestResultNotice'
@@ -35,14 +35,16 @@ export function QuestScreen({ game }: { game: Game }) {
 function QuestBoard({ game }: { game: Game }) {
   const { state } = game
   const you = playerHero(state)
-  // Everyone but your own character can be picked (you always go, on top of them), and
-  // nobody away at sea captaining a ship on a trade trip (they're back when the trip is).
-  const pickable = state.adventurers.filter((adventurer) => adventurer.id !== you?.id && !isAtSea(state, adventurer.id))
+  // Everyone but your own character is shown (you always go, on top of them).
+  const others = state.adventurers.filter((adventurer) => adventurer.id !== you?.id)
+  // A ship's captain can't go (n): they're greyed out with why, like "Captain of the Gull".
+  const whyNot = (id: string) => captainQuestBlock(state, id)
+  const pickable = others.filter((adventurer) => whyNot(adventurer.id) === null)
   // Which adventurers are picked to go. useState keeps the list between redraws; it's only
   // screen state (the rules hear about it when Start is pressed), so it isn't saved.
   // It starts with everyone picked when they all fit in one party (the function runs once, when the board opens).
   const [picked, setPicked] = useState<string[]>(() => startingPicks(pickable, MAX_PARTY))
-  // Forget anyone who has since been dismissed.
+  // Forget anyone who has since been dismissed (or made a captain).
   const party = stillHired(picked, pickable)
   // Start works once anyone at all is going: you, or someone picked.
   const anyoneGoing = you !== undefined || party.length > 0
@@ -51,10 +53,10 @@ function QuestBoard({ game }: { game: Game }) {
     <>
       {state.questResult && <ResultNotice result={state.questResult} game={game} />}
       {you && <AlwaysGoing you={you} />}
-      {pickable.length === 0 ? (
+      {others.length === 0 ? (
         <p className="shop-detail">Hire adventurers at the inn to take more along.</p>
       ) : (
-        <PartyPicker adventurers={pickable} party={party} onChange={setPicked} />
+        <PartyPicker adventurers={others} party={party} whyNot={whyNot} onChange={setPicked} />
       )}
       <SuppliesToTake game={game} />
       <h3 className="section-title">Quests</h3>

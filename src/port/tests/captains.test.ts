@@ -4,7 +4,7 @@ import type { GameState } from '../../core/gameState'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 import { emptyResources } from '../../map/resources'
 import { isValidParty } from '../../quests/questStart'
-import { canCaptain, captainOf, isAtSea, withCaptainUnits } from '../captains'
+import { canCaptain, captainOf, captainQuestBlock, isAtSea, withCaptainUnits } from '../captains'
 import { newTradeTrip } from '../tradeTrips'
 import { gameWithPort, player, portShip, withBothBuildings } from './testPort'
 
@@ -62,6 +62,29 @@ describe('heroes at sea', () => {
     const sailing = { ...state, port: { ...state.port, trips: [trip] } }
     expect(isValidParty(state, ['a3'])).toBe(true)
     expect(isValidParty(sailing, ['a3'])).toBe(false)
+  })
+})
+
+describe('captains and quests', () => {
+  it('a captain in port can’t go on a quest; taken off the ship in the Shipyard, they can', () => {
+    const captained = assign(game(), 's1', 'a2')
+    expect(isValidParty(captained, ['a2'])).toBe(false)
+    expect(isValidParty(captained, ['a3'])).toBe(true)
+    expect(isValidParty(assign(captained, 's1', null), ['a2'])).toBe(true)
+  })
+
+  it('starting a quest with a captain in the party is refused', () => {
+    const captained = { ...assign(game(), 's1', 'a2'), questOffers: [{ id: 'q1' }] } as unknown as GameState
+    expect(applyAction(captained, { type: 'startQuest', offer: 'q1', party: ['a2'], player })).toBe(captained)
+  })
+
+  it('says why: "Captain of the" and the ship’s name, wherever the ship is; nothing for a hero who captains no ship', () => {
+    const captained = assign(game(), 's1', 'a2')
+    expect(captainQuestBlock(captained, 'a2')).toBe('Captain of the Test s1')
+    expect(captainQuestBlock(captained, 'a3')).toBeNull()
+    const trip = newTradeTrip('t1', { ...emptyResources(), copper: 10 }, [{ ...portShip('s3'), captain: 'a3' }], 0)
+    const sailing = { ...captained, port: { ...captained.port, trips: [trip] } }
+    expect(captainQuestBlock(sailing, 'a3')).toBe('Captain of the Test s3')
   })
 })
 

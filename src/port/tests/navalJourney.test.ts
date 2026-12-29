@@ -158,12 +158,20 @@ describe('captains', () => {
     expect(play(moved, { type: 'assignCaptain', ship: 's1', hero: 'a1' })).toBe(moved)
   })
 
+  it('a captain can’t go on a quest until taken off the ship', () => {
+    const captained = play(gameWithCrewedEscort(), { type: 'assignCaptain', ship: 's1', hero: 'a2' })
+    expect(play(captained, { type: 'startQuest', offer: captained.questOffers[0].id, party: ['a2'] })).toBe(captained)
+    const offShip = play(captained, { type: 'assignCaptain', ship: 's1', hero: null })
+    expect(play(offShip, { type: 'startQuest', offer: offShip.questOffers[0].id, party: ['a2'] }).activeQuest).toBeTruthy()
+  })
+
   it('a ship can’t sail with no captain, or while its captain is away on a quest', () => {
     const game = gameWithCrewedEscort()
     expect(play(game, { type: 'startTradeTrip', cargo: RICH_CARGO, ships: ['s1'], now: hours(4) })).toBe(game)
-    const captained = play(game, { type: 'assignCaptain', ship: 's1', hero: 'a2' })
-    const questing = play(captained, { type: 'startQuest', offer: captained.questOffers[0].id, party: ['a2'] })
-    expect(questing.activeQuest).toBeTruthy()
+    // A captain already on a quest from before captains were kept home (n: they keep going).
+    const onQuest = play(game, { type: 'startQuest', offer: game.questOffers[0].id, party: ['a2'] })
+    expect(onQuest.activeQuest).toBeTruthy()
+    const questing = { ...onQuest, port: { ...onQuest.port, ships: [{ ...onQuest.port.ships[0], captain: 'a2' }] } }
     expect(play(questing, { type: 'startTradeTrip', cargo: RICH_CARGO, ships: ['s1'], now: hours(4) })).toBe(questing)
     // A hero on a quest can't be made a captain either.
     expect(canCaptain(questing, 'a2')).toBe(false)

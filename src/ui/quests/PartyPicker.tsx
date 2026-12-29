@@ -26,14 +26,20 @@ export function AlwaysGoing({ you }: { you: Adventurer }) {
   )
 }
 
-/** Buttons to pick up to MAX_PARTY (8) adventurers for the party, on top of your own character. The order they are picked in doesn't matter. */
+/**
+ * Buttons to pick up to MAX_PARTY (8) adventurers for the party, on top of your own character. The order they are picked in doesn't matter.
+ * whyNot says why an adventurer can't go (like "Captain of the Gull"), or null if they can:
+ * those are shown greyed out with the reason and can't be picked.
+ */
 export function PartyPicker({
   adventurers,
   party,
+  whyNot,
   onChange,
 }: {
   adventurers: Adventurer[]
   party: string[]
+  whyNot: (id: string) => string | null
   onChange: (party: string[]) => void
 }) {
   const isFull = party.length >= MAX_PARTY
@@ -50,6 +56,7 @@ export function PartyPicker({
             adventurer={adventurer}
             isPicked={party.includes(adventurer.id)}
             partyFull={isFull}
+            blockedReason={whyNot(adventurer.id)}
             onToggle={() => onChange(togglePick(party, adventurer.id))}
           />
         ))}
@@ -58,20 +65,24 @@ export function PartyPicker({
   )
 }
 
-/** One adventurer's button in the party picker: pressed in (highlighted) while they're picked. */
-function PickButton(props: { adventurer: Adventurer; isPicked: boolean; partyFull: boolean; onToggle: () => void }) {
-  const { adventurer, isPicked, partyFull, onToggle } = props
+/**
+ * One adventurer's button in the party picker: pressed in (highlighted) while they're picked.
+ * With a blockedReason (they can't go, like a ship's captain) it's greyed out and says why.
+ */
+function PickButton(props: { adventurer: Adventurer; isPicked: boolean; partyFull: boolean; blockedReason: string | null; onToggle: () => void }) {
+  const { adventurer, isPicked, partyFull, blockedReason, onToggle } = props
   return (
     <button
       type="button"
       className={classNames('small-button', isPicked && 'small-button-on')}
       aria-pressed={isPicked}
-      // A full party can't take more, but you can still take someone out.
-      disabled={!isPicked && partyFull}
+      // A full party can't take more, but you can still take someone out. Someone who can't go can't be picked at all.
+      disabled={blockedReason !== null || (!isPicked && partyFull)}
       onClick={onToggle}
     >
       <HeroPortrait adventurer={adventurer} />
       {adventurer.name} (level {adventurer.level})
+      {blockedReason && <span className="party-pick-reason">{blockedReason}</span>}
     </button>
   )
 }

@@ -10,9 +10,11 @@
  * - Your own character can't be a captain: they go on every quest.
  * - A hero away on a quest can't be made a captain (they aren't at the port), and can't
  *   sail off on a trip with their ship until they're back.
- * - A hero captaining a ship on a trade trip is "at sea": they can't go on a quest until
- *   the trip is back (24 hours, or longer if pirates stopped it). The same goes while their
- *   ship is out fighting a pirate raid on the port, until that battle is over.
+ * - A captain can't go on a quest (n), even with their ship in port: take them off the ship
+ *   in the Shipyard first. Heroes who were already on a quest when this rule came in keep going.
+ * - A hero captaining a ship on a trade trip is "at sea": they can't be let go until the trip
+ *   is back (24 hours, or longer if pirates stopped it). The same goes while their ship is out
+ *   fighting a pirate raid on the port, until that battle is over.
  * - A hero who falls on deck is only knocked out: nothing happens to the hero.
  * - A ship lost at sea (sunk or taken) frees its captain, who is back at the inn.
  */
@@ -48,6 +50,15 @@ export function captainOf(port: Port, heroId: string): PortShip | undefined {
 export function isAtSea(state: GameState, heroId: string): boolean {
   const awayShips = [...state.port.trips.flatMap((trip) => trip.ships), ...state.port.fights.flatMap((fight) => fight.ships)]
   return awayShips.some((ship) => ship.captain === heroId)
+}
+
+/**
+ * Why this hero can't go on a quest because they captain a ship, like "Captain of the Gull",
+ * or null when they captain no ship. The ship can be in port, on a trip or fighting a raid.
+ */
+export function captainQuestBlock(state: GameState, heroId: string): string | null {
+  const ship = captainOf(state.port, heroId)
+  return ship ? `Captain of the ${ship.name}` : null
 }
 
 /** True if the hero could be made a captain now: on the roster, not your own character, not on a quest, and not captaining a ship already. */
