@@ -1,5 +1,5 @@
 /**
- * "Go after the biggest group": how Naeruhn, the dragon boss, picks its move.
+ * The dragon's plan: how Naeruhn, the dragon boss, picks its move.
  * It's used by any enemy with the flame breath (see src/battle/abilities/flameBreath.ts).
  *
  * The rule, each turn:
@@ -12,20 +12,21 @@
  * 3. Otherwise it uses its claws: it heads for the hero standing in the
  *    biggest group (the most heroes in the 3 x 3 square around them; the
  *    nearest one on a tie) and claws them if it gets next to them, or
- *    whichever hero it does end up next to (the weakest).
+ *    whichever hero it does end up next to (the weakest). Who's in the
+ *    biggest group is worked out in ../targeting/biggestGroup.ts.
  *
  * A dragon that's asleep (a sentry waiting) or running away doesn't use it.
  */
 import type { Battle } from '../../battleState'
 import { FLAME_BREATH_MIN_TARGETS } from '../../../config/dragon'
 import { BREATH_DIRECTIONS, breathTargets, type BreathDirection } from '../../abilities/flameBreath'
-import type { Tile } from '../../grid'
 import type { BattleUnit } from '../../units'
-import { livingPlayers, stepCounter } from '../senses/battleView'
 import type { AiMode } from '../brain'
-import { endOf, tileToAttack, walkablePaths, type Path } from './movement'
-import { walkThenHit, type AiPlan } from '../plan'
-import { compareNumbers, inOrder, type Ranking } from './ranking'
+import { tileToAttack } from '../movement/movement'
+import { endOf, walkablePaths, type Path } from '../movement/walkOptions'
+import { compareNumbers, inOrder, type Ranking } from '../ranking'
+import { biggestGroupTarget } from '../targeting/biggestGroup'
+import { walkThenHit, type AiPlan } from './plan'
 
 /** One place the dragon could breathe from: the walk there, which way it breathes, and how many heroes it would catch. */
 interface BreathSpot {
@@ -74,31 +75,3 @@ function spotsAlong(battle: Battle, unit: BattleUnit, path: Path): BreathSpot[] 
 
 const mostCaughtFirst: Ranking<BreathSpot> = (a, b) => compareNumbers(b.caught, a.caught)
 const shorterWalkFirst: Ranking<BreathSpot> = (a, b) => compareNumbers(a.path.length, b.path.length)
-
-// ---------------------------------------------------------------------------
-// Who to chase
-// ---------------------------------------------------------------------------
-
-/**
- * The hero standing in the biggest group: the most heroes (them included) in the
- * 3 x 3 square around them. On a tie, the one fewest steps away, then the first listed.
- */
-export function biggestGroupTarget(battle: Battle, unit: BattleUnit): BattleUnit | undefined {
-  const stepsFromDragon = stepCounter(battle, unit.tile)
-  const nearerFirst: Ranking<BattleUnit> = (a, b) => compareNumbers(stepsFromDragon(a.tile), stepsFromDragon(b.tile))
-  return [...livingPlayers(battle)].sort(inOrder([biggerGroupFirst(battle), nearerFirst]))[0]
-}
-
-/**
- * Ranks heroes by the group they stand in, biggest first: how many heroes (them included)
- * stand in the 3 x 3 square around them. Also used by the 'crowd_hunter' tag (see targeting.ts).
- */
-export function biggerGroupFirst(battle: Battle): Ranking<BattleUnit> {
-  const heroes = livingPlayers(battle)
-  return (a, b) => compareNumbers(groupSize(heroes, b.tile), groupSize(heroes, a.tile))
-}
-
-/** How many of the heroes stand in the 3 x 3 square centred on this tile. */
-function groupSize(heroes: BattleUnit[], center: Tile): number {
-  return heroes.filter((hero) => Math.abs(hero.tile.x - center.x) <= 1 && Math.abs(hero.tile.y - center.y) <= 1).length
-}

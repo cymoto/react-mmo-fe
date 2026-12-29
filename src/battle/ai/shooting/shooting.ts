@@ -8,7 +8,7 @@
  * 2. Otherwise it looks at every tile it can walk to this turn from where it
  *    could shoot someone, and ranks them (most important first):
  *    a. not right next to an adventurer (never walk into a sword),
- *    b. a shot at its favorite target, if it has one (see targeting.ts),
+ *    b. a shot at its favorite target, if it has one (see ../targeting/targeting.ts),
  *    c. out of the adventurers' melee reach next turn, where possible,
  *    d. behind a guardian (the guardian stands between it and the adventurers),
  *    e. the fewest steps walked (move only as far as needed).
@@ -22,10 +22,11 @@
 import type { Battle } from '../../battleState'
 import { distance, tileKey, type Tile } from '../../grid'
 import type { BattleUnit } from '../../units'
-import { livingPlayers } from '../senses/battleView'
-import { endOf, tileToAttack, walkablePaths, type Path } from './movement'
-import { compareScoreLists } from './ranking'
+import { livingPlayers } from '../senses/sides'
 import { canHitFrom, canShootSomeoneFrom } from '../senses/reach'
+import { tileToAttack } from '../movement/movement'
+import { endOf, walkablePaths, type Path } from '../movement/walkOptions'
+import { compareScoreLists } from '../ranking'
 import { behindGuardianTest, meleeReach } from './shooterSafety'
 
 /** The tile this ranged unit should end its walk on this turn. */

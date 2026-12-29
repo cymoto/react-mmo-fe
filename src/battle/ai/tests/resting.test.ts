@@ -8,7 +8,7 @@ import { FLEE_AT_HP_SHARE } from '../../../config/ai'
 import { REST_SAFE_STEPS } from '../../../config/restHeal'
 import { makeTestBattle } from '../../tests/testBattle'
 import { decideTurn } from '../decideTurn'
-import { nextMode } from '../stateMachine'
+import { nextMode } from '../modes/stateMachine'
 import { makeEnemy, makePlayer } from './testAi'
 
 /** A 20 by 6 open map, so a hero can be further than REST_SAFE_STEPS away. */

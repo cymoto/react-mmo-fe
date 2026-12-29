@@ -1,7 +1,7 @@
 /**
  * An enemy's "brain": its AI archetype and tags, plus the mode it was in last turn.
  *
- * The mode is the current state of a small state machine (see stateMachine.ts).
+ * The mode is the current state of a small state machine (see modes/stateMachine.ts).
  * It's saved on the unit, so each turn can remember the last one. That
  * matters for a sentry: once it has woken up, it stays awake.
  */

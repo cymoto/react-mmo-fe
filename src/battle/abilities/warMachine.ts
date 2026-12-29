@@ -1,7 +1,7 @@
 /**
  * Dr Warmachine, the steam-train boss: what it does after it has rolled
  * forward on the enemy turn (its 'charger' AI always charges the nearest
- * hero, see planCharge in ai/modePlanners.ts).
+ * hero, see planCharge in ai/modes/modePlanners.ts).
  *
  * Its 'warMachine' ability (see abilities.ts and its line in BOSSES in
  * src/config/enemies.ts) makes it attack several times a turn, 2 by default.
@@ -26,7 +26,7 @@ import { withDamageTaken } from '../hitPoints'
 import { withChangesScene } from '../scenes/scenes'
 import { strike } from '../attacks/strike'
 import type { BattleUnit } from '../units'
-import { livingCartsAndPlayers } from '../ai/senses/battleView'
+import { livingCartsAndPlayers } from '../ai/senses/sides'
 import { canHitFrom } from '../ai/senses/reach'
 
 /** The fight scene's words for the flamethrower ("Dr Warmachine sprays flame"). The effect is picked by them (src/config/effects.ts). */

@@ -1,6 +1,6 @@
 /**
  * A coward catching its breath: an enemy with the "coward" AI tag that spent
- * its turn running away (its mode is "fleeing", see ai/stateMachine.ts), and
+ * its turn running away (its mode is "fleeing", see ai/modes/stateMachine.ts), and
  * ends that turn with no adventurer or troop close by, gets back a little HP.
  * So a coward the heroes let get away comes back a bit healthier.
  *

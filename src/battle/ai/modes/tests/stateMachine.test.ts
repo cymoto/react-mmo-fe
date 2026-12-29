@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { makeTestBattle } from '../../tests/testBattle'
-import { findUnit, type Battle } from '../../battleState'
+import { makeTestBattle } from '../../../tests/testBattle'
+import { findUnit, type Battle } from '../../../battleState'
 import { MODE_RULES, nextMode } from '../stateMachine'
-import { makeEnemy, makePlayer, mapWithGaps, moveUnit, playEnemyTurn } from './testAi'
+import { makeEnemy, makePlayer, mapWithGaps, moveUnit, playEnemyTurn } from '../../tests/testAi'
 
 const hero = makePlayer('a1', 0, 0)
 

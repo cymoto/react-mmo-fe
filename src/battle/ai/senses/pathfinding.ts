@@ -26,7 +26,7 @@ import { neighbors, tileKey, type Tile } from '../../grid'
 import { terrainBlocker } from '../../board/paths'
 import { blocksWalkingFor } from '../../board/structures'
 import type { BattleUnit } from '../../units'
-import { everyTile } from './battleView'
+import { everyTile } from './steps'
 import { canHitFrom, isFreeFor } from './reach'
 
 /**

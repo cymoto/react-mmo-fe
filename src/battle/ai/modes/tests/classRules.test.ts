@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { makeTestBattle } from '../../tests/testBattle'
-import { decideTurn } from '../decideTurn'
-import { makeEnemy, makePlayer } from './testAi'
+import { makeTestBattle } from '../../../tests/testBattle'
+import { decideTurn } from '../../decideTurn'
+import { makeEnemy, makePlayer } from '../../tests/testAi'
 
 describe('decideTurn for a rifleman (can’t move and shoot)', () => {
   it('stays put and shoots when an adventurer is already in range', () => {

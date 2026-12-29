@@ -6,8 +6,8 @@
  * Enemies don't list their tags by hand: each picks an AI archetype (see
  * src/config/aiArchetypes.ts), which brings its tags, plus maybe a few extras
  * like 'coward'. The rest of this folder reads the tags:
- * - stateMachine.ts turns tags into a "mode" for this turn (attack, guard, flee...),
- * - targeting.ts uses tags to pick which adventurer to go after.
+ * - modes/stateMachine.ts turns tags into a "mode" for this turn (attack, guard, flee...),
+ * - targeting/targeting.ts uses tags to pick which adventurer to go after.
  *
  * "Adventurers" here are the human players' units (side 'party'). In
  * multiplayer later, every party unit belongs to some player.

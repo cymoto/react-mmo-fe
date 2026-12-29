@@ -8,7 +8,7 @@
 import { unitAt, type Battle } from '../../battleState'
 import { distance, hasLineOfSight, type BattleMap, type Tile } from '../../grid'
 import type { BattleUnit } from '../../units'
-import { livingCartsAndPlayers } from './battleView'
+import { livingCartsAndPlayers } from './sides'
 
 /**
  * True if the unit, standing on `tile`, can hit the target: the target is

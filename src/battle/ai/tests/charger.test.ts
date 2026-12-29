@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { makeTestBattle } from '../../tests/testBattle'
 import { distance } from '../../grid'
 import { decideTurn } from '../decideTurn'
-import { nextMode } from '../stateMachine'
+import { nextMode } from '../modes/stateMachine'
 import { makeEnemy, makePlayer } from './testAi'
 
 /** A charger with a long gun (range 6) that walks 3 tiles a turn. */

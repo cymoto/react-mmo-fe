@@ -11,8 +11,8 @@ import type { Battle } from '../../battleState'
 import { distance, hasLineOfSight, type Tile } from '../../grid'
 import { SPELLS, type SpellId } from '../../magic/spells'
 import type { BattleUnit } from '../../units'
-import { livingAllies } from '../senses/battleView'
-import { safestTile, walkableTiles } from './movement'
+import { livingAllies } from '../senses/sides'
+import { safestTile, walkableTiles } from '../movement/walkOptions'
 
 /** An ally counts as badly hurt below this share of their max HP. A first guess. */
 export const HEAL_BELOW = 0.7

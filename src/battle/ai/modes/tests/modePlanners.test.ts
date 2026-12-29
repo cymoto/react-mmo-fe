@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { makeTestBattle } from '../../tests/testBattle'
-import type { AiMode } from '../brain'
+import { makeTestBattle } from '../../../tests/testBattle'
+import type { AiMode } from '../../brain'
 import { PLANNERS } from '../modePlanners'
 import { MODE_RULES } from '../stateMachine'
-import { makeEnemy, makePlayer } from './testAi'
+import { makeEnemy, makePlayer } from '../../tests/testAi'
 
 describe('PLANNERS', () => {
   it('has a planner for every mode the state machine can pick, and for waiting', () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { makeTestBattle } from '../../tests/testBattle'
+import { makeTestBattle } from '../../../tests/testBattle'
 import { holdFire, stayPut, walkThenHit } from '../plan'
-import { makeEnemy, makePlayer } from './testAi'
+import { makeEnemy, makePlayer } from '../../tests/testAi'
 
 describe('stayPut', () => {
   it('stands on its own tile and hits nobody', () => {

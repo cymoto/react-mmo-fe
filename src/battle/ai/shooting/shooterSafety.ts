@@ -11,11 +11,12 @@ import { BEHIND_GUARDIAN_MAX_STEPS } from '../../../config/ai'
 import { moveTargets, type Battle } from '../../battleState'
 import { neighbors, tileKey, type Tile } from '../../grid'
 import type { BattleUnit } from '../../units'
-import { livingAllies, livingPlayers, stepCounter } from '../senses/battleView'
 import { hasTag } from '../brain'
-import { endOf } from './movement'
+import { livingAllies, livingPlayers } from '../senses/sides'
+import { stepCounter } from '../senses/steps'
+import { endOf } from '../movement/walkOptions'
 
-/** Counts steps from one fixed tile to any tile (see stepCounter in battleView.ts). */
+/** Counts steps from one fixed tile to any tile (see stepCounter in ../senses/steps.ts). */
 type StepCounter = (to: Tile) => number
 
 /** A guardian, with a step counter from where it stands. */

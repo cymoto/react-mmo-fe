@@ -2,20 +2,21 @@
  * One planner per AI mode: a function that turns the battle into this
  * turn's plan (where to walk and who to hit) for an enemy in that mode.
  *
- * Each planner does two things: pick the tile to walk to (movement.ts and
- * shooting.ts know how), then hit someone from there (walkThenHit in plan.ts).
- * decideTurn.ts picks the mode and calls the matching planner.
+ * A planner only puts the other modules together: who to go after
+ * (../targeting/), where to walk (../movement/ and ../shooting/), then hit
+ * someone from there (walkThenHit in plan.ts). The state machine
+ * (stateMachine.ts) picks the mode and decideTurn.ts calls the matching planner.
  */
-import type { Battle } from '../battleState'
-import type { Tile } from '../grid'
-import type { BattleUnit } from '../units'
-import { livingPlayers, protectedAllies, stepCounter, stepsToNearestPlayer } from './senses/battleView'
-import type { AiMode } from './brain'
-import { chokepointToHold } from './senses/chokepoints'
-import { tileToAttack, tileToFlee, tileToGuard, tileToHold, tileToKite } from './choices/movement'
+import type { Battle } from '../../battleState'
+import type { Tile } from '../../grid'
+import type { BattleUnit } from '../../units'
+import type { AiMode } from '../brain'
+import { chokepointToHold } from '../senses/chokepoints'
+import { tileToAttack, tileToFlee, tileToGuard, tileToHold, tileToKite } from '../movement/movement'
+import { tileToShoot } from '../shooting/shooting'
+import { chooseTarget } from '../targeting/targeting'
+import { allyInMostDanger, nearestPlayerTo } from '../targeting/guardTargets'
 import { stayPut, walkThenHit, type AiPlan } from './plan'
-import { tileToShoot } from './choices/shooting'
-import { chooseTarget } from './choices/targeting'
 
 /** Turns the battle into a plan. `moveRange` is how far the enemy may walk this turn. */
 export type Planner = (battle: Battle, unit: BattleUnit, moveRange: number) => AiPlan
@@ -96,22 +97,6 @@ function planGuard(battle: Battle, unit: BattleUnit, moveRange: number): AiPlan 
   const ally = allyInMostDanger(battle, unit)
   const threat = nearestPlayerTo(battle, ally)
   return walkThenHit(battle, unit, 'guarding', tileToGuard(battle, unit, ally, threat, moveRange), threat)
-}
-
-/** Of the allies this guardian protects, the one with an adventurer fewest steps away. */
-function allyInMostDanger(battle: Battle, guardian: BattleUnit): BattleUnit {
-  return closestTo(protectedAllies(battle, guardian), (ally) => stepsToNearestPlayer(battle, ally.tile))
-}
-
-/** The living adventurer fewest steps (around walls) from this unit. */
-function nearestPlayerTo(battle: Battle, unit: BattleUnit): BattleUnit {
-  const stepsFromUnit = stepCounter(battle, unit.tile)
-  return closestTo(livingPlayers(battle), (player) => stepsFromUnit(player.tile))
-}
-
-/** The unit with the lowest `steps` (the first one on a tie). */
-function closestTo(units: BattleUnit[], steps: (unit: BattleUnit) => number): BattleUnit {
-  return units.reduce((best, unit) => (steps(unit) < steps(best) ? unit : best))
 }
 
 /** The planner for each mode. (It's at the end of the file because the planners above must exist before it's built.) */

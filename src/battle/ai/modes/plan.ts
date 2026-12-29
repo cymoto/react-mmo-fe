@@ -1,15 +1,16 @@
 /**
  * An enemy's plan for one turn (where it walks, who it hits), and the small
  * helpers every mode's planner uses to build one (see modePlanners.ts).
+ * A plan only records the choice; the battle carries it out (see
+ * src/battle/turns/enemyAction.ts).
  */
-import type { Battle } from '../battleState'
-import type { BreathDirection } from '../abilities/flameBreath'
-import type { Tile } from '../grid'
-import type { SpellId } from '../magic/spells'
-import type { BattleUnit } from '../units'
-import { livingPlayers } from './senses/battleView'
-import type { AiMode } from './brain'
-import { canHitFrom } from './senses/reach'
+import type { Battle } from '../../battleState'
+import type { BreathDirection } from '../../abilities/flameBreath'
+import type { Tile } from '../../grid'
+import type { SpellId } from '../../magic/spells'
+import type { BattleUnit } from '../../units'
+import type { AiMode } from '../brain'
+import { whoToHitFrom } from '../targeting/whoToHit'
 
 export interface AiPlan {
   /** The mode the enemy acted in. The battle saves it on the enemy for next turn. */
@@ -30,21 +31,16 @@ export function stayPut(unit: BattleUnit, mode: AiMode): AiPlan {
 }
 
 /**
- * After walking to `tile`: hit the favorite target if it's in reach,
- * otherwise the weakest adventurer in reach, otherwise nobody.
+ * Walk to `tile`, then hit someone from there: the favorite target if it's
+ * in reach, otherwise the weakest adventurer in reach, otherwise nobody
+ * (see whoToHit.ts).
  */
 export function walkThenHit(battle: Battle, unit: BattleUnit, mode: AiMode, tile: Tile, favorite: BattleUnit | undefined): AiPlan {
-  const victim = favorite && canHitFrom(battle.map, tile, unit, favorite) ? favorite : weakestInReach(battle, unit, tile)
+  const victim = whoToHitFrom(battle, unit, tile, favorite)
   return { mode, moveTo: tile, targetId: victim?.id ?? null }
 }
 
 /** The same plan without the hit at the end. */
 export function holdFire(plan: AiPlan): AiPlan {
   return { ...plan, targetId: null }
-}
-
-/** The adventurer with the least HP that the unit could hit from `tile` (the first listed on a tie), if any. */
-function weakestInReach(battle: Battle, unit: BattleUnit, tile: Tile): BattleUnit | undefined {
-  const inReach = livingPlayers(battle).filter((player) => canHitFrom(battle.map, tile, unit, player))
-  return inReach.sort((a, b) => a.hp - b.hp)[0]
 }

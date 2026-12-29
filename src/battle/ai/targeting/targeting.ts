@@ -1,5 +1,7 @@
 /**
- * Picking which adventurer an enemy goes after.
+ * Picking which adventurer an enemy goes after this turn (its "favorite
+ * target"). Who it hits once it has walked is in whoToHit.ts, and who a
+ * guardian protects and blocks is in guardTargets.ts.
  *
  * First, only adventurers the enemy has a path to count (see pathfinding.ts):
  * if walls or other adventurers cut one off, it picks someone else. Only if
@@ -22,12 +24,13 @@ import { HUNTER_DEFENSE_WEIGHT } from '../../../config/ai'
 import type { Battle } from '../../battleState'
 import type { BattleUnit } from '../../units'
 import { isCart } from '../../board/structures'
-import { livingCartsAndPlayers, livingDoors, stepCounter } from '../senses/battleView'
-import { biggerGroupFirst } from './biggestGroup'
-import { brainOf } from '../brain'
+import { livingCartsAndPlayers, livingDoors } from '../senses/sides'
+import { stepCounter } from '../senses/steps'
 import { stepsToHitFromHere } from '../senses/pathfinding'
-import { compareNumbers, inOrder, type Ranking } from './ranking'
+import { brainOf } from '../brain'
+import { compareNumbers, inOrder, type Ranking } from '../ranking'
 import type { AiTag } from '../tags'
+import { biggerGroupFirst } from './biggestGroup'
 
 /** A way to sort possible targets: negative means `a` is the better target, positive means `b` is. */
 type TargetRanking = Ranking<BattleUnit>

@@ -6,7 +6,7 @@
  * guarding, holding, shooting, kiting, fleeing, resting or charging), and a few rules say when
  * it switches to another. Each enemy turn we look at the battle and pick
  * the mode for this turn; the chosen mode then decides how the enemy moves
- * and who it hits (see decideTurn.ts).
+ * and who it hits (see modePlanners.ts).
  *
  * Picking the mode is one step: we go through MODE_RULES from the highest
  * priority down and take the first rule that applies. So a sentry still
@@ -18,14 +18,15 @@
  * To change how enemies behave, change the priorities or add a rule.
  * The numbers the rules use (how hurt, how close) live in src/config/ai.ts.
  */
-import { FLEE_AT_HP_SHARE, KITE_WHEN_HERO_WITHIN, SENTRY_WAKE_STEPS } from '../../config/ai'
-import { REST_SAFE_STEPS } from '../../config/restHeal'
-import type { Battle } from '../battleState'
-import { distance } from '../grid'
-import type { BattleUnit } from '../units'
-import { isRanged, livingPlayers, protectedAllies, stepCounter, stepsToNearestPlayer } from './senses/battleView'
-import { brainOf, hasTag, type AiMode } from './brain'
-import { chokepointToHold } from './senses/chokepoints'
+import { FLEE_AT_HP_SHARE, KITE_WHEN_HERO_WITHIN, SENTRY_WAKE_STEPS } from '../../../config/ai'
+import { REST_SAFE_STEPS } from '../../../config/restHeal'
+import type { Battle } from '../../battleState'
+import { distance } from '../../grid'
+import type { BattleUnit } from '../../units'
+import { brainOf, hasTag, type AiMode } from '../brain'
+import { isRanged, livingPlayers, protectedAllies } from '../senses/sides'
+import { stepCounter, stepsToNearestPlayer } from '../senses/steps'
+import { chokepointToHold } from '../senses/chokepoints'
 
 /** One way an enemy can behave, and when it applies. */
 export interface ModeRule {

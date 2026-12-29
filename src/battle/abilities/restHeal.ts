@@ -2,7 +2,7 @@
  * Resting in place: a unit with `restHeals` (the chaos siren) that spends a whole turn
  * without walking or attacking gets back a quarter of its most HP at the end of it.
  * Her AI chooses to do that once she has run far enough from the heroes (the 'resting'
- * mode, see ai/stateMachine.ts).
+ * mode, see ai/modes/stateMachine.ts).
  *
  * This is a different rule from a coward catching its breath (see cowardRest.ts: 10% after
  * running away). The enemy turn gives a unit at most one of the two each turn (see enemyPhase.ts).

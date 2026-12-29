@@ -1,24 +1,20 @@
 /**
- * Where an enemy walks to, for each kind of plan.
+ * Where an enemy walks to, for each kind of plan: charging in, kiting,
+ * fleeing, guarding an ally and holding a gap. (Shooters pick their spot in
+ * ../shooting/shooting.ts.)
  *
- * Every function here looks at all the tiles the enemy can walk to this
- * turn (with the shortest path to each), scores the tile at the end of each
- * path, and picks the best. Lower scores are better. On a tie it takes the
- * path with fewer steps.
+ * Every function here looks at all the walks the enemy can make this turn
+ * (see walkOptions.ts), scores the tile at the end of each, and picks the
+ * best with bestPath. Lower scores are better. On a tie it takes the walk
+ * with fewer steps.
  */
-import { moveTargets, type Battle } from '../../battleState'
+import type { Battle } from '../../battleState'
 import type { Tile } from '../../grid'
 import type { BattleUnit } from '../../units'
-import { nearestPlayerCounter, stepCounter } from '../senses/battleView'
+import { stepCounter } from '../senses/steps'
 import { stepsToHit } from '../senses/pathfinding'
-import { compareNumbers } from './ranking'
 import { canHitFrom } from '../senses/reach'
-
-/** A walk from the unit's tile: the first tile is where it stands now, the last is where it stops. */
-export type Path = Tile[]
-
-/** Gives a tile a score; the AI walks to the lowest. */
-type TileScore = (tile: Tile) => number
+import { bestPath, endOf, furthestFromPlayers, walkablePaths } from './walkOptions'
 
 /** Says yes or no about a tile. */
 type TileTest = (tile: Tile) => boolean
@@ -90,45 +86,4 @@ function inTheWayTest(battle: Battle, from: BattleUnit, to: BattleUnit): TileTes
  */
 export function tileToHold(battle: Battle, unit: BattleUnit, gap: Tile, moveRange: number): Tile {
   return endOf(bestPath(walkablePaths(battle, unit, moveRange), stepCounter(battle, gap)))
-}
-
-/** Every tile the unit can stop on this turn (including where it stands). */
-export function walkableTiles(battle: Battle, unit: BattleUnit, moveRange: number): Tile[] {
-  return walkablePaths(battle, unit, moveRange).map(endOf)
-}
-
-/** Of these tiles, the one furthest from every adventurer (the first one on a tie, however long the walk). */
-export function safestTile(battle: Battle, tiles: Tile[]): Tile {
-  const danger = furthestFromPlayers(battle)
-  return tiles.reduce((best, tile) => (compareNumbers(danger(tile), danger(best)) < 0 ? tile : best))
-}
-
-/** Every walk the unit can make this turn (including standing still). */
-export function walkablePaths(battle: Battle, unit: BattleUnit, moveRange: number): Path[] {
-  return [...moveTargets(battle, unit, moveRange).values()]
-}
-
-/** Where a walk stops. */
-export function endOf(path: Path): Tile {
-  return path[path.length - 1]
-}
-
-/**
- * A score that is lowest on the tile furthest from every adventurer.
- * Our "best" is always the lowest score, so the minus sign turns
- * "most steps away" into "lowest score".
- */
-function furthestFromPlayers(battle: Battle): TileScore {
-  const stepsToNearest = nearestPlayerCounter(battle)
-  return (tile) => -stepsToNearest(tile)
-}
-
-/** The path whose end tile scores lowest. On a tie, the one with fewer steps (then the first one found). */
-function bestPath(paths: Path[], score: TileScore): Path {
-  return paths.reduce((best, path) => {
-    const difference = compareNumbers(score(endOf(path)), score(endOf(best)))
-    const scoresLower = difference < 0
-    const tiesWithAShorterWalk = difference === 0 && path.length < best.length
-    return scoresLower || tiesWithAShorterWalk ? path : best
-  })
 }

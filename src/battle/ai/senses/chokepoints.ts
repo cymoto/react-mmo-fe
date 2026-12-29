@@ -26,7 +26,8 @@ import type { Battle } from '../../battleState'
 import { isBlocked, neighbors, sameTile, tileKey, type BattleMap, type Tile } from '../../grid'
 import { stepsToEverywhere } from '../../board/paths'
 import type { BattleUnit } from '../../units'
-import { everyTile, livingPlayers, protectedAllies, stepCounter } from './battleView'
+import { livingPlayers, protectedAllies } from './sides'
+import { everyTile, stepCounter } from './steps'
 import { isFreeFor } from './reach'
 
 /** A chokepoint, and how many adventurer-to-ally walks it cuts (more is a better place to stand). */
