@@ -59,8 +59,8 @@ export const endTurnAndWait = async (page: Page, where: string): Promise<void> =
   await page.getByTestId('end-turn').click()
   await checkFirstFightCard(page, `${where}, an enemy's fight card`)
   await expect(page.getByTestId('battle-turn')).toHaveAttribute('data-turn', String(turn + 1), { timeout: ENEMY_TURN_MS })
-  // The last attacks may still be playing their cards: wait for them to finish.
-  await expect(page.getByTestId('fight-card')).toHaveCount(0, { timeout: ENEMY_TURN_MS })
+  // The last enemies may still be walking (see usePlayback.ts) or playing their attacks' cards: wait for them to finish.
+  await expect(page.locator('[data-testid="fight-card"], [data-testid="enemy-walking"]')).toHaveCount(0, { timeout: ENEMY_TURN_MS })
 }
 
 /** If a fight card shows in the next few seconds, checks its pictures. Nothing happens if none comes (no enemy reached anyone). */

@@ -11,6 +11,10 @@
  * unitLook.ts; the units themselves are drawn by UnitOnBoard.tsx and the fight
  * cards over the board by FightCards.tsx.
  *
+ * After you end your turn, the enemy turn plays back on the board (usePlayback.ts): each enemy
+ * walks tile by tile, then its attack's card shows, one enemy after another. While an enemy
+ * walks, an invisible cover over the board keeps clicks off it (like a card would).
+ *
  * After an adventurer walks, the action popup (ActionPopup.tsx) shows beside them, on the
  * board, and stays (only on show) while they pick a target. The board also listens to the keyboard (useBattleKeys.ts), except while a fight card is up.
  */
@@ -24,15 +28,17 @@ import { allTiles, tileClass } from './boardLook'
 import { unitBox } from './unitLook'
 import { PathArrow } from './PathArrow'
 import { FightCards } from '../fightCard/FightCards'
-import { useSceneQueue } from './useSceneQueue'
+import { usePlayback } from './usePlayback'
 import type { BattleControls } from '../controls/useBattleControls'
 import { BoardUnits } from './UnitOnBoard'
 
 export const BattleBoard = ({ battle, controls }: { battle: Battle; controls: BattleControls }) => {
   const { cols, rows } = battle.map
-  // The fight scene playing now, if any (it covers the board, so the keys wait for it too).
-  const scene = useSceneQueue(battle)
-  const keysBlocked = scene !== null || isCardUp(battle, controls)
+  // The fight scene or enemy walk playing now, if any (the keys wait for them too).
+  const playback = usePlayback(battle)
+  const { scene } = playback
+  const enemyWalking = playback.walk !== null
+  const keysBlocked = scene !== null || enemyWalking || isCardUp(battle, controls)
   useBattleKeys(battle, controls, keysBlocked)
   // Right-click goes back a step instead of opening the browser's menu.
   const backOnRightClick = (event: MouseEvent) => {
@@ -58,7 +64,7 @@ export const BattleBoard = ({ battle, controls }: { battle: Battle; controls: Ba
             <BoardTile key={tileKey(tile)} tile={tile} battle={battle} controls={controls} />
           ))}
           <PathArrow path={controls.arrow} cols={cols} rows={rows} />
-          <BoardUnits battle={battle} controls={controls} />
+          <BoardUnits battle={battle} controls={controls} playback={playback} />
           {/* The teal cursor hides while the keys can't move it (a card or fight scene is up). */}
           <BoardCursorOutline tile={keysBlocked ? null : controls.cursor.outline} cols={cols} rows={rows} />
           {showsMenu(battle, controls) && (
@@ -75,7 +81,8 @@ export const BattleBoard = ({ battle, controls }: { battle: Battle; controls: Ba
           )}
         </div>
       </div>
-      <FightCards battle={battle} scene={scene} controls={controls} />
+      {/* While an enemy walks nothing on the board can be clicked, and no card shows (a parry waits until it has arrived). */}
+      {enemyWalking ? <div className="board-playback-cover" data-testid="enemy-walking" /> : <FightCards battle={battle} scene={scene} controls={controls} />}
     </div>
   )
 }

@@ -215,3 +215,11 @@
   border-color: #f5f7f8 transparent transparent transparent;
 }
 @keyframes determination-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+
+/* While an enemy walks on its turn (usePlayback.ts): an invisible cover over the board, so a click
+   can't pick anyone until the enemy turn has played. z-index 3 is the same as a fight card's. */
+.board-playback-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
