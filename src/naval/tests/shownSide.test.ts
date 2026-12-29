@@ -60,3 +60,10 @@ describe('sailing changes the side a ship shows', () => {
     expect(findShip(undone, 'p1')!.shownSide).toBe('right')
   })
 })
+
+describe('shownSideAfter with paths of no steps', () => {
+  it('keeps the starting side for an empty path or a path of one tile', () => {
+    expect(shownSideAfter('left', [])).toBe('left')
+    expect(shownSideAfter('right', [{ x: 3, y: 3 }])).toBe('right')
+  })
+})

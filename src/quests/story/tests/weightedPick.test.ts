@@ -15,6 +15,15 @@ describe('pickWeighted', () => {
     expect(pickWeighted([], () => 1, new SeededDice(1))).toBeUndefined()
   })
 
+  // A weight missing from the quest data reads as undefined, and undefined times a number is NaN.
+  it('counts a weight that is not a number (NaN) as 0, so the other items still come up fairly', () => {
+    const dice = new SeededDice(3)
+    const weightOf = (item: string) => (item === 'broken' ? Number.NaN : 1)
+    const picked = new Set<string | undefined>()
+    for (let i = 0; i < 100; i++) picked.add(pickWeighted(['a', 'b', 'broken'], weightOf, dice))
+    expect([...picked].sort()).toEqual(['a', 'b'])
+  })
+
   it('picks a heavier item more often', () => {
     const dice = new SeededDice(7)
     let heavy = 0

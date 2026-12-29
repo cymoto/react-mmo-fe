@@ -19,6 +19,17 @@ const library = makeTestLibrary({ events: [fork] })
 const atFork = () => startAtEvent('fork', [mira, bram], library)
 
 describe('pickChoice', () => {
+  // The choice number is used to look up the event's list, so a number outside it must do nothing.
+  it('does nothing for a choice number outside the list (below 0, past the end, between two, NaN)', () => {
+    const state = atFork()
+    for (const choice of [-1, 3, 1.5, Number.NaN]) expect(pickAt(state, choice)).toBe(state)
+  })
+
+  it('shows no odds for a choice number outside the list', () => {
+    const state = atFork()
+    for (const choice of [-1, 3, 1.5, Number.NaN]) expect(choiceOddsAt(state, choice)).toBeNull()
+  })
+
   it('runs the choice: narration with blanks filled, and its effects', () => {
     const quest = pickAt(atFork(), 0).activeQuest!
     expect(quest.outcome).toEqual(['Mira and Bram rest on the road.', 'Mira and Bram feel stronger for the rest of the quest (+2 STR).'])

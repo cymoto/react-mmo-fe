@@ -156,6 +156,10 @@ describe('mood words', () => {
     expect(describeMood({ kind: 'festival', endsAt: 0 }, HOUR)).toMatch(/for 0m more$/)
   })
 
+  it('says 0m, not NaNm, when the time is not a number', () => {
+    expect(describeMood({ kind: 'festival', endsAt: HOUR }, Number.NaN)).toMatch(/for 0m more$/)
+  })
+
   it('has a line of news for when each mood starts and ends', () => {
     const village = mineVillage()
     expect(moodStartLine(village, 'festival')).toBe('Ashford holds a festival. It makes more for a while.')

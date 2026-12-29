@@ -59,6 +59,28 @@ describe('frameStyle', () => {
     expect(frameStyle(LAYOUT, 'body', 'walk', 5).backgroundPosition).toBe('-48px -48px')
   })
 
+  // The frame number often comes from a clock (time passed / time per frame), and a
+  // browser clock can come out a hair below 0, between two frames, or NaN.
+  it('wraps a frame number below 0 back round from the end of the row, never off the sheet', () => {
+    // Frame -1 is the last frame of the row (column 3, 144px in).
+    expect(frameStyle(LAYOUT, 'body', 'idle', -1).backgroundPosition).toBe('-144px 0px')
+    expect(frameStyle(LAYOUT, 'body', 'idle', -4).backgroundPosition).toBe('0px 0px')
+  })
+
+  it('rounds a frame number between two frames down to the whole frame', () => {
+    expect(frameStyle(LAYOUT, 'body', 'idle', 2.7).backgroundPosition).toBe('-96px 0px')
+    expect(frameStyle(LAYOUT, 'body', 'idle', -0.2).backgroundPosition).toBe('-144px 0px')
+  })
+
+  it('shows the first frame for a frame number that is not a number (NaN or Infinity)', () => {
+    expect(frameStyle(LAYOUT, 'body', 'idle', Number.NaN).backgroundPosition).toBe('0px 0px')
+    expect(frameStyle(LAYOUT, 'body', 'idle', Number.POSITIVE_INFINITY).backgroundPosition).toBe('0px 0px')
+  })
+
+  it('wraps a very large frame number (a renderer counting for hours)', () => {
+    expect(frameStyle(LAYOUT, 'body', 'idle', 1_000_001).backgroundPosition).toBe('-48px 0px')
+  })
+
   it('scales everything up for bigger pixels', () => {
     expect(frameStyle(LAYOUT, 'enemies', 'attack', 1, 2)).toEqual({
       width: 96,

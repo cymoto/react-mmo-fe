@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { makeTestUnit } from '../../battle/tests/testUnit'
 import { attackRowFor } from '../attackRows'
+import { rowsOf, type SpriteLayout } from '../spriteSheets'
+import type { GearId } from '../../gear/gear'
+import layoutFile from '../../../public/art/sprites/layout.json'
+
+/** The real layout, written by scripts/draw-sprite-sheets.mjs. */
+const layout: SpriteLayout & typeof layoutFile = layoutFile
 
 const weaponRows = { 'short-sword': 'swing', 'hunting-bow': 'shoot-bow', musket: 'shoot-gun', 'oak-staff': 'cast' }
 
@@ -32,5 +38,27 @@ describe('attackRowFor', () => {
     const dragon = makeTestUnit({ side: 'enemy', kind: 'dragon' })
     expect(attackRowFor(dragon, 'breathes fire', weaponRows)).toBe('breathe')
     expect(attackRowFor(dragon, 'attacks', weaponRows)).toBe('attack')
+  })
+})
+
+// The fight card asks the sheets for the row this picks. Checked against the real layout.json,
+// so a weapon naming a row the sheets don't have shows up here, not as a blank picture.
+describe('attack rows with the real sprite layout', () => {
+  const realRows = Object.fromEntries(layout.weapons.map((weapon) => [weapon.id, weapon.row]))
+
+  it('every weapon plays a row that the hero sheets have', () => {
+    for (const weapon of layout.weapons) {
+      const row = attackRowFor(makeTestUnit({ weapon: weapon.id as GearId }), 'attacks', realRows)
+      expect(rowsOf(layout, 'weapons'), `${weapon.id} plays "${row}"`).toContain(row)
+    }
+  })
+
+  it('every enemy plays a row its own sheet has, for its attack and for the dragon breath', () => {
+    for (const kind of layout.enemies) {
+      const enemy = makeTestUnit({ side: 'enemy', kind })
+      expect(rowsOf(layout, 'enemies', kind)).toContain(attackRowFor(enemy, 'attacks', realRows))
+    }
+    const dragon = makeTestUnit({ side: 'enemy', kind: 'dragon' })
+    expect(rowsOf(layout, 'enemies', 'dragon')).toContain(attackRowFor(dragon, 'breathes fire', realRows))
   })
 })
