@@ -19,6 +19,8 @@
 import type { NavalFightCommandAction, StartNavalFightAction } from '../core/actions'
 import type { BattleCommand } from '../core/battleCommands'
 import type { GameState } from '../core/gameState'
+import type { BattleUnit } from '../battle/units'
+import { withItemsFromUnits } from '../items/afterBattle'
 import { runBoardingCommand } from '../naval/boardingBattle'
 import { runNavalCommand } from '../naval/commands'
 import { createPortRaidBattle, createSeaFightBattle } from '../naval/fleetBattles'
@@ -81,7 +83,18 @@ export function navalFightCommand(state: GameState, action: NavalFightCommandAct
 export function boardingFightCommand(state: GameState, fightId: string, command: BattleCommand): GameState {
   const fight = findNavalFight(state.port.fights, fightId)
   if (!fight?.battle || fight.battle.result) return state
-  return afterCommand(state, fight, runBoardingCommand(fight.battle, command))
+  const battle = runBoardingCommand(fight.battle, command)
+  // A potion a captain used on deck is gone from the hero's own bag at once (see items/afterBattle.ts).
+  return afterCommand(withItemsFromUnits(state, captainUnitsIn(battle)), fight, battle)
+}
+
+/**
+ * Every captain's unit in the sea battle: those aboard the ships, then those on the deck being
+ * fought on (the newest, so it counts last). Pirates and troops are in the list too; only heroes count.
+ */
+function captainUnitsIn(battle: NavalBattle): BattleUnit[] {
+  const aboard = battle.ships.flatMap((ship) => (ship.captain ? [ship.captain] : []))
+  return [...aboard, ...(battle.boarding?.battle.units ?? [])]
 }
 
 /**

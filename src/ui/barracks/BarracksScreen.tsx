@@ -6,7 +6,9 @@
  * points and a respec. Clicking a slot opens the gear picker (SlotPicker.tsx):
  * pick a kind (like Melee or Ranged), then Equip a free item from the stash
  * or Buy and equip one right there. The amulet slot opens the amulet picker
- * (AmuletPicker.tsx), which also asks which stats the amulet's points go into. Which adventurer and slot are open is
+ * (AmuletPicker.tsx), which also asks which stats the amulet's points go into. The Items
+ * slot opens the items picker (ItemPicker.tsx): give them potions from the Bazaar, as many
+ * as you like, or take some back. Which adventurer and slot are open is
  * screen state only (useState), not saved.
  */
 import { useState } from 'react'
@@ -14,13 +16,15 @@ import { findAdventurer, type Adventurer } from '../../heroes/adventurers'
 import { isPlayerHero } from '../../heroes/playerCharacter'
 import { EQUIP_SLOTS, gearInfo, type EquipSlot } from '../../gear/gear'
 import { GearPicture } from '../shared/GearPicture'
-import { amuletArt } from '../art/art'
+import { amuletArt, itemArt } from '../art/art'
 import { amuletName, describeAmuletPoints, wornAmulet } from '../../gear/amulets'
 import { AdventurerCard } from '../shared/AdventurerCard'
 import { WalletLine } from '../shared/WalletLine'
 import { LevelUpControls } from './LevelUpControls'
 import { SlotPicker } from './SlotPicker'
 import { AmuletPicker } from './AmuletPicker'
+import { ItemPicker } from './ItemPicker'
+import { bagLines, describeBag } from '../../items/items'
 import { NobodyHiredYet } from '../shared/NobodyHiredYet'
 import type { Game } from '../useGame'
 import { classNames } from '../shared/classNames'
@@ -57,11 +61,11 @@ function AdventurerPicker({ game, onPick }: { game: Game; onPick: (id: string) =
   )
 }
 
-/** A slot on the loadout page: weapon, armor, or the amulet (which has a picker of its own). */
-type LoadoutSlot = EquipSlot | 'amulet'
+/** A slot on the loadout page: weapon, armor, the amulet or the items (the last two have pickers of their own). */
+type LoadoutSlot = EquipSlot | 'amulet' | 'items'
 
 /**
- * One adventurer: their weapon, armor and amulet slots, then levelling up.
+ * One adventurer: their weapon, armor, amulet and items slots, then levelling up.
  * Clicking a slot opens its picker under the slots (clicking it again closes it).
  */
 function AdventurerLoadout({ adventurer, game, onBack }: { adventurer: Adventurer; game: Game; onBack: () => void }) {
@@ -83,9 +87,11 @@ function AdventurerLoadout({ adventurer, game, onBack }: { adventurer: Adventure
           <SlotButton key={slot} adventurer={adventurer} slot={slot} open={openSlot === slot} onClick={() => toggle(slot)} />
         ))}
         <AmuletSlotButton adventurer={adventurer} open={openSlot === 'amulet'} onClick={() => toggle('amulet')} />
+        <ItemsSlotButton adventurer={adventurer} open={openSlot === 'items'} onClick={() => toggle('items')} />
       </div>
       {openSlot === 'amulet' && <AmuletPicker adventurer={adventurer} game={game} onClose={() => setOpenSlot(null)} />}
-      {openSlot && openSlot !== 'amulet' && <SlotPicker key={openSlot} adventurer={adventurer} slot={openSlot} game={game} onClose={() => setOpenSlot(null)} />}
+      {openSlot === 'items' && <ItemPicker adventurer={adventurer} game={game} onClose={() => setOpenSlot(null)} />}
+      {(openSlot === 'weapon' || openSlot === 'armor') && <SlotPicker key={openSlot} adventurer={adventurer} slot={openSlot} game={game} onClose={() => setOpenSlot(null)} />}
       <h3 className="section-title">Level up</h3>
       <LevelUpControls adventurer={adventurer} game={game} />
     </>
@@ -117,6 +123,21 @@ function AmuletSlotButton({ adventurer, open, onClick }: { adventurer: Adventure
         <span className="gear-slot-name">Amulet</span>
         <br />
         {amulet ? `${amuletName(amulet.tier)} (${describeAmuletPoints(amulet.points)})` : 'empty'}
+      </span>
+    </button>
+  )
+}
+
+/** The items slot as a big button, like the others: the first item's picture and everything they carry ("Potion ×2"), or "none". */
+function ItemsSlotButton({ adventurer, open, onClick }: { adventurer: Adventurer; open: boolean; onClick: () => void }) {
+  const first = bagLines(adventurer.items)[0]
+  return (
+    <button type="button" className={classNames('gear-slot', open && 'gear-slot-open')} aria-expanded={open} onClick={onClick}>
+      {first ? <img className="gear-art" src={itemArt(first.item)} alt="" /> : <span className="gear-art gear-art-empty" />}
+      <span>
+        <span className="gear-slot-name">Items</span>
+        <br />
+        {describeBag(adventurer.items)}
       </span>
     </button>
   )

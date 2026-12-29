@@ -11,7 +11,8 @@
  *   with wooden clubs, and their captain is the hero who captains the ship (see deckCrew.ts).
  * - The pirates' riflemen, deckhands (their crew, also with clubs) and the Pirate
  *   Captain, with a pistol and a sword (see pirateCaptain.ts), are enemies.
- * - Every rifleman carries POTIONS_PER_RIFLEMAN potions (see potions.ts).
+ * - Every pirate rifleman carries PIRATE_RIFLEMAN_POTIONS potions (items, see src/items/battleItems.ts).
+ *   The player's riflemen carry none; their captain brings the items they were given in the Barracks.
  * - A side wins by beating the other side's captain (see BattleUnit.captain).
  *
  * The deck is the boarded ship's (deckMap.ts). The player's people start on the left of
@@ -23,7 +24,7 @@
  * muskets never run out of gunpowder. Pure: a deck has no dice, so the same setup
  * always makes the same battle.
  */
-import { BOARDING_PIRATE_CR, POTIONS_PER_RIFLEMAN } from '../../config/boarding'
+import { BOARDING_PIRATE_CR, PIRATE_RIFLEMAN_POTIONS } from '../../config/boarding'
 import { fightSupplies } from '../../config/fights'
 import type { ShipKind } from '../../config/port'
 import { addLog, startingBattle, withResult, type Battle } from '../battleState'
@@ -83,7 +84,7 @@ function openingLines(playerBoards: boolean): string[] {
 /** The player's people, in the order they take their tiles: the captain (if any), the riflemen, the sailors. */
 function playerPeople(player: BoardingSetup['player']): BattleUnit[] {
   const captain = player.captain ? [{ ...player.captain, captain: true }] : []
-  const riflemen = numbered(player.riflemen, (n) => withPotions(troopUnit('rifleman', 1, troopId('rifleman', n), OFF_DECK)))
+  const riflemen = numbered(player.riflemen, (n) => troopUnit('rifleman', 1, troopId('rifleman', n), OFF_DECK))
   const sailors = numbered(player.crew, (n) => sailorUnit(`sailor-${n}`, OFF_DECK))
   return [...captain, ...riflemen, ...sailors]
 }
@@ -104,9 +105,9 @@ function pirate(kind: string, id: string): BattleUnit {
   return enemyUnit(kind, id, OFF_DECK, BOARDING_PIRATE_CR)
 }
 
-/** A rifleman carrying their potions. */
+/** A pirate rifleman carrying their potions. */
 function withPotions(unit: BattleUnit): BattleUnit {
-  return { ...unit, potions: POTIONS_PER_RIFLEMAN }
+  return { ...unit, items: { potion: PIRATE_RIFLEMAN_POTIONS } }
 }
 
 /** `count` units made by `make`, numbered from 1 (a count below 0, or not whole, makes none or rounds down). */

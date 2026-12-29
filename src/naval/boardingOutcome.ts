@@ -23,11 +23,31 @@ export function finishBoarding(battle: NavalBattle): NavalBattle {
   const boarder = boarding && findShip(battle, boarding.boarderId)
   const target = boarding && findShip(battle, boarding.targetId)
   if (!boarding || boarding.battle.result === 'fighting' || !boarder || !target) return battle
-  const boardersWon = (boarding.battle.result === 'won') === (deckSideOf(boarder) === 'party')
-  const after = boardersWon ? taken(battle, boarder, target, boarding.battle) : repelled(battle, boarder, target, boarding.battle)
+  return endBoarding(withCaptainsItemsFromDeck(battle, boarding.battle), boarding.battle)
+}
+
+/** The boarding's end (the deck fight is won or lost): the ship is taken or the boarders lost, and the boarding is over. */
+function endBoarding(battle: NavalBattle, deck: Battle): NavalBattle {
+  const boarding = battle.boarding!
+  const boarder = findShip(battle, boarding.boarderId)!
+  const target = findShip(battle, boarding.targetId)!
+  const boardersWon = (deck.result === 'won') === (deckSideOf(boarder) === 'party')
+  const after = boardersWon ? taken(battle, boarder, target, deck) : repelled(battle, boarder, target, deck)
   const outcome = boardersWon ? 'taken' : 'repelled'
   const ended = withEvent({ ...after, boarding: null }, { kind: 'boarding', shipId: boarder.id, targetId: target.id, from: boarder.tile, to: target.tile, outcome })
   return withResultChecked(ended)
+}
+
+/**
+ * Every ship's captain who fought on deck takes back aboard what's left of their items (a potion
+ * drunk on deck is gone for good), so a second boarding in the same sea battle doesn't give it back.
+ */
+function withCaptainsItemsFromDeck(battle: NavalBattle, deck: Battle): NavalBattle {
+  const ships = battle.ships.map((ship) => {
+    const onDeck = ship.captain ? deck.units.find((unit) => unit.id === ship.captain!.id) : undefined
+    return onDeck && ship.captain ? { ...ship, captain: { ...ship.captain, items: onDeck.items } } : ship
+  })
+  return { ...battle, ships }
 }
 
 /** Which side of the deck fight a ship's people are on: the player's are the party. */

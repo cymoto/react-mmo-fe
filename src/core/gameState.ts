@@ -7,6 +7,7 @@
 import type { Adventurer } from '../heroes/adventurers'
 import type { GearId } from '../gear/gear'
 import type { AmuletTier } from '../gear/amulets'
+import type { ItemBag } from '../items/items'
 import { newWorldMap, type WorldMap } from '../map/worldMap'
 import type { QuestOffer } from '../quests/questBoard'
 import type { ActiveQuest, QuestResult } from '../quests/questRun'
@@ -32,8 +33,10 @@ import type { GiftBox } from '../economy/gifts'
  * so it can count up to red diamonds exactly; a version 36 save's numbers are turned into BigInts.
  * Version 38 added amulets: an amulet slot on every hero (gear.amulet) and a bag of spare
  * amulets (state.amuletStash); a version 37 save's heroes get an empty slot and the bag starts empty.
+ * Version 39 added items (see items/items.ts): what every hero carries (Adventurer.items) and the
+ * Bazaar's bag of items nobody carries yet (state.itemStash); a version 38 save's heroes carry none.
  */
-export const SAVE_VERSION = 38
+export const SAVE_VERSION = 39
 
 /** What happened while the game was closed, shown once on Home. */
 export interface AwayEarnings {
@@ -81,6 +84,8 @@ export interface GameState {
   stash: GearId[]
   /** Amulets bought that nobody is wearing, by tier (the same tier can be in it twice; see gear/amulets.ts). */
   amuletStash: AmuletTier[]
+  /** Items bought at the Bazaar that no hero carries yet, like { potion: 4 } (see items/items.ts). */
+  itemStash: ItemBag
   /** The quests on the quest board right now. */
   questOffers: QuestOffer[]
   /** The number used for the next quest id ("q1", "q2"...). */
@@ -148,6 +153,7 @@ function newHeroParts(now: number) {
     recruitsRefreshAt: now,
     stash: [],
     amuletStash: [],
+    itemStash: {},
   } satisfies Partial<GameState>
 }
 

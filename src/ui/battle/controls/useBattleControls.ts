@@ -10,7 +10,9 @@
  *    With a ranged weapon, the tiles they could shoot from the arrow's end are tinted red.
  * 2. "walking": the adventurer steps along the arrow, one tile at a time.
  * 3. "acting": the action popup beside the adventurer (ActionPopup.tsx, its cursor in
- *    useActionPopup.ts): Attack (Shoot with a ranged weapon), Spell ▸, Miracle ▸, Wait.
+ *    useActionPopup.ts): Attack (Shoot with a ranged weapon), Spell ▸, Miracle ▸, Item ▸, Wait.
+ *    An item (a potion) is used the moment its line is picked, and the popup stays up:
+ *    using one doesn't end the adventurer's go, so they can still act or take the walk back.
  *    Clicking a red (attackable) enemy attacks it straight away. The line the cursor
  *    is on tints that move's range and lights up who it reaches (red for enemies,
  *    green for allies).
@@ -60,6 +62,7 @@ import type { Tile } from '../../../battle/grid'
 import type { Reachable } from '../../../battle/board/paths'
 import type { BattleUnit } from '../../../battle/units'
 import type { EquippedGear } from '../../../gear/gear'
+import type { ItemId } from '../../../items/items'
 import type { Game } from '../../useGame'
 import { ownedAction, type BattleOwner } from '../battleOwner'
 import { endTurnCommand, type SendBattleAction } from './battleActions'
@@ -124,6 +127,8 @@ export interface BattleControls extends Omit<QuickTimeCards, 'cardUp' | 'startCa
   clickTile: (tile: Tile) => void
   /** Pick Attack or a spell from the popup: then pick who it's for (already on the nearest target). */
   pickMove: (move: Move) => void
+  /** Use one of the adventurer's items on someone (from the popup's Item submenu). */
+  useItem: (item: ItemId, target: string) => void
   wait: () => void
   /** Go back one step: from targeting to the menu, from the menu to before the move, or let go. */
   back: () => void
@@ -163,7 +168,7 @@ export function useBattleControls(game: Game, owner: BattleOwner, battle: Battle
   const range = shownRange(battle, mode, selected)
   const buttons = menuButtons(battle, mode, selected, send, setMode)
   const previewMove = (move: Move | null) => setMode(previewing(mode, move))
-  const popup = useActionPopup(battle, selected, { pickMove: buttons.pickMove, wait: buttons.wait, previewMove })
+  const popup = useActionPopup(battle, selected, { pickMove: buttons.pickMove, useItem: buttons.useItem, wait: buttons.wait, previewMove })
   const pointer = pointerHandlers({ mode, selected, reachable, cursor, setMode })
 
   return {

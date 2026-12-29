@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { POTIONS_PER_RIFLEMAN } from '../../../config/boarding'
+import { PIRATE_RIFLEMAN_POTIONS } from '../../../config/boarding'
 import { livingUnits } from '../../battleState'
 import { tileKey } from '../../grid'
 import { createBoardingBattle, fallenOnDeck, placedOnDeck, type BoardingSetup } from '../boardingSetup'
@@ -22,11 +22,11 @@ describe('createBoardingBattle', () => {
     expect(battle.units).toHaveLength(1 + 3 + 1 + 2 + 4)
   })
 
-  it('the player’s side: their captain, and riflemen who each carry potions, left of the masts', () => {
+  it('the player’s side: their captain, and riflemen with no potions of their own, left of the masts', () => {
     const party = livingUnits(battle, 'party')
     expect(party.map((unit) => unit.id)).toEqual(['captain-p1', 'troop-rifleman-1', 'troop-rifleman-2', 'troop-rifleman-3'])
     expect(party[0].captain).toBe(true)
-    expect(party.slice(1).every((unit) => unit.potions === POTIONS_PER_RIFLEMAN && unit.weapon === 'musket')).toBe(true)
+    expect(party.slice(1).every((unit) => unit.items === undefined && unit.weapon === 'musket')).toBe(true)
     expect(party.every((unit) => unit.tile.x < mastColumn(7))).toBe(true)
   })
 
@@ -34,8 +34,14 @@ describe('createBoardingBattle', () => {
     const pirates = livingUnits(battle, 'enemy')
     expect(pirates.map((unit) => unit.kind)).toEqual(['pirate_captain', 'pirate_rifleman', 'pirate_rifleman', 'pirate_deckhand', 'pirate_deckhand', 'pirate_deckhand', 'pirate_deckhand'])
     expect(pirates[0]).toMatchObject({ id: 'pirate-captain', captain: true })
-    expect(pirates.filter((unit) => unit.kind === 'pirate_rifleman').every((unit) => unit.potions === POTIONS_PER_RIFLEMAN)).toBe(true)
+    expect(pirates.filter((unit) => unit.kind === 'pirate_rifleman').every((unit) => unit.items?.potion === PIRATE_RIFLEMAN_POTIONS)).toBe(true)
     expect(pirates.every((unit) => unit.tile.x >= mastColumn(7))).toBe(true)
+  })
+
+  it('the player’s captain brings the items their hero carries', () => {
+    const captain = { ...playgroundCaptainUnit('captain-p1'), items: { potion: 3 } }
+    const deck = createBoardingBattle({ ...setup, player: { ...setup.player, captain } })
+    expect(deck.units.find((unit) => unit.id === 'captain-p1')!.items).toEqual({ potion: 3 })
   })
 
   it('never puts two people on one tile, or anyone on a mast', () => {

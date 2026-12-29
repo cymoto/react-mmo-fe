@@ -93,12 +93,14 @@ export interface AnswerParryAction extends BattleTarget {
   player: string
 }
 
-/** Battle (boarding battles): a rifleman uses one of their potions on the hurt ally right next to them. */
-export interface UsePotionAction extends BattleTarget {
-  type: 'usePotion'
-  /** The rifleman's id, like "troop-rifleman-2". */
+/** Battle: a unit uses one of the items it carries (a potion) on itself or someone in the item's reach. It doesn't end their go. */
+export interface UseItemAction extends BattleTarget {
+  type: 'useItem'
+  /** The unit's id, like "a3". */
   unit: string
-  /** The ally's id. */
+  /** The item's id, like "potion". */
+  item: string
+  /** Who it's used on: the unit's own id, or an ally's. */
   target: string
   player: string
 }

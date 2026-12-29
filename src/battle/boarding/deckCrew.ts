@@ -69,6 +69,8 @@ function standIn(id: string, name: string, stats: Stats, gear: { weapon: GearId 
     spells: [],
     // Only heroes are drawn with a look; standInUnit drops it again.
     look: DEFAULT_HERO_LOOK,
+    // They carry no items (the playground's stand-in captain included: the playground gets no potions).
+    items: {},
   }
 }
 

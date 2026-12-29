@@ -98,11 +98,6 @@ function targetedTile(mode: BattleControls['mode']): Tile | undefined {
   return mode.kind === 'targeting' ? mode.hover : undefined
 }
 
-/** True once the picked adventurer has walked and is choosing what to do (not while they pick a target): the potions show then. */
-export function showsPopup(battle: Battle, controls: BattleControls): boolean {
-  return battle.result === 'fighting' && controls.mode.kind === 'acting' && controls.selected !== undefined
-}
-
 /** One square of the grid. It tells the controls when the mouse comes onto it and when it's clicked. */
 function BoardTile({ tile, battle, controls }: { tile: Tile; battle: Battle; controls: BattleControls }) {
   return <div className={tileClass(battle, controls, tile)} data-testid="battle-tile" onPointerEnter={() => controls.pointAt(tile)} onClick={() => controls.clickTile(tile)} />

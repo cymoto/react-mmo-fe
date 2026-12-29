@@ -15,11 +15,10 @@ import type { Battle } from '../../battle/battleState'
 import { SUPPLY_KINDS } from '../../map/resources'
 import { ResourceAmounts } from '../map/ResourceIcon'
 import type { Game } from '../useGame'
-import { ownedAction, type BattleOwner } from './battleOwner'
-import { BattleBoard, showsPopup } from './board/BattleBoard'
+import type { BattleOwner } from './battleOwner'
+import { BattleBoard } from './board/BattleBoard'
 import { statusLine } from './battleText'
 import { ForecastPopup } from './panels/ForecastPopup'
-import { PotionButtons } from './panels/PotionButtons'
 import { InspectedEnemyPopup, PickedUnitPopup } from './panels/SidePanels'
 import { TurnBar } from './panels/TurnBar'
 import { useBattleControls } from './controls/useBattleControls'
@@ -45,10 +44,6 @@ export function BattleView({ game, owner, battle }: { game: Game; owner: BattleO
           <InspectedEnemyPopup battle={battle} controls={controls} />
         </div>
       </div>
-      {/* A rifleman in a boarding battle can use a potion on the ally next to them, while their action popup is up. */}
-      {showsPopup(battle, controls) && (
-        <PotionButtons unit={controls.selected!} battle={battle} onUse={(target) => game.send(ownedAction(owner, { type: 'usePotion', unit: controls.selected!.id, target }) as never)} />
-      )}
       {/* A fight brings plenty of its own supplies (see battle/fightSetups.ts), so only a quest's are worth showing. */}
       {owner.kind === 'quest' && <SuppliesLine battle={battle} />}
       {fighting && <TurnBar battle={battle} controls={controls} />}

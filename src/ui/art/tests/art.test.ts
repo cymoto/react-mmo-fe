@@ -7,7 +7,8 @@ import { BOSS_PICTURES, BOSS_WEAPON_ART, ENEMIES } from '../../../config/enemies
 import eventsFile from '../../../quests/story/data/events.json'
 import { MONEY_TIERS } from '../../../config/money'
 import { AMULET_TIERS } from '../../../gear/amulets'
-import { MAP_ART, amuletArt, gemArt, banditArmorArt, troopOutfitArt, enemyArt, enemyWeaponArt, eventArt, gearArt, spellArt, structureArt } from '../art'
+import { ITEM_IDS } from '../../../items/items'
+import { MAP_ART, amuletArt, itemArt, gemArt, banditArmorArt, troopOutfitArt, enemyArt, enemyWeaponArt, eventArt, gearArt, spellArt, structureArt } from '../art'
 
 /**
  * Every picture in public/art, as site paths like "/art/gear/dagger.svg".
@@ -36,6 +37,11 @@ describe('art', () => {
   // Amulets are drawn by scripts/draw-amulet-art.mjs: one shop picture per tier.
   it.each(AMULET_TIERS)('has a picture for the %s amulet', (tier) => {
     expect(PICTURES).toContain(amuletArt(tier))
+  })
+
+  // The Bazaar's usable items (the potion) are 16 x 16 letter grids in scripts/gear-art/items.mjs, drawn by scripts/draw-gear-art.mjs.
+  it.each(ITEM_IDS)('has a picture for the %s item', (item) => {
+    expect(PICTURES).toContain(itemArt(item))
   })
 
   // Bandit armor is never sold, so its pictures sit in their own folder (drawn by scripts/draw-armor-art.mjs too).

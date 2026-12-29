@@ -22,6 +22,7 @@ export function makeTestAdventurer(overrides: Partial<Adventurer> = {}): Adventu
     blessingsBought: 0,
     spells: [],
     look: DEFAULT_HERO_LOOK,
+    items: {},
     ...overrides,
   }
 }

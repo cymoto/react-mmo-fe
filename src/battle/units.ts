@@ -19,6 +19,7 @@ import type { Tile } from './grid'
 import type { SpellId, SpellSchool } from './magic/spells'
 import type { HeroLook } from '../heroes/heroLook'
 import type { Facing } from './board/facing'
+import type { ItemBag } from '../items/items'
 import { BASE_MOVE, AGILITY_PER_EXTRA_MOVE } from '../config/combat'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
@@ -169,10 +170,11 @@ export interface BattleUnit {
    */
   captain?: boolean
   /**
-   * How many potions this unit still carries (a rifleman in a boarding battle has 2, see
-   * src/battle/boarding/potions.ts). Left out for everyone else, which counts as none.
+   * The items this unit carries into the fight, like { potion: 2 } (see src/items/): a hero's
+   * own items from the Barracks, or a pirate rifleman's potions on deck. Using one takes it out
+   * (see src/items/battleItems.ts). Left out for everyone else, which counts as none.
    */
-  potions?: number
+  items?: ItemBag
   /**
    * Which way the unit looks on the board, left or right (see board/facing.ts; read it with
    * facingOf). Left out until the unit first turns, and in battles saved before facing: then

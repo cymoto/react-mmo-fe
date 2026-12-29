@@ -1,6 +1,6 @@
 # Screen backgrounds
 
-Each screen (Home, Map, Inn, Quests, Mail, Barracks, Armory, Magic Academy, Temple, Info,
+Each screen (Home, Map, Inn, Quests, Mail, Barracks, Armory, Bazaar, Magic Academy, Temple, Info,
 Settings, and Admin, which only the admin sees and which shares the Settings scene) shows a pixel-art scene behind its panel, dimmed so the text stays readable.
 
 The drawn ones in this folder (`<name>.svg`) come from `scripts/draw-screen-backgrounds.mjs`
@@ -28,6 +28,7 @@ battle tile it's on (`public/art/tiles/`).
    | Mail | `custom/mail.png` |
    | Barracks | `custom/barracks.png` |
    | Armory | `custom/armory.png` |
+   | Bazaar | `custom/bazaar.png` |
    | Magic Academy | `custom/magic-academy.png` |
    | Temple | `custom/temple.png` |
    | Info | `custom/info.png` |

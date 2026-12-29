@@ -10,7 +10,8 @@
  * Every ship needs a captain: the player's are heroes (assigned at the Shipyard),
  * the pirates' is a Pirate Captain with a pistol and a sword who uses both each turn.
  * A side wins by beating the other side's captain, and the winner takes the ship.
- * Every rifleman, on both sides, can use a potion to heal the unit next to them.
+ * Every pirate rifleman carries potions to heal the pirates next to them (and the player's
+ * captain carries whatever items they were given in the Barracks).
  *
  * Numbers marked "n" are n's; every other number is a first guess (marked "guess").
  */
@@ -58,17 +59,12 @@ export const BOARDING_PIRATE_CR = 1
 // Potions
 // ---------------------------------------------------------------------------
 
-/** How many potions each rifleman carries into a boarding battle (n: 2). */
-export const POTIONS_PER_RIFLEMAN = 2
-/** How much HP one potion gives back (guess). It never heals past the unit's most HP. */
-export const POTION_HEAL = 8
-/** How far away the unit a potion is used on can be: 1 = right next to the rifleman (n: "the unit next to them"). */
-export const POTION_RANGE = 1
 /**
- * A pirate rifleman uses a potion instead of fighting when an ally next to it is
- * down to this share of its most HP or less (guess: half).
+ * How many potions each pirate rifleman carries into a boarding battle (n: 2). They're items like
+ * the Bazaar's potions (src/config/items.ts). The player's riflemen bring none of their own: on
+ * deck, the potions are the ones your captain hero was given in the Barracks.
  */
-export const AI_POTION_HP_SHARE = 0.5
+export const PIRATE_RIFLEMAN_POTIONS = 2
 
 // ---------------------------------------------------------------------------
 // The Pirate Captain

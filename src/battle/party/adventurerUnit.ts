@@ -1,6 +1,6 @@
 /**
  * Making an adventurer's battle unit: their stats after gear and the quest's
- * changes, and everything their one weapon brings (reach, ammo, parry...).
+ * changes, everything their one weapon brings (reach, ammo, parry...), and the items they carry.
  * What a unit is, is in ../units.ts.
  */
 import type { Adventurer } from '../../heroes/adventurers'
@@ -66,7 +66,18 @@ export function unitFromAdventurer(adventurer: Adventurer, hp: number, bonus: Pa
     ai: null,
     // Only heroes have a look; troops built through here drop it again (see garrison/troops.ts).
     look: adventurer.look,
+    ...carriedItems(adventurer),
   }
+}
+
+/**
+ * The items the hero carries, copied onto their unit (see src/items/): { items: { potion: 2 } },
+ * or nothing at all when they carry none, so a unit with no bag stays as it always was.
+ */
+function carriedItems(adventurer: Adventurer): Pick<BattleUnit, 'items'> {
+  // "?? {}" in case an adventurer comes from somewhere older than items (a playground setup kept on the screen).
+  const items = adventurer.items ?? {}
+  return Object.keys(items).length > 0 ? { items: { ...items } } : {}
 }
 
 /** The weapon-made numbers for an adventurer holding their weapon, with these fighting stats. */

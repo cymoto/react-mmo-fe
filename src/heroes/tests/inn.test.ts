@@ -146,6 +146,11 @@ describe('dismissAdventurer', () => {
     expect(after.stash).toEqual(['dagger', 'leather-armor'])
   })
 
+  it('puts the items they carry back in the item stash', () => {
+    const game = gameWithAdventurer({ items: { potion: 2 } }, { itemStash: { potion: 1 } })
+    expect(dismiss(game).itemStash).toEqual({ potion: 3 })
+  })
+
   it('does nothing for an adventurer who isn’t on the roster', () => {
     const game = gameWithAdventurer()
     expect(dismiss(game, 'a9')).toBe(game)

@@ -10,6 +10,7 @@ import { runBoardingCommand } from '../boardingBattle'
 import { runNavalCommand } from '../commands'
 import { findShip, shipsOf, withShip, type NavalBattle } from '../navalBattle'
 import { createNavalBattle, defaultNavalSetup } from '../setup'
+import { countOf } from '../../items/items'
 
 /** What the deck's battle screen sends, run on the playground's battle like sendOnDeck does. */
 function onDeck(battle: NavalBattle, action: Record<string, unknown>): NavalBattle {
@@ -25,15 +26,14 @@ function besideAnEnemy(): NavalBattle {
 }
 
 describe('the naval playground', () => {
-  it('boards with its stand-in captain, and a rifleman’s potion works on deck', () => {
+  it('boards with its stand-in captain; your side carries no potions there (n), but a pirate rifleman’s potion still works', () => {
     const boarded = runNavalCommand(besideAnEnemy(), { kind: 'board', shipId: 'p1', targetId: shipsOf(besideAnEnemy(), 'enemy')[0].id })
     const deck = boarded.boarding!.battle
     expect(deck.units.find((unit) => unit.id === 'captain-p1')).toMatchObject({ captain: true, side: 'party' })
-    // Riflemen 1 and 3 stand side by side at the back of the deck; hurt rifleman 3.
-    const units = deck.units.map((unit) => (unit.id === 'troop-rifleman-3' ? { ...unit, hp: 1 } : unit))
-    const hurt = { ...boarded, boarding: { ...boarded.boarding!, battle: { ...deck, units } } }
-    const healed = onDeck(hurt, { type: 'usePotion', unit: 'troop-rifleman-1', target: 'troop-rifleman-3' })
-    expect(healed.boarding!.battle.units.find((unit) => unit.id === 'troop-rifleman-3')!.hp).toBeGreaterThan(1)
+    expect(deck.units.filter((unit) => unit.side === 'party').every((unit) => countOf(unit.items, 'potion') === 0)).toBe(true)
+    expect(deck.units.filter((unit) => unit.kind === 'pirate_rifleman').every((unit) => countOf(unit.items, 'potion') > 0)).toBe(true)
+    const refused = onDeck(boarded, { type: 'useItem', unit: 'captain-p1', item: 'potion', target: 'captain-p1' })
+    expect(refused).toBe(boarded)
   })
 
   it('plays out to a win or a loss with only End turn pressed, at sea and on deck', () => {

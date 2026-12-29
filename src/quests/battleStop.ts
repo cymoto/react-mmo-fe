@@ -6,8 +6,8 @@
  * with enemies as tough as the quest's challenge rating.
  * Battle actions (move, attack, cast, wait, end turn) all go through
  * runBattleCommand here: it rolls with the quest's dice, saves the moved-on
- * seed, and once the battle is won or lost, writes down what happened and
- * each adventurer's HP, ready for "Continue".
+ * seed, keeps each hero's items in step with their unit's, and once the battle is
+ * won or lost, writes down what happened and each adventurer's HP, ready for "Continue".
  */
 import type { Adventurer } from '../heroes/adventurers'
 import { findAdventurer } from '../heroes/adventurers'
@@ -17,6 +17,7 @@ import type { GameState } from '../core/gameState'
 import type { ActiveQuest, QuestBetweenStops } from './activeQuest'
 import { SeededDice } from '../core/random'
 import { emptyNextFight } from './story/context'
+import { withItemsFromUnits } from '../items/afterBattle'
 import type { StoryLibrary } from './story/types'
 
 /** The last stop of a quest is its battle. `stopIndex` counts from 0. */
@@ -70,7 +71,9 @@ export function runBattleCommand(
   if (battle === quest.battle) return state
 
   const updated: ActiveQuest = { ...quest, battle, seed: dice.seed }
-  return { ...state, activeQuest: battle.result === 'fighting' ? updated : finishBattle(updated) }
+  // A potion used is gone from the hero's own bag at once (see items/afterBattle.ts).
+  const withBags = withItemsFromUnits(state, battle.units)
+  return { ...withBags, activeQuest: battle.result === 'fighting' ? updated : finishBattle(updated) }
 }
 
 /** The battle is over: copy each adventurer's HP back to the quest, and say how it went. */

@@ -40,6 +40,13 @@ describe('unitInfo', () => {
     ])
   })
 
+  it('shows the items the unit carries, when it carries any', () => {
+    const carrying = unitInfo(makeTestAdventurer(), makeTestUnit({ items: { potion: 2 } }))
+    expect(carrying.battle).toContainEqual({ label: 'Items', value: 'Potion ×2' })
+    const empty = unitInfo(makeTestAdventurer(), makeTestUnit({ items: {} }))
+    expect(empty.battle.map((line) => line.label)).not.toContain('Items')
+  })
+
   it('shows a Barrier while one is up, with the turns left', () => {
     const shielded = unitInfo(makeTestAdventurer(), makeTestUnit({ barrierTurns: 2 }))
     expect(shielded.battle).toContainEqual({ label: 'Barrier', value: '-1 damage per hit, 2 turns left' })
