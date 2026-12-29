@@ -6,6 +6,10 @@
  * picture that way; sailing up or down keeps the side it last showed. This is only
  * how it looks: where its cannons fire from still follows its real facing (see
  * cannons.ts), so a ship sailing up still has its broadsides east and west.
+ *
+ * The sea board no longer uses this for the picture: ships now have up and down pictures too,
+ * so the picture goes by facing alone (see shipView.ts). The shown side is still kept on each
+ * ship and its sail events, for the record.
  */
 import type { Tile } from '../battle/grid'
 import { directionBetween, type Facing } from './facing'

@@ -1,6 +1,9 @@
 /**
- * Draws one side-view picture per kind of ship (the kinds are in src/config/port.ts):
- * ships/<kind>-side.svg, 48 wide x 72 tall, bow pointing RIGHT.
+ * Draws three pictures per kind of ship (the kinds are in src/config/port.ts), each 48 wide x 72 tall:
+ * - ships/<kind>-side.svg: side-on, bow pointing RIGHT (painted here),
+ * - ships/<kind>-up.svg: sailing up the screen, stern toward us (painted by end-views.mjs),
+ * - ships/<kind>-down.svg: sailing down the screen, bow toward us (painted by end-views.mjs).
+ * All three are drawn from the same plan below.
  *
  * The view is 3/4, like the characters: you see the hull's near side (with its cannon ports)
  * and a thin strip of the deck from a little above. The bottom 48 x 48 is the ship's own tile,
@@ -22,6 +25,7 @@
 import { material } from '../pixel-canvas.mjs'
 import { savePicture } from './naval-canvas.mjs'
 import { SIDE_WIDTH, SidePainter, flatColour } from './side-painter.mjs'
+import { paintShipEnd } from './end-views.mjs'
 
 // ---------------------------------------------------------------------------
 // Colours
@@ -367,7 +371,11 @@ function paintShip(plan) {
   return p.canvas
 }
 
-/** Draws every kind of ship, facing right, into public/art/naval/ships/<kind>-side.svg. */
-export function drawShipKinds() {
-  for (const [kind, plan] of Object.entries(PLANS)) savePicture(`ships/${kind}-side`, paintShip(plan))
+/** Draws every kind of ship into public/art/naval/ships/: <kind>-side.svg (facing right), <kind>-up.svg and <kind>-down.svg. */
+export const drawShipKinds = () => {
+  for (const [kind, plan] of Object.entries(PLANS)) {
+    savePicture(`ships/${kind}-side`, paintShip(plan))
+    savePicture(`ships/${kind}-up`, paintShipEnd(kind, plan, 'up'))
+    savePicture(`ships/${kind}-down`, paintShipEnd(kind, plan, 'down'))
+  }
 }

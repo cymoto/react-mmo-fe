@@ -1,7 +1,8 @@
 /**
  * A ship's sailing played back (a sail event): the ship glides over the board along
- * its course, one tile at a time, turning to face each step's way as it goes (its side-on
- * picture flips on a left or right step and keeps its side on an up or down step). While it
+ * its course, one tile at a time, turning to face each step's way as it goes: each step's
+ * facing picks its picture (side-on for a left or right step, mirrored going left; the stern
+ * going up and the bow going down; see src/naval/shipView.ts). While it
  * glides, the board leaves the ship off its tiles (see shipsAsShown.ts), so it's only
  * drawn here. Clicking skips to the end.
  *

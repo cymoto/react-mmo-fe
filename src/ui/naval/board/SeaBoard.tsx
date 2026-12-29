@@ -4,8 +4,9 @@
  * Each tile is a button (so it can be clicked or picked with the keyboard).
  * Highlights: teal tiles are where the picked ship can sail, red outlines are
  * targets for the order being aimed, and a faint orange band shows where a
- * broadside reaches. Ships are drawn side-on (a 3/4 view, like the characters),
- * mirrored when they show their left side, with a small flag in their side's
+ * broadside reaches. Ships are drawn in a 3/4 view, like the characters: side-on
+ * when they face right (mirrored when they face left), from behind (the stern) when
+ * they face up and from the front (the bow) when they face down, with a small flag in their side's
  * colour (teal for yours, red for the enemy's). A ship's hull sits in its tile and
  * its masts and sails stick up over the tile above. The tiles are drawn row by row,
  * top to bottom, so a lower ship's masts cover the tile behind it.
@@ -101,7 +102,8 @@ export function SeaBoard({ battle, selectedId, reachable, targets, band, arrow, 
 }
 
 /**
- * A ship's picture (its kind's side-on picture, mirrored to show its left side, standing 1.5 tiles
+ * A ship's picture (its kind's up or down picture when it faces up or down, or its side-on picture,
+ * mirrored when it faces left; see shipPicture in navalArt.ts. It stands 1.5 tiles
  * tall so its masts rise over the tile above), its side's flag, and a thin hull bar (those two stay
  * on its own tile). Your ships
  * with nothing left to do are dimmed. A wall cannon gets no flag: it's always yours, on the wall.
@@ -121,7 +123,7 @@ export function ShipOnBoard({ battle, ship }: { battle: NavalBattle; ship: Ship 
   )
 }
 
-/** The picture's CSS classes: a ship is drawn tall (masts over the tile above) and mirrored when it shows its left side; a wall cannon fits its tile. */
+/** The picture's CSS classes: a ship is drawn tall (masts over the tile above) and mirrored when it faces left; a wall cannon fits its tile. */
 function shipArtClass(ship: Ship, mirrored: boolean): string {
   return classNames('naval-ship-art', !isWallCannon(ship) && 'naval-ship-tall', mirrored && 'naval-ship-mirrored')
 }
