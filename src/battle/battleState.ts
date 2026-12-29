@@ -152,9 +152,15 @@ function isBlockedFor(battle: Battle, tile: Tile, unit: BattleUnit): boolean {
   return standing !== undefined && blocksWalkingFor(standing, unit)
 }
 
-/** Drops the paths that end where someone other than `unit` stands: you can pass an ally, but not stop on them. */
+/**
+ * Drops the paths that end where someone other than `unit` stands: you can pass an ally, but not stop on them.
+ * Standing still (the unit's own tile) is always kept, even if someone else is wrongly on that tile too,
+ * so there's always at least one walk (the enemy AI picks from these and needs one).
+ */
 function withoutTakenEnds(battle: Battle, reachable: Reachable, unit: BattleUnit): Reachable {
+  const ownTile = tileKey(unit.tile)
   for (const [key, path] of reachable) {
+    if (key === ownTile) continue
     const standing = unitAt(battle, path[path.length - 1])
     if (standing && standing.id !== unit.id) reachable.delete(key)
   }

@@ -14,7 +14,10 @@ import { DEFAULT_MINIONS, isEnemyKind, MINIONS_BY_TAG } from '../enemies/enemies
  * from the back. So "2 fewer enemies" always means 2 fewer, whatever the villain brings.
  */
 export function enemyLineup(villainTags: readonly string[], partySize: number, changes: Record<string, number>): string[] {
-  const known = Object.entries(changes).filter(([kind]) => isEnemyKind(kind))
+  // Counts come from saved quest data, so only whole numbers are used: 1.5 is 1, and NaN or endless counts are skipped.
+  const known = Object.entries(changes)
+    .filter(([kind, count]) => isEnemyKind(kind) && Number.isFinite(count))
+    .map(([kind, count]) => [kind, Math.trunc(count)] as const)
   let lineup = startingLineup(minionPool(villainTags), partySize + 1)
   for (const [kind, count] of known) if (count > 0) lineup = [...lineup, ...Array(count).fill(kind)]
   for (const [kind, count] of known) if (count < 0) lineup = removeMinions(lineup, kind, -count)

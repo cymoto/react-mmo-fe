@@ -88,8 +88,13 @@ function timerScore(miss: number): number {
   return between0And1((FIZZLE_MISS - miss) / (FIZZLE_MISS - PERFECT_MISS))
 }
 
-/** The value kept between 0 and 1: anything below 0 becomes 0, anything above 1 becomes 1. */
+/**
+ * The value kept between 0 and 1: anything below 0 becomes 0, anything above 1 becomes 1.
+ * Not a number at all (NaN, from 0 letters in 0 seconds) counts as 0, the worst score,
+ * because Math.min and Math.max pass NaN straight through.
+ */
 function between0And1(value: number): number {
+  if (Number.isNaN(value)) return 0
   return Math.min(1, Math.max(0, value))
 }
 

@@ -110,9 +110,13 @@ function withPotions(unit: BattleUnit): BattleUnit {
   return { ...unit, items: { potion: PIRATE_RIFLEMAN_POTIONS } }
 }
 
-/** `count` units made by `make`, numbered from 1 (a count below 0, or not whole, makes none or rounds down). */
+/**
+ * `count` units made by `make`, numbered from 1 (a count below 0, or not whole, makes none or rounds down).
+ * A count that isn't a real number (NaN, or endless from a broken save) makes none too, since an endless list can't be made.
+ */
 function numbered(count: number, make: (number: number) => BattleUnit): BattleUnit[] {
-  return Array.from({ length: Math.max(0, Math.floor(count)) }, (_, index) => make(index + 1))
+  const usable = Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0
+  return Array.from({ length: usable }, (_, index) => make(index + 1))
 }
 
 /** Each unit on the next tile, in order. Units left over when the tiles run out stay off the deck (left out). */

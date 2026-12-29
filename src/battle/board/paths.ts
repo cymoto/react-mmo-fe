@@ -110,6 +110,8 @@ export function nextArrowPath(
   const alreadyOnArrowAt = current.findIndex((tile) => tileKey(tile) === tileKey(target))
   if (alreadyOnArrowAt >= 0) return current.slice(0, alreadyOnArrowAt + 1)
 
+  // No arrow yet (it should always hold at least the unit's own tile): start from the shortest route.
+  if (current.length === 0) return shortest
   const arrowTip = current[current.length - 1]
   const isNextStep = distance(arrowTip, target) === 1
   // The arrow's first tile is where the unit stands, so it has one fewer step than tiles.

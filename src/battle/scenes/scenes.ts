@@ -88,8 +88,10 @@ export function withChangesScene<T extends SceneRecord>(before: T, after: T, act
   if (!actorIsTarget) notCompared.add(actorId)
   const results = [...named, ...changedUnits(before, after, notCompared)]
   if (results.length === 0) return after
-  const firstAffected = after.units.find((unit) => unit.id === results[0].unitId)!
-  return withScene(after, { actorId, action, terrain: terrainAt(after.map, firstAffected.tile), results })
+  // The background is the first affected unit's tile. If it can't be found (it's no longer on the battle), plains.
+  const firstAffected = after.units.find((unit) => unit.id === results[0].unitId)
+  const terrain = firstAffected ? terrainAt(after.map, firstAffected.tile) : 'plains'
+  return withScene(after, { actorId, action, terrain, results })
 }
 
 /** A result for every unit (apart from those in `notCompared`) whose HP, MP, Barrier, Haste or Determination changed between the two. */

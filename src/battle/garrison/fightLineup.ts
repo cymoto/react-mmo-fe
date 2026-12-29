@@ -32,6 +32,8 @@ export function fightChallengeRating(strength: number): number {
  * `scale` brings that many times the usual count, rounded up (a village defense brings 1.5x, RAID_ENEMY_SCALE).
  */
 export function fightLineup(pool: readonly string[], strength: number, scale = 1): string[] {
+  // An empty pool has nothing to take from (and `index % 0` would be NaN), so nobody comes.
+  if (pool.length === 0) return []
   const count = Math.ceil(fightEnemyCount(strength) * scale)
   return Array.from({ length: count }, (_, index) => pool[index % pool.length])
 }
