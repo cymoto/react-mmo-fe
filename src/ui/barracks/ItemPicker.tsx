@@ -1,7 +1,7 @@
 /**
  * The items picker in the Barracks: opens when you click an adventurer's Items slot.
  *
- * One row per item (for now only the potion): its picture, what it does, how many they
+ * One row per item (for now only the potion): its picture, its Defensive or Offensive tag, what it does, how many they
  * carry and how many are spare, and two buttons:
  * - "Give one" hands them a spare one ("Buy and give" when none is spare: it buys one at
  *   the Bazaar's price first, greyed out with "Not enough money" when you can't pay),
@@ -17,6 +17,7 @@ import type { Adventurer } from '../../heroes/adventurers'
 import { itemOffer, type ItemOffer } from '../../items/itemPicker'
 import { ITEM_IDS, itemName } from '../../items/items'
 import { itemArt } from '../art/art'
+import { ItemTagLabel } from '../shared/ItemTagLabel'
 import { MoneyText } from '../shared/MoneyText'
 import { ReasonNote } from '../shared/ReasonNote'
 import type { Game } from '../useGame'
@@ -59,7 +60,10 @@ const OfferRow = ({ offer, adventurer, game }: { offer: ItemOffer; adventurer: A
       <div className="item-details">
         <img className="gear-art item-art" src={itemArt(item)} alt="" />
         <div>
-          <h3>{itemName(item)}</h3>
+          <h3>
+            {itemName(item)}
+            <ItemTagLabel item={item} />
+          </h3>
           <p className="shop-detail">{ITEMS[item].blurb}</p>
           <p className="shop-detail">
             Carrying: <strong>{offer.carrying}</strong> · Spare: <strong>{offer.spare}</strong>

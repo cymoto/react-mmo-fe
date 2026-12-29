@@ -19,7 +19,7 @@ import { SPELLS, type SpellSchool } from '../../../battle/magic/spells'
 import type { BattleUnit } from '../../../battle/units'
 import type { Direction } from '../keyboard/keys'
 import { spellButtonLabel, supplyShortNote } from '../battleText'
-import type { Move } from './battleModes'
+import type { ItemPreview, Move } from './battleModes'
 import { hasAnyUse } from './battleTargets'
 import type { ItemId } from '../../../items/items'
 import { itemMenuLine, itemSubItems } from './itemMenu'
@@ -167,6 +167,12 @@ export const openedOn = (cursor: MenuCursor, submenu: Submenu, subFor: SubItemsF
 export const choiceAt = (cursor: MenuCursor, main: MenuItem[], subFor: SubItemsFor): PopupChoice => {
   const item = cursor.open ? subFor(cursor.open)[cursor.sub] : main[cursor.main]
   return item?.enabled ? item.choice : { kind: 'none' }
+}
+
+/** The item line the cursor is on, like "Potion → Bran" (its range is tinted on the board), or null on any other line. */
+export const highlightedItem = (cursor: MenuCursor, main: MenuItem[], subFor: SubItemsFor): ItemPreview | null => {
+  const item = cursor.open ? subFor(cursor.open)[cursor.sub] : main[cursor.main]
+  return item?.choice.kind === 'item' ? { item: item.choice.item, target: item.choice.target } : null
 }
 
 /** The move the cursor is on (its range is tinted on the board), or null on Wait, an item or a line that opens a submenu. */

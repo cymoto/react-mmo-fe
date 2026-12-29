@@ -15,7 +15,8 @@
  *    using one doesn't end the adventurer's go, so they can still act or take the walk back.
  *    Clicking a red (attackable) enemy attacks it straight away. The line the cursor
  *    is on tints that move's range and lights up who it reaches (red for enemies,
- *    green for allies).
+ *    green for allies). On an Item line it tints the item's range: green for a defensive
+ *    item (a potion), red for an offensive one.
  * 4. "targeting": after picking Attack or a spell, click (or arrow to) who it's for.
  *    For an aimed spell (Fireball, Lightning Bolt) the tiles it can be aimed
  *    at light up instead; hovering one shows what it would hit, and a click casts it.
@@ -66,7 +67,7 @@ import type { ItemId } from '../../../items/items'
 import type { Game } from '../../useGame'
 import { ownedAction, type BattleOwner } from '../battleOwner'
 import { endTurnCommand, type SendBattleAction } from './battleActions'
-import { currentMode, idle, modeOffBoard, modeOnHover, previewing, startMoving, type Mode, type Move } from './battleModes'
+import { currentMode, idle, modeOffBoard, modeOnHover, previewing, startMoving, type ItemPreview, type Mode, type Move } from './battleModes'
 import { escapeStep, stepBack } from './stepBack'
 import { drawnTile } from './walkSteps'
 import { aimingInfo, forecastAt, livingEnemy, shownRange, targetIds, walkShotTiles, type Forecast } from './battleTargets'
@@ -99,8 +100,8 @@ export interface BattleControls extends Omit<QuickTimeCards, 'cardUp' | 'startCa
   friendlyRange: boolean
   /** Tile keys a ranged adventurer could shoot from the end of the gold arrow, tinted red while picking where to walk (see walkShotTiles). */
   walkShots: Set<string>
-  /** The mouse came onto a menu button (its move), or left the buttons (null). */
-  previewMove: (move: Move | null) => void
+  /** The cursor or mouse came onto a menu line (its move, or its item and who it'd go on), or left the lines (both null). */
+  previewMove: (move: Move | null, item?: ItemPreview | null) => void
   /** Escape: close an open submenu, or go back one step (see escapeStep in stepBack.ts). */
   escape: () => void
   /** The action popup's menu and cursor (see useActionPopup.ts). */
@@ -167,7 +168,7 @@ export const useBattleControls = (game: Game, owner: BattleOwner, battle: Battle
 
   const range = shownRange(battle, mode, selected)
   const buttons = menuButtons(battle, mode, selected, send, setMode)
-  const previewMove = (move: Move | null) => setMode(previewing(mode, move))
+  const previewMove = (move: Move | null, item: ItemPreview | null = null) => setMode(previewing(mode, move, item))
   const popup = useActionPopup(battle, selected, { pickMove: buttons.pickMove, useItem: buttons.useItem, wait: buttons.wait, previewMove })
   const pointer = pointerHandlers({ mode, selected, reachable, cursor, setMode })
 

@@ -1,7 +1,7 @@
 /** The item list and the bag helpers (items/items.ts): counting, adding and taking out items. */
 import { describe, expect, it } from 'vitest'
 import { moneyOf } from '../../economy/money'
-import { bagLines, countOf, describeBag, isItemId, ITEM_IDS, itemPrice, withMore, withOneLess } from '../items'
+import { bagLines, countOf, describeBag, isItemId, ITEM_IDS, itemPrice, itemRangeColour, itemTag, itemTagLabel, withMore, withOneLess } from '../items'
 
 describe('the item list', () => {
   it('has the potion, costing 1 gold (n)', () => {
@@ -14,6 +14,18 @@ describe('the item list', () => {
     expect(isItemId('elixir')).toBe(false)
     expect(isItemId('toString')).toBe(false)
     expect(isItemId(3)).toBe(false)
+  })
+})
+
+describe('item tags', () => {
+  it('tags the potion as defensive (n)', () => {
+    expect(itemTag('potion')).toBe('defensive')
+    expect(itemTagLabel('potion')).toBe('Defensive')
+  })
+
+  it('shows a defensive item\'s range in green and an offensive one\'s in red (n)', () => {
+    expect(itemRangeColour('defensive')).toBe('green')
+    expect(itemRangeColour('offensive')).toBe('red')
   })
 })
 

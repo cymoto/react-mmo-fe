@@ -1,6 +1,6 @@
 /**
  * The Bazaar (a Unit management tab, n): where usable items are bought. For now it
- * sells one item, the potion. Each item shows its picture, what it does, its price,
+ * sells one item, the potion. Each item shows its picture, its Defensive or Offensive tag, what it does, its price,
  * how many are spare and how many your heroes carry, and a Buy button (greyed out,
  * with why, when you can't pay). A bought item waits in the item stash until you
  * give it to someone in the Barracks.
@@ -13,6 +13,7 @@ import { canAfford } from '../../economy/wallet'
 import { itemCounts } from '../../items/inventory'
 import { ITEM_IDS, itemName, itemPrice, type ItemId } from '../../items/items'
 import { itemArt } from '../art/art'
+import { ItemTagLabel } from '../shared/ItemTagLabel'
 import { MoneyText } from '../shared/MoneyText'
 import { ReasonNote } from '../shared/ReasonNote'
 import { WalletLine } from '../shared/WalletLine'
@@ -45,7 +46,10 @@ const ItemForSale = ({ item, game }: { item: ItemId; game: Game }) => {
       <div className="item-details">
         <img className="gear-art item-art" src={itemArt(item)} alt="" />
         <div>
-          <h3>{itemName(item)}</h3>
+          <h3>
+            {itemName(item)}
+            <ItemTagLabel item={item} />
+          </h3>
           <p className="shop-detail">{ITEMS[item].blurb}. Using one doesn't end the hero's turn.</p>
           <p className="shop-detail">
             Price: <MoneyText amount={price} />

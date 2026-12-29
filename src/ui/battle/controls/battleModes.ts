@@ -8,8 +8,10 @@
  * 1. "moving": an adventurer is picked and starts its walk animation. Reachable
  *    tiles turn blue, and a gold arrow (`path`) follows the mouse.
  * 2. "walking": the adventurer steps along the arrow, one tile (`step`) at a time.
- * 3. "acting": the action popup is up: Attack (or Shoot), Spell, Miracle, Wait. The line
+ * 3. "acting": the action popup is up: Attack (or Shoot), Spell, Miracle, Item, Wait. The line
  *    the cursor or mouse is on (`preview`) shows that move's range and who it would reach.
+ *    On an Item line ("Potion → Bran") it's `previewItem` instead: the item's range, green
+ *    for a defensive item and red for an offensive one, and who it would go on.
  * 4. "targeting": Attack or a spell was picked (`move`); now pick who it's for.
  * "idle" means nobody is picked. `hover` is the tile under the mouse (or the keyboard's cursor) while the menu is up.
  * Escape goes back one step (escapeStep): from a target to the popup, then the walk is undone (backToStart).
@@ -23,6 +25,7 @@ import { walkRangeLeft } from '../../../battle/board/walkRange'
 import { nextArrowPath, type Reachable } from '../../../battle/board/paths'
 import { isAimed, type SpellId } from '../../../battle/magic/spells'
 import type { BattleUnit } from '../../../battle/units'
+import type { ItemId } from '../../../items/items'
 
 /**
  * "attack" for a normal attack, "pistol" for the default captain's pistol shot (his Shoot, apart from
@@ -30,12 +33,18 @@ import type { BattleUnit } from '../../../battle/units'
  */
 export type Move = 'attack' | 'pistol' | SpellId
 
+/** An Item line of the popup the cursor is on: which item, and who it would go on (a unit id). */
+export interface ItemPreview {
+  item: ItemId
+  target: string
+}
+
 export type Mode =
   | { kind: 'idle' }
   | { kind: 'moving'; unit: string; path: Tile[] }
   | { kind: 'walking'; unit: string; path: Tile[]; step: number }
-  | { kind: 'acting'; unit: string; hover?: Tile; preview?: Move }
-  | { kind: 'targeting'; unit: string; move: Move; hover?: Tile; preview?: Move }
+  | { kind: 'acting'; unit: string; hover?: Tile; preview?: Move; previewItem?: ItemPreview }
+  | { kind: 'targeting'; unit: string; move: Move; hover?: Tile; preview?: Move; previewItem?: ItemPreview }
 
 /** The two modes where the adventurer's menu is open (picking a move, or picking who it's for). */
 export type MenuMode = Extract<Mode, { kind: 'acting' | 'targeting' }>
@@ -60,9 +69,17 @@ export const shownMove = (mode: MenuMode): Move => {
   return mode.preview ?? activeMove(mode)
 }
 
-/** The mode with the mouse on a menu button (`move`), or off the buttons (null). Only the open menu remembers it. */
-export const previewing = (mode: Mode, move: Move | null): Mode => {
-  return isMenuOpen(mode) ? { ...mode, preview: move ?? undefined } : mode
+/**
+ * The mode with the cursor (or mouse) on a menu line: a move's line (`move`), an item's line
+ * (`item`), or neither (both null, off the lines). Only the open menu remembers it.
+ */
+export const previewing = (mode: Mode, move: Move | null, item: ItemPreview | null = null): Mode => {
+  return isMenuOpen(mode) ? { ...mode, preview: move ?? undefined, previewItem: item ?? undefined } : mode
+}
+
+/** The item line the cursor is on (its range and who it'd go on are shown), or null when it's on none. */
+export const shownItem = (mode: Mode): ItemPreview | null => {
+  return isMenuOpen(mode) ? (mode.previewItem ?? null) : null
 }
 
 /** The adventurer whose menu is open, or null when no menu is open. */
@@ -114,7 +131,7 @@ export const currentMode = (chosen: Mode, battle: Battle): Mode => {
  */
 export const modeOnHover = (mode: Mode, tile: Tile, selected: BattleUnit | undefined, reachable: Reachable): Mode | null => {
   // Back on the board, the menu button the mouse was on no longer counts.
-  if (isMenuOpen(mode)) return { ...mode, hover: tile, preview: undefined }
+  if (isMenuOpen(mode)) return { ...mode, hover: tile, preview: undefined, previewItem: undefined }
   if (mode.kind !== 'moving' || !selected) return null
   return { ...mode, path: nextArrowPath(mode.path, tile, reachable, walkRangeLeft(selected)) }
 }

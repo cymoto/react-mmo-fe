@@ -175,6 +175,10 @@
 
 /* The small "You" tag beside your own character's name on the inn, barracks and quest screens. */
 .player-hero-tag { margin-left: 6px; padding: 0 5px; border: 1px solid var(--teal-dark); border-radius: 4px; font-size: 11px; font-weight: 600; color: var(--teal); vertical-align: middle; }
+/* The "Defensive" / "Offensive" label beside an item's name (ItemTagLabel.tsx): green or red, like the item's range on the battle board. */
+.item-tag { margin-left: 6px; padding: 0 5px; border: 1px solid; border-radius: 4px; font-size: 11px; font-weight: 600; vertical-align: middle; }
+.item-tag-defensive { border-color: rgb(74, 222, 128); color: rgb(134, 239, 172); }
+.item-tag-offensive { border-color: rgb(248, 113, 113); color: rgb(252, 165, 165); }
 /* The tier buttons in the Armory and the Barracks gear picker (TierPicker.tsx): one small swatch per tier. */
 .tier-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 8px 0; }
 .tier-picker-label { margin-right: 4px; color: var(--soft); }

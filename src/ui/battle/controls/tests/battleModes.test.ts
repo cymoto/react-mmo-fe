@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activeMove, previewing, shownMove, aimedSpellOf, currentMode, hoveredTile, isMenuOpen, menuUnitOf, modeOffBoard, modeOnHover, startMoving, type MenuMode, type Mode } from '../battleModes'
+import { activeMove, previewing, shownItem, shownMove, aimedSpellOf, currentMode, hoveredTile, isMenuOpen, menuUnitOf, modeOffBoard, modeOnHover, startMoving, type MenuMode, type Mode } from '../battleModes'
 import { testBattle, testUnit } from '../../tests/fixtures'
 
 describe('the menu modes', () => {
@@ -90,6 +90,18 @@ describe('hovering a menu button', () => {
 
   it('shows the picked move otherwise', () => {
     expect(shownMove({ kind: 'targeting', unit: 'a1', move: 'firebolt' })).toBe('firebolt')
+  })
+
+  it('shows an item line the cursor is on (and forgets it for a move line)', () => {
+    const withPotion = previewing({ kind: 'acting', unit: 'a1' }, null, { item: 'potion', target: 'a2' })
+    expect(shownItem(withPotion)).toEqual({ item: 'potion', target: 'a2' })
+    expect(shownItem(previewing(withPotion, 'heal'))).toBeNull()
+    expect(shownItem({ kind: 'idle' })).toBeNull()
+  })
+
+  it('forgets the item line once the mouse is on the board again', () => {
+    const withPotion = previewing({ kind: 'acting', unit: 'a1' }, null, { item: 'potion', target: 'a2' })
+    expect(shownItem(modeOnHover(withPotion, { x: 1, y: 1 }, undefined, new Map())!)).toBeNull()
   })
 
   it('forgets the button once the mouse is on the board again', () => {

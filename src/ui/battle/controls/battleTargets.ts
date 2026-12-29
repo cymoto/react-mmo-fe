@@ -16,7 +16,9 @@ import { isAimed, SPELLS, type SpellId } from '../../../battle/magic/spells'
 import { canAfford } from '../../../battle/party/supplies'
 import { isStructure } from '../../../battle/board/structures'
 import type { BattleUnit } from '../../../battle/units'
-import { aimedSpellOf, hoveredTile, isMenuOpen, isSpellMove, shownMove, type Mode, type Move } from './battleModes'
+import { aimedSpellOf, hoveredTile, isMenuOpen, isSpellMove, shownItem, shownMove, type Mode, type Move } from './battleModes'
+import { ITEMS } from '../../../config/items'
+import { itemRangeColour, itemTag, type ItemId } from '../../../items/items'
 import { canShootPistol } from '../../../battle/boarding/captainTurn'
 import { withPistolInHand } from '../../../battle/boarding/pirateCaptain'
 
@@ -48,6 +50,9 @@ export const hasAnyUse = (battle: Battle, unit: BattleUnit, move: Move): boolean
  */
 export const targetIds = (battle: Battle, mode: Mode, unit: BattleUnit | undefined): Set<string> => {
   if (!unit || !isMenuOpen(mode)) return new Set()
+  // On an Item line ("Potion → Bran"), only the one it would go on lights up.
+  const item = shownItem(mode)
+  if (item) return new Set([item.target])
   const move = shownMove(mode)
   if (!canAfford(battle, unit, move)) return new Set()
   return new Set(battle.units.filter((target) => canUse(battle, unit, move, target)).map((target) => target.id))
@@ -62,6 +67,11 @@ export const rangeTiles = (battle: Battle, unit: BattleUnit, move: Move): Set<st
   if (isSpellMove(move) && isAimed(move)) return keysOf(aimTiles(battle, unit, move))
   const [closest, furthest] = reachOf(unit, move)
   return keysOf(tilesBetween(battle, unit.tile, closest, furthest))
+}
+
+/** Every tile an item reaches from where the unit stands: its own tile, and out to the item's range (a potion's is 1). */
+export const itemRangeTiles = (battle: Battle, unit: BattleUnit, item: ItemId): Set<string> => {
+  return keysOf(tilesBetween(battle, unit.tile, 0, ITEMS[item].range))
 }
 
 /** The closest and furthest a move reaches: a normal attack's (or the pistol's) reach, or a spell's range (from 0 for one cast on your side). */
@@ -83,7 +93,7 @@ export const walkShotTiles = (battle: Battle, mode: Mode, unit: BattleUnit | und
   return keysOf(shotTilesFrom(battle.map, unit, walkTile))
 }
 
-/** The range tint on the board: which tiles it covers, and whether it's green (a move cast on your own side). */
+/** The range tint on the board: which tiles it covers, and whether it's green (a move cast on your own side, or a defensive item). */
 export interface ShownRange {
   tiles: Set<string>
   friendly: boolean
@@ -91,9 +101,12 @@ export interface ShownRange {
 
 /**
  * The range tint on the board: the tiles the move under the mouse (or the one picked) reaches,
- * and whether it's cast on allies. Nothing while acting with no button hovered.
+ * and whether it's cast on allies. On an Item line it's the item's range instead, green for a
+ * defensive item and red for an offensive one. Nothing while acting with no button hovered.
  */
 export const shownRange = (battle: Battle, mode: Mode, unit: BattleUnit | undefined): ShownRange => {
+  const item = shownItem(mode)
+  if (unit && item) return { tiles: itemRangeTiles(battle, unit, item.item), friendly: itemRangeColour(itemTag(item.item)) === 'green' }
   if (!unit || !isMenuOpen(mode) || (mode.kind === 'acting' && !mode.preview)) return { tiles: new Set(), friendly: false }
   const move = shownMove(mode)
   return { tiles: rangeTiles(battle, unit, move), friendly: isFriendlyMove(move) }

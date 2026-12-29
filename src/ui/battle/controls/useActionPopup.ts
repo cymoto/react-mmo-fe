@@ -6,7 +6,7 @@
  *
  * The keyboard (arrows or WASD, Enter) and the mouse (hover, click) both move the
  * same cursor, so the highlighted line is always the one the player last touched.
- * Whatever move the cursor is on has its range tinted on the board (previewMove).
+ * Whatever move (or item) the cursor is on has its range tinted on the board (previewMove).
  */
 import { useState } from 'react'
 import type { Battle } from '../../../battle/battleState'
@@ -15,6 +15,7 @@ import type { Direction } from '../keyboard/keys'
 import {
   choiceAt,
   cursorAfterDirection,
+  highlightedItem,
   highlightedMove,
   mainItems,
   openedOn,
@@ -26,7 +27,7 @@ import {
   type Submenu,
 } from './actionPopup'
 import type { ItemId } from '../../../items/items'
-import type { Move } from './battleModes'
+import type { ItemPreview, Move } from './battleModes'
 
 /** What the popup draws, and what the keys and the mouse call. */
 export interface ActionPopupControls {
@@ -55,7 +56,8 @@ export interface PopupActions {
   /** Uses one of the unit's items on someone (the unit's own id, or an ally's). Their go isn't over. */
   useItem: (item: ItemId, target: string) => void
   wait: () => void
-  previewMove: (move: Move | null) => void
+  /** The cursor is now on a move's line (`move`), an item's line (`item`), or neither (both null). */
+  previewMove: (move: Move | null, item: ItemPreview | null) => void
 }
 
 export const useActionPopup = (battle: Battle, unit: BattleUnit | undefined, actions: PopupActions): ActionPopupControls => {
@@ -65,11 +67,11 @@ export const useActionPopup = (battle: Battle, unit: BattleUnit | undefined, act
   const subFor = (submenu: Submenu) => (unit ? subItems(battle, unit, submenu) : [])
   const cursor = held && held.unit === unit?.id && held.turn === battle.turn ? held.cursor : startCursor(items)
 
-  /** Moves the cursor, and tints the range of the move it's now on. */
+  /** Moves the cursor, and tints the range of the move (or item) it's now on. */
   const moveTo = (next: MenuCursor) => {
     if (!unit) return
     setHeld({ unit: unit.id, turn: battle.turn, cursor: next })
-    actions.previewMove(highlightedMove(next, items, subFor))
+    actions.previewMove(highlightedMove(next, items, subFor), highlightedItem(next, items, subFor))
   }
 
   /** Does what a line says: picks a move (then a target), uses an item, waits, or opens a submenu. */
@@ -84,6 +86,8 @@ export const useActionPopup = (battle: Battle, unit: BattleUnit | undefined, act
   const useAndStartOver = (item: ItemId, target: string) => {
     actions.useItem(item, target)
     setHeld(null)
+    // The item line is gone from under the cursor, so its range tint goes too.
+    actions.previewMove(null, null)
   }
 
   /** The cursor on line `index` of the main menu, closing any submenu. */

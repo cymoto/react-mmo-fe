@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   choiceAt,
   cursorAfterDirection,
+  highlightedItem,
   highlightedMove,
   mainItems,
   openedOn,
@@ -155,6 +156,13 @@ describe('the Item submenu', () => {
     const lines = subItems(items, carrier, 'item')
     expect(lines.map((line) => line.label)).toEqual(['Potion ×2 → yourself', 'Potion ×2 → Bran'])
     expect(choiceAt({ main: 3, open: 'item', sub: 1 }, main, (submenu) => subItems(items, carrier, submenu))).toEqual({ kind: 'item', item: 'potion', target: 'a2' })
+  })
+
+  it('says which item line the cursor is on (for its range tint), and nothing on a move line', () => {
+    const main = mainItems(items, carrier)
+    const subFor = (submenu: Submenu) => subItems(items, carrier, submenu)
+    expect(highlightedItem({ main: 3, open: 'item', sub: 1 }, main, subFor)).toEqual({ item: 'potion', target: 'a2' })
+    expect(highlightedItem({ main: 0, open: null, sub: 0 }, main, subFor)).toBeNull()
   })
 
   it('greys the item out when nobody hurt is in reach, and the Item line when the unit carries nothing', () => {

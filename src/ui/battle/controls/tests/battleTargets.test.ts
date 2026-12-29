@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { aimingInfo, forecastAt, hasAnyUse, isFriendlyMove, keysOf, livingEnemy, rangeTiles, shownRange, targetIds, unitOnTile, walkShotTiles } from '../battleTargets'
+import { aimingInfo, forecastAt, hasAnyUse, isFriendlyMove, itemRangeTiles, keysOf, livingEnemy, rangeTiles, shownRange, targetIds, unitOnTile, walkShotTiles } from '../battleTargets'
 import { testBattle, testEnemy, testUnit } from '../../tests/fixtures'
 
 const hero = testUnit({ tile: { x: 0, y: 0 } })
@@ -22,6 +22,16 @@ describe('targetIds', () => {
     const noArrows = testBattle([archer, nextTo], { supplies: { gunpowder: 0, arrows: 0, reverence: 0, crystals: 0 } })
     expect(targetIds(noArrows, { kind: 'acting', unit: 'a1' }, archer)).toEqual(new Set())
     expect(hasAnyUse(noArrows, archer, 'attack')).toBe(false)
+  })
+})
+
+describe('item lines', () => {
+  it('lights up only the one the item would go on', () => {
+    expect(targetIds(battle, { kind: 'acting', unit: 'a1', previewItem: { item: 'potion', target: 'a1' } }, hero)).toEqual(new Set(['a1']))
+  })
+
+  it('reaches the unit\'s own tile and the tiles right next to it (a potion\'s range is 1)', () => {
+    expect(itemRangeTiles(battle, hero, 'potion')).toEqual(new Set(['0,0', '1,0', '0,1']))
   })
 })
 
@@ -190,6 +200,12 @@ describe('shownRange', () => {
   it('is the picked move\'s range while targeting, green for a heal', () => {
     const range = shownRange(battle, { kind: 'targeting', unit: 'a1', move: 'heal' }, hero)
     expect(range.tiles).toEqual(rangeTiles(battle, hero, 'heal'))
+    expect(range.friendly).toBe(true)
+  })
+
+  it('is the item\'s range while the cursor is on an item line, green for a defensive potion', () => {
+    const range = shownRange(battle, { kind: 'acting', unit: 'a1', previewItem: { item: 'potion', target: 'a1' } }, hero)
+    expect(range.tiles).toEqual(itemRangeTiles(battle, hero, 'potion'))
     expect(range.friendly).toBe(true)
   })
 

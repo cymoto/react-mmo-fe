@@ -11,7 +11,7 @@
  *
  * The numbers (prices, how much a potion heals) live in src/config/items.ts.
  */
-import { ITEMS } from '../config/items'
+import { ITEMS, type ItemTag } from '../config/items'
 import { moneyOf, type Money } from '../economy/money'
 
 /** An item's id, like 'potion' (one of the keys of ITEMS). */
@@ -42,6 +42,21 @@ export const isItemId = (text: unknown): text is ItemId => {
 /** The item's name players read, like "Potion". */
 export const itemName = (item: ItemId): string => {
   return ITEMS[item].name
+}
+
+/** Whether the item helps your side ('defensive') or hurts the other side ('offensive'). */
+export const itemTag = (item: ItemId): ItemTag => {
+  return ITEMS[item].tag
+}
+
+/** The tag as the Bazaar and the Barracks show it: "Defensive" or "Offensive". */
+export const itemTagLabel = (item: ItemId): string => {
+  return itemTag(item) === 'defensive' ? 'Defensive' : 'Offensive'
+}
+
+/** The colour of an item's range on the battle board: green for a defensive item, red for an offensive one (n). */
+export const itemRangeColour = (tag: ItemTag): 'green' | 'red' => {
+  return tag === 'defensive' ? 'green' : 'red'
 }
 
 /** What one of the item costs at the Bazaar. */
