@@ -12,6 +12,9 @@
  * - makes / perSecond: the resource it makes, and how much each second.
  *   A garrison makes nothing; it guards the village and its road instead (see map.ts).
  *   A stable makes nothing either; it makes the village's convoys faster (see map.ts).
+ *   A hospital makes a sickness in its village less likely, and a community center
+ *   makes a festival more likely (how much: HOSPITAL_SICKNESS_CUT and
+ *   COMMUNITY_CENTER_FESTIVAL_BOOST in map.ts).
  *
  * A new building also needs adding to the BuildingKind list in src/map/resources.ts.
  */
@@ -27,4 +30,7 @@ export const BUILDINGS = {
   temple: { name: 'Temple', firstCost: priced(15_000), priceGrowth: 1.15, makes: 'reverence', perSecond: 0.1 },
   garrison: { name: 'Garrison', firstCost: priced(20_000), priceGrowth: 2, makes: null, perSecond: 0 },
   stable: { name: 'Stable', firstCost: priced(15_000), priceGrowth: 2, makes: null, perSecond: 0 },
+  // 3 gold each to start (1 gold = 1,000,000 copper), left out of the 5x. A guess, n can dial it.
+  hospital: { name: 'Hospital', firstCost: 3_000_000, priceGrowth: 1.15, makes: null, perSecond: 0 },
+  communityCenter: { name: 'Community center', firstCost: 3_000_000, priceGrowth: 1.15, makes: null, perSecond: 0 },
 } satisfies Record<string, BuildingInfo>

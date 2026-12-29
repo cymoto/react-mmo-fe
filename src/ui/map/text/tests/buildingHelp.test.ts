@@ -18,6 +18,11 @@ describe('buildingHelpText', () => {
     expect(buildingHelpText('garrison')).toMatch(/^Hires troops to guard the village/)
   })
 
+  it('says what a hospital and a community center do, with the numbers from the config', () => {
+    expect(buildingHelpText('hospital')).toBe('Each one makes a sickness here 5% less likely (counts up to 10)')
+    expect(buildingHelpText('communityCenter')).toBe('Each one makes a festival here 5% more likely (counts up to 10)')
+  })
+
   it('has nothing for a building that makes something (its card says what it makes)', () => {
     expect(buildingHelpText('copperMine')).toBeUndefined()
   })
