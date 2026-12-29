@@ -11,9 +11,11 @@
  *   troopEntries.ts   garrison troops (and a troop's battle numbers as one line)
  *   shipEntries.ts    the port's ships, the pirates' ships and the wall cannon
  *   attributeEntries.ts the six stats and what each one does
+ *   attributeLists.ts the lists every stat gets (gear that needs it, spells it unlocks...)
  *   enemyEntries.ts   enemy kinds (and what challenge rating does to them)
  *   bossEntries.ts    the bosses (the villain at the end of each quest)
  *   eventEntries.ts   every quest event, in groups, and the shared choices
+ *   eventWords.ts     an event's conditions and story text in words
  *   entrySearch.ts    the search box for long sections
  *   infoEntry.ts      what an entry is, and wording they share
  */
@@ -53,56 +55,79 @@ export interface InfoSection {
 
 /** Every section of the Info tab, in order. */
 export function infoSections(): InfoSection[] {
+  return [attributesSection(), ...gearSections(), troopsSection(), shipsSection(), enemiesSection(), bossesSection(), eventsSection()]
+}
+
+/** The six stats. */
+function attributesSection(): InfoSection {
+  return {
+    id: 'attributes',
+    title: 'Attributes',
+    art: 'none',
+    intro: 'The six stats every adventurer has, and what each one changes. Gear can raise or lower them (the numbers below use the stats after gear).',
+    entries: attributeEntries(),
+  }
+}
+
+/** The armory's weapons and armor, then the spells and miracles, one section each. */
+function gearSections(): InfoSection[] {
   return [
-    {
-      id: 'attributes',
-      title: 'Attributes',
-      art: 'none',
-      intro: 'The six stats every adventurer has, and what each one changes. Gear can raise or lower them (the numbers below use the stats after gear).',
-      entries: attributeEntries(),
-    },
     { id: 'melee', title: 'Melee weapons', art: 'gear', entries: gearInSection('melee').map(gearEntry) },
     { id: 'ranged', title: 'Ranged weapons', art: 'gear', entries: gearInSection('ranged').map(gearEntry) },
     { id: 'armor', title: 'Armor', art: 'gear', entries: gearInSection('armor').map(gearEntry) },
     { id: 'spells', title: 'Spells', art: 'spell', entries: spellsOfSchool('spell').map(spellEntry) },
     { id: 'miracles', title: 'Miracles', art: 'spell', entries: spellsOfSchool('miracle').map(spellEntry) },
-    {
-      id: 'troops',
-      title: 'Garrison troops',
-      art: 'troop',
-      intro: 'Hired at a village’s garrison. They guard the village and ride with its convoys, and you lead them when raiders attack.',
-      entries: TROOP_KINDS.map(troopEntry),
-    },
-    {
-      id: 'ships',
-      title: 'Ships',
-      art: 'ship',
-      intro: `The port’s Shipyard builds the first three; pirates sail the next three. A ship needs ${SAILORS_TO_SAIL} sailor to sail, and 1 more for each cannon it fires in a turn.`,
-      entries: shipEntries(),
-    },
-    {
-      id: 'enemies',
-      title: 'Enemies',
-      art: 'enemy',
-      intro: challengeRatingIntro(),
-      entries: Object.entries(ENEMIES).map(([kind, stats]) => enemyEntry(kind, stats)),
-    },
-    {
-      id: 'bosses',
-      title: 'Bosses',
-      art: 'boss',
-      intro: bossesIntro(),
-      entries: bossEntries(),
-    },
-    {
-      id: 'events',
-      title: 'Quest events',
-      art: 'event',
-      intro: 'Every stop a quest can make. Each group opens with a click; type in the box to search them all.',
-      entries: [],
-      groups: eventGroups(),
-    },
   ]
+}
+
+/** The troops a village's garrison hires. */
+function troopsSection(): InfoSection {
+  return {
+    id: 'troops',
+    title: 'Garrison troops',
+    art: 'troop',
+    intro: 'Hired at a village’s garrison. They guard the village and ride with its convoys, and you lead them when raiders attack.',
+    entries: TROOP_KINDS.map(troopEntry),
+  }
+}
+
+/** The port's ships, the pirates' ships and the wall cannon. */
+function shipsSection(): InfoSection {
+  return {
+    id: 'ships',
+    title: 'Ships',
+    art: 'ship',
+    intro: `The port’s Shipyard builds the first three; pirates sail the next three. A ship needs ${SAILORS_TO_SAIL} sailor to sail, and 1 more for each cannon it fires in a turn.`,
+    entries: shipEntries(),
+  }
+}
+
+/** Every enemy kind (src/config/enemies.ts). */
+function enemiesSection(): InfoSection {
+  return {
+    id: 'enemies',
+    title: 'Enemies',
+    art: 'enemy',
+    intro: challengeRatingIntro(),
+    entries: Object.entries(ENEMIES).map(([kind, stats]) => enemyEntry(kind, stats)),
+  }
+}
+
+/** The villains at the end of the quests. */
+function bossesSection(): InfoSection {
+  return { id: 'bosses', title: 'Bosses', art: 'boss', intro: bossesIntro(), entries: bossEntries() }
+}
+
+/** Every quest event, in groups with a search box. */
+function eventsSection(): InfoSection {
+  return {
+    id: 'events',
+    title: 'Quest events',
+    art: 'event',
+    intro: 'Every stop a quest can make. Each group opens with a click; type in the box to search them all.',
+    entries: [],
+    groups: eventGroups(),
+  }
 }
 
 /** The line above the bosses, with the HP numbers from src/config/enemies.ts. */

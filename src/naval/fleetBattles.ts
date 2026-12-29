@@ -10,23 +10,13 @@
  * - createPortRaidBattle: the same, but the far-left column is the port's beach wall,
  *   lined with wall cannons (one a row, on rows picked at random), and the port's
  *   ships wait just right of the wall.
- * - pirateFleetFor: the pirates a challenge rating brings.
- * - fleetStrength / settlesItself: whether a fight at sea settles itself without a battle
- *   (n: a fleet stronger than the pirates wins by itself).
+ *
+ * The pirates a challenge rating brings are in pirateFleets.ts, and whether a fight
+ * settles itself without a battle (fleet strength) in fleetStrength.ts.
  *
  * Like every rule here these are pure: the same seed always gives the same battle.
  */
-import {
-  PIRATE_FLEET_MAX_SHIPS,
-  PIRATE_SHIP_KINDS,
-  SHIP_KINDS,
-  SHIP_STRENGTH_PER_CANNON,
-  SHIP_STRENGTH_PER_HULL,
-  STRENGTH_PER_RIFLEMAN,
-  STRENGTH_PER_SAILOR,
-  type ShipKind,
-  type ShipKindInfo,
-} from '../config/port'
+import { SHIP_KINDS, type ShipKind } from '../config/port'
 import type { Tile } from '../battle/grid'
 import type { BattleUnit } from '../battle/units'
 import { SeededDice } from '../core/random'
@@ -141,65 +131,6 @@ function wallRows(count: number, rows: number, dice: SeededDice): number[] {
  */
 function wallCannonOnRow(row: number): Ship {
   return makeShip({ id: `wall-${row + 1}`, name: `Wall cannon (row ${row + 1})`, kind: 'wall-cannon', side: 'player', tile: { x: BEACH_COLUMN, y: row }, facing: 'up', crew: 0, riflemen: 0 })
-}
-
-// ---------------------------------------------------------------------------
-// Pirate fleets
-// ---------------------------------------------------------------------------
-
-/** A kind's numbers, typed so the optional ones (fleetPoints, pirateCrew...) can be read on any kind. */
-function infoOf(kind: ShipKind): ShipKindInfo {
-  return SHIP_KINDS[kind]
-}
-
-/** How much of a challenge rating one pirate ship of this kind uses up. */
-function fleetPointsOf(kind: ShipKind): number {
-  return infoOf(kind).fleetPoints ?? 1
-}
-
-/**
- * The pirates a challenge rating brings: the rating is spent as points on pirate
- * ships, each picked at random among the kinds that still fit in what's left, until
- * nothing fits or the fleet has PIRATE_FLEET_MAX_SHIPS ships. Rating 0 brings no one.
- */
-export function pirateFleetFor(challengeRating: number, dice: SeededDice): FleetShip[] {
-  const fleet: FleetShip[] = []
-  let pointsLeft = Math.max(0, Math.floor(challengeRating))
-  while (fleet.length < PIRATE_FLEET_MAX_SHIPS) {
-    const fits = PIRATE_SHIP_KINDS.filter((kind) => fleetPointsOf(kind) <= pointsLeft)
-    if (fits.length === 0) break
-    const kind = dice.pickFrom(fits)
-    pointsLeft -= fleetPointsOf(kind)
-    fleet.push(pirateShip(kind, fleet.length))
-  }
-  return fleet
-}
-
-/** The fleet's nth pirate ship (counting from 0), with its kind's pirate crew and riflemen. */
-function pirateShip(kind: ShipKind, index: number): FleetShip {
-  const info = infoOf(kind)
-  return { id: `pirate-${index + 1}`, kind, crew: info.pirateCrew ?? info.maxCrew, riflemen: info.pirateRiflemen ?? info.maxRiflemen, name: shipName(PIRATE_SHIP_NAMES, index) }
-}
-
-// ---------------------------------------------------------------------------
-// Strength: does a fight settle itself?
-// ---------------------------------------------------------------------------
-
-/** One ship's strength: its kind's cannons and hull, and the sailors and riflemen aboard (numbers in config/port.ts). */
-function shipStrength(ship: FleetShip): number {
-  const info = infoOf(ship.kind)
-  const guns = info.cannons * SHIP_STRENGTH_PER_CANNON + info.hull * SHIP_STRENGTH_PER_HULL
-  return guns + ship.crew * STRENGTH_PER_SAILOR + ship.riflemen * STRENGTH_PER_RIFLEMAN
-}
-
-/** A whole fleet's strength: every ship's strength added up. */
-export function fleetStrength(ships: FleetShip[]): number {
-  return ships.reduce((sum, ship) => sum + shipStrength(ship), 0)
-}
-
-/** True when the player's fleet is stronger than the pirates', so the fight is won without a battle (n). */
-export function settlesItself(playerFleet: FleetShip[], pirateFleet: FleetShip[]): boolean {
-  return fleetStrength(playerFleet) > fleetStrength(pirateFleet)
 }
 
 // ---------------------------------------------------------------------------

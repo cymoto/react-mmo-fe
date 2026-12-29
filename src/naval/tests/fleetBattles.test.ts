@@ -1,32 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { SEA_ROWS } from '../../config/naval'
-import {
-  PIRATE_FLEET_MAX_SHIPS,
-  PIRATE_SHIP_KINDS,
-  SHIP_KINDS,
-  SHIP_STRENGTH_PER_CANNON,
-  SHIP_STRENGTH_PER_HULL,
-  type ShipKind,
-  type ShipKindInfo,
-  STRENGTH_PER_RIFLEMAN,
-  STRENGTH_PER_SAILOR,
-} from '../../config/port'
-import { SeededDice } from '../../core/random'
-import {
-  createPortRaidBattle,
-  createSeaFightBattle,
-  fleetStrength,
-  pirateFleetFor,
-  settlesItself,
-  survivingFleet,
-  type FleetShip,
-} from '../fleetBattles'
+import { SHIP_KINDS } from '../../config/port'
+import { createPortRaidBattle, createSeaFightBattle, survivingFleet, type FleetShip } from '../fleetBattles'
 import { findShip, shipsOf, withoutShip, withResultChecked, withShip } from '../navalBattle'
 import { isOpenWater } from '../sea'
 import { isWallCannon } from '../shipKinds'
-
-/** A kind's numbers, with the optional ones (like fleetPoints) readable on any kind. */
-const info = (kind: ShipKind): ShipKindInfo => SHIP_KINDS[kind]
 
 const playerFleet: FleetShip[] = [
   { id: 'ship-1', kind: 'escort', crew: 5, riflemen: 3, name: 'Gull' },
@@ -105,62 +83,6 @@ describe('a pirate raid on the port', () => {
     expect(withResultChecked(next).result).toBeNull()
     for (const wall of walls) next = withoutShip(next, wall.id)
     expect(withResultChecked(next).result).toBe('lost')
-  })
-})
-
-describe('the pirates a challenge rating brings', () => {
-  it('is no fleet at all at rating 0', () => {
-    expect(pirateFleetFor(0, new SeededDice(1))).toEqual([])
-  })
-
-  it('spends the rating on pirate ships, never more than it has', () => {
-    for (const seed of [1, 2, 3, 4, 5]) {
-      for (const rating of [1, 2, 5, 9]) {
-        const fleet = pirateFleetFor(rating, new SeededDice(seed))
-        const spent = fleet.reduce((sum, ship) => sum + (info(ship.kind).fleetPoints ?? 0), 0)
-        expect(spent).toBeLessThanOrEqual(rating)
-        expect(fleet.length).toBeGreaterThan(0)
-        for (const ship of fleet) expect(PIRATE_SHIP_KINDS).toContain(ship.kind)
-      }
-    }
-  })
-
-  it('spends it all, as long as the ship limit allows', () => {
-    const fleet = pirateFleetFor(5, new SeededDice(8))
-    expect(fleet.reduce((sum, ship) => sum + (info(ship.kind).fleetPoints ?? 0), 0)).toBe(5)
-  })
-
-  it('gives each ship its kind’s pirate crew and riflemen, and an id of its own', () => {
-    const fleet = pirateFleetFor(6, new SeededDice(2))
-    for (const ship of fleet) {
-      expect(ship.crew).toBe(info(ship.kind).pirateCrew)
-      expect(ship.riflemen).toBe(info(ship.kind).pirateRiflemen)
-    }
-    expect(new Set(fleet.map((ship) => ship.id)).size).toBe(fleet.length)
-  })
-
-  it(`never sends more than ${PIRATE_FLEET_MAX_SHIPS} ships`, () => {
-    expect(pirateFleetFor(1000, new SeededDice(3))).toHaveLength(PIRATE_FLEET_MAX_SHIPS)
-  })
-
-  it('is the same fleet for the same dice', () => {
-    expect(pirateFleetFor(7, new SeededDice(4))).toEqual(pirateFleetFor(7, new SeededDice(4)))
-  })
-})
-
-describe('fleet strength', () => {
-  it('adds up cannons, hull, sailors and riflemen for each ship', () => {
-    const escort = SHIP_KINDS.escort
-    const expected = escort.cannons * SHIP_STRENGTH_PER_CANNON + escort.hull * SHIP_STRENGTH_PER_HULL + 5 * STRENGTH_PER_SAILOR + 3 * STRENGTH_PER_RIFLEMAN
-    expect(fleetStrength([playerFleet[0]])).toBeCloseTo(expected)
-    expect(fleetStrength(playerFleet)).toBeCloseTo(expected + fleetStrength([playerFleet[1]]))
-    expect(fleetStrength([])).toBe(0)
-  })
-
-  it('settles a fight by itself only when the player’s fleet is the stronger', () => {
-    expect(settlesItself(pirateFleet, playerFleet)).toBe(fleetStrength(pirateFleet) > fleetStrength(playerFleet))
-    expect(settlesItself(playerFleet, [])).toBe(true)
-    expect(settlesItself(playerFleet, playerFleet)).toBe(false)
   })
 })
 

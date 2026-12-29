@@ -4,8 +4,8 @@
 //   GET  /api/google/start     sign in with Google
 //   GET  /api/google/callback  Google sends the browser back here
 //   GET  /api/me               { signInOn, email, isAdmin } (email is null when signed out)
-//   GET  /api/save             { save, savedAt } for the signed-in player (save is null if none yet)
-//   PUT  /api/save             store the save (the body is the save's text)
+//   GET  /api/save             { save, savedAt } for the signed-in player (save is null if none yet; saves.ts)
+//   PUT  /api/save             store the save (the body is the save's text; saves.ts)
 //   POST /api/signout          sign this browser out
 //   GET  /api/gifts            money the admin gave the signed-in player, waiting to be picked up (gifts.ts)
 //   POST /api/gifts/claim      the game has added those gifts (gifts.ts)
@@ -17,10 +17,8 @@ import { claimGifts, listGifts } from './gifts'
 import { finishSignIn, isConfigured, startSignIn } from './google'
 import { json } from './helpers'
 import { isAllowedOrigin } from './origin'
+import { loadSave, storeSave } from './saves'
 import { currentPlayer, endSession } from './sessions'
-
-/** The biggest save accepted (a save is usually a few dozen KB). */
-const MAX_SAVE_BYTES = 1_000_000
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -71,30 +69,6 @@ function findRoute(method: string, pathname: string): Handler | undefined {
 async function me(request: Request, env: Env): Promise<Response> {
   const player = await currentPlayer(env, request)
   return json({ signInOn: isConfigured(env), email: player?.email ?? null, isAdmin: await isAdmin(env, player) })
-}
-
-/** The signed-in player's online save (null if they have none yet). */
-async function loadSave(request: Request, env: Env): Promise<Response> {
-  const player = await currentPlayer(env, request)
-  if (!player) return json({ error: 'signed out' }, 401)
-  const row = await env.DB.prepare('SELECT data, saved_at AS savedAt FROM saves WHERE google_id = ?')
-    .bind(player.googleId)
-    .first<{ data: string; savedAt: number }>()
-  return json({ save: row?.data ?? null, savedAt: row?.savedAt ?? null })
-}
-
-/** Stores the signed-in player's save, replacing any older one ("upsert": insert, or update on conflict). */
-async function storeSave(request: Request, env: Env): Promise<Response> {
-  const player = await currentPlayer(env, request)
-  if (!player) return json({ error: 'signed out' }, 401)
-  const text = await request.text()
-  if (text.length === 0 || text.length > MAX_SAVE_BYTES) return json({ error: 'bad size' }, 413)
-  await env.DB.prepare(
-    'INSERT INTO saves (google_id, data, saved_at) VALUES (?, ?, ?) ON CONFLICT (google_id) DO UPDATE SET data = excluded.data, saved_at = excluded.saved_at',
-  )
-    .bind(player.googleId, text, Date.now())
-    .run()
-  return json({ ok: true })
 }
 
 /** Signs this browser out. (Its answer has no Cache-Control header, unlike json().) */

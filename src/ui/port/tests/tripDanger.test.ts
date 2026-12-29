@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CARGO_CR_PER_COPPER } from '../../../config/port'
 import { emptyResources } from '../../../map/resources'
-import { fleetStrength } from '../../../naval/fleetBattles'
+import { fleetStrength } from '../../../naval/fleetStrength'
 import { challengeRating } from '../../../port/cargo'
 import { portShip } from '../../../port/tests/testPort'
 import { dangerText, tripDanger, typicalPirateStrength } from '../tripDanger'

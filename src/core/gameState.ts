@@ -123,15 +123,22 @@ export const PORT_SEED_MIX = 0x9047
  * so each new game gets its own recruits.
  */
 export function createNewGame(now: number, seed: number = now): GameState {
-  // The map's village names get their own dice, so the inn's first recruits stay the same as before.
-  const mapDice = new SeededDice(seed ^ MAP_SEED_MIX)
   return {
     version: SAVE_VERSION,
     copper: STARTING_COPPER,
     lastTickAt: now,
-    map: newWorldMap(mapDice, now),
     awayEarnings: null,
     seed: seed >>> 0,
+    upkeepOwed: 0,
+    ...newHeroParts(now),
+    ...newQuestParts(),
+    ...newWorldParts(now, seed),
+  }
+}
+
+/** A new game's heroes and their gear: no character yet, no adventurers, an empty stash. */
+function newHeroParts(now: number) {
+  return {
     nextAdventurerNumber: 1,
     adventurers: [],
     // No character yet: the character maker comes first.
@@ -141,18 +148,31 @@ export function createNewGame(now: number, seed: number = now): GameState {
     recruitsRefreshAt: now,
     stash: [],
     amuletStash: [],
-    // The board is empty, so the first tick puts the first quests on it.
+  } satisfies Partial<GameState>
+}
+
+/** A new game's quests: the board is empty, so the first tick puts the first quests on it. */
+function newQuestParts() {
+  return {
     questOffers: [],
     nextQuestNumber: 1,
     activeQuest: null,
     questResult: null,
-    // The mail rolls its own dice (see mail/inbox.ts), so it doesn't change the other rolls.
+  } satisfies Partial<GameState>
+}
+
+/**
+ * A new game's world: the map, the mail, the fights and the port.
+ * The map, the mail and the port each roll their own dice (the seed mixed with their
+ * own number above), so none of them changes the others' rolls, or the inn's first recruits.
+ */
+function newWorldParts(now: number, seed: number) {
+  return {
+    map: newWorldMap(new SeededDice(seed ^ MAP_SEED_MIX), now),
     mail: newInbox(now, seed ^ MAIL_SEED_MIX),
     fights: [],
     nextFightNumber: 1,
     fightResult: null,
-    upkeepOwed: 0,
-    // The port rolls its own dice too (see port/port.ts).
     port: newPort(now, seed ^ PORT_SEED_MIX),
-  }
+  } satisfies Partial<GameState>
 }

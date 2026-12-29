@@ -8,43 +8,37 @@
 import { ContentChecker } from './contentChecker'
 import type { Location, SharedRule, StoryChoice, StoryEvent, StoryLibrary } from './types'
 
-
 export interface LoadResult {
   library: StoryLibrary
   /** Plain sentences like 'Event "shrine": unknown tag "dragon"'. Empty when all is well. */
   problems: string[]
 }
+
 /** Reads events.json and pieces.json (as loaded JSON) into a checked library. */
 export function loadStory(eventsFile: unknown, piecesFile: unknown): LoadResult {
   const events = record(eventsFile)
   const pieces = record(piecesFile)
-  const tagGroups = readTagGroups(pieces.tags)
   const villains = strings(events.villains)
-  const checker = new ContentChecker(tagGroups, Object.keys(record(pieces.families)))
+  const checker = new ContentChecker(readTagGroups(pieces.tags), Object.keys(record(pieces.families)))
   // The villains are read first, so each event's "bosses" list can be checked against them.
-  const villainTags = readVillainTags(pieces.villainTags, checker)
-  const villainFamilies = readVillainFamilies(pieces.villainFamilies, checker)
-  checker.knowBosses(villains, villainTags)
-
+  const villainParts = readVillainParts(pieces, villains, checker)
   const locations = list(pieces.locations).map(readLocation).filter((l) => checker.checkLocation(l))
   const rules = list(pieces.rules).map((r) => r as SharedRule).filter((r) => checker.checkRule(r))
   const storyEvents = list(events.events)
     .map(readEvent)
     .filter((e) => checker.checkEvent(e, locations))
-
   return {
-    library: {
-      events: storyEvents,
-      locations,
-      rules,
-      villainTags,
-      villainFamilies,
-      villains,
-      places: strings(events.places),
-      questNames: strings(events.quests),
-    },
+    library: { events: storyEvents, locations, rules, ...villainParts, villains, places: strings(events.places), questNames: strings(events.quests) },
     problems: checker.problems,
   }
+}
+
+/** The villains' tags and minion families from pieces.json, checked, and told to the checker so it knows the bosses. */
+function readVillainParts(pieces: Record<string, unknown>, villains: string[], checker: ContentChecker): Pick<StoryLibrary, 'villainTags' | 'villainFamilies'> {
+  const villainTags = readVillainTags(pieces.villainTags, checker)
+  const villainFamilies = readVillainFamilies(pieces.villainFamilies, checker)
+  checker.knowBosses(villains, villainTags)
+  return { villainTags, villainFamilies }
 }
 
 /** An event as written, with the defaults filled in (kind obstacle, weight 1, no tags, no picture, any boss). */

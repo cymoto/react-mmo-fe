@@ -7,7 +7,7 @@
  *   stockpile (see cargo.ts), but never below PORT_RAID_MIN_CR.
  * - Who defends: the ships in port (with their crew and riflemen) and the wall
  *   cannons (n). Ships away on a trade trip don't. If they're stronger than the
- *   pirates the raid is beaten off by itself, like a trip's fight (see fleetBattles.ts).
+ *   pirates the raid is beaten off by itself, like a trip's fight (see naval/fleetStrength.ts).
  *   For that, each wall cannon counts as a ship with one cannon and WALL_CANNON_HP
  *   hull points and nobody aboard.
  */
@@ -19,7 +19,8 @@ import {
   WALL_CANNON_HP,
 } from '../config/port'
 import type { SeededDice } from '../core/random'
-import { fleetStrength, type FleetShip } from '../naval/fleetBattles'
+import type { FleetShip } from '../naval/fleetBattles'
+import { fleetStrength } from '../naval/fleetStrength'
 import type { Resources } from '../map/resources'
 import { challengeRating } from './cargo'
 import { hours } from './port'
