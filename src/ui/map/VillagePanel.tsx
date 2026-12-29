@@ -147,16 +147,13 @@ const BuildingCard = ({ game, village, kind }: PanelPartProps & { kind: Building
 }
 
 /**
- * A building card's words, with the building's picture to their left when it has one
- * (the hospital and community center so far). `children` is whatever is written between
- * <BuildingPicture> and </BuildingPicture>: here, the card's words.
+ * A building card's words, with the building's picture to their left. `children` is
+ * whatever is written between <BuildingPicture> and </BuildingPicture>: here, the card's words.
  */
 const BuildingPicture = ({ kind, children }: { kind: BuildingKind; children: ReactNode }) => {
-  const art = buildingArt(kind)
-  if (!art) return <div>{children}</div>
   return (
     <div className="item-details">
-      <img className="building-art item-art" src={art} alt="" />
+      <img className="building-art item-art" src={buildingArt(kind)} alt="" />
       <div>{children}</div>
     </div>
   )
