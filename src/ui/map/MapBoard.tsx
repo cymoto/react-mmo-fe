@@ -1,6 +1,6 @@
 /**
  * The map itself: grass, the shore down the left edge with the port town
- * on it, a road from the castle to each village, the castle, the villages
+ * on it, a road from the castle to each village and one to the port, the castle, the villages
  * with their next-convoy timers and per-second counters, and the convoys.
  *
  * Everything is placed by percent of the map's size (positions come from
@@ -48,8 +48,9 @@ export function MapBoard({
   return (
     <div className="world-map" style={{ aspectRatio: `${MAP_WIDTH} / ${MAP_HEIGHT}` }}>
       <Shore />
-      <PortOnMap picked={picked === PORT_PICK_ID} alert={portNeedsYou} onPick={() => onPick(PORT_PICK_ID)} />
+      {/* Roads go under the port town, so the port's road starts beneath its picture. */}
       <Roads />
+      <PortOnMap picked={picked === PORT_PICK_ID} alert={portNeedsYou} onPick={() => onPick(PORT_PICK_ID)} />
       <KingdomOnMap name={map.kingdomName} />
       {map.villages.map((village, index) => (
         <VillageOnMap

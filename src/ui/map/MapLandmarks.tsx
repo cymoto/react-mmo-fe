@@ -1,13 +1,13 @@
 /**
  * The fixed landmarks on the world map (part of MapBoard.tsx): the castle with
- * the kingdom's name, the shore strip and the port town on it, the roads, and
- * any bandit camps. Placed by percent of the map's size (see mapPlacement.ts).
+ * the kingdom's name, the shore strip and the port town on it, the roads (one to
+ * each village and one to the port), and any bandit camps. Placed by percent of the map's size (see mapPlacement.ts).
  */
 import { KINGDOM_SPOT, MAP_HEIGHT, MAP_WIDTH, PORT_SPOT, SHORE_WIDTH, VILLAGE_SPOTS } from '../../config/map'
 import type { Village } from '../../map/villages'
 import { MAP_ART } from '../art/art'
 import { classNames } from '../shared/classNames'
-import { campSpot, kingdomLabelSpot, placeAt } from './mapPlacement'
+import { campSpot, kingdomLabelSpot, mapRoads, placeAt, sideOfRoad, type MapRoad } from './mapPlacement'
 import { campLabel } from './text/convoyText'
 
 /** The castle in the middle, with the kingdom's name under it once the player has named it. */
@@ -46,31 +46,57 @@ export function PortOnMap({ picked, alert, onPick }: { picked: boolean; alert: b
   )
 }
 
-/** A bandit camp: a small red tent with a campfire, partway along the village's road. */
+/** A bandit camp: two tents, a campfire, stakes and a black flag, partway along the village's road. */
 export function CampOnMap({ village, index }: { village: Village; index: number }) {
-  const at = campSpot(VILLAGE_SPOTS[index])
   const label = campLabel(village.name)
+  return <img className="map-camp" src={MAP_ART.banditCamp} style={placeAt(campSpot(VILLAGE_SPOTS[index]))} alt={label} title={label} />
+}
+
+/** How wide a road is drawn, in map units: its dark edge, and the dirt on top of it. */
+const ROAD_EDGE_WIDTH = 3
+const ROAD_DIRT_WIDTH = 2
+/** How far each wheel rut sits from the middle of the road, and how thick it is (map units). */
+const RUT_OFFSET = 0.45
+const RUT_WIDTH = 0.22
+/** The id of the dirt pattern the roads are filled with (SVG finds a pattern by its id). */
+const DIRT_PATTERN_ID = 'map-road-dirt'
+
+/**
+ * The roads: a dirt road from the castle to each village, and one from the port to the
+ * castle (that one is only for looks). Each road is drawn in layers, bottom first:
+ * a dark brown edge, the dirt (a small repeating picture, see roadDirt in
+ * scripts/draw-map-art.mjs), and two thin worn wheel ruts along it.
+ */
+export function Roads() {
   return (
-    <svg className="map-camp" style={placeAt(at)} viewBox="0 0 12 10" shapeRendering="crispEdges" role="img" aria-label={label}>
-      <title>{label}</title>
-      <polygon points="1,9 5,2 9,9" fill="#b91c1c" stroke="#1b1f2a" strokeWidth={0.6} />
-      <rect x={4.4} y={6} width={1.2} height={3} fill="#1b1f2a" />
-      <rect x={9.5} y={7.5} width={2} height={1.5} fill="#6b4a2a" />
-      <rect x={10} y={6} width={1} height={1.5} fill="#f59e0b" />
+    <svg className="map-roads" viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        {/* A "pattern" is a small picture SVG repeats to fill a shape; here it fills each road's stroke with dirt. */}
+        <pattern id={DIRT_PATTERN_ID} width={1.5} height={1.5} patternUnits="userSpaceOnUse">
+          <image href={MAP_ART.roadDirt} width={1.5} height={1.5} />
+        </pattern>
+      </defs>
+      {mapRoads().map((road, index) => (
+        <RoadOnMap key={index} road={road} />
+      ))}
     </svg>
   )
 }
 
-/** A dirt road from the castle to each village: a dark edge line with a sandy line on top. */
-export function Roads() {
+/** One road's layers: edge, dirt, then the two wheel ruts. */
+function RoadOnMap({ road }: { road: MapRoad }) {
   return (
-    <svg className="map-roads" viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
-      {VILLAGE_SPOTS.map((spot, index) => (
-        <g key={index}>
-          <line x1={KINGDOM_SPOT.x} y1={KINGDOM_SPOT.y} x2={spot.x} y2={spot.y} stroke="#5a3e22" strokeWidth={3} />
-          <line x1={KINGDOM_SPOT.x} y1={KINGDOM_SPOT.y} x2={spot.x} y2={spot.y} stroke="#c8a46a" strokeWidth={2} strokeDasharray="3 0.6" />
-        </g>
+    <g>
+      <RoadLine road={road} stroke="#5a3e22" width={ROAD_EDGE_WIDTH} />
+      <RoadLine road={road} stroke={`url(#${DIRT_PATTERN_ID})`} width={ROAD_DIRT_WIDTH} />
+      {[RUT_OFFSET, -RUT_OFFSET].map((offset) => (
+        <RoadLine key={offset} road={sideOfRoad(road, offset)} stroke="#9a7444" width={RUT_WIDTH} dashes="2.2 0.8" />
       ))}
-    </svg>
+    </g>
   )
+}
+
+/** A straight line along a road, in a colour (or pattern) and width, optionally dashed. */
+function RoadLine({ road, stroke, width, dashes }: { road: MapRoad; stroke: string; width: number; dashes?: string }) {
+  return <line x1={road.from.x} y1={road.from.y} x2={road.to.x} y2={road.to.y} stroke={stroke} strokeWidth={width} strokeDasharray={dashes} />
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { KINGDOM_SPOT, MAP_HEIGHT, MAP_WIDTH } from '../../../config/map'
-import { CAMP_SHARE_OF_ROAD, campSpot, convoyFacesLeft, convoySpot, placeAt, pointAlong } from '../mapPlacement'
+import { KINGDOM_SPOT, MAP_HEIGHT, MAP_WIDTH, PORT_SPOT, VILLAGE_SPOTS } from '../../../config/map'
+import { CAMP_SHARE_OF_ROAD, campSpot, convoyFacesLeft, convoySpot, mapRoads, placeAt, pointAlong, sideOfRoad } from '../mapPlacement'
 
 describe('placeAt', () => {
   it('turns map units into percents of the map', () => {
@@ -35,5 +35,33 @@ describe('the things on the roads', () => {
   it('flips a cart that drives leftwards to the castle', () => {
     expect(convoyFacesLeft(village)).toBe(true)
     expect(convoyFacesLeft({ x: KINGDOM_SPOT.x - 40, y: KINGDOM_SPOT.y })).toBe(false)
+  })
+})
+
+describe('the roads on the map', () => {
+  it('runs one road from the castle to each village', () => {
+    const villageRoads = mapRoads().filter((road) => road.from === KINGDOM_SPOT)
+    expect(villageRoads.map((road) => road.to)).toEqual(VILLAGE_SPOTS)
+  })
+
+  it('also runs a road from the port to the castle (only for looks)', () => {
+    expect(mapRoads()).toContainEqual({ from: PORT_SPOT, to: KINGDOM_SPOT })
+    expect(mapRoads()).toHaveLength(VILLAGE_SPOTS.length + 1)
+  })
+})
+
+describe('sideOfRoad', () => {
+  it('moves a road sideways by the distance, keeping its direction', () => {
+    const road = { from: { x: 0, y: 0 }, to: { x: 10, y: 0 } }
+    expect(sideOfRoad(road, 1)).toEqual({ from: { x: 0, y: 1 }, to: { x: 10, y: 1 } })
+    expect(sideOfRoad(road, -2)).toEqual({ from: { x: 0, y: -2 }, to: { x: 10, y: -2 } })
+  })
+
+  it('works for a slanted road too', () => {
+    const side = sideOfRoad({ from: { x: 0, y: 0 }, to: { x: 3, y: 4 } }, 5)
+    expect(side.from.x).toBeCloseTo(-4)
+    expect(side.from.y).toBeCloseTo(3)
+    expect(side.to.x).toBeCloseTo(-1)
+    expect(side.to.y).toBeCloseTo(7)
   })
 })

@@ -1,8 +1,8 @@
 /**
  * Draws the world map's pictures into public/art/map/: the castle (the
- * kingdom), a village, a convoy cart, the port town, the shore strip for the
- * map's left edge, and an icon for each resource (copper, gunpowder, arrows,
- * reverence, magic crystals).
+ * kingdom), a village, a convoy cart, the port town, a bandit camp, the dirt
+ * the roads are filled with, the shore strip for the map's left edge, and an
+ * icon for each resource (copper, gunpowder, arrows, reverence, magic crystals).
  * Run it with:  node scripts/draw-map-art.mjs
  *
  * It uses the same shaded-shape canvas as the armor and weapons (see
@@ -30,10 +30,13 @@ const PLASTER = material('#e8dcc0')
 const CLOTH = material('#e8e0c8')
 const GOLD = material('#e2b848')
 const LEAF = material('#4f9a3e')
+const DARK_LEAF = material('#3a7a30')
 const IRON = material('#4a505e')
 const SHINE = '#ffffff'
 const WINDOW_LIGHT = '#fde68a'
 const DARK = { base: SHADOW, light: SHADOW, shade: SHADOW, edge: SHADOW }
+/** A "material" that is one colour all over (no light side or edge), for thin lines like shingle rows. */
+const DARK_ONLY = (colour) => ({ base: colour, light: colour, shade: colour, edge: colour })
 
 /** A small one-colour pennant flag on a pole. */
 function flag(canvas, x, y, color) {
@@ -74,7 +77,7 @@ function castle() {
   return canvas.toSvg()
 }
 
-/** A cottage: plaster walls, a pitched roof, a door and a lit window. */
+/** A cottage: plaster walls, a pitched roof, a door and a lit window (the port town's little house). */
 function cottage(canvas, x, y, width, roof) {
   canvas.rect(x, y, x + width, y + 9, PLASTER)
   canvas.polygon([[x - 2, y + 1], [x + width + 3, y + 1], [x + width / 2 + 0.5, y - 7]], roof)
@@ -82,18 +85,189 @@ function cottage(canvas, x, y, width, roof) {
   canvas.rect(x + width - 4, y + 3, x + width - 2, y + 5, material(WINDOW_LIGHT), { edge: false, flat: true })
 }
 
-/** A village: three cottages, a well and a tree. 44 x 34. */
+/** Rows of darker shingle lines across a pitched roof, so it reads as tiles and not one flat shape. */
+function shingleRows(canvas, x, y, width, roof) {
+  const peak = x + width / 2 + 0.5
+  for (let row = y - 4; row <= y - 1; row += 2) {
+    // The roof gets wider further down, so each row's line is longer.
+    const half = ((row - (y - 7)) / 8) * (width / 2 + 2.5)
+    canvas.rect(Math.ceil(peak - half + 1), row, Math.floor(peak + half - 1), row, DARK_ONLY(roof.shade), { edge: false, flat: true })
+  }
+}
+
+/** A little stone chimney with a puff of grey smoke, standing on a roof. */
+function chimney(canvas, x, y) {
+  canvas.rect(x, y, x + 1, y + 2, DARK_STONE, { edge: false })
+  canvas.dots([[x, y - 1], [x + 1, y - 2], [x + 2, y - 2], [x + 2, y - 3]], '#c8ccd4')
+}
+
+/**
+ * A detailed village cottage: timber-framed plaster walls (dark beams across and down),
+ * a tiled roof with shingle rows, a plank door with a knob, and a lit window with a cross
+ * in it and a sill. `withChimney` puts a smoking chimney on the roof.
+ */
+function villageCottage(canvas, x, y, width, roof, withChimney) {
+  canvas.rect(x, y, x + width, y + 9, PLASTER)
+  // Timber frame: a beam under the roof, one along the floor, and posts at the corners.
+  for (const beamY of [y + 1, y + 9]) canvas.rect(x, beamY, x + width, beamY, DARK_WOOD, { edge: false })
+  for (const postX of [x, x + width]) canvas.rect(postX, y + 1, postX, y + 9, DARK_WOOD, { edge: false })
+  canvas.polygon([[x - 2, y + 1], [x + width + 3, y + 1], [x + width / 2 + 0.5, y - 7]], roof)
+  shingleRows(canvas, x, y, width, roof)
+  // The chimney goes on after the roof, so it stands on the slope instead of hiding under it.
+  if (withChimney) chimney(canvas, x + width - 3, y - 6)
+  // Plank door with a gold knob.
+  canvas.rect(x + 2, y + 4, x + 4, y + 9, WOOD, { edge: false })
+  canvas.rect(x + 3, y + 4, x + 3, y + 9, DARK_WOOD, { edge: false })
+  canvas.dots([[x + 4, y + 7]], GOLD.base)
+  // Window: lit glass with a dark cross (the frame) and a wooden sill under it.
+  const windowX = x + width - 5
+  canvas.rect(windowX, y + 3, windowX + 2, y + 5, material(WINDOW_LIGHT), { edge: false, flat: true })
+  canvas.dots([[windowX + 1, y + 3], [windowX + 1, y + 5], [windowX, y + 4], [windowX + 2, y + 4], [windowX + 1, y + 4]], DARK_WOOD.base)
+  canvas.rect(windowX - 1, y + 6, windowX + 3, y + 6, WOOD, { edge: false })
+}
+
+/** A leafy tree: a few overlapping leaf clumps on a trunk, with light leaves on top. */
+function tree(canvas, cx, cy, size) {
+  canvas.rect(cx - 1, cy + size - 1, cx + 1, cy + size * 2, DARK_WOOD)
+  canvas.ellipse(cx - size * 0.45, cy + size * 0.3, size * 0.7, size * 0.65, DARK_LEAF)
+  canvas.ellipse(cx + size * 0.45, cy + size * 0.35, size * 0.7, size * 0.65, DARK_LEAF)
+  canvas.ellipse(cx, cy, size * 0.8, size * 0.75, LEAF)
+  canvas.dots([[cx - 2, cy - 2], [cx - 1, cy - 3], [cx + 1, cy - 2]], tint(LEAF.base, 0.5))
+  canvas.dots([[cx + 2, cy + 2]], '#e35d6a') // An apple.
+}
+
+/** The village well: a stone ring with water, two posts holding a little roof, and a bucket on a rope. */
+function well(canvas, cx, cy) {
+  for (const postX of [cx - 4, cx + 4]) canvas.rect(postX, cy - 8, postX, cy, DARK_WOOD, { edge: false })
+  canvas.polygon([[cx - 6, cy - 7], [cx + 6, cy - 7], [cx, cy - 11]], BROWN_ROOF)
+  canvas.rect(cx - 3, cy - 6, cx + 3, cy - 6, DARK_WOOD, { edge: false })
+  canvas.rect(cx, cy - 6, cx, cy - 4, material('#cdb077'), { edge: false })
+  canvas.rect(cx - 1, cy - 3, cx + 1, cy - 2, IRON, { edge: false })
+  canvas.ellipse(cx, cy + 1, 4.5, 2.5, STONE)
+  canvas.ellipse(cx, cy + 0.5, 2.5, 1, material('#3a78c8'), { edge: false })
+  canvas.dots([[cx - 2, cy + 2], [cx + 2, cy + 2]], DARK_STONE.base)
+}
+
+/** A short picket fence: posts with pointed tops and two rails between them. */
+function fence(canvas, x0, x1, y) {
+  for (let x = x0; x <= x1; x += 2) {
+    canvas.rect(x, y, x, y + 4, WOOD, { edge: false })
+    canvas.dots([[x, y - 1]], WOOD.light)
+  }
+  for (const railY of [y + 1, y + 3]) canvas.rect(x0, railY, x1, railY, DARK_WOOD, { edge: false })
+}
+
+/** A few small flowers in the grass: a coloured dot on a green stem. */
+function flowers(canvas, spots) {
+  for (const [x, y, colour] of spots) {
+    canvas.dots([[x, y + 1]], LEAF.shade)
+    canvas.dots([[x, y]], colour)
+  }
+}
+
+/** A hay bale by a cottage: a round golden bundle with a tie around it. */
+function hayBale(canvas, cx, cy) {
+  canvas.ellipse(cx, cy, 2.5, 2, material('#d8b04a'))
+  canvas.rect(cx, cy - 2, cx, cy + 2, material('#9a7a2a'), { edge: false })
+}
+
+/**
+ * A village: three timber-framed cottages (two with smoking chimneys), a roofed well,
+ * an apple tree, a picket fence with flowers behind it, and a hay bale. 44 x 34, the same size as
+ * before, so it takes the same space on the map.
+ */
 function village() {
   const canvas = new Canvas(44, 34)
-  canvas.ellipse(37, 12, 6, 7, LEAF)
-  canvas.rect(36, 18, 38, 24, DARK_WOOD)
-  cottage(canvas, 4, 12, 12, RED_ROOF)
-  cottage(canvas, 22, 8, 12, BROWN_ROOF)
-  cottage(canvas, 14, 22, 12, RED_ROOF)
-  canvas.ellipse(35, 28, 4, 2.5, STONE)
-  canvas.ellipse(35, 27.5, 2, 1, material('#3a78c8'), { edge: false })
-  canvas.dots([[34, 8]], tint(LEAF.base, 0.5))
+  tree(canvas, 38, 8, 5)
+  villageCottage(canvas, 4, 12, 12, RED_ROOF, true)
+  villageCottage(canvas, 22, 8, 12, BROWN_ROOF, true)
+  hayBale(canvas, 41, 21)
+  villageCottage(canvas, 14, 22, 12, RED_ROOF, false)
+  well(canvas, 35, 28)
+  flowers(canvas, [[3, 25, '#f5c542'], [6, 24, '#e35d6a'], [9, 25, '#c084fc'], [29, 20, '#f5c542']])
+  fence(canvas, 1, 11, 27)
+  canvas.dots([[25, 3], [9, 7]], SHINE)
   canvas.outline()
+  return canvas.toSvg()
+}
+
+/** A bandit tent: a red canvas tent with a dark stripe, an open flap showing the dark inside, and guy ropes pegged out. */
+function banditTent(canvas, left, right, top, bottom, cloth) {
+  const middle = (left + right) / 2
+  canvas.line([left - 1, bottom], [left - 3, bottom], 1, DARK_WOOD, { edge: false })
+  canvas.line([right + 1, bottom], [right + 3, bottom], 1, DARK_WOOD, { edge: false })
+  canvas.polygon([[left, bottom], [middle, top], [right, bottom]], cloth)
+  canvas.line([middle, top + 2], [left + 2, bottom], 1, DARK_ONLY(cloth.shade), { edge: false })
+  canvas.polygon([[middle - 2, bottom], [middle, bottom - 6], [middle + 2, bottom]], DARK)
+  canvas.rect(Math.round(middle), top - 2, Math.round(middle), top, DARK_WOOD, { edge: false })
+}
+
+/** A campfire: crossed logs with orange and yellow flames and a spark. */
+function campfire(canvas, cx, bottom) {
+  canvas.line([cx - 3, bottom], [cx + 3, bottom - 1], 1.4, DARK_WOOD, { edge: false })
+  canvas.line([cx - 3, bottom - 1], [cx + 3, bottom], 1.4, WOOD, { edge: false })
+  canvas.polygon([[cx - 2.5, bottom - 1], [cx, bottom - 7], [cx + 2.5, bottom - 1]], material('#f97316'), { edge: false })
+  canvas.polygon([[cx - 1.2, bottom - 1], [cx, bottom - 4.5], [cx + 1.2, bottom - 1]], material('#fde047'), { edge: false, flat: true })
+  canvas.dots([[cx + 2, bottom - 8]], '#fde68a')
+}
+
+/** A row of sharpened wooden stakes (a rough wall), each a post with a pointed light tip. */
+function stakes(canvas, x0, x1, top, bottom) {
+  for (let x = x0; x <= x1; x += 2) {
+    canvas.rect(x, top + 1, x, bottom, WOOD, { edge: false })
+    canvas.dots([[x, top]], WOOD.light)
+  }
+  canvas.rect(x0, bottom - 2, x1, bottom - 2, DARK_WOOD, { edge: false })
+}
+
+/** The bandits' black flag with a white skull dot, on a tall pole. */
+function banditFlag(canvas, x, top) {
+  canvas.rect(x, top, x, top + 11, DARK_WOOD, { edge: false })
+  canvas.rect(x + 1, top, x + 6, top + 4, material('#2a2a33'), { edge: false })
+  canvas.dots([[x + 3, top + 1], [x + 4, top + 1], [x + 3, top + 2], [x + 4, top + 2]], '#f4f1e6')
+}
+
+/** A loot chest: a wooden box with an iron band and a gold lock. */
+function lootChest(canvas, x, y) {
+  canvas.rect(x, y, x + 5, y + 3, WOOD)
+  canvas.rect(x, y + 1, x + 5, y + 1, IRON, { edge: false })
+  canvas.dots([[x + 2, y + 2], [x + 3, y + 2]], GOLD.base)
+}
+
+/**
+ * A bandit camp on a road: a big red tent and a smaller brown one, a campfire, sharpened
+ * stakes, a black flag and a chest of stolen loot. 30 x 25: it's drawn at the same size on
+ * the map as the old 12 x 10 tent, just with more (smaller) pixels for the extra detail.
+ */
+function banditCamp() {
+  const canvas = new Canvas(30, 25)
+  banditFlag(canvas, 1, 2)
+  stakes(canvas, 0, 6, 15, 22)
+  banditTent(canvas, 18, 28, 9, 20, material('#8a5a34'))
+  banditTent(canvas, 6, 18, 4, 20, material('#b91c1c'))
+  campfire(canvas, 15, 24)
+  lootChest(canvas, 21, 20)
+  canvas.dots([[11, 8]], SHINE)
+  canvas.outline()
+  return canvas.toSvg()
+}
+
+/**
+ * The dirt for the roads: packed sandy earth with darker specks, small pebbles and a few
+ * light grains. 12 x 12 and it tiles, so the map fills each road with it (see Roads in
+ * src/ui/map/MapLandmarks.tsx). It has no outline, because it's a ground texture.
+ */
+function roadDirt() {
+  const canvas = new Canvas(12, 12)
+  for (let y = 0; y < 12; y++) {
+    for (let x = 0; x < 12; x++) {
+      const grain = speckle(x + 40, y + 40)
+      canvas.set(x, y, grain > 0.88 ? '#9a7444' : grain > 0.76 ? '#b8935a' : grain < 0.08 ? '#e6cf9a' : '#c8a46a')
+    }
+  }
+  canvas.dots([[2, 3], [8, 9]], '#7a6a58')
+  canvas.dots([[3, 3], [9, 9]], '#5a4e42')
+  canvas.dots([[2, 2], [8, 8]], '#a89a86')
   return canvas.toSvg()
 }
 
@@ -264,6 +438,8 @@ const PICTURES = {
   village: village(),
   convoy: convoy(),
   'port-town': portTown(),
+  'bandit-camp': banditCamp(),
+  'road-dirt': roadDirt(),
   shore: shore(),
   copper: icon(copperIcon),
   gunpowder: icon(gunpowderIcon),
