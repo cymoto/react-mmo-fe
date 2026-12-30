@@ -9,7 +9,7 @@ import { AdventurerCard } from '../shared/AdventurerCard'
 import { secondsUntil } from '../shared/text/countdowns'
 import { formatDuration } from '../shared/text/formatDuration'
 import type { Game } from '../useGame'
-import { WalletLine } from '../shared/WalletLine'
+import { WalletLine } from '../shared/money/WalletLine'
 
 /** The inn: hire recruits from a list that changes every few minutes, and see your roster. */
 export const InnScreen = ({ game }: { game: Game }) => {

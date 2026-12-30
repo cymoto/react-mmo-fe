@@ -1,6 +1,6 @@
 import { SpellTree } from '../shared/spellTree/SpellTree'
 import type { Game } from '../useGame'
-import { WalletLine } from '../shared/WalletLine'
+import { WalletLine } from '../shared/money/WalletLine'
 
 /**
  * The magic academy: unlock spells with magic crystals along the fire, lightning and ice

@@ -11,7 +11,7 @@
  * (ParryPrompt.tsx) and Space on the quick-time cards (useSpaceKey.ts; WASD too on the casting circle).
  */
 import { useEffect } from 'react'
-import { useLatest } from './useCardClocks'
+import { useLatest } from '../../battle/minigames/useCardClocks'
 
 export const useWindowKeyDown = (onKeyDown: (event: KeyboardEvent) => void): void => {
   const latest = useLatest(onKeyDown)

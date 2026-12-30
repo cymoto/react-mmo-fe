@@ -1,5 +1,5 @@
 import { LOCAL_PLAYER } from '../../core/actions'
-import { MoneyText } from '../shared/MoneyText'
+import { MoneyText } from '../shared/money/MoneyText'
 import type { Game } from '../useGame'
 
 /**

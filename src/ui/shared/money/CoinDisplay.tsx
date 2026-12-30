@@ -1,4 +1,4 @@
-import { shownTiers, type MoneyLike } from '../../economy/money'
+import { shownTiers, type MoneyLike } from '../../../economy/money'
 import { MoneyIcon } from './MoneyIcon'
 
 /**

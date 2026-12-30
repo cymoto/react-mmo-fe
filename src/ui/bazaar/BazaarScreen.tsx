@@ -15,9 +15,9 @@ import { itemCounts } from '../../items/inventory'
 import { ITEM_IDS, itemName, itemPrice, itemSupplyText, type ItemId } from '../../items/items'
 import { itemArt } from '../art/art'
 import { ItemTagLabel } from '../shared/ItemTagLabel'
-import { MoneyText } from '../shared/MoneyText'
+import { MoneyText } from '../shared/money/MoneyText'
 import { ReasonNote } from '../shared/ReasonNote'
-import { WalletLine } from '../shared/WalletLine'
+import { WalletLine } from '../shared/money/WalletLine'
 import type { Game } from '../useGame'
 
 export const BazaarScreen = ({ game }: { game: Game }) => {

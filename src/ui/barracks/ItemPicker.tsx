@@ -18,7 +18,7 @@ import { itemOffer, type ItemOffer } from '../../items/itemPicker'
 import { ITEM_IDS, itemName, itemSupplyText } from '../../items/items'
 import { itemArt } from '../art/art'
 import { ItemTagLabel } from '../shared/ItemTagLabel'
-import { MoneyText } from '../shared/MoneyText'
+import { MoneyText } from '../shared/money/MoneyText'
 import { ReasonNote } from '../shared/ReasonNote'
 import type { Game } from '../useGame'
 

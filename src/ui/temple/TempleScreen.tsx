@@ -4,7 +4,7 @@ import { DEITIES, DEITY_IDS, type DeityId } from '../../heroes/deities'
 import { NobodyHiredYet } from '../shared/NobodyHiredYet'
 import { SpellTree } from '../shared/spellTree/SpellTree'
 import type { Game } from '../useGame'
-import { WalletLine } from '../shared/WalletLine'
+import { WalletLine } from '../shared/money/WalletLine'
 import { classNames } from '../shared/classNames'
 
 /**

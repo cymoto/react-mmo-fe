@@ -12,7 +12,7 @@
  * own keys are switched off while a card is up (see BattleBoard.tsx), so these don't move its cursor.
  */
 import { useEffect, useRef } from 'react'
-import { directionOfKey, steeringDirectionOfKey, type Direction, type SteerAxes } from '../../keyboard/keys'
+import { directionOfKey, steeringDirectionOfKey, type Direction, type SteerAxes } from '../../../shared/keyboard/keys'
 import type { ValueBox } from '../useCardClocks'
 
 export const useSteeringKeys = (axes: SteerAxes): ValueBox<Set<Direction>> => {

@@ -4,14 +4,14 @@
  * (CastingSteps.tsx), firing the aiming card's shot (AimCard.tsx) and stopping
  * the strike card's marker (StrikeCard.tsx).
  *
- * On the casting circle any WASD key counts as Space too (see keyboard/keys.ts). The
+ * On the casting circle any WASD key counts as Space too (see ui/shared/keyboard/keys.ts). The
  * aimers pass `{ wasdFires: false }`, because there WASD steers instead (see keyPush/),
  * and there Enter fires too (n: "enter and space should both work for shooting/aiming").
  * The casting card's typing step doesn't use it, so there W, A, S and D are
  * just letters typed into the box.
  */
-import { isAimerFireKey, isSpaceLikeKey } from '../keyboard/keys'
-import { useWindowKeyDown } from './useWindowKeyDown'
+import { isAimerFireKey, isSpaceLikeKey } from '../../shared/keyboard/keys'
+import { useWindowKeyDown } from '../../shared/keyboard/useWindowKeyDown'
 
 export const useSpaceKey = (onSpace: () => void, options: { wasdFires?: boolean } = {}): void => {
   const wasdFires = options.wasdFires ?? true

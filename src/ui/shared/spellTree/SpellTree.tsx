@@ -9,7 +9,7 @@
 import type { SpellSchool } from '../../../battle/magic/spells'
 import { SPELL_TREES, UNLOCK_PAID_WITH, type SpellPath } from '../../../config/spellTrees'
 import { RESOURCE_LABELS } from '../../../map/resources'
-import { SpellForSale } from '../SpellForSale'
+import { SpellForSale } from './SpellForSale'
 import type { Game } from '../../useGame'
 import './spellTree.css'
 

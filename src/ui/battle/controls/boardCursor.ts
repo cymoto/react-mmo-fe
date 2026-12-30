@@ -14,7 +14,7 @@
 import { isStructure } from '../../../battle/board/structures'
 import type { Battle } from '../../../battle/battleState'
 import { isInside, type BattleMap, type Tile } from '../../../battle/grid'
-import { stepToward, type Direction } from '../keyboard/keys'
+import { stepToward, type Direction } from '../../shared/keyboard/keys'
 import type { Mode } from './battleModes'
 import { unitOnTile } from './battleTargets'
 import { readyToMove } from './keyboardTargeting'

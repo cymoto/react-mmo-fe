@@ -6,12 +6,12 @@
  * its kind holds (the rule is in naval/playground.ts). Crew work the cannons (fewer crew,
  * fewer cannons fire); riflemen shoot up close and board.
  */
-import { MAX_SHIPS_PER_SIDE, PLAYGROUND_RAID_WALL_CANNONS } from '../../../config/naval'
-import { SAILORS_TO_SAIL, SHIP_KINDS, type ShipKind } from '../../../config/port'
-import { planKind, planLimits, shipKindsFor, withScenario, withShipCount, withShipPlan, type NavalScenario, type NavalSetup, type ShipPlan } from '../../../naval/playground'
-import { ENEMY_SHIP_NAMES, PLAYER_SHIP_NAMES, shipName } from '../../../naval/shipNames'
-import type { NavalSide } from '../../../naval/ships'
-import { classNames } from '../../shared/classNames'
+import { MAX_SHIPS_PER_SIDE, PLAYGROUND_RAID_WALL_CANNONS } from '../../../../config/naval'
+import { SAILORS_TO_SAIL, SHIP_KINDS, type ShipKind } from '../../../../config/port'
+import { planKind, planLimits, shipKindsFor, withScenario, withShipCount, withShipPlan, type NavalScenario, type NavalSetup, type ShipPlan } from '../../../../naval/playground'
+import { ENEMY_SHIP_NAMES, PLAYER_SHIP_NAMES, shipName } from '../../../../naval/shipNames'
+import type { NavalSide } from '../../../../naval/ships'
+import { classNames } from '../../../shared/classNames'
 import { NavalStepper } from './NavalStepper'
 
 interface NavalSetupFormProps {

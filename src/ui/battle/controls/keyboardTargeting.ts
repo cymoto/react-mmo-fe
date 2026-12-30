@@ -18,7 +18,7 @@ import { isStructure } from '../../../battle/board/structures'
 import { isAimed, SPELLS } from '../../../battle/magic/spells'
 import { walkRangeLeft } from '../../../battle/board/walkRange'
 import type { BattleUnit } from '../../../battle/units'
-import { stepToward, type Direction } from '../keyboard/keys'
+import { stepToward, type Direction } from '../../shared/keyboard/keys'
 import { isSpellMove, type Mode, type Move } from './battleModes'
 import { targetIds } from './battleTargets'
 

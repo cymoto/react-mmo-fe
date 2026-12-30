@@ -20,7 +20,7 @@ import { amuletName, amuletPoints, describeAmuletPoints, wornAmulet, type Amulet
 import { AMULET_KINDS, amuletOffer, startingAmuletKind, tiersOfKind, type AmuletChoice, type AmuletOffer } from '../../gear/amuletPicker'
 import type { Adventurer } from '../../heroes/adventurers'
 import { amuletArt } from '../art/art'
-import { MoneyText } from '../shared/MoneyText'
+import { MoneyText } from '../shared/money/MoneyText'
 import { ReasonNote } from '../shared/ReasonNote'
 import { AmuletSpreader } from './AmuletSpreader'
 import { classNames } from '../shared/classNames'

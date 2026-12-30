@@ -11,7 +11,7 @@
 import { useState } from 'react'
 import type { Battle } from '../../../battle/battleState'
 import type { BattleUnit } from '../../../battle/units'
-import type { Direction } from '../keyboard/keys'
+import type { Direction } from '../../shared/keyboard/keys'
 import {
   choiceAt,
   cursorAfterDirection,

@@ -5,7 +5,7 @@
  */
 import { sameTile, tileKey, type Tile } from '../../battle/grid'
 import type { Sea } from '../../naval/sea'
-import { stepToward, type Direction } from '../battle/keyboard/keys'
+import { stepToward, type Direction } from '../shared/keyboard/keys'
 import type { NavalCommand } from '../../naval/commands'
 import { nextShipArrow, shipReachable } from '../../naval/movement'
 import type { NavalBattle } from '../../naval/navalBattle'

@@ -4,7 +4,7 @@
  * - The arrow keys and W, A, S, D are the four directions everywhere: the action
  *   popup's menu, picking a target, moving a spell's ground cursor, the parry arrows.
  * - On the aimers (the aiming game's crosshair and the strike game's marker), the arrow
- *   keys and WASD steer (see steeringDirectionOfKey and minigames/keyPush/), and only
+ *   keys and WASD steer (see steeringDirectionOfKey and ui/battle/minigames/keyPush/), and only
  *   Space or Enter (or a click or tap) fires the shot or stops the marker (isAimerFireKey). The strike bar only
  *   goes left and right, so there W, S, up and down do nothing.
  * - On the casting circle, Space and any WASD key stop it (isSpaceLikeKey). The parry only
