@@ -11,6 +11,26 @@ const line = (lines: ShipMenuLine[], id: string): ShipMenuLine => {
 const ship = makeTestShip({ id: 'p1', tile: { x: 5, y: 5 }, facing: 'up', riflemen: 4, crew: 8 })
 const besidePort = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 4, y: 5 } })
 
+describe('a wall cannon’s popup menu', () => {
+  // A wall cannon on the beach wall faces up, so its one gun (its starboard side) fires right, out to sea.
+  const wall = makeTestShip({ id: 'w1', kind: 'wall-cannon', tile: { x: 0, y: 5 }, facing: 'up', riflemen: 0, crew: 0 })
+  const outAtSea = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 3, y: 5 } })
+
+  it('just says Shoot and Wait (n: "Port cannons" made no sense for a wall gun)', () => {
+    const lines = shipMenuLines(makeTestBattle([wall, outAtSea]), wall)
+    expect(lines.map((each) => [each.id, each.label])).toEqual([
+      ['starboard', 'Shoot'],
+      ['wait', 'Wait'],
+    ])
+  })
+
+  it('lets Shoot fire at a ship in its row, and greys it out with the reason when there is none', () => {
+    expect(line(shipMenuLines(makeTestBattle([wall, outAtSea]), wall), 'starboard').enabled).toBe(true)
+    const elsewhere = makeTestShip({ id: 'e1', side: 'enemy', tile: { x: 3, y: 1 } })
+    expect(line(shipMenuLines(makeTestBattle([wall, elsewhere]), wall), 'starboard')).toMatchObject({ enabled: false, reason: 'No enemy on that side in range' })
+  })
+})
+
 describe('the ship’s popup menu', () => {
   it('offers port and starboard cannons, rifles, board and wait, in that order', () => {
     const lines = shipMenuLines(makeTestBattle([ship, besidePort]), ship)

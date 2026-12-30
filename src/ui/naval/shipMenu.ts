@@ -8,6 +8,9 @@
  *   Board               the riflemen and captain go over onto a ship alongside
  *   Wait                this ship is done for the turn
  *
+ * A wall cannon on the beach wall has one gun and no riflemen, so its menu is just Shoot (its one
+ * side's cannon) and Wait.
+ *
  * A line that can't be used now is greyed out, with the reason under it (worked out from the
  * naval rules: in range, the side facing the target, crew to work the guns, riflemen aboard...).
  * The arrow keys (or WASD) move a cursor up and down it, skipping greyed-out lines.
@@ -17,6 +20,7 @@ import { boardingTargets } from '../../naval/boarding/boarding'
 import { broadsideTargets } from '../../naval/cannons'
 import type { NavalBattle } from '../../naval/navalBattle'
 import { rifleTargets } from '../../naval/rifles'
+import { isWallCannon } from '../../naval/shipKinds'
 import { cannonsOnSide, cannonsReady, hasFiredSide, type Broadside, type Ship } from '../../naval/ships'
 import { countOf } from '../../naval/words'
 import type { Order } from './navalOrders'
@@ -36,6 +40,7 @@ export interface ShipMenuLine {
 
 /** Every line of the menu for one of the player's ships, each greyed out with its reason when it can't be used now. */
 export const shipMenuLines = (battle: NavalBattle, ship: Ship): ShipMenuLine[] => {
+  if (isWallCannon(ship)) return wallCannonLines(battle, ship)
   return [
     lineFor('port', 'Port cannons', broadsideReason(battle, ship, 'port')),
     lineFor('starboard', 'Starboard cannons', broadsideReason(battle, ship, 'starboard')),
@@ -43,6 +48,12 @@ export const shipMenuLines = (battle: NavalBattle, ship: Ship): ShipMenuLine[] =
     lineFor('board', 'Board', boardReason(battle, ship)),
     { id: 'wait', label: 'Wait', enabled: true },
   ]
+}
+
+/** A wall cannon's menu: Shoot with its one gun (whichever side it's on), then Wait. */
+const wallCannonLines = (battle: NavalBattle, ship: Ship): ShipMenuLine[] => {
+  const side: Broadside = cannonsOnSide(ship, 'port') > 0 ? 'port' : 'starboard'
+  return [lineFor(side, 'Shoot', broadsideReason(battle, ship, side)), { id: 'wait', label: 'Wait', enabled: true }]
 }
 
 /** A line, usable when there's no reason against it. */
