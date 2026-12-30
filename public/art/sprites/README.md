@@ -91,6 +91,25 @@ sheet leaves the head empty so the body's face shows through, and a hair sheet l
 An enemy is **one whole picture per frame**: one sheet per enemy, nothing stacked on top.
 Draw the enemy, its clothes and its weapon all together.
 
+### Unique heroes (Noelani)
+
+A unique hero (`src/config/uniqueHeroes.ts`) has her own look and gear that never change, so she is
+**one whole picture per frame too**: `unique/<id>.png`, nothing stacked on top. Draw her body, face,
+hair, outfit and weapons all together. Her sheet is a **hero** sheet in every other way: **192 x 288,
+the same 6 rows, facing right**, head and feet in the hero spots (section 4), because her round
+portrait is cut from her first idle frame like every hero's.
+
+The first one is **Noelani** (`unique/noelani.png`): long blue hair, a sleeveless red crop top, baggy
+white pants and a pistol in each hand. She attacks with her `shoot-gun` row, **both arms out**:
+frame 1 brings both pistols up, frame 2 aims, frame 3 fires the front pistol, frame 4 the back one.
+Her `shoot-bow` row is the same (she has no bow). Those two rows don't follow the template's hand
+dots (they're for one long gun): follow her faint drawing in `templates/unique/noelani.png`.
+
+She also has a big **dialogue portrait** for the story scenes, `public/art/portraits/noelani.png`:
+**96 x 128**, one picture, facing right (the game flips it when she talks from the right side). Its
+templates are in `public/art/portraits/templates/`. Every size, path and step is in
+[`../REPLACE-THE-ART.md`, section 2.6](../REPLACE-THE-ART.md#26-unique-heroes-noelani-and-the-dialogue-portraits).
+
 ---
 
 ## 2. Rows and frames
@@ -100,7 +119,7 @@ Every frame is **48 x 48 pixels**. There are always **4 frames across**, so ever
 different: one row of their own size, see section 6.) The exact size of every sheet is in
 [`../REPLACE-THE-ART.md`](../REPLACE-THE-ART.md#21-every-kind-of-sheet).
 
-### Hero sheets (bodies, armor, hair, weapons): 192 x 288 pixels, 6 rows
+### Hero sheets (bodies, armor, hair, weapons, unique heroes): 192 x 288 pixels, 6 rows
 
 | Row | Pixels from the top | Name | What it shows |
 | --- | --- | --- | --- |
@@ -417,6 +436,15 @@ drawing script too (`scripts/sprites/effects/<name>.mjs`, `frames`), run
   into `scripts/sprites/heroLooks.mjs` (a test checks they match). The sheet ids are made by
   `src/sprites/heroLookSheets.ts` (`heroBodySheetId`, `hairSheetId`); the sheet kinds are `body` (with an id),
   `hair` and `heroArmor` in `src/sprites/spriteSheets.ts`.
+- Unique heroes: each is one file in `scripts/sprites/unique/` (like `noelani.mjs`, its colours in
+  `unique/parts/noelaniLook.mjs`), drawn whole into `unique/<id>.png` on the hero rows. A file may export
+  `poses` for rows whose poses aren't the heroes' own (Noelani's two-pistol shot). `layout.json` lists them
+  under `unique`; the sheet kind is `unique`, and `src/sprites/unitSprites.ts` draws any unit or adventurer
+  with `uniqueHeroId` from it (and her attack plays `shoot-gun`, `src/sprites/attackRows.ts`). Her dialogue
+  portrait is drawn by `scripts/draw-portrait-art.mjs` from `scripts/portraits/<id>.mjs` (rules, the custom
+  check and the templates in `scripts/portraits/portraitRules.mjs`); `draw-sprite-sheets.mjs` runs it at the
+  end. In the game, `src/sprites/dialoguePortraits.ts` picks the file and whether to mirror it, and
+  `src/ui/shared/DialoguePortrait.tsx` shows it.
 - Gear tiers: each weapon and armor file's `draw(canvas, pose, row, options)` takes `options.tier`
   (Copper when left out) and colors only its own metal tips, edges, trim and gems for that tier, with the
   helpers in `scripts/sprites/tierParts.mjs` (cloth armor uses `scripts/sprites/armor/parts/tierLook.mjs`;
@@ -447,6 +475,7 @@ drawing script too (`scripts/sprites/effects/<name>.mjs`, `frames`), run
   `layout.json` (run `node scripts/draw-sprite-templates.mjs`; `draw-sprite-sheets.mjs` runs it at the end).
   The marks (`templates.mjs`), the big labelled guides (`guides.mjs`) and the per-enemy and per-effect
   templates are in `scripts/sprite-templates/`; the PNG writer every script shares is `scripts/png.mjs`.
-  A test fails if any enemy, effect, weapon, hero look, troop body, troop armor or tier sheet has no template of the right size.
+  A test fails if any enemy, effect, weapon, hero look, troop body, troop armor, tier or unique hero sheet has no template of the right size
+  (and `scripts/portraits/tests/` if a dialogue portrait or its template is missing or the wrong size).
 - If the frame size, the rows or the poses ever change, redraw every sheet and the templates,
   and update this page.

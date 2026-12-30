@@ -30,8 +30,16 @@ describe('animationGroups', () => {
     expect(group('weapons').entries[0]).not.toHaveProperty('smash')
   })
 
-  it('lists the groups in order: body, hero bodies, hair, armor, hero armor, weapons, enemies, effects', () => {
-    expect(groups.map((g) => g.id)).toEqual(['body', 'heroBodies', 'hair', 'armor', 'heroArmor', 'weapons', 'enemies', 'effects'])
+  it('lists the groups in order: body, hero bodies, hair, armor, hero armor, unique heroes, weapons, enemies, effects', () => {
+    expect(groups.map((g) => g.id)).toEqual(['body', 'heroBodies', 'hair', 'armor', 'heroArmor', 'uniqueHeroes', 'weapons', 'enemies', 'effects'])
+  })
+
+  it('shows each unique hero from her own whole sheet, playing every hero row, by her name', () => {
+    const withNoelani = animationGroups({ ...layout, unique: ['noelani'] }, names).find((g) => g.id === 'uniqueHeroes')!
+    expect(withNoelani.entries).toEqual([
+      { type: 'figure', key: 'unique-noelani', label: 'Noelani', layers: [{ kind: 'unique', id: 'noelani' }], rows: ['idle', 'swing', 'shoot-bow'] },
+    ])
+    expect(group('uniqueHeroes').entries).toEqual([])
   })
 
   it('shows the bare troops’ body playing every hero row', () => {
@@ -117,7 +125,8 @@ describe('the real layout', () => {
   it('has a group entry for every sheet listed in layout.json', async () => {
     const real = (await import('../../../public/art/sprites/layout.json')).default as CatalogLayout
     const counts = animationGroups(real, names).map((g) => g.entries.length)
-    expect(counts).toEqual([1, real.bodies!.length, HAIR_STYLE_IDS.length, real.armor.length, real.heroArmor!.length, real.weapons.length, real.enemies.length, real.effects.length])
+    expect(counts).toEqual([1, real.bodies!.length, HAIR_STYLE_IDS.length, real.armor.length, real.heroArmor!.length, real.unique!.length, real.weapons.length, real.enemies.length, real.effects.length])
+    expect(real.unique).toContain('noelani')
   })
 })
 

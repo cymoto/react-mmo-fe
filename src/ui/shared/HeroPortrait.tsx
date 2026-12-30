@@ -17,13 +17,13 @@
 import type { CSSProperties } from 'react'
 import type { Adventurer } from '../../heroes/adventurers'
 import { portraitCrop } from '../../sprites/heroPortrait'
-import { portraitLayers, type SpriteLayer } from '../../sprites/unitSprites'
+import { adventurerPortraitLayers, type MaybeUniqueHero, type SpriteLayer } from '../../sprites/unitSprites'
 import { SPRITE_LAYOUT } from '../art/sprites'
 import { SpriteFigure } from '../battle/units/SpriteFigure'
 
-/** An adventurer's portrait: their look and the armor they wear now. */
-export const HeroPortrait = ({ adventurer }: { adventurer: Pick<Adventurer, 'look' | 'gear' | 'name'> }) => {
-  return <SpritePortrait layers={portraitLayers(adventurer.look, adventurer.gear.armor)} name={adventurer.name} />
+/** An adventurer's portrait: their look and the armor they wear now (a unique hero's is cut from her own sheet). */
+export const HeroPortrait = ({ adventurer }: { adventurer: Pick<Adventurer, 'look' | 'gear' | 'name'> & MaybeUniqueHero }) => {
+  return <SpritePortrait layers={adventurerPortraitLayers(adventurer)} name={adventurer.name} />
 }
 
 /** A round portrait cut from these sprite layers (bottom first), standing still on the first idle frame. */

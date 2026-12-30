@@ -8,6 +8,7 @@
  *   so a few colors show too (every color of every style would be 56 cards).
  * - Armor: each armor (helmets and hoods, as troops wear it) over the body, playing every hero row.
  * - Hero armor: each armor drawn with no helmet or hood, worn by a hero in the default look.
+ * - Unique heroes: each unique hero's own whole sheet (like Noelani's), playing every hero row.
  * - Weapons: each weapon in the body's hand, playing only the rows its sheet
  *   draws (a sword has no shooting rows, a bow no swing). A weapon that
  *   smashes (the great hammer) is marked `smash`, so the page also plays its
@@ -26,6 +27,7 @@ import { hairSheetId, heroBodySheetId } from './heroLookSheets'
 import { SMASH_WEAPONS } from '../config/hammerSmash'
 import { HAIR_COLOR_IDS, HAIR_COLORS, HAIR_STYLE_IDS, HAIR_STYLES, HERO_GENDERS, SKIN_TONE_IDS, SKIN_TONES, type HairColor, type HairStyle, type HeroGender, type SkinTone } from '../config/heroLooks'
 import { DEFAULT_HERO_LOOK } from '../heroes/heroLook'
+import { UNIQUE_HEROES, type UniqueHeroId } from '../config/uniqueHeroes'
 
 /** The parts of layout.json this needs: the frame grid plus the list of every sheet. */
 export interface CatalogLayout extends SpriteLayout {
@@ -66,7 +68,7 @@ export type AnimationEntry = FigureAnimation | EffectAnimation
 
 /** One heading on the page, like "Armor", and what's under it. */
 export interface AnimationGroup {
-  id: 'body' | 'heroBodies' | 'hair' | 'armor' | 'heroArmor' | 'weapons' | 'enemies' | 'effects'
+  id: 'body' | 'heroBodies' | 'hair' | 'armor' | 'heroArmor' | 'uniqueHeroes' | 'weapons' | 'enemies' | 'effects'
   title: string
   entries: AnimationEntry[]
 }
@@ -79,6 +81,7 @@ export const animationGroups = (layout: CatalogLayout, names: NameLookup): Anima
     hairGroup(layout),
     armorGroup(layout, names),
     heroArmorGroup(layout, names),
+    uniqueHeroGroup(layout),
     weaponGroup(layout, names),
     enemyGroup(layout, names),
     effectGroup(layout, names),
@@ -109,6 +112,11 @@ const hairGroup = (layout: CatalogLayout): AnimationGroup => {
 /** The Hero armor heading: each armor drawn with no head cover (layout.json's "heroArmor"; none in older layouts). */
 const heroArmorGroup = (layout: CatalogLayout, names: NameLookup): AnimationGroup => {
   return { id: 'heroArmor', title: 'Hero armor', entries: (layout.heroArmor ?? []).map((id) => heroArmorEntry(layout, id, names.gear(id))) }
+}
+
+/** The Unique heroes heading: each unique hero's own sheet (layout.json's "unique"; none in older layouts). */
+const uniqueHeroGroup = (layout: CatalogLayout): AnimationGroup => {
+  return { id: 'uniqueHeroes', title: 'Unique heroes', entries: (layout.unique ?? []).map((id) => uniqueHeroEntry(layout, id)) }
 }
 
 /** The Armor heading: one entry per armor sheet. */
@@ -162,6 +170,12 @@ const hairEntry = (layout: CatalogLayout, style: HairStyle, color: HairColor): F
 /** One hero armor, worn by a hero in the default look (body, armor, hair), the way it looks in a battle. */
 const heroArmorEntry = (layout: CatalogLayout, id: string, label: string): FigureAnimation => {
   return { type: 'figure', key: `heroArmor-${id}`, label, layers: heroLayers(DEFAULT_HERO_LOOK, id, null), rows: layout.heroRows }
+}
+
+/** One unique hero, her whole sheet, labelled with her name from src/config/uniqueHeroes.ts (her id if the config has none). */
+const uniqueHeroEntry = (layout: CatalogLayout, id: string): FigureAnimation => {
+  const label = UNIQUE_HEROES[id as UniqueHeroId]?.name ?? id
+  return { type: 'figure', key: `unique-${id}`, label, layers: [{ kind: 'unique', id }], rows: layout.heroRows }
 }
 
 /** One armor or weapon sheet, drawn over the body so it's seen the way it looks in a battle. `rows` defaults to every hero row. */

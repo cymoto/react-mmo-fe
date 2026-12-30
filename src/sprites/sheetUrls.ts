@@ -27,6 +27,7 @@ const FOLDER_NAMES: Record<SheetFolder, string> = {
   effects: 'effects',
   hair: 'hair',
   heroArmor: 'hero-armor',
+  unique: 'unique',
 }
 
 /**

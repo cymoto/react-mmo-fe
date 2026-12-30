@@ -6,14 +6,15 @@
  * crossbow or mortar plays shoot-gun, a staff casts, a
  * sword swings); casting a spell or miracle plays "cast". An enemy plays
  * its "attack" row whatever it does, unless that move has a row of its own
- * (the dragon's flame breath plays "breathe", see ENEMY_MOVE_ROWS).
+ * (the dragon's flame breath plays "breathe", see ENEMY_MOVE_ROWS). A unique hero's normal
+ * attack plays her own sheet's attack row (Noelani fires both pistols: "shoot-gun", see UNIQUE_ATTACK_ROW).
  *
  * Pure: the caller passes the weapons' rows (from layout.json).
  */
 import type { BattleUnit } from '../battle/units'
 import { BREATH_ACTION } from '../battle/turns/enemyAction'
 import { baseIdOf } from '../gear/gearTiers'
-import { hasOwnSheet, heldWeapon } from './unitSprites'
+import { hasOwnSheet, heldWeapon, type MaybeUniqueHero } from './unitSprites'
 
 /** Enemy moves with a row of their own on the enemy's sheet, by the scene's action words. Everything else plays "attack". */
 const ENEMY_MOVE_ROWS: Readonly<Record<string, string>> = {
@@ -23,14 +24,18 @@ const ENEMY_MOVE_ROWS: Readonly<Record<string, string>> = {
 /** The row a hero plays for a normal attack when their weapon names no row of its own (or they have no weapon). */
 const DEFAULT_ATTACK_ROW = 'swing'
 
+/** The row a unique hero plays for a normal attack: her sheet's shoot-gun row (Noelani's twin pistols, both arms out). */
+const UNIQUE_ATTACK_ROW = 'shoot-gun'
+
 /**
  * The row the one acting plays on a fight card, from what it did (the
  * scene's action, like "attacks" or "casts Heal"). `weaponRows` maps a
  * weapon id to its attack row, like { 'hunting-bow': 'shoot-bow' }.
  */
-export const attackRowFor = (unit: BattleUnit, action: string, weaponRows: Readonly<Record<string, string>>): string => {
+export const attackRowFor = (unit: BattleUnit & MaybeUniqueHero, action: string, weaponRows: Readonly<Record<string, string>>): string => {
   if (hasOwnSheet(unit)) return ENEMY_MOVE_ROWS[action] ?? 'attack'
   if (isCasting(action)) return 'cast'
+  if (unit.uniqueHeroId) return UNIQUE_ATTACK_ROW
   return weaponRowOf(unit, weaponRows) || DEFAULT_ATTACK_ROW
 }
 

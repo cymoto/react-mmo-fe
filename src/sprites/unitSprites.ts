@@ -17,6 +17,9 @@
  *   armor (helmets and hoods and all), then the weapon. A bandit is always
  *   drawn in its kind's bandit armor from src/config/enemies.ts, so a battle saved
  *   back when bandits wore player armor still shows the new bandit look.
+ * - A unique hero (like Noelani, see src/config/uniqueHeroes.ts) is one whole sheet of her own,
+ *   unique/<id>.png, with her outfit, hair and weapons drawn in. A unit or adventurer is one when it
+ *   carries `uniqueHeroId`. Her sheet is cut like a hero's (the six hero rows) and faces right.
  * - On a fight card the one acting plays an attack row: see attackRows.ts.
  *
  * Pure: the caller passes a hero's armor (it lives on the adventurer, not the
@@ -32,6 +35,15 @@ import { hairSheetId, heroBodySheetId } from './heroLookSheets'
 import { ENEMIES } from '../config/enemies'
 import { baseIdOf } from '../gear/gearTiers'
 import { hasDeckSheet } from '../battle/boarding/deckCrew'
+import type { UniqueHeroId } from '../config/uniqueHeroes'
+
+/**
+ * Anything that may be a unique hero: a battle unit or an adventurer with `uniqueHeroId` set
+ * (like 'noelani'). The field is optional, so everyone else (and older saves) just leaves it out.
+ */
+export interface MaybeUniqueHero {
+  uniqueHeroId?: UniqueHeroId | null
+}
 
 /**
  * One layer to draw: a kind of sheet, and which one (the body needs no id).
@@ -57,10 +69,16 @@ export const isDrawnFacingRight = (unit: BattleUnit): boolean => {
 }
 
 /** The layers that draw this unit, bottom first. `armor` is a hero's armor; a troop or bandit has its own in its outfit. */
-export const spriteLayersFor = (unit: BattleUnit, armor: string | null): SpriteLayer[] => {
+export const spriteLayersFor = (unit: BattleUnit & MaybeUniqueHero, armor: string | null): SpriteLayer[] => {
+  if (unit.uniqueHeroId) return uniqueHeroLayers(unit.uniqueHeroId)
   if (hasOwnSheet(unit)) return [{ kind: 'enemies', id: unit.kind }]
   if (isHero(unit)) return heroLayers(unit.look ?? DEFAULT_HERO_LOOK, armor, heldWeapon(unit))
   return outfitLayers(wornArmor(unit, armor), heldWeapon(unit))
+}
+
+/** A unique hero's one layer: her whole sheet, unique/<id>.png (her pistols and outfit are drawn into it). */
+export const uniqueHeroLayers = (id: UniqueHeroId): SpriteLayer[] => {
+  return [{ kind: 'unique', id }]
 }
 
 /**
@@ -100,8 +118,15 @@ const hasTierSheets = (kind: SheetKind): boolean => {
 }
 
 /** An adventurer standing in their gear, for screens outside battle (the same layers as their battle unit). */
-export const adventurerLayers = (adventurer: Pick<Adventurer, 'look' | 'gear'>): SpriteLayer[] => {
+export const adventurerLayers = (adventurer: Pick<Adventurer, 'look' | 'gear'> & MaybeUniqueHero): SpriteLayer[] => {
+  if (adventurer.uniqueHeroId) return uniqueHeroLayers(adventurer.uniqueHeroId)
   return heroLayers(adventurer.look, adventurer.gear.armor, adventurer.gear.weapon)
+}
+
+/** An adventurer's round portrait layers: their body, armor and hair (no weapon), or a unique hero's own sheet. */
+export const adventurerPortraitLayers = (adventurer: Pick<Adventurer, 'look' | 'gear'> & MaybeUniqueHero): SpriteLayer[] => {
+  if (adventurer.uniqueHeroId) return uniqueHeroLayers(adventurer.uniqueHeroId)
+  return portraitLayers(adventurer.look, adventurer.gear.armor)
 }
 
 /** A hero's layers for their round portrait: body, armor and hair, with no weapon in the way. */
@@ -113,7 +138,7 @@ export const portraitLayers = (look: HeroLook, armor: string | null | undefined)
  * The layers for a battle unit's round portrait (the popup when it's picked): the same as on the
  * board, with the weapon left out. A hero shows their face and hair; a troop its helmet or hood.
  */
-export const unitPortraitLayers = (unit: BattleUnit, armor: string | null): SpriteLayer[] => {
+export const unitPortraitLayers = (unit: BattleUnit & MaybeUniqueHero, armor: string | null): SpriteLayer[] => {
   return spriteLayersFor(unit, armor).filter((layer) => layer.kind !== 'weapons')
 }
 

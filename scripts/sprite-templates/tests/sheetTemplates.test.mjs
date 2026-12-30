@@ -141,6 +141,11 @@ describe('hero look templates', () => {
     expect(ruby.placeholder).toBe('weapons/tiers/dagger@ruby.png')
   })
 
+  it('names a template for every unique hero sheet, at the same path as its sheet, with it faint underneath', () => {
+    const files = templateFiles({ ...WITH_LOOKS, unique: ['noelani'] })
+    expect(files.find((file) => file.path === 'unique/noelani.png').placeholder).toBe('unique/noelani.png')
+  })
+
   it('is the size of a hero sheet, with a label in the first frame', () => {
     const grid = heroLookTemplate(WITH_LOOKS, ['HAIR'], null)
     expect(sizeOf(grid)).toEqual({ width: 192, height: 288 })
@@ -197,6 +202,12 @@ describe('the templates on disk', () => {
     for (const { id } of LAYOUT.weapons) expect([id, sizeOnDisk(`weapons/${id}.png`)]).toEqual([id, heroSize])
     expect(tierSheets(LAYOUT).length).toBeGreaterThan(0)
     for (const { path } of tierSheets(LAYOUT)) expect([path, sizeOnDisk(path)]).toEqual([path, heroSize])
+  })
+
+  it('has a template of the right size for every unique hero sheet', () => {
+    const heroSize = { width: 192, height: 48 * LAYOUT.heroRows.length }
+    expect(LAYOUT.unique.length).toBeGreaterThan(0)
+    for (const id of LAYOUT.unique) expect([id, sizeOnDisk(`unique/${id}.png`)]).toEqual([id, heroSize])
   })
 
   it('has the plain enemy template at the plain enemy size', () => {

@@ -23,14 +23,15 @@ There are four ways a picture gets swapped, depending on what it is:
 
 | What | How you swap it | Gets drawn over by a script? |
 | --- | --- | --- |
-| **Anything that moves** (heroes, hair, armor, weapons, troops, bandits, enemies, bosses, captains, sailors, arrows, spells, slashes) | Save a PNG at `public/art/sprites/custom/<same path as the sheet>`. Yours wins by itself. | **Never.** `custom/` is yours; no script writes there. |
+| **Anything that moves** (heroes, unique heroes like Noelani, hair, armor, weapons, troops, bandits, enemies, bosses, captains, sailors, arrows, spells, slashes) | Save a PNG at `public/art/sprites/custom/<same path as the sheet>`. Yours wins by itself. | **Never.** `custom/` is yours; no script writes there. |
+| **Dialogue portraits** (the big picture of whoever is talking in a story scene, like Noelani's) | Save a PNG at `public/art/portraits/custom/<id>.png`. Yours wins by itself. | **Never.** |
 | **Screen backgrounds** (the scene behind each tab) | Save a PNG at `public/art/backgrounds/custom/<screen>.png`. | **Never.** |
 | **Quest event pictures** | Save your PNG **over** `public/art/events/<name>.png`. | **Yes**, `node scripts/draw-event-art.mjs` would draw over it. Keep a copy. |
 | **Every other still picture** (ships, buildings, map, icons, tiles, gear pictures...) | They're SVG files. Draw a PNG at the size listed, then run `npm run png-to-svg -- <your.png> <the .svg>`. | **Yes**, that picture's drawing script would draw over it. Keep your PNG and run the command again. |
 
 Then:
 
-1. Run `npm run check-sprites` (checks sprite sheets and backgrounds). Fix anything it calls WRONG.
+1. Run `npm run check-sprites` (checks sprite sheets, backgrounds and dialogue portraits). Fix anything it calls WRONG.
 2. Run `npm run dev`, open the page it prints, and look at it in the game (each table below says where).
 3. Commit and push. The live site rebuilds by itself and uses your picture.
 
@@ -87,6 +88,7 @@ All of these are **PNG, 8-bit RGBA, see-through background**. "Drop yours at" is
 | **Navy rifleman and sailor** (your men on deck) | `sprites/enemies/navy_rifleman.png`, `navy_sailor.png` | **192 x 144** | 48 x 48 | 4 | **3**: `idle`, `attack`, `walk` | `sprites/custom/enemies/<id>.png` | `templates/enemies/<id>.png` | **left** (the board flips them) | a boarding battle |
 | **Pirate rifleman and deckhand** (the pirates on deck) | `sprites/enemies/pirate_rifleman.png`, `pirate_deckhand.png` | **192 x 144** | 48 x 48 | 4 | **3**: `idle`, `attack`, `walk` | `sprites/custom/enemies/<id>.png` | `templates/enemies/<id>.png` | **left** | a boarding battle |
 | **Pirate captain** | `sprites/enemies/pirate_captain.png` | 192 x 96 | 48 x 48 | 4 | 2: `idle`, `attack` (pistol, then cutlass) | `sprites/custom/enemies/pirate_captain.png` | `templates/enemies/pirate_captain.png` | **left** | a boarding battle |
+| **Unique hero** (a hero with her own look, gear and quests, like Noelani: one whole picture per frame, nothing stacked, see 2.6) | `sprites/unique/<id>.png`, 1 file now: `noelani` | 192 x 288 | 48 x 48 | 4 | the same 6 as a hero (`idle`, `walk`, `swing`, `shoot-bow`, `shoot-gun`, `cast`) | `sprites/custom/unique/<id>.png` | `templates/unique/<id>.png` | right | Info > Animations > Unique heroes; her quest on the Quest board |
 | **Effect** (arrows, bullets, spells, slashes, bites: one row, no animations to pick from) | `sprites/effects/<id>.png`, 29 files (table in 2.4) | its own: **frames x size wide, size tall**, like `arrow.png` 96 x 24 | 16, 24, 32 or 48 square (table in 2.4) | 4 | **1** row | `sprites/custom/effects/<id>.png` | `templates/effects/<id>.png` (or a blank `templates/effect-16.png`, `effect-24.png`, `effect-32.png`, `effect-48.png`) | flying ones point **right** | Info > Animations > Effects; any fight card |
 
 Which way they face: draw each sheet facing **one** way only. Heroes, troops, bandits and their
@@ -309,10 +311,58 @@ hide or delete the template layer before you export. All of them are in
 | `weapons/<id>.png`, `weapons/tiers/<id>@<tier>.png` | 192 x 288 | One per weapon (14) and per tier sheet (234). |
 | `enemies/<id>.png` | 192 x 96, or 192 x 144 for the six with a 3rd row | One per enemy sheet (44), with each row's name written in its first frame. |
 | `effects/<id>.png` | that effect's sheet size | One per effect (29). |
+| `unique/<id>.png` | 192 x 288 | One per unique hero (1: `noelani`), her sheet faint underneath. |
+
+The dialogue portraits' templates are beside the portraits, not in `sprites/templates/`: see 2.6.
 
 The templates are drawn by `node scripts/draw-sprite-sheets.mjs` (which runs
 `scripts/draw-sprite-templates.mjs` at the end), so they always match the game. A test fails if a
 sheet has no template of the right size.
+
+### 2.6 Unique heroes (Noelani) and the dialogue portraits
+
+A **unique hero** (see `src/config/uniqueHeroes.ts`) has her own look, gear, abilities and quests.
+The first one is **Noelani**: long blue hair, a sleeveless red crop top, baggy white pants and a
+pistol in each hand. She has **two pictures**, and you can redo either one.
+
+#### Her sprite sheet (the battle board, fight cards, cards and round portraits)
+
+| Thing | Exactly |
+| --- | --- |
+| The game's file | `public/art/sprites/unique/noelani.png` |
+| Drop yours at | `public/art/sprites/custom/unique/noelani.png` (make the `custom/unique` folder) |
+| Start from | `public/art/sprites/templates/unique/noelani.png` (her current sheet faint underneath) |
+| Size | **192 x 288** pixels: 4 frames across, 6 rows down, each frame **48 x 48** |
+| Type | PNG, 8-bit RGBA, see-through background |
+| Rows, top to bottom | `idle`, `walk`, `swing`, `shoot-bow`, `shoot-gun`, `cast` (pixels from the top: 0, 48, 96, 144, 192, 240) |
+| Faces | **right** (the game mirrors her when she walks left) |
+| What's in it | **all of her in one picture**: body, face, hair, outfit and **both pistols**. Nothing is stacked on top of her, so don't leave the pistols out. |
+| Which rows matter most | `shoot-gun` is her attack: **both arms out**, frame 1 bringing both pistols up, frame 2 aiming, frame 3 the front pistol fires, frame 4 the back pistol fires. `idle` and `walk` play all the time. `shoot-bow` is never used (she has no bow): copy `shoot-gun` into it. `swing` and `cast` are barely used: anything that looks like her with both pistols is fine. |
+| Where her head goes | the same spot as every hero (the middle of the head at x 24, y 13 in each frame, 1 lower in idle frames 3 and 4), because her **round portrait** is cut from her first `idle` frame: the 30 x 30 square from x 9 to 38 and y 0 to 29. |
+| Feet | on y = 45 in every frame, like everyone. |
+| Note | Her two shooting rows don't follow the template's red and blue hand dots (those are for one gun at the shoulder): follow her own faint drawing instead. |
+
+#### Her dialogue portrait (the story scenes, beside the text box)
+
+| Thing | Exactly |
+| --- | --- |
+| The game's file | `public/art/portraits/noelani.png` |
+| Drop yours at | `public/art/portraits/custom/noelani.png` (the `custom` folder is already there) |
+| Start from | `public/art/portraits/templates/noelani.png` (her current portrait faint underneath), or the blank `public/art/portraits/templates/portrait-template.png` |
+| Size | **96 x 128** pixels (the game shows it 2x bigger, 192 x 256, with hard pixel edges) |
+| Type | PNG, 8-bit RGBA, see-through background |
+| Frames | **one** picture, no animation |
+| Faces | **right**. Don't draw a left-facing one: when she talks from the right side of the screen the game flips it by itself, so she always looks in toward the middle. |
+| What's in it | her head and shoulders down to the waist (the bottom edge cuts across her midriff) |
+| The template's dotted lines | across, from the top: the top of the head (y 8), the eyes (y 44), the chin (y 64), the shoulders (y 78); down the middle (x 48). Keep a new character's head on the same lines so everyone in a scene is the same size. |
+
+Then `npm run check-sprites` checks both (name, size, see-through), and you can look at the sheet in
+Info > Animations > Unique heroes and the portrait in her quest's story scenes.
+
+To **add another unique hero's pictures** later: a new file in `scripts/sprites/unique/<id>.mjs`
+(copy `noelani.mjs`) and `scripts/portraits/<id>.mjs` (copy that `noelani.mjs`), then run
+`node scripts/draw-sprite-sheets.mjs`. It draws `sprites/unique/<id>.png`, `portraits/<id>.png` and
+both templates, and lists the new sheet in `layout.json` under `unique`.
 
 ---
 
@@ -358,7 +408,7 @@ hard pixel edges.
 
 ---
 
-## 4. Step by step: four examples
+## 4. Step by step: five examples
 
 How to draw in each app (opening the template, the grid, the pencil, exporting at 100%) is in
 [`sprites/README.md`, section 5](sprites/README.md#5-draw-it-in-your-app). These are the whole jobs,
@@ -381,6 +431,22 @@ start to finish.
 Any other hero, troop or bandit layer is the same job with its own template and file name from the
 table in 2.1: a body, a hero armor (`custom/hero-armor/plate-armor.png`), a weapon
 (`custom/weapons/short-sword.png`), a tier (`custom/weapons/tiers/short-sword@gold.png`).
+
+### A unique hero: Noelani
+
+1. Open `public/art/sprites/templates/unique/noelani.png`. It's 192 x 288, her whole sheet faint
+   underneath, the hero marks on top.
+2. Draw **all of her** on a new layer, in every frame of every row (24 frames): face, long blue
+   hair, red crop top, baggy white pants and **a pistol in each hand**. She faces **right**. Keep
+   her head where the faint one is (her round portrait is cut from the first frame). Her
+   `shoot-gun` row has both arms out; copy it into `shoot-bow`.
+3. Hide the template layer and export a **192 x 288** PNG at 100%.
+4. Save it as `public/art/sprites/custom/unique/noelani.png`.
+5. For her talking picture: open `public/art/portraits/templates/noelani.png` (96 x 128), draw her
+   head and shoulders **facing right** on a new layer, hide the template, export a **96 x 128** PNG
+   and save it as `public/art/portraits/custom/noelani.png`.
+6. `npm run check-sprites` (both should say `OK`), then `npm run dev`: Info > Animations > Unique
+   heroes plays her sheet; her quest's story scenes show the portrait.
 
 ### An enemy: the Lich
 
@@ -429,15 +495,16 @@ Ships are SVG pictures with no `custom/` folder, so you draw a PNG and swap it i
 
 ## 5. Checking your work
 
-`npm run check-sprites` looks at **every PNG** in `public/art/sprites/custom/` and
-`public/art/backgrounds/custom/` and prints `OK` or `WRONG` and why, for each one:
+`npm run check-sprites` looks at **every PNG** in `public/art/sprites/custom/`,
+`public/art/backgrounds/custom/` and `public/art/portraits/custom/` and prints `OK` or `WRONG` and
+why, for each one:
 
 | It checks | For |
 | --- | --- |
-| The name is one the game knows (and lists the right names if not) | every sprite sheet: bodies, hair, armor, hero armor, weapons, tiers, enemies, effects; every background |
+| The name is one the game knows (and lists the right names if not) | every sprite sheet: bodies, hair, armor, hero armor, weapons, tiers, unique heroes, enemies, effects; every background; every dialogue portrait |
 | It's really a PNG (not a JPG with `.png` on the end) | all of them |
-| The exact size (and says the size it should be, with the rows) | every sprite sheet, effects included |
-| The background can be see-through (saved with transparency) | every sprite sheet |
+| The exact size (and says the size it should be, with the rows) | every sprite sheet, effects included; every dialogue portrait (96 x 128) |
+| The background can be see-through (saved with transparency) | every sprite sheet and dialogue portrait |
 | The shape is 16:9 | every background |
 
 It **can't** see your drawing, so it can't tell if a frame is empty, a pose is off, the picture
@@ -451,7 +518,7 @@ Where to look, by eye, with `npm run dev`:
 
 | What | Where |
 | --- | --- |
-| Every sprite sheet playing every row (custom ones included) | Info > Animations |
+| Every sprite sheet playing every row (custom ones included), unique heroes too | Info > Animations |
 | Every hero face, hair style and colour | Info > Hero looks |
 | Anything in a real battle (pick heroes, troops, enemies, a boss and the map) | Info > Battle playground |
 | Ships, the sea wall, sea shots, boarding battles | Info > Battle playground > Naval battle |
@@ -477,7 +544,9 @@ brand new `custom/` file doesn't show), and on the live site a few minutes after
 | Your picture doesn't show up at all | The wrong folder (like `custom/plate-armor.png` with no `armor/`), or the site hasn't rebuilt. | Check the "Drop yours at" path. Restart `npm run dev`, or wait for the live site after the push. |
 | Grey lines or red, blue and green dots in the game | The template layer was exported too. | Delete the template layer, then export again. |
 | Soft, blurry edges, in-between colours | Anti-aliasing or smooth scaling. | Pencil tool, anti-aliasing off, scale only with "nearest neighbour". |
-| The hero faces left, or the enemy right | Drawn facing the wrong way. | Flip the whole picture horizontally (Flip Horizontal in the Edit or Image menu). Heroes and their layers face right; every `enemies/` sheet faces left; ship side pictures face right. |
+| The hero faces left, or the enemy right | Drawn facing the wrong way. | Flip the whole picture horizontally (Flip Horizontal in the Edit or Image menu). Heroes, unique heroes and their layers face right; every `enemies/` sheet faces left; ship side pictures face right; dialogue portraits face right. |
+| A dialogue portrait looks away from the middle on the right side | It was drawn facing left. | Draw it facing right only; the game flips it on the right side. |
+| Noelani has no pistols in battle | Her sheet is one whole picture: nothing adds a weapon on top. | Draw both pistols into every frame of `custom/unique/noelani.png`. |
 | The wrong animation plays (walking when it should swing) | Rows in the wrong order. | Hero rows: idle, walk, swing, shoot-bow, shoot-gun, cast. Enemy rows: idle, attack (then breathe or walk). |
 | Part of the character is cut off, or shows in the next frame | It crosses its 48 x 48 box. | Keep every frame inside its own box. |
 | The character jumps or slides between frames | Frames not lined up with the guide. | Match the head, hands and feet to the template's marks in every frame; feet on y = 45. |
