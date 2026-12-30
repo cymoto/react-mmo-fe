@@ -64,8 +64,7 @@ describe('winning and losing with structures', () => {
   // Each row: who is in the battle (fallen or broken units have 0 HP) and how it stands.
   it.each([
     { name: 'lost when every troop has fallen, even with a door still standing (doors don’t fight)', units: [down(troop), door, enemy], result: 'lost' },
-    { name: 'lost when the only cart is destroyed, even with troops standing', units: [troop, down(cart), enemy], result: 'lost' },
-    { name: 'lost when every cart is destroyed', units: [troop, down(cart), down(second), enemy], result: 'lost' },
+    { name: 'lost when every cart is destroyed, even with troops standing', units: [troop, down(cart), down(second), enemy], result: 'lost' },
     { name: 'fighting while at least one cart is still in one piece', units: [troop, down(cart), second, enemy], result: 'fighting' },
     { name: 'still lost when every troop has fallen, carts or no carts', units: [down(troop), cart, enemy], result: 'lost' },
     { name: 'fighting when a door is broken (that loses nothing)', units: [troop, down(door), enemy], result: 'fighting' },

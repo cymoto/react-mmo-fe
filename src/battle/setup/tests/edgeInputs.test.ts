@@ -1,15 +1,13 @@
 /**
  * Edge inputs for setting up a quest battle: an empty party, quest events
  * that add a fractional or NaN number of enemies (saved quest data can hold
- * anything), and enough starting tiles for the biggest party.
+ * anything), and the lowest and highest terrain rolls.
  *
- * Why: `Array(count)` throws for a count that isn't a whole number 0 or more,
- * and a party member past the last starting tile would get no tile at all.
+ * Why: `Array(count)` throws for a count that isn't a whole number 0 or more.
+ * (Enough starting tiles for the biggest party is checked in setup.test.ts.)
  */
 import { describe, expect, it } from 'vitest'
-import { MAX_PARTY } from '../../../config/quests'
 import { enemyLineup } from '../enemyLineup'
-import { PARTY_TILES } from '../startingTiles'
 import { generateTerrain, sidesConnect } from '../terrain'
 import { fixedDice } from '../../tests/testDice'
 
@@ -28,13 +26,6 @@ describe('enemyLineup with edge inputs', () => {
     expect(enemyLineup([], 2, { skeleton: Number.NaN })).toEqual(plain)
     expect(enemyLineup([], 2, { skeleton: Infinity })).toEqual(plain)
     expect(enemyLineup([], 2, { skeleton: -Infinity })).toEqual(plain)
-  })
-})
-
-describe('starting tiles', () => {
-  it('has a tile for every member of the biggest party (MAX_PARTY hires plus you), each different', () => {
-    expect(PARTY_TILES.length).toBeGreaterThanOrEqual(MAX_PARTY + 1)
-    expect(new Set(PARTY_TILES.map((tile) => `${tile.x},${tile.y}`)).size).toBe(PARTY_TILES.length)
   })
 })
 

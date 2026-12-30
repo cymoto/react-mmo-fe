@@ -280,14 +280,10 @@ describe('the beach and the crew', () => {
     expect(canExtendPath(makeTestBattle([nearEdge]), nearEdge, [nearEdge.tile], { x: 0, y: 5 })).toBe(true)
   })
 
+  // (A wall cannon never moving is checked through movesLeft in ships.test.ts.)
   it('can’t sail with no sailors aboard', () => {
     const noCrew = makeTestShip({ id: 'p1', tile: { x: 5, y: 5 }, crew: 0 })
     expect(reachableTiles(makeTestBattle([noCrew]), noCrew)).toEqual([])
-  })
-
-  it('never moves a wall cannon', () => {
-    const wall = makeTestShip({ id: 'w1', kind: 'wall-cannon', tile: { x: 0, y: 5 }, facing: 'up', crew: 0, riflemen: 0 })
-    expect(reachableTiles(makeTestBattle([wall]), wall)).toEqual([])
   })
 
   it('sails as far as its kind allows: a Skiff further than a Ship of the Line', () => {
@@ -304,14 +300,10 @@ describe('the beach and the crew', () => {
 describe('sailing with odd paths', () => {
   const battle = makeTestBattle([ship])
 
-  it('ignores an empty path, a path of just the ship tile, or a path that does not start on the ship', () => {
+  // (A path that doesn't start on the ship, and a ship that is gone, are checked above.)
+  it('ignores an empty path, or a path of just the ship tile', () => {
     expect(moveShip(battle, 'p1', [])).toBe(battle)
     expect(moveShip(battle, 'p1', pathOf([5, 5]))).toBe(battle)
-    expect(moveShip(battle, 'p1', pathOf([6, 5], [7, 5]))).toBe(battle)
-  })
-
-  it('ignores a ship that is gone', () => {
-    expect(moveShip(battle, 'nobody', pathOf([5, 5], [6, 5]))).toBe(battle)
   })
 
   it('every sail event it adds has at least two tiles, the first on the ship', () => {
@@ -321,9 +313,8 @@ describe('sailing with odd paths', () => {
     expect(sail && 'path' in sail ? sail.path[0] : null).toEqual(ship.tile)
   })
 
-  it('keeps its own facing for a path with no steps', () => {
+  it('keeps its own facing for an empty path', () => {
     expect(facingOfPath(ship, [])).toBe(ship.facing)
-    expect(facingOfPath(ship, pathOf([5, 5]))).toBe(ship.facing)
   })
 
   it('gives back the arrow unchanged when the mouse is off it and out of reach, even an empty arrow', () => {

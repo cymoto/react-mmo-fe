@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applyAction } from '../../core/applyAction'
-import { attributePointPrice, FIRST_ATTRIBUTE_POINT_PRICE, pointsAdded, respecPrice, RESPEC_PRICE_PER_LEVEL } from '../temple'
+import { attributePointPrice, FIRST_ATTRIBUTE_POINT_PRICE, pointsAdded, RESPEC_PRICE_PER_LEVEL } from '../temple'
 import { makeTestAdventurer } from './testAdventurer'
 import { firstAdventurer, gameWithAdventurer, testAction } from './testGame'
 import { subtractMoney } from '../../economy/money'
@@ -98,10 +98,7 @@ describe('chooseDeity', () => {
 describe('respec', () => {
   const raised = { ...baseStats, strength: 4, wisdom: 3 } // 5 points added on top of the starting stats
 
-  it('costs a set price per level', () => {
-    expect(respecPrice(makeTestAdventurer({ level: 3 }))).toBe(3 * RESPEC_PRICE_PER_LEVEL)
-  })
-
+  // (The price, a set amount per level, is checked in src/config/tests/prices.test.ts.)
   it('puts stats back to where they started and gives back the points', () => {
     const game = gameWithAdventurer({ stats: raised, startingStats: baseStats, attributePoints: 1 }, { copper: 10_000n })
     const after = applyAction(game, testAction('respec'))

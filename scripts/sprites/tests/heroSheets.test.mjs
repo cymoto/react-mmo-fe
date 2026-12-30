@@ -44,9 +44,10 @@ describe('the hero look sheets on disk', () => {
     expect(LAYOUT.hair).toEqual(hairIds)
   })
 
-  it.each(bodyIds)('has a whole body/%s.png', (id) => expectWholeHeroSheet(`body/${id}.png`))
-  it.each(hairIds)('has a whole hair/%s.png', (id) => expectWholeHeroSheet(`hair/${id}.png`))
-  it.each(LAYOUT.heroArmor)('has a whole hero-armor/%s.png', (id) => expectWholeHeroSheet(`hero-armor/${id}.png`))
+  // One test per folder, looping its sheets: a failure names the sheet (the path is in every check).
+  it('has a whole sheet for every body', () => bodyIds.forEach((id) => expectWholeHeroSheet(`body/${id}.png`)))
+  it('has a whole sheet for every hair', () => hairIds.forEach((id) => expectWholeHeroSheet(`hair/${id}.png`)))
+  it('has a whole sheet for every hero armor', () => LAYOUT.heroArmor.forEach((id) => expectWholeHeroSheet(`hero-armor/${id}.png`)))
 
   it('lists the head joint of every frame, for custom hair', () => {
     LAYOUT.heroRows.forEach((row) => expect(LAYOUT.heads[row]).toEqual(POSES[row].map((pose) => joints(pose).head)))
@@ -65,14 +66,23 @@ describe('the tier sheets on disk', () => {
     expect(LAYOUT.tieredHeroArmor).toEqual(LAYOUT.heroArmor)
   })
 
-  it.each(heroArmorSheets.map((each) => each.path))('has a whole %s', (path) => expectWholeHeroSheet(path))
+  it('has a whole sheet for every hero armor in every tier', () => heroArmorSheets.forEach((each) => expectWholeHeroSheet(each.path)), 60_000)
 
-  it.each(sheets.map((each) => [each.path, each]))('%s is the size of a hero sheet and differs from its Copper sheet', (_path, { path, folder, base }) => {
-    const grid = sheet(path)
-    expect(grid, `${path} is missing`).not.toBeNull()
-    expect([grid[0].length, grid.length]).toEqual([FRAME * LAYOUT.framesPerRow, FRAME * LAYOUT.heroRows.length])
-    expect(JSON.stringify(grid)).not.toEqual(JSON.stringify(sheet(`${folder}/${base}.png`)))
-  })
+  // Reading a few hundred sheets takes a while, so this one test gets a longer time limit.
+  it('makes every tier sheet the size of a hero sheet, and different from its Copper sheet', () => {
+    /** Each Copper sheet as text, read once and kept, since every tier of an item compares with it. */
+    const copperSheets = new Map()
+    const copperSheet = (path) => {
+      if (!copperSheets.has(path)) copperSheets.set(path, JSON.stringify(sheet(path)))
+      return copperSheets.get(path)
+    }
+    for (const { path, folder, base } of sheets) {
+      const grid = sheet(path)
+      expect(grid, `${path} is missing`).not.toBeNull()
+      expect([path, grid[0].length, grid.length]).toEqual([path, FRAME * LAYOUT.framesPerRow, FRAME * LAYOUT.heroRows.length])
+      expect(JSON.stringify(grid), `${path} is the same as its Copper sheet`).not.toEqual(copperSheet(`${folder}/${base}.png`))
+    }
+  }, 60_000)
 })
 
 describe('the hair follows the head and leaves the face clear', () => {

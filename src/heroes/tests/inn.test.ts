@@ -28,11 +28,7 @@ describe('isRosterFull', () => {
 })
 
 describe('recruitPrice', () => {
-  it('is 250 copper (5 x 50) for each stat point', () => {
-    // makeTestAdventurer has 1 in all six stats: 6 points.
-    expect(recruitPrice(makeTestAdventurer())).toBe(1_500)
-  })
-
+  // (The price itself, 5 x 50 copper a stat point, is checked in src/config/tests/prices.test.ts.)
   it('costs more for a better recruit', () => {
     const better = makeTestAdventurer({ stats: { ...makeTestAdventurer().stats, strength: 6 } })
     expect(recruitPrice(better)).toBeGreaterThan(recruitPrice(makeTestAdventurer()))
@@ -47,13 +43,6 @@ describe('refreshInnIfDue', () => {
     expect(after.recruitsRefreshAt).toBe(1_000 + INN_REFRESH_MS)
   })
 
-  it('gives every recruit its own id and moves the id counter on', () => {
-    const after = refreshInnIfDue(createNewGame(1_000), 1_000)
-    const ids = after.recruits.map((recruit) => recruit.id)
-    expect(new Set(ids).size).toBe(RECRUITS_PER_REFRESH)
-    expect(after.nextAdventurerNumber).toBe(1 + RECRUITS_PER_REFRESH)
-  })
-
   it('moves the seed on, so the next list is different', () => {
     const game = createNewGame(1_000)
     const first = refreshInnIfDue(game, 1_000)
@@ -62,10 +51,11 @@ describe('refreshInnIfDue', () => {
     expect(second.recruits.map((r) => r.stats)).not.toEqual(first.recruits.map((r) => r.stats))
   })
 
-  it('numbers the new ids on from the id counter', () => {
+  it('numbers each new recruit’s own id on from the id counter, and moves the counter on', () => {
     const game = { ...createNewGame(1_000), nextAdventurerNumber: 7 }
-    const ids = refreshInnIfDue(game, 1_000).recruits.map((recruit) => recruit.id)
-    expect(ids).toEqual(Array.from({ length: RECRUITS_PER_REFRESH }, (_, i) => `a${7 + i}`))
+    const after = refreshInnIfDue(game, 1_000)
+    expect(after.recruits.map((recruit) => recruit.id)).toEqual(Array.from({ length: RECRUITS_PER_REFRESH }, (_, i) => `a${7 + i}`))
+    expect(after.nextAdventurerNumber).toBe(7 + RECRUITS_PER_REFRESH)
   })
 
   it('rolls exactly these recruits from seed 42 (guards the order of the dice rolls, which saved games rely on)', () => {

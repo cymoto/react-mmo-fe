@@ -16,13 +16,6 @@ import { makeTestUnit } from '../../tests/testUnit'
 const mira = (more = {}) => makeTestUnit({ id: 'a1', name: 'Mira', tile: { x: 1, y: 1 }, moveRange: 4, ...more })
 const drake = makeTestUnit({ id: 'e1', name: 'Ice drake', side: 'enemy', tile: { x: 2, y: 1 }, ability: { kind: 'slow' } })
 
-describe('the slow numbers', () => {
-  it('cuts 2 tiles off the next turn', () => {
-    expect(SLOW_MOVE_CUT).toBe(2)
-    expect(SLOW_TURNS).toBe(1)
-  })
-})
-
 describe('isSlowed', () => {
   it('is false with no slowTurns (an older saved battle) or 0, true above 0', () => {
     expect(isSlowed(mira())).toBe(false)

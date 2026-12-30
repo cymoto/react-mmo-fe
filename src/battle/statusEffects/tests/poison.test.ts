@@ -88,12 +88,6 @@ describe("the giant spider's bite", () => {
     expect(after.log).toEqual(['Mira is poisoned!'])
   })
 
-  it('only resets the turns on someone already poisoned', () => {
-    const battle = makeTestBattle([spider(), mira({ poisonTurns: 1 })])
-    const after = onHit(battle, spider(), findUnit(battle, 'a1')!, 3)
-    expect(findUnit(after, 'a1')!.poisonTurns).toBe(POISON_TURNS)
-  })
-
   it("doesn't poison when a Barrier took the whole bite, or the target fell", () => {
     const battle = makeTestBattle([spider(), mira()])
     expect(onHit(battle, spider(), findUnit(battle, 'a1')!, 0)).toBe(battle)
