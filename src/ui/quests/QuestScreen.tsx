@@ -8,6 +8,7 @@ import { playerHero } from '../../heroes/playerCharacter'
 import { SupplyAmounts } from '../map/HeldAmounts'
 import { startingPicks, stillHired } from './partyPicks'
 import { captainQuestBlock } from '../../port/captains'
+import { unlockLineForBossQuest } from '../../map/townUnlocks'
 import { AlwaysGoing, PartyPicker } from './PartyPicker'
 import { QuestStop } from './QuestStop'
 import { ResultNotice } from './QuestResultNotice'
@@ -91,9 +92,15 @@ const SuppliesToTake = ({ game }: { game: Game }) => {
   )
 }
 
-/** One quest on the board: its name, villain, stops and reward, and a Start button (greyed out until anyone is going). */
+/**
+ * One quest on the board: its name, villain, stops and reward, which town winning it unlocks,
+ * and a Start button (greyed out until anyone is going).
+ */
 const OfferCard = ({ offer, party, canStart, game }: { offer: QuestOffer; party: string[]; canStart: boolean; game: Game }) => {
   const start = () => game.send({ type: 'startQuest', offer: offer.id, party, player: LOCAL_PLAYER })
+  // Every usual quest's villain fights as a boss, so winning it opens the next locked town
+  // (n: "for quests say which village quests unlock"). Null once every town is open.
+  const unlockLine = unlockLineForBossQuest(game.state.map)
   return (
     // data-testid is a name for the smoke tests (see smoke/README.md).
     <li className="shop-card" data-testid="quest-offer">
@@ -102,6 +109,11 @@ const OfferCard = ({ offer, party, canStart, game }: { offer: QuestOffer; party:
         <p className="shop-detail">
           Villain: <strong>{offer.villain}</strong> · {offer.stops} stops · CR {offer.challengeRating}
         </p>
+        {unlockLine && (
+          <p className="shop-detail quest-unlock" data-testid="quest-unlock">
+            <strong>{unlockLine}</strong>
+          </p>
+        )}
         {offer.clearsCamp && <p className="shop-detail">Coming home clears the camp, so that road's convoys are safer again.</p>}
         <p className="shop-detail">
           Reward: <strong>{formatMoney(offer.reward.copper)}</strong> and <strong>{offer.reward.experience} experience</strong>{' '}

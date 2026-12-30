@@ -14,6 +14,8 @@ import {
   lockedTownHint,
   openTownIds,
   townUnlockOrder,
+  townUnlockedByNextWin,
+  unlockLineForBossQuest,
   villagesNearestCastleFirst,
   withBossWin,
 } from '../townUnlocks'
@@ -103,5 +105,32 @@ describe('telling the player how to open a locked town', () => {
   it('says how many boss quests to win', () => {
     expect(lockedTownHint(newMap(), 'v1')).toBe('Locked. Win a boss quest to unlock it.')
     expect(lockedTownHint(newMap(), PORT_TOWN_ID)).toBe('Locked. Win 2 more boss quests to unlock it.')
+  })
+})
+
+describe('telling the quest board which town the next boss win opens', () => {
+  it('names the second village in a new game, then the port, then the next village', () => {
+    const map = newMap()
+    const secondVillage = map.villages.find((village) => village.id === 'v1')!.name
+    expect(townUnlockedByNextWin(map)).toBe(secondVillage)
+    expect(townUnlockedByNextWin(afterWins(1))).toBe('the port town')
+    expect(townUnlockedByNextWin(afterWins(2))).toBe(map.villages.find((village) => village.id === 'v2')!.name)
+  })
+
+  it('names the same town the win then opens', () => {
+    expect(townUnlockedByNextWin(newMap())).toBe(withBossWin(newMap()).unlocked)
+    expect(townUnlockedByNextWin(afterWins(1))).toBe(withBossWin(afterWins(1)).unlocked)
+  })
+
+  it('names nothing once every town is open', () => {
+    expect(townUnlockedByNextWin(afterWins(5))).toBeNull()
+    expect(townUnlockedByNextWin(afterWins(99))).toBeNull()
+  })
+
+  it('writes the line for a boss quest card, or nothing once every town is open', () => {
+    const map = newMap()
+    expect(unlockLineForBossQuest(map)).toBe(`Win to unlock ${townUnlockedByNextWin(map)}`)
+    expect(unlockLineForBossQuest(afterWins(1))).toBe('Win to unlock the port town')
+    expect(unlockLineForBossQuest(afterWins(5))).toBeNull()
   })
 })
