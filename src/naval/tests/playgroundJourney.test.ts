@@ -1,5 +1,5 @@
 /**
- * The naval playground end to end, the way its screen plays it (ui/naval/playground/NavalPlayground.tsx):
+ * The naval playground end to end, the way its screen plays it (ui/info/playground/naval/NavalPlayground.tsx):
  * the default setup makes a battle, orders at sea go through runNavalCommand, and the fight on deck's
  * commands (the battle screen's actions, turned into commands by battleCommandOf) go through runBoardingCommand.
  */

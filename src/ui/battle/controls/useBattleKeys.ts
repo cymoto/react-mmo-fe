@@ -1,6 +1,6 @@
 /**
  * useBattleKeys: plays the battle grid from the keyboard. The listener is on the
- * whole window (see useWindowKeyDown.ts), and every key ends up calling the same
+ * whole window (see ui/shared/keyboard/useWindowKeyDown.ts), and every key ends up calling the same
  * controls the mouse uses (hoverTile, clickTile, the popup's cursor), so the keys
  * and the mouse can be mixed freely.
  *
@@ -14,13 +14,13 @@
  *   (the cursor goes to them too).
  * - Space and the arrow keys never scroll the page while the battle is on.
  *
- * Which key means what is in keyboard/keys.ts, and where the arrows move things is
+ * Which key means what is in ui/shared/keyboard/keys.ts, and where the arrows move things is
  * in keyboardTargeting.ts. The keys are ignored while `blocked` (a fight card is up,
  * a parry waits, or the battle is over), and while typing in a text box.
  */
 import type { Battle } from '../../../battle/battleState'
-import { battleKeyOf, isPageScrollKey, type BattleKey } from '../keyboard/keys'
-import { useWindowKeyDown } from '../minigames/useWindowKeyDown'
+import { battleKeyOf, isPageScrollKey, type BattleKey } from '../../shared/keyboard/keys'
+import { useWindowKeyDown } from '../../shared/keyboard/useWindowKeyDown'
 import { confirmsByClick } from './boardCursor'
 import { hoverAfterDirection, switchedUnit } from './keyboardTargeting'
 import type { BattleControls } from './useBattleControls'

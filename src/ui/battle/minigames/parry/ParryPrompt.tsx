@@ -13,7 +13,7 @@ import { PARRY_ARROWS, type ParryArrow } from '../../../../battle/attacks/parry'
 import { slotLooks, type ParryBeat } from './parryBeats'
 import { ARROW_SYMBOLS, arrowForKey } from './parryKeys'
 import { TimeBar } from '../TimeBar'
-import { useWindowKeyDown } from '../useWindowKeyDown'
+import { useWindowKeyDown } from '../../../shared/keyboard/useWindowKeyDown'
 
 /** What the prompt draws: the arrows, where the game is, how long an arrow's bar lasts, and what a press does. */
 interface ParryPromptProps {

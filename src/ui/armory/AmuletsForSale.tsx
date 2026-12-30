@@ -4,7 +4,7 @@ import { amuletName, amuletPoints, amuletPrice, type AmuletTier } from '../../ge
 import { AMULET_KINDS, tiersOfKind } from '../../gear/amuletPicker'
 import { amuletCounts } from '../../gear/amuletShop'
 import { amuletArt } from '../art/art'
-import { MoneyText } from '../shared/MoneyText'
+import { MoneyText } from '../shared/money/MoneyText'
 import { ReasonNote } from '../shared/ReasonNote'
 import type { Game } from '../useGame'
 

@@ -35,7 +35,7 @@ export const COPPER_ONLY_WORD = 'club'
  * The color of each tier, shown on the shop's tier buttons. The tier art (the
  * tips, edges, trim and small gems on each tier's own pictures and sprite sheets)
  * uses the same colors, from scripts/tier-art/tierPalette.mjs: keep the two in step.
- * The coins match the coin dots in src/ui/shared/money.css, the gems match their
+ * The coins match the coin dots in src/ui/shared/money/money.css, the gems match their
  * icons (scripts/draw-money-art.mjs).
  */
 export const GEAR_TIER_COLORS: Record<MoneyTierId, string> = {

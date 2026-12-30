@@ -5,11 +5,11 @@ import { gearCounts } from '../../gear/loadout'
 import { GEAR_SECTIONS, gearInSection } from '../../gear/storeSections'
 import { canAfford } from '../../economy/wallet'
 import { GearItemDetails } from '../shared/GearItemDetails'
-import { MoneyText } from '../shared/MoneyText'
+import { MoneyText } from '../shared/money/MoneyText'
 import { ReasonNote } from '../shared/ReasonNote'
 import { TierPicker } from '../shared/TierPicker'
 import type { Game } from '../useGame'
-import { WalletLine } from '../shared/WalletLine'
+import { WalletLine } from '../shared/money/WalletLine'
 import { AmuletsForSale } from './AmuletsForSale'
 
 /**

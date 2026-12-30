@@ -1,15 +1,15 @@
 /**
  * useNavalKeys: plays the sea battle from the keyboard, like useBattleKeys.ts does the land grid.
- * The listener is on the whole window (see useWindowKeyDown.ts), and which key means what is the
- * land battle's (battleKeyOf in keyboard/keys.ts): arrows or WASD, Enter or Space, Escape, Tab
+ * The listener is on the whole window (see ui/shared/keyboard/useWindowKeyDown.ts), and which key means what is the
+ * land battle's (battleKeyOf in ui/shared/keyboard/keys.ts): arrows or WASD, Enter or Space, Escape, Tab
  * and Shift+Tab. What each one does at sea is in navalKeyControls.ts.
  *
  * Space and the arrow keys never scroll the page while the sea battle is on. The keys are ignored
  * while `blocked` (a fight on deck is showing, with its own keys, or the battle is over), and while
  * typing in a box.
  */
-import { battleKeyOf, isPageScrollKey, type BattleKey } from '../battle/keyboard/keys'
-import { useWindowKeyDown } from '../battle/minigames/useWindowKeyDown'
+import { battleKeyOf, isPageScrollKey, type BattleKey } from '../shared/keyboard/keys'
+import { useWindowKeyDown } from '../shared/keyboard/useWindowKeyDown'
 import type { NavalKeyControls } from './navalKeyControls'
 
 export const useNavalKeys = (keys: NavalKeyControls, blocked: boolean): void => {

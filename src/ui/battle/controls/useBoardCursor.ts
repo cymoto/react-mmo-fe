@@ -6,7 +6,7 @@
 import { useState } from 'react'
 import type { Battle } from '../../../battle/battleState'
 import type { Tile } from '../../../battle/grid'
-import type { Direction } from '../keyboard/keys'
+import type { Direction } from '../../shared/keyboard/keys'
 import { cursorStep, cursorTileOn, firstCursor, shownCursorTile, type BoardCursor } from './boardCursor'
 import type { Mode } from './battleModes'
 

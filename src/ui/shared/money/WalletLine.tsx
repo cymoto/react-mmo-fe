@@ -1,4 +1,4 @@
-import type { MoneyLike } from '../../economy/money'
+import type { MoneyLike } from '../../../economy/money'
 import { MoneyText } from './MoneyText'
 
 /**

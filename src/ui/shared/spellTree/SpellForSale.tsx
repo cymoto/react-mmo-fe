@@ -3,24 +3,24 @@
  * price, and a "Teach" button per adventurer. A spell is learned by one
  * adventurer at a time, so each adventurer gets their own button.
  * The magic academy sells spells this way, and the temple sells miracles,
- * each card a step in a spell tree (see spellTree/SpellTree.tsx).
+ * each card a step in a spell tree (see SpellTree.tsx beside this file).
  *
  * Until the kingdom unlocks the spell (see spellTrees/spellTrees.ts), the Teach
  * buttons are swapped for an Unlock button, or a note saying which step comes first.
  */
-import { LOCAL_PLAYER } from '../../core/actions'
-import type { Adventurer } from '../../heroes/adventurers'
-import { SPELLS, type SpellId } from '../../battle/magic/spells'
-import { describeCost, describeFocus, describeReach } from '../../battle/descriptions/spellText'
-import { formatMoney } from '../../economy/money'
-import { canLearn, spellPrice } from '../../heroes/spellbook'
-import { describeStatNeeds } from '../../heroes/stats'
-import { spellArt } from '../art/art'
-import { lowerFirst } from './text/capitalize'
-import { canUnlock, unlockStatus, type UnlockStatus } from '../../spellTrees/spellTrees'
-import { lockedNote, stepStatusText, unlockLabel } from './spellTree/spellTreeText'
-import { classNames } from './classNames'
-import type { Game } from '../useGame'
+import { LOCAL_PLAYER } from '../../../core/actions'
+import type { Adventurer } from '../../../heroes/adventurers'
+import { SPELLS, type SpellId } from '../../../battle/magic/spells'
+import { describeCost, describeFocus, describeReach } from '../../../battle/descriptions/spellText'
+import { formatMoney } from '../../../economy/money'
+import { canLearn, spellPrice } from '../../../heroes/spellbook'
+import { describeStatNeeds } from '../../../heroes/stats'
+import { spellArt } from '../../art/art'
+import { lowerFirst } from '../text/capitalize'
+import { canUnlock, unlockStatus, type UnlockStatus } from '../../../spellTrees/spellTrees'
+import { lockedNote, stepStatusText, unlockLabel } from './spellTreeText'
+import { classNames } from '../classNames'
+import type { Game } from '../../useGame'
 
 export const SpellForSale = ({ spell, game }: { spell: SpellId; game: Game }) => {
   const info = SPELLS[spell]

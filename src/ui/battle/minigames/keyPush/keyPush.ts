@@ -20,7 +20,7 @@
  * held for the same frames always give the same push. The numbers are in the config:
  * AIM_KEY_PUSH (src/config/aimingGame.ts) and STRIKE_KEY_PUSH (src/config/strikeGame.ts).
  */
-import type { Direction } from '../../keyboard/keys'
+import type { Direction } from '../../../shared/keyboard/keys'
 import type { AimPoint } from '../aim/aimWaves'
 
 /** How a push behaves: see AIM_KEY_PUSH in src/config/aimingGame.ts for what each number means. */

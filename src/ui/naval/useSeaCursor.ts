@@ -9,7 +9,7 @@
 import { useState } from 'react'
 import type { Tile } from '../../battle/grid'
 import type { Sea } from '../../naval/sea'
-import type { Direction } from '../battle/keyboard/keys'
+import type { Direction } from '../shared/keyboard/keys'
 import { seaCursorStep } from './navalOrders'
 
 /** What the controls need from the cursor. */
