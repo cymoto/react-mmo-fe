@@ -1,0 +1,34 @@
+/* The spell trees on the Magic Academy and Temple screens: one column per path. */
+.spell-tree {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  align-items: start;
+  margin-top: 12px;
+}
+
+.spell-path-title { margin: 0 0 8px; color: var(--teal); }
+
+/* In a narrow column a card stacks its picture, words and buttons. */
+.spell-path .shop-card {
+  flex-direction: column;
+  align-items: stretch;
+  position: relative;
+}
+
+/* A small arrow between one step and the next, so the path reads top to bottom. */
+.spell-path-steps .shop-card + .shop-card::before {
+  content: '↓';
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--teal);
+  line-height: 1;
+}
+
+/* Locked steps fade back; unlocked ones get a teal edge. */
+.spell-step-locked { opacity: 0.5; }
+.spell-step-unlocked { border-color: var(--teal); }
+
+.spell-step-status { margin: 0 0 4px; font-size: 13px; color: var(--soft); text-transform: uppercase; letter-spacing: 0.05em; }

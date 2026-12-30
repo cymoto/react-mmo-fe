@@ -2,7 +2,11 @@
  * One spell or miracle in a store: its picture, what it does and needs, its
  * price, and a "Teach" button per adventurer. A spell is learned by one
  * adventurer at a time, so each adventurer gets their own button.
- * The magic academy sells spells this way, and the temple sells miracles.
+ * The magic academy sells spells this way, and the temple sells miracles,
+ * each card a step in a spell tree (see spellTree/SpellTree.tsx).
+ *
+ * Until the kingdom unlocks the spell (see spellTrees/spellTrees.ts), the Teach
+ * buttons are swapped for an Unlock button, or a note saying which step comes first.
  */
 import { LOCAL_PLAYER } from '../../core/actions'
 import type { Adventurer } from '../../heroes/adventurers'
@@ -13,15 +17,20 @@ import { canLearn, spellPrice } from '../../heroes/spellbook'
 import { describeStatNeeds } from '../../heroes/stats'
 import { spellArt } from '../art/art'
 import { lowerFirst } from './text/capitalize'
+import { canUnlock, unlockStatus, type UnlockStatus } from '../../spellTrees/spellTrees'
+import { lockedNote, stepStatusText, unlockLabel } from './spellTree/spellTreeText'
+import { classNames } from './classNames'
 import type { Game } from '../useGame'
 
 export const SpellForSale = ({ spell, game }: { spell: SpellId; game: Game }) => {
   const info = SPELLS[spell]
+  const status = unlockStatus(game.state, spell)
   return (
-    <li className="shop-card">
+    <li className={classNames('shop-card', `spell-step-${status}`)} data-testid={`spell-step-${spell}`}>
       <div className="item-details">
         <img className="spell-art item-art" src={spellArt(spell)} alt="" />
         <div>
+          <p className="spell-step-status">{stepStatusText(status)}</p>
           <h3>{info.name}</h3>
           <p className="shop-detail">{describeSpell(spell)}</p>
           <p className="shop-detail">
@@ -29,8 +38,25 @@ export const SpellForSale = ({ spell, game }: { spell: SpellId; game: Game }) =>
           </p>
         </div>
       </div>
-      <TeachButtons spell={spell} game={game} />
+      <StepButtons spell={spell} status={status} game={game} />
     </li>
+  )
+}
+
+/** Teach buttons once the kingdom has unlocked it; before that, the Unlock button or the locked note. */
+const StepButtons = ({ spell, status, game }: { spell: SpellId; status: UnlockStatus; game: Game }) => {
+  if (status === 'unlocked') return <TeachButtons spell={spell} game={game} />
+  if (status === 'locked') return <p className="shop-detail">{lockedNote(spell)}</p>
+  return <UnlockButton spell={spell} game={game} />
+}
+
+/** "Unlock for 300 reverence", greyed out until the kingdom has enough of it. */
+const UnlockButton = ({ spell, game }: { spell: SpellId; game: Game }) => {
+  const unlock = () => game.send({ type: 'unlockSpell', spell, player: LOCAL_PLAYER })
+  return (
+    <button type="button" className="buy-button" onClick={unlock} disabled={!canUnlock(game.state, spell)}>
+      {unlockLabel(spell)}
+    </button>
   )
 }
 

@@ -35,9 +35,9 @@ describe('canLearn', () => {
     expect(canLearn(makeTestAdventurer({ stats: { ...baseStats, intelligence: 2 } }), 'firebolt')).toBe(false)
   })
 
-  it('a miracle needs enough Faith to learn; the miracles are Heal, Barrier, Revive and Determination', () => {
+  it('a miracle needs enough Faith to learn; the miracles are Heal, Greater Heal, Revive, Determination, Haste and Barrier', () => {
     const miracles = Object.values(SPELLS).filter((info) => info.school === 'miracle')
-    expect(miracles.map((info) => info.name)).toEqual(['Heal', 'Barrier', 'Revive', 'Determination'])
+    expect(miracles.map((info) => info.name)).toEqual(['Heal', 'Greater Heal', 'Revive', 'Determination', 'Haste', 'Barrier'])
     expect(canLearn(makeTestAdventurer({ stats: { ...baseStats, faith: 3 } }), 'heal')).toBe(true)
     expect(canLearn(makeTestAdventurer({ stats: { ...baseStats, faith: 2 } }), 'heal')).toBe(false)
   })
@@ -55,6 +55,16 @@ describe('learnSpell', () => {
     expect(after.copper).toBe(subtractMoney(50_000, spellPrice('firebolt')))
   })
 
+  it('teaches a spell once the kingdom has unlocked it', () => {
+    const game = gameWithAdventurer({ stats: smartStats }, { copper: 50_000n, unlockedSpells: ['lightning-bolt'] })
+    expect(firstAdventurer(applyAction(game, learn('lightning-bolt'))).spells).toEqual(['lightning-bolt'])
+  })
+
+  it('haste is a miracle now: it needs Faith, not Intelligence', () => {
+    expect(SPELLS.haste).toMatchObject({ school: 'miracle', pays: 'divinity', power: 'miraclePower', castAgility: 0 })
+    expect(SPELLS.haste.learnNeeds).toEqual({ faith: 4 })
+  })
+
   it('adds a new spell after the ones already known', () => {
     const game = gameWithAdventurer({ stats: { ...smartStats, faith: 3 }, spells: ['heal'] }, { copper: 50_000n })
     expect(firstAdventurer(applyAction(game, learn('firebolt'))).spells).toEqual(['heal', 'firebolt'])
@@ -68,6 +78,8 @@ describe('learnSpell', () => {
     ['for a spell they can’t learn yet', () => gameWithAdventurer({ stats: smartStats }, { copper: 50_000n }), learn('fireball')],
     ['for an adventurer who isn’t on the roster', () => gameWithAdventurer({ stats: smartStats }, { copper: 50_000n }), learn('firebolt', 'nobody')],
     ['for a spell that does not exist', () => gameWithAdventurer({ stats: smartStats }, { copper: 50_000n }), learn('summon-dragon')],
+    // Lightning Bolt needs Intelligence 4 (they have it), but the kingdom hasn't unlocked it at the Magic Academy.
+    ['for a spell the kingdom hasn’t unlocked', () => gameWithAdventurer({ stats: smartStats }, { copper: 50_000n }), learn('lightning-bolt')],
   ])('does nothing %s', (_why, makeGame, action) => {
     const game = makeGame()
     expect(applyAction(game, action)).toEqual(game)

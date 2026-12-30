@@ -76,8 +76,20 @@ const gearSections = (): InfoSection[] => {
     { id: 'melee', title: 'Melee weapons', art: 'gear', entries: gearInSection('melee').map(gearEntry) },
     { id: 'ranged', title: 'Ranged weapons', art: 'gear', entries: gearInSection('ranged').map(gearEntry) },
     { id: 'armor', title: 'Armor', art: 'gear', entries: gearInSection('armor').map(gearEntry) },
-    { id: 'spells', title: 'Spells', art: 'spell', entries: spellsOfSchool('spell').map(spellEntry) },
-    { id: 'miracles', title: 'Miracles', art: 'spell', entries: spellsOfSchool('miracle').map(spellEntry) },
+    {
+      id: 'spells',
+      title: 'Spells',
+      art: 'spell',
+      intro: 'The kingdom unlocks each spell at the Magic Academy with magic crystals, one step of a path at a time; then each hero with the Intelligence is taught it for copper.',
+      entries: spellsOfSchool('spell').map(spellEntry),
+    },
+    {
+      id: 'miracles',
+      title: 'Miracles',
+      art: 'spell',
+      intro: 'The kingdom unlocks each miracle at the Temple with reverence, one step of a path at a time; then each hero with the Faith is taught it for copper.',
+      entries: spellsOfSchool('miracle').map(spellEntry),
+    },
   ]
 }
 

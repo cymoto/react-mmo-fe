@@ -2,8 +2,8 @@
  * Spells and miracles in words, for the stores and the Info tab, so both
  * describe a spell the same way.
  */
-import { BARRIER_BLOCK, BARRIER_TURNS, DETERMINATION_TURNS, REVIVE_HP_SHARE } from '../../config/miracles'
-import { HASTE_MOVE, HASTE_TURNS, ICE_WALL_LENGTH, ICE_WALL_TURNS } from '../../config/spells'
+import { BARRIER_BLOCK, BARRIER_TURNS, DETERMINATION_TURNS, HASTE_MOVE, HASTE_TURNS, REVIVE_HP_SHARE } from '../../config/miracles'
+import { ICE_WALL_LENGTH, ICE_WALL_TURNS } from '../../config/spells'
 import { scalesWithPower, SPELLS, type SpellId } from '../magic/spells'
 import { focusWeaponName, unfocusedPercent } from '../magic/castingFocus'
 

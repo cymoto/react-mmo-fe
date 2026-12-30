@@ -185,6 +185,8 @@ export const SPELL_EFFECTS: Record<string, EffectUse> = {
   // Ice Wall raises ice on a tile; if it ever shows a card, shards land there.
   'ice-wall': { effect: 'ice', motion: 'land' },
   heal: { effect: 'heal' },
+  // Greater Heal uses Heal's sparkle (no sprite of its own yet).
+  'greater-heal': { effect: 'heal' },
   barrier: { effect: 'barrier' },
   revive: { effect: 'revive' },
   determination: { effect: 'determination' },

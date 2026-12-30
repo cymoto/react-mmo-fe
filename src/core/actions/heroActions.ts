@@ -73,6 +73,17 @@ export interface RespecAction {
   player: string
 }
 
+/**
+ * Unlock a spell (at the Magic Academy, with magic crystals) or a miracle (at the Temple,
+ * with reverence) for the whole kingdom, so heroes can be taught it (see spellTrees/spellTrees.ts).
+ */
+export interface UnlockSpellAction {
+  type: 'unlockSpell'
+  /** The spell's id from battle/spells.ts, like "fireball". */
+  spell: string
+  player: string
+}
+
 /** Pay the temple to teach an adventurer a spell or miracle. */
 export interface LearnSpellAction {
   type: 'learnSpell'

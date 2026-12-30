@@ -618,9 +618,9 @@ Put your file at `public/art/sprites/custom/effects/<name>` (make the `effects` 
 | `fireball-burst.png` | 48 x 48 | 4 | **192 x 48** | once, on each target | Fireball's explosion. |
 | `lightning.png` | 32 x 32 | 4 | **128 x 32** | stretched across | Lightning Bolt. Draw it edge to edge, left to right: the game stretches it from the caster to the target. |
 | `ice.png` | 16 x 16 | 4 | **64 x 16** | flies | The ice wizard's ice shard (and Ice Wall). |
-| `heal.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | The Heal miracle (and a bog slime regenerating). |
+| `heal.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | The Heal and Greater Heal miracles (and a bog slime regenerating). |
 | `barrier.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | The Barrier miracle: a shield of light around the target. |
-| `haste.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | The Haste spell: speed lines. |
+| `haste.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | The Haste miracle: speed lines. |
 | `revive.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | The Revive miracle: rising light. |
 | `determination.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | The Determination miracle: a speech bubble whose "..." dots appear one by one. |
 | `dark-orb.png` | 16 x 16 | 4 | **64 x 16** | flies | The necromancer's and the Lich's attack. A wraith's life drain sends it the other way, from each hero back to the wraith. |

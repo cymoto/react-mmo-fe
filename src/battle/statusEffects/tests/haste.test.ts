@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { HASTE_MOVE, HASTE_TURNS } from '../../../config/spells'
+import { HASTE_MOVE, HASTE_TURNS } from '../../../config/miracles'
 import { SeededDice } from '../../../core/random'
 import { findUnit, moveTargets } from '../../battleState'
 import { currentMoveRange } from '../haste'
@@ -8,14 +8,15 @@ import { castOn } from '../../magic/spellEffects'
 import { makeTestBattle } from '../../tests/testBattle'
 import { makeTestUnit } from '../../tests/testUnit'
 
-const mage = makeTestUnit({ id: 'a1', name: 'Ada', mp: 10, maxMp: 10, spells: ['haste'] })
+// Haste is a miracle (n moved it to the Temple), so it's paid with Divinity.
+const mage = makeTestUnit({ id: 'a1', name: 'Ada', divinity: 10, maxDivinity: 10, spells: ['haste'] })
 const knight = makeTestUnit({ id: 'a2', name: 'Bram', tile: { x: 1, y: 0 }, moveRange: 3 })
 const skeleton = makeTestUnit({ id: 'e1', side: 'enemy', tile: { x: 7, y: 5 } })
 
 describe('Haste', () => {
-  it('costs MP and lets the target walk farther', () => {
+  it('costs Divinity and lets the target walk farther', () => {
     const result = castOn(mage, 'haste', knight, new SeededDice(1))
-    expect(result.caster.mp).toBeLessThan(10)
+    expect(result.caster.divinity).toBeLessThan(10)
     expect(currentMoveRange(result.target)).toBe(3 + HASTE_MOVE)
     expect(result.line).toBe(`Ada casts Haste on Bram, who can walk ${HASTE_MOVE} tiles farther.`)
   })

@@ -7,9 +7,8 @@
  * Which spells there are, who can cast them and on whom is in spells.ts.
  * Fireball, Lightning Bolt and Ice Wall are aimed at a tile instead (see aimedSpells.ts).
  */
-import { BARRIER_BLOCK, HEAL_BASE, HEAL_PER_POWER } from '../../config/miracles'
+import { BARRIER_BLOCK, HASTE_MOVE, HEAL_AMOUNTS, HEAL_BASE, HEAL_PER_POWER } from '../../config/miracles'
 import { blockDamage, raiseBarrier } from '../statusEffects/barrier'
-import { HASTE_MOVE } from '../../config/spells'
 import { hasten } from '../statusEffects/haste'
 import { steady } from '../statusEffects/determination'
 import { revived, revivedHp } from './revive'
@@ -31,8 +30,14 @@ export const spellAmount = (caster: BattleUnit, spell: SpellId, target: BattleUn
   const power = caster[info.power]
   if (info.effect === 'barrier' || info.effect === 'haste' || info.effect === 'wall' || info.effect === 'determination') return 0
   if (info.effect === 'revive') return revivedHp(target)
-  if (info.effect === 'heal') return Math.min(focusedAmount(caster, info.school, HEAL_BASE + HEAL_PER_POWER * power), target.maxHp - target.hp)
+  if (info.effect === 'heal') return Math.min(focusedAmount(caster, info.school, healFrom(spell, power)), target.maxHp - target.hp)
   return focusedAmount(caster, info.school, magicDamageFrom(power, target))
+}
+
+/** How much a healing miracle gives back at this miracle power, before any cap: its base plus its amount per power (see HEAL_AMOUNTS). */
+const healFrom = (spell: SpellId, power: number): number => {
+  const amounts = HEAL_AMOUNTS[spell] ?? { base: HEAL_BASE, perPower: HEAL_PER_POWER }
+  return amounts.base + amounts.perPower * power
 }
 
 export interface CastResult {
