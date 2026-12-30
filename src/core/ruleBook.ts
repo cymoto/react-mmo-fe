@@ -13,6 +13,7 @@ import { afterResume, afterTick } from './timeSteps'
 import { dismissGiftNote, receiveGifts } from '../economy/gifts'
 import { buyGear, equipGear, unequipGear } from '../gear/armory'
 import { buyAmulet, equipAmulet, setAmuletPoints, unequipAmulet } from '../gear/amuletShop'
+import { upgradeUniqueGear } from '../uniqueHeroes/uniqueGearUpgrade'
 import { dismissAdventurer, hireRecruit } from '../heroes/inn'
 import { buyItem } from '../items/bazaar'
 import { giveItem, takeItem } from '../items/inventory'
@@ -83,7 +84,7 @@ const HERO_RULES = {
   unlockSpell,
 } satisfies Partial<RuleBook>
 
-/** The armory (gear/armory.ts) and amulets (gear/amuletShop.ts). */
+/** The armory (gear/armory.ts), amulets (gear/amuletShop.ts) and a unique hero's own gear (uniqueHeroes/uniqueGearUpgrade.ts). */
 const GEAR_RULES = {
   buyGear,
   equipGear,
@@ -92,6 +93,7 @@ const GEAR_RULES = {
   equipAmulet,
   setAmuletPoints,
   unequipAmulet,
+  upgradeUniqueGear,
 } satisfies Partial<RuleBook>
 
 /** Items: the Bazaar (items/bazaar.ts) and what heroes carry (items/inventory.ts). */

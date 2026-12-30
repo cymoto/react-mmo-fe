@@ -9,7 +9,8 @@
  * (AmuletPicker.tsx), which also asks which stats the amulet's points go into. The Items
  * slot opens the items picker (ItemPicker.tsx): give them potions from the Bazaar, as many
  * as you like, or take some back. Which adventurer and slot are open is
- * screen state only (useState), not saved.
+ * screen state only (useState), not saved. A unique hero (like Noelani) shows their own
+ * gear locked, with an Upgrade button, instead of weapon and armor slots (UniqueGearSlots.tsx).
  */
 import { useState } from 'react'
 import { findAdventurer, type Adventurer } from '../../heroes/adventurers'
@@ -28,6 +29,8 @@ import { bagLines, describeBag } from '../../items/items'
 import { NobodyHiredYet } from '../shared/NobodyHiredYet'
 import type { Game } from '../useGame'
 import { classNames } from '../shared/classNames'
+import { hasUniqueGear } from '../../uniqueHeroes/uniqueGear'
+import { UniqueGearSlots } from '../uniqueHeroes/UniqueGearSlots'
 
 export const BarracksScreen = ({ game }: { game: Game }) => {
   const [openId, setOpenId] = useState<string | null>(null)
@@ -81,11 +84,12 @@ const AdventurerLoadout = ({ adventurer, game, onBack }: { adventurer: Adventure
       </ul>
       <h3 className="section-title">Gear</h3>
       <WalletLine copper={game.state.copper} />
+      {hasUniqueGear(adventurer) && <UniqueGearSlots adventurer={adventurer} game={game} />}
       <p className="shop-detail">Click a slot to change what's in it.</p>
       <div className="gear-slots">
-        {EQUIP_SLOTS.map((slot) => (
-          <SlotButton key={slot} adventurer={adventurer} slot={slot} open={openSlot === slot} onClick={() => toggle(slot)} />
-        ))}
+        {/* A unique hero's weapon and armor are locked (shown above), so only the other slots show. */}
+        {!hasUniqueGear(adventurer) &&
+          EQUIP_SLOTS.map((slot) => <SlotButton key={slot} adventurer={adventurer} slot={slot} open={openSlot === slot} onClick={() => toggle(slot)} />)}
         <AmuletSlotButton adventurer={adventurer} open={openSlot === 'amulet'} onClick={() => toggle('amulet')} />
         <ItemsSlotButton adventurer={adventurer} open={openSlot === 'items'} onClick={() => toggle('items')} />
       </div>

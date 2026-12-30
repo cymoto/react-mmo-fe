@@ -26,6 +26,7 @@ import type { DismissGiftNoteAction, ReceiveGiftsAction } from './giftActions'
 import type { AcceptTradeAction, DenyTradeAction, MarkMailReadAction } from './mailActions'
 import type { AidSeaCommandAction, ContinueQuestAction, DismissQuestResultAction, PickChoiceAction, StartQuestAction } from './questActions'
 import type { ResumeAction, TickAction } from './timeActions'
+import type { UpgradeUniqueGearAction } from './uniqueGearActions'
 import type {
   AssignCaptainAction,
   BuildPortBuildingAction,
@@ -51,6 +52,7 @@ export type * from './mailActions'
 export type * from './portActions'
 export type * from './questActions'
 export type * from './timeActions'
+export type * from './uniqueGearActions'
 export type * from './worldMapActions'
 
 /** The id used for the one player in single player. Multiplayer gives each player their own. */
@@ -80,6 +82,7 @@ export type Action =
   | EquipAmuletAction
   | SetAmuletPointsAction
   | UnequipAmuletAction
+  | UpgradeUniqueGearAction
   | BuyItemAction
   | GiveItemAction
   | TakeItemAction

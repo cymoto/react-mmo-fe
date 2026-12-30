@@ -8,12 +8,16 @@
  * grid, and garrison troops go through the very same rules (battle/troops.ts
  * dresses a troop up as an adventurer), so a guard's lance and shield parries
  * just like an adventurer's would.
+ *
+ * A unique hero (like Noelani) has empty slots but wears their own gear, which isn't in the
+ * catalog: its attack, defense and reach are added here too (see src/uniqueHeroes/uniqueGear.ts).
  */
 import type { Adventurer } from '../heroes/adventurers'
 import { maxHp, STAT_NAMES, type StatName, type Stats } from '../heroes/stats'
 import { statsWithAmulet } from './amulets'
 import { armorAgilityCost, EQUIP_SLOTS, gearInfo } from './gearCatalog'
 import type { BonusKind, GearId, GearInfo, WeaponRules } from './gear'
+import { uniqueGearAttack, uniqueGearDefense, uniqueWeaponRules } from '../uniqueHeroes/uniqueGear'
 
 // ---------------------------------------------------------------------------
 // Which items are on
@@ -88,14 +92,14 @@ export const attackStatOf = (adventurer: Adventurer): StatName => {
   return (weapon && gearInfo(weapon).attackStat) || 'strength'
 }
 
-/** Physical hit power: the attack stat (Strength, or Agility with a dagger) plus the weapon's attack. */
+/** Physical hit power: the attack stat (Strength, or Agility with a dagger) plus the weapon's attack (and any unique weapon's). */
 export const attackPower = (adventurer: Adventurer): number => {
-  return adventurer.stats[attackStatOf(adventurer)] + gearBonus(adventurer, 'attack')
+  return adventurer.stats[attackStatOf(adventurer)] + gearBonus(adventurer, 'attack') + uniqueGearAttack(adventurer)
 }
 
-/** How much physical damage gets cut: Toughness plus the armor bonus from gear. */
+/** How much physical damage gets cut: Toughness plus the armor bonus from gear (and any unique outfit's). */
 export const physicalDefense = (adventurer: Adventurer): number => {
-  return adventurer.stats.toughness + gearBonus(adventurer, 'armor')
+  return adventurer.stats.toughness + gearBonus(adventurer, 'armor') + uniqueGearDefense(adventurer)
 }
 
 /**
@@ -119,5 +123,7 @@ export const weaponRules = (adventurer: Adventurer): WeaponRules => {
     noDodge: weapon?.noDodge ?? false,
     focus: weapon?.focus ?? null,
     ammo: weapon?.ammo ?? null,
+    // A unique hero's own weapon (Noelani's twin pistols) sets the reach and the ammo.
+    ...uniqueWeaponRules(adventurer),
   }
 }

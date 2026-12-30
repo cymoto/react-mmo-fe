@@ -4,6 +4,7 @@ import { DEITIES } from '../../heroes/deities'
 import { SPELLS } from '../../battle/magic/spells'
 import { gearInfo, heroMaxHp, type GearId } from '../../gear/gear'
 import { amuletName, amuletStatBonus, statsWithAmulet, wornAmulet } from '../../gear/amulets'
+import { uniqueGearLines } from '../../uniqueHeroes/uniqueGear'
 import { adventurerLayers } from '../../sprites/unitSprites'
 import { SpriteFigure } from '../battle/units/SpriteFigure'
 import { maxDivinity, maxMp, STAT_INFO, STAT_NAMES } from '../../heroes/stats'
@@ -145,10 +146,12 @@ const UnspentPoints = ({ adventurer }: { adventurer: Adventurer }) => {
 const GearAndDeity = ({ adventurer }: { adventurer: Adventurer }) => {
   const { weapon, armor } = adventurer.gear
   const amulet = wornAmulet(adventurer)
-  if (!weapon && !armor && !amulet && !adventurer.deity && adventurer.spells.length === 0) return null
+  // A unique hero (like Noelani) wears their own gear, named here instead of the empty slots.
+  const unique = uniqueGearLines(adventurer)
+  if (!unique && !weapon && !armor && !amulet && !adventurer.deity && adventurer.spells.length === 0) return null
   return (
     <p className="adventurer-gear">
-      Weapon: {nameOrNone(weapon)} · Armor: {nameOrNone(armor)} · Amulet: {amulet ? amuletName(amulet.tier) : 'none'}
+      Weapon: {unique?.weapon.name ?? nameOrNone(weapon)} · Armor: {unique?.armor.name ?? nameOrNone(armor)} · Amulet: {amulet ? amuletName(amulet.tier) : 'none'}
       <br />
       Deity: {adventurer.deity ? DEITIES[adventurer.deity].name : 'none'}
       {adventurer.spells.length > 0 && (
