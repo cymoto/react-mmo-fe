@@ -18,6 +18,7 @@ describe('what an enemy attack previews', () => {
     const enemy = testEnemy({ tile: { x: 4, y: 2 } })
     const preview = previewOfScene(testBattle([hero, enemy]), scene('e1', 'attacks', [hit('a1')]))!
     expect(preview.range).toEqual(keys({ x: 4, y: 1 }, { x: 3, y: 2 }, { x: 5, y: 2 }, { x: 4, y: 3 }))
+    expect(preview.actorTile).toBe(tileKey({ x: 4, y: 2 }))
     expect(preview.targets).toEqual(keys({ x: 3, y: 2 }))
     expect(preview.friendly).toBe(false)
   })
@@ -113,7 +114,8 @@ describe('how long each step of the preview lasts', () => {
 })
 
 describe('how a tile looks during the preview', () => {
-  const preview = { actorId: 'e1', range: keys({ x: 1, y: 1 }, { x: 2, y: 1 }), targets: keys({ x: 2, y: 1 }), friendly: false }
+  // The enemy e1 stands on 0,1; it reaches 1,1 and 2,1 and targets 2,1.
+  const preview = { actorId: 'e1', actorTile: tileKey({ x: 0, y: 1 }), range: keys({ x: 1, y: 1 }, { x: 2, y: 1 }), targets: keys({ x: 2, y: 1 }), friendly: false }
   const play = (step: number, friendly = false): PreviewPlay => ({ preview: { ...preview, friendly }, step })
 
   it('tints the range, and lights the target while a flash is on', () => {
@@ -122,6 +124,13 @@ describe('how a tile looks during the preview', () => {
     expect(previewTileClass(play(1), { x: 2, y: 1 })).toBe('tile-preview-flash')
     expect(previewTileClass(play(2), { x: 2, y: 1 })).toBe('tile-preview-range')
     expect(previewTileClass(play(1), { x: 5, y: 5 })).toBeNull()
+  })
+
+  it('flashes the enemy who is acting along with its target, so you can see who is shooting (n)', () => {
+    expect(previewTileClass(play(0), { x: 0, y: 1 })).toBeNull()
+    expect(previewTileClass(play(1), { x: 0, y: 1 })).toBe('tile-preview-flash')
+    expect(previewTileClass(play(2), { x: 0, y: 1 })).toBeNull()
+    expect(previewTileClass(play(1, true), { x: 0, y: 1 })).toBe('tile-preview-flash-friendly')
   })
 
   it('is green for a heal or other help', () => {

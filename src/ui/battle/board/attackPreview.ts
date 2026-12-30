@@ -34,6 +34,8 @@ import { keysOf, rangeTiles } from '../controls/battleTargets'
 export interface AttackPreview {
   /** Who is about to act. */
   actorId: string
+  /** The tile key it stands on: it flashes with its targets, so you can see who is acting (n). */
+  actorTile: string
   /** Tile keys (like "2,5") it can reach from where it stands. */
   range: Set<string>
   /** Tile keys that flash: whoever it targets, or the whole area an area attack covers. */
@@ -63,7 +65,7 @@ export const previewOfScene = (battle: Battle, scene: FightScene): AttackPreview
   const affected = affectedTiles(battle, scene)
   if (affected.length === 0) return null
   const { range, area } = reachOf(battle, actor, scene.action, affected)
-  return { actorId: actor.id, range: keysOf(range), targets: keysOf(area ?? affected), friendly: isHelp(scene) }
+  return { actorId: actor.id, actorTile: tileKey(actor.tile), range: keysOf(range), targets: keysOf(area ?? affected), friendly: isHelp(scene) }
 }
 
 /**
@@ -75,7 +77,7 @@ export const previewOfParry = (battle: Battle): AttackPreview | null => {
   const attacker = findUnit(battle, battle.parry.attackerId)
   const target = findUnit(battle, battle.parry.targetId)
   if (!attacker || !target) return null
-  return { actorId: attacker.id, range: keysOf(shotTilesFrom(battle.map, attacker, attacker.tile)), targets: keysOf([target.tile]), friendly: false }
+  return { actorId: attacker.id, actorTile: tileKey(attacker.tile), range: keysOf(shotTilesFrom(battle.map, attacker, attacker.tile)), targets: keysOf([target.tile]), friendly: false }
 }
 
 /** The tiles of everyone the scene affected, apart from the one acting (a drainer's own healing isn't what it's about). */
@@ -202,14 +204,14 @@ export const previewStepDelay = (step: number, reducedMotion: boolean): number =
 
 /**
  * The extra CSS class a tile gets while a preview plays (see board.css), or null: a lit target
- * flashes strong red (green for help), and the rest of the range (the target too, between
+ * flashes strong red (green for help), and so does the enemy acting, so you can see who it is. The rest of the range (the target too, between
  * flashes) has a red (or green) tint, a little stronger than your own move's range.
  */
 export const previewTileClass = (play: PreviewPlay | null, tile: Tile): string | null => {
   if (!play) return null
   const key = tileKey(tile)
-  const { range, targets, friendly } = play.preview
-  if (isFlashOn(play.step) && targets.has(key)) return friendly ? 'tile-preview-flash-friendly' : 'tile-preview-flash'
+  const { actorTile, range, targets, friendly } = play.preview
+  if (isFlashOn(play.step) && (targets.has(key) || key === actorTile)) return friendly ? 'tile-preview-flash-friendly' : 'tile-preview-flash'
   if (range.has(key) || targets.has(key)) return friendly ? 'tile-preview-range-friendly' : 'tile-preview-range'
   return null
 }
