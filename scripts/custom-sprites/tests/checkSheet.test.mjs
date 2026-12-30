@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkSheet, expectedSize, knownSheets, pngSize } from '../checkSheet.mjs'
+import { checkSheet, expectedSize, hasTransparency, knownSheets, pngSize } from '../checkSheet.mjs'
 
 // A small layout like public/art/sprites/layout.json (weapons are listed with their attack row).
 const LAYOUT = {
@@ -13,15 +13,32 @@ const LAYOUT = {
   effects: [{ id: 'arrow', size: 24, frames: 4 }],
 }
 
-/** Just enough of a PNG for its header: the 8-byte signature, then the IHDR chunk with width and height. */
-const fakePng = (width, height) => {
+/** The PNG colour types used below: 2 is plain colour (RGB, nothing see-through), 6 is colour with transparency (RGBA). */
+const RGB = 2
+const RGBA = 6
+
+/**
+ * Just enough of a PNG for its header: the 8-byte signature, then the IHDR chunk with width,
+ * height and colour type (RGBA unless told otherwise). Byte 25 is the colour type.
+ */
+const fakePng = (width, height, colorType = RGBA) => {
   const bytes = Buffer.alloc(33)
   Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(bytes, 0)
   bytes.writeUInt32BE(13, 8) // the IHDR chunk's length
   bytes.write('IHDR', 12, 'ascii')
   bytes.writeUInt32BE(width, 16)
   bytes.writeUInt32BE(height, 20)
+  bytes[24] = 8 // 8 bits per channel
+  bytes[25] = colorType
   return bytes
+}
+
+/** A plain-colour PNG header followed by a tRNS chunk, which marks one colour as see-through. */
+const fakePngWithTrns = (width, height) => {
+  const trns = Buffer.alloc(4 + 4 + 6 + 4) // length, type, 6 bytes of data (an RGB colour), checksum
+  trns.writeUInt32BE(6, 0)
+  trns.write('tRNS', 4, 'ascii')
+  return Buffer.concat([fakePng(width, height, RGB), trns])
 }
 
 describe('pngSize', () => {
@@ -121,5 +138,26 @@ describe('effect sheets', () => {
   it('names the known effect sheets when the name is wrong', () => {
     const { problems } = checkSheet(LAYOUT, 'effects/arow.png', fakePng(96, 24))
     expect(problems).toEqual(['is not the name of a sheet. Known effects sheets: arrow.png'])
+  })
+})
+
+describe('hasTransparency', () => {
+  it('is true for a PNG saved with transparency (RGBA)', () => {
+    expect(hasTransparency(fakePng(192, 288, RGBA))).toBe(true)
+  })
+
+  it('is false for a plain RGB PNG (a white or black background, nothing see-through)', () => {
+    expect(hasTransparency(fakePng(192, 288, RGB))).toBe(false)
+  })
+
+  it('is true for a plain colour PNG with a tRNS chunk (one colour marked see-through)', () => {
+    expect(hasTransparency(fakePngWithTrns(192, 288))).toBe(true)
+  })
+})
+
+describe('a sheet with no see-through background', () => {
+  it('is wrong, and says how to export it instead', () => {
+    const { problems } = checkSheet(LAYOUT, 'armor/plate-armor.png', fakePng(192, 288, RGB))
+    expect(problems).toEqual(['has no see-through background (it was saved without transparency). Erase the background and export a PNG with transparency (RGBA)'])
   })
 })

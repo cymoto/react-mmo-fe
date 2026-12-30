@@ -3,6 +3,9 @@
 These scripts draw the naval battle pictures by code into `public/art/naval/`.
 Each picture is an SVG made of 1 x 1 pixel squares, so it stays sharp at any size.
 
+To swap one of these for a PNG you drew (same size), run `npm run png-to-svg -- <your.png> public/art/naval/<file>.svg`; see
+[`public/art/REPLACE-THE-ART.md`](../../public/art/REPLACE-THE-ART.md). Running the scripts below draws over it again.
+
 ## Run
 
 ```

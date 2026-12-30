@@ -152,6 +152,25 @@ const heroLookFiles = (layout) => {
 }
 
 // ---------------------------------------------------------------------------
+// Troop templates (the plain body troops and bandits share, and their helmeted armor)
+// ---------------------------------------------------------------------------
+
+/**
+ * The templates for the troops' and bandits' layers, each at the same path as its sheet:
+ * body.png (the plain body) and armor/<id>.png (armor with its helmet or hood), on the hero marks.
+ */
+const troopFiles = (layout) => {
+  return [
+    { path: 'body.png', placeholder: 'body.png', draw: (placeholder) => heroLookTemplate(layout, ['TROOP', 'BODY'], placeholder) },
+    ...(layout.armor ?? []).map((id) => ({
+      path: `armor/${id}.png`,
+      placeholder: `armor/${id}.png`,
+      draw: (placeholder) => heroLookTemplate(layout, wordsOf(id.replaceAll('-', ' ')), placeholder),
+    })),
+  ]
+}
+
+// ---------------------------------------------------------------------------
 // Weapon and tier templates (each weapon sheet, and every tiered sheet in each tier above Copper)
 // ---------------------------------------------------------------------------
 
@@ -243,6 +262,7 @@ export const templateFiles = (layout) => {
     { path: 'hair-template.png', draw: hairTemplate },
     { path: 'hair-template-guide.png', draw: hairGuide },
     ...heroLookFiles(layout),
+    ...troopFiles(layout),
     ...weaponAndTierFiles(layout),
     ...layout.enemies.map((id) => ({
       path: `enemies/${id}.png`,

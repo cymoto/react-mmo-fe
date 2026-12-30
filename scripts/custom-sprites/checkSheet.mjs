@@ -33,6 +33,28 @@ export const pngSize = (bytes) => {
   return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }
 }
 
+/** PNG colour types that carry their own transparency: 4 is grey with alpha, 6 is colour with alpha (RGBA). */
+const COLOR_TYPES_WITH_ALPHA = [4, 6]
+
+/**
+ * The chunk types in a PNG, in order. After the 8-byte signature a PNG is a list of chunks, each
+ * 4 bytes of length, 4 letters of type, the data, then a 4-byte checksum.
+ */
+const chunkTypes = (bytes) => {
+  const types = []
+  for (let at = 8; at + 8 <= bytes.length; at += 12 + bytes.readUInt32BE(at)) types.push(bytes.toString('ascii', at + 4, at + 8))
+  return types
+}
+
+/**
+ * True when a PNG can have see-through pixels: it was saved with an alpha channel (RGBA, colour
+ * type 6, byte 25 of the file), or it has a tRNS chunk, which marks palette or plain colours as see-through.
+ * A plain RGB PNG has none, so its background shows as a white or black box in the game.
+ */
+export const hasTransparency = (bytes) => {
+  return COLOR_TYPES_WITH_ALPHA.includes(bytes[25]) || chunkTypes(bytes).includes('tRNS')
+}
+
 /** The ids in one of the layout's lists. Weapons are listed as { id, row } and effects as { id, size, frames }; the rest are plain ids. */
 const idsIn = (layout, folder) => {
   return (layout[LAYOUT_LISTS[folder]] ?? []).map((entry) => (typeof entry === 'string' ? entry : entry.id))
@@ -95,6 +117,9 @@ const sizeProblem = (layout, file, actual) => {
   )
 }
 
+/** What's wrong with a sheet saved with no transparency. */
+const NO_TRANSPARENCY = 'has no see-through background (it was saved without transparency). Erase the background and export a PNG with transparency (RGBA)'
+
 /**
  * Checks one custom file. `problems` is empty when it's fine.
  * The size is only checked for a known name, since the name says which grid it should follow.
@@ -106,6 +131,7 @@ export const checkSheet = (layout, file, bytes) => {
     known ? null : unknownNameProblem(layout, file),
     size ? null : 'is not a PNG file',
     known && size ? sizeProblem(layout, file, size) : null,
+    size && !hasTransparency(bytes) ? NO_TRANSPARENCY : null,
   ]
   return { file, problems: problems.filter((problem) => problem !== null) }
 }

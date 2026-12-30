@@ -14,6 +14,8 @@ battle tile it's on (`public/art/tiles/`).
 
 ## Using your own picture
 
+(Every other picture in the game is listed in [`../REPLACE-THE-ART.md`](../REPLACE-THE-ART.md).)
+
 1. Draw a **PNG**, ideally **96 x 54 pixels** (any 16:9 size works). It's scaled up to the
    panel's width with hard pixel edges, keeping its shape, and sits at the top of the panel,
    so small pixel art looks right. On a long screen the rest of the panel below it is plain.
@@ -36,7 +38,8 @@ battle tile it's on (`public/art/tiles/`).
    | Admin | `custom/admin.png` |
 
 3. Put it in `public/art/backgrounds/custom/` (make the `custom` folder if it isn't there).
-4. Run `npm run dev` and reload, or push to main for the live site. Your picture now shows
+4. Run `npm run check-sprites`: it says OK, or WRONG if the name isn't a screen's, the file isn't a PNG or it isn't 16:9.
+5. Run `npm run dev` and reload, or push to main for the live site. Your picture now shows
    instead of the drawn one. Delete it to go back.
 
 Keep it fairly dark or low contrast: the game puts a dark tint over it, but a very bright

@@ -1,19 +1,26 @@
 /**
- * Checks the hand-drawn sprite sheets in public/art/sprites/custom/.
+ * Checks the hand-drawn pictures that replace drawn ones by name:
+ * - the sprite sheets in public/art/sprites/custom/: the name must match a sheet in
+ *   public/art/sprites/layout.json, the size must fit its frame grid, and the
+ *   background must be see-through (rules in scripts/custom-sprites/checkSheet.mjs);
+ * - the screen backgrounds in public/art/backgrounds/custom/: the name must be a screen's
+ *   and the size 16:9 (rules in scripts/custom-sprites/checkBackground.mjs).
  * Run it with:  npm run check-sprites
  *
- * For every PNG in that folder it says whether the name matches a sheet in
- * public/art/sprites/layout.json and whether the size fits the frame grid.
  * It ends with exit code 1 if any file is wrong, so it can also stop a build.
- * The rules themselves are in scripts/custom-sprites/checkSheet.mjs.
+ * (Pictures swapped in with scripts/png-to-svg.mjs are checked when you swap them.)
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkSheet } from './custom-sprites/checkSheet.mjs'
+import { checkBackground } from './custom-sprites/checkBackground.mjs'
 
-const SPRITES_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'art', 'sprites')
+const ART_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'art')
+const SPRITES_DIR = join(ART_DIR, 'sprites')
 const CUSTOM_DIR = join(SPRITES_DIR, 'custom')
+const BACKGROUNDS_DIR = join(ART_DIR, 'backgrounds')
+const CUSTOM_BACKGROUNDS_DIR = join(BACKGROUNDS_DIR, 'custom')
 
 /** Every .png under a folder (and its folders), as paths inside it like "armor/plate-armor.png". */
 const pngsUnder = (dir) => {
@@ -24,25 +31,37 @@ const pngsUnder = (dir) => {
     .sort()
 }
 
-/** One line per file: OK and what it replaces, or WRONG and what the problem is. */
-const report = (result) => {
-  if (result.problems.length === 0) return `  OK     custom/${result.file} (replaces ${result.file})`
-  return result.problems.map((problem) => `  WRONG  custom/${result.file} ${problem}`).join('\n')
+/** One line per file: OK and what it replaces, or WRONG and what the problem is. `folder` is where it sits, like "sprites/custom/". */
+const report = (folder, result) => {
+  if (result.problems.length === 0) return `  OK     ${folder}${result.file}`
+  return result.problems.map((problem) => `  WRONG  ${folder}${result.file} ${problem}`).join('\n')
+}
+
+/** Every hand-drawn sprite sheet, checked against layout.json. */
+const checkSpriteSheets = () => {
+  const layout = JSON.parse(readFileSync(join(SPRITES_DIR, 'layout.json'), 'utf8'))
+  return pngsUnder(CUSTOM_DIR).map((file) => checkSheet(layout, file, readFileSync(join(CUSTOM_DIR, file))))
+}
+
+/** Every hand-drawn screen background, checked against the drawn ones' names (public/art/backgrounds/<screen>.svg). */
+const checkBackgrounds = () => {
+  const screens = readdirSync(BACKGROUNDS_DIR).filter((name) => name.endsWith('.svg')).map((name) => name.replace(/\.svg$/, '')).sort()
+  return pngsUnder(CUSTOM_BACKGROUNDS_DIR).map((file) => checkBackground(screens, file, readFileSync(join(CUSTOM_BACKGROUNDS_DIR, file))))
 }
 
 const main = () => {
-  const layout = JSON.parse(readFileSync(join(SPRITES_DIR, 'layout.json'), 'utf8'))
-  const files = pngsUnder(CUSTOM_DIR)
-  if (files.length === 0) {
-    console.log('No custom sprite sheets yet. Drop PNGs into public/art/sprites/custom/ (see public/art/sprites/README.md).')
+  const sheets = checkSpriteSheets()
+  const backgrounds = checkBackgrounds()
+  if (sheets.length + backgrounds.length === 0) {
+    console.log('No custom pictures yet. Drop PNGs into public/art/sprites/custom/ (see public/art/REPLACE-THE-ART.md).')
     return
   }
-  const results = files.map((file) => checkSheet(layout, file, readFileSync(join(CUSTOM_DIR, file))))
-  console.log(`Checking ${files.length} custom sprite sheet(s):`)
-  results.forEach((result) => console.log(report(result)))
-  const wrong = results.filter((result) => result.problems.length > 0).length
+  console.log(`Checking ${sheets.length} custom sprite sheet(s) and ${backgrounds.length} custom background(s):`)
+  sheets.forEach((result) => console.log(report('art/sprites/custom/', result)))
+  backgrounds.forEach((result) => console.log(report('art/backgrounds/custom/', result)))
+  const wrong = [...sheets, ...backgrounds].filter((result) => result.problems.length > 0).length
   if (wrong > 0) {
-    console.log(`\n${wrong} file(s) need fixing. The game would still show them, but they'd be cut into frames wrong or never used.`)
+    console.log(`\n${wrong} file(s) need fixing. The game would still show them, but they'd be cut into frames wrong, look wrong or never be used.`)
     process.exitCode = 1
   } else {
     console.log('\nAll good. Push (or rebuild) and the game uses them.')

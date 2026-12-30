@@ -5,8 +5,10 @@ described as a little skeleton, how that becomes pixels on a sprite sheet, and h
 those sheets on the battle board and on fight cards. It assumes you know programming but not game
 art.
 
-If you want to **draw** a sheet by hand, read [README.md](README.md) in this folder instead (sizes,
-templates, every file name, pose tables in pixels). This page links there rather than repeating it.
+If you want to **swap in your own art**, start with [`../REPLACE-THE-ART.md`](../REPLACE-THE-ART.md):
+every picture's file name, exact size, rows, facing, folder, template and where to see it. How to
+**draw** a sheet (the template marks, the pose tables in pixels, the app steps) is in
+[README.md](README.md). This page links there rather than repeating them.
 
 **The whole thing in one paragraph:** a script draws every character in code, one 48 x 48 frame at
 a time, from a list of **poses** (where the hands, feet and head are). It lays the frames out in a
@@ -17,30 +19,14 @@ sheet sideways in 4 jumps, so the square shows frame 1, 2, 3, 4 like a flip book
 slide together, so the armor stays on the body. The game picks the **row** (idle, walk, swing...)
 from what the unit is doing.
 
-## Add your own sprite sheet in 6 steps
+## Add your own sprite sheet
 
-You never touch code to swap in your own drawing. A PNG with the right name, in the right folder,
-at the right size, replaces the drawn placeholder by itself.
-
-1. **Find the sheet's name and size.** Every name is listed in [README.md, section 5](README.md#5-file-rules).
-   Hero, troop, armor, weapon, body and hair sheets are **192 x 288** (4 frames of 48 x 48 across,
-   6 rows down: idle, walk, swing, shoot-bow, shoot-gun, cast). Enemy sheets are **192 x 96**
-   (4 frames across, 2 rows: idle and attack; the dragon is 192 x 144 with a third row).
-2. **Open its template** from [`templates/`](templates/) (same name as the sheet) in any pixel art
-   app, like Aseprite, Piskel or LibreSprite. The template shows every frame's box, the ground line,
-   and where the head, hands and feet go, so your drawing lines up with the other layers.
-3. **Draw on a new layer on top**, one picture per box, keeping to the poses the template marks.
-   Heroes face right; enemies face left. Leave everything outside your drawing see-through.
-4. **Hide the template layer and export a PNG** at 100% scale, at exactly the size from step 1.
-5. **Save it** as `public/art/sprites/custom/<kind>/<name>.png`, for example
-   `public/art/sprites/custom/enemies/skeleton.png` or `public/art/sprites/custom/armor/plate-armor.png`.
-   Make the folder inside `custom/` if it isn't there.
-6. **Check and ship it:** run `npm run check-sprites` (it says OK, or what's WRONG with the name or
-   size), look at it with `npm run dev`, then commit and push. The live site rebuilds and uses it.
-
-To go back to the placeholder, delete your file from `custom/`. Section 8 below explains how this
-swap works inside the code, and [README.md, section 6](README.md#6-step-by-step) walks through each
-step with pictures of the marks.
+You never touch code to swap in your own drawing. A PNG with the right name, in the right folder
+(`public/art/sprites/custom/`, at the same path as the sheet), at the right size, replaces the drawn
+placeholder by itself. Every name, size, row, template and folder is in
+[`../REPLACE-THE-ART.md`](../REPLACE-THE-ART.md), with step-by-step examples for a hero layer, an
+enemy, an effect and a ship, how to check them and the common mistakes. Section 8 below explains how
+the swap works inside the code.
 
 ---
 
@@ -194,9 +180,9 @@ What gets drawn, and where it's saved in `public/art/sprites/`:
 | Enemies (and the ship crews) | each file in `scripts/sprites/enemies/` | `enemies/<id>.png` |
 | Effects | each file in `scripts/sprites/effects/` | `effects/<id>.png` |
 
-So a hero sheet is 192 x 288 (4 frames of 48 across, 6 rows of 48 down), an enemy sheet 192 x 96
-(2 rows), and the dragon's 192 x 144 (3 rows). [README.md](README.md) section 2 has the pixel
-tables for every row.
+So a hero sheet is 4 frames of 48 across and 6 rows of 48 down, an enemy sheet 2 rows, and an
+enemy with an extra row 3. Every sheet's exact size is in [`../REPLACE-THE-ART.md`](../REPLACE-THE-ART.md),
+and [README.md](README.md) section 2 has the pixel tables for every row.
 
 At the end the script runs [`scripts/draw-sprite-templates.mjs`](../../../scripts/draw-sprite-templates.mjs)
 so the templates match the new placeholders (section 8).
@@ -527,7 +513,8 @@ fractions, like x 6.5) and which way it faces, and places it there. One tile tak
 | `scale(1.35)` | | `src/ui/battle/board/board.css` | How much bigger than its tile a unit is drawn. |
 
 `FRAME`, `FRAMES_PER_ROW`, `ROWS` and `POSES` are baked into every drawn sheet and every custom
-sheet. Changing them means redrawing everything and updating [README.md](README.md).
+sheet. Changing them means redrawing everything and updating [README.md](README.md) and
+[`../REPLACE-THE-ART.md`](../REPLACE-THE-ART.md).
 
 ---
 
@@ -548,9 +535,11 @@ How a custom sheet wins, with no code change:
 Because the game cuts a sheet using `layout.json`, a custom sheet must have exactly the same grid as
 its placeholder. **`npm run check-sprites`** ([`scripts/check-custom-sprites.mjs`](../../../scripts/check-custom-sprites.mjs),
 rules in [`scripts/custom-sprites/checkSheet.mjs`](../../../scripts/custom-sprites/checkSheet.mjs))
-looks at every PNG in `custom/` and says `OK` with what it replaces, or `WRONG` with why: not a PNG,
-a name that's in no `layout.json` list, or the wrong size (it says the size it should be). It exits
-with an error if anything is wrong.
+looks at every PNG in `custom/` and says `OK`, or `WRONG` with why: not a PNG, a name that's in no
+`layout.json` list, the wrong size (it says the size it should be), or saved with no transparency. It
+also checks the hand-drawn screen backgrounds in `public/art/backgrounds/custom/` (rules in
+[`checkBackground.mjs`](../../../scripts/custom-sprites/checkBackground.mjs)). It exits with an error
+if anything is wrong.
 
 **Templates** in [`templates/`](templates/) are drawn by
 [`scripts/draw-sprite-templates.mjs`](../../../scripts/draw-sprite-templates.mjs), from `layout.json`
@@ -585,7 +574,7 @@ Say the giant spider should get a `web` row for a special move.
    words for that move to `ENEMY_MOVE_ROWS`, like the dragon's `[BREATH_ACTION]: 'breathe'`. (A row
    named `walk` needs no step here: the board already asks for `walk` while a unit walks.)
 4. Add a test in `src/sprites/tests/attackRows.test.ts` first, then the line (TDD).
-5. Update [README.md](README.md): the extra rows table in section 2. Any hand-drawn
+5. Update [`../REPLACE-THE-ART.md`](../REPLACE-THE-ART.md) (its sheet table and rows) and [README.md](README.md) section 2. Any hand-drawn
    `custom/enemies/giant_spider.png` is now one row short: `npm run check-sprites` says so.
 6. `npm test`, `npm run lint`, `npm run build`. Commit the sheets, `layout.json` and the templates.
 
@@ -603,8 +592,8 @@ Every hero-style layer shares one grid, so a new hero row touches every layer sh
 3. Play it: a weapon's attack row is picked up through `layout.json` (`attackRowFor`). For any other
    moment, pass `row="<row>"` to `UnitSprite` (or `SpriteFigure`) where it should play, with
    `once` for a one-off.
-4. Update [README.md](README.md) sections 2 and 4 (the row table and the pose tables) and the hero
-   row order in section 7. Every custom hero sheet is now the wrong height: `npm run check-sprites`
+4. Update [README.md](README.md) sections 2 and 4 (the row table and the pose tables) and
+   [`../REPLACE-THE-ART.md`](../REPLACE-THE-ART.md) (the rows, the sheet sizes and the common mistakes). Every custom hero sheet is now the wrong height: `npm run check-sprites`
    lists them.
 5. `npm test`, `npm run lint`, `npm run build`, and commit sheets, `layout.json` and templates.
 
@@ -644,7 +633,7 @@ Say there's a new enemy kind `bone_archer`.
 6. Run `npm test`. [`src/ui/battle/units/tests/everyUnitHasASprite.test.tsx`](../../../src/ui/battle/units/tests/everyUnitHasASprite.test.tsx)
    builds every kind of battle with every enemy from the config and fails if one isn't drawn from a
    sheet that exists, is in `layout.json` and has the rows it plays.
-7. Add the name to the enemies list in [README.md](README.md) section 5, so an artist knows it's there.
+7. Add the name to the enemy names list in [`../REPLACE-THE-ART.md`](../REPLACE-THE-ART.md), so an artist knows it's there.
 8. Watch it on the Info tab's Animations page, or with `--preview`.
 
 To swap the placeholder for a hand-drawn one later: draw over `templates/enemies/bone_archer.png`,

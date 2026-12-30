@@ -13,6 +13,8 @@
  *   outline, middle and eye in every frame, for drawing hair that follows the head.
  * - body/<gender>-<skin>.png, hair/<style>.png and hero-armor/<id>.png: one per hero
  *   body, hair style and hero armor sheet, with its placeholder faint underneath.
+ * - body.png and armor/<id>.png: the troops' and bandits' plain body and every troop armor
+ *   sheet (helmets and hoods included), the same way.
  * - weapons/<id>.png: one per weapon sheet, the same way.
  * - weapons/tiers/<id>@<tier>.png and hero-armor/tiers/<id>@<tier>.png: one per tier sheet
  *   (each tiered weapon and hero armor in every tier above Copper, see scripts/sprites/tierSheets.mjs).
@@ -42,7 +44,7 @@ const layout = JSON.parse(readFileSync(join(SPRITES_DIR, 'layout.json'), 'utf8')
 const files = templateFiles(layout)
 
 // Clear the per-sheet folders first, so a removed enemy, effect, weapon or tier doesn't leave an old template behind.
-for (const folder of ['enemies', 'effects', 'body', 'hair', 'hero-armor', 'weapons']) rmSync(join(OUT_DIR, folder), { recursive: true, force: true })
+for (const folder of ['enemies', 'effects', 'body', 'hair', 'hero-armor', 'armor', 'weapons']) rmSync(join(OUT_DIR, folder), { recursive: true, force: true })
 for (const { path, placeholder, draw } of files) {
   mkdirSync(dirname(join(OUT_DIR, path)), { recursive: true })
   writeFileSync(join(OUT_DIR, path), toPng(draw(readPlaceholder(placeholder))))

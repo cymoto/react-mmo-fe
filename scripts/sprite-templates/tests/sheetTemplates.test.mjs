@@ -117,6 +117,14 @@ describe('hero look templates', () => {
     expect(names.filter((name) => name.startsWith('hair/'))).toHaveLength(2)
   })
 
+  it('names a template for the troops’ body and every troop armor sheet, at the same path as its sheet', () => {
+    const files = templateFiles({ ...WITH_LOOKS, armor: ['plate-armor', 'bandit-jerkin'] })
+    const names = files.map((file) => file.path)
+    expect(names).toEqual(expect.arrayContaining(['body.png', 'armor/plate-armor.png', 'armor/bandit-jerkin.png']))
+    expect(files.find((file) => file.path === 'body.png').placeholder).toBe('body.png')
+    expect(files.find((file) => file.path === 'armor/bandit-jerkin.png').placeholder).toBe('armor/bandit-jerkin.png')
+  })
+
   it('names a template for every weapon sheet and every tier sheet (weapons and hero armor in each tier above Copper)', () => {
     const tiered = { ...WITH_LOOKS, weapons: [{ id: 'dagger', row: 'swing', rows: ['idle'] }], tiers: ['gold', 'ruby'], tieredWeapons: ['dagger'], tieredHeroArmor: ['plate-armor'] }
     const names = templateFiles(tiered).map((file) => file.path)
@@ -176,6 +184,12 @@ describe('the templates on disk', () => {
     for (const style of new Set(LAYOUT.hair.map(hairStyleOf))) expect([style, sizeOnDisk(`hair/${style}.png`)]).toEqual([style, heroSize])
     for (const id of LAYOUT.heroArmor) expect([id, sizeOnDisk(`hero-armor/${id}.png`)]).toEqual([id, heroSize])
     expect(sizeOnDisk('hair-template.png')).toEqual(heroSize)
+  })
+
+  it('has a template of the right size for the troops’ body and every troop armor sheet', () => {
+    const heroSize = { width: 192, height: 48 * LAYOUT.heroRows.length }
+    expect(sizeOnDisk('body.png')).toEqual(heroSize)
+    for (const id of LAYOUT.armor) expect([id, sizeOnDisk(`armor/${id}.png`)]).toEqual([id, heroSize])
   })
 
   it('has a template of the right size for every weapon sheet and every tier sheet', () => {
