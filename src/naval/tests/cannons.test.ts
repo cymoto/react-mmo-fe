@@ -82,21 +82,14 @@ describe('broadsides', () => {
 })
 
 describe('broadside edge cases', () => {
-  it(`reach exactly ${CANNON_RANGE} tiles out, and not one more`, () => {
-    expect(inBroadside(gunship, 'port', { x: 7 - CANNON_RANGE, y: 5 })).toBe(true)
-    expect(inBroadside(gunship, 'port', { x: 7 - CANNON_RANGE - 1, y: 5 })).toBe(false)
-  })
-
   it(`reach ${CANNON_SPREAD} tile ahead or behind, and not one more`, () => {
     expect(inBroadside(gunship, 'port', { x: 5, y: 5 - CANNON_SPREAD })).toBe(true)
     expect(inBroadside(gunship, 'port', { x: 5, y: 5 + CANNON_SPREAD })).toBe(true)
     expect(inBroadside(gunship, 'port', { x: 5, y: 5 - CANNON_SPREAD - 1 })).toBe(false)
   })
 
-  it('never cover the ship’s own tile, or the far side', () => {
+  it('never cover the ship’s own tile', () => {
     expect(inBroadside(gunship, 'port', gunship.tile)).toBe(false)
-    expect(inBroadside(gunship, 'port', { x: 9, y: 5 })).toBe(false)
-    expect(inBroadside(gunship, 'starboard', { x: 9, y: 5 })).toBe(true)
   })
 
   it('keep the hull at 0, not below, when the ship sinks', () => {

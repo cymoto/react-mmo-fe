@@ -42,7 +42,6 @@ describe('catchBreath (a fleeing coward resting)', () => {
 
   // Rows: why it doesn't rest. catchBreath hands back the same battle.
   it.each([
-    { name: 'a hero within 3 steps', units: [runner(7, 5), hero('a1', 5, 4)] },
     { name: `a hero exactly ${COWARD_REST_SAFE_STEPS} steps away (still close by)`, units: [runner(7, 5), hero('a1', 7 - COWARD_REST_SAFE_STEPS, 5)] },
     { name: 'a troop close by (troops count too)', units: [runner(7, 5), hero('t1', 6, 5, { kind: 'troop' })] },
     { name: 'it is not fleeing', units: [runner(7, 5, { ai: { ...startingBrain(['coward']), mode: 'attacking' } }), farHero] },

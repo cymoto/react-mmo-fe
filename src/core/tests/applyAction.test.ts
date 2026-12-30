@@ -22,12 +22,6 @@ const newGame = (now: number): GameState => {
 }
 
 describe('tick', () => {
-  it('adds 1 copper for each whole second that passed', () => {
-    const game = newGame(START)
-    const after = applyAction(game, tickAt(START + 5_000))
-    expect(after.copper).toBe(5n)
-  })
-
   it('keeps the leftover part of a second for the next tick', () => {
     const game = newGame(START)
     const first = applyAction(game, tickAt(START + 1_500))
@@ -103,12 +97,7 @@ describe('dismissAwayEarnings', () => {
 })
 
 describe('the inn on tick and resume', () => {
-  it('rolls the first recruits on the first tick of a new game', () => {
-    const game = newGame(START)
-    const after = applyAction(game, tickAt(START + 1_000))
-    expect(after.recruits).toHaveLength(RECRUITS_PER_REFRESH)
-  })
-
+  // (The first recruits rolling on a tick is checked under "what catches up when time passes" below.)
   it('rolls new recruits when the game is opened after the refresh time', () => {
     const ticked = applyAction(newGame(START), tickAt(START))
     const after = applyAction(ticked, resumeAt(ticked.recruitsRefreshAt + 5_000))

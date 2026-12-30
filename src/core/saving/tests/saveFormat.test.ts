@@ -28,15 +28,11 @@ describe('save format', () => {
     expect(readSave(stringifyWithBigInts({ ...createNewGame(1000), version: 999 }))).toBeNull()
   })
 
-  it('reads an older save as no save at all, so the game starts fresh (n: every old save is cleared)', () => {
-    expect(readSave(stringifyWithBigInts({ ...createNewGame(1000), version: 33 }))).toBeNull()
-    expect(readSave(stringifyWithBigInts({ version: 1, copper: 500, lastTickAt: 1000 }))).toBeNull()
-  })
-
   // Version 40 (village unlocks) wiped every save (n: "Yes, wipe and build"): nothing older upgrades any more.
-  it.each([34, 35, 36, 37, 38, 39])('reads a version %i save as no save at all, even one shaped like today’s', (version) => {
+  it('reads an older save as no save at all, even one shaped like today’s, so the game starts fresh (n: every old save is cleared)', () => {
     expect(SAVE_VERSION).toBe(40)
-    expect(readSave(stringifyWithBigInts({ ...createNewGame(1000), version }))).toBeNull()
+    for (const version of [33, 34, 39]) expect(readSave(stringifyWithBigInts({ ...createNewGame(1000), version }))).toBeNull()
+    expect(readSave(stringifyWithBigInts({ version: 1, copper: 500, lastTickAt: 1000 }))).toBeNull()
   })
 
   // A save missing any of these fields is refused.

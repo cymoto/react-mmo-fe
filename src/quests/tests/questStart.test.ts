@@ -35,14 +35,10 @@ describe('startQuest', () => {
     expect(startWith(state, ['a1'], library).questResult).toBeNull()
   })
 
-  it('does nothing with an empty party, too big a party, someone not hired, or the same person twice', () => {
+  // (Every kind of party it turns away is checked under isValidParty below.)
+  it('does nothing with a party that isn’t valid, like an empty one', () => {
     const state = readyGame()
     expect(startWith(state, [], library)).toBe(state)
-    expect(startWith(state, ['a1', 'a1'], library)).toBe(state)
-    expect(startWith(state, ['a9'], library)).toBe(state)
-    const tooMany = Array.from({ length: MAX_PARTY + 1 }, (_, i) => makeTestAdventurer({ id: `a${i + 1}` }))
-    const big = gameWith(tooMany, library)
-    expect(startWith(big, tooMany.map((a) => a.id), library)).toBe(big)
   })
 
   it('does nothing while another quest is under way, or for a quest that isn’t on the board', () => {

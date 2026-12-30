@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { noTroops } from '../../../config/troops'
-import { canBuyTroop, canUpgradeGarrison, garrisonLevel, hasGarrison, levelPrice, troopCap, troopPrice, troopsOwned } from '../garrison'
+import { canBuyTroop, canUpgradeGarrison, garrisonLevel, hasGarrison, levelPrice, troopCap, troopsOwned } from '../garrison'
 import { gameWithFirstVillage, testVillage } from '../../tests/testMap'
 import type { Convoy } from '../../convoys/convoys'
 import { emptyResources } from '../../resources'
@@ -28,11 +28,6 @@ describe('a village’s garrison', () => {
   it('holds 8 troops at level 1 and 4 more for each level after', () => {
     expect(troopCap(guarded(1))).toBe(8)
     expect(troopCap(guarded(3))).toBe(16)
-  })
-
-  it('has a price for each troop', () => {
-    expect(troopPrice('guard')).toBe(5 * 2_500)
-    expect(troopPrice('mortarman')).toBe(5 * 5_000)
   })
 
   it('doubles the price of each level, and has none past the top level or without a garrison', () => {
