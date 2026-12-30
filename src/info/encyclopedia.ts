@@ -16,12 +16,14 @@
  *   bossEntries.ts    the bosses (the villain at the end of each quest)
  *   eventEntries.ts   every quest event, in groups, and the shared choices
  *   eventWords.ts     an event's conditions and story text in words
+ *   outcomeWords.ts   what a quest choice does, in words (rewards, losses, checks and their odds)
  *   entrySearch.ts    the search box for long sections
  *   infoEntry.ts      what an entry is, and wording they share
  */
 import { BOSS_BASE_HP, BOSS_HP_PER_ADVENTURER, ENEMIES } from '../config/enemies'
 import { SAILORS_TO_SAIL } from '../config/port'
 import { PORT_OPENS_ON_BOSS_WIN } from '../config/map'
+import { STAT_ROLL_AT_NEED, STAT_ROLL_CEILING, STAT_ROLL_FLOOR, STAT_ROLL_PER_POINT } from '../config/quests'
 import { TROOP_KINDS } from '../config/troops'
 import { gearInSection, spellsOfSchool } from '../gear/storeSections'
 import { challengeRatingIntro, enemyEntry } from './enemyEntries'
@@ -54,9 +56,18 @@ export interface InfoSection {
   intro?: string
 }
 
-/** Every section of the Info tab, in order. */
-export const infoSections = (): InfoSection[] => {
-  return [attributesSection(), ...gearSections(), troopsSection(), shipsSection(), enemiesSection(), bossesSection(), eventsSection()]
+/** Who is looking at the Info tab. Only admins (see the Admin tab) see the quest events. */
+export interface InfoViewer {
+  isAdmin: boolean
+}
+
+/**
+ * Every section of the Info tab, in order. The quest events are only there for
+ * an admin, since they give away what every choice does (left out, nobody is an admin).
+ */
+export const infoSections = (viewer: InfoViewer = { isAdmin: false }): InfoSection[] => {
+  const everyone = [attributesSection(), ...gearSections(), troopsSection(), shipsSection(), enemiesSection(), bossesSection()]
+  return viewer.isAdmin ? [...everyone, eventsSection()] : everyone
 }
 
 /** The six stats. */
@@ -137,10 +148,21 @@ const eventsSection = (): InfoSection => {
     id: 'events',
     title: 'Quest events',
     art: 'event',
-    intro: 'Every stop a quest can make. Each group opens with a click; type in the box to search them all.',
+    intro: eventsIntro(),
     entries: [],
     groups: eventGroups(),
   }
+}
+
+/** The line above the quest events: how to use the list, and how a stat check's odds work (src/config/quests.ts). */
+const eventsIntro = (): string => {
+  const atNeed = Math.round(STAT_ROLL_AT_NEED * 100)
+  const perPoint = Math.round(STAT_ROLL_PER_POINT * 100)
+  return (
+    'Admins only: every stop a quest can make, and what each choice does. Each group opens with a click; type in the box to search them all; click a picture to see it big. ' +
+    `A stat check passes ${atNeed}% of the time when the party's best has exactly the stat it needs, ${perPoint}% more or less for each point over or under, ` +
+    `never below ${Math.round(STAT_ROLL_FLOOR * 100)}% or above ${Math.round(STAT_ROLL_CEILING * 100)}%.`
+  )
 }
 
 /** A small whole number as a word for its place: 1 -> "first", 2 -> "second" (past five, "6th" and so on). */

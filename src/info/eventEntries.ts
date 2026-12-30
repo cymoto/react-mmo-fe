@@ -8,34 +8,88 @@
  * whose events only come up when the quest's villain brings that family.
  * The last group is the shared choices any event can get when the scene fits.
  *
- * How a condition and the story text read in words is in eventWords.ts.
+ * Some scenes come in look-alike versions (events with the same "twin" group,
+ * like the kind and the dark Wayside shrine): the party can't tell them apart,
+ * and a quest meets only one. They share one entry that lists each version.
+ *
+ * Only admins see this section, so it gives away what every choice does.
+ * How a condition and the story text read in words is in eventWords.ts, and
+ * what a choice does in outcomeWords.ts.
  */
 import { isForVillain, villainOf } from '../quests/story/forVillain'
 import { STORY } from '../quests/story/library'
 import type { SharedRule, StoryChoice, StoryEvent } from '../quests/story/types'
 import { conditionText, shownText, spaced } from './eventWords'
 import { capitalize, type InfoEntry, type InfoGroup } from './infoEntry'
+import { outcomeText } from './outcomeWords'
 
 /** Every event in its group, then the shared choices. */
 export const eventGroups = (): InfoGroup[] => {
   return [...eventGroupsByFamily(), sharedChoicesGroup()]
 }
 
-/** One quest event: its kind, text, who it's for, where it happens, and its choices. */
+/**
+ * One quest scene: its kind, text, who it's for, where it happens, and its
+ * choices with what each does. A scene with look-alike twins lists every version.
+ * The entry's id is its first version's, like "event-shrine".
+ */
 export const eventEntry = (event: StoryEvent): InfoEntry => {
+  const versions = versionsOf(event)
   return {
-    id: `event-${event.id}`,
+    id: `event-${versions[0].id}`,
     name: shownText(event.title),
     picture: event.image || undefined,
-    facts: [
-      KIND_FACTS[event.kind],
-      shownText(event.text),
-      villainsFact(event),
-      ...placeFacts(event.needs, event.forbids),
-      ...(event.requires === undefined ? [] : [`Only after ${conditionText(event.requires)}`]),
-      ...event.choices.map(choiceFact),
-    ],
+    facts: versions.length === 1 ? versionFacts(event) : twinFacts(versions),
   }
+}
+
+/** Every event in the same twin group as this one, in events.json order (just itself when it has no twins). */
+const versionsOf = (event: StoryEvent): StoryEvent[] => {
+  return STORY.events.filter((each) => twinGroupOf(each) === twinGroupOf(event))
+}
+
+/** The event's twin group, or its own id when it has none (the same rule as pickEvent.ts). */
+const twinGroupOf = (event: StoryEvent): string => {
+  return event.twin ?? event.id
+}
+
+/** True for the first version of its scene: the one whose entry stands for all of them. */
+const isFirstVersion = (event: StoryEvent): boolean => {
+  return versionsOf(event)[0] === event
+}
+
+/** One version's facts: what it is, then a line per choice. */
+const versionFacts = (event: StoryEvent): string[] => {
+  return [...aboutFacts(event), ...event.choices.map(choiceFact)]
+}
+
+/** What an event is, before its choices: kind, text, villains, places, and any earlier stop it needs. */
+const aboutFacts = (event: StoryEvent): string[] => {
+  return [
+    KIND_FACTS[event.kind],
+    shownText(event.text),
+    villainsFact(event),
+    ...placeFacts(event.needs, event.forbids),
+    ...(event.requires === undefined ? [] : [`Only after ${conditionText(event.requires)}`]),
+  ]
+}
+
+/**
+ * A scene with look-alike versions: the facts every version shares once, then
+ * each version under a "Version 1 of 2" line, with only its own facts and its choices.
+ */
+const twinFacts = (versions: readonly StoryEvent[]): string[] => {
+  const shared = aboutFacts(versions[0]).filter((fact) => versions.every((version) => aboutFacts(version).includes(fact)))
+  const count = versions.length
+  return [
+    ...shared,
+    `${count} versions that look the same: a quest meets only one of them, picked at random.`,
+    ...versions.flatMap((version, index) => [
+      `Version ${index + 1} of ${count} (${version.id})`,
+      ...aboutFacts(version).filter((fact) => !shared.includes(fact)),
+      ...version.choices.map(choiceFact),
+    ]),
+  ]
 }
 
 /** A shared choice (like "Leave it be"): the scenes it shows up in, and what it needs. */
@@ -46,6 +100,7 @@ export const sharedChoiceEntry = (rule: SharedRule): InfoEntry => {
     facts: [
       ...sceneFacts(rule.needs ?? [], rule.forbids ?? []),
       ...(rule.requires === undefined ? [] : [`Needs ${conditionText(rule.requires)}`]),
+      `Does: ${outcomeText(rule.chosen ?? [])}`,
     ],
   }
 }
@@ -59,11 +114,11 @@ const ANY_VILLAIN_GROUP = 'any'
 /** The key for events with no family that only some villains meet (their "bosses" list says who). */
 const SOME_VILLAINS_GROUP = 'some'
 
-/** The event groups: any villain first, then each family in the order events.json first uses it. */
+/** The event groups: any villain first, then each family in the order events.json first uses it. A twin scene goes in its first version's group. */
 const eventGroupsByFamily = (): InfoGroup[] => {
   const keys = [ANY_VILLAIN_GROUP, SOME_VILLAINS_GROUP, ...new Set(STORY.events.flatMap((e) => (e.family ? [e.family] : [])))]
   return keys
-    .map((key) => ({ ...groupHeading(key), id: `events-${key}`, entries: STORY.events.filter((e) => groupKeyOf(e) === key).map(eventEntry) }))
+    .map((key) => ({ ...groupHeading(key), id: `events-${key}`, entries: STORY.events.filter((e) => isFirstVersion(e) && groupKeyOf(e) === key).map(eventEntry) }))
     .filter((group) => group.entries.length > 0)
 }
 
@@ -138,8 +193,8 @@ const tagWords = (tags: readonly string[]): string => {
   return tags.map(spaced).join(', ')
 }
 
-/** "Choice: Bless the shrine (needs Faith 5)". */
+/** "Choice: Bless the shrine (needs Faith 5): everyone heals 10 HP; ...". */
 const choiceFact = (choice: StoryChoice): string => {
   const needs = choice.requires === undefined ? '' : ` (needs ${conditionText(choice.requires)})`
-  return `Choice: ${shownText(choice.label)}${needs}`
+  return `Choice: ${shownText(choice.label)}${needs}: ${outcomeText(choice.chosen ?? [])}`
 }

@@ -104,6 +104,16 @@
 .info-group[open] > summary { margin-bottom: 8px; }
 .info-group-count { color: var(--soft); font-weight: normal; }
 .info-event-art { width: 96px; height: 64px; object-fit: cover; border-radius: 4px; flex: none; image-rendering: pixelated; }
+/* The small event picture is a button that opens it big; it looks like the picture alone. */
+.info-event-button { flex: none; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 4px; }
+.info-event-button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+/* The big picture popup (PicturePopup.tsx): a dimmed backdrop over the whole window, the card in the middle. */
+.info-popup-backdrop { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.75); }
+.info-popup-card { padding: 12px; background: var(--card); border: 1px solid var(--edge); border-radius: 8px; max-width: 100%; }
+/* As big as fits the window (the 120px leaves room for the card's padding and its footer), keeping the 384 x 216 shape, every pixel a sharp square. */
+.info-popup-art { display: block; width: min(calc(100vw - 56px), calc((100vh - 120px) * 384 / 216)); aspect-ratio: 384 / 216; height: auto; image-rendering: pixelated; border-radius: 4px; }
+.info-popup-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.info-popup-footer h3 { margin: 0; color: var(--teal); }
 .info-ship-art { image-rendering: pixelated; background: #0c3d4a; border-radius: 4px; flex: none; }
 /* Ship pictures are side-on and taller than wide (48 x 72), so they're fitted into the square without stretching. */
 img.info-ship-art { object-fit: contain; }

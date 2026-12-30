@@ -5,7 +5,8 @@ import { GEAR_IDS } from '../../gear/gear'
 import { SPELL_IDS } from '../../battle/magic/spells'
 import { infoSections } from '../encyclopedia'
 
-const sections = infoSections()
+// An admin's view: everything, quest events too.
+const sections = infoSections({ isAdmin: true })
 const entry = (section: string, id: string) => sections.find((s) => s.id === section)!.entries.find((e) => e.id === id)!
 
 describe('infoSections', () => {
@@ -25,11 +26,17 @@ describe('infoSections', () => {
     ])
   })
 
-  it('lists every boss in BOSSES and every quest event, the events in groups', () => {
+  it('lists every boss in BOSSES and every quest scene (twins share an entry), the events in groups', () => {
     expect(sections.find((s) => s.id === 'bosses')!.entries.map((e) => e.id)).toEqual(Object.keys(BOSSES))
     const events = sections.find((s) => s.id === 'events')!
-    const eventIds = events.groups!.flatMap((group) => group.entries.map((e) => e.id))
-    for (const event of STORY.events) expect(eventIds).toContain(`event-${event.id}`)
+    const facts = events.groups!.flatMap((group) => group.entries.map((e) => `${e.id} ${e.facts.join(' ')}`)).join('\n')
+    for (const event of STORY.events) expect(facts.includes(`event-${event.id}`) || facts.includes(`(${event.id})`), event.id).toBe(true)
+  })
+
+  it('shows the quest events only to admins (they give away what every choice does)', () => {
+    expect(infoSections().map((s) => s.id)).not.toContain('events')
+    expect(infoSections({ isAdmin: false }).map((s) => s.id)).not.toContain('events')
+    expect(infoSections({ isAdmin: true }).map((s) => s.id)).toContain('events')
   })
 
   it('lists every garrison troop with its gear, battle numbers, price and upkeep', () => {

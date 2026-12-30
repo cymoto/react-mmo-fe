@@ -11,9 +11,9 @@ import type { InfoEntry } from '../infoEntry'
 /** Words that only appear in text when a number or a field went wrong. */
 const BROKEN_WORDS = /\bNaN\b|\bInfinity\b|\bundefined\b|\bnull\b|\[object /
 
-/** Every entry of every section, grouped or not. */
+/** Every entry of every section, grouped or not, as an admin sees them (the quest events too). */
 const allEntries = (): InfoEntry[] => {
-  return infoSections().flatMap((section) => [...section.entries, ...(section.groups ?? []).flatMap((group) => group.entries)])
+  return infoSections({ isAdmin: true }).flatMap((section) => [...section.entries, ...(section.groups ?? []).flatMap((group) => group.entries)])
 }
 
 describe('the Info screen words', () => {
@@ -28,7 +28,7 @@ describe('the Info screen words', () => {
   })
 
   it('never shows them in a group heading or the line under it either', () => {
-    for (const group of infoSections().flatMap((section) => section.groups ?? [])) {
+    for (const group of infoSections({ isAdmin: true }).flatMap((section) => section.groups ?? [])) {
       for (const text of [group.title, group.intro ?? '']) expect(text, `in group "${group.id}"`).not.toMatch(BROKEN_WORDS)
     }
   })
