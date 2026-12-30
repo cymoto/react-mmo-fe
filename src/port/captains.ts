@@ -47,13 +47,18 @@ export const captainOf = (port: Port, heroId: string): PortShip | undefined => {
 }
 
 /**
- * True while the hero captains a ship that's away from port: on a trade trip, or out fighting
- * a pirate raid's battle. They can't go on a quest or be let go until it's back (otherwise the
+ * True while the hero captains a ship that's away from port: on a trade trip, out fighting
+ * a pirate raid's battle, or carrying an aid quest's cargo. They can't go on a quest or be let go until it's back (otherwise the
  * ship would come back with a captain who isn't there).
  */
 export const isAtSea = (state: GameState, heroId: string): boolean => {
-  const awayShips = [...state.port.trips.flatMap((trip) => trip.ships), ...state.port.fights.flatMap((fight) => fight.ships)]
+  const awayShips = [...state.port.trips.flatMap((trip) => trip.ships), ...state.port.fights.flatMap((fight) => fight.ships), ...aidShips(state)]
   return awayShips.some((ship) => ship.captain === heroId)
+}
+
+/** The ships sailing with an aid quest's cargo (see quests/aid/aidStart.ts), or none. */
+const aidShips = (state: GameState): PortShip[] => {
+  return state.activeQuest?.aid?.ships ?? []
 }
 
 /**
@@ -65,10 +70,10 @@ export const captainQuestBlock = (state: GameState, heroId: string): string | nu
   return ship ? `Captain of the ${ship.name}` : null
 }
 
-/** True if the hero could be made a captain now: on the roster, not your own character, not on a quest, and not captaining a ship already. */
+/** True if the hero could be made a captain now: on the roster, not your own character, not on a quest, and not captaining a ship already (in port or away). */
 export const canCaptain = (state: GameState, heroId: string): boolean => {
   if (!findAdventurer(state.adventurers, heroId) || isPlayerHero(state, heroId)) return false
-  return !isOnQuest(state, heroId) && captainOf(state.port, heroId) === undefined
+  return !isOnQuest(state, heroId) && captainOf(state.port, heroId) === undefined && !isAtSea(state, heroId)
 }
 
 /**

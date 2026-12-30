@@ -12,6 +12,7 @@ import { advanceWorldPayingUpkeep } from '../economy/upkeep'
 import { refreshInnIfDue } from '../heroes/inn'
 import { fillQuestBoard } from '../quests/questBoard'
 import { advanceMail } from '../mail/mailClock'
+import { refreshAidQuestIfDue } from '../quests/aid/aidBoard'
 
 /**
  * A tick (about once a second while the game is open): pay the kingdom's
@@ -44,9 +45,12 @@ const isRealTime = (now: number): boolean => {
   return Number.isFinite(now)
 }
 
-/** After time passes: the inn rolls new recruits if due, the quest board fills its empty spots, and new mail arrives. */
+/**
+ * After time passes: the inn rolls new recruits if due, the quest board fills its empty spots,
+ * new mail arrives, and a new aid quest comes to the board if due (it rolls its own dice, so it changes no other roll).
+ */
 const catchUpTownAndMail = (state: GameState, now: number): GameState => {
   const innRefreshed = refreshInnIfDue(state, now)
   const boardFilled = fillQuestBoard(innRefreshed)
-  return advanceMail(boardFilled, now)
+  return refreshAidQuestIfDue(advanceMail(boardFilled, now), now)
 }

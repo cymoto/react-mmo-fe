@@ -16,6 +16,8 @@ import type { QuestBetweenStops } from './activeQuest'
 import { setUpEventStop } from './eventStop'
 import type { QuestOffer } from './questBoard'
 import { takeSuppliesForQuest } from './questSupplies'
+import { aidStartBlock, takeAidCargo } from './aid/aidStart'
+import type { AidRun } from './aid/aidQuest'
 import { emptyNextFight } from './story/context'
 import { STORY } from './story/library'
 import type { StoryLibrary } from './story/types'
@@ -24,15 +26,20 @@ import type { StoryLibrary } from './story/types'
  * Starts a quest from the board with the picked adventurers (and your own character,
  * who always goes), and sets up the first stop.
  * Nothing changes if a quest is already under way, the quest isn't on the board, it
- * starts at a locked village, or the party is empty, too big, has someone twice or someone not hired.
+ * starts at a locked village, it's an aid quest that can't start yet (see aid/aidStart.ts),
+ * or the party is empty, too big, has someone twice or someone not hired.
+ * An aid quest's cargo (and ships, by sea) leave the kingdom first; then the party takes the rest of the supplies.
  */
 export const startQuest = (state: GameState, action: StartQuestAction, library: StoryLibrary = STORY): GameState => {
   const offer = state.questOffers.find((quest) => quest.id === action.offer)
   if (state.activeQuest || !offer || !isValidParty(state, action.party) || startsInLockedVillage(state, offer)) return state
+  if (offer.aid && aidStartBlock(state, offer.aid) !== null) return state
 
   const party = partyWithYou(state, action.party)
-  const { state: kingdomWithoutSupplies, supplies } = takeSuppliesForQuest(state)
-  const firstStop = setUpEventStop(questAtTheGate(state, offer, party, supplies), state, library)
+  const { state: cargoTaken, run } = offer.aid ? takeAidCargo(state, offer.aid) : { state, run: undefined }
+  const { state: kingdomWithoutSupplies, supplies } = takeSuppliesForQuest(cargoTaken)
+  // Every quest's first stop is an event (aid quests too: see AID_STOP_PLANS in config/aidQuests.ts).
+  const firstStop = setUpEventStop(questAtTheGate(state, offer, party, supplies, run), state, library)
   return {
     ...kingdomWithoutSupplies,
     activeQuest: firstStop,
@@ -71,9 +78,9 @@ export const partyWithYou = (state: GameState, picked: readonly string[]): strin
   return [you, ...picked.filter((id) => id !== you)]
 }
 
-/** The quest before its first stop: the party at full HP, nothing met yet, carrying these supplies. */
-export const questAtTheGate = (state: GameState, offer: QuestOffer, party: readonly string[], supplies: Supplies): QuestBetweenStops => {
-  return {
+/** The quest before its first stop: the party at full HP, nothing met yet, carrying these supplies (and an aid quest's cargo). */
+export const questAtTheGate = (state: GameState, offer: QuestOffer, party: readonly string[], supplies: Supplies, aid?: AidRun): QuestBetweenStops => {
+  const atTheGate: QuestBetweenStops = {
     id: offer.id,
     name: offer.name,
     villain: offer.villain,
@@ -95,6 +102,8 @@ export const questAtTheGate = (state: GameState, offer: QuestOffer, party: reado
     outcome: null,
     supplies,
   }
+  // Only an aid quest has the field at all.
+  return aid ? { ...atTheGate, aid } : atTheGate
 }
 
 /** Each party member's most HP, by adventurer id, like { a1: 30, a2: 24 }. */

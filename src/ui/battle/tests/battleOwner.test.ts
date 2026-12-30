@@ -7,6 +7,7 @@ describe('battleTargetOf', () => {
     expect(battleTargetOf({ kind: 'quest', id: 'q3' })).toEqual({ quest: 'q3' })
     expect(battleTargetOf({ kind: 'fight', id: 'f2' })).toEqual({ fight: 'f2' })
     expect(battleTargetOf({ kind: 'boarding', id: 'n2' })).toEqual({ boarding: 'n2' })
+    expect(battleTargetOf({ kind: 'aidBoarding', id: 'aid2' })).toEqual({ aidBoarding: 'aid2' })
   })
 })
 

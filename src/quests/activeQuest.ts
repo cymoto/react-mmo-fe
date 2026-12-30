@@ -15,6 +15,7 @@ import type { Supplies } from '../map/resources'
 import type { QuestReward } from './questBoard'
 import type { StoryRun } from './story/context'
 import type { ComposedEvent } from './story/types'
+import type { AidCargo, AidRun } from './aid/aidQuest'
 
 /** A quest under way. It's plain data and saves with the game. */
 export interface ActiveQuest extends StoryRun {
@@ -44,6 +45,8 @@ export interface ActiveQuest extends StoryRun {
   clearsCamp: string | null
   /** How tough the enemies are, from the quest's offer (see battle/challengeRating.ts). */
   challengeRating: number
+  /** For an aid quest (see aid/aidQuest.ts): the cargo, the route's stops, the ships and the sea fight. Left out on any other quest. */
+  aid?: AidRun
 }
 
 /**
@@ -73,6 +76,10 @@ export interface QuestResult {
    * Optional, so a result written without it (in a test, say) reads as none.
    */
   unlockedTown?: string | null
+  /** For an aid quest that came home: the kingdom helped and what reached it. Optional; left out on any other quest. */
+  aidDelivered?: { kingdom: string; cargo: AidCargo } | null
+  /** True when an aid quest failed (a battle lost, or the cargo gone), so the result says the aid was lost. Optional; missing reads as false. */
+  aidLost?: boolean
 }
 
 /** True when this adventurer is away on the quest under way. */

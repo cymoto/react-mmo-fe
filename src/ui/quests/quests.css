@@ -38,3 +38,7 @@
 /* The quest screen's "Next battle" line: what choices so far changed about the battle ahead. */
 .story-next-fight { margin: 8px 0 0; padding: 8px 12px; border: 1px dashed var(--edge); border-radius: 6px; color: var(--soft); }
 .story-next-fight strong { color: var(--teal); }
+
+/* The aid quest's card (AidOfferCard.tsx): its route as a small teal tag after the name, and why it can't start yet. */
+.aid-route { margin-left: 8px; padding: 1px 8px; border: 1px solid var(--teal); border-radius: 10px; color: var(--teal); font-size: 0.75em; font-weight: normal; vertical-align: middle; }
+.aid-blocked { color: var(--soft); font-style: italic; }

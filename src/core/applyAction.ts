@@ -17,6 +17,7 @@ import { ruleFor } from './ruleBook'
 import { runFightCommand } from '../map/raids/fightBattles'
 import { runBattleCommand } from '../quests/battleStop'
 import { boardingFightCommand } from '../port/navalFightBattles'
+import { runAidBoardingCommand } from '../quests/aid/aidSea'
 
 /** Returns the state after the action. The state passed in is never changed. */
 export const applyAction = (state: GameState, action: Action): GameState => {
@@ -45,11 +46,13 @@ const applyBattleAction = (state: GameState, action: BattleAction): GameState =>
 }
 
 /**
- * Runs the command on a naval fight's boarding battle if the action names one, else on a garrison
- * fight's battle if it names a fight (a string), otherwise on the quest's.
+ * Runs the command on a naval fight's boarding battle if the action names one, else on the boarding
+ * battle in an aid quest's sea fight if it names that, else on a garrison fight's battle if it names
+ * a fight (a string), otherwise on the quest's.
  */
 const runOnTarget = (state: GameState, target: BattleTarget, command: BattleCommand): GameState => {
   if (typeof target.boarding === 'string') return boardingFightCommand(state, target.boarding, command)
+  if (typeof target.aidBoarding === 'string') return runAidBoardingCommand(state, target.aidBoarding, command)
   if (typeof target.fight === 'string') return runFightCommand(state, target.fight, command)
   return runBattleCommand(state, String(target.quest ?? ''), command)
 }

@@ -34,7 +34,7 @@ export const BattleView = ({ game, owner, battle }: { game: Game; owner: BattleO
   const fighting = battle.result === 'fighting'
 
   return (
-    // data-testid and data-owner are for the smoke tests (see smoke/README.md): data-owner is "quest", "fight" or "boarding".
+    // data-testid and data-owner are for the smoke tests (see smoke/README.md): data-owner is "quest", "fight", "boarding" or "aidBoarding".
     <div className="battle" data-testid="battle" data-owner={owner.kind}>
       <p className="shop-detail battle-status">{statusLine(battle, controls)}</p>
       <div className="battle-field">

@@ -19,6 +19,7 @@ import { SeededDice } from '../core/random'
 import { emptyNextFight } from './story/context'
 import { withItemsFromUnits } from '../items/afterBattle'
 import type { StoryLibrary } from './story/types'
+import { afterConvoyBattle } from './aid/aidConvoy'
 
 /** The last stop of a quest is its battle. `stopIndex` counts from 0. */
 export const isBattleStop = (stopIndex: number, stops: number): boolean => {
@@ -80,7 +81,24 @@ export const runBattleCommand = (
 const finishBattle = (quest: ActiveQuest): ActiveQuest => {
   const battle = quest.battle!
   // What the party didn't use in the battle stays with the quest, to come home with them.
-  return { ...quest, hp: hpAfterBattle(quest.hp, battle), supplies: battle.supplies, outcome: battleOutcome(battle, quest.villain) }
+  const after = { ...quest, hp: hpAfterBattle(quest.hp, battle), supplies: battle.supplies }
+  return quest.aid ? finishConvoyBattle(after, battle) : { ...after, outcome: battleOutcome(battle, quest.villain) }
+}
+
+/**
+ * An aid quest's convoy battle is over: what the carts still carry (see aid/aidConvoy.ts), and the lines
+ * that say how it went: your own character's fall first (if that lost it), then the convoy, then who fell.
+ */
+const finishConvoyBattle = (quest: ActiveQuest, battle: Battle): ActiveQuest => {
+  const convoy = afterConvoyBattle(quest.aid!, battle)
+  const fallenLeader = battle.units.find((unit) => unit.mustSurvive && unit.hp <= 0)
+  const leaderLine = battle.result === 'lost' && fallenLeader ? [questFailedLine(fallenLeader.name)] : []
+  return { ...quest, aid: convoy.aid, outcome: [...leaderLine, ...convoy.outcome, ...fallenLines(battle)] }
+}
+
+/** "Mira fell in the battle." for each party member at 0 HP (carts aren't party members). */
+const fallenLines = (battle: Battle): string[] => {
+  return battle.units.filter((unit) => unit.side === 'party' && unit.kind === 'adventurer' && unit.hp <= 0).map((unit) => `${unit.name} fell in the battle.`)
 }
 
 /** The quest's HP list with each party unit's HP from the battle copied in. */

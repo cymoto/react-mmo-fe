@@ -21,11 +21,11 @@ import { choiceOdds, type ChoiceOdds } from './story/odds'
 /**
  * Runs the picked choice and keeps what happened, ready for "Continue".
  * Nothing changes if it's another quest, a choice was already made, the
- * battle is on, or there's no choice with that number.
+ * battle (or an aid quest's sea fight) is on, or there's no choice with that number.
  */
 export const pickChoice = (state: GameState, action: PickChoiceAction): GameState => {
   const quest = state.activeQuest
-  if (!quest || quest.id !== action.quest || quest.outcome !== null || quest.battle) return state
+  if (!quest || quest.id !== action.quest || quest.outcome !== null || quest.battle || quest.aid?.seaBattle) return state
   const choice = quest.event.choices[action.choice]
   if (!choice) return state
 

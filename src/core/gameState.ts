@@ -19,6 +19,7 @@ import { SeededDice } from './random'
 import { STARTING_COPPER } from '../config/startingGame'
 import type { Money } from '../economy/money'
 import type { GiftBox } from '../economy/gifts'
+import type { AidBoard } from '../quests/aid/aidBoard'
 
 /**
  * Bump this when the shape of GameState changes.
@@ -104,6 +105,11 @@ export interface GameState {
    * Optional, so older saves (and games that never got a gift) simply have none; no save upgrade needed.
    */
   giftBox?: GiftBox
+  /**
+   * When the quest board's next aid quest rolls, and how many have rolled (see quests/aid/aidBoard.ts).
+   * Optional, so an older save simply rolls its first aid quest on the next tick; no save upgrade needed.
+   */
+  aidBoard?: AidBoard
 }
 
 /**

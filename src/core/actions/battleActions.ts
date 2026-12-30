@@ -18,6 +18,8 @@ export interface BattleTarget {
   fight?: string
   /** A naval fight's id, like "n2", for the boarding battle going on in its sea battle. */
   boarding?: string
+  /** An aid quest's id, like "aid2", for the boarding battle going on in its sea fight (see quests/aid/aidSea.ts). */
+  aidBoarding?: string
 }
 
 /** Battle: walk an adventurer to a tile on the grid. */

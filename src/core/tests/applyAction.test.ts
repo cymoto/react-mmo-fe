@@ -145,7 +145,7 @@ describe('dismissAdventurer', () => {
 
 describe('what catches up when time passes', () => {
   // A tick and opening the game again both move the world map and the mail up to now,
-  // roll recruits and fill the quest board.
+  // roll recruits and fill the quest board (with its aid quest).
   it.each([
     ['a tick', tickAt],
     ['opening the game again', resumeAt],
@@ -154,7 +154,9 @@ describe('what catches up when time passes', () => {
     expect(after.map.clock).toBe(START + 2 * HOUR)
     expect(after.mail.clock).toBe(START + 2 * HOUR)
     expect(after.recruits).toHaveLength(RECRUITS_PER_REFRESH)
-    expect(after.questOffers).toHaveLength(QUEST_BOARD_SIZE)
+    // The usual quests, and one aid quest beside them (see quests/aid/aidBoard.ts).
+    expect(after.questOffers.filter((offer) => !offer.aid)).toHaveLength(QUEST_BOARD_SIZE)
+    expect(after.questOffers.filter((offer) => offer.aid)).toHaveLength(1)
   })
 
   it('gives the same game for the same ticks (the dice are seeded)', () => {

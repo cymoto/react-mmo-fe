@@ -2,6 +2,7 @@ import { LOCAL_PLAYER } from '../../core/actions'
 import { findAdventurer } from '../../heroes/adventurers'
 import { isPlayerHero } from '../../heroes/playerCharacter'
 import { choiceOddsAt, type ActiveQuest } from '../../quests/questRun'
+import { aidFailed } from '../../quests/aid/aidQuest'
 import { describeOdds, type ChoiceOdds } from '../../quests/story/odds'
 import { nextFightSummary } from '../../quests/story/consequences/nextFightSummary'
 import { heroMaxHp } from '../../gear/gear'
@@ -12,30 +13,50 @@ import { HeroPortrait } from '../shared/HeroPortrait'
 import { PlayerHeroTag } from '../shared/PlayerHeroTag'
 import { statBonusText } from './statBonusText'
 import type { Game } from '../useGame'
+import { AidSeaStop } from './AidSeaStop'
 
 /**
  * One stop of the quest under way. At an event: the party, the event's text,
  * and either its choices or, once you've picked, what happened and Continue.
  * At the battle stop: the grid battle, then how it went and Continue.
+ * An aid quest says what it carries instead of a villain, and its battles are convoy
+ * battles (on the grid) and sea fights (AidSeaStop.tsx).
  */
 export const QuestStop = ({ quest, game }: { quest: ActiveQuest; game: Game }) => {
   return (
     <>
       <p className="shop-detail">
-        Stop <strong>{quest.stopsDone + 1}</strong> of <strong>{quest.stops}</strong> · Villain:{' '}
-        <strong>{quest.villain}</strong>
+        Stop <strong>{quest.stopsDone + 1}</strong> of <strong>{quest.stops}</strong> · <QuestAbout quest={quest} />
       </p>
-      {quest.battle ? <BattleStop quest={quest} game={game} /> : <EventStop quest={quest} game={game} />}
+      <StopShown quest={quest} game={game} />
     </>
   )
 }
 
-/** The grid battle against the villain. Once it's over, what happened and Continue show under it. */
+/** What this stop shows: the grid battle, an aid quest's sea fight, or a story event. */
+const StopShown = ({ quest, game }: { quest: ActiveQuest; game: Game }) => {
+  if (quest.battle) return <BattleStop quest={quest} game={game} />
+  if (quest.aid?.seaBattle) return <AidSeaStop quest={quest} game={game} outcome={quest.outcome !== null && <Outcome quest={quest} game={game} />} />
+  return <EventStop quest={quest} game={game} />
+}
+
+/** The villain, or for an aid quest what it still carries and for whom: "Carrying 120 food and 60 medicine to Valdor". */
+const QuestAbout = ({ quest }: { quest: ActiveQuest }) => {
+  if (!quest.aid) return <>Villain: <strong>{quest.villain}</strong></>
+  const { carried, kingdom } = quest.aid
+  return (
+    <>
+      Carrying <strong>{carried.food} food</strong> and <strong>{carried.medicine} medicine</strong> to <strong>{kingdom}</strong>
+    </>
+  )
+}
+
+/** The grid battle against the villain (or an aid quest's convoy battle). Once it's over, what happened and Continue show under it. */
 const BattleStop = ({ quest, game }: { quest: ActiveQuest; game: Game }) => {
   return (
     // data-testid is a name for the smoke tests (see smoke/README.md), like the others in this file.
     <article className="story-card" data-testid="quest-battle">
-      <h3>Battle: {capitalize(quest.villain)}</h3>
+      <h3>{quest.aid ? 'Battle: guard the convoy' : `Battle: ${capitalize(quest.villain)}`}</h3>
       <BattleView game={game} owner={{ kind: 'quest', id: quest.id }} battle={quest.battle!} />
       {quest.outcome !== null && <Outcome quest={quest} game={game} />}
     </article>
@@ -93,10 +114,10 @@ const ChoiceOddsNote = ({ odds }: { odds: ChoiceOdds | null }) => {
   return <span className="story-odds"> ({describeOdds(odds)})</span>
 }
 
-/** What happened after the choice, then Continue (or Head home after the last stop). */
+/** What happened after the choice (or a battle), then Continue (or Head home after the last stop, or once an aid quest has failed). */
 const Outcome = ({ quest, game }: { quest: ActiveQuest; game: Game }) => {
   const goOn = () => game.send({ type: 'continueQuest', quest: quest.id, player: LOCAL_PLAYER })
-  const isLastStop = quest.stopsDone + 1 >= quest.stops
+  const isLastStop = quest.stopsDone + 1 >= quest.stops || aidFailed(quest.aid)
   return (
     <>
       <div className="story-outcome">

@@ -28,6 +28,7 @@ export const ResultNotice = ({ result, game }: { result: QuestResult; game: Game
 const ResultText = ({ result }: { result: QuestResult }) => {
   if (result.cameHome) return <HomecomingText result={result} />
   if (result.fallenHero) return <>{result.fallenHero} fell on {result.name}, so the quest failed. The party came home with nothing.</>
+  if (result.aidLost) return <>{result.name}: the aid was lost on the way, so the quest failed. The party came home with nothing.</>
   return <>Everyone fell on {result.name}. The party came home with nothing.</>
 }
 
@@ -43,6 +44,12 @@ const HomecomingText = ({ result }: { result: QuestResult }) => {
         </>
       )}
       .
+      {result.aidDelivered && (
+        <>
+          {' '}
+          {result.aidDelivered.kingdom} got your aid: <strong>{result.aidDelivered.cargo.food} food</strong> and <strong>{result.aidDelivered.cargo.medicine} medicine</strong>.
+        </>
+      )}
       {result.clearedCamp && <> The road to {result.clearedCamp} is clear of bandits.</>}
       {result.helpedVillage && <> Word of your help on the road reached {result.helpedVillage}, which is grateful for a while.</>}
       {result.unlockedTown && (

@@ -92,7 +92,7 @@ export const boardingFightCommand = (state: GameState, fightId: string, command:
  * Every captain's unit in the sea battle: those aboard the ships, then those on the deck being
  * fought on (the newest, so it counts last). Pirates and troops are in the list too; only heroes count.
  */
-const captainUnitsIn = (battle: NavalBattle): BattleUnit[] => {
+export const captainUnitsIn = (battle: NavalBattle): BattleUnit[] => {
   const aboard = battle.ships.flatMap((ship) => (ship.captain ? [ship.captain] : []))
   return [...aboard, ...(battle.boarding?.battle.units ?? [])]
 }
