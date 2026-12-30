@@ -1,7 +1,8 @@
 /**
  * The naval battleground: a practice sea battle, opened from the Info tab's
- * Battle playground. First a setup form (how many ships a side, and the
- * riflemen and crew on each), then the battle itself.
+ * Battle playground. First a setup form (open sea or a raid on your port's
+ * beach wall, how many ships a side, and the riflemen and crew on each), then
+ * the battle itself.
  *
  * Like the land playground, the battle lives only in this screen's state
  * (useState), never in the saved game. The rules are in src/naval/.
@@ -64,7 +65,7 @@ export const NavalPlayground = ({ game, onBack }: { game: Game; onBack: () => vo
   if (!battle) return <NavalSetupForm setup={setup} onChange={setSetup} onPlay={play} onBack={onBack} />
   return (
     <article className="story-card">
-      <h3>Naval battle</h3>
+      <h3>{setup.scenario === 'raid' ? 'Port raid' : 'Naval battle'}</h3>
       <NavalBattleView key={round} battle={battle} send={send} deckView={deckView} />
       <div className="button-row">
         <button type="button" className="buy-button" onClick={play}>

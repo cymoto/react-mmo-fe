@@ -8,14 +8,20 @@
  * a sea with a few rocks, the player's ships down the left edge facing right,
  * the enemy's down the right edge facing left.
  *
+ * The form also picks the scenario: an open-sea battle, or a pirate raid on your port (the port
+ * raid's battle from fleetBattles.ts: the beach wall down the far-left column, lined with
+ * PLAYGROUND_RAID_WALL_CANNONS wall cannons, your ships just right of it). The same ship pickers
+ * set the fleets for both.
+ *
  * The playground has no heroes, so each of the player's ships gets a default captain
  * (see playgroundCaptainUnit in src/battle/boarding/deckCrew.ts), who fights on deck when
  * it boards or is boarded. The enemy's ships have the Pirate Captain, like every pirate ship.
  */
 import { playgroundCaptainUnit } from '../battle/boarding/deckCrew'
-import { DEFAULT_SHIP_KIND, MAX_SHIPS_PER_SIDE } from '../config/naval'
+import { DEFAULT_SHIP_KIND, MAX_SHIPS_PER_SIDE, PLAYGROUND_RAID_WALL_CANNONS } from '../config/naval'
 import { PIRATE_SHIP_KINDS, PLAYER_SHIP_KINDS, SHIP_KINDS, type ShipKind } from '../config/port'
 import { SeededDice } from '../core/random'
+import { createPortRaidBattle, type FleetShip } from './fleetBattles'
 import type { NavalBattle } from './navalBattle'
 import { makeSea } from './sea'
 import { makeShip, type NavalSide, type Ship } from './ships'
@@ -29,9 +35,14 @@ export interface ShipPlan {
   kind?: ShipKind
 }
 
+/** Which practice battle: a fight on the open sea, or pirates raiding your port's beach wall. */
+export type NavalScenario = 'sea' | 'raid'
+
 export interface NavalSetup {
   player: ShipPlan[]
   enemy: ShipPlan[]
+  /** Missing: an open-sea battle. */
+  scenario?: NavalScenario
 }
 
 /** The most riflemen and crew a ship can carry. */
@@ -102,8 +113,40 @@ export const withShipPlan = (setup: NavalSetup, side: NavalSide, index: number, 
   return { ...setup, [side]: setup[side].map((old, at) => (at === index ? kept : old)) }
 }
 
-/** A new battle from the setup. The same seed always gives the same sea. */
+/** The setup with the scenario changed (open sea or port raid). The ships picked stay as they are. */
+export const withScenario = (setup: NavalSetup, scenario: NavalScenario): NavalSetup => {
+  return { ...setup, scenario }
+}
+
+/** A new battle from the setup: an open-sea battle, or a raid on the port. The same seed always gives the same battle. */
 export const createNavalBattle = (setup: NavalSetup, seed: number): NavalBattle => {
+  return setup.scenario === 'raid' ? createRaidBattle(setup, seed) : createSeaBattle(setup, seed)
+}
+
+/**
+ * A pirate raid on your port: the port raid's own battle (see fleetBattles.ts), with the beach wall
+ * lined with PLAYGROUND_RAID_WALL_CANNONS wall cannons, your picked ships as the ships in port and the
+ * picked pirate ships as the raiders.
+ */
+const createRaidBattle = (setup: NavalSetup, seed: number): NavalBattle => {
+  return createPortRaidBattle(fleetOf(setup.player, 'player'), PLAYGROUND_RAID_WALL_CANNONS, fleetOf(setup.enemy, 'enemy'), seed)
+}
+
+/** The form's ships as a fleet for the port's battle builders. Your ships each get the default captain. */
+const fleetOf = (plans: ShipPlan[], side: NavalSide): FleetShip[] => {
+  const names = side === 'player' ? PLAYER_SHIP_NAMES : ENEMY_SHIP_NAMES
+  return plans.map((plan, index) => {
+    const id = shipId(side, index)
+    const { riflemen, crew } = keptInLimits(plan, side)
+    return { id, kind: planKind(plan, side), riflemen, crew, name: shipName(names, index), captainUnit: side === 'player' ? playgroundCaptainUnit(`captain-${id}`) : undefined }
+  })
+}
+
+/** A ship's id in the playground: p1, p2... for yours, e1, e2... for the enemy's. */
+const shipId = (side: NavalSide, index: number): string => `${side === 'player' ? 'p' : 'e'}${index + 1}`
+
+/** An open-sea battle: a sea with a few rocks, each fleet down its own edge. */
+const createSeaBattle = (setup: NavalSetup, seed: number): NavalBattle => {
   const dice = new SeededDice(seed)
   const sea = makeSea(dice)
   const ships = [...placeFleet(setup.player, 'player', 1, sea.rows), ...placeFleet(setup.enemy, 'enemy', sea.cols - 2, sea.rows)]
@@ -114,7 +157,7 @@ export const createNavalBattle = (setup: NavalSetup, seed: number): NavalBattle 
 const placeFleet = (plans: ShipPlan[], side: NavalSide, column: number, rows: number): Ship[] => {
   const names = side === 'player' ? PLAYER_SHIP_NAMES : ENEMY_SHIP_NAMES
   return plans.map((plan, index) => {
-    const id = `${side === 'player' ? 'p' : 'e'}${index + 1}`
+    const id = shipId(side, index)
     return makeShip({
       id,
       name: shipName(names, index),

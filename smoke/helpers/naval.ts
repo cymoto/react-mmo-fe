@@ -22,9 +22,10 @@ interface SeaSpot {
   y: number
 }
 
-/** From the land playground: Naval battle, then Play, and waits for the sea. */
-export const openNavalBattle = async (page: Page): Promise<void> => {
+/** From the land playground: Naval battle, the scenario (open sea unless told), then Play, and waits for the sea. */
+export const openNavalBattle = async (page: Page, scenario: 'sea' | 'raid' = 'sea'): Promise<void> => {
   await page.getByTestId('playground-naval').click()
+  await page.getByTestId(`naval-scenario-${scenario}`).click()
   await page.getByTestId('naval-play').click()
   await expect(page.getByTestId('naval-turn')).toBeVisible()
 }

@@ -71,7 +71,7 @@ Escorts and Skirmishers) and for a ship from an old save with no kind (its side'
 raid's far-left column is the beach wall: every tile there is drawn with `beach-wall.svg`, the wall
 cannons stand on it (`wall-cannon.svg`, no flag), and a knocked-out one is drawn as `wall-cannon-down.svg`
 (`NAVAL_ART` in `navalArt.ts`; the screen remembers which tiles had a cannon, see
-`src/ui/naval/board/wallCannonTiles.ts`). The Info tab's Ships section and the Port panel's Shipyard show
+`src/ui/naval/board/wallCannonTiles.ts`). The playground's Port raid scenario draws the same wall, lined with a wall cannon on every row. The Info tab's Ships section and the Port panel's Shipyard show
 each kind's side picture, facing right.
 
 The sea is 23 x 14 tiles (`SEA_COLS` / `SEA_ROWS` in `src/config/naval.ts`). Its tiles are at least
