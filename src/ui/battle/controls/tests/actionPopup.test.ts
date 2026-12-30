@@ -104,7 +104,7 @@ describe('moving the cursor', () => {
   })
 
   it('moves inside the open submenu', () => {
-    const twoSpells = testUnit({ spells: ['firebolt', 'haste'], mp: 20, maxMp: 20 })
+    const twoSpells = testUnit({ spells: ['firebolt', 'lightning-bolt'], mp: 20, maxMp: 20 })
     const twoBattle = testBattle([twoSpells, nextDoor])
     const items = mainItems(twoBattle, twoSpells)
     const open: MenuCursor = { main: 1, open: 'spell', sub: 0 }

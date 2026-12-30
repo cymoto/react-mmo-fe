@@ -19,6 +19,7 @@ import { SeededDice } from './random'
 import { STARTING_COPPER } from '../config/startingGame'
 import type { Money } from '../economy/money'
 import type { GiftBox } from '../economy/gifts'
+import type { SpellId } from '../battle/magic/spells'
 
 /**
  * Bump this when the shape of GameState changes.
@@ -104,6 +105,12 @@ export interface GameState {
    * Optional, so older saves (and games that never got a gift) simply have none; no save upgrade needed.
    */
   giftBox?: GiftBox
+  /**
+   * The spells and miracles the kingdom has unlocked at the Magic Academy and Temple, in the
+   * order they were unlocked (see spellTrees/spellTrees.ts). Heal and Firebolt start unlocked and
+   * aren't listed. Optional, so older saves simply have nothing extra unlocked; no save upgrade needed.
+   */
+  unlockedSpells?: SpellId[]
 }
 
 /**

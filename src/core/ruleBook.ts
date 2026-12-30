@@ -17,6 +17,7 @@ import { dismissAdventurer, hireRecruit } from '../heroes/inn'
 import { buyItem } from '../items/bazaar'
 import { giveItem, takeItem } from '../items/inventory'
 import { learnSpell } from '../heroes/spellbook'
+import { unlockSpell } from '../spellTrees/spellTrees'
 import { createCharacter } from '../heroes/playerCharacter'
 import { buyAttributePoint, chooseDeity, respec, spendAttributePoint } from '../heroes/temple'
 import { buyBuilding, nameKingdom, setStockpile } from '../map/mapActions'
@@ -65,7 +66,10 @@ const MAP_RULES = {
   dismissFightResult: (state) => ({ ...state, fightResult: null }),
 } satisfies Partial<RuleBook>
 
-/** Your own character (heroes/playerCharacter.ts), the inn (heroes/inn.ts), the temple and barracks (heroes/temple.ts), and spells (heroes/spellbook.ts). */
+/**
+ * Your own character (heroes/playerCharacter.ts), the inn (heroes/inn.ts), the temple and barracks (heroes/temple.ts),
+ * spells (heroes/spellbook.ts) and the spell trees that unlock them (spellTrees/spellTrees.ts).
+ */
 const HERO_RULES = {
   createCharacter,
   hireRecruit,
@@ -75,6 +79,7 @@ const HERO_RULES = {
   chooseDeity,
   respec,
   learnSpell,
+  unlockSpell,
 } satisfies Partial<RuleBook>
 
 /** The armory (gear/armory.ts) and amulets (gear/amuletShop.ts). */

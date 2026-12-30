@@ -4,7 +4,7 @@
  * left. unitInfo.ts adds them under the unit's battle numbers.
  */
 import { BARRIER_BLOCK } from '../../config/miracles'
-import { HASTE_MOVE } from '../../config/spells'
+import { HASTE_MOVE } from '../../config/miracles'
 import { SLOW_MOVE_CUT } from '../../config/combat'
 import { hasBarrier } from '../statusEffects/barrier'
 import { determinationTurnsOf, hasDetermination } from '../statusEffects/determination'

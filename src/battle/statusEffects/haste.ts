@@ -10,7 +10,7 @@
  *
  * A unit keeps the turns left in `hasteTurns` (0 means not hasted).
  */
-import { HASTE_MOVE, HASTE_TURNS } from '../../config/spells'
+import { HASTE_MOVE, HASTE_TURNS } from '../../config/miracles'
 import { slowMoveCut } from './slow'
 import type { BattleUnit } from '../units'
 

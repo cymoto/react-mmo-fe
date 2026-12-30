@@ -72,12 +72,19 @@ describe('infoSections', () => {
     expect(firebolt.facts).toContain('Hits one enemy up to 3 away')
     expect(firebolt.facts).toContain('Learn with Intelligence 3, cast with Agility 3')
     expect(firebolt.facts).toContain('Full strength only with an Oak staff in hand (25% without)')
-    expect(entry('spells', 'haste').facts.join(' ')).not.toContain('Full strength')
+    expect(entry('miracles', 'haste').facts.join(' ')).not.toContain('Full strength')
   })
 
   it('says what a miracle costs in Divinity and reverence, leaving out the Agility to cast for one that needs none', () => {
     expect(entry('miracles', 'heal').facts).toContain('Costs 3 Divinity and 3 reverence')
     expect(entry('miracles', 'heal').facts).toContain('Learn with Faith 3')
+  })
+
+  it('says where each spell and miracle sits in its tree and what unlocking it costs', () => {
+    expect(entry('spells', 'firebolt').facts).toContain('Fire path, step 1: starts unlocked')
+    expect(entry('spells', 'fireball').facts).toContain('Fire path, step 2: unlock at the Magic Academy for 300 magic crystals, after Firebolt')
+    expect(entry('miracles', 'greater-heal').facts).toContain('Healing path, step 2: unlock at the Temple for 300 reverence, after Heal')
+    expect(entry('miracles', 'determination').facts).toContain('Resolve path, step 1: unlock at the Temple for 100 reverence')
   })
 
   it('gives an enemy’s numbers, class and how it behaves', () => {

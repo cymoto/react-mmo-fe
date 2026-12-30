@@ -1,16 +1,15 @@
 import { LOCAL_PLAYER } from '../../core/actions'
 import type { Adventurer } from '../../heroes/adventurers'
 import { DEITIES, DEITY_IDS, type DeityId } from '../../heroes/deities'
-import { spellsOfSchool } from '../../gear/storeSections'
 import { NobodyHiredYet } from '../shared/NobodyHiredYet'
-import { SpellForSale } from '../shared/SpellForSale'
+import { SpellTree } from '../shared/spellTree/SpellTree'
 import type { Game } from '../useGame'
 import { WalletLine } from '../shared/WalletLine'
 import { classNames } from '../shared/classNames'
 
 /**
  * The temple, in two parts:
- * - Miracles: a store to teach miracles (only Heal for now).
+ * - Miracles: the miracle tree (unlock with reverence, then teach each adventurer).
  * - Faith: switch which deity each adventurer follows.
  * (Attribute points and respecs are in the Barracks.)
  */
@@ -25,17 +24,13 @@ export const TempleScreen = ({ game }: { game: Game }) => {
   )
 }
 
-/** Every miracle for sale, each with a Teach button per adventurer. */
+/** The miracle tree: the heal path and the Determination path, each step unlocked with reverence and then taught. */
 const MiracleStore = ({ game }: { game: Game }) => {
   return (
     <>
       <h3 className="section-title">Miracles</h3>
       <p className="shop-detail">Miracles need Faith to learn and are paid for with Divinity.</p>
-      <ul className="shop-list">
-        {spellsOfSchool('miracle').map((spell) => (
-          <SpellForSale key={spell} spell={spell} game={game} />
-        ))}
-      </ul>
+      <SpellTree school="miracle" game={game} />
     </>
   )
 }

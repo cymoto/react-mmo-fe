@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { BARRIER_BLOCK, BARRIER_TURNS, REVIVE_HP_SHARE } from '../../../config/miracles'
-import { HASTE_MOVE, HASTE_TURNS, ICE_WALL_LENGTH, ICE_WALL_TURNS } from '../../../config/spells'
+import { ICE_WALL_LENGTH, ICE_WALL_TURNS } from '../../../config/spells'
+import { HASTE_MOVE, HASTE_TURNS } from '../../../config/miracles'
 import { SPELL_IDS, SPELLS } from '../../magic/spells'
 import { describeCost, describeFocus, describeReach } from '../spellText'
 

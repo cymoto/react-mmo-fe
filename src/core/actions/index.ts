@@ -19,7 +19,7 @@
  */
 import type { AnswerParryAction, AttackUnitAction, CancelMoveAction, CastSpellAction, CastSpellAtAction, EndTurnAction, MoveUnitAction, ShootPistolAction, UseItemAction, WaitUnitAction } from './battleActions'
 import type { BuyAmuletAction, BuyGearAction, EquipAmuletAction, EquipGearAction, SetAmuletPointsAction, UnequipAmuletAction, UnequipGearAction } from './gearActions'
-import type { BuyAttributePointAction, ChooseDeityAction, CreateCharacterAction, DismissAdventurerAction, HireRecruitAction, LearnSpellAction, RespecAction, SpendAttributePointAction } from './heroActions'
+import type { BuyAttributePointAction, ChooseDeityAction, CreateCharacterAction, DismissAdventurerAction, HireRecruitAction, LearnSpellAction, RespecAction, SpendAttributePointAction, UnlockSpellAction } from './heroActions'
 import type { AddTestResourcesAction, DismissAwayEarningsAction } from './homeActions'
 import type { BuyItemAction, GiveItemAction, TakeItemAction } from './itemActions'
 import type { DismissGiftNoteAction, ReceiveGiftsAction } from './giftActions'
@@ -88,6 +88,7 @@ export type Action =
   | ChooseDeityAction
   | RespecAction
   | LearnSpellAction
+  | UnlockSpellAction
   | StartQuestAction
   | PickChoiceAction
   | ContinueQuestAction

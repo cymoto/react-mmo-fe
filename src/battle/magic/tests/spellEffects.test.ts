@@ -4,6 +4,7 @@ import { findUnit } from '../../battleState'
 import { castOnTarget } from '../spellCasting'
 import { castOn, spellAmount } from '../spellEffects'
 import { SPELLS } from '../spells'
+import { GREATER_HEAL_BASE, GREATER_HEAL_PER_POWER, HEAL_BASE, HEAL_PER_POWER } from '../../../config/miracles'
 import { makeTestBattle } from '../../tests/testBattle'
 import { makeTestUnit } from '../../tests/testUnit'
 
@@ -25,6 +26,16 @@ describe('castOn', () => {
     expect(castOn(priest, 'heal', hurt, new SeededDice(1)).target.hp).toBe(13)
     expect(castOn(priest, 'heal', { ...hurt, hp: 18 }, new SeededDice(1)).target.hp).toBe(20)
     expect(castOn(priest, 'heal', hurt, new SeededDice(1)).line).toBe('Ada casts Heal on Bram and heals 8.')
+  })
+
+  it('Greater Heal heals more: its own base plus its own amount per miracle power', () => {
+    const priest = makeTestUnit({ name: 'Ada', divinity: 10, maxDivinity: 10, miraclePower: 3, spells: ['greater-heal'] })
+    const hurt = makeTestUnit({ id: 'a3', name: 'Bram', hp: 1, maxHp: 40 })
+    const healed = GREATER_HEAL_BASE + GREATER_HEAL_PER_POWER * 3
+    expect(healed).toBeGreaterThan(HEAL_BASE + HEAL_PER_POWER * 3)
+    const result = castOn(priest, 'greater-heal', hurt, new SeededDice(1))
+    expect(result.target.hp).toBe(1 + healed)
+    expect(result.caster.divinity).toBe(10 - SPELLS['greater-heal'].cost)
   })
 })
 

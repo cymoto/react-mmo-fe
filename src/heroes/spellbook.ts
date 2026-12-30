@@ -5,6 +5,9 @@
  * Learning costs copper and needs stats: Intelligence for a spell, Faith for
  * a miracle (see battle/spells.ts for each one's numbers). What's learned
  * stays learned, even if a respec lowers the stat later.
+ *
+ * The kingdom also has to have unlocked the spell first, at the Magic Academy or
+ * the Temple (see spellTrees/spellTrees.ts); Heal and Firebolt start unlocked.
  */
 import type { LearnSpellAction } from '../core/actions'
 import { findAdventurer, saveAdventurer, type Adventurer } from './adventurers'
@@ -12,6 +15,7 @@ import { isSpellId, SPELLS, type SpellId } from '../battle/magic/spells'
 import type { GameState } from '../core/gameState'
 import { meetsStatNeeds } from './stats'
 import { canAfford, pay } from '../economy/wallet'
+import { isUnlocked } from '../spellTrees/spellTrees'
 
 /** What learning the spell costs, in copper. */
 export const spellPrice = (spell: SpellId): number => {
@@ -35,11 +39,12 @@ const knowsSpell = (adventurer: Adventurer, spell: SpellId): boolean => {
 
 /**
  * Pays for a spell and adds it to what the adventurer knows.
- * Nothing changes if the adventurer or spell doesn't exist, they can't learn it, or the player can't pay.
+ * Nothing changes if the adventurer or spell doesn't exist, the kingdom hasn't unlocked it,
+ * they can't learn it, or the player can't pay.
  */
 export const learnSpell = (state: GameState, action: LearnSpellAction): GameState => {
   const adventurer = findAdventurer(state.adventurers, action.adventurer)
-  if (!adventurer || !isSpellId(action.spell) || !canLearn(adventurer, action.spell)) return state
+  if (!adventurer || !isSpellId(action.spell) || !isUnlocked(state, action.spell) || !canLearn(adventurer, action.spell)) return state
   const price = spellPrice(action.spell)
   if (!canAfford(state, price)) return state
   return saveAdventurer(pay(state, price), withSpellLearned(adventurer, action.spell))

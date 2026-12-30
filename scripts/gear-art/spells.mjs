@@ -94,6 +94,28 @@ export const SPELLS = {
       '................',
     ],
   },
+  'greater-heal': {
+    // Heal's teal cross, bigger and brighter, inside a gold ring of light. "*" is a small sparkle with no outline.
+    colors: { h: '#14b8a6', w: '#f0fffc', g: '#f8d848', '*': '#fff7d6' },
+    rows: [
+      '.....gggggg.....',
+      '...gg......gg...',
+      '..g...hhhh...g..',
+      '.g....hwwh....g.',
+      '.g....hwwh....g.',
+      'g.hhhhhwwhhhhh.g',
+      'g.hwwwwwwwwwwh.g',
+      'g.hwwwwwwwwwwh.g',
+      'g.hhhhhwwhhhhh.g',
+      '.g....hwwh....g.',
+      '.g....hwwh....g.',
+      '..g...hhhh...g..',
+      '...gg......gg...',
+      '.....gggggg.....',
+      '*..............*',
+      '................',
+    ],
+  },
   barrier: {
     // A teal shield of light with a bright rim. "*" is a small gold sparkle with no outline.
     colors: { h: '#14b8a6', w: '#f0fffc', t: '#5eead4', '*': '#f8d848' },
