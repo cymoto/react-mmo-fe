@@ -661,6 +661,10 @@ drawing script too (`scripts/sprites/effects/<name>.mjs`, `frames`), run
 
 ## For whoever changes the code
 
+- **[ANIMATION.md](ANIMATION.md) explains the whole animation system in depth**: the pose skeleton and joints, how
+  a pose becomes pixels and a sheet, `layout.json`, how layers stack, how rows are played (the clock, steps, facing
+  and flipping), which row each battle action plays, the fight card's jump, smash and effects, and step-by-step
+  walkthroughs for adding an animation row or a new enemy sheet.
 - The placeholders are drawn by `scripts/draw-sprite-sheets.mjs` (run `node scripts/draw-sprite-sheets.mjs`),
   which also writes `layout.json` and then redraws the templates. The poses are in `scripts/sprites/frame.mjs`
   and the body in `scripts/sprites/body.mjs`. Each armor, weapon, enemy and effect is one file in
