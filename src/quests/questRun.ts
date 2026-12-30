@@ -19,6 +19,7 @@
  *   battleStop.ts     the battle at the last stop
  *   questContinue.ts  "Continue": on to the next stop, the battle, or home
  *   comingHome.ts     the end: reward, experience, loot and news for the villages
+ *   aid/              aid quests: carry food and medicine to a kingdom in need (see aid/aidQuest.ts)
  */
 
 // "export ... from" passes these on from the files that define them.

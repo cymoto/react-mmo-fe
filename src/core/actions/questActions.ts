@@ -1,7 +1,8 @@
 /**
- * Actions on quests: starting one, picking choices, going on, and closing the
- * result.
+ * Actions on quests: starting one, picking choices, going on, closing the
+ * result, and the orders in an aid quest's sea fight.
  */
+import type { NavalCommand } from '../../naval/commands'
 
 /**
  * Start a quest from the board with up to MAX_PARTY (8, see config/quests.ts) hired adventurers.
@@ -35,5 +36,14 @@ export interface ContinueQuestAction {
 /** The player has seen how the last quest went, so hide the message. */
 export interface DismissQuestResultAction {
   type: 'dismissQuestResult'
+  player: string
+}
+
+/** One of the player's orders in an aid quest's sea fight (sail, fire, board, end turn...; see quests/aid/aidSea.ts). */
+export interface AidSeaCommandAction {
+  type: 'aidSeaCommand'
+  /** The aid quest under way's id, like "aid2". */
+  quest: string
+  command: NavalCommand
   player: string
 }

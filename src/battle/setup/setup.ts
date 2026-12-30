@@ -25,6 +25,7 @@ import { generateTerrain } from './terrain'
 import { bossUnit, withPercents } from '../enemies/enemyUnits'
 import { unitFromAdventurer } from '../party/adventurerUnit'
 import type { BattleUnit } from '../units'
+import type { Tile } from '../grid'
 import { emptySupplies, type Supplies } from '../../map/resources'
 import { BOSS_TILE, minionsOnTiles, PARTY_TILES } from './startingTiles'
 import { enemyLineup } from './enemyLineup'
@@ -58,7 +59,7 @@ export interface BattleSetup {
 export const createBattle = (setup: BattleSetup): Battle => {
   const map = generateTerrain(setup.dice)
   const standing = standingAdventurers(setup)
-  const units = [...partyUnits(setup, standing), bossFor(setup, standing.length), ...minionUnits(setup, standing.length)]
+  const units = [...partyUnitsOn(setup, PARTY_TILES), bossFor(setup, standing.length), ...minionUnits(setup, standing.length)]
   const battle = startingBattle({ map, units, start: setup.nextFight.start, supplies: setup.supplies ?? emptySupplies() })
   return startsWithAmbush(battle) ? openWithAmbush(battle, setup.dice) : addLog(battle, 'Turn 1.')
 }
@@ -68,20 +69,26 @@ const openWithAmbush = (battle: Battle, dice: SeededDice): Battle => {
   return runEnemyPhase(addLog(battle, 'Ambush! The enemies move first.'), dice)
 }
 
+/** What putting the party on the board needs from the setup (an aid quest's convoy battle uses it too). */
+export type PartySetup = Pick<BattleSetup, 'party' | 'mustSurvive' | 'hp' | 'statBonus' | 'nextFight'>
+
 /** The adventurers who still have HP on the quest, in party order. */
-const standingAdventurers = (setup: BattleSetup): Adventurer[] => {
+const standingAdventurers = (setup: PartySetup): Adventurer[] => {
   return setup.party.filter((adventurer) => (setup.hp[adventurer.id] ?? 0) > 0)
 }
 
 /**
- * The standing adventurers as units on their starting tiles, with their quest HP and this
+ * The standing adventurers as units on these tiles, in party order, with their quest HP and this
  * fight's stat changes. The one who must survive (if any) is marked, so their fall loses the battle.
+ * Anyone past the last tile stays out.
  */
-const partyUnits = (setup: BattleSetup, standing: Adventurer[]): BattleUnit[] => {
-  return standing.map((adventurer, index) => {
-    const unit = unitFromAdventurer(adventurer, setup.hp[adventurer.id], fightBonus(setup, adventurer.id), PARTY_TILES[index])
-    return adventurer.id === setup.mustSurvive ? { ...unit, mustSurvive: true } : unit
-  })
+export const partyUnitsOn = (setup: PartySetup, tiles: readonly Tile[]): BattleUnit[] => {
+  return standingAdventurers(setup)
+    .slice(0, tiles.length)
+    .map((adventurer, index) => {
+      const unit = unitFromAdventurer(adventurer, setup.hp[adventurer.id], fightBonus(setup, adventurer.id), tiles[index])
+      return adventurer.id === setup.mustSurvive ? { ...unit, mustSurvive: true } : unit
+    })
 }
 
 /** The villain as a boss, sized to the party. */
@@ -100,7 +107,7 @@ const minionUnits = (setup: BattleSetup, partySize: number): BattleUnit[] => {
 }
 
 /** A hero's stat changes for this fight: the quest's changes plus the next-battle buffs. */
-const fightBonus = (setup: BattleSetup, id: string): Partial<Stats> => {
+const fightBonus = (setup: PartySetup, id: string): Partial<Stats> => {
   const quest = setup.statBonus[id] ?? {}
   const buff = setup.nextFight.buffs[id] ?? {}
   const total: Partial<Stats> = { ...quest }

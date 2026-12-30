@@ -6,7 +6,8 @@
  * on that quest, so the same quest always plays out the same way for the
  * same choices. When you start a quest, it leaves the board, and a new one
  * takes its place on the next tick. While bandits camp on a road, the board
- * also has a quest to clear them (see map/raids/banditCamps.ts).
+ * also has a quest to clear them (see map/raids/banditCamps.ts), and there's
+ * always one aid quest on it too (see aid/aidBoard.ts).
  */
 import type { GameState } from '../core/gameState'
 import { SeededDice } from '../core/random'
@@ -18,6 +19,7 @@ import { campQuestName } from '../map/raids/banditCamps'
 import type { Village } from '../map/villages'
 import { isVillageOpen } from '../map/townUnlocks'
 import { DEFAULT_CHALLENGE_RATING } from '../config/challengeRating'
+import type { AidDetails } from './aid/aidQuest'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
 export { QUEST_BOARD_SIZE, QUEST_STOPS_MIN, QUEST_STOPS_MAX, COPPER_PER_STOP, EXPERIENCE_PER_STOP }
@@ -43,8 +45,10 @@ export interface QuestOffer {
   reward: QuestReward
   /** For a quest to clear a bandit camp, the id of the village whose road it's on; null for any other quest. */
   clearsCamp: string | null
-  /** How tough the quest's enemies are (see battle/challengeRating.ts). Every quest is CR 1 for now. */
+  /** How tough the quest's enemies are (see battle/challengeRating.ts). Usual quests are CR 1 for now; aid quests rise with their cargo. */
   challengeRating: number
+  /** For an aid quest (see aid/aidBoard.ts), the kingdom, route and cargo; left out for any other quest. */
+  aid?: AidDetails
 }
 
 /** The reward for a quest with this many stops. */
@@ -76,9 +80,9 @@ export const fillQuestBoard = (state: GameState, library: StoryLibrary = STORY):
   }
 }
 
-/** How many usual quests (not camp quests) the board is short of QUEST_BOARD_SIZE. */
+/** How many usual quests (not camp or aid quests) the board is short of QUEST_BOARD_SIZE. */
 const missingUsualQuests = (state: GameState): number => {
-  const usual = state.questOffers.filter((offer) => offer.clearsCamp === null).length
+  const usual = state.questOffers.filter((offer) => offer.clearsCamp === null && !offer.aid).length
   return Math.max(0, QUEST_BOARD_SIZE - usual)
 }
 

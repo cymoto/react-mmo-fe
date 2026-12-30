@@ -23,13 +23,17 @@ const hiredGame = (seed: number): GameState => {
 }
 
 describe('the quest board on tick', () => {
-  it('fills the board on the first tick, and refills it after a quest is taken', () => {
+  // The usual quests on the board (the aid quest beside them is tested in quests/aid/tests/).
+  const usualOffers = (state: GameState) => state.questOffers.filter((offer) => !offer.aid)
+
+  it('fills the board on the first tick (with one aid quest too), and refills it after a quest is taken', () => {
     const game = hiredGame(1)
-    expect(game.questOffers).toHaveLength(QUEST_BOARD_SIZE)
+    expect(usualOffers(game)).toHaveLength(QUEST_BOARD_SIZE)
+    expect(game.questOffers.filter((offer) => offer.aid)).toHaveLength(1)
     const started = applyAction(game, { type: 'startQuest', offer: 'q1', party: ['a1'], player: LOCAL_PLAYER })
-    expect(started.questOffers).toHaveLength(QUEST_BOARD_SIZE - 1)
+    expect(usualOffers(started)).toHaveLength(QUEST_BOARD_SIZE - 1)
     const refilled = applyAction(started, { type: 'tick', now: START + 1000, player: LOCAL_PLAYER })
-    expect(refilled.questOffers.map((o) => o.id)).toEqual(['q2', 'q3', 'q4'])
+    expect(usualOffers(refilled).map((o) => o.id)).toEqual(['q2', 'q3', 'q4'])
   })
 })
 

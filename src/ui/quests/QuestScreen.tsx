@@ -11,6 +11,7 @@ import { captainQuestBlock } from '../../port/captains'
 import { AlwaysGoing, PartyPicker } from './PartyPicker'
 import { QuestStop } from './QuestStop'
 import { ResultNotice } from './QuestResultNotice'
+import { AidOfferCard } from './AidOfferCard'
 import type { Game } from '../useGame'
 
 /**
@@ -61,12 +62,22 @@ const QuestBoard = ({ game }: { game: Game }) => {
       <SuppliesToTake game={game} />
       <h3 className="section-title">Quests</h3>
       <ul className="shop-list">
-        {state.questOffers.map((offer) => (
-          <OfferCard key={offer.id} offer={offer} party={party} canStart={anyoneGoing} game={game} />
-        ))}
+        {/* An aid quest (see quests/aid/aidBoard.ts) has its own card, after the usual quests. */}
+        {aidLast(state.questOffers).map((offer) =>
+          offer.aid ? (
+            <AidOfferCard key={offer.id} offer={offer} party={party} canStart={anyoneGoing} game={game} />
+          ) : (
+            <OfferCard key={offer.id} offer={offer} party={party} canStart={anyoneGoing} game={game} />
+          ),
+        )}
       </ul>
     </>
   )
+}
+
+/** The quests in board order, but with the aid quest (if any) last. */
+const aidLast = (offers: readonly QuestOffer[]): QuestOffer[] => {
+  return [...offers.filter((offer) => !offer.aid), ...offers.filter((offer) => offer.aid)]
 }
 
 /** The kingdom's supplies, which the party takes with them (what's left comes back after). */
@@ -74,7 +85,7 @@ const SuppliesToTake = ({ game }: { game: Game }) => {
   const { supplies } = game.state.map
   return (
     <p className="shop-detail kingdom-supplies">
-      The party takes all the kingdom's supplies:{' '}
+      The party takes all the kingdom's supplies (an aid quest's food and medicine go first, as its cargo):{' '}
       <SupplyAmounts supplies={supplies} />
     </p>
   )

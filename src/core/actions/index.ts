@@ -24,7 +24,7 @@ import type { AddTestResourcesAction, DismissAwayEarningsAction } from './homeAc
 import type { BuyItemAction, GiveItemAction, TakeItemAction } from './itemActions'
 import type { DismissGiftNoteAction, ReceiveGiftsAction } from './giftActions'
 import type { AcceptTradeAction, DenyTradeAction, MarkMailReadAction } from './mailActions'
-import type { ContinueQuestAction, DismissQuestResultAction, PickChoiceAction, StartQuestAction } from './questActions'
+import type { AidSeaCommandAction, ContinueQuestAction, DismissQuestResultAction, PickChoiceAction, StartQuestAction } from './questActions'
 import type { ResumeAction, TickAction } from './timeActions'
 import type {
   AssignCaptainAction,
@@ -93,6 +93,7 @@ export type Action =
   | PickChoiceAction
   | ContinueQuestAction
   | DismissQuestResultAction
+  | AidSeaCommandAction
   | MoveUnitAction
   | CancelMoveAction
   | AttackUnitAction

@@ -31,6 +31,7 @@ import { buildPortBuilding, buildWallCannon, crewShip, hirePortCrew, orderShip }
 import { shipStockpileHome, startTradeTrip } from '../port/cargoActions'
 import { navalFightCommand, startNavalFight } from '../port/navalFightBattles'
 import { assignCaptain } from '../port/captains'
+import { runAidSeaCommand } from '../quests/aid/aidSea'
 
 /** A rule: takes the state and one kind of action, gives back the state after it. */
 export type Rule<A extends Action> = (state: GameState, action: A) => GameState
@@ -100,11 +101,12 @@ const ITEM_RULES = {
   takeItem,
 } satisfies Partial<RuleBook>
 
-/** Quests (quests/questRun.ts). */
+/** Quests (quests/questRun.ts), and an aid quest's sea fights (quests/aid/aidSea.ts). */
 const QUEST_RULES = {
   startQuest,
   pickChoice,
   continueQuest,
+  aidSeaCommand: runAidSeaCommand,
   dismissQuestResult: (state) => ({ ...state, questResult: null }),
 } satisfies Partial<RuleBook>
 

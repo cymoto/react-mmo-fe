@@ -65,6 +65,10 @@ To add a new family (say `goblins`): add it under `families` in `pieces.json`, a
 
 The new events for the new bosses reuse older pictures for now (the heralds use the skeleton herald's picture, for example).
 
+## Aid quests
+
+Aid quests (`src/quests/aid/`) have no villain, so they only meet events with no boss or villain in them (`isAidEvent` in `src/quests/aid/aidEvents.ts`): no `bosses` list (or only `"any"`), no `family`, and no `{villain}` blank anywhere in the event. Their `{place}` is the kingdom in need. To make an event come up on aid quests too, leave those out of it. Their battles are convoy battles and sea fights, not a boss fight, so effects aimed at the boss (`boss`) or its minions (`spawn`, `remove`, `enemyHp`, `enemyAttack`, `fight`) don't change them; `buffNextBattle` still counts at the next convoy battle.
+
 ## Effects (rewards and consequences)
 
 A choice's `chosen` list runs one step at a time: plain text is narration, and an object is an effect. Every effect that changes something the player cares about also adds a line to the outcome saying what it did, like "Mira feels stronger for the next fight (+1 STR).", so you don't have to write that line yourself (a short line saying *why* still reads well). The quest screen also shows a "Next battle" line listing everything waiting for the battle at the end of the quest.

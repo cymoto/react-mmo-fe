@@ -37,7 +37,7 @@ export const finishNavalFight = (state: GameState, fight: NavalFight, result: Ou
  * men left aboard. Each keeps its captain, unless the pirates took it and it was taken back
  * (its captain was freed then). `sent` are the port's ships as they went into the battle.
  */
-const shipsLeft = (battle: NavalBattle, sent: readonly PortShip[]): PortShip[] => {
+export const shipsLeft = (battle: NavalBattle, sent: readonly PortShip[]): PortShip[] => {
   return survivingFleet(battle).map((ship) => asPortShip(ship, sent))
 }
 

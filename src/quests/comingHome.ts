@@ -10,6 +10,8 @@
  * - a cleared road, if this was a quest to clear a bandit camp,
  * - the next locked town opened, if the last battle had a boss (see map/townUnlocks.ts).
  * If the quest failed, nothing is paid.
+ * An aid quest's ships go back to port either way; it never counts as a boss win, and a lost
+ * battle or lost cargo fails it (see aid/aidHome.ts).
  */
 import type { GameState } from '../core/gameState'
 import { SeededDice } from '../core/random'
@@ -26,18 +28,21 @@ import { everyoneFell, playerHeroFell, questFailed, type ActiveQuest, type Quest
 import { playerHero } from '../heroes/playerCharacter'
 import { returnSupplies } from './questSupplies'
 import { earn } from '../economy/wallet'
+import { aidFailed } from './aid/aidQuest'
+import { aidDelivered, aidShipsHome } from './aid/aidHome'
 
 /** Ends the quest: the party comes home, with the reward unless it failed (everyone, or your own character, fell). */
 export const comeHome = (state: GameState, quest: ActiveQuest): GameState => {
   // Unused supplies come back to the kingdom whether the quest was won or lost.
-  const restocked = returnSupplies(state, quest.supplies)
-  return questFailed(quest, state.playerHeroId) ? homeEmptyHanded(restocked, quest) : homeWithTheReward(restocked, quest)
+  const restocked = aidShipsHome(returnSupplies(state, quest.supplies), quest.aid)
+  const failed = questFailed(quest, state.playerHeroId) || aidFailed(quest.aid)
+  return failed ? homeEmptyHanded(restocked, quest) : homeWithTheReward(restocked, quest)
 }
 
 /** The quest failed: it ends and pays nothing. If your own character's fall failed it, the result names them. */
 const homeEmptyHanded = (state: GameState, quest: ActiveQuest): GameState => {
   const fallenHero = !everyoneFell(quest) && playerHeroFell(quest, state.playerHeroId) ? (playerHero(state)?.name ?? null) : null
-  const result: QuestResult = { name: quest.name, cameHome: false, copper: 0, experience: 0, loot: null, helpedVillage: null, clearedCamp: null, fallenHero, unlockedTown: null }
+  const result: QuestResult = { name: quest.name, cameHome: false, copper: 0, experience: 0, loot: null, helpedVillage: null, clearedCamp: null, fallenHero, unlockedTown: null, aidDelivered: null, aidLost: quest.aid !== undefined }
   return { ...state, activeQuest: null, questResult: result }
 }
 
@@ -59,6 +64,7 @@ const homeWithTheReward = (state: GameState, quest: ActiveQuest): GameState => {
     clearedCamp: clearing.villageName,
     fallenHero: null,
     unlockedTown: win.unlocked,
+    aidDelivered: aidDelivered(quest),
   }
   return {
     ...earn(state, quest.reward.copper),
@@ -98,9 +104,9 @@ export const hadBossBattle = (quest: ActiveQuest): boolean => {
   return quest.battle?.units.some((unit) => unit.side === 'enemy' && unit.id === BOSS_UNIT_ID) ?? false
 }
 
-/** The map after the quest: a boss win counted (maybe opening a town) if its battle had a boss, otherwise just as it was. */
+/** The map after the quest: a boss win counted (maybe opening a town) if its battle had a boss, otherwise just as it was. An aid quest never counts (n). */
 const bossWinIfAny = (map: WorldMap, quest: ActiveQuest): BossWin => {
-  return hadBossBattle(quest) ? withBossWin(map) : { map, unlocked: null }
+  return hadBossBattle(quest) && !quest.aid ? withBossWin(map) : { map, unlocked: null }
 }
 
 /** LOOT_CHANCE of the time (half), one random armory item; otherwise null. */
