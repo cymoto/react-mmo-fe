@@ -5,11 +5,12 @@
  * For Noelani that's her twin pistols (from src/config/uniqueHeroes.ts): range 5, gunpowder for
  * each shot, and each shot hits 1.5 times as hard as a musket (n). Her attack is worked out like a
  * musket holder's (Strength plus the weapon's attack), with the musket's attack bonus times 1.5:
- * so `attack` on her unit is already one pistol shot's attack. Her gear's upgrade levels add to it
- * when her unique gear is in (see gearLevels in the config); for now she has level 1's bonus.
+ * so `attack` on her unit is already one pistol shot's attack. Her gear's upgrade level adds to it
+ * (see gearLevels in the config and uniqueGear.ts).
  */
 import { UNIQUE_HEROES, type UniqueHeroId } from '../config/uniqueHeroes'
-import { WEAPONS } from '../config/weapons'
+import { uniqueGearAttack } from './uniqueGear'
+import { newUniqueAdventurer } from './uniqueHeroes'
 import type { BattleUnit } from '../battle/units'
 import type { Adventurer } from '../heroes/adventurers'
 import type { Stats } from '../heroes/stats'
@@ -21,12 +22,12 @@ export type UniqueHeroStance = Pick<
 >
 
 /**
- * One pistol shot's attack for this unique hero with these fighting stats: Strength, plus the
- * musket's attack bonus times the pistols' musketDamageTimes (rounded), plus their gear's level 1 attack.
+ * One pistol shot's attack for this unique hero with these fighting stats: Strength, plus what their
+ * own gear adds at its current level (the pistols' musket-times-1.5 attack plus the level's attack,
+ * see uniqueGear.ts). Pass no adventurer to get level 1.
  */
-export const pistolAttack = (heroId: UniqueHeroId, stats: Stats): number => {
-  const hero = UNIQUE_HEROES[heroId]
-  return stats.strength + Math.round(WEAPONS.musket.bonus.attack * hero.pistols.musketDamageTimes) + hero.gearLevels[0].attack
+export const pistolAttack = (heroId: UniqueHeroId, stats: Stats, adventurer?: Adventurer): number => {
+  return stats.strength + uniqueGearAttack(adventurer ?? { ...newUniqueAdventurer(heroId), uniqueHeroId: heroId })
 }
 
 /** A unique hero's own stance for battle (their weapon's numbers and their marker), or nothing for anyone else. */
@@ -38,7 +39,7 @@ export const uniqueHeroStance = (adventurer: Adventurer, stats: Stats): Partial<
     uniqueHeroId: heroId,
     // Her pistols aren't an armory item, so the unit holds no armory weapon.
     weapon: null,
-    attack: pistolAttack(heroId, stats),
+    attack: pistolAttack(heroId, stats, adventurer),
     attackRange: pistols.range,
     ammo: { kind: 'gunpowder', perAttack: pistols.gunpowderPerShot },
     // Pistols don't block a sword, hit back, or need her to stand still to shoot.
