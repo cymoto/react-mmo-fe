@@ -28,6 +28,8 @@ import { JUMP_AT_MS } from './fightTimings'
 import { blocksSoFar } from '../minigames/parry/parryBeats'
 import { ParryPrompt } from '../minigames/parry/ParryPrompt'
 import { ShieldBlock } from './ShieldBlock'
+import { ItemOverHead } from './ItemOverHead'
+import { itemOverHeadFor } from './itemOverHead'
 import { SceneEffect } from '../effects/SceneEffect'
 import type { BattleControls } from '../controls/useBattleControls'
 import { useTrueAfter } from '../minigames/useCardClocks'
@@ -41,6 +43,8 @@ export const SceneCard = ({ battle, scene, controls }: { battle: Battle; scene: 
   const affected = affectedUnits(battle, scene)
   // Cast on yourself: nobody on the right, and what happened shows under the caster.
   const own = selfResult(scene)
+  // Using an item (a potion): its picture rises over the one using it (see ItemOverHead.tsx).
+  const item = itemOverHeadFor(scene)
   if (!actor || (affected.length === 0 && !own)) return null
   return (
     <FightStage
@@ -55,6 +59,7 @@ export const SceneCard = ({ battle, scene, controls }: { battle: Battle; scene: 
       stayPut={own !== null}
       // A normal attack with a great hammer: a long windup, a held beat, then a heavy smash.
       smash={own === null && playsSmash(actor, scene.action)}
+      actorOverlay={item && <ItemOverHead item={item} />}
     >
       {affected.map(({ unit, result }) => (
         <Fighter key={unit.id} battle={battle} unit={unit} role="defender" controls={controls} label={jumped ? resultText(result) : undefined} />

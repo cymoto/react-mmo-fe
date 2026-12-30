@@ -70,3 +70,11 @@ describe('the parry arrows', () => {
     expect(() => renderToStaticMarkup(<ParryPrompt arrows={[]} beat={{ pressed: [], showing: true }} windowMs={800} onPress={noop} />)).not.toThrow()
   })
 })
+
+describe('the item over the head', () => {
+  it('draws the item’s picture over the one using it, and none for an attack', () => {
+    const potion: FightScene = { ...attack, action: 'uses a potion', results: [{ unitId: 'a1', change: 'heal', amount: 5 }] }
+    expect(drawn(potion)).toContain('/art/items/potion.svg')
+    expect(drawn(attack)).not.toContain('item-over-head')
+  })
+})

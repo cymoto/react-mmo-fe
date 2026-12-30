@@ -42,10 +42,12 @@ interface FightStageProps {
   onPress?: () => void
   /** True when the one acting smashes with a great hammer: its own long windup and slam replace the hop (see hammerSmash.ts). */
   smash?: boolean
+  /** Drawn over the one acting and moving with them (the picture of an item they use, see ItemOverHead.tsx). */
+  actorOverlay?: ReactNode
 }
 
 /** The card itself: background, the one acting on the left, the ones affected (children) on the right, and what goes under them. */
-export const FightStage = ({ battle, actor, attackRow, title, terrain, controls, children, below, actorLabel, stayPut = false, actorKey = 0, onPress, smash = false }: FightStageProps) => {
+export const FightStage = ({ battle, actor, attackRow, title, terrain, controls, children, below, actorLabel, stayPut = false, actorKey = 0, onPress, smash = false, actorOverlay }: FightStageProps) => {
   // The jump, and the one acting's attack row (played once over it), follow the fight speed setting (see settings.tsx).
   const time = useFightTime()
   const jumpMs = JUMP_MS * time
@@ -58,7 +60,7 @@ export const FightStage = ({ battle, actor, attackRow, title, terrain, controls,
     // --jump-time is a CSS variable: the fight-jump animation in fightCard.css reads its length from it.
     <div className="fight-card" data-testid="fight-card" role="dialog" aria-label={title} style={{ '--jump-time': `${jumpMs}ms` } as CSSProperties} onPointerDown={onPress && mainButtonOnly(onPress)}>
       <div ref={stage} className="fight-stage" style={{ backgroundImage: `url('${backgroundFor(terrain)}')` }}>
-        <Fighter key={actorKey} battle={battle} unit={actor} role="attacker" controls={controls} row={attackRow} durationMs={actingMs} label={actorLabel} stayPut={stayPut} smash={smash} />
+        <Fighter key={actorKey} battle={battle} unit={actor} role="attacker" controls={controls} row={attackRow} durationMs={actingMs} label={actorLabel} stayPut={stayPut} smash={smash} overlay={actorOverlay} />
         <div className="fight-group">{children}</div>
       </div>
       <p className="fight-title">{title}</p>

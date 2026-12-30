@@ -7,7 +7,7 @@ import { AI_POTION_HP_SHARE, ITEMS } from '../../config/items'
 import { findUnit } from '../../battle/battleState'
 import { makeTestBattle } from '../../battle/tests/testBattle'
 import { makeTestUnit } from '../../battle/tests/testUnit'
-import { enemyUsesPotion, itemTargets, useItem } from '../battleItems'
+import { enemyUsesPotion, itemTargets, itemUsedIn, useItem } from '../battleItems'
 
 const HEAL = ITEMS.potion.heal
 
@@ -95,5 +95,24 @@ describe('enemyUsesPotion', () => {
   it('keeps its potions while its allies are only a little hurt', () => {
     const battle = makeTestBattle([pirate, { ...mate, hp: 15 }, foe])
     expect(enemyUsesPotion(battle, 'e1')).toBe(battle)
+  })
+})
+
+describe('itemUsedIn', () => {
+  it('reads which item a fight scene’s action used (the card shows its picture over the one using it)', () => {
+    const battle = useItem(makeTestBattle([hero, hurt, enemy]), 'a1', 'potion', 'a2')
+    expect(itemUsedIn(battle.scenes.at(-1)!.action)).toBe('potion')
+  })
+
+  it('reads an enemy’s potion too', () => {
+    const pirate = { ...enemy, items: { potion: 1 } }
+    const mate = { ...enemy, id: 'e2', tile: { x: 7, y: 4 }, hp: 2, maxHp: 20 }
+    const battle = enemyUsesPotion(makeTestBattle([hero, pirate, mate]), 'e1')
+    expect(itemUsedIn(battle.scenes.at(-1)!.action)).toBe('potion')
+  })
+
+  it('is null for anything that isn’t an item (an attack, a spell)', () => {
+    expect(itemUsedIn('attacks')).toBeNull()
+    expect(itemUsedIn('casts Heal')).toBeNull()
   })
 })

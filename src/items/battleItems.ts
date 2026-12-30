@@ -21,11 +21,20 @@ import { isHurtButStanding, withHealing } from '../battle/hitPoints'
 import { withChangesScene } from '../battle/scenes/scenes'
 import { readyAdventurer } from '../battle/turns/actingUnit'
 import type { BattleUnit } from '../battle/units'
-import { countOf, isItemId, itemName, withOneLess, type ItemId } from './items'
+import { countOf, isItemId, ITEM_IDS, itemName, withOneLess, type ItemId } from './items'
 
 /** The words on the fight card and in the log, like "uses a potion". */
 export const itemUseWords = (item: ItemId): string => {
   return `uses a ${itemName(item).toLowerCase()}`
+}
+
+/**
+ * Which item a fight scene's action used, read back from its words ("uses a potion" -> 'potion'),
+ * or null when it wasn't an item (an attack, a spell). The fight card uses it to show the item's
+ * picture over the head of the one using it (src/ui/battle/fightCard/itemOverHead.ts).
+ */
+export const itemUsedIn = (action: string): ItemId | null => {
+  return ITEM_IDS.find((item) => itemUseWords(item) === action) ?? null
 }
 
 /** Who the unit could use the item on now: hurt and standing, on its side, within the item's reach (itself included). None without the item. */

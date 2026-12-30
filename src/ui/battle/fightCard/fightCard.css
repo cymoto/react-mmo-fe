@@ -60,6 +60,25 @@
   image-rendering: pixelated;
   will-change: transform, opacity;
 }
+/* The item over the head (ItemOverHead.tsx): an item's picture rising over the one using it, then fading.
+   Its time, delay and rise come from itemOverHead.ts as CSS variables. "both" keeps it hidden before its
+   delay and gone once it's over. */
+.item-over-head {
+  position: absolute;
+  left: 50%;
+  top: -42%;
+  width: 34%;
+  pointer-events: none;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 4px rgba(94, 234, 212, 0.6));
+  animation: item-over-head var(--item-time, 1s) ease-out var(--item-delay, 0ms) 1 both;
+}
+@keyframes item-over-head {
+  0% { opacity: 0; transform: translate(-50%, 0); }
+  15% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, var(--item-rise, -60%)); }
+}
 .fight-title { margin: 8px 0 0; text-align: center; color: var(--teal); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   .fighter-attacker { animation: none; }
