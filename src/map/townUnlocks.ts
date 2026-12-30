@@ -86,6 +86,22 @@ const townName = (map: WorldMap, townId: string): string => {
   return townId === PORT_TOWN_ID ? PORT_TOWN_NAME : (findVillage(map, townId)?.name ?? 'a village')
 }
 
+/**
+ * The name of the town the next boss win would open, like "Ashford" or "the port town",
+ * or null once every town is open. It's the same for every boss quest on the board,
+ * because towns open in one fixed order (townUnlockOrder) whichever quest is won.
+ */
+export const townUnlockedByNextWin = (map: WorldMap): string | null => {
+  const nextTownId = townUnlockOrder(map)[VILLAGES_OPEN_AT_START + map.bossWins]
+  return nextTownId === undefined ? null : townName(map, nextTownId)
+}
+
+/** The line a boss quest's card shows, like "Win to unlock Ashford", or null once every town is open. */
+export const unlockLineForBossQuest = (map: WorldMap): string | null => {
+  const town = townUnlockedByNextWin(map)
+  return town === null ? null : `Win to unlock ${town}`
+}
+
 /** The map after a boss win, and the name of the town it opened (null once every town is open). */
 export interface BossWin {
   map: WorldMap
