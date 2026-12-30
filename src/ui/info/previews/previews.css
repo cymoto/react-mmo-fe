@@ -226,3 +226,16 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+/* The Unique heroes preview (UniqueHeroesPreview.tsx): cards down the page in the usual black and teal. */
+.unique-preview { display: flex; flex-direction: column; gap: 12px; }
+.unique-preview .shop-card { width: 100%; box-sizing: border-box; }
+/* The round portrait and the dialogue portrait on both sides, standing on one line along the bottom. */
+.unique-preview-portraits { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 24px; }
+.unique-preview-list { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; }
+.unique-preview-table { width: 100%; border-collapse: collapse; font-size: 0.9em; }
+.unique-preview-table th { color: var(--teal); text-align: left; }
+.unique-preview-table th, .unique-preview-table td { padding: 4px 8px; border-bottom: 1px solid var(--edge); vertical-align: top; }
+.unique-preview-line { margin: 0 0 6px; line-height: 1.5; }
+/* The dialogue box takes the card's whole width, as it does on a quest. */
+.unique-preview-dialogue .dialogue { width: 100%; }

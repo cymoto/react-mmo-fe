@@ -1,0 +1,115 @@
+import { describe, expect, it } from 'vitest'
+import { UNIQUE_HEROES } from '../../../../config/uniqueHeroes'
+import { ENEMIES } from '../../../../config/enemies'
+import { playerHero } from '../../../../heroes/playerCharacter'
+import { NOELANI_QUEST_1 } from '../../../../uniqueHeroes/quests/noelaniQuests'
+import type { BattleScene, EventScene, UniqueQuest } from '../../../../uniqueHeroes/quests/questTypes'
+import {
+  abilityLines,
+  gearLevelRows,
+  goOnInPreview,
+  previewSampleState,
+  previewScene,
+  previewSceneIds,
+  questsOfHero,
+  sceneCardLine,
+  startPreview,
+} from '../uniqueHeroPreview'
+
+const FIGHT: BattleScene = { kind: 'battle', foe: 'the gang', enemies: [{ kind: 'bandit' }, { kind: 'bandit', name: 'Big Bob' }], next: 'end' }
+const CLIMB: EventScene = { kind: 'event', title: 'The climb', text: ['Up we go.'], next: 'end' }
+
+/** A small made-up quest with every kind of scene, so the tests don't hang on Noelani's story words. */
+const STORY: UniqueQuest = {
+  ...NOELANI_QUEST_1,
+  start: 'talk',
+  scenes: {
+    fight: FIGHT,
+    talk: {
+      kind: 'dialogue',
+      lines: [{ speaker: 'narrator', text: 'Hi.' }],
+      choices: [
+        { label: 'Fight', next: 'fight' },
+        { label: 'Climb', next: 'climb', effects: { hp: -3, rewardCopper: -100 }, result: ['Ouch.'] },
+      ],
+    },
+    climb: CLIMB,
+    end: { kind: 'dialogue', lines: [{ speaker: 'narrator', text: 'Bye.' }], next: null },
+  },
+}
+
+describe('the unique hero dialogue preview', () => {
+  it('lists the quest’s scenes with the start scene first', () => {
+    expect(previewSceneIds(STORY)).toEqual(['talk', 'fight', 'climb', 'end'])
+  })
+
+  it('starts at the quest’s start scene, or at any scene picked, with no notes', () => {
+    expect(startPreview(STORY)).toEqual({ sceneId: 'talk', notes: [] })
+    expect(startPreview(STORY, 'climb')).toEqual({ sceneId: 'climb', notes: [] })
+    expect(previewScene(STORY, startPreview(STORY))).toBe(STORY.scenes.talk)
+  })
+
+  it('follows a picked choice to its scene, with what the choice did as notes', () => {
+    expect(goOnInPreview(STORY, startPreview(STORY), 0)).toEqual({ sceneId: 'fight', notes: [] })
+    const climbed = goOnInPreview(STORY, startPreview(STORY), 1)
+    expect(climbed.sceneId).toBe('climb')
+    expect(climbed.notes[0]).toBe('Ouch.')
+    expect(climbed.notes).toContain('Everyone loses 3 HP.')
+    expect(climbed.notes.some((note) => note.startsWith('The reward drops by'))).toBe(true)
+  })
+
+  it('stays put when the scene has choices and none is picked (or a made-up one is)', () => {
+    const start = startPreview(STORY)
+    expect(goOnInPreview(STORY, start)).toBe(start)
+    expect(goOnInPreview(STORY, start, 7)).toBe(start)
+  })
+
+  it('goes on to the next scene from an event, and from a battle as if it was won', () => {
+    expect(goOnInPreview(STORY, startPreview(STORY, 'climb'))).toEqual({ sceneId: 'end', notes: [] })
+    expect(goOnInPreview(STORY, startPreview(STORY, 'fight'))).toEqual({ sceneId: 'end', notes: [] })
+  })
+
+  it('ends (no scene) where the story leads nowhere, and stays ended', () => {
+    const ended = goOnInPreview(STORY, startPreview(STORY, 'end'))
+    expect(ended).toEqual({ sceneId: null, notes: [] })
+    expect(previewScene(STORY, ended)).toBeUndefined()
+    expect(goOnInPreview(STORY, ended)).toEqual(ended)
+  })
+
+  it('sums up a battle and an event in one line', () => {
+    expect(sceneCardLine(FIGHT)).toBe(`Battle: the gang (${ENEMIES.bandit.name}, Big Bob)`)
+    expect(sceneCardLine(CLIMB)).toBe('Event: The climb')
+  })
+
+  it('finds every quest of the hero’s chain', () => {
+    expect(questsOfHero('noelani').map((quest) => quest.id)).toEqual(UNIQUE_HEROES.noelani.questChain)
+  })
+
+  it('makes a throwaway game with a sample character of your own and the unique hero on the roster', () => {
+    const state = previewSampleState('noelani')
+    expect(playerHero(state)?.name).toBeTruthy()
+    expect(state.adventurers.some((adventurer) => adventurer.uniqueHeroId === 'noelani')).toBe(true)
+  })
+})
+
+describe('the unique hero’s gear and abilities for the preview', () => {
+  it('shows every gear level with its price (level 1 free) and better numbers each level', () => {
+    const rows = gearLevelRows('noelani')
+    expect(rows.map((row) => row.level)).toEqual([1, 2, 3, 4, 5])
+    expect(rows.map((row) => row.price)).toEqual(UNIQUE_HEROES.noelani.gearLevels.map((level) => level.price))
+    expect(rows[0].weapon.name).toBe('Twin pistols (level 1)')
+    expect(rows[4].armor.name).toContain('(level 5)')
+    expect(rows[0].weapon.detail).not.toBe(rows[4].weapon.detail)
+  })
+
+  it('tells the twin pistols and Dash in plain words from the config', () => {
+    const { pistols, dash } = UNIQUE_HEROES.noelani
+    const [pistolLine, dashLine] = abilityLines('noelani')
+    expect(pistolLine).toContain(`${pistols.range} tiles`)
+    expect(pistolLine).toContain(`${pistols.shotsPerTurn} shots a turn`)
+    expect(pistolLine).toContain(`${pistols.musketDamageTimes}x`)
+    expect(pistolLine).toContain('gunpowder')
+    expect(dashLine).toContain(`${dash.maxTiles} tiles`)
+    expect(dashLine.toLowerCase()).toContain('no limit')
+  })
+})

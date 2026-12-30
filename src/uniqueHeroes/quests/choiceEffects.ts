@@ -29,8 +29,8 @@ const hpChanged = (quest: ActiveQuest, change: number, roster: readonly Adventur
   return hp
 }
 
-/** "Everyone loses 3 HP.", "Everyone gets 2 HP back.", "The reward grows by 50 copper." and so on, for each change. */
-const effectLines = (effects: ChoiceEffects): string[] => {
+/** "Everyone loses 3 HP.", "Everyone gets 2 HP back.", "The reward grows by 50 copper." and so on, for each change. (Also read by the Info tab's dialogue preview.) */
+export const effectLines = (effects: ChoiceEffects): string[] => {
   const lines: string[] = []
   if (effects.hp && effects.hp < 0) lines.push(`Everyone loses ${-effects.hp} HP.`)
   if (effects.hp && effects.hp > 0) lines.push(`Everyone gets ${effects.hp} HP back.`)

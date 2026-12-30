@@ -8,6 +8,7 @@
 import { useState, type ReactNode } from 'react'
 import { classNames } from '../../shared/classNames'
 import { NewGameBookPreview } from './NewGameBookPreview'
+import { UniqueHeroesPreview } from './UniqueHeroesPreview'
 import './previews.css'
 
 /** One preview: its sub-tab's name and a function that draws it. */
@@ -17,7 +18,10 @@ interface PreviewSection {
 }
 
 /** Every preview, in sub-tab order. The first one is open when the page opens. */
-const PREVIEW_SECTIONS: readonly PreviewSection[] = [{ name: 'New game book', show: () => <NewGameBookPreview /> }]
+const PREVIEW_SECTIONS: readonly PreviewSection[] = [
+  { name: 'New game book', show: () => <NewGameBookPreview /> },
+  { name: 'Unique heroes', show: () => <UniqueHeroesPreview /> },
+]
 
 export const PreviewsPage = () => {
   // Which preview is open, by name. useState keeps it while the page is open.

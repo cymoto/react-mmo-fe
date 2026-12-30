@@ -36,7 +36,7 @@ export const UniqueQuestStop = ({ quest, game }: { quest: ActiveQuest; game: Gam
         <>
           <PartyStatus quest={quest} game={game} />
           {/* key: a new scene is a new box, so it starts again at its first line. */}
-          {scene.kind === 'dialogue' ? <DialogueBox key={quest.unique!.scene} quest={quest} story={story} scene={scene} game={game} /> : <EventCard quest={quest} scene={scene} game={game} />}
+          {scene.kind === 'dialogue' ? <DialogueBox key={quest.unique!.scene} story={story} scene={scene} state={game.state} onDone={(choice) => advance(quest, game, choice)} /> : <EventCard quest={quest} scene={scene} game={game} />}
         </>
       )}
     </>
@@ -55,9 +55,14 @@ const Notes = ({ lines }: { lines: string[] }) => {
   )
 }
 
+/** Goes on from the quest's dialogue or event scene: to where the picked choice leads, or (with no choice) to its next scene. */
+const advance = (quest: ActiveQuest, game: Game, choice?: number) => {
+  game.send({ type: 'advanceUniqueQuest', quest: quest.id, choice, player: LOCAL_PLAYER })
+}
+
 /** An event scene: its picture (if any), title and text, then a button for each choice, or Continue. */
 const EventCard = ({ quest, scene, game }: { quest: ActiveQuest; scene: EventScene; game: Game }) => {
-  const send = (choice?: number) => game.send({ type: 'advanceUniqueQuest', quest: quest.id, choice, player: LOCAL_PLAYER })
+  const send = (choice?: number) => advance(quest, game, choice)
   const choices = scene.choices ?? []
   return (
     <article className="story-card" data-testid="unique-event">

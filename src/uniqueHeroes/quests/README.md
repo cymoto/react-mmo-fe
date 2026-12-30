@@ -47,4 +47,4 @@ A dialogue or event scene ends one of two ways:
 - `setBattle.ts`: the set battles.
 - `uniqueQuestEnd.ts`: winning (the hero joins after the last quest of the chain) and losing.
 
-The screens are in `src/ui/uniqueHeroes/`.
+The screens are in `src/ui/uniqueHeroes/`. Admins can play any scene of a quest without starting it, in Info > Previews > Unique heroes (`src/ui/info/previews/UniqueHeroesPreview.tsx`), handy for checking new dialogue.

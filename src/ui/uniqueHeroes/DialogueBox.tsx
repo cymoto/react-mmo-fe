@@ -5,23 +5,24 @@
  * (number keys 1, 2, 3... pick them too), or, with no choices, one more click goes on.
  *
  * Which line is showing is only the screen's to know (React state), so it isn't saved; the rules
- * only hear about it when the scene is done (advanceUniqueQuest, or a choice).
+ * only hear about it when the scene is done: the box calls `onDone` (with the picked choice's
+ * number, if any). In a quest that sends advanceUniqueQuest (see UniqueQuestStop.tsx); the Info
+ * tab's Unique heroes preview follows the story on its own instead, so the real game isn't touched.
+ * `state` is only read, for the speakers' names and portraits and to fill in {you}.
  */
 import { useEffect, useState } from 'react'
-import { LOCAL_PLAYER } from '../../core/actions'
-import type { ActiveQuest } from '../../quests/activeQuest'
+import type { GameState } from '../../core/gameState'
 import type { DialogueScene, UniqueQuest } from '../../uniqueHeroes/quests/questTypes'
-import type { Game } from '../useGame'
 import { DialoguePortrait } from './DialoguePortrait'
 import { fillYou, speakerOf } from './speakers'
 
-export const DialogueBox = ({ quest, story, scene, game }: { quest: ActiveQuest; story: UniqueQuest; scene: DialogueScene; game: Game }) => {
+export const DialogueBox = ({ story, scene, state, onDone }: { story: UniqueQuest; scene: DialogueScene; state: GameState; onDone: (choice?: number) => void }) => {
   // Which line is showing, counting from 0. useState keeps it between redraws. The screen gives
   // this box a new `key` for every scene, so a new scene starts again at its first line.
   const [lineIndex, setLineIndex] = useState(0)
   const choices = scene.choices ?? []
   const atLastLine = lineIndex >= scene.lines.length - 1
-  const send = (choice?: number) => game.send({ type: 'advanceUniqueQuest', quest: quest.id, choice, player: LOCAL_PLAYER })
+  const send = (choice?: number) => onDone(choice)
   // Next line; after the last one, on to the next scene (unless choices wait to be picked).
   const goOn = () => {
     if (!atLastLine) setLineIndex(lineIndex + 1)
@@ -30,14 +31,14 @@ export const DialogueBox = ({ quest, story, scene, game }: { quest: ActiveQuest;
   useDialogueKeys(goOn, atLastLine ? choices.length : 0, send)
 
   const line = scene.lines[Math.min(lineIndex, scene.lines.length - 1)]
-  const speaker = speakerOf(line, story, game.state)
+  const speaker = speakerOf(line, story, state)
   return (
     <div className="dialogue" data-testid="unique-dialogue">
       <div className={`dialogue-stage dialogue-stage-${speaker.side}`}>{speaker.portrait && <DialoguePortrait portrait={speaker.portrait} name={speaker.name ?? ''} side={speaker.side} />}</div>
       {/* The text box is a button-like area: a click anywhere on it goes on. */}
       <div className="dialogue-box" role="button" tabIndex={0} aria-label="Next line" onClick={goOn}>
         {speaker.name && <p className="dialogue-name">{speaker.name}</p>}
-        <p className={speaker.name ? 'dialogue-text' : 'dialogue-text dialogue-narration'}>{fillYou(line.text, game.state)}</p>
+        <p className={speaker.name ? 'dialogue-text' : 'dialogue-text dialogue-narration'}>{fillYou(line.text, state)}</p>
         {!(atLastLine && choices.length > 0) && <p className="dialogue-hint">▼ Click, or press Enter</p>}
       </div>
       {atLastLine && choices.length > 0 && <DialogueChoices labels={choices.map((choice) => choice.label)} onPick={send} />}
