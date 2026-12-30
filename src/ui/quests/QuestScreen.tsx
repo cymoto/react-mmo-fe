@@ -13,6 +13,9 @@ import { AlwaysGoing, PartyPicker } from './PartyPicker'
 import { QuestStop } from './QuestStop'
 import { ResultNotice } from './QuestResultNotice'
 import { AidOfferCard } from './AidOfferCard'
+import { UniqueQuestCard } from '../uniqueHeroes/UniqueQuestCard'
+import { UniqueQuestStop } from '../uniqueHeroes/UniqueQuestStop'
+import { uniqueQuestsOnOffer } from '../../uniqueHeroes/quests/questBook'
 import type { Game } from '../useGame'
 
 /**
@@ -25,7 +28,8 @@ export const QuestScreen = ({ game }: { game: Game }) => {
   return (
     <section className="panel" aria-labelledby="quest-title">
       <h2 id="quest-title">{quest ? capitalize(quest.name) : 'Quest board'}</h2>
-      {quest ? <QuestStop quest={quest} game={game} /> : <QuestBoard game={game} />}
+      {/* A unique hero's quest (see src/uniqueHeroes/) shows its written scenes instead of the usual stops. */}
+      {quest ? quest.unique ? <UniqueQuestStop quest={quest} game={game} /> : <QuestStop quest={quest} game={game} /> : <QuestBoard game={game} />}
     </section>
   )
 }
@@ -63,6 +67,10 @@ const QuestBoard = ({ game }: { game: Game }) => {
       <SuppliesToTake game={game} />
       <h3 className="section-title">Quests</h3>
       <ul className="shop-list">
+        {/* Each unique hero's next quest comes first (see uniqueHeroes/quests/questBook.ts): it's on the board until they've joined. */}
+        {uniqueQuestsOnOffer(state).map((story) => (
+          <UniqueQuestCard key={story.id} story={story} party={party} game={game} />
+        ))}
         {/* An aid quest (see quests/aid/aidBoard.ts) has its own card, after the usual quests. */}
         {aidLast(state.questOffers).map((offer) =>
           offer.aid ? (

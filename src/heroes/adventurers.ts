@@ -11,6 +11,7 @@ import type { EquippedGear } from '../gear/gear'
 import type { Stats } from './stats'
 import type { HeroLook } from './heroLook'
 import type { ItemBag } from '../items/items'
+import type { UniqueHeroId } from '../config/uniqueHeroes'
 
 export interface Adventurer {
   /** A short unique id like "a7", used by actions to say which adventurer they mean. */
@@ -38,6 +39,11 @@ export interface Adventurer {
   look: HeroLook
   /** The items they carry, like { potion: 3 } (see items/items.ts). Given in the Barracks, used in battle; no limit on how many. */
   items: ItemBag
+  /**
+   * Set only for a unique hero, like 'noelani' (see src/uniqueHeroes/): their own look, gear and abilities.
+   * They take no roster slot and can't be dismissed. Left out for everyone else (and in older saves).
+   */
+  uniqueHeroId?: UniqueHeroId
 }
 
 /**

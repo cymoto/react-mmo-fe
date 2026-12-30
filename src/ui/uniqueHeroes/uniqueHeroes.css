@@ -1,0 +1,27 @@
+/* Unique heroes' quests (src/ui/uniqueHeroes/): their card on the Quest board and the JRPG-style dialogue box. */
+
+/* The card on the board: a small teal tag after the name, like the aid quest's route tag. */
+.unique-tag { margin-left: 8px; padding: 1px 8px; border: 1px solid var(--teal); border-radius: 10px; color: var(--teal); font-size: 0.75em; font-weight: normal; vertical-align: middle; }
+.unique-quest-card { border-color: var(--teal); }
+
+/* The dialogue: the portrait stands on a stage, on the left or the right, over the text box. */
+.dialogue { margin-top: 16px; }
+.dialogue-stage { display: flex; align-items: flex-end; min-height: 200px; padding: 0 12px; }
+.dialogue-stage-left { justify-content: flex-start; }
+.dialogue-stage-right { justify-content: flex-end; }
+
+/* A dialogue portrait picture (see public/art/REPLACE-THE-ART.md), scaled up with sharp pixels.
+   It faces right; on the right side it's mirrored so it faces the text. */
+.dialogue-portrait { display: block; height: 200px; width: auto; image-rendering: pixelated; }
+.dialogue-portrait-mirrored { transform: scaleX(-1); }
+/* Your own character (and a unique hero whose picture is missing): their round portrait, made big. */
+.dialogue-round-portrait .hero-portrait { width: 120px; height: 120px; margin-bottom: 8px; border-width: 2px; }
+
+/* The text box: black with a teal edge, like an old JRPG's. Clicking it goes on to the next line. */
+.dialogue-box { position: relative; padding: 14px 18px 26px; border: 2px solid var(--teal); border-radius: 6px; background: #000; cursor: pointer; min-height: 96px; }
+.dialogue-box:focus-visible { outline: 2px solid var(--teal-dark); outline-offset: 2px; }
+.dialogue-name { margin: 0 0 6px; color: var(--teal); font-weight: bold; }
+.dialogue-text { margin: 0; line-height: 1.5; }
+.dialogue-narration { color: var(--soft); font-style: italic; }
+.dialogue-hint { position: absolute; right: 12px; bottom: 6px; margin: 0; color: var(--soft); font-size: 0.75em; }
+.dialogue-choices { margin-top: 12px; }

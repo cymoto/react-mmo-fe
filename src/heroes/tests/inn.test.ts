@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dismissAdventurer, hireRecruit, INN_REFRESH_MS, isRosterFull, RECRUITS_PER_REFRESH, ROSTER_SLOTS, recruitPrice, refreshInnIfDue } from '../inn'
+import { dismissAdventurer, hireRecruit, INN_REFRESH_MS, isRosterFull, RECRUITS_PER_REFRESH, ROSTER_SLOTS, recruitPrice, refreshInnIfDue, rosterSlotsUsed } from '../inn'
 import type { DismissAdventurerAction, HireRecruitAction } from '../../core/actions'
 import { createNewGame, type GameState } from '../../core/gameState'
 import { isHeroLook } from '../heroLook'
@@ -24,6 +24,13 @@ describe('isRosterFull', () => {
     const withYou = { ...full, adventurers: [...full.adventurers, makeTestAdventurer({ id: 'you' })], playerHeroId: 'you' }
     expect(isRosterFull({ ...withYou, adventurers: withYou.adventurers.slice(1) })).toBe(false)
     expect(isRosterFull(withYou)).toBe(true)
+  })
+
+  it('doesn’t count a unique hero like Noelani against the slots either (n)', () => {
+    const almostFull = rosterOf(ROSTER_SLOTS - 1)
+    const withNoelani = { ...almostFull, adventurers: [...almostFull.adventurers, makeTestAdventurer({ id: 'noelani', uniqueHeroId: 'noelani' })] }
+    expect(rosterSlotsUsed(withNoelani)).toBe(ROSTER_SLOTS - 1)
+    expect(isRosterFull(withNoelani)).toBe(false)
   })
 })
 
@@ -139,6 +146,11 @@ describe('dismissAdventurer', () => {
 
   it('never lets your own character go', () => {
     const game = gameWithAdventurer({}, { playerHeroId: 'a1' })
+    expect(dismiss(game)).toBe(game)
+  })
+
+  it('never lets a unique hero go, like Noelani (n)', () => {
+    const game = gameWithAdventurer({ uniqueHeroId: 'noelani' })
     expect(dismiss(game)).toBe(game)
   })
 })

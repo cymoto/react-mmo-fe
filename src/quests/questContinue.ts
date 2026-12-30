@@ -6,6 +6,8 @@
  * - into the battle, at the last stop (see battleStop.ts),
  * - on to the next event stop (see eventStop.ts).
  * An aid quest goes by its route's plan instead (see aid/aidStops.ts), and ends as soon as it has failed.
+ * A unique hero's quest goes by its written scenes instead (see src/uniqueHeroes/quests/questScenes.ts):
+ * there "Continue" only comes after one of its set battles.
  */
 import type { ContinueQuestAction } from '../core/actions'
 import type { GameState } from '../core/gameState'
@@ -17,12 +19,21 @@ import { STORY } from './story/library'
 import type { StoryLibrary } from './story/types'
 import { aidFailed } from './aid/aidQuest'
 import { setUpAidStop } from './aid/aidStops'
+import { continueUniqueQuest } from '../uniqueHeroes/quests/questScenes'
+import { UNIQUE_QUESTS } from '../uniqueHeroes/quests/questBook'
+import type { UniqueQuest } from '../uniqueHeroes/quests/questTypes'
 
 /** After a choice (or a battle): on to the next stop, or home after the last one. */
-export const continueQuest = (state: GameState, action: ContinueQuestAction, library: StoryLibrary = STORY): GameState => {
+export const continueQuest = (
+  state: GameState,
+  action: ContinueQuestAction,
+  library: StoryLibrary = STORY,
+  uniqueQuests: Record<string, UniqueQuest> = UNIQUE_QUESTS,
+): GameState => {
   const quest = state.activeQuest
   // "Continue" only works once this stop has an outcome to read.
   if (!quest || quest.id !== action.quest || quest.outcome === null) return state
+  if (quest.unique) return continueUniqueQuest(state, quest, uniqueQuests)
 
   const stopsDone = quest.stopsDone + 1
   if (isQuestOver(quest, stopsDone, state.playerHeroId)) return comeHome(state, quest)

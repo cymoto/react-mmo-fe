@@ -3,6 +3,7 @@ import type { Adventurer } from '../../heroes/adventurers'
 import { formatMoney } from '../../economy/money'
 import { isRosterFull, recruitPrice, rosterSlotsUsed, ROSTER_SLOTS } from '../../heroes/inn'
 import { isPlayerHero } from '../../heroes/playerCharacter'
+import { isUniqueHero } from '../../uniqueHeroes/uniqueHeroes'
 import { isOnQuest } from '../../quests/questRun'
 import { isAtSea } from '../../port/captains'
 import { AdventurerCard } from '../shared/AdventurerCard'
@@ -77,7 +78,7 @@ const Roster = ({ game }: { game: Game }) => {
   return (
     <>
       <h3 className="section-title">
-        Your adventurers ({rosterSlotsUsed(state)} of {ROSTER_SLOTS}, plus you)
+        Your adventurers ({rosterSlotsUsed(state)} of {ROSTER_SLOTS}, plus you{uniqueHeroNames(state.adventurers)})
       </h3>
       {state.adventurers.length === 0 ? (
         <p className="shop-detail">Nobody yet. Hire someone above.</p>
@@ -96,16 +97,24 @@ const Roster = ({ game }: { game: Game }) => {
 
 /**
  * Dismiss, to let an adventurer go. Nobody can be let go while they're away on a quest
- * or at sea captaining a ship, and your own character never can (the rules refuse them all too).
+ * or at sea captaining a ship, and your own character and unique heroes never can (the rules refuse them all too).
  */
 const DismissButton = ({ adventurer, game }: { adventurer: Adventurer; game: Game }) => {
   if (isOnQuest(game.state, adventurer.id)) return <span className="shop-detail">Away on a quest</span>
   if (isAtSea(game.state, adventurer.id)) return <span className="shop-detail">At sea, captaining a ship</span>
   if (isPlayerHero(game.state, adventurer.id)) return <span className="shop-detail">Goes on every quest</span>
+  // A unique hero (like Noelani, see src/uniqueHeroes/) stays for good and takes no roster slot.
+  if (isUniqueHero(adventurer)) return <span className="shop-detail">Unique hero, stays with you</span>
   const dismiss = () => game.send({ type: 'dismissAdventurer', adventurer: adventurer.id, player: LOCAL_PLAYER })
   return (
     <button type="button" className="small-button" onClick={dismiss}>
       Dismiss
     </button>
   )
+}
+
+/** ", and Noelani" for the unique heroes on the roster (they take no slot either), or nothing. */
+const uniqueHeroNames = (adventurers: readonly Adventurer[]): string => {
+  const names = adventurers.filter(isUniqueHero).map((adventurer) => adventurer.name)
+  return names.length > 0 ? ` and ${names.join(' and ')}` : ''
 }

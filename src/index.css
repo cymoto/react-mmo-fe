@@ -16,6 +16,7 @@
 @import './ui/barracks/barracks.css';
 @import './ui/characterMaker/characterMaker.css';
 @import './ui/quests/quests.css';
+@import './ui/uniqueHeroes/uniqueHeroes.css';
 @import './ui/battle/board/board.css';
 @import './ui/battle/panels/battlePanels.css';
 @import './ui/battle/panels/actionPopup.css';

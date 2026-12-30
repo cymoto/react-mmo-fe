@@ -1,0 +1,161 @@
+/**
+ * The shapes a unique hero's quest is written in (see README.md beside this file for how to write one).
+ *
+ * A unique hero's quest isn't rolled from random events like the usual quests: it's a set story,
+ * written out as plain data. It's a list of scenes, each with an id. The quest starts at its
+ * `start` scene and goes from scene to scene until one leads nowhere (`next: null`), which
+ * means the quest is won. There are three kinds of scene:
+ *
+ * - 'dialogue': JRPG-style talk. Each line is one speaker's portrait on the left or the right
+ *   with a text box under it; the player clicks (or presses Enter or Space) through them.
+ * - 'event': a story card like the usual quests' events: a title, a few paragraphs, maybe a picture.
+ * - 'battle': a set battle on the grid against the enemies listed. Win it and the quest goes on
+ *   to `next`; lose it and the quest fails (it can be tried again from the Quest board).
+ *
+ * A dialogue or event scene either goes straight on to `next`, or ends with `choices`: each choice
+ * leads to its own scene (that's how the story branches), and can change the party's HP or the reward.
+ *
+ * Everything here is plain data (no functions inside), so a quest is easy to read and change.
+ */
+import type { UniqueHeroId } from '../../config/uniqueHeroes'
+import type { QuestReward } from '../../quests/questBoard'
+
+/** A scene's id, like "intro" or "camp-fight". Unique within its quest. */
+export type SceneId = string
+
+/** Which side of the dialogue box a speaker's portrait stands on. */
+export type PortraitSide = 'left' | 'right'
+
+/**
+ * Who says a line. Two speakers are built in:
+ * - 'narrator': no name and no portrait, just the words,
+ * - 'you': your own character, with their name and round portrait.
+ * Anyone else is a key in the quest's `cast`, like 'noelani' or 'jack'.
+ */
+export type SpeakerId = string
+
+/** One line of dialogue. `{you}` in the text is filled with your own character's name. */
+export interface DialogueLine {
+  speaker: SpeakerId
+  /** Where their portrait stands. Left out: the left. (The narrator has no portrait.) */
+  side?: PortraitSide
+  text: string
+}
+
+/**
+ * Someone in the quest's cast: either a unique hero (their name and portrait come from
+ * src/config/uniqueHeroes.ts and public/art/portraits/<id>.png), or anyone else, by name,
+ * with a portrait picture under public/ or none (then only their name shows).
+ */
+export type CastMember = { uniqueHero: UniqueHeroId } | { name: string; portrait: string | null }
+
+/** What a choice changes, besides where the story goes. Every part is optional. */
+export interface ChoiceEffects {
+  /**
+   * HP added to every party member still standing (below 0 takes HP away). Nobody goes
+   * below 1 HP or above their most HP from a choice: only battles can make someone fall.
+   */
+  hp?: number
+  /** Copper added to the quest's reward (paid when it's won). */
+  rewardCopper?: number
+}
+
+/** One choice at the end of a dialogue or event scene. */
+export interface SceneChoice {
+  /** The button's words, like "Sneak in through the canyon". */
+  label: string
+  /** The scene it leads to, or null to win the quest right there. */
+  next: SceneId | null
+  effects?: ChoiceEffects
+  /** Lines that tell what happened, shown at the top of the next scene. */
+  result?: string[]
+}
+
+/** The parts every talking scene has: either `choices`, or `next` (null or left out wins the quest). */
+interface SceneFlow {
+  /** The choices at the end. With choices, `next` isn't used. */
+  choices?: SceneChoice[]
+  /** Where the story goes after this scene when there are no choices. Null or left out: the quest is won. */
+  next?: SceneId | null
+}
+
+/** JRPG-style talk: portraits and a text box, clicked through line by line. */
+export interface DialogueScene extends SceneFlow {
+  kind: 'dialogue'
+  lines: DialogueLine[]
+}
+
+/** A story card, like a usual quest's event. */
+export interface EventScene extends SceneFlow {
+  kind: 'event'
+  title: string
+  /** The paragraphs of the story. */
+  text: string[]
+  /** An event picture's name from public/art/events/ (like "forest"), or left out for none. */
+  image?: string
+}
+
+/** One enemy in a set battle. */
+export interface SetEnemy {
+  /** An enemy kind from src/config/enemies.ts, like 'bandit' or 'bandit_musketeer'. */
+  kind: string
+  /** A name of its own, like "Sable Jack" (left out: the kind's usual name). */
+  name?: string
+  /** Makes it tougher or weaker: its HP (and attack) go up or down by this percent, like 50 or -20. */
+  hpPercent?: number
+  attackPercent?: number
+}
+
+/** A set battle on the grid. The map is the same every time the quest is played (it's rolled from the quest's own seed). */
+export interface BattleScene {
+  kind: 'battle'
+  /** Who you fight, for the battle's title and the lines after it, like "the Rattlesnake Gang". */
+  foe: string
+  /** The enemies, in the order they stand (see minionsOnTiles in battle/setup/startingTiles.ts). */
+  enemies: SetEnemy[]
+  /** How tough they are (see battle/challengeRating.ts). Left out: the quest's challenge rating. */
+  challengeRating?: number
+  /** True if the enemies move first. */
+  ambush?: boolean
+  /** Where the story goes after a win, or null to win the quest. */
+  next: SceneId | null
+}
+
+export type Scene = DialogueScene | EventScene | BattleScene
+
+/** One quest of a unique hero's chain (see questChain in src/config/uniqueHeroes.ts). */
+export interface UniqueQuest {
+  /** Its id, as questChain lists it, like "noelani-1". */
+  id: string
+  /** The unique hero whose quest it is. They go along, and you control them in its battles. */
+  heroId: UniqueHeroId
+  /** Its name on the board and at the top of the quest, like "the blue-haired gunslinger". */
+  name: string
+  /** A line or two for the board, saying what it's about. */
+  blurb: string
+  /** A town or place, for the board. */
+  place: string
+  /** Copper and experience for winning it (experience for each party member, the unique hero too). */
+  reward: QuestReward
+  /** How tough its battles' enemies are, unless a battle says otherwise (see battle/challengeRating.ts). */
+  challengeRating: number
+  /** The quest's own dice seed: the same seed gives the same battle maps every time it's played. */
+  seed: number
+  /** Everyone who talks, besides the narrator and you, by the key their lines use. */
+  cast: Record<SpeakerId, CastMember>
+  /** The first scene. */
+  start: SceneId
+  scenes: Record<SceneId, Scene>
+}
+
+/** A unique hero's quest under way (ActiveQuest.unique). Plain data, so it saves with the game. */
+export interface UniqueQuestRun {
+  heroId: UniqueHeroId
+  /** The quest's id, like "noelani-1". */
+  questId: string
+  /** The scene the party is at now. */
+  scene: SceneId
+  /** What the last choice did, shown at the top of this scene ("Everyone loses 2 HP."), or none. */
+  notes: string[]
+}
+

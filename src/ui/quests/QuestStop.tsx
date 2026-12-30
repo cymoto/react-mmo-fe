@@ -132,8 +132,8 @@ const Outcome = ({ quest, game }: { quest: ActiveQuest; game: Game }) => {
   )
 }
 
-/** Each party member's name, HP on this quest, and any stat changes events gave them. */
-const PartyStatus = ({ quest, game }: { quest: ActiveQuest; game: Game }) => {
+/** Each party member's name, HP on this quest, and any stat changes events gave them. (A unique hero's quest shows it too.) */
+export const PartyStatus = ({ quest, game }: { quest: ActiveQuest; game: Game }) => {
   return (
     <ul className="income-list">
       {quest.party.map((id) => (

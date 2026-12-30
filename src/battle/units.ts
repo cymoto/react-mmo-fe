@@ -19,6 +19,7 @@ import type { Tile } from './grid'
 import type { SpellId, SpellSchool } from './magic/spells'
 import type { HeroLook } from '../heroes/heroLook'
 import type { Facing } from './board/facing'
+import type { UniqueHeroId } from '../config/uniqueHeroes'
 import type { ItemBag } from '../items/items'
 import type { PlayMark } from './scenes/enemyWalks'
 import { BASE_MOVE, AGILITY_PER_EXTRA_MOVE } from '../config/combat'
@@ -201,6 +202,11 @@ export interface BattleUnit {
    * saved before it: nothing used yet.
    */
   splitTurn?: SplitTurn
+  /**
+   * Set only for a unique hero's unit, like 'noelani' (see src/uniqueHeroes/), so combat can find
+   * their own abilities (her twin pistols and Dash). Left out for everyone else, and in older battles.
+   */
+  uniqueHeroId?: UniqueHeroId
 }
 
 /** What the default captain has used so far this turn (see splitTurn above). */

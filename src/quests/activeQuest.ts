@@ -16,6 +16,7 @@ import type { QuestReward } from './questBoard'
 import type { StoryRun } from './story/context'
 import type { ComposedEvent } from './story/types'
 import type { AidCargo, AidRun } from './aid/aidQuest'
+import type { UniqueQuestRun } from '../uniqueHeroes/quests/questTypes'
 
 /** A quest under way. It's plain data and saves with the game. */
 export interface ActiveQuest extends StoryRun {
@@ -47,6 +48,11 @@ export interface ActiveQuest extends StoryRun {
   challengeRating: number
   /** For an aid quest (see aid/aidQuest.ts): the cargo, the route's stops, the ships and the sea fight. Left out on any other quest. */
   aid?: AidRun
+  /**
+   * For a unique hero's quest (see src/uniqueHeroes/quests/): whose it is and the scene it's at.
+   * Its scenes are set, not rolled, so `event` is an empty stand-in. Left out on any other quest.
+   */
+  unique?: UniqueQuestRun
 }
 
 /**
@@ -80,6 +86,8 @@ export interface QuestResult {
   aidDelivered?: { kingdom: string; cargo: AidCargo } | null
   /** True when an aid quest failed (a battle lost, or the cargo gone), so the result says the aid was lost. Optional; missing reads as false. */
   aidLost?: boolean
+  /** The unique hero who joined you because this quest was won, like "Noelani" (see src/uniqueHeroes/). Optional; missing reads as nobody. */
+  recruitedHero?: string | null
 }
 
 /** True when this adventurer is away on the quest under way. */

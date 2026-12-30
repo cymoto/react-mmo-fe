@@ -52,6 +52,12 @@ const HomecomingText = ({ result }: { result: QuestResult }) => {
       )}
       {result.clearedCamp && <> The road to {result.clearedCamp} is clear of bandits.</>}
       {result.helpedVillage && <> Word of your help on the road reached {result.helpedVillage}, which is grateful for a while.</>}
+      {result.recruitedHero && (
+        <>
+          {' '}
+          <strong data-testid="quest-result-recruited">{result.recruitedHero}</strong> joins you! Find her in the Barracks; she takes no roster slot.
+        </>
+      )}
       {result.unlockedTown && (
         <>
           {' '}

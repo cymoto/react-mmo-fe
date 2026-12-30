@@ -10,6 +10,7 @@
  */
 import { priced } from './economy'
 import type { Stats } from '../heroes/stats'
+import type { HeroLook } from '../heroes/heroLook'
 
 /** The ids of every unique hero. */
 export type UniqueHeroId = 'noelani'
@@ -51,6 +52,11 @@ export interface UniqueHeroConfig {
   name: string
   /** Her look, for the art scripts and the info text (n). */
   looks: string
+  /**
+   * The hero look her round portrait and any plain hero drawing use until her own sheet is drawn
+   * (see heroes/heroLook.ts). Her own sprite sheet replaces the body in battle (see sprites/unitSprites.ts).
+   */
+  look: HeroLook
   /** Her starting stats (n: Agility 6, the rest around 3). */
   stats: Stats
   /** The unique weapon and outfit she always wears, named for the screens. */
@@ -68,6 +74,8 @@ export const UNIQUE_HEROES: Record<UniqueHeroId, UniqueHeroConfig> = {
     id: 'noelani',
     name: 'Noelani',
     looks: 'An anime girl with long blue hair, a sleeveless red crop top and baggy white pants, dual wielding pistols (n).',
+    // Long blue hair (n); the pale skin is a guess.
+    look: { gender: 'female', skin: 'pale', hair: 'long', hairColor: 'blue' },
     stats: { strength: 3, intelligence: 3, agility: 6, wisdom: 3, faith: 3, toughness: 3 },
     outfitName: 'Noelani’s outfit',
     pistols: { name: 'Twin pistols', range: 5, musketDamageTimes: 1.5, shotsPerTurn: 2, gunpowderPerShot: 1 },

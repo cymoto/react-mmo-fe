@@ -32,6 +32,8 @@ import { shipStockpileHome, startTradeTrip } from '../port/cargoActions'
 import { navalFightCommand, startNavalFight } from '../port/raids/navalFightBattles'
 import { assignCaptain } from '../port/captains'
 import { runAidSeaCommand } from '../quests/aid/aidSea'
+import { startUniqueQuest } from '../uniqueHeroes/quests/uniqueQuestStart'
+import { advanceUniqueQuest } from '../uniqueHeroes/quests/questScenes'
 
 /** A rule: takes the state and one kind of action, gives back the state after it. */
 export type Rule<A extends Action> = (state: GameState, action: A) => GameState
@@ -110,6 +112,12 @@ const QUEST_RULES = {
   dismissQuestResult: (state) => ({ ...state, questResult: null }),
 } satisfies Partial<RuleBook>
 
+/** Unique heroes' quests: starting one (uniqueHeroes/quests/uniqueQuestStart.ts) and going from scene to scene (uniqueHeroes/quests/questScenes.ts). */
+const UNIQUE_HERO_RULES = {
+  startUniqueQuest,
+  advanceUniqueQuest,
+} satisfies Partial<RuleBook>
+
 /** Mail (mail/tradeOffers.ts and mail/inbox.ts). */
 const MAIL_RULES = {
   acceptTrade,
@@ -140,7 +148,7 @@ const GIFT_RULES = {
 } satisfies Partial<RuleBook>
 
 /** The whole rule book, every feature's rules together. */
-const RULES: RuleBook = { ...TIME_RULES, ...MAP_RULES, ...HERO_RULES, ...GEAR_RULES, ...ITEM_RULES, ...QUEST_RULES, ...MAIL_RULES, ...PORT_RULES, ...GIFT_RULES }
+const RULES: RuleBook = { ...TIME_RULES, ...MAP_RULES, ...HERO_RULES, ...GEAR_RULES, ...ITEM_RULES, ...QUEST_RULES, ...UNIQUE_HERO_RULES, ...MAIL_RULES, ...PORT_RULES, ...GIFT_RULES }
 
 /** The rule for this action, or undefined for an action type this version doesn't know. */
 export const ruleFor = (action: OtherAction): Rule<OtherAction> | undefined => {

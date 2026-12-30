@@ -10,6 +10,7 @@ import type { Tile } from '../grid'
 import { usableSpells, type SpellSchool } from '../magic/spells'
 import { weakSchoolsFor } from '../magic/castingFocus'
 import { freshTurnState, moveRangeFor, type BattleUnit } from '../units'
+import { uniqueHeroStance } from '../../uniqueHeroes/heroUnit'
 
 /** Everything about a unit that comes from its weapon (and its gear's bonuses), worked out when the battle starts. */
 interface WeaponStance {
@@ -67,6 +68,8 @@ export const unitFromAdventurer = (adventurer: Adventurer, hp: number, bonus: Pa
     // Only heroes have a look; troops built through here drop it again (see garrison/troops.ts).
     look: adventurer.look,
     ...carriedItems(adventurer),
+    // A unique hero (like Noelani) has their own weapon and a marker for their abilities; anyone else gets nothing here.
+    ...uniqueHeroStance(adventurer, stats),
   }
 }
 
