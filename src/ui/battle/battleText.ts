@@ -59,6 +59,10 @@ export const resultText = (result: SceneResult): string => {
       return `+${result.amount}`
     case 'mp':
       return `-${result.amount} MP`
+    case 'mpUp':
+      return `+${result.amount} MP`
+    case 'divinityUp':
+      return `+${result.amount} Divinity`
     case 'shield':
       return 'Barrier'
     case 'haste':

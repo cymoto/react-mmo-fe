@@ -1,7 +1,8 @@
 /**
- * The Bazaar (a Unit management tab, n): where usable items are bought. For now it
- * sells one item, the potion. Each item shows its picture, its Defensive or Offensive tag, what it does, its price,
- * how many are spare and how many your heroes carry, and a Buy button (greyed out,
+ * The Bazaar (a Unit management tab, n): where usable items are bought: the potion, holy
+ * water and the mana potion. Each item shows its picture, its Defensive or Offensive tag, what it does, its price
+ * (holy water and the mana potion also cost a supply from the kingdom's supplies: reverence or
+ * magic crystals), how many are spare and how many your heroes carry, and a Buy button (greyed out,
  * with why, when you can't pay). A bought item waits in the item stash until you
  * give it to someone in the Barracks.
  *
@@ -9,9 +10,9 @@
  */
 import { LOCAL_PLAYER } from '../../core/actions'
 import { ITEMS } from '../../config/items'
-import { canAfford } from '../../economy/wallet'
+import { whyCantBuy } from '../../items/bazaar'
 import { itemCounts } from '../../items/inventory'
-import { ITEM_IDS, itemName, itemPrice, type ItemId } from '../../items/items'
+import { ITEM_IDS, itemName, itemPrice, itemSupplyText, type ItemId } from '../../items/items'
 import { itemArt } from '../art/art'
 import { ItemTagLabel } from '../shared/ItemTagLabel'
 import { MoneyText } from '../shared/MoneyText'
@@ -37,7 +38,8 @@ export const BazaarScreen = ({ game }: { game: Game }) => {
 /** One item for sale: its picture, name, what it does, price, how many you have, and a Buy button. */
 const ItemForSale = ({ item, game }: { item: ItemId; game: Game }) => {
   const price = itemPrice(item)
-  const affordable = canAfford(game.state, price)
+  const reason = whyCantBuy(game.state, item)
+  const supply = itemSupplyText(item)
   const { spare, carried } = itemCounts(game.state, item)
   const buy = () => game.send({ type: 'buyItem', item, player: LOCAL_PLAYER })
   return (
@@ -53,6 +55,7 @@ const ItemForSale = ({ item, game }: { item: ItemId; game: Game }) => {
           <p className="shop-detail">{ITEMS[item].blurb}. Using one doesn't end the hero's turn.</p>
           <p className="shop-detail">
             Price: <MoneyText amount={price} />
+            {supply && <> + {supply}</>}
           </p>
           <p className="shop-detail">
             Spare: <strong>{spare}</strong> · Carried by heroes: <strong>{carried}</strong>
@@ -60,10 +63,10 @@ const ItemForSale = ({ item, game }: { item: ItemId; game: Game }) => {
         </div>
       </div>
       <div className="slot-picker-action">
-        <button type="button" className="buy-button" onClick={buy} disabled={!affordable}>
+        <button type="button" className="buy-button" onClick={buy} disabled={reason !== null}>
           Buy
         </button>
-        <ReasonNote reason={affordable ? null : 'Not enough money'} />
+        <ReasonNote reason={reason} />
       </div>
     </li>
   )

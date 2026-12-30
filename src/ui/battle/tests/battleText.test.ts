@@ -49,6 +49,8 @@ describe('resultText', () => {
     expect(resultText({ unitId: 'a1', change: 'hit', amount: 5 })).toBe('-5')
     expect(resultText({ unitId: 'a1', change: 'heal', amount: 8 })).toBe('+8')
     expect(resultText({ unitId: 'a1', change: 'mp', amount: 3 })).toBe('-3 MP')
+    expect(resultText({ unitId: 'a1', change: 'mpUp', amount: 5 })).toBe('+5 MP')
+    expect(resultText({ unitId: 'a1', change: 'divinityUp', amount: 5 })).toBe('+5 Divinity')
     expect(resultText({ unitId: 'a1', change: 'shield', amount: 0 })).toBe('Barrier')
     expect(resultText({ unitId: 'a1', change: 'haste', amount: 0 })).toBe('Haste')
     expect(resultText({ unitId: 'a1', change: 'determination', amount: 0 })).toBe('Determination')

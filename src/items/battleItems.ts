@@ -1,6 +1,12 @@
 /**
- * Using items in battle. For now the only item is the potion (n): it heals
- * ITEMS.potion.heal HP (5) on the unit itself or someone right next to them (a range of 1).
+ * Using items in battle. Each item fills one of a unit's pools back up (see ItemPool in
+ * src/config/items.ts), on the unit itself or someone right next to them (a range of 1):
+ * - the potion heals 5 HP,
+ * - holy water restores 5 Divinity (what miracles cost),
+ * - the mana potion restores 5 MP (what spells cost).
+ * None of them goes past the unit's most, and an item only goes on someone who has that
+ * pool and is below its most: a hero with no faith has no Divinity, so holy water can't be
+ * used on them.
  *
  * - On your turn it's the action menu's Item choice (useItem). Using an item doesn't end
  *   the unit's go (n): they can still attack, cast or wait, and even take their walk back
@@ -9,23 +15,55 @@
  *   (enemyUsesPotion) on an ally in reach, or itself, down to AI_POTION_HP_SHARE of its HP,
  *   then goes on with its turn as usual.
  *
- * An item only goes on someone hurt and standing on the unit's own side, never on an enemy,
- * a cart or a door. Pure: no dice are needed. What's left in each hero's bag after the fight
+ * An item only goes on someone standing on the unit's own side, never on an enemy, a cart or a door. Pure: no dice are needed. What's left in each hero's bag after the fight
  * goes back to the hero (see afterBattle.ts).
  */
-import { AI_POTION_HP_SHARE, ITEMS } from '../config/items'
+import { AI_POTION_HP_SHARE, ITEMS, type ItemPool } from '../config/items'
 import { addLog, findUnit, replaceUnit, type Battle } from '../battle/battleState'
 import { isStructure } from '../battle/board/structures'
 import { distance } from '../battle/grid'
-import { isHurtButStanding, withHealing } from '../battle/hitPoints'
-import { withChangesScene } from '../battle/scenes/scenes'
+import { withHealing } from '../battle/hitPoints'
+import { withChangesScene, type SceneResult } from '../battle/scenes/scenes'
 import { readyAdventurer } from '../battle/turns/actingUnit'
 import type { BattleUnit } from '../battle/units'
-import { countOf, isItemId, ITEM_IDS, itemName, withOneLess, type ItemId } from './items'
+import { countOf, isItemId, ITEM_IDS, withOneLess, type ItemId } from './items'
 
-/** The words on the fight card and in the log, like "uses a potion". */
+/** The words on the fight card and in the log, like "uses a potion" or "uses holy water". */
 export const itemUseWords = (item: ItemId): string => {
-  return `uses a ${itemName(item).toLowerCase()}`
+  return ITEMS[item].useWords
+}
+
+/** The greyed-out note in the Item menu when an item has nobody to go on, like "Nobody hurt in reach". */
+export const noTargetReason = (item: ItemId): string => {
+  const pool = ITEMS[item].restores
+  return pool === 'hp' ? 'Nobody hurt in reach' : `Nobody low on ${POOL_LABELS[pool]} in reach`
+}
+
+// ---------------------------------------------------------------------------
+// The three pools an item can fill: HP, MP and Divinity
+// ---------------------------------------------------------------------------
+
+/** How each pool is written in the log and in menus. */
+const POOL_LABELS: Record<ItemPool, string> = { hp: 'HP', mp: 'MP', divinity: 'Divinity' }
+
+/** How much of a pool the unit has now, and the most it can hold. */
+const poolOf = (unit: BattleUnit, pool: ItemPool): { now: number; most: number } => {
+  if (pool === 'mp') return { now: unit.mp, most: unit.maxMp }
+  if (pool === 'divinity') return { now: unit.divinity, most: unit.maxDivinity }
+  return { now: unit.hp, most: unit.maxHp }
+}
+
+/** True when the unit has the pool at all (a most above 0) and it isn't full, so the item would do something. */
+const hasRoomIn = (unit: BattleUnit, pool: ItemPool): boolean => {
+  const { now, most } = poolOf(unit, pool)
+  return most > 0 && now < most
+}
+
+/** The unit with `amount` more of the pool, never past its most. */
+const withRestored = (unit: BattleUnit, pool: ItemPool, amount: number): BattleUnit => {
+  if (pool === 'hp') return withHealing(unit, amount)
+  const { now, most } = poolOf(unit, pool)
+  return { ...unit, [pool]: Math.min(most, now + amount) }
 }
 
 /**
@@ -37,16 +75,17 @@ export const itemUsedIn = (action: string): ItemId | null => {
   return ITEM_IDS.find((item) => itemUseWords(item) === action) ?? null
 }
 
-/** Who the unit could use the item on now: hurt and standing, on its side, within the item's reach (itself included). None without the item. */
+/** Who the unit could use the item on now: standing, on its side, below its most of the item's pool, within reach (itself included). None without the item. */
 export const itemTargets = (battle: Battle, unit: BattleUnit, item: ItemId): BattleUnit[] => {
   if (countOf(unit.items, item) <= 0 || unit.hp <= 0) return []
   return battle.units.filter((other) => isItemTarget(unit, other, item))
 }
 
-/** True if `other` is a hurt ally (not a cart or door), or the unit itself, within the item's range. */
+/** True if `other` is a standing ally (not a cart or door), or the unit itself, within the item's range and with room in its pool. */
 const isItemTarget = (unit: BattleUnit, other: BattleUnit, item: ItemId): boolean => {
   const inReach = distance(unit.tile, other.tile) <= ITEMS[item].range
-  return other.side === unit.side && !isStructure(other) && isHurtButStanding(other) && inReach
+  const standingAlly = other.side === unit.side && !isStructure(other) && other.hp > 0
+  return standingAlly && inReach && hasRoomIn(other, ITEMS[item].restores)
 }
 
 /**
@@ -79,15 +118,25 @@ const badlyHurtFirst = (targets: BattleUnit[]): BattleUnit[] => {
   return targets.filter((unit) => share(unit) <= AI_POTION_HP_SHARE).sort((a, b) => share(a) - share(b))
 }
 
-/** One item from the user to the target: the target heals, the user has one fewer, with a log line and a fight scene. */
+/** One item from the user to the target: the target's pool fills, the user has one fewer, with a log line and a fight scene. */
 const giveItem = (battle: Battle, userId: string, item: ItemId, targetId: string): Battle => {
+  const { restores: pool, amount } = ITEMS[item]
   const user = findUnit(battle, userId)!
   const lighter = replaceUnit(battle, { ...user, items: withOneLess(user.items ?? {}, item) })
   const target = findUnit(lighter, targetId)!
-  const healed = withHealing(target, ITEMS[item].heal)
-  const after = replaceUnit(lighter, healed)
-  const logged = addLog(after, `${useLine(user, target, item)} (+${healed.hp - target.hp} HP).`)
-  return withChangesScene(battle, logged, userId, itemUseWords(item), [], userId === targetId)
+  const filled = withRestored(target, pool, amount)
+  const gained = poolOf(filled, pool).now - poolOf(target, pool).now
+  const logged = addLog(replaceUnit(lighter, filled), `${useLine(user, target, item)} (+${gained} ${POOL_LABELS[pool]}).`)
+  return withChangesScene(battle, logged, userId, itemUseWords(item), poolResults(targetId, pool, gained), userId === targetId)
+}
+
+/**
+ * The fight card's result for an MP or Divinity item, named outright (the scene only spots HP
+ * changes by itself). None for a potion: its healing is spotted like any other.
+ */
+const poolResults = (targetId: string, pool: ItemPool, gained: number): SceneResult[] => {
+  if (pool === 'hp') return []
+  return [{ unitId: targetId, change: pool === 'mp' ? 'mpUp' : 'divinityUp', amount: gained }]
 }
 
 /** "Mira uses a potion on Bran", or "Mira uses a potion" when it's on themselves. */

@@ -170,4 +170,9 @@ describe('the Item submenu', () => {
     expect(subItems(testBattle([healthy]), healthy, 'item')).toMatchObject([{ label: 'Potion ×1', enabled: false, note: 'Nobody hurt in reach' }])
     expect(mainItems(testBattle([mage]), mage)[3]).toMatchObject({ enabled: false, note: 'Carries no items' })
   })
+
+  it('greys out holy water when nobody in reach has Divinity to fill (no faith), with why', () => {
+    const faithless = testUnit({ id: 'a1', items: { holyWater: 1 }, divinity: 0, maxDivinity: 0 })
+    expect(subItems(testBattle([faithless]), faithless, 'item')).toMatchObject([{ label: 'Holy water ×1', enabled: false, note: 'Nobody low on Divinity in reach' }])
+  })
 })

@@ -1,10 +1,10 @@
 /**
  * The items picker in the Barracks: opens when you click an adventurer's Items slot.
  *
- * One row per item (for now only the potion): its picture, its Defensive or Offensive tag, what it does, how many they
+ * One row per item (the potion, holy water and the mana potion): its picture, its Defensive or Offensive tag, what it does, how many they
  * carry and how many are spare, and two buttons:
  * - "Give one" hands them a spare one ("Buy and give" when none is spare: it buys one at
- *   the Bazaar's price first, greyed out with "Not enough money" when you can't pay),
+ *   the Bazaar's price first, greyed out with "Not enough money" or "Not enough reverence" when you can't pay),
  * - "Take one back" puts one of theirs back with the spare ones.
  * There's no limit on how many items one hero carries (n). While the hero is away (on a
  * quest, or at sea captaining a ship) both are greyed out with why.
@@ -15,7 +15,7 @@ import { LOCAL_PLAYER } from '../../core/actions'
 import { ITEMS } from '../../config/items'
 import type { Adventurer } from '../../heroes/adventurers'
 import { itemOffer, type ItemOffer } from '../../items/itemPicker'
-import { ITEM_IDS, itemName } from '../../items/items'
+import { ITEM_IDS, itemName, itemSupplyText } from '../../items/items'
 import { itemArt } from '../art/art'
 import { ItemTagLabel } from '../shared/ItemTagLabel'
 import { MoneyText } from '../shared/MoneyText'
@@ -71,6 +71,7 @@ const OfferRow = ({ offer, adventurer, game }: { offer: ItemOffer; adventurer: A
               <>
                 {' '}
                 · Price: <MoneyText amount={offer.price} />
+                {itemSupplyText(item) && <> + {itemSupplyText(item)}</>}
               </>
             )}
           </p>

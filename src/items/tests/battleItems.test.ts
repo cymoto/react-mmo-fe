@@ -7,9 +7,9 @@ import { AI_POTION_HP_SHARE, ITEMS } from '../../config/items'
 import { findUnit } from '../../battle/battleState'
 import { makeTestBattle } from '../../battle/tests/testBattle'
 import { makeTestUnit } from '../../battle/tests/testUnit'
-import { enemyUsesPotion, itemTargets, itemUsedIn, useItem } from '../battleItems'
+import { enemyUsesPotion, itemTargets, itemUsedIn, noTargetReason, useItem } from '../battleItems'
 
-const HEAL = ITEMS.potion.heal
+const HEAL = ITEMS.potion.amount
 
 // A hero with 2 potions, a hurt friend next to them, and an enemy far away.
 const hero = makeTestUnit({ id: 'a1', name: 'Mira', tile: { x: 2, y: 2 }, items: { potion: 2 } })
@@ -72,6 +72,53 @@ describe('useItem', () => {
     expect(useItem(acted, 'a1', 'potion', 'a2')).toBe(acted)
     const pirate = makeTestBattle([hero, { ...enemy, tile: { x: 3, y: 3 }, items: { potion: 1 }, hp: 2 }])
     expect(useItem(pirate, 'e1', 'potion', 'e1')).toBe(pirate)
+  })
+})
+
+describe('holy water and the mana potion', () => {
+  // A priest low on Divinity and a mage low on MP next to the hero, who carries one of each.
+  const carrier = { ...hero, items: { holyWater: 2, manaPotion: 2 } }
+  const priest = makeTestUnit({ id: 'a2', name: 'Bran', tile: { x: 3, y: 2 }, divinity: 1, maxDivinity: 10, mp: 0, maxMp: 0 })
+  const mage = makeTestUnit({ id: 'a3', name: 'Ena', tile: { x: 2, y: 3 }, mp: 2, maxMp: 10, divinity: 0, maxDivinity: 0 })
+  const battle = makeTestBattle([{ ...carrier, mp: 10, maxMp: 10, divinity: 10, maxDivinity: 10 }, priest, mage, enemy])
+
+  it('holy water restores 5 Divinity (n), never past the most, with a fight scene', () => {
+    expect(ITEMS.holyWater.amount).toBe(5)
+    const after = useItem(battle, 'a1', 'holyWater', 'a2')
+    expect(findUnit(after, 'a2')!.divinity).toBe(6)
+    expect(findUnit(after, 'a1')!.items).toEqual({ holyWater: 1, manaPotion: 2 })
+    expect(after.scenes.at(-1)).toMatchObject({ actorId: 'a1', action: 'uses holy water', results: [{ unitId: 'a2', change: 'divinityUp', amount: 5 }] })
+    expect(after.log.at(-1)).toBe('Mira uses holy water on Bran (+5 Divinity).')
+    const nearlyFull = makeTestBattle([carrier, { ...priest, divinity: 8 }, enemy])
+    expect(findUnit(useItem(nearlyFull, 'a1', 'holyWater', 'a2'), 'a2')!.divinity).toBe(10)
+  })
+
+  it('the mana potion restores 5 MP (n), never past the most, with a fight scene', () => {
+    expect(ITEMS.manaPotion.amount).toBe(5)
+    const after = useItem(battle, 'a1', 'manaPotion', 'a3')
+    expect(findUnit(after, 'a3')!.mp).toBe(7)
+    expect(after.scenes.at(-1)).toMatchObject({ action: 'uses a mana potion', results: [{ unitId: 'a3', change: 'mpUp', amount: 5 }] })
+    expect(after.log.at(-1)).toBe('Mira uses a mana potion on Ena (+5 MP).')
+    const nearlyFull = makeTestBattle([carrier, { ...mage, mp: 9 }, enemy])
+    expect(findUnit(useItem(nearlyFull, 'a1', 'manaPotion', 'a3'), 'a3')!.mp).toBe(10)
+  })
+
+  it('only goes on someone with that pool who is below its most: no Divinity (no faith) or no MP (no magic) can’t be picked', () => {
+    expect(itemTargets(battle, findUnit(battle, 'a1')!, 'holyWater').map((unit) => unit.id)).toEqual(['a2'])
+    expect(itemTargets(battle, findUnit(battle, 'a1')!, 'manaPotion').map((unit) => unit.id)).toEqual(['a3'])
+    expect(useItem(battle, 'a1', 'holyWater', 'a3')).toBe(battle)
+    expect(useItem(battle, 'a1', 'manaPotion', 'a2')).toBe(battle)
+  })
+
+  it('reads back which item a scene used, so its picture shows over the one using it', () => {
+    expect(itemUsedIn('uses holy water')).toBe('holyWater')
+    expect(itemUsedIn('uses a mana potion')).toBe('manaPotion')
+  })
+
+  it('says why an item has nobody to go on', () => {
+    expect(noTargetReason('potion')).toBe('Nobody hurt in reach')
+    expect(noTargetReason('holyWater')).toBe('Nobody low on Divinity in reach')
+    expect(noTargetReason('manaPotion')).toBe('Nobody low on MP in reach')
   })
 })
 

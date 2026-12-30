@@ -4,15 +4,15 @@
  * Clicking a hero's Items slot opens a list of every item. For each one it shows how many
  * the hero carries and how many are spare, with two buttons:
  * - "Give one": hands them one from the item stash. With none spare it's "Buy and give"
- *   instead (buy one at the Bazaar's price, then hand it over), greyed out without the money.
+ *   instead (buy one at the Bazaar's price, then hand it over), greyed out without the money (or the supply it also costs, like reverence for holy water).
  * - "Take one back": puts one of theirs back in the item stash, greyed out when they carry none.
  * Both are greyed out while the hero is away (see whyCantChangeItems in inventory.ts).
  * The real checks happen again in the rules (bazaar.ts and inventory.ts).
  */
 import type { GameState } from '../core/gameState'
 import type { Money } from '../economy/money'
-import { canAfford } from '../economy/wallet'
 import type { Adventurer } from '../heroes/adventurers'
+import { whyCantBuy } from './bazaar'
 import { carryingCount, whyCantChangeItems } from './inventory'
 import { countOf, itemPrice, type ItemId } from './items'
 
@@ -40,6 +40,6 @@ export const itemOffer = (state: GameState, hero: Adventurer, item: ItemId): Ite
   const carrying = carryingCount(hero, item)
   const give = spare > 0 ? 'give' : 'buyAndGive'
   const price = itemPrice(item)
-  const broke = give === 'buyAndGive' && !canAfford(state, price) ? 'Not enough money' : null
+  const broke = give === 'buyAndGive' ? whyCantBuy(state, item) : null
   return { item, carrying, spare, give, price, giveReason: away ?? broke, takeReason: away ?? (carrying > 0 ? null : 'Carries none') }
 }

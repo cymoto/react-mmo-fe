@@ -88,7 +88,7 @@ const affectedTiles = (battle: Battle, scene: FightScene): Tile[] => {
 }
 
 /** The changes that help rather than hurt: a scene made only of these previews green. */
-const HELP: ReadonlySet<SceneResult['change']> = new Set(['heal', 'shield', 'haste', 'determination'])
+const HELP: ReadonlySet<SceneResult['change']> = new Set(['heal', 'shield', 'haste', 'determination', 'mpUp', 'divinityUp'])
 
 /** True when everyone the scene affected (apart from the one acting) was helped. */
 const isHelp = (scene: FightScene): boolean => {

@@ -7,12 +7,14 @@
  *   Potion ×2 → yourself
  *   Potion ×2 → Bran
  *
- * An item with nobody hurt in reach gets one greyed-out line. Using an item doesn't
+ * An item with nobody in reach it would help gets one greyed-out line, with why ("Nobody hurt in
+ * reach" for a potion, "Nobody low on Divinity in reach" for holy water: a hero with no faith
+ * has no Divinity to fill, and one with no magic no MP). Using an item doesn't
  * end the unit's go (see src/items/battleItems.ts), so the popup stays up after it.
  */
 import type { Battle } from '../../../battle/battleState'
 import type { BattleUnit } from '../../../battle/units'
-import { itemTargets } from '../../../items/battleItems'
+import { itemTargets, noTargetReason } from '../../../items/battleItems'
 import { bagLines, itemName, type BagLine } from '../../../items/items'
 import type { MenuItem } from './actionPopup'
 
@@ -27,12 +29,12 @@ export const itemSubItems = (battle: Battle, unit: BattleUnit): MenuItem[] => {
   return bagLines(unit.items).flatMap((line) => linesForItem(battle, unit, line))
 }
 
-/** One item's lines: "Potion ×2 → Bran" for everyone in reach, or a greyed-out "Potion ×2" when nobody hurt is in reach. */
+/** One item's lines: "Potion ×2 → Bran" for everyone in reach, or a greyed-out "Potion ×2" when nobody in reach would be helped. */
 const linesForItem = (battle: Battle, unit: BattleUnit, line: BagLine): MenuItem[] => {
   const name = `${itemName(line.item)} ×${line.count}`
   const targets = itemTargets(battle, unit, line.item)
   // A greyed-out line is never picked, so its choice is only a stand-in.
-  if (targets.length === 0) return [{ id: line.item, label: name, enabled: false, note: 'Nobody hurt in reach', choice: { kind: 'wait' } }]
+  if (targets.length === 0) return [{ id: line.item, label: name, enabled: false, note: noTargetReason(line.item), choice: { kind: 'wait' } }]
   return targets.map((target) => ({
     id: `${line.item}:${target.id}`,
     label: `${name} → ${target.id === unit.id ? 'yourself' : target.name}`,

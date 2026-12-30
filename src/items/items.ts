@@ -9,10 +9,13 @@
  * - what each hero carries (Adventurer.items), with no limit on how many (n),
  * - what a unit carries in battle (BattleUnit.items).
  *
- * The numbers (prices, how much a potion heals) live in src/config/items.ts.
+ * The items are the potion (heals HP), holy water (restores Divinity, for miracles) and the
+ * mana potion (restores MP, for spells). The numbers (prices, how much each gives back)
+ * live in src/config/items.ts.
  */
-import { ITEMS, type ItemTag } from '../config/items'
+import { ITEMS, type ItemConfig, type ItemTag } from '../config/items'
 import { moneyOf, type Money } from '../economy/money'
+import { RESOURCE_LABELS } from '../map/resources'
 
 /** An item's id, like 'potion' (one of the keys of ITEMS). */
 export type ItemId = keyof typeof ITEMS
@@ -39,6 +42,14 @@ export const isItemId = (text: unknown): text is ItemId => {
   return typeof text === 'string' && Object.hasOwn(ITEMS, text)
 }
 
+/**
+ * Everything the config says about the item, as the general ItemConfig shape. (ITEMS itself
+ * keeps each item's exact values, so reading a field like supplyPrice through this is simpler.)
+ */
+export const itemConfig = (item: ItemId): ItemConfig => {
+  return ITEMS[item]
+}
+
 /** The item's name players read, like "Potion". */
 export const itemName = (item: ItemId): string => {
   return ITEMS[item].name
@@ -63,6 +74,17 @@ export const itemRangeColour = (tag: ItemTag): 'green' | 'red' => {
 export const itemPrice = (item: ItemId): Money => {
   const { count, tier } = ITEMS[item].price
   return moneyOf(count, tier)
+}
+
+/** The supply the item also costs from the kingdom's supplies, like 10 reverence for holy water, or null when it costs only money. */
+export const itemSupplyPrice = (item: ItemId): ItemConfig['supplyPrice'] => {
+  return itemConfig(item).supplyPrice
+}
+
+/** The supply price in words, like "10 reverence", or null when the item costs only money. The Bazaar and the Barracks show it beside the money. */
+export const itemSupplyText = (item: ItemId): string | null => {
+  const supply = itemSupplyPrice(item)
+  return supply ? `${supply.count} ${RESOURCE_LABELS[supply.kind].toLowerCase()}` : null
 }
 
 // ---------------------------------------------------------------------------

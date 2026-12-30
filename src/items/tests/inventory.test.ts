@@ -9,6 +9,8 @@ import { firstAdventurer, gameWithAdventurer, testAction } from '../../heroes/te
 import type { Adventurer } from '../../heroes/adventurers'
 import { itemPrice, type ItemBag } from '../items'
 import { carryingCount, itemCounts, whyCantChangeItems } from '../inventory'
+import { whyCantBuy } from '../bazaar'
+import { moneyOf } from '../../economy/money'
 
 const buy = (item: string) => testAction('buyItem', { item })
 const give = (item: string) => testAction('giveItem', { item })
@@ -31,6 +33,38 @@ describe('buyItem', () => {
     expect(applyAction(poor, buy('potion'))).toBe(poor)
     const rich = gameWith({}, {}, itemPrice('potion'))
     expect(applyAction(rich, buy('elixir'))).toBe(rich)
+  })
+})
+
+describe('buying an item that also costs a supply', () => {
+  /** A game with 1 gold and these kingdom supplies. */
+  const withSupplies = (reverence: number, crystals: number): GameState => {
+    const game = gameWith({}, {}, moneyOf(1, 'gold'))
+    return { ...game, map: { ...game.map, supplies: { ...game.map.supplies, reverence, crystals } } }
+  }
+
+  it('holy water takes 1 gold and 10 reverence from the kingdom’s supplies (n)', () => {
+    const after = applyAction(withSupplies(12, 0), buy('holyWater'))
+    expect(after.copper).toBe(0n)
+    expect(after.map.supplies.reverence).toBe(2)
+    expect(after.itemStash).toEqual({ holyWater: 1 })
+  })
+
+  it('a mana potion takes 1 gold and 10 magic crystals (n)', () => {
+    const after = applyAction(withSupplies(0, 10), buy('manaPotion'))
+    expect(after.copper).toBe(0n)
+    expect(after.map.supplies.crystals).toBe(0)
+    expect(after.itemStash).toEqual({ manaPotion: 1 })
+  })
+
+  it('does nothing without enough of the supply, and says why', () => {
+    const short = withSupplies(9, 9)
+    expect(applyAction(short, buy('holyWater'))).toBe(short)
+    expect(applyAction(short, buy('manaPotion'))).toBe(short)
+    expect(whyCantBuy(short, 'holyWater')).toBe('Not enough reverence')
+    expect(whyCantBuy(short, 'manaPotion')).toBe('Not enough magic crystals')
+    expect(whyCantBuy(short, 'potion')).toBeNull()
+    expect(whyCantBuy(gameWith(), 'holyWater')).toBe('Not enough money')
   })
 })
 

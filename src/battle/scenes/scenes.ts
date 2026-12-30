@@ -22,7 +22,8 @@ export type Terrain = 'plains' | 'mountain' | 'lake' | 'forest' | 'deck'
 /** What happened to one unit in a scene. `amount` is the HP (or MP) it lost or gained; 0 for a dodge or a shield. */
 export interface SceneResult {
   unitId: string
-  change: 'hit' | 'dodge' | 'heal' | 'shield' | 'haste' | 'determination' | 'mp'
+  /** 'mp' is MP lost; 'mpUp' and 'divinityUp' are MP and Divinity given back (a mana potion, holy water). */
+  change: 'hit' | 'dodge' | 'heal' | 'shield' | 'haste' | 'determination' | 'mp' | 'mpUp' | 'divinityUp'
   amount: number
 }
 

@@ -26,6 +26,11 @@ describe('itemOffer', () => {
     expect(itemOffer(rich, firstAdventurer(rich), 'potion')).toMatchObject({ give: 'buyAndGive', giveReason: null })
   })
 
+  it('greys out Buy and give without the supply an item also costs', () => {
+    const rich = gameWithAdventurer({}, { copper: itemPrice('holyWater') })
+    expect(itemOffer(rich, firstAdventurer(rich), 'holyWater')).toMatchObject({ give: 'buyAndGive', giveReason: 'Not enough reverence' })
+  })
+
   it('greys both out while the hero is away', () => {
     const base = gameWithAdventurer({ items: { potion: 1 } }, { itemStash: { potion: 1 } })
     const away = { ...base, activeQuest: { party: ['a1'] } } as unknown as GameState
