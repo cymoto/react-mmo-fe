@@ -1,6 +1,6 @@
 /**
  * The Info tab: the attributes, every weapon, armor, spell, miracle, garrison troop, enemy kind,
- * boss and quest event, with its picture and what it does. The text comes from src/info/encyclopedia.ts,
+ * boss and (for admins only) quest event, with its picture and what it does. The text comes from src/info/encyclopedia.ts,
  * which reads the config files, so it always matches the game.
  *
  * It has four pages, picked with the tabs at the top: the encyclopedia,
@@ -27,7 +27,7 @@ import { InfoGroups } from './InfoGroups'
 const INFO_PAGES = ['Encyclopedia', 'Animations', 'Hero looks', 'Battle playground'] as const
 type InfoPage = (typeof INFO_PAGES)[number]
 
-/** `game` is only for the battle playground, whose practice battle uses the battle screen. */
+/** `game` is for the battle playground, whose practice battle uses the battle screen, and to know if this is an admin (only admins see the quest events). */
 export const InfoScreen = ({ game }: { game: Game }) => {
   // Which page is open. useState keeps it while the tab is open; leaving the tab resets it.
   const [page, setPage] = useState<InfoPage>('Encyclopedia')
@@ -37,7 +37,7 @@ export const InfoScreen = ({ game }: { game: Game }) => {
       <InfoPageTabs current={page} onPick={setPage} />
       {/* The open page, joined to its tab above. aria-labelledby names it after that tab. */}
       <div className="info-tab-panel" role="tabpanel" id={INFO_PANEL_ID} aria-labelledby={tabId(page)}>
-        {page === 'Encyclopedia' && <EncyclopediaPage />}
+        {page === 'Encyclopedia' && <EncyclopediaPage isAdmin={game.cloud.account.isAdmin} />}
         {page === 'Animations' && <AnimationsPage />}
         {page === 'Hero looks' && <HeroLooksPage />}
         {page === 'Battle playground' && <BattlePlayground game={game} />}
@@ -106,9 +106,9 @@ const InfoPageTabs = ({ current, onPick }: { current: InfoPage; onPick: (page: I
   )
 }
 
-/** Every section of the encyclopedia, with jump links to each one. */
-const EncyclopediaPage = () => {
-  const sections = infoSections()
+/** Every section of the encyclopedia, with jump links to each one. The quest events are there for admins only. */
+const EncyclopediaPage = ({ isAdmin }: { isAdmin: boolean }) => {
+  const sections = infoSections({ isAdmin })
   return (
     <>
       {/* Links that jump down the page to each section. */}

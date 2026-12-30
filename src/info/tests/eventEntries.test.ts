@@ -6,9 +6,43 @@ const event = (id: string) => STORY.events.find((each) => each.id === id)!
 const facts = (id: string) => eventEntry(event(id)).facts
 
 describe('event entries', () => {
-  it('lists every quest event once, across the groups', () => {
-    const ids = eventGroups().flatMap((group) => group.entries.map((entry) => entry.id))
-    for (const each of STORY.events) expect(ids.filter((id) => id === `event-${each.id}`)).toHaveLength(1)
+  const eventCards = () => eventGroups().flatMap((group) => group.entries.filter((entry) => entry.id.startsWith('event-')))
+
+  it('lists every quest scene once: look-alike twins (same twin group) share one entry', () => {
+    const scenes = new Set(STORY.events.map((each) => each.twin ?? each.id))
+    expect(eventCards()).toHaveLength(scenes.size)
+  })
+
+  it('never lists two entries with the same name', () => {
+    const names = eventCards().map((entry) => entry.name)
+    expect(new Set(names).size).toBe(names.length)
+  })
+
+  it('shows both versions of a twin scene, each with its own outcomes', () => {
+    const shrine = eventCards().filter((entry) => entry.name === 'Wayside shrine')
+    expect(shrine).toHaveLength(1)
+    const text = shrine[0].facts.join('\n')
+    expect(text).toContain('2 versions that look the same')
+    expect(text).toContain('Version 1 of 2')
+    expect(text).toContain('Version 2 of 2')
+    // The good shrine heals; the dark one makes the boss stronger.
+    expect(text).toContain('Choice: Pray and leave an offering: everyone heals 15 HP')
+    expect(text).toContain('Choice: Pray and leave an offering: the boss has +10% HP')
+  })
+
+  it('knows every effect and check the events use (none shows as unknown)', () => {
+    const text = eventGroups().flatMap((group) => group.entries.flatMap((entry) => entry.facts)).join('\n')
+    expect(text).not.toContain('an effect "')
+    expect(text).not.toMatch(/hidden check/)
+  })
+
+  it('says what a shared choice does', () => {
+    const leave = sharedChoiceEntry(STORY.rules.find((rule) => rule.id === 'leave_it')!)
+    expect(leave.facts).toContain('Does: no effect')
+  })
+
+  it('says what each choice does, in plain words', () => {
+    expect(facts('shrine')).toContain('Choice: Bless the shrine (needs Faith 5): everyone heals 10 HP; the party starts the next battle shielded (half damage on the first enemy turn)')
   })
 
   it('groups events by the minion family they are about, with the any-villain events first and the shared choices last', () => {
@@ -49,8 +83,8 @@ describe('event entries', () => {
   })
 
   it('lists each choice with what it needs', () => {
-    expect(facts('shrine')).toContain('Choice: Pray and leave an offering')
-    expect(facts('shrine')).toContain('Choice: Bless the shrine (needs Faith 5)')
+    expect(facts('shrine').some((fact) => fact.startsWith('Choice: Pray and leave an offering:'))).toBe(true)
+    expect(facts('shrine').some((fact) => fact.startsWith('Choice: Bless the shrine (needs Faith 5):'))).toBe(true)
   })
 
   it('says when an event only comes up after an earlier one', () => {
