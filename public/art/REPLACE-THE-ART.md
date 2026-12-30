@@ -349,7 +349,7 @@ pistol in each hand. She has **two pictures**, and you can redo either one.
 | The game's file | `public/art/portraits/noelani.png` |
 | Drop yours at | `public/art/portraits/custom/noelani.png` (the `custom` folder is already there) |
 | Start from | `public/art/portraits/templates/noelani.png` (her current portrait faint underneath), or the blank `public/art/portraits/templates/portrait-template.png` |
-| Size | **96 x 128** pixels (the game shows it 2x bigger, 192 x 256, with hard pixel edges) |
+| Size | **96 x 128** pixels (the game shows it bigger, 200 pixels tall, with hard pixel edges) |
 | Type | PNG, 8-bit RGBA, see-through background |
 | Frames | **one** picture, no animation |
 | Faces | **right**. Don't draw a left-facing one: when she talks from the right side of the screen the game flips it by itself, so she always looks in toward the middle. |

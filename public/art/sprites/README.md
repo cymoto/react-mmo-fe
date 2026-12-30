@@ -444,7 +444,7 @@ drawing script too (`scripts/sprites/effects/<name>.mjs`, `frames`), run
   portrait is drawn by `scripts/draw-portrait-art.mjs` from `scripts/portraits/<id>.mjs` (rules, the custom
   check and the templates in `scripts/portraits/portraitRules.mjs`); `draw-sprite-sheets.mjs` runs it at the
   end. In the game, `src/sprites/dialoguePortraits.ts` picks the file and whether to mirror it, and
-  `src/ui/shared/DialoguePortrait.tsx` shows it.
+  `src/ui/uniqueHeroes/DialoguePortrait.tsx` shows it.
 - Gear tiers: each weapon and armor file's `draw(canvas, pose, row, options)` takes `options.tier`
   (Copper when left out) and colors only its own metal tips, edges, trim and gems for that tier, with the
   helpers in `scripts/sprites/tierParts.mjs` (cloth armor uses `scripts/sprites/armor/parts/tierLook.mjs`;

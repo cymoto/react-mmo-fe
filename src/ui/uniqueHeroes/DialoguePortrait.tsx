@@ -5,6 +5,7 @@
  * round hero portrait stands in, so the box never shows a broken image.
  */
 import { useState } from 'react'
+import { isPortraitMirrored } from '../../sprites/dialoguePortraits'
 import type { PortraitSide } from '../../uniqueHeroes/quests/questTypes'
 import { HeroPortrait } from '../shared/HeroPortrait'
 import type { SpeakerPortrait } from './speakers'
@@ -16,7 +17,7 @@ export const DialoguePortrait = ({ portrait, name, side }: { portrait: NonNullab
   if (broken) return portrait.hero ? <RoundPortrait adventurer={portrait.hero} /> : null
   return (
     <img
-      className={side === 'right' ? 'dialogue-portrait dialogue-portrait-mirrored' : 'dialogue-portrait'}
+      className={isPortraitMirrored(side) ? 'dialogue-portrait dialogue-portrait-mirrored' : 'dialogue-portrait'}
       src={portrait.src}
       alt={`${name}'s portrait`}
       onError={() => setBroken(true)}

@@ -33,11 +33,25 @@ const playOneAdventurer = (state: GameState): GameState => {
   const tiles = [...moveTargets(battle, unit).values()].map((path) => path[path.length - 1])
   for (const tile of tiles) {
     const enemy = enemies.find((e) => distance(tile, e.tile) <= unit.attackRange)
-    if (enemy) return send(walk(state, send, unit.id, unit.tile, tile), { type: 'attackUnit', unit: unit.id, target: enemy.id })
+    if (enemy) return endIfStillGoing(send(walk(state, send, unit.id, unit.tile, tile), { type: 'attackUnit', unit: unit.id, target: enemy.id }), send, unit.id)
   }
   const nearest = (tile: Tile) => Math.min(...enemies.map((e) => distance(tile, e.tile)))
   const closest = tiles.reduce((best, tile) => (nearest(tile) < nearest(best) ? tile : best))
   return send(walk(state, send, unit.id, unit.tile, closest), { type: 'waitUnit', unit: unit.id })
+}
+
+/**
+ * A unique hero like Noelani keeps her go after a shot (her second shot and her Dash): this test
+ * player just ends it with Wait once she's hit.
+ */
+const endIfStillGoing = (
+  state: GameState,
+  send: (state: GameState, action: Record<string, unknown>) => GameState,
+  unit: string,
+): GameState => {
+  const battle = state.activeQuest?.battle
+  const stillGoing = battle?.result === 'fighting' && !battle.parry && battle.units.some((u) => u.id === unit && u.uniqueHeroId && u.hp > 0 && !u.acted)
+  return stillGoing ? send(state, { type: 'waitUnit', unit }) : state
 }
 
 const walk = (

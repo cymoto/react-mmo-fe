@@ -3,6 +3,7 @@
  * their name, their portrait and which side it stands on (see DialogueLine in
  * uniqueHeroes/quests/questTypes.ts for who can speak).
  */
+import { dialoguePortraitUrl } from '../art/portraits'
 import { UNIQUE_HEROES, type UniqueHeroId } from '../../config/uniqueHeroes'
 import type { GameState } from '../../core/gameState'
 import { findAdventurer, type Adventurer } from '../../heroes/adventurers'
@@ -24,10 +25,12 @@ export interface Speaker {
 
 /**
  * A unique hero's big dialogue portrait (drawn by the sprite scripts, see public/art/REPLACE-THE-ART.md).
- * It faces right, toward the text, as it stands on the left; on the right the screen mirrors it.
+ * It faces right, toward the text, as it stands on the left; on the right the screen mirrors it
+ * (see src/sprites/dialoguePortraits.ts).
  */
 export const uniqueHeroPortraitSrc = (heroId: UniqueHeroId): string => {
-  return `/art/portraits/${heroId}.png`
+  // A hand-drawn picture in public/art/portraits/custom/ wins over the drawn one.
+  return dialoguePortraitUrl(heroId)
 }
 
 /** Who says this line, from the quest's cast: the narrator, you, a unique hero, or someone else. */
