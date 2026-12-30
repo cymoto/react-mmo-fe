@@ -1,0 +1,228 @@
+/*
+ * The Info tab's Previews page (PreviewsPage.tsx) and its first preview, the new game book
+ * (NewGameBookPreview.tsx). Around the book the page keeps the game's black and teal; the book
+ * itself is brown leather boards with parchment pages.
+ *
+ * How the book is built:
+ * - .book is as wide as the open book. While closed it slides a quarter of its width left, so
+ *   the cover (which sits over the right half) is in the middle.
+ * - .book-spread is the open book: the leather back board with two parchment pages on it.
+ *   It hides while the book is closed.
+ * - .book-cover is the front board. It turns round its left edge (the spine) by -180 degrees, so
+ *   it swings over to the left like a real cover. `perspective` on .book makes that look 3D:
+ *   the near edge grows as it comes toward you. Its front and back are two faces with
+ *   backface-visibility: hidden, so you see the title on one side and the inside board on the other.
+ *   Once open it drops behind the spread (z-index), so the left page's words show on top.
+ * - .book-leaf is a blank page that turns over once each time you turn a page.
+ */
+
+.previews-page { display: flex; flex-direction: column; }
+
+/* The black and teal space around the book. Focusable, so the arrow keys reach it. */
+.book-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 30px 12px 20px;
+  background: radial-gradient(ellipse at center, rgba(20, 184, 166, 0.12), transparent 70%), var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.book-stage:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+/* How long the cover takes to swing, and a page to turn. */
+.book { --cover-swing: 1.2s; --leaf-turn: 0.6s; }
+
+.book {
+  position: relative;
+  width: min(900px, 100%);
+  aspect-ratio: 900 / 580;
+  /* How far away you sit from the book: smaller numbers make the 3D swing stronger. */
+  perspective: 2200px;
+  transform: translateX(-25%);
+  transition: transform var(--cover-swing) ease-in-out;
+}
+.book-open { transform: none; }
+
+/* The open book: the leather back board, with the two pages side by side on it. */
+.book-spread {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  padding: 14px;
+  background: linear-gradient(90deg, #4a2815, #6b3a1e 48%, #3a1f10 50%, #6b3a1e 52%, #4a2815);
+  border-radius: 10px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+  /* Hidden while closed. When the book closes, it waits until the cover is shut before hiding. */
+  visibility: hidden;
+  transition: visibility 0s var(--cover-swing);
+}
+.book-open .book-spread { visibility: visible; transition: none; }
+
+/* The two pages, side by side. */
+.book-spread-pages { flex: 1; display: grid; grid-template-columns: 1fr 1fr; }
+
+/* The names spread's form lays its two pages out as if it weren't there. */
+.book-names { display: contents; }
+
+/* A parchment page. The inner edge (by the spine) is darker, like paper curving into the binding. */
+.book-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 34px 40px 40px;
+  background: #efe0bd;
+  color: #3b2a17;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 17px;
+  line-height: 1.55;
+}
+.book-page:first-child { background: linear-gradient(90deg, #efe0bd 82%, #d6c094); border-radius: 4px 0 0 4px; }
+.book-page:last-child { background: linear-gradient(270deg, #efe0bd 82%, #d6c094); border-radius: 0 4px 4px 0; }
+.book-page-text p { margin: 0 0 14px; }
+/* A big first letter on each story page, like an old book. */
+.book-page-text > p:first-child::first-letter { float: left; font-size: 2.6em; line-height: 0.9; padding: 4px 6px 0 0; color: #7a2e12; }
+.book-page-number { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 13px; color: #8a7350; }
+
+/* The front board: dark leather with a gold frame and the title. */
+.book-cover {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 50%;
+  z-index: 3;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  /* Closing: swing back at once. (Opening has its own transition below.) */
+  transition: transform var(--cover-swing) ease-in-out, z-index 0s;
+}
+.book-open .book-cover {
+  transform: rotateY(-180deg);
+  z-index: 0;
+  /* Opening: swing, then drop behind the spread once the swing is over. */
+  transition: transform var(--cover-swing) ease-in-out, z-index 0s var(--cover-swing);
+}
+.book-cover-front,
+.book-cover-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px 10px 10px 4px;
+  backface-visibility: hidden;
+}
+.book-cover-front {
+  display: flex;
+  padding: 26px;
+  background: radial-gradient(ellipse at 40% 35%, #7a4424, #4a2613 75%);
+  box-shadow: inset 8px 0 12px rgba(0, 0, 0, 0.5), 0 18px 40px rgba(0, 0, 0, 0.7);
+}
+/* The back face is turned round already, so it faces you once the cover has swung open. */
+.book-cover-back { transform: rotateY(180deg); background: #3a1f10; }
+.book-cover-frame {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  border: 3px double #c9a24a;
+  border-radius: 6px;
+  text-align: center;
+}
+.book-title { margin: 0 20px; color: #e9c46a; font-family: Georgia, serif; font-size: clamp(22px, 3.6vw, 38px); letter-spacing: 0.04em; text-shadow: 0 2px 0 #2a1408; }
+.book-subtitle { margin: 0 30px; color: #d8b56a; font-family: Georgia, serif; font-style: italic; font-size: 15px; }
+
+/* The blank leaf that turns over on each page turn. It sits over one page and turns on the spine. */
+.book-leaf {
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  width: calc(50% - 14px);
+  z-index: 2;
+  background: #e8d6ae;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+  animation-duration: var(--leaf-turn);
+  animation-timing-function: ease-in-out;
+  /* Keep the last frame (gone) once the turn is over. */
+  animation-fill-mode: forwards;
+}
+/* Next: the right page lifts and lands on the left. */
+.book-leaf-next { left: 50%; transform-origin: left center; animation-name: book-leaf-next; }
+/* Back: the left page lifts and lands on the right. */
+.book-leaf-back { right: 50%; transform-origin: right center; animation-name: book-leaf-back; }
+@keyframes book-leaf-next {
+  from { transform: rotateY(0deg); opacity: 1; }
+  90% { opacity: 1; }
+  to { transform: rotateY(-180deg); opacity: 0; }
+}
+@keyframes book-leaf-back {
+  from { transform: rotateY(0deg); opacity: 1; }
+  90% { opacity: 1; }
+  to { transform: rotateY(180deg); opacity: 0; }
+}
+
+/* A name written in the book: a ruled line with ink-coloured "handwriting" on it. */
+.book-name { display: flex; flex-direction: column; margin: 6px 0 18px; }
+.book-name-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #8a7350; }
+.book-ink {
+  padding: 2px 4px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid #8a7350;
+  color: #1d2a5c;
+  /* Handwriting fonts most computers have; plain cursive otherwise. */
+  font-family: 'Segoe Script', 'Bradley Hand', 'Brush Script MT', 'Snell Roundhand', cursive;
+  font-size: 28px;
+}
+.book-ink::placeholder { color: rgba(59, 42, 23, 0.3); }
+.book-ink:focus { outline: none; border-bottom-color: #7a2e12; background: rgba(122, 46, 18, 0.06); }
+
+/* Begin: a wax-seal red button on the page. */
+.book-begin {
+  align-self: center;
+  margin-top: auto;
+  margin-bottom: 10px;
+  padding: 8px 30px;
+  background: #8b1e1e;
+  border: 2px solid #5a1010;
+  border-radius: 20px;
+  color: #f6e7c8;
+  font-family: Georgia, serif;
+  font-size: 18px;
+  cursor: pointer;
+}
+.book-begin:hover:not(:disabled) { background: #a52626; }
+.book-begin:disabled { opacity: 0.45; cursor: not-allowed; }
+.book-begin:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+
+.book-controls { justify-content: center; }
+.book-begun { margin: 0; color: var(--teal); }
+
+/* On a narrow phone screen the text shrinks so both pages still fit. */
+@media (max-width: 800px) {
+  .book { aspect-ratio: auto; height: 520px; }
+  .book-page { padding: 18px 16px 30px; font-size: 13px; }
+  .book-ink { font-size: 20px; }
+}
+
+/*
+ * Reduce motion (a setting in the computer or phone): no swing and no turning leaf. The cover
+ * just fades away, the book doesn't slide, and each new spread fades in.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .book,
+  .book-open { transition: none; }
+  /* Closing: show the cover at once and fade it in. Opening: fade it out, then hide it so it can't be clicked. */
+  .book-cover { transform: none; opacity: 1; transition: opacity 0.4s, visibility 0s; }
+  .book-open .book-cover { transform: none; opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
+  .book-leaf { display: none; }
+  .book-open .book-spread-pages { animation: book-fade-in 0.4s; }
+}
+@keyframes book-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

@@ -106,7 +106,7 @@ const CurrentScreen = ({ screen, game, onPick }: { screen: ScreenName; game: Gam
     case 'Mail':
       return <MailScreen game={game} onOpenMap={() => onPick('Map')} />
     case 'Info':
-      return <InfoScreen game={game} />
+      return <InfoScreen game={game} isAdmin={game.cloud.account.isAdmin} />
     case 'Settings':
       return <SettingsScreen game={game} />
     case 'Admin':
