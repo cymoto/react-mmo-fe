@@ -115,6 +115,11 @@ export const MAX_SHIPS_PER_SIDE = 4
 export const MAX_RIFLEMEN = 12
 export const MAX_CREW = 16
 /**
+ * How many wall cannons line the beach wall in the playground's naval raid. n: "just default to have
+ * max cannons", so it's the most the port can build, SEA_ROWS (one a row). Turn it down for an easier raid.
+ */
+export const PLAYGROUND_RAID_WALL_CANNONS = SEA_ROWS
+/**
  * The most times one enemy ship goes round "sail, then fire what bears" in a turn (guess).
  * Each round that does anything sails or fires something, so 2 broadsides + rifles + a last sail fits easily.
  */

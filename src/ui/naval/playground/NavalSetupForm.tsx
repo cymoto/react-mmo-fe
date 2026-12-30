@@ -1,15 +1,17 @@
 /**
- * The naval playground's setup form: for each side, how many ships, and for each
+ * The naval playground's setup form: first the scenario (a battle on the open sea, or a pirate
+ * raid on your port's beach wall with every wall cannon it can hold), then for each side, how many ships, and for each
  * ship its kind and the riflemen and crew on it. Your fleet picks from your port's
  * ships, the enemy's from the pirate ships. Each ship's steppers go only as high as
  * its kind holds (the rule is in naval/setup.ts). Crew work the cannons (fewer crew,
  * fewer cannons fire); riflemen shoot up close and board.
  */
-import { MAX_SHIPS_PER_SIDE } from '../../../config/naval'
+import { MAX_SHIPS_PER_SIDE, PLAYGROUND_RAID_WALL_CANNONS } from '../../../config/naval'
 import { SAILORS_TO_SAIL, SHIP_KINDS, type ShipKind } from '../../../config/port'
-import { planKind, planLimits, shipKindsFor, withShipCount, withShipPlan, type NavalSetup, type ShipPlan } from '../../../naval/setup'
+import { planKind, planLimits, shipKindsFor, withScenario, withShipCount, withShipPlan, type NavalScenario, type NavalSetup, type ShipPlan } from '../../../naval/setup'
 import { ENEMY_SHIP_NAMES, PLAYER_SHIP_NAMES, shipName } from '../../../naval/shipNames'
 import type { NavalSide } from '../../../naval/ships'
+import { classNames } from '../../shared/classNames'
 import { NavalStepper } from './NavalStepper'
 
 interface NavalSetupFormProps {
@@ -20,16 +22,24 @@ interface NavalSetupFormProps {
 }
 
 export const NavalSetupForm = ({ setup, onChange, onPlay, onBack }: NavalSetupFormProps) => {
+  const raid = setup.scenario === 'raid'
   return (
     <article className="story-card playground">
       <h3>Naval battle</h3>
+      <ScenarioPicker scenario={setup.scenario ?? 'sea'} onPick={(scenario) => onChange(withScenario(setup, scenario))} />
+      {raid && (
+        <p>
+          Pirates raid your port. Your beach wall runs down the left edge with {PLAYGROUND_RAID_WALL_CANNONS} wall cannons, the most it holds, and your
+          ships wait just off the wall.
+        </p>
+      )}
       <p>
         A practice sea battle: your port’s ships against pirate ships. Pick each ship’s type; it decides how many riflemen and crew fit aboard. Ships sail
         a few tiles and face the way they last sailed. Cannons fire from the sides ({SAILORS_TO_SAIL} sailor steers, each cannon fired takes one more),
         riflemen shoot up close, and a ship alongside can be boarded.
       </p>
-      <FleetForm side="player" title="Your fleet" setup={setup} onChange={onChange} />
-      <FleetForm side="enemy" title="Enemy fleet" setup={setup} onChange={onChange} />
+      <FleetForm side="player" title={raid ? 'Your ships in port' : 'Your fleet'} setup={setup} onChange={onChange} />
+      <FleetForm side="enemy" title={raid ? 'Pirate raiders' : 'Enemy fleet'} setup={setup} onChange={onChange} />
       <div className="button-row">
         <button type="button" className="buy-button" data-testid="naval-play" onClick={onPlay}>
           Play
@@ -39,6 +49,25 @@ export const NavalSetupForm = ({ setup, onChange, onPlay, onBack }: NavalSetupFo
         </button>
       </div>
     </article>
+  )
+}
+
+/** The two practice battles, as the buttons show them. */
+const SCENARIOS: { id: NavalScenario; label: string }[] = [
+  { id: 'sea', label: 'Open sea' },
+  { id: 'raid', label: 'Port raid' },
+]
+
+/** A row of buttons for the scenario; the picked one is lit (like the land playground's map buttons). */
+const ScenarioPicker = ({ scenario, onPick }: { scenario: NavalScenario; onPick: (scenario: NavalScenario) => void }) => {
+  return (
+    <div className="button-row" role="group" aria-label="Scenario">
+      {SCENARIOS.map(({ id, label }) => (
+        <button key={id} type="button" className={classNames('small-button', id === scenario && 'small-button-on')} data-testid={`naval-scenario-${id}`} onClick={() => onPick(id)}>
+          {label}
+        </button>
+      ))}
+    </div>
   )
 }
 

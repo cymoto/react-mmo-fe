@@ -42,7 +42,7 @@ Each test gets a fresh browser with an empty save, so it always starts a new gam
 | | Regular quest map | A made-up hero, the default troops and enemies, and a boss, on random terrain |
 | | Sea battle | Playground > Naval battle > Play: check the ships (none drawn as a stand-in box), End turn, check again |
 | | Boarding battle | Sea battle, then sail your first ship up to the nearest enemy and press Board; on the deck's grid battle, check, End turn, check again |
-| | Port raid | Skipped: the playground can't set up a raid on the port yet |
+| | Port raid | Playground > Naval battle > Port raid > Play: check the sea with the beach wall and its wall cannons, End turn, check again |
 | `quests.smoke.ts` | Quest from seed 101, 202, 303 | A new game, then the first quest on the board, always taking the first choice, until its battle; each event's picture and the battle board are checked, and one turn is played |
 | `newGame.smoke.ts` | Character maker | Name, gender, skin, hair style and color, spend all 8 points (Start stays greyed out until then), Start |
 | | Map | The first village is locked; build a copper mine in the open village, the one nearest the castle (its count goes from 0 to 1) |

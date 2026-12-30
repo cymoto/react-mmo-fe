@@ -54,7 +54,11 @@ test.describe('battle types', () => {
     await expectBattleDrawn(page, 'the boarding battle, turn 2')
   })
 
-  // A pirate raid on the port (the beach wall and its wall cannons) only comes from the real
-  // game's port, and the playground can't set one up yet, so there's nothing to click to start one.
-  test.skip('port raid (the playground can’t set one up yet)', async () => {})
+  test('port raid: the beach wall, its wall cannons and the pirates’ turn', async ({ page }) => {
+    await openPlayground(page)
+    await openNavalBattle(page, 'raid')
+    await expectSeaDrawn(page, 'the port raid, turn 1')
+    await endSeaTurn(page)
+    await expectSeaDrawn(page, 'the port raid, turn 2')
+  })
 })
