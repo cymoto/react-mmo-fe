@@ -10,7 +10,7 @@
 // The one-time state is kept in oauthState.ts, and Google's answer (its ID token) is read in googleToken.ts.
 
 import type { Env } from './env'
-import { randomToken, redirect } from './helpers'
+import { randomToken, redirect } from './http'
 import { maySignIn } from './allowedEmail'
 import { REDIRECT_URI, signInClaims } from './googleToken'
 import { readStateCookie, rememberState, stateCookie, STATE_MS, tooManyOpenSignIns, useState } from './oauthState'

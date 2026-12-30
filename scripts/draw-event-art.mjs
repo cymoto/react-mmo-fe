@@ -12,7 +12,7 @@ import { readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { Canvas } from './pixel-canvas.mjs'
-import { toPng } from './sprite-templates/png.mjs'
+import { toPng } from './png.mjs'
 import { HEIGHT, WIDTH } from './event-art/pieces.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))

@@ -15,7 +15,7 @@ import { addAllowed, adminOnly, giveGift, isAdmin, listAccounts, listAllowed, re
 import type { Env } from './env'
 import { claimGifts, listGifts } from './gifts'
 import { finishSignIn, isConfigured, startSignIn } from './google'
-import { json } from './helpers'
+import { json } from './http'
 import { isAllowedOrigin } from './origin'
 import { loadSave, storeSave } from './saves'
 import { currentPlayer, endSession } from './sessions'

@@ -11,7 +11,7 @@
 // the email itself, at sign-in and on every request (see sessions.ts).
 
 import type { Env } from './env'
-import { sha256 } from './helpers'
+import { sha256 } from './http'
 
 /** The longest email address there can be (254 characters, by the email standard). */
 const LONGEST_EMAIL = 254

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { json, randomToken, readCookie, redirect, sha256, toHex, workerCookie } from '../helpers'
+import { json, randomToken, readCookie, redirect, sha256, toHex, workerCookie } from '../http'
 import { stateCookie } from '../oauthState'
 import { sessionCookie } from '../sessions'
 

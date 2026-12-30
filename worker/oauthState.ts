@@ -4,7 +4,7 @@
 // and it's used up then, so a sign-in can't be replayed or started by another site.
 
 import type { Env } from './env'
-import { readCookie, sha256, workerCookie } from './helpers'
+import { readCookie, sha256, workerCookie } from './http'
 
 const STATE_COOKIE = 'idle_oauth_state'
 /** How long a started sign-in can take before its state stops working: 10 minutes. */

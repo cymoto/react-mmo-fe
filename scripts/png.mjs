@@ -1,7 +1,7 @@
 /**
  * Turns a grid of colours into the bytes of a PNG file, and back again.
- * The sprite sheets (scripts/draw-sprite-sheets.mjs), their preview and the
- * templates are all written with it.
+ * The sprite sheets (scripts/draw-sprite-sheets.mjs), their preview, the
+ * templates and the quest event pictures are all written with it.
  *
  * - The grid is a list of rows, each a list of colours.
  * - A colour is '#rrggbb' (solid) or '#rrggbbaa' (aa = how solid, 00 to ff).
