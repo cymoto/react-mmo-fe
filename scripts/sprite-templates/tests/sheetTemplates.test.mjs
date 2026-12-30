@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { expectedSize, pngSize } from '../../custom-sprites/checkSheet.mjs'
-import { fromPng, toPng } from '../png.mjs'
+import { fromPng, toPng } from '../../png.mjs'
 import { SHEET_COLORS } from '../templates.mjs'
 import { tierSheets } from '../../sprites/tierSheets.mjs'
 import {

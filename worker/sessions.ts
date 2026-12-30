@@ -2,7 +2,7 @@
 
 import { maySignIn } from './allowedEmail'
 import type { Env } from './env'
-import { readCookie, randomToken, sha256, workerCookie } from './helpers'
+import { readCookie, randomToken, sha256, workerCookie } from './http'
 
 const SESSION_COOKIE = 'idle_session'
 /** A sign-in lasts 90 days on a browser. */

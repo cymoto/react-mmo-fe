@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { checkSheet } from '../../custom-sprites/checkSheet.mjs'
 import { POSES, joints } from '../../sprites/frame.mjs'
 import { GROUND_Y, SHEET_COLORS, enemyTemplate, hairTemplate, heroTemplate } from '../templates.mjs'
-import { toPng } from '../png.mjs'
+import { toPng } from '../../png.mjs'
 
 const LAYOUT = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'public', 'art', 'sprites', 'layout.json'), 'utf8'))
 

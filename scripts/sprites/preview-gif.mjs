@@ -5,7 +5,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { toPng } from '../sprite-templates/png.mjs'
+import { toPng } from '../png.mjs'
 import { FRAME, FRAMES_PER_ROW, ROWS } from './frame.mjs'
 
 /** Where the preview goes. Set SPRITE_PREVIEW_DIR to put it somewhere else. */

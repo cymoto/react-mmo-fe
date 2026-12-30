@@ -10,7 +10,7 @@
 import { MAX_GIFT_DIGITS } from '../src/config/gifts'
 import { MONEY_TIERS } from '../src/config/money'
 import type { Env } from './env'
-import { json, readJsonObject } from './helpers'
+import { json, readJsonObject } from './http'
 import { currentPlayer } from './sessions'
 
 /** The most gift ids one claim can name (a game never has this many waiting). */

@@ -1,4 +1,4 @@
-// Small helpers the Worker files share: cookies, random tokens, hashing and answers.
+// The HTTP helpers the Worker files share: cookies, random tokens, hashing and answers (JSON, redirects).
 
 /** The value of one cookie the browser sent, or null. The Cookie header looks like "a=1; b=2". */
 export const readCookie = (request: Request, name: string): string | null => {

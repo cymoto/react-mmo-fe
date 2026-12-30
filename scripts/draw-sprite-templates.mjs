@@ -26,7 +26,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { fromPng, toPng } from './sprite-templates/png.mjs'
+import { fromPng, toPng } from './png.mjs'
 import { templateFiles } from './sprite-templates/sheetTemplates.mjs'
 
 const SPRITES_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'art', 'sprites')

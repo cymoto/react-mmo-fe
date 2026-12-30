@@ -49,7 +49,7 @@
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { toPng } from './sprite-templates/png.mjs'
+import { toPng } from './png.mjs'
 import { drawBody, heroBodyDrawer } from './sprites/body.mjs'
 import { Canvas, ENEMY_ROWS, FRAME, FRAMES_PER_ROW, POSES, ROWS, joints, weaponRows } from './sprites/frame.mjs'
 import { hairDrawer } from './sprites/hair.mjs'

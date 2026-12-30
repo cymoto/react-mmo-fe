@@ -13,7 +13,7 @@
 import { cleanEmail, isAdminEmail, looksLikeEmail } from './allowedEmail'
 import type { Env } from './env'
 import { addGift, isGiftCount, isMoneyTier } from './gifts'
-import { json, readJsonObject } from './helpers'
+import { json, readJsonObject } from './http'
 import { currentPlayer } from './sessions'
 
 /** The signed-in player, as sessions.ts gives them. */
