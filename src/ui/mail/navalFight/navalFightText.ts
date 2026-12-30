@@ -5,7 +5,7 @@
 import { SHIP_KINDS, type ShipKind } from '../../../config/port'
 import { isEmpty } from '../../../map/resources'
 import type { FleetShip } from '../../../naval/fleets/fleetBattles'
-import type { NavalFightKind, NavalFightResult } from '../../../port/navalFights'
+import type { NavalFightKind, NavalFightResult } from '../../../port/raids/navalFights'
 
 /** The battle screen's heading. */
 export const navalFightTitle = (kind: NavalFightKind): string => {

@@ -1,10 +1,10 @@
 /**
- * Letters about naval fights (see port/navalFights.ts): pirates stopped a trade
+ * Letters about naval fights (see port/raids/navalFights.ts): pirates stopped a trade
  * trip at sea, or are raiding the port, and the player has to fight it out. The
  * letter names the fight, so the Mail screen can open its battle. When the fight
  * is over, its letter leaves the inbox. Like a garrison fight's letter, it never runs out.
  */
-import type { NavalFightKind } from '../port/navalFights'
+import type { NavalFightKind } from '../port/raids/navalFights'
 import { withNewLetter, withoutLetter, type Inbox, type Letter } from './inbox'
 
 export interface NavalFightLetter {

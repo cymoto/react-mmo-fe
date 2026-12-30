@@ -11,7 +11,7 @@
  *    - pirates: a challenge rating of 0 means none come. Otherwise a pirate fleet is
  *      rolled; a trip stronger than them beats them off by itself (no losses), and
  *      a weaker one is frozen at sea while a sea fight waits in the Mail.
- * 3. A pirate raid, if one is due (see portRaids.ts). Pirates only bother with a port
+ * 3. A pirate raid, if one is due (see raids/portRaids.ts). Pirates only bother with a port
  *    that has something in its stockpile, and none come while a raid waits. Every ship in
  *    port defends (one with no hero has the default captain, see captains.ts). A port with no
  *    ships and no wall cannons loses its stockpile at once; a strong one beats them off by itself;
@@ -29,10 +29,10 @@ import { addResources, emptyResources, isEmpty } from '../map/resources'
 import { settlesItself } from '../naval/fleets/fleetStrength'
 import { pirateFleetFor } from '../naval/fleets/pirateFleets'
 import { challengeRating, returnedCargo } from './cargo'
-import type { NavalFight, NavalFightStart } from './navalFights'
-import { raidWaiting } from './navalFights'
+import type { NavalFight, NavalFightStart } from './raids/navalFights'
+import { raidWaiting } from './raids/navalFights'
 import { newPortShip, shipNames, withPortLog, type Port } from './port'
-import { defenseSettlesItself, hasDefense, nextRaidTimeAfter, raidChallengeRating } from './portRaids'
+import { defenseSettlesItself, hasDefense, nextRaidTimeAfter, raidChallengeRating } from './raids/portRaids'
 import { frozenTrip, isSailing, nextTripEventAt, replaceTrip, withNextFightLater, withoutTrip, type TradeTrip } from './tradeTrips'
 
 /** The game with the port worked out up to `now`, and a letter in the Mail for each naval fight that started. */

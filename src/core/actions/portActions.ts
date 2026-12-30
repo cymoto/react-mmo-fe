@@ -1,7 +1,7 @@
 /**
  * Actions at the port town: its buildings, wall cannons, ships and their crews,
  * trade trips, the stockpile, and the naval fights with pirates. Their rules are
- * in port/portActions.ts and port/navalFightBattles.ts.
+ * in port/portActions.ts and port/raids/navalFightBattles.ts.
  */
 import type { PortBuildingKind, ShipKind } from '../../config/port'
 import type { Resources } from '../../map/resources'

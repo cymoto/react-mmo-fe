@@ -11,15 +11,15 @@
  * Port raid lost: the pirates take the port's whole stockpile.
  * Either way the fight and its letter are gone, and port.fightResult keeps how it ended.
  */
-import type { GameState } from '../core/gameState'
-import { withoutNavalFightLetter } from '../mail/navalFightLetters'
-import { emptyResources, type Resources } from '../map/resources'
-import { survivingFleet, type FleetShip } from '../naval/fleets/fleetBattles'
-import type { NavalBattle } from '../naval/navalBattle'
-import { isWallCannon } from '../naval/shipKinds'
+import type { GameState } from '../../core/gameState'
+import { withoutNavalFightLetter } from '../../mail/navalFightLetters'
+import { emptyResources, type Resources } from '../../map/resources'
+import { survivingFleet, type FleetShip } from '../../naval/fleets/fleetBattles'
+import type { NavalBattle } from '../../naval/navalBattle'
+import { isWallCannon } from '../../naval/shipKinds'
 import { withoutNavalFight, type NavalFight, type NavalFightResult } from './navalFights'
-import { withPortLog, type Port, type PortShip } from './port'
-import { findTrip, replaceTrip, unfrozenTrip, withoutTrip } from './tradeTrips'
+import { withPortLog, type Port, type PortShip } from '../port'
+import { findTrip, replaceTrip, unfrozenTrip, withoutTrip } from '../tradeTrips'
 
 type Outcome = NavalFightResult['result']
 
