@@ -40,10 +40,13 @@ export interface Adventurer {
   /** The items they carry, like { potion: 3 } (see items/items.ts). Given in the Barracks, used in battle; no limit on how many. */
   items: ItemBag
   /**
-   * Set only for a unique hero, like 'noelani' (see src/uniqueHeroes/): their own look, gear and abilities.
-   * They take no roster slot and can't be dismissed. Left out for everyone else (and in older saves).
+   * Set only on a unique hero (like Noelani, see src/config/uniqueHeroes.ts): who they are.
+   * Their own weapon and outfit come with it (see src/uniqueHeroes/uniqueGear.ts), so their
+   * weapon and armor slots stay empty and can't be changed. Missing on everyone else.
    */
   uniqueHeroId?: UniqueHeroId
+  /** A unique hero's gear level, 1 to 5. Missing until their first upgrade, which counts as level 1. */
+  uniqueGearLevel?: number
 }
 
 /**

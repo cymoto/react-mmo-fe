@@ -16,6 +16,7 @@ import { EQUIP_SLOTS, gearInfo, gearPrice, isEquipSlot, isGearId, meetsNeeds, ty
 import { canAfford, pay } from '../economy/wallet'
 import { wornAmulet } from './amulets'
 import { removeOne } from './stash'
+import { hasUniqueGear } from '../uniqueHeroes/uniqueGear'
 
 /** Buys one item into the stash. Nothing changes if the item doesn't exist or the player can't pay. */
 export const buyGear = (state: GameState, action: BuyGearAction): GameState => {
@@ -28,12 +29,13 @@ export const buyGear = (state: GameState, action: BuyGearAction): GameState => {
 /**
  * Moves an item from the stash onto an adventurer. Nothing changes if the item
  * isn't in the stash, the adventurer isn't on the roster, their stats are too low,
- * or the action names a slot the item doesn't go in.
+ * or the action names a slot the item doesn't go in. A unique hero (like Noelani) only ever wears
+ * their own gear (see src/uniqueHeroes/uniqueGear.ts), so they're turned away too.
  */
 export const equipGear = (state: GameState, action: EquipGearAction): GameState => {
   const adventurer = findAdventurer(state.adventurers, action.adventurer)
   const item = action.item
-  if (!adventurer || !isGearId(item) || !canEquipFromStash(state, adventurer, item)) return state
+  if (!adventurer || hasUniqueGear(adventurer) || !isGearId(item) || !canEquipFromStash(state, adventurer, item)) return state
   if (!isItemsOwnSlot(item, action.slot)) return state
   return putOn(state, adventurer, gearInfo(item).slot, item)
 }

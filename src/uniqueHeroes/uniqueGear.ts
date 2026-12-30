@@ -1,0 +1,123 @@
+/**
+ * Unique gear: the weapon and outfit a unique hero (like Noelani) always wears.
+ *
+ * A unique hero's gear isn't in the armory's catalog (src/gear/gearCatalog.ts), so it can
+ * never be bought, sold, put in the stash or swapped for anything else. Their weapon and armor
+ * slots stay empty in the save; the gear comes with *who they are* (adventurer.uniqueHeroId).
+ *
+ * What it does is read from the unique heroes config (src/config/uniqueHeroes.ts):
+ * - The twin pistols hit as hard as a musket times `musketDamageTimes` (n: 1.5x), reach
+ *   `range` tiles and use gunpowder.
+ * - The gear has levels 1 to 5 (`gearLevels`). Each level adds attack and defense; the
+ *   numbers in the config are the totals at that level, not added on top of the last one.
+ *
+ * The worn gear rules (src/gear/wornGear.ts) add these numbers to the hero's attack, defense and
+ * weapon rules, so their battle unit gets them like any other hero's gear. Upgrading costs money
+ * (see uniqueGearUpgrade.ts).
+ */
+import { UNIQUE_HEROES, type UniqueGearLevel, type UniqueHeroConfig } from '../config/uniqueHeroes'
+import { WEAPONS } from '../config/weapons'
+import type { Adventurer } from '../heroes/adventurers'
+import type { WeaponRules } from '../gear/gear'
+
+/** The unique hero this adventurer is (their config), or null for an ordinary adventurer. */
+export const uniqueHeroOf = (adventurer: Pick<Adventurer, 'uniqueHeroId'>): UniqueHeroConfig | null => {
+  const id = adventurer.uniqueHeroId
+  // Object.hasOwn so a made-up id like "toString" from an old save doesn't find a built-in function.
+  return id && Object.hasOwn(UNIQUE_HEROES, id) ? UNIQUE_HEROES[id] : null
+}
+
+/** True if the adventurer wears unique gear (so their weapon and armor can't be changed). */
+export const hasUniqueGear = (adventurer: Pick<Adventurer, 'uniqueHeroId'>): boolean => {
+  return uniqueHeroOf(adventurer) !== null
+}
+
+/** The highest level a unique hero's gear goes to: one per line of their gearLevels (5 for Noelani). */
+export const topUniqueGearLevel = (hero: UniqueHeroConfig): number => {
+  return hero.gearLevels.length
+}
+
+/**
+ * The level of the adventurer's unique gear, 1 to the top level. A hero who has never
+ * upgraded has no level saved yet, so that counts as level 1 (what they start with).
+ */
+export const uniqueGearLevelOf = (adventurer: Adventurer): number => {
+  const hero = uniqueHeroOf(adventurer)
+  if (!hero) return 1
+  const saved = adventurer.uniqueGearLevel ?? 1
+  return Math.min(Math.max(1, saved), topUniqueGearLevel(hero))
+}
+
+/** The config line for the gear level the adventurer has reached (levels count from 1, the list from 0). */
+const currentLevel = (hero: UniqueHeroConfig, adventurer: Adventurer): UniqueGearLevel => {
+  return hero.gearLevels[uniqueGearLevelOf(adventurer) - 1]
+}
+
+/** The twin pistols' own attack: the musket's attack times musketDamageTimes, rounded (6 x 1.5 = 9). */
+export const twinPistolsAttack = (hero: UniqueHeroConfig): number => {
+  return Math.round(WEAPONS.musket.bonus.attack * hero.pistols.musketDamageTimes)
+}
+
+/** What the unique weapon adds to attack: the pistols' own attack plus the gear level's. 0 for anyone else. */
+export const uniqueGearAttack = (adventurer: Adventurer): number => {
+  const hero = uniqueHeroOf(adventurer)
+  return hero ? twinPistolsAttack(hero) + currentLevel(hero, adventurer).attack : 0
+}
+
+/** What the unique outfit adds to defense at the gear's level. 0 for anyone else. */
+export const uniqueGearDefense = (adventurer: Adventurer): number => {
+  const hero = uniqueHeroOf(adventurer)
+  return hero ? currentLevel(hero, adventurer).defense : 0
+}
+
+/**
+ * The battle rules the unique weapon brings (how far it reaches and what each shot uses up),
+ * or null for an ordinary adventurer. Only the rules that differ from bare hands are listed;
+ * weaponRules in wornGear.ts fills in the rest. (Two shots a turn and Dash are battle rules,
+ * found from the battle unit's uniqueHeroId.)
+ */
+export const uniqueWeaponRules = (adventurer: Adventurer): Pick<WeaponRules, 'range' | 'minRange' | 'ammo'> | null => {
+  const hero = uniqueHeroOf(adventurer)
+  if (!hero) return null
+  return { range: hero.pistols.range, minRange: 1, ammo: { kind: 'gunpowder', perAttack: hero.pistols.gunpowderPerShot } }
+}
+
+/** The next upgrade: the level it reaches and its price in copper. */
+export interface UniqueGearUpgrade {
+  level: number
+  price: number
+}
+
+/** The next gear upgrade the adventurer can buy, or null at the top level (or for an ordinary adventurer). */
+export const nextUniqueGearUpgrade = (adventurer: Adventurer): UniqueGearUpgrade | null => {
+  const hero = uniqueHeroOf(adventurer)
+  if (!hero) return null
+  const level = uniqueGearLevelOf(adventurer) + 1
+  if (level > topUniqueGearLevel(hero)) return null
+  return { level, price: hero.gearLevels[level - 1].price }
+}
+
+/** One unique item as the screens show it: its name with its level, and what it does. */
+export interface UniqueGearLine {
+  name: string
+  detail: string
+}
+
+/**
+ * The unique hero's weapon and outfit as the Barracks and hero cards show them, like
+ * "Twin pistols (level 2)" and "Attack +10, range 5, 2 shots a turn, uses gunpowder".
+ * Null for an ordinary adventurer.
+ */
+export const uniqueGearLines = (adventurer: Adventurer): { weapon: UniqueGearLine; armor: UniqueGearLine } | null => {
+  const hero = uniqueHeroOf(adventurer)
+  if (!hero) return null
+  const level = `(level ${uniqueGearLevelOf(adventurer)})`
+  const { pistols } = hero
+  return {
+    weapon: {
+      name: `${pistols.name} ${level}`,
+      detail: `Attack +${uniqueGearAttack(adventurer)}, range ${pistols.range}, ${pistols.shotsPerTurn} shots a turn, uses gunpowder`,
+    },
+    armor: { name: `${hero.outfitName} ${level}`, detail: `Defense +${uniqueGearDefense(adventurer)}` },
+  }
+}

@@ -1,0 +1,5 @@
+/* A unique hero's locked gear cards and their Upgrade button in the Barracks (UniqueGearSlots.tsx). */
+.gear-slot-locked { cursor: default; }
+.gear-slot-locked:hover { border-color: var(--edge); }
+.gear-slot-lock { color: var(--soft); font-size: 0.85em; }
+.unique-gear-upgrade { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
