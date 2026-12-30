@@ -17,9 +17,9 @@ const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0
  * The folders that hold sheets, and the layout list naming each folder's sheets:
  * the layers and enemies and effects (each listed under its own folder's name), and the
  * heroes' own looks: bald bodies (body/, listed as "bodies"), hair (hair/) and armor
- * with no head cover (hero-armor/, listed as "heroArmor").
+ * with no head cover (hero-armor/, listed as "heroArmor"), and the unique heroes' whole sheets (unique/).
  */
-const LAYOUT_LISTS = { armor: 'armor', weapons: 'weapons', enemies: 'enemies', effects: 'effects', body: 'bodies', hair: 'hair', 'hero-armor': 'heroArmor' }
+const LAYOUT_LISTS = { armor: 'armor', weapons: 'weapons', enemies: 'enemies', effects: 'effects', body: 'bodies', hair: 'hair', 'hero-armor': 'heroArmor', unique: 'unique' }
 const FOLDERS = Object.keys(LAYOUT_LISTS)
 
 /**

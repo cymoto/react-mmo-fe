@@ -876,5 +876,8 @@
     "padded-vest",
     "plate-armor",
     "scholar-robes"
+  ],
+  "unique": [
+    "noelani"
   ]
 }

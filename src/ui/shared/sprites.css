@@ -22,6 +22,11 @@
 .portrait-name .hero-portrait { width: 26px; height: 26px; margin-right: 6px; }
 .portrait-name { display: inline-flex; align-items: center; }
 
+/* A speaker's big dialogue portrait (DialoguePortrait.tsx): its 96 x 128 picture at 2x, hard pixel edges kept.
+   On the right side of the screen it's mirrored, so it faces the middle. */
+.dialogue-portrait { width: 192px; height: 256px; image-rendering: pixelated; }
+.dialogue-portrait-mirrored { transform: scaleX(-1); }
+
 /* A unit drawn from its sprite sheets (see SpriteFigure.tsx): square layers stacked on top of each other,
    each sliding its sheet sideways in 4 steps to play one row of frames. */
 .sprite-figure { position: relative; aspect-ratio: 1; }

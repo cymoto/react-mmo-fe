@@ -39,6 +39,12 @@
  *   armor (armor/<id>.png) is only drawn in Copper. layout.json lists the tiers
  *   and the tiered items (tiers, tieredWeapons, tieredHeroArmor).
  *
+ * - Unique heroes (src/config/uniqueHeroes.ts, like Noelani) each have one whole sheet of their own,
+ *   unique/<id>.png, drawn by scripts/sprites/unique/<id>.mjs: her body, outfit, hair and weapons all
+ *   in one picture, nothing stacked on top, the same size and rows as a hero sheet, facing right.
+ *   A module may export `poses` for any row whose poses aren't the heroes' own (Noelani shoots
+ *   with both arms out). layout.json lists them under unique.
+ *
  * Each armor, weapon, enemy and effect is its own file in scripts/sprites/armor/,
  * weapons/, enemies/ or effects/, which this script finds by itself. To add one, add a
  * file there (copy one that's already there) and run the script again.
@@ -190,7 +196,7 @@ const tieredHeroArmorSheets = (armor, heroPoses) => {
 }
 
 /** What the game needs to know to cut the sheets into frames, and which sheets there are. */
-const layout = (armor, weapons, enemies, effects, looks) => {
+const layout = (armor, weapons, enemies, effects, looks, unique) => {
   return {
     frame: FRAME,
     framesPerRow: FRAMES_PER_ROW,
@@ -217,6 +223,8 @@ const layout = (armor, weapons, enemies, effects, looks) => {
     tiers: UPPER_TIERS,
     tieredWeapons: weapons.filter(isTiered).map((layer) => layer.id),
     tieredHeroArmor: armor.filter((layer) => layer.forHeroes && isTiered(layer)).map((layer) => layer.id),
+    // The unique heroes' whole sheets (unique/<id>.png), cut like hero sheets.
+    unique: unique.map((layer) => layer.id),
   }
 }
 
@@ -225,16 +233,16 @@ const HERO_LOOK_FOLDERS = { bodies: 'body', hair: 'hair', heroArmor: 'hero-armor
 
 /** Reads every layer module, draws every sheet, writes them all with layout.json, and hands back what it drew. */
 const drawEverything = async () => {
-  const [armor, weapons, enemies, effects] = await Promise.all([layersIn('armor'), layersIn('weapons'), layersIn('enemies'), layersIn('effects')])
+  const [armor, weapons, enemies, effects, unique] = await Promise.all(['armor', 'weapons', 'enemies', 'effects', 'unique'].map(layersIn))
   const looks = { bodies: heroBodies(), hair: hairSheets(), heroArmor: heroArmorOf(armor) }
-  const sheets = drawSheets(armor, weapons, enemies, effects, looks)
+  const sheets = drawSheets(armor, weapons, enemies, effects, looks, unique)
   writeSheets(sheets)
-  writeFileSync(join(OUT_DIR, 'layout.json'), JSON.stringify(layout(armor, weapons, enemies, effects, looks), null, 2) + '\n')
+  writeFileSync(join(OUT_DIR, 'layout.json'), JSON.stringify(layout(armor, weapons, enemies, effects, looks, unique), null, 2) + '\n')
   return { sheets, weapons }
 }
 
 /** Every sheet as a canvas, by kind: { body, armor: { id: canvas }, ..., tieredWeapons: [{ id, tier, canvas }] }. */
-const drawSheets = (armor, weapons, enemies, effects, looks) => {
+const drawSheets = (armor, weapons, enemies, effects, looks, unique) => {
   const heroPoses = (row) => POSES[row]
   const heroSheets = (list) => Object.fromEntries(list.map(({ id, draw }) => [id, sheet(ROWS, heroPoses, draw)]))
   return {
@@ -248,6 +256,7 @@ const drawSheets = (armor, weapons, enemies, effects, looks) => {
     heroArmor: heroSheets(looks.heroArmor),
     tieredWeapons: tieredWeaponSheets(weapons, heroPoses),
     tieredHeroArmor: tieredHeroArmorSheets(armor, heroPoses),
+    unique: Object.fromEntries(unique.map((layer) => [layer.id, sheet(ROWS, (row) => layer.poses?.[row] ?? POSES[row], layer.draw)])),
   }
 }
 
@@ -260,7 +269,7 @@ const writeSheet = (folder, id, canvas) => {
 /** Writes every sheet drawSheets made into its folder. */
 const writeSheets = (sheets) => {
   writeSheet('.', 'body', sheets.body)
-  for (const kind of ['armor', 'weapons', 'enemies', 'effects']) for (const [id, canvas] of Object.entries(sheets[kind])) writeSheet(kind, id, canvas)
+  for (const kind of ['armor', 'weapons', 'enemies', 'effects', 'unique']) for (const [id, canvas] of Object.entries(sheets[kind])) writeSheet(kind, id, canvas)
   // The hero look folders are wiped first, so a removed style or color leaves no old sheet behind.
   for (const [kind, folder] of Object.entries(HERO_LOOK_FOLDERS)) {
     rmSync(join(OUT_DIR, folder), { recursive: true, force: true })
@@ -289,7 +298,9 @@ console.log(
   Object.keys(drawn.sheets.hair).length,
   'hair and',
   Object.keys(drawn.sheets.heroArmor).length,
-  'hero armor sprite sheets, and',
+  'hero armor and',
+  Object.keys(drawn.sheets.unique).length,
+  'unique hero sprite sheets, and',
   drawn.sheets.tieredWeapons.length + drawn.sheets.tieredHeroArmor.length,
   'tier sheets (weapons and hero armor above Copper).',
 )
@@ -297,3 +308,6 @@ console.log(
 // Redraw the templates too, so every new or changed sheet gets a matching template
 // (with this new placeholder art faint underneath). See scripts/draw-sprite-templates.mjs.
 await import('./draw-sprite-templates.mjs')
+
+// And the big dialogue portraits with their templates (public/art/portraits/), so one command redraws every character picture.
+await import('./draw-portrait-art.mjs')

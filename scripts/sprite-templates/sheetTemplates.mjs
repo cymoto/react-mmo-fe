@@ -200,6 +200,19 @@ const weaponAndTierFiles = (layout) => {
 }
 
 // ---------------------------------------------------------------------------
+// Unique hero templates (each unique hero's whole sheet, like Noelani's)
+// ---------------------------------------------------------------------------
+
+/** One template per unique hero sheet (unique/<id>.png), on the hero marks, with that sheet faint underneath. */
+const uniqueHeroFiles = (layout) => {
+  return (layout.unique ?? []).map((id) => ({
+    path: `unique/${id}.png`,
+    placeholder: `unique/${id}.png`,
+    draw: (placeholder) => heroLookTemplate(layout, ['UNIQUE', ...wordsOf(id.replaceAll('-', ' '))], placeholder),
+  }))
+}
+
+// ---------------------------------------------------------------------------
 // Effect templates
 // ---------------------------------------------------------------------------
 
@@ -264,6 +277,7 @@ export const templateFiles = (layout) => {
     ...heroLookFiles(layout),
     ...troopFiles(layout),
     ...weaponAndTierFiles(layout),
+    ...uniqueHeroFiles(layout),
     ...layout.enemies.map((id) => ({
       path: `enemies/${id}.png`,
       placeholder: `enemies/${id}.png`,

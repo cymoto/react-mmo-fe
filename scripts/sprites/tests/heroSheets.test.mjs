@@ -49,6 +49,11 @@ describe('the hero look sheets on disk', () => {
   it('has a whole sheet for every hair', () => hairIds.forEach((id) => expectWholeHeroSheet(`hair/${id}.png`)))
   it('has a whole sheet for every hero armor', () => LAYOUT.heroArmor.forEach((id) => expectWholeHeroSheet(`hero-armor/${id}.png`)))
 
+  it('has a whole sheet for every unique hero (Noelani included)', () => {
+    expect(LAYOUT.unique).toContain('noelani')
+    LAYOUT.unique.forEach((id) => expectWholeHeroSheet(`unique/${id}.png`))
+  })
+
   it('lists the head joint of every frame, for custom hair', () => {
     LAYOUT.heroRows.forEach((row) => expect(LAYOUT.heads[row]).toEqual(POSES[row].map((pose) => joints(pose).head)))
   })

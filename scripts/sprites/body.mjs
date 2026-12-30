@@ -29,11 +29,24 @@ export const drawBody = (canvas, pose) => {
  * man's or the woman's face, in skin tone `skin` (an id from scripts/sprites/heroLooks.mjs).
  */
 export const heroBodyDrawer = (gender, skin) => {
+  const skinMat = heroSkinMaterial(skin)
+  const drawHead = heroHeadDrawer(gender, skinMat)
+  return (canvas, pose) => drawPerson(canvas, pose, skinMat, (at) => drawHead(canvas, at))
+}
+
+/** A hero skin tone (an id from scripts/sprites/heroLooks.mjs) as a material, with its own darker side from the look config. */
+export const heroSkinMaterial = (skin) => {
   const tone = SKIN_TONES[skin]
-  // The skin's own darker side from the look config, instead of the worked-out one.
-  const skinMat = { ...material(tone.color), shade: tone.shade }
+  return { ...material(tone.color), shade: tone.shade }
+}
+
+/**
+ * Draws a bald hero head with the man's or the woman's face: (canvas, headPoint) => void.
+ * The unique heroes' own sheets (scripts/sprites/unique/) use it too, so their faces match the heroes'.
+ */
+export const heroHeadDrawer = (gender, skinMat) => {
   const face = gender === 'female' ? femaleFace : maleFace
-  return (canvas, pose) => drawPerson(canvas, pose, skinMat, (at) => heroHead(canvas, at, skinMat, face))
+  return (canvas, at) => heroHead(canvas, at, skinMat, face)
 }
 
 /**

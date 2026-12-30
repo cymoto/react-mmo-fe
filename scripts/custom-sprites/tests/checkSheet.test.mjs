@@ -81,6 +81,16 @@ describe('the heroes’ own sheets', () => {
   })
 })
 
+describe('the unique heroes’ own sheets', () => {
+  const WITH_UNIQUE = { ...LAYOUT, unique: ['noelani'] }
+
+  it('knows each unique hero sheet by the layout list, and wants it hero-sheet sized', () => {
+    expect(knownSheets(WITH_UNIQUE).has('unique/noelani.png')).toBe(true)
+    expect(checkSheet(WITH_UNIQUE, 'unique/noelani.png', fakePng(192, 288)).problems).toEqual([])
+    expect(checkSheet(WITH_UNIQUE, 'unique/noelani.png', fakePng(192, 96)).problems[0]).toMatch(/should be 192 x 288/)
+  })
+})
+
 describe('expectedSize', () => {
   it('is 6 rows tall for the body, armor and weapons, and 2 rows tall for enemies', () => {
     expect(expectedSize(LAYOUT, 'body.png')).toEqual({ width: 192, height: 288 })

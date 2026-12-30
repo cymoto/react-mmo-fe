@@ -179,6 +179,7 @@ What gets drawn, and where it's saved in `public/art/sprites/`:
 | Gear tiers above Copper | the same weapon and hero armor files, with `{ tier }` (only metal edges and trim change, see `scripts/sprites/tierParts.mjs`) | `weapons/tiers/<id>@<tier>.png`, `hero-armor/tiers/<id>@<tier>.png` |
 | Enemies (and the ship crews) | each file in `scripts/sprites/enemies/` | `enemies/<id>.png` |
 | Effects | each file in `scripts/sprites/effects/` | `effects/<id>.png` |
+| Unique heroes (whole, hero rows, facing right; like Noelani) | each file in `scripts/sprites/unique/` (its own `poses` for any row that differs, like her two-pistol shot) | `unique/<id>.png` |
 
 So a hero sheet is 4 frames of 48 across and 6 rows of 48 down, an enemy sheet 2 rows, and an
 enemy with an extra row 3. Every sheet's exact size is in [`../REPLACE-THE-ART.md`](../REPLACE-THE-ART.md),

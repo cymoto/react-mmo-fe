@@ -19,8 +19,10 @@
  * - 'hair' is a hero's hair, one sheet per style and color, like "bob-teal" (hair/<id>.png),
  * - 'heroArmor' is an armor drawn with no helmet or hood, so the face and hair show (hero-armor/<id>.png).
  * Every one of those is cut like a hero layer (the hero rows).
+ * - 'unique' is a unique hero's whole sheet (like Noelani), unique/<id>.png: her body, outfit, hair and
+ *   weapons all in one picture, cut like a hero layer too and facing right (see src/config/uniqueHeroes.ts).
  */
-export type SheetKind = 'body' | 'armor' | 'weapons' | 'enemies' | 'hair' | 'heroArmor'
+export type SheetKind = 'body' | 'armor' | 'weapons' | 'enemies' | 'hair' | 'heroArmor' | 'unique'
 
 /** The part of public/art/sprites/layout.json that says how the sheets are cut into frames. */
 export interface SpriteLayout {
@@ -57,6 +59,8 @@ export interface SpriteLayout {
   tiers?: string[]
   tieredWeapons?: string[]
   tieredHeroArmor?: string[]
+  /** The unique heroes' whole sheets (unique/<id>.png), like "noelani". Left out in older layouts. */
+  unique?: string[]
 }
 
 /**
