@@ -37,6 +37,9 @@ export const statusLine = (battle: Battle, controls: StatusInput): string => {
   if (mode.kind === 'targeting' && selected && isSpellMove(mode.move) && isAimed(mode.move)) {
     return `${selected.name}: click an orange tile to aim ${SPELLS[mode.move].name}. Red shows what it will hit.`
   }
+  if (mode.kind === 'targeting' && selected && mode.move === 'dash') {
+    return `${selected.name}: click an orange tile to dash there (straight, through enemies, over lakes).`
+  }
   if (mode.kind === 'targeting' && selected) {
     return `${selected.name}: click who to ${targetingVerb(mode.move)}.`
   }
@@ -47,6 +50,7 @@ export const statusLine = (battle: Battle, controls: StatusInput): string => {
 const targetingVerb = (move: Move): string => {
   if (move === 'attack') return 'attack'
   if (move === 'pistol') return 'shoot'
+  if (move === 'dash') return 'dash to'
   return `cast ${SPELLS[move].name} on`
 }
 
@@ -89,7 +93,8 @@ export const unitTitle = (unit: BattleUnit): string => {
 
 /** "Needs 1 arrows" when the party's supplies don't cover the move (shown when hovering its greyed-out button), else undefined. */
 export const supplyShortNote = (battle: Battle, unit: BattleUnit, move: Move): string | undefined => {
-  const cost = supplyCost(unit, move)
+  // Dash uses no supplies.
+  const cost = move === 'dash' ? null : supplyCost(unit, move)
   if (!cost || battle.supplies[cost.kind] >= cost.amount) return undefined
   return `Needs ${cost.amount} ${RESOURCE_LABELS[cost.kind].toLowerCase()}`
 }

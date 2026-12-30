@@ -29,9 +29,10 @@ import type { ItemId } from '../../../items/items'
 
 /**
  * "attack" for a normal attack, "pistol" for the default captain's pistol shot (his Shoot, apart from
- * his sword's Attack; see battle/boarding/captainTurn.ts), or the id of a spell.
+ * his sword's Attack; see battle/boarding/captainTurn.ts) or one of Noelani's twin pistols' shots,
+ * "dash" for Noelani's Dash (it's aimed at a tile, see uniqueHeroes/combat/dash.ts), or the id of a spell.
  */
-export type Move = 'attack' | 'pistol' | SpellId
+export type Move = 'attack' | 'pistol' | 'dash' | SpellId
 
 /** An Item line of the popup the cursor is on: which item, and who it would go on (a unit id). */
 export interface ItemPreview {
@@ -97,9 +98,14 @@ export const aimedSpellOf = (mode: Mode): SpellId | null => {
   return mode.kind === 'targeting' && isSpellMove(mode.move) && isAimed(mode.move) ? mode.move : null
 }
 
-/** True for a move that is a spell or miracle (not a normal attack or the pistol). */
+/** True for a move that is a spell or miracle (not a normal attack, the pistol or Dash). */
 export const isSpellMove = (move: Move): move is SpellId => {
-  return move !== 'attack' && move !== 'pistol'
+  return move !== 'attack' && move !== 'pistol' && move !== 'dash'
+}
+
+/** True while Noelani is picking where to Dash (see uniqueHeroes/combat/dash.ts). */
+export const isDashing = (mode: Mode): mode is Extract<Mode, { kind: 'targeting' }> => {
+  return mode.kind === 'targeting' && mode.move === 'dash'
 }
 
 /** Picking an adventurer: the arrow starts at their feet. */

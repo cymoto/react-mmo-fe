@@ -7,6 +7,7 @@
  *   the weapon's "ammo" in src/config/weapons.ts),
  * - a spell uses magic crystals equal to its MP cost,
  * - a miracle uses reverence equal to its Divinity cost.
+ * Noelani's twin pistols use gunpowder for each shot (see src/uniqueHeroes/combat/twinPistols.ts).
  * Without enough, that attack or spell can't be used. Enemies use no supplies, and neither does
  * the default captain's pistol on a ship's deck (guess, as before it was its own action; see boarding/captainTurn.ts).
  */
@@ -14,8 +15,9 @@ import type { SupplyKind } from '../../map/resources'
 import type { Battle } from '../battleState'
 import { SPELLS, type SpellId } from '../magic/spells'
 import type { BattleUnit } from '../units'
+import { twinPistolsOf } from '../../uniqueHeroes/combat/uniqueHeroUnit'
 
-/** Something an adventurer can do that may cost supplies: a normal attack, the default captain's pistol shot, or casting a spell or miracle. */
+/** Something an adventurer can do that may cost supplies: a normal attack, the default captain's (or Noelani's) pistol shot, or casting a spell or miracle. */
 export type SupplyMove = 'attack' | 'pistol' | SpellId
 
 /** One move's cost: how much of which supply. */
@@ -28,6 +30,9 @@ export interface SupplyCost {
 export const supplyCost = (unit: BattleUnit, move: SupplyMove): SupplyCost | null => {
   // Enemies use no supplies.
   if (unit.side !== 'party') return null
+  // Noelani's twin pistols use gunpowder for every shot, Shoot or Attack (see src/uniqueHeroes/combat/twinPistols.ts).
+  const pistols = twinPistolsOf(unit)
+  if (pistols && (move === 'attack' || move === 'pistol')) return { kind: 'gunpowder', amount: pistols.gunpowderPerShot }
   // A bow, musket or mortar uses its ammo; any other weapon (unit.ammo is null) uses nothing.
   if (move === 'attack') return unit.ammo && { kind: unit.ammo.kind, amount: unit.ammo.perAttack }
   // The default captain's pistol uses nothing.

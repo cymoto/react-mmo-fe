@@ -19,9 +19,9 @@ import type { Tile } from './grid'
 import type { SpellId, SpellSchool } from './magic/spells'
 import type { HeroLook } from '../heroes/heroLook'
 import type { Facing } from './board/facing'
-import type { UniqueHeroId } from '../config/uniqueHeroes'
 import type { ItemBag } from '../items/items'
 import type { PlayMark } from './scenes/enemyWalks'
+import type { UniqueHeroId } from '../config/uniqueHeroes'
 import { BASE_MOVE, AGILITY_PER_EXTRA_MOVE } from '../config/combat'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
@@ -203,13 +203,14 @@ export interface BattleUnit {
    */
   splitTurn?: SplitTurn
   /**
-   * Set only for a unique hero's unit, like 'noelani' (see src/uniqueHeroes/), so combat can find
-   * their own abilities (her twin pistols and Dash). Left out for everyone else, and in older battles.
+   * Set only for a unique hero (like 'noelani', see src/config/uniqueHeroes.ts): which one this unit is,
+   * so the battle rules can find their own abilities (Noelani's twin pistols and Dash, see
+   * src/uniqueHeroes/combat/). Left out for everyone else and in older saves: an ordinary unit.
    */
   uniqueHeroId?: UniqueHeroId
 }
 
-/** What the default captain has used so far this turn (see splitTurn above). */
+/** What the default captain (or Noelani, see src/uniqueHeroes/combat/) has used so far this turn (see splitTurn above). */
 export interface SplitTurn {
   /** True once he has fired his pistol (Shoot) this turn. */
   shot: boolean
@@ -217,6 +218,10 @@ export interface SplitTurn {
   slashed: boolean
   /** How many tiles of his move he walked before his last action: only the rest is left to walk. */
   stepsUsed: number
+  /** A unique hero with twin pistols (Noelani): how many shots she has fired this turn. Left out: none. */
+  shotsFired?: number
+  /** A unique hero with Dash (Noelani): how many times she has dashed this turn. Left out: none. */
+  dashes?: number
 }
 
 /** The armor and weapon a unit is drawn in (gear ids, or null for none). */

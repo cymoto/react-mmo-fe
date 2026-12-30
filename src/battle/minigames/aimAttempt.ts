@@ -17,6 +17,7 @@
  */
 import { BULLSEYE_POWER, BULLSEYE_RADIUS, HIT_RADIUS, SECOND_SHOT_HIT_SCALE, SECOND_SHOT_POWER } from '../../config/aimingGame'
 import type { BattleUnit } from '../units'
+import { hasTwinPistols } from '../../uniqueHeroes/combat/uniqueHeroUnit'
 
 /** What the screen measured when the player fired. */
 export interface AimAttempt {
@@ -47,9 +48,9 @@ const BULLSEYE: AimJudgement = { missed: false, power: BULLSEYE_POWER }
 const BLOCKED_BY_TREE: AimJudgement = { missed: true, power: 0, tree: true }
 const SECOND_SHOT_HIT: AimJudgement = { missed: false, power: SECOND_SHOT_POWER }
 
-/** True if the unit's normal attack goes through the aiming game: an adventurer whose attack reaches further than 1 step. */
+/** True if the unit's normal attack goes through the aiming game: an adventurer whose attack reaches further than 1 step, or Noelani with her twin pistols. */
 export const needsAim = (unit: BattleUnit): boolean => {
-  return unit.side === 'party' && unit.attackRange > 1
+  return unit.side === 'party' && (unit.attackRange > 1 || hasTwinPistols(unit))
 }
 
 /** How the unit's shot went, from what the screen sent (`aim`, checked here). A melee attack is always a plain hit. */
