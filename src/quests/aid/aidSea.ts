@@ -2,7 +2,7 @@
  * An aid quest's sea fights: playing one, and how it ended.
  *
  * The orders go through the same rules as any sea battle (naval/commands.ts), and the
- * fight on deck while a ship is boarded through naval/boardingBattle.ts, with the sea
+ * fight on deck while a ship is boarded through naval/boarding/boardingBattle.ts, with the sea
  * battle's own dice. When the fight is won or lost:
  * - the ships still afloat (and still yours) sail on, with the men left aboard;
  *   ships sunk or taken are gone for good, as in any sea fight (port/navalFightOutcome.ts);
@@ -13,7 +13,7 @@ import type { AidSeaCommandAction } from '../../core/actions'
 import type { BattleCommand } from '../../core/battleCommands'
 import type { GameState } from '../../core/gameState'
 import { withItemsFromUnits } from '../../items/afterBattle'
-import { runBoardingCommand } from '../../naval/boardingBattle'
+import { runBoardingCommand } from '../../naval/boarding/boardingBattle'
 import { runNavalCommand } from '../../naval/commands'
 import type { NavalBattle } from '../../naval/navalBattle'
 import { captainUnitsIn } from '../../port/navalFightBattles'

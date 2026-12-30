@@ -4,10 +4,10 @@
  *
  * Pure like every rule here: the same dice always give the same fleet.
  */
-import { PIRATE_FLEET_MAX_SHIPS, PIRATE_SHIP_KINDS, SHIP_KINDS, type ShipKind, type ShipKindInfo } from '../config/port'
-import type { SeededDice } from '../core/random'
+import { PIRATE_FLEET_MAX_SHIPS, PIRATE_SHIP_KINDS, SHIP_KINDS, type ShipKind, type ShipKindInfo } from '../../config/port'
+import type { SeededDice } from '../../core/random'
 import type { FleetShip } from './fleetBattles'
-import { PIRATE_SHIP_NAMES, shipName } from './shipNames'
+import { PIRATE_SHIP_NAMES, shipName } from '../shipNames'
 
 /** A kind's numbers, typed so the optional ones (fleetPoints, pirateCrew...) can be read on any kind. */
 const infoOf = (kind: ShipKind): ShipKindInfo => {

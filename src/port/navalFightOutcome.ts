@@ -14,7 +14,7 @@
 import type { GameState } from '../core/gameState'
 import { withoutNavalFightLetter } from '../mail/navalFightLetters'
 import { emptyResources, type Resources } from '../map/resources'
-import { survivingFleet, type FleetShip } from '../naval/fleetBattles'
+import { survivingFleet, type FleetShip } from '../naval/fleets/fleetBattles'
 import type { NavalBattle } from '../naval/navalBattle'
 import { isWallCannon } from '../naval/shipKinds'
 import { withoutNavalFight, type NavalFight, type NavalFightResult } from './navalFights'

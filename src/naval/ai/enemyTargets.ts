@@ -6,14 +6,14 @@
  *   it fires its rifles at the ship in range with the most riflemen (riflemen go for
  *   riflemen first, n).
  */
-import { AI_BOARDING_MIN_CHANCE } from '../config/naval'
-import type { SeededDice } from '../core/random'
-import { boardShip } from './boarding'
-import { fireBroadside } from './cannons'
-import { findShip, type NavalBattle } from './navalBattle'
-import { fireRifles } from './rifles'
-import type { Broadside } from './ships'
-import { shipOptions } from './shipOptions'
+import { AI_BOARDING_MIN_CHANCE } from '../../config/naval'
+import type { SeededDice } from '../../core/random'
+import { boardShip } from '../boarding/boarding'
+import { fireBroadside } from '../cannons'
+import { findShip, type NavalBattle } from '../navalBattle'
+import { fireRifles } from '../rifles'
+import type { Broadside } from '../ships'
+import { shipOptions } from '../shipOptions'
 
 /** Fires that broadside at the target with the least hull, if there is one. */
 export const fireBestBroadside = (battle: NavalBattle, shipId: string, side: Broadside, dice: SeededDice): NavalBattle => {

@@ -4,7 +4,7 @@
  * screen uses it to light up buttons and targets, and the enemy uses it to
  * weigh up where to sail.
  */
-import { boardingChance, boardingTargets } from './boarding'
+import { boardingChance, boardingTargets } from './boarding/boarding'
 import { broadsideTargets } from './cannons'
 import { canSail } from './movement'
 import { shipsOf, type NavalBattle } from './navalBattle'

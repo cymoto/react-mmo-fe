@@ -4,15 +4,15 @@
  * src/config/naval.ts for the CAPTURED_ numbers). boardingBattle.ts calls
  * finishBoarding after every command on deck.
  */
-import type { Battle } from '../battle/battleState'
-import { fallenOnDeck, placedOnDeck } from '../battle/boarding/boardingSetup'
-import { defaultCaptainUnit } from '../battle/boarding/deckCrew'
-import type { Side } from '../battle/units'
-import { CAPTURED_HULL_SHARE, CAPTURED_MAX_CREW, CAPTURED_MAX_RIFLEMEN } from '../config/naval'
-import { findShip, withEvent, withLog, withResultChecked, withShip, type NavalBattle } from './navalBattle'
-import { kindOf } from './shipKinds'
-import type { Ship } from './ships'
-import { countOf, riflemenCount } from './words'
+import type { Battle } from '../../battle/battleState'
+import { fallenOnDeck, placedOnDeck } from '../../battle/boarding/boardingSetup'
+import { defaultCaptainUnit } from '../../battle/boarding/deckCrew'
+import type { Side } from '../../battle/units'
+import { CAPTURED_HULL_SHARE, CAPTURED_MAX_CREW, CAPTURED_MAX_RIFLEMEN } from '../../config/naval'
+import { findShip, withEvent, withLog, withResultChecked, withShip, type NavalBattle } from '../navalBattle'
+import { kindOf } from '../shipKinds'
+import type { Ship } from '../ships'
+import { countOf, riflemenCount } from '../words'
 
 /**
  * Once the fight on deck is won or lost: the ship is taken or the boarders are lost

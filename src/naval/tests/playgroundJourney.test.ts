@@ -6,10 +6,10 @@
 import { describe, expect, it } from 'vitest'
 import type { Action } from '../../core/actions'
 import { battleCommandOf } from '../../core/battleCommands'
-import { runBoardingCommand } from '../boardingBattle'
+import { runBoardingCommand } from '../boarding/boardingBattle'
 import { runNavalCommand } from '../commands'
 import { findShip, shipsOf, withShip, type NavalBattle } from '../navalBattle'
-import { createNavalBattle, defaultNavalSetup } from '../setup'
+import { createNavalBattle, defaultNavalSetup } from '../playground'
 import { countOf } from '../../items/items'
 
 /** What the deck's battle screen sends, run on the playground's battle like sendOnDeck does. */

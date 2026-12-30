@@ -1,6 +1,6 @@
 /**
  * Setting up a boarding battle: the fight on a ship's deck when one ship boards
- * another in a sea battle (see src/naval/boarding.ts, which starts it and works out
+ * another in a sea battle (see src/naval/boarding/boarding.ts, which starts it and works out
  * what happens to the two ships afterwards).
  *
  * n's plan:

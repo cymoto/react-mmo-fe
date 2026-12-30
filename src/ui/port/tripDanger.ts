@@ -3,15 +3,15 @@
  *
  * The cargo's value gives a challenge rating (port/cargo.ts). Every hour at sea
  * pirates may come, rolled from that rating, and the trip beats them off by
- * itself only when its fleet is stronger (naval/fleetStrength.ts). Each fleet is
+ * itself only when its fleet is stronger (naval/fleets/fleetStrength.ts). Each fleet is
  * rolled at random, so this shows the strength of a typical one: the average of
  * a few fleets rolled with fixed seeds (so the number doesn't jump around).
  */
 import { SeededDice } from '../../core/random'
 import type { Resources } from '../../map/resources'
-import type { FleetShip } from '../../naval/fleetBattles'
-import { fleetStrength } from '../../naval/fleetStrength'
-import { pirateFleetFor } from '../../naval/pirateFleets'
+import type { FleetShip } from '../../naval/fleets/fleetBattles'
+import { fleetStrength } from '../../naval/fleets/fleetStrength'
+import { pirateFleetFor } from '../../naval/fleets/pirateFleets'
 import { challengeRating } from '../../port/cargo'
 
 /** How many pirate fleets are rolled to find a typical one's strength. */

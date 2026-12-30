@@ -2,7 +2,7 @@
  * Fleet strength: whether a fight at sea settles itself without a battle
  * (n: a fleet stronger than the pirates wins by itself). Every number is in config/port.ts.
  */
-import { SHIP_KINDS, SHIP_STRENGTH_PER_CANNON, SHIP_STRENGTH_PER_HULL, STRENGTH_PER_RIFLEMAN, STRENGTH_PER_SAILOR, type ShipKind, type ShipKindInfo } from '../config/port'
+import { SHIP_KINDS, SHIP_STRENGTH_PER_CANNON, SHIP_STRENGTH_PER_HULL, STRENGTH_PER_RIFLEMAN, STRENGTH_PER_SAILOR, type ShipKind, type ShipKindInfo } from '../../config/port'
 import type { FleetShip } from './fleetBattles'
 
 /** A kind's numbers (cannons, hull...). */

@@ -16,15 +16,15 @@
  *
  * Like every rule here these are pure: the same seed always gives the same battle.
  */
-import { SHIP_KINDS, type ShipKind } from '../config/port'
-import type { Tile } from '../battle/grid'
-import type { BattleUnit } from '../battle/units'
-import { SeededDice } from '../core/random'
-import type { NavalBattle } from './navalBattle'
-import { BEACH_COLUMN, makeSea, type Sea } from './sea'
-import { kindOf } from './shipKinds'
-import { makeShip, type NavalSide, type Ship } from './ships'
-import { PIRATE_SHIP_NAMES, PLAYER_SHIP_NAMES, shipName } from './shipNames'
+import { SHIP_KINDS, type ShipKind } from '../../config/port'
+import type { Tile } from '../../battle/grid'
+import type { BattleUnit } from '../../battle/units'
+import { SeededDice } from '../../core/random'
+import type { NavalBattle } from '../navalBattle'
+import { BEACH_COLUMN, makeSea, type Sea } from '../sea'
+import { kindOf } from '../shipKinds'
+import { makeShip, type NavalSide, type Ship } from '../ships'
+import { PIRATE_SHIP_NAMES, PLAYER_SHIP_NAMES, shipName } from '../shipNames'
 
 /**
  * One ship of a fleet, as the port keeps it: its kind and the men aboard.
@@ -128,7 +128,7 @@ const wallRows = (count: number, rows: number, dice: SeededDice): number[] => {
 
 /**
  * A wall cannon on the beach wall, on that row. It faces up the wall, so its starboard
- * gun looks out to sea along its row (see shipKinds.ts). It has no crew or riflemen.
+ * gun looks out to sea along its row (see naval/shipKinds.ts). It has no crew or riflemen.
  */
 const wallCannonOnRow = (row: number): Ship => {
   return makeShip({ id: `wall-${row + 1}`, name: `Wall cannon (row ${row + 1})`, kind: 'wall-cannon', side: 'player', tile: { x: BEACH_COLUMN, y: row }, facing: 'up', crew: 0, riflemen: 0 })

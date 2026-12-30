@@ -1,6 +1,6 @@
 /**
  * Boarding battle config: every number the fight on deck uses (src/battle/boarding/
- * and src/naval/boarding.ts). Change a number here and the rules and screens pick it up.
+ * and src/naval/boarding/boarding.ts). Change a number here and the rules and screens pick it up.
  *
  * n's plan (Dec 26): a ship beside an enemy ship can Board it. Then the fight is
  * played out on the defending ship's deck, as a grid battle like the land battles:

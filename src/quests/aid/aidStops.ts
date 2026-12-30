@@ -4,7 +4,7 @@
  * - 'event': a story event, picked as on any quest but with no boss or villain in it (see eventStop.ts).
  * - 'convoy': a convoy battle on the road: the heroes guard the carts (see battle/garrison/aidConvoyBattle.ts).
  * - 'sea': a fight with pirates at sea: the ships sailing with the cargo against a pirate fleet
- *   as strong as the quest's pirate rating (see naval/fleetBattles.ts). The ships' captains fight
+ *   as strong as the quest's pirate rating (see naval/fleets/fleetBattles.ts). The ships' captains fight
  *   on deck if a ship is boarded; the party stays aboard and out of it.
  *
  * Every roll uses the quest's own dice, and the moved-on seed is saved.
@@ -13,8 +13,8 @@ import { createAidConvoyBattle } from '../../battle/garrison/aidConvoyBattle'
 import type { GameState } from '../../core/gameState'
 import { SeededDice } from '../../core/random'
 import { findAdventurer, type Adventurer } from '../../heroes/adventurers'
-import { createSeaFightBattle } from '../../naval/fleetBattles'
-import { pirateFleetFor } from '../../naval/pirateFleets'
+import { createSeaFightBattle } from '../../naval/fleets/fleetBattles'
+import { pirateFleetFor } from '../../naval/fleets/pirateFleets'
 import { withCaptainUnits } from '../../port/captains'
 import type { ActiveQuest } from '../activeQuest'
 import { setUpEventStop } from '../eventStop'

@@ -14,12 +14,12 @@
  * The cannons it counts are the ones its crew can work (see cannonsReadyOn:
  * one sailor steers, each cannon fired takes one more).
  */
-import { distance } from '../battle/grid'
-import { AI_BOARDING_MIN_CHANCE, AI_BOARDING_SCORE, CANNON_DAMAGE, CANNON_HIT_CHANCE, RIFLE_KILL_CHANCE } from '../config/naval'
-import { courses, moveShip, type Course } from './movement'
-import { shipsOf, withShip, type NavalBattle } from './navalBattle'
-import { cannonsReadyOn, type Broadside, type Ship } from './ships'
-import { shipOptions } from './shipOptions'
+import { distance } from '../../battle/grid'
+import { AI_BOARDING_MIN_CHANCE, AI_BOARDING_SCORE, CANNON_DAMAGE, CANNON_HIT_CHANCE, RIFLE_KILL_CHANCE } from '../../config/naval'
+import { courses, moveShip, type Course } from '../movement'
+import { shipsOf, withShip, type NavalBattle } from '../navalBattle'
+import { cannonsReadyOn, type Broadside, type Ship } from '../ships'
+import { shipOptions } from '../shipOptions'
 
 /** Sails to the best place found (or stays, if staying is best). */
 export const sailBestCourse = (battle: NavalBattle, ship: Ship): NavalBattle => {

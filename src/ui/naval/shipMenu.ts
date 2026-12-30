@@ -13,7 +13,7 @@
  * The arrow keys (or WASD) move a cursor up and down it, skipping greyed-out lines.
  */
 import { BOARDING_RANGE, RIFLE_RANGE } from '../../config/naval'
-import { boardingTargets } from '../../naval/boarding'
+import { boardingTargets } from '../../naval/boarding/boarding'
 import { broadsideTargets } from '../../naval/cannons'
 import type { NavalBattle } from '../../naval/navalBattle'
 import { rifleTargets } from '../../naval/rifles'

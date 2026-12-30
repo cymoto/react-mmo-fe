@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { emptyResources } from '../../../../map/resources'
-import { createSeaFightBattle } from '../../../../naval/fleetBattles'
+import { createSeaFightBattle } from '../../../../naval/fleets/fleetBattles'
 import type { NavalFight, NavalFightResult } from '../../../../port/navalFights'
 import { gameWithPort, portShip } from '../../../../port/tests/testPort'
 import { navalFightOnScreen } from '../navalFightOnScreen'

@@ -34,7 +34,7 @@ export interface AidDetails {
   cargo: AidCargo
   /** How strong the raiders at each convoy battle are (see battle/garrison/fightLineup.ts). */
   convoyStrength: number
-  /** How many points of pirate ships come at each sea fight (see naval/pirateFleets.ts). */
+  /** How many points of pirate ships come at each sea fight (see naval/fleets/pirateFleets.ts). */
   pirateRating: number
 }
 

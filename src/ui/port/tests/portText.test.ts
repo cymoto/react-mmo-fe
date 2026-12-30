@@ -8,7 +8,7 @@ import { hours } from '../../../port/port'
 import { frozenTrip, newTradeTrip } from '../../../port/tradeTrips'
 import { orderStatusText, tripStatusText } from '../portTimes'
 import { CARGO_CR_PER_COPPER } from '../../../config/port'
-import { fleetStrength } from '../../../naval/fleetStrength'
+import { fleetStrength } from '../../../naval/fleets/fleetStrength'
 import { challengeRating } from '../../../port/cargo'
 import { dangerText, tripDanger, typicalPirateStrength } from '../tripDanger'
 

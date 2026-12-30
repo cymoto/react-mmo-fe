@@ -26,7 +26,7 @@
  * boarding's result once its banner says so, and a sunk ship stays until its broadside is over
  * (see playback/lossesAsShown.ts).
  *
- * Boarding starts a fight on the boarded ship's deck (see src/naval/boarding.ts).
+ * Boarding starts a fight on the boarded ship's deck (see src/naval/boarding/boarding.ts).
  * Once the playback is over, the deck's grid battle (`deckView`, the battle screen
  * of src/ui/battle/BattleView.tsx) shows instead of the sea until the fight on deck
  * is won or lost; then the sea comes back and the boarding's end plays.

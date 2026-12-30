@@ -5,7 +5,7 @@
  */
 import type { Tile } from '../battle/grid'
 import { sameTile } from '../battle/grid'
-import type { Boarding } from './boarding'
+import type { Boarding } from './boarding/boarding'
 import type { NavalEvent } from './events'
 import type { Sea } from './sea'
 import type { NavalSide, Ship } from './ships'
@@ -24,7 +24,7 @@ export interface NavalBattle {
   /** The dice's seed, moved on by each roll (see core/random.ts). */
   seed: number
   /**
-   * The boarding fight going on right now, on a ship's deck (see boarding.ts), or null.
+   * The boarding fight going on right now, on a ship's deck (see boarding/boarding.ts), or null.
    * While it's on, nothing else happens at sea. Missing (a battle saved before boarding fights) counts as none.
    */
   boarding?: Boarding | null

@@ -5,7 +5,7 @@ import { withNavalFightLetter, isNavalFightLetter } from '../../mail/navalFightL
 import { emptyResources } from '../../map/resources'
 import { findShip, shipsOf, withoutShip, withResultChecked, withShip, type NavalBattle } from '../../naval/navalBattle'
 import { isWallCannon } from '../../naval/shipKinds'
-import type { FleetShip } from '../../naval/fleetBattles'
+import type { FleetShip } from '../../naval/fleets/fleetBattles'
 import { finishNavalFight } from '../navalFightOutcome'
 import type { NavalFight } from '../navalFights'
 import { hours } from '../port'

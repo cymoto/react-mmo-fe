@@ -10,7 +10,7 @@
  * player opens its battle from there (see navalFightBattles.ts).
  * A fight is plain data inside the port, so it saves with the game.
  */
-import type { FleetShip } from '../naval/fleetBattles'
+import type { FleetShip } from '../naval/fleets/fleetBattles'
 import type { NavalBattle } from '../naval/navalBattle'
 import type { Resources } from '../map/resources'
 import type { PortShip } from './port'

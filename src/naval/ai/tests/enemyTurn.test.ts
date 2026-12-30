@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { distance } from '../../battle/grid'
-import { DEFAULT_SHIP_KIND } from '../../config/naval'
-import { SAILORS_TO_SAIL, SHIP_KINDS } from '../../config/port'
+import { distance } from '../../../battle/grid'
+import { DEFAULT_SHIP_KIND } from '../../../config/naval'
+import { SAILORS_TO_SAIL, SHIP_KINDS } from '../../../config/port'
 import { runEnemyTurn } from '../enemyTurn'
-import { findShip } from '../navalBattle'
-import { fixedDice, makeTestBattle, makeTestShip } from './testNaval'
+import { findShip } from '../../navalBattle'
+import { fixedDice, makeTestBattle, makeTestShip } from '../../tests/testNaval'
 
 describe('the enemy ships', () => {
   it('sail toward the nearest player ship when nothing is in reach', () => {

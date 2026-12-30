@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Boarding } from '../boarding'
+import type { Boarding } from '../boarding/boarding'
 import { allShipsDone, hasAnythingLeft, shipOptions } from '../shipOptions'
 import { makeTestBattle, makeTestShip } from './testNaval'
 

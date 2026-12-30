@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { PIRATE_FLEET_MAX_SHIPS, PIRATE_SHIP_KINDS, SHIP_KINDS, type ShipKind, type ShipKindInfo } from '../../config/port'
-import { SeededDice } from '../../core/random'
+import { PIRATE_FLEET_MAX_SHIPS, PIRATE_SHIP_KINDS, SHIP_KINDS, type ShipKind, type ShipKindInfo } from '../../../config/port'
+import { SeededDice } from '../../../core/random'
 import { pirateFleetFor } from '../pirateFleets'
 
 /** A kind's numbers, with the optional ones (like fleetPoints) readable on any kind. */

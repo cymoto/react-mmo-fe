@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createPortRaidBattle } from '../../../../naval/fleetBattles'
+import { createPortRaidBattle } from '../../../../naval/fleets/fleetBattles'
 import { withoutShip } from '../../../../naval/navalBattle'
 import { knockedOutWallTiles, wallCannonTiles, withWallTilesSeen } from '../wallCannonTiles'
 

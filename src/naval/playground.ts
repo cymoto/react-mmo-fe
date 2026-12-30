@@ -9,7 +9,7 @@
  * the enemy's down the right edge facing left.
  *
  * The form also picks the scenario: an open-sea battle, or a pirate raid on your port (the port
- * raid's battle from fleetBattles.ts: the beach wall down the far-left column, lined with
+ * raid's battle from fleets/fleetBattles.ts: the beach wall down the far-left column, lined with
  * PLAYGROUND_RAID_WALL_CANNONS wall cannons, your ships just right of it). The same ship pickers
  * set the fleets for both.
  *
@@ -21,7 +21,7 @@ import { playgroundCaptainUnit } from '../battle/boarding/deckCrew'
 import { DEFAULT_SHIP_KIND, MAX_SHIPS_PER_SIDE, PLAYGROUND_RAID_WALL_CANNONS } from '../config/naval'
 import { PIRATE_SHIP_KINDS, PLAYER_SHIP_KINDS, SHIP_KINDS, type ShipKind } from '../config/port'
 import { SeededDice } from '../core/random'
-import { createPortRaidBattle, type FleetShip } from './fleetBattles'
+import { createPortRaidBattle, type FleetShip } from './fleets/fleetBattles'
 import type { NavalBattle } from './navalBattle'
 import { makeSea } from './sea'
 import { makeShip, type NavalSide, type Ship } from './ships'
@@ -124,7 +124,7 @@ export const createNavalBattle = (setup: NavalSetup, seed: number): NavalBattle 
 }
 
 /**
- * A pirate raid on your port: the port raid's own battle (see fleetBattles.ts), with the beach wall
+ * A pirate raid on your port: the port raid's own battle (see fleets/fleetBattles.ts), with the beach wall
  * lined with PLAYGROUND_RAID_WALL_CANNONS wall cannons, your picked ships as the ships in port and the
  * picked pirate ships as the raiders.
  */

@@ -27,18 +27,18 @@
  * can't be boarded.
  *
  * boardingChance is only the pirates' AI's rough guess at its odds (more riflemen than the
- * defenders: better odds), to decide whether to board at all (see enemyTargets.ts).
+ * defenders: better odds), to decide whether to board at all (see ai/enemyTargets.ts).
  */
-import { distance } from '../battle/grid'
-import type { Battle } from '../battle/battleState'
-import { createBoardingBattle, type BoardingSetup } from '../battle/boarding/boardingSetup'
-import { BOARDING_BASE_CHANCE, BOARDING_CHANCE_PER_RIFLEMAN, BOARDING_MAX_CHANCE, BOARDING_MIN_CHANCE, BOARDING_RANGE } from '../config/naval'
-import type { ShipKind } from '../config/port'
-import { findShip, opponentOf, shipsOf, withEvent, withLog, withShip, type NavalBattle } from './navalBattle'
+import { distance } from '../../battle/grid'
+import type { Battle } from '../../battle/battleState'
+import { createBoardingBattle, type BoardingSetup } from '../../battle/boarding/boardingSetup'
+import { BOARDING_BASE_CHANCE, BOARDING_CHANCE_PER_RIFLEMAN, BOARDING_MAX_CHANCE, BOARDING_MIN_CHANCE, BOARDING_RANGE } from '../../config/naval'
+import type { ShipKind } from '../../config/port'
+import { findShip, opponentOf, shipsOf, withEvent, withLog, withShip, type NavalBattle } from '../navalBattle'
 import { finishBoarding } from './boardingOutcome'
-import { canFireRifles } from './rifles'
-import { isWallCannon, kindOf } from './shipKinds'
-import type { Ship } from './ships'
+import { canFireRifles } from '../rifles'
+import { isWallCannon, kindOf } from '../shipKinds'
+import type { Ship } from '../ships'
 
 /** A fight on a ship's deck, going on inside the sea battle. */
 export interface Boarding {

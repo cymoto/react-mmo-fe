@@ -1,7 +1,7 @@
 /**
  * Ship captains (n): every ship has a captain. The player's captains are heroes from
  * the roster, assigned at the Shipyard; the pirates always have their Pirate Captain.
- * A captain fights on deck when their ship is boarded or boards (see src/naval/boarding.ts).
+ * A captain fights on deck when their ship is boarded or boards (see src/naval/boarding/boarding.ts).
  *
  * The rules here (decided for n's plan):
  * - A ship with no hero assigned sails with the default captain (n: "make it so ships don't
@@ -27,7 +27,7 @@ import type { GameState } from '../core/gameState'
 import { defaultCaptainUnit, heroCaptainUnit } from '../battle/boarding/deckCrew'
 import { findAdventurer } from '../heroes/adventurers'
 import { isPlayerHero } from '../heroes/playerCharacter'
-import type { FleetShip } from '../naval/fleetBattles'
+import type { FleetShip } from '../naval/fleets/fleetBattles'
 import { isOnQuest } from '../quests/activeQuest'
 import { findPortShip, replacePortShip, withPortLog, type Port, type PortShip } from './port'
 

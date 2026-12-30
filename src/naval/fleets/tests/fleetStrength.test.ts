@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SHIP_KINDS, SHIP_STRENGTH_PER_CANNON, SHIP_STRENGTH_PER_HULL, STRENGTH_PER_RIFLEMAN, STRENGTH_PER_SAILOR } from '../../config/port'
+import { SHIP_KINDS, SHIP_STRENGTH_PER_CANNON, SHIP_STRENGTH_PER_HULL, STRENGTH_PER_RIFLEMAN, STRENGTH_PER_SAILOR } from '../../../config/port'
 import type { FleetShip } from '../fleetBattles'
 import { fleetStrength, settlesItself } from '../fleetStrength'
 

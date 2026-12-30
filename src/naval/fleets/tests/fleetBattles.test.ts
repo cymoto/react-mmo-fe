@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { SEA_ROWS } from '../../config/naval'
-import { SHIP_KINDS } from '../../config/port'
+import { SEA_ROWS } from '../../../config/naval'
+import { SHIP_KINDS } from '../../../config/port'
 import { createPortRaidBattle, createSeaFightBattle, survivingFleet, type FleetShip } from '../fleetBattles'
-import { findShip, shipsOf, withoutShip, withResultChecked, withShip } from '../navalBattle'
-import { isOpenWater } from '../sea'
-import { isWallCannon } from '../shipKinds'
+import { findShip, shipsOf, withoutShip, withResultChecked, withShip } from '../../navalBattle'
+import { isOpenWater } from '../../sea'
+import { isWallCannon } from '../../shipKinds'
 
 const playerFleet: FleetShip[] = [
   { id: 'ship-1', kind: 'escort', crew: 5, riflemen: 3, name: 'Gull' },

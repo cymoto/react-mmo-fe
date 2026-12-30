@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { MAX_SHIPS_PER_SIDE, SEA_START_COLUMNS, DEFAULT_SHIP_KIND } from '../../config/naval'
 import { PIRATE_SHIP_KINDS, PLAYER_SHIP_KINDS, SHIP_KINDS } from '../../config/port'
 import { sameTile } from '../../battle/grid'
-import { createNavalBattle, defaultNavalSetup, planKind, planLimits, shipKindsFor, withShipCount, withShipPlan } from '../setup'
+import { createNavalBattle, defaultNavalSetup, planKind, planLimits, shipKindsFor, withShipCount, withShipPlan } from '../playground'
 
 describe('the naval playground setup', () => {
   it('starts with two ships a side of the side’s default kind, each with a full crew and full riflemen (n)', () => {

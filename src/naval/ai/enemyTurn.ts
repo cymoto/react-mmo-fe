@@ -7,15 +7,15 @@
  * 2. Fire each broadside that has a target, then board or fire its rifles (enemyTargets.ts).
  *
  * Boarding starts a fight on the player's ship's deck, which the player plays out (see
- * boarding.ts). The enemy turn stops there, and the ships that haven't had their turn yet
+ * boarding/boarding.ts). The enemy turn stops there, and the ships that haven't had their turn yet
  * are kept on the boarding (enemyShipsLeft), to go once the fight is over.
  */
-import { AI_MAX_ROUNDS } from '../config/naval'
-import type { SeededDice } from '../core/random'
+import { AI_MAX_ROUNDS } from '../../config/naval'
+import type { SeededDice } from '../../core/random'
 import { sailBestCourse } from './enemyCourse'
 import { boardOrShoot, fireBestBroadside } from './enemyTargets'
-import { canStillAct, findShip, shipsOf, type NavalBattle } from './navalBattle'
-import type { Broadside } from './ships'
+import { canStillAct, findShip, shipsOf, type NavalBattle } from '../navalBattle'
+import type { Broadside } from '../ships'
 
 /**
  * The enemy ships with these ids take their turns, in order (every enemy ship, if no list is

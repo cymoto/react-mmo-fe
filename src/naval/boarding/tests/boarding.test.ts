@@ -4,16 +4,16 @@
  * When it ends, the sea battle goes on with the ship taken or the boarders lost.
  */
 import { describe, expect, it } from 'vitest'
-import { withResult, type Battle } from '../../battle/battleState'
-import { DEFAULT_CAPTAIN_KIND, defaultCaptainId, playgroundCaptainUnit } from '../../battle/boarding/deckCrew'
-import { DECK_SIZE } from '../../config/boarding'
-import { BOARDING_MAX_CHANCE, BOARDING_MIN_CHANCE, DEFAULT_SHIP_KIND } from '../../config/naval'
-import type { BattleCommand } from '../../core/battleCommands'
+import { withResult, type Battle } from '../../../battle/battleState'
+import { DEFAULT_CAPTAIN_KIND, defaultCaptainId, playgroundCaptainUnit } from '../../../battle/boarding/deckCrew'
+import { DECK_SIZE } from '../../../config/boarding'
+import { BOARDING_MAX_CHANCE, BOARDING_MIN_CHANCE, DEFAULT_SHIP_KIND } from '../../../config/naval'
+import type { BattleCommand } from '../../../core/battleCommands'
 import { boardingChance, boardingTargets, boardShip } from '../boarding'
 import { runBoardingCommand } from '../boardingBattle'
-import { runNavalCommand } from '../commands'
-import { findShip, type NavalBattle } from '../navalBattle'
-import { makeTestBattle, makeTestShip } from './testNaval'
+import { runNavalCommand } from '../../commands'
+import { findShip, type NavalBattle } from '../../navalBattle'
+import { makeTestBattle, makeTestShip } from '../../tests/testNaval'
 
 const captain = playgroundCaptainUnit('captain-p1')
 const boarder = makeTestShip({ id: 'p1', tile: { x: 5, y: 5 }, riflemen: 6, crew: 8, captain })

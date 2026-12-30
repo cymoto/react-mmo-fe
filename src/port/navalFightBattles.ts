@@ -10,7 +10,7 @@
  *   port that has no ships and no wall cannons left by then is lost at once.
  * - navalFightCommand runs one of the player's orders on the battle (naval/commands.ts).
  * - boardingFightCommand runs a grid battle command on the fight on deck while a ship
- *   is boarded (naval/boardingBattle.ts); when the deck fight is over the sea battle goes on.
+ *   is boarded (naval/boarding/boardingBattle.ts); when the deck fight is over the sea battle goes on.
  * - Every ship in port goes out to fight a raid, and each ship's captain comes along as their
  *   battle unit: its hero, or the default captain on a ship with no hero (see captains.ts).
  * - When the battle is won or lost, finishNavalFight (navalFightOutcome.ts) works out
@@ -21,9 +21,9 @@ import type { BattleCommand } from '../core/battleCommands'
 import type { GameState } from '../core/gameState'
 import type { BattleUnit } from '../battle/units'
 import { withItemsFromUnits } from '../items/afterBattle'
-import { runBoardingCommand } from '../naval/boardingBattle'
+import { runBoardingCommand } from '../naval/boarding/boardingBattle'
 import { runNavalCommand } from '../naval/commands'
-import { createPortRaidBattle, createSeaFightBattle } from '../naval/fleetBattles'
+import { createPortRaidBattle, createSeaFightBattle } from '../naval/fleets/fleetBattles'
 import type { NavalBattle } from '../naval/navalBattle'
 import { withCaptainUnits } from './captains'
 import { finishNavalFight } from './navalFightOutcome'

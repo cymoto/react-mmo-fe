@@ -10,16 +10,16 @@
  * A boarding's fight on deck uses the real battle screen too. It's handed a copy of
  * the game whose `send` runs grid battle commands on this screen's battle instead of
  * the saved game (like the land playground, see info/playground/PlaygroundBattle.tsx).
- * The playground's ships sail with the default captain (see naval/setup.ts).
+ * The playground's ships sail with the default captain (see naval/playground.ts).
  */
 import { useState } from 'react'
 import type { Battle } from '../../../battle/battleState'
 import type { Action } from '../../../core/actions'
 import { battleCommandOf } from '../../../core/battleCommands'
-import { runBoardingCommand } from '../../../naval/boardingBattle'
+import { runBoardingCommand } from '../../../naval/boarding/boardingBattle'
 import { runNavalCommand, type NavalCommand } from '../../../naval/commands'
 import type { NavalBattle } from '../../../naval/navalBattle'
-import { createNavalBattle, defaultNavalSetup, type NavalSetup } from '../../../naval/setup'
+import { createNavalBattle, defaultNavalSetup, type NavalSetup } from '../../../naval/playground'
 import { BattleView } from '../../battle/BattleView'
 import { smokeSeed } from '../../shared/smokeSeed'
 import type { Game } from '../../useGame'

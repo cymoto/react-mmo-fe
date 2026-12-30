@@ -6,11 +6,11 @@
  * refuses orders for ships that aren't the player's. An order that can't be
  * carried out hands back the very same battle, so the screen can tell nothing happened.
  * While a fight on deck is going on (battle.boarding), no order goes at sea: the deck
- * fight's own commands are run by runBoardingCommand (boardingBattle.ts).
+ * fight's own commands are run by runBoardingCommand (boarding/boardingBattle.ts).
  */
 import type { Tile } from '../battle/grid'
 import { SeededDice } from '../core/random'
-import { boardShip } from './boarding'
+import { boardShip } from './boarding/boarding'
 import { fireBroadside } from './cannons'
 import { moveShip } from './movement'
 import { findShip, type NavalBattle } from './navalBattle'

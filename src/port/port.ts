@@ -23,7 +23,7 @@
 import { MAP_LOG_LINES } from '../config/map'
 import { SHIP_KINDS, type PortBuildingKind, type ShipKind } from '../config/port'
 import type { GameState } from '../core/gameState'
-import type { FleetShip } from '../naval/fleetBattles'
+import type { FleetShip } from '../naval/fleets/fleetBattles'
 import { emptyResources, type Resources } from '../map/resources'
 import type { NavalFight, NavalFightResult } from './navalFights'
 import type { TradeTrip } from './tradeTrips'

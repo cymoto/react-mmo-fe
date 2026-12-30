@@ -37,7 +37,7 @@ export const AID_EXPERIENCE_PER_STOP = 40
  * How tough the enemies are. The challenge rating (CR, see challengeRating.ts) makes every
  * enemy's stats grow; the convoy strength (see fights.ts and battle/garrison/fightLineup.ts)
  * brings more raiders to each convoy battle; the pirate rating buys pirate ships at sea
- * (see naval/pirateFleets.ts: a Skiff costs 1, a Skirmisher 2, a Raider 3).
+ * (see naval/fleets/pirateFleets.ts: a Skiff costs 1, a Skirmisher 2, a Raider 3).
  * Each step adds the "per step" amount (guesses). The CR is rounded down, so 0.5 means +1 CR every 2 steps.
  */
 export const AID_BASE_CHALLENGE_RATING = 1
