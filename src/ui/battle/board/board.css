@@ -103,7 +103,7 @@
 .unit {
   display: flex;
   flex-direction: column;
-  /* Its padding is set per board in boardLook.ts (unitBox): a % here would count from the whole board's width. */
+  /* Its padding is set per board in unitLook.ts (unitBox): a % here would count from the whole board's width. */
   transition: left 0.12s linear, top 0.12s linear;
 }
 
@@ -123,7 +123,7 @@
 .gear-figure-weapon { right: -12%; bottom: 0; width: 62%; height: 72%; }
 .unit-done { filter: grayscale(1) brightness(0.6); }
 /* A unit looking the other way from how its picture is drawn (a hero who walked left, a bandit, a
-   monster that walked right; see isFlipped in boardLook.ts) is mirrored: -1.35 across flips it,
+   monster that walked right; see isFlipped in unitLook.ts) is mirrored: -1.35 across flips it,
    1.35 down keeps it grown like everyone else. Only the sprite flips, not the HP bars or marks. */
 .unit-flipped > svg,
 .unit-flipped > .gear-figure { transform: scale(-1.35, 1.35); }

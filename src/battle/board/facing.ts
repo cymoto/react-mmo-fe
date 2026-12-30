@@ -1,6 +1,6 @@
 /**
  * Facing: which way a unit looks on the battle board, left or right. The board flips a
- * unit's picture to match (see unitClasses in src/ui/battle/board/boardLook.ts).
+ * unit's picture to match (see unitClasses in src/ui/battle/board/unitLook.ts).
  *
  * - A battle starts with the party facing right and the enemies facing left (toward each other).
  * - A walk turns the unit the way it went across the board: from where it stood to where it

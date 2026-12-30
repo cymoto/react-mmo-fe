@@ -17,6 +17,31 @@ sheet sideways in 4 jumps, so the square shows frame 1, 2, 3, 4 like a flip book
 slide together, so the armor stays on the body. The game picks the **row** (idle, walk, swing...)
 from what the unit is doing.
 
+## Add your own sprite sheet in 6 steps
+
+You never touch code to swap in your own drawing. A PNG with the right name, in the right folder,
+at the right size, replaces the drawn placeholder by itself.
+
+1. **Find the sheet's name and size.** Every name is listed in [README.md, section 5](README.md#5-file-rules).
+   Hero, troop, armor, weapon, body and hair sheets are **192 x 288** (4 frames of 48 x 48 across,
+   6 rows down: idle, walk, swing, shoot-bow, shoot-gun, cast). Enemy sheets are **192 x 96**
+   (4 frames across, 2 rows: idle and attack; the dragon is 192 x 144 with a third row).
+2. **Open its template** from [`templates/`](templates/) (same name as the sheet) in any pixel art
+   app, like Aseprite, Piskel or LibreSprite. The template shows every frame's box, the ground line,
+   and where the head, hands and feet go, so your drawing lines up with the other layers.
+3. **Draw on a new layer on top**, one picture per box, keeping to the poses the template marks.
+   Heroes face right; enemies face left. Leave everything outside your drawing see-through.
+4. **Hide the template layer and export a PNG** at 100% scale, at exactly the size from step 1.
+5. **Save it** as `public/art/sprites/custom/<kind>/<name>.png`, for example
+   `public/art/sprites/custom/enemies/skeleton.png` or `public/art/sprites/custom/armor/plate-armor.png`.
+   Make the folder inside `custom/` if it isn't there.
+6. **Check and ship it:** run `npm run check-sprites` (it says OK, or what's WRONG with the name or
+   size), look at it with `npm run dev`, then commit and push. The live site rebuilds and uses it.
+
+To go back to the placeholder, delete your file from `custom/`. Section 8 below explains how this
+swap works inside the code, and [README.md, section 6](README.md#6-step-by-step) walks through each
+step with pictures of the marks.
+
 ---
 
 ## 1. Words used on this page
