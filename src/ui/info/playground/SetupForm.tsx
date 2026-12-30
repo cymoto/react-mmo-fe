@@ -1,6 +1,7 @@
 /**
- * The battle playground's setup form (see BattlePlayground.tsx): the map,
- * troops, garrison level, heroes, enemies, boss and challenge rating, and Play.
+ * The battle playground's setup form (see BattlePlayground.tsx): the map and Play
+ * in a bar across the top, then your side (troops, garrison level, heroes) on the
+ * left and the enemies (enemies, boss, challenge rating) on the right.
  * The hero and enemy pickers live in HeroPickers.tsx and EnemyPickers.tsx.
  */
 import type { PlaygroundMap, PlaygroundSetup } from '../../../battle/setup/playground'
@@ -24,18 +25,49 @@ interface SetupFormProps {
 }
 
 /**
- * The form: map, troops, garrison level, heroes to add, enemies to add, boss, challenge
- * rating and Play, then the heroes and enemies picked so far. The picked lists are last,
- * so however long they get, every button above them stays in the same place.
+ * The form, laid out to use a wide screen: a bar across the top with what both sides share
+ * (the map and Play), then two columns side by side, your side on the left (troops, garrison
+ * level, heroes) and the enemies on the right (enemies, boss, challenge rating), like the
+ * battle itself, where your units start on the left. On a narrow phone screen the two columns
+ * stack, your side first (the CSS is in info.css). Each column ends with what's been picked so
+ * far, so however long that list gets, every button above it stays in the same place.
  */
 export const SetupForm = ({ setup, hired, onChange, onPlay }: SetupFormProps) => {
-  const reason = whyCantPlay(setup)
   return (
-    <article className="story-card playground">
+    <article className="story-card playground playground-setup">
       <h3>Battle playground</h3>
       <p>Try out any battle. Nothing here touches your game.</p>
+      <SharedBar setup={setup} onChange={onChange} onPlay={onPlay} />
+      <div className="playground-sides">
+        <YourSide setup={setup} hired={hired} onChange={onChange} />
+        <EnemySide setup={setup} onChange={onChange} />
+      </div>
+    </article>
+  )
+}
+
+/** The bar across the top, for both sides: the map buttons, and Play (greyed out with why when the setup can't be played). */
+const SharedBar = ({ setup, onChange, onPlay }: Omit<SetupFormProps, 'hired'>) => {
+  const reason = whyCantPlay(setup)
+  return (
+    <div className="playground-shared">
       <MapPicker map={setup.map} onPick={(map) => onChange({ ...setup, map })} />
-      <h4>Troops</h4>
+      <div className="button-row">
+        <button type="button" className="buy-button" data-testid="playground-play" onClick={onPlay} disabled={reason !== null}>
+          Play
+        </button>
+        <ReasonNote reason={reason} />
+      </div>
+    </div>
+  )
+}
+
+/** The left column: your troops, the garrison level, heroes to add, and the heroes picked so far. */
+const YourSide = ({ setup, hired, onChange }: Omit<SetupFormProps, 'onPlay'>) => {
+  return (
+    <section className="playground-side" aria-label="Your side">
+      <h4 className="playground-side-title">Your side</h4>
+      <h5>Troops</h5>
       <ul className="playground-list">
         {TROOP_KINDS.map((kind) => (
           <TroopRow key={kind} kind={kind} count={setup.troops[kind]} onSet={(count) => onChange(withTroopCount(setup, kind, count))} />
@@ -47,10 +79,20 @@ export const SetupForm = ({ setup, hired, onChange, onPlay }: SetupFormProps) =>
         max={MAX_PLAYGROUND_LEVEL}
         onSet={(level) => onChange({ ...setup, garrisonLevel: level })}
       />
-      <h4>Heroes</h4>
+      <h5>Heroes</h5>
       <HeroMaker setup={setup} onChange={onChange} />
       <HiredHeroAdder setup={setup} hired={hired} onChange={onChange} />
-      <h4>Enemies</h4>
+      <h5>Heroes picked</h5>
+      <PickedHeroes setup={setup} onChange={onChange} />
+    </section>
+  )
+}
+
+/** The right column: enemies to add, the boss, the enemies' challenge rating, and the enemies picked so far. */
+const EnemySide = ({ setup, onChange }: { setup: PlaygroundSetup; onChange: (setup: PlaygroundSetup) => void }) => {
+  return (
+    <section className="playground-side playground-side-enemy" aria-label="Enemies">
+      <h4 className="playground-side-title">Enemies</h4>
       <EnemyAdder setup={setup} onChange={onChange} />
       <BossPicker setup={setup} onChange={onChange} />
       <NumberRow
@@ -59,17 +101,9 @@ export const SetupForm = ({ setup, hired, onChange, onPlay }: SetupFormProps) =>
         max={MAX_PLAYGROUND_CR}
         onSet={(rating) => onChange({ ...setup, challengeRating: rating })}
       />
-      <div className="button-row">
-        <button type="button" className="buy-button" data-testid="playground-play" onClick={onPlay} disabled={reason !== null}>
-          Play
-        </button>
-        <ReasonNote reason={reason} />
-      </div>
-      <h4>Heroes picked</h4>
-      <PickedHeroes setup={setup} onChange={onChange} />
-      <h4>Enemies picked</h4>
+      <h5>Enemies picked</h5>
       <PickedEnemies setup={setup} onChange={onChange} />
-    </article>
+    </section>
   )
 }
 

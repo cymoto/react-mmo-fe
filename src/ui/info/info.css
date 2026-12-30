@@ -63,3 +63,37 @@ img.info-ship-art { object-fit: contain; }
 .playground-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
 .playground-name { min-width: 11em; }
 .playground select { background: var(--card); color: inherit; border: 1px solid var(--teal); padding: 4px 6px; font: inherit; }
+
+/*
+ * The playground's setup forms (land SetupForm.tsx and naval NavalSetupForm.tsx) use the
+ * width: the page widens (like the battles and the map do) so your side and the enemies'
+ * fit side by side, your side on the left and the enemies on the right.
+ */
+.page:has(.playground-setup) { max-width: 1400px; }
+.playground h5 { margin: 12px 0 4px; color: var(--teal); font-size: 15px; }
+/* The bar across the top with what both sides share (the map or scenario, Play): it wraps on a narrow screen. */
+.playground-shared {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: rgba(20, 184, 166, 0.08);
+}
+.playground-shared .button-row { margin: 0; }
+/* The two columns. `minmax(0, 1fr)` lets a column shrink below its widest row instead of pushing the other off screen. */
+.playground-sides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.playground-side { padding: 12px 14px; border: 1px solid var(--edge); border-radius: 6px; }
+.playground-side .playground-row { flex-wrap: wrap; }
+.playground .playground-side-title { margin: 0 0 8px; font-size: 18px; }
+/* The enemies' column gets a red edge, like their red flags in battle. */
+.playground-side-enemy { border-color: #b91c1c; }
+.playground-side-enemy .playground-side-title { color: #f87171; }
+/* On a narrow (phone) screen the columns stack, your side first. */
+@media (max-width: 800px) {
+  .playground-sides { grid-template-columns: minmax(0, 1fr); }
+}
