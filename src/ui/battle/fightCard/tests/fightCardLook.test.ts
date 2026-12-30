@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { FightScene } from '../../../../battle/scenes/scenes'
 import { actingRow, affectedUnits, backgroundFor, facesWrongWay, fighterBodyClass, fighterClass, parryKey, selfResult } from '../fightCardLook'
-import { testBattle, testEnemy, testUnit } from '../../tests/fixtures'
+import { testBattle, testEnemy, testParry, testUnit } from '../../tests/fixtures'
 
 describe('facesWrongWay', () => {
   it('mirrors an enemy on the left and a hero on the right', () => {
@@ -99,7 +99,7 @@ describe('fighterBodyClass', () => {
 
 describe('parryKey', () => {
   it('changes with each attacker and as the enemies left to act get fewer', () => {
-    const parry = { attackerId: 'e1', targetId: 'a1', arrows: [], enemiesLeft: ['e2', 'e3'], slow: false, shielded: false }
+    const parry = testParry({ enemiesLeft: ['e2', 'e3'] })
     const first = parryKey(testBattle([], { parry, turn: 2 }))
     const second = parryKey(testBattle([], { parry: { ...parry, attackerId: 'e2', enemiesLeft: ['e3'] }, turn: 2 }))
     expect(first).toBe('2-e1-a1-2')

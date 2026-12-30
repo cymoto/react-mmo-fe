@@ -61,7 +61,7 @@ const SHEET_DATA: Readonly<Record<string, string>> = Object.fromEntries(
 )
 
 /** True if a site path (like "/art/sprites/body.png") is a real picture in public/. */
-export const isPublicFile = (sitePath: string): boolean => {
+const isPublicFile = (sitePath: string): boolean => {
   return PICTURES.has(sitePath)
 }
 
@@ -238,7 +238,7 @@ const sheetFileOf = (layer: SpriteLayer): string => {
  * A sprite sheet's width and height. Every PNG starts with an 8-byte signature and then its
  * "IHDR" header, which holds the width at byte 16 and the height at byte 20 (4 bytes each, big end first).
  */
-export const pngSize = (sitePath: string): { width: number; height: number } => {
+const pngSize = (sitePath: string): { width: number; height: number } => {
   // atob turns the base64 text after the comma back into the file's bytes (one character per byte).
   const bytes = atob(SHEET_DATA[sitePath].split(',')[1].slice(0, 32))
   return { width: bigEndianAt(bytes, 16), height: bigEndianAt(bytes, 20) }

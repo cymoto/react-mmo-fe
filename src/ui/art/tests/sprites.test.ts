@@ -36,10 +36,9 @@ describe('sprites', () => {
     ['every armor in layout.json', 'armor', idsOf(SPRITE_LAYOUT.armor)],
     ['every weapon in layout.json', 'weapons', idsOf(SPRITE_LAYOUT.weapons)],
     ['every enemy in layout.json', 'enemies', idsOf(SPRITE_LAYOUT.enemies)],
-    // Heroes have their own looks (src/config/heroLooks.ts): a bald body per gender and skin, hair per style and color,
-    ['every hero body', 'body', allHeroBodySheetIds()],
-    ['every hair style and color', 'hair', allHairSheetIds()],
-    // and every armor sold in the armory drawn with no helmet or hood (scripts/draw-sprite-sheets.mjs draws them all).
+    // Every armor sold in the armory, drawn on a hero with no helmet or hood (scripts/draw-sprite-sheets.mjs draws them all).
+    // The heroes' own body and hair sheets (one per look) are checked by drawing every look in
+    // src/ui/battle/units/tests/everyUnitHasASprite.test.tsx.
     ['every armory armor on a hero (no head cover)', 'heroArmor', Object.keys(ARMOR)],
   ] as const)('finds a sheet for %s', (_what, kind, ids) => {
     expect(missingSheets(kind, ids)).toEqual([])

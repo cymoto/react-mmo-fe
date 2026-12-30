@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { EnemyWalk } from '../../../../battle/scenes/enemyWalks'
 import type { FightScene } from '../../../../battle/scenes/scenes'
 import type { Battle } from '../../../../battle/battleState'
-import { testBattle, testEnemy, testUnit } from '../../tests/fixtures'
+import { testBattle, testEnemy, testParry, testUnit } from '../../tests/fixtures'
 import { afterPlaying, hasAppeared, isPlayingBack, nextToPlay, previewKey, shownAtStart, unitAsPlayedBack, walkStepDelay, walkerFacing, type PlaybackShown, type WalkPlay } from '../playback'
 
 const scene = (id: number): FightScene => ({ id, actorId: 'e1', action: 'attacks', terrain: 'plains', results: [] })
@@ -142,7 +142,7 @@ describe("an enemy attack's preview, before its card", () => {
   })
 
   it('previews a waiting parry once the walk has played, then the parry card can open', () => {
-    const parry = { attackerId: 'e1', targetId: 'a1', arrows: [], enemiesLeft: [], slow: false, shielded: false }
+    const parry = testParry()
     const parrying = testBattle([hero, enemy], { walks: [walkUp], parry })
     expect(playOrder(parrying)).toEqual(['walk', 'preview parry-1-e1-a1-0'])
     expect(isPlayingBack(parrying, { scene: 0, walk: 1, parryPreviewed: '1-e1-a1-0' })).toBe(false)
@@ -150,7 +150,7 @@ describe("an enemy attack's preview, before its card", () => {
 
   it("doesn't replay a preview after a reload", () => {
     expect(nextToPlay(battle, shownAtStart(battle))).toBeNull()
-    const parrying = testBattle([hero, enemy], { parry: { attackerId: 'e1', targetId: 'a1', arrows: [], enemiesLeft: [], slow: false, shielded: false } })
+    const parrying = testBattle([hero, enemy], { parry: testParry() })
     expect(nextToPlay(parrying, shownAtStart(parrying))).toBeNull()
   })
 })

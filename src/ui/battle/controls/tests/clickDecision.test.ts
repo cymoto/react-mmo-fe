@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Battle } from '../../../../battle/battleState'
 import type { Mode } from '../battleModes'
 import { decideClick, type ClickContext } from '../clickDecision'
-import { testBattle, testEnemy, testUnit } from '../../tests/fixtures'
+import { testBattle, testEnemy, testParry, testUnit } from '../../tests/fixtures'
 
 const hero = testUnit({ tile: { x: 0, y: 0 } })
 const enemy = testEnemy({ tile: { x: 1, y: 0 } })
@@ -70,7 +70,7 @@ describe('decideClick', () => {
     const walking: Mode = { kind: 'walking', unit: 'a1', path: [hero.tile], step: 0 }
     expect(decideClick(context({ mode: walking }), hero.tile)).toEqual({ kind: 'ignore' })
     expect(decideClick(context({}, testBattle([hero, enemy], { result: 'lost' })), hero.tile)).toEqual({ kind: 'ignore' })
-    const parry = { attackerId: 'e1', targetId: 'a1', arrows: [], enemiesLeft: [], slow: false, shielded: false }
+    const parry = testParry()
     expect(decideClick(context({}, testBattle([hero, enemy], { parry })), hero.tile)).toEqual({ kind: 'ignore' })
   })
 })

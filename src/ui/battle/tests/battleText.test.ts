@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { currentMoveRange } from '../../../battle/statusEffects/haste'
 import { SPELLS } from '../../../battle/magic/spells'
 import { enemyTurnOrderText, resultText, spellButtonLabel, statusLine, supplyShortNote, unitTitle } from '../battleText'
-import { testBattle, testEnemy, testUnit } from './fixtures'
+import { testBattle, testEnemy, testParry, testUnit } from './fixtures'
 
 const hero = testUnit()
 const battle = testBattle([hero])
@@ -14,7 +14,7 @@ describe('statusLine', () => {
   })
 
   it('asks for the arrows while a parry waits', () => {
-    const parry = { attackerId: 'e1', targetId: 'a1', arrows: [], enemiesLeft: [], slow: false, shielded: false }
+    const parry = testParry()
     expect(statusLine(testBattle([hero], { parry }), { mode: { kind: 'idle' }, selected: undefined, arrow: [] })).toMatch(/^Parry!/)
   })
 

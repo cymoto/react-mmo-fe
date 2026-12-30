@@ -6,12 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { STRIKE_DIFFICULTIES } from '../../../../../config/strikeGame'
 import { momentumAt, randomMomentumPath } from '../momentumSlider'
 import { randomSliderPath, sliderAt, sliderTimeUp } from '../strikeSlider'
-
-/** Random numbers that go round a fixed list, so a test path is always the same. */
-const listRandom = (values: number[]): () => number => {
-  let next = 0
-  return () => values[next++ % values.length]
-}
+import { listRandom } from '../../tests/listRandom'
 
 describe.each([
   ['a wave marker (most weapons)', STRIKE_DIFFICULTIES.normal],

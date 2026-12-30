@@ -2,6 +2,7 @@
  * Small battles and units for the battle screen's tests, so each test only
  * says what's different. Only test files use this.
  */
+import type { PendingParry } from '../../../battle/attacks/parry'
 import type { Battle } from '../../../battle/battleState'
 import type { BattleUnit } from '../../../battle/units'
 
@@ -70,4 +71,9 @@ export const testBattle = (units: BattleUnit[], overrides: Partial<Battle> = {})
     supplies: { gunpowder: 999, arrows: 999, reverence: 999, crystals: 999, food: 0, medicine: 0 },
     ...overrides,
   }
+}
+
+/** The parry arrow game waiting on enemy e1's swing at a1, with no arrows and nobody left to act. */
+export const testParry = (overrides: Partial<PendingParry> = {}): PendingParry => {
+  return { attackerId: 'e1', targetId: 'a1', arrows: [], enemiesLeft: [], slow: false, shielded: false, ...overrides }
 }

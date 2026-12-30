@@ -37,11 +37,9 @@ describe('the battle playground setup', () => {
     expect(setup.enemies.length).toBe(MAX_PLAYGROUND_ENEMIES)
   })
 
-  it('says why it cannot play with no troops or no enemies', () => {
-    const setup = defaultPlaygroundSetup()
-    expect(whyCantPlay({ ...setup, enemies: [] })).toBe('Add at least one enemy.')
-    const noTroops = { ...setup, troops: { rifleman: 0, guard: 0, mortarman: 0, priest: 0, pirate: 0 } }
-    expect(whyCantPlay(noTroops)).toBe('Add at least one troop or hero.')
+  // With no troops (and no heroes) is in heroDrafts.test.ts.
+  it('says why it cannot play with no enemies', () => {
+    expect(whyCantPlay({ ...defaultPlaygroundSetup(), enemies: [] })).toBe('Add at least one enemy.')
   })
 
   it('lists every enemy kind by name, A to Z', () => {

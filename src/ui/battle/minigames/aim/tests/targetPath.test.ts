@@ -14,12 +14,7 @@ import {
 } from '../../../../../config/aimingGame'
 import type { BattleUnit } from '../../../../../battle/units'
 import { randomTargetPath, targetAt, targetDartShare, targetJitter, targetReach, targetSpeed, type TargetPath } from '../targetPath'
-
-/** Random numbers that go round a fixed list, so a test path is always the same. */
-const listRandom = (values: number[]): () => number => {
-  let next = 0
-  return () => values[next++ % values.length]
-}
+import { listRandom } from '../../tests/listRandom'
 
 const withAgility = (agility: number) => ({ agility }) as BattleUnit
 const RANDOM = [0.13, 0.42, 0.77, 0.05, 0.91, 0.64, 0.28, 0.5]

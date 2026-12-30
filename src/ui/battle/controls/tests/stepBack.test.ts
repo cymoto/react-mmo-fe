@@ -46,19 +46,10 @@ describe('stepBack', () => {
   })
 })
 
+// Its other steps (from the popup, while moving, idle) are escapeStep's, tested above.
 describe('backToStart (Escape)', () => {
-  it('takes a walked adventurer back to where they started, still picked so another square can be chosen', () => {
-    const walked = testUnit({ tile: { x: 3, y: 0 }, moved: true, movedFrom: { x: 1, y: 0 } })
-    expect(backToStart({ kind: 'acting', unit: 'a1' }, walked)).toEqual({ next: { kind: 'moving', unit: 'a1', path: [{ x: 1, y: 0 }] }, cancelMoveOf: 'a1' })
-  })
-
   it('also goes all the way back from picking a target', () => {
     const walked = testUnit({ tile: { x: 3, y: 0 }, moved: true, movedFrom: { x: 1, y: 0 } })
     expect(backToStart({ kind: 'targeting', unit: 'a1', move: 'attack' }, walked)?.cancelMoveOf).toBe('a1')
-  })
-
-  it('lets go while moving, and does nothing when idle', () => {
-    expect(backToStart({ kind: 'moving', unit: 'a1', path: [] }, testUnit())).toEqual({ next: { kind: 'idle' } })
-    expect(backToStart({ kind: 'idle' }, undefined)).toBeNull()
   })
 })

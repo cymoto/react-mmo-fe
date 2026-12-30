@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { isFlipped, isLyingAlly, partyIndexOf, unitBox, unitClasses, unitsOnBoard } from '../unitLook'
-import { testBattle, testEnemy, testUnit } from '../../tests/fixtures'
+import { testBattle, testEnemy, testParry, testUnit } from '../../tests/fixtures'
 import { MAP_COLS, MAP_ROWS } from '../../../../config/terrain'
 import { AMBUSH_MAP_COLS, AMBUSH_MAP_ROWS, VILLAGE_MAP_COLS, VILLAGE_MAP_ROWS } from '../../../../config/fights'
 
@@ -45,7 +45,7 @@ describe('unitClasses', () => {
   })
 
   it('rings the adventurer being parried at', () => {
-    const parry = { attackerId: 'e1', targetId: 'a1', arrows: [], enemiesLeft: [], slow: false, shielded: false }
+    const parry = testParry()
     expect(unitClasses(testBattle([], { parry }), testUnit(), undefined)).toBe('unit  unit-selected')
   })
 })

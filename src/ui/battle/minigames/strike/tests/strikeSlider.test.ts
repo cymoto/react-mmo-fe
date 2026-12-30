@@ -3,12 +3,7 @@ import { CALM_MAX, CALM_PER_STRENGTH, CALM_PER_TOUGHNESS, HAMMER_MOMENTUM, SLIDE
 import { DETERMINATION_STRIKE_CALM } from '../../../../../config/miracles'
 import { barRoom, steeredMarker, randomSliderPath, restlessness, sliderAt, strikeCalm } from '../strikeSlider'
 import { testUnit } from '../../../tests/fixtures'
-
-/** Random numbers that go round a fixed list, so a test path is always the same. */
-const listRandom = (values: number[]): () => number => {
-  let next = 0
-  return () => values[next++ % values.length]
-}
+import { listRandom } from '../../tests/listRandom'
 
 describe('strikeCalm: how much Toughness and Strength calm the marker', () => {
   it('is 0 with neither (and for a unit from an older save that has no such fields)', () => {

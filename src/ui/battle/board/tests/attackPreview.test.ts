@@ -4,7 +4,7 @@ import type { FightScene, SceneResult } from '../../../../battle/scenes/scenes'
 import { BREATH_ACTION } from '../../../../battle/turns/enemyAction'
 import { FLAME_ACTION } from '../../../../battle/abilities/warMachine'
 import { PREVIEW_FLASH_COUNT, PREVIEW_FLASH_OFF_MS, PREVIEW_FLASH_ON_MS, PREVIEW_RANGE_MS } from '../../../../config/attackPreview'
-import { testBattle, testEnemy, testUnit } from '../../tests/fixtures'
+import { testBattle, testEnemy, testParry, testUnit } from '../../tests/fixtures'
 import { isLastPreviewStep, previewOfParry, previewOfScene, previewStepDelay, previewTileClass, type PreviewPlay } from '../attackPreview'
 
 const scene = (actorId: string, action: string, results: SceneResult[]): FightScene => ({ id: 1, actorId, action, terrain: 'plains', results })
@@ -90,7 +90,7 @@ describe('what an enemy attack previews', () => {
 
   it('previews the attack waiting on the parry game: the attacker and the hero about to parry', () => {
     const enemy = testEnemy({ tile: { x: 4, y: 2 } })
-    const parry = { attackerId: 'e1', targetId: 'a1', arrows: [], enemiesLeft: [], slow: false, shielded: false }
+    const parry = testParry()
     const preview = previewOfParry(testBattle([hero, enemy], { parry }))!
     expect(preview.targets).toEqual(keys({ x: 3, y: 2 }))
     expect(preview.range.has('5,2')).toBe(true)

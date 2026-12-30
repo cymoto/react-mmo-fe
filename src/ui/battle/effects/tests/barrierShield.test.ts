@@ -3,11 +3,8 @@ import { showsBarrierShield } from '../barrierShield'
 import { testUnit } from '../../tests/fixtures'
 
 describe('showsBarrierShield', () => {
-  it('shows on a unit whose Barrier is up', () => {
+  it('shows on a unit whose Barrier is up, the last turn included, until it wears off', () => {
     expect(showsBarrierShield(testUnit({ barrierTurns: 3 }))).toBe(true)
-  })
-
-  it('still shows on the last turn, until it wears off', () => {
     expect(showsBarrierShield(testUnit({ barrierTurns: 1 }))).toBe(true)
   })
 

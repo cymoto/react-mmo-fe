@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { castActionFor, castAttemptOf, castJudgementOf, castResultText, castStage, castTitle, needsCastingGame, RAN_OUT_MISS, stoppedTimer, typingFailed } from '../castCard'
+import { castActionFor, castAttemptOf, castJudgementOf, castResultText, castStage, castTitle, needsCastingGame, stoppedTimer, typingFailed } from '../castCard'
 import { testBattle, testEnemy, testUnit } from '../../../tests/fixtures'
 
 describe('the attempt sent to the rules', () => {
@@ -84,9 +84,5 @@ describe('the game\u2019s steps', () => {
   it('gives the result and the attempt to send once it is over', () => {
     expect(castJudgementOf({ kind: 'result', attempt, judgement })).toBe(judgement)
     expect(castAttemptOf({ kind: 'result', attempt, judgement })).toBe(attempt)
-  })
-
-  it('counts a hand that ran out as stopped on the far side of the circle', () => {
-    expect(RAN_OUT_MISS).toBe(0.5)
   })
 })

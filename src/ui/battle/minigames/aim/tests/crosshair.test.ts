@@ -5,12 +5,7 @@ import { aimFocus, aimSmoothing, aimSteadiness } from '../aimSteadiness'
 import { aimAnchors, crosshairAround, crosshairAt, crosshairOver, crosshairPlacement, focusAt, randomCrosshairPath, type CrosshairPath } from '../crosshair'
 import { isOverTarget, relativeTo } from '../shotChecks'
 import { randomTargetPath, targetAt, type TargetPath } from '../targetPath'
-
-/** Random numbers that go round a fixed list, so a test path is always the same. */
-const listRandom = (values: number[]): () => number => {
-  let next = 0
-  return () => values[next++ % values.length]
-}
+import { listRandom } from '../../tests/listRandom'
 
 /** Every 10 ms of the first `seconds` of a path, at normal speed. */
 const pointsOver = (path: CrosshairPath, seconds: number) => {

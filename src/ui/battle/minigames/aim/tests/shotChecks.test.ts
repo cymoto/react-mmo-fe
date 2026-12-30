@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { HIT_RADIUS, SECOND_SHOT_HIT_SCALE } from '../../../../../config/aimingGame'
-import { aimTimeUp, hitRadius, hitsTree, isOverTarget, offCentre, relativeTo, treeBand } from '../shotChecks'
+import { hitRadius, hitsTree, isOverTarget, offCentre, relativeTo, treeBand } from '../shotChecks'
 
 describe('whether the crosshair is over the target', () => {
   it('measures the distance from the middle of the target', () => {
@@ -11,13 +11,6 @@ describe('whether the crosshair is over the target', () => {
   it('counts anywhere within HIT_RADIUS as over the target', () => {
     expect(isOverTarget({ x: HIT_RADIUS, y: 0 })).toBe(true)
     expect(isOverTarget({ x: 0, y: -HIT_RADIUS - 0.01 })).toBe(false)
-  })
-})
-
-describe('aimTimeUp', () => {
-  it('is true once the time limit has passed', () => {
-    expect(aimTimeUp(4999, 5000)).toBe(false)
-    expect(aimTimeUp(5000, 5000)).toBe(true)
   })
 })
 

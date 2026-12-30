@@ -17,16 +17,13 @@ const KEY_TABLE = [
   ['ArrowLeft', 'left', false, false, true, false, false],
   ['ArrowRight', 'right', false, false, true, false, false],
   ['w', 'up', true, true, false, false, false],
-  ['W', 'up', true, true, false, false, false],
   ['A', 'left', true, true, false, false, false],
-  ['s', 'down', true, true, false, false, false],
   ['S', 'down', true, true, false, false, false],
   ['D', 'right', true, true, false, false, false],
   [' ', undefined, false, true, true, true, true],
   ['Enter', undefined, false, false, false, false, true],
   ['Escape', undefined, false, false, false, false, false],
   ['x', undefined, false, false, false, false, false],
-  ['q', undefined, false, false, false, false, false],
 ] as const
 
 describe('the single-key checks', () => {

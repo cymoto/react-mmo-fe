@@ -25,16 +25,10 @@ describe('a parry beat', () => {
   })
 })
 
+// When an answer is ready is isAnswerReady's rule (tested in parryKeys.test.ts); this only hands the presses on.
 describe('finishedAnswer', () => {
-  it('waits while every press so far is right', () => {
+  it('waits with null until the answer is ready, then answers with the presses', () => {
     expect(finishedAnswer(arrows, { pressed: ['up', 'left'], showing: false })).toBeNull()
-  })
-
-  it('answers with all the presses once every arrow is pressed', () => {
-    expect(finishedAnswer(arrows, { pressed: [...arrows], showing: false })).toEqual(arrows)
-  })
-
-  it('answers at once on a wrong press', () => {
     expect(finishedAnswer(arrows, { pressed: ['up', 'right'], showing: false })).toEqual(['up', 'right'])
   })
 })

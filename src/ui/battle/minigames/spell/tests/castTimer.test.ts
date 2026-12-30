@@ -20,7 +20,7 @@ describe('missFrom', () => {
 })
 
 describe('timerRanOut', () => {
-  it('runs out once the hand has gone round TIMER_TURNS times', () => {
+  it('runs out exactly once the hand has gone round TIMER_TURNS times, not just before', () => {
     expect(timerRanOut(TIMER_TURNS * 1000 - 1, 1000)).toBe(false)
     expect(timerRanOut(TIMER_TURNS * 1000, 1000)).toBe(true)
   })
@@ -68,10 +68,5 @@ describe('handTurn at the edges of its clock', () => {
       expect(hand).toBeGreaterThanOrEqual(0)
       expect(hand).toBeLessThan(1)
     }
-  })
-
-  it('runs out exactly at the last turn, not just before', () => {
-    expect(timerRanOut(TIMER_TURNS * 1000 - 1, 1000)).toBe(false)
-    expect(timerRanOut(TIMER_TURNS * 1000, 1000)).toBe(true)
   })
 })

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { activeMove, previewing, shownItem, shownMove, aimedSpellOf, currentMode, hoveredTile, isMenuOpen, menuUnitOf, modeOffBoard, modeOnHover, startMoving, type MenuMode, type Mode } from '../battleModes'
-import { testBattle, testUnit } from '../../tests/fixtures'
+import { testBattle, testParry, testUnit } from '../../tests/fixtures'
 
 describe('the menu modes', () => {
   it('counts acting and targeting as the menu being open', () => {
@@ -40,7 +40,7 @@ describe('currentMode', () => {
   it('drops to idle once the battle is over or a parry waits', () => {
     const chosen: Mode = { kind: 'acting', unit: 'a1' }
     expect(currentMode(chosen, testBattle([testUnit()], { result: 'won' }))).toEqual({ kind: 'idle' })
-    const parry = { attackerId: 'e1', targetId: 'a1', arrows: [], enemiesLeft: [], slow: false, shielded: false }
+    const parry = testParry()
     expect(currentMode(chosen, testBattle([testUnit()], { parry }))).toEqual({ kind: 'idle' })
   })
 
@@ -99,13 +99,10 @@ describe('hovering a menu button', () => {
     expect(shownItem({ kind: 'idle' })).toBeNull()
   })
 
-  it('forgets the item line once the mouse is on the board again', () => {
-    const withPotion = previewing({ kind: 'acting', unit: 'a1' }, null, { item: 'potion', target: 'a2' })
-    expect(shownItem(modeOnHover(withPotion, { x: 1, y: 1 }, undefined, new Map())!)).toBeNull()
-  })
-
-  it('forgets the button once the mouse is on the board again', () => {
+  it('forgets the button or item line once the mouse is on the board again', () => {
     const withHeal = previewing({ kind: 'acting', unit: 'a1' }, 'heal')
     expect(modeOnHover(withHeal, { x: 1, y: 1 }, undefined, new Map())).toEqual({ kind: 'acting', unit: 'a1', hover: { x: 1, y: 1 }, preview: undefined })
+    const withPotion = previewing({ kind: 'acting', unit: 'a1' }, null, { item: 'potion', target: 'a2' })
+    expect(shownItem(modeOnHover(withPotion, { x: 1, y: 1 }, undefined, new Map())!)).toBeNull()
   })
 })

@@ -8,12 +8,7 @@ import { crosshairAt, crosshairPlacement, focusAt, randomCrosshairPath } from '.
 import { aimTimeUp } from '../shotChecks'
 import { randomTargetPath, targetAt } from '../targetPath'
 import { testUnit } from '../../../tests/fixtures'
-
-/** Random numbers that go round a fixed list, so a test path is always the same. */
-const listRandom = (values: number[]): () => number => {
-  let next = 0
-  return () => values[next++ % values.length]
-}
+import { listRandom } from '../../tests/listRandom'
 
 const crosshair = randomCrosshairPath(listRandom([0.2, 0.7, 0.4]), 1, { smooth: 0.2, focus: 0.5 })
 const target = randomTargetPath(listRandom([0.6, 0.1, 0.9]), testUnit({ agility: 6 }))
