@@ -6,7 +6,9 @@
  * It has four pages, picked with the tabs at the top: the encyclopedia,
  * Animations (every sprite animation playing, see AnimationsPage.tsx), Hero looks
  * (every hair style in every color, by gender and skin tone, see HeroLooksPage.tsx), and the
- * Battle playground (a practice battle set up by hand, see BattlePlayground.tsx).
+ * Battle playground (a practice battle set up by hand, see BattlePlayground.tsx). Admins get a
+ * fifth, Previews (looks at features not in the game yet, see previews/PreviewsPage.tsx);
+ * everyone else never sees its tab.
  *
  * The page tabs follow the usual pattern for tabs on the web (role="tablist" and "tab", which
  * screen readers announce as tabs): Tab moves onto the open tab, the arrow keys (and Home / End)
@@ -18,29 +20,43 @@ import { infoSections, type InfoSection } from '../../info/encyclopedia'
 import { AnimationsPage } from './AnimationsPage'
 import { HeroLooksPage } from './HeroLooksPage'
 import { BattlePlayground } from './playground/BattlePlayground'
+import { PreviewsPage } from './previews/PreviewsPage'
 import type { Game } from '../useGame'
 import { classNames } from '../shared/classNames'
 import { InfoCard } from './InfoCard'
 import { InfoGroups } from './InfoGroups'
 
-/** The pages the Info tab can show. */
-const INFO_PAGES = ['Encyclopedia', 'Animations', 'Hero looks', 'Battle playground'] as const
-type InfoPage = (typeof INFO_PAGES)[number]
+/** The pages everyone sees on the Info tab. */
+const EVERYONE_PAGES = ['Encyclopedia', 'Animations', 'Hero looks', 'Battle playground'] as const
+/** Every page the Info tab can show: everyone's, then the admins' own. */
+type InfoPage = (typeof EVERYONE_PAGES)[number] | 'Previews'
 
-/** `game` is only for the battle playground, whose practice battle uses the battle screen. */
-export const InfoScreen = ({ game }: { game: Game }) => {
+/** The pages this player gets: admins have Previews at the end too. */
+const infoPagesFor = (isAdmin: boolean): readonly InfoPage[] => {
+  return isAdmin ? [...EVERYONE_PAGES, 'Previews'] : EVERYONE_PAGES
+}
+
+/**
+ * `game` is only for the battle playground, whose practice battle uses the battle screen.
+ * `isAdmin` (from the signed-in account, see App.tsx) adds the Previews page.
+ */
+export const InfoScreen = ({ game, isAdmin = false }: { game: Game; isAdmin?: boolean }) => {
+  const pages = infoPagesFor(isAdmin)
   // Which page is open. useState keeps it while the tab is open; leaving the tab resets it.
-  const [page, setPage] = useState<InfoPage>('Encyclopedia')
+  const [picked, setPage] = useState<InfoPage>('Encyclopedia')
+  // If the account stops being an admin while Previews is open, fall back to the first page.
+  const page = pages.includes(picked) ? picked : pages[0]
   return (
     <section className="panel info-screen" aria-labelledby="info-title">
       <h2 id="info-title">Info</h2>
-      <InfoPageTabs current={page} onPick={setPage} />
+      <InfoPageTabs pages={pages} current={page} onPick={setPage} />
       {/* The open page, joined to its tab above. aria-labelledby names it after that tab. */}
       <div className="info-tab-panel" role="tabpanel" id={INFO_PANEL_ID} aria-labelledby={tabId(page)}>
         {page === 'Encyclopedia' && <EncyclopediaPage />}
         {page === 'Animations' && <AnimationsPage />}
         {page === 'Hero looks' && <HeroLooksPage />}
         {page === 'Battle playground' && <BattlePlayground game={game} />}
+        {page === 'Previews' && <PreviewsPage />}
       </div>
     </section>
   )
@@ -55,18 +71,18 @@ const tabId = (page: InfoPage): string => {
 }
 
 /** The page whose tab is `step` places along from `current` (-1 is the one to the left), wrapping round at the ends. */
-const pageAlong = (current: InfoPage, step: number): InfoPage => {
-  const count = INFO_PAGES.length
-  const index = (INFO_PAGES.indexOf(current) + step + count) % count
-  return INFO_PAGES[index]
+const pageAlong = (pages: readonly InfoPage[], current: InfoPage, step: number): InfoPage => {
+  const count = pages.length
+  const index = (pages.indexOf(current) + step + count) % count
+  return pages[index]
 }
 
 /** Which page a key press on the tabs moves to: arrows step, Home and End jump to the ends. null for any other key. */
-const pageForKey = (current: InfoPage, key: string): InfoPage | null => {
-  if (key === 'ArrowRight') return pageAlong(current, 1)
-  if (key === 'ArrowLeft') return pageAlong(current, -1)
-  if (key === 'Home') return INFO_PAGES[0]
-  if (key === 'End') return INFO_PAGES[INFO_PAGES.length - 1]
+const pageForKey = (pages: readonly InfoPage[], current: InfoPage, key: string): InfoPage | null => {
+  if (key === 'ArrowRight') return pageAlong(pages, current, 1)
+  if (key === 'ArrowLeft') return pageAlong(pages, current, -1)
+  if (key === 'Home') return pages[0]
+  if (key === 'End') return pages[pages.length - 1]
   return null
 }
 
@@ -75,9 +91,9 @@ const pageForKey = (current: InfoPage, key: string): InfoPage | null => {
  * joined to the page below; a line under the row separates the tabs from each page's own buttons.
  * Only the open tab is in the Tab key order (tabIndex 0); the arrow keys move between the tabs.
  */
-const InfoPageTabs = ({ current, onPick }: { current: InfoPage; onPick: (page: InfoPage) => void }) => {
+const InfoPageTabs = ({ pages, current, onPick }: { pages: readonly InfoPage[]; current: InfoPage; onPick: (page: InfoPage) => void }) => {
   const onKeyDown = (event: KeyboardEvent) => {
-    const next = pageForKey(current, event.key)
+    const next = pageForKey(pages, current, event.key)
     if (!next) return
     event.preventDefault()
     onPick(next)
@@ -86,7 +102,7 @@ const InfoPageTabs = ({ current, onPick }: { current: InfoPage; onPick: (page: I
   }
   return (
     <div className="info-tabs" role="tablist" aria-label="Info pages" onKeyDown={onKeyDown}>
-      {INFO_PAGES.map((name) => (
+      {pages.map((name) => (
         <button
           key={name}
           type="button"
