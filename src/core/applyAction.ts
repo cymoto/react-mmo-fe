@@ -16,7 +16,7 @@ import { battleCommandOf, isBattleAction, type BattleAction, type BattleCommand 
 import { ruleFor } from './ruleBook'
 import { runFightCommand } from '../map/raids/fightBattles'
 import { runBattleCommand } from '../quests/battleStop'
-import { boardingFightCommand } from '../port/navalFightBattles'
+import { boardingFightCommand } from '../port/raids/navalFightBattles'
 import { runAidBoardingCommand } from '../quests/aid/aidSea'
 
 /** Returns the state after the action. The state passed in is never changed. */

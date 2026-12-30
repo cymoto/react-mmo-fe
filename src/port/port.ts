@@ -13,19 +13,19 @@
  * - this file: the port's shape and small helpers,
  * - cargo.ts: what a pile of resources is worth and how dangerous it is,
  * - tradeTrips.ts: one trip at sea,
- * - navalFights.ts: fights waiting for the player (a trip stopped by pirates, a raid),
- * - portRaids.ts: when pirates raid and whether the port beats them off by itself,
+ * - raids/navalFights.ts: fights waiting for the player (a trip stopped by pirates, a raid),
+ * - raids/portRaids.ts: when pirates raid and whether the port beats them off by itself,
  * - portClock.ts: time passing at the port,
  * - portActions.ts: what the player does at the port,
  * - captains.ts: the heroes who captain the port's ships,
- * - navalFightBattles.ts: fighting a naval fight out.
+ * - raids/navalFightBattles.ts: fighting a naval fight out.
  */
 import { MAP_LOG_LINES } from '../config/map'
 import { SHIP_KINDS, type PortBuildingKind, type ShipKind } from '../config/port'
 import type { GameState } from '../core/gameState'
 import type { FleetShip } from '../naval/fleetBattles'
 import { emptyResources, type Resources } from '../map/resources'
-import type { NavalFight, NavalFightResult } from './navalFights'
+import type { NavalFight, NavalFightResult } from './raids/navalFights'
 import type { TradeTrip } from './tradeTrips'
 
 /** One hour in milliseconds (the port's times are all in milliseconds since 1970). */
@@ -88,7 +88,7 @@ export interface Port {
 /**
  * A new port with nothing built, whose clock starts at `now`.
  * Its first raid time is `now`: the port has nothing to take yet, so that
- * raid passes it by and the next one is rolled (see portRaids.ts).
+ * raid passes it by and the next one is rolled (see raids/portRaids.ts).
  */
 export const newPort = (now: number, seed: number): Port => {
   return {

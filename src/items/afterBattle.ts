@@ -8,7 +8,7 @@
  * (While they fight, the Barracks can't hand them anything; see inventory.ts.)
  *
  * The quest's battle (quests/battleStop.ts) and the fight on deck in a sea battle
- * (port/navalFightBattles.ts) both call this. The playgrounds keep their battles on
+ * (port/raids/navalFightBattles.ts) both call this. The playgrounds keep their battles on
  * the screen, so they never change anyone's bag.
  */
 import type { BattleUnit } from '../battle/units'

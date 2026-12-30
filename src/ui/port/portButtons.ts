@@ -9,7 +9,7 @@ import { PORT_BUILDINGS, SAILOR_PRICE, SAILORS_TO_SAIL, SEA_RIFLEMAN_PRICE, SHIP
 import type { GameState } from '../../core/gameState'
 import { isEmpty, SUPPLY_KINDS, type Resources } from '../../map/resources'
 import { cargoValue } from '../../port/cargo'
-import { raidWaiting } from '../../port/navalFights'
+import { raidWaiting } from '../../port/raids/navalFights'
 import { findPortShip, type Port } from '../../port/port'
 import { captainCanSail } from '../../port/captains'
 

@@ -4,7 +4,7 @@
  * - When: the day is split into PORT_RAIDS_PER_DAY equal windows (two 12-hour
  *   windows), and each window gets one raid at a time picked at random inside it.
  * - How strong: like a trip's pirates, from the value of what's in the port's
- *   stockpile (see cargo.ts), but never below PORT_RAID_MIN_CR.
+ *   stockpile (see port/cargo.ts), but never below PORT_RAID_MIN_CR.
  * - Who defends: the ships in port (with their crew and riflemen) and the wall
  *   cannons (n). Ships away on a trade trip don't. If they're stronger than the
  *   pirates the raid is beaten off by itself, like a trip's fight (see naval/fleetStrength.ts).
@@ -17,13 +17,13 @@ import {
   SHIP_STRENGTH_PER_CANNON,
   SHIP_STRENGTH_PER_HULL,
   WALL_CANNON_HP,
-} from '../config/port'
-import type { SeededDice } from '../core/random'
-import type { FleetShip } from '../naval/fleetBattles'
-import { fleetStrength } from '../naval/fleetStrength'
-import type { Resources } from '../map/resources'
-import { challengeRating } from './cargo'
-import { hours } from './port'
+} from '../../config/port'
+import type { SeededDice } from '../../core/random'
+import type { FleetShip } from '../../naval/fleetBattles'
+import { fleetStrength } from '../../naval/fleetStrength'
+import type { Resources } from '../../map/resources'
+import { challengeRating } from '../cargo'
+import { hours } from '../port'
 
 /** How long one raid window is: a day shared out among the raids (12 hours for 2 raids a day). */
 export const RAID_WINDOW_MS = hours(24) / PORT_RAIDS_PER_DAY

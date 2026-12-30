@@ -1,12 +1,12 @@
 /**
  * A letter about a naval fight in the Mail (pirates stopped a trade trip at sea,
- * or are raiding the port; see src/port/navalFights.ts): the pirates, what's at
+ * or are raiding the port; see src/port/raids/navalFights.ts): the pirates, what's at
  * stake, and a Fight button that starts the sea battle. The Mail screen then
  * shows the battle (see NavalFightBattle.tsx).
  */
 import { LOCAL_PLAYER } from '../../../core/actions'
 import type { NavalFightLetter } from '../../../mail/navalFightLetters'
-import { findNavalFight, navalFightInBattle, type NavalFight } from '../../../port/navalFights'
+import { findNavalFight, navalFightInBattle, type NavalFight } from '../../../port/raids/navalFights'
 import { shipNames } from '../../../port/port'
 import { findTrip } from '../../../port/tradeTrips'
 import { CarriedAmounts } from '../../map/HeldAmounts'

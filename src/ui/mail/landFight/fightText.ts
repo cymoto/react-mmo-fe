@@ -6,7 +6,7 @@ import type { Fight, FightKind, FightResult } from '../../../map/raids/fights'
 import { fightInBattle } from '../../../map/raids/fights'
 import type { TroopCounts } from '../../../config/troops'
 import { hasAnyTroops } from '../../../map/garrison/troopCounts'
-import type { NavalFight } from '../../../port/navalFights'
+import type { NavalFight } from '../../../port/raids/navalFights'
 import { troopCountsText } from '../../shared/text/troopWords'
 import { countOf } from '../../shared/text/wording'
 

@@ -5,7 +5,7 @@ import { isNavalFightLetter } from '../../mail/navalFightLetters'
 import { emptyResources, type Resources } from '../../map/resources'
 import { hours, newPort, type Port } from '../port'
 import { advancePort, advancePortInGame } from '../portClock'
-import { RAID_WINDOW_MS } from '../portRaids'
+import { RAID_WINDOW_MS } from '../raids/portRaids'
 import { newTradeTrip } from '../tradeTrips'
 import { gameWithPort, player, portShip } from './testPort'
 

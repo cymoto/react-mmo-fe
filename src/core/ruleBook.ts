@@ -29,7 +29,7 @@ import { markAllRead } from '../mail/inbox'
 import { acceptTrade, denyTrade } from '../mail/tradeOffers'
 import { buildPortBuilding, buildWallCannon, crewShip, hirePortCrew, orderShip } from '../port/portActions'
 import { shipStockpileHome, startTradeTrip } from '../port/cargoActions'
-import { navalFightCommand, startNavalFight } from '../port/navalFightBattles'
+import { navalFightCommand, startNavalFight } from '../port/raids/navalFightBattles'
 import { assignCaptain } from '../port/captains'
 import { runAidSeaCommand } from '../quests/aid/aidSea'
 
@@ -117,7 +117,7 @@ const MAIL_RULES = {
   markMailRead: (state) => ({ ...state, mail: markAllRead(state.mail) }),
 } satisfies Partial<RuleBook>
 
-/** The port town (port/portActions.ts, port/cargoActions.ts, port/captains.ts) and its naval fights (port/navalFightBattles.ts). */
+/** The port town (port/portActions.ts, port/cargoActions.ts, port/captains.ts) and its naval fights (port/raids/navalFightBattles.ts). */
 const PORT_RULES = {
   // Until the port town is open (see map/townUnlocks.ts) it refuses these (see map/lockedTownRules.ts).
   buildPortBuilding: onlyWhilePortOpen(buildPortBuilding),

@@ -5,7 +5,7 @@
  * fight on deck while a ship is boarded through naval/boardingBattle.ts, with the sea
  * battle's own dice. When the fight is won or lost:
  * - the ships still afloat (and still yours) sail on, with the men left aboard;
- *   ships sunk or taken are gone for good, as in any sea fight (port/navalFightOutcome.ts);
+ *   ships sunk or taken are gone for good, as in any sea fight (port/raids/navalFightOutcome.ts);
  * - the cargo is shared evenly between the transports, so a transport lost loses its share (n);
  * - a lost fight, or no transport left to carry anything, fails the quest and loses all the cargo.
  */
@@ -16,8 +16,8 @@ import { withItemsFromUnits } from '../../items/afterBattle'
 import { runBoardingCommand } from '../../naval/boardingBattle'
 import { runNavalCommand } from '../../naval/commands'
 import type { NavalBattle } from '../../naval/navalBattle'
-import { captainUnitsIn } from '../../port/navalFightBattles'
-import { shipsLeft } from '../../port/navalFightOutcome'
+import { captainUnitsIn } from '../../port/raids/navalFightBattles'
+import { shipsLeft } from '../../port/raids/navalFightOutcome'
 import type { PortShip } from '../../port/port'
 import type { ActiveQuest } from '../activeQuest'
 import { cargoShare, noCargo, type AidRun } from './aidQuest'

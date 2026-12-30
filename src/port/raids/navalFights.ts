@@ -10,10 +10,10 @@
  * player opens its battle from there (see navalFightBattles.ts).
  * A fight is plain data inside the port, so it saves with the game.
  */
-import type { FleetShip } from '../naval/fleetBattles'
-import type { NavalBattle } from '../naval/navalBattle'
-import type { Resources } from '../map/resources'
-import type { PortShip } from './port'
+import type { FleetShip } from '../../naval/fleetBattles'
+import type { NavalBattle } from '../../naval/navalBattle'
+import type { Resources } from '../../map/resources'
+import type { PortShip } from '../port'
 
 export type NavalFightKind = 'seaFight' | 'portRaid'
 
@@ -55,7 +55,7 @@ export interface NavalFightResult {
   battle: NavalBattle | null
 }
 
-/** What a new fight is about; withNewNavalFight (portClock.ts) fills in the rest. */
+/** What a new fight is about; withNewNavalFight (port/portClock.ts) fills in the rest. */
 export type NavalFightStart = Pick<NavalFight, 'kind' | 'trip' | 'pirates'>
 
 /** The fight with this id, or undefined. */

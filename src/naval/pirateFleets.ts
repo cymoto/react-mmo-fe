@@ -1,6 +1,6 @@
 /**
  * The pirates a challenge rating brings: a fleet of pirate ships for a fight at
- * sea or a raid on the port (see port/portClock.ts and port/portRaids.ts).
+ * sea or a raid on the port (see port/portClock.ts and port/raids/portRaids.ts).
  *
  * Pure like every rule here: the same dice always give the same fleet.
  */

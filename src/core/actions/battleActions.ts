@@ -3,7 +3,7 @@
  * `quest`, the quest's id), a garrison fight's (give `fight`, the fight's
  * id, like "f2"; see map/raids/fights.ts), or the boarding battle inside a naval
  * fight's sea battle (give `boarding`, the naval fight's id, like "n2"; see
- * port/navalFightBattles.ts). `boarding` wins over `fight`, and `fight` over `quest`.
+ * port/raids/navalFightBattles.ts). `boarding` wins over `fight`, and `fight` over `quest`.
  */
 import type { Tile } from '../../battle/grid'
 import type { AimAttempt } from '../../battle/minigames/aimAttempt'

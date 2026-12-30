@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { CARGO_CR_PER_COPPER, PORT_RAID_MIN_CR, SHIP_STRENGTH_PER_CANNON, SHIP_STRENGTH_PER_HULL, WALL_CANNON_HP } from '../../config/port'
-import { SeededDice } from '../../core/random'
-import { emptyResources } from '../../map/resources'
-import type { FleetShip } from '../../naval/fleetBattles'
-import { fleetStrength } from '../../naval/fleetStrength'
-import { hours } from '../port'
+import { CARGO_CR_PER_COPPER, PORT_RAID_MIN_CR, SHIP_STRENGTH_PER_CANNON, SHIP_STRENGTH_PER_HULL, WALL_CANNON_HP } from '../../../config/port'
+import { SeededDice } from '../../../core/random'
+import { emptyResources } from '../../../map/resources'
+import type { FleetShip } from '../../../naval/fleetBattles'
+import { fleetStrength } from '../../../naval/fleetStrength'
+import { hours } from '../../port'
 import { defenseSettlesItself, hasDefense, nextRaidTimeAfter, portDefenseStrength, RAID_WINDOW_MS, raidChallengeRating, wallCannonStrength } from '../portRaids'
 
 const skiff: FleetShip = { id: 'pirate-1', kind: 'skiff', crew: 3, riflemen: 6 }
