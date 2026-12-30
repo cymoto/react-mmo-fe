@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createNewGame } from '../../core/gameState'
+import { withEveryTownOpen } from '../../map/tests/testMap'
 import { SeededDice } from '../../core/random'
 import { campQuestName } from '../../map/raids/banditCamps'
 import { campQuest, fillQuestBoard, QUEST_BOARD_SIZE, questReward, QUEST_STOPS_MAX, QUEST_STOPS_MIN, rollQuestOffer } from '../questBoard'
@@ -84,7 +85,7 @@ describe('bandit camp quests on the board', () => {
   })
 
   it('a full board still gets a quest for a new camp', () => {
-    const full = fillQuestBoard({ ...createNewGame(0, 3), adventurers: [mira] }, library)
+    const full = fillQuestBoard(withEveryTownOpen({ ...createNewGame(0, 3), adventurers: [mira] }), library)
     const [first, ...rest] = full.map.villages
     const withCamp = { ...full, map: { ...full.map, villages: [{ ...first, banditCamp: true }, ...rest] } }
     const filled = fillQuestBoard(withCamp, library)

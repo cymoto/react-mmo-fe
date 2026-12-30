@@ -2,15 +2,13 @@
  * Turning a game state into text to save, and back again.
  * Where the text is stored (this browser, or online with Google sign-in) is up to the caller.
  *
- * A save from an older version is upgraded step by step first (see saveUpgrades.ts).
- * Version 34 started everyone fresh, to make their own character (n: "we'll clear
- * out all existing saves"), so nothing upgrades a save from before it: such a save,
- * in this browser or online, reads as no save at all and the game opens on the
- * character maker. The next save then replaces the old one.
+ * Version 40 (village unlocks) started everyone fresh (n: "Yes, wipe and build"), so
+ * nothing upgrades an older save: a save from before it, in this browser or online,
+ * reads as no save at all and the game opens on the character maker. The next save
+ * then replaces the old one.
  */
 import { SAVE_VERSION, type GameState } from '../gameState'
 import { isRecord, type SaveData } from './saveData'
-import { upgradeOldSave } from './saveUpgrades'
 import { parseWithBigInts, stringifyWithBigInts } from './bigintJson'
 import { withEveryTroopKind } from './missingTroopKinds'
 import { withEveryHeroLook } from './missingHeroLooks'
@@ -24,12 +22,12 @@ export const writeSave = (state: GameState): string => {
 
 /**
  * Reads saved text back into a game state, or gives null if the text isn't a save this
- * version can read (a save from before version 34 included). After any upgrades, troop
+ * version can read (any save from before version 40 included). Troop
  * kinds added since the save was written are filled in as 0 (see missingTroopKinds.ts), so
  * are building kinds (see missingBuildingKinds.ts) and resource kinds in every pile (see missingResourceKinds.ts), and any hero with a missing or broken look gets a new one (see missingHeroLooks.ts).
  */
 export const readSave = (text: string): GameState | null => {
-  const filledIn = withEveryResourceKind(withEveryBuildingKind(withEveryTroopKind(upgradeOldSave(parseJson(text)))))
+  const filledIn = withEveryResourceKind(withEveryBuildingKind(withEveryTroopKind(parseJson(text))))
   const data = withEveryHeroLook(filledIn)
   return isGameState(data) ? data : null
 }
@@ -68,9 +66,16 @@ const hasMoneyAndClock = (data: SaveData): boolean => {
   return typeof data.copper === 'bigint' && typeof data.lastTickAt === 'number' && typeof data.seed === 'number'
 }
 
-/** The world map: its villages, convoys on the roads, supplies and its own clock. */
+/** The world map: its villages, convoys on the roads, supplies, its own clock and the boss wins that open towns. */
 const hasWorldMap = (map: unknown): boolean => {
-  return isRecord(map) && Array.isArray(map.villages) && Array.isArray(map.convoys) && isRecord(map.supplies) && typeof map.clock === 'number'
+  return (
+    isRecord(map) &&
+    Array.isArray(map.villages) &&
+    Array.isArray(map.convoys) &&
+    isRecord(map.supplies) &&
+    typeof map.clock === 'number' &&
+    typeof map.bossWins === 'number'
+  )
 }
 
 /** The roster (with your own character's id, or null), the inn, the armory's stash, the spare amulets and the Bazaar's spare items. */

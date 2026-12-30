@@ -3,7 +3,7 @@
  *
  * A save comes back from storage as JSON, which could be anything: an old
  * version, a half-written file, or text that isn't a save at all. So before
- * the game trusts it, saveFormat.ts, its upgrades (saveUpgrades.ts) and the fill-ins it
+ * the game trusts it, saveFormat.ts and the fill-ins it
  * runs (missingTroopKinds.ts, missingBuildingKinds.ts, missingResourceKinds.ts, missingHeroLooks.ts) look at it as "unknown" data and check
  * each part before changing it.
  *

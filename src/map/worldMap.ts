@@ -29,6 +29,8 @@ export interface WorldMap {
   log: string[]
   /** Running counts of what happened on the map, so the away report can say what happened while away. */
   tally: MapTally
+  /** How many boss quests the player has won. Each one opens the next locked town (see townUnlocks.ts). */
+  bossWins: number
 }
 
 /** How many convoys arrived or were robbed, and how many village raids were beaten off or lost, since the map began. */
@@ -49,7 +51,10 @@ export const counted = (map: WorldMap, what: keyof MapTally): WorldMap => {
   return { ...map, tally: { ...map.tally, [what]: map.tally[what] + 1 } }
 }
 
-/** A new map with five freshly named villages (ids "v1" to "v5") and nothing built yet. Rolls the dice for the names. */
+/**
+ * A new map with five freshly named villages (ids "v1" to "v5") and nothing built yet, and no
+ * boss wins, so only the village nearest the castle is open (see townUnlocks.ts). Rolls the dice for the names.
+ */
 export const newWorldMap = (dice: SeededDice, now: number): WorldMap => {
   const names = rollVillageNames(dice, VILLAGE_SPOTS.length)
   return {
@@ -61,6 +66,7 @@ export const newWorldMap = (dice: SeededDice, now: number): WorldMap => {
     nextConvoyNumber: 1,
     log: [],
     tally: emptyTally(),
+    bossWins: 0,
   }
 }
 

@@ -88,4 +88,6 @@ export const MAP_ART = {
   banditCamp: '/art/map/bandit-camp.svg',
   roadDirt: '/art/map/road-dirt.svg',
   shore: '/art/map/shore.svg',
+  /** Drawn over a locked town (see map/townUnlocks.ts). */
+  padlock: '/art/map/padlock.svg',
 }

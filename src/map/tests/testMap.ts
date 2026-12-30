@@ -3,6 +3,7 @@
  * buildings, and a new game whose first village is a given one.
  */
 import { createNewGame, type GameState } from '../../core/gameState'
+import { VILLAGE_SPOTS } from '../../config/map'
 import { newVillage, type Village } from '../villages'
 
 /** A village called Ashford ("v1") with these buildings and any other changes. */
@@ -21,10 +22,19 @@ export const neverRaided = (village: Village): Village => {
   return { ...withBuildings(village, { garrison: 1 }), garrisonLevel: 200 }
 }
 
-/** A new game at time 0 (seed 1, unless given) whose first village is replaced by this one. */
+/**
+ * The game with every town open (every village and the port), as if enough boss quests
+ * had been won (see map/townUnlocks.ts), for tests about towns rather than about unlocking them.
+ */
+export const withEveryTownOpen = (state: GameState): GameState => {
+  // One win per village and one for the port is always enough.
+  return { ...state, map: { ...state.map, bossWins: VILLAGE_SPOTS.length + 1 } }
+}
+
+/** A new game at time 0 (seed 1, unless given) whose first village is replaced by this one, with every town open. */
 export const gameWithFirstVillage = (first: Village, seed = 1): GameState => {
   // No starting money, so a test can count exactly what the map brings in.
-  const game = { ...createNewGame(0, seed), copper: 0n }
+  const game = withEveryTownOpen({ ...createNewGame(0, seed), copper: 0n })
   return { ...game, map: { ...game.map, villages: [first, ...game.map.villages.slice(1)] } }
 }
 

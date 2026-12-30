@@ -14,12 +14,13 @@
  */
 import { MAP_HEIGHT, MAP_WIDTH } from '../../config/map'
 import type { WorldMap } from '../../map/worldMap'
+import { isPortOpen, isVillageOpen, PORT_TOWN_ID } from '../../map/townUnlocks'
 import { ConvoyOnMap } from './ConvoyOnMap'
 import { CampOnMap, KingdomOnMap, PortOnMap, Roads, Shore } from './MapLandmarks'
 import { VillageOnMap } from './VillageOnMap'
 
-/** What the Port panel's open/closed state uses for the port in place of a village id. */
-export const PORT_PICK_ID = 'port'
+/** What the Port panel's open/closed state uses for the port in place of a village id (the same id the unlock rules use). */
+export const PORT_PICK_ID = PORT_TOWN_ID
 
 /**
  * The whole map. `picked` is the id of the village whose panel is open (it's drawn highlighted);
@@ -50,7 +51,7 @@ export const MapBoard = ({
       <Shore />
       {/* Roads go under the port town, so the port's road starts beneath its picture. */}
       <Roads />
-      <PortOnMap picked={picked === PORT_PICK_ID} alert={portNeedsYou} onPick={() => onPick(PORT_PICK_ID)} />
+      <PortOnMap picked={picked === PORT_PICK_ID} alert={portNeedsYou} locked={!isPortOpen(map)} onPick={() => onPick(PORT_PICK_ID)} />
       <KingdomOnMap name={map.kingdomName} />
       {map.villages.map((village, index) => (
         <VillageOnMap
@@ -61,6 +62,7 @@ export const MapBoard = ({
           onPick={onPick}
           clock={map.clock}
           upkeep={upkeepOf(village.id)}
+          locked={!isVillageOpen(map, village.id)}
         />
       ))}
       {map.villages.map((village, index) => village.banditCamp && <CampOnMap key={`camp-${village.id}`} village={village} index={index} />)}

@@ -15,6 +15,8 @@
  * - A raided village with troops at home may beat the raiders off; if they
  *   don't, a fight waits for the player too. Until it's fought, the village
  *   sends no convoys and isn't raided again (it still makes things).
+ * - A locked village (see map/townUnlocks.ts) has none of this at convoy time: no
+ *   mood, no bandit camp, no raid and no convoy.
  * - When a village's mood (a festival, a sickness, being grateful) runs out,
  *   it ends. And at convoy time, a village in no mood may get a festival or a
  *   sickness (see map/villageMoods.ts), and bandits may camp on its road (see map/raids/banditCamps.ts).
@@ -50,6 +52,7 @@ import { moodEndLine, moodIsOver } from '../villageMoods'
 import { produce } from '../villages'
 import { addMapLog, replaceVillage, villageNameOf, type WorldMap } from '../worldMap'
 import { advancePortInGame } from '../../port/portClock'
+import { isVillageOpen } from '../townUnlocks'
 
 /**
  * The game after the map, and then the port town (see port/portClock.ts), have been
@@ -138,7 +141,8 @@ const runEventsAt = (world: World, time: number, dice: SeededDice): World => {
   for (const convoy of roadChecksDueBy(result.map, time)) result = checkHalfway(result, convoy, time, dice)
   for (const convoy of convoysArrivedBy(result.map, time)) result = convoyArrives(result, convoy, dice)
   if (isDepartureTime(time)) {
-    for (const village of result.map.villages) result = convoyTimeIn(result, village.id, time, dice)
+    // A locked village (see townUnlocks.ts) has no convoy time: no mood, bandit camp, raid or convoy.
+    for (const village of result.map.villages.filter((each) => isVillageOpen(result.map, each.id))) result = convoyTimeIn(result, village.id, time, dice)
   }
   return result
 }

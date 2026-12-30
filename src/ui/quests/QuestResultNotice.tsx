@@ -7,6 +7,7 @@ import { formatMoney } from '../../economy/money'
 import { gearInfo } from '../../gear/gear'
 import type { QuestResult } from '../../quests/questRun'
 import type { Game } from '../useGame'
+import { capitalize } from '../shared/text/capitalize'
 
 /** "Welcome back" (or "everyone fell") with what the last quest brought home. */
 export const ResultNotice = ({ result, game }: { result: QuestResult; game: Game }) => {
@@ -30,7 +31,7 @@ const ResultText = ({ result }: { result: QuestResult }) => {
   return <>Everyone fell on {result.name}. The party came home with nothing.</>
 }
 
-/** What a party that came home brought back (coins, experience, maybe an item), and what it changed on the map. */
+/** What a party that came home brought back (coins, experience, maybe an item), and what it changed on the map (a town it unlocked too). */
 const HomecomingText = ({ result }: { result: QuestResult }) => {
   return (
     <>
@@ -44,6 +45,12 @@ const HomecomingText = ({ result }: { result: QuestResult }) => {
       .
       {result.clearedCamp && <> The road to {result.clearedCamp} is clear of bandits.</>}
       {result.helpedVillage && <> Word of your help on the road reached {result.helpedVillage}, which is grateful for a while.</>}
+      {result.unlockedTown && (
+        <>
+          {' '}
+          Your victory opened a new town: <strong data-testid="quest-result-unlocked">{capitalize(result.unlockedTown)}</strong> is unlocked on the Map.
+        </>
+      )}
     </>
   )
 }

@@ -28,14 +28,16 @@ test('character maker: name, look, spend the points, Start', async ({ page }) =>
   await expect(page.getByTestId('tab-Home')).toBeVisible()
 })
 
-test('map: build a copper mine in the first village', async ({ page }) => {
+test('map: build a copper mine in the open village', async ({ page }) => {
   await openNewGame(page)
   await page.getByTestId('character-name').fill('Smoke')
   await spendAllPoints(page)
   await page.getByTestId('character-start').click()
   await openTab(page, 'Map')
   await expectAllPicturesLoaded(page, 'the map')
-  await page.getByTestId('village-0').click()
+  // A new game has one village open, the one nearest the castle: the fourth spot, below it (see map/townUnlocks.ts).
+  await expect(page.getByTestId('village-0')).toHaveAttribute('data-locked', 'true')
+  await page.getByTestId('village-3').click()
   const mines = page.getByTestId('building-count-copperMine')
   await expect(mines).toHaveAttribute('data-count', '0')
   // A new game starts with enough coins for the first mine.

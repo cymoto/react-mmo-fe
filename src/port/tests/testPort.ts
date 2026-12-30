@@ -6,13 +6,14 @@ import { createNewGame, type GameState } from '../../core/gameState'
 import { LOCAL_PLAYER } from '../../core/actions'
 import type { Port, PortShip } from '../port'
 import { toMoney } from '../../economy/money'
+import { withEveryTownOpen } from '../../map/tests/testMap'
 
 /** Plenty of copper for anything the port sells. */
 export const LOTS_OF_COPPER = 100_000_000
 
-/** A new game at time 0 (seed 1) with lots of copper and these changes to its port. */
+/** A new game at time 0 (seed 1) with lots of copper, the port open (see map/townUnlocks.ts) and these changes to its port. */
 export const gameWithPort = (changes: Partial<Port> = {}): GameState => {
-  const game = createNewGame(0, 1)
+  const game = withEveryTownOpen(createNewGame(0, 1))
   return { ...game, copper: toMoney(LOTS_OF_COPPER), port: { ...game.port, ...changes } }
 }
 

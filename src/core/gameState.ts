@@ -21,22 +21,15 @@ import type { Money } from '../economy/money'
 import type { GiftBox } from '../economy/gifts'
 
 /**
- * Bump this when the shape of GameState changes, and add an upgrade step so older
- * saves are brought up to date (see saving/saveUpgrades.ts).
- * Versions 1 to 33 came before; version 34 added your own character (playerHeroId)
- * and cleared every older save, so all players start fresh and make their character
- * (n: "we'll clear out all existing saves"). A save from before 34 reads as no save.
- * Version 35 added the port town (state.port); a version 34 save gets an empty port.
- * Version 36 added ship captains (PortShip.captain) and boarding fights on deck; a version 35
- * save's ships get no captain.
- * Version 37 made money a BigInt (state.copper and awayEarnings.copper, see economy/money.ts),
- * so it can count up to red diamonds exactly; a version 36 save's numbers are turned into BigInts.
- * Version 38 added amulets: an amulet slot on every hero (gear.amulet) and a bag of spare
- * amulets (state.amuletStash); a version 37 save's heroes get an empty slot and the bag starts empty.
- * Version 39 added items (see items/items.ts): what every hero carries (Adventurer.items) and the
- * Bazaar's bag of items nobody carries yet (state.itemStash); a version 38 save's heroes carry none.
+ * Bump this when the shape of GameState changes.
+ * Versions 1 to 39 came before. Version 40 added village unlocks (map.bossWins, see
+ * map/townUnlocks.ts) and cleared every older save, so all players start fresh with one
+ * village open (n: "Yes, wipe and build"). A save from before 40, in this browser or
+ * online, reads as no save (see saving/saveFormat.ts), and nothing upgrades old saves any more.
+ * A later change can add a field without a new version if it's optional, or if a fill-in
+ * like saving/missingTroopKinds.ts gives old saves a safe value.
  */
-export const SAVE_VERSION = 39
+export const SAVE_VERSION = 40
 
 /** What happened while the game was closed, shown once on Home. */
 export interface AwayEarnings {

@@ -21,6 +21,7 @@ import { createCharacter } from '../heroes/playerCharacter'
 import { buyAttributePoint, chooseDeity, respec, spendAttributePoint } from '../heroes/temple'
 import { buyBuilding, nameKingdom, setStockpile } from '../map/mapActions'
 import { buyTroop, setEscort, upgradeGarrison } from '../map/garrison/garrisonActions'
+import { onlyInOpenVillage, onlyWhilePortOpen } from '../map/lockedTownRules'
 import { startFight } from '../map/raids/fightBattles'
 import { continueQuest, pickChoice, startQuest } from '../quests/questRun'
 import { markAllRead } from '../mail/inbox'
@@ -53,12 +54,13 @@ const TIME_RULES = {
 
 /** The world map (map/mapActions.ts), garrisons and their troops (map/garrison/garrisonActions.ts), and their fights (map/raids/fightBattles.ts). */
 const MAP_RULES = {
-  buyBuilding,
+  // A locked village (see map/townUnlocks.ts) refuses these (see map/lockedTownRules.ts).
+  buyBuilding: onlyInOpenVillage(buyBuilding),
   nameKingdom,
-  setStockpile,
-  buyTroop,
-  upgradeGarrison,
-  setEscort,
+  setStockpile: onlyInOpenVillage(setStockpile),
+  buyTroop: onlyInOpenVillage(buyTroop),
+  upgradeGarrison: onlyInOpenVillage(upgradeGarrison),
+  setEscort: onlyInOpenVillage(setEscort),
   startFight,
   dismissFightResult: (state) => ({ ...state, fightResult: null }),
 } satisfies Partial<RuleBook>
@@ -110,14 +112,15 @@ const MAIL_RULES = {
 
 /** The port town (port/portActions.ts, port/cargoActions.ts, port/captains.ts) and its naval fights (port/navalFightBattles.ts). */
 const PORT_RULES = {
-  buildPortBuilding,
-  buildWallCannon: (state) => buildWallCannon(state),
-  orderShip,
-  hirePortCrew,
-  crewShip,
-  assignCaptain,
-  startTradeTrip,
-  shipStockpileHome: (state) => shipStockpileHome(state),
+  // Until the port town is open (see map/townUnlocks.ts) it refuses these (see map/lockedTownRules.ts).
+  buildPortBuilding: onlyWhilePortOpen(buildPortBuilding),
+  buildWallCannon: onlyWhilePortOpen((state) => buildWallCannon(state)),
+  orderShip: onlyWhilePortOpen(orderShip),
+  hirePortCrew: onlyWhilePortOpen(hirePortCrew),
+  crewShip: onlyWhilePortOpen(crewShip),
+  assignCaptain: onlyWhilePortOpen(assignCaptain),
+  startTradeTrip: onlyWhilePortOpen(startTradeTrip),
+  shipStockpileHome: onlyWhilePortOpen((state) => shipStockpileHome(state)),
   startNavalFight,
   navalFightCommand,
   dismissNavalFightResult: (state) => ({ ...state, port: { ...state.port, fightResult: null } }),

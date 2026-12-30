@@ -40,6 +40,11 @@
 .village-button:hover,
 .village-picked { border-color: var(--teal); background: rgba(6, 10, 11, 0.35); }
 .map-village .map-label { position: static; transform: none; }
+/* A locked town (see map/townUnlocks.ts): its picture greyed out and dimmed, with a padlock over the middle. */
+.map-town-locked .village-button { position: relative; }
+.map-town-locked .village-button > img:first-child { filter: grayscale(1) brightness(0.6); }
+.map-town-locked .map-label { color: var(--soft); }
+.village-button .map-padlock { position: absolute; left: 50%; top: 50%; width: 40%; transform: translate(-50%, -50%); image-rendering: pixelated; }
 .map-label {
   padding: 0 6px;
   background: rgba(6, 10, 11, 0.8);

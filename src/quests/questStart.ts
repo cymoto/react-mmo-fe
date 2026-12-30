@@ -11,6 +11,7 @@ import { MAX_PARTY } from '../config/quests'
 import { findAdventurer, type Adventurer } from '../heroes/adventurers'
 import { heroMaxHp } from '../gear/gear'
 import type { Supplies } from '../map/resources'
+import { isVillageOpen } from '../map/townUnlocks'
 import type { QuestBetweenStops } from './activeQuest'
 import { setUpEventStop } from './eventStop'
 import type { QuestOffer } from './questBoard'
@@ -22,12 +23,12 @@ import type { StoryLibrary } from './story/types'
 /**
  * Starts a quest from the board with the picked adventurers (and your own character,
  * who always goes), and sets up the first stop.
- * Nothing changes if a quest is already under way, the quest isn't on the board,
- * or the party is empty, too big, has someone twice or someone not hired.
+ * Nothing changes if a quest is already under way, the quest isn't on the board, it
+ * starts at a locked village, or the party is empty, too big, has someone twice or someone not hired.
  */
 export const startQuest = (state: GameState, action: StartQuestAction, library: StoryLibrary = STORY): GameState => {
   const offer = state.questOffers.find((quest) => quest.id === action.offer)
-  if (state.activeQuest || !offer || !isValidParty(state, action.party)) return state
+  if (state.activeQuest || !offer || !isValidParty(state, action.party) || startsInLockedVillage(state, offer)) return state
 
   const party = partyWithYou(state, action.party)
   const { state: kingdomWithoutSupplies, supplies } = takeSuppliesForQuest(state)
@@ -39,6 +40,11 @@ export const startQuest = (state: GameState, action: StartQuestAction, library: 
     // A new quest hides the last quest's result message.
     questResult: null,
   }
+}
+
+/** True for a quest that starts at a village that is still locked (a camp quest on a locked village's road; see map/townUnlocks.ts). */
+const startsInLockedVillage = (state: GameState, offer: QuestOffer): boolean => {
+  return offer.clearsCamp !== null && !isVillageOpen(state.map, offer.clearsCamp)
 }
 
 /**

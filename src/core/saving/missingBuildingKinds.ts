@@ -7,8 +7,7 @@
  * a missing number gives NaN ("not a number"). A missing kind just means none
  * of them, so this fills each village's count in with 0 for every kind it's missing.
  *
- * It runs on every save as it's read (see saveFormat.ts), after any version
- * upgrades, so a new building kind needs no new save version. Counts that are
+ * It runs on every save as it's read (see saveFormat.ts), so a new building kind needs no new save version. Counts that are
  * already there are kept exactly, and anything that isn't a plain object is
  * left as it was (the save's shape is checked afterwards).
  */

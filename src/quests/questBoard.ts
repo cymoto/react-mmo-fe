@@ -16,6 +16,7 @@ import type { StoryLibrary } from './story/types'
 import { QUEST_BOARD_SIZE, QUEST_STOPS_MIN, QUEST_STOPS_MAX, COPPER_PER_STOP, EXPERIENCE_PER_STOP, CAMP_QUEST_REWARD_BONUS } from '../config/quests'
 import { campQuestName } from '../map/raids/banditCamps'
 import type { Village } from '../map/villages'
+import { isVillageOpen } from '../map/townUnlocks'
 import { DEFAULT_CHALLENGE_RATING } from '../config/challengeRating'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
@@ -81,9 +82,9 @@ const missingUsualQuests = (state: GameState): number => {
   return Math.max(0, QUEST_BOARD_SIZE - usual)
 }
 
-/** The villages with a bandit camp on their road that no quest clears yet. */
+/** The open villages (see map/townUnlocks.ts) with a bandit camp on their road that no quest clears yet. */
 const campsWithoutAQuest = (state: GameState): Village[] => {
-  return state.map.villages.filter((village) => village.banditCamp && !hasCampQuest(state, village.id))
+  return state.map.villages.filter((village) => village.banditCamp && isVillageOpen(state.map, village.id) && !hasCampQuest(state, village.id))
 }
 
 /** True when a quest on the board, or the quest under way, clears this village's camp. */

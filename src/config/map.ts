@@ -28,6 +28,19 @@ export const SHORE_WIDTH = 8
 /** The port town sits on the shore, about halfway down (guess). */
 export const PORT_SPOT = { x: 6, y: 34 }
 
+// --- Unlocking towns (n: "a new game starts with 1 village"; see map/townUnlocks.ts) ---
+/** A new game starts with this many villages open; the rest are locked until boss quests are won. */
+export const VILLAGES_OPEN_AT_START = 1
+/**
+ * The order locked villages open in, one per boss quest won:
+ * - 'nearestCastleFirst': nearest the castle (KINGDOM_SPOT) first, by straight-line distance;
+ *   two villages just as far go in VILLAGE_SPOTS order.
+ * - 'spotOrder': the order of VILLAGE_SPOTS above.
+ */
+export const VILLAGE_UNLOCK_ORDER: 'nearestCastleFirst' | 'spotOrder' = 'nearestCastleFirst'
+/** The boss win that opens the port town instead of a village (2 = the second win: win 1 opens village 2, win 2 the port, win 3 village 3...). */
+export const PORT_OPENS_ON_BOSS_WIN = 2
+
 // --- Convoys ---
 /** Each village sends a convoy this often, on the half hour (milliseconds: 30 minutes). */
 export const CONVOY_EVERY_MS = 30 * 60 * 1000

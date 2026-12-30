@@ -9,6 +9,7 @@ import { LOOT_CHANCE } from '../questRun'
 import { makeTestEvent, makeTestLibrary } from '../story/tests/testStory'
 import { bram, campGame, continueOn, gameWith, mira, pickAt, playToTheEnd, startWith, youWith } from './testQuest'
 import { addMoney } from '../../economy/money'
+import { isVillageOpen } from '../../map/townUnlocks'
 
 const library = makeTestLibrary()
 const started = (party = ['a1', 'a2']) => startWith(gameWith([mira, bram], library), party, library)
@@ -65,6 +66,42 @@ describe('coming home after the last stop', () => {
     expect(comeHome(state, carrying).map.supplies.arrows).toBe(state.map.supplies.arrows + 7)
     const fallen = { ...carrying, hp: { a1: 0, a2: 0 } }
     expect(comeHome(state, fallen).map.supplies.arrows).toBe(state.map.supplies.arrows + 7)
+  })
+})
+
+describe('winning a boss quest opens the next town (see map/townUnlocks.ts)', () => {
+  it('counts the boss win and names the town it opened on the result', () => {
+    const ended = playToTheEnd(started(), library)
+    expect(ended.questResult?.cameHome).toBe(true)
+    expect(ended.map.bossWins).toBe(1)
+    // The second village to open is the one at the top left ("v1").
+    expect(ended.questResult?.unlockedTown).toBe(ended.map.villages[0].name)
+    expect(isVillageOpen(ended.map, 'v1')).toBe(true)
+  })
+
+  it('opens the port town on the second boss win', () => {
+    const state = started()
+    const ended = playToTheEnd({ ...state, map: { ...state.map, bossWins: 1 } }, library)
+    expect(ended.questResult?.unlockedTown).toBe('the port town')
+  })
+
+  it('opens nothing when the quest failed', () => {
+    const state = started()
+    const fallen = comeHome(state, { ...state.activeQuest!, hp: { a1: 0, a2: 0 } })
+    expect(fallen.map.bossWins).toBe(0)
+    expect(fallen.questResult?.unlockedTown).toBeNull()
+  })
+
+  it('opens nothing when the last battle had no boss', () => {
+    const won = playToTheEnd(started(), library)
+    const state = started()
+    // The same quest, but its battle had no boss in it.
+    const battle = { ...state.activeQuest!, battle: null }
+    const home = comeHome(state, battle)
+    expect(home.questResult?.cameHome).toBe(true)
+    expect(home.map.bossWins).toBe(0)
+    expect(home.questResult?.unlockedTown).toBeNull()
+    expect(won.map.bossWins).toBe(1)
   })
 })
 

@@ -15,8 +15,7 @@
  * of the four oldest supplies (gunpowder, arrows, reverence and crystals) as a
  * pile. Nothing else in a save has all four.
  *
- * It runs on every save as it's read (see saveFormat.ts), after any version
- * upgrades, so a new resource kind needs no new save version. Amounts that are
+ * It runs on every save as it's read (see saveFormat.ts), so a new resource kind needs no new save version. Amounts that are
  * already there are kept exactly, and anything else is left as it was.
  */
 import { emptySupplies } from '../../map/resources'

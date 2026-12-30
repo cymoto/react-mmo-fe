@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { LOCAL_PLAYER } from '../../core/actions'
 import { createNewGame, type GameState } from '../../core/gameState'
+import { withEveryTownOpen } from '../../map/tests/testMap'
 import { MAX_AWAY_SECONDS } from '../../config/map'
 import { payAwayEarnings, payIncome } from '../timePassing'
 
@@ -10,9 +11,9 @@ const HOUR = 60 * 60 * 1000
 const tickAt = (now: number) => ({ type: 'tick', now, player: LOCAL_PLAYER }) as const
 const resumeAt = (now: number) => ({ type: 'resume', now, player: LOCAL_PLAYER }) as const
 
-/** A new game whose first village has this many copper mines, so convoys bring copper in. */
+/** A new game whose first village has this many copper mines, so convoys bring copper in (every town open, so it isn't locked). */
 const gameWithMines = (mines: number): GameState => {
-  const game = createNewGame(START, 5)
+  const game = withEveryTownOpen(createNewGame(START, 5))
   const [first, ...others] = game.map.villages
   const villages = [{ ...first, buildings: { ...first.buildings, copperMine: mines } }, ...others]
   return { ...game, map: { ...game.map, villages } }

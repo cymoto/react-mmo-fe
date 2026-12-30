@@ -7,7 +7,8 @@
  * - the reward's copper, and the reward's experience for each party member,
  * - maybe one armory item for the stash (a dice roll, see LOOT_CHANCE),
  * - a grateful village, if the party helped travellers on the road,
- * - a cleared road, if this was a quest to clear a bandit camp.
+ * - a cleared road, if this was a quest to clear a bandit camp,
+ * - the next locked town opened, if the last battle had a boss (see map/townUnlocks.ts).
  * If the quest failed, nothing is paid.
  */
 import type { GameState } from '../core/gameState'
@@ -19,6 +20,8 @@ import { addExperience } from '../heroes/levels'
 import { clearedCamp } from '../map/raids/banditCamps'
 import { moodStartLine, withMood } from '../map/villageMoods'
 import { addMapLog, findVillage, replaceVillage, type WorldMap } from '../map/worldMap'
+import { withBossWin, type BossWin } from '../map/townUnlocks'
+import { BOSS_UNIT_ID } from '../battle/enemies/enemyUnits'
 import { everyoneFell, playerHeroFell, questFailed, type ActiveQuest, type QuestResult } from './activeQuest'
 import { playerHero } from '../heroes/playerCharacter'
 import { returnSupplies } from './questSupplies'
@@ -34,7 +37,7 @@ export const comeHome = (state: GameState, quest: ActiveQuest): GameState => {
 /** The quest failed: it ends and pays nothing. If your own character's fall failed it, the result names them. */
 const homeEmptyHanded = (state: GameState, quest: ActiveQuest): GameState => {
   const fallenHero = !everyoneFell(quest) && playerHeroFell(quest, state.playerHeroId) ? (playerHero(state)?.name ?? null) : null
-  const result: QuestResult = { name: quest.name, cameHome: false, copper: 0, experience: 0, loot: null, helpedVillage: null, clearedCamp: null, fallenHero }
+  const result: QuestResult = { name: quest.name, cameHome: false, copper: 0, experience: 0, loot: null, helpedVillage: null, clearedCamp: null, fallenHero, unlockedTown: null }
   return { ...state, activeQuest: null, questResult: result }
 }
 
@@ -46,6 +49,7 @@ const homeWithTheReward = (state: GameState, quest: ActiveQuest): GameState => {
   const loot = rollLoot(dice)
   const thanks = quest.tags.includes(HELPED_TRAVELLERS_TAG) ? thankedVillage(state.map, dice) : null
   const clearing = clearCampOnRoad(thanks?.map ?? state.map, quest.clearsCamp)
+  const win = bossWinIfAny(clearing.map, quest)
   const result: QuestResult = {
     name: quest.name,
     cameHome: true,
@@ -54,10 +58,11 @@ const homeWithTheReward = (state: GameState, quest: ActiveQuest): GameState => {
     helpedVillage: thanks?.villageName ?? null,
     clearedCamp: clearing.villageName,
     fallenHero: null,
+    unlockedTown: win.unlocked,
   }
   return {
     ...earn(state, quest.reward.copper),
-    map: clearing.map,
+    map: win.map,
     adventurers: giveExperience(state.adventurers, quest.party, quest.reward.experience),
     stash: loot ? [...state.stash, loot] : state.stash,
     activeQuest: null,
@@ -86,6 +91,16 @@ export const clearCampOnRoad = (map: WorldMap, villageId: string | null): Villag
   if (!village) return { map, villageName: null }
   const cleared = replaceVillage(map, clearedCamp(village))
   return { map: addMapLog(cleared, `Your party cleared the bandit camp on the road to ${village.name}.`), villageName: village.name }
+}
+
+/** True when the quest's last battle had a boss in it (every quest villain fights as one, see battle/enemies/enemyUnits.ts). */
+export const hadBossBattle = (quest: ActiveQuest): boolean => {
+  return quest.battle?.units.some((unit) => unit.side === 'enemy' && unit.id === BOSS_UNIT_ID) ?? false
+}
+
+/** The map after the quest: a boss win counted (maybe opening a town) if its battle had a boss, otherwise just as it was. */
+const bossWinIfAny = (map: WorldMap, quest: ActiveQuest): BossWin => {
+  return hadBossBattle(quest) ? withBossWin(map) : { map, unlocked: null }
 }
 
 /** LOOT_CHANCE of the time (half), one random armory item; otherwise null. */

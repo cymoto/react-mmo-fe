@@ -9,6 +9,7 @@ import { MAP_ART } from '../art/art'
 import { classNames } from '../shared/classNames'
 import { campSpot, kingdomLabelSpot, mapRoads, placeAt, sideOfRoad, type MapRoad } from './mapPlacement'
 import { campLabel } from './text/convoyText'
+import { TownPadlock } from './VillageOnMap'
 
 /** The castle in the middle, with the kingdom's name under it once the player has named it. */
 export const KingdomOnMap = ({ name }: { name: string | null }) => {
@@ -29,12 +30,23 @@ export const Shore = () => {
   return <div className="map-shore" style={{ width: `${(SHORE_WIDTH * 100) / MAP_WIDTH}%`, backgroundImage: `url('${MAP_ART.shore}')` }} aria-hidden="true" />
 }
 
-/** The port town on the shore: a button like a village's, with "Port" under it and a red "!" while pirates wait to be fought. */
-export const PortOnMap = ({ picked, alert, onPick }: { picked: boolean; alert: boolean; onPick: () => void }) => {
+/**
+ * The port town on the shore: a button like a village's, with "Port" under it and a red "!" while pirates
+ * wait to be fought. While it's locked (see map/townUnlocks.ts) it's greyed out with a padlock.
+ */
+export const PortOnMap = ({ picked, alert, locked, onPick }: { picked: boolean; alert: boolean; locked: boolean; onPick: () => void }) => {
   return (
-    <div className="map-village map-port" style={placeAt(PORT_SPOT)}>
-      <button type="button" className={classNames('village-button', picked && 'village-picked')} onClick={onPick} title="The port town">
+    <div className={classNames('map-village map-port', locked && 'map-town-locked')} style={placeAt(PORT_SPOT)}>
+      <button
+        type="button"
+        className={classNames('village-button', picked && 'village-picked')}
+        onClick={onPick}
+        title={locked ? 'The port town is locked' : 'The port town'}
+        data-testid="port-town"
+        data-locked={locked}
+      >
         <img src={MAP_ART.portTown} alt="Port town" />
+        {locked && <TownPadlock />}
         {alert && (
           <span className="map-convoy-alert" aria-label="Pirates wait to be fought">
             !

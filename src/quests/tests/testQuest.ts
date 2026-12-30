@@ -9,6 +9,7 @@ import { playBattle } from '../../battle/tests/testBattlePlayer'
 import type { Adventurer } from '../../heroes/adventurers'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 import { fillQuestBoard } from '../questBoard'
+import { withEveryTownOpen } from '../../map/tests/testMap'
 import { continueQuest, pickChoice, startQuest } from '../questRun'
 import type { StoryLibrary } from '../story/types'
 
@@ -32,9 +33,12 @@ export const gameWith = (adventurers: Adventurer[], library: StoryLibrary, seed 
   return fillQuestBoard({ ...createNewGame(0, seed), adventurers }, library)
 }
 
-/** Like gameWith, but the first village ("v1") has a bandit camp on its road, so the board also offers a quest to clear it. */
+/**
+ * Like gameWith, but the first village ("v1") has a bandit camp on its road, so the board also offers a
+ * quest to clear it. Every town is open, so "v1" isn't locked (see map/townUnlocks.ts).
+ */
 export const campGame = (adventurers: Adventurer[], library: StoryLibrary, seed = 3): GameState => {
-  const game = { ...createNewGame(0, seed), adventurers }
+  const game = withEveryTownOpen({ ...createNewGame(0, seed), adventurers })
   const [first, ...rest] = game.map.villages
   return fillQuestBoard({ ...game, map: { ...game.map, villages: [{ ...first, banditCamp: true }, ...rest] } }, library)
 }

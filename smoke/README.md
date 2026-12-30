@@ -45,7 +45,7 @@ Each test gets a fresh browser with an empty save, so it always starts a new gam
 | | Port raid | Skipped: the playground can't set up a raid on the port yet |
 | `quests.smoke.ts` | Quest from seed 101, 202, 303 | A new game, then the first quest on the board, always taking the first choice, until its battle; each event's picture and the battle board are checked, and one turn is played |
 | `newGame.smoke.ts` | Character maker | Name, gender, skin, hair style and color, spend all 8 points (Start stays greyed out until then), Start |
-| | Map | Build a copper mine in the first village (its count goes from 0 to 1) |
+| | Map | The first village is locked; build a copper mine in the open village, the one nearest the castle (its count goes from 0 to 1) |
 | | Keyboard | In the playground: Tab picks a unit, WASD / arrows move the gold arrow, Enter walks, the popup's cursor goes down to Wait and Enter picks it, Tab picks the next unit, then End turn |
 
 ## How the tests find things

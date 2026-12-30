@@ -4,10 +4,11 @@ import { applyAction } from '../../core/applyAction'
 import { createNewGame, type GameState } from '../../core/gameState'
 import { KINGDOM_NAME_MAX } from '../mapActions'
 import { villageRates } from '../villages'
-import { firstVillageOfNewGame, gameWithFirstVillage, neverRaided, withBuildings } from './testMap'
+import { firstVillageOfNewGame, gameWithFirstVillage, neverRaided, withBuildings, withEveryTownOpen } from './testMap'
 
 const HOUR = 60 * 60 * 1000
-const game = () => createNewGame(0, 1)
+/** A new game with every town open, so no village is locked (see map/townUnlocks.ts). */
+const game = () => withEveryTownOpen(createNewGame(0, 1))
 
 /** A new game whose first village has these buildings. */
 const gameWithFirstVillageBuildings = (buildings: Parameters<typeof withBuildings>[1]): GameState => {

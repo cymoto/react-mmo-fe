@@ -17,6 +17,9 @@ export const enemyUnit = (kind: string, id: string, tile: Tile, challengeRating 
   return unitFromStats(atChallengeRating(ENEMIES[kind], challengeRating), kind, id, tile)
 }
 
+/** The id the boss unit always has in a battle (there's one boss at most), so rules can find it. */
+export const BOSS_UNIT_ID = 'boss'
+
 /**
  * The villain as a boss. Its HP grows with the party's size, then all its
  * stats grow with the quest's challenge rating (CR 1 if left out), then its
@@ -29,7 +32,7 @@ export const bossUnit = (villain: string, partySize: number, hpPercent: number, 
   const atCr = atChallengeRating(atCr1, challengeRating)
   // Every boss gets a counter attack (n asked for it).
   const stats = { ...atCr, hp: Math.max(1, scaled(atCr.hp, hpPercent)), counterAttack: true, ability: withSummonRating(atCr.ability, challengeRating) }
-  return unitFromStats(stats, bossPicture(villain), 'boss', tile)
+  return unitFromStats(stats, bossPicture(villain), BOSS_UNIT_ID, tile)
 }
 
 /**

@@ -1,12 +1,12 @@
 /**
  * Writing a game state as text and reading it back, and which saves it refuses.
- * Saves from before version 34 (the fresh start, when every player made their own character)
- * have no upgrade: they read as no save, so the game starts fresh.
+ * Saves from before version 40 (the fresh start for village unlocks) have no upgrade:
+ * they read as no save, so the game starts fresh.
  */
 import { describe, expect, it } from 'vitest'
 import { readSave, writeSave } from '../saveFormat'
 import { stringifyWithBigInts } from '../bigintJson'
-import { createNewGame } from '../../gameState'
+import { createNewGame, SAVE_VERSION } from '../../gameState'
 import { makeTestAdventurer } from '../../../heroes/tests/testAdventurer'
 import { gameOnQuest } from '../../tests/gameOnQuest'
 
@@ -31,6 +31,12 @@ describe('save format', () => {
   it('reads an older save as no save at all, so the game starts fresh (n: every old save is cleared)', () => {
     expect(readSave(stringifyWithBigInts({ ...createNewGame(1000), version: 33 }))).toBeNull()
     expect(readSave(stringifyWithBigInts({ version: 1, copper: 500, lastTickAt: 1000 }))).toBeNull()
+  })
+
+  // Version 40 (village unlocks) wiped every save (n: "Yes, wipe and build"): nothing older upgrades any more.
+  it.each([34, 35, 36, 37, 38, 39])('reads a version %i save as no save at all, even one shaped like today’s', (version) => {
+    expect(SAVE_VERSION).toBe(40)
+    expect(readSave(stringifyWithBigInts({ ...createNewGame(1000), version }))).toBeNull()
   })
 
   // A save missing any of these fields is refused.

@@ -8,6 +8,8 @@
  *   stockpile, and see its raid chances.
  * - The port town sits on the shore at the left. Clicking it opens the Port
  *   panel: its buildings, ships, trade trips and stockpile (see ui/port/).
+ * - A locked town (see map/townUnlocks.ts) is greyed out with a padlock; clicking it
+ *   says how to unlock it (win boss quests).
  * - Convoys roll along the roads; clicking one shows what it carries and when it arrives.
  * - The kingdom's own copper and supplies are shown at the top. A quest
  *   takes all the supplies with it.
@@ -16,6 +18,7 @@ import { useState, type FormEvent } from 'react'
 import { LOCAL_PLAYER } from '../../core/actions'
 import { KINGDOM_NAME_MAX } from '../../map/mapActions'
 import { findVillage } from '../../map/worldMap'
+import { isPortOpen, isVillageOpen, lockedTownHint, PORT_TOWN_ID } from '../../map/townUnlocks'
 import { CoinDisplay } from '../shared/CoinDisplay'
 import { toggleOpen } from '../shared/toggleOpen'
 import type { Game } from '../useGame'
@@ -57,11 +60,26 @@ export const MapScreen = ({ game }: { game: Game }) => {
   )
 }
 
-/** The open panel under the map: the port's, a village's, or a hint to click one. */
+/**
+ * The open panel under the map: the port's, a village's, a locked town's (how to unlock it),
+ * or a hint to click one.
+ */
 const PickedPanel = ({ game, pickedId }: { game: Game; pickedId: string | null }) => {
-  if (pickedId === PORT_PICK_ID) return <PortPanel game={game} />
-  const village = pickedId ? findVillage(game.state.map, pickedId) : undefined
+  const map = game.state.map
+  if (pickedId === PORT_PICK_ID) return isPortOpen(map) ? <PortPanel game={game} /> : <LockedTownPanel name="The port town" hint={lockedTownHint(map, PORT_TOWN_ID)} />
+  const village = pickedId ? findVillage(map, pickedId) : undefined
+  if (village && !isVillageOpen(map, village.id)) return <LockedTownPanel name={village.name} hint={lockedTownHint(map, village.id)} />
   return village ? <VillagePanel game={game} village={village} /> : <p className="shop-detail">Click a village to build there or set its stockpile, or the port to build ships and trade.</p>
+}
+
+/** A locked town's panel: its name and how to unlock it, like "Locked. Win a boss quest to unlock it." */
+const LockedTownPanel = ({ name, hint }: { name: string; hint: string }) => {
+  return (
+    <div className="village-panel locked-town-panel" data-testid="locked-town-panel">
+      <h3>{name}</h3>
+      <p className="shop-detail">{hint} Boss quests are on the Quests board.</p>
+    </div>
+  )
 }
 
 /** Asks for the kingdom's name. The box takes as many letters as the rules keep (they trim it too). */

@@ -1,8 +1,8 @@
 /**
  * Draws the world map's pictures into public/art/map/: the castle (the
  * kingdom), a village, a convoy cart, the port town, a bandit camp, the dirt
- * the roads are filled with, the shore strip for the map's left edge, and an
- * icon for each resource (copper, gunpowder, arrows, reverence, magic crystals, food, medicine).
+ * the roads are filled with, the shore strip for the map's left edge, a padlock
+ * for locked towns, and an icon for each resource (copper, gunpowder, arrows, reverence, magic crystals, food, medicine).
  * Run it with:  node scripts/draw-map-art.mjs
  *
  * It uses the same shaded-shape canvas as the armor and weapons (see
@@ -446,6 +446,24 @@ const medicineIcon = (canvas) => {
   canvas.dots([[6, 9], [5, 10]], SHINE)
 }
 
+/**
+ * A padlock for a locked town on the map (see VillageOnMap.tsx): an iron shackle over
+ * a gold body with a dark keyhole. 14 x 16.
+ */
+const padlock = () => {
+  const canvas = new Canvas(14, 16)
+  // The shackle: two iron posts joined by a bar across the top.
+  canvas.rect(3, 1, 4, 7, IRON)
+  canvas.rect(9, 1, 10, 7, IRON)
+  canvas.rect(3, 1, 10, 2, IRON)
+  // The body and its keyhole.
+  canvas.rect(1, 7, 12, 14, GOLD)
+  canvas.dots([[6, 9], [7, 9], [6, 10], [7, 10], [6, 11], [7, 11], [6, 12], [7, 12]], '#3a2a10')
+  canvas.dots([[2, 8], [3, 8]], SHINE)
+  canvas.outline()
+  return canvas.toSvg()
+}
+
 /** Draws one 24 x 24 icon with its outline. */
 const icon = (draw) => {
   const canvas = new Canvas(24, 24)
@@ -462,6 +480,7 @@ const PICTURES = {
   'bandit-camp': banditCamp(),
   'road-dirt': roadDirt(),
   shore: shore(),
+  padlock: padlock(),
   copper: icon(copperIcon),
   gunpowder: icon(gunpowderIcon),
   arrows: icon(arrowsIcon),

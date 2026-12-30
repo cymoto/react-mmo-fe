@@ -68,6 +68,11 @@ export interface QuestResult {
   clearedCamp: string | null
   /** The name of your own character when their fall failed the quest, or null (see questFailed). */
   fallenHero: string | null
+  /**
+   * The town a boss win opened, like "Ashford" or "the port town", or null (see map/townUnlocks.ts).
+   * Optional, so a result written without it (in a test, say) reads as none.
+   */
+  unlockedTown?: string | null
 }
 
 /** True when this adventurer is away on the quest under way. */
