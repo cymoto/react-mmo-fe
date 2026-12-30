@@ -11,6 +11,7 @@
  * battle (see battle/playground.ts and core/battleCommands.ts).
  */
 import { useState } from 'react'
+import { classNames } from '../../shared/classNames'
 import { createPlaygroundBattle, heroesOf, type Playground, type PlaygroundSetup } from '../../../battle/setup/playground'
 import { NavalPlayground } from './naval/NavalPlayground'
 import { smokeSeed } from '../../shared/smokeSeed'
@@ -41,27 +42,64 @@ export const BattlePlayground = ({ game }: { game: Game }) => {
     setRound((count) => count + 1)
   }
 
-  if (naval) return <NavalPlayground game={game} onBack={() => setNaval(false)} />
+  // The Land battle / Naval battle sub-tabs sit on top of whichever is open.
+  const kindTabs = <BattleKindTabs naval={naval} onPick={setNaval} />
+  if (naval)
+    return (
+      <>
+        {kindTabs}
+        <NavalPlayground game={game} />
+      </>
+    )
   if (!playground)
     return (
       <>
-        <div className="button-row">
-          <button type="button" className="small-button" data-testid="playground-naval" onClick={() => setNaval(true)}>
-            Naval battle
-          </button>
-        </div>
+        {kindTabs}
         <SetupForm setup={setup} hired={game.state.adventurers} onChange={setSetup} onPlay={play} />
       </>
     )
   return (
-    <PlaygroundBattle
-      key={round}
-      game={game}
-      heroes={heroesOf(setup)}
-      playground={playground}
-      onChange={setPlayground}
-      onPlayAgain={play}
-      onBack={() => setPlayground(null)}
-    />
+    <>
+      {kindTabs}
+      <PlaygroundBattle
+        key={round}
+        game={game}
+        heroes={heroesOf(setup)}
+        playground={playground}
+        onChange={setPlayground}
+        onPlayAgain={play}
+        onBack={() => setPlayground(null)}
+      />
+    </>
+  )
+}
+
+/** The two kinds of practice battle, as the sub-tabs show them (`naval` is whether it's the sea one). */
+const BATTLE_KINDS: { naval: boolean; label: string; testId: string }[] = [
+  { naval: false, label: 'Land battle', testId: 'playground-land' },
+  { naval: true, label: 'Naval battle', testId: 'playground-naval' },
+]
+
+/**
+ * The sub-tabs under the Info page tabs that pick a land or a sea practice battle. They use the
+ * lighter sub-tab look (info-subtabs in info.css) so they read as one level below the page tabs.
+ * Switching away from a battle drops it, like leaving the page does.
+ */
+const BattleKindTabs = ({ naval, onPick }: { naval: boolean; onPick: (naval: boolean) => void }) => {
+  return (
+    <div className="info-subtabs" role="group" aria-label="Kind of battle">
+      {BATTLE_KINDS.map((kind) => (
+        <button
+          key={kind.testId}
+          type="button"
+          className={classNames('info-subtab', kind.naval === naval && 'info-subtab-on')}
+          aria-pressed={kind.naval === naval}
+          data-testid={kind.testId}
+          onClick={() => onPick(kind.naval)}
+        >
+          {kind.label}
+        </button>
+      ))}
+    </div>
   )
 }

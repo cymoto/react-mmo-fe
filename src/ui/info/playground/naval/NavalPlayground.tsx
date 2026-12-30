@@ -1,6 +1,6 @@
 /**
  * The naval battleground: a practice sea battle, opened from the Info tab's
- * Battle playground. First a setup form (open sea or a raid on your port's
+ * Battle playground (its Naval battle sub-tab). First a setup form (open sea or a raid on your port's
  * beach wall, how many ships a side, and the riflemen and crew on each), then
  * the battle itself.
  *
@@ -35,7 +35,7 @@ const newSeed = (): number => {
   return smokeSeed() ?? Math.floor(Math.random() * 2 ** 31)
 }
 
-export const NavalPlayground = ({ game, onBack }: { game: Game; onBack: () => void }) => {
+export const NavalPlayground = ({ game }: { game: Game }) => {
   const [setup, setSetup] = useState<NavalSetup>(defaultNavalSetup)
   const [battle, setBattle] = useState<NavalBattle | null>(null)
   // Bumped on every Play, so the battle screen starts fresh (React remakes a component whose key changes).
@@ -62,7 +62,7 @@ export const NavalPlayground = ({ game, onBack }: { game: Game; onBack: () => vo
   }
   const deckView = (deck: Battle) => <BattleView game={{ ...game, send: sendOnDeck }} owner={{ kind: 'boarding', id: 'playground' }} battle={deck} />
 
-  if (!battle) return <NavalSetupForm setup={setup} onChange={setSetup} onPlay={play} onBack={onBack} />
+  if (!battle) return <NavalSetupForm setup={setup} onChange={setSetup} onPlay={play} />
   return (
     <article className="story-card">
       <h3>{setup.scenario === 'raid' ? 'Port raid' : 'Naval battle'}</h3>

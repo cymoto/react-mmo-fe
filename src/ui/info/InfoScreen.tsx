@@ -3,12 +3,17 @@
  * boss and quest event, with its picture and what it does. The text comes from src/info/encyclopedia.ts,
  * which reads the config files, so it always matches the game.
  *
- * It has four pages, picked with the buttons at the top: the encyclopedia,
+ * It has four pages, picked with the tabs at the top: the encyclopedia,
  * Animations (every sprite animation playing, see AnimationsPage.tsx), Hero looks
  * (every hair style in every color, by gender and skin tone, see HeroLooksPage.tsx), and the
  * Battle playground (a practice battle set up by hand, see BattlePlayground.tsx).
+ *
+ * The page tabs follow the usual pattern for tabs on the web (role="tablist" and "tab", which
+ * screen readers announce as tabs): Tab moves onto the open tab, the arrow keys (and Home / End)
+ * move between tabs, and the open page sits below in a role="tabpanel" box. The whole Info tab
+ * is wide (see .page:has(.info-screen) in info.css), so every page has room.
  */
-import { useState } from 'react'
+import { useState, type KeyboardEvent } from 'react'
 import { infoSections, type InfoSection } from '../../info/encyclopedia'
 import { AnimationsPage } from './AnimationsPage'
 import { HeroLooksPage } from './HeroLooksPage'
@@ -27,27 +32,77 @@ export const InfoScreen = ({ game }: { game: Game }) => {
   // Which page is open. useState keeps it while the tab is open; leaving the tab resets it.
   const [page, setPage] = useState<InfoPage>('Encyclopedia')
   return (
-    <section className="panel" aria-labelledby="info-title">
+    <section className="panel info-screen" aria-labelledby="info-title">
       <h2 id="info-title">Info</h2>
-      <InfoPagePicker current={page} onPick={setPage} />
-      {page === 'Encyclopedia' && <EncyclopediaPage />}
-      {page === 'Animations' && <AnimationsPage />}
-      {page === 'Hero looks' && <HeroLooksPage />}
-      {page === 'Battle playground' && <BattlePlayground game={game} />}
+      <InfoPageTabs current={page} onPick={setPage} />
+      {/* The open page, joined to its tab above. aria-labelledby names it after that tab. */}
+      <div className="info-tab-panel" role="tabpanel" id={INFO_PANEL_ID} aria-labelledby={tabId(page)}>
+        {page === 'Encyclopedia' && <EncyclopediaPage />}
+        {page === 'Animations' && <AnimationsPage />}
+        {page === 'Hero looks' && <HeroLooksPage />}
+        {page === 'Battle playground' && <BattlePlayground game={game} />}
+      </div>
     </section>
   )
 }
 
-/** The buttons that switch between the Info tab's pages. The open one is highlighted. */
-const InfoPagePicker = ({ current, onPick }: { current: InfoPage; onPick: (page: InfoPage) => void }) => {
+/** The id of the box the open page sits in (each tab says it controls this box). */
+const INFO_PANEL_ID = 'info-tab-panel'
+
+/** A page's tab's id, like "info-tab-Hero-looks" (ids can't have spaces). */
+const tabId = (page: InfoPage): string => {
+  return `info-tab-${page.replace(/\s+/g, '-')}`
+}
+
+/** The page whose tab is `step` places along from `current` (-1 is the one to the left), wrapping round at the ends. */
+const pageAlong = (current: InfoPage, step: number): InfoPage => {
+  const count = INFO_PAGES.length
+  const index = (INFO_PAGES.indexOf(current) + step + count) % count
+  return INFO_PAGES[index]
+}
+
+/** Which page a key press on the tabs moves to: arrows step, Home and End jump to the ends. null for any other key. */
+const pageForKey = (current: InfoPage, key: string): InfoPage | null => {
+  if (key === 'ArrowRight') return pageAlong(current, 1)
+  if (key === 'ArrowLeft') return pageAlong(current, -1)
+  if (key === 'Home') return INFO_PAGES[0]
+  if (key === 'End') return INFO_PAGES[INFO_PAGES.length - 1]
+  return null
+}
+
+/**
+ * The tabs along the top that switch between the Info tab's pages. The open one is lit teal and
+ * joined to the page below; a line under the row separates the tabs from each page's own buttons.
+ * Only the open tab is in the Tab key order (tabIndex 0); the arrow keys move between the tabs.
+ */
+const InfoPageTabs = ({ current, onPick }: { current: InfoPage; onPick: (page: InfoPage) => void }) => {
+  const onKeyDown = (event: KeyboardEvent) => {
+    const next = pageForKey(current, event.key)
+    if (!next) return
+    event.preventDefault()
+    onPick(next)
+    // Every tab is always on screen, so the new one can take the keyboard focus straight away.
+    document.getElementById(tabId(next))?.focus()
+  }
   return (
-    <nav className="tabs info-pages" aria-label="Info pages">
+    <div className="info-tabs" role="tablist" aria-label="Info pages" onKeyDown={onKeyDown}>
       {INFO_PAGES.map((name) => (
-        <button key={name} type="button" className={classNames('tab', name === current && 'tab-active')} data-testid={`info-page-${name}`} onClick={() => onPick(name)}>
+        <button
+          key={name}
+          type="button"
+          role="tab"
+          id={tabId(name)}
+          aria-selected={name === current}
+          aria-controls={INFO_PANEL_ID}
+          tabIndex={name === current ? 0 : -1}
+          className={classNames('info-tab', name === current && 'info-tab-open')}
+          data-testid={`info-page-${name}`}
+          onClick={() => onPick(name)}
+        >
           {name}
         </button>
       ))}
-    </nav>
+    </div>
   )
 }
 

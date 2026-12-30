@@ -18,21 +18,20 @@ interface NavalSetupFormProps {
   setup: NavalSetup
   onChange: (setup: NavalSetup) => void
   onPlay: () => void
-  onBack: () => void
 }
 
 /**
  * Laid out like the land playground's form, to use a wide screen: a bar across the top with
- * what both sides share (the scenario, Play and Back), what the battle is, then two columns side
+ * what both sides share (the scenario and Play), what the battle is, then two columns side
  * by side, your ships on the left and the pirates on the right, where each side starts at sea.
  * On a narrow phone screen the columns stack, your ships first (the CSS is in info.css).
  */
-export const NavalSetupForm = ({ setup, onChange, onPlay, onBack }: NavalSetupFormProps) => {
+export const NavalSetupForm = ({ setup, onChange, onPlay }: NavalSetupFormProps) => {
   const raid = setup.scenario === 'raid'
   return (
     <article className="story-card playground playground-setup">
       <h3>Naval battle</h3>
-      <SharedBar setup={setup} onChange={onChange} onPlay={onPlay} onBack={onBack} />
+      <SharedBar setup={setup} onChange={onChange} onPlay={onPlay} />
       {raid && (
         <p>
           Pirates raid your port. Your beach wall runs down the left edge with {PLAYGROUND_RAID_WALL_CANNONS} wall cannons, the most it holds, and your
@@ -56,17 +55,14 @@ export const NavalSetupForm = ({ setup, onChange, onPlay, onBack }: NavalSetupFo
   )
 }
 
-/** The bar across the top, for both sides: the scenario buttons, Play, and the way back to the land playground. */
-const SharedBar = ({ setup, onChange, onPlay, onBack }: NavalSetupFormProps) => {
+/** The bar across the top, for both sides: the scenario buttons and Play. (The Land battle sub-tab above goes back to land battles.) */
+const SharedBar = ({ setup, onChange, onPlay }: NavalSetupFormProps) => {
   return (
     <div className="playground-shared">
       <ScenarioPicker scenario={setup.scenario ?? 'sea'} onPick={(scenario) => onChange(withScenario(setup, scenario))} />
       <div className="button-row">
         <button type="button" className="buy-button" data-testid="naval-play" onClick={onPlay}>
           Play
-        </button>
-        <button type="button" className="buy-button" onClick={onBack}>
-          Back to land battles
         </button>
       </div>
     </div>

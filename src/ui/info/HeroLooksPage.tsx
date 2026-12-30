@@ -28,12 +28,12 @@ export const HeroLooksPage = () => {
   )
 }
 
-/** A row of buttons to pick one option; the picked one is lit teal. */
+/** A row of sub-tabs to pick one option (the lighter sub-tab look, info-subtabs in info.css); the picked one is underlined in teal. */
 const Choices = <T extends string>({ label, options, current, nameOf, onPick }: { label: string; options: readonly T[]; current: T; nameOf: (id: T) => string; onPick: (id: T) => void }) => {
   return (
-    <div className="button-row" role="group" aria-label={label}>
+    <div className="info-subtabs" role="group" aria-label={label}>
       {options.map((id) => (
-        <button key={id} type="button" className={classNames('small-button', id === current && 'small-button-on')} aria-pressed={id === current} onClick={() => onPick(id)}>
+        <button key={id} type="button" className={classNames('info-subtab', id === current && 'info-subtab-on')} aria-pressed={id === current} onClick={() => onPick(id)}>
           {nameOf(id)}
         </button>
       ))}
