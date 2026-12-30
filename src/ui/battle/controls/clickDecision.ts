@@ -10,7 +10,7 @@ import type { Reachable } from '../../../battle/board/paths'
 import type { SpellId } from '../../../battle/magic/spells'
 import { isStructure } from '../../../battle/board/structures'
 import type { BattleUnit } from '../../../battle/units'
-import { activeMove, isMenuOpen, type Mode, type Move } from './battleModes'
+import { activeMove, isDashing, isMenuOpen, type Mode, type Move } from './battleModes'
 import { walkRoute } from './walkSteps'
 import { unitOnTile } from './battleTargets'
 
@@ -20,6 +20,8 @@ export type ClickCommand =
   | { kind: 'ignore' }
   /** Cast the aimed spell at the tile (if it can go there). */
   | { kind: 'aim'; unit: BattleUnit; spell: SpellId; tile: Tile }
+  /** Noelani dashes to the tile (if she can land there). */
+  | { kind: 'dash'; unit: BattleUnit; tile: Tile }
   /** Walk the picked adventurer to the tile, along `route` (the tiles from where they stand to the tile). */
   | { kind: 'walk'; unit: BattleUnit; tile: Tile; route: Tile[] }
   /** Use the move on the unit standing (or lying) there. */
@@ -48,6 +50,7 @@ export const decideClick = (context: ClickContext, tile: Tile): ClickCommand => 
   const here = unitOnTile(battle, tile)
   if (mode.kind === 'walking' || battle.result !== 'fighting' || battle.parry) return { kind: 'ignore' }
   if (aiming && selected) return { kind: 'aim', unit: selected, spell: aiming, tile }
+  if (isDashing(mode) && selected) return { kind: 'dash', unit: selected, tile }
   if (mode.kind === 'moving' && selected && reachable.has(tileKey(tile))) {
     return { kind: 'walk', unit: selected, tile, route: walkRoute(mode.path, tile, reachable) }
   }

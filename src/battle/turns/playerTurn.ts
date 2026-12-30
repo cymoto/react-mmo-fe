@@ -3,7 +3,8 @@
  * - walk to a tile in range (and take it back before acting),
  * - then attack an enemy in reach, cast a spell or miracle (or aim one at a tile), or wait.
  *   (The default captain on a ship's deck has two: Attack swings his sword, and Shoot fires his
- *   pistol, each once a turn with a walk between them; see boarding/captainTurn.ts.)
+ *   pistol, each once a turn with a walk between them; see boarding/captainTurn.ts. Noelani shoots her
+ *   twin pistols twice and can Dash, with walks between; see src/uniqueHeroes/combat/.)
  *   Attacks with a bow, musket or mortar, and every spell and miracle, use
  *   up the party's supplies (see supplies.ts); without enough, they can't be used.
  * Acting greys the adventurer out until your next turn. Once everyone has
@@ -39,6 +40,8 @@ import { counterAttack } from '../attacks/counterAttack'
 import { done, readyAdventurer } from './actingUnit'
 import { endTurnIfEveryoneActed } from './endTurn'
 import { facingOf, withFacingToward } from '../board/facing'
+import { hasTwinPistols } from '../../uniqueHeroes/combat/uniqueHeroUnit'
+import { fireTwinPistols } from '../../uniqueHeroes/combat/twinPistols'
 
 // Other files (the screen, the tests) import these from here, so every command of
 // your turn stays available from playerTurn.ts.
@@ -47,6 +50,7 @@ export { mpRegen } from './newTurn'
 export { canCastOnUnit, castSpell, castSpellAt } from './playerCasting'
 export { answerParry, endTurn } from './endTurn'
 export { canShootPistol, shootPistolAt } from '../boarding/captainTurn'
+export { dashTo } from '../../uniqueHeroes/combat/dash'
 
 // ---------------------------------------------------------------------------
 // Walking
@@ -84,6 +88,8 @@ export const cancelMove = (battle: Battle, unitId: string): Battle => {
  */
 export const attackUnit = (battle: Battle, unitId: string, targetId: string, dice: SeededDice, aim?: unknown, strikeGame?: unknown): Battle => {
   const unit = readyAdventurer(battle, unitId)
+  // Noelani's normal attack is one of her twin pistols' shots (see src/uniqueHeroes/combat/twinPistols.ts).
+  if (unit && hasTwinPistols(unit)) return fireTwinPistols(battle, unitId, targetId, dice, aim)
   const target = findUnit(battle, targetId)
   if (!unit || !target || !canAttack(unit, target, battle.map) || !canAfford(battle, unit, 'attack')) return battle
 

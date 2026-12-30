@@ -62,6 +62,15 @@ export interface ShootPistolAction extends BattleTarget {
   player: string
 }
 
+/** Battle: Noelani dashes in a straight line to a free tile (see src/uniqueHeroes/combat/dash.ts). */
+export interface DashAction extends BattleTarget {
+  type: 'dash'
+  unit: string
+  /** The tile she lands on: up to 6 tiles straight up, down, left or right. */
+  to: Tile
+  player: string
+}
+
 /** Battle: cast a spell or miracle on a target in range. */
 export interface CastSpellAction extends BattleTarget {
   type: 'castSpell'

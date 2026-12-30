@@ -58,7 +58,7 @@ export const aimTitle = (shooter: BattleUnit, target: BattleUnit): string => {
 const NOT_FIRED_OFF_CENTRE = 99
 
 /** True for a move that goes through the aiming game first: a normal attack with a weapon that reaches further than 1, or the default captain's pistol. */
-export const needsAimingGame = (unit: BattleUnit, move: 'attack' | 'pistol' | SpellId): boolean => {
+export const needsAimingGame = (unit: BattleUnit, move: 'attack' | 'pistol' | 'dash' | SpellId): boolean => {
   return move === 'pistol' || (move === 'attack' && needsAim(unit))
 }
 

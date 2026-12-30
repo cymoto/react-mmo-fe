@@ -4,7 +4,9 @@
  * popup next to them offers:
  *
  *   Shoot               only for the default captain on a ship's deck: his pistol (his sword is Attack)
+ *   Shoot (2 left)      only for Noelani: her twin pistols' shots left this turn (she has no Attack line)
  *   Attack (or Shoot)   a normal attack; greyed out when nobody is in reach
+ *   Dash                only for Noelani: a straight line to a free tile (see uniqueHeroes/combat/dash.ts)
  *   Spell  ▸            opens a submenu of their spells; greyed out when they know none
  *   Miracle ▸           the same for miracles
  *   Wait                ends their go without acting
@@ -23,6 +25,8 @@ import type { ItemPreview, Move } from './battleModes'
 import { hasAnyUse } from './battleTargets'
 import type { ItemId } from '../../../items/items'
 import { itemMenuLine, itemSubItems } from './itemMenu'
+import { dashOf, hasTwinPistols } from '../../../uniqueHeroes/combat/uniqueHeroUnit'
+import { shotsLeft } from '../../../uniqueHeroes/combat/twinPistols'
 
 /** Which submenu a line opens: the spells, the miracles, or the items the unit carries. */
 export type Submenu = SpellSchool | 'item'
@@ -67,11 +71,13 @@ export type SubItemsFor = (submenu: Submenu) => MenuItem[]
 /**
  * The main menu for this unit: Attack (Shoot with a ranged weapon), Spell, Miracle, Item, Wait.
  * The default captain gets a Shoot line for his pistol first (see battle/boarding/captainTurn.ts).
+ * Noelani gets "Shoot (2 left)" for her twin pistols in place of Attack, and a Dash line (see src/uniqueHeroes/combat/).
  */
 export const mainItems = (battle: Battle, unit: BattleUnit): MenuItem[] => {
   return [
     ...pistolItems(battle, unit),
-    moveItem(battle, unit, 'attack', attackLabel(unit)),
+    ...attackItems(battle, unit),
+    ...dashItems(battle, unit),
     schoolItem(unit, 'spell', 'Spell'),
     schoolItem(unit, 'miracle', 'Miracle'),
     itemMenuLine(unit),
@@ -80,13 +86,25 @@ export const mainItems = (battle: Battle, unit: BattleUnit): MenuItem[] => {
 }
 
 /** One line that uses a move: greyed out when it can't be used on anyone from here (or the supplies ran out). */
-const moveItem = (battle: Battle, unit: BattleUnit, move: 'attack' | 'pistol', label: string): MenuItem => {
+const moveItem = (battle: Battle, unit: BattleUnit, move: 'attack' | 'pistol' | 'dash', label: string): MenuItem => {
   return { id: move, label, enabled: hasAnyUse(battle, unit, move), note: supplyShortNote(battle, unit, move), choice: { kind: 'move', move } }
 }
 
-/** The Shoot line for a unit with a pistol and a sword (the default captain), or nothing for anyone else. */
+/** The Shoot line for a unit with a pistol and a sword (the default captain), "Shoot (2 left)" for Noelani's twin pistols, or nothing for anyone else. */
 const pistolItems = (battle: Battle, unit: BattleUnit): MenuItem[] => {
+  if (hasTwinPistols(unit)) return [moveItem(battle, unit, 'pistol', `Shoot (${shotsLeft(unit)} left)`)]
   return isPistolAndSword(unit) ? [moveItem(battle, unit, 'pistol', 'Shoot')] : []
+}
+
+/** The Attack (or Shoot) line, for everyone but Noelani: her normal attack is her Shoot line. */
+const attackItems = (battle: Battle, unit: BattleUnit): MenuItem[] => {
+  return hasTwinPistols(unit) ? [] : [moveItem(battle, unit, 'attack', attackLabel(unit))]
+}
+
+/** The Dash line for a unit with Dash (Noelani), greyed out when there's nowhere to land; nothing for anyone else. */
+const dashItems = (battle: Battle, unit: BattleUnit): MenuItem[] => {
+  const dash = dashOf(unit)
+  return dash ? [moveItem(battle, unit, 'dash', dash.name)] : []
 }
 
 /**

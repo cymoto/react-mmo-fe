@@ -11,7 +11,7 @@
  * (all in core/applyAction.ts), and the Info tab's battle playgrounds, which keep
  * their battles on the screen.
  */
-import { answerParry, attackUnit, cancelMove, castSpell, castSpellAt, endTurn, moveUnit, shootPistolAt, waitUnit } from '../battle/turns/playerTurn'
+import { answerParry, attackUnit, cancelMove, castSpell, castSpellAt, dashTo, endTurn, moveUnit, shootPistolAt, waitUnit } from '../battle/turns/playerTurn'
 import type { Battle } from '../battle/battleState'
 import { useItem } from '../items/battleItems'
 import type { Action } from './actions'
@@ -24,7 +24,7 @@ export type BattleCommand = (battle: Battle, dice: SeededDice) => Battle
  * The types of the actions that are commands in a grid battle. applyAction sends
  * every one of them to battleCommandOf, so a new battle command needs its type here too.
  */
-export const BATTLE_ACTION_TYPES = ['moveUnit', 'cancelMove', 'attackUnit', 'shootPistol', 'castSpell', 'castSpellAt', 'waitUnit', 'endTurn', 'answerParry', 'useItem'] as const
+export const BATTLE_ACTION_TYPES = ['moveUnit', 'cancelMove', 'attackUnit', 'shootPistol', 'dash', 'castSpell', 'castSpellAt', 'waitUnit', 'endTurn', 'answerParry', 'useItem'] as const
 
 /** The actions that are commands in a grid battle. */
 export type BattleAction = Extract<Action, { type: (typeof BATTLE_ACTION_TYPES)[number] }>
@@ -47,6 +47,9 @@ export const battleCommandOf = (action: Action): BattleCommand | null => {
     case 'shootPistol':
       // The default captain's pistol: its own action, apart from his sword (see battle/boarding/captainTurn.ts).
       return (battle, dice) => shootPistolAt(battle, action.unit, action.target, dice, action.aim)
+    case 'dash':
+      // Noelani's Dash: a straight line to a free tile (see uniqueHeroes/combat/dash.ts).
+      return (battle, dice) => dashTo(battle, action.unit, action.to, dice)
     case 'castSpell':
       return (battle, dice) => castSpell(battle, action.unit, action.spell, action.target, dice, action.attempt)
     case 'castSpellAt':

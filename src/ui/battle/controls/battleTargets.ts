@@ -16,11 +16,14 @@ import { isAimed, SPELLS, type SpellId } from '../../../battle/magic/spells'
 import { canAfford } from '../../../battle/party/supplies'
 import { isStructure } from '../../../battle/board/structures'
 import type { BattleUnit } from '../../../battle/units'
-import { aimedSpellOf, hoveredTile, isMenuOpen, isSpellMove, shownItem, shownMove, type Mode, type Move } from './battleModes'
+import { aimedSpellOf, hoveredTile, isDashing, isMenuOpen, isSpellMove, shownItem, shownMove, type Mode, type Move } from './battleModes'
 import { ITEMS } from '../../../config/items'
 import { itemRangeColour, itemTag, type ItemId } from '../../../items/items'
 import { canShootPistol } from '../../../battle/boarding/captainTurn'
 import { withPistolInHand } from '../../../battle/boarding/pirateCaptain'
+import { hasTwinPistols } from '../../../uniqueHeroes/combat/uniqueHeroUnit'
+import { shotsLeft, withTwinPistolsInHand } from '../../../uniqueHeroes/combat/twinPistols'
+import { canDash, dashLandings } from '../../../uniqueHeroes/combat/dash'
 
 /** The hit the mouse is on right now: who would hit whom, and what it would do. */
 export interface Forecast {
@@ -31,6 +34,8 @@ export interface Forecast {
 
 /** True if the unit can use this move on the target from where it stands (Revive goes on a fallen ally). */
 export const canUse = (battle: Battle, unit: BattleUnit, move: Move, target: BattleUnit): boolean => {
+  // Dash is aimed at a tile, never at a unit.
+  if (move === 'dash') return false
   if (move === 'attack') return canAttack(unit, target, battle.map)
   if (move === 'pistol') return canShootPistol(battle, unit, target)
   return canCastOnUnit(battle, unit, move, target)
@@ -38,6 +43,8 @@ export const canUse = (battle: Battle, unit: BattleUnit, move: Move, target: Bat
 
 /** True if the move can be used at all from here: on some unit, or (for an aimed spell) at some tile. */
 export const hasAnyUse = (battle: Battle, unit: BattleUnit, move: Move): boolean => {
+  // Noelani's Dash: somewhere free to land in a straight line (see uniqueHeroes/combat/dash.ts).
+  if (move === 'dash') return canDash(battle, unit)
   // Out of arrows, gunpowder, crystals or reverence for this move.
   if (!canAfford(battle, unit, move)) return false
   if (isSpellMove(move) && isAimed(move)) return aimTiles(battle, unit, move).some((tile) => canCastAt(battle, unit, move, tile))
@@ -54,16 +61,18 @@ export const targetIds = (battle: Battle, mode: Mode, unit: BattleUnit | undefin
   const item = shownItem(mode)
   if (item) return new Set([item.target])
   const move = shownMove(mode)
-  if (!canAfford(battle, unit, move)) return new Set()
+  if (move === 'dash' || !canAfford(battle, unit, move)) return new Set()
   return new Set(battle.units.filter((target) => canUse(battle, unit, move, target)).map((target) => target.id))
 }
 
 /**
  * Every tile the move reaches from where the unit stands (shown tinted while its menu button is
  * hovered or it's picked): a normal attack from its closest to its furthest reach, a spell as far
- * as it goes (your own tile too, for one cast on your side), an aimed spell where it can be aimed.
+ * as it goes (your own tile too, for one cast on your side), an aimed spell where it can be aimed,
+ * and Noelani's Dash where she could land.
  */
 export const rangeTiles = (battle: Battle, unit: BattleUnit, move: Move): Set<string> => {
+  if (move === 'dash') return keysOf(dashLandings(battle, unit))
   if (isSpellMove(move) && isAimed(move)) return keysOf(aimTiles(battle, unit, move))
   const [closest, furthest] = reachOf(unit, move)
   return keysOf(tilesBetween(battle, unit.tile, closest, furthest))
@@ -74,11 +83,17 @@ export const itemRangeTiles = (battle: Battle, unit: BattleUnit, item: ItemId): 
   return keysOf(tilesBetween(battle, unit.tile, 0, ITEMS[item].range))
 }
 
-/** The closest and furthest a move reaches: a normal attack's (or the pistol's) reach, or a spell's range (from 0 for one cast on your side). */
+/** The closest and furthest a move reaches: a normal attack's (or the pistol's) reach, or a spell's range (from 0 for one cast on your side). Dash has none (see rangeTiles). */
 const reachOf = (unit: BattleUnit, move: Move): [number, number] => {
-  if (move === 'attack') return [unit.minAttackRange, unit.attackRange]
-  if (move === 'pistol') return [1, withPistolInHand(unit).attackRange]
+  if (move === 'attack') return [withTwinPistolsInHand(unit).minAttackRange, withTwinPistolsInHand(unit).attackRange]
+  if (move === 'pistol') return [1, sidearmInHand(unit).attackRange]
+  if (move === 'dash') return [0, 0]
   return [isFriendlyMove(move) ? 0 : 1, SPELLS[move].range]
+}
+
+/** The unit holding the gun its Shoot fires: Noelani's twin pistols, or the default captain's pistol (anyone else comes back as they are). */
+const sidearmInHand = (unit: BattleUnit): BattleUnit => {
+  return hasTwinPistols(unit) ? withTwinPistolsInHand(unit) : withPistolInHand(unit)
 }
 
 /**
@@ -88,9 +103,15 @@ const reachOf = (unit: BattleUnit, move: Move): [number, number] => {
  * (closest and furthest reach, mountains block, lakes don't, a mortar arcs over). Empty at every other step.
  */
 export const walkShotTiles = (battle: Battle, mode: Mode, unit: BattleUnit | undefined): Set<string> => {
-  if (mode.kind !== 'moving' || !unit || !needsAim(unit)) return new Set()
+  if (mode.kind !== 'moving' || !unit || !needsAim(unit) || outOfShots(unit)) return new Set()
   const walkTile = mode.path[mode.path.length - 1]
-  return keysOf(shotTilesFrom(battle.map, unit, walkTile))
+  // Noelani's tint is her twin pistols' reach, whatever her unit was built with.
+  return keysOf(shotTilesFrom(battle.map, withTwinPistolsInHand(unit), walkTile))
+}
+
+/** True for Noelani once she has fired both shots this turn: walking on, there's nothing left to shoot with. */
+const outOfShots = (unit: BattleUnit): boolean => {
+  return hasTwinPistols(unit) && shotsLeft(unit) === 0
 }
 
 /** The range tint on the board: which tiles it covers, and whether it's green (a move cast on your own side, or a defensive item). */
@@ -112,8 +133,9 @@ export const shownRange = (battle: Battle, mode: Mode, unit: BattleUnit | undefi
   return { tiles: rangeTiles(battle, unit, move), friendly: isFriendlyMove(move) }
 }
 
-/** True for a spell or miracle cast on your own side (Heal, Barrier, Haste, Revive): its range and targets show green. */
+/** True for a spell or miracle cast on your own side (Heal, Barrier, Haste, Revive), or Noelani's Dash (guess: her landings show green, not red): its range and targets show green. */
 export const isFriendlyMove = (move: Move): boolean => {
+  if (move === 'dash') return true
   return isSpellMove(move) && (SPELLS[move].targets === 'ally' || SPELLS[move].targets === 'fallen')
 }
 
@@ -149,11 +171,23 @@ export interface Aiming {
 export const aimingInfo = (battle: Battle, mode: Mode, selected: BattleUnit | undefined): Aiming => {
   const aiming = aimedSpellOf(mode)
   const hovered = hoveredTile(mode)
+  if (isDashing(mode) && selected) return dashAiming(battle, selected, hovered)
   const canAim = aiming && selected && canAfford(battle, selected, aiming)
   const aimable = canAim ? keysOf(aimTiles(battle, selected, aiming)) : new Set<string>()
   const aimsHere = canAim && hovered && aimable.has(tileKey(hovered))
   const aimHits = aimsHere ? keysOf(hitTiles(battle, selected, aiming, hovered)) : new Set<string>()
   return { aiming, aimable, aimHits, hovered }
+}
+
+/**
+ * Picking where Noelani Dashes (see uniqueHeroes/combat/dash.ts): her landing tiles light up
+ * orange like an aimed spell's, and the one under the mouse (or keys) is marked as where she'd land.
+ * (`aiming` stays null: it's not a spell.)
+ */
+const dashAiming = (battle: Battle, unit: BattleUnit, hovered: Tile | undefined): Aiming => {
+  const aimable = keysOf(dashLandings(battle, unit))
+  const aimHits = hovered && aimable.has(tileKey(hovered)) ? new Set([tileKey(hovered)]) : new Set<string>()
+  return { aiming: null, aimable, aimHits, hovered }
 }
 
 /**
@@ -169,10 +203,12 @@ export const forecastAt = (battle: Battle, mode: Mode, unit: BattleUnit | undefi
   return { attacker: unit, target, hit: forecastFor(battle, unit, shownMove(mode), target) }
 }
 
-/** The forecast of one move on the target: the default captain's pistol is forecast as a normal attack with the pistol in hand. */
+/** The forecast of one move on the target: the default captain's pistol (or Noelani's twin pistols) is forecast as a normal attack with the gun in hand. */
 const forecastFor = (battle: Battle, unit: BattleUnit, move: Move, target: BattleUnit): HitForecast => {
-  if (move === 'pistol') return hitForecast(withPistolInHand(unit), 'attack', target, battle.map)
-  return hitForecast(unit, move, target, battle.map)
+  if (move === 'pistol') return hitForecast(sidearmInHand(unit), 'attack', target, battle.map)
+  // Dash never hits anyone; it never gets this far (no unit is its target).
+  if (move === 'dash') return { dodgePercent: 0, minDamage: 0, maxDamage: 0 }
+  return hitForecast(withTwinPistolsInHand(unit), move, target, battle.map)
 }
 
 /** The enemy (or the cart, or a gate door) with this id, if it's still standing: what a click can show the info of. */

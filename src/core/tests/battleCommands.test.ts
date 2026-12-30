@@ -45,3 +45,15 @@ describe('battleCommandOf for the default captain’s pistol', () => {
     expect(command!(battle, new SeededDice(1))).toBe(battle)
   })
 })
+
+describe('battleCommandOf for Noelani’s Dash', () => {
+  it('turns dash into a command (someone without Dash changes nothing)', () => {
+    const { battle } = createPlaygroundBattle(
+      { map: 'ambush', troops: { ...noTroops(), rifleman: 1 }, enemies: ['bandit'], garrisonLevel: 1, challengeRating: 1 },
+      3,
+    )
+    const command = battleCommandOf({ type: 'dash', unit: 'troop-rifleman-1', to: { x: 0, y: 0 }, player: LOCAL_PLAYER })
+    expect(command).not.toBeNull()
+    expect(command!(battle, new SeededDice(1))).toBe(battle)
+  })
+})

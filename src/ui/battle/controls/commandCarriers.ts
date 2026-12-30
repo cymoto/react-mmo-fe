@@ -12,13 +12,15 @@ import type { Battle } from '../../../battle/battleState'
 import type { Tile } from '../../../battle/grid'
 import type { SpellId } from '../../../battle/magic/spells'
 import type { BattleUnit } from '../../../battle/units'
-import { answerParryCommand, cancelMoveCommand, castAtCommand, moveCommand, useItemCommand, waitCommand, walkCommand, type SendBattleAction } from './battleActions'
+import { answerParryCommand, cancelMoveCommand, castAtCommand, dashCommand, moveCommand, useItemCommand, waitCommand, walkCommand, type SendBattleAction } from './battleActions'
 import type { ItemId } from '../../../items/items'
 import { idle, isMenuOpen, menuUnitOf, startMoving, type Mode, type Move } from './battleModes'
 import type { StepBack } from './stepBack'
 import type { ClickCommand } from './clickDecision'
 import { startTargeting } from './keyboardTargeting'
 import type { QuickTimeCards } from './useQuickTimeCards'
+import { dashLandings } from '../../../uniqueHeroes/combat/dash'
+import { sameTile } from '../../../battle/grid'
 
 /** Sets the mode the battle controls are in (the hook's React state setter). */
 export type SetMode = (mode: Mode) => void
@@ -47,6 +49,13 @@ export const clickCarrier = ({ battle, cards, send, setMode, inspect }: ClickDoe
     setMode(idle())
   }
 
+  /** Noelani dashes to the tile if she can land there (otherwise she keeps picking), and her popup comes back up. */
+  const dashTo = (unit: BattleUnit, tile: Tile) => {
+    if (!dashLandings(battle, unit).some((landing) => sameTile(landing, tile))) return
+    send(dashCommand(unit.id, tile))
+    setMode({ kind: 'acting', unit: unit.id })
+  }
+
   /** Sends the move, then shows the adventurer walking along the route. */
   const walk = (unit: BattleUnit, tile: Tile, route: Tile[]) => {
     send(walkCommand(unit.id, tile))
@@ -57,6 +66,8 @@ export const clickCarrier = ({ battle, cards, send, setMode, inspect }: ClickDoe
     switch (command.kind) {
       case 'aim':
         return aimAt(command.unit, command.spell, command.tile)
+      case 'dash':
+        return dashTo(command.unit, command.tile)
       case 'walk':
         return walk(command.unit, command.tile, command.route)
       case 'use':

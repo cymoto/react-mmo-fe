@@ -13,12 +13,13 @@
  *
  * What he has used so far is kept on him (`splitTurn`, see units.ts) and cleared at the start of
  * your next turn (newTurn.ts). The Pirate Captain uses the same pistol (shootPistol in pirateCaptain.ts).
+ * Noelani's Shoot is the same command, handed on to her twin pistols (see src/uniqueHeroes/combat/twinPistols.ts).
  *
  * Pure: no React, no timers; every roll uses the seeded dice.
  */
 import type { SeededDice } from '../../core/random'
-import { addLog, findUnit, moveTargets, replaceUnit, type Battle } from '../battleState'
-import { distance, tileKey } from '../grid'
+import { addLog, findUnit, replaceUnit, type Battle } from '../battleState'
+import { stepsOfThisWalk } from '../board/walkSoFar'
 import { canAttack } from '../attacks/reach'
 import { judgeAim } from '../minigames/aimAttempt'
 import { withFacingToward } from '../board/facing'
@@ -27,6 +28,8 @@ import { done, readyAdventurer } from '../turns/actingUnit'
 import { endTurnIfEveryoneActed } from '../turns/endTurn'
 import type { BattleUnit, SplitTurn } from '../units'
 import { isPistolAndSword, shootPistol, withPistolInHand } from './pirateCaptain'
+import { hasTwinPistols } from '../../uniqueHeroes/combat/uniqueHeroUnit'
+import { fireTwinPistols, twinPistolsCanHit } from '../../uniqueHeroes/combat/twinPistols'
 
 /** The default captain's two weapons, each its own action once a turn. */
 export type CaptainWeapon = 'pistol' | 'sword'
@@ -37,6 +40,8 @@ export type CaptainWeapon = 'pistol' | 'sword'
 
 /** True if the unit can fire its pistol at the target now: it has one, hasn't fired it this turn, and the target is in its reach. */
 export const canShootPistol = (battle: Battle, unit: BattleUnit, target: BattleUnit): boolean => {
+  // Noelani's Shoot is one of her twin pistols' two shots (see src/uniqueHeroes/combat/twinPistols.ts).
+  if (hasTwinPistols(unit)) return twinPistolsCanHit(unit, target, battle.map)
   if (!isPistolAndSword(unit) || hasUsed(unit, 'pistol')) return false
   // canAttack says no to anyone who has swung his sword this turn, so the pistol is asked about without that record.
   const pistol: BattleUnit = { ...withPistolInHand(unit), splitTurn: undefined }
@@ -51,6 +56,7 @@ export const canShootPistol = (battle: Battle, unit: BattleUnit, target: BattleU
  */
 export const shootPistolAt = (battle: Battle, unitId: string, targetId: string, dice: SeededDice, aim?: unknown): Battle => {
   const unit = readyAdventurer(battle, unitId)
+  if (unit && hasTwinPistols(unit)) return fireTwinPistols(battle, unitId, targetId, dice, aim)
   const target = findUnit(battle, targetId)
   if (!unit || !target || !canShootPistol(battle, unit, target)) return battle
 
@@ -92,15 +98,4 @@ const usedNow = (battle: Battle, unit: BattleUnit, weapon: CaptainWeapon): Split
     slashed: hasUsed(unit, 'sword') || weapon === 'sword',
     stepsUsed: (unit.splitTurn?.stepsUsed ?? 0) + stepsOfThisWalk(battle, unit),
   }
-}
-
-/**
- * How many steps the walk the unit just made took (0 if it didn't walk): the length of the walking
- * path from where it started to where it stands, by the same walking rules (round walls and enemies).
- */
-const stepsOfThisWalk = (battle: Battle, unit: BattleUnit): number => {
-  if (!unit.movedFrom) return 0
-  const path = moveTargets(battle, { ...unit, tile: unit.movedFrom }).get(tileKey(unit.tile))
-  // No path back (it shouldn't happen): count the straight steps between the two tiles.
-  return path ? path.length - 1 : distance(unit.movedFrom, unit.tile)
 }

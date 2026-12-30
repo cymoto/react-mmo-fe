@@ -5,12 +5,15 @@
  * (a mortar can't hit anyone right next to it) and no further than its
  * furthest, and no mountain stands between them (shots fly over lakes; a
  * mortar's shots arc over mountains too). A musket can't shoot on a turn its
- * holder has walked. The default captain's normal attack is his sword (his pistol is its own action,
+ * holder has walked. Noelani's normal attack is one of her twin pistols' shots (see src/uniqueHeroes/combat/twinPistols.ts).
+ * The default captain's normal attack is his sword (his pistol is its own action,
  * Shoot: see boarding/captainTurn.ts), and once he has swung it this turn he can't attack again.
  * shotTilesFrom lists every tile a unit could shoot from any tile (the board tints them while a ranged adventurer picks where to walk).
  */
 import { distance, everyTile, hasLineOfSight, isWall, sameTile, type BattleMap, type Tile } from '../grid'
 import type { BattleUnit } from '../units'
+import { hasTwinPistols } from '../../uniqueHeroes/combat/uniqueHeroUnit'
+import { twinPistolsCanHit } from '../../uniqueHeroes/combat/twinPistolsReach'
 
 /**
  * True if the unit can hit the target with a normal attack from where it
@@ -19,6 +22,8 @@ import type { BattleUnit } from '../units'
  * holder has walked (taking the walk back lets it shoot again).
  */
 export const canAttack = (unit: BattleUnit, target: BattleUnit, map: BattleMap): boolean => {
+  // Noelani's normal attack is a shot of her twin pistols, while she has one left (see src/uniqueHeroes/combat/).
+  if (hasTwinPistols(unit)) return twinPistolsCanHit(unit, target, map)
   if (target.side === unit.side || target.hp <= 0) return false
   if (unit.cantMoveAndShoot && hasWalked(unit)) return false
   // The default captain swings his sword once a turn (see boarding/captainTurn.ts).

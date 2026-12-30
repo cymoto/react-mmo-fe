@@ -10,6 +10,7 @@
  * - Fireball and Ice Wall: the arrows move a ground cursor that starts on the caster and
  *   can't go past the spell's range. The board shows the 3 x 3 square (or the ice) it would hit.
  * - Lightning Bolt: the arrows pick one of the four ways to shoot.
+ * - Noelani's Dash: the cursor starts on her, and the arrows hop it to the nearest tile she could land on that way.
  */
 import { findUnit, livingUnits, type Battle } from '../../../battle/battleState'
 import { distance, isInside, sameTile, tileKey, type BattleMap, type Tile } from '../../../battle/grid'
@@ -21,6 +22,8 @@ import type { BattleUnit } from '../../../battle/units'
 import { stepToward, type Direction } from '../../shared/keyboard/keys'
 import { isSpellMove, type Mode, type Move } from './battleModes'
 import { targetIds } from './battleTargets'
+import { dashLandings } from '../../../uniqueHeroes/combat/dash'
+import { dashOf } from '../../../uniqueHeroes/combat/uniqueHeroUnit'
 
 /** The units these ids belong to, nearest to `unit` first (ties go top row first, then left to right). */
 export const targetOrder = (battle: Battle, unit: BattleUnit, ids: Set<string>): BattleUnit[] => {
@@ -69,8 +72,9 @@ export const walkCursorStep = (tip: Tile, direction: Direction, reachable: Reach
   return tip
 }
 
-/** How a move is aimed with the keyboard: at a unit, with a ground cursor, or by picking a way. */
-const aimStyle = (move: Move): 'unit' | 'ground' | 'line' => {
+/** How a move is aimed with the keyboard: at a unit, with a ground cursor, by picking a way, or (Dash) hopping between landing tiles. */
+const aimStyle = (move: Move): 'unit' | 'ground' | 'line' | 'dash' => {
+  if (move === 'dash') return 'dash'
   if (!isSpellMove(move) || !isAimed(move)) return 'unit'
   return SPELLS[move].targets === 'line' ? 'line' : 'ground'
 }
@@ -83,7 +87,7 @@ const aimStyle = (move: Move): 'unit' | 'ground' | 'line' => {
 export const startTargeting = (battle: Battle, unit: BattleUnit, move: Move): Extract<Mode, { kind: 'targeting' }> => {
   const mode: Extract<Mode, { kind: 'targeting' }> = { kind: 'targeting', unit: unit.id, move }
   const style = aimStyle(move)
-  if (style === 'ground') return { ...mode, hover: unit.tile }
+  if (style === 'ground' || style === 'dash') return { ...mode, hover: unit.tile }
   if (style === 'line') return mode
   return { ...mode, hover: cycledTargetTile(targetOrder(battle, unit, targetIds(battle, mode, unit)), undefined, 'right') }
 }
@@ -98,8 +102,19 @@ export const hoverAfterDirection = (battle: Battle, mode: Mode, unit: BattleUnit
   if (mode.kind !== 'targeting') return null
   const style = aimStyle(mode.move)
   if (style === 'line') return lineAimTile(unit.tile, direction)
+  if (style === 'dash') return dashCursorStep(battle, unit, mode.hover ?? unit.tile, direction)
   if (style === 'ground' && isSpellMove(mode.move)) return groundCursorStep(mode.hover ?? unit.tile, direction, unit.tile, SPELLS[mode.move].range, battle.map)
   return cycledTargetTile(targetOrder(battle, unit, targetIds(battle, mode, unit)), mode.hover, direction) ?? null
+}
+
+/**
+ * Dash's cursor moved that way: to the nearest tile she could land on in a straight line (hopping over
+ * enemies and lakes in between), or it stays put when there's none. It can cross her own tile, so from one
+ * end of a line it can go all the way back to the other end (twice the Dash's reach).
+ */
+export const dashCursorStep = (battle: Battle, unit: BattleUnit, cursor: Tile, direction: Direction): Tile => {
+  const landings: Reachable = new Map(dashLandings(battle, unit).map((tile) => [tileKey(tile), [tile]]))
+  return walkCursorStep(cursor, direction, landings, (dashOf(unit)?.maxTiles ?? 0) * 2)
 }
 
 /** The standing adventurers (and troops) who haven't moved or acted this turn, in the battle's order. */

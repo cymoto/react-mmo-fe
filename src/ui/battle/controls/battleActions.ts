@@ -39,6 +39,11 @@ export const moveCommand = (unit: BattleUnit, move: Move, target: BattleUnit): B
   return { type: 'castSpell', unit: unit.id, spell: move, target: target.id }
 }
 
+/** Noelani dashes to a tile (see uniqueHeroes/combat/dash.ts). */
+export const dashCommand = (unitId: string, to: Tile): BattleCommand => {
+  return { type: 'dash', unit: unitId, to }
+}
+
 /** Cast an aimed spell at a tile straight away (one that skips the casting game). */
 export const castAtCommand = (unitId: string, spell: SpellId, at: Tile): BattleCommand => {
   return { type: 'castSpellAt', unit: unitId, spell, at }

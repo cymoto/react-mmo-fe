@@ -93,9 +93,9 @@ export const castResultText = (judgement: CastJudgement): string => {
   return judgement.fizzled ? 'Fizzled!' : `Power ×${judgement.power.toFixed(2)}`
 }
 
-/** True for a move that goes through the casting game first: any spell. A normal attack and miracles don't. */
-export const needsCastingGame = (move: 'attack' | 'pistol' | SpellId): move is SpellId => {
-  return move !== 'attack' && move !== 'pistol' && SPELLS[move].school === 'spell'
+/** True for a move that goes through the casting game first: any spell. A normal attack, the pistol, Dash and miracles don't. */
+export const needsCastingGame = (move: 'attack' | 'pistol' | 'dash' | SpellId): move is SpellId => {
+  return move !== 'attack' && move !== 'pistol' && move !== 'dash' && SPELLS[move].school === 'spell'
 }
 
 /** The command that casts the pending spell, with how the casting game went (the quest and player are filled in when it's sent). */
