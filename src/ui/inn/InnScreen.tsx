@@ -11,6 +11,8 @@ import { secondsUntil } from '../shared/text/countdowns'
 import { formatDuration } from '../shared/text/formatDuration'
 import type { Game } from '../useGame'
 import { WalletLine } from '../shared/money/WalletLine'
+import { ScoutingMark } from '../expeditions/ScoutingMark'
+import { scoutingMarkOf } from '../expeditions/scoutingView'
 
 /** The inn: hire recruits from a list that changes every few minutes, and see your roster. */
 export const InnScreen = ({ game }: { game: Game }) => {
@@ -85,7 +87,13 @@ const Roster = ({ game }: { game: Game }) => {
       ) : (
         <ul className="adventurer-list">
           {state.adventurers.map((adventurer) => (
-            <AdventurerCard key={adventurer.id} adventurer={adventurer} showGearArt isYou={isPlayerHero(state, adventurer.id)}>
+            <AdventurerCard
+              key={adventurer.id}
+              adventurer={adventurer}
+              showGearArt
+              isYou={isPlayerHero(state, adventurer.id)}
+              nameTag={<ScoutingMark state={state} heroId={adventurer.id} />}
+            >
               <DismissButton adventurer={adventurer} game={game} />
             </AdventurerCard>
           ))}
@@ -97,10 +105,11 @@ const Roster = ({ game }: { game: Game }) => {
 
 /**
  * Dismiss, to let an adventurer go. Nobody can be let go while they're away on a quest
- * or at sea captaining a ship, and your own character and unique heroes never can (the rules refuse them all too).
+ * or at sea captaining a ship, or out with a scouting party, and your own character and unique heroes never can (the rules refuse them all too).
  */
 const DismissButton = ({ adventurer, game }: { adventurer: Adventurer; game: Game }) => {
   if (isOnQuest(game.state, adventurer.id)) return <span className="shop-detail">Away on a quest</span>
+  if (scoutingMarkOf(game.state, adventurer.id) === 'Scouting') return <span className="shop-detail">Away with a scouting party</span>
   if (isAtSea(game.state, adventurer.id)) return <span className="shop-detail">At sea, captaining a ship</span>
   if (isPlayerHero(game.state, adventurer.id)) return <span className="shop-detail">Goes on every quest</span>
   // A unique hero (like Noelani, see src/uniqueHeroes/) stays for good and takes no roster slot.

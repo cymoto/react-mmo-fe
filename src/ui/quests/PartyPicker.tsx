@@ -23,7 +23,7 @@ export const WhoGoes = ({ picks }: { picks: PartyPicks }) => {
       {others.length === 0 ? (
         <p className="shop-detail">Hire adventurers at the inn to take more along.</p>
       ) : (
-        <PartyPicker adventurers={others} party={party} whyNot={whyNot} onChange={setPicked} />
+        <PartyPicker adventurers={others} party={party} whyNot={whyNot} onChange={setPicked} plusYou={you !== undefined} />
       )}
     </>
   )
@@ -49,23 +49,27 @@ export const AlwaysGoing = ({ you }: { you: Adventurer }) => {
  * Buttons to pick up to MAX_PARTY (8) adventurers for the party, on top of your own character. The order they are picked in doesn't matter.
  * whyNot says why an adventurer can't go (like "Captain of the Gull"), or null if they can:
  * those are shown greyed out with the reason and can't be picked.
+ * `plusYou` says "plus you" in the heading; a scouting party, which goes without you, leaves it off.
  */
 export const PartyPicker = ({
   adventurers,
   party,
   whyNot,
   onChange,
+  plusYou = true,
 }: {
   adventurers: Adventurer[]
   party: string[]
   whyNot: (id: string) => string | null
   onChange: (party: string[]) => void
+  plusYou?: boolean
 }) => {
   const isFull = party.length >= MAX_PARTY
   return (
     <>
       <h3 className="section-title">
-        Party ({party.length} of {MAX_PARTY}, plus you)
+        Party ({party.length} of {MAX_PARTY}
+        {plusYou && ', plus you'})
       </h3>
       <p className="shop-detail">Pick who goes.</p>
       <div className="button-row party-picker">

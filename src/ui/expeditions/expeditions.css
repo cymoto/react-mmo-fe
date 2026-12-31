@@ -3,3 +3,21 @@
 .expedition-risk-low { color: var(--teal); }
 .expedition-risk-medium { color: #e2b848; }
 .expedition-risk-high { color: #e05a4a; }
+/* A card's buttons (Start, Send a scouting party); the card wraps so an open scouting picker gets a full row under them. */
+.expedition-card { flex-wrap: wrap; }
+.expedition-card-buttons { flex-shrink: 0; }
+/* The scouting party picker under a card (ScoutingPicker.tsx), set off by a thin teal line on its left. */
+.scouting-picker { flex-basis: 100%; padding-left: 12px; border-left: 2px solid var(--teal-dark); }
+.scouting-supplies { margin: 4px 0; padding: 0; list-style: none; }
+.scouting-supply { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0; }
+.scouting-supply label { display: flex; align-items: center; gap: 6px; min-width: 260px; }
+/* The slider's bar and knob take the teal of the rest of the game. */
+.scouting-supply input[type='range'] { flex: 1; accent-color: var(--teal); }
+.scouting-chance { margin: 8px 0; color: var(--soft); }
+.scouting-chance strong { color: var(--teal); font-size: 1.1em; }
+/* The parties out, each with its countdown home (ScoutingAway.tsx). */
+.scouting-away { margin: 4px 0; padding: 0; list-style: none; }
+.scouting-away-party { margin: 4px 0; color: var(--soft); }
+.scouting-away-party strong { color: var(--ink); }
+/* "Scouting" / "Worn out" beside a busy hero's name (ScoutingMark.tsx), gold like a warning. */
+.scouting-mark { margin-left: 6px; padding: 0 5px; border: 1px solid #e2b848; border-radius: 4px; font-size: 11px; font-weight: 600; color: #e2b848; vertical-align: middle; }
