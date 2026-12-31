@@ -84,6 +84,9 @@ What the fields mean (only `id`, `title`, `text` and `choices` must be there; th
 | `twin` | Look-alike events share a twin group; a quest meets one of each group (see *Twin versions*). | no twins |
 | `bosses` | Which villains' quests it's for (see *Which bosses an event is for*). | any boss |
 | `family` | The minion family it's about, like `"skeletons"` (see *Which bosses an event is for*). | no family: every villain, and aid quests too |
+| `site` | Expeditions only: the event is a site, and this is what could be inside it (see *Expeditions*). | not a site |
+| `haulFor` | Expeditions only: the haul event at the last stop of a trip for this resource, like `"copper"` (see *Expeditions*). | not a haul event |
+| `expeditionFor` | On an expedition for one of these resources, like `["copper", "crystals"]`, the event is likelier (see *Expeditions*). | no resource |
 | `mood`, `timeOfDay` | Not used yet (they come from n's Godot game Quest). | |
 
 The locations and their tags (from `pieces.json`):
@@ -335,6 +338,10 @@ Each line of a choice's `chosen` list is one step. Copy the example and change t
 | `loseSupplies` | `{ "loseSupplies": "gunpowder", "amount": 2 }` | Takes supplies away, never more than the party has. |
 | `copper` | `{ "copper": 200 }` | Adds to the quest's reward (a minus number takes away, never below 0). Paid only if the party comes home. |
 | `ready` | `{ "ready": "ult", "to": "best_STR" }` | Written down but not used yet (there are no skills or ults in battles yet). |
+| `battle` | `{ "battle": "site", "ambush": true }` | Expeditions only: a fight at this stop, which starts when the player presses Continue. `"site"` fights what's inside the site (nobody inside: the site's bonus at once); a list like `[{ "kind": "bandit", "count": 2 }]` fights those (each can have `name`, `hpPercent`, `attackPercent`; add `"foe"` and `"bonus"`). `"ambush": true`: the enemies move first. `"ready": true`: they lose their first turn. Winning raises the haul by the bonus; losing fails the trip. |
+| `haul` | `{ "haul": 20 }` | Expeditions only: the haul grows by this percent (a minus number shrinks it). |
+| `scout` | `{ "scout": true }` | Expeditions only: shows exactly what's inside the site and how many, and marks it scouted. Continue shows the site again, with its `{ "scouted": true }` choices. |
+| `sneak` | `{ "sneak": true }` | Expeditions only: slips past what's inside, for half the site's bonus and no fight. |
 
 ### Who it happens to (`to`)
 
@@ -363,6 +370,8 @@ Conditions go in `"requires"` (on an event or a choice) and in `"if"`.
 | `statChance` | `{ "statChance": "AGI", "base": 0.2, "perPoint": 0.08, "who": "voters" }` | A dice roll: `base` + `perPoint` × the best value of that stat. |
 | `chance` | `{ "chance": 0.5 }` | A coin flip that's true this share of the time. |
 | `hasTag` | `{ "hasTag": "wolf_friends" }` | An earlier choice this quest gave the tag (with `addTag`). |
+| `scouted` | `{ "scouted": true }` | Expeditions only: this stop's site was scouted (`false`: not yet). |
+| `siteIs` | `{ "siteIs": "dragon" }` | Expeditions only: this stop's site holds this (a name from `insides` in `src/quests/kinds/data/expeditions.json`). |
 | `party` | `{ "party": 3 }` | The party has at least this many members. |
 | `all` | `{ "all": [{ "stat": "FAI", "atLeast": 5 }, { "party": 2 }] }` | Every condition in the list holds. |
 | `any` | `{ "any": [{ "stat": "STR", "atLeast": 6 }, { "stat": "AGI", "atLeast": 6 }] }` | At least one condition in the list holds. |
@@ -432,7 +441,66 @@ To add a new family (say `goblins`): add it under `families` in `pieces.json`, a
 
 ## Aid quests
 
-Aid quests (`src/quests/aid/`) have no villain, so they only meet events with no boss or villain in them (`isAidEvent` in `src/quests/aid/aidEvents.ts`): no `bosses` list (or only `"any"`), no `family`, and no `{villain}` blank anywhere in the event. Their `{place}` is the kingdom in need. To make an event come up on aid quests too, leave those out of it. Their battles are convoy battles and sea fights, not a boss fight, so effects aimed at the boss (`boss`) or its minions (`spawn`, `remove`, `enemyHp`, `enemyAttack`, `fight`) don't change them; `buffNextBattle` still counts at the next convoy battle.
+Aid quests (`src/quests/aid/`) have no villain, so they only meet events with no boss or villain in them (`isAidEvent` in `src/quests/aid/aidEvents.ts`): no `bosses` list (or only `"any"`), no `family`, and no `{villain}` blank anywhere in the event (and no expedition site or haul event, see *Expeditions*). Their `{place}` is the kingdom in need. To make an event come up on aid quests too, leave those out of it. Their battles are convoy battles and sea fights, not a boss fight, so effects aimed at the boss (`boss`) or its minions (`spawn`, `remove`, `enemyHp`, `enemyAttack`, `fight`) don't change them; `buffNextBattle` still counts at the next convoy battle.
+
+## Expeditions
+
+Expeditions (the **Expeditions** tab, `src/quests/expeditions/`) are trips out for one resource. Their numbers (stops, haul, risks, what a site can hold) are in `src/quests/kinds/data/expeditions.json` (see the README there). Like aid quests they have no villain, so at their stops they meet the events with no boss or villain in them, plus two kinds of event only an expedition meets:
+
+- **Site events** (a cave, an old mine, a ruined tower...) have a `site` list: what could be inside, each a name from `insides` in `expeditions.json` with a `weight`. What's inside is rolled in secret when the event comes up. A party with Wisdom 5 or more reads a hint of it in the event's setup line, and with Wisdom 8 or more roughly how many too (`wisdom` in `expeditions.json`). Every site gets a **Leave it** choice at the end by itself, which changes nothing.
+- **Haul events** have a `haulFor`: the last stop of a trip for that resource is one of its haul events. Their choices can raise or lower the haul with `haul`, or start a fight with `battle`.
+
+`expeditionFor` on any of them (or on a usual event with no villain) makes it three times likelier on a trip for those resources (`forResourceBoost`). The effects `battle`, `haul`, `scout` and `sneak` and the conditions `scouted` and `siteIs` only work in expedition events (`npm test` reports them anywhere else); `scout`, `sneak`, `{ "battle": "site" }`, `scouted` and `siteIs` need a `site`.
+
+A cave to copy: scout ahead (an Agility roll: on a fail the party is spotted and fights an ambush), or go in; once scouted, go in ready (the enemies lose their first turn) or sneak past (another Agility roll, for half the site's bonus). Four choices is the most an event can have, which is why "Go in" and "Scout ahead" hide once the site is scouted.
+
+```json
+{
+  "id": "expedition_echo_cave",
+  "title": "An echoing cave",
+  "image": "rockslide",
+  "kind": "discovery",
+  "tags": ["treasure", "guarded"],
+  "needs": ["rocky"],
+  "text": "A cave mouth opens {spot}, and every step you take echoes far inside.",
+  "site": [{ "inside": "bandits", "weight": 2 }, { "inside": "ghosts", "weight": 1 }, { "inside": "empty", "weight": 1 }],
+  "expeditionFor": ["copper", "crystals"],
+  "choices": [
+    {
+      "label": "Scout ahead",
+      "tags": ["scout", "cautious"],
+      "requires": { "scouted": false },
+      "chosen": [{ "if": { "stat": "AGI", "atLeast": 5 }, "then": ["{best_AGI} creeps in and looks.", { "scout": true }], "else": ["The echo gives you away.", { "battle": "site", "ambush": true }] }]
+    },
+    { "label": "Go in", "tags": ["bold"], "requires": { "scouted": false }, "chosen": ["You walk in.", { "battle": "site" }] },
+    { "label": "Go in ready", "tags": ["brave"], "requires": { "scouted": true }, "chosen": ["You go in knowing what waits.", { "battle": "site", "ready": true }] },
+    {
+      "label": "Sneak past",
+      "tags": ["sneaky"],
+      "requires": { "scouted": true },
+      "chosen": [{ "if": { "stat": "AGI", "atLeast": 5 }, "then": ["You slip by and fill your packs.", { "sneak": true }], "else": ["The echo gives you away.", { "battle": "site", "ambush": true }] }]
+    }
+  ]
+}
+```
+
+A haul event for food, with a set fight on one of its choices:
+
+```json
+{
+  "id": "haul_boar_wood",
+  "title": "The boar wood",
+  "image": "orchard",
+  "kind": "discovery",
+  "tags": ["beast"],
+  "text": "Acorns lie thick under the oaks {spot}, and a band of poachers is camped among them.",
+  "haulFor": "food",
+  "choices": [
+    { "label": "Gather acorns", "tags": ["cautious"], "chosen": ["You fill every sack you have.", { "haul": 10 }] },
+    { "label": "Chase the poachers off", "tags": ["brave"], "chosen": ["The poachers draw their knives.", { "battle": [{ "kind": "bandit", "count": 2 }, { "kind": "bandit_archer" }], "foe": "the poachers", "bonus": 30 }] }
+  ]
+}
+```
 
 ## A new villain (a new boss)
 
@@ -451,7 +519,7 @@ They now turn up at the end of the usual quests. To give them quests of their ow
 
 ## For programmers: adding a new kind of effect or condition
 
-Each kind of effect is one entry in a table in `src/quests/story/consequences/`: `partyConsequences.ts` (heroes), `battleConsequences.ts` (the next battle) or `rewardConsequences.ts` (supplies and copper). An entry has three parts, kept together:
+Each kind of effect is one entry in a table in `src/quests/story/consequences/`: `partyConsequences.ts` (heroes), `battleConsequences.ts` (the next battle), `rewardConsequences.ts` (supplies and copper) or `expeditionConsequences.ts` (an expedition's haul, site and fights). An entry has three parts, kept together:
 
 ```ts
 /** What it does, in one line. */
@@ -472,7 +540,7 @@ myEffect: {
 
 A new kind of condition is one entry in the `CONDITIONS` table in `src/quests/story/conditions.ts`, with the same last two steps (`condition_...` in the schema, a row in *Every condition*).
 
-The checks live in `src/quests/story/`: `shapeCheck.ts` (field types, empty text, unknown fields), `contentChecker.ts` (tags, effects, conditions, blanks, locations; run by the loader, `loadStory.ts`) and `storyCheck.ts` (across the whole library: ids, twins, pictures, events no quest can meet, boss stat blocks). A new kind of mistake goes in one of them, with a test and a message naming the file, event and choice.
+The checks live in `src/quests/story/`: `shapeCheck.ts` (field types, empty text, unknown fields), `contentChecker.ts` (tags, effects, conditions, blanks, locations; run by the loader, `loadStory.ts`) and `storyCheck.ts` (across the whole library: ids, twins, pictures, events no quest can meet, boss stat blocks, and the expedition check in `src/quests/expeditions/expeditionCheck.ts`). A new kind of mistake goes in one of them, with a test and a message naming the file, event and choice.
 
 ## Where the content came from
 

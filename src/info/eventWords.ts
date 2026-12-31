@@ -18,8 +18,9 @@ import type { Condition, Step } from '../quests/story/types'
 // ---------------------------------------------------------------------------
 
 /**
- * A condition in plain words: "Faith 5" for a stat check, or the earlier
- * stop that gives a tag for a tag check. Anything else is "a hidden check".
+ * A condition in plain words: "Faith 5" for a stat check, the earlier stop that
+ * gives a tag for a tag check, or an expedition site's scouting or what it holds.
+ * Anything else is "a hidden check".
  */
 export const conditionText = (condition: Condition): string => {
   if (typeof condition === 'string') return 'a hidden check'
@@ -27,6 +28,9 @@ export const conditionText = (condition: Condition): string => {
   if (kind === 'stat') return statConditionText(condition)
   if (kind === 'hasTag') return tagConditionText(String(condition.hasTag))
   if (kind === 'all') return (condition.all as Condition[]).map(conditionText).join(' and ')
+  // Expeditions only: whether the stop's site was scouted, and what it holds.
+  if (kind === 'scouted') return condition.scouted === false ? 'the site not scouted yet' : 'the site scouted'
+  if (kind === 'siteIs') return `the site holding ${spaced(String(condition.siteIs))}`
   return 'a hidden check'
 }
 

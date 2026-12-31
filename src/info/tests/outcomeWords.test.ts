@@ -71,4 +71,23 @@ describe('outcomeText', () => {
   it('names the ready move, and says it is not in battles yet', () => {
     expect(outcomeText([{ ready: 'ult', to: 'best_STR' }])).toBe('the hero with the most Strength starts the next battle with their ult ready (not in battles yet)')
   })
+
+  it('describes the expedition effects', () => {
+    expect(outcomeText([{ haul: 20 }])).toBe('the haul grows by 20%')
+    expect(outcomeText([{ haul: -10 }])).toBe('the haul shrinks by 10%')
+    expect(outcomeText([{ battle: 'site' }])).toBe('a fight with what is inside the site (winning raises the haul by the site’s bonus; nobody inside: the bonus at once)')
+    expect(outcomeText([{ battle: 'site', ambush: true }])).toBe(
+      'a fight with what is inside the site, the enemies moving first (winning raises the haul by the site’s bonus; nobody inside: the bonus at once)',
+    )
+    expect(outcomeText([{ battle: 'site', ready: true }])).toContain('a fight with what is inside the site, the enemies losing their first turn')
+    expect(outcomeText([{ battle: [{ kind: 'giant_spider', count: 2 }], foe: 'the giant spiders', bonus: 30 }])).toBe('a fight with 2 Giant spiders (winning raises the haul by 30%)')
+    expect(outcomeText([{ scout: true }])).toBe('shows exactly what is inside the site and how many, and marks it scouted (its scouted choices show next)')
+    expect(outcomeText([{ sneak: true }])).toBe('slips past what is inside the site, for half its bonus and no fight')
+  })
+
+  it('describes the expedition checks', () => {
+    expect(outcomeText([{ if: { scouted: true }, then: [{ haul: 5 }] }])).toBe('If the site was scouted: the haul grows by 5%')
+    expect(outcomeText([{ if: { scouted: false }, then: [{ haul: 5 }] }])).toBe('If the site wasn’t scouted yet: the haul grows by 5%')
+    expect(outcomeText([{ if: { siteIs: 'ghosts' }, then: [{ haul: 5 }] }])).toBe('If the site holds ghosts: the haul grows by 5%')
+  })
 })

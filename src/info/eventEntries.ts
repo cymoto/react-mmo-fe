@@ -6,6 +6,7 @@
  * There are a lot of them, so they come in groups: the events any villain's
  * quest can meet, then one group per minion family (skeletons, automatons...),
  * whose events only come up when the quest's villain brings that family.
+ * The events only expeditions meet (sites and hauls) have a group of their own.
  * The last group is the shared choices any event can get when the scene fits.
  *
  * Some scenes come in look-alike versions (events with the same "twin" group,
@@ -18,7 +19,9 @@
  */
 import { isForVillain, villainOf } from '../quests/story/forVillain'
 import { STORY } from '../quests/story/library'
-import type { SharedRule, StoryChoice, StoryEvent } from '../quests/story/types'
+import type { SharedRule, SiteChance, StoryChoice, StoryEvent } from '../quests/story/types'
+import { isExpeditionOnly } from '../quests/expeditions/expeditionEvents'
+import { RESOURCE_LABELS, type ResourceKind } from '../map/resources'
 import { conditionText, shownText, spaced } from './eventWords'
 import { capitalize, type InfoEntry, type InfoGroup } from './infoEntry'
 import { outcomeText } from './outcomeWords'
@@ -68,7 +71,8 @@ const aboutFacts = (event: StoryEvent): string[] => {
   return [
     KIND_FACTS[event.kind],
     shownText(event.text),
-    villainsFact(event),
+    ...(isExpeditionOnly(event) ? expeditionFacts(event) : [villainsFact(event)]),
+    ...likelierFacts(event),
     ...placeFacts(event.needs, event.forbids),
     ...(event.requires === undefined ? [] : [`Only after ${conditionText(event.requires)}`]),
   ]
@@ -113,17 +117,20 @@ export const sharedChoiceEntry = (rule: SharedRule): InfoEntry => {
 const ANY_VILLAIN_GROUP = 'any'
 /** The key for events with no family that only some villains meet (their "bosses" list says who). */
 const SOME_VILLAINS_GROUP = 'some'
+/** The key for the events only expeditions meet: sites and hauls. */
+const EXPEDITIONS_GROUP = 'expeditions'
 
 /** The event groups: any villain first, then each family in the order events.json first uses it. A twin scene goes in its first version's group. */
 const eventGroupsByFamily = (): InfoGroup[] => {
-  const keys = [ANY_VILLAIN_GROUP, SOME_VILLAINS_GROUP, ...new Set(STORY.events.flatMap((e) => (e.family ? [e.family] : [])))]
+  const keys = [ANY_VILLAIN_GROUP, SOME_VILLAINS_GROUP, EXPEDITIONS_GROUP, ...new Set(STORY.events.flatMap((e) => (e.family ? [e.family] : [])))]
   return keys
     .map((key) => ({ ...groupHeading(key), id: `events-${key}`, entries: STORY.events.filter((e) => isFirstVersion(e) && groupKeyOf(e) === key).map(eventEntry) }))
     .filter((group) => group.entries.length > 0)
 }
 
-/** Which group an event goes in: its family, or any / some villains when it has none. */
+/** Which group an event goes in: expeditions for a site or haul, else its family, or any / some villains when it has none. */
 const groupKeyOf = (event: StoryEvent): string => {
+  if (isExpeditionOnly(event)) return EXPEDITIONS_GROUP
   if (event.family) return event.family
   return villainsFor(event).length === STORY.villains.length ? ANY_VILLAIN_GROUP : SOME_VILLAINS_GROUP
 }
@@ -132,6 +139,7 @@ const groupKeyOf = (event: StoryEvent): string => {
 const groupHeading = (key: string): { title: string; intro?: string } => {
   if (key === ANY_VILLAIN_GROUP) return { title: 'Any villain', intro: 'These can come up on any quest.' }
   if (key === SOME_VILLAINS_GROUP) return { title: 'Some villains', intro: 'Only on the quests of the villains each one names.' }
+  if (key === EXPEDITIONS_GROUP) return { title: 'Expeditions', intro: 'Only on expeditions: the sites, with what could be inside, and each resource’s haul event at a trip’s last stop.' }
   return { title: capitalize(key), intro: `Only on quests whose villain brings ${key}: ${villainsUsingFamily(key).join(', ')}` }
 }
 
@@ -165,6 +173,31 @@ const villainsFact = (event: StoryEvent): string => {
   const villains = villainsFor(event)
   const who = villains.length === STORY.villains.length ? 'every villain' : villains.join(', ') || 'no villain yet'
   return `Comes up for: ${who}`
+}
+
+/** For a site or haul event: only expeditions meet it, what a site could hold (with its odds), and which resource a haul is for. */
+const expeditionFacts = (event: StoryEvent): string[] => {
+  const facts = ['Comes up for: expeditions only']
+  if (event.site) facts.push(`A site: what is inside is rolled in secret: ${siteOdds(event.site)}`)
+  if (event.haulFor) facts.push(`The haul event at the last stop of a trip for: ${resourceLabel(event.haulFor)}`)
+  return facts
+}
+
+/** "ghosts (3 in 4), empty (1 in 4)": each thing a site could hold, with its share of the weights. */
+const siteOdds = (site: readonly SiteChance[]): string => {
+  const total = site.reduce((sum, entry) => sum + (entry.weight ?? 1), 0)
+  return site.map((entry) => `${spaced(entry.inside)} (${entry.weight ?? 1} in ${total})`).join(', ')
+}
+
+/** "Likelier on expeditions for: Reverence, Medicine", for an event with "expeditionFor". */
+const likelierFacts = (event: StoryEvent): string[] => {
+  const resources = event.expeditionFor ?? []
+  return resources.length > 0 ? [`Likelier on expeditions for: ${resources.map(resourceLabel).join(', ')}`] : []
+}
+
+/** "Magic crystals" for "crystals" (the name itself if it isn't a resource). */
+const resourceLabel = (resource: string): string => {
+  return RESOURCE_LABELS[resource as ResourceKind] ?? resource
 }
 
 /** The villains whose quests can meet this event (its "bosses" list and family both fit; see forVillain.ts). */

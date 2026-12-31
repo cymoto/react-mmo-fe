@@ -153,6 +153,10 @@ const CONDITIONS: Record<string, ConditionCheck> = {
   party: (c, ctx) => ctx.run.party.length >= Number(c.party),
   /** An earlier effect this quest gave the run this tag. */
   hasTag: (c, ctx) => ctx.run.tags.includes(String(c.hasTag)),
+  /** On an expedition: { "scouted": true } once this stop's site was scouted ({ "scouted": false } before). False on any other quest. */
+  scouted: (c, ctx) => ctx.run.expedition !== undefined && ctx.run.expedition.scouted === (c.scouted !== false),
+  /** On an expedition: this stop's site holds this, like { "siteIs": "dragon" } (see "insides" in expeditions.json). False on any other quest. */
+  siteIs: (c, ctx) => ctx.run.expedition?.site?.inside === String(c.siteIs),
   /** Every condition in the list holds (checked in order, stopping at the first that doesn't). */
   all: (c, ctx, mode) => conditionList(c.all).every((inner) => checkCondition(inner, ctx, mode)),
   /** At least one condition in the list holds (checked in order, stopping at the first that does). */

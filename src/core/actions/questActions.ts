@@ -3,6 +3,7 @@
  * result, and the orders in an aid quest's sea fight.
  */
 import type { NavalCommand } from '../../naval/commands'
+import type { ResourceKind } from '../../map/resources'
 
 /**
  * Start a quest from the board with up to MAX_PARTY (8, see config/quests.ts) hired adventurers.
@@ -45,5 +46,18 @@ export interface AidSeaCommandAction {
   /** The aid quest under way's id, like "aid2". */
   quest: string
   command: NavalCommand
+  player: string
+}
+
+/**
+ * Start an expedition from the Expeditions board: the card for this resource, with up to MAX_PARTY
+ * hired adventurers. Your own character always goes too (see quests/expeditions/expeditionStart.ts).
+ */
+export interface StartExpeditionAction {
+  type: 'startExpedition'
+  /** The card's resource, like "arrows" (the board has one card for each). */
+  resource: ResourceKind
+  /** The adventurers picked to go, by id (your own character goes whether or not they're in it). */
+  party: string[]
   player: string
 }

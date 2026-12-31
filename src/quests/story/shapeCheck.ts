@@ -10,7 +10,7 @@
 import { isFields, type Fields } from '../kinds/jsonReader'
 
 /** Every field an event may have (see StoryEvent in types.ts). "mood" and "timeOfDay" aren't used yet, but come from Quest. */
-export const EVENT_FIELDS = ['id', 'title', 'text', 'image', 'setup', 'aftermath', 'kind', 'tags', 'needs', 'forbids', 'weight', 'twin', 'requires', 'bosses', 'family', 'choices', 'mood', 'timeOfDay']
+export const EVENT_FIELDS = ['id', 'title', 'text', 'image', 'setup', 'aftermath', 'kind', 'tags', 'needs', 'forbids', 'weight', 'twin', 'requires', 'bosses', 'family', 'choices', 'mood', 'timeOfDay', 'site', 'haulFor', 'expeditionFor']
 
 /** Every field a choice may have (see StoryChoice in types.ts). */
 export const CHOICE_FIELDS = ['label', 'tags', 'requires', 'chosen', 'outvoted']
@@ -29,10 +29,10 @@ const PIECES_FILE_FIELDS = ['$schema', '_about', 'tags', 'locations', 'rules', '
 const EVENT_TEXTS = ['title', 'text']
 
 /** Text fields an event may leave out or leave empty ("" means none). */
-const EVENT_OPTIONAL_TEXTS = ['image', 'setup', 'aftermath', 'kind', 'twin', 'family', 'mood', 'timeOfDay']
+const EVENT_OPTIONAL_TEXTS = ['image', 'setup', 'aftermath', 'kind', 'twin', 'family', 'mood', 'timeOfDay', 'haulFor']
 
 /** List-of-words fields an event may have. */
-const EVENT_WORD_LISTS = ['tags', 'needs', 'forbids', 'bosses']
+const EVENT_WORD_LISTS = ['tags', 'needs', 'forbids', 'bosses', 'expeditionFor']
 
 /** Problems with the shape of one event (not its choices: those are checked one by one). */
 export const eventShapeProblems = (event: Fields): string[] => {
@@ -43,6 +43,7 @@ export const eventShapeProblems = (event: Fields): string[] => {
     ...EVENT_OPTIONAL_TEXTS.flatMap((key) => optionalTextProblems(event, key)),
     ...EVENT_WORD_LISTS.flatMap((key) => wordListProblems(event, key)),
     ...weightProblems(event),
+    ...siteProblems(event),
     ...choiceListProblems(event),
   ]
 }
@@ -133,6 +134,24 @@ const weightProblems = (fields: Fields): string[] => {
   const weight = fields.weight
   const fine = weight === undefined || (typeof weight === 'number' && Number.isFinite(weight) && weight >= 0)
   return fine ? [] : [`"weight" needs a number of 0 or more, not ${JSON.stringify(weight)}`]
+}
+
+/**
+ * An expedition site's "site" may be left out, but if it's there must be a list of { "inside": "dragon", "weight": 2 }
+ * (whether each name is in expeditions.json is checked by the expedition check, expeditions/expeditionCheck.ts).
+ */
+const siteProblems = (event: Fields): string[] => {
+  const site = event.site
+  if (site === undefined) return []
+  const fine = Array.isArray(site) && site.length > 0 && site.every(isSiteEntry)
+  return fine ? [] : ['"site" needs a list like [{ "inside": "dragon", "weight": 1 }, { "inside": "empty", "weight": 2 }]']
+}
+
+/** One "site" entry: an "inside" name, and maybe a weight of 0 or more, and nothing else. */
+const isSiteEntry = (entry: unknown): boolean => {
+  if (!isFields(entry) || typeof entry.inside !== 'string' || entry.inside.trim() === '') return false
+  const weightFine = entry.weight === undefined || (typeof entry.weight === 'number' && Number.isFinite(entry.weight) && entry.weight >= 0)
+  return weightFine && Object.keys(entry).every((key) => key === 'inside' || key === 'weight')
 }
 
 /** The choices must be a list, and each choice an object. */

@@ -8,6 +8,7 @@
  * runBattleCommand here: it rolls with the quest's dice, saves the moved-on
  * seed, keeps each hero's items in step with their unit's, and once the battle is
  * won or lost, writes down what happened and each adventurer's HP, ready for "Continue".
+ * An expedition's fights (at any stop, see expeditions/expeditionBattle.ts) go through it too.
  */
 import type { Adventurer } from '../heroes/adventurers'
 import { findAdventurer } from '../heroes/adventurers'
@@ -20,6 +21,7 @@ import { emptyNextFight } from './story/context'
 import { withItemsFromUnits } from '../items/afterBattle'
 import type { StoryLibrary } from './story/types'
 import { afterConvoyBattle } from './aid/aidConvoy'
+import { expeditionBattleEnd, foeOf } from './expeditions/expeditionBattle'
 
 /** The last stop of a quest is its battle. `stopIndex` counts from 0. */
 export const isBattleStop = (stopIndex: number, stops: number): boolean => {
@@ -82,7 +84,14 @@ const finishBattle = (quest: ActiveQuest): ActiveQuest => {
   const battle = quest.battle!
   // What the party didn't use in the battle stays with the quest, to come home with them.
   const after = { ...quest, hp: hpAfterBattle(quest.hp, battle), supplies: battle.supplies }
+  if (quest.expedition) return finishExpeditionFight(after, battle)
   return quest.aid ? finishConvoyBattle(after, battle) : { ...after, outcome: battleOutcome(battle, quest.villain) }
+}
+
+/** An expedition's fight is over: the lines say how it went against its foe, and a win raises the haul (see expeditions/expeditionBattle.ts). */
+const finishExpeditionFight = (quest: ActiveQuest, battle: Battle): ActiveQuest => {
+  const end = expeditionBattleEnd(quest.expedition!, battle)
+  return { ...quest, expedition: end.expedition, outcome: [...battleOutcome(battle, foeOf(quest.expedition!)), ...end.lines] }
 }
 
 /**

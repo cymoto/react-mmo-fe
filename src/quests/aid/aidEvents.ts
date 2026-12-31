@@ -7,8 +7,13 @@
 import { ANY_BOSS } from '../story/forVillain'
 import type { StoryEvent } from '../story/types'
 
-/** True when the event suits an aid quest (see the top of this file). */
+/** True when the event suits an aid quest (see the top of this file). Expedition events (sites and hauls) are only for expeditions. */
 export const isAidEvent = (event: StoryEvent): boolean => {
+  return hasNoVillain(event) && event.site === undefined && event.haulFor === undefined
+}
+
+/** True when nothing in the event is about a boss or villain: no bosses list (or only "any"), no family, no {villain}. Expeditions use it too. */
+export const hasNoVillain = (event: StoryEvent): boolean => {
   return forAnyBoss(event) && event.family === undefined && !namesTheVillain(event)
 }
 

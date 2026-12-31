@@ -6307,6 +6307,1294 @@
       ],
       "setup": "The earth on each grave was turned from below.",
       "aftermath": "Behind you, the last grave is still moving."
+    },
+    {
+      "id": "expedition_cave",
+      "title": "A cave in the hillside",
+      "image": "rockslide",
+      "kind": "discovery",
+      "tags": [
+        "treasure",
+        "guarded"
+      ],
+      "needs": [
+        "rocky"
+      ],
+      "text": "A dark cave mouth opens {spot}. Something glints far inside, and the air that breathes out of it is warm.",
+      "site": [
+        {
+          "inside": "dragon",
+          "weight": 1
+        },
+        {
+          "inside": "bandits",
+          "weight": 1
+        },
+        {
+          "inside": "ghosts",
+          "weight": 1
+        },
+        {
+          "inside": "empty",
+          "weight": 1
+        }
+      ],
+      "expeditionFor": [
+        "copper",
+        "crystals"
+      ],
+      "choices": [
+        {
+          "label": "Scout ahead",
+          "tags": [
+            "scout",
+            "cautious"
+          ],
+          "requires": {
+            "scouted": false
+          },
+          "chosen": [
+            {
+              "if": {
+                "stat": "AGI",
+                "atLeast": 5,
+                "who": "party"
+              },
+              "then": [
+                "{best_AGI} creeps along the wall to the first bend and looks in.",
+                {
+                  "scout": true
+                }
+              ],
+              "else": [
+                "A pebble skitters away under {best_AGI}’s boot. Something inside hears it.",
+                {
+                  "battle": "site",
+                  "ambush": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Go in",
+          "tags": [
+            "bold"
+          ],
+          "requires": {
+            "scouted": false
+          },
+          "chosen": [
+            "You light torches and walk in.",
+            {
+              "battle": "site"
+            }
+          ]
+        },
+        {
+          "label": "Go in ready",
+          "tags": [
+            "brave"
+          ],
+          "requires": {
+            "scouted": true
+          },
+          "chosen": [
+            "Weapons out and torches high, you go in knowing what waits.",
+            {
+              "battle": "site",
+              "ready": true
+            }
+          ]
+        },
+        {
+          "label": "Sneak past",
+          "tags": [
+            "sneaky"
+          ],
+          "requires": {
+            "scouted": true
+          },
+          "chosen": [
+            {
+              "if": {
+                "stat": "AGI",
+                "atLeast": 5,
+                "who": "party"
+              },
+              "then": [
+                "You hug the shadows past them and fill your packs.",
+                {
+                  "sneak": true
+                }
+              ],
+              "else": [
+                "Halfway past, a torch flares. You’re seen.",
+                {
+                  "battle": "site",
+                  "ambush": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "expedition_old_mine",
+      "title": "An old mine",
+      "image": "mine",
+      "kind": "discovery",
+      "tags": [
+        "treasure"
+      ],
+      "needs": [
+        "rocky"
+      ],
+      "text": "Rotten timbers hold up the mouth of an old mine {spot}. Rails run down into the dark, and a cart still sits on them, half full.",
+      "site": [
+        {
+          "inside": "ghosts",
+          "weight": 1
+        },
+        {
+          "inside": "bandits",
+          "weight": 2
+        },
+        {
+          "inside": "empty",
+          "weight": 1
+        }
+      ],
+      "expeditionFor": [
+        "copper",
+        "gunpowder"
+      ],
+      "choices": [
+        {
+          "label": "Scout ahead",
+          "tags": [
+            "scout",
+            "cautious"
+          ],
+          "requires": {
+            "scouted": false
+          },
+          "chosen": [
+            {
+              "if": {
+                "stat": "AGI",
+                "atLeast": 5,
+                "who": "party"
+              },
+              "then": [
+                "{best_AGI} slips down the rails and peers round the first shaft.",
+                {
+                  "scout": true
+                }
+              ],
+              "else": [
+                "The old cart creaks and rolls. Everyone below hears it coming.",
+                {
+                  "battle": "site",
+                  "ambush": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Go in",
+          "tags": [
+            "bold"
+          ],
+          "requires": {
+            "scouted": false
+          },
+          "chosen": [
+            "You follow the rails down.",
+            {
+              "battle": "site"
+            }
+          ]
+        },
+        {
+          "label": "Go in ready",
+          "tags": [
+            "brave"
+          ],
+          "requires": {
+            "scouted": true
+          },
+          "chosen": [
+            "You go down the shaft ready for what you saw.",
+            {
+              "battle": "site",
+              "ready": true
+            }
+          ]
+        },
+        {
+          "label": "Sneak past",
+          "tags": [
+            "sneaky"
+          ],
+          "requires": {
+            "scouted": true
+          },
+          "chosen": [
+            {
+              "if": {
+                "stat": "AGI",
+                "atLeast": 5,
+                "who": "party"
+              },
+              "then": [
+                "You work the far tunnels while they never look your way.",
+                {
+                  "sneak": true
+                }
+              ],
+              "else": [
+                "A timber cracks underfoot and the tunnel rings with it.",
+                {
+                  "battle": "site",
+                  "ambush": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "expedition_ruined_tower",
+      "title": "A ruined tower",
+      "image": "watchtower",
+      "kind": "discovery",
+      "tags": [
+        "treasure",
+        "cursed"
+      ],
+      "needs": [
+        "castle"
+      ],
+      "text": "A broken tower leans over {spot}, its stairs open to the sky. Old banners hang in rags, and something is still kept behind its locked upper door.",
+      "site": [
+        {
+          "inside": "ghosts",
+          "weight": 2
+        },
+        {
+          "inside": "bandits",
+          "weight": 1
+        },
+        {
+          "inside": "dragon",
+          "weight": 1
+        },
+        {
+          "inside": "empty",
+          "weight": 1
+        }
+      ],
+      "expeditionFor": [
+        "reverence",
+        "crystals"
+      ],
+      "choices": [
+        {
+          "label": "Scout ahead",
+          "tags": [
+            "scout",
+            "cautious"
+          ],
+          "requires": {
+            "scouted": false
+          },
+          "chosen": [
+            {
+              "if": {
+                "stat": "AGI",
+                "atLeast": 6,
+                "who": "party"
+              },
+              "then": [
+                "{best_AGI} climbs the outer wall to a window and looks in.",
+                {
+                  "scout": true
+                }
+              ],
+              "else": [
+                "A loose stone falls from the wall and smashes on the steps below.",
+                {
+                  "battle": "site",
+                  "ambush": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Go in",
+          "tags": [
+            "bold"
+          ],
+          "requires": {
+            "scouted": false
+          },
+          "chosen": [
+            "You climb the broken stairs.",
+            {
+              "battle": "site"
+            }
+          ]
+        },
+        {
+          "label": "Go in ready",
+          "tags": [
+            "brave"
+          ],
+          "requires": {
+            "scouted": true
+          },
+          "chosen": [
+            "You climb the stairs with weapons drawn, ready for them.",
+            {
+              "battle": "site",
+              "ready": true
+            }
+          ]
+        },
+        {
+          "label": "Sneak past",
+          "tags": [
+            "sneaky"
+          ],
+          "requires": {
+            "scouted": true
+          },
+          "chosen": [
+            {
+              "if": {
+                "stat": "AGI",
+                "atLeast": 6,
+                "who": "party"
+              },
+              "then": [
+                "You slip up the back stair and down again, packs heavy.",
+                {
+                  "sneak": true
+                }
+              ],
+              "else": [
+                "A rotten stair gives way with a crack that fills the tower.",
+                {
+                  "battle": "site",
+                  "ambush": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "expedition_flooded_crypt",
+      "title": "A flooded crypt",
+      "image": "crypt",
+      "kind": "discovery",
+      "tags": [
+        "undead",
+        "treasure"
+      ],
+      "needs": [
+        "graves"
+      ],
+      "text": "Steps lead down into a crypt {spot}, and black water fills it to the knee. Grave goods shine under the water between the tombs.",
+      "site": [
+        {
+          "inside": "ghosts",
+          "weight": 3
+        },
+        {
+          "inside": "empty",
+          "weight": 1
+        }
+      ],
+      "expeditionFor": [
+        "reverence",
+        "medicine"
+      ],
+      "choices": [
+        {
+          "label": "Scout ahead",
+          "tags": [
+            "scout",
+            "cautious"
+          ],
+          "requires": {
+            "scouted": false
+          },
+          "chosen": [
+            {
+              "if": {
+                "stat": "AGI",
+                "atLeast": 5,
+                "who": "party"
+              },
+              "then": [
+                "{best_AGI} wades in without a ripple and looks along the tombs.",
+                {
+                  "scout": true
+                }
+              ],
+              "else": [
+                "A splash echoes down the crypt, and the water turns cold.",
+                {
+                  "battle": "site",
+                  "ambush": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Go in",
+          "tags": [
+            "bold"
+          ],
+          "requires": {
+            "scouted": false
+          },
+          "chosen": [
+            "You wade down into the water.",
+            {
+              "battle": "site"
+            }
+          ]
+        },
+        {
+          "label": "Go in ready",
+          "tags": [
+            "brave"
+          ],
+          "requires": {
+            "scouted": true
+          },
+          "chosen": [
+            "You wade in with blessings said and blades out.",
+            {
+              "battle": "site",
+              "ready": true
+            }
+          ]
+        },
+        {
+          "label": "Sneak past",
+          "tags": [
+            "sneaky"
+          ],
+          "requires": {
+            "scouted": true
+          },
+          "chosen": [
+            {
+              "if": {
+                "stat": "AGI",
+                "atLeast": 5,
+                "who": "party"
+              },
+              "then": [
+                "You lift what you can from the water while the dead drift by.",
+                {
+                  "sneak": true
+                }
+              ],
+              "else": [
+                "Someone slips, and the splash wakes the whole crypt.",
+                {
+                  "battle": "site",
+                  "ambush": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "expedition_abandoned_camp",
+      "title": "An abandoned camp",
+      "image": "caravan",
+      "kind": "discovery",
+      "tags": [
+        "person",
+        "treasure"
+      ],
+      "needs": [
+        "wild"
+      ],
+      "text": "Tents stand empty in a clearing {spot}, their fires cold. Crates are stacked under a tarp, and nobody seems to be guarding them.",
+      "site": [
+        {
+          "inside": "bandits",
+          "weight": 3
+        },
+        {
+          "inside": "empty",
+          "weight": 2
+        }
+      ],
+      "expeditionFor": [
+        "arrows",
+        "food",
+        "gunpowder"
+      ],
+      "choices": [
+        {
+          "label": "Scout ahead",
+          "tags": [
+            "scout",
+            "cautious"
+          ],
+          "requires": {
+            "scouted": false
+          },
+          "chosen": [
+            {
+              "if": {
+                "stat": "AGI",
+                "atLeast": 4,
+                "who": "party"
+              },
+              "then": [
+                "{best_AGI} circles the camp through the {cover}.",
+                {
+                  "scout": true
+                }
+              ],
+              "else": [
+                "A twig snaps. Shouts go up from the tents.",
+                {
+                  "battle": "site",
+                  "ambush": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Go in",
+          "tags": [
+            "bold"
+          ],
+          "requires": {
+            "scouted": false
+          },
+          "chosen": [
+            "You walk into the camp.",
+            {
+              "battle": "site"
+            }
+          ]
+        },
+        {
+          "label": "Go in ready",
+          "tags": [
+            "brave"
+          ],
+          "requires": {
+            "scouted": true
+          },
+          "chosen": [
+            "You walk into the camp ready for whoever is hiding there.",
+            {
+              "battle": "site",
+              "ready": true
+            }
+          ]
+        },
+        {
+          "label": "Sneak past",
+          "tags": [
+            "sneaky"
+          ],
+          "requires": {
+            "scouted": true
+          },
+          "chosen": [
+            {
+              "if": {
+                "stat": "AGI",
+                "atLeast": 4,
+                "who": "party"
+              },
+              "then": [
+                "You lift the tarp, take the crates and leave the tents snoring.",
+                {
+                  "sneak": true
+                }
+              ],
+              "else": [
+                "A dog starts barking, and the tents empty at once.",
+                {
+                  "battle": "site",
+                  "ambush": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "expedition_watched_pass",
+      "title": "A watched pass",
+      "image": "spear_wall",
+      "kind": "discovery",
+      "tags": [
+        "guarded"
+      ],
+      "needs": [
+        "high"
+      ],
+      "text": "The path narrows to a pass {spot}, and a tumbledown watch post sits right across it. Supplies are piled behind its wall.",
+      "site": [
+        {
+          "inside": "bandits",
+          "weight": 3
+        },
+        {
+          "inside": "dragon",
+          "weight": 1
+        },
+        {
+          "inside": "empty",
+          "weight": 1
+        }
+      ],
+      "expeditionFor": [
+        "arrows",
+        "food"
+      ],
+      "choices": [
+        {
+          "label": "Scout ahead",
+          "tags": [
+            "scout",
+            "cautious"
+          ],
+          "requires": {
+            "scouted": false
+          },
+          "chosen": [
+            {
+              "if": {
+                "stat": "AGI",
+                "atLeast": 5,
+                "who": "party"
+              },
+              "then": [
+                "{best_AGI} climbs above the pass and looks down on the post.",
+                {
+                  "scout": true
+                }
+              ],
+              "else": [
+                "Your shadow falls across the post in the low sun.",
+                {
+                  "battle": "site",
+                  "ambush": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Go in",
+          "tags": [
+            "bold"
+          ],
+          "requires": {
+            "scouted": false
+          },
+          "chosen": [
+            "You walk up to the watch post.",
+            {
+              "battle": "site"
+            }
+          ]
+        },
+        {
+          "label": "Go in ready",
+          "tags": [
+            "brave"
+          ],
+          "requires": {
+            "scouted": true
+          },
+          "chosen": [
+            "You take the pass ready for them, from the side they don’t watch.",
+            {
+              "battle": "site",
+              "ready": true
+            }
+          ]
+        },
+        {
+          "label": "Sneak past",
+          "tags": [
+            "sneaky"
+          ],
+          "requires": {
+            "scouted": true
+          },
+          "chosen": [
+            {
+              "if": {
+                "stat": "AGI",
+                "atLeast": 5,
+                "who": "party"
+              },
+              "then": [
+                "You slip past the post along a goat track and take what’s piled behind it.",
+                {
+                  "sneak": true
+                }
+              ],
+              "else": [
+                "A shower of scree rattles down the slope and gives you away.",
+                {
+                  "battle": "site",
+                  "ambush": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "haul_copper_seam",
+      "title": "A copper seam",
+      "image": "mine",
+      "kind": "discovery",
+      "tags": [
+        "treasure"
+      ],
+      "text": "At last: a seam of green-streaked copper runs through the rock {spot}, thick as your arm.",
+      "haulFor": "copper",
+      "choices": [
+        {
+          "label": "Work the seam carefully",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "stat": "STR",
+                "atLeast": 5,
+                "who": "party"
+              },
+              "then": [
+                "{best_STR} swings the pick hour after hour, and the ore comes away clean.",
+                {
+                  "haul": 25
+                }
+              ],
+              "else": [
+                "The rock is harder than it looks, and {best_STR} pays for it.",
+                {
+                  "hurt": 3,
+                  "to": "best_STR"
+                },
+                {
+                  "haul": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Blast it open",
+          "tags": [
+            "bold"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "stat": "INT",
+                "atLeast": 5,
+                "who": "party"
+              },
+              "then": [
+                "{best_INT} packs the charge just right. The seam splits wide open.",
+                {
+                  "loseSupplies": "gunpowder",
+                  "amount": 3
+                },
+                {
+                  "haul": 40
+                }
+              ],
+              "else": [
+                "The blast brings half the roof down on you.",
+                {
+                  "hurt": 5,
+                  "to": "party"
+                },
+                {
+                  "haul": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Take what lies loose",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "You fill your packs with the loose ore and go."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "haul_saltpetre",
+      "title": "The saltpetre caves",
+      "image": "rockslide",
+      "kind": "discovery",
+      "tags": [
+        "treasure"
+      ],
+      "text": "White crusts of saltpetre cover the cave walls {spot}, enough to make powder for a season.",
+      "haulFor": "gunpowder",
+      "choices": [
+        {
+          "label": "Scrape the walls clean",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "stat": "WIS",
+                "atLeast": 5,
+                "who": "party"
+              },
+              "then": [
+                "{best_WIS} knows the good crust from the bad, and you take only the best.",
+                {
+                  "haul": 20
+                }
+              ],
+              "else": [
+                "Half of what you scrape is plain chalk.",
+                {
+                  "haul": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Mix the powder here",
+          "tags": [
+            "bold"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "stat": "INT",
+                "atLeast": 6,
+                "who": "party"
+              },
+              "then": [
+                "{best_INT} mixes it in the cave, and you carry home powder ready to use.",
+                {
+                  "haul": 35
+                }
+              ],
+              "else": [
+                "A spark, a flash, and singed eyebrows all round.",
+                {
+                  "hurt": 6,
+                  "to": "party"
+                },
+                {
+                  "haul": -10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Take what’s already bagged",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "Old sacks of crust sit by the entrance. You take them and go."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "haul_ash_grove",
+      "title": "A grove of straight ash",
+      "image": "orchard",
+      "kind": "discovery",
+      "tags": [
+        "treasure",
+        "person"
+      ],
+      "text": "Tall straight ash trees grow {spot}, perfect for arrow shafts. A few woodcutters are at work, nervously watching the trees behind them.",
+      "haulFor": "arrows",
+      "choices": [
+        {
+          "label": "Cut and fletch the shafts",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "stat": "AGI",
+                "atLeast": 5,
+                "who": "party"
+              },
+              "then": [
+                "{best_AGI} has quick hands: the shafts come out straight and true.",
+                {
+                  "haul": 25
+                }
+              ],
+              "else": [
+                "Half the shafts come out crooked.",
+                {
+                  "haul": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Help the woodcutters with what’s in the trees",
+          "tags": [
+            "brave",
+            "mercy"
+          ],
+          "chosen": [
+            "The woodcutters point at webs in the branches. Spiders drop toward you.",
+            {
+              "battle": [
+                {
+                  "kind": "giant_spider",
+                  "count": 2
+                }
+              ],
+              "foe": "the giant spiders",
+              "bonus": 30
+            }
+          ]
+        },
+        {
+          "label": "Take the cut wood",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "You buy the woodcutters’ cut wood and leave them to it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "haul_chapel_relics",
+      "title": "A ruined chapel’s relics",
+      "image": "chapel",
+      "kind": "discovery",
+      "tags": [
+        "holy",
+        "treasure"
+      ],
+      "text": "The roof of a forgotten chapel {spot} has fallen in, but its relics still sit on the altar under the open sky.",
+      "haulFor": "reverence",
+      "choices": [
+        {
+          "label": "Pray over the relics",
+          "tags": [
+            "holy"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "stat": "FAI",
+                "atLeast": 5,
+                "who": "party"
+              },
+              "then": [
+                "{best_FAI} prays, and the relics seem to grow warm in your hands.",
+                {
+                  "haul": 30
+                }
+              ],
+              "else": [
+                "The prayer feels hollow. The relics are only old bones.",
+                {
+                  "haul": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Carry off everything",
+          "tags": [
+            "greed"
+          ],
+          "chosen": [
+            "You strip the altar bare. Nobody feels quite right about it.",
+            {
+              "haul": 20
+            },
+            {
+              "stat": "FAI",
+              "add": -1,
+              "to": "party"
+            }
+          ]
+        },
+        {
+          "label": "Take only what is offered",
+          "tags": [
+            "honor"
+          ],
+          "chosen": [
+            "You take the offerings left at the door and leave the altar be."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "haul_crystal_grotto",
+      "title": "The crystal grotto",
+      "image": "frost_altar",
+      "kind": "discovery",
+      "tags": [
+        "magic",
+        "treasure"
+      ],
+      "text": "Crystals grow from every wall of a grotto {spot}, humming faintly with old magic.",
+      "haulFor": "crystals",
+      "choices": [
+        {
+          "label": "Chip them out with care",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "stat": "INT",
+                "atLeast": 5,
+                "who": "party"
+              },
+              "then": [
+                "{best_INT} finds the grain of each crystal, and they come away whole.",
+                {
+                  "haul": 25
+                }
+              ],
+              "else": [
+                "Too many shatter under the chisel.",
+                {
+                  "haul": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Draw the magic out with a spell",
+          "tags": [
+            "bold"
+          ],
+          "requires": {
+            "stat": "INT",
+            "atLeast": 6
+          },
+          "chosen": [
+            "{best_INT} draws the grotto’s magic into the biggest crystals. The backlash stings.",
+            {
+              "haul": 40
+            },
+            {
+              "hurt": 4,
+              "to": "random"
+            }
+          ]
+        },
+        {
+          "label": "Take the loose shards",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "You sweep up the shards on the floor and go."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "haul_wild_harvest",
+      "title": "The wild harvest",
+      "image": "orchard",
+      "kind": "discovery",
+      "tags": [
+        "beast"
+      ],
+      "text": "A hidden valley {spot} is heavy with wild fruit and nuts, and deer graze between the trees.",
+      "haulFor": "food",
+      "choices": [
+        {
+          "label": "Forage the valley",
+          "tags": [
+            "nature"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "stat": "WIS",
+                "atLeast": 5,
+                "who": "party"
+              },
+              "then": [
+                "{best_WIS} knows every good root and berry here.",
+                {
+                  "haul": 25
+                }
+              ],
+              "else": [
+                "A lot of what you pick turns out to be bitter.",
+                {
+                  "haul": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Hunt the herd",
+          "tags": [
+            "bold"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "stat": "AGI",
+                "atLeast": 5,
+                "who": "party"
+              },
+              "then": [
+                "{best_AGI} brings down two fat deer.",
+                {
+                  "haul": 30
+                }
+              ],
+              "else": [
+                "The herd bolts, and someone takes a hoof in the ribs.",
+                {
+                  "hurt": 3,
+                  "to": "random"
+                },
+                {
+                  "haul": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Take what you can carry",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "You fill your packs from the nearest trees and go."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "haul_healing_herbs",
+      "title": "Healing herbs",
+      "image": "hedge_witch",
+      "kind": "discovery",
+      "tags": [
+        "magic",
+        "person"
+      ],
+      "text": "A meadow {spot} is thick with healing herbs, and an old herb-witch is gathering them, singing to herself.",
+      "haulFor": "medicine",
+      "choices": [
+        {
+          "label": "Pick only the good leaves",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "stat": "WIS",
+                "atLeast": 5,
+                "who": "party"
+              },
+              "then": [
+                "{best_WIS} knows which leaves heal and which only look like it.",
+                {
+                  "haul": 30
+                }
+              ],
+              "else": [
+                "Half your bundle turns out to be weeds.",
+                {
+                  "haul": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Help the herb-witch",
+          "tags": [
+            "mercy"
+          ],
+          "chosen": [
+            "You help her all afternoon. She shares her tea and a few of her best bundles.",
+            {
+              "heal": 10,
+              "to": "party"
+            },
+            {
+              "haul": 10
+            }
+          ]
+        },
+        {
+          "label": "Take what grows by the path",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "You pick what grows by the path and go."
+          ]
+        }
+      ]
     }
   ],
   "places": [
