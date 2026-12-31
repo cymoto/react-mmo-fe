@@ -6,13 +6,16 @@
 
 /* The dialogue: the portrait stands on a stage, on the left or the right, over the text box. */
 .dialogue { margin-top: 16px; }
-.dialogue-stage { display: flex; align-items: flex-end; min-height: 200px; padding: 0 12px; }
+.dialogue-stage { display: flex; align-items: flex-end; min-height: 192px; padding: 0 12px; }
 .dialogue-stage-left { justify-content: flex-start; }
 .dialogue-stage-right { justify-content: flex-end; }
 
-/* A dialogue portrait picture (see public/art/REPLACE-THE-ART.md), scaled up with sharp pixels.
-   It faces right; on the right side it's mirrored so it faces the text. */
-.dialogue-portrait { display: block; height: 200px; width: auto; image-rendering: pixelated; }
+/* A dialogue portrait picture (see public/art/REPLACE-THE-ART.md), scaled up with sharp pixels
+   (image-rendering: pixelated keeps each pixel a hard square instead of blurring it).
+   The picture is 96 x 144, its battle sprite 3 times bigger, so 192px tall makes every sprite
+   pixel exactly 4 screen pixels: even, crisp blocks. It faces right; on the right side it's
+   mirrored so it faces the text. */
+.dialogue-portrait { display: block; height: 192px; width: auto; image-rendering: pixelated; }
 .dialogue-portrait-mirrored { transform: scaleX(-1); }
 /* Your own character (and a unique hero whose picture is missing): their round portrait, made big. */
 .dialogue-round-portrait .hero-portrait { width: 120px; height: 120px; margin-bottom: 8px; border-width: 2px; }

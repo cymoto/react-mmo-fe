@@ -106,8 +106,10 @@ Her `shoot-bow` row is the same (she has no bow). Those two rows don't follow th
 dots (they're for one long gun): follow her faint drawing in `templates/unique/noelani.png`.
 
 She also has a big **dialogue portrait** for the story scenes, `public/art/portraits/noelani.png`:
-**96 x 128**, one picture, facing right (the game flips it when she talks from the right side). Its
-templates are in `public/art/portraits/templates/`. Every size, path and step is in
+**96 x 144**, one picture, facing right (the game flips it when she talks from the right side). For
+now it's just her sprite made bigger: the middle 32 x 48 of her first `idle` frame, 3 times bigger,
+made from her sheet each time the sheets are drawn. It's its own file so a real portrait can replace
+it later. Its templates are in `public/art/portraits/templates/`. Every size, path and step is in
 [`../REPLACE-THE-ART.md`, section 2.6](../REPLACE-THE-ART.md#26-unique-heroes-noelani-and-the-dialogue-portraits).
 
 ---
@@ -441,9 +443,9 @@ drawing script too (`scripts/sprites/effects/<name>.mjs`, `frames`), run
   `poses` for rows whose poses aren't the heroes' own (Noelani's two-pistol shot). `layout.json` lists them
   under `unique`; the sheet kind is `unique`, and `src/sprites/unitSprites.ts` draws any unit or adventurer
   with `uniqueHeroId` from it (and her attack plays `shoot-gun`, `src/sprites/attackRows.ts`). Her dialogue
-  portrait is drawn by `scripts/draw-portrait-art.mjs` from `scripts/portraits/<id>.mjs` (rules, the custom
-  check and the templates in `scripts/portraits/portraitRules.mjs`); `draw-sprite-sheets.mjs` runs it at the
-  end. In the game, `src/sprites/dialoguePortraits.ts` picks the file and whether to mirror it, and
+  portrait is made by `scripts/draw-portrait-art.mjs` from the sheet that `scripts/portraits/<id>.mjs` names
+  (its first idle frame scaled up; the crop, scale, custom check and templates are in
+  `scripts/portraits/portraitRules.mjs`); `draw-sprite-sheets.mjs` runs it last, after the sheets. In the game, `src/sprites/dialoguePortraits.ts` picks the file and whether to mirror it, and
   `src/ui/uniqueHeroes/DialoguePortrait.tsx` shows it.
 - Gear tiers: each weapon and armor file's `draw(canvas, pose, row, options)` takes `options.tier`
   (Copper when left out) and colors only its own metal tips, edges, trim and gems for that tier, with the
