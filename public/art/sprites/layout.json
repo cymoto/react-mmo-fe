@@ -702,6 +702,11 @@
       "frames": 4
     },
     {
+      "id": "blink",
+      "size": 32,
+      "frames": 6
+    },
+    {
       "id": "bullet",
       "size": 16,
       "frames": 4
@@ -728,6 +733,16 @@
     },
     {
       "id": "determination",
+      "size": 32,
+      "frames": 4
+    },
+    {
+      "id": "faeTrick",
+      "size": 32,
+      "frames": 4
+    },
+    {
+      "id": "fairydust",
       "size": 32,
       "frames": 4
     },
@@ -822,6 +837,11 @@
       "frames": 4
     },
     {
+      "id": "sparkleshield",
+      "size": 32,
+      "frames": 4
+    },
+    {
       "id": "throwing-knife",
       "size": 16,
       "frames": 4
@@ -878,7 +898,8 @@
     "scholar-robes"
   ],
   "unique": [
-    "noelani"
+    "noelani",
+    "vairess"
   ],
   "battleSheets": {
     "noelani-mounted": {

@@ -179,7 +179,7 @@ What gets drawn, and where it's saved in `public/art/sprites/`:
 | Gear tiers above Copper | the same weapon and hero armor files, with `{ tier }` (only metal edges and trim change, see `scripts/sprites/tierParts.mjs`) | `weapons/tiers/<id>@<tier>.png`, `hero-armor/tiers/<id>@<tier>.png` |
 | Enemies (and the ship crews) | each file in `scripts/sprites/enemies/` | `enemies/<id>.png` |
 | Effects | each file in `scripts/sprites/effects/` | `effects/<id>.png` |
-| Unique heroes (whole, hero rows, facing right; like Noelani) | each file in `scripts/sprites/unique/` (its own `poses` for any row that differs, like her two-pistol shot) | `unique/<id>.png` |
+| Unique heroes (whole, hero rows, facing right; like Noelani and Vairess) | each file in `scripts/sprites/unique/` (its own `poses` for any row that differs, like Noelani's two-pistol shot; Vairess, a small hovering fairy, has her own poses for every row) | `unique/<id>.png` |
 | Unique heroes' battle sheets (whole, their own frame size and rows, facing right; Noelani on her brown horse) | a file in `scripts/sprites/unique/` that exports its own `frame` and `rows` (`noelani-mounted.mjs`, the horse in `unique/parts/brownHorse.mjs`) | `unique/noelani-mounted.png` (256 x 192: 64 x 64 frames, rows `idle`, `walk`, `shoot`) |
 
 So a hero sheet is 4 frames of 48 across and 6 rows of 48 down, an enemy sheet 2 rows, and an
@@ -214,7 +214,7 @@ so the numbers live in one place. The main keys:
   "effects": [{ "id": "arrow", "size": 24, "frames": 4 }, "..."],
   "bodies": ["female-brown", "..."], "hair": ["bob-black", "..."], "heroArmor": ["chain-mail", "..."],
   "tiers": ["bronze", "..."], "tieredWeapons": ["dagger", "..."], "tieredHeroArmor": ["chain-mail", "..."],
-  "unique": ["noelani"],
+  "unique": ["noelani", "vairess"],
   "battleSheets": { "noelani-mounted": { "frame": 64, "rows": ["idle", "walk", "shoot"] } }
 }
 ```
@@ -266,6 +266,7 @@ battle unit. It returns a list of layers, bottom first, each a `{ kind, id }`:
   outside battle, and in battle the `battleSheet` their config names, if any (`battleLayersOf`):
   Noelani rides a brown horse, `unique/noelani-mounted.png`. Her round portrait in the battle's unit
   info still uses her standing sheet (`unitPortraitLayers`), so it shows her face.
+  Vairess has no battle sheet, so `unique/vairess.png` is used in battle too.
 
 Which file a layer uses is [`src/sprites/sheetUrls.ts`](../../../src/sprites/sheetUrls.ts):
 `placeholderSheetUrl('heroArmor', 'plate-armor')` is `/art/sprites/hero-armor/plate-armor.png`,
@@ -430,7 +431,7 @@ The row comes from `attackRowFor(unit, action, weaponRows)` in
 | Hero, troop, bandit | a normal attack | their weapon's `row` from `layout.json` (`hunting-bow` plays `shoot-bow`, `musket` plays `shoot-gun`, `oak-staff` plays `cast`) |
 | Hero, troop, bandit | a normal attack with no weapon, or one that names no row | `swing` |
 | Unique hero with a battle sheet (Noelani on her horse) | a normal attack (her pistol shot) | the sheet's `attackRow` from `src/config/uniqueHeroes.ts` (`shoot`: the horse rears, turns a little left, she fires) |
-| Unique hero with no battle sheet | a normal attack | `shoot-gun` (both pistols) |
+| Unique hero with no battle sheet | a normal attack | `shoot-gun` (Vairess, the only one now, draws her punch in it, and in `swing` and `shoot-bow` too) |
 
 A tiered weapon (`hunting-bow@gold`) plays the same row as its plain one.
 
@@ -493,8 +494,9 @@ played by the screen:
    across, `land` plays on each target, `self` on the one acting), its `ms`, and an optional
    `launch` (the musket's muzzle flash), `burst` (Fireball's explosion) and `arc` (lobbed). It also
    says which effect each weapon (`WEAPON_EFFECTS`), enemy (`ENEMY_ATTACK_EFFECTS`), spell
-   (`SPELL_EFFECTS`) and ability (`ABILITY_EFFECTS`) uses; anything else slashes
-   (`DEFAULT_ATTACK_EFFECT`).
+   (`SPELL_EFFECTS`), ability (`ABILITY_EFFECTS`) and Fae talent of Vairess's (`FAE_TALENT_EFFECTS`:
+   `fairydust`, `sparkleshield`, `blink`, `faeTrick`, each sheet named by its talent's id) uses;
+   anything else slashes (`DEFAULT_ATTACK_EFFECT`).
 2. `planSceneEffect` in [`src/battle/scenes/sceneEffects.ts`](../../../src/battle/scenes/sceneEffects.ts)
    turns a scene into a timed plan: which effect, starting at the hit (`JUMP_AT_MS`, or the smash's
    impact), when it arrives, when the burst plays. Pure, no React.

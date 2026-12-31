@@ -25,6 +25,8 @@
  * - arc: true for things lobbed high (a mortar shell, a troll's boulder).
  */
 
+import type { FaeTalentId } from './faeTalents'
+
 /** Every effect, in the order the sprite sheets list them. */
 export const EFFECT_IDS = [
   'arrow',
@@ -59,6 +61,11 @@ export const EFFECT_IDS = [
   'flame-breath',
   // The great hammer slamming down: a crack in the ground and a burst of dust.
   'hammer-impact',
+  // Vairess's Fae talents (see FAE_TALENT_EFFECTS below): a dust cloud, a shield bubble, a pop out and in, a shimmer.
+  'fairydust',
+  'sparkleshield',
+  'blink',
+  'faeTrick',
 ] as const
 
 export type EffectId = (typeof EFFECT_IDS)[number]
@@ -113,6 +120,13 @@ export const EFFECTS: Record<EffectId, EffectStyle> = {
   // The great hammer's smash landing on the target: a flash, a crack and dust thrown up. A guess.
   // It plays at the moment the hammer lands (src/config/hammerSmash.ts), not at the jump top.
   'hammer-impact': { motion: 'land', ms: 450 },
+  // Vairess's Fae talents. Times are guesses. Fairydust falls on each enemy she dusts; the other
+  // three play on her: the shield bubble, the pop out and back in, and the shimmer (Fae trick's
+  // shimmer plays again when it turns a lethal hit into a dodge).
+  fairydust: { motion: 'land', ms: 700 },
+  sparkleshield: { motion: 'self', ms: 700 },
+  blink: { motion: 'self', ms: 600 },
+  faeTrick: { motion: 'self', ms: 800 },
 }
 
 /** While an effect flies (or a beam crackles), each of its frames shows this long, looping. */
@@ -190,6 +204,17 @@ export const SPELL_EFFECTS: Record<string, EffectUse> = {
   barrier: { effect: 'barrier' },
   revive: { effect: 'revive' },
   determination: { effect: 'determination' },
+}
+
+/**
+ * The effect each of Vairess's Fae talents plays, by talent id (src/config/faeTalents.ts). Each
+ * sheet has the talent's own id, so the talents' rules can play `FAE_TALENT_EFFECTS[talent]`.
+ */
+export const FAE_TALENT_EFFECTS: Record<FaeTalentId, EffectUse> = {
+  fairydust: { effect: 'fairydust' },
+  sparkleshield: { effect: 'sparkleshield' },
+  blink: { effect: 'blink' },
+  faeTrick: { effect: 'faeTrick' },
 }
 
 /** The effect of each enemy ability's scene, by the scene's action words (see src/battle/enemyPhase.ts). */
