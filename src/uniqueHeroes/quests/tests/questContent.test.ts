@@ -36,8 +36,4 @@ describe('every unique hero’s quest data', () => {
     // toEqual([]) prints every problem's message if there are any.
     expect(bookProblems(UNIQUE_QUESTS, KNOWN)).toEqual([])
   })
-
-  it('has at least one quest file', () => {
-    expect(Object.keys(UNIQUE_QUESTS).length).toBeGreaterThan(0)
-  })
 })

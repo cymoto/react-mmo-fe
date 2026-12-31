@@ -2,7 +2,8 @@
  * Vairess's punch (see lunge.ts, n): she lunges up to 3 tiles in a straight line (Dash's line rules:
  * through units and over lakes, never through a mountain, onto a free tile) to a tile next to the
  * enemy, then punches once through the strike game. No lunge when she's already next to it. One punch
- * a turn, walking before and after; after a punch no Fae talent that turn, and the other way round (n).
+ * a turn, walking before and after. (No Fae talent after a punch, and the other way round (n), is
+ * played through in oneActionTurn.test.ts.)
  */
 import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../../../core/random'
@@ -14,8 +15,6 @@ import { attackUnit, canAttack, moveUnit } from '../../../battle/turns/playerTur
 import { startPlayerTurn } from '../../../battle/turns/newTurn'
 import type { BattleUnit } from '../../../battle/units'
 import { canPunch, punchAt, punchLanding, punchReachTiles } from '../lunge'
-import { afterHeroAction } from '../heroTurn'
-import { hasActionLeft } from '../oneAction'
 import { VAIRESS_FISTS } from '../../tests/heroKits'
 
 const dice = () => new SeededDice(3)
@@ -135,20 +134,6 @@ describe('punching', () => {
     const battle = makeTestBattle([vairess, friend, bandit('e', 1, 4, { counterAttack: true, attack: 5 })], { map: openMap() })
     const punched = punchAt(battle, 'vairess', 'e', dice())
     expect(her(punched).hp).toBeLessThan(vairess.hp)
-  })
-
-  it('is not allowed after a Fae talent this turn (n: an attack or one talent, never both)', () => {
-    const battle = makeTestBattle([vairess, friend, bandit('e', 1, 4)], { map: openMap() })
-    const talented = { ...battle, units: battle.units.map((unit) => (unit.id === 'vairess' ? afterHeroAction(battle, unit, 'talent') : unit)) }
-    expect(hasActionLeft(her(talented))).toBe(false)
-    expect(canPunch(talented, her(talented), findUnit(talented, 'e')!)).toBe(false)
-    expect(punchAt(talented, 'vairess', 'e', dice())).toBe(talented)
-  })
-
-  it('uses up her one action, so no talent after it', () => {
-    const battle = makeTestBattle([vairess, friend, bandit('e', 1, 4)], { map: openMap() })
-    expect(hasActionLeft(her(battle))).toBe(true)
-    expect(hasActionLeft(her(punchAt(battle, 'vairess', 'e', dice())))).toBe(false)
   })
 
   it('ends her go when there is nothing left: no walk left after the punch', () => {

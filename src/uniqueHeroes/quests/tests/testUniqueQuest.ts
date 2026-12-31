@@ -3,7 +3,8 @@
  * ready for it, and short ways to start it, pick at a scene and press Continue.
  * Only test files use this.
  */
-import { LOCAL_PLAYER } from '../../../core/actions'
+import { LOCAL_PLAYER, type Action } from '../../../core/actions'
+import { applyAction } from '../../../core/applyAction'
 import type { GameState } from '../../../core/gameState'
 import { createNewGame } from '../../../core/gameState'
 import { continueQuest } from '../../../quests/questContinue'
@@ -69,4 +70,9 @@ export const advance = (state: GameState, choice?: number): GameState => {
 /** Presses Continue after a battle. */
 export const continueAfterBattle = (state: GameState): GameState => {
   return continueQuest(state, { type: 'continueQuest', quest: state.activeQuest!.id, player: LOCAL_PLAYER }, undefined, TEST_BOOK)
+}
+
+/** Sends an action through applyAction as the local player, the way the screens do (for the real quests' play-throughs). */
+export const send = (state: GameState, action: Record<string, unknown>): GameState => {
+  return applyAction(state, { ...action, player: LOCAL_PLAYER } as Action)
 }

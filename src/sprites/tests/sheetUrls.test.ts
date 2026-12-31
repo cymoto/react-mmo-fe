@@ -3,7 +3,7 @@ import { customSheetUrl, effectSheetUrl, placeholderSheetUrl, spriteSheetUrl } f
 
 describe('placeholder and custom sheet urls', () => {
   // The body sheet sits at the top of the sprites folder (or, for a hero look, in body/ by its id);
-  // armor, weapon, enemy, hair, hero armor and effect sheets go in their own folders. A tiered
+  // armor, weapon, enemy, hair, hero armor, unique hero and effect sheets go in their own folders. A tiered
   // weapon or hero armor sheet goes in a tiers/ folder beside its Copper sheet, named id@tier,
   // and a Copper item (no @) keeps its plain path. Custom sheets mirror this under custom/.
   it.each([
@@ -22,6 +22,11 @@ describe('placeholder and custom sheet urls', () => {
     [placeholderSheetUrl('heroArmor', 'plate-armor@redDiamond'), '/art/sprites/hero-armor/tiers/plate-armor@redDiamond.png'],
     [customSheetUrl('weapons', 'dagger@gold'), '/art/sprites/custom/weapons/tiers/dagger@gold.png'],
     [placeholderSheetUrl('weapons', 'dagger'), '/art/sprites/weapons/dagger.png'],
+    // A unique hero's standing sheet, and her battle sheet beside it (Noelani on her horse).
+    [placeholderSheetUrl('unique', 'noelani'), '/art/sprites/unique/noelani.png'],
+    [customSheetUrl('unique', 'noelani'), '/art/sprites/custom/unique/noelani.png'],
+    [placeholderSheetUrl('unique', 'noelani-mounted'), '/art/sprites/unique/noelani-mounted.png'],
+    [customSheetUrl('unique', 'noelani-mounted'), '/art/sprites/custom/unique/noelani-mounted.png'],
   ])('builds %s', (url, expected) => {
     expect(url).toBe(expected)
   })

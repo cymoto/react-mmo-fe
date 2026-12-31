@@ -5,6 +5,7 @@ import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 import { UNIQUE_HEROES } from '../../config/uniqueHeroes'
 import { clubAttack, fistAttack, pistolAttack } from '../heroUnit'
 import { newUniqueAdventurer } from '../uniqueHeroes'
+import { twinPistolsAttack } from '../uniqueGear'
 import { NOELANI_PISTOLS, PENELOPE_CLUB, VAIRESS_FISTS } from './heroKits'
 import { moveRangeFor } from '../../battle/units'
 
@@ -35,6 +36,14 @@ describe('a unique hero’s battle unit', () => {
   it('uses this fight’s stat changes too', () => {
     const unit = unitFromAdventurer(newUniqueAdventurer('noelani'), 20, { strength: 2 }, tile)
     expect(unit.attack).toBe(pistolAttack('noelani', { ...newUniqueAdventurer('noelani').stats, strength: 5 }))
+  })
+
+  it('adds her gear level’s attack and defense (pistols and outfit at level 3)', () => {
+    const noelani = UNIQUE_HEROES.noelani
+    const hero = makeTestAdventurer({ name: 'Noelani', stats: noelani.stats, uniqueHeroId: 'noelani', uniqueGearLevel: 3 })
+    const unit = unitFromAdventurer(hero, 20, {}, tile)
+    expect(unit.attack).toBe(noelani.stats.strength + twinPistolsAttack(noelani) + noelani.gearLevels[2].attack)
+    expect(unit.defense).toBe(noelani.stats.toughness + noelani.gearLevels[2].defense)
   })
 
   it('leaves everyone else’s unit as it was, with no unique hero id', () => {

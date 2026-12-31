@@ -48,14 +48,10 @@ describe('her Gossamer wings', () => {
 })
 
 describe('her HP', () => {
-  it('is the usual formula times hpTimes, rounded', () => {
-    const hero = vairessAt()
-    expect(heroMaxHp(hero)).toBe(Math.round(maxHp(hero.stats, hero.level) * (vairess.hpTimes ?? 1)))
-  })
-
-  it('is 16 at the start (n), where the usual formula alone gives 21', () => {
+  it('is the usual formula times hpTimes, rounded: 16 at the start (n), where the usual formula alone gives 21', () => {
     const hero = vairessAt()
     expect(maxHp(hero.stats, hero.level)).toBe(21)
+    expect(heroMaxHp(hero)).toBe(Math.round(21 * (vairess.hpTimes ?? 1)))
     expect(heroMaxHp(hero)).toBe(16)
   })
 })

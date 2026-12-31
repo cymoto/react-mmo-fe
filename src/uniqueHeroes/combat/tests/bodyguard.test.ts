@@ -1,6 +1,6 @@
 /**
- * Penelope's Bodyguard (n): using it on an ally next to her, the one-action rule (guard OR attack),
- * and the guard ending at the start of your next turn.
+ * Penelope's Bodyguard (n): using it on an ally next to her, the one-action rule both ways (a guard
+ * greys out her smash, a smash greys out Bodyguard), and the guard ending at the start of your next turn.
  */
 import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../../../core/random'
@@ -71,6 +71,11 @@ describe('using Bodyguard', () => {
     expect(canBodyguard(guarded, her(guarded))).toBe(false)
     expect(noBodyguardReason(guarded, her(guarded))).toBe('Already guarding this turn')
     expect(bodyguardAlly(guarded, 'pen', 'cara', dice())).toBe(guarded)
+  })
+
+  it('not after a real smash (n: guard OR attack)', () => {
+    const smashed = attackUnit(start(), 'pen', 'e', dice())
+    expect(canBodyguard(smashed, her(smashed))).toBe(false)
   })
 
   it('not after she has attacked', () => {

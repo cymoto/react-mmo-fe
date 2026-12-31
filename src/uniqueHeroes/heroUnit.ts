@@ -25,7 +25,7 @@ import { uniqueGearAttack } from './uniqueGear'
 import { newUniqueAdventurer } from './uniqueHeroes'
 import type { BattleUnit } from '../battle/units'
 import type { Adventurer } from '../heroes/adventurers'
-import type { Stats } from '../heroes/stats'
+import type { StatName, Stats } from '../heroes/stats'
 
 /** The numbers a unique hero's unit has in place of a usual weapon's. */
 export type UniqueHeroStance = Pick<
@@ -55,32 +55,27 @@ const geared = (heroId: UniqueHeroId, adventurer?: Adventurer): Adventurer => {
 }
 
 /**
- * One pistol shot's attack for this unique hero with these fighting stats: Strength, plus what their
- * own gear adds at its current level (the pistols' musket-times-1.5 attack plus the level's attack,
- * see uniqueGear.ts). Pass no adventurer to get level 1.
+ * One hit's attack for this unique hero: the stat their weapon hits with, plus what their own gear
+ * adds at its current level (the weapon's own attack plus the level's, see uniqueGear.ts).
+ * Pass no adventurer to get level 1.
  */
+const gearedAttack = (stat: StatName, heroId: UniqueHeroId, stats: Stats, adventurer?: Adventurer): number => {
+  return stats[stat] + uniqueGearAttack(geared(heroId, adventurer))
+}
+
+/** One pistol shot's attack: Strength plus the pistols' musket-times-1.5 attack and the gear level's. */
 export const pistolAttack = (heroId: UniqueHeroId, stats: Stats, adventurer?: Adventurer): number => {
-  return stats.strength + uniqueGearAttack(geared(heroId, adventurer))
+  return gearedAttack('strength', heroId, stats, adventurer)
 }
 
-/**
- * One punch's attack for this unique hero with these fighting stats: the stat their fists hit with
- * (n: Agility), plus their gauntlets' bonus and the gear level's attack (see uniqueGear.ts).
- * Pass no adventurer to get level 1.
- */
+/** One punch's attack: the stat their fists hit with (n: Agility), plus the gauntlets' bonus and the gear level's attack. */
 export const fistAttack = (heroId: UniqueHeroId, stats: Stats, adventurer?: Adventurer): number => {
-  const stat = UNIQUE_HEROES[heroId].fists?.attackStat ?? 'strength'
-  return stats[stat] + uniqueGearAttack(geared(heroId, adventurer))
+  return gearedAttack(UNIQUE_HEROES[heroId].fists?.attackStat ?? 'strength', heroId, stats, adventurer)
 }
 
-/**
- * One smash's attack for this unique hero with these fighting stats: the stat their club hits with
- * (n: Strength), plus the club's bonus and the gear level's attack (see uniqueGear.ts).
- * Pass no adventurer to get level 1.
- */
+/** One smash's attack: the stat their club hits with (n: Strength), plus the club's bonus and the gear level's attack. */
 export const clubAttack = (heroId: UniqueHeroId, stats: Stats, adventurer?: Adventurer): number => {
-  const stat = UNIQUE_HEROES[heroId].club?.attackStat ?? 'strength'
-  return stats[stat] + uniqueGearAttack(geared(heroId, adventurer))
+  return gearedAttack(UNIQUE_HEROES[heroId].club?.attackStat ?? 'strength', heroId, stats, adventurer)
 }
 
 /** The fewest tiles a hero with a move bonus still walks, however low the bonus takes it. */
@@ -111,8 +106,9 @@ export const uniqueHeroStance = (adventurer: Adventurer, stats: Stats): Partial<
 /** The weapon numbers for whichever weapon the hero's kit has: fists, a club or twin pistols (or nothing special). */
 const weaponPart = (heroId: UniqueHeroId, adventurer: Adventurer, stats: Stats): Partial<WeaponPart> => {
   const { fists, pistols, club } = UNIQUE_HEROES[heroId]
-  if (fists) return fistsPart(fistAttack(heroId, stats, adventurer))
-  if (club) return clubPart(clubAttack(heroId, stats, adventurer))
+  // Fists hit back at a melee hit (n); a club doesn't (n).
+  if (fists) return meleePart(fistAttack(heroId, stats, adventurer), true)
+  if (club) return meleePart(clubAttack(heroId, stats, adventurer), false)
   if (pistols) return pistolsPart(pistols, pistolAttack(heroId, stats, adventurer))
   return {}
 }
@@ -134,34 +130,20 @@ const pistolsPart = (pistols: TwinPistols, attack: number): WeaponPart => {
   }
 }
 
-/** Fists: a punch at the next tile (her lunge gets her there, see combat/lunge.ts), no ammo; no parry, but she hits back at a melee hit (n). */
-const fistsPart = (attack: number): WeaponPart => {
+/**
+ * A melee kit (fists or a spiked club): a hit at the next tile (Vairess's lunge gets her there, see
+ * combat/lunge.ts), no ammo, no parry. `counterAttack` says whether she hits back at a melee hit.
+ */
+const meleePart = (attack: number, counterAttack: boolean): WeaponPart => {
   return {
-    // Her gauntlets aren't an armory item either.
+    // Her gauntlets or club aren't an armory item either.
     weapon: null,
     attack,
     attackRange: 1,
     minAttackRange: 1,
     ammo: null,
     canParry: false,
-    counterAttack: true,
-    cantMoveAndShoot: false,
-    arcs: false,
-    noDodge: false,
-  }
-}
-
-/** A spiked club: a smash at the next tile, no ammo; no parry and no counter attack (n). */
-const clubPart = (attack: number): WeaponPart => {
-  return {
-    // Her club isn't an armory item either.
-    weapon: null,
-    attack,
-    attackRange: 1,
-    minAttackRange: 1,
-    ammo: null,
-    canParry: false,
-    counterAttack: false,
+    counterAttack,
     cantMoveAndShoot: false,
     arcs: false,
     noDodge: false,

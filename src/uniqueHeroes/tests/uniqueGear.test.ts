@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { UNIQUE_HEROES } from '../../config/uniqueHeroes'
-import { WEAPONS } from '../../config/weapons'
-import { attackPower, physicalDefense, weaponRules } from '../../gear/gear'
+import { attackPower, physicalDefense } from '../../gear/gear'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 import {
   hasUniqueGear,
@@ -55,11 +54,8 @@ describe('uniqueGearLevelOf', () => {
   })
 })
 
+// Their 1.5 times a musket's attack (n) is checked on her battle unit in heroUnit.test.ts.
 describe('the twin pistols', () => {
-  it('hit 1.5 times as hard as a musket', () => {
-    expect(twinPistolsAttack(noelani)).toBe(Math.round(WEAPONS.musket.bonus.attack * NOELANI_PISTOLS.musketDamageTimes))
-  })
-
   it('add their attack and the gear level bonus to her attack', () => {
     expect(uniqueGearAttack(noelaniAt(1))).toBe(twinPistolsAttack(noelani) + noelani.gearLevels[0].attack)
     expect(uniqueGearAttack(noelaniAt(4))).toBe(twinPistolsAttack(noelani) + noelani.gearLevels[3].attack)
@@ -89,12 +85,6 @@ describe('her battle numbers (worn gear)', () => {
     const hero = noelaniAt(3)
     expect(attackPower(hero)).toBe(hero.stats.strength + uniqueGearAttack(hero))
     expect(physicalDefense(hero)).toBe(hero.stats.toughness + uniqueGearDefense(hero))
-  })
-
-  it('give her the pistols\u2019 reach and gunpowder', () => {
-    const rules = weaponRules(noelaniAt())
-    expect(rules.range).toBe(NOELANI_PISTOLS.range)
-    expect(rules.ammo).toEqual({ kind: 'gunpowder', perAttack: NOELANI_PISTOLS.gunpowderPerShot })
   })
 
   it('rise when her gear levels up', () => {

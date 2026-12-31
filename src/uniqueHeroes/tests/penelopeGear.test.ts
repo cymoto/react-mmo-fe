@@ -7,7 +7,7 @@ import { UNIQUE_HEROES } from '../../config/uniqueHeroes'
 import { attackPower, attackStatOf, heroMaxHp, physicalDefense, weaponRules } from '../../gear/gear'
 import { maxHp } from '../../heroes/stats'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
-import { uniqueGearAttack, uniqueGearDefense, uniqueGearLines, uniqueWeaponAttack, uniqueWeaponName, uniqueWeaponRules } from '../uniqueGear'
+import { uniqueGearAttack, uniqueGearDefense, uniqueGearLines, uniqueWeaponAttack, uniqueWeaponRules } from '../uniqueGear'
 import { PENELOPE_CLUB } from './heroKits'
 
 const penelope = UNIQUE_HEROES.penelope
@@ -33,10 +33,6 @@ describe('her Spiked club', () => {
   it('reaches the next tile only, with no ammo, and can’t parry', () => {
     expect(uniqueWeaponRules(penelopeAt())).toEqual({ range: 1, minRange: 1, ammo: null })
     expect(weaponRules(penelopeAt())).toMatchObject({ range: 1, parries: false, counters: false })
-  })
-
-  it('is named Spiked club on the screens', () => {
-    expect(uniqueWeaponName(penelope)).toBe(PENELOPE_CLUB.name)
   })
 })
 

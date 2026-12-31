@@ -40,6 +40,12 @@ describe('a strike (melee, an arrow, a shot)', () => {
     expect(hit.log).toEqual(['Penelope takes the hit for Bran.', 'Ogre hits Penelope for 7.'])
   })
 
+  it('heals nobody: her club heals her only on her own smash (see clubHeal.ts)', () => {
+    const hit = strike(guarded([ogre], { ...penelope, hp: 30 }), 'e', 'bran', even())
+    expect(hp(hit, 'pen')).toBe(23)
+    expect(hit.log.some((line) => line.includes('heals'))).toBe(false)
+  })
+
   it('her dodge counts, not his', () => {
     const quick = { ...penelope, agility: 10 }
     const hit = strike(guarded([ogre], quick), 'e', 'bran', fixedDice(0.1))

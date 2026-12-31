@@ -8,17 +8,12 @@
  */
 import { BLINK_RANGE } from '../../../config/faeTalents'
 import { unitAt, type Battle } from '../../../battle/battleState'
-import { distance, everyTile, isLake, isRampart, sameTile, type Tile } from '../../../battle/grid'
+import { distance, everyTile, isLake, isRampart, type Tile } from '../../../battle/grid'
 import type { BattleUnit } from '../../../battle/units'
 
 /** Every tile she could Blink to from where she stands. */
 export const blinkLandings = (battle: Battle, unit: BattleUnit): Tile[] => {
   return everyTile(battle.map).filter((tile) => isInBlinkRange(unit, tile) && canBlinkOnto(battle, tile))
-}
-
-/** True if she could Blink to this tile. */
-export const canBlinkTo = (battle: Battle, unit: BattleUnit, tile: Tile): boolean => {
-  return blinkLandings(battle, unit).some((landing) => sameTile(landing, tile))
 }
 
 /** True for a tile at least 1 and at most BLINK_RANGE steps from her. */

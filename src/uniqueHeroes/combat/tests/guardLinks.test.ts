@@ -44,16 +44,14 @@ describe('guardOf and hitTakerOf', () => {
 })
 
 describe('the link breaks when either leaves the other side or falls', () => {
-  it('breaks when the ally walks off the tile next to her', () => {
-    const moved = replaceUnit(linked(), { ...bran, tile: { x: 5, y: 2 } })
-    expect(unitIn(moved, 'pen').guarding).toBeUndefined()
-    expect(unitIn(moved, 'bran').guardedBy).toBeUndefined()
-  })
-
-  it('breaks when she moves away (walking, Blink, Dash...)', () => {
-    const moved = replaceUnit(linked(), { ...penelope, tile: { x: 0, y: 0 } })
-    expect(unitIn(moved, 'pen').guarding).toBeUndefined()
-    expect(unitIn(moved, 'bran').guardedBy).toBeUndefined()
+  // Either of them walking off (she by walking, Blink, Dash...) breaks both halves.
+  it.each([
+    ['the ally walks off the tile next to her', { ...bran, tile: { x: 5, y: 2 } }],
+    ['she moves away', { ...penelope, tile: { x: 0, y: 0 } }],
+  ])('breaks when %s', (_why, moved) => {
+    const after = replaceUnit(linked(), moved)
+    expect(unitIn(after, 'pen').guarding).toBeUndefined()
+    expect(unitIn(after, 'bran').guardedBy).toBeUndefined()
   })
 
   it('holds when one of them steps to another tile still beside the other', () => {
@@ -61,15 +59,13 @@ describe('the link breaks when either leaves the other side or falls', () => {
     expect(guardOf(moved, unitIn(moved, 'bran'))?.id).toBe('pen')
   })
 
-  it('breaks when she falls', () => {
-    const fallen = replaceUnit(linked(), { ...penelope, hp: 0 })
-    expect(unitIn(fallen, 'pen').guarding).toBeUndefined()
-    expect(unitIn(fallen, 'bran').guardedBy).toBeUndefined()
-  })
-
-  it('breaks when the ally falls', () => {
-    const fallen = replaceUnit(linked(), { ...bran, hp: 0 })
-    expect(unitIn(fallen, 'pen').guarding).toBeUndefined()
+  it.each([
+    ['she falls', { ...penelope, hp: 0 }],
+    ['the ally falls', { ...bran, hp: 0 }],
+  ])('breaks when %s', (_why, fallen) => {
+    const after = replaceUnit(linked(), fallen)
+    expect(unitIn(after, 'pen').guarding).toBeUndefined()
+    expect(unitIn(after, 'bran').guardedBy).toBeUndefined()
   })
 
   it('a change that keeps them side by side keeps it (losing some HP)', () => {

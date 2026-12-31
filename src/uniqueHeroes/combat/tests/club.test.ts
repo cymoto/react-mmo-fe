@@ -1,20 +1,19 @@
 /**
  * Penelope's spiked club (n, see clubHeal.ts): a heavy smash at the next tile through the Great
  * Hammer's hard strike game. Every hit heals her 10% of the damage that landed (after the enemy's
- * defense), rounded down, at least 1 on a hit, nothing on a miss, never past her most HP. A smash
- * uses up her one action that turn (splitTurn.attacked, see oneAction.ts), so Bodyguard can't follow it.
+ * defense), rounded down, at least 1 on a hit, nothing on a miss, never past her most HP. (A smash
+ * using up her one action, so Bodyguard can't follow it, is checked in bodyguard.test.ts.)
  */
 import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../../../core/random'
 import { findUnit, type Battle } from '../../../battle/battleState'
 import { makeTestBattle } from '../../../battle/tests/testBattle'
 import { makeTestUnit } from '../../../battle/tests/testUnit'
-import { attackUnit, canAttack } from '../../../battle/turns/playerTurn'
+import { attackUnit } from '../../../battle/turns/playerTurn'
 import { strikeDifficultyOf, strikeZonesFor } from '../../../battle/minigames/strikeAttempt'
 import { STRIKE_DIFFICULTIES } from '../../../config/strikeGame'
 import type { BattleUnit } from '../../../battle/units'
 import { clubHeal, clubHealFor } from '../clubHeal'
-import { hasAttackedThisTurn } from '../oneAction'
 import { PENELOPE_CLUB } from '../../tests/heroKits'
 
 const map = { cols: 8, rows: 6, walls: [], lakes: [], forests: [] }
@@ -74,16 +73,6 @@ describe('her smash', () => {
 
   it('heals nobody else: an ordinary hero’s hit heals nothing', () => {
     expect(her(smash({ ...penelope, uniqueHeroId: undefined })).hp).toBe(20)
-  })
-
-  it('can’t be made once her action this turn is used up (by Bodyguard, n: guard or attack)', () => {
-    const guarded = { ...penelope, splitTurn: { shot: false, slashed: false, stepsUsed: 0, attacked: true } }
-    expect(canAttack(penelope, bandit(), map)).toBe(true)
-    expect(canAttack(guarded, bandit(), map)).toBe(false)
-  })
-
-  it('uses up her action this turn, so Bodyguard can’t follow it (n: guard or attack)', () => {
-    expect(hasAttackedThisTurn(her(smash()))).toBe(true)
   })
 })
 
