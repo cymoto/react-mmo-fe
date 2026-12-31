@@ -21,6 +21,7 @@ import type { Money } from '../economy/money'
 import type { GiftBox } from '../economy/gifts'
 import type { SpellId } from '../battle/magic/spells'
 import type { AidBoard } from '../quests/aid/aidBoard'
+import type { ExpeditionBoard } from '../quests/expeditions/expeditionTypes'
 import type { UniqueHeroProgress } from '../uniqueHeroes/uniqueHeroes'
 import type { UniqueHeroId } from '../config/uniqueHeroes'
 
@@ -119,6 +120,11 @@ export interface GameState {
    * Optional, so an older save simply rolls its first aid quest on the next tick; no save upgrade needed.
    */
   aidBoard?: AidBoard
+  /**
+   * The Expeditions board's cards, one for each resource (see quests/expeditions/expeditionBoard.ts).
+   * Optional: a game that hasn't taken a trip yet (an older save too) reads its first board from its seed; no save upgrade needed.
+   */
+  expeditionBoard?: ExpeditionBoard
   /**
    * How far each unique hero's quests have got, and whether they've joined (see uniqueHeroes/uniqueHeroes.ts).
    * Optional, so an older save (or a hero not met yet) reads as no quests done; no save upgrade needed.

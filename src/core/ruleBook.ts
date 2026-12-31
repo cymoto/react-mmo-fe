@@ -33,6 +33,7 @@ import { shipStockpileHome, startTradeTrip } from '../port/cargoActions'
 import { navalFightCommand, startNavalFight } from '../port/raids/navalFightBattles'
 import { assignCaptain } from '../port/captains'
 import { runAidSeaCommand } from '../quests/aid/aidSea'
+import { startExpedition } from '../quests/expeditions/expeditionStart'
 import { startUniqueQuest } from '../uniqueHeroes/quests/uniqueQuestStart'
 import { advanceUniqueQuest } from '../uniqueHeroes/quests/questScenes'
 
@@ -105,9 +106,10 @@ const ITEM_RULES = {
   takeItem,
 } satisfies Partial<RuleBook>
 
-/** Quests (quests/questRun.ts), and an aid quest's sea fights (quests/aid/aidSea.ts). */
+/** Quests (quests/questRun.ts), an aid quest's sea fights (quests/aid/aidSea.ts), and expeditions (quests/expeditions/expeditionStart.ts). */
 const QUEST_RULES = {
   startQuest,
+  startExpedition,
   pickChoice,
   continueQuest,
   aidSeaCommand: runAidSeaCommand,

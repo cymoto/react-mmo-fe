@@ -14,6 +14,7 @@ import { ENEMIES } from '../config/enemies'
 import { STAT_INFO } from '../heroes/stats'
 import { RESOURCE_LABELS, type SupplyKind } from '../map/resources'
 import { FIGHT_STARTS } from '../quests/story/consequences/battleConsequences'
+import { EXPEDITION_KIND } from '../quests/kinds/questKinds'
 import { conditionName } from '../quests/story/conditions'
 import { effectName } from '../quests/story/effects'
 import { codeInBestName, statForCode } from '../quests/story/statCodes'
@@ -143,6 +144,31 @@ const STEP_WORDS: Record<string, (step: Fields) => string> = {
   gainSupplies: (step) => `the party gains ${Number(step.amount)} ${supplyWords(step.gainSupplies)}`,
   loseSupplies: (step) => `the party loses ${Number(step.amount)} ${supplyWords(step.loseSupplies)}`,
   copper: (step) => copperWords(Number(step.copper)),
+  // Expeditions only (see src/quests/story/consequences/expeditionConsequences.ts).
+  battle: (step) => battleWords(step),
+  haul: (step) => haulWords(Number(step.haul)),
+  scout: () => 'shows exactly what is inside the site and how many, and marks it scouted (its scouted choices show next)',
+  sneak: () => 'slips past what is inside the site, for half its bonus and no fight',
+}
+
+/** "the haul grows by 20%" or "the haul shrinks by 10%". */
+const haulWords = (percent: number): string => {
+  return percent >= 0 ? `the haul grows by ${percent}%` : `the haul shrinks by ${-percent}%`
+}
+
+/** A fight on an expedition: who with, how it starts, and what winning adds to the haul. */
+const battleWords = (step: Fields): string => {
+  const starts = [...(step.ambush === true ? ['the enemies moving first'] : []), ...(step.ready === true ? ['the enemies losing their first turn'] : [])]
+  const how = starts.map((start) => `, ${start}`).join('')
+  if (step.battle === 'site') return `a fight with what is inside the site${how} (winning raises the haul by the site’s bonus; nobody inside: the bonus at once)`
+  const bonus = typeof step.bonus === 'number' ? `${step.bonus}%` : `${EXPEDITION_KIND.fightBonusPercent}%`
+  return `a fight with ${setEnemyWords(step.battle)}${how} (winning raises the haul by ${bonus})`
+}
+
+/** "2 Giant spiders and 1 Bandit" for a battle step's list of enemies. */
+const setEnemyWords = (list: unknown): string => {
+  const entries = Array.isArray(list) ? (list as Fields[]) : []
+  return entries.map((entry) => `${countOf(entry)} ${enemyName(entry.kind, countOf(entry))}`).join(' and ')
 }
 
 // ---------------------------------------------------------------------------
@@ -209,6 +235,8 @@ const CONDITION_WORDS: Record<string, (c: Fields) => string> = {
   unanimous: () => 'everyone voted for it (always, in single player)',
   party: (c) => `the party has at least ${Number(c.party)} heroes`,
   hasTag: (c) => `an earlier stop marked the party "${spaced(String(c.hasTag))}"`,
+  scouted: (c) => (c.scouted === false ? 'the site wasn’t scouted yet' : 'the site was scouted'),
+  siteIs: (c) => `the site holds ${spaced(String(c.siteIs))}`,
   all: (c) => conditionList(c.all).map(conditionWords).join(' and '),
   any: (c) => conditionList(c.any).map(conditionWords).join(' or '),
   not: (c) => `not (${conditionWords(c.not as Condition)})`,

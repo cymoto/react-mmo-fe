@@ -9,7 +9,7 @@
  * (an EffectType, see consequences/effectType.ts) keeps together the fields it
  * reads, how the loader checks it, what it does, and the line the player sees
  * about it. The rewards and consequences live in the consequences/ folder,
- * grouped by what they change: the party, the next battle, or the rewards.
+ * grouped by what they change: the party, the next battle, the rewards, or an expedition.
  * A new kind of effect is one new entry in one of those groups.
  *
  * Effects change the context's working copy of the run (see context.ts).
@@ -23,6 +23,7 @@ import type { EffectType } from './consequences/effectType'
 import { BATTLE_EFFECTS } from './consequences/battleConsequences'
 import { PARTY_EFFECTS } from './consequences/partyConsequences'
 import { REWARD_EFFECTS } from './consequences/rewardConsequences'
+import { EXPEDITION_EFFECTS } from './consequences/expeditionConsequences'
 
 /** Runs the "then" steps when the "if" condition holds (rolled), else the "else" steps. Their lines go onto ctx.lines. */
 const runBranch = (step: Record<string, unknown>, ctx: StoryContext): undefined => {
@@ -81,7 +82,7 @@ const STORY_EFFECTS: Record<string, EffectType> = {
 }
 
 /** Every kind of effect, by name. */
-export const EFFECTS: Record<string, EffectType> = { ...STORY_EFFECTS, ...PARTY_EFFECTS, ...BATTLE_EFFECTS, ...REWARD_EFFECTS }
+export const EFFECTS: Record<string, EffectType> = { ...STORY_EFFECTS, ...PARTY_EFFECTS, ...BATTLE_EFFECTS, ...REWARD_EFFECTS, ...EXPEDITION_EFFECTS }
 
 /**
  * Problems with one effect step, for the loader: fields the effect doesn't use

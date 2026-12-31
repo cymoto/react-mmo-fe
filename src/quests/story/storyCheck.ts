@@ -7,7 +7,8 @@
  * - a picture that isn't in public/art/events/,
  * - an event no quest can ever meet: no villain's quests fit it and aid quests can't meet it,
  *   or it needs a run tag that no choice ever gives (and the same for a choice that needs one),
- * - a villain with no stat block in BOSSES (src/config/bosses.ts), and a stat block for no villain.
+ * - a villain with no stat block in BOSSES (src/config/bosses.ts), and a stat block for no villain,
+ * - mistakes in expedition events, and expedition effects where no trip runs them (see expeditions/expeditionCheck.ts).
  *
  * tests/storyData.test.ts runs it over the real files, so `npm test` lists every mistake,
  * one line each, naming the file, the event and the choice.
@@ -16,6 +17,7 @@
  * stays free of files: the test looks at the real folders.
  */
 import { isAidEvent } from '../aid/aidEvents'
+import { expeditionEventProblems, expeditionRuleProblems } from '../expeditions/expeditionCheck'
 import { choicePlace } from './contentChecker'
 import { isForVillain, villainOf } from './forVillain'
 import type { Condition, Step, StoryChoice, StoryEvent, StoryLibrary } from './types'
@@ -39,9 +41,14 @@ export const storyLibraryProblems = (library: StoryLibrary, known: StoryKnownNam
       ...pictureProblems(event, known).map((problem) => `${where}: ${problem}`),
       ...unreachableProblems(event, library, given).map((problem) => `${where}: ${problem}`),
       ...event.choices.flatMap((choice, index) => hiddenChoiceProblems(choice, given).map((problem) => `${where}, ${choicePlace(choice, index)}: ${problem}`)),
+      // Expedition events, and expedition effects anywhere else (see expeditions/expeditionCheck.ts).
+      ...expeditionEventProblems(event),
     ]
   })
-  const ruleProblems = library.rules.flatMap((rule) => hiddenChoiceProblems(rule, given).map((problem) => `pieces.json, shared choice "${rule.id}": ${problem}`))
+  const ruleProblems = library.rules.flatMap((rule) => [
+    ...hiddenChoiceProblems(rule, given).map((problem) => `pieces.json, shared choice "${rule.id}": ${problem}`),
+    ...expeditionRuleProblems(rule),
+  ])
   return [...eventProblems, ...ruleProblems, ...bossStatProblems(library, known)]
 }
 

@@ -151,6 +151,18 @@
         },
         {
           "$ref": "#/definitions/effect_copper"
+        },
+        {
+          "$ref": "#/definitions/effect_battle"
+        },
+        {
+          "$ref": "#/definitions/effect_haul"
+        },
+        {
+          "$ref": "#/definitions/effect_scout"
+        },
+        {
+          "$ref": "#/definitions/effect_sneak"
         }
       ]
     },
@@ -180,6 +192,12 @@
         },
         {
           "$ref": "#/definitions/condition_hasTag"
+        },
+        {
+          "$ref": "#/definitions/condition_scouted"
+        },
+        {
+          "$ref": "#/definitions/condition_siteIs"
         },
         {
           "$ref": "#/definitions/condition_all"
@@ -984,8 +1002,237 @@
         "timeOfDay": {
           "type": "string",
           "description": "Not used yet."
+        },
+        "site": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Expeditions only: this event is a site, and this is what could be inside, rolled in secret when it comes up. Each is a name from \"insides\" in expeditions.json with its weight. A site event gets a \"Leave it\" choice at the end, and only expeditions meet it.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "inside"
+            ],
+            "properties": {
+              "inside": {
+                "type": "string",
+                "description": "Like \"dragon\", \"ghosts\", \"bandits\" or \"empty\"."
+              },
+              "weight": {
+                "type": "number",
+                "minimum": 0,
+                "description": "How likely: 2 is twice as likely as 1. 1 when left out."
+              }
+            }
+          }
+        },
+        "haulFor": {
+          "enum": [
+            "copper",
+            "gunpowder",
+            "arrows",
+            "reverence",
+            "crystals",
+            "food",
+            "medicine"
+          ],
+          "description": "Expeditions only: this is the haul event at the last stop of a trip for this resource. Only expeditions meet it."
+        },
+        "expeditionFor": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "copper",
+              "gunpowder",
+              "arrows",
+              "reverence",
+              "crystals",
+              "food",
+              "medicine"
+            ]
+          },
+          "description": "On an expedition for one of these resources, the event is likelier (forResourceBoost in expeditions.json)."
         }
       }
+    },
+    "effect_battle": {
+      "type": "object",
+      "description": "Expeditions only: a fight at this stop, which begins when the player presses Continue. \"site\" fights whatever is inside the stop’s site (an empty site pays its bonus at once); a list fights those enemies. Winning raises the haul by the bonus.",
+      "required": [
+        "battle"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "battle": {
+          "description": "\"site\", or a list of enemies like [{ \"kind\": \"bandit\", \"count\": 2 }].",
+          "anyOf": [
+            {
+              "enum": [
+                "site"
+              ]
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "description": "An enemy kind from src/config/enemies.ts, like \"bandit\"."
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "How many. 1 when left out."
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "A name of its own, like \"Big Tom\"."
+                  },
+                  "hpPercent": {
+                    "type": "number",
+                    "description": "Its HP goes up or down by this percent."
+                  },
+                  "attackPercent": {
+                    "type": "number",
+                    "description": "Its attack goes up or down by this percent."
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "ambush": {
+          "type": "boolean",
+          "description": "true: the party was spotted, so the enemies move first."
+        },
+        "ready": {
+          "type": "boolean",
+          "description": "true: the party goes in ready, so the enemies lose their first turn."
+        },
+        "foe": {
+          "type": "string",
+          "minLength": 1,
+          "description": "For a list: who they are, like \"the toll gang\". \"the enemies\" when left out (a site names its own)."
+        },
+        "bonus": {
+          "type": "number",
+          "description": "For a list: the haul goes up by this percent if the party wins. fightBonusPercent in expeditions.json when left out."
+        }
+      },
+      "examples": [
+        {
+          "battle": "site",
+          "ambush": true
+        },
+        {
+          "battle": [
+            {
+              "kind": "bandit",
+              "count": 2
+            }
+          ],
+          "foe": "the toll gang"
+        }
+      ]
+    },
+    "effect_haul": {
+      "type": "object",
+      "description": "Expeditions only: the haul goes up (or, with a minus number, down) by this percent.",
+      "required": [
+        "haul"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "haul": {
+          "type": "number",
+          "description": "A percent, like 20 or -10."
+        }
+      },
+      "examples": [
+        {
+          "haul": 20
+        }
+      ]
+    },
+    "effect_scout": {
+      "type": "object",
+      "description": "Expeditions only: the party sees exactly what is inside the site and how many, and the site is marked scouted. Continue shows the site again, where { \"scouted\": true } choices can show.",
+      "required": [
+        "scout"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "scout": {
+          "const": true
+        }
+      },
+      "examples": [
+        {
+          "scout": true
+        }
+      ]
+    },
+    "effect_sneak": {
+      "type": "object",
+      "description": "Expeditions only: the party slips past what is inside, with half the site’s bonus and no fight.",
+      "required": [
+        "sneak"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sneak": {
+          "const": true
+        }
+      },
+      "examples": [
+        {
+          "sneak": true
+        }
+      ]
+    },
+    "condition_scouted": {
+      "type": "object",
+      "description": "Expeditions only: true once this stop’s site was scouted (false: not yet).",
+      "required": [
+        "scouted"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "scouted": {
+          "type": "boolean"
+        }
+      },
+      "examples": [
+        {
+          "scouted": true
+        }
+      ]
+    },
+    "condition_siteIs": {
+      "type": "object",
+      "description": "Expeditions only: what this stop’s site holds.",
+      "required": [
+        "siteIs"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "siteIs": {
+          "type": "string",
+          "description": "A name from \"insides\" in src/quests/kinds/data/expeditions.json, like \"dragon\", \"ghosts\", \"bandits\" or \"empty\"."
+        }
+      },
+      "examples": [
+        {
+          "siteIs": "dragon"
+        }
+      ]
     }
   }
 }

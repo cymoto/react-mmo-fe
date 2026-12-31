@@ -17,6 +17,7 @@ import type { StoryRun } from './story/context'
 import type { ComposedEvent } from './story/types'
 import type { AidCargo, AidRun } from './aid/aidQuest'
 import type { UniqueQuestRun } from '../uniqueHeroes/quests/questTypes'
+import type { ResourceKind } from '../map/resources'
 
 /** A quest under way. It's plain data and saves with the game. */
 export interface ActiveQuest extends StoryRun {
@@ -53,6 +54,7 @@ export interface ActiveQuest extends StoryRun {
    * Its scenes are set, not rolled, so `event` is an empty stand-in. Left out on any other quest.
    */
   unique?: UniqueQuestRun
+  // An expedition's run (ActiveQuest.expedition) comes from StoryRun: see expeditions/expeditionTypes.ts. Left out on any other quest.
 }
 
 /**
@@ -88,6 +90,8 @@ export interface QuestResult {
   aidLost?: boolean
   /** The unique hero who joined you because this quest was won, like "Noelani" (see src/uniqueHeroes/). Optional; missing reads as nobody. */
   recruitedHero?: string | null
+  /** For an expedition that came home: the resource and how much of it reached the kingdom (copper as money). Optional; left out on any other quest, null when the trip failed. */
+  expeditionHaul?: { resource: ResourceKind; amount: number } | null
 }
 
 /** True when this adventurer is away on the quest under way. */
@@ -113,6 +117,8 @@ export const questFailed = (run: StoryRun, playerHeroId: string | null): boolean
 
 /** Just the parts of a quest that story effects can change (see StoryRun in story/context.ts). */
 export const storyRunOf = (quest: StoryRun): StoryRun => {
-  const { party, hp, statBonus, tags, nextFight, supplies, reward } = quest
-  return { party, hp, statBonus, tags, nextFight, supplies, reward }
+  const { party, hp, statBonus, tags, nextFight, supplies, reward, expedition } = quest
+  const run = { party, hp, statBonus, tags, nextFight, supplies, reward }
+  // Only an expedition has the field at all.
+  return expedition ? { ...run, expedition } : run
 }

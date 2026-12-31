@@ -1,0 +1,154 @@
+{
+  "$schema": "./schemas/expeditions.schema.json",
+  "_about": "Expeditions: trips out for one resource (the Expeditions tab). The board has one card for each of the seven resources. A trip is a few event stops, the last one a haul event for its resource, and brings that resource home. See README.md in this folder.",
+  "stops": {
+    "min": 3,
+    "max": 5
+  },
+  "experiencePerStop": 40,
+  "forResourceBoost": 3,
+  "fightBonusPercent": 25,
+  "wisdom": {
+    "hint": 5,
+    "count": 8
+  },
+  "risks": {
+    "low": {
+      "label": "Low",
+      "haulTimes": 1,
+      "challengeRating": 1
+    },
+    "medium": {
+      "label": "Medium",
+      "haulTimes": 1.5,
+      "challengeRating": 2
+    },
+    "high": {
+      "label": "High",
+      "haulTimes": 2,
+      "challengeRating": 3
+    }
+  },
+  "resources": {
+    "copper": {
+      "title": "Copper in the hills",
+      "haulPerStop": 1000
+    },
+    "gunpowder": {
+      "title": "The saltpetre caves",
+      "haulPerStop": 20
+    },
+    "arrows": {
+      "title": "The fletcher’s wood",
+      "haulPerStop": 40
+    },
+    "reverence": {
+      "title": "Lost relics",
+      "haulPerStop": 30
+    },
+    "crystals": {
+      "title": "The crystal seams",
+      "haulPerStop": 30
+    },
+    "food": {
+      "title": "The wild harvest",
+      "haulPerStop": 40
+    },
+    "medicine": {
+      "title": "Healing herbs",
+      "haulPerStop": 20
+    }
+  },
+  "insides": {
+    "dragon": {
+      "foe": "the fire drakes",
+      "hint": "Scorch marks blacken the stones and the air smells of sulphur: something in there breathes fire.",
+      "bonusPercent": 50,
+      "enemies": [
+        {
+          "kind": "fire_drake",
+          "name": "Old fire drake",
+          "hpPercent": 60,
+          "attackPercent": 30
+        },
+        {
+          "kind": "fire_drake",
+          "count": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    "ghosts": {
+      "foe": "the wraiths",
+      "hint": "The air turns cold and the torches gutter: something dead walks in there.",
+      "bonusPercent": 25,
+      "enemies": [
+        {
+          "kind": "wraith",
+          "count": [
+            2,
+            4
+          ]
+        }
+      ]
+    },
+    "bandits": {
+      "foe": "the bandits",
+      "hint": "Fresh boot prints and the smell of a cookfire: someone is camped in there.",
+      "bonusPercent": 25,
+      "enemies": [
+        {
+          "kind": "bandit",
+          "count": [
+            2,
+            3
+          ]
+        },
+        {
+          "kind": "bandit_archer",
+          "count": [
+            1,
+            2
+          ]
+        },
+        {
+          "kind": "bandit_brute",
+          "count": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "empty": {
+      "foe": "nobody",
+      "hint": "The dust lies thick and unbroken: nobody seems to have been here for years.",
+      "bonusPercent": 10,
+      "enemies": []
+    }
+  },
+  "roughCounts": [
+    {
+      "atMost": 1,
+      "words": "just one"
+    },
+    {
+      "atMost": 3,
+      "words": "a few"
+    },
+    {
+      "atMost": 6,
+      "words": "several"
+    },
+    {
+      "atMost": 99,
+      "words": "a great many"
+    }
+  ],
+  "leaveIt": {
+    "label": "Leave it",
+    "text": "You leave it alone and move on."
+  }
+}

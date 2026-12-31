@@ -64,7 +64,22 @@ export interface StoryEvent {
    * the event suits every villain.
    */
   family?: string
+  /**
+   * Expeditions only (see src/quests/expeditions/): the event is a site, and this is what could be
+   * inside it, by a name from "insides" in expeditions.json with a weight (1 when left out), rolled in secret.
+   */
+  site?: SiteChance[]
+  /** Expeditions only: the haul event at the last stop of a trip for this resource, like "copper". */
+  haulFor?: string
+  /** On an expedition for one of these resources, the event is likelier (see forResourceBoost in expeditions.json). */
+  expeditionFor?: string[]
   choices: StoryChoice[]
+}
+
+/** One thing that could be inside an expedition site, and how likely it is. */
+export interface SiteChance {
+  inside: string
+  weight?: number
 }
 
 /** The words that fill a location's blanks: {spot}, {path} and {cover}. */

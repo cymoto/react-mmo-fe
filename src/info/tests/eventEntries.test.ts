@@ -99,4 +99,14 @@ describe('event entries', () => {
     const pray = sharedChoiceEntry(STORY.rules.find((rule) => rule.id === 'pray_here')!)
     expect(pray.facts).toContain('Needs Faith 5')
   })
+
+  it('lists the expedition events in their own group, with what a site could hold and which resource a haul is for', () => {
+    const group = eventGroups().find((each) => each.title === 'Expeditions')!
+    expect(group.entries.map((entry) => entry.id)).toContain('event-expedition_cave')
+    expect(facts('expedition_flooded_crypt')).toContain('Comes up for: expeditions only')
+    expect(facts('expedition_flooded_crypt')).toContain('A site: what is inside is rolled in secret: ghosts (3 in 4), empty (1 in 4)')
+    expect(facts('expedition_flooded_crypt')).toContain('Likelier on expeditions for: Reverence, Medicine')
+    expect(facts('haul_copper_seam')).toContain('The haul event at the last stop of a trip for: Copper')
+    expect(facts('expedition_cave')).toContain('Choice: Go in ready (needs the site scouted): a fight with what is inside the site, the enemies losing their first turn (winning raises the haul by the site’s bonus; nobody inside: the bonus at once)')
+  })
 })

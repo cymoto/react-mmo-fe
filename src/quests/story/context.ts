@@ -12,6 +12,7 @@ import type { Stats } from '../../heroes/stats'
 import type { Words } from './fillBlanks'
 import type { Supplies } from '../../map/resources'
 import type { QuestReward } from '../questBoard'
+import type { ExpeditionRun } from '../expeditions/expeditionTypes'
 
 /**
  * Notes for the next battle, written by quest effects like { "fight": "ambush" },
@@ -50,6 +51,8 @@ export interface StoryRun {
   supplies: Supplies
   /** What the quest pays when the party comes home. Events can raise or lower the copper. */
   reward: QuestReward
+  /** On an expedition (see expeditions/expeditionTypes.ts): its haul, the site at this stop, a fight a choice started. Left out on any other quest. */
+  expedition?: ExpeditionRun
 }
 
 export interface StoryContext {

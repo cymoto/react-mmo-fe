@@ -1,13 +1,14 @@
 # Quest kinds: the quests on the quest board
 
-The quest board (the **Quests** tab) offers three kinds of quest. Each kind is one JSON file in this folder, so you can add quests and change rewards without touching any code.
+The quest board (the **Quests** tab) offers three kinds of quest, and the **Expeditions** tab offers trips out for one resource. Each kind is one JSON file in this folder, so you can add quests and change rewards without touching any code.
 
 | File | The quests |
 | --- | --- |
 | `bossQuests.json` | The usual quests: a few event stops, then a battle with a villain (a boss). The board always shows `boardSize` of them. |
 | `campQuests.json` | While bandits camp on a village's road, a quest to clear them: a usual quest with its own name and a bigger reward. |
 | `aidQuests.json` | "[a kingdom] needs aid": carry food and medicine to a kingdom in need, by land, by sea or both. One at a time, no boss. |
-| `schemas/` | Descriptions of the three files for your editor. You don't need to change these. |
+| `expeditions.json` | Expeditions (the **Expeditions** tab): a trip for one resource, a few event stops with sites to raid, and a haul event at the end. One card for each resource. |
+| `schemas/` | Descriptions of the four files for your editor. You don't need to change these. |
 
 What happens *at* the stops (the events, their choices and what they do) is in `src/quests/story/data/` (see the README there).
 
@@ -128,8 +129,45 @@ A route's stops are `"event"` (a story event), `"convoy"` (defend the carts on t
 
 The three routes are built into the game (a sea stop needs your port's ships), so a new route needs code as well as data; their stops and labels are yours to change. Which events an aid quest can meet is up to the events themselves: see *Aid quests* in `src/quests/story/data/README.md`.
 
+## Expeditions (`expeditions.json`)
+
+The **Expeditions** board has one card for each of the seven resources (copper, gunpowder, arrows, magic crystals, reverence, food, medicine). Each card shows the resource, its haul, its stops and its risk; taking one rolls a new card for that resource. There's no timer and it's free, but it takes the quest slot (no quest while a trip is out, and the other way round). Your own character goes (if they fall, the trip fails), with up to 8 heroes (unique heroes too, ship captains not), and all the kingdom's supplies; what's left comes back.
+
+A trip is `stops.min` to `stops.max` stops, all events and no boss. The last stop is a haul event for its resource (an event with `"haulFor"` in `src/quests/story/data/events.json`). At a site (an event with a `"site"` list) the party can scout ahead, go in and fight, sneak past or leave it (see *Expeditions* in `src/quests/story/data/README.md`). Coming home, the haul goes to the kingdom's store like a convoy (a copper haul goes to your money), and each party member gets `experiencePerStop` for each stop. Nothing else comes home: no reward copper, no loot, and no town opens. A lost fight fails the trip: no haul.
+
+The haul is the resource's `haulPerStop` × the stops × the risk's `haulTimes`, and then grows (or shrinks) by every percent the trip earned: a won fight's bonus, half a site's bonus for sneaking past, and the events' `haul` effects.
+
+| Field | What it does |
+| --- | --- |
+| `stops` | `min` and `max`: a trip has between this many stops. The last is the haul event. |
+| `experiencePerStop` | Experience for each party member, for each stop, when the trip comes home. |
+| `forResourceBoost` | An event whose `"expeditionFor"` names the trip's resource is this many times likelier. |
+| `fightBonusPercent` | The haul grows by this percent for a won fight that names no `"bonus"` of its own (a site's own bonus is in `insides`). |
+| `wisdom` | The party's best Wisdom that shows a `hint` of what's inside a site, and the Wisdom that also shows roughly how many (`count`). |
+| `risks` | `low`, `medium` and `high`: each with the `label` on its card, `haulTimes` (the haul times this) and `challengeRating` (how tough its enemies are). Each card rolls one. |
+| `resources` | One for each resource: the card's `title` and its `haulPerStop` (copper is money: 1,000 copper is 10 bronze). |
+| `insides` | What a site can hold, by name (sites name these in their `"site"` list): the `foe` (for "You beat the wraiths!"), the `hint` a wise party reads, the `bonusPercent` the haul grows by for beating them (or, with nobody inside, for just going in; half for sneaking past), and the `enemies`. |
+| `roughCounts` | The words for roughly how many enemies a site holds: up to `atMost` enemies are `words`, from fewest up. |
+| `leaveIt` | The "Leave it" choice every site gets at the end: its `label` and the `text` the player reads. |
+
+An enemy in `insides` is a `kind` from `src/config/enemies.ts` and a `count`: a whole number, `[least, most]` rolled between them, or left out for 1. It can also have its own `name`, and `hpPercent` and `attackPercent` to make it tougher or weaker. A tougher drake leading a brood of one or two:
+
+```json
+{
+  "foe": "the fire drakes",
+  "hint": "Scorch marks blacken the stones: something in there breathes fire.",
+  "bonusPercent": 50,
+  "enemies": [
+    { "kind": "fire_drake", "name": "Old fire drake", "hpPercent": 60, "attackPercent": 30 },
+    { "kind": "fire_drake", "count": [1, 2] }
+  ]
+}
+```
+
+To add a new kind of site, say goblins: add `"goblins": { ... }` under `insides` like the one above, then name it in a site event's list, like `"site": [{ "inside": "goblins", "weight": 2 }, { "inside": "empty", "weight": 1 }]`. A copy-paste cave is in *Expeditions* in `src/quests/story/data/README.md`.
+
 ## For programmers
 
-- The files are read and checked once when the game starts by `src/quests/kinds/questKinds.ts` (one reader per kind: `bossQuestKind.ts`, `campQuestKind.ts`, `aidQuestKind.ts`, all built on `jsonReader.ts`). `src/config/quests.ts` and `src/config/aidQuests.ts` pass the numbers on under their old names (`QUEST_BOARD_SIZE`, `AID_CARGO_MIN` and so on).
+- The files are read and checked once when the game starts by `src/quests/kinds/questKinds.ts` (one reader per kind: `bossQuestKind.ts`, `campQuestKind.ts`, `aidQuestKind.ts`, `expeditionKind.ts`, all built on `jsonReader.ts`). The expeditions' rules are in `src/quests/expeditions/` (`expeditionTypes.ts` lists its files). `src/config/quests.ts` and `src/config/aidQuests.ts` pass the numbers on under their old names (`QUEST_BOARD_SIZE`, `AID_CARGO_MIN` and so on).
 - A quest is rolled by `rollQuestOffer` in `src/quests/questBoard.ts`: villain, town, which quest (by weight), stops, seed, in that order, and then whatever the quest pins down replaces what was rolled. The dice roll the same either way, so pinning things down never changes later rolls.
 - A new field in a file: read it in that kind's reader (with a test in `tests/kindReaders.test.ts` for its mistakes first), add it to the file's schema in `schemas/`, and add it to this README.

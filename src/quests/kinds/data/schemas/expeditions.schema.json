@@ -1,0 +1,772 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Expeditions (expeditions.json)",
+  "description": "Trips out for one resource, on the Expeditions tab. See src/quests/kinds/data/README.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "stops",
+    "experiencePerStop",
+    "forResourceBoost",
+    "fightBonusPercent",
+    "wisdom",
+    "risks",
+    "resources",
+    "insides",
+    "roughCounts",
+    "leaveIt"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "_about": {
+      "type": "string",
+      "description": "A note for people."
+    },
+    "stops": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max"
+      ],
+      "description": "A trip has between min and max stops. The last is the haul event for its resource; the others are events.",
+      "properties": {
+        "min": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Fewest stops."
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Most stops."
+        }
+      }
+    },
+    "experiencePerStop": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Experience for each party member, for each stop, when the trip comes home."
+    },
+    "forResourceBoost": {
+      "type": "number",
+      "minimum": 0,
+      "description": "An event whose \"expeditionFor\" names the trip’s resource is this many times likelier."
+    },
+    "fightBonusPercent": {
+      "type": "number",
+      "minimum": 0,
+      "description": "The haul goes up by this percent for a won fight that names no bonus of its own."
+    },
+    "wisdom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hint",
+        "count"
+      ],
+      "description": "What the party’s Wisdom shows about a site before going in.",
+      "properties": {
+        "hint": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The party’s best Wisdom that shows a hint of what is inside a site."
+        },
+        "count": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The best Wisdom that also shows roughly how many."
+        }
+      }
+    },
+    "risks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "description": "Each risk’s card words, haul and enemies. Each card rolls one.",
+      "properties": {
+        "low": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "haulTimes",
+            "challengeRating"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The words on the board card, like \"Low\"."
+            },
+            "haulTimes": {
+              "type": "number",
+              "minimum": 0,
+              "description": "The haul is this many times bigger (1.5 is half as much again)."
+            },
+            "challengeRating": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "How tough the enemies are (see src/config/challengeRating.ts)."
+            }
+          }
+        },
+        "medium": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "haulTimes",
+            "challengeRating"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The words on the board card, like \"Low\"."
+            },
+            "haulTimes": {
+              "type": "number",
+              "minimum": 0,
+              "description": "The haul is this many times bigger (1.5 is half as much again)."
+            },
+            "challengeRating": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "How tough the enemies are (see src/config/challengeRating.ts)."
+            }
+          }
+        },
+        "high": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "haulTimes",
+            "challengeRating"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The words on the board card, like \"Low\"."
+            },
+            "haulTimes": {
+              "type": "number",
+              "minimum": 0,
+              "description": "The haul is this many times bigger (1.5 is half as much again)."
+            },
+            "challengeRating": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "How tough the enemies are (see src/config/challengeRating.ts)."
+            }
+          }
+        }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "copper",
+        "gunpowder",
+        "arrows",
+        "reverence",
+        "crystals",
+        "food",
+        "medicine"
+      ],
+      "description": "One card on the board for each resource.",
+      "properties": {
+        "copper": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "haulPerStop"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The card’s title, like \"Copper in the hills\"."
+            },
+            "haulPerStop": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How much of the resource each stop brings home, before the risk and any bonus (copper is money: 1,000 copper is 10 bronze)."
+            }
+          }
+        },
+        "gunpowder": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "haulPerStop"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The card’s title, like \"Copper in the hills\"."
+            },
+            "haulPerStop": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How much of the resource each stop brings home, before the risk and any bonus (copper is money: 1,000 copper is 10 bronze)."
+            }
+          }
+        },
+        "arrows": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "haulPerStop"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The card’s title, like \"Copper in the hills\"."
+            },
+            "haulPerStop": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How much of the resource each stop brings home, before the risk and any bonus (copper is money: 1,000 copper is 10 bronze)."
+            }
+          }
+        },
+        "reverence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "haulPerStop"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The card’s title, like \"Copper in the hills\"."
+            },
+            "haulPerStop": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How much of the resource each stop brings home, before the risk and any bonus (copper is money: 1,000 copper is 10 bronze)."
+            }
+          }
+        },
+        "crystals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "haulPerStop"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The card’s title, like \"Copper in the hills\"."
+            },
+            "haulPerStop": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How much of the resource each stop brings home, before the risk and any bonus (copper is money: 1,000 copper is 10 bronze)."
+            }
+          }
+        },
+        "food": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "haulPerStop"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The card’s title, like \"Copper in the hills\"."
+            },
+            "haulPerStop": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How much of the resource each stop brings home, before the risk and any bonus (copper is money: 1,000 copper is 10 bronze)."
+            }
+          }
+        },
+        "medicine": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "haulPerStop"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The card’s title, like \"Copper in the hills\"."
+            },
+            "haulPerStop": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How much of the resource each stop brings home, before the risk and any bonus (copper is money: 1,000 copper is 10 bronze)."
+            }
+          }
+        }
+      }
+    },
+    "insides": {
+      "type": "object",
+      "description": "What a site can hold, by name. Events name these in their \"site\" list.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "foe",
+          "hint",
+          "bonusPercent",
+          "enemies"
+        ],
+        "properties": {
+          "foe": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Who the party fights, for the lines after the battle, like \"the fire drakes\"."
+          },
+          "hint": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What a party with Wisdom \"wisdom.hint\" or more notices, before going in."
+          },
+          "bonusPercent": {
+            "type": "number",
+            "minimum": 0,
+            "description": "The haul goes up by this percent for beating what is inside (or, with no enemies, for just going in). Sneaking past gets half."
+          },
+          "enemies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "An enemy kind from src/config/enemies.ts, like \"wraith\"."
+                },
+                "count": {
+                  "description": "How many: a whole number, or [least, most] rolled between them, like [2, 3]. Left out: 1.",
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "A name of its own, like \"Old fire drake\". Left out: the kind’s usual name."
+                },
+                "hpPercent": {
+                  "type": "number",
+                  "minimum": -99,
+                  "description": "Its HP goes up or down by this percent, like 60 or -20."
+                },
+                "attackPercent": {
+                  "type": "number",
+                  "minimum": -100,
+                  "description": "Its attack goes up or down by this percent."
+                }
+              }
+            },
+            "description": "Who is inside. [] for nobody."
+          }
+        }
+      },
+      "properties": {
+        "dragon": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "foe",
+            "hint",
+            "bonusPercent",
+            "enemies"
+          ],
+          "properties": {
+            "foe": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Who the party fights, for the lines after the battle, like \"the fire drakes\"."
+            },
+            "hint": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What a party with Wisdom \"wisdom.hint\" or more notices, before going in."
+            },
+            "bonusPercent": {
+              "type": "number",
+              "minimum": 0,
+              "description": "The haul goes up by this percent for beating what is inside (or, with no enemies, for just going in). Sneaking past gets half."
+            },
+            "enemies": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "An enemy kind from src/config/enemies.ts, like \"wraith\"."
+                  },
+                  "count": {
+                    "description": "How many: a whole number, or [least, most] rolled between them, like [2, 3]. Left out: 1.",
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "A name of its own, like \"Old fire drake\". Left out: the kind’s usual name."
+                  },
+                  "hpPercent": {
+                    "type": "number",
+                    "minimum": -99,
+                    "description": "Its HP goes up or down by this percent, like 60 or -20."
+                  },
+                  "attackPercent": {
+                    "type": "number",
+                    "minimum": -100,
+                    "description": "Its attack goes up or down by this percent."
+                  }
+                }
+              },
+              "description": "Who is inside. [] for nobody."
+            }
+          }
+        },
+        "ghosts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "foe",
+            "hint",
+            "bonusPercent",
+            "enemies"
+          ],
+          "properties": {
+            "foe": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Who the party fights, for the lines after the battle, like \"the fire drakes\"."
+            },
+            "hint": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What a party with Wisdom \"wisdom.hint\" or more notices, before going in."
+            },
+            "bonusPercent": {
+              "type": "number",
+              "minimum": 0,
+              "description": "The haul goes up by this percent for beating what is inside (or, with no enemies, for just going in). Sneaking past gets half."
+            },
+            "enemies": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "An enemy kind from src/config/enemies.ts, like \"wraith\"."
+                  },
+                  "count": {
+                    "description": "How many: a whole number, or [least, most] rolled between them, like [2, 3]. Left out: 1.",
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "A name of its own, like \"Old fire drake\". Left out: the kind’s usual name."
+                  },
+                  "hpPercent": {
+                    "type": "number",
+                    "minimum": -99,
+                    "description": "Its HP goes up or down by this percent, like 60 or -20."
+                  },
+                  "attackPercent": {
+                    "type": "number",
+                    "minimum": -100,
+                    "description": "Its attack goes up or down by this percent."
+                  }
+                }
+              },
+              "description": "Who is inside. [] for nobody."
+            }
+          }
+        },
+        "bandits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "foe",
+            "hint",
+            "bonusPercent",
+            "enemies"
+          ],
+          "properties": {
+            "foe": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Who the party fights, for the lines after the battle, like \"the fire drakes\"."
+            },
+            "hint": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What a party with Wisdom \"wisdom.hint\" or more notices, before going in."
+            },
+            "bonusPercent": {
+              "type": "number",
+              "minimum": 0,
+              "description": "The haul goes up by this percent for beating what is inside (or, with no enemies, for just going in). Sneaking past gets half."
+            },
+            "enemies": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "An enemy kind from src/config/enemies.ts, like \"wraith\"."
+                  },
+                  "count": {
+                    "description": "How many: a whole number, or [least, most] rolled between them, like [2, 3]. Left out: 1.",
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "A name of its own, like \"Old fire drake\". Left out: the kind’s usual name."
+                  },
+                  "hpPercent": {
+                    "type": "number",
+                    "minimum": -99,
+                    "description": "Its HP goes up or down by this percent, like 60 or -20."
+                  },
+                  "attackPercent": {
+                    "type": "number",
+                    "minimum": -100,
+                    "description": "Its attack goes up or down by this percent."
+                  }
+                }
+              },
+              "description": "Who is inside. [] for nobody."
+            }
+          }
+        },
+        "empty": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "foe",
+            "hint",
+            "bonusPercent",
+            "enemies"
+          ],
+          "properties": {
+            "foe": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Who the party fights, for the lines after the battle, like \"the fire drakes\"."
+            },
+            "hint": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What a party with Wisdom \"wisdom.hint\" or more notices, before going in."
+            },
+            "bonusPercent": {
+              "type": "number",
+              "minimum": 0,
+              "description": "The haul goes up by this percent for beating what is inside (or, with no enemies, for just going in). Sneaking past gets half."
+            },
+            "enemies": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "An enemy kind from src/config/enemies.ts, like \"wraith\"."
+                  },
+                  "count": {
+                    "description": "How many: a whole number, or [least, most] rolled between them, like [2, 3]. Left out: 1.",
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "A name of its own, like \"Old fire drake\". Left out: the kind’s usual name."
+                  },
+                  "hpPercent": {
+                    "type": "number",
+                    "minimum": -99,
+                    "description": "Its HP goes up or down by this percent, like 60 or -20."
+                  },
+                  "attackPercent": {
+                    "type": "number",
+                    "minimum": -100,
+                    "description": "Its attack goes up or down by this percent."
+                  }
+                }
+              },
+              "description": "Who is inside. [] for nobody."
+            }
+          }
+        }
+      }
+    },
+    "roughCounts": {
+      "type": "array",
+      "description": "The words for roughly how many enemies a site holds (shown with Wisdom \"wisdom.count\"), from fewest up.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "atMost",
+          "words"
+        ],
+        "properties": {
+          "atMost": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Up to this many..."
+          },
+          "words": {
+            "type": "string",
+            "minLength": 1,
+            "description": "...are these words, like \"a few\"."
+          }
+        }
+      }
+    },
+    "leaveIt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "text"
+      ],
+      "description": "The choice every site gets at the end. It changes nothing.",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The button, like \"Leave it\"."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the player reads after it."
+        }
+      }
+    }
+  }
+}
