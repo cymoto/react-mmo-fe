@@ -120,3 +120,16 @@
 @media (prefers-reduced-motion: reduce) {
   .shield-block, .shield-block-flash { animation-duration: 0.01s; }
 }
+
+/* Penelope's Bodyguard (FightCard.tsx): the ally she guards stands behind her, and she leaps in front of
+   them from their spot (one fighter to the right) in a quick arc, landing before the hit does (the top of
+   the attacker's jump, half of --jump-time). */
+.fighter-guard-leap { animation: fight-guard-leap calc(var(--jump-time, 0.7s) * 0.45) ease-out 1 both; z-index: 1; }
+@keyframes fight-guard-leap {
+  0% { transform: translate(105%, 0); }
+  50% { transform: translate(50%, -28%); }
+  100% { transform: translate(0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fighter-guard-leap { animation: none; }
+}

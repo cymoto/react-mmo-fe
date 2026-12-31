@@ -145,7 +145,8 @@ so here it's as big as fits on her shoulder (about her height), and her attack r
 right. She's drawn exactly as in a hero frame, moved to the bottom middle (feet on y = 173), and the
 rest is room for the 80-pixel club. `smash` is her attack (haul the club up, hold it cocked over
 her head, whip it over, slam it down), played over the Great Hammer's beats; `bodyguard` is the club
-planted behind her and her front arm thrown out, palm open. The game draws a 176-pixel frame 176 / 48
+planted behind her and her front arm thrown out, palm open (she stands in it on the board while she
+guards an ally, and plays it on the fight card when she leaps in front of them to take a hit). The game draws a 176-pixel frame 176 / 48
 times bigger than a hero's and stands it on the same spot, so her pixels match everyone's. Her
 portrait, `portraits/penelope.png`, is made from her standing sheet like Noelani's.
 

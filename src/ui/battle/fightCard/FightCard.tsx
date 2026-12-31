@@ -8,7 +8,8 @@
  *   parry (the enemy turn waits for the answer): one arrow per jump, and the
  *   attacker jumps in again for each arrow (ParryCard), or
  * - each one affected shows what happened ("-5", "Dodged", "+8"), then it closes (SceneCard).
- * A hero swinging a great hammer (or Penelope's spiked club) doesn't hop: it leans back for a long windup,
+ * When Penelope takes a hit for the ally she guards, the ally stands behind her and she leaps in front
+ * (fighter-guard-leap in fightCard.css). A hero swinging a great hammer (or Penelope's spiked club) doesn't hop: it leans back for a long windup,
  * holds, then smashes down and the card shakes (hammerSmash.ts, useHammerSmash.ts).
  *
  * Both are built on the stage in FightStage.tsx, and so are the other
@@ -21,7 +22,8 @@ import type { PendingParry } from '../../../battle/attacks/parry'
 import { terrainAt, type FightScene } from '../../../battle/scenes/scenes'
 import { useFightTime } from '../../settings/settings'
 import { resultText } from '../battleText'
-import { actingRow, affectedUnits, selfResult } from './fightCardLook'
+import { Fragment } from 'react'
+import { actingRow, affectedUnits, guardedAllyOf, selfResult } from './fightCardLook'
 import { Fighter, FightStage } from './FightStage'
 import { hitAtMsFor, playsSmash } from './hammerSmash'
 import { JUMP_AT_MS } from './fightTimings'
@@ -31,6 +33,7 @@ import { ShieldBlock } from './ShieldBlock'
 import { ItemOverHead } from './ItemOverHead'
 import { itemOverHeadFor } from './itemOverHead'
 import { SceneEffect } from '../effects/SceneEffect'
+import { GUARD_ROW } from '../../../sprites/attackRows'
 import type { BattleControls } from '../controls/useBattleControls'
 import { useTrueAfter } from '../minigames/useCardClocks'
 import { useParryBeats } from '../minigames/parry/useParryBeats'
@@ -61,9 +64,17 @@ export const SceneCard = ({ battle, scene, controls }: { battle: Battle; scene: 
       smash={own === null && playsSmash(actor, scene.action)}
       actorOverlay={item && <ItemOverHead item={item} />}
     >
-      {affected.map(({ unit, result }) => (
-        <Fighter key={unit.id} battle={battle} unit={unit} role="defender" controls={controls} label={jumped ? resultText(result) : undefined} />
-      ))}
+      {affected.map(({ unit, result }) => {
+        // Penelope's Bodyguard: she leaps in front of the ally she guards (who stands behind her) and takes the hit,
+        // playing her Bodyguard pose once (club planted, arm out) and holding its last frame.
+        const ally = guardedAllyOf(battle, result)
+        return (
+          <Fragment key={unit.id}>
+            <Fighter battle={battle} unit={unit} role="defender" controls={controls} label={jumped ? resultText(result) : undefined} leapIn={ally !== undefined} row={ally ? GUARD_ROW : undefined} />
+            {ally && <Fighter battle={battle} unit={ally} role="defender" controls={controls} bystander />}
+          </Fragment>
+        )
+      })}
       {/* The arrow, spell or slash flying across the card: a see-through layer over it (see SceneEffect.tsx). */}
       <SceneEffect scene={scene} battle={battle} />
     </FightStage>

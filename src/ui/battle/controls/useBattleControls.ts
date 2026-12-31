@@ -133,6 +133,8 @@ export interface BattleControls extends Omit<QuickTimeCards, 'cardUp' | 'startCa
   useItem: (item: ItemId, target: string) => void
   /** Vairess uses a Fae talent on herself (from the popup's Fae talents submenu). */
   useTalent: (talent: FaeTalentId) => void
+  /** Penelope guards an ally next to her (from the popup's Bodyguard picker). */
+  bodyguard: (allyId: string) => void
   wait: () => void
   /** Go back one step: from targeting to the menu, from the menu to before the move, or let go. */
   back: () => void
@@ -172,7 +174,7 @@ export const useBattleControls = (game: Game, owner: BattleOwner, battle: Battle
   const range = shownRange(battle, mode, selected)
   const buttons = menuButtons(battle, mode, selected, send, setMode)
   const previewMove = (move: Move | null, item: ItemPreview | null = null) => setMode(previewing(mode, move, item))
-  const popup = useActionPopup(battle, selected, { pickMove: buttons.pickMove, useItem: buttons.useItem, useTalent: buttons.useTalent, wait: buttons.wait, previewMove })
+  const popup = useActionPopup(battle, selected, { pickMove: buttons.pickMove, useItem: buttons.useItem, useTalent: buttons.useTalent, bodyguard: buttons.bodyguard, wait: buttons.wait, previewMove })
   const pointer = pointerHandlers({ mode, selected, reachable, cursor, setMode })
 
   return {

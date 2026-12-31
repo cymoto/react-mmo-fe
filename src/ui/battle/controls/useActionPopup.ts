@@ -58,6 +58,8 @@ export interface PopupActions {
   useItem: (item: ItemId, target: string) => void
   /** Vairess uses a Fae talent on herself (Sparkleshield, Fae trick). She can still walk afterwards. */
   useTalent: (talent: FaeTalentId) => void
+  /** Penelope guards an ally next to her (by id). She can still walk afterwards. */
+  bodyguard: (allyId: string) => void
   wait: () => void
   /** The cursor is now on a move's line (`move`), an item's line (`item`), or neither (both null). */
   previewMove: (move: Move | null, item: ItemPreview | null) => void
@@ -82,6 +84,7 @@ export const useActionPopup = (battle: Battle, unit: BattleUnit | undefined, act
     if (choice.kind === 'move') actions.pickMove(choice.move)
     else if (choice.kind === 'item') useAndStartOver(choice.item, choice.target)
     else if (choice.kind === 'talent') talentAndStartOver(choice.talent)
+    else if (choice.kind === 'guard') guardAndStartOver(choice.ally)
     else if (choice.kind === 'wait') actions.wait()
     else if (choice.kind === 'open') moveTo(openedOn(at, choice.submenu, subFor))
   }
@@ -97,6 +100,13 @@ export const useActionPopup = (battle: Battle, unit: BattleUnit | undefined, act
   /** Uses the talent on herself, then puts the cursor back at the start (the menu stays up while she can still walk). */
   const talentAndStartOver = (talent: FaeTalentId) => {
     actions.useTalent(talent)
+    setHeld(null)
+    actions.previewMove(null, null)
+  }
+
+  /** Guards the ally, then puts the cursor back at the start (the menu stays up while she can still walk). */
+  const guardAndStartOver = (allyId: string) => {
+    actions.bodyguard(allyId)
     setHeld(null)
     actions.previewMove(null, null)
   }

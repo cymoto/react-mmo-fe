@@ -12,7 +12,7 @@ import type { Battle } from '../../../battle/battleState'
 import type { Tile } from '../../../battle/grid'
 import type { SpellId } from '../../../battle/magic/spells'
 import type { BattleUnit } from '../../../battle/units'
-import { answerParryCommand, cancelMoveCommand, castAtCommand, dashCommand, moveCommand, talentCommand, useItemCommand, waitCommand, walkCommand, type SendBattleAction } from './battleActions'
+import { answerParryCommand, bodyguardCommand, cancelMoveCommand, castAtCommand, dashCommand, moveCommand, talentCommand, useItemCommand, waitCommand, walkCommand, type SendBattleAction } from './battleActions'
 import type { ItemId } from '../../../items/items'
 import { idle, isMenuOpen, menuUnitOf, startMoving, type Mode, type Move, type TalentMove } from './battleModes'
 import type { StepBack } from './stepBack'
@@ -112,6 +112,8 @@ export interface MenuButtons {
   useItem: (item: ItemId, target: string) => void
   /** Vairess uses a Fae talent on herself (Sparkleshield, Fae trick) straight away. The menu stays up: she can still walk. */
   useTalent: (talent: FaeTalentId) => void
+  /** Penelope guards an ally next to her straight away. The menu stays up: she can still walk. */
+  bodyguard: (allyId: string) => void
   wait: () => void
   /** Sends the arrows pressed in the parry arrow game. */
   answerParry: (keys: string[]) => void
@@ -130,6 +132,9 @@ export const menuButtons = (battle: Battle, mode: Mode, selected: BattleUnit | u
     },
     useTalent: (talent) => {
       if (menuUnit) send(talentCommand(menuUnit, talent))
+    },
+    bodyguard: (allyId) => {
+      if (menuUnit) send(bodyguardCommand(menuUnit, allyId))
     },
     wait: () => {
       if (!menuUnit) return

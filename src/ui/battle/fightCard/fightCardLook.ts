@@ -50,10 +50,18 @@ export const facesWrongWay = (role: FighterRole, unit: BattleUnit): boolean => {
 
 /**
  * A fighter's classes: its side of the card, "fighter-in-place" when it stays put instead of
- * jumping, and "fighter-smash" when it smashes with a great hammer (its own motion, see hammerSmash.ts).
+ * jumping, "fighter-smash" when it smashes with a great hammer (its own motion, see hammerSmash.ts),
+ * "fighter-guard-leap" when Penelope leaps in front of the ally she guards to take the hit, and
+ * "fighter-bystander" for that ally standing behind her (effects don't fly at a bystander, see SceneEffect.tsx).
  */
-export const fighterClass = (role: FighterRole, stayPut: boolean, smash = false): string => {
-  return `fighter fighter-${role}${stayPut ? ' fighter-in-place' : ''}${smash ? ' fighter-smash' : ''}`
+export const fighterClass = (role: FighterRole, stayPut: boolean, smash = false, leapIn = false, bystander = false): string => {
+  const extras = [stayPut && 'fighter-in-place', smash && 'fighter-smash', leapIn && 'fighter-guard-leap', bystander && 'fighter-bystander']
+  return ['fighter', `fighter-${role}`, ...extras.filter(Boolean)].join(' ')
+}
+
+/** The ally a scene result's hit was taken for (Penelope's Bodyguard), if it's still in the battle; undefined for any other result. */
+export const guardedAllyOf = (battle: Battle, result: SceneResult): BattleUnit | undefined => {
+  return result.guardedFor ? findUnit(battle, result.guardedFor) : undefined
 }
 
 /** The classes of a fighter's picture: "fighter-mirrored" is added when it has to be turned round (see facesWrongWay). */

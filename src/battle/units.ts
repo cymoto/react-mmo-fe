@@ -237,6 +237,14 @@ export interface BattleUnit {
   sparkleTurns?: number
   /** How many more of your turns Vairess's Fae trick turns the first hit that would kill her into a dodge. 0 or left out: none. */
   faeTrickTurns?: number
+  /**
+   * Penelope's Bodyguard (n): the id of the ally she guards, set on HER unit. Every hit meant for that ally
+   * lands on her instead, until the start of your next turn, or until either leaves the other's side or
+   * falls (see src/uniqueHeroes/combat/guardLinks.ts). Left out (and in older saves): she guards nobody.
+   */
+  guarding?: string
+  /** The other half of the link, set on the guarded ally: the id of the unit guarding them. Left out: nobody guards them. */
+  guardedBy?: string
 }
 
 /** What the default captain (or Noelani, see src/uniqueHeroes/combat/) has used so far this turn (see splitTurn above). */
@@ -261,6 +269,12 @@ export interface SplitTurn {
    * Left out: not yet. (Both are read through src/uniqueHeroes/combat/oneAction.ts.)
    */
   talentUsed?: boolean
+  /**
+   * A unique hero with Bodyguard (Penelope, n): true once she has used it this turn. Like an attack, it uses
+   * up her one action (n: guard OR attack), so it blocks her attack and a second Bodyguard until your next
+   * turn (see src/uniqueHeroes/combat/oneAction.ts). Left out: not yet.
+   */
+  guarded?: boolean
 }
 
 /** The armor and weapon a unit is drawn in (gear ids, or null for none). */

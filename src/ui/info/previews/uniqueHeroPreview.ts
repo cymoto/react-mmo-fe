@@ -190,8 +190,9 @@ const bodyguardLines = (hero: UniqueHeroConfig): string[] => {
   const { bodyguard } = hero
   if (!bodyguard) return []
   return [
-    `${bodyguard.name}: with an ally on a tile next to her, ${hero.name} takes every hit meant for them until your next turn, ` +
-      `against her own defense. Once a turn, instead of attacking. It ends if either one moves away or falls.`,
+    `${bodyguard.name}: ${hero.name} guards an ally standing next to her (up, down, left or right) until the start of your next turn: ` +
+      `every hit meant for them lands on her instead, against her own defense and dodge. Once a turn, instead of attacking; ` +
+      `it ends if either of them leaves the other's side or falls.`,
   ]
 }
 

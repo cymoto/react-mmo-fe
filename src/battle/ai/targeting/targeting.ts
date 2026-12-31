@@ -19,6 +19,9 @@
  *   anyone else (destroying them all wins them the ambush),
  * - a village's gate doors: only when the enemy can reach no adventurer at
  *   all, it goes for a door it can reach, to break its way in.
+ *
+ * An adventurer Penelope guards counts as her for the rankings by HP, toughness and magic (a hit on them
+ * is a hit on her, see uniqueHeroes/combat/guardLinks.ts), so an assassin won't pick a hurt ally she guards.
  */
 import { HUNTER_DEFENSE_WEIGHT } from '../../../config/ai'
 import type { Battle } from '../../battleState'
@@ -31,6 +34,7 @@ import { brainOf } from '../brain'
 import { compareNumbers, inOrder, type Ranking } from '../ranking'
 import type { AiTag } from '../tags'
 import { biggerGroupFirst } from './biggestGroup'
+import { hitTakerOf } from '../../../uniqueHeroes/combat/guardLinks'
 
 /** A way to sort possible targets: negative means `a` is the better target, positive means `b` is. */
 type TargetRanking = Ranking<BattleUnit>
@@ -69,10 +73,15 @@ const magicPower = (unit: BattleUnit): number => {
  * Each is a function of the battle, because some rankings (the biggest group) look at where everyone stands.
  */
 const TARGET_RANKINGS: Partial<Record<AiTag, (battle: Battle) => TargetRanking>> = {
-  assassin: () => leastHpFirst,
-  mage_hunter: () => strongestCasterFirst,
-  hunter: () => easiestKillFirst,
+  assassin: (battle) => byWhoTakesTheHit(battle, leastHpFirst),
+  mage_hunter: (battle) => byWhoTakesTheHit(battle, strongestCasterFirst),
+  hunter: (battle) => byWhoTakesTheHit(battle, easiestKillFirst),
   crowd_hunter: biggerGroupFirst,
+}
+
+/** The ranking used on who would really take each hit: a guarded ally is ranked as Penelope, who'd take it. */
+const byWhoTakesTheHit = (battle: Battle, ranking: TargetRanking): TargetRanking => {
+  return (a, b) => ranking(hitTakerOf(battle, a), hitTakerOf(battle, b))
 }
 
 /** Ranks the convoy's cart ahead of anyone else. (Number(true) is 1, Number(false) is 0.) */
@@ -91,7 +100,7 @@ export const chooseTarget = (battle: Battle, unit: BattleUnit): BattleUnit | und
  * walls alone, then the one with the least HP.
  */
 const targetRankings = (battle: Battle, unit: BattleUnit, pathSteps: PathSteps): TargetRanking[] => {
-  return [cartFirst, ...tagRankings(battle, unit), nearestByPath(pathSteps), nearestByWalls(battle, unit), leastHpFirst]
+  return [cartFirst, ...tagRankings(battle, unit), nearestByPath(pathSteps), nearestByWalls(battle, unit), byWhoTakesTheHit(battle, leastHpFirst)]
 }
 
 /**

@@ -58,3 +58,15 @@ const weaponRowOf = (unit: BattleUnit, weaponRows: Readonly<Record<string, strin
   // A tiered weapon ("hunting-bow@gold") plays the same row as its plain one.
   return held && weaponRows[baseIdOf(held)]
 }
+
+/** Penelope's Bodyguard pose (club planted behind her, front arm out): a row of her battle sheet. */
+export const GUARD_ROW = 'bodyguard'
+
+/**
+ * The row a unit plays standing on the board: "walk" while it walks, the Bodyguard pose while it
+ * guards an ally (only Penelope ever does; her pose's last frames hold still, so it loops), else "idle".
+ */
+export const standingRowFor = (unit: Pick<BattleUnit, 'guarding'>, walking: boolean): string => {
+  if (walking) return 'walk'
+  return unit.guarding ? GUARD_ROW : 'idle'
+}

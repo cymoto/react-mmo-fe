@@ -6,8 +6,9 @@
  * What she has done is kept on her unit's turn record (`splitTurn`, see src/battle/units.ts):
  * - `splitTurn.attacked` is set by a punch,
  * - `splitTurn.talentUsed` is set by a talent.
- * Either one uses up her action until your next turn (newTurn.ts drops the record). heroTurn.ts sets
- * them: afterHeroAction(battle, unit, 'punch') or afterHeroAction(battle, unit, 'talent').
+ * - `splitTurn.guarded` is set by Penelope's Bodyguard (see bodyguard.ts; n: guard OR attack).
+ * Any one of them uses up her action until your next turn (newTurn.ts drops the record). heroTurn.ts sets
+ * them: afterHeroAction(battle, unit, 'punch'), (..., 'talent') or (..., 'guard').
  *
  * Penelope (n: "guard OR attack") has the same rule with her spiked club: a smash marks `attacked`
  * (markedAttacked below, from attackUnit in playerTurn.ts), so Bodyguard can't follow it.
@@ -27,9 +28,14 @@ export const hasUsedTalentThisTurn = (unit: BattleUnit): boolean => {
   return unit.splitTurn?.talentUsed === true
 }
 
-/** True while the unit's one action this turn is still free: no punch and no talent yet. */
+/** True once the unit has used Bodyguard this turn (Penelope). */
+export const hasGuardedThisTurn = (unit: BattleUnit): boolean => {
+  return unit.splitTurn?.guarded === true
+}
+
+/** True while the unit's one action this turn is still free: no attack, no talent and no Bodyguard yet. */
 export const hasActionLeft = (unit: BattleUnit): boolean => {
-  return !hasAttackedThisTurn(unit) && !hasUsedTalentThisTurn(unit)
+  return !hasAttackedThisTurn(unit) && !hasUsedTalentThisTurn(unit) && !hasGuardedThisTurn(unit)
 }
 
 /** A turn record with nothing done yet, for a unit that has none. */

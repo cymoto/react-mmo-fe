@@ -12,6 +12,7 @@
  *   Miracle ▸           the same for miracles (neither shows for a hero with Fae talents, Vairess:
  *                       her "Fae talents" line takes their place)
  *   Fae talents ▸       only for Vairess: her talents (see talentMenu.ts)
+ *   Bodyguard ▸         only for Penelope: pick an ally next to her to guard (see bodyguardMenu.ts)
  *   Wait                ends their go without acting
  *
  * The arrow keys (or WASD) move a cursor through it: up and down move, right opens
@@ -33,9 +34,10 @@ import { dashTurnsToWait } from '../../../uniqueHeroes/combat/dashWait'
 import { shotsLeft } from '../../../uniqueHeroes/combat/twinPistols'
 import type { FaeTalentId } from '../../../config/faeTalents'
 import { talentMenuLines, talentSubItems } from './talentMenu'
+import { bodyguardMenuLines, bodyguardSubItems } from './bodyguardMenu'
 
-/** Which submenu a line opens: the spells, the miracles, the items the unit carries, or Vairess's Fae talents. */
-export type Submenu = SpellSchool | 'item' | 'talent'
+/** Which submenu a line opens: the spells, the miracles, the items the unit carries, Vairess's Fae talents, or Penelope's allies to guard. */
+export type Submenu = SpellSchool | 'item' | 'talent' | 'guard'
 
 /**
  * What picking a line does: use a move (then pick a target), open a submenu, use an item on
@@ -47,6 +49,8 @@ export type PopupChoice =
   | { kind: 'item'; item: ItemId; target: string }
   /** A Fae talent Vairess uses on herself (Sparkleshield, Fae trick), straight away. */
   | { kind: 'talent'; talent: FaeTalentId }
+  /** Penelope guards this ally (by id) with Bodyguard, straight away. */
+  | { kind: 'guard'; ally: string }
   | { kind: 'wait' }
   | { kind: 'none' }
 
@@ -88,6 +92,7 @@ export const mainItems = (battle: Battle, unit: BattleUnit): MenuItem[] => {
     ...dashItems(battle, unit),
     ...magicItems(unit),
     ...talentMenuLines(unit),
+    ...bodyguardMenuLines(battle, unit),
     itemMenuLine(unit),
     { id: 'wait', label: 'Wait', enabled: true, choice: { kind: 'wait' } },
   ]
@@ -159,6 +164,7 @@ const spellsOf = (unit: BattleUnit, school: SpellSchool) => {
 export const subItems = (battle: Battle, unit: BattleUnit, submenu: Submenu): MenuItem[] => {
   if (submenu === 'item') return itemSubItems(battle, unit)
   if (submenu === 'talent') return talentSubItems(battle, unit)
+  if (submenu === 'guard') return bodyguardSubItems(battle, unit)
   return spellsOf(unit, submenu).map((spell) => ({
     id: spell,
     label: spellButtonLabel(spell),

@@ -28,6 +28,7 @@ import { strike } from '../attacks/strike'
 import { isWarMachine, warMachineVolley } from '../abilities/warMachine'
 import { isPistolAndSword, pistolAndSwordTurn } from '../boarding/pirateCaptain'
 import type { BattleUnit } from '../units'
+import { hitTakerOf } from '../../uniqueHeroes/combat/guardLinks'
 
 /**
  * After walking, the enemy does one thing, checked in this order:
@@ -48,11 +49,12 @@ export const carryOutPlan = (battle: Battle, enemy: BattleUnit, plan: AiPlan, di
   if (enemy.ability?.kind === 'blast') return withChangesScene(battle, blast(battle, enemy.id, dice, notes.shielded), enemy.id, 'blows up')
   // Dr Warmachine attacks twice: its gun, or its flamethrower on heroes right next to it.
   if (isWarMachine(enemy)) return warMachineVolley(battle, enemy.id, plan.targetId, dice, notes.shielded)
-  const target = findUnit(battle, plan.targetId)!
+  // Penelope takes the hit for the ally she guards, so the parry (or Vairess's punch back) is hers to make, not theirs.
+  const target = hitTakerOf(battle, findUnit(battle, plan.targetId)!)
   if (triggersParry(enemy, target)) return startParry(battle, enemy, target, dice, notes, enemiesLeft)
   const hit = strike(battle, enemy.id, plan.targetId, dice, { halved: notes.shielded })
   // Vairess can't parry but hits back at a melee hit straight away (see uniqueHeroes/combat/fistCounter.ts).
-  return fistsHitBack(hit, enemy.id, plan.targetId, dice)
+  return fistsHitBack(hit, enemy.id, target.id, dice)
 }
 
 /** The fight scene's words for the dragon's flame breath (src/config/effects.ts picks its picture by them). */

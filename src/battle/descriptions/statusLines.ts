@@ -1,6 +1,6 @@
 /**
  * The popup's lines for the lasting effects on a unit (Barrier, Haste,
- * poison, slow, Determination, and the Fae talents' Fairydust, Sparkleshield and Fae trick): what each does and how many turns it has
+ * poison, slow, Determination, the Fae talents' Fairydust, Sparkleshield and Fae trick, and Penelope's Bodyguard): what each does and how many turns it has
  * left. unitInfo.ts adds them under the unit's battle numbers.
  */
 import { BARRIER_BLOCK } from '../../config/miracles'
@@ -14,6 +14,7 @@ import { isSlowed, slowTurnsLeft } from '../statusEffects/slow'
 import type { BattleUnit } from '../units'
 import type { InfoLine } from './unitInfo'
 import { faeStatusLines } from '../../uniqueHeroes/combat/talents/talentText'
+import { guardStatusLines } from '../../uniqueHeroes/combat/guardText'
 
 /** One line for each effect on the unit right now, saying what it does and how many turns it has left. */
 export const statusEffectLines = (unit: BattleUnit): InfoLine[] => {
@@ -25,6 +26,8 @@ export const statusEffectLines = (unit: BattleUnit): InfoLine[] => {
   if (hasDetermination(unit)) lines.push({ label: 'Determination', value: `steadier strike and aim, ${turnsLeft(determinationTurnsOf(unit))} left` })
   // Vairess's Fae talents: Fairydust on an enemy, her Sparkleshield and Fae trick (see uniqueHeroes/combat/talents/).
   lines.push(...faeStatusLines(unit))
+  // Penelope's Bodyguard: a chain mark on her and on the ally she guards (see uniqueHeroes/combat/guardText.ts).
+  lines.push(...guardStatusLines(unit))
   return lines
 }
 

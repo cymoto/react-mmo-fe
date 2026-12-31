@@ -39,6 +39,7 @@ import { attackDamage, rollDamage } from '../attacks/combat'
 import { distance } from '../grid'
 import { withDamageTaken, withHealing } from '../hitPoints'
 import { faeTrickSaves, lineForHit, slipAwayLine } from '../../uniqueHeroes/combat/talents/faeStatuses'
+import { hitTakerOf, takesTheHitLine } from '../../uniqueHeroes/combat/guardLinks'
 import type { BattleUnit } from '../units'
 
 export type EnemyAbility =
@@ -84,7 +85,10 @@ export const drainLife = (battle: Battle, unitId: string): Battle => {
   const amount = drainer.ability.amount
   let result = battle
   let totalDrained = 0
-  for (const hero of drainTargets(battle, drainer)) {
+  for (const meant of drainTargets(battle, drainer)) {
+    // Penelope takes the drain meant for the ally she guards (see uniqueHeroes/combat/guardLinks.ts).
+    const hero = hitTakerOf(result, meant)
+    if (hero.id !== meant.id) result = addLog(result, takesTheHitLine(hero, meant))
     // A Barrier on the hero takes some off (see barrier.ts), and nobody loses more HP than they have.
     const blocked = Math.min(blockDamage(hero, amount), hero.hp)
     // Vairess's Fae trick dodges a drain that would kill her: nothing is drained from her.
@@ -106,7 +110,10 @@ export const blast = (battle: Battle, unitId: string, dice: SeededDice, halved: 
   let result = addLog(replaceUnit(battle, { ...blaster, hp: 0 }), `${blaster.name} blows up!`)
   // Everyone else close enough, on either side, in the order they're listed. Each gets their own damage roll.
   const caught = battle.units.filter((unit) => unit.id !== blaster.id && unit.hp > 0 && distance(blaster.tile, unit.tile) <= radius)
-  for (const unit of caught) {
+  for (const meant of caught) {
+    // Penelope takes the share meant for the ally she guards, on top of her own (see uniqueHeroes/combat/guardLinks.ts).
+    const unit = hitTakerOf(result, meant)
+    if (unit.id !== meant.id) result = addLog(result, takesTheHitLine(unit, meant))
     const damage = blastDamage(blaster, unit, dice, halved)
     result = addLog(replaceUnit(result, withDamageTaken(unit, damage)), lineForHit(unit, damage, `The blast hits ${unit.name} for ${damage}.`))
   }

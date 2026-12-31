@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { makeTestUnit } from '../../battle/tests/testUnit'
-import { attackRowFor } from '../attackRows'
+import { attackRowFor, GUARD_ROW, standingRowFor } from '../attackRows'
 import { rowsOf, type SpriteLayout } from '../spriteSheets'
 import type { GearId } from '../../gear/gear'
 import layoutFile from '../../../public/art/sprites/layout.json'
@@ -60,5 +60,31 @@ describe('attack rows with the real sprite layout', () => {
     }
     const dragon = makeTestUnit({ side: 'enemy', kind: 'dragon' })
     expect(rowsOf(layout, 'enemies', 'dragon')).toContain(attackRowFor(dragon, 'breathes fire', realRows))
+  })
+})
+
+// Penelope's Bodyguard pose: she stands in it on the board while she guards someone, and plays it on
+// the fight card when she leaps in front of the ally to take the hit.
+describe('the Bodyguard row', () => {
+  const penelope = makeTestUnit({ uniqueHeroId: 'penelope' })
+
+  it('her smash plays her battle sheet’s smash row, a row that sheet has', () => {
+    expect(attackRowFor(penelope, 'attacks', {})).toBe('smash')
+    expect(rowsOf(layout, 'unique', 'penelope-battle')).toContain('smash')
+  })
+
+  it('her battle sheet has it', () => {
+    expect(rowsOf(layout, 'unique', 'penelope-battle')).toContain(GUARD_ROW)
+  })
+
+  it('she stands in it on the board while she guards someone, and walks or idles otherwise', () => {
+    expect(standingRowFor({ ...penelope, guarding: 'ally' }, false)).toBe(GUARD_ROW)
+    expect(standingRowFor(penelope, false)).toBe('idle')
+    expect(standingRowFor(penelope, true)).toBe('walk')
+    expect(standingRowFor({ ...penelope, guarding: 'ally' }, true)).toBe('walk')
+  })
+
+  it('the ally she guards stands as usual', () => {
+    expect(standingRowFor(makeTestUnit({ guardedBy: 'pen' }), false)).toBe('idle')
   })
 })
