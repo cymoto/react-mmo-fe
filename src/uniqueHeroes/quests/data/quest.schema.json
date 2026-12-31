@@ -1,0 +1,198 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "A unique hero's quest",
+  "description": "One quest of a unique hero's chain. The file's name is the quest's id (noelani-1.json is the quest noelani-1). See ../README.md for copy-paste examples. The game reads this file with this schema too (questFiles.ts), so a mistake here fails `npm test` with the file and the place named.",
+  "type": "object",
+  "required": ["heroId", "step", "name", "blurb", "place", "reward", "challengeRating", "seed", "start", "scenes"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "description": "Points editors like VS Code at this file, so they autocomplete and flag mistakes. Always \"./quest.schema.json\".",
+      "type": "string"
+    },
+    "note": {
+      "description": "Notes for writers (what the story is about, which numbers are guesses). Never shown in the game.",
+      "type": "string"
+    },
+    "heroId": {
+      "description": "Whose quest it is: a unique hero's id from src/config/uniqueHeroes.ts, like \"noelani\". They go along, and you control them in its battles.",
+      "type": "string"
+    },
+    "step": {
+      "description": "Where it comes in the hero's chain: 1 for their first quest, 2 for the next, and so on, with no gaps. They join you after the last one.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "name": { "description": "Its name on the Quest board and at the top of the quest, like \"the blue-haired gunslinger\".", "type": "string" },
+    "blurb": { "description": "A line or two for the Quest board, saying what it's about.", "type": "string" },
+    "place": { "description": "A town or place, for the Quest board.", "type": "string" },
+    "reward": { "$ref": "#/definitions/reward" },
+    "challengeRating": {
+      "description": "How tough its battles' enemies are, unless a battle says otherwise (see src/battle/challengeRating.ts).",
+      "type": "number",
+      "minimum": 0
+    },
+    "seed": {
+      "description": "The quest's own dice seed (any whole number): the same seed gives the same battle maps every time it's played.",
+      "type": "integer"
+    },
+    "cast": {
+      "description": "Everyone else who talks (besides narrator, you and the unique heroes), by the key their lines use, like \"innkeeper\".",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/castMember" }
+    },
+    "start": { "description": "The id of the first scene.", "type": "string" },
+    "scenes": {
+      "description": "Every scene, by its id (short words with dashes, like \"camp-fight\"). Each is a dialogue, an event or a battle.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/scene" }
+    }
+  },
+  "definitions": {
+    "reward": {
+      "description": "Paid when the quest is won.",
+      "type": "object",
+      "required": ["copper", "experience"],
+      "additionalProperties": false,
+      "properties": {
+        "copper": { "description": "Copper paid.", "type": "number", "minimum": 0 },
+        "experience": { "description": "Experience for each party member (the unique hero too).", "type": "number", "minimum": 0 }
+      }
+    },
+    "castMember": {
+      "description": "Someone who talks: a unique hero ({ \"uniqueHero\": \"noelani\" }) or anyone else ({ \"name\": \"Sable Jack\", \"portrait\": null }).",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["uniqueHero"],
+          "additionalProperties": false,
+          "properties": {
+            "uniqueHero": { "description": "A unique hero's id: their name and portrait come from src/config/uniqueHeroes.ts.", "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["name", "portrait"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "description": "Their name, shown over their words.", "type": "string" },
+            "portrait": {
+              "description": "A 96 x 144 picture under public/, like \"/art/portraits/custom/jack.png\", or null for none (then only their name shows).",
+              "type": ["string", "null"]
+            }
+          }
+        }
+      ]
+    },
+    "line": {
+      "description": "One line of dialogue. {you} in the text becomes your own character's name.",
+      "type": "object",
+      "required": ["speaker", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "speaker": {
+          "description": "Who says it: \"narrator\" (no name, no portrait), \"you\" (your own character), a unique hero's id like \"noelani\", or a key in the quest's cast.",
+          "type": "string"
+        },
+        "side": { "description": "Where their portrait stands. Left out: the left.", "enum": ["left", "right"] },
+        "text": { "description": "The words.", "type": "string" }
+      }
+    },
+    "effects": {
+      "description": "What a choice changes, besides where the story goes. Every part is optional.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hp": {
+          "description": "HP added to every party member still standing (below 0 takes HP away). Nobody goes below 1 or above their most HP from a choice.",
+          "type": "number"
+        },
+        "rewardCopper": { "description": "Copper added to the quest's reward (below 0 takes some away).", "type": "number" }
+      }
+    },
+    "choice": {
+      "description": "One button at the end of a dialogue or event scene.",
+      "type": "object",
+      "required": ["label", "next"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "description": "The button's words, like \"Sneak in through the canyon\".", "type": "string" },
+        "next": { "description": "The scene it leads to, or null to win the quest right there.", "type": ["string", "null"] },
+        "effects": { "$ref": "#/definitions/effects" },
+        "result": {
+          "description": "Lines that tell what happened, shown at the top of the next scene.",
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "choices": {
+      "description": "The buttons at the end of the scene: each leads to its own scene. With choices, next isn't used.",
+      "type": "array",
+      "items": { "$ref": "#/definitions/choice" }
+    },
+    "next": {
+      "description": "Where the story goes after this scene when it has no choices. null (or left out) wins the quest.",
+      "type": ["string", "null"]
+    },
+    "dialogueScene": {
+      "description": "JRPG-style talk: portraits and a text box, clicked through line by line.",
+      "type": "object",
+      "required": ["kind", "lines"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "const": "dialogue" },
+        "note": { "description": "Notes for writers. Never shown in the game.", "type": "string" },
+        "lines": { "type": "array", "items": { "$ref": "#/definitions/line" } },
+        "choices": { "$ref": "#/definitions/choices" },
+        "next": { "$ref": "#/definitions/next" }
+      }
+    },
+    "eventScene": {
+      "description": "A story card, like a usual quest's event: a title, a few paragraphs and maybe a picture.",
+      "type": "object",
+      "required": ["kind", "title", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "const": "event" },
+        "note": { "description": "Notes for writers. Never shown in the game.", "type": "string" },
+        "title": { "description": "The card's title.", "type": "string" },
+        "text": { "description": "The paragraphs of the story.", "type": "array", "items": { "type": "string" } },
+        "image": { "description": "A picture's name from public/art/events/, without .png, like \"rockslide\".", "type": "string" },
+        "choices": { "$ref": "#/definitions/choices" },
+        "next": { "$ref": "#/definitions/next" }
+      }
+    },
+    "enemy": {
+      "description": "One enemy in a set battle.",
+      "type": "object",
+      "required": ["kind"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "description": "An enemy kind from src/config/enemies.ts, like \"bandit\", \"bandit_archer\", \"bandit_brute\" or \"bandit_musketeer\".", "type": "string" },
+        "name": { "description": "A name of its own, like \"Sable Jack\". Left out: the kind's usual name.", "type": "string" },
+        "hpPercent": { "description": "Its HP up or down by this percent: 100 is double, -20 is a fifth less.", "type": "number" },
+        "attackPercent": { "description": "Its attack up or down by this percent.", "type": "number" }
+      }
+    },
+    "battleScene": {
+      "description": "A set battle on the grid. Win it and the story goes on to next; lose it and the quest fails.",
+      "type": "object",
+      "required": ["kind", "foe", "enemies", "next"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "const": "battle" },
+        "note": { "description": "Notes for writers. Never shown in the game.", "type": "string" },
+        "foe": { "description": "Who you fight, for the battle's title and \"You beat ...!\", like \"the Rattlesnake Gang\".", "type": "string" },
+        "enemies": { "description": "The enemies, in the order they stand.", "type": "array", "items": { "$ref": "#/definitions/enemy" } },
+        "challengeRating": { "description": "How tough they are. Left out: the quest's challengeRating.", "type": "number", "minimum": 0 },
+        "ambush": { "description": "true if the enemies move first.", "type": "boolean" },
+        "next": { "description": "Where the story goes after a win, or null to win the quest.", "type": ["string", "null"] }
+      }
+    },
+    "scene": {
+      "description": "A scene: \"kind\" is \"dialogue\", \"event\" or \"battle\".",
+      "oneOf": [{ "$ref": "#/definitions/dialogueScene" }, { "$ref": "#/definitions/eventScene" }, { "$ref": "#/definitions/battleScene" }]
+    }
+  }
+}

@@ -47,7 +47,7 @@ export interface DashSkill {
 /**
  * One unique hero as written in UNIQUE_HERO_DATA below. Their id is their key there (like
  * `noelani`), so it isn't written again inside. Their quests aren't listed here either: each quest
- * is its own file in src/uniqueHeroes/quests/data/, saying whose quest it is and which step of
+ * is its own JSON file in src/uniqueHeroes/quests/data/, saying whose quest it is and which step of
  * their chain (see the README there).
  */
 export interface UniqueHeroData {

@@ -1,19 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { createNewGame } from '../../../core/gameState'
 import { withProgress } from '../../uniqueHeroes'
-import { nextQuestFor, questChainIds, questChainOf, questIdFromPath, questsFromFiles, UNIQUE_QUESTS, uniqueQuestsOnOffer } from '../questBook'
-import type { UniqueQuestData } from '../questTypes'
+import { nextQuestFor, questChainIds, questChainOf, UNIQUE_QUESTS, uniqueQuestsOnOffer } from '../questBook'
 import { TEST_QUEST } from './testUniqueQuest'
 
-/** The test quest as a quest file holds it (a file has no id: its name is the id). */
-const TEST_DATA: UniqueQuestData = { ...TEST_QUEST }
-
 describe('the quest files', () => {
-  it('name each quest: the file’s name is its id', () => {
-    expect(questIdFromPath('./data/noelani-1.ts')).toBe('noelani-1')
-    expect(questsFromFiles({ './data/noelani-7.ts': TEST_DATA })).toEqual({ 'noelani-7': { ...TEST_DATA, id: 'noelani-7' } })
-  })
-
   it('are all in the book by themselves, Noelani’s first one among them', () => {
     expect(UNIQUE_QUESTS['noelani-1']?.heroId).toBe('noelani')
     expect(UNIQUE_QUESTS['noelani-1']?.step).toBe(1)

@@ -15,7 +15,9 @@
  * A dialogue or event scene either goes straight on to `next`, or ends with `choices`: each choice
  * leads to its own scene (that's how the story branches), and can change the party's HP or the reward.
  *
- * Everything here is plain data (no functions inside), so a quest is easy to read and change.
+ * Every quest is written as a JSON file in data/ (see README.md beside this file), checked against
+ * data/quest.schema.json when it's read (questFiles.ts). These types and that schema describe the
+ * same shapes (tests/questFiles.test.ts keeps them in step), so a field added here goes there too.
  */
 import type { UniqueHeroId } from '../../config/uniqueHeroes'
 import type { QuestReward } from '../../quests/questBoard'
@@ -72,8 +74,14 @@ export interface SceneChoice {
   result?: string[]
 }
 
+/** What every scene may have: a note for writers. */
+interface SceneNote {
+  /** Notes for writers, like which numbers are guesses. Never shown in the game. */
+  note?: string
+}
+
 /** The parts every talking scene has: either `choices`, or `next` (null or left out wins the quest). */
-interface SceneFlow {
+interface SceneFlow extends SceneNote {
   /** The choices at the end. With choices, `next` isn't used. */
   choices?: SceneChoice[]
   /** Where the story goes after this scene when there are no choices. Null or left out: the quest is won. */
@@ -108,7 +116,7 @@ export interface SetEnemy {
 }
 
 /** A set battle on the grid. The map is the same every time the quest is played (it's rolled from the quest's own seed). */
-export interface BattleScene {
+export interface BattleScene extends SceneNote {
   kind: 'battle'
   /** Who you fight, for the battle's title and the lines after it, like "the Rattlesnake Gang". */
   foe: string
@@ -125,10 +133,12 @@ export interface BattleScene {
 export type Scene = DialogueScene | EventScene | BattleScene
 
 /**
- * One quest of a unique hero's chain, as written in its own file in data/ (see README.md).
+ * One quest of a unique hero's chain, as written in its own JSON file in data/ (see README.md).
  * The file's name is the quest's id, so the file holds everything but the id.
  */
 export interface UniqueQuestData {
+  /** Notes for writers: what the story is about, which numbers are guesses. Never shown in the game. */
+  note?: string
   /** The unique hero whose quest it is. They go along, and you control them in its battles. */
   heroId: UniqueHeroId
   /**

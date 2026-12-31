@@ -1,7 +1,8 @@
 /**
- * Runs the quest data check (questCheck.ts) over every real quest file in data/, so a typo in the
- * story shows up here, by `npm test`, instead of in the game. Each mistake is one line naming the
- * quest and the scene, like:
+ * Checks every real quest file in data/, so a typo in the story shows up here, by `npm test`,
+ * instead of in the game. First each file's shape (questFiles.ts, against data/quest.schema.json):
+ *   Quest file "noelani-1.json", at scenes.inn.lines[2]: it needs "speaker".
+ * then the story itself (the data check, questCheck.ts), one line naming the quest and the scene:
  *   Quest "noelani-1", scene "climb": it leads to "fihgt", which isn’t one of the quest’s scenes.
  *
  * The test lists the real files for what may be named: event pictures in public/art/events/,
@@ -11,7 +12,7 @@ import { describe, expect, it } from 'vitest'
 import { UNIQUE_HERO_IDS } from '../../../config/uniqueHeroes'
 import { isEnemyKind } from '../../../config/enemies'
 import { bookProblems, type KnownNames } from '../questCheck'
-import { UNIQUE_QUESTS } from '../questBook'
+import { QUEST_FILE_PROBLEMS, UNIQUE_QUESTS } from '../questBook'
 
 /**
  * Every picture under public/ as a site path, like "/art/events/rockslide.png".
@@ -27,6 +28,10 @@ const KNOWN: KnownNames = {
 }
 
 describe('every unique hero’s quest data', () => {
+  it('has every file in the right shape (each line below names the file and the place in it to fix)', () => {
+    expect(QUEST_FILE_PROBLEMS).toEqual([])
+  })
+
   it('has no mistakes (each line below names the quest and scene to fix)', () => {
     // toEqual([]) prints every problem's message if there are any.
     expect(bookProblems(UNIQUE_QUESTS, KNOWN)).toEqual([])

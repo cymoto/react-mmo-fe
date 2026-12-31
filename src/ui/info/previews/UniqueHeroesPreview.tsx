@@ -4,6 +4,7 @@
  * - her battle sprite playing every animation row, her round portrait, and her dialogue portrait
  *   standing on the left and on the right (mirrored there, as in a story scene),
  * - her stats, her gear at every level with its upgrade price, and her abilities in plain words,
+ * - any quest file left out of the game for being the wrong shape, and why (see uniqueHeroes/quests/questFiles.ts),
  * - a playable dialogue preview: pick any quest of her chain (every file in uniqueHeroes/quests/data/)
  *   and any scene of it, and it plays in the real dialogue box.
  *   Picking a choice follows the story to the next scene; a battle or an event shows as a one-line
@@ -18,6 +19,7 @@ import type { GameState } from '../../../core/gameState'
 import { formatMoney } from '../../../economy/money'
 import { maxHp, STAT_INFO, STAT_NAMES } from '../../../heroes/stats'
 import { uniqueHeroLayers } from '../../../sprites/unitSprites'
+import { QUEST_FILE_PROBLEMS } from '../../../uniqueHeroes/quests/questBook'
 import type { Scene, SceneId, UniqueQuest } from '../../../uniqueHeroes/quests/questTypes'
 import { newUniqueAdventurer } from '../../../uniqueHeroes/uniqueHeroes'
 import { SPRITE_LAYOUT } from '../../art/sprites'
@@ -47,10 +49,26 @@ export const UniqueHeroesPreview = () => {
   return (
     <div className="unique-preview" data-testid="unique-hero-preview">
       <HeroPicker current={heroId} onPick={setHeroId} />
+      <QuestFileProblems problems={QUEST_FILE_PROBLEMS} />
       {/* key: a new hero is a new page, so the dialogue preview starts again. */}
       <HeroLooks key={`looks-${heroId}`} heroId={heroId} />
       <HeroNumbers heroId={heroId} />
       <DialoguePreview key={`talk-${heroId}`} heroId={heroId} />
+    </div>
+  )
+}
+
+/** The quest files left out of the game for being the wrong shape, one line each saying where and why (nothing when there are none). */
+const QuestFileProblems = ({ problems }: { problems: readonly string[] }) => {
+  if (problems.length === 0) return null
+  return (
+    <div className="shop-card anim-card" role="alert">
+      <h4>Quest files left out (fix these and save)</h4>
+      <div className="story-outcome">
+        {problems.map((problem, index) => (
+          <p key={index}>{problem}</p>
+        ))}
+      </div>
     </div>
   )
 }
