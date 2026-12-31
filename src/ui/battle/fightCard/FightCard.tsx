@@ -8,7 +8,7 @@
  *   parry (the enemy turn waits for the answer): one arrow per jump, and the
  *   attacker jumps in again for each arrow (ParryCard), or
  * - each one affected shows what happened ("-5", "Dodged", "+8"), then it closes (SceneCard).
- * A hero swinging a great hammer doesn't hop: it leans back for a long windup,
+ * A hero swinging a great hammer (or Penelope's spiked club) doesn't hop: it leans back for a long windup,
  * holds, then smashes down and the card shakes (hammerSmash.ts, useHammerSmash.ts).
  *
  * Both are built on the stage in FightStage.tsx, and so are the other

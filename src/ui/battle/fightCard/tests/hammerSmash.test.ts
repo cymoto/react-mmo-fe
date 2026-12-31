@@ -27,6 +27,13 @@ describe('playsSmash', () => {
     expect(playsSmash(troopUnit('pirate', 1, 'troop-pirate-1', { x: 0, y: 0 }), 'attacks')).toBe(true)
   })
 
+  it('is true for Penelope’s spiked club, which smashes like the great hammer (n: a bigger, slower windup)', () => {
+    const penelope = testUnit({ uniqueHeroId: 'penelope', weapon: null })
+    expect(playsSmash(penelope, 'attacks')).toBe(true)
+    expect(playsSmash(penelope, 'casts Heal')).toBe(false)
+    expect(playsSmash(testUnit({ uniqueHeroId: 'vairess', weapon: null }), 'attacks')).toBe(false)
+  })
+
   it('counts a troop or bandit carrying a great hammer in its outfit', () => {
     const bandit = testEnemy({ kind: 'bandit', outfit: { armor: 'leather-armor', weapon: 'great-hammer' } })
     expect(playsSmash(bandit, 'attacks')).toBe(true)

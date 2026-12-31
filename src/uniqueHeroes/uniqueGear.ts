@@ -12,6 +12,8 @@
  * - fists (Vairess's Fae gauntlets): add `attackBonus` (n: +6) to the stat they hit with
  *   (`attackStat`, n: Agility), reach the next tile (she lunges there first, see
  *   combat/lunge.ts) and use no ammo.
+ * - a spiked club (Penelope's): adds `attackBonus` (n: +14) to Strength, reaches the next tile,
+ *   uses no ammo, can't parry, and heals her `healShare` (n: 10%) of every hit (see combat/clubHeal.ts).
  * - The gear has levels 1 to 5 (`gearLevels`). Each level adds attack and defense; the
  *   numbers in the config are the totals at that level, not added on top of the last one.
  *
@@ -63,9 +65,10 @@ export const twinPistolsAttack = (hero: UniqueHeroConfig): number => {
   return hero.pistols ? Math.round(WEAPONS.musket.bonus.attack * hero.pistols.musketDamageTimes) : 0
 }
 
-/** The unique weapon's own attack at level 1, whichever kind it is: the pistols' (9) or the fists' bonus (+6). */
+/** The unique weapon's own attack at level 1, whichever kind it is: the pistols' (9), the fists' bonus (+6) or the club's (+14). */
 export const uniqueWeaponAttack = (hero: UniqueHeroConfig): number => {
   if (hero.fists) return hero.fists.attackBonus
+  if (hero.club) return hero.club.attackBonus
   return twinPistolsAttack(hero)
 }
 
@@ -75,9 +78,10 @@ export const uniqueGearAttack = (adventurer: Adventurer): number => {
   return hero ? uniqueWeaponAttack(hero) + currentLevel(hero, adventurer).attack : 0
 }
 
-/** The stat the unique weapon hits with: the fists' (n: Agility for Vairess), or null to use the usual one (Strength). */
+/** The stat the unique weapon hits with: the fists' (n: Agility for Vairess) or the club's (n: Strength), or null to use the usual one (Strength). */
 export const uniqueAttackStat = (adventurer: Adventurer): StatName | null => {
-  return uniqueHeroOf(adventurer)?.fists?.attackStat ?? null
+  const hero = uniqueHeroOf(adventurer)
+  return hero?.fists?.attackStat ?? hero?.club?.attackStat ?? null
 }
 
 /** A unique hero's HP is the usual formula times their `hpTimes` (1 if left out), rounded; anyone else's stays as it is. */
@@ -102,14 +106,14 @@ export const uniqueWeaponRules = (adventurer: Adventurer): Pick<WeaponRules, 'ra
   const hero = uniqueHeroOf(adventurer)
   if (!hero) return null
   const { pistols } = hero
-  // Fists (or a hero with no weapon in their kit) hit the next tile and use nothing up.
+  // Fists, a club (or a hero with no weapon in their kit) hit the next tile and use nothing up.
   if (!pistols) return { range: 1, minRange: 1, ammo: null }
   return { range: pistols.range, minRange: 1, ammo: { kind: 'gunpowder', perAttack: pistols.gunpowderPerShot } }
 }
 
-/** The unique weapon's name, whichever kind it is: "Twin pistols" or "Fae gauntlets" (the outfit's name for a kit with neither). */
+/** The unique weapon's name, whichever kind it is: "Twin pistols", "Fae gauntlets" or "Spiked club" (the outfit's name for a kit with none). */
 export const uniqueWeaponName = (hero: UniqueHeroConfig): string => {
-  return hero.pistols?.name ?? hero.fists?.name ?? hero.outfitName
+  return hero.pistols?.name ?? hero.fists?.name ?? hero.club?.name ?? hero.outfitName
 }
 
 /** The next upgrade: the level it reaches and its price in copper. */
@@ -136,7 +140,8 @@ export interface UniqueGearLine {
 /**
  * The unique hero's weapon and outfit as the Barracks and hero cards show them, like
  * "Twin pistols (level 2)" and "Attack +10, range 5, 2 shots a turn, uses gunpowder", or
- * "Fae gauntlets (level 2)" and "Attack +8 (with Agility), lunges up to 3 tiles, then punches".
+ * "Fae gauntlets (level 2)" and "Attack +8 (with Agility), lunges up to 3 tiles, then punches", or
+ * "Spiked club (level 2)" and "Attack +16 (with Strength), heals her 10% of the damage it deals, can't parry".
  * Null for an ordinary adventurer.
  */
 export const uniqueGearLines = (adventurer: Adventurer): { weapon: UniqueGearLine; armor: UniqueGearLine } | null => {
@@ -149,13 +154,19 @@ export const uniqueGearLines = (adventurer: Adventurer): { weapon: UniqueGearLin
   }
 }
 
-/** The weapon's line, for whichever kind of weapon the hero's kit has (pistols or fists). */
+/** The weapon's line, for whichever kind of weapon the hero's kit has (pistols, fists or a club). */
 const weaponLine = (hero: UniqueHeroConfig, adventurer: Adventurer, level: string): UniqueGearLine => {
   const attack = `Attack +${uniqueGearAttack(adventurer)}`
-  const { pistols, fists } = hero
+  const { pistols, fists, club } = hero
   if (pistols) return { name: `${pistols.name} ${level}`, detail: `${attack}, range ${pistols.range}, ${pistols.shotsPerTurn} shots a turn, uses gunpowder` }
   if (fists) return { name: `${fists.name} ${level}`, detail: `${attack} (with ${capitalized(fists.attackStat)}), lunges up to ${fists.lungeTiles} tiles, then punches` }
+  if (club) return { name: `${club.name} ${level}`, detail: `${attack} (with ${capitalized(club.attackStat)}), heals her ${percent(club.healShare)} of the damage it deals, can’t parry` }
   return { name: `${hero.outfitName} ${level}`, detail: attack }
+}
+
+/** A share as a whole percent, like 0.1 -> "10%". */
+const percent = (share: number): string => {
+  return `${Math.round(share * 100)}%`
 }
 
 /** A stat's name with a capital first letter, like "Agility". */

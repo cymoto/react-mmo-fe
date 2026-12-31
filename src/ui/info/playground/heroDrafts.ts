@@ -85,7 +85,7 @@ export const withHeroRemoved = (setup: PlaygroundSetup, index: number): Playgrou
 /**
  * A picked hero for the list: their name and weapon, like "Hero 1 (Musket)", or just the name with no weapon.
  * A unique hero shows their own weapon and gear level instead, like "Noelani (Twin pistols, gear level 2)"
- * or "Vairess (Fae gauntlets, gear level 1)".
+ * or "Vairess (Fae gauntlets, gear level 1)" or "Penelope (Spiked club, gear level 1)".
  */
 export const heroLabel = (hero: Adventurer): string => {
   const unique = uniqueHeroOf(hero)

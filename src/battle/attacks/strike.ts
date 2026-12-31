@@ -7,7 +7,8 @@
  * 1. Roll for a dodge, then roll the damage (see combat.ts).
  * 2. A Barrier on the target takes some off (see barrier.ts).
  * 3. Take off the HP, write it in the log, and see if the target fell.
- * 4. A special enemy's ability may add to the hit (see onHit.ts).
+ * 4. A special enemy's ability may add to the hit (see onHit.ts), and Penelope's spiked club
+ *    heals her a share of it (see uniqueHeroes/combat/clubHeal.ts).
  * 5. Add a fight scene for the screen to play (see scenes.ts).
  * First of all, the attacker turns toward the target (see board/facing.ts).
  */
@@ -22,6 +23,7 @@ import type { BattleUnit } from '../units'
 import { turnToward } from '../board/facing'
 import { faeTrickSaves, slipAwayLine, slippedAway } from '../../uniqueHeroes/combat/talents/faeStatuses'
 import { dustMissLine } from '../../uniqueHeroes/combat/talents/talentText'
+import { clubHeal } from '../../uniqueHeroes/combat/clubHeal'
 
 /** Ways to change a strike. Each one left out takes its usual value. */
 export interface StrikeOptions {
@@ -78,5 +80,7 @@ const landHit = (battle: Battle, attacker: BattleUnit, target: BattleUnit, damag
   const hurt = withDamageTaken(target, damage)
   const logged = addLog(replaceUnit(battle, hurt), `${attacker.name} hits ${target.name} for ${damage}.`)
   // A special enemy's ability may add to the hit (a boulder's splash, a siphon, a chill).
-  return onHit(afterHurt(logged, hurt), attacker, hurt, damage)
+  const added = onHit(afterHurt(logged, hurt), attacker, hurt, damage)
+  // Penelope's spiked club heals her a share of every hit that lands (nothing for anyone else).
+  return clubHeal(added, attacker.id, damage)
 }

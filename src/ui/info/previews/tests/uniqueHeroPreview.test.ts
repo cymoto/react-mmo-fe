@@ -16,7 +16,7 @@ import {
   sceneCardLine,
   startPreview,
 } from '../uniqueHeroPreview'
-import { NOELANI_PISTOLS, NOELANI_DASH, VAIRESS_FISTS } from '../../../../uniqueHeroes/tests/heroKits'
+import { NOELANI_PISTOLS, NOELANI_DASH, PENELOPE_CLUB, VAIRESS_FISTS } from '../../../../uniqueHeroes/tests/heroKits'
 import { FAE_TALENTS } from '../../../../config/faeTalents'
 
 const FIGHT: BattleScene = { kind: 'battle', foe: 'the gang', enemies: [{ kind: 'bandit' }, { kind: 'bandit', name: 'Big Bob' }], next: 'end' }
@@ -122,6 +122,18 @@ describe('the unique hero’s gear and abilities for the preview', () => {
     expect(pistolLine).toContain('gunpowder')
     expect(dashLine).toContain(`${dash.maxTiles} tiles`)
     expect(dashLine.toLowerCase()).toContain(`once every ${dash.cooldownTurns} turns`)
+  })
+
+  it('tells Penelope’s club, her slow walk and Bodyguard in plain words from the config', () => {
+    const [clubLine, moveLine, guardLine, ...rest] = abilityLines('penelope')
+    expect(clubLine).toContain(PENELOPE_CLUB.name)
+    expect(clubLine).toContain(`+${PENELOPE_CLUB.attackBonus}`)
+    expect(clubLine).toContain('Strength')
+    expect(clubLine).toContain('10%')
+    expect(clubLine).toContain('can’t parry')
+    expect(moveLine).toContain('1 tile less')
+    expect(guardLine).toContain('Bodyguard')
+    expect(rest).toEqual([])
   })
 
   it('tells Vairess’s punch, flying and Fae talents in plain words from the config', () => {

@@ -3,9 +3,10 @@ import { WEAPONS } from '../../config/weapons'
 import { unitFromAdventurer } from '../../battle/party/adventurerUnit'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 import { UNIQUE_HEROES } from '../../config/uniqueHeroes'
-import { fistAttack, pistolAttack } from '../heroUnit'
+import { clubAttack, fistAttack, pistolAttack } from '../heroUnit'
 import { newUniqueAdventurer } from '../uniqueHeroes'
-import { NOELANI_PISTOLS, VAIRESS_FISTS } from './heroKits'
+import { NOELANI_PISTOLS, PENELOPE_CLUB, VAIRESS_FISTS } from './heroKits'
+import { moveRangeFor } from '../../battle/units'
 
 const tile = { x: 0, y: 0 }
 
@@ -70,5 +71,34 @@ describe('Vairess’s battle unit (fists, flying and Fae talents)', () => {
     const noelani = unitFromAdventurer(newUniqueAdventurer('noelani'), 20, {}, tile)
     expect(noelani.flies).toBeUndefined()
     expect(noelani.talents).toBeUndefined()
+  })
+})
+
+describe('Penelope’s battle unit (her spiked club)', () => {
+  const penelope = newUniqueAdventurer('penelope')
+  const unit = unitFromAdventurer(penelope, 40, {}, tile)
+
+  it('smashes the next tile with Strength plus her club (n: +14), and uses no ammo', () => {
+    expect(unit).toMatchObject({ uniqueHeroId: 'penelope', weapon: null, attackRange: 1, minAttackRange: 1, ammo: null })
+    expect(unit.attack).toBe(penelope.stats.strength + PENELOPE_CLUB.attackBonus)
+    expect(clubAttack('penelope', penelope.stats)).toBe(unit.attack)
+  })
+
+  it('can’t parry and doesn’t counter attack (n)', () => {
+    expect(unit.canParry).toBe(false)
+    expect(unit.counterAttack).toBe(false)
+  })
+
+  it('moves 1 tile less than other heroes with her Agility (n: moveBonus -1)', () => {
+    expect(unit.moveRange).toBe(moveRangeFor(penelope.stats.agility) - 1)
+  })
+
+  it('never moves less than 1 tile, whatever the bonus', () => {
+    expect(unitFromAdventurer(penelope, 40, { agility: -10 }, tile).moveRange).toBeGreaterThanOrEqual(1)
+  })
+
+  it('leaves the other unique heroes’ move as it was', () => {
+    const noelani = newUniqueAdventurer('noelani')
+    expect(unitFromAdventurer(noelani, 20, {}, tile).moveRange).toBe(moveRangeFor(noelani.stats.agility))
   })
 })

@@ -23,7 +23,10 @@
  * Every number here is a first guess, easy to change.
  */
 
-/** The weapons that smash like this instead of hopping in (their gear ids). */
+/**
+ * The weapons that smash like this instead of hopping in (their gear ids). Penelope's spiked club
+ * (a unique hero's kit, not a gear id) smashes the same way, with these same beats.
+ */
 export const SMASH_WEAPONS: readonly string[] = ['great-hammer']
 
 /** How long each beat takes, in milliseconds at normal fight speed. */

@@ -12,6 +12,7 @@ import { priced } from './economy'
 import type { Stats } from '../heroes/stats'
 import type { HeroLook } from '../heroes/heroLook'
 import type { FaeTalentId } from './faeTalents'
+import type { StrikeDifficultyName } from './strikeGame'
 
 /** One level of a unique hero's gear: its price to reach this level, and what it gives. */
 export interface UniqueGearLevel {
@@ -77,6 +78,8 @@ export interface SpikedClub {
   attackStat: 'strength'
   /** The share of the damage that landed (after the enemy's defense) she heals, rounded down, at least 1 on a hit (n: 10%). */
   healShare: number
+  /** How hard its strike game is (n: the Great Hammer's, "hard to land, hits hard"; see STRIKE_DIFFICULTIES in strikeGame.ts). */
+  strikeDifficulty: StrikeDifficultyName
 }
 
 /**
@@ -213,7 +216,7 @@ const UNIQUE_HERO_DATA = {
     hpTimes: 1,
     moveBonus: -1,
     outfitName: 'Maid outfit',
-    club: { name: 'Spiked club', attackBonus: 14, attackStat: 'strength', healShare: 0.1 },
+    club: { name: 'Spiked club', attackBonus: 14, attackStat: 'strength', healShare: 0.1, strikeDifficulty: 'brutal' },
     bodyguard: { name: 'Bodyguard', chainColor: '#2dd4bf' },
     // Noelani's prices, +2 attack and +2 defense each level (n).
     gearLevels: [

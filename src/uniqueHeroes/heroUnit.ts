@@ -9,13 +9,18 @@
  *   pistol shot's attack.
  * - Fists (Vairess): she punches the next tile (after a lunge, see combat/lunge.ts) with Agility
  *   plus her gauntlets' bonus (n: +6). She can't parry, but she counter attacks in melee (n).
+ * - Spiked club (Penelope): she smashes the next tile with Strength plus her club's bonus (n: +14).
+ *   She can't parry and doesn't counter attack (n). Her hits heal her (see combat/clubHeal.ts), and
+ *   her strike game is the Great Hammer's (see strikeDifficultyOf in battle/minigames/strikeAttempt.ts).
  *
  * Either way the gear's upgrade level adds to the attack (see gearLevels in the config and
  * uniqueGear.ts). On top of the weapon, a kit can say she flies (`flies`, like a drake: over lakes
  * and mountains, see battle/board/flying.ts) and list her Fae talents (`talents`, copied onto her
- * unit so the talent rules in combat/talents/ can find them).
+ * unit so the talent rules in combat/talents/ can find them), and `moveBonus` changes how far she
+ * walks (n: Penelope -1, she's heavy; never below 1 tile).
  */
 import { UNIQUE_HEROES, type TwinPistols, type UniqueHeroId } from '../config/uniqueHeroes'
+import { moveRangeFor } from '../battle/units'
 import { uniqueGearAttack } from './uniqueGear'
 import { newUniqueAdventurer } from './uniqueHeroes'
 import type { BattleUnit } from '../battle/units'
@@ -38,10 +43,11 @@ export type UniqueHeroStance = Pick<
   | 'noDodge'
   | 'flies'
   | 'talents'
+  | 'moveRange'
 >
 
-/** The weapon part of a stance: everything but the marker, flying and talents. */
-type WeaponPart = Omit<UniqueHeroStance, 'uniqueHeroId' | 'flies' | 'talents'>
+/** The weapon part of a stance: everything but the marker, flying, talents and the move. */
+type WeaponPart = Omit<UniqueHeroStance, 'uniqueHeroId' | 'flies' | 'talents' | 'moveRange'>
 
 /** The adventurer to read the gear level from: the one given, or a fresh level 1 copy of the hero. */
 const geared = (heroId: UniqueHeroId, adventurer?: Adventurer): Adventurer => {
@@ -67,6 +73,25 @@ export const fistAttack = (heroId: UniqueHeroId, stats: Stats, adventurer?: Adve
   return stats[stat] + uniqueGearAttack(geared(heroId, adventurer))
 }
 
+/**
+ * One smash's attack for this unique hero with these fighting stats: the stat their club hits with
+ * (n: Strength), plus the club's bonus and the gear level's attack (see uniqueGear.ts).
+ * Pass no adventurer to get level 1.
+ */
+export const clubAttack = (heroId: UniqueHeroId, stats: Stats, adventurer?: Adventurer): number => {
+  const stat = UNIQUE_HEROES[heroId].club?.attackStat ?? 'strength'
+  return stats[stat] + uniqueGearAttack(geared(heroId, adventurer))
+}
+
+/** The fewest tiles a hero with a move bonus still walks, however low the bonus takes it. */
+const LEAST_MOVE = 1
+
+/** How far a hero with a `moveBonus` walks: the usual range for her Agility plus the bonus, at least LEAST_MOVE. */
+const movePart = (bonus: number | undefined, stats: Stats): Partial<UniqueHeroStance> => {
+  if (bonus === undefined) return {}
+  return { moveRange: Math.max(LEAST_MOVE, moveRangeFor(stats.agility) + bonus) }
+}
+
 /** A unique hero's own stance for battle (their weapon's numbers and their marker), or nothing for anyone else. */
 export const uniqueHeroStance = (adventurer: Adventurer, stats: Stats): Partial<UniqueHeroStance> => {
   const heroId = adventurer.uniqueHeroId
@@ -79,13 +104,15 @@ export const uniqueHeroStance = (adventurer: Adventurer, stats: Stats): Partial<
     ...(hero.flies ? { flies: true } : {}),
     // A copy, so a change to the unit's list never touches the config.
     ...(hero.talents ? { talents: [...hero.talents] } : {}),
+    ...movePart(hero.moveBonus, stats),
   }
 }
 
-/** The weapon numbers for whichever weapon the hero's kit has: fists or twin pistols (or nothing special). */
+/** The weapon numbers for whichever weapon the hero's kit has: fists, a club or twin pistols (or nothing special). */
 const weaponPart = (heroId: UniqueHeroId, adventurer: Adventurer, stats: Stats): Partial<WeaponPart> => {
-  const { fists, pistols } = UNIQUE_HEROES[heroId]
+  const { fists, pistols, club } = UNIQUE_HEROES[heroId]
   if (fists) return fistsPart(fistAttack(heroId, stats, adventurer))
+  if (club) return clubPart(clubAttack(heroId, stats, adventurer))
   if (pistols) return pistolsPart(pistols, pistolAttack(heroId, stats, adventurer))
   return {}
 }
@@ -118,6 +145,23 @@ const fistsPart = (attack: number): WeaponPart => {
     ammo: null,
     canParry: false,
     counterAttack: true,
+    cantMoveAndShoot: false,
+    arcs: false,
+    noDodge: false,
+  }
+}
+
+/** A spiked club: a smash at the next tile, no ammo; no parry and no counter attack (n). */
+const clubPart = (attack: number): WeaponPart => {
+  return {
+    // Her club isn't an armory item either.
+    weapon: null,
+    attack,
+    attackRange: 1,
+    minAttackRange: 1,
+    ammo: null,
+    canParry: false,
+    counterAttack: false,
     cantMoveAndShoot: false,
     arcs: false,
     noDodge: false,

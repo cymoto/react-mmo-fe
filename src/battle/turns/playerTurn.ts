@@ -41,7 +41,8 @@ import { counterAttack } from '../attacks/counterAttack'
 import { done, readyAdventurer } from './actingUnit'
 import { endTurnIfEveryoneActed } from './endTurn'
 import { facingOf, withFacingToward } from '../board/facing'
-import { hasFists, hasTwinPistols } from '../../uniqueHeroes/combat/uniqueHeroUnit'
+import { hasClub, hasFists, hasTwinPistols } from '../../uniqueHeroes/combat/uniqueHeroUnit'
+import { markedAttacked } from '../../uniqueHeroes/combat/oneAction'
 import { fireTwinPistols } from '../../uniqueHeroes/combat/twinPistols'
 import { punchAt } from '../../uniqueHeroes/combat/lunge'
 
@@ -103,7 +104,9 @@ export const attackUnit = (battle: Battle, unitId: string, targetId: string, dic
   // The adventurer turns toward the enemy first, so they face it even if the shot misses.
   const turned = withFacingToward(unit, target.tile)
   // Attacking ends the adventurer's go; the default captain's sword leaves him his pistol (see afterUsing).
-  const fired = replaceUnit(paySupplies(battle, turned, 'attack'), afterUsing(battle, turned, 'sword'))
+  const used = afterUsing(battle, turned, 'sword')
+  // Penelope's smash also writes down that she attacked, so Bodyguard can't follow it (n: guard or attack).
+  const fired = replaceUnit(paySupplies(battle, turned, 'attack'), hasClub(unit) ? markedAttacked(used) : used)
   const after = shot.missed ? missedShot(fired, unit, target, shot.tree === true) : strike(fired, unit.id, target.id, dice, { power })
   // An enemy with a counter attack hits back at a melee hit, if it's still standing (see counterAttack.ts).
   const countered = shot.missed ? after : counterAttack(after, unit.id, target.id, dice)

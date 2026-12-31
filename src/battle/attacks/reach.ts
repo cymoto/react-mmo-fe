@@ -12,7 +12,7 @@
  */
 import { distance, everyTile, hasLineOfSight, isWall, sameTile, type BattleMap, type Tile } from '../grid'
 import type { BattleUnit } from '../units'
-import { hasFists, hasTwinPistols } from '../../uniqueHeroes/combat/uniqueHeroUnit'
+import { hasClub, hasFists, hasTwinPistols } from '../../uniqueHeroes/combat/uniqueHeroUnit'
 import { twinPistolsCanHit } from '../../uniqueHeroes/combat/twinPistolsReach'
 import { hasActionLeft } from '../../uniqueHeroes/combat/oneAction'
 
@@ -29,6 +29,8 @@ export const canAttack = (unit: BattleUnit, target: BattleUnit, map: BattleMap):
   // Vairess punches once a turn, and not after a Fae talent (see src/uniqueHeroes/combat/oneAction.ts).
   // Her lunge reaches further than the next tile; that needs the whole battle (canPunch in lunge.ts).
   if (hasFists(unit) && !hasActionLeft(unit)) return false
+  // Penelope either smashes or uses Bodyguard each turn, never both (n: guard or attack).
+  if (hasClub(unit) && !hasActionLeft(unit)) return false
   if (unit.cantMoveAndShoot && hasWalked(unit)) return false
   // The default captain swings his sword once a turn (see boarding/captainTurn.ts).
   if (unit.splitTurn?.slashed) return false

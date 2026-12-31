@@ -9,10 +9,13 @@
  * Either one uses up her action until your next turn (newTurn.ts drops the record). heroTurn.ts sets
  * them: afterHeroAction(battle, unit, 'punch') or afterHeroAction(battle, unit, 'talent').
  *
+ * Penelope (n: "guard OR attack") has the same rule with her spiked club: a smash marks `attacked`
+ * (markedAttacked below, from attackUnit in playerTurn.ts), so Bodyguard can't follow it.
+ *
  * Only the types are imported here, so any battle file can ask without a loop of imports.
  * Pure: no React, no timers.
  */
-import type { BattleUnit } from '../../battle/units'
+import type { BattleUnit, SplitTurn } from '../../battle/units'
 
 /** True once the unit has punched (attacked) this turn. */
 export const hasAttackedThisTurn = (unit: BattleUnit): boolean => {
@@ -27,4 +30,12 @@ export const hasUsedTalentThisTurn = (unit: BattleUnit): boolean => {
 /** True while the unit's one action this turn is still free: no punch and no talent yet. */
 export const hasActionLeft = (unit: BattleUnit): boolean => {
   return !hasAttackedThisTurn(unit) && !hasUsedTalentThisTurn(unit)
+}
+
+/** A turn record with nothing done yet, for a unit that has none. */
+const NOTHING_DONE: SplitTurn = { shot: false, slashed: false, stepsUsed: 0 }
+
+/** The unit with its attack this turn written down (splitTurn.attacked), keeping the rest of its record. */
+export const markedAttacked = (unit: BattleUnit): BattleUnit => {
+  return { ...unit, splitTurn: { ...(unit.splitTurn ?? NOTHING_DONE), attacked: true } }
 }

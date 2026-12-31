@@ -18,7 +18,8 @@
  * Some weapons are harder to swing well (the great hammer): their strike
  * difficulty (STRIKE_DIFFICULTIES in the config) narrows the green and yellow
  * zones, which the rules judge with here, and the screen makes the marker
- * faster and jumpier (see src/ui/battle/minigames/strike/strikeSlider.ts).
+ * faster and jumpier (see src/ui/battle/minigames/strike/strikeSlider.ts). Penelope's spiked club
+ * isn't an armory weapon, so its difficulty comes from her kit (club.strikeDifficulty in src/config/uniqueHeroes.ts).
  */
 import {
   GREEN_HALF_WIDTH,
@@ -32,6 +33,7 @@ import {
 import { gearInfo, isGearId } from '../../gear/gear'
 import { needsAim } from './aimAttempt'
 import type { BattleUnit } from '../units'
+import { clubOf } from '../../uniqueHeroes/combat/uniqueHeroUnit'
 
 /** What the screen measured when the player stopped the marker. */
 export interface StrikeAttempt {
@@ -69,10 +71,13 @@ export interface StrikeZones {
 const NORMAL_ZONES: StrikeZones = { greenHalfWidth: GREEN_HALF_WIDTH, yellowHalfWidth: YELLOW_HALF_WIDTH }
 
 /**
- * How hard the unit's weapon is to swing well: its `strikeDifficulty` from the weapons config,
- * or 'normal' for bare hands, most weapons, and a unit whose weapon is missing or unknown (older saves).
+ * How hard the unit's weapon is to swing well: its `strikeDifficulty` from the weapons config
+ * (or Penelope's club's, from her kit), or 'normal' for bare hands, most weapons, and a unit whose
+ * weapon is missing or unknown (older saves).
  */
 export const strikeDifficultyOf = (unit: BattleUnit): StrikeDifficulty => {
+  const club = clubOf(unit)
+  if (club) return STRIKE_DIFFICULTIES[club.strikeDifficulty]
   const weapon = unit.weapon
   if (!weapon || !isGearId(weapon)) return STRIKE_DIFFICULTIES.normal
   return STRIKE_DIFFICULTIES[gearInfo(weapon).strikeDifficulty ?? 'normal']

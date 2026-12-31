@@ -128,3 +128,21 @@ describe('Vairess’s controls (fists and Fae talents)', () => {
     expect(ids(mainItems(battle, testUnit()))).toEqual(expect.arrayContaining(['spell', 'miracle']))
   })
 })
+
+describe('Penelope’s controls (her spiked club)', () => {
+  const penelope = testUnit({ id: 'penelope', name: 'Penelope', uniqueHeroId: 'penelope', tile: { x: 0, y: 0 }, attackRange: 1 })
+  const next = testEnemy({ id: 'next', tile: { x: 1, y: 0 } })
+  const penelopeBattle = testBattle([penelope, next])
+
+  it('has a plain Attack line for her smash, and keeps Spell and Miracle like any hero', () => {
+    const items = mainItems(penelopeBattle, penelope)
+    expect(items[0]).toMatchObject({ id: 'attack', label: 'Attack', enabled: true })
+    expect(ids(items)).toEqual(expect.arrayContaining(['spell', 'miracle']))
+    expect(ids(items)).not.toContain('pistol')
+  })
+
+  it('greys Attack out once her action this turn is used (Bodyguard, n: guard or attack)', () => {
+    const used = { ...penelope, splitTurn: { shot: false, slashed: false, stepsUsed: 0, attacked: true } }
+    expect(mainItems(testBattle([used, next]), used)[0]).toMatchObject({ label: 'Attack', enabled: false })
+  })
+})

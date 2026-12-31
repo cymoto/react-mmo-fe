@@ -17,6 +17,7 @@ import type { BattleUnit } from '../../../battle/units'
 import { SMASH_POSE, SMASH_SHAKE, SMASH_TIMING, SMASH_WEAPONS } from '../../../config/hammerSmash'
 import { JUMP_AT_MS, SCENE_MS } from './fightTimings'
 import { baseIdOf } from '../../../gear/gearTiers'
+import { hasClub } from '../../../uniqueHeroes/combat/uniqueHeroUnit'
 
 /** When each beat of the smash starts or ends, in milliseconds from when the card opens (normal fight speed). */
 export interface SmashTimes {
@@ -34,13 +35,19 @@ export interface SmashTimes {
   cardMs: number
 }
 
-/** The little the smash needs to know about the one acting: the weapon in its hand (its own, or its outfit's). */
-type Wielder = Pick<BattleUnit, 'weapon' | 'outfit'>
+/** The little the smash needs to know about the one acting: the weapon in its hand (its own, or its outfit's), and which unique hero it is. */
+type Wielder = Pick<BattleUnit, 'weapon' | 'outfit' | 'uniqueHeroId'>
 
-/** True when this attack is a smash: a normal attack with a weapon that smashes (the great hammer). */
+/** True when this attack is a smash: a normal attack with a weapon that smashes (the great hammer, or Penelope's spiked club). */
 export const playsSmash = (actor: Wielder | undefined, action: string): boolean => {
-  const weapon = actor?.weapon ?? actor?.outfit?.weapon
-  return action === 'attacks' && !!weapon && SMASH_WEAPONS.includes(baseIdOf(weapon))
+  return action === 'attacks' && !!actor && smashes(actor)
+}
+
+/** True for one whose weapon smashes: Penelope's club (from her kit), or a great hammer in hand or in the outfit. */
+const smashes = (actor: Wielder): boolean => {
+  if (hasClub(actor)) return true
+  const weapon = actor.weapon ?? actor.outfit?.weapon
+  return !!weapon && SMASH_WEAPONS.includes(baseIdOf(weapon))
 }
 
 /** The smash's beats added up, one after another. */

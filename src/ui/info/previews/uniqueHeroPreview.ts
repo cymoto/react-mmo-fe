@@ -121,11 +121,21 @@ export const gearLevelRows = (heroId: UniqueHeroId): GearLevelRow[] => {
 
 /**
  * The hero's weapon and skills in plain words, from the config, one line each, for whatever their kit
- * has: the twin pistols and Dash (Noelani), or the punch, flying and each Fae talent (Vairess).
+ * has: the twin pistols and Dash (Noelani), the punch, flying and each Fae talent (Vairess), or the
+ * club, the slow walk and Bodyguard (Penelope).
  */
 export const abilityLines = (heroId: UniqueHeroId): string[] => {
   const hero = UNIQUE_HEROES[heroId]
-  return [...pistolLines(hero), ...fistLines(hero), ...flyingLines(hero), ...dashLines(hero), ...talentLines(hero)]
+  return [
+    ...pistolLines(hero),
+    ...fistLines(hero),
+    ...clubLines(hero),
+    ...moveLines(hero),
+    ...flyingLines(hero),
+    ...dashLines(hero),
+    ...bodyguardLines(hero),
+    ...talentLines(hero),
+  ]
 }
 
 /** The twin pistols' line, or none for a hero without them. */
@@ -148,6 +158,35 @@ const fistLines = (hero: UniqueHeroConfig): string[] => {
       `mountains or walls) to land next to an enemy, then punches once through the strike game (attack +${uniqueWeaponAttack(hero)} ` +
       `at gear level 1, plus ${capitalize(fists.attackStat)}). One punch a turn, walking before and after it. Can be dodged; ` +
       `she can't parry, but she counter attacks in melee.`,
+  ]
+}
+
+/** The club's line (one heavy smash that heals her), or none for a hero without a club. */
+const clubLines = (hero: UniqueHeroConfig): string[] => {
+  const { club } = hero
+  if (!club) return []
+  return [
+    `${club.name}: one heavy smash at the next tile through the great hammer’s hard strike game (attack +${uniqueWeaponAttack(hero)} ` +
+      `at gear level 1, plus ${capitalize(club.attackStat)}). Every hit heals ${hero.name} ${Math.round(club.healShare * 100)}% of the ` +
+      `damage it did (at least 1), never past her most HP. Can be dodged; she can’t parry and doesn’t counter attack.`,
+  ]
+}
+
+/** The line for a hero who walks further or less far than usual, or none for one who walks the usual range. */
+const moveLines = (hero: UniqueHeroConfig): string[] => {
+  const bonus = hero.moveBonus ?? 0
+  if (bonus === 0) return []
+  const tiles = Math.abs(bonus) === 1 ? 'tile' : 'tiles'
+  return [`${hero.name} walks ${Math.abs(bonus)} ${tiles} ${bonus < 0 ? 'less' : 'more'} than other heroes with her Agility.`]
+}
+
+/** Bodyguard's line, or none for a hero without it. */
+const bodyguardLines = (hero: UniqueHeroConfig): string[] => {
+  const { bodyguard } = hero
+  if (!bodyguard) return []
+  return [
+    `${bodyguard.name}: with an ally on a tile next to her, ${hero.name} takes every hit meant for them until your next turn, ` +
+      `against her own defense. Once a turn, instead of attacking. It ends if either one moves away or falls.`,
   ]
 }
 
