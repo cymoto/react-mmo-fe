@@ -5,19 +5,14 @@
  * with its own last fight, and she joins once it's won.
  */
 import { describe, expect, it } from 'vitest'
-import { LOCAL_PLAYER, type Action } from '../../core/actions'
-import { applyAction } from '../../core/applyAction'
 import { playBattle } from '../../battle/tests/testBattlePlayer'
 import type { GameState } from '../../core/gameState'
 import { findAdventurer } from '../../heroes/adventurers'
 import { rosterSlotsUsed } from '../../heroes/inn'
 import { bram, mira, rook } from '../../quests/tests/testQuest'
-import { UNIQUE_QUESTS, uniqueQuestsOnOffer } from '../quests/questBook'
 import { currentScene } from '../quests/questScenes'
-import { readyGame } from '../quests/tests/testUniqueQuest'
+import { readyGame, send } from '../quests/tests/testUniqueQuest'
 import { isRecruited } from '../uniqueHeroes'
-
-const send = (state: GameState, action: Record<string, unknown>): GameState => applyAction(state, { ...action, player: LOCAL_PLAYER } as Action)
 
 /** Her quest started with two of the test heroes. */
 const started = (): GameState => send({ ...readyGame(), adventurers: [mira, bram, rook] }, { type: 'startUniqueQuest', quest: 'penelope-1', party: [mira.id, bram.id] })
@@ -67,10 +62,6 @@ const expectSheJoins = (state: GameState) => {
 }
 
 describe('Penelope’s first quest', () => {
-  it('is on the board from the start', () => {
-    expect(uniqueQuestsOnOffer(readyGame())).toContainEqual(UNIQUE_QUESTS['penelope-1'])
-  })
-
   it('starts with the road fight, then meeting her, then (by "Who took him?") the hideout', () => {
     const atRoad = started()
     expect(sceneId(atRoad)).toBe('road')

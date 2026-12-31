@@ -53,12 +53,6 @@ export const questChainIds = (heroId: UniqueHeroId, book: Record<string, UniqueQ
   return questChainOf(heroId, book).map((quest) => quest.id)
 }
 
-/** The quest with this id, or undefined. */
-export const uniqueQuestById = (questId: string): UniqueQuest | undefined => {
-  // Object.hasOwn so an id like "toString" (from a saved game or a sent action) finds nothing.
-  return Object.hasOwn(UNIQUE_QUESTS, questId) ? UNIQUE_QUESTS[questId] : undefined
-}
-
 /** The unique hero's next quest: the first of their chain not won yet, or null once they've joined (or the chain is done). */
 export const nextQuestFor = (state: GameState, heroId: UniqueHeroId): UniqueQuest | null => {
   const progress = progressOf(state, heroId)

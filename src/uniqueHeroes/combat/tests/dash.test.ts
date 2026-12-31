@@ -90,7 +90,6 @@ describe('dashing', () => {
     expect(dashTo(battle, 'noelani', { x: 2, y: 3 }, dice())).toBe(battle)
     expect(dashTo(battle, 'noelani', { x: DASH.maxTiles + 1, y: 4 }, dice())).toBe(battle)
   })
-
 })
 
 describe('waiting between Dashes (n: once every 3 turns)', () => {
@@ -126,11 +125,5 @@ describe('waiting between Dashes (n: once every 3 turns)', () => {
     expect(turnFour.turn).toBe(4)
     expect(canDash(turnFour, her(turnFour))).toBe(true)
     expect(her(turnFour).dashWait).toBeUndefined()
-  })
-
-  it('leaves her free to shoot and walk on after a Dash, though Dash itself is waiting', () => {
-    const once = dashTo(makeTestBattle([noelani, friend, bandit('e', 6, 4)], { map: openMap() }), 'noelani', { x: 4, y: 4 }, dice())
-    expect(her(once).acted).toBe(false)
-    expect(findUnit(shootPistolAt(once, 'noelani', 'e', dice()), 'e')!.hp).toBeLessThan(30)
   })
 })

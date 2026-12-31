@@ -110,21 +110,8 @@ describe('Blink', () => {
   })
 })
 
-describe('one talent a turn, or an attack, never both (n)', () => {
-  it('uses up her talent for the turn: no second talent', () => {
-    const after = useFaeTalent(battleWith([vairess, friend]), 'v', 'sparkleshield', undefined, dice())
-    expect(her(after).splitTurn?.talentUsed).toBe(true)
-    expect(canUseTalent(after, her(after), 'faeTrick')).toBe(false)
-    expect(useFaeTalent(after, 'v', 'faeTrick', undefined, dice())).toBe(after)
-  })
-
-  it('isn’t allowed once she has attacked this turn', () => {
-    const punched = { ...vairess, splitTurn: { shot: false, slashed: false, stepsUsed: 0, attacked: true } }
-    const battle = battleWith([punched, friend])
-    expect(canUseTalent(battle, punched, 'sparkleshield')).toBe(false)
-    expect(useFaeTalent(battle, 'v', 'sparkleshield', undefined, dice())).toBe(battle)
-  })
-
+// One talent a turn, or an attack, never both (n), is played through in ../../tests/oneActionTurn.test.ts.
+describe('after a talent', () => {
   it('ends her go when she has no walk left', () => {
     const walked = moveUnit(battleWith([vairess, friend]), 'v', { x: 9, y: 5 })
     const after = useFaeTalent(walked, 'v', 'faeTrick', undefined, dice())

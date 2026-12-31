@@ -63,15 +63,10 @@ describe('attack rows with the real sprite layout', () => {
   })
 })
 
-// Penelope's Bodyguard pose: she stands in it on the board while she guards someone, and plays it on
+// Penelope's Bodyguard pose (her smash row is checked in uniqueHeroSprites.test.ts): she stands in it on the board while she guards someone, and plays it on
 // the fight card when she leaps in front of the ally to take the hit.
 describe('the Bodyguard row', () => {
   const penelope = makeTestUnit({ uniqueHeroId: 'penelope' })
-
-  it('her smash plays her battle sheet’s smash row, a row that sheet has', () => {
-    expect(attackRowFor(penelope, 'attacks', {})).toBe('smash')
-    expect(rowsOf(layout, 'unique', 'penelope-battle')).toContain('smash')
-  })
 
   it('her battle sheet has it', () => {
     expect(rowsOf(layout, 'unique', 'penelope-battle')).toContain(GUARD_ROW)

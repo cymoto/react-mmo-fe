@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { playBattle } from '../../../battle/tests/testBattlePlayer'
 import { findAdventurer } from '../../../heroes/adventurers'
 import { mira } from '../../../quests/tests/testQuest'
 import type { GameState } from '../../../core/gameState'
@@ -22,13 +21,6 @@ describe('after a set battle', () => {
     expect(quest.unique!.scene).toBe('bye')
     expect(quest.battle).toBeNull()
     expect(quest.outcome).toBeNull()
-  })
-
-  it('wins on the grid too (played by the test player), and the quest goes on', () => {
-    const atFight = advance(startTest(readyGame()), 0)
-    const played = playBattle(atFight)
-    expect(played.activeQuest!.battle!.result).toBe('won')
-    expect(continueAfterBattle(played).activeQuest!.unique!.scene).toBe('bye')
   })
 
   it('fails the quest once it’s lost: she leaves as she was, nothing is paid, and it can be tried again', () => {

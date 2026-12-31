@@ -23,13 +23,20 @@ import {
 
 const unit = makeTestUnit({ id: 'v', name: 'Vairess', hp: 10, maxHp: 16 })
 
-describe('Fairydust', () => {
-  it('lasts the talent’s turns', () => {
-    expect(isDusted(unit)).toBe(false)
-    expect(dusted(unit).dustedTurns).toBe(FAE_TALENTS.fairydust.durationTurns)
-    expect(isDusted(dusted(unit))).toBe(true)
+describe('how long each lasts', () => {
+  // [talent, put it on, is it on, the field that counts its turns]
+  it.each([
+    ['fairydust', dusted, isDusted, 'dustedTurns'],
+    ['sparkleshield', sparkleshielded, hasSparkleshield, 'sparkleTurns'],
+    ['faeTrick', faeTricked, hasFaeTrick, 'faeTrickTurns'],
+  ] as const)('%s lasts the talent’s turns', (talent, putOn, isOn, field) => {
+    expect(isOn(unit)).toBe(false)
+    expect(putOn(unit)[field]).toBe(FAE_TALENTS[talent].durationTurns)
+    expect(isOn(putOn(unit))).toBe(true)
   })
+})
 
+describe('Fairydust', () => {
   it('makes a dusted attacker miss on a roll under the miss chance, and never an undusted one', () => {
     expect(dustMisses(dusted(unit), fixedDice(FAIRYDUST_MISS_CHANCE - 0.01))).toBe(true)
     expect(dustMisses(dusted(unit), fixedDice(FAIRYDUST_MISS_CHANCE))).toBe(false)
@@ -51,11 +58,6 @@ describe('Fairydust', () => {
 describe('Sparkleshield', () => {
   const shielded = sparkleshielded(unit)
 
-  it('lasts the talent’s turns', () => {
-    expect(hasSparkleshield(unit)).toBe(false)
-    expect(shielded.sparkleTurns).toBe(FAE_TALENTS.sparkleshield.durationTurns)
-  })
-
   it('halves the damage, rounded down, but at least 1', () => {
     expect(sparkleDamage(shielded, 10)).toBe(5)
     expect(sparkleDamage(shielded, 7)).toBe(3)
@@ -70,11 +72,6 @@ describe('Sparkleshield', () => {
 
 describe('Fae trick', () => {
   const tricked = faeTricked(unit)
-
-  it('lasts the talent’s turns', () => {
-    expect(hasFaeTrick(unit)).toBe(false)
-    expect(tricked.faeTrickTurns).toBe(FAE_TALENTS.faeTrick.durationTurns)
-  })
 
   it('saves her from a hit that would bring her to 0 HP, and only then', () => {
     expect(faeTrickSaves(tricked, 10)).toBe(true)

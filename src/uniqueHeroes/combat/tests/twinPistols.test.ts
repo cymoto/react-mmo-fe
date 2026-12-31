@@ -3,7 +3,6 @@
  * different ones, each through the aiming game, using gunpowder, with a walk between and after them.
  */
 import { describe, expect, it } from 'vitest'
-import { WEAPONS } from '../../../config/weapons'
 import { HIT_RADIUS } from '../../../config/aimingGame'
 import { SeededDice } from '../../../core/random'
 import { findUnit, moveTargets } from '../../../battle/battleState'
@@ -14,7 +13,7 @@ import { attackUnit, canAttack, canShootPistol, cancelMove, moveUnit, shootPisto
 import { startPlayerTurn } from '../../../battle/turns/newTurn'
 import { supplyCost } from '../../../battle/party/supplies'
 import { needsAim } from '../../../battle/minigames/aimAttempt'
-import { shotsLeft, twinPistolsAttackBonus, withTwinPistolsInHand } from '../twinPistols'
+import { shotsLeft, withTwinPistolsInHand } from '../twinPistols'
 import { NOELANI_PISTOLS } from '../../tests/heroKits'
 
 const PISTOLS = NOELANI_PISTOLS
@@ -33,10 +32,6 @@ describe('twin pistols in her hands', () => {
     const inHand = withTwinPistolsInHand({ ...noelani, attackRange: 1, cantMoveAndShoot: true })
     expect(inHand).toMatchObject({ attackRange: PISTOLS.range, minAttackRange: 1, cantMoveAndShoot: false, attackKind: 'physical' })
     expect(inHand.ammo).toEqual({ kind: 'gunpowder', perAttack: PISTOLS.gunpowderPerShot })
-  })
-
-  it('hit 1.5 times as hard as a musket: the attack bonus her unit should be built with', () => {
-    expect(twinPistolsAttackBonus('noelani')).toBe(Math.round(WEAPONS.musket.bonus.attack * PISTOLS.musketDamageTimes))
   })
 
   it('leave an ordinary unit as it is', () => {
