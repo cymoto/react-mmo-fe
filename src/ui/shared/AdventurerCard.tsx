@@ -21,17 +21,20 @@ import { classNames } from './classNames'
  * (the inn's roster and the barracks use it; recruits don't, since they have no gear yet).
  * `onClick` makes the whole card a button (the barracks uses it to open an adventurer).
  * `isYou` puts a small "You" tag by the name, for your own character.
+ * `nameTag` is any other small tag to put by the name, like "Scouting" (see expeditions/ScoutingMark.tsx).
  */
 export const AdventurerCard = ({
   adventurer,
   showGearArt = false,
   isYou = false,
+  nameTag,
   onClick,
   children,
 }: {
   adventurer: Adventurer
   showGearArt?: boolean
   isYou?: boolean
+  nameTag?: ReactNode
   onClick?: () => void
   children?: ReactNode
 }) => {
@@ -43,6 +46,7 @@ export const AdventurerCard = ({
           <h3>
             {adventurer.name}
             {isYou && <PlayerHeroTag />}
+            {nameTag}
           </h3>
           <span className="adventurer-level">Level {adventurer.level}</span>
         </div>

@@ -31,6 +31,7 @@ import type { Game } from '../useGame'
 import { classNames } from '../shared/classNames'
 import { hasUniqueGear } from '../../uniqueHeroes/uniqueGear'
 import { UniqueGearSlots } from '../uniqueHeroes/UniqueGearSlots'
+import { ScoutingMark } from '../expeditions/ScoutingMark'
 
 export const BarracksScreen = ({ game }: { game: Game }) => {
   const [openId, setOpenId] = useState<string | null>(null)
@@ -57,7 +58,14 @@ const AdventurerPicker = ({ game, onPick }: { game: Game; onPick: (id: string) =
       <p className="shop-detail">Pick an adventurer to level them up or change their gear.</p>
       <ul className="adventurer-list">
         {adventurers.map((adventurer) => (
-          <AdventurerCard key={adventurer.id} adventurer={adventurer} showGearArt isYou={isPlayerHero(game.state, adventurer.id)} onClick={() => onPick(adventurer.id)} />
+          <AdventurerCard
+            key={adventurer.id}
+            adventurer={adventurer}
+            showGearArt
+            isYou={isPlayerHero(game.state, adventurer.id)}
+            nameTag={<ScoutingMark state={game.state} heroId={adventurer.id} />}
+            onClick={() => onPick(adventurer.id)}
+          />
         ))}
       </ul>
     </>
@@ -80,7 +88,7 @@ const AdventurerLoadout = ({ adventurer, game, onBack }: { adventurer: Adventure
         ← All adventurers
       </button>
       <ul className="adventurer-list loadout-hero">
-        <AdventurerCard adventurer={adventurer} showGearArt isYou={isPlayerHero(game.state, adventurer.id)} />
+        <AdventurerCard adventurer={adventurer} showGearArt isYou={isPlayerHero(game.state, adventurer.id)} nameTag={<ScoutingMark state={game.state} heroId={adventurer.id} />} />
       </ul>
       <h3 className="section-title">Gear</h3>
       <WalletLine copper={game.state.copper} />
