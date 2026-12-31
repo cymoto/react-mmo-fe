@@ -13,8 +13,11 @@ export interface TabGroup {
   screens: readonly ScreenName[]
 }
 
-/** Every screen the tab bar can switch to. Battles happen inside Quests, at a quest's last stop. */
-export type ScreenName = 'Home' | 'Map' | 'Inn' | 'Barracks' | 'Armory' | 'Bazaar' | 'Magic Academy' | 'Temple' | 'Quests' | 'Mail' | 'Info' | 'Settings' | 'Admin'
+/**
+ * Every screen the tab bar can switch to. Battles happen inside Quests, at a quest's last stop.
+ * Expeditions is only the board of trips: a trip under way plays on the Quests screen, like a quest.
+ */
+export type ScreenName = 'Home' | 'Map' | 'Inn' | 'Barracks' | 'Armory' | 'Bazaar' | 'Magic Academy' | 'Temple' | 'Quests' | 'Expeditions' | 'Mail' | 'Info' | 'Settings' | 'Admin'
 
 /** The main tab row from left to right: a screen name is one tab, a group is several under one label. */
 export const TAB_LAYOUT: readonly (ScreenName | TabGroup)[] = [
@@ -22,6 +25,7 @@ export const TAB_LAYOUT: readonly (ScreenName | TabGroup)[] = [
   'Map',
   'Inn',
   'Quests',
+  'Expeditions',
   'Mail',
   { group: 'Unit management', screens: ['Barracks', 'Armory', 'Bazaar', 'Magic Academy', 'Temple'] },
 ]

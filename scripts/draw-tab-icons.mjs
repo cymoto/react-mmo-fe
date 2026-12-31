@@ -111,6 +111,16 @@ const quests = (c) => {
   c.ellipse(11, 13, 2.5, 2.5, RED)
 }
 
+/** Expeditions: a brass compass with a red and white needle (a trip out to bring back resources). */
+const expeditions = (c) => {
+  c.ellipse(9, 9, 7.5, 7.5, GOLD)
+  c.ellipse(9, 9, 5.5, 5.5, material('#1e2a36'), { edge: false })
+  c.polygon([[9, 3.5], [10.5, 9], [7.5, 9]], RED, { edge: false })
+  c.polygon([[7.5, 9], [10.5, 9], [9, 14.5]], FOAM, { edge: false })
+  c.dots([[9, 9]], '#e2b848')
+  c.dots([[6, 5]], SHINE)
+}
+
 /** Mail: an envelope. */
 const mail = (c) => {
   c.rect(1, 4, 16, 14, PAPER)
@@ -166,6 +176,7 @@ const ICONS = {
   'magic-academy': magicAcademy,
   temple,
   quests,
+  expeditions,
   mail,
   info,
   settings,

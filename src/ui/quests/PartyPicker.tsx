@@ -9,12 +9,31 @@ import { classNames } from '../shared/classNames'
 import { HeroPortrait } from '../shared/HeroPortrait'
 import { PlayerHeroTag } from '../shared/PlayerHeroTag'
 import { togglePick } from './partyPicks'
+import type { PartyPicks } from './usePartyPicks'
 
-/** Your own character, who goes on every quest: shown pressed in, and it can't be taken out. */
+/**
+ * Everyone who could go, as both boards (quests and expeditions) show it: your own character on their own,
+ * then the picker for the others (or a hint to hire some, when there are none).
+ */
+export const WhoGoes = ({ picks }: { picks: PartyPicks }) => {
+  const { you, others, party, whyNot, setPicked } = picks
+  return (
+    <>
+      {you && <AlwaysGoing you={you} />}
+      {others.length === 0 ? (
+        <p className="shop-detail">Hire adventurers at the inn to take more along.</p>
+      ) : (
+        <PartyPicker adventurers={others} party={party} whyNot={whyNot} onChange={setPicked} />
+      )}
+    </>
+  )
+}
+
+/** Your own character, who goes on every quest and expedition: shown pressed in, and it can't be taken out. */
 export const AlwaysGoing = ({ you }: { you: Adventurer }) => {
   return (
     <>
-      <h3 className="section-title">Going on every quest</h3>
+      <h3 className="section-title">Going on every quest and expedition</h3>
       <div className="button-row party-picker">
         <button type="button" className="small-button small-button-picked" aria-pressed disabled>
           <HeroPortrait adventurer={you} />

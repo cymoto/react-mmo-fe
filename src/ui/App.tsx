@@ -9,6 +9,7 @@ import { MagicAcademyScreen } from './magicAcademy/MagicAcademyScreen'
 import { MailScreen } from './mail/MailScreen'
 import { unreadCount } from '../mail/inbox'
 import { QuestScreen } from './quests/QuestScreen'
+import { ExpeditionScreen } from './expeditions/ExpeditionScreen'
 import { MapScreen } from './map/MapScreen'
 import { InfoScreen } from './info/InfoScreen'
 import { TempleScreen } from './temple/TempleScreen'
@@ -118,6 +119,9 @@ const CurrentScreen = ({ screen, game, onPick }: { screen: ScreenName; game: Gam
       return <TempleScreen game={game} />
     case 'Quests':
       return <QuestScreen game={game} />
+    case 'Expeditions':
+      // A trip under way plays on the Quests screen, so this board can send you there.
+      return <ExpeditionScreen game={game} onOpenQuests={() => onPick('Quests')} />
     case 'Mail':
       return <MailScreen game={game} onOpenMap={() => onPick('Map')} />
     case 'Info':

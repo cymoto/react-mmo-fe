@@ -1,6 +1,7 @@
 /**
- * The notice on the quest board after a quest ends (see QuestScreen.tsx): "Welcome back"
- * with what the party brought home, or how the quest failed, and an OK button that clears it.
+ * The notice on the quest board (and the Expeditions board) after a quest or an expedition ends
+ * (see QuestScreen.tsx): "Welcome back" with what the party brought home, or how it failed,
+ * and an OK button that clears it.
  */
 import { LOCAL_PLAYER } from '../../core/actions'
 import { formatMoney } from '../../economy/money'
@@ -8,6 +9,8 @@ import { gearInfo } from '../../gear/gear'
 import type { QuestResult } from '../../quests/questRun'
 import type { Game } from '../useGame'
 import { capitalize } from '../shared/text/capitalize'
+import { expeditionHomecomingOf, type ExpeditionHomecoming } from '../expeditions/expeditionView'
+import { haulWords } from '../expeditions/expeditionWords'
 
 /** "Welcome back" (or "everyone fell") with what the last quest brought home. */
 export const ResultNotice = ({ result, game }: { result: QuestResult; game: Game }) => {
@@ -29,11 +32,15 @@ const ResultText = ({ result }: { result: QuestResult }) => {
   if (result.cameHome) return <HomecomingText result={result} />
   if (result.fallenHero) return <>{result.fallenHero} fell on {result.name}, so the quest failed. The party came home with nothing.</>
   if (result.aidLost) return <>{result.name}: the aid was lost on the way, so the quest failed. The party came home with nothing.</>
+  // An expedition that failed (a fight lost) brings no haul, but the supplies it didn't use come back.
+  if (expeditionHomecomingOf(result)) return <>The expedition to {result.name} failed. No haul came home, but the unused supplies did.</>
   return <>Everyone fell on {result.name}. The party came home with nothing.</>
 }
 
 /** What a party that came home brought back (coins, experience, maybe an item), and what it changed on the map (a town it unlocked too). */
 const HomecomingText = ({ result }: { result: QuestResult }) => {
+  const expedition = expeditionHomecomingOf(result)
+  if (expedition) return <ExpeditionHomeText result={result} expedition={expedition} />
   return (
     <>
       Back from {result.name} with <strong>{formatMoney(result.copper)}</strong> and{' '}
@@ -64,6 +71,17 @@ const HomecomingText = ({ result }: { result: QuestResult }) => {
           Your victory opened a new town: <strong data-testid="quest-result-unlocked">{capitalize(result.unlockedTown)}</strong> is unlocked on the Map.
         </>
       )}
+    </>
+  )
+}
+
+/** What an expedition brought home: its haul, into the kingdom's store like a convoy's load, and the experience. */
+const ExpeditionHomeText = ({ result, expedition }: { result: QuestResult; expedition: ExpeditionHomecoming }) => {
+  const { resource, haul } = expedition
+  return (
+    <>
+      Back from {result.name} with <strong data-testid="expedition-result-haul">{haulWords(resource, haul)}</strong> for the kingdom and{' '}
+      <strong>{result.experience} experience</strong> each.
     </>
   )
 }
