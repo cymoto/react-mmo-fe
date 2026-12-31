@@ -1,15 +1,18 @@
 /**
  * The battle playground's hero pickers: make up a hero, add one of your own
- * hired adventurers, pick a boss, and the list of heroes picked so far.
+ * hired adventurers, add a unique hero (like Noelani) at a gear level, pick a boss,
+ * and the list of heroes picked so far.
  */
 import { useState } from 'react'
 import { heroesOf, type PlaygroundSetup } from '../../../battle/setup/playground'
+import type { UniqueHeroId } from '../../../config/uniqueHeroes'
 import type { GearId } from '../../../gear/gear'
 import type { Adventurer } from '../../../heroes/adventurers'
 import { classNames } from '../../shared/classNames'
 import { HeroPortrait } from '../../shared/HeroPortrait'
 import { NumberRow } from './NumberSteppers'
 import { bossChoices } from './playgroundSetup'
+import { playgroundUniqueHero, topPlaygroundGearLevel, uniqueHeroChoices } from './uniqueHeroPicks'
 import {
   armorChoices,
   defaultHeroDraft,
@@ -103,6 +106,46 @@ export const HiredHeroAdder = ({ setup, hired, onChange }: { setup: PlaygroundSe
         Add your hero
       </button>
     </div>
+  )
+}
+
+/**
+ * A drop-down of unique heroes (like Noelani), a gear level from 1 to their top, and Add: she joins
+ * your side with her own stats, twin pistols and Dash, built just like a recruited one (see uniqueHeroPicks.ts).
+ * She can be added once; to try another gear level, take her out and add her again.
+ */
+export const UniqueHeroAdder = ({ setup, onChange }: { setup: PlaygroundSetup; onChange: (setup: PlaygroundSetup) => void }) => {
+  const choices = uniqueHeroChoices()
+  const [heroId, setHeroId] = useState<UniqueHeroId>(choices[0].id)
+  const [gearLevel, setGearLevel] = useState(1)
+  const picked = heroesOf(setup)
+  const full = picked.length >= MAX_PLAYGROUND_HEROES
+  const alreadyIn = picked.some((hero) => hero.id === heroId)
+  return (
+    <>
+      <p className="playground-row">
+        <span className="playground-name">Unique hero</span>
+        <select value={heroId} aria-label="Unique hero to add" data-testid="playground-unique-hero" onChange={(event) => setHeroId(event.target.value as UniqueHeroId)}>
+          {choices.map((choice) => (
+            <option key={choice.id} value={choice.id}>
+              {choice.name}
+            </option>
+          ))}
+        </select>
+      </p>
+      <NumberRow label="Gear level" value={gearLevel} max={topPlaygroundGearLevel(heroId)} onSet={setGearLevel} />
+      <div className="button-row">
+        <button
+          type="button"
+          className="small-button"
+          data-testid="playground-add-unique-hero"
+          disabled={full || alreadyIn}
+          onClick={() => onChange(withHeroAdded(setup, playgroundUniqueHero(heroId, gearLevel)))}
+        >
+          Add unique hero
+        </button>
+      </div>
+    </>
   )
 }
 

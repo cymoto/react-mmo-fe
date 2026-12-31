@@ -14,6 +14,7 @@ import { gearInfo, type GearId } from '../../../gear/gear'
 import { newAdventurer, type Adventurer } from '../../../heroes/adventurers'
 import { rollHeroLook } from '../../../heroes/heroLook'
 import { STAT_NAMES, type Stats } from '../../../heroes/stats'
+import { uniqueGearLevelOf, uniqueHeroOf } from '../../../uniqueHeroes/uniqueGear'
 import { clampWhole } from './playgroundSetup'
 
 /** The most heroes the form allows (as many as a full quest party, MAX_PARTY). */
@@ -81,8 +82,13 @@ export const withHeroRemoved = (setup: PlaygroundSetup, index: number): Playgrou
   return { ...setup, heroes: heroesOf(setup).filter((_, at) => at !== index) }
 }
 
-/** A picked hero for the list: their name and weapon, like "Hero 1 (Musket)", or just the name with no weapon. */
+/**
+ * A picked hero for the list: their name and weapon, like "Hero 1 (Musket)", or just the name with no weapon.
+ * A unique hero shows their own weapon and gear level instead, like "Noelani (Twin pistols, gear level 2)".
+ */
 export const heroLabel = (hero: Adventurer): string => {
+  const unique = uniqueHeroOf(hero)
+  if (unique) return `${hero.name} (${unique.pistols.name}, gear level ${uniqueGearLevelOf(hero)})`
   return hero.gear.weapon ? `${hero.name} (${gearInfo(hero.gear.weapon).name})` : hero.name
 }
 

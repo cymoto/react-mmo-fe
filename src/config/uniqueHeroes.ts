@@ -72,7 +72,7 @@ export interface UniqueHeroData {
 /**
  * Every unique hero, by id. A new one is a new entry here (copy Noelani's), plus their pictures
  * and at least one quest file (see src/uniqueHeroes/quests/README.md). Nothing else needs a change:
- * the id type, the list of ids, the Quest board and the admin preview all come from this.
+ * the id type, the list of ids, the Quest board, the admin preview and the battle playground all come from this.
  *
  * `satisfies` checks each entry has the right shape, while TypeScript still remembers the keys
  * (so UniqueHeroId below is exactly the ids written here).
