@@ -12,7 +12,7 @@ import { ReasonNote } from '../../shared/ReasonNote'
 import { TroopPicture } from '../../shared/TroopPicture'
 import { troopName } from '../../shared/text/troopWords'
 import { EnemyAdder, PickedEnemies } from './EnemyPickers'
-import { BossPicker, HeroMaker, HiredHeroAdder, PickedHeroes } from './HeroPickers'
+import { BossPicker, HeroMaker, HiredHeroAdder, PickedHeroes, UniqueHeroAdder } from './HeroPickers'
 import { NumberRow, Stepper } from './NumberSteppers'
 import { MAX_PLAYGROUND_CR, MAX_PLAYGROUND_LEVEL, MAX_PLAYGROUND_TROOPS, whyCantPlay, withTroopCount } from './playgroundSetup'
 
@@ -62,7 +62,7 @@ const SharedBar = ({ setup, onChange, onPlay }: Omit<SetupFormProps, 'hired'>) =
   )
 }
 
-/** The left column: your troops, the garrison level, heroes to add, and the heroes picked so far. */
+/** The left column: your troops, the garrison level, heroes to add (made up, your own, or a unique hero), and the heroes picked so far. */
 const YourSide = ({ setup, hired, onChange }: Omit<SetupFormProps, 'onPlay'>) => {
   return (
     <section className="playground-side" aria-label="Your side">
@@ -82,6 +82,7 @@ const YourSide = ({ setup, hired, onChange }: Omit<SetupFormProps, 'onPlay'>) =>
       <h5>Heroes</h5>
       <HeroMaker setup={setup} onChange={onChange} />
       <HiredHeroAdder setup={setup} hired={hired} onChange={onChange} />
+      <UniqueHeroAdder setup={setup} onChange={onChange} />
       <h5>Heroes picked</h5>
       <PickedHeroes setup={setup} onChange={onChange} />
     </section>
