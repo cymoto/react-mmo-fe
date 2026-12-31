@@ -8,6 +8,12 @@ import { gameWithAdventurer, testAction } from './testGame'
 import { toMoney } from '../../economy/money'
 import { withScoutingParty } from '../../quests/expeditions/scouting/tests/testScouting'
 
+describe('the inn list size', () => {
+  it('offers 6 recruits at a time (n: "put 6 recruits at a time into inn")', () => {
+    expect(RECRUITS_PER_REFRESH).toBe(6)
+  })
+})
+
 describe('isRosterFull', () => {
   const rosterOf = (size: number) => ({
     ...createNewGame(0),
@@ -72,8 +78,11 @@ describe('refreshInnIfDue', () => {
       ['a1', 'Zane', { strength: 3, intelligence: 6, agility: 5, wisdom: 2, faith: 4, toughness: 2 }],
       ['a2', 'Zane', { strength: 6, intelligence: 3, agility: 2, wisdom: 6, faith: 5, toughness: 2 }],
       ['a3', 'Hale', { strength: 4, intelligence: 5, agility: 4, wisdom: 1, faith: 3, toughness: 6 }],
+      ['a4', 'Cassian', { strength: 4, intelligence: 1, agility: 2, wisdom: 1, faith: 2, toughness: 5 }],
+      ['a5', 'Vesna', { strength: 1, intelligence: 2, agility: 6, wisdom: 3, faith: 5, toughness: 2 }],
+      ['a6', 'Rook', { strength: 1, intelligence: 1, agility: 4, wisdom: 4, faith: 2, toughness: 4 }],
     ])
-    expect(after.seed).toBe(4103143747)
+    expect(after.seed).toBe(3911320156)
   })
 
   it('gives each new recruit a valid look, the same every time from the same save', () => {

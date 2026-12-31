@@ -9,8 +9,8 @@ import { priced } from './economy'
 // --- The inn ---
 /** How many adventurers the roster holds. */
 export const ROSTER_SLOTS = 6
-/** How many recruits the inn offers at once. */
-export const RECRUITS_PER_REFRESH = 3
+/** How many recruits the inn offers at once (n: 6, "put 6 recruits at a time into inn"). */
+export const RECRUITS_PER_REFRESH = 6
 /** How long until the inn rolls a new list, in milliseconds (10 minutes). */
 export const INN_REFRESH_MS = 10 * 60 * 1000
 /** Each starting stat is rolled from this lowest to this highest value. */
