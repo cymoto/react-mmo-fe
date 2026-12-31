@@ -21,7 +21,7 @@ import type { Resources } from '../resources'
 const ROUNDING_SLACK = 1e-9
 
 /** What part (0 to 1) of its own share one cart kept: none if destroyed, otherwise 95% for each hit it took. */
-export const cartKeptPart = (cart: BattleUnit): number => {
+const cartKeptPart = (cart: BattleUnit): number => {
   if (!isAlive(cart)) return 0
   return (1 - CART_LOAD_LOSS_PER_HIT) ** (cart.hitsTaken ?? 0)
 }

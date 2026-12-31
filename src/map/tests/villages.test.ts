@@ -70,10 +70,13 @@ describe('hospitals and community centers', () => {
 
 // n: a farm makes food and an apothecary makes medicine. Nothing uses them yet.
 describe('farms and apothecaries', () => {
-  it('a farm makes 0.1 food a second and an apothecary 0.05 medicine a second', () => {
+  it('a farm makes 0.1 food a second and an apothecary 0.05 medicine a second, building up in the village store like arrows', () => {
     const rates = villageRates(testVillage({ farm: 2, apothecary: 3 }))
     expect(rates.food).toBeCloseTo(0.2)
     expect(rates.medicine).toBeCloseTo(0.15)
+    const after = produce(testVillage({ farm: 1, apothecary: 1 }), 100)
+    expect(after.stored.food).toBeCloseTo(10)
+    expect(after.stored.medicine).toBeCloseTo(5)
   })
 
   it('the first farm is 5 silver and the first apothecary 7.5 silver, each 15% more for each one already there', () => {
@@ -83,12 +86,6 @@ describe('farms and apothecaries', () => {
     expect(buildingCost(village, 'apothecary')).toBe(75_000)
     expect(buildingCost(withBuildings(village, { farm: 1 }), 'farm')).toBe(57_500)
     expect(buildingCost(withBuildings(village, { apothecary: 1 }), 'apothecary')).toBe(86_250)
-  })
-
-  it('food and medicine build up in the village store like arrows', () => {
-    const after = produce(testVillage({ farm: 1, apothecary: 1 }), 100)
-    expect(after.stored.food).toBeCloseTo(10)
-    expect(after.stored.medicine).toBeCloseTo(5)
   })
 })
 

@@ -23,12 +23,9 @@ describe('tripSeconds', () => {
     expect(villages.map(tripSeconds)).toEqual(villages.map(() => CONVOY_TRIP_SECONDS))
   })
 
-  it('each stable in the village makes its convoys faster', () => {
+  it('each stable in the village makes its convoys faster, but never below the fastest trip', () => {
     expect(tripSeconds(villageWithStables(1))).toBe(Math.round(CONVOY_TRIP_SECONDS * STABLE_TRIP_KEEP))
     expect(tripSeconds(villageWithStables(2))).toBe(Math.round(CONVOY_TRIP_SECONDS * STABLE_TRIP_KEEP ** 2))
-  })
-
-  it('never goes below the fastest trip', () => {
     expect(tripSeconds(villageWithStables(100))).toBe(CONVOY_MIN_TRIP_SECONDS)
   })
 })
@@ -42,33 +39,24 @@ describe('newConvoy', () => {
   })
 })
 
+// Screens draw the cart at this point along the road, so it must always be from 0 to 1 (never NaN).
 describe('convoyProgress', () => {
-  it('goes from 0 when the convoy leaves to 1 when it arrives', () => {
-    expect(convoyProgress(convoyFrom1000To2000(), 1000)).toBe(0)
-    expect(convoyProgress(convoyFrom1000To2000(), 1250)).toBe(0.25)
-    expect(convoyProgress(convoyFrom1000To2000(), 2000)).toBe(1)
-  })
-
-  it('stays between 0 and 1 before it leaves and after it arrives', () => {
-    expect(convoyProgress(convoyFrom1000To2000(), 0)).toBe(0)
-    expect(convoyProgress(convoyFrom1000To2000(), 9000)).toBe(1)
-  })
-})
-
-describe('convoyProgress at odd times', () => {
-  // Screens draw the cart at this point along the road, so it must always be from 0 to 1.
-  it('is 0, not NaN, when the time is NaN', () => {
-    expect(convoyProgress(convoyFrom1000To2000(), Number.NaN)).toBe(0)
+  it.each([
+    ['0 when the convoy leaves', 1000, 0],
+    ['a quarter of the way a quarter of the trip in', 1250, 0.25],
+    ['1 when it arrives', 2000, 1],
+    ['0 before it leaves', 0, 0],
+    ['0 a hair before it leaves', 999.9, 0],
+    ['1 after it arrives', 9000, 1],
+    ['0, not NaN, when the time is NaN', Number.NaN, 0],
+  ])('is %s', (_name, now, progress) => {
+    expect(convoyProgress(convoyFrom1000To2000(), now)).toBe(progress)
   })
 
   it('is 1 (arrived), not NaN, for a trip that takes no time at all', () => {
     const instant = { ...convoyFrom1000To2000(), arrivesAt: 1000 }
     expect(convoyProgress(instant, 1000)).toBe(1)
     expect(convoyProgress(instant, 999)).toBe(1)
-  })
-
-  it('is 0 a hair before it leaves', () => {
-    expect(convoyProgress(convoyFrom1000To2000(), 999.9)).toBe(0)
   })
 })
 

@@ -29,7 +29,7 @@ import type { NavalFight, NavalFightResult } from './raids/navalFights'
 import type { TradeTrip } from './tradeTrips'
 
 /** One hour in milliseconds (the port's times are all in milliseconds since 1970). */
-export const MS_PER_HOUR = 3_600_000
+const MS_PER_HOUR = 3_600_000
 
 /** `count` hours in milliseconds. */
 export const hours = (count: number): number => {

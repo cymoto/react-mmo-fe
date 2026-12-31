@@ -20,22 +20,15 @@ describe('the playground’s naval raid', () => {
   const battle = createNavalBattle(raidSetup, 11)
   const walls = battle.ships.filter(isWallCannon)
 
-  it('starts as an open-sea battle, and the scenario can be switched to a raid and back', () => {
+  it('starts as an open-sea battle, and the scenario can be switched to a raid and back, keeping the ships picked', () => {
     expect(defaultNavalSetup.scenario ?? 'sea').toBe('sea')
     expect(createNavalBattle(defaultNavalSetup, 11).sea.beach).toBeFalsy()
-    expect(withScenario(raidSetup, 'sea').scenario).toBe('sea')
+    const back = withScenario(raidSetup, 'sea')
+    expect(back).toEqual({ ...raidSetup, scenario: 'sea' })
   })
 
-  it('keeps the ships picked when the scenario changes', () => {
-    expect(withScenario(raidSetup, 'sea').player).toEqual(raidSetup.player)
-    expect(withScenario(raidSetup, 'sea').enemy).toEqual(raidSetup.enemy)
-  })
-
-  it('is the port raid’s sea: the beach wall down the far-left column', () => {
+  it('is the port raid’s sea (the beach wall down the far-left column), and lines the beach wall with the most wall cannons the port can hold (n: max cannons), one a row', () => {
     expect(battle.sea.beach).toBe(true)
-  })
-
-  it('lines the beach wall with the most wall cannons the port can hold (n: max cannons), one a row', () => {
     expect(PLAYGROUND_RAID_WALL_CANNONS).toBe(SEA_ROWS)
     expect(walls).toHaveLength(Math.min(PLAYGROUND_RAID_WALL_CANNONS, battle.sea.rows))
     expect(walls.every((wall) => wall.tile.x === BEACH_COLUMN && wall.side === 'player')).toBe(true)

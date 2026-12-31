@@ -83,17 +83,17 @@ const prizeCaptain = (newSide: Ship['side'], target: Ship): Ship['captain'] => {
  * How many boarders stay on the captured ship as its riflemen: at most CAPTURED_MAX_RIFLEMEN,
  * none if it had no rifleman before (n), and never more than the boarders still standing.
  */
-export const riflemenLeftAboard = (boardersStanding: number, target: Ship): number => {
+const riflemenLeftAboard = (boardersStanding: number, target: Ship): number => {
   return Math.max(0, Math.min(CAPTURED_MAX_RIFLEMEN, target.riflemen, boardersStanding))
 }
 
 /** How many sailors the captured ship keeps: at most CAPTURED_MAX_CREW of those still standing (n). */
-export const crewLeftAboard = (crewStanding: number): number => {
+const crewLeftAboard = (crewStanding: number): number => {
   return Math.max(0, Math.min(CAPTURED_MAX_CREW, crewStanding))
 }
 
 /** The captured ship's hull: CAPTURED_HULL_SHARE of what it had, rounded up, and at least 1 so taking it doesn't sink it. */
-export const hullLeftAfterBoarding = (target: Ship): number => {
+const hullLeftAfterBoarding = (target: Ship): number => {
   return Math.max(1, Math.ceil(target.hull * CAPTURED_HULL_SHARE))
 }
 

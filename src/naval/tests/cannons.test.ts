@@ -42,17 +42,14 @@ describe('broadsides', () => {
     expect(battle.events[0]).toMatchObject({ kind: 'broadside', shipId: 'p1', targetId: 'e1', cannons: cannonsASide, hits: cannonsASide })
   })
 
-  it('note which ball hit and which missed, in the order they were fired, so the screen can drop the hull ball by ball', () => {
+  it('can miss, and note which ball hit and which missed, in the order they were fired, so the screen can drop the hull ball by ball', () => {
+    const missed = fireBroadside(makeTestBattle([gunship, westEnemy]), 'p1', 'port', 'e1', fixedDice(0.99))
+    expect(findShip(missed, 'e1')?.hull).toBe(enemyHull)
     // Hit, miss, hit, miss... (a roll under the hit chance hits).
     const rolls = Array.from({ length: cannonsASide }, (_, index) => (index % 2 === 0 ? 0 : 0.99))
     const battle = fireBroadside(makeTestBattle([gunship, westEnemy]), 'p1', 'port', 'e1', diceRolling(rolls))
     const expected = rolls.map((roll) => roll === 0)
     expect(battle.events[0]).toMatchObject({ balls: expected, hits: expected.filter(Boolean).length })
-  })
-
-  it('can miss', () => {
-    const battle = fireBroadside(makeTestBattle([gunship, westEnemy]), 'p1', 'port', 'e1', fixedDice(0.99))
-    expect(findShip(battle, 'e1')?.hull).toBe(enemyHull)
   })
 
   it('fire one cannon per sailor beyond the one steering, and none with no crew', () => {
@@ -82,13 +79,10 @@ describe('broadsides', () => {
 })
 
 describe('broadside edge cases', () => {
-  it(`reach ${CANNON_SPREAD} tile ahead or behind, and not one more`, () => {
+  it(`reach ${CANNON_SPREAD} tile ahead or behind, and not one more, and never cover the ship’s own tile`, () => {
     expect(inBroadside(gunship, 'port', { x: 5, y: 5 - CANNON_SPREAD })).toBe(true)
     expect(inBroadside(gunship, 'port', { x: 5, y: 5 + CANNON_SPREAD })).toBe(true)
     expect(inBroadside(gunship, 'port', { x: 5, y: 5 - CANNON_SPREAD - 1 })).toBe(false)
-  })
-
-  it('never cover the ship’s own tile', () => {
     expect(inBroadside(gunship, 'port', gunship.tile)).toBe(false)
   })
 

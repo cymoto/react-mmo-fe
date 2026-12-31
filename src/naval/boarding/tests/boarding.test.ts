@@ -153,15 +153,12 @@ describe('a ship with nobody aboard to fight', () => {
 })
 
 describe('commands on deck', () => {
-  it('change nothing without a boarding, once it is over, or when the command changes nothing', () => {
+  it('change nothing without a boarding, or when the command changes nothing; one that doesn’t end the fight keeps the boarding going', () => {
     const calm = makeTestBattle([boarder, prize])
     expect(runBoardingCommand(calm, captainFalls('enemy'))).toBe(calm)
     const battle = boarded()
     expect(runBoardingCommand(battle, (deck) => deck)).toBe(battle)
-  })
-
-  it('a deck command that doesn’t end the fight keeps the boarding going', () => {
-    const battle = runBoardingCommand(boarded(), knockOut('pirate-deckhand-1'))
-    expect(battle.boarding?.battle.units.find((unit) => unit.id === 'pirate-deckhand-1')?.hp).toBe(0)
+    const going = runBoardingCommand(battle, knockOut('pirate-deckhand-1'))
+    expect(going.boarding?.battle.units.find((unit) => unit.id === 'pirate-deckhand-1')?.hp).toBe(0)
   })
 })

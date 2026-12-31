@@ -4,9 +4,9 @@
  * (Transport, Escort, Ship of the Line), the enemy fleet from the pirate ships (Skiff,
  * Skirmisher, Raider); a ship with no kind is its side's default kind (DEFAULT_SHIP_KIND
  * in config/naval.ts). A ship never carries more riflemen or crew than its kind holds
- * (maxRiflemen / maxCrew in config/port.ts SHIP_KINDS). Then createNavalBattle makes the battle:
- * a sea with a few rocks, the player's ships down the left edge facing right,
- * the enemy's down the right edge facing left.
+ * (maxRiflemen / maxCrew in config/port.ts SHIP_KINDS). Then createNavalBattle makes the battle with
+ * the same builders the port uses (fleets/fleetBattles.ts): a sea with a few rocks, the player's ships
+ * down the left edge facing right, the enemy's down the right edge facing left.
  *
  * The form also picks the scenario: an open-sea battle, or a pirate raid on your port (the port
  * raid's battle from fleets/fleetBattles.ts: the beach wall down the far-left column, lined with
@@ -20,11 +20,9 @@
 import { playgroundCaptainUnit } from '../battle/boarding/deckCrew'
 import { DEFAULT_SHIP_KIND, MAX_SHIPS_PER_SIDE, PLAYGROUND_RAID_WALL_CANNONS } from '../config/naval'
 import { PIRATE_SHIP_KINDS, PLAYER_SHIP_KINDS, SHIP_KINDS, type ShipKind } from '../config/port'
-import { SeededDice } from '../core/random'
-import { createPortRaidBattle, type FleetShip } from './fleets/fleetBattles'
+import { createPortRaidBattle, createSeaFightBattle, type FleetShip } from './fleets/fleetBattles'
 import type { NavalBattle } from './navalBattle'
-import { makeSea } from './sea'
-import { makeShip, type NavalSide, type Ship } from './ships'
+import type { NavalSide } from './ships'
 import { ENEMY_SHIP_NAMES, PLAYER_SHIP_NAMES, shipName } from './shipNames'
 
 /** One ship's kind and men, as picked in the form. */
@@ -145,28 +143,7 @@ const fleetOf = (plans: ShipPlan[], side: NavalSide): FleetShip[] => {
 /** A ship's id in the playground: p1, p2... for yours, e1, e2... for the enemy's. */
 const shipId = (side: NavalSide, index: number): string => `${side === 'player' ? 'p' : 'e'}${index + 1}`
 
-/** An open-sea battle: a sea with a few rocks, each fleet down its own edge. */
+/** An open-sea battle: the trade trip's sea fight (see fleets/fleetBattles.ts) with the picked ships, each fleet down its own edge. */
 const createSeaBattle = (setup: NavalSetup, seed: number): NavalBattle => {
-  const dice = new SeededDice(seed)
-  const sea = makeSea(dice)
-  const ships = [...placeFleet(setup.player, 'player', 1, sea.rows), ...placeFleet(setup.enemy, 'enemy', sea.cols - 2, sea.rows)]
-  return { sea, ships, turn: 1, result: null, log: ['Turn 1: your fleet’s orders.'], events: [], seed: dice.seed }
-}
-
-/** One side's ships in a column, spread evenly down the sea, facing the other side. */
-const placeFleet = (plans: ShipPlan[], side: NavalSide, column: number, rows: number): Ship[] => {
-  const names = side === 'player' ? PLAYER_SHIP_NAMES : ENEMY_SHIP_NAMES
-  return plans.map((plan, index) => {
-    const id = shipId(side, index)
-    return makeShip({
-      id,
-      name: shipName(names, index),
-      side,
-      tile: { x: column, y: Math.floor(((index + 0.5) * rows) / plans.length) },
-      facing: side === 'player' ? 'right' : 'left',
-      ...plan,
-      // Only the player's ships carry a captain; the enemy always has the Pirate Captain.
-      captain: side === 'player' ? playgroundCaptainUnit(`captain-${id}`) : undefined,
-    })
-  })
+  return createSeaFightBattle(fleetOf(setup.player, 'player'), fleetOf(setup.enemy, 'enemy'), seed, 'Turn 1: your fleet’s orders.')
 }

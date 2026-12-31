@@ -22,6 +22,9 @@ const game = (): GameState => {
 
 const assign = (state: GameState, ship: string, hero: string | null) => applyAction(state, { type: 'assignCaptain', ship, hero, player })
 
+/** A trade trip at sea on ship s3, captained by this hero. */
+const tripCaptainedBy = (hero: string) => newTradeTrip('t1', { ...emptyResources(), copper: 10 }, [{ ...portShip('s3'), captain: hero }], 0)
+
 describe('assigning a captain', () => {
   it('makes a hero the captain of a ship in port, and takes them off again', () => {
     const captained = assign(game(), 's1', 'a2')
@@ -56,19 +59,12 @@ describe('assigning a captain', () => {
 })
 
 describe('heroes at sea', () => {
-  it('a hero captaining a ship on a trade trip is at sea; one in port isn’t', () => {
+  it('a hero captaining a ship on a trade trip is at sea (one in port isn’t), and can’t go on a quest until the trip is back', () => {
     const state = game()
-    const trip = newTradeTrip('t1', { ...emptyResources(), copper: 10 }, [{ ...portShip('s3'), captain: 'a3' }], 0)
-    const sailing = { ...state, port: { ...state.port, ships: [{ ...portShip('s1'), captain: 'a2' }], trips: [trip] } }
+    const sailing = { ...state, port: { ...state.port, ships: [{ ...portShip('s1'), captain: 'a2' }], trips: [tripCaptainedBy('a3')] } }
     expect(isAtSea(sailing, 'a3')).toBe(true)
     expect(isAtSea(sailing, 'a2')).toBe(false)
     expect(canCaptain(sailing, 'a3')).toBe(false)
-  })
-
-  it('can’t go on a quest until the trip is back', () => {
-    const state = game()
-    const trip = newTradeTrip('t1', { ...emptyResources(), copper: 10 }, [{ ...portShip('s3'), captain: 'a3' }], 0)
-    const sailing = { ...state, port: { ...state.port, trips: [trip] } }
     expect(isValidParty(state, ['a3'])).toBe(true)
     expect(isValidParty(sailing, ['a3'])).toBe(false)
   })
@@ -91,8 +87,7 @@ describe('captains and quests', () => {
     const captained = assign(game(), 's1', 'a2')
     expect(captainQuestBlock(captained, 'a2')).toBe('Captain of the Test s1')
     expect(captainQuestBlock(captained, 'a3')).toBeNull()
-    const trip = newTradeTrip('t1', { ...emptyResources(), copper: 10 }, [{ ...portShip('s3'), captain: 'a3' }], 0)
-    const sailing = { ...captained, port: { ...captained.port, trips: [trip] } }
+    const sailing = { ...captained, port: { ...captained.port, trips: [tripCaptainedBy('a3')] } }
     expect(captainQuestBlock(sailing, 'a3')).toBe('Captain of the Test s3')
   })
 })

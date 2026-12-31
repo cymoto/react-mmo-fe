@@ -94,15 +94,13 @@ describe('pirate raids, as time passes', () => {
     expect(after.fights).toEqual([])
   })
 
-  it('are beaten off by a strong enough port', () => {
-    const after = advancePort(testPort({ nextRaidAt: hours(1), stockpile, ships: [strongShip, { ...strongShip, id: 's3' }], wallCannons: 4 }), hours(2))
-    expect(after.stockpile).toEqual(stockpile)
-    expect(after.fights).toEqual([])
-  })
-
-  it('are beaten off by ships with no hero too: the default captains defend the port', () => {
-    const noHeroes = [{ ...strongShip, captain: null }, { ...strongShip, id: 's3', captain: null }]
-    const after = advancePort(testPort({ nextRaidAt: hours(1), stockpile, ships: noHeroes, wallCannons: 4 }), hours(2))
+  it.each([
+    ['hero captains', 'a2'],
+    // A ship with no hero defends with the default captain.
+    ['no hero (the default captains defend the port)', null],
+  ])('are beaten off by a strong enough port, with %s', (_name, captain) => {
+    const ships = [{ ...strongShip, captain }, { ...strongShip, id: 's3', captain }]
+    const after = advancePort(testPort({ nextRaidAt: hours(1), stockpile, ships, wallCannons: 4 }), hours(2))
     expect(after.stockpile).toEqual(stockpile)
     expect(after.fights).toEqual([])
   })

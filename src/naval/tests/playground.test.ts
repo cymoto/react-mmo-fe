@@ -92,9 +92,7 @@ describe('starting a naval battle', () => {
     expect(battle.turn).toBe(1)
     expect(battle.result).toBeNull()
   })
-})
 
-describe('ship kinds in the playground', () => {
   it('makes a ship of the kind its plan names', () => {
     const setup = { player: [{ riflemen: 2, crew: 9, kind: 'ship-of-the-line' as const }], enemy: [{ riflemen: 2, crew: 4, kind: 'raider' as const }] }
     const battle = createNavalBattle(setup, 1)

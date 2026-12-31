@@ -9,16 +9,11 @@ import { fightSeed } from '../../raids/fights'
 /** What a defense fight for village v1 is about. */
 const defenseOfV1: FightStart = { kind: 'defense', village: 'v1', convoy: null, strength: 3, troops: { ...noTroops(), guard: 2 } }
 
-describe('worldOf', () => {
-  it('takes the map, copper, fights and fight number from the game', () => {
+describe('worldOf and withMap', () => {
+  it('takes the map, copper, fights and fight number from the game, and withMap swaps only the map', () => {
     const game = { ...createNewGame(0, 1), copper: 77n, nextFightNumber: 4 }
-    expect(worldOf(game)).toEqual({ map: game.map, copper: 77n, fights: game.fights, nextFightNumber: 4 })
-  })
-})
-
-describe('withMap', () => {
-  it('swaps only the map', () => {
-    const world = worldOf(createNewGame(0, 1))
+    const world = worldOf(game)
+    expect(world).toEqual({ map: game.map, copper: 77n, fights: game.fights, nextFightNumber: 4 })
     const map = { ...world.map, clock: 99 }
     expect(withMap(world, map)).toEqual({ ...world, map })
   })

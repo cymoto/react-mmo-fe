@@ -117,7 +117,7 @@ export const fightInBattle = (fights: readonly Fight[]): Fight | undefined => {
 }
 
 /** The defense fight waiting for this village, or undefined if it isn't under attack. */
-export const defenseOf = (fights: readonly Fight[], villageId: string): Fight | undefined => {
+const defenseOf = (fights: readonly Fight[], villageId: string): Fight | undefined => {
   return fights.find((fight) => fight.kind === 'defense' && fight.village === villageId)
 }
 

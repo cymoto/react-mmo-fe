@@ -18,19 +18,14 @@ describe('the course arrow’s colour for each step', () => {
     expect([1, 2].map((step) => stepColour(step, 2))).toEqual(['green', 'red'])
   })
 
-  it('gives one colour per step of the arrow (none for the ship’s own tile)', () => {
+  it('gives one colour per step of the arrow (none for the ship’s own tile), counting the moves already sailed this turn', () => {
     const ship = makeTestShip({ id: 'p1', tile: { x: 2, y: 2 }, facing: 'right' })
     const moves = shipMove(ship)
     const arrow = [{ x: 2, y: 2 }, { x: 3, y: 2 }, { x: 4, y: 2 }]
     expect(courseStepColours(ship, arrow)).toEqual([stepColour(1, moves), stepColour(2, moves)])
     expect(courseStepColours(ship, [{ x: 2, y: 2 }])).toEqual([])
-  })
-
-  it('counts the moves the ship already sailed this turn', () => {
-    const ship = makeTestShip({ id: 'p1', tile: { x: 2, y: 2 }, facing: 'right', movesUsed: 1 })
-    const moves = shipMove(ship)
-    const arrow = [{ x: 2, y: 2 }, { x: 3, y: 2 }]
-    expect(courseStepColours(ship, arrow)).toEqual([stepColour(2, moves)])
+    // One move already sailed: the arrow's first step is the ship's second this turn.
+    expect(courseStepColours({ ...ship, movesUsed: 1 }, arrow.slice(0, 2))).toEqual([stepColour(2, moves)])
   })
 })
 
@@ -59,12 +54,9 @@ describe('the cannons’ reach at the end of the course arrow', () => {
     expect(reach.some((tile) => tile.x > 3)).toBe(true)
   })
 
-  it('is nothing for a ship with no cannons (a Transport)', () => {
-    const ship = makeTestShip({ id: 'p1', kind: 'transport', tile: { x: 2, y: 5 }, facing: 'right' })
-    expect(courseCannonReach(makeTestBattle([ship]), ship, [{ x: 2, y: 5 }, { x: 3, y: 5 }])).toEqual([])
-  })
-
-  it('is nothing until the arrow has a step', () => {
+  it('is nothing for a ship with no cannons (a Transport), or until the arrow has a step', () => {
+    const transport = makeTestShip({ id: 'p1', kind: 'transport', tile: { x: 2, y: 5 }, facing: 'right' })
+    expect(courseCannonReach(makeTestBattle([transport]), transport, [{ x: 2, y: 5 }, { x: 3, y: 5 }])).toEqual([])
     const ship = makeTestShip({ id: 'p1', tile: { x: 2, y: 5 }, facing: 'right' })
     expect(courseCannonReach(makeTestBattle([ship]), ship, [{ x: 2, y: 5 }])).toEqual([])
   })

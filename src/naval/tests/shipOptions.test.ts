@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Boarding } from '../boarding/boarding'
+import type { NavalBattle } from '../navalBattle'
 import { allShipsDone, hasAnythingLeft, shipOptions } from '../shipOptions'
 import { makeTestBattle, makeTestShip } from './testNaval'
 
@@ -41,28 +42,15 @@ describe('allShipsDone (the sea battle ends your turn by itself)', () => {
   // Out of moves and with nobody in reach: nothing left it can do.
   const stuck = makeTestShip({ id: 'p3', tile: { x: 2, y: 8 }, movesUsed: 99 })
 
-  it('is true once every one of your ships is done or has nothing left', () => {
-    expect(allShipsDone(makeTestBattle([waited, stuck, far]))).toBe(true)
-  })
-
-  it('is false while any of your ships can still do something', () => {
-    expect(allShipsDone(makeTestBattle([waited, fresh, far]))).toBe(false)
-  })
-
-  it("doesn't count the enemy's ships", () => {
-    expect(allShipsDone(makeTestBattle([waited, { ...far, done: false }]))).toBe(true)
-  })
-
-  it('is false once the battle is over (nothing to end)', () => {
-    expect(allShipsDone({ ...makeTestBattle([waited, far]), result: 'won' })).toBe(false)
-  })
-
-  it('is false while a fight on deck is on', () => {
-    const boarding = {} as Boarding
-    expect(allShipsDone({ ...makeTestBattle([waited, far]), boarding })).toBe(false)
-  })
-
-  it('is false with no ships of yours left', () => {
-    expect(allShipsDone(makeTestBattle([far]))).toBe(false)
+  it.each<[string, NavalBattle, boolean]>([
+    ['true once every one of your ships is done or has nothing left', makeTestBattle([waited, stuck, far]), true],
+    ['false while any of your ships can still do something', makeTestBattle([waited, fresh, far]), false],
+    // The enemy's ships don't count.
+    ['true with an enemy ship not done', makeTestBattle([waited, { ...far, done: false }]), true],
+    ['false once the battle is over (nothing to end)', { ...makeTestBattle([waited, far]), result: 'won' }, false],
+    ['false while a fight on deck is on', { ...makeTestBattle([waited, far]), boarding: {} as Boarding }, false],
+    ['false with no ships of yours left', makeTestBattle([far]), false],
+  ])('is %s', (_name, battle, done) => {
+    expect(allShipsDone(battle)).toBe(done)
   })
 })

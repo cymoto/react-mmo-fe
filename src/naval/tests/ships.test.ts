@@ -9,6 +9,9 @@ describe('ships', () => {
     const ship = makeShip({ id: 'p1', kind: 'ship-of-the-line', side: 'player', tile: { x: 1, y: 2 }, facing: 'right', riflemen: 3, crew: 8 })
     const hull = SHIP_KINDS['ship-of-the-line'].hull
     expect(ship).toMatchObject({ kind: 'ship-of-the-line', hull, maxHull: hull, riflemen: 3, crew: 8, movesUsed: 0, cannonsFired: 0, firedPort: false, firedStarboard: false, riflesFired: false, done: false })
+    // A wall cannon has its own hull.
+    const wall = makeShip({ id: 'w1', kind: 'wall-cannon', side: 'player', tile: { x: 0, y: 3 }, facing: 'up', riflemen: 0, crew: 0 })
+    expect(wall).toMatchObject({ hull: WALL_CANNON_HP, maxHull: WALL_CANNON_HP })
   })
 
   it('get their side’s default kind when none is given', () => {
@@ -16,11 +19,6 @@ describe('ships', () => {
     const enemy = makeShip({ id: 'e1', side: 'enemy', tile: { x: 0, y: 0 }, facing: 'left', riflemen: 0, crew: 4 })
     expect(player).toMatchObject({ kind: DEFAULT_SHIP_KIND.player, hull: SHIP_KINDS[DEFAULT_SHIP_KIND.player].hull })
     expect(enemy.kind).toBe(DEFAULT_SHIP_KIND.enemy)
-  })
-
-  it('give a wall cannon its own hull', () => {
-    const wall = makeShip({ id: 'w1', kind: 'wall-cannon', side: 'player', tile: { x: 0, y: 3 }, facing: 'up', riflemen: 0, crew: 0 })
-    expect(wall).toMatchObject({ hull: WALL_CANNON_HP, maxHull: WALL_CANNON_HP })
   })
 
   it('get everything back at the start of a turn', () => {
@@ -38,12 +36,9 @@ describe('sailing needs a crew', () => {
     expect(movesLeft({ ...skiff, movesUsed: undefined })).toBe(SHIP_KINDS.skiff.move)
   })
 
-  it(`can't sail at all with fewer than ${SAILORS_TO_SAIL} sailor aboard`, () => {
+  it(`can't sail at all with fewer than ${SAILORS_TO_SAIL} sailor aboard, and a wall cannon never moves`, () => {
     expect(movesLeft(makeTestShip({ id: 'a', crew: SAILORS_TO_SAIL - 1 }))).toBe(0)
     expect(movesLeft(makeTestShip({ id: 'a', crew: SAILORS_TO_SAIL }))).toBeGreaterThan(0)
-  })
-
-  it('never lets a wall cannon move', () => {
     expect(movesLeft(makeTestShip({ id: 'w', kind: 'wall-cannon', crew: 0 }))).toBe(0)
   })
 })

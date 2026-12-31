@@ -45,14 +45,10 @@ describe('bandit camps', () => {
 })
 
 describe('rollBanditCamp', () => {
-  it('rolls no dice on a road that already has a camp, so the rolls after it stay the same', () => {
+  it('rolls no dice on a road that already has a camp (so the rolls after it stay the same), and rolls on a road with none', () => {
     const dice = new SeededDice(4)
     expect(rollBanditCamp(testVillage({}, { banditCamp: true }), dice)).toBe(false)
     expect(dice.seed).toBe(new SeededDice(4).seed)
-  })
-
-  it('rolls once on a road with no camp', () => {
-    const dice = new SeededDice(4)
     rollBanditCamp(testVillage(), dice)
     expect(dice.seed).not.toBe(new SeededDice(4).seed)
   })

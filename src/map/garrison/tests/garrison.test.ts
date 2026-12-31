@@ -14,13 +14,10 @@ const convoyWith = (troops: Convoy['troops']): Convoy => {
 }
 
 describe('a village’s garrison', () => {
-  it('a village with no garrison is level 0 and has no room for troops', () => {
+  it('a village with no garrison is level 0 and has no room for troops; a built garrison is at least level 1', () => {
     expect(hasGarrison(testVillage())).toBe(false)
     expect(garrisonLevel(testVillage())).toBe(0)
     expect(troopCap(testVillage())).toBe(0)
-  })
-
-  it('a built garrison is at least level 1', () => {
     expect(garrisonLevel(testVillage({ garrison: 1 }))).toBe(1)
     expect(garrisonLevel(guarded(3))).toBe(3)
   })

@@ -39,7 +39,7 @@ import { statsOf } from './shipKinds'
 import { cannonsReady, type Broadside, type Ship } from './ships'
 
 /** The way a broadside points: the ship's left (port) or right (starboard) as it faces. */
-export const broadsideDirection = (ship: Ship, side: Broadside): Facing => {
+const broadsideDirection = (ship: Ship, side: Broadside): Facing => {
   return side === 'port' ? portOf(ship.facing) : starboardOf(ship.facing)
 }
 

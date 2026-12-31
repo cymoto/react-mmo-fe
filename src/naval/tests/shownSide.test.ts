@@ -13,12 +13,9 @@ describe('the side a ship shows (its picture is drawn side-on, like the characte
     expect(shownSideOf(makeTestShip({ id: 'p1', facing: 'up', shownSide: 'left' }))).toBe('left')
   })
 
-  it('is its facing when a ship with no shown side yet (an older save) faces left or right', () => {
+  it('with no shown side yet (an older save), is its facing when it faces left or right, else right for the player and left for the pirates', () => {
     expect(shownSideOf(makeTestShip({ id: 'p1', facing: 'left' }))).toBe('left')
     expect(shownSideOf(makeTestShip({ id: 'e1', side: 'enemy', facing: 'right' }))).toBe('right')
-  })
-
-  it('is right for the player and left for the pirates when it faces up or down and has none yet', () => {
     expect(shownSideOf(makeTestShip({ id: 'p1', facing: 'up' }))).toBe('right')
     expect(shownSideOf(makeTestShip({ id: 'e1', side: 'enemy', facing: 'down' }))).toBe('left')
   })
@@ -28,22 +25,19 @@ describe('the side a ship shows (its picture is drawn side-on, like the characte
     expect(shownSideAfter('left', pathOf([5, 5], [5, 4], [6, 4], [6, 3]))).toBe('right')
   })
 
-  it('stays the same on a course of only up and down steps', () => {
+  it('stays the same on a course of only up and down steps, or with no steps at all (an empty path or one tile)', () => {
     expect(shownSideAfter('left', pathOf([5, 5], [5, 4], [5, 3]))).toBe('left')
+    expect(shownSideAfter('left', [])).toBe('left')
+    expect(shownSideAfter('right', [{ x: 3, y: 3 }])).toBe('right')
   })
 })
 
 describe('sailing changes the side a ship shows', () => {
-  it('flips it when it sails left', () => {
-    const ship = makeTestShip({ id: 'p1', tile: { x: 5, y: 5 }, facing: 'up' })
-    const battle = moveShip(makeTestBattle([ship]), 'p1', pathOf([5, 5], [4, 5]))
-    expect(findShip(battle, 'p1')!.shownSide).toBe('left')
-  })
-
-  it('keeps it when it sails up or down', () => {
-    const ship = makeTestShip({ id: 'p1', tile: { x: 5, y: 5 }, facing: 'left', shownSide: 'left' })
-    const battle = moveShip(makeTestBattle([ship]), 'p1', pathOf([5, 5], [5, 4], [5, 3]))
-    expect(findShip(battle, 'p1')!.shownSide).toBe('left')
+  it('flips it when it sails left, and keeps it when it sails up or down', () => {
+    const upShip = makeTestShip({ id: 'p1', tile: { x: 5, y: 5 }, facing: 'up' })
+    expect(findShip(moveShip(makeTestBattle([upShip]), 'p1', pathOf([5, 5], [4, 5])), 'p1')!.shownSide).toBe('left')
+    const leftShip = makeTestShip({ id: 'p1', tile: { x: 5, y: 5 }, facing: 'left', shownSide: 'left' })
+    expect(findShip(moveShip(makeTestBattle([leftShip]), 'p1', pathOf([5, 5], [5, 4], [5, 3])), 'p1')!.shownSide).toBe('left')
   })
 
   it('puts the side it showed in the sail event, so the screen can draw it that way until it glides', () => {
@@ -58,12 +52,5 @@ describe('sailing changes the side a ship shows', () => {
     expect(findShip(sailed, 'p1')!.shownSide).toBe('left')
     const undone = runNavalCommand(sailed, { kind: 'undoSail', shipId: 'p1' })
     expect(findShip(undone, 'p1')!.shownSide).toBe('right')
-  })
-})
-
-describe('shownSideAfter with paths of no steps', () => {
-  it('keeps the starting side for an empty path or a path of one tile', () => {
-    expect(shownSideAfter('left', [])).toBe('left')
-    expect(shownSideAfter('right', [{ x: 3, y: 3 }])).toBe('right')
   })
 })

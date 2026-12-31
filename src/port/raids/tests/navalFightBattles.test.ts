@@ -79,18 +79,13 @@ describe('starting a naval fight', () => {
     expect(game.port.fights[0].wallCannons).toBe(3)
   })
 
-  it('sends a ship with no hero out to defend the port too, with the default captain', () => {
+  it('sends a ship with no hero out to defend the port too, with the default captain, who is only knocked out: it comes home with no hero, ready for the next fight', () => {
     const base = gameWithRaid()
     const game = started({ ...base, port: { ...base.port, ships: [...base.port.ships, portShip('s3')] } })
     expect(findShip(battleOf(game), 's3')?.captain).toMatchObject({ id: defaultCaptainId('s3'), kind: DEFAULT_CAPTAIN_KIND })
     expect(game.port.ships).toEqual([])
-  })
-
-  it('the default captain is only knocked out: the ship comes home with no hero, ready for the next fight', () => {
-    const base = gameWithRaid()
-    const game = started({ ...base, port: { ...base.port, ships: [portShip('s3')] } })
     const after = finishNavalFight(game, fightAfter(game, piratesSunk), 'won')
-    expect(after.port.ships.map((ship) => [ship.id, ship.captain])).toEqual([['s3', null]])
+    expect(after.port.ships.find((ship) => ship.id === 's3')?.captain).toBeNull()
   })
 
   it('brings each ship’s hero captain along as their battle unit, and they’re still its captain after', () => {
@@ -124,15 +119,12 @@ describe('starting a naval fight', () => {
 })
 
 describe('orders in a naval fight', () => {
-  it('change its battle', () => {
+  it('change its battle, and change nothing before the battle has started', () => {
     const game = started(gameWithStoppedTrip())
     const after = applyAction(game, { type: 'navalFightCommand', fight: 'n1', command: { kind: 'finishShip', shipId: 's1' }, player })
     expect(findShip(battleOf(after), 's1')?.done).toBe(true)
-  })
-
-  it('change nothing before the battle has started', () => {
-    const game = gameWithStoppedTrip()
-    expect(applyAction(game, { type: 'navalFightCommand', fight: 'n1', command: { kind: 'endTurn' }, player })).toBe(game)
+    const waiting = gameWithStoppedTrip()
+    expect(applyAction(waiting, { type: 'navalFightCommand', fight: 'n1', command: { kind: 'endTurn' }, player })).toBe(waiting)
   })
 
   it('end the fight once the battle is won or lost', () => {

@@ -68,7 +68,7 @@ export const boardingTargets = (battle: NavalBattle, ship: Ship): Ship[] => {
 }
 
 /** True while a fight on deck is going on. */
-export const isBoarding = (battle: NavalBattle): boolean => {
+const isBoarding = (battle: NavalBattle): boolean => {
   return Boolean(battle.boarding)
 }
 

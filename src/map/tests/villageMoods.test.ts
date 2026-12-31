@@ -15,16 +15,14 @@ const mineVillage = (): Village => {
 }
 
 describe('what a mood does', () => {
-  it('a festival makes the village make more, a sickness less', () => {
+  // (How much less a grateful village is raided is checked in raids/tests/raids.test.ts.)
+  it('a festival or a grateful village makes more, a sickness less', () => {
     expect(villageRates(withMood(mineVillage(), 'festival', 0)).copper).toBe(VILLAGE_MOODS.festival.output)
     expect(villageRates(withMood(mineVillage(), 'sickness', 0)).copper).toBe(VILLAGE_MOODS.sickness.output)
-    expect(VILLAGE_MOODS.festival.output).toBeGreaterThan(1)
-    expect(VILLAGE_MOODS.sickness.output).toBeLessThan(1)
-  })
-
-  // (How much less a grateful village is raided is checked in raids/tests/raids.test.ts.)
-  it('a grateful village makes more', () => {
     expect(villageRates(withMood(mineVillage(), 'grateful', 0)).copper).toBe(VILLAGE_MOODS.grateful.output)
+    expect(VILLAGE_MOODS.festival.output).toBeGreaterThan(1)
+    expect(VILLAGE_MOODS.grateful.output).toBeGreaterThan(1)
+    expect(VILLAGE_MOODS.sickness.output).toBeLessThan(1)
   })
 
   it('a village in no mood makes and is raided as normal', () => {
@@ -91,16 +89,13 @@ describe('moodChances: hospitals and community centers', () => {
     expect(moodChances(mineVillage())).toEqual({ festival: half, sickness: half })
   })
 
-  it('each hospital makes a sickness 5% less likely, and leaves festivals alone', () => {
-    const chances = moodChances(withBuildings(mineVillage(), { hospital: 2 }))
-    expect(chances.sickness).toBeCloseTo(half * 0.9)
-    expect(chances.festival).toBeCloseTo(half)
-  })
-
-  it('each community center makes a festival 5% more likely, and leaves sicknesses alone', () => {
-    const chances = moodChances(withBuildings(mineVillage(), { communityCenter: 4 }))
-    expect(chances.festival).toBeCloseTo(half * 1.2)
-    expect(chances.sickness).toBeCloseTo(half)
+  it('each hospital makes a sickness 5% less likely and each community center a festival 5% more likely, each leaving the other mood alone', () => {
+    const hospitals = moodChances(withBuildings(mineVillage(), { hospital: 2 }))
+    expect(hospitals.sickness).toBeCloseTo(half * 0.9)
+    expect(hospitals.festival).toBeCloseTo(half)
+    const centers = moodChances(withBuildings(mineVillage(), { communityCenter: 4 }))
+    expect(centers.festival).toBeCloseTo(half * 1.2)
+    expect(centers.sickness).toBeCloseTo(half)
   })
 
   it('counts at most 10 of each, so 50% at most', () => {
@@ -151,12 +146,9 @@ describe('mood words', () => {
     expect(describeMood({ kind: 'grateful', endsAt: 4 * HOUR }, 0)).toBe('Grateful: makes 25% more, raided 50% less often for 4h 0m more')
   })
 
-  it('rounds the time left up to the minute, and never below 0', () => {
+  it('rounds the time left up to the minute, never below 0, and says 0m (not NaNm) when the time is not a number', () => {
     expect(describeMood({ kind: 'festival', endsAt: MINUTE + 1 }, 0)).toMatch(/for 2m more$/)
     expect(describeMood({ kind: 'festival', endsAt: 0 }, HOUR)).toMatch(/for 0m more$/)
-  })
-
-  it('says 0m, not NaNm, when the time is not a number', () => {
     expect(describeMood({ kind: 'festival', endsAt: HOUR }, Number.NaN)).toMatch(/for 0m more$/)
   })
 
