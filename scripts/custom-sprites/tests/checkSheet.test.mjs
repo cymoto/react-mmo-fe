@@ -91,6 +91,24 @@ describe('the unique heroes’ own sheets', () => {
   })
 })
 
+describe('a unique hero’s battle sheet (its own frame size and rows, like Noelani on her horse)', () => {
+  const WITH_MOUNT = { ...LAYOUT, unique: ['noelani'], battleSheets: { 'noelani-mounted': { frame: 64, rows: ['idle', 'walk', 'shoot'] } } }
+
+  it('knows it by the layout’s battleSheets, in the unique folder', () => {
+    expect(knownSheets(WITH_MOUNT).has('unique/noelani-mounted.png')).toBe(true)
+  })
+
+  it('wants its own frame size across and one of its rows down', () => {
+    expect(expectedSize(WITH_MOUNT, 'unique/noelani-mounted.png')).toEqual({ width: 256, height: 192 })
+    expect(checkSheet(WITH_MOUNT, 'unique/noelani-mounted.png', fakePng(256, 192)).problems).toEqual([])
+  })
+
+  it('spells out its own grid when the size is wrong', () => {
+    const { problems } = checkSheet(WITH_MOUNT, 'unique/noelani-mounted.png', fakePng(192, 288))
+    expect(problems).toEqual(['is 192 x 288 pixels, but should be 256 x 192 (4 frames of 64 across, 3 rows down: idle, walk, shoot)'])
+  })
+})
+
 describe('expectedSize', () => {
   it('is 6 rows tall for the body, armor and weapons, and 2 rows tall for enemies', () => {
     expect(expectedSize(LAYOUT, 'body.png')).toEqual({ width: 192, height: 288 })

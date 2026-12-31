@@ -16,7 +16,8 @@
  * - body.png and armor/<id>.png: the troops' and bandits' plain body and every troop armor
  *   sheet (helmets and hoods included), the same way.
  * - weapons/<id>.png: one per weapon sheet, the same way.
- * - unique/<id>.png: one per unique hero's whole sheet (like Noelani's), the same way.
+ * - unique/<id>.png: one per unique hero's whole sheet (like Noelani's), the same way, and one per
+ *   unique hero battle sheet (like unique/noelani-mounted.png, her on her horse) at its own frame size.
  * - weapons/tiers/<id>@<tier>.png and hero-armor/tiers/<id>@<tier>.png: one per tier sheet
  *   (each tiered weapon and hero armor in every tier above Copper, see scripts/sprites/tierSheets.mjs).
  * - effect-<size>.png: a blank template for each effect frame size.

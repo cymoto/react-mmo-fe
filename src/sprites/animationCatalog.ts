@@ -8,7 +8,8 @@
  *   so a few colors show too (every color of every style would be 56 cards).
  * - Armor: each armor (helmets and hoods, as troops wear it) over the body, playing every hero row.
  * - Hero armor: each armor drawn with no helmet or hood, worn by a hero in the default look.
- * - Unique heroes: each unique hero's own whole sheet (like Noelani's), playing every hero row.
+ * - Unique heroes: each unique hero's own whole sheet (like Noelani's), playing every hero row,
+ *   then her battle sheet if she has one (Noelani on her horse), playing its own rows.
  * - Weapons: each weapon in the body's hand, playing only the rows its sheet
  *   draws (a sword has no shooting rows, a bow no swing). A weapon that
  *   smashes (the great hammer) is marked `smash`, so the page also plays its
@@ -114,9 +115,12 @@ const heroArmorGroup = (layout: CatalogLayout, names: NameLookup): AnimationGrou
   return { id: 'heroArmor', title: 'Hero armor', entries: (layout.heroArmor ?? []).map((id) => heroArmorEntry(layout, id, names.gear(id))) }
 }
 
-/** The Unique heroes heading: each unique hero's own sheet (layout.json's "unique"; none in older layouts). */
+/**
+ * The Unique heroes heading: each unique hero's own sheet (layout.json's "unique"; none in older
+ * layouts), each followed by her battle sheet if the config gives her one and layout.json has it.
+ */
 const uniqueHeroGroup = (layout: CatalogLayout): AnimationGroup => {
-  return { id: 'uniqueHeroes', title: 'Unique heroes', entries: (layout.unique ?? []).map((id) => uniqueHeroEntry(layout, id)) }
+  return { id: 'uniqueHeroes', title: 'Unique heroes', entries: (layout.unique ?? []).flatMap((id) => [uniqueHeroEntry(layout, id), ...battleSheetEntries(layout, id)]) }
 }
 
 /** The Armor heading: one entry per armor sheet. */
@@ -176,6 +180,18 @@ const heroArmorEntry = (layout: CatalogLayout, id: string, label: string): Figur
 const uniqueHeroEntry = (layout: CatalogLayout, id: string): FigureAnimation => {
   const label = UNIQUE_HEROES[id as UniqueHeroId]?.name ?? id
   return { type: 'figure', key: `unique-${id}`, label, layers: [{ kind: 'unique', id }], rows: layout.heroRows }
+}
+
+/**
+ * A unique hero's battle sheet (Noelani on her horse), right after her standing one, playing its own
+ * rows: none when the config gives her none, or layout.json doesn't list it (an older layout).
+ */
+const battleSheetEntries = (layout: CatalogLayout, heroId: string): FigureAnimation[] => {
+  const hero = UNIQUE_HEROES[heroId as UniqueHeroId]
+  const sheetId = hero?.battleSheet?.id
+  if (!sheetId || !layout.battleSheets?.[sheetId]) return []
+  const label = `${hero.name} in battle`
+  return [{ type: 'figure', key: `unique-${sheetId}`, label, layers: [{ kind: 'unique', id: sheetId }], rows: rowsOf(layout, 'unique', sheetId) }]
 }
 
 /** One armor or weapon sheet, drawn over the body so it's seen the way it looks in a battle. `rows` defaults to every hero row. */

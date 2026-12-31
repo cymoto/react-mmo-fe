@@ -89,6 +89,7 @@ All of these are **PNG, 8-bit RGBA, see-through background**. "Drop yours at" is
 | **Pirate rifleman and deckhand** (the pirates on deck) | `sprites/enemies/pirate_rifleman.png`, `pirate_deckhand.png` | **192 x 144** | 48 x 48 | 4 | **3**: `idle`, `attack`, `walk` | `sprites/custom/enemies/<id>.png` | `templates/enemies/<id>.png` | **left** | a boarding battle |
 | **Pirate captain** | `sprites/enemies/pirate_captain.png` | 192 x 96 | 48 x 48 | 4 | 2: `idle`, `attack` (pistol, then cutlass) | `sprites/custom/enemies/pirate_captain.png` | `templates/enemies/pirate_captain.png` | **left** | a boarding battle |
 | **Unique hero** (a hero with her own look, gear and quests, like Noelani: one whole picture per frame, nothing stacked, see 2.6) | `sprites/unique/<id>.png`, 1 file now: `noelani` | 192 x 288 | 48 x 48 | 4 | the same 6 as a hero (`idle`, `walk`, `swing`, `shoot-bow`, `shoot-gun`, `cast`) | `sprites/custom/unique/<id>.png` | `templates/unique/<id>.png` | right | Info > Animations > Unique heroes; her quest on the Quest board |
+| **Unique hero in battle** (her battle sheet, used only on the battle board and fight cards, like Noelani riding her brown horse; see 2.6) | `sprites/unique/noelani-mounted.png` | **256 x 192** | **64 x 64** | 4 | **3**: `idle`, `walk`, `shoot` | `sprites/custom/unique/noelani-mounted.png` | `templates/unique/noelani-mounted.png` | right | Info > Animations > Unique heroes ("Noelani in battle"); Info > Previews > Unique heroes; any battle she's in |
 | **Effect** (arrows, bullets, spells, slashes, bites: one row, no animations to pick from) | `sprites/effects/<id>.png`, 29 files (table in 2.4) | its own: **frames x size wide, size tall**, like `arrow.png` 96 x 24 | 16, 24, 32 or 48 square (table in 2.4) | 4 | **1** row | `sprites/custom/effects/<id>.png` | `templates/effects/<id>.png` (or a blank `templates/effect-16.png`, `effect-24.png`, `effect-32.png`, `effect-48.png`) | flying ones point **right** | Info > Animations > Effects; any fight card |
 
 Which way they face: draw each sheet facing **one** way only. Heroes, troops, bandits and their
@@ -312,6 +313,7 @@ hide or delete the template layer before you export. All of them are in
 | `enemies/<id>.png` | 192 x 96, or 192 x 144 for the six with a 3rd row | One per enemy sheet (44), with each row's name written in its first frame. |
 | `effects/<id>.png` | that effect's sheet size | One per effect (29). |
 | `unique/<id>.png` | 192 x 288 | One per unique hero (1: `noelani`), her sheet faint underneath. |
+| `unique/noelani-mounted.png` | 256 x 192 | Noelani's battle sheet (on her horse), faint underneath, each row's name in its first frame, the ground line 2 pixels above the bottom of each frame. |
 
 The dialogue portraits' templates are beside the portraits, not in `sprites/templates/`: see 2.6.
 
@@ -324,9 +326,11 @@ sheet has no template of the right size.
 A **unique hero** (see `src/config/uniqueHeroes.ts`) has her own look, gear, abilities and quests.
 The first one is **Noelani**: long blue hair (spiky on top, gentle waves down her back), a
 sleeveless red crop top, baggy white pants and a
-pistol in each hand. She has **two pictures**, and you can redo either one.
+pistol in each hand. She has **three pictures**, and you can redo any of them: her standing sheet
+(everywhere outside battle), her battle sheet (riding a brown horse, only in battle) and her
+dialogue portrait.
 
-#### Her sprite sheet (the battle board, fight cards, cards and round portraits)
+#### Her standing sprite sheet (cards, round portraits and Info: everywhere outside battle)
 
 | Thing | Exactly |
 | --- | --- |
@@ -342,6 +346,26 @@ pistol in each hand. She has **two pictures**, and you can redo either one.
 | Where her head goes | the same spot as every hero (the middle of the head at x 24, y 13 in each frame, 1 lower in idle frames 3 and 4), because her **round portrait** is cut from her first `idle` frame: the 30 x 30 square from x 9 to 38 and y 0 to 29. |
 | Feet | on y = 45 in every frame, like everyone. |
 | Note | Her two shooting rows don't follow the template's red and blue hand dots (those are for one gun at the shoulder): follow her own faint drawing instead. |
+| In battle | not used on the battle board or fight cards: her battle sheet below is (n: "use her like regular standing portrait thing for most things EXCEPT in battle she should be riding a brown horse"). Her round portrait in the battle's unit info is still cut from this sheet. Its rows still matter for a unique hero with no battle sheet. |
+
+#### Her battle sprite sheet (riding a brown horse: the battle board and fight cards only)
+
+| Thing | Exactly |
+| --- | --- |
+| The game's file | `public/art/sprites/unique/noelani-mounted.png` (drawn by `scripts/sprites/unique/noelani-mounted.mjs`, the horse in `scripts/sprites/unique/parts/brownHorse.mjs`) |
+| Drop yours at | `public/art/sprites/custom/unique/noelani-mounted.png` |
+| Start from | `public/art/sprites/templates/unique/noelani-mounted.png` (her current battle sheet faint underneath) |
+| Size | **256 x 192** pixels: 4 frames across, 3 rows down, each frame **64 x 64** (bigger than a hero's 48, to fit a horse) |
+| Type | PNG, 8-bit RGBA, see-through background |
+| Rows, top to bottom | `idle` (0 to 63), `walk` (64 to 127), `shoot` (128 to 191). No `swing` or `cast`: she never swings or casts (a row the sheet doesn't have shows `idle`). |
+| Faces | **right** (the game mirrors her when she rides left) |
+| What's in it | **all of it in one picture**: Noelani (same face, hair, outfit, pistols) sitting on a brown horse. |
+| `idle` | the horse breathing (barrel swelling, head dipping a pixel) and swishing its tail; her with the reins in her front hand. |
+| `walk` | a trot: the legs in diagonal pairs, the horse springing up a pixel as each pair pushes off, her bobbing in the saddle. |
+| `shoot` | her attack. Frame 1 the horse starts to rear, frame 2 it's up, turned a little to its left (a touch shorter front to back) with its front legs pawing and she raises her pistol, frame 3 **she fires** (muzzle flash, the pistol kicks up), frame 4 the horse comes back down. |
+| Hooves | on **y = 61** in every frame (the template's ground line is y = 62): 2 pixels above the bottom, like a hero's feet on y = 45 of 48. |
+| How the game places it | the 64 x 64 frame is drawn a third bigger than a hero's 48 x 48 frame and stood on the same spot (the bottom middle of the tile), so its pixels are the same size as everyone's; the horse spills over the tiles beside and above hers. Keep the horse and her roughly in the middle (x 32) so she stands on her own tile. |
+| Which sheet it is | `src/config/uniqueHeroes.ts` names it: `battleSheet: { id: 'noelani-mounted', attackRow: 'shoot' }`. Its frame size and rows are in `layout.json` under `battleSheets`. |
 
 #### Her dialogue portrait (the story scenes, beside the text box)
 
@@ -358,14 +382,18 @@ pistol in each hand. She has **two pictures**, and you can redo either one.
 | What yours can be | anything that fits 96 x 144: her whole body like now, or a bigger head and shoulders. |
 | The template's dotted lines | across, from the top: the top of the head (y 3), the eyes (y 33), the chin (y 57), the shoulders (y 66), where her sprite's are; down the middle (x 48). Keep a new character's head on the same lines so everyone in a scene is the same size. |
 
-Then `npm run check-sprites` checks both (name, size, see-through), and you can look at the sheet in
-Info > Animations > Unique heroes and the portrait in Info > Previews > Unique heroes and her quest's story scenes.
+Then `npm run check-sprites` checks them all (name, size, see-through), and you can look at both sheets in
+Info > Animations > Unique heroes (her battle sheet is "Noelani in battle") and the portrait in Info > Previews > Unique heroes and her quest's story scenes.
 
 To **add another unique hero's pictures** later: a new file in `scripts/sprites/unique/<id>.mjs`
 (copy `noelani.mjs`) and `scripts/portraits/<id>.mjs` (copy that `noelani.mjs`: an `id` and the
 `sheet` to make it from), then run `node scripts/draw-sprite-sheets.mjs`. It draws
 `sprites/unique/<id>.png`, then makes `portraits/<id>.png` from it, draws both templates, and lists
-the new sheet in `layout.json` under `unique`. The hero's numbers and quests are data too (an entry in `src/config/uniqueHeroes.ts` and a quest
+the new sheet in `layout.json` under `unique`. To give them a battle sheet of their own too (like
+Noelani's horse), copy `scripts/sprites/unique/noelani-mounted.mjs` to `<id>-mounted.mjs` (any id
+works; a file that exports its own `frame` size and `rows` is a battle sheet, listed under
+`battleSheets`) and name it in their config entry: `battleSheet: { id: '<id>-mounted', attackRow: 'shoot' }`.
+The hero's numbers and quests are data too (an entry in `src/config/uniqueHeroes.ts` and a quest
 file in `src/uniqueHeroes/quests/data/`): see "Add a whole new unique hero" in `src/uniqueHeroes/quests/README.md`.
 
 ---
@@ -450,8 +478,12 @@ table in 2.1: a body, a hero armor (`custom/hero-armor/plate-armor.png`), a weap
 5. For her talking picture: open `public/art/portraits/templates/noelani.png` (96 x 144, her sprite
    made bigger faint underneath), draw her **facing right** on a new layer, hide the template,
    export a **96 x 144** PNG and save it as `public/art/portraits/custom/noelani.png`.
-6. `npm run check-sprites` (both should say `OK`), then `npm run dev`: Info > Animations > Unique
-   heroes plays her sheet; her quest's story scenes show the portrait.
+6. For her battle sheet (on her horse): open `public/art/sprites/templates/unique/noelani-mounted.png`
+   (256 x 192: 3 rows of 64 x 64 frames, `IDLE`, `WALK`, `SHOOT`), draw her on the horse facing
+   **right** with the hooves on the ground line (y = 61 in each frame), hide the template, export a
+   **256 x 192** PNG and save it as `public/art/sprites/custom/unique/noelani-mounted.png`.
+7. `npm run check-sprites` (each should say `OK`), then `npm run dev`: Info > Animations > Unique
+   heroes plays both sheets; her quest's story scenes show the portrait; any battle she's in shows her on the horse.
 
 ### An enemy: the Lich
 
@@ -551,7 +583,8 @@ brand new `custom/` file doesn't show), and on the live site a few minutes after
 | Soft, blurry edges, in-between colours | Anti-aliasing or smooth scaling. | Pencil tool, anti-aliasing off, scale only with "nearest neighbour". |
 | The hero faces left, or the enemy right | Drawn facing the wrong way. | Flip the whole picture horizontally (Flip Horizontal in the Edit or Image menu). Heroes, unique heroes and their layers face right; every `enemies/` sheet faces left; ship side pictures face right; dialogue portraits face right. |
 | A dialogue portrait looks away from the middle on the right side | It was drawn facing left. | Draw it facing right only; the game flips it on the right side. |
-| Noelani has no pistols in battle | Her sheet is one whole picture: nothing adds a weapon on top. | Draw both pistols into every frame of `custom/unique/noelani.png`. |
+| Noelani has no pistols in battle | Her sheets are whole pictures: nothing adds a weapon on top. | Draw her pistols into every frame of `custom/unique/noelani-mounted.png` (her battle sheet) and both pistols into `custom/unique/noelani.png`. |
+| Noelani in battle is cut in pieces or the horse is squashed | Her battle sheet was saved at the hero size (192 x 288). | Save it **256 x 192**: 3 rows of 64 x 64 frames (`idle`, `walk`, `shoot`). `npm run check-sprites` says what it should be. |
 | The wrong animation plays (walking when it should swing) | Rows in the wrong order. | Hero rows: idle, walk, swing, shoot-bow, shoot-gun, cast. Enemy rows: idle, attack (then breathe or walk). |
 | Part of the character is cut off, or shows in the next frame | It crosses its 48 x 48 box. | Keep every frame inside its own box. |
 | The character jumps or slides between frames | Frames not lined up with the guide. | Match the head, hands and feet to the template's marks in every frame; feet on y = 45. |

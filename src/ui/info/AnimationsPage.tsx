@@ -67,7 +67,8 @@ const FigureCard = ({ entry }: { entry: FigureAnimation }) => {
         {entry.rows.map((row) => (
           <figure key={row} className="anim-cell">
             <div className="anim-figure">
-              <SpriteFigure layers={entry.layers} row={row} />
+              {/* fit: a bigger battle sheet (Noelani on her horse) is squeezed into its cell, not spilling over the next. */}
+              <SpriteFigure layers={entry.layers} row={row} fit />
             </div>
             <figcaption>{row}</figcaption>
           </figure>

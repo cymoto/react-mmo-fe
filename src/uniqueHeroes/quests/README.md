@@ -247,7 +247,7 @@ Say the new hero is Kai (`kai`):
    },
    ```
 
-2. **Their pictures**: a battle sprite sheet and a dialogue portrait. Copy `scripts/sprites/unique/noelani.mjs` to `scripts/sprites/unique/kai.mjs` and `scripts/portraits/noelani.mjs` to `scripts/portraits/kai.mjs`, change `id` (and `sheet`) to `kai`, then run `node scripts/draw-sprite-sheets.mjs`. Or draw them yourself: see "Unique heroes" in `public/art/REPLACE-THE-ART.md` for the exact files, sizes and places (`public/art/sprites/custom/unique/kai.png` and `public/art/portraits/custom/kai.png`).
+2. **Their pictures**: a battle sprite sheet and a dialogue portrait. Copy `scripts/sprites/unique/noelani.mjs` to `scripts/sprites/unique/kai.mjs` and `scripts/portraits/noelani.mjs` to `scripts/portraits/kai.mjs`, change `id` (and `sheet`) to `kai`, then run `node scripts/draw-sprite-sheets.mjs`. Or draw them yourself: see "Unique heroes" in `public/art/REPLACE-THE-ART.md` for the exact files, sizes and places (`public/art/sprites/custom/unique/kai.png` and `public/art/portraits/custom/kai.png`). A battle sheet of their own is optional (Noelani's is her on a brown horse): copy `scripts/sprites/unique/noelani-mounted.mjs` to `kai-mounted.mjs`, change its `id`, and add `battleSheet: { id: 'kai-mounted', attackRow: 'shoot' }` to their entry. Without one they fight in their standing sheet.
 3. **Their first quest**: a new file `data/kai-1.json` with `"heroId": "kai"` and `"step": 1` (copy the example above and change it). They can speak in any quest as `kai`, with no cast entry.
 4. `npm test` (the data check fails while a hero has no quests, since they could never join), then look at them in Info > Previews > Unique heroes.
 

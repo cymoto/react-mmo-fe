@@ -879,5 +879,15 @@
   ],
   "unique": [
     "noelani"
-  ]
+  ],
+  "battleSheets": {
+    "noelani-mounted": {
+      "frame": 64,
+      "rows": [
+        "idle",
+        "walk",
+        "shoot"
+      ]
+    }
+  }
 }
