@@ -1,6 +1,6 @@
 # Unique heroes' quests
 
-A unique hero (like Noelani or Vairess) has their own quests: a set story, not rolled from random events. Every quest is **one JSON file** in `data/`, like `data/noelani-1.json` (Noelani hunts the Rattlesnake Gang) or `data/vairess-1.json` (Vairess saves her grove from woodcutters and their hired bandits): its dialogue, scenes, choices and what they change, events, set battles (which enemies, how tough), the reward and its place in the hero's chain are all in that one file. You never have to touch the game's rules or screens to change a story, add a quest, or even add a whole new unique hero: everything below is editing or copying data files.
+A unique hero (like Noelani, Vairess or Penelope) has their own quests: a set story, not rolled from random events. Every quest is **one JSON file** in `data/`, like `data/noelani-1.json` (Noelani hunts the Rattlesnake Gang), `data/vairess-1.json` (Vairess saves her grove from woodcutters and their hired bandits) or `data/penelope-1.json` (Penelope fetches her kidnapped master back from the Red Hand gang, with an Agility check and a Wisdom check on the way in): its dialogue, scenes, choices and what they change, events, set battles (which enemies, how tough), the reward and its place in the hero's chain are all in that one file. You never have to touch the game's rules or screens to change a story, add a quest, or even add a whole new unique hero: everything below is editing or copying data files.
 
 - **The file's name is the quest's id.** `data/noelani-1.json` is the quest `noelani-1`. Any `.json` file in `data/` is picked up by itself (there's no list to add it to). The one exception is `data/quest.schema.json`, which describes the files.
 - **Each quest says whose it is and where it comes in their chain**: `"heroId": "noelani"` and `"step": 1`. The hero offers their quests one at a time, in step order (1, then 2, then 3...), and joins you after the last one.
@@ -11,7 +11,7 @@ A unique hero (like Noelani or Vairess) has their own quests: a set story, not r
      It catches an unknown or misspelled field, a missing one, a value of the wrong kind (text, a number, a whole number, true/false, a list, null), a scene `kind` or portrait `side` that isn't one of the choices, and a `step` below 1. A file with a shape mistake is left out of the game until it's fixed (the game still runs), and Info > Previews > Unique heroes lists why at the top.
   2. **The story** (the data check, `questCheck.ts`, run by `tests/questContent.test.ts`), naming the quest and the scene:
      `Quest "noelani-1", scene "climb": it leads to "fihgt", which isn’t one of the quest’s scenes.`
-     It catches: a `next` or choice pointing at a scene that isn't there, a scene nothing leads to, a scene with no way out to the end (it only loops back), an empty dialogue, an empty line, a choice with no words, an empty `choices` list, a speaker nobody knows, an event with no title or text, an event picture that isn't in `public/art/events/`, a battle with no enemies, an enemy kind that isn't in `src/config/enemies.ts`, a hero that isn't in `src/config/uniqueHeroes.ts`, a cast portrait file that isn't there, and in each hero's chain a missing step (a gap), two quests on the same step, or a hero with no quests at all.
+     It catches: a `next` or choice (or a checked choice's `fail`) pointing at a scene that isn't there, a scene nothing leads to, a scene with no way out to the end (it only loops back), an empty dialogue, an empty line, a choice with no words, an empty `choices` list, a speaker nobody knows, an event with no title or text, an event picture that isn't in `public/art/events/`, a battle with no enemies, an enemy kind that isn't in `src/config/enemies.ts`, a hero that isn't in `src/config/uniqueHeroes.ts`, a cast portrait file that isn't there, and in each hero's chain a missing step (a gap), two quests on the same step, or a hero with no quests at all.
 - **See it played** (admins only): Info > Previews > Unique heroes. Pick the hero at the top, then any quest and any scene in the Dialogue preview: it plays in the real dialogue box, choices follow the story (with what they did at the top of the next scene), and a battle goes on as if it was won. New heroes, quests and scenes show up there by themselves. Nothing there changes your game. With `npm run dev` running, saving a file updates the page.
 
 ### JSON in two minutes
@@ -89,6 +89,30 @@ A choice can also change things, and say what happened at the top of the next sc
   - `hp`: added to everyone still standing (below 0 takes HP away). Nobody goes below 1 or above their most HP from a choice.
   - `rewardCopper`: added to the quest's reward (paid when it's won; below 0 takes some away).
 - `result` (optional): lines shown at the top of the next scene (a line for each effect is added by itself).
+
+### A choice with a stat check
+
+A choice can roll a stat check, like an Agility check to sneak in or a Wisdom check to talk your way past the guards. The party member still standing with the best of that stat rolls with the quest's dice: 60% when they have exactly the `need`, 10% more for each point over and 10% less for each point under, never below 5% or above 95% (the same numbers as the usual quests' stat rolls, in `src/config/quests.ts`). The button shows the check and its chance, like "Sneak in through the broken back wall (Agility check, 50%)", and the next scene starts with how it went, like "Agility check passed (Mira, 5 Agility)."
+
+```json
+{
+  "label": "Sneak in through the broken back wall",
+  "next": "sneak",
+  "result": ["You slip through the rubble and into the yard without a sound."],
+  "check": {
+    "stat": "agility",
+    "need": 4,
+    "fail": { "next": "spotted", "effects": { "hp": -2 }, "result": ["The whole wall comes down with a crash."] }
+  }
+}
+```
+
+- The choice's own `next`, `effects` and `result` are what happens when the check **passes**.
+- `check.stat`: `strength`, `intelligence`, `agility`, `wisdom`, `faith` or `toughness`.
+- `check.need`: the stat for a 60% chance.
+- `check.fail`: what happens when it **fails** instead: its own `next` (a scene, or `null` to win the quest there), and optional `effects` and `result`, like a choice's.
+
+The same quest played the same way always rolls the same (the dice come from the quest's `seed`). In Info > Previews > Unique heroes, a checked choice on an event card has two buttons, "passes" and "fails", so both ways can be read (a checked choice in a dialogue box previews as passed).
 
 ### Add a new scene
 
@@ -279,6 +303,7 @@ The quest starts at `start` and goes from scene to scene. A scene that leads to 
 - `uniqueQuestStart.ts`: starting one (the `startUniqueQuest` action).
 - `questScenes.ts`: going from scene to scene (`advanceUniqueQuest`), and on after a battle (the usual `continueQuest` hands a unique quest to it).
 - `choiceEffects.ts`: what a choice changes.
+- `choiceChecks.ts`: a choice's stat check (its chance, the seeded roll, which way it goes, and the button's words).
 - `setBattle.ts`: the set battles.
 - `uniqueQuestEnd.ts`: winning (the hero joins after the last quest of the chain) and losing.
 

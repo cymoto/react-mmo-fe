@@ -20,6 +20,7 @@
  * same shapes (tests/questFiles.test.ts keeps them in step), so a field added here goes there too.
  */
 import type { UniqueHeroId } from '../../config/uniqueHeroes'
+import type { StatName } from '../../heroes/stats'
 import type { QuestReward } from '../../quests/questBoard'
 
 /** A scene's id, like "intro" or "camp-fight". Unique within its quest. */
@@ -63,15 +64,39 @@ export interface ChoiceEffects {
   rewardCopper?: number
 }
 
-/** One choice at the end of a dialogue or event scene. */
-export interface SceneChoice {
-  /** The button's words, like "Sneak in through the canyon". */
-  label: string
-  /** The scene it leads to, or null to win the quest right there. */
+/** Where a checked choice goes when its check fails, what that changes, and the lines that say so. */
+export interface CheckFail {
+  /** The scene it leads to instead, or null to win the quest right there. */
   next: SceneId | null
   effects?: ChoiceEffects
   /** Lines that tell what happened, shown at the top of the next scene. */
   result?: string[]
+}
+
+/**
+ * A stat check on a choice, like an Agility check to sneak in (see choiceChecks.ts): the party's
+ * best at that stat rolls against the need with the quest's dice. Passing goes on as the choice
+ * says (its own next, effects and result); failing goes the `fail` way instead.
+ */
+export interface ChoiceCheck {
+  /** The stat that's checked, like 'agility'. */
+  stat: StatName
+  /** The stat it needs for the usual chance (60% at the need, 10% more or less for each point over or under). */
+  need: number
+  fail: CheckFail
+}
+
+/** One choice at the end of a dialogue or event scene. */
+export interface SceneChoice {
+  /** The button's words, like "Sneak in through the canyon". */
+  label: string
+  /** The scene it leads to, or null to win the quest right there. With a check: where it leads when the check passes. */
+  next: SceneId | null
+  effects?: ChoiceEffects
+  /** Lines that tell what happened, shown at the top of the next scene. */
+  result?: string[]
+  /** A stat check that decides which way it goes. Left out: it always goes to `next`. */
+  check?: ChoiceCheck
 }
 
 /** What every scene may have: a note for writers. */

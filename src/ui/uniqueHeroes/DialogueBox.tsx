@@ -12,6 +12,7 @@
  */
 import { useEffect, useState } from 'react'
 import type { GameState } from '../../core/gameState'
+import { choiceLabel } from '../../uniqueHeroes/quests/choiceChecks'
 import type { DialogueScene, UniqueQuest } from '../../uniqueHeroes/quests/questTypes'
 import { DialoguePortrait } from './DialoguePortrait'
 import { fillYou, speakerOf } from './speakers'
@@ -41,7 +42,7 @@ export const DialogueBox = ({ story, scene, state, onDone }: { story: UniqueQues
         <p className={speaker.name ? 'dialogue-text' : 'dialogue-text dialogue-narration'}>{fillYou(line.text, state)}</p>
         {!(atLastLine && choices.length > 0) && <p className="dialogue-hint">▼ Click, or press Enter</p>}
       </div>
-      {atLastLine && choices.length > 0 && <DialogueChoices labels={choices.map((choice) => choice.label)} onPick={send} />}
+      {atLastLine && choices.length > 0 && <DialogueChoices labels={choices.map((choice) => choiceLabel(choice, state.activeQuest, state.adventurers))} onPick={send} />}
     </div>
   )
 }

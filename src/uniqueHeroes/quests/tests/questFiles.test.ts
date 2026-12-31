@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import QUEST_SCHEMA from '../data/quest.schema.json'
+import { STAT_NAMES } from '../../../heroes/stats'
 import { questIdFromPath, readQuestFiles } from '../questFiles'
 import type { UniqueQuestData } from '../questTypes'
 
@@ -30,7 +31,10 @@ const EVERY_FIELD: UniqueQuestData & { $schema: string } = {
       kind: 'dialogue',
       note: 'The start.',
       lines: [{ speaker: 'noelani', side: 'left', text: 'Hi, {you}.' }],
-      choices: [{ label: 'Climb', next: 'climb', effects: { hp: -3, rewardCopper: 50 }, result: ['Ouch.'] }],
+      choices: [
+        { label: 'Climb', next: 'climb', effects: { hp: -3, rewardCopper: 50 }, result: ['Ouch.'] },
+        { label: 'Sneak', next: 'fight', check: { stat: 'agility', need: 5, fail: { next: 'climb', effects: { hp: -1 }, result: ['Spotted.'] } } },
+      ],
     },
     climb: { kind: 'event', note: 'A cliff.', title: 'A cliff', text: ['It is tall.'], image: 'rockslide', next: 'fight' },
     fight: {
@@ -103,5 +107,9 @@ describe('the quest schema (data/quest.schema.json)', () => {
   it('knows every field the quest types have, and no others', () => {
     // EVERY_FIELD uses every field of the types, so the schema's field names should be exactly its keys.
     expect([...schemaFieldNames(QUEST_SCHEMA)].sort()).toEqual([...dataKeys(EVERY_FIELD)].sort())
+  })
+
+  it('lets a check use every stat, and only those', () => {
+    expect(QUEST_SCHEMA.definitions.check.properties.stat.enum).toEqual([...STAT_NAMES])
   })
 })

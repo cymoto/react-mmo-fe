@@ -14,16 +14,17 @@
 import type { AdvanceUniqueQuestAction } from '../../core/actions'
 import type { GameState } from '../../core/gameState'
 import type { ActiveQuest } from '../../quests/activeQuest'
+import { choiceAfterCheck, rollCheck } from './choiceChecks'
 import { applyChoice } from './choiceEffects'
 import { UNIQUE_QUESTS } from './questBook'
-import type { Scene, SceneId, UniqueQuest } from './questTypes'
+import type { Scene, SceneChoice, SceneId, UniqueQuest } from './questTypes'
 import { withSetBattle } from './setBattle'
 import { loseUniqueQuest, winUniqueQuest } from './uniqueQuestEnd'
 
-/** Where a scene can lead: each choice's scene, or its one next scene. Null means the quest is won there. */
+/** Where a scene can lead: each choice's scene (and a checked choice's fail scene), or its one next scene. Null means the quest is won there. */
 export const nextScenesOf = (scene: Scene): (SceneId | null)[] => {
   if (scene.kind === 'battle') return [scene.next]
-  if (scene.choices && scene.choices.length > 0) return scene.choices.map((choice) => choice.next)
+  if (scene.choices && scene.choices.length > 0) return scene.choices.flatMap((choice) => (choice.check ? [choice.next, choice.check.fail.next] : [choice.next]))
   return [scene.next ?? null]
 }
 
@@ -49,7 +50,8 @@ export const enterScene = (quest: ActiveQuest, sceneId: SceneId, notes: string[]
 
 /**
  * Goes on from the dialogue or event scene the unique quest is at: to where the picked choice
- * leads (after its effects), or to the scene's next one. Nothing changes if it isn't this quest,
+ * leads (after its effects), or to the scene's next one. A choice with a stat check rolls it first
+ * (see choiceChecks.ts) and goes its fail way if it fails. Nothing changes if it isn't this quest,
  * a battle is on, or the scene has choices and `choice` isn't one of them.
  */
 export const advanceUniqueQuest = (state: GameState, action: AdvanceUniqueQuestAction, book: Record<string, UniqueQuest> = UNIQUE_QUESTS): GameState => {
@@ -62,8 +64,16 @@ export const advanceUniqueQuest = (state: GameState, action: AdvanceUniqueQuestA
   // "?? -1" turns a missing choice into one that's never in the list.
   const choice = choices[action.choice ?? -1]
   if (!choice) return state
-  const picked = applyChoice(quest, choice, state.adventurers)
-  return goToScene(state, picked.quest, choice.next, picked.notes, book)
+  const { quest: rolled, choice: outcome, checkLines } = afterAnyCheck(quest, choice, state)
+  const picked = applyChoice(rolled, outcome, state.adventurers)
+  return goToScene(state, picked.quest, outcome.next, [...checkLines, ...picked.notes], book)
+}
+
+/** The choice as it plays out: rolls its stat check, if it has one, with the quest's dice (saving the moved-on seed), and the line saying how it went. */
+const afterAnyCheck = (quest: ActiveQuest, choice: SceneChoice, state: GameState): { quest: ActiveQuest; choice: SceneChoice; checkLines: string[] } => {
+  if (!choice.check) return { quest, choice, checkLines: [] }
+  const roll = rollCheck(choice.check, quest, state.adventurers)
+  return { quest: { ...quest, seed: roll.seed }, choice: choiceAfterCheck(choice, roll.passed), checkLines: [roll.line] }
 }
 
 /** After a unique quest's set battle (its outcome read): on to the battle scene's next scene after a win, or the quest fails. */

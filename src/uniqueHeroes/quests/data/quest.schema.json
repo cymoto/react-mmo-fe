@@ -123,6 +123,32 @@
           "description": "Lines that tell what happened, shown at the top of the next scene.",
           "type": "array",
           "items": { "type": "string" }
+        },
+        "check": { "$ref": "#/definitions/check" }
+      }
+    },
+    "check": {
+      "description": "A stat check that decides which way the choice goes, like an Agility check to sneak in. The party's best at the stat rolls with the quest's dice: 60% at the need, 10% more or less for each point over or under (5% to 95%). Passing goes on as the choice says (its next, effects and result); failing goes the fail way. The button shows the check and its chance.",
+      "type": "object",
+      "required": ["stat", "need", "fail"],
+      "additionalProperties": false,
+      "properties": {
+        "stat": { "description": "The stat that's checked.", "enum": ["strength", "intelligence", "agility", "wisdom", "faith", "toughness"] },
+        "need": { "description": "The stat it needs for a 60% chance.", "type": "integer", "minimum": 0 },
+        "fail": {
+          "description": "Where the choice goes when the check fails, what that changes, and the lines that say so.",
+          "type": "object",
+          "required": ["next"],
+          "additionalProperties": false,
+          "properties": {
+            "next": { "description": "The scene it leads to when the check fails, or null to win the quest right there.", "type": ["string", "null"] },
+            "effects": { "$ref": "#/definitions/effects" },
+            "result": {
+              "description": "Lines that tell what happened, shown at the top of the next scene.",
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
         }
       }
     },

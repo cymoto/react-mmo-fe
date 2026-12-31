@@ -8,6 +8,7 @@
  */
 import { LOCAL_PLAYER } from '../../core/actions'
 import type { ActiveQuest } from '../../quests/activeQuest'
+import { choiceLabel } from '../../uniqueHeroes/quests/choiceChecks'
 import { currentScene, storyOf } from '../../uniqueHeroes/quests/questScenes'
 import type { EventScene } from '../../uniqueHeroes/quests/questTypes'
 import { UNIQUE_HEROES } from '../../config/uniqueHeroes'
@@ -75,7 +76,8 @@ const EventCard = ({ quest, scene, game }: { quest: ActiveQuest; scene: EventSce
         <div className="button-column story-choices">
           {choices.map((choice, index) => (
             <button key={index} type="button" className="small-button story-choice" data-testid="unique-choice" onClick={() => send(index)}>
-              {choice.label}
+              {/* With a stat check, the button names it and its chance, like "Sneak in (Agility check, 70%)". */}
+              {choiceLabel(choice, quest, game.state.adventurers)}
             </button>
           ))}
         </div>

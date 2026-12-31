@@ -43,8 +43,8 @@ describe('nextQuestFor', () => {
 
 describe('uniqueQuestsOnOffer', () => {
   it('lists each unique hero’s next quest, and drops it once they’ve joined', () => {
-    expect(uniqueQuestsOnOffer(createNewGame(0)).map((quest) => quest.id)).toEqual(['noelani-1', 'vairess-1'])
+    expect(uniqueQuestsOnOffer(createNewGame(0)).map((quest) => quest.id)).toEqual(['noelani-1', 'vairess-1', 'penelope-1'])
     const noelaniJoined = withProgress(createNewGame(0), 'noelani', { questsDone: 1, recruited: true, hero: null })
-    expect(uniqueQuestsOnOffer(noelaniJoined).map((quest) => quest.id)).toEqual(['vairess-1'])
+    expect(uniqueQuestsOnOffer(noelaniJoined).map((quest) => quest.id)).toEqual(['vairess-1', 'penelope-1'])
   })
 })

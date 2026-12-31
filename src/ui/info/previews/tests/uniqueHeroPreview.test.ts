@@ -61,6 +61,13 @@ describe('the unique hero dialogue preview', () => {
     expect(climbed.notes.some((note) => note.startsWith('The reward drops by'))).toBe(true)
   })
 
+  it('follows a checked choice as passed, or (asked to) as failed, with the check’s line first', () => {
+    const sneak = { label: 'Sneak', next: 'fight', result: ['Unseen.'], check: { stat: 'agility' as const, need: 5, fail: { next: 'climb', effects: { hp: -2 }, result: ['Spotted.'] } } }
+    const story = { ...STORY, scenes: { ...STORY.scenes, [STORY.start]: { kind: 'event' as const, title: 'Wall', text: ['A wall.'], choices: [sneak] } } }
+    expect(goOnInPreview(story, startPreview(story), 0)).toEqual({ sceneId: 'fight', notes: ['Agility check passed.', 'Unseen.'] })
+    expect(goOnInPreview(story, startPreview(story), 0, true)).toEqual({ sceneId: 'climb', notes: ['Agility check failed.', 'Spotted.', 'Everyone loses 2 HP.'] })
+  })
+
   it('stays put when the scene has choices and none is picked (or a made-up one is)', () => {
     const start = startPreview(STORY)
     expect(goOnInPreview(STORY, start)).toBe(start)
