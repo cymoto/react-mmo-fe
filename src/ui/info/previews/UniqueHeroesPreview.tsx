@@ -22,6 +22,7 @@ import { maxHp, STAT_INFO, STAT_NAMES } from '../../../heroes/stats'
 import { rowsOf } from '../../../sprites/spriteSheets'
 import { battleLayersOf, uniqueHeroLayers, type SpriteLayer } from '../../../sprites/unitSprites'
 import { QUEST_FILE_PROBLEMS } from '../../../uniqueHeroes/quests/questBook'
+import { choiceLabel } from '../../../uniqueHeroes/quests/choiceChecks'
 import type { Scene, SceneId, UniqueQuest } from '../../../uniqueHeroes/quests/questTypes'
 import { newUniqueAdventurer } from '../../../uniqueHeroes/uniqueHeroes'
 import { SPRITE_LAYOUT } from '../../art/sprites'
@@ -233,7 +234,7 @@ const DialoguePreview = ({ heroId }: { heroId: UniqueHeroId }) => {
     setQuestIndex(index)
     playFrom(quests[index], quests[index].start)
   }
-  const goOn = (choice?: number) => setStep(goOnInPreview(story, step, choice))
+  const goOn = (choice?: number, checkFails?: boolean) => setStep(goOnInPreview(story, step, choice, checkFails))
   return (
     <div className="shop-card anim-card unique-preview-dialogue">
       <h4>Dialogue preview</h4>
@@ -285,7 +286,7 @@ const PreviewScene = ({
   story: UniqueQuest
   scene: Scene | undefined
   sampleState: GameState
-  onGoOn: (choice?: number) => void
+  onGoOn: (choice?: number, checkFails?: boolean) => void
 }) => {
   if (!scene) return <p className="story-outcome">The quest is won here, and {UNIQUE_HEROES[story.heroId].name} joins you. Restart to play it again.</p>
   if (scene.kind === 'dialogue') return <DialogueBox story={story} scene={scene} state={sampleState} onDone={onGoOn} />
@@ -298,11 +299,23 @@ const PreviewScene = ({
       </p>
       {choices.length > 0 ? (
         <div className="button-column story-choices">
-          {choices.map((choice, index) => (
-            <button key={index} type="button" className="small-button story-choice" onClick={() => onGoOn(index)}>
-              {choice.label}
-            </button>
-          ))}
+          {/* A choice with a stat check gets two buttons here, so both ways can be previewed (nothing is rolled). */}
+          {choices.map((choice, index) =>
+            choice.check ? (
+              <div key={index} className="button-row">
+                <button type="button" className="small-button story-choice" onClick={() => onGoOn(index)}>
+                  {choiceLabel(choice, null, [])}: passes
+                </button>
+                <button type="button" className="small-button story-choice" onClick={() => onGoOn(index, true)}>
+                  fails
+                </button>
+              </div>
+            ) : (
+              <button key={index} type="button" className="small-button story-choice" onClick={() => onGoOn(index)}>
+                {choice.label}
+              </button>
+            ),
+          )}
         </div>
       ) : (
         <button type="button" className="buy-button" onClick={() => onGoOn()}>

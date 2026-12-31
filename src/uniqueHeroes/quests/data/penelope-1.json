@@ -1,0 +1,211 @@
+{
+  "$schema": "./quest.schema.json",
+  "note": "The story (n's outline; every word a first draft): Penelope is the head maid of Ashworth House. Bandits of the Red Hand gang took her master, Lord Ashworth, and she's fighting her way to their hideout alone. You meet her on the village road, fighting off bandits. She's very polite, then frightening when angry (\"Pardon me, sir.\" smash). Three ways into the hideout, each changing the last fight: walk up to the front gate beside her (the whole gang), sneak in by the broken back wall (an Agility check: pass and only a few guards, fail and the whole gang is ready for you), or talk your way in as the ransom bearers (a Wisdom check: pass and only a few guards, fail and the whole gang is ready for you). Win, and she joins. Guesses: the house and gang names, both checks need 4 (a 50% chance for a best of 3), a failed sneak costs 2 HP from falling stones, the chief is a bandit brute with twice the HP and 30% more attack, and the fights' sizes (front 5 guards, sneak or talk 2, a failed check 5 with the gang moving first).",
+  "heroId": "penelope",
+  "step": 1,
+  "name": "the maid of Ashworth House",
+  "blurb": "Bandits kidnapped a lord, and his head maid is going to fetch him back. Alone, with a spiked club twice her height. She’d be most grateful for the company.",
+  "place": "the village road",
+  "reward": { "copper": 400, "experience": 60 },
+  "challengeRating": 1,
+  "seed": 3640,
+  "cast": {
+    "bandit": { "name": "A bandit", "portrait": null },
+    "chief": { "name": "Garrick Red-Hand", "portrait": null },
+    "lord": { "name": "Lord Ashworth", "portrait": null }
+  },
+  "start": "road",
+  "scenes": {
+    "road": {
+      "kind": "dialogue",
+      "lines": [
+        { "speaker": "narrator", "text": "A mile out of the village, shouting carries up the road. A ring of bandits has closed around one young woman in a black and white maid’s dress." },
+        { "speaker": "narrator", "text": "Resting on her shoulder is a spiked club about twice as tall as she is." },
+        { "speaker": "bandit", "side": "right", "text": "Last chance, sweetheart. Drop the stick and turn round." },
+        { "speaker": "penelope", "side": "left", "text": "I’m afraid I must decline, sir. I’m expected elsewhere." },
+        { "speaker": "bandit", "side": "right", "text": "Then we’ll have to—" },
+        { "speaker": "penelope", "side": "left", "text": "Pardon me, sir." },
+        { "speaker": "narrator", "text": "The club comes down. The bandit goes into the hedge, and doesn’t come out." },
+        { "speaker": "penelope", "side": "left", "text": "Oh! Travellers. Good afternoon. Would you be so kind as to lend a hand? There are rather a lot of them." }
+      ],
+      "next": "road-fight"
+    },
+    "road-fight": {
+      "kind": "battle",
+      "note": "Guess: the rest of the bandits on the road.",
+      "foe": "the road bandits",
+      "enemies": [{ "kind": "bandit" }, { "kind": "bandit" }, { "kind": "bandit_archer" }],
+      "next": "meet"
+    },
+    "meet": {
+      "kind": "dialogue",
+      "lines": [
+        { "speaker": "penelope", "side": "left", "text": "Thank you ever so much. Penelope, head maid of Ashworth House." },
+        { "speaker": "you", "side": "right", "text": "I’m {you}. What’s a maid doing out here with a club like that?" },
+        { "speaker": "penelope", "side": "left", "text": "Three nights ago, bandits stopped my master’s carriage and took him. They sent a note asking for a great deal of gold." },
+        { "speaker": "penelope", "side": "left", "text": "I have decided to fetch Lord Ashworth back myself instead. It seemed tidier." },
+        { "speaker": "you", "side": "right", "text": "On your own?" },
+        { "speaker": "penelope", "side": "left", "text": "One makes do." }
+      ],
+      "choices": [
+        { "label": "Who took him?", "next": "why" },
+        { "label": "We’ll come with you.", "next": "hideout" }
+      ]
+    },
+    "why": {
+      "kind": "dialogue",
+      "lines": [
+        { "speaker": "penelope", "side": "left", "text": "The Red Hand gang. Their chief is a man called Garrick. They keep to the old watchtower past the woods." },
+        { "speaker": "penelope", "side": "left", "text": "They took my master, frightened the horses, and broke the good china on their way out." },
+        { "speaker": "penelope", "side": "left", "text": "I can forgive a great many things. I shan’t forgive the china." },
+        { "speaker": "you", "side": "right", "text": "Then let’s go and get him back." },
+        { "speaker": "penelope", "side": "left", "text": "How very kind. After you. No, really, I insist." }
+      ],
+      "next": "hideout"
+    },
+    "hideout": {
+      "kind": "event",
+      "title": "The Red Hand’s hideout",
+      "image": "watchtower",
+      "text": [
+        "The old watchtower leans over the woods, its gate barred and two bandits yawning beside it. Round the back, part of the wall has fallen in.",
+        "Penelope shifts the club on her shoulder. “They are expecting someone to bring the gold. We might be that someone, if we look the part. Or we might simply knock.”"
+      ],
+      "choices": [
+        { "label": "Walk up to the front gate beside her", "next": "front" },
+        {
+          "label": "Sneak in through the broken back wall",
+          "next": "sneak",
+          "result": ["You slip through the rubble and into the yard without a sound."],
+          "check": {
+            "stat": "agility",
+            "need": 4,
+            "fail": { "next": "spotted", "effects": { "hp": -2 }, "result": ["A loose stone gives way under your feet. The whole wall comes down with a crash."] }
+          }
+        },
+        {
+          "label": "Talk your way in as the ransom bearers",
+          "next": "parley",
+          "result": ["The guards swallow every word and wave you through the gate."],
+          "check": {
+            "stat": "wisdom",
+            "need": 4,
+            "fail": { "next": "bluff-called", "result": ["The guards look at your empty hands, then at the club. They don’t believe a word."] }
+          }
+        }
+      ]
+    },
+    "front": {
+      "kind": "dialogue",
+      "lines": [
+        { "speaker": "narrator", "text": "Penelope walks straight up to the gate and knocks, politely, three times." },
+        { "speaker": "chief", "side": "right", "text": "Who’s that? Where’s my gold?" },
+        { "speaker": "penelope", "side": "left", "text": "Good afternoon. I have come for Lord Ashworth. Please send him out, and do mind the steps." },
+        { "speaker": "chief", "side": "right", "text": "A maid? Lads! Everyone out! Teach her some manners!" },
+        { "speaker": "penelope", "side": "left", "text": "I would so like to see you try." }
+      ],
+      "next": "chief-front"
+    },
+    "chief-front": {
+      "kind": "battle",
+      "note": "Guess: knocking at the front brings out the whole gang: the chief and five guards.",
+      "foe": "Garrick Red-Hand’s gang",
+      "enemies": [
+        { "kind": "bandit_brute", "name": "Garrick Red-Hand", "hpPercent": 100, "attackPercent": 30 },
+        { "kind": "bandit_brute" },
+        { "kind": "bandit" },
+        { "kind": "bandit" },
+        { "kind": "bandit_archer" },
+        { "kind": "bandit_musketeer" }
+      ],
+      "next": "ending"
+    },
+    "sneak": {
+      "kind": "dialogue",
+      "lines": [
+        { "speaker": "narrator", "text": "Most of the gang is asleep in the tower’s cellar. Only the chief and two guards sit by the fire, counting someone else’s silver." },
+        { "speaker": "narrator", "text": "In the corner, a grey-haired man is tied to a chair, his fine coat muddy." },
+        { "speaker": "lord", "side": "right", "text": "Penelope? Penelope! Oh, thank heavens." },
+        { "speaker": "chief", "side": "right", "text": "What the— how did you get in here?" },
+        { "speaker": "penelope", "side": "left", "text": "Through the wall, sir. It wants mending. Now, pardon me." }
+      ],
+      "next": "chief-sneak"
+    },
+    "chief-sneak": {
+      "kind": "battle",
+      "note": "Guess: sneaking in catches only the chief and two guards awake.",
+      "foe": "Garrick Red-Hand",
+      "enemies": [
+        { "kind": "bandit_brute", "name": "Garrick Red-Hand", "hpPercent": 100, "attackPercent": 30 },
+        { "kind": "bandit" },
+        { "kind": "bandit_archer" }
+      ],
+      "next": "ending"
+    },
+    "parley": {
+      "kind": "dialogue",
+      "lines": [
+        { "speaker": "narrator", "text": "The guards lead you up the tower stairs to a round room. The chief sits on a stolen armchair. Lord Ashworth is tied to a chair beside him." },
+        { "speaker": "chief", "side": "right", "text": "About time. Where’s the gold, then?" },
+        { "speaker": "penelope", "side": "left", "text": "Ah. About the gold. There isn’t any, I’m afraid." },
+        { "speaker": "chief", "side": "right", "text": "Then what did you bring?" },
+        { "speaker": "penelope", "side": "left", "text": "Pardon me, sir." }
+      ],
+      "next": "chief-parley"
+    },
+    "chief-parley": {
+      "kind": "battle",
+      "note": "Guess: talking your way in leaves the rest of the gang down at the gate: the chief and two guards.",
+      "foe": "Garrick Red-Hand",
+      "enemies": [
+        { "kind": "bandit_brute", "name": "Garrick Red-Hand", "hpPercent": 100, "attackPercent": 30 },
+        { "kind": "bandit_brute" },
+        { "kind": "bandit" }
+      ],
+      "next": "ending"
+    },
+    "spotted": {
+      "kind": "dialogue",
+      "lines": [
+        { "speaker": "chief", "side": "right", "text": "Over the back wall? Did you think we were deaf? Everybody up!" },
+        { "speaker": "penelope", "side": "left", "text": "Well. That was not tidy at all." }
+      ],
+      "next": "chief-spotted"
+    },
+    "bluff-called": {
+      "kind": "dialogue",
+      "lines": [
+        { "speaker": "chief", "side": "right", "text": "Ransom bearers with no ransom? Do I look stupid? Everybody up!" },
+        { "speaker": "penelope", "side": "left", "text": "I did say we should simply knock." }
+      ],
+      "next": "chief-spotted"
+    },
+    "chief-spotted": {
+      "kind": "battle",
+      "note": "Guess: a failed check brings out the whole gang, ready for you, and they move first.",
+      "foe": "Garrick Red-Hand’s gang",
+      "enemies": [
+        { "kind": "bandit_brute", "name": "Garrick Red-Hand", "hpPercent": 100, "attackPercent": 30 },
+        { "kind": "bandit_brute" },
+        { "kind": "bandit" },
+        { "kind": "bandit" },
+        { "kind": "bandit_archer" },
+        { "kind": "bandit_musketeer" }
+      ],
+      "ambush": true,
+      "next": "ending"
+    },
+    "ending": {
+      "kind": "dialogue",
+      "lines": [
+        { "speaker": "narrator", "text": "The last of the Red Hand gang runs for the woods. Penelope sets down her club, smooths her apron, and unties Lord Ashworth." },
+        { "speaker": "lord", "side": "right", "text": "Penelope, you came. I knew you would." },
+        { "speaker": "penelope", "side": "left", "text": "Of course, my lord. Tea will be a little late tonight. I do apologise." },
+        { "speaker": "lord", "side": "right", "text": "Never mind the tea. {you}, you have my thanks. And it seems you’ve found yourself a guard, if you can keep her." },
+        { "speaker": "penelope", "side": "left", "text": "With my lord’s leave, I believe {you}’s kingdom could use a firm hand. And someone to stand in front of them." },
+        { "speaker": "narrator", "text": "Penelope joins your kingdom." }
+      ],
+      "next": null
+    }
+  }
+}

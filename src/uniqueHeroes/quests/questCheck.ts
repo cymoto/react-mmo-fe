@@ -5,7 +5,7 @@
  *
  * tests/questContent.test.ts runs it over every real quest, so `npm test` fails with these
  * messages until the story data is fixed. It finds:
- * - a start scene, a `next` or a choice that points at a scene the quest doesn't have,
+ * - a start scene, a `next` or a choice (or a checked choice's fail way) that points at a scene the quest doesn't have,
  * - a scene nothing leads to, and a scene with no way out to the end (it only loops back),
  * - an empty dialogue, an empty line, a choice with no words, an empty choices list,
  * - a speaker nobody knows, a portrait side that isn't left or right,
@@ -17,6 +17,7 @@
  * Plain functions: what counts as a real hero, enemy, picture or file is handed in (KnownNames),
  * so the test can look at the real folders and these rules stay free of files and React.
  */
+import { STAT_INFO } from '../../heroes/stats'
 import { nextScenesOf } from './questScenes'
 import type { DialogueLine, Scene, SceneChoice, SceneId, UniqueQuest } from './questTypes'
 
@@ -80,9 +81,14 @@ const sceneProblems = (quest: UniqueQuest, scene: Scene, known: KnownNames): str
 const brokenLinks = (quest: UniqueQuest, scene: Scene): string[] => {
   const isMissing = (next: SceneId | null): next is SceneId => next !== null && !Object.hasOwn(quest.scenes, next)
   if (scene.kind !== 'battle' && scene.choices && scene.choices.length > 0) {
-    return scene.choices.flatMap((choice, index) =>
-      isMissing(choice.next) ? [`choice ${index + 1} ("${choice.label}") leads to "${choice.next}", which isn’t one of the quest’s scenes.`] : [],
-    )
+    return scene.choices.flatMap((choice, index) => {
+      const problems: string[] = []
+      const name = `choice ${index + 1} ("${choice.label}")`
+      if (isMissing(choice.next)) problems.push(`${name} leads to "${choice.next}", which isn’t one of the quest’s scenes.`)
+      const failNext = choice.check?.fail.next ?? null
+      if (isMissing(failNext)) problems.push(`${name} leads to "${failNext}" when its ${STAT_INFO[choice.check!.stat].label} check fails, which isn’t one of the quest’s scenes.`)
+      return problems
+    })
   }
   return nextScenesOf(scene).filter(isMissing).map((next) => `it leads to "${next}", which isn’t one of the quest’s scenes.`)
 }

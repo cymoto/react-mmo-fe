@@ -14,6 +14,7 @@ import { createNewGame, type GameState } from '../../../core/gameState'
 import { newAdventurer } from '../../../heroes/adventurers'
 import { DEFAULT_HERO_LOOK } from '../../../heroes/heroLook'
 import { startingCharacterStats } from '../../../heroes/playerCharacter'
+import { checkLine, choiceAfterCheck } from '../../../uniqueHeroes/quests/choiceChecks'
 import { effectLines } from '../../../uniqueHeroes/quests/choiceEffects'
 import { questChainOf, UNIQUE_QUESTS } from '../../../uniqueHeroes/quests/questBook'
 import type { BattleScene, EventScene, Scene, SceneChoice, SceneId, UniqueQuest } from '../../../uniqueHeroes/quests/questTypes'
@@ -59,10 +60,11 @@ export const previewScene = (story: UniqueQuest, step: DialoguePreviewStep): Sce
 
 /**
  * The preview after going on from its scene: where the picked choice leads (with what it did as
- * notes), or the scene's next one. A battle goes on as if it was won. With choices showing and
- * none of them picked, nothing changes. Once the quest is won, it stays won.
+ * notes), or the scene's next one. A battle goes on as if it was won. A choice with a stat check
+ * goes on as if the check passed, or as if it failed when `checkFails` is true (nothing is rolled).
+ * With choices showing and none of them picked, nothing changes. Once the quest is won, it stays won.
  */
-export const goOnInPreview = (story: UniqueQuest, step: DialoguePreviewStep, choice?: number): DialoguePreviewStep => {
+export const goOnInPreview = (story: UniqueQuest, step: DialoguePreviewStep, choice?: number, checkFails = false): DialoguePreviewStep => {
   const scene = previewScene(story, step)
   if (!scene) return { sceneId: null, notes: [] }
   if (scene.kind === 'battle') return { sceneId: scene.next, notes: [] }
@@ -70,7 +72,10 @@ export const goOnInPreview = (story: UniqueQuest, step: DialoguePreviewStep, cho
   if (choices.length === 0) return { sceneId: scene.next ?? null, notes: [] }
   // "?? -1" turns a missing choice into one that's never in the list.
   const picked = choices[choice ?? -1]
-  return picked ? { sceneId: picked.next, notes: choiceNotes(picked) } : step
+  if (!picked) return step
+  const outcome = choiceAfterCheck(picked, !checkFails)
+  const checkLines = picked.check ? [checkLine(picked.check, !checkFails)] : []
+  return { sceneId: outcome.next, notes: [...checkLines, ...choiceNotes(outcome)] }
 }
 
 /** What a choice did, as the game would show it at the top of the next scene: its own lines, then its HP and reward changes. */

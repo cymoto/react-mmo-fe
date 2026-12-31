@@ -71,6 +71,18 @@ describe('questProblems', () => {
     expect(questProblems(quest, KNOWN)).toContain('Quest "noelani-1", scene "hello": choice 1 ("Go") leads to "nowhere", which isn’t one of the quest’s scenes.')
   })
 
+  it('names a checked choice whose fail way points at a missing scene', () => {
+    const check = { stat: 'agility' as const, need: 5, fail: { next: 'nowhere' } }
+    const quest = withScene('hello', { kind: 'dialogue', lines: [{ speaker: 'you', text: 'Hi.' }], choices: [{ label: 'Sneak', next: 'fight', check }] })
+    expect(questProblems(quest, KNOWN)).toContain('Quest "noelani-1", scene "hello": choice 1 ("Sneak") leads to "nowhere" when its Agility check fails, which isn’t one of the quest’s scenes.')
+  })
+
+  it('counts a checked choice’s fail scene as played (it isn’t "nothing leads to it")', () => {
+    const check = { stat: 'agility' as const, need: 5, fail: { next: 'climb' } }
+    const quest = withScene('hello', { kind: 'dialogue', lines: [{ speaker: 'you', text: 'Hi.' }], choices: [{ label: 'Sneak', next: 'fight', check }] })
+    expect(questProblems(quest, KNOWN)).toEqual([])
+  })
+
   it('names a scene nothing leads to', () => {
     const quest = withScene('lost', { kind: 'event', title: 'Lost', text: ['Nobody comes here.'], next: null })
     expect(questProblems(quest, KNOWN)).toContain('Quest "noelani-1", scene "lost": nothing leads to it, so it can never be played.')
