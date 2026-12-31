@@ -1,0 +1,121 @@
+{
+  "$schema": "./quest.schema.json",
+  "note": "The story (n's outline; every word a first draft): woodcutters with hired bandits are cutting down Vairess's grove. You meet her in a clearing. Go in through the thorn hedge (it costs HP, but you surprise the camp, so fewer of them) or by the front (more of them, nobody scratched). The last fight is the bandit foreman and his brutes. Win, and she joins you. She's playful, cocky and sharp-tongued about humans. Guesses: the foreman is a bandit with twice the HP and 30% more attack; the thorns cost 3 HP; the front fight has 5 bandits, the hedge fight 3.",
+  "heroId": "vairess",
+  "step": 1,
+  "name": "the fairy of the felled grove",
+  "blurb": "Woodcutters and their hired bandits are cutting down a fairy’s grove. She’d like a word with them. Several words, and some punches.",
+  "place": "the old grove",
+  "reward": { "copper": 400, "experience": 60 },
+  "challengeRating": 1,
+  "seed": 3620,
+  "cast": {
+    "foreman": { "name": "The foreman", "portrait": null }
+  },
+  "start": "clearing",
+  "scenes": {
+    "clearing": {
+      "kind": "dialogue",
+      "lines": [
+        { "speaker": "narrator", "text": "Past the last farm, the road ends in a ring of stumps. Somewhere ahead, axes ring out, and a tree groans and falls." },
+        { "speaker": "narrator", "text": "A spark of pink light zips out of the leaves and stops an inch from your nose. It’s a girl no bigger than a child, hovering on see-through teal wings." },
+        { "speaker": "vairess", "side": "left", "text": "More humans. Wonderful. Let me guess, you’re here to chop something too?" },
+        { "speaker": "you", "side": "right", "text": "I’m {you}. We heard the woodcutters out here hired bandits." },
+        { "speaker": "vairess", "side": "left", "text": "Hired bandits to fight trees. Trees! You lot never stop being impressive." }
+      ],
+      "choices": [
+        { "label": "Who are you?", "next": "who" },
+        { "label": "We’re here to stop them.", "next": "plan" }
+      ]
+    },
+    "who": {
+      "kind": "dialogue",
+      "lines": [
+        { "speaker": "vairess", "side": "left", "text": "Vairess. This is my grove. I’ve kept it for three hundred years, give or take a nap." },
+        { "speaker": "vairess", "side": "left", "text": "Then a man with a big hat and a little paper says it belongs to him now. Humans love little papers." },
+        { "speaker": "you", "side": "right", "text": "Then let’s make him put the axes down." },
+        { "speaker": "vairess", "side": "left", "text": "Oh, I like you. You’re still a human, but I like you." }
+      ],
+      "next": "plan"
+    },
+    "plan": {
+      "kind": "dialogue",
+      "lines": [
+        { "speaker": "vairess", "side": "left", "text": "Their camp is in the heart of the grove. There’s a cart track up to the front, if you want to knock politely." },
+        { "speaker": "vairess", "side": "left", "text": "Or there’s my thorn hedge round the back. I fly over it. You’d have to go through it. It’s very pointy." },
+        { "speaker": "vairess", "side": "left", "text": "Nobody watches the hedge, though. Nobody is that silly." }
+      ],
+      "choices": [
+        { "label": "Walk up the cart track to the front", "next": "front-fight" },
+        { "label": "Push through the thorn hedge", "next": "hedge" }
+      ]
+    },
+    "hedge": {
+      "kind": "event",
+      "title": "The thorn hedge",
+      "text": [
+        "The hedge is taller than a man and thick as a wall, every branch hooked with thorns as long as your thumb.",
+        "Vairess floats above it, swinging her legs. “Any day now. I’m only three hundred.”"
+      ],
+      "choices": [
+        { "label": "Push through, thorns and all", "next": "hedge-fight", "effects": { "hp": -3 }, "result": ["Everyone comes out the other side scratched and bleeding, but nobody in the camp has seen you."] }
+      ]
+    },
+    "front-fight": {
+      "kind": "battle",
+      "note": "Guess: the whole camp is awake and waiting at the front.",
+      "foe": "the woodcutters’ hired blades",
+      "enemies": [
+        { "kind": "bandit", "name": "Hired axe" },
+        { "kind": "bandit", "name": "Hired axe" },
+        { "kind": "bandit" },
+        { "kind": "bandit_archer" },
+        { "kind": "bandit_musketeer" }
+      ],
+      "next": "foreman"
+    },
+    "hedge-fight": {
+      "kind": "battle",
+      "note": "Guess: through the hedge you catch only a few of them, and you move first.",
+      "foe": "the woodcutters’ hired blades",
+      "enemies": [
+        { "kind": "bandit", "name": "Hired axe" },
+        { "kind": "bandit" },
+        { "kind": "bandit_archer" }
+      ],
+      "next": "foreman"
+    },
+    "foreman": {
+      "kind": "dialogue",
+      "lines": [
+        { "speaker": "narrator", "text": "The hired blades scatter into the trees. By the biggest stump stands a broad man with a big hat, two brutes with great axes at his back." },
+        { "speaker": "foreman", "side": "right", "text": "This wood was bought fair and square. I’ve got the paper to prove it." },
+        { "speaker": "vairess", "side": "left", "text": "Told you. Little papers." },
+        { "speaker": "foreman", "side": "right", "text": "A fairy? Ha! Lads, catch it in a jar. It’ll sell for more than the timber." },
+        { "speaker": "vairess", "side": "left", "text": "A jar. He wants to put me in a jar. {you}, hold my wings." }
+      ],
+      "next": "foreman-fight"
+    },
+    "foreman-fight": {
+      "kind": "battle",
+      "note": "Guesses: the foreman is a bandit with twice the HP and 30% more attack, with two brutes beside him.",
+      "foe": "the foreman",
+      "enemies": [
+        { "kind": "bandit", "name": "The foreman", "hpPercent": 100, "attackPercent": 30 },
+        { "kind": "bandit_brute" },
+        { "kind": "bandit_brute" }
+      ],
+      "next": "ending"
+    },
+    "ending": {
+      "kind": "dialogue",
+      "lines": [
+        { "speaker": "narrator", "text": "By evening the woodcutters’ carts are rolling back down the track, empty, the foreman’s little paper torn in four on the stump behind them." },
+        { "speaker": "vairess", "side": "left", "text": "Not bad, for humans. You hit things nearly as hard as I do. Nearly." },
+        { "speaker": "vairess", "side": "left", "text": "The grove can mind itself for a while. And somebody has to keep you lot from doing anything else this silly." },
+        { "speaker": "narrator", "text": "Vairess joins your kingdom." }
+      ],
+      "next": null
+    }
+  }
+}

@@ -14,6 +14,9 @@ import { UNIQUE_QUESTS, uniqueQuestsOnOffer } from '../quests/questBook'
 import { readyGame } from '../quests/tests/testUniqueQuest'
 import { isRecruited } from '../uniqueHeroes'
 
+/** The quests on the board that are Noelani's (other unique heroes have their own). */
+const noelanisOnOffer = (state: GameState) => uniqueQuestsOnOffer(state).filter((quest) => quest.heroId === 'noelani')
+
 const send = (state: GameState, action: Record<string, unknown>): GameState => applyAction(state, { ...action, player: LOCAL_PLAYER } as Action)
 
 /** Goes on from the scene she's at (with a choice at a scene with choices), or plays out the battle and presses Continue. */
@@ -25,7 +28,7 @@ const step = (state: GameState, choice?: number): GameState => {
 
 describe('Noelani’s first quest', () => {
   it('is on the board from the start', () => {
-    expect(uniqueQuestsOnOffer(readyGame())).toEqual([UNIQUE_QUESTS['noelani-1']])
+    expect(noelanisOnOffer(readyGame())).toEqual([UNIQUE_QUESTS['noelani-1']])
   })
 
   it('plays through to the end, and she joins for free, taking no roster slot', () => {
@@ -40,7 +43,7 @@ describe('Noelani’s first quest', () => {
     expect(findAdventurer(state.adventurers, 'noelani')!.uniqueHeroId).toBe('noelani')
     expect(rosterSlotsUsed(state)).toBe(2)
     expect(isRosterFull(state)).toBe(false)
-    expect(uniqueQuestsOnOffer(state)).toEqual([])
+    expect(noelanisOnOffer(state)).toEqual([])
   })
 
   it('can’t dismiss her once she’s joined', () => {
