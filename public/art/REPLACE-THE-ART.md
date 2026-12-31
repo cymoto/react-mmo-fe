@@ -322,7 +322,8 @@ sheet has no template of the right size.
 ### 2.6 Unique heroes (Noelani) and the dialogue portraits
 
 A **unique hero** (see `src/config/uniqueHeroes.ts`) has her own look, gear, abilities and quests.
-The first one is **Noelani**: long blue hair, a sleeveless red crop top, baggy white pants and a
+The first one is **Noelani**: long blue hair (spiky on top, gentle waves down her back), a
+sleeveless red crop top, baggy white pants and a
 pistol in each hand. She has **two pictures**, and you can redo either one.
 
 #### Her sprite sheet (the battle board, fight cards, cards and round portraits)

@@ -20,6 +20,9 @@
  * women: a ponytail, a very long braid, a cute bob, medium hair with a middle part,
  * and long straight hair with straight bangs (like Alice from DDR).
  *
+ * The helpers below are exported so a unique hero's own hair (like Noelani's,
+ * scripts/sprites/unique/parts/noelaniHair.mjs) is drawn the same way.
+ *
  * To add a style: add it to src/config/heroLooks.ts and scripts/sprites/heroLooks.mjs,
  * add a function here to STYLES, and run `node scripts/draw-sprite-sheets.mjs`.
  */
@@ -38,7 +41,7 @@ export const hairDrawer = (style, color) => {
 }
 
 /** A hair color as a material: its light side worked out, its darker side from the look config. */
-const hairMaterial = (color) => {
+export const hairMaterial = (color) => {
   const { color: base, shade } = HAIR_COLORS[color]
   return { ...material(base), shade, edge: tint(shade, -0.3) }
 }
@@ -51,7 +54,7 @@ const hairMaterial = (color) => {
 const WIPE = '#ff00fe'
 
 /** Wipes every pixel inside a polygon back to see-through (so the body under the hair shows). */
-const erase = (canvas, points) => {
+export const erase = (canvas, points) => {
   canvas.polygon(points, { base: WIPE, light: WIPE, shade: WIPE, edge: WIPE })
   canvas.pixels.forEach((line, py) => line.forEach((color, px) => color === WIPE && canvas.set(px, py, null)))
 }
@@ -60,33 +63,33 @@ const erase = (canvas, points) => {
  * Cuts the face back out of the hair: everything in front of `front` (x offset from the
  * head's middle) and below `top` (y offset). With `ear`, the ear shows too (short men's styles).
  */
-const eraseFace = (canvas, x, y, { front = 1, top = -4.5, ear = false } = {}) => {
+export const eraseFace = (canvas, x, y, { front = 1, top = -4.5, ear = false } = {}) => {
   erase(canvas, [[x + front, y + top], [x + 14, y + top], [x + 14, y + 14], [x + front, y + 14]])
   if (ear) erase(canvas, [[x - 4.5, y - 0.5], [x + front + 0.5, y - 0.5], [x + front + 0.5, y + 14], [x - 4.5, y + 14]])
 }
 
 /** A flat material of one colour, for thin strand lines and shines that shouldn't be shaded. */
-const flat = (color) => {
+export const flat = (color) => {
   return { base: color, light: color, shade: color, edge: color }
 }
 
 /** Thin darker lines through the hair, so it reads as strands. Each line is [from, to] as offsets from the head. */
-const strands = (canvas, x, y, mat, lines) => {
+export const strands = (canvas, x, y, mat, lines) => {
   for (const [[x0, y0], [x1, y1]] of lines) canvas.line([x + x0, y + y0], [x + x1, y + y1], 1, flat(mat.shade), { edge: false })
 }
 
 /** An anime shine: a short streak of the light colour on the top of the hair. Points are offsets from the head. */
-const shine = (canvas, x, y, mat, points) => {
+export const shine = (canvas, x, y, mat, points) => {
   canvas.dots(points.map(([dx, dy]) => [x + dx, y + dy]), tint(mat.base, 0.55))
 }
 
 /** Points as offsets from the head's middle, turned into real points. */
-const around = (x, y, points) => {
+export const around = (x, y, points) => {
   return points.map(([dx, dy]) => [x + dx, y + dy])
 }
 
 /** The hair over the whole skull: a round cap a little bigger than the head, low at the back. */
-const skullCap = (canvas, x, y, mat) => {
+export const skullCap = (canvas, x, y, mat) => {
   canvas.ellipse(x - 0.5, y - 2.5, 10.5, 8.5, mat)
 }
 

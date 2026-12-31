@@ -99,7 +99,8 @@ hair, outfit and weapons all together. Her sheet is a **hero** sheet in every ot
 the same 6 rows, facing right**, head and feet in the hero spots (section 4), because her round
 portrait is cut from her first idle frame like every hero's.
 
-The first one is **Noelani** (`unique/noelani.png`): long blue hair, a sleeveless red crop top, baggy
+The first one is **Noelani** (`unique/noelani.png`): long blue hair (her own: spiky on top, falling in gentle waves down her
+back), a sleeveless red crop top, baggy
 white pants and a pistol in each hand. She attacks with her `shoot-gun` row, **both arms out**:
 frame 1 brings both pistols up, frame 2 aims, frame 3 fires the front pistol, frame 4 the back one.
 Her `shoot-bow` row is the same (she has no bow). Those two rows don't follow the template's hand

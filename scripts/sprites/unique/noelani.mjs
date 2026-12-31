@@ -11,16 +11,16 @@
  *   up, aims, then the front pistol fires (frame 3) and the back one (frame 4), each kicking up.
  *   Her shoot-bow row is the same, since she never holds a bow.
  * - Everywhere else she holds a pistol in each hand, pointing the way the pose's `aim` points.
- * - Her face is the heroes' woman's face (no eyes, n found them weird that small), her hair the
- *   heroes' long style in blue (scripts/sprites/hair.mjs), so she fits in beside them.
+ * - Her face is the heroes' woman's face (no eyes, n found them weird that small). Her hair is her
+ *   own (n): blue, spiky on top and falling in gentle waves down her back (parts/noelaniHair.mjs).
  *
  * scripts/draw-sprite-sheets.mjs finds every file in this folder by itself: export `id`, `draw`,
  * and `poses` for any row whose poses aren't the heroes' own.
  */
 import { Canvas, FRAME, bend, joints, unit } from '../frame.mjs'
 import { heroHeadDrawer } from '../body.mjs'
-import { hairDrawer } from '../hair.mjs'
-import { BELT, DARK_STEEL, GOLD, GRIP, HAIR_ID, PANTS, SHOES, SKIN, STEEL, TOP } from './parts/noelaniLook.mjs'
+import { noelaniHairDrawer } from './parts/noelaniHair.mjs'
+import { BELT, DARK_STEEL, GOLD, GRIP, PANTS, SHOES, SKIN, STEEL, TOP } from './parts/noelaniLook.mjs'
 
 export const id = 'noelani'
 
@@ -51,7 +51,7 @@ const aimOf = (pose, row, isBack) => {
 export const poses = { 'shoot-gun': TWIN_SHOT, 'shoot-bow': TWIN_SHOT }
 
 const drawHead = heroHeadDrawer('female', SKIN)
-const drawHair = hairDrawer('long', HAIR_ID)
+const drawHair = noelaniHairDrawer()
 
 /**
  * One frame of her, back to front: back leg, back arm and pistol, body, front leg, head, hair,
