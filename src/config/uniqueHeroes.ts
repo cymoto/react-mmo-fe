@@ -40,8 +40,12 @@ export interface DashSkill {
   name: string
   /** The most tiles it covers (n: 6). */
   maxTiles: number
-  /** n: no limit on how often it's used, and it doesn't hurt the enemies she passes. She can still shoot after it. */
-  usesPerTurn: number | null
+  /**
+   * How many of her turns Dash waits after she uses it (n: 3, "only let noelani dash once every 3 turns").
+   * She dashes on turn 1 and it's back on turn 4; until then her popup shows it greyed out. 1 means once a
+   * turn, 0 means no wait at all. It doesn't hurt the enemies she passes, and she can still shoot after it (n).
+   */
+  cooldownTurns: number
 }
 
 /**
@@ -107,7 +111,7 @@ const UNIQUE_HERO_DATA = {
     stats: { strength: 3, intelligence: 3, agility: 6, wisdom: 3, faith: 3, toughness: 3 },
     outfitName: 'Noelani’s outfit',
     pistols: { name: 'Twin pistols', range: 5, musketDamageTimes: 1.5, shotsPerTurn: 2, gunpowderPerShot: 1 },
-    dash: { name: 'Dash', maxTiles: 6, usesPerTurn: null },
+    dash: { name: 'Dash', maxTiles: 6, cooldownTurns: 3 },
     gearLevels: [
       { price: 0, attack: 0, defense: 0 },
       { price: priced(5_000), attack: 1, defense: 1 },

@@ -4,8 +4,8 @@
  * - She goes through enemies (and allies) and over lakes, without hurting anyone,
  * - but not through a mountain, an ice wall, a village wall or a cart or door (guess: those count as walls),
  * - and she can only land on a free tile: on the map, not a lake, with nobody standing there.
- * Dash has no limit (n). It's a line in her action popup; afterwards she can still shoot, and walk
- * whatever is left of her move (see heroTurn.ts).
+ * It's a line in her action popup; afterwards she can still shoot, and walk whatever is left of her
+ * move (see heroTurn.ts). Then it waits 3 of her turns before she can use it again (n; dashWait.ts).
  *
  * Pure: no React, no timers.
  */
@@ -19,6 +19,7 @@ import { endTurnIfEveryoneActed } from '../../battle/turns/endTurn'
 import type { BattleUnit } from '../../battle/units'
 import { afterHeroAction, hasDashLeft } from './heroTurn'
 import { dashOf } from './uniqueHeroUnit'
+import { startDashWait } from './dashWait'
 
 /** One step right, down, left and up: the four ways a Dash can go. */
 const DASH_WAYS: readonly Tile[] = [
@@ -65,12 +66,13 @@ const canLandOn = (battle: Battle, tile: Tile): boolean => {
 
 /**
  * The unit dashes to the tile (one of dashLandings). Her walk so far is locked in, she turns the way
- * she dashed, and she stays ready to shoot or walk on. Hands back the same battle when the Dash isn't allowed.
+ * she dashed, Dash starts its wait, and she stays ready to shoot or walk on. Hands back the same battle when the Dash isn't allowed.
  */
 export const dashTo = (battle: Battle, unitId: string, to: Tile, dice: SeededDice): Battle => {
   const unit = readyAdventurer(battle, unitId)
   if (!unit || !dashLandings(battle, unit).some((tile) => sameTile(tile, to))) return battle
-  const recorded = afterHeroAction(battle, withFacingToward(unit, to), 'dash')
+  // The wait starts first, so afterHeroAction sees she has no Dash left when it checks if her go is over.
+  const recorded = afterHeroAction(battle, startDashWait(withFacingToward(unit, to)), 'dash')
   const dashed = replaceUnit(battle, { ...recorded, tile: { x: to.x, y: to.y } })
   return endTurnIfEveryoneActed(addLog(dashed, `${unit.name} dashes.`), dice)
 }

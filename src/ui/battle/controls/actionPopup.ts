@@ -26,6 +26,7 @@ import { hasAnyUse } from './battleTargets'
 import type { ItemId } from '../../../items/items'
 import { itemMenuLine, itemSubItems } from './itemMenu'
 import { dashOf, hasTwinPistols } from '../../../uniqueHeroes/combat/uniqueHeroUnit'
+import { dashTurnsToWait } from '../../../uniqueHeroes/combat/dashWait'
 import { shotsLeft } from '../../../uniqueHeroes/combat/twinPistols'
 
 /** Which submenu a line opens: the spells, the miracles, or the items the unit carries. */
@@ -101,10 +102,21 @@ const attackItems = (battle: Battle, unit: BattleUnit): MenuItem[] => {
   return hasTwinPistols(unit) ? [] : [moveItem(battle, unit, 'attack', attackLabel(unit))]
 }
 
-/** The Dash line for a unit with Dash (Noelani), greyed out when there's nowhere to land; nothing for anyone else. */
+/**
+ * The Dash line for a unit with Dash (Noelani), greyed out when there's nowhere to land; nothing for anyone else.
+ * While Dash waits after her last one it's greyed out too, saying when it's back: "Dash (ready in 2 turns)".
+ */
 const dashItems = (battle: Battle, unit: BattleUnit): MenuItem[] => {
   const dash = dashOf(unit)
-  return dash ? [moveItem(battle, unit, 'dash', dash.name)] : []
+  if (!dash) return []
+  const wait = dashTurnsToWait(unit)
+  if (wait > 0) return [{ id: 'dash', label: `${dash.name} (${readyText(wait)})`, enabled: false, choice: { kind: 'move', move: 'dash' } }]
+  return [moveItem(battle, unit, 'dash', dash.name)]
+}
+
+/** When a waiting skill is back, in words: "ready next turn" for 1, "ready in 2 turns" for more. */
+const readyText = (turns: number): string => {
+  return turns === 1 ? 'ready next turn' : `ready in ${turns} turns`
 }
 
 /**

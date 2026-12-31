@@ -118,6 +118,6 @@ describe('the unique hero’s gear and abilities for the preview', () => {
     expect(pistolLine).toContain(`${pistols.musketDamageTimes}x`)
     expect(pistolLine).toContain('gunpowder')
     expect(dashLine).toContain(`${dash.maxTiles} tiles`)
-    expect(dashLine.toLowerCase()).toContain('no limit')
+    expect(dashLine.toLowerCase()).toContain(`once every ${dash.cooldownTurns} turns`)
   })
 })

@@ -31,6 +31,13 @@ describe('startPlayerTurn', () => {
     expect(findUnit(next, 'a1')).toMatchObject({ moved: false, acted: false, movedFrom: null, mp: 5 })
   })
 
+  it('counts a Dash wait down by one, and drops it once it is over', () => {
+    const waiting = { ...tired, uniqueHeroId: 'noelani' as const, dashWait: 2 }
+    expect(findUnit(startPlayerTurn(makeTestBattle([waiting])), 'a1')!.dashWait).toBe(1)
+    const almost = { ...waiting, dashWait: 1 }
+    expect(findUnit(startPlayerTurn(makeTestBattle([almost])), 'a1')!.dashWait).toBeUndefined()
+  })
+
   it('never gives back more MP than the most they can hold', () => {
     const nearlyFull = { ...tired, mp: 9 }
     expect(findUnit(startPlayerTurn(makeTestBattle([nearlyFull])), 'a1')!.mp).toBe(10)

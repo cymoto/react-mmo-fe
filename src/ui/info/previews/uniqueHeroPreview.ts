@@ -126,10 +126,16 @@ export const abilityLines = (heroId: UniqueHeroId): string[] => {
     `${pistols.name}: each shot reaches ${pistols.range} tiles and hits ${pistols.musketDamageTimes}x as hard as a musket ` +
     `(attack +${twinPistolsAttack(hero)} at gear level 1, plus Strength). ${pistols.shotsPerTurn} shots a turn, at one enemy or two, ` +
     `moving between and after them. Each shot uses ${pistols.gunpowderPerShot} gunpowder. No parry and no counter attack.`
-  const uses = dash.usesPerTurn === null ? 'no limit on how often' : `${dash.usesPerTurn} a turn`
+  const uses = howOften(dash.cooldownTurns)
   const dashLine =
     `${dash.name}: up to ${dash.maxTiles} tiles in a straight line (up, down, left or right), through enemies and allies and over lakes ` +
     `without hurting anyone, never through mountains or walls, onto a free tile. ${capitalize(uses)}; ${hero.name} can still shoot ` +
     `and walk the rest of the move after it.`
   return [pistolLine, dashLine]
+}
+
+/** How often a skill with this wait can be used, in words: "once every 3 turns", "once a turn", or "no limit on how often" for no wait. */
+const howOften = (cooldownTurns: number): string => {
+  if (cooldownTurns <= 0) return 'no limit on how often'
+  return cooldownTurns === 1 ? 'once a turn' : `once every ${cooldownTurns} turns`
 }

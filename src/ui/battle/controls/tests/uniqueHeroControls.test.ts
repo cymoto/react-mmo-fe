@@ -35,6 +35,13 @@ describe('her action popup', () => {
     expect(mainItems(testBattle([shotTwice, bandit]), shotTwice)[0]).toMatchObject({ label: 'Shoot (0 left)', enabled: false })
   })
 
+  it('greys Dash out while it waits, saying when it is back', () => {
+    const waitTwo = { ...noelani, dashWait: 2 }
+    expect(mainItems(testBattle([waitTwo, bandit]), waitTwo)[1]).toMatchObject({ label: 'Dash (ready in 2 turns)', enabled: false })
+    const waitOne = { ...noelani, dashWait: 1 }
+    expect(mainItems(testBattle([waitOne, bandit]), waitOne)[1]).toMatchObject({ label: 'Dash (ready next turn)', enabled: false })
+  })
+
   it('gives an ordinary hero no Dash line', () => {
     expect(ids(mainItems(battle, testUnit()))).not.toContain('dash')
   })

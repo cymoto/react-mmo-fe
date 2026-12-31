@@ -1,7 +1,7 @@
 /**
  * Noelani's Dash (see dash.ts): straight up, down, left or right, up to 6 tiles, through enemies and
- * over lakes but not through mountains, landing only on a free tile. It hurts nobody, and she can
- * still shoot after it.
+ * over lakes but not through mountains, landing only on a free tile. It hurts nobody, she can
+ * still shoot after it, and then it waits 3 of her turns before she can use it again (n).
  */
 import { describe, expect, it } from 'vitest'
 import { UNIQUE_HEROES } from '../../../config/uniqueHeroes'
@@ -11,6 +11,7 @@ import { tileKey, type BattleMap } from '../../../battle/grid'
 import { makeTestBattle } from '../../../battle/tests/testBattle'
 import { makeTestUnit } from '../../../battle/tests/testUnit'
 import { cancelMove, moveUnit, shootPistolAt } from '../../../battle/turns/playerTurn'
+import { startPlayerTurn } from '../../../battle/turns/newTurn'
 import { canDash, dashLandings, dashTo } from '../dash'
 
 const DASH = UNIQUE_HEROES.noelani.dash
@@ -90,10 +91,46 @@ describe('dashing', () => {
     expect(dashTo(battle, 'noelani', { x: DASH.maxTiles + 1, y: 4 }, dice())).toBe(battle)
   })
 
-  it('has no limit a turn (n): she can dash again and again', () => {
+})
+
+describe('waiting between Dashes (n: once every 3 turns)', () => {
+  /** The battle after `turns` more of your turns have started (each one counts her wait down). */
+  const turnsLater = (battle: ReturnType<typeof makeTestBattle>, turns: number) => {
+    let later = battle
+    for (let turn = 0; turn < turns; turn++) later = startPlayerTurn(later)
+    return later
+  }
+  const her = (battle: ReturnType<typeof makeTestBattle>) => findUnit(battle, 'noelani')!
+
+  it('lets her dash only once, then not again this turn', () => {
     const battle = makeTestBattle([noelani, friend], { map: openMap() })
-    const twice = dashTo(dashTo(battle, 'noelani', { x: 4, y: 4 }, dice()), 'noelani', { x: 4, y: 0 }, dice())
-    const thrice = dashTo(twice, 'noelani', { x: 9, y: 0 }, dice())
-    expect(findUnit(thrice, 'noelani')!.tile).toEqual({ x: 9, y: 0 })
+    const once = dashTo(battle, 'noelani', { x: 4, y: 4 }, dice())
+    expect(her(once).tile).toEqual({ x: 4, y: 4 })
+    expect(canDash(once, her(once))).toBe(false)
+    expect(dashTo(once, 'noelani', { x: 4, y: 0 }, dice())).toBe(once)
+  })
+
+  it('keeps the wait on her unit, so a battle saved mid-fight keeps it', () => {
+    const once = dashTo(makeTestBattle([noelani, friend], { map: openMap() }), 'noelani', { x: 4, y: 4 }, dice())
+    expect(her(once).dashWait).toBe(DASH.cooldownTurns)
+    const reloaded = JSON.parse(JSON.stringify(once)) as typeof once
+    expect(canDash(reloaded, her(reloaded))).toBe(false)
+  })
+
+  it('is back after 3 of her turns: dashed on turn 1, ready again on turn 4', () => {
+    expect(DASH.cooldownTurns).toBe(3)
+    const once = dashTo(makeTestBattle([noelani, friend], { map: openMap(), turn: 1 }), 'noelani', { x: 4, y: 4 }, dice())
+    expect(canDash(turnsLater(once, 1), her(turnsLater(once, 1)))).toBe(false)
+    expect(canDash(turnsLater(once, 2), her(turnsLater(once, 2)))).toBe(false)
+    const turnFour = turnsLater(once, 3)
+    expect(turnFour.turn).toBe(4)
+    expect(canDash(turnFour, her(turnFour))).toBe(true)
+    expect(her(turnFour).dashWait).toBeUndefined()
+  })
+
+  it('leaves her free to shoot and walk on after a Dash, though Dash itself is waiting', () => {
+    const once = dashTo(makeTestBattle([noelani, friend, bandit('e', 6, 4)], { map: openMap() }), 'noelani', { x: 4, y: 4 }, dice())
+    expect(her(once).acted).toBe(false)
+    expect(findUnit(shootPistolAt(once, 'noelani', 'e', dice()), 'e')!.hp).toBeLessThan(30)
   })
 })

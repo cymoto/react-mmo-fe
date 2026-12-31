@@ -208,6 +208,13 @@ export interface BattleUnit {
    * src/uniqueHeroes/combat/). Left out for everyone else and in older saves: an ordinary unit.
    */
   uniqueHeroId?: UniqueHeroId
+  /**
+   * A unique hero with Dash (Noelani): how many more of her turns until she can Dash again (set to the
+   * config's `dash.cooldownTurns` when she dashes, one less at the start of each of your turns, see
+   * src/uniqueHeroes/combat/dashWait.ts). Kept on the unit so a battle saved mid-fight keeps it.
+   * Left out (and in older saves): Dash is ready.
+   */
+  dashWait?: number
 }
 
 /** What the default captain (or Noelani, see src/uniqueHeroes/combat/) has used so far this turn (see splitTurn above). */
@@ -220,8 +227,6 @@ export interface SplitTurn {
   stepsUsed: number
   /** A unique hero with twin pistols (Noelani): how many shots she has fired this turn. Left out: none. */
   shotsFired?: number
-  /** A unique hero with Dash (Noelani): how many times she has dashed this turn. Left out: none. */
-  dashes?: number
 }
 
 /** The armor and weapon a unit is drawn in (gear ids, or null for none). */

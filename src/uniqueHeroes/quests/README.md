@@ -236,7 +236,7 @@ Say the new hero is Kai (`kai`):
      stats: { strength: 5, intelligence: 3, agility: 4, wisdom: 3, faith: 3, toughness: 4 },
      outfitName: 'Kai’s coat',
      pistols: { name: 'Twin pistols', range: 4, musketDamageTimes: 1.25, shotsPerTurn: 2, gunpowderPerShot: 1 },
-     dash: { name: 'Dash', maxTiles: 4, usesPerTurn: null },
+     dash: { name: 'Dash', maxTiles: 4, cooldownTurns: 3 }, // cooldownTurns: her turns Dash waits after each use
      gearLevels: [
        { price: 0, attack: 0, defense: 0 },
        { price: priced(5_000), attack: 1, defense: 1 },

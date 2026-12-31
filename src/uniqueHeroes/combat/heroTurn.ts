@@ -6,7 +6,7 @@
  *
  * After each shot or Dash the walk she made before it is counted against her move and can't be
  * taken back any more; she may walk whatever is left. Her go only ends when she waits, or when she
- * has nothing left to do: no shots, no walk and no Dash left (Dash has no limit for her, n).
+ * has nothing left to do: no shots, no walk and no Dash left (Dash then waits 3 of her turns, n; see dashWait.ts).
  *
  * Pure: no React, no timers.
  */
@@ -17,15 +17,14 @@ import { done } from '../../battle/turns/actingUnit'
 import type { BattleUnit, SplitTurn } from '../../battle/units'
 import { shotsLeft } from './twinPistolsReach'
 import { dashOf } from './uniqueHeroUnit'
+import { dashTurnsToWait } from './dashWait'
 
 /** What she just did: fired one shot, or dashed. */
 export type HeroAction = 'shot' | 'dash'
 
-/** True if the unit has Dash and hasn't used it as often as it may this turn (no limit when the config says null). */
+/** True if the unit has Dash and it isn't waiting after her last one (see dashWait.ts). */
 export const hasDashLeft = (unit: BattleUnit): boolean => {
-  const dash = dashOf(unit)
-  if (!dash) return false
-  return dash.usesPerTurn === null || (unit.splitTurn?.dashes ?? 0) < dash.usesPerTurn
+  return dashOf(unit) !== undefined && dashTurnsToWait(unit) === 0
 }
 
 /**
@@ -48,7 +47,6 @@ const recordAfter = (battle: Battle, unit: BattleUnit, action: HeroAction): Spli
     slashed: false,
     stepsUsed: (before?.stepsUsed ?? 0) + stepsOfThisWalk(battle, unit),
     shotsFired,
-    dashes: (before?.dashes ?? 0) + (action === 'dash' ? 1 : 0),
   }
 }
 

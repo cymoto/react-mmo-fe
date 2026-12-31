@@ -2,7 +2,8 @@
  * The start of your turn, after the enemies are done. In order:
  * 1. The turn number goes up.
  * 2. Barriers, Haste, Determination and slow wear down by a turn (see barrier.ts, haste.ts, determination.ts and slow.ts).
- * 3. Every adventurer can walk and act again (the default captain gets his pistol and sword back), and gets some MP back.
+ * 3. Every adventurer can walk and act again (the default captain gets his pistol and sword back), and gets some MP back;
+ *    Noelani's Dash wait goes down by one (see uniqueHeroes/combat/dashWait.ts).
  * 4. Ice whose time is up melts (see iceWall.ts).
  * 5. The log says "Turn N."
  * 6. Poisoned adventurers and troops lose a little HP (see poison.ts).
@@ -15,6 +16,7 @@ import { meltIce } from '../magic/iceWall'
 import { poisonTick } from '../statusEffects/poison'
 import { wearDownSlow } from '../statusEffects/slow'
 import { isStructure } from '../board/structures'
+import { countDownDashWait } from '../../uniqueHeroes/combat/dashWait'
 import type { BattleUnit } from '../units'
 
 /** MP comes back each turn: half the adventurer's resistance (Wisdom), rounded down. */
@@ -45,6 +47,6 @@ const isReadiedEachTurn = (unit: BattleUnit): boolean => {
  */
 const readyForNewTurn = (unit: BattleUnit): BattleUnit => {
   // "splitTurn: _used" takes last turn's record out; the rest of the unit is kept as `rest`.
-  const { splitTurn: _used, ...rest } = unit
+  const { splitTurn: _used, ...rest } = countDownDashWait(unit)
   return { ...rest, moved: false, acted: false, movedFrom: null, mp: Math.min(unit.maxMp, unit.mp + mpRegen(unit)) }
 }
