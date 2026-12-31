@@ -61,7 +61,7 @@ const slipAwaySparkle = (key: string, spot: Point, delayMs: number, time: number
 }
 
 /** The main effect for one target, moving the way the plan says. Null when nothing goes to it. */
-export const mainPlay = (plan: EffectPlan, spots: Spots, spot: Point, dodged: boolean, at: (ms: number) => number): SpritePlay | null => {
+const mainPlay = (plan: EffectPlan, spots: Spots, spot: Point, dodged: boolean, at: (ms: number) => number): SpritePlay | null => {
   const base = { key: '', effect: plan.effect, delayMs: at(plan.startMs) }
   switch (plan.motion) {
     case 'travel':
@@ -83,6 +83,6 @@ export const mainPlay = (plan: EffectPlan, spots: Spots, spot: Point, dodged: bo
 }
 
 /** A sprite that plays its frames once on one spot. */
-export const onSpot = (key: string, effect: EffectId, spot: Point, delayMs: number, durationMs: number): SpritePlay => {
+const onSpot = (key: string, effect: EffectId, spot: Point, delayMs: number, durationMs: number): SpritePlay => {
   return { key, effect, path: [spot], delayMs, durationMs, loop: false }
 }

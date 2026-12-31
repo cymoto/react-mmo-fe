@@ -12,7 +12,7 @@ import type { Battle } from '../../../battle/battleState'
 import type { Tile } from '../../../battle/grid'
 import type { SpellId } from '../../../battle/magic/spells'
 import type { BattleUnit } from '../../../battle/units'
-import { answerParryCommand, bodyguardCommand, cancelMoveCommand, castAtCommand, dashCommand, moveCommand, talentCommand, useItemCommand, waitCommand, walkCommand, type SendBattleAction } from './battleActions'
+import { answerParryCommand, bodyguardCommand, cancelMoveCommand, castAtCommand, dashCommand, moveCommand, talentCommand, useItemCommand, waitCommand, walkCommand, type BattleCommand, type SendBattleAction } from './battleActions'
 import type { ItemId } from '../../../items/items'
 import { idle, isMenuOpen, menuUnitOf, startMoving, type Mode, type Move, type TalentMove } from './battleModes'
 import type { StepBack } from './stepBack'
@@ -51,18 +51,24 @@ export const clickCarrier = ({ battle, cards, send, setMode, inspect }: ClickDoe
     setMode(idle())
   }
 
-  /** Noelani dashes to the tile if she can land there (otherwise she keeps picking), and her popup comes back up. */
-  const dashTo = (unit: BattleUnit, tile: Tile) => {
-    if (!dashLandings(battle, unit).some((landing) => sameTile(landing, tile))) return
-    send(dashCommand(unit.id, tile))
+  /**
+   * Sends a command aimed at a tile, but only if the tile is one of those it can go to (otherwise the
+   * unit keeps picking), and brings the unit's popup back up: neither a Dash nor a Fae talent ends its go.
+   */
+  const sendIfAllowed = (unit: BattleUnit, allowed: readonly Tile[], tile: Tile, command: BattleCommand) => {
+    if (!allowed.some((one) => sameTile(one, tile))) return
+    send(command)
     setMode({ kind: 'acting', unit: unit.id })
   }
 
-  /** Vairess uses Fairydust or Blink on the tile if it can go there (otherwise she keeps aiming), and her popup comes back up. */
+  /** Noelani dashes to the tile if she can land there. */
+  const dashTo = (unit: BattleUnit, tile: Tile) => {
+    sendIfAllowed(unit, dashLandings(battle, unit), tile, dashCommand(unit.id, tile))
+  }
+
+  /** Vairess uses Fairydust or Blink on the tile if it can go there. */
   const talentAt = (unit: BattleUnit, talent: TalentMove, tile: Tile) => {
-    if (!talentAimTiles(battle, unit, talent).some((aimable) => sameTile(aimable, tile))) return
-    send(talentCommand(unit.id, talent, tile))
-    setMode({ kind: 'acting', unit: unit.id })
+    sendIfAllowed(unit, talentAimTiles(battle, unit, talent), tile, talentCommand(unit.id, talent, tile))
   }
 
   /** Sends the move, then shows the adventurer walking along the route. */

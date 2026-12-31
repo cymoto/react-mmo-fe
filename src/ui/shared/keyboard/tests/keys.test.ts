@@ -1,38 +1,36 @@
 import { describe, expect, it } from 'vitest'
-import { battleKeyOf, directionOfKey, isAimerFireKey, isPageScrollKey, isSpaceKey, isSpaceLikeKey, isWasdKey, steeringDirectionOfKey, stepToward } from '../keys'
+import { battleKeyOf, directionOfKey, isAimerFireKey, isPageScrollKey, isSpaceLikeKey, isWasdKey, steeringDirectionOfKey, stepToward } from '../keys'
 
 /**
  * What each single-key check says about each key, in one table. Columns: the key, the way it points
  * (directionOfKey), then isWasdKey, isSpaceLikeKey (Space or WASD: fires a shot or stops a marker),
- * isPageScrollKey (the keys the battle screen stops scrolling the page), isSpaceKey (only the space
- * bar: the aimers, where WASD steers instead) and isAimerFireKey (fires the shot or stops the marker
- * on the aimers). WASD is read in either case, so Caps Lock and Shift do not matter.
+ * isPageScrollKey (the keys the battle screen stops scrolling the page) and isAimerFireKey (fires the
+ * shot or stops the marker on the aimers, where WASD steers instead). WASD is read in either case, so Caps Lock and Shift do not matter.
  * steeringDirectionOfKey (which way a key steers an aimer) reads the same four ways for the
  * crosshair, and only left and right for the strike bar (W, S, up and down do nothing there).
  */
 const KEY_TABLE = [
-  // key, direction, WASD, Space-like, page scroll, Space, aimer fire
-  ['ArrowUp', 'up', false, false, true, false, false],
-  ['ArrowDown', 'down', false, false, true, false, false],
-  ['ArrowLeft', 'left', false, false, true, false, false],
-  ['ArrowRight', 'right', false, false, true, false, false],
-  ['w', 'up', true, true, false, false, false],
-  ['A', 'left', true, true, false, false, false],
-  ['S', 'down', true, true, false, false, false],
-  ['D', 'right', true, true, false, false, false],
-  [' ', undefined, false, true, true, true, true],
-  ['Enter', undefined, false, false, false, false, true],
-  ['Escape', undefined, false, false, false, false, false],
-  ['x', undefined, false, false, false, false, false],
+  // key, direction, WASD, Space-like, page scroll, aimer fire
+  ['ArrowUp', 'up', false, false, true, false],
+  ['ArrowDown', 'down', false, false, true, false],
+  ['ArrowLeft', 'left', false, false, true, false],
+  ['ArrowRight', 'right', false, false, true, false],
+  ['w', 'up', true, true, false, false],
+  ['A', 'left', true, true, false, false],
+  ['S', 'down', true, true, false, false],
+  ['D', 'right', true, true, false, false],
+  [' ', undefined, false, true, true, true],
+  ['Enter', undefined, false, false, false, true],
+  ['Escape', undefined, false, false, false, false],
+  ['x', undefined, false, false, false, false],
 ] as const
 
 describe('the single-key checks', () => {
-  it.each(KEY_TABLE)('reads %j', (key, direction, wasd, spaceLike, pageScroll, space, aimerFire) => {
+  it.each(KEY_TABLE)('reads %j', (key, direction, wasd, spaceLike, pageScroll, aimerFire) => {
     expect(directionOfKey(key)).toBe(direction)
     expect(isWasdKey(key)).toBe(wasd)
     expect(isSpaceLikeKey(key)).toBe(spaceLike)
     expect(isPageScrollKey(key)).toBe(pageScroll)
-    expect(isSpaceKey(key)).toBe(space)
     expect(isAimerFireKey(key)).toBe(aimerFire)
     expect(steeringDirectionOfKey(key, 'all')).toBe(direction)
     expect(steeringDirectionOfKey(key, 'sideways')).toBe(direction === 'left' || direction === 'right' ? direction : undefined)

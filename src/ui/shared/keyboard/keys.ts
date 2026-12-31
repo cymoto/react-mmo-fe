@@ -47,11 +47,6 @@ export const isWasdKey = (key: string): boolean => {
   return key.length === 1 && 'wasd'.includes(key.toLowerCase())
 }
 
-/** True for the space bar only. */
-export const isSpaceKey = (key: string): boolean => {
-  return key === SPACE
-}
-
 /** True for a key that fires the shot or stops the marker on the aimers: Space or Enter. */
 export const isAimerFireKey = (key: string): boolean => {
   return key === SPACE || key === 'Enter'

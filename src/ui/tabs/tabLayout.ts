@@ -34,7 +34,7 @@ export const TAB_LAYOUT: readonly (ScreenName | TabGroup)[] = [
 export const CORNER_TABS: readonly ScreenName[] = ['Info', 'Settings']
 
 /** The tab only the admin sees, after the corner tabs (the Worker checks again on every admin request). */
-export const ADMIN_TAB: ScreenName = 'Admin'
+const ADMIN_TAB: ScreenName = 'Admin'
 
 /** The corner tabs this player sees: Info and Settings, and Admin for the admin. */
 export const cornerTabsFor = (isAdmin: boolean): readonly ScreenName[] => {

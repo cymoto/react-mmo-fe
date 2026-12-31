@@ -129,6 +129,8 @@ describe('the unique hero’s gear and abilities for the preview', () => {
     expect(pistolLine).toContain('gunpowder')
     expect(dashLine).toContain(`${dash.maxTiles} tiles`)
     expect(dashLine.toLowerCase()).toContain(`once every ${dash.cooldownTurns} turns`)
+    // Bodyguard is Penelope's alone.
+    expect(abilityLines('noelani').some((line) => line.startsWith('Bodyguard'))).toBe(false)
   })
 
   it('tells Penelope’s club, her slow walk and Bodyguard in plain words from the config', () => {
@@ -139,7 +141,10 @@ describe('the unique hero’s gear and abilities for the preview', () => {
     expect(clubLine).toContain('10%')
     expect(clubLine).toContain('can’t parry')
     expect(moveLine).toContain('1 tile less')
-    expect(guardLine).toContain('Bodyguard')
+    expect(guardLine.startsWith('Bodyguard:')).toBe(true)
+    expect(guardLine).toContain('next to her')
+    expect(guardLine).toContain('until the start of your next turn')
+    expect(guardLine).toContain('instead of attacking')
     expect(rest).toEqual([])
   })
 

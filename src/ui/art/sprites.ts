@@ -12,7 +12,7 @@
  */
 import layoutFile from '../../../public/art/sprites/layout.json'
 import { effectSheetUrl as pickEffectSheet, spriteSheetUrl as pickSheet } from '../../sprites/sheetUrls'
-import { frameStyle, type EffectSheet, type FrameStyle, type SheetKind, type SpriteLayout } from '../../sprites/spriteSheets'
+import { type EffectSheet, type SheetKind, type SpriteLayout } from '../../sprites/spriteSheets'
 
 /** Every custom sheet as a site path, like "/art/sprites/custom/armor/plate-armor.png". */
 const CUSTOM_SHEETS: ReadonlySet<string> = new Set(
@@ -25,11 +25,6 @@ export const SPRITE_LAYOUT: SpriteLayout & typeof layoutFile = layoutFile
 /** The sheet to show for a body, armor, weapon or enemy: the custom one if there is one, else the placeholder. Leave `id` out for the body. */
 export const spriteSheetUrl = (kind: SheetKind, id?: string): string => {
   return pickSheet(kind, id, CUSTOM_SHEETS)
-}
-
-/** The style that shows one frame of a sheet (see frameStyle in src/sprites/spriteSheets.ts). `id` is the enemy, for sheets with extra rows. */
-export const spriteFrameStyle = (kind: SheetKind, row: string, frameNumber: number, scale = 1, id?: string): FrameStyle => {
-  return frameStyle(SPRITE_LAYOUT, kind, row, frameNumber, scale, id)
 }
 
 /** The sheet to show for an effect (an arrow, a Heal glow): the custom one if there is one, else the drawn one. */

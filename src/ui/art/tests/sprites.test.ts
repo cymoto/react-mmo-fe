@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SPRITE_LAYOUT, spriteFrameStyle, spriteSheetUrl } from '../sprites'
+import { SPRITE_LAYOUT, spriteSheetUrl } from '../sprites'
 import { BANDIT_ARMOR_IDS } from '../../../config/banditArmor'
 import { TROOP_OUTFIT_IDS } from '../../../config/troopOutfits'
 import { ARMOR } from '../../../config/armor'
@@ -63,9 +63,5 @@ describe('sprites', () => {
     const items = GEAR_IDS.filter((id) => tiersOf(id).includes(tier)).map((base) => gearInTier(base, tier))
     const urls = items.flatMap(tieredGearLayers).map((layer) => spriteSheetUrl(layer.kind, layer.id))
     expect(urls.filter((url) => !SHEETS.has(url))).toEqual([])
-  })
-
-  it('cuts frames with the real layout', () => {
-    expect(spriteFrameStyle('enemies', 'attack', 0).height).toBe(SPRITE_LAYOUT.frame)
   })
 })

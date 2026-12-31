@@ -361,8 +361,7 @@ Since every layer in a stack has the same row, length and start, they step toget
 [`spriteSheets.ts`](../../../src/sprites/spriteSheets.ts) also has `frameStyle`, the same idea in
 pixels for code that wants one exact frame: `frameStyle(layout, 'body', 'walk', 2, 3)` gives
 `backgroundPosition: '-288px -144px'` (column 2 and row 1, at 3x size). Its frame number wraps, so
-a caller can count up forever (`-1` is the last frame). `spriteFrameStyle` in
-`src/ui/art/sprites.ts` is the game's wrapper for it.
+a caller can count up forever (`-1` is the last frame).
 
 ### Facing and flipping
 
