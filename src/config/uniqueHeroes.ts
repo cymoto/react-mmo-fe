@@ -11,6 +11,7 @@
 import { priced } from './economy'
 import type { Stats } from '../heroes/stats'
 import type { HeroLook } from '../heroes/heroLook'
+import type { FaeTalentId } from './faeTalents'
 
 /** One level of a unique hero's gear: its price to reach this level, and what it gives. */
 export interface UniqueGearLevel {
@@ -46,6 +47,21 @@ export interface DashSkill {
    * turn, 0 means no wait at all. It doesn't hurt the enemies she passes, and she can still shoot after it (n).
    */
   cooldownTurns: number
+}
+
+/**
+ * A unique hero's fists (Vairess, n 2026-12-31): she flies forward quickly and punches. A lunge
+ * up to `lungeTiles` in a straight line (Dash's line rules) onto a tile next to the target, then
+ * one melee strike through the strike bar game. It can be parried, and she counter attacks in melee.
+ */
+export interface FaeFists {
+  name: string
+  /** Added to her attack stat for a punch (n: +6). */
+  attackBonus: number
+  /** The stat her punches hit with (n: Agility). */
+  attackStat: 'agility' | 'strength'
+  /** The most tiles she lunges in a straight line before the punch (n: 3). */
+  lungeTiles: number
 }
 
 /**
@@ -85,8 +101,22 @@ export interface UniqueHeroData {
   stats: Stats
   /** The unique weapon and outfit she always wears, named for the screens. */
   outfitName: string
-  pistols: TwinPistols
-  dash: DashSkill
+  /** Her twin pistols, if she has them (Noelani). */
+  pistols?: TwinPistols
+  /** Her fists, if she fights with them (Vairess). */
+  fists?: FaeFists
+  /** Her Dash skill, if she has it (Noelani). */
+  dash?: DashSkill
+  /** True when she flies over lakes and mountains like drakes (walls still stop her) (Vairess, n). */
+  flies?: boolean
+  /**
+   * Her Fae talents, in menu order, in place of spells and miracles (Vairess, n): their numbers are
+   * in src/config/faeTalents.ts. Each turn she either attacks or uses one talent, never both (n).
+   */
+  talents?: FaeTalentId[]
+  /** Her HP is multiplied by this (1 = the usual formula); a setting to lower it later (n). */
+  hpTimes?: number
+
   /** Gear levels 1 to 5 (n): rising prices, better attack or defense each level. */
   gearLevels: UniqueGearLevel[]
 }
@@ -118,6 +148,26 @@ const UNIQUE_HERO_DATA = {
       { price: priced(15_000), attack: 2, defense: 2 },
       { price: priced(45_000), attack: 3, defense: 3 },
       { price: priced(135_000), attack: 4, defense: 4 },
+    ],
+  },
+  vairess: {
+    name: 'Vairess',
+    looks: 'A small fairy with long pink hair, see-through teal butterfly wings, a green leaf tunic and shorts, and glowing gauntlets (n).',
+    look: { gender: 'female', skin: 'pale', hair: 'long', hairColor: 'pink' },
+    // n: high damage melee, low HP and low toughness.
+    stats: { strength: 3, intelligence: 3, agility: 7, wisdom: 3, faith: 3, toughness: 1 },
+    hpTimes: 1,
+    outfitName: 'Gossamer wings',
+    fists: { name: 'Fae gauntlets', attackBonus: 6, attackStat: 'agility', lungeTiles: 3 },
+    flies: true,
+    talents: ['fairydust', 'sparkleshield', 'blink', 'faeTrick'],
+    // Noelani's prices, +2 attack and +1 defense each level (n).
+    gearLevels: [
+      { price: 0, attack: 0, defense: 0 },
+      { price: priced(5_000), attack: 2, defense: 1 },
+      { price: priced(15_000), attack: 4, defense: 2 },
+      { price: priced(45_000), attack: 6, defense: 3 },
+      { price: priced(135_000), attack: 8, defense: 4 },
     ],
   },
 } satisfies Record<string, UniqueHeroData>
