@@ -186,7 +186,12 @@ enemy with an extra row 3. Every sheet's exact size is in [`../REPLACE-THE-ART.m
 and [README.md](README.md) section 2 has the pixel tables for every row.
 
 At the end the script runs [`scripts/draw-sprite-templates.mjs`](../../../scripts/draw-sprite-templates.mjs)
-so the templates match the new placeholders (section 8).
+so the templates match the new placeholders (section 8), and last
+[`scripts/draw-portrait-art.mjs`](../../../scripts/draw-portrait-art.mjs), which makes each unique
+hero's dialogue portrait (`public/art/portraits/<id>.png`, 96 x 144) from the sheet just drawn: the
+middle 32 x 48 of the first `idle` frame, each pixel made a 3 x 3 block (nearest neighbour, so no
+blur). It has to run after the sheets, so the portrait always matches the sprite. It's still its own
+file, so a hand-drawn portrait can replace it later.
 
 ### layout.json: the sheets' map
 

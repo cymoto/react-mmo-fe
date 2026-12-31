@@ -350,20 +350,22 @@ pistol in each hand. She has **two pictures**, and you can redo either one.
 | The game's file | `public/art/portraits/noelani.png` |
 | Drop yours at | `public/art/portraits/custom/noelani.png` (the `custom` folder is already there) |
 | Start from | `public/art/portraits/templates/noelani.png` (her current portrait faint underneath), or the blank `public/art/portraits/templates/portrait-template.png` |
-| Size | **96 x 128** pixels (the game shows it bigger, 200 pixels tall, with hard pixel edges) |
+| Size | **96 x 144** pixels (the game shows it bigger, 192 pixels tall, with hard pixel edges) |
 | Type | PNG, 8-bit RGBA, see-through background |
 | Frames | **one** picture, no animation |
 | Faces | **right**. Don't draw a left-facing one: when she talks from the right side of the screen the game flips it by itself, so she always looks in toward the middle. |
-| What's in it | her head and shoulders down to the waist (the bottom edge cuts across her midriff) |
-| The template's dotted lines | across, from the top: the top of the head (y 8), the eyes (y 44), the chin (y 64), the shoulders (y 78); down the middle (x 48). Keep a new character's head on the same lines so everyone in a scene is the same size. |
+| What's in it now | for now just **her battle sprite, 3 times bigger** (n: "just use a bigger version of her sprite but keep it its own image so it can be replaced later easier"): the middle 32 x 48 of her sheet's first `idle` frame (x 8 to 39), each pixel made a 3 x 3 block. `node scripts/draw-sprite-sheets.mjs` draws her sheet first and then makes the portrait from it, so it follows any change to her sprite. A hand-drawn sheet in `sprites/custom/` does **not** change it: drop a portrait here too. |
+| What yours can be | anything that fits 96 x 144: her whole body like now, or a bigger head and shoulders. |
+| The template's dotted lines | across, from the top: the top of the head (y 3), the eyes (y 33), the chin (y 57), the shoulders (y 66), where her sprite's are; down the middle (x 48). Keep a new character's head on the same lines so everyone in a scene is the same size. |
 
 Then `npm run check-sprites` checks both (name, size, see-through), and you can look at the sheet in
-Info > Animations > Unique heroes and the portrait in her quest's story scenes.
+Info > Animations > Unique heroes and the portrait in Info > Previews > Unique heroes and her quest's story scenes.
 
 To **add another unique hero's pictures** later: a new file in `scripts/sprites/unique/<id>.mjs`
-(copy `noelani.mjs`) and `scripts/portraits/<id>.mjs` (copy that `noelani.mjs`), then run
-`node scripts/draw-sprite-sheets.mjs`. It draws `sprites/unique/<id>.png`, `portraits/<id>.png` and
-both templates, and lists the new sheet in `layout.json` under `unique`.
+(copy `noelani.mjs`) and `scripts/portraits/<id>.mjs` (copy that `noelani.mjs`: an `id` and the
+`sheet` to make it from), then run `node scripts/draw-sprite-sheets.mjs`. It draws
+`sprites/unique/<id>.png`, then makes `portraits/<id>.png` from it, draws both templates, and lists
+the new sheet in `layout.json` under `unique`.
 
 ---
 
@@ -443,9 +445,9 @@ table in 2.1: a body, a hero armor (`custom/hero-armor/plate-armor.png`), a weap
    `shoot-gun` row has both arms out; copy it into `shoot-bow`.
 3. Hide the template layer and export a **192 x 288** PNG at 100%.
 4. Save it as `public/art/sprites/custom/unique/noelani.png`.
-5. For her talking picture: open `public/art/portraits/templates/noelani.png` (96 x 128), draw her
-   head and shoulders **facing right** on a new layer, hide the template, export a **96 x 128** PNG
-   and save it as `public/art/portraits/custom/noelani.png`.
+5. For her talking picture: open `public/art/portraits/templates/noelani.png` (96 x 144, her sprite
+   made bigger faint underneath), draw her **facing right** on a new layer, hide the template,
+   export a **96 x 144** PNG and save it as `public/art/portraits/custom/noelani.png`.
 6. `npm run check-sprites` (both should say `OK`), then `npm run dev`: Info > Animations > Unique
    heroes plays her sheet; her quest's story scenes show the portrait.
 
@@ -504,7 +506,7 @@ why, for each one:
 | --- | --- |
 | The name is one the game knows (and lists the right names if not) | every sprite sheet: bodies, hair, armor, hero armor, weapons, tiers, unique heroes, enemies, effects; every background; every dialogue portrait |
 | It's really a PNG (not a JPG with `.png` on the end) | all of them |
-| The exact size (and says the size it should be, with the rows) | every sprite sheet, effects included; every dialogue portrait (96 x 128) |
+| The exact size (and says the size it should be, with the rows) | every sprite sheet, effects included; every dialogue portrait (96 x 144) |
 | The background can be see-through (saved with transparency) | every sprite sheet and dialogue portrait |
 | The shape is 16:9 | every background |
 

@@ -6,7 +6,7 @@
  * - the screen backgrounds in public/art/backgrounds/custom/: the name must be a screen's
  *   and the size 16:9 (rules in scripts/custom-sprites/checkBackground.mjs);
  * - the dialogue portraits in public/art/portraits/custom/: the name must be a drawn portrait's,
- *   the size 96 x 128 and the background see-through (rules in scripts/portraits/portraitRules.mjs).
+ *   the size 96 x 144 and the background see-through (rules in scripts/portraits/portraitRules.mjs).
  * Run it with:  npm run check-sprites
  *
  * It ends with exit code 1 if any file is wrong, so it can also stop a build.

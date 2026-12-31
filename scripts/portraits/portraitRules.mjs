@@ -1,7 +1,7 @@
 /**
  * The rules for the big dialogue portraits (public/art/portraits/<id>.png, see
- * src/sprites/dialoguePortraits.ts): their size, the check for a hand-drawn one in
- * public/art/portraits/custom/, and their templates. Pure: everything here gets names, bytes or
+ * src/sprites/dialoguePortraits.ts): their size, how one is made from a battle sprite sheet,
+ * the check for a hand-drawn one in public/art/portraits/custom/, and their templates. Pure: everything here gets names, bytes or
  * grids handed to it and never touches the disk, so it's easy to test.
  *
  * A grid is a list of rows, each a list of colours like '#ff3030' or '#9ca3af50' (the last two
@@ -12,14 +12,46 @@ import { boxOutline, blankGrid, SHEET_COLORS } from '../sprite-templates/templat
 import { faint, LABEL_COLOR } from '../sprite-templates/sheetTemplates.mjs'
 import { drawText } from '../sprite-templates/pixelFont.mjs'
 
+import { FRAME } from '../sprites/frame.mjs'
+
+/**
+ * The part of a battle sprite sheet a portrait is made from: the middle 32 x 48 of the first
+ * frame (top left, the first idle frame). The 8 pixels each side of a 48 x 48 frame are empty
+ * room for weapons swinging, so the hero fits in the middle strip.
+ */
+export const SPRITE_CROP = { x: (FRAME - 32) / 2, y: 0, width: 32, height: FRAME }
+
+/** How many times bigger than the sprite a portrait is (each sprite pixel becomes a 3 x 3 block). */
+export const PORTRAIT_SCALE = 3
+
 /** Every dialogue portrait is this size, in pixels (src/sprites/dialoguePortraits.ts says the same). */
-export const PORTRAIT_SIZE = { width: 96, height: 128 }
+export const PORTRAIT_SIZE = { width: SPRITE_CROP.width * PORTRAIT_SCALE, height: SPRITE_CROP.height * PORTRAIT_SCALE }
 
 /**
  * The template's guide lines, so every portrait has its head at the same size and height (the
- * same as Noelani's): the top of the head, the eyes, the chin and the shoulders, in pixels from the top.
+ * same as Noelani's idle sprite, 3 times bigger): the top of the head, the eyes, the chin and the
+ * shoulders, in pixels from the top.
  */
-export const PORTRAIT_GUIDES = { headTop: 8, eyes: 44, chin: 64, shoulders: 78 }
+export const PORTRAIT_GUIDES = { headTop: 3, eyes: 33, chin: 57, shoulders: 66 }
+
+/** A grid made `scale` times bigger with no smoothing: every pixel becomes a scale x scale block (nearest neighbour). */
+export const scaleUp = (grid, scale) => {
+  return grid.flatMap((row) => {
+    const wideRow = row.flatMap((color) => Array(scale).fill(color))
+    return Array.from({ length: scale }, () => [...wideRow])
+  })
+}
+
+/** The SPRITE_CROP part of a sprite sheet's grid: the hero standing in the first idle frame. */
+export const idleFrame = (sheet) => {
+  const { x, y, width, height } = SPRITE_CROP
+  return sheet.slice(y, y + height).map((row) => row.slice(x, x + width))
+}
+
+/** A dialogue portrait made from a battle sprite sheet: its first idle frame, PORTRAIT_SCALE times bigger. */
+export const portraitFromSheet = (sheet) => {
+  return scaleUp(idleFrame(sheet), PORTRAIT_SCALE)
+}
 
 /** Why the name is wrong, listing the names that would work. */
 const unknownPortraitProblem = (names) => {

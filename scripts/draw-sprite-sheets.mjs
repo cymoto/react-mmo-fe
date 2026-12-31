@@ -309,5 +309,6 @@ console.log(
 // (with this new placeholder art faint underneath). See scripts/draw-sprite-templates.mjs.
 await import('./draw-sprite-templates.mjs')
 
-// And the big dialogue portraits with their templates (public/art/portraits/), so one command redraws every character picture.
+// And the big dialogue portraits with their templates (public/art/portraits/). They are made from the
+// sheets written above (a unique hero's first idle frame, made bigger), so they must come after them.
 await import('./draw-portrait-art.mjs')

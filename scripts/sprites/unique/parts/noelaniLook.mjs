@@ -1,6 +1,6 @@
 /**
- * Noelani's colours, shared by her sprite sheet (scripts/sprites/unique/noelani.mjs) and her big
- * dialogue portrait (scripts/portraits/noelani.mjs), so both always match.
+ * Noelani's colours, for her sprite sheet (scripts/sprites/unique/noelani.mjs). Her dialogue
+ * portrait is made from that sheet (scripts/portraits/noelani.mjs), so it always matches.
  * n's look for her: an anime girl with long blue hair, a sleeveless red crop top, baggy white
  * pants, dual wielding pistols. The exact shades, her skin tone and her eye colour are guesses.
  */
@@ -24,5 +24,3 @@ export const SHOES = material('#2b2633')
 export const STEEL = material('#c4cad8')
 export const DARK_STEEL = material('#5a6172')
 export const GRIP = material('#6b3f26')
-/** Her eyes in the big portrait (the small battle sprite has no eyes, like every hero's). A guess: amber, against the blue hair. */
-export const EYES = '#e0912f'

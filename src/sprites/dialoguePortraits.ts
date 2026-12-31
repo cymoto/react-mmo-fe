@@ -2,8 +2,10 @@
  * The big dialogue portraits: the picture of whoever is talking, standing beside the text box in a
  * story scene (JRPG style, n: "a portrait can appear left or right with a text box").
  *
- * - Each one is a 96 x 128 PNG in public/art/portraits/<id>.png, drawn by
- *   scripts/draw-portrait-art.mjs (Noelani's is public/art/portraits/noelani.png).
+ * - Each one is a 96 x 144 PNG in public/art/portraits/<id>.png, made by
+ *   scripts/draw-portrait-art.mjs from the hero's battle sprite: the first idle frame's middle
+ *   32 x 48, 3 times bigger (Noelani's is public/art/portraits/noelani.png). It's its own file, so
+ *   it can be swapped for a real portrait later without touching the sprite.
  * - A hand-drawn one dropped at public/art/portraits/custom/<id>.png wins (see public/art/REPLACE-THE-ART.md).
  * - Each is drawn facing right, which suits the left side of the screen (looking in toward the
  *   middle). On the right side the screen mirrors it, so it looks in toward the middle too.
@@ -12,7 +14,7 @@
  */
 
 /** How big a dialogue portrait is, in pixels (the screen shows it bigger, keeping its hard pixel edges). */
-export const DIALOGUE_PORTRAIT_SIZE = { width: 96, height: 128 } as const
+export const DIALOGUE_PORTRAIT_SIZE = { width: 96, height: 144 } as const
 
 /** Which side of the screen a speaker's portrait stands on. */
 export type PortraitSide = 'left' | 'right'
