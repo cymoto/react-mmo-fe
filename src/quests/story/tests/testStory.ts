@@ -42,7 +42,6 @@ export const makeTestLibrary = (overrides: Partial<StoryLibrary> = {}): StoryLib
     villainFamilies: {},
     villains: ['the Bone Abbot'],
     places: ['Ashmoor'],
-    questNames: ['the stolen bell of {place}'],
     ...overrides,
   }
 }

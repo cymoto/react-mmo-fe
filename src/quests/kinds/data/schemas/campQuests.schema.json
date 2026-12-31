@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bandit camp quests (campQuests.json)",
+  "description": "The quest to clear a bandit camp. See src/quests/kinds/data/README.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "rewardBonus"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "_about": {
+      "type": "string",
+      "description": "A note for people."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Like \"the bandit camp on the road to {village}\". {village} is filled with the village's name."
+    },
+    "rewardBonus": {
+      "type": "number",
+      "minimum": 0,
+      "description": "The reward is a usual quest's times this (1.5 is half as much again)."
+    }
+  }
+}

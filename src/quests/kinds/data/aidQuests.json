@@ -1,0 +1,16 @@
+{
+  "$schema": "./schemas/aidQuests.schema.json",
+  "_about": "Aid quests: '[a kingdom] needs aid'. One sits on the quest board at a time. The party carries food and medicine to a kingdom in need, with no boss at the end. See README.md in this folder.",
+  "name": "{kingdom} needs aid",
+  "everyHours": 3,
+  "cargo": { "min": 50, "max": 500, "roundTo": 10, "step": 100 },
+  "reward": { "copper": 250000, "copperPerStep": 50000, "experiencePerStop": 40 },
+  "challengeRating": { "base": 1, "perStep": 0.5 },
+  "convoyStrength": { "base": 1, "perStep": 0.5 },
+  "pirateRating": { "base": 2, "perStep": 1 },
+  "routes": {
+    "ground": { "label": "Ground", "stops": ["event", "convoy", "event", "convoy"] },
+    "naval": { "label": "Naval", "stops": ["event", "sea", "event", "sea"] },
+    "both": { "label": "Naval and ground", "stops": ["event", "sea", "sea", "event", "convoy", "convoy"] }
+  }
+}

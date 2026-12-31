@@ -1,0 +1,14 @@
+{
+  "$schema": "./schemas/bossQuests.schema.json",
+  "_about": "The usual quests on the quest board: each one ends in a battle with a villain (a boss). See README.md in this folder for what every field means and how to add a quest.",
+  "boardSize": 3,
+  "stops": { "min": 3, "max": 5 },
+  "rewardPerStop": { "copper": 1000, "experience": 40 },
+  "challengeRating": 1,
+  "quests": [
+    { "name": "the stolen bell of {place}" },
+    { "name": "the buried crown of {place}" },
+    { "name": "the last lantern of {place}" },
+    { "name": "the drowned saint of {place}" }
+  ]
+}

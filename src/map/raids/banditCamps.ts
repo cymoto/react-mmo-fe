@@ -8,6 +8,8 @@
  * The numbers are in src/config/map.ts and src/config/quests.ts.
  */
 import { BANDIT_CAMP_CHANCE } from '../../config/map'
+import { CAMP_QUEST_NAME } from '../../config/quests'
+import { fillBlanks } from '../../quests/story/fillBlanks'
 import type { SeededDice } from '../../core/random'
 import type { Village } from '../villages'
 
@@ -25,7 +27,7 @@ export const clearedCamp = (village: Village): Village => {
   return { ...village, banditCamp: false }
 }
 
-/** What a quest to clear the camp is called. */
+/** What a quest to clear the camp is called: the name in src/quests/kinds/data/campQuests.json, with {village} filled in. */
 export const campQuestName = (village: Village): string => {
-  return `the bandit camp on the road to ${village.name}`
+  return fillBlanks(CAMP_QUEST_NAME, { village: village.name })
 }

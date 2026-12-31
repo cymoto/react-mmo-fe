@@ -8,6 +8,10 @@
  * takes its place on the next tick. While bandits camp on a road, the board
  * also has a quest to clear them (see map/raids/banditCamps.ts), and there's
  * always one aid quest on it too (see aid/aidBoard.ts).
+ *
+ * The quests themselves, and the numbers, are data: src/quests/kinds/data/bossQuests.json
+ * (see the README.md beside it). A quest there can pin down its villain, town, stops,
+ * reward and challenge rating; whatever it leaves out is rolled here.
  */
 import type { GameState } from '../core/gameState'
 import { SeededDice } from '../core/random'
@@ -18,8 +22,10 @@ import { QUEST_BOARD_SIZE, QUEST_STOPS_MIN, QUEST_STOPS_MAX, COPPER_PER_STOP, EX
 import { campQuestName } from '../map/raids/banditCamps'
 import type { Village } from '../map/villages'
 import { isVillageOpen } from '../map/townUnlocks'
-import { DEFAULT_CHALLENGE_RATING } from '../config/challengeRating'
 import type { AidDetails } from './aid/aidQuest'
+import { BOSS_QUEST_KIND } from './kinds/questKinds'
+import type { BossQuestKind, BossQuestTemplate } from './kinds/bossQuestKind'
+import { pickWeighted } from './story/weightedPick'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
 export { QUEST_BOARD_SIZE, QUEST_STOPS_MIN, QUEST_STOPS_MAX, COPPER_PER_STOP, EXPERIENCE_PER_STOP }
@@ -61,7 +67,7 @@ export const questReward = (stops: number): QuestReward => {
  * bandit camp that doesn't have one yet. A full board gives back the same state.
  * New quests are rolled with the game's dice: the usual ones first, then the camp ones.
  */
-export const fillQuestBoard = (state: GameState, library: StoryLibrary = STORY): GameState => {
+export const fillQuestBoard = (state: GameState, library: StoryLibrary = STORY, kind: BossQuestKind = BOSS_QUEST_KIND): GameState => {
   const missing = missingUsualQuests(state)
   const camps = campsWithoutAQuest(state)
   if (missing === 0 && camps.length === 0) return state
@@ -70,8 +76,8 @@ export const fillQuestBoard = (state: GameState, library: StoryLibrary = STORY):
   const newOffers: QuestOffer[] = []
   // Quest ids count up from the game's next quest number: q4, q5, q6...
   const nextId = () => `q${state.nextQuestNumber + newOffers.length}`
-  for (let i = 0; i < missing; i++) newOffers.push(rollQuestOffer(dice, nextId(), library))
-  for (const village of camps) newOffers.push(campQuest(rollQuestOffer(dice, nextId(), library), village))
+  for (let i = 0; i < missing; i++) newOffers.push(rollQuestOffer(dice, nextId(), library, kind))
+  for (const village of camps) newOffers.push(campQuest(rollQuestOffer(dice, nextId(), library, kind), village))
   return {
     ...state,
     questOffers: [...state.questOffers, ...newOffers],
@@ -107,16 +113,46 @@ const scaledReward = (reward: QuestReward, factor: number): QuestReward => {
 }
 
 /**
- * Rolls one new quest: villain, place, name, number of stops, and a seed of its own,
- * rolled in that order.
+ * Rolls one new quest: villain, place, which quest of the list (by weight), number of stops,
+ * and a seed of its own, rolled in that order. Then whatever the quest pins down in
+ * bossQuests.json (its villain, town, stops, reward or challenge rating) takes the place
+ * of what was rolled. The dice roll the same either way, so a quest that pins things down
+ * never changes the rolls that come after it.
  */
-export const rollQuestOffer = (dice: SeededDice, id: string, library: StoryLibrary): QuestOffer => {
-  const villain = dice.pickFrom(library.villains)
-  const place = dice.pickFrom(library.places)
-  const name = fillBlanks(dice.pickFrom(library.questNames), { place })
-  const stops = dice.rollBetween(QUEST_STOPS_MIN, QUEST_STOPS_MAX)
+export const rollQuestOffer = (dice: SeededDice, id: string, library: StoryLibrary, kind: BossQuestKind = BOSS_QUEST_KIND): QuestOffer => {
+  const rolledVillain = dice.pickFrom(library.villains)
+  const rolledPlace = dice.pickFrom(library.places)
+  const quest = pickQuestTemplate(kind.quests, dice)
+  const rolledStops = dice.rollBetween(kind.stops.min, kind.stops.max)
   const seed = rollSeed(dice)
-  return { id, name, villain, place, stops, seed, reward: questReward(stops), clearsCamp: null, challengeRating: DEFAULT_CHALLENGE_RATING }
+  const place = quest.place ?? rolledPlace
+  const stops = quest.stops ?? rolledStops
+  return {
+    id,
+    name: fillBlanks(quest.name, { place }),
+    villain: quest.villain ?? rolledVillain,
+    place,
+    stops,
+    seed,
+    reward: { ...rewardFor(stops, kind), ...quest.reward },
+    clearsCamp: null,
+    challengeRating: quest.challengeRating ?? kind.challengeRating,
+  }
+}
+
+/**
+ * One quest from the list, by weight, with one roll of the dice. When every weight is 1
+ * this picks just what dice.pickFrom would, so games saved before the list had weights
+ * roll the same quests.
+ */
+const pickQuestTemplate = (quests: readonly BossQuestTemplate[], dice: SeededDice): BossQuestTemplate => {
+  // The data check makes sure some quest has a weight above 0; the fallback only keeps a broken file from crashing.
+  return pickWeighted(quests, (quest) => quest.weight, dice) ?? { name: 'a quest for {place}', weight: 1 }
+}
+
+/** The reward for this many stops with this kind's per-stop numbers. */
+const rewardFor = (stops: number, kind: BossQuestKind): QuestReward => {
+  return { copper: stops * kind.rewardPerStop.copper, experience: stops * kind.rewardPerStop.experience }
 }
 
 /** A new seed for a quest's own dice: a whole number from 0 to 4,294,967,295, like every seed. */

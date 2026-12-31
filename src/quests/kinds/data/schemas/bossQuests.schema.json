@@ -1,0 +1,136 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Boss quests (bossQuests.json)",
+  "description": "The usual quests on the quest board. See src/quests/kinds/data/README.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "boardSize",
+    "stops",
+    "rewardPerStop",
+    "challengeRating",
+    "quests"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "_about": {
+      "type": "string",
+      "description": "A note for people."
+    },
+    "boardSize": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "How many usual quests the board shows at once."
+    },
+    "stops": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max"
+      ],
+      "description": "A quest has between this many stops.",
+      "properties": {
+        "min": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Fewest stops."
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Most stops."
+        }
+      }
+    },
+    "rewardPerStop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "copper",
+        "experience"
+      ],
+      "description": "What each stop is worth when the party comes home.",
+      "properties": {
+        "copper": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Copper paid when the party comes home (1,000 copper is 10 bronze)."
+        },
+        "experience": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Experience for each party member."
+        }
+      }
+    },
+    "challengeRating": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "How tough the enemies are on a quest that does not say (1 is the usual)."
+    },
+    "quests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Like \"the stolen bell of {place}\". {place} is filled with the quest's town."
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 0,
+            "description": "How likely the board is to pick it: 2 is twice as likely as 1, 0 turns it off. 1 when left out."
+          },
+          "villain": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The villain at the end, exactly as in src/quests/story/data/events.json \"villains\". Rolled when left out."
+          },
+          "place": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The town. Rolled from events.json \"places\" when left out."
+          },
+          "stops": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How many stops. Rolled between stops.min and stops.max when left out."
+          },
+          "reward": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "copper": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Copper paid when the party comes home (1,000 copper is 10 bronze)."
+              },
+              "experience": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Experience for each party member."
+              }
+            },
+            "description": "Copper and experience. Each left out is worked out from the stops (rewardPerStop)."
+          },
+          "challengeRating": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How tough the enemies are (1 is the usual). The file's challengeRating when left out."
+          }
+        }
+      },
+      "description": "The quests the board picks from."
+    }
+  }
+}

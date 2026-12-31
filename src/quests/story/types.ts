@@ -102,8 +102,6 @@ export interface StoryLibrary {
   villains: string[]
   /** Town names for the {place} blank. */
   places: string[]
-  /** Quest names like "the stolen bell of {place}". */
-  questNames: string[]
 }
 
 /**

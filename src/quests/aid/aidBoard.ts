@@ -24,6 +24,7 @@ import {
   AID_EXPERIENCE_PER_STOP,
   AID_PIRATE_RATING_PER_STEP,
   AID_QUEST_EVERY_HOURS,
+  AID_QUEST_NAME,
   AID_REWARD_PER_STEP_COPPER,
   AID_ROUTES,
   AID_STOP_PLANS,
@@ -36,6 +37,7 @@ import { isPortOpen } from '../../map/townUnlocks'
 import { hours } from '../../port/port'
 import type { QuestOffer, QuestReward } from '../questBoard'
 import { cargoTotal, type AidCargo } from './aidQuest'
+import { fillBlanks } from '../story/fillBlanks'
 
 /** When the next aid quest rolls, and how many have rolled so far (for their ids and seeds). Saved in the game state. */
 export interface AidBoard {
@@ -79,7 +81,8 @@ export const rollAidOffer = (dice: SeededDice, id: string, portOpen: boolean): Q
   const stops = AID_STOP_PLANS[route].length
   return {
     id,
-    name: `${kingdom} needs aid`,
+    // The name from aidQuests.json, like "{kingdom} needs aid", with the kingdom filled in.
+    name: fillBlanks(AID_QUEST_NAME, { kingdom }),
     // No villain: an aid quest has no boss (n). The kingdom's name fills {place} in the events.
     villain: '',
     place: kingdom,

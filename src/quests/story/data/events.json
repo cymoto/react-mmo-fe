@@ -1,4 +1,5 @@
 {
+  "$schema": "./schemas/events.schema.json",
   "events": [
     {
       "id": "shrine",
@@ -6327,12 +6328,6 @@
     "Dr Warmachine",
     "Naeruhn",
     "Lich of Ehramast"
-  ],
-  "quests": [
-    "the stolen bell of {place}",
-    "the buried crown of {place}",
-    "the last lantern of {place}",
-    "the drowned saint of {place}"
   ],
   "enemies": {
     "skeleton": {

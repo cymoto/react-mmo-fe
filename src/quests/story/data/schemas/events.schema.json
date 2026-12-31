@@ -1,0 +1,991 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "events.schema.json",
+  "title": "Quest events (events.json)",
+  "description": "The story events quests meet. See src/quests/story/data/README.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "events",
+    "places",
+    "villains"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/event"
+      }
+    },
+    "places": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Town names for the {place} blank and the quest board."
+    },
+    "villains": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The bosses at the end of the usual quests. Each needs a stat block in src/config/bosses.ts."
+    },
+    "enemies": {
+      "type": "object",
+      "description": "Notes on the enemy kinds, from Quest (not read by the game)."
+    }
+  },
+  "definitions": {
+    "statCode": {
+      "enum": [
+        "STR",
+        "DEF",
+        "AGI",
+        "FAI",
+        "INT",
+        "WIS"
+      ],
+      "description": "STR Strength, DEF Toughness, AGI Agility, FAI Faith, INT Intelligence, WIS Wisdom."
+    },
+    "target": {
+      "enum": [
+        "party",
+        "voters",
+        "you",
+        "nonvoters",
+        "random",
+        "random_voter",
+        "weakest",
+        "strongest",
+        "best_STR",
+        "best_DEF",
+        "best_AGI",
+        "best_FAI",
+        "best_INT",
+        "best_WIS"
+      ],
+      "description": "party (everyone), voters (everyone, in single player), random (one, by dice), weakest (least HP left), strongest (most Strength), best_STR and so on (whoever is best at that stat)."
+    },
+    "supply": {
+      "enum": [
+        "arrows",
+        "gunpowder",
+        "crystals",
+        "reverence",
+        "food",
+        "medicine"
+      ]
+    },
+    "step": {
+      "description": "Plain text is a line of story; an object is an effect.",
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "$ref": "#/definitions/effect"
+        }
+      ]
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/step"
+      }
+    },
+    "effect": {
+      "description": "One effect: the key names it, like { \"heal\": 15, \"to\": \"party\" }.",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/effect_say"
+        },
+        {
+          "$ref": "#/definitions/effect_if"
+        },
+        {
+          "$ref": "#/definitions/effect_addTag"
+        },
+        {
+          "$ref": "#/definitions/effect_stat"
+        },
+        {
+          "$ref": "#/definitions/effect_buffNextBattle"
+        },
+        {
+          "$ref": "#/definitions/effect_heal"
+        },
+        {
+          "$ref": "#/definitions/effect_hurt"
+        },
+        {
+          "$ref": "#/definitions/effect_fight"
+        },
+        {
+          "$ref": "#/definitions/effect_spawn"
+        },
+        {
+          "$ref": "#/definitions/effect_remove"
+        },
+        {
+          "$ref": "#/definitions/effect_boss"
+        },
+        {
+          "$ref": "#/definitions/effect_enemyHp"
+        },
+        {
+          "$ref": "#/definitions/effect_enemyAttack"
+        },
+        {
+          "$ref": "#/definitions/effect_ready"
+        },
+        {
+          "$ref": "#/definitions/effect_gainSupplies"
+        },
+        {
+          "$ref": "#/definitions/effect_loseSupplies"
+        },
+        {
+          "$ref": "#/definitions/effect_copper"
+        }
+      ]
+    },
+    "condition": {
+      "description": "A check, like { \"stat\": \"FAI\", \"atLeast\": 5 }.",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/condition_stat"
+        },
+        {
+          "$ref": "#/definitions/condition_statChance"
+        },
+        {
+          "$ref": "#/definitions/condition_chance"
+        },
+        {
+          "$ref": "#/definitions/condition_votes"
+        },
+        {
+          "$ref": "#/definitions/condition_share"
+        },
+        {
+          "$ref": "#/definitions/condition_unanimous"
+        },
+        {
+          "$ref": "#/definitions/condition_party"
+        },
+        {
+          "$ref": "#/definitions/condition_hasTag"
+        },
+        {
+          "$ref": "#/definitions/condition_all"
+        },
+        {
+          "$ref": "#/definitions/condition_any"
+        },
+        {
+          "$ref": "#/definitions/condition_not"
+        }
+      ]
+    },
+    "choice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The button text, like \"Help them\"."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "How the choice goes about it, like [\"mercy\"]. Each must be a tag in pieces.json."
+        },
+        "requires": {
+          "$ref": "#/definitions/condition",
+          "description": "The choice only shows when this holds."
+        },
+        "chosen": {
+          "$ref": "#/definitions/steps",
+          "description": "What happens when it is picked: lines of story and effects, in order."
+        },
+        "outvoted": {
+          "$ref": "#/definitions/steps",
+          "description": "For multiplayer only (never runs in single player)."
+        }
+      }
+    },
+    "effect_say": {
+      "type": "object",
+      "description": "A line of story, the same as a plain text step.",
+      "required": [
+        "say"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "say": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The words. Blanks like {voters} or {path} are filled in."
+        }
+      },
+      "examples": [
+        {
+          "say": "The wind drops."
+        }
+      ]
+    },
+    "effect_if": {
+      "type": "object",
+      "description": "Runs \"then\" when the condition holds, else \"else\". A stat check here is a dice roll: 60% at the needed stat, 10% more or less per point.",
+      "required": [
+        "if"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "if": {
+          "$ref": "#/definitions/condition"
+        },
+        "then": {
+          "$ref": "#/definitions/steps",
+          "description": "The steps when the condition holds."
+        },
+        "else": {
+          "$ref": "#/definitions/steps",
+          "description": "The steps when it does not. Can be left out."
+        }
+      },
+      "examples": [
+        {
+          "if": {
+            "chance": 0.5
+          },
+          "then": [
+            "Heads."
+          ],
+          "else": [
+            "Tails."
+          ]
+        }
+      ]
+    },
+    "effect_addTag": {
+      "type": "object",
+      "description": "Gives the quest a hidden tag that later events and choices can check with hasTag. It must be in the \"run\" group of tags in pieces.json.",
+      "required": [
+        "addTag"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "addTag": {
+          "type": "string",
+          "description": "A tag from the \"run\" group in pieces.json, like \"wolf_friends\"."
+        }
+      },
+      "examples": [
+        {
+          "addTag": "wolf_friends"
+        }
+      ]
+    },
+    "effect_stat": {
+      "type": "object",
+      "description": "A stat change for the rest of the quest (story checks and the battle).",
+      "required": [
+        "stat"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "stat": {
+          "$ref": "#/definitions/statCode"
+        },
+        "add": {
+          "type": "number",
+          "description": "How much: 2 adds two, -1 takes one away."
+        },
+        "to": {
+          "$ref": "#/definitions/target",
+          "description": "Who it happens to. Left out, the whole party."
+        }
+      },
+      "examples": [
+        {
+          "stat": "STR",
+          "add": 2,
+          "to": "voters"
+        }
+      ]
+    },
+    "effect_buffNextBattle": {
+      "type": "object",
+      "description": "A stat change for the next battle only. Story checks do not see it.",
+      "required": [
+        "buffNextBattle"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "buffNextBattle": {
+          "$ref": "#/definitions/statCode"
+        },
+        "add": {
+          "type": "number",
+          "description": "How much: 2 adds two, -1 takes one away."
+        },
+        "to": {
+          "$ref": "#/definitions/target",
+          "description": "Who it happens to. Left out, the whole party."
+        }
+      },
+      "examples": [
+        {
+          "buffNextBattle": "STR",
+          "add": 1,
+          "to": "best_STR"
+        }
+      ]
+    },
+    "effect_heal": {
+      "type": "object",
+      "description": "Heals HP now (never above most HP).",
+      "required": [
+        "heal"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "heal": {
+          "type": "number",
+          "description": "How much HP."
+        },
+        "to": {
+          "$ref": "#/definitions/target",
+          "description": "Who it happens to. Left out, the whole party."
+        }
+      },
+      "examples": [
+        {
+          "heal": 15,
+          "to": "party"
+        }
+      ]
+    },
+    "effect_hurt": {
+      "type": "object",
+      "description": "Takes HP now (never below 1).",
+      "required": [
+        "hurt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "hurt": {
+          "type": "number",
+          "description": "How much HP."
+        },
+        "to": {
+          "$ref": "#/definitions/target",
+          "description": "Who it happens to. Left out, the whole party."
+        }
+      },
+      "examples": [
+        {
+          "hurt": 5,
+          "to": "random"
+        }
+      ]
+    },
+    "effect_fight": {
+      "type": "object",
+      "description": "How the next battle starts.",
+      "required": [
+        "fight"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "fight": {
+          "enum": [
+            "ambush",
+            "headstart",
+            "shield",
+            "slow"
+          ],
+          "description": "ambush: enemies move first. headstart: they lose their first turn. shield: half damage on their first turn. slow: 1 less move on their first turn."
+        }
+      },
+      "examples": [
+        {
+          "fight": "ambush"
+        }
+      ]
+    },
+    "effect_spawn": {
+      "type": "object",
+      "description": "Extra enemies in the next battle.",
+      "required": [
+        "spawn"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "spawn": {
+          "type": "string",
+          "description": "An enemy kind from src/config/enemies.ts, like \"bone_hound\"."
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many. 1 when left out."
+        }
+      },
+      "examples": [
+        {
+          "spawn": "bone_hound",
+          "count": 2
+        }
+      ]
+    },
+    "effect_remove": {
+      "type": "object",
+      "description": "Fewer enemies in the next battle: that kind first, then any other minion.",
+      "required": [
+        "remove"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "remove": {
+          "type": "string",
+          "description": "An enemy kind from src/config/enemies.ts, like \"skeleton\"."
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many. 1 when left out."
+        }
+      },
+      "examples": [
+        {
+          "remove": "skeleton",
+          "count": 1
+        }
+      ]
+    },
+    "effect_boss": {
+      "type": "object",
+      "description": "The boss's HP in the battle at the end, in percent.",
+      "required": [
+        "boss"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "boss": {
+          "type": "number",
+          "description": "-10 is 10% less HP, 20 is 20% more."
+        }
+      },
+      "examples": [
+        {
+          "boss": -10
+        }
+      ]
+    },
+    "effect_enemyHp": {
+      "type": "object",
+      "description": "Every minion's HP in the next battle, in percent (not the boss).",
+      "required": [
+        "enemyHp"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enemyHp": {
+          "type": "number",
+          "description": "-10 is 10% less, 20 is 20% more."
+        }
+      },
+      "examples": [
+        {
+          "enemyHp": 20
+        }
+      ]
+    },
+    "effect_enemyAttack": {
+      "type": "object",
+      "description": "Every minion's attack and spell power in the next battle, in percent (not the boss).",
+      "required": [
+        "enemyAttack"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enemyAttack": {
+          "type": "number",
+          "description": "-10 is 10% less, 20 is 20% more."
+        }
+      },
+      "examples": [
+        {
+          "enemyAttack": -10
+        }
+      ]
+    },
+    "effect_ready": {
+      "type": "object",
+      "description": "Written down but not used yet (there are no skills or ults in battles yet).",
+      "required": [
+        "ready"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ready": {
+          "type": "string"
+        },
+        "to": {
+          "$ref": "#/definitions/target",
+          "description": "Who it happens to. Left out, the whole party."
+        }
+      },
+      "examples": [
+        {
+          "ready": "ult",
+          "to": "best_STR"
+        }
+      ]
+    },
+    "effect_gainSupplies": {
+      "type": "object",
+      "description": "Supplies the party carries. What is left goes back to the kingdom.",
+      "required": [
+        "gainSupplies"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "gainSupplies": {
+          "$ref": "#/definitions/supply"
+        },
+        "amount": {
+          "type": "number",
+          "description": "How many."
+        }
+      },
+      "examples": [
+        {
+          "gainSupplies": "arrows",
+          "amount": 5
+        }
+      ]
+    },
+    "effect_loseSupplies": {
+      "type": "object",
+      "description": "Takes supplies away, never more than the party has.",
+      "required": [
+        "loseSupplies"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "loseSupplies": {
+          "$ref": "#/definitions/supply"
+        },
+        "amount": {
+          "type": "number",
+          "description": "How many."
+        }
+      },
+      "examples": [
+        {
+          "loseSupplies": "gunpowder",
+          "amount": 2
+        }
+      ]
+    },
+    "effect_copper": {
+      "type": "object",
+      "description": "Adds to the quest's reward (or takes away, with a minus number), never below 0. Paid only if the party comes home.",
+      "required": [
+        "copper"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "copper": {
+          "type": "number",
+          "description": "Copper: 1,000 copper is 10 bronze."
+        }
+      },
+      "examples": [
+        {
+          "copper": 200
+        }
+      ]
+    },
+    "condition_stat": {
+      "type": "object",
+      "description": "Someone has a stat this high (or low). Inside an \"if\" with \"atLeast\" it is a dice roll instead.",
+      "required": [
+        "stat"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "stat": {
+          "$ref": "#/definitions/statCode"
+        },
+        "atLeast": {
+          "type": "number",
+          "description": "At least this much."
+        },
+        "atMost": {
+          "type": "number",
+          "description": "At most this much."
+        },
+        "who": {
+          "$ref": "#/definitions/target",
+          "description": "Whose stats count. Left out, the whole party."
+        }
+      },
+      "examples": [
+        {
+          "stat": "FAI",
+          "atLeast": 5
+        }
+      ]
+    },
+    "condition_statChance": {
+      "type": "object",
+      "description": "A dice roll: base + perPoint x the best value of the stat.",
+      "required": [
+        "statChance"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "statChance": {
+          "$ref": "#/definitions/statCode"
+        },
+        "base": {
+          "type": "number",
+          "description": "The chance with a stat of 0 (0.2 is 20%)."
+        },
+        "perPoint": {
+          "type": "number",
+          "description": "Added for each point of the stat (0.08 is 8%)."
+        },
+        "who": {
+          "$ref": "#/definitions/target",
+          "description": "Whose stats count. Left out, the whole party."
+        }
+      },
+      "examples": [
+        {
+          "statChance": "AGI",
+          "base": 0.2,
+          "perPoint": 0.08,
+          "who": "voters"
+        }
+      ]
+    },
+    "condition_chance": {
+      "type": "object",
+      "description": "A coin flip that is true this share of the time.",
+      "required": [
+        "chance"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "chance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "0.5 is half the time."
+        }
+      },
+      "examples": [
+        {
+          "chance": 0.5
+        }
+      ]
+    },
+    "condition_votes": {
+      "type": "object",
+      "description": "At least this many voted for the choice (in single player, the whole party).",
+      "required": [
+        "votes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "votes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "examples": [
+        {
+          "votes": 2
+        }
+      ]
+    },
+    "condition_share": {
+      "type": "object",
+      "description": "At least this share voted for it (always true in single player).",
+      "required": [
+        "share"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "share": {
+          "type": "number"
+        }
+      },
+      "examples": [
+        {
+          "share": 0.5
+        }
+      ]
+    },
+    "condition_unanimous": {
+      "type": "object",
+      "description": "Everyone voted for it (always true in single player).",
+      "required": [
+        "unanimous"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "unanimous": {
+          "type": "boolean"
+        }
+      },
+      "examples": [
+        {
+          "unanimous": true
+        }
+      ]
+    },
+    "condition_party": {
+      "type": "object",
+      "description": "The party has at least this many members.",
+      "required": [
+        "party"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "party": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "examples": [
+        {
+          "party": 3
+        }
+      ]
+    },
+    "condition_hasTag": {
+      "type": "object",
+      "description": "An earlier choice this quest gave this tag (with addTag).",
+      "required": [
+        "hasTag"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "hasTag": {
+          "type": "string",
+          "description": "A tag from the \"run\" group in pieces.json."
+        }
+      },
+      "examples": [
+        {
+          "hasTag": "wolf_friends"
+        }
+      ]
+    },
+    "condition_all": {
+      "type": "object",
+      "description": "Every condition in the list holds.",
+      "required": [
+        "all"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "all": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/condition"
+          }
+        }
+      },
+      "examples": [
+        {
+          "all": [
+            {
+              "stat": "FAI",
+              "atLeast": 5
+            },
+            {
+              "party": 2
+            }
+          ]
+        }
+      ]
+    },
+    "condition_any": {
+      "type": "object",
+      "description": "At least one condition in the list holds.",
+      "required": [
+        "any"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "any": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/condition"
+          }
+        }
+      },
+      "examples": [
+        {
+          "any": [
+            {
+              "stat": "STR",
+              "atLeast": 6
+            },
+            {
+              "stat": "AGI",
+              "atLeast": 6
+            }
+          ]
+        }
+      ]
+    },
+    "condition_not": {
+      "type": "object",
+      "description": "The condition inside does not hold.",
+      "required": [
+        "not"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "not": {
+          "$ref": "#/definitions/condition"
+        }
+      },
+      "examples": [
+        {
+          "not": {
+            "hasTag": "wolf_friends"
+          }
+        }
+      ]
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "text",
+        "choices"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A name no other event has, like \"drake_eggs\"."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The heading, like \"Drake eggs\"."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the party finds. Blanks like {spot}, {path}, {cover}, {place}, {villain} and {best_FAI} are filled in."
+        },
+        "image": {
+          "type": "string",
+          "description": "A picture name from public/art/events/ without .png, like \"wolves\". \"\" for none."
+        },
+        "setup": {
+          "type": "string",
+          "description": "A line on what the party notices, shown before the choices. \"\" for none."
+        },
+        "aftermath": {
+          "type": "string",
+          "description": "A line after the outcome, whatever was chosen. \"\" for none."
+        },
+        "kind": {
+          "enum": [
+            "obstacle",
+            "discovery"
+          ],
+          "description": "obstacle: must be dealt with. discovery: can be left alone (it gets \"Leave it be\"). obstacle when left out."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What is in the event, like [\"undead\", \"treasure\"]. Each must be a tag in pieces.json."
+        },
+        "needs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Location tags the place must have, like [\"water\"]."
+        },
+        "forbids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Location tags the place must not have."
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0,
+          "description": "How likely: 2 is twice as likely as 1, 0 turns it off. 1 when left out."
+        },
+        "twin": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Look-alike events share a twin group; a quest meets one of each group. Needs two events or more."
+        },
+        "requires": {
+          "$ref": "#/definitions/condition",
+          "description": "The event only comes up when this holds, like { \"hasTag\": \"wolf_friends\" } for a follow-up."
+        },
+        "bosses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Which villains it is for: names from \"villains\", villain tags like \"dragon\", or \"any\". Left out: any."
+        },
+        "family": {
+          "type": "string",
+          "description": "The minion family it is about, like \"skeletons\" (from \"families\" in pieces.json). Left out: none, so it suits every villain and aid quests too."
+        },
+        "choices": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/definitions/choice"
+          },
+          "description": "1 to 4 choices."
+        },
+        "mood": {
+          "type": "string",
+          "description": "Not used yet."
+        },
+        "timeOfDay": {
+          "type": "string",
+          "description": "Not used yet."
+        }
+      }
+    }
+  }
+}
