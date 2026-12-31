@@ -82,32 +82,21 @@ export const useActionPopup = (battle: Battle, unit: BattleUnit | undefined, act
   /** Does what a line says: picks a move (then a target), uses an item, waits, or opens a submenu. */
   const carryOut = (at: MenuCursor, choice: PopupChoice) => {
     if (choice.kind === 'move') actions.pickMove(choice.move)
-    else if (choice.kind === 'item') useAndStartOver(choice.item, choice.target)
-    else if (choice.kind === 'talent') talentAndStartOver(choice.talent)
-    else if (choice.kind === 'guard') guardAndStartOver(choice.ally)
+    else if (choice.kind === 'item') thenStartOver(() => actions.useItem(choice.item, choice.target))
+    else if (choice.kind === 'talent') thenStartOver(() => actions.useTalent(choice.talent))
+    else if (choice.kind === 'guard') thenStartOver(() => actions.bodyguard(choice.ally))
     else if (choice.kind === 'wait') actions.wait()
     else if (choice.kind === 'open') moveTo(openedOn(at, choice.submenu, subFor))
   }
 
-  /** Uses the item, then puts the cursor back at the start (the menu stays up: the unit can still act). */
-  const useAndStartOver = (item: ItemId, target: string) => {
-    actions.useItem(item, target)
+  /**
+   * Does something that doesn't end the unit's turn (uses an item, a Fae talent on herself, or
+   * Bodyguard), then puts the cursor back at the start: the menu stays up while the unit can still act.
+   */
+  const thenStartOver = (act: () => void) => {
+    act()
     setHeld(null)
-    // The item line is gone from under the cursor, so its range tint goes too.
-    actions.previewMove(null, null)
-  }
-
-  /** Uses the talent on herself, then puts the cursor back at the start (the menu stays up while she can still walk). */
-  const talentAndStartOver = (talent: FaeTalentId) => {
-    actions.useTalent(talent)
-    setHeld(null)
-    actions.previewMove(null, null)
-  }
-
-  /** Guards the ally, then puts the cursor back at the start (the menu stays up while she can still walk). */
-  const guardAndStartOver = (allyId: string) => {
-    actions.bodyguard(allyId)
-    setHeld(null)
+    // The line is gone from under the cursor, so its range tint goes too.
     actions.previewMove(null, null)
   }
 

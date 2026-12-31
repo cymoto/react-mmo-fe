@@ -10,8 +10,8 @@
  * sail on, so after an order it's still picked while it has anything left. The steps are the
  * modes in navalModes.ts; the orders sent are built by the plain functions in navalOrders.ts.
  *
- * It keeps the mode, the gold arrow, the keyboard's cursor and the events being played back,
- * and hands the view what to draw and what to call. What each key does is in
+ * It keeps the mode, the gold arrow and the keyboard's cursor (the events being played back are
+ * kept by useNavalPlayback.ts), and hands the view what to draw and what to call. What each key does is in
  * navalKeyControls.ts, and useNavalKeys.ts listens for the keys.
  *
  * Once every one of your ships has finished its turn, the turn ends by itself after the last
@@ -31,6 +31,7 @@ import { shouldAutoEndTurn } from './autoEndTurn'
 import { arrowStartingOn, orderCommand, sailCommand, targetsFor, type Order } from './navalOrders'
 import { shipMenuLines, type ShipMenuLine } from './shipMenu'
 import { useSeaCursor, type SeaCursor } from './useSeaCursor'
+import { useNavalPlayback, type PlayedFrom } from './useNavalPlayback'
 
 /** The popup beside the picked ship, when it's open. */
 export interface NavalMenu {
@@ -86,32 +87,16 @@ export interface NavalControls {
   keys: NavalKeyControls
 }
 
-/** The battle just before a playback's events happened, and every one of those events. */
-export interface PlayedFrom {
-  before: NavalBattle
-  events: NavalEvent[]
-}
-
 export const useNavalControls = (battle: NavalBattle, send: (command: NavalCommand) => NavalBattle | null): NavalControls => {
   const [mode, setMode] = useState<NavalMode>(idleMode)
   // The gold arrow: the course the picked ship would sail, starting on its tile.
   const [arrow, setArrow] = useState<Tile[]>([])
   // What's being played back now: the last order's events, first one showing.
-  const [playing, setPlaying] = useState<NavalEvent[]>([])
-  // Where that playback started from: the battle before the order, and all its events.
-  const [playedFrom, setPlayedFrom] = useState<PlayedFrom | null>(null)
+  const { playing, playedFrom, playBack, next: nextEvent } = useNavalPlayback(battle)
   const cursor = useSeaCursor(battle.sea)
   // Whether the player has given an order since their turn started (see autoEndTurn.ts).
   // useRef keeps it between draws without causing a new draw.
   const orderedThisTurn = useRef(false)
-
-  /** Starts playing back the events that took the battle on from `before`. */
-  const playBack = (before: NavalBattle, events: NavalEvent[]) => {
-    setPlayedFrom({ before, events })
-    setPlaying(events)
-  }
-
-  usePlaybackWhenBoardingEnds(battle, playBack)
 
   const pickedId = shipIdOf(mode)
   // Your picked ship (if it sank since, nobody is picked).
@@ -217,7 +202,7 @@ export const useNavalControls = (battle: NavalBattle, send: (command: NavalComma
     targets,
     band: bandFor(mode, mine, lines),
     arrow: steering ? arrow : [],
-    menu: mine && !busy && (mode.kind === 'acting' || mode.kind === 'targeting') ? { ship: mine, lines, line: mode.line, passive: mode.kind === 'targeting', keepClear: aimedAt?.tile } : null,
+    menu: busy ? null : menuFor(mode, mine, lines, aimedAt),
     outline: outlineTile(mode, cursor, aimedAt),
     playing,
     playedFrom,
@@ -228,7 +213,7 @@ export const useNavalControls = (battle: NavalBattle, send: (command: NavalComma
     },
     pickLine,
     endTurn,
-    nextEvent: () => setPlaying(playing.slice(1)),
+    nextEvent,
     keys,
   }
 }
@@ -237,6 +222,12 @@ export const useNavalControls = (battle: NavalBattle, send: (command: NavalComma
 const menuOrIdle = (battle: NavalBattle, shipId: string): NavalMode => {
   const ship = findShip(battle, shipId)
   return ship && !battle.result ? actingMode(battle, ship) : idleMode()
+}
+
+/** The popup beside your picked ship while it's open (its lines, or only the picked order while a target is picked), or null. */
+const menuFor = (mode: NavalMode, mine: Ship | undefined, lines: ShipMenuLine[], aimedAt: Ship | undefined): NavalMenu | null => {
+  if (!mine || (mode.kind !== 'acting' && mode.kind !== 'targeting')) return null
+  return { ship: mine, lines, line: mode.line, passive: mode.kind === 'targeting', keepClear: aimedAt?.tile }
 }
 
 /** The broadside band to shade: the side being aimed, or the side of the popup line the cursor is on. */
@@ -253,21 +244,3 @@ const outlineTile = (mode: NavalMode, cursor: SeaCursor, aimedAt: Ship | undefin
   return mode.kind === 'idle' ? cursor.tile : null
 }
 
-/**
- * When a fight on deck ends (the battle had a boarding, and now it has none), plays back what
- * happened: the boarding's end, and the rest of the enemy turn if it was theirs. Those events
- * come from the deck's commands, not from an order sent here, so they're picked up this way.
- */
-const usePlaybackWhenBoardingEnds = (battle: NavalBattle, playBack: (before: NavalBattle, events: NavalEvent[]) => void): void => {
-  // useRef keeps a value between draws without causing a new draw: here, the battle last time
-  // (so whether a boarding was on, and the ships as they were before the boarding's end).
-  const last = useRef(battle)
-  // A ref for playBack too, so the effect below only runs when the battle changes.
-  const latestPlayBack = useRef(playBack)
-  latestPlayBack.current = playBack
-  // useEffect runs after React has drawn, each time the battle changes.
-  useEffect(() => {
-    if (last.current.boarding && !battle.boarding) latestPlayBack.current(last.current, battle.events)
-    last.current = battle
-  }, [battle])
-}

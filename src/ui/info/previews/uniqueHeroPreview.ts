@@ -91,7 +91,7 @@ export const sceneCardLine = (scene: BattleScene | EventScene): string => {
 }
 
 /** The made-up name of the sample character of your own who speaks as "you" in the preview (a guess). */
-export const PREVIEW_YOU_NAME = 'Rowan'
+const PREVIEW_YOU_NAME = 'Rowan'
 
 /**
  * A throwaway game for the dialogue box's speakers: a sample character of your own (so "you" lines

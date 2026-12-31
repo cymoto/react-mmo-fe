@@ -121,7 +121,7 @@ const talentReach = (talent: 'fairydust' | 'blink'): number => {
  * enemies and lakes in between), or it stays put when there's none. It can cross her own tile, so from one
  * end of a line it can go all the way back to the other end (twice the Dash's reach).
  */
-export const dashCursorStep = (battle: Battle, unit: BattleUnit, cursor: Tile, direction: Direction): Tile => {
+const dashCursorStep = (battle: Battle, unit: BattleUnit, cursor: Tile, direction: Direction): Tile => {
   const landings: Reachable = new Map(dashLandings(battle, unit).map((tile) => [tileKey(tile), [tile]]))
   return walkCursorStep(cursor, direction, landings, (dashOf(unit)?.maxTiles ?? 0) * 2)
 }

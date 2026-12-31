@@ -36,7 +36,7 @@ export interface Forecast {
 }
 
 /** True if the unit can use this move on the target from where it stands (Revive goes on a fallen ally). */
-export const canUse = (battle: Battle, unit: BattleUnit, move: Move, target: BattleUnit): boolean => {
+const canUse = (battle: Battle, unit: BattleUnit, move: Move, target: BattleUnit): boolean => {
   // Dash and Vairess's aimed talents are aimed at a tile, never at a unit.
   if (move === 'dash' || isTalentMove(move)) return false
   // Vairess's punch reaches as far as her lunge (see uniqueHeroes/combat/lunge.ts).

@@ -16,7 +16,7 @@ export interface Settings {
 }
 
 /** How long each speed makes a fight card take, compared with normal (0.5 = half as long). */
-export const FIGHT_SPEED_TIME: Record<FightSpeed, number> = { slow: 1.5, normal: 1, fast: 0.5 }
+const FIGHT_SPEED_TIME: Record<FightSpeed, number> = { slow: 1.5, normal: 1, fast: 0.5 }
 
 const DEFAULTS: Settings = { fightSpeed: 'normal' }
 const SETTINGS_KEY = 'idle-settings'

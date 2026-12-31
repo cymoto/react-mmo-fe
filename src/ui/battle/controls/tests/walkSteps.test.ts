@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { startMoving, type Mode } from '../battleModes'
-import { afterWalkStep, drawnTile, isWalking, playsWalk, STEP_MS, walkRoute, walkStepDelay } from '../walkSteps'
+import { afterWalkStep, drawnTile, playsWalk, STEP_MS, walkRoute, walkStepDelay } from '../walkSteps'
 import { testUnit } from '../../tests/fixtures'
 
 const walking = (step: number): Extract<Mode, { kind: 'walking' }> => ({
@@ -36,8 +36,6 @@ describe('walking', () => {
     const other = testUnit({ id: 'a2', tile: { x: 5, y: 5 } })
     expect(drawnTile(walking(1), walker)).toEqual({ x: 1, y: 0 })
     expect(drawnTile(walking(1), other)).toEqual({ x: 5, y: 5 })
-    expect(isWalking(walking(1), walker)).toBe(true)
-    expect(isWalking(walking(1), other)).toBe(false)
   })
 })
 

@@ -8,7 +8,7 @@
 import type { Tile } from '../../../battle/grid'
 
 /** How many links the chain has between the two of them (a guess; any number from 3 up looks like a chain). */
-export const CHAIN_LINKS = 6
+const CHAIN_LINKS = 6
 
 /** How far down its tile the chain hangs: 0.5 is the middle, more is lower (about the waist). */
 const WAIST = 0.62

@@ -7,17 +7,13 @@ const archer = testUnit({ attackRange: 2 })
 const swordsman = testUnit({ attackRange: 1 })
 
 describe('needsAimingGame', () => {
-  it('is true for a normal attack with a ranged weapon', () => {
-    expect(needsAimingGame(archer, 'attack')).toBe(true)
-  })
-
-  it('is true for the default captain’s pistol shot, though his sword is melee', () => {
-    expect(needsAimingGame(swordsman, 'pistol')).toBe(true)
-  })
-
-  it('is false for a melee attack and for spells (they have the casting game)', () => {
-    expect(needsAimingGame(swordsman, 'attack')).toBe(false)
-    expect(needsAimingGame(archer, 'firebolt')).toBe(false)
+  it.each([
+    ['a normal attack with a ranged weapon', archer, 'attack', true],
+    ['the default captain’s pistol shot, though his sword is melee', swordsman, 'pistol', true],
+    ['not a melee attack', swordsman, 'attack', false],
+    ['not a spell (it has the casting game)', archer, 'firebolt', false],
+  ] as const)('is needed for %s', (_case, unit, move, needed) => {
+    expect(needsAimingGame(unit, move)).toBe(needed)
   })
 })
 

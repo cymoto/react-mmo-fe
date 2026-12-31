@@ -136,7 +136,7 @@ export const readyText = (turns: number): string => {
  * throwing knives: every attack that goes through the aiming game), "Punch" for fists
  * (Vairess), "Attack" otherwise.
  */
-export const attackLabel = (unit: BattleUnit): string => {
+const attackLabel = (unit: BattleUnit): string => {
   if (hasFists(unit)) return 'Punch'
   return needsAim(unit) ? 'Shoot' : 'Attack'
 }

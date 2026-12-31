@@ -4,24 +4,18 @@ import { actingRow, affectedUnits, backgroundFor, facesWrongWay, fighterBodyClas
 import { testBattle, testEnemy, testParry, testUnit } from '../../tests/fixtures'
 
 describe('facesWrongWay', () => {
-  it('mirrors an enemy on the left and a hero on the right', () => {
-    expect(facesWrongWay('attacker', testEnemy())).toBe(true)
-    expect(facesWrongWay('defender', testUnit())).toBe(true)
-  })
-
-  it('leaves a hero on the left and an enemy on the right as drawn', () => {
-    expect(facesWrongWay('attacker', testUnit())).toBe(false)
-    expect(facesWrongWay('defender', testEnemy())).toBe(false)
-  })
-
-  it('a bandit is drawn facing right like a hero, so it is mirrored on the right instead', () => {
-    const bandit = testEnemy({ kind: 'bandit', outfit: { armor: 'leather-armor', weapon: 'short-sword' } })
-    expect(facesWrongWay('defender', bandit)).toBe(true)
-    expect(facesWrongWay('attacker', bandit)).toBe(false)
-  })
-
-  it('never mirrors a cart or a door', () => {
-    expect(facesWrongWay('defender', testUnit({ structure: 'door' }))).toBe(false)
+  // A bandit is drawn facing right like a hero, so it is mirrored on the right instead of the left.
+  const bandit = testEnemy({ kind: 'bandit', outfit: { armor: 'leather-armor', weapon: 'short-sword' } })
+  it.each([
+    ['mirrors an enemy on the left', 'attacker', testEnemy(), true],
+    ['mirrors a hero on the right', 'defender', testUnit(), true],
+    ['leaves a hero on the left as drawn', 'attacker', testUnit(), false],
+    ['leaves an enemy on the right as drawn', 'defender', testEnemy(), false],
+    ['mirrors a bandit on the right', 'defender', bandit, true],
+    ['leaves a bandit on the left as drawn', 'attacker', bandit, false],
+    ['never mirrors a cart or a door', 'defender', testUnit({ structure: 'door' }), false],
+  ] as const)('%s', (_case, side, unit, mirrored) => {
+    expect(facesWrongWay(side, unit)).toBe(mirrored)
   })
 })
 

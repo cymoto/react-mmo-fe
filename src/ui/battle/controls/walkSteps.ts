@@ -44,8 +44,3 @@ export const drawnTile = (mode: Mode, unit: BattleUnit): Tile => {
 export const playsWalk = (mode: Mode, unit: BattleUnit): boolean => {
   return (mode.kind === 'moving' || mode.kind === 'walking') && mode.unit === unit.id
 }
-
-/** True while this adventurer is stepping along the arrow. */
-export const isWalking = (mode: Mode, unit: BattleUnit): boolean => {
-  return mode.kind === 'walking' && mode.unit === unit.id
-}

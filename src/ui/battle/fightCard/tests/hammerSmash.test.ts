@@ -9,12 +9,13 @@ const hammerer = testUnit({ weapon: 'great-hammer' })
 const swordsman = testUnit({ weapon: 'short-sword' })
 
 describe('playsSmash', () => {
-  it('is true for a normal attack with the great hammer', () => {
-    expect(playsSmash(hammerer, 'attacks')).toBe(true)
-  })
-
-  it('is true for a tiered great hammer too', () => {
-    expect(playsSmash(testUnit({ weapon: 'great-hammer@onyx' }), 'attacks')).toBe(true)
+  it.each([
+    ['anyone attacking with the great hammer', hammerer],
+    ['a tiered great hammer too', testUnit({ weapon: 'great-hammer@onyx' })],
+    ['the pirate mercenary troop, who swings the great hammer', troopUnit('pirate', 1, 'troop-pirate-1', { x: 0, y: 0 })],
+    ['a bandit carrying a great hammer in its outfit', testEnemy({ kind: 'bandit', outfit: { armor: 'leather-armor', weapon: 'great-hammer' } })],
+  ])('plays for %s', (_who, unit) => {
+    expect(playsSmash(unit, 'attacks')).toBe(true)
   })
 
   it('is false for other weapons, for spells, and for no one', () => {
@@ -23,20 +24,11 @@ describe('playsSmash', () => {
     expect(playsSmash(undefined, 'attacks')).toBe(false)
   })
 
-  it('plays for the pirate mercenary troop, who swings the great hammer', () => {
-    expect(playsSmash(troopUnit('pirate', 1, 'troop-pirate-1', { x: 0, y: 0 }), 'attacks')).toBe(true)
-  })
-
   it('is true for Penelope’s spiked club, which smashes like the great hammer (n: a bigger, slower windup)', () => {
     const penelope = testUnit({ uniqueHeroId: 'penelope', weapon: null })
     expect(playsSmash(penelope, 'attacks')).toBe(true)
     expect(playsSmash(penelope, 'casts Heal')).toBe(false)
     expect(playsSmash(testUnit({ uniqueHeroId: 'vairess', weapon: null }), 'attacks')).toBe(false)
-  })
-
-  it('counts a troop or bandit carrying a great hammer in its outfit', () => {
-    const bandit = testEnemy({ kind: 'bandit', outfit: { armor: 'leather-armor', weapon: 'great-hammer' } })
-    expect(playsSmash(bandit, 'attacks')).toBe(true)
   })
 })
 

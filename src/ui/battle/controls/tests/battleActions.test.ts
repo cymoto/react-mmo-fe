@@ -6,16 +6,12 @@ const hero = testUnit({ id: 'a1' })
 const skeleton = testEnemy({ id: 'e1' })
 
 describe('moveCommand', () => {
-  it('sends a normal attack as attackUnit', () => {
-    expect(moveCommand(hero, 'attack', skeleton)).toEqual({ type: 'attackUnit', unit: 'a1', target: 'e1' })
-  })
-
-  it('sends the default captain’s pistol as shootPistol', () => {
-    expect(moveCommand(hero, 'pistol', skeleton)).toEqual({ type: 'shootPistol', unit: 'a1', target: 'e1' })
-  })
-
-  it('sends a spell or miracle on one unit as castSpell', () => {
-    expect(moveCommand(hero, 'heal', hero)).toEqual({ type: 'castSpell', unit: 'a1', spell: 'heal', target: 'a1' })
+  it.each([
+    ['a normal attack as attackUnit', 'attack', skeleton, { type: 'attackUnit', unit: 'a1', target: 'e1' }],
+    ['the default captain’s pistol as shootPistol', 'pistol', skeleton, { type: 'shootPistol', unit: 'a1', target: 'e1' }],
+    ['a spell or miracle on one unit as castSpell', 'heal', hero, { type: 'castSpell', unit: 'a1', spell: 'heal', target: 'a1' }],
+  ] as const)('sends %s', (_case, move, target, command) => {
+    expect(moveCommand(hero, move, target)).toEqual(command)
   })
 })
 
