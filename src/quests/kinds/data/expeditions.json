@@ -32,31 +32,38 @@
   "resources": {
     "copper": {
       "title": "Copper in the hills",
-      "haulPerStop": 1000
+      "haulPerStop": 1000,
+      "scoutingLine": "The hills rang with picks and falling stone, and the old shafts went deeper than anyone thought."
     },
     "gunpowder": {
       "title": "The saltpetre caves",
-      "haulPerStop": 20
+      "haulPerStop": 20,
+      "scoutingLine": "The caves stank of saltpetre and bat droppings, and every lantern was kept well away from the barrels."
     },
     "arrows": {
       "title": "The fletcher’s wood",
-      "haulPerStop": 40
+      "haulPerStop": 40,
+      "scoutingLine": "The wood was thick with straight ash and yew, and the fletcher’s old hut still had feathers in the rafters."
     },
     "reverence": {
       "title": "Lost relics",
-      "haulPerStop": 30
+      "haulPerStop": 30,
+      "scoutingLine": "The ruins were quiet as a held breath, and the old shrines still hummed faintly with prayer."
     },
     "crystals": {
       "title": "The crystal seams",
-      "haulPerStop": 30
+      "haulPerStop": 30,
+      "scoutingLine": "The seams glittered in the dark, and the air tasted of lightning the closer they got."
     },
     "food": {
       "title": "The wild harvest",
-      "haulPerStop": 40
+      "haulPerStop": 40,
+      "scoutingLine": "The valley was heavy with wild fruit and game, and the streams ran full of fish."
     },
     "medicine": {
       "title": "Healing herbs",
-      "haulPerStop": 20
+      "haulPerStop": 20,
+      "scoutingLine": "The meadows smelled of mint and feverfew, and the herb beds grew thickest near the old well."
     }
   },
   "insides": {

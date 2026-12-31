@@ -3,7 +3,8 @@
  *
  * A letter is a trade offer from another kingdom (see tradeOffers.ts), or
  * news of a fight: an ambushed convoy or a village under attack (see
- * fightLetters.ts), or pirates at sea or at the port (see navalFightLetters.ts). Each letter has a `kind` that says which.
+ * fightLetters.ts), or pirates at sea or at the port (see navalFightLetters.ts), or news from a
+ * scouting party that got back (see scoutingLetters.ts). Each letter has a `kind` that says which.
  *
  * The inbox keeps its own clock and its own seed:
  * - The clock says how far the mail has been worked out (see mailClock.ts).
@@ -12,10 +13,14 @@
  */
 import type { FightLetter } from './fightLetters'
 import type { NavalFightLetter } from './navalFightLetters'
+import type { ScoutingLetter } from './scoutingLetters'
 import type { TradeOffer } from './tradeOffers'
 
-/** One piece of mail: a trade offer, a letter about a garrison fight, or one about a naval fight at the port. Check `kind` (or use isTradeOffer) to tell them apart. */
-export type Letter = TradeOffer | FightLetter | NavalFightLetter
+/**
+ * One piece of mail: a trade offer, a letter about a garrison fight, one about a naval fight at the port,
+ * or news from a scouting party (see scoutingLetters.ts). Check `kind` (or use isTradeOffer) to tell them apart.
+ */
+export type Letter = TradeOffer | FightLetter | NavalFightLetter | ScoutingLetter
 
 export interface Inbox {
   /** The letters, oldest first. */

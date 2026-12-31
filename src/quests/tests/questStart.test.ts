@@ -8,6 +8,7 @@ import { isValidParty, questAtTheGate, startQuest } from '../questStart'
 import { emptyNextFight } from '../story/context'
 import { makeTestEvent, makeTestLibrary } from '../story/tests/testStory'
 import { bram, gameWith, mira, rook, startWith, youWith } from './testQuest'
+import { withScoutingParty } from '../expeditions/scouting/tests/testScouting'
 
 const fork = makeTestEvent({ id: 'fork', choices: [{ label: 'Rest', tags: ['cautious'], chosen: ['You rest.'] }] })
 const wolves = makeTestEvent({ id: 'wolves', title: 'Wolves', choices: [{ label: 'Fight', tags: ['brave'], chosen: ['Grr.'] }] })
@@ -65,6 +66,14 @@ describe('isValidParty', () => {
     const crowded = gameWith(many, library)
     expect(isValidParty(crowded, many.slice(0, MAX_PARTY).map((a) => a.id))).toBe(true)
     expect(isValidParty(crowded, many.map((a) => a.id))).toBe(false)
+  })
+
+  it('refuses a hero away with a scouting party, or worn out from a failed one (n), for quests and expeditions alike', () => {
+    expect(isValidParty(withScoutingParty(state, ['a1']), ['a1'])).toBe(false)
+    expect(isValidParty(withScoutingParty(state, ['a1']), ['a2'])).toBe(true)
+    const wornOut = withScoutingParty({ ...state, lastTickAt: 1_000 }, ['a1'], 5_000)
+    expect(isValidParty(wornOut, ['a1'])).toBe(false)
+    expect(isValidParty({ ...wornOut, lastTickAt: 5_000 }, ['a1'])).toBe(true)
   })
 })
 

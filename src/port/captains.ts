@@ -29,6 +29,7 @@ import { findAdventurer } from '../heroes/adventurers'
 import { isPlayerHero } from '../heroes/playerCharacter'
 import type { FleetShip } from '../naval/fleets/fleetBattles'
 import { isOnQuest } from '../quests/activeQuest'
+import { isHeroBusyScouting } from '../quests/expeditions/scouting/scoutingBusy'
 import { findPortShip, replacePortShip, withPortLog, type Port, type PortShip } from './port'
 
 /** True if a hero captains the ship (a ship with none sails with the default captain). */
@@ -70,9 +71,12 @@ export const captainQuestBlock = (state: GameState, heroId: string): string | nu
   return ship ? `Captain of the ${ship.name}` : null
 }
 
-/** True if the hero could be made a captain now: on the roster, not your own character, not on a quest, and not captaining a ship already (in port or away). */
+/**
+ * True if the hero could be made a captain now: on the roster, not your own character, not on a quest,
+ * not away with a scouting party (or worn out from one), and not captaining a ship already (in port or away).
+ */
 export const canCaptain = (state: GameState, heroId: string): boolean => {
-  if (!findAdventurer(state.adventurers, heroId) || isPlayerHero(state, heroId)) return false
+  if (!findAdventurer(state.adventurers, heroId) || isPlayerHero(state, heroId) || isHeroBusyScouting(state, heroId)) return false
   return !isOnQuest(state, heroId) && captainOf(state.port, heroId) === undefined && !isAtSea(state, heroId)
 }
 

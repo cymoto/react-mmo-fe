@@ -12,6 +12,7 @@
  *   expeditionContinue.ts  "Continue": into a fight, back to a scouted site, on to the next stop, or home
  *   expeditionHome.ts      coming home: the haul to the kingdom, experience, the result
  *   expeditionCheck.ts     the story data check for expedition events
+ *   scouting/              scouting parties: heroes sent on a card without you, nothing played (see scouting/scoutingTypes.ts)
  *
  * Story effects change an expedition as it goes (see story/consequences/expeditionConsequences.ts),
  * so the run lives on the story's run (StoryRun.expedition), and ActiveQuest has it too.

@@ -10,7 +10,7 @@ const sections = infoSections({ isAdmin: true })
 const entry = (section: string, id: string) => sections.find((s) => s.id === section)!.entries.find((e) => e.id === id)!
 
 describe('infoSections', () => {
-  it('lists attributes, melee weapons, ranged weapons, armor, spells, miracles, garrison troops, ships, enemies, bosses and quest events', () => {
+  it('lists attributes, melee weapons, ranged weapons, armor, spells, miracles, garrison troops, ships, enemies, bosses, scouting parties and quest events', () => {
     expect(sections.map((s) => s.title)).toEqual([
       'Attributes',
       'Melee weapons',
@@ -22,6 +22,7 @@ describe('infoSections', () => {
       'Ships',
       'Enemies',
       'Bosses',
+      'Scouting parties',
       'Quest events',
     ])
   })

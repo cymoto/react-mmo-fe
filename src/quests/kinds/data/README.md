@@ -131,7 +131,7 @@ The three routes are built into the game (a sea stop needs your port's ships), s
 
 ## Expeditions (`expeditions.json`)
 
-The **Expeditions** board has one card for each of the seven resources (copper, gunpowder, arrows, magic crystals, reverence, food, medicine). Each card shows the resource, its haul, its stops and its risk; taking one rolls a new card for that resource. There's no timer and it's free, but it takes the quest slot (no quest while a trip is out, and the other way round). Your own character goes (if they fall, the trip fails), with up to 8 heroes (unique heroes too, ship captains not), and all the kingdom's supplies; what's left comes back.
+The **Expeditions** board has one card for each of the seven resources (copper, gunpowder, arrows, magic crystals, reverence, food, medicine). Each card shows the resource, its haul, its stops and its risk; taking one rolls a new card for that resource. There's no timer and it's free, but it takes the quest slot (no quest while a trip is out, and the other way round). A card can also go to a scouting party: a few heroes sent without you, nothing played, one roll when they get back (numbers in `src/config/scoutingParties.ts`). Your own character goes (if they fall, the trip fails), with up to 8 heroes (unique heroes too, ship captains not), and all the kingdom's supplies; what's left comes back.
 
 A trip is `stops.min` to `stops.max` stops, all events and no boss. The last stop is a haul event for its resource (an event with `"haulFor"` in `src/quests/story/data/events.json`). At a site (an event with a `"site"` list) the party can scout ahead, go in and fight, sneak past or leave it (see *Expeditions* in `src/quests/story/data/README.md`). Coming home, the haul goes to the kingdom's store like a convoy (a copper haul goes to your money), and each party member gets `experiencePerStop` for each stop. Nothing else comes home: no reward copper, no loot, and no town opens. A lost fight fails the trip: no haul.
 
@@ -145,7 +145,7 @@ The haul is the resource's `haulPerStop` × the stops × the risk's `haulTimes`,
 | `fightBonusPercent` | The haul grows by this percent for a won fight that names no `"bonus"` of its own (a site's own bonus is in `insides`). |
 | `wisdom` | The party's best Wisdom that shows a `hint` of what's inside a site, and the Wisdom that also shows roughly how many (`count`). |
 | `risks` | `low`, `medium` and `high`: each with the `label` on its card, `haulTimes` (the haul times this) and `challengeRating` (how tough its enemies are). Each card rolls one. |
-| `resources` | One for each resource: the card's `title` and its `haulPerStop` (copper is money: 1,000 copper is 10 bronze). |
+| `resources` | One for each resource: the card's `title`, its `haulPerStop` (copper is money: 1,000 copper is 10 bronze), and its `scoutingLine`: one line about the place for the letter a scouting party sends when it gets back (see `src/quests/expeditions/scouting/`). |
 | `insides` | What a site can hold, by name (sites name these in their `"site"` list): the `foe` (for "You beat the wraiths!"), the `hint` a wise party reads, the `bonusPercent` the haul grows by for beating them (or, with nobody inside, for just going in; half for sneaking past), and the `enemies`. |
 | `roughCounts` | The words for roughly how many enemies a site holds: up to `atMost` enemies are `words`, from fewest up. |
 | `leaveIt` | The "Leave it" choice every site gets at the end: its `label` and the `text` the player reads. |

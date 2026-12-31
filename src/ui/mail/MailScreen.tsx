@@ -7,6 +7,7 @@
  *   shows the battle instead of the letters (see landFight/FightBattle.tsx).
  * - Naval fight letters (pirates at sea, or raiding the port) work the same
  *   way, with a sea battle (see navalFight/NavalFightBattle.tsx).
+ * - A scouting party that got back sends a letter saying how it went (ScoutingLetters.tsx).
  * - Each offer shows who sent it, what they give, what they want, and how
  *   long until they take it back, with Accept and Deny buttons (TradeOffers.tsx).
  * The rules live in src/mail/ and src/map/raids/fights.ts; this file only draws
@@ -26,6 +27,8 @@ import { NavalFightLetterCard } from './navalFight/NavalFightLetterCard'
 import { navalFightOnScreen, type NavalFightOnScreen } from './navalFight/navalFightOnScreen'
 import { navalFightTitle } from './navalFight/navalFightText'
 import { newestFirst } from './newestFirst'
+import { isScoutingLetter } from '../../mail/scoutingLetters'
+import { ScoutingLetters } from './ScoutingLetters'
 import { TradeOffers } from './TradeOffers'
 import type { Game } from '../useGame'
 
@@ -74,13 +77,14 @@ const NavalBattlePanel = ({ game, shown, onOpenMap }: { game: Game; shown: Naval
   )
 }
 
-/** The fight letters (newest first) and then the trade offers (newest first). */
+/** The fight letters (newest first), then the scouting parties' letters, then the trade offers (each newest first). */
 const Letters = ({ game }: { game: Game }) => {
   const { letters } = game.state.mail
   return (
     <section className="panel" aria-labelledby="mail-title">
       <h2 id="mail-title">Mail</h2>
       <FightLetters game={game} letters={newestFirst(letters, isFightLetter)} navalLetters={newestFirst(letters, isNavalFightLetter)} />
+      <ScoutingLetters letters={newestFirst(letters, isScoutingLetter)} />
       <TradeOffers game={game} offers={newestFirst(letters, isTradeOffer)} />
     </section>
   )

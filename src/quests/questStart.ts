@@ -19,6 +19,7 @@ import { takeSuppliesForQuest } from './questSupplies'
 import { aidStartBlock, takeAidCargo } from './aid/aidStart'
 import type { AidRun } from './aid/aidQuest'
 import { emptyNextFight } from './story/context'
+import { isHeroBusyScouting } from './expeditions/scouting/scoutingBusy'
 import { STORY } from './story/library'
 import type { StoryLibrary } from './story/types'
 
@@ -58,14 +59,16 @@ const startsInLockedVillage = (state: GameState, offer: QuestOffer): boolean => 
  * True for a picked party of different, hired adventurers, with at most MAX_PARTY
  * of them besides your own character, and at least one going in all (you count).
  * A ship's captain can't go, wherever the ship is (see port/captains.ts): take them off it first.
+ * Nor can a hero away with a scouting party, or worn out from a failed one (see expeditions/scouting/scoutingBusy.ts).
  */
 export const isValidParty = (state: GameState, picked: readonly string[]): boolean => {
   // A Set keeps one of each id, so it's smaller than the list when someone is in it twice.
   const allDifferent = new Set(picked).size === picked.length
   const allHired = picked.every((id) => findAdventurer(state.adventurers, id))
   const noCaptains = !picked.some((id) => captainOf(state.port, id) !== undefined)
+  const noneScouting = !picked.some((id) => isHeroBusyScouting(state, id))
   const others = picked.filter((id) => id !== state.playerHeroId)
-  return partyWithYou(state, picked).length >= 1 && others.length <= MAX_PARTY && allDifferent && allHired && noCaptains
+  return partyWithYou(state, picked).length >= 1 && others.length <= MAX_PARTY && allDifferent && allHired && noCaptains && noneScouting
 }
 
 /**

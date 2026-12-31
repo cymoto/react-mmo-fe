@@ -14,6 +14,7 @@ import type { GameState } from '../core/gameState'
 import { findAdventurer, saveAdventurer, type Adventurer } from '../heroes/adventurers'
 import { isAtSea } from '../port/captains'
 import { isOnQuest } from '../quests/activeQuest'
+import { isAwayScouting } from '../quests/expeditions/scouting/scoutingBusy'
 import { bagLines, countOf, isItemId, withMore, withOneLess, type ItemId } from './items'
 
 /** Gives the hero one item from the item stash. Nothing changes with none spare, a made-up item, or a hero who's away. */
@@ -41,6 +42,7 @@ const heroWhoCanSwap = (state: GameState, heroId: string, item: unknown): Advent
 /** Why the hero can't be given items or have them taken back right now, or null when they can. */
 export const whyCantChangeItems = (state: GameState, hero: Adventurer): string | null => {
   if (isOnQuest(state, hero.id)) return 'Away on a quest'
+  if (isAwayScouting(state, hero.id)) return 'Away scouting'
   if (isAtSea(state, hero.id)) return 'At sea, captaining a ship'
   return null
 }

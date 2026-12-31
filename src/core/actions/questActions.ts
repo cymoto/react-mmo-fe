@@ -4,6 +4,7 @@
  */
 import type { NavalCommand } from '../../naval/commands'
 import type { ResourceKind } from '../../map/resources'
+import type { ResourceAmounts } from '../../quests/expeditions/scouting/scoutingTypes'
 
 /**
  * Start a quest from the board with up to MAX_PARTY (8, see config/quests.ts) hired adventurers.
@@ -59,5 +60,21 @@ export interface StartExpeditionAction {
   resource: ResourceKind
   /** The adventurers picked to go, by id (your own character goes whether or not they're in it). */
   party: string[]
+  player: string
+}
+
+/**
+ * Send a scouting party on the Expeditions card for this resource (n): 1 to 8 hired heroes, never your
+ * own character, with these supplies (see quests/expeditions/scouting/scoutingSend.ts). They're away
+ * 10 minutes a stop and come home on a tick; nothing is played.
+ */
+export interface SendScoutingPartyAction {
+  type: 'sendScoutingParty'
+  /** The card's resource, like "arrows". */
+  resource: ResourceKind
+  /** The heroes who go, by id. */
+  party: string[]
+  /** How much of each supply to send, like { arrows: 15, food: 6 }. Only kinds the party can use are taken. */
+  supplies: ResourceAmounts
   player: string
 }

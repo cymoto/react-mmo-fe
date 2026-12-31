@@ -6,6 +6,7 @@ import { isHeroLook } from '../heroLook'
 import { makeTestAdventurer } from './testAdventurer'
 import { gameWithAdventurer, testAction } from './testGame'
 import { toMoney } from '../../economy/money'
+import { withScoutingParty } from '../../quests/expeditions/scouting/tests/testScouting'
 
 describe('isRosterFull', () => {
   const rosterOf = (size: number) => ({
@@ -146,6 +147,11 @@ describe('dismissAdventurer', () => {
 
   it('never lets your own character go', () => {
     const game = gameWithAdventurer({}, { playerHeroId: 'a1' })
+    expect(dismiss(game)).toBe(game)
+  })
+
+  it('never lets a hero go while they’re away with a scouting party (n)', () => {
+    const game = withScoutingParty(gameWithAdventurer(), ['a1'])
     expect(dismiss(game)).toBe(game)
   })
 

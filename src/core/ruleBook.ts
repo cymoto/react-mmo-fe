@@ -34,6 +34,7 @@ import { navalFightCommand, startNavalFight } from '../port/raids/navalFightBatt
 import { assignCaptain } from '../port/captains'
 import { runAidSeaCommand } from '../quests/aid/aidSea'
 import { startExpedition } from '../quests/expeditions/expeditionStart'
+import { sendScoutingParty } from '../quests/expeditions/scouting/scoutingSend'
 import { startUniqueQuest } from '../uniqueHeroes/quests/uniqueQuestStart'
 import { advanceUniqueQuest } from '../uniqueHeroes/quests/questScenes'
 
@@ -106,10 +107,14 @@ const ITEM_RULES = {
   takeItem,
 } satisfies Partial<RuleBook>
 
-/** Quests (quests/questRun.ts), an aid quest's sea fights (quests/aid/aidSea.ts), and expeditions (quests/expeditions/expeditionStart.ts). */
+/**
+ * Quests (quests/questRun.ts), an aid quest's sea fights (quests/aid/aidSea.ts), expeditions (quests/expeditions/expeditionStart.ts)
+ * and scouting parties sent on them (quests/expeditions/scouting/scoutingSend.ts).
+ */
 const QUEST_RULES = {
   startQuest,
   startExpedition,
+  sendScoutingParty,
   pickChoice,
   continueQuest,
   aidSeaCommand: runAidSeaCommand,

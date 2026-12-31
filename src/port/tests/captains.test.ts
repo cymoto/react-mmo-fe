@@ -8,6 +8,7 @@ import { DEFAULT_CAPTAIN_KIND, defaultCaptainId } from '../../battle/boarding/de
 import { canCaptain, captainCanSail, captainOf, captainQuestBlock, isAtSea, withCaptainUnits } from '../captains'
 import { newTradeTrip } from '../tradeTrips'
 import { gameWithPort, player, portShip, withBothBuildings } from './testPort'
+import { withScoutingParty } from '../../quests/expeditions/scouting/tests/testScouting'
 
 const vela = makeTestAdventurer({ id: 'a2', name: 'Vela' })
 const oren = makeTestAdventurer({ id: 'a3', name: 'Oren' })
@@ -44,6 +45,13 @@ describe('assigning a captain', () => {
     const questing = { ...game(), activeQuest: { party: ['a1', 'a3'] } } as unknown as GameState
     expect(canCaptain(questing, 'a3')).toBe(false)
     expect(assign(questing, 's1', 'a3')).toBe(questing)
+  })
+
+  it('refuses a hero away with a scouting party, or worn out from one (n)', () => {
+    const scouting = withScoutingParty(game(), ['a3'])
+    expect(canCaptain(scouting, 'a3')).toBe(false)
+    expect(assign(scouting, 's1', 'a3')).toBe(scouting)
+    expect(canCaptain(withScoutingParty(game(), ['a3'], 10_000), 'a3')).toBe(false)
   })
 })
 

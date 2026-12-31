@@ -11,6 +11,7 @@ import { itemPrice, type ItemBag } from '../items'
 import { carryingCount, itemCounts, whyCantChangeItems } from '../inventory'
 import { whyCantBuy } from '../bazaar'
 import { moneyOf } from '../../economy/money'
+import { withScoutingParty } from '../../quests/expeditions/scouting/tests/testScouting'
 
 const buy = (item: string) => testAction('buyItem', { item })
 const give = (item: string) => testAction('giveItem', { item })
@@ -102,6 +103,14 @@ describe('giveItem and takeItem', () => {
     expect(applyAction(atSea, give('potion'))).toBe(atSea)
     expect(whyCantChangeItems(atSea, firstAdventurer(atSea))).toBe('At sea, captaining a ship')
     expect(whyCantChangeItems(base, firstAdventurer(base))).toBeNull()
+  })
+
+  it('refuses while the hero is away with a scouting party, but not once they’re back resting (n)', () => {
+    const base = gameWith({ potion: 1 }, { potion: 1 })
+    const scouting = withScoutingParty(base, ['a1'])
+    expect(applyAction(scouting, give('potion'))).toBe(scouting)
+    expect(whyCantChangeItems(scouting, firstAdventurer(scouting))).toBe('Away scouting')
+    expect(whyCantChangeItems(withScoutingParty(base, ['a1'], 10_000), firstAdventurer(base))).toBeNull()
   })
 })
 

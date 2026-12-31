@@ -24,10 +24,12 @@ export interface RiskData {
   challengeRating: number
 }
 
-/** One resource's trip: the title on its card, and how much each stop brings home. */
+/** One resource's trip: the title on its card, how much each stop brings home, and the line a scouting party's letter gives about it. */
 export interface ResourceTripData {
   title: string
   haulPerStop: number
+  /** One line about the place, for the letter a scouting party sends when it gets back (n: no AI text; see quests/expeditions/scouting/). */
+  scoutingLine: string
 }
 
 /** One kind of enemy that may be inside a site: between `min` and `max` of them (rolled), each written the same way. */
@@ -143,10 +145,14 @@ const readRisk = (reader: JsonReader, risk: Fields, where: Where): RiskData => {
   }
 }
 
-/** One resource's title and haul per stop. */
+/** One resource's title, haul per stop and scouting line. */
 const readResource = (reader: JsonReader, resource: Fields, where: Where): ResourceTripData => {
-  reader.onlyFields(resource, ['title', 'haulPerStop'], where)
-  return { title: reader.text(resource, 'title', where), haulPerStop: reader.number(resource, 'haulPerStop', where, { whole: true, atLeast: 0 }) }
+  reader.onlyFields(resource, ['title', 'haulPerStop', 'scoutingLine'], where)
+  return {
+    title: reader.text(resource, 'title', where),
+    haulPerStop: reader.number(resource, 'haulPerStop', where, { whole: true, atLeast: 0 }),
+    scoutingLine: reader.text(resource, 'scoutingLine', where),
+  }
 }
 
 /** Every kind of thing a site can hold, by its name (any name works; events name them in "site"). */

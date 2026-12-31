@@ -24,7 +24,7 @@ import type { AddTestResourcesAction, DismissAwayEarningsAction } from './homeAc
 import type { BuyItemAction, GiveItemAction, TakeItemAction } from './itemActions'
 import type { DismissGiftNoteAction, ReceiveGiftsAction } from './giftActions'
 import type { AcceptTradeAction, DenyTradeAction, MarkMailReadAction } from './mailActions'
-import type { AidSeaCommandAction, ContinueQuestAction, DismissQuestResultAction, PickChoiceAction, StartExpeditionAction, StartQuestAction } from './questActions'
+import type { AidSeaCommandAction, ContinueQuestAction, DismissQuestResultAction, PickChoiceAction, SendScoutingPartyAction, StartExpeditionAction, StartQuestAction } from './questActions'
 import type { ResumeAction, TickAction } from './timeActions'
 import type { AdvanceUniqueQuestAction, StartUniqueQuestAction } from './uniqueHeroActions'
 import type { UpgradeUniqueGearAction } from './uniqueGearActions'
@@ -96,6 +96,7 @@ export type Action =
   | UnlockSpellAction
   | StartQuestAction
   | StartExpeditionAction
+  | SendScoutingPartyAction
   | PickChoiceAction
   | ContinueQuestAction
   | DismissQuestResultAction

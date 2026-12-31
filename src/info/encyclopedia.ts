@@ -1,6 +1,6 @@
 /**
  * The encyclopedia: the six attributes, every weapon, armor, spell, miracle, garrison troop,
- * ship (and the port's wall cannon), enemy kind, boss and quest event, with what it does, as plain lines of text for the Info tab.
+ * ship (and the port's wall cannon), enemy kind, boss, scouting parties and quest event, with what it does, as plain lines of text for the Info tab.
  *
  * It's built straight from the config files (src/config/), so changing a
  * number there changes what the Info tab says too.
@@ -14,6 +14,7 @@
  *   attributeLists.ts the lists every stat gets (gear that needs it, spells it unlocks...)
  *   enemyEntries.ts   enemy kinds (and what challenge rating does to them)
  *   bossEntries.ts    the bosses (the villain at the end of each quest)
+ *   scoutingEntries.ts scouting parties: sending heroes on an expedition without you, and their chance
  *   eventEntries.ts   every quest event, in groups, and the shared choices
  *   eventWords.ts     an event's conditions and story text in words
  *   outcomeWords.ts   what a quest choice does, in words (rewards, losses, checks and their odds)
@@ -29,6 +30,7 @@ import { gearInSection, spellsOfSchool } from '../gear/storeSections'
 import { challengeRatingIntro, enemyEntry } from './enemyEntries'
 import { attributeEntries } from './attributeEntries'
 import { bossEntries } from './bossEntries'
+import { SCOUTING_INTRO, scoutingEntries } from './scoutingEntries'
 import { eventGroups } from './eventEntries'
 import { gearEntry } from './gearEntries'
 import type { InfoEntry, InfoGroup } from './infoEntry'
@@ -41,7 +43,7 @@ export type { InfoEntry, InfoGroup } from './infoEntry'
 export { troopEntryId, troopNumbersText } from './troopEntries'
 
 export interface InfoSection {
-  id: 'attributes' | 'melee' | 'ranged' | 'armor' | 'spells' | 'miracles' | 'troops' | 'ships' | 'enemies' | 'bosses' | 'events'
+  id: 'attributes' | 'melee' | 'ranged' | 'armor' | 'spells' | 'miracles' | 'troops' | 'ships' | 'enemies' | 'bosses' | 'scouting' | 'events'
   title: string
   /**
    * What kind of picture the entries have, so the screen knows where to find it.
@@ -66,7 +68,7 @@ export interface InfoViewer {
  * an admin, since they give away what every choice does (left out, nobody is an admin).
  */
 export const infoSections = (viewer: InfoViewer = { isAdmin: false }): InfoSection[] => {
-  const everyone = [attributesSection(), ...gearSections(), troopsSection(), shipsSection(), enemiesSection(), bossesSection()]
+  const everyone = [attributesSection(), ...gearSections(), troopsSection(), shipsSection(), enemiesSection(), bossesSection(), scoutingSection()]
   return viewer.isAdmin ? [...everyone, eventsSection()] : everyone
 }
 
@@ -140,6 +142,11 @@ const enemiesSection = (): InfoSection => {
 /** The villains at the end of the quests. */
 const bossesSection = (): InfoSection => {
   return { id: 'bosses', title: 'Bosses', art: 'boss', intro: bossesIntro(), entries: bossEntries() }
+}
+
+/** Scouting parties: sending heroes on an expedition without you, and how their chance works. */
+const scoutingSection = (): InfoSection => {
+  return { id: 'scouting', title: 'Scouting parties', art: 'none', intro: SCOUTING_INTRO, entries: scoutingEntries() }
 }
 
 /** Every quest event, in groups with a search box. */

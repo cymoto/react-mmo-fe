@@ -42,6 +42,17 @@ describe('readExpeditions', () => {
     expect(Object.keys(kind.resources).sort()).toEqual(['arrows', 'copper', 'crystals', 'food', 'gunpowder', 'medicine', 'reverence'])
   })
 
+  it('reads each resource’s scouting line, the one line its scouting party’s letter gives (n)', () => {
+    const { kind } = readExpeditions(realFile)
+    for (const resource of Object.values(kind.resources)) expect(resource.scoutingLine.length).toBeGreaterThan(0)
+  })
+
+  it('names a resource with no scouting line', () => {
+    const { title, haulPerStop } = realFile.resources.copper
+    const { problems } = readExpeditions(withFields({ resources: { ...realFile.resources, copper: { title, haulPerStop } } }))
+    expect(problems.some((problem) => problem.includes('resources, copper') && problem.includes('scoutingLine'))).toBe(true)
+  })
+
   it('turns an enemy count into a least and a most (a lone number is both, none is 1)', () => {
     const { kind } = readExpeditions(
       withInside('test', { foe: 'the test', hint: 'A hint.', bonusPercent: 10, enemies: [{ kind: 'wraith' }, { kind: 'bandit', count: 2 }, { kind: 'bandit_archer', count: [0, 2] }] }),
