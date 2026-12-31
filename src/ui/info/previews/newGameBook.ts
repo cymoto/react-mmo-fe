@@ -3,10 +3,14 @@
  * pages, and the two names you write on the last spread. Plain functions with no React, so they
  * can be tested on their own.
  *
- * Pages are numbered: 0 is the closed cover, 1 up to the number of story spreads are the story
- * (see NEW_GAME_BOOK_STORY in src/config/newGameBook.ts), and the last one is the names spread.
+ * "Page" here means an open spread (both sides you see at once). Pages are numbered: 0 is the
+ * closed cover, then the story's spreads, two story pages each in the order they're listed (see
+ * NEW_GAME_BOOK_PAGES in src/config/newGameBook.ts; a lone last story page gets a blank page facing
+ * it), and the last one is the names spread. Everything follows from that list, so adding a story
+ * page needs no change here. Every function takes the list as its last argument, the real story
+ * when it's left out, so the tests can try stories of any length.
  */
-import { NEW_GAME_BOOK_STORY } from '../../../config/newGameBook'
+import { NEW_GAME_BOOK_PAGES, type StoryPage } from '../../../config/newGameBook'
 import { PLAYER_NAME_MAX_LENGTH } from '../../../config/playerCharacter'
 import { KINGDOM_NAME_MAX } from '../../../map/mapActions'
 
@@ -19,19 +23,27 @@ export interface BookNames {
   kingdom: string
 }
 
+/** How many story pages fit on one open spread: one on the left, one on the right. */
+const STORY_PAGES_PER_SPREAD = 2
+
+/** How many spreads the story takes, before the names spread. */
+const storySpreadCount = (story: readonly StoryPage[]): number => {
+  return Math.ceil(story.length / STORY_PAGES_PER_SPREAD)
+}
+
 /** The last page's number: the spread where you write your names. */
-export const lastBookPage = (): number => {
-  return NEW_GAME_BOOK_STORY.length + 1
+export const lastBookPage = (story: readonly StoryPage[] = NEW_GAME_BOOK_PAGES): number => {
+  return storySpreadCount(story) + 1
 }
 
 /** True on the last spread, where the name boxes and Begin are. */
-export const isNamesPage = (page: number): boolean => {
-  return page === lastBookPage()
+export const isNamesPage = (page: number, story: readonly StoryPage[] = NEW_GAME_BOOK_PAGES): boolean => {
+  return page === lastBookPage(story)
 }
 
 /** The page after this one, or the same page at the end of the book. */
-export const nextBookPage = (page: number): number => {
-  return Math.min(page + 1, lastBookPage())
+export const nextBookPage = (page: number, story: readonly StoryPage[] = NEW_GAME_BOOK_PAGES): number => {
+  return Math.min(page + 1, lastBookPage(story))
 }
 
 /** The page before this one, or the cover again at the start. */
@@ -40,8 +52,8 @@ export const previousBookPage = (page: number): number => {
 }
 
 /** Where an arrow key turns to (right goes on, left goes back), or null for any other key. */
-export const pageForBookKey = (page: number, key: string): number | null => {
-  if (key === 'ArrowRight') return nextBookPage(page)
+export const pageForBookKey = (page: number, key: string, story: readonly StoryPage[] = NEW_GAME_BOOK_PAGES): number | null => {
+  if (key === 'ArrowRight') return nextBookPage(page, story)
   if (key === 'ArrowLeft') return previousBookPage(page)
   return null
 }
@@ -72,10 +84,31 @@ export const landingSide = (way: TurnWay): BookSide => {
   return way === 'next' ? 'left' : 'right'
 }
 
-/** The number printed at the foot of one side of an open spread: two pages a spread, 1 on the first left page. */
-export const bookPageNumber = (page: number, side: BookSide): number => {
-  const pagesBefore = (page - 1) * 2
-  return side === 'left' ? pagesBefore + 1 : pagesBefore + 2
+/**
+ * What one side of an open spread holds: a story page, a blank page (facing a lone last story
+ * page), or one of the names spread's two pages (your character's name left, your kingdom's right).
+ */
+export type BookPageContent = { kind: 'story'; page: StoryPage } | { kind: 'blank' } | { kind: 'character-name' } | { kind: 'kingdom-name' }
+
+/** Where a side sits in the book counting every side from 0: the first spread's left is 0, its right 1, and so on. */
+const sideIndex = (page: number, side: BookSide): number => {
+  return (page - 1) * STORY_PAGES_PER_SPREAD + (side === 'left' ? 0 : 1)
+}
+
+/** What's on one side of an open spread (see BookPageContent). */
+export const pageOnSide = (page: number, side: BookSide, story: readonly StoryPage[] = NEW_GAME_BOOK_PAGES): BookPageContent => {
+  if (isNamesPage(page, story)) return side === 'left' ? { kind: 'character-name' } : { kind: 'kingdom-name' }
+  const storyPage = story[sideIndex(page, side)]
+  return storyPage ? { kind: 'story', page: storyPage } : { kind: 'blank' }
+}
+
+/**
+ * The number printed at the foot of one side of an open spread: two pages a spread, 1 on the first
+ * left page. A blank page still counts but prints no number (null), as in a real book.
+ */
+export const bookPageNumber = (page: number, side: BookSide, story: readonly StoryPage[] = NEW_GAME_BOOK_PAGES): number | null => {
+  if (pageOnSide(page, side, story).kind === 'blank') return null
+  return sideIndex(page, side) + 1
 }
 
 /** The names without spaces at the ends, cut to the game's own limits (the character maker's and the kingdom's). */

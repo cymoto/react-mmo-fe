@@ -4,11 +4,12 @@
  * where you write your character's name and your kingdom's name. Begin only shows what would be
  * sent; nothing is saved. It isn't part of starting a new game yet.
  *
- * The rules (which page, turning, the names) are in newGameBook.ts; the words are in
- * src/config/newGameBook.ts; the look and the animations are in previews.css.
+ * The rules (which page, turning, the names) are in newGameBook.ts; the story's pages are a plain
+ * list in src/config/newGameBook.ts (how to add one: src/config/newGameBook.README.md); the look
+ * and the animations are in previews.css.
  */
 import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
-import { NEW_GAME_BOOK_STORY, NEW_GAME_BOOK_SUBTITLE, NEW_GAME_BOOK_TITLE } from '../../../config/newGameBook'
+import { NEW_GAME_BOOK_SUBTITLE, NEW_GAME_BOOK_TITLE, type StoryPage } from '../../../config/newGameBook'
 import { PLAYER_NAME_MAX_LENGTH } from '../../../config/playerCharacter'
 import { KINGDOM_NAME_MAX } from '../../../map/mapActions'
 import { classNames } from '../../shared/classNames'
@@ -24,6 +25,7 @@ import {
   liftingSide,
   nextBookPage,
   pageForBookKey,
+  pageOnSide,
   previousBookPage,
   type BookNames,
   type BookSide,
@@ -89,7 +91,7 @@ export const NewGameBookPreview = () => {
         <div className="book-spread" aria-hidden={!isOpen}>
           {/* Keyed by the spread shown, so with reduce motion on each new spread fades in (see previews.css). */}
           <div className="book-spread-pages" key={shownSpread}>
-            {isNamesPage(shownSpread) ? <NamesSpread names={names} onChange={setNames} onBegin={begin} /> : <StorySpreadPages page={shownSpread} />}
+            {isNamesPage(shownSpread) ? <NamesSpread names={names} onChange={setNames} onBegin={begin} /> : <StorySpreadSides page={shownSpread} />}
           </div>
         </div>
         <BookCover names={names} />
@@ -154,38 +156,55 @@ const TurningLeaf = ({ turn, to, names, onLanded }: { turn: PageTurn; to: number
 
 /** A copy of one side of an open spread, for the cover's inside and the turning leaf. You can't type in it. */
 const PagePicture = ({ page, side, names }: { page: number; side: BookSide; names: BookNames }) => {
-  if (!isNamesPage(page)) return <StoryPage page={page} side={side} />
-  return side === 'left' ? <CharacterNamePage names={names} /> : <KingdomNamePage names={names} />
+  const content = pageOnSide(page, side)
+  if (content.kind === 'character-name') return <CharacterNamePage names={names} />
+  if (content.kind === 'kingdom-name') return <KingdomNamePage names={names} />
+  return <StorySide page={page} side={side} />
 }
 
-/** One open spread of the story: two parchment pages of paragraphs, with page numbers at the foot. */
-const StorySpreadPages = ({ page }: { page: number }) => {
+/** One open spread of the story: two parchment pages, with page numbers at the foot. */
+const StorySpreadSides = ({ page }: { page: number }) => {
   return (
     <>
-      <StoryPage page={page} side="left" />
-      <StoryPage page={page} side="right" />
+      <StorySide page={page} side="left" />
+      <StorySide page={page} side="right" />
     </>
   )
 }
 
-/** One side of a story spread: its paragraphs from the config. */
-const StoryPage = ({ page, side }: { page: number; side: BookSide }) => {
-  const spread = NEW_GAME_BOOK_STORY[page - 1]
+/** One side of a story spread: a story page from the config, or a blank page facing a lone last one. */
+const StorySide = ({ page, side }: { page: number; side: BookSide }) => {
+  const content = pageOnSide(page, side)
   return (
     <BookPage number={bookPageNumber(page, side)} side={side}>
-      {spread[side].map((text) => (
-        <p key={text}>{text}</p>
-      ))}
+      {content.kind === 'story' && <StoryPageWords page={content.page} />}
     </BookPage>
   )
 }
 
-/** One parchment page with its page number. The side picks which edge darkens toward the spine. */
-const BookPage = ({ number, side, children }: { number: number; side: BookSide; children: ReactNode }) => {
+/**
+ * A story page's title, picture and paragraphs, each only if the page has it. The picture is only
+ * decoration (alt=""), so screen readers skip it and read the words.
+ */
+const StoryPageWords = ({ page }: { page: StoryPage }) => {
+  return (
+    <>
+      {page.title && <h4 className="book-page-title">{page.title}</h4>}
+      {page.picture && <img className="book-picture" src={page.picture} alt="" />}
+      {/* Keyed by place, since two paragraphs could have the same words. */}
+      {page.paragraphs.map((text, index) => (
+        <p key={index}>{text}</p>
+      ))}
+    </>
+  )
+}
+
+/** One parchment page with its page number (none on a blank page). The side picks which edge darkens toward the spine. */
+const BookPage = ({ number, side, children }: { number: number | null; side: BookSide; children?: ReactNode }) => {
   return (
     <div className={`book-page book-page-${side}`}>
       <div className="book-page-text">{children}</div>
-      <span className="book-page-number">{number}</span>
+      {number !== null && <span className="book-page-number">{number}</span>}
     </div>
   )
 }

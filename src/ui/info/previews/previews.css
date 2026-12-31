@@ -101,9 +101,15 @@
 }
 .book-page-left { background: linear-gradient(90deg, #efe0bd 82%, #d6c094); border-radius: 4px 0 0 4px; }
 .book-page-right { background: linear-gradient(270deg, #efe0bd 82%, #d6c094); border-radius: 0 4px 4px 0; }
+/* The words fill the page's height, so a picture's max-height (a % of it) has a height to measure. */
+.book-page-text { flex: 1; min-height: 0; }
 .book-page-text p { margin: 0 0 14px; }
-/* A big first letter on each story page, like an old book. */
-.book-page-text > p:first-child::first-letter { float: left; font-size: 2.6em; line-height: 0.9; padding: 4px 6px 0 0; color: #7a2e12; }
+/* A big first letter on each story page, like an old book (the first paragraph, after any title or picture). */
+.book-page-text > p:first-of-type::first-letter { float: left; font-size: 2.6em; line-height: 0.9; padding: 4px 6px 0 0; color: #7a2e12; }
+/* A story page's optional title and picture (see StoryPage in src/config/newGameBook.ts). */
+.book-page-title { margin: 0 0 12px; text-align: center; font-size: 1.25em; font-weight: normal; color: #7a2e12; letter-spacing: 0.03em; }
+/* Up to 35% of the page's height (STORY_PICTURE_LETTERS counts that room), pixelated so pixel art stays crisp. */
+.book-picture { display: block; max-width: 100%; max-height: 35%; margin: 0 auto 14px; object-fit: contain; image-rendering: pixelated; }
 .book-page-number { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 13px; color: #8a7350; }
 
 /* The front board: dark leather with a gold frame and the title. */
