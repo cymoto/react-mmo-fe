@@ -15,7 +15,7 @@ import type { GameState } from '../../core/gameState'
 import { fetchAccount, fetchOnlineSave, signOut, SIGNED_OUT, type Account } from './cloudApi'
 import { useEveryAndOnLeave } from './useEveryAndOnLeave'
 import { syncOnline } from './syncOnline'
-import type { GameMessage } from '../useGame'
+import type { GameMessage } from '../gameMessage'
 
 /** How often to sync online (pick up gifts, then save) while signed in. */
 const UPLOAD_EVERY_MS = 30_000

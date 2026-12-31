@@ -8,7 +8,8 @@
  * (every hair style in every color, by gender and skin tone, see HeroLooksPage.tsx), and the
  * Battle playground (a practice battle set up by hand, see BattlePlayground.tsx). Admins get a
  * fifth, Previews (looks at features not in the game yet, see previews/PreviewsPage.tsx);
- * everyone else never sees its tab.
+ * everyone else never sees its tab. Admins also get a Try a new game (not saved) button at the
+ * top (PracticeStartButton.tsx), hidden while that practice game is being played.
  *
  * The page tabs follow the usual pattern for tabs on the web (role="tablist" and "tab", which
  * screen readers announce as tabs): Tab moves onto the open tab, the arrow keys (and Home / End)
@@ -21,6 +22,7 @@ import { AnimationsPage } from './AnimationsPage'
 import { HeroLooksPage } from './HeroLooksPage'
 import { BattlePlayground } from './playground/BattlePlayground'
 import { PreviewsPage } from './previews/PreviewsPage'
+import { PracticeStartButton } from './PracticeStartButton'
 import type { Game } from '../useGame'
 import { classNames } from '../shared/classNames'
 import { InfoCard } from './InfoCard'
@@ -37,8 +39,8 @@ const infoPagesFor = (isAdmin: boolean): readonly InfoPage[] => {
 }
 
 /**
- * `game` is only for the battle playground, whose practice battle uses the battle screen.
- * `isAdmin` (from the signed-in account, see App.tsx) adds the Previews page and the quest events.
+ * `game` is for the battle playground, whose practice battle uses the battle screen, and the practice game button.
+ * `isAdmin` (from the signed-in account, see App.tsx) adds the Previews page, the quest events and the practice game button.
  */
 export const InfoScreen = ({ game, isAdmin = false }: { game: Game; isAdmin?: boolean }) => {
   const pages = infoPagesFor(isAdmin)
@@ -49,6 +51,7 @@ export const InfoScreen = ({ game, isAdmin = false }: { game: Game; isAdmin?: bo
   return (
     <section className="panel info-screen" aria-labelledby="info-title">
       <h2 id="info-title">Info</h2>
+      {isAdmin && !game.practice.on && <PracticeStartButton game={game} />}
       <InfoPageTabs pages={pages} current={page} onPick={setPage} />
       {/* The open page, joined to its tab above. aria-labelledby names it after that tab. */}
       <div className="info-tab-panel" role="tabpanel" id={INFO_PANEL_ID} aria-labelledby={tabId(page)}>

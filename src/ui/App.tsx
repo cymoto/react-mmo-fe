@@ -13,6 +13,7 @@ import { MapScreen } from './map/MapScreen'
 import { InfoScreen } from './info/InfoScreen'
 import { TempleScreen } from './temple/TempleScreen'
 import { SaveBar } from './saving/SaveBar'
+import { PracticeBanner } from './saving/PracticeBanner'
 import { SettingsScreen } from './settings/SettingsScreen'
 import { AdminScreen } from './admin/AdminScreen'
 import { GiftNotice } from './saving/GiftNotice'
@@ -26,22 +27,31 @@ import { ErrorBoundary } from './shared/ErrorBoundary'
  * The whole page: the title, the tab bar and the current screen.
  * useGame (see useGame.ts) holds the game for the whole page; every screen gets it as `game`.
  * A new game has no character yet, so it shows the character maker (with no tabs) until you've made one.
+ * During an admin's practice game (see saving/practiceGame.ts) a banner takes the save bar's place,
+ * and the Admin tab is hidden, since nothing on the server may change then.
  */
 export const App = () => {
   const game = useGame()
+  // The key starts the page fresh (on Home, like a new player) when a practice game starts or ends.
+  return <GamePage key={game.practice.on ? 'practice' : 'real'} game={game} />
+}
+
+/** The page for one game (the real one or the practice one), with its tabs. */
+const GamePage = ({ game }: { game: Game }) => {
   // useState remembers which tab is open. Changing it redraws the page with the new screen.
   const [picked, setScreen] = useState<ScreenName>('Home')
   const { isAdmin } = game.cloud.account
-  // The Admin tab is only there for the admin: after signing out, Home shows instead.
-  const screen = picked === 'Admin' && !isAdmin ? 'Home' : picked
+  const adminTab = isAdmin && !game.practice.on
+  // The Admin tab is only there for the admin: after signing out (or in a practice game), Home shows instead.
+  const screen = picked === 'Admin' && !adminTab ? 'Home' : picked
 
   if (game.state.playerHeroId === null) return <NewGamePage game={game} />
   return (
     <main className="page">
       <header className="header">
-        <CornerTabs current={screen} onPick={setScreen} isAdmin={isAdmin} />
+        <CornerTabs current={screen} onPick={setScreen} isAdmin={adminTab} />
         <h1>idle.cycat.dev</h1>
-        <SaveBar cloud={game.cloud} />
+        <SaveLine game={game} />
         <TabBar current={screen} onPick={setScreen} unreadMail={unreadCount(game.state.mail)} />
       </header>
       {/* "You got 5 gold" when the admin's gift comes in, over every screen until OK is pressed. */}
@@ -64,13 +74,18 @@ const NewGamePage = ({ game }: { game: Game }) => {
     <main className="page">
       <header className="header">
         <h1>idle.cycat.dev</h1>
-        <SaveBar cloud={game.cloud} />
+        <SaveLine game={game} />
       </header>
       <div className="screen-art" style={screenArtStyle('Home')}>
         <CharacterMakerScreen game={game} />
       </div>
     </main>
   )
+}
+
+/** The line under the title: the practice game's banner while one is played, otherwise the save bar. */
+const SaveLine = ({ game }: { game: Game }) => {
+  return game.practice.on ? <PracticeBanner practice={game.practice} /> : <SaveBar cloud={game.cloud} />
 }
 
 /**
