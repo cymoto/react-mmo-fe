@@ -28,6 +28,7 @@ import {
 } from './actionPopup'
 import type { ItemId } from '../../../items/items'
 import type { ItemPreview, Move } from './battleModes'
+import type { FaeTalentId } from '../../../config/faeTalents'
 
 /** What the popup draws, and what the keys and the mouse call. */
 export interface ActionPopupControls {
@@ -55,6 +56,8 @@ export interface PopupActions {
   pickMove: (move: Move) => void
   /** Uses one of the unit's items on someone (the unit's own id, or an ally's). Their go isn't over. */
   useItem: (item: ItemId, target: string) => void
+  /** Vairess uses a Fae talent on herself (Sparkleshield, Fae trick). She can still walk afterwards. */
+  useTalent: (talent: FaeTalentId) => void
   wait: () => void
   /** The cursor is now on a move's line (`move`), an item's line (`item`), or neither (both null). */
   previewMove: (move: Move | null, item: ItemPreview | null) => void
@@ -78,6 +81,7 @@ export const useActionPopup = (battle: Battle, unit: BattleUnit | undefined, act
   const carryOut = (at: MenuCursor, choice: PopupChoice) => {
     if (choice.kind === 'move') actions.pickMove(choice.move)
     else if (choice.kind === 'item') useAndStartOver(choice.item, choice.target)
+    else if (choice.kind === 'talent') talentAndStartOver(choice.talent)
     else if (choice.kind === 'wait') actions.wait()
     else if (choice.kind === 'open') moveTo(openedOn(at, choice.submenu, subFor))
   }
@@ -87,6 +91,13 @@ export const useActionPopup = (battle: Battle, unit: BattleUnit | undefined, act
     actions.useItem(item, target)
     setHeld(null)
     // The item line is gone from under the cursor, so its range tint goes too.
+    actions.previewMove(null, null)
+  }
+
+  /** Uses the talent on herself, then puts the cursor back at the start (the menu stays up while she can still walk). */
+  const talentAndStartOver = (talent: FaeTalentId) => {
+    actions.useTalent(talent)
+    setHeld(null)
     actions.previewMove(null, null)
   }
 

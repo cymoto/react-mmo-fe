@@ -8,6 +8,7 @@
 import type { EffectId, EffectPlan } from '../../../battle/scenes/sceneEffects'
 import { DODGE_OVERSHOOT, EFFECTS } from '../../../config/effects'
 import { past, type Point, type Spots } from './effectSpots'
+import { SLIP_AWAY_EFFECT } from '../../../uniqueHeroes/combat/talents/talentEffects'
 
 /** One sprite to play: which sheet, where, when and how. */
 export interface SpritePlay {
@@ -46,8 +47,17 @@ export const playsFor = (plan: EffectPlan, spots: Spots, time: number): SpritePl
     const main = mainPlay(plan, spots, spot, target.dodged, at)
     if (main) plays.push({ ...main, key: `main-${i}` })
     if (plan.burst && !target.dodged) plays.push(onSpot(`burst-${i}`, plan.burst, spot, at(plan.arriveMs), at(plan.burstMs)))
+    if (target.slippedAway) plays.push(slipAwaySparkle(`sparkle-${i}`, spot, at(plan.arriveMs), time))
   })
   return plays
+}
+
+/**
+ * Vairess's Fae trick turned a lethal hit into a dodge: its shimmer sparkles on her as the hit arrives
+ * (see uniqueHeroes/combat/talents/talentEffects.ts).
+ */
+const slipAwaySparkle = (key: string, spot: Point, delayMs: number, time: number): SpritePlay => {
+  return onSpot(key, SLIP_AWAY_EFFECT, spot, delayMs, EFFECTS[SLIP_AWAY_EFFECT].ms * time)
 }
 
 /** The main effect for one target, moving the way the plan says. Null when nothing goes to it. */

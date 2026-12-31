@@ -70,7 +70,7 @@ const applyItemToStats = (stats: Stats, info: GearInfo): void => {
 /**
  * A hero's most HP: from their stats with their amulet's points (an amulet putting points
  * into Toughness or Strength raises it). Weapons and armor don't change HP. A unique hero's
- * is then multiplied by their config's `hpTimes` (1 for now, see uniqueGear.ts).
+ * is then multiplied by their config's `hpTimes` (1 if left out; 0.75 for Vairess, see uniqueGear.ts).
  */
 export const heroMaxHp = (adventurer: Adventurer): number => {
   return withUniqueHpTimes(adventurer, maxHp(statsWithAmulet(adventurer), adventurer.level))

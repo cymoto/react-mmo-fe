@@ -104,6 +104,12 @@ describe('Vairess’s controls (fists and Fae talents)', () => {
     expect(ids(items)).not.toContain('miracle')
   })
 
+  it('has exactly Punch, Fae talents, Item and Wait, in that order', () => {
+    const items = mainItems(vairessBattle, vairess)
+    expect(ids(items)).toEqual(['attack', 'talent', 'item', 'wait'])
+    expect(items[1].label).toBe('Fae talents ▸')
+  })
+
   it('greys Punch out once she has punched or used a talent this turn', () => {
     const talented = { ...vairess, splitTurn: { shot: false, slashed: false, stepsUsed: 0, talentUsed: true } }
     expect(mainItems(testBattle([talented, far]), talented)[0]).toMatchObject({ label: 'Punch', enabled: false })

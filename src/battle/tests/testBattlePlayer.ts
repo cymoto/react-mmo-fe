@@ -19,7 +19,8 @@ export const playBattle = (state: GameState): GameState => {
   return current
 }
 
-const playOneAdventurer = (state: GameState): GameState => {
+/** One step of the battle: the next adventurer's go (or the parry answered, or the turn ended). */
+export const playOneAdventurer = (state: GameState): GameState => {
   const quest = state.activeQuest!
   const battle = quest.battle!
   const unit = livingUnits(battle, 'party').find((u) => !u.acted)

@@ -190,3 +190,26 @@ describe('planSceneEffect: timing', () => {
     for (const plan of plans) expect(plan.endMs).toBeLessThanOrEqual(1400)
   })
 })
+
+describe('planSceneEffect: Vairess’s Fae talents', () => {
+  const vairess = hero(null)
+  const marked = (unitId: string, change: SceneResult['change']): SceneResult => ({ unitId, change, amount: 0 })
+
+  it('lands the Fairydust cloud on every enemy she dusts', () => {
+    const plan = planSceneEffect(scene('uses Fairydust', [marked('e1', 'dusted'), marked('e2', 'dusted')], 'v'), vairess, JUMP)!
+    expect(plan).toMatchObject({ effect: 'fairydust', motion: 'land' })
+    expect(plan.targets.map((target) => target.unitId)).toEqual(['e1', 'e2'])
+  })
+
+  it('plays the shield bubble, the blink pop and the shimmer on herself', () => {
+    expect(planSceneEffect(scene('uses Sparkleshield', [marked('v', 'sparkle')], 'v'), vairess, JUMP)).toMatchObject({ effect: 'sparkleshield', motion: 'self' })
+    expect(planSceneEffect(scene('uses Blink', [marked('v', 'blink')], 'v'), vairess, JUMP)).toMatchObject({ effect: 'blink', motion: 'self' })
+    expect(planSceneEffect(scene('uses Fae trick', [marked('v', 'faeTrick')], 'v'), vairess, JUMP)).toMatchObject({ effect: 'faeTrick', motion: 'self' })
+  })
+
+  it('marks a dodge her Fae trick made, so the card sparkles on her', () => {
+    const slipped: SceneResult = { unitId: 'v', change: 'dodge', amount: 0, slippedAway: true }
+    const plan = planSceneEffect(scene('attacks', [slipped], 'e1'), enemy('bandit'), JUMP)!
+    expect(plan.targets).toEqual([{ unitId: 'v', dodged: true, slippedAway: true }])
+  })
+})

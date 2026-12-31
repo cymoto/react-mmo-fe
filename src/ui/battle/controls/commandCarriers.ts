@@ -12,15 +12,17 @@ import type { Battle } from '../../../battle/battleState'
 import type { Tile } from '../../../battle/grid'
 import type { SpellId } from '../../../battle/magic/spells'
 import type { BattleUnit } from '../../../battle/units'
-import { answerParryCommand, cancelMoveCommand, castAtCommand, dashCommand, moveCommand, useItemCommand, waitCommand, walkCommand, type SendBattleAction } from './battleActions'
+import { answerParryCommand, cancelMoveCommand, castAtCommand, dashCommand, moveCommand, talentCommand, useItemCommand, waitCommand, walkCommand, type SendBattleAction } from './battleActions'
 import type { ItemId } from '../../../items/items'
-import { idle, isMenuOpen, menuUnitOf, startMoving, type Mode, type Move } from './battleModes'
+import { idle, isMenuOpen, menuUnitOf, startMoving, type Mode, type Move, type TalentMove } from './battleModes'
 import type { StepBack } from './stepBack'
 import type { ClickCommand } from './clickDecision'
 import { startTargeting } from './keyboardTargeting'
 import type { QuickTimeCards } from './useQuickTimeCards'
 import { dashLandings } from '../../../uniqueHeroes/combat/dash'
 import { sameTile } from '../../../battle/grid'
+import type { FaeTalentId } from '../../../config/faeTalents'
+import { talentAimTiles } from '../../../uniqueHeroes/combat/talents/useFaeTalent'
 
 /** Sets the mode the battle controls are in (the hook's React state setter). */
 export type SetMode = (mode: Mode) => void
@@ -56,6 +58,13 @@ export const clickCarrier = ({ battle, cards, send, setMode, inspect }: ClickDoe
     setMode({ kind: 'acting', unit: unit.id })
   }
 
+  /** Vairess uses Fairydust or Blink on the tile if it can go there (otherwise she keeps aiming), and her popup comes back up. */
+  const talentAt = (unit: BattleUnit, talent: TalentMove, tile: Tile) => {
+    if (!talentAimTiles(battle, unit, talent).some((aimable) => sameTile(aimable, tile))) return
+    send(talentCommand(unit.id, talent, tile))
+    setMode({ kind: 'acting', unit: unit.id })
+  }
+
   /** Sends the move, then shows the adventurer walking along the route. */
   const walk = (unit: BattleUnit, tile: Tile, route: Tile[]) => {
     send(walkCommand(unit.id, tile))
@@ -68,6 +77,8 @@ export const clickCarrier = ({ battle, cards, send, setMode, inspect }: ClickDoe
         return aimAt(command.unit, command.spell, command.tile)
       case 'dash':
         return dashTo(command.unit, command.tile)
+      case 'talent':
+        return talentAt(command.unit, command.talent, command.tile)
       case 'walk':
         return walk(command.unit, command.tile, command.route)
       case 'use':
@@ -99,6 +110,8 @@ export interface MenuButtons {
   pickMove: (move: Move) => void
   /** Use an item on someone straight away. The menu stays up: using an item doesn't end the unit's go. */
   useItem: (item: ItemId, target: string) => void
+  /** Vairess uses a Fae talent on herself (Sparkleshield, Fae trick) straight away. The menu stays up: she can still walk. */
+  useTalent: (talent: FaeTalentId) => void
   wait: () => void
   /** Sends the arrows pressed in the parry arrow game. */
   answerParry: (keys: string[]) => void
@@ -114,6 +127,9 @@ export const menuButtons = (battle: Battle, mode: Mode, selected: BattleUnit | u
     },
     useItem: (item, target) => {
       if (menuUnit) send(useItemCommand(menuUnit, item, target))
+    },
+    useTalent: (talent) => {
+      if (menuUnit) send(talentCommand(menuUnit, talent))
     },
     wait: () => {
       if (!menuUnit) return

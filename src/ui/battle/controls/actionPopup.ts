@@ -11,6 +11,7 @@
  *   Spell  ▸            opens a submenu of their spells; greyed out when they know none
  *   Miracle ▸           the same for miracles (neither shows for a hero with Fae talents, Vairess:
  *                       her "Fae talents" line takes their place)
+ *   Fae talents ▸       only for Vairess: her talents (see talentMenu.ts)
  *   Wait                ends their go without acting
  *
  * The arrow keys (or WASD) move a cursor through it: up and down move, right opens
@@ -30,9 +31,11 @@ import { itemMenuLine, itemSubItems } from './itemMenu'
 import { dashOf, hasFists, hasTalents, hasTwinPistols } from '../../../uniqueHeroes/combat/uniqueHeroUnit'
 import { dashTurnsToWait } from '../../../uniqueHeroes/combat/dashWait'
 import { shotsLeft } from '../../../uniqueHeroes/combat/twinPistols'
+import type { FaeTalentId } from '../../../config/faeTalents'
+import { talentMenuLines, talentSubItems } from './talentMenu'
 
-/** Which submenu a line opens: the spells, the miracles, or the items the unit carries. */
-export type Submenu = SpellSchool | 'item'
+/** Which submenu a line opens: the spells, the miracles, the items the unit carries, or Vairess's Fae talents. */
+export type Submenu = SpellSchool | 'item' | 'talent'
 
 /**
  * What picking a line does: use a move (then pick a target), open a submenu, use an item on
@@ -42,6 +45,8 @@ export type PopupChoice =
   | { kind: 'move'; move: Move }
   | { kind: 'open'; submenu: Submenu }
   | { kind: 'item'; item: ItemId; target: string }
+  /** A Fae talent Vairess uses on herself (Sparkleshield, Fae trick), straight away. */
+  | { kind: 'talent'; talent: FaeTalentId }
   | { kind: 'wait' }
   | { kind: 'none' }
 
@@ -82,6 +87,7 @@ export const mainItems = (battle: Battle, unit: BattleUnit): MenuItem[] => {
     ...attackItems(battle, unit),
     ...dashItems(battle, unit),
     ...magicItems(unit),
+    ...talentMenuLines(unit),
     itemMenuLine(unit),
     { id: 'wait', label: 'Wait', enabled: true, choice: { kind: 'wait' } },
   ]
@@ -116,7 +122,7 @@ const dashItems = (battle: Battle, unit: BattleUnit): MenuItem[] => {
 }
 
 /** When a waiting skill is back, in words: "ready next turn" for 1, "ready in 2 turns" for more. */
-const readyText = (turns: number): string => {
+export const readyText = (turns: number): string => {
   return turns === 1 ? 'ready next turn' : `ready in ${turns} turns`
 }
 
@@ -152,6 +158,7 @@ const spellsOf = (unit: BattleUnit, school: SpellSchool) => {
  */
 export const subItems = (battle: Battle, unit: BattleUnit, submenu: Submenu): MenuItem[] => {
   if (submenu === 'item') return itemSubItems(battle, unit)
+  if (submenu === 'talent') return talentSubItems(battle, unit)
   return spellsOf(unit, submenu).map((spell) => ({
     id: spell,
     label: spellButtonLabel(spell),

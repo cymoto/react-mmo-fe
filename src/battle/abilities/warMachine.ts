@@ -23,6 +23,7 @@ import { addLog, afterHurt, findUnit, livingFighters, replaceUnit, type Battle }
 import { magicDamageFrom, rollDamage } from '../attacks/combat'
 import { distance } from '../grid'
 import { withDamageTaken } from '../hitPoints'
+import { lineForHit } from '../../uniqueHeroes/combat/talents/faeStatuses'
 import { withChangesScene } from '../scenes/scenes'
 import { strike } from '../attacks/strike'
 import type { BattleUnit } from '../units'
@@ -85,7 +86,7 @@ const flamethrower = (battle: Battle, machine: BattleUnit, dice: SeededDice, hal
 const burn = (battle: Battle, machine: BattleUnit, target: BattleUnit, dice: SeededDice, halved: boolean): Battle => {
   const damage = flameDamage(machine, target, dice, halved)
   const hurt = withDamageTaken(target, damage)
-  const logged = addLog(replaceUnit(battle, hurt), `The flame burns ${target.name} for ${damage}.`)
+  const logged = addLog(replaceUnit(battle, hurt), lineForHit(target, damage, `The flame burns ${target.name} for ${damage}.`))
   return afterHurt(logged, hurt)
 }
 

@@ -11,6 +11,7 @@
  *   can't go past the spell's range. The board shows the 3 x 3 square (or the ice) it would hit.
  * - Lightning Bolt: the arrows pick one of the four ways to shoot.
  * - Noelani's Dash: the cursor starts on her, and the arrows hop it to the nearest tile she could land on that way.
+ * - Vairess's Fairydust and Blink: a ground cursor like Fireball's, starting on her, out to the talent's reach.
  */
 import { findUnit, livingUnits, type Battle } from '../../../battle/battleState'
 import { distance, isInside, sameTile, tileKey, type BattleMap, type Tile } from '../../../battle/grid'
@@ -20,7 +21,8 @@ import { isAimed, SPELLS } from '../../../battle/magic/spells'
 import { walkRangeLeft } from '../../../battle/board/walkRange'
 import type { BattleUnit } from '../../../battle/units'
 import { stepToward, type Direction } from '../../shared/keyboard/keys'
-import { isSpellMove, type Mode, type Move } from './battleModes'
+import { isSpellMove, isTalentMove, type Mode, type Move } from './battleModes'
+import { BLINK_RANGE, FAIRYDUST_RANGE } from '../../../config/faeTalents'
 import { targetIds } from './battleTargets'
 import { dashLandings } from '../../../uniqueHeroes/combat/dash'
 import { dashOf } from '../../../uniqueHeroes/combat/uniqueHeroUnit'
@@ -75,6 +77,7 @@ export const walkCursorStep = (tip: Tile, direction: Direction, reachable: Reach
 /** How a move is aimed with the keyboard: at a unit, with a ground cursor, by picking a way, or (Dash) hopping between landing tiles. */
 const aimStyle = (move: Move): 'unit' | 'ground' | 'line' | 'dash' => {
   if (move === 'dash') return 'dash'
+  if (isTalentMove(move)) return 'ground'
   if (!isSpellMove(move) || !isAimed(move)) return 'unit'
   return SPELLS[move].targets === 'line' ? 'line' : 'ground'
 }
@@ -103,8 +106,14 @@ export const hoverAfterDirection = (battle: Battle, mode: Mode, unit: BattleUnit
   const style = aimStyle(mode.move)
   if (style === 'line') return lineAimTile(unit.tile, direction)
   if (style === 'dash') return dashCursorStep(battle, unit, mode.hover ?? unit.tile, direction)
+  if (style === 'ground' && isTalentMove(mode.move)) return groundCursorStep(mode.hover ?? unit.tile, direction, unit.tile, talentReach(mode.move), battle.map)
   if (style === 'ground' && isSpellMove(mode.move)) return groundCursorStep(mode.hover ?? unit.tile, direction, unit.tile, SPELLS[mode.move].range, battle.map)
   return cycledTargetTile(targetOrder(battle, unit, targetIds(battle, mode, unit)), mode.hover, direction) ?? null
+}
+
+/** How far from her the ground cursor goes for an aimed Fae talent: Fairydust's range, or Blink's. */
+const talentReach = (talent: 'fairydust' | 'blink'): number => {
+  return talent === 'fairydust' ? FAIRYDUST_RANGE : BLINK_RANGE
 }
 
 /**

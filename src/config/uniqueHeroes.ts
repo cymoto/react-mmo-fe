@@ -156,7 +156,9 @@ const UNIQUE_HERO_DATA = {
     look: { gender: 'female', skin: 'pale', hair: 'long', hairColor: 'pink' },
     // n: high damage melee, low HP and low toughness.
     stats: { strength: 3, intelligence: 3, agility: 7, wisdom: 3, faith: 3, toughness: 1 },
-    hpTimes: 1,
+    // n: 16 HP to start (Noelani has 22). The usual formula gives her 21 at level 1, and
+    // 21 x 0.75 = 15.75, rounded to 16. Dial this up or down to make her sturdier or frailer.
+    hpTimes: 0.75,
     outfitName: 'Gossamer wings',
     fists: { name: 'Fae gauntlets', attackBonus: 6, attackStat: 'agility', lungeTiles: 3 },
     flies: true,

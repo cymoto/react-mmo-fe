@@ -11,6 +11,7 @@ import { poisoned } from '../statusEffects/poison'
 import { isStructure } from '../board/structures'
 import { slowed } from '../statusEffects/slow'
 import { withDamageTaken, withHealing } from '../hitPoints'
+import { lineForHit } from '../../uniqueHeroes/combat/talents/faeStatuses'
 import type { BattleUnit } from '../units'
 import { withFallen } from './abilities'
 
@@ -36,7 +37,7 @@ const splash = (battle: Battle, attacker: BattleUnit, target: BattleUnit, damage
   let result = battle
   for (const unit of nextToTarget) {
     const taken = blockDamage(unit, splashDamage)
-    result = addLog(replaceUnit(result, withDamageTaken(unit, taken)), `${attacker.name}'s boulder also hits ${unit.name} for ${taken}.`)
+    result = addLog(replaceUnit(result, withDamageTaken(unit, taken)), lineForHit(unit, taken, `${attacker.name}'s boulder also hits ${unit.name} for ${taken}.`))
   }
   return nextToTarget.length > 0 ? withFallen(battle, result) : battle
 }

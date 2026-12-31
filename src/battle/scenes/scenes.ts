@@ -15,6 +15,7 @@
 import { determinationTurnsOf } from '../statusEffects/determination'
 import { isForest, isLake, isWall, type BattleMap, type Tile } from '../grid'
 import type { BattleUnit } from '../units'
+import { hasFaeTrick } from '../../uniqueHeroes/combat/talents/faeStatuses'
 
 /** The kind of ground under a fight, which picks the scene's background. */
 export type Terrain = 'plains' | 'mountain' | 'lake' | 'forest' | 'deck'
@@ -22,9 +23,15 @@ export type Terrain = 'plains' | 'mountain' | 'lake' | 'forest' | 'deck'
 /** What happened to one unit in a scene. `amount` is the HP (or MP) it lost or gained; 0 for a dodge or a shield. */
 export interface SceneResult {
   unitId: string
-  /** 'mp' is MP lost; 'mpUp' and 'divinityUp' are MP and Divinity given back (a mana potion, holy water). */
-  change: 'hit' | 'dodge' | 'heal' | 'shield' | 'haste' | 'determination' | 'mp' | 'mpUp' | 'divinityUp'
+  /**
+   * 'mp' is MP lost; 'mpUp' and 'divinityUp' are MP and Divinity given back (a mana potion, holy water).
+   * Vairess's Fae talents (see src/uniqueHeroes/combat/talents/): 'dusted' (Fairydust on an enemy),
+   * 'sparkle' (her Sparkleshield), 'faeTrick' (her Fae trick readied) and 'blink' (she blinked).
+   */
+  change: 'hit' | 'dodge' | 'heal' | 'shield' | 'haste' | 'determination' | 'mp' | 'mpUp' | 'divinityUp' | 'dusted' | 'sparkle' | 'faeTrick' | 'blink'
   amount: number
+  /** True on a dodge that was Vairess's Fae trick saving her from a lethal hit: the card adds a sparkle. Left out otherwise. */
+  slippedAway?: boolean
 }
 
 export interface FightScene {
@@ -108,6 +115,7 @@ const changedUnits = (before: SceneRecord, after: SceneRecord, notCompared: Set<
 /** What changed for one unit, or null if nothing the scene shows. */
 const changeOf = (before: BattleUnit, after: BattleUnit): SceneResult | null => {
   const id = after.id
+  if (wasSavedByFaeTrick(before, after)) return { unitId: id, change: 'dodge', amount: 0, slippedAway: true }
   if (after.hp < before.hp) return { unitId: id, change: 'hit', amount: before.hp - after.hp }
   if (after.hp > before.hp) return { unitId: id, change: 'heal', amount: after.hp - before.hp }
   if (after.mp < before.mp) return { unitId: id, change: 'mp', amount: before.mp - after.mp }
@@ -115,6 +123,15 @@ const changeOf = (before: BattleUnit, after: BattleUnit): SceneResult | null => 
   if (after.hasteTurns > before.hasteTurns) return { unitId: id, change: 'haste', amount: 0 }
   if (determinationTurnsOf(after) > determinationTurnsOf(before)) return { unitId: id, change: 'determination', amount: 0 }
   return null
+}
+
+/**
+ * True when Vairess's Fae trick turned a lethal hit into a dodge during this scene (a spell, a blast,
+ * poison...): it was up before and is gone after, with no HP lost. (It only ever ends that way inside
+ * a scene; running out happens at the start of a turn, outside any scene.) A strike says so itself.
+ */
+const wasSavedByFaeTrick = (before: BattleUnit, after: BattleUnit): boolean => {
+  return hasFaeTrick(before) && !hasFaeTrick(after) && after.hp === before.hp
 }
 
 /** The record with one more scene added (and the oldest dropped once there are too many). */

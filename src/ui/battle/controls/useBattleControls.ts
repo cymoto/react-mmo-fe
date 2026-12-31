@@ -64,6 +64,7 @@ import type { Reachable } from '../../../battle/board/paths'
 import type { BattleUnit } from '../../../battle/units'
 import type { EquippedGear } from '../../../gear/gear'
 import type { ItemId } from '../../../items/items'
+import type { FaeTalentId } from '../../../config/faeTalents'
 import type { Game } from '../../useGame'
 import { ownedAction, type BattleOwner } from '../battleOwner'
 import { endTurnCommand, type SendBattleAction } from './battleActions'
@@ -130,6 +131,8 @@ export interface BattleControls extends Omit<QuickTimeCards, 'cardUp' | 'startCa
   pickMove: (move: Move) => void
   /** Use one of the adventurer's items on someone (from the popup's Item submenu). */
   useItem: (item: ItemId, target: string) => void
+  /** Vairess uses a Fae talent on herself (from the popup's Fae talents submenu). */
+  useTalent: (talent: FaeTalentId) => void
   wait: () => void
   /** Go back one step: from targeting to the menu, from the menu to before the move, or let go. */
   back: () => void
@@ -169,7 +172,7 @@ export const useBattleControls = (game: Game, owner: BattleOwner, battle: Battle
   const range = shownRange(battle, mode, selected)
   const buttons = menuButtons(battle, mode, selected, send, setMode)
   const previewMove = (move: Move | null, item: ItemPreview | null = null) => setMode(previewing(mode, move, item))
-  const popup = useActionPopup(battle, selected, { pickMove: buttons.pickMove, useItem: buttons.useItem, wait: buttons.wait, previewMove })
+  const popup = useActionPopup(battle, selected, { pickMove: buttons.pickMove, useItem: buttons.useItem, useTalent: buttons.useTalent, wait: buttons.wait, previewMove })
   const pointer = pointerHandlers({ mode, selected, reachable, cursor, setMode })
 
   return {

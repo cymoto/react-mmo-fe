@@ -222,6 +222,21 @@ export interface BattleUnit {
    * and her menu ("Fae talents" in place of Spell and Miracle) read it. Left out for everyone else and in older saves: none.
    */
   talents?: FaeTalentId[]
+  /**
+   * Her Fae talents' cooldowns: how many more of her turns until each one can be used again (set to the
+   * talent's `cooldownTurns` when she uses it, one less at the start of each of your turns; see
+   * src/uniqueHeroes/combat/talents/talentWaits.ts). A talent left out is ready. Left out (and in older saves): all ready.
+   */
+  talentWaits?: Partial<Record<FaeTalentId, number>>
+  /**
+   * How many more of your turns this unit is covered in Vairess's Fairydust: each of its attacks and
+   * spells has an extra chance to miss (see src/uniqueHeroes/combat/talents/faeStatuses.ts). 0 or left out: not dusted.
+   */
+  dustedTurns?: number
+  /** How many more of your turns Vairess's Sparkleshield halves all the damage she takes. 0 or left out: none. */
+  sparkleTurns?: number
+  /** How many more of your turns Vairess's Fae trick turns the first hit that would kill her into a dodge. 0 or left out: none. */
+  faeTrickTurns?: number
 }
 
 /** What the default captain (or Noelani, see src/uniqueHeroes/combat/) has used so far this turn (see splitTurn above). */

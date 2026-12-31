@@ -26,13 +26,29 @@ import { nextArrowPath, type Reachable } from '../../../battle/board/paths'
 import { isAimed, type SpellId } from '../../../battle/magic/spells'
 import type { BattleUnit } from '../../../battle/units'
 import type { ItemId } from '../../../items/items'
+import type { FaeTalentId } from '../../../config/faeTalents'
 
 /**
  * "attack" for a normal attack, "pistol" for the default captain's pistol shot (his Shoot, apart from
  * his sword's Attack; see battle/boarding/captainTurn.ts) or one of Noelani's twin pistols' shots,
- * "dash" for Noelani's Dash (it's aimed at a tile, see uniqueHeroes/combat/dash.ts), or the id of a spell.
+ * "dash" for Noelani's Dash (it's aimed at a tile, see uniqueHeroes/combat/dash.ts), one of Vairess's
+ * aimed Fae talents (a TalentMove: Fairydust or Blink, aimed at a tile), or the id of a spell.
  */
-export type Move = 'attack' | 'pistol' | 'dash' | SpellId
+export type Move = 'attack' | 'pistol' | 'dash' | TalentMove | SpellId
+
+/**
+ * Vairess's Fae talents that are aimed at a tile (see uniqueHeroes/combat/talents/): Fairydust's
+ * square and Blink's landing. Her other talents (Sparkleshield, Fae trick) are used straight from the menu.
+ */
+export type TalentMove = Extract<FaeTalentId, 'fairydust' | 'blink'>
+
+/** The aimed talents, as a list to check a move against. */
+const TALENT_MOVES: readonly Move[] = ['fairydust', 'blink'] satisfies TalentMove[]
+
+/** True for one of Vairess's aimed Fae talents (Fairydust, Blink). */
+export const isTalentMove = (move: Move): move is TalentMove => {
+  return TALENT_MOVES.includes(move)
+}
 
 /** An Item line of the popup the cursor is on: which item, and who it would go on (a unit id). */
 export interface ItemPreview {
@@ -98,9 +114,14 @@ export const aimedSpellOf = (mode: Mode): SpellId | null => {
   return mode.kind === 'targeting' && isSpellMove(mode.move) && isAimed(mode.move) ? mode.move : null
 }
 
-/** True for a move that is a spell or miracle (not a normal attack, the pistol or Dash). */
+/** True for a move that is a spell or miracle (not a normal attack, the pistol, Dash or a Fae talent). */
 export const isSpellMove = (move: Move): move is SpellId => {
-  return move !== 'attack' && move !== 'pistol' && move !== 'dash'
+  return move !== 'attack' && move !== 'pistol' && move !== 'dash' && !isTalentMove(move)
+}
+
+/** The Fae talent Vairess is aiming right now (Fairydust or Blink), or null. */
+export const aimedTalentOf = (mode: Mode): TalentMove | null => {
+  return mode.kind === 'targeting' && isTalentMove(mode.move) ? mode.move : null
 }
 
 /** True while Noelani is picking where to Dash (see uniqueHeroes/combat/dash.ts). */

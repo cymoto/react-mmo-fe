@@ -12,7 +12,8 @@ import { isAimed, SPELLS, type SpellId } from '../../battle/magic/spells'
 import { supplyCost } from '../../battle/party/supplies'
 import type { BattleUnit } from '../../battle/units'
 import { RESOURCE_LABELS } from '../../map/resources'
-import { isSpellMove, type Mode, type Move } from './controls/battleModes'
+import { isSpellMove, isTalentMove, type Mode, type Move } from './controls/battleModes'
+import { FAE_TALENTS } from '../../config/faeTalents'
 
 /** The parts of the controls the status line looks at. */
 export interface StatusInput {
@@ -37,6 +38,12 @@ export const statusLine = (battle: Battle, controls: StatusInput): string => {
   if (mode.kind === 'targeting' && selected && isSpellMove(mode.move) && isAimed(mode.move)) {
     return `${selected.name}: click an orange tile to aim ${SPELLS[mode.move].name}. Red shows what it will hit.`
   }
+  if (mode.kind === 'targeting' && selected && mode.move === 'fairydust') {
+    return `${selected.name}: click an orange tile to scatter ${FAE_TALENTS.fairydust.name} there. Red shows the square it covers.`
+  }
+  if (mode.kind === 'targeting' && selected && mode.move === 'blink') {
+    return `${selected.name}: click an orange tile to ${FAE_TALENTS.blink.name.toLowerCase()} there (through anything, not onto a lake).`
+  }
   if (mode.kind === 'targeting' && selected && mode.move === 'dash') {
     return `${selected.name}: click an orange tile to dash there (straight, through enemies, over lakes).`
   }
@@ -51,6 +58,7 @@ const targetingVerb = (move: Move): string => {
   if (move === 'attack') return 'attack'
   if (move === 'pistol') return 'shoot'
   if (move === 'dash') return 'dash to'
+  if (isTalentMove(move)) return `use ${FAE_TALENTS[move].name} on`
   return `cast ${SPELLS[move].name} on`
 }
 
@@ -73,8 +81,18 @@ export const resultText = (result: SceneResult): string => {
       return 'Haste'
     case 'determination':
       return 'Determination'
+    // Vairess's Fae talents (see uniqueHeroes/combat/talents/).
+    case 'dusted':
+      return 'Dusted'
+    case 'sparkle':
+      return FAE_TALENTS.sparkleshield.name
+    case 'faeTrick':
+      return FAE_TALENTS.faeTrick.name
+    case 'blink':
+      return FAE_TALENTS.blink.name
     default:
-      return 'Dodged'
+      // A dodge, or (with a sparkle) her Fae trick saving her from a lethal hit.
+      return result.slippedAway ? 'Slipped away!' : 'Dodged'
   }
 }
 
@@ -93,8 +111,8 @@ export const unitTitle = (unit: BattleUnit): string => {
 
 /** "Needs 1 arrows" when the party's supplies don't cover the move (shown when hovering its greyed-out button), else undefined. */
 export const supplyShortNote = (battle: Battle, unit: BattleUnit, move: Move): string | undefined => {
-  // Dash uses no supplies.
-  const cost = move === 'dash' ? null : supplyCost(unit, move)
+  // Dash and the Fae talents use no supplies.
+  const cost = move === 'dash' || isTalentMove(move) ? null : supplyCost(unit, move)
   if (!cost || battle.supplies[cost.kind] >= cost.amount) return undefined
   return `Needs ${cost.amount} ${RESOURCE_LABELS[cost.kind].toLowerCase()}`
 }

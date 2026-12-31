@@ -22,7 +22,7 @@ import { needsAimingGame, shotActionFor, type PendingShot } from '../minigames/a
 import { castActionFor, needsCastingGame, type PendingCast } from '../minigames/spell/castCard'
 import { needsStrikeGame, strikeActionFor, type PendingStrike } from '../minigames/strike/strikeCard'
 import type { SendBattleAction } from './battleActions'
-import type { Move } from './battleModes'
+import { isTalentMove, type Move } from './battleModes'
 
 export interface QuickTimeCards {
   /** The spell waiting on the casting game (the casting card is up), or null. */
@@ -62,6 +62,8 @@ export const useQuickTimeCards = (battle: Battle, send: SendBattleAction): Quick
 
   /** A spell starts the casting game, a ranged attack the aiming game, a melee attack the strike game. */
   const startCardFor = (unit: BattleUnit, move: Move, target: BattleUnit) => {
+    // Vairess's Fae talents have no quick-time game (and are aimed at a tile, not at a unit).
+    if (isTalentMove(move)) return false
     if (needsCastingGame(move)) setCasting({ unit: unit.id, spell: move, target: target.id })
     else if (needsAimingGame(unit, move)) setShot(pendingShot(unit, move, target))
     else if (needsStrikeGame(unit, move)) setStrike({ unit: unit.id, target: target.id })

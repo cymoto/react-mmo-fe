@@ -71,6 +71,20 @@ export interface DashAction extends BattleTarget {
   player: string
 }
 
+/**
+ * Battle: Vairess uses one of her Fae talents (see src/uniqueHeroes/combat/talents/useFaeTalent.ts).
+ * Fairydust and Blink are aimed at a tile (`target`); Sparkleshield and Fae trick go on herself (no target).
+ */
+export interface UseFaeTalentAction extends BattleTarget {
+  type: 'useFaeTalent'
+  unit: string
+  /** The talent's id, like "fairydust" (see src/config/faeTalents.ts). */
+  talent: string
+  /** The tile for Fairydust (the centre of its 3x3 square) or Blink (where she lands). */
+  target?: Tile
+  player: string
+}
+
 /** Battle: cast a spell or miracle on a target in range. */
 export interface CastSpellAction extends BattleTarget {
   type: 'castSpell'

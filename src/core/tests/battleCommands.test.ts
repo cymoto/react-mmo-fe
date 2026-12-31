@@ -47,6 +47,17 @@ describe('battleCommandOf for the default captain’s pistol', () => {
 })
 
 describe('battleCommandOf for Noelani’s Dash', () => {
+  it('turns useFaeTalent into a command (someone without talents, or an unknown talent, changes nothing)', () => {
+    const { battle } = createPlaygroundBattle(
+      { map: 'ambush', troops: { ...noTroops(), rifleman: 1 }, enemies: ['bandit'], garrisonLevel: 1, challengeRating: 1 },
+      3,
+    )
+    const talent = battleCommandOf({ type: 'useFaeTalent', unit: 'troop-rifleman-1', talent: 'sparkleshield', player: LOCAL_PLAYER })
+    expect(talent!(battle, new SeededDice(1))).toBe(battle)
+    const unknown = battleCommandOf({ type: 'useFaeTalent', unit: 'troop-rifleman-1', talent: 'toString', player: LOCAL_PLAYER })
+    expect(unknown!(battle, new SeededDice(1))).toBe(battle)
+  })
+
   it('turns dash into a command (someone without Dash changes nothing)', () => {
     const { battle } = createPlaygroundBattle(
       { map: 'ambush', troops: { ...noTroops(), rifleman: 1 }, enemies: ['bandit'], garrisonLevel: 1, challengeRating: 1 },

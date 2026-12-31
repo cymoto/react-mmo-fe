@@ -3,7 +3,9 @@ import { SeededDice } from '../../../core/random'
 import { strike } from '../../attacks/strike'
 import { runEnemyPhase } from '../../turns/enemyPhase'
 import { answerParry, attackUnit, castSpell, castSpellAt } from '../../turns/playerTurn'
-import { castAction, isSelfOnly, SCENES_KEPT, terrainAt } from '../scenes'
+import { castAction, isSelfOnly, SCENES_KEPT, terrainAt, withChangesScene } from '../scenes'
+import { withDamageTaken } from '../../hitPoints'
+import { replaceUnit } from '../../battleState'
 import { makeTestBattle } from '../../tests/testBattle'
 import { makeTestUnit } from '../../tests/testUnit'
 
@@ -109,5 +111,15 @@ describe('isSelfOnly', () => {
 describe('castAction', () => {
   it('is "casts" and the spell’s name, which the effects read back to pick an animation', () => {
     expect(castAction('Fireball')).toBe('casts Fireball')
+  })
+})
+
+describe('Vairess’s Fae trick in any scene', () => {
+  it('shows a hit her Fae trick turned into a dodge (a spell, a blast, poison) as a dodge that slipped away', () => {
+    const vairess = makeTestUnit({ id: 'v', name: 'Vairess', tile: { x: 0, y: 1 }, hp: 3, faeTrickTurns: 4 })
+    const before = makeTestBattle([vairess, skeleton])
+    const after = replaceUnit(before, withDamageTaken(vairess, 10))
+    const scened = withChangesScene(before, after, 'e1', 'blows up')
+    expect(scened.scenes.at(-1)!.results).toEqual([{ unitId: 'v', change: 'dodge', amount: 0, slippedAway: true }])
   })
 })

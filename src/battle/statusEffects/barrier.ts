@@ -11,15 +11,20 @@
  */
 import { BARRIER_BLOCK, BARRIER_TURNS } from '../../config/miracles'
 import type { BattleUnit } from '../units'
+import { sparkleDamage } from '../../uniqueHeroes/combat/talents/faeStatuses'
 
 /** True while the unit's Barrier is up. */
 export const hasBarrier = (unit: BattleUnit): boolean => {
   return unit.barrierTurns > 0
 }
 
-/** The damage the unit really takes from a hit of `damage`, after its Barrier (if any). */
+/**
+ * The damage the unit really takes from a hit of `damage`, after its Barrier (if any), and then
+ * Vairess's Sparkleshield (if up: halved, at least 1; see uniqueHeroes/combat/talents/faeStatuses.ts).
+ */
 export const blockDamage = (unit: BattleUnit, damage: number): number => {
-  return hasBarrier(unit) ? Math.max(0, damage - BARRIER_BLOCK) : damage
+  const afterBarrier = hasBarrier(unit) ? Math.max(0, damage - BARRIER_BLOCK) : damage
+  return sparkleDamage(unit, afterBarrier)
 }
 
 /** The unit with a fresh Barrier, good for BARRIER_TURNS turns. */

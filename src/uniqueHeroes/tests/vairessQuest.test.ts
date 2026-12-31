@@ -5,7 +5,9 @@
 import { describe, expect, it } from 'vitest'
 import { LOCAL_PLAYER, type Action } from '../../core/actions'
 import { applyAction } from '../../core/applyAction'
-import { playBattle } from '../../battle/tests/testBattlePlayer'
+import { playOneAdventurer } from '../../battle/tests/testBattlePlayer'
+import { findUnit } from '../../battle/battleState'
+import { canUseTalent } from '../combat/talents/useFaeTalent'
 import type { GameState } from '../../core/gameState'
 import { findAdventurer } from '../../heroes/adventurers'
 import { rosterSlotsUsed } from '../../heroes/inn'
@@ -15,6 +17,36 @@ import { readyGame } from '../quests/tests/testUniqueQuest'
 import { isRecruited } from '../uniqueHeroes'
 
 const send = (state: GameState, action: Record<string, unknown>): GameState => applyAction(state, { ...action, player: LOCAL_PLAYER } as Action)
+
+/**
+ * Plays a battle like the simple test player, but Vairess plays it safe, as a player would with a
+ * frail fairy who must not fall: on her go she raises her Fae trick or Sparkleshield when one is ready,
+ * then waits where she is. The others fight.
+ */
+const playBattle = (state: GameState): GameState => {
+  let current = state
+  for (let guard = 0; guard < 400 && current.activeQuest?.battle?.result === 'fighting'; guard++) {
+    current = herGoNext(current) ? playItSafe(current) : playOneAdventurer(current)
+  }
+  return current
+}
+
+/** True when the next to act is Vairess (and no parry is waiting to be answered). */
+const herGoNext = (state: GameState): boolean => {
+  const battle = state.activeQuest!.battle!
+  const next = battle.units.find((unit) => unit.side === 'party' && unit.hp > 0 && !unit.acted)
+  return !battle.parry && next?.id === 'vairess'
+}
+
+/** Her careful go: a protective talent if one is ready, then Wait. */
+const playItSafe = (state: GameState): GameState => {
+  const quest = state.activeQuest!
+  const her = findUnit(quest.battle!, 'vairess')!
+  const talent = (['faeTrick', 'sparkleshield'] as const).find((one) => canUseTalent(quest.battle!, her, one))
+  const shielded = talent ? send(state, { type: 'useFaeTalent', quest: quest.id, unit: her.id, talent }) : state
+  const stillHerGo = shielded.activeQuest?.battle?.result === 'fighting' && !findUnit(shielded.activeQuest.battle, 'vairess')!.acted
+  return stillHerGo ? send(shielded, { type: 'waitUnit', quest: quest.id, unit: her.id }) : shielded
+}
 
 /** Goes on from the scene she's at (with a choice at a scene with choices), or plays out the battle and presses Continue. */
 const step = (state: GameState, choice?: number): GameState => {
