@@ -365,7 +365,8 @@ To **add another unique hero's pictures** later: a new file in `scripts/sprites/
 (copy `noelani.mjs`) and `scripts/portraits/<id>.mjs` (copy that `noelani.mjs`: an `id` and the
 `sheet` to make it from), then run `node scripts/draw-sprite-sheets.mjs`. It draws
 `sprites/unique/<id>.png`, then makes `portraits/<id>.png` from it, draws both templates, and lists
-the new sheet in `layout.json` under `unique`.
+the new sheet in `layout.json` under `unique`. The hero's numbers and quests are data too (an entry in `src/config/uniqueHeroes.ts` and a quest
+file in `src/uniqueHeroes/quests/data/`): see "Add a whole new unique hero" in `src/uniqueHeroes/quests/README.md`.
 
 ---
 

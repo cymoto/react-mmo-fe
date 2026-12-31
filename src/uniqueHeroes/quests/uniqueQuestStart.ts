@@ -9,7 +9,6 @@
  */
 import type { StartUniqueQuestAction } from '../../core/actions'
 import type { GameState } from '../../core/gameState'
-import { UNIQUE_HEROES } from '../../config/uniqueHeroes'
 import { findAdventurer } from '../../heroes/adventurers'
 import type { ActiveQuest } from '../../quests/activeQuest'
 import type { QuestOffer } from '../../quests/questBoard'
@@ -17,7 +16,7 @@ import { isValidParty, partyWithYou, questAtTheGate } from '../../quests/questSt
 import { takeSuppliesForQuest } from '../../quests/questSupplies'
 import type { ComposedEvent } from '../../quests/story/types'
 import { newUniqueAdventurer, progressOf } from '../uniqueHeroes'
-import { UNIQUE_QUESTS } from './questBook'
+import { questChainIds, UNIQUE_QUESTS } from './questBook'
 import { enterScene } from './questScenes'
 import type { UniqueQuest } from './questTypes'
 
@@ -35,7 +34,7 @@ export const NO_EVENT: ComposedEvent = { piece: '', group: '', location: '', tit
  */
 export const startUniqueQuest = (state: GameState, action: StartUniqueQuestAction, book: Record<string, UniqueQuest> = UNIQUE_QUESTS): GameState => {
   const story = Object.hasOwn(book, action.quest) ? book[action.quest] : undefined
-  if (state.activeQuest || !story || !isNextInChain(state, story) || !isPickable(state, action.party)) return state
+  if (state.activeQuest || !story || !isNextInChain(state, story, book) || !isPickable(state, action.party)) return state
   const hero = progressOf(state, story.heroId).hero ?? newUniqueAdventurer(story.heroId)
   // She can't already be on the roster (that would be twice): only after she's joined, and then her quests are done.
   if (findAdventurer(state.adventurers, hero.id)) return state
@@ -48,9 +47,9 @@ export const startUniqueQuest = (state: GameState, action: StartUniqueQuestActio
 }
 
 /** True when this is the hero's next quest: they haven't joined, and it's the next one on their chain. */
-const isNextInChain = (state: GameState, story: UniqueQuest): boolean => {
+const isNextInChain = (state: GameState, story: UniqueQuest, book: Record<string, UniqueQuest>): boolean => {
   const progress = progressOf(state, story.heroId)
-  return !progress.recruited && UNIQUE_HEROES[story.heroId].questChain[progress.questsDone] === story.id
+  return !progress.recruited && questChainIds(story.heroId, book)[progress.questsDone] === story.id
 }
 
 /** Nobody picked (the hero goes anyway), or a valid party (see isValidParty in quests/questStart.ts). */

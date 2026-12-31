@@ -27,10 +27,11 @@ export type SceneId = string
 export type PortraitSide = 'left' | 'right'
 
 /**
- * Who says a line. Two speakers are built in:
+ * Who says a line. These can always speak:
  * - 'narrator': no name and no portrait, just the words,
- * - 'you': your own character, with their name and round portrait.
- * Anyone else is a key in the quest's `cast`, like 'noelani' or 'jack'.
+ * - 'you': your own character, with their name and round portrait,
+ * - any unique hero, by their id in src/config/uniqueHeroes.ts, like 'noelani' (their name and portrait come from there).
+ * Anyone else is a key in the quest's `cast`, like 'jack'.
  */
 export type SpeakerId = string
 
@@ -123,12 +124,18 @@ export interface BattleScene {
 
 export type Scene = DialogueScene | EventScene | BattleScene
 
-/** One quest of a unique hero's chain (see questChain in src/config/uniqueHeroes.ts). */
-export interface UniqueQuest {
-  /** Its id, as questChain lists it, like "noelani-1". */
-  id: string
+/**
+ * One quest of a unique hero's chain, as written in its own file in data/ (see README.md).
+ * The file's name is the quest's id, so the file holds everything but the id.
+ */
+export interface UniqueQuestData {
   /** The unique hero whose quest it is. They go along, and you control them in its battles. */
   heroId: UniqueHeroId
+  /**
+   * Where it comes in the hero's chain: 1 for their first quest, 2 for the next, and so on.
+   * The hero offers them one at a time in this order, and joins you after the last one.
+   */
+  step: number
   /** Its name on the board and at the top of the quest, like "the blue-haired gunslinger". */
   name: string
   /** A line or two for the board, saying what it's about. */
@@ -141,11 +148,16 @@ export interface UniqueQuest {
   challengeRating: number
   /** The quest's own dice seed: the same seed gives the same battle maps every time it's played. */
   seed: number
-  /** Everyone who talks, besides the narrator and you, by the key their lines use. */
-  cast: Record<SpeakerId, CastMember>
+  /** Everyone else who talks (besides the narrator, you and the unique heroes), by the key their lines use. Left out: nobody else. */
+  cast?: Record<SpeakerId, CastMember>
   /** The first scene. */
   start: SceneId
   scenes: Record<SceneId, Scene>
+}
+
+/** A quest with its id (its file's name, like "noelani-1"), the way the rules and screens use it. */
+export interface UniqueQuest extends UniqueQuestData {
+  id: string
 }
 
 /** A unique hero's quest under way (ActiveQuest.unique). Plain data, so it saves with the game. */

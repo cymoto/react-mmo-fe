@@ -14,7 +14,7 @@ import { newAdventurer } from '../../../heroes/adventurers'
 import { DEFAULT_HERO_LOOK } from '../../../heroes/heroLook'
 import { startingCharacterStats } from '../../../heroes/playerCharacter'
 import { effectLines } from '../../../uniqueHeroes/quests/choiceEffects'
-import { uniqueQuestById } from '../../../uniqueHeroes/quests/questBook'
+import { questChainOf, UNIQUE_QUESTS } from '../../../uniqueHeroes/quests/questBook'
 import type { BattleScene, EventScene, Scene, SceneChoice, SceneId, UniqueQuest } from '../../../uniqueHeroes/quests/questTypes'
 import { twinPistolsAttack, uniqueGearLines, type UniqueGearLine } from '../../../uniqueHeroes/uniqueGear'
 import { newUniqueAdventurer } from '../../../uniqueHeroes/uniqueHeroes'
@@ -30,9 +30,14 @@ export interface DialoguePreviewStep {
   notes: string[]
 }
 
-/** Every quest of the unique hero's chain, in order (ids the quest book doesn't have are left out). */
-export const questsOfHero = (heroId: UniqueHeroId): UniqueQuest[] => {
-  return UNIQUE_HEROES[heroId].questChain.map(uniqueQuestById).filter((quest): quest is UniqueQuest => quest !== undefined)
+/** Every quest of the unique hero's chain, in step order, straight from the quest files (a new file shows up here by itself). */
+export const questsOfHero = (heroId: UniqueHeroId, book: Record<string, UniqueQuest> = UNIQUE_QUESTS): UniqueQuest[] => {
+  return questChainOf(heroId, book)
+}
+
+/** A quest as the quest picker lists it: its step and name, like "1. the blue-haired gunslinger (noelani-1)". */
+export const questPickerLabel = (quest: UniqueQuest): string => {
+  return `${quest.step}. ${quest.name} (${quest.id})`
 }
 
 /** Every scene's id in the quest, its start scene first, for the scene picker. */

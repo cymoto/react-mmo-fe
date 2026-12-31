@@ -55,7 +55,7 @@ const HomecomingText = ({ result }: { result: QuestResult }) => {
       {result.recruitedHero && (
         <>
           {' '}
-          <strong data-testid="quest-result-recruited">{result.recruitedHero}</strong> joins you! Find her in the Barracks; she takes no roster slot.
+          <strong data-testid="quest-result-recruited">{result.recruitedHero}</strong> joins you! Find {result.recruitedHero} in the Barracks (no roster slot needed).
         </>
       )}
       {result.unlockedTown && (

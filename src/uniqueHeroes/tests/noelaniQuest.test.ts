@@ -10,8 +10,7 @@ import type { GameState } from '../../core/gameState'
 import { findAdventurer } from '../../heroes/adventurers'
 import { isRosterFull, rosterSlotsUsed } from '../../heroes/inn'
 import { bram, mira, rook } from '../../quests/tests/testQuest'
-import { uniqueQuestsOnOffer } from '../quests/questBook'
-import { NOELANI_QUEST_1 } from '../quests/noelaniQuests'
+import { UNIQUE_QUESTS, uniqueQuestsOnOffer } from '../quests/questBook'
 import { readyGame } from '../quests/tests/testUniqueQuest'
 import { isRecruited } from '../uniqueHeroes'
 
@@ -26,7 +25,7 @@ const step = (state: GameState, choice?: number): GameState => {
 
 describe('Noelani’s first quest', () => {
   it('is on the board from the start', () => {
-    expect(uniqueQuestsOnOffer(readyGame())).toEqual([NOELANI_QUEST_1])
+    expect(uniqueQuestsOnOffer(readyGame())).toEqual([UNIQUE_QUESTS['noelani-1']])
   })
 
   it('plays through to the end, and she joins for free, taking no roster slot', () => {

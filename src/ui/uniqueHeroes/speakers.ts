@@ -4,7 +4,7 @@
  * uniqueHeroes/quests/questTypes.ts for who can speak).
  */
 import { dialoguePortraitUrl } from '../art/portraits'
-import { UNIQUE_HEROES, type UniqueHeroId } from '../../config/uniqueHeroes'
+import { UNIQUE_HERO_IDS, UNIQUE_HEROES, type UniqueHeroId } from '../../config/uniqueHeroes'
 import type { GameState } from '../../core/gameState'
 import { findAdventurer, type Adventurer } from '../../heroes/adventurers'
 import { playerHero } from '../../heroes/playerCharacter'
@@ -38,11 +38,19 @@ export const speakerOf = (line: DialogueLine, story: UniqueQuest, state: GameSta
   const side = line.side ?? 'left'
   if (line.speaker === 'narrator') return { name: null, portrait: null, side }
   if (line.speaker === 'you') return yourself(state, side)
-  const member = Object.hasOwn(story.cast, line.speaker) ? story.cast[line.speaker] : undefined
-  // An unknown speaker (a typo the content test would catch) just shows their key as a name.
+  const cast = story.cast ?? {}
+  const member = Object.hasOwn(cast, line.speaker) ? cast[line.speaker] : undefined
+  // Any unique hero can speak by their id, with or without a cast entry.
+  if (!member && isUniqueHeroSpeaker(line.speaker)) return uniqueHeroSpeaker(line.speaker, state, side)
+  // An unknown speaker (a typo the data check would catch) just shows their key as a name.
   if (!member) return { name: line.speaker, portrait: null, side }
   if ('uniqueHero' in member) return uniqueHeroSpeaker(member.uniqueHero, state, side)
   return { name: member.name, portrait: member.portrait ? { kind: 'picture', src: member.portrait, hero: null } : null, side }
+}
+
+/** True when a speaker's key is a unique hero's id, like 'noelani'. */
+const isUniqueHeroSpeaker = (speaker: string): speaker is UniqueHeroId => {
+  return (UNIQUE_HERO_IDS as string[]).includes(speaker)
 }
 
 /** Your own character: their name and round portrait (or just "You" before there's a character). */

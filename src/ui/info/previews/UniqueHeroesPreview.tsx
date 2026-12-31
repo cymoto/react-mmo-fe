@@ -1,10 +1,11 @@
 /**
  * The Previews page's Unique heroes section (admins only): a look at one unique hero (picked at
- * the top; only Noelani for now) the way the game shows her, all on one page:
+ * the top: every hero in src/config/uniqueHeroes.ts) the way the game shows her, all on one page:
  * - her battle sprite playing every animation row, her round portrait, and her dialogue portrait
  *   standing on the left and on the right (mirrored there, as in a story scene),
  * - her stats, her gear at every level with its upgrade price, and her abilities in plain words,
- * - a playable dialogue preview: pick any scene of her quests and it plays in the real dialogue box.
+ * - a playable dialogue preview: pick any quest of her chain (every file in uniqueHeroes/quests/data/)
+ *   and any scene of it, and it plays in the real dialogue box.
  *   Picking a choice follows the story to the next scene; a battle or an event shows as a one-line
  *   card with Continue (a battle goes on as if it was won). Restart goes back to the picked scene.
  *
@@ -33,6 +34,7 @@ import {
   previewSampleState,
   previewScene,
   previewSceneIds,
+  questPickerLabel,
   questsOfHero,
   sceneCardLine,
   startPreview,
@@ -208,15 +210,13 @@ const DialoguePreview = ({ heroId }: { heroId: UniqueHeroId }) => {
       <h4>Dialogue preview</h4>
       <p className="shop-detail">Speaks as a sample character of your own. Nothing here changes your game.</p>
       <div className="button-row">
-        {quests.length > 1 && (
-          <select aria-label="Quest" value={questIndex} onChange={(event) => pickQuest(Number(event.target.value))}>
-            {quests.map((quest, index) => (
-              <option key={quest.id} value={index}>
-                {quest.name}
-              </option>
-            ))}
-          </select>
-        )}
+        <select aria-label="Quest" value={questIndex} onChange={(event) => pickQuest(Number(event.target.value))}>
+          {quests.map((quest, index) => (
+            <option key={quest.id} value={index}>
+              {questPickerLabel(quest)}
+            </option>
+          ))}
+        </select>
         <select aria-label="Scene" value={startId} onChange={(event) => playFrom(story, event.target.value)}>
           {previewSceneIds(story).map((id) => (
             <option key={id} value={id}>

@@ -1,6 +1,7 @@
 /**
- * Noelani's quests (see questTypes.ts for the shapes, and README.md for how to write one).
- * n asked for one quest for now; questChain in src/config/uniqueHeroes.ts lists them in order.
+ * Noelani's first quest (step 1 of her chain). This file's name, noelani-1, is the quest's id.
+ * See ../README.md for how to write one, and ../questTypes.ts for every field.
+ * Any .ts file in this folder is picked up by itself (see ../questBook.ts): nothing else to change.
  *
  * The story (a first draft, every word of it a guess): Noelani is a gunslinger hunting the
  * Rattlesnake Gang, who robbed the caravans on the canyon road. Your party meets her at the
@@ -8,11 +9,11 @@
  * climb round through the canyon (fewer bandits, but the climb hurts). Then their leader,
  * Sable Jack, either gives up or fights it out. Win, and Noelani joins you.
  */
-import type { UniqueQuest } from './questTypes'
+import type { UniqueQuestData } from '../questTypes'
 
-export const NOELANI_QUEST_1: UniqueQuest = {
-  id: 'noelani-1',
+const quest: UniqueQuestData = {
   heroId: 'noelani',
+  step: 1,
   name: 'the blue-haired gunslinger',
   blurb: 'A gunslinger with long blue hair is hunting the Rattlesnake Gang. Ride with her and see it through.',
   place: 'the canyon road',
@@ -20,8 +21,8 @@ export const NOELANI_QUEST_1: UniqueQuest = {
   reward: { copper: 400, experience: 60 },
   challengeRating: 1,
   seed: 0x0e1a,
+  // Noelani, the narrator and you can always speak; anyone else is listed here.
   cast: {
-    noelani: { uniqueHero: 'noelani' },
     innkeeper: { name: 'The innkeeper', portrait: null },
     jack: { name: 'Sable Jack', portrait: null },
   },
@@ -127,3 +128,5 @@ export const NOELANI_QUEST_1: UniqueQuest = {
     },
   },
 }
+
+export default quest

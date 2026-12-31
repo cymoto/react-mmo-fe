@@ -19,6 +19,7 @@ import type { UniqueQuest } from '../questTypes'
 export const TEST_QUEST: UniqueQuest = {
   id: 'noelani-1',
   heroId: 'noelani',
+  step: 1,
   name: 'the test trail',
   blurb: 'A test.',
   place: 'Testford',
