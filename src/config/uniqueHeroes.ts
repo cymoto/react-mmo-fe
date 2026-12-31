@@ -208,6 +208,10 @@ const UNIQUE_HERO_DATA = {
     name: 'Penelope',
     looks: 'A girl with spiky red hair in a black and white maid dress with apron and headband, carrying a huge spiked club about twice her height on her shoulder (n).',
     look: { gender: 'female', skin: 'pale', hair: 'spiky', hairColor: 'red' },
+    // Her club is about twice her height (n), too big for a hero frame, so in battle she has a sheet
+    // with 176-pixel frames (scripts/sprites/unique/penelope-battle.mjs). "smash" is her windup smash;
+    // the sheet also has a "bodyguard" row (club planted, arm out) and a "cast" row.
+    battleSheet: { id: 'penelope-battle', attackRow: 'smash' },
     // Tanky (n's "all good" on the plan): Toughness 7, Strength 8, Agility 2, the rest 3.
     stats: { strength: 8, intelligence: 3, agility: 2, wisdom: 3, faith: 3, toughness: 7 },
     hpTimes: 1,
