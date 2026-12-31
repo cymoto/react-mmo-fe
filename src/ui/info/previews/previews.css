@@ -7,13 +7,22 @@
  * - .book is as wide as the open book. While closed it slides a quarter of its width left, so
  *   the cover (which sits over the right half) is in the middle.
  * - .book-spread is the open book: the leather back board with two parchment pages on it.
- *   It hides while the book is closed.
+ *   It hides while the book is closed. Its left half is cut off (clip-path) until the cover has
+ *   landed there, so nothing of the left page shows early while the cover is still swinging.
  * - .book-cover is the front board. It turns round its left edge (the spine) by -180 degrees, so
  *   it swings over to the left like a real cover. `perspective` on .book makes that look 3D:
  *   the near edge grows as it comes toward you. Its front and back are two faces with
- *   backface-visibility: hidden, so you see the title on one side and the inside board on the other.
- *   Once open it drops behind the spread (z-index), so the left page's words show on top.
- * - .book-leaf is a blank page that turns over once each time you turn a page.
+ *   backface-visibility: hidden, so you see the title on one side and, on the inside, a copy of
+ *   the first spread's left page. So the left page arrives with the cover. Once the cover has
+ *   landed it drops behind the spread (z-index) and the real left page takes its place, looking
+ *   just the same. Closing does it the other way round: the cover comes on top at once, the
+ *   spread's left half is cut off under it, and the cover carries the left page back over.
+ * - .book-leaf is the page that turns over each time you turn a page: the old page on its front,
+ *   the new page on its back. .book-under keeps the old page on the side it lands on in view
+ *   until the leaf covers it. Both go away when the leaf lands.
+ *
+ * Order front to back (z-index, all inside .book): leaf 4, old page under it 3, closed cover 3
+ * (a leaf never turns while the book is closed), spread 1, open cover 0.
  */
 
 .previews-page { display: flex; flex-direction: column; }
@@ -56,11 +65,21 @@
   background: linear-gradient(90deg, #4a2815, #6b3a1e 48%, #3a1f10 50%, #6b3a1e 52%, #4a2815);
   border-radius: 10px;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
-  /* Hidden while closed. When the book closes, it waits until the cover is shut before hiding. */
+  /*
+   * Hidden while closed. When the book closes, it waits until the cover is shut before hiding.
+   * The left half is cut off at once on closing (clip-path 0s), since the cover lifts the left
+   * page away with it. The -60px edges leave room for the shadow.
+   */
   visibility: hidden;
-  transition: visibility 0s var(--cover-swing);
+  clip-path: inset(-60px -60px -60px 50%);
+  transition: visibility 0s var(--cover-swing), clip-path 0s;
 }
-.book-open .book-spread { visibility: visible; transition: none; }
+/* Opening: show the right page at once (the cover lifts off it), and the left half only once the cover lands. */
+.book-open .book-spread {
+  visibility: visible;
+  clip-path: inset(-60px);
+  transition: clip-path 0s var(--cover-swing);
+}
 
 /* The two pages, side by side. */
 .book-spread-pages { flex: 1; display: grid; grid-template-columns: 1fr 1fr; }
@@ -80,8 +99,8 @@
   font-size: 17px;
   line-height: 1.55;
 }
-.book-page:first-child { background: linear-gradient(90deg, #efe0bd 82%, #d6c094); border-radius: 4px 0 0 4px; }
-.book-page:last-child { background: linear-gradient(270deg, #efe0bd 82%, #d6c094); border-radius: 0 4px 4px 0; }
+.book-page-left { background: linear-gradient(90deg, #efe0bd 82%, #d6c094); border-radius: 4px 0 0 4px; }
+.book-page-right { background: linear-gradient(270deg, #efe0bd 82%, #d6c094); border-radius: 0 4px 4px 0; }
 .book-page-text p { margin: 0 0 14px; }
 /* A big first letter on each story page, like an old book. */
 .book-page-text > p:first-child::first-letter { float: left; font-size: 2.6em; line-height: 0.9; padding: 4px 6px 0 0; color: #7a2e12; }
@@ -119,8 +138,19 @@
   background: radial-gradient(ellipse at 40% 35%, #7a4424, #4a2613 75%);
   box-shadow: inset 8px 0 12px rgba(0, 0, 0, 0.5), 0 18px 40px rgba(0, 0, 0, 0.7);
 }
-/* The back face is turned round already, so it faces you once the cover has swung open. */
-.book-cover-back { transform: rotateY(180deg); background: #3a1f10; }
+/*
+ * The inside of the cover: turned round already, so it faces you once the cover has swung open,
+ * lying exactly over the spread's left half. It looks like that half: the left half of the
+ * spread's leather, and the left page 14px in from the edges (none on the spine side).
+ */
+.book-cover-back {
+  display: flex;
+  padding: 14px 0 14px 14px;
+  transform: rotateY(180deg);
+  background: linear-gradient(90deg, #4a2815, #6b3a1e 96%, #3a1f10);
+  border-radius: 10px 0 0 10px;
+}
+.book-cover-back > .book-page { flex: 1; }
 .book-cover-frame {
   flex: 1;
   display: flex;
@@ -135,34 +165,55 @@
 .book-title { margin: 0 20px; color: #e9c46a; font-family: Georgia, serif; font-size: clamp(22px, 3.6vw, 38px); letter-spacing: 0.04em; text-shadow: 0 2px 0 #2a1408; }
 .book-subtitle { margin: 0 30px; color: #d8b56a; font-family: Georgia, serif; font-style: italic; font-size: 15px; }
 
-/* The blank leaf that turns over on each page turn. It sits over one page and turns on the spine. */
-.book-leaf {
+/*
+ * The leaf that turns over on each page turn, and the old page under the side it lands on. Both
+ * sit exactly over one page of the spread (14px in from the book's edges, up to the spine).
+ */
+.book-leaf,
+.book-under {
   position: absolute;
   top: 14px;
   bottom: 14px;
   width: calc(50% - 14px);
-  z-index: 2;
-  background: #e8d6ae;
-  box-shadow: 0 0 12px rgba(0, 0, 0, 0.3);
+  display: flex;
   pointer-events: none;
+}
+.book-under { z-index: 3; }
+.book-under-left { left: 14px; }
+.book-under-right { left: 50%; }
+.book-under > .book-page { flex: 1; }
+.book-leaf {
+  z-index: 4;
+  /* Its two faces turn with it in 3D, so the back face can be hidden while it faces away. */
+  transform-style: preserve-3d;
   animation-duration: var(--leaf-turn);
   animation-timing-function: ease-in-out;
-  /* Keep the last frame (gone) once the turn is over. */
+  /* Keep the last frame (landed) until React takes the leaf away when the animation ends. */
   animation-fill-mode: forwards;
 }
+.book-leaf-face-front,
+.book-leaf-face-back {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  backface-visibility: hidden;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.3);
+}
+.book-leaf-face-front > .book-page,
+.book-leaf-face-back > .book-page { flex: 1; }
+/* The back face is turned round already, so it reads the right way once the leaf has landed. */
+.book-leaf-face-back { transform: rotateY(180deg); }
 /* Next: the right page lifts and lands on the left. */
 .book-leaf-next { left: 50%; transform-origin: left center; animation-name: book-leaf-next; }
 /* Back: the left page lifts and lands on the right. */
 .book-leaf-back { right: 50%; transform-origin: right center; animation-name: book-leaf-back; }
 @keyframes book-leaf-next {
-  from { transform: rotateY(0deg); opacity: 1; }
-  90% { opacity: 1; }
-  to { transform: rotateY(-180deg); opacity: 0; }
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(-180deg); }
 }
 @keyframes book-leaf-back {
-  from { transform: rotateY(0deg); opacity: 1; }
-  90% { opacity: 1; }
-  to { transform: rotateY(180deg); opacity: 0; }
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(180deg); }
 }
 
 /* A name written in the book: a ruled line with ink-coloured "handwriting" on it. */
@@ -216,10 +267,14 @@
 @media (prefers-reduced-motion: reduce) {
   .book,
   .book-open { transition: none; }
+  /* Both pages show at once on opening; on closing the spread hides once the cover has faded in. */
+  .book-spread { transition: visibility 0s 0.4s, clip-path 0s; }
+  .book-open .book-spread { transition: none; }
   /* Closing: show the cover at once and fade it in. Opening: fade it out, then hide it so it can't be clicked. */
   .book-cover { transform: none; opacity: 1; transition: opacity 0.4s, visibility 0s; }
   .book-open .book-cover { transform: none; opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
-  .book-leaf { display: none; }
+  .book-leaf,
+  .book-under { display: none; }
   .book-open .book-spread-pages { animation: book-fade-in 0.4s; }
 }
 @keyframes book-fade-in {

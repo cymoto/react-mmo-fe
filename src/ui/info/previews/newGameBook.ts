@@ -46,6 +46,38 @@ export const pageForBookKey = (page: number, key: string): number | null => {
   return null
 }
 
+/** Which way a page turns: on through the book, or back toward the cover. */
+export type TurnWay = 'next' | 'back'
+
+/** A side of the open book. */
+export type BookSide = 'left' | 'right'
+
+/**
+ * Which way a leaf turns going from one page to another, or null when no leaf turns: staying
+ * put, or opening or closing the book (the cover swings then instead of a leaf).
+ */
+export const leafTurnBetween = (from: number, to: number): TurnWay | null => {
+  const bothOpen = from !== BOOK_COVER_PAGE && to !== BOOK_COVER_PAGE
+  if (!bothOpen || from === to) return null
+  return to > from ? 'next' : 'back'
+}
+
+/** The side a turning leaf lifts off: the right page going on, the left page going back. */
+export const liftingSide = (way: TurnWay): BookSide => {
+  return way === 'next' ? 'right' : 'left'
+}
+
+/** The side a turning leaf lands on, across the spine from where it lifted. */
+export const landingSide = (way: TurnWay): BookSide => {
+  return way === 'next' ? 'left' : 'right'
+}
+
+/** The number printed at the foot of one side of an open spread: two pages a spread, 1 on the first left page. */
+export const bookPageNumber = (page: number, side: BookSide): number => {
+  const pagesBefore = (page - 1) * 2
+  return side === 'left' ? pagesBefore + 1 : pagesBefore + 2
+}
+
 /** The names without spaces at the ends, cut to the game's own limits (the character maker's and the kingdom's). */
 export const trimmedBookNames = (names: BookNames): BookNames => {
   return {

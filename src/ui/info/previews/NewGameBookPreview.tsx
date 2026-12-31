@@ -15,23 +15,34 @@ import { classNames } from '../../shared/classNames'
 import {
   BOOK_COVER_PAGE,
   beginLine,
+  bookPageNumber,
   canBegin,
   isNamesPage,
+  landingSide,
   lastBookPage,
+  leafTurnBetween,
+  liftingSide,
   nextBookPage,
   pageForBookKey,
   previousBookPage,
   type BookNames,
+  type BookSide,
+  type TurnWay,
 } from './newGameBook'
 
 /**
- * A page turn that is playing: which way, and a number that changes every turn. The number is
- * the turning leaf's React `key`, so each turn draws a fresh leaf and its CSS animation plays again.
+ * A page turn that is playing: which way, the page it turns from, and a number that changes every
+ * turn. The number is the turning leaf's React `key`, so each turn draws a fresh leaf and its CSS
+ * animation plays again.
  */
 interface PageTurn {
-  way: 'next' | 'back'
+  way: TurnWay
+  from: number
   id: number
 }
+
+/** The first open spread: the one under the cover, whose left page is printed on the cover's inside. */
+const FIRST_SPREAD = nextBookPage(BOOK_COVER_PAGE)
 
 export const NewGameBookPreview = () => {
   // Screen state only (useState): the open page, the names written so far, the leaf turning, and Begin's line.
@@ -43,10 +54,15 @@ export const NewGameBookPreview = () => {
   /** Opens the given page. Turning between two open spreads plays a leaf; the cover plays its own swing. */
   const turnTo = (target: number) => {
     if (target === page) return
-    const bothOpen = page !== BOOK_COVER_PAGE && target !== BOOK_COVER_PAGE
-    if (bothOpen) setTurn({ way: target > page ? 'next' : 'back', id: (turn?.id ?? 0) + 1 })
+    const way = leafTurnBetween(page, target)
+    setTurn(way ? { way, from: page, id: (turn?.id ?? 0) + 1 } : null)
     setPage(target)
     setBegun(null)
+  }
+
+  /** Called when a leaf has landed: drops it, unless a newer turn has already replaced it. */
+  const finishTurn = (id: number) => {
+    setTurn((current) => (current?.id === id ? null : current))
   }
 
   // Arrow keys turn pages, except while typing in a name box, where they move the cursor.
@@ -66,18 +82,18 @@ export const NewGameBookPreview = () => {
 
   const isOpen = page !== BOOK_COVER_PAGE
   // While the book is closed (or closing), the first spread waits under the cover.
-  const shownSpread = Math.max(page, 1)
+  const shownSpread = Math.max(page, FIRST_SPREAD)
   return (
     <div className="book-stage" tabIndex={0} onKeyDown={onKeyDown} aria-label="New game book. Arrow keys turn the pages." data-testid="new-game-book">
       <div className={classNames('book', isOpen && 'book-open')}>
         <div className="book-spread" aria-hidden={!isOpen}>
           {/* Keyed by the spread shown, so with reduce motion on each new spread fades in (see previews.css). */}
           <div className="book-spread-pages" key={shownSpread}>
-            {isNamesPage(page) ? <NamesSpread names={names} onChange={setNames} onBegin={begin} /> : <StorySpreadPages spreadIndex={shownSpread - 1} />}
+            {isNamesPage(shownSpread) ? <NamesSpread names={names} onChange={setNames} onBegin={begin} /> : <StorySpreadPages page={shownSpread} />}
           </div>
         </div>
-        <BookCover />
-        {turn && <div key={turn.id} className={`book-leaf book-leaf-${turn.way}`} aria-hidden="true" />}
+        <BookCover names={names} />
+        {turn && <TurningLeaf key={turn.id} turn={turn} to={page} names={names} onLanded={() => finishTurn(turn.id)} />}
       </div>
       <BookControls page={page} onTurn={turnTo} />
       {begun && (
@@ -89,44 +105,85 @@ export const NewGameBookPreview = () => {
   )
 }
 
-/** The leather cover: the title on the front, the plain inside board on the back. It swings open to the left. */
-const BookCover = () => {
+/**
+ * The leather cover: the title on the front, and on the back (the inside) the first spread's left
+ * page. It swings open to the left, so that page arrives with the cover, as in a real book.
+ * `inert` keeps the copy of the page out of reach of clicks and the Tab key.
+ */
+const BookCover = ({ names }: { names: BookNames }) => {
   return (
-    <div className="book-cover" aria-hidden="true">
+    <div className="book-cover" aria-hidden="true" inert>
       <div className="book-cover-front">
         <div className="book-cover-frame">
           <h3 className="book-title">{NEW_GAME_BOOK_TITLE}</h3>
           <p className="book-subtitle">{NEW_GAME_BOOK_SUBTITLE}</p>
         </div>
       </div>
-      <div className="book-cover-back" />
+      <div className="book-cover-back">
+        <PagePicture page={FIRST_SPREAD} side="left" names={names} />
+      </div>
     </div>
   )
 }
 
-/** One open spread of the story: two parchment pages of paragraphs, with page numbers at the foot. */
-const StorySpreadPages = ({ spreadIndex }: { spreadIndex: number }) => {
-  const spread = NEW_GAME_BOOK_STORY[spreadIndex]
+/**
+ * One page turn, drawn over the new spread (which is already in place underneath):
+ * - the old page on the side the leaf lands on stays in view until the leaf covers it, and
+ * - the leaf itself has the old page on its front and the new page on its back, so it lifts the
+ *   old page off one side and lays the new one down on the other.
+ * When the leaf's animation ends both go away, and the new spread beneath looks just the same.
+ */
+const TurningLeaf = ({ turn, to, names, onLanded }: { turn: PageTurn; to: number; names: BookNames; onLanded: () => void }) => {
+  const lands = landingSide(turn.way)
   return (
     <>
-      <BookPage number={spreadIndex * 2 + 1}>
-        {spread.left.map((text) => (
-          <p key={text}>{text}</p>
-        ))}
-      </BookPage>
-      <BookPage number={spreadIndex * 2 + 2}>
-        {spread.right.map((text) => (
-          <p key={text}>{text}</p>
-        ))}
-      </BookPage>
+      <div className={`book-under book-under-${lands}`} aria-hidden="true" inert>
+        <PagePicture page={turn.from} side={lands} names={names} />
+      </div>
+      <div className={`book-leaf book-leaf-${turn.way}`} aria-hidden="true" inert onAnimationEnd={(event) => event.target === event.currentTarget && onLanded()}>
+        <div className="book-leaf-face-front">
+          <PagePicture page={turn.from} side={liftingSide(turn.way)} names={names} />
+        </div>
+        <div className="book-leaf-face-back">
+          <PagePicture page={to} side={lands} names={names} />
+        </div>
+      </div>
     </>
   )
 }
 
-/** One parchment page with its page number. */
-const BookPage = ({ number, children }: { number: number; children: ReactNode }) => {
+/** A copy of one side of an open spread, for the cover's inside and the turning leaf. You can't type in it. */
+const PagePicture = ({ page, side, names }: { page: number; side: BookSide; names: BookNames }) => {
+  if (!isNamesPage(page)) return <StoryPage page={page} side={side} />
+  return side === 'left' ? <CharacterNamePage names={names} /> : <KingdomNamePage names={names} />
+}
+
+/** One open spread of the story: two parchment pages of paragraphs, with page numbers at the foot. */
+const StorySpreadPages = ({ page }: { page: number }) => {
   return (
-    <div className="book-page">
+    <>
+      <StoryPage page={page} side="left" />
+      <StoryPage page={page} side="right" />
+    </>
+  )
+}
+
+/** One side of a story spread: its paragraphs from the config. */
+const StoryPage = ({ page, side }: { page: number; side: BookSide }) => {
+  const spread = NEW_GAME_BOOK_STORY[page - 1]
+  return (
+    <BookPage number={bookPageNumber(page, side)} side={side}>
+      {spread[side].map((text) => (
+        <p key={text}>{text}</p>
+      ))}
+    </BookPage>
+  )
+}
+
+/** One parchment page with its page number. The side picks which edge darkens toward the spine. */
+const BookPage = ({ number, side, children }: { number: number; side: BookSide; children: ReactNode }) => {
+  return (
+    <div className={`book-page book-page-${side}`}>
       <div className="book-page-text">{children}</div>
       <span className="book-page-number">{number}</span>
     </div>
@@ -135,46 +192,72 @@ const BookPage = ({ number, children }: { number: number; children: ReactNode })
 
 /** The last spread: write your name on the left page and your kingdom's on the right, then Begin. */
 const NamesSpread = ({ names, onChange, onBegin }: { names: BookNames; onChange: (names: BookNames) => void; onBegin: (event: FormEvent) => void }) => {
-  const lastNumber = (lastBookPage() - 1) * 2
   return (
     // display: contents in the CSS lets the form's two pages sit side by side like any spread.
     <form className="book-names" onSubmit={onBegin}>
-      <BookPage number={lastNumber + 1}>
-        <p>Here begins the chronicle of</p>
-        <HandwrittenName
-          label="Your character's name"
-          value={names.character}
-          maxLength={PLAYER_NAME_MAX_LENGTH}
-          onChange={(character) => onChange({ ...names, character })}
-        />
-        <p>who came to the empty castle when the dead began to walk.</p>
-      </BookPage>
-      <BookPage number={lastNumber + 2}>
-        <p>Keeper of the kingdom of</p>
-        <HandwrittenName
-          label="Your kingdom's name"
-          value={names.kingdom}
-          maxLength={KINGDOM_NAME_MAX}
-          onChange={(kingdom) => onChange({ ...names, kingdom })}
-        />
-        <button type="submit" className="book-begin" disabled={!canBegin(names)} data-testid="book-begin">
-          Begin
-        </button>
-      </BookPage>
+      <CharacterNamePage names={names} onChange={onChange} />
+      <KingdomNamePage names={names} onChange={onChange} />
     </form>
   )
 }
 
-/** A name box drawn as ink on a ruled line, so it reads as writing in the book. */
-const HandwrittenName = ({ label, value, maxLength, onChange }: { label: string; value: string; maxLength: number; onChange: (value: string) => void }) => {
+/** The names spread's left page, where you write your character's name. Without onChange it's only a picture of the page. */
+const CharacterNamePage = ({ names, onChange }: { names: BookNames; onChange?: (names: BookNames) => void }) => {
   return (
-    <label className="book-name">
-      <span className="book-name-label">{label}</span>
-      <input className="book-ink" value={value} maxLength={maxLength} placeholder="write here" onChange={(event) => onChange(event.target.value)} />
-    </label>
+    <BookPage number={bookPageNumber(lastBookPage(), 'left')} side="left">
+      <p>Here begins the chronicle of</p>
+      <HandwrittenName
+        label="Your character's name"
+        value={names.character}
+        maxLength={PLAYER_NAME_MAX_LENGTH}
+        onChange={onChange && ((character) => onChange({ ...names, character }))}
+      />
+      <p>who came to the empty castle when the dead began to walk.</p>
+    </BookPage>
   )
 }
 
+/** The names spread's right page: your kingdom's name and Begin. Without onChange it's only a picture of the page. */
+const KingdomNamePage = ({ names, onChange }: { names: BookNames; onChange?: (names: BookNames) => void }) => {
+  return (
+    <BookPage number={bookPageNumber(lastBookPage(), 'right')} side="right">
+      <p>Keeper of the kingdom of</p>
+      <HandwrittenName
+        label="Your kingdom's name"
+        value={names.kingdom}
+        maxLength={KINGDOM_NAME_MAX}
+        onChange={onChange && ((kingdom) => onChange({ ...names, kingdom }))}
+      />
+      {onChange ? (
+        <button type="submit" className="book-begin" disabled={!canBegin(names)} data-testid="book-begin">
+          Begin
+        </button>
+      ) : (
+        <button type="button" className="book-begin" disabled={!canBegin(names)} tabIndex={-1}>
+          Begin
+        </button>
+      )}
+    </BookPage>
+  )
+}
+
+/** A name box drawn as ink on a ruled line, so it reads as writing in the book. Without onChange it can't be typed in. */
+const HandwrittenName = ({ label, value, maxLength, onChange }: { label: string; value: string; maxLength: number; onChange?: (value: string) => void }) => {
+  return (
+    <label className="book-name">
+      <span className="book-name-label">{label}</span>
+      <input
+        className="book-ink"
+        value={value}
+        maxLength={maxLength}
+        placeholder="write here"
+        readOnly={!onChange}
+        tabIndex={onChange ? undefined : -1}
+        onChange={onChange && ((event) => onChange(event.target.value))}
+      />
+    </label>
+  )
+}
 /** Back and Next under the book. On the cover, Next reads "Open the book"; on the names spread there's no Next. */
 const BookControls = ({ page, onTurn }: { page: number; onTurn: (page: number) => void }) => {
   const onCover = page === BOOK_COVER_PAGE
