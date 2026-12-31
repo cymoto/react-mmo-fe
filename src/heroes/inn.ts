@@ -23,12 +23,12 @@ import { isPlayerHero } from './playerCharacter'
 import { SeededDice } from '../core/random'
 import { LOOK_SEED_MIX, rollRecruitList } from './recruits'
 import { statTotal } from './stats'
-import { ROSTER_SLOTS, RECRUITS_PER_REFRESH, INN_REFRESH_MS, STARTING_STAT_MIN, STARTING_STAT_MAX, COPPER_PER_STAT_POINT } from '../config/adventurers'
+import { ROSTER_SLOTS, RECRUITS_PER_REFRESH, INN_REFRESH_MS, COPPER_PER_STAT_POINT } from '../config/adventurers'
 import { canAfford, pay } from '../economy/wallet'
 import { isUniqueHero } from '../uniqueHeroes/uniqueHeroes'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
-export { ROSTER_SLOTS, RECRUITS_PER_REFRESH, INN_REFRESH_MS, STARTING_STAT_MIN, STARTING_STAT_MAX, COPPER_PER_STAT_POINT }
+export { ROSTER_SLOTS, RECRUITS_PER_REFRESH, INN_REFRESH_MS }
 
 // ---------------------------------------------------------------------------
 // Refreshing the list

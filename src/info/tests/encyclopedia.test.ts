@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BOSSES, ENEMIES } from '../../config/enemies'
-import { STORY } from '../../quests/story/library'
+import { ENEMIES } from '../../config/enemies'
 import { GEAR_IDS } from '../../gear/gear'
 import { SPELL_IDS } from '../../battle/magic/spells'
 import { infoSections } from '../encyclopedia'
@@ -27,30 +26,17 @@ describe('infoSections', () => {
     ])
   })
 
-  it('lists every boss in BOSSES and every quest scene (twins share an entry), the events in groups', () => {
-    expect(sections.find((s) => s.id === 'bosses')!.entries.map((e) => e.id)).toEqual(Object.keys(BOSSES))
-    const events = sections.find((s) => s.id === 'events')!
-    const facts = events.groups!.flatMap((group) => group.entries.map((e) => `${e.id} ${e.facts.join(' ')}`)).join('\n')
-    for (const event of STORY.events) expect(facts.includes(`event-${event.id}`) || facts.includes(`(${event.id})`), event.id).toBe(true)
-  })
-
   it('shows the quest events only to admins (they give away what every choice does)', () => {
     expect(infoSections().map((s) => s.id)).not.toContain('events')
     expect(infoSections({ isAdmin: false }).map((s) => s.id)).not.toContain('events')
     expect(infoSections({ isAdmin: true }).map((s) => s.id)).toContain('events')
   })
 
-  it('lists every garrison troop with its gear, battle numbers, price and upkeep', () => {
+  // (What each troop's entry says is checked in troopEntries.test.ts, the bosses in bossEntries.test.ts
+  // and the quest events in eventEntries.test.ts.)
+  it('lists every garrison troop', () => {
     const troops = sections.find((s) => s.id === 'troops')!
     expect(troops.entries.map((e) => e.id)).toEqual(['troop-rifleman', 'troop-guard', 'troop-mortarman', 'troop-priest', 'troop-pirate'])
-    const priest = entry('troops', 'troop-priest')
-    expect(priest.name).toBe('Priest')
-    expect(priest.facts).toContain('Wears Cleric robes and carries a Holy mace')
-    expect(priest.facts).toContain('Knows Heal, Barrier')
-    expect(priest.facts.join(' ')).toMatch(/At garrison level 1: HP \d+ · Divinity \d+ · Attack \d+ · Defense \d+ · Move \d+ · Range \d+/)
-    expect(entry('troops', 'troop-guard').facts.join(' ')).toMatch(/At garrison level 1: HP \d+ · Attack \d+ · Defense \d+ · Move \d+ · Range \d+/)
-    expect(priest.facts).toContain('Hire for 2 silver, then 5 copper a day')
-    expect(entry('troops', 'troop-guard').facts).not.toContain('Knows ')
   })
 
   it('lists the six ship kinds and the wall cannon', () => {

@@ -6,9 +6,17 @@
 import { describe, expect, it } from 'vitest'
 import { readSave, writeSave } from '../saveFormat'
 import { stringifyWithBigInts } from '../bigintJson'
-import { createNewGame, SAVE_VERSION } from '../../gameState'
+import { createNewGame, SAVE_VERSION, type GameState } from '../../gameState'
 import { makeTestAdventurer } from '../../../heroes/tests/testAdventurer'
-import { gameOnQuest } from '../../tests/gameOnQuest'
+import { LOCAL_PLAYER } from '../../actions'
+import { applyAction } from '../../applyAction'
+
+/** A game (from moment 1000) with one adventurer, a1, out on the first quest on the board. */
+const gameOnQuest = (): GameState => {
+  const game = { ...createNewGame(1000), adventurers: [makeTestAdventurer()] }
+  const ticked = applyAction(game, { type: 'tick', now: 1000, player: LOCAL_PLAYER })
+  return applyAction(ticked, { type: 'startQuest', offer: 'q1', party: ['a1'], player: LOCAL_PLAYER })
+}
 
 describe('save format', () => {
   // Every kind of game reads back exactly as it was written.

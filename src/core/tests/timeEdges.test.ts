@@ -32,14 +32,12 @@ const gameAfterAnHour = (): GameState => {
 }
 
 describe('a tick or resume at an odd time', () => {
-  it('a tick with NaN for the time changes nothing and throws nothing', () => {
+  it.each([
+    ['tick', tickAt],
+    ['resume', resumeAt],
+  ])('a %s with NaN for the time changes nothing and throws nothing', (_name, actionAt) => {
     const game = gameAfterAnHour()
-    expect(applyAction(game, tickAt(Number.NaN))).toEqual(game)
-  })
-
-  it('a resume with NaN for the time changes nothing and throws nothing', () => {
-    const game = gameAfterAnHour()
-    expect(applyAction(game, resumeAt(Number.NaN))).toEqual(game)
+    expect(applyAction(game, actionAt(Number.NaN))).toEqual(game)
   })
 
   it('a tick at the very same moment as the last one pays nothing and keeps every clock', () => {

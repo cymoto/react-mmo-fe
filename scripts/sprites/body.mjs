@@ -11,7 +11,7 @@
  *   scripts/sprites/hair.mjs), and hero armor never covers the face (hero-armor/).
  */
 import { bend, joints, material, tint, tintMat } from './frame.mjs'
-import { SKIN_TONES } from './heroLooks.mjs'
+import { EYE_COLOR, SKIN_TONES } from './heroLooks.mjs'
 
 const SKIN = material('#f1c9a5')
 const HAIR = material('#5b3a22')
@@ -69,7 +69,7 @@ const drawPerson = (canvas, pose, skin, drawHead) => {
 const troopHead = (canvas, [x, y]) => {
   canvas.ellipse(x, y, 9, 8.5, SKIN)
   canvas.polygon([[x - 9, y - 1], [x - 6, y - 8], [x + 3, y - 9], [x + 9, y - 4], [x + 6, y - 3], [x - 4, y - 3], [x - 6, y + 4]], HAIR)
-  canvas.dots([[x + 5, y + 1], [x + 5, y + 2]], '#1b1f2a')
+  canvas.dots([[x + 5, y + 1], [x + 5, y + 2]], EYE_COLOR)
 }
 
 // ---------------------------------------------------------------------------

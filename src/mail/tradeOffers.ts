@@ -23,10 +23,6 @@ import type { SeededDice } from '../core/random'
 import { RESOURCE_KINDS, type ResourceKind } from '../map/resources'
 import { rollKingdomName } from './kingdomNames'
 
-// Accepting and denying used to live in this file, and other code still
-// imports them from here, so they're passed on from trading.ts.
-export { acceptTrade, cantAcceptReason, denyTrade } from './trading'
-
 /** An amount of one resource, like 200 arrows. */
 export interface Goods {
   resource: ResourceKind

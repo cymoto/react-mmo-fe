@@ -11,6 +11,9 @@ describe('event entries', () => {
   it('lists every quest scene once: look-alike twins (same twin group) share one entry', () => {
     const scenes = new Set(STORY.events.map((each) => each.twin ?? each.id))
     expect(eventCards()).toHaveLength(scenes.size)
+    // Every event shows up: by its own entry id, or by its id in brackets on its twin's entry.
+    const shown = eventCards().map((entry) => `${entry.id} ${entry.facts.join(' ')}`).join('\n')
+    for (const each of STORY.events) expect(shown.includes(`event-${each.id}`) || shown.includes(`(${each.id})`), each.id).toBe(true)
   })
 
   it('never lists two entries with the same name', () => {

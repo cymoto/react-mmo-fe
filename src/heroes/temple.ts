@@ -25,7 +25,7 @@ import { FIRST_ATTRIBUTE_POINT_PRICE, ATTRIBUTE_POINT_PRICE_GROWTH, RESPEC_PRICE
 import { canAfford, pay } from '../economy/wallet'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
-export { FIRST_ATTRIBUTE_POINT_PRICE, ATTRIBUTE_POINT_PRICE_GROWTH, RESPEC_PRICE_PER_LEVEL }
+export { FIRST_ATTRIBUTE_POINT_PRICE, RESPEC_PRICE_PER_LEVEL }
 
 // ---------------------------------------------------------------------------
 // Prices

@@ -6,7 +6,8 @@
  */
 import { LOCAL_PLAYER } from '../../core/actions'
 import { formatMoney } from '../../economy/money'
-import { cantAcceptReason, type Goods, type TradeOffer } from '../../mail/tradeOffers'
+import type { Goods, TradeOffer } from '../../mail/tradeOffers'
+import { cantAcceptReason } from '../../mail/trading'
 import { RESOURCE_LABELS } from '../../map/resources'
 import { ResourceAmount } from '../map/ResourceIcon'
 import { ReasonNote } from '../shared/ReasonNote'

@@ -91,8 +91,6 @@ export const BOARDING_CHANCE_PER_RIFLEMAN = 0.1
 /** Boarding's chance never goes below or above these (guess). */
 export const BOARDING_MIN_CHANCE = 0.05
 export const BOARDING_MAX_CHANCE = 0.95
-/** A boarding that fails loses this share of the boarders' riflemen, rounded up (guess). */
-export const BOARDING_FAIL_LOSS = 0.5
 /**
  * What a captured ship keeps when a boarding wins (n asked for these).
  * Riflemen: at most this many of the boarders go aboard, and only if the ship had a rifleman before (n: 1).

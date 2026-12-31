@@ -31,9 +31,11 @@ describe('troop entries', () => {
     expect(troopNumbersText('rifleman', 1)).toMatch(/Range \d+$/)
   })
 
-  it('shows Divinity only for the troop that knows miracles', () => {
+  it('shows Divinity, and the miracles known, only for the troop that knows miracles', () => {
     expect(troopNumbersText('priest', 1)).toContain('Divinity')
     expect(troopNumbersText('guard', 1)).not.toContain('Divinity')
+    expect(troopEntry('priest').facts).toContain('Knows Heal, Barrier')
+    expect(troopEntry('guard').facts.some((fact) => fact.startsWith('Knows '))).toBe(false)
   })
 
   it('makes the numbers grow with the garrison level, by the level bonus', () => {

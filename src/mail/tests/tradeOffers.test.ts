@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { RESOURCE_VALUES, TRADE_FAIRNESS_MAX, TRADE_FAIRNESS_MIN, TRADE_OFFER_LIFETIME_MS, TRADE_VALUE_MAX, TRADE_VALUE_MIN } from '../../config/mail'
 import { SeededDice } from '../../core/random'
-import * as trading from '../trading'
-import { acceptTrade, cantAcceptReason, denyTrade, offerValue, rollTradeOffer } from '../tradeOffers'
+import { offerValue, rollTradeOffer } from '../tradeOffers'
 
 /** 300 offers rolled from different seeds, to check every one keeps the rules. */
 const MANY_OFFERS = Array.from({ length: 300 }, (_, i) => rollTradeOffer(new SeededDice(i), `m${i}`, 0))
@@ -46,13 +45,5 @@ describe('rolling a trade offer', () => {
 describe('what goods are worth', () => {
   it('is the amount times the value of one item', () => {
     expect(offerValue({ resource: 'arrows', amount: 10 })).toBe(10 * RESOURCE_VALUES.arrows)
-  })
-})
-
-describe('the trading functions', () => {
-  it('can still be imported from this file (they live in trading.ts)', () => {
-    expect(acceptTrade).toBe(trading.acceptTrade)
-    expect(denyTrade).toBe(trading.denyTrade)
-    expect(cantAcceptReason).toBe(trading.cantAcceptReason)
   })
 })
