@@ -132,6 +132,7 @@ describe('takeOffUnusableGear', () => {
   })
 })
 
+// (Dismissing an adventurer puts their gear back too: see src/heroes/tests/inn.test.ts.)
 describe('returnAllGear', () => {
   it('empties both slots into the stash in slot order', () => {
     const gear: EquippedGear = { weapon: 'short-sword', armor: 'padded-vest' }
@@ -139,14 +140,5 @@ describe('returnAllGear', () => {
     const after = returnAllGear(game, firstAdventurer(game))
     expect(firstAdventurer(after).gear).toEqual(noGear)
     expect(after.stash).toEqual(['dagger', 'short-sword', 'padded-vest'])
-  })
-})
-
-describe('dismissing an adventurer', () => {
-  it('puts their gear back in the stash', () => {
-    const game = gameWith([], 0, { ...noGear, weapon: 'short-sword', armor: 'padded-vest' })
-    const after = applyAction(game, { type: 'dismissAdventurer', adventurer: 'a1', player: LOCAL_PLAYER })
-    expect(after.adventurers).toEqual([])
-    expect(after.stash).toEqual(['short-sword', 'padded-vest'])
   })
 })

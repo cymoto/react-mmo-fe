@@ -18,9 +18,6 @@ import { splitTier, tieredGearId, tiersOf, withTier, type GearTierId } from './g
 import type { ArmorWeight, BaseGearId, EquipSlot, GearId, GearInfo } from './gear'
 import { statsWithAmulet } from './amulets'
 
-// These numbers live in the config files (src/config/), so they're easy to change.
-export { ARMOR_WEIGHTS }
-
 /** Every item the armory sells, by id: the weapons, then the armor (see src/config/weapons.ts and armor.ts). */
 export const GEAR = { ...WEAPONS, ...ARMOR }
 
@@ -54,11 +51,6 @@ export const gearInfo = (id: GearId): GearInfo => {
 /** The item's price in copper, as Money (a BigInt), since a high tier costs more than a number can hold. */
 export const gearPrice = (id: GearId): Money => {
   return toMoney(gearInfo(id).price)
-}
-
-/** The item's plain id, without its tier: "plate-armor@sapphire" is "plate-armor". */
-export const baseGearId = (id: GearId): BaseGearId => {
-  return (splitTier(id)?.base ?? id) as BaseGearId
 }
 
 /** The item's tier: "plate-armor@sapphire" is Sapphire, and a plain id is Copper. */

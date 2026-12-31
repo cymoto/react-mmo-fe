@@ -9,7 +9,6 @@ import {
   isEquipSlot,
   isGearId,
   itemsInTier,
-  baseGearId,
   gearTier,
   gearInTier,
   meetsNeeds,
@@ -61,8 +60,7 @@ describe('tiered gear', () => {
     expect(info.slot).toBe('weapon')
   })
 
-  it('reads the plain id and the tier back out of an id', () => {
-    expect(baseGearId('plate-armor@sapphire')).toBe('plate-armor')
+  it('reads the tier back out of an id, and builds the id of an item in a tier', () => {
     expect(gearTier('plate-armor@sapphire')).toBe('sapphire')
     expect(gearTier('plate-armor')).toBe('copper')
     expect(gearInTier('plate-armor', 'copper')).toBe('plate-armor')
@@ -72,12 +70,7 @@ describe('tiered gear', () => {
     expect(itemsInTier(['wooden-club', 'dagger'], 'copper')).toEqual(['wooden-club', 'dagger'])
     expect(itemsInTier(['wooden-club', 'dagger'], 'gold')).toEqual(['dagger@gold'])
   })
-
-  it('needs more stats for a higher tier', () => {
-    const strength5 = makeTestAdventurer({ stats: { ...makeTestAdventurer().stats, strength: 5 } })
-    expect(meetsNeeds(strength5, 'short-sword@silver')).toBe(true)
-    expect(meetsNeeds(strength5, 'short-sword@gold')).toBe(false)
-  })
+  // (A higher tier's higher needs are checked by equipping one, in armory.test.ts.)
 })
 
 describe('armor weights', () => {
@@ -99,11 +92,7 @@ describe('armor weights', () => {
     expect(armorAgilityCost('medium')).toBeGreaterThan(armorAgilityCost('light'))
     expect(armorAgilityCost('heavy')).toBeGreaterThan(armorAgilityCost('medium'))
   })
-
-  it('cloth like robes and the combat suit has no weight, so it costs no Agility', () => {
-    expect(GEAR['cleric-robes'].weight).toBeUndefined()
-    expect(GEAR['combat-suit'].weight).toBeUndefined()
-  })
+  // (Cloth like robes and the combat suit has no weight, so it costs no Agility: see wornGear.test.ts.)
 })
 
 /** Every weapon id except the one given. */

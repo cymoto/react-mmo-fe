@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { dismissAdventurer, hireRecruit, INN_REFRESH_MS, isRosterFull, RECRUITS_PER_REFRESH, ROSTER_SLOTS, recruitPrice, refreshInnIfDue, rosterSlotsUsed } from '../inn'
-import type { DismissAdventurerAction, HireRecruitAction } from '../../core/actions'
+import { INN_REFRESH_MS, isRosterFull, RECRUITS_PER_REFRESH, ROSTER_SLOTS, recruitPrice, refreshInnIfDue, rosterSlotsUsed } from '../inn'
+import { applyAction } from '../../core/applyAction'
 import { createNewGame, type GameState } from '../../core/gameState'
 import { isHeroLook } from '../heroLook'
 import { makeTestAdventurer } from './testAdventurer'
@@ -93,7 +93,8 @@ describe('hireRecruit', () => {
   const recruit = makeTestAdventurer({ id: 'a5', name: 'Wren' })
   const price = recruitPrice(recruit)
   const innWith = (extra: Partial<GameState> = {}) => ({ ...createNewGame(0), recruits: [recruit], copper: toMoney(price), ...extra })
-  const hire = (state: GameState, id = 'a5') => hireRecruit(state, testAction('hireRecruit', { recruit: id }) as HireRecruitAction)
+  // Through applyAction, so these also check the action reaches the rule.
+  const hire = (state: GameState, id = 'a5') => applyAction(state, testAction('hireRecruit', { recruit: id }))
 
   it('pays the price, moves the recruit onto the roster and off the inn’s list', () => {
     const after = hire(innWith())
@@ -125,8 +126,8 @@ describe('hireRecruit', () => {
 })
 
 describe('dismissAdventurer', () => {
-  const dismiss = (state: GameState, id = 'a1') =>
-    dismissAdventurer(state, testAction('dismissAdventurer', { adventurer: id }) as DismissAdventurerAction)
+  // Through applyAction, so these also check the action reaches the rule.
+  const dismiss = (state: GameState, id = 'a1') => applyAction(state, testAction('dismissAdventurer', { adventurer: id }))
 
   it('takes the adventurer off the roster and puts their gear back in the stash', () => {
     const game = gameWithAdventurer({ gear: { weapon: 'dagger', armor: 'leather-armor' } })

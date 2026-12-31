@@ -34,16 +34,14 @@ describe('readJwtPayload', () => {
     expect(readJwtPayload(jwtWith({ email: 'a?b>c@example.com' }))).toEqual({ email: 'a?b>c@example.com' })
   })
 
-  it('is null for a token with no dots, an empty middle part, or claims that are not JSON', () => {
-    expect(readJwtPayload('')).toBeNull()
-    expect(readJwtPayload('nodots')).toBeNull()
-    expect(readJwtPayload('header..signature')).toBeNull()
-    expect(readJwtPayload(`header.${btoa('not json')}.signature`)).toBeNull()
-  })
-
-  it('is null for something that is not a JWT', () => {
-    expect(readJwtPayload('nonsense')).toBeNull()
-    expect(readJwtPayload('a.!!!.c')).toBeNull()
+  it.each([
+    ['an empty token', ''],
+    ['a token with no dots', 'nodots'],
+    ['an empty middle part', 'header..signature'],
+    ['claims that are not JSON', `header.${btoa('not json')}.signature`],
+    ['a middle part that is not base64', 'a.!!!.c'],
+  ])('is null for %s', (_what, token) => {
+    expect(readJwtPayload(token)).toBeNull()
   })
 })
 

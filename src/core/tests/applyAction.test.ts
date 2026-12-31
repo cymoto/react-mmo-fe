@@ -3,10 +3,9 @@ import { applyAction } from '../applyAction'
 import { createNewGame, type GameState } from '../gameState'
 import { LOCAL_PLAYER, type Action } from '../actions'
 import { QUEST_BOARD_SIZE } from '../../quests/questBoard'
-import { RECRUITS_PER_REFRESH, recruitPrice } from '../../heroes/inn'
+import { RECRUITS_PER_REFRESH } from '../../heroes/inn'
 import { emptySupplies } from '../../map/resources'
-import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
-import { addMoney, moneyOf, subtractMoney, toMoney } from '../../economy/money'
+import { addMoney, moneyOf, toMoney } from '../../economy/money'
 
 const START = 1_766_282_400_000 // a fixed moment, in milliseconds
 const HOUR = 60 * 60 * 1000
@@ -22,14 +21,8 @@ const newGame = (now: number): GameState => {
 }
 
 describe('tick', () => {
-  it('keeps the leftover part of a second for the next tick', () => {
-    const game = newGame(START)
-    const first = applyAction(game, tickAt(START + 1_500))
-    const second = applyAction(first, tickAt(START + 2_000))
-    expect(first.copper).toBe(1n)
-    expect(second.copper).toBe(2n)
-  })
-
+  // (Paying 1 copper a whole second and keeping the part of a second left over is checked in
+  // src/economy/tests/timePassing.test.ts; hiring and dismissing in src/heroes/tests/inn.test.ts.)
   it('earns nothing if less than a second passed', () => {
     const game = newGame(START)
     const after = applyAction(game, tickAt(START + 999))
@@ -102,33 +95,6 @@ describe('the inn on tick and resume', () => {
     const ticked = applyAction(newGame(START), tickAt(START))
     const after = applyAction(ticked, resumeAt(ticked.recruitsRefreshAt + 5_000))
     expect(after.recruits).not.toEqual(ticked.recruits)
-  })
-})
-
-describe('hireRecruit', () => {
-  /** A game with copper to spend and its first recruits rolled. */
-  const gameAtInn = (copper: bigint) => {
-    const game = { ...newGame(START), copper }
-    return applyAction(game, tickAt(START))
-  }
-  const hire = (recruit: string) => ({ type: 'hireRecruit', recruit, player: LOCAL_PLAYER }) as const
-
-  it('moves the recruit onto the roster and takes the price', () => {
-    const game = gameAtInn(100_000n)
-    const recruit = game.recruits[0]
-    const after = applyAction(game, hire(recruit.id))
-    expect(after.adventurers).toEqual([recruit])
-    expect(after.recruits).not.toContainEqual(recruit)
-    expect(after.copper).toBe(subtractMoney(100_000n, recruitPrice(recruit)))
-  })
-  // The hires that are turned away are checked in src/heroes/tests/inn.test.ts.
-})
-
-describe('dismissAdventurer', () => {
-  it('takes the adventurer off the roster', () => {
-    const game = { ...newGame(START), adventurers: [makeTestAdventurer({ id: 'a1' }), makeTestAdventurer({ id: 'a2' })] }
-    const after = applyAction(game, { type: 'dismissAdventurer', adventurer: 'a1', player: LOCAL_PLAYER })
-    expect(after.adventurers.map((adventurer) => adventurer.id)).toEqual(['a2'])
   })
 })
 

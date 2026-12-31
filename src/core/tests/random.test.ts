@@ -33,12 +33,6 @@ describe('SeededDice', () => {
     fresh.rollBetween(1, 6)
     expect(carriedOn.rollBetween(1, 100)).toBe(fresh.rollBetween(1, 100))
   })
-
-  it('picks one item from a list', () => {
-    const dice = new SeededDice(3)
-    const picked = dice.pickFrom(['a', 'b', 'c'])
-    expect(['a', 'b', 'c']).toContain(picked)
-  })
 })
 
 // Lists picked from can be short: these check the ends never read outside the list.
