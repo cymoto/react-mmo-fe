@@ -25,6 +25,15 @@ describe('canFly', () => {
   })
 })
 
+describe('a flyer on a ship’s deck (Vairess in a boarding battle)', () => {
+  it('can’t fly over or land on a mast: on a deck the walls are masts, not mountains (guess)', () => {
+    const deck = { cols: 5, rows: 5, walls: [{ x: 1, y: 0 }], lakes: [], forests: [], deck: true }
+    const reach = findReachable(deck, { x: 0, y: 0 }, 2, () => false, true)
+    expect(reach.has('1,0')).toBe(false)
+    expect(reach.get('2,0')).toBeUndefined()
+  })
+})
+
 describe('findReachable for a flyer', () => {
   it('walkers go around the mountain and the lake', () => {
     const reach = findReachable(mountainAndLake, { x: 0, y: 0 }, 2, () => false)

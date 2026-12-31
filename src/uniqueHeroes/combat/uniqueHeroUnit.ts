@@ -3,12 +3,13 @@
  *
  * A unique hero's battle unit carries `uniqueHeroId` (like 'noelani', see BattleUnit in
  * src/battle/units.ts). Their config line (src/config/uniqueHeroes.ts) says what they can do:
- * Noelani has twin pistols and Dash. These lookups give back nothing for an ordinary unit,
+ * Noelani has twin pistols and Dash; Vairess has fists and Fae talents. These lookups give back nothing for an ordinary unit,
  * so the battle rules can ask any unit without checking first.
  *
  * Only the config and types are imported here, so any battle file can use these without a loop of imports.
  */
-import { UNIQUE_HEROES, type DashSkill, type TwinPistols, type UniqueHeroConfig } from '../../config/uniqueHeroes'
+import { UNIQUE_HEROES, type DashSkill, type FaeFists, type TwinPistols, type UniqueHeroConfig } from '../../config/uniqueHeroes'
+import type { FaeTalentId } from '../../config/faeTalents'
 import type { BattleUnit } from '../../battle/units'
 
 /** The unique hero this unit is (their config line), or undefined for an ordinary unit or an id the config doesn't know. */
@@ -29,4 +30,27 @@ export const hasTwinPistols = (unit: BattleUnit): boolean => {
 /** The Dash skill this unit has (Noelani's), or undefined for anyone without it. */
 export const dashOf = (unit: BattleUnit): DashSkill | undefined => {
   return uniqueHeroOf(unit)?.dash
+}
+
+/** The fists this unit punches with (Vairess's Fae gauntlets), or undefined for anyone without them. */
+export const fistsOf = (unit: BattleUnit): FaeFists | undefined => {
+  return uniqueHeroOf(unit)?.fists
+}
+
+/** True for a unit that fights with fists: its normal attack is a lunge and a punch (see lunge.ts). */
+export const hasFists = (unit: BattleUnit): boolean => {
+  return fistsOf(unit) !== undefined
+}
+
+/**
+ * The Fae talents this unit has (Vairess's), from its own unit (copied there from the config when the
+ * unit was made, see src/uniqueHeroes/heroUnit.ts). An empty list for anyone else and in older saves.
+ */
+export const talentsOf = (unit: BattleUnit): FaeTalentId[] => {
+  return unit.talents ?? []
+}
+
+/** True for a unit with Fae talents: its menu has "Fae talents" in place of Spell and Miracle. */
+export const hasTalents = (unit: BattleUnit): boolean => {
+  return talentsOf(unit).length > 0
 }

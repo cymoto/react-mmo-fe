@@ -16,6 +16,8 @@ import {
   sceneCardLine,
   startPreview,
 } from '../uniqueHeroPreview'
+import { NOELANI_PISTOLS, NOELANI_DASH, VAIRESS_FISTS } from '../../../../uniqueHeroes/tests/heroKits'
+import { FAE_TALENTS } from '../../../../config/faeTalents'
 
 const FIGHT: BattleScene = { kind: 'battle', foe: 'the gang', enemies: [{ kind: 'bandit' }, { kind: 'bandit', name: 'Big Bob' }], next: 'end' }
 const CLIMB: EventScene = { kind: 'event', title: 'The climb', text: ['Up we go.'], next: 'end' }
@@ -111,7 +113,8 @@ describe('the unique hero’s gear and abilities for the preview', () => {
   })
 
   it('tells the twin pistols and Dash in plain words from the config', () => {
-    const { pistols, dash } = UNIQUE_HEROES.noelani
+    const pistols = NOELANI_PISTOLS
+    const dash = NOELANI_DASH
     const [pistolLine, dashLine] = abilityLines('noelani')
     expect(pistolLine).toContain(`${pistols.range} tiles`)
     expect(pistolLine).toContain(`${pistols.shotsPerTurn} shots a turn`)
@@ -119,5 +122,20 @@ describe('the unique hero’s gear and abilities for the preview', () => {
     expect(pistolLine).toContain('gunpowder')
     expect(dashLine).toContain(`${dash.maxTiles} tiles`)
     expect(dashLine.toLowerCase()).toContain(`once every ${dash.cooldownTurns} turns`)
+  })
+
+  it('tells Vairess’s punch, flying and Fae talents in plain words from the config', () => {
+    const lines = abilityLines('vairess')
+    const [punchLine, flyLine, ...talentLines] = lines
+    expect(punchLine).toContain(VAIRESS_FISTS.name)
+    expect(punchLine).toContain(`${VAIRESS_FISTS.lungeTiles} tiles`)
+    expect(punchLine).toContain(`+${VAIRESS_FISTS.attackBonus}`)
+    expect(punchLine).toContain('Agility')
+    expect(flyLine.toLowerCase()).toContain('flies')
+    expect(talentLines.join(' ')).toContain('one Fae talent')
+    for (const talent of Object.values(FAE_TALENTS)) {
+      expect(talentLines.some((line) => line.startsWith(`${talent.name}:`) && line.includes(`${talent.cooldownTurns} turns`))).toBe(true)
+    }
+    expect(lines.join(' ')).not.toContain('Dash')
   })
 })

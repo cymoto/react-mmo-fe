@@ -6,6 +6,7 @@ import { makeTestAdventurer } from '../../../heroes/tests/testAdventurer'
 import { DEFAULT_CAPTAIN_KIND, NAVY_RIFLEMAN_KIND, NAVY_SAILOR_KIND, defaultCaptainId, defaultCaptainUnit, hasDeckSheet, heroCaptainUnit, isDefaultCaptain, navyRiflemanUnit, playgroundCaptainUnit, sailorUnit } from '../deckCrew'
 import { troopUnit } from '../../garrison/troops'
 import { makeTestUnit } from '../../tests/testUnit'
+import { newUniqueAdventurer } from '../../../uniqueHeroes/uniqueHeroes'
 
 describe('the player’s men on deck', () => {
   it('a sailor fights with a wooden club, on the party’s side, as a navy sailor (drawn from a sheet of its own)', () => {
@@ -62,5 +63,13 @@ describe('the player’s men on deck', () => {
   it('the playground’s ships sail with the default captain', () => {
     const captain = playgroundCaptainUnit('captain-p1')
     expect(captain).toMatchObject({ id: 'captain-p1', kind: DEFAULT_CAPTAIN_KIND, name: DEFAULT_CAPTAIN.name })
+  })
+})
+
+describe('Vairess as a ship’s captain', () => {
+  it('fights on deck with her own kit: fists, flying and her Fae talents (n)', () => {
+    const unit = heroCaptainUnit(newUniqueAdventurer('vairess'))
+    expect(unit).toMatchObject({ uniqueHeroId: 'vairess', attackRange: 1, flies: true })
+    expect(unit.talents?.length).toBeGreaterThan(0)
   })
 })

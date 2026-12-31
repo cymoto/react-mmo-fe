@@ -3,7 +3,6 @@
  * can go (tinted and aimable), a click on a landing tile, and the arrow keys while picking one.
  */
 import { describe, expect, it } from 'vitest'
-import { UNIQUE_HEROES } from '../../../../config/uniqueHeroes'
 import { tileKey } from '../../../../battle/grid'
 import { mainItems } from '../actionPopup'
 import { aimingInfo, rangeTiles, targetIds, walkShotTiles } from '../battleTargets'
@@ -12,8 +11,9 @@ import { hoverAfterDirection, startTargeting } from '../keyboardTargeting'
 import { dashCommand } from '../battleActions'
 import { testBattle, testEnemy, testUnit } from '../../tests/fixtures'
 import type { Mode } from '../battleModes'
+import { NOELANI_PISTOLS, NOELANI_DASH } from '../../../../uniqueHeroes/tests/heroKits'
 
-const PISTOLS = UNIQUE_HEROES.noelani.pistols
+const PISTOLS = NOELANI_PISTOLS
 const noelani = testUnit({ id: 'noelani', name: 'Noelani', uniqueHeroId: 'noelani', tile: { x: 0, y: 0 } })
 const bandit = testEnemy({ tile: { x: 2, y: 0 } })
 const battle = testBattle([noelani, bandit])
@@ -25,7 +25,7 @@ describe('her action popup', () => {
     const items = mainItems(battle, noelani)
     expect(ids(items)).toEqual(['pistol', 'dash', 'spell', 'miracle', 'item', 'wait'])
     expect(items[0].label).toBe(`Shoot (${PISTOLS.shotsPerTurn} left)`)
-    expect(items[1]).toMatchObject({ label: UNIQUE_HEROES.noelani.dash.name, enabled: true, choice: { kind: 'move', move: 'dash' } })
+    expect(items[1]).toMatchObject({ label: NOELANI_DASH.name, enabled: true, choice: { kind: 'move', move: 'dash' } })
   })
 
   it('counts her shots down, and greys Shoot out once both are fired', () => {
@@ -86,5 +86,39 @@ describe('picking where to Dash', () => {
     const past = { ...start, hover: { x: 1, y: 0 } }
     expect(hoverAfterDirection(battle, past, noelani, new Map(), 'right')).toEqual({ x: 3, y: 0 })
     expect(hoverAfterDirection(battle, start, noelani, new Map(), 'down')).toEqual({ x: 0, y: 1 })
+  })
+})
+
+describe('Vairess’s controls (fists and Fae talents)', () => {
+  const vairess = testUnit({ id: 'vairess', name: 'Vairess', uniqueHeroId: 'vairess', tile: { x: 0, y: 0 }, talents: ['fairydust', 'blink'] })
+  // Three tiles away in a straight line: her lunge lands next to it.
+  const far = testEnemy({ id: 'far', tile: { x: 3, y: 0 } })
+  const vairessBattle = testBattle([vairess, far])
+
+  it('has a Punch line, no Shoot or Dash, and no Spell or Miracle (her Fae talents take their place)', () => {
+    const items = mainItems(vairessBattle, vairess)
+    expect(items[0]).toMatchObject({ id: 'attack', label: 'Punch', enabled: true })
+    expect(ids(items)).not.toContain('pistol')
+    expect(ids(items)).not.toContain('dash')
+    expect(ids(items)).not.toContain('spell')
+    expect(ids(items)).not.toContain('miracle')
+  })
+
+  it('greys Punch out once she has punched or used a talent this turn', () => {
+    const talented = { ...vairess, splitTurn: { shot: false, slashed: false, stepsUsed: 0, talentUsed: true } }
+    expect(mainItems(testBattle([talented, far]), talented)[0]).toMatchObject({ label: 'Punch', enabled: false })
+  })
+
+  it('lights up an enemy her lunge reaches, and the tiles she could punch', () => {
+    expect(targetIds(vairessBattle, { kind: 'acting', unit: 'vairess' }, vairess).has('far')).toBe(true)
+    const tiles = rangeTiles(vairessBattle, vairess, 'attack')
+    expect(tiles.has(tileKey({ x: 1, y: 0 }))).toBe(true)
+    // Straight down, her lunge's last landing is 3 tiles away: she can punch one tile further, no more.
+    expect(tiles.has(tileKey({ x: 0, y: 4 }))).toBe(true)
+    expect(tiles.has(tileKey({ x: 0, y: 5 }))).toBe(false)
+  })
+
+  it('leaves an ordinary hero their Spell and Miracle lines', () => {
+    expect(ids(mainItems(battle, testUnit()))).toEqual(expect.arrayContaining(['spell', 'miracle']))
   })
 })

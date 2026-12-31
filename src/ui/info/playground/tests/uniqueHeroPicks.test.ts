@@ -13,6 +13,7 @@ import { canDash } from '../../../../uniqueHeroes/combat/dash'
 import { heroLabel, withHeroAdded } from '../heroDrafts'
 import { defaultPlaygroundSetup } from '../playgroundSetup'
 import { playgroundUniqueHero, topPlaygroundGearLevel, uniqueHeroChoices } from '../uniqueHeroPicks'
+import { NOELANI_PISTOLS } from '../../../../uniqueHeroes/tests/heroKits'
 
 const NOELANI = UNIQUE_HEROES.noelani
 
@@ -65,11 +66,11 @@ describe('Noelani in a playground battle', () => {
     it(`fights on the ${map} map with her twin pistols, gunpowder and Dash`, () => {
       const { battle } = createPlaygroundBattle(setupWith(map), 5)
       const unit = noelaniUnit(battle)
-      expect(unit).toMatchObject({ side: 'party', uniqueHeroId: 'noelani', weapon: null, attackRange: NOELANI.pistols.range })
-      expect(unit.ammo).toEqual({ kind: 'gunpowder', perAttack: NOELANI.pistols.gunpowderPerShot })
-      expect(shotsLeft(unit)).toBe(NOELANI.pistols.shotsPerTurn)
+      expect(unit).toMatchObject({ side: 'party', uniqueHeroId: 'noelani', weapon: null, attackRange: NOELANI_PISTOLS.range })
+      expect(unit.ammo).toEqual({ kind: 'gunpowder', perAttack: NOELANI_PISTOLS.gunpowderPerShot })
+      expect(shotsLeft(unit)).toBe(NOELANI_PISTOLS.shotsPerTurn)
       // The playground's party brings gunpowder for her shots.
-      expect(battle.supplies.gunpowder).toBeGreaterThanOrEqual(NOELANI.pistols.shotsPerTurn * NOELANI.pistols.gunpowderPerShot)
+      expect(battle.supplies.gunpowder).toBeGreaterThanOrEqual(NOELANI_PISTOLS.shotsPerTurn * NOELANI_PISTOLS.gunpowderPerShot)
       expect(battle.result).toBe('fighting')
     })
   }
@@ -91,7 +92,21 @@ describe('Noelani in a playground battle', () => {
     const shoot = (battle: Battle, dice: Parameters<typeof shootPistolAt>[3]) => shootPistolAt(battle, 'noelani', bandit.id, dice)
     const twice = runPlaygroundCommand(runPlaygroundCommand(start, shoot), shoot)
     expect(shotsLeft(noelaniUnit(twice.battle))).toBe(0)
-    expect(twice.battle.supplies.gunpowder).toBe(start.battle.supplies.gunpowder - 2 * NOELANI.pistols.gunpowderPerShot)
+    expect(twice.battle.supplies.gunpowder).toBe(start.battle.supplies.gunpowder - 2 * NOELANI_PISTOLS.gunpowderPerShot)
     expect(canDash(twice.battle, noelaniUnit(twice.battle))).toBe(true)
+  })
+})
+
+describe('Vairess in a playground battle', () => {
+  const vairessSetup = (): PlaygroundSetup => ({ ...setupWith('quest'), heroes: [playgroundUniqueHero('vairess', 2)] })
+
+  it('shows her in the picked list with her gauntlets and gear level', () => {
+    expect(heroLabel(playgroundUniqueHero('vairess', 2))).toBe('Vairess (Fae gauntlets, gear level 2)')
+  })
+
+  it('fights with her fists, flies and has her Fae talents', () => {
+    const unit = findUnit(createPlaygroundBattle(vairessSetup(), 5).battle, 'vairess')!
+    expect(unit).toMatchObject({ side: 'party', uniqueHeroId: 'vairess', weapon: null, attackRange: 1, ammo: null, flies: true })
+    expect(unit.talents).toEqual(UNIQUE_HEROES.vairess.talents)
   })
 })

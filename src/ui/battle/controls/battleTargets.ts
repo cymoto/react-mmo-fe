@@ -21,7 +21,8 @@ import { ITEMS } from '../../../config/items'
 import { itemRangeColour, itemTag, type ItemId } from '../../../items/items'
 import { canShootPistol } from '../../../battle/boarding/captainTurn'
 import { withPistolInHand } from '../../../battle/boarding/pirateCaptain'
-import { hasTwinPistols } from '../../../uniqueHeroes/combat/uniqueHeroUnit'
+import { hasFists, hasTwinPistols } from '../../../uniqueHeroes/combat/uniqueHeroUnit'
+import { canPunch, punchReachTiles } from '../../../uniqueHeroes/combat/lunge'
 import { shotsLeft, withTwinPistolsInHand } from '../../../uniqueHeroes/combat/twinPistols'
 import { canDash, dashLandings } from '../../../uniqueHeroes/combat/dash'
 
@@ -36,6 +37,8 @@ export interface Forecast {
 export const canUse = (battle: Battle, unit: BattleUnit, move: Move, target: BattleUnit): boolean => {
   // Dash is aimed at a tile, never at a unit.
   if (move === 'dash') return false
+  // Vairess's punch reaches as far as her lunge (see uniqueHeroes/combat/lunge.ts).
+  if (move === 'attack' && hasFists(unit)) return canPunch(battle, unit, target)
   if (move === 'attack') return canAttack(unit, target, battle.map)
   if (move === 'pistol') return canShootPistol(battle, unit, target)
   return canCastOnUnit(battle, unit, move, target)
@@ -69,10 +72,11 @@ export const targetIds = (battle: Battle, mode: Mode, unit: BattleUnit | undefin
  * Every tile the move reaches from where the unit stands (shown tinted while its menu button is
  * hovered or it's picked): a normal attack from its closest to its furthest reach, a spell as far
  * as it goes (your own tile too, for one cast on your side), an aimed spell where it can be aimed,
- * and Noelani's Dash where she could land.
+ * Noelani's Dash where she could land, and Vairess's punch wherever her lunge could take it.
  */
 export const rangeTiles = (battle: Battle, unit: BattleUnit, move: Move): Set<string> => {
   if (move === 'dash') return keysOf(dashLandings(battle, unit))
+  if (move === 'attack' && hasFists(unit)) return punchReachTiles(battle, unit)
   if (isSpellMove(move) && isAimed(move)) return keysOf(aimTiles(battle, unit, move))
   const [closest, furthest] = reachOf(unit, move)
   return keysOf(tilesBetween(battle, unit.tile, closest, furthest))

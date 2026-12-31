@@ -16,15 +16,24 @@ import type { GameState } from '../core/gameState'
 import { meetsStatNeeds } from './stats'
 import { canAfford, pay } from '../economy/wallet'
 import { isUnlocked } from '../spellTrees/spellTrees'
+import { uniqueHeroOf } from '../uniqueHeroes/uniqueGear'
 
 /** What learning the spell costs, in copper. */
 export const spellPrice = (spell: SpellId): number => {
   return SPELLS[spell].price
 }
 
-/** True if the adventurer has the stats to learn the spell and doesn't know it yet. */
+/**
+ * True if the adventurer has the stats to learn the spell and doesn't know it yet. A unique hero with
+ * Fae talents (Vairess) learns none: her talents take the place of spells and miracles (n).
+ */
 export const canLearn = (adventurer: Adventurer, spell: SpellId): boolean => {
-  return !knowsSpell(adventurer, spell) && meetsLearnNeeds(adventurer, spell)
+  return !hasFaeTalents(adventurer) && !knowsSpell(adventurer, spell) && meetsLearnNeeds(adventurer, spell)
+}
+
+/** True for a unique hero whose kit has Fae talents (see src/config/uniqueHeroes.ts). */
+const hasFaeTalents = (adventurer: Adventurer): boolean => {
+  return (uniqueHeroOf(adventurer)?.talents?.length ?? 0) > 0
 }
 
 /** True if every stat the spell needs to learn is high enough. */

@@ -4,7 +4,6 @@
  * still shoot after it, and then it waits 3 of her turns before she can use it again (n).
  */
 import { describe, expect, it } from 'vitest'
-import { UNIQUE_HEROES } from '../../../config/uniqueHeroes'
 import { SeededDice } from '../../../core/random'
 import { findUnit } from '../../../battle/battleState'
 import { tileKey, type BattleMap } from '../../../battle/grid'
@@ -13,8 +12,9 @@ import { makeTestUnit } from '../../../battle/tests/testUnit'
 import { cancelMove, moveUnit, shootPistolAt } from '../../../battle/turns/playerTurn'
 import { startPlayerTurn } from '../../../battle/turns/newTurn'
 import { canDash, dashLandings, dashTo } from '../dash'
+import { NOELANI_DASH } from '../../tests/heroKits'
 
-const DASH = UNIQUE_HEROES.noelani.dash
+const DASH = NOELANI_DASH
 const dice = () => new SeededDice(7)
 
 // A long open map, so a full Dash fits.

@@ -31,10 +31,12 @@ export { shotsLeft, twinPistolsCanHit } from './twinPistolsReach'
 
 /**
  * The attack bonus a unique hero's twin pistols give (instead of a weapon's): the musket's bonus
- * times musketDamageTimes, rounded (n: 1.5x a musket). Whoever builds her battle unit adds it to her attack.
+ * times musketDamageTimes, rounded (n: 1.5x a musket); 0 for a hero without them. Whoever builds her battle unit adds it to her attack.
  */
 export const twinPistolsAttackBonus = (heroId: UniqueHeroId): number => {
-  return Math.round(WEAPONS.musket.bonus.attack * UNIQUE_HEROES[heroId].pistols.musketDamageTimes)
+  const { pistols } = UNIQUE_HEROES[heroId]
+  // A hero without twin pistols (Vairess fights with her fists) gets no pistol bonus.
+  return pistols ? Math.round(WEAPONS.musket.bonus.attack * pistols.musketDamageTimes) : 0
 }
 
 /**

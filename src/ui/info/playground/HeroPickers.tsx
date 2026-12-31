@@ -111,7 +111,8 @@ export const HiredHeroAdder = ({ setup, hired, onChange }: { setup: PlaygroundSe
 
 /**
  * A drop-down of unique heroes (like Noelani), a gear level from 1 to their top, and Add: she joins
- * your side with her own stats, twin pistols and Dash, built just like a recruited one (see uniqueHeroPicks.ts).
+ * your side with her own stats and kit (Noelani's twin pistols and Dash, Vairess's fists, wings and Fae talents),
+ * built just like a recruited one (see uniqueHeroPicks.ts).
  * She can be added once; to try another gear level, take her out and add her again.
  */
 export const UniqueHeroAdder = ({ setup, onChange }: { setup: PlaygroundSetup; onChange: (setup: PlaygroundSetup) => void }) => {

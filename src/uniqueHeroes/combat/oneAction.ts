@@ -1,0 +1,30 @@
+/**
+ * One action a turn (Vairess, n): "she can only attack or spell in a turn, not both, only 1 spell".
+ * Each turn she either punches (see lunge.ts) or uses one Fae talent (see talents/), never both,
+ * and only one of either. She can still walk before and after it.
+ *
+ * What she has done is kept on her unit's turn record (`splitTurn`, see src/battle/units.ts):
+ * - `splitTurn.attacked` is set by a punch,
+ * - `splitTurn.talentUsed` is set by a talent.
+ * Either one uses up her action until your next turn (newTurn.ts drops the record). heroTurn.ts sets
+ * them: afterHeroAction(battle, unit, 'punch') or afterHeroAction(battle, unit, 'talent').
+ *
+ * Only the types are imported here, so any battle file can ask without a loop of imports.
+ * Pure: no React, no timers.
+ */
+import type { BattleUnit } from '../../battle/units'
+
+/** True once the unit has punched (attacked) this turn. */
+export const hasAttackedThisTurn = (unit: BattleUnit): boolean => {
+  return unit.splitTurn?.attacked === true
+}
+
+/** True once the unit has used a Fae talent this turn. */
+export const hasUsedTalentThisTurn = (unit: BattleUnit): boolean => {
+  return unit.splitTurn?.talentUsed === true
+}
+
+/** True while the unit's one action this turn is still free: no punch and no talent yet. */
+export const hasActionLeft = (unit: BattleUnit): boolean => {
+  return !hasAttackedThisTurn(unit) && !hasUsedTalentThisTurn(unit)
+}

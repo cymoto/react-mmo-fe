@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { UNIQUE_HEROES } from '../../config/uniqueHeroes'
 import { WEAPONS } from '../../config/weapons'
 import { unitFromAdventurer } from '../../battle/party/adventurerUnit'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
-import { pistolAttack } from '../heroUnit'
+import { UNIQUE_HEROES } from '../../config/uniqueHeroes'
+import { fistAttack, pistolAttack } from '../heroUnit'
 import { newUniqueAdventurer } from '../uniqueHeroes'
+import { NOELANI_PISTOLS, VAIRESS_FISTS } from './heroKits'
 
 const tile = { x: 0, y: 0 }
 
@@ -16,8 +17,8 @@ describe('a unique hero’s battle unit', () => {
 
   it('has her twin pistols’ numbers: range 5, gunpowder each shot, no parry or counter', () => {
     const unit = unitFromAdventurer(newUniqueAdventurer('noelani'), 20, {}, tile)
-    expect(unit.attackRange).toBe(UNIQUE_HEROES.noelani.pistols.range)
-    expect(unit.ammo).toEqual({ kind: 'gunpowder', perAttack: UNIQUE_HEROES.noelani.pistols.gunpowderPerShot })
+    expect(unit.attackRange).toBe(NOELANI_PISTOLS.range)
+    expect(unit.ammo).toEqual({ kind: 'gunpowder', perAttack: NOELANI_PISTOLS.gunpowderPerShot })
     expect(unit.canParry).toBe(false)
     expect(unit.counterAttack).toBe(false)
     expect(unit.weapon).toBeNull()
@@ -37,5 +38,37 @@ describe('a unique hero’s battle unit', () => {
 
   it('leaves everyone else’s unit as it was, with no unique hero id', () => {
     expect(unitFromAdventurer(makeTestAdventurer(), 10, {}, tile).uniqueHeroId).toBeUndefined()
+  })
+})
+
+describe('Vairess’s battle unit (fists, flying and Fae talents)', () => {
+  const vairess = newUniqueAdventurer('vairess')
+  const unit = unitFromAdventurer(vairess, 20, {}, tile)
+
+  it('punches the next tile with Agility plus her gauntlets, and uses no ammo', () => {
+    expect(unit).toMatchObject({ uniqueHeroId: 'vairess', weapon: null, attackRange: 1, minAttackRange: 1, ammo: null })
+    expect(unit.attack).toBe(vairess.stats.agility + VAIRESS_FISTS.attackBonus)
+    expect(fistAttack('vairess', vairess.stats)).toBe(unit.attack)
+  })
+
+  it('can’t parry but counter attacks in melee (n)', () => {
+    expect(unit.canParry).toBe(false)
+    expect(unit.counterAttack).toBe(true)
+  })
+
+  it('flies over lakes and mountains like a drake (n)', () => {
+    expect(unit.flies).toBe(true)
+  })
+
+  it('carries her Fae talents, a copy of the config’s list, and learns no spells', () => {
+    expect(unit.talents).toEqual(UNIQUE_HEROES.vairess.talents)
+    expect(unit.talents).not.toBe(UNIQUE_HEROES.vairess.talents)
+    expect(unit.spells).toEqual([])
+  })
+
+  it('leaves Noelani without flying or talents', () => {
+    const noelani = unitFromAdventurer(newUniqueAdventurer('noelani'), 20, {}, tile)
+    expect(noelani.flies).toBeUndefined()
+    expect(noelani.talents).toBeUndefined()
   })
 })

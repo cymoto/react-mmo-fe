@@ -5,10 +5,12 @@
  *
  *   Shoot               only for the default captain on a ship's deck: his pistol (his sword is Attack)
  *   Shoot (2 left)      only for Noelani: her twin pistols' shots left this turn (she has no Attack line)
- *   Attack (or Shoot)   a normal attack; greyed out when nobody is in reach
+ *   Attack (or Shoot)   a normal attack; greyed out when nobody is in reach ("Punch" for Vairess: her
+ *                       lunge and punch, see uniqueHeroes/combat/lunge.ts)
  *   Dash                only for Noelani: a straight line to a free tile (see uniqueHeroes/combat/dash.ts)
  *   Spell  ▸            opens a submenu of their spells; greyed out when they know none
- *   Miracle ▸           the same for miracles
+ *   Miracle ▸           the same for miracles (neither shows for a hero with Fae talents, Vairess:
+ *                       her "Fae talents" line takes their place)
  *   Wait                ends their go without acting
  *
  * The arrow keys (or WASD) move a cursor through it: up and down move, right opens
@@ -25,7 +27,7 @@ import type { ItemPreview, Move } from './battleModes'
 import { hasAnyUse } from './battleTargets'
 import type { ItemId } from '../../../items/items'
 import { itemMenuLine, itemSubItems } from './itemMenu'
-import { dashOf, hasTwinPistols } from '../../../uniqueHeroes/combat/uniqueHeroUnit'
+import { dashOf, hasFists, hasTalents, hasTwinPistols } from '../../../uniqueHeroes/combat/uniqueHeroUnit'
 import { dashTurnsToWait } from '../../../uniqueHeroes/combat/dashWait'
 import { shotsLeft } from '../../../uniqueHeroes/combat/twinPistols'
 
@@ -79,8 +81,7 @@ export const mainItems = (battle: Battle, unit: BattleUnit): MenuItem[] => {
     ...pistolItems(battle, unit),
     ...attackItems(battle, unit),
     ...dashItems(battle, unit),
-    schoolItem(unit, 'spell', 'Spell'),
-    schoolItem(unit, 'miracle', 'Miracle'),
+    ...magicItems(unit),
     itemMenuLine(unit),
     { id: 'wait', label: 'Wait', enabled: true, choice: { kind: 'wait' } },
   ]
@@ -121,10 +122,18 @@ const readyText = (turns: number): string => {
 
 /**
  * "Shoot" for a weapon that fires from range (a bow, musket, hand crossbow, mortar or
- * throwing knives: every attack that goes through the aiming game), "Attack" otherwise.
+ * throwing knives: every attack that goes through the aiming game), "Punch" for fists
+ * (Vairess), "Attack" otherwise.
  */
 export const attackLabel = (unit: BattleUnit): string => {
+  if (hasFists(unit)) return 'Punch'
   return needsAim(unit) ? 'Shoot' : 'Attack'
+}
+
+/** The Spell and Miracle lines, or none for a hero with Fae talents (Vairess: she learns no spells, n). */
+const magicItems = (unit: BattleUnit): MenuItem[] => {
+  if (hasTalents(unit)) return []
+  return [schoolItem(unit, 'spell', 'Spell'), schoolItem(unit, 'miracle', 'Miracle')]
 }
 
 /** The Spell or Miracle line: it opens the submenu, and is greyed out when the unit knows none of that school. */

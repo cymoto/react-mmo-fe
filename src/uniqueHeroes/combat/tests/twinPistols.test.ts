@@ -3,7 +3,6 @@
  * different ones, each through the aiming game, using gunpowder, with a walk between and after them.
  */
 import { describe, expect, it } from 'vitest'
-import { UNIQUE_HEROES } from '../../../config/uniqueHeroes'
 import { WEAPONS } from '../../../config/weapons'
 import { HIT_RADIUS } from '../../../config/aimingGame'
 import { SeededDice } from '../../../core/random'
@@ -16,8 +15,9 @@ import { startPlayerTurn } from '../../../battle/turns/newTurn'
 import { supplyCost } from '../../../battle/party/supplies'
 import { needsAim } from '../../../battle/minigames/aimAttempt'
 import { shotsLeft, twinPistolsAttackBonus, withTwinPistolsInHand } from '../twinPistols'
+import { NOELANI_PISTOLS } from '../../tests/heroKits'
 
-const PISTOLS = UNIQUE_HEROES.noelani.pistols
+const PISTOLS = NOELANI_PISTOLS
 
 /** Dice that always roll the same, so the shots are the same every run. */
 const dice = () => new SeededDice(7)

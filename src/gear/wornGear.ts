@@ -17,7 +17,7 @@ import { maxHp, STAT_NAMES, type StatName, type Stats } from '../heroes/stats'
 import { statsWithAmulet } from './amulets'
 import { armorAgilityCost, EQUIP_SLOTS, gearInfo } from './gearCatalog'
 import type { BonusKind, GearId, GearInfo, WeaponRules } from './gear'
-import { uniqueGearAttack, uniqueGearDefense, uniqueWeaponRules } from '../uniqueHeroes/uniqueGear'
+import { uniqueAttackStat, uniqueGearAttack, uniqueGearDefense, uniqueWeaponRules, withUniqueHpTimes } from '../uniqueHeroes/uniqueGear'
 
 // ---------------------------------------------------------------------------
 // Which items are on
@@ -69,10 +69,11 @@ const applyItemToStats = (stats: Stats, info: GearInfo): void => {
 
 /**
  * A hero's most HP: from their stats with their amulet's points (an amulet putting points
- * into Toughness or Strength raises it). Weapons and armor don't change HP.
+ * into Toughness or Strength raises it). Weapons and armor don't change HP. A unique hero's
+ * is then multiplied by their config's `hpTimes` (1 for now, see uniqueGear.ts).
  */
 export const heroMaxHp = (adventurer: Adventurer): number => {
-  return maxHp(statsWithAmulet(adventurer), adventurer.level)
+  return withUniqueHpTimes(adventurer, maxHp(statsWithAmulet(adventurer), adventurer.level))
 }
 
 /** The same stats with any negative number raised to 0. */
@@ -86,10 +87,10 @@ const withNoStatBelowZero = (stats: Stats): Stats => {
 // Attack and defense
 // ---------------------------------------------------------------------------
 
-/** Which stat the adventurer's hits use: the weapon's attack stat, or Strength. */
+/** Which stat the adventurer's hits use: the weapon's attack stat (a unique hero's own weapon's, like Vairess's Agility), or Strength. */
 export const attackStatOf = (adventurer: Adventurer): StatName => {
   const weapon = adventurer.gear.weapon
-  return (weapon && gearInfo(weapon).attackStat) || 'strength'
+  return (weapon && gearInfo(weapon).attackStat) || uniqueAttackStat(adventurer) || 'strength'
 }
 
 /** Physical hit power: the attack stat (Strength, or Agility with a dagger) plus the weapon's attack (and any unique weapon's). */

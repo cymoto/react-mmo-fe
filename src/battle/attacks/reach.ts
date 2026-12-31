@@ -12,8 +12,9 @@
  */
 import { distance, everyTile, hasLineOfSight, isWall, sameTile, type BattleMap, type Tile } from '../grid'
 import type { BattleUnit } from '../units'
-import { hasTwinPistols } from '../../uniqueHeroes/combat/uniqueHeroUnit'
+import { hasFists, hasTwinPistols } from '../../uniqueHeroes/combat/uniqueHeroUnit'
 import { twinPistolsCanHit } from '../../uniqueHeroes/combat/twinPistolsReach'
+import { hasActionLeft } from '../../uniqueHeroes/combat/oneAction'
 
 /**
  * True if the unit can hit the target with a normal attack from where it
@@ -25,6 +26,9 @@ export const canAttack = (unit: BattleUnit, target: BattleUnit, map: BattleMap):
   // Noelani's normal attack is a shot of her twin pistols, while she has one left (see src/uniqueHeroes/combat/).
   if (hasTwinPistols(unit)) return twinPistolsCanHit(unit, target, map)
   if (target.side === unit.side || target.hp <= 0) return false
+  // Vairess punches once a turn, and not after a Fae talent (see src/uniqueHeroes/combat/oneAction.ts).
+  // Her lunge reaches further than the next tile; that needs the whole battle (canPunch in lunge.ts).
+  if (hasFists(unit) && !hasActionLeft(unit)) return false
   if (unit.cantMoveAndShoot && hasWalked(unit)) return false
   // The default captain swings his sword once a turn (see boarding/captainTurn.ts).
   if (unit.splitTurn?.slashed) return false

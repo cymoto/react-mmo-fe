@@ -1,12 +1,16 @@
 /**
- * Noelani's turn (n): she can shoot twice, at the same enemy or two different ones, and Dash, and
- * walk between and after them, like the default captain's split turn (see
- * src/battle/boarding/captainTurn.ts). What she has done so far is kept on her (`splitTurn`, see
- * units.ts) and dropped at the start of your next turn (newTurn.ts).
+ * A unique hero's split turn, like the default captain's (see src/battle/boarding/captainTurn.ts):
+ * - Noelani (n) can shoot twice, at the same enemy or two different ones, and Dash, and walk
+ *   between and after them.
+ * - Vairess (n) can punch once (with its lunge, see lunge.ts) or use one Fae talent, never both
+ *   (see oneAction.ts), and walk before and after.
+ * What they have done so far is kept on them (`splitTurn`, see units.ts) and dropped at the start of
+ * your next turn (newTurn.ts).
  *
- * After each shot or Dash the walk she made before it is counted against her move and can't be
- * taken back any more; she may walk whatever is left. Her go only ends when she waits, or when she
- * has nothing left to do: no shots, no walk and no Dash left (Dash then waits 3 of her turns, n; see dashWait.ts).
+ * After each action the walk made before it is counted against the move and can't be taken back
+ * any more; they may walk whatever is left. Their go only ends when they wait, or when there is
+ * nothing left to do: no shots, no walk, no Dash (Dash then waits 3 of her turns, n; see dashWait.ts),
+ * and no punch or talent left.
  *
  * Pure: no React, no timers.
  */
@@ -16,11 +20,12 @@ import { stepsOfThisWalk } from '../../battle/board/walkSoFar'
 import { done } from '../../battle/turns/actingUnit'
 import type { BattleUnit, SplitTurn } from '../../battle/units'
 import { shotsLeft } from './twinPistolsReach'
-import { dashOf } from './uniqueHeroUnit'
+import { dashOf, hasFists, hasTalents } from './uniqueHeroUnit'
 import { dashTurnsToWait } from './dashWait'
+import { hasActionLeft } from './oneAction'
 
-/** What she just did: fired one shot, or dashed. */
-export type HeroAction = 'shot' | 'dash'
+/** What she just did: fired one shot, dashed, punched (Vairess) or used a Fae talent (Vairess). */
+export type HeroAction = 'shot' | 'dash' | 'punch' | 'talent'
 
 /** True if the unit has Dash and it isn't waiting after her last one (see dashWait.ts). */
 export const hasDashLeft = (unit: BattleUnit): boolean => {
@@ -28,7 +33,7 @@ export const hasDashLeft = (unit: BattleUnit): boolean => {
 }
 
 /**
- * The unit after one shot or Dash: what it did is written down, its walk so far is locked in, and
+ * The unit after one shot, Dash, punch or talent: what it did is written down, its walk so far is locked in, and
  * it stays ready (unless there's nothing left it could do, see the top of this file).
  * `battle` is the battle before the action, so the walk is measured from where it really walked.
  */
@@ -42,15 +47,25 @@ export const afterHeroAction = (battle: Battle, unit: BattleUnit, action: HeroAc
 const recordAfter = (battle: Battle, unit: BattleUnit, action: HeroAction): SplitTurn => {
   const before = unit.splitTurn
   const shotsFired = (before?.shotsFired ?? 0) + (action === 'shot' ? 1 : 0)
+  const attacked = before?.attacked === true || action === 'punch'
+  const talentUsed = before?.talentUsed === true || action === 'talent'
   return {
     shot: shotsFired > 0,
     slashed: false,
     stepsUsed: (before?.stepsUsed ?? 0) + stepsOfThisWalk(battle, unit),
     shotsFired,
+    // Only written once true, so Noelani's record stays as it always was.
+    ...(attacked ? { attacked } : {}),
+    ...(talentUsed ? { talentUsed } : {}),
   }
 }
 
-/** True when the unit has no shots, no walk and no Dash left this turn. */
+/** True when the unit has no shots, no walk, no Dash and no punch or talent left this turn. */
 const nothingLeftToDo = (unit: BattleUnit): boolean => {
-  return shotsLeft(unit) === 0 && walkRangeLeft(unit) === 0 && !hasDashLeft(unit)
+  return shotsLeft(unit) === 0 && walkRangeLeft(unit) === 0 && !hasDashLeft(unit) && !hasPunchOrTalentLeft(unit)
+}
+
+/** True for a unit with fists or Fae talents (Vairess) whose one action this turn is still free (see oneAction.ts). */
+const hasPunchOrTalentLeft = (unit: BattleUnit): boolean => {
+  return (hasFists(unit) || hasTalents(unit)) && hasActionLeft(unit)
 }

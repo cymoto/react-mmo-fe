@@ -3,6 +3,7 @@ import { UNIQUE_HEROES } from '../../config/uniqueHeroes'
 import { unitFromAdventurer } from '../../battle/party/adventurerUnit'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 import { twinPistolsAttack } from '../uniqueGear'
+import { NOELANI_PISTOLS } from './heroKits'
 
 const noelani = UNIQUE_HEROES.noelani
 
@@ -19,8 +20,8 @@ describe('Noelani’s battle unit', () => {
   })
 
   it('shoots as far as the pistols reach, using gunpowder', () => {
-    expect(unit.attackRange).toBe(noelani.pistols.range)
-    expect(unit.ammo).toEqual({ kind: 'gunpowder', perAttack: noelani.pistols.gunpowderPerShot })
+    expect(unit.attackRange).toBe(NOELANI_PISTOLS.range)
+    expect(unit.ammo).toEqual({ kind: 'gunpowder', perAttack: NOELANI_PISTOLS.gunpowderPerShot })
     expect(unit.weapon).toBeNull()
   })
 })

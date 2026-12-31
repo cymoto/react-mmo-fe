@@ -22,6 +22,7 @@ import type { Facing } from './board/facing'
 import type { ItemBag } from '../items/items'
 import type { PlayMark } from './scenes/enemyWalks'
 import type { UniqueHeroId } from '../config/uniqueHeroes'
+import type { FaeTalentId } from '../config/faeTalents'
 import { BASE_MOVE, AGILITY_PER_EXTRA_MOVE } from '../config/combat'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
@@ -215,6 +216,12 @@ export interface BattleUnit {
    * Left out (and in older saves): Dash is ready.
    */
   dashWait?: number
+  /**
+   * A unique hero with Fae talents (Vairess): her talents in menu order, copied from the config when
+   * her unit is made (see src/uniqueHeroes/heroUnit.ts). The talent rules (src/uniqueHeroes/combat/talents/)
+   * and her menu ("Fae talents" in place of Spell and Miracle) read it. Left out for everyone else and in older saves: none.
+   */
+  talents?: FaeTalentId[]
 }
 
 /** What the default captain (or Noelani, see src/uniqueHeroes/combat/) has used so far this turn (see splitTurn above). */
@@ -227,6 +234,18 @@ export interface SplitTurn {
   stepsUsed: number
   /** A unique hero with twin pistols (Noelani): how many shots she has fired this turn. Left out: none. */
   shotsFired?: number
+  /**
+   * A unique hero who either attacks or uses one Fae talent each turn, never both (Vairess, n):
+   * true once she has punched this turn (see src/uniqueHeroes/combat/lunge.ts). It blocks her talents
+   * and a second punch until your next turn. Left out: not yet.
+   */
+  attacked?: boolean
+  /**
+   * The same rule the other way round: true once she has used a Fae talent this turn (see
+   * src/uniqueHeroes/combat/talents/). It blocks a punch and any other talent until your next turn.
+   * Left out: not yet. (Both are read through src/uniqueHeroes/combat/oneAction.ts.)
+   */
+  talentUsed?: boolean
 }
 
 /** The armor and weapon a unit is drawn in (gear ids, or null for none). */

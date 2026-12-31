@@ -19,6 +19,7 @@ import { addLog, findUnit, type Battle } from '../battleState'
 import { blast, drainLife, drainTargets } from '../abilities/abilities'
 import type { TurnNotes } from '../setup/fightStart'
 import { rollParryArrows, triggersParry, type PendingParry } from '../attacks/parry'
+import { fistsHitBack } from '../../uniqueHeroes/combat/fistCounter'
 import { withChangesScene } from '../scenes/scenes'
 import { canCast } from '../magic/spells'
 import { castOnTarget } from '../magic/spellCasting'
@@ -32,7 +33,7 @@ import type { BattleUnit } from '../units'
  * After walking, the enemy does one thing, checked in this order:
  * cast its spell, breathe fire (the dragon), drain life (a wraith), pistol and sword (the Pirate Captain),
  * nothing (no target), blow up (a powder keg),
- * fire its volley (Dr Warmachine), start the parry arrow game, or a plain hit.
+ * fire its volley (Dr Warmachine), start the parry arrow game, or a plain hit (which Vairess punches back at).
  */
 export const carryOutPlan = (battle: Battle, enemy: BattleUnit, plan: AiPlan, dice: SeededDice, notes: TurnNotes, enemiesLeft: string[]): Battle => {
   if (plan.spell) return enemyCasts(battle, enemy, plan, dice)
@@ -49,7 +50,9 @@ export const carryOutPlan = (battle: Battle, enemy: BattleUnit, plan: AiPlan, di
   if (isWarMachine(enemy)) return warMachineVolley(battle, enemy.id, plan.targetId, dice, notes.shielded)
   const target = findUnit(battle, plan.targetId)!
   if (triggersParry(enemy, target)) return startParry(battle, enemy, target, dice, notes, enemiesLeft)
-  return strike(battle, enemy.id, plan.targetId, dice, { halved: notes.shielded })
+  const hit = strike(battle, enemy.id, plan.targetId, dice, { halved: notes.shielded })
+  // Vairess can't parry but hits back at a melee hit straight away (see uniqueHeroes/combat/fistCounter.ts).
+  return fistsHitBack(hit, enemy.id, plan.targetId, dice)
 }
 
 /** The fight scene's words for the dragon's flame breath (src/config/effects.ts picks its picture by them). */

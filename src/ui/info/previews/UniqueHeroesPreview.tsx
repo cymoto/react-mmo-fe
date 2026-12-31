@@ -151,7 +151,7 @@ const SpriteRows = ({ title, layers, rows }: { title: string; layers: SpriteLaye
 // Her numbers
 // ---------------------------------------------------------------------------
 
-/** Her starting stats, her gear at each level, and what her pistols and Dash do. */
+/** Her starting stats, her gear at each level, and what her kit does (pistols and Dash, or punch, flying and Fae talents). */
 const HeroNumbers = ({ heroId }: { heroId: UniqueHeroId }) => {
   const hero = UNIQUE_HEROES[heroId]
   return (

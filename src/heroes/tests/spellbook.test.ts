@@ -85,3 +85,11 @@ describe('learnSpell', () => {
     expect(applyAction(game, action)).toEqual(game)
   })
 })
+
+describe('a unique hero with Fae talents (Vairess)', () => {
+  it('learns no spells or miracles (n: her Fae talents take their place)', () => {
+    const vairess = makeTestAdventurer({ uniqueHeroId: 'vairess', stats: smartStats })
+    expect(canLearn(vairess, 'firebolt')).toBe(false)
+    expect(canLearn(makeTestAdventurer({ uniqueHeroId: 'noelani', stats: smartStats }), 'firebolt')).toBe(true)
+  })
+})

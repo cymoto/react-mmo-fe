@@ -80,10 +80,14 @@ export const terrainBlocker = (map: BattleMap, flies = false): (tile: Tile) => b
   return (tile) => blocked.has(tileKey(tile))
 }
 
-/** The tiles nobody can walk onto: mountains, lakes and a village's wall. Flyers only mind the wall. */
+/**
+ * The tiles nobody can walk onto: mountains, lakes and a village's wall. Flyers only mind the wall,
+ * and on a ship's deck its masts too (a deck's walls are masts, not mountains: guess, for Vairess in a boarding battle).
+ */
 const blockingTerrain = (map: BattleMap, flies: boolean): Tile[] => {
   const ramparts = map.ramparts ?? []
-  return flies ? ramparts : [...map.walls, ...map.lakes, ...ramparts]
+  if (flies) return map.deck ? [...map.walls, ...ramparts] : ramparts
+  return [...map.walls, ...map.lakes, ...ramparts]
 }
 
 /**

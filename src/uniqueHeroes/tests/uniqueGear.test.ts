@@ -15,6 +15,7 @@ import {
   uniqueWeaponRules,
   uniqueGearLines,
 } from '../uniqueGear'
+import { NOELANI_PISTOLS } from './heroKits'
 
 const noelani = UNIQUE_HEROES.noelani
 
@@ -56,7 +57,7 @@ describe('uniqueGearLevelOf', () => {
 
 describe('the twin pistols', () => {
   it('hit 1.5 times as hard as a musket', () => {
-    expect(twinPistolsAttack(noelani)).toBe(Math.round(WEAPONS.musket.bonus.attack * noelani.pistols.musketDamageTimes))
+    expect(twinPistolsAttack(noelani)).toBe(Math.round(WEAPONS.musket.bonus.attack * NOELANI_PISTOLS.musketDamageTimes))
   })
 
   it('add their attack and the gear level bonus to her attack', () => {
@@ -66,7 +67,7 @@ describe('the twin pistols', () => {
 
   it('reach as far as the config says and use gunpowder', () => {
     const rules = uniqueWeaponRules(noelaniAt())
-    expect(rules).toEqual({ range: noelani.pistols.range, minRange: 1, ammo: { kind: 'gunpowder', perAttack: noelani.pistols.gunpowderPerShot } })
+    expect(rules).toEqual({ range: NOELANI_PISTOLS.range, minRange: 1, ammo: { kind: 'gunpowder', perAttack: NOELANI_PISTOLS.gunpowderPerShot } })
   })
 
   it('belong to nobody else', () => {
@@ -92,8 +93,8 @@ describe('her battle numbers (worn gear)', () => {
 
   it('give her the pistols\u2019 reach and gunpowder', () => {
     const rules = weaponRules(noelaniAt())
-    expect(rules.range).toBe(noelani.pistols.range)
-    expect(rules.ammo).toEqual({ kind: 'gunpowder', perAttack: noelani.pistols.gunpowderPerShot })
+    expect(rules.range).toBe(NOELANI_PISTOLS.range)
+    expect(rules.ammo).toEqual({ kind: 'gunpowder', perAttack: NOELANI_PISTOLS.gunpowderPerShot })
   })
 
   it('rise when her gear levels up', () => {
@@ -124,7 +125,7 @@ describe('uniqueGearLines', () => {
     const hero = noelaniAt(2)
     const lines = uniqueGearLines(hero)
     expect(lines).toEqual({
-      weapon: { name: `${noelani.pistols.name} (level 2)`, detail: `Attack +${uniqueGearAttack(hero)}, range ${noelani.pistols.range}, ${noelani.pistols.shotsPerTurn} shots a turn, uses gunpowder` },
+      weapon: { name: `${NOELANI_PISTOLS.name} (level 2)`, detail: `Attack +${uniqueGearAttack(hero)}, range ${NOELANI_PISTOLS.range}, ${NOELANI_PISTOLS.shotsPerTurn} shots a turn, uses gunpowder` },
       armor: { name: `${noelani.outfitName} (level 2)`, detail: `Defense +${uniqueGearDefense(hero)}` },
     })
   })

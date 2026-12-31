@@ -4,7 +4,8 @@
  * - then attack an enemy in reach, cast a spell or miracle (or aim one at a tile), or wait.
  *   (The default captain on a ship's deck has two: Attack swings his sword, and Shoot fires his
  *   pistol, each once a turn with a walk between them; see boarding/captainTurn.ts. Noelani shoots her
- *   twin pistols twice and can Dash, with walks between; see src/uniqueHeroes/combat/.)
+ *   twin pistols twice and can Dash, with walks between; Vairess lunges and punches once, or uses one
+ *   Fae talent, walking before and after; see src/uniqueHeroes/combat/.)
  *   Attacks with a bow, musket or mortar, and every spell and miracle, use
  *   up the party's supplies (see supplies.ts); without enough, they can't be used.
  * Acting greys the adventurer out until your next turn. Once everyone has
@@ -40,8 +41,9 @@ import { counterAttack } from '../attacks/counterAttack'
 import { done, readyAdventurer } from './actingUnit'
 import { endTurnIfEveryoneActed } from './endTurn'
 import { facingOf, withFacingToward } from '../board/facing'
-import { hasTwinPistols } from '../../uniqueHeroes/combat/uniqueHeroUnit'
+import { hasFists, hasTwinPistols } from '../../uniqueHeroes/combat/uniqueHeroUnit'
 import { fireTwinPistols } from '../../uniqueHeroes/combat/twinPistols'
+import { punchAt } from '../../uniqueHeroes/combat/lunge'
 
 // Other files (the screen, the tests) import these from here, so every command of
 // your turn stays available from playerTurn.ts.
@@ -90,6 +92,8 @@ export const attackUnit = (battle: Battle, unitId: string, targetId: string, dic
   const unit = readyAdventurer(battle, unitId)
   // Noelani's normal attack is one of her twin pistols' shots (see src/uniqueHeroes/combat/twinPistols.ts).
   if (unit && hasTwinPistols(unit)) return fireTwinPistols(battle, unitId, targetId, dice, aim)
+  // Vairess's normal attack is a lunge and a punch (see src/uniqueHeroes/combat/lunge.ts).
+  if (unit && hasFists(unit)) return punchAt(battle, unitId, targetId, dice, strikeGame)
   const target = findUnit(battle, targetId)
   if (!unit || !target || !canAttack(unit, target, battle.map) || !canAfford(battle, unit, 'attack')) return battle
 
