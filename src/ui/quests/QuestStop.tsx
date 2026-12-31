@@ -14,13 +14,16 @@ import { PlayerHeroTag } from '../shared/PlayerHeroTag'
 import { statBonusText } from './statBonusText'
 import type { Game } from '../useGame'
 import { AidSeaStop } from './AidSeaStop'
+import { ExpeditionAbout } from '../expeditions/ExpeditionAbout'
+import { expeditionOf } from '../expeditions/expeditionView'
 
 /**
  * One stop of the quest under way. At an event: the party, the event's text,
  * and either its choices or, once you've picked, what happened and Continue.
  * At the battle stop: the grid battle, then how it went and Continue.
  * An aid quest says what it carries instead of a villain, and its battles are convoy
- * battles (on the grid) and sea fights (AidSeaStop.tsx).
+ * battles (on the grid) and sea fights (AidSeaStop.tsx). An expedition (see src/ui/expeditions/)
+ * says what it's out for and its haul so far, and its fights can come at any stop.
  */
 export const QuestStop = ({ quest, game }: { quest: ActiveQuest; game: Game }) => {
   return (
@@ -40,8 +43,13 @@ const StopShown = ({ quest, game }: { quest: ActiveQuest; game: Game }) => {
   return <EventStop quest={quest} game={game} />
 }
 
-/** The villain, or for an aid quest what it still carries and for whom: "Carrying 120 food and 60 medicine to Valdor". */
+/**
+ * The villain, or for an aid quest what it still carries and for whom: "Carrying 120 food and 60 medicine to Valdor",
+ * or for an expedition what it's out for and the haul so far.
+ */
 const QuestAbout = ({ quest }: { quest: ActiveQuest }) => {
+  const expedition = expeditionOf(quest)
+  if (expedition) return <ExpeditionAbout expedition={expedition} />
   if (!quest.aid) return <>Villain: <strong>{quest.villain}</strong></>
   const { carried, kingdom } = quest.aid
   return (
@@ -51,16 +59,24 @@ const QuestAbout = ({ quest }: { quest: ActiveQuest }) => {
   )
 }
 
-/** The grid battle against the villain (or an aid quest's convoy battle). Once it's over, what happened and Continue show under it. */
+/** The grid battle against the villain (or an aid quest's convoy battle, or an expedition's fight). Once it's over, what happened and Continue show under it. */
 const BattleStop = ({ quest, game }: { quest: ActiveQuest; game: Game }) => {
   return (
     // data-testid is a name for the smoke tests (see smoke/README.md), like the others in this file.
     <article className="story-card" data-testid="quest-battle">
-      <h3>{quest.aid ? 'Battle: guard the convoy' : `Battle: ${capitalize(quest.villain)}`}</h3>
+      <h3>{battleTitle(quest)}</h3>
       <BattleView game={game} owner={{ kind: 'quest', id: quest.id }} battle={quest.battle!} />
       {quest.outcome !== null && <Outcome quest={quest} game={game} />}
     </article>
   )
+}
+
+/** The battle's heading: whom it's against, or what it's for. */
+const battleTitle = (quest: ActiveQuest): string => {
+  if (quest.aid) return 'Battle: guard the convoy'
+  // An expedition's fight is with whatever was inside the site (a dragon, ghosts, bandits...), so there's no villain to name.
+  if (expeditionOf(quest)) return 'Battle: what lies within'
+  return `Battle: ${capitalize(quest.villain)}`
 }
 
 /** A story event: the party's state, what the next battle will be like, the event card, and its choices or outcome. */

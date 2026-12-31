@@ -1,0 +1,5 @@
+/* The Expeditions board (ExpeditionScreen.tsx): each trip's risk as a small tag, teal for low, gold for medium, red for high. */
+.expedition-risk { padding: 0 6px; border: 1px solid currentColor; border-radius: 10px; font-size: 0.85em; }
+.expedition-risk-low { color: var(--teal); }
+.expedition-risk-medium { color: #e2b848; }
+.expedition-risk-high { color: #e05a4a; }

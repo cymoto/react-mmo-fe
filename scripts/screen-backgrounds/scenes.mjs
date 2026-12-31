@@ -64,6 +64,21 @@ const quests = (c) => {
   c.polygon([[58, 31], [70, 31], [72, 33], [70, 35], [58, 35]], material('#9a6034'))
 }
 
+/** Expeditions: rocky hills under a night sky, with a cave mouth and a lantern on the path up to it. */
+const expeditions = (c) => {
+  c.rect(0, 0, WIDTH - 1, 30, material('#1e2440'), flat)
+  c.dots([[8, 4], [20, 9], [33, 3], [58, 6], [71, 2], [88, 8]], '#c8d0e8')
+  for (const [x, h] of [[14, 22], [38, 30], [66, 26], [90, 20]]) c.polygon([[x - 22, 40], [x, 40 - h], [x + 22, 40]], material('#4a4e5e'))
+  c.rect(0, 36, WIDTH - 1, HEIGHT - 1, material('#3a3a30'), flat)
+  // The cave mouth in the big middle hill.
+  c.ellipse(38, 30, 5, 5, material('#0e0c14'), flat)
+  c.rect(33, 30, 43, 36, material('#0e0c14'), flat)
+  // The path up to it, and a lantern on a post beside it.
+  c.polygon([[30, HEIGHT], [48, HEIGHT], [42, 36], [35, 36]], material('#6a5a3e'), plain)
+  c.rect(56, 34, 56, 46, material('#6a4024'), flat)
+  c.rect(54, 32, 58, 35, material('#fde68a'), flat)
+}
+
 /** Mail: a writing desk with letters, a quill and a candle by a window. */
 const mail = (c) => {
   plankWall(c, '#5a3a24')
@@ -200,6 +215,7 @@ export const SCENES = {
   map,
   inn,
   quests,
+  expeditions,
   mail,
   barracks,
   armory,

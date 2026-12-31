@@ -1,15 +1,11 @@
-import { useState } from 'react'
 import { LOCAL_PLAYER } from '../../core/actions'
 import { formatMoney } from '../../economy/money'
 import type { QuestOffer } from '../../quests/questBoard'
-import { MAX_PARTY } from '../../quests/questRun'
 import { capitalize } from '../shared/text/capitalize'
-import { playerHero } from '../../heroes/playerCharacter'
 import { SupplyAmounts } from '../map/HeldAmounts'
-import { startingPicks, stillHired } from './partyPicks'
-import { captainQuestBlock } from '../../port/captains'
+import { usePartyPicks } from './usePartyPicks'
 import { unlockLineForBossQuest } from '../../map/townUnlocks'
-import { AlwaysGoing, PartyPicker } from './PartyPicker'
+import { WhoGoes } from './PartyPicker'
 import { QuestStop } from './QuestStop'
 import { ResultNotice } from './QuestResultNotice'
 import { AidOfferCard } from './AidOfferCard'
@@ -40,30 +36,14 @@ export const QuestScreen = ({ game }: { game: Game }) => {
  */
 const QuestBoard = ({ game }: { game: Game }) => {
   const { state } = game
-  const you = playerHero(state)
-  // Everyone but your own character is shown (you always go, on top of them).
-  const others = state.adventurers.filter((adventurer) => adventurer.id !== you?.id)
-  // A ship's captain can't go (n): they're greyed out with why, like "Captain of the Gull".
-  const whyNot = (id: string) => captainQuestBlock(state, id)
-  const pickable = others.filter((adventurer) => whyNot(adventurer.id) === null)
-  // Which adventurers are picked to go. useState keeps the list between redraws; it's only
-  // screen state (the rules hear about it when Start is pressed), so it isn't saved.
-  // It starts with everyone picked when they all fit in one party (the function runs once, when the board opens).
-  const [picked, setPicked] = useState<string[]>(() => startingPicks(pickable, MAX_PARTY))
-  // Forget anyone who has since been dismissed (or made a captain).
-  const party = stillHired(picked, pickable)
-  // Start works once anyone at all is going: you, or someone picked.
-  const anyoneGoing = you !== undefined || party.length > 0
+  // Who's going: you, and the others picked (see usePartyPicks.ts, shared with the Expeditions board).
+  const picks = usePartyPicks(state)
+  const { party, anyoneGoing } = picks
 
   return (
     <>
       {state.questResult && <ResultNotice result={state.questResult} game={game} />}
-      {you && <AlwaysGoing you={you} />}
-      {others.length === 0 ? (
-        <p className="shop-detail">Hire adventurers at the inn to take more along.</p>
-      ) : (
-        <PartyPicker adventurers={others} party={party} whyNot={whyNot} onChange={setPicked} />
-      )}
+      <WhoGoes picks={picks} />
       <SuppliesToTake game={game} />
       <h3 className="section-title">Quests</h3>
       <ul className="shop-list">
