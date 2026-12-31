@@ -4,7 +4,7 @@
  */
 import type { StatName } from '../../../heroes/stats'
 
-export const STAT_FEELINGS: Record<StatName, { up: string; down: string }> = {
+const STAT_FEELINGS: Record<StatName, { up: string; down: string }> = {
   strength: { up: 'stronger', down: 'weaker' },
   toughness: { up: 'tougher', down: 'more fragile' },
   agility: { up: 'quicker', down: 'slower' },

@@ -39,7 +39,7 @@ const KNOWN_BLANKS = new Set([
  * How a problem names an event: 'event "wolves"' by its id, or by its place in the
  * list (and its title) when it has no id, like 'event 3 ("A good event")'.
  */
-export const eventPlace = (raw: Fields, index: number): string => {
+const eventPlace = (raw: Fields, index: number): string => {
   if (typeof raw.id === 'string' && raw.id.trim() !== '') return `event "${raw.id}"`
   return typeof raw.title === 'string' && raw.title.trim() !== '' ? `event ${index + 1} ("${raw.title}")` : `event ${index + 1}`
 }

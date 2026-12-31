@@ -48,32 +48,48 @@ const homeEmptyHanded = (state: GameState, quest: ActiveQuest): GameState => {
 
 /** Someone is still standing: pay the reward, hand out experience and loot, and tell the villages. */
 const homeWithTheReward = (state: GameState, quest: ActiveQuest): GameState => {
-  const dice = new SeededDice(quest.seed)
-  // The loot is rolled before the grateful village is picked. Keep that order:
-  // swapping it would change what a saved quest brings home.
-  const loot = rollLoot(dice)
-  const thanks = quest.tags.includes(HELPED_TRAVELLERS_TAG) ? thankedVillage(state.map, dice) : null
-  const clearing = clearCampOnRoad(thanks?.map ?? state.map, quest.clearsCamp)
-  const win = bossWinIfAny(clearing.map, quest)
+  const news = homecomingNews(state.map, quest)
   const result: QuestResult = {
     name: quest.name,
     cameHome: true,
     ...quest.reward,
-    loot,
-    helpedVillage: thanks?.villageName ?? null,
-    clearedCamp: clearing.villageName,
+    loot: news.loot,
+    helpedVillage: news.helpedVillage,
+    clearedCamp: news.clearedCamp,
     fallenHero: null,
-    unlockedTown: win.unlocked,
+    unlockedTown: news.unlockedTown,
     aidDelivered: aidDelivered(quest),
   }
   return {
     ...earn(state, quest.reward.copper),
-    map: win.map,
+    map: news.map,
     adventurers: giveExperience(state.adventurers, quest.party, quest.reward.experience),
-    stash: loot ? [...state.stash, loot] : state.stash,
+    stash: news.loot ? [...state.stash, news.loot] : state.stash,
     activeQuest: null,
     questResult: result,
   }
+}
+
+/** What a party that came home brings with it besides the reward: maybe loot, and the map with its news. */
+interface HomecomingNews {
+  loot: GearId | null
+  /** The map after the grateful village, the cleared camp and the boss win. */
+  map: WorldMap
+  helpedVillage: string | null
+  clearedCamp: string | null
+  unlockedTown: string | null
+}
+
+/** Rolls the loot and the grateful village with the quest's dice, then clears the camp and counts the boss win. */
+const homecomingNews = (map: WorldMap, quest: ActiveQuest): HomecomingNews => {
+  const dice = new SeededDice(quest.seed)
+  // The loot is rolled before the grateful village is picked. Keep that order:
+  // swapping it would change what a saved quest brings home.
+  const loot = rollLoot(dice)
+  const thanks = quest.tags.includes(HELPED_TRAVELLERS_TAG) ? thankedVillage(map, dice) : null
+  const clearing = clearCampOnRoad(thanks?.map ?? map, quest.clearsCamp)
+  const win = bossWinIfAny(clearing.map, quest)
+  return { loot, map: win.map, helpedVillage: thanks?.villageName ?? null, clearedCamp: clearing.villageName, unlockedTown: win.unlocked }
 }
 
 /** A change to the map, and the name of the village it was about (or null when nothing changed). */
@@ -100,7 +116,7 @@ export const clearCampOnRoad = (map: WorldMap, villageId: string | null): Villag
 }
 
 /** True when the quest's last battle had a boss in it (every quest villain fights as one, see battle/enemies/enemyUnits.ts). */
-export const hadBossBattle = (quest: ActiveQuest): boolean => {
+const hadBossBattle = (quest: ActiveQuest): boolean => {
   return quest.battle?.units.some((unit) => unit.side === 'enemy' && unit.id === BOSS_UNIT_ID) ?? false
 }
 

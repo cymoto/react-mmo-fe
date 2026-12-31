@@ -17,10 +17,6 @@ const withInside = (name: string, inside: unknown): unknown => {
 }
 
 describe('readExpeditions', () => {
-  it('reads the real file with no mistakes', () => {
-    expect(readExpeditions(realFile).problems).toEqual([])
-  })
-
   it('reads the stops, the experience, the boosts and the Wisdom thresholds', () => {
     const { kind } = readExpeditions(realFile)
     expect(kind.stops).toEqual({ min: 3, max: 5 })

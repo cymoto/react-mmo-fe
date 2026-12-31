@@ -8,6 +8,7 @@
  * (storyCheck.ts) looks across all of them, and at the real pictures and boss stat blocks.
  */
 import { describe, expect, it } from 'vitest'
+import eventsFile from '../data/events.json'
 import { STORY, STORY_PROBLEMS } from '../library'
 import { storyLibraryProblems } from '../storyCheck'
 import { EVENT_PICTURES, REAL_KNOWN_NAMES } from './realKnownNames'
@@ -15,6 +16,8 @@ import { EVENT_PICTURES, REAL_KNOWN_NAMES } from './realKnownNames'
 describe('the real story files', () => {
   it('have no mistakes in any one event, location or shared choice (each line names the file, event and choice to fix)', () => {
     expect(STORY_PROBLEMS).toEqual([])
+    // Nothing was skipped: every event in the file passed the loader's checks.
+    expect(STORY.events).toHaveLength(eventsFile.events.length)
   })
 
   it('have no mistakes across the whole library (ids, twins, pictures, events no quest can meet, boss stats)', () => {

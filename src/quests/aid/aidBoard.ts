@@ -36,6 +36,7 @@ import { rollKingdomName } from '../../mail/kingdomNames'
 import { isPortOpen } from '../../map/townUnlocks'
 import { hours } from '../../port/port'
 import type { QuestOffer, QuestReward } from '../questBoard'
+import { rollSeed } from '../rollSeed'
 import { cargoTotal, type AidCargo } from './aidQuest'
 import { fillBlanks } from '../story/fillBlanks'
 
@@ -87,7 +88,7 @@ export const rollAidOffer = (dice: SeededDice, id: string, portOpen: boolean): Q
     villain: '',
     place: kingdom,
     stops,
-    seed: Math.floor(dice.next() * 4_294_967_296),
+    seed: rollSeed(dice),
     reward: aidReward(cargo, stops),
     clearsCamp: null,
     challengeRating: aidChallengeRating(cargo),

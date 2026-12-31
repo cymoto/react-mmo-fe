@@ -16,10 +16,10 @@ const FILE = 'aidQuests.json'
  * The routes the game knows, in the order the board rolls them. Each needs its own rules
  * (a naval route needs your transports), so a new route takes code as well as data.
  */
-export const AID_ROUTE_NAMES: readonly AidRoute[] = ['ground', 'naval', 'both']
+const AID_ROUTE_NAMES: readonly AidRoute[] = ['ground', 'naval', 'both']
 
 /** The kinds of stop an aid quest can have: a story event, a convoy battle on the road, or a pirate fight at sea. */
-export const AID_STOP_KINDS: readonly AidStopKind[] = ['event', 'convoy', 'sea']
+const AID_STOP_KINDS: readonly AidStopKind[] = ['event', 'convoy', 'sea']
 
 /** A number that starts at `base` and grows by `perStep` for each step of cargo. */
 export interface GrowingNumber {

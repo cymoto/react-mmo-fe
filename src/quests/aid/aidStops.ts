@@ -17,6 +17,7 @@ import { createSeaFightBattle } from '../../naval/fleets/fleetBattles'
 import { pirateFleetFor } from '../../naval/fleets/pirateFleets'
 import { withCaptainUnits } from '../../port/captains'
 import type { ActiveQuest } from '../activeQuest'
+import { rollSeed } from '../rollSeed'
 import { setUpEventStop } from '../eventStop'
 import { emptyNextFight } from '../story/context'
 import type { StoryLibrary } from '../story/types'
@@ -29,11 +30,6 @@ export const setUpAidStop = (quest: ActiveQuest, state: GameState, library: Stor
   if (kind === 'convoy') return withConvoyBattle(quest, state.adventurers, state.playerHeroId)
   if (kind === 'sea') return withSeaBattle(quest, aid, state)
   return setUpEventStop(quest, state, library)
-}
-
-/** True when the aid quest's stop number `stopIndex` (from 0) is a battle: a convoy battle or a sea fight. */
-export const isAidBattleStop = (aid: AidRun, stopIndex: number): boolean => {
-  return aid.plan[stopIndex] === 'convoy' || aid.plan[stopIndex] === 'sea'
 }
 
 /**
@@ -60,7 +56,7 @@ const withConvoyBattle = (quest: ActiveQuest, roster: readonly Adventurer[], pla
 const withSeaBattle = (quest: ActiveQuest, aid: AidRun, state: GameState): ActiveQuest => {
   const dice = new SeededDice(quest.seed)
   const pirates = pirateFleetFor(aid.pirateRating, dice)
-  const seaSeed = Math.floor(dice.next() * 4_294_967_296)
+  const seaSeed = rollSeed(dice)
   const seaBattle = createSeaFightBattle(withCaptainUnits(state, aid.ships), pirates, seaSeed)
   return { ...quest, aid: { ...aid, seaBattle }, seed: dice.seed }
 }

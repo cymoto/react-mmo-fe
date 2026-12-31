@@ -98,7 +98,7 @@ const readQuests = (reader: JsonReader, file: Fields): BossQuestTemplate[] => {
 }
 
 /** How a quest is named in a mistake: 'quest 2 ("the buried crown of {place}")', or 'quest 2' with no name. */
-export const questPlace = (raw: unknown, index: number): string => {
+const questPlace = (raw: unknown, index: number): string => {
   const name = typeof raw === 'object' && raw !== null ? (raw as Fields).name : undefined
   return typeof name === 'string' && name.trim() !== '' ? `quest ${index + 1} ("${name}")` : `quest ${index + 1}`
 }

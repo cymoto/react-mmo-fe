@@ -25,11 +25,8 @@ describe('scouting chance', () => {
     expect(scoutingChance(game, party, { crystals: 50 })).toBeCloseTo(plain)
   })
 
-  it('is never below 5%', () => {
+  it('is never below 5% or above 95%', () => {
     expect(scoutingChance(game, { resource: 'arrows', party: [caster.id] }, {})).toBe(0.05)
-  })
-
-  it('is never above 95%', () => {
     const giant = makeTestAdventurer({ id: 'a8', level: 100 })
     expect(scoutingChance(scoutingGame([giant]), { resource: 'arrows', party: [giant.id] }, {})).toBe(0.95)
   })

@@ -80,6 +80,6 @@ const withLeaveIt = (choices: StoryChoice[]): StoryChoice[] => {
 }
 
 /** "Leave it": always the last choice at a site, and it changes nothing (n). Its words are in expeditions.json. */
-export const leaveItChoice = (): StoryChoice => {
+const leaveItChoice = (): StoryChoice => {
   return { label: EXPEDITION_KIND.leaveIt.label, tags: ['leave'], chosen: [EXPEDITION_KIND.leaveIt.text] }
 }

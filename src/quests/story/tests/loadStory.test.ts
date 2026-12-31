@@ -1,6 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import eventsFile from '../data/events.json'
-import piecesFile from '../data/pieces.json'
 import { loadStory } from '../loadStory'
 
 /** A small pieces file with one location, for the tests that check one problem at a time. */
@@ -32,19 +30,6 @@ const goodEvent = (): Record<string, unknown> => {
 const load = (event: Record<string, unknown>) => {
   return loadStory({ events: [event], places: ['Ashmoor'], villains: ['the Bone Abbot'] }, pieces)
 }
-
-describe('loadStory with the real content', () => {
-  it('loads every event, location and shared choice with no problems', () => {
-    const { library, problems } = loadStory(eventsFile, piecesFile)
-    expect(problems).toEqual([])
-    expect(library.events).toHaveLength(eventsFile.events.length)
-    // 66 quest events, plus 6 expedition sites and 7 haul events (one per resource).
-    expect(eventsFile.events.length).toBe(79)
-    expect(library.locations).toHaveLength(10)
-    expect(library.rules).toHaveLength(5)
-    expect(library.villains.length).toBeGreaterThan(0)
-  })
-})
 
 describe('loadStory problems', () => {
   it('loads a good event with no problems and fills in the defaults, keeping the name of its picture if it has one', () => {
