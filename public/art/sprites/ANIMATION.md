@@ -180,6 +180,7 @@ What gets drawn, and where it's saved in `public/art/sprites/`:
 | Enemies (and the ship crews) | each file in `scripts/sprites/enemies/` | `enemies/<id>.png` |
 | Effects | each file in `scripts/sprites/effects/` | `effects/<id>.png` |
 | Unique heroes (whole, hero rows, facing right; like Noelani) | each file in `scripts/sprites/unique/` (its own `poses` for any row that differs, like her two-pistol shot) | `unique/<id>.png` |
+| Unique heroes' battle sheets (whole, their own frame size and rows, facing right; Noelani on her brown horse) | a file in `scripts/sprites/unique/` that exports its own `frame` and `rows` (`noelani-mounted.mjs`, the horse in `unique/parts/brownHorse.mjs`) | `unique/noelani-mounted.png` (256 x 192: 64 x 64 frames, rows `idle`, `walk`, `shoot`) |
 
 So a hero sheet is 4 frames of 48 across and 6 rows of 48 down, an enemy sheet 2 rows, and an
 enemy with an extra row 3. Every sheet's exact size is in [`../REPLACE-THE-ART.md`](../REPLACE-THE-ART.md),
@@ -212,7 +213,9 @@ so the numbers live in one place. The main keys:
   "enemies": ["armored_skeleton", "..."],
   "effects": [{ "id": "arrow", "size": 24, "frames": 4 }, "..."],
   "bodies": ["female-brown", "..."], "hair": ["bob-black", "..."], "heroArmor": ["chain-mail", "..."],
-  "tiers": ["bronze", "..."], "tieredWeapons": ["dagger", "..."], "tieredHeroArmor": ["chain-mail", "..."]
+  "tiers": ["bronze", "..."], "tieredWeapons": ["dagger", "..."], "tieredHeroArmor": ["chain-mail", "..."],
+  "unique": ["noelani"],
+  "battleSheets": { "noelani-mounted": { "frame": 64, "rows": ["idle", "walk", "shoot"] } }
 }
 ```
 
@@ -223,6 +226,9 @@ so the numbers live in one place. The main keys:
 - `hands` and `heads`: the pose's hand spots and the head joint for every hero frame. Artists use
   `hands` to fit a weapon; the game uses `heads` to cut the round portraits (section 4).
 - `weapons[].row`: the row each weapon attacks with. The fight card uses this (section 6).
+- `battleSheets`: the unique heroes' battle sheets (in `unique/`), each with its own frame size and
+  rows. Any module in `scripts/sprites/unique/` that exports `frame` and `rows` becomes one.
+  `frameSizeOf`, `rowsOf` and `sheetSize` in `src/sprites/spriteSheets.ts` read it.
 - The lists of ids: which sheets exist. `npm run check-sprites` and the tests check custom files
   and units against them.
 
@@ -256,6 +262,10 @@ battle unit. It returns a list of layers, bottom first, each a `{ kind, id }`:
 - **Enemies**, and everyone on a ship's deck but the heroes, are one whole sheet (`hasOwnSheet`).
 - `adventurerLayers` and `portraitLayers` give the same stack for screens outside battle, so a hero
   looks the same in the inn, the barracks and in battle.
+- **Unique heroes** (like Noelani) are one whole sheet of their own: `unique/noelani.png` everywhere
+  outside battle, and in battle the `battleSheet` their config names, if any (`battleLayersOf`):
+  Noelani rides a brown horse, `unique/noelani-mounted.png`. Her round portrait in the battle's unit
+  info still uses her standing sheet (`unitPortraitLayers`), so it shows her face.
 
 Which file a layer uses is [`src/sprites/sheetUrls.ts`](../../../src/sprites/sheetUrls.ts):
 `placeholderSheetUrl('heroArmor', 'plate-armor')` is `/art/sprites/hero-armor/plate-armor.png`,
@@ -275,7 +285,16 @@ The stack is drawn by [`src/ui/battle/units/SpriteFigure.tsx`](../../../src/ui/b
 
 Every `.sprite-layer` is `position: absolute; inset: 0` (in
 [`src/ui/shared/sprites.css`](../../../src/ui/shared/sprites.css)), so they sit exactly on top of
-each other, in list order. Empty pixels in a sheet are see-through, so the layers below show
+each other, in list order.
+
+A sheet with **bigger frames** than a hero's (a battle sheet like Noelani's 64 x 64 frames on her
+horse) gets a bigger layer: `frameScaleOf` says how many times bigger than 48 its frame is (4/3 for
+64), and `oversizeBox` places the layer that much bigger, stood on the same spot as a hero frame
+(the bottom middle): `left: -16.667%; top: -33.333%; width: 133.333%; height: 133.333%`. So her
+pixels are the same size as everyone's, her hooves stand where a hero's feet would, and the horse
+spills over the tiles beside and above hers (on the board, and up out of the fighter's box on a
+fight card). The Info pages pass `fit`, which squeezes it into the box instead, so it doesn't cover
+the next cell. Empty pixels in a sheet are see-through, so the layers below show
 through. `image-rendering: pixelated` keeps the pixels sharp when the box is bigger than 48 pixels.
 
 The figure's React `key` names every layer (`figureKey`). When any layer changes (other armor, a
@@ -410,6 +429,8 @@ The row comes from `attackRowFor(unit, action, weaponRows)` in
 | Hero, troop, bandit | a scene action starting with `casts` (spells and miracles) | `cast` |
 | Hero, troop, bandit | a normal attack | their weapon's `row` from `layout.json` (`hunting-bow` plays `shoot-bow`, `musket` plays `shoot-gun`, `oak-staff` plays `cast`) |
 | Hero, troop, bandit | a normal attack with no weapon, or one that names no row | `swing` |
+| Unique hero with a battle sheet (Noelani on her horse) | a normal attack (her pistol shot) | the sheet's `attackRow` from `src/config/uniqueHeroes.ts` (`shoot`: the horse rears, turns a little left, she fires) |
+| Unique hero with no battle sheet | a normal attack | `shoot-gun` (both pistols) |
 
 A tiered weapon (`hunting-bow@gold`) plays the same row as its plain one.
 
@@ -517,6 +538,7 @@ fractions, like x 6.5) and which way it faces, and places it there. One tile tak
 | `PREVIEW_RANGE_MS`, `PREVIEW_FLASH_*` | 500, 3 flashes of 120 on / 100 off | `src/config/attackPreview.ts` | The enemy attack preview on the board. |
 | `SAIL_MS_PER_TILE` | 180 | `src/config/naval.ts` | A ship's glide per tile. |
 | `scale(1.35)` | | `src/ui/battle/board/board.css` | How much bigger than its tile a unit is drawn. |
+| battle sheet `frame` | 64 | `scripts/sprites/unique/noelani-mounted.mjs` (`battleSheets` in `layout.json`) | Noelani's mounted frame size; drawn 64/48 = 4/3 times a hero frame (`frameScaleOf`). |
 
 `FRAME`, `FRAMES_PER_ROW`, `ROWS` and `POSES` are baked into every drawn sheet and every custom
 sheet. Changing them means redrawing everything and updating [README.md](README.md) and

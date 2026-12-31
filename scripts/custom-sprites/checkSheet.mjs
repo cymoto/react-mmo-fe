@@ -18,6 +18,8 @@ const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0
  * the layers and enemies and effects (each listed under its own folder's name), and the
  * heroes' own looks: bald bodies (body/, listed as "bodies"), hair (hair/) and armor
  * with no head cover (hero-armor/, listed as "heroArmor"), and the unique heroes' whole sheets (unique/).
+ * A unique hero's battle sheet (like Noelani on her horse) is in unique/ too, but listed under
+ * "battleSheets" with its own frame size and rows (see battleSheetFor).
  */
 const LAYOUT_LISTS = { armor: 'armor', weapons: 'weapons', enemies: 'enemies', effects: 'effects', body: 'bodies', hair: 'hair', 'hero-armor': 'heroArmor', unique: 'unique' }
 const FOLDERS = Object.keys(LAYOUT_LISTS)
@@ -68,11 +70,25 @@ export const knownSheets = (layout) => {
   const sheets = new Set(['body.png'])
   for (const folder of FOLDERS) for (const id of idsIn(layout, folder)) sheets.add(`${folder}/${id}.png`)
   for (const { path } of tierSheets(layout)) sheets.add(path)
+  for (const id of Object.keys(layout.battleSheets ?? {})) sheets.add(`unique/${id}.png`)
   return sheets
 }
 
-/** The rows a sheet has: enemies their own (plus any extra rows, like the dragon's "breathe"), everything else the hero rows. */
+/** A unique hero's battle sheet's entry in the layout ({ frame, rows }), or undefined for any other sheet. */
+const battleSheetFor = (layout, file) => {
+  if (!file.startsWith('unique/')) return undefined
+  return layout.battleSheets?.[file.slice('unique/'.length, -'.png'.length)]
+}
+
+/** The frame size of a sheet: a battle sheet's own (like 64), else the layout's (48). */
+const frameOf = (layout, file) => {
+  return battleSheetFor(layout, file)?.frame ?? layout.frame
+}
+
+/** The rows a sheet has: a battle sheet its own, enemies theirs (plus any extra rows, like the dragon's "breathe"), everything else the hero rows. */
 const rowsFor = (layout, file) => {
+  const battleSheet = battleSheetFor(layout, file)
+  if (battleSheet) return battleSheet.rows
   if (!file.startsWith('enemies/')) return layout.heroRows
   const id = file.slice('enemies/'.length, -'.png'.length)
   return [...layout.enemyRows, ...(layout.enemyExtraRows?.[id] ?? [])]
@@ -86,12 +102,13 @@ const effectFor = (layout, file) => {
 
 /**
  * How big a sheet should be: one frame per column across, one frame per row down.
- * An effect sheet is one row of its own frames, each its own size square.
+ * An effect sheet is one row of its own frames, each its own size square; a battle sheet's frames are its own size.
  */
 export const expectedSize = (layout, file) => {
   const effect = effectFor(layout, file)
   if (effect) return { width: effect.size * effect.frames, height: effect.size }
-  return { width: layout.frame * layout.framesPerRow, height: layout.frame * rowsFor(layout, file).length }
+  const size = frameOf(layout, file)
+  return { width: size * layout.framesPerRow, height: size * rowsFor(layout, file).length }
 }
 
 /** Why a file name isn't a sheet, naming what it could be instead. */
@@ -113,7 +130,7 @@ const sizeProblem = (layout, file, actual) => {
   const rows = rowsFor(layout, file)
   return (
     `is ${actual.width} x ${actual.height} pixels, but should be ${want.width} x ${want.height} ` +
-    `(${layout.framesPerRow} frames of ${layout.frame} across, ${rows.length} rows down: ${rows.join(', ')})`
+    `(${layout.framesPerRow} frames of ${frameOf(layout, file)} across, ${rows.length} rows down: ${rows.join(', ')})`
   )
 }
 

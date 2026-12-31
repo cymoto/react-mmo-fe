@@ -21,6 +21,8 @@
  * Every one of those is cut like a hero layer (the hero rows).
  * - 'unique' is a unique hero's whole sheet (like Noelani), unique/<id>.png: her body, outfit, hair and
  *   weapons all in one picture, cut like a hero layer too and facing right (see src/config/uniqueHeroes.ts).
+ *   Her battle sheet (like unique/noelani-mounted.png, her on a horse) is a 'unique' sheet too, but
+ *   cut at its own frame size into its own rows (layout.json's battleSheets).
  */
 export type SheetKind = 'body' | 'armor' | 'weapons' | 'enemies' | 'hair' | 'heroArmor' | 'unique'
 
@@ -61,6 +63,17 @@ export interface SpriteLayout {
   tieredHeroArmor?: string[]
   /** The unique heroes' whole sheets (unique/<id>.png), like "noelani". Left out in older layouts. */
   unique?: string[]
+  /**
+   * The unique heroes' battle sheets (unique/<id>.png too), by id, like "noelani-mounted": each one's
+   * frame size (bigger than a hero's, to fit a horse) and rows. Left out in older layouts.
+   */
+  battleSheets?: Record<string, BattleSheetCut>
+}
+
+/** How one battle sheet is cut: its square frame's size in pixels, and its rows top to bottom. */
+export interface BattleSheetCut {
+  frame: number
+  rows: string[]
 }
 
 /**
@@ -96,13 +109,57 @@ export interface FrameStyle {
  * `id` is which enemy: a few have extra rows after the usual ones (the dragon's "breathe").
  */
 export const rowsOf = (layout: SpriteLayout, kind: SheetKind, id?: string): string[] => {
+  const battleSheet = battleSheetCut(layout, kind, id)
+  if (battleSheet) return battleSheet.rows
   if (kind !== 'enemies') return layout.heroRows
   return [...layout.enemyRows, ...((id && layout.enemyExtraRows?.[id]) || [])]
 }
 
+/** A unique battle sheet's cut (its frame size and rows), or undefined for any other sheet. */
+const battleSheetCut = (layout: SpriteLayout, kind: SheetKind, id?: string): BattleSheetCut | undefined => {
+  return kind === 'unique' && id ? layout.battleSheets?.[id] : undefined
+}
+
+/** The side of one frame of this sheet, in pixels: a battle sheet's own (like 64), else the layout's (48). */
+export const frameSizeOf = (layout: SpriteLayout, kind: SheetKind, id?: string): number => {
+  return battleSheetCut(layout, kind, id)?.frame ?? layout.frame
+}
+
+/**
+ * How many times bigger than a hero frame this sheet's frame is: 1 for every usual sheet, 4/3 for a
+ * 64-pixel battle sheet. A renderer draws the frame that much bigger, so its pixels match everyone's.
+ */
+export const frameScaleOf = (layout: SpriteLayout, kind: SheetKind, id?: string): number => {
+  return frameSizeOf(layout, kind, id) / layout.frame
+}
+
+/** Where a layer sits in its figure's box, as CSS percentages of the box. */
+export interface LayerBox {
+  left: string
+  top: string
+  width: string
+  height: string
+}
+
+/**
+ * Where to put a frame `scale` times bigger than the figure's box: stood on the same spot as a hero
+ * (the bottom middle, where the feet are), so it spills out evenly to both sides and up. A scale of
+ * 1 fills the box exactly.
+ */
+export const oversizeBox = (scale: number): LayerBox => {
+  const size = scale * 100
+  return { left: percent((100 - size) / 2), top: percent(100 - size), width: percent(size), height: percent(size) }
+}
+
+/** A CSS percentage, like "-25%" (rounded to 3 places so 4/3 doesn't print 16 digits). */
+const percent = (value: number): string => {
+  return `${Math.round(value * 1000) / 1000}%`
+}
+
 /** How big a whole sheet of this kind (and enemy `id`) is: one frame per column across, one frame per row down. */
 export const sheetSize = (layout: SpriteLayout, kind: SheetKind, id?: string): SheetSize => {
-  return { width: layout.frame * layout.framesPerRow, height: layout.frame * rowsOf(layout, kind, id).length }
+  const frame = frameSizeOf(layout, kind, id)
+  return { width: frame * layout.framesPerRow, height: frame * rowsOf(layout, kind, id).length }
 }
 
 /** Which row (counted from 0 at the top) an animation is on. */
@@ -116,13 +173,13 @@ const rowIndex = (layout: SpriteLayout, kind: SheetKind, row: string, id?: strin
  * The style that shows frame `frameNumber` of animation `row`, with every
  * pixel drawn `scale` times bigger. The frame number wraps around, so a
  * renderer can count up forever and the animation loops. `id` is the enemy,
- * for the few sheets with extra rows (see rowsOf).
+ * for the few sheets with extra rows (see rowsOf), or the unique battle sheet (its own frame size).
  *
  * The background moves left and up (negative numbers) so the frame we want
  * lands in the top left corner of the window.
  */
 export const frameStyle = (layout: SpriteLayout, kind: SheetKind, row: string, frameNumber: number, scale = 1, id?: string): FrameStyle => {
-  const size = layout.frame * scale
+  const size = frameSizeOf(layout, kind, id) * scale
   const column = columnOf(layout, frameNumber)
   const x = -column * size
   const y = -rowIndex(layout, kind, row, id) * size

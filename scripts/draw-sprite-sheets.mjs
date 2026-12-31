@@ -44,6 +44,12 @@
  *   in one picture, nothing stacked on top, the same size and rows as a hero sheet, facing right.
  *   A module may export `poses` for any row whose poses aren't the heroes' own (Noelani shoots
  *   with both arms out). layout.json lists them under unique.
+ * - A unique hero can also have a battle sheet of her own (src/config/uniqueHeroes.ts `battleSheet`),
+ *   used only on the battle board and fight cards: Noelani riding a brown horse,
+ *   unique/noelani-mounted.png, drawn by scripts/sprites/unique/noelani-mounted.mjs. A unique module
+ *   that exports its own `frame` (its frame size, like 64) and `rows` (its own rows, each a list of
+ *   poses) is one of these: it's drawn at that size with those rows only, and layout.json lists it
+ *   under battleSheets with its frame size and rows (and not under unique).
  *
  * Each armor, weapon, enemy and effect is its own file in scripts/sprites/armor/,
  * weapons/, enemies/ or effects/, which this script finds by itself. To add one, add a
@@ -109,6 +115,30 @@ const sheet = (rows, posesFor, draw, mirror = false, drawnRows = rows) => {
     })
   })
   return big
+}
+
+/**
+ * A unique hero's battle sheet (a module with its own `frame` and `rows`, like Noelani on her horse):
+ * each of its rows' poses drawn on a frame of its own size, outlined, laid out in a grid like any sheet.
+ */
+const battleSheet = (layer) => {
+  const size = layer.frame
+  const rows = Object.keys(layer.rows)
+  const big = new Canvas(size * FRAMES_PER_ROW, size * rows.length)
+  rows.forEach((row, r) =>
+    layer.rows[row].forEach((pose, c) => {
+      const one = new Canvas(size, size)
+      layer.draw(one, pose, row)
+      one.outline()
+      one.pixels.forEach((line, y) => line.forEach((color, x) => color && big.set(c * size + x, r * size + y, color)))
+    }),
+  )
+  return big
+}
+
+/** True for a unique module that is a battle sheet: it says its own frame size and rows (see battleSheet). */
+const isBattleSheet = (layer) => {
+  return Boolean(layer.frame && layer.rows)
 }
 
 /**
@@ -224,7 +254,9 @@ const layout = (armor, weapons, enemies, effects, looks, unique) => {
     tieredWeapons: weapons.filter(isTiered).map((layer) => layer.id),
     tieredHeroArmor: armor.filter((layer) => layer.forHeroes && isTiered(layer)).map((layer) => layer.id),
     // The unique heroes' whole sheets (unique/<id>.png), cut like hero sheets.
-    unique: unique.map((layer) => layer.id),
+    unique: unique.filter((layer) => !isBattleSheet(layer)).map((layer) => layer.id),
+    // The unique heroes' battle sheets (unique/<id>.png too), each with its own frame size and rows.
+    battleSheets: Object.fromEntries(unique.filter(isBattleSheet).map((layer) => [layer.id, { frame: layer.frame, rows: Object.keys(layer.rows) }])),
   }
 }
 
@@ -256,8 +288,14 @@ const drawSheets = (armor, weapons, enemies, effects, looks, unique) => {
     heroArmor: heroSheets(looks.heroArmor),
     tieredWeapons: tieredWeaponSheets(weapons, heroPoses),
     tieredHeroArmor: tieredHeroArmorSheets(armor, heroPoses),
-    unique: Object.fromEntries(unique.map((layer) => [layer.id, sheet(ROWS, (row) => layer.poses?.[row] ?? POSES[row], layer.draw)])),
+    unique: Object.fromEntries(unique.map((layer) => [layer.id, uniqueSheet(layer)])),
   }
+}
+
+/** A unique hero's sheet: her battle sheet at its own size, or her whole hero-sized sheet (with any rows of her own poses). */
+const uniqueSheet = (layer) => {
+  if (isBattleSheet(layer)) return battleSheet(layer)
+  return sheet(ROWS, (row) => layer.poses?.[row] ?? POSES[row], layer.draw)
 }
 
 /** Writes one sheet as public/art/sprites/<folder>/<id>.png. */
@@ -300,7 +338,7 @@ console.log(
   Object.keys(drawn.sheets.heroArmor).length,
   'hero armor and',
   Object.keys(drawn.sheets.unique).length,
-  'unique hero sprite sheets, and',
+  'unique hero sprite sheets (battle sheets included), and',
   drawn.sheets.tieredWeapons.length + drawn.sheets.tieredHeroArmor.length,
   'tier sheets (weapons and hero armor above Copper).',
 )

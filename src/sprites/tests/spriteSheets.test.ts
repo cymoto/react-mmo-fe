@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { frameStyle, rowsOf, sheetSize, type SpriteLayout } from '../spriteSheets'
+import { frameScaleOf, frameStyle, oversizeBox, rowsOf, sheetSize, type SpriteLayout } from '../spriteSheets'
 
 // A small layout like public/art/sprites/layout.json: 48 x 48 frames, 4 to a row.
 const LAYOUT: SpriteLayout = {
@@ -108,5 +108,45 @@ describe('enemy sheets with extra rows (the dragon’s breathe)', () => {
   it('makes that sheet a row taller, and finds the extra row in it', () => {
     expect(sheetSize(withDragon, 'enemies', 'dragon')).toEqual({ width: 192, height: 144 })
     expect(frameStyle(withDragon, 'enemies', 'breathe', 1, 1, 'dragon').backgroundPosition).toBe('-48px -96px')
+  })
+})
+
+// A unique hero's battle sheet (layout.json's battleSheets, like Noelani on her horse) has its own
+// frame size and rows. It sits in the unique folder, beside her standing sheet.
+describe('a battle sheet (its own frame size and rows)', () => {
+  const WITH_MOUNT: SpriteLayout = { ...LAYOUT, unique: ['noelani'], battleSheets: { 'noelani-mounted': { frame: 64, rows: ['idle', 'walk', 'shoot'] } } }
+
+  it('has its own rows, while a standing unique sheet keeps the hero rows', () => {
+    expect(rowsOf(WITH_MOUNT, 'unique', 'noelani-mounted')).toEqual(['idle', 'walk', 'shoot'])
+    expect(rowsOf(WITH_MOUNT, 'unique', 'noelani')).toEqual(LAYOUT.heroRows)
+  })
+
+  it('is 4 of its own frames wide and one of its rows tall per row', () => {
+    expect(sheetSize(WITH_MOUNT, 'unique', 'noelani-mounted')).toEqual({ width: 256, height: 192 })
+  })
+
+  it('cuts its frames at its own size', () => {
+    expect(frameStyle(WITH_MOUNT, 'unique', 'shoot', 2, 1, 'noelani-mounted')).toEqual({
+      width: 64,
+      height: 64,
+      backgroundPosition: '-128px -128px',
+      backgroundSize: '256px 192px',
+    })
+  })
+
+  it('is drawn a third bigger than a hero frame (64 against 48), so its pixels are the same size', () => {
+    expect(frameScaleOf(WITH_MOUNT, 'unique', 'noelani-mounted')).toBeCloseTo(4 / 3)
+    expect(frameScaleOf(WITH_MOUNT, 'unique', 'noelani')).toBe(1)
+    expect(frameScaleOf(WITH_MOUNT, 'body')).toBe(1)
+  })
+})
+
+describe('oversizeBox', () => {
+  it('stands a bigger frame on the same spot as a hero frame: bottom middle, spilling up and to both sides', () => {
+    expect(oversizeBox(1.5)).toEqual({ left: '-25%', top: '-50%', width: '150%', height: '150%' })
+  })
+
+  it('leaves a frame of the usual size filling its box', () => {
+    expect(oversizeBox(1)).toEqual({ left: '0%', top: '0%', width: '100%', height: '100%' })
   })
 })

@@ -1,8 +1,9 @@
 /**
  * The Previews page's Unique heroes section (admins only): a look at one unique hero (picked at
  * the top: every hero in src/config/uniqueHeroes.ts) the way the game shows her, all on one page:
- * - her battle sprite playing every animation row, her round portrait, and her dialogue portrait
- *   standing on the left and on the right (mirrored there, as in a story scene),
+ * - her standing sprite (used everywhere outside battle) playing every animation row, her battle
+ *   sprite if she has one (Noelani on her horse) playing its own rows, her round portrait, and her
+ *   dialogue portrait standing on the left and on the right (mirrored there, as in a story scene),
  * - her stats, her gear at every level with its upgrade price, and her abilities in plain words,
  * - a playable dialogue preview: pick any quest of her chain (every file in uniqueHeroes/quests/data/)
  *   and any scene of it, and it plays in the real dialogue box.
@@ -17,7 +18,8 @@ import { UNIQUE_HEROES, UNIQUE_HERO_IDS, type UniqueHeroId } from '../../../conf
 import type { GameState } from '../../../core/gameState'
 import { formatMoney } from '../../../economy/money'
 import { maxHp, STAT_INFO, STAT_NAMES } from '../../../heroes/stats'
-import { uniqueHeroLayers } from '../../../sprites/unitSprites'
+import { rowsOf } from '../../../sprites/spriteSheets'
+import { battleLayersOf, uniqueHeroLayers, type SpriteLayer } from '../../../sprites/unitSprites'
 import type { Scene, SceneId, UniqueQuest } from '../../../uniqueHeroes/quests/questTypes'
 import { newUniqueAdventurer } from '../../../uniqueHeroes/uniqueHeroes'
 import { SPRITE_LAYOUT } from '../../art/sprites'
@@ -72,29 +74,19 @@ const HeroPicker = ({ current, onPick }: { current: UniqueHeroId; onPick: (id: U
 // How she looks
 // ---------------------------------------------------------------------------
 
-/** Her battle sprite in every row, her round portrait, and her dialogue portrait on both sides. */
+/** Her standing sprite and battle sprite in every row, her round portrait, and her dialogue portrait on both sides. */
 const HeroLooks = ({ heroId }: { heroId: UniqueHeroId }) => {
   const hero = UNIQUE_HEROES[heroId]
   // useMemo makes the sample adventurer once per hero, not on every redraw.
   const adventurer = useMemo(() => newUniqueAdventurer(heroId), [heroId])
   const portrait = { kind: 'picture', src: uniqueHeroPortraitSrc(heroId), hero: adventurer } as const
+  const battleSheetId = hero.battleSheet?.id
   return (
     <>
       <h3 className="section-title">{hero.name}</h3>
       <p className="shop-detail">{hero.looks}</p>
-      <div className="shop-card anim-card">
-        <h4>Battle sprite</h4>
-        <div className="anim-rows">
-          {SPRITE_LAYOUT.heroRows.map((row) => (
-            <figure key={row} className="anim-cell">
-              <div className="anim-figure">
-                <SpriteFigure layers={uniqueHeroLayers(heroId)} row={row} />
-              </div>
-              <figcaption>{row}</figcaption>
-            </figure>
-          ))}
-        </div>
-      </div>
+      <SpriteRows title={battleSheetId ? 'Standing sprite (everywhere outside battle)' : 'Battle sprite'} layers={uniqueHeroLayers(heroId)} rows={SPRITE_LAYOUT.heroRows} />
+      {battleSheetId && <SpriteRows title="Battle sprite (the board and fight cards)" layers={battleLayersOf(hero.battleSheet, heroId)} rows={rowsOf(SPRITE_LAYOUT, 'unique', battleSheetId)} />}
       <div className="shop-card anim-card">
         <h4>Portraits</h4>
         <div className="unique-preview-portraits">
@@ -115,6 +107,25 @@ const HeroLooks = ({ heroId }: { heroId: UniqueHeroId }) => {
         </div>
       </div>
     </>
+  )
+}
+
+/** One card: a sprite playing each of these rows, each labelled with the row's name (squeezed to fit its cell). */
+const SpriteRows = ({ title, layers, rows }: { title: string; layers: SpriteLayer[]; rows: string[] }) => {
+  return (
+    <div className="shop-card anim-card">
+      <h4>{title}</h4>
+      <div className="anim-rows">
+        {rows.map((row) => (
+          <figure key={row} className="anim-cell">
+            <div className="anim-figure">
+              <SpriteFigure layers={layers} row={row} fit />
+            </div>
+            <figcaption>{row}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
   )
 }
 

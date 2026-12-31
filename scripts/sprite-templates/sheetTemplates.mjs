@@ -200,7 +200,7 @@ const weaponAndTierFiles = (layout) => {
 }
 
 // ---------------------------------------------------------------------------
-// Unique hero templates (each unique hero's whole sheet, like Noelani's)
+// Unique hero templates (each unique hero's whole sheet, like Noelani's, and any battle sheet of hers)
 // ---------------------------------------------------------------------------
 
 /** One template per unique hero sheet (unique/<id>.png), on the hero marks, with that sheet faint underneath. */
@@ -209,6 +209,42 @@ const uniqueHeroFiles = (layout) => {
     path: `unique/${id}.png`,
     placeholder: `unique/${id}.png`,
     draw: (placeholder) => heroLookTemplate(layout, ['UNIQUE', ...wordsOf(id.replaceAll('-', ' '))], placeholder),
+  }))
+}
+
+/**
+ * The guides in one battle sheet frame (`size` square): its edge, the ground line two pixels above
+ * the bottom (the hooves or feet stand just above it, like a hero's on y = 45 of 48), and the dotted
+ * middle line, where the frame is stood on the tile.
+ */
+const battleFrameMarks = (plot, size) => {
+  boxOutline(plot, 0, 0, size - 1, size - 1, SHEET_COLORS.edge)
+  for (let x = 0; x < size; x++) plot(x, size - 2, SHEET_COLORS.ground)
+  middleColumn(plot, size, size - 2)
+}
+
+/**
+ * One unique hero's battle sheet template (like Noelani on her horse, layout.json's battleSheets):
+ * its own frame size and rows, its placeholder faint underneath, the guides in every frame, each
+ * row's name in its first frame, and the sheet's name under the first.
+ */
+export const battleSheetTemplate = (layout, id, placeholder) => {
+  const { frame: size, rows } = layout.battleSheets[id]
+  const grid = underlay(placeholder, size * layout.framesPerRow, size * rows.length)
+  rows.forEach((row, r) => {
+    for (let c = 0; c < layout.framesPerRow; c++) battleFrameMarks(cellPen(grid, c * size, r * size, size), size)
+    label(grid, [row.toUpperCase()], 2, r * size + 2)
+  })
+  label(grid, wordsOf(id.replaceAll('-', ' ')), 2, 2 + LINE_HEIGHT)
+  return grid
+}
+
+/** One template per unique hero battle sheet (unique/<id>.png), with that sheet faint underneath. */
+const battleSheetFiles = (layout) => {
+  return Object.keys(layout.battleSheets ?? {}).map((id) => ({
+    path: `unique/${id}.png`,
+    placeholder: `unique/${id}.png`,
+    draw: (placeholder) => battleSheetTemplate(layout, id, placeholder),
   }))
 }
 
@@ -278,6 +314,7 @@ export const templateFiles = (layout) => {
     ...troopFiles(layout),
     ...weaponAndTierFiles(layout),
     ...uniqueHeroFiles(layout),
+    ...battleSheetFiles(layout),
     ...layout.enemies.map((id) => ({
       path: `enemies/${id}.png`,
       placeholder: `enemies/${id}.png`,

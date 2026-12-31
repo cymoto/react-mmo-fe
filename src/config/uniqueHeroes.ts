@@ -45,6 +45,19 @@ export interface DashSkill {
 }
 
 /**
+ * A sprite sheet a unique hero is drawn from in battle only (the battle board and fight cards),
+ * instead of her standing sheet (unique/<id>.png, used everywhere else). It's in the same folder,
+ * unique/<id>.png with this `id`, and is drawn by scripts/sprites/unique/<id>.mjs at its own frame
+ * size and with its own rows (layout.json's battleSheets says which).
+ */
+export interface UniqueBattleSheet {
+  /** The sheet's id, like 'noelani-mounted' (unique/noelani-mounted.png). */
+  id: string
+  /** The row she plays for a normal attack on a fight card, like 'shoot'. */
+  attackRow: string
+}
+
+/**
  * One unique hero as written in UNIQUE_HERO_DATA below. Their id is their key there (like
  * `noelani`), so it isn't written again inside. Their quests aren't listed here either: each quest
  * is its own file in src/uniqueHeroes/quests/data/, saying whose quest it is and which step of
@@ -59,6 +72,11 @@ export interface UniqueHeroData {
    * (see heroes/heroLook.ts). Her own sprite sheet replaces the body in battle (see sprites/unitSprites.ts).
    */
   look: HeroLook
+  /**
+   * Her battle sheet, if she has one (see UniqueBattleSheet). Left out, she fights in her standing
+   * sheet, playing its shoot-gun row for a normal attack.
+   */
+  battleSheet?: UniqueBattleSheet
   /** Her starting stats (n: Agility 6, the rest around 3). */
   stats: Stats
   /** The unique weapon and outfit she always wears, named for the screens. */
@@ -83,6 +101,9 @@ const UNIQUE_HERO_DATA = {
     looks: 'An anime girl with long blue hair, a sleeveless red crop top and baggy white pants, dual wielding pistols (n).',
     // Long blue hair (n); the pale skin is a guess.
     look: { gender: 'female', skin: 'pale', hair: 'long', hairColor: 'blue' },
+    // n: "in battle she should be riding a brown horse"; her shot: the horse rears up and turns a
+    // little left, then she fires her pistol (scripts/sprites/unique/noelani-mounted.mjs).
+    battleSheet: { id: 'noelani-mounted', attackRow: 'shoot' },
     stats: { strength: 3, intelligence: 3, agility: 6, wisdom: 3, faith: 3, toughness: 3 },
     outfitName: 'Noelani’s outfit',
     pistols: { name: 'Twin pistols', range: 5, musketDamageTimes: 1.5, shotsPerTurn: 2, gunpowderPerShot: 1 },

@@ -106,6 +106,17 @@ frame 1 brings both pistols up, frame 2 aims, frame 3 fires the front pistol, fr
 Her `shoot-bow` row is the same (she has no bow). Those two rows don't follow the template's hand
 dots (they're for one long gun): follow her faint drawing in `templates/unique/noelani.png`.
 
+**In battle she rides a brown horse** (n: "use her like regular standing portrait thing for most
+things EXCEPT in battle she should be riding a brown horse"): the battle board and fight cards draw
+her from a second, bigger sheet, `unique/noelani-mounted.png`, **256 x 192**: 4 frames of **64 x 64**
+across, 3 rows (`idle`, `walk`, `shoot`), facing right, hooves on y = 61 (the ground line 2 pixels
+above the bottom, like a hero's feet). `shoot` is her attack: the horse rears up and turns a little
+to its left (frames 1 and 2), she fires her pistol (frame 3, the muzzle flash) and the horse comes
+down (frame 4). The game draws a 64-pixel frame a third bigger than a hero's and stands it on the
+same spot, so her pixels match everyone's. `src/config/uniqueHeroes.ts` names it (`battleSheet`);
+everything else (cards, portraits, Info previews) keeps her standing sheet. Its template is
+`templates/unique/noelani-mounted.png`; a hand-drawn one goes at `custom/unique/noelani-mounted.png`.
+
 She also has a big **dialogue portrait** for the story scenes, `public/art/portraits/noelani.png`:
 **96 x 144**, one picture, facing right (the game flips it when she talks from the right side). For
 now it's just her sprite made bigger: the middle 32 x 48 of her first `idle` frame, 3 times bigger,
@@ -443,7 +454,12 @@ drawing script too (`scripts/sprites/effects/<name>.mjs`, `frames`), run
   `unique/parts/noelaniLook.mjs`), drawn whole into `unique/<id>.png` on the hero rows. A file may export
   `poses` for rows whose poses aren't the heroes' own (Noelani's two-pistol shot). `layout.json` lists them
   under `unique`; the sheet kind is `unique`, and `src/sprites/unitSprites.ts` draws any unit or adventurer
-  with `uniqueHeroId` from it (and her attack plays `shoot-gun`, `src/sprites/attackRows.ts`). Her dialogue
+  with `uniqueHeroId` from it (and her attack plays `shoot-gun`, `src/sprites/attackRows.ts`). A file that
+  exports its own `frame` (size) and `rows` (each row's poses) is a **battle sheet** instead, drawn at that
+  size with only those rows and listed under `battleSheets` in `layout.json`: Noelani on her brown horse,
+  `noelani-mounted.mjs` (the horse is `unique/parts/brownHorse.mjs`; her parts shared with her standing
+  sheet are `unique/parts/noelaniParts.mjs`). Her config's `battleSheet` makes the battle board and fight
+  cards draw her from it (`battleLayersOf` in `unitSprites.ts`) and play its `attackRow` (`shoot`). Her dialogue
   portrait is made by `scripts/draw-portrait-art.mjs` from the sheet that `scripts/portraits/<id>.mjs` names
   (its first idle frame scaled up; the crop, scale, custom check and templates are in
   `scripts/portraits/portraitRules.mjs`); `draw-sprite-sheets.mjs` runs it last, after the sheets. In the game, `src/sprites/dialoguePortraits.ts` picks the file and whether to mirror it, and
@@ -478,7 +494,7 @@ drawing script too (`scripts/sprites/effects/<name>.mjs`, `frames`), run
   `layout.json` (run `node scripts/draw-sprite-templates.mjs`; `draw-sprite-sheets.mjs` runs it at the end).
   The marks (`templates.mjs`), the big labelled guides (`guides.mjs`) and the per-enemy and per-effect
   templates are in `scripts/sprite-templates/`; the PNG writer every script shares is `scripts/png.mjs`.
-  A test fails if any enemy, effect, weapon, hero look, troop body, troop armor, tier or unique hero sheet has no template of the right size
+  A test fails if any enemy, effect, weapon, hero look, troop body, troop armor, tier, unique hero or battle sheet has no template of the right size
   (and `scripts/portraits/tests/` if a dialogue portrait or its template is missing or the wrong size).
 - If the frame size, the rows or the poses ever change, redraw every sheet and the templates,
   and update this page.

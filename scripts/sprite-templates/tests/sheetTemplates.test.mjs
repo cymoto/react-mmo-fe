@@ -8,6 +8,7 @@ import { SHEET_COLORS } from '../templates.mjs'
 import { tierSheets } from '../../sprites/tierSheets.mjs'
 import {
   LABEL_COLOR,
+  battleSheetTemplate,
   effectSizeTemplate,
   effectTemplate,
   enemyKindTemplate,
@@ -153,6 +154,25 @@ describe('hero look templates', () => {
   })
 })
 
+describe('battle sheet templates (a unique hero’s own frame size and rows, like Noelani on her horse)', () => {
+  const WITH_MOUNT = { ...SMALL_LAYOUT, battleSheets: { 'noelani-mounted': { frame: 64, rows: ['idle', 'walk', 'shoot'] } } }
+
+  it('is named at the same path as the sheet, with it faint underneath', () => {
+    const file = templateFiles(WITH_MOUNT).find((f) => f.path === 'unique/noelani-mounted.png')
+    expect(file.placeholder).toBe('unique/noelani-mounted.png')
+  })
+
+  it('is the sheet’s own size: 4 of its frames across, one of its rows down', () => {
+    expect(sizeOf(battleSheetTemplate(WITH_MOUNT, 'noelani-mounted', null))).toEqual({ width: 256, height: 192 })
+  })
+
+  it('draws the ground line two pixels above the bottom of every frame, and labels the rows', () => {
+    const grid = battleSheetTemplate(WITH_MOUNT, 'noelani-mounted', null)
+    for (let r = 0; r < 3; r++) expect(grid[r * 64 + 62][10]).toBe(SHEET_COLORS.ground)
+    expect(grid.slice(0, 10).flatMap((line) => line.slice(0, 64))).toContain(LABEL_COLOR)
+  })
+})
+
 describe('fromPng', () => {
   it('reads back what toPng wrote', () => {
     const grid = [[null, '#ff000080'], ['#00ff00', null]]
@@ -195,6 +215,10 @@ describe('the templates on disk', () => {
     const heroSize = { width: 192, height: 48 * LAYOUT.heroRows.length }
     expect(sizeOnDisk('body.png')).toEqual(heroSize)
     for (const id of LAYOUT.armor) expect([id, sizeOnDisk(`armor/${id}.png`)]).toEqual([id, heroSize])
+  })
+
+  it('has a template of the right size for every unique hero battle sheet', () => {
+    for (const id of Object.keys(LAYOUT.battleSheets ?? {})) expect([id, sizeOnDisk(`unique/${id}.png`)]).toEqual([id, expectedSize(LAYOUT, `unique/${id}.png`)])
   })
 
   it('has a template of the right size for every weapon sheet and every tier sheet', () => {

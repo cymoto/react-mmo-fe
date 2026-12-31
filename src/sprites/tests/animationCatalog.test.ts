@@ -42,6 +42,18 @@ describe('animationGroups', () => {
     expect(group('uniqueHeroes').entries).toEqual([])
   })
 
+  it('shows a unique hero’s battle sheet after her standing one, playing its own rows (Noelani on her horse)', () => {
+    const withMount = animationGroups({ ...layout, unique: ['noelani'], battleSheets: { 'noelani-mounted': { frame: 64, rows: ['idle', 'walk', 'shoot'] } } }, names)
+    const entries = withMount.find((g) => g.id === 'uniqueHeroes')!.entries
+    expect(entries[1]).toEqual({
+      type: 'figure',
+      key: 'unique-noelani-mounted',
+      label: 'Noelani in battle',
+      layers: [{ kind: 'unique', id: 'noelani-mounted' }],
+      rows: ['idle', 'walk', 'shoot'],
+    })
+  })
+
   it('shows the bare troops’ body playing every hero row', () => {
     expect(group('body').entries).toEqual([
       { type: 'figure', key: 'body', label: 'Body (troops and bandits)', layers: [{ kind: 'body' }], rows: ['idle', 'swing', 'shoot-bow'] },
@@ -125,7 +137,7 @@ describe('the real layout', () => {
   it('has a group entry for every sheet listed in layout.json', async () => {
     const real = (await import('../../../public/art/sprites/layout.json')).default as CatalogLayout
     const counts = animationGroups(real, names).map((g) => g.entries.length)
-    expect(counts).toEqual([1, real.bodies!.length, HAIR_STYLE_IDS.length, real.armor.length, real.heroArmor!.length, real.unique!.length, real.weapons.length, real.enemies.length, real.effects.length])
+    expect(counts).toEqual([1, real.bodies!.length, HAIR_STYLE_IDS.length, real.armor.length, real.heroArmor!.length, real.unique!.length + Object.keys(real.battleSheets ?? {}).length, real.weapons.length, real.enemies.length, real.effects.length])
     expect(real.unique).toContain('noelani')
   })
 })

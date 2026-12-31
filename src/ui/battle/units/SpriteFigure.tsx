@@ -10,6 +10,11 @@
  * - `row` is the animation, like "idle", "walk", "swing" or "attack".
  * - `once` plays it one time over `durationMs` and stays on the last frame
  *   (an attack on a fight card); otherwise it loops (idle, walk).
+ * - A sheet with bigger frames than a hero's (a unique hero's battle sheet, like Noelani's 64 x 64
+ *   frames on her horse) is drawn that much bigger than the figure's box (a third bigger for 64
+ *   against 48), stood on the same spot (the bottom middle), so its pixels are the same size as
+ *   everyone else's and it spills out over the tiles round it. `fit` squeezes it into the box
+ *   instead (the Info pages, where it would cover its neighbours).
  * Custom sheets win over the placeholders (see src/ui/art/sprites.ts).
  *
  * Tiered gear (like a Sapphire plate armor) needs nothing special here: each tier
@@ -17,13 +22,14 @@
  */
 import type { CSSProperties } from 'react'
 import type { SpriteLayer } from '../../../sprites/unitSprites'
-import { rowsOf } from '../../../sprites/spriteSheets'
+import { frameScaleOf, oversizeBox, rowsOf } from '../../../sprites/spriteSheets'
 import { SPRITE_LAYOUT, spriteSheetUrl } from '../../art/sprites'
 
 /** How long one loop of an idle or walk row takes, in milliseconds (4 frames). */
 const LOOP_MS = 800
 
-export const SpriteFigure = ({ layers, row, once = false, durationMs = LOOP_MS }: { layers: SpriteLayer[]; row: string; once?: boolean; durationMs?: number }) => {
+export const SpriteFigure = (props: { layers: SpriteLayer[]; row: string; once?: boolean; durationMs?: number; fit?: boolean }) => {
+  const { layers, row, once = false, durationMs = LOOP_MS, fit = false } = props
   return (
     // The key names every layer, so when any layer changes (a new skin tone, other armor) the whole
     // figure is built again and every layer's animation starts together. Without it React would
@@ -31,7 +37,7 @@ export const SpriteFigure = ({ layers, row, once = false, durationMs = LOOP_MS }
     // while the hair stood still, n saw on the Hero looks page).
     <div key={figureKey(layers)} className="gear-figure sprite-figure" aria-hidden="true">
       {layers.map((layer) => (
-        <div key={layerKey(layer)} className="sprite-layer" style={layerStyle(layer, row, once, durationMs)} />
+        <div key={layerKey(layer)} className="sprite-layer" style={{ ...layerStyle(layer, row, once, durationMs), ...layerPlace(layer, fit) }} />
       ))}
     </div>
   )
@@ -56,6 +62,18 @@ const layerStyle = (layer: SpriteLayer, row: string, once: boolean, durationMs: 
     backgroundPositionY: positionY,
     ...animationStyle(once, durationMs),
   }
+}
+
+/**
+ * Where the layer sits in the figure: filling it (the CSS default, inset 0), or, for a sheet with
+ * bigger frames, that much bigger and stood on the same bottom-middle spot (see oversizeBox).
+ * Only right and bottom are cleared here (not the inset shorthand), as React warns when a style
+ * mixes a shorthand with its own parts.
+ */
+const layerPlace = (layer: SpriteLayer, fit: boolean): CSSProperties => {
+  const scale = frameScaleOf(SPRITE_LAYOUT, layer.kind, layer.id)
+  if (fit || scale === 1) return {}
+  return { right: 'auto', bottom: 'auto', ...oversizeBox(scale) }
 }
 
 /** How big the sheet is drawn (4 frames wide, one row tall per row) and how far down the row is. */

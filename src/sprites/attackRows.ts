@@ -7,7 +7,9 @@
  * sword swings); casting a spell or miracle plays "cast". An enemy plays
  * its "attack" row whatever it does, unless that move has a row of its own
  * (the dragon's flame breath plays "breathe", see ENEMY_MOVE_ROWS). A unique hero's normal
- * attack plays her own sheet's attack row (Noelani fires both pistols: "shoot-gun", see UNIQUE_ATTACK_ROW).
+ * attack plays her battle sheet's attack row from the config (Noelani on her horse: "shoot", the
+ * horse rears and she fires), or, with no battle sheet, her standing sheet's twin-pistol row
+ * ("shoot-gun", see UNIQUE_ATTACK_ROW).
  *
  * Pure: the caller passes the weapons' rows (from layout.json).
  */
@@ -15,6 +17,7 @@ import type { BattleUnit } from '../battle/units'
 import { BREATH_ACTION } from '../battle/turns/enemyAction'
 import { baseIdOf } from '../gear/gearTiers'
 import { hasOwnSheet, heldWeapon, type MaybeUniqueHero } from './unitSprites'
+import { UNIQUE_HEROES, type UniqueBattleSheet } from '../config/uniqueHeroes'
 
 /** Enemy moves with a row of their own on the enemy's sheet, by the scene's action words. Everything else plays "attack". */
 const ENEMY_MOVE_ROWS: Readonly<Record<string, string>> = {
@@ -24,7 +27,7 @@ const ENEMY_MOVE_ROWS: Readonly<Record<string, string>> = {
 /** The row a hero plays for a normal attack when their weapon names no row of its own (or they have no weapon). */
 const DEFAULT_ATTACK_ROW = 'swing'
 
-/** The row a unique hero plays for a normal attack: her sheet's shoot-gun row (Noelani's twin pistols, both arms out). */
+/** The row a unique hero with no battle sheet plays for a normal attack: her sheet's shoot-gun row (twin pistols, both arms out). */
 const UNIQUE_ATTACK_ROW = 'shoot-gun'
 
 /**
@@ -35,8 +38,13 @@ const UNIQUE_ATTACK_ROW = 'shoot-gun'
 export const attackRowFor = (unit: BattleUnit & MaybeUniqueHero, action: string, weaponRows: Readonly<Record<string, string>>): string => {
   if (hasOwnSheet(unit)) return ENEMY_MOVE_ROWS[action] ?? 'attack'
   if (isCasting(action)) return 'cast'
-  if (unit.uniqueHeroId) return UNIQUE_ATTACK_ROW
+  if (unit.uniqueHeroId) return uniqueAttackRowOf(UNIQUE_HEROES[unit.uniqueHeroId]?.battleSheet)
   return weaponRowOf(unit, weaponRows) || DEFAULT_ATTACK_ROW
+}
+
+/** A unique hero's attack row: her battle sheet's own (like "shoot"), or the standing sheet's twin-pistol row. */
+export const uniqueAttackRowOf = (battleSheet: UniqueBattleSheet | undefined): string => {
+  return battleSheet?.attackRow ?? UNIQUE_ATTACK_ROW
 }
 
 /** True for a scene action that is a spell or miracle, like "casts Heal". */
