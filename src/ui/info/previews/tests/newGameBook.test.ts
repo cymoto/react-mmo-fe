@@ -5,9 +5,13 @@ import { NEW_GAME_BOOK_STORY } from '../../../../config/newGameBook'
 import {
   BOOK_COVER_PAGE,
   beginLine,
+  bookPageNumber,
   canBegin,
   isNamesPage,
+  landingSide,
   lastBookPage,
+  leafTurnBetween,
+  liftingSide,
   nextBookPage,
   pageForBookKey,
   previousBookPage,
@@ -52,5 +56,28 @@ describe('the new game book', () => {
   it('says who the new game would start as, or nothing while a name is missing', () => {
     expect(beginLine({ character: ' Ada ', kingdom: ' Valdor ' })).toBe('Would start a new game as Ada of Valdor')
     expect(beginLine({ character: 'Ada', kingdom: '' })).toBeNull()
+  })
+
+  it('turns a leaf only between two open spreads, forward or back', () => {
+    expect(leafTurnBetween(1, 2)).toBe('next')
+    expect(leafTurnBetween(3, 2)).toBe('back')
+    // Opening and closing the book swing the cover instead, and staying put turns nothing.
+    expect(leafTurnBetween(BOOK_COVER_PAGE, 1)).toBeNull()
+    expect(leafTurnBetween(1, BOOK_COVER_PAGE)).toBeNull()
+    expect(leafTurnBetween(2, 2)).toBeNull()
+  })
+
+  it('lifts the leaf off one side and lands it on the other', () => {
+    expect(liftingSide('next')).toBe('right')
+    expect(landingSide('next')).toBe('left')
+    expect(liftingSide('back')).toBe('left')
+    expect(landingSide('back')).toBe('right')
+  })
+
+  it('numbers the pages two to a spread, starting at 1 on the first left page', () => {
+    expect(bookPageNumber(1, 'left')).toBe(1)
+    expect(bookPageNumber(1, 'right')).toBe(2)
+    expect(bookPageNumber(3, 'left')).toBe(5)
+    expect(bookPageNumber(lastBookPage(), 'right')).toBe(lastBookPage() * 2)
   })
 })
