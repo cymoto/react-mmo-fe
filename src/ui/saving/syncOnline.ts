@@ -8,18 +8,24 @@
  *   4. only then tell the server the gifts are picked up ("claim" them).
  * If anything fails on the way, the server keeps the gifts and the next sync hands them out
  * again; the game remembers which gift ids it has added, so none is added twice.
+ *
+ * During an admin's practice game (practiceGame.ts) a sync does nothing at all: no gifts are
+ * fetched or added, nothing is uploaded or claimed.
  */
 import { LOCAL_PLAYER, type ReceiveGiftsAction } from '../../core/actions'
 import { applyAction } from '../../core/applyAction'
 import type { GameState } from '../../core/gameState'
 import { claimGifts, fetchGifts, uploadSave } from './cloudApi'
-import type { GameMessage } from '../useGame'
+import type { GameMessage } from '../gameMessage'
+import { isPracticing } from './practiceGame'
 
 /**
  * Runs one sync and says whether the save went up. `leaving` is true when the tab is being hidden
  * or closed: then there's only time for the upload, so gifts wait for the next sync.
+ * During a practice game it skips the whole sync and says all is well (there's nothing to save).
  */
 export const syncOnline = async (latestState: { current: GameState }, dispatch: (message: GameMessage) => void, leaving: boolean): Promise<boolean> => {
+  if (isPracticing()) return true
   if (leaving) return uploadSave(latestState.current)
   const gifts = await fetchGifts()
   if (gifts.length === 0) return uploadSave(latestState.current)

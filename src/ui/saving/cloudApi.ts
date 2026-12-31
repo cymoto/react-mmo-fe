@@ -8,6 +8,7 @@
 import type { GameState } from '../../core/gameState'
 import { readSave, writeSave } from '../../core/saving/saveFormat'
 import type { ReceivedGift } from '../../economy/gifts'
+import { isPracticing } from './practiceGame'
 
 /** Who's signed in. signInOn is false until the Google secrets are set in Cloudflare. */
 export interface Account {
@@ -48,8 +49,10 @@ export const fetchOnlineSave = async (): Promise<GameState | null> => {
 /**
  * Stores the game online. keepalive lets the upload finish even when the tab is closing
  * (browsers only allow that for small bodies, so big saves go without it).
+ * During a practice game nothing is sent, and the answer is false (nothing went up).
  */
 export const uploadSave = async (state: GameState): Promise<boolean> => {
+  if (isPracticing()) return false
   const body = writeSave(state)
   try {
     const response = await fetch('/api/save', { method: 'PUT', body, keepalive: body.length < 60_000 })
@@ -76,8 +79,12 @@ export const fetchGifts = async (): Promise<ReceivedGift[]> => {
   }
 }
 
-/** Tells the server the game has added these gifts, so it stops handing them out. True when it heard. */
+/**
+ * Tells the server the game has added these gifts, so it stops handing them out. True when it heard.
+ * During a practice game nothing is sent, so the gifts stay waiting for the real game.
+ */
 export const claimGifts = async (ids: number[]): Promise<boolean> => {
+  if (isPracticing()) return false
   try {
     const response = await fetch('/api/gifts/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) })
     return response.ok

@@ -3,8 +3,10 @@
  *
  * The Worker checks on every request that the signed-in player is the admin, so these only
  * work for the admin; anyone else gets an error (403).
+ * During a practice game (src/ui/saving/practiceGame.ts) the requests that change accounts send nothing.
  */
 import type { MoneyTierId } from '../../config/money'
+import { isPracticing } from '../saving/practiceGame'
 
 /** One registered account, as the Admin tab lists it. Times are milliseconds since 1970; lastSavedAt is null with no save yet. */
 export interface AdminAccount {
@@ -59,8 +61,9 @@ const getJson = async <T>(address: string): Promise<T> => {
   return (await response.json()) as T
 }
 
-/** Sends a JSON body to an address, throwing if the Worker says no. */
+/** Sends a JSON body to an address, throwing if the Worker says no (or, during a practice game, without sending it). */
 const sendJson = async (method: string, address: string, body: unknown): Promise<void> => {
+  if (isPracticing()) throw new Error('Nothing is changed during a practice game')
   const response = await fetch(address, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
   if (!response.ok) throw new Error(`The server answered ${response.status}`)
 }
