@@ -16,6 +16,7 @@ import { focusedAmount } from './castingFocus'
 import { magicDamageFrom, poweredAmount, rollDamage } from '../attacks/combat'
 import type { SeededDice } from '../../core/random'
 import { withDamageTaken } from '../hitPoints'
+import { dustMisses, lineForHit } from '../../uniqueHeroes/combat/talents/faeStatuses'
 import { paidFor, SPELLS, type SpellId } from './spells'
 import type { BattleUnit } from '../units'
 
@@ -86,8 +87,13 @@ const healEffect = (caster: BattleUnit, spell: SpellId, target: BattleUnit, open
   return { changed: { ...target, hp: target.hp + amount }, line: `${opening} and heals ${amount}.` }
 }
 
-/** Damage is the preview times the cast's power, rolled up or down (see combat.ts), then a Barrier takes some off. */
+/**
+ * Damage is the preview times the cast's power, rolled up or down (see combat.ts), then a Barrier takes some off.
+ * A caster covered in Vairess's Fairydust may miss, and her Fae trick can turn a lethal one into a dodge (see
+ * uniqueHeroes/combat/talents/faeStatuses.ts).
+ */
 const damageEffect = (caster: BattleUnit, spell: SpellId, target: BattleUnit, opening: string, dice: SeededDice, power: number): EffectOutcome => {
+  if (dustMisses(caster, dice)) return { changed: target, line: `${opening}, but it goes astray in the Fairydust.` }
   const amount = blockDamage(target, rollDamage(poweredAmount(spellAmount(caster, spell, target), power), caster, dice))
-  return { changed: withDamageTaken(target, amount), line: `${opening} for ${amount}.` }
+  return { changed: withDamageTaken(target, amount), line: lineForHit(target, amount, `${opening} for ${amount}.`) }
 }

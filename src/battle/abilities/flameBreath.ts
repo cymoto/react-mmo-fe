@@ -24,6 +24,7 @@ import { addLog, findUnit, livingFighters, replaceUnit, type Battle } from '../b
 import { magicDamage, rollDamage } from '../attacks/combat'
 import { isInside, tileKey, type BattleMap, type Tile } from '../grid'
 import { withDamageTaken } from '../hitPoints'
+import { lineForHit } from '../../uniqueHeroes/combat/talents/faeStatuses'
 import type { BattleUnit } from '../units'
 
 /** The four ways the dragon can face to breathe. */
@@ -82,7 +83,7 @@ export const breatheFire = (battle: Battle, dragonId: string, direction: BreathD
 /** One hero caught in the breath loses their share of the fire, and the log says how much. (Who fell is said once, after everyone burned.) */
 const burnHero = (battle: Battle, dragon: BattleUnit, hero: BattleUnit, dice: SeededDice, halved: boolean): Battle => {
   const damage = fireDamage(dragon, hero, dice, halved)
-  return addLog(replaceUnit(battle, withDamageTaken(hero, damage)), `The flames burn ${hero.name} for ${damage}.`)
+  return addLog(replaceUnit(battle, withDamageTaken(hero, damage)), lineForHit(hero, damage, `The flames burn ${hero.name} for ${damage}.`))
 }
 
 /** One hero's share of the fire: the dragon's magic hit, rolled, halved while shielded, then less any Barrier. */

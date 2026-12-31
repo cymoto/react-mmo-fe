@@ -28,6 +28,7 @@ import {
 import { CAST_ACTION_PREFIX, isSelfOnly, type FightScene } from './scenes'
 import { SPELL_IDS, SPELLS } from '../magic/spells'
 import { baseIdOf } from '../../gear/gearTiers'
+import { talentEffectUse } from '../../uniqueHeroes/combat/talents/talentEffects'
 
 export type { EffectId, EffectMotion }
 
@@ -45,6 +46,8 @@ export interface EffectActor {
 export interface EffectTarget {
   unitId: string
   dodged: boolean
+  /** True when the dodge was Vairess's Fae trick: a sparkle plays on her (see effectPlays.ts). Left out otherwise. */
+  slippedAway?: boolean
 }
 
 /** Everything the screen needs to play a scene's effect. */
@@ -75,7 +78,7 @@ export interface EffectPlan {
 export const planSceneEffect = (scene: Pick<FightScene, 'action' | 'actorId' | 'results'>, actor: EffectActor, jumpAtMs: number): EffectPlan | null => {
   const choice = chooseEffect(scene.action, actor)
   if (!choice) return null
-  const targets = scene.results.map((result) => ({ unitId: result.unitId, dodged: result.change === 'dodge' }))
+  const targets = scene.results.map((result) => ({ unitId: result.unitId, dodged: result.change === 'dodge', ...(result.slippedAway ? { slippedAway: true } : {}) }))
   // Cast on yourself (a Heal, a Barrier): the card shows only the caster, so the effect plays over them, with nothing flying.
   if (isSelfOnly(scene)) return { ...timed(choice.effect, 'self', targets, jumpAtMs), launch: null }
   return timed(choice.effect, choice.motion, targets, jumpAtMs)
@@ -90,10 +93,10 @@ interface EffectChoice {
   motion: EffectMotion
 }
 
-/** Picks the effect from the action words: a normal attack, a spell, or an enemy ability. */
+/** Picks the effect from the action words: a normal attack, a spell, Vairess's Fae talents, or an enemy ability. */
 const chooseEffect = (action: string, actor: EffectActor): EffectChoice | null => {
   if (action === 'attacks') return choiceOf({ effect: attackEffect(actor) })
-  const use = spellUse(action) ?? ABILITY_EFFECTS[action]
+  const use = spellUse(action) ?? talentEffectUse(action) ?? ABILITY_EFFECTS[action]
   return use ? choiceOf(use) : null
 }
 

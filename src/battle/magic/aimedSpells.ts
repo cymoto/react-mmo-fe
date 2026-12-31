@@ -24,6 +24,7 @@ import { canFreeze, iceTilesFor, raiseIce } from './iceWall'
 import { knowsAndCanPay, paidFor, SPELLS, type SpellId } from './spells'
 import { spellAmount } from './spellEffects'
 import { withDamageTaken } from '../hitPoints'
+import { dustMisses, faeTrickSaves } from '../../uniqueHeroes/combat/talents/faeStatuses'
 import { isCart } from '../board/structures'
 import type { BattleUnit } from '../units'
 
@@ -120,9 +121,15 @@ const hitVictims = (battle: Battle, hit: BattleUnit[], caster: BattleUnit, spell
   let next = battle
   const parts: string[] = []
   for (const target of hit) {
+    // A caster covered in Vairess's Fairydust may miss each one (see uniqueHeroes/combat/talents/faeStatuses.ts).
+    if (dustMisses(caster, dice)) {
+      parts.push(`missing ${target.name} in the Fairydust`)
+      continue
+    }
     const amount = blockDamage(target, rollDamage(poweredAmount(spellAmount(caster, spell, target), power), caster, dice))
+    // Her Fae trick turns a lethal hit into a dodge (withDamageTaken does it; the log says so).
+    parts.push(faeTrickSaves(target, amount) ? `${target.name}, who slips away (Fae trick)` : `${target.name} for ${amount}`)
     next = replaceUnit(next, withDamageTaken(findUnit(next, target.id)!, amount))
-    parts.push(`${target.name} for ${amount}`)
   }
   next = addLog(next, `${caster.name} casts ${SPELLS[spell].name}, hitting ${parts.join(', ')}.`)
   for (const target of hit) next = afterHurt(next, findUnit(next, target.id)!)

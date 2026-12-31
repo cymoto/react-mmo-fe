@@ -16,6 +16,7 @@ import { POISON_HP_SHARE, POISON_TURNS } from '../../config/combat'
 import { addLog, afterHurt, livingUnits, replaceUnit, type Battle } from '../battleState'
 import { shareOfMostHp, withDamageTaken } from '../hitPoints'
 import type { BattleUnit, Side } from '../units'
+import { lineForHit, sparkleDamage } from '../../uniqueHeroes/combat/talents/faeStatuses'
 
 /** How many more turns the unit's poison lasts (0 when it isn't poisoned, or the field is missing). */
 export const poisonTurnsLeft = (unit: BattleUnit): number => {
@@ -49,9 +50,10 @@ export const poisonTick = (battle: Battle, side: Side): Battle => {
 
 /** One unit loses its poison damage, the poison wears down a turn, and the log says so (and if it fell). */
 const hurtByPoison = (battle: Battle, unit: BattleUnit): Battle => {
-  const damage = Math.min(poisonDamage(unit), unit.hp)
+  // Vairess's Sparkleshield halves it, and her Fae trick dodges it if it would kill her (see uniqueHeroes/combat/talents/faeStatuses.ts).
+  const damage = Math.min(sparkleDamage(unit, poisonDamage(unit)), unit.hp)
   const hurt = { ...withDamageTaken(unit, damage), poisonTurns: poisonTurnsLeft(unit) - 1 }
-  const logged = addLog(replaceUnit(battle, hurt), `${unit.name} takes ${damage} poison damage.`)
+  const logged = addLog(replaceUnit(battle, hurt), lineForHit(unit, damage, `${unit.name} takes ${damage} poison damage.`))
   const woreOff = hurt.hp > 0 && !isPoisoned(hurt) ? addLog(logged, `The poison wears off ${unit.name}.`) : logged
   return afterHurt(woreOff, hurt)
 }

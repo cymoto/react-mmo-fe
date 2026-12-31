@@ -22,9 +22,15 @@ export type Terrain = 'plains' | 'mountain' | 'lake' | 'forest' | 'deck'
 /** What happened to one unit in a scene. `amount` is the HP (or MP) it lost or gained; 0 for a dodge or a shield. */
 export interface SceneResult {
   unitId: string
-  /** 'mp' is MP lost; 'mpUp' and 'divinityUp' are MP and Divinity given back (a mana potion, holy water). */
-  change: 'hit' | 'dodge' | 'heal' | 'shield' | 'haste' | 'determination' | 'mp' | 'mpUp' | 'divinityUp'
+  /**
+   * 'mp' is MP lost; 'mpUp' and 'divinityUp' are MP and Divinity given back (a mana potion, holy water).
+   * Vairess's Fae talents (see src/uniqueHeroes/combat/talents/): 'dusted' (Fairydust on an enemy),
+   * 'sparkle' (her Sparkleshield), 'faeTrick' (her Fae trick readied) and 'blink' (she blinked).
+   */
+  change: 'hit' | 'dodge' | 'heal' | 'shield' | 'haste' | 'determination' | 'mp' | 'mpUp' | 'divinityUp' | 'dusted' | 'sparkle' | 'faeTrick' | 'blink'
   amount: number
+  /** True on a dodge that was Vairess's Fae trick saving her from a lethal hit: the card adds a sparkle. Left out otherwise. */
+  slippedAway?: boolean
 }
 
 export interface FightScene {

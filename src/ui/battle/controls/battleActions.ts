@@ -12,6 +12,7 @@ import type { SpellId } from '../../../battle/magic/spells'
 import type { BattleUnit } from '../../../battle/units'
 import type { Move } from './battleModes'
 import type { ItemId } from '../../../items/items'
+import type { FaeTalentId } from '../../../config/faeTalents'
 
 /** A battle command before the battle it's for and the player are added. */
 export type BattleCommand = Record<string, unknown>
@@ -42,6 +43,11 @@ export const moveCommand = (unit: BattleUnit, move: Move, target: BattleUnit): B
 /** Noelani dashes to a tile (see uniqueHeroes/combat/dash.ts). */
 export const dashCommand = (unitId: string, to: Tile): BattleCommand => {
   return { type: 'dash', unit: unitId, to }
+}
+
+/** Vairess uses a Fae talent: on a tile for Fairydust or Blink, or on herself (no tile) for the others (see uniqueHeroes/combat/talents/). */
+export const talentCommand = (unitId: string, talent: FaeTalentId, target?: Tile): BattleCommand => {
+  return target ? { type: 'useFaeTalent', unit: unitId, talent, target } : { type: 'useFaeTalent', unit: unitId, talent }
 }
 
 /** Cast an aimed spell at a tile straight away (one that skips the casting game). */

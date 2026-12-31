@@ -20,6 +20,8 @@ import { withChangesScene, type SceneResult } from '../scenes/scenes'
 import { withDamageTaken } from '../hitPoints'
 import type { BattleUnit } from '../units'
 import { turnToward } from '../board/facing'
+import { faeTrickSaves, slipAwayLine, slippedAway } from '../../uniqueHeroes/combat/talents/faeStatuses'
+import { dustMissLine } from '../../uniqueHeroes/combat/talents/talentText'
 
 /** Ways to change a strike. Each one left out takes its usual value. */
 export interface StrikeOptions {
@@ -44,20 +46,31 @@ export const strike = (unturned: Battle, attackerId: string, targetId: string, d
   const battle = turnToward(unturned, attackerId, findUnit(unturned, targetId)!.tile)
   const attacker = findUnit(battle, attackerId)!
   const target = findUnit(battle, targetId)!
-  const { dodged, damage } = rollStrike(battle, attacker, target, dice, halved, power)
+  const rolled = rollStrike(battle, attacker, target, dice, halved, power)
+  // Vairess's Fae trick turns a hit that would kill her into a dodge (see uniqueHeroes/combat/talents/faeStatuses.ts).
+  const slipped = !rolled.dodged && faeTrickSaves(target, rolled.damage)
+  const dodged = rolled.dodged || slipped
+  const damage = dodged ? 0 : rolled.damage
   // A counter attack is named in the log first, so it reads as one.
   const noted = action === 'counters' ? addLog(battle, `${attacker.name} counters ${target.name}!`) : battle
-  const after = dodged ? addLog(noted, `${target.name} dodges ${attacker.name}.`) : landHit(noted, attacker, target, damage)
+  const after = dodged ? missed(noted, attacker, target, rolled.dusted === true, slipped) : landHit(noted, attacker, target, damage)
   if (!showScene) return after
   // The target's own result is named; anyone a boulder's splash or a chill also caught is found by comparing.
-  const targetResult: SceneResult = { unitId: targetId, change: dodged ? 'dodge' : 'hit', amount: damage }
+  const targetResult: SceneResult = { unitId: targetId, change: dodged ? 'dodge' : 'hit', amount: damage, ...(slipped ? { slippedAway: true } : {}) }
   return withChangesScene(battle, after, attackerId, action, [targetResult])
 }
 
-/** Rolls the dodge and the damage, puts the shot's power on it, then lets a Barrier take some off. A dodge does 0. */
-const rollStrike = (battle: Battle, attacker: BattleUnit, target: BattleUnit, dice: SeededDice, halved: boolean, power: number): { dodged: boolean; damage: number } => {
-  const { dodged, damage: rolled } = resolveAttack(attacker, target, dice, halved, battle.map)
-  return { dodged, damage: dodged ? 0 : blockDamage(target, poweredAmount(rolled, power)) }
+/** Rolls the dodge and the damage, puts the shot's power on it, then lets a Barrier take some off. A dodge does 0. `dusted`: it missed in Fairydust. */
+const rollStrike = (battle: Battle, attacker: BattleUnit, target: BattleUnit, dice: SeededDice, halved: boolean, power: number): { dodged: boolean; damage: number; dusted?: boolean } => {
+  const { dodged, damage: rolled, dusted } = resolveAttack(attacker, target, dice, halved, battle.map)
+  return { dodged, dusted, damage: dodged ? 0 : blockDamage(target, poweredAmount(rolled, power)) }
+}
+
+/** The hit didn't land: a dodge, a miss in Fairydust, or Vairess's Fae trick (which is then used up). Only logged. */
+const missed = (battle: Battle, attacker: BattleUnit, target: BattleUnit, dusted: boolean, slipped: boolean): Battle => {
+  if (slipped) return addLog(replaceUnit(battle, slippedAway(target)), slipAwayLine(target))
+  if (dusted) return addLog(battle, dustMissLine(attacker, target))
+  return addLog(battle, `${target.name} dodges ${attacker.name}.`)
 }
 
 /** The hit lands: take off the damage, log it, see who fell, then any ability the attacker has adds to it. */

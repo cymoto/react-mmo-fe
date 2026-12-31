@@ -22,6 +22,7 @@ import type { Facing } from './board/facing'
 import type { ItemBag } from '../items/items'
 import type { PlayMark } from './scenes/enemyWalks'
 import type { UniqueHeroId } from '../config/uniqueHeroes'
+import type { FaeTalentId } from '../config/faeTalents'
 import { BASE_MOVE, AGILITY_PER_EXTRA_MOVE } from '../config/combat'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
@@ -215,6 +216,26 @@ export interface BattleUnit {
    * Left out (and in older saves): Dash is ready.
    */
   dashWait?: number
+  /**
+   * A unique hero with Fae talents (Vairess): her talents, in menu order, in place of spells and miracles
+   * (copied from her config line when her battle unit is made). Left out for everyone else: no talents.
+   */
+  talents?: FaeTalentId[]
+  /**
+   * Her Fae talents' cooldowns: how many more of her turns until each one can be used again (set to the
+   * talent's `cooldownTurns` when she uses it, one less at the start of each of your turns; see
+   * src/uniqueHeroes/combat/talents/talentWaits.ts). A talent left out is ready. Left out (and in older saves): all ready.
+   */
+  talentWaits?: Partial<Record<FaeTalentId, number>>
+  /**
+   * How many more of your turns this unit is covered in Vairess's Fairydust: each of its attacks and
+   * spells has an extra chance to miss (see src/uniqueHeroes/combat/talents/faeStatuses.ts). 0 or left out: not dusted.
+   */
+  dustedTurns?: number
+  /** How many more of your turns Vairess's Sparkleshield halves all the damage she takes. 0 or left out: none. */
+  sparkleTurns?: number
+  /** How many more of your turns Vairess's Fae trick turns the first hit that would kill her into a dodge. 0 or left out: none. */
+  faeTrickTurns?: number
 }
 
 /** What the default captain (or Noelani, see src/uniqueHeroes/combat/) has used so far this turn (see splitTurn above). */
@@ -227,6 +248,12 @@ export interface SplitTurn {
   stepsUsed: number
   /** A unique hero with twin pistols (Noelani): how many shots she has fired this turn. Left out: none. */
   shotsFired?: number
+  /**
+   * A unique hero with Fae talents (Vairess): true once she has used a talent this turn. Each turn she either
+   * attacks or uses one talent, never both (n): this blocks her punch and any other talent, and a punch
+   * (`slashed` or `shot`) blocks talents (see src/uniqueHeroes/combat/talents/talentTurn.ts). Left out: none used.
+   */
+  talentUsed?: boolean
 }
 
 /** The armor and weapon a unit is drawn in (gear ids, or null for none). */

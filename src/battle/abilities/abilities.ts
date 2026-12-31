@@ -38,6 +38,7 @@ import { addLog, findUnit, livingFighters, replaceUnit, withResult, type Battle 
 import { attackDamage, rollDamage } from '../attacks/combat'
 import { distance } from '../grid'
 import { withDamageTaken, withHealing } from '../hitPoints'
+import { faeTrickSaves, lineForHit, slipAwayLine } from '../../uniqueHeroes/combat/talents/faeStatuses'
 import type { BattleUnit } from '../units'
 
 export type EnemyAbility =
@@ -85,9 +86,12 @@ export const drainLife = (battle: Battle, unitId: string): Battle => {
   let totalDrained = 0
   for (const hero of drainTargets(battle, drainer)) {
     // A Barrier on the hero takes some off (see barrier.ts), and nobody loses more HP than they have.
-    const taken = Math.min(blockDamage(hero, amount), hero.hp)
+    const blocked = Math.min(blockDamage(hero, amount), hero.hp)
+    // Vairess's Fae trick dodges a drain that would kill her: nothing is drained from her.
+    const taken = faeTrickSaves(hero, blocked) ? 0 : blocked
+    if (taken !== blocked) result = addLog(result, slipAwayLine(hero))
     totalDrained += taken
-    result = replaceUnit(result, withDamageTaken(hero, taken))
+    result = replaceUnit(result, withDamageTaken(hero, blocked))
   }
   const healed = withHealing(drainer, totalDrained)
   result = addLog(replaceUnit(result, healed), `${drainer.name} drains ${totalDrained} HP from the heroes around it.`)
@@ -104,7 +108,7 @@ export const blast = (battle: Battle, unitId: string, dice: SeededDice, halved: 
   const caught = battle.units.filter((unit) => unit.id !== blaster.id && unit.hp > 0 && distance(blaster.tile, unit.tile) <= radius)
   for (const unit of caught) {
     const damage = blastDamage(blaster, unit, dice, halved)
-    result = addLog(replaceUnit(result, withDamageTaken(unit, damage)), `The blast hits ${unit.name} for ${damage}.`)
+    result = addLog(replaceUnit(result, withDamageTaken(unit, damage)), lineForHit(unit, damage, `The blast hits ${unit.name} for ${damage}.`))
   }
   return withFallen(battle, result)
 }

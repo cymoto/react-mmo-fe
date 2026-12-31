@@ -21,6 +21,7 @@ import type { BattleUnit } from '../units'
 import { isForest, type BattleMap } from '../grid'
 import { FOREST_DODGE } from '../../config/terrain'
 import { BASE_DAMAGE, DODGE_PER_AGILITY, MAX_DODGE, MAX_DAMAGE_SPREAD, SPREAD_CUT_PER_WISDOM } from '../../config/combat'
+import { dustMisses } from '../../uniqueHeroes/combat/talents/faeStatuses'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
 export { BASE_DAMAGE, DODGE_PER_AGILITY, MAX_DODGE, MAX_DAMAGE_SPREAD, SPREAD_CUT_PER_WISDOM }
@@ -93,13 +94,17 @@ export interface AttackResult {
   dodged: boolean
   /** 0 when dodged. */
   damage: number
+  /** True when it missed because the attacker is covered in Vairess's Fairydust (it counts as dodged too). Left out otherwise. */
+  dusted?: boolean
 }
 
 /**
  * One normal attack. `halved` is true while the target is shielded (a quest
  * event can give the party a shield for the first enemy turn). `map` lets a forest help the target dodge.
+ * An attacker covered in Fairydust first rolls to miss, before the target's dodge (see faeStatuses.ts).
  */
 export const resolveAttack = (attacker: BattleUnit, target: BattleUnit, dice: SeededDice, halved: boolean, map?: BattleMap): AttackResult => {
+  if (dustMisses(attacker, dice)) return { dodged: true, damage: 0, dusted: true }
   if (attacker.attackKind === 'physical' && dice.next() < dodgeChance(attacker, target, map)) {
     return { dodged: true, damage: 0 }
   }
