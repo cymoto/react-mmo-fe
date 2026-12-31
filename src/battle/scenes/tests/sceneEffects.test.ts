@@ -3,7 +3,7 @@ import { EFFECTS, EFFECT_IDS } from '../../../config/effects'
 import { planSceneEffect, type EffectActor } from '../sceneEffects'
 import type { SceneResult } from '../scenes'
 
-// The fight card's jump top (JUMP_AT_MS in src/ui/battle/FightCard.tsx). Effects start there.
+// The fight card's jump top (JUMP_AT_MS in src/config/battleTimings.ts). Effects start there.
 const JUMP = 350
 
 /** A hero holding a weapon, or an enemy of a kind (enemies hold no weapon). */

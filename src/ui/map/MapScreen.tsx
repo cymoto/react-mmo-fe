@@ -16,7 +16,7 @@
  */
 import { useState, type FormEvent } from 'react'
 import { LOCAL_PLAYER } from '../../core/actions'
-import { KINGDOM_NAME_MAX } from '../../map/mapActions'
+import { KINGDOM_NAME_MAX } from '../../config/playerCharacter'
 import { findVillage } from '../../map/worldMap'
 import { isPortOpen, isVillageOpen, lockedTownHint, PORT_TOWN_ID } from '../../map/townUnlocks'
 import { CoinDisplay } from '../shared/money/CoinDisplay'

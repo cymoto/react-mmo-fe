@@ -5,6 +5,7 @@
  */
 import { useState } from 'react'
 import { heroesOf, type PlaygroundSetup } from '../../../battle/setup/playground'
+import { MAX_HERO_STAT } from '../../../config/battlePlayground'
 import type { UniqueHeroId } from '../../../config/uniqueHeroes'
 import type { GearId } from '../../../gear/gear'
 import type { Adventurer } from '../../../heroes/adventurers'
@@ -18,7 +19,6 @@ import {
   defaultHeroDraft,
   heroLabel,
   madeUpHero,
-  MAX_HERO_STAT,
   MAX_PLAYGROUND_HEROES,
   spellChoices,
   weaponChoices,

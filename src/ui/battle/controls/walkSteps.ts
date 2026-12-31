@@ -4,15 +4,13 @@
  * where the walker is drawn meanwhile, and who plays the walk animation.
  */
 import { sameTile, tileKey, type Tile } from '../../../battle/grid'
+import { STEP_MS } from '../../../config/battleTimings'
 import type { Reachable } from '../../../battle/board/paths'
 import type { BattleUnit } from '../../../battle/units'
 import type { Mode } from './battleModes'
 
 /** The "walking" mode: the adventurer is stepping along the arrow, tile `step` of `path`. */
 type WalkingMode = Extract<Mode, { kind: 'walking' }>
-
-/** How long the adventurer takes to step onto each tile while walking, in milliseconds. */
-export const STEP_MS = 130
 
 /** The tiles to walk through to `tile`: the gold arrow if it ends there, or else the shortest way. */
 export const walkRoute = (arrow: Tile[], tile: Tile, reachable: Reachable): Tile[] => {

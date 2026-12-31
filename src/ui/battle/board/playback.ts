@@ -24,7 +24,7 @@ import { facingAfterMove, type Facing } from '../../../battle/board/facing'
 import { walksOf, type EnemyWalk } from '../../../battle/scenes/enemyWalks'
 import type { FightScene } from '../../../battle/scenes/scenes'
 import type { BattleUnit } from '../../../battle/units'
-import { STEP_MS } from '../controls/walkSteps'
+import { STEP_MS } from '../../../config/battleTimings'
 import { parryKey } from '../fightCard/fightCardLook'
 import { previewOfParry, previewOfScene, type AttackPreview } from './attackPreview'
 

@@ -10,8 +10,7 @@
  */
 import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { NEW_GAME_BOOK_SUBTITLE, NEW_GAME_BOOK_TITLE, type StoryPage } from '../../../config/newGameBook'
-import { PLAYER_NAME_MAX_LENGTH } from '../../../config/playerCharacter'
-import { KINGDOM_NAME_MAX } from '../../../map/mapActions'
+import { KINGDOM_NAME_MAX, PLAYER_NAME_MAX_LENGTH } from '../../../config/playerCharacter'
 import { classNames } from '../../shared/classNames'
 import {
   BOOK_COVER_PAGE,

@@ -80,6 +80,8 @@ export const STRONGEST_CAST = 1.25
 export const TIMER_TURN_MS = 1600
 /** The hand goes round this many times; not stopped by then, the spell fizzles. */
 export const TIMER_TURNS = 2
+/** How far off the hand counts as when it went round TIMER_TURNS times without a stop (or the typing failed): 0.5 = the far side of the circle. */
+export const RAN_OUT_MISS = 0.5
 
 /** How long the card shows the cast's power (or the fizzle) before the spell goes off, at normal fight speed. */
 export const CAST_RESULT_MS = 900

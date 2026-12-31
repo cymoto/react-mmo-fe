@@ -4,7 +4,7 @@
  * The rules are in src/port/portActions.ts; this only draws them and sends the choice.
  */
 import { useState } from 'react'
-import { SAILOR_PRICE, SAILORS_TO_SAIL, SEA_RIFLEMAN_PRICE } from '../../config/port'
+import { MOST_HIRED_AT_ONCE, SAILOR_PRICE, SAILORS_TO_SAIL, SEA_RIFLEMAN_PRICE } from '../../config/port'
 import { LOCAL_PLAYER } from '../../core/actions'
 import { formatMoney } from '../../economy/money'
 import { NavalStepper } from '../info/playground/naval/NavalStepper'
@@ -12,9 +12,6 @@ import { ReasonNote } from '../shared/ReasonNote'
 import { disabledFor } from '../shared/text/disabledFor'
 import type { Game } from '../useGame'
 import { hireBlockedReason, hirePrice, type CrewRole } from './portButtons'
-
-/** The most of one role the hire stepper goes up to in one go. */
-const MOST_HIRED_AT_ONCE = 99
 
 /** Hiring sailors and riflemen: how many wait in port, the price each, and a Hire row for each. */
 export const HireCrew = ({ game }: { game: Game }) => {

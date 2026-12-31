@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest'
 import { ITEM_OVER_HEAD } from '../../../../config/itemOverHead'
 import type { FightScene } from '../../../../battle/scenes/scenes'
-import { SCENE_MS } from '../fightTimings'
+import { SCENE_MS } from '../../../../config/battleTimings'
 import { itemOverHeadFor, itemOverHeadTiming } from '../itemOverHead'
 
 const scene = (action: string): FightScene => ({ id: 1, actorId: 'a1', action, terrain: 'plains', results: [{ unitId: 'a1', change: 'heal', amount: 5 }] })

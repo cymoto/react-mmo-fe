@@ -93,6 +93,9 @@ export interface BodyguardSkill {
   chainColor: string
 }
 
+/** How many links the Bodyguard chain has between Penelope and her ally on the board (a guess; any number from 3 up looks like a chain; see ui/battle/board/guardChain.ts). */
+export const BODYGUARD_CHAIN_LINKS = 6
+
 /**
  * A sprite sheet a unique hero is drawn from in battle only (the battle board and fight cards),
  * instead of her standing sheet (unique/<id>.png, used everywhere else). It's in the same folder,

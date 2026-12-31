@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { heroesOf } from '../../../../battle/setup/playground'
 import { newAdventurer } from '../../../../heroes/adventurers'
 import { DEFAULT_HERO_LOOK, isHeroLook } from '../../../../heroes/heroLook'
+import { MAX_HERO_STAT } from '../../../../config/battlePlayground'
 import {
   armorChoices,
   defaultHeroDraft,
   heroLabel,
   madeUpHero,
-  MAX_HERO_STAT,
   MAX_PLAYGROUND_HEROES,
   spellChoices,
   weaponChoices,

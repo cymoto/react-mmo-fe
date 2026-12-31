@@ -7,6 +7,7 @@
 import { heroesOf, type PlaygroundSetup } from '../../../battle/setup/playground'
 import { SPELL_IDS, SPELLS, type SpellId } from '../../../battle/magic/spells'
 import { ARMOR } from '../../../config/armor'
+import { MAX_HERO_STAT } from '../../../config/battlePlayground'
 import { MAX_PARTY } from '../../../config/quests'
 import { WEAPONS } from '../../../config/weapons'
 import { SeededDice } from '../../../core/random'
@@ -19,8 +20,6 @@ import { clampWhole } from './playgroundSetup'
 
 /** The most heroes the form allows (as many as a full quest party, MAX_PARTY). */
 export const MAX_PLAYGROUND_HEROES = MAX_PARTY
-/** The highest stat level a made-up hero can have (every stat is set to it). A guess: 10 is plenty for every item's needs. */
-export const MAX_HERO_STAT = 10
 
 
 /** What the "make a hero" part of the form has picked: their weapon and armor (or none), one level for every stat, and their spells. */

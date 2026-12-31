@@ -438,7 +438,8 @@ A tiered weapon (`hunting-bow@gold`) plays the same row as its plain one.
 
 ### The jump
 
-The timings are in [`src/ui/battle/fightCard/fightTimings.ts`](../../../src/ui/battle/fightCard/fightTimings.ts)
+The timings are in [`src/config/battleTimings.ts`](../../../src/config/battleTimings.ts) (`JUMP_MS` is worked out in
+[`src/ui/battle/fightCard/fightTimings.ts`](../../../src/ui/battle/fightCard/fightTimings.ts))
 (milliseconds at normal speed):
 
 - `JUMP_AT_MS = 350`: the attacker reaches the top of its hop. The hit "lands" here: the damage
@@ -544,8 +545,8 @@ fractions, like x 6.5) and which way it faces, and places it there. One tile tak
 | `FRAME` | 48 | `scripts/sprites/frame.mjs` (and `frame` in `layout.json`) | Frame width and height in pixels. |
 | `FRAMES_PER_ROW` | 4 | `scripts/sprites/frame.mjs` (`framesPerRow`) | Frames in every row. The CSS `steps(4, ...)` matches it. |
 | `LOOP_MS` | 800 | `src/ui/battle/units/SpriteFigure.tsx` | One loop of a looping row (idle, walk). |
-| `STEP_MS` | 130 | `src/ui/battle/controls/walkSteps.ts` | Time per tile when walking on the board. |
-| `JUMP_AT_MS`, `JUMP_MS`, `SCENE_MS` | 350, 700, 1400 | `src/ui/battle/fightCard/fightTimings.ts` | The fight card's hop and how long it stays. |
+| `STEP_MS` | 130 | `src/config/battleTimings.ts` | Time per tile when walking on the board. |
+| `JUMP_AT_MS`, `JUMP_MS`, `SCENE_MS` | 350, 700, 1400 | `src/config/battleTimings.ts` (`JUMP_MS` in `src/ui/battle/fightCard/fightTimings.ts`) | The fight card's hop and how long it stays. |
 | `FIGHT_SPEED_TIME` | 1.5 / 1 / 0.5 | `src/ui/settings/settings.tsx` | Multiplies every fight card, effect and ship glide time. |
 | `SMASH_TIMING`, `SMASH_POSE`, `SMASH_SHAKE` | | `src/config/hammerSmash.ts` | The great hammer's smash. |
 | `EFFECTS[...].ms`, `FLYING_FRAME_MS`, `ARC_HEIGHT`, `DODGE_OVERSHOOT` | | `src/config/effects.ts` | Effect lengths, flying frame speed, lob height, how far a miss flies on. |

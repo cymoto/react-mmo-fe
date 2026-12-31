@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { startMoving, type Mode } from '../battleModes'
-import { afterWalkStep, drawnTile, playsWalk, STEP_MS, walkRoute, walkStepDelay } from '../walkSteps'
+import { STEP_MS } from '../../../../config/battleTimings'
+import { afterWalkStep, drawnTile, playsWalk, walkRoute, walkStepDelay } from '../walkSteps'
 import { testUnit } from '../../tests/fixtures'
 
 const walking = (step: number): Extract<Mode, { kind: 'walking' }> => ({

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { LOCAL_PLAYER } from '../../core/actions'
 import { applyAction } from '../../core/applyAction'
 import { createNewGame, type GameState } from '../../core/gameState'
-import { KINGDOM_NAME_MAX } from '../mapActions'
+import { KINGDOM_NAME_MAX } from '../../config/playerCharacter'
 import { villageRates } from '../villages'
 import { firstVillageOfNewGame, gameWithFirstVillage, neverRaided, withBuildings, withEveryTownOpen } from './testMap'
 

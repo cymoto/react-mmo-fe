@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { KINGDOM_SPOT, MAP_HEIGHT, MAP_WIDTH, PORT_SPOT, VILLAGE_SPOTS } from '../../../config/map'
-import { CAMP_SHARE_OF_ROAD, campSpot, convoyFacesLeft, convoySpot, mapRoads, placeAt, pointAlong, sideOfRoad } from '../mapPlacement'
+import { CAMP_SHARE_OF_ROAD } from '../../../config/map'
+import { campSpot, convoyFacesLeft, convoySpot, mapRoads, placeAt, pointAlong, sideOfRoad } from '../mapPlacement'
 
 describe('placeAt', () => {
   it('turns map units into percents of the map', () => {

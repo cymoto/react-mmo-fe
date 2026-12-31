@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SMASH_SHAKE, SMASH_TIMING } from '../../../../config/hammerSmash'
-import { JUMP_AT_MS, SCENE_MS } from '../fightTimings'
+import { JUMP_AT_MS, SCENE_MS } from '../../../../config/battleTimings'
 import { cardMsFor, hitAtMsFor, playsSmash, shakeKeyframes, smashBodyKeyframes, smashFrameKeyframes, smashTimes } from '../hammerSmash'
 import { testEnemy, testUnit } from '../../tests/fixtures'
 import { troopUnit } from '../../../../battle/garrison/troops'

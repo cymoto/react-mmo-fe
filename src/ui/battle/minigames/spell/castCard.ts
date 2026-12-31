@@ -5,6 +5,7 @@
  * rules judge it).
  */
 import { victims } from '../../../../battle/magic/aimedSpells'
+import { RAN_OUT_MISS } from '../../../../config/castingGame'
 import { findUnit, type Battle } from '../../../../battle/battleState'
 import type { CastAttempt, CastJudgement } from '../../../../battle/minigames/castAttempt'
 import type { Tile } from '../../../../battle/grid'
@@ -79,9 +80,6 @@ export const castAttemptOf = (phase: CastPhase): CastAttempt | null => {
 export const typingFailed = (typingSeconds: number, mistyped: boolean): CastAttempt => {
   return { typingSeconds, timerMiss: RAN_OUT_MISS, mistyped }
 }
-
-/** How far off the hand counts as when it went round too many times without a stop: the far side of the circle. */
-export const RAN_OUT_MISS = 0.5
 
 /** The attempt once the hand is stopped (or ran out, with a miss of RAN_OUT_MISS). */
 export const stoppedTimer = (typingSeconds: number, timerMiss: number): CastAttempt => {

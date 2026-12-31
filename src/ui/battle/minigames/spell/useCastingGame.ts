@@ -15,9 +15,9 @@
  */
 import { useRef, useState } from 'react'
 import { judgeCast, type CastAttempt } from '../../../../battle/minigames/castAttempt'
-import { CAST_RESULT_MS, TIMER_TURN_MS, TYPING_LIMIT_SECONDS } from '../../../../config/castingGame'
+import { CAST_RESULT_MS, RAN_OUT_MISS, TIMER_TURN_MS, TYPING_LIMIT_SECONDS } from '../../../../config/castingGame'
 import { useFightTime } from '../../../settings/settings'
-import { castAttemptOf, RAN_OUT_MISS, stoppedTimer, typingFailed, type CastPhase } from './castCard'
+import { castAttemptOf, stoppedTimer, typingFailed, type CastPhase } from './castCard'
 import { handTurn, missFrom, timerRanOut, zoneTurnFrom } from './castTimer'
 import { isTypingDone, lettersToType, START_TYPING, typeText, type TypingProgress } from './castTyping'
 import { useFrameClock, useHandOnAfter, useTimeoutWhile } from '../useCardClocks'

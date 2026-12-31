@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { PlaygroundSetup } from '../../../../battle/setup/playground'
+import { MAX_PLAYGROUND_TROOPS } from '../../../../config/battlePlayground'
 import {
   defaultPlaygroundSetup,
   enemyChoices,
   MAX_PLAYGROUND_ENEMIES,
-  MAX_PLAYGROUND_TROOPS,
   playgroundResultLine,
   whyCantPlay,
   withEnemyAdded,

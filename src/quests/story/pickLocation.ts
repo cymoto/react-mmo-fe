@@ -2,13 +2,11 @@
  * Picking where a quest stop happens, among the locations its event fits.
  * The location the last stop used counts for less, so a quest moves around.
  */
+import { LOCATION_REPEAT_CUT } from '../../config/quests'
 import type { SeededDice } from '../../core/random'
 import { fitsTags } from './tagMatch'
 import type { Location, StoryEvent } from './types'
 import { pickWeighted } from './weightedPick'
-
-/** The last stop's location counts at a quarter of its weight (Quest's story.generator.locationRepeatCut). */
-const LOCATION_REPEAT_CUT = 0.25
 
 /** The locations whose tags fit what the event needs and forbids. */
 export const locationsFor = (event: StoryEvent, locations: readonly Location[]): Location[] => {

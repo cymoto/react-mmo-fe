@@ -7,18 +7,16 @@
  */
 import type { BattleResult } from '../../../battle/battleState'
 import { heroesOf, type PlaygroundSetup } from '../../../battle/setup/playground'
+import { MAX_PLAYGROUND_TROOPS } from '../../../config/battlePlayground'
 import { BOSSES, ENEMIES } from '../../../config/enemies'
 import { MAX_ENEMIES } from '../../../config/fights'
 import { GARRISON_MAX_LEVEL } from '../../../config/garrison'
 import { noTroops, TROOP_KINDS, type TroopKind } from '../../../config/troops'
 
-/** The most troops of one kind the form allows (more than fit on the map just wait in reserve). */
-export const MAX_PLAYGROUND_TROOPS = 12
 /** The most enemies the form allows: as many as the biggest real fight brings. */
 export const MAX_PLAYGROUND_ENEMIES = MAX_ENEMIES
-/** The highest garrison level and challenge rating the form offers. */
+/** The highest garrison level the form offers. (Its troop and challenge rating limits are in src/config/battlePlayground.ts.) */
 export const MAX_PLAYGROUND_LEVEL = GARRISON_MAX_LEVEL
-export const MAX_PLAYGROUND_CR = 10
 
 /** What the form shows when the Info tab opens: an ambush, a small mixed squad and three bandits. */
 export const defaultPlaygroundSetup = (): PlaygroundSetup => {

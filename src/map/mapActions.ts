@@ -7,6 +7,7 @@
  */
 import { BUILDINGS } from '../config/buildings'
 import { GARRISON_START_LEVEL } from '../config/garrison'
+import { KINGDOM_NAME_MAX } from '../config/playerCharacter'
 import type { BuyBuildingAction, NameKingdomAction, SetStockpileAction } from '../core/actions'
 import type { GameState } from '../core/gameState'
 import { RESOURCE_KINDS, type BuildingKind, type ResourceKind } from './resources'
@@ -14,9 +15,6 @@ import { hasGarrison } from './garrison/garrison'
 import { buildingCost, withOneMore, type Village } from './villages'
 import { findVillage, replaceVillage } from './worldMap'
 import { canAfford, pay } from '../economy/wallet'
-
-/** The longest a kingdom's name can be. */
-export const KINGDOM_NAME_MAX = 30
 
 /** Names the kingdom. An empty name (or only spaces) is ignored. */
 export const nameKingdom = (state: GameState, action: NameKingdomAction): GameState => {

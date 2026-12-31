@@ -100,6 +100,8 @@ export type PortBuildingKind = keyof typeof PORT_BUILDINGS
 /** What the Shipyard charges to hire one sailor and one rifleman (guess). They have no upkeep (guess). */
 export const SAILOR_PRICE = priced(500)
 export const SEA_RIFLEMAN_PRICE = priced(1_000)
+/** The most of one role (sailors or riflemen) the Shipyard's hire stepper goes up to in one go. */
+export const MOST_HIRED_AT_ONCE = 99
 
 /**
  * One wall cannon on the beach wall (guess price). A port can have at most one per row of the
@@ -114,6 +116,12 @@ export const WALL_CANNON_RANGE = 6
 // ---------------------------------------------------------------------------
 // Trade trips (the Merchant Corps)
 // ---------------------------------------------------------------------------
+
+/**
+ * How many pirate fleets the Merchant Corps panel rolls (with fixed seeds) to show how strong a typical
+ * one is before a trip sails (see ui/port/tripDanger.ts). More is steadier but slower to work out.
+ */
+export const TYPICAL_FLEET_ROLLS = 20
 
 /** How long a trade trip takes (n: 24 hours). It doesn't sail on the map. */
 export const TRADE_TRIP_HOURS = 24

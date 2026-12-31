@@ -14,7 +14,8 @@ import { troopName } from '../../shared/text/troopWords'
 import { EnemyAdder, PickedEnemies } from './EnemyPickers'
 import { BossPicker, HeroMaker, HiredHeroAdder, PickedHeroes, UniqueHeroAdder } from './HeroPickers'
 import { NumberRow, Stepper } from './NumberSteppers'
-import { MAX_PLAYGROUND_CR, MAX_PLAYGROUND_LEVEL, MAX_PLAYGROUND_TROOPS, whyCantPlay, withTroopCount } from './playgroundSetup'
+import { MAX_PLAYGROUND_CR, MAX_PLAYGROUND_TROOPS } from '../../../config/battlePlayground'
+import { MAX_PLAYGROUND_LEVEL, whyCantPlay, withTroopCount } from './playgroundSetup'
 
 interface SetupFormProps {
   setup: PlaygroundSetup

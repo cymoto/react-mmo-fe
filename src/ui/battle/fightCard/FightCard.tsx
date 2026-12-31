@@ -15,7 +15,7 @@
  * Both are built on the stage in FightStage.tsx, and so are the other
  * quick-time games (casting a spell in CastCard.tsx, aiming a ranged attack
  * in AimCard.tsx). The plain parts (background, facing, animation row) are in
- * fightCardLook.ts, and the timings in fightTimings.ts.
+ * fightCardLook.ts, and the timings in src/config/battleTimings.ts (and fightTimings.ts).
  */
 import { findUnit, type Battle } from '../../../battle/battleState'
 import type { PendingParry } from '../../../battle/attacks/parry'
@@ -26,7 +26,7 @@ import { Fragment } from 'react'
 import { actingRow, affectedUnits, guardedAllyOf, selfResult } from './fightCardLook'
 import { Fighter, FightStage } from './FightStage'
 import { hitAtMsFor, playsSmash } from './hammerSmash'
-import { JUMP_AT_MS } from './fightTimings'
+import { JUMP_AT_MS } from '../../../config/battleTimings'
 import { blocksSoFar } from '../minigames/parry/parryBeats'
 import { ParryPrompt } from '../minigames/parry/ParryPrompt'
 import { ShieldBlock } from './ShieldBlock'

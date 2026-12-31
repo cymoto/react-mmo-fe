@@ -11,8 +11,7 @@
  * when it's left out, so the tests can try stories of any length.
  */
 import { NEW_GAME_BOOK_PAGES, type StoryPage } from '../../../config/newGameBook'
-import { PLAYER_NAME_MAX_LENGTH } from '../../../config/playerCharacter'
-import { KINGDOM_NAME_MAX } from '../../../map/mapActions'
+import { KINGDOM_NAME_MAX, PLAYER_NAME_MAX_LENGTH } from '../../../config/playerCharacter'
 
 /** The closed book's page number. */
 export const BOOK_COVER_PAGE = 0

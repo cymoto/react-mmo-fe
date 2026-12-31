@@ -6,9 +6,7 @@
  * Plain data only, so it can be tested without drawing anything.
  */
 import type { Tile } from '../../../battle/grid'
-
-/** How many links the chain has between the two of them (a guess; any number from 3 up looks like a chain). */
-const CHAIN_LINKS = 6
+import { BODYGUARD_CHAIN_LINKS } from '../../../config/uniqueHeroes'
 
 /** How far down its tile the chain hangs: 0.5 is the middle, more is lower (about the waist). */
 const WAIST = 0.62
@@ -27,7 +25,7 @@ export const waistPoint = (tile: Tile): { x: number; y: number } => {
 }
 
 /** The links from one tile's waist point to the other's, evenly spaced, each turned along the chain. */
-export const chainLinks = (from: Tile, to: Tile, count = CHAIN_LINKS): ChainLink[] => {
+export const chainLinks = (from: Tile, to: Tile, count = BODYGUARD_CHAIN_LINKS): ChainLink[] => {
   const start = waistPoint(from)
   const end = waistPoint(to)
   // Math.atan2 gives the line's angle in radians; times 180 / PI turns it into degrees for SVG's rotate().

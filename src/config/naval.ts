@@ -51,6 +51,14 @@ export const SAIL_MS_PER_TILE = 180
  */
 export const BALL_FLIGHT_MS = 450
 export const BALL_GAP_MS = 120
+/** How long a ball's splash or hit shows after it lands (ms at normal fight speed). */
+export const IMPACT_MS = 450
+/** How long a broadside's damage line stays up after the last ball lands (ms at normal fight speed). */
+export const SHOT_LINGER_MS = 500
+/** How long the rifle card stays up when nobody shoots back (ms at normal fight speed; it closes sooner than one with a reply). */
+export const RIFLE_NO_REPLY_CLOSE_MS = 1800
+/** How long the boarding banner shows (ms at normal fight speed); it shows the result halfway through. */
+export const BOARDING_MS = 1600
 
 /**
  * The course arrow's colours (see courseLook.ts): each step of the arrow is coloured by how much of

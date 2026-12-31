@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PLAYER_NAME_MAX_LENGTH } from '../../../../config/playerCharacter'
-import { KINGDOM_NAME_MAX } from '../../../../map/mapActions'
+import { KINGDOM_NAME_MAX, PLAYER_NAME_MAX_LENGTH } from '../../../../config/playerCharacter'
 import { NEW_GAME_BOOK_PAGES, type StoryPage } from '../../../../config/newGameBook'
 import {
   BOOK_COVER_PAGE,

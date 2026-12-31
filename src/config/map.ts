@@ -64,6 +64,8 @@ export const ROAD_RAID_CHANCE = 0.1
 export const BANDIT_CAMP_CHANCE = 0.02
 /** ...and while a camp is there, this is added to the chance of a convoy on that road being robbed (before garrisons cut it). */
 export const BANDIT_CAMP_ROAD_RAID = 0.3
+/** How far along a village's road (from the castle) its bandit camp is drawn on the map: 0.6 = 60% of the way. */
+export const CAMP_SHARE_OF_ROAD = 0.6
 
 // --- Village moods: festivals, sicknesses and grateful villages ---
 /** Each time a village's convoy is due, a village in no mood has this chance of a festival or a sickness (half each, before hospitals and community centers change them, see below)... */

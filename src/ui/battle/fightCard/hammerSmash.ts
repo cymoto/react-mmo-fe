@@ -15,7 +15,7 @@
  */
 import type { BattleUnit } from '../../../battle/units'
 import { SMASH_POSE, SMASH_SHAKE, SMASH_TIMING, SMASH_WEAPONS } from '../../../config/hammerSmash'
-import { JUMP_AT_MS, SCENE_MS } from './fightTimings'
+import { JUMP_AT_MS, SCENE_MS } from '../../../config/battleTimings'
 import { baseIdOf } from '../../../gear/gearTiers'
 import { hasClub } from '../../../uniqueHeroes/combat/uniqueHeroUnit'
 

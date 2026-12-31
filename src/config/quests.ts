@@ -14,9 +14,6 @@ export const QUEST_BOARD_SIZE = BOSS_QUEST_KIND.boardSize
 /** A quest has this many stops, from fewest to most ("stops" in bossQuests.json). */
 export const QUEST_STOPS_MIN = BOSS_QUEST_KIND.stops.min
 export const QUEST_STOPS_MAX = BOSS_QUEST_KIND.stops.max
-/** What each stop is worth when the party comes home: copper (1,000 = 10 bronze), and experience for each member ("rewardPerStop" in bossQuests.json). */
-export const COPPER_PER_STOP = BOSS_QUEST_KIND.rewardPerStop.copper
-export const EXPERIENCE_PER_STOP = BOSS_QUEST_KIND.rewardPerStop.experience
 /**
  * At most this many adventurers you pick go on one quest. Your own character always
  * goes too, on top of them. (The battle grid has a starting spot for each of them,
@@ -36,6 +33,12 @@ export const CAMP_QUEST_NAME = CAMP_QUEST_KIND.name
 
 /** The tag an event gives a quest when the party helps travellers. Coming home with it makes a village grateful (see map/villageMoods.ts). */
 export const HELPED_TRAVELLERS_TAG = 'helped_travellers'
+
+/**
+ * Where a quest stop happens: the location the last stop used counts at this share of its weight
+ * (0.25 = a quarter), so a quest moves around (Quest's story.generator.locationRepeatCut; see quests/story/pickLocation.ts).
+ */
+export const LOCATION_REPEAT_CUT = 0.25
 
 /**
  * Stat rolls: a stat check inside an event ("if STR at least 5") is a roll, not a sure thing.

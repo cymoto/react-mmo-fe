@@ -3,7 +3,7 @@
  * MAP_WIDTH by MAP_HEIGHT, see src/config/map.ts) and turned into CSS
  * percents, so the map can be drawn at any width.
  */
-import { KINGDOM_SPOT, MAP_HEIGHT, MAP_WIDTH, PORT_SPOT, VILLAGE_SPOTS } from '../../config/map'
+import { CAMP_SHARE_OF_ROAD, KINGDOM_SPOT, MAP_HEIGHT, MAP_WIDTH, PORT_SPOT, VILLAGE_SPOTS } from '../../config/map'
 
 /** A point on the map, in map units. */
 export interface MapPoint {
@@ -16,9 +16,6 @@ export interface MapRoad {
   from: MapPoint
   to: MapPoint
 }
-
-/** How far along a village's road (from the castle) its bandit camp sits: 60% of the way. */
-export const CAMP_SHARE_OF_ROAD = 0.6
 
 /** How far below the castle its name label sits, in map units. */
 const KINGDOM_LABEL_DROP = 6

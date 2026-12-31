@@ -7,15 +7,13 @@
  * rolled at random, so this shows the strength of a typical one: the average of
  * a few fleets rolled with fixed seeds (so the number doesn't jump around).
  */
+import { TYPICAL_FLEET_ROLLS } from '../../config/port'
 import { SeededDice } from '../../core/random'
 import type { Resources } from '../../map/resources'
 import type { FleetShip } from '../../naval/fleets/fleetBattles'
 import { fleetStrength } from '../../naval/fleets/fleetStrength'
 import { pirateFleetFor } from '../../naval/fleets/pirateFleets'
 import { challengeRating } from '../../port/cargo'
-
-/** How many pirate fleets are rolled to find a typical one's strength. */
-const TYPICAL_FLEET_ROLLS = 20
 
 export interface TripDanger {
   /** The cargo's challenge rating (0: pirates leave it alone). */
