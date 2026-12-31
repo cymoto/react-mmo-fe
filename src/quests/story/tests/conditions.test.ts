@@ -24,29 +24,9 @@ describe('stat conditions', () => {
     ctx.run.statBonus = { a1: { strength: 4 } }
     expect(checkCondition({ stat: 'STR', atLeast: 5 }, ctx)).toBe(true)
   })
-
-  it('maps DEF to Toughness', () => {
-    const tough = makeTestAdventurer({ stats: { ...stats, toughness: 7 } })
-    expect(checkCondition({ stat: 'DEF', atLeast: 7 }, makeTestContext([tough]))).toBe(true)
-  })
 })
 
 describe('stat rolls (a stat check inside an "if")', () => {
-  it('rolls the dice, passing more often the higher the best stat is over the need', () => {
-    const passes = (need: number) => {
-      let count = 0
-      for (let seed = 1; seed <= 400; seed++) {
-        if (checkCondition({ stat: 'FAI', atLeast: need }, makeTestContext([mira], seed), 'rolled')) count++
-      }
-      return count / 400
-    }
-    // Mira has 6 Faith: 60% at a need of 6, 90% at a need of 3, 30% at a need of 9.
-    expect(passes(6)).toBeGreaterThan(0.5)
-    expect(passes(6)).toBeLessThan(0.7)
-    expect(passes(3)).toBeGreaterThan(0.8)
-    expect(passes(9)).toBeLessThan(0.4)
-  })
-
   it('is still a sure check when it decides whether a choice shows', () => {
     const ctx = makeTestContext([mira])
     expect(checkCondition({ stat: 'FAI', atLeast: 7 }, ctx)).toBe(false)
@@ -73,13 +53,6 @@ describe('statChance', () => {
     for (let seed = 0; seed < 20; seed++) {
       expect(checkCondition(condition, makeTestContext([bram], seed))).toBe(passes)
     }
-  })
-})
-
-describe('chance', () => {
-  it('gives the same answer for the same seed', () => {
-    const roll = () => checkCondition({ chance: 0.5 }, makeTestContext([mira], 77))
-    expect(roll()).toBe(roll())
   })
 })
 

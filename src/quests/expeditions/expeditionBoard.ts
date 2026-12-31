@@ -1,3 +1,4 @@
+
 /**
  * The Expeditions board (n): one card for each of the seven resources, each with its haul, its
  * stops and its risk. There's no timer and starting one is free; taking a card rolls a new one
@@ -12,6 +13,7 @@ import { SeededDice } from '../../core/random'
 import { RESOURCE_KINDS, type ResourceKind } from '../../map/resources'
 import { EXPEDITION_RISKS } from '../kinds/expeditionKind'
 import { EXPEDITION_KIND } from '../kinds/questKinds'
+import { rollSeed } from '../rollSeed'
 import type { ExpeditionBoard, ExpeditionCard, ExpeditionOffer } from './expeditionTypes'
 
 /** The cards on the board, one for each resource in the resources' order, for the Expeditions tab. */
@@ -45,10 +47,10 @@ export const expeditionHaul = (offer: ExpeditionOffer): number => {
 }
 
 /** One offer for this resource: its risk, its stops and its own seed, rolled in that order. */
-export const rollExpeditionOffer = (resource: ResourceKind, dice: SeededDice): ExpeditionOffer => {
+const rollExpeditionOffer = (resource: ResourceKind, dice: SeededDice): ExpeditionOffer => {
   const risk = dice.pickFrom(EXPEDITION_RISKS)
   const stops = dice.rollBetween(EXPEDITION_KIND.stops.min, EXPEDITION_KIND.stops.max)
-  return { resource, risk, stops, seed: Math.floor(dice.next() * 4_294_967_296) }
+  return { resource, risk, stops, seed: rollSeed(dice) }
 }
 
 /** A saved offer as the screen shows it, with its haul and title worked out. */

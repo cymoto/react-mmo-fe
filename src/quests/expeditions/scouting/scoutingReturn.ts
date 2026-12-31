@@ -51,7 +51,7 @@ export const scoutingOutcome = (party: ScoutingParty): ScoutingOutcome => {
 }
 
 /** What the party brings home for its outcome: its share of the haul, and of the full experience (experiencePerStop for each stop). */
-export const scoutingHomecoming = (party: ScoutingParty): ScoutingHomecoming => {
+const scoutingHomecoming = (party: ScoutingParty): ScoutingHomecoming => {
   const outcome = scoutingOutcome(party)
   const fullExperience = party.stops * EXPEDITION_KIND.experiencePerStop
   const shares = OUTCOME_SHARES[outcome]

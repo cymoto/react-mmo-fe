@@ -97,7 +97,7 @@ const enemiesOf = (value: unknown): SetEnemy[] => {
 }
 
 /** "Old fire drake and Fire drake ×2": each name once, with how many when there's more than one. */
-export const enemyListWords = (enemies: readonly SetEnemy[]): string => {
+const enemyListWords = (enemies: readonly SetEnemy[]): string => {
   const counts = new Map<string, number>()
   for (const enemy of enemies) {
     const name = enemy.name ?? ENEMIES[enemy.kind]?.name ?? enemy.kind

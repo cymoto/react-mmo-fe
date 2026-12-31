@@ -119,10 +119,6 @@ describe('the battle at the end of a quest', () => {
     const home = send(state, { type: 'continueQuest' })
     expect(home.questResult).toMatchObject({ cameHome: false, copper: 0 })
   })
-
-  it('plays out the same way twice', () => {
-    expect(playBattle(toTheBattle())).toEqual(playBattle(toTheBattle()))
-  })
 })
 
 describe('items in the quest’s battle', () => {

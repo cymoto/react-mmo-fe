@@ -78,23 +78,17 @@ describe('isValidParty', () => {
 })
 
 describe('questAtTheGate', () => {
-  it('copies the offer, sets everyone to full HP and starts with nothing met or noted', () => {
+  it('copies the offer (its challenge rating sets how tough the enemies are), sets everyone to full HP and starts with nothing met or noted', () => {
     const state = gameWith([mira, bram], library)
-    const offer = state.questOffers[0]
+    const offer = { ...state.questOffers[0], challengeRating: 3 }
     const supplies = { ...emptySupplies(), arrows: 3 }
     const quest = questAtTheGate(state, offer, ['a2'], supplies)
-    expect(quest).toMatchObject({ id: offer.id, name: offer.name, villain: offer.villain, place: offer.place, stops: offer.stops, seed: offer.seed })
+    expect(quest).toMatchObject({ id: offer.id, name: offer.name, villain: offer.villain, place: offer.place, stops: offer.stops, seed: offer.seed, challengeRating: 3 })
     expect(quest.reward).toEqual(offer.reward)
     expect(quest.hp).toEqual({ a2: maxHp(bram.stats, 1) })
     expect(quest).toMatchObject({ stopsDone: 0, statBonus: {}, tags: [], usedGroups: [], lastLocation: null, battle: null, outcome: null })
     expect(quest.nextFight).toEqual(emptyNextFight())
     expect(quest.supplies).toEqual(supplies)
-  })
-
-  it("carries the offer's challenge rating, which sets how tough the enemies are", () => {
-    const state = gameWith([mira, bram], library)
-    const offer = { ...state.questOffers[0], challengeRating: 3 }
-    expect(questAtTheGate(state, offer, ['a2'], emptySupplies()).challengeRating).toBe(3)
   })
 })
 

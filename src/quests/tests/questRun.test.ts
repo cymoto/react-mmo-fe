@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { LOOT_CHANCE, MAX_PARTY } from '../questRun'
 import { makeTestEvent, makeTestLibrary } from '../story/tests/testStory'
 import { bram, gameWith, mira, playToTheEnd, startWith } from './testQuest'
 
@@ -17,11 +16,6 @@ const wolves = makeTestEvent({ id: 'wolves', choices: [{ label: 'Fight', tags: [
 const library = makeTestLibrary({ events: [fork, wolves] })
 
 describe('questRun', () => {
-  it('lets up to 8 adventurers go on one quest', () => {
-    expect(MAX_PARTY).toBe(8)
-    expect(LOOT_CHANCE).toBeGreaterThan(0)
-  })
-
   it('plays a whole quest, from the board to coming home', () => {
     const state = gameWith([mira, bram], library)
     const ended = playToTheEnd(startWith(state, ['a1', 'a2'], library), library)

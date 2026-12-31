@@ -18,7 +18,7 @@ import { SeededDice } from '../core/random'
 import { fillBlanks } from './story/fillBlanks'
 import { STORY } from './story/library'
 import type { StoryLibrary } from './story/types'
-import { QUEST_BOARD_SIZE, QUEST_STOPS_MIN, QUEST_STOPS_MAX, COPPER_PER_STOP, EXPERIENCE_PER_STOP, CAMP_QUEST_REWARD_BONUS } from '../config/quests'
+import { QUEST_BOARD_SIZE, QUEST_STOPS_MIN, QUEST_STOPS_MAX, CAMP_QUEST_REWARD_BONUS } from '../config/quests'
 import { campQuestName } from '../map/raids/banditCamps'
 import type { Village } from '../map/villages'
 import { isVillageOpen } from '../map/townUnlocks'
@@ -26,9 +26,10 @@ import type { AidDetails } from './aid/aidQuest'
 import { BOSS_QUEST_KIND } from './kinds/questKinds'
 import type { BossQuestKind, BossQuestTemplate } from './kinds/bossQuestKind'
 import { pickWeighted } from './story/weightedPick'
+import { rollSeed } from './rollSeed'
 
 // These numbers live in the config files (src/config/), so they're easy to change.
-export { QUEST_BOARD_SIZE, QUEST_STOPS_MIN, QUEST_STOPS_MAX, COPPER_PER_STOP, EXPERIENCE_PER_STOP }
+export { QUEST_BOARD_SIZE, QUEST_STOPS_MIN, QUEST_STOPS_MAX }
 
 export interface QuestReward {
   /** Copper paid when the party comes home. */
@@ -57,9 +58,9 @@ export interface QuestOffer {
   aid?: AidDetails
 }
 
-/** The reward for a quest with this many stops. */
-export const questReward = (stops: number): QuestReward => {
-  return { copper: stops * COPPER_PER_STOP, experience: stops * EXPERIENCE_PER_STOP }
+/** The reward for a quest with this many stops, by the kind's per-stop copper and experience (bossQuests.json). */
+export const questReward = (stops: number, kind: BossQuestKind = BOSS_QUEST_KIND): QuestReward => {
+  return { copper: stops * kind.rewardPerStop.copper, experience: stops * kind.rewardPerStop.experience }
 }
 
 /**
@@ -134,7 +135,7 @@ export const rollQuestOffer = (dice: SeededDice, id: string, library: StoryLibra
     place,
     stops,
     seed,
-    reward: { ...rewardFor(stops, kind), ...quest.reward },
+    reward: { ...questReward(stops, kind), ...quest.reward },
     clearsCamp: null,
     challengeRating: quest.challengeRating ?? kind.challengeRating,
   }
@@ -148,14 +149,4 @@ export const rollQuestOffer = (dice: SeededDice, id: string, library: StoryLibra
 const pickQuestTemplate = (quests: readonly BossQuestTemplate[], dice: SeededDice): BossQuestTemplate => {
   // The data check makes sure some quest has a weight above 0; the fallback only keeps a broken file from crashing.
   return pickWeighted(quests, (quest) => quest.weight, dice) ?? { name: 'a quest for {place}', weight: 1 }
-}
-
-/** The reward for this many stops with this kind's per-stop numbers. */
-const rewardFor = (stops: number, kind: BossQuestKind): QuestReward => {
-  return { copper: stops * kind.rewardPerStop.copper, experience: stops * kind.rewardPerStop.experience }
-}
-
-/** A new seed for a quest's own dice: a whole number from 0 to 4,294,967,295, like every seed. */
-const rollSeed = (dice: SeededDice): number => {
-  return Math.floor(dice.next() * 4_294_967_296)
 }

@@ -31,7 +31,7 @@ export interface NumberRule {
 const NOTE_FIELDS = ['$schema', '_about']
 
 /** "a whole number of 1 or more", "a number from 0 to 1" and so on: what a NumberRule asks for, in words. */
-export const describeNumber = (rule: NumberRule): string => {
+const describeNumber = (rule: NumberRule): string => {
   const what = rule.whole ? 'a whole number' : 'a number'
   if (rule.atLeast !== undefined && rule.atMost !== undefined) return `${what} from ${rule.atLeast} to ${rule.atMost}`
   if (rule.atLeast !== undefined) return `${what} of ${rule.atLeast} or more`

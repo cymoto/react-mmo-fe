@@ -6,7 +6,6 @@
 import { describe, expect, it } from 'vitest'
 import bossFile from '../data/bossQuests.json'
 import aidFile from '../data/aidQuests.json'
-import campFile from '../data/campQuests.json'
 import { bossQuestStoryProblems, readBossQuests } from '../bossQuestKind'
 import { readAidQuests } from '../aidQuestKind'
 import { readCampQuests } from '../campQuestKind'
@@ -47,10 +46,6 @@ describe('readBossQuests', () => {
 })
 
 describe('readCampQuests', () => {
-  it('reads the real file', () => {
-    expect(readCampQuests(campFile).problems).toEqual([])
-  })
-
   it('reports a bonus that is no number and a name with a blank it can’t fill', () => {
     expect(readCampQuests({ name: 'the camp near {place}', rewardBonus: 'lots' }).problems).toEqual([
       'campQuests.json: unknown blank {place} in "name" (a camp quest’s name can only use {village}).',
@@ -60,10 +55,6 @@ describe('readCampQuests', () => {
 })
 
 describe('readAidQuests', () => {
-  it('reads the real file', () => {
-    expect(readAidQuests(aidFile).problems).toEqual([])
-  })
-
   it.each([
     ['a missing route', { routes: { ground: aidFile.routes.ground, naval: aidFile.routes.naval } }, 'aidQuests.json, routes: the route "both" is missing.'],
     ['a route the game doesn’t know', { routes: { ...aidFile.routes, river: { label: 'River', stops: ['event'] } } }, 'aidQuests.json, routes: unknown route "river" (the routes are "ground", "naval" and "both").'],

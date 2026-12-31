@@ -92,7 +92,7 @@ const villainTagsOf = (quest: QuestBetweenStops, library: StoryLibrary): string[
 }
 
 /** The event with only the choices whose "requires" (if any) holds for this party, like needing Faith 5. */
-export const withChoicesThePartyCanTake = (event: ComposedEvent, ctx: StoryContext): ComposedEvent => {
+const withChoicesThePartyCanTake = (event: ComposedEvent, ctx: StoryContext): ComposedEvent => {
   return { ...event, choices: choicesThePartyCanTake(event.choices, ctx) }
 }
 

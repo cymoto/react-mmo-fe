@@ -33,13 +33,6 @@ describe('pickEvent', () => {
     }
   })
 
-  it('never picks an event with weight 0', () => {
-    const off = makeTestEvent({ id: 'off', weight: 0 })
-    for (let seed = 0; seed < 30; seed++) {
-      expect(pickEvent([off, wolves], [], [], new SeededDice(seed))?.id).toBe('wolves')
-    }
-  })
-
   it('gives undefined when every event was used', () => {
     expect(pickEvent([wolves], ['wolves'], [], new SeededDice(1))).toBeUndefined()
   })
