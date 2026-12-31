@@ -20,11 +20,9 @@ import type { SeededDice } from '../../core/random'
 import type { BattleUnit } from '../units'
 import { isForest, type BattleMap } from '../grid'
 import { FOREST_DODGE } from '../../config/terrain'
+// These numbers live in the config files (src/config/), so they're easy to change.
 import { BASE_DAMAGE, DODGE_PER_AGILITY, MAX_DODGE, MAX_DAMAGE_SPREAD, SPREAD_CUT_PER_WISDOM } from '../../config/combat'
 import { dustMisses } from '../../uniqueHeroes/combat/talents/faeStatuses'
-
-// These numbers live in the config files (src/config/), so they're easy to change.
-export { BASE_DAMAGE, DODGE_PER_AGILITY, MAX_DODGE, MAX_DAMAGE_SPREAD, SPREAD_CUT_PER_WISDOM }
 
 export type DamageKind = 'physical' | 'magic'
 

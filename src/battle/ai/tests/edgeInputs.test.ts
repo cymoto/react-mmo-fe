@@ -1,17 +1,16 @@
 /**
  * Edge inputs for the enemy AI: two units wrongly on one tile (an older save
- * or a bug elsewhere), a unit with no most HP, and scores that are endless.
+ * or a bug elsewhere) and a unit with no most HP.
  *
  * Why: the AI picks "the best of these walks" with reduce(), which throws on
  * an empty list, and a throw during the enemy turn blanks the whole page.
- * Endless scores (Infinity, "can't get there") must still sort cleanly.
+ * (Endless scores, Infinity for "can't get there", sorting cleanly is in ranking.test.ts.)
  */
 import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../../../core/random'
 import { runEnemyPhase } from '../../turns/enemyPhase'
 import { tileToAttack, tileToFlee } from '../movement/movement'
 import { isBadlyHurt } from '../healing/healing'
-import { compareNumbers, compareScoreLists } from '../ranking'
 import { makeTestBattle } from '../../tests/testBattle'
 import { makeEnemy, makePlayer } from './testAi'
 
@@ -39,17 +38,5 @@ describe('the AI when two units share a tile', () => {
 describe('isBadlyHurt with edge HP', () => {
   it('is false (no heal) for a unit with no most HP at all, instead of a NaN share', () => {
     expect(isBadlyHurt(makePlayer('a1', 0, 0, { hp: 0, maxHp: 0 }))).toBe(false)
-  })
-})
-
-describe('ranking with endless scores', () => {
-  it('compareNumbers ties two Infinities and puts a real number first', () => {
-    expect(compareNumbers(Infinity, Infinity)).toBe(0)
-    expect(compareNumbers(3, Infinity)).toBeLessThan(0)
-  })
-
-  it('compareScoreLists moves on to the next number when both are Infinity', () => {
-    expect(compareScoreLists([Infinity, 1], [Infinity, 2])).toBeLessThan(0)
-    expect(compareScoreLists([], [])).toBe(0)
   })
 })

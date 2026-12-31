@@ -42,11 +42,6 @@ export const troopKindOf = (id: string): TroopKind | null => {
   return match && isTroopKind(match[1]) ? match[1] : null
 }
 
-/** True for a garrison troop's unit. */
-export const isTroop = (unit: BattleUnit): boolean => {
-  return troopKindOf(unit.id) !== null
-}
-
 /**
  * A troop stepping onto the grid at full HP, MP and Divinity, on the player's side.
  * `level` is its village's garrison level; anything below 1 counts as 1, and it's rounded down.

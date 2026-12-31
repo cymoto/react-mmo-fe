@@ -58,21 +58,34 @@ const hurtByPoison = (battle: Battle, stale: BattleUnit): Battle => {
   const unit = findUnit(battle, stale.id)!
   const taker = hitTakerOf(battle, unit)
   if (taker.id !== unit.id) return guardTakesPoison(battle, unit, taker)
-  // Vairess's Sparkleshield halves it, and her Fae trick dodges it if it would kill her (see uniqueHeroes/combat/talents/faeStatuses.ts).
-  const damage = Math.min(sparkleDamage(unit, poisonDamage(unit)), unit.hp)
-  const hurt = { ...withDamageTaken(unit, damage), poisonTurns: poisonTurnsLeft(unit) - 1 }
-  const logged = addLog(replaceUnit(battle, hurt), lineForHit(unit, damage, `${unit.name} takes ${damage} poison damage.`))
+  const bite = poisonBite(unit, poisonDamage(unit))
+  const hurt = withDamageTaken(wornDown(unit), bite.damage)
+  const logged = addLog(replaceUnit(battle, hurt), bite.line)
   return afterHurt(wearsOffLine(logged, hurt), hurt)
 }
 
 /** The guarded unit's poison bites its guard instead (the poisoned unit's amount, less her Sparkleshield), and wears down on the unit. */
 const guardTakesPoison = (battle: Battle, unit: BattleUnit, guard: BattleUnit): Battle => {
-  const damage = Math.min(sparkleDamage(guard, poisonDamage(unit)), guard.hp)
-  const worn = { ...unit, poisonTurns: poisonTurnsLeft(unit) - 1 }
-  const hurt = withDamageTaken(guard, damage)
-  const line = lineForHit(guard, damage, `${guard.name} takes ${damage} poison damage.`)
-  const logged = addLog(replaceUnit(replaceUnit(battle, worn), hurt), takesTheHitLine(guard, unit), line)
+  const bite = poisonBite(guard, poisonDamage(unit))
+  const worn = wornDown(unit)
+  const hurt = withDamageTaken(guard, bite.damage)
+  const logged = addLog(replaceUnit(replaceUnit(battle, worn), hurt), takesTheHitLine(guard, unit), bite.line)
   return afterHurt(wearsOffLine(logged, worn), hurt)
+}
+
+/**
+ * What the poison does to whoever takes it: `amount` (the poisoned unit's share of HP), never more HP than
+ * they have left, and the log line. Vairess's Sparkleshield halves it, and her Fae trick dodges it if it
+ * would kill her (see uniqueHeroes/combat/talents/faeStatuses.ts).
+ */
+const poisonBite = (taker: BattleUnit, amount: number): { damage: number; line: string } => {
+  const damage = Math.min(sparkleDamage(taker, amount), taker.hp)
+  return { damage, line: lineForHit(taker, damage, `${taker.name} takes ${damage} poison damage.`) }
+}
+
+/** The unit with its poison one turn closer to wearing off. */
+const wornDown = (unit: BattleUnit): BattleUnit => {
+  return { ...unit, poisonTurns: poisonTurnsLeft(unit) - 1 }
 }
 
 /** "The poison wears off Bran." once a standing unit's poison is used up. */

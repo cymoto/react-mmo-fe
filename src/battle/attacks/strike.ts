@@ -65,15 +65,23 @@ export const strike = (unturned: Battle, attackerId: string, targetId: string, d
   const after = dodged ? missed(noted, attacker, target, rolled.dusted === true, slipped) : landHit(noted, attacker, target, damage)
   if (!showScene) return after
   // The target's own result is named; anyone a boulder's splash or a chill also caught is found by comparing.
-  const targetResult: SceneResult = {
-    unitId: target.id,
-    change: dodged ? 'dodge' : 'hit',
-    amount: damage,
-    ...(slipped ? { slippedAway: true } : {}),
-    // The card shows her jumping in front of the ally she guards.
-    ...(guarded ? { guardedFor: meant.id } : {}),
-  }
+  const targetResult = strikeResult(target, damage, { dodged, slipped, guardedFor: guarded ? meant.id : null })
   return withChangesScene(battle, after, attackerId, action, [targetResult])
+}
+
+/**
+ * What the fight card shows happening to the one who took the strike: a hit for `damage`, or a dodge.
+ * `slipped`: the dodge was Vairess's Fae trick (the card sparkles on her). `guardedFor`: the id of the
+ * ally Penelope took the hit for (the card shows her jumping in front of them), or null.
+ */
+const strikeResult = (taker: BattleUnit, damage: number, how: { dodged: boolean; slipped: boolean; guardedFor: string | null }): SceneResult => {
+  return {
+    unitId: taker.id,
+    change: how.dodged ? 'dodge' : 'hit',
+    amount: damage,
+    ...(how.slipped ? { slippedAway: true } : {}),
+    ...(how.guardedFor ? { guardedFor: how.guardedFor } : {}),
+  }
 }
 
 /** Rolls the dodge and the damage, puts the shot's power on it, then lets a Barrier take some off. A dodge does 0. `dusted`: it missed in Fairydust. */

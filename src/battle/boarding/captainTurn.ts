@@ -73,7 +73,7 @@ export const shootPistolAt = (battle: Battle, unitId: string, targetId: string, 
 // ---------------------------------------------------------------------------
 
 /** True if the unit has already used this weapon this turn. */
-export const hasUsed = (unit: BattleUnit, weapon: CaptainWeapon): boolean => {
+const hasUsed = (unit: BattleUnit, weapon: CaptainWeapon): boolean => {
   return weapon === 'pistol' ? unit.splitTurn?.shot === true : unit.splitTurn?.slashed === true
 }
 

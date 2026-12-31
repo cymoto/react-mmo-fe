@@ -14,21 +14,7 @@ const skeleton = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Skeleton', tile:
 const dice = () => new SeededDice(3)
 
 describe('fight scenes', () => {
-  it('every normal attack adds a scene: who acts, what they do, the terrain under the target, and how it went', () => {
-    const after = strike(makeTestBattle([hero, skeleton]), 'e1', 'a1', dice())
-    const damage = 20 - after.units[0].hp
-    expect(after.scenes).toEqual([{ id: 1, actorId: 'e1', action: 'attacks', terrain: 'plains', results: [{ unitId: 'a1', change: 'hit', amount: damage }] }])
-    expect(after.nextSceneId).toBe(2)
-  })
-
-  it('a dodged attack is a scene too', () => {
-    // Dodging is a roll (at most 50%), so try seeds until one dodges.
-    const quick = { ...hero, agility: 30 }
-    const results = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => strike(makeTestBattle([quick, skeleton]), 'e1', 'a1', new SeededDice(seed)))
-    const dodged = results.find((after) => after.log.includes('Mira dodges Skeleton.'))!
-    expect(dodged.scenes[0].results).toEqual([{ unitId: 'a1', change: 'dodge', amount: 0 }])
-  })
-
+  // A strike's own scene, hit or dodge (who acts, what they do, the terrain and how it went), is in strike.test.ts.
   it('a hero attacking an enemy adds a scene with the hero as the attacker', () => {
     const after = attackUnit(makeTestBattle([hero, skeleton]), 'a1', 'e1', dice())
     expect(after.scenes[0]).toMatchObject({ actorId: 'a1', results: [{ unitId: 'e1', change: 'hit' }] })

@@ -3,7 +3,6 @@
  * attacked, she gets back REST_HEAL_SHARE of her most HP.
  */
 import { describe, expect, it } from 'vitest'
-import { REST_HEAL_SHARE } from '../../../config/restHeal'
 import { findUnit } from '../../battleState'
 import { canRestInPlace, restHealAmount, restInPlace } from '../restHeal'
 import { makeTestBattle } from '../../tests/testBattle'
@@ -15,13 +14,10 @@ const siren = (more = {}) =>
 const still = { walked: false, attacked: false }
 
 describe('restHealAmount', () => {
-  it('is a quarter of the most HP (REST_HEAL_SHARE), rounded', () => {
-    expect(REST_HEAL_SHARE).toBe(0.25)
+  it('is a quarter of the most HP (REST_HEAL_SHARE in src/config/restHeal.ts), rounded', () => {
     expect(restHealAmount(20)).toBe(5)
     expect(restHealAmount(14)).toBe(4)
-  })
-
-  it('is always at least 1', () => {
+    // Never less than 1, like every share of the most HP (see shareOfMostHp in hitPoints.test.ts).
     expect(restHealAmount(2)).toBe(1)
   })
 })

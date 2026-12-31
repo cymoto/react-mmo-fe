@@ -41,12 +41,11 @@ describe('judgeAim', () => {
     expect(judgeAim(archer, { offCentre: 3 })).toEqual({ missed: true, power: 0 })
   })
 
-  it('counts numbers that make no sense (or none) as a miss', () => {
-    expect(judgeAim(archer, {}).missed).toBe(true)
-    expect(judgeAim(archer, { offCentre: Number.NaN }).missed).toBe(true)
-    expect(judgeAim(archer, { offCentre: -0.1 }).missed).toBe(true)
-    expect(judgeAim(archer, { offCentre: 'centre' }).missed).toBe(true)
-    expect(judgeAim(archer, { offCentre: Infinity }).missed).toBe(true)
+  it('counts numbers that make no sense (or none) as a miss, with a power of 0, not NaN', () => {
+    // A distance just below 0, NaN or endless can come out of the browser's mouse maths.
+    for (const offCentre of [undefined, Number.NaN, -0.0001, -0.1, 'centre', Infinity, -Infinity]) {
+      expect(judgeAim(archer, { offCentre }), String(offCentre)).toEqual({ missed: true, power: 0 })
+    }
   })
 
   it('leaves melee attacks alone: a sword swing hits the same whatever the aim says', () => {

@@ -3,7 +3,6 @@
  * and can land on them too. A village's wall (rampart) still stops it.
  */
 import { describe, expect, it } from 'vitest'
-import { ENEMIES } from '../../../config/enemies'
 import { stepsToHitFromHere } from '../../ai/senses/pathfinding'
 import { makeEnemy, makePlayer, testMap } from '../../ai/tests/testAi'
 import { SeededDice } from '../../../core/random'
@@ -52,11 +51,6 @@ describe('findReachable for a flyer', () => {
     const village = { ...mountainAndLake, walls: [], lakes: [], ramparts: [{ x: 1, y: 0 }] }
     expect(findReachable(village, { x: 0, y: 0 }, 2, () => false, true).has('1,0')).toBe(false)
   })
-
-  it('still stops at what the caller says blocks it (like a hero in the way)', () => {
-    const reach = findReachable(mountainAndLake, { x: 0, y: 0 }, 3, (tile) => tile.x === 1, true)
-    expect([...reach.keys()].every((key) => key.startsWith('0,'))).toBe(true)
-  })
 })
 
 describe('moveTargets for a flyer', () => {
@@ -95,7 +89,6 @@ describe('the enemy AI with a flyer', () => {
 describe('the drakes', () => {
   it('all fly, and an enemy unit made from them flies too', () => {
     for (const kind of ['fire_drake', 'ice_drake', 'poison_drake']) {
-      expect(ENEMIES[kind].flies).toBe(true)
       expect(canFly(enemyUnit(kind, 'e1', { x: 0, y: 0 }))).toBe(true)
     }
     expect(canFly(enemyUnit('skeleton', 'e1', { x: 0, y: 0 }))).toBe(false)
@@ -129,6 +122,7 @@ describe('flying edge cases', () => {
     expect([...reach.values()].every((path) => path.every((tile) => tile.x >= 0 && tile.y >= 0))).toBe(true)
   })
 
+  // (findReachable only knows what blocks the way from the caller; this is moveTargets telling it.)
   it('a hero of the other side still blocks its way, mountain or not', () => {
     // The hero stands below the drake; the mountain to its right is no trouble for a flyer.
     const drake = makeTestUnit({ id: 'e1', side: 'enemy', tile: { x: 0, y: 0 }, moveRange: 1, flies: true })

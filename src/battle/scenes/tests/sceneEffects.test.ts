@@ -18,12 +18,6 @@ const healed = (unitId: string, amount = 5): SceneResult => ({ unitId, change: '
 const scene = (action: string, results: SceneResult[], actorId = 'a1') => ({ action, actorId, results })
 
 describe('planSceneEffect: the dragon boss', () => {
-  it('rakes a hero with a claw swipe', () => {
-    const plan = planSceneEffect(scene('attacks', [hit('a1')], 'boss'), enemy('dragon'), JUMP)!
-    expect(plan.effect).toBe('claw-swipe')
-    expect(plan.motion).toBe('land')
-  })
-
   it('breathes a stream of fire across to every hero it burns, each bursting into flame', () => {
     const plan = planSceneEffect(scene('breathes fire', [hit('a1'), hit('a2')], 'boss'), enemy('dragon'), JUMP)!
     expect(plan.effect).toBe('flame-breath')
@@ -40,11 +34,6 @@ describe('planSceneEffect: normal attacks', () => {
     expect(plan.targets).toEqual([{ unitId: 'e1', dodged: false }])
   })
 
-  it('a great hammer lands with a crack and a burst of dust on the target, at the moment it lands (passed in like the jump top)', () => {
-    const plan = planSceneEffect(scene('attacks', [hit('e1')]), hero('great-hammer'), 1030)!
-    expect(plan).toMatchObject({ effect: 'hammer-impact', motion: 'land', startMs: 1030, travelMs: 0 })
-  })
-
   it('a bow shoots an arrow that travels from the attacker to the target', () => {
     const plan = planSceneEffect(scene('attacks', [hit('e1')]), hero('hunting-bow', 2), JUMP)!
     expect(plan).toMatchObject({ effect: 'arrow', motion: 'travel', startMs: JUMP })
@@ -57,22 +46,20 @@ describe('planSceneEffect: normal attacks', () => {
     expect(plan.travelMs).toBeLessThan(EFFECTS.arrow.ms)
   })
 
-  it('a mortar shell arcs and blows up where it lands', () => {
-    const plan = planSceneEffect(scene('attacks', [hit('e1')]), hero('mortar', 10), JUMP)!
-    expect(plan).toMatchObject({ arc: true, burst: 'blast' })
-  })
-
-  it('ranged enemies shoot by their kind: a bullet, a rock, ice or a dark orb', () => {
-    const shotOf = (kind: string) => planSceneEffect(scene('attacks', [hit('a1')], 'e1'), enemy(kind, 3), JUMP)!
-    expect(shotOf('skeleton_rifleman')).toMatchObject({ effect: 'bullet', launch: 'muzzle-flash' })
-    expect(shotOf('rock_troll')).toMatchObject({ effect: 'rock', motion: 'travel', arc: true })
-    expect(shotOf('ice_wizard')).toMatchObject({ effect: 'ice', motion: 'travel' })
-    expect(shotOf('necromancer')).toMatchObject({ effect: 'dark-orb', motion: 'travel' })
-  })
-
-  it('a bone priest strikes with a holy flash on the target', () => {
-    const plan = planSceneEffect(scene('attacks', [hit('a1')], 'e1'), enemy('bone_priest'), JUMP)!
-    expect(plan).toMatchObject({ effect: 'holy-flash', motion: 'land' })
+  // What a plain attack's plan looks like, by who attacks (the actor) and from what id.
+  // `startMs` is where the effect starts: the jump top, or for the great hammer the moment it lands (passed in the same way).
+  it.each([
+    { name: 'the dragon rakes a hero with a claw swipe', actor: enemy('dragon'), actorId: 'boss', startMs: JUMP, plan: { effect: 'claw-swipe', motion: 'land' } },
+    { name: 'a great hammer lands with a crack and a burst of dust on the target, at the moment it lands', actor: hero('great-hammer'), actorId: 'a1', startMs: 1030, plan: { effect: 'hammer-impact', motion: 'land', startMs: 1030, travelMs: 0 } },
+    { name: 'a mortar shell arcs and blows up where it lands', actor: hero('mortar', 10), actorId: 'a1', startMs: JUMP, plan: { arc: true, burst: 'blast' } },
+    { name: 'a skeleton rifleman fires a bullet with a muzzle flash', actor: enemy('skeleton_rifleman', 3), actorId: 'e1', startMs: JUMP, plan: { effect: 'bullet', launch: 'muzzle-flash' } },
+    { name: 'a rock troll throws a rock in an arc', actor: enemy('rock_troll', 3), actorId: 'e1', startMs: JUMP, plan: { effect: 'rock', motion: 'travel', arc: true } },
+    { name: 'an ice wizard shoots ice', actor: enemy('ice_wizard', 3), actorId: 'e1', startMs: JUMP, plan: { effect: 'ice', motion: 'travel' } },
+    { name: 'a necromancer throws a dark orb', actor: enemy('necromancer', 3), actorId: 'e1', startMs: JUMP, plan: { effect: 'dark-orb', motion: 'travel' } },
+    { name: 'a bone priest strikes with a holy flash on the target', actor: enemy('bone_priest'), actorId: 'e1', startMs: JUMP, plan: { effect: 'holy-flash', motion: 'land' } },
+  ])('$name', ({ actor, actorId, startMs, plan }) => {
+    const target = actorId === 'a1' ? 'e1' : 'a1'
+    expect(planSceneEffect(scene('attacks', [hit(target)], actorId), actor, startMs)).toMatchObject(plan)
   })
 
   // Which effect a plain attack shows, by who attacks (the actor) and from what id.
@@ -156,10 +143,6 @@ describe('planSceneEffect: enemy abilities', () => {
   it('a bog slime regenerating glows like a heal', () => {
     expect(planSceneEffect(scene('regenerates', [healed('e1')], 'e1'), enemy('bog_slime'), JUMP)).toMatchObject({ effect: 'heal', motion: 'self' })
   })
-
-  it('an action it has never heard of shows nothing', () => {
-    expect(planSceneEffect(scene('dances', [hit('a1')], 'e1'), enemy('skeleton'), JUMP)).toBeNull()
-  })
 })
 
 describe('planSceneEffect: timing', () => {
@@ -174,10 +157,6 @@ describe('planSceneEffect: timing', () => {
     const plan = planSceneEffect(scene('casts Heal', [healed('a2')]), hero(null), JUMP)!
     expect(plan.arriveMs).toBe(JUMP)
     expect(plan.endMs).toBe(JUMP + EFFECTS.heal.ms)
-  })
-
-  it('starts wherever the jump top is', () => {
-    expect(planSceneEffect(scene('attacks', [hit('e1')]), hero('hunting-bow', 2), 500)!.startMs).toBe(500)
   })
 
   it('every effect is over before the fight card closes (1400 ms at normal speed)', () => {

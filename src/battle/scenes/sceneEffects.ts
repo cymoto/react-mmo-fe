@@ -30,7 +30,7 @@ import { SPELL_IDS, SPELLS } from '../magic/spells'
 import { baseIdOf } from '../../gear/gearTiers'
 import { talentEffectUse } from '../../uniqueHeroes/combat/talents/talentEffects'
 
-export type { EffectId, EffectMotion }
+export type { EffectId }
 
 /** The little the planner needs to know about the one acting (a BattleUnit has all of it). */
 export interface EffectActor {

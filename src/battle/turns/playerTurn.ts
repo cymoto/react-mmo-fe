@@ -48,8 +48,7 @@ import { punchAt } from '../../uniqueHeroes/combat/lunge'
 
 // Other files (the screen, the tests) import these from here, so every command of
 // your turn stays available from playerTurn.ts.
-export { canAttack, inReach } from '../attacks/reach'
-export { mpRegen } from './newTurn'
+export { canAttack } from '../attacks/reach'
 export { canCastOnUnit, castSpell, castSpellAt } from './playerCasting'
 export { answerParry, endTurn } from './endTurn'
 export { canShootPistol, shootPistolAt } from '../boarding/captainTurn'

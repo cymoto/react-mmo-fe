@@ -23,10 +23,8 @@ import type { ItemBag } from '../items/items'
 import type { PlayMark } from './scenes/enemyWalks'
 import type { UniqueHeroId } from '../config/uniqueHeroes'
 import type { FaeTalentId } from '../config/faeTalents'
-import { BASE_MOVE, AGILITY_PER_EXTRA_MOVE } from '../config/combat'
-
 // These numbers live in the config files (src/config/), so they're easy to change.
-export { BASE_MOVE, AGILITY_PER_EXTRA_MOVE }
+import { BASE_MOVE, AGILITY_PER_EXTRA_MOVE } from '../config/combat'
 
 export type Side = 'party' | 'enemy'
 

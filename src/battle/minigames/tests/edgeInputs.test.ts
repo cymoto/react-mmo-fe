@@ -1,5 +1,7 @@
 /**
- * Edge inputs for the minigame judges (cast, aim, strike, parry).
+ * Edge inputs for the minigame judges (cast and parry; the aim and strike judges'
+ * edges, a zone's very edge, NaN, endless and below 0, are in aimAttempt.test.ts and
+ * strikeAttempt.test.ts beside their other rules).
  *
  * Why this file exists: the screen measures these numbers from a browser
  * clock and the mouse, so they can come out at odd values: exactly on a zone's
@@ -10,13 +12,8 @@
  */
 import { describe, expect, it } from 'vitest'
 import { FIZZLE_MISS, TYPING_LIMIT_SECONDS } from '../../../config/castingGame'
-import { BULLSEYE_POWER, BULLSEYE_RADIUS, HIT_RADIUS } from '../../../config/aimingGame'
-import { GREEN_HALF_WIDTH, GREEN_POWER, RED_POWER, YELLOW_HALF_WIDTH, YELLOW_POWER } from '../../../config/strikeGame'
 import { judgeCast } from '../castAttempt'
-import { judgeAim } from '../aimAttempt'
-import { judgeStrike } from '../strikeAttempt'
 import { parryMatches } from '../../attacks/parry'
-import { makeTestUnit } from '../../tests/testUnit'
 
 /** True for a real, finite number (not NaN, not Infinity). */
 const isFiniteNumber = (value: number) => Number.isFinite(value)
@@ -45,43 +42,6 @@ describe('judgeCast with edge inputs', () => {
   it('counts a typing time just below 0 (a clock read early) as too slow, so it fizzles instead of breaking', () => {
     const judged = judgeCast({ typingSeconds: -0.001, timerMiss: 0, mistyped: false }, 20)
     expect(judged).toEqual({ fizzled: true, power: 0 })
-  })
-})
-
-describe('judgeAim with edge inputs', () => {
-  const archer = makeTestUnit({ attackRange: 3 })
-
-  it('hits with the crosshair exactly on the edge of the target, and is a bullseye exactly on the bullseye edge', () => {
-    expect(judgeAim(archer, { offCentre: HIT_RADIUS }).missed).toBe(false)
-    expect(judgeAim(archer, { offCentre: BULLSEYE_RADIUS }).power).toBe(BULLSEYE_POWER)
-  })
-
-  it('misses on NaN, endless and just-below-0 distances, with a finite power', () => {
-    for (const offCentre of [Number.NaN, Infinity, -Infinity, -0.0001]) {
-      const judged = judgeAim(archer, { offCentre })
-      expect(judged.missed).toBe(true)
-      expect(isFiniteNumber(judged.power)).toBe(true)
-    }
-  })
-
-  it('takes 0 (dead centre) as a bullseye', () => {
-    expect(judgeAim(archer, { offCentre: 0 }).power).toBe(BULLSEYE_POWER)
-  })
-})
-
-describe('judgeStrike with edge inputs', () => {
-  const swordsman = makeTestUnit({ attackRange: 1 })
-
-  it('puts a stop exactly on a zone edge in the inner zone', () => {
-    expect(judgeStrike(swordsman, { position: GREEN_HALF_WIDTH }).power).toBe(GREEN_POWER)
-    expect(judgeStrike(swordsman, { position: -GREEN_HALF_WIDTH }).power).toBe(GREEN_POWER)
-    expect(judgeStrike(swordsman, { position: YELLOW_HALF_WIDTH }).power).toBe(YELLOW_POWER)
-  })
-
-  it('counts the very ends of the bar, past the ends, NaN and -Infinity as red', () => {
-    for (const position of [1, -1, 1.5, -1.5, Number.NaN, -Infinity]) {
-      expect(judgeStrike(swordsman, { position }).power).toBe(RED_POWER)
-    }
   })
 })
 

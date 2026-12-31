@@ -6,6 +6,7 @@ import { hitForecast } from '../forecast'
 import { isBlocked } from '../../grid'
 import { strike } from '../strike'
 import { makeTestBattle } from '../../tests/testBattle'
+import { fixedDice } from '../../tests/testDice'
 import { makeTestUnit } from '../../tests/testUnit'
 
 describe('damage', () => {
@@ -37,11 +38,6 @@ describe('resolveAttack', () => {
     expect(result).toEqual({ dodged: false, damage: 6 })
   })
 
-  it('halves damage (rounding up) while the party is shielded', () => {
-    const result = resolveAttack(makeTestUnit({ attack: 4, resistance: 10 }), makeTestUnit({ defense: 2 }), new SeededDice(1), true)
-    expect(result.damage).toBe(3)
-  })
-
   it('magic attacks can’t be dodged', () => {
     const wizard = makeTestUnit({ attackKind: 'magic', spellPower: 2 })
     const dancer = makeTestUnit({ agility: 100 })
@@ -61,13 +57,6 @@ describe('resolveAttack', () => {
     expect(resolveAttack(makeTestUnit(), makeTestUnit({ agility: 10 }), new SeededDice(7), false)).toEqual(results[7])
   })
 })
-
-/** Dice that always roll the same number, so a test knows exactly where in the spread a hit lands. */
-const diceRolling = (value: number): SeededDice => {
-  const dice = new SeededDice(1)
-  dice.next = () => value
-  return dice
-}
 
 describe('damage randomness', () => {
   // 30% either way with no Wisdom, 3% narrower per point, none from 10 up.
@@ -91,9 +80,9 @@ describe('damage randomness', () => {
 
   it('rolls from the bottom to the top of the range', () => {
     const attacker = makeTestUnit({ resistance: 0 })
-    expect(rollDamage(10, attacker, diceRolling(0))).toBe(7)
-    expect(rollDamage(10, attacker, diceRolling(0.5))).toBe(10)
-    expect(rollDamage(10, attacker, diceRolling(0.9999))).toBe(13)
+    expect(rollDamage(10, attacker, fixedDice(0))).toBe(7)
+    expect(rollDamage(10, attacker, fixedDice(0.5))).toBe(10)
+    expect(rollDamage(10, attacker, fixedDice(0.9999))).toBe(13)
   })
 
   it('makes a normal attack land somewhere in its range', () => {

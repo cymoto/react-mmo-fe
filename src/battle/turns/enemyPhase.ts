@@ -48,9 +48,6 @@ import { carryOutPlan } from './enemyAction'
 import { enemyUsesPotion } from '../../items/battleItems'
 import { walkAndRemember } from './enemyWalk'
 
-// Other files import these from here, so they stay available from enemyPhase.ts.
-export { hasHeadStart, type TurnNotes }
-
 /** The whole enemy turn: lost to a head start, or every standing enemy acts in turn order. */
 export const runEnemyPhase = (battle: Battle, dice: SeededDice): Battle => {
   if (battle.result !== 'fighting') return battle

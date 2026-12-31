@@ -21,8 +21,13 @@ describe('compareScoreLists', () => {
     expect(compareScoreLists([1, 0, 5], [1, 0, 2])).toBeGreaterThan(0)
   })
 
-  it('is a tie when every number matches', () => {
+  it('is a tie when every number matches, or both lists are empty', () => {
     expect(compareScoreLists([1, 2, 3], [1, 2, 3])).toBe(0)
+    expect(compareScoreLists([], [])).toBe(0)
+  })
+
+  it('moves on to the next number when both are Infinity ("can’t get there")', () => {
+    expect(compareScoreLists([Infinity, 1], [Infinity, 2])).toBeLessThan(0)
   })
 })
 

@@ -17,6 +17,7 @@ describe('strike', () => {
     expect(findUnit(struck, 'e1')!.hp).toBe(6)
     expect(struck.log).toEqual(['Mira hits Skeleton for 6.'])
     expect(struck.scenes).toEqual([{ id: 1, actorId: 'a1', action: 'attacks', terrain: 'plains', results: [{ unitId: 'e1', change: 'hit', amount: 6 }] }])
+    expect(struck.nextSceneId).toBe(2)
   })
 
   it('logs a dodge, takes nothing off, and shows the dodge', () => {

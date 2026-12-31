@@ -3,7 +3,7 @@ import { COWARD_REST_SAFE_STEPS } from '../../../config/ai'
 import { SeededDice } from '../../../core/random'
 import { startingBrain } from '../../ai/brain'
 import { findUnit } from '../../battleState'
-import { catchBreath, restHealAmount } from '../cowardRest'
+import { catchBreath } from '../cowardRest'
 import { runEnemyPhase } from '../enemyPhase'
 import { makeTestBattle } from '../../tests/testBattle'
 import { makeTestUnit } from '../../tests/testUnit'
@@ -12,17 +12,6 @@ const hero = (id: string, x: number, y: number, more = {}) => makeTestUnit({ id,
 // A coward that is already running (its mode is "fleeing"), at 2 of 20 HP.
 const runner = (x: number, y: number, more = {}) =>
   makeTestUnit({ id: 'e1', side: 'enemy', name: 'Bone hound', tile: { x, y }, hp: 2, maxHp: 20, ai: { ...startingBrain(['coward']), mode: 'fleeing' }, ...more })
-
-describe('restHealAmount', () => {
-  // 10% of the most HP, rounded, and always at least 1.
-  it.each([
-    [20, 2],
-    [25, 3],
-    [4, 1],
-  ])('is %i max HP -> %i', (maxHp, heal) => {
-    expect(restHealAmount(maxHp)).toBe(heal)
-  })
-})
 
 describe('catchBreath (a fleeing coward resting)', () => {
   const farHero = hero('a1', 0, 0)

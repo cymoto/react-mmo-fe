@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { POISON_HP_SHARE, POISON_TURNS } from '../../../config/combat'
+import { POISON_TURNS } from '../../../config/combat'
 import { ENEMIES, MINIONS_BY_TAG } from '../../../config/enemies'
 import { SeededDice } from '../../../core/random'
 import { onHit } from '../../abilities/onHit'
@@ -13,13 +13,6 @@ import { makeTestUnit } from '../../tests/testUnit'
 const mira = (more = {}) => makeTestUnit({ id: 'a1', name: 'Mira', tile: { x: 1, y: 1 }, hp: 20, maxHp: 20, ...more })
 const spider = (more = {}) =>
   makeTestUnit({ id: 'e1', name: 'Giant spider', side: 'enemy', tile: { x: 2, y: 1 }, hp: 10, maxHp: 10, ability: { kind: 'poison' }, ...more })
-
-describe('the poison numbers', () => {
-  it('lasts 3 turns and takes 10% of the most HP', () => {
-    expect(POISON_TURNS).toBe(3)
-    expect(POISON_HP_SHARE).toBe(0.1)
-  })
-})
 
 describe('isPoisoned', () => {
   it('is false with no poisonTurns (an older saved battle) or 0, true above 0', () => {

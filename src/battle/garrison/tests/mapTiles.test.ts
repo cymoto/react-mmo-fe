@@ -32,12 +32,7 @@ describe('spreadAlong', () => {
     // 16 tiles round the ring, 4 picked: each one 4 places on from the one before.
     for (let index = 1; index < places.length; index++) expect(places[index] - places[index - 1]).toBe(4)
   })
-
-  it('never gives more tiles than the ring has, and none for an empty ring or a count of 0', () => {
-    expect(spreadAlong(edgeRing(small), 20, new SeededDice(1))).toHaveLength(8)
-    expect(spreadAlong([], 3, new SeededDice(1))).toEqual([])
-    expect(spreadAlong(edgeRing(small), 0, new SeededDice(1))).toEqual([])
-  })
+  // Too many tiles asked for, an empty ring and a count of 0 or less are in edgeInputs.test.ts.
 })
 
 describe('shuffled', () => {

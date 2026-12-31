@@ -16,10 +16,8 @@
 import type { SeededDice } from '../../core/random'
 import { distance } from '../grid'
 import type { BattleUnit } from '../units'
-import { PARRY_ARROW_COUNT } from '../../config/combat'
-
 // This number lives in the config files (src/config/), so it's easy to change.
-export { PARRY_ARROW_COUNT }
+import { PARRY_ARROW_COUNT } from '../../config/combat'
 
 export const PARRY_ARROWS = ['up', 'down', 'left', 'right'] as const
 

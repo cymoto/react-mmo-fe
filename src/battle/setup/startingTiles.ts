@@ -4,7 +4,7 @@
  * rows of the grid. (The Info tab's battle playground uses these too.)
  */
 import type { Tile } from '../grid'
-import { MAP_COLS, MAP_ROWS } from './terrain'
+import { MAP_COLS, MAP_ROWS } from '../../config/terrain'
 import { enemyUnit } from '../enemies/enemyUnits'
 import type { BattleUnit } from '../units'
 

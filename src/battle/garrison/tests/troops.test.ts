@@ -4,7 +4,7 @@ import { TROOP_LEVEL_BONUS, TROOP_LOADOUTS } from '../../../config/troopStats'
 import { gearInfo } from '../../../gear/gear'
 import { meetsStatNeeds } from '../../../heroes/stats'
 import { SPELLS } from '../../magic/spells'
-import { isTroop, troopAsAdventurer, troopGearArmor, troopId, troopKindOf, troopUnit } from '../troops'
+import { troopAsAdventurer, troopGearArmor, troopId, troopKindOf, troopUnit } from '../troops'
 
 const TILE = { x: 1, y: 2 }
 
@@ -111,7 +111,7 @@ describe('troop ids', () => {
   it('are troop-<kind>-<n>, and the kind can be read back', () => {
     expect(troopId('guard', 2)).toBe('troop-guard-2')
     expect(troopKindOf('troop-mortarman-11')).toBe('mortarman')
-    expect(isTroop(troopUnit('priest', 1, troopId('priest', 1), TILE))).toBe(true)
+    expect(troopKindOf(troopUnit('priest', 1, troopId('priest', 1), TILE).id)).toBe('priest')
   })
 
   it('anything else is no troop', () => {

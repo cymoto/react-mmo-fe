@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { describeAbility } from '../../descriptions/abilityText'
 import { findUnit } from '../../battleState'
-import { breathSquare, breathTargets, breatheFire, BREATH_DIRECTIONS } from '../flameBreath'
+import { breathSquare, breathTargets, breatheFire } from '../flameBreath'
 import { FLAME_BREATH_SIZE } from '../../../config/dragon'
 import { fixedDice } from '../../tests/testDice'
 import { makeTestBattle } from '../../tests/testBattle'
@@ -30,10 +30,6 @@ describe('the flame breath square', () => {
     expect(breathSquare(map, { x: 0, y: 0 }, 'left', 3)).toEqual([])
     // Breathing down from the top left corner: only the columns 0 and 1 are on the map.
     expect(breathSquare(map, { x: 0, y: 0 }, 'down', 3)).toHaveLength(6)
-  })
-
-  it('can go up, right, down or left', () => {
-    expect(BREATH_DIRECTIONS).toEqual(['up', 'right', 'down', 'left'])
   })
 })
 

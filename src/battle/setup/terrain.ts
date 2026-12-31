@@ -17,10 +17,8 @@
 import type { SeededDice } from '../../core/random'
 import { everyTile, isBlocked, isForest, isInside, neighbors, tileKey, type BattleMap, type Tile } from '../grid'
 import { terrainBlocker } from '../board/paths'
-import { MAP_COLS, MAP_ROWS, SPAWN_COLUMNS, MOUNTAIN_RANGES, LAKES, FORESTS, FEATURE_SIZE } from '../../config/terrain'
-
 // These numbers live in the config files (src/config/), so they're easy to change.
-export { MAP_COLS, MAP_ROWS, SPAWN_COLUMNS, MOUNTAIN_RANGES, LAKES, FEATURE_SIZE }
+import { MAP_COLS, MAP_ROWS, SPAWN_COLUMNS, MOUNTAIN_RANGES, LAKES, FORESTS, FEATURE_SIZE } from '../../config/terrain'
 
 /** A new terrain layout for one battle. */
 export const generateTerrain = (dice: SeededDice): BattleMap => {

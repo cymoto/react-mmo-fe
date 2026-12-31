@@ -14,7 +14,7 @@ import { isHurtButStanding, shareOfMostHp, withHealing } from '../hitPoints'
 import type { BattleUnit } from '../units'
 
 /** How much HP a resting coward with `maxHp` gets back: 10% (see config), rounded, but at least 1. */
-export const restHealAmount = (maxHp: number): number => {
+const restHealAmount = (maxHp: number): number => {
   return shareOfMostHp(maxHp, COWARD_REST_HEAL)
 }
 
