@@ -9,6 +9,12 @@ describe('the quest files', () => {
     expect(UNIQUE_QUESTS['noelani-1']?.heroId).toBe('noelani')
     expect(UNIQUE_QUESTS['noelani-1']?.step).toBe(1)
   })
+
+  it('has Vairess’s first one too (n: one quest, 400 copper and 60 experience)', () => {
+    expect(UNIQUE_QUESTS['vairess-1']?.heroId).toBe('vairess')
+    expect(UNIQUE_QUESTS['vairess-1']?.step).toBe(1)
+    expect(UNIQUE_QUESTS['vairess-1']?.reward).toEqual({ copper: 400, experience: 60 })
+  })
 })
 
 describe('questChainOf', () => {
@@ -37,7 +43,8 @@ describe('nextQuestFor', () => {
 
 describe('uniqueQuestsOnOffer', () => {
   it('lists each unique hero’s next quest, and drops it once they’ve joined', () => {
-    expect(uniqueQuestsOnOffer(createNewGame(0)).map((quest) => quest.id)).toEqual(['noelani-1'])
-    expect(uniqueQuestsOnOffer(withProgress(createNewGame(0), 'noelani', { questsDone: 1, recruited: true, hero: null }))).toEqual([])
+    expect(uniqueQuestsOnOffer(createNewGame(0)).map((quest) => quest.id)).toEqual(['noelani-1', 'vairess-1'])
+    const noelaniJoined = withProgress(createNewGame(0), 'noelani', { questsDone: 1, recruited: true, hero: null })
+    expect(uniqueQuestsOnOffer(noelaniJoined).map((quest) => quest.id)).toEqual(['vairess-1'])
   })
 })
