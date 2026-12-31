@@ -2,47 +2,46 @@
  * What the expedition screens read from the rules, in one place.
  *
  * The board's cards come from `expeditionsOnOffer(state)` in src/quests/expeditions/expeditionBoard.ts.
- * A trip under way is the quest under way (`state.activeQuest`) with an `expedition` part, and how
- * it went is the usual quest result with an `expedition` part. These small types say which of
- * their fields the screens use, so if the rules ever rename one, only this file changes.
+ * A trip under way is the quest under way (`state.activeQuest`) with an `expedition` part (the run,
+ * see src/quests/expeditions/expeditionTypes.ts), and how it went is the usual quest result with an
+ * `expeditionHaul` part: what came home, or null when the trip failed (left out after a quest).
+ * The small types here say which fields the screens show, so if the rules ever rename one, only
+ * this file changes (and TypeScript points at it).
  */
 import type { ResourceKind } from '../../map/resources'
 import type { ActiveQuest, QuestResult } from '../../quests/questRun'
+import { expeditionHaulSoFar } from '../../quests/expeditions/expeditionSites'
+import type { ExpeditionRisk } from '../../quests/expeditions/expeditionTypes'
 
-/** One trip on the Expeditions board: there's one for each resource. */
-export interface ExpeditionCard {
-  /** What the trip brings back. Starting it rolls a new card for this resource. */
-  resource: ResourceKind
-  /** How risky it is: low, medium or high (it multiplies the haul and the enemies' challenge rating). */
-  risk: string
-  /** How much of the resource comes home if the trip goes to plan. */
-  haul: number
-  /** How many stops (story events) the trip has. */
-  stops: number
-  /** The trip's name, like "a copper seam in the hills". */
-  title: string
-}
+/** One trip on the Expeditions board (there's one for each resource), as expeditionsOnOffer gives it. */
+export type { ExpeditionCard } from '../../quests/expeditions/expeditionTypes'
 
 /** The parts of a trip under way the quest screen shows. */
 export interface ExpeditionUnderWay {
   resource: ResourceKind
-  risk: string
-  /** The haul so far: events and won fights raise or lower it. */
+  risk: ExpeditionRisk
+  /** The haul so far: events, sneaking and won fights raise or lower it. */
   haul: number
+  /** Who the party is fighting at this stop, like "the fire drakes", or null when there's no fight. */
+  foe: string | null
 }
 
-/** What an expedition brought home (into the kingdom's store, like a convoy's load). */
-export interface ExpeditionHomecoming {
-  resource: ResourceKind
-  haul: number
-}
+/** What an expedition brought home (into the kingdom's store, like a convoy's load): the resource and how much. */
+export type ExpeditionHomecoming = NonNullable<QuestResult['expeditionHaul']>
 
 /** The quest under way's expedition part, or undefined when it's a quest rather than an expedition. */
 export const expeditionOf = (quest: ActiveQuest): ExpeditionUnderWay | undefined => {
-  return (quest as { expedition?: ExpeditionUnderWay }).expedition
+  const run = quest.expedition
+  if (!run) return undefined
+  return { resource: run.resource, risk: run.risk, haul: expeditionHaulSoFar(run), foe: run.fight?.foe ?? null }
 }
 
-/** What the last trip brought home if it was an expedition, or null for a quest (or an old result without it). */
+/** What the last trip brought home if it was an expedition that came home, or null (a quest, or a failed trip). */
 export const expeditionHomecomingOf = (result: QuestResult): ExpeditionHomecoming | null => {
-  return (result as { expedition?: ExpeditionHomecoming | null }).expedition ?? null
+  return result.expeditionHaul ?? null
+}
+
+/** True when the last trip was an expedition that failed: the rules write its haul as null (a quest leaves it out). */
+export const isFailedExpedition = (result: QuestResult): boolean => {
+  return result.expeditionHaul === null
 }

@@ -74,8 +74,10 @@ const BattleStop = ({ quest, game }: { quest: ActiveQuest; game: Game }) => {
 /** The battle's heading: whom it's against, or what it's for. */
 const battleTitle = (quest: ActiveQuest): string => {
   if (quest.aid) return 'Battle: guard the convoy'
-  // An expedition's fight is with whatever was inside the site (a dragon, ghosts, bandits...), so there's no villain to name.
-  if (expeditionOf(quest)) return 'Battle: what lies within'
+  // An expedition's fight is with whatever was inside the site (a dragon, ghosts, bandits...), so there's no villain:
+  // it names the foe instead, like "Battle: The fire drakes".
+  const expedition = expeditionOf(quest)
+  if (expedition) return expedition.foe ? `Battle: ${capitalize(expedition.foe)}` : 'Battle: what lies within'
   return `Battle: ${capitalize(quest.villain)}`
 }
 
