@@ -3,6 +3,8 @@ import { makeTestUnit } from '../../battle/tests/testUnit'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 import { attackRowFor, uniqueAttackRowOf } from '../attackRows'
 import { customSheetUrl, placeholderSheetUrl } from '../sheetUrls'
+import layoutFile from '../../../public/art/sprites/layout.json'
+import type { SpriteLayout } from '../spriteSheets'
 import { adventurerLayers, adventurerPortraitLayers, battleLayersOf, isDrawnFacingRight, spriteLayersFor, unitPortraitLayers } from '../unitSprites'
 
 // A unique hero (like Noelani) is drawn from one whole sheet of her own, unique/<id>.png, cut like a
@@ -11,6 +13,7 @@ import { adventurerLayers, adventurerPortraitLayers, battleLayersOf, isDrawnFaci
 // Noelani's is unique/noelani-mounted.png, her on a brown horse.
 const noelani = { ...makeTestUnit({ weapon: 'short-sword', look: { gender: 'female', skin: 'pale', hair: 'long', hairColor: 'blue' } }), uniqueHeroId: 'noelani' as const }
 const weaponRows = { 'short-sword': 'swing', musket: 'shoot-gun' }
+const LAYOUT = layoutFile as SpriteLayout
 
 describe('a unique hero in battle', () => {
   it('rides her battle sheet (Noelani on her brown horse), whatever look or weapon the unit carries', () => {
@@ -67,5 +70,30 @@ describe('where a unique hero sheet lives', () => {
   it('puts her battle sheet beside it: unique/noelani-mounted.png, and custom/unique/noelani-mounted.png wins', () => {
     expect(placeholderSheetUrl('unique', 'noelani-mounted')).toBe('/art/sprites/unique/noelani-mounted.png')
     expect(customSheetUrl('unique', 'noelani-mounted')).toBe('/art/sprites/custom/unique/noelani-mounted.png')
+  })
+})
+
+// Penelope's club is about twice her height (n), too big for a hero frame, so in battle she has a
+// battle sheet with much bigger frames (unique/penelope-battle.png). Its "smash" row is her attack
+// (the windup smash) and its "bodyguard" row is her guarding pose.
+describe('Penelope in battle', () => {
+  const penelope = { ...makeTestUnit({ look: { gender: 'female', skin: 'pale', hair: 'spiky', hairColor: 'red' } }), uniqueHeroId: 'penelope' as const }
+
+  it('fights in her battle sheet, with the club twice her height', () => {
+    expect(spriteLayersFor(penelope, null)).toEqual([{ kind: 'unique', id: 'penelope-battle' }])
+  })
+
+  it('plays her windup smash for a normal attack, and casts like everyone', () => {
+    expect(attackRowFor(penelope, 'attacks', weaponRows)).toBe('smash')
+    expect(attackRowFor(penelope, 'casts Heal', weaponRows)).toBe('cast')
+  })
+
+  it('keeps her standing sheet for her round portrait', () => {
+    expect(unitPortraitLayers(penelope, null)).toEqual([{ kind: 'unique', id: 'penelope' }])
+  })
+
+  it('has every row her battle sheet plays drawn on it (layout.json)', () => {
+    expect(LAYOUT.battleSheets?.['penelope-battle']?.rows).toEqual(['idle', 'walk', 'smash', 'bodyguard', 'cast'])
+    expect(LAYOUT.unique).toContain('penelope')
   })
 })

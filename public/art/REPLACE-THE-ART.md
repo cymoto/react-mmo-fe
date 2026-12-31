@@ -23,8 +23,8 @@ There are four ways a picture gets swapped, depending on what it is:
 
 | What | How you swap it | Gets drawn over by a script? |
 | --- | --- | --- |
-| **Anything that moves** (heroes, unique heroes like Noelani and Vairess, hair, armor, weapons, troops, bandits, enemies, bosses, captains, sailors, arrows, spells, slashes) | Save a PNG at `public/art/sprites/custom/<same path as the sheet>`. Yours wins by itself. | **Never.** `custom/` is yours; no script writes there. |
-| **Dialogue portraits** (the big picture of whoever is talking in a story scene, like Noelani's or Vairess's) | Save a PNG at `public/art/portraits/custom/<id>.png`. Yours wins by itself. | **Never.** |
+| **Anything that moves** (heroes, unique heroes like Noelani, Vairess and Penelope, hair, armor, weapons, troops, bandits, enemies, bosses, captains, sailors, arrows, spells, slashes) | Save a PNG at `public/art/sprites/custom/<same path as the sheet>`. Yours wins by itself. | **Never.** `custom/` is yours; no script writes there. |
+| **Dialogue portraits** (the big picture of whoever is talking in a story scene, like Noelani's, Vairess's or Penelope's) | Save a PNG at `public/art/portraits/custom/<id>.png`. Yours wins by itself. | **Never.** |
 | **Screen backgrounds** (the scene behind each tab) | Save a PNG at `public/art/backgrounds/custom/<screen>.png`. | **Never.** |
 | **Quest event pictures** | Save your PNG **over** `public/art/events/<name>.png`. | **Yes**, `node scripts/draw-event-art.mjs` would draw over it. Keep a copy. |
 | **Every other still picture** (ships, buildings, map, icons, tiles, gear pictures...) | They're SVG files. Draw a PNG at the size listed, then run `npm run png-to-svg -- <your.png> <the .svg>`. | **Yes**, that picture's drawing script would draw over it. Keep your PNG and run the command again. |
@@ -88,8 +88,9 @@ All of these are **PNG, 8-bit RGBA, see-through background**. "Drop yours at" is
 | **Navy rifleman and sailor** (your men on deck) | `sprites/enemies/navy_rifleman.png`, `navy_sailor.png` | **192 x 144** | 48 x 48 | 4 | **3**: `idle`, `attack`, `walk` | `sprites/custom/enemies/<id>.png` | `templates/enemies/<id>.png` | **left** (the board flips them) | a boarding battle |
 | **Pirate rifleman and deckhand** (the pirates on deck) | `sprites/enemies/pirate_rifleman.png`, `pirate_deckhand.png` | **192 x 144** | 48 x 48 | 4 | **3**: `idle`, `attack`, `walk` | `sprites/custom/enemies/<id>.png` | `templates/enemies/<id>.png` | **left** | a boarding battle |
 | **Pirate captain** | `sprites/enemies/pirate_captain.png` | 192 x 96 | 48 x 48 | 4 | 2: `idle`, `attack` (pistol, then cutlass) | `sprites/custom/enemies/pirate_captain.png` | `templates/enemies/pirate_captain.png` | **left** | a boarding battle |
-| **Unique hero** (a hero with her own look, gear and quests, like Noelani: one whole picture per frame, nothing stacked, see 2.6) | `sprites/unique/<id>.png`, 2 files now: `noelani`, `vairess` | 192 x 288 | 48 x 48 | 4 | the same 6 as a hero (`idle`, `walk`, `swing`, `shoot-bow`, `shoot-gun`, `cast`) | `sprites/custom/unique/<id>.png` | `templates/unique/<id>.png` | right | Info > Animations > Unique heroes; her quest on the Quest board |
+| **Unique hero** (a hero with her own look, gear and quests, like Noelani: one whole picture per frame, nothing stacked, see 2.6) | `sprites/unique/<id>.png`, 3 files now: `noelani`, `vairess`, `penelope` | 192 x 288 | 48 x 48 | 4 | the same 6 as a hero (`idle`, `walk`, `swing`, `shoot-bow`, `shoot-gun`, `cast`) | `sprites/custom/unique/<id>.png` | `templates/unique/<id>.png` | right | Info > Animations > Unique heroes; her quest on the Quest board |
 | **Unique hero in battle** (her battle sheet, used only on the battle board and fight cards, like Noelani riding her brown horse; see 2.6) | `sprites/unique/noelani-mounted.png` | **256 x 192** | **64 x 64** | 4 | **3**: `idle`, `walk`, `shoot` | `sprites/custom/unique/noelani-mounted.png` | `templates/unique/noelani-mounted.png` | right | Info > Animations > Unique heroes ("Noelani in battle"); Info > Previews > Unique heroes; any battle she's in |
+| **Penelope in battle** (her battle sheet, with the club twice her height; see 2.6) | `sprites/unique/penelope-battle.png` | **704 x 880** | **176 x 176** | 4 | **5**: `idle`, `walk`, `smash`, `bodyguard`, `cast` | `sprites/custom/unique/penelope-battle.png` | `templates/unique/penelope-battle.png` | right | Info > Animations > Unique heroes ("Penelope in battle"); Info > Previews > Unique heroes; any battle she's in |
 | **Effect** (arrows, bullets, spells, slashes, bites: one row, no animations to pick from) | `sprites/effects/<id>.png`, 29 files (table in 2.4) | its own: **frames x size wide, size tall**, like `arrow.png` 96 x 24 | 16, 24, 32 or 48 square (table in 2.4) | 4 | **1** row | `sprites/custom/effects/<id>.png` | `templates/effects/<id>.png` (or a blank `templates/effect-16.png`, `effect-24.png`, `effect-32.png`, `effect-48.png`) | flying ones point **right** | Info > Animations > Effects; any fight card |
 
 Which way they face: draw each sheet facing **one** way only. Heroes, troops, bandits and their
@@ -317,8 +318,9 @@ hide or delete the template layer before you export. All of them are in
 | `weapons/<id>.png`, `weapons/tiers/<id>@<tier>.png` | 192 x 288 | One per weapon (14) and per tier sheet (234). |
 | `enemies/<id>.png` | 192 x 96, or 192 x 144 for the six with a 3rd row | One per enemy sheet (44), with each row's name written in its first frame. |
 | `effects/<id>.png` | that effect's sheet size | One per effect (33). |
-| `unique/<id>.png` | 192 x 288 | One per unique hero (2: `noelani`, `vairess`), her sheet faint underneath. |
+| `unique/<id>.png` | 192 x 288 | One per unique hero (3: `noelani`, `vairess`, `penelope`), her sheet faint underneath. |
 | `unique/noelani-mounted.png` | 256 x 192 | Noelani's battle sheet (on her horse), faint underneath, each row's name in its first frame, the ground line 2 pixels above the bottom of each frame. |
+| `unique/penelope-battle.png` | 704 x 880 | Penelope's battle sheet (her club twice her height), the same way. |
 
 The dialogue portraits' templates are beside the portraits, not in `sprites/templates/`: see 2.6.
 
@@ -326,7 +328,7 @@ The templates are drawn by `node scripts/draw-sprite-sheets.mjs` (which runs
 `scripts/draw-sprite-templates.mjs` at the end), so they always match the game. A test fails if a
 sheet has no template of the right size.
 
-### 2.6 Unique heroes (Noelani, Vairess) and the dialogue portraits
+### 2.6 Unique heroes (Noelani, Vairess, Penelope) and the dialogue portraits
 
 A **unique hero** (see `src/config/uniqueHeroes.ts`) has her own look, gear, abilities and quests.
 The first one is **Noelani**: long blue hair (spiky on top, gentle waves down her back), a
@@ -416,15 +418,35 @@ Replace it the same way: `public/art/portraits/custom/vairess.png`, starting fro
 `public/art/portraits/templates/vairess.png`. Her four talent effects (`fairydust`, `sparkleshield`,
 `blink`, `faeTrick`) are in the effects table in 2.4.
 
+#### Penelope (the maid with the huge club): two sheets and her portrait
+
+The third unique hero is **Penelope** (n): spiky red hair, a black and white maid dress with a white
+apron and a frilly white headband, white stockings and black shoes, and a **HUGE spiked club about
+twice her height**. A hero frame (48 x 48) can't hold a club that big, so, like Noelani, she has a
+standing sheet (everywhere outside battle) and a battle sheet (the board and fight cards), and her portrait.
+
+| Thing | Exactly |
+| --- | --- |
+| The game's files | `public/art/sprites/unique/penelope.png` (standing) and `public/art/sprites/unique/penelope-battle.png` (battle), drawn by `scripts/sprites/unique/penelope.mjs` and `penelope-battle.mjs`, her parts in `scripts/sprites/unique/parts/penelope*.mjs` |
+| Drop yours at | `public/art/sprites/custom/unique/penelope.png` and `public/art/sprites/custom/unique/penelope-battle.png` |
+| Start from | `public/art/sprites/templates/unique/penelope.png` and `templates/unique/penelope-battle.png` (her current sheets faint underneath) |
+| Standing sheet | **192 x 288**, 48 x 48 frames, the 6 hero rows, facing right, her head and feet in the hero spots (her round portrait is cut from her first `idle` frame). `idle` and `walk`: the club on her shoulder, as big as fits the frame (about her own height). `swing`, `shoot-bow`, `shoot-gun`: no room to swing it, so she hefts it on her shoulder (lift, hold, thump back down). `cast`: the club planted behind her in her back hand, her front hand raised. |
+| Battle sheet | **704 x 880**: 4 frames across, 5 rows down, each frame **176 x 176**. She stands exactly where a hero stands in a 48 x 48 frame, moved to the bottom middle (her feet on y = 173, the middle of her head at x 88, y 141); the rest of the frame is room for the club (80 pixels long, she's about 43 tall). |
+| Battle rows, top to bottom | `idle` (0 to 175): breathing, the club on her shoulder, its spiked head high up behind her. `walk` (176 to 351): the hero steps, club on her shoulder. `smash` (352 to 527): her attack, the windup smash: frame 1 she hauls the club up behind her, frame 2 it's cocked right back over her head (held at the top), frame 3 it whips over (the fast drop), frame 4 it slams down in front of her, front foot stepped in. `bodyguard` (528 to 703): the club planted upright behind her in her back hand, her front arm out, palm open (frames 2 to 4 hold still, so it can loop). `cast` (704 to 879): the club planted behind her, her front hand raised. |
+| How the game places it | the 176 x 176 frame is drawn 176 / 48 times bigger than a hero's and stood on the same spot (the bottom middle of her tile), so her pixels are the same size as everyone's and the club spills over the tiles round hers. Keep her in the middle (x 88). |
+| Which sheet it is | `src/config/uniqueHeroes.ts` names it: `battleSheet: { id: 'penelope-battle', attackRow: 'smash' }`. |
+| Her portrait | `public/art/portraits/penelope.png` (96 x 144, `scripts/portraits/penelope.mjs`): her standing sheet's first `idle` frame 3 times bigger, like Noelani's. Replace it at `public/art/portraits/custom/penelope.png`, from `public/art/portraits/templates/penelope.png`. |
+
 Then `npm run check-sprites` checks them all (name, size, see-through), and you can look at both sheets in
-Info > Animations > Unique heroes (her battle sheet is "Noelani in battle") and the portrait in Info > Previews > Unique heroes and her quest's story scenes.
+Info > Animations > Unique heroes (the battle sheets are "Noelani in battle" and "Penelope in battle") and the portrait in Info > Previews > Unique heroes and her quest's story scenes.
 
 To **add another unique hero's pictures** later: a new file in `scripts/sprites/unique/<id>.mjs`
 (copy `noelani.mjs`) and `scripts/portraits/<id>.mjs` (copy that `noelani.mjs`: an `id` and the
 `sheet` to make it from), then run `node scripts/draw-sprite-sheets.mjs`. It draws
 `sprites/unique/<id>.png`, then makes `portraits/<id>.png` from it, draws both templates, and lists
 the new sheet in `layout.json` under `unique`. To give them a battle sheet of their own too (like
-Noelani's horse), copy `scripts/sprites/unique/noelani-mounted.mjs` to `<id>-mounted.mjs` (any id
+Noelani's horse, or Penelope's bigger frames for a weapon that doesn't fit), copy `scripts/sprites/unique/noelani-mounted.mjs`
+(or `penelope-battle.mjs`, which draws a hero-sized figure in the bottom middle of a big frame) to `<id>-mounted.mjs` (any id
 works; a file that exports its own `frame` size and `rows` is a battle sheet, listed under
 `battleSheets`) and name it in their config entry: `battleSheet: { id: '<id>-mounted', attackRow: 'shoot' }`.
 The hero's numbers and quests are data too (an entry in `src/config/uniqueHeroes.ts` and a quest
@@ -522,6 +544,10 @@ table in 2.1: a body, a hero armor (`custom/hero-armor/plate-armor.png`), a weap
 Vairess is the same as steps 1 to 5 with `vairess` for `noelani` (she has no battle sheet, so no step 6):
 a small hovering fairy, about 70% of a hero's height, with long pink hair, half see-through teal wings,
 a leaf tunic and shorts and glowing gauntlets, her punch in `swing` (copied into both shooting rows).
+
+Penelope is the same as steps 1 to 6 with `penelope` for `noelani` and `penelope-battle` for
+`noelani-mounted`: her battle sheet is **704 x 880** (5 rows of 176 x 176 frames, `IDLE`, `WALK`,
+`SMASH`, `BODYGUARD`, `CAST`), her feet on y = 173 in the middle of each frame, the club about twice her height.
 
 ### An enemy: the Lich
 
@@ -622,6 +648,7 @@ brand new `custom/` file doesn't show), and on the live site a few minutes after
 | The hero faces left, or the enemy right | Drawn facing the wrong way. | Flip the whole picture horizontally (Flip Horizontal in the Edit or Image menu). Heroes, unique heroes and their layers face right; every `enemies/` sheet faces left; ship side pictures face right; dialogue portraits face right. |
 | A dialogue portrait looks away from the middle on the right side | It was drawn facing left. | Draw it facing right only; the game flips it on the right side. |
 | Noelani has no pistols in battle | Her sheets are whole pictures: nothing adds a weapon on top. | Draw her pistols into every frame of `custom/unique/noelani-mounted.png` (her battle sheet) and both pistols into `custom/unique/noelani.png`. |
+| Penelope in battle is cut in pieces or tiny | Her battle sheet was saved at the hero size, or at Noelani's. | Save it **704 x 880**: 5 rows of 176 x 176 frames (`idle`, `walk`, `smash`, `bodyguard`, `cast`), her feet on y = 173. |
 | Noelani in battle is cut in pieces or the horse is squashed | Her battle sheet was saved at the hero size (192 x 288). | Save it **256 x 192**: 3 rows of 64 x 64 frames (`idle`, `walk`, `shoot`). `npm run check-sprites` says what it should be. |
 | The wrong animation plays (walking when it should swing) | Rows in the wrong order. | Hero rows: idle, walk, swing, shoot-bow, shoot-gun, cast. Enemy rows: idle, attack (then breathe or walk). |
 | Part of the character is cut off, or shows in the next frame | It crosses its 48 x 48 box. | Keep every frame inside its own box. |

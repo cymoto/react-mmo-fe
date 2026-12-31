@@ -899,6 +899,7 @@
   ],
   "unique": [
     "noelani",
+    "penelope",
     "vairess"
   ],
   "battleSheets": {
@@ -908,6 +909,16 @@
         "idle",
         "walk",
         "shoot"
+      ]
+    },
+    "penelope-battle": {
+      "frame": 176,
+      "rows": [
+        "idle",
+        "walk",
+        "smash",
+        "bodyguard",
+        "cast"
       ]
     }
   }

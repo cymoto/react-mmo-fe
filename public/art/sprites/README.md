@@ -91,7 +91,7 @@ sheet leaves the head empty so the body's face shows through, and a hair sheet l
 An enemy is **one whole picture per frame**: one sheet per enemy, nothing stacked on top.
 Draw the enemy, its clothes and its weapon all together.
 
-### Unique heroes (Noelani, Vairess)
+### Unique heroes (Noelani, Vairess, Penelope)
 
 A unique hero (`src/config/uniqueHeroes.ts`) has her own look and gear that never change, so she is
 **one whole picture per frame too**: `unique/<id>.png`, nothing stacked on top. Draw her body, face,
@@ -122,7 +122,7 @@ She also has a big **dialogue portrait** for the story scenes, `public/art/portr
 now it's just her sprite made bigger: the middle 32 x 48 of her first `idle` frame, 3 times bigger,
 made from her sheet each time the sheets are drawn. It's its own file so a real portrait can replace
 it later. Its templates are in `public/art/portraits/templates/`. Every size, path and step is in
-[`../REPLACE-THE-ART.md`, section 2.6](../REPLACE-THE-ART.md#26-unique-heroes-noelani-vairess-and-the-dialogue-portraits).
+[`../REPLACE-THE-ART.md`, section 2.6](../REPLACE-THE-ART.md#26-unique-heroes-noelani-vairess-penelope-and-the-dialogue-portraits).
 
 The second is **Vairess** (`unique/vairess.png`), a small fairy: long pink hair, **half see-through**
 teal butterfly wings (alpha about 55%, with a solid rim and veins), a green leaf tunic and shorts,
@@ -135,6 +135,19 @@ of it (she has no bow or gun), and `cast` is her Fae talents (hands raised and s
 **no battle sheet**: this one sheet is used in battle too. Her portrait, `portraits/vairess.png`,
 is made from it the same way as Noelani's. Her four Fae talents each have an effect sheet:
 `effects/fairydust.png`, `sparkleshield.png`, `blink.png` (6 frames: pop out, then pop in) and `faeTrick.png`.
+
+The third is **Penelope** (`unique/penelope.png`): spiky red hair, a black and white maid dress
+with a white apron and a frilly white headband, white stockings, black shoes and a **HUGE spiked
+club** (n: about twice her height). She stands in the hero spots. A hero frame can't hold that club,
+so here it's as big as fits on her shoulder (about her height), and her attack rows just heft it.
+**In battle she has a battle sheet** like Noelani's horse, `unique/penelope-battle.png`, **704 x 880**:
+4 frames of **176 x 176** across, 5 rows (`idle`, `walk`, `smash`, `bodyguard`, `cast`), facing
+right. She's drawn exactly as in a hero frame, moved to the bottom middle (feet on y = 173), and the
+rest is room for the 80-pixel club. `smash` is her attack (haul the club up, hold it cocked over
+her head, whip it over, slam it down), played over the Great Hammer's beats; `bodyguard` is the club
+planted behind her and her front arm thrown out, palm open. The game draws a 176-pixel frame 176 / 48
+times bigger than a hero's and stands it on the same spot, so her pixels match everyone's. Her
+portrait, `portraits/penelope.png`, is made from her standing sheet like Noelani's.
 
 ---
 

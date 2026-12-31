@@ -8,7 +8,7 @@
  * its "attack" row whatever it does, unless that move has a row of its own
  * (the dragon's flame breath plays "breathe", see ENEMY_MOVE_ROWS). A unique hero's normal
  * attack plays her battle sheet's attack row from the config (Noelani on her horse: "shoot", the
- * horse rears and she fires), or, with no battle sheet, her standing sheet's twin-pistol row
+ * horse rears and she fires; Penelope: "smash", her huge club's windup smash), or, with no battle sheet, her standing sheet's twin-pistol row
  * ("shoot-gun", see UNIQUE_ATTACK_ROW).
  *
  * Pure: the caller passes the weapons' rows (from layout.json).
