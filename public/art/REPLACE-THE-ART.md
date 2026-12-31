@@ -23,8 +23,8 @@ There are four ways a picture gets swapped, depending on what it is:
 
 | What | How you swap it | Gets drawn over by a script? |
 | --- | --- | --- |
-| **Anything that moves** (heroes, unique heroes like Noelani, hair, armor, weapons, troops, bandits, enemies, bosses, captains, sailors, arrows, spells, slashes) | Save a PNG at `public/art/sprites/custom/<same path as the sheet>`. Yours wins by itself. | **Never.** `custom/` is yours; no script writes there. |
-| **Dialogue portraits** (the big picture of whoever is talking in a story scene, like Noelani's) | Save a PNG at `public/art/portraits/custom/<id>.png`. Yours wins by itself. | **Never.** |
+| **Anything that moves** (heroes, unique heroes like Noelani and Vairess, hair, armor, weapons, troops, bandits, enemies, bosses, captains, sailors, arrows, spells, slashes) | Save a PNG at `public/art/sprites/custom/<same path as the sheet>`. Yours wins by itself. | **Never.** `custom/` is yours; no script writes there. |
+| **Dialogue portraits** (the big picture of whoever is talking in a story scene, like Noelani's or Vairess's) | Save a PNG at `public/art/portraits/custom/<id>.png`. Yours wins by itself. | **Never.** |
 | **Screen backgrounds** (the scene behind each tab) | Save a PNG at `public/art/backgrounds/custom/<screen>.png`. | **Never.** |
 | **Quest event pictures** | Save your PNG **over** `public/art/events/<name>.png`. | **Yes**, `node scripts/draw-event-art.mjs` would draw over it. Keep a copy. |
 | **Every other still picture** (ships, buildings, map, icons, tiles, gear pictures...) | They're SVG files. Draw a PNG at the size listed, then run `npm run png-to-svg -- <your.png> <the .svg>`. | **Yes**, that picture's drawing script would draw over it. Keep your PNG and run the command again. |
@@ -88,7 +88,7 @@ All of these are **PNG, 8-bit RGBA, see-through background**. "Drop yours at" is
 | **Navy rifleman and sailor** (your men on deck) | `sprites/enemies/navy_rifleman.png`, `navy_sailor.png` | **192 x 144** | 48 x 48 | 4 | **3**: `idle`, `attack`, `walk` | `sprites/custom/enemies/<id>.png` | `templates/enemies/<id>.png` | **left** (the board flips them) | a boarding battle |
 | **Pirate rifleman and deckhand** (the pirates on deck) | `sprites/enemies/pirate_rifleman.png`, `pirate_deckhand.png` | **192 x 144** | 48 x 48 | 4 | **3**: `idle`, `attack`, `walk` | `sprites/custom/enemies/<id>.png` | `templates/enemies/<id>.png` | **left** | a boarding battle |
 | **Pirate captain** | `sprites/enemies/pirate_captain.png` | 192 x 96 | 48 x 48 | 4 | 2: `idle`, `attack` (pistol, then cutlass) | `sprites/custom/enemies/pirate_captain.png` | `templates/enemies/pirate_captain.png` | **left** | a boarding battle |
-| **Unique hero** (a hero with her own look, gear and quests, like Noelani: one whole picture per frame, nothing stacked, see 2.6) | `sprites/unique/<id>.png`, 1 file now: `noelani` | 192 x 288 | 48 x 48 | 4 | the same 6 as a hero (`idle`, `walk`, `swing`, `shoot-bow`, `shoot-gun`, `cast`) | `sprites/custom/unique/<id>.png` | `templates/unique/<id>.png` | right | Info > Animations > Unique heroes; her quest on the Quest board |
+| **Unique hero** (a hero with her own look, gear and quests, like Noelani: one whole picture per frame, nothing stacked, see 2.6) | `sprites/unique/<id>.png`, 2 files now: `noelani`, `vairess` | 192 x 288 | 48 x 48 | 4 | the same 6 as a hero (`idle`, `walk`, `swing`, `shoot-bow`, `shoot-gun`, `cast`) | `sprites/custom/unique/<id>.png` | `templates/unique/<id>.png` | right | Info > Animations > Unique heroes; her quest on the Quest board |
 | **Unique hero in battle** (her battle sheet, used only on the battle board and fight cards, like Noelani riding her brown horse; see 2.6) | `sprites/unique/noelani-mounted.png` | **256 x 192** | **64 x 64** | 4 | **3**: `idle`, `walk`, `shoot` | `sprites/custom/unique/noelani-mounted.png` | `templates/unique/noelani-mounted.png` | right | Info > Animations > Unique heroes ("Noelani in battle"); Info > Previews > Unique heroes; any battle she's in |
 | **Effect** (arrows, bullets, spells, slashes, bites: one row, no animations to pick from) | `sprites/effects/<id>.png`, 29 files (table in 2.4) | its own: **frames x size wide, size tall**, like `arrow.png` 96 x 24 | 16, 24, 32 or 48 square (table in 2.4) | 4 | **1** row | `sprites/custom/effects/<id>.png` | `templates/effects/<id>.png` (or a blank `templates/effect-16.png`, `effect-24.png`, `effect-32.png`, `effect-48.png`) | flying ones point **right** | Info > Animations > Effects; any fight card |
 
@@ -285,6 +285,10 @@ more on drawing them.
 | `claw-swipe.png` | 24 x 24 | 4 | **96 x 24** | once, on each target | The dragon's claws: three red streaks raked across. |
 | `flame-breath.png` | 32 x 32 | 4 | **128 x 32** | stretched across | The dragon's flame breath. Draw it edge to edge, narrow at the left (the jaws) and wide at the right. `fireball-burst` plays on each hero it burns. |
 | `hammer-impact.png` | 48 x 48 | 4 | **192 x 48** | once, on each target | The great hammer landing: a flash, cracks along the ground and a burst of dust. Draw it low in the frame (the bottom rows are the target's feet). |
+| `fairydust.png` | 32 x 32 | 4 | **128 x 32** | once, on each target | Vairess's Fairydust talent: a see-through pink haze with glittering pink, gold and white dust falling through it. |
+| `sparkleshield.png` | 32 x 32 | 4 | **128 x 32** | once, on the one acting | Vairess's Sparkleshield talent: a see-through pink bubble with a bright rim and little gold stars circling it. |
+| `blink.png` | 32 x 32 | **6** | **192 x 32** | once, on the one acting | Vairess's Blink talent: frames 1 to 3 she pops out (a ring of sparkles squeezes in to a point), frames 4 to 6 she pops in (a flash, then a ring bursting outward and fading). |
+| `faeTrick.png` | 32 x 32 | 4 | **128 x 32** | once, on the one acting | Vairess's Fae trick talent: see-through pastel bands of light rippling up over her, with twinkles. It plays again when it turns a hit that would kill her into a dodge. |
 
 Which effect each weapon, enemy and spell uses, and how long each takes, is in
 [`src/config/effects.ts`](../../src/config/effects.ts).
@@ -304,6 +308,7 @@ hide or delete the template layer before you export. All of them are in
 | `hair-template.png`, `hair-template-guide.png` | 192 x 288, 920 x 1408 | The hero marks plus the head outline, its middle and the eye spot hair must never cover. |
 | `enemy-template.png`, `enemy-template-guide.png` | 192 x 96, 920 x 592 | A blank 2-row enemy sheet, and its labelled guide. |
 | `effect-16.png`, `effect-24.png`, `effect-32.png`, `effect-48.png` | 64 x 16, 96 x 24, 128 x 32, 192 x 48 | A blank effect sheet of each frame size. |
+| `effect-32-6-frames.png` | 192 x 32 | A blank 6-frame effect sheet of 32 x 32 frames (for `blink.png`). |
 | `body.png` | 192 x 288 | The troops' body, faint underneath. |
 | `body/<gender>-<skin>.png` | 192 x 288 | One per hero body (6). |
 | `hair/<style>.png` | 192 x 288 | One per hair style (8). |
@@ -311,8 +316,8 @@ hide or delete the template layer before you export. All of them are in
 | `armor/<id>.png` | 192 x 288 | One per troop and bandit armor (15). |
 | `weapons/<id>.png`, `weapons/tiers/<id>@<tier>.png` | 192 x 288 | One per weapon (14) and per tier sheet (234). |
 | `enemies/<id>.png` | 192 x 96, or 192 x 144 for the six with a 3rd row | One per enemy sheet (44), with each row's name written in its first frame. |
-| `effects/<id>.png` | that effect's sheet size | One per effect (29). |
-| `unique/<id>.png` | 192 x 288 | One per unique hero (1: `noelani`), her sheet faint underneath. |
+| `effects/<id>.png` | that effect's sheet size | One per effect (33). |
+| `unique/<id>.png` | 192 x 288 | One per unique hero (2: `noelani`, `vairess`), her sheet faint underneath. |
 | `unique/noelani-mounted.png` | 256 x 192 | Noelani's battle sheet (on her horse), faint underneath, each row's name in its first frame, the ground line 2 pixels above the bottom of each frame. |
 
 The dialogue portraits' templates are beside the portraits, not in `sprites/templates/`: see 2.6.
@@ -321,7 +326,7 @@ The templates are drawn by `node scripts/draw-sprite-sheets.mjs` (which runs
 `scripts/draw-sprite-templates.mjs` at the end), so they always match the game. A test fails if a
 sheet has no template of the right size.
 
-### 2.6 Unique heroes (Noelani) and the dialogue portraits
+### 2.6 Unique heroes (Noelani, Vairess) and the dialogue portraits
 
 A **unique hero** (see `src/config/uniqueHeroes.ts`) has her own look, gear, abilities and quests.
 The first one is **Noelani**: long blue hair (spiky on top, gentle waves down her back), a
@@ -381,6 +386,35 @@ dialogue portrait.
 | What's in it now | for now just **her battle sprite, 3 times bigger** (n: "just use a bigger version of her sprite but keep it its own image so it can be replaced later easier"): the middle 32 x 48 of her sheet's first `idle` frame (x 8 to 39), each pixel made a 3 x 3 block. `node scripts/draw-sprite-sheets.mjs` draws her sheet first and then makes the portrait from it, so it follows any change to her sprite. A hand-drawn sheet in `sprites/custom/` does **not** change it: drop a portrait here too. |
 | What yours can be | anything that fits 96 x 144: her whole body like now, or a bigger head and shoulders. |
 | The template's dotted lines | across, from the top: the top of the head (y 3), the eyes (y 33), the chin (y 57), the shoulders (y 66), where her sprite's are; down the middle (x 48). Keep a new character's head on the same lines so everyone in a scene is the same size. |
+
+#### Vairess (the fairy): one sheet and her portrait
+
+The second unique hero is **Vairess**, a small fairy (n): long pink hair, see-through teal
+butterfly wings, a green leaf tunic and shorts, and glowing gauntlets. She has **two pictures**:
+one sprite sheet, used everywhere (in battle too: she has no battle sheet), and her portrait.
+
+| Thing | Exactly |
+| --- | --- |
+| The game's file | `public/art/sprites/unique/vairess.png` (drawn by `scripts/sprites/unique/vairess.mjs`, her parts in `scripts/sprites/unique/parts/vairess*.mjs`) |
+| Drop yours at | `public/art/sprites/custom/unique/vairess.png` |
+| Start from | `public/art/sprites/templates/unique/vairess.png` (her current sheet faint underneath) |
+| Size | **192 x 288** pixels: 4 frames across, 6 rows down, each frame **48 x 48**, like a hero's |
+| Type | PNG, 8-bit RGBA, see-through background. Her wings are **half see-through** (alpha about 55%) with a solid rim and veins, so the board shows through them. |
+| Rows, top to bottom | `idle`, `walk`, `swing`, `shoot-bow`, `shoot-gun`, `cast` |
+| Faces | **right** |
+| Her size | about **70% of a hero's height** (n): the top of her hair near y 11, her toes near y 40. She **hovers**: her feet never touch the ground line (y 45). The middle of her head is at x 25, y 18. |
+| `idle` | hovering in place, bobbing up 0, 1, 2, 1 pixels while her wings flutter (open, half, shut, half). |
+| `walk` | she never walks: she flies along, leaning in, legs trailing, two quick wing beats. |
+| `swing` | **her punch** (n: "she flies forward quickly and punches"): frame 1 she draws her fist back, frame 2 she **streaks forward** with a pink sparkle trail behind her, frame 3 **the jab** lands with a pink and white burst of light past her fist, frame 4 she drifts back. |
+| `shoot-bow`, `shoot-gun` | copies of `swing`: she has no bow or gun, so whichever attack row the game plays for her, it's her punch. |
+| `cast` | her Fae talents: hands together, then raised and shining with a few twinkles, wings wide. |
+| Note | Her poses are her own, not the heroes': don't follow the template's red and blue hand dots, follow her faint drawing. Her round portrait is still cut from her first `idle` frame (the 30 x 30 square from x 9 to 38 and y 0 to 29), which holds her head and wings. |
+
+Her **dialogue portrait** (`public/art/portraits/vairess.png`, 96 x 144, made by `scripts/portraits/vairess.mjs`)
+is, like Noelani's, her first `idle` frame 3 times bigger; she's small, so she fills less of it.
+Replace it the same way: `public/art/portraits/custom/vairess.png`, starting from
+`public/art/portraits/templates/vairess.png`. Her four talent effects (`fairydust`, `sparkleshield`,
+`blink`, `faeTrick`) are in the effects table in 2.4.
 
 Then `npm run check-sprites` checks them all (name, size, see-through), and you can look at both sheets in
 Info > Animations > Unique heroes (her battle sheet is "Noelani in battle") and the portrait in Info > Previews > Unique heroes and her quest's story scenes.
@@ -484,6 +518,10 @@ table in 2.1: a body, a hero armor (`custom/hero-armor/plate-armor.png`), a weap
    **256 x 192** PNG and save it as `public/art/sprites/custom/unique/noelani-mounted.png`.
 7. `npm run check-sprites` (each should say `OK`), then `npm run dev`: Info > Animations > Unique
    heroes plays both sheets; her quest's story scenes show the portrait; any battle she's in shows her on the horse.
+
+Vairess is the same as steps 1 to 5 with `vairess` for `noelani` (she has no battle sheet, so no step 6):
+a small hovering fairy, about 70% of a hero's height, with long pink hair, half see-through teal wings,
+a leaf tunic and shorts and glowing gauntlets, her punch in `swing` (copied into both shooting rows).
 
 ### An enemy: the Lich
 

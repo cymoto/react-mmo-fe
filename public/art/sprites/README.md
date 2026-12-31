@@ -91,7 +91,7 @@ sheet leaves the head empty so the body's face shows through, and a hair sheet l
 An enemy is **one whole picture per frame**: one sheet per enemy, nothing stacked on top.
 Draw the enemy, its clothes and its weapon all together.
 
-### Unique heroes (Noelani)
+### Unique heroes (Noelani, Vairess)
 
 A unique hero (`src/config/uniqueHeroes.ts`) has her own look and gear that never change, so she is
 **one whole picture per frame too**: `unique/<id>.png`, nothing stacked on top. Draw her body, face,
@@ -122,7 +122,19 @@ She also has a big **dialogue portrait** for the story scenes, `public/art/portr
 now it's just her sprite made bigger: the middle 32 x 48 of her first `idle` frame, 3 times bigger,
 made from her sheet each time the sheets are drawn. It's its own file so a real portrait can replace
 it later. Its templates are in `public/art/portraits/templates/`. Every size, path and step is in
-[`../REPLACE-THE-ART.md`, section 2.6](../REPLACE-THE-ART.md#26-unique-heroes-noelani-and-the-dialogue-portraits).
+[`../REPLACE-THE-ART.md`, section 2.6](../REPLACE-THE-ART.md#26-unique-heroes-noelani-vairess-and-the-dialogue-portraits).
+
+The second is **Vairess** (`unique/vairess.png`), a small fairy: long pink hair, **half see-through**
+teal butterfly wings (alpha about 55%, with a solid rim and veins), a green leaf tunic and shorts,
+and glowing gauntlets. She's about **70% of a hero's height** and **hovers** (toes near y 40, never
+on the ground line), so her poses are her own (`scripts/sprites/unique/parts/vairessPoses.mjs`) and
+don't follow the template's hand and feet dots: follow her faint drawing. `idle` bobs while her
+wings flutter, `walk` is her flying along, `swing` is **her punch** (draw back, streak forward with
+a pink sparkle trail, the jab with a burst of light, drift back) and both shooting rows are copies
+of it (she has no bow or gun), and `cast` is her Fae talents (hands raised and shining). She has
+**no battle sheet**: this one sheet is used in battle too. Her portrait, `portraits/vairess.png`,
+is made from it the same way as Noelani's. Her four Fae talents each have an effect sheet:
+`effects/fairydust.png`, `sparkleshield.png`, `blink.png` (6 frames: pop out, then pop in) and `faeTrick.png`.
 
 ---
 
