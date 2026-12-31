@@ -7,10 +7,6 @@ import { pirateFleetFor } from '../pirateFleets'
 const info = (kind: ShipKind): ShipKindInfo => SHIP_KINDS[kind]
 
 describe('the pirates a challenge rating brings', () => {
-  it('is no fleet at all at rating 0', () => {
-    expect(pirateFleetFor(0, new SeededDice(1))).toEqual([])
-  })
-
   it('spends the rating on pirate ships, never more than it has', () => {
     for (const seed of [1, 2, 3, 4, 5]) {
       for (const rating of [1, 2, 5, 9]) {
@@ -23,9 +19,10 @@ describe('the pirates a challenge rating brings', () => {
     }
   })
 
-  it('spends it all, as long as the ship limit allows', () => {
+  it('spends it all, as long as the ship limit allows, and brings no fleet at all at rating 0', () => {
     const fleet = pirateFleetFor(5, new SeededDice(8))
     expect(fleet.reduce((sum, ship) => sum + (info(ship.kind).fleetPoints ?? 0), 0)).toBe(5)
+    expect(pirateFleetFor(0, new SeededDice(1))).toEqual([])
   })
 
   it('gives each ship its kind’s pirate crew and riflemen, and an id of its own', () => {

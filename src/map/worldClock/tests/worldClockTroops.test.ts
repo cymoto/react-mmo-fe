@@ -75,11 +75,8 @@ describe('an ambushed convoy with troops', () => {
     expect(ambushed.map.tally.convoysRobbed).toBe(0)
   })
 
-  it('makes a fight with the convoy’s troops, sized by what the load is worth', () => {
+  it('makes a fight with the convoy’s troops, sized by what the load is worth, and sends a letter about it', () => {
     expect(fight).toMatchObject({ village: 'v1', troops: THREE_GUARDS, battle: null, startedAt: convoy.frozenAt, strength: ambushStrength(convoy.load) })
-  })
-
-  it('sends a letter about it', () => {
     expect(letterForFight(ambushed.mail, fight.id)?.title).toBe(`Your convoy from ${camped.map.villages[0].name} was ambushed`)
     expect(ambushed.nextFightNumber).toBe(2)
   })

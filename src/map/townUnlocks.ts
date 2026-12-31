@@ -19,7 +19,7 @@ import { addMapLog, findVillage, type WorldMap } from './worldMap'
 /** The id the port town goes by in the unlock order, beside the villages' "v1" to "v5". */
 export const PORT_TOWN_ID = 'port'
 /** What the port is called in news and on the quest result, like "Word of your win reaches the port town". */
-export const PORT_TOWN_NAME = 'the port town'
+const PORT_TOWN_NAME = 'the port town'
 
 /** How far a village's spot on the map is from the castle (straight-line, in map units). */
 const distanceFromCastle = (index: number): number => {

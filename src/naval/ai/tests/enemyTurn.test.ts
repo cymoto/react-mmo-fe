@@ -4,7 +4,7 @@ import { DEFAULT_SHIP_KIND } from '../../../config/naval'
 import { SAILORS_TO_SAIL, SHIP_KINDS } from '../../../config/port'
 import { runEnemyTurn } from '../enemyTurn'
 import { findShip } from '../../navalBattle'
-import { fixedDice, makeTestBattle, makeTestShip } from '../../tests/testNaval'
+import { fixedDice, makeTestBattle, makeTestBeachBattle, makeTestShip } from '../../tests/testNaval'
 
 describe('the enemy ships', () => {
   it('sail toward the nearest player ship when nothing is in reach', () => {
@@ -97,13 +97,13 @@ describe('the enemy at a port raid', () => {
 
   it('turns its guns on a wall cannon when that is all that is left', () => {
     const pirate = makeTestShip({ id: 'e1', side: 'enemy', kind: 'skirmisher', tile: { x: 4, y: 1 }, facing: 'left', riflemen: 0 })
-    const battle = runEnemyTurn({ ...makeTestBattle([wall, pirate]), sea: { cols: 16, rows: 10, rocks: [], beach: true } }, fixedDice(0))
+    const battle = runEnemyTurn(makeTestBeachBattle([wall, pirate]), fixedDice(0))
     expect(battle.events.some((event) => event.kind === 'broadside' && event.targetId === 'w1')).toBe(true)
   })
 
   it('never sails onto the beach', () => {
     const pirate = makeTestShip({ id: 'e1', side: 'enemy', kind: 'skiff', tile: { x: 2, y: 8 }, facing: 'left', riflemen: 0, crew: 3 })
-    const battle = runEnemyTurn({ ...makeTestBattle([wall, pirate]), sea: { cols: 16, rows: 10, rocks: [], beach: true } }, fixedDice(0))
+    const battle = runEnemyTurn(makeTestBeachBattle([wall, pirate]), fixedDice(0))
     expect(findShip(battle, 'e1')!.tile.x).toBeGreaterThan(0)
   })
 

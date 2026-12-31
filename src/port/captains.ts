@@ -33,7 +33,7 @@ import { isHeroBusyScouting } from '../quests/expeditions/scouting/scoutingBusy'
 import { findPortShip, replacePortShip, withPortLog, type Port, type PortShip } from './port'
 
 /** True if a hero captains the ship (a ship with none sails with the default captain). */
-export const hasCaptain = (ship: PortShip): boolean => {
+const hasCaptain = (ship: PortShip): boolean => {
   return ship.captain !== null && ship.captain !== undefined
 }
 

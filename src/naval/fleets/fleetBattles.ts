@@ -45,12 +45,15 @@ export interface FleetShip {
   captainUnit?: BattleUnit | null
 }
 
-/** A fight at sea: the player's fleet on the left facing right, the pirates on the right facing left, rocks between. */
-export const createSeaFightBattle = (playerFleet: FleetShip[], pirateFleet: FleetShip[], seed: number): NavalBattle => {
+/**
+ * A fight at sea: the player's fleet on the left facing right, the pirates on the right facing left, rocks between.
+ * `firstLine` is the battle log's first line (the naval playground passes its own).
+ */
+export const createSeaFightBattle = (playerFleet: FleetShip[], pirateFleet: FleetShip[], seed: number, firstLine = 'Pirates! Turn 1: your fleet’s orders.'): NavalBattle => {
   const dice = new SeededDice(seed)
   const sea = makeSea(dice)
   const ships = [...fleetOnSea(playerFleet, 'player', sea), ...fleetOnSea(pirateFleet, 'enemy', sea)]
-  return startingBattle(sea, ships, dice, 'Pirates! Turn 1: your fleet’s orders.')
+  return startingBattle(sea, ships, dice, firstLine)
 }
 
 /**
@@ -104,7 +107,7 @@ const fleetOnSea = (fleet: FleetShip[], side: NavalSide, sea: Sea): Ship[] => {
  * Where `count` ships start: down `column`, spread evenly from top to bottom.
  * Once a column is full (one ship a row), the rest go one column further in (`inward` is +1 or -1).
  */
-export const fleetTiles = (count: number, column: number, inward: 1 | -1, rows: number): Tile[] => {
+const fleetTiles = (count: number, column: number, inward: 1 | -1, rows: number): Tile[] => {
   const tiles: Tile[] = []
   for (let first = 0; first < count; first += rows) {
     const inThisColumn = Math.min(rows, count - first)

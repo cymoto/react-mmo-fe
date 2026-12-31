@@ -54,14 +54,10 @@ describe('the map tally', () => {
 })
 
 describe('finding and replacing villages', () => {
-  it('finds a village by id, or nothing for an id that isn’t on the map', () => {
+  it('finds a village by id (nothing for an id that isn’t on the map), and swaps one for a changed copy, leaving the others alone', () => {
     const map = newMap()
     expect(findVillage(map, 'v2')).toBe(map.villages[1])
     expect(findVillage(map, 'v9')).toBeUndefined()
-  })
-
-  it('swaps one village for a changed copy, leaving the others alone', () => {
-    const map = newMap()
     const renamed = { ...map.villages[2], name: 'Newtown' }
     const after = replaceVillage(map, renamed)
     expect(after.villages[2]).toBe(renamed)
@@ -97,14 +93,10 @@ describe('withTroopsHome', () => {
 })
 
 describe('convoys on the map', () => {
-  it('finds a convoy by id, or undefined if it is not on the road', () => {
+  it('finds a convoy by id (undefined if it is not on the road), and swaps one for a changed copy, keeping the order', () => {
     const map = mapWithTwoConvoys()
     expect(findConvoy(map, 'c2')?.village).toBe('v2')
     expect(findConvoy(map, 'c9')).toBeUndefined()
-  })
-
-  it('swaps one convoy for a changed copy and keeps the order', () => {
-    const map = mapWithTwoConvoys()
     const changed = { ...map.convoys[0], frozenAt: 5 }
     const after = replaceConvoy(map, changed)
     expect(after.convoys.map((convoy) => convoy.id)).toEqual(['c1', 'c2'])

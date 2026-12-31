@@ -86,12 +86,6 @@ describe('the carts losing their load as they are hit (n: "everytime it\'s attac
       }),
     }))
 
-  it('keeps all its load if no cart was hit', () => {
-    const after = winWithCarts({})
-    expect(after.map.convoys[0].load.copper).toBe(100)
-    expect(after.map.convoys[0].load.arrows).toBe(10)
-  })
-
   it('each hit costs CART_LOAD_LOSS_PER_HIT of what is left of that cart\'s own share (a seventh of the load)', () => {
     // 100 copper: six carts keep their 100/7 each, cart 1 keeps 95% of 95% of its 100/7. Rounded down at the end.
     const after = winWithCarts({ 1: { hits: 2 } })
@@ -99,7 +93,10 @@ describe('the carts losing their load as they are hit (n: "everytime it\'s attac
     expect(after.map.convoys[0].load.copper).toBe(98)
   })
 
-  it('brings home the sum of every cart\'s share after its losses', () => {
+  it('brings home the sum of every cart\'s share after its losses (all of it if no cart was hit)', () => {
+    const untouched = winWithCarts({})
+    expect(untouched.map.convoys[0].load.copper).toBe(100)
+    expect(untouched.map.convoys[0].load.arrows).toBe(10)
     // Every cart hit once: each keeps 95% of its share, so 95% of the whole load.
     const allHitOnce = winWithCarts({ 1: { hits: 1 }, 2: { hits: 1 }, 3: { hits: 1 }, 4: { hits: 1 }, 5: { hits: 1 }, 6: { hits: 1 }, 7: { hits: 1 } })
     expect(allHitOnce.map.convoys[0].load.copper).toBe(95)

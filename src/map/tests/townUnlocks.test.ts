@@ -61,29 +61,22 @@ describe('which towns are open', () => {
     expect(openTownIds(afterWins(3))).toEqual(['v4', 'v1', PORT_TOWN_ID, 'v2'])
   })
 
-  it('has every town open once there have been enough wins, and more wins change nothing', () => {
+  it('has every town open once there have been enough wins, and more wins change nothing (a village not on the map is never open)', () => {
     expect(openTownIds(afterWins(5))).toHaveLength(VILLAGE_SPOTS.length + 1)
     expect(openTownIds(afterWins(99))).toEqual(openTownIds(afterWins(5)))
-  })
-
-  it('says a village that is not on the map is not open', () => {
     expect(isVillageOpen(afterWins(99), 'v9')).toBe(false)
   })
 })
 
 describe('winning a boss quest', () => {
-  it('counts the win and names the town it opened', () => {
+  it('counts the win, names the town it opened and writes a line of news about it', () => {
     const first = withBossWin(newMap())
     expect(first.map.bossWins).toBe(1)
     expect(first.unlocked).toBe(first.map.villages[0].name)
+    expect(first.map.log.at(-1)).toContain(first.unlocked!)
     const second = withBossWin(first.map)
     expect(second.unlocked).toBe('the port town')
     expect(isPortOpen(second.map)).toBe(true)
-  })
-
-  it('writes a line of news about the town it opened', () => {
-    const { map, unlocked } = withBossWin(newMap())
-    expect(map.log.at(-1)).toContain(unlocked!)
   })
 
   it('opens nothing more once every town is open (and adds no news)', () => {
@@ -122,15 +115,12 @@ describe('telling the quest board which town the next boss win opens', () => {
     expect(townUnlockedByNextWin(afterWins(1))).toBe(withBossWin(afterWins(1)).unlocked)
   })
 
-  it('names nothing once every town is open', () => {
-    expect(townUnlockedByNextWin(afterWins(5))).toBeNull()
-    expect(townUnlockedByNextWin(afterWins(99))).toBeNull()
-  })
-
-  it('writes the line for a boss quest card, or nothing once every town is open', () => {
+  it('writes the line for a boss quest card, and names nothing (no line) once every town is open', () => {
     const map = newMap()
     expect(unlockLineForBossQuest(map)).toBe(`Win to unlock ${townUnlockedByNextWin(map)}`)
     expect(unlockLineForBossQuest(afterWins(1))).toBe('Win to unlock the port town')
+    expect(townUnlockedByNextWin(afterWins(5))).toBeNull()
+    expect(townUnlockedByNextWin(afterWins(99))).toBeNull()
     expect(unlockLineForBossQuest(afterWins(5))).toBeNull()
   })
 })

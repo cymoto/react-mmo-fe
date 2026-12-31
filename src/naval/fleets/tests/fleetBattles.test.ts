@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
+// Tests for the fleets' battles (fleetBattles.ts) and their strength (fleetStrength.ts), which share these fleets.
 import { SEA_ROWS } from '../../../config/naval'
-import { SHIP_KINDS } from '../../../config/port'
+import { SHIP_KINDS, SHIP_STRENGTH_PER_CANNON, SHIP_STRENGTH_PER_HULL, STRENGTH_PER_RIFLEMAN, STRENGTH_PER_SAILOR } from '../../../config/port'
 import { createPortRaidBattle, createSeaFightBattle, survivingFleet, type FleetShip } from '../fleetBattles'
+import { fleetStrength, settlesItself } from '../fleetStrength'
 import { findShip, shipsOf, withoutShip, withResultChecked, withShip } from '../../navalBattle'
 import { isOpenWater } from '../../sea'
 import { isWallCannon } from '../../shipKinds'
@@ -110,5 +112,21 @@ describe('the fleet that comes home', () => {
 
   it('leaves out the wall cannons after a raid', () => {
     expect(survivingFleet(createPortRaidBattle(playerFleet, 3, pirateFleet, 1)).map((ship) => ship.id)).toEqual(['ship-1', 'ship-2'])
+  })
+})
+
+describe('fleet strength', () => {
+  it('adds up cannons, hull, sailors and riflemen for each ship', () => {
+    const escort = SHIP_KINDS.escort
+    const expected = escort.cannons * SHIP_STRENGTH_PER_CANNON + escort.hull * SHIP_STRENGTH_PER_HULL + 5 * STRENGTH_PER_SAILOR + 3 * STRENGTH_PER_RIFLEMAN
+    expect(fleetStrength([playerFleet[0]])).toBeCloseTo(expected)
+    expect(fleetStrength(playerFleet)).toBeCloseTo(expected + fleetStrength([playerFleet[1]]))
+    expect(fleetStrength([])).toBe(0)
+  })
+
+  it('settles a fight by itself only when the player’s fleet is the stronger', () => {
+    expect(settlesItself(pirateFleet, playerFleet)).toBe(fleetStrength(pirateFleet) > fleetStrength(playerFleet))
+    expect(settlesItself(playerFleet, [])).toBe(true)
+    expect(settlesItself(playerFleet, playerFleet)).toBe(false)
   })
 })
