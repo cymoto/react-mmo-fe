@@ -1,6 +1,6 @@
 /**
  * The units on the battle board (part of BattleBoard.tsx): each one's sprite in
- * its tile's box, with its marks (poison, slow, Barrier, Determination) and its
+ * its tile's box, with its marks (poison, slow, Barrier, Determination, Bodyguard's chain) and its
  * HP / MP / Divinity bars on top. Which classes each gets is worked out in unitLook.ts.
  * While the enemy turn plays back, each enemy is drawn where the playback has got to
  * (see playback.ts): where it started until its walk plays, then tile by tile along it.
@@ -16,6 +16,7 @@ import { UnitSprite } from '../units/UnitSprite'
 import { DeterminationBubble } from './DeterminationBubble'
 import { PoisonMark } from './PoisonMark'
 import { SlowMark } from './SlowMark'
+import { ChainMark } from './ChainMark'
 import { UnitBars } from './UnitBars'
 import { partyIndexOf, unitBox, unitClasses, unitsOnBoard } from './unitLook'
 import { hasAppeared, unitAsPlayedBack } from './playback'
@@ -58,6 +59,8 @@ const UnitOnBoard = ({ unit, battle, controls, walking }: { unit: BattleUnit; ba
       <PoisonMark unit={unit} />
       {/* An icy tint and a snowflake on a unit an ice drake has slowed. */}
       <SlowMark unit={unit} />
+      {/* A small chain sign on Penelope and on the ally she guards (Bodyguard). */}
+      <ChainMark unit={unit} />
       {/* A see-through shield over anyone whose Barrier is up, until it wears off (it goes under the HP bar). */}
       <BarrierShield unit={unit} />
       <UnitBars unit={unit} />

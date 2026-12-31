@@ -85,6 +85,18 @@ export interface UseFaeTalentAction extends BattleTarget {
   player: string
 }
 
+/**
+ * Battle: Penelope guards the ally next to her until the start of your next turn (see
+ * src/uniqueHeroes/combat/bodyguard.ts): every hit meant for them lands on her.
+ */
+export interface BodyguardAction extends BattleTarget {
+  type: 'bodyguard'
+  unit: string
+  /** The id of the ally she guards: a friendly unit on one of the 4 tiles next to her. */
+  ally: string
+  player: string
+}
+
 /** Battle: cast a spell or miracle on a target in range. */
 export interface CastSpellAction extends BattleTarget {
   type: 'castSpell'

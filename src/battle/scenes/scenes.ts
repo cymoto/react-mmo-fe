@@ -32,6 +32,11 @@ export interface SceneResult {
   amount: number
   /** True on a dodge that was Vairess's Fae trick saving her from a lethal hit: the card adds a sparkle. Left out otherwise. */
   slippedAway?: boolean
+  /**
+   * Set when Penelope took this hit for the ally she guards (see uniqueHeroes/combat/guardLinks.ts): that
+   * ally's id. The card shows the ally behind her and her jumping in front to take it. Left out otherwise.
+   */
+  guardedFor?: string
 }
 
 export interface FightScene {

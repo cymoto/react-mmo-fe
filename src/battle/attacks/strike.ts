@@ -9,7 +9,9 @@
  * 3. Take off the HP, write it in the log, and see if the target fell.
  * 4. A special enemy's ability may add to the hit (see onHit.ts).
  * 5. Add a fight scene for the screen to play (see scenes.ts).
- * First of all, the attacker turns toward the target (see board/facing.ts).
+ * First of all, the attacker turns toward the target (see board/facing.ts). When Penelope guards the target,
+ * she takes the hit instead: it's worked out against her (her dodge, defense, Barrier and Sparkleshield), any
+ * side effect lands on her, and the log and fight card say so (see uniqueHeroes/combat/guardLinks.ts).
  */
 import { blockDamage } from '../statusEffects/barrier'
 import type { SeededDice } from '../../core/random'
@@ -22,6 +24,7 @@ import type { BattleUnit } from '../units'
 import { turnToward } from '../board/facing'
 import { faeTrickSaves, slipAwayLine, slippedAway } from '../../uniqueHeroes/combat/talents/faeStatuses'
 import { dustMissLine } from '../../uniqueHeroes/combat/talents/talentText'
+import { hitTakerOf, takesTheHitLine } from '../../uniqueHeroes/combat/guardLinks'
 
 /** Ways to change a strike. Each one left out takes its usual value. */
 export interface StrikeOptions {
@@ -45,18 +48,29 @@ export const strike = (unturned: Battle, attackerId: string, targetId: string, d
   // The attacker turns toward the one it hits (see board/facing.ts): this is how a counter attack turns round.
   const battle = turnToward(unturned, attackerId, findUnit(unturned, targetId)!.tile)
   const attacker = findUnit(battle, attackerId)!
-  const target = findUnit(battle, targetId)!
+  const meant = findUnit(battle, targetId)!
+  // Penelope takes the hit for the ally she guards (see uniqueHeroes/combat/guardLinks.ts).
+  const target = hitTakerOf(battle, meant)
+  const guarded = target.id !== meant.id
   const rolled = rollStrike(battle, attacker, target, dice, halved, power)
   // Vairess's Fae trick turns a hit that would kill her into a dodge (see uniqueHeroes/combat/talents/faeStatuses.ts).
   const slipped = !rolled.dodged && faeTrickSaves(target, rolled.damage)
   const dodged = rolled.dodged || slipped
   const damage = dodged ? 0 : rolled.damage
   // A counter attack is named in the log first, so it reads as one.
-  const noted = action === 'counters' ? addLog(battle, `${attacker.name} counters ${target.name}!`) : battle
+  const countered = action === 'counters' ? addLog(battle, `${attacker.name} counters ${target.name}!`) : battle
+  const noted = guarded ? addLog(countered, takesTheHitLine(target, meant)) : countered
   const after = dodged ? missed(noted, attacker, target, rolled.dusted === true, slipped) : landHit(noted, attacker, target, damage)
   if (!showScene) return after
   // The target's own result is named; anyone a boulder's splash or a chill also caught is found by comparing.
-  const targetResult: SceneResult = { unitId: targetId, change: dodged ? 'dodge' : 'hit', amount: damage, ...(slipped ? { slippedAway: true } : {}) }
+  const targetResult: SceneResult = {
+    unitId: target.id,
+    change: dodged ? 'dodge' : 'hit',
+    amount: damage,
+    ...(slipped ? { slippedAway: true } : {}),
+    // The card shows her jumping in front of the ally she guards.
+    ...(guarded ? { guardedFor: meant.id } : {}),
+  }
   return withChangesScene(battle, after, attackerId, action, [targetResult])
 }
 

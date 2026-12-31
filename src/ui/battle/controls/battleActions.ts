@@ -50,6 +50,11 @@ export const talentCommand = (unitId: string, talent: FaeTalentId, target?: Tile
   return target ? { type: 'useFaeTalent', unit: unitId, talent, target } : { type: 'useFaeTalent', unit: unitId, talent }
 }
 
+/** Penelope guards the ally next to her (see uniqueHeroes/combat/bodyguard.ts). */
+export const bodyguardCommand = (unitId: string, allyId: string): BattleCommand => {
+  return { type: 'bodyguard', unit: unitId, ally: allyId }
+}
+
 /** Cast an aimed spell at a tile straight away (one that skips the casting game). */
 export const castAtCommand = (unitId: string, spell: SpellId, at: Tile): BattleCommand => {
   return { type: 'castSpellAt', unit: unitId, spell, at }

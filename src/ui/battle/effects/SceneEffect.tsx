@@ -77,7 +77,8 @@ const measure = (layer: HTMLElement): Spots | null => {
     const rect = element.getBoundingClientRect()
     return { x: rect.left - origin.left, y: rect.top - origin.top, width: rect.width, height: rect.height }
   }
-  return spotsFromBoxes(boxOnLayer(attacker), [...card.querySelectorAll('.fighter-defender')].map(boxOnLayer))
+  // An ally standing behind Penelope's Bodyguard (a bystander) isn't hit, so no effect flies at them.
+  return spotsFromBoxes(boxOnLayer(attacker), [...card.querySelectorAll('.fighter-defender:not(.fighter-bystander)')].map(boxOnLayer))
 }
 
 /** One effect sprite: a box showing one frame of its sheet, animated as soon as it's on the page. */

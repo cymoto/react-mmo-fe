@@ -95,6 +95,10 @@ interface FighterProps {
   style?: CSSProperties
   /** True for one smashing with a great hammer: its motion is played by useHammerSmash instead of the hop. */
   smash?: boolean
+  /** True for Penelope taking a hit for the ally she guards: she leaps in front of them (fight-guard-leap in fightCard.css). */
+  leapIn?: boolean
+  /** True for the ally Penelope took the hit for, standing behind her: no effect flies at them. */
+  bystander?: boolean
 }
 
 /**
@@ -102,9 +106,9 @@ interface FighterProps {
  * the other side (see facesWrongWay in fightCardLook.ts). The classes fighter-attacker and fighter-defender are how
  * SceneEffect.tsx finds where the fighters stand, so they must stay.
  */
-export const Fighter = ({ battle, unit, role, controls, label, row, durationMs, stayPut = false, overlay, style, smash = false }: FighterProps) => {
+export const Fighter = ({ battle, unit, role, controls, label, row, durationMs, stayPut = false, overlay, style, smash = false, leapIn = false, bystander = false }: FighterProps) => {
   return (
-    <div className={fighterClass(role, stayPut, smash)} style={style}>
+    <div className={fighterClass(role, stayPut, smash, leapIn, bystander)} style={style}>
       <div className={fighterBodyClass(role, unit)}>
         <UnitSprite unit={unit} partyIndex={partyIndexOf(battle, unit.id)} gear={controls.gearOf(unit)} row={row} once={row !== undefined} durationMs={durationMs} />
       </div>

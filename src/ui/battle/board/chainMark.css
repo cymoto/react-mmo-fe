@@ -1,0 +1,12 @@
+/* The Bodyguard chain mark on a unit (ChainMark.tsx): a small teal chain sign in the top right corner
+   (the snowflake of a slow is top left, and the bars lie along the bottom). */
+.chain-mark {
+  position: absolute;
+  top: 4%;
+  right: 6%;
+  font-size: 0.7em;
+  line-height: 1;
+  color: var(--teal);
+  text-shadow: 0 0 4px rgba(94, 234, 212, 0.8);
+  pointer-events: none;
+}

@@ -121,11 +121,22 @@ export const gearLevelRows = (heroId: UniqueHeroId): GearLevelRow[] => {
 
 /**
  * The hero's weapon and skills in plain words, from the config, one line each, for whatever their kit
- * has: the twin pistols and Dash (Noelani), or the punch, flying and each Fae talent (Vairess).
+ * has: the twin pistols and Dash (Noelani), the punch, flying and each Fae talent (Vairess), or Bodyguard (Penelope).
  */
 export const abilityLines = (heroId: UniqueHeroId): string[] => {
   const hero = UNIQUE_HEROES[heroId]
-  return [...pistolLines(hero), ...fistLines(hero), ...flyingLines(hero), ...dashLines(hero), ...talentLines(hero)]
+  return [...pistolLines(hero), ...fistLines(hero), ...flyingLines(hero), ...dashLines(hero), ...talentLines(hero), ...bodyguardLines(hero)]
+}
+
+/** Bodyguard's line (Penelope), or none for a hero without it. */
+const bodyguardLines = (hero: UniqueHeroConfig): string[] => {
+  const { bodyguard } = hero
+  if (!bodyguard) return []
+  return [
+    `${bodyguard.name}: ${hero.name} guards an ally standing next to her (up, down, left or right) until the start of your next turn: ` +
+      `every hit meant for them lands on her instead, against her own defense and dodge. Once a turn, instead of attacking; ` +
+      `it ends if either of them leaves the other's side or falls.`,
+  ]
 }
 
 /** The twin pistols' line, or none for a hero without them. */

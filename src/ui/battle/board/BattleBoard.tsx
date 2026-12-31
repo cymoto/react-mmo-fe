@@ -2,7 +2,7 @@
  * The grid: terrain tiles (grassy plains, mountains, lakes, forests) with highlights
  * on top (blue where the picked adventurer can walk, red where the current
  * move can be used, orange where an aimed spell can be aimed), the gold
- * arrow, and the units drawn on top of it all.
+ * arrow, and the units drawn on top of it all (with Penelope's Bodyguard chain over them, GuardChains.tsx).
  *
  * The tiles are a CSS grid of divs. The arrow and the units sit on top with
  * "position: absolute", placed by percent so the board can be any width.
@@ -35,6 +35,7 @@ import type { Playback } from './usePlayback'
 import type { BattleControls } from '../controls/useBattleControls'
 import { BoardUnits } from './UnitOnBoard'
 import { previewTileClass, type PreviewPlay } from './attackPreview'
+import { GuardChains } from './GuardChains'
 
 export const BattleBoard = ({ battle, controls, playback }: { battle: Battle; controls: BattleControls; playback: Playback }) => {
   const { cols, rows } = battle.map
@@ -69,6 +70,8 @@ export const BattleBoard = ({ battle, controls, playback }: { battle: Battle; co
           ))}
           <PathArrow path={controls.arrow} cols={cols} rows={rows} />
           <BoardUnits battle={battle} controls={controls} playback={playback} />
+          {/* Penelope's Bodyguard chain to the ally she guards (see GuardChains.tsx). */}
+          <GuardChains battle={battle} controls={controls} playback={playback} />
           {/* The teal cursor hides while the keys can't move it (a card or fight scene is up). */}
           <BoardCursorOutline tile={keysBlocked ? null : controls.cursor.outline} cols={cols} rows={rows} />
           {showsMenu(battle, controls) && (

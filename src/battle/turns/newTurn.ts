@@ -7,7 +7,8 @@
  *    Noelani's Dash wait and Vairess's talent cooldowns go down by one (see uniqueHeroes/combat/dashWait.ts and talents/talentWaits.ts).
  * 4. Ice whose time is up melts (see iceWall.ts).
  * 5. The log says "Turn N."
- * 6. Poisoned adventurers and troops lose a little HP (see poison.ts).
+ * 6. Poisoned adventurers and troops lose a little HP (see poison.ts); Penelope still takes it for the ally she guards.
+ * 7. Penelope's Bodyguard ends (see uniqueHeroes/combat/guardLinks.ts): she may guard again this turn.
  */
 import { addLog, type Battle } from '../battleState'
 import { wearDownBarriers } from '../statusEffects/barrier'
@@ -20,6 +21,7 @@ import { isStructure } from '../board/structures'
 import { countDownDashWait } from '../../uniqueHeroes/combat/dashWait'
 import { wearDownFaeStatuses } from '../../uniqueHeroes/combat/talents/faeStatuses'
 import { countDownTalentWaits } from '../../uniqueHeroes/combat/talents/talentWaits'
+import { withoutGuards } from '../../uniqueHeroes/combat/guardLinks'
 import type { BattleUnit } from '../units'
 
 /** MP comes back each turn: half the adventurer's resistance (Wisdom), rounded down. */
@@ -27,11 +29,15 @@ export const mpRegen = (unit: BattleUnit): number => {
   return Math.floor(unit.resistance / 2)
 }
 
-/** A new turn: everyone can move and act again, gets some MP back, Barriers, Haste, Determination and slow wear down by a turn, old ice melts, and poison bites. */
+/**
+ * A new turn: everyone can move and act again, gets some MP back, Barriers, Haste, Determination and slow
+ * wear down by a turn, old ice melts, poison bites, and then Penelope's guard ends.
+ */
 export const startPlayerTurn = (battle: Battle): Battle => {
   const turn = battle.turn + 1
   const units = wearDownEffects(battle.units).map((unit) => (isReadiedEachTurn(unit) ? readyForNewTurn(unit) : unit))
-  return poisonTick(addLog(meltIce({ ...battle, units, turn }), `Turn ${turn}.`), 'party')
+  const bitten = poisonTick(addLog(meltIce({ ...battle, units, turn }), `Turn ${turn}.`), 'party')
+  return { ...bitten, units: withoutGuards(bitten.units) }
 }
 
 /** Every unit's turn-counted effects one turn closer to wearing off: Barrier, Haste, Determination, slow and the Fae talents' effects. */

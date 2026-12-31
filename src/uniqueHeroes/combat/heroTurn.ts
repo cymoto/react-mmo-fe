@@ -4,6 +4,7 @@
  *   between and after them.
  * - Vairess (n) can punch once (with its lunge, see lunge.ts) or use one Fae talent, never both
  *   (see oneAction.ts), and walk before and after.
+ * - Penelope (n) either attacks or uses Bodyguard (see bodyguard.ts), and may walk what's left after Bodyguard.
  * What they have done so far is kept on them (`splitTurn`, see units.ts) and dropped at the start of
  * your next turn (newTurn.ts).
  *
@@ -24,8 +25,8 @@ import { dashOf, hasFists, hasTalents } from './uniqueHeroUnit'
 import { dashTurnsToWait } from './dashWait'
 import { hasActionLeft } from './oneAction'
 
-/** What she just did: fired one shot, dashed, punched (Vairess) or used a Fae talent (Vairess). */
-export type HeroAction = 'shot' | 'dash' | 'punch' | 'talent'
+/** What she just did: fired one shot, dashed, punched (Vairess), used a Fae talent (Vairess) or used Bodyguard (Penelope). */
+export type HeroAction = 'shot' | 'dash' | 'punch' | 'talent' | 'guard'
 
 /** True if the unit has Dash and it isn't waiting after her last one (see dashWait.ts). */
 export const hasDashLeft = (unit: BattleUnit): boolean => {
@@ -49,6 +50,7 @@ const recordAfter = (battle: Battle, unit: BattleUnit, action: HeroAction): Spli
   const shotsFired = (before?.shotsFired ?? 0) + (action === 'shot' ? 1 : 0)
   const attacked = before?.attacked === true || action === 'punch'
   const talentUsed = before?.talentUsed === true || action === 'talent'
+  const guarded = before?.guarded === true || action === 'guard'
   return {
     shot: shotsFired > 0,
     slashed: false,
@@ -57,6 +59,7 @@ const recordAfter = (battle: Battle, unit: BattleUnit, action: HeroAction): Spli
     // Only written once true, so Noelani's record stays as it always was.
     ...(attacked ? { attacked } : {}),
     ...(talentUsed ? { talentUsed } : {}),
+    ...(guarded ? { guarded } : {}),
   }
 }
 

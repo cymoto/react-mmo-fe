@@ -27,6 +27,7 @@ import { withDamageTaken } from '../hitPoints'
 import { dustMisses, faeTrickSaves } from '../../uniqueHeroes/combat/talents/faeStatuses'
 import { isCart } from '../board/structures'
 import type { BattleUnit } from '../units'
+import { hitTakerOf } from '../../uniqueHeroes/combat/guardLinks'
 
 /** The four straight directions a line spell can go. */
 const DIRECTIONS: Tile[] = [
@@ -116,24 +117,35 @@ const castIceWall = (paid: Battle, before: Battle, caster: BattleUnit, spell: Sp
 /**
  * Every unit the spell hit takes its own damage roll (see combat.ts), less any Barrier
  * (see barrier.ts). One log line names them all, then each one is checked for falling.
+ * Penelope takes the share meant for the ally she guards (so a fireball catching both hits her twice;
+ * see uniqueHeroes/combat/guardLinks.ts).
  */
 const hitVictims = (battle: Battle, hit: BattleUnit[], caster: BattleUnit, spell: SpellId, dice: SeededDice, power: number): Battle => {
   let next = battle
   const parts: string[] = []
-  for (const target of hit) {
+  const hurtIds = new Set<string>()
+  for (const meant of hit) {
     // A caster covered in Vairess's Fairydust may miss each one (see uniqueHeroes/combat/talents/faeStatuses.ts).
     if (dustMisses(caster, dice)) {
-      parts.push(`missing ${target.name} in the Fairydust`)
+      parts.push(`missing ${meant.name} in the Fairydust`)
       continue
     }
+    const target = hitTakerOf(next, meant)
     const amount = blockDamage(target, rollDamage(poweredAmount(spellAmount(caster, spell, target), power), caster, dice))
-    // Her Fae trick turns a lethal hit into a dodge (withDamageTaken does it; the log says so).
-    parts.push(faeTrickSaves(target, amount) ? `${target.name}, who slips away (Fae trick)` : `${target.name} for ${amount}`)
-    next = replaceUnit(next, withDamageTaken(findUnit(next, target.id)!, amount))
+    parts.push(hitPart(target, meant, amount))
+    next = replaceUnit(next, withDamageTaken(target, amount))
+    hurtIds.add(target.id)
   }
   next = addLog(next, `${caster.name} casts ${SPELLS[spell].name}, hitting ${parts.join(', ')}.`)
-  for (const target of hit) next = afterHurt(next, findUnit(next, target.id)!)
+  for (const id of hurtIds) next = afterHurt(next, findUnit(next, id)!)
   return next
+}
+
+/** One victim's words in the spell's log line: "Bran for 5", Vairess slipping away, or Penelope taking it for Bran. */
+const hitPart = (target: BattleUnit, meant: BattleUnit, amount: number): string => {
+  // Her Fae trick turns a lethal hit into a dodge (withDamageTaken does it; the log says so).
+  const took = faeTrickSaves(target, amount) ? `${target.name}, who slips away (Fae trick)` : `${target.name} for ${amount}`
+  return target.id === meant.id ? took : `${took} (taking the hit for ${meant.name})`
 }
 
 /** Who the spell would hurt: enemies in a fireball's square, or the first unit a bolt reaches. (The casting card shows them too.) */

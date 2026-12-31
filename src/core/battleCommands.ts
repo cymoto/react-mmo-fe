@@ -15,6 +15,7 @@ import { answerParry, attackUnit, cancelMove, castSpell, castSpellAt, dashTo, en
 import type { Battle } from '../battle/battleState'
 import { useItem } from '../items/battleItems'
 import { isFaeTalentId, useFaeTalent } from '../uniqueHeroes/combat/talents/useFaeTalent'
+import { bodyguardAlly } from '../uniqueHeroes/combat/bodyguard'
 import type { Action } from './actions'
 import type { SeededDice } from './random'
 
@@ -25,7 +26,7 @@ export type BattleCommand = (battle: Battle, dice: SeededDice) => Battle
  * The types of the actions that are commands in a grid battle. applyAction sends
  * every one of them to battleCommandOf, so a new battle command needs its type here too.
  */
-export const BATTLE_ACTION_TYPES = ['moveUnit', 'cancelMove', 'attackUnit', 'shootPistol', 'dash', 'useFaeTalent', 'castSpell', 'castSpellAt', 'waitUnit', 'endTurn', 'answerParry', 'useItem'] as const
+export const BATTLE_ACTION_TYPES = ['moveUnit', 'cancelMove', 'attackUnit', 'shootPistol', 'dash', 'useFaeTalent', 'bodyguard', 'castSpell', 'castSpellAt', 'waitUnit', 'endTurn', 'answerParry', 'useItem'] as const
 
 /** The actions that are commands in a grid battle. */
 export type BattleAction = Extract<Action, { type: (typeof BATTLE_ACTION_TYPES)[number] }>
@@ -54,6 +55,9 @@ export const battleCommandOf = (action: Action): BattleCommand | null => {
     case 'useFaeTalent':
       // Vairess's Fae talents (see uniqueHeroes/combat/talents/). The id comes from outside the rules, so an unknown one changes nothing.
       return (battle, dice) => (isFaeTalentId(action.talent) ? useFaeTalent(battle, action.unit, action.talent, action.target, dice) : battle)
+    case 'bodyguard':
+      // Penelope's Bodyguard on the ally next to her (see uniqueHeroes/combat/bodyguard.ts).
+      return (battle, dice) => bodyguardAlly(battle, action.unit, action.ally, dice)
     case 'castSpell':
       return (battle, dice) => castSpell(battle, action.unit, action.spell, action.target, dice, action.attempt)
     case 'castSpellAt':

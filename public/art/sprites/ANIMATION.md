@@ -484,6 +484,15 @@ works out keyframes as plain objects (easy to test), and
 The usual CSS frame animation is switched off for it (`.fighter-smash .sprite-layer { animation: none; }`).
 `hitAtMsFor` makes the damage numbers and the effect wait for the impact instead of `JUMP_AT_MS`.
 
+### Bodyguard's leap
+
+When Penelope takes a hit for the ally she guards (Bodyguard, see `src/uniqueHeroes/combat/guardLinks.ts`), the
+hit's scene result carries `guardedFor`. The card then draws the ally behind her on the right (a
+`fighter-bystander`: effects skip it), and Penelope plays `fight-guard-leap` from
+[`fightCard.css`](../../../src/ui/battle/fightCard/fightCard.css): a quick arc from the ally's spot to
+in front of them, landing before the attacker's jump reaches its top. On the board, her chain to the ally is
+an SVG layer drawn over the units (`GuardChains.tsx`, `chain-pulse` and `chain-snap-*` in `board.css`).
+
 ### Effects on the card
 
 The arrow, bullet, Fireball, slash or Heal that plays over the card is decided by the rules and

@@ -19,6 +19,7 @@ import { findReachable, type Reachable } from './board/paths'
 import { blocksWalkingFor, destroyedLine, isCart, isStructure } from './board/structures'
 import { isAlive, type BattleUnit, type Side } from './units'
 import type { EnemyWalk } from './scenes/enemyWalks'
+import { withGuardLinksChecked } from '../uniqueHeroes/combat/guardLinks'
 
 /** Still going, or how it ended. */
 export type BattleResult = 'fighting' | 'won' | 'lost'
@@ -114,9 +115,14 @@ export const findUnit = (battle: Battle, id: string): BattleUnit | undefined => 
   return battle.units.find((unit) => unit.id === id)
 }
 
-/** The battle with one unit swapped for a changed copy (matched by id). */
+/**
+ * The battle with one unit swapped for a changed copy (matched by id). If the unit is half of Penelope's
+ * Bodyguard link and the change broke it (one of them walked off or fell), the link is dropped from both
+ * (see uniqueHeroes/combat/guardLinks.ts).
+ */
 export const replaceUnit = (battle: Battle, changed: BattleUnit): Battle => {
-  return { ...battle, units: battle.units.map((unit) => (unit.id === changed.id ? changed : unit)) }
+  const units = battle.units.map((unit) => (unit.id === changed.id ? changed : unit))
+  return { ...battle, units: withGuardLinksChecked(units, changed) }
 }
 
 /** Everyone on one side who is still standing, in the order they were added to the battle. */
