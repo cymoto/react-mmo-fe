@@ -1,4 +1,5 @@
 {
+  "$schema": "./schemas/pieces.schema.json",
   "_about": "The pieces a run's story events are built from (PLAN.md 9.4, EVENT_FORMAT.md 'Tags and locations'). Every story stop picks an event from events.json by weight, puts it in a location it fits, fills the {spot}, {path} and {cover} slots with that location's words, and adds the shared choices (rules) that fit. Only tags on this list may be used anywhere; the loader reports any other tag.",
   "tags": {
     "location": {

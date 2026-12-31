@@ -6,6 +6,7 @@
  * Anything with a problem is left out, so one broken event can't break a quest.
  */
 import { ContentChecker } from './contentChecker'
+import { eventsFileProblems, piecesFileProblems } from './shapeCheck'
 import type { Location, SharedRule, StoryChoice, StoryEvent, StoryLibrary } from './types'
 
 export interface LoadResult {
@@ -20,15 +21,18 @@ export const loadStory = (eventsFile: unknown, piecesFile: unknown): LoadResult 
   const pieces = record(piecesFile)
   const villains = strings(events.villains)
   const checker = new ContentChecker(readTagGroups(pieces.tags), Object.keys(record(pieces.families)))
+  eventsFileProblems(events).forEach((problem) => checker.noteAbout('events.json', problem))
+  piecesFileProblems(pieces).forEach((problem) => checker.noteAbout('pieces.json', problem))
   // The villains are read first, so each event's "bosses" list can be checked against them.
   const villainParts = readVillainParts(pieces, villains, checker)
-  const locations = list(pieces.locations).map(readLocation).filter((l) => checker.checkLocation(l))
-  const rules = list(pieces.rules).map((r) => r as SharedRule).filter((r) => checker.checkRule(r))
+  const locations = list(pieces.locations).filter((raw) => checker.checkLocation(readLocation(raw), record(raw))).map(readLocation)
+  const rules = list(pieces.rules).map((r) => record(r) as unknown as SharedRule).filter((r) => checker.checkRule(r))
+  // Each event is checked as written (its raw fields, for their types) and as read (with the defaults filled in).
   const storyEvents = list(events.events)
+    .filter((raw, index) => checker.checkEvent(readEvent(raw), locations, record(raw), index))
     .map(readEvent)
-    .filter((e) => checker.checkEvent(e, locations))
   return {
-    library: { events: storyEvents, locations, rules, ...villainParts, villains, places: strings(events.places), questNames: strings(events.quests) },
+    library: { events: storyEvents, locations, rules, ...villainParts, villains, places: strings(events.places) },
     problems: checker.problems,
   }
 }
@@ -85,7 +89,7 @@ const readVillainTags = (raw: unknown, checker: ContentChecker): Record<string, 
   const result: Record<string, string[]> = {}
   for (const [villain, tags] of Object.entries(record(raw))) {
     const unknown = strings(tags).filter((tag) => !checker.isKnownTag(tag))
-    unknown.forEach((tag) => checker.problems.push(`Villain "${villain}": unknown tag "${tag}"`))
+    unknown.forEach((tag) => checker.noteAbout(`pieces.json, villain "${villain}"`, `unknown tag "${tag}"`))
     result[villain] = strings(tags).filter((tag) => checker.isKnownTag(tag))
   }
   return result
@@ -96,7 +100,7 @@ const readVillainFamilies = (raw: unknown, checker: ContentChecker): Record<stri
   const result: Record<string, string[]> = {}
   for (const [villain, families] of Object.entries(record(raw))) {
     const unknown = strings(families).filter((family) => !checker.isKnownFamily(family))
-    unknown.forEach((family) => checker.problems.push(`Villain "${villain}": unknown family "${family}"`))
+    unknown.forEach((family) => checker.noteAbout(`pieces.json, villain "${villain}"`, `unknown family "${family}"`))
     result[villain] = strings(families).filter((family) => checker.isKnownFamily(family))
   }
   return result

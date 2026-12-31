@@ -160,3 +160,6 @@ const CONDITIONS: Record<string, ConditionCheck> = {
   /** The condition inside doesn't hold. */
   not: (c, ctx, mode) => !checkCondition(c.not as Condition, ctx, mode),
 }
+
+/** The name of every kind of condition, like "stat" or "hasTag" (the JSON Schema's test checks it lists them all). */
+export const CONDITION_NAMES: readonly string[] = Object.keys(CONDITIONS)

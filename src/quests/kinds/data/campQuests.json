@@ -1,0 +1,6 @@
+{
+  "$schema": "./schemas/campQuests.schema.json",
+  "_about": "The quest to clear a bandit camp. One goes on the quest board for each camp on a road (it's a usual boss quest with this name and a bigger reward). See README.md in this folder.",
+  "name": "the bandit camp on the road to {village}",
+  "rewardBonus": 1.5
+}

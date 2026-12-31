@@ -1,0 +1,251 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Aid quests (aidQuests.json)",
+  "description": "\"[a kingdom] needs aid\". See src/quests/kinds/data/README.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "everyHours",
+    "cargo",
+    "reward",
+    "challengeRating",
+    "convoyStrength",
+    "pirateRating",
+    "routes"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "_about": {
+      "type": "string",
+      "description": "A note for people."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Like \"{kingdom} needs aid\". {kingdom} is filled with the kingdom in need."
+    },
+    "everyHours": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Hours between new aid quests on the board."
+    },
+    "cargo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max",
+        "roundTo",
+        "step"
+      ],
+      "description": "Food and medicine are each rolled from min to max.",
+      "properties": {
+        "min": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Least of each."
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Most of each."
+        },
+        "roundTo": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Amounts are whole multiples of this (10: 120, 340)."
+        },
+        "step": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Every this much more food and medicine together (above the smallest) is one step, which raises the reward and the enemies."
+        }
+      }
+    },
+    "reward": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "copper",
+        "copperPerStep",
+        "experiencePerStop"
+      ],
+      "properties": {
+        "copper": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Copper for the smallest aid quest (1,000,000 copper is 1 gold)."
+        },
+        "copperPerStep": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Copper more for each step."
+        },
+        "experiencePerStop": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Experience per stop for each party member."
+        }
+      }
+    },
+    "challengeRating": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base",
+        "perStep"
+      ],
+      "description": "How tough the enemies are (rounded down: 0.5 per step is +1 every 2 steps).",
+      "properties": {
+        "base": {
+          "type": "number",
+          "minimum": 0,
+          "description": "For the smallest aid quest."
+        },
+        "perStep": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Added for each step of cargo."
+        }
+      }
+    },
+    "convoyStrength": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base",
+        "perStep"
+      ],
+      "description": "How many raiders come at each convoy battle.",
+      "properties": {
+        "base": {
+          "type": "number",
+          "minimum": 0,
+          "description": "For the smallest aid quest."
+        },
+        "perStep": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Added for each step of cargo."
+        }
+      }
+    },
+    "pirateRating": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base",
+        "perStep"
+      ],
+      "description": "Points of pirate ships at each sea fight (a Skiff costs 1, a Skirmisher 2, a Raider 3).",
+      "properties": {
+        "base": {
+          "type": "number",
+          "minimum": 0,
+          "description": "For the smallest aid quest."
+        },
+        "perStep": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Added for each step of cargo."
+        }
+      }
+    },
+    "routes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ground",
+        "naval",
+        "both"
+      ],
+      "description": "Each route's card words and stops.",
+      "properties": {
+        "ground": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "stops"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The words on the board card."
+            },
+            "stops": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "enum": [
+                  "event",
+                  "convoy",
+                  "sea"
+                ]
+              },
+              "description": "The stops in order: \"event\" (a story event), \"convoy\" (a convoy battle on the road) or \"sea\" (a pirate fight). The first must be \"event\"."
+            }
+          }
+        },
+        "naval": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "stops"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The words on the board card."
+            },
+            "stops": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "enum": [
+                  "event",
+                  "convoy",
+                  "sea"
+                ]
+              },
+              "description": "The stops in order: \"event\" (a story event), \"convoy\" (a convoy battle on the road) or \"sea\" (a pirate fight). The first must be \"event\"."
+            }
+          }
+        },
+        "both": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "stops"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The words on the board card."
+            },
+            "stops": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "enum": [
+                  "event",
+                  "convoy",
+                  "sea"
+                ]
+              },
+              "description": "The stops in order: \"event\" (a story event), \"convoy\" (a convoy battle on the road) or \"sea\" (a pirate fight). The first must be \"event\"."
+            }
+          }
+        }
+      }
+    }
+  }
+}
