@@ -9,7 +9,7 @@
  * Lost (a set battle was lost): the unused supplies come home, nothing is paid, and the hero
  * leaves just as they came, so the quest can be tried again from the Quest board (n).
  */
-import { UNIQUE_HEROES, type UniqueHeroId } from '../../config/uniqueHeroes'
+import type { UniqueHeroId } from '../../config/uniqueHeroes'
 import type { GameState } from '../../core/gameState'
 import { returnAllGear } from '../../gear/armory'
 import { findAdventurer, withoutAdventurer } from '../../heroes/adventurers'
@@ -18,6 +18,7 @@ import type { ActiveQuest, QuestResult } from '../../quests/activeQuest'
 import { comeHome } from '../../quests/comingHome'
 import { returnSupplies } from '../../quests/questSupplies'
 import { progressOf, withProgress } from '../uniqueHeroes'
+import { questChainIds } from './questBook'
 
 /** The quest is won: home with the reward, then on along the hero's chain (joining after the last quest). */
 export const winUniqueQuest = (state: GameState, quest: ActiveQuest): GameState => {
@@ -29,7 +30,7 @@ export const winUniqueQuest = (state: GameState, quest: ActiveQuest): GameState 
  * the roster for good, and the quest's result says so. Before that they leave the roster,
  * kept (with what they earned) in their progress until the next quest of the chain.
  */
-export const stepOnInChain = (state: GameState, heroId: UniqueHeroId, chain: readonly string[] = UNIQUE_HEROES[heroId].questChain): GameState => {
+export const stepOnInChain = (state: GameState, heroId: UniqueHeroId, chain: readonly string[] = questChainIds(heroId)): GameState => {
   const progress = progressOf(state, heroId)
   const questsDone = progress.questsDone + 1
   const hero = findAdventurer(state.adventurers, heroId)

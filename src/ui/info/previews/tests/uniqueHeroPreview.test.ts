@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { UNIQUE_HEROES } from '../../../../config/uniqueHeroes'
 import { ENEMIES } from '../../../../config/enemies'
 import { playerHero } from '../../../../heroes/playerCharacter'
-import { NOELANI_QUEST_1 } from '../../../../uniqueHeroes/quests/noelaniQuests'
+import { UNIQUE_QUESTS } from '../../../../uniqueHeroes/quests/questBook'
 import type { BattleScene, EventScene, UniqueQuest } from '../../../../uniqueHeroes/quests/questTypes'
 import {
   abilityLines,
@@ -11,6 +11,7 @@ import {
   previewSampleState,
   previewScene,
   previewSceneIds,
+  questPickerLabel,
   questsOfHero,
   sceneCardLine,
   startPreview,
@@ -21,7 +22,7 @@ const CLIMB: EventScene = { kind: 'event', title: 'The climb', text: ['Up we go.
 
 /** A small made-up quest with every kind of scene, so the tests don't hang on Noelani's story words. */
 const STORY: UniqueQuest = {
-  ...NOELANI_QUEST_1,
+  ...UNIQUE_QUESTS['noelani-1'],
   start: 'talk',
   scenes: {
     fight: FIGHT,
@@ -81,8 +82,15 @@ describe('the unique hero dialogue preview', () => {
     expect(sceneCardLine(CLIMB)).toBe('Event: The climb')
   })
 
-  it('finds every quest of the hero’s chain', () => {
-    expect(questsOfHero('noelani').map((quest) => quest.id)).toEqual(UNIQUE_HEROES.noelani.questChain)
+  it('finds every quest of the hero’s chain from the quest files, in step order, with no list to keep', () => {
+    expect(questsOfHero('noelani').map((quest) => quest.id)).toEqual(Object.values(UNIQUE_QUESTS).filter((quest) => quest.heroId === 'noelani').sort((a, b) => a.step - b.step).map((quest) => quest.id))
+    // A second quest in the book shows up in the picker by itself, after the first.
+    const book = { second: { ...STORY, id: 'second', step: 2 }, first: { ...STORY, id: 'first', step: 1 } }
+    expect(questsOfHero('noelani', book).map((quest) => quest.id)).toEqual(['first', 'second'])
+  })
+
+  it('labels each quest in the picker by its step, name and id', () => {
+    expect(questPickerLabel({ ...STORY, id: 'noelani-2', step: 2, name: 'the long road' })).toBe('2. the long road (noelani-2)')
   })
 
   it('makes a throwaway game with a sample character of your own and the unique hero on the roster', () => {

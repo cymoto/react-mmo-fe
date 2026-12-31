@@ -8,13 +8,15 @@ import { LOCAL_PLAYER } from '../../core/actions'
 import { UNIQUE_HEROES } from '../../config/uniqueHeroes'
 import { formatMoney } from '../../economy/money'
 import { progressOf } from '../../uniqueHeroes/uniqueHeroes'
+import { questChainIds } from '../../uniqueHeroes/quests/questBook'
 import type { UniqueQuest } from '../../uniqueHeroes/quests/questTypes'
 import { capitalize } from '../shared/text/capitalize'
 import type { Game } from '../useGame'
 
 export const UniqueQuestCard = ({ story, party, game }: { story: UniqueQuest; party: string[]; game: Game }) => {
   const hero = UNIQUE_HEROES[story.heroId]
-  const chain = hero.questChain
+  // The hero's chain is their quests in step order (see questBook.ts).
+  const chain = questChainIds(story.heroId)
   const number = progressOf(game.state, story.heroId).questsDone + 1
   const isLast = number >= chain.length
   const start = () => game.send({ type: 'startUniqueQuest', quest: story.id, party, player: LOCAL_PLAYER })
@@ -27,13 +29,13 @@ export const UniqueQuestCard = ({ story, party, game }: { story: UniqueQuest; pa
         </h3>
         <p className="shop-detail">{story.blurb}</p>
         <p className="shop-detail">
-          {hero.name}’s quest {number} of {chain.length} · {hero.name} goes with your party, and you control her in its battles · CR {story.challengeRating}
+          {hero.name}’s quest {number} of {chain.length} · {hero.name} goes with your party, and you control {hero.name} in its battles · CR {story.challengeRating}
         </p>
         <p className="shop-detail">
           Reward: <strong>{formatMoney(story.reward.copper)}</strong> and <strong>{story.reward.experience} experience</strong> each, maybe an item
           {isLast && (
             <>
-              , and <strong>{hero.name} joins you for free</strong> (she takes no roster slot)
+              , and <strong>{hero.name} joins you for free</strong> (no roster slot needed)
             </>
           )}
         </p>

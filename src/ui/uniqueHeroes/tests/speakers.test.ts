@@ -21,6 +21,14 @@ describe('speakerOf', () => {
     expect(speaker.portrait).toEqual({ kind: 'picture', src: uniqueHeroPortraitSrc('noelani'), hero: state.adventurers.find((a) => a.id === 'noelani') })
   })
 
+  it('lets a unique hero speak with no cast entry, and a quest with no cast at all', () => {
+    const noCast = { ...TEST_QUEST, cast: undefined }
+    const speaker = speakerOf({ speaker: 'noelani', side: 'right', text: '' }, noCast, state)
+    expect(speaker.name).toBe('Noelani')
+    expect(speaker.portrait).toEqual({ kind: 'picture', src: uniqueHeroPortraitSrc('noelani'), hero: state.adventurers.find((a) => a.id === 'noelani') })
+    expect(speakerOf({ speaker: 'bob', text: '' }, noCast, state)).toEqual({ name: 'bob', portrait: null, side: 'left' })
+  })
+
   it('gives anyone else in the cast their name, and their picture if they have one', () => {
     expect(speakerOf({ speaker: 'bob', side: 'right', text: '' }, TEST_QUEST, state)).toEqual({ name: 'Bob', portrait: null, side: 'right' })
   })

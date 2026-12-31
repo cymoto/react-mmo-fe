@@ -1,60 +1,38 @@
 /**
- * Checks every unique hero's quest as written (see questTypes.ts), so a typo in the story
- * data shows up here instead of in the game: a scene id that leads nowhere, an unknown
- * speaker or enemy kind, an empty scene, or a scene the story can never reach.
+ * Runs the quest data check (questCheck.ts) over every real quest file in data/, so a typo in the
+ * story shows up here, by `npm test`, instead of in the game. Each mistake is one line naming the
+ * quest and the scene, like:
+ *   Quest "noelani-1", scene "climb": it leads to "fihgt", which isn’t one of the quest’s scenes.
+ *
+ * The test lists the real files for what may be named: event pictures in public/art/events/,
+ * and pictures under public/ (a cast member's portrait).
  */
 import { describe, expect, it } from 'vitest'
+import { UNIQUE_HERO_IDS } from '../../../config/uniqueHeroes'
 import { isEnemyKind } from '../../../config/enemies'
-import { nextScenesOf } from '../questScenes'
+import { bookProblems, type KnownNames } from '../questCheck'
 import { UNIQUE_QUESTS } from '../questBook'
-import type { UniqueQuest } from '../questTypes'
 
-/** Every scene id reachable from the quest's start. */
-const reachableScenes = (quest: UniqueQuest): Set<string> => {
-  const seen = new Set<string>()
-  const toVisit = [quest.start]
-  while (toVisit.length > 0) {
-    const id = toVisit.pop()!
-    if (seen.has(id) || !quest.scenes[id]) continue
-    seen.add(id)
-    for (const next of nextScenesOf(quest.scenes[id])) if (next !== null) toVisit.push(next)
-  }
-  return seen
+/**
+ * Every picture under public/ as a site path, like "/art/events/rockslide.png".
+ * import.meta.glob is a Vite feature that lists files matching a pattern; only the names are used.
+ */
+const PICTURES = new Set(Object.keys(import.meta.glob('../../../../public/**/*.{png,svg}')).map((path) => path.replace('../../../../public', '')))
+
+const KNOWN: KnownNames = {
+  heroIds: UNIQUE_HERO_IDS,
+  isEnemyKind,
+  hasEventImage: (name) => PICTURES.has(`/art/events/${name}.png`),
+  hasPublicFile: (path) => PICTURES.has(path),
 }
 
-describe.each(Object.values(UNIQUE_QUESTS))('the quest $id', (quest) => {
-  it('starts at a scene it has', () => {
-    expect(quest.scenes[quest.start]).toBeDefined()
+describe('every unique hero’s quest data', () => {
+  it('has no mistakes (each line below names the quest and scene to fix)', () => {
+    // toEqual([]) prints every problem's message if there are any.
+    expect(bookProblems(UNIQUE_QUESTS, KNOWN)).toEqual([])
   })
 
-  it('only leads to scenes it has (or to the end)', () => {
-    for (const scene of Object.values(quest.scenes)) {
-      for (const next of nextScenesOf(scene)) if (next !== null) expect(Object.keys(quest.scenes)).toContain(next)
-    }
-  })
-
-  it('can reach every scene, and some way through it ends the quest', () => {
-    const reachable = reachableScenes(quest)
-    expect([...reachable].sort()).toEqual(Object.keys(quest.scenes).sort())
-    expect(Object.values(quest.scenes).some((scene) => nextScenesOf(scene).includes(null))).toBe(true)
-  })
-
-  it('has lines from the narrator, you or its cast only, and no empty scenes', () => {
-    for (const scene of Object.values(quest.scenes)) {
-      if (scene.kind === 'dialogue') {
-        expect(scene.lines.length).toBeGreaterThan(0)
-        for (const line of scene.lines) expect(['narrator', 'you', ...Object.keys(quest.cast)]).toContain(line.speaker)
-      }
-      if (scene.kind === 'event') expect(scene.text.length).toBeGreaterThan(0)
-      if (scene.kind !== 'battle' && scene.choices) for (const choice of scene.choices) expect(choice.label).not.toBe('')
-    }
-  })
-
-  it('fights only known enemy kinds, at least one each battle', () => {
-    for (const scene of Object.values(quest.scenes)) {
-      if (scene.kind !== 'battle') continue
-      expect(scene.enemies.length).toBeGreaterThan(0)
-      for (const enemy of scene.enemies) expect(isEnemyKind(enemy.kind)).toBe(true)
-    }
+  it('has at least one quest file', () => {
+    expect(Object.keys(UNIQUE_QUESTS).length).toBeGreaterThan(0)
   })
 })

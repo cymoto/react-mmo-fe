@@ -12,9 +12,6 @@ import { priced } from './economy'
 import type { Stats } from '../heroes/stats'
 import type { HeroLook } from '../heroes/heroLook'
 
-/** The ids of every unique hero. */
-export type UniqueHeroId = 'noelani'
-
 /** One level of a unique hero's gear: its price to reach this level, and what it gives. */
 export interface UniqueGearLevel {
   /** The price in copper to upgrade to this level (level 1 is free: it's what they start with). */
@@ -47,8 +44,13 @@ export interface DashSkill {
   usesPerTurn: number | null
 }
 
-export interface UniqueHeroConfig {
-  id: UniqueHeroId
+/**
+ * One unique hero as written in UNIQUE_HERO_DATA below. Their id is their key there (like
+ * `noelani`), so it isn't written again inside. Their quests aren't listed here either: each quest
+ * is its own file in src/uniqueHeroes/quests/data/, saying whose quest it is and which step of
+ * their chain (see the README there).
+ */
+export interface UniqueHeroData {
   name: string
   /** Her look, for the art scripts and the info text (n). */
   looks: string
@@ -65,13 +67,18 @@ export interface UniqueHeroConfig {
   dash: DashSkill
   /** Gear levels 1 to 5 (n): rising prices, better attack or defense each level. */
   gearLevels: UniqueGearLevel[]
-  /** The ids of her quests, in order (n: one for now; the chain length is configurable). Defined in src/uniqueHeroes/quests/. */
-  questChain: string[]
 }
 
-export const UNIQUE_HEROES: Record<UniqueHeroId, UniqueHeroConfig> = {
+/**
+ * Every unique hero, by id. A new one is a new entry here (copy Noelani's), plus their pictures
+ * and at least one quest file (see src/uniqueHeroes/quests/README.md). Nothing else needs a change:
+ * the id type, the list of ids, the Quest board and the admin preview all come from this.
+ *
+ * `satisfies` checks each entry has the right shape, while TypeScript still remembers the keys
+ * (so UniqueHeroId below is exactly the ids written here).
+ */
+const UNIQUE_HERO_DATA = {
   noelani: {
-    id: 'noelani',
     name: 'Noelani',
     looks: 'An anime girl with long blue hair, a sleeveless red crop top and baggy white pants, dual wielding pistols (n).',
     // Long blue hair (n); the pale skin is a guess.
@@ -87,9 +94,19 @@ export const UNIQUE_HEROES: Record<UniqueHeroId, UniqueHeroConfig> = {
       { price: priced(45_000), attack: 3, defense: 3 },
       { price: priced(135_000), attack: 4, defense: 4 },
     ],
-    questChain: ['noelani-1'],
   },
+} satisfies Record<string, UniqueHeroData>
+
+/** The ids of every unique hero: the keys of UNIQUE_HERO_DATA, like 'noelani'. */
+export type UniqueHeroId = keyof typeof UNIQUE_HERO_DATA
+
+/** A unique hero with their id, the way the rules and screens use them. */
+export interface UniqueHeroConfig extends UniqueHeroData {
+  id: UniqueHeroId
 }
 
-/** Every unique hero's id, in the order the Quest board and screens show them. */
-export const UNIQUE_HERO_IDS: UniqueHeroId[] = ['noelani']
+/** Every unique hero's id, in the order written above (the order the Quest board and screens show them). */
+export const UNIQUE_HERO_IDS = Object.keys(UNIQUE_HERO_DATA) as UniqueHeroId[]
+
+/** Every unique hero, by id, each with its id filled in from its key. */
+export const UNIQUE_HEROES = Object.fromEntries(UNIQUE_HERO_IDS.map((id) => [id, { ...UNIQUE_HERO_DATA[id], id }])) as Record<UniqueHeroId, UniqueHeroConfig>

@@ -25,7 +25,7 @@ import { newAdventurer, type Adventurer } from '../heroes/adventurers'
 
 /** How far one unique hero has got (GameState.uniqueHeroes). Plain data, so it saves with the game. */
 export interface UniqueHeroProgress {
-  /** How many of their quests (questChain in the config) have been won. */
+  /** How many of their quests (their chain: their quest files in step order, see quests/questBook.ts) have been won. */
   questsDone: number
   /** True once they've joined: they're then on the roster for good. */
   recruited: boolean
