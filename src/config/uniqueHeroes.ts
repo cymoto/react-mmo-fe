@@ -65,6 +65,32 @@ export interface FaeFists {
 }
 
 /**
+ * A unique hero's huge spiked club (Penelope, n 2026-12-31): a slow, heavy melee smash through the
+ * Great Hammer's strike bar game. She can't parry and doesn't counter attack; enemies can parry her.
+ * Every hit heals her a share of the damage that landed (see healShare).
+ */
+export interface SpikedClub {
+  name: string
+  /** Added to her attack stat for a smash (n: +14; the Great Hammer is +12). */
+  attackBonus: number
+  /** The stat her smashes hit with (n: Strength). */
+  attackStat: 'strength'
+  /** The share of the damage that landed (after the enemy's defense) she heals, rounded down, at least 1 on a hit (n: 10%). */
+  healShare: number
+}
+
+/**
+ * The Bodyguard skill (Penelope, n): with an ally on one of the 4 tiles next to her, she takes every
+ * hit meant for them until the start of your next turn. Using it takes her attack that turn (n).
+ * Once a turn, one ally at a time; it ends when either leaves the other's side or falls.
+ */
+export interface BodyguardSkill {
+  name: string
+  /** The colour of the chain drawn between them (n: teal like the game, a CSS colour). */
+  chainColor: string
+}
+
+/**
  * A sprite sheet a unique hero is drawn from in battle only (the battle board and fight cards),
  * instead of her standing sheet (unique/<id>.png, used everywhere else). It's in the same folder,
  * unique/<id>.png with this `id`, and is drawn by scripts/sprites/unique/<id>.mjs at its own frame
@@ -116,6 +142,12 @@ export interface UniqueHeroData {
   talents?: FaeTalentId[]
   /** Her HP is multiplied by this (1 = the usual formula); a setting to lower it later (n). */
   hpTimes?: number
+  /** Her spiked club, if she fights with one (Penelope). */
+  club?: SpikedClub
+  /** Her Bodyguard skill, if she has it (Penelope). */
+  bodyguard?: BodyguardSkill
+  /** Added to her usual move range (Penelope, n: -1 because she's heavy). Left out: 0. */
+  moveBonus?: number
 
   /** Gear levels 1 to 5 (n): rising prices, better attack or defense each level. */
   gearLevels: UniqueGearLevel[]
@@ -170,6 +202,26 @@ const UNIQUE_HERO_DATA = {
       { price: priced(15_000), attack: 4, defense: 2 },
       { price: priced(45_000), attack: 6, defense: 3 },
       { price: priced(135_000), attack: 8, defense: 4 },
+    ],
+  },
+  penelope: {
+    name: 'Penelope',
+    looks: 'A girl with spiky red hair in a black and white maid dress with apron and headband, carrying a huge spiked club about twice her height on her shoulder (n).',
+    look: { gender: 'female', skin: 'pale', hair: 'spiky', hairColor: 'red' },
+    // Tanky (n's "all good" on the plan): Toughness 7, Strength 8, Agility 2, the rest 3.
+    stats: { strength: 8, intelligence: 3, agility: 2, wisdom: 3, faith: 3, toughness: 7 },
+    hpTimes: 1,
+    moveBonus: -1,
+    outfitName: 'Maid outfit',
+    club: { name: 'Spiked club', attackBonus: 14, attackStat: 'strength', healShare: 0.1 },
+    bodyguard: { name: 'Bodyguard', chainColor: '#2dd4bf' },
+    // Noelani's prices, +2 attack and +2 defense each level (n).
+    gearLevels: [
+      { price: 0, attack: 0, defense: 0 },
+      { price: priced(5_000), attack: 2, defense: 2 },
+      { price: priced(15_000), attack: 4, defense: 4 },
+      { price: priced(45_000), attack: 6, defense: 6 },
+      { price: priced(135_000), attack: 8, defense: 8 },
     ],
   },
 } satisfies Record<string, UniqueHeroData>
