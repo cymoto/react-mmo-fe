@@ -8,6 +8,7 @@ import { nextFightSummary } from '../../quests/story/consequences/nextFightSumma
 import { heroMaxHp } from '../../gear/gear'
 import { eventArt } from '../art/art'
 import { BattleView } from '../battle/BattleView'
+import { questGiveUpWarning } from '../battle/giveUpWords'
 import { capitalize } from '../shared/text/capitalize'
 import { HeroPortrait } from '../shared/HeroPortrait'
 import { PlayerHeroTag } from '../shared/PlayerHeroTag'
@@ -65,7 +66,7 @@ const BattleStop = ({ quest, game }: { quest: ActiveQuest; game: Game }) => {
     // data-testid is a name for the smoke tests (see smoke/README.md), like the others in this file.
     <article className="story-card" data-testid="quest-battle">
       <h3>{battleTitle(quest)}</h3>
-      <BattleView game={game} owner={{ kind: 'quest', id: quest.id }} battle={quest.battle!} />
+      <BattleView game={game} owner={{ kind: 'quest', id: quest.id }} battle={quest.battle!} giveUpWarning={questGiveUpWarning(quest)} />
       {quest.outcome !== null && <Outcome quest={quest} game={game} />}
     </article>
   )

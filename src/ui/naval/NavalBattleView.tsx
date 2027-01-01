@@ -1,6 +1,6 @@
 /**
  * The sea battle screen: the board (with the action popup beside the picked ship), and under
- * it the picked ship's panel (its bars), End turn and the log.
+ * it the picked ship's panel (its bars), End turn and Give up (see battle/panels/GiveUpButton.tsx), and the log.
  *
  * How to play (like the land battle): click one of your ships (teal flag), or Tab to it. The
  * tiles it can sail to with its moves left light up, and a gold arrow follows the mouse (or the
@@ -34,7 +34,7 @@
 import type { ReactNode } from 'react'
 import type { Battle } from '../../battle/battleState'
 import type { NavalCommand } from '../../naval/commands'
-import { findShip, type NavalBattle } from '../../naval/navalBattle'
+import { findShip, shipsOf, type NavalBattle } from '../../naval/navalBattle'
 import { EventPlayback } from './playback/EventPlayback'
 import { ErrorBoundary } from '../shared/ErrorBoundary'
 import { NavalActionPopup } from './board/NavalActionPopup'
@@ -44,6 +44,7 @@ import { usePlaybackBeats } from './playback/useNavalClock'
 import { SeaBoard } from './board/SeaBoard'
 import { SeaCursorOutline } from './board/SeaCursorOutline'
 import { ShipPanel } from './ShipPanel'
+import { GiveUpButton } from '../battle/panels/GiveUpButton'
 import { useKnockedOutWalls } from './board/useKnockedOutWalls'
 import { useNavalControls, type NavalControls } from './useNavalControls'
 import { useNavalKeys } from './useNavalKeys'
@@ -54,9 +55,11 @@ interface NavalBattleViewProps {
   send: (command: NavalCommand) => NavalBattle | null
   /** Draws the fight on deck while a ship is being boarded (the grid battle screen, sending to the right battle). */
   deckView: (deck: Battle) => ReactNode
+  /** What Give up's "are you sure?" card says losing this battle costs (see battle/giveUpWords.ts). */
+  giveUpWarning: string
 }
 
-export const NavalBattleView = ({ battle, send, deckView }: NavalBattleViewProps) => {
+export const NavalBattleView = ({ battle, send, deckView, giveUpWarning }: NavalBattleViewProps) => {
   // What's picked, aimed and playing, and what each click does (see useNavalControls.ts).
   const controls = useNavalControls(battle, send)
   const playing = controls.playing
@@ -76,7 +79,7 @@ export const NavalBattleView = ({ battle, send, deckView }: NavalBattleViewProps
       <p className="naval-turn" data-testid="naval-turn" data-turn={battle.turn}>
         Turn {battle.turn}
         {battle.result === 'won' && <strong> — Victory! Every enemy ship is sunk or taken.</strong>}
-        {battle.result === 'lost' && <strong> — Defeat. Your fleet is gone.</strong>}
+        {battle.result === 'lost' && <strong> — {defeatWords(battle)}</strong>}
       </p>
       <div className="naval-field" data-testid="naval-field" data-busy={controls.busy}>
         <SeaBoard
@@ -100,24 +103,32 @@ export const NavalBattleView = ({ battle, send, deckView }: NavalBattleViewProps
           <SeaCursorOutline tile={controls.outline} cols={battle.sea.cols} rows={battle.sea.rows} />
           {controls.menu && <NavalActionPopup menu={controls.menu} cols={battle.sea.cols} rows={battle.sea.rows} onHover={controls.hoverLine} onPick={controls.pickLine} />}
         </SeaBoard>
-        <BottomBar controls={controls} shown={shown} />
+        <BottomBar controls={controls} shown={shown} giveUpWarning={giveUpWarning} />
       </div>
       <NavalLog lines={battle.log} />
     </div>
   )
 }
 
-/** Under the sea: the picked (or clicked) ship's panel (its bars as the playback has shown them), and End turn at the right. */
-const BottomBar = ({ controls, shown }: { controls: NavalControls; shown: NavalBattle }) => {
+/** Under the sea: the picked (or clicked) ship's panel (its bars as the playback has shown them), and End turn and Give up at the right. */
+const BottomBar = ({ controls, shown, giveUpWarning }: { controls: NavalControls; shown: NavalBattle; giveUpWarning: string }) => {
   const selected = controls.selected && (findShip(shown, controls.selected.id) ?? controls.selected)
   return (
     <div className="naval-bottom">
       {selected ? <ShipPanel ship={selected} options={controls.options} /> : <span />}
-      <button type="button" className="buy-button" data-testid="naval-end-turn" disabled={controls.busy} onClick={controls.endTurn}>
-        End turn
-      </button>
+      <div className="naval-turn-buttons">
+        <button type="button" className="buy-button" data-testid="naval-end-turn" disabled={controls.busy} onClick={controls.endTurn}>
+          End turn
+        </button>
+        <GiveUpButton warning={giveUpWarning} disabled={controls.busy} onGiveUp={controls.giveUp} />
+      </div>
     </div>
   )
+}
+
+/** How a lost battle is put at the top: the fleet gone, or (with ships still afloat) given up. */
+const defeatWords = (battle: NavalBattle): string => {
+  return shipsOf(battle, 'player').length > 0 ? 'Defeat. You gave up the fight.' : 'Defeat. Your fleet is gone.'
 }
 
 /** The fight on deck: who boarded whom, the grid battle, and the sea battle's log under it. */

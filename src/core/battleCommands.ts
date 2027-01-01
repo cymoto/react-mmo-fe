@@ -13,6 +13,7 @@
  */
 import { answerParry, attackUnit, cancelMove, castSpell, castSpellAt, dashTo, endTurn, moveUnit, shootPistolAt, waitUnit } from '../battle/turns/playerTurn'
 import type { Battle } from '../battle/battleState'
+import { giveUpBattle } from '../battle/turns/giveUp'
 import { useItem } from '../items/battleItems'
 import { isFaeTalentId, useFaeTalent } from '../uniqueHeroes/combat/talents/useFaeTalent'
 import { bodyguardAlly } from '../uniqueHeroes/combat/bodyguard'
@@ -26,7 +27,7 @@ export type BattleCommand = (battle: Battle, dice: SeededDice) => Battle
  * The types of the actions that are commands in a grid battle. applyAction sends
  * every one of them to battleCommandOf, so a new battle command needs its type here too.
  */
-export const BATTLE_ACTION_TYPES = ['moveUnit', 'cancelMove', 'attackUnit', 'shootPistol', 'dash', 'useFaeTalent', 'bodyguard', 'castSpell', 'castSpellAt', 'waitUnit', 'endTurn', 'answerParry', 'useItem'] as const
+export const BATTLE_ACTION_TYPES = ['moveUnit', 'cancelMove', 'attackUnit', 'shootPistol', 'dash', 'useFaeTalent', 'bodyguard', 'castSpell', 'castSpellAt', 'waitUnit', 'endTurn', 'giveUpBattle', 'answerParry', 'useItem'] as const
 
 /** The actions that are commands in a grid battle. */
 export type BattleAction = Extract<Action, { type: (typeof BATTLE_ACTION_TYPES)[number] }>
@@ -66,6 +67,9 @@ export const battleCommandOf = (action: Action): BattleCommand | null => {
       return (battle, dice) => waitUnit(battle, action.unit, dice)
     case 'endTurn':
       return (battle, dice) => endTurn(battle, dice)
+    case 'giveUpBattle':
+      // The battle is lost; whoever keeps it ends it with its usual loss rules (see battle/turns/giveUp.ts).
+      return (battle) => giveUpBattle(battle)
     case 'answerParry':
       // The keys come from outside the rules (the screen now, the network later), so anything but a list counts as no keys.
       return (battle, dice) => answerParry(battle, Array.isArray(action.keys) ? action.keys : [], dice)

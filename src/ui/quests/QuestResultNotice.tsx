@@ -35,6 +35,7 @@ const ResultText = ({ result }: { result: QuestResult }) => {
   if (isFailedExpedition(result)) return <FailedExpeditionText result={result} />
   if (result.fallenHero) return <>{result.fallenHero} fell on {result.name}, so the quest failed. The party came home with nothing.</>
   if (result.aidLost) return <>{result.name}: the aid was lost on the way, so the quest failed. The party came home with nothing.</>
+  if (result.gaveUp) return <>You gave up on {result.name}, so the quest failed. The party came home with nothing.</>
   return <>Everyone fell on {result.name}. The party came home with nothing.</>
 }
 

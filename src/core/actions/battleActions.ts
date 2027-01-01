@@ -134,6 +134,15 @@ export interface EndTurnAction extends BattleTarget {
   player: string
 }
 
+/**
+ * Battle: give up, so the battle is lost just as if the party had been beaten (see
+ * battle/turns/giveUp.ts). Only on your own turn; the battle's own loss rules do the rest.
+ */
+export interface GiveUpBattleAction extends BattleTarget {
+  type: 'giveUpBattle'
+  player: string
+}
+
 /** Battle: the answer to the parry arrow game, as the arrows pressed in order (like ["up", "left"]). */
 export interface AnswerParryAction extends BattleTarget {
   type: 'answerParry'

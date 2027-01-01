@@ -81,6 +81,8 @@ export interface NavalControls {
   /** A line of the popup was clicked (or Enter was pressed on it). */
   pickLine: (index: number) => void
   endTurn: () => void
+  /** Give up the battle: it's lost, as if the fleet had been beaten (see naval/giveUp.ts). The screen asks first (GiveUpButton.tsx). */
+  giveUp: () => void
   /** The event showing has finished playing: go on to the next. */
   nextEvent: () => void
   /** What the keys do (useNavalKeys.ts calls these). */
@@ -184,6 +186,11 @@ export const useNavalControls = (battle: NavalBattle, send: (command: NavalComma
     run({ kind: 'endTurn' }, idleMode)
   }
 
+  const giveUp = () => {
+    setMode(idleMode())
+    run({ kind: 'giveUp' }, idleMode)
+  }
+
   // After each draw: once the last playback is over and every ship of yours is done, end the turn.
   // (No list of things to watch, so it checks after every draw; the check is cheap until then.)
   useEffect(() => {
@@ -213,6 +220,7 @@ export const useNavalControls = (battle: NavalBattle, send: (command: NavalComma
     },
     pickLine,
     endTurn,
+    giveUp,
     nextEvent,
     keys,
   }

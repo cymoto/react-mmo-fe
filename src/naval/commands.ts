@@ -17,6 +17,7 @@ import { findShip, type NavalBattle } from './navalBattle'
 import { fireRifles } from './rifles'
 import type { Broadside } from './ships'
 import { endPlayerTurn, finishShip } from './turns'
+import { giveUpAtSea } from './giveUp'
 import { undoSail, withoutSailRecords, withSailRecorded } from './undoSail'
 
 export type NavalCommand =
@@ -29,6 +30,8 @@ export type NavalCommand =
   /** The player is done with this ship for the turn, even if it has moves or guns left. */
   | { kind: 'finishShip'; shipId: string }
   | { kind: 'endTurn' }
+  /** Give up: the battle is lost, just as if the fleet had been beaten (see giveUp.ts). */
+  | { kind: 'giveUp' }
 
 /**
  * Carries out one of the player's commands, with the battle's own seeded dice.
@@ -72,5 +75,7 @@ const carryOut = (battle: NavalBattle, command: NavalCommand, dice: SeededDice):
       return finishShip(battle, command.shipId)
     case 'endTurn':
       return endPlayerTurn(battle, dice)
+    case 'giveUp':
+      return giveUpAtSea(battle)
   }
 }
