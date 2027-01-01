@@ -452,6 +452,8 @@ Expeditions (the **Expeditions** tab, `src/quests/expeditions/`) are trips out f
 
 `expeditionFor` on any of them (or on a usual event with no villain) makes it three times likelier on a trip for those resources (`forResourceBoost`). The effects `battle`, `haul`, `scout` and `sneak` and the conditions `scouted` and `siteIs` only work in expedition events (`npm test` reports them anywhere else); `scout`, `sneak`, `{ "battle": "site" }`, `scouted` and `siteIs` need a `site`.
 
+The sites so far: a cave, an old mine, a ruined tower, a flooded crypt, an abandoned camp, a watched pass, a wreck on the rocks (`shipwreck`, scouted with a Wisdom roll: reading the tide lines) and a web-choked hollow (`web_hollow`, often full of giant spiders). The haul events: one or more for each resource, like `haul_crystal_grotto` and `lightning_ridge` for crystals.
+
 A cave to copy: scout ahead (an Agility roll: on a fail the party is spotted and fights an ambush), or go in; once scouted, go in ready (the enemies lose their first turn) or sneak past (another Agility roll, for half the site's bonus). Four choices is the most an event can have, which is why "Go in" and "Scout ahead" hide once the site is scouted.
 
 ```json
@@ -550,4 +552,4 @@ The checks live in `src/quests/story/`: `shapeCheck.ts` (field types, empty text
 - A class target like `"to": "cleric"` became `"to": "best_FAI"`, and text that named a class ("The Cleric kneels") became `{best_FAI} kneels`.
 - In single player you choose for the whole party, so `voters` and `{voters}` mean the whole party, every vote condition counts everyone as voting for the choice, and `outvoted` never runs. It stays in the files for multiplayer.
 - The quest names moved to `src/quests/kinds/data/bossQuests.json`.
-- Added here: the follow-up events, the `helped_travellers` tag, and the events for the new bosses (which reuse older pictures for now: the heralds use the skeleton herald's picture, for example).
+- Added here: the follow-up events, the `helped_travellers` tag, ten road and expedition events (`wild_honey`, `swollen_ford`, `mapmaker`, `roadside_dice`, `fever_camp`, `bone_fishers`, `procession`, `shipwreck`, `web_hollow`, `lightning_ridge`, each with a picture of its own), and the events for the new bosses (which reuse older pictures for now: the heralds use the skeleton herald's picture, for example).

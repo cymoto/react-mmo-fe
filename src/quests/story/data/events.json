@@ -7595,6 +7595,927 @@
           ]
         }
       ]
+    },
+    {
+      "id": "wild_honey",
+      "title": "Wild honey",
+      "image": "wild_honey",
+      "kind": "discovery",
+      "tags": [
+        "beast",
+        "treasure"
+      ],
+      "needs": [
+        "trees"
+      ],
+      "expeditionFor": [
+        "food"
+      ],
+      "text": "An old oak beside {path} hums like a kettle. Bees pour in and out of a hollow in its trunk, and honey runs down the bark in golden streaks.",
+      "setup": "The comb inside must be as big as a shield.",
+      "aftermath": "",
+      "choices": [
+        {
+          "label": "Smoke the hive",
+          "tags": [
+            "nature",
+            "cautious"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "stat": "WIS",
+                "atLeast": 5,
+                "who": "party"
+              },
+              "then": [
+                "{best_WIS} packs damp moss into a smoking bundle, and the bees drift off, drowsy. The honey is thick and sweet.",
+                {
+                  "gainSupplies": "food",
+                  "amount": 4
+                },
+                {
+                  "heal": 10,
+                  "to": "party"
+                }
+              ],
+              "else": [
+                "The smoke only makes them angry. The whole swarm comes out at once.",
+                {
+                  "hurt": 5,
+                  "to": "party"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Reach in fast",
+          "tags": [
+            "bold"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "stat": "AGI",
+                "atLeast": 6,
+                "who": "party"
+              },
+              "then": [
+                "{best_AGI} darts in and out with a dripping slab of comb before the bees know what happened.",
+                {
+                  "gainSupplies": "food",
+                  "amount": 4
+                }
+              ],
+              "else": [
+                "The bees know exactly what happened.",
+                {
+                  "hurt": 8,
+                  "to": "random"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "swollen_ford",
+      "title": "The swollen ford",
+      "image": "swollen_ford",
+      "kind": "obstacle",
+      "tags": [
+        "weather"
+      ],
+      "needs": [
+        "crossing"
+      ],
+      "text": "Last night's rain has turned the ford {spot} into a brown torrent. Branches and whole bushes tumble past.",
+      "setup": "The marker stones are already under water.",
+      "aftermath": "",
+      "choices": [
+        {
+          "label": "Wade across",
+          "tags": [
+            "bold"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "stat": "STR",
+                "atLeast": 6,
+                "who": "party"
+              },
+              "then": [
+                "{best_STR} plants their feet against the current and hauls everyone across, one by one.",
+                {
+                  "buffNextBattle": "DEF",
+                  "add": 1,
+                  "to": "strongest"
+                }
+              ],
+              "else": [
+                "The river knocks someone flat and takes a pack of food with it.",
+                {
+                  "loseSupplies": "food",
+                  "amount": 3
+                },
+                {
+                  "hurt": 5,
+                  "to": "random"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "String a rope",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "stat": "AGI",
+                "atLeast": 5,
+                "who": "party"
+              },
+              "then": [
+                "{best_AGI} swims a rope over and ties it off. You cross hand over hand, dry as you can be."
+              ],
+              "else": [
+                "The rope slips halfway over. You make it, but the packs go under.",
+                {
+                  "loseSupplies": "arrows",
+                  "amount": 5
+                },
+                {
+                  "loseSupplies": "gunpowder",
+                  "amount": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Walk upstream to the shallows",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "It takes most of the day to find the shallows, and you eat more than you meant to on the way.",
+            {
+              "loseSupplies": "food",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mapmaker",
+      "title": "The lost mapmaker",
+      "image": "mapmaker",
+      "kind": "discovery",
+      "tags": [
+        "person",
+        "needs_help"
+      ],
+      "needs": [
+        "wild"
+      ],
+      "text": "A thin woman with ink-stained fingers sits {spot}, hugging a satchel of charts. She has been lost for a week, she says, which is embarrassing for a mapmaker.",
+      "setup": "Her charts are beautiful. Her boots are worn through.",
+      "aftermath": "",
+      "choices": [
+        {
+          "label": "Share your food",
+          "tags": [
+            "mercy"
+          ],
+          "chosen": [
+            "She eats like a wolf, then shows {best_WIS} how she reads the land: the moss, the stars, the way water runs.",
+            {
+              "loseSupplies": "food",
+              "amount": 3
+            },
+            {
+              "addTag": "helped_travellers"
+            },
+            {
+              "stat": "WIS",
+              "add": 1,
+              "to": "best_WIS"
+            }
+          ]
+        },
+        {
+          "label": "Buy a copy of her map",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "She sells you a copy for a seat by your fire. Every gully and goat track ahead is on it.",
+            {
+              "buffNextBattle": "AGI",
+              "add": 1,
+              "to": "party"
+            }
+          ]
+        },
+        {
+          "label": "Point her to the road",
+          "tags": [
+            "leave"
+          ],
+          "chosen": [
+            "You point her toward {place}. She thanks you and walks off the wrong way."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roadside_dice",
+      "title": "Dice by the roadside",
+      "image": "roadside_dice",
+      "kind": "discovery",
+      "tags": [
+        "person",
+        "treasure"
+      ],
+      "needs": [
+        "travelled"
+      ],
+      "text": "Three grinning card sharps have set up a barrel for a table {spot}. \"A friendly game?\" one asks, rattling the dice.",
+      "setup": "None of them has a single callus on their hands.",
+      "aftermath": "",
+      "choices": [
+        {
+          "label": "Stake your arrows",
+          "tags": [
+            "greed",
+            "bold"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "chance": 0.5
+              },
+              "then": [
+                "Sixes! The sharps pay up with bad grace.",
+                {
+                  "gainSupplies": "arrows",
+                  "amount": 10
+                }
+              ],
+              "else": [
+                "Ones. The sharps sweep up your arrows with a wink.",
+                {
+                  "loseSupplies": "arrows",
+                  "amount": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Read their tells",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "stat": "WIS",
+                "atLeast": 6,
+                "who": "party"
+              },
+              "then": [
+                "{best_WIS} watches their eyes, not the dice, and wins hand after hand.",
+                {
+                  "gainSupplies": "gunpowder",
+                  "amount": 3
+                },
+                {
+                  "copper": 150
+                }
+              ],
+              "else": [
+                "Whatever {best_WIS} thought they saw, it was wrong.",
+                {
+                  "loseSupplies": "gunpowder",
+                  "amount": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Catch the loaded dice",
+          "tags": [
+            "honor"
+          ],
+          "requires": {
+            "stat": "INT",
+            "atLeast": 6
+          },
+          "chosen": [
+            "{best_INT} snatches the dice and drops them in a cup of water. Both float six up. The sharps pay you to keep quiet.",
+            {
+              "copper": 150
+            },
+            {
+              "gainSupplies": "food",
+              "amount": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fever_camp",
+      "title": "The fever camp",
+      "image": "fever_camp",
+      "kind": "discovery",
+      "tags": [
+        "person",
+        "needs_help"
+      ],
+      "needs": [
+        "travelled"
+      ],
+      "expeditionFor": [
+        "medicine"
+      ],
+      "text": "A ring of patched tents stands {spot}. Travellers lie coughing under blankets, and a child waves a rag at you for help.",
+      "setup": "The fever has been here a while. Nobody in the camp is well enough to fetch water.",
+      "aftermath": "",
+      "choices": [
+        {
+          "label": "Give them medicine",
+          "tags": [
+            "mercy"
+          ],
+          "chosen": [
+            "You hand out what you carry. By evening the coughing is quieter, and the travellers pray for you by name.",
+            {
+              "loseSupplies": "medicine",
+              "amount": 3
+            },
+            {
+              "gainSupplies": "reverence",
+              "amount": 3
+            },
+            {
+              "addTag": "helped_travellers"
+            }
+          ]
+        },
+        {
+          "label": "Tend them with herbs",
+          "tags": [
+            "nature",
+            "mercy"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "stat": "WIS",
+                "atLeast": 5,
+                "who": "party"
+              },
+              "then": [
+                "{best_WIS} brews willow bark and feverfew, and the worst of the fevers break by morning.",
+                {
+                  "addTag": "helped_travellers"
+                }
+              ],
+              "else": [
+                "The herbs help a little, but {best_WIS} leaves with a cough of their own.",
+                {
+                  "hurt": 5,
+                  "to": "random"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Keep your distance",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "You leave water by the path and give the camp a wide berth."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bone_fishers",
+      "title": "Bone fishers",
+      "image": "bone_fishers",
+      "kind": "obstacle",
+      "tags": [
+        "undead"
+      ],
+      "family": "skeletons",
+      "needs": [
+        "water"
+      ],
+      "text": "A boat crewed by skeletons drifts {spot}. They are hauling nets out of the water, and the nets are full of the drowned, bound for {villain}.",
+      "setup": "Every drowned body they pull up twitches.",
+      "aftermath": "",
+      "choices": [
+        {
+          "label": "Cut the nets",
+          "tags": [
+            "brave"
+          ],
+          "chosen": [
+            "You wade out and slash the nets. The drowned sink back to rest, and {villain} loses a harvest, but two of the fishers climb ashore after you.",
+            {
+              "spawn": "skeleton",
+              "count": 2
+            },
+            {
+              "boss": -10
+            }
+          ]
+        },
+        {
+          "label": "Hole their boat from the bank",
+          "tags": [
+            "bold"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "stat": "AGI",
+                "atLeast": 6,
+                "who": "party"
+              },
+              "then": [
+                "{best_AGI}'s shot cracks the hull below the waterline. The boat goes down, and its crew with it.",
+                {
+                  "remove": "skeleton",
+                  "count": 2
+                }
+              ],
+              "else": [
+                "The shot thuds into the gunwale. A skeleton archer stands up in the boat and marks your faces.",
+                {
+                  "spawn": "skeleton_archer",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Let them pass",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "You crouch in the reeds until the boat is gone. Whatever they caught will be waiting for you.",
+            {
+              "enemyHp": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "procession",
+      "title": "The mourning procession",
+      "image": "procession",
+      "kind": "obstacle",
+      "tags": [
+        "undead",
+        "lich"
+      ],
+      "family": "thralls",
+      "needs": [
+        "travelled"
+      ],
+      "text": "A funeral line comes along {path}: mourners in grey, and the dead on their biers. As the line passes, the dead sit up, one by one, and turn their heads toward you.",
+      "setup": "The mourners haven't noticed. They keep on singing.",
+      "aftermath": "",
+      "choices": [
+        {
+          "label": "Lay them to rest",
+          "tags": [
+            "holy",
+            "mercy"
+          ],
+          "requires": {
+            "stat": "FAI",
+            "atLeast": 6
+          },
+          "chosen": [
+            "{best_FAI} walks beside the biers saying the old words, and the dead lie down again, for good this time.",
+            {
+              "remove": "thrall",
+              "count": 2
+            },
+            {
+              "stat": "FAI",
+              "add": 1,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Burn the biers",
+          "tags": [
+            "bold"
+          ],
+          "chosen": [
+            "The biers go up like kindling. The mourners scream, the heat scorches everyone, and one of the dead walks out of the fire after you. Still, {villain} won't raise the rest.",
+            {
+              "spawn": "thrall",
+              "count": 1
+            },
+            {
+              "boss": -10
+            },
+            {
+              "hurt": 5,
+              "to": "party"
+            }
+          ]
+        },
+        {
+          "label": "Walk on",
+          "tags": [
+            "leave"
+          ],
+          "chosen": [
+            "You step off the road and let the line go by. Behind you, the dead climb down from their biers.",
+            {
+              "enemyAttack": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shipwreck",
+      "title": "A wreck on the rocks",
+      "image": "shipwreck",
+      "kind": "discovery",
+      "tags": [
+        "treasure"
+      ],
+      "needs": [
+        "sea"
+      ],
+      "expeditionFor": [
+        "copper",
+        "gunpowder"
+      ],
+      "text": "A merchant ship lies broken on the rocks {spot}, her hull split open. Barrels and crates still sit in the hold, and the tide is going out.",
+      "site": [
+        {
+          "inside": "ghosts",
+          "weight": 2
+        },
+        {
+          "inside": "bandits",
+          "weight": 1
+        },
+        {
+          "inside": "empty",
+          "weight": 1
+        }
+      ],
+      "choices": [
+        {
+          "label": "Scout ahead",
+          "tags": [
+            "scout",
+            "cautious"
+          ],
+          "requires": {
+            "scouted": false
+          },
+          "chosen": [
+            {
+              "if": {
+                "stat": "WIS",
+                "atLeast": 5,
+                "who": "party"
+              },
+              "then": [
+                "{best_WIS} reads the tide lines on the rocks and picks a dry way out to the wreck.",
+                {
+                  "scout": true
+                }
+              ],
+              "else": [
+                {
+                  "if": {
+                    "siteIs": "bandits"
+                  },
+                  "then": [
+                    "You misread the tide and wade out in plain sight. Wreckers jump up from behind the rocks."
+                  ],
+                  "else": [
+                    "You misread the tide and wade out in plain sight. Something in the hold sees you coming."
+                  ]
+                },
+                {
+                  "battle": "site",
+                  "ambush": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Go in",
+          "tags": [
+            "bold"
+          ],
+          "requires": {
+            "scouted": false
+          },
+          "chosen": [
+            "You clamber out over the rocks and into the hold.",
+            {
+              "battle": "site"
+            }
+          ]
+        },
+        {
+          "label": "Go in ready",
+          "tags": [
+            "brave"
+          ],
+          "requires": {
+            "scouted": true
+          },
+          "chosen": [
+            "You climb into the hold from the side nobody watches.",
+            {
+              "battle": "site",
+              "ready": true
+            }
+          ]
+        },
+        {
+          "label": "Sneak past",
+          "tags": [
+            "sneaky"
+          ],
+          "requires": {
+            "scouted": true
+          },
+          "chosen": [
+            {
+              "if": {
+                "stat": "AGI",
+                "atLeast": 5,
+                "who": "party"
+              },
+              "then": [
+                "You creep through the hold and roll out what barrels you can.",
+                {
+                  "sneak": true
+                }
+              ],
+              "else": [
+                "A plank gives way with a crack that echoes through the hull.",
+                {
+                  "battle": "site",
+                  "ambush": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web_hollow",
+      "title": "A web-choked hollow",
+      "image": "web_hollow",
+      "kind": "discovery",
+      "tags": [
+        "beast",
+        "treasure"
+      ],
+      "needs": [
+        "trees"
+      ],
+      "expeditionFor": [
+        "arrows",
+        "medicine"
+      ],
+      "text": "The trees {spot} lean together over a hollow, and everything in it is wrapped in grey web: the bushes, a cart, and something that might once have been a deer.",
+      "site": [
+        {
+          "inside": "spiders",
+          "weight": 2
+        },
+        {
+          "inside": "bandits",
+          "weight": 1
+        },
+        {
+          "inside": "empty",
+          "weight": 1
+        }
+      ],
+      "choices": [
+        {
+          "label": "Scout ahead",
+          "tags": [
+            "scout",
+            "cautious"
+          ],
+          "requires": {
+            "scouted": false
+          },
+          "chosen": [
+            {
+              "if": {
+                "stat": "AGI",
+                "atLeast": 5,
+                "who": "party"
+              },
+              "then": [
+                "{best_AGI} slips between the strands without touching one and looks down into the hollow.",
+                {
+                  "scout": true
+                }
+              ],
+              "else": [
+                "{best_AGI} brushes a strand, and the whole web shivers.",
+                {
+                  "battle": "site",
+                  "ambush": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Go in",
+          "tags": [
+            "bold"
+          ],
+          "requires": {
+            "scouted": false
+          },
+          "chosen": [
+            "You hack a way in through the web.",
+            {
+              "battle": "site"
+            }
+          ]
+        },
+        {
+          "label": "Go in ready",
+          "tags": [
+            "brave"
+          ],
+          "requires": {
+            "scouted": true
+          },
+          "chosen": [
+            "You burn a path through the web and go in ready.",
+            {
+              "battle": "site",
+              "ready": true
+            }
+          ]
+        },
+        {
+          "label": "Sneak past",
+          "tags": [
+            "sneaky"
+          ],
+          "requires": {
+            "scouted": true
+          },
+          "chosen": [
+            {
+              "if": {
+                "stat": "AGI",
+                "atLeast": 5,
+                "who": "party"
+              },
+              "then": [
+                "You pick your way through the web and cut loose what you came for.",
+                {
+                  "sneak": true
+                }
+              ],
+              "else": [
+                "The web grabs a sleeve and won't let go. You're stuck fast, and something is coming.",
+                {
+                  "battle": "site",
+                  "ambush": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lightning_ridge",
+      "title": "The lightning-glass ridge",
+      "image": "lightning_ridge",
+      "kind": "discovery",
+      "tags": [
+        "weather",
+        "magic",
+        "treasure"
+      ],
+      "haulFor": "crystals",
+      "text": "Storms break over this ridge every night. Where the lightning strikes, the rock has melted into glass, and crystals are fused into it, still crackling.",
+      "choices": [
+        {
+          "label": "Chip them out carefully",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "stat": "INT",
+                "atLeast": 6,
+                "who": "party"
+              },
+              "then": [
+                "{best_INT} works out which crystals are spent and which are still charged, and chips out only the safe ones.",
+                {
+                  "haul": 25
+                }
+              ],
+              "else": [
+                "A crystal discharges under the chisel and throws someone across the ridge.",
+                {
+                  "haul": 10
+                },
+                {
+                  "hurt": 5,
+                  "to": "random"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Wait for the next strike",
+          "tags": [
+            "bold"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "chance": 0.5
+              },
+              "then": [
+                "Lightning splits the ridge and a whole new seam of crystals shines in the crack.",
+                {
+                  "haul": 40
+                }
+              ],
+              "else": [
+                "The lightning lands far too close.",
+                {
+                  "hurt": 8,
+                  "to": "party"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Drive off the nesting drakes",
+          "tags": [
+            "brave"
+          ],
+          "chosen": [
+            "Two poison drakes nest in the warm glass, and they don't want to move.",
+            {
+              "battle": [
+                {
+                  "kind": "poison_drake",
+                  "count": 2
+                }
+              ],
+              "foe": "the poison drakes",
+              "bonus": 30
+            }
+          ]
+        }
+      ]
     }
   ],
   "places": [

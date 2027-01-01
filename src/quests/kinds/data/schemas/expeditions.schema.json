@@ -685,6 +685,84 @@
             }
           }
         },
+        "spiders": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "foe",
+            "hint",
+            "bonusPercent",
+            "enemies"
+          ],
+          "properties": {
+            "foe": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Who the party fights, for the lines after the battle, like \"the fire drakes\"."
+            },
+            "hint": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What a party with Wisdom \"wisdom.hint\" or more notices, before going in."
+            },
+            "bonusPercent": {
+              "type": "number",
+              "minimum": 0,
+              "description": "The haul goes up by this percent for beating what is inside (or, with no enemies, for just going in). Sneaking past gets half."
+            },
+            "enemies": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "An enemy kind from src/config/enemies.ts, like \"wraith\"."
+                  },
+                  "count": {
+                    "description": "How many: a whole number, or [least, most] rolled between them, like [2, 3]. Left out: 1.",
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "A name of its own, like \"Old fire drake\". Left out: the kind’s usual name."
+                  },
+                  "hpPercent": {
+                    "type": "number",
+                    "minimum": -99,
+                    "description": "Its HP goes up or down by this percent, like 60 or -20."
+                  },
+                  "attackPercent": {
+                    "type": "number",
+                    "minimum": -100,
+                    "description": "Its attack goes up or down by this percent."
+                  }
+                }
+              },
+              "description": "Who is inside. [] for nobody."
+            }
+          }
+        },
         "empty": {
           "type": "object",
           "additionalProperties": false,

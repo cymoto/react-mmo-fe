@@ -77,6 +77,6 @@ describe('attribute entries', () => {
   })
 
   it('says how many quest choices check the stat', () => {
-    expect(text('faith')).toMatch(/Quest choices that need it: \d+ \(Faith \d+\)/)
+    expect(text('faith')).toMatch(/Quest choices that need it: \d+ \(Faith \d+( to \d+)?\)/)
   })
 })

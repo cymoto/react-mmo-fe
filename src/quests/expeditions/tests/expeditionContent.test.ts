@@ -1,5 +1,5 @@
 /**
- * The real expedition content in events.json: a haul event for every resource, the six sites,
+ * The real expedition content in events.json: a haul event for every resource, the eight sites,
  * and a whole trip for each resource played with the real library, start to finish.
  */
 import { describe, expect, it } from 'vitest'
@@ -25,7 +25,7 @@ describe('the real expedition events', () => {
     for (const resource of RESOURCE_KINDS) expect(haulStopEvents(STORY, resource).length, resource).toBeGreaterThan(0)
   })
 
-  it('have the six sites', () => {
+  it('have the eight sites', () => {
     expect(STORY.events.filter((event) => event.site).map((event) => event.id)).toEqual([
       'expedition_cave',
       'expedition_old_mine',
@@ -33,6 +33,8 @@ describe('the real expedition events', () => {
       'expedition_flooded_crypt',
       'expedition_abandoned_camp',
       'expedition_watched_pass',
+      'shipwreck',
+      'web_hollow',
     ])
   })
 

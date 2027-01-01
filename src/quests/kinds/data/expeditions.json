@@ -129,6 +129,20 @@
         }
       ]
     },
+    "spiders": {
+      "foe": "the giant spiders",
+      "hint": "Webs thick as sailcloth hang across the way: something big spins in there.",
+      "bonusPercent": 25,
+      "enemies": [
+        {
+          "kind": "giant_spider",
+          "count": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
     "empty": {
       "foe": "nobody",
       "hint": "The dust lies thick and unbroken: nobody seems to have been here for years.",

@@ -164,6 +164,8 @@ An enemy in `insides` is a `kind` from `src/config/enemies.ts` and a `count`: a 
 }
 ```
 
+The insides so far: `dragon` (fire drakes), `ghosts` (wraiths), `bandits`, `spiders` (2 to 3 giant spiders, whose bite poisons) and `empty`.
+
 To add a new kind of site, say goblins: add `"goblins": { ... }` under `insides` like the one above, then name it in a site event's list, like `"site": [{ "inside": "goblins", "weight": 2 }, { "inside": "empty", "weight": 1 }]`. A copy-paste cave is in *Expeditions* in `src/quests/story/data/README.md`.
 
 ## For programmers
