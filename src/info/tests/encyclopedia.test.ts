@@ -9,18 +9,24 @@ const sections = infoSections({ isAdmin: true })
 const entry = (section: string, id: string) => sections.find((s) => s.id === section)!.entries.find((e) => e.id === id)!
 
 describe('infoSections', () => {
-  it('lists attributes, melee weapons, ranged weapons, armor, spells, miracles, garrison troops, ships, enemies, bosses, scouting parties and quest events', () => {
+  it('lists every section in order, the quest events last', () => {
     expect(sections.map((s) => s.title)).toEqual([
       'Attributes',
       'Melee weapons',
       'Ranged weapons',
       'Armor',
+      'Gear tiers and amulets',
       'Spells',
       'Miracles',
+      'Items',
+      'Unique heroes',
       'Garrison troops',
+      'Village buildings',
       'Ships',
       'Enemies',
       'Bosses',
+      'Quests',
+      'Expeditions',
       'Scouting parties',
       'Quest events',
     ])
@@ -100,7 +106,7 @@ describe('infoSections', () => {
   it('explains challenge rating above the enemies, from the config numbers', () => {
     const enemies = infoSections().find((section) => section.id === 'enemies')!
     expect(enemies.intro).toBe(
-      'Enemy stats depend on the quest’s challenge rating (CR). Every quest is CR 1 for now, and the stats below are at CR 1. Each CR above 1 adds 50% of the CR 1 HP, +1 attack, spell power and miracle power (only the kinds it has), and +1 defense and resistance every 2 CR.',
+      'Enemy stats depend on the challenge rating (CR). Usual quests are CR 1; an expedition’s CR comes from its risk, and an aid quest’s grows with its cargo. The stats below are at CR 1. Each CR above 1 adds 50% of the CR 1 HP, +1 attack, spell power and miracle power (only the kinds it has), and +1 defense and resistance every 2 CR.',
     )
     expect(infoSections().find((section) => section.id === 'melee')!.intro).toBeUndefined()
   })

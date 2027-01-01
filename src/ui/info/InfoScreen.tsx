@@ -1,6 +1,8 @@
 /**
- * The Info tab: the attributes, every weapon, armor, spell, miracle, garrison troop, enemy kind,
- * boss and (for admins only) quest event, with its picture and what it does. The text comes from src/info/encyclopedia.ts,
+ * The Info tab: the attributes, every weapon, armor (with gear tiers and amulets), spell, miracle,
+ * item, unique hero, garrison troop, village building, ship, enemy kind and boss, how quests,
+ * expeditions and scouting parties work, and (for admins only) every quest event, with its
+ * picture and what it does. The text comes from src/info/encyclopedia.ts,
  * which reads the config files, so it always matches the game.
  *
  * It has four pages, picked with the tabs at the top: the encyclopedia,

@@ -12,9 +12,9 @@ const text = (): string => scoutingEntries().flatMap((entry) => [entry.name, ...
 const percent = (share: number): string => `${Math.round(share * 100)}%`
 
 describe('scouting entries', () => {
-  it('is a section of the Info tab for everyone, after the bosses', () => {
+  it('is a section of the Info tab for everyone, right after the expeditions', () => {
     const ids = infoSections().map((section) => section.id)
-    expect(ids.indexOf('scouting')).toBe(ids.indexOf('bosses') + 1)
+    expect(ids.indexOf('scouting')).toBe(ids.indexOf('expeditions') + 1)
   })
 
   it('says who can go, how many parties, and how long they’re away', () => {
