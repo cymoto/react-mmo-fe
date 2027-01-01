@@ -88,6 +88,8 @@ export interface QuestResult {
   aidDelivered?: { kingdom: string; cargo: AidCargo } | null
   /** True when an aid quest failed (a battle lost, or the cargo gone), so the result says the aid was lost. Optional; missing reads as false. */
   aidLost?: boolean
+  /** True when the quest failed because you gave up its battle (see battle/turns/giveUp.ts). Optional; missing reads as false. */
+  gaveUp?: boolean
   /** The unique hero who joined you because this quest was won, like "Noelani" (see src/uniqueHeroes/). Optional; missing reads as nobody. */
   recruitedHero?: string | null
   /** For an expedition that came home: the resource and how much of it reached the kingdom (copper as money). Optional; left out on any other quest, null when the trip failed. */

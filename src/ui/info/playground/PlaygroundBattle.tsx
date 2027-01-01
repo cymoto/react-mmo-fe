@@ -9,6 +9,7 @@ import { battleCommandOf } from '../../../core/battleCommands'
 import type { Action } from '../../../core/actions'
 import type { Adventurer } from '../../../heroes/adventurers'
 import { BattleView } from '../../battle/BattleView'
+import { PRACTICE_GIVE_UP } from '../../battle/giveUpWords'
 import type { Game } from '../../useGame'
 import { playgroundResultLine } from './playgroundSetup'
 
@@ -39,7 +40,7 @@ export const PlaygroundBattle = ({ game, heroes, playground, onChange, onPlayAga
   return (
     <article className="story-card">
       <h3>Practice battle</h3>
-      <BattleView game={{ ...game, state, send }} owner={{ kind: 'fight', id: 'playground' }} battle={playground.battle} />
+      <BattleView game={{ ...game, state, send }} owner={{ kind: 'fight', id: 'playground' }} battle={playground.battle} giveUpWarning={PRACTICE_GIVE_UP} />
       {result && (
         <div className="story-outcome" role="status">
           <p>

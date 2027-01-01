@@ -15,7 +15,7 @@ import { returnAllGear } from '../../gear/armory'
 import { findAdventurer, withoutAdventurer } from '../../heroes/adventurers'
 import { returnAllItems } from '../../items/inventory'
 import type { ActiveQuest, QuestResult } from '../../quests/activeQuest'
-import { comeHome } from '../../quests/comingHome'
+import { comeHome, withGaveUp } from '../../quests/comingHome'
 import { returnSupplies } from '../../quests/questSupplies'
 import { progressOf, withProgress } from '../uniqueHeroes'
 import { questChainIds } from './questBook'
@@ -51,7 +51,7 @@ export const loseUniqueQuest = (state: GameState, quest: ActiveQuest): GameState
   const heroId = quest.unique!.heroId
   const restocked = returnSupplies(state, quest.supplies)
   const withoutHero = heroLeaves(restocked, heroId)
-  return { ...withoutHero, activeQuest: null, questResult: failedResult(quest) }
+  return { ...withoutHero, activeQuest: null, questResult: withGaveUp(failedResult(quest), quest) }
 }
 
 /** The hero leaves the roster, giving back any armory gear and items they were handed on the quest. */

@@ -17,6 +17,7 @@ import type { NavalBattle } from '../../../naval/navalBattle'
 import type { NavalFightResult } from '../../../port/raids/navalFights'
 import { CarriedAmounts } from '../../map/HeldAmounts'
 import { BattleView } from '../../battle/BattleView'
+import { DECK_GIVE_UP, navalGiveUpWarning } from '../../battle/giveUpWords'
 import { NavalBattleView } from '../../naval/NavalBattleView'
 import '../../naval/naval.css'
 import type { Game } from '../../useGame'
@@ -44,8 +45,9 @@ export const NavalFightBattle = ({ game, shown, onOpenMap }: { game: Game; shown
           key={fightId}
           battle={battle}
           send={send}
+          giveUpWarning={navalGiveUpWarning(kind)}
           // The fight on deck's commands go to the rules named by the boarding (the naval fight's id), so the game saves them.
-          deckView={(deck) => <BattleView key={`${fightId}-deck`} game={game} owner={{ kind: 'boarding', id: fightId }} battle={deck} />}
+          deckView={(deck) => <BattleView key={`${fightId}-deck`} game={game} owner={{ kind: 'boarding', id: fightId }} battle={deck} giveUpWarning={DECK_GIVE_UP} />}
         />
       )}
       {result && <NavalFightOver game={game} result={result} onOpenMap={onOpenMap} />}

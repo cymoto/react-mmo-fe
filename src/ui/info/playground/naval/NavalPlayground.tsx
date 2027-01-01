@@ -21,6 +21,7 @@ import { runNavalCommand, type NavalCommand } from '../../../../naval/commands'
 import type { NavalBattle } from '../../../../naval/navalBattle'
 import { createNavalBattle, defaultNavalSetup, type NavalSetup } from '../../../../naval/playground'
 import { BattleView } from '../../../battle/BattleView'
+import { PRACTICE_GIVE_UP } from '../../../battle/giveUpWords'
 import { smokeSeed } from '../../../shared/smokeSeed'
 import type { Game } from '../../../useGame'
 import { NavalBattleView } from '../../../naval/NavalBattleView'
@@ -60,13 +61,13 @@ export const NavalPlayground = ({ game }: { game: Game }) => {
     // The update form (current => next) always works on the newest battle, even if two commands come quickly.
     if (command) setBattle((current) => current && runBoardingCommand(current, command))
   }
-  const deckView = (deck: Battle) => <BattleView game={{ ...game, send: sendOnDeck }} owner={{ kind: 'boarding', id: 'playground' }} battle={deck} />
+  const deckView = (deck: Battle) => <BattleView game={{ ...game, send: sendOnDeck }} owner={{ kind: 'boarding', id: 'playground' }} battle={deck} giveUpWarning={PRACTICE_GIVE_UP} />
 
   if (!battle) return <NavalSetupForm setup={setup} onChange={setSetup} onPlay={play} />
   return (
     <article className="story-card">
       <h3>{setup.scenario === 'raid' ? 'Port raid' : 'Naval battle'}</h3>
-      <NavalBattleView key={round} battle={battle} send={send} deckView={deckView} />
+      <NavalBattleView key={round} battle={battle} send={send} deckView={deckView} giveUpWarning={PRACTICE_GIVE_UP} />
       <div className="button-row">
         <button type="button" className="buy-button" onClick={play}>
           Play again

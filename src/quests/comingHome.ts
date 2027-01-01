@@ -9,7 +9,7 @@
  * - a grateful village, if the party helped travellers on the road,
  * - a cleared road, if this was a quest to clear a bandit camp,
  * - the next locked town opened, if the last battle had a boss (see map/townUnlocks.ts).
- * If the quest failed, nothing is paid.
+ * If the quest failed (a fall, or a battle you gave up), nothing is paid.
  * An aid quest's ships go back to port either way; it never counts as a boss win, and a lost
  * battle or lost cargo fails it (see aid/aidHome.ts).
  */
@@ -30,12 +30,14 @@ import { returnSupplies } from './questSupplies'
 import { earn } from '../economy/wallet'
 import { aidFailed } from './aid/aidQuest'
 import { aidDelivered, aidShipsHome } from './aid/aidHome'
+import { wasGivenUp } from '../battle/turns/giveUp'
 
 /** Ends the quest: the party comes home, with the reward unless it failed (everyone, or your own character, fell). */
 export const comeHome = (state: GameState, quest: ActiveQuest): GameState => {
   // Unused supplies come back to the kingdom whether the quest was won or lost.
   const restocked = aidShipsHome(returnSupplies(state, quest.supplies), quest.aid)
-  const failed = questFailed(quest, state.playerHeroId) || aidFailed(quest.aid)
+  // A lost battle fails the quest too: besides a fall, that's a battle you gave up (see battle/turns/giveUp.ts).
+  const failed = questFailed(quest, state.playerHeroId) || aidFailed(quest.aid) || quest.battle?.result === 'lost'
   return failed ? homeEmptyHanded(restocked, quest) : homeWithTheReward(restocked, quest)
 }
 
@@ -43,7 +45,12 @@ export const comeHome = (state: GameState, quest: ActiveQuest): GameState => {
 const homeEmptyHanded = (state: GameState, quest: ActiveQuest): GameState => {
   const fallenHero = !everyoneFell(quest) && playerHeroFell(quest, state.playerHeroId) ? (playerHero(state)?.name ?? null) : null
   const result: QuestResult = { name: quest.name, cameHome: false, copper: 0, experience: 0, loot: null, helpedVillage: null, clearedCamp: null, fallenHero, unlockedTown: null, aidDelivered: null, aidLost: quest.aid !== undefined }
-  return { ...state, activeQuest: null, questResult: result }
+  return { ...state, activeQuest: null, questResult: withGaveUp(result, quest) }
+}
+
+/** The result, marked "gave up" when the quest's battle was given up (so the notice says so, not that everyone fell). */
+export const withGaveUp = (result: QuestResult, quest: ActiveQuest): QuestResult => {
+  return quest.battle && wasGivenUp(quest.battle) ? { ...result, gaveUp: true } : result
 }
 
 /** Someone is still standing: pay the reward, hand out experience and loot, and tell the villages. */

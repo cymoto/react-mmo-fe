@@ -67,7 +67,7 @@ import type { ItemId } from '../../../items/items'
 import type { FaeTalentId } from '../../../config/faeTalents'
 import type { Game } from '../../useGame'
 import { ownedAction, type BattleOwner } from '../battleOwner'
-import { endTurnCommand, type SendBattleAction } from './battleActions'
+import { endTurnCommand, giveUpCommand, type SendBattleAction } from './battleActions'
 import { currentMode, idle, modeOffBoard, modeOnHover, previewing, startMoving, type ItemPreview, type Mode, type Move } from './battleModes'
 import { escapeStep, stepBack } from './stepBack'
 import { drawnTile } from './walkSteps'
@@ -139,6 +139,8 @@ export interface BattleControls extends Omit<QuickTimeCards, 'cardUp' | 'startCa
   /** Go back one step: from targeting to the menu, from the menu to before the move, or let go. */
   back: () => void
   endTurn: () => void
+  /** Give up the battle: it's lost, as if the party had been beaten. The screen asks first (GiveUpButton.tsx). */
+  giveUp: () => void
   /** Sends the arrows pressed in the parry arrow game. */
   answerParry: (keys: string[]) => void
 }
@@ -208,6 +210,7 @@ export const useBattleControls = (game: Game, owner: BattleOwner, battle: Battle
     back: () => goBack(stepBack(mode)),
     ...buttons,
     endTurn: turnEnder(cards, send, setMode),
+    giveUp: giver(cards, send, setMode),
     // The casting, aiming and strike cards, and what each sends once its game is done.
     casting: cards.casting,
     finishCast: cards.finishCast,
@@ -249,6 +252,15 @@ const turnEnder = (cards: QuickTimeCards, send: SendBattleAction, setMode: SetMo
   return () => {
     if (cards.cardUp) return
     send(endTurnCommand())
+    setMode(idle())
+  }
+}
+
+/** Give up: sends it and lets go of whoever was picked, but never while a casting, aiming or strike card is up. */
+const giver = (cards: QuickTimeCards, send: SendBattleAction, setMode: SetMode): () => void => {
+  return () => {
+    if (cards.cardUp) return
+    send(giveUpCommand())
     setMode(idle())
   }
 }

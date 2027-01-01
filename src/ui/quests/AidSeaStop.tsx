@@ -12,6 +12,7 @@ import { runNavalCommand, type NavalCommand } from '../../naval/commands'
 import type { NavalBattle } from '../../naval/navalBattle'
 import type { ActiveQuest } from '../../quests/questRun'
 import { BattleView } from '../battle/BattleView'
+import { AID_SEA_GIVE_UP, DECK_GIVE_UP } from '../battle/giveUpWords'
 import { NavalBattleView } from '../naval/NavalBattleView'
 import '../naval/naval.css'
 import type { Game } from '../useGame'
@@ -36,7 +37,8 @@ export const AidSeaStop = ({ quest, game, outcome }: { quest: ActiveQuest; game:
         key={`${quest.id}-${quest.stopsDone}`}
         battle={battle}
         send={send}
-        deckView={(deck) => <BattleView key={`${quest.id}-deck`} game={game} owner={{ kind: 'aidBoarding', id: quest.id }} battle={deck} />}
+        giveUpWarning={AID_SEA_GIVE_UP}
+        deckView={(deck) => <BattleView key={`${quest.id}-deck`} game={game} owner={{ kind: 'aidBoarding', id: quest.id }} battle={deck} giveUpWarning={DECK_GIVE_UP} />}
       />
       {outcome}
     </article>

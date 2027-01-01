@@ -75,6 +75,11 @@ export const endTurnCommand = (): BattleCommand => {
   return { type: 'endTurn' }
 }
 
+/** Give up: the battle is lost, just as if the party had been beaten (see battle/turns/giveUp.ts). */
+export const giveUpCommand = (): BattleCommand => {
+  return { type: 'giveUpBattle' }
+}
+
 /** The arrows pressed in the parry arrow game (like ["up", "left"]). */
 export const answerParryCommand = (keys: string[]): BattleCommand => {
   return { type: 'answerParry', keys }

@@ -92,3 +92,15 @@
 .forecast-numbers div { display: flex; justify-content: space-between; gap: 10px; }
 .forecast-numbers dt { color: var(--soft); }
 .forecast-numbers dd { margin: 0; color: var(--teal); font-weight: bold; font-size: 15px; }
+
+/* Give up's "are you sure?" card (GiveUpButton.tsx), in place of the button beside End turn.
+   A red edge, like the Give up buttons, since giving up loses the battle. */
+.give-up-card {
+  padding: 8px 10px;
+  background: rgba(6, 10, 11, 0.94);
+  border: 2px solid #f87171;
+  border-radius: 6px;
+  max-width: 420px;
+}
+.give-up-card p { margin: 0 0 6px; }
+.give-up-card .button-row { margin: 0; }

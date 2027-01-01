@@ -11,6 +11,7 @@
 import { LOCAL_PLAYER } from '../../../core/actions'
 import type { FightResult } from '../../../map/raids/fights'
 import { BattleView } from '../../battle/BattleView'
+import { fightGiveUpWarning } from '../../battle/giveUpWords'
 import { shownFightDetails, type FightOnScreen } from './fightOnScreen'
 import { fightResultLine, fightTitle, troopsLostLine } from './fightText'
 import type { Game } from '../../useGame'
@@ -21,7 +22,7 @@ export const FightBattle = ({ game, shown, onOpenMap }: { game: Game; shown: Fig
     <article className="story-card">
       <h3>{fightTitle(kind, villageName)}</h3>
       {/* The key keeps this the same BattleView from the last move to the result (so the last attack's card still plays). */}
-      <BattleView key={fightId} game={game} owner={{ kind: 'fight', id: fightId }} battle={battle} />
+      <BattleView key={fightId} game={game} owner={{ kind: 'fight', id: fightId }} battle={battle} giveUpWarning={fightGiveUpWarning(kind)} />
       {result && <FightOver game={game} result={result} onOpenMap={onOpenMap} />}
     </article>
   )

@@ -205,7 +205,13 @@ describe('battleOutcome', () => {
 
   it('gives one line for a loss', () => {
     const battle = toTheBattle().activeQuest!.battle!
-    expect(battleOutcome({ ...battle, result: 'lost' }, 'the Bone Abbot')).toEqual(['The party fell to the Bone Abbot.'])
+    const units = battle.units.map((unit) => (unit.side === 'party' ? { ...unit, hp: 0 } : unit))
+    expect(battleOutcome({ ...battle, result: 'lost', units }, 'the Bone Abbot')).toEqual(['The party fell to the Bone Abbot.'])
+  })
+
+  it('says you gave up for a battle lost with the party still standing (see battle/turns/giveUp.ts)', () => {
+    const battle = toTheBattle().activeQuest!.battle!
+    expect(battleOutcome({ ...battle, result: 'lost' }, 'the Bone Abbot')).toEqual(['You gave up against the Bone Abbot.'])
   })
 
   it('says the quest has failed when a hero who must survive fell', () => {

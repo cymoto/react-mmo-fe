@@ -16,6 +16,8 @@
 /* Under the board: the ship's panel on the left, End turn on the right. */
 .naval-bottom { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
 .naval-bottom .naval-panel { flex: 0 1 360px; }
+/* End turn and Give up (battle/panels/GiveUpButton.tsx) side by side at the right. */
+.naval-turn-buttons { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; justify-content: flex-end; }
 
 /* Scrolls sideways when the sea is wider than the space it has (like the land battle's board).
    The padding on top leaves room for the masts of ships on the top row, which stick up half a tile

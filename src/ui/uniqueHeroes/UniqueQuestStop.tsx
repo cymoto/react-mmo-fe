@@ -14,6 +14,7 @@ import type { EventScene } from '../../uniqueHeroes/quests/questTypes'
 import { UNIQUE_HEROES } from '../../config/uniqueHeroes'
 import { eventArt } from '../art/art'
 import { BattleView } from '../battle/BattleView'
+import { questGiveUpWarning } from '../battle/giveUpWords'
 import { capitalize } from '../shared/text/capitalize'
 import { PartyStatus } from '../quests/QuestStop'
 import type { Game } from '../useGame'
@@ -100,7 +101,7 @@ const UniqueBattle = ({ quest, leadsOn, game }: { quest: ActiveQuest; leadsOn: b
   return (
     <article className="story-card" data-testid="quest-battle">
       <h3>Battle: {capitalize(quest.villain)}</h3>
-      {quest.battle && <BattleView game={game} owner={{ kind: 'quest', id: quest.id }} battle={quest.battle} />}
+      {quest.battle && <BattleView game={game} owner={{ kind: 'quest', id: quest.id }} battle={quest.battle} giveUpWarning={questGiveUpWarning(quest)} />}
       {quest.outcome !== null && (
         <>
           <div className="story-outcome">

@@ -22,6 +22,7 @@ import { withItemsFromUnits } from '../items/afterBattle'
 import type { StoryLibrary } from './story/types'
 import { afterConvoyBattle } from './aid/aidConvoy'
 import { expeditionBattleEnd, foeOf } from './expeditions/expeditionBattle'
+import { wasGivenUp } from '../battle/turns/giveUp'
 
 /** The last stop of a quest is its battle. `stopIndex` counts from 0. */
 export const isBattleStop = (stopIndex: number, stops: number): boolean => {
@@ -119,11 +120,13 @@ export const hpAfterBattle = (questHp: Record<string, number>, battle: Battle): 
 
 /**
  * The lines shown after the battle: "You beat the Bone Abbot!" and who fell, or for a loss
- * "<your character> has fallen. The quest has failed." (when they fell) or "The party fell to ...".
+ * "<your character> has fallen. The quest has failed." (when they fell), "You gave up against ..." (see
+ * battle/turns/giveUp.ts) or "The party fell to ...".
  */
 export const battleOutcome = (battle: Battle, villain: string): string[] => {
   const fallenLeader = battle.units.find((unit) => unit.mustSurvive && unit.hp <= 0)
   if (battle.result === 'lost' && fallenLeader) return [questFailedLine(fallenLeader.name)]
+  if (wasGivenUp(battle)) return [`You gave up against ${villain}.`]
   if (battle.result === 'lost') return [`The party fell to ${villain}.`]
   const fallen = battle.units.filter((unit) => unit.side === 'party' && unit.hp <= 0).map((unit) => `${unit.name} fell in the battle.`)
   return [`You beat ${villain}!`, ...fallen]

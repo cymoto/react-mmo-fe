@@ -17,7 +17,7 @@
  * line in the Action list at the bottom, and a rule in the rule book (core/ruleBook.ts) (a battle command
  * goes in BATTLE_ACTION_TYPES and battleCommandOf in battleCommands.ts instead).
  */
-import type { AnswerParryAction, AttackUnitAction, BodyguardAction, CancelMoveAction, CastSpellAction, CastSpellAtAction, DashAction, EndTurnAction, UseFaeTalentAction, MoveUnitAction, ShootPistolAction, UseItemAction, WaitUnitAction } from './battleActions'
+import type { AnswerParryAction, AttackUnitAction, BodyguardAction, CancelMoveAction, CastSpellAction, CastSpellAtAction, DashAction, EndTurnAction, GiveUpBattleAction, UseFaeTalentAction, MoveUnitAction, ShootPistolAction, UseItemAction, WaitUnitAction } from './battleActions'
 import type { BuyAmuletAction, BuyGearAction, EquipAmuletAction, EquipGearAction, SetAmuletPointsAction, UnequipAmuletAction, UnequipGearAction } from './gearActions'
 import type { BuyAttributePointAction, ChooseDeityAction, CreateCharacterAction, DismissAdventurerAction, HireRecruitAction, LearnSpellAction, RespecAction, SpendAttributePointAction, UnlockSpellAction } from './heroActions'
 import type { AddTestResourcesAction, DismissAwayEarningsAction } from './homeActions'
@@ -114,6 +114,7 @@ export type Action =
   | CastSpellAtAction
   | WaitUnitAction
   | EndTurnAction
+  | GiveUpBattleAction
   | AnswerParryAction
   | UseItemAction
   | AcceptTradeAction
