@@ -12,7 +12,7 @@ import { isStructure } from '../board/structures'
 import { slowed } from '../statusEffects/slow'
 import { withDamageTaken, withHealing } from '../hitPoints'
 import { lineForHit } from '../../uniqueHeroes/combat/talents/faeStatuses'
-import { hitTakerOf, takesTheHitLine } from '../../uniqueHeroes/combat/guardLinks'
+import { hitTakerOf, takesTheHitLines } from '../../uniqueHeroes/combat/guardLinks'
 import type { BattleUnit } from '../units'
 import { withFallen } from './abilities'
 
@@ -39,7 +39,7 @@ const splash = (battle: Battle, attacker: BattleUnit, target: BattleUnit, damage
   for (const meant of nextToTarget) {
     // Penelope takes the splash meant for the ally she guards (see uniqueHeroes/combat/guardLinks.ts).
     const unit = hitTakerOf(result, meant)
-    if (unit.id !== meant.id) result = addLog(result, takesTheHitLine(unit, meant))
+    result = addLog(result, ...takesTheHitLines(unit, meant))
     const taken = blockDamage(unit, splashDamage)
     result = addLog(replaceUnit(result, withDamageTaken(unit, taken)), lineForHit(unit, taken, `${attacker.name}'s boulder also hits ${unit.name} for ${taken}.`))
   }

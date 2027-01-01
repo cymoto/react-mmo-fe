@@ -14,7 +14,8 @@
  *   steadies their hand: 3% less spread per point, so 10 Wisdom always hits
  *   for the same amount. (A unit's `resistance` is its Wisdom.)
  *
- * All the numbers are first guesses. The rolls use the seeded dice.
+ * All the numbers are first guesses, kept in src/config/combat.ts (and FOREST_DODGE
+ * in src/config/terrain.ts). The rolls use the seeded dice.
  */
 import type { SeededDice } from '../../core/random'
 import type { BattleUnit } from '../units'

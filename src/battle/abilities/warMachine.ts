@@ -24,7 +24,7 @@ import { magicDamageFrom, rollDamage, shieldHalved } from '../attacks/combat'
 import { distance } from '../grid'
 import { withDamageTaken } from '../hitPoints'
 import { lineForHit } from '../../uniqueHeroes/combat/talents/faeStatuses'
-import { hitTakerOf, takesTheHitLine } from '../../uniqueHeroes/combat/guardLinks'
+import { hitTakerOf, takesTheHitLines } from '../../uniqueHeroes/combat/guardLinks'
 import { withChangesScene } from '../scenes/scenes'
 import { strike } from '../attacks/strike'
 import type { BattleUnit } from '../units'
@@ -87,7 +87,7 @@ const flamethrower = (battle: Battle, machine: BattleUnit, dice: SeededDice, hal
 const burn = (battle: Battle, machine: BattleUnit, meant: BattleUnit, dice: SeededDice, halved: boolean): Battle => {
   // Penelope takes the flame meant for the ally she guards, on top of her own (see uniqueHeroes/combat/guardLinks.ts).
   const target = hitTakerOf(battle, meant)
-  const noted = target.id === meant.id ? battle : addLog(battle, takesTheHitLine(target, meant))
+  const noted = addLog(battle, ...takesTheHitLines(target, meant))
   const damage = flameDamage(machine, target, dice, halved)
   const hurt = withDamageTaken(target, damage)
   const logged = addLog(replaceUnit(noted, hurt), lineForHit(target, damage, `The flame burns ${target.name} for ${damage}.`))

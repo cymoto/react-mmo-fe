@@ -33,7 +33,7 @@ export const bodyguardOf = (unit: BattleUnit): BodyguardSkill | undefined => {
 }
 
 /** True for a unit with Bodyguard: its menu has a "Bodyguard" line. */
-export const hasBodyguard = (unit: BattleUnit): boolean => {
+const hasBodyguard = (unit: BattleUnit): boolean => {
   return bodyguardOf(unit) !== undefined
 }
 
@@ -60,7 +60,7 @@ export const noBodyguardReason = (battle: Battle, unit: BattleUnit): string | un
 }
 
 /** What the log says when she starts guarding (n): "Penelope guards Bran." */
-export const guardsLine = (guard: BattleUnit, ally: BattleUnit): string => {
+const guardsLine = (guard: BattleUnit, ally: BattleUnit): string => {
   return `${guard.name} guards ${ally.name}.`
 }
 

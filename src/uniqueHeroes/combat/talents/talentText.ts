@@ -8,7 +8,7 @@ import { hasFaeTrick, hasSparkleshield, isDusted } from './faeStatuses'
 import { percentText, turnsText } from '../../../battle/descriptions/words'
 
 /** The start of a talent's scene action: "uses " + the talent's name, like "uses Fairydust". */
-export const TALENT_ACTION_PREFIX = 'uses '
+const TALENT_ACTION_PREFIX = 'uses '
 
 /** The fight scene's action for a talent, like "uses Fairydust" (sceneEffects.ts reads the name back to pick the effect). */
 export const talentAction = (talent: FaeTalentId): string => {

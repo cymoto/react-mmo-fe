@@ -14,7 +14,7 @@ import { castAction, withChangesScene } from '../scenes/scenes'
 import { SPELLS, type SpellId } from './spells'
 import { castOn } from './spellEffects'
 import type { BattleUnit } from '../units'
-import { hitTakerOf, takesTheHitLine } from '../../uniqueHeroes/combat/guardLinks'
+import { hitTakerOf, takesTheHitLines } from '../../uniqueHeroes/combat/guardLinks'
 
 /**
  * The caster casts the spell on the target (check canCast or canCastOnUnit first):
@@ -26,11 +26,6 @@ export const castOnTarget = (battle: Battle, caster: BattleUnit, spell: SpellId,
   const target = SPELLS[spell].effect === 'damage' ? hitTakerOf(battle, meant) : meant
   const result = castOn(caster, spell, target, dice, power)
   // The caster first, then the target: when they're the same unit, the target's copy is the one kept.
-  const cast = addLog(replaceUnit(replaceUnit(battle, result.caster), result.target), ...guardLines(target, meant), result.line)
+  const cast = addLog(replaceUnit(replaceUnit(battle, result.caster), result.target), ...takesTheHitLines(target, meant), result.line)
   return withChangesScene(battle, cast, caster.id, castAction(SPELLS[spell].name), [], target.id === caster.id)
-}
-
-/** "Penelope takes the hit for Bran." when the spell went to her instead of the ally she guards; nothing otherwise. */
-const guardLines = (target: BattleUnit, meant: BattleUnit): string[] => {
-  return target.id === meant.id ? [] : [takesTheHitLine(target, meant)]
 }

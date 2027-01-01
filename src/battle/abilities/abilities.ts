@@ -31,6 +31,17 @@
  * The abilities that act on the enemy's own turn (life drain, blast, regenerate)
  * are in this file. What splash, siphon, chill, poison and slow add to a hit is
  * in onHit.ts, and the Info tab's words for each ability in ../descriptions/abilityText.ts.
+ *
+ * Adding a new ability:
+ * 1. Add its shape (its kind and its numbers) to EnemyAbility below, and give it to an
+ *    enemy with `ability` in src/config/enemies.ts.
+ * 2. Add its words to describeAbility in ../descriptions/abilityText.ts. That switch covers
+ *    every kind, so TypeScript stops the build until the new one has its line.
+ * 3. Write its rule, in the place for when it happens: something a landed hit adds goes
+ *    in onHit (onHit.ts); something done instead of hitting goes in carryOutPlan
+ *    (../turns/enemyAction.ts); something at the start of its turn goes beside
+ *    regenerateFirst (../turns/enemyPhase.ts). A bigger one gets its own file here,
+ *    like warMachine.ts or flameBreath.ts.
  */
 import { blockDamage } from '../statusEffects/barrier'
 import type { SeededDice } from '../../core/random'
@@ -39,7 +50,7 @@ import { attackDamage, rollDamage, shieldHalved } from '../attacks/combat'
 import { distance } from '../grid'
 import { withDamageTaken, withHealing } from '../hitPoints'
 import { faeTrickSaves, lineForHit, slipAwayLine } from '../../uniqueHeroes/combat/talents/faeStatuses'
-import { hitTakerOf, takesTheHitLine } from '../../uniqueHeroes/combat/guardLinks'
+import { hitTakerOf, takesTheHitLines } from '../../uniqueHeroes/combat/guardLinks'
 import type { BattleUnit } from '../units'
 
 export type EnemyAbility =
@@ -88,7 +99,7 @@ export const drainLife = (battle: Battle, unitId: string): Battle => {
   for (const meant of drainTargets(battle, drainer)) {
     // Penelope takes the drain meant for the ally she guards (see uniqueHeroes/combat/guardLinks.ts).
     const hero = hitTakerOf(result, meant)
-    if (hero.id !== meant.id) result = addLog(result, takesTheHitLine(hero, meant))
+    result = addLog(result, ...takesTheHitLines(hero, meant))
     // A Barrier on the hero takes some off (see barrier.ts), and nobody loses more HP than they have.
     const blocked = Math.min(blockDamage(hero, amount), hero.hp)
     // Vairess's Fae trick dodges a drain that would kill her: nothing is drained from her.
@@ -113,7 +124,7 @@ export const blast = (battle: Battle, unitId: string, dice: SeededDice, halved: 
   for (const meant of caught) {
     // Penelope takes the share meant for the ally she guards, on top of her own (see uniqueHeroes/combat/guardLinks.ts).
     const unit = hitTakerOf(result, meant)
-    if (unit.id !== meant.id) result = addLog(result, takesTheHitLine(unit, meant))
+    result = addLog(result, ...takesTheHitLines(unit, meant))
     const damage = blastDamage(blaster, unit, dice, halved)
     result = addLog(replaceUnit(result, withDamageTaken(unit, damage)), lineForHit(unit, damage, `The blast hits ${unit.name} for ${damage}.`))
   }

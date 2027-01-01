@@ -58,6 +58,15 @@ export const takesTheHitLine = (guard: BattleUnit, ally: BattleUnit): string => 
   return `${guard.name} takes the hit for ${ally.name}.`
 }
 
+/**
+ * The log lines for a hit that `taker` took when it was meant for `meant`: "Penelope takes the hit for Bran."
+ * when she took it for her ally, and none when it hit the one it was meant for. Damage rules spread these
+ * into addLog, so the line only shows when she stepped in.
+ */
+export const takesTheHitLines = (taker: BattleUnit, meant: BattleUnit): string[] => {
+  return taker.id === meant.id ? [] : [takesTheHitLine(taker, meant)]
+}
+
 /** Every guard with the ally she protects now, for the chain drawn between them on the board. */
 export const guardPairs = (battle: UnitsOf): { guard: BattleUnit; ally: BattleUnit }[] => {
   return battle.units.flatMap((guard) => {
