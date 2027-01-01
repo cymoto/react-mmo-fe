@@ -3,10 +3,8 @@
  * the Info tab's ability and spell lines, and the unique heroes' talent text).
  */
 
-/** A share of 1 as a whole percent for screens: 0.5 -> "50%". */
-export const percentText = (share: number): string => {
-  return `${Math.round(share * 100)}%`
-}
+/** A share of 1 as a whole percent ("50%"): the one shared helper lives in core. */
+export { percentText } from '../../core/percentText'
 
 /** How many turns something lasts or has left: "1 turn" or "3 turns". */
 export const turnsText = (turns: number): string => {
