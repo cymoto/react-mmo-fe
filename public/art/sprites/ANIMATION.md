@@ -392,14 +392,16 @@ adds `fighter-mirrored` (`transform: scaleX(-1)`) to anyone drawn the other way.
 ### On the board
 
 [`src/ui/battle/board/UnitOnBoard.tsx`](../../../src/ui/battle/board/UnitOnBoard.tsx) passes one
-row to `UnitSprite`:
+row to `UnitSprite`, picked by `standingRowFor` in
+[`src/sprites/attackRows.ts`](../../../src/sprites/attackRows.ts):
 
 - `walk` for the adventurer you've picked to move, while they move (`playsWalk` in
   [`src/ui/battle/controls/walkSteps.ts`](../../../src/ui/battle/controls/walkSteps.ts)), and for an
   enemy while its walk plays back on the enemy turn;
+- `bodyguard` (`GUARD_ROW`) for Penelope while she guards an ally (a row of her battle sheet);
 - `idle` for everyone else.
 
-Both loop. The unit's position moves a tile at a time, every `STEP_MS` (130 ms), along its path;
+All of them loop. The unit's position moves a tile at a time, every `STEP_MS` (130 ms), along its path;
 the walk row loops on top of that. The enemy turn is worked out all at once by the rules and then
 replayed one enemy at a time ([`src/ui/battle/board/playback.ts`](../../../src/ui/battle/board/playback.ts)):
 walk, then the attack preview (its range tinted red, then its tile and its target's tile flashing,
@@ -583,8 +585,9 @@ rules in [`scripts/custom-sprites/checkSheet.mjs`](../../../scripts/custom-sprit
 looks at every PNG in `custom/` and says `OK`, or `WRONG` with why: not a PNG, a name that's in no
 `layout.json` list, the wrong size (it says the size it should be), or saved with no transparency. It
 also checks the hand-drawn screen backgrounds in `public/art/backgrounds/custom/` (rules in
-[`checkBackground.mjs`](../../../scripts/custom-sprites/checkBackground.mjs)). It exits with an error
-if anything is wrong.
+[`checkBackground.mjs`](../../../scripts/custom-sprites/checkBackground.mjs)) and dialogue portraits in
+`public/art/portraits/custom/` (rules in [`portraitRules.mjs`](../../../scripts/portraits/portraitRules.mjs)).
+It exits with an error if anything is wrong.
 
 **Templates** in [`templates/`](templates/) are drawn by
 [`scripts/draw-sprite-templates.mjs`](../../../scripts/draw-sprite-templates.mjs), from `layout.json`
@@ -599,7 +602,8 @@ right size.
 To watch everything move, open the Info tab's **Animations** page
 ([`src/ui/info/AnimationsPage.tsx`](../../../src/ui/info/AnimationsPage.tsx), list from
 [`src/sprites/animationCatalog.ts`](../../../src/sprites/animationCatalog.ts)): every body, hair,
-armor, weapon, enemy and effect, playing each of its rows, custom sheets included.
+armor, unique hero (and her battle sheet), weapon, enemy and effect, playing each of its rows,
+custom sheets included.
 
 ---
 
