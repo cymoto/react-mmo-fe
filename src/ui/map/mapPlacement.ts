@@ -79,3 +79,17 @@ export const sideOfRoad = (road: MapRoad, distance: number): MapRoad => {
   const move = (point: MapPoint) => ({ x: point.x + shift.x, y: point.y + shift.y })
   return { from: move(road.from), to: move(road.to) }
 }
+
+/** Which way a town's tooltip opens from the town: downwards or upwards, and rightwards or leftwards. */
+export interface TooltipSides {
+  below: boolean
+  toTheRight: boolean
+}
+
+/**
+ * Which way a town's tooltip opens, so it stays on the map (the map cuts off anything past its edge):
+ * towards the middle of the map, so below a town in the top half and right of a town in the left half.
+ */
+export const tooltipSides = (spot: MapPoint): TooltipSides => {
+  return { below: spot.y < MAP_HEIGHT / 2, toTheRight: spot.x < MAP_WIDTH / 2 }
+}

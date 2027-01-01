@@ -81,7 +81,7 @@ const SuppliesToTake = ({ game }: { game: Game }) => {
 }
 
 /**
- * One quest on the board: its name, villain, stops and reward, which town winning it unlocks,
+ * One quest on the board: its name, villain, stops and reward, the town winning it unlocks (if any),
  * and a Start button (greyed out until anyone is going).
  */
 const OfferCard = ({ offer, party, canStart, game }: { offer: QuestOffer; party: string[]; canStart: boolean; game: Game }) => {

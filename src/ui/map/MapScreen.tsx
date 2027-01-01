@@ -19,7 +19,7 @@ import { useState, type FormEvent } from 'react'
 import { LOCAL_PLAYER } from '../../core/actions'
 import { KINGDOM_NAME_MAX } from '../../config/playerCharacter'
 import { findVillage } from '../../map/worldMap'
-import { isPortOpen, isVillageOpen, lockedTownHint, PORT_TOWN_ID } from '../../map/townUnlocks'
+import { isPortOpen, isVillageOpen, lockedTownHint, lockedTownTooltip, PORT_TOWN_ID } from '../../map/townUnlocks'
 import { CoinDisplay } from '../shared/money/CoinDisplay'
 import { toggleOpen } from '../shared/toggleOpen'
 import type { Game } from '../useGame'
@@ -51,6 +51,7 @@ export const MapScreen = ({ game }: { game: Game }) => {
         onPick={(id) => setPickedId(toggleOpen(pickedId, id))}
         onPickConvoy={(id) => setConvoyId(toggleOpen(convoyId, id))}
         portNeedsYou={game.state.port.fights.length > 0}
+        lockedTooltip={(townId) => lockedTownTooltip(game.state, townId)}
       />
       {convoy ? <ConvoyPanel convoy={convoy} map={map} onClose={() => setConvoyId(null)} /> : <NextConvoys map={map} />}
       <PickedPanel game={game} pickedId={pickedId} />
@@ -76,7 +77,7 @@ const LockedTownPanel = ({ name, hint }: { name: string; hint: string }) => {
   return (
     <div className="village-panel locked-town-panel" data-testid="locked-town-panel">
       <h3>{name}</h3>
-      <p className="shop-detail">{hint} Boss quests are on the Quests board.</p>
+      <p className="shop-detail">{hint}</p>
     </div>
   )
 }
