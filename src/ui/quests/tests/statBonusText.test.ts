@@ -2,20 +2,16 @@ import { describe, expect, it } from 'vitest'
 import { STAT_INFO } from '../../../heroes/stats'
 import { statBonusText } from '../statBonusText'
 
+const { strength, faith, wisdom, toughness } = STAT_INFO
+
 describe('statBonusText', () => {
-  it('is empty with no changes', () => {
-    expect(statBonusText({})).toBe('')
-  })
-
-  it('shows rises with a plus and drops with a minus', () => {
-    expect(statBonusText({ strength: 2, faith: -1 })).toBe(`+2 ${STAT_INFO.strength.short}, -1 ${STAT_INFO.faith.short}`)
-  })
-
-  it('leaves out stats whose change is 0', () => {
-    expect(statBonusText({ strength: 0, wisdom: 1 })).toBe(`+1 ${STAT_INFO.wisdom.short}`)
-  })
-
-  it('lists stats in the usual stat order, whatever order they were given in', () => {
-    expect(statBonusText({ toughness: 1, strength: 1 })).toBe(`+1 ${STAT_INFO.strength.short}, +1 ${STAT_INFO.toughness.short}`)
+  // it.each runs the same test once per row: [what it shows, the changes, the words expected].
+  it.each([
+    ['is empty with no changes', {}, ''],
+    ['shows rises with a plus and drops with a minus', { strength: 2, faith: -1 }, `+2 ${strength.short}, -1 ${faith.short}`],
+    ['leaves out stats whose change is 0', { strength: 0, wisdom: 1 }, `+1 ${wisdom.short}`],
+    ['lists stats in the usual stat order, whatever order they were given in', { toughness: 1, strength: 1 }, `+1 ${strength.short}, +1 ${toughness.short}`],
+  ])('%s', (_what, changes, words) => {
+    expect(statBonusText(changes)).toBe(words)
   })
 })

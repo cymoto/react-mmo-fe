@@ -1,16 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  choiceAt,
-  cursorAfterDirection,
-  highlightedItem,
-  highlightedMove,
-  mainItems,
-  openedOn,
-  startCursor,
-  subItems,
-  type MenuCursor,
-  type Submenu,
-} from '../actionPopup'
+import { mainItems, subItems, type Submenu } from '../actionPopup'
+import { choiceAt, cursorAfterDirection, highlightedItem, highlightedMove, openedOn, startCursor, type MenuCursor } from '../menuCursor'
 import { testBattle, testEnemy, testUnit } from '../../tests/fixtures'
 
 // A mage who knows a spell and a miracle, with an enemy right beside them.

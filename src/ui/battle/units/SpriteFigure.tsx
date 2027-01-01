@@ -24,12 +24,10 @@ import type { CSSProperties } from 'react'
 import type { SpriteLayer } from '../../../sprites/unitSprites'
 import { frameScaleOf, oversizeBox, rowsOf } from '../../../sprites/spriteSheets'
 import { SPRITE_LAYOUT, spriteSheetUrl } from '../../art/sprites'
-
-/** How long one loop of an idle or walk row takes, in milliseconds (4 frames). */
-const LOOP_MS = 800
+import { SPRITE_LOOP_MS } from '../../../config/screenTimings'
 
 export const SpriteFigure = (props: { layers: SpriteLayer[]; row: string; once?: boolean; durationMs?: number; fit?: boolean }) => {
-  const { layers, row, once = false, durationMs = LOOP_MS, fit = false } = props
+  const { layers, row, once = false, durationMs = SPRITE_LOOP_MS, fit = false } = props
   return (
     // The key names every layer, so when any layer changes (a new skin tone, other armor) the whole
     // figure is built again and every layer's animation starts together. Without it React would

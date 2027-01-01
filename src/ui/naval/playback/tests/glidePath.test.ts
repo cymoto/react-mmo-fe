@@ -36,20 +36,14 @@ describe('a ship gliding along its course', () => {
     expect(glideMs(sail, msPerTile)).toBe(300)
   })
 
-  it('starts on its own tile, facing its first step', () => {
-    expect(glidePose(sail, 0, msPerTile)).toEqual({ x: 5, y: 5, facing: 'right', shownSide: 'right' })
-  })
-
-  it('is part way between two tiles part way through a step', () => {
-    expect(glidePose(sail, 150, msPerTile)).toEqual({ x: 6.5, y: 5, facing: 'right', shownSide: 'right' })
-  })
-
-  it('turns to face the way of the step it is on', () => {
-    expect(glidePose(sail, 250, msPerTile)).toEqual({ x: 7, y: 4.5, facing: 'up', shownSide: 'right' })
-  })
-
-  it('stops on the last tile, facing its last step, once the time is up', () => {
-    expect(glidePose(sail, 999, msPerTile)).toEqual({ x: 7, y: 4, facing: 'up', shownSide: 'right' })
+  // it.each runs the same test once per row: [what it shows, ms since the glide started, where the ship is].
+  it.each([
+    ['starts on its own tile, facing its first step', 0, { x: 5, y: 5, facing: 'right', shownSide: 'right' }],
+    ['is part way between two tiles part way through a step', 150, { x: 6.5, y: 5, facing: 'right', shownSide: 'right' }],
+    ['turns to face the way of the step it is on', 250, { x: 7, y: 4.5, facing: 'up', shownSide: 'right' }],
+    ['stops on the last tile, facing its last step, once the time is up', 999, { x: 7, y: 4, facing: 'up', shownSide: 'right' }],
+  ])('%s', (_what, elapsed, pose) => {
+    expect(glidePose(sail, elapsed, msPerTile)).toEqual(pose)
   })
 
   it('jumps straight to the end when there is no time to glide (reduced motion)', () => {

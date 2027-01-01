@@ -17,15 +17,15 @@
  *
  * The arrow keys (or WASD) move a cursor through it: up and down move, right opens
  * a submenu, left closes it. Greyed-out items are skipped. Enter picks (choiceAt).
+ * How the cursor moves is in menuCursor.ts.
  */
 import type { Battle } from '../../../battle/battleState'
 import { needsAim } from '../../../battle/minigames/aimAttempt'
 import { isPistolAndSword } from '../../../battle/boarding/pirateCaptain'
 import { SPELLS, type SpellSchool } from '../../../battle/magic/spells'
 import type { BattleUnit } from '../../../battle/units'
-import type { Direction } from '../../shared/keyboard/keys'
 import { spellButtonLabel, supplyShortNote } from '../battleText'
-import type { ItemPreview, Move } from './battleModes'
+import type { Move } from './battleModes'
 import { hasAnyUse } from './battleTargets'
 import type { ItemId } from '../../../items/items'
 import { itemMenuLine, itemSubItems } from './itemMenu'
@@ -65,16 +65,6 @@ export interface MenuItem {
   note?: string
   /** What picking it does (when enabled). */
   choice: Exclude<PopupChoice, { kind: 'none' }>
-}
-
-/**
- * Where the cursor is: `main` is the line of the main menu, `open` the submenu that's
- * open (null for none), and `sub` the line inside that submenu.
- */
-export interface MenuCursor {
-  main: number
-  open: Submenu | null
-  sub: number
 }
 
 /** A submenu's lines: spells, miracles or items (given by the caller, so they're worked out only when needed). */
@@ -172,63 +162,4 @@ export const subItems = (battle: Battle, unit: BattleUnit, submenu: Submenu): Me
     note: supplyShortNote(battle, unit, spell),
     choice: { kind: 'move', move: spell },
   }))
-}
-
-/** Where the cursor starts: the first item that can be used (Wait, at worst), with no submenu open. */
-export const startCursor = (items: MenuItem[]): MenuCursor => {
-  return { main: firstEnabled(items), open: null, sub: 0 }
-}
-
-/** The index of the first usable item, or 0 when none can be used. */
-const firstEnabled = (items: MenuItem[]): number => {
-  return Math.max(0, items.findIndex((item) => item.enabled))
-}
-
-/**
- * The next usable item going one way (`step` is +1 for down, -1 for up), wrapping round
- * the ends. Stays put when no other item can be used.
- */
-const nextEnabled = (items: MenuItem[], from: number, step: number): number => {
-  for (let tries = 1; tries <= items.length; tries++) {
-    // The extra "+ items.length" keeps the remainder positive when going up past the top.
-    const index = (from + step * tries + items.length * tries) % items.length
-    if (items[index].enabled) return index
-  }
-  return from
-}
-
-/** Where the cursor goes after an arrow key (or WASD). */
-export const cursorAfterDirection = (cursor: MenuCursor, main: MenuItem[], subFor: SubItemsFor, direction: Direction): MenuCursor => {
-  const step = direction === 'down' ? 1 : direction === 'up' ? -1 : 0
-  if (cursor.open) {
-    if (direction === 'left') return { ...cursor, open: null }
-    return step ? { ...cursor, sub: nextEnabled(subFor(cursor.open), cursor.sub, step) } : cursor
-  }
-  if (step) return { ...cursor, main: nextEnabled(main, cursor.main, step) }
-  // Right opens the highlighted line's submenu, if it has one and it isn't greyed out.
-  const choice = choiceAt(cursor, main, subFor)
-  return direction === 'right' && choice.kind === 'open' ? openedOn(cursor, choice.submenu, subFor) : cursor
-}
-
-/** The cursor with a submenu opened, on its first usable line. */
-export const openedOn = (cursor: MenuCursor, submenu: Submenu, subFor: SubItemsFor): MenuCursor => {
-  return { ...cursor, open: submenu, sub: firstEnabled(subFor(submenu)) }
-}
-
-/** What Enter does on the line the cursor is on (nothing on a greyed-out one). */
-export const choiceAt = (cursor: MenuCursor, main: MenuItem[], subFor: SubItemsFor): PopupChoice => {
-  const item = cursor.open ? subFor(cursor.open)[cursor.sub] : main[cursor.main]
-  return item?.enabled ? item.choice : { kind: 'none' }
-}
-
-/** The item line the cursor is on, like "Potion → Bran" (its range is tinted on the board), or null on any other line. */
-export const highlightedItem = (cursor: MenuCursor, main: MenuItem[], subFor: SubItemsFor): ItemPreview | null => {
-  const item = cursor.open ? subFor(cursor.open)[cursor.sub] : main[cursor.main]
-  return item?.choice.kind === 'item' ? { item: item.choice.item, target: item.choice.target } : null
-}
-
-/** The move the cursor is on (its range is tinted on the board), or null on Wait, an item or a line that opens a submenu. */
-export const highlightedMove = (cursor: MenuCursor, main: MenuItem[], subFor: SubItemsFor): Move | null => {
-  const item = cursor.open ? subFor(cursor.open)[cursor.sub] : main[cursor.main]
-  return item?.choice.kind === 'move' ? item.choice.move : null
 }

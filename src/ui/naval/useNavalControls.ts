@@ -14,6 +14,9 @@
  * kept by useNavalPlayback.ts), and hands the view what to draw and what to call. What each key does is in
  * navalKeyControls.ts, and useNavalKeys.ts listens for the keys.
  *
+ * The small plain functions for what to draw (the popup, the broadside band, the outline) are in
+ * navalControlsView.ts.
+ *
  * Once every one of your ships has finished its turn, the turn ends by itself after the last
  * playback, as if End turn were pressed (autoEndTurn.ts). End turn still ends it early.
  */
@@ -24,26 +27,15 @@ import type { NavalEvent } from '../../naval/events'
 import { nextShipArrow, reachableTiles } from '../../naval/movement'
 import { findShip, shipAt, type NavalBattle } from '../../naval/navalBattle'
 import { hasAnythingLeft, shipOptions, type ShipOptions } from '../../naval/shipOptions'
-import type { Broadside, Ship } from '../../naval/ships'
+import type { Ship } from '../../naval/ships'
 import { keyControlsFor, type NavalKeyControls } from './navalKeyControls'
 import { actingMode, idleMode, modeAfterOrder, modeForPicked, shipIdOf, type NavalMode } from './navalModes'
 import { shouldAutoEndTurn } from './autoEndTurn'
 import { arrowStartingOn, orderCommand, sailCommand, targetsFor, type Order } from './navalOrders'
-import { shipMenuLines, type ShipMenuLine } from './shipMenu'
-import { useSeaCursor, type SeaCursor } from './useSeaCursor'
+import { shipMenuLines } from './shipMenu'
+import { useSeaCursor } from './useSeaCursor'
 import { useNavalPlayback, type PlayedFrom } from './useNavalPlayback'
-
-/** The popup beside the picked ship, when it's open. */
-export interface NavalMenu {
-  ship: Ship
-  lines: ShipMenuLine[]
-  /** The line the keyboard's cursor (or the mouse) is on. */
-  line: number
-  /** True while a target is being picked: the popup only shows the picked order, and clicks go through it. */
-  passive: boolean
-  /** The tile of the target being picked, which the popup moves out of the way of. */
-  keepClear?: Tile
-}
+import { bandFor, menuFor, menuOrIdle, outlineTile, type BroadsideBand, type NavalMenu } from './navalControlsView'
 
 export interface NavalControls {
   /** The id of the ship outlined on the board (your picked ship, or the enemy being looked at), or null. */
@@ -59,7 +51,7 @@ export interface NavalControls {
   /** Ships the order being aimed can be used on (red). */
   targets: Ship[]
   /** The side of your ship a broadside is being aimed (or looked at in the popup) from, to light up its band. */
-  band: { ship: Ship; side: Broadside } | null
+  band: BroadsideBand | null
   /** The gold arrow, tile by tile (empty when not steering). */
   arrow: Tile[]
   /** The popup beside your picked ship, or null when it's closed. */
@@ -225,30 +217,3 @@ export const useNavalControls = (battle: NavalBattle, send: (command: NavalComma
     keys,
   }
 }
-
-/** After a sail: the popup beside the ship, or nobody picked if it's gone (or the battle ended). */
-const menuOrIdle = (battle: NavalBattle, shipId: string): NavalMode => {
-  const ship = findShip(battle, shipId)
-  return ship && !battle.result ? actingMode(battle, ship) : idleMode()
-}
-
-/** The popup beside your picked ship while it's open (its lines, or only the picked order while a target is picked), or null. */
-const menuFor = (mode: NavalMode, mine: Ship | undefined, lines: ShipMenuLine[], aimedAt: Ship | undefined): NavalMenu | null => {
-  if (!mine || (mode.kind !== 'acting' && mode.kind !== 'targeting')) return null
-  return { ship: mine, lines, line: mode.line, passive: mode.kind === 'targeting', keepClear: aimedAt?.tile }
-}
-
-/** The broadside band to shade: the side being aimed, or the side of the popup line the cursor is on. */
-const bandFor = (mode: NavalMode, mine: Ship | undefined, lines: ShipMenuLine[]): NavalControls['band'] => {
-  if (!mine) return null
-  const id = mode.kind === 'targeting' ? mode.order : mode.kind === 'acting' ? lines[mode.line]?.id : undefined
-  return id === 'port' || id === 'starboard' ? { ship: mine, side: id } : null
-}
-
-/** Where the teal outline goes: the cursor's tile with nobody picked, the target being picked, and nowhere else (or while it's hidden). */
-const outlineTile = (mode: NavalMode, cursor: SeaCursor, aimedAt: Ship | undefined): Tile | null => {
-  if (!cursor.shown) return null
-  if (mode.kind === 'targeting') return aimedAt?.tile ?? null
-  return mode.kind === 'idle' ? cursor.tile : null
-}
-

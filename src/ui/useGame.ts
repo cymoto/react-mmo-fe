@@ -14,6 +14,7 @@
  * state and run side effects (like timers) for the component that calls it.
  */
 import { useCallback, useEffect, useReducer, useRef } from 'react'
+import { SAVE_EVERY_MS, TICK_EVERY_MS } from '../config/screenTimings'
 import { LOCAL_PLAYER, type Action } from '../core/actions'
 import { applyAction } from '../core/applyAction'
 import { createNewGame, type GameState } from '../core/gameState'
@@ -23,12 +24,6 @@ import { practiceGame } from './saving/practiceGame'
 import { useCloudSave, type CloudSave } from './saving/useCloudSave'
 import { smokeSeed } from './shared/smokeSeed'
 import { useEveryAndOnLeave } from './saving/useEveryAndOnLeave'
-
-/** How often to check the clock and pay income. Shorter than a second so the counter never looks late. */
-const TICK_EVERY_MS = 250
-
-/** How often to save to the browser. */
-const SAVE_EVERY_MS = 10_000
 
 /**
  * Loads the saved game (or starts a new one) and tells the rules the game was opened.

@@ -17,9 +17,8 @@ import type { BattleControls } from '../controls/useBattleControls'
 import { chainLinks, pairKey, type ChainLink } from './guardChain'
 import { unitAsPlayedBack } from './playback'
 import type { Playback } from './usePlayback'
-
-/** How long a broken chain takes to snap apart and fade, in milliseconds (keep it in step with board.css's chain-snap). */
-const SNAP_MS = 700
+import { CHAIN_SNAP_MS } from '../../../config/screenTimings'
+import './guardChains.css'
 
 /** The teal used when a guard's config gives no colour (it always does; this is only a fallback). */
 const FALLBACK_COLOR = '#2dd4bf'
@@ -95,7 +94,7 @@ const linkShape = (link: ChainLink, index: number) => {
 }
 
 /**
- * The chains that just broke, for SNAP_MS each, drawn where they last were. It remembers the chains of
+ * The chains that just broke, for CHAIN_SNAP_MS each, drawn where they last were. It remembers the chains of
  * the last draw (in a ref, a box React keeps between draws without drawing again), and when one of them
  * is gone from the new list, it snaps. A timer is fine here: this is only the screen, not the rules.
  */
@@ -108,7 +107,7 @@ const useSnappingChains = (chains: DrawnChain[]): DrawnChain[] => {
     if (broken.length === 0) return
     setSnapping((now) => [...now, ...broken])
     // Not cleared when the chains change again, so every snap always finishes and goes away.
-    setTimeout(() => setSnapping((now) => now.filter((chain) => !broken.includes(chain))), SNAP_MS)
+    setTimeout(() => setSnapping((now) => now.filter((chain) => !broken.includes(chain))), CHAIN_SNAP_MS)
     // Only a change in which chains there are matters here; their positions are kept by the effect below.
   }, [keys])
   // After every draw: remember where each chain was, for the next one.

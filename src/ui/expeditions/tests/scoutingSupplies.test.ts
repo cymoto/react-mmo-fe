@@ -6,16 +6,13 @@ import { describe, expect, it } from 'vitest'
 import { chancePercent, suppliesToSend, supplySliderStart } from '../scoutingSupplies'
 
 describe('a supply slider', () => {
-  it('starts at "enough" when the kingdom holds that much', () => {
-    expect(supplySliderStart(20, 100)).toBe(20)
-  })
-
-  it('starts at all the kingdom holds when that is less than enough', () => {
-    expect(supplySliderStart(20, 7)).toBe(7)
-  })
-
-  it('only counts whole amounts held', () => {
-    expect(supplySliderStart(20, 7.8)).toBe(7)
+  // it.each runs the same test once per row: [what it shows, "enough", what the kingdom holds, where it starts].
+  it.each([
+    ['starts at "enough" when the kingdom holds that much', 20, 100, 20],
+    ['starts at all the kingdom holds when that is less than enough', 20, 7, 7],
+    ['only counts whole amounts held', 20, 7.8, 7],
+  ])('%s', (_what, enough, held, start) => {
+    expect(supplySliderStart(enough, held)).toBe(start)
   })
 })
 
@@ -23,20 +20,14 @@ describe('the supplies sent', () => {
   const enough = { arrows: 10, food: 4 }
   const held = { arrows: 50, food: 2 }
 
-  it('sends each usable kind at its slider start until the player moves it', () => {
-    expect(suppliesToSend(['arrows', 'food'], enough, held, {})).toEqual({ arrows: 10, food: 2 })
-  })
-
-  it('sends what the player set on a slider instead', () => {
-    expect(suppliesToSend(['arrows', 'food'], enough, held, { arrows: 30 })).toEqual({ arrows: 30, food: 2 })
-  })
-
-  it('never sends a kind nobody in the party can use, even one set on a slider before', () => {
-    expect(suppliesToSend(['food'], enough, held, { arrows: 30 })).toEqual({ food: 2 })
-  })
-
-  it('never sends more than the kingdom holds', () => {
-    expect(suppliesToSend(['food'], enough, held, { food: 9 })).toEqual({ food: 2 })
+  // Rows: [what it shows, the kinds the party can use, the sliders the player moved, what goes].
+  it.each([
+    ['sends each usable kind at its slider start until the player moves it', ['arrows', 'food'], {}, { arrows: 10, food: 2 }],
+    ['sends what the player set on a slider instead', ['arrows', 'food'], { arrows: 30 }, { arrows: 30, food: 2 }],
+    ['never sends a kind nobody in the party can use, even one set on a slider before', ['food'], { arrows: 30 }, { food: 2 }],
+    ['never sends more than the kingdom holds', ['food'], { food: 9 }, { food: 2 }],
+  ] as const)('%s', (_what, usable, moved, sent) => {
+    expect(suppliesToSend([...usable], enough, held, moved)).toEqual(sent)
   })
 })
 

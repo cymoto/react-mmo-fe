@@ -50,12 +50,14 @@
  *
  * How it's split up: the deciding is done by plain functions in
  * battleModes.ts (the next mode; the walk in walkSteps.ts, going back in
- * stepBack.ts), battleTargets.ts (who can be hit) and
+ * stepBack.ts), battleTargets.ts (who can be hit), aimingInfo.ts (aiming at a
+ * tile), forecastAt.ts (the hit forecast) and
  * clickDecision.ts (what a click means), and the commands it sends are built
  * in battleActions.ts. The quick-time card waiting to be played is kept by
  * useQuickTimeCards.ts, and the walk is stepped by useWalkingTimer.ts. This
  * hook only holds the mode and wires the parts together; the functions it hands
- * out for clicks, steps back and menu choices are made in commandCarriers.ts.
+ * out for clicks, steps back, menu choices, End turn and Give up are made in
+ * commandCarriers.ts, and the mouse's hover handlers in pointerHandlers.ts.
  */
 import { useState } from 'react'
 import { findUnit, moveTargets, type Battle } from '../../../battle/battleState'
@@ -68,12 +70,15 @@ import type { FaeTalentId } from '../../../config/faeTalents'
 import type { Game } from '../../useGame'
 import { ownedAction, type BattleOwner } from '../battleOwner'
 import { endTurnCommand, giveUpCommand, type SendBattleAction } from './battleActions'
-import { currentMode, idle, modeOffBoard, modeOnHover, previewing, startMoving, type ItemPreview, type Mode, type Move } from './battleModes'
+import { currentMode, idle, previewing, startMoving, type ItemPreview, type Mode, type Move } from './battleModes'
 import { escapeStep, stepBack } from './stepBack'
 import { drawnTile } from './walkSteps'
-import { aimingInfo, forecastAt, livingEnemy, shownRange, targetIds, walkShotTiles, type Forecast } from './battleTargets'
+import { aimingInfo } from './aimingInfo'
+import { livingEnemy, shownRange, targetIds, walkShotTiles } from './battleTargets'
+import { forecastAt, type Forecast } from './forecastAt'
 import { decideClick } from './clickDecision'
-import { backStepper, clickCarrier, menuButtons, type SetMode } from './commandCarriers'
+import { backStepper, clickCarrier, menuButtons, whenNoCardIsUp } from './commandCarriers'
+import { pointerHandlers } from './pointerHandlers'
 import { gearInHand } from './gearInHand'
 import { useActionPopup, type ActionPopupControls } from './useActionPopup'
 import { useBoardCursor, type BoardCursorControls } from './useBoardCursor'
@@ -209,8 +214,8 @@ export const useBattleControls = (game: Game, owner: BattleOwner, battle: Battle
     clickTile: (tile) => carryOut(decideClick({ battle, mode, selected, reachable, targets, aiming }, tile)),
     back: () => goBack(stepBack(mode)),
     ...buttons,
-    endTurn: turnEnder(cards, send, setMode),
-    giveUp: giver(cards, send, setMode),
+    endTurn: whenNoCardIsUp(cards, send, setMode, endTurnCommand),
+    giveUp: whenNoCardIsUp(cards, send, setMode, giveUpCommand),
     // The casting, aiming and strike cards, and what each sends once its game is done.
     casting: cards.casting,
     finishCast: cards.finishCast,
@@ -218,49 +223,5 @@ export const useBattleControls = (game: Game, owner: BattleOwner, battle: Battle
     finishShot: cards.finishShot,
     strike: cards.strike,
     finishStrike: cards.finishStrike,
-  }
-}
-
-/** What the mouse handlers need: the mode and who's picked, where they can walk, the board cursor, and a way to change the mode. */
-interface PointerState {
-  mode: Mode
-  selected: BattleUnit | undefined
-  reachable: Reachable
-  cursor: BoardCursorControls
-  setMode: SetMode
-}
-
-/** The mouse moving over the board: hovering a tile (the arrow or target follows it) and leaving the board. */
-const pointerHandlers = ({ mode, selected, reachable, cursor, setMode }: PointerState): Pick<BattleControls, 'hoverTile' | 'pointAt' | 'leaveBoard'> => {
-  /** Changes the mode when there's a change to make (null means nothing changes). */
-  const changeMode = (next: Mode | null) => {
-    if (next) setMode(next)
-  }
-  const hoverTile = (tile: Tile) => changeMode(modeOnHover(mode, tile, selected, reachable))
-  return {
-    hoverTile,
-    pointAt: (tile) => {
-      hoverTile(tile)
-      cursor.followMouse(tile)
-    },
-    leaveBoard: () => changeMode(modeOffBoard(mode)),
-  }
-}
-
-/** End turn: sends it and lets go of whoever was picked, but waits until the casting, aiming or strike card is done. */
-const turnEnder = (cards: QuickTimeCards, send: SendBattleAction, setMode: SetMode): () => void => {
-  return () => {
-    if (cards.cardUp) return
-    send(endTurnCommand())
-    setMode(idle())
-  }
-}
-
-/** Give up: sends it and lets go of whoever was picked, but never while a casting, aiming or strike card is up. */
-const giver = (cards: QuickTimeCards, send: SendBattleAction, setMode: SetMode): () => void => {
-  return () => {
-    if (cards.cardUp) return
-    send(giveUpCommand())
-    setMode(idle())
   }
 }

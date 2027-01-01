@@ -10,6 +10,7 @@ import { isStructure } from '../../../battle/board/structures'
 import type { BattleUnit } from '../../../battle/units'
 import { isDrawnFacingRight } from '../../../sprites/unitSprites'
 import { facingOf } from '../../../battle/board/facing'
+import { tileBox, type TileBox } from '../../shared/tileBox'
 
 /**
  * True for an ally who has fallen, on a tile nobody stands on now (only they can be revived, see revive.ts).
@@ -67,8 +68,8 @@ export const isFlipped = (unit: BattleUnit): boolean => {
 }
 
 /** Where a unit's box sits on the board, as CSS percents of the board's size (so the board can be any width). */
-export const unitBox = (tile: Tile, cols: number, rows: number): { left: string; top: string; width: string; height: string; padding: string } => {
-  return { left: `${(tile.x * 100) / cols}%`, top: `${(tile.y * 100) / rows}%`, width: `${100 / cols}%`, height: `${100 / rows}%`, padding: unitPadding(cols) }
+export const unitBox = (tile: Tile, cols: number, rows: number): TileBox & { padding: string } => {
+  return { ...tileBox(tile, cols, rows), padding: unitPadding(cols) }
 }
 
 /** How much of a tile, on each side, is left empty round a unit's sprite (0.02 = 2%). Small, so the sprite fills its tile. */

@@ -1,7 +1,8 @@
 /**
  * useActionPopup: the action popup's cursor (part of useBattleControls.ts). The
- * menu itself (what's on it, what's greyed out, where the cursor goes) is worked
- * out by the plain functions in actionPopup.ts; this hook only remembers where the
+ * menu itself (what's on it and what's greyed out) is worked out by the plain
+ * functions in actionPopup.ts, and where the cursor goes by those in menuCursor.ts;
+ * this hook only remembers where the
  * cursor is and does what the player picks.
  *
  * The keyboard (arrows or WASD, Enter) and the mouse (hover, click) both move the
@@ -12,20 +13,8 @@ import { useState } from 'react'
 import type { Battle } from '../../../battle/battleState'
 import type { BattleUnit } from '../../../battle/units'
 import type { Direction } from '../../shared/keyboard/keys'
-import {
-  choiceAt,
-  cursorAfterDirection,
-  highlightedItem,
-  highlightedMove,
-  mainItems,
-  openedOn,
-  startCursor,
-  subItems,
-  type MenuCursor,
-  type MenuItem,
-  type PopupChoice,
-  type Submenu,
-} from './actionPopup'
+import { mainItems, subItems, type MenuItem, type PopupChoice, type Submenu } from './actionPopup'
+import { choiceAt, cursorAfterDirection, highlightedItem, highlightedMove, openedOn, startCursor, type MenuCursor } from './menuCursor'
 import type { ItemId } from '../../../items/items'
 import type { ItemPreview, Move } from './battleModes'
 import type { FaeTalentId } from '../../../config/faeTalents'

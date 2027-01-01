@@ -17,9 +17,8 @@ import { useHammerSmash } from '../battle/fightCard/useHammerSmash'
 import { SMASH_PREVIEW_REST_MS } from '../../config/hammerSmash'
 import { capitalize } from '../shared/text/capitalize'
 import { SPRITE_LAYOUT, effectSheetUrl } from '../art/sprites'
+import { ANIMATIONS_PAGE_EFFECT_LOOP_MS } from '../../config/screenTimings'
 
-/** How long one loop of an effect takes, in milliseconds (slower than in a fight so it's easy to watch). */
-const EFFECT_LOOP_MS = 600
 /** How many screen pixels one effect pixel takes, so small 16-pixel shots are big enough to see. */
 const EFFECT_SCALE = 3
 
@@ -127,7 +126,7 @@ const effectStyle = (entry: EffectAnimation): CSSProperties => {
     height: size * EFFECT_SCALE,
     backgroundImage: `url('${effectSheetUrl(entry.effect.id)}')`,
     backgroundSize: `${frames * 100}% 100%`,
-    animationDuration: `${EFFECT_LOOP_MS}ms`,
+    animationDuration: `${ANIMATIONS_PAGE_EFFECT_LOOP_MS}ms`,
     animationTimingFunction: `steps(${frames}, jump-none)`,
   }
 }

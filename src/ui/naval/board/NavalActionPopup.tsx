@@ -14,7 +14,7 @@ import { useRef, type CSSProperties } from 'react'
 import { popupPlacement } from '../../battle/controls/menuPlacement'
 import { useMenuSpan } from '../../battle/controls/useMenuSpan'
 import type { ShipMenuLine } from '../shipMenu'
-import type { NavalMenu } from '../useNavalControls'
+import type { NavalMenu } from '../navalControlsView'
 
 interface NavalActionPopupProps {
   menu: NavalMenu

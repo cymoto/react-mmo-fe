@@ -8,13 +8,13 @@
  * usePlaybackBeats.ts), so the bars never drop before the playback shows the hit.
  */
 import { BALL_FLIGHT_MS, BALL_GAP_MS, BOARDING_MS, IMPACT_MS, RIFLE_NO_REPLY_CLOSE_MS, SHOT_LINGER_MS } from '../../../config/naval'
+import { RIFLE_BEATS_MS } from '../../../config/screenTimings'
 import type { NavalEvent } from '../../../naval/events'
 
-// The tunable times live in the naval config, beside the rest of the sea battle's numbers.
-export { BALL_FLIGHT_MS, BALL_GAP_MS, BOARDING_MS, IMPACT_MS, RIFLE_NO_REPLY_CLOSE_MS, SHOT_LINGER_MS }
+// The tunable times live in the naval config, beside the rest of the sea battle's numbers
+// (the rifle card's beats are with the other screen timings, in src/config/screenTimings.ts).
+export { BALL_FLIGHT_MS, BALL_GAP_MS, BOARDING_MS, IMPACT_MS, RIFLE_BEATS_MS, RIFLE_NO_REPLY_CLOSE_MS, SHOT_LINGER_MS }
 
-/** The rifle card's beats: the attackers fire, their targets fall, the survivors fire back, they fall, the card closes. */
-export const RIFLE_BEATS_MS = { attackersFire: 600, defendersFall: 900, replyFire: 1600, attackersFall: 1900, close: 2700 }
 /** When the boarding banner shows the result (taken or driven back): halfway through. */
 export const BOARDING_REVEAL_MS = BOARDING_MS / 2
 

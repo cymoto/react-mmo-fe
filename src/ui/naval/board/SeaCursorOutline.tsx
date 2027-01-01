@@ -4,9 +4,9 @@
  * Clicks go straight through it to the tile underneath.
  */
 import type { Tile } from '../../../battle/grid'
+import { tileBox } from '../../shared/tileBox'
 
 export const SeaCursorOutline = ({ tile, cols, rows }: { tile: Tile | null; cols: number; rows: number }) => {
   if (!tile) return null
-  const style = { left: `${(tile.x * 100) / cols}%`, top: `${(tile.y * 100) / rows}%`, width: `${100 / cols}%`, height: `${100 / rows}%` }
-  return <div className="naval-cursor" data-testid="naval-cursor" style={style} />
+  return <div className="naval-cursor" data-testid="naval-cursor" style={tileBox(tile, cols, rows)} />
 }
