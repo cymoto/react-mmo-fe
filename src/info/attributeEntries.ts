@@ -10,6 +10,7 @@
  * - lists built the same way for every stat (gear that needs it, spells it
  *   unlocks, gear that raises it, quest choices that check it), in attributeLists.ts.
  */
+import { percentText } from '../core/percentText'
 import { DIVINITY_PER_FAITH, HP_PER_STRENGTH, HP_PER_TOUGHNESS, MP_PER_INTELLIGENCE, MP_PER_WISDOM } from '../config/adventurers'
 import { DEFAULT_STEADY_STAT, FOCUS_MAX, FOCUS_PER_WISDOM, SMOOTH_MAX, SMOOTH_PER_WISDOM, STEADY_MAX, STEADY_PER_POINT, STEADY_STAT_BY_AMMO } from '../config/aimingGame'
 import { ARMOR_WEIGHTS } from '../config/armor'
@@ -49,22 +50,17 @@ export const attributeEntry = (stat: StatName): InfoEntry => {
 // Each stat's own rules
 // ---------------------------------------------------------------------------
 
-/** A share as a whole percent, like "5%" for 0.05. */
-const percent = (share: number): string => {
-  return `${Math.round(share * 100)}%`
-}
-
 /** The strike slider line for Strength or Toughness (they calm the marker together). */
 const strikeSliderFact = (perPoint: number, otherStat: string): string => {
-  return `Strike slider (the melee timing game): the marker moves ${percent(perPoint)} calmer per point (with ${otherStat}, ${percent(CALM_MAX)} at most)`
+  return `Strike slider (the melee timing game): the marker moves ${percentText(perPoint)} calmer per point (with ${otherStat}, ${percentText(CALM_MAX)} at most)`
 }
 
 /** The aiming line for one stat: it steadies the crosshair for the ranged weapons it covers (Agility for bows, Wisdom for the rest). */
 const aimFact = (stat: 'agility' | 'wisdom'): string => {
   const weapons = gearNames((info) => info.slot === 'weapon' && (info.range ?? 1) > 1 && steadyStatOfAmmo(info.ammo?.kind) === stat)
   return (
-    `Aiming (${weapons}): per point, the crosshair drifts ${percent(STEADY_PER_POINT)} less far (${percent(STEADY_MAX)} at most), ` +
-    `wanders ${percent(SMOOTH_PER_WISDOM)} less random (${percent(SMOOTH_MAX)} at most), and keeps settling ${percent(FOCUS_PER_WISDOM)} of the way onto the target (${percent(FOCUS_MAX)} at most)`
+    `Aiming (${weapons}): per point, the crosshair drifts ${percentText(STEADY_PER_POINT)} less far (${percentText(STEADY_MAX)} at most), ` +
+    `wanders ${percentText(SMOOTH_PER_WISDOM)} less random (${percentText(SMOOTH_MAX)} at most), and keeps settling ${percentText(FOCUS_PER_WISDOM)} of the way onto the target (${percentText(FOCUS_MAX)} at most)`
   )
 }
 
@@ -88,7 +84,7 @@ const STAT_RULES: Record<StatName, () => string[]> = {
     strikeSliderFact(CALM_PER_STRENGTH, 'Toughness'),
   ],
   agility: () => [
-    `In battle a hero dodges ${percent(DODGE_PER_AGILITY)} of physical hits for each point over the attacker (${percent(MAX_DODGE)} at most; a forest adds ${percent(FOREST_DODGE)})`,
+    `In battle a hero dodges ${percentText(DODGE_PER_AGILITY)} of physical hits for each point over the attacker (${percentText(MAX_DODGE)} at most; a forest adds ${percentText(FOREST_DODGE)})`,
     `Moves ${BASE_MOVE} tiles a turn, +1 for every ${AGILITY_PER_EXTRA_MOVE} Agility`,
     aimFact('agility'),
     'On the aiming card: the more Agility an enemy has, the further, faster and jerkier it moves, so it’s harder to hit',
@@ -103,7 +99,7 @@ const STAT_RULES: Record<StatName, () => string[]> = {
     `Cuts magic damage taken by 1 per point (it is your resistance): magic damage is ${BASE_DAMAGE} + power − resistance, at least 1`,
     `+${MP_PER_WISDOM} most MP per point`,
     'MP back at the start of each turn: half your Wisdom, rounded down',
-    `Steadier hits: a hit can roll up to ${percent(MAX_DAMAGE_SPREAD)} higher or lower, ${percent(SPREAD_CUT_PER_WISDOM)} less per point`,
+    `Steadier hits: a hit can roll up to ${percentText(MAX_DAMAGE_SPREAD)} higher or lower, ${percentText(SPREAD_CUT_PER_WISDOM)} less per point`,
     aimFact('wisdom'),
   ],
   intelligence: () => [

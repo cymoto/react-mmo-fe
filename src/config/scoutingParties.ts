@@ -5,6 +5,8 @@
  *
  * n's numbers are marked "n"; every number is easy to dial up or down here.
  */
+import { MILLISECONDS_PER_MINUTE } from '../core/timeUnits'
+
 // ---------------------------------------------------------------------------
 // Who goes, and how many parties
 // ---------------------------------------------------------------------------
@@ -20,13 +22,10 @@ export const SCOUTING_PARTIES_AT_ONCE = 3
 // Time
 // ---------------------------------------------------------------------------
 
-/** One minute, in milliseconds (the game's clocks count in milliseconds). */
-const MINUTE_MS = 60_000
-
 /** How long a scouting party is away for each stop of its expedition (n: 10 minutes). Must stay above 0. */
-export const SCOUTING_MS_PER_STOP = 10 * MINUTE_MS
+export const SCOUTING_MS_PER_STOP = 10 * MILLISECONDS_PER_MINUTE
 /** How long the heroes of a failed party rest before they can go anywhere again (n: worn out for 30 minutes). */
-export const SCOUTING_WORN_OUT_MS = 30 * MINUTE_MS
+export const SCOUTING_WORN_OUT_MS = 30 * MILLISECONDS_PER_MINUTE
 
 // ---------------------------------------------------------------------------
 // The success chance

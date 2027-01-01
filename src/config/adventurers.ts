@@ -4,6 +4,7 @@
  * (100 copper = 1 bronze, 100 bronze = 1 silver), written as a base number in
  * priced(...), which multiplies it by PRICE_SCALE (5, see economy.ts).
  */
+import { MILLISECONDS_PER_MINUTE } from '../core/timeUnits'
 import { priced } from './economy'
 
 // --- The inn ---
@@ -12,7 +13,7 @@ export const ROSTER_SLOTS = 6
 /** How many recruits the inn offers at once (n: 6, "put 6 recruits at a time into inn"). */
 export const RECRUITS_PER_REFRESH = 6
 /** How long until the inn rolls a new list, in milliseconds (10 minutes). */
-export const INN_REFRESH_MS = 10 * 60 * 1000
+export const INN_REFRESH_MS = 10 * MILLISECONDS_PER_MINUTE
 /** Each starting stat is rolled from this lowest to this highest value. */
 export const STARTING_STAT_MIN = 1
 export const STARTING_STAT_MAX = 6

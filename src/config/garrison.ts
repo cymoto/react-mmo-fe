@@ -6,6 +6,7 @@
  * Every number here is a first guess, to be tuned once it's been played.
  * (Troops' battle stats are in troopStats.ts; the names of the troop kinds in troops.ts.)
  */
+import { SECONDS_PER_HOUR } from '../core/timeUnits'
 import { TROOP_KINDS, type TroopCounts, type TroopKind } from './troops'
 import { priced } from './economy'
 
@@ -28,7 +29,7 @@ export const TROOP_CAP_PER_LEVEL = 4
 /** Every troop costs this much copper a day to keep, at home or out with a convoy. It's charged a bit at a time as time passes (5 x 1 = 5 copper). */
 export const TROOP_UPKEEP_PER_DAY = priced(1)
 /** How long a day is, in seconds (24 hours on the game's clock). */
-export const SECONDS_PER_DAY = 24 * 60 * 60
+export const SECONDS_PER_DAY = 24 * SECONDS_PER_HOUR
 
 // --- Garrison levels ---
 /** A garrison starts at this level when it's built... */

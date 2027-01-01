@@ -2,12 +2,14 @@
  * World map config: the kingdom, the villages, convoys and raids.
  * Change a number here and the whole game picks it up.
  */
+import { MILLISECONDS_PER_HOUR, MILLISECONDS_PER_MINUTE, SECONDS_PER_HOUR, SECONDS_PER_MINUTE } from '../core/timeUnits'
+
 
 // --- The kingdom ---
 /** The kingdom earns this much copper each second on its own, before any village sends any. */
 export const BASE_COPPER_PER_SECOND = 1
 /** Time away counts for at most this long (8 hours), so leaving for a week isn't worth a week. */
-export const MAX_AWAY_SECONDS = 8 * 60 * 60
+export const MAX_AWAY_SECONDS = 8 * SECONDS_PER_HOUR
 
 // --- Where things are ---
 /** The map is this many units wide and tall. Positions below are in these units. */
@@ -42,13 +44,13 @@ export const VILLAGE_UNLOCK_ORDER: 'nearestCastleFirst' | 'spotOrder' = 'nearest
 
 // --- Convoys ---
 /** Each village sends a convoy this often, on the half hour (milliseconds: 30 minutes). */
-export const CONVOY_EVERY_MS = 30 * 60 * 1000
+export const CONVOY_EVERY_MS = 30 * MILLISECONDS_PER_MINUTE
 /** A convoy spends this many seconds on the road to the kingdom (1.5 hours) before stables, whatever the road's length, so several are on a road at once. */
-export const CONVOY_TRIP_SECONDS = 90 * 60
+export const CONVOY_TRIP_SECONDS = 90 * SECONDS_PER_MINUTE
 /** Each stable in a village keeps this share of its convoys' trip time (0.9 = 10% faster per stable)... */
 export const STABLE_TRIP_KEEP = 0.9
 /** ...but no convoy is ever faster than this (10 minutes). */
-export const CONVOY_MIN_TRIP_SECONDS = 10 * 60
+export const CONVOY_MIN_TRIP_SECONDS = 10 * SECONDS_PER_MINUTE
 
 // --- Raids ---
 /** The chance raiders hit a village each time its convoy is due to leave (0.1 = 10%)... */
@@ -75,9 +77,9 @@ export const VILLAGE_EVENT_CHANCE = 0.05
  * A village is grateful after a quest party helped travellers on the road (see quests/questRun.ts).
  */
 export const VILLAGE_MOODS = {
-  festival: { name: 'Festival', output: 1.5, raids: 1, lastsMs: 2 * 60 * 60 * 1000 },
-  sickness: { name: 'Sickness', output: 0.5, raids: 1, lastsMs: 2 * 60 * 60 * 1000 },
-  grateful: { name: 'Grateful', output: 1.25, raids: 0.5, lastsMs: 4 * 60 * 60 * 1000 },
+  festival: { name: 'Festival', output: 1.5, raids: 1, lastsMs: 2 * MILLISECONDS_PER_HOUR },
+  sickness: { name: 'Sickness', output: 0.5, raids: 1, lastsMs: 2 * MILLISECONDS_PER_HOUR },
+  grateful: { name: 'Grateful', output: 1.25, raids: 0.5, lastsMs: 4 * MILLISECONDS_PER_HOUR },
 } as const
 /**
  * Hospitals and community centers (n: "each one change by 5% cap at 10").

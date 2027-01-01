@@ -1,12 +1,13 @@
 // Sessions: after a Google sign-in, the browser gets a cookie that says who the player is.
 
+import { MILLISECONDS_PER_HOUR, MILLISECONDS_PER_SECOND } from '../src/core/timeUnits'
 import { maySignIn } from './allowedEmail'
 import type { Env } from './env'
 import { readCookie, randomToken, sha256, workerCookie } from './http'
 
 const SESSION_COOKIE = 'idle_session'
 /** A sign-in lasts 90 days on a browser. */
-const SESSION_MS = 90 * 24 * 60 * 60 * 1000
+const SESSION_MS = 90 * 24 * MILLISECONDS_PER_HOUR
 
 /**
  * Remembers the player (or their new email) and starts a session. Returns the Set-Cookie header.
@@ -23,7 +24,7 @@ export const startSession = async (env: Env, googleId: string, email: string): P
     ).bind(googleId, email, now),
     env.DB.prepare('INSERT INTO sessions (token_hash, google_id, expires_at) VALUES (?, ?, ?)').bind(await sha256(token), googleId, now + SESSION_MS),
   ])
-  return sessionCookie(token, SESSION_MS / 1000)
+  return sessionCookie(token, SESSION_MS / MILLISECONDS_PER_SECOND)
 }
 
 /** Who is signed in on this browser, or null. */

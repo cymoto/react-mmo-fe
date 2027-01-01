@@ -29,6 +29,7 @@
  *   entrySearch.ts    the search box for long sections
  *   infoEntry.ts      what an entry is, and wording they share
  */
+import { percentText } from '../core/percentText'
 import { BOSS_BASE_HP, BOSS_HP_PER_ADVENTURER, ENEMIES } from '../config/enemies'
 import { SAILORS_TO_SAIL } from '../config/port'
 import { STAT_ROLL_AT_NEED, STAT_ROLL_CEILING, STAT_ROLL_FLOOR, STAT_ROLL_PER_POINT } from '../config/quests'
@@ -233,12 +234,10 @@ const eventsSection = (): InfoSection => {
 
 /** The line above the quest events: how to use the list, and how a stat check's odds work (src/config/quests.ts). */
 const eventsIntro = (): string => {
-  const atNeed = Math.round(STAT_ROLL_AT_NEED * 100)
-  const perPoint = Math.round(STAT_ROLL_PER_POINT * 100)
   return (
     'Admins only: every stop a quest can make, and what each choice does. Each group opens with a click; type in the box to search them all; click a picture to see it big. ' +
-    `A stat check passes ${atNeed}% of the time when the party's best has exactly the stat it needs, ${perPoint}% more or less for each point over or under, ` +
-    `never below ${Math.round(STAT_ROLL_FLOOR * 100)}% or above ${Math.round(STAT_ROLL_CEILING * 100)}%.`
+    `A stat check passes ${percentText(STAT_ROLL_AT_NEED)} of the time when the party's best has exactly the stat it needs, ${percentText(STAT_ROLL_PER_POINT)} more or less for each point over or under, ` +
+    `never below ${percentText(STAT_ROLL_FLOOR)} or above ${percentText(STAT_ROLL_CEILING)}.`
   )
 }
 

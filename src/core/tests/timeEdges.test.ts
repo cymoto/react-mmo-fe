@@ -9,12 +9,13 @@
  * times and check nothing throws and no clock is spoiled.
  */
 import { describe, expect, it } from 'vitest'
+import { MILLISECONDS_PER_HOUR } from '../timeUnits'
 import { applyAction } from '../applyAction'
 import { createNewGame, type GameState } from '../gameState'
 import { LOCAL_PLAYER } from '../actions'
 
 const START = 1_766_282_400_000 // a fixed moment, in milliseconds
-const HOUR = 60 * 60 * 1000
+const HOUR = MILLISECONDS_PER_HOUR
 
 /** A tick at this moment. */
 const tickAt = (now: number) => ({ type: 'tick', now, player: LOCAL_PLAYER }) as const

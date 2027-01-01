@@ -1,6 +1,7 @@
 // Reading Google's answer at the end of a sign-in (see google.ts): swapping the code for
 // Google's ID token, and checking that the token is for this app and a verified email.
 
+import { MILLISECONDS_PER_SECOND } from '../src/core/timeUnits'
 import type { Env } from './env'
 
 /** Where Google sends the browser back. It must be the same on both steps of the sign-in. */
@@ -42,7 +43,7 @@ export const signInClaims = async (env: Env, code: string): Promise<GoogleUser |
 export const trustedUser = (claims: Record<string, unknown>, clientId: string | undefined, nowMs: number): GoogleUser | null => {
   const fromGoogle = claims.iss === 'https://accounts.google.com' || claims.iss === 'accounts.google.com'
   const forThisApp = claims.aud === clientId
-  const fresh = typeof claims.exp === 'number' && claims.exp * 1000 > nowMs
+  const fresh = typeof claims.exp === 'number' && claims.exp * MILLISECONDS_PER_SECOND > nowMs
   const ok = fromGoogle && forThisApp && fresh && claims.email_verified === true && typeof claims.sub === 'string' && typeof claims.email === 'string'
   return ok ? { sub: claims.sub as string, email: claims.email as string } : null
 }

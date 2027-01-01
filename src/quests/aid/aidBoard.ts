@@ -48,7 +48,12 @@ export interface AidBoard {
 
 /** How many steps of AID_CARGO_STEP the cargo is above the smallest aid quest (0 or more). */
 export const aidSteps = (cargo: AidCargo): number => {
-  return Math.max(0, Math.floor((cargoTotal(cargo) - 2 * AID_CARGO_MIN) / AID_CARGO_STEP))
+  return Math.max(0, Math.floor((cargoTotal(cargo) - smallestCargoTotal()) / AID_CARGO_STEP))
+}
+
+/** The food and medicine together of the smallest aid quest: AID_CARGO_MIN of each. */
+const smallestCargoTotal = (): number => {
+  return cargoTotal({ food: AID_CARGO_MIN, medicine: AID_CARGO_MIN })
 }
 
 /** What an aid quest pays: the base reward plus each step's, and experience for each stop. */

@@ -19,7 +19,7 @@ export const UNIQUE_HEROES_INTRO =
   'Heroes with their own look, gear and abilities. Each one offers their own set quests on the Quest board, one at a time; win the last and they join you for free. They take no roster slot, can’t be dismissed, and level up like anyone else.'
 
 /** The id of a unique hero's entry, like "unique-noelani". */
-export const uniqueHeroEntryId = (heroId: UniqueHeroId): string => {
+const uniqueHeroEntryId = (heroId: UniqueHeroId): string => {
   return `unique-${heroId}`
 }
 

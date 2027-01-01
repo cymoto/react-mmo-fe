@@ -41,6 +41,7 @@
 import { CONVOY_EVERY_MS } from '../../config/map'
 import type { GameState } from '../../core/gameState'
 import { SeededDice } from '../../core/random'
+import { secondsBetween } from '../../economy/seconds'
 import { withFightLetter } from '../../mail/fightLetters'
 import type { Inbox } from '../../mail/inbox'
 import { worldOf, type World } from './clockWorld'
@@ -124,7 +125,7 @@ const isDepartureTime = (time: number): boolean => {
 
 /** Every village makes things from the map's clock up to `until`, and the clock moves to `until`. */
 const passTime = (world: World, until: number): World => {
-  const seconds = (until - world.map.clock) / 1000
+  const seconds = secondsBetween(world.map.clock, until)
   const villages = world.map.villages.map((village) => produce(village, seconds))
   return { ...world, map: { ...world.map, villages, clock: until } }
 }

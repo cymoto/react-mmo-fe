@@ -3,6 +3,7 @@
  * challenge rating above them. The boss entries (bossEntries.ts) reuse the
  * movement, special and behaviour lines, so a boss reads like any other enemy.
  */
+import { percentText } from '../core/percentText'
 import { DODGE_PER_AGILITY } from '../config/combat'
 import { DEFAULT_CHALLENGE_RATING, DEFENSE_PER_CR, HP_GROWTH_PER_CR, POWER_PER_CR } from '../config/challengeRating'
 import type { EnemyStats } from '../config/enemies'
@@ -26,11 +27,10 @@ export const enemyEntry = (kind: string, stats: EnemyStats): InfoEntry => {
  * src/config/challengeRating.ts (and the usual quests' CR from bossQuests.json), so the text always matches the rule.
  */
 export const challengeRatingIntro = (): string => {
-  const hpPercent = Math.round(HP_GROWTH_PER_CR * 100)
   const crPerDefense = Math.round(1 / DEFENSE_PER_CR)
   return (
     `Enemy stats depend on the challenge rating (CR). Usual quests are CR ${BOSS_QUEST_KIND.challengeRating}; an expedition’s CR comes from its risk, and an aid quest’s grows with its cargo. The stats below are at CR ${DEFAULT_CHALLENGE_RATING}. ` +
-    `Each CR above 1 adds ${hpPercent}% of the CR 1 HP, +${POWER_PER_CR} attack, spell power and miracle power (only the kinds it has), ` +
+    `Each CR above 1 adds ${percentText(HP_GROWTH_PER_CR)} of the CR 1 HP, +${POWER_PER_CR} attack, spell power and miracle power (only the kinds it has), ` +
     `and +1 defense and resistance every ${crPerDefense} CR.`
   )
 }
@@ -43,8 +43,7 @@ const enemyFightingFact = (stats: EnemyStats): string => {
 
 /** How far it walks and hits, and how its Agility helps it dodge. */
 export const enemyMovementFact = (stats: EnemyStats): string => {
-  const dodgePercent = Math.round(DODGE_PER_AGILITY * 100)
-  return `Moves ${stats.move} · Range ${enemyRangeText(stats)} · Agility ${stats.agility} (dodges ${dodgePercent}% of physical hits for each point it has over the attacker)`
+  return `Moves ${stats.move} · Range ${enemyRangeText(stats)} · Agility ${stats.agility} (dodges ${percentText(DODGE_PER_AGILITY)} of physical hits for each point it has over the attacker)`
 }
 
 /** "3" for an enemy that can hit anyone up to 3 away, "2 to 10" for one (a mortarman) that can't hit anyone closer than 2. */
@@ -69,8 +68,7 @@ export const enemySpecialFacts = (stats: EnemyStats): string[] => {
 
 /** The chaos siren's rest heal, with the numbers from src/config/restHeal.ts. */
 const restFact = (): string => {
-  const percent = Math.round(REST_HEAL_SHARE * 100)
-  return `Rests: on a turn it neither moves nor attacks, heals ${percent}% of its most HP. Once badly hurt with no hero within ${REST_SAFE_STEPS} steps, it stops running and rests`
+  return `Rests: on a turn it neither moves nor attacks, heals ${percentText(REST_HEAL_SHARE)} of its most HP. Once badly hurt with no hero within ${REST_SAFE_STEPS} steps, it stops running and rests`
 }
 
 /** "Behaves: ..." with what each of its AI tags makes it do. */

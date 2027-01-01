@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { MILLISECONDS_PER_HOUR } from '../../core/timeUnits'
 import { LOCAL_PLAYER } from '../../core/actions'
 import { createNewGame, type GameState } from '../../core/gameState'
 import { withEveryTownOpen } from '../../map/tests/testMap'
@@ -6,7 +7,7 @@ import { MAX_AWAY_SECONDS } from '../../config/map'
 import { payAwayEarnings, payIncome } from '../timePassing'
 
 const START = 1_766_282_400_000 // a fixed moment, in milliseconds
-const HOUR = 60 * 60 * 1000
+const HOUR = MILLISECONDS_PER_HOUR
 
 const tickAt = (now: number) => ({ type: 'tick', now, player: LOCAL_PLAYER }) as const
 const resumeAt = (now: number) => ({ type: 'resume', now, player: LOCAL_PLAYER }) as const

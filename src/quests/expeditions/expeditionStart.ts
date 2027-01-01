@@ -46,7 +46,7 @@ export const startExpedition = (state: GameState, action: StartExpeditionAction,
  * Who goes on the trip: the picked heroes, with your own character first when they're picked
  * (the first party tile in a fight is theirs, as on a quest). Nobody else is added.
  */
-export const expeditionParty = (state: GameState, picked: readonly string[]): string[] => {
+const expeditionParty = (state: GameState, picked: readonly string[]): string[] => {
   const you = state.playerHeroId
   if (you === null || !picked.includes(you)) return [...picked]
   return [you, ...picked.filter((id) => id !== you)]

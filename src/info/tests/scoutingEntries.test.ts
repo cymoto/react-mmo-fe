@@ -3,6 +3,7 @@
  * src/config/scoutingParties.ts and expeditions.json, so changing a number changes the text.
  */
 import { describe, expect, it } from 'vitest'
+import { wholeMinutesIn } from '../../core/timeUnits'
 import * as SCOUTING from '../../config/scoutingParties'
 import { EXPEDITION_KIND } from '../../quests/kinds/questKinds'
 import { infoSections } from '../encyclopedia'
@@ -21,7 +22,7 @@ describe('scouting entries', () => {
     const words = text()
     expect(words).toContain(`${SCOUTING.SCOUTING_PARTY_MIN} to ${SCOUTING.SCOUTING_PARTY_MAX} heroes`)
     expect(words).toContain(`${SCOUTING.SCOUTING_PARTIES_AT_ONCE} parties`)
-    expect(words).toContain(`${SCOUTING.SCOUTING_MS_PER_STOP / 60_000} minutes for each stop`)
+    expect(words).toContain(`${wholeMinutesIn(SCOUTING.SCOUTING_MS_PER_STOP)} minutes for each stop`)
     expect(words).toContain('never your own character')
   })
 
@@ -46,6 +47,6 @@ describe('scouting entries', () => {
     expect(words).toContain(`${percent(SCOUTING.SUCCESS_HAUL_SHARE)} of the card’s haul`)
     expect(words).toContain(`${Math.round(SCOUTING.CLOSE_CALL_MARGIN * 100)} points`)
     expect(words).toContain(`${percent(SCOUTING.CLOSE_CALL_HAUL_SHARE)} of the haul`)
-    expect(words).toContain(`worn out for ${SCOUTING.SCOUTING_WORN_OUT_MS / 60_000} minutes`)
+    expect(words).toContain(`worn out for ${wholeMinutesIn(SCOUTING.SCOUTING_WORN_OUT_MS)} minutes`)
   })
 })

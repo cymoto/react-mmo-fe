@@ -5,6 +5,7 @@
  */
 import { SCOUTING_WORN_OUT_MS } from '../../../config/scoutingParties'
 import type { GameState } from '../../../core/gameState'
+import { wholeMinutesIn } from '../../../core/timeUnits'
 import { formatMoney } from '../../../economy/money'
 import { RESOURCE_LABELS, SUPPLY_KINDS, type ResourceKind } from '../../../map/resources'
 import type { ScoutingNews } from '../../../mail/scoutingLetters'
@@ -38,7 +39,7 @@ const outcomeLine = (party: ScoutingParty, { outcome, amount, experience }: Scou
   const haul = amountInWords(party.resource, amount)
   if (outcome === 'success') return `They made it! ${haul} came home, and each of them earned ${experience} experience.`
   if (outcome === 'closeCall') return `A close call: they only brought back ${haul}, and each of them earned ${experience} experience.`
-  return `They failed and came home empty-handed. Nobody was lost, but they’re worn out for ${Math.round(SCOUTING_WORN_OUT_MS / 60_000)} minutes.`
+  return `They failed and came home empty-handed. Nobody was lost, but they’re worn out for ${wholeMinutesIn(SCOUTING_WORN_OUT_MS)} minutes.`
 }
 
 /** Like "4 Food came back unused.", or "" when everything they took was used. */

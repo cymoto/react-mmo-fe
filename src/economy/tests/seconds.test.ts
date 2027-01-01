@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { MILLISECONDS_PER_SECOND, secondsBetween, wholeSecondsBetween } from '../seconds'
+import { secondsBetween, wholeSecondsBetween } from '../seconds'
 
 describe('counting seconds', () => {
   it('counts 1000 milliseconds as one second', () => {
-    expect(MILLISECONDS_PER_SECOND).toBe(1000)
     expect(secondsBetween(5000, 6000)).toBe(1)
   })
 

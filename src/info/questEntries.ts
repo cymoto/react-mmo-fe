@@ -3,6 +3,7 @@
  * camp quests, aid quests, and giving up a battle. Every number comes from the quest board's
  * JSON (src/quests/kinds/data/) and src/config/quests.ts, so the Info tab changes with them.
  */
+import { percentText } from '../core/percentText'
 import { LOOT_CHANCE, MAX_PARTY } from '../config/quests'
 import { VILLAGES_OPEN_AT_START } from '../config/map'
 import { formatMoney } from '../economy/money'
@@ -18,11 +19,6 @@ export const questEntries = (): InfoEntry[] => {
   return [usualQuestEntry(), townsEntry(), campEntry(), aidEntry(), giveUpEntry()]
 }
 
-/** A share as a whole percent, like "50%" for 0.5. */
-const percent = (share: number): string => {
-  return `${Math.round(share * 100)}%`
-}
-
 /** The usual quests: stops, a villain at the end, the party and the reward. */
 const usualQuestEntry = (): InfoEntry => {
   const { boardSize, stops, rewardPerStop } = BOSS_QUEST_KIND
@@ -32,7 +28,7 @@ const usualQuestEntry = (): InfoEntry => {
     facts: [
       `The board shows ${boardSize} at a time (more while more towns are locked). Each has ${stops.min} to ${stops.max} stops: quest events, then a battle with its villain at the last`,
       `Up to ${MAX_PARTY} heroes you pick go, and your own character always goes on top of them. If your character falls, or everyone does, the quest fails and pays nothing`,
-      `Each stop is worth ${formatMoney(rewardPerStop.copper)} and ${rewardPerStop.experience} experience for each hero, and there’s a ${percent(LOOT_CHANCE)} chance one armory item comes home too`,
+      `Each stop is worth ${formatMoney(rewardPerStop.copper)} and ${rewardPerStop.experience} experience for each hero, and there’s a ${percentText(LOOT_CHANCE)} chance one armory item comes home too`,
     ],
   }
 }
