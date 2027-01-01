@@ -1,7 +1,8 @@
 /**
  * The map itself: grass, the shore down the left edge with the port town
  * on it, a road from the castle to each village and one to the port, the castle, the villages
- * with their next-convoy timers and per-second counters, and the convoys.
+ * with their next-convoy timers, and the convoys. (What each village makes per second and
+ * its garrison's upkeep are in its panel under the map, so convoys don't cover them.)
  *
  * Everything is placed by percent of the map's size (positions come from
  * src/config/map.ts), so the map can be any width. Convoys are drawn
@@ -33,7 +34,6 @@ export const MapBoard = ({
   picked,
   onPick,
   onPickConvoy,
-  upkeepOf,
   portNeedsYou,
 }: {
   map: WorldMap
@@ -41,8 +41,6 @@ export const MapBoard = ({
   picked: string | null
   onPick: (id: string) => void
   onPickConvoy: (id: string) => void
-  /** What a village's garrison troops cost a day, in copper (shown above villages with a garrison). */
-  upkeepOf: (villageId: string) => number
   /** True while pirates wait to be fought (a trip stopped at sea, or a raid): the port gets a red "!". */
   portNeedsYou: boolean
 }) => {
@@ -61,7 +59,6 @@ export const MapBoard = ({
           picked={village.id === picked}
           onPick={onPick}
           clock={map.clock}
-          upkeep={upkeepOf(village.id)}
           locked={!isVillageOpen(map, village.id)}
         />
       ))}

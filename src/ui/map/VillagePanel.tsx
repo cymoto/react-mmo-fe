@@ -1,5 +1,6 @@
 /**
- * The panel for the village the player clicked: what it has stored, its
+ * The panel for the village the player clicked: what it makes per second and its
+ * garrison's upkeep (above what it has stored), what it has stored, its
  * buildings (with a Build button for each), its garrison (once built), its
  * stockpile, its raid chances, and any festival, sickness or grateful mood going on.
  */
@@ -22,6 +23,7 @@ import { GarrisonPanel } from './GarrisonPanel'
 import { villageUpkeep } from './text/garrisonText'
 import { garrisonCardUpkeep } from './text/villageLabels'
 import { StoredAmounts } from './HeldAmounts'
+import { VillageOutput } from './VillageOutput'
 import { unguardedRaidText } from './text/raidText'
 import { rateText } from './text/rateText'
 import { ResourceIcon } from './ResourceIcon'
@@ -49,13 +51,17 @@ export const VillagePanel = ({ game, village }: PanelPartProps) => {
   )
 }
 
-/** What's going on in the village: an attack, its mood, what it has stored, the next convoy, and any bandit camp. */
+/**
+ * What's going on in the village: an attack, its mood, its upkeep and what it makes per second,
+ * what it has stored, the next convoy, and any bandit camp.
+ */
 const VillageNews = ({ game, village }: PanelPartProps) => {
   const { clock } = game.state.map
   return (
     <>
       {isUnderAttack(game.state.fights, village.id) && <p className="under-attack">Under attack: defend it from your Mail.</p>}
       {village.mood && <p className={`village-mood village-mood-${village.mood.kind}`}>{describeMood(village.mood, clock)}</p>}
+      <VillageOutput village={village} upkeep={villageUpkeep(game.state, village.id)} />
       <p className="shop-detail">
         Stored: <StoredAmounts stored={village.stored} />
       </p>

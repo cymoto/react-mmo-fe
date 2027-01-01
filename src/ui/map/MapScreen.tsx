@@ -3,8 +3,9 @@
  * villages, and the convoys travelling the roads.
  *
  * - The first time, it asks the player to name the kingdom.
- * - Above each village is what it makes per second.
- * - Clicking a village opens its panel under the map: build there, set its
+ * - Above each village is when its next convoy leaves.
+ * - Clicking a village opens its panel under the map: what it makes per second and
+ *   its garrison's upkeep (above what it has stored), build there, set its
  *   stockpile, and see its raid chances.
  * - The port town sits on the shore at the left. Clicking it opens the Port
  *   panel: its buildings, ships, trade trips and stockpile (see ui/port/).
@@ -25,7 +26,6 @@ import type { Game } from '../useGame'
 import { SupplyAmounts } from './HeldAmounts'
 import { MapBoard, PORT_PICK_ID } from './MapBoard'
 import { PortPanel } from '../port/PortPanel'
-import { villageUpkeep } from './text/garrisonText'
 import { ConvoyPanel, NextConvoys } from './ConvoyPanel'
 import { VillagePanel } from './VillagePanel'
 
@@ -50,7 +50,6 @@ export const MapScreen = ({ game }: { game: Game }) => {
         picked={pickedId}
         onPick={(id) => setPickedId(toggleOpen(pickedId, id))}
         onPickConvoy={(id) => setConvoyId(toggleOpen(convoyId, id))}
-        upkeepOf={(id) => villageUpkeep(game.state, id)}
         portNeedsYou={game.state.port.fights.length > 0}
       />
       {convoy ? <ConvoyPanel convoy={convoy} map={map} onClose={() => setConvoyId(null)} /> : <NextConvoys map={map} />}

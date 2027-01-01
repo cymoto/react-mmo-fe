@@ -1,7 +1,8 @@
 /**
- * The small labels above each village on the map (its next convoy, what it
- * makes per second, its garrison's upkeep) and what each says when the mouse
- * hovers over it, plus the upkeep line on the garrison's building card.
+ * The small labels for a village: its next convoy (over it on the map), what it
+ * makes per second and its garrison's upkeep (in its panel, above what it has
+ * stored), what each says when the mouse hovers over it, plus the upkeep line on
+ * the garrison's building card.
  * Plain functions, so they're easy to test.
  */
 import { formatMoney } from '../../../economy/money'
@@ -17,7 +18,7 @@ export const convoyTimerTitle = (): string => {
   return "When this village's next convoy leaves"
 }
 
-/** The garrison's upkeep above the village, like "Upkeep 5 copper/day". */
+/** The garrison's upkeep in the village's panel, like "Upkeep 5 copper/day". */
 export const upkeepLabel = (perDay: number): string => {
   return `Upkeep ${formatMoney(perDay)}/day`
 }

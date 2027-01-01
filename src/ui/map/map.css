@@ -54,22 +54,6 @@
   white-space: nowrap;
 }
 .map-kingdom-label { color: var(--teal); font-weight: bold; }
-.village-counter {
-  display: grid;
-  grid-template-columns: repeat(3, auto);
-  gap: 0 6px;
-  margin: 0 0 2px;
-  padding: 2px 6px;
-  list-style: none;
-  background: rgba(6, 10, 11, 0.85);
-  border: 1px solid var(--edge);
-  border-radius: 4px;
-  color: var(--ink);
-  font-size: 10px;
-  white-space: nowrap;
-}
-.village-counter li { display: flex; align-items: center; gap: 2px; }
-.village-counter .resource-icon { width: 12px; height: 12px; }
 .convoy-timer { margin-bottom: 2px; padding: 0 5px; background: rgba(6, 10, 11, 0.85); border-radius: 4px; color: var(--teal); font-size: 10px; white-space: nowrap; }
 /* The convoy slides along its road between ticks. It's a button, so it can be clicked. */
 .map-convoy {
@@ -107,9 +91,8 @@
 .stockpile input { width: 90px; margin-left: auto; }
 .map-news { margin-top: 10px; font-size: 14px; }
 
-/* On a phone the counters get too small to read on the map, so they sit tighter. */
+/* On a phone the labels get too small to read on the map, so they're a little smaller. */
 @media (max-width: 600px) {
-  .village-counter { grid-template-columns: repeat(2, auto); font-size: 9px; }
   .map-label { font-size: 10px; }
 }
 /* The garrison section of a village panel: one row per kind of troop. */
