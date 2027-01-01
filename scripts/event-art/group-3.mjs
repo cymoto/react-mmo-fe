@@ -1118,3 +1118,6 @@ export const SCENES = {
   singing_graves: singingGraves,
   sleeping_giant: sleepingGiant,
 }
+
+/** Shared with group 5's scenes (scripts/event-art/group-5.mjs), so its people look like this group's. */
+export { person }
