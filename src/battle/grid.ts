@@ -69,6 +69,20 @@ export const everyTile = (map: BattleMap): Tile[] => {
   return tiles
 }
 
+/**
+ * The `size` x `size` square of tiles centred on `center` (an odd size, like 3 for a Fireball),
+ * row by row, without the parts that fall off the map.
+ */
+export const squareAround = (map: BattleMap, center: Tile, size: number): Tile[] => {
+  // How far the square reaches from its middle each way: 1 for a 3 x 3 square.
+  const reach = Math.floor(size / 2)
+  const tiles: Tile[] = []
+  for (let dy = -reach; dy <= reach; dy++) {
+    for (let dx = -reach; dx <= reach; dx++) tiles.push({ x: center.x + dx, y: center.y + dy })
+  }
+  return tiles.filter((tile) => isInside(map, tile))
+}
+
 /** True if the tile is on the map (not off an edge). */
 export const isInside = (map: BattleMap, tile: Tile): boolean => {
   return tile.x >= 0 && tile.y >= 0 && tile.x < map.cols && tile.y < map.rows

@@ -33,7 +33,7 @@ import { STRAIGHT_WAYS, straightLineLandings } from './straightLine'
 import { fistsOf } from './uniqueHeroUnit'
 
 /** Every tile her lunge could land on from where she stands now (none for a unit without fists). */
-export const lungeLandings = (battle: Battle, unit: BattleUnit): Tile[] => {
+const lungeLandings = (battle: Battle, unit: BattleUnit): Tile[] => {
   const fists = fistsOf(unit)
   return fists ? straightLineLandings(battle, unit.tile, fists.lungeTiles) : []
 }

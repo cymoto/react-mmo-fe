@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { noTroops } from '../../config/troops'
 import { createPlaygroundBattle } from '../../battle/setup/playground'
 import { SeededDice } from '../random'
-import { battleCommandOf } from '../battleCommands'
+import { BATTLE_ACTION_TYPES, battleCommandOf, isBattleAction } from '../battleCommands'
 import { LOCAL_PLAYER, type Action } from '../actions'
 
 describe('battleCommandOf', () => {
@@ -21,6 +21,15 @@ describe('battleCommandOf', () => {
 
   it('gives null for an action that is not a battle command', () => {
     expect(battleCommandOf({ type: 'markMailRead', player: LOCAL_PLAYER } as never)).toBeNull()
+    expect(isBattleAction({ type: 'markMailRead', player: LOCAL_PLAYER } as never)).toBe(false)
+  })
+
+  it('has a command for every battle action type, so a type listed as a battle action is never dropped', () => {
+    for (const type of BATTLE_ACTION_TYPES) {
+      const action = { type, player: LOCAL_PLAYER } as unknown as Action
+      expect(isBattleAction(action), type).toBe(true)
+      expect(battleCommandOf(action), type).not.toBeNull()
+    }
   })
 
   // Each of these is a command, but the rifleman can't do it, so the battle comes back unchanged.

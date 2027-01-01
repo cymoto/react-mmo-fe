@@ -21,11 +21,11 @@ import { blockDamage } from '../statusEffects/barrier'
 import type { SeededDice } from '../../core/random'
 import { withFallen } from './abilities'
 import { addLog, findUnit, livingFighters, replaceUnit, type Battle } from '../battleState'
-import { magicDamage, rollDamage } from '../attacks/combat'
+import { magicDamage, rollDamage, shieldHalved } from '../attacks/combat'
 import { isInside, tileKey, type BattleMap, type Tile } from '../grid'
 import { withDamageTaken } from '../hitPoints'
 import { lineForHit } from '../../uniqueHeroes/combat/talents/faeStatuses'
-import { hitTakerOf, takesTheHitLine } from '../../uniqueHeroes/combat/guardLinks'
+import { hitTakerOf, takesTheHitLines } from '../../uniqueHeroes/combat/guardLinks'
 import type { BattleUnit } from '../units'
 
 /** The four ways the dragon can face to breathe. */
@@ -85,7 +85,7 @@ export const breatheFire = (battle: Battle, dragonId: string, direction: BreathD
 const burnHero = (battle: Battle, dragon: BattleUnit, meant: BattleUnit, dice: SeededDice, halved: boolean): Battle => {
   // Penelope takes the fire meant for the ally she guards, on top of her own (see uniqueHeroes/combat/guardLinks.ts).
   const hero = hitTakerOf(battle, meant)
-  const noted = hero.id === meant.id ? battle : addLog(battle, takesTheHitLine(hero, meant))
+  const noted = addLog(battle, ...takesTheHitLines(hero, meant))
   const damage = fireDamage(dragon, hero, dice, halved)
   return addLog(replaceUnit(noted, withDamageTaken(hero, damage)), lineForHit(hero, damage, `The flames burn ${hero.name} for ${damage}.`))
 }
@@ -93,5 +93,5 @@ const burnHero = (battle: Battle, dragon: BattleUnit, meant: BattleUnit, dice: S
 /** One hero's share of the fire: the dragon's magic hit, rolled, halved while shielded, then less any Barrier. */
 const fireDamage = (dragon: BattleUnit, hero: BattleUnit, dice: SeededDice, halved: boolean): number => {
   const rolled = rollDamage(magicDamage(dragon, hero), dragon, dice)
-  return blockDamage(hero, halved ? Math.ceil(rolled / 2) : rolled)
+  return blockDamage(hero, shieldHalved(rolled, halved))
 }

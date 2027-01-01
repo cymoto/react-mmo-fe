@@ -7,7 +7,7 @@ import { findUnit, replaceUnit } from '../../../battle/battleState'
 import { makeTestBattle } from '../../../battle/tests/testBattle'
 import { makeTestUnit } from '../../../battle/tests/testUnit'
 import type { BattleUnit } from '../../../battle/units'
-import { guardOf, guardPairs, hitTakerOf, takesTheHitLine, withoutGuards } from '../guardLinks'
+import { guardOf, guardPairs, hitTakerOf, takesTheHitLine, takesTheHitLines, withoutGuards } from '../guardLinks'
 
 const penelope = makeTestUnit({ id: 'pen', name: 'Penelope', uniqueHeroId: 'penelope', tile: { x: 2, y: 2 }, guarding: 'bran' })
 const bran = makeTestUnit({ id: 'bran', name: 'Bran', tile: { x: 3, y: 2 }, guardedBy: 'pen' })
@@ -94,5 +94,10 @@ describe('guardPairs and the log line', () => {
 
   it('says she takes the hit for him', () => {
     expect(takesTheHitLine(penelope, bran)).toBe('Penelope takes the hit for Bran.')
+  })
+
+  it('has that line only when the one hit is not the one the hit was meant for', () => {
+    expect(takesTheHitLines(penelope, bran)).toEqual(['Penelope takes the hit for Bran.'])
+    expect(takesTheHitLines(bran, bran)).toEqual([])
   })
 })

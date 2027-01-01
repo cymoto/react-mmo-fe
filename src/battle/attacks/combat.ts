@@ -14,7 +14,8 @@
  *   steadies their hand: 3% less spread per point, so 10 Wisdom always hits
  *   for the same amount. (A unit's `resistance` is its Wisdom.)
  *
- * All the numbers are first guesses. The rolls use the seeded dice.
+ * All the numbers are first guesses, kept in src/config/combat.ts (and FOREST_DODGE
+ * in src/config/terrain.ts). The rolls use the seeded dice.
  */
 import type { SeededDice } from '../../core/random'
 import type { BattleUnit } from '../units'
@@ -107,7 +108,15 @@ export const resolveAttack = (attacker: BattleUnit, target: BattleUnit, dice: Se
     return { dodged: true, damage: 0 }
   }
   const damage = rollDamage(attackDamage(attacker, target), attacker, dice)
-  return { dodged: false, damage: halved ? Math.ceil(damage / 2) : damage }
+  return { dodged: false, damage: shieldHalved(damage, halved) }
+}
+
+/**
+ * A hit's damage while the party is shielded (a quest event can give the party a shield for the first
+ * enemy turn): half, rounded up, so a shielded hit still does at least 1. Unshielded, it's unchanged.
+ */
+export const shieldHalved = (damage: number, halved: boolean): number => {
+  return halved ? Math.ceil(damage / 2) : damage
 }
 
 /** Every hit does at least 1. */

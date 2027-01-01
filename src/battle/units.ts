@@ -297,6 +297,14 @@ export const moveRangeFor = (agility: number): number => {
   return BASE_MOVE + Math.floor(agility / AGILITY_PER_EXTRA_MOVE)
 }
 
+/**
+ * The number after the last dash at the end of a unit's id, for its name: "sailor-2" -> "2",
+ * "troop-guard-12" -> "12". "" when the id doesn't end that way (like "boss").
+ */
+export const idNumber = (id: string): string => {
+  return /-(\d+)$/.exec(id)?.[1] ?? ''
+}
+
 /** True while the unit still has HP. A fallen unit stays in the battle with 0 HP. */
 export const isAlive = (unit: BattleUnit): boolean => {
   return unit.hp > 0

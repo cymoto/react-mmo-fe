@@ -1,13 +1,13 @@
 /**
- * Edge inputs for aimed spells: aiming at your own tile, a line of length 0,
- * and areas at the map's corner.
+ * Edge inputs for aimed spells: aiming at your own tile, a line of length 0
+ * and ice aimed at the caster. (Areas at the map's corner: see aimedSpells.test.ts.)
  *
  * Why: these turn a picked tile into a direction (Math.sign of a difference)
  * and step along it. Aimed at yourself the direction would be 0,0 and the bolt
  * would "fly" on the spot, so they must come back empty instead.
  */
 import { describe, expect, it } from 'vitest'
-import { areaTiles, canCastAt, hitTiles, lineTiles } from '../aimedSpells'
+import { canCastAt, hitTiles, lineTiles } from '../aimedSpells'
 import { iceTilesFor } from '../iceWall'
 import { makeTestBattle } from '../../tests/testBattle'
 import { makeTestUnit } from '../../tests/testUnit'
@@ -25,10 +25,6 @@ describe('aimed spells at the edges', () => {
     expect(lineTiles(battle.map, { x: 0, y: 0 }, { x: 1, y: 0 }, 0)).toEqual([])
     expect(lineTiles(battle.map, { x: 0, y: 0 }, { x: 1, y: 0 }, -3)).toEqual([])
     expect(lineTiles(battle.map, { x: 0, y: 0 }, { x: -1, y: 0 }, 8)).toEqual([])
-  })
-
-  it('an area in the corner keeps only the tiles on the map', () => {
-    expect(areaTiles(battle.map, { x: 0, y: 0 })).toHaveLength(4)
   })
 
   it('ice aimed at the caster’s own tile raises nothing', () => {

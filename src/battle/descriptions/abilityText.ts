@@ -5,6 +5,7 @@
 import type { EnemyAbility } from '../abilities/abilities'
 import { POISON_HP_SHARE, POISON_TURNS, SLOW_MOVE_CUT } from '../../config/combat'
 import { FLAME_BREATH_MIN_TARGETS } from '../../config/dragon'
+import { percentText, plural } from './words'
 
 /** A line for the Info tab, like "Life drain: instead of attacking, takes 2 HP from...". */
 export const describeAbility = (ability: EnemyAbility): string => {
@@ -16,15 +17,15 @@ export const describeAbility = (ability: EnemyAbility): string => {
     case 'regenerate':
       return `Regenerates: heals ${ability.amount} HP at the start of each of its turns`
     case 'splash':
-      return `Boulder: a hit also lands on the target's allies next to it, for ${percent(ability.share)} of the damage`
+      return `Boulder: a hit also lands on the target's allies next to it, for ${percentText(ability.share)} of the damage`
     case 'siphon':
-      return `Siphon: heals itself for ${percent(ability.share)} of the damage it does`
+      return `Siphon: heals itself for ${percentText(ability.share)} of the damage it does`
     case 'chill':
       return `Chill: each hit also drains ${ability.mp} MP from the target`
     case 'warMachine':
       return `War machine: attacks ${ability.shots} times each turn: its long gun, or, with a hero right next to it, a flamethrower that burns every hero next to it (fire from its spell power, can't be dodged)`
     case 'poison':
-      return `Poison: a hit also poisons the target, who loses ${percent(POISON_HP_SHARE)} of their most HP at the start of each of their turns for ${POISON_TURNS} turns (a new bite starts it over; it doesn't stack)`
+      return `Poison: a hit also poisons the target, who loses ${percentText(POISON_HP_SHARE)} of their most HP at the start of each of their turns for ${POISON_TURNS} turns (a new bite starts it over; it doesn't stack)`
     case 'slow':
       return `Frost bite: a hit also slows the target, who walks ${SLOW_MOVE_CUT} fewer tiles on their next turn`
     case 'summon':
@@ -42,14 +43,4 @@ export const describeAbility = (ability: EnemyAbility): string => {
  */
 export const describeCaptainWeapons = (pistolRange: number, pistolAttack: number): string => {
   return `Pistol and sword: Shoot fires his pistol (up to ${pistolRange} squares, ${pistolAttack} attack, through the aiming game) and Attack swings his sword at someone next to him. Each once a turn, at the same enemy or different ones, in either order, and he can walk the rest of his move between them`
-}
-
-/** "thrall" for 1, "thralls" for any other count. */
-const plural = (word: string, count: number): string => {
-  return count === 1 ? word : `${word}s`
-}
-
-/** 0.5 -> "50%". */
-const percent = (share: number): string => {
-  return `${Math.round(share * 100)}%`
 }

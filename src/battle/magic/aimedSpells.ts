@@ -19,8 +19,9 @@ import { blockDamage } from '../statusEffects/barrier'
 import { addLog, afterHurt, findUnit, replaceUnit, unitAt, type Battle } from '../battleState'
 import { poweredAmount, rollDamage } from '../attacks/combat'
 import type { SeededDice } from '../../core/random'
-import { distance, everyTile, hasLineOfSight, isInside, isWall, sameTile, type BattleMap, type Tile } from '../grid'
+import { distance, everyTile, hasLineOfSight, isInside, isWall, sameTile, squareAround, type BattleMap, type Tile } from '../grid'
 import { canFreeze, iceTilesFor, raiseIce } from './iceWall'
+import { AREA_SPELL_SIZE } from '../../config/spells'
 import { knowsAndCanPay, paidFor, SPELLS, type SpellId } from './spells'
 import { spellAmount } from './spellEffects'
 import { withDamageTaken } from '../hitPoints'
@@ -37,17 +38,13 @@ const DIRECTIONS: Tile[] = [
   { x: 0, y: -1 },
 ]
 
-/** The 3 x 3 square around a tile, without the parts off the map. */
+/** The square an area spell hits around a tile (3 x 3, AREA_SPELL_SIZE in config/spells.ts), without the parts off the map. */
 export const areaTiles = (map: BattleMap, center: Tile): Tile[] => {
-  const tiles: Tile[] = []
-  for (let dy = -1; dy <= 1; dy++) {
-    for (let dx = -1; dx <= 1; dx++) tiles.push({ x: center.x + dx, y: center.y + dy })
-  }
-  return tiles.filter((tile) => isInside(map, tile))
+  return squareAround(map, center, AREA_SPELL_SIZE)
 }
 
 /** The tiles a line spell passes over, one step at a time, stopping at the map's edge or a mountain. */
-export const lineTiles = (map: BattleMap, from: Tile, direction: Tile, length = 8): Tile[] => {
+export const lineTiles = (map: BattleMap, from: Tile, direction: Tile, length: number): Tile[] => {
   const tiles: Tile[] = []
   for (let step = 1; step <= length; step++) {
     const tile = { x: from.x + direction.x * step, y: from.y + direction.y * step }

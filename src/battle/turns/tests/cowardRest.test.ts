@@ -6,23 +6,22 @@ import { findUnit } from '../../battleState'
 import { catchBreath } from '../cowardRest'
 import { runEnemyPhase } from '../enemyPhase'
 import { makeTestBattle } from '../../tests/testBattle'
-import { makeTestUnit } from '../../tests/testUnit'
+import { makeHeroAt, makeTestUnit } from '../../tests/testUnit'
 
-const hero = (id: string, x: number, y: number, more = {}) => makeTestUnit({ id, name: id, tile: { x, y }, ...more })
 // A coward that is already running (its mode is "fleeing"), at 2 of 20 HP.
 const runner = (x: number, y: number, more = {}) =>
   makeTestUnit({ id: 'e1', side: 'enemy', name: 'Bone hound', tile: { x, y }, hp: 2, maxHp: 20, ai: { ...startingBrain(['coward']), mode: 'fleeing' }, ...more })
 
 describe('catchBreath (a fleeing coward resting)', () => {
-  const farHero = hero('a1', 0, 0)
+  const farHero = makeHeroAt('a1', 0, 0)
 
   // Rows: who is about, and the HP the runner (at (7,5)) heals to and gains.
   it.each([
     { name: 'gets back 10% of its most HP when no hero is close by', units: [runner(7, 5), farHero], hp: 4, gained: 2 },
     { name: 'never goes above its most HP', units: [runner(7, 5, { hp: 19 }), farHero], hp: 20, gained: 1 },
-    { name: 'a cart close by does not count', units: [runner(7, 5), hero('c1', 6, 5, { structure: 'cart' }), farHero], hp: 4, gained: 2 },
-    { name: 'a fallen hero close by does not count', units: [runner(7, 5), hero('a1', 6, 5, { hp: 0 }), hero('a2', 0, 0)], hp: 4, gained: 2 },
-    { name: `rests with a hero ${COWARD_REST_SAFE_STEPS + 1} steps away`, units: [runner(7, 5), hero('a1', 7 - COWARD_REST_SAFE_STEPS - 1, 5)], hp: 4, gained: 2 },
+    { name: 'a cart close by does not count', units: [runner(7, 5), makeHeroAt('c1', 6, 5, { structure: 'cart' }), farHero], hp: 4, gained: 2 },
+    { name: 'a fallen hero close by does not count', units: [runner(7, 5), makeHeroAt('a1', 6, 5, { hp: 0 }), makeHeroAt('a2', 0, 0)], hp: 4, gained: 2 },
+    { name: `rests with a hero ${COWARD_REST_SAFE_STEPS + 1} steps away`, units: [runner(7, 5), makeHeroAt('a1', 7 - COWARD_REST_SAFE_STEPS - 1, 5)], hp: 4, gained: 2 },
   ])('$name', ({ units, hp, gained }) => {
     const after = catchBreath(makeTestBattle(units), 'e1')
     expect(findUnit(after, 'e1')!.hp).toBe(hp)
@@ -31,8 +30,8 @@ describe('catchBreath (a fleeing coward resting)', () => {
 
   // Rows: why it doesn't rest. catchBreath hands back the same battle.
   it.each([
-    { name: `a hero exactly ${COWARD_REST_SAFE_STEPS} steps away (still close by)`, units: [runner(7, 5), hero('a1', 7 - COWARD_REST_SAFE_STEPS, 5)] },
-    { name: 'a troop close by (troops count too)', units: [runner(7, 5), hero('t1', 6, 5, { kind: 'troop' })] },
+    { name: `a hero exactly ${COWARD_REST_SAFE_STEPS} steps away (still close by)`, units: [runner(7, 5), makeHeroAt('a1', 7 - COWARD_REST_SAFE_STEPS, 5)] },
+    { name: 'a troop close by (troops count too)', units: [runner(7, 5), makeHeroAt('t1', 6, 5, { kind: 'troop' })] },
     { name: 'it is not fleeing', units: [runner(7, 5, { ai: { ...startingBrain(['coward']), mode: 'attacking' } }), farHero] },
     { name: 'it has no AI (never fleeing)', units: [runner(7, 5, { ai: null }), farHero] },
     { name: 'it is at full HP', units: [runner(7, 5, { hp: 20 }), farHero] },
@@ -51,7 +50,7 @@ describe('catchBreath (a fleeing coward resting)', () => {
 describe('on the enemy turn', () => {
   it('a coward that runs clear of the heroes catches its breath at the end of its turn, with a +HP scene', () => {
     const coward = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Bone hound', tile: { x: 4, y: 0 }, hp: 2, maxHp: 20, ai: startingBrain(['coward']) })
-    const after = runEnemyPhase(makeTestBattle([hero('a1', 0, 0), coward]), new SeededDice(9))
+    const after = runEnemyPhase(makeTestBattle([makeHeroAt('a1', 0, 0), coward]), new SeededDice(9))
     expect(findUnit(after, 'e1')!.hp).toBe(4)
     expect(after.log).toContain('Bone hound catches its breath (+2 HP).')
     const scene = after.scenes.at(-1)!
@@ -63,7 +62,7 @@ describe('on the enemy turn', () => {
     // A tiny 3 by 1 corridor: it can't get more than 2 steps away.
     const map = { cols: 3, rows: 1, walls: [], lakes: [], forests: [] }
     const coward = makeTestUnit({ id: 'e1', side: 'enemy', name: 'Bone hound', tile: { x: 1, y: 0 }, hp: 2, maxHp: 20, ai: startingBrain(['coward']) })
-    const after = runEnemyPhase(makeTestBattle([hero('a1', 0, 0, { hp: 20 }), coward], { map }), new SeededDice(9))
+    const after = runEnemyPhase(makeTestBattle([makeHeroAt('a1', 0, 0, { hp: 20 }), coward], { map }), new SeededDice(9))
     expect(after.log.some((line) => line.includes('catches its breath'))).toBe(false)
   })
 })

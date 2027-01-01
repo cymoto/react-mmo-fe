@@ -23,13 +23,9 @@ const enemy = (id: string, x: number, y: number) =>
 const keys = (tiles: { x: number; y: number }[]) => tiles.map(tileKey).sort()
 
 describe('areaTiles', () => {
-  it('is the 3 x 3 square around the centre', () => {
+  it('is the 3 x 3 square around the centre, stopping at the edge of the map', () => {
     const battle = makeTestBattle([])
     expect(areaTiles(battle.map, { x: 3, y: 3 })).toHaveLength(9)
-  })
-
-  it('stops at the edge of the map', () => {
-    const battle = makeTestBattle([])
     expect(keys(areaTiles(battle.map, { x: 0, y: 0 }))).toEqual(['0,0', '0,1', '1,0', '1,1'])
   })
 })
@@ -37,12 +33,12 @@ describe('areaTiles', () => {
 describe('lineTiles', () => {
   it('goes up to 8 squares straight out, stopping at the edge', () => {
     const battle = makeTestBattle([])
-    expect(lineTiles(battle.map, { x: 1, y: 2 }, { x: 1, y: 0 }).map(tileKey)).toEqual(['2,2', '3,2', '4,2', '5,2', '6,2', '7,2'])
+    expect(lineTiles(battle.map, { x: 1, y: 2 }, { x: 1, y: 0 }, 8).map(tileKey)).toEqual(['2,2', '3,2', '4,2', '5,2', '6,2', '7,2'])
   })
 
   it('stops before a wall', () => {
     const battle = makeTestBattle([], { map: { cols: 8, rows: 6, walls: [{ x: 4, y: 2 }], lakes: [], forests: [] } })
-    expect(lineTiles(battle.map, { x: 1, y: 2 }, { x: 1, y: 0 }).map(tileKey)).toEqual(['2,2', '3,2'])
+    expect(lineTiles(battle.map, { x: 1, y: 2 }, { x: 1, y: 0 }, 8).map(tileKey)).toEqual(['2,2', '3,2'])
   })
 })
 

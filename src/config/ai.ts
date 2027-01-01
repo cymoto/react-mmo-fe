@@ -55,3 +55,6 @@ export const COWARD_REST_SAFE_STEPS = 3
 
 /** How much a resting coward gets back: this share of its max HP (0.1 = 10%), rounded, at least 1. */
 export const COWARD_REST_HEAL = 0.1
+
+/** An enemy healer heals an ally who is below this share of their max HP (see src/battle/ai/healing/healing.ts). A first guess. */
+export const HEAL_BELOW = 0.7

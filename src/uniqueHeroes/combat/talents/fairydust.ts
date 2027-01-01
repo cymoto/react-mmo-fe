@@ -8,7 +8,7 @@
  */
 import { FAIRYDUST_AREA, FAIRYDUST_RANGE } from '../../../config/faeTalents'
 import { livingUnits, replaceUnit, type Battle } from '../../../battle/battleState'
-import { distance, everyTile, isInside, sameTile, type Tile } from '../../../battle/grid'
+import { distance, everyTile, sameTile, squareAround, type Tile } from '../../../battle/grid'
 import type { BattleUnit } from '../../../battle/units'
 import { dusted } from './faeStatuses'
 
@@ -19,12 +19,7 @@ export const fairydustCenters = (battle: Battle, unit: BattleUnit): Tile[] => {
 
 /** The square of tiles Fairydust covers around `center` (cut off where it goes past the map's edge). */
 export const fairydustArea = (battle: Battle, center: Tile): Tile[] => {
-  const reach = Math.floor(FAIRYDUST_AREA / 2)
-  const tiles: Tile[] = []
-  for (let dy = -reach; dy <= reach; dy++) {
-    for (let dx = -reach; dx <= reach; dx++) tiles.push({ x: center.x + dx, y: center.y + dy })
-  }
-  return tiles.filter((tile) => isInside(battle.map, tile))
+  return squareAround(battle.map, center, FAIRYDUST_AREA)
 }
 
 /** The enemies standing in Fairydust's square around `center`, in the battle's order. */

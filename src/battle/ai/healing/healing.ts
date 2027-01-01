@@ -7,15 +7,14 @@
  * the spell, and it can walk to a tile in the spell's range this turn. Of
  * those tiles it picks the one furthest from the adventurers, to stay safe.
  */
+// How hurt an ally must be before it's healed lives in the config, so it's easy to change.
+import { HEAL_BELOW } from '../../../config/ai'
 import type { Battle } from '../../battleState'
 import { distance, hasLineOfSight, type Tile } from '../../grid'
 import { SPELLS, type SpellId } from '../../magic/spells'
 import type { BattleUnit } from '../../units'
 import { livingAllies } from '../senses/sides'
 import { safestTile, walkableTiles } from '../movement/walkOptions'
-
-/** An ally counts as badly hurt below this share of their max HP. A first guess. */
-export const HEAL_BELOW = 0.7
 
 /** A heal for this turn: where to walk, who to heal, and with which spell. */
 export interface HealPlan {

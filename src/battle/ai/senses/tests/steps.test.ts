@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { makeTestBattle } from '../../../tests/testBattle'
-import { everyTile, stepCounter, stepsToNearestPlayer } from '../steps'
-import { makePlayer, mapWithGaps, testMap } from '../../tests/testAi'
+import { stepCounter, stepsToNearestPlayer } from '../steps'
+import { makePlayer, mapWithGaps } from '../../tests/testAi'
 
 describe('stepCounter', () => {
   it('counts steps around the mountains', () => {
@@ -24,12 +24,5 @@ describe('stepsToNearestPlayer', () => {
 
   it('is Infinity once every adventurer has fallen', () => {
     expect(stepsToNearestPlayer(makeTestBattle([makePlayer('a1', 0, 0, { hp: 0 })]), { x: 5, y: 5 })).toBe(Infinity)
-  })
-})
-
-describe('everyTile', () => {
-  it('lists every tile row by row, left to right', () => {
-    const tiles = everyTile({ ...testMap(), cols: 2, rows: 2 })
-    expect(tiles).toEqual([{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 1 }])
   })
 })

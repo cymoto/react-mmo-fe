@@ -26,7 +26,7 @@ import { DEFAULT_HERO_LOOK } from '../../heroes/heroLook'
 import { maxHp, type Stats } from '../../heroes/stats'
 import type { Tile } from '../grid'
 import { unitFromAdventurer } from '../party/adventurerUnit'
-import type { BattleUnit, Outfit } from '../units'
+import { idNumber, type BattleUnit, type Outfit } from '../units'
 
 /** Where a unit stands until the boarding battle puts it on the deck. */
 const OFF_DECK: Tile = { x: 0, y: 0 }
@@ -74,7 +74,7 @@ export const hasDeckSheet = (unit: BattleUnit): boolean => {
 
 /** A sailor of the player's crew ("sailor-2" is "Sailor 2"), with a wooden club, at full HP. */
 export const sailorUnit = (id: string, tile: Tile): BattleUnit => {
-  const name = `${SAILOR_LOADOUT.name} ${numberOf(id)}`.trim()
+  const name = `${SAILOR_LOADOUT.name} ${idNumber(id)}`.trim()
   // The vest is only a picture: as far as the rules go a sailor wears no armor.
   const gear = { weapon: SAILOR_LOADOUT.weapon, armor: null }
   return standInUnit(standIn(id, name, SAILOR_LOADOUT.stats, gear), tile, NAVY_SAILOR_KIND, { armor: SAILOR_LOADOUT.outfitArmor, weapon: SAILOR_LOADOUT.weapon })
@@ -123,11 +123,6 @@ const officerUnit = (id: string): BattleUnit => {
   const { name, stats, weapon, pistolAttack } = DEFAULT_CAPTAIN
   const unit = standInUnit(standIn(id, name, stats, { weapon, armor: null }), OFF_DECK, DEFAULT_CAPTAIN_KIND, { armor: null, weapon })
   return { ...unit, ability: { kind: 'pistolAndSword', pistolRange: PISTOL_RANGE, pistolAttack } }
-}
-
-/** The number at the end of an id ("sailor-2" -> "2"), or "" when it has none. */
-const numberOf = (id: string): string => {
-  return /-(\d+)$/.exec(id)?.[1] ?? ''
 }
 
 /**
