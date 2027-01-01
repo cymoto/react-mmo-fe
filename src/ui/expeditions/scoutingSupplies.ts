@@ -1,7 +1,7 @@
 /**
  * Small sums and words for the scouting party picker (ScoutingPicker.tsx), kept apart from the
  * screen so they're easy to test: where each supply slider starts, what the party takes, and how
- * the chance and a hero's busy mark read. The rules (src/quests/expeditions/scouting/) decide how
+ * the chance reads. The rules (src/quests/expeditions/scouting/) decide how
  * much is "enough" and what the chance is; these only shape what the screen shows and sends.
  */
 import type { ResourceKind } from '../../map/resources'
@@ -34,11 +34,3 @@ export const chancePercent = (chance: number): string => {
   return `${Math.round(chance * 100)}%`
 }
 
-/**
- * The mark beside a hero who can't go anywhere because of a scouting party: "Scouting" while
- * they're away on one, "Worn out" while they rest after one that failed, or null when neither.
- */
-export const scoutingMarkWords = ({ away, busy }: { away: boolean; busy: boolean }): string | null => {
-  if (away) return 'Scouting'
-  return busy ? 'Worn out' : null
-}
