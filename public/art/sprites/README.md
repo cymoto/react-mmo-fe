@@ -206,7 +206,7 @@ Draw each sheet facing that one way only. On the battle board the game mirrors a
 Use these. They're made to be painted over. Every sheet has its own template at the same path
 under [`templates/`](templates/) (hair has one per style), the exact size of the sheet, with the
 placeholder drawn faintly underneath to trace over, plus blank ones (`hero-template.png`,
-`enemy-template.png`, `hair-template.png`, `effect-16.png` to `effect-48.png`) and big labelled
+`enemy-template.png`, `hair-template.png`, `effect-16.png` to `effect-48.png`, `effect-32-6-frames.png`) and big labelled
 guides. The full list, with sizes, is in [`../REPLACE-THE-ART.md`](../REPLACE-THE-ART.md#25-the-templates).
 
 ### Hero guide
@@ -411,7 +411,7 @@ An effect sheet is **one single row** of frames (no rows for different animation
 
 - Each frame is a **square**. Different effects use different square sizes (16, 24, 32 or 48
   pixels), listed in [`../REPLACE-THE-ART.md`](../REPLACE-THE-ART.md#24-effects-arrows-spells-and-slashes).
-- Frames play **left to right**.
+- Most effects have **4 frames**; `blink` has 6. Frames play **left to right**.
 - So a sheet is **frames x size wide** and **size tall**. For example `arrow.png` has 4 frames of
   24 x 24, so it's **96 x 24** pixels.
 
@@ -422,8 +422,8 @@ How it plays depends on the effect (the "How it plays" column of that table):
   turns it to aim at the target and, for a miss, lets it fly on past.
 - **lobbed high:** like flies, but it goes up in an arc. Draw it pointing right too; the game tilts it.
 - **once, on each target / on the shooter / on the one acting:** the frames play **once**, start
-  to end, centred on that fighter, then it's gone. Make frame 1 the start (a spark) and frame 4
-  the end (fading smoke, a last twinkle).
+  to end, centred on that fighter, then it's gone. Make frame 1 the start (a spark) and the last
+  frame the end (fading smoke, a last twinkle).
 - **stretched across:** Lightning, Dr Warmachine's flamethrower and the dragon's breath. Draw it **from the left edge to the right edge** of
   the frame, through the middle. The game stretches the frame across the whole gap from the
   caster to the target (wider only, not taller), and loops the frames so it crackles.
@@ -508,7 +508,7 @@ drawing script too (`scripts/sprites/effects/<name>.mjs`, `frames`), run
   `src/ui/art/sprites.ts` finds the custom files; `src/sprites/unitSprites.ts` picks a unit's layers and `src/sprites/attackRows.ts` the row it plays when it acts;
   `src/ui/battle/units/SpriteFigure.tsx` draws them. `npm run check-sprites` is `scripts/check-custom-sprites.mjs`
   (its rules in `scripts/custom-sprites/checkSheet.mjs` for sheets, `checkBackground.mjs` for the screen backgrounds in
-  `public/art/backgrounds/custom/`). `npm run png-to-svg` (`scripts/png-to-svg.mjs`, rules in `scripts/custom-sprites/pngToSvg.mjs`)
+  `public/art/backgrounds/custom/`, `scripts/portraits/portraitRules.mjs` for the dialogue portraits in `public/art/portraits/custom/`). `npm run png-to-svg` (`scripts/png-to-svg.mjs`, rules in `scripts/custom-sprites/pngToSvg.mjs`)
   swaps one of the still SVG pictures for a PNG of the same size by writing the PNG into that SVG file.
 - [`../REPLACE-THE-ART.md`](../REPLACE-THE-ART.md) lists every picture's file, size, rows and place for artists. When a sheet,
   a picture, a size or a template changes, update it there (this page only explains how to draw).

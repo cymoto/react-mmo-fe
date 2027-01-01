@@ -19,7 +19,7 @@ The other two pages:
 
 ## The 30-second version
 
-There are four ways a picture gets swapped, depending on what it is:
+There are five ways a picture gets swapped, depending on what it is:
 
 | What | How you swap it | Gets drawn over by a script? |
 | --- | --- | --- |
@@ -89,9 +89,9 @@ All of these are **PNG, 8-bit RGBA, see-through background**. "Drop yours at" is
 | **Pirate rifleman and deckhand** (the pirates on deck) | `sprites/enemies/pirate_rifleman.png`, `pirate_deckhand.png` | **192 x 144** | 48 x 48 | 4 | **3**: `idle`, `attack`, `walk` | `sprites/custom/enemies/<id>.png` | `templates/enemies/<id>.png` | **left** | a boarding battle |
 | **Pirate captain** | `sprites/enemies/pirate_captain.png` | 192 x 96 | 48 x 48 | 4 | 2: `idle`, `attack` (pistol, then cutlass) | `sprites/custom/enemies/pirate_captain.png` | `templates/enemies/pirate_captain.png` | **left** | a boarding battle |
 | **Unique hero** (a hero with her own look, gear and quests, like Noelani: one whole picture per frame, nothing stacked, see 2.6) | `sprites/unique/<id>.png`, 3 files now: `noelani`, `vairess`, `penelope` | 192 x 288 | 48 x 48 | 4 | the same 6 as a hero (`idle`, `walk`, `swing`, `shoot-bow`, `shoot-gun`, `cast`) | `sprites/custom/unique/<id>.png` | `templates/unique/<id>.png` | right | Info > Animations > Unique heroes; her quest on the Quest board |
-| **Unique hero in battle** (her battle sheet, used only on the battle board and fight cards, like Noelani riding her brown horse; see 2.6) | `sprites/unique/noelani-mounted.png` | **256 x 192** | **64 x 64** | 4 | **3**: `idle`, `walk`, `shoot` | `sprites/custom/unique/noelani-mounted.png` | `templates/unique/noelani-mounted.png` | right | Info > Animations > Unique heroes ("Noelani in battle"); Info > Previews > Unique heroes; any battle she's in |
-| **Penelope in battle** (her battle sheet, with the club twice her height; see 2.6) | `sprites/unique/penelope-battle.png` | **704 x 880** | **176 x 176** | 4 | **5**: `idle`, `walk`, `smash`, `bodyguard`, `cast` | `sprites/custom/unique/penelope-battle.png` | `templates/unique/penelope-battle.png` | right | Info > Animations > Unique heroes ("Penelope in battle"); Info > Previews > Unique heroes; any battle she's in |
-| **Effect** (arrows, bullets, spells, slashes, bites: one row, no animations to pick from) | `sprites/effects/<id>.png`, 29 files (table in 2.4) | its own: **frames x size wide, size tall**, like `arrow.png` 96 x 24 | 16, 24, 32 or 48 square (table in 2.4) | 4 | **1** row | `sprites/custom/effects/<id>.png` | `templates/effects/<id>.png` (or a blank `templates/effect-16.png`, `effect-24.png`, `effect-32.png`, `effect-48.png`) | flying ones point **right** | Info > Animations > Effects; any fight card |
+| **Unique hero in battle** (her battle sheet, used only on the battle board and fight cards, like Noelani riding her brown horse; see 2.6) | `sprites/unique/noelani-mounted.png` | **256 x 192** | **64 x 64** | 4 | **3**: `idle`, `walk`, `shoot` | `sprites/custom/unique/noelani-mounted.png` | `templates/unique/noelani-mounted.png` | right | Info > Animations > Unique heroes ("Noelani in battle"); Info > Previews > Unique heroes (admins only); any battle she's in |
+| **Penelope in battle** (her battle sheet, with the club twice her height; see 2.6) | `sprites/unique/penelope-battle.png` | **704 x 880** | **176 x 176** | 4 | **5**: `idle`, `walk`, `smash`, `bodyguard`, `cast` | `sprites/custom/unique/penelope-battle.png` | `templates/unique/penelope-battle.png` | right | Info > Animations > Unique heroes ("Penelope in battle"); Info > Previews > Unique heroes (admins only); any battle she's in |
+| **Effect** (arrows, bullets, spells, slashes, bites: one row, no animations to pick from) | `sprites/effects/<id>.png`, 33 files (table in 2.4) | its own: **frames x size wide, size tall**, like `arrow.png` 96 x 24 | 16, 24, 32 or 48 square (table in 2.4) | 4 (`blink` has 6) | **1** row | `sprites/custom/effects/<id>.png` | `templates/effects/<id>.png` (or a blank `templates/effect-16.png`, `effect-24.png`, `effect-32.png`, `effect-48.png`) | flying ones point **right** | Info > Animations > Effects; any fight card |
 
 Which way they face: draw each sheet facing **one** way only. Heroes, troops, bandits and their
 layers face **right**. Every sheet in `enemies/` (captains and sailors too) faces **left**. The game
@@ -236,8 +236,8 @@ When something new is added to the game, it shows up there first.
 
 ### 2.4 Effects: arrows, spells and slashes
 
-An effect sheet is **one row of 4 square frames**, played left to right. Its frame size is its own
-(16, 24, 32 or 48), so the sheet is **4 x size wide and size tall**. Effects are drawn at the same
+An effect sheet is **one row of square frames** (4 of them, but 6 for `blink`), played left to right. Its
+frame size is its own (16, 24, 32 or 48), so the sheet is **frames x size wide and size tall**. Effects are drawn at the same
 pixel size as the fighters: a 48 x 48 explosion is as big as a whole hero. PNG, 8-bit RGBA,
 see-through. Drop yours at `sprites/custom/effects/<file name>`; start from
 `templates/effects/<file name>`.
@@ -247,8 +247,8 @@ How it plays:
 - **flies:** loops while it flies from the one acting (left of the fight card) to each target
   (right). Draw it **pointing right**; the game turns it to aim.
 - **flies (lobbed high):** the same, along a high arc.
-- **once, on each target / at the shooter / on the one acting:** plays its 4 frames once, centred on
-  that fighter. Frame 1 is the start (a spark), frame 4 the end (fading smoke).
+- **once, on each target / at the shooter / on the one acting:** plays its frames once, centred on
+  that fighter. Frame 1 is the start (a spark), the last frame the end (fading smoke).
 - **stretched across:** drawn from the left edge to the right edge of the frame, through the
   middle; the game stretches it (wider only) across the whole gap, and loops it.
 
@@ -257,11 +257,11 @@ more on drawing them.
 
 | File name | Frame size | Frames | **Sheet size** | How it plays | What it's for |
 | --- | --- | --- | --- | --- | --- |
-| `arrow.png` | 24 x 24 | 4 | **96 x 24** | flies | A bow's arrow (heroes with a hunting bow, skeleton archers). |
+| `arrow.png` | 24 x 24 | 4 | **96 x 24** | flies | A bow's arrow (heroes with a hunting bow, skeleton, bandit and automaton archers). |
 | `crossbow-bolt.png` | 16 x 16 | 4 | **64 x 16** | flies | A hand crossbow's bolt. |
-| `bullet.png` | 16 x 16 | 4 | **64 x 16** | flies | A musket ball (heroes with a musket, skeleton riflemen). Very fast. |
+| `bullet.png` | 16 x 16 | 4 | **64 x 16** | flies | A musket ball (heroes with a musket, skeleton and automaton riflemen, bandit musketeers). Very fast. |
 | `muzzle-flash.png` | 16 x 16 | 4 | **64 x 16** | once, at the shooter | The flash out of the musket barrel as the bullet leaves. |
-| `mortar-shell.png` | 16 x 16 | 4 | **64 x 16** | flies (lobbed high) | A mortar shell. When it lands, `blast` plays. |
+| `mortar-shell.png` | 16 x 16 | 4 | **64 x 16** | flies (lobbed high) | A mortar shell (heroes with a mortar, skeleton, troll and automaton mortarmen). When it lands, `blast` plays. |
 | `throwing-knife.png` | 16 x 16 | 4 | **64 x 16** | flies | A thrown knife, spinning. |
 | `rock.png` | 16 x 16 | 4 | **64 x 16** | flies (lobbed high) | The rock troll's boulder. |
 | `firebolt.png` | 24 x 24 | 4 | **96 x 24** | flies | The Firebolt spell. |
@@ -438,7 +438,7 @@ standing sheet (everywhere outside battle) and a battle sheet (the board and fig
 | Her portrait | `public/art/portraits/penelope.png` (96 x 144, `scripts/portraits/penelope.mjs`): her standing sheet's first `idle` frame 3 times bigger, like Noelani's. Replace it at `public/art/portraits/custom/penelope.png`, from `public/art/portraits/templates/penelope.png`. |
 
 Then `npm run check-sprites` checks them all (name, size, see-through), and you can look at both sheets in
-Info > Animations > Unique heroes (the battle sheets are "Noelani in battle" and "Penelope in battle") and the portrait in Info > Previews > Unique heroes and her quest's story scenes.
+Info > Animations > Unique heroes (the battle sheets are "Noelani in battle" and "Penelope in battle") and the portrait in Info > Previews > Unique heroes (admins only) and her quest's story scenes.
 
 To **add another unique hero's pictures** later: a new file in `scripts/sprites/unique/<id>.mjs`
 (copy `noelani.mjs`) and `scripts/portraits/<id>.mjs` (copy that `noelani.mjs`: an `id` and the
@@ -457,7 +457,7 @@ file in `src/uniqueHeroes/quests/data/`): see "Add a whole new unique hero" in `
 ## 3. Still pictures (no animation)
 
 These are one picture each, no frames. All are **SVG files** drawn by a script, except the quest
-event pictures, which are PNG. "Swap" says how to put yours in:
+event pictures and the story book pictures, which are PNG. "Swap" says how to put yours in:
 
 - **custom/**: drop a PNG in the custom folder; it wins, and no script ever writes there.
 - **overwrite PNG**: save your PNG over the file. Its drawing script would draw over it if someone
@@ -478,7 +478,7 @@ hard pixel edges.
 | **Sea wall and wall cannon** (port raids) | `naval/beach-wall.svg`, `naval/wall-cannon.svg`, `naval/wall-cannon-down.svg` | 48 x 48 | png-to-svg | `scripts/naval/draw-port-pieces.mjs` | cannon points right | Info > Battle playground > Naval battle > Port raid |
 | **Rifle card** (riflemen shooting from deck to deck) | `naval/ship-deck.svg`; `naval/sailor-rifleman.svg`, `-fire.svg`, `-down.svg` | deck 160 x 48; rifleman 24 x 32 | png-to-svg | `scripts/naval/draw-deck.mjs`, `draw-sailors.mjs` | rifleman right | a sea battle, when riflemen fire |
 | **Sea shots** | `naval/cannonball.svg`, `naval/splash.svg`, `naval/musket-flash.svg` | 8 x 8, 16 x 16, 12 x 12 | png-to-svg | `scripts/naval/draw-effects.mjs` | - | a sea battle |
-| **Quest event pictures** (50) | `events/<name>.png`: `beggar`, `bell`, `bone_fishers`, `bridge`, `candle_circle`, `caravan`, `chapel`, `coin`, `cove`, `crypt`, `deserter`, `ferry`, `fever_camp`, `fog`, `forge`, `frost_altar`, `frozen_lake`, `ghost_ship`, `gravedigger`, `hedge_witch`, `herald`, `hermit`, `knight_grave`, `lightning_ridge`, `mapmaker`, `merchant`, `mine`, `orchard`, `pilgrims`, `pitfighter`, `procession`, `roadside_dice`, `rockslide`, `shipwreck`, `shrine`, `singing_graves`, `sleeping_giant`, `spear_wall`, `storm`, `stranger`, `swollen_ford`, `tavern`, `tournament`, `troll_child`, `troll_toll`, `watchtower`, `web_hollow`, `wild_honey`, `wishing_well`, `wolves` (the names come from `image` in `src/quests/story/data/events.json`) | **384 x 216** PNG (16:9), filling the whole box | overwrite PNG | `scripts/draw-event-art.mjs` | - | a quest stop on the Quests tab; Info > Encyclopedia > Quest events |
+| **Quest event pictures** (50) | `events/<name>.png`: `beggar`, `bell`, `bone_fishers`, `bridge`, `candle_circle`, `caravan`, `chapel`, `coin`, `cove`, `crypt`, `deserter`, `ferry`, `fever_camp`, `fog`, `forge`, `frost_altar`, `frozen_lake`, `ghost_ship`, `gravedigger`, `hedge_witch`, `herald`, `hermit`, `knight_grave`, `lightning_ridge`, `mapmaker`, `merchant`, `mine`, `orchard`, `pilgrims`, `pitfighter`, `procession`, `roadside_dice`, `rockslide`, `shipwreck`, `shrine`, `singing_graves`, `sleeping_giant`, `spear_wall`, `storm`, `stranger`, `swollen_ford`, `tavern`, `tournament`, `troll_child`, `troll_toll`, `watchtower`, `web_hollow`, `wild_honey`, `wishing_well`, `wolves` (the names come from `image` in `src/quests/story/data/events.json`) | **384 x 216** PNG (16:9), filling the whole box | overwrite PNG | `scripts/draw-event-art.mjs` | - | a quest or expedition stop on the Quests tab; Info > Encyclopedia > Quest events |
 | **Story book pictures** (none yet; optional, one per story page) | `book/<name>.png`, named in the page's `picture` in `src/config/newGameBook.ts` (see [`src/config/newGameBook.README.md`](../../src/config/newGameBook.README.md)) | any PNG (about 160 x 90 looks right); shown up to 35% of the page's height | add your own file | nothing | - | Info > Previews > New game book (admins only) |
 | **Screen backgrounds** (14) | `backgrounds/<screen>.svg`: `home`, `map`, `inn`, `quests`, `expeditions`, `mail`, `barracks`, `armory`, `bazaar`, `magic-academy`, `temple`, `info`, `settings`, `admin` | 96 x 54 (yours: any 16:9 PNG, like 96 x 54 or 384 x 216) | **custom/**: `backgrounds/custom/<screen>.png` (see [`backgrounds/README.md`](backgrounds/README.md)) | `scripts/draw-screen-backgrounds.mjs` | - | behind that tab's panel |
 | **Village buildings** (11) | `buildings/<id>.svg`: `alchemist`, `apothecary`, `community-center`, `copper-mine`, `farm`, `fletcher`, `garrison`, `hospital`, `mage-outpost`, `stable`, `temple` | 40 x 36 | png-to-svg | `scripts/draw-building-art.mjs` | - | Map > a village's panel |
