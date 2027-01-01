@@ -7,6 +7,7 @@
  * robbed (see map/raids/raids.ts). The numbers are in src/config/map.ts.
  */
 import { CONVOY_MIN_TRIP_SECONDS, CONVOY_TRIP_SECONDS, STABLE_TRIP_KEEP } from '../../config/map'
+import { MILLISECONDS_PER_SECOND } from '../../core/timeUnits'
 import { noTroops, type TroopCounts } from '../../config/troops'
 import type { Resources } from '../resources'
 import { hasAnyTroops } from '../garrison/troopCounts'
@@ -44,7 +45,7 @@ export interface Convoy {
  * troops, none if left out), timed to arrive after the village's trip time.
  */
 export const newConvoy = (id: string, village: Village, load: Resources, leftAt: number, troops: TroopCounts = noTroops()): Convoy => {
-  const arrivesAt = leftAt + tripSeconds(village) * 1000
+  const arrivesAt = leftAt + tripSeconds(village) * MILLISECONDS_PER_SECOND
   const roadCheckAt = hasAnyTroops(troops) ? halfway(leftAt, arrivesAt) : null
   return { id, village: village.id, load, leftAt, arrivesAt, troops, roadCheckAt, frozenAt: null }
 }

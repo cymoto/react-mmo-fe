@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { CONVOY_EVERY_MS, MOOD_BUILDINGS_COUNTED, VILLAGE_EVENT_CHANCE, VILLAGE_MOODS } from '../../config/map'
 import { SeededDice } from '../../core/random'
+import { MILLISECONDS_PER_HOUR, MILLISECONDS_PER_MINUTE } from '../../core/timeUnits'
 import { describeMood, moodEndLine, moodIsOver, moodOutput, moodRaids, moodStartLine, moodChances, rollVillageEvent, withMood } from '../villageMoods'
 import { villageRates, type Village } from '../villages'
 import { advanceWorld } from '../worldClock/worldClock'
 import { gameWithFirstVillage, testVillage, neverRaided, withBuildings } from './testMap'
 
-const MINUTE = 60 * 1000
-const HOUR = 60 * MINUTE
+const MINUTE = MILLISECONDS_PER_MINUTE
+const HOUR = MILLISECONDS_PER_HOUR
 
 /** A village with one copper mine, so it makes 1 copper a second. */
 const mineVillage = (): Village => {
@@ -152,13 +153,12 @@ describe('mood words', () => {
     expect(describeMood({ kind: 'festival', endsAt: HOUR }, Number.NaN)).toMatch(/for 0m more$/)
   })
 
-  it('has a line of news for when each mood starts and ends', () => {
-    const village = mineVillage()
-    expect(moodStartLine(village, 'festival')).toBe('Ashford holds a festival. It makes more for a while.')
-    expect(moodStartLine(village, 'sickness')).toBe('A sickness spreads in Ashford. It makes less for a while.')
-    expect(moodStartLine(village, 'grateful')).toBe("Word of your party's kindness reaches Ashford. It's grateful for a while.")
-    expect(moodEndLine(village, 'festival')).toBe('The festival is over in Ashford.')
-    expect(moodEndLine(village, 'sickness')).toBe('The sickness has passed in Ashford.')
-    expect(moodEndLine(village, 'grateful')).toBe('Ashford is back to normal.')
+  it.each([
+    ['festival', 'Ashford holds a festival. It makes more for a while.', 'The festival is over in Ashford.'],
+    ['sickness', 'A sickness spreads in Ashford. It makes less for a while.', 'The sickness has passed in Ashford.'],
+    ['grateful', "Word of your party's kindness reaches Ashford. It's grateful for a while.", 'Ashford is back to normal.'],
+  ] as const)('has a line of news for when a %s starts and ends', (kind, startLine, endLine) => {
+    expect(moodStartLine(mineVillage(), kind)).toBe(startLine)
+    expect(moodEndLine(mineVillage(), kind)).toBe(endLine)
   })
 })

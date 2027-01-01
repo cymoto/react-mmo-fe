@@ -3,12 +3,13 @@
 // When Google sends the browser back, the state must match the cookie and be one we made,
 // and it's used up then, so a sign-in can't be replayed or started by another site.
 
+import { MILLISECONDS_PER_MINUTE } from '../src/core/timeUnits'
 import type { Env } from './env'
 import { readCookie, sha256, workerCookie } from './http'
 
 const STATE_COOKIE = 'idle_oauth_state'
 /** How long a started sign-in can take before its state stops working: 10 minutes. */
-export const STATE_MS = 10 * 60 * 1000
+export const STATE_MS = 10 * MILLISECONDS_PER_MINUTE
 /** Most unfinished sign-ins kept at once, so nobody can fill the table by starting sign-ins. */
 const MAX_OPEN_SIGN_INS = 200
 

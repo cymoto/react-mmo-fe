@@ -3,8 +3,10 @@
  * since 1970 (like Date.now()), but income and upkeep are counted per second.
  */
 
-/** How many milliseconds make one second. */
-export const MILLISECONDS_PER_SECOND = 1000
+import { MILLISECONDS_PER_SECOND } from '../core/timeUnits'
+
+// Passed on, so code that counts seconds can import everything from here.
+export { MILLISECONDS_PER_SECOND }
 
 /** The seconds between two moments, with any part of a second kept (negative if `to` is earlier). */
 export const secondsBetween = (from: number, to: number): number => {

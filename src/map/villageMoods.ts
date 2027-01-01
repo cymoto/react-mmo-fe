@@ -12,6 +12,8 @@
  * Every mood ends at a set time, and then the village is back to normal.
  * The numbers are in src/config/map.ts.
  */
+import { percentText } from '../core/percentText'
+import { MILLISECONDS_PER_MINUTE, MINUTES_PER_HOUR } from '../core/timeUnits'
 import { COMMUNITY_CENTER_FESTIVAL_BOOST, HOSPITAL_SICKNESS_CUT, MOOD_BUILDINGS_COUNTED, VILLAGE_EVENT_CHANCE, VILLAGE_MOODS } from '../config/map'
 import type { SeededDice } from '../core/random'
 import type { BuildingKind } from './resources'
@@ -103,9 +105,9 @@ export const describeMood = (mood: VillageMood, now: number): string => {
 /** The mood's effects in words, like ["makes 25% more", "raided 50% less often"]. Effects that change nothing are left out. */
 const moodEffects = (numbers: MoodNumbers): string[] => {
   const effects: string[] = []
-  if (numbers.output > 1) effects.push(`makes ${percent(numbers.output - 1)} more`)
-  if (numbers.output < 1) effects.push(`makes ${percent(1 - numbers.output)} less`)
-  if (numbers.raids !== 1) effects.push(`raided ${percent(1 - numbers.raids)} less often`)
+  if (numbers.output > 1) effects.push(`makes ${percentText(numbers.output - 1)} more`)
+  if (numbers.output < 1) effects.push(`makes ${percentText(1 - numbers.output)} less`)
+  if (numbers.raids !== 1) effects.push(`raided ${percentText(1 - numbers.raids)} less often`)
   return effects
 }
 
@@ -123,15 +125,10 @@ export const moodEndLine = (village: Village, kind: MoodKind): string => {
   return `${village.name} is back to normal.`
 }
 
-/** A share as a whole percent, like 0.25 -> "25%". */
-const percent = (share: number): string => {
-  return `${Math.round(share * 100)}%`
-}
-
 /** How long until the mood ends, like "1h 30m" or "45m", rounded up to the minute. */
 const timeLeft = (mood: VillageMood, now: number): string => {
   // "|| 0" turns NaN (a time that isn't a number) into 0, as Math.max(0, NaN) would still be NaN.
-  const minutes = Math.max(0, Math.ceil((mood.endsAt - now) / 60_000) || 0)
-  const hours = Math.floor(minutes / 60)
-  return hours > 0 ? `${hours}h ${minutes % 60}m` : `${minutes}m`
+  const minutes = Math.max(0, Math.ceil((mood.endsAt - now) / MILLISECONDS_PER_MINUTE) || 0)
+  const hours = Math.floor(minutes / MINUTES_PER_HOUR)
+  return hours > 0 ? `${hours}h ${minutes % MINUTES_PER_HOUR}m` : `${minutes}m`
 }

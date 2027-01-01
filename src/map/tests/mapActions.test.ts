@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { MILLISECONDS_PER_HOUR } from '../../core/timeUnits'
 import { LOCAL_PLAYER } from '../../core/actions'
 import { applyAction } from '../../core/applyAction'
 import { createNewGame, type GameState } from '../../core/gameState'
@@ -6,7 +7,7 @@ import { KINGDOM_NAME_MAX } from '../../config/playerCharacter'
 import { villageRates } from '../villages'
 import { firstVillageOfNewGame, gameWithFirstVillage, neverRaided, withBuildings, withEveryTownOpen } from './testMap'
 
-const HOUR = 60 * 60 * 1000
+const HOUR = MILLISECONDS_PER_HOUR
 /** A new game with every town open, so no village is locked (see map/townUnlocks.ts). */
 const game = () => withEveryTownOpen(createNewGame(0, 1))
 

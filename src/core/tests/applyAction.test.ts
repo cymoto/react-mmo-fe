@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { MILLISECONDS_PER_HOUR } from '../timeUnits'
 import { applyAction } from '../applyAction'
 import { createNewGame, type GameState } from '../gameState'
 import { LOCAL_PLAYER, type Action } from '../actions'
@@ -9,7 +10,7 @@ import { emptySupplies } from '../../map/resources'
 import { addMoney, moneyOf, toMoney } from '../../economy/money'
 
 const START = 1_766_282_400_000 // a fixed moment, in milliseconds
-const HOUR = 60 * 60 * 1000
+const HOUR = MILLISECONDS_PER_HOUR
 
 /** A tick at this moment. */
 const tickAt = (now: number) => ({ type: 'tick', now, player: LOCAL_PLAYER }) as const

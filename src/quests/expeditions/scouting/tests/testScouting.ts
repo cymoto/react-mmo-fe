@@ -2,6 +2,7 @@
  * Helpers for the scouting party tests only: a game with a few heroes, an arrows card on the
  * Expeditions board and supplies in the store, and short ways to send a party and let time pass.
  */
+import { MILLISECONDS_PER_MINUTE } from '../../../../core/timeUnits'
 import { applyAction } from '../../../../core/applyAction'
 import { LOCAL_PLAYER } from '../../../../core/actions'
 import { createNewGame, type GameState } from '../../../../core/gameState'
@@ -49,7 +50,7 @@ export const tickAt = (state: GameState, now: number): GameState => {
 }
 
 /** Minutes in milliseconds. */
-export const minutes = (count: number): number => count * 60_000
+export const minutes = (count: number): number => count * MILLISECONDS_PER_MINUTE
 
 /**
  * The game with one more scouting party holding these heroes: still out, or (given `wornOutUntil`)

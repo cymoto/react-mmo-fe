@@ -25,7 +25,7 @@ export const shipEntries = (): InfoEntry[] => {
 }
 
 /** One ship kind: who sails it, its guns, hull and moves, who's aboard, and (the player's) price. */
-export const shipEntry = (kind: ShipKind): InfoEntry => {
+const shipEntry = (kind: ShipKind): InfoEntry => {
   const info: ShipKindInfo = SHIP_KINDS[kind]
   const facts = info.owner === 'player' ? playerShipFacts(info) : pirateShipFacts(info)
   return { id: shipEntryId(kind), name: info.name, facts }
@@ -56,7 +56,7 @@ const pirateShipFacts = (info: ShipKindInfo): string[] => {
 }
 
 /** The wall cannon: one gun on the beach wall that fires straight out along its row and needs no crew. */
-export const wallCannonEntry = (): InfoEntry => {
+const wallCannonEntry = (): InfoEntry => {
   return {
     id: WALL_CANNON_ENTRY_ID,
     name: 'Wall cannon',

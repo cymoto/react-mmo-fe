@@ -88,43 +88,45 @@ describe('giving up a quest’s battle', () => {
   })
 })
 
-describe('giving up an expedition’s fight', () => {
-  const cave = makeTestEvent({ id: 'cave', kind: 'discovery', site: [{ inside: 'ghosts' }], choices: [{ label: 'Go in', chosen: [{ battle: 'site' }] }] })
-  const library: StoryLibrary = makeTestLibrary({ events: [cave] })
-  const inTheFight = (): GameState => {
-    const game = youWith([mira], library)
-    const ready = { ...game, expeditionBoard: { offers: [{ resource: 'arrows' as const, risk: 'low' as const, stops: 3, seed: 7 }], rolled: 7 } }
-    const started = startExpedition(ready, { type: 'startExpedition', resource: 'arrows', party: [mira.id], player: LOCAL_PLAYER }, library)
-    return continueOn(pickAt(started, 0), library)
-  }
+// --- Other battles a quest keeps: they give up just as a quest's battle does ---
 
-  it('loses it just as a lost fight would, and only on your own turn', () => {
-    const state = inTheFight()
-    expect(state.activeQuest!.expedition).toBeTruthy()
+const cave = makeTestEvent({ id: 'cave', kind: 'discovery', site: [{ inside: 'ghosts' }], choices: [{ label: 'Go in', chosen: [{ battle: 'site' }] }] })
+const caveLibrary: StoryLibrary = makeTestLibrary({ events: [cave] })
+
+/** An expedition to a site with ghosts inside, in the fight there. */
+const inAnExpeditionFight = (): GameState => {
+  const game = youWith([mira], caveLibrary)
+  const ready = { ...game, expeditionBoard: { offers: [{ resource: 'arrows' as const, risk: 'low' as const, stops: 3, seed: 7 }], rolled: 7 } }
+  const started = startExpedition(ready, { type: 'startExpedition', resource: 'arrows', party: [mira.id], player: LOCAL_PLAYER }, caveLibrary)
+  return continueOn(pickAt(started, 0), caveLibrary)
+}
+
+/** The test unique hero quest, at its set battle. */
+const inAUniqueSetBattle = (): GameState => advance(startTest(readyGame()), 0)
+
+/** An aid quest by land, at its convoy battle. */
+const inAnAidConvoyBattle = (): GameState => {
+  const started = startWith(aidGame(aidOffer('ground')), ['a1'], aidLibrary, 'aid1')
+  return continueOn(pickAt(started, 0), aidLibrary)
+}
+
+describe('giving up another battle a quest keeps', () => {
+  it.each([
+    ['an expedition’s fight', inAnExpeditionFight, (state: GameState) => state.activeQuest!.expedition],
+    ['a unique hero quest’s set battle', inAUniqueSetBattle, (state: GameState) => state.activeQuest!.unique],
+    ['an aid quest’s convoy battle', inAnAidConvoyBattle, (state: GameState) => state.activeQuest!.aid],
+  ])('%s: loses it just as a lost fight would, and only on your own turn', (_name, setUp, kindOfQuest) => {
+    const state = setUp()
+    // Make sure the set up reached the right kind of quest.
+    expect(kindOfQuest(state)).toBeTruthy()
     checkQuestBattle(state)
   })
-})
 
-describe('giving up a unique hero quest’s set battle', () => {
-  it('loses it just as a lost fight would, and only on your own turn', () => {
-    const state = advance(startTest(readyGame()), 0)
-    expect(state.activeQuest!.unique).toBeTruthy()
-    checkQuestBattle(state)
-  })
-
-  it('then fails the quest, as a lost set battle does, and the result says you gave up', () => {
-    const state = advance(startTest(readyGame()), 0)
+  it('a unique hero quest then fails, as a lost set battle does, and the result says you gave up', () => {
+    const state = inAUniqueSetBattle()
     const home = continueAfterBattle(applyAction(state, giveUp({ quest: state.activeQuest!.id })))
     expect(home.activeQuest).toBeNull()
     expect(home.questResult).toMatchObject({ cameHome: false, copper: 0, fallenHero: null, gaveUp: true })
-  })
-})
-
-describe('giving up an aid quest’s convoy battle', () => {
-  it('loses it just as a lost fight would, and only on your own turn', () => {
-    const started = startWith(aidGame(aidOffer('ground')), ['a1'], aidLibrary, 'aid1')
-    const state = continueOn(pickAt(started, 0), aidLibrary)
-    checkQuestBattle(state)
   })
 })
 

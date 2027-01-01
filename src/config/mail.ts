@@ -2,17 +2,18 @@
  * Mail config: trade offers that other kingdoms send to the player.
  * Change a number here and the whole game picks it up.
  */
+import { MILLISECONDS_PER_HOUR, MILLISECONDS_PER_MINUTE } from '../core/timeUnits'
 import type { ResourceKind } from '../map/resources'
 
 // --- When offers arrive ---
 /** Every 30 minutes on the game's clock, another kingdom may send a trade offer... */
-export const TRADE_OFFER_EVERY_MS = 30 * 60 * 1000
+export const TRADE_OFFER_EVERY_MS = 30 * MILLISECONDS_PER_MINUTE
 /** ...with this chance (0.5 = half the time)... */
 export const TRADE_OFFER_CHANCE = 0.5
 /** ...unless this many offers are already waiting in the inbox. */
 export const MAX_OPEN_TRADE_OFFERS = 5
 /** An offer is taken back (and leaves the inbox) this long after it was sent (2 hours). */
-export const TRADE_OFFER_LIFETIME_MS = 2 * 60 * 60 * 1000
+export const TRADE_OFFER_LIFETIME_MS = 2 * MILLISECONDS_PER_HOUR
 
 // --- What things are worth ---
 /**

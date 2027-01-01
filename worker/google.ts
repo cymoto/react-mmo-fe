@@ -9,6 +9,7 @@
 //
 // The one-time state is kept in oauthState.ts, and Google's answer (its ID token) is read in googleToken.ts.
 
+import { MILLISECONDS_PER_SECOND } from '../src/core/timeUnits'
 import type { Env } from './env'
 import { randomToken, redirect } from './http'
 import { maySignIn } from './allowedEmail'
@@ -28,7 +29,7 @@ export const startSignIn = async (env: Env): Promise<Response> => {
 
   const state = randomToken()
   await rememberState(env, state)
-  return redirect(googleSignInAddress(env.GOOGLE_CLIENT_ID ?? '', state), [stateCookie(state, STATE_MS / 1000)])
+  return redirect(googleSignInAddress(env.GOOGLE_CLIENT_ID ?? '', state), [stateCookie(state, STATE_MS / MILLISECONDS_PER_SECOND)])
 }
 
 /** Google sends the browser back here. Always answers by sending the browser to the game. */

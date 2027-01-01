@@ -5,6 +5,7 @@
 - Add plenty of plain comments so someone new to React and game code (but who knows programming) can follow along.
 - Use TDD for game rules (every folder in `src/` except `src/ui/`): write the failing test first. Visuals don't need tests.
 - Game rules stay pure: `applyAction(state, action)`, no React, timers, `Math.random` or `Date.now()` outside `src/ui/`.
+- Tunable gameplay numbers go in `src/config/`, each with a comment. Write times there with the units in `src/core/timeUnits.ts` (like `30 * MILLISECONDS_PER_MINUTE`), and show a share as a percent with `percentText` (`src/core/percentText.ts`).
 - Keep the black and teal look (colors in `src/index.css`; each screen's rules are in a `.css` file beside its code, imported in order by `src/index.css`; a few components, like `PoisonMark.tsx` and the naval and port screens, import their own).
 - Build one phase of the plan at a time, and wait for the go-ahead before the next phase.
 - Swarm (n): every new ask gets its own parallel worker straight away, for planning and questions as well as building, in its own git worktree. Nothing waits behind other work.

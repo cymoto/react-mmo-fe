@@ -4,6 +4,8 @@
  * (and the challenge ratings and experience from expeditions.json), so the text changes with them.
  * The rules themselves are in src/quests/expeditions/scouting/.
  */
+import { percentText } from '../core/percentText'
+import { wholeMinutesIn } from '../core/timeUnits'
 import {
   ARROWS_PER_STOP_PER_ARCHER,
   CLOSE_CALL_EXPERIENCE_SHARE,
@@ -42,16 +44,6 @@ export const scoutingEntries = (): InfoEntry[] => {
   return [whoGoesEntry(), chanceEntry(), suppliesEntry(), outcomesEntry()]
 }
 
-/** A share as a whole percent, like "75%" for 0.75. */
-const percent = (share: number): string => {
-  return `${Math.round(share * 100)}%`
-}
-
-/** Milliseconds as whole minutes. */
-const minutesOf = (ms: number): number => {
-  return Math.round(ms / 60_000)
-}
-
 /** Who can go, how many parties, and how long they're away. */
 const whoGoesEntry = (): InfoEntry => {
   return {
@@ -60,7 +52,7 @@ const whoGoesEntry = (): InfoEntry => {
     facts: [
       `${SCOUTING_PARTY_MIN} to ${SCOUTING_PARTY_MAX} heroes, never your own character. Unique heroes can go; ship captains can’t.`,
       `Up to ${SCOUTING_PARTIES_AT_ONCE} parties can be out at once, even while you’re on a quest or an expedition. Sending one takes the card, and a new one comes up.`,
-      `They’re away ${minutesOf(SCOUTING_MS_PER_STOP)} minutes for each stop, and time with the game closed counts. Until they’re back they can’t go on a quest, an expedition or another party.`,
+      `They’re away ${wholeMinutesIn(SCOUTING_MS_PER_STOP)} minutes for each stop, and time with the game closed counts. Until they’re back they can’t go on a quest, an expedition or another party.`,
     ],
   }
 }
@@ -74,7 +66,7 @@ const chanceEntry = (): InfoEntry => {
     facts: [
       `Each hero’s power is their level × ${POWER_PER_LEVEL}, plus ${POWER_PER_GEAR_POINT} for each gear point: the attack, armor, spell power and miracle power their gear adds, their amulet’s stat points, and a unique hero’s own gear with its upgrades (not what the gear cost). The party’s power is everyone’s added up.`,
       `The power needed is ${POWER_NEEDED_PER_CR_STOP} × the challenge rating × the stops. The challenge rating comes from the card’s risk: ${ratings}.`,
-      `The chance is ${POWER_SHARE_OF_CHANCE} × the party’s power ÷ the power needed, plus the supply bonus, never below ${percent(SCOUTING_CHANCE_MIN)} or above ${percent(SCOUTING_CHANCE_MAX)}.`,
+      `The chance is ${POWER_SHARE_OF_CHANCE} × the party’s power ÷ the power needed, plus the supply bonus, never below ${percentText(SCOUTING_CHANCE_MIN)} or above ${percentText(SCOUTING_CHANCE_MAX)}.`,
     ],
   }
 }
@@ -86,7 +78,7 @@ const suppliesEntry = (): InfoEntry => {
     name: 'Supplies',
     facts: [
       `“Enough” for each stop: ${ARROWS_PER_STOP_PER_ARCHER} arrows for each hero with a bow or crossbow; ${GUNPOWDER_PER_STOP_PER_GUN} gunpowder for each musket or pistols, ${GUNPOWDER_PER_STOP_PER_MORTAR} for a mortar; ${CRYSTALS_PER_STOP_PER_CASTER} magic crystals for each hero who knows a spell (Fae talents need none); ${REVERENCE_PER_STOP_PER_PRIEST} reverence for each hero who knows a miracle; ${FOOD_PER_STOP_PER_HERO} food and ${MEDICINE_PER_STOP_PER_HERO} medicine for every hero.`,
-      `Each kind the party can use adds up to ${percent(SUPPLY_BONUS_PER_KIND)} to the chance: all of it for “enough”, part of it for part. Kinds nobody can use (arrows with no archer) add nothing and aren’t taken.`,
+      `Each kind the party can use adds up to ${percentText(SUPPLY_BONUS_PER_KIND)} to the chance: all of it for “enough”, part of it for part. Kinds nobody can use (arrows with no archer) add nothing and aren’t taken.`,
       'They use up to “enough” of each kind, and the rest comes back, whatever happens.',
     ],
   }
@@ -99,9 +91,9 @@ const outcomesEntry = (): InfoEntry => {
     id: 'scouting-results',
     name: 'How it went',
     facts: [
-      `Success: ${percent(SUCCESS_HAUL_SHARE)} of the card’s haul comes home (copper to your money, the rest to the store), and each hero earns ${experience} experience for each stop.`,
-      `Close call (the roll missed by ${Math.round(CLOSE_CALL_MARGIN * 100)} points or less): ${percent(CLOSE_CALL_HAUL_SHARE)} of the haul, and ${percent(CLOSE_CALL_EXPERIENCE_SHARE)} of the experience.`,
-      `Failure: nothing comes home and nobody dies, but the heroes are worn out for ${minutesOf(SCOUTING_WORN_OUT_MS)} minutes and can’t go anywhere.`,
+      `Success: ${percentText(SUCCESS_HAUL_SHARE)} of the card’s haul comes home (copper to your money, the rest to the store), and each hero earns ${experience} experience for each stop.`,
+      `Close call (the roll missed by ${Math.round(CLOSE_CALL_MARGIN * 100)} points or less): ${percentText(CLOSE_CALL_HAUL_SHARE)} of the haul, and ${percentText(CLOSE_CALL_EXPERIENCE_SHARE)} of the experience.`,
+      `Failure: nothing comes home and nobody dies, but the heroes are worn out for ${wholeMinutesIn(SCOUTING_WORN_OUT_MS)} minutes and can’t go anywhere.`,
       'Either way a letter comes to the Mail naming the heroes, how it went and what came home.',
     ],
   }

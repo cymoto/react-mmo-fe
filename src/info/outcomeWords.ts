@@ -9,6 +9,7 @@
  *
  * It is pure: it only reads the steps and the config, and runs nothing.
  */
+import { percentText } from '../core/percentText'
 import { STAT_ROLL_AT_NEED, STAT_ROLL_PER_POINT } from '../config/quests'
 import { ENEMIES } from '../config/enemies'
 import { STAT_INFO } from '../heroes/stats'
@@ -187,7 +188,7 @@ const branchWords = (step: Fields): string => {
   const kind = conditionName(condition)
   // A branch with no "else" says nothing for it, except after a roll, where "Fail: no effect" is worth knowing.
   const orElse = step.else === undefined ? '' : `. Otherwise: ${otherwise}`
-  if (typeof condition !== 'string' && kind === 'chance') return `${percent(Number(condition.chance))} chance: ${then}${orElse}`
+  if (typeof condition !== 'string' && kind === 'chance') return `${percentText(Number(condition.chance))} chance: ${then}${orElse}`
   if (isRoll(condition)) return `Pass ${conditionWords(condition)}: ${then}. Fail: ${otherwise}`
   return `If ${conditionWords(condition)}: ${then}${orElse}`
 }
@@ -200,14 +201,9 @@ const isRoll = (condition: Condition): boolean => {
   return kind === 'stat' && typeof condition.atLeast === 'number' && condition.atMost === undefined
 }
 
-/** "30%" for 0.3. */
-const percent = (share: number): string => {
-  return `${Math.round(share * 100)}%`
-}
-
 /** The odds of a stat check, from src/config/quests.ts: "60% at 5, 10% more or less per point". */
 const statRollOdds = (need: number): string => {
-  return `${percent(STAT_ROLL_AT_NEED)} at ${need}, ${percent(STAT_ROLL_PER_POINT)} more or less per point`
+  return `${percentText(STAT_ROLL_AT_NEED)} at ${need}, ${percentText(STAT_ROLL_PER_POINT)} more or less per point`
 }
 
 /** " for the hero with the most Faith" when a check's "who" isn't the whole party. */
@@ -228,8 +224,8 @@ const conditionWords = (condition: Condition): string => {
 const CONDITION_WORDS: Record<string, (c: Fields) => string> = {
   stat: (c) => statCheckWords(c),
   statChance: (c) =>
-    `${withArticle(statLabel(c.statChance))} roll (${percent(Number(c.base ?? 0))} + ${percent(Number(c.perPoint ?? 0))} per point of the best ${statLabel(c.statChance)})${whoSuffix(c.who)}`,
-  chance: (c) => `a ${percent(Number(c.chance))} chance`,
+    `${withArticle(statLabel(c.statChance))} roll (${percentText(Number(c.base ?? 0))} + ${percentText(Number(c.perPoint ?? 0))} per point of the best ${statLabel(c.statChance)})${whoSuffix(c.who)}`,
+  chance: (c) => `a ${percentText(Number(c.chance))} chance`,
   votes: (c) => `at least ${Number(c.votes)} heroes voted for it (the whole party votes, in single player)`,
   share: () => 'enough of the party voted for it (always, in single player)',
   unanimous: () => 'everyone voted for it (always, in single player)',

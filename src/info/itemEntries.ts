@@ -14,7 +14,7 @@ export const ITEMS_INTRO =
   'Bought at the Bazaar and handed to heroes in the Barracks, as many as you like. In battle a hero uses one from the action menu’s Item choice, which doesn’t end their turn. A used item is gone; the rest stay with the hero after the battle.'
 
 /** The id of an item's entry, like "item-potion". */
-export const itemEntryId = (id: ItemId): string => {
+const itemEntryId = (id: ItemId): string => {
   return `item-${id}`
 }
 

@@ -8,6 +8,7 @@
  * 2. the stats it raises ("+2 Faith"),
  * 3. its special rules ("range 4", "can parry", "hard to hit with", "uses 1 arrow per attack").
  */
+import { percentText } from '../core/percentText'
 import { STAT_INFO, type StatName } from '../heroes/stats'
 import { STRIKE_DIFFICULTIES } from '../config/strikeGame'
 import { UNFOCUSED_POWER_SHARE } from '../config/castingFocus'
@@ -64,7 +65,7 @@ const ruleParts = (info: GearInfo): string[] => {
 
 /** "powers up spells (25% as strong without it)": the holder's spells or miracles are only at full strength with it. */
 const describeFocus = (focus: SpellSchool): string => {
-  return `powers up ${focus}s (${Math.round(UNFOCUSED_POWER_SHARE * 100)}% as strong without it)`
+  return `powers up ${focus}s (${percentText(UNFOCUSED_POWER_SHARE)} as strong without it)`
 }
 
 /** "heavy armor, -5 Agility" and so on. */

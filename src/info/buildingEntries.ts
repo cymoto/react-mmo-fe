@@ -3,6 +3,7 @@
  * costs. Every number comes from src/config/buildings.ts, src/config/map.ts and
  * src/config/garrison.ts, so the Info tab changes with them. The rules are in src/map/.
  */
+import { percentText } from '../core/percentText'
 import { BUILDINGS } from '../config/buildings'
 import { GARRISON_LEVEL_FIRST_PRICE, GARRISON_LEVEL_PRICE_GROWTH, GARRISON_LEVEL_RAID_KEEP, GARRISON_MAX_LEVEL, TROOP_CAP_BASE, TROOP_CAP_PER_LEVEL } from '../config/garrison'
 import {
@@ -21,7 +22,7 @@ export const BUILDINGS_INTRO =
   'Built in an open village from the Map. What a village makes piles up there and rides its convoys to the kingdom. Each building of a kind costs more than the last one in that village.'
 
 /** The id of a building's entry, like "building-farm". */
-export const buildingEntryId = (kind: BuildingKind): string => {
+const buildingEntryId = (kind: BuildingKind): string => {
   return `building-${kind}`
 }
 
@@ -36,16 +37,11 @@ export const buildingEntry = (kind: BuildingKind): InfoEntry => {
   return { id: buildingEntryId(kind), name: info.name, facts: [...DOES[kind](info), priceLine(info, kind)] }
 }
 
-/** A share as a whole percent, like "5%" for 0.05. */
-const percent = (share: number): string => {
-  return `${Math.round(share * 100)}%`
-}
-
 /** "First one 5 silver, then 15% more for each one already in the village" (only one garrison: it levels up instead). */
 const priceLine = (info: BuildingInfo, kind: BuildingKind): string => {
   const first = `Price: ${formatMoney(info.firstCost)}`
   if (kind === 'garrison') return `${first}, one per village`
-  const growth = info.priceGrowth === 2 ? 'twice the last' : `${percent(info.priceGrowth - 1)} more`
+  const growth = info.priceGrowth === 2 ? 'twice the last' : `${percentText(info.priceGrowth - 1)} more`
   return `${first} for the first in a village, then ${growth} for each one after`
 }
 
@@ -70,10 +66,10 @@ const DOES: Record<BuildingKind, (info: BuildingInfo) => string[]> = {
   apothecary: (info) => [...makesLine(info), suppliesLine('Medicine')],
   garrison: () => [
     `Hires troops that guard the village and ride with its convoys. Room for ${TROOP_CAP_BASE} troops at level 1, ${TROOP_CAP_PER_LEVEL} more each level, up to level ${GARRISON_MAX_LEVEL}`,
-    `Each level keeps only ${percent(GARRISON_LEVEL_RAID_KEEP)} of the chance of raids on the village and its road`,
+    `Each level keeps only ${percentText(GARRISON_LEVEL_RAID_KEEP)} of the chance of raids on the village and its road`,
     `Level 2 costs ${formatMoney(GARRISON_LEVEL_FIRST_PRICE)}, and each level after ${GARRISON_LEVEL_PRICE_GROWTH} times the last`,
   ],
-  stable: () => [`Each one makes the village’s convoys ${percent(1 - STABLE_TRIP_KEEP)} faster, never under ${CONVOY_MIN_TRIP_SECONDS / 60} minutes on the road`],
-  hospital: () => [`Each one makes a sickness in the village ${percent(HOSPITAL_SICKNESS_CUT)} less likely (up to ${MOOD_BUILDINGS_COUNTED} count)`],
-  communityCenter: () => [`Each one makes a festival in the village ${percent(COMMUNITY_CENTER_FESTIVAL_BOOST)} more likely (up to ${MOOD_BUILDINGS_COUNTED} count)`],
+  stable: () => [`Each one makes the village’s convoys ${percentText(1 - STABLE_TRIP_KEEP)} faster, never under ${CONVOY_MIN_TRIP_SECONDS / 60} minutes on the road`],
+  hospital: () => [`Each one makes a sickness in the village ${percentText(HOSPITAL_SICKNESS_CUT)} less likely (up to ${MOOD_BUILDINGS_COUNTED} count)`],
+  communityCenter: () => [`Each one makes a festival in the village ${percentText(COMMUNITY_CENTER_FESTIVAL_BOOST)} more likely (up to ${MOOD_BUILDINGS_COUNTED} count)`],
 }

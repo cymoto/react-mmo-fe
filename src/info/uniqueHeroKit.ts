@@ -4,6 +4,7 @@
  * src/config/uniqueHeroes.ts and src/config/faeTalents.ts. The Info tab's Unique heroes section
  * (uniqueHeroEntries.ts) and the Unique heroes preview (ui/info/previews/) both show these lines.
  */
+import { percentText } from '../core/percentText'
 import { UNIQUE_HEROES, type UniqueHeroConfig, type UniqueHeroId } from '../config/uniqueHeroes'
 import { FAE_TALENTS, type FaeTalent } from '../config/faeTalents'
 import { twinPistolsAttack, uniqueWeaponAttack } from '../uniqueHeroes/uniqueGear'
@@ -57,7 +58,7 @@ const clubLines = (hero: UniqueHeroConfig): string[] => {
   if (!club) return []
   return [
     `${club.name}: one heavy smash at the next tile through the great hammer’s hard strike game (attack +${uniqueWeaponAttack(hero)} ` +
-      `at gear level 1, plus ${capitalize(club.attackStat)}). Every hit heals ${hero.name} ${Math.round(club.healShare * 100)}% of the ` +
+      `at gear level 1, plus ${capitalize(club.attackStat)}). Every hit heals ${hero.name} ${percentText(club.healShare)} of the ` +
       `damage it did (at least 1), never past her most HP. Can be dodged; she can’t parry and doesn’t counter attack.`,
   ]
 }
