@@ -3,7 +3,7 @@
  * buildings (with a Build button for each), its garrison (once built), its
  * stockpile, its raid chances, and any festival, sickness or grateful mood going on.
  */
-import { useState, type ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { BUILDINGS } from '../../config/buildings'
 import { LOCAL_PLAYER } from '../../core/actions'
 import { formatMoney } from '../../economy/money'
@@ -44,7 +44,6 @@ export const VillagePanel = ({ game, village }: PanelPartProps) => {
       {/* Once the garrison is built, its panel shows the raid chances (with what the troops do about them). */}
       {!hasGarrison(village) && <p className="shop-detail">{unguardedRaidText(village)}</p>}
       <BuildingList game={game} village={village} garrisonOpen={showGarrison} onToggleGarrison={() => setGarrisonOpen(!showGarrison)} />
-      {showGarrison && <GarrisonPanel game={game} village={village} />}
       <Stockpile game={game} village={village} />
     </div>
   )
@@ -78,6 +77,7 @@ const BanditCampWarning = () => {
 /**
  * A card per kind of building. A garrison that's already built gets a card
  * that opens its own panel instead of a Build button (a village has only one).
+ * The open panel sits in the list right under the garrison's card (n).
  */
 const BuildingList = ({
   game,
@@ -89,7 +89,15 @@ const BuildingList = ({
     <ul className="shop-list">
       {BUILDING_KINDS.map((kind) =>
         kind === 'garrison' && hasGarrison(village) ? (
-          <GarrisonCard key={kind} village={village} upkeep={villageUpkeep(game.state, village.id)} open={garrisonOpen} onToggle={onToggleGarrison} />
+          // A Fragment (<Fragment>...</Fragment>) groups the card and its panel without adding a wrapper element.
+          <Fragment key={kind}>
+            <GarrisonCard village={village} upkeep={villageUpkeep(game.state, village.id)} open={garrisonOpen} onToggle={onToggleGarrison} />
+            {garrisonOpen && (
+              <li className="garrison-panel-row" data-testid="garrison-panel-row">
+                <GarrisonPanel game={game} village={village} />
+              </li>
+            )}
+          </Fragment>
         ) : (
           <BuildingCard key={kind} game={game} village={village} kind={kind} />
         ),

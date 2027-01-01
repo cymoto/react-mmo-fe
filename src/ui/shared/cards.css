@@ -36,6 +36,9 @@
   border-radius: 6px;
 }
 
+/* The garrison's own panel, opened in the list right under its card. */
+.garrison-panel-row { padding: 0 0 0 16px; border-left: 2px solid var(--teal); }
+
 .shop-card h3 { margin: 0 0 6px; color: var(--teal); }
 .shop-detail { margin: 2px 0; color: var(--soft); }
 .shop-detail strong { color: var(--ink); }
