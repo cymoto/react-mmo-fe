@@ -12,7 +12,7 @@ import { loadStory } from '../loadStory'
 import { EFFECTS } from '../effects'
 import { CONDITION_NAMES } from '../conditions'
 import { storyLibraryProblems } from '../storyCheck'
-import { REAL_KNOWN_NAMES } from './realKnownNames'
+import { STORY_KNOWN_NAMES } from '../../../contentCheck/knownFiles'
 import { jsonBlocks, tableExamples } from './readmeParts'
 
 /** The real events.json with these events added at the end of its list. */
@@ -36,7 +36,7 @@ describe('the story README’s examples', () => {
     const { library, problems } = loadWithRealEvents(examples)
     expect(problems).toEqual([])
     expect(library.events).toHaveLength(eventsFile.events.length + examples.length)
-    expect(storyLibraryProblems(library, REAL_KNOWN_NAMES)).toEqual([])
+    expect(storyLibraryProblems(library, STORY_KNOWN_NAMES)).toEqual([])
   })
 
   it('the "Every effect" table lists every effect, and each example loads', () => {

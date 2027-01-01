@@ -6,7 +6,6 @@
  * order. The rules that use it are in ../aid/ (see aid/aidQuest.ts for the list).
  */
 import type { AidRoute, AidStopKind } from '../../config/aidQuests'
-import { blanksIn } from '../story/fillBlanks'
 import { JsonReader, type Fields, type Where } from './jsonReader'
 
 /** The file's name, as its mistakes name it. */
@@ -70,9 +69,7 @@ export const readAidQuests = (raw: unknown): { kind: AidQuestKind; problems: str
 /** The quest's name, with only the {kingdom} blank. */
 const readName = (reader: JsonReader, file: Fields): string => {
   const name = reader.text(file, 'name', [])
-  for (const blank of blanksIn(name)) {
-    if (blank !== 'kingdom') reader.note([], `unknown blank {${blank}} in "name" (an aid quest’s name can only use {kingdom}).`)
-  }
+  reader.onlyBlanks(name, ['kingdom'], [])
   return name
 }
 

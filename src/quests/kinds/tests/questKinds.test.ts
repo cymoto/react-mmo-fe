@@ -1,20 +1,12 @@
 /**
- * The real quest kind files in data/ (bossQuests.json, campQuests.json, aidQuests.json):
- * they load with no mistakes, every villain a quest names is real, and they hold the
- * numbers the game had before they moved into JSON (so the game plays just the same).
+ * The real quest kind files in data/ (bossQuests.json, campQuests.json, aidQuests.json) hold the
+ * numbers the game had before they moved into JSON (so the game plays just the same). That they
+ * have no mistakes is checked with all the other content, in src/contentCheck/tests/contentReport.test.ts.
  */
 import { describe, expect, it } from 'vitest'
-import { STORY } from '../../story/library'
-import { AID_QUEST_KIND, BOSS_QUEST_KIND, CAMP_QUEST_KIND, QUEST_KIND_PROBLEMS } from '../questKinds'
-import { bossQuestStoryProblems } from '../bossQuestKind'
+import { AID_QUEST_KIND, BOSS_QUEST_KIND, CAMP_QUEST_KIND } from '../questKinds'
 
 describe('the real quest kind files', () => {
-  it('have no mistakes (each line below names the file and the field to fix)', () => {
-    // toEqual([]) prints every problem's message if there are any.
-    expect(QUEST_KIND_PROBLEMS).toEqual([])
-    expect(bossQuestStoryProblems(BOSS_QUEST_KIND, STORY.villains)).toEqual([])
-  })
-
   it('keep the boss quest numbers the game had in src/config/quests.ts', () => {
     expect(BOSS_QUEST_KIND).toMatchObject({ boardSize: 3, stops: { min: 3, max: 5 }, rewardPerStop: { copper: 1000, experience: 40 }, challengeRating: 1 })
     expect(BOSS_QUEST_KIND.quests.map((quest) => quest.name)).toEqual([

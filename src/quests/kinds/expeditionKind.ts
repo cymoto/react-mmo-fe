@@ -6,7 +6,8 @@
  * ghosts, bandits, nothing at all), and the words the party's Wisdom turns into a hint.
  * The rules that use it are in ../expeditions/ (see expeditions/expeditionTypes.ts for the list).
  */
-import { isEnemyKind } from '../../config/enemies'
+import { ENEMIES, isEnemyKind } from '../../config/enemies'
+import { didYouMean } from '../../contentCheck/wordHints'
 import { RESOURCE_KINDS, type ResourceKind } from '../../map/resources'
 import { isFields, JsonReader, type Fields, type Where } from './jsonReader'
 
@@ -180,7 +181,7 @@ const readInsideEnemy = (reader: JsonReader, raw: unknown, where: Where): Inside
   const enemy = reader.object(raw, where, 'needs to be an object like { "kind": "wraith", "count": [2, 3] }.')
   reader.onlyFields(enemy, ['kind', 'count', 'name', 'hpPercent', 'attackPercent'], where)
   const kind = reader.text(enemy, 'kind', where)
-  if (kind !== '' && !isEnemyKind(kind)) reader.note(where, `unknown enemy kind "${kind}" (see src/config/enemies.ts).`)
+  if (kind !== '' && !isEnemyKind(kind)) reader.note(where, `unknown enemy kind "${kind}"${didYouMean(kind, Object.keys(ENEMIES))}; allowed: any enemy kind in src/config/enemies.ts.`)
   const { min, max } = readCount(reader, enemy.count, where)
   const name = reader.optionalText(enemy, 'name', where)
   const hpPercent = reader.optionalNumber(enemy, 'hpPercent', where, { atLeast: -99 })

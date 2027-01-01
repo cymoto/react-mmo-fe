@@ -1,0 +1,31 @@
+{
+  "id": "my_new_event",
+  "title": "A stranger on the road",
+  "image": "stranger",
+  "kind": "obstacle",
+  "tags": ["person", "needs_help"],
+  "needs": ["travelled"],
+  "forbids": [],
+  "weight": 1,
+  "text": "A tired stranger sits {spot}, a broken cart wheel at their feet.",
+  "setup": "",
+  "aftermath": "",
+  "choices": [
+    {
+      "label": "Mend the wheel",
+      "tags": ["mercy"],
+      "chosen": [
+        {
+          "if": { "stat": "STR", "atLeast": 5 },
+          "then": ["{best_STR} heaves the cart up while the others fix the wheel.", { "copper": 100 }],
+          "else": ["The cart slips and lands on a foot.", { "hurt": 5, "to": "random" }]
+        }
+      ]
+    },
+    {
+      "label": "Share some food and move on",
+      "tags": ["cautious"],
+      "chosen": ["{voters} share a meal by the roadside.", { "heal": 5, "to": "party" }]
+    }
+  ]
+}

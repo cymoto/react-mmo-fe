@@ -12,7 +12,7 @@ to that list, and nothing else.** The book works out the rest by itself
 - if the last story page lands on the left, it gets a blank page facing it (no number printed);
 - the names spread always comes last, after the story.
 
-## Adding a page
+## How to add one: a page
 
 Copy this into `NEW_GAME_BOOK_PAGES`, where you want it in the story:
 
@@ -27,7 +27,7 @@ Copy this into `NEW_GAME_BOOK_PAGES`, where you want it in the story:
   },
 ```
 
-Only `paragraphs` is needed; leave `title` and `picture` out when the page has none:
+Only `paragraphs` is needed; leave `title` and `picture` out when the page has none (the same example is in a comment above `NEW_GAME_BOOK_PAGES`):
 
 ```ts
   { paragraphs: ['Just words on this page.'] },
@@ -48,7 +48,7 @@ under that because the book shrinks on smaller screens. If a page runs over, spl
 
 ## The check
 
-`npm test` runs the story book check (`src/ui/info/previews/tests/storyBookCheck.test.ts`, rules in
+`npm run check-content` (just the content, in a few seconds) and `npm test` run the story book check (`src/ui/info/previews/tests/storyBookCheck.test.ts`, rules in
 `src/ui/info/previews/storyBookCheck.ts`). It fails with a clear message naming the page when:
 
 - the story has no pages,

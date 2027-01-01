@@ -12,6 +12,7 @@
  *
  * Plain functions with no files or React: the JSON and the schema are handed in.
  */
+import { closestWord, didYouMean } from '../../contentCheck/wordHints'
 
 /** The kinds of JSON value a schema's `type` can name. */
 export type JsonType = 'object' | 'array' | 'string' | 'number' | 'integer' | 'boolean' | 'null'
@@ -91,7 +92,7 @@ const objectProblems = (value: Record<string, unknown>, schema: JsonSchema, path
   const known = schema.properties ?? {}
   const knownKeys = Object.keys(known)
   const unknownKeys = schema.additionalProperties === false ? Object.keys(value).filter((key) => !Object.hasOwn(known, key)) : []
-  const guesses = new Set(unknownKeys.map((key) => closestKey(key, knownKeys)))
+  const guesses = new Set(unknownKeys.map((key) => closestWord(key, knownKeys)))
   const missing = (schema.required ?? []).filter((key) => !Object.hasOwn(value, key) && !guesses.has(key))
   const problems = missing.map((key) => `${where}: it needs "${key}".`)
   for (const [key, field] of Object.entries(value)) {
@@ -104,33 +105,7 @@ const objectProblems = (value: Record<string, unknown>, schema: JsonSchema, path
 
 /** The message for a field the schema doesn't have: a guess at the one meant, and every field it can have. */
 const unknownFieldProblem = (where: string, key: string, knownKeys: string[]): string => {
-  const guess = closestKey(key, knownKeys)
-  const guessPart = guess ? ` (did you mean "${guess}"?)` : ''
-  return `${where}: "${key}" isn’t a field here${guessPart}. It can have: ${knownKeys.join(', ')}.`
-}
-
-/** The known field most like a misspelled one (at most 2 letters off), or undefined. */
-const closestKey = (key: string, knownKeys: string[]): string | undefined => {
-  const ranked = knownKeys.map((known) => ({ known, distance: editDistance(key.toLowerCase(), known.toLowerCase()) })).sort((a, b) => a.distance - b.distance)
-  return ranked[0] && ranked[0].distance <= 2 ? ranked[0].known : undefined
-}
-
-/**
- * How many letters must be added, taken out, swapped for others or swapped round to turn one
- * word into the other ("nmae" to "name" is 1: swap "m" and "a").
- */
-const editDistance = (a: string, b: string): number => {
-  // costs[i][j] is the distance between the first i letters of a and the first j letters of b.
-  const costs = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)))
-  for (let i = 1; i <= a.length; i++) {
-    for (let j = 1; j <= b.length; j++) {
-      const swap = a[i - 1] === b[j - 1] ? 0 : 1
-      costs[i][j] = Math.min(costs[i - 1][j] + 1, costs[i][j - 1] + 1, costs[i - 1][j - 1] + swap)
-      const twoSwapped = i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]
-      if (twoSwapped) costs[i][j] = Math.min(costs[i][j], costs[i - 2][j - 2] + 1)
-    }
-  }
-  return costs[a.length][b.length]
+  return `${where}: "${key}" isn’t a field here${didYouMean(key, knownKeys)}. It can have: ${knownKeys.join(', ')}.`
 }
 
 // ---------------------------------------------------------------------------

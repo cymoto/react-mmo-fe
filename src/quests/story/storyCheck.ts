@@ -10,7 +10,8 @@
  * - a villain with no stat block in BOSSES (src/config/bosses.ts), and a stat block for no villain,
  * - mistakes in expedition events, and expedition effects where no trip runs them (see expeditions/expeditionCheck.ts).
  *
- * tests/storyData.test.ts runs it over the real files, so `npm test` lists every mistake,
+ * The content report (src/contentCheck/contentReport.ts) runs it over the real files, so `npm test`
+ * and `npm run check-content` list every mistake,
  * one line each, naming the file, the event and the choice.
  *
  * What counts as a real picture or boss stat block is handed in (StoryKnownNames), so this

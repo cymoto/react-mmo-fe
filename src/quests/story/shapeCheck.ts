@@ -8,6 +8,7 @@
  * (contentChecker.ts) puts the file, event and choice in front of them.
  */
 import { isFields, type Fields } from '../kinds/jsonReader'
+import { hintFor } from '../../contentCheck/wordHints'
 
 /** Every field an event may have (see StoryEvent in types.ts). "mood" and "timeOfDay" aren't used yet, but come from Quest. */
 export const EVENT_FIELDS = ['id', 'title', 'text', 'image', 'setup', 'aftermath', 'kind', 'tags', 'needs', 'forbids', 'weight', 'twin', 'requires', 'bosses', 'family', 'choices', 'mood', 'timeOfDay', 'site', 'haulFor', 'expeditionFor']
@@ -78,9 +79,8 @@ export const locationShapeProblems = (location: Fields): string[] => {
 
 /** A field at the top of events.json the game doesn't read. Quest names moved out, so that one says where they went. */
 export const eventsFileProblems = (file: Fields): string[] => {
-  return unknownFields(file, EVENTS_FILE_FIELDS).map((problem) =>
-    problem === 'unknown field "quests"' ? `${problem} (quest names live in src/quests/kinds/data/bossQuests.json now)` : problem,
-  )
+  const movedQuests = 'unknown field "quests" (quest names live in src/quests/kinds/data/bossQuests.json now)'
+  return unknownFields(file, EVENTS_FILE_FIELDS).map((problem) => (problem.startsWith('unknown field "quests"') ? movedQuests : problem))
 }
 
 /** A field at the top of pieces.json the game doesn't read. */
@@ -95,11 +95,11 @@ export const stepShapeProblem = (step: unknown): string | undefined => {
   return `a step needs to be text or an effect { ... }, not ${JSON.stringify(step)}`
 }
 
-/** "unknown field ..." for each field not on the list (often a typo, like "forbid"). */
+/** 'unknown field "forbid" (did you mean "forbids"?); allowed: ...' for each field not on the list (often a typo). */
 const unknownFields = (fields: Fields, allowed: readonly string[]): string[] => {
   return Object.keys(fields)
     .filter((key) => !allowed.includes(key))
-    .map((key) => `unknown field "${key}"`)
+    .map((key) => `unknown field "${key}"${hintFor(key, allowed)}`)
 }
 
 /** An id must be there, be text, and say something. */
@@ -131,9 +131,12 @@ const wordListProblems = (fields: Fields, key: string): string[] => {
 
 /** A weight may be left out (it's then 1), but if it's there must be a number of 0 or more. */
 const weightProblems = (fields: Fields): string[] => {
-  const weight = fields.weight
-  const fine = weight === undefined || (typeof weight === 'number' && Number.isFinite(weight) && weight >= 0)
-  return fine ? [] : [`"weight" needs a number of 0 or more, not ${JSON.stringify(weight)}`]
+  return isWeight(fields.weight) ? [] : [`"weight" needs a number of 0 or more, not ${JSON.stringify(fields.weight)}`]
+}
+
+/** True for a weight that's left out, or a number of 0 or more. */
+const isWeight = (weight: unknown): boolean => {
+  return weight === undefined || (typeof weight === 'number' && Number.isFinite(weight) && weight >= 0)
 }
 
 /**
@@ -150,8 +153,7 @@ const siteProblems = (event: Fields): string[] => {
 /** One "site" entry: an "inside" name, and maybe a weight of 0 or more, and nothing else. */
 const isSiteEntry = (entry: unknown): boolean => {
   if (!isFields(entry) || typeof entry.inside !== 'string' || entry.inside.trim() === '') return false
-  const weightFine = entry.weight === undefined || (typeof entry.weight === 'number' && Number.isFinite(entry.weight) && entry.weight >= 0)
-  return weightFine && Object.keys(entry).every((key) => key === 'inside' || key === 'weight')
+  return isWeight(entry.weight) && Object.keys(entry).every((key) => key === 'inside' || key === 'weight')
 }
 
 /** The choices must be a list, and each choice an object. */

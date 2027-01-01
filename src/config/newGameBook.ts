@@ -41,7 +41,15 @@ export const STORY_PICTURE_LETTERS = 220
 /**
  * The story told before you write your names, two pages to an open spread, read in order (written
  * for the preview; the villains are the game's own undead bosses, led by the Lich of Ehramast).
- * Add, remove or reorder pages freely: nothing else needs to change.
+ * Add, remove or reorder pages freely: nothing else needs to change. A page to copy:
+ *
+ *   {
+ *     title: 'The Old Road', // optional: a heading at the top of the page
+ *     paragraphs: ['The first paragraph.', 'The second paragraph.'],
+ *     picture: '/art/book/old-road.png', // optional: the file public/art/book/old-road.png
+ *   },
+ *
+ * Then run `npm run check-content`: it names any page that's empty, too long or missing its picture.
  */
 export const NEW_GAME_BOOK_PAGES: readonly StoryPage[] = [
   {

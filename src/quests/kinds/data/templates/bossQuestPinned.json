@@ -1,0 +1,9 @@
+{
+  "name": "the dragon's hoard above {place}",
+  "villain": "Naeruhn",
+  "place": "Saltmere",
+  "stops": 5,
+  "reward": { "copper": 8000, "experience": 200 },
+  "challengeRating": 2,
+  "weight": 0.5
+}

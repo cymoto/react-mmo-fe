@@ -1,0 +1,10 @@
+{
+  "id": "my_new_location",
+  "weight": 1,
+  "tags": ["wild", "trees", "cover"],
+  "words": {
+    "spot": ["under a crooked oak", "beside a fallen log"],
+    "path": ["the deer track"],
+    "cover": ["brambles"]
+  }
+}

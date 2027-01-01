@@ -22,6 +22,7 @@ import { EXPEDITION_KIND } from '../../kinds/questKinds'
 import type { ExpeditionFight, ExpeditionRun, SiteRoll } from '../../expeditions/expeditionTypes'
 import type { StoryContext } from '../context'
 import { needsNumber, numberField, type EffectStep, type EffectType } from './effectType'
+import { unknownEnemyProblem } from './enemyNames'
 
 /** What the player reads about how a fight starts, by its start note. */
 const START_LINES: Record<string, string> = {
@@ -145,7 +146,7 @@ const checkBattle = (step: EffectStep): string[] => {
 /** Problems with one enemy in a battle step's list: an unknown kind, or a count that isn't a whole number of 1 or more. */
 const enemyEntryProblems = (entry: unknown): string[] => {
   const fields = typeof entry === 'object' && entry !== null ? (entry as Record<string, unknown>) : {}
-  const problems = isEnemyKind(String(fields.kind)) ? [] : [`has an unknown enemy "${String(fields.kind)}"`]
+  const problems = isEnemyKind(String(fields.kind)) ? [] : [unknownEnemyProblem(String(fields.kind))]
   const count = fields.count
   const badCount = count !== undefined && !(Number.isInteger(count) && (count as number) > 0)
   return badCount ? [...problems, 'needs a count of 1 or more'] : problems

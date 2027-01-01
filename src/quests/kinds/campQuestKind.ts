@@ -5,7 +5,6 @@
  * road (see fillQuestBoard in ../questBoard.ts). It's a usual boss quest that gets this
  * name and pays `rewardBonus` times as much; winning it clears the camp.
  */
-import { blanksIn } from '../story/fillBlanks'
 import { JsonReader } from './jsonReader'
 
 /** The file's name, as its mistakes name it. */
@@ -25,9 +24,8 @@ export const readCampQuests = (raw: unknown): { kind: CampQuestKind; problems: s
   const file = reader.object(raw, [], 'needs to be an object { ... }.')
   reader.onlyFields(file, ['name', 'rewardBonus'], [])
   const name = reader.text(file, 'name', [])
-  for (const blank of blanksIn(name)) {
-    if (blank !== 'village') reader.note([], `unknown blank {${blank}} in "name" (a camp quest’s name can only use {village}).`)
-  }
+  // A camp quest's name can only use {village}: the village whose road the camp is on.
+  reader.onlyBlanks(name, ['village'], [])
   const kind: CampQuestKind = { name, rewardBonus: reader.number(file, 'rewardBonus', [], { atLeast: 0 }) }
   return { kind, problems: reader.problems }
 }

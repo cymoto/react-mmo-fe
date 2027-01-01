@@ -3,7 +3,8 @@
  * lists every mistake in plain words, naming the quest and the scene, like
  *   Quest "noelani-1", scene "climb": it leads to "fihgt", which isn’t one of the quest’s scenes.
  *
- * tests/questContent.test.ts runs it over every real quest, so `npm test` fails with these
+ * The content report (src/contentCheck/contentReport.ts) runs it over every real quest, so
+ * `npm test` and `npm run check-content` list these
  * messages until the story data is fixed. It finds:
  * - a start scene, a `next` or a choice (or a checked choice's fail way) that points at a scene the quest doesn't have,
  * - a scene nothing leads to, and a scene with no way out to the end (it only loops back),
@@ -18,6 +19,7 @@
  * so the test can look at the real folders and these rules stay free of files and React.
  */
 import { STAT_INFO } from '../../heroes/stats'
+import { didYouMean } from '../../contentCheck/wordHints'
 import { nextScenesOf } from './questScenes'
 import type { DialogueLine, Scene, SceneChoice, SceneId, UniqueQuest } from './questTypes'
 
@@ -57,8 +59,8 @@ export const questProblems = (quest: UniqueQuest, known: KnownNames): string[] =
 const questWideProblems = (quest: UniqueQuest, known: KnownNames): string[] => {
   const problems: string[] = []
   const where = `Quest "${quest.id}"`
-  if (!known.heroIds.includes(quest.heroId)) problems.push(`${where}: its hero "${quest.heroId}" isn’t in src/config/uniqueHeroes.ts.`)
-  if (!Object.hasOwn(quest.scenes, quest.start)) problems.push(`${where}: its start scene "${quest.start}" isn’t one of its scenes.`)
+  if (!known.heroIds.includes(quest.heroId)) problems.push(`${where}: its hero "${quest.heroId}"${didYouMean(quest.heroId, known.heroIds)} isn’t in src/config/uniqueHeroes.ts (allowed: ${known.heroIds.join(', ')}).`)
+  if (!Object.hasOwn(quest.scenes, quest.start)) problems.push(`${where}: its start scene "${quest.start}"${didYouMean(quest.start, sceneIds(quest))} isn’t one of its scenes (${sceneIds(quest).join(', ')}).`)
   for (const [key, member] of Object.entries(quest.cast ?? {})) {
     if ('portrait' in member && member.portrait && !known.hasPublicFile(member.portrait)) {
       problems.push(`${where}: cast member "${key}"’s portrait "${member.portrait}" isn’t in public/.`)
@@ -80,18 +82,23 @@ const sceneProblems = (quest: UniqueQuest, scene: Scene, known: KnownNames): str
 /** Each `next` or choice that points at a scene the quest doesn't have. */
 const brokenLinks = (quest: UniqueQuest, scene: Scene): string[] => {
   const isMissing = (next: SceneId | null): next is SceneId => next !== null && !Object.hasOwn(quest.scenes, next)
+  const missing = (next: SceneId): string => `"${next}"${didYouMean(next, sceneIds(quest))}`
+  const notAScene = `, which isn’t one of the quest’s scenes (${sceneIds(quest).join(', ')}).`
   if (scene.kind !== 'battle' && scene.choices && scene.choices.length > 0) {
     return scene.choices.flatMap((choice, index) => {
       const problems: string[] = []
       const name = `choice ${index + 1} ("${choice.label}")`
-      if (isMissing(choice.next)) problems.push(`${name} leads to "${choice.next}", which isn’t one of the quest’s scenes.`)
+      if (isMissing(choice.next)) problems.push(`${name} leads to ${missing(choice.next)}${notAScene}`)
       const failNext = choice.check?.fail.next ?? null
-      if (isMissing(failNext)) problems.push(`${name} leads to "${failNext}" when its ${STAT_INFO[choice.check!.stat].label} check fails, which isn’t one of the quest’s scenes.`)
+      if (isMissing(failNext)) problems.push(`${name} leads to ${missing(failNext)} when its ${STAT_INFO[choice.check!.stat].label} check fails${notAScene}`)
       return problems
     })
   }
-  return nextScenesOf(scene).filter(isMissing).map((next) => `it leads to "${next}", which isn’t one of the quest’s scenes.`)
+  return nextScenesOf(scene).filter(isMissing).map((next) => `it leads to ${missing(next)}${notAScene}`)
 }
+
+/** Every scene id the quest has, for a message about one it doesn't have. */
+const sceneIds = (quest: UniqueQuest): string[] => Object.keys(quest.scenes)
 
 /** A dialogue with no lines, a line with no words, a speaker nobody knows, or a side that isn't left or right. */
 const dialogueProblems = (quest: UniqueQuest, lines: DialogueLine[], known: KnownNames): string[] => {
@@ -101,7 +108,7 @@ const dialogueProblems = (quest: UniqueQuest, lines: DialogueLine[], known: Know
     const problems: string[] = []
     const number = `line ${index + 1}`
     if (!line.text?.trim()) problems.push(`${number} has no words.`)
-    if (!speakers.includes(line.speaker)) problems.push(`${number}’s speaker "${line.speaker}" isn’t known. ${whoCanSpeak(quest, known)}`)
+    if (!speakers.includes(line.speaker)) problems.push(`${number}’s speaker "${line.speaker}"${didYouMean(line.speaker, speakers)} isn’t known. ${whoCanSpeak(quest, known)}`)
     if (line.side !== undefined && !SIDES.includes(line.side)) problems.push(`${number}’s side "${line.side}" isn’t left or right.`)
     return problems
   })

@@ -20,6 +20,7 @@ import { fillBlanks } from './fillBlanks'
 import { partyWords } from './party'
 import type { Condition, Step } from './types'
 import type { EffectType } from './consequences/effectType'
+import { hintFor } from '../../contentCheck/wordHints'
 import { BATTLE_EFFECTS } from './consequences/battleConsequences'
 import { PARTY_EFFECTS } from './consequences/partyConsequences'
 import { REWARD_EFFECTS } from './consequences/rewardConsequences'
@@ -84,6 +85,9 @@ const STORY_EFFECTS: Record<string, EffectType> = {
 /** Every kind of effect, by name. */
 export const EFFECTS: Record<string, EffectType> = { ...STORY_EFFECTS, ...PARTY_EFFECTS, ...BATTLE_EFFECTS, ...REWARD_EFFECTS, ...EXPEDITION_EFFECTS }
 
+/** Every effect's name, for the checker's "allowed" list. */
+export const EFFECT_NAMES: readonly string[] = Object.keys(EFFECTS)
+
 /**
  * Problems with one effect step, for the loader: fields the effect doesn't use
  * (often a typo) and values it doesn't know. Empty when the step is fine.
@@ -92,9 +96,10 @@ export const effectProblems = (step: Record<string, unknown>): string[] => {
   const name = effectName(step)
   if (!name) return []
   const type = EFFECTS[name]
-  const unknownFields = Object.keys(step).filter((key) => key !== name && !type.fields.includes(key))
+  const allowed = [name, ...type.fields]
+  const unknownFields = Object.keys(step).filter((key) => !allowed.includes(key))
   return [
-    ...unknownFields.map((field) => `effect "${name}" has an unknown field "${field}"`),
+    ...unknownFields.map((field) => `effect "${name}" has an unknown field "${field}"${hintFor(field, allowed)}`),
     ...(type.check?.(step) ?? []).map((problem) => `effect "${name}" ${problem}`),
   ]
 }

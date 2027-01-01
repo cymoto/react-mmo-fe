@@ -1,0 +1,14 @@
+{
+  "id": "expedition_my_new_site",
+  "title": "A hollow hill",
+  "image": "mine",
+  "kind": "discovery",
+  "tags": ["treasure", "guarded"],
+  "needs": ["rocky"],
+  "text": "A low door is cut into the hillside {spot}, and something moves behind it.",
+  "site": [{ "inside": "bandits", "weight": 2 }, { "inside": "empty", "weight": 1 }],
+  "expeditionFor": ["copper"],
+  "choices": [
+    { "label": "Go in", "tags": ["bold"], "chosen": ["You push the door open.", { "battle": "site" }] }
+  ]
+}

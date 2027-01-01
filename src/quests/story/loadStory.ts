@@ -7,11 +7,12 @@
  */
 import { ContentChecker } from './contentChecker'
 import { eventsFileProblems, piecesFileProblems } from './shapeCheck'
+import { isFields, type Fields } from '../kinds/jsonReader'
 import type { Location, SharedRule, StoryChoice, StoryEvent, StoryLibrary } from './types'
 
 export interface LoadResult {
   library: StoryLibrary
-  /** Plain sentences like 'Event "shrine": unknown tag "dragon"'. Empty when all is well. */
+  /** Plain sentences like 'events.json, event "shrine", tags[0]: unknown tag "dragn" (did you mean "dragon"?); allowed: ...'. Empty when all is well. */
   problems: string[]
 }
 
@@ -89,7 +90,7 @@ const readVillainTags = (raw: unknown, checker: ContentChecker): Record<string, 
   const result: Record<string, string[]> = {}
   for (const [villain, tags] of Object.entries(record(raw))) {
     const unknown = strings(tags).filter((tag) => !checker.isKnownTag(tag))
-    unknown.forEach((tag) => checker.noteAbout(`pieces.json, villain "${villain}"`, `unknown tag "${tag}"`))
+    unknown.forEach((tag) => checker.noteAbout(`pieces.json, villain "${villain}"`, checker.unknownTag(tag)))
     result[villain] = strings(tags).filter((tag) => checker.isKnownTag(tag))
   }
   return result
@@ -100,7 +101,7 @@ const readVillainFamilies = (raw: unknown, checker: ContentChecker): Record<stri
   const result: Record<string, string[]> = {}
   for (const [villain, families] of Object.entries(record(raw))) {
     const unknown = strings(families).filter((family) => !checker.isKnownFamily(family))
-    unknown.forEach((family) => checker.noteAbout(`pieces.json, villain "${villain}"`, `unknown family "${family}"`))
+    unknown.forEach((family) => checker.noteAbout(`pieces.json, villain "${villain}"`, checker.unknownFamily(family)))
     result[villain] = strings(families).filter((family) => checker.isKnownFamily(family))
   }
   return result
@@ -110,8 +111,8 @@ const readVillainFamilies = (raw: unknown, checker: ContentChecker): Record<stri
 // Each gives back an empty value (no fields, an empty list) instead of failing on a wrong shape.
 
 /** The value as an object of fields, or {} when it isn't a plain object. */
-const record = (value: unknown): Record<string, unknown> => {
-  return typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {}
+const record = (value: unknown): Fields => {
+  return isFields(value) ? value : {}
 }
 /** The value as a list, or [] when it isn't one. */
 const list = (value: unknown): unknown[] => {

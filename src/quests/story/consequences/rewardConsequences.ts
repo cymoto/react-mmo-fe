@@ -11,11 +11,12 @@
 import { RESOURCE_LABELS, SUPPLY_KINDS, type SupplyKind } from '../../../map/resources'
 import type { StoryContext } from '../context'
 import { needsNumber, numberField, type EffectStep, type EffectType } from './effectType'
+import { hintFor } from '../../../contentCheck/wordHints'
 
 /** A supply effect needs a known supply kind and a number. */
 const checkSupply = (step: EffectStep, name: string): string[] => {
   const known = (SUPPLY_KINDS as readonly string[]).includes(String(step[name]))
-  return [...(known ? [] : [`has an unknown supply "${String(step[name])}"`]), ...needsNumber(step, 'amount')]
+  return [...(known ? [] : [`has an unknown supply "${String(step[name])}"${hintFor(String(step[name]), SUPPLY_KINDS)}`]), ...needsNumber(step, 'amount')]
 }
 
 /** "arrows", "magic crystals". */

@@ -10,13 +10,14 @@
 import { STAT_INFO, type StatName, type Stats } from '../../../heroes/stats'
 import type { StoryContext } from '../context'
 import type { PartyMember } from '../party'
-import { statForCode } from '../statCodes'
+import { STAT_CODES, statForCode } from '../statCodes'
+import { hintFor } from '../../../contentCheck/wordHints'
 import { needsNumber, nameList, numberField, signed, targetedMembers, type EffectStep, type EffectType } from './effectType'
 import { feelingFor } from './statWords'
 
 /** A stat change needs a known stat code and a number to add. */
 const checkStatChange = (step: EffectStep, name: string): string[] => {
-  const problems = statForCode(step[name]) ? [] : [`has an unknown stat "${String(step[name])}"`]
+  const problems = statForCode(step[name]) ? [] : [`has an unknown stat "${String(step[name])}"${hintFor(String(step[name]), Object.keys(STAT_CODES))}`]
   return [...problems, ...needsNumber(step, 'add')]
 }
 

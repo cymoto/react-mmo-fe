@@ -1,0 +1,9 @@
+{
+  "foe": "the cave bandits",
+  "hint": "Fresh boot prints and a cold campfire: people are hiding in there.",
+  "bonusPercent": 30,
+  "enemies": [
+    { "kind": "bandit", "name": "The bandit chief", "hpPercent": 50 },
+    { "kind": "bandit_archer", "count": [1, 2] }
+  ]
+}

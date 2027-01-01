@@ -31,5 +31,5 @@ export const AID_QUEST_KIND = aid.kind
 /** The expeditions' numbers, risks, resources and what sites can hold (data/expeditions.json; the Expeditions tab). */
 export const EXPEDITION_KIND = expedition.kind
 
-/** Every mistake in the four files. tests/questKinds.test.ts makes sure this stays empty. */
+/** Every mistake in the four files. The content report (src/contentCheck/contentReport.ts) lists these. */
 export const QUEST_KIND_PROBLEMS = [...boss.problems, ...camp.problems, ...aid.problems, ...expedition.problems]

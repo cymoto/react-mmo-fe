@@ -63,8 +63,8 @@ describe('readExpeditions', () => {
   it('names an unknown enemy kind, a count backwards and an unknown field', () => {
     const { problems } = readExpeditions(withInside('test', { foe: 'x', hint: 'y', bonusPercent: 10, enemies: [{ kind: 'dragon' }, { kind: 'bandit', count: [3, 1] }], weight: 2 }))
     expect(problems).toEqual([
-      'expeditions.json, insides, test: unknown field "weight".',
-      'expeditions.json, insides, test, enemy 1: unknown enemy kind "dragon" (see src/config/enemies.ts).',
+      'expeditions.json, insides, test: unknown field "weight"; allowed: foe, hint, bonusPercent, enemies.',
+      'expeditions.json, insides, test, enemy 1: unknown enemy kind "dragon"; allowed: any enemy kind in src/config/enemies.ts.',
       'expeditions.json, insides, test, enemy 2: "count" needs a whole number, or a least and a most like [1, 3] (the least first).',
     ])
   })

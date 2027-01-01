@@ -15,6 +15,8 @@
  *                not used yet, because there are no skills or ults in battles yet.
  */
 import { ENEMIES, isEnemyKind } from '../../../config/enemies'
+import { hintFor } from '../../../contentCheck/wordHints'
+import { unknownEnemyProblem } from './enemyNames'
 import type { StoryContext } from '../context'
 import { findTargets } from '../targets'
 import { capitalizeFirst, needsNumber, numberField, signed, targetOf, type EffectStep, type EffectType } from './effectType'
@@ -30,7 +32,7 @@ export const FIGHT_STARTS: Record<string, string> = {
 /** A fight needs one of the known starts (see FIGHT_STARTS). */
 const checkFightStart = (step: EffectStep): string[] => {
   const start = String(step.fight)
-  return start in FIGHT_STARTS ? [] : [`has an unknown start "${start}"`]
+  return start in FIGHT_STARTS ? [] : [`has an unknown start "${start}"${hintFor(start, Object.keys(FIGHT_STARTS))}`]
 }
 
 /** Notes how the next fight starts, and tells the player what that means. */
@@ -90,7 +92,7 @@ const upOrDown = (percent: number, up: string, down: string): string => {
 
 /** A spawn or remove needs a known enemy kind and, if it gives a count, a whole number over 0. */
 const checkEnemy = (step: EffectStep, name: string): string[] => {
-  const problems = isEnemyKind(String(step[name])) ? [] : [`has an unknown enemy "${String(step[name])}"`]
+  const problems = isEnemyKind(String(step[name])) ? [] : [unknownEnemyProblem(String(step[name]))]
   const count = step.count
   const badCount = count !== undefined && !(Number.isInteger(count) && (count as number) > 0)
   return badCount ? [...problems, 'needs a count of 1 or more'] : problems

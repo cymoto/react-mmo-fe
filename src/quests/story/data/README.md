@@ -12,6 +12,18 @@ All of it is plain data in two files in this folder. You can add events without 
 
 The quests themselves (their names, stops and rewards) are in `src/quests/kinds/data/` (see the README there).
 
+## How to add one (the short version)
+
+1. Copy a starter from `templates/` and paste it at the end of its list (with a comma after the one before it):
+   - `templates/event.json`: a quest event, into `"events"` in `events.json`;
+   - `templates/expeditionSite.json`: an expedition site (a cave to raid), into `"events"` too;
+   - `templates/sharedChoice.json`: a choice every fitting event gets, into `"rules"` in `pieces.json`;
+   - `templates/location.json`: a new place for events to happen, into `"locations"` in `pieces.json`.
+2. Give it an `id` nothing else has, and change the words.
+3. Run `npm run check-content` (a few seconds) or `npm test`. Each mistake is one line naming the file, the piece and the place in it, like `events.json, event "my_new_event", choice 1 ("Mend the wheel"), chosen[0].then[1]: ...` (`chosen[0]` is the first step of the choice's outcome, `then[1]` the second step of that `if`'s `then`), with a guess at the word you meant and every word allowed there.
+
+Nothing else needs changing, not even for a new location or a new minion family (add it to `families` in `pieces.json`). A new villain also needs a stat block in `src/config/bosses.ts` (see *A new villain*). The starters are checked too, so they always work as they are.
+
 ## Before you start: let your editor help
 
 Open the folder in VS Code (or a JetBrains editor). Both files start with a `"$schema"` line, so the editor knows their shape:
@@ -22,11 +34,12 @@ Open the folder in VS Code (or a JetBrains editor). Both files start with a `"$s
 
 ## See it and check it
 
-- **Check it:** run `npm test`. If anything in the story files is wrong, the test called *the real story files* fails and lists every mistake, one line each, naming the file, the event and the choice:
+- **Check it:** run `npm run check-content` (just the content, in a few seconds) or `npm test` (where the test *every content file* fails). Either lists every mistake, one line each, naming the file, the event, the choice and the place in it, with a guess at the word meant and what's allowed:
 
   ```text
-  events.json, event "drake_eggs", choice 1 ("Take the eggs"): effect "copper" has an unknown field "amonut"
+  events.json, event "drake_eggs", choice 1 ("Take the eggs"), chosen[1]: effect "gainSupplies" has an unknown field "amonut" (did you mean "amount"?); allowed: gainSupplies, amount
   events.json, event "lost_lamb": the picture "lamb" isn’t in public/art/events/ (it needs a file named lamb.png)
+  events.json, event "lost_lamb", tags[0]: unknown tag "beest" (did you mean "beast"?); allowed: road, travelled, open, ...
   ```
 
   An event with a mistake is left out of the game until it's fixed, so one broken event can't break a quest.
@@ -509,7 +522,7 @@ A haul event for food, with a set fight on one of its choices:
 1. Add the name to `villains` in `events.json`, exactly as it should read ("the Bone Abbot" reads "the Bone Abbot fights back").
 2. In `pieces.json`, give them `villainTags` (each tag on the `tags` list) and `villainFamilies`.
 3. In `src/config/bosses.ts`, give them a stat block in `BOSSES`, a minion lineup under one of their tags in `MINIONS_BY_TAG` (or they bring the undead lineup), and a picture in `BOSS_PICTURES` if they shouldn't look like the skeleton lord.
-4. Run `npm test`: it reports a villain with no stat block, a stat block for no villain, and an unknown boss, villain tag or family.
+4. Run `npm run check-content` (or `npm test`): it reports a villain with no stat block, a stat block for no villain, and an unknown boss, villain tag or family.
 
 They now turn up at the end of the usual quests. To give them quests of their own (a quest that always ends with them), see `src/quests/kinds/data/README.md`.
 
@@ -542,7 +555,7 @@ myEffect: {
 
 A new kind of condition is one entry in the `CONDITIONS` table in `src/quests/story/conditions.ts`, with the same last two steps (`condition_...` in the schema, a row in *Every condition*).
 
-The checks live in `src/quests/story/`: `shapeCheck.ts` (field types, empty text, unknown fields), `contentChecker.ts` (tags, effects, conditions, blanks, locations; run by the loader, `loadStory.ts`) and `storyCheck.ts` (across the whole library: ids, twins, pictures, events no quest can meet, boss stat blocks, and the expedition check in `src/quests/expeditions/expeditionCheck.ts`). A new kind of mistake goes in one of them, with a test and a message naming the file, event and choice.
+The checks live in `src/quests/story/`: `shapeCheck.ts` (field types, empty text, unknown fields), `contentChecker.ts` (tags, effects, conditions, blanks, locations; run by the loader, `loadStory.ts`; it keeps track of the place in the piece, like `chosen[0].then[1]`), `storyCheck.ts` (across the whole library: ids, twins, pictures, events no quest can meet, boss stat blocks, and the expedition check in `src/quests/expeditions/expeditionCheck.ts`) and `storyTemplates.ts` (the starters in `templates/`, each checked as if pasted in). `src/contentCheck/contentReport.ts` runs them all over the real files for `npm run check-content` and `npm test`. A new kind of mistake goes in one of them, with a test and a message naming the file, the piece and the place in it, and what's allowed there (`hintFor` in `src/contentCheck/wordHints.ts`).
 
 ## Where the content came from
 

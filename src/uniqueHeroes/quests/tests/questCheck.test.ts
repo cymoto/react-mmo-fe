@@ -58,23 +58,23 @@ describe('questProblems', () => {
   })
 
   it('names a start scene the quest doesn’t have', () => {
-    expect(questProblems({ ...goodQuest(), start: 'helo' }, KNOWN)).toContain('Quest "noelani-1": its start scene "helo" isn’t one of its scenes.')
+    expect(questProblems({ ...goodQuest(), start: 'helo' }, KNOWN)).toContain('Quest "noelani-1": its start scene "helo" (did you mean "hello"?) isn’t one of its scenes (hello, climb, fight, bye).')
   })
 
   it('names a branch that points at a missing scene', () => {
     const quest = withScene('climb', { kind: 'event', title: 'A cliff', text: ['Up.'], next: 'fihgt' })
-    expect(questProblems(quest, KNOWN)).toContain('Quest "noelani-1", scene "climb": it leads to "fihgt", which isn’t one of the quest’s scenes.')
+    expect(questProblems(quest, KNOWN)).toContain('Quest "noelani-1", scene "climb": it leads to "fihgt" (did you mean "fight"?), which isn’t one of the quest’s scenes (hello, climb, fight, bye).')
   })
 
   it('names a choice that points at a missing scene, by its number', () => {
     const quest = withScene('hello', { kind: 'dialogue', lines: [{ speaker: 'you', text: 'Hi.' }], choices: [{ label: 'Go', next: 'nowhere' }] })
-    expect(questProblems(quest, KNOWN)).toContain('Quest "noelani-1", scene "hello": choice 1 ("Go") leads to "nowhere", which isn’t one of the quest’s scenes.')
+    expect(questProblems(quest, KNOWN)).toContain('Quest "noelani-1", scene "hello": choice 1 ("Go") leads to "nowhere", which isn’t one of the quest’s scenes (hello, climb, fight, bye).')
   })
 
   it('names a checked choice whose fail way points at a missing scene', () => {
     const check = { stat: 'agility' as const, need: 5, fail: { next: 'nowhere' } }
     const quest = withScene('hello', { kind: 'dialogue', lines: [{ speaker: 'you', text: 'Hi.' }], choices: [{ label: 'Sneak', next: 'fight', check }] })
-    expect(questProblems(quest, KNOWN)).toContain('Quest "noelani-1", scene "hello": choice 1 ("Sneak") leads to "nowhere" when its Agility check fails, which isn’t one of the quest’s scenes.')
+    expect(questProblems(quest, KNOWN)).toContain('Quest "noelani-1", scene "hello": choice 1 ("Sneak") leads to "nowhere" when its Agility check fails, which isn’t one of the quest’s scenes (hello, climb, fight, bye).')
   })
 
   it('counts a checked choice’s fail scene as played (it isn’t "nothing leads to it")', () => {
@@ -101,7 +101,7 @@ describe('questProblems', () => {
   it('names an unknown speaker, and says who can speak', () => {
     const quest = withScene('bye', { kind: 'dialogue', lines: [{ speaker: 'bobb', text: 'Bye.' }], next: null })
     expect(questProblems(quest, KNOWN)).toContain(
-      'Quest "noelani-1", scene "bye": line 1’s speaker "bobb" isn’t known. Use narrator, you, a unique hero (noelani) or someone in the quest’s cast (bob).',
+      'Quest "noelani-1", scene "bye": line 1’s speaker "bobb" (did you mean "bob"?) isn’t known. Use narrator, you, a unique hero (noelani) or someone in the quest’s cast (bob).',
     )
   })
 
@@ -141,7 +141,7 @@ describe('questProblems', () => {
   it('names an unknown hero, and a cast portrait that isn’t there', () => {
     const quest = { ...goodQuest(), heroId: 'zed', cast: { bob: { name: 'Bob', portrait: '/art/portraits/bobb.png' } } } as unknown as UniqueQuest
     const problems = questProblems(quest, KNOWN)
-    expect(problems).toContain('Quest "noelani-1": its hero "zed" isn’t in src/config/uniqueHeroes.ts.')
+    expect(problems).toContain('Quest "noelani-1": its hero "zed" isn’t in src/config/uniqueHeroes.ts (allowed: noelani).')
     expect(problems).toContain('Quest "noelani-1": cast member "bob"’s portrait "/art/portraits/bobb.png" isn’t in public/.')
   })
 })
@@ -176,7 +176,7 @@ describe('bookProblems', () => {
   it('checks every quest and every chain together', () => {
     const broken = { ...goodQuest(), id: 'noelani-2', step: 3, start: 'nope' }
     const problems = bookProblems({ 'noelani-1': goodQuest(), 'noelani-2': broken }, KNOWN)
-    expect(problems).toContain('Quest "noelani-2": its start scene "nope" isn’t one of its scenes.')
+    expect(problems).toContain('Quest "noelani-2": its start scene "nope" isn’t one of its scenes (hello, climb, fight, bye).')
     expect(problems.some((problem) => problem.startsWith('Hero "noelani": no quest has step 2'))).toBe(true)
   })
 })

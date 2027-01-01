@@ -27,13 +27,13 @@ describe('readBossQuests', () => {
     ['a missing number', { boardSize: undefined }, 'bossQuests.json: "boardSize" is missing (it needs a whole number of 1 or more).'],
     ['a number written as words', { boardSize: 'three' }, 'bossQuests.json: "boardSize" needs a whole number of 1 or more, not "three".'],
     ['fewest stops above most stops', { stops: { min: 5, max: 3 } }, 'bossQuests.json, stops: "max" needs to be at least "min" (5).'],
-    ['a field it doesn’t know (a typo)', { boardSise: 3 }, 'bossQuests.json: unknown field "boardSise".'],
+    ['a field it doesn’t know (a typo)', { boardSise: 3 }, 'bossQuests.json: unknown field "boardSise" (did you mean "boardSize"?); allowed: boardSize, stops, rewardPerStop, challengeRating, quests.'],
     ['no quests at all', { quests: [] }, 'bossQuests.json: "quests" needs at least one quest.'],
     ['a quest with no name', { quests: [{ name: '' }] }, 'bossQuests.json, quest 1: "name" is empty.'],
     ['a quest whose stops are words', { quests: [{ name: 'the bell', stops: 'four' }] }, 'bossQuests.json, quest 1 ("the bell"): "stops" needs a whole number of 1 or more, not "four".'],
-    ['a quest with a typo in a field', { quests: [{ name: 'the bell', villian: 'Naeruhn' }] }, 'bossQuests.json, quest 1 ("the bell"): unknown field "villian".'],
+    ['a quest with a typo in a field', { quests: [{ name: 'the bell', villian: 'Naeruhn' }] }, 'bossQuests.json, quest 1 ("the bell"): unknown field "villian" (did you mean "villain"?); allowed: name, weight, villain, place, stops, reward, challengeRating.'],
     ['a quest with a reward that isn’t a number', { quests: [{ name: 'the bell', reward: { copper: '5' } }] }, 'bossQuests.json, quest 1 ("the bell"), reward: "copper" needs a whole number of 0 or more, not "5".'],
-    ['a blank the board can’t fill', { quests: [{ name: 'the bell of {town}' }] }, 'bossQuests.json, quest 1 ("the bell of {town}"): unknown blank {town} (a quest name can only use {place}).'],
+    ['a blank the board can’t fill', { quests: [{ name: 'the bell of {town}' }] }, 'bossQuests.json, quest 1 ("the bell of {town}"): unknown blank {town} in "name"; allowed: {place}.'],
     ['every quest turned off', { quests: [{ name: 'the bell', weight: 0 }] }, 'bossQuests.json: every quest has weight 0, so the board has nothing to offer.'],
   ])('reports %s', (_what, change, problem) => {
     expect(bossWith(change).problems).toEqual([problem])
@@ -48,7 +48,7 @@ describe('readBossQuests', () => {
 describe('readCampQuests', () => {
   it('reports a bonus that is no number and a name with a blank it can’t fill', () => {
     expect(readCampQuests({ name: 'the camp near {place}', rewardBonus: 'lots' }).problems).toEqual([
-      'campQuests.json: unknown blank {place} in "name" (a camp quest’s name can only use {village}).',
+      'campQuests.json: unknown blank {place} in "name"; allowed: {village}.',
       'campQuests.json: "rewardBonus" needs a number of 0 or more, not "lots".',
     ])
   })
@@ -62,6 +62,7 @@ describe('readAidQuests', () => {
     ['a plan that doesn’t start with an event', { routes: { ...aidFile.routes, ground: { label: 'Ground', stops: ['convoy', 'event'] } } }, 'aidQuests.json, routes, ground: the first stop must be "event".'],
     ['more cargo at the least than at the most', { cargo: { ...aidFile.cargo, min: 600 } }, 'aidQuests.json, cargo: "max" needs to be at least "min" (600).'],
     ['a step of 0, which would divide by 0', { cargo: { ...aidFile.cargo, step: 0 } }, 'aidQuests.json, cargo: "step" needs a whole number of 1 or more, not 0.'],
+    ['a blank the name can’t use, with a guess at the one meant', { name: '{kingdon} needs aid' }, 'aidQuests.json: unknown blank {kingdon} in "name" (did you mean "{kingdom}"?); allowed: {kingdom}.'],
   ])('reports %s', (_what, change, problem) => {
     expect(aidWith(change).problems).toEqual([problem])
   })

@@ -20,10 +20,11 @@ import type { UniqueQuest } from './questTypes'
  * Every quest file in data/, by its path ("./data/noelani-1.json"), as its parsed JSON.
  * import.meta.glob is a Vite feature (vitest has it too): at build time it finds every file that
  * matches the patterns and imports it. `eager: true` imports them right away (not later, one by
- * one), and `import: 'default'` hands back each file's whole JSON. The "!" pattern leaves out
- * the schema file that sits beside them (it describes the files; it isn't a quest).
+ * one), and `import: 'default'` hands back each file's whole JSON. The "!" patterns leave out
+ * the schema file that sits beside them (it describes the files; it isn't a quest) and any file
+ * whose name starts with _, like the starter quest data/_template.json.
  */
-const QUEST_FILES = import.meta.glob<unknown>(['./data/*.json', '!./data/*.schema.json'], { eager: true, import: 'default' })
+const QUEST_FILES = import.meta.glob<unknown>(['./data/*.json', '!./data/*.schema.json', '!./data/_*.json'], { eager: true, import: 'default' })
 
 /** The quest files read and checked (see questFiles.ts): the quests, and the shape mistakes of any file left out. */
 const READ_FILES = readQuestFiles(QUEST_FILES)
@@ -33,7 +34,7 @@ export const UNIQUE_QUESTS: Record<string, UniqueQuest> = READ_FILES.quests
 
 /**
  * The shape mistakes in the quest files, one plain line each naming the file and the place in it
- * (none: an empty list). tests/questContent.test.ts fails with these. A file with mistakes is left
+ * (none: an empty list). The content report (src/contentCheck/contentReport.ts) lists these. A file with mistakes is left
  * out of the game, so the game still runs while it's being fixed.
  */
 export const QUEST_FILE_PROBLEMS: readonly string[] = READ_FILES.problems

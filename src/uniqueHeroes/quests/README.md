@@ -2,17 +2,24 @@
 
 A unique hero (like Noelani, Vairess or Penelope) has their own quests: a set story, not rolled from random events. Every quest is **one JSON file** in `data/`, like `data/noelani-1.json` (Noelani hunts the Rattlesnake Gang), `data/vairess-1.json` (Vairess saves her grove from woodcutters and their hired bandits) or `data/penelope-1.json` (Penelope fetches her kidnapped master back from the Red Hand gang, with an Agility check and a Wisdom check on the way in): its dialogue, scenes, choices and what they change, events, set battles (which enemies, how tough), the reward and its place in the hero's chain are all in that one file. You never have to touch the game's rules or screens to change a story, add a quest, or even add a whole new unique hero: everything below is editing or copying data files.
 
-- **The file's name is the quest's id.** `data/noelani-1.json` is the quest `noelani-1`. Any `.json` file in `data/` is picked up by itself (there's no list to add it to). The one exception is `data/quest.schema.json`, which describes the files.
+- **The file's name is the quest's id.** `data/noelani-1.json` is the quest `noelani-1`. Any `.json` file in `data/` is picked up by itself (there's no list to add it to). The exceptions are `data/quest.schema.json`, which describes the files, and any file whose name starts with `_`, like the starter quest `data/_template.json` (it's checked, but never played).
 - **Each quest says whose it is and where it comes in their chain**: `"heroId": "noelani"` and `"step": 1`. The hero offers their quests one at a time, in step order (1, then 2, then 3...), and joins you after the last one.
 - **Your editor helps as you type.** Every quest file starts with `"$schema": "./quest.schema.json"`. Editors like VS Code (and JetBrains IDEs) read that schema, so they suggest the fields that can go where you are (Ctrl+Space), show what each one means when you hover over it, and underline a misspelled field, a missing one, text where a number goes, or a scene `kind` that isn't one.
-- **Check your work with `npm test`.** It checks every quest file in two steps, and prints one plain line for each mistake:
+- **Check your work with `npm run check-content`** (just the content, in a few seconds) or `npm test` (where the test *every content file* fails). It checks every quest file in two steps, and prints one plain line for each mistake:
   1. **The file's shape** (`questFiles.ts`, against the same `data/quest.schema.json`), naming the file and the place in it:
      `Quest file "noelani-1.json", at scenes.inn.lines[2]: "speker" isn’t a field here (did you mean "speaker"?). It can have: speaker, side, text.`
      It catches an unknown or misspelled field, a missing one, a value of the wrong kind (text, a number, a whole number, true/false, a list, null), a scene `kind` or portrait `side` that isn't one of the choices, and a `step` below 1. A file with a shape mistake is left out of the game until it's fixed (the game still runs), and Info > Previews > Unique heroes lists why at the top.
-  2. **The story** (the data check, `questCheck.ts`, run by `tests/questContent.test.ts`), naming the quest and the scene:
-     `Quest "noelani-1", scene "climb": it leads to "fihgt", which isn’t one of the quest’s scenes.`
+  2. **The story** (the data check, `questCheck.ts`, run by the content report in `src/contentCheck/`), naming the quest and the scene, with a guess at what was meant and what's allowed:
+     `Quest "noelani-1", scene "canyon": it leads to "bak-fight" (did you mean "back-fight"?), which isn’t one of the quest’s scenes (inn, who, plan, canyon, front-fight, back-fight, jack, surrender, jack-fight, ending).`
      It catches: a `next` or choice (or a checked choice's `fail`) pointing at a scene that isn't there, a scene nothing leads to, a scene with no way out to the end (it only loops back), an empty dialogue, an empty line, a choice with no words, an empty `choices` list, a speaker nobody knows, an event with no title or text, an event picture that isn't in `public/art/events/`, a battle with no enemies, an enemy kind that isn't in `src/config/enemies.ts`, a hero that isn't in `src/config/uniqueHeroes.ts`, a cast portrait file that isn't there, and in each hero's chain a missing step (a gap), two quests on the same step, or a hero with no quests at all.
 - **See it played** (admins only): Info > Previews > Unique heroes. Pick the hero at the top, then any quest and any scene in the Dialogue preview: it plays in the real dialogue box, choices follow the story (with what they did at the top of the next scene), and a battle goes on as if it was won. New heroes, quests and scenes show up there by themselves. Nothing there changes your game. With `npm run dev` running, saving a file updates the page.
+
+## How to add one (the short version)
+
+- **A quest:** copy `data/_template.json` to `data/<hero>-<step>.json` (like `data/noelani-2.json`), set `heroId`, `step`, `name`, `blurb`, `place`, `reward` and `seed`, and write its scenes. Nothing else needs changing.
+- **A line of dialogue or a scene:** add it in the quest's file (see the recipes below). Every hero's dialogue is in these files, all in the same shape; none of it is in the code.
+- **A whole new unique hero:** one entry in `src/config/uniqueHeroes.ts` (their numbers and fighting kit), their pictures, and their first quest file (see *Add a whole new unique hero*).
+- **Then check it:** `npm run check-content` or `npm test`, and play it in Info > Previews > Unique heroes.
 
 ### JSON in two minutes
 
@@ -181,70 +188,12 @@ The map is the same every try (it comes from the quest's `seed`). Losing fails t
 
 ### Add a second quest to Noelani's chain
 
-1. Make `data/noelani-2.json` (the new file's name is the new quest's id). Copy the whole example below, or copy `data/noelani-1.json` and change it.
+1. Make `data/noelani-2.json` (the new file's name is the new quest's id): copy `data/_template.json` (or `data/noelani-1.json`) and change it.
 2. Set `"step": 2`, a new `name`, `blurb`, `place`, `reward` and `seed` (any whole number; a different seed gives different battle maps), and write its `scenes`, beginning at `start`.
 3. `npm test`, then play it in Info > Previews > Unique heroes. Noelani now offers quest 1, then quest 2, and joins after quest 2. (A player who has already finished her chain keeps her: she's joined.)
 
-A whole quest file (this one passes the check as it is):
+A whole quest file to start from is `data/_template.json`: Noelani's trip home, with a dialogue, an event with two choices, a cast member and a set battle. It passes the check as it is (the content report checks it, so it stays that way).
 
-```json
-{
-  "$schema": "./quest.schema.json",
-  "note": "Noelani goes home. A first draft: every number is a guess.",
-  "heroId": "noelani",
-  "step": 2,
-  "name": "the long road home",
-  "blurb": "Noelani wants to see her village again. It isn’t a quiet trip.",
-  "place": "the river road",
-  "reward": { "copper": 600, "experience": 80 },
-  "challengeRating": 2,
-  "seed": 3611,
-  "cast": {
-    "ferryman": { "name": "The ferryman", "portrait": null }
-  },
-  "start": "road",
-  "scenes": {
-    "road": {
-      "kind": "dialogue",
-      "lines": [
-        { "speaker": "noelani", "text": "My village is past the river. I haven’t been back in years." },
-        { "speaker": "you", "side": "right", "text": "Then let’s go." }
-      ],
-      "next": "ferry"
-    },
-    "ferry": {
-      "kind": "event",
-      "title": "The river ferry",
-      "image": "ferry",
-      "text": ["An old ferryman waits by a flat boat. He eyes Noelani’s pistols and names a price."],
-      "choices": [
-        { "label": "Pay him", "next": "crossing", "effects": { "rewardCopper": -50 }, "result": ["The ferryman pockets the coins."] },
-        { "label": "Wade across", "next": "crossing", "effects": { "hp": -2 }, "result": ["The water is cold and fast. Everyone is soaked and bruised."] }
-      ]
-    },
-    "crossing": {
-      "kind": "dialogue",
-      "lines": [
-        { "speaker": "ferryman", "side": "right", "text": "Bandits on the far bank. Thought you should know." },
-        { "speaker": "noelani", "side": "left", "text": "Of course there are." }
-      ],
-      "next": "ambush"
-    },
-    "ambush": {
-      "kind": "battle",
-      "foe": "the river bandits",
-      "enemies": [{ "kind": "bandit" }, { "kind": "bandit_archer" }, { "kind": "bandit", "name": "Big Tam", "hpPercent": 50 }],
-      "ambush": true,
-      "next": "home"
-    },
-    "home": {
-      "kind": "dialogue",
-      "lines": [{ "speaker": "noelani", "text": "Home. Thanks for coming, {you}." }],
-      "next": null
-    }
-  }
-}
-```
 
 ### Add a whole new unique hero
 
@@ -272,8 +221,8 @@ Say the new hero is Kai (`kai`):
    ```
 
 2. **Their pictures**: a battle sprite sheet and a dialogue portrait. Copy `scripts/sprites/unique/noelani.mjs` to `scripts/sprites/unique/kai.mjs` and `scripts/portraits/noelani.mjs` to `scripts/portraits/kai.mjs`, change `id` (and `sheet`) to `kai`, then run `node scripts/draw-sprite-sheets.mjs`. Or draw them yourself: see "Unique heroes" in `public/art/REPLACE-THE-ART.md` for the exact files, sizes and places (`public/art/sprites/custom/unique/kai.png` and `public/art/portraits/custom/kai.png`). A battle sheet of their own is optional (Noelani's is her on a brown horse, Penelope's, `penelope-battle.mjs`, has her huge club): copy `scripts/sprites/unique/noelani-mounted.mjs` to `kai-mounted.mjs`, change its `id`, and add `battleSheet: { id: 'kai-mounted', attackRow: 'shoot' }` to their entry. Without one they fight in their standing sheet.
-3. **Their first quest**: a new file `data/kai-1.json` with `"heroId": "kai"` and `"step": 1` (copy the example above and change it). They can speak in any quest as `kai`, with no cast entry.
-4. `npm test` (the data check fails while a hero has no quests, since they could never join), then look at them in Info > Previews > Unique heroes.
+3. **Their first quest**: a new file `data/kai-1.json` with `"heroId": "kai"` and `"step": 1` (copy `data/_template.json` and change it). They can speak in any quest as `kai`, with no cast entry.
+4. `npm run check-content` or `npm test` (the data check fails while a hero has no quests, since they could never join), then look at them in Info > Previews > Unique heroes.
 
 ## Every field of a quest
 
@@ -295,11 +244,11 @@ The quest starts at `start` and goes from scene to scene. A scene that leads to 
 
 ## The rules (for programmers)
 
-- `questBook.ts`: every quest (each `.json` file in `data/`, found with `import.meta.glob`, read by `questFiles.ts`), each hero's chain (`questChainOf`: their quests in step order) and each hero's next one for the board. `QUEST_FILE_PROBLEMS` lists the files left out and why.
+- `questBook.ts`: every quest (each `.json` file in `data/` but the schema and files starting with `_`, found with `import.meta.glob`, read by `questFiles.ts`), each hero's chain (`questChainOf`: their quests in step order) and each hero's next one for the board. `QUEST_FILE_PROBLEMS` lists the files left out and why.
 - `questFiles.ts`: reads the files: checks each against `data/quest.schema.json` (with `jsonShape.ts`), gives it its file's name as its id and drops the `$schema` line.
 - `jsonShape.ts`: a small JSON Schema reader (type, properties, required, additionalProperties, items, enum, const, minimum, oneOf, $ref) with plain-word messages. The schema is the one source of the files' shape for both the editor and the game.
 - `questTypes.ts`: the same shapes as TypeScript types. `tests/questFiles.test.ts` keeps the schema and the types in step: a field added to one must be added to the other (and to its example quest there).
-- `questCheck.ts`: the data check (`bookProblems`), run over the real files by `tests/questContent.test.ts`.
+- `questCheck.ts`: the data check (`bookProblems`), run over the real files (and `questProblems` over the starter `data/_template.json`) by the content report, `src/contentCheck/contentReport.ts` (`npm run check-content`; `npm test` runs it in `src/contentCheck/tests/contentReport.test.ts`). The "did you mean" guesses come from `src/contentCheck/wordHints.ts`.
 - `uniqueQuestStart.ts`: starting one (the `startUniqueQuest` action).
 - `questScenes.ts`: going from scene to scene (`advanceUniqueQuest`), and on after a battle (the usual `continueQuest` hands a unique quest to it).
 - `choiceEffects.ts`: what a choice changes.

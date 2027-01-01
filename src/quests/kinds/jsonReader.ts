@@ -7,9 +7,15 @@
  * and writes down one plain line saying what's wrong and where, like
  *   bossQuests.json, quest 2 ("the buried crown of {place}"): "stops" needs a whole number of 1 or more, not "four".
  *
+ * A field it doesn't know gets a guess at the one meant and every field allowed there, like
+ *   bossQuests.json, quest 1 ("the bell"): unknown field "villian" (did you mean "villain"?); allowed: name, villain, place, ....
+ *
  * "Where" is a list of places inside the file, from the outside in, like
  * ['quest 2 ("the buried crown of {place}")', 'reward']. An empty list is the top of the file.
  */
+
+import { hintFor } from '../../contentCheck/wordHints'
+import { blanksIn } from '../story/fillBlanks'
 
 /** The fields of a JSON object, like { "min": 3, "max": 5 }. */
 export type Fields = Record<string, unknown>
@@ -118,7 +124,18 @@ export class JsonReader {
   /** Writes down every field that isn't on the allowed list (often a typo, like "villian"). "$schema" and "_about" are always allowed. */
   onlyFields(fields: Fields, allowed: readonly string[], where: Where): void {
     for (const key of Object.keys(fields)) {
-      if (!allowed.includes(key) && !NOTE_FIELDS.includes(key)) this.note(where, `unknown field "${key}".`)
+      if (!allowed.includes(key) && !NOTE_FIELDS.includes(key)) this.note(where, `unknown field "${key}"${hintFor(key, allowed)}.`)
+    }
+  }
+
+  /**
+   * Writes down every {blank} in a text field that the game can't fill there, like {town} in a
+   * quest's name where only {place} works: 'unknown blank {town} in "name"; allowed: {place}.'
+   */
+  onlyBlanks(text: string, allowed: readonly string[], where: Where, key = 'name'): void {
+    const braced = allowed.map((blank) => `{${blank}}`)
+    for (const blank of blanksIn(text)) {
+      if (!allowed.includes(blank)) this.note(where, `unknown blank {${blank}} in "${key}"${hintFor(`{${blank}}`, braced)}.`)
     }
   }
 

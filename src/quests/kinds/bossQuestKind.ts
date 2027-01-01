@@ -7,7 +7,6 @@
  * and it can also pin down its villain, town, stops, reward and challenge rating; whatever
  * it leaves out is rolled (see rollQuestOffer in ../questBoard.ts).
  */
-import { blanksIn } from '../story/fillBlanks'
 import { JsonReader, type Fields, type Where } from './jsonReader'
 
 /** The file's name, as its mistakes name it. */
@@ -109,7 +108,7 @@ const readQuest = (reader: JsonReader, raw: unknown, index: number): BossQuestTe
   const fields = reader.object(raw, where, 'needs to be an object like { "name": "the stolen bell of {place}" }.')
   reader.onlyFields(fields, ['name', 'weight', 'villain', 'place', 'stops', 'reward', 'challengeRating'], where)
   const name = reader.text(fields, 'name', where)
-  checkNameBlanks(reader, name, where)
+  reader.onlyBlanks(name, QUEST_NAME_BLANKS, where)
   const quest: BossQuestTemplate = { name, weight: reader.optionalNumber(fields, 'weight', where, { atLeast: 0 }) ?? 1 }
   // Only the fields the quest sets go in, so a plain quest stays { name, weight }.
   const pinned: Partial<BossQuestTemplate> = {
@@ -131,13 +130,6 @@ const readFixedReward = (reader: JsonReader, fields: Fields, where: Where): Fixe
     copper: reader.optionalNumber(reward, 'copper', placeInside, { whole: true, atLeast: 0 }),
     experience: reader.optionalNumber(reward, 'experience', placeInside, { whole: true, atLeast: 0 }),
   })
-}
-
-/** A mistake for each blank in the name that the board can't fill (only {place} works). */
-const checkNameBlanks = (reader: JsonReader, name: string, where: Where): void => {
-  for (const blank of blanksIn(name)) {
-    if (!QUEST_NAME_BLANKS.includes(blank)) reader.note(where, `unknown blank {${blank}} (a quest name can only use {place}).`)
-  }
 }
 
 /** The object without the fields that are undefined (so a quest that doesn't pin something down has no such field at all). */

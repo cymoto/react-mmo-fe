@@ -6,11 +6,13 @@
  * game with a plain message naming the file and the place in it, like
  *   Quest file "noelani-1.json", at scenes.inn.lines[2]: it needs "speaker".
  *
- * tests/questContent.test.ts fails with those messages, so `npm test` says exactly what to fix.
+ * The content report (src/contentCheck/contentReport.ts) lists those messages, so `npm test` and
+ * `npm run check-content` say exactly what to fix.
  * Whether the story itself makes sense (every scene can be reached, every speaker is known...)
  * is the data check's job, in questCheck.ts; it looks at the files that read fine here.
  */
 import QUEST_SCHEMA_FILE from './data/quest.schema.json'
+import { fileNameOf } from '../../contentCheck/fileNames'
 import { shapeProblems, type JsonSchema } from './jsonShape'
 import type { UniqueQuest, UniqueQuestData } from './questTypes'
 
@@ -30,9 +32,6 @@ export interface ReadQuestFiles {
 export const questIdFromPath = (path: string): string => {
   return fileNameOf(path).replace(/\.json$/, '')
 }
-
-/** A file's name without its folder ("./data/noelani-1.json" is "noelani-1.json"). */
-const fileNameOf = (path: string): string => path.replace(/^.*\//, '')
 
 /** Reads quest files (the parsed JSON of each, by its path) into quests by id, leaving out any of the wrong shape. */
 export const readQuestFiles = (files: Record<string, unknown>): ReadQuestFiles => {

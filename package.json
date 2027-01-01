@@ -11,6 +11,7 @@
     "test:watch": "vitest",
     "smoke": "playwright test",
     "smoke:install": "playwright install chromium firefox",
+    "check-content": "node scripts/check-content.mjs",
     "check-sprites": "node scripts/check-custom-sprites.mjs",
     "png-to-svg": "node scripts/png-to-svg.mjs",
     "lint": "eslint ."

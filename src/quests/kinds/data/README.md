@@ -9,8 +9,17 @@ The quest board (the **Quests** tab) offers three kinds of quest, and the **Expe
 | `aidQuests.json` | "[a kingdom] needs aid": carry food and medicine to a kingdom in need, by land, by sea or both. One at a time, no boss. |
 | `expeditions.json` | Expeditions (the **Expeditions** tab): a trip for one resource, a few event stops with sites to raid, and a haul event at the end. One card for each resource. |
 | `schemas/` | Descriptions of the four files for your editor. You don't need to change these. |
+| `templates/` | Starters to copy: `bossQuest.json` (the smallest quest), `bossQuestPinned.json` (a quest that pins its villain, town, stops, reward and toughness) and `expeditionInside.json` (what an expedition site can hold). Each is checked as if pasted in, so it works as it is. |
 
 What happens *at* the stops (the events, their choices and what they do) is in `src/quests/story/data/` (see the README there). The unique heroes' own quests (Noelani, Vairess, Penelope) show on the quest board too, but they are set stories, one file each in `src/uniqueHeroes/quests/data/` (see the README in `src/uniqueHeroes/quests/`).
+
+## How to add one (the short version)
+
+- **A quest on the Quest board:** copy `templates/bossQuest.json` (or `bossQuestPinned.json`) into the `"quests"` list in `bossQuests.json`, with a comma after the quest before it, and change its `name`.
+- **Something new inside expedition sites:** copy `templates/expeditionInside.json` into `"insides"` in `expeditions.json` under a new name (like `"goblins": { ... }`), then name it in a site event's `"site"` list (see *Expeditions* below).
+- **Then check it:** `npm run check-content` (a few seconds) or `npm test`. Each mistake is one line naming the file, the quest and the field, with a guess at what you meant and what's allowed.
+
+No code changes are needed. Only a new aid quest route needs code (see *Aid quests*).
 
 ## Before you start: let your editor help
 
@@ -18,11 +27,12 @@ Every file starts with a `"$schema"` line, so VS Code (or a JetBrains editor) kn
 
 ## See it and check it
 
-- **Check it:** run `npm test`. If a file is wrong, the test called *the real quest kind files* fails and lists every mistake, one line each, naming the file and the place in it:
+- **Check it:** run `npm run check-content` (just the content, in a few seconds) or `npm test` (where the test *every content file* fails). Either lists every mistake, one line each, naming the file and the place in it, and for a field it doesn't know, a guess at the one meant and every field allowed there:
 
   ```text
   bossQuests.json, quest 5 ("the drowned crown of {place}"): "stops" needs a whole number of 1 or more, not "four".
   bossQuests.json, quest 6 ("the dragon's hoard"): the villain "Naeruh" isn’t one of the villains in src/quests/story/data/events.json.
+  bossQuests.json, quest 7 ("the cursed well of {place}"): unknown field "villian" (did you mean "villain"?); allowed: name, weight, villain, place, stops, reward, challengeRating.
   ```
 
   It catches a missing field, a number written as words or in quotes, a field the game doesn't read (often a typo, like `"villian"`), empty text, a `{blank}` the name can't use, fewest stops above most stops, a villain that doesn't exist, a route stop that isn't `event`, `convoy` or `sea`, and so on. Every example in this README is checked the same way.
@@ -175,3 +185,4 @@ To add a new kind of site, say goblins: add `"goblins": { ... }` under `insides`
 - The files are read and checked once when the game starts by `src/quests/kinds/questKinds.ts` (one reader per kind: `bossQuestKind.ts`, `campQuestKind.ts`, `aidQuestKind.ts`, `expeditionKind.ts`, all built on `jsonReader.ts`). The expeditions' rules are in `src/quests/expeditions/` (`expeditionTypes.ts` lists its files). `src/config/quests.ts` and `src/config/aidQuests.ts` pass the numbers on under their old names (`QUEST_BOARD_SIZE`, `AID_CARGO_MIN` and so on).
 - A quest is rolled by `rollQuestOffer` in `src/quests/questBoard.ts`: villain, town, which quest (by weight), stops, seed, in that order, and then whatever the quest pins down replaces what was rolled. The dice roll the same either way, so pinning things down never changes later rolls.
 - A new field in a file: read it in that kind's reader (with a test in `tests/kindReaders.test.ts` for its mistakes first), add it to the file's schema in `schemas/`, and add it to this README.
+- `kindSnippets.ts` checks one snippet (a quest, a camp quest file, an aid route or a site's insides) as if pasted into the real file: this README's examples (`tests/readmeExamples.test.ts`) and the starters in `templates/` (by the content report, `src/contentCheck/contentReport.ts`, which `npm run check-content` prints) are checked with it. Unknown fields get their "did you mean" guess and allowed list from `JsonReader.onlyFields` (`jsonReader.ts`).

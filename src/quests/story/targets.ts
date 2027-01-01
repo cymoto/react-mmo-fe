@@ -9,7 +9,7 @@
  */
 import type { StoryContext } from './context'
 import { bestAt, partyMembers, type PartyMember } from './party'
-import { codeInBestName, statForCode } from './statCodes'
+import { codeInBestName, STAT_CODES, statForCode } from './statCodes'
 import type { StatName } from '../../heroes/stats'
 
 /** Picks the members a target name means, out of the whole party (in pick order). */
@@ -76,6 +76,9 @@ export const membersNamed = (target: unknown, ctx: StoryContext): PartyMember[] 
   const ids = findTargets(typeof target === 'string' ? target : undefined, ctx)
   return partyMembers(ctx).filter((member) => ids.includes(member.id))
 }
+
+/** Every target name a story file may use, for the checker's "allowed" list: the table's, then best_STR and the other stat codes. */
+export const TARGET_NAMES: readonly string[] = [...Object.keys(TARGETS), ...Object.keys(STAT_CODES).map((code) => `best_${code}`)]
 
 /** True for a target in the table, or best_ followed by a stat code like best_WIS. */
 export const isKnownTarget = (target: string): boolean => {

@@ -1,0 +1,8 @@
+{
+  "id": "my_shared_choice",
+  "needs": ["obstacle", "water"],
+  "forbids": [],
+  "label": "Wade round it",
+  "tags": ["cautious"],
+  "chosen": ["You wade the long way round, soaked to the knees.", { "hurt": 2, "to": "party" }]
+}

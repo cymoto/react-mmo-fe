@@ -74,7 +74,7 @@ describe('battle', () => {
 
   it('is checked: "site" or a list of known enemies, and only its own fields', () => {
     expect(effectProblems({ battle: 'site', ambush: true })).toEqual([])
-    expect(effectProblems({ battle: [{ kind: 'dragon' }] })).toEqual(['effect "battle" has an unknown enemy "dragon"'])
+    expect(effectProblems({ battle: [{ kind: 'dragon' }] })).toEqual(['effect "battle" has an unknown enemy "dragon"; allowed: any enemy kind in src/config/enemies.ts'])
     expect(effectProblems({ battle: 'cave' })).toEqual(['effect "battle" needs "site" or a list of enemies like [{ "kind": "bandit", "count": 2 }]'])
     expect(effectProblems({ battle: [{ kind: 'bandit', count: 0 }] })).toEqual(['effect "battle" needs a count of 1 or more'])
   })

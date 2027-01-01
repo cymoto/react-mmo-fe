@@ -1,0 +1,114 @@
+{
+  "$schema": "./quest.schema.json",
+  "note": "A starter quest: copy this file to data/<hero>-<step>.json (like data/noelani-2.json), set heroId and step, and change the words. Files whose name starts with _ are left out of the game.",
+  "heroId": "noelani",
+  "step": 2,
+  "name": "the long road home",
+  "blurb": "Noelani wants to see her village again. It isn’t a quiet trip.",
+  "place": "the river road",
+  "reward": {
+    "copper": 600,
+    "experience": 80
+  },
+  "challengeRating": 2,
+  "seed": 3611,
+  "cast": {
+    "ferryman": {
+      "name": "The ferryman",
+      "portrait": null
+    }
+  },
+  "start": "road",
+  "scenes": {
+    "road": {
+      "kind": "dialogue",
+      "lines": [
+        {
+          "speaker": "noelani",
+          "text": "My village is past the river. I haven’t been back in years."
+        },
+        {
+          "speaker": "you",
+          "side": "right",
+          "text": "Then let’s go."
+        }
+      ],
+      "next": "ferry"
+    },
+    "ferry": {
+      "kind": "event",
+      "title": "The river ferry",
+      "image": "ferry",
+      "text": [
+        "An old ferryman waits by a flat boat. He eyes Noelani’s pistols and names a price."
+      ],
+      "choices": [
+        {
+          "label": "Pay him",
+          "next": "crossing",
+          "effects": {
+            "rewardCopper": -50
+          },
+          "result": [
+            "The ferryman pockets the coins."
+          ]
+        },
+        {
+          "label": "Wade across",
+          "next": "crossing",
+          "effects": {
+            "hp": -2
+          },
+          "result": [
+            "The water is cold and fast. Everyone is soaked and bruised."
+          ]
+        }
+      ]
+    },
+    "crossing": {
+      "kind": "dialogue",
+      "lines": [
+        {
+          "speaker": "ferryman",
+          "side": "right",
+          "text": "Bandits on the far bank. Thought you should know."
+        },
+        {
+          "speaker": "noelani",
+          "side": "left",
+          "text": "Of course there are."
+        }
+      ],
+      "next": "ambush"
+    },
+    "ambush": {
+      "kind": "battle",
+      "foe": "the river bandits",
+      "enemies": [
+        {
+          "kind": "bandit"
+        },
+        {
+          "kind": "bandit_archer"
+        },
+        {
+          "kind": "bandit",
+          "name": "Big Tam",
+          "hpPercent": 50
+        }
+      ],
+      "ambush": true,
+      "next": "home"
+    },
+    "home": {
+      "kind": "dialogue",
+      "lines": [
+        {
+          "speaker": "noelani",
+          "text": "Home. Thanks for coming, {you}."
+        }
+      ],
+      "next": null
+    }
+  }
+}
