@@ -1,19 +1,27 @@
 /**
- * The encyclopedia: the six attributes, every weapon, armor, spell, miracle, garrison troop,
- * ship (and the port's wall cannon), enemy kind, boss, scouting parties and quest event, with what it does, as plain lines of text for the Info tab.
+ * The encyclopedia: the six attributes, every weapon and armor (and their tiers, and amulets),
+ * spell, miracle, item, unique hero, garrison troop, village building, ship (and the port's wall
+ * cannon), enemy kind and boss, how quests, expeditions and scouting parties work, and every quest
+ * event, with what it does, as plain lines of text for the Info tab.
  *
  * It's built straight from the config files (src/config/), so changing a
  * number there changes what the Info tab says too.
  *
  * This file puts the sections together; each kind of entry is written in its own file:
  *   gearEntries.ts    weapons and armor
+ *   gearTierEntries.ts the gear tiers (Copper up to Red diamond) and amulets
  *   spellEntries.ts   spells and miracles
+ *   itemEntries.ts    the Bazaar's usable items (potions and holy water)
+ *   uniqueHeroEntries.ts the unique heroes (uniqueHeroKit.ts words their weapons and skills)
  *   troopEntries.ts   garrison troops (and a troop's battle numbers as one line)
+ *   buildingEntries.ts the village buildings
  *   shipEntries.ts    the port's ships, the pirates' ships and the wall cannon
  *   attributeEntries.ts the six stats and what each one does
  *   attributeLists.ts the lists every stat gets (gear that needs it, spells it unlocks...)
  *   enemyEntries.ts   enemy kinds (and what challenge rating does to them)
  *   bossEntries.ts    the bosses (the villain at the end of each quest)
+ *   questEntries.ts   the Quest board: usual quests, unlocking towns, bandit camps, aid quests, giving up
+ *   expeditionEntries.ts expeditions: the board, risk, sites and the haul
  *   scoutingEntries.ts scouting parties: sending heroes on an expedition without you, and their chance
  *   eventEntries.ts   every quest event, in groups, and the shared choices
  *   eventWords.ts     an event's conditions and story text in words
@@ -29,6 +37,12 @@ import { gearInSection, spellsOfSchool } from '../gear/storeSections'
 import { challengeRatingIntro, enemyEntry } from './enemyEntries'
 import { attributeEntries } from './attributeEntries'
 import { bossEntries } from './bossEntries'
+import { BUILDINGS_INTRO, buildingEntries } from './buildingEntries'
+import { EXPEDITIONS_INTRO, expeditionEntries } from './expeditionEntries'
+import { gearTierEntries } from './gearTierEntries'
+import { ITEMS_INTRO, itemEntries } from './itemEntries'
+import { QUESTS_INTRO, questEntries } from './questEntries'
+import { UNIQUE_HEROES_INTRO, uniqueHeroEntries } from './uniqueHeroEntries'
 import { SCOUTING_INTRO, scoutingEntries } from './scoutingEntries'
 import { eventGroups } from './eventEntries'
 import { gearEntry } from './gearEntries'
@@ -42,11 +56,29 @@ export type { InfoEntry, InfoGroup } from './infoEntry'
 export { troopEntryId, troopNumbersText } from './troopEntries'
 
 export interface InfoSection {
-  id: 'attributes' | 'melee' | 'ranged' | 'armor' | 'spells' | 'miracles' | 'troops' | 'ships' | 'enemies' | 'bosses' | 'scouting' | 'events'
+  id:
+    | 'attributes'
+    | 'melee'
+    | 'ranged'
+    | 'armor'
+    | 'gearTiers'
+    | 'spells'
+    | 'miracles'
+    | 'items'
+    | 'uniqueHeroes'
+    | 'troops'
+    | 'buildings'
+    | 'ships'
+    | 'enemies'
+    | 'bosses'
+    | 'quests'
+    | 'expeditions'
+    | 'scouting'
+    | 'events'
   title: string
   /**
    * What kind of picture the entries have, so the screen knows where to find it.
-   * 'event' uses the entry's own picture name; 'none' has no pictures (the attributes).
+   * 'event' uses the entry's own picture name; 'none' has no pictures (the attributes, items, buildings...).
    */
   art: 'gear' | 'spell' | 'troop' | 'ship' | 'enemy' | 'boss' | 'event' | 'none'
   /** The entries, for a section that isn't split into groups (empty for one that is). */
@@ -67,7 +99,20 @@ export interface InfoViewer {
  * an admin, since they give away what every choice does (left out, nobody is an admin).
  */
 export const infoSections = (viewer: InfoViewer = { isAdmin: false }): InfoSection[] => {
-  const everyone = [attributesSection(), ...gearSections(), troopsSection(), shipsSection(), enemiesSection(), bossesSection(), scoutingSection()]
+  const everyone = [
+    attributesSection(),
+    ...gearSections(),
+    itemsSection(),
+    uniqueHeroesSection(),
+    troopsSection(),
+    buildingsSection(),
+    shipsSection(),
+    enemiesSection(),
+    bossesSection(),
+    questsSection(),
+    expeditionsSection(),
+    scoutingSection(),
+  ]
   return viewer.isAdmin ? [...everyone, eventsSection()] : everyone
 }
 
@@ -82,12 +127,13 @@ const attributesSection = (): InfoSection => {
   }
 }
 
-/** The armory's weapons and armor, then the spells and miracles, one section each. */
+/** The armory's weapons and armor, their tiers and amulets, then the spells and miracles, one section each. */
 const gearSections = (): InfoSection[] => {
   return [
     { id: 'melee', title: 'Melee weapons', art: 'gear', entries: gearInSection('melee').map(gearEntry) },
     { id: 'ranged', title: 'Ranged weapons', art: 'gear', entries: gearInSection('ranged').map(gearEntry) },
     { id: 'armor', title: 'Armor', art: 'gear', entries: gearInSection('armor').map(gearEntry) },
+    { id: 'gearTiers', title: 'Gear tiers and amulets', art: 'none', entries: gearTierEntries() },
     {
       id: 'spells',
       title: 'Spells',
@@ -103,6 +149,31 @@ const gearSections = (): InfoSection[] => {
       entries: spellsOfSchool('miracle').map(spellEntry),
     },
   ]
+}
+
+/** The Bazaar's usable items. */
+const itemsSection = (): InfoSection => {
+  return { id: 'items', title: 'Items', art: 'none', intro: ITEMS_INTRO, entries: itemEntries() }
+}
+
+/** The unique heroes: Noelani, Vairess, Penelope... */
+const uniqueHeroesSection = (): InfoSection => {
+  return { id: 'uniqueHeroes', title: 'Unique heroes', art: 'none', intro: UNIQUE_HEROES_INTRO, entries: uniqueHeroEntries() }
+}
+
+/** The buildings a village can build. */
+const buildingsSection = (): InfoSection => {
+  return { id: 'buildings', title: 'Village buildings', art: 'none', intro: BUILDINGS_INTRO, entries: buildingEntries() }
+}
+
+/** The Quest board: usual quests, unlocking towns, camps, aid quests and giving up. */
+const questsSection = (): InfoSection => {
+  return { id: 'quests', title: 'Quests', art: 'none', intro: QUESTS_INTRO, entries: questEntries() }
+}
+
+/** Expeditions: trips for one resource. */
+const expeditionsSection = (): InfoSection => {
+  return { id: 'expeditions', title: 'Expeditions', art: 'none', intro: EXPEDITIONS_INTRO, entries: expeditionEntries() }
 }
 
 /** The troops a village's garrison hires. */

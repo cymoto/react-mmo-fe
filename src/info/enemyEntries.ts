@@ -9,6 +9,7 @@ import type { EnemyStats } from '../config/enemies'
 import { TAG_DESCRIPTIONS } from '../battle/ai/tags'
 import { describeAbility } from '../battle/descriptions/abilityText'
 import { REST_HEAL_SHARE, REST_SAFE_STEPS } from '../config/restHeal'
+import { BOSS_QUEST_KIND } from '../quests/kinds/questKinds'
 import { spellNames, type InfoEntry } from './infoEntry'
 
 /** An enemy kind: its fighting numbers, class, what's special about it, and how its AI behaves. */
@@ -22,13 +23,13 @@ export const enemyEntry = (kind: string, stats: EnemyStats): InfoEntry => {
 
 /**
  * What challenge rating (CR) does to enemies, with the numbers from
- * src/config/challengeRating.ts, so the text always matches the rule.
+ * src/config/challengeRating.ts (and the usual quests' CR from bossQuests.json), so the text always matches the rule.
  */
 export const challengeRatingIntro = (): string => {
   const hpPercent = Math.round(HP_GROWTH_PER_CR * 100)
   const crPerDefense = Math.round(1 / DEFENSE_PER_CR)
   return (
-    `Enemy stats depend on the quest’s challenge rating (CR). Every quest is CR ${DEFAULT_CHALLENGE_RATING} for now, and the stats below are at CR ${DEFAULT_CHALLENGE_RATING}. ` +
+    `Enemy stats depend on the challenge rating (CR). Usual quests are CR ${BOSS_QUEST_KIND.challengeRating}; an expedition’s CR comes from its risk, and an aid quest’s grows with its cargo. The stats below are at CR ${DEFAULT_CHALLENGE_RATING}. ` +
     `Each CR above 1 adds ${hpPercent}% of the CR 1 HP, +${POWER_PER_CR} attack, spell power and miracle power (only the kinds it has), ` +
     `and +1 defense and resistance every ${crPerDefense} CR.`
   )
