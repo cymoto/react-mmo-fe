@@ -4,7 +4,7 @@
  * Every enemy's numbers in enemies.ts (and the boss numbers) are its stats
  * at CR 1. A quest with a higher CR makes them grow by the amounts below for
  * each CR above 1 (see src/battle/challengeRating.ts for the rule). Every
- * quest is CR 1 for now; raising it comes later. All the numbers are first guesses.
+ * usual quest is CR 1; expeditions and aid quests set their own (see src/info/enemyEntries.ts). All the numbers are first guesses.
  */
 
 /** The CR of every quest for now, and of any enemy made without one. */
