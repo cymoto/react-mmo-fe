@@ -56,7 +56,7 @@ Anyone who isn't the narrator, you or a unique hero goes in the quest's `cast`, 
 }
 ```
 
-`portrait` is a 96 x 144 picture under `public/`, or `null` for just a name.
+`portrait` is a 96 x 144 picture under `public/`, or `null` for just a name. (A unique hero can be in the cast too, as `{ "uniqueHero": "noelani" }`, but needs no entry to speak.)
 
 ### A choice that branches
 
@@ -177,7 +177,7 @@ An event can use `"next": "scene-id"` instead of `choices`, like a dialogue.
 - `ambush` (optional): `true` and the enemies move first.
 - `next`: where the story goes after a win (`null` wins the quest).
 
-The map is the same every try (it comes from the quest's `seed`). Losing fails the quest: the hero leaves, and it can be tried again from the Quest board. It's also lost if the hero or your own character falls. No set battle has a boss, so it never unlocks a town.
+The map is the same every try (it comes from the quest's `seed`). Losing fails the quest: the hero leaves, and it can be tried again from the Quest board. It's also lost if the hero or your own character falls, or if you press Give up. No set battle has a boss, so it never unlocks a town.
 
 ### Add a second quest to Noelani's chain
 
@@ -250,7 +250,7 @@ A whole quest file (this one passes the check as it is):
 
 Say the new hero is Kai (`kai`):
 
-1. **Their numbers**: in `src/config/uniqueHeroes.ts`, copy Noelani's entry inside `UNIQUE_HERO_DATA` and give it a new key (their id, lower case). The key is all it takes for the id: the Quest board, the speakers and the admin preview list them by themselves. (Every unique hero has twin pistols and Dash, with their own numbers; a brand-new kind of ability would need new rules.)
+1. **Their numbers**: in `src/config/uniqueHeroes.ts`, copy Noelani's entry inside `UNIQUE_HERO_DATA` and give it a new key (their id, lower case). The key is all it takes for the id: the Quest board, the speakers and the admin preview list them by themselves. Their fighting kit is made of optional parts, each with its own numbers: twin `pistols` and `dash` (Noelani), Fae `fists`, `flies` and Fae `talents` (Vairess, numbers in `src/config/faeTalents.ts`), or a spiked `club`, `bodyguard` and `moveBonus` (Penelope). Give the new hero any of them (see `UniqueHeroData` in the same file for every field); a brand-new kind of ability would need new rules.
 
    ```ts
    kai: {
@@ -260,7 +260,7 @@ Say the new hero is Kai (`kai`):
      stats: { strength: 5, intelligence: 3, agility: 4, wisdom: 3, faith: 3, toughness: 4 },
      outfitName: 'Kai’s coat',
      pistols: { name: 'Twin pistols', range: 4, musketDamageTimes: 1.25, shotsPerTurn: 2, gunpowderPerShot: 1 },
-     dash: { name: 'Dash', maxTiles: 4, cooldownTurns: 3 }, // cooldownTurns: her turns Dash waits after each use
+     dash: { name: 'Dash', maxTiles: 4, cooldownTurns: 3 }, // cooldownTurns: their turns Dash waits after each use
      gearLevels: [
        { price: 0, attack: 0, defense: 0 },
        { price: priced(5_000), attack: 1, defense: 1 },
@@ -271,7 +271,7 @@ Say the new hero is Kai (`kai`):
    },
    ```
 
-2. **Their pictures**: a battle sprite sheet and a dialogue portrait. Copy `scripts/sprites/unique/noelani.mjs` to `scripts/sprites/unique/kai.mjs` and `scripts/portraits/noelani.mjs` to `scripts/portraits/kai.mjs`, change `id` (and `sheet`) to `kai`, then run `node scripts/draw-sprite-sheets.mjs`. Or draw them yourself: see "Unique heroes" in `public/art/REPLACE-THE-ART.md` for the exact files, sizes and places (`public/art/sprites/custom/unique/kai.png` and `public/art/portraits/custom/kai.png`). A battle sheet of their own is optional (Noelani's is her on a brown horse): copy `scripts/sprites/unique/noelani-mounted.mjs` to `kai-mounted.mjs`, change its `id`, and add `battleSheet: { id: 'kai-mounted', attackRow: 'shoot' }` to their entry. Without one they fight in their standing sheet.
+2. **Their pictures**: a battle sprite sheet and a dialogue portrait. Copy `scripts/sprites/unique/noelani.mjs` to `scripts/sprites/unique/kai.mjs` and `scripts/portraits/noelani.mjs` to `scripts/portraits/kai.mjs`, change `id` (and `sheet`) to `kai`, then run `node scripts/draw-sprite-sheets.mjs`. Or draw them yourself: see "Unique heroes" in `public/art/REPLACE-THE-ART.md` for the exact files, sizes and places (`public/art/sprites/custom/unique/kai.png` and `public/art/portraits/custom/kai.png`). A battle sheet of their own is optional (Noelani's is her on a brown horse, Penelope's, `penelope-battle.mjs`, has her huge club): copy `scripts/sprites/unique/noelani-mounted.mjs` to `kai-mounted.mjs`, change its `id`, and add `battleSheet: { id: 'kai-mounted', attackRow: 'shoot' }` to their entry. Without one they fight in their standing sheet.
 3. **Their first quest**: a new file `data/kai-1.json` with `"heroId": "kai"` and `"step": 1` (copy the example above and change it). They can speak in any quest as `kai`, with no cast entry.
 4. `npm test` (the data check fails while a hero has no quests, since they could never join), then look at them in Info > Previews > Unique heroes.
 

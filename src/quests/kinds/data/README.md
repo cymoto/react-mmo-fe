@@ -10,7 +10,7 @@ The quest board (the **Quests** tab) offers three kinds of quest, and the **Expe
 | `expeditions.json` | Expeditions (the **Expeditions** tab): a trip for one resource, a few event stops with sites to raid, and a haul event at the end. One card for each resource. |
 | `schemas/` | Descriptions of the four files for your editor. You don't need to change these. |
 
-What happens *at* the stops (the events, their choices and what they do) is in `src/quests/story/data/` (see the README there).
+What happens *at* the stops (the events, their choices and what they do) is in `src/quests/story/data/` (see the README there). The unique heroes' own quests (Noelani, Vairess, Penelope) show on the quest board too, but they are set stories, one file each in `src/uniqueHeroes/quests/data/` (see the README in `src/uniqueHeroes/quests/`).
 
 ## Before you start: let your editor help
 
@@ -131,7 +131,9 @@ The three routes are built into the game (a sea stop needs your port's ships), s
 
 ## Expeditions (`expeditions.json`)
 
-The **Expeditions** board has one card for each of the seven resources (copper, gunpowder, arrows, magic crystals, reverence, food, medicine). Each card shows the resource, its haul, its stops and its risk; taking one rolls a new card for that resource. There's no timer and it's free, but it takes the quest slot (no quest while a trip is out, and the other way round). A card can also go to a scouting party: a few heroes sent without you, nothing played, one roll when they get back (numbers in `src/config/scoutingParties.ts`). Up to 8 heroes go (unique heroes too, ship captains not), at least 1, with all the kingdom's supplies; what's left comes back. Your own character is picked like any other hero and goes only when picked (then if they fall, the trip fails).
+The **Expeditions** board has one card for each of the seven resources (copper, gunpowder, arrows, magic crystals, reverence, food, medicine). Each card shows the resource, its haul, its stops and its risk; taking one rolls a new card for that resource. There's no timer and it's free, but it takes the quest slot (no quest while a trip is out, and the other way round). Up to 8 heroes go (unique heroes too, ship captains not), at least 1, with all the kingdom's supplies; what's left comes back. Your own character is picked like any other hero and goes only when picked (then if they fall, the trip fails; giving up a fight fails it too).
+
+A card can also go to a **scouting party** instead: 1 to 8 heroes sent without you (never your own character), with the supplies you pick, and nothing is played. It doesn't take the quest slot, up to 3 parties can be out at once, each is away 10 minutes for each stop, and one seeded roll decides how it went when it gets back (a success brings 75% of the card's haul, a close call 35%, a failure nothing, and the heroes of a failed party rest 30 minutes). Every number is in `src/config/scoutingParties.ts`; the rules are in `src/quests/expeditions/scouting/`.
 
 A trip is `stops.min` to `stops.max` stops, all events and no boss. The last stop is a haul event for its resource (an event with `"haulFor"` in `src/quests/story/data/events.json`). At a site (an event with a `"site"` list) the party can scout ahead, go in and fight, sneak past or leave it (see *Expeditions* in `src/quests/story/data/README.md`). Coming home, the haul goes to the kingdom's store like a convoy (a copper haul goes to your money), and each party member gets `experiencePerStop` for each stop. Nothing else comes home: no reward copper, no loot, and no town opens. A lost fight fails the trip: no haul.
 

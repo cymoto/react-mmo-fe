@@ -336,7 +336,7 @@ Each line of a choice's `chosen` list is one step. Copy the example and change t
 | `enemyAttack` | `{ "enemyAttack": -10 }` | Every minion's attack and spell power, in percent (not the boss). |
 | `gainSupplies` | `{ "gainSupplies": "arrows", "amount": 5 }` | Supplies the party carries: `arrows`, `gunpowder`, `crystals`, `reverence`, `food` or `medicine`. What's left goes back to the kingdom. |
 | `loseSupplies` | `{ "loseSupplies": "gunpowder", "amount": 2 }` | Takes supplies away, never more than the party has. |
-| `copper` | `{ "copper": 200 }` | Adds to the quest's reward (a minus number takes away, never below 0). Paid only if the party comes home. |
+| `copper` | `{ "copper": 200 }` | Adds to the quest's reward (a minus number takes away, never below 0). Paid only if the party comes home (an expedition pays no reward copper: its haul is the reward). |
 | `ready` | `{ "ready": "ult", "to": "best_STR" }` | Written down but not used yet (there are no skills or ults in battles yet). |
 | `battle` | `{ "battle": "site", "ambush": true }` | Expeditions only: a fight at this stop, which starts when the player presses Continue. `"site"` fights what's inside the site (nobody inside: the site's bonus at once); a list like `[{ "kind": "bandit", "count": 2 }]` fights those (each can have `name`, `hpPercent`, `attackPercent`; add `"foe"` and `"bonus"`). `"ambush": true`: the enemies move first. `"ready": true`: they lose their first turn. Winning raises the haul by the bonus; losing fails the trip. |
 | `haul` | `{ "haul": 20 }` | Expeditions only: the haul grows by this percent (a minus number shrinks it). |
