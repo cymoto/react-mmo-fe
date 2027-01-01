@@ -10,7 +10,7 @@
  * The party is away SCOUTING_MS_PER_STOP for each stop, counted from the last tick (the game's
  * clock), and comes home on a later tick (see scoutingReturn.ts).
  */
-import { SCOUTING_MS_PER_STOP, SCOUTING_PARTIES_AT_ONCE, SCOUTING_PARTY_MAX, SCOUTING_PARTY_MIN } from '../../../config/scoutingParties'
+import { SCOUTING_PARTIES_AT_ONCE, SCOUTING_PARTY_MAX, SCOUTING_PARTY_MIN } from '../../../config/scoutingParties'
 import type { SendScoutingPartyAction } from '../../../core/actions'
 import type { GameState } from '../../../core/gameState'
 import { findAdventurer } from '../../../heroes/adventurers'
@@ -19,7 +19,7 @@ import { captainQuestBlock, isAtSea } from '../../../port/captains'
 import { isOnQuest } from '../../activeQuest'
 import { expeditionBoardOf, expeditionHaul, offerFor, withOfferTaken } from '../expeditionBoard'
 import type { ExpeditionOffer } from '../expeditionTypes'
-import { scoutingBusyReason, scoutingPartiesAway, scoutingPartiesOf } from './scoutingBusy'
+import { scoutingBusyReason, scoutingPartiesAway, scoutingPartiesOf, scoutingTripMs } from './scoutingBusy'
 import { scoutingChance } from './scoutingChance'
 import { enoughSupplies, usableSupplyKinds } from './scoutingSupplies'
 import type { ResourceAmounts, ScoutingParty } from './scoutingTypes'
@@ -113,6 +113,6 @@ const newParty = (state: GameState, offer: ExpeditionOffer, party: string[], sup
     chance: scoutingChance(state, { resource: offer.resource, party }, supplies),
     seed: offer.seed,
     startedAt,
-    returnsAt: startedAt + offer.stops * SCOUTING_MS_PER_STOP,
+    returnsAt: startedAt + scoutingTripMs(offer.stops),
   }
 }

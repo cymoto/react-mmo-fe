@@ -13,8 +13,8 @@
 export const SCOUTING_PARTY_MIN = 1
 /** The most heroes a scouting party can have (n: 1 to 8). */
 export const SCOUTING_PARTY_MAX = 8
-/** How many scouting parties can be out at the same time (n: 2). Worn out heroes back home don't count. */
-export const SCOUTING_PARTIES_AT_ONCE = 2
+/** How many scouting parties can be out at the same time (n: 3, was 2). Worn out heroes back home don't count. */
+export const SCOUTING_PARTIES_AT_ONCE = 3
 
 // ---------------------------------------------------------------------------
 // Time

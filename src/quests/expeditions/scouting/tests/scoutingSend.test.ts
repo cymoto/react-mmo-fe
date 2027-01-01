@@ -1,6 +1,6 @@
 /**
  * Sending a scouting party (n): 1 to 8 heroes, never your own character, no ship's captain, nobody
- * already away; up to 2 parties out at once, even while a quest is under way. The card leaves the
+ * already away; up to 3 parties out at once, even while a quest is under way. The card leaves the
  * board (a new one is rolled), and the party takes the supplies picked, only the kinds it can use.
  */
 import { describe, expect, it } from 'vitest'
@@ -12,7 +12,7 @@ import { expeditionHaul, offerFor } from '../../expeditionBoard'
 import { canSendScoutingParty } from '../scoutingSend'
 import { scoutingChance } from '../scoutingChance'
 import { scoutingPartiesAway } from '../scoutingBusy'
-import { ARROWS_CARD, archer, caster, minutes, scoutingGame, sendParty, swordsman, you } from './testScouting'
+import { ARROWS_CARD, archer, caster, minutes, scoutingGame, sendParty, swordsman, withScoutingParty, you } from './testScouting'
 
 /** The game with a quest under way that took these heroes (only the party matters here). */
 const onAQuest = (state: GameState, party: string[]): GameState => {
@@ -60,10 +60,14 @@ describe('who can be sent', () => {
     expect(canSendScoutingParty(sent, 'copper', [archer.id])).toEqual({ ok: false, reason: 'Away scouting' })
   })
 
-  it('lets only 2 parties out at once', () => {
+  it('lets only 3 parties out at once', () => {
     const two = sendParty(sendParty(game, [archer.id]), [swordsman.id], {}, 'copper')
-    expect(scoutingPartiesAway(two)).toHaveLength(2)
-    expect(canSendScoutingParty(two, 'arrows', [caster.id])).toEqual({ ok: false, reason: '2 scouting parties are already out' })
+    expect(canSendScoutingParty(two, 'arrows', [caster.id])).toEqual({ ok: true })
+    const three = withScoutingParty(two, [caster.id])
+    expect(scoutingPartiesAway(three)).toHaveLength(3)
+    const fourth = makeTestAdventurer({ id: 'a4', name: 'Tam' })
+    const withFourth = { ...three, adventurers: [...three.adventurers, fourth] }
+    expect(canSendScoutingParty(withFourth, 'arrows', [fourth.id])).toEqual({ ok: false, reason: '3 scouting parties are already out' })
   })
 })
 

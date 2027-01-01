@@ -45,8 +45,8 @@ const tripGame = (offer: ExpeditionOffer = ARROWS_TRIP): GameState => {
   return { ...game, expeditionBoard: { offers: [offer], rolled: 7 }, map: { ...game.map, supplies: { ...game.map.supplies, arrows: 10 } } }
 }
 
-/** Starts the arrows trip with these heroes. */
-const startTrip = (state: GameState, party: string[] = [mira.id]): GameState => {
+/** Starts the arrows trip with these heroes (you and Mira unless it says: your own character goes only when picked). */
+const startTrip = (state: GameState, party: string[] = [rook.id, mira.id]): GameState => {
   return startExpedition(state, { type: 'startExpedition', resource: 'arrows', party, player: LOCAL_PLAYER }, library)
 }
 
@@ -61,7 +61,7 @@ const pick = (state: GameState, label: string): GameState => {
 }
 
 describe('startExpedition', () => {
-  it('sends you and the picked heroes with all the supplies, takes the card and rolls a new one for its resource', () => {
+  it('sends the picked heroes (you first, when picked) with all the supplies, takes the card and rolls a new one for its resource', () => {
     const started = startTrip(tripGame())
     const trip = started.activeQuest!
     expect(trip.party).toEqual([rook.id, mira.id])
@@ -72,6 +72,17 @@ describe('startExpedition', () => {
     expect(trip.expedition).toMatchObject({ resource: 'arrows', risk: 'low', baseHaul: EXPEDITION_KIND.resources.arrows.haulPerStop * 3, haulPercent: 0 })
     expect(started.expeditionBoard!.rolled).toBe(8)
     expect(started.expeditionBoard!.offers[0].seed).not.toBe(ARROWS_TRIP.seed)
+  })
+
+  it('leaves your own character home unless they’re picked', () => {
+    expect(startTrip(tripGame(), [mira.id]).activeQuest!.party).toEqual([mira.id])
+    expect(startTrip(tripGame(), [mira.id, rook.id]).activeQuest!.party).toEqual([rook.id, mira.id])
+    expect(startTrip(tripGame(), [rook.id]).activeQuest!.party).toEqual([rook.id])
+  })
+
+  it('needs at least one hero: with nobody picked it doesn’t start', () => {
+    const game = tripGame()
+    expect(startTrip(game, [])).toBe(game)
   })
 
   it('shares the quest slot: it won’t start during a quest, and no quest starts during it', () => {
@@ -91,7 +102,7 @@ describe('startExpedition', () => {
 
   it('won’t start a resource with no card', () => {
     const game = tripGame()
-    const noCopper = startExpedition(game, { type: 'startExpedition', resource: 'copper', party: [], player: LOCAL_PLAYER }, library)
+    const noCopper = startExpedition(game, { type: 'startExpedition', resource: 'copper', party: [mira.id], player: LOCAL_PLAYER }, library)
     expect(noCopper).toBe(game)
   })
 })
@@ -171,7 +182,7 @@ describe('a fight on the way', () => {
   it('lost: the trip fails with no haul, and the unused supplies come home', () => {
     const weak = makeTestAdventurer({ id: 'a3', name: 'Rook', stats: PLAIN_STATS })
     const game = { ...tripGame(), adventurers: [weak], playerHeroId: weak.id }
-    const lost = playBattle(continueOn(pick(startTrip(game, []), 'Go in'), library))
+    const lost = playBattle(continueOn(pick(startTrip(game, [weak.id]), 'Go in'), library))
     expect(lost.activeQuest!.battle!.result).toBe('lost')
     const home = continueOn(lost, library)
     expect(home.activeQuest).toBeNull()
@@ -180,8 +191,28 @@ describe('a fight on the way', () => {
   })
 })
 
-describe('your own character falling', () => {
-  it('fails the trip at once: no haul, and the result names them', () => {
+describe('your own character', () => {
+  it('must survive a fight when they went along', () => {
+    const fight = continueOn(pick(startTrip(tripGame()), 'Go in'), library).activeQuest!.battle!
+    expect(fight.units.find((unit) => unit.id === rook.id)?.mustSurvive).toBe(true)
+  })
+
+  it('isn’t in a fight when they stayed home, so nobody must survive it', () => {
+    const fight = continueOn(pick(startTrip(tripGame(), [mira.id]), 'Go in'), library).activeQuest!.battle!
+    expect(fight.units.some((unit) => unit.id === rook.id)).toBe(false)
+    expect(fight.units.some((unit) => unit.mustSurvive)).toBe(false)
+  })
+
+  it('with them home, the fight is lost only when every hero sent falls', () => {
+    const weak = makeTestAdventurer({ id: 'a2', name: 'Pip', stats: PLAIN_STATS })
+    const game = { ...tripGame(), adventurers: [...tripGame().adventurers, weak] }
+    const lost = playBattle(continueOn(pick(startTrip(game, [weak.id]), 'Go in'), library))
+    expect(lost.activeQuest!.battle!.result).toBe('lost')
+    const home = continueOn(lost, library)
+    expect(home.questResult).toMatchObject({ cameHome: false, fallenHero: null, expeditionHaul: null })
+  })
+
+  it('falling fails the trip at once: no haul, and the result names them', () => {
     const left = pick(startTrip(tripGame()), EXPEDITION_KIND.leaveIt.label)
     const fallen = { ...left, activeQuest: { ...left.activeQuest!, hp: { ...left.activeQuest!.hp, [rook.id]: 0 } } }
     const home = continueOn(fallen, library)
@@ -219,7 +250,7 @@ describe('the last stop and coming home', () => {
   it('a copper trip’s haul is money', () => {
     const copperLibrary = makeTestLibrary({ events: [cave, makeTestEvent({ id: 'copper_seam', haulFor: 'copper' })] })
     const game = { ...tripGame(), expeditionBoard: { offers: [{ ...ARROWS_TRIP, resource: 'copper' as const }], rolled: 7 } }
-    let current = startExpedition(game, { type: 'startExpedition', resource: 'copper', party: [], player: LOCAL_PLAYER }, copperLibrary)
+    let current = startExpedition(game, { type: 'startExpedition', resource: 'copper', party: [rook.id], player: LOCAL_PLAYER }, copperLibrary)
     while (current.activeQuest) current = leaveAndContinue(current, copperLibrary)
     const haul = EXPEDITION_KIND.resources.copper.haulPerStop * 3
     expect(current.questResult).toMatchObject({ cameHome: true, copper: haul, expeditionHaul: { resource: 'copper', amount: haul } })

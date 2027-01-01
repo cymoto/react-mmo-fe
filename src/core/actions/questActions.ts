@@ -52,13 +52,14 @@ export interface AidSeaCommandAction {
 
 /**
  * Start an expedition from the Expeditions board: the card for this resource, with up to MAX_PARTY
- * hired adventurers. Your own character always goes too (see quests/expeditions/expeditionStart.ts).
+ * hired adventurers and at least one. Your own character goes only if they're in the party
+ * (see quests/expeditions/expeditionStart.ts).
  */
 export interface StartExpeditionAction {
   type: 'startExpedition'
   /** The card's resource, like "arrows" (the board has one card for each). */
   resource: ResourceKind
-  /** The adventurers picked to go, by id (your own character goes whether or not they're in it). */
+  /** The adventurers picked to go, by id (your own character too, if they're going). */
   party: string[]
   player: string
 }

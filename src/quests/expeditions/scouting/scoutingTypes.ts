@@ -7,7 +7,7 @@
  *   scoutingPower.ts     a hero's power (level and gear points), the party's, and the power a card needs
  *   scoutingSupplies.ts  which supplies the party can use, how much is "enough", and their bonus
  *   scoutingChance.ts    the chance of success: power over power needed, plus the supply bonus
- *   scoutingBusy.ts      the parties out, and whether a hero is away scouting or worn out
+ *   scoutingBusy.ts      the parties out, whether a hero is away scouting or worn out (and until when), and a trip's time
  *   scoutingSend.ts      who can be sent, and sending them (the sendScoutingParty action)
  *   scoutingReturn.ts    the tick that brings them home: the roll, the haul, experience
  *   scoutingReport.ts    the words of the letter they send when they get back

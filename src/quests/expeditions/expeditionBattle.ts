@@ -38,14 +38,20 @@ export const withExpeditionBattle = (quest: ActiveQuest, state: GameState): Acti
 
 /**
  * A new fight, ready for its first turn: the map (rolled first), the party on its usual spots (your own
- * character must survive), the enemies, and after an ambush the enemies' first turn already played.
+ * character, if they came along, must survive), the enemies, and after an ambush the enemies' first turn already played.
  */
 const createExpeditionBattle = (quest: ActiveQuest, fight: ExpeditionFight, state: GameState, dice: SeededDice): Battle => {
   const map = generateTerrain(dice)
-  const setup = { party: partyOf(quest.party, state.adventurers), mustSurvive: state.playerHeroId, hp: quest.hp, statBonus: quest.statBonus, nextFight: quest.nextFight }
+  const setup = { party: partyOf(quest.party, state.adventurers), mustSurvive: yourCharacterIfAlong(quest, state), hp: quest.hp, statBonus: quest.statBonus, nextFight: quest.nextFight }
   const units = [...partyUnitsOn(setup, PARTY_TILES), ...enemyUnits(fight.enemies, quest.challengeRating, quest.nextFight)]
   const battle = startingBattle({ map, units, start: [...fight.start, ...quest.nextFight.start], supplies: quest.supplies })
   return startsWithAmbush(battle) ? runEnemyPhase(addLog(battle, 'Ambush! The enemies move first.'), dice) : addLog(battle, 'Turn 1.')
+}
+
+/** Your own character's id when they're on this trip (they must survive its fights), or null when they stayed home. */
+const yourCharacterIfAlong = (quest: ActiveQuest, state: GameState): string | null => {
+  const you = state.playerHeroId
+  return you !== null && quest.party.includes(you) ? you : null
 }
 
 /** The fight's enemies on the enemy side's starting tiles, each as written, then changed by what events said about every enemy. */

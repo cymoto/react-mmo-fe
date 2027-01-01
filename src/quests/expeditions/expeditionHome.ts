@@ -4,7 +4,7 @@
  * - a trip that came home brings its haul to the kingdom's store, like a convoy (copper goes to
  *   your money), and every party member gets experiencePerStop for each stop. Nothing else: no
  *   reward copper, no loot, and it never opens a town.
- * - a failed trip (a fight lost, everyone fallen, or your own character fallen) brings no haul.
+ * - a failed trip (a fight lost, everyone fallen, or your own character fallen if they went) brings no haul.
  */
 import type { GameState } from '../../core/gameState'
 import { earn } from '../../economy/wallet'

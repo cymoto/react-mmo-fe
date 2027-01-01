@@ -3,8 +3,10 @@
  *
  * It shares the quest slot: it can't start while a quest (or another trip) is under way, and no quest
  * can start during it. The party is picked as for a quest (see isValidParty in ../questStart.ts): up to
- * MAX_PARTY heroes, unique heroes too, but no ship's captain, and your own character always goes
- * (if they fall, the trip fails). It's free and there's no timer. The party takes all the kingdom's
+ * MAX_PARTY heroes, unique heroes too, but no ship's captain. Your own character is picked like any
+ * other hero (n: "just click ur character to take em"): they go only when picked, and then their fall
+ * fails the trip; with them home, the trip fails only when every hero sent falls. At least one hero
+ * must go. It's free and there's no timer (only a scouting party is away for a while). The party takes all the kingdom's
  * supplies and brings back what's left. The card leaves the board and a new one is rolled for its resource.
  */
 import type { StartExpeditionAction } from '../../core/actions'
@@ -13,7 +15,7 @@ import { SeededDice } from '../../core/random'
 import type { QuestBetweenStops } from '../activeQuest'
 import { EXPEDITION_KIND } from '../kinds/questKinds'
 import type { QuestOffer } from '../questBoard'
-import { isValidParty, partyWithYou, questAtTheGate } from '../questStart'
+import { isValidParty, questAtTheGate } from '../questStart'
 import { takeSuppliesForQuest } from '../questSupplies'
 import { STORY } from '../story/library'
 import type { StoryLibrary } from '../story/types'
@@ -22,14 +24,14 @@ import { setUpExpeditionStop } from './expeditionStops'
 import type { ExpeditionOffer, ExpeditionRun } from './expeditionTypes'
 
 /**
- * Starts the trip on this resource's card with the picked heroes (and your own character), and sets up its first stop.
- * Nothing changes if a quest or trip is under way, there's no card for the resource, or the party isn't valid.
+ * Starts the trip on this resource's card with the picked heroes (your own character only if picked), and sets up its first stop.
+ * Nothing changes if a quest or trip is under way, there's no card for the resource, nobody is picked, or the party isn't valid.
  */
 export const startExpedition = (state: GameState, action: StartExpeditionAction, library: StoryLibrary = STORY): GameState => {
   const offer = offerFor(state, action.resource)
-  if (state.activeQuest || !offer || !isValidParty(state, action.party)) return state
+  if (state.activeQuest || !offer || action.party.length === 0 || !isValidParty(state, action.party)) return state
 
-  const party = partyWithYou(state, action.party)
+  const party = expeditionParty(state, action.party)
   const { state: kingdomWithoutSupplies, supplies } = takeSuppliesForQuest(state)
   const atTheGate = tripAtTheGate(state, offer, party, supplies, library)
   return {
@@ -38,6 +40,16 @@ export const startExpedition = (state: GameState, action: StartExpeditionAction,
     // A new trip hides the last quest's (or trip's) result message.
     questResult: null,
   }
+}
+
+/**
+ * Who goes on the trip: the picked heroes, with your own character first when they're picked
+ * (the first party tile in a fight is theirs, as on a quest). Nobody else is added.
+ */
+export const expeditionParty = (state: GameState, picked: readonly string[]): string[] => {
+  const you = state.playerHeroId
+  if (you === null || !picked.includes(you)) return [...picked]
+  return [you, ...picked.filter((id) => id !== you)]
 }
 
 /** The trip before its first stop: the party at full HP with the supplies, and its run with nothing found yet. */
