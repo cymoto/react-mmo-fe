@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Adventurer } from '../../../heroes/adventurers'
 import { MAX_PARTY } from '../../../config/quests'
-import { startingPicks, stillHired, togglePick } from '../partyPicks'
+import { partyToSend, startingPicks, stillHired, togglePick } from '../partyPicks'
 
 describe('togglePick', () => {
   it('adds someone not picked at the end', () => {
@@ -35,5 +35,19 @@ describe('startingPicks', () => {
 
   it('picks nobody when there are more than fit, so you choose', () => {
     expect(startingPicks(roster(5), 4)).toEqual([])
+  })
+})
+
+describe('partyToSend', () => {
+  it('puts your own character first when they are going', () => {
+    expect(partyToSend(['a1', 'a2'], 'you', true)).toEqual(['you', 'a1', 'a2'])
+  })
+
+  it('leaves your own character home when they are not going', () => {
+    expect(partyToSend(['a1'], 'you', false)).toEqual(['a1'])
+  })
+
+  it('is just the picks in a game with no character of your own yet', () => {
+    expect(partyToSend(['a1'], undefined, true)).toEqual(['a1'])
   })
 })

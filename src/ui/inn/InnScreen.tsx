@@ -12,7 +12,7 @@ import { formatDuration } from '../shared/text/formatDuration'
 import type { Game } from '../useGame'
 import { WalletLine } from '../shared/money/WalletLine'
 import { ScoutingMark } from '../expeditions/ScoutingMark'
-import { scoutingMarkOf } from '../expeditions/scoutingView'
+import { isOutScouting } from '../expeditions/scoutingView'
 
 /** The inn: hire recruits from a list that changes every few minutes, and see your roster. */
 export const InnScreen = ({ game }: { game: Game }) => {
@@ -109,7 +109,7 @@ const Roster = ({ game }: { game: Game }) => {
  */
 const DismissButton = ({ adventurer, game }: { adventurer: Adventurer; game: Game }) => {
   if (isOnQuest(game.state, adventurer.id)) return <span className="shop-detail">Away on a quest</span>
-  if (scoutingMarkOf(game.state, adventurer.id) === 'Scouting') return <span className="shop-detail">Away with a scouting party</span>
+  if (isOutScouting(game.state, adventurer.id)) return <span className="shop-detail">Away with a scouting party</span>
   if (isAtSea(game.state, adventurer.id)) return <span className="shop-detail">At sea, captaining a ship</span>
   if (isPlayerHero(game.state, adventurer.id)) return <span className="shop-detail">Goes on every quest</span>
   // A unique hero (like Noelani, see src/uniqueHeroes/) stays for good and takes no roster slot.

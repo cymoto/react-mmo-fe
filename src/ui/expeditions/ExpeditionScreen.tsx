@@ -1,11 +1,11 @@
 /**
  * The Expeditions tab: a board of trips out for resources, one card for each of the seven.
- * You pick a party (the same picker as the Quest board) and press Start on a card; the
- * trip then plays on the Quests tab like a quest, stop by stop, and comes home with its haul.
+ * You pick a party (the same picker as the Quest board, but your own character is picked like
+ * anyone else and can stay home) and press Start on a card; the trip then plays on the Quests tab like a quest, stop by stop, and comes home with its haul.
  * Only one trip, quest or expedition, can be out at a time, so while one is, this tab says so.
  *
  * Each card can also send a scouting party instead (n, ScoutingPicker.tsx): some heroes go
- * without you and come home on their own. That works while your own party is away too, so the
+ * without you and come home on their own (the button says how long they'll be away). That works while your own party is away too, so the
  * cards stay up then (without Start), and the parties out are listed with countdowns (ScoutingAway.tsx).
  */
 import { useState } from 'react'
@@ -24,6 +24,7 @@ import { expeditionOf, type ExpeditionCard } from './expeditionView'
 import { haulWords, riskWords } from './expeditionWords'
 import { ScoutingAway } from './ScoutingAway'
 import { ScoutingPicker } from './ScoutingPicker'
+import { tripTimeOf } from './scoutingView'
 
 /** `onOpenQuests` switches to the Quests tab, where a trip under way is played. */
 export const ExpeditionScreen = ({ game, onOpenQuests }: { game: Game; onOpenQuests: () => void }) => {
@@ -59,8 +60,8 @@ const PartyAway = ({ quest, onOpenQuests }: { quest: ActiveQuest; onOpenQuests: 
  */
 const ExpeditionBoard = ({ game, partyAway }: { game: Game; partyAway: boolean }) => {
   const { state } = game
-  // Who's going: you, and the others picked (see quests/usePartyPicks.ts, shared with the Quest board).
-  const picks = usePartyPicks(state)
+  // Who's going: you (picked like the others here, and starting picked), and the others picked (see quests/usePartyPicks.ts, shared with the Quest board).
+  const picks = usePartyPicks(state, { youOptional: true })
   // Which card's scouting party picker is open, if any (screen state only, not saved).
   const [scouting, setScouting] = useState<ResourceKind | null>(null)
   // The type here says which fields the cards use (see expeditionView.ts).
@@ -77,7 +78,7 @@ const ExpeditionBoard = ({ game, partyAway }: { game: Game; partyAway: boolean }
           <ExpeditionOfferCard
             key={card.resource}
             card={card}
-            party={picks.party}
+            party={picks.partyToSend}
             canStart={partyAway ? null : picks.anyoneGoing}
             scoutingOpen={scouting === card.resource}
             onScout={() => setScouting(scouting === card.resource ? null : card.resource)}
@@ -105,7 +106,8 @@ const PartyToStart = ({ game, picks }: { game: Game; picks: PartyPicks }) => {
 /**
  * One trip on the board: its name, resource, risk, stops and haul, a Start button (greyed out
  * until anyone is going; left off, as `canStart` null, while your party is away), and
- * "Send a scouting party", which opens the scouting picker under the card (`scoutingOpen`).
+ * "Send a scouting party", which says how long a party would be away and opens the scouting
+ * picker under the card (`scoutingOpen`). `party` is who goes, your own character too if picked.
  */
 const ExpeditionOfferCard = (props: {
   card: ExpeditionCard
@@ -141,7 +143,7 @@ const ExpeditionOfferCard = (props: {
           </button>
         )}
         <button type="button" className="small-button" data-testid="expedition-scout" aria-expanded={scoutingOpen} onClick={onScout}>
-          Send a scouting party
+          Send a scouting party ({tripTimeOf(card.stops).toLowerCase()})
         </button>
       </div>
       {/* The key makes a fresh picker (nobody picked, sliders at "enough") for each new card on this resource. */}

@@ -6,7 +6,8 @@
  *
  * The picks and the slider positions are only screen state (useState): the rules hear about them
  * when Send is pressed. The rules (see scoutingView.ts) say who can use which supply, how much is
- * "enough", the chance, and whether the party can go (up to 2 parties can be out at once).
+ * "enough", the chance, whether the party can go (only a few parties can be out at once, see
+ * SCOUTING_PARTIES_AT_ONCE in src/config/scoutingParties.ts), and how long the trip takes.
  */
 import { useState } from 'react'
 import { LOCAL_PLAYER } from '../../core/actions'
@@ -17,7 +18,7 @@ import { usePartyPicks } from '../quests/usePartyPicks'
 import { ReasonNote } from '../shared/ReasonNote'
 import type { Game } from '../useGame'
 import type { ExpeditionCard } from './expeditionView'
-import { canSendScoutingParty, enoughSupplies, scoutingChance, usableSupplyKinds } from './scoutingView'
+import { canSendScoutingParty, enoughSupplies, scoutingChance, tripTimeOf, usableSupplyKinds } from './scoutingView'
 import { chancePercent, suppliesToSend } from './scoutingSupplies'
 
 /** Amounts by resource, as the sliders and the rules use them. */
@@ -43,6 +44,9 @@ export const ScoutingPicker = ({ card, game, onSent }: { card: ExpeditionCard; g
   return (
     <div className="scouting-picker" data-testid="scouting-picker">
       <p className="shop-detail">Send 1 to 8 heroes on this trip without you. No events: they come home on their own, and a letter says how it went.</p>
+      <p className="shop-detail" data-testid="scouting-trip-time">
+        {card.stops} stops: <strong>{tripTimeOf(card.stops)}</strong>.
+      </p>
       <WhoGoes picks={picks} />
       <SupplySliders kinds={usable} supplies={supplies} enough={enough} held={held} onChange={(kind, amount) => setChosen({ ...chosen, [kind]: amount })} />
       <p className="scouting-chance">

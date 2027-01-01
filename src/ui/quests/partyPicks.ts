@@ -22,3 +22,12 @@ export const stillHired = (party: string[], adventurers: Adventurer[]): string[]
 export const startingPicks = (adventurers: Adventurer[], maxParty: number): string[] => {
   return adventurers.length <= maxParty ? adventurers.map((adventurer) => adventurer.id) : []
 }
+
+/**
+ * The party to send to the rules for an expedition, where your own character (`youId`) is picked
+ * like anyone else: them first when they're going (`youGoing`), then the others picked.
+ * With no character of your own yet, just the picks.
+ */
+export const partyToSend = (picked: string[], youId: string | undefined, youGoing: boolean): string[] => {
+  return youId !== undefined && youGoing ? [youId, ...picked] : picked
+}
