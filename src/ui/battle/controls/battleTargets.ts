@@ -1,22 +1,22 @@
 /**
  * Who and where the picked adventurer's move can be used on, and the hit
- * forecast under the mouse. These are plain functions of the battle and the
- * current mode (see battleModes.ts), so the board's red, teal and orange
- * highlights can be tested without drawing anything.
+ * ranges tinted on the board. These are plain functions of the battle and the
+ * current mode (see battleModes.ts), so the board's red, teal and green
+ * highlights can be tested without drawing anything. Aiming at a tile (the
+ * orange tiles) is in aimingInfo.ts, and the hit forecast under the mouse in forecastAt.ts.
  */
-import { aimTiles, canCastAt, hitTiles } from '../../../battle/magic/aimedSpells'
+import { aimTiles, canCastAt } from '../../../battle/magic/aimedSpells'
 import { distance } from '../../../battle/grid'
 import { findUnit, livingUnits, type Battle } from '../../../battle/battleState'
-import { hitForecast, type HitForecast } from '../../../battle/attacks/forecast'
 import { shotTilesFrom } from '../../../battle/attacks/reach'
 import { needsAim } from '../../../battle/minigames/aimAttempt'
 import { sameTile, tileKey, type Tile } from '../../../battle/grid'
 import { canAttack, canCastOnUnit } from '../../../battle/turns/playerTurn'
-import { isAimed, SPELLS, type SpellId } from '../../../battle/magic/spells'
+import { isAimed, SPELLS } from '../../../battle/magic/spells'
 import { canAfford } from '../../../battle/party/supplies'
 import { isStructure } from '../../../battle/board/structures'
 import type { BattleUnit } from '../../../battle/units'
-import { aimedSpellOf, aimedTalentOf, hoveredTile, isDashing, isMenuOpen, isSpellMove, isTalentMove, shownItem, shownMove, type Mode, type Move, type TalentMove } from './battleModes'
+import { isMenuOpen, isSpellMove, isTalentMove, shownItem, shownMove, type Mode, type Move } from './battleModes'
 import { ITEMS } from '../../../config/items'
 import { itemRangeColour, itemTag, type ItemId } from '../../../items/items'
 import { canShootPistol } from '../../../battle/boarding/captainTurn'
@@ -26,14 +26,6 @@ import { canPunch, punchReachTiles } from '../../../uniqueHeroes/combat/lunge'
 import { shotsLeft, withTwinPistolsInHand } from '../../../uniqueHeroes/combat/twinPistols'
 import { canDash, dashLandings } from '../../../uniqueHeroes/combat/dash'
 import { canUseTalent, talentAimTiles } from '../../../uniqueHeroes/combat/talents/useFaeTalent'
-import { fairydustArea } from '../../../uniqueHeroes/combat/talents/fairydust'
-
-/** The hit the mouse is on right now: who would hit whom, and what it would do. */
-export interface Forecast {
-  attacker: BattleUnit
-  target: BattleUnit
-  hit: HitForecast
-}
 
 /** True if the unit can use this move on the target from where it stands (Revive goes on a fallen ally). */
 const canUse = (battle: Battle, unit: BattleUnit, move: Move, target: BattleUnit): boolean => {
@@ -102,7 +94,7 @@ const reachOf = (unit: BattleUnit, move: Move): [number, number] => {
 }
 
 /** The unit holding the gun its Shoot fires: Noelani's twin pistols, or the default captain's pistol (anyone else comes back as they are). */
-const sidearmInHand = (unit: BattleUnit): BattleUnit => {
+export const sidearmInHand = (unit: BattleUnit): BattleUnit => {
   return hasTwinPistols(unit) ? withTwinPistolsInHand(unit) : withPistolInHand(unit)
 }
 
@@ -163,80 +155,6 @@ const tilesBetween = (battle: Battle, from: Tile, closest: number, furthest: num
     }
   }
   return tiles
-}
-
-/** What aiming a spell like Fireball shows on the board. */
-export interface Aiming {
-  /** The aimed spell being aimed, or null when not aiming one. */
-  aiming: SpellId | null
-  /** Tile keys the spell can be aimed at. */
-  aimable: Set<string>
-  /** Tile keys the spell would hit, aimed at the tile under the mouse. */
-  aimHits: Set<string>
-  /** The tile under the mouse (while the menu is open). */
-  hovered: Tile | undefined
-}
-
-/**
- * For an aimed spell (Fireball, Lightning Bolt): the spell being aimed, the tiles it can be aimed at,
- * the tiles it would hit from the tile under the mouse, and that tile. Empty sets when not aiming
- * (or when the party can't pay for the spell).
- */
-export const aimingInfo = (battle: Battle, mode: Mode, selected: BattleUnit | undefined): Aiming => {
-  const aiming = aimedSpellOf(mode)
-  const hovered = hoveredTile(mode)
-  if (isDashing(mode) && selected) return dashAiming(battle, selected, hovered)
-  const talent = aimedTalentOf(mode)
-  if (talent && selected) return talentAiming(battle, selected, talent, hovered)
-  const canAim = aiming && selected && canAfford(battle, selected, aiming)
-  const aimable = canAim ? keysOf(aimTiles(battle, selected, aiming)) : new Set<string>()
-  const aimsHere = canAim && hovered && aimable.has(tileKey(hovered))
-  const aimHits = aimsHere ? keysOf(hitTiles(battle, selected, aiming, hovered)) : new Set<string>()
-  return { aiming, aimable, aimHits, hovered }
-}
-
-/**
- * Picking where Noelani Dashes (see uniqueHeroes/combat/dash.ts): her landing tiles light up
- * orange like an aimed spell's, and the one under the mouse (or keys) is marked as where she'd land.
- * (`aiming` stays null: it's not a spell.)
- */
-const dashAiming = (battle: Battle, unit: BattleUnit, hovered: Tile | undefined): Aiming => {
-  const aimable = keysOf(dashLandings(battle, unit))
-  const aimHits = hovered && aimable.has(tileKey(hovered)) ? new Set([tileKey(hovered)]) : new Set<string>()
-  return { aiming: null, aimable, aimHits, hovered }
-}
-
-/**
- * Aiming Vairess's Fairydust or Blink (see uniqueHeroes/combat/talents/): where it can go lights up
- * orange, and under the mouse (or keys) is what it would cover: Fairydust's 3x3 square, or the one
- * tile Blink lands on. (`aiming` stays null: it's not a spell.)
- */
-const talentAiming = (battle: Battle, unit: BattleUnit, talent: TalentMove, hovered: Tile | undefined): Aiming => {
-  const aimable = keysOf(talentAimTiles(battle, unit, talent))
-  if (!hovered || !aimable.has(tileKey(hovered))) return { aiming: null, aimable, aimHits: new Set(), hovered }
-  const covered = talent === 'fairydust' ? fairydustArea(battle, hovered) : [hovered]
-  return { aiming: null, aimable, aimHits: keysOf(covered), hovered }
-}
-
-/**
- * The forecast for the enemy under the mouse, if the current move (or a
- * normal attack, while the menu is up) can hit it. Heals and aimed spells
- * get none: a heal isn't a hit, and an aimed spell shows its tiles instead
- * (the caller leaves aimed spells out).
- */
-export const forecastAt = (battle: Battle, mode: Mode, unit: BattleUnit | undefined, targets: Set<string>, tile: Tile | undefined): Forecast | null => {
-  if (!unit || !tile || !isMenuOpen(mode)) return null
-  const target = livingUnits(battle, 'enemy').find((enemy) => sameTile(enemy.tile, tile))
-  if (!target || !targets.has(target.id)) return null
-  return { attacker: unit, target, hit: forecastFor(battle, unit, shownMove(mode), target) }
-}
-
-/** The forecast of one move on the target: the default captain's pistol (or Noelani's twin pistols) is forecast as a normal attack with the gun in hand. */
-const forecastFor = (battle: Battle, unit: BattleUnit, move: Move, target: BattleUnit): HitForecast => {
-  if (move === 'pistol') return hitForecast(sidearmInHand(unit), 'attack', target, battle.map)
-  // Dash never hits anyone; it never gets this far (no unit is its target).
-  if (move === 'dash' || isTalentMove(move)) return { dodgePercent: 0, minDamage: 0, maxDamage: 0 }
-  return hitForecast(withTwinPistolsInHand(unit), move, target, battle.map)
 }
 
 /** The enemy (or the cart, or a gate door) with this id, if it's still standing: what a click can show the info of. */

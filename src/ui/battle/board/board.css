@@ -1,4 +1,6 @@
-/* The grid battle's board (BattleBoard.tsx): tiles, the gold arrow, units and their bars, the Barrier shield and the Determination bubble. */
+/* The grid battle's board (BattleBoard.tsx): tiles, the gold arrow, units and their bars. The Barrier shield, the
+   Determination bubble and the Bodyguard chain each have their own file beside their component
+   (effects/barrierShield.css, determinationBubble.css, guardChains.css). */
 
 /* Grid battles: the board, its tiles, the gold arrow and the units on top. */
 .battle { display: flex; flex-direction: column; gap: 12px; }
@@ -159,32 +161,8 @@
 .unit-pool div { height: 100%; }
 .unit-pool-mp div { background: #3b82f6; }
 .unit-pool-divinity div { background: #f5c542; }
-/* The small number on each enemy: when it acts on the enemies' turn (1 goes first). */
 /* A Barrier miracle is up: a soft teal ring of light around the unit. */
 .unit-barrier { box-shadow: inset 0 0 0 2px var(--teal), inset 0 0 10px rgba(20, 184, 166, 0.6); border-radius: 6px; }
-
-/* Barrier shield (BarrierShield.tsx): the Barrier's shimmering bubble, drawn see-through over a unit
-   until its Barrier wears off. The sheet has 4 frames side by side (background-size 400% makes each frame
-   the box's width); barrier-shield-frames flips through them, barrier-shield-pulse fades it gently in and out.
-   It ignores the mouse, so clicks reach the tile under it. */
-.barrier-shield {
-  position: absolute;
-  pointer-events: none;
-  background-size: 400% 100%;
-  background-repeat: no-repeat;
-  image-rendering: pixelated;
-  opacity: 0.45;
-  animation: barrier-shield-frames 1.6s steps(4) infinite, barrier-shield-pulse 2.4s ease-in-out infinite;
-}
-/* On the board: grown like the unit's sprite (its head pokes into the tile above). */
-.unit > .barrier-shield { left: -8%; right: -8%; top: -30%; bottom: 0; }
-/* (The HP and pool bars stay on top of the shield through .unit-bars' z-index, above.) */
-/* With percent positions, 0% shows the first frame and 100% the last, so 4 steps go 0%, 33%, 67%, 100%. */
-@keyframes barrier-shield-frames { from { background-position: 0% 0; } to { background-position: 133.333% 0; } }
-@keyframes barrier-shield-pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.55; } }
-@media (prefers-reduced-motion: reduce) {
-  .barrier-shield { animation: none; }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .unit { transition: none; }
@@ -193,70 +171,10 @@
 /* An enemy's weapon sits on its left (toward the party), flipped to point that way. */
 .gear-figure-weapon.enemy-weapon { right: auto; left: -12%; transform: scaleX(-1); }
 
-/* Determination bubble (DeterminationBubble.tsx): a little white speech bubble with "..." over the
-   top right of a unit while it has the Determination miracle. Its tail (the ::after) points down at the unit. */
-.determination-bubble {
-  position: absolute;
-  top: -6%;
-  right: 2%;
-  z-index: 2;
-  padding: 0 4px 3px;
-  border: 1px solid #06090a;
-  border-radius: 7px;
-  background: #f5f7f8;
-  color: #06090a;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 9px;
-  letter-spacing: 1px;
-  /* A gentle bob up and down, so it reads as "thinking". */
-  animation: determination-bob 1.6s ease-in-out infinite;
-}
-.determination-bubble::after {
-  content: '';
-  position: absolute;
-  left: 3px;
-  bottom: -4px;
-  border-width: 4px 4px 0 0;
-  border-style: solid;
-  border-color: #f5f7f8 transparent transparent transparent;
-}
-@keyframes determination-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
-
 /* While an enemy walks on its turn (usePlayback.ts): an invisible cover over the board, so a click
    can't pick anyone until the enemy turn has played. z-index 3 is the same as a fight card's. */
 .board-playback-cover {
   position: absolute;
   inset: 0;
   z-index: 3;
-}
-
-/* Bodyguard chain (GuardChains.tsx): Penelope's glowing chain to the ally she guards. It sits over the
-   units (z-index 2, under the cursor and the popup), pulses gently, and when the guard breaks each half
-   falls away toward its end and fades (chain-snap, SNAP_MS in GuardChains.tsx). */
-.guard-chain-layer { z-index: 2; }
-.guard-chain { animation: chain-pulse 1.6s ease-in-out infinite; }
-.guard-chain-half { transform-box: fill-box; transform-origin: 50% 50%; }
-.guard-chain-snapped { animation: none; }
-.guard-chain-snapped .guard-chain-near { animation: chain-snap-near 0.7s ease-in forwards; }
-.guard-chain-snapped .guard-chain-far { animation: chain-snap-far 0.7s ease-in forwards; }
-@keyframes chain-pulse {
-  0%, 100% { opacity: 0.7; }
-  50% { opacity: 1; }
-}
-/* In the board's SVG one "px" is one tile, so these move each half a few tenths of a tile. */
-@keyframes chain-snap-near {
-  0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
-  25% { opacity: 1; transform: translate(-0.06px, 0) rotate(-6deg); }
-  100% { opacity: 0; transform: translate(-0.12px, 0.3px) rotate(-30deg); }
-}
-@keyframes chain-snap-far {
-  0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
-  25% { opacity: 1; transform: translate(0.06px, 0) rotate(6deg); }
-  100% { opacity: 0; transform: translate(0.12px, 0.3px) rotate(30deg); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .guard-chain { animation: none; opacity: 0.9; }
-  .guard-chain-snapped .guard-chain-near,
-  .guard-chain-snapped .guard-chain-far { animation-duration: 0.01s; }
 }

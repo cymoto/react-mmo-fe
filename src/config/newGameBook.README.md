@@ -62,4 +62,4 @@ Info > Previews > New game book (admins only). Open the book with "Open the book
 pages with Next / Back or the arrow keys. It's only a preview for now and saves nothing.
 
 The cover's title and subtitle are `NEW_GAME_BOOK_TITLE` and `NEW_GAME_BOOK_SUBTITLE` in the same
-file. The names spread's words are in `src/ui/info/previews/NewGameBookPreview.tsx`.
+file. The names spread's words are in `src/ui/info/previews/BookNamePages.tsx`.

@@ -19,6 +19,7 @@ import { shownSideOf } from '../../../naval/shownSide'
 import { ShipOnBoard } from '../board/SeaBoard'
 import { glideMs, glidePose, type GlidePose } from './glidePath'
 import { prefersReducedMotion, useDoneAfter, useElapsed, useNavalTime } from './useNavalClock'
+import { tileBox } from '../../shared/tileBox'
 
 export const ShipGlide = ({ event, battle, onDone }: { event: SailEvent; battle: NavalBattle; onDone: () => void }) => {
   const ship = findShip(battle, event.shipId)
@@ -44,6 +45,5 @@ export const ShipGlide = ({ event, battle, onDone }: { event: SailEvent; battle:
 
 /** One tile's box at the pose's place, as percentages of the board (so it fits whatever size the board is). */
 const placeOnBoard = (battle: NavalBattle, pose: GlidePose): CSSProperties => {
-  const { cols, rows } = battle.sea
-  return { left: `${(pose.x / cols) * 100}%`, top: `${(pose.y / rows) * 100}%`, width: `${100 / cols}%`, height: `${100 / rows}%` }
+  return tileBox(pose, battle.sea.cols, battle.sea.rows)
 }

@@ -12,13 +12,11 @@ import { LOCAL_PLAYER } from '../../core/actions'
 import { applyAction } from '../../core/applyAction'
 import { pickNewerSave } from '../../core/saving/cloudSave'
 import type { GameState } from '../../core/gameState'
+import { UPLOAD_EVERY_MS } from '../../config/screenTimings'
 import { fetchAccount, fetchOnlineSave, signOut, SIGNED_OUT, type Account } from './cloudApi'
 import { useEveryAndOnLeave } from './useEveryAndOnLeave'
 import { syncOnline } from './syncOnline'
 import type { GameMessage } from '../gameMessage'
-
-/** How often to sync online (pick up gifts, then save) while signed in. */
-const UPLOAD_EVERY_MS = 30_000
 
 /** What the page shows about the online save. */
 export interface CloudSave {

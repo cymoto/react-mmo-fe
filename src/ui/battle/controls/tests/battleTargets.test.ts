@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { aimingInfo, forecastAt, hasAnyUse, isFriendlyMove, itemRangeTiles, keysOf, livingEnemy, rangeTiles, shownRange, targetIds, unitOnTile, walkShotTiles } from '../battleTargets'
+import { forecastAt } from '../forecastAt'
+import { hasAnyUse, isFriendlyMove, itemRangeTiles, keysOf, livingEnemy, rangeTiles, shownRange, targetIds, unitOnTile, walkShotTiles } from '../battleTargets'
 import { testBattle, testEnemy, testUnit } from '../../tests/fixtures'
 
 const hero = testUnit({ tile: { x: 0, y: 0 } })
@@ -39,41 +40,6 @@ describe('hasAnyUse', () => {
   it('is true when someone is in reach, false when nobody is', () => {
     expect(hasAnyUse(battle, hero, 'attack')).toBe(true)
     expect(hasAnyUse(testBattle([hero, farAway]), hero, 'attack')).toBe(false)
-  })
-})
-
-describe('forecastAt', () => {
-  it('forecasts a hit on a target under the mouse', () => {
-    const forecast = forecastAt(battle, { kind: 'acting', unit: 'a1' }, hero, new Set(['e1']), nextTo.tile)
-    expect(forecast?.attacker).toBe(hero)
-    expect(forecast?.target).toBe(nextTo)
-  })
-
-  it("gives none for an enemy that isn't a target, an empty tile, or no menu", () => {
-    expect(forecastAt(battle, { kind: 'acting', unit: 'a1' }, hero, new Set(['e1']), farAway.tile)).toBeNull()
-    expect(forecastAt(battle, { kind: 'acting', unit: 'a1' }, hero, new Set(['e1']), { x: 4, y: 4 })).toBeNull()
-    expect(forecastAt(battle, { kind: 'idle' }, hero, new Set(['e1']), nextTo.tile)).toBeNull()
-  })
-})
-
-describe('aimingInfo', () => {
-  it('is empty when no aimed spell is picked', () => {
-    const aiming = aimingInfo(battle, { kind: 'acting', unit: 'a1' }, hero)
-    expect(aiming.aiming).toBeNull()
-    expect(aiming.aimable.size).toBe(0)
-    expect(aiming.aimHits.size).toBe(0)
-  })
-
-  it('lights up tiles to aim at, and what the spell hits from the hovered one', () => {
-    const caster = testUnit({ spells: ['fireball'], mp: 50, maxMp: 50 })
-    const aimingBattle = testBattle([caster, nextTo])
-    const notHovering = aimingInfo(aimingBattle, { kind: 'targeting', unit: 'a1', move: 'fireball' }, caster)
-    expect(notHovering.aiming).toBe('fireball')
-    expect(notHovering.aimable.size).toBeGreaterThan(0)
-    expect(notHovering.aimHits.size).toBe(0)
-    const hover = { x: 1, y: 0 }
-    const hovering = aimingInfo(aimingBattle, { kind: 'targeting', unit: 'a1', move: 'fireball', hover }, caster)
-    expect(hovering.aimHits.has('1,0')).toBe(true)
   })
 })
 

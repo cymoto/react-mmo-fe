@@ -3,29 +3,23 @@
  * garrison's upkeep (above what it has stored), what it has stored, its
  * buildings (with a Build button for each), its garrison (once built), its
  * stockpile, its raid chances, and any festival, sickness or grateful mood going on.
+ * The building cards are in VillageBuildings.tsx.
  */
-import { Fragment, useState, type ReactNode } from 'react'
-import { BUILDINGS } from '../../config/buildings'
+import { useState } from 'react'
 import { LOCAL_PLAYER } from '../../core/actions'
-import { formatMoney } from '../../economy/money'
 import { isUnderAttack } from '../../map/raids/fights'
-import { garrisonLevel, hasGarrison } from '../../map/garrison/garrison'
-import { BUILDING_KINDS, RESOURCE_KINDS, RESOURCE_LABELS, type BuildingKind, type ResourceKind } from '../../map/resources'
-import { buildingCost, type Village } from '../../map/villages'
+import { hasGarrison } from '../../map/garrison/garrison'
+import { RESOURCE_KINDS, RESOURCE_LABELS, type ResourceKind } from '../../map/resources'
+import type { Village } from '../../map/villages'
 import { describeMood } from '../../map/villageMoods'
 import { secondsUntilNextConvoy } from '../shared/text/countdowns'
 import { formatDuration } from '../shared/text/formatDuration'
 import type { Game } from '../useGame'
-import { buildingHelpText } from './text/buildingHelp'
-import { buildingPreview } from './text/buildingPreview'
-import { buildingArt } from './buildingArt'
-import { GarrisonPanel } from './GarrisonPanel'
 import { villageUpkeep } from './text/garrisonText'
-import { garrisonCardUpkeep } from './text/villageLabels'
 import { StoredAmounts } from './HeldAmounts'
+import { VillageBuildings } from './VillageBuildings'
 import { VillageOutput } from './VillageOutput'
 import { unguardedRaidText } from './text/raidText'
-import { rateText } from './text/rateText'
 import { ResourceIcon } from './ResourceIcon'
 
 /** What most parts of the panel are handed: the game (to read and send to) and the village. */
@@ -45,7 +39,7 @@ export const VillagePanel = ({ game, village }: PanelPartProps) => {
       <VillageNews game={game} village={village} />
       {/* Once the garrison is built, its panel shows the raid chances (with what the troops do about them). */}
       {!hasGarrison(village) && <p className="shop-detail">{unguardedRaidText(village)}</p>}
-      <BuildingList game={game} village={village} garrisonOpen={showGarrison} onToggleGarrison={() => setGarrisonOpen(!showGarrison)} />
+      <VillageBuildings game={game} village={village} garrisonOpen={showGarrison} onToggleGarrison={() => setGarrisonOpen(!showGarrison)} />
       <Stockpile game={game} village={village} />
     </div>
   )
@@ -77,110 +71,6 @@ const VillageNews = ({ game, village }: PanelPartProps) => {
 const BanditCampWarning = () => {
   return (
     <p className="village-mood village-mood-sickness">Bandits camp on this road, so its convoys are robbed much more often. A quest on the Quest board can clear them.</p>
-  )
-}
-
-/**
- * A card per kind of building. A garrison that's already built gets a card
- * that opens its own panel instead of a Build button (a village has only one).
- * The open panel sits in the list right under the garrison's card (n).
- */
-const BuildingList = ({
-  game,
-  village,
-  garrisonOpen,
-  onToggleGarrison,
-}: PanelPartProps & { garrisonOpen: boolean; onToggleGarrison: () => void }) => {
-  return (
-    <ul className="shop-list">
-      {BUILDING_KINDS.map((kind) =>
-        kind === 'garrison' && hasGarrison(village) ? (
-          // A Fragment (<Fragment>...</Fragment>) groups the card and its panel without adding a wrapper element.
-          <Fragment key={kind}>
-            <GarrisonCard village={village} upkeep={villageUpkeep(game.state, village.id)} open={garrisonOpen} onToggle={onToggleGarrison} />
-            {garrisonOpen && (
-              <li className="garrison-panel-row" data-testid="garrison-panel-row">
-                <GarrisonPanel game={game} village={village} />
-              </li>
-            )}
-          </Fragment>
-        ) : (
-          <BuildingCard key={kind} game={game} village={village} kind={kind} />
-        ),
-      )}
-    </ul>
-  )
-}
-
-/**
- * The Garrison's card once it's built: its level and a button to open (or
- * close) the garrison's own panel, where troops are hired and set as escorts.
- */
-const GarrisonCard = ({ village, upkeep, open, onToggle }: { village: Village; upkeep: number; open: boolean; onToggle: () => void }) => {
-  return (
-    <li className="shop-card">
-      <div>
-        <h3>{BUILDINGS.garrison.name}</h3>
-        <p className="shop-detail">Built, level {garrisonLevel(village)}. Hire troops and pick each convoy's escort inside.</p>
-        <p className="shop-detail">{garrisonCardUpkeep(upkeep)}</p>
-      </div>
-      <button type="button" className="buy-button" onClick={onToggle} aria-expanded={open}>
-        {open ? 'Close garrison' : 'Open garrison'}
-      </button>
-    </li>
-  )
-}
-
-/** One building: how many there are, what each makes (or, for a garrison or stable, what it does), its price and a Build button. */
-const BuildingCard = ({ game, village, kind }: PanelPartProps & { kind: BuildingKind }) => {
-  const cost = buildingCost(village, kind)
-  const preview = buildingPreview(village, kind)
-  const build = () => game.send({ type: 'buyBuilding', village: village.id, building: kind, player: LOCAL_PLAYER })
-  return (
-    // data-testid and data-count are for the smoke tests (see smoke/README.md), like "building-copperMine".
-    <li className="shop-card" data-testid={`building-${kind}`}>
-      <BuildingPicture kind={kind}>
-        <h3>{BUILDINGS[kind].name}</h3>
-        <p className="shop-detail" data-testid={`building-count-${kind}`} data-count={village.buildings[kind]}>
-          Here: {village.buildings[kind]}
-        </p>
-        <p className="shop-detail">
-          <WhatItDoes kind={kind} />
-        </p>
-        {preview && <p className="shop-detail">{preview}</p>}
-        <p className="shop-detail">
-          Price: <strong>{formatMoney(cost)}</strong>
-        </p>
-      </BuildingPicture>
-      {/* Greyed out until you have enough coins. The rules also refuse a build you can't afford. */}
-      <button type="button" className="buy-button" data-testid={`build-${kind}`} onClick={build} disabled={game.state.copper < cost}>
-        Build
-      </button>
-    </li>
-  )
-}
-
-/**
- * A building card's words, with the building's picture to their left. `children` is
- * whatever is written between <BuildingPicture> and </BuildingPicture>: here, the card's words.
- */
-const BuildingPicture = ({ kind, children }: { kind: BuildingKind; children: ReactNode }) => {
-  return (
-    <div className="item-details">
-      <img className="building-art item-art" src={buildingArt(kind)} alt="" />
-      <div>{children}</div>
-    </div>
-  )
-}
-
-/** "Each makes [copper] 1 copper per second", or, for a building that makes nothing, what it does instead. */
-const WhatItDoes = ({ kind }: { kind: BuildingKind }) => {
-  const { makes, perSecond } = BUILDINGS[kind]
-  if (!makes) return <>{buildingHelpText(kind)}</>
-  return (
-    <>
-      Each makes <ResourceIcon kind={makes} /> {rateText(perSecond)} {RESOURCE_LABELS[makes].toLowerCase()} per second
-    </>
   )
 }
 

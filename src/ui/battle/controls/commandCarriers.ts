@@ -150,3 +150,15 @@ export const menuButtons = (battle: Battle, mode: Mode, selected: BattleUnit | u
     answerParry: (keys) => send(answerParryCommand(keys)),
   }
 }
+
+/**
+ * End turn and Give up: sends the command (from endTurnCommand or giveUpCommand) and lets go of
+ * whoever was picked, but never while a casting, aiming or strike card is up (its game must finish first).
+ */
+export const whenNoCardIsUp = (cards: QuickTimeCards, send: SendBattleAction, setMode: SetMode, command: () => BattleCommand): (() => void) => {
+  return () => {
+    if (cards.cardUp) return
+    send(command())
+    setMode(idle())
+  }
+}

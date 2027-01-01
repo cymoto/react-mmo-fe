@@ -349,7 +349,7 @@ The frames are played by one CSS animation in `src/ui/shared/sprites.css`:
 - `steps(4, jump-none)` makes it **jump** instead of slide: it stops at exactly 4 places, both
   ends included: 0%, 33.3%, 66.7%, 100%. Those are columns 1, 2, 3, 4. That's the flip book.
 - `SpriteFigure` sets the length and the repeats per layer (`animationStyle`):
-  - looping rows (idle, walk): `LOOP_MS = 800` ms per loop, repeating forever, so each frame shows
+  - looping rows (idle, walk): `SPRITE_LOOP_MS = 800` ms per loop (`src/config/screenTimings.ts`), repeating forever, so each frame shows
     for 200 ms (5 frames a second);
   - `once` (an attack on a fight card): one play over `durationMs`, and `fill-mode: forwards`
     keeps the last frame showing when it ends.
@@ -497,7 +497,7 @@ hit's scene result carries `guardedFor`. The card then draws the ally behind her
 `fighter-bystander`: effects skip it), and Penelope plays `fight-guard-leap` from
 [`fightCard.css`](../../../src/ui/battle/fightCard/fightCard.css): a quick arc from the ally's spot to
 in front of them, landing before the attacker's jump reaches its top. On the board, her chain to the ally is
-an SVG layer drawn over the units (`GuardChains.tsx`, `chain-pulse` and `chain-snap-*` in `board.css`).
+an SVG layer drawn over the units (`GuardChains.tsx`, `chain-pulse` and `chain-snap-*` in `guardChains.css`).
 
 ### Effects on the card
 
@@ -546,7 +546,7 @@ fractions, like x 6.5) and which way it faces, and places it there. One tile tak
 | --- | --- | --- | --- |
 | `FRAME` | 48 | `scripts/sprites/frame.mjs` (and `frame` in `layout.json`) | Frame width and height in pixels. |
 | `FRAMES_PER_ROW` | 4 | `scripts/sprites/frame.mjs` (`framesPerRow`) | Frames in every row. The CSS `steps(4, ...)` matches it. |
-| `LOOP_MS` | 800 | `src/ui/battle/units/SpriteFigure.tsx` | One loop of a looping row (idle, walk). |
+| `SPRITE_LOOP_MS` | 800 | `src/config/screenTimings.ts` | One loop of a looping row (idle, walk). |
 | `STEP_MS` | 130 | `src/config/battleTimings.ts` | Time per tile when walking on the board. |
 | `JUMP_AT_MS`, `JUMP_MS`, `SCENE_MS` | 350, 700, 1400 | `src/config/battleTimings.ts` (`JUMP_MS` in `src/ui/battle/fightCard/fightTimings.ts`) | The fight card's hop and how long it stays. |
 | `FIGHT_SPEED_TIME` | 1.5 / 1 / 0.5 | `src/ui/settings/settings.tsx` | Multiplies every fight card, effect and ship glide time. |

@@ -1,0 +1,29 @@
+/* Bodyguard chain (GuardChains.tsx): Penelope's glowing chain to the ally she guards. It sits over the
+   units (z-index 2, under the cursor and the popup), pulses gently, and when the guard breaks each half
+   falls away toward its end and fades (chain-snap, CHAIN_SNAP_MS in src/config/screenTimings.ts). */
+.guard-chain-layer { z-index: 2; }
+.guard-chain { animation: chain-pulse 1.6s ease-in-out infinite; }
+.guard-chain-half { transform-box: fill-box; transform-origin: 50% 50%; }
+.guard-chain-snapped { animation: none; }
+.guard-chain-snapped .guard-chain-near { animation: chain-snap-near 0.7s ease-in forwards; }
+.guard-chain-snapped .guard-chain-far { animation: chain-snap-far 0.7s ease-in forwards; }
+@keyframes chain-pulse {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+/* In the board's SVG one "px" is one tile, so these move each half a few tenths of a tile. */
+@keyframes chain-snap-near {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+  25% { opacity: 1; transform: translate(-0.06px, 0) rotate(-6deg); }
+  100% { opacity: 0; transform: translate(-0.12px, 0.3px) rotate(-30deg); }
+}
+@keyframes chain-snap-far {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+  25% { opacity: 1; transform: translate(0.06px, 0) rotate(6deg); }
+  100% { opacity: 0; transform: translate(0.12px, 0.3px) rotate(30deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guard-chain { animation: none; opacity: 0.9; }
+  .guard-chain-snapped .guard-chain-near,
+  .guard-chain-snapped .guard-chain-far { animation-duration: 0.01s; }
+}

@@ -12,6 +12,7 @@ import type { CSSProperties } from 'react'
 import type { BattleUnit } from '../../../battle/units'
 import { effectSheetUrl } from '../../art/sprites'
 import { showsBarrierShield } from './barrierShield'
+import './barrierShield.css'
 
 /** The shield over a unit, or nothing when its Barrier isn't up. */
 export const BarrierShield = ({ unit }: { unit: BattleUnit }) => {

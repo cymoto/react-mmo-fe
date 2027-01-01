@@ -13,11 +13,9 @@ import type { RifleEvent, VolleyResult } from '../../../naval/events'
 import { classNames } from '../../shared/classNames'
 import { NavalArt } from '../board/NavalArt'
 import { NAVAL_ART } from '../board/navalArt'
+import { RIFLE_FLASH_MS } from '../../../config/screenTimings'
 import { RIFLE_BEATS_MS, RIFLE_NO_REPLY_CLOSE_MS } from './timing'
 import { useDoneAfter, useElapsed, useNavalTime } from './useNavalClock'
-
-/** How long a musket flash stays up. */
-const FLASH_MS = 300
 
 type SailorPose = 'standing' | 'firing' | 'down'
 
@@ -27,7 +25,7 @@ export const RifleCard = ({ event, onDone }: { event: RifleEvent; onDone: () => 
   useDoneAfter((event.reply ? RIFLE_BEATS_MS.close : RIFLE_NO_REPLY_CLOSE_MS) * time, onDone)
   // True once that beat's time has come (scaled by the fight speed).
   const past = (ms: number) => elapsed >= ms * time
-  const flashing = (ms: number) => past(ms) && !past(ms + FLASH_MS)
+  const flashing = (ms: number) => past(ms) && !past(ms + RIFLE_FLASH_MS)
 
   const leftFallen = event.reply && past(RIFLE_BEATS_MS.attackersFall) ? event.reply.riflemenKilled : 0
   const rightFallen = past(RIFLE_BEATS_MS.defendersFall) ? event.volley.riflemenKilled : 0

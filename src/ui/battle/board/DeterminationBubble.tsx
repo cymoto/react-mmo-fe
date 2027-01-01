@@ -6,6 +6,7 @@
  */
 import { hasDetermination } from '../../../battle/statusEffects/determination'
 import type { BattleUnit } from '../../../battle/units'
+import './determinationBubble.css'
 
 export const DeterminationBubble = ({ unit }: { unit: BattleUnit }) => {
   if (!hasDetermination(unit)) return null
