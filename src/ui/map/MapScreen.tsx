@@ -19,7 +19,7 @@ import { useState, type FormEvent } from 'react'
 import { LOCAL_PLAYER } from '../../core/actions'
 import { KINGDOM_NAME_MAX } from '../../config/playerCharacter'
 import { findVillage } from '../../map/worldMap'
-import { isPortOpen, isVillageOpen, lockedTownHint, PORT_TOWN_ID } from '../../map/townUnlocks'
+import { isPortOpen, isVillageOpen, lockedTownTooltip, PORT_TOWN_ID } from '../../map/townUnlocks'
 import { CoinDisplay } from '../shared/money/CoinDisplay'
 import { toggleOpen } from '../shared/toggleOpen'
 import type { Game } from '../useGame'
@@ -51,6 +51,7 @@ export const MapScreen = ({ game }: { game: Game }) => {
         onPick={(id) => setPickedId(toggleOpen(pickedId, id))}
         onPickConvoy={(id) => setConvoyId(toggleOpen(convoyId, id))}
         portNeedsYou={game.state.port.fights.length > 0}
+        lockedTooltip={(townId) => lockedTownTooltip(game.state, townId)}
       />
       {convoy ? <ConvoyPanel convoy={convoy} map={map} onClose={() => setConvoyId(null)} /> : <NextConvoys map={map} />}
       <PickedPanel game={game} pickedId={pickedId} />
@@ -65,18 +66,26 @@ export const MapScreen = ({ game }: { game: Game }) => {
  */
 const PickedPanel = ({ game, pickedId }: { game: Game; pickedId: string | null }) => {
   const map = game.state.map
-  if (pickedId === PORT_PICK_ID) return isPortOpen(map) ? <PortPanel game={game} /> : <LockedTownPanel name="The port town" hint={lockedTownHint(map, PORT_TOWN_ID)} />
+  if (pickedId === PORT_PICK_ID) return isPortOpen(map) ? <PortPanel game={game} /> : <LockedTownPanel name="The port town" hint={unlockHint(game, PORT_TOWN_ID)} />
   const village = pickedId ? findVillage(map, pickedId) : undefined
-  if (village && !isVillageOpen(map, village.id)) return <LockedTownPanel name={village.name} hint={lockedTownHint(map, village.id)} />
+  if (village && !isVillageOpen(map, village.id)) return <LockedTownPanel name={village.name} hint={unlockHint(game, village.id)} />
   return village ? <VillagePanel game={game} village={village} /> : <p className="shop-detail">Click a village to build there or set its stockpile, or the port to build ships and trade.</p>
 }
 
-/** A locked town's panel: its name and how to unlock it, like "Locked. Win a boss quest to unlock it." */
+/**
+ * How to unlock a locked town, the same words as its tooltip on the map (see map/townUnlocks.ts),
+ * like "Locked. Win the quest 'the stolen bell' on the Quest board to unlock it".
+ */
+const unlockHint = (game: Game, townId: string): string => {
+  return lockedTownTooltip(game.state, townId) ?? 'Locked. Win its quest on the Quest board to unlock it.'
+}
+
+/** A locked town's panel: its name and how to unlock it (which quest to win). */
 const LockedTownPanel = ({ name, hint }: { name: string; hint: string }) => {
   return (
     <div className="village-panel locked-town-panel" data-testid="locked-town-panel">
       <h3>{name}</h3>
-      <p className="shop-detail">{hint} Boss quests are on the Quests board.</p>
+      <p className="shop-detail">{hint}</p>
     </div>
   )
 }

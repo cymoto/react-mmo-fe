@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { KINGDOM_SPOT, MAP_HEIGHT, MAP_WIDTH, PORT_SPOT, VILLAGE_SPOTS } from '../../../config/map'
 import { CAMP_SHARE_OF_ROAD } from '../../../config/map'
-import { campSpot, convoyFacesLeft, convoySpot, mapRoads, placeAt, pointAlong, sideOfRoad } from '../mapPlacement'
+import { campSpot, convoyFacesLeft, convoySpot, mapRoads, placeAt, pointAlong, sideOfRoad, tooltipSides } from '../mapPlacement'
 
 describe('placeAt', () => {
   it('turns map units into percents of the map', () => {
@@ -79,5 +79,15 @@ describe('convoySpot with odd progress', () => {
   it('keeps a cart on its road for progress under 0 or over 1', () => {
     expect(convoySpot(village, -0.5)).toEqual(village)
     expect(convoySpot(village, 1.5)).toEqual(KINGDOM_SPOT)
+  })
+})
+
+describe('tooltipSides', () => {
+  it('opens a tooltip below and to the right of a town in the top-left, so the map edge does not cut it off', () => {
+    expect(tooltipSides({ x: 10, y: 10 })).toEqual({ below: true, toTheRight: true })
+  })
+
+  it('opens it above and to the left for a town in the bottom-right', () => {
+    expect(tooltipSides({ x: MAP_WIDTH - 10, y: MAP_HEIGHT - 10 })).toEqual({ below: false, toTheRight: false })
   })
 })

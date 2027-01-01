@@ -10,6 +10,7 @@ import { classNames } from '../shared/classNames'
 import { campSpot, kingdomLabelSpot, mapRoads, placeAt, sideOfRoad, type MapRoad } from './mapPlacement'
 import { campLabel } from './text/convoyText'
 import { TownPadlock } from './VillageOnMap'
+import { LockedTownTooltip, useHoverOrTapTooltip } from './LockedTownTooltip'
 
 /** The castle in the middle, with the kingdom's name under it once the player has named it. */
 export const KingdomOnMap = ({ name }: { name: string | null }) => {
@@ -32,16 +33,33 @@ export const Shore = () => {
 
 /**
  * The port town on the shore: a button like a village's, with "Port" under it and a red "!" while pirates
- * wait to be fought. While it's locked (see map/townUnlocks.ts) it's greyed out with a padlock.
+ * wait to be fought. While it's locked (see map/townUnlocks.ts) it's greyed out with a padlock, and
+ * hovering it (or tapping it on a phone) shows which quest unlocks it (LockedTownTooltip.tsx).
  */
-export const PortOnMap = ({ picked, alert, locked, onPick }: { picked: boolean; alert: boolean; locked: boolean; onPick: () => void }) => {
+export const PortOnMap = ({
+  picked,
+  alert,
+  locked,
+  lockedTooltip,
+  onPick,
+}: {
+  picked: boolean
+  alert: boolean
+  locked: boolean
+  /** While it's locked, how to unlock it (which quest to win), shown on hover or tap; null for none. */
+  lockedTooltip: string | null
+  onPick: () => void
+}) => {
+  const tooltip = useHoverOrTapTooltip()
+  const tooltipText = locked ? lockedTooltip : null
   return (
-    <div className={classNames('map-village map-port', locked && 'map-town-locked')} style={placeAt(PORT_SPOT)}>
+    <div className={classNames('map-village map-port', locked && 'map-town-locked')} style={placeAt(PORT_SPOT)} ref={tooltip.anchorRef} {...tooltip.anchorProps}>
       <button
         type="button"
         className={classNames('village-button', picked && 'village-picked')}
         onClick={onPick}
-        title={locked ? 'The port town is locked' : 'The port town'}
+        // The browser's own tooltip (title) only when there's no quest text, so two don't show at once.
+        title={tooltipText ? undefined : locked ? 'The port town is locked' : 'The port town'}
         data-testid="port-town"
         data-locked={locked}
       >
@@ -54,6 +72,7 @@ export const PortOnMap = ({ picked, alert, locked, onPick }: { picked: boolean; 
         )}
       </button>
       <span className="map-label">Port</span>
+      {tooltip.shown && tooltipText && <LockedTownTooltip text={tooltipText} spot={PORT_SPOT} />}
     </div>
   )
 }

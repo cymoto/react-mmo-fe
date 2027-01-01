@@ -81,14 +81,14 @@ const SuppliesToTake = ({ game }: { game: Game }) => {
 }
 
 /**
- * One quest on the board: its name, villain, stops and reward, which town winning it unlocks,
+ * One quest on the board: its name, villain, stops and reward, the town winning it unlocks (if any),
  * and a Start button (greyed out until anyone is going).
  */
 const OfferCard = ({ offer, party, canStart, game }: { offer: QuestOffer; party: string[]; canStart: boolean; game: Game }) => {
   const start = () => game.send({ type: 'startQuest', offer: offer.id, party, player: LOCAL_PLAYER })
-  // Every usual quest's villain fights as a boss, so winning it opens the next locked town
-  // (n: "for quests say which village quests unlock"). Null once every town is open.
-  const unlockLine = unlockLineForBossQuest(game.state.map)
+  // A boss quest names the one town winning it opens (offer.unlocks; n: "make it so quest unlocks
+  // specific village"), like "Win to unlock Ashford". Null for a quest that unlocks nothing.
+  const unlockLine = unlockLineForBossQuest(game.state.map, offer)
   return (
     // data-testid is a name for the smoke tests (see smoke/README.md).
     <li className="shop-card" data-testid="quest-offer">
