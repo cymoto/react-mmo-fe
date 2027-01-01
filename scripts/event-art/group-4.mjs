@@ -1361,3 +1361,10 @@ const SCENE_LIST = {
 
 /** Every scene in this group: the image name (as in events.json) and the function that draws it. */
 export const SCENES = Object.fromEntries(Object.entries(SCENE_LIST).map(([image, draw]) => [image, wholePixels(draw)]))
+
+/** Helpers shared with group 5's scenes (scripts/event-art/group-5.mjs), so the new pictures match this group's look. */
+export {
+  flat, plain, shades, tintPixel, noise, smoothNoise, hills, bayer, fill, gradient, ridge, glow, mist, stars, cloud,
+  tufts, specks, rain, pineRow, leafyTree, boulder, rockFace, road, placer, BONE, SOCKET, skull, lightning, peak, bark,
+  wholePixels,
+}
