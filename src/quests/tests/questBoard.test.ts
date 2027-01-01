@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { createNewGame } from '../../core/gameState'
+import { createNewGame, type GameState } from '../../core/gameState'
 import { withEveryTownOpen } from '../../map/tests/testMap'
+import { lockedTownIds, PORT_TOWN_ID } from '../../map/townUnlocks'
 import { SeededDice } from '../../core/random'
 import { campQuestName } from '../../map/raids/banditCamps'
 import { campQuest, fillQuestBoard, QUEST_BOARD_SIZE, questReward, QUEST_STOPS_MAX, QUEST_STOPS_MIN, rollQuestOffer } from '../questBoard'
@@ -23,8 +24,8 @@ const withQuests = (...quests: BossQuestTemplate[]): BossQuestKind => {
 const kind = withQuests({ name: 'the stolen bell of {place}', weight: 1 })
 
 describe('fillQuestBoard', () => {
-  it('puts quests on an empty board until it holds 3', () => {
-    const state = fillQuestBoard(createNewGame(0, 5), library, kind)
+  it('puts quests on an empty board until it holds 3 (with every town open, so no quest is needed to unlock one)', () => {
+    const state = fillQuestBoard(withEveryTownOpen(createNewGame(0, 5)), library, kind)
     expect(state.questOffers).toHaveLength(QUEST_BOARD_SIZE)
     expect(state.questOffers.map((offer) => offer.id)).toEqual(['q1', 'q2', 'q3'])
     expect(state.nextQuestNumber).toBe(4)
@@ -52,6 +53,9 @@ describe('fillQuestBoard', () => {
 
   it('gives back the very same state when the board is already full, and makes the same board from the same seed', () => {
     const full = fillQuestBoard(createNewGame(0, 5), library, kind)
+    expect(fillQuestBoard(full, library)).toBe(full)
+    const allOpen = fillQuestBoard(withEveryTownOpen(createNewGame(0, 5)), library, kind)
+    expect(fillQuestBoard(allOpen, library)).toBe(allOpen)
     expect(fillQuestBoard(full, library)).toBe(full)
     expect(fillQuestBoard(createNewGame(0, 9), library)).toEqual(fillQuestBoard(createNewGame(0, 9), library))
   })
@@ -105,6 +109,65 @@ describe('a quest in bossQuests.json that pins things down', () => {
       const expected = dice.pickFrom(['a', 'b', 'c', 'd'])
       expect(rollQuestOffer(new SeededDice(seed), 'q1', library, four).name).toBe(expected)
     }
+  })
+})
+
+describe('quests that unlock a town (see map/townUnlocks.ts)', () => {
+  /** The ids of the towns the board's quests unlock, in board order (none for a quest that unlocks nothing). */
+  const unlocksOn = (state: GameState): (string | undefined)[] => state.questOffers.map((offer) => offer.unlocks)
+  /** A new game with only these towns open. */
+  const openOnly = (...openTowns: string[]): GameState => {
+    const game = createNewGame(0, 5)
+    return { ...game, map: { ...game.map, openTowns } }
+  }
+
+  it('gives a new game one quest for each locked town, growing the board past its usual size to fit them', () => {
+    const state = fillQuestBoard(createNewGame(0, 5), library, kind)
+    expect(lockedTownIds(state.map)).toHaveLength(5)
+    expect(state.questOffers.map((offer) => offer.id)).toEqual(['q1', 'q2', 'q3', 'q4', 'q5'])
+    expect(unlocksOn(state)).toEqual(lockedTownIds(state.map))
+    expect(state.nextQuestNumber).toBe(6)
+  })
+
+  it('rolls the usual quests just as before: only which town they unlock is added', () => {
+    const plain = fillQuestBoard(withEveryTownOpen(createNewGame(0, 5)), library, kind)
+    const withTowns = fillQuestBoard(createNewGame(0, 5), library, kind)
+    // "_town" is the unlocks field taken out, so the rest can be compared.
+    const withoutTown = withTowns.questOffers.slice(0, QUEST_BOARD_SIZE).map(({ unlocks: _town, ...rest }) => rest)
+    expect(withoutTown).toEqual(plain.questOffers)
+  })
+
+  it('keeps the usual board size when it can: with 2 towns locked, 2 of the 3 quests name one', () => {
+    const state = fillQuestBoard(openOnly('v4', 'v1', 'v2', PORT_TOWN_ID), library, kind)
+    expect(state.questOffers).toHaveLength(QUEST_BOARD_SIZE)
+    expect(unlocksOn(state)).toEqual(['v3', 'v5', undefined])
+  })
+
+  it('gives a town left without a quest (its quest was lost) to a quest already on the board, before adding one', () => {
+    const full = fillQuestBoard(withEveryTownOpen(createNewGame(0, 5)), library, kind)
+    const lostOne = { ...full, map: { ...full.map, openTowns: ['v4', 'v1', 'v2', 'v3', 'v5'] } }
+    const filled = fillQuestBoard(lostOne, library, kind)
+    expect(filled.questOffers).toHaveLength(QUEST_BOARD_SIZE)
+    expect(unlocksOn(filled)).toEqual([PORT_TOWN_ID, undefined, undefined])
+    // Nothing was rolled, so the dice are where they were.
+    expect(filled.seed).toBe(full.seed)
+  })
+
+  it('doesn’t offer a town twice while its quest is under way', () => {
+    const state = fillQuestBoard(createNewGame(0, 5), library, kind)
+    const started = { ...state, adventurers: [mira] }
+    const going = startWith(started, ['a1'], library, state.questOffers[0].id)
+    expect(going.activeQuest?.unlocks).toBe(state.questOffers[0].unlocks)
+    expect(unlocksOn(fillQuestBoard(going, library, kind))).not.toContain(state.questOffers[0].unlocks)
+  })
+
+  it('never puts a town on a bandit camp quest', () => {
+    const game = withEveryTownOpen({ ...createNewGame(0, 3), adventurers: [mira] })
+    const [first, ...rest] = game.map.villages
+    const withCamp = { ...game, map: { ...game.map, villages: [{ ...first, banditCamp: true }, ...rest], openTowns: ['v1', 'v4'] } }
+    const filled = fillQuestBoard(withCamp, library, kind)
+    expect(filled.questOffers.filter((offer) => offer.clearsCamp !== null).every((offer) => offer.unlocks === undefined)).toBe(true)
+    expect(filled.questOffers.filter((offer) => offer.unlocks !== undefined)).toHaveLength(4)
   })
 })
 

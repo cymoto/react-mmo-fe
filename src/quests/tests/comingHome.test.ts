@@ -9,7 +9,7 @@ import { LOOT_CHANCE } from '../questRun'
 import { makeTestEvent, makeTestLibrary } from '../story/tests/testStory'
 import { bram, campGame, continueOn, gameWith, mira, pickAt, playToTheEnd, startWith, youWith } from './testQuest'
 import { addMoney } from '../../economy/money'
-import { isVillageOpen } from '../../map/townUnlocks'
+import { isPortOpen, isVillageOpen, PORT_TOWN_ID } from '../../map/townUnlocks'
 
 const library = makeTestLibrary()
 const started = (party = ['a1', 'a2']) => startWith(gameWith([mira, bram], library), party, library)
@@ -69,20 +69,33 @@ describe('coming home after the last stop', () => {
   })
 })
 
-describe('winning a boss quest opens the next town (see map/townUnlocks.ts)', () => {
+describe('winning a boss quest opens the town it named (see map/townUnlocks.ts)', () => {
   it('counts the boss win and names the town it opened on the result', () => {
-    const ended = playToTheEnd(started(), library)
+    const state = started()
+    expect(state.activeQuest?.unlocks).toBe('v1')
+    const ended = playToTheEnd(state, library)
     expect(ended.questResult?.cameHome).toBe(true)
     expect(ended.map.bossWins).toBe(1)
-    // The second village to open is the one at the top left ("v1").
     expect(ended.questResult?.unlockedTown).toBe(ended.map.villages[0].name)
     expect(isVillageOpen(ended.map, 'v1')).toBe(true)
+    expect(isVillageOpen(ended.map, 'v2')).toBe(false)
   })
 
-  it('opens the port town on the second boss win', () => {
-    const state = started()
-    const ended = playToTheEnd({ ...state, map: { ...state.map, bossWins: 1 } }, library)
+  it('opens the port town when that is the town its quest named, in any order', () => {
+    const state = gameWith([mira, bram], library)
+    const portQuest = state.questOffers.find((offer) => offer.unlocks === PORT_TOWN_ID)!
+    const ended = playToTheEnd(startWith(state, ['a1', 'a2'], library, portQuest.id), library)
     expect(ended.questResult?.unlockedTown).toBe('the port town')
+    expect(isPortOpen(ended.map)).toBe(true)
+    expect(isVillageOpen(ended.map, 'v1')).toBe(false)
+  })
+
+  it('counts the win but opens nothing for a boss quest that named no town', () => {
+    const state = started()
+    const ended = playToTheEnd({ ...state, activeQuest: { ...state.activeQuest!, unlocks: undefined } }, library)
+    expect(ended.map.bossWins).toBe(1)
+    expect(ended.questResult?.unlockedTown).toBeNull()
+    expect(ended.map.openTowns).toEqual(state.map.openTowns)
   })
 
   it('opens nothing when the quest failed', () => {

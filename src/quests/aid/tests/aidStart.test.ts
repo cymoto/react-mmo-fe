@@ -21,7 +21,7 @@ describe('aidStartBlock', () => {
     const naval = aidOffer('naval')
     expect(aidStartBlock(aidGame(naval), naval.aid!)).toBeNull()
     const shut = aidGame(naval)
-    expect(aidStartBlock({ ...shut, map: { ...shut.map, bossWins: 0 } }, naval.aid!)).toBe('Needs the port town open')
+    expect(aidStartBlock({ ...shut, map: { ...shut.map, openTowns: ['v4'] } }, naval.aid!)).toBe('Needs the port town open')
     expect(aidStartBlock(aidGame(naval, 300, 300, [portShip('s2', 'escort')]), naval.aid!)).toBe('Needs a crewed transport in port')
     expect(aidStartBlock(aidGame(naval, 300, 300, [portShip('s1', 'transport', 0, 0)]), naval.aid!)).toBe('Needs a crewed transport in port')
   })

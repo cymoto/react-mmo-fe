@@ -84,7 +84,8 @@ describe('refreshAidQuestIfDue', () => {
   })
 
   it('doesn’t count the aid quest as one of the usual quests when the board fills', () => {
-    const withAid = refreshAidQuestIfDue(createNewGame(0, 5), 0)
+    // Every town open, so the board holds just its usual number (no extra quests for locked towns).
+    const withAid = refreshAidQuestIfDue(withEveryTownOpen(createNewGame(0, 5)), 0)
     const filled = fillQuestBoard(withAid, library)
     expect(filled.questOffers.filter((offer) => !offer.aid)).toHaveLength(3)
   })

@@ -144,3 +144,27 @@ describe('resource piles saved before food and medicine were added', () => {
     expect(readSave(writeSave(withFood))?.map.supplies).toEqual(withFood.map.supplies)
   })
 })
+
+// The open towns (map.openTowns, see map/townUnlocks.ts) were added without a new save version:
+// a save from before them only counts boss wins, and the towns those wins opened must stay open.
+describe('open towns saved before the map kept them', () => {
+  /** A save from before map.openTowns, with this many boss wins. */
+  const saveFromBeforeOpenTowns = (bossWins: number): string => {
+    const data = JSON.parse(writeSave(createNewGame(1000)))
+    delete data.map.openTowns
+    data.map.bossWins = bossWins
+    return stringifyWithBigInts(data)
+  }
+
+  it('fills them in from the boss wins, the old way (the port on the second win), and keeps the save version', () => {
+    expect(readSave(saveFromBeforeOpenTowns(0))!.map.openTowns).toEqual(['v4'])
+    expect(readSave(saveFromBeforeOpenTowns(3))!.map.openTowns).toEqual(['v4', 'v1', 'port', 'v2'])
+    expect(readSave(saveFromBeforeOpenTowns(3))!.version).toBe(createNewGame(1000).version)
+  })
+
+  it('keeps the open towns a save already has', () => {
+    const game = createNewGame(1000)
+    const opened = { ...game, map: { ...game.map, openTowns: ['v4', 'v5', 'port'] } }
+    expect(readSave(writeSave(opened))?.map.openTowns).toEqual(['v4', 'v5', 'port'])
+  })
+})

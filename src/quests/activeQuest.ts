@@ -49,6 +49,8 @@ export interface ActiveQuest extends StoryRun {
   challengeRating: number
   /** For an aid quest (see aid/aidQuest.ts): the cargo, the route's stops, the ships and the sea fight. Left out on any other quest. */
   aid?: AidRun
+  /** The locked town winning this quest opens, from the quest's offer (see map/townUnlocks.ts). Left out on a quest that opens none. */
+  unlocks?: string
   /**
    * For a unique hero's quest (see src/uniqueHeroes/quests/): whose it is and the scene it's at.
    * Its scenes are set, not rolled, so `event` is an empty stand-in. Left out on any other quest.
@@ -80,7 +82,7 @@ export interface QuestResult {
   /** The name of your own character when their fall failed the quest, or null (see questFailed). */
   fallenHero: string | null
   /**
-   * The town a boss win opened, like "Ashford" or "the port town", or null (see map/townUnlocks.ts).
+   * The town the won quest opened, like "Ashford" or "the port town", or null (see map/townUnlocks.ts).
    * Optional, so a result written without it (in a test, say) reads as none.
    */
   unlockedTown?: string | null

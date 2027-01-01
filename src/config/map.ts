@@ -32,14 +32,13 @@ export const PORT_SPOT = { x: 6, y: 34 }
 /** A new game starts with this many villages open; the rest are locked until boss quests are won. */
 export const VILLAGES_OPEN_AT_START = 1
 /**
- * The order locked villages open in, one per boss quest won:
+ * Which villages count first: the first VILLAGES_OPEN_AT_START of them are open at the start, and
+ * the quest board names the locked ones in this order (each opens when its own quest is won, in any order):
  * - 'nearestCastleFirst': nearest the castle (KINGDOM_SPOT) first, by straight-line distance;
  *   two villages just as far go in VILLAGE_SPOTS order.
  * - 'spotOrder': the order of VILLAGE_SPOTS above.
  */
 export const VILLAGE_UNLOCK_ORDER: 'nearestCastleFirst' | 'spotOrder' = 'nearestCastleFirst'
-/** The boss win that opens the port town instead of a village (2 = the second win: win 1 opens village 2, win 2 the port, win 3 village 3...). */
-export const PORT_OPENS_ON_BOSS_WIN = 2
 
 // --- Convoys ---
 /** Each village sends a convoy this often, on the half hour (milliseconds: 30 minutes). */

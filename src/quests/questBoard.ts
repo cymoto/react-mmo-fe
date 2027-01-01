@@ -9,6 +9,11 @@
  * also has a quest to clear them (see map/raids/banditCamps.ts), and there's
  * always one aid quest on it too (see aid/aidBoard.ts).
  *
+ * Each town that is still locked (see map/townUnlocks.ts) always has one usual quest on the
+ * board that names it: winning that quest opens the town. A usual quest left without a
+ * town takes one first, so the board keeps its usual size when it can; when more towns
+ * are locked than the board has usual quests, extra quests are added for them.
+ *
  * The quests themselves, and the numbers, are data: src/quests/kinds/data/bossQuests.json
  * (see the README.md beside it). A quest there can pin down its villain, town, stops,
  * reward and challenge rating; whatever it leaves out is rolled here.
@@ -21,7 +26,7 @@ import type { StoryLibrary } from './story/types'
 import { QUEST_BOARD_SIZE, QUEST_STOPS_MIN, QUEST_STOPS_MAX, CAMP_QUEST_REWARD_BONUS } from '../config/quests'
 import { campQuestName } from '../map/raids/banditCamps'
 import type { Village } from '../map/villages'
-import { isVillageOpen } from '../map/townUnlocks'
+import { isVillageOpen, lockedTownIds } from '../map/townUnlocks'
 import type { AidDetails } from './aid/aidQuest'
 import { BOSS_QUEST_KIND } from './kinds/questKinds'
 import type { BossQuestKind, BossQuestTemplate } from './kinds/bossQuestKind'
@@ -56,6 +61,11 @@ export interface QuestOffer {
   challengeRating: number
   /** For an aid quest (see aid/aidBoard.ts), the kingdom, route and cargo; left out for any other quest. */
   aid?: AidDetails
+  /**
+   * The locked town winning this quest opens: a village id like "v2", or "port" (PORT_TOWN_ID,
+   * see map/townUnlocks.ts). Only usual boss quests have one; left out on any other quest.
+   */
+  unlocks?: string
 }
 
 /** The reward for a quest with this many stops, by the kind's per-stop copper and experience (bossQuests.json). */
@@ -65,32 +75,67 @@ export const questReward = (stops: number, kind: BossQuestKind = BOSS_QUEST_KIND
 
 /**
  * Adds new quests until the board has its usual number, plus one quest for each
- * bandit camp that doesn't have one yet. A full board gives back the same state.
- * New quests are rolled with the game's dice: the usual ones first, then the camp ones.
+ * bandit camp that doesn't have one yet, and makes sure every locked town has a usual
+ * quest naming it (see the top of this file). A board with nothing to add gives back the same state.
+ * New quests are rolled with the game's dice: the usual ones first, then the camp ones,
+ * then any extra ones for locked towns. Naming a town rolls no dice, so the usual quests
+ * roll just as they did before towns had quests.
  */
 export const fillQuestBoard = (state: GameState, library: StoryLibrary = STORY, kind: BossQuestKind = BOSS_QUEST_KIND): GameState => {
-  const missing = missingUsualQuests(state)
+  // First the quests already on the board take any town that has no quest.
+  const onBoard = giveTownsToPlainQuests(state.questOffers, townsWithoutAQuest(state))
+  const missing = missingUsualQuests(onBoard.offers)
   const camps = campsWithoutAQuest(state)
-  if (missing === 0 && camps.length === 0) return state
+  // Towns still without a quest once the missing usual quests take one each.
+  const extra = Math.max(0, onBoard.townsLeft.length - missing)
+  if (missing === 0 && camps.length === 0 && extra === 0) return onBoard.offers === state.questOffers ? state : { ...state, questOffers: onBoard.offers }
 
   const dice = new SeededDice(state.seed)
   const newOffers: QuestOffer[] = []
   // Quest ids count up from the game's next quest number: q4, q5, q6...
-  const nextId = () => `q${state.nextQuestNumber + newOffers.length}`
-  for (let i = 0; i < missing; i++) newOffers.push(rollQuestOffer(dice, nextId(), library, kind))
-  for (const village of camps) newOffers.push(campQuest(rollQuestOffer(dice, nextId(), library, kind), village))
+  const rollNext = () => rollQuestOffer(dice, `q${state.nextQuestNumber + newOffers.length}`, library, kind)
+  for (let i = 0; i < missing; i++) newOffers.push(rollNext())
+  for (const village of camps) newOffers.push(campQuest(rollNext(), village))
+  for (let i = 0; i < extra; i++) newOffers.push(rollNext())
   return {
     ...state,
-    questOffers: [...state.questOffers, ...newOffers],
+    questOffers: [...onBoard.offers, ...giveTownsToPlainQuests(newOffers, onBoard.townsLeft).offers],
     nextQuestNumber: state.nextQuestNumber + newOffers.length,
     seed: dice.seed,
   }
 }
 
+/** True for a usual quest: not one to clear a bandit camp, and not an aid quest. */
+const isUsualQuest = (offer: QuestOffer): boolean => {
+  return offer.clearsCamp === null && !offer.aid
+}
+
 /** How many usual quests (not camp or aid quests) the board is short of QUEST_BOARD_SIZE. */
-const missingUsualQuests = (state: GameState): number => {
-  const usual = state.questOffers.filter((offer) => offer.clearsCamp === null && !offer.aid).length
-  return Math.max(0, QUEST_BOARD_SIZE - usual)
+const missingUsualQuests = (offers: readonly QuestOffer[]): number => {
+  return Math.max(0, QUEST_BOARD_SIZE - offers.filter(isUsualQuest).length)
+}
+
+/** The locked towns (see map/townUnlocks.ts) that no quest on the board, or the quest under way, opens. */
+const townsWithoutAQuest = (state: GameState): string[] => {
+  const named = (townId: string) => state.questOffers.some((offer) => offer.unlocks === townId) || state.activeQuest?.unlocks === townId
+  return lockedTownIds(state.map).filter((townId) => !named(townId))
+}
+
+/** Quests after handing out towns, and the towns no quest could take. */
+interface TownsHandedOut {
+  /** The same list (the very same one, when no town was handed out), with some quests now naming a town. */
+  offers: QuestOffer[]
+  townsLeft: string[]
+}
+
+/** Gives the towns, in order, to the usual quests that name no town yet, in board order; camp and aid quests never take one. */
+const giveTownsToPlainQuests = (offers: QuestOffer[], towns: readonly string[]): TownsHandedOut => {
+  const townsLeft = [...towns]
+  const takesATown = (offer: QuestOffer) => isUsualQuest(offer) && offer.unlocks === undefined && townsLeft.length > 0
+  if (!offers.some(takesATown)) return { offers, townsLeft }
+  // shift() takes the first town off the list, so each town goes to one quest.
+  const named = offers.map((offer) => (takesATown(offer) ? { ...offer, unlocks: townsLeft.shift()! } : offer))
+  return { offers: named, townsLeft }
 }
 
 /** The open villages (see map/townUnlocks.ts) with a bandit camp on their road that no quest clears yet. */

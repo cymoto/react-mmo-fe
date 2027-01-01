@@ -23,7 +23,6 @@
  */
 import { BOSS_BASE_HP, BOSS_HP_PER_ADVENTURER, ENEMIES } from '../config/enemies'
 import { SAILORS_TO_SAIL } from '../config/port'
-import { PORT_OPENS_ON_BOSS_WIN } from '../config/map'
 import { STAT_ROLL_AT_NEED, STAT_ROLL_CEILING, STAT_ROLL_FLOOR, STAT_ROLL_PER_POINT } from '../config/quests'
 import { TROOP_KINDS } from '../config/troops'
 import { gearInSection, spellsOfSchool } from '../gear/storeSections'
@@ -123,7 +122,7 @@ const shipsSection = (): InfoSection => {
     id: 'ships',
     title: 'Ships',
     art: 'ship',
-    intro: `The port town opens after you win ${PORT_OPENS_ON_BOSS_WIN} boss quests. Its Shipyard builds the first three; pirates sail the next three. A ship needs ${SAILORS_TO_SAIL} sailor to sail, and 1 more for each cannon it fires in a turn.`,
+    intro: `The port town opens when you win the quest on the Quest board that names it. Its Shipyard builds the first three; pirates sail the next three. A ship needs ${SAILORS_TO_SAIL} sailor to sail, and 1 more for each cannon it fires in a turn.`,
     entries: shipEntries(),
   }
 }
@@ -172,17 +171,12 @@ const eventsIntro = (): string => {
   )
 }
 
-/** A small whole number as a word for its place: 1 -> "first", 2 -> "second" (past five, "6th" and so on). */
-const ordinal = (place: number): string => {
-  return ['first', 'second', 'third', 'fourth', 'fifth'][place - 1] ?? `${place}th`
-}
-
-/** The line above the bosses, with the HP numbers from src/config/enemies.ts and the town unlocks from src/config/map.ts. */
+/** The line above the bosses, with the HP numbers from src/config/enemies.ts and how towns unlock (see map/townUnlocks.ts). */
 const bossesIntro = (): string => {
   return (
     'Each quest ends in a battle with its villain. ' +
     `A boss has ${BOSS_BASE_HP} HP plus ${BOSS_HP_PER_ADVENTURER} for each adventurer you bring, and grows with challenge rating like any enemy. ` +
     'Quest events that share a tag with the villain come up more often. ' +
-    `Each boss you beat unlocks the next town: the villages nearest the castle first, and the port town on your ${ordinal(PORT_OPENS_ON_BOSS_WIN)} win.`
+    'Each locked town (a village or the port) has a quest on the board that names it: beat that quest\'s boss, in any order, and the town opens.'
   )
 }

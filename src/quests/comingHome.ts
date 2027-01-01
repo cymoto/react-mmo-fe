@@ -8,7 +8,7 @@
  * - maybe one armory item for the stash (a dice roll, see LOOT_CHANCE),
  * - a grateful village, if the party helped travellers on the road,
  * - a cleared road, if this was a quest to clear a bandit camp,
- * - the next locked town opened, if the last battle had a boss (see map/townUnlocks.ts).
+ * - the locked town the quest named opened, if the last battle had a boss (see map/townUnlocks.ts).
  * If the quest failed (a fall, or a battle you gave up), nothing is paid.
  * An aid quest's ships go back to port either way; it never counts as a boss win, and a lost
  * battle or lost cargo fails it (see aid/aidHome.ts).
@@ -127,9 +127,12 @@ const hadBossBattle = (quest: ActiveQuest): boolean => {
   return quest.battle?.units.some((unit) => unit.side === 'enemy' && unit.id === BOSS_UNIT_ID) ?? false
 }
 
-/** The map after the quest: a boss win counted (maybe opening a town) if its battle had a boss, otherwise just as it was. An aid quest never counts (n). */
+/**
+ * The map after the quest: a boss win counted if its battle had a boss (opening the town the
+ * quest named, if it named one), otherwise just as it was. An aid quest never counts (n).
+ */
 const bossWinIfAny = (map: WorldMap, quest: ActiveQuest): BossWin => {
-  return hadBossBattle(quest) && !quest.aid ? withBossWin(map) : { map, unlocked: null }
+  return hadBossBattle(quest) && !quest.aid ? withBossWin(map, quest.unlocks) : { map, unlocked: null }
 }
 
 /** LOOT_CHANCE of the time (half), one random armory item; otherwise null. */

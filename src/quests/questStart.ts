@@ -105,8 +105,9 @@ export const questAtTheGate = (state: GameState, offer: QuestOffer, party: reado
     outcome: null,
     supplies,
   }
-  // Only an aid quest has the field at all.
-  return aid ? { ...atTheGate, aid } : atTheGate
+  // Only a quest that opens a town has that field at all, and only an aid quest has an aid run.
+  const withTown = offer.unlocks === undefined ? atTheGate : { ...atTheGate, unlocks: offer.unlocks }
+  return aid ? { ...withTown, aid } : withTown
 }
 
 /** Each party member's most HP, by adventurer id, like { a1: 30, a2: 24 }. */

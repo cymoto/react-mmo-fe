@@ -14,6 +14,7 @@ import { withEveryTroopKind } from './missingTroopKinds'
 import { withEveryHeroLook } from './missingHeroLooks'
 import { withEveryBuildingKind } from './missingBuildingKinds'
 import { withEveryResourceKind } from './missingResourceKinds'
+import { withOpenTowns } from './missingOpenTowns'
 
 /** The game state as text, ready to store. Money is a BigInt, which plain JSON can't hold, so it's tagged (see bigintJson.ts). */
 export const writeSave = (state: GameState): string => {
@@ -25,9 +26,10 @@ export const writeSave = (state: GameState): string => {
  * version can read (any save from before version 40 included). Troop
  * kinds added since the save was written are filled in as 0 (see missingTroopKinds.ts), so
  * are building kinds (see missingBuildingKinds.ts) and resource kinds in every pile (see missingResourceKinds.ts), and any hero with a missing or broken look gets a new one (see missingHeroLooks.ts).
+ * A map from before the open towns were kept gets them from its boss wins (see missingOpenTowns.ts).
  */
 export const readSave = (text: string): GameState | null => {
-  const filledIn = withEveryResourceKind(withEveryBuildingKind(withEveryTroopKind(parseJson(text))))
+  const filledIn = withOpenTowns(withEveryResourceKind(withEveryBuildingKind(withEveryTroopKind(parseJson(text)))))
   const data = withEveryHeroLook(filledIn)
   return isGameState(data) ? data : null
 }
@@ -66,7 +68,7 @@ const hasMoneyAndClock = (data: SaveData): boolean => {
   return typeof data.copper === 'bigint' && typeof data.lastTickAt === 'number' && typeof data.seed === 'number'
 }
 
-/** The world map: its villages, convoys on the roads, supplies, its own clock and the boss wins that open towns. */
+/** The world map: its villages, convoys on the roads, supplies, its own clock, its boss wins and the open towns. */
 const hasWorldMap = (map: unknown): boolean => {
   return (
     isRecord(map) &&
@@ -74,7 +76,8 @@ const hasWorldMap = (map: unknown): boolean => {
     Array.isArray(map.convoys) &&
     isRecord(map.supplies) &&
     typeof map.clock === 'number' &&
-    typeof map.bossWins === 'number'
+    typeof map.bossWins === 'number' &&
+    Array.isArray(map.openTowns)
   )
 }
 

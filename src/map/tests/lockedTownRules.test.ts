@@ -15,7 +15,7 @@ import { SeededDice } from '../../core/random'
 import { makeTestLibrary } from '../../quests/story/tests/testStory'
 import { mira, startWith } from '../../quests/tests/testQuest'
 import { findVillage, replaceVillage } from '../worldMap'
-import { isVillageOpen } from '../townUnlocks'
+import { isVillageOpen, openTownIds, PORT_TOWN_ID } from '../townUnlocks'
 import { neverRaided, withBuildings } from './testMap'
 
 const player = LOCAL_PLAYER
@@ -86,9 +86,9 @@ describe('a locked port', () => {
     expect(applyAction(game, action)).toBe(game)
   })
 
-  it('builds once the port is open (after two boss wins)', () => {
+  it('builds once the port is open (its quest won)', () => {
     const game = richGame()
-    const open = { ...game, map: { ...game.map, bossWins: 2 } }
+    const open = { ...game, map: { ...game.map, openTowns: [...openTownIds(game.map), PORT_TOWN_ID] } }
     expect(applyAction(open, { type: 'buildPortBuilding', building: 'shipyard', player }).port.buildings.shipyard).toBeTruthy()
   })
 })

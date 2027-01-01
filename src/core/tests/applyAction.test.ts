@@ -4,6 +4,7 @@ import { createNewGame, type GameState } from '../gameState'
 import { LOCAL_PLAYER, type Action } from '../actions'
 import { QUEST_BOARD_SIZE } from '../../quests/questBoard'
 import { RECRUITS_PER_REFRESH } from '../../heroes/inn'
+import { lockedTownIds } from '../../map/townUnlocks'
 import { emptySupplies } from '../../map/resources'
 import { addMoney, moneyOf, toMoney } from '../../economy/money'
 
@@ -109,8 +110,9 @@ describe('what catches up when time passes', () => {
     expect(after.map.clock).toBe(START + 2 * HOUR)
     expect(after.mail.clock).toBe(START + 2 * HOUR)
     expect(after.recruits).toHaveLength(RECRUITS_PER_REFRESH)
-    // The usual quests, and one aid quest beside them (see quests/aid/aidBoard.ts).
-    expect(after.questOffers.filter((offer) => !offer.aid)).toHaveLength(QUEST_BOARD_SIZE)
+    // The usual quests (one more for each locked town past the board's size, see map/townUnlocks.ts),
+    // and one aid quest beside them (see quests/aid/aidBoard.ts).
+    expect(after.questOffers.filter((offer) => !offer.aid)).toHaveLength(Math.max(QUEST_BOARD_SIZE, lockedTownIds(after.map).length))
     expect(after.questOffers.filter((offer) => offer.aid)).toHaveLength(1)
   })
 

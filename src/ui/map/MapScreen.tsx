@@ -10,7 +10,7 @@
  * - The port town sits on the shore at the left. Clicking it opens the Port
  *   panel: its buildings, ships, trade trips and stockpile (see ui/port/).
  * - A locked town (see map/townUnlocks.ts) is greyed out with a padlock; clicking it
- *   says how to unlock it (win boss quests).
+ *   says how to unlock it (win the quest that names it).
  * - Convoys roll along the roads; clicking one shows what it carries and when it arrives.
  * - The kingdom's own copper and supplies are shown at the top. A quest
  *   takes all the supplies with it.
@@ -65,13 +65,13 @@ export const MapScreen = ({ game }: { game: Game }) => {
  */
 const PickedPanel = ({ game, pickedId }: { game: Game; pickedId: string | null }) => {
   const map = game.state.map
-  if (pickedId === PORT_PICK_ID) return isPortOpen(map) ? <PortPanel game={game} /> : <LockedTownPanel name="The port town" hint={lockedTownHint(map, PORT_TOWN_ID)} />
+  if (pickedId === PORT_PICK_ID) return isPortOpen(map) ? <PortPanel game={game} /> : <LockedTownPanel name="The port town" hint={lockedTownHint(game.state, PORT_TOWN_ID)} />
   const village = pickedId ? findVillage(map, pickedId) : undefined
-  if (village && !isVillageOpen(map, village.id)) return <LockedTownPanel name={village.name} hint={lockedTownHint(map, village.id)} />
+  if (village && !isVillageOpen(map, village.id)) return <LockedTownPanel name={village.name} hint={lockedTownHint(game.state, village.id)} />
   return village ? <VillagePanel game={game} village={village} /> : <p className="shop-detail">Click a village to build there or set its stockpile, or the port to build ships and trade.</p>
 }
 
-/** A locked town's panel: its name and how to unlock it, like "Locked. Win a boss quest to unlock it." */
+/** A locked town's panel: its name and how to unlock it, like "Locked. Win the quest 'The stolen bell of Ashmoor' on the Quest board to unlock it". */
 const LockedTownPanel = ({ name, hint }: { name: string; hint: string }) => {
   return (
     <div className="village-panel locked-town-panel" data-testid="locked-town-panel">

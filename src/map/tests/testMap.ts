@@ -5,6 +5,7 @@
 import { createNewGame, type GameState } from '../../core/gameState'
 import { VILLAGE_SPOTS } from '../../config/map'
 import { newVillage, type Village } from '../villages'
+import { PORT_TOWN_ID } from '../townUnlocks'
 
 /** A village called Ashford ("v1") with these buildings and any other changes. */
 export const testVillage = (buildings: Partial<Village['buildings']> = {}, changes: Partial<Village> = {}): Village => {
@@ -23,12 +24,13 @@ export const neverRaided = (village: Village): Village => {
 }
 
 /**
- * The game with every town open (every village and the port), as if enough boss quests
+ * The game with every town open (every village and the port), as if each town's quest
  * had been won (see map/townUnlocks.ts), for tests about towns rather than about unlocking them.
  */
 export const withEveryTownOpen = (state: GameState): GameState => {
-  // One win per village and one for the port is always enough.
-  return { ...state, map: { ...state.map, bossWins: VILLAGE_SPOTS.length + 1 } }
+  const openTowns = [...state.map.villages.map((village) => village.id), PORT_TOWN_ID]
+  // One win per village and one for the port.
+  return { ...state, map: { ...state.map, bossWins: VILLAGE_SPOTS.length + 1, openTowns } }
 }
 
 /** A new game at time 0 (seed 1, unless given) whose first village is replaced by this one, with every town open. */

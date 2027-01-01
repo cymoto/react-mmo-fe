@@ -12,6 +12,7 @@ import { emptySupplies, type Supplies } from './resources'
 import { addTroops } from './garrison/troopCounts'
 import { rollVillageNames } from './villageNames'
 import { newVillage, type Village } from './villages'
+import { townsOpenAtStart } from './townUnlocks'
 
 export interface WorldMap {
   /** The name the player gave the kingdom, or null until they've named it. */
@@ -29,8 +30,14 @@ export interface WorldMap {
   log: string[]
   /** Running counts of what happened on the map, so the away report can say what happened while away. */
   tally: MapTally
-  /** How many boss quests the player has won. Each one opens the next locked town (see townUnlocks.ts). */
+  /** How many boss quests the player has won (a win opens the town its quest named, see townUnlocks.ts). */
   bossWins: number
+  /**
+   * The towns open now: village ids, and "port" once the port town is open (see townUnlocks.ts).
+   * Optional because a game saved before it has none: the save reader fills it in from the
+   * boss wins (see core/saving/missingOpenTowns.ts), and townUnlocks.ts does the same if it's missing.
+   */
+  openTowns?: string[]
 }
 
 /** How many convoys arrived or were robbed, and how many village raids were beaten off or lost, since the map began. */
@@ -53,13 +60,14 @@ export const counted = (map: WorldMap, what: keyof MapTally): WorldMap => {
 
 /**
  * A new map with five freshly named villages (ids "v1" to "v5") and nothing built yet, and no
- * boss wins, so only the village nearest the castle is open (see townUnlocks.ts). Rolls the dice for the names.
+ * boss wins, so only the village nearest the castle is open (openTowns, see townUnlocks.ts). Rolls the dice for the names.
  */
 export const newWorldMap = (dice: SeededDice, now: number): WorldMap => {
   const names = rollVillageNames(dice, VILLAGE_SPOTS.length)
+  const villages = names.map((name, index) => newVillage(`v${index + 1}`, name))
   return {
     kingdomName: null,
-    villages: names.map((name, index) => newVillage(`v${index + 1}`, name)),
+    villages,
     convoys: [],
     supplies: emptySupplies(),
     clock: now,
@@ -67,6 +75,7 @@ export const newWorldMap = (dice: SeededDice, now: number): WorldMap => {
     log: [],
     tally: emptyTally(),
     bossWins: 0,
+    openTowns: townsOpenAtStart({ villages }),
   }
 }
 

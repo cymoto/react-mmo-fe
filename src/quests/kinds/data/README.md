@@ -4,7 +4,7 @@ The quest board (the **Quests** tab) offers three kinds of quest, and the **Expe
 
 | File | The quests |
 | --- | --- |
-| `bossQuests.json` | The usual quests: a few event stops, then a battle with a villain (a boss). The board always shows `boardSize` of them. |
+| `bossQuests.json` | The usual quests: a few event stops, then a battle with a villain (a boss). The board always shows `boardSize` of them, or more while more towns are locked: each locked town always has one usual quest naming it, which opens the town when won (see `src/map/townUnlocks.ts`). |
 | `campQuests.json` | While bandits camp on a village's road, a quest to clear them: a usual quest with its own name and a bigger reward. |
 | `aidQuests.json` | "[a kingdom] needs aid": carry food and medicine to a kingdom in need, by land, by sea or both. One at a time, no boss. |
 | `expeditions.json` | Expeditions (the **Expeditions** tab): a trip for one resource, a few event stops with sites to raid, and a haul event at the end. One card for each resource. |
@@ -32,7 +32,7 @@ Every file starts with a `"$schema"` line, so VS Code (or a JetBrains editor) kn
 
 | Field | What it does |
 | --- | --- |
-| `boardSize` | How many usual quests the board shows at once. |
+| `boardSize` | How many usual quests the board shows at once. While more towns are locked than this, the board shows one usual quest per locked town instead (a new game: 5). Which town a quest opens is picked by the board, not set here. |
 | `stops` | `min` and `max`: a quest has between this many stops. The last stop is the battle with the villain; the others are events. |
 | `rewardPerStop` | What each stop is worth when the party comes home: `copper` (1,000 copper is 10 bronze), and `experience` for each party member. |
 | `challengeRating` | How tough the enemies are on a quest that doesn't say (1 is the usual; see `src/config/challengeRating.ts`). |

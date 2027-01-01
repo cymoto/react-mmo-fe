@@ -11,14 +11,18 @@ import { QUEST_BOARD_SIZE } from '../../quests/questBoard'
 import { choiceOddsAt } from '../../quests/questRun'
 import { makeTestAdventurer } from '../../heroes/tests/testAdventurer'
 import { addMoney } from '../../economy/money'
+import { withEveryTownOpen } from '../../map/tests/testMap'
+import { lockedTownIds } from '../../map/townUnlocks'
 
 const START = 1_766_282_400_000
 
-const hiredGame = (seed: number): GameState => {
+/** A new game with three strong heroes hired, ticked once (with every town open if asked). */
+const hiredGame = (seed: number, everyTownOpen = false): GameState => {
   // Strong enough to win the battle at the end of a quest.
   const stats = { strength: 9, intelligence: 1, agility: 4, wisdom: 2, faith: 1, toughness: 9 }
   const party = ['a1', 'a2', 'a3'].map((id, i) => makeTestAdventurer({ id, name: ['Mira', 'Bram', 'Tess'][i], stats }))
-  const game = { ...createNewGame(START, seed), adventurers: party }
+  const newGame = { ...createNewGame(START, seed), adventurers: party }
+  const game = everyTownOpen ? withEveryTownOpen(newGame) : newGame
   return applyAction(game, { type: 'tick', now: START, player: LOCAL_PLAYER })
 }
 
@@ -27,13 +31,21 @@ describe('the quest board on tick', () => {
   const usualOffers = (state: GameState) => state.questOffers.filter((offer) => !offer.aid)
 
   it('fills the board on the first tick (with one aid quest too), and refills it after a quest is taken', () => {
-    const game = hiredGame(1)
+    // Every town open, so the board holds just its usual number (no extra quests for locked towns).
+    const game = hiredGame(1, true)
     expect(usualOffers(game)).toHaveLength(QUEST_BOARD_SIZE)
     expect(game.questOffers.filter((offer) => offer.aid)).toHaveLength(1)
     const started = applyAction(game, { type: 'startQuest', offer: 'q1', party: ['a1'], player: LOCAL_PLAYER })
     expect(usualOffers(started)).toHaveLength(QUEST_BOARD_SIZE - 1)
     const refilled = applyAction(started, { type: 'tick', now: START + 1000, player: LOCAL_PLAYER })
     expect(usualOffers(refilled).map((o) => o.id)).toEqual(['q2', 'q3', 'q4'])
+  })
+
+  it('has a quest for each locked town on a new game’s first tick (see map/townUnlocks.ts)', () => {
+    const game = hiredGame(1)
+    const locked = lockedTownIds(game.map)
+    expect(usualOffers(game)).toHaveLength(Math.max(QUEST_BOARD_SIZE, locked.length))
+    expect(usualOffers(game).map((offer) => offer.unlocks)).toEqual(locked)
   })
 })
 
