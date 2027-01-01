@@ -74,6 +74,8 @@ export const SPELL_CONFIG = {
   },
 } satisfies Record<string, SpellInfo>
 
+/** An area spell (Fireball) hits the square this many tiles across, centred where it's aimed: 3 is a 3 x 3 square. */
+export const AREA_SPELL_SIZE = 3
 /** An Ice Wall is this many tiles long, across the way from the caster. */
 export const ICE_WALL_LENGTH = 3
 /** An Ice Wall melts after this many enemy turns (at the start of your turn after the last one). */

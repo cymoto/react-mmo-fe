@@ -107,7 +107,15 @@ export const resolveAttack = (attacker: BattleUnit, target: BattleUnit, dice: Se
     return { dodged: true, damage: 0 }
   }
   const damage = rollDamage(attackDamage(attacker, target), attacker, dice)
-  return { dodged: false, damage: halved ? Math.ceil(damage / 2) : damage }
+  return { dodged: false, damage: shieldHalved(damage, halved) }
+}
+
+/**
+ * A hit's damage while the party is shielded (a quest event can give the party a shield for the first
+ * enemy turn): half, rounded up, so a shielded hit still does at least 1. Unshielded, it's unchanged.
+ */
+export const shieldHalved = (damage: number, halved: boolean): number => {
+  return halved ? Math.ceil(damage / 2) : damage
 }
 
 /** Every hit does at least 1. */

@@ -45,3 +45,13 @@ export const makeTestUnit = (overrides: Partial<BattleUnit> = {}): BattleUnit =>
     ...overrides,
   }
 }
+
+/** A test hero on the party's side, named after its id, standing at x, y. `more` changes anything else. */
+export const makeHeroAt = (id: string, x: number, y: number, more: Partial<BattleUnit> = {}): BattleUnit => {
+  return makeTestUnit({ id, name: id, tile: { x, y }, ...more })
+}
+
+/** A test enemy, named after its id, standing at x, y. `more` changes anything else. */
+export const makeEnemyAt = (id: string, x: number, y: number, more: Partial<BattleUnit> = {}): BattleUnit => {
+  return makeTestUnit({ id, name: id, side: 'enemy', tile: { x, y }, ...more })
+}

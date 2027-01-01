@@ -4,19 +4,15 @@
  *
  * Pure like every rule here: the same dice always give the same fleet.
  */
-import { PIRATE_FLEET_MAX_SHIPS, PIRATE_SHIP_KINDS, SHIP_KINDS, type ShipKind, type ShipKindInfo } from '../../config/port'
+import { PIRATE_FLEET_MAX_SHIPS, PIRATE_SHIP_KINDS, type ShipKind } from '../../config/port'
 import type { SeededDice } from '../../core/random'
 import type { FleetShip } from './fleetBattles'
 import { PIRATE_SHIP_NAMES, shipName } from '../shipNames'
-
-/** A kind's numbers, typed so the optional ones (fleetPoints, pirateCrew...) can be read on any kind. */
-const infoOf = (kind: ShipKind): ShipKindInfo => {
-  return SHIP_KINDS[kind]
-}
+import { shipKindInfo } from '../shipKinds'
 
 /** How much of a challenge rating one pirate ship of this kind uses up. */
 const fleetPointsOf = (kind: ShipKind): number => {
-  return infoOf(kind).fleetPoints ?? 1
+  return shipKindInfo(kind).fleetPoints ?? 1
 }
 
 /**
@@ -39,7 +35,7 @@ export const pirateFleetFor = (challengeRating: number, dice: SeededDice): Fleet
 
 /** The fleet's nth pirate ship (counting from 0), with its kind's pirate crew and riflemen. */
 const pirateShip = (kind: ShipKind, index: number): FleetShip => {
-  const info = infoOf(kind)
+  const info = shipKindInfo(kind)
   return { id: `pirate-${index + 1}`, kind, crew: info.pirateCrew ?? info.maxCrew, riflemen: info.pirateRiflemen ?? info.maxRiflemen, name: shipName(PIRATE_SHIP_NAMES, index) }
 }
 

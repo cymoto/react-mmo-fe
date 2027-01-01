@@ -35,7 +35,7 @@
 import { blockDamage } from '../statusEffects/barrier'
 import type { SeededDice } from '../../core/random'
 import { addLog, findUnit, livingFighters, replaceUnit, withResult, type Battle } from '../battleState'
-import { attackDamage, rollDamage } from '../attacks/combat'
+import { attackDamage, rollDamage, shieldHalved } from '../attacks/combat'
 import { distance } from '../grid'
 import { withDamageTaken, withHealing } from '../hitPoints'
 import { faeTrickSaves, lineForHit, slipAwayLine } from '../../uniqueHeroes/combat/talents/faeStatuses'
@@ -123,7 +123,7 @@ export const blast = (battle: Battle, unitId: string, dice: SeededDice, halved: 
 /** One unit's share of a blast: the blaster's hit, rolled, halved for the party while shielded, then less any Barrier. */
 const blastDamage = (blaster: BattleUnit, unit: BattleUnit, dice: SeededDice, halved: boolean): number => {
   const rolled = rollDamage(attackDamage(blaster, unit), blaster, dice)
-  return blockDamage(unit, halved && unit.side === 'party' ? Math.ceil(rolled / 2) : rolled)
+  return blockDamage(unit, shieldHalved(rolled, halved && unit.side === 'party'))
 }
 
 /** Regenerate: at the start of its turn the unit heals a little, up to its most HP. */

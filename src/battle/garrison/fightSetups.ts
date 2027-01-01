@@ -123,12 +123,15 @@ export const createDefenseBattle = (setup: FightSetup): Battle => {
 /** The row halfway between the gate's top and bottom tiles (3.5 for a gate on rows 3 and 4). */
 const GATE_MIDDLE_ROW = (GATE_ROWS[0] + GATE_ROWS[GATE_ROWS.length - 1]) / 2
 
+/** What being one column off a troop's own column costs in defenseSpotScore: more than any row can, so the column always comes first. */
+const COLUMN_OFF_COST = 10
+
 /**
  * How good a tile inside the wall is for a kind of troop (lower is better): its own
- * column first (each column off costs 10, more than any row can), then near the gate's middle.
+ * column first (each column off costs COLUMN_OFF_COST), then near the gate's middle.
  */
 const defenseSpotScore = (kind: TroopKind, tile: Tile): number => {
-  return Math.abs(tile.x - DEFENSE_COLUMN[kind]) * 10 + Math.abs(tile.y - GATE_MIDDLE_ROW)
+  return Math.abs(tile.x - DEFENSE_COLUMN[kind]) * COLUMN_OFF_COST + Math.abs(tile.y - GATE_MIDDLE_ROW)
 }
 
 // ---------------------------------------------------------------------------

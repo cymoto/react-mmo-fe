@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SeededDice } from '../../../core/random'
-import { damageRange, damageSpread, dodgeChance, magicDamage, physicalDamage, poweredAmount, resolveAttack, rollDamage } from '../combat'
+import { damageRange, damageSpread, dodgeChance, magicDamage, physicalDamage, poweredAmount, resolveAttack, rollDamage, shieldHalved } from '../combat'
 import { FOREST_DODGE } from '../../../config/terrain'
 import { hitForecast } from '../forecast'
 import { isBlocked } from '../../grid'
@@ -154,5 +154,16 @@ describe('poweredAmount', () => {
     [8, 1, 8],
   ])('%i damage at %f power is %i', (amount, power, result) => {
     expect(poweredAmount(amount, power)).toBe(result)
+  })
+})
+
+describe('shieldHalved', () => {
+  it.each([
+    { damage: 7, halved: true, expected: 4 },
+    { damage: 6, halved: true, expected: 3 },
+    { damage: 1, halved: true, expected: 1 },
+    { damage: 7, halved: false, expected: 7 },
+  ])('$damage damage with shield $halved is $expected (halves round up)', ({ damage, halved, expected }) => {
+    expect(shieldHalved(damage, halved)).toBe(expected)
   })
 })

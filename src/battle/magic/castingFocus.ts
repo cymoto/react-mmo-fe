@@ -16,6 +16,7 @@ import { UNFOCUSED_POWER_SHARE } from '../../config/castingFocus'
 import { WEAPONS } from '../../config/weapons'
 import type { BattleUnit } from '../units'
 import type { SpellSchool } from './spells'
+import { percentText } from '../descriptions/words'
 
 /** Every kind of magic, for working out which ones a weapon doesn't power. */
 const SCHOOLS: SpellSchool[] = ['spell', 'miracle']
@@ -42,7 +43,7 @@ export const weakSchoolsFor = (focus: SpellSchool | null): SpellSchool[] => {
 
 /** The share as a percent for screens, like "25%". */
 export const unfocusedPercent = (): string => {
-  return `${Math.round(UNFOCUSED_POWER_SHARE * 100)}%`
+  return percentText(UNFOCUSED_POWER_SHARE)
 }
 
 /** The name of the weapon that powers this kind of magic, with "a" or "an": "an Oak staff", "a Holy mace". */

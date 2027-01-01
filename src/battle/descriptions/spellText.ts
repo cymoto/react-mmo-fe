@@ -6,6 +6,7 @@ import { BARRIER_BLOCK, BARRIER_TURNS, DETERMINATION_TURNS, HASTE_MOVE, HASTE_TU
 import { ICE_WALL_LENGTH, ICE_WALL_TURNS } from '../../config/spells'
 import { scalesWithPower, SPELLS, type SpellId } from '../magic/spells'
 import { focusWeaponName, unfocusedPercent } from '../magic/castingFocus'
+import { percentText } from './words'
 
 /** What the spell hits or does, in a few words, like "Hits one enemy up to 3 away". */
 export const describeReach = (spell: SpellId): string => {
@@ -13,7 +14,7 @@ export const describeReach = (spell: SpellId): string => {
   if (targets === 'area') return `Hits every enemy in a 3 x 3 area up to ${range} away`
   if (targets === 'line') return `Shoots ${range} tiles in a straight line and hits the first one in the way`
   if (targets === 'wall') return `Raises a wall of ice ${ICE_WALL_LENGTH} tiles long up to ${range} away. It blocks walking and shots, and melts after ${ICE_WALL_TURNS} enemy turns`
-  if (targets === 'fallen') return `Brings back a fallen ally next to you with ${Math.round(REVIVE_HP_SHARE * 100)}% of their HP`
+  if (targets === 'fallen') return `Brings back a fallen ally next to you with ${percentText(REVIVE_HP_SHARE)} of their HP`
   if (effect === 'haste') return `Lets someone up to ${range} away walk ${HASTE_MOVE} tiles farther for ${HASTE_TURNS} turns`
   if (effect === 'determination') return `Steadies someone up to ${range} away for ${DETERMINATION_TURNS} turns: their melee strike and their aim are easier`
   if (effect === 'barrier') return `Shields someone up to ${range} away: they take ${BARRIER_BLOCK} less damage from each hit for ${BARRIER_TURNS} turns`

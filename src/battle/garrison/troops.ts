@@ -25,7 +25,7 @@ import { isTroopKind, type TroopKind } from '../../config/troops'
 import { TROOP_HP_LEVEL, TROOP_LEVEL_BONUS, TROOP_LOADOUTS } from '../../config/troopStats'
 import type { Tile } from '../grid'
 import { unitFromAdventurer } from '../party/adventurerUnit'
-import type { BattleUnit } from '../units'
+import { idNumber, type BattleUnit } from '../units'
 
 /** The start of every troop's id. */
 const TROOP_ID_PREFIX = 'troop-'
@@ -65,7 +65,7 @@ export const troopAsAdventurer = (kind: TroopKind, id: string): Adventurer => {
   const loadout = TROOP_LOADOUTS[kind]
   return {
     id,
-    name: `${loadout.name} ${troopNumberOf(id)}`.trim(),
+    name: `${loadout.name} ${idNumber(id)}`.trim(),
     level: TROOP_HP_LEVEL,
     experience: 0,
     skillPoints: 0,
@@ -90,11 +90,6 @@ export const troopAsAdventurer = (kind: TroopKind, id: string): Adventurer => {
 export const troopGearArmor = (kind: TroopKind): GearId | null => {
   const { armor } = TROOP_LOADOUTS[kind]
   return isTroopOutfit(armor) ? null : armor
-}
-
-/** The number at the end of a troop id ("troop-guard-2" -> "2"), or "" for any other id. */
-const troopNumberOf = (id: string): string => {
-  return /-(\d+)$/.exec(id)?.[1] ?? ''
 }
 
 /** How many garrison levels above 1 count: level 3 gives 2, anything at or below 1 gives 0. */

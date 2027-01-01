@@ -17,7 +17,7 @@ import { distance } from '../../grid'
 import { bossUnit } from '../../enemies/enemyUnits'
 import { FLAME_ACTION, flameTargets, isWarMachine, warMachineVolley } from '../warMachine'
 import { makeTestBattle } from '../../tests/testBattle'
-import { makeTestUnit } from '../../tests/testUnit'
+import { makeHeroAt, makeTestUnit } from '../../tests/testUnit'
 
 const ENGINE: EnemyAbility = { kind: 'warMachine', shots: 2 }
 
@@ -30,13 +30,12 @@ const machineAt = (x: number, y: number) =>
   makeTestUnit({ id: 'boss', name: 'Dr Warmachine', side: 'enemy', kind: 'dr_warmachine', tile: { x, y }, attack: 6, spellPower: 4, attackRange: 6, resistance: 10, hp: 40, maxHp: 40, ability: ENGINE })
 
 /** A hero with 20 HP, defense 1 and resistance 1. */
-const hero = (id: string, x: number, y: number, more = {}) => makeTestUnit({ id, name: id, tile: { x, y }, ...more })
 
 const dice = () => new SeededDice(3)
 
 describe('the war machine’s gun', () => {
   it('shoots twice at the same hero: two hits, each its own fight scene', () => {
-    const battle = makeTestBattle([machineAt(6, 2), hero('a1', 1, 2)])
+    const battle = makeTestBattle([machineAt(6, 2), makeHeroAt('a1', 1, 2)])
     const after = warMachineVolley(battle, 'boss', 'a1', dice(), false)
     // Each shot: 3 + 6 attack - 1 defense = 8.
     expect(findUnit(after, 'a1')!.hp).toBe(20 - 8 - 8)
@@ -44,7 +43,7 @@ describe('the war machine’s gun', () => {
   })
 
   it('turns the second shot on the nearest hero it can reach once the first one falls', () => {
-    const battle = makeTestBattle([machineAt(6, 2), hero('a1', 1, 2, { hp: 5 }), hero('far', 2, 0), hero('near', 3, 4)])
+    const battle = makeTestBattle([machineAt(6, 2), makeHeroAt('a1', 1, 2, { hp: 5 }), makeHeroAt('far', 2, 0), makeHeroAt('near', 3, 4)])
     const after = warMachineVolley(battle, 'boss', 'a1', dice(), false)
     expect(findUnit(after, 'a1')!.hp).toBe(0)
     expect(findUnit(after, 'near')!.hp).toBe(20 - 8)
@@ -52,23 +51,23 @@ describe('the war machine’s gun', () => {
   })
 
   it('stops shooting once the battle is over', () => {
-    const battle = makeTestBattle([machineAt(6, 2), hero('a1', 1, 2, { hp: 5 })])
+    const battle = makeTestBattle([machineAt(6, 2), makeHeroAt('a1', 1, 2, { hp: 5 })])
     const after = warMachineVolley(battle, 'boss', 'a1', dice(), false)
     expect(after.result).toBe('lost')
     expect(after.scenes).toHaveLength(1)
   })
 
   it('halves the damage while the party is shielded', () => {
-    const battle = makeTestBattle([machineAt(6, 2), hero('a1', 1, 2)])
+    const battle = makeTestBattle([machineAt(6, 2), makeHeroAt('a1', 1, 2)])
     expect(findUnit(warMachineVolley(battle, 'boss', 'a1', dice(), true), 'a1')!.hp).toBe(20 - 4 - 4)
   })
 })
 
 describe('the war machine’s flamethrower', () => {
   it('hits every hero next to it instead of shooting, and no one further away', () => {
-    const left = hero('left', 5, 2)
-    const below = hero('below', 6, 3)
-    const away = hero('away', 1, 2)
+    const left = makeHeroAt('left', 5, 2)
+    const below = makeHeroAt('below', 6, 3)
+    const away = makeHeroAt('away', 1, 2)
     const ally = makeTestUnit({ id: 'e1', side: 'enemy', tile: { x: 6, y: 1 } })
     const battle = makeTestBattle([machineAt(6, 2), left, below, away, ally])
     expect(flameTargets(battle, findUnit(battle, 'boss')!).map((unit) => unit.id)).toEqual(['left', 'below'])
@@ -82,12 +81,12 @@ describe('the war machine’s flamethrower', () => {
   })
 
   it('can’t be dodged, however quick the hero is (it’s fire, not a bullet)', () => {
-    const battle = makeTestBattle([machineAt(6, 2), hero('quick', 5, 2, { agility: 20 })])
+    const battle = makeTestBattle([machineAt(6, 2), makeHeroAt('quick', 5, 2, { agility: 20 })])
     expect(findUnit(warMachineVolley(battle, 'boss', 'quick', dice(), false), 'quick')!.hp).toBe(20 - 12)
   })
 
   it('goes back to the gun for its second attack once nobody is left next to it', () => {
-    const battle = makeTestBattle([machineAt(6, 2), hero('close', 5, 2, { hp: 3 }), hero('a2', 1, 2)])
+    const battle = makeTestBattle([machineAt(6, 2), makeHeroAt('close', 5, 2, { hp: 3 }), makeHeroAt('a2', 1, 2)])
     const after = warMachineVolley(battle, 'boss', 'close', dice(), false)
     expect(findUnit(after, 'close')!.hp).toBe(0)
     expect(findUnit(after, 'a2')!.hp).toBe(20 - 8)
@@ -116,7 +115,7 @@ describe('Dr Warmachine on the enemy turn', () => {
   })
 
   it('charges the nearest hero and fires twice', () => {
-    const battle = makeTestBattle([hero('a1', 1, 2, { hp: 60, maxHp: 60 }), hero('a2', 0, 5, { hp: 60, maxHp: 60 }), machine()])
+    const battle = makeTestBattle([makeHeroAt('a1', 1, 2, { hp: 60, maxHp: 60 }), makeHeroAt('a2', 0, 5, { hp: 60, maxHp: 60 }), machine()])
     const after = runEnemyPhase(battle, dice())
     const boss = findUnit(after, 'boss')!
     expect(distance(boss.tile, { x: 1, y: 2 })).toBeLessThan(distance({ x: 7, y: 2 }, { x: 1, y: 2 }))
@@ -143,20 +142,20 @@ describe('Dr Warmachine’s fight-card effects', () => {
 describe('war machine edge cases', () => {
   it('isWarMachine is only true for the war machine ability', () => {
     expect(isWarMachine(machineAt(6, 2))).toBe(true)
-    expect(isWarMachine(hero('a1', 0, 0))).toBe(false)
-    expect(isWarMachine(hero('a1', 0, 0, { ability: { kind: 'poison' } }))).toBe(false)
+    expect(isWarMachine(makeHeroAt('a1', 0, 0))).toBe(false)
+    expect(isWarMachine(makeHeroAt('a1', 0, 0, { ability: { kind: 'poison' } }))).toBe(false)
   })
 
   it('the flamethrower never burns a fallen hero, a cart, or someone a diagonal step away', () => {
-    const fallen = hero('fallen', 5, 2, { hp: 0 })
-    const cart = hero('cart', 7, 2, { structure: 'cart' })
-    const diagonal = hero('diag', 5, 1)
+    const fallen = makeHeroAt('fallen', 5, 2, { hp: 0 })
+    const cart = makeHeroAt('cart', 7, 2, { structure: 'cart' })
+    const diagonal = makeHeroAt('diag', 5, 1)
     const battle = makeTestBattle([machineAt(6, 2), fallen, cart, diagonal])
     expect(flameTargets(battle, findUnit(battle, 'boss')!)).toEqual([])
   })
 
   it('with no planned target it fires at the nearest hero in reach', () => {
-    const battle = makeTestBattle([machineAt(6, 2), hero('far', 1, 2), hero('near', 3, 2)])
+    const battle = makeTestBattle([machineAt(6, 2), makeHeroAt('far', 1, 2), makeHeroAt('near', 3, 2)])
     const after = warMachineVolley(battle, 'boss', null, dice(), false)
     expect(findUnit(after, 'near')!.hp).toBe(20 - 8 - 8)
     expect(findUnit(after, 'far')!.hp).toBe(20)
@@ -164,13 +163,13 @@ describe('war machine edge cases', () => {
 
   it('does nothing when nobody is in reach of its gun', () => {
     const shortGun = { ...machineAt(7, 5), attackRange: 2 }
-    const battle = makeTestBattle([shortGun, hero('a1', 0, 0)])
+    const battle = makeTestBattle([shortGun, makeHeroAt('a1', 0, 0)])
     expect(warMachineVolley(battle, 'boss', 'a1', dice(), false)).toBe(battle)
   })
 
   it('makes as many attacks as its ability says', () => {
     const triple = { ...machineAt(6, 2), ability: { kind: 'warMachine' as const, shots: 3 } }
-    const battle = makeTestBattle([triple, hero('a1', 1, 2, { hp: 60, maxHp: 60 })])
+    const battle = makeTestBattle([triple, makeHeroAt('a1', 1, 2, { hp: 60, maxHp: 60 })])
     expect(warMachineVolley(battle, 'boss', 'a1', dice(), false).scenes).toHaveLength(3)
   })
 })

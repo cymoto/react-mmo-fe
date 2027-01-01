@@ -21,7 +21,7 @@ import { blockDamage } from '../statusEffects/barrier'
 import type { SeededDice } from '../../core/random'
 import { withFallen } from './abilities'
 import { addLog, findUnit, livingFighters, replaceUnit, type Battle } from '../battleState'
-import { magicDamage, rollDamage } from '../attacks/combat'
+import { magicDamage, rollDamage, shieldHalved } from '../attacks/combat'
 import { isInside, tileKey, type BattleMap, type Tile } from '../grid'
 import { withDamageTaken } from '../hitPoints'
 import { lineForHit } from '../../uniqueHeroes/combat/talents/faeStatuses'
@@ -93,5 +93,5 @@ const burnHero = (battle: Battle, dragon: BattleUnit, meant: BattleUnit, dice: S
 /** One hero's share of the fire: the dragon's magic hit, rolled, halved while shielded, then less any Barrier. */
 const fireDamage = (dragon: BattleUnit, hero: BattleUnit, dice: SeededDice, halved: boolean): number => {
   const rolled = rollDamage(magicDamage(dragon, hero), dragon, dice)
-  return blockDamage(hero, halved ? Math.ceil(rolled / 2) : rolled)
+  return blockDamage(hero, shieldHalved(rolled, halved))
 }

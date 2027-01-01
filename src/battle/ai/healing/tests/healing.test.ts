@@ -3,7 +3,8 @@ import { makeTestBattle } from '../../../tests/testBattle'
 import { distance } from '../../../grid'
 import { SPELLS } from '../../../magic/spells'
 import type { BattleUnit } from '../../../units'
-import { HEAL_BELOW, isBadlyHurt, planHeal } from '../healing'
+import { isBadlyHurt, planHeal } from '../healing'
+import { HEAL_BELOW } from '../../../../config/ai'
 import { makeEnemy, makePlayer, testMap } from '../../tests/testAi'
 
 /** An enemy priest who knows Heal and has the divinity to cast it. */

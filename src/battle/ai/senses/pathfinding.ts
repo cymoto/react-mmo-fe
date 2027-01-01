@@ -22,11 +22,10 @@
  */
 import { unitAt, type Battle } from '../../battleState'
 import { canFly } from '../../board/flying'
-import { neighbors, tileKey, type Tile } from '../../grid'
+import { everyTile, neighbors, tileKey, type Tile } from '../../grid'
 import { terrainBlocker } from '../../board/paths'
 import { blocksWalkingFor } from '../../board/structures'
 import type { BattleUnit } from '../../units'
-import { everyTile } from './steps'
 import { canHitFrom, isFreeFor } from './reach'
 
 /**

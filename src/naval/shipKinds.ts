@@ -13,7 +13,7 @@
  * - it needs no crew to fire, and has no riflemen (so nobody shoots at or boards it).
  */
 import { CANNON_RANGE, CANNON_SPREAD, DEFAULT_SHIP_KIND } from '../config/naval'
-import { SHIP_KINDS, WALL_CANNON_HP, WALL_CANNON_RANGE, type ShipKind } from '../config/port'
+import { SHIP_KINDS, WALL_CANNON_HP, WALL_CANNON_RANGE, type ShipKind, type ShipKindInfo } from '../config/port'
 import type { NavalSide } from './ships'
 
 /** Every kind of unit on the sea: a kind of ship, or a gun on the beach wall. */
@@ -47,6 +47,14 @@ export const splitCannons = (cannons: number): { port: number; starboard: number
   return { port, starboard: cannons - port }
 }
 
+/**
+ * A ship kind's numbers from config/port.ts (cannons, hull, move...), typed so the optional
+ * ones (fleetPoints, pirateCrew...) can be read on any kind.
+ */
+export const shipKindInfo = (kind: ShipKind): ShipKindInfo => {
+  return SHIP_KINDS[kind]
+}
+
 /** The numbers for a kind of unit. */
 export const unitStats = (kind: NavalUnitKind): UnitStats => {
   return kind === 'wall-cannon' ? wallCannonStats() : shipStats(kind)
@@ -54,7 +62,7 @@ export const unitStats = (kind: NavalUnitKind): UnitStats => {
 
 /** A ship kind's numbers, from config/port.ts. */
 const shipStats = (kind: ShipKind): UnitStats => {
-  const info = SHIP_KINDS[kind]
+  const info = shipKindInfo(kind)
   const { port, starboard } = splitCannons(info.cannons)
   return { hull: info.hull, move: info.move, portCannons: port, starboardCannons: starboard, cannonRange: CANNON_RANGE, cannonSpread: CANNON_SPREAD, needsCrew: true }
 }

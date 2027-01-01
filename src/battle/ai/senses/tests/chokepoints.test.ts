@@ -31,35 +31,16 @@ describe('findChokepoints', () => {
   const hero = { x: 0, y: 2 }
   const ally = { x: 6, y: 2 }
 
-  it('finds the single gap in a line of mountains', () => {
-    expect(chokepointTiles(testMap(mountainLine([2])), [hero], [ally])).toEqual([{ x: 3, y: 2 }])
-  })
-
-  it('finds a gap made by lakes the same way', () => {
-    const lakes = mountainLine([4])
-    expect(chokepointTiles(testMap([], lakes), [hero], [ally])).toEqual([{ x: 3, y: 4 }])
-  })
-
-  it('finds nothing on an open map: there is always another way around', () => {
-    expect(chokepointTiles(testMap([]), [hero], [ally])).toEqual([])
-  })
-
-  it('finds nothing when the mountains have no gap at all (nobody can get through)', () => {
-    expect(chokepointTiles(testMap(mountainLine([])), [hero], [ally])).toEqual([])
-  })
-
-  it('does not count a gap two tiles wide (a first guess: only one-tile gaps are held)', () => {
-    expect(chokepointTiles(testMap(mountainLine([2, 3])), [hero], [ally])).toEqual([])
-  })
-
-  it('does not count a gap the adventurer is already past', () => {
-    const pastTheGap = { x: 5, y: 4 }
-    expect(chokepointTiles(testMap(mountainLine([2])), [pastTheGap], [ally])).toEqual([])
-  })
-
-  it('does not count the tile an adventurer or the ally stands on', () => {
-    const inTheGap = { x: 3, y: 2 }
-    expect(chokepointTiles(testMap(mountainLine([2])), [inTheGap], [ally])).toEqual([])
+  it.each([
+    { name: 'finds the single gap in a line of mountains', map: testMap(mountainLine([2])), heroes: [hero], expected: [{ x: 3, y: 2 }] },
+    { name: 'finds a gap made by lakes the same way', map: testMap([], mountainLine([4])), heroes: [hero], expected: [{ x: 3, y: 4 }] },
+    { name: 'finds nothing on an open map: there is always another way around', map: testMap([]), heroes: [hero], expected: [] },
+    { name: 'finds nothing when the mountains have no gap at all (nobody can get through)', map: testMap(mountainLine([])), heroes: [hero], expected: [] },
+    { name: 'does not count a gap two tiles wide (a first guess: only one-tile gaps are held)', map: testMap(mountainLine([2, 3])), heroes: [hero], expected: [] },
+    { name: 'does not count a gap the adventurer is already past', map: testMap(mountainLine([2])), heroes: [{ x: 5, y: 4 }], expected: [] },
+    { name: 'does not count the tile an adventurer or the ally stands on', map: testMap(mountainLine([2])), heroes: [{ x: 3, y: 2 }], expected: [] },
+  ])('$name', ({ map, heroes, expected }) => {
+    expect(chokepointTiles(map, heroes, [ally])).toEqual(expected)
   })
 
   describe('with two gaps (rows 1 and 4)', () => {
@@ -97,28 +78,18 @@ describe('chokepointToHold', () => {
     expect(chokepointToHold(battle, guard)).toEqual({ x: 3, y: 2 })
   })
 
-  it('is null on an open map', () => {
-    expect(chokepointToHold(battleOn([]), guard)).toBeNull()
-  })
-
-  it('is null when there is nobody to protect', () => {
-    const battle = battleOn(mountainLine([2]), [hero, guard])
-    expect(chokepointToHold(battle, guard)).toBeNull()
+  it.each([
+    { name: 'on an open map', battle: () => battleOn([]) },
+    { name: 'when there is nobody to protect', battle: () => battleOn(mountainLine([2]), [hero, guard]) },
+    { name: 'when the only ally is a plain melee one (it is not protected)', battle: () => battleOn(mountainLine([2]), [hero, makeEnemy('e1', 6, 2, ['brute']), guard]) },
+    { name: 'when Ice Wall has closed the only gap (nobody can come through)', battle: () => raiseIce(battleOn(mountainLine([2])), [{ x: 3, y: 2 }]) },
+  ])('is null $name', ({ battle }) => {
+    expect(chokepointToHold(battle(), guard)).toBeNull()
   })
 
   it('protects ranged allies even without the vulnerable tag', () => {
     const troll = makeEnemy('e1', 6, 2, ['skirmisher'], { attackRange: 3 })
     expect(chokepointToHold(battleOn(mountainLine([2]), [hero, troll, guard]), guard)).toEqual({ x: 3, y: 2 })
-  })
-
-  it('does not protect a plain melee ally', () => {
-    const brute = makeEnemy('e1', 6, 2, ['brute'])
-    expect(chokepointToHold(battleOn(mountainLine([2]), [hero, brute, guard]), guard)).toBeNull()
-  })
-
-  it('is null when Ice Wall has closed the only gap (nobody can come through)', () => {
-    const iced = raiseIce(battleOn(mountainLine([2])), [{ x: 3, y: 2 }])
-    expect(chokepointToHold(iced, guard)).toBeNull()
   })
 
   it('moves to the other gap when Ice Wall closes one of two', () => {

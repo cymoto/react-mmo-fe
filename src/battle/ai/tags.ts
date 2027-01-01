@@ -13,6 +13,9 @@
  * multiplayer later, every party unit belongs to some player.
  */
 
+// The sentry's wake-up distance lives in the config (src/config/ai.ts), so its description says the real number.
+import { SENTRY_WAKE_STEPS } from '../../config/ai'
+
 export const AI_TAGS = [
   'brute',
   'assassin',
@@ -39,7 +42,7 @@ export const TAG_DESCRIPTIONS: Record<AiTag, string> = {
   vulnerable: 'Frail and important. Guardians on its side protect it.',
   skirmisher: 'Backs away to the edge of its range when an adventurer gets right next to it, so melee fighters struggle to pin it down.',
   coward: 'Runs away once it is down to a third of its HP.',
-  sentry: 'Waits in place until an adventurer comes within 3 steps or it gets hurt. After that it fights.',
+  sentry: `Waits in place until an adventurer comes within ${SENTRY_WAKE_STEPS} steps or it gets hurt. After that it fights.`,
   hunter: 'Rides down the adventurer who is easiest to kill: the least HP left and the least Toughness and armor.',
   charger: 'Always charges right up to the nearest adventurer, even with a gun that could shoot from far away.',
   crowd_hunter: 'Goes after the adventurer standing with the most others around them, to catch the biggest group.',

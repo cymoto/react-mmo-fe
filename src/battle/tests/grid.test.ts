@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { distance, everyTile, hasLineOfSight, isBlocked, isInside, isRampart, isWall, neighbors, sameTile, tileKey, type BattleMap } from '../grid'
+import { distance, everyTile, squareAround, hasLineOfSight, isBlocked, isInside, isRampart, isWall, neighbors, sameTile, tileKey, type BattleMap } from '../grid'
 
 const map = { cols: 8, rows: 6, walls: [{ x: 3, y: 1 }], lakes: [], forests: [] }
 
@@ -72,5 +72,23 @@ describe('everyTile', () => {
 
   it('includes mountains and lakes too (it is every tile, not every open one)', () => {
     expect(everyTile(map)).toHaveLength(map.cols * map.rows)
+  })
+})
+
+describe('squareAround', () => {
+  it('is the size x size square centred on a tile, row by row', () => {
+    expect(squareAround(map, { x: 2, y: 2 }, 3)).toEqual([
+      { x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 },
+      { x: 1, y: 2 }, { x: 2, y: 2 }, { x: 3, y: 2 },
+      { x: 1, y: 3 }, { x: 2, y: 3 }, { x: 3, y: 3 },
+    ])
+  })
+
+  it('leaves out the parts off the map', () => {
+    expect(squareAround(map, { x: 0, y: 0 }, 3)).toEqual([{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 1 }])
+  })
+
+  it('is just the tile itself for a size of 1', () => {
+    expect(squareAround(map, { x: 4, y: 4 }, 1)).toEqual([{ x: 4, y: 4 }])
   })
 })

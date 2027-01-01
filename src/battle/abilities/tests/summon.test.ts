@@ -12,7 +12,7 @@ import { tileKey } from '../../grid'
 import { raiseThralls, summonTiles } from '../summon'
 import { enemyUnit } from '../../enemies/enemyUnits'
 import { makeTestBattle } from '../../tests/testBattle'
-import { makeTestUnit } from '../../tests/testUnit'
+import { makeHeroAt, makeTestUnit } from '../../tests/testUnit'
 import { recordWalk } from '../../scenes/enemyWalks'
 
 const RAISE: EnemyAbility = { kind: 'summon', summons: 'thrall', perTurn: 2, maxLiving: 6, reach: 2 }
@@ -21,14 +21,13 @@ const RAISE: EnemyAbility = { kind: 'summon', summons: 'thrall', perTurn: 2, max
 const lichAt = (x: number, y: number, ability: EnemyAbility = RAISE) =>
   makeTestUnit({ id: 'boss', name: 'Lich of Ehramast', side: 'enemy', kind: 'lich', tile: { x, y }, hp: 40, maxHp: 40, attackRange: 1, ability })
 
-const hero = (id: string, x: number, y: number) => makeTestUnit({ id, name: id, tile: { x, y } })
 
 /** The thralls standing in the battle. */
 const thralls = (battle: Battle) => livingUnits(battle, 'enemy').filter((unit) => unit.kind === 'thrall')
 
 describe('summonTiles', () => {
   it('lists the open tiles next to the summoner first, then those further out, up to its reach', () => {
-    const battle = makeTestBattle([lichAt(4, 3), hero('a1', 0, 0)])
+    const battle = makeTestBattle([lichAt(4, 3), makeHeroAt('a1', 0, 0)])
     const tiles = summonTiles(battle, findUnit(battle, 'boss')!)
     expect(tiles.slice(0, 4).map(tileKey).sort()).toEqual(['3,3', '4,2', '4,4', '5,3'])
     expect(tiles.every((tile) => Math.abs(tile.x - 4) + Math.abs(tile.y - 3) <= 2)).toBe(true)
@@ -38,7 +37,7 @@ describe('summonTiles', () => {
 
   it('skips tiles with someone on them, mountains, lakes and tiles off the map', () => {
     const map = { cols: 8, rows: 6, walls: [{ x: 1, y: 0 }], lakes: [{ x: 0, y: 1 }], forests: [] }
-    const battle = makeTestBattle([lichAt(0, 0), hero('a1', 1, 1)], { map })
+    const battle = makeTestBattle([lichAt(0, 0), makeHeroAt('a1', 1, 1)], { map })
     const keys = summonTiles(battle, findUnit(battle, 'boss')!).map(tileKey)
     // Next to it: 1,0 is a mountain and 0,1 a lake. Two steps out: 1,1 has a hero on it.
     expect(keys).toEqual(['2,0', '0,2'])
@@ -47,7 +46,7 @@ describe('summonTiles', () => {
 
 describe('raiseThralls', () => {
   it('raises 2 thralls on open tiles next to the lich, at full HP, on its side, and says so', () => {
-    const battle = makeTestBattle([lichAt(4, 3), hero('a1', 0, 0)])
+    const battle = makeTestBattle([lichAt(4, 3), makeHeroAt('a1', 0, 0)])
     const after = raiseThralls(battle, 'boss')
     const raised = thralls(after)
     expect(raised).toHaveLength(2)
@@ -62,12 +61,12 @@ describe('raiseThralls', () => {
   })
 
   it("marks each thrall to show only once the lich's walk and the scenes before the raise have played", () => {
-    const walked = recordWalk(makeTestBattle([lichAt(4, 3), hero('a1', 0, 0)], { nextSceneId: 3 }), 'boss', [{ x: 5, y: 3 }, { x: 4, y: 3 }], 'left')
+    const walked = recordWalk(makeTestBattle([lichAt(4, 3), makeHeroAt('a1', 0, 0)], { nextSceneId: 3 }), 'boss', [{ x: 5, y: 3 }, { x: 4, y: 3 }], 'left')
     for (const thrall of thralls(raiseThralls(walked, 'boss'))) expect(thrall.appearsAfter).toEqual({ walk: 1, scene: 2 })
   })
 
   it('gives every thrall its own id, even after earlier ones fell', () => {
-    const once = raiseThralls(makeTestBattle([lichAt(4, 3), hero('a1', 0, 0)]), 'boss')
+    const once = raiseThralls(makeTestBattle([lichAt(4, 3), makeHeroAt('a1', 0, 0)]), 'boss')
     const fallen = { ...once, units: once.units.map((unit) => (unit.kind === 'thrall' ? { ...unit, hp: 0 } : unit)) }
     const twice = raiseThralls(fallen, 'boss')
     const ids = twice.units.map((unit) => unit.id)
@@ -76,7 +75,7 @@ describe('raiseThralls', () => {
   })
 
   it('goes further out when every tile next to it is taken', () => {
-    const boxedIn = [hero('a1', 3, 3), hero('a2', 5, 3), hero('a3', 4, 2), hero('a4', 4, 4)]
+    const boxedIn = [makeHeroAt('a1', 3, 3), makeHeroAt('a2', 5, 3), makeHeroAt('a3', 4, 2), makeHeroAt('a4', 4, 4)]
     const after = raiseThralls(makeTestBattle([lichAt(4, 3), ...boxedIn]), 'boss')
     const raised = thralls(after)
     expect(raised).toHaveLength(2)
@@ -95,26 +94,26 @@ describe('raiseThralls', () => {
 
   it('stops at the cap on living thralls, but fallen thralls make room for new ones', () => {
     const fiveStanding = [0, 1, 2, 3, 4].map((x) => enemyUnit('thrall', `old${x}`, { x, y: 0 }))
-    const battle = makeTestBattle([lichAt(4, 3), hero('a1', 0, 5), ...fiveStanding])
+    const battle = makeTestBattle([lichAt(4, 3), makeHeroAt('a1', 0, 5), ...fiveStanding])
     expect(thralls(raiseThralls(battle, 'boss'))).toHaveLength(6)
-    const capped = makeTestBattle([lichAt(4, 3), hero('a1', 0, 5), ...fiveStanding, enemyUnit('thrall', 'old5', { x: 5, y: 0 })])
+    const capped = makeTestBattle([lichAt(4, 3), makeHeroAt('a1', 0, 5), ...fiveStanding, enemyUnit('thrall', 'old5', { x: 5, y: 0 })])
     expect(raiseThralls(capped, 'boss')).toEqual(capped)
     const oneFell = { ...capped, units: capped.units.map((unit) => (unit.id === 'old0' ? { ...unit, hp: 0 } : unit)) }
     expect(thralls(raiseThralls(oneFell, 'boss'))).toHaveLength(6)
   })
 
   it('raises thralls at the challenge rating its ability carries (CR 1 when it carries none)', () => {
-    const atCr1 = thralls(raiseThralls(makeTestBattle([lichAt(4, 3), hero('a1', 0, 0)]), 'boss'))[0]
-    const atCr3 = thralls(raiseThralls(makeTestBattle([lichAt(4, 3, { ...RAISE, challengeRating: 3 }), hero('a1', 0, 0)]), 'boss'))[0]
+    const atCr1 = thralls(raiseThralls(makeTestBattle([lichAt(4, 3), makeHeroAt('a1', 0, 0)]), 'boss'))[0]
+    const atCr3 = thralls(raiseThralls(makeTestBattle([lichAt(4, 3, { ...RAISE, challengeRating: 3 }), makeHeroAt('a1', 0, 0)]), 'boss'))[0]
     expect(atCr1.maxHp).toBe(enemyUnit('thrall', 'x', { x: 0, y: 0 }).maxHp)
     expect(atCr3.maxHp).toBeGreaterThan(atCr1.maxHp)
     expect(atCr3.attack).toBeGreaterThan(atCr1.attack)
   })
 
   it('does nothing for an enemy without the summon ability, or a fallen lich', () => {
-    const plain = makeTestBattle([makeTestUnit({ id: 'e1', side: 'enemy', tile: { x: 4, y: 3 } }), hero('a1', 0, 0)])
+    const plain = makeTestBattle([makeTestUnit({ id: 'e1', side: 'enemy', tile: { x: 4, y: 3 } }), makeHeroAt('a1', 0, 0)])
     expect(raiseThralls(plain, 'e1')).toEqual(plain)
-    const fallen = makeTestBattle([{ ...lichAt(4, 3), hp: 0 }, hero('a1', 0, 0)])
+    const fallen = makeTestBattle([{ ...lichAt(4, 3), hp: 0 }, makeHeroAt('a1', 0, 0)])
     expect(raiseThralls(fallen, 'boss')).toEqual(fallen)
   })
 })
@@ -122,7 +121,7 @@ describe('raiseThralls', () => {
 describe('the lich on the enemy turn', () => {
   it('raises 2 thralls each enemy turn; new thralls wait until the next enemy turn to act', () => {
     // The hero is far off, so the lich just walks toward them and raises thralls.
-    const battle = makeTestBattle([lichAt(7, 3), hero('a1', 0, 0)])
+    const battle = makeTestBattle([lichAt(7, 3), makeHeroAt('a1', 0, 0)])
     const first = runEnemyPhase(battle, new SeededDice(4))
     const raised = thralls(first)
     expect(raised).toHaveLength(2)

@@ -20,7 +20,7 @@
 import { blockDamage } from '../statusEffects/barrier'
 import type { SeededDice } from '../../core/random'
 import { addLog, afterHurt, findUnit, livingFighters, replaceUnit, type Battle } from '../battleState'
-import { magicDamageFrom, rollDamage } from '../attacks/combat'
+import { magicDamageFrom, rollDamage, shieldHalved } from '../attacks/combat'
 import { distance } from '../grid'
 import { withDamageTaken } from '../hitPoints'
 import { lineForHit } from '../../uniqueHeroes/combat/talents/faeStatuses'
@@ -97,7 +97,7 @@ const burn = (battle: Battle, machine: BattleUnit, meant: BattleUnit, dice: Seed
 /** The fire's damage on one hero: magic from its spell power, rolled, halved while shielded, then less any Barrier. */
 const flameDamage = (machine: BattleUnit, target: BattleUnit, dice: SeededDice, halved: boolean): number => {
   const rolled = rollDamage(magicDamageFrom(machine.spellPower, target), machine, dice)
-  return blockDamage(target, halved ? Math.ceil(rolled / 2) : rolled)
+  return blockDamage(target, shieldHalved(rolled, halved))
 }
 
 // ---------------------------------------------------------------------------
