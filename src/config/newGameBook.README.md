@@ -1,6 +1,6 @@
 # The new game book's story
 
-The big book that opens when a new game starts tells a short story, then has you write your
+The big book that will open when a new game starts (for now only a preview, see *Seeing it*) tells a short story, then has you write your
 character's and your kingdom's names. The story is a plain list of pages in
 [`newGameBook.ts`](newGameBook.ts) (`NEW_GAME_BOOK_PAGES`). **Adding a page means adding one entry
 to that list, and nothing else.** The book works out the rest by itself
